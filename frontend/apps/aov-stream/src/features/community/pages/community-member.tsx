@@ -1,7 +1,13 @@
-import { useState, type CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CommunityMember } from "@aov/community-contracts"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@aov/ui/components/public-overlay"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { StreamHead } from "../../../components/stream-head"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
@@ -13,7 +19,8 @@ import { ApiError } from "../../../lib/api-client"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useCommunitySession } from "../../../lib/stream-auth"
-import { initials } from "../../../lib/profile-model"
+import { useProfileCard } from "../../../lib/profile-cards"
+import { initials, type ProfileCard } from "../../../lib/profile-model"
 import { FollowMemberButton, FollowsSheet, type FollowSide } from "../components/member-follows"
 import { MemberComments, MemberLikes, MemberPosts } from "../components/member-lists"
 import "../components/community.css"
@@ -29,8 +36,9 @@ const memberTabs: [MemberTab, StreamIconName, readonly [string, string]][] = [
 ]
 
 /**
- * A community member's page (spec 04, member pages): who they are as their writing names them and how much of it there
- * is, then three tabs: their posts, their comments, and the posts they reacted to. The tab is in the address
+ * A community member's page (spec 04, member pages): the head as game communities draw it, with the cover, avatar and
+ * introduction of their profile card (ADR-039), then three tabs: their posts, their comments, and the posts they
+ * reacted to. On a computer an "About" column stands beside the tabs. The tab is in the address
  * (`?tab=`), so a link and the back button keep it. A page its member hides, or an id that names nobody, reads as
  * missing. Search engines are asked not to index it.
  */
@@ -81,8 +89,7 @@ export function CommunityMemberPage() {
               )}
             </section>
           ) : (
-            <>
-              <MemberHead member={member.data} />
+            <MemberBody member={member.data}>
               <nav className="cp-member-tabs" aria-label={text("Mục của thành viên", "Member sections")}>
                 {memberTabs.map(([value, icon, label]) => (
                   <button
@@ -103,7 +110,7 @@ export function CommunityMemberPage() {
               ) : (
                 <MemberPosts member={member.data} />
               )}
-            </>
+            </MemberBody>
           )}
         </div>
       </div>
@@ -111,16 +118,8 @@ export function CommunityMemberPage() {
   )
 }
 
-/**
- * The member's band in their own colour, the large mark over its lower edge with the follow button across from it, the
- * name with the flag of their region, since when they write, and four figures in a row: posts, whom they follow, who
- * follows them and the reactions their writing received. The two follow figures open their lists. Their own page has
- * no follow button; it says it is theirs and points to where it can be hidden.
- */
-function MemberHead({ member }: { member: CommunityMember }) {
-  const [lists, setLists] = useState<FollowSide | null>(null)
-  const { text, languageTag } = useStreamLocale()
-  const timeZone = useUserTimeZone()
+/** Whether the reader is looking at their own member page. */
+function useOwnMemberPage(member: CommunityMember) {
   const session = useCommunitySession()
   const own = useQuery({
     queryKey: communityKeys.memberSettings(session.revision),
@@ -128,11 +127,39 @@ function MemberHead({ member }: { member: CommunityMember }) {
     enabled: session.status === "authenticated",
     staleTime: 60_000,
   })
+  return own.data?.id === member.id
+}
+
+/** The head across the page, then the tabs and their list in the feed's column, and on a computer "About" beside it. */
+function MemberBody({ member, children }: { member: CommunityMember; children: ReactNode }) {
+  const card = useProfileCard(member.profileKey)
+  const mine = useOwnMemberPage(member)
+  return (
+    <>
+      <MemberHead member={member} card={card.data ?? null} mine={mine} />
+      <div className="cp-member-columns">
+        <div className="cp-member-main">{children}</div>
+        <MemberAbout member={member} card={card.data ?? null} mine={mine} />
+      </div>
+    </>
+  )
+}
+
+/**
+ * The cover of the member's card across the top (their colour when they chose none), the avatar over its lower edge,
+ * the name with the flag of their region and a line of introduction beside it, ⋯ and Follow at the right, then four
+ * figures: posts, whom they follow, who follows them and the reactions their writing received. The two follow figures
+ * open their lists. On their own page Follow becomes "Edit profile" and the cover offers to change it.
+ */
+function MemberHead({ member, card, mine }: { member: CommunityMember; card: ProfileCard | null; mine: boolean }) {
+  const [lists, setLists] = useState<FollowSide | null>(null)
+  const { text, languageTag } = useStreamLocale()
+  const timeZone = useUserTimeZone()
   const since = new Intl.DateTimeFormat(languageTag, { month: "numeric", year: "numeric", timeZone }).format(
     new Date(member.activeSince),
   )
   const region = regionName(member.region, languageTag)
-  const mine = own.data?.id === member.id
+  const biography = card?.biography.trim() ?? ""
   const figures: [number, readonly [string, string], FollowSide | null][] = [
     [member.posts, ["Bài viết", "Posts"], null],
     [member.following ?? 0, ["Đang theo dõi", "Following"], "following"],
@@ -141,22 +168,44 @@ function MemberHead({ member }: { member: CommunityMember }) {
   ]
   return (
     <header className="cp-member-head" style={{ "--hub-hue": hueOf(member.name) } as CSSProperties}>
-      <div className="cp-member-band" aria-hidden="true" />
-      <div className="cp-member-top">
-        <span className="cp-member-mark" aria-hidden="true">
-          {initials(member.name)}
-        </span>
-        {!mine && <FollowMemberButton memberId={member.id} name={member.name} followed={member.followed === true} />}
+      <MemberCover url={card?.coverUrl ?? null} mine={mine} />
+      <div className="cp-member-identity">
+        <MemberAvatar name={member.name} url={card?.avatarUrl ?? null} />
+        <div className="cp-member-words">
+          <h1 className="cp-member-name">
+            <span>{member.name}</span>
+            {region && (
+              <span className="cp-member-flag" title={region} role="img" aria-label={region}>
+                <RegionMark code={member.region} size={22} />
+              </span>
+            )}
+          </h1>
+          {biography ? (
+            <p className="cp-member-bio">{biography}</p>
+          ) : (
+            mine && (
+              <p className="cp-member-bio" data-empty="">
+                <Link to="/account">{text("Thêm lời giới thiệu", "Add an introduction")}</Link>
+              </p>
+            )
+          )}
+          <p className="cp-member-since">
+            <StreamIcon name="calendar" size={14} />
+            {text(`Hoạt động từ ${since}`, `Writing since ${since}`)}
+          </p>
+        </div>
+        <div className="cp-member-actions">
+          <MemberMenu member={member} mine={mine} />
+          {mine ? (
+            <Link to="/account" className="cp-member-edit">
+              <StreamIcon name="edit" size={16} />
+              {text("Sửa hồ sơ", "Edit profile")}
+            </Link>
+          ) : (
+            <FollowMemberButton memberId={member.id} name={member.name} followed={member.followed === true} />
+          )}
+        </div>
       </div>
-      <h1 className="cp-member-name">
-        {member.name}
-        {region && (
-          <span className="cp-member-flag" title={region} role="img" aria-label={region}>
-            <RegionMark code={member.region} size={22} />
-          </span>
-        )}
-      </h1>
-      <p className="cp-member-since">{text(`Hoạt động từ ${since}`, `Writing since ${since}`)}</p>
       <dl className="cp-member-facts">
         {figures.map(([value, label, side]) => (
           <div key={label[1]}>
@@ -174,13 +223,132 @@ function MemberHead({ member }: { member: CommunityMember }) {
         ))}
       </dl>
       <FollowsSheet member={member} side={lists} onClose={() => setLists(null)} />
+    </header>
+  )
+}
+
+/** The chosen skin art, or the member's colour while it loads, when it fails and when there is none. */
+function MemberCover({ url, mine }: { url: string | null; mine: boolean }) {
+  const { text } = useStreamLocale()
+  const [failed, setFailed] = useState<string | null>(null)
+  return (
+    <div className="cp-member-cover">
+      {url && failed !== url && <img src={url} alt="" onError={() => setFailed(url)} />}
       {mine && (
-        <p className="cp-member-own">
-          <StreamIcon name="user" size={15} />
-          {text("Đây là trang của bạn.", "This is your page.")}{" "}
-          <Link to="/account?tab=settings">{text("Ẩn trang trong Cài đặt", "Hide it in Settings")}</Link>
+        <Link to="/account#account-cover" className="cp-member-cover-change">
+          <StreamIcon name="edit" size={14} />
+          {url ? text("Đổi ảnh bìa", "Change cover") : text("Chọn ảnh bìa", "Choose a cover")}
+        </Link>
+      )}
+    </div>
+  )
+}
+
+/** The avatar of the card over the initials of the name, which show while it loads, when it fails or without one. */
+function MemberAvatar({ name, url }: { name: string; url: string | null }) {
+  const [failed, setFailed] = useState<string | null>(null)
+  return (
+    <span className="cp-member-mark" aria-hidden="true">
+      {initials(name)}
+      {url && failed !== url && <img src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailed(url)} />}
+    </span>
+  )
+}
+
+/** ⋯ beside Follow: copy the page's address, and on the reader's own page where to hide it. */
+function MemberMenu({ member, mine }: { member: CommunityMember; mine: boolean }) {
+  const { text } = useStreamLocale()
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timer)
+  }, [copied])
+  const copy = () => {
+    const address = `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, "")}/members/${member.id}`
+    void navigator.clipboard
+      ?.writeText(address)
+      .then(() => setCopied(true))
+      .catch(() => setCopied(false))
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="hub-icon-button cp-member-more"
+          aria-label={copied ? text("Đã sao chép liên kết", "Link copied") : text("Thêm", "More")}
+        >
+          <StreamIcon name={copied ? "check" : "more"} size={18} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="hub-popover hub-post-menu"
+        drawerTitle={text("Tùy chọn trang thành viên", "Member page options")}
+      >
+        <DropdownMenuItem className="hub-menu-item" onSelect={copy}>
+          <StreamIcon name="link" size={16} />
+          {text("Sao chép liên kết trang", "Copy page link")}
+        </DropdownMenuItem>
+        {mine && (
+          <DropdownMenuItem className="hub-menu-item" asChild>
+            <Link to="/account?tab=settings">
+              <StreamIcon name="eyeOff" size={16} />
+              {text("Ẩn trang trong Cài đặt", "Hide it in Settings")}
+            </Link>
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/**
+ * "About" in the column beside the tabs on a computer: the whole introduction, the region by name, since when the
+ * member writes and how many comments they left. A phone shows the introduction in the head and leaves this out.
+ */
+function MemberAbout({ member, card, mine }: { member: CommunityMember; card: ProfileCard | null; mine: boolean }) {
+  const { text, languageTag } = useStreamLocale()
+  const timeZone = useUserTimeZone()
+  const region = regionName(member.region, languageTag)
+  const biography = card?.biography.trim() ?? ""
+  const since = new Intl.DateTimeFormat(languageTag, { month: "long", year: "numeric", timeZone }).format(
+    new Date(member.activeSince),
+  )
+  return (
+    <aside className="cp-member-about" aria-labelledby="member-about-title">
+      <h2 id="member-about-title">{text("Giới thiệu", "About")}</h2>
+      {biography ? (
+        <p className="cp-member-about-bio">{biography}</p>
+      ) : (
+        <p className="cp-member-about-bio" data-empty="">
+          {mine ? (
+            <Link to="/account">{text("Thêm lời giới thiệu", "Add an introduction")}</Link>
+          ) : (
+            text("Chưa có lời giới thiệu.", "No introduction yet.")
+          )}
         </p>
       )}
-    </header>
+      <dl>
+        {region && (
+          <div>
+            <dt>{text("Khu vực", "Region")}</dt>
+            <dd>
+              <RegionMark code={member.region} size={16} />
+              {region}
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>{text("Hoạt động từ", "Writing since")}</dt>
+          <dd>{since}</dd>
+        </div>
+        <div>
+          <dt>{text("Bình luận", "Comments")}</dt>
+          <dd>{member.comments.toLocaleString(languageTag)}</dd>
+        </div>
+      </dl>
+    </aside>
   )
 }

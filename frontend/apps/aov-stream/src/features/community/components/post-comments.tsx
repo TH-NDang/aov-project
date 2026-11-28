@@ -19,6 +19,8 @@ import { useSignedInAction } from "../../../components/community-signin"
 import { hueOf, regionName, TimeAgo } from "../../../components/community-ui"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys, refreshPostLists } from "../../../lib/community-keys"
+import { useOwnProfile } from "../../../lib/profile-api"
+import { useProfileCard } from "../../../lib/profile-cards"
 import { initials } from "../../../lib/profile-model"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { commentThreads, replyTarget } from "../model/comment-threads"
@@ -32,8 +34,25 @@ export type ReplyTarget = { id: string; name: string }
 /** A comment that just went out, to bring into view: its id when the service gave one, and when it went. */
 export type SentComment = { id: string | null; at: number }
 
-/** The initials of a member who wrote as themselves, in the color of their name. */
-export function AuthorMark({ name, small = false }: { name: string; small?: boolean }) {
+/**
+ * A member who wrote as themselves: the avatar of their profile card (`profileKey`, ADR-039) over the initials of their
+ * name in its colour, which show while it loads, when it fails and when they have none. `url` gives the picture
+ * directly, such as the reader's own; null draws the initials only.
+ */
+export function AuthorMark({
+  name,
+  small = false,
+  profileKey,
+  url,
+}: {
+  name: string
+  small?: boolean
+  profileKey?: string | null
+  url?: string | null
+}) {
+  const card = useProfileCard(url === undefined ? profileKey : null)
+  const picture = url === undefined ? (card.data?.avatarUrl ?? null) : url
+  const [failed, setFailed] = useState<string | null>(null)
   return (
     <span
       className={small ? "cp-author-mark cp-author-mark-small" : "cp-author-mark"}
@@ -41,6 +60,9 @@ export function AuthorMark({ name, small = false }: { name: string; small?: bool
       aria-hidden="true"
     >
       {initials(name)}
+      {picture && failed !== picture && (
+        <img src={picture} alt="" referrerPolicy="no-referrer" onError={() => setFailed(picture)} />
+      )}
     </span>
   )
 }
@@ -228,7 +250,7 @@ function CommentItem({
   const mark = comment.asPage ? (
     <PageMark kind={page?.kind ?? "ORGANIZATION"} name={comment.authorName} url={page?.avatarUrl} size={32} />
   ) : (
-    <AuthorMark name={comment.authorName} small />
+    <AuthorMark name={comment.authorName} profileKey={comment.authorProfileKey} small />
   )
   return (
     <div className="pc-comment" data-page={comment.asPage || undefined} data-comment={comment.id}>
@@ -328,6 +350,7 @@ export function CommentBox({
   onSent: (commentId: string | null) => void
 }) {
   const session = useCommunitySession()
+  const own = useOwnProfile()
   const signedIn = useSignedInAction()
   const client = useQueryClient()
   const { text } = useStreamLocale()
@@ -375,7 +398,7 @@ export function CommentBox({
       >
         <span className="pc-self">
           {member ? (
-            <AuthorMark name={session.name} small />
+            <AuthorMark name={session.name} url={own.data?.avatarUrl ?? null} small />
           ) : (
             <span className="pc-guest" aria-hidden="true">
               <StreamIcon name="user" size={16} />

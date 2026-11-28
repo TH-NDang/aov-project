@@ -130,6 +130,7 @@ test("saving sends only editable fields with the expected version and a trimmed 
   assert.deepEqual(Object.keys(body).sort(), [
     "avatarAssetId",
     "biography",
+    "cover",
     "currency",
     "displayName",
     "expectedVersion",
@@ -141,6 +142,14 @@ test("saving sends only editable fields with the expected version and a trimmed 
   assert.ok(sameDraft(profileDraft(saved), profileDraft({ ...saved, avatarUrl: "http://renewed.test/a.png" })))
   assert.ok(!sameDraft(profileDraft(saved), { ...profileDraft(saved), biography: "Mới" }))
   assert.ok(!sameDraft(profileDraft(saved), { ...profileDraft(saved), currency: "THB" }))
+})
+
+test("saving names the chosen cover, and null removes it", () => {
+  const withCover = { ...profileDraft({ ...saved, coverAssetId: "art-1", coverUrl: "https://img.test/art-1.jpg" }) }
+
+  assert.deepEqual(profileRequest(withCover, 3).cover, { assetId: "art-1" })
+  assert.deepEqual(profileRequest({ ...withCover, coverAssetId: null }, 3).cover, { assetId: null })
+  assert.ok(!sameDraft(withCover, profileDraft(saved)))
 })
 
 test("a currency chosen in this browser fills only a profile that was never saved", () => {

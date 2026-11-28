@@ -11,6 +11,10 @@ export interface UserProfile {
   autoTranslate?: boolean
   avatarAssetId: string | null
   avatarUrl: string | null
+  /** A skin art chosen as the cover of the profile card (ADR-039); missing from older services. */
+  coverAssetId?: string | null
+  /** Its public URL, null when none is chosen or the picture was retired. */
+  coverUrl?: string | null
   version: number
   createdAt: string | null
   updatedAt: string | null
@@ -18,8 +22,24 @@ export interface UserProfile {
 export type ProfileDraft = Pick<
   UserProfile,
   "displayName" | "biography" | "locale" | "timeZone" | "currency" | "avatarAssetId"
->
-export type ProfileRequest = ProfileDraft & { expectedVersion: number; dateFormat?: string; autoTranslate?: boolean }
+> & { coverAssetId: string | null }
+export type ProfileRequest = Omit<ProfileDraft, "coverAssetId"> & {
+  expectedVersion: number
+  dateFormat?: string
+  autoTranslate?: boolean
+  /** The cover to keep or set; `assetId` null removes it. */
+  cover?: { assetId: string | null }
+}
+/**
+ * The public card of a profile (ADR-039), as Stream draws it on member pages and beside what members write. The avatar
+ * URL is signed for 15 minutes.
+ */
+export interface ProfileCard {
+  key: string
+  biography: string
+  avatarUrl: string | null
+  coverUrl: string | null
+}
 export interface BrowserPreferences {
   languages: readonly string[]
   timeZone?: string
@@ -36,6 +56,7 @@ export const profileDraft = (profile: UserProfile): ProfileDraft => ({
   timeZone: profile.timeZone,
   currency: profile.currency ?? null,
   avatarAssetId: profile.avatarAssetId,
+  coverAssetId: profile.coverAssetId ?? null,
 })
 
 export const sameDraft = (left: ProfileDraft, right: ProfileDraft) =>
@@ -44,7 +65,8 @@ export const sameDraft = (left: ProfileDraft, right: ProfileDraft) =>
   left.locale === right.locale &&
   left.timeZone === right.timeZone &&
   left.currency === right.currency &&
-  left.avatarAssetId === right.avatarAssetId
+  left.avatarAssetId === right.avatarAssetId &&
+  left.coverAssetId === right.coverAssetId
 
 /** The token subject identifies the profile, so the body never carries issuer, subject or capabilities. */
 export const profileRequest = (draft: ProfileDraft, expectedVersion: number): ProfileRequest => ({
@@ -54,6 +76,7 @@ export const profileRequest = (draft: ProfileDraft, expectedVersion: number): Pr
   timeZone: draft.timeZone,
   currency: draft.currency,
   avatarAssetId: draft.avatarAssetId,
+  cover: { assetId: draft.coverAssetId },
   expectedVersion,
 })
 
@@ -68,6 +91,10 @@ export function profileError(error: unknown, locale = "vi-VN") {
       USER_PROFILE_INVALID: [
         "Tên, ngôn ngữ hoặc múi giờ chưa hợp lệ. Hãy kiểm tra lại.",
         "The name, language or time zone is not valid. Please check again.",
+      ],
+      USER_COVER_INVALID: [
+        "Ảnh bìa này không còn dùng được. Hãy chọn ảnh khác.",
+        "This cover picture can no longer be used. Please choose another one.",
       ],
       USER_AVATAR_INVALID: [
         "Ảnh chưa được xác nhận hoặc không thuộc lượt tải lên của bạn. Hãy chọn lại ảnh.",

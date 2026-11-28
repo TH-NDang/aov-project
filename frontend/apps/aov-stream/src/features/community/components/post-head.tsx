@@ -67,11 +67,11 @@ export function PostHead({
         </Link>
       ) : member ? (
         <Link to={member} className="ps-head-mark" aria-label={post.authorName}>
-          <AuthorMark name={post.authorName} />
+          <AuthorMark name={post.authorName} profileKey={post.authorProfileKey} />
         </Link>
       ) : (
         <span className="ps-head-mark">
-          <AuthorMark name={post.authorName} />
+          <AuthorMark name={post.authorName} profileKey={post.authorProfileKey} />
         </span>
       )}
       <div className="ps-head-text">

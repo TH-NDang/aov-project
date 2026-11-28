@@ -30,6 +30,23 @@
   align-items: center;
   gap: 20px;
 }
+/* The cover as the member page shows it, wide and short, the picture chosen or an empty band. */
+.account-cover-field {
+  display: grid;
+}
+.account-cover {
+  overflow: hidden;
+  aspect-ratio: 4 / 1;
+  margin-bottom: 10px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-sunken);
+}
+.account-cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
 .account-avatar-note {
   margin: 8px 0 0;
   line-height: 16px;

@@ -179,7 +179,7 @@ function MemberRow({ row, self, onOpen }: { row: MemberCard; self: string | null
   return (
     <li className="cp-follows-row">
       <Link to={`/members/${row.id}`} className="cp-follows-who" onClick={onOpen}>
-        <AuthorMark name={row.name} small />
+        <AuthorMark name={row.name} profileKey={row.profileKey} small />
         <span className="cp-follows-name">{row.name}</span>
         {region && (
           <span className="cp-follows-flag" title={region} role="img" aria-label={region}>

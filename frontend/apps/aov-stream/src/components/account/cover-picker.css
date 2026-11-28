@@ -1,0 +1,136 @@
+/* The cover picker: a heading that stays, a search box, then the skin pictures two by two. */
+.cover-picker {
+  --public-bottom-body-padding: 0 16px;
+}
+.cover-picker-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 12px;
+}
+.cover-picker-title {
+  flex: 1;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.cover-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-sunken);
+  color: var(--hub-muted);
+}
+.cover-picker-search > input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--hub-text);
+  font-size: 14px;
+}
+.cover-picker-body {
+  padding: 12px 0 16px;
+}
+.cover-picker-skeleton {
+  height: 240px;
+  border-radius: var(--hub-radius);
+}
+.cover-picker-empty {
+  margin: 24px 0;
+  color: var(--hub-muted);
+  font-size: 14px;
+  text-align: center;
+}
+.cover-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The InfiniteScroll marker spans both columns. */
+.cover-picker-grid > :not(li) {
+  grid-column: 1 / -1;
+}
+.cover-picker-grid button {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hub-text);
+  text-align: start;
+  cursor: pointer;
+}
+.cover-picker-grid img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 4px;
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-border);
+  object-fit: cover;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+}
+.cover-picker-grid button:hover img {
+  outline-color: var(--hub-border);
+}
+.cover-picker-grid button[aria-pressed="true"] img {
+  outline-color: var(--hub-accent-strong);
+}
+.cover-picker-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cover-picker-hero {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* On a computer the sheet is a panel in the middle of the screen, three pictures across. */
+@media (min-width: 900px) {
+  .cover-picker {
+    display: flex;
+    width: min(720px, calc(100% - 32px));
+    max-width: none;
+    max-height: min(720px, calc(100dvh - 64px));
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--hub-border);
+    border-radius: var(--hub-radius);
+    background: var(--hub-surface);
+    color: var(--hub-text);
+  }
+  .cover-picker-head {
+    padding: 12px 12px 12px 20px;
+  }
+  .cover-picker-search {
+    margin: 0 20px;
+  }
+  .cover-picker-body {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 20px;
+  }
+  .cover-picker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

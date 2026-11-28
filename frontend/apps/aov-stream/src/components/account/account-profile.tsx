@@ -21,8 +21,9 @@ import {
   type UserProfile,
 } from "../../lib/profile-model"
 import { StreamIcon } from "../stream-icon"
+import { CoverPicker, type CoverChoice } from "./cover-picker"
 import "./account.css"
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 
 const languageNames = new Map<string, Intl.DisplayNames>()
 export const languageLabel = (code: string, locale = "vi-VN") => {
@@ -41,6 +42,7 @@ const fieldLabels: Record<keyof ProfileDraft, readonly [string, string]> = {
   timeZone: ["múi giờ", "time zone"],
   currency: ["tiền tệ", "currency"],
   avatarAssetId: ["ảnh đại diện", "avatar"],
+  coverAssetId: ["ảnh bìa", "cover"],
 }
 
 /** The reader's picture over their initials, which show while it loads or when it cannot. */
@@ -99,6 +101,9 @@ function ProfileEditor({
   )
   const [latest, setLatest] = useState<UserProfile | null>(null)
   const [preview, setPreview] = useState<{ assetId: string; url: string } | null>(null)
+  const [coverPreview, setCoverPreview] = useState<CoverChoice | null>(null)
+  // The member page's "Change cover" lands here with the picker open.
+  const [picking, setPicking] = useState(useLocation().hash === "#account-cover")
   const [uploading, setUploading] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -130,6 +135,12 @@ function ProfileEditor({
       ? base.avatarUrl
       : preview?.assetId === draft.avatarAssetId
         ? preview.url
+        : null
+  const coverUrl =
+    draft.coverAssetId === base.coverAssetId
+      ? (base.coverUrl ?? null)
+      : coverPreview?.assetId === draft.coverAssetId
+        ? coverPreview.url
         : null
   const change = (value: Partial<ProfileDraft>) => {
     setDraft({ ...draft, ...value })
@@ -167,6 +178,7 @@ function ProfileEditor({
       setBase(result)
       setDraft(profileDraft(result))
       setPreview(null)
+      setCoverPreview(null)
       setLatest(null)
       client.setQueryData(accountKeys.profile(session.revision), result)
       setSaved(true)
@@ -183,6 +195,7 @@ function ProfileEditor({
     if (!keepDraft) {
       setDraft(profileDraft(next))
       setPreview(null)
+      setCoverPreview(null)
     }
     setLatest(null)
     setConflict(false)
@@ -196,10 +209,60 @@ function ProfileEditor({
       </div>
       <p className="cp-section-lead">
         {text(
-          "Hiện trên Wiki, Stream và trong bình luận. Mật khẩu và email đổi ở trang đăng nhập AOV.",
-          "Shown on Wiki, Stream and in comments. Change your password and email on the AOV sign-in page.",
+          "Hiện trên Wiki, Stream và trong bình luận. Giới thiệu, ảnh đại diện và ảnh bìa hiện công khai trên trang thành viên của bạn. Mật khẩu và email đổi ở trang đăng nhập AOV.",
+          "Shown on Wiki, Stream and in comments. Your bio, avatar and cover are public on your member page. Change your password and email on the AOV sign-in page.",
         )}
       </p>
+      <div className="account-cover-field" id="account-cover">
+        <span className="account-field-label">{text("Ảnh bìa", "Cover")}</span>
+        <div className="account-cover">{coverUrl && <img src={coverUrl} alt="" />}</div>
+        <div className="cp-actions" data-spacing="loose">
+          <button type="button" className="cp-button" disabled={locked} onClick={() => setPicking(true)}>
+            {draft.coverAssetId ? text("Đổi ảnh bìa", "Change cover") : text("Chọn ảnh bìa", "Choose a cover")}
+          </button>
+          {draft.coverAssetId && (
+            <button
+              type="button"
+              className="cp-text-button"
+              disabled={locked}
+              onClick={() => change({ coverAssetId: null })}
+            >
+              {text("Gỡ ảnh bìa", "Remove cover")}
+            </button>
+          )}
+          {base.coverAssetId && draft.coverAssetId !== base.coverAssetId && (
+            <button
+              type="button"
+              className="cp-text-button"
+              disabled={locked}
+              onClick={() => change({ coverAssetId: base.coverAssetId ?? null })}
+            >
+              {text("Giữ ảnh cũ", "Keep the old image")}
+            </button>
+          )}
+        </div>
+        <p className="cp-meta account-avatar-note">
+          {draft.coverAssetId !== base.coverAssetId
+            ? text(
+                "Ảnh bìa có thay đổi chưa lưu. Bấm Lưu thay đổi để áp dụng.",
+                "The cover has unsaved changes. Press Save changes to apply them.",
+              )
+            : text(
+                "Chọn từ ảnh minh họa trang phục trên Wiki. Ảnh hiện ở đầu trang thành viên của bạn.",
+                "Pick one of the skin pictures on the Wiki. It shows at the top of your member page.",
+              )}
+        </p>
+        <CoverPicker
+          open={picking}
+          chosen={draft.coverAssetId}
+          onChoose={(choice) => {
+            setCoverPreview(choice)
+            change({ coverAssetId: choice.assetId })
+            setPicking(false)
+          }}
+          onClose={() => setPicking(false)}
+        />
+      </div>
       <div className="account-avatar-field">
         <AccountAvatar url={avatarUrl} name={draft.displayName || session.name} large />
         <div>
