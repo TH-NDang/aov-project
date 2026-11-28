@@ -70,52 +70,54 @@ class TermSlugsIntegrationTest {
     void savingTheSettingsGivesANewGlossaryTermItsSlugsAndATranslationOnlyWordNone() throws Exception {
         long fills = audits("REFERENCE_SLUGS_FILLED");
 
-        save(term("lam-cham", true, "Làm chậm", "Slow"), term("Toc_Chay", true, "Tốc chạy", "Tốc chạy"),
+        save(term("phan-don", true, "Phản đòn", "Counterattack"),
+                term("Phan_Xa", true, "Phản xạ nhanh", "Phản xạ nhanh"),
                 term("chi-dich", false, "Chỉ dịch", "Translation only"));
 
-        assertThat(slugRows("lam-cham")).containsExactly(List.of("en-US", "slow", true),
-                List.of("vi-VN", "lam-cham", true));
-        assertThat(slugRows("Toc_Chay")).containsExactly(List.of("vi-VN", "toc-chay", true));
+        assertThat(slugRows("phan-don")).containsExactly(List.of("en-US", "counterattack", true),
+                List.of("vi-VN", "phan-don", true));
+        assertThat(slugRows("Phan_Xa")).containsExactly(List.of("vi-VN", "phan-xa-nhanh", true));
         assertThat(slugRows("chi-dich")).isEmpty();
         assertThat(audits("REFERENCE_SLUGS_FILLED") - fills).isEqualTo(1);
     }
 
     @Test
     void anEditorSetsANewSlugTheOldOneStaysRetiredAndCanBeRevived() throws Exception {
-        save(term("hut-mau", true, "Hút máu", "Lifesteal"));
+        save(term("hut-nang-luong", true, "Hút năng lượng", "Energy drain"));
         long epoch = epoch();
-        String path = ADMIN + "/reference-terms/hut-mau/slugs";
+        String path = ADMIN + "/reference-terms/hut-nang-luong/slugs";
 
-        var changed = send(put(path + "/en-US"), Map.of("slug", "life-steal"), editor(), 200);
+        var changed = send(put(path + "/en-US"), Map.of("slug", "energy-leech"), editor(), 200);
 
-        assertThat(locale(changed, "en-US")).containsEntry("current", "life-steal");
-        assertThat(retired(changed, "en-US")).containsExactly("lifesteal");
+        assertThat(locale(changed, "en-US")).containsEntry("current", "energy-leech");
+        assertThat(retired(changed, "en-US")).containsExactly("energy-drain");
         assertThat(epoch()).isGreaterThan(epoch);
-        var revived = send(put(path + "/en-US"), Map.of("slug", "lifesteal"), editor(), 200);
-        assertThat(locale(revived, "en-US")).containsEntry("current", "lifesteal");
+        var revived = send(put(path + "/en-US"), Map.of("slug", "energy-drain"), editor(), 200);
+        assertThat(locale(revived, "en-US")).containsEntry("current", "energy-drain");
         assertThat(send(get(path), null, reader(), 200)).isEqualTo(revived);
     }
 
     @Test
     void aSlugAnotherTermHoldsOrThatBreaksTheRulesIsRefused() throws Exception {
-        save(term("giap", true, "Giáp", "Armor"));
-        String path = ADMIN + "/reference-terms/giap/slugs";
+        save(term("chong-chiu", true, "Chống chịu", "Toughness"));
+        String path = ADMIN + "/reference-terms/chong-chiu/slugs";
 
         assertThat(context(send(put(path + "/en-US"), Map.of("slug", "passive"), editor(), 409),
                 "REFERENCE_SLUG_TAKEN")).containsEntry("takenBy", "noi-tai");
         assertThat(context(send(put(path + "/vi-VN"), Map.of("slug", "noi-tai"), editor(), 409),
                 "REFERENCE_SLUG_TAKEN")).containsEntry("takenBy", "noi-tai");
-        assertThat(context(send(put(path + "/vi-VN"), Map.of("slug", "Giap"), editor(), 400),
+        assertThat(context(send(put(path + "/vi-VN"), Map.of("slug", "Chong Chiu"), editor(), 400),
                 "REFERENCE_SLUG_INVALID")).containsEntry("violation", "INVALID");
-        assertThat(send(put(path + "/th-TH"), Map.of("slug", "giap"), editor(), 422)).containsEntry("code",
+        assertThat(send(put(path + "/th-TH"), Map.of("slug", "chong-chiu"), editor(), 422)).containsEntry("code",
                 "REFERENCE_INVALID_LOCALE");
         assertThat(send(put(ADMIN + "/reference-terms/caesar/slugs/vi-VN"), Map.of("slug", "ta-than"), editor(), 422))
                 .containsEntry("code", "REFERENCE_INVALID_SETTINGS");
         assertThat(send(put(ADMIN + "/reference-terms/khong-co/slugs/vi-VN"), Map.of("slug", "khong-co"), editor(),
                 404)).containsEntry("code", "REFERENCE_TERM_NOT_FOUND");
-        send(put(path + "/vi-VN"), Map.of("slug", "giap-moi"), reader(), 403);
+        send(put(path + "/vi-VN"), Map.of("slug", "chong-chiu-moi"), reader(), 403);
 
-        assertThat(slugRows("giap")).containsExactly(List.of("en-US", "armor", true), List.of("vi-VN", "giap", true));
+        assertThat(slugRows("chong-chiu")).containsExactly(List.of("en-US", "toughness", true),
+                List.of("vi-VN", "chong-chiu", true));
     }
 
     @Test
