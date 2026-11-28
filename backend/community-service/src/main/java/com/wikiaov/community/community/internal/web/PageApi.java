@@ -25,6 +25,7 @@ import jakarta.validation.constraints.Min;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 @Tag(name = "pages")
 public interface PageApi {
@@ -99,9 +100,11 @@ public interface PageApi {
     ) {
     }
 
+    /** A comment, or a reply to the comment {@code parentId} names. */
     record CommentWrite(
             String body,
-            boolean asPage
+            boolean asPage,
+            @Nullable UUID parentId
     ) {
     }
 
@@ -280,6 +283,12 @@ public interface PageApi {
 
     @Operation(operationId = "pageApi_comments", summary = "List the comments of a post")
     PageSlice<Comment> comments(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "pageApi_myComments", summary = "List the comments of a post with the account's likes")
+    PageSlice<Comment> myComments(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "pageApi_likeComment", summary = "Like or unlike a comment")
+    Liking likeComment(UUID id, Like body);
 
     @Operation(operationId = "pageApi_comment", summary = "Comment on a post")
     Comment comment(UUID id, CommentWrite body);

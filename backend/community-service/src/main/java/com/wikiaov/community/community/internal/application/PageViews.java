@@ -136,6 +136,10 @@ public final class PageViews {
     ) {
     }
 
+    /**
+     * A comment of a post. {@code parentId} is the comment it answers (one level deep), null for one on the post
+     * itself; {@code liked} is always false in the anonymous list.
+     */
     public record Comment(
             UUID id,
             UUID postId,
@@ -143,7 +147,10 @@ public final class PageViews {
             boolean asPage,
             String body,
             Instant createdAt,
-            boolean own
+            boolean own,
+            @Nullable UUID parentId,
+            long likes,
+            boolean liked
     ) {
     }
 

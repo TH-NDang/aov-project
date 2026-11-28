@@ -12,6 +12,8 @@ public class CommunityComment {
     @Id
     private UUID id;
     private UUID postId;
+    /** The comment this one answers, which answers none; null for a comment on the post itself. */
+    private UUID parentId;
     private String actor;
     private String authorName;
     private boolean asPage;
@@ -37,6 +39,14 @@ public class CommunityComment {
 
     public void setPostId(UUID value) {
         this.postId = value;
+    }
+
+    public UUID getParentId() {
+        return parentId;
+    }
+
+    public void setParentId(UUID value) {
+        this.parentId = value;
     }
 
     public String getActor() {

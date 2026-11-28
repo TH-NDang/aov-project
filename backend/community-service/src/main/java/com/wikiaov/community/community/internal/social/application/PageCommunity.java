@@ -1,7 +1,6 @@
 package com.wikiaov.community.community.internal.social.application;
 
 import com.wikiaov.community.community.internal.application.PageChecks;
-import com.wikiaov.community.community.internal.application.PageViews.Comment;
 import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
 import com.wikiaov.community.community.internal.application.PageViews.Liking;
 import com.wikiaov.community.community.internal.application.PageViews.Post;
@@ -156,40 +155,7 @@ public class PageCommunity {
         }
         return postView(row, actor, likes.countByPostId(row.getId()),
                 likes.existsByPostIdAndActor(row.getId(), actor.key()),
-                comments.countByPostIdAndHiddenFalse(row.getId()));
-    }
-
-    @Transactional(readOnly = true)
-    public PageSlice<Comment> comments(UUID postId, int page, int size) {
-        publishedPost(postId);
-        return PageSlice
-                .from(comments.findByPostIdAndHiddenFalseOrderByCreatedAtAsc(postId, PageProfiles.paging(page, size))
-                        .map(row -> new Comment(row.getId(), postId, row.getAuthorName(), row.getAsPage(),
-                                row.getBody(),
-                                row.getCreatedAt(), false)));
-    }
-
-    public Comment comment(UUID postId, String body, boolean asPage) {
-        var actor = CommunityActor.require();
-        PageChecks.text(body, PageRules.MAX_MESSAGE, true);
-        var post = publishedPost(postId);
-        access.lock(post.getPageId());
-        if (asPage) {
-            access.require(post.getPageId(), actor, Role.OWNER, Role.EDITOR, Role.MODERATOR);
-        }
-        var row = new CommunityComment();
-        row.setPostId(postId);
-        row.setActor(actor.key());
-        row.setBody(body.strip());
-        row.setAsPage(asPage);
-        row.setCreatedAt(Instant.now());
-        row.setAuthorName(asPage ? access.social(post.getPageId()).getPublishedContent().name() : actor.name());
-        comments.saveAndFlush(row);
-        if (!post.getActor().equals(actor.key())) {
-            notifications.send(post.getActor(), post.getPageId(), NotificationKind.POST_COMMENTED);
-        }
-        access.audit(post.getPageId(), actor, PageAuditAction.PAGE_COMMENT_ADDED);
-        return new Comment(row.getId(), postId, row.getAuthorName(), asPage, body, row.getCreatedAt(), true);
+                comments.countVisible(row.getId()));
     }
 
     public void follow(UUID pageId, boolean following) {
@@ -237,7 +203,7 @@ public class PageCommunity {
         access.audit(pageId, actor, pinned ? PageAuditAction.PAGE_POST_PINNED : PageAuditAction.PAGE_POST_UNPINNED);
 
         return postView(post, actor, likes.countByPostId(postId), likes.existsByPostIdAndActor(postId, actor.key()),
-                comments.countByPostIdAndHiddenFalse(postId));
+                comments.countVisible(postId));
     }
 
     public Liking like(UUID postId, boolean liked) {

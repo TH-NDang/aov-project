@@ -616,6 +616,51 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void commentsAreAnsweredOneLevelDeepAndLikedOncePerAccount() throws Exception {
+        String pageId = publishedOrganization("Commented organization");
+        var story = send(post(ROOT + "/me/pages/" + pageId + "/posts"), "comment-author", false,
+                Map.of("body", "Final tonight", "asPage", false, "publish", true));
+        String storyId = story.path("id").asText();
+        String comments = ROOT + "/me/posts/" + storyId + "/comments";
+        var first = send(post(comments), "fan", false, Map.of("body", "Phantom 4-1", "asPage", false));
+        String firstId = first.path("id").asText();
+        var reply = send(post(comments), "other-fan", false,
+                Map.of("body", "More like 4-3", "asPage", false, "parentId", firstId));
+        assertThat(reply.path("parentId").asText()).isEqualTo(firstId);
+        mvc.perform(as(post(comments), "fan", false).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(
+                        Map.of("body", "Too deep", "asPage", false, "parentId", reply.path("id").asText()))))
+                .andExpect(status().isBadRequest());
+
+        String like = ROOT + "/me/comments/" + firstId + "/like";
+        mvc.perform(post(like).contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}"))
+                .andExpect(status().isUnauthorized());
+        send(post(like), "other-fan", false, Map.of("liked", true));
+        assertThat(send(post(like), "other-fan", false, Map.of("liked", true)).path("likes").asLong()).isEqualTo(1);
+        assertThat(send(post(like), "third-fan", false, Map.of("liked", true)).path("likes").asLong()).isEqualTo(2);
+        assertThat(send(post(like), "third-fan", false, Map.of("liked", false)).path("likes").asLong()).isEqualTo(1);
+
+        mvc.perform(get(ROOT + "/posts/" + storyId + "/comments")).andExpect(jsonPath("$.items[0].likes").value(1))
+                .andExpect(jsonPath("$.items[0].liked").value(false))
+                .andExpect(jsonPath("$.items[0].parentId").isEmpty())
+                .andExpect(jsonPath("$.items[1].parentId").value(firstId));
+        var mine = send(get(comments), "other-fan", false, null);
+        assertThat(mine.path("items").get(0).path("liked").asBoolean()).isTrue();
+        assertThat(mine.path("items").get(1).path("own").asBoolean()).isTrue();
+        mvc.perform(get(comments)).andExpect(status().isUnauthorized());
+
+        send(post(ROOT + "/me/pages/" + pageId + "/moderate"), "moderator", true,
+                Map.of("postId", storyId, "commentId", firstId, "hidden", true));
+        mvc.perform(get(ROOT + "/posts/" + storyId + "/comments")).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get(ROOT + "/pages/" + pageId + "/posts")).andExpect(jsonPath("$.items[0].comments").value(0));
+        for (var hidden : List.of(firstId, reply.path("id").asText())) {
+            mvc.perform(as(post(ROOT + "/me/comments/" + hidden + "/like"), "late-fan", false)
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}"))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
     void anonymousReadersFollowTheCrossPageFeedWhileFollowsAndSuggestionsNeedAnAccount() throws Exception {
         String followed = publishedOrganization("Followed organization");
         String other = publishedOrganization("Other organization");
