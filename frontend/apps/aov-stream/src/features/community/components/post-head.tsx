@@ -12,14 +12,15 @@ import { profileKindEnglish, regionKey, regionName, TimeAgo } from "../../../com
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useFollowPage } from "../../../lib/community-queries"
+import { useSignedInAction } from "../../../components/community-signin"
 import { AuthorMark } from "./post-comments"
 import "./post-head.css"
 
 /**
  * The top line of a post: who wrote it, as a mark and a name, and when. A page writes as itself; a member who wrote on
  * a page shows as themselves, with the page after the name where the list holds posts of several pages (`onPage` is
- * false). `page` is missing while the list still reads it. `following` is null for signed-out readers, who see no
- * follow button. `menu` holds the post's other actions, at the end of the line. A page that names its country shows
+ * false). `page` is missing while the list still reads it. `following` is null for signed-out readers, whose "Follow"
+ * asks them to sign in first; a page's own list has the follow button in the page's head, so its posts have none. `menu` holds the post's other actions, at the end of the line. A page that names its country shows
  * the flag and the country where its kind would be, so a reader sees at once which region a post comes from.
  */
 export function PostHead({
@@ -37,6 +38,7 @@ export function PostHead({
 }) {
   const { text, languageTag } = useStreamLocale()
   const follow = useFollowPage()
+  const signedIn = useSignedInAction()
   // The feed's page card carries no country; the page's profile, shared with the page itself, does.
   const profile = useQuery({
     queryKey: communityKeys.publicPage(page?.id ?? ""),
@@ -100,14 +102,18 @@ export function PostHead({
           )}
         </span>
       </div>
-      {byPage && following && !following.has(page.id) && (
+      {byPage && !onPage && !following?.has(page.id) && (
         <button
-          className="cp-follow-chip"
+          type="button"
+          className="ps-head-follow"
           disabled={follow.isPending}
-          onClick={() => follow.mutate({ pageId: page.id, following: true })}
+          onClick={() =>
+            signedIn(text(`Đăng nhập để theo dõi ${page.name}.`, `Sign in to follow ${page.name}.`), () =>
+              follow.mutate({ pageId: page.id, following: true }),
+            )
+          }
           aria-label={text(`Theo dõi ${page.name}`, `Follow ${page.name}`)}
         >
-          <StreamIcon name="plus" size={14} />
           {text("Theo dõi", "Follow")}
         </button>
       )}

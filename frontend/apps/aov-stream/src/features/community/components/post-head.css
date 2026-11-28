@@ -55,3 +55,18 @@
   align-items: center;
   gap: 5px;
 }
+/* "Follow" in words, left of the menu: a link's colour, no frame, so the head stays one quiet line. */
+.ps-head-follow {
+  flex: none;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  background: none;
+  color: var(--hub-accent-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ps-head-follow:hover {
+  background: var(--hub-accent-soft);
+}
