@@ -47,7 +47,7 @@ const KIND_WORDS: Record<string, [string, string]> = {
  * to a row under a muted title; only the current tile takes the gold. `sidebar` is the column beside every section page
  * of the wide layout, which starts with the home page and narrows to its sockets below 1180px; `sheet` is the contents
  * sheet of the compact header, the same tiles three to a row. A section the versions of the season in force changed
- * carries a small blue dot on its socket, detailed by its tooltip.
+ * carries a quiet "New" tag on its corner (a small blue dot when only sockets show), detailed by its tooltip.
  */
 export function LibraryNavigation({
   active,
@@ -108,10 +108,14 @@ export function LibraryNavigation({
         >
           <span className="wiki-library-nav-socket">
             <WikiIcon name={icon} size={22} />
-            {mark && <span className="wiki-library-nav-new" />}
           </span>
           <span className="wiki-library-nav-name">{name}</span>
-          {mark && <span className="sr-only">: {t("Mới", "New")}</span>}
+          {mark && (
+            <span className="wiki-library-nav-new">
+              <span className="sr-only">: </span>
+              {t("Mới", "New")}
+            </span>
+          )}
         </Link>
       </NamedLink>
     )
