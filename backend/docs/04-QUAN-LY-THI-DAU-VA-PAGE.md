@@ -1151,7 +1151,12 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
 - Trang công khai mặc định. Cài đặt tài khoản có công tắc "Ẩn trang thành viên của tôi": khi bật, trang trả 404, bài và
   bình luận không mang mã thành viên nên tên không bấm được; tên vẫn hiện như cũ. Tắt công tắc thì trang hiện lại với
   cùng mã.
-- Thích không tạo mã thành viên. Danh sách page đang theo dõi không hiện ở trang thành viên.
+- Thích không tạo mã thành viên.
+- Theo dõi thành viên (29/11/2026): tài khoản đã đăng nhập theo dõi một thành viên như theo dõi page, không tự theo dõi
+  mình. Theo dõi thì người theo dõi cũng có mã thành viên, để danh sách người theo dõi gọi được tên họ. Đầu trang thành
+  viên có nút Theo dõi, số "Đang theo dõi" (thành viên và page họ theo dõi) và số "Người theo dõi"; bấm mỗi số mở danh
+  sách, mỗi dòng có nút theo dõi. Danh sách và số đếm bỏ qua thành viên đang ẩn trang. Bảng tin "Đang theo dõi" gồm bài
+  của page và thành viên đang theo dõi. Theo dõi thành viên không tạo thông báo.
 - Trang thành viên (29/11/2026) có ba mục: "Bài viết" (bài của chính thành viên), "Bình luận" (bình luận đang hiện của họ
   dưới bài đã đăng, mới nhất trước, mỗi bình luận kèm một dòng về bài) và "Yêu thích" (bài đã đăng mà họ thả biểu cảm,
   mới thả trước). Đầu trang có số bài, số bình luận và số lượt được thích (biểu cảm nhận được ở bài và bình luận của họ).
@@ -1279,6 +1284,9 @@ source_language, title, body, images jsonb, model, input_tokens, output_tokens, 
 created_at), unique(post_id, locale); bảng `community.translation_usage` (month là ngày đầu tháng UTC, calls,
 input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời gọi Claude API. Không đổi dữ liệu.
 
+V036 tạo `community.member_follow` (id, member_id FK thành viên, actor, created_at), unique(member_id, actor), index (actor,
+created_at DESC). Theo dõi dùng INSERT ... ON CONFLICT DO NOTHING.
+
 V035 phục vụ "Bài của thành viên": `community.post.page_id` cho phép null, bài thành viên cũ bỏ page và bỏ ghim, CHECK
 bài có page khi và chỉ khi viết với tư cách page, index (actor, created_at DESC) cho bài thành viên;
 `community.report.page_id` cho phép null.
@@ -1361,7 +1369,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/members/{memberId}/revoke hoặc /transfer | Thu hồi / chuyển owner |
 | GET /pages/{id}/posts?kind=, /me/pages/{id}/posts, /me/pages/{id}/feed | Công khai (bài ghim đứng đầu) / quản lý / công khai cùng nháp của chính mình |
 | GET /posts?kind=&q=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false |
-| GET /me/feed?following=&kind=&page=&size= | Bảng tin của người xem, cùng dạng {post,page}; `following=true` chỉ lấy page đang theo dõi |
+| GET /me/feed?following=&kind=&page=&size= | Bảng tin của người xem, cùng dạng {post,page}; `following=true` chỉ lấy bài của page và thành viên đang theo dõi |
 | POST /me/pages/{id}/posts/{postId}/pin | {pinned}; ghim/bỏ ghim bài đã đăng với tư cách page |
 | PUT /me/pages/{id}/live; POST /me/pages/{id}/live/end | {url,title} bật hoặc cập nhật trực tiếp / tắt |
 | PUT /admin/pages/{id}/live; POST /admin/pages/{id}/live/end | Như trên cho người có tournament:write |
@@ -1372,11 +1380,13 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/posts/{id}/reports | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
 | POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |
-| GET /members/{id} | Trang thành viên {id,name,region,activeSince,posts,comments,likesReceived}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId` và `authorRegion`: mã và khu vực của thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
+| GET /members/{id} | Trang thành viên {id,name,region,activeSince,posts,comments,likesReceived,following,followers,followed}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId` và `authorRegion`: mã và khu vực của thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
 | GET /members/{id}/posts?page=&size=; GET /me/members/{id}/posts | Bài của chính thành viên, dạng {post,page} với `page` null; `liked` luôn false ở danh sách công khai. Thành viên xem trang của mình thì thấy cả bản nháp |
 | GET /members/{id}/comments?page=&size= | Bình luận của thành viên, mỗi mục {comment, post}; `post` là {id,title,body,authorName,pageId,pageName} |
 | GET /members/{id}/likes?page=&size=; GET /me/members/{id}/likes | Bài đã đăng mà thành viên thả biểu cảm, mới thả trước, dạng {post,page} |
 | GET /posts/{id}; GET /me/posts/{id} | Một bài đã đăng, dạng {post,page} (`page` null với bài thành viên); bản `/me` kèm `reaction` của người xem |
+| GET /me/members/{id}; POST /me/members/{id}/follow | Trang thành viên kèm `followed` của người xem; {following} trả {following,followers}. Tự theo dõi trả 422 |
+| GET /members/{id}/followers; GET /members/{id}/following/members; GET /members/{id}/following/pages | Người theo dõi, thành viên đang theo dõi (mỗi dòng {id,name,region,followed}, mới nhất trước; bản `/me` của hai danh sách đầu có `followed` của người xem) và page đang theo dõi (hồ sơ công khai, theo tên) |
 | GET /me/member; PUT /me/member | {id,hidden,region} của chính mình, `id` null khi chưa viết gì; PUT {hidden,region} đặt lại cả hai (`region` null là bỏ trống), tạo mã nếu chưa có. Mã khu vực không phải quốc gia ISO thì 422 |
 | POST /me/posts/{id}/like | {liked,reaction?}; `reaction` mặc định `LIKE`, gửi loại khác thì thay biểu cảm cũ; trả {liked,likes,reaction,reactions}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị), `reaction` của người xem và `reactions` như bình luận |
 | POST /me/pages/{id}/follow | {following} |
