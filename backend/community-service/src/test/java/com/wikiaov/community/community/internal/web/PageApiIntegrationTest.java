@@ -661,6 +661,66 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void writersGetAPublicMemberPageWithTheirPublishedPosts() throws Exception {
+        String pageId = publishedOrganization("Member organization");
+        String writer = "member-" + UUID.randomUUID();
+        var story = send(post(ROOT + "/me/pages/" + pageId + "/posts"), writer, false,
+                Map.of("body", "My first post", "asPage", false, "publish", true));
+        var comment = send(post(ROOT + "/me/posts/" + story.path("id").asText() + "/comments"), writer, false,
+                Map.of("body", "And a comment", "asPage", false));
+        send(post(ROOT + "/me/pages/" + pageId + "/posts"), writer, false,
+                Map.of("body", "Not yet", "asPage", false, "publish", false));
+        String memberId = send(get(ROOT + "/me/member"), writer, false, null).path("id").asText();
+
+        assertThat(story.path("authorId").asText()).isEqualTo(memberId);
+        assertThat(comment.path("authorId").asText()).isEqualTo(memberId);
+        mvc.perform(get(ROOT + "/pages/" + pageId + "/posts"))
+                .andExpect(jsonPath("$.items[0].authorId").value(memberId));
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(writer)).andExpect(jsonPath("$.posts").value(1))
+                .andExpect(jsonPath("$.comments").value(1));
+        mvc.perform(get(ROOT + "/members/" + memberId + "/posts")).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].post.body").value("My first post"))
+                .andExpect(jsonPath("$.items[0].page.id").value(pageId));
+    }
+
+    @Test
+    void aHiddenMemberPageIsMissingAndItsWritingLinksNowhere() throws Exception {
+        String pageId = publishedOrganization("Quiet organization");
+        String writer = "quiet-" + UUID.randomUUID();
+        var story = send(post(ROOT + "/me/pages/" + pageId + "/posts"), writer, false,
+                Map.of("body", "Keep me private", "asPage", false, "publish", true));
+        String storyId = story.path("id").asText();
+        send(post(ROOT + "/me/posts/" + storyId + "/comments"), writer, false,
+                Map.of("body", "Me too", "asPage", false));
+        String memberId = story.path("authorId").asText();
+
+        var hidden = send(put(ROOT + "/me/member"), writer, false, Map.of("hidden", true));
+
+        assertThat(hidden.path("id").asText()).isEqualTo(memberId);
+        assertThat(hidden.path("hidden").asBoolean()).isTrue();
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(status().isNotFound());
+        mvc.perform(get(ROOT + "/members/" + memberId + "/posts")).andExpect(status().isNotFound());
+        mvc.perform(get(ROOT + "/pages/" + pageId + "/posts")).andExpect(jsonPath("$.items[0].authorId").isEmpty());
+        mvc.perform(get(ROOT + "/posts/" + storyId + "/comments")).andExpect(jsonPath("$.items[0].authorId").isEmpty());
+        send(put(ROOT + "/me/member"), writer, false, Map.of("hidden", false));
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(status().isOk());
+    }
+
+    @Test
+    void readersWhoNeverWroteHaveNoMemberPageUntilTheyChooseItsVisibility() throws Exception {
+        String reader = "reader-" + UUID.randomUUID();
+
+        var before = send(get(ROOT + "/me/member"), reader, false, null);
+        var chosen = send(put(ROOT + "/me/member"), reader, false, Map.of("hidden", true));
+
+        assertThat(before.path("id").isNull()).isTrue();
+        assertThat(chosen.path("id").isNull()).isFalse();
+        assertThat(send(get(ROOT + "/me/member"), reader, false, null).path("hidden").asBoolean()).isTrue();
+        mvc.perform(get(ROOT + "/me/member")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void anonymousReadersFollowTheCrossPageFeedWhileFollowsAndSuggestionsNeedAnAccount() throws Exception {
         String followed = publishedOrganization("Followed organization");
         String other = publishedOrganization("Other organization");

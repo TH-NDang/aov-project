@@ -60,4 +60,17 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
             """)
     Page<CommunityPost> published(@Nullable String follower, @Nullable String kind, @Nullable String pattern,
             Pageable pageable);
+
+    /** Posts an account published as itself on published pages, newest first; circuits have none. */
+    @Query(value = """
+            select p from CommunityPost p join PageRecord g on g.id = p.pageId
+            where p.actor = :actor and p.asPage = false and p.status = PUBLISHED
+              and g.publishedContent is not null and g.kind <> CIRCUIT
+            order by p.createdAt desc, p.id
+            """, countQuery = """
+            select count(p) from CommunityPost p join PageRecord g on g.id = p.pageId
+            where p.actor = :actor and p.asPage = false and p.status = PUBLISHED
+              and g.publishedContent is not null and g.kind <> CIRCUIT
+            """)
+    Page<CommunityPost> writtenBy(String actor, Pageable pageable);
 }

@@ -87,6 +87,10 @@ public final class PageViews {
     ) {
     }
 
+    /**
+     * A post. {@code authorId} opens the writer's member page: null when the post speaks for the page or the writer
+     * hides their page.
+     */
     public record Post(
             UUID id,
             long version,
@@ -104,7 +108,8 @@ public final class PageViews {
             String title,
             String videoUrl,
             List<String> imageUrls,
-            boolean pinned
+            boolean pinned,
+            @Nullable UUID authorId
     ) {
     }
 
@@ -138,7 +143,8 @@ public final class PageViews {
 
     /**
      * A comment of a post. {@code parentId} is the comment it answers (one level deep), null for one on the post
-     * itself; {@code liked} is always false in the anonymous list.
+     * itself; {@code liked} is always false in the anonymous list. {@code authorId} opens the writer's member page,
+     * as on {@link Post}.
      */
     public record Comment(
             UUID id,
@@ -150,7 +156,28 @@ public final class PageViews {
             boolean own,
             @Nullable UUID parentId,
             long likes,
-            boolean liked
+            boolean liked,
+            @Nullable UUID authorId
+    ) {
+    }
+
+    /**
+     * A member page: the name the account wrote under last, when it first wrote as itself, and how many of its posts
+     * and comments are on show.
+     */
+    public record PublicMember(
+            UUID id,
+            String name,
+            Instant activeSince,
+            long posts,
+            long comments
+    ) {
+    }
+
+    /** The reader's own member page; {@code id} is null until they write as themselves or choose to hide it. */
+    public record MemberSettings(
+            @Nullable UUID id,
+            boolean hidden
     ) {
     }
 

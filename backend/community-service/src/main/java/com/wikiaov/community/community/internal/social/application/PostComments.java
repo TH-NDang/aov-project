@@ -21,6 +21,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,14 +39,16 @@ public class PostComments {
     private final CommunityCommentRepository comments;
     private final CommentLikeRepository likes;
     private final PageNotifications notifications;
+    private final CommunityMembers members;
 
     public PostComments(PageAccess access, CommunityPostRepository posts, CommunityCommentRepository comments,
-            CommentLikeRepository likes, PageNotifications notifications) {
+            CommentLikeRepository likes, PageNotifications notifications, CommunityMembers members) {
         this.access = access;
         this.posts = posts;
         this.comments = comments;
         this.likes = likes;
         this.notifications = notifications;
+        this.members = members;
     }
 
     /** The visible comments of a post, oldest first; {@code personal} reads them as the account, with its likes. */
@@ -56,6 +59,8 @@ public class PostComments {
 
         var rows = comments.findVisible(postId, PageProfiles.paging(page, size));
         var ids = rows.map(CommunityComment::getId).toList();
+        var authors = members.authors(rows.getContent().stream().filter(row -> !row.getAsPage())
+                .map(CommunityComment::getActor).collect(Collectors.toSet()));
         var likeCounts = new HashMap<UUID, Long>();
         var liked = new HashSet<UUID>();
         if (!ids.isEmpty()) {
@@ -66,7 +71,7 @@ public class PostComments {
         }
 
         return PageSlice.from(rows.map(row -> view(row, actor, likeCounts.getOrDefault(row.getId(), 0L),
-                liked.contains(row.getId()))));
+                liked.contains(row.getId()), row.getAsPage() ? null : authors.get(row.getActor()))));
     }
 
     /**
@@ -101,12 +106,15 @@ public class PostComments {
         row.setCreatedAt(Instant.now());
         row.setAuthorName(asPage ? access.social(post.getPageId()).getPublishedContent().name() : actor.name());
         comments.saveAndFlush(row);
+        if (!asPage) {
+            members.enlist(actor);
+        }
         if (!post.getActor().equals(actor.key())) {
             notifications.send(post.getActor(), post.getPageId(), NotificationKind.POST_COMMENTED);
         }
         access.audit(post.getPageId(), actor, PageAuditAction.PAGE_COMMENT_ADDED);
 
-        return view(row, actor, 0, false);
+        return view(row, actor, 0, false, asPage ? null : members.author(actor.key()));
     }
 
     /** Likes or unlikes a visible comment of a published post; repeats change nothing. */
@@ -142,9 +150,10 @@ public class PostComments {
         return post;
     }
 
-    private static Comment view(CommunityComment row, @Nullable CommunityActor actor, long likeCount, boolean liked) {
+    private static Comment view(CommunityComment row, @Nullable CommunityActor actor, long likeCount, boolean liked,
+            @Nullable UUID authorId) {
         return new Comment(row.getId(), row.getPostId(), row.getAuthorName(), row.getAsPage(), row.getBody(),
                 row.getCreatedAt(), actor != null && actor.key().equals(row.getActor()), row.getParentId(), likeCount,
-                liked);
+                liked, authorId);
     }
 }

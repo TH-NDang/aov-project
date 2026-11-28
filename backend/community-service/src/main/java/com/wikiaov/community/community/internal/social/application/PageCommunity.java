@@ -31,6 +31,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -48,10 +50,12 @@ public class PageCommunity {
     private final PageNotifications notifications;
     private final PageProfiles profiles;
     private final CompetitionAssets assets;
+    private final CommunityMembers members;
 
     public PageCommunity(PageAccess access, CommunityPostRepository posts, CommunityCommentRepository comments,
             PageFollowRepository follows, PostLikeRepository likes, CommunityReportRepository reports,
-            PageNotifications notifications, PageProfiles profiles, CompetitionAssets assets) {
+            PageNotifications notifications, PageProfiles profiles, CompetitionAssets assets,
+            CommunityMembers members) {
         this.access = access;
         this.posts = posts;
         this.comments = comments;
@@ -61,6 +65,7 @@ public class PageCommunity {
         this.notifications = notifications;
         this.profiles = profiles;
         this.assets = assets;
+        this.members = members;
     }
 
     @Transactional(readOnly = true)
@@ -103,6 +108,18 @@ public class PageCommunity {
                 posts.published(following ? actor.key() : null, filter, null,
                         PageProfiles.paging(page, size)),
                 actor);
+    }
+
+    /**
+     * The posts a member published as themselves on published pages, newest first; {@code personal} reads them as the
+     * account, with its likes.
+     */
+    @Transactional(readOnly = true)
+    public PageSlice<FeedPost> memberPosts(UUID memberId, int page, int size, boolean personal) {
+        var actor = personal ? CommunityActor.require() : null;
+        var member = members.shown(memberId);
+
+        return feedView(posts.writtenBy(member.getActor(), PageProfiles.paging(page, size)), actor);
     }
 
     public Post write(UUID pageId, UUID id, Long version, PostContent input, boolean asPage, boolean publish) {
@@ -148,6 +165,9 @@ public class PageCommunity {
         }
         row.setUpdatedAt(Instant.now());
         posts.saveAndFlush(row);
+        if (!asPage) {
+            members.enlist(actor);
+        }
         access.audit(pageId, actor, PageAuditAction.PAGE_POST_SAVED);
         if (newlyPublished && asPage) {
             notifications.followers(pageId, NotificationKind.PAGE_POST_PUBLISHED,
@@ -155,7 +175,7 @@ public class PageCommunity {
         }
         return postView(row, actor, likes.countByPostId(row.getId()),
                 likes.existsByPostIdAndActor(row.getId(), actor.key()),
-                comments.countVisible(row.getId()));
+                comments.countVisible(row.getId()), authorOf(row));
     }
 
     public void follow(UUID pageId, boolean following) {
@@ -203,7 +223,7 @@ public class PageCommunity {
         access.audit(pageId, actor, pinned ? PageAuditAction.PAGE_POST_PINNED : PageAuditAction.PAGE_POST_UNPINNED);
 
         return postView(post, actor, likes.countByPostId(postId), likes.existsByPostIdAndActor(postId, actor.key()),
-                comments.countVisible(postId));
+                comments.countVisible(postId), authorOf(post));
     }
 
     public Liking like(UUID postId, boolean liked) {
@@ -324,6 +344,8 @@ public class PageCommunity {
         var likeCounts = new HashMap<UUID, Long>();
         var commentCounts = new HashMap<UUID, Long>();
         var liked = new HashSet<UUID>();
+        var authors = members.authors(rows.getContent().stream().filter(row -> !row.getAsPage())
+                .map(CommunityPost::getActor).collect(Collectors.toSet()));
         if (!ids.isEmpty()) {
             likes.countByPosts(ids).forEach(count -> likeCounts.put(count.getPostId(), count.getLikes()));
             comments.countByPosts(ids).forEach(count -> commentCounts.put(count.getPostId(), count.getComments()));
@@ -333,7 +355,8 @@ public class PageCommunity {
         }
 
         return rows.map(row -> postView(row, actor, likeCounts.getOrDefault(row.getId(), 0L),
-                liked.contains(row.getId()), commentCounts.getOrDefault(row.getId(), 0L)));
+                liked.contains(row.getId()), commentCounts.getOrDefault(row.getId(), 0L),
+                row.getAsPage() ? null : authors.get(row.getActor())));
     }
 
     /** Feed rows whose page was withdrawn between the two reads are dropped from the slice. */
@@ -346,10 +369,16 @@ public class PageCommunity {
         return new PageSlice<>(items, rows.getNumber(), rows.getSize(), rows.getTotalElements());
     }
 
-    private Post postView(CommunityPost row, CommunityActor actor, long likeCount, boolean liked, long commentCount) {
+    private @Nullable UUID authorOf(CommunityPost row) {
+        return row.getAsPage() ? null : members.author(row.getActor());
+    }
+
+    private Post postView(CommunityPost row, CommunityActor actor, long likeCount, boolean liked, long commentCount,
+            @Nullable UUID authorId) {
         return new Post(row.getId(), row.getVersion(), row.getPageId(), row.getAuthorName(), row.getAsPage(),
                 row.getBody(), row.getStatus().name(), row.getCreatedAt(),
                 actor != null && actor.key().equals(row.getActor()), likeCount, liked, commentCount, row.getKind(),
-                row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()), row.getPinnedAt() != null);
+                row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()), row.getPinnedAt() != null,
+                authorId);
     }
 }
