@@ -93,13 +93,17 @@ public class HeroAuthoring {
             throw HeroValidation.invalid("The release does not belong to the selected ruleset.");
         }
         HeroValidation.locale(input.initialLocale());
+        String code = CharacterCodes.hero(input.code());
+        if (slugs.isSlug(code)) {
+            throw new ApiException(HeroErrorCode.HERO_CODE_EXISTS, "The hero code is another hero's public slug.");
+        }
 
         var actor = actors.require();
         UUID id = UUID.randomUUID();
         try {
             var hero = new HeroIdentity();
             hero.setId(id);
-            hero.setCode(CharacterCodes.hero(input.code()));
+            hero.setCode(code);
             hero.setCreatedAt(clock.instant());
             hero.setCreatedByIssuer(actor.issuer());
             hero.setCreatedBySubject(actor.subject());

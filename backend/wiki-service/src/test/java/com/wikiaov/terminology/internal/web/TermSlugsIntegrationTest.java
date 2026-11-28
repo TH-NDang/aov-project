@@ -145,6 +145,19 @@ class TermSlugsIntegrationTest {
     }
 
     @Test
+    void aNewTermMayNotTakeAnotherTermsSlugAsItsKeyButATermListedAgainKeepsItsOwn() throws Exception {
+        var refused = write(entities -> entities.add(term("passive", true, "Bị động", "Passive")), 422);
+
+        assertThat(context(refused, "REFERENCE_INVALID_SETTINGS")).containsEntry("referenceKey", "passive")
+                .containsEntry("takenBy", "noi-tai");
+        assertThat(slugRows("passive")).isEmpty();
+        save(term("tam-xa", true, "Tầm xa", "Range"));
+        saveWithout("tam-xa");
+        save(term("tam-xa", true, "Tầm xa", "Range"));
+        assertThat(indexed("tam-xa")).isTrue();
+    }
+
+    @Test
     void theStartupFillStoresWhatIsMissingOnceAndThenChangesNothing() {
         // A database from before the slugs: TRUNCATE skips the guard, which only rejects row deletes.
         jdbc.sql("TRUNCATE terminology.term_slug").update();
@@ -180,13 +193,18 @@ class TermSlugsIntegrationTest {
     }
 
     private void write(Consumer<List<Map<String, Object>>> change) throws Exception {
+        write(change, 200);
+    }
+
+    /** Saves the current settings changed by {@code change} and expects the status. */
+    private Map<String, Object> write(Consumer<List<Map<String, Object>>> change, int expected) throws Exception {
         var current = send(get(ADMIN + "/reference-settings"), null, reader(), 200);
         var settings = new HashMap<>((Map<String, Object>) current.get("settings"));
         var entities = new ArrayList<>((List<Map<String, Object>>) settings.get("entities"));
         change.accept(entities);
         settings.put("entities", entities);
-        send(put(ADMIN + "/reference-settings"), Map.of("expectedVersion", current.get("version"), "settings",
-                settings), editor(), 200);
+        return send(put(ADMIN + "/reference-settings"), Map.of("expectedVersion", current.get("version"), "settings",
+                settings), editor(), expected);
     }
 
     private boolean indexed(String key) throws Exception {

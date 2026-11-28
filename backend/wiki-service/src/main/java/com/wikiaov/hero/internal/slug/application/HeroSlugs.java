@@ -106,6 +106,14 @@ public class HeroSlugs implements PublicSlugSource {
         return fill(slugs.observations(RevisionState.PUBLISHED));
     }
 
+    /**
+     * Whether a hero holds {@code code} as a slug, current or retired, in any locale. A code reaches its hero in
+     * every locale, so a new hero may not take a slug another one holds as its code.
+     */
+    public boolean isSlug(String code) {
+        return slugs.existsBySlug(code);
+    }
+
     @PreAuthorize("hasAuthority('catalog:read')")
     public PublicSlugs.View view(UUID heroId) {
         store.requireHero(heroId);

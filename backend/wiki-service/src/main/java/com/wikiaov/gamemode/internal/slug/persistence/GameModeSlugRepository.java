@@ -16,6 +16,9 @@ public interface GameModeSlugRepository extends JpaRepository<GameModeSlug, UUID
 
     List<GameModeSlug> findByOwnerIdIn(Collection<UUID> ownerIds);
 
+    /** Whether any owner holds {@code slug} in any locale, current or retired. */
+    boolean existsBySlug(String slug);
+
     /**
      * Stores a new current slug unless the locale already has that slug or the mode already has a current slug there.
      * A native insert, because {@code ON CONFLICT DO NOTHING} lets a fill running at the same time on another

@@ -20,6 +20,7 @@ import com.wikiaov.terminology.internal.application.ReferenceErrorCode;
 import com.wikiaov.terminology.internal.settings.persistence.ReferenceConfigurationRepository;
 import com.wikiaov.terminology.internal.settings.persistence.entity.ReferenceConfiguration;
 import com.wikiaov.terminology.internal.slug.persistence.TermSlugRepository;
+import com.wikiaov.terminology.internal.slug.persistence.entity.TermSlug;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -129,6 +130,24 @@ class TermSlugsTest {
                 .isInstanceOfSatisfying(ApiException.class, error -> {
                     assertThat(error.getErrorCode()).isEqualTo(ReferenceErrorCode.REFERENCE_SLUG_TAKEN);
                     assertThat(error.getContext()).containsEntry("takenBy", "noi-tai");
+                });
+    }
+
+    @Test
+    void aNewKeyAnotherTermHoldsAsASlugIsRefusedButAListedTermAndATermWithItsOwnSlugPass() {
+        term("noi-tai", true, "Nội tại", "Passive");
+        when(slugs.findBySlug("passive"))
+                .thenReturn(List.of(TermSlug.current("noi-tai", "en-US", "passive", "test", "editor", NOW)));
+        when(slugs.findBySlug("tam-xa"))
+                .thenReturn(List.of(TermSlug.current("tam-xa", "vi-VN", "tam-xa", "test", "editor", NOW)));
+
+        service.requireNewKeysFree(List.of("noi-tai", "tam-xa", "hoi-chieu"));
+
+        assertThatThrownBy(() -> service.requireNewKeysFree(List.of("passive")))
+                .isInstanceOfSatisfying(ApiException.class, error -> {
+                    assertThat(error.getErrorCode()).isEqualTo(ReferenceErrorCode.REFERENCE_INVALID_SETTINGS);
+                    assertThat(error.getContext()).containsEntry("referenceKey", "passive").containsEntry("takenBy",
+                            "noi-tai");
                 });
     }
 

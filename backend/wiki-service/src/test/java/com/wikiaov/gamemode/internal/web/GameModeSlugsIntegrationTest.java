@@ -116,6 +116,15 @@ class GameModeSlugsIntegrationTest {
     }
 
     @Test
+    void aNewModeMayNotTakeAnotherModesSlugAsItsCode() throws Exception {
+        UUID chess = published("co-lien-quan");
+        send(put(ADMIN + "/" + chess + "/slugs/en-US"), Map.of("slug", "auto-chess"), publisher(), 200);
+
+        assertThat(send(post(ADMIN), Map.of("code", "auto-chess", "name", "Cờ nhanh", "group", "ENTERTAINMENT"),
+                editor(), 409)).containsEntry("code", "GAME_MODE_CODE_TAKEN");
+    }
+
+    @Test
     void theStartupFillStoresWhatIsMissingOnceAndThenChangesNothing() throws Exception {
         UUID chess = published("co-lien-quan");
         create("dau-truong");

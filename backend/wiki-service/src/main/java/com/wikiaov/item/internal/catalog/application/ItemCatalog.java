@@ -108,6 +108,9 @@ public class ItemCatalog {
         if (identities.findByCode(input.code()).isPresent()) {
             conflict("The code is already in use.");
         }
+        if (slugs.isSlug(input.code())) {
+            conflict("The code is another entry's public slug.");
+        }
         requireObservationContext(input.rulesetId(), input.effectiveFromPatchVariantId(), false);
 
         var owner = createIdentity(input.code());

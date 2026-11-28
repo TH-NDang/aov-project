@@ -185,9 +185,18 @@ public final class HeroAuthoringFixture {
         return UUID.fromString((String) draft.get("heroId"));
     }
 
+    /** The body that creates a hero at the fixture's release, for a test that expects the creation to fail. */
+    public Map<String, Object> creation(String code, String vietnameseName) {
+        return creation(code, vietnameseName, release);
+    }
+
+    private Map<String, Object> creation(String code, String vietnameseName, UUID release) {
+        return Map.of("code", code, "initialLocale", "vi-VN", "name", vietnameseName, "rulesetId", ruleset,
+                "releaseId", release);
+    }
+
     private Map<String, Object> create(String code, String vietnameseName, UUID release) throws Exception {
-        return send(post(ROOT + "/admin/heroes"), Map.of("code", code, "initialLocale", "vi-VN", "name",
-                vietnameseName, "rulesetId", ruleset, "releaseId", release), 201);
+        return send(post(ROOT + "/admin/heroes"), creation(code, vietnameseName, release), 201);
     }
 
     /** A published patch of the ruleset with this ordinal, released in VN at {@code effectiveAt}. */

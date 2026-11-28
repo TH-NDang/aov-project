@@ -109,6 +109,14 @@ public class ArcanaSlugs implements PublicSlugSource {
         return fill(slugs.observations(RevisionState.PUBLISHED));
     }
 
+    /**
+     * Whether a entry holds {@code code} as a slug, current or retired, in any locale. A code reaches its entry in
+     * every locale, so a new entry may not take a slug another one holds as its code.
+     */
+    public boolean isSlug(String code) {
+        return slugs.existsBySlug(code);
+    }
+
     @PreAuthorize("hasAuthority('catalog:read')")
     public PublicSlugs.View view(UUID id) {
         identities.findById(id).orElseThrow(ArcanaSlugs::notFound);

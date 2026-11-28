@@ -95,6 +95,27 @@ public class TermSlugs implements PublicSlugSource {
         return fill(slugs.glossaryKeys(TERM_KIND));
     }
 
+    /**
+     * Refuses a term key the glossary does not list yet when another term holds it as a slug, current or retired, in
+     * any locale: a key reaches its term in every locale, so it would lead to two terms. A term listed again keeps its
+     * own slugs. It runs in the caller's transaction before a settings save replaces the entries.
+     */
+    public void requireNewKeysFree(Collection<String> referenceKeys) {
+        var listed = Set.copyOf(slugs.glossaryKeys(TERM_KIND));
+        for (String key : referenceKeys) {
+            if (listed.contains(key)) {
+                continue;
+            }
+            var holder = slugs.findBySlug(key).stream().map(TermSlug::getReferenceKey)
+                    .filter(other -> !other.equals(key)).findFirst();
+            if (holder.isPresent()) {
+                throw new ApiException(ReferenceErrorCode.REFERENCE_INVALID_SETTINGS,
+                        "A new term key is another term's public slug.",
+                        Map.of("referenceKey", key, "takenBy", holder.get()));
+            }
+        }
+    }
+
     @PreAuthorize("hasAuthority('catalog:read')")
     public PublicSlugs.View view(String referenceKey) {
         requireTerm(referenceKey);

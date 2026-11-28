@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -196,6 +197,16 @@ class WarehouseSlugsIntegrationTest {
                 .content("{\"slug\":\"ngoc-cong\"}")).andExpect(status().isForbidden());
 
         assertThat(slugRows("arcana", attack)).containsExactly(List.of("vi-VN", "attack", true));
+    }
+
+    @Test
+    void aNewEntryMayNotTakeAnotherEntrysSlugAsItsCode() throws Exception {
+        published("arcana", "red-attack", arcana("Ngọc công", "Attack Mark"));
+
+        assertThat(warehouse.send(post(ROOT + "/arcana"), Map.of("code", "attack-mark", "rulesetId",
+                WarehouseFixture.RULESET, "effectiveFromPatchVariantId", WarehouseFixture.VARIANT, "initialLocale",
+                "vi-VN", "name", "Ngọc mới"), 409)).containsEntry("code", "ARCANA_CONFLICT");
+        published("items", "attack-mark", item("Kiếm công", null));
     }
 
     @ParameterizedTest

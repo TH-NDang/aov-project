@@ -117,6 +117,10 @@ public class GameModeCatalog {
         if (modes.findByCode(input.code()).isPresent()) {
             throw new ApiException(GameModeErrorCode.GAME_MODE_CODE_TAKEN, "The code is already in use.");
         }
+        if (slugs.isSlug(input.code())) {
+            throw new ApiException(GameModeErrorCode.GAME_MODE_CODE_TAKEN,
+                    "The code is another game mode's public slug.");
+        }
         var content = input.content() == null
                 ? GameModeContent.initial(input.name(), input.group())
                 : input.content();

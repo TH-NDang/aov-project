@@ -18,6 +18,9 @@ public interface TermSlugRepository extends JpaRepository<TermSlug, UUID> {
 
     List<TermSlug> findByReferenceKeyIn(Collection<String> referenceKeys);
 
+    /** The rows of {@code slug} in every locale, current or retired. */
+    List<TermSlug> findBySlug(String slug);
+
     /**
      * Stores a new current slug unless the locale already has that slug or the term already has a current slug there.
      * A native insert, because {@code ON CONFLICT DO NOTHING} lets a fill running at the same time on another

@@ -10,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -123,6 +124,14 @@ class HeroSlugsIntegrationTest {
 
         assertThat(slugRows(heroId(draft))).contains(List.of("vi-VN", "ngo-khong", true));
         assertThat(slugRows(sun)).contains(List.of("vi-VN", "ngo-khong-2", true));
+    }
+
+    @Test
+    void aNewHeroMayNotTakeAnotherHerosSlugAsItsCode() throws Exception {
+        heroes.published("yorn", "Yorn Thần Tiễn");
+
+        assertThat(heroes.send(post(ROOT + "/admin/heroes"), heroes.creation("yorn-than-tien", "Yorn"), 409))
+                .containsEntry("code", "HERO_CODE_EXISTS");
     }
 
     @Test
