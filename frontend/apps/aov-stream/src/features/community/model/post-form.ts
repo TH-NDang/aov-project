@@ -19,9 +19,6 @@ export function postForm(post: Pick<CommunityPost, "kind" | "body" | "videoUrl" 
   return body && body.length <= STATEMENT && !body.includes("\n") ? "statement" : "text"
 }
 
-/** Whether a post's words fold behind "Show more". */
-export const foldsBody = (body: string) => body.length > 420 || body.split("\n").length > 7
-
 /**
  * What a folded pinned post shows: its first picture, or its video's, and its headline, or the first line of its words
  * without the markup of names.

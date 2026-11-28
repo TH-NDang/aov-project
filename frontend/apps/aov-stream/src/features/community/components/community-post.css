@@ -59,7 +59,7 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
+  -webkit-line-clamp: 2;
 }
 .ps-fold {
   margin-top: -8px;
@@ -96,6 +96,9 @@
 }
 .ps-news .ps-body {
   color: rgb(255 255 255 / 84%);
+}
+.ps-news .ps-fold {
+  color: #fff;
 }
 .ps-news-words > .ps-title + .ps-body {
   margin-top: -2px;

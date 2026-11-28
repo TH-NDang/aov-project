@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CommunityPost, PageCard, PageRole, PostTranslation } from "@aov/community-contracts"
 import {
@@ -16,7 +16,7 @@ import { refreshPostLists } from "../../../lib/community-keys"
 import { focusesFoldedLink } from "../../../lib/folded-text"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { useSignedInAction } from "../../../components/community-signin"
-import { foldsBody, postForm } from "../model/post-form"
+import { postForm } from "../model/post-form"
 import { replacesWords } from "../model/post-translation"
 import { PostImages, PostVideo } from "./post-media"
 import { PostComments } from "./post-comments"
@@ -275,19 +275,33 @@ function PostContent({
   )
 }
 
-/** The words of a post. Long ones fold, and open for a keyboard that reaches a link inside. */
+/**
+ * The words of a post, two lines of them until the reader asks for the rest; "Show more" shows only when there is more
+ * than fits. The words also open for a keyboard that reaches a link in the hidden part.
+ */
 function PostBody({ body, lang }: { body: string; lang?: string }) {
   const { text } = useStreamLocale()
   const [unfolded, setUnfolded] = useState(false)
-  const long = foldsBody(body)
+  const [overflows, setOverflows] = useState(false)
+  const words = useRef<HTMLParagraphElement>(null)
+  // The two lines are measured where they are drawn: how much fits depends on the width and the font.
+  useLayoutEffect(() => {
+    const element = words.current
+    if (!element || unfolded || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => setOverflows(element.scrollHeight > element.clientHeight + 1))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [body, unfolded])
+  const long = overflows || unfolded
   return (
     <>
       <p
+        ref={words}
         className="cp-prose ps-body"
         lang={lang}
-        data-folded={(long && !unfolded) || undefined}
+        data-folded={!unfolded || undefined}
         onFocus={(event) => {
-          if (long && focusesFoldedLink(event)) setUnfolded(true)
+          if (focusesFoldedLink(event)) setUnfolded(true)
         }}
       >
         <ReferenceText text={body} />

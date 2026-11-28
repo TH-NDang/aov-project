@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { foldsBody, pinnedSummary, postChange, postForm } from "../src/features/community/model/post-form.ts"
+import { pinnedSummary, postChange, postForm } from "../src/features/community/model/post-form.ts"
 
 const post = (extra: object = {}) => ({ kind: "TEXT" as const, body: "", videoUrl: null, imageUrls: [], ...extra })
 
@@ -21,12 +21,6 @@ test("a short message on one line is a statement, a longer or broken one is text
 
 test("a post without words is text, so it is never set large", () => {
   assert.equal(postForm(post({ body: "  " })), "text")
-})
-
-test("only long words fold", () => {
-  assert.equal(foldsBody("Short."), false)
-  assert.equal(foldsBody("a".repeat(421)), true)
-  assert.equal(foldsBody("line\n".repeat(8)), true)
 })
 
 test("a folded pinned post shows its first picture, else its video's, and its headline", () => {
