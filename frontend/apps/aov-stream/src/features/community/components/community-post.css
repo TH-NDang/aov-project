@@ -1,12 +1,14 @@
 /*
  * Posts, read from the top: who wrote it and when (post-head.css), the headline, the words, then the video or the
  * pictures. A post is at most 600px wide, so a picture or a video never fills a wide screen and the like and comment
- * buttons end where the picture ends; a line parts it from the next.
+ * buttons end where the picture ends. Each post is a block of its own on the page's ground, a small gap from the next;
+ * on a phone the blocks run to the screen's edges.
  */
 .ps-list {
   display: flex;
   min-width: 0;
   flex-direction: column;
+  gap: 10px;
 }
 .ps-post {
   display: grid;
@@ -14,13 +16,15 @@
   max-width: 600px;
   min-width: 0;
   gap: 14px;
-  padding: 22px 0;
-  border-top: 1px solid var(--hub-border);
+  padding: 18px 20px 12px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
 }
-.ps-list > .ps-post:first-child,
+/* On its own page a post is the page itself: no block around it. */
 .ps-post[data-detail] {
-  padding-top: 4px;
-  border-top: 0;
+  padding: 8px 0;
+  border-radius: 0;
+  background: none;
 }
 .ps-skeleton {
   height: 220px;
@@ -166,6 +170,15 @@
 }
 
 @media (max-width: 899.98px) {
+  .ps-list {
+    gap: 8px;
+    margin-inline: calc(-1 * var(--hub-gutter));
+  }
+  .ps-post {
+    max-width: none;
+    padding: 14px var(--hub-gutter) 8px;
+    border-radius: 0;
+  }
   .ps-news-words {
     padding: 16px 16px 18px;
   }
