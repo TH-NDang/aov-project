@@ -179,6 +179,8 @@ export type PageCard = {
   represented: boolean
   /** On a player's card: the team they play for now. */
   team?: TeamBadge | null
+  /** The region the page names, as its editors wrote it: a code such as `VN`, or a country's name. */
+  country?: string | null
 }
 /** A team as a player's posts show it, beside the player's name. */
 export type TeamBadge = { id: string; code: string; name: string; logoUrl?: string | null }
