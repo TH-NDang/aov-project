@@ -11,9 +11,8 @@
   font: var(--wiki-type-body);
   padding: 4px 14px 16px;
 }
-/* The sheet is a raised panel itself, so its tiles sit a step lower. */
+/* The sheet is a raised panel itself, so a hovered tile steps up one more. */
 .wiki-library-navigation[data-layout="sheet"] {
-  --nav-tile: var(--aov-wiki-panel-deep);
   --nav-tile-hover: var(--aov-wiki-panel-high);
 }
 .wiki-library-nav-group {
@@ -73,7 +72,9 @@
 .wiki-library-nav-link:hover::before {
   background-color: var(--nav-tile-hover);
 }
+/* The socket steps up with the tile so it never melts into it. */
 .wiki-library-nav-link:hover {
+  --nav-socket: var(--aov-wiki-line-strong);
   color: var(--aov-wiki-text);
 }
 .wiki-library-nav-link:focus-visible {
@@ -178,6 +179,13 @@
   .wiki-library-nav-link::before,
   .wiki-library-nav-socket {
     transition: none;
+  }
+}
+/* Contrast themes drop the tiles' colours: the current section keeps an outline in the system's text colour. */
+@media (forced-colors: active) {
+  .wiki-library-nav-link[aria-current="page"] {
+    outline: 2px solid CanvasText;
+    outline-offset: -3px;
   }
 }
 
