@@ -8,7 +8,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { PageBar } from "../../../components/page-bar"
 import { StreamHead } from "../../../components/stream-head"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -56,8 +58,16 @@ export function CommunityMemberPage() {
     retry: (count, error) => !missing(error) && count < 2,
   })
   const name = member.data?.name
+  const mine = useOwnMemberPage(member.data?.id)
+  // On a phone the page stands on its own: back, the member's name, and the page's menu in a bar of its own.
+  const bar = (
+    <PageBar
+      title={name ?? text("Thành viên", "Member")}
+      menu={member.data && <MemberMenu member={member.data} mine={mine} bare />}
+    />
+  )
   return (
-    <StreamShell>
+    <StreamShell bar={bar}>
       <StreamHead
         title={name ? `${name} — AOV Stream` : text("Thành viên — AOV Stream", "Member — AOV Stream")}
         noindex
@@ -89,7 +99,7 @@ export function CommunityMemberPage() {
               )}
             </section>
           ) : (
-            <MemberBody member={member.data}>
+            <MemberBody member={member.data} mine={mine}>
               <nav className="cp-member-tabs" aria-label={text("Mục của thành viên", "Member sections")}>
                 {memberTabs.map(([value, icon, label]) => (
                   <button
@@ -119,7 +129,7 @@ export function CommunityMemberPage() {
 }
 
 /** Whether the reader is looking at their own member page. */
-function useOwnMemberPage(member: CommunityMember) {
+function useOwnMemberPage(memberId: string | undefined) {
   const session = useCommunitySession()
   const own = useQuery({
     queryKey: communityKeys.memberSettings(session.revision),
@@ -127,13 +137,12 @@ function useOwnMemberPage(member: CommunityMember) {
     enabled: session.status === "authenticated",
     staleTime: 60_000,
   })
-  return own.data?.id === member.id
+  return !!memberId && own.data?.id === memberId
 }
 
 /** The head across the page, then the tabs and their list in the feed's column, and on a computer "About" beside it. */
-function MemberBody({ member, children }: { member: CommunityMember; children: ReactNode }) {
+function MemberBody({ member, mine, children }: { member: CommunityMember; mine: boolean; children: ReactNode }) {
   const card = useProfileCard(member.profileKey)
-  const mine = useOwnMemberPage(member)
   return (
     <>
       <MemberHead member={member} card={card.data ?? null} mine={mine} />
@@ -149,12 +158,14 @@ function MemberBody({ member, children }: { member: CommunityMember; children: R
  * The cover of the member's card across the top (their colour when they chose none), the avatar over its lower edge,
  * the name with the flag of their region and a line of introduction beside it, ⋯ and Follow at the right, then four
  * figures: posts, whom they follow, who follows them and the reactions their writing received. The two follow figures
- * open their lists. On their own page Follow becomes "Edit profile" and the cover offers to change it.
+ * open their lists. On their own page Follow becomes "Edit profile" and the cover offers to change it. On a phone ⋯ is
+ * in the page's bar and Follow is a round plus.
  */
 function MemberHead({ member, card, mine }: { member: CommunityMember; card: ProfileCard | null; mine: boolean }) {
   const [lists, setLists] = useState<FollowSide | null>(null)
   const { text, languageTag } = useStreamLocale()
   const timeZone = useUserTimeZone()
+  const compact = usePageLayout() === "compact"
   const since = new Intl.DateTimeFormat(languageTag, { month: "numeric", year: "numeric", timeZone }).format(
     new Date(member.activeSince),
   )
@@ -195,14 +206,19 @@ function MemberHead({ member, card, mine }: { member: CommunityMember; card: Pro
           </p>
         </div>
         <div className="cp-member-actions">
-          <MemberMenu member={member} mine={mine} />
+          {!compact && <MemberMenu member={member} mine={mine} />}
           {mine ? (
             <Link to="/account" className="cp-member-edit">
               <StreamIcon name="edit" size={16} />
               {text("Sửa hồ sơ", "Edit profile")}
             </Link>
           ) : (
-            <FollowMemberButton memberId={member.id} name={member.name} followed={member.followed === true} />
+            <FollowMemberButton
+              memberId={member.id}
+              name={member.name}
+              followed={member.followed === true}
+              round={compact}
+            />
           )}
         </div>
       </div>
@@ -255,8 +271,8 @@ function MemberAvatar({ name, url }: { name: string; url: string | null }) {
   )
 }
 
-/** ⋯ beside Follow: copy the page's address, and on the reader's own page where to hide it. */
-function MemberMenu({ member, mine }: { member: CommunityMember; mine: boolean }) {
+/** ⋯ beside Follow, or in the bar on a phone: copy the page's address, and on the reader's own page where to hide it. */
+function MemberMenu({ member, mine, bare = false }: { member: CommunityMember; mine: boolean; bare?: boolean }) {
   const { text } = useStreamLocale()
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -276,7 +292,7 @@ function MemberMenu({ member, mine }: { member: CommunityMember; mine: boolean }
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="hub-icon-button cp-member-more"
+          className={bare ? "hub-icon-button" : "hub-icon-button cp-member-more"}
           aria-label={copied ? text("Đã sao chép liên kết", "Link copied") : text("Thêm", "More")}
         >
           <StreamIcon name={copied ? "check" : "more"} size={18} />

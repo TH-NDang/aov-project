@@ -22,6 +22,14 @@
   padding: 0 12px;
   font-size: 13px;
 }
+/* A round plus or tick, in the head of a member page on a phone. */
+.cp-follow-button[data-round] {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+}
 .cp-follow-button:disabled {
   opacity: 0.6;
 }

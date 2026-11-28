@@ -1,0 +1,45 @@
+/* A phone page's own bar, pinned at the top: back, the page's name, its menu. */
+.page-bar {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: env(safe-area-inset-top, 0px) var(--hub-gutter) 0;
+  border-bottom: 1px solid var(--hub-bar-line);
+  background: var(--hub-bar);
+  color: var(--hub-text);
+}
+.page-bar-back {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  margin-left: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--hub-text);
+}
+.page-bar-back:active {
+  background: var(--hub-hover);
+}
+.page-bar-title {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.page-bar-menu {
+  display: flex;
+  justify-content: flex-end;
+  margin-right: -6px;
+}
