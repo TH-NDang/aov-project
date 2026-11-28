@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { postKindLabels, type PageRole, type PostKind } from "@aov/community-contracts"
+import { postKindLabels, type PostKind } from "@aov/community-contracts"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
@@ -26,51 +26,39 @@ const imageLines = (value: string) =>
     .map((line) => line.trim())
     .filter(Boolean)
 
+/** The page a post speaks for, when it is written there by its owner or an editor. */
+export type ComposerPage = { id: string; name: string }
+
 /**
- * The place to write a post: one line that opens into the form of the kind asked for. `manage` is the page's own
- * manager, where an owner or editor writes as the page first. A phone gets one wide button instead, which opens the
- * form on a sheet from the bottom, with room to write and the buttons to post always in reach.
+ * The place to write a post: one line that opens into the form of the kind asked for. With `page` the post speaks for
+ * that page; without, it is the reader's own and belongs to no page. A phone gets one wide button instead, which opens
+ * the form on a sheet from the bottom, with room to write and the buttons to post always in reach.
  */
-export function PostComposer({
-  pageId,
-  pageName,
-  role,
-  manage,
-}: {
-  pageId: string
-  pageName: string
-  role: PageRole | ""
-  manage: boolean
-}) {
+export function PostComposer({ page }: { page?: ComposerPage }) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
   const [kind, setKind] = useState<PostKind | null>(null)
   const compact = usePageLayout() === "compact"
   const form = (sheet: boolean) =>
-    kind && (
-      <ComposerForm
-        kind={kind}
-        setKind={setKind}
-        pageId={pageId}
-        pageName={pageName}
-        role={role}
-        manage={manage}
-        sheet={sheet}
-        close={() => setKind(null)}
-      />
-    )
+    kind && <ComposerForm kind={kind} setKind={setKind} page={page} sheet={sheet} close={() => setKind(null)} />
   if (compact)
     return (
       <section className="pw" aria-label={text("Viết bài mới", "Write a new post")}>
         <button type="button" className="pw-open" onClick={() => setKind("TEXT")}>
-          <AuthorMark name={session.name} small />
-          <span className="pw-open-label">{text("Viết bài…", "Write a post…")}</span>
+          <AuthorMark name={page?.name ?? session.name} small />
+          <span className="pw-open-label">
+            {page
+              ? text(`Đăng với tư cách ${page.name}…`, `Post as ${page.name}…`)
+              : text("Bạn đang nghĩ gì?", "What's on your mind?")}
+          </span>
           <StreamIcon name="edit" size={18} />
         </button>
         <PublicDrawer open={kind != null} onOpenChange={(open) => !open && setKind(null)}>
           <PublicDrawerContent
             className="pw-sheet"
-            title={text(`Viết trên trang ${pageName}`, `Write on the page of ${pageName}`)}
+            title={
+              page ? text(`Đăng với tư cách ${page.name}`, `Post as ${page.name}`) : text("Viết bài", "Write a post")
+            }
             aria-describedby={undefined}
           >
             {form(true)}
@@ -81,14 +69,16 @@ export function PostComposer({
   return (
     <section className="pw" data-open={kind != null || undefined} aria-label={text("Viết bài mới", "Write a new post")}>
       <span className="pw-self">
-        <AuthorMark name={session.name} />
+        <AuthorMark name={page?.name ?? session.name} />
       </span>
       {kind ? (
         form(false)
       ) : (
         <div className="pw-line">
           <button type="button" className="pw-prompt" onClick={() => setKind("TEXT")}>
-            {text(`Viết trên trang ${pageName}…`, `Write on the page of ${pageName}…`)}
+            {page
+              ? text(`Đăng với tư cách ${page.name}…`, `Post as ${page.name}…`)
+              : text("Bạn đang nghĩ gì?", "What's on your mind?")}
           </button>
           {kinds
             .filter((value) => value !== "TEXT")
@@ -107,48 +97,40 @@ export function PostComposer({
 function ComposerForm({
   kind,
   setKind,
-  pageId,
-  pageName,
-  role,
-  manage,
+  page,
   sheet,
   close,
 }: {
   kind: PostKind
   setKind: (kind: PostKind) => void
-  pageId: string
-  pageName: string
-  role: PageRole | ""
-  manage: boolean
+  page?: ComposerPage
   /** On the phone's sheet, which closes by itself. */
   sheet: boolean
   close: () => void
 }) {
   const { text } = useStreamLocale()
-  const session = useCommunitySession()
   const client = useQueryClient()
-  const editor = ["OWNER", "EDITOR"].includes(role)
   const [body, setBody] = useState("")
   const [title, setTitle] = useState("")
   const [videoUrl, setVideoUrl] = useState("")
   const [images, setImages] = useState("")
-  const [asPage, setAsPage] = useState(manage && editor)
   const imageUrls = imageLines(images)
   const ready =
     (kind === "VIDEO" ? !!videoUrl.trim() : !!body.trim()) &&
     (kind !== "NEWS" || !!title.trim()) &&
     imageUrls.length <= IMAGES
   const write = useMutation({
-    mutationFn: (publish: boolean) =>
-      communityApi.writePost(pageId, {
+    mutationFn: (publish: boolean) => {
+      const post = {
         kind,
         title: kind === "NEWS" ? title : null,
         body,
         videoUrl: kind === "VIDEO" ? videoUrl : null,
         imageUrls,
-        asPage,
         publish,
-      }),
+      }
+      return page ? communityApi.writePost(page.id, post) : communityApi.writeOwnPost(post)
+    },
     onSuccess: async () => {
       close()
       await refreshPostLists(client)
@@ -225,7 +207,9 @@ function ComposerForm({
               ? text("Mô tả (không bắt buộc)", "Description (optional)")
               : kind === "NEWS"
                 ? text("Nội dung tin", "News content")
-                : text(`Chia sẻ suy nghĩ của bạn về ${pageName}…`, `Share your thoughts about ${pageName}…`)
+                : page
+                  ? text(`Tin mới của ${page.name}…`, `News from ${page.name}…`)
+                  : text("Chia sẻ suy nghĩ của bạn…", "Share your thoughts…")
           }
         />
       </label>
@@ -255,15 +239,6 @@ function ComposerForm({
         )}
       </details>
       <div className="pw-actions">
-        {editor && (
-          <label className="cp-inline-label">
-            {text("Đăng với tư cách", "Post as")}
-            <select value={asPage ? "page" : "self"} onChange={(event) => setAsPage(event.target.value === "page")}>
-              <option value="self">{session.name}</option>
-              <option value="page">{pageName}</option>
-            </select>
-          </label>
-        )}
         <div className="pw-send">
           <button
             type="button"

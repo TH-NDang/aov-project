@@ -76,9 +76,7 @@ export function CommunityFeed({
   const opened = detail.openId ? items.find((post) => post.id === detail.openId) : undefined
   return (
     <div className="cp-feed">
-      {composer && session.status === "authenticated" && (
-        <PostComposer pageId={pageId} pageName={pageName} role={role} manage={manage} />
-      )}
+      {composer && (role === "OWNER" || role === "EDITOR") && <PostComposer page={{ id: pageId, name: pageName }} />}
       {posts.isPending ? (
         <div className="hub-skeleton-rows" role="status" aria-label={text("Đang tải bài viết", "Loading posts")} />
       ) : posts.isLoadingError ? (

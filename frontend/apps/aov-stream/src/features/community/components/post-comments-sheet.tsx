@@ -20,7 +20,7 @@ export function PostCommentsSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
   post: CommunityPost
-  page?: PageCard
+  page?: PageCard | null
   role: PageRole | ""
   onReport: (commentId: string) => void
 }) {

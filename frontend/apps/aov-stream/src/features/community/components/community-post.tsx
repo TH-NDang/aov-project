@@ -50,7 +50,7 @@ export function PostCard({
 }: {
   post: CommunityPost
   role: PageRole | ""
-  page?: PageCard
+  page?: PageCard | null
   onPage?: boolean
   following?: Set<string> | null
   opens?: () => void
@@ -83,11 +83,11 @@ export function PostCard({
     onError: (_error, _next, previous) => setLiking(previous ?? null),
   })
   const hide = useMutation({
-    mutationFn: () => communityApi.moderate(post.pageId, { postId: post.id, hidden: post.status !== "HIDDEN" }),
+    mutationFn: () => communityApi.moderate(post.pageId!, { postId: post.id, hidden: post.status !== "HIDDEN" }),
     onSuccess: () => refreshPostLists(client),
   })
   const pin = useMutation({
-    mutationFn: () => communityApi.pin(post.pageId, post.id, !post.pinned),
+    mutationFn: () => communityApi.pin(post.pageId!, post.id, !post.pinned),
     onSuccess: () => refreshPostLists(client),
   })
   const canEdit = post.status !== "HIDDEN" && (post.own || (post.asPage && ["OWNER", "EDITOR"].includes(role)))
@@ -319,7 +319,7 @@ function PostContent({
   whole,
 }: {
   post: CommunityPost
-  page?: PageCard
+  page?: PageCard | null
   translation: PostTranslation | null
   bar: ReactNode
   opens?: () => void

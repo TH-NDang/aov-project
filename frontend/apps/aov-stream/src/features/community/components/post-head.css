@@ -32,6 +32,28 @@
 .ps-head-text > strong > a:hover {
   color: var(--hub-accent-strong);
 }
+/* A player's team beside their name: its logo, or its name in a small pill where it has none. */
+.ps-head-text > strong > .ps-head-team {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ps-head-team > img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.ps-head-team > span {
+  padding: 0 6px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-hover);
+  line-height: 20px;
+}
 /* What the writer is, when, and whether the post is pinned, one after another with a dot between. */
 .ps-head-meta {
   display: flex;

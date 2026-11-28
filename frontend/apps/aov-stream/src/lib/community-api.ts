@@ -85,9 +85,27 @@ export const communityApi = {
     communityRequest(`/me/pages/${pageId}/members/${memberId}/${action}`, { body: {} }),
   acceptInvitation: (token: string) =>
     communityRequest<{ pageId: string }>("/me/invitations/accept", { body: { token } }),
-  writePost: (pageId: string, body: Record<string, unknown>) => communityRequest(`/me/pages/${pageId}/posts`, { body }),
-  editPost: (pageId: string, postId: string, body: Record<string, unknown>) =>
-    communityRequest(`/me/pages/${pageId}/posts/${postId}`, { method: "PUT", body }),
+  /** A post that speaks for the page. */
+  writePost: (pageId: string, body: Record<string, unknown>) =>
+    communityRequest(`/me/pages/${pageId}/posts`, { body: { ...body, asPage: true } }),
+  /** A post of the reader's own, which belongs to no page. */
+  writeOwnPost: (body: Record<string, unknown>) => communityRequest<CommunityPost>("/me/posts", { body }),
+  /** Changes a post: a page's through its page, a member's own one directly. */
+  changePost: (post: Pick<CommunityPost, "id" | "pageId">, body: Record<string, unknown>) =>
+    post.pageId
+      ? communityRequest(`/me/pages/${post.pageId}/posts/${post.id}`, {
+          method: "PUT",
+          body: { ...body, asPage: true },
+        })
+      : communityRequest(`/me/posts/${id(post.id)}`, {
+          method: "PUT",
+          body: Object.fromEntries(Object.entries(body).filter(([key]) => key !== "asPage")),
+        }),
+  /** Reports a post or a comment under it: to the page's moderators, or to the administrators for a member's post. */
+  reportPost: (post: Pick<CommunityPost, "id" | "pageId">, body: { commentId?: string; reason: string }) =>
+    post.pageId
+      ? communityRequest(`/me/pages/${post.pageId}/reports`, { body: { postId: post.id, ...body } })
+      : communityRequest(`/me/posts/${id(post.id)}/reports`, { body }),
   /** Gives the reader's reaction to a post (`null` takes it back). */
   reactToPost: (postId: string, reaction: Reaction | null) =>
     communityRequest<Liking>(`/me/posts/${postId}/like`, {

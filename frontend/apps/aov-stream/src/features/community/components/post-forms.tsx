@@ -23,7 +23,7 @@ export function PostEditForm({ post, onClose }: { post: CommunityPost; onClose: 
   const [editedTitle, setEditedTitle] = useState(post.title || "")
   const edit = useMutation({
     mutationFn: (publish: boolean) =>
-      communityApi.editPost(post.pageId, post.id, postChange(post, publish, { title: editedTitle, body: editedBody })),
+      communityApi.changePost(post, postChange(post, publish, { title: editedTitle, body: editedBody })),
     onSuccess: async () => {
       onClose()
       await refreshPostLists(client)
@@ -90,7 +90,7 @@ export function PostDraftActions({ post, onEdit }: { post: CommunityPost; onEdit
   const { text } = useStreamLocale()
   const client = useQueryClient()
   const publish = useMutation({
-    mutationFn: () => communityApi.editPost(post.pageId, post.id, postChange(post, true)),
+    mutationFn: () => communityApi.changePost(post, postChange(post, true)),
     onSuccess: () => refreshPostLists(client),
   })
   return (
@@ -130,7 +130,7 @@ export function PostReportForm({
   const { text } = useStreamLocale()
   const [reason, setReason] = useState("")
   const report = useMutation({
-    mutationFn: () => communityApi.report(post.pageId, { postId: post.id, commentId, reason }),
+    mutationFn: () => communityApi.reportPost(post, { ...(commentId ? { commentId } : {}), reason }),
   })
   if (report.isSuccess)
     return (

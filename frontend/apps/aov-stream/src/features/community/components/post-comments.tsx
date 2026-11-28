@@ -63,7 +63,7 @@ export function PostComments({
   onReply,
 }: {
   post: CommunityPost
-  page?: PageCard
+  page?: PageCard | null
   role: PageRole | ""
   onReport: (commentId: string) => void
   box?: boolean
@@ -98,7 +98,8 @@ export function PostComments({
   const rows = comments.data?.pages.flatMap((part) => part.items) ?? []
   const threads = commentThreads(rows)
   const hide = useMutation({
-    mutationFn: (commentId: string) => communityApi.moderate(post.pageId, { postId: post.id, commentId, hidden: true }),
+    mutationFn: (commentId: string) =>
+      communityApi.moderate(post.pageId!, { postId: post.id, commentId, hidden: true }),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: communityKeys.comments(post.id) })
       await refreshPostLists(client)
@@ -194,7 +195,7 @@ function CommentItem({
   onReply,
 }: {
   comment: CommunityComment
-  page?: PageCard
+  page?: PageCard | null
   moderates: boolean
   hiding: boolean
   onHide: () => void

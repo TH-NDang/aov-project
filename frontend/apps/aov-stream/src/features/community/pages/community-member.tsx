@@ -18,6 +18,7 @@ import { useFollowedIds } from "../../../lib/community-queries"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { initials } from "../../../lib/profile-model"
 import { PostCard } from "../components/community-post"
+import { PostComposer } from "../components/post-composer"
 import { usePostDetail } from "../components/post-detail"
 import "../components/community.css"
 import "./community-member.css"
@@ -142,7 +143,10 @@ function MemberHead({ member }: { member: CommunityMember }) {
   )
 }
 
-/** The member's posts, newest first, each naming the page it went up on; signed-in readers see their own likes. */
+/**
+ * The member's own posts, newest first; signed-in readers see their own likes, and the member reading their own page
+ * also sees their drafts and the place to write.
+ */
 function MemberPosts({ member }: { member: CommunityMember }) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
@@ -154,6 +158,12 @@ function MemberPosts({ member }: { member: CommunityMember }) {
     queryFn: ({ pageParam }) => communityApi.memberPosts(member.id, pageParam, signedIn),
     getNextPageParam: nextPageOf,
   })
+  const own = useQuery({
+    queryKey: communityKeys.memberSettings(session.revision),
+    queryFn: communityApi.memberSettings,
+    enabled: signedIn,
+    staleTime: 60_000,
+  })
   const items = posts.data?.pages.flatMap((page) => page.items) || []
   const detail = usePostDetail()
   const opened = detail.openId ? items.find(({ post }) => post.id === detail.openId) : undefined
@@ -162,6 +172,7 @@ function MemberPosts({ member }: { member: CommunityMember }) {
       <h2 id="member-posts" className="cp-member-posts-title">
         {text("Bài viết", "Posts")}
       </h2>
+      {own.data?.id === member.id && <PostComposer />}
       {posts.isPending ? (
         <div className="ps-list" role="status" aria-label={text("Đang tải bài viết", "Loading posts")}>
           <div className="hub-skeleton ps-skeleton" />

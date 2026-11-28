@@ -180,14 +180,18 @@ function NewVideos() {
         {shown.map(({ post, page }) => {
           const picture = videoThumbnail(post.videoUrl)
           return (
-            <Link key={post.id} to={`/pages/${page.code}`} className="ex-video">
+            <Link
+              key={post.id}
+              to={page ? `/pages/${page.code}` : post.authorId ? `/members/${post.authorId}` : `/?post=${post.id}`}
+              className="ex-video"
+            >
               <span className="ex-video-thumb">
                 {picture ? <img src={picture} alt="" loading="lazy" /> : <StreamIcon name="play" size={24} />}
               </span>
               <span className="ex-video-body">
                 <strong>{post.title || post.body || "Video"}</strong>
                 <small>
-                  <span>{page.name}</span>
+                  <span>{page?.name ?? post.authorName}</span>
                   <span>
                     <TimeAgo value={post.createdAt} />
                   </span>

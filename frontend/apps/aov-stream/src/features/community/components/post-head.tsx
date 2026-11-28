@@ -17,11 +17,13 @@ import { AuthorMark } from "./post-comments"
 import "./post-head.css"
 
 /**
- * The top line of a post: who wrote it, as a mark and a name, and when. A page writes as itself; a member who wrote on
- * a page shows as themselves, with the page after the name where the list holds posts of several pages (`onPage` is
- * false); their mark and name open their member page unless they hide it. `page` is missing while the list still reads it. `following` is null for signed-out readers, whose "Follow"
- * asks them to sign in first; a page's own list has the follow button in the page's head, so its posts have none. `menu` holds the post's other actions, at the end of the line. A page that names its country shows
- * the flag and the country where its kind would be, so a reader sees at once which region a post comes from. On a
+ * The top line of a post: who wrote it, as a mark and a name, and when. A page writes as itself, and a player's page
+ * shows the logo of the team they play for beside the name. A member's post is their own, on no page: their mark and
+ * name open their member page unless they hide it. `page` is missing while the list still reads it, and for a member's
+ * post. `following` is null for signed-out readers, whose "Follow" asks them to sign in first; a page's own list
+ * (`onPage`) has the follow button in the page's head, so its posts have none. `menu` holds the post's other actions,
+ * at the end of the line. A page that names its country shows the flag and the country where its kind would be, so a
+ * reader sees at once which region a post comes from. On a
  * phone's post page (`detail`) the page's head is out of sight, so a round follow button ends the line instead, also on
  * the page's own list: a plus to follow, a tick once followed, which a press takes back.
  */
@@ -34,7 +36,7 @@ export function PostHead({
   detail = false,
 }: {
   post: CommunityPost
-  page?: PageCard
+  page?: PageCard | null
   onPage: boolean
   following: Set<string> | null
   menu?: ReactNode
@@ -84,11 +86,15 @@ export function PostHead({
           ) : (
             <span>{post.authorName}</span>
           )}
-          {!post.asPage && page && !onPage && (
-            <>
-              <StreamIcon name="chevronRight" size={14} />
-              <Link to={to!}>{page.name}</Link>
-            </>
+          {byPage && page.team && (
+            <Link
+              to={`/pages/${page.team.code}`}
+              className="ps-head-team"
+              title={page.team.name}
+              aria-label={text(`Đội ${page.team.name}`, `Team ${page.team.name}`)}
+            >
+              {page.team.logoUrl ? <img src={page.team.logoUrl} alt="" /> : <span>{page.team.name}</span>}
+            </Link>
           )}
         </strong>
         <span className="ps-head-meta">

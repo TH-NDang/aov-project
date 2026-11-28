@@ -19,7 +19,7 @@ export function PinnedPost({
 }: {
   post: CommunityPost
   role: PageRole | ""
-  page?: PageCard
+  page?: PageCard | null
   opens?: () => void
 }) {
   const { text, languageTag } = useStreamLocale()
