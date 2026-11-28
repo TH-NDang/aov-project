@@ -6,6 +6,7 @@ import com.wikiaov.DockerBacked;
 import com.wikiaov.TestcontainersConfiguration;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,7 +15,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The game words V088 adds for Stream post translation (ADR-037). */
+/** The game words V088 adds for Stream post translation (ADR-037), left out of the Wiki glossary by V092. */
 @SpringBootTest
 @ActiveProfiles("test")
 @Import(TestcontainersConfiguration.class)
@@ -55,6 +56,17 @@ class TranslationGlossaryTermsIntegrationTest {
                 JOIN terminology.translation t ON t.entry_id = e.id AND t.locale = 'zh-TW'
                 WHERE e.kind = 'term' AND e.reference_key = 'quan-huy'
                 """).query(String.class).single()).isEqualTo("點券");
+    }
+
+    @Test
+    void theWikiGlossaryLeavesOutTheTranslationWordsAndKeepsItsOwnTerms() {
+        var listed = jdbc.sql("""
+                SELECT e.reference_key, e.in_glossary FROM terminology.entry e
+                WHERE e.kind = 'term' AND e.reference_key IN ('ba-dao', 'caesar', 'cam-mat', 'noi-tai')
+                """).query((row, n) -> Map.entry(row.getString(1), row.getBoolean(2))).list();
+
+        assertThat(listed).containsExactlyInAnyOrder(Map.entry("ba-dao", false), Map.entry("caesar", false),
+                Map.entry("cam-mat", false), Map.entry("noi-tai", true));
     }
 
     @Test

@@ -46,7 +46,9 @@ public record ReferenceSettings(
             String icon,
             Boolean autoMatch,
             Display display,
-            Destinations destinations
+            Destinations destinations,
+            /** False for a term the Wiki's glossary leaves out; null means it is listed. */
+            Boolean inGlossary
     ) {
     }
 
@@ -90,7 +92,8 @@ public record ReferenceSettings(
     public ReferenceSettings publicView() {
         return new ReferenceSettings(schemaVersion, autoRecognize, fallbackLocale, entities.stream()
                 .map(e -> new Entry(e.id(), e.kind(), e.translations(), e.icon(), e.autoMatch(), e.display(),
-                        e.destinations() == null ? null : new Destinations(null, e.destinations().wiki())))
+                        e.destinations() == null ? null : new Destinations(null, e.destinations().wiki()),
+                        e.inGlossary()))
                 .toList());
     }
 

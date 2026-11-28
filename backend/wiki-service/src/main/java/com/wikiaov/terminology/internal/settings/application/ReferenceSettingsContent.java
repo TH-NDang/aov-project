@@ -55,6 +55,7 @@ class ReferenceSettingsContent {
         row.setAutoMatch(value.autoMatch());
         row.setDisplay(value.display());
         row.setDestinations(value.destinations());
+        row.setInGlossary(!Boolean.FALSE.equals(value.inGlossary()));
         return row;
     }
 
@@ -76,6 +77,6 @@ class ReferenceSettingsContent {
                         text.getDescription()))
                 .toList();
         return new Entry(row.getReferenceKey(), row.getKind(), localized, row.getIcon(), row.getAutoMatch(),
-                row.getDisplay(), row.getDestinations());
+                row.getDisplay(), row.getDestinations(), row.isInGlossary() ? null : false);
     }
 }

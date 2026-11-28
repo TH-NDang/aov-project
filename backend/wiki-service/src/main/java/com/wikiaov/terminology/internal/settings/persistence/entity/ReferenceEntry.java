@@ -24,6 +24,8 @@ public class ReferenceEntry {
     private String icon;
     private Boolean autoMatch;
     private int displayOrder;
+    /** Whether the Wiki's glossary lists the term; a word kept only for post translation is left out. */
+    private boolean inGlossary = true;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private Display display;
