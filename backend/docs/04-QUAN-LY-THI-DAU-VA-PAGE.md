@@ -1134,8 +1134,9 @@ cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
 - Bảng tin "Đang theo dõi" chỉ gồm bài của page đang theo dõi; bài thành viên nằm ở bảng tin chung.
 - Bài của tuyển thủ: page PLAYER đăng bài thì thẻ page kèm `team` {id,code,name,logoUrl}, đội công khai có tuyển thủ trong
   đội hình chính hoặc dự bị lúc đọc. Stream hiện logo đội cạnh tên tuyển thủ. Bài của đội là bài của page TEAM như mọi page.
-- Thẻ page trong bảng tin kèm `country` (khu vực page ghi, như trong hồ sơ). Stream hiện cờ ở đầu mọi bài: tuyển thủ và người
-  khác là cờ cùng vai trò ("🇻🇳 Tuyển thủ"), tổ chức và đội là cờ cùng tên nước, thành viên là cờ khu vực họ chọn.
+- Thẻ page trong bảng tin kèm `country` (khu vực page ghi, như trong hồ sơ). Đầu bài trên Stream: dòng trên là tên người
+  viết, sau tên là dấu xác minh, logo đội (với tuyển thủ) và cuối cùng là cờ khu vực (của page, hoặc khu vực thành viên
+  chọn); dòng dưới là thời gian đăng. Không ghi vai trò như "Tuyển thủ" hay "Thành viên cộng đồng".
 
 ## Trang thành viên (28/11/2026)
 
@@ -1152,7 +1153,7 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
   cùng mã.
 - Thích không tạo mã thành viên. Danh sách page đang theo dõi không hiện ở trang thành viên.
 - Khu vực: thành viên chọn quốc gia của mình (mã ISO 3166 hai chữ, như `VN`, `TH`) trong Cài đặt, hoặc bỏ trống. Có khu
-  vực thì cờ hiện trước "Thành viên cộng đồng" ở đầu bài, cạnh tên trong bình luận và ở đầu trang thành viên kèm tên nước.
+  vực thì cờ hiện sau tên ở đầu bài và trong bình luận, và ở đầu trang thành viên kèm tên nước.
   Trang đang ẩn thì khu vực cũng không hiện.
 
 ## Kiểm chứng dữ liệu giải (28/11/2026)
