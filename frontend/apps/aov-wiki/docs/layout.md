@@ -349,11 +349,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   trước. Mỗi bản là một hàng (chủ dự án yêu cầu thiết kế lại, 29/11/2026): bên trái là ngày lớn (dd/mm) và năm nhỏ bên
   dưới; giữa là tên bản kèm nhãn Đang áp dụng, tóm tắt của chính bản đó (`summary`, tối đa hai dòng), rồi số tướng và
   mỗi loại thay đổi thành một dấu kèm số (tên loại nằm trong chú thích và cho trình đọc màn hình); bên phải là ảnh các
-  tướng thay đổi xếp theo loại, mỗi ảnh có dấu loại ở góc, thêm "+N" khi nhiều. Trên điện thoại ngày vẫn ở cột trái, ảnh
+  tướng thay đổi xếp theo loại, mỗi ảnh có dấu loại ở góc, thêm "+N" khi nhiều. Rê chuột lên một dấu loại thì một thẻ nhỏ (`WikiTip`, `src/components/wiki-tip.tsx`) ghi tên loại, số tướng và tên các tướng (sáu tên, rồi "và N tướng khác"); lên một mặt tướng thì thẻ ghi tên tướng và loại thay đổi. Trên điện thoại ngày vẫn ở cột trái, ảnh
   xuống dưới phần chữ (sáu ảnh). Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản, chia theo Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ và chỉ giữ nhóm
   có dữ liệu. Nguồn lấy từ `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Trên wide đầu trang có
-  breadcrumb Trang chủ › Ghi chú cập nhật › tên bản, ngày và nguồn công bố; mục lục các tướng và mục thay đổi dính bên phải, tô sáng mục
+  breadcrumb Trang chủ › Ghi chú cập nhật › tên bản, ngày và nguồn công bố; mục lục các tướng và mục thay đổi dính bên phải (dấu loại cạnh mỗi tên có thẻ ghi tên loại khi rê chuột), tô sáng mục
   đang đọc. Trên compact bản cập nhật là trang riêng: nút quay lại nằm trên header, đầu trang có tên bản (`h1`), mục lục thành một hàng cuộn ngang có ảnh
   tướng. Nhảy tới một mục ghi vị trí đó vào địa chỉ để chia sẻ được.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.

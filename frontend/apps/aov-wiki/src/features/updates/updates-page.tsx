@@ -3,11 +3,13 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { patchChangeLabel } from "../../lib/change-kinds"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
+import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, wikiText, type WikiPatch, useWikiText } from "../../context/wiki-context"
 import { changeSetKind } from "../../lib/wiki-change-format"
 import { heroCatalogQuery } from "../../lib/hero-api"
@@ -22,6 +24,9 @@ const KIND_ORDER = ["RELEASE", "ADDED", "REWORK", "BUFF", "NERF", "ADJUSTMENT", 
 /** How many portraits a row shows before it counts the rest: what fits beside the text, or across a small phone. */
 const FACES = { wide: 8, compact: 6 }
 
+/** How many hero names a kind's tooltip lists before it counts the rest. */
+const TIP_NAMES = 6
+
 /** How many patches come into view at a time; each one reads its own summary. */
 const BATCH = 12
 
@@ -30,7 +35,8 @@ const kindRank = (kind: string) => KIND_ORDER.indexOf(kind) + 1 || 99
 /**
  * One patch of the list, read at a glance: its day large with the year under it; its name with "Current" when it is in
  * force; the patch's own one-line summary of what it brought; how many heroes it changed with a mark and a number for
- * each kind of change; and the faces of those heroes, ordered by kind, each with its kind's mark on the corner.
+ * each kind of change; and the faces of those heroes, ordered by kind, each with its kind's mark on the corner. Resting
+ * the pointer on a kind's mark names the kind and its heroes; on a face, the hero and what changed.
  */
 function PatchRow({
   release,
@@ -71,6 +77,14 @@ function PatchRow({
   )
   const names = heroes.flatMap(({ hero }) => (hero ? [hero.name] : []))
   const tally = ordered.map(([kind, count]) => `${count} ${patchChangeLabel(kind, locale)}`).join(", ")
+  // A kind's tooltip names its heroes, the first few and how many more.
+  const kindNames = (kind: string) => {
+    const of = heroes.flatMap((entry) => (entry.kind === kind && entry.hero ? [entry.hero.name] : []))
+    const shown = of.slice(0, TIP_NAMES).join(", ")
+    return of.length > TIP_NAMES
+      ? `${shown} ${text(`và ${of.length - TIP_NAMES} tướng khác`, `and ${of.length - TIP_NAMES} more`)}`
+      : shown
+  }
 
   return (
     <li>
@@ -108,28 +122,36 @@ function PatchRow({
                 {text(`${rows.length} tướng`, rows.length === 1 ? "1 hero" : `${rows.length} heroes`)}
               </b>
               {ordered.map(([kind, count]) => (
-                <span
-                  className="wiki-updates-kind"
-                  data-kind={kind}
+                <WikiTip
                   key={kind}
-                  aria-hidden="true"
-                  title={patchChangeLabel(kind, locale)}
+                  title={
+                    <>
+                      <ChangeKindMark kind={kind} size={16} />
+                      {patchChangeLabel(kind, locale)} ·{" "}
+                      {text(`${count} tướng`, count === 1 ? "1 hero" : `${count} heroes`)}
+                    </>
+                  }
+                  line={kindNames(kind)}
                 >
-                  <ChangeKindMark kind={kind} size={18} />
-                  <b>{count}</b>
-                </span>
+                  <span className="wiki-updates-kind" data-kind={kind} aria-hidden="true">
+                    <ChangeKindMark kind={kind} size={18} />
+                    <b>{count}</b>
+                  </span>
+                </WikiTip>
               ))}
             </span>
           ) : null}
         </span>
         <span className="wiki-updates-faces" aria-busy={changes.isPending || undefined}>
           {pictured.slice(0, faceCount).map(({ kind, hero }, index) => (
-            <span className="wiki-updates-face" key={index}>
-              <WikiImage frameWidth={32} src={hero.image} alt="" />
-              <span className="wiki-updates-face-pip">
-                <ChangeKindMark kind={kind} size={14} />
+            <WikiTip key={index} title={hero.name} line={patchChangeLabel(kind, locale)}>
+              <span className="wiki-updates-face">
+                <WikiImage frameWidth={32} src={hero.image} alt="" />
+                <span className="wiki-updates-face-pip">
+                  <ChangeKindMark kind={kind} size={14} />
+                </span>
               </span>
-            </span>
+            </WikiTip>
           ))}
           {rows.length > faceCount && pictured.length >= faceCount && (
             <span className="wiki-updates-more" aria-hidden="true">
@@ -223,16 +245,19 @@ export function UpdatesPage() {
                   </small>
                 </h2>
               </header>
-              <ol>
-                {items.map((release) => (
-                  <PatchRow
-                    key={release.id}
-                    release={release}
-                    variant={variants.get(release.variantId)}
-                    faces={faces}
-                  />
-                ))}
-              </ol>
+              {/* Marks and faces name themselves in a tooltip; neighbouring ones open without a new wait. */}
+              <TooltipProvider delayDuration={120}>
+                <ol>
+                  {items.map((release) => (
+                    <PatchRow
+                      key={release.id}
+                      release={release}
+                      variant={variants.get(release.variantId)}
+                      faces={faces}
+                    />
+                  ))}
+                </ol>
+              </TooltipProvider>
             </section>
           ))}
           <InfiniteScroll
