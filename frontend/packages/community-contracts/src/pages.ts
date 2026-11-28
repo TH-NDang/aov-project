@@ -154,7 +154,16 @@ export type CommunityPost = {
   pinned?: boolean
   /** The writer's member page; null for a post that speaks for the page or a writer who hides their page. */
   authorId?: string | null
+  /** The reader's own reaction; null when they gave none, and always in the anonymous public list. */
+  reaction?: Reaction | null
+  /** How many of each reaction the post has; kinds nobody gave are left out. */
+  reactions?: ReactionCounts
 }
+/** How a reader reacts to a post or a comment; each reader keeps one (spec 04, reactions). */
+export type Reaction = "LIKE" | "LOVE" | "HAHA" | "WOW" | "SAD" | "ANGRY"
+export type ReactionCounts = Partial<Record<Reaction, number>>
+/** The answer to giving or taking back a reaction. */
+export type Liking = { liked: boolean; likes: number; reaction?: Reaction | null; reactions?: ReactionCounts }
 export type PostKind = "TEXT" | "NEWS" | "VIDEO"
 export const postKindLabels: Record<PostKind, string> = { TEXT: "Bài viết", NEWS: "Tin tức", VIDEO: "Video" }
 /** The published page a feed post belongs to; the avatar follows the representative's presentation. */
@@ -184,6 +193,9 @@ export type CommunityComment = {
   liked?: boolean
   /** The writer's member page; null for a comment that speaks for the page or a writer who hides their page. */
   authorId?: string | null
+  /** As on a post. */
+  reaction?: Reaction | null
+  reactions?: ReactionCounts
 }
 /** A member page: the name the account wrote under last, since when, and how much of its writing is on show. */
 export type CommunityMember = { id: string; name: string; activeSince: string; posts: number; comments: number }
