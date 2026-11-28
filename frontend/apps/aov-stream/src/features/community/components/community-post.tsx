@@ -276,8 +276,8 @@ function PostContent({
 }
 
 /**
- * The words of a post, two lines of them until the reader asks for the rest; "Show more" shows only when there is more
- * than fits. The words also open for a keyboard that reaches a link in the hidden part.
+ * The words of a post, two lines of them until the reader asks for the rest, by "Show more" or a tap on the words;
+ * "Show more" shows only when there is more than fits. The words also open for a keyboard that reaches a hidden link.
  */
 function PostBody({ body, lang }: { body: string; lang?: string }) {
   const { text } = useStreamLocale()
@@ -300,8 +300,13 @@ function PostBody({ body, lang }: { body: string; lang?: string }) {
         className="cp-prose ps-body"
         lang={lang}
         data-folded={!unfolded || undefined}
+        data-opens={(!unfolded && overflows) || undefined}
         onFocus={(event) => {
           if (focusesFoldedLink(event)) setUnfolded(true)
+        }}
+        // A tap on the folded words opens them, as "Show more" does; a name inside still opens its own page.
+        onClick={(event) => {
+          if (!unfolded && overflows && !(event.target as Element).closest("a, button")) setUnfolded(true)
         }}
       >
         <ReferenceText text={body} />

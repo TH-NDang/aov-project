@@ -63,6 +63,9 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+.ps-body[data-opens] {
+  cursor: pointer;
+}
 .ps-fold {
   margin-top: -8px;
   padding: 4px 0;
