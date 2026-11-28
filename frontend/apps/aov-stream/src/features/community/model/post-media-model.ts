@@ -41,3 +41,11 @@ export function videoEmbed(url: string): VideoEmbed | null {
 export function videoPoster(embed: VideoEmbed, size: "hqdefault" | "mqdefault" | "hq720" = "hqdefault") {
   return embed.kind === "youtube" ? `https://i.ytimg.com/vi/${embed.src.split("/").pop()}/${size}.jpg` : null
 }
+
+/** Pictures a post shows in its grid; the rest are counted on the last one and open in the viewer. */
+export const SHOWN_IMAGES = 3
+
+/** The pictures of a post's grid, and how many more it carries. */
+export function imageGrid(urls: readonly string[]) {
+  return { shown: urls.slice(0, SHOWN_IMAGES), more: Math.max(0, urls.length - SHOWN_IMAGES) }
+}

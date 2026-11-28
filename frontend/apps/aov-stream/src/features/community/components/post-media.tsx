@@ -3,7 +3,7 @@ import { music } from "../../../components/music-session"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { watch } from "../../../components/watch-session"
-import { videoEmbed, videoPoster, type VideoEmbed } from "../model/post-media-model"
+import { imageGrid, videoEmbed, videoPoster, type VideoEmbed } from "../model/post-media-model"
 import { PostViewer } from "./post-viewer"
 import "./post-media.css"
 
@@ -85,25 +85,40 @@ function Poster({ embed }: { embed: VideoEmbed }) {
   )
 }
 
-/** Up to four images: one whole, two side by side, or the first large with the others in a column beside it. */
+/**
+ * Up to three pictures: one whole, two side by side, or the first large with the others in a column beside it. When
+ * the post carries more, the last one says how many more ("+1"); the viewer pages through all of them.
+ */
 export function PostImages({ urls, alt }: { urls: string[]; alt: string }) {
   const { text } = useStreamLocale()
   const [viewing, setViewing] = useState<number | null>(null)
-  const shown = urls.slice(0, 4)
+  const { shown, more } = imageGrid(urls)
   if (!shown.length) return null
   return (
     <div className="cp-post-images" data-count={shown.length}>
-      {shown.map((url, index) => (
-        <button
-          key={`${url}-${index}`}
-          type="button"
-          aria-label={text(`Xem ảnh ${index + 1} trong ${shown.length}`, `View image ${index + 1} of ${shown.length}`)}
-          onClick={() => setViewing(index)}
-        >
-          <img src={url} alt={text(`${alt} · ảnh ${index + 1}`, `${alt} · image ${index + 1}`)} loading="lazy" />
-        </button>
-      ))}
-      {viewing != null && <PostViewer urls={shown} alt={alt} at={viewing} onClose={() => setViewing(null)} />}
+      {shown.map((url, index) => {
+        const last = more > 0 && index === shown.length - 1
+        return (
+          <button
+            key={`${url}-${index}`}
+            type="button"
+            aria-label={
+              last
+                ? text(`Xem ảnh ${index + 1} và ${more} ảnh nữa`, `View image ${index + 1} and ${more} more`)
+                : text(`Xem ảnh ${index + 1} trong ${urls.length}`, `View image ${index + 1} of ${urls.length}`)
+            }
+            onClick={() => setViewing(index)}
+          >
+            <img src={url} alt={text(`${alt} · ảnh ${index + 1}`, `${alt} · image ${index + 1}`)} loading="lazy" />
+            {last && (
+              <span className="cp-post-images-more" aria-hidden="true">
+                +{more}
+              </span>
+            )}
+          </button>
+        )
+      })}
+      {viewing != null && <PostViewer urls={urls} alt={alt} at={viewing} onClose={() => setViewing(null)} />}
     </div>
   )
 }
