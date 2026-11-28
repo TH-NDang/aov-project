@@ -179,7 +179,7 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
 1. Backend (`wiki-service`): V093, quy tắc slug, tạo slug ban đầu, `/slugs`, API quản trị. Không thêm slug vào các câu
    trả lời công khai khác. Đường dẫn Wiki hiện tại vẫn chạy như cũ.
 2. Wiki và Caddy: tiền tố ngôn ngữ, bảng từ mục dùng chung, dựng và phân giải đường dẫn từ `/slugs`, prerender và
-   sitemap theo ngôn ngữ, chuyển hướng đường dẫn cũ. Xem "Việc còn lại cho PR Wiki".
+   sitemap theo ngôn ngữ, chuyển hướng đường dẫn cũ. Xem mục "Wiki (PR 2)".
 3. Admin và Stream: Admin hiện và đổi slug theo ngôn ngữ (thông báo cho mã lỗi mới, chủ của slug bị chiếm qua
    `context.takenBy`); Stream và chữ chạy trong bài dựng link Wiki từ bảng từ mục và slug.
 
@@ -204,16 +204,26 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
 - Trang của dạng tướng đổi theo slug của tướng chứa dạng.
 - `GET` quản trị đọc được cả dạng và mục chưa xuất bản: mọi dòng `current` là `null`. Chỉ `PUT` từ chối chúng.
 
-## Việc còn lại cho PR Wiki
+## Wiki (PR 2)
 
-- `hreflang` giữa các bản ngôn ngữ của một trang. Chỉ liệt kê bản được đánh chỉ mục, và liệt kê ở cả hai chiều.
-- Canonical theo ngôn ngữ: mỗi bản trỏ về đường dẫn của chính nó với slug hiện tại. Mã, UUID, slug cũ, mã cũ và slug
-  của ngôn ngữ khác đều chuyển về đó.
-- `noindex` cho trang mà nội dung rơi về ngôn ngữ dự phòng (ví dụ trang `/en/` hiện tiếng Việt), để không thành nội
-  dung trùng lặp; sitemap bỏ các trang này.
-- Chuyển hướng đường dẫn cũ không tiền tố (`/hero/...`, `/warehouse/...`, `/terms/...`, `/modes/...`, `/map/...`,
-  `/updates/...`, kể cả `?locale=`) tới đường dẫn có ngôn ngữ, một bước. Dùng 302 trong thời gian chuyển đổi.
-- Việc `/` chọn ngôn ngữ nào chưa được quyết định.
+Cách dùng trong code nằm ở `frontend/apps/aov-wiki/docs/seo.md`, mục "Địa chỉ theo ngôn ngữ".
+
+- Ứng dụng giữ một đường dẫn trong không có ngôn ngữ cho mỗi trang (`/hero/wukong`), và route khớp đường dẫn này.
+  Router của Wiki đổi nó sang địa chỉ của ngôn ngữ trang khi tạo liên kết, và đổi ngược lại khi đọc địa chỉ.
+- Canonical theo ngôn ngữ: mỗi bản trỏ về địa chỉ của chính nó với slug hiện tại. Trong ứng dụng, địa chỉ có mã, UUID,
+  slug cũ, mã cũ hoặc slug và từ mục của ngôn ngữ khác được thay bằng địa chỉ canonical.
+- `hreflang` chỉ liệt kê bản được đánh chỉ mục, ở cả hai chiều, với `x-default` là bản tiếng Việt. Trang tĩnh và
+  sitemap (`xhtml:link`) ghi các thẻ này; ứng dụng giữ chúng trên trang đầu tiên.
+- `noindex`, và không vào sitemap, cho trang mà nội dung rơi về ngôn ngữ khác, hoặc mục chưa có slug ở ngôn ngữ đó.
+- Đường dẫn cũ không tiền tố, kể cả `?locale=`, UUID và mã cũ của dạng tướng: không dùng 302 của Caddy, vì Caddy không
+  biết slug và ngôn ngữ người đọc đã chọn. Prerender ghi một trang chuyển tiếp ở mỗi địa chỉ cũ. Script
+  `public/address-redirect.js` chọn ngôn ngữ theo `?locale=`, rồi ngôn ngữ đã lưu, rồi tiếng Việt, và giữ query còn lại
+  cùng hash. Không có JavaScript thì `<noscript>` chuyển sang bản tiếng Việt. Canonical của trang chuyển tiếp là bản
+  tiếng Việt. Vẫn một bước. Địa chỉ cũ chưa có trang tĩnh (mục mới trước lần prerender kế tiếp) do ứng dụng chuyển theo
+  cùng thứ tự. Slug cũ có trang chuyển tiếp về slug hiện tại của cùng ngôn ngữ.
+- `/` (chọn ngày 28/11/2026): đi theo ngôn ngữ người đọc đã chọn trước đó, nếu chưa chọn thì tới `/vi/`. Không đoán
+  theo ngôn ngữ của trình duyệt.
+- `/auth/*` không có tiền tố.
 
 ## Kiểm chứng
 
