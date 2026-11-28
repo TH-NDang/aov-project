@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.transaction.support.TransactionOperations;
 
 /** The fill and the change rules of the glossary term slugs, keyed by reference key. */
 class TermSlugsTest {
@@ -41,7 +42,7 @@ class TermSlugsTest {
     private final ReferenceConfigurationRepository configurations = mock(ReferenceConfigurationRepository.class);
     private final AuditLog audit = mock(AuditLog.class);
     private final TermSlugs service = new TermSlugs(slugs, configurations, mock(CurrentActor.class), audit,
-            Clock.fixed(NOW, ZoneOffset.UTC));
+            Clock.fixed(NOW, ZoneOffset.UTC), TransactionOperations.withoutTransaction());
 
     private final List<String> glossary = new ArrayList<>();
     private final List<String> keys = new ArrayList<>();

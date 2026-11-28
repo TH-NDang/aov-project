@@ -32,6 +32,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -41,7 +42,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * The public slugs of arcana (owner decision 2026-11-28): every published entry has one current slug per Wiki
@@ -69,9 +72,11 @@ public class ArcanaSlugs implements PublicSlugSource {
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
+    private final TransactionOperations transactions;
 
     public ArcanaSlugs(ArcanaSlugRepository slugs, ArcanaIdentityRepository identities, CatalogNameOverlays overlays,
-            GameplayContexts contexts, CurrentActor actors, AuditLog audit, Clock clock) {
+            GameplayContexts contexts, CurrentActor actors, AuditLog audit, Clock clock,
+            TransactionOperations transactions) {
         this.slugs = slugs;
         this.identities = identities;
         this.overlays = overlays;
@@ -79,6 +84,7 @@ public class ArcanaSlugs implements PublicSlugSource {
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
+        this.transactions = transactions;
     }
 
     /**
@@ -114,7 +120,7 @@ public class ArcanaSlugs implements PublicSlugSource {
      * the entry; a retired slug of the same entry is revived instead of stored again.
      */
     @PreAuthorize("hasAuthority('arcana:publish')")
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PublicSlugs.View change(UUID id, String locale, SetSlugCommand input) {
         String slug = input.slug();
         if (!CatalogLocales.WIKI_LOCALES.contains(locale)) {
@@ -126,6 +132,22 @@ public class ArcanaSlugs implements PublicSlugSource {
                     Map.of("violation", violation.get().name()));
         }
 
+        try {
+            return Objects.requireNonNull(transactions.execute(status -> attempt(id, locale, slug)));
+        } catch (DataIntegrityViolationException clash) {
+            // A fill or another change committed a clashing row after the checks and aborted the write. The
+            // second attempt sees that row: it names the entry holding the slug, or retires a slug the fill has
+            // just given this entry like any other current slug.
+            try {
+                return Objects.requireNonNull(transactions.execute(status -> attempt(id, locale, slug)));
+            } catch (DataIntegrityViolationException again) {
+                throw taken(locale, slug, null);
+            }
+        }
+    }
+
+    /** One attempt at {@link #change}, in a transaction of its own. */
+    private PublicSlugs.View attempt(UUID id, String locale, String slug) {
         identities.lockById(id).orElseThrow(ArcanaSlugs::notFound);
         if (slugs.ownersWith(RevisionState.PUBLISHED, List.of(id)).isEmpty()) {
             throw invalid("Only a published entry has public slugs.");
@@ -285,22 +307,18 @@ public class ArcanaSlugs implements PublicSlugSource {
     private void write(UUID id, String locale, String slug, Change change, List<ArcanaSlug> rows,
             @Nullable ArcanaSlug current, Actor actor) {
         Instant now = clock.instant();
-        try {
-            if (current != null) {
-                current.retire(now);
-            }
-            // Written before the new current slug: an entry has at most one current slug per locale.
-            slugs.flush();
-            if (change == Change.REVIVE) {
-                rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
-                        .forEach(ArcanaSlug::revive);
-            } else {
-                slugs.save(ArcanaSlug.current(id, locale, slug, actor.issuer(), actor.subject(), now));
-            }
-            slugs.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw taken(locale, slug, null);
+        if (current != null) {
+            current.retire(now);
         }
+        // Written before the new current slug: an entry has at most one current slug per locale.
+        slugs.flush();
+        if (change == Change.REVIVE) {
+            rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
+                    .forEach(ArcanaSlug::revive);
+        } else {
+            slugs.save(ArcanaSlug.current(id, locale, slug, actor.issuer(), actor.subject(), now));
+        }
+        slugs.flush();
     }
 
     private static PublicSlugs.View viewOf(List<ArcanaSlug> rows) {

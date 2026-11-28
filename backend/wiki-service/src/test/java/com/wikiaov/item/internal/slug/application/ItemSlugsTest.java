@@ -8,10 +8,13 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.wikiaov.access.Actor;
+import com.wikiaov.access.ActorType;
 import com.wikiaov.access.AuditEntry;
 import com.wikiaov.access.AuditLog;
 import com.wikiaov.access.CurrentActor;
@@ -39,11 +42,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * The fill and the change rules of the armory slugs, checked on the item copy; arcana, spells and enchantments follow
@@ -60,8 +66,9 @@ class ItemSlugsTest {
     private final CatalogNameOverlays overlays = mock(CatalogNameOverlays.class);
     private final AuditLog audit = mock(AuditLog.class);
     private final GameplayContexts contexts = mock(GameplayContexts.class);
-    private final ItemSlugs service = new ItemSlugs(slugs, identities, overlays, contexts, mock(CurrentActor.class),
-            audit, Clock.fixed(NOW, ZoneOffset.UTC));
+    private final CurrentActor actors = mock(CurrentActor.class);
+    private final ItemSlugs service = new ItemSlugs(slugs, identities, overlays, contexts, actors, audit,
+            Clock.fixed(NOW, ZoneOffset.UTC), TransactionOperations.withoutTransaction());
 
     private final List<ItemIdentity> items = new ArrayList<>();
     private final List<ItemSlug> stored = new ArrayList<>();
@@ -82,6 +89,10 @@ class ItemSlugsTest {
             return revisions.stream().map(ItemSlugRepository.Observation::getOwnerId).filter(wanted::contains)
                     .distinct().toList();
         });
+        when(slugs.findByOwnerIdOrderByCreatedAtAscIdAsc(any())).thenAnswer(call -> stored.stream()
+                .filter(row -> row.getOwnerId().equals(call.getArgument(0))).toList());
+        when(actors.require()).thenReturn(new Actor("https://test.example/issuer", "editor", ActorType.HUMAN, null,
+                Set.of()));
         when(slugs.findByOwnerIdIn(anyCollection())).thenAnswer(call -> {
             Collection<UUID> wanted = call.getArgument(0);
             return stored.stream().filter(row -> wanted.contains(row.getOwnerId())).toList();
@@ -208,6 +219,64 @@ class ItemSlugsTest {
                     assertThat(error.getErrorCode()).isEqualTo(ItemErrorCode.ITEM_SLUG_TAKEN);
                     assertThat(error.getContext()).containsEntry("takenBy", "aegis").containsEntry("locale", "en-US");
                 });
+    }
+
+    @Test
+    void aSlugAnotherItemTookDuringTheChangeIsRefusedWithThatItemsCodeOnTheSecondAttempt() {
+        UUID aegis = item("khien-aegis", "Khiên Aegis", null);
+        UUID other = item("khien-moi", "Khiên mới", null);
+        when(identities.lockById(aegis)).thenReturn(Optional.of(items.getFirst()));
+        when(identities.findById(other)).thenReturn(Optional.of(items.getLast()));
+        when(slugs.save(any())).thenAnswer(call -> {
+            stored.add(ItemSlug.current(other, "en-US", "aegis-shield", "test", "editor", NOW));
+            throw new DataIntegrityViolationException("item_slug_locale_slug_key");
+        });
+
+        assertThatThrownBy(() -> service.change(aegis, "en-US", new SetSlugCommand("aegis-shield")))
+                .isInstanceOfSatisfying(ApiException.class, error -> {
+                    assertThat(error.getErrorCode()).isEqualTo(ItemErrorCode.ITEM_SLUG_TAKEN);
+                    assertThat(error.getContext()).containsEntry("takenBy", "khien-moi");
+                });
+        verify(slugs, times(1)).save(any());
+        verifyNoInteractions(audit);
+    }
+
+    @Test
+    void aSlugTheFillGaveTheItemDuringTheChangeIsRetiredByTheSecondAttempt() {
+        UUID aegis = item("khien-aegis", "Khiên Aegis", null);
+        when(identities.lockById(aegis)).thenReturn(Optional.of(items.getFirst()));
+        when(slugs.save(any())).thenAnswer(call -> {
+            stored.add(ItemSlug.current(aegis, "en-US", "aegis-shield", PublicSlugs.FILL_ISSUER,
+                    PublicSlugs.FILL_SUBJECT, NOW.minusSeconds(1)));
+            throw new DataIntegrityViolationException("item_slug_owner_locale_current");
+        }).thenAnswer(call -> {
+            stored.add(call.getArgument(0));
+            return call.getArgument(0);
+        });
+
+        var view = service.change(aegis, "en-US", new SetSlugCommand("aegis"));
+
+        assertThat(view.entries()).filteredOn(entry -> entry.locale().equals("en-US")).singleElement()
+                .satisfies(entry -> {
+                    assertThat(entry.current()).isEqualTo("aegis");
+                    assertThat(entry.retired()).extracting(PublicSlugs.RetiredSlug::slug)
+                            .containsExactly("aegis-shield");
+                });
+        verify(audit).record(any());
+    }
+
+    @Test
+    void aClashOnBothAttemptsIsRefusedAsTakenWithoutAHolder() {
+        UUID aegis = item("khien-aegis", "Khiên Aegis", null);
+        when(identities.lockById(aegis)).thenReturn(Optional.of(items.getFirst()));
+        when(slugs.save(any())).thenThrow(new DataIntegrityViolationException("item_slug_locale_slug_key"));
+
+        assertThatThrownBy(() -> service.change(aegis, "en-US", new SetSlugCommand("aegis")))
+                .isInstanceOfSatisfying(ApiException.class, error -> {
+                    assertThat(error.getErrorCode()).isEqualTo(ItemErrorCode.ITEM_SLUG_TAKEN);
+                    assertThat(error.getContext()).containsEntry("slug", "aegis").doesNotContainKey("takenBy");
+                });
+        verify(slugs, times(2)).save(any());
     }
 
     @Test

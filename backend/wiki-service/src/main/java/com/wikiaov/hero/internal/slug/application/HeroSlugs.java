@@ -33,6 +33,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -40,7 +41,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * The public slugs of heroes (owner decision 2026-11-28): every published hero that is not a form has one current
@@ -67,9 +70,10 @@ public class HeroSlugs implements PublicSlugSource {
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
+    private final TransactionOperations transactions;
 
     public HeroSlugs(HeroSlugRepository slugs, HeroStore store, HeroForms forms, GameplayContexts contexts,
-            CurrentActor actors, AuditLog audit, Clock clock) {
+            CurrentActor actors, AuditLog audit, Clock clock, TransactionOperations transactions) {
         this.slugs = slugs;
         this.store = store;
         this.forms = forms;
@@ -77,6 +81,7 @@ public class HeroSlugs implements PublicSlugSource {
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
+        this.transactions = transactions;
     }
 
     /**
@@ -112,7 +117,7 @@ public class HeroSlugs implements PublicSlugSource {
      * the hero; a retired slug of the same hero is revived instead of stored again.
      */
     @PreAuthorize("hasAuthority('hero:publish')")
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PublicSlugs.View change(UUID heroId, String locale, SetSlugCommand input) {
         String slug = input.slug();
         if (!CatalogLocales.WIKI_LOCALES.contains(locale)) {
@@ -124,6 +129,22 @@ public class HeroSlugs implements PublicSlugSource {
                     Map.of("violation", violation.get().name()));
         }
 
+        try {
+            return Objects.requireNonNull(transactions.execute(status -> attempt(heroId, locale, slug)));
+        } catch (DataIntegrityViolationException clash) {
+            // A fill or another change committed a clashing row after the checks and aborted the write. The
+            // second attempt sees that row: it names the hero holding the slug, or retires a slug the fill has
+            // just given this hero like any other current slug.
+            try {
+                return Objects.requireNonNull(transactions.execute(status -> attempt(heroId, locale, slug)));
+            } catch (DataIntegrityViolationException again) {
+                throw taken(locale, slug, null);
+            }
+        }
+    }
+
+    /** One attempt at {@link #change}, in a transaction of its own. */
+    private PublicSlugs.View attempt(UUID heroId, String locale, String slug) {
         store.lockHero(heroId);
         requireOwnSlugs(heroId);
         var rows = slugs.findByOwnerIdOrderByCreatedAtAscIdAsc(heroId);
@@ -286,22 +307,18 @@ public class HeroSlugs implements PublicSlugSource {
     private void write(UUID heroId, String locale, String slug, Change change, List<HeroSlug> rows,
             @Nullable HeroSlug current, Actor actor) {
         Instant now = clock.instant();
-        try {
-            if (current != null) {
-                current.retire(now);
-            }
-            // Written before the new current slug: a hero has at most one current slug per locale.
-            slugs.flush();
-            if (change == Change.REVIVE) {
-                rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
-                        .forEach(HeroSlug::revive);
-            } else {
-                slugs.save(HeroSlug.current(heroId, locale, slug, actor.issuer(), actor.subject(), now));
-            }
-            slugs.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw taken(locale, slug, null);
+        if (current != null) {
+            current.retire(now);
         }
+        // Written before the new current slug: a hero has at most one current slug per locale.
+        slugs.flush();
+        if (change == Change.REVIVE) {
+            rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
+                    .forEach(HeroSlug::revive);
+        } else {
+            slugs.save(HeroSlug.current(heroId, locale, slug, actor.issuer(), actor.subject(), now));
+        }
+        slugs.flush();
     }
 
     private static PublicSlugs.View viewOf(List<HeroSlug> rows) {

@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -33,7 +34,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * The public slugs of glossary terms (owner decision 2026-11-28): every term the Wiki glossary lists has one current
@@ -57,14 +60,16 @@ public class TermSlugs implements PublicSlugSource {
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
+    private final TransactionOperations transactions;
 
     public TermSlugs(TermSlugRepository slugs, ReferenceConfigurationRepository configurations, CurrentActor actors,
-            AuditLog audit, Clock clock) {
+            AuditLog audit, Clock clock, TransactionOperations transactions) {
         this.slugs = slugs;
         this.configurations = configurations;
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
+        this.transactions = transactions;
     }
 
     /**
@@ -101,7 +106,7 @@ public class TermSlugs implements PublicSlugSource {
      * the term; a retired slug of the same term is revived instead of stored again.
      */
     @PreAuthorize("hasAuthority('hero:write')")
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PublicSlugs.View change(String referenceKey, String locale, SetSlugCommand input) {
         String slug = input.slug();
         if (!CatalogLocales.WIKI_LOCALES.contains(locale)) {
@@ -114,6 +119,22 @@ public class TermSlugs implements PublicSlugSource {
                     Map.of("violation", violation.get().name()));
         }
 
+        try {
+            return Objects.requireNonNull(transactions.execute(status -> attempt(referenceKey, locale, slug)));
+        } catch (DataIntegrityViolationException clash) {
+            // A fill or another change committed a clashing row after the checks and aborted the write. The
+            // second attempt sees that row: it names the term holding the slug, or retires a slug the fill has
+            // just given this term like any other current slug.
+            try {
+                return Objects.requireNonNull(transactions.execute(status -> attempt(referenceKey, locale, slug)));
+            } catch (DataIntegrityViolationException again) {
+                throw taken(locale, slug, null);
+            }
+        }
+    }
+
+    /** One attempt at {@link #change}, in a transaction of its own. */
+    private PublicSlugs.View attempt(String referenceKey, String locale, String slug) {
         // The settings row serialises every change of the reference entries, which a save stores again.
         configurations.lockById(ReferenceConfiguration.ID)
                 .orElseThrow(() -> new IllegalStateException("The reference settings row is missing."));
@@ -250,22 +271,18 @@ public class TermSlugs implements PublicSlugSource {
     private void write(String referenceKey, String locale, String slug, Change change, List<TermSlug> rows,
             @Nullable TermSlug current, Actor actor) {
         Instant now = clock.instant();
-        try {
-            if (current != null) {
-                current.retire(now);
-            }
-            // Written before the new current slug: a term has at most one current slug per locale.
-            slugs.flush();
-            if (change == Change.REVIVE) {
-                rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
-                        .forEach(TermSlug::revive);
-            } else {
-                slugs.save(TermSlug.current(referenceKey, locale, slug, actor.issuer(), actor.subject(), now));
-            }
-            slugs.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw taken(locale, slug, null);
+        if (current != null) {
+            current.retire(now);
         }
+        // Written before the new current slug: a term has at most one current slug per locale.
+        slugs.flush();
+        if (change == Change.REVIVE) {
+            rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
+                    .forEach(TermSlug::revive);
+        } else {
+            slugs.save(TermSlug.current(referenceKey, locale, slug, actor.issuer(), actor.subject(), now));
+        }
+        slugs.flush();
     }
 
     private static PublicSlugs.View viewOf(List<TermSlug> rows) {

@@ -27,6 +27,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -34,7 +35,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * The public slugs of game modes (owner decision 2026-11-28): every published mode has a current vi-VN slug, its
@@ -52,14 +55,16 @@ public class GameModeSlugs implements PublicSlugSource {
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
+    private final TransactionOperations transactions;
 
     public GameModeSlugs(GameModeSlugRepository slugs, GameModeRepository modes, CurrentActor actors, AuditLog audit,
-            Clock clock) {
+            Clock clock, TransactionOperations transactions) {
         this.slugs = slugs;
         this.modes = modes;
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
+        this.transactions = transactions;
     }
 
     /**
@@ -95,7 +100,7 @@ public class GameModeSlugs implements PublicSlugSource {
      * the mode; a retired slug of the same mode is revived instead of stored again.
      */
     @PreAuthorize("hasAuthority('gamemode:publish')")
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PublicSlugs.View change(UUID modeId, String locale, SetSlugCommand input) {
         String slug = input.slug();
         if (!CatalogLocales.WIKI_LOCALES.contains(locale)) {
@@ -107,6 +112,22 @@ public class GameModeSlugs implements PublicSlugSource {
                     Map.of("violation", violation.get().name()));
         }
 
+        try {
+            return Objects.requireNonNull(transactions.execute(status -> attempt(modeId, locale, slug)));
+        } catch (DataIntegrityViolationException clash) {
+            // A fill or another change committed a clashing row after the checks and aborted the write. The
+            // second attempt sees that row: it names the mode holding the slug, or retires a slug the fill has
+            // just given this mode like any other current slug.
+            try {
+                return Objects.requireNonNull(transactions.execute(status -> attempt(modeId, locale, slug)));
+            } catch (DataIntegrityViolationException again) {
+                throw taken(locale, slug, null);
+            }
+        }
+    }
+
+    /** One attempt at {@link #change}, in a transaction of its own. */
+    private PublicSlugs.View attempt(UUID modeId, String locale, String slug) {
         modes.lockById(modeId).orElseThrow(GameModeSlugs::notFound);
         if (slugs.modesWith(RevisionState.PUBLISHED, List.of(modeId)).isEmpty()) {
             throw invalid("Only a published game mode has public slugs.");
@@ -213,22 +234,18 @@ public class GameModeSlugs implements PublicSlugSource {
     private void write(UUID modeId, String locale, String slug, Change change, List<GameModeSlug> rows,
             @Nullable GameModeSlug current, Actor actor) {
         Instant now = clock.instant();
-        try {
-            if (current != null) {
-                current.retire(now);
-            }
-            // Written before the new current slug: a mode has at most one current slug per locale.
-            slugs.flush();
-            if (change == Change.REVIVE) {
-                rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
-                        .forEach(GameModeSlug::revive);
-            } else {
-                slugs.save(GameModeSlug.current(modeId, locale, slug, actor.issuer(), actor.subject(), now));
-            }
-            slugs.flush();
-        } catch (DataIntegrityViolationException e) {
-            throw taken(locale, slug, null);
+        if (current != null) {
+            current.retire(now);
         }
+        // Written before the new current slug: a mode has at most one current slug per locale.
+        slugs.flush();
+        if (change == Change.REVIVE) {
+            rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
+                    .forEach(GameModeSlug::revive);
+        } else {
+            slugs.save(GameModeSlug.current(modeId, locale, slug, actor.issuer(), actor.subject(), now));
+        }
+        slugs.flush();
     }
 
     private static PublicSlugs.View viewOf(List<GameModeSlug> rows) {
