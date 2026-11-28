@@ -1,0 +1,136 @@
+/* A member page: the member's head as one block, then their posts, in the feed's column. */
+.cp-member-page {
+  display: grid;
+  width: 100%;
+  max-width: 600px;
+  min-width: 0;
+  gap: 16px;
+  margin-inline: auto;
+}
+.cp-member-skeleton {
+  height: 260px;
+  border-radius: var(--hub-radius);
+}
+/* A band in the member's own colour, the large mark over its lower edge, then the name and the figures. */
+.cp-member-head {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  justify-items: start;
+  padding: 0 20px 18px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.cp-member-band {
+  width: calc(100% + 40px);
+  height: 88px;
+  margin-inline: -20px;
+  background: linear-gradient(
+    120deg,
+    light-dark(hsl(var(--hub-hue, 222) 70% 90%), hsl(var(--hub-hue, 222) 40% 26%)),
+    light-dark(hsl(calc(var(--hub-hue, 222) + 40) 64% 82%), hsl(calc(var(--hub-hue, 222) + 40) 42% 16%))
+  );
+}
+.cp-member-mark {
+  display: grid;
+  width: 84px;
+  height: 84px;
+  margin-top: -42px;
+  place-items: center;
+  border: 4px solid var(--hub-surface);
+  border-radius: 50%;
+  background: linear-gradient(
+    160deg,
+    light-dark(hsl(var(--hub-hue, 222) 70% 94%), hsl(var(--hub-hue, 222) 34% 34%)),
+    light-dark(hsl(var(--hub-hue, 222) 58% 84%), hsl(var(--hub-hue, 222) 38% 20%))
+  );
+  color: light-dark(hsl(var(--hub-hue, 222) 62% 28%), hsl(var(--hub-hue, 222) 82% 88%));
+  font-size: 28px;
+  font-weight: 700;
+}
+.cp-member-name {
+  margin: 10px 0 0;
+  color: var(--hub-text);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+.cp-member-kind {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* Three small figures side by side: the number large, its meaning under it. */
+.cp-member-facts {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+}
+.cp-member-facts > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column-reverse;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--hub-bg);
+}
+.cp-member-facts dt {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.cp-member-facts dd {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.cp-member-own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 14px 0 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.cp-member-own > a {
+  color: var(--hub-accent-strong);
+  font-weight: 600;
+}
+.cp-member-posts {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.cp-member-posts-title {
+  margin: 4px 4px 0;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+@media (max-width: 899.98px) {
+  .cp-member-head {
+    padding-inline: 16px;
+  }
+  .cp-member-band {
+    width: calc(100% + 32px);
+    height: 72px;
+    margin-inline: -16px;
+  }
+  .cp-member-mark {
+    width: 72px;
+    height: 72px;
+    margin-top: -36px;
+    font-size: 24px;
+  }
+}

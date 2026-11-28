@@ -66,6 +66,19 @@
   font-size: 14px;
   font-weight: 700;
 }
+.pc-head > strong > a {
+  color: inherit;
+}
+.pc-head > strong > a:hover {
+  color: var(--hub-accent-strong);
+  text-decoration: underline;
+}
+/* The writer's mark as a link keeps the mark's own size in the first column. */
+.pc-mark {
+  display: block;
+  align-self: start;
+  border-radius: 50%;
+}
 .pc-comment[data-page] .pc-head > span {
   color: var(--hub-accent-strong);
   font-weight: 600;

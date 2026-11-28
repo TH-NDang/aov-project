@@ -1,6 +1,6 @@
 import type { PageSlice } from "@aov/community-contracts"
 import { streamText } from "../components/stream-locale"
-import { COMMUNITY_API_ROOT, createApiRequest, readAllPages, WIKI_API_ROOT } from "./api-client"
+import { COMMUNITY_API_ROOT, createApiRequest, isPersonalPath, readAllPages, WIKI_API_ROOT } from "./api-client"
 import { accessToken } from "./stream-auth"
 
 const PROBLEMS: Record<string, [string, string]> = {
@@ -43,7 +43,7 @@ function communityProblemText(status: number, code?: string) {
 /** community-service: the reader's token goes only to `/me` routes, so public reads stay cacheable. */
 export const communityRequest = createApiRequest({
   root: COMMUNITY_API_ROOT,
-  token: (path) => (path.startsWith("/me") ? accessToken() : null),
+  token: (path) => (isPersonalPath(path) ? accessToken() : null),
   describe: (status, problem) => communityProblemText(status, problem.code),
 })
 

@@ -35,7 +35,13 @@ export const communityKeys = {
   feedAll: ["community-feed"] as const,
   feed: (following: boolean, kind: string | undefined, revision: number) =>
     ["community-feed", following, kind, revision] as const,
+  commentAll: ["post-comments"] as const,
   comments: (postId: string) => ["post-comments", postId] as const,
+  communityMemberAll: ["community-member"] as const,
+  member: (memberId: string) => ["community-member", memberId] as const,
+  memberPostAll: ["member-posts"] as const,
+  memberPosts: (memberId: string, revision: number) => ["member-posts", memberId, revision] as const,
+  memberSettings: (revision: number) => ["member-settings", revision] as const,
   competitionPage: (filter: Query, page: number, size: number) =>
     ["published-competitions", filter, page, size] as const,
   competitionFeed: (filter: Query, size: number) => ["published-competitions", "feed", filter, size] as const,
@@ -74,5 +80,6 @@ export const refreshPostLists = (client: QueryClient) =>
       communityKeys.feedAll,
       communityKeys.postSearchAll,
       communityKeys.videoHighlights,
+      communityKeys.memberPostAll,
     ].map((queryKey) => client.invalidateQueries({ queryKey })),
   )

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { Link } from "react-router"
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CommunityComment, CommunityPost, PageCard, PageRole } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -176,7 +177,8 @@ export function PostComments({
 
 /**
  * One comment: its author's mark, the bubble with the name and the words, and under it the time, "Like" with the count,
- * "Reply" and the menu. A like shows at once; the answer from the service replaces it. A guest who likes is asked to sign
+ * "Reply" and the menu. The mark and the name open the page a page representative wrote for, or the writer's member
+ * page; a writer who hides theirs is not a link. A like shows at once; the answer from the service replaces it. A guest who likes is asked to sign
  * in first.
  */
 function CommentItem({
@@ -210,17 +212,25 @@ function CommentItem({
     onSuccess: (result) => setLiking({ source: comment, ...result }),
     onError: (_error, _liked, previous) => setLiking(previous ?? null),
   })
+  const to = comment.asPage ? page && `/pages/${page.code}` : comment.authorId && `/members/${comment.authorId}`
+  const mark = comment.asPage ? (
+    <PageMark kind={page?.kind ?? "ORGANIZATION"} name={comment.authorName} url={page?.avatarUrl} size={32} />
+  ) : (
+    <AuthorMark name={comment.authorName} small />
+  )
   return (
     <div className="pc-comment" data-page={comment.asPage || undefined} data-comment={comment.id}>
-      {comment.asPage ? (
-        <PageMark kind={page?.kind ?? "ORGANIZATION"} name={comment.authorName} url={page?.avatarUrl} size={32} />
+      {to ? (
+        <Link to={to} className="pc-mark" aria-label={comment.authorName}>
+          {mark}
+        </Link>
       ) : (
-        <AuthorMark name={comment.authorName} small />
+        mark
       )}
       <div>
         <div className="pc-bubble">
           <p className="pc-head">
-            <strong>{comment.authorName}</strong>
+            <strong>{to ? <Link to={to}>{comment.authorName}</Link> : comment.authorName}</strong>
             {comment.asPage && <span>{text("Đại diện trang", "Page representative")}</span>}
           </p>
           <p className="pc-text">

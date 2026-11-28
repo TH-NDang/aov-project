@@ -19,7 +19,7 @@ import "./post-head.css"
 /**
  * The top line of a post: who wrote it, as a mark and a name, and when. A page writes as itself; a member who wrote on
  * a page shows as themselves, with the page after the name where the list holds posts of several pages (`onPage` is
- * false). `page` is missing while the list still reads it. `following` is null for signed-out readers, whose "Follow"
+ * false); their mark and name open their member page unless they hide it. `page` is missing while the list still reads it. `following` is null for signed-out readers, whose "Follow"
  * asks them to sign in first; a page's own list has the follow button in the page's head, so its posts have none. `menu` holds the post's other actions, at the end of the line. A page that names its country shows
  * the flag and the country where its kind would be, so a reader sees at once which region a post comes from.
  */
@@ -51,11 +51,16 @@ export function PostHead({
   const region = regionName(country, languageTag)
   const byPage = post.asPage && page
   const to = page && `/pages/${page.code}`
+  const member = !post.asPage && post.authorId ? `/members/${post.authorId}` : null
   return (
     <header className="ps-head">
       {byPage ? (
         <Link to={to!} className="ps-head-mark" aria-label={page.name}>
           <PageMark kind={page.kind} name={page.name} url={page.avatarUrl} size={44} />
+        </Link>
+      ) : member ? (
+        <Link to={member} className="ps-head-mark" aria-label={post.authorName}>
+          <AuthorMark name={post.authorName} />
         </Link>
       ) : (
         <span className="ps-head-mark">
@@ -68,6 +73,8 @@ export function PostHead({
             <Link to={to!}>
               <OfficialName name={page.name} official={page.represented} />
             </Link>
+          ) : member ? (
+            <Link to={member}>{post.authorName}</Link>
           ) : (
             <span>{post.authorName}</span>
           )}

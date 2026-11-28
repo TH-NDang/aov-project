@@ -9,6 +9,9 @@ import type { PageSlice } from "@aov/community-contracts"
 export const COMMUNITY_API_ROOT = "/api/community/v1"
 export const WIKI_API_ROOT = "/api/wiki/v1"
 
+/** Whether a community-service path is about the signed-in reader (`/me`, `/me/...`), as `/members/...` is not. */
+export const isPersonalPath = (path: string) => /^\/me([/?]|$)/.test(path)
+
 const TIMEOUT_MS = 20_000
 
 /** A failed request: the HTTP status and the problem code, empty when the service sent none. */

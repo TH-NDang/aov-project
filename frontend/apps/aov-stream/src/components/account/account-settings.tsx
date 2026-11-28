@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { Link } from "react-router"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { PublicCurrencySelect } from "@aov/ui/components/public-currency-select"
 import { PublicDateFormatSelect } from "@aov/ui/components/public-date-format-select"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@aov/ui/components/public-select"
@@ -7,6 +8,8 @@ import { PublicTimeZoneSelect } from "@aov/ui/components/public-time-zone-select
 import { languageLabel } from "./account-profile"
 import { LANGUAGE_CODES, profileDraft, profileRequest, type UserProfile } from "../../lib/profile-model"
 import { accountKeys, saveProfile, useOwnProfile } from "../../lib/profile-api"
+import { communityApi } from "../../lib/community-api"
+import { communityKeys, refreshPostLists } from "../../lib/community-keys"
 import { wikiRequest } from "../../lib/stream-api"
 import { useCommunitySession } from "../../lib/stream-auth"
 import { StreamIcon, type StreamIconName } from "../stream-icon"
@@ -57,7 +60,24 @@ export function AccountSettings() {
     onSuccess: (saved) => client.setQueryData(accountKeys.profile(session.revision), saved),
   })
 
-  const ids = { language: useId(), timeZone: useId(), dateFormat: useId(), currency: useId() }
+  const member = useQuery({
+    queryKey: communityKeys.memberSettings(session.revision),
+    queryFn: communityApi.memberSettings,
+    enabled: session.status === "authenticated",
+  })
+  const hideMember = useMutation({
+    mutationFn: communityApi.hideMemberPage,
+    onSuccess: (saved) => {
+      client.setQueryData(communityKeys.memberSettings(session.revision), saved)
+      // Posts and comments carry the member link, so the lists read it again.
+      void refreshPostLists(client)
+      for (const queryKey of [communityKeys.commentAll, communityKeys.communityMemberAll])
+        void client.invalidateQueries({ queryKey })
+    },
+  })
+  const memberHidden = hideMember.isPending ? hideMember.variables : !!member.data?.hidden
+
+  const ids = { language: useId(), timeZone: useId(), dateFormat: useId(), currency: useId(), member: useId() }
   const { theme, setTheme } = useStreamTheme()
   return (
     <section className="cp-section account-settings" aria-labelledby="account-settings-title">
@@ -139,6 +159,34 @@ export function AccountSettings() {
             triggerClassName="account-settings-select"
           />
         </Preference>
+        <Preference
+          icon="user"
+          id={ids.member}
+          label={text("Ẩn trang thành viên của tôi", "Hide my member page")}
+          hint={text(
+            "Tên vẫn hiện ở bài và bình luận nhưng không bấm vào được",
+            "Your name still shows on posts and comments, but does not open your page",
+          )}
+        >
+          <div className="account-switch-row">
+            {member.data?.id && !memberHidden && (
+              <Link to={`/members/${member.data.id}`} className="account-switch-link">
+                {text("Xem trang", "View page")}
+              </Link>
+            )}
+            <button
+              id={ids.member}
+              type="button"
+              role="switch"
+              className="account-switch"
+              aria-checked={memberHidden}
+              disabled={!member.data || hideMember.isPending}
+              onClick={() => hideMember.mutate(!memberHidden)}
+            >
+              <span aria-hidden="true" />
+            </button>
+          </div>
+        </Preference>
       </div>
       <fieldset className="account-themes">
         <legend>
@@ -169,6 +217,14 @@ export function AccountSettings() {
           ))}
         </div>
       </fieldset>
+      {hideMember.isError && (
+        <p className="cp-field-error" role="alert">
+          {text(
+            "Chưa đổi được trang thành viên. Hãy thử lại.",
+            "The member page could not be changed. Please try again.",
+          )}
+        </p>
+      )}
       {saveLanguage.isError && (
         <p className="cp-field-error" role="alert">
           {text("Chưa lưu được ngôn ngữ. Hãy thử lại.", "The language could not be saved. Please try again.")}

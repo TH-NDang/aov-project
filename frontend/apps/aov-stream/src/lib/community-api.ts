@@ -1,10 +1,12 @@
 import type {
   CommunityComment,
+  CommunityMember,
   CommunityNotification,
   CommunityPost,
   CommunityProfile,
   CompetitionView,
   FeedPost,
+  MemberSettings,
   PageClaim,
   PageManager,
   PageSlice,
@@ -52,6 +54,12 @@ export const communityApi = {
     communityRequest<PageSlice<CommunityComment>>(
       list(`${personal ? "/me" : ""}/posts/${postId}/comments`, { page: String(page), size: "30" }),
     ),
+  member: (memberId: string) => communityRequest<CommunityMember>(`/members/${id(memberId)}`),
+  /** The posts a member published as themselves; `personal` reads them with the signed-in reader's likes. */
+  memberPosts: (memberId: string, page: number, personal: boolean) =>
+    communityRequest<PageSlice<FeedPost>>(
+      list(`${personal ? "/me" : ""}/members/${id(memberId)}/posts`, { page: String(page), size: "20" }),
+    ),
   competitions: (query: Query) => communityRequest<PageSlice<CompetitionView>>(list("/competitions", query)),
   /** The YouTube channel behind one of the page's links, given exactly as the page lists it. */
   youtubeChannel: (pageId: string, url: string) =>
@@ -96,6 +104,10 @@ export const communityApi = {
   startLive: (pageId: string, body: { url: string; title: string }) =>
     communityRequest(`/me/pages/${pageId}/live`, { method: "PUT", body }),
   endLive: (pageId: string) => communityRequest(`/me/pages/${pageId}/live/end`, { body: {} }),
+
+  memberSettings: () => communityRequest<MemberSettings>("/me/member"),
+  hideMemberPage: (hidden: boolean) =>
+    communityRequest<MemberSettings>("/me/member", { method: "PUT", body: { hidden } }),
 
   follows: async () => ({ items: await communityGetAll<CommunityProfile>("/me/follows") }),
   suggestions: (size: number) =>

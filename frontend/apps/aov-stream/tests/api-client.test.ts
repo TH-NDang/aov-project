@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { PageSlice } from "@aov/community-contracts"
-import { ApiError, COMMUNITY_API_ROOT, createApiRequest, readAllPages } from "../src/lib/api-client.ts"
+import { ApiError, COMMUNITY_API_ROOT, createApiRequest, isPersonalPath, readAllPages } from "../src/lib/api-client.ts"
 
 type Sent = { url: string; init: RequestInit }
 
@@ -61,4 +61,15 @@ test("a list is read past its first hundred rows", async () => {
     [1, 2, 3, 4, 5],
   )
   assert.equal(sent[2]!.url, "/api/community/v1/me/follows?page=2&size=2")
+})
+
+test("only paths about the signed-in reader are personal, so member pages are read without a token", () => {
+  assert.deepEqual(["/me", "/me/feed", "/me?x=1", "/members/1", "/members/1/posts", "/memories"].map(isPersonalPath), [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+  ])
 })
