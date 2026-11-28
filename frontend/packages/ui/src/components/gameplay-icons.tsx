@@ -28,6 +28,8 @@ export const gameplayIcons = {
   coin: createArtworkIcon(artwork, "coin"),
   mana: createArtworkIcon(artwork, "mana"),
   vamp: createArtworkIcon(artwork, "vamp"),
+  range: createArtworkIcon(artwork, "range"),
+  tenacity: createArtworkIcon(artwork, "tenacity"),
 }
 
 export type GameplayIconName = keyof typeof gameplayIcons
@@ -50,6 +52,19 @@ const termArtwork: Record<string, GameplayIconName> = {
   "giam-hoi-chieu": "cooldown",
   "noi-tai": "rune",
   "thong-so-theo-cap-chieu": "table",
+  // The stat terms (V087) look like their stat on hero pages and in Admin.
+  "mau-toi-da": "heart",
+  "hoi-mau-moi-5-giay": "heal",
+  "nang-luong": "mana",
+  "hoi-nang-luong-moi-5-giay": "mana",
+  "tam-danh": "range",
+  "xuyen-giap": "pierce",
+  "xuyen-giap-phep": "pierce",
+  "ti-le-chi-mang": "crit",
+  "sat-thuong-chi-mang": "critDamage",
+  "hut-mau": "vamp",
+  "hut-mau-phep": "vamp",
+  "khang-hieu-ung": "tenacity",
 }
 
 const GLYPH_PREFIX = "glyph:"
