@@ -464,11 +464,19 @@
     transparent
   );
 }
+/* A long name keeps to two lines and ends in an ellipsis (owner, 29/11/2026); the card's label and the viewer give it
+   whole. */
 .wiki-skin-card-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   color: var(--aov-text);
   font: var(--wiki-type-entry);
   overflow-wrap: anywhere;
-  text-wrap: balance;
+  /* Lines filled from the start, so a name that fits in two lines is not cut by evening them out. */
+  text-wrap: pretty;
 }
 .wiki-skin-card-hero,
 .wiki-skin-card-caption > small {
