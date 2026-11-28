@@ -3,32 +3,50 @@ import { music } from "../../../components/music-session"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { watch } from "../../../components/watch-session"
-import { imageGrid, videoEmbed, videoPoster, type VideoEmbed } from "../model/post-media-model"
+import { imageGrid, playerSource, videoEmbed, videoPoster, type VideoEmbed } from "../model/post-media-model"
 import { PostViewer } from "./post-viewer"
 import "./post-media.css"
 
+/** How much of a video must be on screen before it starts by itself. */
+const ON_SCREEN = 0.6
+
 /**
- * A post's video. A YouTube video shows its own picture with a play mark and loads the player only when pressed, so a
- * feed of videos stays light and never shows an empty black frame; other platforms get a card that opens the video in
- * a new tab. `title` names the video for assistive technology; the post shows it as its heading.
+ * A post's video. A YouTube video starts by itself without sound once most of it is on screen, and goes back to its
+ * picture when it leaves, so only the video being looked at plays and a feed of videos stays light. The reader turns
+ * the sound on in the player, or presses the picture to play with sound; a reader who asks for less motion gets the
+ * picture with its play mark only. Other platforms get a card that opens the video in a new tab. `title` names the
+ * video for assistive technology; the post shows it as its heading.
  */
 export function PostVideo({ url, title }: { url: string; title: string }) {
   const { text } = useStreamLocale()
   const [playing, setPlaying] = useState(false)
+  const [onScreen, setOnScreen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   // The pressed poster gives way to the player; keyboard focus moves into it.
   useEffect(() => {
     if (playing) frame.current?.focus()
   }, [playing])
+  useEffect(() => {
+    const element = box.current
+    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (!element || still || typeof IntersectionObserver === "undefined") return
+    const observer = new IntersectionObserver(
+      ([entry]) => setOnScreen(!!entry && entry.isIntersecting && entry.intersectionRatio >= ON_SCREEN),
+      { threshold: [0, ON_SCREEN] },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   const embed = videoEmbed(url)
   if (!embed) return null
   if (embed.kind === "youtube")
     return (
-      <div className="cp-post-video">
-        {playing ? (
+      <div ref={box} className="cp-post-video">
+        {playing || onScreen ? (
           <iframe
             ref={frame}
-            src={`${embed.src}?autoplay=1`}
+            src={playerSource(embed, !playing)}
             title={title}
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"

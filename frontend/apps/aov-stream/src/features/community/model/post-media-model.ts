@@ -49,3 +49,12 @@ export const SHOWN_IMAGES = 3
 export function imageGrid(urls: readonly string[]) {
   return { shown: urls.slice(0, SHOWN_IMAGES), more: Math.max(0, urls.length - SHOWN_IMAGES) }
 }
+
+/**
+ * The address of a YouTube player that starts at once: with sound when the reader pressed play, without when it starts
+ * by itself as the post comes on screen; inline on a phone either way.
+ */
+export function playerSource(embed: Extract<VideoEmbed, { kind: "youtube" }>, muted: boolean) {
+  const query = new URLSearchParams({ autoplay: "1", playsinline: "1", ...(muted ? { mute: "1" } : {}) })
+  return `${embed.src}?${query}`
+}

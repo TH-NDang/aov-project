@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { imageGrid, videoEmbed, videoPoster } from "../src/features/community/model/post-media-model.ts"
+import { imageGrid, playerSource, videoEmbed, videoPoster } from "../src/features/community/model/post-media-model.ts"
 
 test("YouTube watch, short, live and youtu.be links play in the privacy-enhanced player", () => {
   const src = "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
@@ -41,4 +41,10 @@ test("a post shows three pictures at most and counts the rest on the last one", 
   assert.deepEqual(imageGrid(["a", "b"]), { shown: ["a", "b"], more: 0 })
   assert.deepEqual(imageGrid(["a", "b", "c"]), { shown: ["a", "b", "c"], more: 0 })
   assert.deepEqual(imageGrid(["a", "b", "c", "d"]), { shown: ["a", "b", "c"], more: 1 })
+})
+
+test("a video that starts by itself plays without sound, a pressed one with it", () => {
+  const embed = { kind: "youtube" as const, src: "https://www.youtube-nocookie.com/embed/tDg0yapYuOw" }
+  assert.equal(playerSource(embed, true), `${embed.src}?autoplay=1&playsinline=1&mute=1`)
+  assert.equal(playerSource(embed, false), `${embed.src}?autoplay=1&playsinline=1`)
 })
