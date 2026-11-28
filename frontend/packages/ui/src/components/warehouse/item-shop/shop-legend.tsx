@@ -44,7 +44,7 @@ export function ShopLegend({
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden
-                className="h-0 w-5 border-t-2 border-[var(--recipe-wire-indirect,var(--primary))] opacity-65"
+                className="h-0 w-5 border-t-2 border-dashed border-[var(--recipe-wire-indirect,var(--primary))] opacity-65"
               />
               {t("Gián tiếp / nâng cấp", "Indirect / upgrade")}
             </span>

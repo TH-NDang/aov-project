@@ -13,7 +13,65 @@ import { portInset, portRadius, type Entry } from "./shop-geometry"
 import type { ShopConnections } from "./use-shop-connections"
 
 type Edge = ReturnType<typeof selectedItemEdges>[number]
-export type RecipeWire = { key: string; d: string; label: string; to: string; direct: boolean }
+export type RecipeWire = { key: string; d: string; points: Point[]; label: string; to: string; direct: boolean }
+
+/** The rhythm of an indirect wire's dashes: a dash, then a gap. */
+const DASH = 6,
+  GAP = 5
+
+/**
+ * An indirect wire as one dashed line per straight run, each dashed in step with the board rather than with its own
+ * start, so two wires that share a run lay their dashes on the same spots and the run reads as one clean dashed line.
+ * The last few pixels run in the wire's own direction to carry the arrowhead.
+ */
+function DashedWire({ points, marker }: { points: Point[]; marker: string }) {
+  const runs = points.slice(1).map((end, index) => {
+    const start = points[index]!
+    const horizontal = start.y === end.y
+    const from = horizontal ? Math.min(start.x, end.x) : Math.min(start.y, end.y)
+    return { start, end, horizontal, offset: ((from % (DASH + GAP)) + DASH + GAP) % (DASH + GAP) }
+  })
+  const last = points.at(-1)!,
+    before = points.at(-2) ?? last
+  const length = Math.hypot(last.x - before.x, last.y - before.y) || 1
+  const tip = Math.min(4, length)
+  const head = {
+    x: last.x - ((last.x - before.x) / length) * tip,
+    y: last.y - ((last.y - before.y) / length) * tip,
+  }
+  return (
+    <>
+      {runs.map(({ start, end, horizontal, offset }, index) => {
+        const [a, b] = horizontal
+          ? start.x <= end.x
+            ? [start, end]
+            : [end, start]
+          : start.y <= end.y
+            ? [start, end]
+            : [end, start]
+        return (
+          <line
+            key={index}
+            x1={a.x}
+            y1={a.y}
+            x2={b.x}
+            y2={b.y}
+            stroke="currentColor"
+            strokeWidth={1.6}
+            strokeDasharray={`${DASH} ${GAP}`}
+            strokeDashoffset={offset}
+          />
+        )
+      })}
+      <path
+        d={`M${head.x},${head.y} L${last.x},${last.y}`}
+        stroke="currentColor"
+        strokeWidth={1.6}
+        markerEnd={`url(#${marker})`}
+      />
+    </>
+  )
+}
 
 /**
  * The wires of the selected item's recipe, routed between the cards as the board lays them out, and measured again
@@ -99,6 +157,7 @@ export function useRecipeWires({
                   key: `${edge.from}:${edge.to}`,
                   to: edge.to,
                   direct: edge.direct,
+                  points,
                   d: points.map((p, i) => `${i ? "L" : "M"}${p.x},${p.y}`).join(" "),
                   label: `${warehouseName(byId.get(edge.from)!, locale)} ×${edge.quantity} → ${warehouseName(byId.get(edge.to)!, locale)}`,
                 },
@@ -166,7 +225,8 @@ export function RecipeWires({
       </g>
       {/*
         Each kind is one layer, so wires that share a stretch draw it once rather than darkening where they overlap.
-        Indirect wires are thin rather than dashed: dashes of overlapping wires would fall out of step and break up.
+        Indirect wires are thin and dashed, each run dashed in step with the board (DashedWire), so wires that overlap
+        keep one clean rhythm instead of breaking each other up.
         A page may colour each kind through --recipe-wire-direct and --recipe-wire-indirect; both default to the primary.
       */}
       {[false, true].map((direct) => (
@@ -182,19 +242,25 @@ export function RecipeWires({
         >
           {paths
             .filter((path) => path.direct === direct)
-            .map((path) => (
-              <path
-                key={path.key}
-                d={path.d}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={direct ? 3.2 : 1.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                markerEnd={`url(#${marker})`}
-                data-recipe-line={direct ? "direct" : "indirect"}
-              />
-            ))}
+            .map((path) =>
+              direct ? (
+                <path
+                  key={path.key}
+                  d={path.d}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={3.2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  markerEnd={`url(#${marker})`}
+                  data-recipe-line="direct"
+                />
+              ) : (
+                <g key={path.key} fill="none" data-recipe-line="indirect">
+                  <DashedWire points={path.points} marker={marker} />
+                </g>
+              ),
+            )}
         </g>
       ))}
       {paths.map((path) => (

@@ -680,7 +680,7 @@ bản nháp đã được chỉnh ngoài importer. Xem README cùng thư mục �
 ### Thao tác trên sơ đồ trang bị và phù hiệu
 
 - Chọn thẻ trang bị để chỉ hiện nhánh ghép liên quan; nút mở chi tiết nằm bên phải.
-  Nguyên liệu trực tiếp dùng nét liền đậm, nguyên liệu gián tiếp/nâng cấp dùng nét liền mảnh,
+  Nguyên liệu trực tiếp dùng nét liền đậm, nguyên liệu gián tiếp/nâng cấp dùng nét đứt mảnh,
   nhạt hơn, có mũi tên; các đường ra từ một thẻ chung một trục rồi mới tách nhánh. Cột đầu chỉ có cổng ra, cột cuối chỉ có cổng vào. Thẻ giữ chiều rộng tối
   thiểu 220 px; màn hình hẹp cuộn ngang sơ đồ. Bỏ chọn hoặc Esc để ẩn đường nối.
 - Phù hiệu dùng trục liên tục từ icon hệ qua I–II–III, chia các hàng bằng đường ngang.
