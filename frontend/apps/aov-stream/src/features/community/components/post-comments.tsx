@@ -57,6 +57,7 @@ export function PostComments({
   const [body, setBody] = useState("")
   const [asPage, setAsPage] = useState(false)
   const list = useRef<HTMLOListElement>(null)
+  const member = session.status === "authenticated"
   const comments = useInfiniteQuery({
     queryKey: communityKeys.comments(post.id),
     initialPageParam: 0,
@@ -168,58 +169,50 @@ export function PostComments({
         label={text("Đang tải thêm bình luận", "Loading more comments")}
         retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
       />
+      {/* Everyone sees the box; a guest who sends is asked to sign in first, with what they wrote kept in the box. */}
       <div className="pc-foot">
-        {session.status === "authenticated" ? (
-          <form
-            className="pc-reply"
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (body.trim()) reply.mutate()
-            }}
-          >
-            <span className="pc-self">
+        <form
+          className="pc-reply"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!member) return signedIn(text("Đăng nhập để bình luận.", "Sign in to comment."), () => undefined)
+            if (body.trim()) reply.mutate()
+          }}
+        >
+          <span className="pc-self">
+            {member ? (
               <AuthorMark name={session.name} small />
-            </span>
-            <label className="pc-field">
-              <span className="sr-only">{text("Bình luận của bạn", "Your comment")}</span>
-              <textarea
-                required
-                rows={1}
-                maxLength={4000}
-                placeholder={text("Viết bình luận…", "Write a comment…")}
-                value={body}
-                onChange={(event) => setBody(event.target.value)}
-              />
-            </label>
-            <button
-              className="pc-send"
-              aria-label={text("Gửi bình luận", "Send comment")}
-              title={text("Gửi bình luận", "Send comment")}
-              disabled={reply.isPending || !body.trim()}
-            >
-              <StreamIcon name="send" size={18} />
-            </button>
-            {role && (
-              <label className="cp-check pc-as">
-                <input type="checkbox" checked={asPage} onChange={(event) => setAsPage(event.target.checked)} />
-                {text("Trả lời với tư cách trang", "Reply as the page")}
-              </label>
+            ) : (
+              <span className="pc-guest" aria-hidden="true">
+                <StreamIcon name="user" size={16} />
+              </span>
             )}
-          </form>
-        ) : (
+          </span>
+          <label className="pc-field">
+            <span className="sr-only">{text("Bình luận của bạn", "Your comment")}</span>
+            <textarea
+              rows={1}
+              maxLength={4000}
+              placeholder={text("Viết bình luận…", "Write a comment…")}
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+            />
+          </label>
           <button
-            className="cp-button pc-prompt"
-            onClick={() =>
-              signedIn(
-                text("Đăng nhập để bình luận và tham gia thảo luận.", "Sign in to comment and join the discussion."),
-                () => undefined,
-              )
-            }
+            className="pc-send"
+            aria-label={text("Gửi bình luận", "Send comment")}
+            title={text("Gửi bình luận", "Send comment")}
+            disabled={member && (reply.isPending || !body.trim())}
           >
-            <StreamIcon name="message" size={16} />
-            {text("Đăng nhập để bình luận", "Sign in to comment")}
+            <StreamIcon name="send" size={18} />
           </button>
-        )}
+          {member && role && (
+            <label className="cp-check pc-as">
+              <input type="checkbox" checked={asPage} onChange={(event) => setAsPage(event.target.checked)} />
+              {text("Trả lời với tư cách trang", "Reply as the page")}
+            </label>
+          )}
+        </form>
       </div>
     </div>
   )

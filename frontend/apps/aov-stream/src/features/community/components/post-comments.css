@@ -145,6 +145,13 @@
 .pc-as {
   grid-column: 2 / -1;
 }
-.pc-prompt {
-  justify-self: start;
+/* A guest's place beside the box: a plain figure where a member's initials would be. */
+.pc-guest {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hub-bg);
+  color: var(--hub-muted);
 }
