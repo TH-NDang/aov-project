@@ -587,6 +587,10 @@
   padding-block: 0 4px;
   border-bottom: 0;
 }
+/* The phone sheet closes by a tap above it or a drag down, like every other sheet, so it shows no close button. */
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-close {
+  display: none;
+}
 .wiki-video-theater.public-bottom-drawer .wiki-video-theater-stage {
   position: sticky;
   z-index: 2;
