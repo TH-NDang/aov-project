@@ -1,0 +1,136 @@
+/*
+ * The ranking of one kit trait: every hero that has it, strongest first, the hero being read marked in gold. A
+ * popover beside what opened it on wide screens, the bottom sheet on phones.
+ */
+.wiki-trait-ranking {
+  --wiki-trait-colour: var(--aov-accent);
+}
+.wiki-trait-ranking[data-group="DAMAGE"] {
+  --wiki-trait-colour: var(--aov-wiki-danger);
+}
+.wiki-trait-ranking[data-group="MOBILITY"] {
+  --wiki-trait-colour: var(--aov-wiki-info);
+}
+.wiki-trait-ranking[data-group="SURVIVAL"] {
+  --wiki-trait-colour: var(--aov-wiki-success);
+}
+.wiki-trait-ranking[data-group="CONTROL"] {
+  --wiki-trait-colour: var(--aov-wiki-warning);
+}
+.wiki-trait-ranking-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--aov-line);
+  font: var(--wiki-type-entry);
+}
+.wiki-trait-ranking-head > svg {
+  flex: none;
+  color: var(--wiki-trait-colour);
+}
+.wiki-trait-ranking-head > span {
+  margin-left: auto;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-trait-ladder {
+  position: relative;
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.wiki-trait-ladder > li > a,
+.wiki-trait-ladder > li > span {
+  display: grid;
+  grid-template-columns: 30px 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-trait-ladder > li > a:hover {
+  background: var(--aov-raised);
+}
+.wiki-trait-ladder > li > a:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: -2px;
+}
+.wiki-trait-ladder > li[aria-current] > span {
+  background: var(--aov-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 55%, transparent);
+}
+.wiki-trait-ladder-rank {
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--aov-muted);
+  text-align: center;
+}
+li[aria-current] .wiki-trait-ladder-rank {
+  font-weight: 700;
+  color: var(--aov-accent);
+}
+.wiki-trait-ladder img,
+.wiki-trait-ladder-initial {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--aov-radius-control);
+  object-fit: cover;
+}
+.wiki-trait-ladder-initial {
+  display: grid;
+  place-items: center;
+  background: var(--aov-raised);
+  font: var(--wiki-type-meta);
+}
+.wiki-trait-ladder-name {
+  overflow: hidden;
+  font: var(--wiki-type-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-trait-tier {
+  display: inline-flex;
+  gap: 2px;
+}
+.wiki-trait-tier > span {
+  width: 7px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--aov-raised);
+  transform: skewX(-14deg);
+}
+.wiki-trait-tier > span[data-on] {
+  background: var(--wiki-trait-colour, var(--aov-accent));
+}
+@media (min-width: 900px) {
+  .wiki-trait-ranking {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: 340px;
+    max-height: min(440px, var(--radix-popover-content-available-height, 440px));
+    padding: 0;
+    overflow: hidden;
+    border-color: color-mix(in srgb, var(--wiki-trait-colour) 40%, var(--aov-line));
+  }
+}
+/* The bottom sheet holds the trait's name in its own heading; the list takes most of the screen and scrolls. */
+@media (max-width: 899.98px) {
+  .wiki-trait-ranking-head {
+    padding: 0 6px 8px;
+  }
+  .wiki-trait-ranking-head > strong {
+    display: none;
+  }
+  .wiki-trait-ladder {
+    max-height: 64dvh;
+    padding-inline: 0;
+  }
+}
