@@ -7,6 +7,7 @@ import { useCommunitySession } from "../../../lib/stream-auth"
 import { PostCard } from "./community-post"
 import { PostComposer } from "./post-composer"
 import { PinnedPost } from "./pinned-post"
+import { usePostDetail } from "./post-detail"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 
@@ -71,6 +72,8 @@ export function CommunityFeed({
   const items = (posts.data?.pages.flatMap((part) => part.items) || []).filter(
     (post) => !kind || (post.kind || "TEXT") === kind,
   )
+  const detail = usePostDetail()
+  const opened = detail.openId ? items.find((post) => post.id === detail.openId) : undefined
   return (
     <div className="cp-feed">
       {composer && session.status === "authenticated" && (
@@ -101,11 +104,25 @@ export function CommunityFeed({
         <div className="ps-list">
           {items.map((post) =>
             post.pinned ? (
-              <PinnedPost key={post.id} post={post} role={role} page={page} />
+              <PinnedPost
+                key={post.id}
+                post={post}
+                role={role}
+                page={page}
+                opens={detail.open && (() => detail.open!(post.id))}
+              />
             ) : (
-              <PostCard key={post.id} post={post} role={role} page={page} onPage />
+              <PostCard
+                key={post.id}
+                post={post}
+                role={role}
+                page={page}
+                onPage
+                opens={detail.open && (() => detail.open!(post.id))}
+              />
             ),
           )}
+          {opened && <PostCard post={opened} role={role} page={page} onPage detail={detail.back} />}
         </div>
       )}
       <InfiniteScroll

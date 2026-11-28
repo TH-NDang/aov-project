@@ -11,7 +11,17 @@ import "./pinned-post.css"
  * The pinned post at the head of a page's journal, folded to one line with its picture and headline, so the newest
  * posts stay on the first screen. Opened, it is the whole post in its place.
  */
-export function PinnedPost({ post, role, page }: { post: CommunityPost; role: PageRole | ""; page?: PageCard }) {
+export function PinnedPost({
+  post,
+  role,
+  page,
+  opens,
+}: {
+  post: CommunityPost
+  role: PageRole | ""
+  page?: PageCard
+  opens?: () => void
+}) {
   const { text, languageTag } = useStreamLocale()
   const zone = useUserTimeZone()
   const [open, setOpen] = useState(false)
@@ -20,7 +30,12 @@ export function PinnedPost({ post, role, page }: { post: CommunityPost; role: Pa
   return (
     <article className="ps-post">
       <div className="ps-main">
-        <button type="button" className="ps-pin-row" aria-expanded={false} onClick={() => setOpen(true)}>
+        <button
+          type="button"
+          className="ps-pin-row"
+          aria-expanded={false}
+          onClick={() => (opens ? opens() : setOpen(true))}
+        >
           {picture ? (
             <img src={picture} alt="" loading="lazy" decoding="async" />
           ) : (

@@ -21,6 +21,7 @@ import { replacesWords } from "../model/post-translation"
 import { PostImages, PostVideo } from "./post-media"
 import { PostComments } from "./post-comments"
 import { PostHead } from "./post-head"
+import { PostDetail } from "./post-detail"
 import { PostDraftActions, PostEditForm, PostReportForm } from "./post-forms"
 import { PostImageNotes, PostTranslationBar, usePostTranslationState } from "./post-translation"
 import "./community-post.css"
@@ -30,6 +31,8 @@ import "./community-post.css"
  * the video or pictures. What it carries decides the rest of its look (`postForm`). `page` is the page the post is on,
  * missing while the list still reads it; `onPage` says the list is that page's own. `following` is null for
  * signed-out viewers, who see no follow buttons; their likes, comments and reports open the sign-in prompt instead.
+ * On a phone a list passes `opens`: a tap on the words, the pictures or the comments opens the post on its own page,
+ * where it is drawn with `detail`, the way back, and its menu moves from the head to the page's bar.
  */
 export function PostCard({
   post,
@@ -37,19 +40,23 @@ export function PostCard({
   page,
   onPage = false,
   following = null,
+  opens,
+  detail,
 }: {
   post: CommunityPost
   role: PageRole | ""
   page?: PageCard
   onPage?: boolean
   following?: Set<string> | null
+  opens?: () => void
+  detail?: () => void
 }) {
   const session = useCommunitySession()
   const signedIn = useSignedInAction()
   const client = useQueryClient()
   const { text, languageTag } = useStreamLocale()
   const translation = usePostTranslationState(post)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(!!detail)
   const [editing, setEditing] = useState(false)
   // The report being written; the counter starts a fresh form each time a report is asked for.
   const [reporting, setReporting] = useState<{ commentId?: string; at: number } | null>(null)
@@ -137,9 +144,9 @@ export function PostCard({
       </DropdownMenuContent>
     </DropdownMenu>
   )
-  return (
-    <article className="ps-post" data-form={form} ref={translation.watch}>
-      <PostHead post={post} page={page} onPage={onPage} following={following} menu={menu} />
+  const card = (
+    <article className="ps-post" data-form={form} data-detail={detail ? "" : undefined} ref={translation.watch}>
+      <PostHead post={post} page={page} onPage={onPage} following={following} menu={!opens && !detail && menu} />
       <div className="ps-main">
         {!published && (
           <span className="cp-badge" data-status={post.status}>
@@ -151,6 +158,8 @@ export function PostCard({
           page={page}
           translation={editing ? null : translation.shown}
           bar={!editing && <PostTranslationBar state={translation} post={post} />}
+          opens={opens}
+          whole={!!detail}
         />
         {editing && <PostEditForm post={post} onClose={() => setEditing(false)} />}
         {!editing && post.status === "DRAFT" && canEdit && (
@@ -185,7 +194,7 @@ export function PostCard({
                 `${post.comments.toLocaleString(languageTag)} ${post.comments === 1 ? "comment" : "comments"}`,
               )}
               disabled={!published}
-              onClick={() => setExpanded(!expanded)}
+              onClick={() => (opens ? opens() : setExpanded(!expanded))}
             >
               <StreamIcon name="message" size={20} />
               {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
@@ -209,23 +218,34 @@ export function PostCard({
       </div>
     </article>
   )
+  return detail ? (
+    <PostDetail menu={menu} back={detail}>
+      {card}
+    </PostDetail>
+  ) : (
+    card
+  )
 }
 
 /**
  * What the post says: the headline and the words, the line about their translation (`bar`), then the video or the
  * pictures. News stands on the page's stage, its picture at the foot. A `translation` replaces the words and adds what
- * the pictures say under them.
+ * the pictures say under them. `opens` and `whole` are the post's way to its own page and that page (PostCard).
  */
 function PostContent({
   post,
   page,
   translation,
   bar,
+  opens,
+  whole,
 }: {
   post: CommunityPost
   page?: PageCard
   translation: PostTranslation | null
   bar: ReactNode
+  opens?: () => void
+  whole: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const news = postForm(post) === "news"
@@ -242,11 +262,13 @@ function PostContent({
           title={post.title || text(`Video của ${post.authorName}`, `Video by ${post.authorName}`)}
         />
       )}
-      <PostImages urls={images} alt={post.title || post.authorName} />
+      <PostImages urls={images} alt={post.title || post.authorName} all={whole} onOpen={opens} />
       {translation && <PostImageNotes translation={translation} count={Math.min(images.length, 4)} />}
     </>
   )
-  const words = (shownTitle || shownBody) && <PostWords title={shownTitle} body={shownBody} lang={lang} />
+  const words = (shownTitle || shownBody) && (
+    <PostWords title={shownTitle} body={shownBody} lang={lang} whole={whole} onOpen={opens} />
+  )
   if (news)
     return (
       <>
@@ -269,11 +291,24 @@ function PostContent({
 /**
  * The headline and the words of a post, two lines of each until the reader asks for the rest, by "Show more" or a tap
  * on them; "Show more" shows only when either runs past its two lines. The words also open for a keyboard that reaches
- * a hidden link.
+ * a hidden link. `onOpen` takes the reader to the post's own page instead; there the words are `whole`.
  */
-function PostWords({ title, body, lang }: { title?: string | null; body: string; lang?: string }) {
+function PostWords({
+  title,
+  body,
+  lang,
+  whole,
+  onOpen,
+}: {
+  title?: string | null
+  body: string
+  lang?: string
+  whole: boolean
+  onOpen?: () => void
+}) {
   const { text } = useStreamLocale()
-  const [open, setOpen] = useState(false)
+  const [unfolded, setOpen] = useState(false)
+  const open = whole || unfolded
   const [overflows, setOverflows] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const words = useRef<HTMLParagraphElement>(null)
@@ -287,10 +322,11 @@ function PostWords({ title, body, lang }: { title?: string | null; body: string;
     shown.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
   }, [title, body, open])
-  const opens = !open && overflows
+  // On a phone every tap on the words opens the post's page; elsewhere only folded words open, in place.
+  const opens = !whole && (!!onOpen || (!open && overflows))
   // A tap on the folded words opens them, as "Show more" does; a name inside still opens its own page.
   const tap = (event: MouseEvent) => {
-    if (opens && !(event.target as Element).closest("a, button")) setOpen(true)
+    if (opens && !(event.target as Element).closest("a, button")) (onOpen ?? (() => setOpen(true)))()
   }
   return (
     <>
@@ -321,8 +357,12 @@ function PostWords({ title, body, lang }: { title?: string | null; body: string;
           <ReferenceText text={body} />
         </p>
       )}
-      {(overflows || open) && (
-        <button className="cp-text-button ps-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+      {!whole && (overflows || open) && (
+        <button
+          className="cp-text-button ps-fold"
+          aria-expanded={open}
+          onClick={() => (onOpen && !open ? onOpen() : setOpen(!open))}
+        >
           {open ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")}
         </button>
       )}

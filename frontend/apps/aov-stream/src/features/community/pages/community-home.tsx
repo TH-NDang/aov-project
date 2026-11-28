@@ -12,6 +12,7 @@ import { CommunityAside } from "../components/community-aside"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { ProfileCard } from "../components/community-directory"
 import { PostCard } from "../components/community-post"
+import { usePostDetail } from "../components/post-detail"
 import { LiveRow } from "../components/community-live"
 import { HomeCompetitions } from "../components/home-matches"
 import { useFollowedIds } from "../../../lib/community-queries"
@@ -123,6 +124,8 @@ function CrossFeed({ following, kind }: { following: boolean; kind?: PostKind })
     getNextPageParam: nextPageOf,
   })
   const items = feed.data?.pages.flatMap((page) => page.items) || []
+  const detail = usePostDetail()
+  const opened = detail.openId ? items.find(({ post }) => post.id === detail.openId) : undefined
   if (feed.isPending)
     return (
       <div className="ps-list" role="status" aria-label={text("Đang tải bảng tin", "Loading the feed")}>
@@ -170,8 +173,18 @@ function CrossFeed({ following, kind }: { following: boolean; kind?: PostKind })
   return (
     <div className="ps-list">
       {items.map(({ post, page }) => (
-        <PostCard key={post.id} post={post} page={page} role="" following={followedIds} />
+        <PostCard
+          key={post.id}
+          post={post}
+          page={page}
+          role=""
+          following={followedIds}
+          opens={detail.open && (() => detail.open!(post.id))}
+        />
       ))}
+      {opened && (
+        <PostCard post={opened.post} page={opened.page} role="" following={followedIds} detail={detail.back} />
+      )}
       <InfiniteScroll
         query={feed}
         label={text("Đang tải thêm bài viết", "Loading more posts")}

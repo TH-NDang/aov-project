@@ -87,15 +87,26 @@ function Poster({ embed }: { embed: VideoEmbed }) {
 
 /**
  * Up to three pictures: one whole, two side by side, or the first large with the others in a column beside it. When
- * the post carries more, the last one says how many more ("+1"); the viewer pages through all of them.
+ * the post carries more, the last one says how many more ("+1"); the viewer pages through all of them. A post on its
+ * own page shows `all` of them, one under another; `onOpen` takes a tap to that page instead of the viewer.
  */
-export function PostImages({ urls, alt }: { urls: string[]; alt: string }) {
+export function PostImages({
+  urls,
+  alt,
+  all = false,
+  onOpen,
+}: {
+  urls: string[]
+  alt: string
+  all?: boolean
+  onOpen?: () => void
+}) {
   const { text } = useStreamLocale()
   const [viewing, setViewing] = useState<number | null>(null)
-  const { shown, more } = imageGrid(urls)
+  const { shown, more } = all ? { shown: urls, more: 0 } : imageGrid(urls)
   if (!shown.length) return null
   return (
-    <div className="cp-post-images" data-count={shown.length}>
+    <div className="cp-post-images" data-count={all ? undefined : shown.length} data-all={all || undefined}>
       {shown.map((url, index) => {
         const last = more > 0 && index === shown.length - 1
         return (
@@ -107,7 +118,7 @@ export function PostImages({ urls, alt }: { urls: string[]; alt: string }) {
                 ? text(`Xem ảnh ${index + 1} và ${more} ảnh nữa`, `View image ${index + 1} and ${more} more`)
                 : text(`Xem ảnh ${index + 1} trong ${urls.length}`, `View image ${index + 1} of ${urls.length}`)
             }
-            onClick={() => setViewing(index)}
+            onClick={() => (onOpen ? onOpen() : setViewing(index))}
           >
             <img src={url} alt={text(`${alt} · ảnh ${index + 1}`, `${alt} · image ${index + 1}`)} loading="lazy" />
             {last && (
