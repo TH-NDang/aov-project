@@ -283,7 +283,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   mặc định khi đủ rộng) giữ bố cục cửa hàng trong game; Danh sách (`layout=list`, mặc định dưới 768px vì sơ đồ cần ba
   cột) xếp theo cấp, có thể sắp theo giá hoặc tên (`sort`). Danh sách hiện 36 hàng mỗi lượt và tải thêm khi cuộn; món
   đang mở luôn nằm trong phần đã hiện.
-- Trong Sơ đồ, vị trí cột/hàng lấy từ dữ liệu shop, độc lập cấp trang bị; không tự đưa món cấp III sang cột III. Các vùng món hoàn chỉnh và nguyên liệu thuộc nhóm khác giữ đúng cột, có tên nhóm nguồn. Bấm một món là đọc được ngay, không cần thêm bước mở: đường ghép hiện trên sơ đồ (nguyên liệu trực tiếp nét liền, quan hệ gián tiếp và món có thể tạo thành nét đứt, có mũi tên) đồng thời chi tiết hiện ra. Bấm lại món đó, vùng trống hoặc Escape hủy chọn. Đây là giao diện chỉ đọc, không có chốt nối hoặc kéo sửa công thức như admin.
+- Trong Sơ đồ, vị trí cột/hàng lấy từ dữ liệu shop, độc lập cấp trang bị; không tự đưa món cấp III sang cột III. Các vùng món hoàn chỉnh và nguyên liệu thuộc nhóm khác giữ đúng cột, có tên nhóm nguồn. Bấm một món là đọc được ngay, không cần thêm bước mở: đường ghép hiện trên sơ đồ (nguyên liệu trực tiếp nét liền đậm, quan hệ gián tiếp và món có thể tạo thành nét liền mảnh và nhạt hơn, có mũi tên; các đường đi ra từ một thẻ chung một trục rồi mới tách nhánh, mỗi thẻ một làn riêng) đồng thời chi tiết hiện ra. Bấm lại món đó, vùng trống hoặc Escape hủy chọn. Đây là giao diện chỉ đọc, không có chốt nối hoặc kéo sửa công thức như admin.
 - Thẻ món hiện chỉ số thật bằng icon và số. Dữ liệu trang bị đang để chỉ số ở dạng chữ trong mô tả (`+60 Công vật lý`, `Hơi thở rồng: ...`), nên `packages/ui/src/lib/item-description.ts` tách mô tả thành chỉ số, nội tại và lời dẫn khi hiển thị, không đổi dữ liệu đã lưu. Chỉ số có cấu trúc (`content.stats`) được ưu tiên nếu có; dòng không nhận dạng được vẫn hiện nguyên văn thành hiệu ứng. Từ ADR-033, món có dữ liệu có cấu trúc chia hai phần: "Chỉ số" là các dòng "+N" của mô tả (`content.stats`), "Từ hiệu ứng" là chỉ số mà hiệu ứng cho thêm (`content.effects[].grants`), ghi tên hiệu ứng, cách tăng, trần, thời gian. Hiệu ứng thứ n ghép với hiệu ứng thứ n của mô tả; bản dịch viết số hiệu ứng khác thì ghép theo mã tên, không khớp thì vẫn liệt kê chỉ số nhưng không ghi tên hiệu ứng. Bộ lọc chỉ số tính cả hai phần; thẻ món hiện thêm chỉ số hiệu ứng chỉ khi đó là một số cố định (như "+60 Tốc chạy" của giày).
 - Chip chỉ số lọc theo thứ người đọc cần mua (`stats`, ví dụ `stats=physical,crit`): chọn nhiều chip nghĩa là món phải
   có đủ các chỉ số đó, mỗi chip có số món sẽ còn lại và chip không còn kết quả được ẩn. Trên wide chip nằm thành một hàng
@@ -347,8 +347,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   loại thay đổi; bản đang áp dụng có chấm vàng đậm và nhịp sáng chậm. Đường tự vẽ từ trái rồi các mốc lần lượt hiện
   (tắt khi giảm chuyển động). Ghi chú của mỗi mốc là đúng truy vấn hàng bên dưới dùng nên không tốn thêm request. Trang
   liệt kê các bản cập nhật đã công bố theo mùa, mới nhất lên
-  trước. Mỗi bản là một hàng: ngày, tên, nhãn Đang áp dụng, số thay đổi theo loại và ảnh các tướng thay đổi (thêm "+N"
-  khi nhiều). Hàng hiện dần khi cuộn.
+  trước. Mỗi bản là một hàng (chủ dự án yêu cầu thiết kế lại, 29/11/2026): bên trái là ngày lớn (dd/mm) và năm nhỏ bên
+  dưới; giữa là tên bản kèm nhãn Đang áp dụng, tóm tắt của chính bản đó (`summary`, tối đa hai dòng), rồi số tướng và
+  mỗi loại thay đổi thành một dấu kèm số (tên loại nằm trong chú thích và cho trình đọc màn hình); bên phải là ảnh các
+  tướng thay đổi xếp theo loại, mỗi ảnh có dấu loại ở góc, thêm "+N" khi nhiều. Trên điện thoại ngày vẫn ở cột trái, ảnh
+  xuống dưới phần chữ (sáu ảnh). Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản, chia theo Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ và chỉ giữ nhóm
   có dữ liệu. Nguồn lấy từ `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Trên wide đầu trang có
   đường quay lại Ghi chú cập nhật, ngày và nguồn công bố; mục lục các tướng và mục thay đổi dính bên phải, tô sáng mục
@@ -421,7 +424,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Tổng quan gồm giới thiệu, một câu nêu những gì Wiki chưa ghi nhận, nguồn, và khung nhỏ các thông tin còn lại (ngày
   ghi nhận, thời gian mở, phiên bản cẩm nang, ghi chú; nhóm, thời lượng, số người, tình trạng đã có trên banner) trên một tấm nền, hai cột
   trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu chữ mờ trên đường kẻ xám, gấp theo nhóm trên điện
-  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng trên đường kẻ xám, bấm để mở. Rồi tướng, vật phẩm riêng khi có. Chế độ ít dữ
+  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Rồi tướng, vật phẩm riêng khi có. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
