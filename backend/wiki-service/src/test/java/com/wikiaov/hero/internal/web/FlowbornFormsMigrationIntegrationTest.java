@@ -78,7 +78,8 @@ class FlowbornFormsMigrationIntegrationTest {
                                 List.of("flowborn-ad", "liquipedia", "Flowborn/Marksman"),
                                 List.of("flowborn-mid", "garena-vn", "flowborn-2"),
                                 List.of("flowborn-mid", "liquipedia", "Flowborn/Mage"));
-                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(2L));
+                // V061 moves the epoch once and V093 (public slugs) once more.
+                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(3L));
                 assertThat(rows(c, "SELECT h.code, r.state, count(*) FROM hero.hero_revision r "
                         + "JOIN hero.hero h ON h.id = r.hero_id WHERE h.code LIKE 'flowborn-%' GROUP BY 1, 2 ORDER BY 1, 2"))
                         .containsExactly(List.of("flowborn-ad", "DRAFT", 1L), List.of("flowborn-ad", "PUBLISHED", 2L),
@@ -105,7 +106,8 @@ class FlowbornFormsMigrationIntegrationTest {
             try (var c = connect(database)) {
                 assertThat(rows(c, "SELECT count(*) FROM hero.hero")).containsExactly(List.of(0L));
                 assertThat(rows(c, "SELECT count(*) FROM hero.hero_form")).containsExactly(List.of(0L));
-                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(1L));
+                // Only V093 (public slugs) moves the epoch.
+                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(2L));
             }
         }
     }

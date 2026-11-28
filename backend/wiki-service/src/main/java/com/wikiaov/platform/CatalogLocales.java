@@ -19,6 +19,12 @@ public final class CatalogLocales {
     /** English, the first locale tried after the requested one. */
     public static final String ENGLISH = "en-US";
 
+    /**
+     * The languages the Wiki has pages in, each under its own path prefix. Every Wiki entry has at most one current
+     * public slug per locale listed here; a locale added here gets its slugs at the next startup.
+     */
+    public static final List<String> WIKI_LOCALES = List.of(DEFAULT, ENGLISH);
+
     /** A catalog locale: a language, optionally followed by a region, such as {@code vi} or {@code vi-VN}. */
     public static final String PATTERN = "[a-z]{2,3}(?:-[A-Z]{2})?";
 
