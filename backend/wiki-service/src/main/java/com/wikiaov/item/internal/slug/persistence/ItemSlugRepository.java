@@ -1,11 +1,13 @@
 package com.wikiaov.item.internal.slug.persistence;
 
 import com.wikiaov.item.internal.slug.persistence.entity.ItemSlug;
+import com.wikiaov.platform.CatalogCause;
 import com.wikiaov.platform.RevisionState;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -33,15 +35,47 @@ public interface ItemSlugRepository extends JpaRepository<ItemSlug, UUID> {
     int insertIfFree(UUID id, UUID ownerId, String locale, String slug, Instant createdAt, String issuer,
             String subject);
 
-    /** The entries with a revision in {@code state}; {@code PUBLISHED} gives the entries readers can open. */
-    @Query("select distinct r.ownerId from ItemRevision r where r.state = :state")
-    List<UUID> ownersWith(RevisionState state);
-
+    /** The entries among {@code ownerIds} with a revision in {@code state}. */
     @Query("select distinct r.ownerId from ItemRevision r where r.state = :state and r.ownerId in :ownerIds")
     List<UUID> ownersWith(RevisionState state, Collection<UUID> ownerIds);
 
+    /** What one revision observes: its ruleset and patch, and whether it is a baseline without a patch. */
+    interface Observation {
+        UUID getOwnerId();
+
+        UUID getRevisionId();
+
+        UUID getRulesetId();
+
+        @Nullable
+        UUID getPatchVariantId();
+
+        @Nullable
+        CatalogCause getCause();
+
+        @Nullable
+        UUID getSourceRevisionId();
+    }
+
+    /** What every revision in {@code state} observes; {@code PUBLISHED} gives every published revision. */
+    @Query("""
+            select r.ownerId as ownerId, r.id as revisionId, r.rulesetId as rulesetId,
+            r.effectiveFromPatchVariantId as patchVariantId, r.cause as cause, r.sourceRevisionId as sourceRevisionId
+            from ItemRevision r where r.state = :state
+            """)
+    List<Observation> observations(RevisionState state);
+
+    @Query("""
+            select r.ownerId as ownerId, r.id as revisionId, r.rulesetId as rulesetId,
+            r.effectiveFromPatchVariantId as patchVariantId, r.cause as cause, r.sourceRevisionId as sourceRevisionId
+            from ItemRevision r where r.state = :state and r.ownerId in :ownerIds
+            """)
+    List<Observation> observations(RevisionState state, Collection<UUID> ownerIds);
+
     interface Name {
         UUID getOwnerId();
+
+        UUID getRevisionId();
 
         String getLocale();
 
@@ -53,7 +87,7 @@ public interface ItemSlugRepository extends JpaRepository<ItemSlug, UUID> {
      * sequence first, whatever the ruleset.
      */
     @Query("""
-            select r.ownerId as ownerId, t.locale as locale, t.name as name
+            select r.ownerId as ownerId, r.id as revisionId, t.locale as locale, t.name as name
             from ItemRevision r, ItemTranslation t
             where t.revisionId = r.id and r.state = :state and t.locale in :locales and r.ownerId in :ownerIds
             order by r.publicationSequence desc, r.publishedAt desc, r.id

@@ -86,15 +86,17 @@ public final class HeroAuthoringFixture {
                 201);
         send(post(ROOT + "/admin/seasons/" + season.get("id") + "/schedules"),
                 Map.of("regionId", VN, "startsAt", "2026-01-01T00:00:00Z", "endsAt", "2027-01-01T00:00:00Z"), 201);
-        UUID patch = id(send(post(ROOT + "/admin/patches"), Map.of("code", "slug-patch", "translations",
-                List.of(Map.of("locale", "vi-VN", "title", "Test patch", "summary", "Test data"))), 201));
-        UUID variant = id(send(post(ROOT + "/admin/patches/" + patch + "/variants"),
-                Map.of("rulesetId", ruleset, "variantCode", "TEST", "rulesetOrdinal", 1), 201));
-        send(post(ROOT + "/admin/patch-variants/" + variant + "/publish"), null, 204);
-        send(post(ROOT + "/admin/patch-variants/" + variant + "/releases"),
-                Map.of("regionId", VN, "effectiveAt", "2026-01-02T00:00:00Z"), 201);
-        release = jdbc.sql("SELECT id FROM patch.patch_release WHERE patch_variant_id=?").param(variant)
-                .query(UUID.class).single();
+        release = release("slug-patch", 1, Instant.parse("2026-01-02T00:00:00Z"));
+    }
+
+    /**
+     * A later published patch released in VN at {@code effectiveAt}; before then its release is scheduled and readers
+     * of the current catalog do not see what is published for it.
+     *
+     * @return the release, for {@link #draft(String, String, UUID)}
+     */
+    public UUID scheduledRelease(String code, Instant effectiveAt) throws Exception {
+        return release(code, 2, effectiveAt);
     }
 
     /** Creates and publishes a hero with a Vietnamese profile name; returns its id. */
@@ -106,7 +108,12 @@ public final class HeroAuthoringFixture {
 
     /** A new hero's first draft with every section a publication needs. */
     public Map<String, Object> draft(String code, String vietnameseName) throws Exception {
-        var draft = create(code, vietnameseName);
+        return draft(code, vietnameseName, release);
+    }
+
+    /** {@link #draft(String, String)} observed at the patch of another release. */
+    public Map<String, Object> draft(String code, String vietnameseName, UUID release) throws Exception {
+        var draft = create(code, vietnameseName, release);
         UUID hero = heroId(draft), id = id(draft);
         String p = path(hero, id);
         draft = send(put(p + "/profile"), Map.of("expectedDraftVersion", number(draft, "version"), "translations",
@@ -133,7 +140,7 @@ public final class HeroAuthoringFixture {
 
     /** The draft of a hero that will hold forms (ADR-024): names and images only. */
     public Map<String, Object> holderDraft(String code, String vietnameseName) throws Exception {
-        var draft = create(code, vietnameseName);
+        var draft = create(code, vietnameseName, release);
         UUID hero = heroId(draft), id = id(draft);
         draft = send(put(path(hero, id) + "/profile"), Map.of("expectedDraftVersion", number(draft, "version"),
                 "translations", List.of(Map.of("locale", "vi-VN", "name", vietnameseName)), "roles", List.of()),
@@ -178,9 +185,22 @@ public final class HeroAuthoringFixture {
         return UUID.fromString((String) draft.get("heroId"));
     }
 
-    private Map<String, Object> create(String code, String vietnameseName) throws Exception {
+    private Map<String, Object> create(String code, String vietnameseName, UUID release) throws Exception {
         return send(post(ROOT + "/admin/heroes"), Map.of("code", code, "initialLocale", "vi-VN", "name",
                 vietnameseName, "rulesetId", ruleset, "releaseId", release), 201);
+    }
+
+    /** A published patch of the ruleset with this ordinal, released in VN at {@code effectiveAt}. */
+    private UUID release(String code, int ordinal, Instant effectiveAt) throws Exception {
+        UUID patch = id(send(post(ROOT + "/admin/patches"), Map.of("code", code, "translations",
+                List.of(Map.of("locale", "vi-VN", "title", "Test patch " + code, "summary", "Test data"))), 201));
+        UUID variant = id(send(post(ROOT + "/admin/patches/" + patch + "/variants"),
+                Map.of("rulesetId", ruleset, "variantCode", "TEST", "rulesetOrdinal", ordinal), 201));
+        send(post(ROOT + "/admin/patch-variants/" + variant + "/publish"), null, 204);
+        send(post(ROOT + "/admin/patch-variants/" + variant + "/releases"),
+                Map.of("regionId", VN, "effectiveAt", effectiveAt.toString()), 201);
+        return jdbc.sql("SELECT id FROM patch.patch_release WHERE patch_variant_id=?").param(variant)
+                .query(UUID.class).single();
     }
 
     private Map<String, Object> media(UUID hero, UUID id, Map<String, Object> draft) throws Exception {

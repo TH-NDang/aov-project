@@ -39,6 +39,9 @@ public final class WarehouseFixture {
     public static final UUID RULESET = UUID.randomUUID();
     public static final UUID PATCH = UUID.randomUUID();
     public static final UUID VARIANT = UUID.randomUUID();
+    /** A later patch of the ruleset, stored by {@link #laterVariant}. */
+    public static final UUID LATER_PATCH = UUID.randomUUID();
+    public static final UUID LATER_VARIANT = UUID.randomUUID();
 
     private static final List<String> GRANTS = List.of("catalog:read", "item:write", "item:publish", "arcana:write",
             "arcana:publish", "spell:write", "spell:publish", "enchantment:write", "enchantment:publish",
@@ -99,6 +102,32 @@ public final class WarehouseFixture {
         return context;
     }
 
+    /**
+     * Opens VN at {@code variant} for the reads that ask which patches the open regions have reached, such as the
+     * public slug index.
+     */
+    public void openAt(UUID variant, long ordinal) {
+        when(contexts.active(any())).thenReturn(List.of(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
+                "warehouse-tests", PATCH, "warehouse-tests", variant, ordinal, Instant.now())));
+    }
+
+    /**
+     * Stores a later published patch variant of the ruleset, ordinal 2, and answers its lookup. Until {@link #openAt}
+     * opens it, its release is still scheduled.
+     */
+    public UUID laterVariant() {
+        jdbc.sql("INSERT INTO patch.game_patch(id,code,created_at,created_by_issuer,created_by_subject) "
+                + "VALUES(?,?,now(),'test','editor') ON CONFLICT DO NOTHING").params(LATER_PATCH,
+                        "warehouse-tests-later")
+                .update();
+        jdbc.sql("INSERT INTO patch.patch_variant(id,patch_id,ruleset_id,variant_code,ruleset_ordinal,status,"
+                + "published_at,created_at) VALUES(?,?,?,'standard',2,'PUBLISHED',now(),now()) ON CONFLICT DO NOTHING")
+                .params(LATER_VARIANT, LATER_PATCH, RULESET).update();
+        when(contexts.variant(LATER_VARIANT))
+                .thenReturn(new PatchVariantReference(LATER_VARIANT, LATER_PATCH, RULESET, null, 2, true));
+        return LATER_VARIANT;
+    }
+
     /** The item category {@code attack}, which the item contents of the tests name. */
     public void category() throws Exception {
         send(put(ROOT + "/item-categories/attack"), Map.of("expectedVersion", 0, "displayOrder", 0,
@@ -108,10 +137,16 @@ public final class WarehouseFixture {
     /** A new entry's first draft at the fixture's patch variant; without content it is the empty draft. */
     public Map<String, Object> create(String path, String code, @Nullable Map<String, Object> content)
             throws Exception {
+        return create(path, code, VARIANT, content);
+    }
+
+    /** {@link #create(String, String, Map)} observed at another patch variant of the ruleset. */
+    public Map<String, Object> create(String path, String code, UUID variant, @Nullable Map<String, Object> content)
+            throws Exception {
         var body = new HashMap<String, Object>();
         body.put("code", code);
         body.put("rulesetId", RULESET);
-        body.put("effectiveFromPatchVariantId", VARIANT);
+        body.put("effectiveFromPatchVariantId", variant);
         body.put("initialLocale", "vi-VN");
         body.put("name", "Mục thử nghiệm");
         if (content != null) {

@@ -18,6 +18,7 @@ import com.wikiaov.hero.internal.web.HeroAuthoringFixture;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.platform.PublicSlugSource;
 import com.wikiaov.platform.PublicSlugs;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -107,6 +108,19 @@ class SlugIndexIntegrationTest {
                 .containsEntry("slugs", Map.of("en-US", "wukong", "vi-VN", "ngo-khong"))
                 .containsEntry("retired", Map.of()).containsEntry("aliases", List.of("ngo-khong-cu"));
         assertThat(entry(entries, "term", "cooldown").get("id")).isNull();
+    }
+
+    @Test
+    void aHeroOnlyAScheduledPatchPublishesIsListedOnceItsReleaseComesDue() throws Exception {
+        UUID later = heroes.scheduledRelease("slug-patch-2", Instant.parse("2026-10-20T00:00:00Z"));
+        heroes.publish(heroes.draft("diaochan", "Điêu Thuyền", later));
+
+        assertThat(entries(read())).extracting(entry -> entry.get("code")).doesNotContain("diaochan");
+
+        clock.set(Instant.parse("2026-10-21T00:00:00Z"));
+
+        assertThat(entry(entries(read()), "hero", "diaochan")).containsEntry("slugs",
+                Map.of("en-US", "diaochan", "vi-VN", "dieu-thuyen"));
     }
 
     @Test

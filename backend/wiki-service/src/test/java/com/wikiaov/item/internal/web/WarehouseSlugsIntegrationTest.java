@@ -211,14 +211,30 @@ class WarehouseSlugsIntegrationTest {
 
     @Test
     void thePublicSlugIndexListsPublishedEntriesOnly() throws Exception {
+        warehouse.openAt(WarehouseFixture.VARIANT, 1);
         UUID attack = published("arcana", "attack", arcana("Ngọc công", "Attack Mark"));
         warehouse.create("arcana", "unpublished", arcana("Ngọc nháp", null));
 
-        var entries = (List<Map<String, Object>>) warehouse.send(get("/api/wiki/v1/slugs"), null, 200).get("entries");
+        assertThat(indexed("arcana")).containsExactly(Map.of("kind", "arcana", "id", attack.toString(), "code",
+                "attack", "slugs", Map.of("en-US", "attack-mark", "vi-VN", "attack"), "retired", Map.of(), "aliases",
+                List.of()));
+    }
 
-        assertThat(entries.stream().filter(entry -> entry.get("kind").equals("arcana")).toList())
-                .containsExactly(Map.of("kind", "arcana", "id", attack.toString(), "code", "attack", "slugs",
-                        Map.of("en-US", "attack-mark", "vi-VN", "attack"), "retired", Map.of(), "aliases", List.of()));
+    @Test
+    void anEntryOnlyAScheduledPatchPublishesHasItsSlugsButIsIndexedOnceTheReleaseComesDue() throws Exception {
+        warehouse.openAt(WarehouseFixture.VARIANT, 1);
+        UUID later = warehouse.laterVariant();
+        var draft = warehouse.create("items", "khien-aegis", later, item("Khiên Aegis", "Aegis Shield"));
+        warehouse.publish("items", draft);
+
+        assertThat(slugRows("item", id(draft))).containsExactly(List.of("en-US", "aegis-shield", true),
+                List.of("vi-VN", "khien-aegis", true));
+        assertThat(indexed("item")).isEmpty();
+
+        warehouse.openAt(later, 2);
+
+        assertThat(indexed("item")).singleElement().satisfies(entry -> assertThat(entry).containsEntry("slugs",
+                Map.of("en-US", "aegis-shield", "vi-VN", "khien-aegis")));
     }
 
     @Test
@@ -284,6 +300,12 @@ class WarehouseSlugsIntegrationTest {
         var draft = warehouse.create(path, code, content);
         warehouse.publish(path, draft);
         return id(draft);
+    }
+
+    /** The entries of one kind in the public slug index. */
+    private List<Map<String, Object>> indexed(String kind) throws Exception {
+        var entries = (List<Map<String, Object>>) warehouse.send(get("/api/wiki/v1/slugs"), null, 200).get("entries");
+        return entries.stream().filter(entry -> entry.get("kind").equals(kind)).toList();
     }
 
     /** Locale, slug and whether it is current of an entry's stored slugs in the module's slug table. */

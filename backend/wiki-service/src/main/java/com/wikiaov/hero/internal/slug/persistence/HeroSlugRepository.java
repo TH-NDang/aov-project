@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -32,15 +33,40 @@ public interface HeroSlugRepository extends JpaRepository<HeroSlug, UUID> {
     int insertIfFree(UUID id, UUID ownerId, String locale, String slug, Instant createdAt, String issuer,
             String subject);
 
-    /** The heroes with a revision in {@code state}; {@code PUBLISHED} gives the heroes readers can open. */
-    @Query("select distinct r.heroId from HeroRevision r where r.state = :state")
-    List<UUID> heroesWith(RevisionState state);
-
+    /** The heroes among {@code heroIds} with a revision in {@code state}. */
     @Query("select distinct r.heroId from HeroRevision r where r.state = :state and r.heroId in :heroIds")
     List<UUID> heroesWith(RevisionState state, Collection<UUID> heroIds);
 
+    /** What one revision observes: its ruleset and patch. */
+    interface Observation {
+        UUID getHeroId();
+
+        UUID getRevisionId();
+
+        UUID getRulesetId();
+
+        @Nullable
+        UUID getPatchVariantId();
+    }
+
+    /** What every revision in {@code state} observes; {@code PUBLISHED} gives every published revision. */
+    @Query("""
+            select r.heroId as heroId, r.id as revisionId, r.rulesetId as rulesetId,
+            r.effectiveFromPatchVariantId as patchVariantId from HeroRevision r where r.state = :state
+            """)
+    List<Observation> observations(RevisionState state);
+
+    @Query("""
+            select r.heroId as heroId, r.id as revisionId, r.rulesetId as rulesetId,
+            r.effectiveFromPatchVariantId as patchVariantId from HeroRevision r
+            where r.state = :state and r.heroId in :heroIds
+            """)
+    List<Observation> observations(RevisionState state, Collection<UUID> heroIds);
+
     interface Name {
         UUID getHeroId();
+
+        UUID getRevisionId();
 
         String getName();
     }
@@ -50,7 +76,8 @@ public interface HeroSlugRepository extends JpaRepository<HeroSlug, UUID> {
      * publication sequence first, whatever the ruleset.
      */
     @Query("""
-            select r.heroId as heroId, t.name as name from HeroRevision r, ProfileTranslationRow t
+            select r.heroId as heroId, r.id as revisionId, t.name as name
+            from HeroRevision r, ProfileTranslationRow t
             where t.profileRevisionId = r.profileRevisionId and r.state = :state and t.locale = :locale
             and r.heroId in :heroIds
             order by r.publicationSequence desc, r.publishedAt desc, r.id

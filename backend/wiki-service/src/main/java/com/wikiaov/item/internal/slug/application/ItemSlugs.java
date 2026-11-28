@@ -9,10 +9,14 @@ import com.wikiaov.item.internal.application.ItemErrorCode;
 import com.wikiaov.item.internal.catalog.persistence.ItemIdentityRepository;
 import com.wikiaov.item.internal.catalog.persistence.entity.ItemIdentity;
 import com.wikiaov.item.internal.slug.persistence.ItemSlugRepository;
+import com.wikiaov.item.internal.slug.persistence.ItemSlugRepository.Observation;
 import com.wikiaov.item.internal.slug.persistence.entity.ItemSlug;
+import com.wikiaov.patch.GameplayContexts;
+import com.wikiaov.patch.ReachedPatches;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.CatalogAggregates;
 import com.wikiaov.platform.CatalogLocales;
+import com.wikiaov.platform.CatalogObservation;
 import com.wikiaov.platform.CatalogSlugs;
 import com.wikiaov.platform.PublicSlugSource;
 import com.wikiaov.platform.PublicSlugs;
@@ -45,6 +49,12 @@ import org.springframework.transaction.annotation.Transactional;
  * in that locale, folded, else the name the reference settings lay over the entry there. A name that folds like the
  * Vietnamese name is a copy, not a translation, and gives no slug, so such an entry is reached by its code until it
  * has a real name. After that a slug changes only when an editor sets another one, never when the entry is renamed.
+ * <p>
+ * An entry is public, and listed in the slug index, once readers can see one of its published revisions: one of a
+ * patch an open region has reached, or a baseline without a patch. A revision of a patch whose release is still
+ * scheduled is not public yet. The fill still gives such an entry its slugs at publication, from the names it is
+ * published with, so they are ready when the release comes due; an entry that is public takes its names only from the
+ * revisions readers can see, so a name a scheduled patch brings never reaches the index early.
  */
 @Service
 @Transactional(readOnly = true)
@@ -55,24 +65,26 @@ public class ItemSlugs implements PublicSlugSource {
     private final ItemSlugRepository slugs;
     private final ItemIdentityRepository identities;
     private final CatalogNameOverlays overlays;
+    private final GameplayContexts contexts;
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
 
     public ItemSlugs(ItemSlugRepository slugs, ItemIdentityRepository identities, CatalogNameOverlays overlays,
-            CurrentActor actors, AuditLog audit, Clock clock) {
+            GameplayContexts contexts, CurrentActor actors, AuditLog audit, Clock clock) {
         this.slugs = slugs;
         this.identities = identities;
         this.overlays = overlays;
+        this.contexts = contexts;
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
     }
 
     /**
-     * Gives each of these entries that readers can open a slug in every Wiki locale where it has none yet and has a
-     * candidate. A slug already stored is never changed, so running it again changes nothing. It runs in the caller's
-     * transaction right after a publication.
+     * Gives each of these entries that has a published revision a slug in every Wiki locale where it has none yet and
+     * has a candidate. A slug already stored is never changed, so running it again changes nothing. It runs in the
+     * caller's transaction right after a publication.
      *
      * @return how many slugs were stored
      */
@@ -82,13 +94,13 @@ public class ItemSlugs implements PublicSlugSource {
             return 0;
         }
 
-        return fill(slugs.ownersWith(RevisionState.PUBLISHED, ids));
+        return fill(slugs.observations(RevisionState.PUBLISHED, ids));
     }
 
     /** {@link #ensureMissing} for every entry; the service runs it once at startup. */
     @Transactional
     public int ensureMissingForAll() {
-        return fill(slugs.ownersWith(RevisionState.PUBLISHED));
+        return fill(slugs.observations(RevisionState.PUBLISHED));
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
@@ -147,9 +159,10 @@ public class ItemSlugs implements PublicSlugSource {
         return viewOf(slugs.findByOwnerIdOrderByCreatedAtAscIdAsc(id));
     }
 
+    /** The entries readers can see now: an entry whose only published revisions are scheduled is left out. */
     @Override
     public List<PublicSlugs.Entry> publicSlugs() {
-        var owners = slugs.ownersWith(RevisionState.PUBLISHED);
+        var owners = released(slugs.observations(RevisionState.PUBLISHED)).keySet();
         if (owners.isEmpty()) {
             return List.of();
         }
@@ -163,8 +176,8 @@ public class ItemSlugs implements PublicSlugSource {
                 .toList();
     }
 
-    private int fill(Collection<UUID> published) {
-        var owners = published.stream().distinct().toList();
+    private int fill(List<Observation> published) {
+        var owners = published.stream().map(Observation::getOwnerId).distinct().toList();
         if (owners.isEmpty()) {
             return 0;
         }
@@ -175,7 +188,7 @@ public class ItemSlugs implements PublicSlugSource {
         stored.stream().filter(ItemSlug::isCurrent)
                 .forEach(row -> covered.computeIfAbsent(row.getOwnerId(), ignored -> new HashSet<>())
                         .add(row.getLocale()));
-        var names = publishedNames(owners);
+        var names = names(owners, released(published));
         Map<String, Map<UUID, String>> overlaid = new HashMap<>();
         CatalogLocales.WIKI_LOCALES.stream().filter(locale -> !locale.equals(CatalogLocales.DEFAULT))
                 .forEach(locale -> overlaid.put(locale, overlays.names(PublicSlugs.ITEM, locale)));
@@ -227,14 +240,38 @@ public class ItemSlugs implements PublicSlugSource {
                 .filter(folded -> vietnamese.isEmpty() || !vietnamese.get().equals(folded)).findFirst().orElse(null);
     }
 
-    /** The name of each entry's newest published revision that has one, per Wiki locale. */
-    private Map<UUID, Map<String, String>> publishedNames(Collection<UUID> ids) {
+    /**
+     * The name of each entry's newest published revision that has one, per Wiki locale. A public entry takes only the
+     * revisions readers can see; an entry that is not public yet takes the revisions it is published with.
+     *
+     * @param released the revisions readers can see, by entry
+     */
+    private Map<UUID, Map<String, String>> names(Collection<UUID> ids, Map<UUID, Set<UUID>> released) {
         Map<UUID, Map<String, String>> names = new HashMap<>();
         slugs.names(RevisionState.PUBLISHED, CatalogLocales.WIKI_LOCALES, ids).stream()
                 .filter(row -> row.getName() != null && !row.getName().isBlank())
+                .filter(row -> !released.containsKey(row.getOwnerId())
+                        || released.get(row.getOwnerId()).contains(row.getRevisionId()))
                 .forEach(row -> names.computeIfAbsent(row.getOwnerId(), ignored -> new HashMap<>())
                         .putIfAbsent(row.getLocale(), row.getName()));
         return names;
+    }
+
+    /**
+     * The published revisions readers can see now or saw at an earlier patch, by entry: those of a patch an open
+     * region of their ruleset has reached, and the baselines without a patch. A revision of a scheduled patch, and an
+     * unscoped revision that is not a baseline, is not shown to readers (ADR-016), so it is left out.
+     */
+    private Map<UUID, Set<UUID>> released(List<Observation> published) {
+        var reached = ReachedPatches.at(contexts, clock.instant());
+        Map<UUID, Set<UUID>> released = new HashMap<>();
+        published.stream()
+                .filter(revision -> revision.getPatchVariantId() != null || CatalogObservation
+                        .isUnscopedBaseline(revision.getCause(), revision.getSourceRevisionId(), null))
+                .filter(revision -> reached.reached(revision.getRulesetId(), revision.getPatchVariantId()))
+                .forEach(revision -> released.computeIfAbsent(revision.getOwnerId(), ignored -> new HashSet<>())
+                        .add(revision.getRevisionId()));
+        return released;
     }
 
     /** Every slug of this kind and every code an entry is reached by. */

@@ -12,7 +12,10 @@ import com.wikiaov.hero.internal.authoring.persistence.entity.HeroIdentity;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
 import com.wikiaov.hero.internal.slug.persistence.HeroSlugRepository;
 import com.wikiaov.hero.internal.slug.persistence.HeroSlugRepository.Identifier;
+import com.wikiaov.hero.internal.slug.persistence.HeroSlugRepository.Observation;
 import com.wikiaov.hero.internal.slug.persistence.entity.HeroSlug;
+import com.wikiaov.patch.GameplayContexts;
+import com.wikiaov.patch.ReachedPatches;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.CatalogAggregates;
 import com.wikiaov.platform.CatalogLocales;
@@ -44,6 +47,12 @@ import org.springframework.transaction.annotation.Transactional;
  * slug per Wiki locale. The fill gives vi-VN the newest published Vietnamese profile name, folded, and en-US the code
  * (ADR-010); after that a slug changes only when an editor sets another one, never when the hero is renamed. A form's
  * page is its holder's slug followed by the form key (ADR-024), so a form has no slug of its own.
+ * <p>
+ * A hero is public, and listed in the slug index, once readers can see one of its published revisions: one of a patch
+ * an open region of its ruleset has reached, or one without a patch. A revision of a patch whose release is still
+ * scheduled is not public yet. The fill still gives a hero that has only such revisions its slugs at publication, from
+ * the name it is published with, so they are ready when the release comes due; a public hero takes its name only from
+ * the revisions readers can see, so a name a scheduled patch brings never reaches the index early.
  */
 @Service
 @Transactional(readOnly = true)
@@ -54,24 +63,26 @@ public class HeroSlugs implements PublicSlugSource {
     private final HeroSlugRepository slugs;
     private final HeroStore store;
     private final HeroForms forms;
+    private final GameplayContexts contexts;
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
 
-    public HeroSlugs(HeroSlugRepository slugs, HeroStore store, HeroForms forms, CurrentActor actors, AuditLog audit,
-            Clock clock) {
+    public HeroSlugs(HeroSlugRepository slugs, HeroStore store, HeroForms forms, GameplayContexts contexts,
+            CurrentActor actors, AuditLog audit, Clock clock) {
         this.slugs = slugs;
         this.store = store;
         this.forms = forms;
+        this.contexts = contexts;
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
     }
 
     /**
-     * Gives each of these heroes that readers can open, other than a form, a slug in every Wiki locale where it has
-     * none yet. A slug already stored is never changed, so running it again changes nothing. It runs in the caller's
-     * transaction right after a publication.
+     * Gives each of these heroes that has a published revision, other than a form, a slug in every Wiki locale where
+     * it has none yet. A slug already stored is never changed, so running it again changes nothing. It runs in the
+     * caller's transaction right after a publication.
      *
      * @return how many slugs were stored
      */
@@ -81,13 +92,13 @@ public class HeroSlugs implements PublicSlugSource {
             return 0;
         }
 
-        return fill(slugs.heroesWith(RevisionState.PUBLISHED, heroIds));
+        return fill(slugs.observations(RevisionState.PUBLISHED, heroIds));
     }
 
     /** {@link #ensureMissing} for every hero; the service runs it once at startup. */
     @Transactional
     public int ensureMissingForAll() {
-        return fill(slugs.heroesWith(RevisionState.PUBLISHED));
+        return fill(slugs.observations(RevisionState.PUBLISHED));
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
@@ -144,9 +155,10 @@ public class HeroSlugs implements PublicSlugSource {
         return viewOf(slugs.findByOwnerIdOrderByCreatedAtAscIdAsc(heroId));
     }
 
+    /** The heroes readers can see now: a hero whose only published revisions are scheduled is left out. */
     @Override
     public List<PublicSlugs.Entry> publicSlugs() {
-        var owners = owners(slugs.heroesWith(RevisionState.PUBLISHED));
+        var owners = owners(released(slugs.observations(RevisionState.PUBLISHED)).keySet());
         if (owners.isEmpty()) {
             return List.of();
         }
@@ -162,8 +174,8 @@ public class HeroSlugs implements PublicSlugSource {
                 .toList();
     }
 
-    private int fill(Collection<UUID> published) {
-        var owners = owners(published);
+    private int fill(List<Observation> published) {
+        var owners = owners(published.stream().map(Observation::getHeroId).toList());
         if (owners.isEmpty()) {
             return 0;
         }
@@ -174,7 +186,7 @@ public class HeroSlugs implements PublicSlugSource {
         stored.stream().filter(HeroSlug::isCurrent)
                 .forEach(row -> covered.computeIfAbsent(row.getOwnerId(), ignored -> new HashSet<>())
                         .add(row.getLocale()));
-        var names = vietnameseNames(owners);
+        var names = vietnameseNames(owners, released(published));
         // The hero created first keeps the plain slug when two names fold alike.
         var heroes = store.heroes(owners).stream()
                 .sorted(Comparator.comparing(HeroIdentity::getCreatedAt).thenComparing(HeroIdentity::getCode))
@@ -215,12 +227,32 @@ public class HeroSlugs implements PublicSlugSource {
         return CatalogSlugs.check(hero.getCode()).isEmpty() ? hero.getCode() : null;
     }
 
-    /** The name of each hero's newest published profile that has a Vietnamese translation. */
-    private Map<UUID, String> vietnameseNames(Collection<UUID> heroIds) {
+    /**
+     * The name of each hero's newest published profile that has a Vietnamese translation. A public hero takes only the
+     * revisions readers can see; a hero that is not public yet takes the revisions it is published with.
+     *
+     * @param released the revisions readers can see, by hero
+     */
+    private Map<UUID, String> vietnameseNames(Collection<UUID> heroIds, Map<UUID, Set<UUID>> released) {
         Map<UUID, String> names = new HashMap<>();
-        slugs.profileNames(RevisionState.PUBLISHED, CatalogLocales.DEFAULT, heroIds)
+        slugs.profileNames(RevisionState.PUBLISHED, CatalogLocales.DEFAULT, heroIds).stream()
+                .filter(row -> !released.containsKey(row.getHeroId())
+                        || released.get(row.getHeroId()).contains(row.getRevisionId()))
                 .forEach(row -> names.putIfAbsent(row.getHeroId(), row.getName()));
         return names;
+    }
+
+    /**
+     * The published revisions readers can see now or saw at an earlier patch, by hero: those of a patch an open region
+     * of their ruleset has reached, and those without a patch. A revision of a scheduled patch is left out (ADR-016).
+     */
+    private Map<UUID, Set<UUID>> released(List<Observation> published) {
+        var reached = ReachedPatches.at(contexts, clock.instant());
+        Map<UUID, Set<UUID>> released = new HashMap<>();
+        published.stream().filter(revision -> reached.reached(revision.getRulesetId(), revision.getPatchVariantId()))
+                .forEach(revision -> released.computeIfAbsent(revision.getHeroId(), ignored -> new HashSet<>())
+                        .add(revision.getRevisionId()));
+        return released;
     }
 
     /** The heroes among {@code heroIds} that have slugs: every hero but a form. */

@@ -20,8 +20,12 @@ import com.wikiaov.item.internal.catalog.persistence.ItemIdentityRepository;
 import com.wikiaov.item.internal.catalog.persistence.entity.ItemIdentity;
 import com.wikiaov.item.internal.slug.persistence.ItemSlugRepository;
 import com.wikiaov.item.internal.slug.persistence.entity.ItemSlug;
+import com.wikiaov.patch.GameplayContext;
+import com.wikiaov.patch.GameplayContexts;
+import com.wikiaov.patch.PatchVariantReference;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.CatalogAggregates;
+import com.wikiaov.platform.CatalogCause;
 import com.wikiaov.platform.CatalogLocales;
 import com.wikiaov.platform.PublicSlugs;
 import com.wikiaov.platform.RevisionState;
@@ -47,28 +51,46 @@ import org.mockito.ArgumentCaptor;
  */
 class ItemSlugsTest {
     private static final Instant NOW = Instant.parse("2026-11-28T12:00:00Z");
+    private static final UUID RULESET = UUID.randomUUID();
+    private static final UUID RELEASED = UUID.randomUUID();
+    private static final UUID SCHEDULED = UUID.randomUUID();
 
     private final ItemSlugRepository slugs = mock(ItemSlugRepository.class);
     private final ItemIdentityRepository identities = mock(ItemIdentityRepository.class);
     private final CatalogNameOverlays overlays = mock(CatalogNameOverlays.class);
     private final AuditLog audit = mock(AuditLog.class);
-    private final ItemSlugs service = new ItemSlugs(slugs, identities, overlays, mock(CurrentActor.class), audit,
-            Clock.fixed(NOW, ZoneOffset.UTC));
+    private final GameplayContexts contexts = mock(GameplayContexts.class);
+    private final ItemSlugs service = new ItemSlugs(slugs, identities, overlays, contexts, mock(CurrentActor.class),
+            audit, Clock.fixed(NOW, ZoneOffset.UTC));
 
     private final List<ItemIdentity> items = new ArrayList<>();
     private final List<ItemSlug> stored = new ArrayList<>();
     private final List<ItemSlugRepository.Name> names = new ArrayList<>();
+    private final List<ItemSlugRepository.Observation> revisions = new ArrayList<>();
     private final Map<UUID, String> englishOverlay = new HashMap<>();
     private final Map<String, String> inserted = new HashMap<>();
 
     @BeforeEach
     void wire() {
+        when(slugs.observations(eq(RevisionState.PUBLISHED), anyCollection())).thenAnswer(call -> {
+            Collection<UUID> wanted = call.getArgument(1);
+            return revisions.stream().filter(revision -> wanted.contains(revision.getOwnerId())).toList();
+        });
+        when(slugs.observations(RevisionState.PUBLISHED)).thenAnswer(call -> List.copyOf(revisions));
         when(slugs.ownersWith(eq(RevisionState.PUBLISHED), anyCollection())).thenAnswer(call -> {
             Collection<UUID> wanted = call.getArgument(1);
-            return items.stream().map(ItemIdentity::getId).filter(wanted::contains).toList();
+            return revisions.stream().map(ItemSlugRepository.Observation::getOwnerId).filter(wanted::contains)
+                    .distinct().toList();
         });
-        when(slugs.ownersWith(RevisionState.PUBLISHED))
-                .thenAnswer(call -> items.stream().map(ItemIdentity::getId).toList());
+        when(slugs.findByOwnerIdIn(anyCollection())).thenAnswer(call -> {
+            Collection<UUID> wanted = call.getArgument(0);
+            return stored.stream().filter(row -> wanted.contains(row.getOwnerId())).toList();
+        });
+        when(contexts.variant(RELEASED)).thenReturn(new PatchVariantReference(RELEASED, UUID.randomUUID(), RULESET,
+                null, 1, true));
+        when(contexts.variant(SCHEDULED)).thenReturn(new PatchVariantReference(SCHEDULED, UUID.randomUUID(),
+                RULESET, null, 2, true));
+        openAt(RELEASED, 1);
         when(slugs.findAll()).thenAnswer(call -> List.copyOf(stored));
         when(slugs.codes()).thenAnswer(call -> items.stream()
                 .map(item -> (ItemSlugRepository.Identifier) new Code(item.getId(), item.getCode())).toList());
@@ -84,6 +106,8 @@ class ItemSlugsTest {
         when(slugs.insertIfFree(any(), any(), anyString(), anyString(), any(), anyString(), anyString()))
                 .thenAnswer(call -> {
                     inserted.put(call.getArgument(1) + " " + call.getArgument(2), call.getArgument(3));
+                    stored.add(ItemSlug.current(call.getArgument(1), call.getArgument(2), call.getArgument(3),
+                            call.getArgument(5), call.getArgument(6), call.getArgument(4)));
                     return 1;
                 });
     }
@@ -196,25 +220,94 @@ class ItemSlugsTest {
                         error -> assertThat(error.getErrorCode()).isEqualTo(ItemErrorCode.ITEM_NOT_FOUND));
     }
 
-    /** A published item with these newest published names; a null name is a missing translation. */
+    @Test
+    void anItemOnlyAScheduledPatchPublishesGetsItsSlugsButStaysOutOfTheIndexUntilTheReleaseComesDue() {
+        UUID aegis = item("khien-aegis", SCHEDULED, "Khiên Aegis", "Aegis Shield");
+
+        assertThat(service.ensureMissing(List.of(aegis))).isEqualTo(2);
+        assertThat(service.publicSlugs()).isEmpty();
+
+        openAt(SCHEDULED, 2);
+
+        assertThat(service.publicSlugs()).singleElement().satisfies(entry -> {
+            assertThat(entry.id()).isEqualTo(aegis);
+            assertThat(entry.slugs()).containsEntry("vi-VN", "khien-aegis").containsEntry("en-US", "aegis-shield");
+        });
+    }
+
+    @Test
+    void aPublicItemTakesItsEnglishNameOnlyFromTheRevisionsReadersSee() {
+        UUID aegis = item("khien-aegis", "Khiên Aegis", null);
+        revision(aegis, SCHEDULED, "Khiên Aegis", "Aegis Shield");
+
+        assertThat(service.ensureMissing(List.of(aegis))).isOne();
+
+        assertThat(inserted).containsOnlyKeys(aegis + " vi-VN");
+    }
+
+    @Test
+    void aRevisionWithoutAPatchIsPublicOnlyWhenItIsABaseline() {
+        UUID baseline = identity("khien-aegis");
+        revisions.add(new Observation(baseline, UUID.randomUUID(), RULESET, null, CatalogCause.DATA_BASELINE, null));
+        UUID unscoped = identity("giap-gai");
+        revisions.add(new Observation(unscoped, UUID.randomUUID(), RULESET, null, CatalogCause.GAME_PATCH, null));
+
+        assertThat(service.publicSlugs()).extracting(PublicSlugs.Entry::id).containsExactly(baseline);
+    }
+
+    /** Opens one region of the ruleset at the patch variant with this ordinal. */
+    private void openAt(UUID variant, long ordinal) {
+        when(contexts.active(any())).thenReturn(List.of(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
+                "standard", UUID.randomUUID(), "patch", variant, ordinal, NOW)));
+    }
+
+    /** A published item whose one revision belongs to the released patch; a null name is a missing translation. */
     private UUID item(String code, String vietnamese, @Nullable String english) {
+        return item(code, RELEASED, vietnamese, english);
+    }
+
+    private UUID item(String code, UUID variant, String vietnamese, @Nullable String english) {
+        UUID item = identity(code);
+        revision(item, variant, vietnamese, english);
+        return item;
+    }
+
+    /** An item without revisions yet. */
+    private UUID identity(String code) {
         var item = new ItemIdentity();
         item.setId(UUID.randomUUID());
         item.setCode(code);
         item.setCreatedAt(NOW.plusSeconds(items.size()));
         items.add(item);
-        names.add(new Name(item.getId(), "vi-VN", vietnamese));
-        if (english != null) {
-            names.add(new Name(item.getId(), "en-US", english));
-        }
         return item.getId();
+    }
+
+    /** Another published revision of the item, newer than the ones before it. */
+    private void revision(UUID item, UUID variant, String vietnamese, @Nullable String english) {
+        UUID revision = UUID.randomUUID();
+        revisions.add(new Observation(item, revision, RULESET, variant, CatalogCause.GAME_PATCH, null));
+        names.addFirst(new Name(item, revision, "vi-VN", vietnamese));
+        if (english != null) {
+            names.addFirst(new Name(item, revision, "en-US", english));
+        }
     }
 
     private record Name(
             UUID getOwnerId,
+            UUID getRevisionId,
             String getLocale,
             String getName
     ) implements ItemSlugRepository.Name {
+    }
+
+    private record Observation(
+            UUID getOwnerId,
+            UUID getRevisionId,
+            UUID getRulesetId,
+            @Nullable UUID getPatchVariantId,
+            @Nullable CatalogCause getCause,
+            @Nullable UUID getSourceRevisionId
+    ) implements ItemSlugRepository.Observation {
     }
 
     private record Code(
