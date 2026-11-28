@@ -87,6 +87,13 @@ export const NAV_AREAS: NavArea[] = [
             description: "Tỷ lệ thắng, chọn, cấm và chỉ số mỗi trận đọc từ ảnh game",
             capability: "catalog:read",
           },
+          {
+            title: "Mức đặc điểm",
+            icon: "traitTiers",
+            to: "/hero/trait-tiers",
+            description: "Chấm mức 1–5 cho đặc điểm của tướng, máy gợi ý sẵn",
+            capability: "catalog:read",
+          },
         ],
       },
       {

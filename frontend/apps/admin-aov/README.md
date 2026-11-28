@@ -391,6 +391,14 @@ Trang Import chuẩn bị dữ liệu/ảnh rồi gửi một tác vụ có UUID
 
 Lịch phát hành trong patch hiển thị từng thị trường với khoảng từ–đến. Mốc đến suy ra từ bản cập nhật tiếp theo đã lên lịch/xuất bản tại cùng thị trường hoặc kết thúc liên kết ruleset nếu đến trước; chưa có mốc thì hiển thị rõ chưa xác định. Kết thúc mùa không tự kết thúc patch. Không cần migration cho thay đổi giao diện này.
 
+### Mức đặc điểm (ADR-039)
+
+Trang **Mức đặc điểm** (`/hero/trait-tiers`, nhóm Tướng) chấm mức 1–5 cho mỗi tướng trong từng đặc điểm, so với các
+tướng cùng có đặc điểm đó. Chọn nhóm rồi đặc điểm (điện thoại: ô chọn); danh sách theo thứ tự Wiki đang hiện, mỗi dòng
+có số kỹ năng, nội tại, thời gian khống chế, hồi chiêu và mức máy gợi ý (viền đứt). **Nhận gợi ý cho N tướng** điền mức
+gợi ý cho tướng chưa có mức; **Lưu** gửi mọi mức đã đổi của đặc điểm, đổi đặc điểm khi chưa lưu thì hỏi lại. Mức có hiệu
+lực ngay trên Wiki; tướng chưa có mức không có hạng. Xem cần `catalog:read`, chấm cần `hero:write`.
+
 ## Truy cập trong cùng Wi-Fi
 
 Xem IPv4 Wi-Fi bằng `ipconfig`, ví dụ `192.168.1.6`. Trong `frontend` chạy:
