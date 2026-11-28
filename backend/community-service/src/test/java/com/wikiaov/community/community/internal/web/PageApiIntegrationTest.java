@@ -630,7 +630,7 @@ class PageApiIntegrationTest {
         mvc.perform(as(post(comments), "fan", false).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(
                         Map.of("body", "Too deep", "asPage", false, "parentId", reply.path("id").asText()))))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnprocessableEntity());
 
         String like = ROOT + "/me/comments/" + firstId + "/like";
         mvc.perform(post(like).contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}"))
