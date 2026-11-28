@@ -171,6 +171,25 @@ class WarehouseSlugsIntegrationTest {
         assertThat(tables.audits("ARCANA_SLUG_CHANGED") - changes).isEqualTo(2);
     }
 
+    @ParameterizedTest
+    @CsvSource({"items,item", "spells,spell", "enchantments,enchantment"})
+    void everyOtherArmoryKindGetsItsSlugsAtPublicationAndAnEditorChangesThem(String path, String module)
+            throws Exception {
+        UUID id = published(path, "khien-aegis", content(path, "Khiên Aegis", "Aegis Shield"));
+        String kind = module.toUpperCase();
+        long changes = tables.audits(kind + "_SLUG_CHANGED");
+
+        assertThat(slugRows(module, id)).containsExactly(List.of("en-US", "aegis-shield", true),
+                List.of("vi-VN", "khien-aegis", true));
+        var changed = warehouse.send(put(slugPath(path, id) + "/en-US"), Map.of("slug", "aegis"), 200);
+
+        assertThat(locale(changed, "en-US")).containsEntry("current", "aegis");
+        assertThat(retired(changed, "en-US")).containsExactly("aegis-shield");
+        assertThat(tables.audits(kind + "_SLUG_CHANGED") - changes).isEqualTo(1);
+        assertThat(slugRows(module, id)).containsExactly(List.of("en-US", "aegis-shield", false),
+                List.of("en-US", "aegis", true), List.of("vi-VN", "khien-aegis", true));
+    }
+
     @Test
     void aSlugAnotherEntryHoldsOrThatBreaksTheRulesIsRefused() throws Exception {
         UUID attack = published("arcana", "attack", arcana("Ngọc công", null));
@@ -264,6 +283,31 @@ class WarehouseSlugsIntegrationTest {
         assertThat(slugRows("arcana", attack)).containsExactly(List.of("en-US", "attack-mark", true),
                 List.of("vi-VN", "attack", true));
         assertThat(slugRows("arcana", draft)).isEmpty();
+    }
+
+    /** Content that can be published for an item, a spell or an enchantment. */
+    private Map<String, Object> content(String path, String vietnamese, @Nullable String english) throws Exception {
+        return switch (path) {
+            case "items" -> item(vietnamese, english);
+            case "spells" -> spell(vietnamese, english);
+            case "enchantments" -> enchantment(vietnamese, english);
+            default -> throw new IllegalArgumentException(path);
+        };
+    }
+
+    /** An enchantment of the branch {@code light}, which it stores first. */
+    private Map<String, Object> enchantment(String vietnamese, @Nullable String english) throws Exception {
+        warehouse.send(put(ROOT + "/enchantment-branches/light"), Map.of("expectedVersion", 0, "displayOrder", 0,
+                "translations", List.of(Map.of("locale", "vi-VN", "name", "Tháp quang minh", "description",
+                        "Nhánh ánh sáng"))),
+                200);
+        var content = new HashMap<String, Object>();
+        content.put("iconAssetId", warehouse.icon(MediaSemanticType.ENCHANTMENT_ICON));
+        content.put("branchCode", "light");
+        content.put("tier", 1);
+        content.put("position", 0);
+        content.put("translations", translations(vietnamese, english));
+        return content;
     }
 
     private Map<String, Object> arcana(String vietnamese, @Nullable String english) {
