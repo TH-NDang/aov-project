@@ -13,8 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.wikiaov.DockerBacked;
 import com.wikiaov.TestcontainersConfiguration;
-import com.wikiaov.media.MediaAssetReference;
-import com.wikiaov.media.MediaAssetState;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.media.MediaSemanticType;
 import com.wikiaov.media.MediaUsageProvider;
@@ -27,7 +25,6 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,10 +51,10 @@ import tools.jackson.databind.json.JsonMapper;
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 @DockerBacked
 class WarehouseCatalogIntegrationTest {
-    private static final String ROOT = "/api/wiki/v1/admin";
-    private static final UUID RULESET = UUID.randomUUID();
-    private static final UUID PATCH = UUID.randomUUID();
-    private static final UUID VARIANT = UUID.randomUUID();
+    private static final String ROOT = WarehouseFixture.ROOT;
+    private static final UUID RULESET = WarehouseFixture.RULESET;
+    private static final UUID PATCH = WarehouseFixture.PATCH;
+    private static final UUID VARIANT = WarehouseFixture.VARIANT;
 
     @Autowired
     MockMvc mvc;
@@ -71,36 +68,12 @@ class WarehouseCatalogIntegrationTest {
     MediaAssets media;
     @MockitoBean
     GameplayContexts contexts;
-    private final Map<UUID, MediaSemanticType> iconTypes = new HashMap<>();
+    private WarehouseFixture warehouse;
 
     @BeforeEach
     void setup() {
-        for (String module : List.of("item", "arcana", "spell", "enchantment")) {
-            jdbc.sql("TRUNCATE " + module + "." + module + " CASCADE").update();
-        }
-        jdbc.sql("TRUNCATE item.item_category CASCADE").update();
-        jdbc.sql("TRUNCATE enchantment.enchantment_branch CASCADE").update();
-        jdbc.sql(
-                "INSERT INTO patch.gameplay_ruleset(id,code,description,created_at) VALUES(?,?,?,now()) ON CONFLICT DO NOTHING")
-                .params(RULESET, "warehouse-tests", "Tests").update();
-        jdbc.sql(
-                "INSERT INTO patch.game_patch(id,code,created_at,created_by_issuer,created_by_subject) VALUES(?,?,now(),'test','editor') ON CONFLICT DO NOTHING")
-                .params(PATCH, "warehouse-tests").update();
-        jdbc.sql(
-                "INSERT INTO patch.patch_variant(id,patch_id,ruleset_id,variant_code,ruleset_ordinal,status,published_at,created_at) VALUES(?,?,?,'standard',1,'PUBLISHED',now(),now()) ON CONFLICT DO NOTHING")
-                .params(VARIANT, PATCH, RULESET).update();
-        when(contexts.variant(VARIANT)).thenReturn(new PatchVariantReference(VARIANT, PATCH, RULESET, null, 1, true));
-        when(contexts.active(any())).thenReturn(List.of());
-        when(media.find(any(UUID.class))).thenAnswer(call -> {
-            UUID id = call.getArgument(0);
-            var type = iconTypes.get(id);
-            return type == null
-                    ? Optional.empty()
-                    : Optional.of(new MediaAssetReference(id, type,
-                            MediaAssetState.ACTIVE,
-                            new MediaAssetReference.CurrentVersion(UUID.randomUUID(), "image/png", 64, 64,
-                                    "/media/" + id + ".png")));
-        });
+        warehouse = new WarehouseFixture(mvc, json, jdbc, media, contexts);
+        warehouse.prepare();
     }
 
     @Test
@@ -544,8 +517,7 @@ class WarehouseCatalogIntegrationTest {
     }
 
     private void currentWarehouseContext() {
-        when(contexts.resolve(eq("VN"), any())).thenReturn(new GameplayContext(UUID.randomUUID(), "VN", RULESET,
-                "warehouse-tests", PATCH, "warehouse-tests", VARIANT, 1, Instant.now()));
+        warehouse.currentContext();
     }
 
     private Map<String, Object> availableSpellContent() {
@@ -849,31 +821,19 @@ class WarehouseCatalogIntegrationTest {
     }
 
     private void category() throws Exception {
-        send(put(ROOT + "/item-categories/attack"), Map.of("expectedVersion", 0, "displayOrder", 0,
-                "translations", List.of(Map.of("locale", "vi-VN", "name", "Công"))), 200);
+        warehouse.category();
     }
 
     private Map<String, Object> create(String path, String code, Map<String, Object> content) throws Exception {
-        var body = new HashMap<String, Object>();
-        body.put("code", code);
-        body.put("rulesetId", RULESET);
-        body.put("effectiveFromPatchVariantId", VARIANT);
-        body.put("initialLocale", "vi-VN");
-        body.put("name", "Mục thử nghiệm");
-        if (content != null) {
-            body.put("content", content);
-        }
-        return send(post(ROOT + "/" + path), body, 201);
+        return warehouse.create(path, code, content);
     }
 
     private UUID icon(MediaSemanticType type) {
-        UUID id = UUID.randomUUID();
-        iconTypes.put(id, type);
-        return id;
+        return warehouse.icon(type);
     }
 
     private static String draftPath(String path, Map<String, Object> entry) {
-        return ROOT + "/" + path + "/" + entry.get("id") + "/drafts/" + map(entry.get("revision")).get("id");
+        return WarehouseFixture.draftPath(path, entry);
     }
 
     private static Map<String, Object> text(String locale, String name, String description) {
@@ -882,16 +842,7 @@ class WarehouseCatalogIntegrationTest {
 
     private Map<String, Object> send(MockHttpServletRequestBuilder request, Object body, int expected)
             throws Exception {
-        var grants = List.of("catalog:read", "item:write", "item:publish", "arcana:write", "arcana:publish",
-                "spell:write", "spell:publish", "enchantment:write", "enchantment:publish", "patch:write");
-        request.with(jwt().jwt(token -> token.issuer("https://test.example/issuer").subject("editor"))
-                .authorities(grants.stream().map(SimpleGrantedAuthority::new).toArray(SimpleGrantedAuthority[]::new)));
-        if (body != null) {
-            request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
-        }
-        String response = mvc.perform(request).andExpect(status().is(expected)).andReturn().getResponse()
-                .getContentAsString();
-        return response.isEmpty() ? Map.of() : json.readValue(response, Map.class);
+        return warehouse.send(request, body, expected);
     }
 
     private static long number(Map<String, Object> row, String key) {
