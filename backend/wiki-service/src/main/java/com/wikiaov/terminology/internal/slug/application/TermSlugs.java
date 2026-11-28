@@ -205,6 +205,7 @@ public class TermSlugs implements PublicSlugSource {
                     PublicSlugs.FILL_AUDIT_ID, null, null, null, null,
                     Map.of("kind", PublicSlugs.TERM, "created", created)));
         }
+
         return created;
     }
 

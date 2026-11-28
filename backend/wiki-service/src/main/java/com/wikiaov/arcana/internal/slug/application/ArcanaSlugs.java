@@ -81,6 +81,7 @@ public class ArcanaSlugs implements PublicSlugSource {
         if (ids.isEmpty()) {
             return 0;
         }
+
         return fill(slugs.ownersWith(RevisionState.PUBLISHED, ids));
     }
 
@@ -205,6 +206,7 @@ public class ArcanaSlugs implements PublicSlugSource {
                     PublicSlugs.FILL_AUDIT_ID, null, null, null, null,
                     Map.of("kind", PublicSlugs.ARCANA, "created", created)));
         }
+
         return created;
     }
 

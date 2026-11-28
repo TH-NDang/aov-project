@@ -80,6 +80,7 @@ public class HeroSlugs implements PublicSlugSource {
         if (heroIds.isEmpty()) {
             return 0;
         }
+
         return fill(slugs.heroesWith(RevisionState.PUBLISHED, heroIds));
     }
 
@@ -199,6 +200,7 @@ public class HeroSlugs implements PublicSlugSource {
                     PublicSlugs.FILL_AUDIT_ID, null, null, null, null,
                     Map.of("kind", PublicSlugs.HERO, "created", created)));
         }
+
         return created;
     }
 

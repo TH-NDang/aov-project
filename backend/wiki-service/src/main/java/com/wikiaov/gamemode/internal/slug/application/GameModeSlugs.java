@@ -74,6 +74,7 @@ public class GameModeSlugs implements PublicSlugSource {
         if (modeIds.isEmpty()) {
             return 0;
         }
+
         return fill(slugs.modesWith(RevisionState.PUBLISHED, modeIds));
     }
 
@@ -190,6 +191,7 @@ public class GameModeSlugs implements PublicSlugSource {
                     PublicSlugs.FILL_AUDIT_ID, null, null, null, null,
                     Map.of("kind", PublicSlugs.MODE, "created", created)));
         }
+
         return created;
     }
 
