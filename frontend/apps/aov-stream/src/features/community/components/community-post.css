@@ -69,7 +69,8 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-:is(.ps-title, .ps-body)[data-opens] {
+:is(.ps-title, .ps-body)[data-opens],
+.ps-post[data-opens] {
   cursor: pointer;
 }
 .ps-fold {

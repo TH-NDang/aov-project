@@ -34,6 +34,9 @@ import "./community-post.css"
  * On a phone a list passes `opens`: a tap on the words, the pictures or the comments opens the post on its own page,
  * where it is drawn with `detail`, the way back, and its menu moves from the head to the page's bar.
  */
+/** What in a post does something of its own when tapped, so a tap there does not open the post. */
+const INTERACTIVE = "a, button, input, textarea, select, label, iframe, [role='button'], [role='menuitem']"
+
 export function PostCard({
   post,
   role,
@@ -145,7 +148,22 @@ export function PostCard({
     </DropdownMenu>
   )
   const card = (
-    <article className="ps-post" data-form={form} data-detail={detail ? "" : undefined} ref={translation.watch}>
+    <article
+      className="ps-post"
+      data-form={form}
+      data-detail={detail ? "" : undefined}
+      data-opens={opens ? "" : undefined}
+      ref={translation.watch}
+      // On a phone a tap anywhere in the post opens its page, except on what does something of its own. A sheet or
+      // menu the post opened is drawn elsewhere in the page; its taps reach here through React and are left alone.
+      onClick={
+        opens &&
+        ((event) => {
+          const target = event.target as Element
+          if (event.currentTarget.contains(target) && !target.closest(INTERACTIVE)) opens()
+        })
+      }
+    >
       <PostHead post={post} page={page} onPage={onPage} following={following} menu={!opens && !detail && menu} />
       <div className="ps-main">
         {!published && (
@@ -332,8 +350,8 @@ function PostWords({
     shown.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
   }, [title, body, open])
-  // On a phone every tap on the words opens the post's page; elsewhere only folded words open, in place.
-  const opens = !whole && (!!onOpen || (!open && overflows))
+  // Folded words open in place with a tap; on a phone the post itself takes the tap and opens its page.
+  const opens = !whole && !onOpen && !open && overflows
   // A tap on the folded words opens them, as "Show more" does; a name inside still opens its own page.
   const tap = (event: MouseEvent) => {
     if (opens && !(event.target as Element).closest("a, button")) (onOpen ?? (() => setOpen(true)))()
