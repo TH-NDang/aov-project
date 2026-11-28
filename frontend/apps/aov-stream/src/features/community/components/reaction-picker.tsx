@@ -230,11 +230,26 @@ export function ReactionSummary({
 }
 
 /** The reader's own reaction as the button shows it: its face and its name, or the plain like. */
-export function ReactionLabel({ current, icon }: { current: Reaction | null; icon?: ReactNode }) {
+export function ReactionLabel({
+  current,
+  icon,
+  small = false,
+}: {
+  current: Reaction | null
+  icon?: ReactNode
+  /** In a comment's row of words, where the face stays the size of the letters. */
+  small?: boolean
+}) {
   const { text } = useStreamLocale()
   return (
     <>
-      {current ? <span className="cp-react-mine">{reactionEmoji[current]}</span> : icon}
+      {current ? (
+        <span className="cp-react-mine" data-small={small || undefined}>
+          {reactionEmoji[current]}
+        </span>
+      ) : (
+        icon
+      )}
       <span>{text(...reactionLabels[current ?? "LIKE"])}</span>
     </>
   )

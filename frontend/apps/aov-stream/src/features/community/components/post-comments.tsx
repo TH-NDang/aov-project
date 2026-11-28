@@ -23,7 +23,7 @@ import { initials } from "../../../lib/profile-model"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { commentThreads, replyTarget } from "../model/comment-threads"
 import { reactionLabels, reactionState, withReaction, type ReactionState } from "../model/reactions"
-import { ReactionPicker, ReactionSummary } from "./reaction-picker"
+import { ReactionLabel, ReactionPicker, ReactionSummary } from "./reaction-picker"
 import "./post-comments.css"
 
 /** The comment a reply goes under, and the name of the one being answered. */
@@ -273,7 +273,7 @@ function CommentItem({
               guard={(run) => signedIn(text("Đăng nhập để bày tỏ cảm xúc.", "Sign in to react."), run)}
               onReact={(next) => like.mutate(next)}
             >
-              {text(...reactionLabels[shown.reaction ?? "LIKE"])}
+              <ReactionLabel current={shown.reaction} small />
             </ReactionPicker>
           )}
           <button type="button" className="pc-act" onClick={onReply}>
