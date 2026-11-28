@@ -1152,6 +1152,11 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
   bình luận không mang mã thành viên nên tên không bấm được; tên vẫn hiện như cũ. Tắt công tắc thì trang hiện lại với
   cùng mã.
 - Thích không tạo mã thành viên. Danh sách page đang theo dõi không hiện ở trang thành viên.
+- Trang thành viên (29/11/2026) có ba mục: "Bài viết" (bài của chính thành viên), "Bình luận" (bình luận đang hiện của họ
+  dưới bài đã đăng, mới nhất trước, mỗi bình luận kèm một dòng về bài) và "Yêu thích" (bài đã đăng mà họ thả biểu cảm,
+  mới thả trước). Đầu trang có số bài, số bình luận và số lượt được thích (biểu cảm nhận được ở bài và bình luận của họ).
+  Mục Yêu thích công khai như các mục khác; ẩn trang thành viên thì ẩn cả ba.
+- Mỗi bài đã đăng có trang riêng `/posts/{id}` trên Stream, mở từ mục Bình luận, đọc được khi chưa đăng nhập.
 - Khu vực: thành viên chọn quốc gia của mình (mã ISO 3166 hai chữ, như `VN`, `TH`) trong Cài đặt, hoặc bỏ trống. Có khu
   vực thì cờ hiện sau tên ở đầu bài và trong bình luận, và ở đầu trang thành viên kèm tên nước.
   Trang đang ẩn thì khu vực cũng không hiện.
@@ -1367,8 +1372,11 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/posts/{id}/reports | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
 | POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |
-| GET /members/{id} | Trang thành viên {id,name,region,activeSince,posts,comments}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId` và `authorRegion`: mã và khu vực của thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
+| GET /members/{id} | Trang thành viên {id,name,region,activeSince,posts,comments,likesReceived}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId` và `authorRegion`: mã và khu vực của thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
 | GET /members/{id}/posts?page=&size=; GET /me/members/{id}/posts | Bài của chính thành viên, dạng {post,page} với `page` null; `liked` luôn false ở danh sách công khai. Thành viên xem trang của mình thì thấy cả bản nháp |
+| GET /members/{id}/comments?page=&size= | Bình luận của thành viên, mỗi mục {comment, post}; `post` là {id,title,body,authorName,pageId,pageName} |
+| GET /members/{id}/likes?page=&size=; GET /me/members/{id}/likes | Bài đã đăng mà thành viên thả biểu cảm, mới thả trước, dạng {post,page} |
+| GET /posts/{id}; GET /me/posts/{id} | Một bài đã đăng, dạng {post,page} (`page` null với bài thành viên); bản `/me` kèm `reaction` của người xem |
 | GET /me/member; PUT /me/member | {id,hidden,region} của chính mình, `id` null khi chưa viết gì; PUT {hidden,region} đặt lại cả hai (`region` null là bỏ trống), tạo mã nếu chưa có. Mã khu vực không phải quốc gia ISO thì 422 |
 | POST /me/posts/{id}/like | {liked,reaction?}; `reaction` mặc định `LIKE`, gửi loại khác thì thay biểu cảm cũ; trả {liked,likes,reaction,reactions}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị), `reaction` của người xem và `reactions` như bình luận |
 | POST /me/pages/{id}/follow | {following} |
