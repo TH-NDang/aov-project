@@ -200,9 +200,18 @@ function scrollerTop(element: HTMLElement) {
 }
 
 /** The faces given most to a post or a comment, side by side, with the total after them. */
-export function ReactionSummary({ state, className }: { state: ReactionState; className?: string }) {
+export function ReactionSummary({
+  state,
+  className,
+  limit = 3,
+}: {
+  state: ReactionState
+  className?: string
+  /** How many faces to show at most; a comment's row has room for two. */
+  limit?: number
+}) {
   const { text, languageTag } = useStreamLocale()
-  const faces = topReactions(state)
+  const faces = topReactions(state, limit)
   if (!state.likes) return null
   const words = faces
     .map((kind) => `${state.reactions[kind] ?? state.likes} ${text(...reactionLabels[kind])}`)

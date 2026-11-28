@@ -180,10 +180,10 @@ export function PostComments({
 }
 
 /**
- * One comment: its author's mark, the bubble with the name and the words, and under it the time, "Like" with the count,
- * "Reply" and the menu. The mark and the name open the page a page representative wrote for, or the writer's member
- * page; a writer who hides theirs is not a link. A like shows at once; the answer from the service replaces it. A guest who likes is asked to sign
- * in first.
+ * One comment: its author's mark, the bubble with the name and the words, and under it the time, "Like", "Reply", the
+ * menu and last the faces given to it with their count. The mark and the name open the page a page representative
+ * wrote for, or the writer's member page; a writer who hides theirs is not a link. A like shows at once; the answer
+ * from the service replaces it. A guest who likes is asked to sign in first.
  */
 function CommentItem({
   comment,
@@ -249,7 +249,6 @@ function CommentItem({
               </span>
             )}
             {comment.asPage && <span className="pc-role">{text("Đại diện trang", "Page representative")}</span>}
-            {comment.likes !== undefined && <ReactionSummary state={shown} className="pc-reactions" />}
           </p>
           <p className="pc-text">
             <ReferenceText text={comment.body} />
@@ -303,6 +302,7 @@ function CommentItem({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+          {comment.likes !== undefined && <ReactionSummary state={shown} className="pc-reactions" limit={2} />}
         </p>
       </div>
     </div>
