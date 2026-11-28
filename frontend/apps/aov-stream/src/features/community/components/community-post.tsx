@@ -20,7 +20,7 @@ import { postForm } from "../model/post-form"
 import { replacesWords } from "../model/post-translation"
 import { PostImages, PostVideo } from "./post-media"
 import { PostCommentsSheet } from "./post-comments-sheet"
-import { CommentBox, PostComments } from "./post-comments"
+import { CommentBox, PostComments, type ReplyTarget, type SentComment } from "./post-comments"
 import { PostHead } from "./post-head"
 import { PostDetail } from "./post-detail"
 import { PostDraftActions, PostEditForm, PostReportForm } from "./post-forms"
@@ -61,8 +61,10 @@ export function PostCard({
   const { text, languageTag } = useStreamLocale()
   const translation = usePostTranslationState(post)
   const [commenting, setCommenting] = useState(false)
-  // On the post's own page: how many comments went out, so the newest comes into view, and the box at the foot.
-  const [sent, setSent] = useState(0)
+  // On the post's own page: the comment that just went out, to bring into view, the reply being written, and the box at
+  // the foot, which the list and the box share.
+  const [sent, setSent] = useState<SentComment | null>(null)
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null)
   const box = useRef<HTMLDivElement>(null)
   const [editing, setEditing] = useState(false)
   // The report being written; the counter starts a fresh form each time a report is asked for.
@@ -242,7 +244,16 @@ export function PostCard({
               {text("Bình luận", "Comments")}
               {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
             </h2>
-            <PostComments post={post} page={page} role={role} onReport={startReport} box={false} reveal={sent} />
+            <PostComments
+              post={post}
+              page={page}
+              role={role}
+              onReport={startReport}
+              box={false}
+              reveal={sent}
+              replyTo={replyTo}
+              onReply={setReplyTo}
+            />
           </>
         )}
         <PostCommentsSheet
@@ -265,7 +276,16 @@ export function PostCard({
       back={detail}
       footer={
         <div ref={box}>
-          <CommentBox post={post} role={role} onSent={() => setSent((count) => count + 1)} />
+          <CommentBox
+            post={post}
+            role={role}
+            replyTo={replyTo}
+            onCancelReply={() => setReplyTo(null)}
+            onSent={(id) => {
+              setReplyTo(null)
+              setSent({ id, at: Date.now() })
+            }}
+          />
         </div>
       }
     >

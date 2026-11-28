@@ -17,6 +17,18 @@
   padding: 0;
   list-style: none;
 }
+/* A comment with its answers under it, set in by the width of a mark. */
+.pc-thread {
+  display: grid;
+  gap: 10px;
+}
+.pc-replies {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 0 42px;
+  list-style: none;
+}
 .pc-comment {
   display: grid;
   min-width: 0;
@@ -70,15 +82,48 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 14px;
+  gap: 0 2px;
   margin: 0;
-  padding: 0 14px;
+  padding: 0 4px 0 12px;
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
 }
-/* The comment's other actions wait behind one quiet mark beside its time, so a thread reads as talk. */
-.pc-tools > button {
+/* Like and reply in words beside the time, the rest behind one quiet mark, so a thread reads as talk. */
+.pc-act {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  background: none;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pc-tools > :first-child {
+  margin-right: 4px;
+}
+.pc-act:hover {
+  background: var(--hub-hover);
+  color: var(--hub-text);
+}
+.pc-act[aria-pressed="true"] {
+  color: var(--hub-accent-strong);
+}
+.pc-likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--hub-accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+.pc-likes > svg {
+  fill: currentColor;
+}
+.pc-more {
   display: inline-grid;
   width: 32px;
   height: 32px;
@@ -89,8 +134,8 @@
   background: none;
   color: var(--hub-muted);
 }
-.pc-tools > button:hover,
-.pc-tools > button[data-state="open"] {
+.pc-more:hover,
+.pc-more[data-state="open"] {
   background: var(--hub-hover);
   color: var(--hub-text);
 }
@@ -154,4 +199,19 @@
   border-radius: 50%;
   background: var(--hub-bg);
   color: var(--hub-muted);
+}
+/* Who the box answers, above it, with the way to drop the answer. */
+.pc-replying {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding-left: 42px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.pc-replying strong {
+  color: var(--hub-text);
+  font-weight: 600;
 }

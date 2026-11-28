@@ -47,9 +47,10 @@ export const communityApi = {
     ),
   pagePostCount: (pageId: string, kind?: "VIDEO") =>
     communityRequest<PageSlice<unknown>>(list(`/pages/${pageId}/posts`, { ...(kind ? { kind } : {}), size: "1" })),
-  comments: (postId: string, page: number) =>
+  /** The comments of a post; `personal` reads them as the signed-in reader, with what they liked. */
+  comments: (postId: string, page: number, personal = false) =>
     communityRequest<PageSlice<CommunityComment>>(
-      list(`/posts/${postId}/comments`, { page: String(page), size: "30" }),
+      list(`${personal ? "/me" : ""}/posts/${postId}/comments`, { page: String(page), size: "30" }),
     ),
   competitions: (query: Query) => communityRequest<PageSlice<CompetitionView>>(list("/competitions", query)),
   /** The YouTube channel behind one of the page's links, given exactly as the page lists it. */
@@ -79,8 +80,10 @@ export const communityApi = {
     communityRequest(`/me/pages/${pageId}/posts/${postId}`, { method: "PUT", body }),
   likePost: (postId: string, liked: boolean) =>
     communityRequest<{ liked: boolean; likes: number }>(`/me/posts/${postId}/like`, { body: { liked } }),
-  comment: (postId: string, body: { body: string; asPage: boolean }) =>
+  comment: (postId: string, body: { body: string; asPage: boolean; parentId?: string }) =>
     communityRequest(`/me/posts/${postId}/comments`, { body }),
+  likeComment: (commentId: string, liked: boolean) =>
+    communityRequest<{ liked: boolean; likes: number }>(`/me/comments/${id(commentId)}/like`, { body: { liked } }),
   report: (pageId: string, body: { postId: string; commentId?: string; reason: string }) =>
     communityRequest(`/me/pages/${pageId}/reports`, { body }),
   moderate: (pageId: string, body: { postId: string; commentId?: string; hidden: boolean }) =>
