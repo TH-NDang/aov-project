@@ -1,18 +1,12 @@
 import { useState, type ReactNode } from "react"
-import { Link } from "react-router"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CommunityPost, PageCard, PageRole, PostTranslation } from "@aov/community-contracts"
-import { profileKindLabels } from "@aov/community-contracts"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
-import { LocalTime } from "@aov/ui/components/local-time"
-import { formatInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
-import { OfficialName } from "../../../components/official-name"
-import { PageMark } from "../../../components/page-mark"
 import { ReferenceText } from "../../../components/reference-text"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -21,36 +15,33 @@ import { communityApi } from "../../../lib/community-api"
 import { refreshPostLists } from "../../../lib/community-keys"
 import { focusesFoldedLink } from "../../../lib/folded-text"
 import { useCommunitySession } from "../../../lib/stream-auth"
-import { useFollowPage } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
-import { profileKindEnglish, timeAgo, TimeAgo } from "../../../components/community-ui"
 import { foldsBody, postForm } from "../model/post-form"
 import { replacesWords } from "../model/post-translation"
 import { PostImages, PostVideo } from "./post-media"
-import { AuthorMark, PostComments } from "./post-comments"
+import { PostComments } from "./post-comments"
+import { PostHead } from "./post-head"
 import { PostDraftActions, PostEditForm, PostReportForm } from "./post-forms"
 import { PostImageNotes, PostTranslationBar, usePostTranslationState } from "./post-translation"
 import "./community-post.css"
 
 /**
- * One post with its likes, comments and actions, laid out by what it carries (`postForm`). Its margin says who posted
- * it; in the `journal` of the page itself it keeps the day instead, which `opensDay` names once. `page` is the page the
- * post is on, missing while a journal still reads it. `following` is null for signed-out viewers, who see no follow
- * buttons; their likes, comments and reports open the sign-in prompt instead.
+ * One post with its likes, comments and actions, read from the top: who wrote it and when, the headline, the words, then
+ * the video or pictures. What it carries decides the rest of its look (`postForm`). `page` is the page the post is on,
+ * missing while the list still reads it; `onPage` says the list is that page's own. `following` is null for
+ * signed-out viewers, who see no follow buttons; their likes, comments and reports open the sign-in prompt instead.
  */
 export function PostCard({
   post,
   role,
   page,
-  journal = false,
-  opensDay = true,
+  onPage = false,
   following = null,
 }: {
   post: CommunityPost
   role: PageRole | ""
   page?: PageCard
-  journal?: boolean
-  opensDay?: boolean
+  onPage?: boolean
   following?: Set<string> | null
 }) {
   const session = useCommunitySession()
@@ -99,28 +90,19 @@ export function PostCard({
   const error = pin.error || hide.error || like.error
   return (
     <article className="ps-post" data-form={form} ref={translation.watch}>
-      <header className="ps-margin">
-        {page && !journal ? (
-          <PostAuthor post={post} page={page} following={following} />
-        ) : (
-          <PostDay value={post.createdAt} opens={opensDay} />
-        )}
-        {post.pinned && (
-          <span className="ps-pinned">
-            <StreamIcon name="pin" size={14} />
-            {text("Đã ghim", "Pinned")}
-          </span>
-        )}
-      </header>
+      <PostHead post={post} page={page} onPage={onPage} following={following} />
       <div className="ps-main">
         {!published && (
           <span className="cp-badge" data-status={post.status}>
             {post.status === "HIDDEN" ? text("Đã ẩn", "Hidden") : text("Bản nháp", "Draft")}
           </span>
         )}
-        {!post.asPage && <PostMember name={post.authorName} />}
-        <PostContent post={post} page={page} translation={editing ? null : translation.shown} />
-        {!editing && <PostTranslationBar state={translation} post={post} />}
+        <PostContent
+          post={post}
+          page={page}
+          translation={editing ? null : translation.shown}
+          bar={!editing && <PostTranslationBar state={translation} post={post} />}
+        />
         {editing && <PostEditForm post={post} onClose={() => setEditing(false)} />}
         {!editing && post.status === "DRAFT" && canEdit && (
           <PostDraftActions post={post} onEdit={() => setEditing(true)} />
@@ -230,17 +212,20 @@ export function PostCard({
 }
 
 /**
- * What the post says, in the order its form gives it: pictures first, words after. News stands on the page's stage.
- * A `translation` replaces the words and adds what the pictures say.
+ * What the post says: the headline and the words, the line about their translation (`bar`), then the video or the
+ * pictures. News stands on the page's stage, its picture at the foot. A `translation` replaces the words and adds what
+ * the pictures say under them.
  */
 function PostContent({
   post,
   page,
   translation,
+  bar,
 }: {
   post: CommunityPost
   page?: PageCard
   translation: PostTranslation | null
+  bar: ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
   const news = postForm(post) === "news"
@@ -269,19 +254,23 @@ function PostContent({
   const words = shownBody && <PostBody body={shownBody} lang={lang} />
   if (news)
     return (
-      <Stage tint={page?.name ?? post.authorName} lights={[{ src: page?.avatarUrl, at: "left" }]} className="ps-news">
-        {media}
-        <div className="ps-news-words">
-          {title}
-          {words}
-        </div>
-      </Stage>
+      <>
+        <Stage tint={page?.name ?? post.authorName} lights={[{ src: page?.avatarUrl, at: "left" }]} className="ps-news">
+          <div className="ps-news-words">
+            {title}
+            {words}
+          </div>
+          {media}
+        </Stage>
+        {bar}
+      </>
     )
   return (
     <>
-      {media}
       {title}
       {words}
+      {bar}
+      {media}
     </>
   )
 }
@@ -309,85 +298,5 @@ function PostBody({ body, lang }: { body: string; lang?: string }) {
         </button>
       )}
     </>
-  )
-}
-
-/** The page a post is on, when it was posted, and the way to follow that page. */
-function PostAuthor({ post, page, following }: { post: CommunityPost; page: PageCard; following: Set<string> | null }) {
-  const { text } = useStreamLocale()
-  const follow = useFollowPage()
-  return (
-    <div className="ps-author">
-      <Link to={`/pages/${page.code}`} className="ps-author-mark" aria-label={page.name}>
-        <PageMark kind={page.kind} name={page.name} url={page.avatarUrl} size={48} />
-      </Link>
-      <div className="ps-author-text">
-        <strong>
-          <Link to={`/pages/${page.code}`}>
-            <OfficialName name={page.name} official={page.represented} />
-          </Link>
-        </strong>
-        <span>
-          <span className="ps-author-kind">{text(profileKindLabels[page.kind], profileKindEnglish[page.kind])}</span>
-          <TimeAgo value={post.createdAt} />
-        </span>
-      </div>
-      {following && !following.has(page.id) && (
-        <button
-          className="cp-follow-chip"
-          disabled={follow.isPending}
-          onClick={() => follow.mutate({ pageId: page.id, following: true })}
-          aria-label={text(`Theo dõi ${page.name}`, `Follow ${page.name}`)}
-        >
-          <StreamIcon name="plus" size={14} />
-          {text("Theo dõi", "Follow")}
-        </button>
-      )}
-    </div>
-  )
-}
-
-/**
- * The day a page posted something, as a wall calendar shows it, and the hour. The posts after the first of a day keep
- * the hour only.
- */
-function PostDay({ value, opens }: { value: string; opens: boolean }) {
-  const { text, languageTag } = useStreamLocale()
-  const zone = useUserTimeZone()
-  const part = (options: Intl.DateTimeFormatOptions) => formatInZone(value, zone, options, languageTag)
-  const recent = Date.now() - Date.parse(value) < 86_400_000
-  return (
-    <div className="ps-day" data-same={!opens || undefined}>
-      {opens && (
-        <p>
-          <b>{part({ day: "numeric" })}</b>
-          <span>
-            {text(`Tháng ${part({ month: "numeric" })}`, part({ month: "long" }))}
-            <small>{part({ year: "numeric" })}</small>
-          </span>
-        </p>
-      )}
-      <LocalTime
-        value={value}
-        locale={languageTag}
-        label={(shown): ReactNode =>
-          recent
-            ? timeAgo(value, Date.now(), shown, languageTag)
-            : formatInZone(value, shown, { hour: "2-digit", minute: "2-digit" }, languageTag)
-        }
-      />
-    </div>
-  )
-}
-
-/** A member who wrote on the page as themselves. */
-function PostMember({ name }: { name: string }) {
-  const { text } = useStreamLocale()
-  return (
-    <p className="ps-member">
-      <AuthorMark name={name} small />
-      <strong>{name}</strong>
-      <span>{text("Thành viên cộng đồng", "Community member")}</span>
-    </p>
   )
 }

@@ -1,5 +1,4 @@
 import type { CommunityPost } from "@aov/community-contracts"
-import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { firstLine } from "../../../lib/reference-model.ts"
 import { videoEmbed, videoPoster } from "./post-media-model.ts"
 
@@ -22,20 +21,6 @@ export function postForm(post: Pick<CommunityPost, "kind" | "body" | "videoUrl" 
 
 /** Whether a post's words fold behind "Show more". */
 export const foldsBody = (body: string) => body.length > 420 || body.split("\n").length > 7
-
-/**
- * The posts of one page that open a day of its journal: the first of each day in the reader's zone, and the one after
- * a pinned post, which stands first whatever its day.
- */
-export function dayOpenings(posts: Pick<CommunityPost, "id" | "createdAt" | "pinned">[], timeZone: string) {
-  const openings = new Set<string>()
-  posts.forEach((post, at) => {
-    const before = posts[at - 1]
-    if (!before || before.pinned || dayKeyInZone(before.createdAt, timeZone) !== dayKeyInZone(post.createdAt, timeZone))
-      openings.add(post.id)
-  })
-  return openings
-}
 
 /**
  * What a folded pinned post shows: its first picture, or its video's, and its headline, or the first line of its words

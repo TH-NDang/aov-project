@@ -1,0 +1,52 @@
+/* The top line of a post: the writer's mark, then the name over what they are and when, and a follow button at the end. */
+.ps-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.ps-head-mark {
+  flex: none;
+}
+.ps-head-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+.ps-head-text > strong {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.ps-head-text > strong > svg {
+  color: var(--hub-muted);
+}
+.ps-head-text > strong > a:hover {
+  color: var(--hub-accent-strong);
+}
+/* What the writer is, when, and whether the post is pinned, one after another with a dot between. */
+.ps-head-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ps-head-pinned {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-accent-strong);
+  font-weight: 600;
+}

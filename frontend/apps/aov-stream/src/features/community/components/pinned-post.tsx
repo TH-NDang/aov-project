@@ -15,16 +15,10 @@ export function PinnedPost({ post, role, page }: { post: CommunityPost; role: Pa
   const { text, languageTag } = useStreamLocale()
   const zone = useUserTimeZone()
   const [open, setOpen] = useState(false)
-  if (open) return <PostCard post={post} role={role} page={page} journal />
+  if (open) return <PostCard post={post} role={role} page={page} onPage />
   const { picture, headline } = pinnedSummary(post)
   return (
     <article className="ps-post">
-      <header className="ps-margin">
-        <span className="ps-pinned">
-          <StreamIcon name="pin" size={14} />
-          {text("Đã ghim", "Pinned")}
-        </span>
-      </header>
       <div className="ps-main">
         <button type="button" className="ps-pin-row" aria-expanded={false} onClick={() => setOpen(true)}>
           {picture ? (
@@ -37,6 +31,11 @@ export function PinnedPost({ post, role, page }: { post: CommunityPost; role: Pa
           <span className="ps-pin-words">
             <strong>{headline}</strong>
             <small>
+              <span className="ps-pin-label">
+                <StreamIcon name="pin" size={13} />
+                {text("Đã ghim", "Pinned")}
+              </span>
+              {" · "}
               {formatInZone(post.createdAt, zone, { day: "numeric", month: "numeric", year: "numeric" }, languageTag)}
               {" · "}
               {text("Xem bài", "Read the post")}

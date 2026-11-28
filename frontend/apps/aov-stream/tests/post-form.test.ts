@@ -1,12 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import {
-  dayOpenings,
-  foldsBody,
-  pinnedSummary,
-  postChange,
-  postForm,
-} from "../src/features/community/model/post-form.ts"
+import { foldsBody, pinnedSummary, postChange, postForm } from "../src/features/community/model/post-form.ts"
 
 const post = (extra: object = {}) => ({ kind: "TEXT" as const, body: "", videoUrl: null, imageUrls: [], ...extra })
 
@@ -33,26 +27,6 @@ test("only long words fold", () => {
   assert.equal(foldsBody("Short."), false)
   assert.equal(foldsBody("a".repeat(421)), true)
   assert.equal(foldsBody("line\n".repeat(8)), true)
-})
-
-test("the first post of each day opens it, by the reader's calendar", () => {
-  const posts = [
-    { id: "a", createdAt: "2026-11-25T01:00:00Z" },
-    { id: "b", createdAt: "2026-11-24T18:00:00Z" },
-    { id: "c", createdAt: "2026-11-24T16:00:00Z" },
-  ]
-
-  assert.deepEqual([...dayOpenings(posts, "Asia/Ho_Chi_Minh")], ["a", "c"])
-  assert.deepEqual([...dayOpenings(posts, "UTC")], ["a", "b"])
-})
-
-test("the post after a pinned one opens its day again", () => {
-  const posts = [
-    { id: "pinned", createdAt: "2026-11-24T02:00:00Z", pinned: true },
-    { id: "next", createdAt: "2026-11-24T03:00:00Z" },
-  ]
-
-  assert.deepEqual([...dayOpenings(posts, "UTC")], ["pinned", "next"])
 })
 
 test("a folded pinned post shows its first picture, else its video's, and its headline", () => {

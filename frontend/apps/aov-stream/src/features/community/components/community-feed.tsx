@@ -1,11 +1,9 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { CommunityProfile, PageCard, PageRole, PostKind } from "@aov/community-contracts"
-import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useCommunitySession } from "../../../lib/stream-auth"
-import { dayOpenings } from "../model/post-form"
 import { PostCard } from "./community-post"
 import { PostComposer } from "./post-composer"
 import { PinnedPost } from "./pinned-post"
@@ -57,7 +55,6 @@ export function CommunityFeed({
 }) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
-  const zone = useUserTimeZone()
   const page = usePageCard(pageId)
   const personal = !manage && session.status === "authenticated"
   const posts = useInfiniteQuery({
@@ -74,7 +71,6 @@ export function CommunityFeed({
   const items = (posts.data?.pages.flatMap((part) => part.items) || []).filter(
     (post) => !kind || (post.kind || "TEXT") === kind,
   )
-  const openings = dayOpenings(items, zone)
   return (
     <div className="cp-feed">
       {composer && session.status === "authenticated" && (
@@ -107,7 +103,7 @@ export function CommunityFeed({
             post.pinned ? (
               <PinnedPost key={post.id} post={post} role={role} page={page} />
             ) : (
-              <PostCard key={post.id} post={post} role={role} page={page} journal opensDay={openings.has(post.id)} />
+              <PostCard key={post.id} post={post} role={role} page={page} onPage />
             ),
           )}
         </div>

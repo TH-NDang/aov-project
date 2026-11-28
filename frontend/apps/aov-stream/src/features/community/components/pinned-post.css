@@ -50,3 +50,11 @@
   font-size: 13px;
   line-height: 18px;
 }
+.ps-pin-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-accent-strong);
+  font-weight: 600;
+  vertical-align: -2px;
+}

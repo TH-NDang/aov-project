@@ -1,19 +1,17 @@
 /*
- * Posts. Beside the words a margin keeps who posted (a feed of several pages) or which day (a page's own journal), so
- * the words and pictures take one column from top to bottom. The list measures itself: where it is narrow the margin
- * becomes the first line of the post.
+ * Posts, read from the top: who wrote it and when (post-head.css), the headline, the words, then the video or the
+ * pictures. Each post takes the width of its list; a line parts it from the next.
  */
 .ps-list {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  container: post-list / inline-size;
 }
 .ps-post {
   display: grid;
   min-width: 0;
   gap: 14px;
-  padding: 24px 0;
+  padding: 22px 0;
   border-top: 1px solid var(--hub-border);
 }
 .ps-list > .ps-post:first-child {
@@ -23,13 +21,6 @@
 .ps-skeleton {
   height: 220px;
   margin: 16px 0;
-}
-.ps-margin {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
 }
 .ps-main {
   display: grid;
@@ -43,98 +34,6 @@
 }
 .ps-main > :is(.ps-news, .ps-actions) {
   width: 100%;
-}
-
-/* ---------- The margin ---------- */
-.ps-author {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: 12px;
-}
-.ps-author-mark {
-  flex: none;
-}
-.ps-author-text {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-  gap: 1px;
-}
-.ps-author-text > strong {
-  color: var(--hub-text);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 20px;
-  overflow-wrap: anywhere;
-}
-.ps-author-text > strong > a:hover {
-  color: var(--hub-accent-strong);
-}
-.ps-author-text > span {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
-.ps-day {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
-.ps-day > p {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin: 0;
-}
-.ps-day b {
-  color: var(--hub-text);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 26px;
-  font-variant-numeric: tabular-nums;
-}
-.ps-day > p > span {
-  color: var(--hub-text-soft);
-  font-size: 14px;
-  font-weight: 600;
-}
-.ps-day small {
-  margin-left: 5px;
-  color: var(--hub-muted);
-  font-size: 13px;
-  font-weight: 400;
-}
-.ps-pinned {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--hub-accent-strong);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-}
-.ps-member {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
-.ps-member > strong {
-  color: var(--hub-text);
-  font-size: 15px;
-  font-weight: 700;
 }
 
 /* ---------- The words ---------- */
@@ -254,49 +153,6 @@
   }
 }
 
-/* ---------- Where the list has room: the margin beside the words, following them down a long post ---------- */
-@container post-list (min-width: 680px) {
-  .ps-post {
-    grid-template-columns: 152px minmax(0, 1fr);
-    gap: 32px;
-    padding: 36px 0;
-  }
-  .ps-margin {
-    position: sticky;
-    top: calc(var(--hub-stack) + 20px);
-    display: grid;
-    align-self: start;
-    gap: 10px;
-  }
-  .ps-author {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .ps-author-text {
-    width: 100%;
-    flex: none;
-  }
-  .ps-author-text > span {
-    flex-direction: column;
-  }
-  .ps-day {
-    display: grid;
-    justify-items: start;
-    gap: 4px;
-  }
-  .ps-day > p {
-    display: grid;
-    gap: 0;
-  }
-  .ps-day b {
-    font-size: 44px;
-    line-height: 46px;
-    letter-spacing: -0.03em;
-  }
-  .ps-day[data-same] {
-    padding-top: 3px;
-  }
-}
 @media (max-width: 899.98px) {
   .ps-title {
     font-size: 18px;
