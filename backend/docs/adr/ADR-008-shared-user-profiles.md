@@ -68,7 +68,7 @@ OTP, mã khôi phục và phiên.
 ## Cập nhật 28/11/2026 — trang thành viên trên Stream
 
 Stream có trang thành viên công khai `/members/{id}` (04 mục "Trang thành viên"). Trang này không phải hồ sơ công khai của
-module `user`: `community-service` giữ mã thành viên, tên dùng khi viết, cờ ẩn và các bài của tài khoản, vì bài và
-bình luận nằm ở đó. Không chép giới thiệu, avatar, locale hay múi giờ sang `community-service`; khi trang thành viên cần
+module `user`: `community-service` giữ mã thành viên, tên dùng khi viết, cờ ẩn, khu vực hiển thị và các bài của tài khoản,
+vì bài và bình luận nằm ở đó. Không chép giới thiệu, avatar, locale hay múi giờ sang `community-service`; khi trang thành viên cần
 avatar hoặc giới thiệu, cần một contract đọc công khai của module `user`, quyết định trong ADR riêng, thay vì
 tạo bản sao.
