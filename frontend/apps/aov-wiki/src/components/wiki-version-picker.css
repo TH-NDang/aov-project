@@ -110,11 +110,6 @@
   color: var(--aov-text);
   box-shadow: var(--aov-shadow-lg);
 }
-.wiki-version-note {
-  padding: 6px 10px 8px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
 .wiki-version-season + .wiki-version-season {
   margin-top: 6px;
   border-top: 1px solid var(--aov-line);

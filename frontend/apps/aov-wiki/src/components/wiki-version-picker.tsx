@@ -151,12 +151,6 @@ export function WikiVersionPicker({
             {...hover}
             drawerTitle={text("Xem dữ liệu theo phiên bản", "Read the data of a version")}
           >
-            <p className="wiki-version-note">
-              {text(
-                "Chỉ liệt kê các phiên bản có thay đổi ở trang này.",
-                "Only versions that changed this page are listed.",
-              )}
-            </p>
             {seasons.map((season) => (
               <div key={season.id} className="wiki-version-season" role="group" aria-label={season.displayName}>
                 <div className="wiki-version-season-name" aria-hidden="true">
