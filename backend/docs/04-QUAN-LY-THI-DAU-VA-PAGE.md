@@ -341,9 +341,9 @@ nhận đăng nhập bằng tài khoản của chính họ và nhận mã qua /m
 có owner, mã bàn giao không dùng được nữa.
 
 OWNER/EDITOR được viết thay page và sửa trình bày. OWNER/MODERATOR ẩn/khôi phục bài, ẩn bình luận.
-Người thường viết bằng danh tính cá nhân, theo dõi, bình luận, báo cáo. Không đổi danh tính tác giả khi
-sửa bài. Tác giả sửa bài cá nhân, người có quyền viết page sửa bài page. Bài đã kiểm duyệt không được
-tự xuất bản lại. Bản nháp cá nhân không hiển thị cho người khác. Thông báo nội bộ cho bài page mới,
+Bài trên page luôn là bài của page. Người thường theo dõi, bình luận, báo cáo, và đăng bài của chính mình (mục "Bài của
+thành viên"). Không đổi danh tính tác giả khi sửa bài. Người có quyền viết page sửa bài page. Bài đã kiểm duyệt không
+được tự xuất bản lại. Thông báo nội bộ cho bài page mới,
 bình luận, xử lý yêu cầu và thay đổi quyền; không gửi email. Quyền page không cấp quyền quản trị giải.
 
 Nội dung thông báo (18/11/2026): backend không lưu câu chữ của thông báo. Mỗi thông báo lưu `kind` và `parameters`;
@@ -1121,6 +1121,20 @@ khác thì thay cái cũ, bỏ thích thì xóa.
   bình luận.
 - `likes` vẫn là tổng số biểu cảm và `liked` là người xem đã thả biểu cảm nào chưa, nên ứng dụng cũ vẫn đọc được.
 
+## Bài của thành viên (29/11/2026)
+
+Bài của thành viên đứng riêng, không thuộc page nào: thành viên đăng ở bảng tin hoặc trang thành viên của mình, bài hiện ở
+trang thành viên và bảng tin chung, không hiện trong danh sách bài của page. Bài trên page chỉ là bài page viết với tư
+cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
+
+- Chỉ người viết sửa bài của mình. Bản nháp chỉ người viết thấy, ở trang thành viên của chính họ.
+- Bài thành viên không có người kiểm duyệt page. Báo cáo bài hoặc bình luận dưới bài đi vào hàng chờ của quản trị viên
+  (`pageId` null); quản trị viên xử lý kèm ẩn thì bài hoặc bình luận bị ẩn, người viết không đăng lại được.
+- Không bình luận với tư cách page dưới bài thành viên, không ghim bài thành viên.
+- Bảng tin "Đang theo dõi" chỉ gồm bài của page đang theo dõi; bài thành viên nằm ở bảng tin chung.
+- Bài của tuyển thủ: page PLAYER đăng bài thì thẻ page kèm `team` {id,code,name,logoUrl}, đội công khai có tuyển thủ trong
+  đội hình chính hoặc dự bị lúc đọc. Stream hiện logo đội cạnh tên tuyển thủ. Bài của đội là bài của page TEAM như mọi page.
+
 ## Trang thành viên (28/11/2026)
 
 Tên và ảnh người viết bài hoặc bình luận trên Stream bấm được: bài và bình luận đăng thay mặt page mở page đó, của
@@ -1257,6 +1271,10 @@ source_language, title, body, images jsonb, model, input_tokens, output_tokens, 
 created_at), unique(post_id, locale); bảng `community.translation_usage` (month là ngày đầu tháng UTC, calls,
 input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời gọi Claude API. Không đổi dữ liệu.
 
+V035 phục vụ "Bài của thành viên": `community.post.page_id` cho phép null, bài thành viên cũ bỏ page và bỏ ghim, CHECK
+bài có page khi và chỉ khi viết với tư cách page, index (actor, created_at DESC) cho bài thành viên;
+`community.report.page_id` cho phép null.
+
 V034 thêm `community.member.region` varchar(2), null khi chưa chọn, CHECK hai chữ hoa. Không đổi dữ liệu.
 
 V033 phục vụ "Biểu cảm": cột `reaction` varchar(16) NOT NULL mặc định `LIKE` cho `community.post_like` và
@@ -1334,18 +1352,20 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/invitations; /me/invitations/accept | {role} trả token; {token} nhận lời mời hoặc mã bàn giao |
 | POST /me/pages/{id}/members/{memberId}/revoke hoặc /transfer | Thu hồi / chuyển owner |
 | GET /pages/{id}/posts?kind=, /me/pages/{id}/posts, /me/pages/{id}/feed | Công khai (bài ghim đứng đầu) / quản lý / công khai cùng nháp của chính mình |
-| GET /posts?kind=&q=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai, mỗi mục {post,page}; `liked` luôn false |
+| GET /posts?kind=&q=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false |
 | GET /me/feed?following=&kind=&page=&size= | Bảng tin của người xem, cùng dạng {post,page}; `following=true` chỉ lấy page đang theo dõi |
 | POST /me/pages/{id}/posts/{postId}/pin | {pinned}; ghim/bỏ ghim bài đã đăng với tư cách page |
 | PUT /me/pages/{id}/live; POST /me/pages/{id}/live/end | {url,title} bật hoặc cập nhật trực tiếp / tắt |
 | PUT /admin/pages/{id}/live; POST /admin/pages/{id}/live/end | Như trên cho người có tournament:write |
 | GET /live?page=&size= | Page công khai đang phát trực tiếp, mỗi mục là hồ sơ công khai có `live` |
 | GET /me/follows?page=&size=; GET /me/suggestions?page=&size= | Page đang theo dõi (theo tên) / gợi ý page để theo dõi |
-| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish} |
+| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish}; `asPage` phải là true |
+| POST /me/posts; PUT /me/posts/{id} | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish}; bài không có `pageId`. Chỉ người viết sửa |
+| POST /me/posts/{id}/reports | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
 | POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |
 | GET /members/{id} | Trang thành viên {id,name,region,activeSince,posts,comments}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId` và `authorRegion`: mã và khu vực của thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
-| GET /members/{id}/posts?page=&size=; GET /me/members/{id}/posts | Bài đã đăng của thành viên trên page công khai, không gồm bài đăng thay mặt page, dạng {post,page}; `liked` luôn false ở danh sách công khai |
+| GET /members/{id}/posts?page=&size=; GET /me/members/{id}/posts | Bài của chính thành viên, dạng {post,page} với `page` null; `liked` luôn false ở danh sách công khai. Thành viên xem trang của mình thì thấy cả bản nháp |
 | GET /me/member; PUT /me/member | {id,hidden,region} của chính mình, `id` null khi chưa viết gì; PUT {hidden,region} đặt lại cả hai (`region` null là bỏ trống), tạo mã nếu chưa có. Mã khu vực không phải quốc gia ISO thì 422 |
 | POST /me/posts/{id}/like | {liked,reaction?}; `reaction` mặc định `LIKE`, gửi loại khác thì thay biểu cảm cũ; trả {liked,likes,reaction,reactions}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị), `reaction` của người xem và `reactions` như bình luận |
 | POST /me/pages/{id}/follow | {following} |
