@@ -163,8 +163,9 @@
   /*
    * With a row to itself, the parts of a long explanation stand side by side: the rule, its example, its note. A part
    * is never narrower than an example table needs to keep each level on one line; what does not fit moves down.
+   * Running text is never laid out this way: each word run and each reference in it would become a column.
    */
-  .wiki-terms-list > li[data-wide] [data-slot="entity-rich-text"] {
+  .wiki-terms-list > li[data-wide][data-parts] [data-slot="entity-rich-text"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     align-items: start;
