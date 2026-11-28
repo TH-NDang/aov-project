@@ -80,6 +80,14 @@
   color: var(--aov-wiki-text-muted);
   cursor: pointer;
 }
+/* Under the pointer a layer brightens, on or off. */
+.wiki-map-layer:hover {
+  border-color: var(--aov-wiki-text-muted);
+  color: var(--aov-wiki-text);
+}
+.wiki-map-layer[aria-pressed="true"]:hover {
+  border-color: var(--aov-wiki-gold-bright);
+}
 .wiki-map-layer[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
   background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--aov-wiki-panel-deep));

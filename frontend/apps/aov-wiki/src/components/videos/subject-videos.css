@@ -413,7 +413,8 @@
   cursor: pointer;
 }
 .wiki-hero-video-button:hover {
-  background: var(--aov-raised);
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-accent-strong);
 }
 .wiki-hero-video-button svg {
   fill: currentColor;

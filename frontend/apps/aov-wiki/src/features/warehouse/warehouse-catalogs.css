@@ -532,6 +532,10 @@
   height: 36px;
   margin-block: -8px;
 }
+.wiki-item-board button[data-item-region-help]:hover {
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-text);
+}
 /* Finished items of the middle column: a rule and a label instead of a frame around cards. */
 .wiki-item-board .shop-viewport section > section {
   border-top: 1px solid var(--aov-line);

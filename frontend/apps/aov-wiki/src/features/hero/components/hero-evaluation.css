@@ -87,8 +87,8 @@
   text-decoration: none;
 }
 a.wiki-evaluation-hero:hover {
-  border-color: var(--aov-accent);
-  background: var(--aov-raised);
+  border-color: color-mix(in srgb, var(--aov-text) 40%, var(--aov-line));
+  background: var(--aov-wiki-panel-high);
 }
 a.wiki-evaluation-hero:focus-visible {
   outline: 2px solid var(--aov-accent);
@@ -266,6 +266,11 @@ a.wiki-evaluation-hero:focus-visible {
   content: "";
   position: absolute;
   inset: -2px 0;
+}
+.wiki-evaluation-same > summary:hover {
+  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .wiki-evaluation-same > summary:focus-visible {
   outline: 2px solid var(--aov-accent);

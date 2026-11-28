@@ -87,8 +87,10 @@
   text-decoration: none;
   transition: background 150ms;
 }
+/* Under the pointer the row steps up two shades and takes a light edge. */
 .wiki-updates-row:hover {
-  background: var(--aov-raised);
+  background: var(--aov-wiki-panel-high);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-text) 18%, transparent);
 }
 /* The day large and the year under it small, level with the name; the patch in force has its day in the text colour. */
 .wiki-updates-when {
@@ -213,8 +215,8 @@
   box-shadow: 0 0 0 2px var(--aov-surface);
 }
 .wiki-updates-row:hover .wiki-updates-face-pip {
-  background: var(--aov-raised);
-  box-shadow: 0 0 0 2px var(--aov-raised);
+  background: var(--aov-wiki-panel-high);
+  box-shadow: 0 0 0 2px var(--aov-wiki-panel-high);
 }
 .wiki-updates-more {
   font: var(--wiki-type-meta);

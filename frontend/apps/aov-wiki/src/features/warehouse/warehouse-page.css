@@ -1,15 +1,16 @@
 /* The armory: search and filters, then the catalog at full width. An open entry stands in a panel beside it. */
 .wiki-warehouse-page {
-  /* One look for every entry that opens: a fine edge, a surface lit a little from above, and on hover a gold edge and
-     glow, without moving. */
+  /* One look for every entry that opens: a fine edge and a surface lit a little from above; on hover the panel steps
+     up two shades and the edge turns light grey, without moving, so the change reads at a glance. */
   --wiki-entry-line: color-mix(in srgb, var(--aov-line) 80%, transparent);
   --wiki-entry-bg: linear-gradient(
     180deg,
     color-mix(in srgb, var(--aov-raised) 70%, var(--aov-surface)),
     var(--aov-surface) 70%
   );
-  --wiki-entry-hover-line: color-mix(in srgb, var(--aov-accent) 50%, var(--aov-line));
-  --wiki-entry-glow: 0 14px 28px -18px color-mix(in srgb, var(--aov-accent) 75%, transparent);
+  --wiki-entry-hover-line: color-mix(in srgb, var(--aov-text) 32%, var(--aov-line));
+  --wiki-entry-hover-bg: var(--aov-wiki-panel-high);
+  --wiki-entry-glow: 0 12px 26px -18px rgb(0 0 0 / 70%);
   --wiki-entry-transition:
     background 160ms, border-color 160ms, box-shadow 160ms, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
   color: var(--aov-text);
@@ -756,6 +757,10 @@
   justify-self: start;
   min-height: 36px;
   color: var(--aov-accent);
+}
+.wiki-warehouse-detail-body > section > button:hover {
+  color: var(--aov-accent-strong);
+  text-decoration-thickness: 2px;
 }
 /* The last line of a list of facts draws no rule; the space before the next section separates them. */
 .wiki-warehouse-detail-body dl > div:last-child {

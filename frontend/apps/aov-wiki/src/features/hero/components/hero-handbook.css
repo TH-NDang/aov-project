@@ -212,6 +212,10 @@
 .wiki-hero-stage-info .wiki-hero-video-button {
   color: var(--aov-accent);
 }
+.wiki-hero-stage-info .wiki-hero-video-button:hover {
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-accent-strong);
+}
 .wiki-hero-stage-info > .wiki-handbook-profile {
   max-width: 680px;
   margin-top: 20px;

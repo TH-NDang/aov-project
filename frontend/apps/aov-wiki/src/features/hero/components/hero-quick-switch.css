@@ -25,6 +25,11 @@
     background 160ms,
     border-color 160ms;
 }
+/* Under the pointer the disc lights up and its ring brightens. */
+.wiki-hero-switch-trigger:hover::before {
+  border-color: color-mix(in srgb, var(--hero-accent, var(--aov-accent)) 75%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 14%, transparent);
+}
 /* The trigger where the name is not on screen: the hero's picture and name, then the switch mark. */
 .wiki-hero-switch-named {
   display: inline-flex;

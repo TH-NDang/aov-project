@@ -122,6 +122,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.wiki-term-items:hover {
+  color: var(--aov-accent-strong);
+  text-decoration-thickness: 2px;
+}
 .wiki-term-items::after {
   content: "→";
   text-decoration: none;
