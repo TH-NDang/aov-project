@@ -5,10 +5,12 @@ import com.wikiaov.community.community.internal.application.PageViews.Live;
 import com.wikiaov.community.community.internal.application.PageViews.PageCard;
 import com.wikiaov.community.community.internal.application.PageViews.Profile;
 import com.wikiaov.community.community.internal.application.PageViews.TeamAffiliation;
+import com.wikiaov.community.community.internal.application.PageViews.TeamBadge;
 import com.wikiaov.community.community.internal.domain.PageAuditAction;
 import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.domain.PageContent.Kind;
 import com.wikiaov.community.community.internal.domain.PageContent.Role;
+import com.wikiaov.community.community.internal.domain.PageContent.Standing;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.membership.persistence.PageMemberRepository;
 import com.wikiaov.community.community.internal.pages.persistence.PageAuditRepository;
@@ -211,10 +213,26 @@ public class PageProfiles {
         var cards = new HashMap<UUID, PageCard>();
         for (var row : rows) {
             var content = row.getPublishedContent().present(row.getPresentation());
+            var team = row.getKind() == Kind.PLAYER ? currentTeam(row.getId()) : null;
             cards.put(row.getId(), new PageCard(row.getId(), row.getCode(), row.getKind(), content.name(),
-                    content.avatarUrl(), represented.contains(row.getId())));
+                    content.avatarUrl(), represented.contains(row.getId()), team));
         }
         return cards;
+    }
+
+    /** The published team whose roster has the player in its lineup or on its bench now, if any. */
+    private @Nullable TeamBadge currentTeam(UUID playerId) {
+        for (var team : pages.teamsForMember(Kind.TEAM.name(), playerId.toString(), true)) {
+            var content = team.getPublishedContent().present(team.getPresentation());
+            boolean plays = content.roster().stream().anyMatch(member -> playerId.equals(member.pageId())
+                    && (member.standing() == null
+                            ? member.endsOn() == null
+                            : member.standing() == Standing.ACTIVE || member.standing() == Standing.SUBSTITUTE));
+            if (plays) {
+                return new TeamBadge(team.getId(), team.getCode(), content.name(), content.avatarUrl());
+            }
+        }
+        return null;
     }
 
     @Transactional(readOnly = true)

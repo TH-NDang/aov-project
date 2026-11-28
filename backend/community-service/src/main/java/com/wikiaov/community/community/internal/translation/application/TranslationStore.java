@@ -49,11 +49,13 @@ class TranslationStore {
     ) {
     }
 
-    /** A published post on a page the public can read; the same rule as its comments. */
+    /** A published post on a page the public can read, or a member's; the same rule as its comments. */
     @Transactional(readOnly = true)
     public Post published(UUID id) {
         var post = posts.findById(id).orElseThrow(PageAccess::missing);
-        access.social(post.getPageId());
+        if (post.getPageId() != null) {
+            access.social(post.getPageId());
+        }
         if (post.getStatus() != PostStatus.PUBLISHED) {
             throw PageAccess.missing();
         }

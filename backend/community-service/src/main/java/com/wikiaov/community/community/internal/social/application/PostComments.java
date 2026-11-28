@@ -76,9 +76,15 @@ public class PostComments {
         PageChecks.text(body, PageRules.MAX_MESSAGE, true);
 
         var post = publishedPost(postId);
-        access.lock(post.getPageId());
+        var pageId = post.getPageId();
+        if (asPage && pageId == null) {
+            throw PageChecks.invalid("Only a page's own post can be answered as the page.");
+        }
+        if (pageId != null) {
+            access.lock(pageId);
+        }
         if (asPage) {
-            access.require(post.getPageId(), actor, Role.OWNER, Role.EDITOR, Role.MODERATOR);
+            access.require(pageId, actor, Role.OWNER, Role.EDITOR, Role.MODERATOR);
         }
         if (parentId != null) {
             var parent = visible(parentId);
@@ -97,15 +103,17 @@ public class PostComments {
         row.setBody(body.strip());
         row.setAsPage(asPage);
         row.setCreatedAt(Instant.now());
-        row.setAuthorName(asPage ? access.social(post.getPageId()).getPublishedContent().name() : actor.name());
+        row.setAuthorName(asPage ? access.social(pageId).getPublishedContent().name() : actor.name());
         comments.saveAndFlush(row);
         if (!asPage) {
             members.enlist(actor);
         }
         if (!post.getActor().equals(actor.key())) {
-            notifications.send(post.getActor(), post.getPageId(), NotificationKind.POST_COMMENTED);
+            notifications.send(post.getActor(), pageId, NotificationKind.POST_COMMENTED);
         }
-        access.audit(post.getPageId(), actor, PageAuditAction.PAGE_COMMENT_ADDED);
+        if (pageId != null) {
+            access.audit(pageId, actor, PageAuditAction.PAGE_COMMENT_ADDED);
+        }
 
         return view(row, actor, ReactionTally.empty(), asPage ? null : members.author(actor.key()));
     }
@@ -141,7 +149,9 @@ public class PostComments {
 
     private CommunityPost publishedPost(UUID id) {
         var post = posts.findById(id).orElseThrow(PageAccess::missing);
-        access.social(post.getPageId());
+        if (post.getPageId() != null) {
+            access.social(post.getPageId());
+        }
         if (post.getStatus() != PostStatus.PUBLISHED) {
             throw PageAccess.missing();
         }

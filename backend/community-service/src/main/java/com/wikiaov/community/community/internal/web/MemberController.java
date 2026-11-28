@@ -2,9 +2,11 @@ package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
+import com.wikiaov.community.community.internal.application.PageViews.Post;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
+import com.wikiaov.community.community.internal.domain.PostContent;
 import com.wikiaov.community.community.internal.social.application.CommunityMembers;
-import com.wikiaov.community.community.internal.social.application.PageCommunity;
+import com.wikiaov.community.community.internal.social.application.MemberPosts;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.platform.QueryParameters;
@@ -13,6 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,13 +24,35 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class MemberController implements MemberApi {
     private final CommunityMembers members;
-    private final PageCommunity social;
+    private final MemberPosts posts;
     private final HttpServletRequest request;
 
-    MemberController(CommunityMembers members, PageCommunity social, HttpServletRequest request) {
+    MemberController(CommunityMembers members, MemberPosts posts, HttpServletRequest request) {
         this.members = members;
-        this.social = social;
+        this.posts = posts;
         this.request = request;
+    }
+
+    @Override
+    @PostMapping(path = ApiPaths.ROOT + "/me/posts", version = "1")
+    public Post writePost(@RequestBody OwnPost body) {
+        return posts.write(null, null, content(body), body.publish());
+    }
+
+    @Override
+    @PutMapping(path = ApiPaths.ROOT + "/me/posts/{id}", version = "1")
+    public Post updatePost(@PathVariable UUID id, @RequestBody OwnPost body) {
+        return posts.write(id, body.version(), content(body), body.publish());
+    }
+
+    @Override
+    @PostMapping(path = ApiPaths.ROOT + "/me/posts/{id}/reports", version = "1")
+    public void reportPost(@PathVariable UUID id, @RequestBody OwnPostReport body) {
+        posts.report(id, body.commentId(), body.reason());
+    }
+
+    private static PostContent content(OwnPost body) {
+        return new PostContent(body.kind(), body.title(), body.body(), body.videoUrl(), body.imageUrls());
     }
 
     @Override
@@ -42,7 +67,7 @@ class MemberController implements MemberApi {
     public PageSlice<FeedPost> posts(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         QueryParameters.requireOnly(request, Set.of("page", "size"));
-        return social.memberPosts(id, page, size, false);
+        return posts.list(id, page, size, false);
     }
 
     @Override
@@ -50,7 +75,7 @@ class MemberController implements MemberApi {
     public PageSlice<FeedPost> myPosts(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         QueryParameters.requireOnly(request, Set.of("page", "size"));
-        return social.memberPosts(id, page, size, true);
+        return posts.list(id, page, size, true);
     }
 
     @Override

@@ -89,14 +89,15 @@ public final class PageViews {
     }
 
     /**
-     * A post. {@code authorId} opens the writer's member page: null when the post speaks for the page or the writer
+     * A post. {@code pageId} is the page it speaks for, null for a member's own post. {@code authorId} opens the
+     * writer's member page: null when the post speaks for the page or the writer
      * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
      * {@code reaction} is the reader's own, null for anonymous lists.
      */
     public record Post(
             UUID id,
             long version,
-            UUID pageId,
+            @Nullable UUID pageId,
             String authorName,
             boolean asPage,
             String body,
@@ -118,20 +119,34 @@ public final class PageViews {
     ) {
     }
 
-    /** The published page a feed post belongs to; the avatar follows the representative's presentation. */
+    /**
+     * The published page a feed post belongs to; the avatar follows the representative's presentation. A player's card
+     * carries the team they play for now.
+     */
     public record PageCard(
             UUID id,
             String code,
             PageContent.Kind kind,
             String name,
             String avatarUrl,
-            boolean represented
+            boolean represented,
+            @Nullable TeamBadge team
     ) {
     }
 
+    /** A team as a player's posts show it: its name and logo beside the player's. */
+    public record TeamBadge(
+            UUID id,
+            String code,
+            String name,
+            @Nullable String logoUrl
+    ) {
+    }
+
+    /** A feed item: the post and the page it speaks for, which a member's own post has none of. */
     public record FeedPost(
             Post post,
-            PageCard page
+            @Nullable PageCard page
     ) {
     }
 
@@ -209,9 +224,10 @@ public final class PageViews {
     ) {
     }
 
+    /** A report waiting for review; {@code pageId} is null for one on a member's own post. */
     public record Report(
             UUID id,
-            UUID pageId,
+            @Nullable UUID pageId,
             UUID postId,
             UUID commentId,
             String reason,

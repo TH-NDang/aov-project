@@ -45,13 +45,13 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
     Page<CommunityPost> findByPageIdOrderByCreatedAtDesc(UUID pageId, Pageable pageable);
 
     /**
-     * Published posts of published pages, newest first; circuits have none. {@code follower} limits them to that
-     * account's follows, {@code kind} to one post kind and {@code pattern} (an escaped ILIKE pattern) to matching
-     * titles or text.
+     * Published posts of published pages and of members, newest first; circuits have none. {@code follower} limits
+     * them to the pages that account follows, {@code kind} to one post kind and {@code pattern} (an escaped ILIKE
+     * pattern) to matching titles or text.
      */
     @Query("""
-            select p from CommunityPost p join PageRecord g on g.id = p.pageId
-            where p.status = PUBLISHED and g.publishedContent is not null and g.kind <> CIRCUIT
+            select p from CommunityPost p left join PageRecord g on g.id = p.pageId
+            where p.status = PUBLISHED and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
               and (:follower is null or exists (
                 select 1 from PageFollow f where f.pageId = p.pageId and f.actor = :follower))
               and (:kind is null or p.kind = :kind)
@@ -61,16 +61,21 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
     Page<CommunityPost> published(@Nullable String follower, @Nullable String kind, @Nullable String pattern,
             Pageable pageable);
 
-    /** Posts an account published as itself on published pages, newest first; circuits have none. */
+    /** The posts an account published as itself, newest first. */
     @Query(value = """
-            select p from CommunityPost p join PageRecord g on g.id = p.pageId
-            where p.actor = :actor and p.asPage = false and p.status = PUBLISHED
-              and g.publishedContent is not null and g.kind <> CIRCUIT
+            select p from CommunityPost p where p.pageId is null and p.actor = :actor and p.status = PUBLISHED
             order by p.createdAt desc, p.id
             """, countQuery = """
-            select count(p) from CommunityPost p join PageRecord g on g.id = p.pageId
-            where p.actor = :actor and p.asPage = false and p.status = PUBLISHED
-              and g.publishedContent is not null and g.kind <> CIRCUIT
+            select count(p) from CommunityPost p where p.pageId is null and p.actor = :actor and p.status = PUBLISHED
             """)
     Page<CommunityPost> writtenBy(String actor, Pageable pageable);
+
+    /** The account's own posts with its drafts among them, newest first; others never see its drafts. */
+    @Query(value = """
+            select p from CommunityPost p where p.pageId is null and p.actor = :actor and p.status <> HIDDEN
+            order by p.createdAt desc, p.id
+            """, countQuery = """
+            select count(p) from CommunityPost p where p.pageId is null and p.actor = :actor and p.status <> HIDDEN
+            """)
+    Page<CommunityPost> ownPosts(String actor, Pageable pageable);
 }
