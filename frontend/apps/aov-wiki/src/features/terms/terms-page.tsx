@@ -16,14 +16,10 @@ import "./terms.css"
 import { PageSearch } from "../../components/page-search"
 import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
 import { warehousePath } from "../../lib/wiki-catalog"
+import { readsInParts, readsWide } from "./term-layout"
 
 /** A term with no picture of its own wears the glossary's mark. */
 const GlossaryMark = gameIcon("spell-book")
-
-/** An explanation this long, or one that holds a table, needs a row of its own instead of a third of one. */
-const LONG_EXPLANATION = 320
-const readsWide = (description: string) =>
-  description.includes("<exampletable>") || description.length > LONG_EXPLANATION
 
 /**
  * How the last short terms share their rows, so no term is left alone in one. `fromEnd` is 1 for the last short term.
@@ -158,6 +154,7 @@ export function TermsPage() {
                     id={`term-${entity.id}`}
                     ref={current ? target : undefined}
                     data-wide={wide ? "" : undefined}
+                    data-parts={wide && readsInParts(translation.description) ? "" : undefined}
                     data-two={share?.two}
                     data-three={share?.three}
                   >
