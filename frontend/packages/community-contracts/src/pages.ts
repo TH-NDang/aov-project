@@ -216,7 +216,20 @@ export type CommunityMember = {
   activeSince: string
   posts: number
   comments: number
+  /** Reactions the member's posts and comments received. */
+  likesReceived?: number
 }
+/** A post as a line about it: its words, who wrote it, and the page it speaks for if any. */
+export type PostBrief = {
+  id: string
+  title?: string | null
+  body: string
+  authorName: string
+  pageId?: string | null
+  pageName?: string | null
+}
+/** A comment a member wrote, with the post it is under. */
+export type MemberComment = { comment: CommunityComment; post: PostBrief }
 /** The reader's own member page; `id` is null until they write as themselves or choose whether to hide it. */
 export type MemberSettings = { id: string | null; hidden: boolean; region: string | null }
 /** What a notification tells its reader; the app words it in the reader's language. See spec 04, notifications. */
