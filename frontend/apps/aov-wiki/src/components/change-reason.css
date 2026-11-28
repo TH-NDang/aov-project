@@ -35,6 +35,8 @@
 .wiki-change-reason > blockquote > p {
   font: var(--wiki-type-body);
   color: var(--aov-text-soft);
+  /* A long reason in the notes can run over several paragraphs. */
+  white-space: pre-line;
 }
 @media (max-width: 520px) {
   .wiki-change-reason {

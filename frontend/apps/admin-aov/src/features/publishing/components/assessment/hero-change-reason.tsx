@@ -56,7 +56,10 @@ export function HeroChangeReason({
       </p>
       {change.reason && !own && (
         <p className="text-xs leading-5 text-muted-foreground">
-          Đang có lý do bằng {change.reason.locale}: <span lang={change.reason.locale}>{change.reason.text}</span>
+          Đang có lý do bằng {change.reason.locale}:{" "}
+          <span className="whitespace-pre-line" lang={change.reason.locale}>
+            {change.reason.text}
+          </span>
         </p>
       )}
       {canWrite ? (
@@ -81,7 +84,7 @@ export function HeroChangeReason({
         </>
       ) : (
         own && (
-          <blockquote className="text-sm leading-6" lang={own.locale}>
+          <blockquote className="text-sm leading-6 whitespace-pre-line" lang={own.locale}>
             {own.text}
           </blockquote>
         )
