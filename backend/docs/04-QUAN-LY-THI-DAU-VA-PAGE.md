@@ -1226,6 +1226,11 @@ source_language, title, body, images jsonb, model, input_tokens, output_tokens, 
 created_at), unique(post_id, locale); bảng `community.translation_usage` (month là ngày đầu tháng UTC, calls,
 input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời gọi Claude API. Không đổi dữ liệu.
 
+V031 phục vụ "Thích và trả lời bình luận": cột `community.comment.parent_id` (FK bình luận, null với bình luận gốc) kèm
+index một phần cho câu trả lời; bảng `community.comment_like` (id, comment_id FK bình luận, actor, created_at),
+unique(comment_id, actor). Thích dùng INSERT ... ON CONFLICT DO NOTHING như `post_like`. Bình luận cũ là bình luận gốc,
+không đổi dữ liệu.
+
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
