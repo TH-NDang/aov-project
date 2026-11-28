@@ -201,7 +201,7 @@
 }
 .wiki-mode-cta:focus-visible {
   outline: none;
-  filter: brightness(1.15) drop-shadow(0 0 6px var(--aov-wiki-gold));
+  filter: brightness(1.15) drop-shadow(0 0 6px var(--wiki-edge-bright));
 }
 .wiki-mode-feature .wiki-mode-chip {
   position: relative;
@@ -224,7 +224,7 @@
   min-width: 0;
 }
 /*
- * A poster: the art fills the card and darkens toward its foot, where the name and the length stand; a gold line grows
+ * A poster: the art fills the card and darkens toward its foot, where the name and the length stand; a light line grows
  * along the foot under the pointer.
  */
 .wiki-mode-card {
@@ -246,7 +246,7 @@
   z-index: 2;
   inset: auto 0 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--aov-wiki-gold-bright), transparent);
+  background: linear-gradient(90deg, transparent, var(--wiki-edge-bright), transparent);
   opacity: 0;
   transform: scaleX(0.2);
   transition:
@@ -331,7 +331,7 @@ a.wiki-mode-card:hover h3 {
 
 /*
  * Compact: a list of strips. The name, the length and the status sit on the left; the art fades in from the right, as
- * the game's own list of modes does. An open mode has a green edge on the left.
+ * the game's own list of modes does. An open mode has a light grey edge on the left.
  */
 .wiki-mode-list {
   display: grid;
@@ -349,7 +349,7 @@ a.wiki-mode-card:hover h3 {
   text-decoration: none;
 }
 .wiki-mode-row[data-open] {
-  box-shadow: inset 3px 0 0 var(--aov-success);
+  box-shadow: inset 3px 0 0 var(--wiki-edge);
 }
 a.wiki-mode-row:active {
   background: var(--aov-raised);
@@ -885,10 +885,10 @@ a.wiki-mode-row:active {
   transform: scale(0.88);
 }
 .wiki-mode-overview-player[data-winner] b {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent);
   color: var(--aov-on-accent);
-  box-shadow: 0 0 0 4px var(--aov-accent-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wiki-edge) 15%, transparent);
   animation: ov-glow 1.2s ease-in-out infinite alternate;
 }
 @keyframes ov-glow {
@@ -959,7 +959,7 @@ a.wiki-mode-row:active {
 }
 .wiki-mode-overview-step[data-active] {
   background: color-mix(in srgb, var(--aov-accent) 8%, var(--aov-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 70%, transparent);
 }
 /* The dashed link to the next step, flowing toward it. */
 .wiki-mode-overview-step:not(:last-child)::after {
@@ -969,7 +969,7 @@ a.wiki-mode-row:active {
   right: -16px;
   width: 16px;
   height: 2px;
-  background: linear-gradient(90deg, var(--aov-accent) 50%, transparent 0) 0 0 / 6px 2px repeat-x;
+  background: linear-gradient(90deg, var(--wiki-edge) 50%, transparent 0) 0 0 / 6px 2px repeat-x;
   animation: ov-flow 0.8s linear infinite;
 }
 @keyframes ov-flow {
@@ -1130,11 +1130,11 @@ a.wiki-mode-row:active {
   inset: -2px 0;
 }
 .wiki-mode-overview-alive button:hover {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
 }
 .wiki-mode-overview-alive button[data-on] {
   border-style: solid;
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
 }
 .wiki-mode-overview-alive b,
@@ -1287,7 +1287,7 @@ a.wiki-mode-row:active {
   gap: 14px;
   align-items: center;
   padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 4px;
   background:
     radial-gradient(80% 140% at 0% 50%, color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent), transparent 70%),
@@ -1297,7 +1297,7 @@ a.wiki-mode-row:active {
   transition: border-color 160ms ease-out;
 }
 .wiki-mode-map-link:hover {
-  border-color: var(--aov-wiki-gold-bright);
+  border-color: var(--wiki-edge-bright);
 }
 .wiki-mode-map-link span {
   display: grid;

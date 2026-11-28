@@ -50,7 +50,7 @@
 }
 /* An earlier version is a filter on the whole page, so it is marked the way a chosen filter is. */
 .wiki-version-picker[data-historical] .wiki-version-trigger {
-  border-color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-accent) 10%, transparent);
 }
 .wiki-version-value {
@@ -212,7 +212,7 @@
     background 160ms;
 }
 .wiki-version-picker[data-appearance="pill"]:has(.wiki-version-trigger:is(:hover, [data-state="open"])) {
-  border-color: color-mix(in srgb, var(--aov-accent) 55%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 55%, transparent);
   background: color-mix(in srgb, var(--aov-bg) 78%, transparent);
 }
 .wiki-version-picker[data-appearance="pill"] .wiki-version-trigger {
@@ -228,7 +228,7 @@
 }
 /* An earlier version is a filter on the whole page: the capsule takes the gold of a chosen filter. */
 .wiki-version-picker[data-appearance="pill"][data-historical] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: color-mix(in srgb, var(--aov-accent) 14%, color-mix(in srgb, var(--aov-bg) 70%, transparent));
 }
 

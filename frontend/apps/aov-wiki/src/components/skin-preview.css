@@ -131,10 +131,10 @@
   color: var(--aov-wiki-gold-bright);
 }
 .wiki-skin-preview-close:is(:hover, :focus-visible) > .wiki-skin-preview-close-socket {
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--wiki-edge-bright) 40%, transparent));
 }
 .wiki-skin-preview-close:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
 /* The phone drawer closes by a tap above it or a drag down, and keeps the shared drawer's hidden close button. */
@@ -195,13 +195,13 @@
 }
 .wiki-skin-preview-step:is(:hover, :focus-visible) > .wiki-skin-preview-step-socket {
   opacity: 1;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--aov-wiki-gold) 65%, transparent));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--wiki-edge-bright) 40%, transparent));
 }
 .wiki-skin-preview-step:focus-visible {
   outline: none;
 }
 .wiki-skin-preview-step:focus-visible > .wiki-skin-preview-step-socket {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 /* On a phone the picture is swiped and the rail tapped; arrows would only cover the art. */
@@ -266,7 +266,7 @@
   inset: 2.5px;
 }
 .wiki-skin-thumb:focus-visible {
-  outline: 2px solid var(--aov-accent-strong);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -300,7 +300,7 @@
   display: grid;
   margin: 0;
 }
-/* Rows separated by a thin gold line that fades toward its end; the label in small gold capitals. */
+/* Rows separated by a thin grey line that fades toward its end; the label in small gold capitals. */
 .wiki-skin-preview-facts > div {
   display: grid;
   min-height: 44px;
@@ -308,7 +308,7 @@
   align-items: center;
   gap: 12px;
   border-top: 1px solid transparent;
-  border-image: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 40%, transparent), transparent) 1;
+  border-image: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 40%, transparent), transparent) 1;
   padding-block: 6px;
 }
 .wiki-skin-preview-facts > div:not(:has(dd > *)) {
@@ -337,7 +337,7 @@
   width: 56px;
   height: 30px;
   flex: none;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent));
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
 }
 .wiki-skin-preview-hero {
   display: inline-flex;

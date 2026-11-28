@@ -11,7 +11,7 @@
 }
 /* Over a hero's artwork the bar starts clear and fills in during the first 100px of scroll. */
 .wiki-header[data-variant="hero"] {
-  border-bottom-color: color-mix(in srgb, var(--aov-wiki-gold) calc(var(--header-solid, 0) * 18%), transparent);
+  border-bottom-color: color-mix(in srgb, var(--wiki-edge) calc(var(--header-solid, 0) * 18%), transparent);
   background: color-mix(in srgb, var(--aov-wiki-bar) calc(var(--header-solid, 0) * 94%), transparent);
   backdrop-filter: blur(calc(var(--header-solid, 0) * 20px)) saturate(calc(1 + var(--header-solid, 0) * 0.4));
   -webkit-backdrop-filter: blur(calc(var(--header-solid, 0) * 20px)) saturate(calc(1 + var(--header-solid, 0) * 0.4));
@@ -39,7 +39,7 @@
   display: block;
   width: 32px;
   height: 32px;
-  border: 1px solid color-mix(in srgb, var(--aov-accent) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 50%, transparent);
   border-radius: var(--aov-radius-control);
   object-fit: cover;
 }
@@ -175,7 +175,7 @@
   opacity: 0.5;
 }
 :is(.wiki-preference-options, .wiki-preference-segment) > button:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
 /* Display settings: a label on the left, its select on the right, one 36px row each. */
@@ -359,7 +359,7 @@
   background: var(--aov-raised);
 }
 .wiki-compact-cancel:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
 /* The bar centres the page title, or the wordmark where a page has none, on the screen rather than between its buttons:

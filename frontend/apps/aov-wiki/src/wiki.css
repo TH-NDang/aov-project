@@ -26,12 +26,26 @@
   --aov-accent-soft: color-mix(in srgb, var(--aov-wiki-gold) 15%, transparent);
   --aov-on-accent: var(--aov-wiki-night);
   --aov-chart: var(--aov-wiki-gold);
+  /*
+   * Every edge is grey: borders, rings, rims, rules, frames and focus rings take one of these three, and colour stays
+   * in words, marks, fills and pictures. --wiki-edge has the gold's lightness, so an edge keeps its weight; the bright
+   * one marks the chosen item and the keyboard focus, the dark one the shaded side of a frame. Game data drawn as an
+   * edge keeps its colour: the map's sides and lanes, a unit's cost and a stone's colour. The shared parts of @aov/ui
+   * take them through --warehouse-edge (the armory) and --public-edge (the account menu, compact controls and, bright,
+   * the focus ring).
+   */
+  --wiki-edge: color-mix(in srgb, var(--aov-wiki-text-soft) 75%, var(--aov-wiki-text-muted));
+  --wiki-edge-bright: var(--aov-wiki-text);
+  --wiki-edge-dark: color-mix(in srgb, var(--aov-wiki-text-muted) 50%, var(--aov-wiki-line-strong));
+  --warehouse-edge: var(--wiki-edge);
+  --public-edge: var(--wiki-edge);
+  --public-edge-bright: var(--wiki-edge-bright);
   --wiki-gutter: var(--aov-gutter);
   /* The top bar: 56px with the sections in it, 48px on the compact layout. */
   --wiki-header-height: var(--aov-topbar);
-  /* The header and the footer: the bar colour, almost opaque, over a faint gold rule. */
+  /* The header and the footer: the bar colour, almost opaque, over a faint grey rule. */
   --header-bg: color-mix(in srgb, var(--aov-wiki-bar) 94%, transparent);
-  --header-line: color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent);
+  --header-line: color-mix(in srgb, var(--wiki-edge) 18%, transparent);
   /* A faint light at the top of the page; it stays still while the page scrolls. */
   --aov-wiki-backdrop:
     radial-gradient(

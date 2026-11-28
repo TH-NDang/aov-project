@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1px solid color-mix(in srgb, var(--hero-accent, var(--aov-accent)) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 35%, transparent);
   border-radius: 50%;
   background: color-mix(in srgb, var(--aov-sunken) 40%, transparent);
   transition:
@@ -27,7 +27,7 @@
 }
 /* Under the pointer the disc lights up and its ring brightens. */
 .wiki-hero-switch-trigger:hover::before {
-  border-color: color-mix(in srgb, var(--hero-accent, var(--aov-accent)) 75%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 75%, transparent);
   background: color-mix(in srgb, var(--aov-text) 14%, transparent);
 }
 /* The trigger where the name is not on screen: the hero's picture and name, then the switch mark. */
@@ -38,7 +38,7 @@
   min-height: 36px;
   align-items: center;
   gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--hero-accent, var(--aov-accent)) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   border-radius: var(--aov-radius-pill);
   padding: 3px 10px 3px 3px;
   background: color-mix(in srgb, var(--aov-raised) 70%, transparent);
@@ -48,10 +48,10 @@
     border-color 160ms;
 }
 .wiki-hero-switch-named:hover {
-  border-color: var(--hero-accent, var(--aov-accent));
+  border-color: var(--wiki-edge);
 }
 .wiki-hero-switch-named:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-hero-switch-named > svg {
@@ -88,7 +88,7 @@
 }
 .wiki-hero-switch-trigger:hover::before,
 .wiki-hero-switch-trigger[data-state="open"]::before {
-  border-color: var(--hero-accent, var(--aov-accent));
+  border-color: var(--wiki-edge);
   background: color-mix(in srgb, var(--aov-sunken) 70%, transparent);
 }
 

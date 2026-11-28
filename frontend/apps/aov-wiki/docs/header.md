@@ -14,7 +14,7 @@
 
 ## Thanh rộng (từ 900px)
 
-- Cao 56px (`--wiki-header-height`), dính ở đầu trang, nền màu thanh gần đặc (`--header-bg`) có blur, vạch vàng mờ ở
+- Cao 56px (`--wiki-header-height`), dính ở đầu trang, nền màu thanh gần đặc (`--header-bg`) có blur, vạch xám mờ ở
   dưới (`--header-line`). Nội dung thanh nằm trong cùng cột với trang: rộng tối đa `--aov-page-max`, lề `--wiki-gutter`,
   nên logo thẳng hàng với mép nội dung.
 - Trái: logo chuột chũi 32px dẫn về trang chủ; chữ AOV WiKi kèm mũi tên mảnh (không có ô nền riêng) là nút mở menu
@@ -34,7 +34,7 @@
   mép phải với nút, cách nút 10px; mở bảng này thì bảng kia đóng; bấm ra ngoài, Escape hoặc sang trang khác thì đóng;
   tiêu điểm vào bảng khi mở và về lại nút khi đóng.
 - Ô tìm kiếm, nút thị trường và nút tài khoản cùng một kiểu: không viền, bo tròn, nền mờ `--aov-text` 6% (9% khi rê
-  chuột). Ô tìm kiếm có viền vàng khi đang gõ.
+  chuột). Ô tìm kiếm có viền xám sáng khi đang gõ.
 - Trang tướng (`variant="hero"`): thanh nằm trên ảnh tướng, trong suốt ở đầu trang; trong 100px cuộn đầu tiên nền, vạch
   dưới và độ blur tăng dần. `useScrollProgressVar` ghi `--header-solid` thẳng lên thẻ header, không cập nhật state hay
   render lại React theo mỗi lần cuộn. Trong lúc thanh còn trong, ô tìm kiếm và các nút có nền riêng để đọc được trên ảnh.
@@ -82,7 +82,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   của bố cục wide) mở tấm trượt từ phải, rộng tối đa 320px, liệt
   kê mọi mục theo bốn nhóm Sổ tay nhân vật, Kho trang bị, Lối chơi, Tham khảo (`LibraryNavigation` trong
   `src/components/library-navigation.tsx`), cùng kiểu ô với sidebar nhưng ba ô một hàng: ô phẳng vát góc, ổ lục
-  giác xám, tên, nhãn "Mới" cho mục bản đang áp dụng có đổi, như sidebar. Mục đang xem có viền và dấu vàng như sidebar; chọn một mục
+  giác xám, tên, nhãn "Mới" cho mục bản đang áp dụng có đổi, như sidebar. Mục đang xem có viền xám sáng và dấu vàng như sidebar; chọn một mục
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
   thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi phủ kính mờ dần (nền tối 58% và blur, vẫn thấy trang
@@ -192,7 +192,7 @@ Design one polished original mascot app icon for AOV Wiki. A charming curious MO
 
 Chỉnh bằng imagegen tích hợp từ phiên bản 3. File `public/images/mole-logo-v4.png`, bản 160px
 `public/images/mole-logo-v4-160.png`. Chuột chũi ló từ góc dưới trái, nhìn trực diện người dùng; giữ nền hổ phách. Trên
-thanh đầu trang logo có viền vàng mảnh và bo 6px bằng CSS.
+thanh đầu trang logo có viền xám mảnh và bo 6px bằng CSS.
 
 Prompt:
 

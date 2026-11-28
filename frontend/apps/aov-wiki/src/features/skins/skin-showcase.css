@@ -33,7 +33,7 @@
   width: 60px;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 6px;
   background: var(--aov-raised);
   box-shadow: 0 10px 20px -10px var(--aov-wiki-bar);
@@ -71,7 +71,7 @@
   color: var(--aov-accent);
 }
 .wiki-skin-cover-note:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 @keyframes wiki-skin-cover-in {

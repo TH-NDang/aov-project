@@ -76,7 +76,7 @@
     0 14px 30px -16px rgb(0 0 0 / 70%);
 }
 .wiki-home-card:has(.wiki-home-card-link:focus-visible) {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 

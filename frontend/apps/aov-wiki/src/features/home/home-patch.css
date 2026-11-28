@@ -92,7 +92,7 @@
   text-decoration: none;
 }
 .wiki-home-patch-heroes > li > a:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
   border-radius: var(--aov-radius-control);
 }
@@ -103,7 +103,7 @@
   overflow: hidden;
   border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
-  box-shadow: inset 0 -3px 0 var(--change-tone);
+  box-shadow: inset 0 -3px 0 var(--wiki-edge);
 }
 .wiki-home-patch-image {
   position: absolute;

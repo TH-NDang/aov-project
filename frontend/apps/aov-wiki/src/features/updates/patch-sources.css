@@ -33,7 +33,7 @@
   transition: border-color 140ms ease-out;
 }
 .wiki-patch-sources a:hover {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   color: var(--aov-accent-strong);
 }
 .wiki-patch-sources a > svg {

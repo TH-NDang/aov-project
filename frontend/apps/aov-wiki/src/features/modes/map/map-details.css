@@ -61,7 +61,7 @@
 .wiki-map-tags li {
   font: 600 0.75rem/1.25rem var(--wiki-font-reading);
   padding: 1px 8px;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 35%, transparent);
   border-radius: 999px;
   color: var(--aov-wiki-gold);
 }
@@ -88,7 +88,7 @@
 }
 .wiki-map-forms button[aria-pressed="true"],
 .wiki-map-switch button[aria-pressed="true"] {
-  border-color: var(--aov-wiki-gold);
+  border-color: var(--wiki-edge);
   background: linear-gradient(180deg, color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent), transparent);
   color: var(--aov-wiki-gold-bright);
 }
@@ -111,7 +111,7 @@
 }
 .wiki-map-times div {
   padding: 8px 10px;
-  border-left: 2px solid var(--aov-wiki-gold);
+  border-left: 2px solid var(--wiki-edge);
   background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 10%, transparent), transparent);
 }
 .wiki-map-times dt {
@@ -171,7 +171,7 @@
 }
 .wiki-map-found button:hover,
 .wiki-map-found a:hover {
-  border-color: var(--aov-wiki-gold);
+  border-color: var(--wiki-edge);
 }
 .wiki-map-found img,
 .wiki-map-found svg {
@@ -201,7 +201,7 @@
   flex: none;
   min-height: 32px;
   padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 3px;
   background: none;
   color: var(--aov-wiki-gold-bright);

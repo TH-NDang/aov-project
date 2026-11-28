@@ -1,8 +1,8 @@
 /*
  * Every section of the Wiki as quiet tiles: a flat dark tile with cut corners, the section's mark in a hexagonal socket
- * over its name; group titles are muted small capitals. Only the current tile takes the gold: a 1px rim, a faint gold
- * panel and a gold mark. A section the version in force changed carries a quiet blue "New" tag on its corner, a small
- * blue dot when only the sockets show. The sidebar holds two tiles to a row; the contents sheet three.
+ * over its name; group titles are muted small capitals. The current tile stands out by a light grey 1px rim, a faint
+ * gold panel and a gold mark. A section the version in force changed carries a quiet blue "New" tag on its corner, a
+ * small blue dot when only the sockets show. The sidebar holds two tiles to a row; the contents sheet three.
  */
 .wiki-library-navigation {
   --nav-tile: var(--aov-wiki-panel-deep);
@@ -78,11 +78,11 @@
   color: var(--aov-wiki-text);
 }
 .wiki-library-nav-link:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -3px;
 }
 .wiki-library-nav-link[aria-current="page"] {
-  background: color-mix(in srgb, var(--aov-wiki-gold) 55%, var(--nav-tile));
+  background: color-mix(in srgb, var(--wiki-edge) 55%, var(--nav-tile));
   color: var(--aov-wiki-text);
 }
 .wiki-library-nav-link[aria-current="page"]::before {

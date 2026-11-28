@@ -98,7 +98,7 @@
 }
 
 /*
- * Phones: edge to edge and tall, the art running up behind the clear header to the top of the screen, ending on a gold
+ * Phones: edge to edge and tall, the art running up behind the clear header to the top of the screen, ending on a grey
  * rule with a gem in its middle, as the game frames end.
  */
 .wiki-mode-banner[data-layout="compact"] {
@@ -121,8 +121,8 @@
   inset: auto 0 0;
   height: 9px;
   background:
-    linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze)) center / 7px 7px no-repeat,
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent) 30% 70%, transparent)
+    linear-gradient(135deg, var(--wiki-edge-bright), var(--wiki-edge-dark)) center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--wiki-edge) 60%, transparent) 30% 70%, transparent)
       center / 100% 1px no-repeat;
   pointer-events: none;
 }

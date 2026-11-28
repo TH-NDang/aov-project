@@ -59,7 +59,7 @@
   color: var(--aov-text);
 }
 .wiki-videos-filters button[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -327,7 +327,7 @@
 .wiki-skin-videos :is(button, a):focus-visible,
 .wiki-video-theater :is(button, a, input):focus-visible,
 .wiki-hero-video-button:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 
@@ -378,7 +378,7 @@
 .wiki-skin-videos li > button[aria-pressed="true"],
 .wiki-video-theater-list li > button[aria-current="true"] {
   background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
 }
 /* Muted text is too faint on the tint of the chosen entry. */
 .wiki-skin-videos li > button[aria-pressed="true"] .wiki-video-meta,

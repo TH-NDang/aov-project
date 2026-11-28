@@ -70,7 +70,7 @@
 }
 /* The term a link opened: outlined and tinted like the ability chosen on a hero's page. */
 .wiki-term[aria-current="true"] {
-  outline: 1px solid color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent);
   outline-offset: -1px;
   background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface));
 }

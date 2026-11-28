@@ -90,7 +90,7 @@
 }
 /* Comes after the sizes, which set a border and a background of their own. */
 .wiki-search:focus-within {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-sunken);
 }
 
@@ -154,7 +154,7 @@
 }
 .wiki-search-panel ul a[aria-selected="true"] {
   background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
-  box-shadow: inset 2px 0 var(--aov-accent);
+  box-shadow: inset 2px 0 var(--wiki-edge);
 }
 .wiki-search-art {
   width: 32px;
@@ -209,5 +209,5 @@
 .wiki-search-more a:hover,
 .wiki-search-more a[aria-selected="true"] {
   background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 50%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
 }

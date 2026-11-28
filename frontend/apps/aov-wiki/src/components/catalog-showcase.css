@@ -128,7 +128,7 @@
   margin-bottom: 2px;
 }
 .wiki-catalog-showcase-count {
-  border: 1px solid color-mix(in srgb, var(--aov-accent) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 35%, transparent);
   border-radius: var(--aov-radius-pill);
   padding: 0 10px;
   background: var(--aov-accent-soft);

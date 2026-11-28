@@ -91,7 +91,7 @@ a.wiki-evaluation-hero:hover {
   background: var(--aov-wiki-panel-high);
 }
 a.wiki-evaluation-hero:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-evaluation-hero img,
@@ -195,7 +195,7 @@ a.wiki-evaluation-hero:focus-visible {
   background: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-raised));
 }
 .wiki-evaluation-skills button:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-evaluation-skill-icon {
@@ -273,7 +273,7 @@ a.wiki-evaluation-hero:focus-visible {
   text-underline-offset: 3px;
 }
 .wiki-evaluation-same > summary:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-evaluation-same > div {

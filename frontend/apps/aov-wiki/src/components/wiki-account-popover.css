@@ -16,7 +16,7 @@
   background: color-mix(in srgb, var(--aov-text) 9%, transparent);
 }
 .wiki-account-trigger:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-account-avatar {
@@ -104,7 +104,7 @@
 }
 .wiki-account-rows > :is(a, button):focus-visible,
 .wiki-account-signin:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
 .wiki-account-signin {

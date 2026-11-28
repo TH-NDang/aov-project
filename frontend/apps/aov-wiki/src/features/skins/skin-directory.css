@@ -64,7 +64,7 @@
   color: var(--aov-text);
 }
 .wiki-skin-filter[data-active] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -84,7 +84,7 @@
   font: 400 0.875rem/1.25rem var(--wiki-font-reading);
 }
 .wiki-skin-select[data-slot="select-trigger"]:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-skin-select[data-slot="select-trigger"] > svg {
@@ -101,7 +101,7 @@
   width: 32px;
   flex: none;
   place-items: center;
-  border-left: 1px solid color-mix(in srgb, var(--aov-accent) 40%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   border-radius: 0 5px 5px 0;
 }
 .wiki-skin-filter-clear:hover {
@@ -188,7 +188,7 @@
   color: var(--aov-text);
 }
 .wiki-skin-sort[data-active] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -278,7 +278,7 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--aov-accent);
+  border: 1px solid var(--wiki-edge);
   border-radius: var(--aov-radius-pill);
   padding: 0 10px 0 4px;
   background: var(--aov-accent-soft);
@@ -348,7 +348,7 @@
   text-align: left;
 }
 .wiki-skin-sheet-choices > button[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -454,7 +454,7 @@
 }
 .wiki-skin-card:focus-visible,
 .wiki-skin-more:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 /* The name is read on a scrim over the foot of the picture. */

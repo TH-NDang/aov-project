@@ -81,7 +81,7 @@
   border-color: var(--aov-text-soft);
 }
 .wiki-hero-nav-list a:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
   color: var(--aov-text);
 }
@@ -148,10 +148,10 @@
   }
 }
 .wiki-hero-nav-fab:hover {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
 }
 .wiki-hero-nav-fab:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 3px;
 }
 

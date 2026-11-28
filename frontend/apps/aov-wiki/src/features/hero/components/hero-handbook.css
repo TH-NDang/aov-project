@@ -308,7 +308,7 @@
     transform 200ms ease-out;
 }
 .wiki-skill-options button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface));
 }
 @media (hover: hover) {
@@ -427,13 +427,13 @@
 .wiki-fact-icon {
   flex: none;
 }
-/* The game's advice on playing the hero: a small gold label over the text, held by a thin gold rule. */
+/* The game's advice on playing the hero: a small gold label over the text, held by a thin grey rule. */
 .wiki-hero-tip {
   display: grid;
   justify-items: start;
   gap: 4px;
   padding-left: 12px;
-  border-left: 2px solid color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
 }
 .wiki-hero-tip-label {
   font: var(--wiki-type-meta);
@@ -725,7 +725,7 @@ button.wiki-handbook-action svg:first-child {
   border-radius: var(--aov-radius-card);
   padding: 16px 20px 16px 23px;
   background: var(--aov-surface);
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--change-tone) 60%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--wiki-edge) 60%, transparent);
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
 .wiki-version-changes[data-tone="up"] {

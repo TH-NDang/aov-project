@@ -13,8 +13,8 @@
   bị, Lối chơi, Tham khảo. Sidebar không có khung vàng (chủ dự án, 29/11/2026): tên nhóm là chữ hoa nhỏ màu chữ mờ, mỗi
   mục là một ô phẳng vát góc trên nền tối, hai ô một hàng, dấu mục màu xám trong ổ lục giác xám phía trên tên (tên dài
   xuống hai dòng); Trang chủ là một ô rộng, ổ bên cạnh tên. Không có số mục. Rê chuột thì ô và ổ sáng lên một bậc; chỉ mục
-  đang ở có màu vàng: viền 1px vàng, nền vàng rất nhạt và dấu vàng (`aria-current="page"`), không phát sáng, không nhích
-  lên; ở chế độ tương phản cao của Windows mục đang ở có viền màu chữ của hệ thống; focus bằng bàn phím có viền vàng. Chỉ mục
+  đang ở nổi lên: viền 1px xám sáng, nền vàng rất nhạt và dấu vàng (`aria-current="page"`), không phát sáng, không nhích
+  lên; ở chế độ tương phản cao của Windows mục đang ở có viền màu chữ của hệ thống; focus bằng bàn phím có viền trắng. Chỉ mục
   mà bản đang áp dụng (bản mới nhất khi mùa chưa có bản đang áp dụng) có thay đổi mới có nhãn ở góc trên phải, không nhấp
   nháy (chủ dự án, 29/11/2026); bản cũ hơn trong mùa không gắn nhãn. Nhãn luôn là chữ "Mới" màu xanh cập nhật (`--aov-info`) trên nền xanh sẫm (chủ dự án chọn lại cùng ngày: không ghi loại
   thay đổi trên nhãn); chú thích khi rê chuột mới ghi chi tiết. Dữ liệu từ `useSeasonMarks` (`src/lib/season-updates.ts`):
@@ -42,7 +42,7 @@
   `.wiki-input`, `.wiki-select`, `.wiki-button`, nút chính có `data-primary`.
 - Ô tìm trong trang của các mục (Tướng, Trang phục, bốn phần kho, Thuật ngữ, Chế độ chơi) là một component chung
   `PageSearch` (`src/components/page-search.tsx`), theo kiểu ô tìm của Kho trang bị: cao 40px (44px ở thanh ghim của
-  Tướng trên điện thoại), bo 10px, nền nổi nhẹ, kính lúp bên trái, viền và kính lúp chuyển vàng kèm vòng sáng khi gõ,
+  Tướng trên điện thoại), bo 10px, nền nổi nhẹ, kính lúp bên trái, khi gõ viền chuyển xám sáng kèm vòng sáng, kính lúp chuyển vàng,
   chip số kết quả (ở kho) và nút × tròn khi đã gõ; chữ 16px trên compact. Mỗi trang chỉ đặt bề rộng của ô; Tướng thêm
   phím / để vào ô. Các bộ lọc bên cạnh cao 40px cho thẳng hàng.
 - Trạng thái trống, lỗi và không tìm thấy dùng linh vật chuột chũi (`wiki-mascot-state`), một câu nói rõ chuyện gì xảy ra
@@ -121,7 +121,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Ngay sau phần trưng bày là bảng thay đổi ở bản đang xem (`HeroPatchBoard`): một khung nền tối nhạt chia thành các nhóm theo loại
   thay đổi, ngăn bằng một đường mảnh. Mỗi nhóm ghi tên loại và số tướng, kèm dấu theo màu của loại: hai mũi tên lên
   (tăng, đỏ), hai mũi tên xuống (giảm, xanh lá), mũi tên vòng (làm lại, cam), dấu lấp lánh (mới, vàng), thanh chỉnh (điều
-  chỉnh, xanh dương). Mỗi tướng là một thẻ chân dung có tên ở chân và một vạch mảnh màu của loại dưới thẻ. Góc thẻ có
+  chỉnh, xanh dương). Mỗi tướng là một thẻ chân dung có tên ở chân và một vạch mảnh xám dưới thẻ. Góc thẻ có
   một nhãn chữ ngắn mà người chơi hay dùng: Buff, Nerf, Rework, New, Tweak; chữ đậm, nghiêng, màu của
   loại, có quầng sáng nhẹ, trên nền tối. Màu chỉ nằm ở các chi tiết này để khối không chói. Ở mọi chỗ trong Wiki (hàng thay đổi ở trang chủ, trang kho, trang tướng), tăng sức mạnh là màu đỏ và giảm sức mạnh là màu xanh lá. Các nhóm nằm cạnh nhau và
   cuộn ngang khi không đủ chỗ. Liên kết "Xem ghi chú đầy đủ" nằm bên phải tiêu đề. Tướng chưa có hồ sơ vẫn được liệt kê
@@ -153,8 +153,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   không dựng lại thẻ hay tải lại ảnh.
 - Rồi đến lưới tướng, tiêu đề "Tất cả tướng" hoặc "Kết quả" kèm số tướng; khi đang lọc có nút Xóa bộ lọc. Thẻ tướng là
   ảnh chân dung phủ kín thẻ (3:4), tên, vai trò và dấu vị trí nằm trên lớp tối ở chân ảnh như thẻ trang phục; rê chuột thì
-  viền và tên chuyển vàng.
-  Mỗi nhóm tướng mở bằng một ô mục lục cùng cỡ thẻ: nhãn lớn viền vàng trên nền chấm và số tướng của nhóm.
+  viền chuyển xám sáng và tên chuyển vàng.
+  Mỗi nhóm tướng mở bằng một ô mục lục cùng cỡ thẻ: chữ lớn viền xám trên nền chấm và số tướng của nhóm.
 - Ô "Xếp theo" cạnh số tướng (`sort` trên URL) chỉ hiện những cách xếp có dữ liệu: Tên A–Z (mặc định), Độ khó (nhóm
   Dễ/Trung bình/Khó theo `difficulty` của danh sách, thang 10), Bậc và Tỉ lệ thắng (từ `GET /hero-rankings`, chỉ khi có
   bảng xếp hạng đã xác nhận; tướng có hình thái lấy dòng của hình thái mặc định). Tướng chưa có dữ liệu xếp cuối, trong
@@ -246,7 +246,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   ảnh theo tỉ lệ 13:8 của ảnh splash trong game và giữ nguyên khi đổi ảnh; bên dưới là dải ảnh của cùng danh sách, rồi
   tên kèm vị trí trong danh sách ("2 / 19"), các thông tin (tướng có liên kết, bậc, cách nhận kèm giá) và nguồn ảnh có
   nút xem chi tiết. Từ 1100px phần ảnh và phần chữ chia hai cột. Trình xem theo khung kiểu game: trên wide cả trình xem
-  là một khung vát góc viền vàng chuyển đồng; nút đóng và nút trước/sau là ổ lục giác; mỗi ảnh nhỏ trong dải là một
+  là một khung vát góc vành thép xám; nút đóng và nút trước/sau là ổ lục giác; mỗi ảnh nhỏ trong dải là một
   khung vát góc, ảnh đang xem có viền sáng; dải kéo được bằng chuột, không hiện thanh cuộn, mờ dần ở hai
   mép; tên trang phục chữ sáng trơn; nhãn thông tin là chữ hoa nhỏ vàng, các hàng ngăn bằng đường vàng mờ dần; huy hiệu
   bậc có ánh vàng. Trên drawer điện thoại ảnh trải hết bề ngang (cao tối đa 42% màn hình, ảnh splash phủ kín, không có
@@ -300,7 +300,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   thuộc những nhóm đã chọn sáng hơn. Khi tìm, phần bậc thấp vẫn thu gọn và dòng của nó ghi số viên khớp. Bậc cao nhất
   mở sẵn; các bậc dưới gộp thành một dòng "Ngọc bậc I và II" thu gọn, mở ra có một câu giải thích. Cột hẹp (cạnh khung
   chi tiết) bỏ hình ngọc để giữ chỗ cho chỉ số. Phần trưng bày đầu trang Bảng ngọc vẽ một bảng ngọc như vòng tròn trong
-  game: viền vàng kép có vạch chia quay chậm, mỗi màu một phần ba (Đỏ trên, Tím dưới phải, Xanh dưới trái; 6 ô vòng
+  game: vành thép kép có vạch chia quay chậm, mỗi màu một phần ba (Đỏ trên, Tím dưới phải, Xanh dưới trái; 6 ô vòng
   ngoài rồi 4 ô vòng trong), ba nan chia có hạt kim cương ở đầu, quầng sáng mỗi phần ba lấy từ ảnh viên ngọc, và lõi
   giữa ghi cấp của bảng (tổng bậc các viên, 90 khi đủ 30 viên bậc III). Ở danh sách nó lần lượt đổi giữa ba bộ mẫu (Công
   vật lý, Phép, Trung tính); ở Lắp ngọc có bảng đang lắp thì vẽ đúng bảng đó.
@@ -310,7 +310,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   mỗi lần hồi N giây"; khung chi tiết tách thành "Giữa hai lần dùng", "Tích trữ" (có các hạt) và "Mỗi lần tích hồi sau",
   Mô tả hiện đầy đủ (không cắt dòng).
   Cấp mở khóa vẫn nằm trong dữ liệu nhưng không hiện ở trang công khai (thẻ, khung chi tiết, phần trưng bày). Phần trưng
-  bày đầu trang là một thanh kỹ năng: mọi phép là nút tròn viền vàng, xếp hai hàng so le chạy ngang banner; một vệt
+  bày đầu trang là một thanh kỹ năng: mọi phép là nút tròn viền thép, xếp hai hàng so le chạy ngang banner; một vệt
   sáng lần lượt đi từ trái sang phải, nút nào nó qua thì sáng lên, to ra một chút rồi lắng lại, như phép vừa sẵn sàng.
   Bốn phần của kho đều có phần trưng bày riêng.
 - Bảng ngọc có nút chuyển "Danh sách / Lắp ngọc" (`view=page`). Lắp ngọc giống màn bảng ngọc trong game: ba hàng
@@ -342,9 +342,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 ## Ghi chú cập nhật
 
 - `/updates` mở bằng phần trưng bày (`UpdatesShowcase` trong `src/features/updates/updates-showcase.tsx`): tiêu đề và số
-  bản cập nhật ở góc trên trái, bên dưới là dòng thời gian của năm bản mới nhất trải hết bề ngang, bản cũ bên trái. Mỗi bản là một mốc trên đường vàng, ngày
-  ("29/09") ở dưới, phía trên là mặt vài tướng bản đó thay đổi (bốn trên wide, ba trên compact, thêm "+N"), viền màu theo
-  loại thay đổi; bản đang áp dụng có chấm vàng đậm và nhịp sáng chậm. Đường tự vẽ từ trái rồi các mốc lần lượt hiện
+  bản cập nhật ở góc trên trái, bên dưới là dòng thời gian của năm bản mới nhất trải hết bề ngang, bản cũ bên trái. Mỗi bản là một mốc trên đường xám, ngày
+  ("29/09") ở dưới, phía trên là mặt vài tướng bản đó thay đổi (bốn trên wide, ba trên compact, thêm "+N"), viền xám; bản đang áp dụng có chấm vàng đậm và nhịp sáng chậm. Đường tự vẽ từ trái rồi các mốc lần lượt hiện
   (tắt khi giảm chuyển động). Ghi chú của mỗi mốc là đúng truy vấn hàng bên dưới dùng nên không tốn thêm request. Trang
   liệt kê các bản cập nhật đã công bố theo mùa, mới nhất lên
   trước. Mỗi bản là một hàng (chủ dự án yêu cầu thiết kế lại, 29/11/2026): bên trái là ngày lớn (dd/mm) và năm nhỏ bên
@@ -358,7 +357,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   đang đọc. Trên compact đầu trang có "Tất cả bản cập nhật" và tên bản (`h1`), mục lục thành một hàng cuộn ngang có ảnh
   tướng. Nhảy tới một mục ghi vị trí đó vào địa chỉ để chia sẻ được.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
-- Mỗi tướng là một thẻ trên nền bề mặt, có vạch màu bên trái theo loại thay đổi như khối thay đổi ở trang tướng: đầu thẻ là
+- Mỗi tướng là một thẻ trên nền bề mặt, có vạch xám mảnh bên trái như khối thay đổi ở trang tướng: đầu thẻ là
   ảnh, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt và các thay đổi trải hết
   bề ngang. Phía trên các thẻ là hàng chip lọc theo loại ("Tất cả" rồi mỗi loại có trong bản kèm số tướng, dạng thẻ chữ
   Buff, Nerf, Tweak, Fix, Rework, New); chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Trên compact hàng chip
@@ -398,7 +397,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Khung kiểu game (`GameFrame`) chỉ dùng cho cẩm nang nổi bật, để nó nổi lên; các thẻ khác có kiểu riêng, không lặp
   một khung ở mọi chỗ. Tiêu đề từng phần là chữ sáng trơn cỡ tiêu đề mục (`--wiki-type-section`) trên một đường kẻ xám mờ dần sang phải.
 - `/modes` mở bằng phần trưng bày (`ModesShowcase`, `modes-showcase.tsx`) như các trang danh sách khác: tiêu đề, số chế
-  độ, viên "N đang mở" màu xanh; cảnh là sảnh chọn chế độ, các tấm ảnh cao nghiêng viền vàng (cẩm nang trước, rồi chế độ
+  độ, viên "N đang mở" màu xanh; cảnh là sảnh chọn chế độ, các tấm ảnh cao nghiêng viền xám (cẩm nang trước, rồi chế độ
   đang mở; chế độ đóng không lên sảnh), 6 tấm bên phải trên wide, 4 tấm phủ cả banner trên điện thoại. Chân banner wide ghi
   số chế độ chưa rõ lịch mở và lịch mở là lịch ghi nhận từ sảnh game; điện thoại ghi câu này ở cuối danh sách. Ô tìm (`q`)
   và chip lọc (`loc`: Đang mở, PVP, Giải trí, Có cẩm nang) nằm trên một hàng; chip đang chọn được cuộn vào tầm nhìn.
@@ -407,13 +406,13 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   lên mép ảnh, nút trải hết bề ngang, chip cuộn ngang, không có đoạn giới thiệu. Bấm đâu trên khung cũng mở cẩm nang.
 - Sau đó là các nhóm PVP và Chế độ giải trí. Wide là lưới thẻ poster tỉ lệ 4:3: ảnh phủ cả thẻ, tối dần ở chân, tên và
   thời lượng nằm trên phần tối, tình trạng là viên nhỏ phía trên; rê chuột thì ảnh phóng nhẹ, tên chuyển vàng và một vạch
-  vàng chạy dọc chân thẻ; số cột chọn để hàng cuối không còn một thẻ lẻ. Điện thoại là danh sách dải ngang: tên, thời
+  sáng chạy dọc chân thẻ; số cột chọn để hàng cuối không còn một thẻ lẻ. Điện thoại là danh sách dải ngang: tên, thời
   lượng và tình trạng bên trái, ảnh hiện dần từ bên phải như danh sách chế độ trong game, chế độ đang mở có mép trái màu
   xanh. Chế độ tạm đóng hoặc chưa mở khóa có ảnh nhạt màu.
 - `/modes/:code` trên wide mở bằng breadcrumb Trang chủ › Chế độ chơi › tên chế độ, rồi banner (`ModeBanner`,
   `mode-banner.tsx`): cao 300px, viền mảnh bo góc như banner các trang danh sách, ảnh chế độ làm nền, góc dưới trái là tấm biển nhóm,
   tên lớn chữ sáng và thời lượng · số người · tình trạng; nút nguồn ảnh ở góc dưới phải. Trên điện thoại banner trải sát
-  hai mép, ảnh chạy lên sau thanh đầu trang trong suốt (thanh mờ dần khi cuộn), kết thúc bằng đường kẻ vàng có viên đá.
+  hai mép, ảnh chạy lên sau thanh đầu trang trong suốt (thanh mờ dần khi cuộn), kết thúc bằng đường kẻ xám có viên đá.
   Chế độ chưa có ảnh dùng dấu mục mờ trên nền vàng tối. Ở các tab cẩm nang ngoài Tổng quan, banner thấp lại (148px trên
   wide) để công cụ bắt đầu gần đầu trang.
 - Chế độ có cẩm nang có hàng tab dính dưới header (`/modes/:code/:tab`) trên nền thanh tối với đường kẻ vàng; tab đang

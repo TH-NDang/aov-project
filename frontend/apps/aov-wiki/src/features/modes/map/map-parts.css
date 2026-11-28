@@ -47,9 +47,8 @@
   inset: auto 10px 0;
   height: 7px;
   background:
-    linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze)) center / 7px 7px no-repeat,
-    linear-gradient(90deg, transparent, var(--aov-wiki-gold-bright) 30% 70%, transparent) center bottom / 100% 2px
-      no-repeat;
+    linear-gradient(135deg, var(--wiki-edge-bright), var(--wiki-edge-dark)) center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--wiki-edge-bright) 30% 70%, transparent) center bottom / 100% 2px no-repeat;
   clip-path: polygon(0 calc(100% - 2px), 50% 0, 100% calc(100% - 2px), 100% 100%, 0 100%);
 }
 
@@ -86,10 +85,10 @@
   color: var(--aov-wiki-text);
 }
 .wiki-map-layer[aria-pressed="true"]:hover {
-  border-color: var(--aov-wiki-gold-bright);
+  border-color: var(--wiki-edge-bright);
 }
 .wiki-map-layer[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--aov-wiki-panel-deep));
   color: var(--aov-wiki-gold-bright);
 }
@@ -142,11 +141,11 @@
   place-items: center;
   border-radius: 50%;
   background: var(--aov-wiki-bar);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
   color: var(--aov-wiki-gold-bright);
 }
 .wiki-map-index-icon[data-category="EPIC"] {
-  box-shadow: 0 0 0 1.5px var(--aov-wiki-gold-bright);
+  box-shadow: 0 0 0 1.5px var(--wiki-edge-bright);
 }
 .wiki-map-index-name {
   font: var(--wiki-type-entry);
@@ -231,7 +230,7 @@
   color: var(--aov-wiki-gold);
 }
 .wiki-map-lane-choice[aria-pressed="true"] {
-  border-color: var(--aov-wiki-gold);
+  border-color: var(--wiki-edge);
   background: linear-gradient(180deg, color-mix(in srgb, var(--aov-wiki-gold) 26%, transparent), transparent);
   color: var(--aov-wiki-gold-bright);
 }
@@ -245,10 +244,10 @@
   display: flex;
   max-width: calc(100% - 20px);
   align-items: stretch;
-  border: 1px solid var(--aov-wiki-gold);
+  border: 1px solid var(--wiki-edge);
   border-radius: 4px;
   background: color-mix(in srgb, var(--aov-wiki-bar) 92%, transparent);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--aov-wiki-gold) 35%, transparent);
+  box-shadow: var(--aov-shadow-lg);
   translate: -50% 0;
   animation: wiki-map-reminder-in 260ms ease-out both;
 }

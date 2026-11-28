@@ -36,7 +36,7 @@
   color: var(--aov-muted);
 }
 .wiki-hero-search:focus-within {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-sunken);
 }
 
@@ -249,7 +249,7 @@
   }
 }
 .wiki-hero-sheet-choice[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
