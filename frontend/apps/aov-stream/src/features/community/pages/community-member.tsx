@@ -9,7 +9,8 @@ import { StreamHead } from "../../../components/stream-head"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
-import { hueOf } from "../../../components/community-ui"
+import { hueOf, regionName } from "../../../components/community-ui"
+import { RegionMark } from "../../../components/region-mark"
 import { ApiError } from "../../../lib/api-client"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
@@ -106,7 +107,16 @@ function MemberHead({ member }: { member: CommunityMember }) {
         {initials(member.name)}
       </span>
       <h1 className="cp-member-name">{member.name}</h1>
-      <p className="cp-member-kind">{text("Thành viên cộng đồng", "Community member")}</p>
+      <p className="cp-member-kind">
+        {member.region && (
+          <>
+            <RegionMark code={member.region} size={18} />
+            <span>{regionName(member.region, languageTag)}</span>
+            <span aria-hidden="true">·</span>
+          </>
+        )}
+        <span>{text("Thành viên cộng đồng", "Community member")}</span>
+      </p>
       <dl className="cp-member-facts">
         <div>
           <dt>{text("Bài viết", "Posts")}</dt>

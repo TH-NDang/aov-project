@@ -113,8 +113,9 @@ export const communityApi = {
   endLive: (pageId: string) => communityRequest(`/me/pages/${pageId}/live/end`, { body: {} }),
 
   memberSettings: () => communityRequest<MemberSettings>("/me/member"),
-  hideMemberPage: (hidden: boolean) =>
-    communityRequest<MemberSettings>("/me/member", { method: "PUT", body: { hidden } }),
+  /** Whether the reader's member page is hidden, and the country it shows (null for none). */
+  changeMemberPage: (body: { hidden: boolean; region: string | null }) =>
+    communityRequest<MemberSettings>("/me/member", { method: "PUT", body }),
 
   follows: async () => ({ items: await communityGetAll<CommunityProfile>("/me/follows") }),
   suggestions: (size: number) =>

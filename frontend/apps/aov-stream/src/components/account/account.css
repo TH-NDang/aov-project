@@ -195,6 +195,11 @@
 .account-pref-control {
   min-width: 0;
 }
+.account-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 /* An on/off setting: the switch at the row's end, with a link to what it governs before it. */
 .account-switch-row {
   display: flex;

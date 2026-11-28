@@ -93,7 +93,10 @@ export function PostHead({
         </strong>
         <span className="ps-head-meta">
           {!post.asPage ? (
-            <span>{text("Thành viên cộng đồng", "Community member")}</span>
+            <span className="ps-head-region" title={regionName(post.authorRegion, languageTag) ?? undefined}>
+              <RegionMark code={post.authorRegion} size={16} />
+              {text("Thành viên cộng đồng", "Community member")}
+            </span>
           ) : region ? (
             <span className="ps-head-region">
               <RegionMark code={regionKey(country)} size={16} />

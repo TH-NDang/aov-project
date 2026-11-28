@@ -57,6 +57,10 @@
   overflow-wrap: anywhere;
 }
 .cp-member-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
   margin: 0;
   color: var(--hub-muted);
   font-size: 14px;

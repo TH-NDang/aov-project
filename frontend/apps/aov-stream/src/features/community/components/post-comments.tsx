@@ -11,11 +11,12 @@ import {
 } from "@aov/ui/components/public-overlay"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { PageMark } from "../../../components/page-mark"
+import { RegionMark } from "../../../components/region-mark"
 import { ReferenceText } from "../../../components/reference-text"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useSignedInAction } from "../../../components/community-signin"
-import { hueOf, TimeAgo } from "../../../components/community-ui"
+import { hueOf, regionName, TimeAgo } from "../../../components/community-ui"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys, refreshPostLists } from "../../../lib/community-keys"
 import { initials } from "../../../lib/profile-model"
@@ -200,7 +201,7 @@ function CommentItem({
   onReport: () => void
   onReply: () => void
 }) {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const signedIn = useSignedInAction()
   const [liking, setLiking] = useState<({ source: CommunityComment } & ReactionState) | null>(null)
   const shown =
@@ -241,6 +242,11 @@ function CommentItem({
         <div className="pc-bubble">
           <p className="pc-head">
             <strong>{to ? <Link to={to}>{comment.authorName}</Link> : comment.authorName}</strong>
+            {comment.authorRegion && (
+              <span className="pc-region" title={regionName(comment.authorRegion, languageTag) ?? undefined}>
+                <RegionMark code={comment.authorRegion} size={14} />
+              </span>
+            )}
             {comment.asPage && <span className="pc-role">{text("Đại diện trang", "Page representative")}</span>}
             {comment.likes !== undefined && <ReactionSummary state={shown} className="pc-reactions" />}
           </p>

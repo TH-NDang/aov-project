@@ -124,16 +124,18 @@
   color: var(--hub-text);
 }
 /* The faces given to the comment sit at the end of its name line, inside the bubble. */
+.pc-region {
+  display: inline-flex;
+  align-self: center;
+}
 .pc-head > .pc-reactions {
   margin-left: auto;
   padding-left: 12px;
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 400;
-  --react-ground: var(--hub-bg);
-}
-.pc-comment[data-page] .pc-head > .pc-reactions {
-  --react-ground: var(--hub-accent-soft);
+  /* The bubbles are tinted, some see-through, so the faces overlap without a round behind them. */
+  --react-ground: transparent;
 }
 .pc-more {
   display: inline-grid;
