@@ -465,9 +465,6 @@
   /* A fine ring sets the picture off the card, the way the game frames its icons; a catalog may light it. */
   box-shadow: var(--wiki-warehouse-art-ring, 0 0 0 1px color-mix(in srgb, var(--aov-text) 12%, transparent));
   object-fit: contain;
-  /* A card the pointer rests on sets the scale, so its picture grows a little. */
-  transform: scale(var(--wiki-entry-art-scale, 1));
-  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .wiki-warehouse-art-fallback {
   display: grid;

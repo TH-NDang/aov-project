@@ -504,12 +504,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .wiki-skin-card .wiki-skin-art > img {
-    transition:
-      opacity 180ms ease-out,
-      transform 320ms ease-out;
-  }
-  .wiki-skin-card:hover .wiki-skin-art > img {
-    transform: scale(1.05);
+    transition: opacity 180ms ease-out;
   }
   .wiki-skin-card:hover .wiki-skin-card-name {
     color: var(--aov-accent-strong);

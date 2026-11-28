@@ -45,9 +45,7 @@
 .wiki-hero-card-portrait img {
   object-fit: cover;
   object-position: center 15%;
-  transition:
-    opacity 180ms ease-out,
-    transform 320ms ease-out;
+  transition: opacity 180ms ease-out;
 }
 .wiki-hero-card-portrait[data-image-kind="head"] img {
   object-position: center;
@@ -181,9 +179,6 @@
   }
   .wiki-hero-card:hover .wiki-hero-card-name {
     color: var(--aov-accent-strong);
-  }
-  .wiki-hero-card:hover .wiki-hero-card-portrait img {
-    transform: scale(1.05);
   }
 }
 

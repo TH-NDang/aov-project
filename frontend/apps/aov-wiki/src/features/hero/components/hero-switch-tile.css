@@ -26,7 +26,6 @@
   height: 100%;
   object-fit: cover;
   object-position: center 18%;
-  transition: transform 220ms ease-out;
 }
 .wiki-hero-tile-picture[data-kind="head"] img {
   object-position: center;
@@ -68,9 +67,6 @@
   }
   .wiki-hero-tile:hover .wiki-hero-tile-picture {
     box-shadow: inset 0 0 0 1px var(--wiki-edge);
-  }
-  .wiki-hero-tile:hover img {
-    transform: scale(1.06);
   }
 }
 .wiki-hero-tile:focus-visible {
@@ -130,9 +126,4 @@
 }
 .wiki-hero-tile-mark[data-tone="new"] {
   --change-tone: var(--aov-accent);
-}
-@media (prefers-reduced-motion: reduce) {
-  .wiki-hero-tile-picture img {
-    transition: none;
-  }
 }

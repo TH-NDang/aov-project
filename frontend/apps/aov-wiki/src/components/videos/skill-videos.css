@@ -89,7 +89,6 @@
 }
 @media (hover: hover) {
   .wiki-skill-video-strip li > :is(button, a):hover .wiki-skill-video-frame {
-    --wiki-video-thumb-zoom: 1.03;
     background: var(--wiki-frame-rim-lit);
   }
 }

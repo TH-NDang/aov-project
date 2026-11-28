@@ -79,7 +79,6 @@
 }
 @media (hover: hover) {
   .wiki-patch-video > :is(button, a):hover .wiki-patch-video-frame {
-    --wiki-video-thumb-zoom: 1.03;
     background: var(--wiki-frame-rim-lit);
   }
 }

@@ -130,7 +130,6 @@
   height: 100%;
   object-fit: cover;
   object-position: center 15%;
-  transition: transform 320ms ease-out;
 }
 .wiki-hero-patch-name {
   position: absolute;
@@ -167,9 +166,6 @@
   white-space: nowrap;
 }
 @media (hover: hover) {
-  a.wiki-hero-patch-card:hover .wiki-hero-patch-art img {
-    transform: scale(1.06);
-  }
   a.wiki-hero-patch-card:hover .wiki-hero-patch-name {
     color: var(--aov-accent-strong);
   }

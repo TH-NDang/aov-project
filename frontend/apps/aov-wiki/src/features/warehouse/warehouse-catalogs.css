@@ -235,15 +235,6 @@
     box-shadow: var(--wiki-entry-glow);
   }
 }
-/* The card stays where it is; only its picture grows a little under the pointer, where motion is welcome. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card):hover {
-    --wiki-entry-art-scale: 1.06;
-  }
-  .wiki-item-board [data-item-node]:hover .shop-item-art > :first-child {
-    transform: scale(1.06);
-  }
-}
 
 /* ---------- Equipment as the shop board ---------- */
 /* The board comes from the shared catalog of the editors; here it is dressed for readers. */
