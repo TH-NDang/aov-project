@@ -158,6 +158,8 @@ export type CommunityPost = {
   reaction?: Reaction | null
   /** How many of each reaction the post has; kinds nobody gave are left out. */
   reactions?: ReactionCounts
+  /** The country the writer's member page shows (ISO 3166), null like `authorId`. */
+  authorRegion?: string | null
 }
 /** How a reader reacts to a post or a comment; each reader keeps one (spec 04, reactions). */
 export type Reaction = "LIKE" | "LOVE" | "HAHA" | "WOW" | "SAD" | "ANGRY"
@@ -196,11 +198,20 @@ export type CommunityComment = {
   /** As on a post. */
   reaction?: Reaction | null
   reactions?: ReactionCounts
+  authorRegion?: string | null
 }
 /** A member page: the name the account wrote under last, since when, and how much of its writing is on show. */
-export type CommunityMember = { id: string; name: string; activeSince: string; posts: number; comments: number }
+export type CommunityMember = {
+  id: string
+  name: string
+  /** The country the member chose (ISO 3166), or null. */
+  region: string | null
+  activeSince: string
+  posts: number
+  comments: number
+}
 /** The reader's own member page; `id` is null until they write as themselves or choose whether to hide it. */
-export type MemberSettings = { id: string | null; hidden: boolean }
+export type MemberSettings = { id: string | null; hidden: boolean; region: string | null }
 /** What a notification tells its reader; the app words it in the reader's language. See spec 04, notifications. */
 export type NotificationKind =
   | "PAGE_POST_PUBLISHED"
