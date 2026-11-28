@@ -59,7 +59,7 @@ class SlugIndexIntegrationTest {
             return new MutableClock(Instant.parse("2026-10-15T00:00:00Z"));
         }
 
-        /** Stand-ins for the catalogs that do not store slugs yet: one item and one term. */
+        /** Stand-ins for entries of the other catalogs, which this test does not publish: one item and one term. */
         @Bean
         PublicSlugSource otherCatalogs() {
             return () -> List.of(
