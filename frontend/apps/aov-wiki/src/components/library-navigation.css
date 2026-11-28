@@ -128,7 +128,7 @@
   -webkit-line-clamp: 2;
   text-wrap: balance;
 }
-/* Changed this season: a small "New" tag on the tile's upper right, blue words on a faint blue plate, never blinking. */
+/* Changed this season: a small "New" tag on the tile's upper right, blue words on a dark blue plate, never blinking. */
 .wiki-library-nav-new {
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   position: absolute;
@@ -181,11 +181,18 @@
     transition: none;
   }
 }
-/* Contrast themes drop the tiles' colours: the current section keeps an outline in the system's text colour. */
+/*
+ * Contrast themes drop the tiles' colours: the current section keeps a dashed outline in the system's text colour, and
+ * keyboard focus a thicker solid one in the highlight colour, so the two never look alike.
+ */
 @media (forced-colors: active) {
   .wiki-library-nav-link[aria-current="page"] {
-    outline: 2px solid CanvasText;
+    outline: 2px dashed CanvasText;
     outline-offset: -3px;
+  }
+  .wiki-library-nav-link:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: -4px;
   }
 }
 

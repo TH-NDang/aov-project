@@ -153,7 +153,7 @@
     0 0 0 1px color-mix(in srgb, var(--aov-accent) 55%, transparent),
     0 0 14px -4px color-mix(in srgb, var(--aov-accent) 70%, transparent);
 }
-/* A tier heads its rows as a board column heads its cards: pips for the tier over a rule, gold for tier III. */
+/* A tier heads its rows as a board column heads its cards: gold pips for the tier over a grey rule. */
 .wiki-item-tiers > .wiki-warehouse-section[data-tier] > .wiki-warehouse-heading {
   --pip-off: color-mix(in srgb, var(--aov-text) 18%, transparent);
   display: flex;

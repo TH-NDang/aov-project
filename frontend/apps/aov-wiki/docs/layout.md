@@ -15,7 +15,7 @@
   xuống hai dòng); Trang chủ là một ô rộng, ổ bên cạnh tên. Không có số mục. Rê chuột thì ô và ổ sáng lên một bậc; chỉ mục
   đang ở có màu vàng: viền 1px vàng, nền vàng rất nhạt và dấu vàng (`aria-current="page"`), không phát sáng, không nhích
   lên; ở chế độ tương phản cao của Windows mục đang ở có viền màu chữ của hệ thống; focus bằng bàn phím có viền vàng. Mục
-  có thay đổi trong mùa đang áp dụng có nhãn chữ "Mới" màu xanh cập nhật (`--aov-info`) trên nền xanh nhạt ở góc trên
+  có thay đổi trong mùa đang áp dụng có nhãn chữ "Mới" màu xanh cập nhật (`--aov-info`) trên nền xanh sẫm ở góc trên
   phải, không nhấp nháy; dữ liệu từ
   `useSeasonMarks` (`src/lib/season-updates.ts`): mỗi phần (Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ) một truy vấn
   đọc tổng của trang một dòng `GET /patches/{id}/changes?domain=…` cho từng bản của mùa, giữ 5 phút, đang tải hoặc lỗi
@@ -89,7 +89,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   thẻ, chân thẻ tối dần, viền là một đường xám mảnh bên trong (rê chuột thì sáng hơn và thẻ nhích lên); ở chân thẻ là ổ
   lục giác xám chứa dấu mục, tên mục chữ sáng trơn cùng cỡ và độ đậm với tiêu đề các phần (`--wiki-type-section`), số mục
   thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục có thay đổi trong mùa
-  đang áp dụng có nhãn chữ "Mới" màu xanh trên nền xanh tối ở góc trên phải, như sidebar. Wide bốn cột: Tướng và
+  đang áp dụng có nhãn chữ "Mới" màu xanh trên nền xanh sẫm ở góc trên phải, như sidebar. Wide bốn cột: Tướng và
   Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật hai cột và Thuật ngữ hai cột
   ở hàng ba; khi đã có chế độ chơi thì Thuật ngữ và Chế độ chơi mỗi thẻ một cột. Mục không có ảnh (Chế độ chơi) hiện dấu
   mục lớn trong dải.
@@ -421,7 +421,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Tổng quan gồm giới thiệu, một câu nêu những gì Wiki chưa ghi nhận, nguồn, và khung nhỏ các thông tin còn lại (ngày
   ghi nhận, thời gian mở, phiên bản cẩm nang, ghi chú; nhóm, thời lượng, số người, tình trạng đã có trên banner) trên một tấm nền, hai cột
   trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu chữ mờ trên đường kẻ xám, gấp theo nhóm trên điện
-  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề có viên đá, bấm để mở. Rồi tướng, vật phẩm riêng khi có. Chế độ ít dữ
+  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng trên đường kẻ xám, bấm để mở. Rồi tướng, vật phẩm riêng khi có. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
@@ -540,7 +540,7 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Bộ kỹ năng là một hàng thẻ kỹ năng, kỹ năng đang chọn có viền vàng và nền vàng nhạt, chi tiết viết đầy đủ bên dưới. Thẻ
   kỹ năng có dấu khi kỹ năng đó đổi ở bản đang xem; menu phiên bản dữ liệu chỉ liệt kê các bản có thay đổi.
 - Trong Đánh giá, đặc điểm bộ kỹ năng chia theo nhóm (Sát thương, Di chuyển, Sống sót, Khống chế, Đồng đội), mỗi nhóm
-  một thẻ có icon và tên nhóm màu vàng; trong thẻ là các đặc điểm, ngăn bằng đường mảnh. Dưới tên đặc điểm, mỗi kỹ năng
+  một thẻ có icon và tên nhóm chữ sáng trơn; trong thẻ là các đặc điểm, ngăn bằng đường mảnh. Dưới tên đặc điểm, mỗi kỹ năng
   tạo ra nó là một hàng: ảnh kỹ năng, vị trí (Nội tại, Chiêu 1…) và tên, bên phải là phần ghi chú của biên tập viên về
   kỹ năng đó (ví dụ "hồi chiêu 6 giây"). Ghi chú được tách theo dấu chấm phẩy, mỗi phần bắt đầu bằng tên kỹ năng
   (`model/hero-trait-skills.ts`); phần không gọi tên kỹ năng nào hiện thành một dòng bên dưới. Bấm một hàng thì kỹ năng

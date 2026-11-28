@@ -7,7 +7,6 @@
  *   that breaks at the corners. GameFrame adds a small gem on the top and bottom edges. data-selected lights the rim and
  *   the panel; .wiki-frame-hover softens it under the pointer.
  * - .wiki-frame-socket: a hexagonal socket for an icon or a small picture, its rim lit gold when data-lit is set.
- * - .wiki-frame-divider: a thin line fading at both ends with a gem in the middle, optionally holding a title.
  * - .wiki-frame-plate: a title bar with angled ends.
  */
 :root {
@@ -168,34 +167,6 @@
 }
 .wiki-frame-socket[data-lit]::after {
   background: linear-gradient(180deg, var(--aov-wiki-gold-bright), var(--aov-wiki-gold) 60%, var(--aov-wiki-bronze));
-}
-
-/* ---------- Divider ---------- */
-.wiki-frame-divider {
-  font: 600 0.8125rem/1rem var(--wiki-font-reading);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--aov-wiki-gold);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-.wiki-frame-divider::before,
-.wiki-frame-divider::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent));
-}
-.wiki-frame-divider::after {
-  background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent));
-}
-/* Without a title the divider holds a gem in its middle. */
-.wiki-frame-divider:empty {
-  gap: 13px;
-  height: 9px;
-  background: linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze)) center / 7px 7px no-repeat;
 }
 
 /* ---------- Plate ---------- */

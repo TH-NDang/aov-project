@@ -28,7 +28,7 @@
 }
 
 /*
- * The head of a section of the hero page: the gold title with an optional count, at most one link on the right and a
+ * The head of a section of the hero page: the plain title with an optional count, at most one link on the right and a
  * thin rule under it. What follows sits straight on the page; only what can be pressed is a card.
  */
 .wiki-hero-section-head {
@@ -37,7 +37,7 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
+  border-bottom: 1px solid var(--aov-line);
 }
 .wiki-handbook .wiki-hero-section-head h2 {
   display: flex;

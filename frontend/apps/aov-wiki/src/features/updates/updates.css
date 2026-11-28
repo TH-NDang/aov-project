@@ -41,7 +41,7 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
+  border-bottom: 1px solid var(--aov-line);
 }
 .wiki-updates-heading h2 {
   font: var(--wiki-type-section);

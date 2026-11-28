@@ -82,7 +82,7 @@
   outline-offset: 2px;
 }
 
-/* The pictures fill the card; all but photos leave the foot to the plate. */
+/* The pictures fill the card; all but photos leave the foot to the name row. */
 .wiki-home-card-strip {
   display: flex;
   min-height: 176px;

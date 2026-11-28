@@ -572,29 +572,20 @@ a.wiki-mode-row:active {
     border-top: 1px solid var(--aov-line);
   }
 }
-/* A long part that starts folded: a heading row with a gem that opens it, under a gold rule that fades out. */
+/* A long part that starts folded: a plain heading row that opens it, under a grey rule that fades out. */
 .wiki-mode-fold {
   min-width: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent), transparent) left top /
-    100% 1px no-repeat;
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent) left top / 100% 1px no-repeat;
 }
 .wiki-mode-fold > summary {
-  font: 700 1.125rem/1.5rem var(--wiki-font-display);
+  font: var(--wiki-type-section);
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   cursor: pointer;
   list-style: none;
-}
-.wiki-mode-fold > summary::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze));
-  transform: rotate(45deg);
 }
 .wiki-mode-fold > summary svg {
   margin-left: auto;
