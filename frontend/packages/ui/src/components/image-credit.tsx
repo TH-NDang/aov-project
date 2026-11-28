@@ -15,6 +15,9 @@ export function ImageCredit({
   renderPageReference,
   mobileDrawer = false,
   locale = "vi-VN",
+  trigger = true,
+  open,
+  onOpenChange,
 }: {
   sources?: MediaCredit[]
   contactHref?: string
@@ -28,6 +31,13 @@ export function ImageCredit({
   mobileDrawer?: boolean
   /** The reader's language; source and owner names stay as they were recorded. */
   locale?: string
+  /**
+   * False leaves the button out, for a panel opened from elsewhere, such as a page's menu on a phone, through `open`
+   * and `onOpenChange`.
+   */
+  trigger?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
   const t = localeText(locale)
   const missing = flagMissing && needsMediaCredit(sources)
@@ -45,28 +55,32 @@ export function ImageCredit({
       label
     )
   return (
-    <Popover mobileDrawer={mobileDrawer}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={
-            missing
-              ? t("Nguồn ảnh · chưa đủ nguồn hoặc chủ sở hữu", "Image source · source or owner incomplete")
-              : t("Nguồn ảnh", "Image source")
-          }
-          title={
-            missing ? t("Chưa đủ nguồn hoặc chủ sở hữu", "Source or owner incomplete") : t("Nguồn ảnh", "Image source")
-          }
-          className={`absolute right-1 bottom-1 z-30 grid size-7 place-items-center rounded-full border shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${missing ? "border-amber-200/60 bg-amber-500 text-black hover:bg-amber-400" : "border-white/30 bg-black/75 text-white hover:bg-black"} ${className}`}
-          onClick={(event) => event.stopPropagation()}
-        >
-          {missing ? (
-            <CircleAlert className="size-4" aria-hidden="true" />
-          ) : (
-            <Info className="size-4" aria-hidden="true" />
-          )}
-        </button>
-      </PopoverTrigger>
+    <Popover mobileDrawer={mobileDrawer} open={open} onOpenChange={onOpenChange}>
+      {trigger && (
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label={
+              missing
+                ? t("Nguồn ảnh · chưa đủ nguồn hoặc chủ sở hữu", "Image source · source or owner incomplete")
+                : t("Nguồn ảnh", "Image source")
+            }
+            title={
+              missing
+                ? t("Chưa đủ nguồn hoặc chủ sở hữu", "Source or owner incomplete")
+                : t("Nguồn ảnh", "Image source")
+            }
+            className={`absolute right-1 bottom-1 z-30 grid size-7 place-items-center rounded-full border shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${missing ? "border-amber-200/60 bg-amber-500 text-black hover:bg-amber-400" : "border-white/30 bg-black/75 text-white hover:bg-black"} ${className}`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {missing ? (
+              <CircleAlert className="size-4" aria-hidden="true" />
+            ) : (
+              <Info className="size-4" aria-hidden="true" />
+            )}
+          </button>
+        </PopoverTrigger>
+      )}
       <PopoverContent
         drawerTitle={t("Nguồn ảnh", "Image source")}
         align="end"
