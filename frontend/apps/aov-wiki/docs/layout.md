@@ -14,17 +14,17 @@
   mục là một ô phẳng vát góc trên nền tối, hai ô một hàng, dấu mục màu xám trong ổ lục giác xám phía trên tên (tên dài
   xuống hai dòng); Trang chủ là một ô rộng, ổ bên cạnh tên. Không có số mục. Rê chuột thì ô và ổ sáng lên một bậc; chỉ mục
   đang ở có màu vàng: viền 1px vàng, nền vàng rất nhạt và dấu vàng (`aria-current="page"`), không phát sáng, không nhích
-  lên; ở chế độ tương phản cao của Windows mục đang ở có viền màu chữ của hệ thống; focus bằng bàn phím có viền vàng. Mục
-  có thay đổi trong mùa đang áp dụng có nhãn chữ "Mới" màu xanh cập nhật (`--aov-info`) trên nền xanh sẫm ở góc trên
-  phải, không nhấp nháy; dữ liệu từ
-  `useSeasonMarks` (`src/lib/season-updates.ts`): mỗi phần (Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ) một truy vấn
-  đọc tổng của trang một dòng `GET /patches/{id}/changes?domain=…` cho từng bản của mùa, giữ 5 phút, đang tải hoặc lỗi
-  thì không có nhãn. Rê chuột hoặc focus vào mục có nhãn (và mọi mục khi chỉ còn ổ) hiện chú thích sau 150ms: một thẻ
-  tối nhỏ viền xám bên cạnh mục, tên mục đậm và một dòng ngắn: với Tướng là bản mới nhất có thay đổi kèm số tướng theo
-  loại có dấu màu ("Bản 17/11: 1 làm lại · 5 tăng · 1 giảm · 2 sửa lỗi"), với các phần kho là các bản đã đổi ("Đổi ở
-  bản 29/09"), với Ghi chú cập nhật là số bản của mùa. Sidebar rộng 200px, thẳng hàng với logo, dính dưới thanh đầu trang
-  và tự cuộn nếu cửa sổ thấp; dưới 1180px chỉ còn các ổ 36px, các nhóm ngăn nhau bằng một vạch xám ngắn, nhãn "Mới" thu
-  thành chấm xanh ở góc, tên và chi tiết nằm trong chú thích. Trang chủ không có sidebar vì đã có các ô mục. Chi tiết tướng (`HeroDetailLayout`) cũng có sidebar trên
+  lên; ở chế độ tương phản cao của Windows mục đang ở có viền màu chữ của hệ thống; focus bằng bàn phím có viền vàng. Chỉ mục
+  mà bản đang áp dụng (bản mới nhất khi mùa chưa có bản đang áp dụng) có thay đổi mới có nhãn ở góc trên phải, không nhấp
+  nháy (chủ dự án, 29/11/2026); bản cũ hơn trong mùa không gắn nhãn. Nhãn là nhãn ghi việc bản đang áp dụng làm với mục: "New" khi có thứ mới (tướng ra mắt, trang bị thêm vào), nếu chỉ một loại thay đổi thì đúng chữ của loại đó (Buff, Nerf, Rework, Fix), có tăng hoặc giảm lẫn loại khác thì "Cân bằng", còn lại là "Cập nhật"; chữ mang màu của loại thay đổi như các nhãn thay đổi khác (buff đỏ, nerf xanh lá, rework cam, mới vàng, còn lại xanh dương) trên nền cùng màu nhưng tối (`sectionTagKind` trong
+  `src/lib/section-tag-kind.ts`, chữ từ `sectionTagWord`). Dữ liệu từ `useSeasonMarks` (`src/lib/season-updates.ts`):
+  mỗi phần (Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ) một truy vấn `GET /patches/{id}/changes?domain=…&size=50` của
+  bản đó, đọc tổng và loại của từng dòng, giữ 5 phút; đang tải hoặc lỗi thì không có nhãn. Rê chuột hoặc focus vào mục có nhãn (và mọi mục khi chỉ còn ổ) hiện chú thích sau 150ms: một thẻ
+  tối nhỏ viền xám bên cạnh mục, tên mục đậm và một dòng ngắn: bản đang áp dụng kèm số mục theo loại có dấu màu
+  ("Bản 17/11: 1 làm lại · 5 tăng · 1 giảm · 2 sửa lỗi"), hoặc "Đổi ở bản 17/11" khi dòng không ghi loại; với Ghi chú
+  cập nhật là số bản của mùa. Sidebar rộng 200px, thẳng hàng với logo, dính dưới thanh đầu trang
+  và tự cuộn nếu cửa sổ thấp; dưới 1180px chỉ còn các ổ 36px, các nhóm ngăn nhau bằng một vạch xám ngắn, nhãn thu thành
+  chấm cùng màu ở góc, tên và chi tiết nằm trong chú thích. Trang chủ không có sidebar vì đã có các ô mục. Chi tiết tướng (`HeroDetailLayout`) cũng có sidebar trên
   wide: ảnh tướng nằm trong cột trang bên phải sidebar, vẫn bắt đầu dưới thanh đầu trang trong suốt. Phía trên tên tướng
   là breadcrumb Trang chủ › Tướng › tên tướng (`WikiBreadcrumb` trong `src/components/wiki-breadcrumb.tsx`) thay cho
   nút quay lại. Trên compact các mục nằm trong tấm mục lục mở từ header.
@@ -88,8 +88,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Khám phá (`HomeExplore`, `home-explore.tsx`): mỗi mục của Wiki là một thẻ kiểu thẻ tướng: ảnh thật của mục phủ kín
   thẻ, chân thẻ tối dần, viền là một đường xám mảnh bên trong (rê chuột thì viền sáng hơn, thẻ đứng yên); ở chân thẻ là ổ
   lục giác xám chứa dấu mục, tên mục chữ sáng trơn cùng cỡ và độ đậm với tiêu đề các phần (`--wiki-type-section`), số mục
-  thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục có thay đổi trong mùa
-  đang áp dụng có nhãn chữ "Mới" màu xanh trên nền xanh sẫm ở góc trên phải, như sidebar. Wide bốn cột: Tướng và
+  thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục bản đang áp dụng có
+  thay đổi có nhãn ở góc trên phải, cùng chữ và màu như sidebar. Wide bốn cột: Tướng và
   Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật hai cột và Thuật ngữ hai cột
   ở hàng ba; khi đã có chế độ chơi thì Thuật ngữ và Chế độ chơi mỗi thẻ một cột. Mục không có ảnh (Chế độ chơi) hiện dấu
   mục lớn trong dải.

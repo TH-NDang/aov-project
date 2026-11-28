@@ -255,8 +255,9 @@
 .wiki-home-card-tally {
   margin-left: auto;
 }
-/* Changed this season: a small "New" tag on the card's top right, blue words on a dark blue plate, as in the sidebar. */
-.wiki-home-card-new {
+/* Changed by the version in force: the sidebar's tag, the word in the colour of the change on a dark plate of it. */
+.wiki-home-card-tag {
+  --tag-tone: var(--aov-info);
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   position: absolute;
   z-index: 3;
@@ -264,9 +265,21 @@
   right: 8px;
   border-radius: var(--aov-radius-control);
   padding: 1px 6px;
-  background: color-mix(in srgb, var(--aov-wiki-info) 22%, var(--aov-wiki-bar));
-  color: var(--aov-wiki-info);
+  background: color-mix(in srgb, var(--tag-tone) 22%, var(--aov-wiki-bar));
+  color: var(--tag-tone);
   pointer-events: none;
+}
+.wiki-home-card-tag[data-tone="up"] {
+  --tag-tone: var(--aov-danger);
+}
+.wiki-home-card-tag[data-tone="down"] {
+  --tag-tone: var(--aov-success);
+}
+.wiki-home-card-tag[data-tone="rework"] {
+  --tag-tone: var(--aov-warning);
+}
+.wiki-home-card-tag[data-tone="new"] {
+  --tag-tone: var(--aov-accent);
 }
 @media (max-width: 899.98px) {
   .wiki-home-cards {

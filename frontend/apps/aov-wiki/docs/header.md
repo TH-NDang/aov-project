@@ -82,7 +82,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   của bố cục wide) mở tấm trượt từ phải, rộng tối đa 320px, liệt
   kê mọi mục theo bốn nhóm Sổ tay nhân vật, Kho trang bị, Lối chơi, Tham khảo (`LibraryNavigation` trong
   `src/components/library-navigation.tsx`), cùng kiểu ô với sidebar nhưng ba ô một hàng: ô phẳng vát góc, ổ lục
-  giác xám, tên, nhãn chữ "Mới" cho mục có thay đổi trong mùa. Mục đang xem có viền và dấu vàng như sidebar; chọn một mục
+  giác xám, tên, nhãn theo loại thay đổi cho mục bản đang áp dụng có đổi, như sidebar. Mục đang xem có viền và dấu vàng như sidebar; chọn một mục
   thì tấm đóng.
 - Nền: trên wide các trang danh sách có nền đặc. Trên điện thoại, mọi trang thư viện trừ trang một chế độ (`clear`) để
   thanh trong suốt, trên phần trưng bày hoặc trên chính trang, rồi phủ kính mờ dần (nền tối 58% và blur, vẫn thấy trang

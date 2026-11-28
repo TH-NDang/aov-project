@@ -1,4 +1,5 @@
 import { wikiText } from "../context/wiki-context"
+import { changeShortWord } from "./change-short-word"
 
 /** What each kind of published change is called. */
 const labels: Record<string, [string, string]> = {
@@ -37,4 +38,11 @@ export function patchChangeTone(kind: string) {
 
 export function patchChangeLabel(kind: string, locale: string) {
   return wikiText(locale, ...(labels[kind] ?? labels.UPDATED!))
+}
+
+/** The word on a section's tag: the short word players use for one kind, the plain name for a balance or an update. */
+export function sectionTagWord(kind: string, locale: string) {
+  return kind === "BALANCE" || kind === "UPDATED"
+    ? patchChangeLabel(kind, locale)
+    : changeShortWord(kind, patchChangeTone(kind))
 }

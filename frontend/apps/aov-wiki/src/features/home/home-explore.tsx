@@ -8,11 +8,25 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { useSeasonMarks } from "../../lib/season-updates"
+import { patchChangeTone, sectionTagWord } from "../../lib/change-kinds"
+import { sectionTagKind } from "../../lib/section-tag-kind"
 import { HomeChangeCounts } from "./home-change-counts"
 import { useHomeSections, type HomeSection } from "./use-home-sections"
 import "./home-explore.css"
 
 const GlossaryMark = gameIcon("spell-book")
+
+/** The tag of a card the version in force changed: the word for what it did, in that kind's colour. */
+function HomeCardTag({ kinds }: { kinds?: [kind: string, count: number][] }) {
+  const { locale } = useWikiContext()
+  if (!kinds) return null
+  const kind = sectionTagKind(kinds.map(([name]) => name))
+  return (
+    <span className="wiki-home-card-tag" data-tone={patchChangeTone(kind)}>
+      {sectionTagWord(kind, locale)}
+    </span>
+  )
+}
 
 /** How many pictures each section's strip holds; the wide cards hold more. */
 const STRIP_SIZE: Partial<Record<HomeSection["key"], number>> = {
@@ -69,8 +83,8 @@ function Strip({ section }: { section: HomeSection }) {
 
 /**
  * Every section of the Wiki as a hero card: its real pictures fill it, and at its foot the section's mark in a grey
- * socket, its name in plain light text and its count (for updates, the change marks with their numbers); a quiet "New"
- * tag when the season in force changed it. Heroes, skins and updates take two columns; the four armory catalogs, the
+ * socket, its name in plain light text and its count (for updates, the change marks with their numbers); a tag with the
+ * word for what the version in force did to it, as in the sidebar. Heroes, skins and updates take two columns; the four armory catalogs, the
  * glossary and game modes one each (the glossary two when there are no modes).
  */
 export function HomeExplore() {
@@ -88,7 +102,7 @@ export function HomeExplore() {
         {sections.map((section) => (
           <li key={section.key} className="wiki-home-card" data-section={section.key}>
             <Strip section={section} />
-            {marks[section.key] && <span className="wiki-home-card-new">{t("Mới", "New")}</span>}
+            <HomeCardTag kinds={marks[section.key]?.kinds} />
             <span className="wiki-home-card-body">
               <span className="wiki-home-card-socket">
                 <WikiIcon name={section.icon} size={20} />
