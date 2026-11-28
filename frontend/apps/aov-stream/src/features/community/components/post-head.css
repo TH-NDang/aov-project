@@ -50,3 +50,8 @@
   color: var(--hub-accent-strong);
   font-weight: 600;
 }
+.ps-head-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

@@ -1,12 +1,16 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
+import { useQuery } from "@tanstack/react-query"
 import type { CommunityPost, PageCard } from "@aov/community-contracts"
 import { profileKindLabels } from "@aov/community-contracts"
 import { OfficialName } from "../../../components/official-name"
 import { PageMark } from "../../../components/page-mark"
+import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { profileKindEnglish, TimeAgo } from "../../../components/community-ui"
+import { profileKindEnglish, regionKey, regionName, TimeAgo } from "../../../components/community-ui"
+import { communityApi } from "../../../lib/community-api"
+import { communityKeys } from "../../../lib/community-keys"
 import { useFollowPage } from "../../../lib/community-queries"
 import { AuthorMark } from "./post-comments"
 import "./post-head.css"
@@ -15,7 +19,8 @@ import "./post-head.css"
  * The top line of a post: who wrote it, as a mark and a name, and when. A page writes as itself; a member who wrote on
  * a page shows as themselves, with the page after the name where the list holds posts of several pages (`onPage` is
  * false). `page` is missing while the list still reads it. `following` is null for signed-out readers, who see no
- * follow button. `menu` holds the post's other actions, at the end of the line.
+ * follow button. `menu` holds the post's other actions, at the end of the line. A page that names its country shows
+ * the flag and the country where its kind would be, so a reader sees at once which region a post comes from.
  */
 export function PostHead({
   post,
@@ -30,8 +35,18 @@ export function PostHead({
   following: Set<string> | null
   menu?: ReactNode
 }) {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const follow = useFollowPage()
+  // The feed's page card carries no country; the page's profile, shared with the page itself, does.
+  const profile = useQuery({
+    queryKey: communityKeys.publicPage(page?.id ?? ""),
+    queryFn: () => communityApi.page(page!.id),
+    enabled: !!page && post.asPage,
+    staleTime: 10 * 60_000,
+    retry: false,
+  })
+  const country = post.asPage ? profile.data?.content?.country : null
+  const region = regionName(country, languageTag)
   const byPage = post.asPage && page
   const to = page && `/pages/${page.code}`
   return (
@@ -64,6 +79,11 @@ export function PostHead({
         <span className="ps-head-meta">
           {!post.asPage ? (
             <span>{text("Thành viên cộng đồng", "Community member")}</span>
+          ) : region ? (
+            <span className="ps-head-region">
+              <RegionMark code={regionKey(country)} size={16} />
+              {region}
+            </span>
           ) : (
             page && <span>{text(profileKindLabels[page.kind], profileKindEnglish[page.kind])}</span>
           )}
