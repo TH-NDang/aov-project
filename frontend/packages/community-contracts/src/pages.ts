@@ -130,7 +130,8 @@ export type PageViewer = { role: PageRole | ""; following: boolean; version: num
 export type CommunityPost = {
   id: string
   version: number
-  pageId: string
+  /** The page the post speaks for; null for a member's own post, which belongs to no page. */
+  pageId: string | null
   authorName: string
   asPage: boolean
   body: string
@@ -176,9 +177,13 @@ export type PageCard = {
   name: string
   avatarUrl?: string | null
   represented: boolean
+  /** On a player's card: the team they play for now. */
+  team?: TeamBadge | null
 }
-/** An item of the cross-page feed (`GET /posts`, `GET /me/feed`). */
-export type FeedPost = { post: CommunityPost; page: PageCard }
+/** A team as a player's posts show it, beside the player's name. */
+export type TeamBadge = { id: string; code: string; name: string; logoUrl?: string | null }
+/** An item of the cross-page feed (`GET /posts`, `GET /me/feed`); a member's own post has no page. */
+export type FeedPost = { post: CommunityPost; page: PageCard | null }
 export type CommunityComment = {
   id: string
   postId: string
@@ -237,7 +242,8 @@ export type CommunityNotification = {
 }
 export type CommunityReport = {
   id: string
-  pageId: string
+  /** Null for a report on a member's own post, which belongs to no page. */
+  pageId: string | null
   postId?: string
   commentId?: string
   reason: string
