@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CommunityPost, PageCard, PageRole } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -35,29 +35,34 @@ export function AuthorMark({ name, small = false }: { name: string; small?: bool
 }
 
 /**
- * The comments under a post, loaded as the reader scrolls, and the box to add one. `page` is the page the post is on,
- * whose representatives may answer as it. Moderators of the page can hide a comment; anyone signed in can report one
- * through `onReport`.
+ * The comments under a post, loaded as the reader scrolls, and the box to add one at their foot; a page that holds the
+ * box elsewhere passes `box={false}` and raises `reveal` after each new comment, which then comes into view. `page` is
+ * the page the post is on, whose representatives may answer as it. Moderators of the page can hide a comment; anyone
+ * signed in can report one through `onReport`.
  */
 export function PostComments({
   post,
   page,
   role,
   onReport,
+  box = true,
+  reveal = 0,
 }: {
   post: CommunityPost
   page?: PageCard
   role: PageRole | ""
   onReport: (commentId: string) => void
+  box?: boolean
+  reveal?: number
 }) {
-  const session = useCommunitySession()
-  const signedIn = useSignedInAction()
   const client = useQueryClient()
   const { text } = useStreamLocale()
-  const [body, setBody] = useState("")
-  const [asPage, setAsPage] = useState(false)
   const list = useRef<HTMLOListElement>(null)
-  const member = session.status === "authenticated"
+  // The new comment is the last one; it comes into view above the box it was written in.
+  const showLast = () => list.current?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  useEffect(() => {
+    if (reveal) list.current?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }, [reveal])
   const comments = useInfiniteQuery({
     queryKey: communityKeys.comments(post.id),
     initialPageParam: 0,
@@ -70,15 +75,6 @@ export function PostComments({
     await client.invalidateQueries({ queryKey: communityKeys.comments(post.id) })
     await refreshPostLists(client)
   }
-  const reply = useMutation({
-    mutationFn: () => communityApi.comment(post.id, { body, asPage }),
-    onSuccess: async () => {
-      setBody("")
-      await refresh()
-      // The new comment is the last one; it comes into view above the box it was written in.
-      list.current?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" })
-    },
-  })
   const hide = useMutation({
     mutationFn: (commentId: string) => communityApi.moderate(post.pageId, { postId: post.id, commentId, hidden: true }),
     onSuccess: refresh,
@@ -91,9 +87,9 @@ export function PostComments({
           {comments.error.message}
         </p>
       )}
-      {(reply.isError || hide.isError) && (
+      {hide.isError && (
         <p className="cp-error" role="alert">
-          {reply.error?.message || hide.error?.message}
+          {hide.error.message}
         </p>
       )}
       {comments.isLoading && <p className="cp-muted">{text("Đang tải bình luận…", "Loading comments…")}</p>}
@@ -169,51 +165,85 @@ export function PostComments({
         label={text("Đang tải thêm bình luận", "Loading more comments")}
         retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
       />
-      {/* Everyone sees the box; a guest who sends is asked to sign in first, with what they wrote kept in the box. */}
-      <div className="pc-foot">
-        <form
-          className="pc-reply"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!member) return signedIn(text("Đăng nhập để bình luận.", "Sign in to comment."), () => undefined)
-            if (body.trim()) reply.mutate()
-          }}
-        >
-          <span className="pc-self">
-            {member ? (
-              <AuthorMark name={session.name} small />
-            ) : (
-              <span className="pc-guest" aria-hidden="true">
-                <StreamIcon name="user" size={16} />
-              </span>
-            )}
-          </span>
-          <label className="pc-field">
-            <span className="sr-only">{text("Bình luận của bạn", "Your comment")}</span>
-            <textarea
-              rows={1}
-              maxLength={4000}
-              placeholder={text("Viết bình luận…", "Write a comment…")}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-            />
-          </label>
-          <button
-            className="pc-send"
-            aria-label={text("Gửi bình luận", "Send comment")}
-            title={text("Gửi bình luận", "Send comment")}
-            disabled={member && (reply.isPending || !body.trim())}
-          >
-            <StreamIcon name="send" size={18} />
-          </button>
-          {member && role && (
-            <label className="cp-check pc-as">
-              <input type="checkbox" checked={asPage} onChange={(event) => setAsPage(event.target.checked)} />
-              {text("Trả lời với tư cách trang", "Reply as the page")}
-            </label>
-          )}
-        </form>
-      </div>
+      {box && (
+        <div className="pc-foot">
+          <CommentBox post={post} role={role} onSent={showLast} />
+        </div>
+      )}
     </div>
+  )
+}
+
+/**
+ * The box to write a comment on a post. Everyone sees it; a guest who sends is asked to sign in first, with what they
+ * wrote kept in the box. A representative of the page may answer as it. `onSent` follows each comment that went out.
+ */
+export function CommentBox({ post, role, onSent }: { post: CommunityPost; role: PageRole | ""; onSent: () => void }) {
+  const session = useCommunitySession()
+  const signedIn = useSignedInAction()
+  const client = useQueryClient()
+  const { text } = useStreamLocale()
+  const [body, setBody] = useState("")
+  const [asPage, setAsPage] = useState(false)
+  const member = session.status === "authenticated"
+  const reply = useMutation({
+    mutationFn: () => communityApi.comment(post.id, { body, asPage }),
+    onSuccess: async () => {
+      setBody("")
+      await client.invalidateQueries({ queryKey: communityKeys.comments(post.id) })
+      await refreshPostLists(client)
+      onSent()
+    },
+  })
+  return (
+    <>
+      <form
+        className="pc-reply"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!member) return signedIn(text("Đăng nhập để bình luận.", "Sign in to comment."), () => undefined)
+          if (body.trim()) reply.mutate()
+        }}
+      >
+        <span className="pc-self">
+          {member ? (
+            <AuthorMark name={session.name} small />
+          ) : (
+            <span className="pc-guest" aria-hidden="true">
+              <StreamIcon name="user" size={16} />
+            </span>
+          )}
+        </span>
+        <label className="pc-field">
+          <span className="sr-only">{text("Bình luận của bạn", "Your comment")}</span>
+          <textarea
+            rows={1}
+            maxLength={4000}
+            placeholder={text("Viết bình luận…", "Write a comment…")}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+          />
+        </label>
+        <button
+          className="pc-send"
+          aria-label={text("Gửi bình luận", "Send comment")}
+          title={text("Gửi bình luận", "Send comment")}
+          disabled={member && (reply.isPending || !body.trim())}
+        >
+          <StreamIcon name="send" size={18} />
+        </button>
+        {member && role && (
+          <label className="cp-check pc-as">
+            <input type="checkbox" checked={asPage} onChange={(event) => setAsPage(event.target.checked)} />
+            {text("Trả lời với tư cách trang", "Reply as the page")}
+          </label>
+        )}
+      </form>
+      {reply.isError && (
+        <p className="cp-error" role="alert">
+          {reply.error.message}
+        </p>
+      )}
+    </>
   )
 }

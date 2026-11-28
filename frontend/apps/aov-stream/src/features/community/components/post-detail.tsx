@@ -37,22 +37,36 @@ export function usePostDetail() {
 
 /**
  * The page a phone opens for one post, over the list it came from: a bar with the way back (an arrow), its name and the
- * post's menu, then the whole post. The list keeps its place underneath; Escape goes back too.
+ * post's menu, then the whole post, and `footer` held at the screen's foot (the box to write a comment). The list keeps
+ * its place underneath; Escape goes back too.
  */
-export function PostDetail({ menu, back, children }: { menu: ReactNode; back: () => void; children: ReactNode }) {
+export function PostDetail({
+  menu,
+  back,
+  footer,
+  children,
+}: {
+  menu: ReactNode
+  back: () => void
+  footer: ReactNode
+  children: ReactNode
+}) {
   const { text } = useStreamLocale()
-  const backButton = useRef<HTMLButtonElement>(null)
+  const layer = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const root = document.documentElement
     const overflow = root.style.overflow
     root.style.overflow = "hidden"
-    backButton.current?.focus({ preventScroll: true })
+    // The page takes the focus, so keys reach it, without ringing the back arrow a finger did not choose.
+    layer.current?.focus({ preventScroll: true })
     return () => {
       root.style.overflow = overflow
     }
   }, [])
   return createPortal(
     <div
+      ref={layer}
+      tabIndex={-1}
       className="ps-detail"
       role="dialog"
       aria-modal="true"
@@ -64,7 +78,6 @@ export function PostDetail({ menu, back, children }: { menu: ReactNode; back: ()
     >
       <header className="ps-detail-bar">
         <button
-          ref={backButton}
           type="button"
           className="ps-detail-back"
           aria-label={text("Trở lại", "Back")}
@@ -77,6 +90,7 @@ export function PostDetail({ menu, back, children }: { menu: ReactNode; back: ()
         <span className="ps-detail-menu">{menu}</span>
       </header>
       <div className="ps-detail-body">{children}</div>
+      <footer className="ps-detail-foot">{footer}</footer>
     </div>,
     document.body,
   )

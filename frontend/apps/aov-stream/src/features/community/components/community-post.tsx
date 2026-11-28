@@ -20,6 +20,7 @@ import { postForm } from "../model/post-form"
 import { replacesWords } from "../model/post-translation"
 import { PostImages, PostVideo } from "./post-media"
 import { PostCommentsSheet } from "./post-comments-sheet"
+import { CommentBox, PostComments } from "./post-comments"
 import { PostHead } from "./post-head"
 import { PostDetail } from "./post-detail"
 import { PostDraftActions, PostEditForm, PostReportForm } from "./post-forms"
@@ -60,6 +61,9 @@ export function PostCard({
   const { text, languageTag } = useStreamLocale()
   const translation = usePostTranslationState(post)
   const [commenting, setCommenting] = useState(false)
+  // On the post's own page: how many comments went out, so the newest comes into view, and the box at the foot.
+  const [sent, setSent] = useState(0)
+  const box = useRef<HTMLDivElement>(null)
   const [editing, setEditing] = useState(false)
   // The report being written; the counter starts a fresh form each time a report is asked for.
   const [reporting, setReporting] = useState<{ commentId?: string; at: number } | null>(null)
@@ -212,7 +216,7 @@ export function PostCard({
                 `${post.comments.toLocaleString(languageTag)} ${post.comments === 1 ? "comment" : "comments"}`,
               )}
               disabled={!published}
-              onClick={() => setCommenting(true)}
+              onClick={() => (detail ? box.current?.querySelector("textarea")?.focus() : setCommenting(true))}
             >
               <StreamIcon name="message" size={20} />
               {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
@@ -232,6 +236,15 @@ export function PostCard({
             onClose={() => setReporting(null)}
           />
         )}
+        {detail && (
+          <>
+            <h2 className="ps-detail-heading">
+              {text("Bình luận", "Comments")}
+              {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
+            </h2>
+            <PostComments post={post} page={page} role={role} onReport={startReport} box={false} reveal={sent} />
+          </>
+        )}
         <PostCommentsSheet
           open={commenting}
           onOpenChange={setCommenting}
@@ -247,7 +260,15 @@ export function PostCard({
     </article>
   )
   return detail ? (
-    <PostDetail menu={menu} back={detail}>
+    <PostDetail
+      menu={menu}
+      back={detail}
+      footer={
+        <div ref={box}>
+          <CommentBox post={post} role={role} onSent={() => setSent((count) => count + 1)} />
+        </div>
+      }
+    >
       {card}
     </PostDetail>
   ) : (

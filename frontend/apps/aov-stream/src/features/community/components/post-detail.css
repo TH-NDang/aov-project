@@ -5,8 +5,9 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: var(--hub-bg);
+  background: var(--hub-surface);
   color: var(--hub-text);
+  outline: none;
 }
 .ps-detail-bar {
   display: grid;
@@ -50,4 +51,30 @@
   padding: 4px var(--hub-gutter) max(24px, env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* The comments of the opened post, under it, and the box to write one held at the screen's foot. */
+.ps-detail-heading {
+  display: flex;
+  justify-self: stretch;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.ps-detail-heading > span {
+  color: var(--hub-muted);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ps-detail-foot {
+  flex: none;
+  padding: 10px var(--hub-gutter) max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hub-border);
+  background: var(--hub-surface);
 }
