@@ -134,14 +134,17 @@ class TermSlugsTest {
     }
 
     @Test
-    void aNewKeyAnotherTermHoldsAsASlugIsRefusedButAListedTermAndATermWithItsOwnSlugPass() {
+    void aNewKeyAnotherTermHoldsAsASlugIsRefusedButAnExistingTermAndATermWithItsOwnSlugPass() {
         term("noi-tai", true, "Nội tại", "Passive");
+        term("lam-cham", false, "Làm chậm", "Slow");
+        when(slugs.findBySlug("lam-cham"))
+                .thenReturn(List.of(TermSlug.current("noi-tai", "en-US", "lam-cham", "test", "editor", NOW)));
         when(slugs.findBySlug("passive"))
                 .thenReturn(List.of(TermSlug.current("noi-tai", "en-US", "passive", "test", "editor", NOW)));
         when(slugs.findBySlug("tam-xa"))
                 .thenReturn(List.of(TermSlug.current("tam-xa", "vi-VN", "tam-xa", "test", "editor", NOW)));
 
-        service.requireNewKeysFree(List.of("noi-tai", "tam-xa", "hoi-chieu"));
+        service.requireNewKeysFree(List.of("noi-tai", "lam-cham", "tam-xa", "hoi-chieu"));
 
         assertThatThrownBy(() -> service.requireNewKeysFree(List.of("passive")))
                 .isInstanceOfSatisfying(ApiException.class, error -> {

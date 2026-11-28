@@ -96,14 +96,15 @@ public class TermSlugs implements PublicSlugSource {
     }
 
     /**
-     * Refuses a term key the glossary does not list yet when another term holds it as a slug, current or retired, in
-     * any locale: a key reaches its term in every locale, so it would lead to two terms. A term listed again keeps its
-     * own slugs. It runs in the caller's transaction before a settings save replaces the entries.
+     * Refuses a term key the settings do not have yet when another term holds it as a slug, current or retired, in any
+     * locale: a key reaches its term in every locale, so it would lead to two terms. A term added again keeps its own
+     * slugs, and a key the settings already have is left alone, so a save never fails over an existing entry. It runs
+     * in the caller's transaction before a settings save replaces the entries.
      */
     public void requireNewKeysFree(Collection<String> referenceKeys) {
-        var listed = Set.copyOf(slugs.glossaryKeys(TERM_KIND));
+        var existing = Set.copyOf(slugs.referenceKeys(TERM_KIND));
         for (String key : referenceKeys) {
-            if (listed.contains(key)) {
+            if (existing.contains(key)) {
                 continue;
             }
             var holder = slugs.findBySlug(key).stream().map(TermSlug::getReferenceKey)

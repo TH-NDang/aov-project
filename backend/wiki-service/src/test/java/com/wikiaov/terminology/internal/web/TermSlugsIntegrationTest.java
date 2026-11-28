@@ -145,7 +145,7 @@ class TermSlugsIntegrationTest {
     }
 
     @Test
-    void aNewTermMayNotTakeAnotherTermsSlugAsItsKeyButATermListedAgainKeepsItsOwn() throws Exception {
+    void aNewTermMayNotTakeAnotherTermsSlugAsItsKeyButATermAddedAgainKeepsItsOwn() throws Exception {
         var refused = write(entities -> entities.add(term("passive", true, "Bị động", "Passive")), 422);
 
         assertThat(context(refused, "REFERENCE_INVALID_SETTINGS")).containsEntry("referenceKey", "passive")
