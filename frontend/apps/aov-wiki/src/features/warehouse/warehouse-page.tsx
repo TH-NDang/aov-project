@@ -71,6 +71,11 @@ export default function WarehousePage() {
   const main = useRef<HTMLDivElement>(null)
   // Where an entry stood on screen before the panel beside the catalog came or went.
   const held = useRef<{ element: HTMLElement; top: number } | null>(null)
+  // On a phone an open entry is a page of its own; the catalog waits out of sight, and where it was scrolled to is kept
+  // for the way back.
+  const entryPage = !wide && !!selectedId
+  const catalogScroll = useRef(0)
+  const wasEntryPage = useRef(entryPage)
   const catalog = useQuery(warehouseCatalogQuery(kind, scope))
   const metadata = useQuery(warehouseGroupsQuery(kind, scope.locale))
   const entries = catalog.data ?? NO_ENTRIES
@@ -134,6 +139,14 @@ export default function WarehousePage() {
     return () => cancelAnimationFrame(frame)
   }, [selectedId, wide])
 
+  // A page of its own starts at its top, also after a step to the next entry; back on the catalog the reader is where
+  // they left it.
+  useLayoutEffect(() => {
+    if (entryPage) window.scrollTo({ top: 0, behavior: "instant" })
+    else if (wasEntryPage.current) window.scrollTo({ top: catalogScroll.current, behavior: "instant" })
+    wasEntryPage.current = entryPage
+  }, [entryPage, selectedId])
+
   // Stepping from the panel can land on an entry that is out of view; the catalog follows it.
   const selectedKey = selectedEntry?.id
   const stepped = useRef(false)
@@ -148,6 +161,7 @@ export default function WarehousePage() {
 
   function select(entry: WarehouseEntry, button?: HTMLElement) {
     if (button) trigger.current = button
+    if (!wide && !selectedId) catalogScroll.current = window.scrollY
     // A press inside the catalog keeps that entry in place; a step from the panel brings the next one into view.
     if (button && main.current?.contains(button)) hold(button)
     else stepped.current = wide && !!selectedId
@@ -225,144 +239,150 @@ export default function WarehousePage() {
     />
   )
   const scoped = !!(scope.seasonId || scope.patchVariantId) && !scope.includeUnscoped
+  const detail = (
+    <WarehouseDetail
+      selectedId={selectedId}
+      entries={entries}
+      order={order}
+      kind={kind}
+      groups={groups}
+      loading={catalog.isPending}
+      inline={wide}
+      onClose={clearSelection}
+      onSelect={select}
+      returnFocus={trigger}
+    />
+  )
 
   return (
     <PublishedWarehouseView entries={entries} groups={groups} kind={kind}>
       <div className={`wiki-warehouse-page wiki-warehouse-${kind}`}>
-        <WarehouseHeading
-          kind={kind}
-          title={sectionName}
-          entryOpen={!!selectedEntry}
-          count={catalog.isPending ? undefined : entries.length}
-          version={version}
-          showcase={(intro) =>
-            kind === "enchantments" ? (
-              <EnchantmentShowcase intro={intro} entries={entries} groups={groups} />
-            ) : kind === "items" ? (
-              <ItemShowcase intro={intro} entries={entries} />
-            ) : kind === "arcana" ? (
-              <ArcanaShowcase intro={intro} entries={entries} params={params} />
-            ) : (
-              <SpellShowcase intro={intro} entries={entries} />
-            )
-          }
-        />
-        <WarehouseControls
-          kind={kind}
-          search={search}
-          onSearch={setSearch}
-          entries={filtered}
-          allEntries={entries}
-          groups={groups}
-          group={group}
-          params={params}
-          onFilters={changeFilters}
-          itemView={itemView}
-          loading={catalog.isPending || metadata.isPending}
-        />
-        {metadata.isError && (
-          <div className="wiki-warehouse-notice" role="status">
-            {text("Chưa tải được bộ lọc nhóm.", "Group filters could not be loaded.")}
-            <button type="button" onClick={() => void metadata.refetch()}>
-              {wikiText(scope.locale, "Thử lại", "Retry")}
-            </button>
-          </div>
-        )}
-        {catalog.isError && catalog.data && (
-          <div className="wiki-warehouse-notice" role="status">
-            {text(
-              "Chưa kết nối lại được. Đang hiển thị dữ liệu đã tải.",
-              "Showing cached data while the connection is unavailable.",
-            )}
-            <button type="button" onClick={() => void catalog.refetch()}>
-              {wikiText(scope.locale, "Thử lại", "Retry")}
-            </button>
-          </div>
-        )}
-        <PatchChangesRow entries={[...subjects.values()]} failed={changes.failed} retry={changes.retry} />
-        <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
-          <div ref={main} className="wiki-warehouse-main">
-            {catalog.isPending ? (
-              <WarehouseSkeleton kind={kind} layout={itemView.preferred} />
-            ) : catalog.isError && !catalog.data ? (
-              <div className="wiki-warehouse-empty wiki-mascot-state" role="status">
-                <h2>{text("Chưa tải được dữ liệu", "Data could not be loaded")}</h2>
-                <p>{text("Kiểm tra kết nối rồi thử lại.", "Check your connection and try again.")}</p>
-                <button type="button" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>
-                  {wikiText(scope.locale, "Thử lại", "Retry")}
-                </button>
-              </div>
-            ) : !filtered.length ? (
-              <div className="wiki-warehouse-empty wiki-mascot-state" role="status">
-                <h2>
-                  {search
-                    ? text("Không có kết quả phù hợp", "No matching results")
-                    : text("Chưa có dữ liệu công khai tại mốc này", "No verified public data for this scope")}
-                </h2>
-                <p>
-                  {search
-                    ? text("Thử tên khác hoặc xóa từ khóa.", "Try another name or clear the search.")
-                    : scoped
-                      ? text(
-                          "Có thể bật kèm dữ liệu nền chưa rõ mốc để tham khảo.",
-                          "You can include undated baselines for reference.",
-                        )
-                      : text(
-                          "Các mục sẽ xuất hiện sau khi được biên tập và xuất bản.",
-                          "Entries appear after editorial publication.",
-                        )}
-                </p>
-                {!search && scoped && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      scope.setScope({
-                        seasonId: scope.seasonId,
-                        patchVariantId: scope.patchVariantId,
-                        includeUnscoped: true,
-                      })
-                    }
-                  >
-                    {text("Xem thêm dữ liệu chưa rõ patch", "Include undated entries")}
-                  </button>
-                )}
-                {search && (
-                  <button type="button" onClick={() => setSearch("")}>
-                    {text("Xóa từ khóa", "Clear search")}
-                  </button>
-                )}
-              </div>
-            ) : (
-              <WarehouseCatalog
-                key={kind}
-                kind={kind}
-                entries={filtered}
-                allEntries={entries}
-                groups={groups}
-                group={group}
-                params={params}
-                selectedId={selectedEntry?.id ?? selectedId}
-                onGroupChange={(value) => changeFilters({ group: value || null })}
-                onFilters={changeFilters}
-                onSelect={select}
-                onClear={clearSelection}
-                itemView={itemView}
-              />
-            )}
-          </div>
-          <WarehouseDetail
-            selectedId={selectedId}
-            entries={entries}
-            order={order}
+        <div className="wiki-warehouse-catalog-view" hidden={entryPage || undefined}>
+          <WarehouseHeading
             kind={kind}
-            groups={groups}
-            loading={catalog.isPending}
-            inline={wide}
-            onClose={clearSelection}
-            onSelect={select}
-            returnFocus={trigger}
+            title={sectionName}
+            entryOpen={!!selectedEntry}
+            count={catalog.isPending ? undefined : entries.length}
+            version={version}
+            showcase={(intro) =>
+              kind === "enchantments" ? (
+                <EnchantmentShowcase intro={intro} entries={entries} groups={groups} />
+              ) : kind === "items" ? (
+                <ItemShowcase intro={intro} entries={entries} />
+              ) : kind === "arcana" ? (
+                <ArcanaShowcase intro={intro} entries={entries} params={params} />
+              ) : (
+                <SpellShowcase intro={intro} entries={entries} />
+              )
+            }
           />
+          <WarehouseControls
+            kind={kind}
+            search={search}
+            onSearch={setSearch}
+            entries={filtered}
+            allEntries={entries}
+            groups={groups}
+            group={group}
+            params={params}
+            onFilters={changeFilters}
+            itemView={itemView}
+            loading={catalog.isPending || metadata.isPending}
+          />
+          {metadata.isError && (
+            <div className="wiki-warehouse-notice" role="status">
+              {text("Chưa tải được bộ lọc nhóm.", "Group filters could not be loaded.")}
+              <button type="button" onClick={() => void metadata.refetch()}>
+                {wikiText(scope.locale, "Thử lại", "Retry")}
+              </button>
+            </div>
+          )}
+          {catalog.isError && catalog.data && (
+            <div className="wiki-warehouse-notice" role="status">
+              {text(
+                "Chưa kết nối lại được. Đang hiển thị dữ liệu đã tải.",
+                "Showing cached data while the connection is unavailable.",
+              )}
+              <button type="button" onClick={() => void catalog.refetch()}>
+                {wikiText(scope.locale, "Thử lại", "Retry")}
+              </button>
+            </div>
+          )}
+          <PatchChangesRow entries={[...subjects.values()]} failed={changes.failed} retry={changes.retry} />
+          <div className="wiki-warehouse-body" data-detail={wide && selectedId ? "" : undefined}>
+            <div ref={main} className="wiki-warehouse-main">
+              {catalog.isPending ? (
+                <WarehouseSkeleton kind={kind} layout={itemView.preferred} />
+              ) : catalog.isError && !catalog.data ? (
+                <div className="wiki-warehouse-empty wiki-mascot-state" role="status">
+                  <h2>{text("Chưa tải được dữ liệu", "Data could not be loaded")}</h2>
+                  <p>{text("Kiểm tra kết nối rồi thử lại.", "Check your connection and try again.")}</p>
+                  <button type="button" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>
+                    {wikiText(scope.locale, "Thử lại", "Retry")}
+                  </button>
+                </div>
+              ) : !filtered.length ? (
+                <div className="wiki-warehouse-empty wiki-mascot-state" role="status">
+                  <h2>
+                    {search
+                      ? text("Không có kết quả phù hợp", "No matching results")
+                      : text("Chưa có dữ liệu công khai tại mốc này", "No verified public data for this scope")}
+                  </h2>
+                  <p>
+                    {search
+                      ? text("Thử tên khác hoặc xóa từ khóa.", "Try another name or clear the search.")
+                      : scoped
+                        ? text(
+                            "Có thể bật kèm dữ liệu nền chưa rõ mốc để tham khảo.",
+                            "You can include undated baselines for reference.",
+                          )
+                        : text(
+                            "Các mục sẽ xuất hiện sau khi được biên tập và xuất bản.",
+                            "Entries appear after editorial publication.",
+                          )}
+                  </p>
+                  {!search && scoped && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        scope.setScope({
+                          seasonId: scope.seasonId,
+                          patchVariantId: scope.patchVariantId,
+                          includeUnscoped: true,
+                        })
+                      }
+                    >
+                      {text("Xem thêm dữ liệu chưa rõ patch", "Include undated entries")}
+                    </button>
+                  )}
+                  {search && (
+                    <button type="button" onClick={() => setSearch("")}>
+                      {text("Xóa từ khóa", "Clear search")}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <WarehouseCatalog
+                  key={kind}
+                  kind={kind}
+                  entries={filtered}
+                  allEntries={entries}
+                  groups={groups}
+                  group={group}
+                  params={params}
+                  selectedId={selectedEntry?.id ?? selectedId}
+                  onGroupChange={(value) => changeFilters({ group: value || null })}
+                  onFilters={changeFilters}
+                  onSelect={select}
+                  onClear={clearSelection}
+                  itemView={itemView}
+                />
+              )}
+            </div>
+            {wide && detail}
+          </div>
         </div>
+        {!wide && detail}
       </div>
     </PublishedWarehouseView>
   )

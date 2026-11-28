@@ -1,23 +1,64 @@
 /*
- * The account button and its panel, matched to the market button and panel beside it: the same soft round fill, the
- * same 300px panel aligned to the button's right edge. The head holds the picture or initial and the name; the rows
- * below are 40px, each with its mark.
+ * The account and settings button of the wide header and its panel. The button is the reader's picture or initial in
+ * the same soft round fill as the search beside it, the data market's flag on its lower right corner. The panel is
+ * 320px, aligned to the button's right edge: the account first (picture, name, then the account page and signing out,
+ * or signing in), then the market, the language and the display settings under small titles.
  */
-.wiki-account-trigger {
+.wiki-user-trigger {
+  position: relative;
   display: grid;
   width: 36px;
   height: 36px;
+  flex: none;
   place-items: center;
   border-radius: var(--aov-radius-pill);
   background: color-mix(in srgb, var(--aov-text) 6%, transparent);
 }
-.wiki-account-trigger:hover,
-.wiki-account-trigger[data-state="open"] {
-  background: color-mix(in srgb, var(--aov-text) 9%, transparent);
+.wiki-user-trigger:hover,
+.wiki-user-trigger[data-state="open"] {
+  background: color-mix(in srgb, var(--aov-text) 12%, transparent);
 }
-.wiki-account-trigger:focus-visible {
+.wiki-user-trigger[data-state="open"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+}
+.wiki-user-trigger:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
+}
+/* Over artwork the button takes a darker fill until the bar has filled in, as the search beside it does. */
+.wiki-header[data-variant="hero"] .wiki-user-trigger {
+  background: color-mix(in srgb, var(--aov-wiki-bar) 72%, transparent);
+}
+/* The flag sits on the picture's corner in a ring of the bar's colour, so it reads as a badge. */
+.wiki-user-trigger-flag {
+  position: absolute;
+  right: -2px;
+  bottom: 1px;
+  display: grid;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--aov-wiki-bar);
+}
+.wiki-user-trigger-flag > img {
+  width: 16px;
+  height: 11px;
+}
+.wiki-user-trigger-flag > svg {
+  border-radius: 50%;
+  background: var(--aov-wiki-bar);
+  color: var(--aov-muted);
+}
+.wiki-user-panel[data-slot="popover-content"] {
+  display: grid;
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(640px, calc(100dvh - 80px));
+  gap: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 8px;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  box-shadow: var(--aov-shadow-lg);
 }
 .wiki-account-avatar {
   display: grid;
@@ -45,17 +86,6 @@
   width: 40px;
   height: 40px;
   font-size: 1rem;
-}
-.wiki-account-panel[data-slot="popover-content"] {
-  display: grid;
-  width: min(300px, calc(100vw - 24px));
-  gap: 6px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-card);
-  padding: 8px;
-  background: var(--aov-popover);
-  color: var(--aov-text);
-  box-shadow: var(--aov-shadow-lg);
 }
 .wiki-account-head {
   display: flex;

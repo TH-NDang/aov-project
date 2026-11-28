@@ -252,7 +252,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* The compact header names the section, so the page names the patch itself and leads back to the list. */
+/* The compact header names the section and leads back to the list, so the page names the patch itself. */
 .wiki-patch-compact-head {
   display: grid;
   gap: 4px;
@@ -262,21 +262,8 @@
   display: flex;
   min-height: 36px;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
-}
-.wiki-patch-back {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 2px;
-  margin-left: -4px;
-  color: var(--aov-muted);
-  text-decoration: none;
-}
-.wiki-patch-back:hover {
-  color: var(--aov-accent);
 }
 .wiki-patch-title {
   font: var(--wiki-type-page);

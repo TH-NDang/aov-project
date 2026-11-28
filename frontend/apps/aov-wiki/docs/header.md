@@ -23,17 +23,20 @@
   "AOV Stream" dạng chữ thường, một dòng mô tả cắt bằng dấu ba chấm. Ứng dụng đang dùng có nền vàng nhạt và dấu tích;
   ứng dụng kia có mũi tên, sáng lên khi rê chuột. Chọn Stream mở frontend Stream trong cùng tab.
 - Giữa: ô tìm kiếm chung, cao 36px, rộng tối đa 420px, nằm giữa phần logo và phần tiện ích, hiện ở mọi bề rộng.
-- Phải: nút thị trường và ngôn ngữ (cờ và mã thị trường) và tài khoản. Nút mở một bảng gọn rộng 300px, canh mép phải
-  với nút (`WikiPreferenceControls`, `src/context/wiki-preferences.tsx`): tiêu đề nhỏ "Thị trường", mỗi thị trường một
+- Phải: một nút tài khoản và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Chủ dự án gộp nút thị
+  trường, ngôn ngữ với nút tài khoản ngày 29/11/2026: nút tròn có ảnh, chữ cái đầu của tên hoặc hình người khi chưa đăng
+  nhập, cờ thị trường dữ liệu nhỏ ở góc dưới phải. Bảng rộng 320px, canh mép phải với nút: phần tài khoản (xem mục Tài
+  khoản), rồi các phần cài đặt (`WikiPreferenceSections`, `src/context/wiki-preferences.tsx`): tiêu đề nhỏ "Thị trường", mỗi thị trường một
   hàng cao 40px có cờ và tên, thị trường đang chọn có nền vàng nhạt và dấu ✓, thị trường chưa hỗ trợ mờ đi với chữ "Chưa
   hỗ trợ" ở bên phải (lý do là tooltip); rồi tiêu đề nhỏ "Ngôn ngữ" và công tắc hai nửa Tiếng Việt | English, nửa đang
   chọn nổi lên; rồi tiêu đề nhỏ "Hiển thị" với ba hàng múi giờ, định dạng ngày, tiền tệ (nhãn bên trái, ô chọn bên phải).
   Không có câu giải thích. Thị trường Global của API không được đưa ra; đường dẫn hay lựa chọn cũ `region=GLOBAL` đọc
   thành Việt Nam. Tab đi qua từng lựa chọn, Escape đóng. Chọn thị trường thì bảng đóng.
-- Hai bảng của thanh rộng (thị trường và tài khoản) cùng kiểu: mở khi bấm, không mở khi rê chuột, cùng bề rộng và canh
-  mép phải với nút, cách nút 10px; mở bảng này thì bảng kia đóng; bấm ra ngoài, Escape hoặc sang trang khác thì đóng;
-  tiêu điểm vào bảng khi mở và về lại nút khi đóng.
-- Ô tìm kiếm, nút thị trường và nút tài khoản cùng một kiểu: không viền, bo tròn, nền mờ `--aov-text` 6% (9% khi rê
+- Rê chuột lên nút 0,12 giây thì bảng mở (chủ dự án muốn mở khi rê chuột); rời cả nút và bảng 0,26 giây thì bảng đóng,
+  trừ khi một danh sách mở từ bảng (múi giờ, định dạng ngày, tiền tệ) còn đang mở. Bấm nút thì bảng ghim lại, chỉ đóng
+  khi bấm ra ngoài, Escape hoặc sang trang khác; bàn phím và màn hình cảm ứng mở bảng bằng bấm. Mở bằng rê chuột thì tiêu
+  điểm bàn phím ở yên chỗ cũ; mở bằng bấm thì tiêu điểm vào bảng và về lại nút khi đóng. Bảng cách nút 10px.
+- Ô tìm kiếm và nút tài khoản cùng một kiểu: không viền, bo tròn, nền mờ `--aov-text` 6% (9% khi rê
   chuột). Ô tìm kiếm có viền xám sáng khi đang gõ.
 - Trang tướng (`variant="hero"`): thanh nằm trên ảnh tướng, trong suốt ở đầu trang; trong 100px cuộn đầu tiên nền, vạch
   dưới và độ blur tăng dần. `useScrollProgressVar` ghi `--header-solid` thẳng lên thẻ header, không cập nhật state hay
@@ -66,13 +69,18 @@
 Một hàng cao 48px (`WikiHeaderCompact`):
 
 - Trái: trang chủ để trống (`home`); Liên hệ, Tài khoản, trang không tìm thấy và các trang danh sách có nút ngôi nhà về
-  trang chủ; trang tướng có nút quay lại danh sách tướng, giữ nguyên bộ lọc đang dùng.
+  trang chủ. Một tướng, một mục kho (trang bị, phù hiệu, ngọc, phép), một chế độ và một bản cập nhật là trang riêng
+  (`backTo`, chủ dự án 29/11/2026): nút quay lại thay nút ngôi nhà. Nút quay lại về trang trước nếu người đọc đến từ
+  trong Wiki (giữ bộ lọc và chỗ đang cuộn), nếu không thì về trang danh sách của mục.
 - Giữa: chữ AOV WiKi (không có ảnh logo) ở trang chủ, Liên hệ, Tài khoản và trang không tìm thấy; trang chi tiết tướng
   để trống vì tên tướng đã lớn ngay trên ảnh bên dưới, rồi hiện nút ảnh, tên tướng và dấu đổi tướng khi tên đã cuộn
   khuất (prop `centre`); các trang khác ghi tên trang, bỏ chữ "Thư viện" ở đầu. Đây là `h1` của trang, trừ trang một chế độ và trang một bản cập nhật: hai
   trang này tự có `h1` mang tên riêng, nên header chỉ ghi tên mục (`pageTitleIsHeading`). Kho trang bị ghi chung "Kho
   trang bị", bốn phần là dãy tab dính ngay dưới header.
-- Phải: tìm kiếm, mục lục và "⋯". Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
+- Phải: tìm kiếm, mục lục và "⋯". Trang riêng chỉ có "⋯" (`WikiPageMenu`, `src/components/wiki-page-menu.tsx`) với
+  tùy chọn của chính trang: trang mục kho có "Đề xuất chỉnh sửa" và "Nguồn ảnh" (trước là hai nút nhỏ trên chi tiết),
+  mọi trang riêng có "Chia sẻ" (khi trình duyệt hỗ trợ) và "Sao chép liên kết"; trang ghi tùy chọn bằng
+  `usePageOptions` (`src/context/page-options.tsx`). Tài khoản và cài đặt ở lại "⋯" của các trang danh sách. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
   và nút chữ "Hủy" ("Cancel") cao 40px ở bên phải, và bên dưới header mở một màn tìm kiếm phủ kín trang: chưa gõ thì là
   bảng gợi ý có ảnh như trên wide (năm mặt tướng một hàng, các mục thành ô vuông dấu trên tên, ba ô một hàng); gõ chữ
   thì danh sách gợi ý chiếm cả màn, mỗi hàng cao 52px. Màn tìm kiếm là một mục riêng trong lịch sử trình duyệt: "Hủy",
@@ -139,10 +147,11 @@ Wiki, nên chỗ nào dùng class Tailwind thì ghi bo góc bằng token hoặc 
 
 ## Tài khoản
 
-Thanh rộng dùng `WikiAccountPopover` (`src/components/wiki-account-popover.tsx`): nút tròn có ảnh, chữ cái đầu của tên
-trên nền vàng, hoặc hình người khi chưa đăng nhập. Bảng chỉ có phần đầu (ảnh hoặc chữ cái, tên hoặc "Chưa đăng nhập", một
-dòng "Một tài khoản cho Wiki và Stream") và một việc: chưa đăng nhập là nút vàng "Đăng nhập"; đã đăng nhập là hai hàng
-40px "Cài đặt tài khoản" và "Đăng xuất". Cài đặt hiển thị nằm ở bảng thị trường, không lặp lại ở đây. Góp ý nằm ở chân
+Thanh rộng dùng `WikiUserMenu` (`src/components/wiki-user-menu.tsx`): nút tròn có ảnh, chữ cái đầu của tên trên nền
+vàng, hoặc hình người khi chưa đăng nhập, cờ thị trường ở góc. Phần tài khoản ở đầu bảng (ảnh hoặc chữ cái, tên hoặc
+"Chưa đăng nhập", một dòng "Một tài khoản cho Wiki và Stream") có một việc: chưa đăng nhập là nút vàng "Đăng nhập"; đã
+đăng nhập là hai hàng 40px "Cài đặt tài khoản" và "Đăng xuất". Thị trường, ngôn ngữ và hiển thị nằm ngay dưới trong cùng
+bảng. Góp ý nằm ở chân
 trang và trên từng trang, không đặt trong bảng vì hộp góp ý không mở được từ một bảng đang đóng. Compact dùng
 `PublicAccountSummary` ngay trong menu “⋯”, không mở popup tài khoản lồng nhau. Wiki không có thiết lập giao diện. Ngôn ngữ dùng `WikiContext`, giữ thị trường/bộ lọc hiện tại.
 Đăng nhập qua trang AOV riêng tại máy chủ xác thực, public client `aov-wiki` với Code + PKCE S256.

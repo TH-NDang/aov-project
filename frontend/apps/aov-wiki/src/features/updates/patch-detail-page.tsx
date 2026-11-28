@@ -603,14 +603,8 @@ function PatchContent({ release }: { release: PatchRelease }) {
     <>
       {layout === "compact" ? (
         <header className="wiki-patch-compact-head">
-          <div className="wiki-patch-compact-links">
-            {/* The header already names the section, so the way back says where it leads. */}
-            <Link className="wiki-patch-back" to={href("/updates")}>
-              <WikiIcon name="chevronLeft" size={16} />
-              {text("Tất cả bản cập nhật", "All updates")}
-            </Link>
-            {sourceLink}
-          </div>
+          {/* The header holds the way back to the list; the page keeps the link to where the notes were published. */}
+          {sourceLink && <div className="wiki-patch-compact-links">{sourceLink}</div>}
           <h1 className="wiki-patch-title">{title}</h1>
           <p>{meta}</p>
           {sourceList}
@@ -619,7 +613,11 @@ function PatchContent({ release }: { release: PatchRelease }) {
         <>
           <CatalogHeading
             title={title}
-            back={{ to: href("/updates"), label: t("Ghi chú cập nhật", "Patch notes") }}
+            trail={[
+              { label: t("Trang chủ", "Home"), to: href("/") },
+              { label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") },
+              { label: title },
+            ]}
             lead={meta}
             action={sourceLink}
           />

@@ -29,8 +29,8 @@
   là breadcrumb Trang chủ › Tướng › tên tướng (`WikiBreadcrumb` trong `src/components/wiki-breadcrumb.tsx`) thay cho
   nút quay lại. Trên compact các mục nằm trong tấm mục lục mở từ header.
 - Mỗi trang danh sách mở bằng `CatalogHeading` (`src/layout/catalog-heading.tsx`): tiêu đề (`title`), tối đa một dòng mờ
-  (`lead`), tối đa một nút hoặc phiên bản dữ liệu bên phải (`action`), và đường quay lại (`back`) cho trang không mở từ
-  header. Trên compact phần này không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
+  (`lead`), tối đa một nút hoặc phiên bản dữ liệu bên phải (`action`), và breadcrumb (`trail`) cho trang con, cùng kiểu
+  với trang tướng, chế độ và bản đồ. Trên compact phần này không hiện vì header đã ghi tên trang; trang mà header không ghi tên (Liên hệ, Tài khoản)
   truyền `compact` để giữ lại.
 - Sau đầu trang là điều khiển: tìm trước, lọc sau. Trên compact bộ lọc gom vào `PublicFilterSheet` hoặc một hàng cuộn
   ngang. Rồi đến nội dung, dùng hết cột trang; đoạn văn dài hẹp hơn, tối đa 72ch.
@@ -353,8 +353,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   xuống dưới phần chữ (sáu ảnh). Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản, chia theo Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ và chỉ giữ nhóm
   có dữ liệu. Nguồn lấy từ `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Trên wide đầu trang có
-  đường quay lại Ghi chú cập nhật, ngày và nguồn công bố; mục lục các tướng và mục thay đổi dính bên phải, tô sáng mục
-  đang đọc. Trên compact đầu trang có "Tất cả bản cập nhật" và tên bản (`h1`), mục lục thành một hàng cuộn ngang có ảnh
+  breadcrumb Trang chủ › Ghi chú cập nhật › tên bản, ngày và nguồn công bố; mục lục các tướng và mục thay đổi dính bên phải, tô sáng mục
+  đang đọc. Trên compact bản cập nhật là trang riêng: nút quay lại nằm trên header, đầu trang có tên bản (`h1`), mục lục thành một hàng cuộn ngang có ảnh
   tướng. Nhảy tới một mục ghi vị trí đó vào địa chỉ để chia sẻ được.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
 - Mỗi tướng là một thẻ trên nền bề mặt, có vạch xám mảnh bên trái như khối thay đổi ở trang tướng: đầu thẻ là

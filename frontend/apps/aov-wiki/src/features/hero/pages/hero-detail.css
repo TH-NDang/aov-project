@@ -163,15 +163,18 @@
 }
 /* The compact header sits on top of the artwork, so the page starts behind it. */
 @media (max-width: 899.98px) {
-  /* The artwork is the page's picture: it takes most of the first screen, the name standing at its foot. */
+  /*
+   * The artwork is the page's picture: about half of the first screen (lowered on 29/11/2026 so the name and what
+   * follows come up sooner), the name standing at its foot.
+   */
   .wiki-hero-profile {
-    min-height: clamp(380px, 60svh, 520px);
+    min-height: clamp(320px, 48svh, 420px);
   }
   .wiki-hero-profile-art {
     top: 55px;
     right: 50%;
-    width: min(80%, 278px);
-    height: 436px;
+    width: min(70%, 242px);
+    height: 380px;
     transform: translateX(50%);
   }
   .wiki-hero-profile[data-artwork="SPLASH"] .wiki-hero-profile-art {

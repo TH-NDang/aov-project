@@ -58,36 +58,10 @@
   gap: 8px;
 }
 /* Over artwork the controls take a darker fill until the bar has filled in, so they stay readable. */
-.wiki-header[data-variant="hero"] :is(.wiki-preference-trigger, .wiki-search:not(:focus-within)) {
+.wiki-header[data-variant="hero"] .wiki-search:not(:focus-within) {
   background: color-mix(in srgb, var(--aov-wiki-bar) 72%, transparent);
 }
 
-.wiki-preferences-desktop {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-/* The market button: the same soft round fill as the search and the account button beside it. */
-.wiki-preference-trigger {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  height: 36px;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid transparent;
-  border-radius: var(--aov-radius-pill);
-  padding: 0 10px 0 12px;
-  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
-  color: var(--aov-text-soft);
-}
-.wiki-preference-trigger > svg {
-  color: var(--aov-muted);
-}
-.wiki-preference-trigger:hover,
-.wiki-preference-trigger[data-state="open"] {
-  background: color-mix(in srgb, var(--aov-text) 9%, transparent);
-  color: var(--aov-text);
-}
 .wiki-preference-flag {
   display: block;
   width: 20px;
@@ -97,20 +71,10 @@
   object-fit: cover;
 }
 /*
- * The market and language panel: short sections under small titles. Markets are rows of 40px (flag, name, a check
- * on the current one, "Unavailable" on the right of one not yet supported); the two languages are a segmented switch.
+ * The market, language and display sections of the account and settings panel (wiki-user-menu.css): short sections
+ * under small titles. Markets are rows of 40px (flag, name, a check on the current one, "Unavailable" on the right of
+ * one not yet supported); the two languages are a segmented switch.
  */
-.wiki-preference-panel[data-slot="popover-content"] {
-  display: grid;
-  width: min(300px, calc(100vw - 24px));
-  gap: 4px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-card);
-  padding: 8px;
-  background: var(--aov-popover);
-  color: var(--aov-text);
-  box-shadow: var(--aov-shadow-lg);
-}
 .wiki-preference-heading {
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   margin: 0;
