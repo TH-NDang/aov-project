@@ -36,6 +36,10 @@
   border-color: var(--aov-line-strong);
   background: var(--aov-surface);
 }
+/* The label is part of the control, so a press on it opens the menu too; it keeps its quiet colour. */
+.wiki-version-trigger > .wiki-version-label {
+  color: var(--aov-muted);
+}
 .wiki-version-trigger > svg {
   flex: none;
   color: var(--aov-muted);
