@@ -33,7 +33,7 @@ Nakroth). Thứ hạng trong một đặc điểm vẫn là một nhận định
 
 ### Dữ liệu
 
-- Bảng `hero.hero_trait_tier` (V093): `trait_code`, `hero_id`, `tier` 1–5, `updated_at`; khóa `(trait_code, hero_id)`.
+- Bảng `hero.hero_trait_tier` (V094): `trait_code`, `hero_id`, `tier` 1–5, `updated_at`; khóa `(trait_code, hero_id)`.
   Là giá trị **hiện tại**, không thuộc phiên bản kỹ năng: mức so sánh các bộ kỹ năng của hôm nay giữa các tướng, và
   biên tập viên cần chấm cả đặc điểm trên một màn hình mà không phải mở bản nháp của từng tướng. Đổi mức có hiệu lực
   ngay, như mặc định chung của chỉ số (ADR-036).

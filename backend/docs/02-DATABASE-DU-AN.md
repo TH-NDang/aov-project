@@ -380,7 +380,7 @@ với `0`. Giá trị là số đọc từ game, không tính từ `base_value`.
 
 `base_value` là giá trị ở cấp 1 như màn Thuộc tính; `growth_per_level` là mức tăng mỗi cấp, `NULL` khi chưa ghi.
 
-### `hero.hero_trait_tier` (V093)
+### `hero.hero_trait_tier` (V094)
 
 Mức một đặc điểm (ADR-029) trong bộ kỹ năng của một tướng, so với các tướng cùng có nó (ADR-039). Giá trị hiện tại,
 không thuộc phiên bản kỹ năng; biên tập viên đổi trong Admin và người đọc thấy ngay.
