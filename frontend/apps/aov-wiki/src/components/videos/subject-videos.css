@@ -12,7 +12,7 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--aov-line);
+  background: var(--wiki-section-rule);
 }
 .wiki-videos .wiki-videos-heading :is(h2, h3) {
   font: var(--wiki-type-section);

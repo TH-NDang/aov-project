@@ -37,7 +37,7 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--aov-line);
+  background: var(--wiki-section-rule);
 }
 .wiki-handbook .wiki-hero-section-head h2 {
   display: flex;
@@ -720,7 +720,7 @@ button.wiki-handbook-action svg:first-child {
   border-radius: var(--aov-radius-card);
   padding: 16px 20px 16px 23px;
   background: var(--aov-surface);
-  box-shadow: inset 3px 0 0 var(--change-tone);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--change-tone) 60%, transparent);
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
 .wiki-version-changes[data-tone="up"] {

@@ -78,7 +78,7 @@
   border-radius: var(--aov-radius-card);
   padding: 0 12px 0 9px;
   background: var(--aov-surface);
-  box-shadow: inset 3px 0 0 var(--change-tone, var(--aov-line-strong));
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--change-tone, var(--aov-line-strong)) 60%, transparent);
   color: var(--aov-text);
   font: var(--wiki-type-category);
   text-decoration: none;

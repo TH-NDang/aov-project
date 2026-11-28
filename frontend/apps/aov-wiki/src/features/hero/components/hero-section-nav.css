@@ -3,8 +3,9 @@
   display: none;
 }
 /*
- * Both lists draw the reading line: a dot per section on one line from the first to the last, gold over the sections
- * already passed, the one being read lit with a halo. The side column keeps it light and small; the drawer is roomier.
+ * Both lists draw the reading line: a dot per section on one line from the first to the last, a brighter grey over the
+ * sections already passed, the one being read in white with a soft halo, no gold. The side column keeps it light and
+ * small; the drawer is roomier.
  */
 .wiki-hero-nav-list {
   --nav-dot: 10px;
@@ -35,10 +36,10 @@
   bottom: 50%;
 }
 .wiki-hero-nav-list li[data-read]::before {
-  background: color-mix(in srgb, var(--aov-accent) 55%, transparent);
+  background: var(--aov-line-strong);
 }
 .wiki-hero-nav-list li:has(> a[aria-current])::before {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--aov-accent) 55%, transparent) 50%, var(--aov-line) 50%);
+  background: linear-gradient(180deg, var(--aov-line-strong) 50%, var(--aov-line) 50%);
 }
 .wiki-hero-nav-list a {
   font: var(--wiki-type-meta);
@@ -70,31 +71,31 @@
   color: var(--aov-text-soft);
 }
 .wiki-hero-nav-list li[data-read] > a::before {
-  border-color: color-mix(in srgb, var(--aov-accent) 55%, transparent);
-  background: color-mix(in srgb, var(--aov-accent) 55%, var(--nav-dot-backing));
+  border-color: var(--aov-muted);
+  background: color-mix(in srgb, var(--aov-muted) 60%, var(--nav-dot-backing));
 }
 .wiki-hero-nav-list a:hover {
   color: var(--aov-text);
 }
 .wiki-hero-nav-list a:hover::before {
-  border-color: var(--aov-accent);
+  border-color: var(--aov-text-soft);
 }
 .wiki-hero-nav-list a:focus-visible {
   outline: 2px solid var(--aov-accent);
   outline-offset: -2px;
   color: var(--aov-text);
 }
-/* The section being read: a lit dot with a halo and gold text. */
+/* The section being read: a white dot with a soft halo and white text, as the HoYoLAB wiki marks it. */
 .wiki-hero-nav-list a[aria-current] {
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font-weight: 600;
 }
 .wiki-hero-nav-list a[aria-current]::before {
-  border-color: var(--aov-accent);
-  background: var(--aov-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--aov-accent) 22%, transparent);
+  border-color: var(--aov-text);
+  background: var(--aov-text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--aov-text) 12%, transparent);
 }
-/* The drawer sits on a raised surface: larger rows to tap, brighter text, and a gold tint on the section being read. */
+/* The drawer sits on a raised surface: larger rows to tap, brighter text, and a light tint on the section being read. */
 .wiki-hero-nav-sheet .wiki-hero-nav-list {
   --nav-dot: 12px;
   --nav-dot-x: 14px;
@@ -104,11 +105,7 @@
   background: var(--aov-line-strong);
 }
 .wiki-hero-nav-sheet .wiki-hero-nav-list li:has(> a[aria-current])::before {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--aov-accent) 55%, transparent) 50%,
-    var(--aov-line-strong) 50%
-  );
+  background: linear-gradient(180deg, var(--aov-muted) 50%, var(--aov-line-strong) 50%);
 }
 .wiki-hero-nav-sheet .wiki-hero-nav-list a {
   font: var(--wiki-type-body);
@@ -118,7 +115,7 @@
   color: var(--aov-text-soft);
 }
 .wiki-hero-nav-sheet .wiki-hero-nav-list a[aria-current] {
-  background: color-mix(in srgb, var(--aov-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--aov-text) 8%, transparent);
 }
 .wiki-hero-nav-fab {
   position: fixed;

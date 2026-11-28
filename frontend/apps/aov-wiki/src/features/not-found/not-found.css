@@ -40,7 +40,7 @@
 .wiki-not-found-sections h2 {
   font: var(--wiki-type-section);
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--aov-line);
+  background: var(--wiki-section-rule);
   color: var(--aov-text);
 }
 

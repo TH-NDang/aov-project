@@ -560,10 +560,10 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   trang phục riêng của dạng đó (ADR-024).
 - Mục lục trang tướng ("Trên trang này") liệt kê các phần thực sự có: Tổng quan, Chỉ số, Cốt truyện, Thay đổi,
   Bộ kỹ năng, Đánh giá, Build đề cử, Trang phục, Video, Tướng cùng vị trí. Các dòng không có icon; bên trái là đường đọc
-  với một chấm cho mỗi phần, các phần đã qua tô vàng nhạt, phần đang đọc có chấm vàng sáng với quầng và chữ vàng đậm. Từ
+  với một chấm cho mỗi phần, các phần đã qua có chấm và đường xám sáng hơn, phần đang đọc có chấm trắng với quầng nhạt và chữ trắng đậm, không dùng màu vàng, như mục lục bên phải của HoYoLAB Wiki (chủ dự án, 29/11/2026). Từ
   1180px trở lên là cột bên phải, dính theo khi cuộn, dòng nhỏ và không có nền. Dưới 1180px là nút tròn nổi ở góc dưới
   bên phải; trong lúc cuộn nút thu vào mép phải, chỉ còn một mẩu nhỏ, và trở ra khi trang dừng khoảng 0,6 giây. Bấm nút
-  mở drawer từ dưới lên, các dòng theo thứ tự trên trang, cao hơn để dễ chạm, phần đang đọc thêm nền ánh vàng. Chọn một
+  mở drawer từ dưới lên, các dòng theo thứ tự trên trang, cao hơn để dễ chạm, phần đang đọc thêm nền sáng nhạt. Chọn một
   dòng thì drawer đóng rồi trang mới cuộn tới phần đó.
 - Nút quay về phần thay đổi chỉ hiện khi vừa bấm "Xem kỹ năng đầy đủ" từ một thay đổi, nằm cạnh nút mục lục và tự mất khi đã quay lại. Từ 1180px trở lên không có nút này vì mục lục đã là đường quay về.
 - Video kỹ năng hiện ngay trong phần kỹ năng đang đọc, dưới dòng thời gian hồi chiêu và trên phần mô tả; thẻ kỹ năng có video mang dấu tam giác nhỏ. Bấm một video là phát tại chỗ. Trong lúc đang xem, chọn kỹ năng khác sẽ phát video của kỹ năng đó ở đúng chỗ ấy, nên so sánh các kỹ năng chỉ tốn một lần bấm cho mỗi kỹ năng. Nút Xem lớn mở trình xem có danh sách phát; link chia sẻ tới một video kỹ năng sẽ tự chuyển sang đúng kỹ năng đó.

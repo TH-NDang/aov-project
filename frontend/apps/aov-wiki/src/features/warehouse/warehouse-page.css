@@ -739,7 +739,7 @@
 /* The section's head, the title alone or the title in a row with its tools, sits over the rule that opens the section. */
 .wiki-warehouse-detail-body > section > h3,
 .wiki-warehouse-detail-body > section > div:has(> h3) {
-  border-bottom: 1px solid var(--aov-line);
+  background: var(--wiki-section-rule);
   padding-bottom: 8px;
 }
 .wiki-warehouse-detail .wiki-warehouse-detail-body h3 :is(small, .type-meta) {

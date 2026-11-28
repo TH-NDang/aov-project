@@ -41,7 +41,7 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--aov-line);
+  background: var(--wiki-section-rule);
 }
 .wiki-updates-heading h2 {
   font: var(--wiki-type-section);
@@ -544,7 +544,7 @@
   border-radius: var(--aov-radius-card);
   padding: 16px 20px 18px 23px;
   background: var(--aov-surface);
-  box-shadow: inset 3px 0 0 var(--change-tone);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--change-tone) 60%, transparent);
 }
 .wiki-patch-hero[data-tone="up"] {
   --change-tone: var(--aov-danger);

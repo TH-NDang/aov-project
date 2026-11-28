@@ -73,7 +73,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   (14/20 đậm vừa), `--wiki-type-body` (15/24), `--wiki-type-prose` (16px, dòng 1.7, cho phần đọc dài),
   `--wiki-type-meta` (13/18). Trên compact tiêu đề mục và tên mục nhỏ đi một chút. Tiêu đề mục là chữ sáng trơn
   (`--aov-text`), cùng cỡ và độ đậm `--wiki-type-section`, không tô vàng, như tiêu đề của HoYoLAB Wiki (chủ dự án,
-  29/11/2026); vàng dành cho liên kết, số liệu nổi bật và mục đang chọn.
+  29/11/2026); vàng dành cho liên kết, số liệu nổi bật và mục đang chọn. Đường kẻ dưới tiêu đề mục là `--wiki-section-rule`: một đường mảnh có chấm nhỏ ở hai đầu. Màu vàng `--aov-wiki-gold` và màu cam cảnh báo `--aov-wiki-warning` được làm dịu ngày 29/11/2026 (bớt bão hòa, giữ độ sáng) vì chủ dự án thấy chói mắt.
 - Stream: 28/36 cho tiêu đề trang (22/28 trên compact), 22/28 cho tiêu đề mục (18/24 trên compact), 17/24 cho tiêu đề
   thẻ ở cột phụ, 14/20 cho nội dung, 15/20 cho tên trong hàng, 13/18 cho chữ phụ, 12/16 cho nhãn. Bài đăng: chữ 15/25,
   tiêu đề 20/27, tin tức 26/33, lời nhắn ngắn 22/31, số ngày 44/46 (18/25, 21/28, 19/27 và 20/26 trên compact). Trên sân
