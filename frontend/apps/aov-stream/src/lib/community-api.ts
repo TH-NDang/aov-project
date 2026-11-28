@@ -2,6 +2,7 @@ import type {
   CommunityComment,
   CommunityMember,
   CommunityNotification,
+  MemberCard,
   MemberComment,
   CommunityPost,
   CommunityProfile,
@@ -57,7 +58,22 @@ export const communityApi = {
     communityRequest<PageSlice<CommunityComment>>(
       list(`${personal ? "/me" : ""}/posts/${postId}/comments`, { page: String(page), size: "30" }),
     ),
-  member: (memberId: string) => communityRequest<CommunityMember>(`/members/${id(memberId)}`),
+  /** A member page; `personal` also says whether the signed-in reader follows the member. */
+  member: (memberId: string, personal = false) =>
+    communityRequest<CommunityMember>(`${personal ? "/me" : ""}/members/${id(memberId)}`),
+  followMember: (memberId: string, following: boolean) =>
+    communityRequest<{ following: boolean; followers: number }>(`/me/members/${id(memberId)}/follow`, {
+      body: { following },
+    }),
+  /** Who follows a member, or the members they follow; `personal` says for each whether the reader follows them. */
+  memberFollows: (memberId: string, side: "followers" | "following/members", page: number, personal: boolean) =>
+    communityRequest<PageSlice<MemberCard>>(
+      list(`${personal ? "/me" : ""}/members/${id(memberId)}/${side}`, { page: String(page), size: "30" }),
+    ),
+  memberFollowedPages: (memberId: string, page: number) =>
+    communityRequest<PageSlice<CommunityProfile>>(
+      list(`/members/${id(memberId)}/following/pages`, { page: String(page), size: "30" }),
+    ),
   /** The posts a member published as themselves; `personal` reads them with the signed-in reader's likes. */
   memberPosts: (memberId: string, page: number, personal: boolean) =>
     communityRequest<PageSlice<FeedPost>>(

@@ -31,6 +31,14 @@
     light-dark(hsl(calc(var(--hub-hue, 222) + 40) 64% 82%), hsl(calc(var(--hub-hue, 222) + 40) 42% 16%))
   );
 }
+/* The mark over the band's lower edge, and across from it the follow button. */
+.cp-member-top {
+  display: flex;
+  width: 100%;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
 .cp-member-mark {
   display: grid;
   width: 84px;
@@ -103,6 +111,20 @@
   line-height: 24px;
   font-variant-numeric: tabular-nums;
 }
+/* A figure that opens its list: the number reads as a link. */
+.cp-member-facts dd > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.cp-member-facts dd > button:hover {
+  color: var(--hub-accent-strong);
+}
 .cp-member-own {
   display: flex;
   flex-wrap: wrap;
@@ -164,6 +186,23 @@
     height: 72px;
     margin-top: -36px;
     font-size: 24px;
+  }
+  /* Four figures share the width: the number over what it counts. */
+  .cp-member-facts {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cp-member-facts > div {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0;
+    padding: 0 10px;
+  }
+  .cp-member-facts dt {
+    font-size: 12px;
+    line-height: 16px;
   }
   .cp-member-tabs {
     justify-content: space-between;

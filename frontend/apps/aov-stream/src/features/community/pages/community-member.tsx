@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { useState, type CSSProperties } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CommunityMember } from "@aov/community-contracts"
@@ -14,6 +14,7 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { initials } from "../../../lib/profile-model"
+import { FollowMemberButton, FollowsSheet, type FollowSide } from "../components/member-follows"
 import { MemberComments, MemberLikes, MemberPosts } from "../components/member-lists"
 import "../components/community.css"
 import "./community-member.css"
@@ -39,9 +40,11 @@ export function CommunityMemberPage() {
   const [params, setParams] = useSearchParams()
   const requested = params.get("tab") as MemberTab | null
   const tab = memberTabs.some(([value]) => value === requested) ? requested! : "posts"
+  const session = useCommunitySession()
+  const signedIn = session.status === "authenticated"
   const member = useQuery({
-    queryKey: communityKeys.member(id),
-    queryFn: () => communityApi.member(id),
+    queryKey: communityKeys.member(id, signedIn ? session.revision : 0),
+    queryFn: () => communityApi.member(id, signedIn),
     retry: (count, error) => !missing(error) && count < 2,
   })
   const name = member.data?.name
@@ -109,11 +112,13 @@ export function CommunityMemberPage() {
 }
 
 /**
- * The member's band in their own colour, the large mark over its lower edge, the name with the flag of their region,
- * since when they write, and three figures in a row: posts, comments and the reactions their writing received. Their
- * own page says so and points to where it can be hidden.
+ * The member's band in their own colour, the large mark over its lower edge with the follow button across from it, the
+ * name with the flag of their region, since when they write, and four figures in a row: posts, whom they follow, who
+ * follows them and the reactions their writing received. The two follow figures open their lists. Their own page has
+ * no follow button; it says it is theirs and points to where it can be hidden.
  */
 function MemberHead({ member }: { member: CommunityMember }) {
+  const [lists, setLists] = useState<FollowSide | null>(null)
   const { text, languageTag } = useStreamLocale()
   const timeZone = useUserTimeZone()
   const session = useCommunitySession()
@@ -127,17 +132,22 @@ function MemberHead({ member }: { member: CommunityMember }) {
     new Date(member.activeSince),
   )
   const region = regionName(member.region, languageTag)
-  const figures: [number, readonly [string, string]][] = [
-    [member.posts, ["Bài viết", "Posts"]],
-    [member.comments, ["Bình luận", "Comments"]],
-    [member.likesReceived ?? 0, ["Được thích", "Reactions"]],
+  const mine = own.data?.id === member.id
+  const figures: [number, readonly [string, string], FollowSide | null][] = [
+    [member.posts, ["Bài viết", "Posts"], null],
+    [member.following ?? 0, ["Đang theo dõi", "Following"], "following"],
+    [member.followers ?? 0, ["Người theo dõi", "Followers"], "followers"],
+    [member.likesReceived ?? 0, ["Được thích", "Reactions"], null],
   ]
   return (
     <header className="cp-member-head" style={{ "--hub-hue": hueOf(member.name) } as CSSProperties}>
       <div className="cp-member-band" aria-hidden="true" />
-      <span className="cp-member-mark" aria-hidden="true">
-        {initials(member.name)}
-      </span>
+      <div className="cp-member-top">
+        <span className="cp-member-mark" aria-hidden="true">
+          {initials(member.name)}
+        </span>
+        {!mine && <FollowMemberButton memberId={member.id} name={member.name} followed={member.followed === true} />}
+      </div>
       <h1 className="cp-member-name">
         {member.name}
         {region && (
@@ -148,14 +158,23 @@ function MemberHead({ member }: { member: CommunityMember }) {
       </h1>
       <p className="cp-member-since">{text(`Hoạt động từ ${since}`, `Writing since ${since}`)}</p>
       <dl className="cp-member-facts">
-        {figures.map(([value, label]) => (
+        {figures.map(([value, label, side]) => (
           <div key={label[1]}>
             <dt>{text(...label)}</dt>
-            <dd>{value.toLocaleString(languageTag)}</dd>
+            <dd>
+              {side ? (
+                <button type="button" aria-haspopup="dialog" onClick={() => setLists(side)}>
+                  {value.toLocaleString(languageTag)}
+                </button>
+              ) : (
+                value.toLocaleString(languageTag)
+              )}
+            </dd>
           </div>
         ))}
       </dl>
-      {own.data?.id === member.id && (
+      <FollowsSheet member={member} side={lists} onClose={() => setLists(null)} />
+      {mine && (
         <p className="cp-member-own">
           <StreamIcon name="user" size={15} />
           {text("Đây là trang của bạn.", "This is your page.")}{" "}

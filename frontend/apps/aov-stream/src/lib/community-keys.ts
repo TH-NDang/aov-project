@@ -38,7 +38,10 @@ export const communityKeys = {
   commentAll: ["post-comments"] as const,
   comments: (postId: string) => ["post-comments", postId] as const,
   communityMemberAll: ["community-member"] as const,
-  member: (memberId: string) => ["community-member", memberId] as const,
+  member: (memberId: string, revision: number) => ["community-member", memberId, revision] as const,
+  memberFollowAll: ["member-follows"] as const,
+  memberFollows: (memberId: string, side: string, revision: number) =>
+    ["member-follows", memberId, side, revision] as const,
   memberPostAll: ["member-posts"] as const,
   memberPosts: (memberId: string, revision: number) => ["member-posts", memberId, revision] as const,
   memberSettings: (revision: number) => ["member-settings", revision] as const,
