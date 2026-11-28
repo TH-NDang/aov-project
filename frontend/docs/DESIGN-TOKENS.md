@@ -96,6 +96,9 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   phía trong; ổ biểu tượng hình lục giác sáng viền vàng khi đang chọn; thanh tiêu đề vát hai đầu; đường ngăn có viên đá ở
   giữa. Hình trang trí tự vẽ bằng CSS, không lấy ảnh từ game; ánh sáng chạy (nếu có) dừng khi người đọc chọn giảm chuyển
   động. Chữ trên khung vẫn đạt tương phản AA. Câu dưới đây vẫn áp dụng cho Stream và Admin.
+  Thanh mục bên trái của Wiki và bảng mục lục trên điện thoại không dùng khung vàng (chủ dự án, 29/11/2026): ô phẳng vát
+  góc trên nền tối, ổ lục giác xám, tên nhóm màu chữ mờ; chỉ ô đang mở có viền 1px vàng, nền vàng rất nhạt và biểu tượng
+  vàng. Mục có thay đổi trong mùa mang một chấm xanh nhỏ trên ổ.
 - Không dùng góc vàng, khung trang trí, vạch vàng trên đầu, họa tiết hay dải màu phía sau chữ và dữ liệu. Trên Stream,
   vàng dành cho nhà vô địch và chung kết tổng: viền huy hiệu đội (`Crest`), cờ của đương kim vô địch, cúp trên kệ
   (`TitleShelf`; năm bậc vàng của `Trophy` pha từ `--aov-medal-gold`, thủy tinh và men pha từ oải hương và đêm), số lần vô địch ở đầu trang và vạch của trận chung kết tổng.

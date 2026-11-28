@@ -3,7 +3,6 @@ import { Link } from "react-router"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { WikiIcon, type WikiIconName } from "./wiki-icon"
 import { ChangeKindMark } from "./change-tag"
-import { GameFrame } from "./game-frame"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { useSeasonMarks } from "../lib/season-updates"
 import { wikiSections, type WikiSectionKey, SECTION_NAMES } from "../lib/wiki-sections"
@@ -44,12 +43,11 @@ const KIND_WORDS: Record<string, [string, string]> = {
 }
 
 /**
- * Every section of the Wiki in its group, as tiles of a game lobby: each section's mark in a hexagonal socket over its
- * name, inside a small game frame, two to a row under a title between two lines; the current tile glows. `sidebar` is
- * the column beside every section page of the wide layout, one ornate frame that starts with the home page and narrows
- * to its sockets below 1180px; `sheet` is the contents sheet of the compact header, the same tiles three to a row. A
- * section the versions of the season in force changed carries an angled "New" tag on its corner (a lit gem when only
- * sockets show), detailed by its tooltip.
+ * Every section of the Wiki in its group, as quiet tiles: each section's mark in a hexagonal socket over its name, two
+ * to a row under a muted title; only the current tile takes the gold. `sidebar` is the column beside every section page
+ * of the wide layout, which starts with the home page and narrows to its sockets below 1180px; `sheet` is the contents
+ * sheet of the compact header, the same tiles three to a row. A section the versions of the season in force changed
+ * carries a small blue dot on its socket, detailed by its tooltip.
  */
 export function LibraryNavigation({
   active,
@@ -105,20 +103,15 @@ export function LibraryNavigation({
         <Link
           to={to}
           onClick={onNavigate}
-          className="wiki-library-nav-link wiki-frame wiki-frame-hover"
-          data-selected={current ? "" : undefined}
+          className="wiki-library-nav-link"
           aria-current={current ? "page" : undefined}
         >
-          <span className="wiki-frame-socket wiki-library-nav-socket" data-lit={current ? "" : undefined}>
+          <span className="wiki-library-nav-socket">
             <WikiIcon name={icon} size={22} />
+            {mark && <span className="wiki-library-nav-new" />}
           </span>
           <span className="wiki-library-nav-name">{name}</span>
-          {mark && (
-            <span className="wiki-library-nav-new">
-              <span className="sr-only">: </span>
-              {t("Mới", "New")}
-            </span>
-          )}
+          {mark && <span className="sr-only">: {t("Mới", "New")}</span>}
         </Link>
       </NamedLink>
     )
@@ -133,7 +126,7 @@ export function LibraryNavigation({
       )}
       {(["characters", "warehouse", "play", "news"] as const).map((group) => (
         <div className="wiki-library-nav-group" key={group}>
-          <h3 className="wiki-frame-divider">{t(...SECTION_NAMES[group]!)}</h3>
+          <h3>{t(...SECTION_NAMES[group]!)}</h3>
           {wikiSections
             .filter((section) => section.group === group)
             .map((section) =>
@@ -152,27 +145,20 @@ export function LibraryNavigation({
 
   return (
     <TooltipProvider delayDuration={150}>
-      {sidebar ? (
-        <GameFrame
-          as="nav"
-          className="wiki-library-navigation"
-          data-layout="sidebar"
-          aria-label={t("Các mục của Wiki", "Wiki sections")}
-        >
-          {groups}
-        </GameFrame>
-      ) : (
-        <nav className="wiki-library-navigation" data-layout="sheet" aria-label={t("Mục lục", "Contents")}>
-          {groups}
-        </nav>
-      )}
+      <nav
+        className="wiki-library-navigation"
+        data-layout={layout}
+        aria-label={sidebar ? t("Các mục của Wiki", "Wiki sections") : t("Mục lục", "Contents")}
+      >
+        {groups}
+      </nav>
     </TooltipProvider>
   )
 }
 
 /**
- * Wraps a link in a tooltip when it needs one: a small game frame beside the item with a pointer toward it, the name in
- * bold and, under it, what the season changed. Shown on hover and on keyboard focus.
+ * Wraps a link in a tooltip when it needs one: a small dark card beside the item, the name in bold and, under it, what
+ * the season changed. Shown on hover and on keyboard focus.
  */
 function NamedLink({ tip, tooltip, children }: { tip: Tip; tooltip: boolean; children: ReactNode }) {
   if (!tooltip) return children
@@ -180,8 +166,7 @@ function NamedLink({ tip, tooltip, children }: { tip: Tip; tooltip: boolean; chi
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent side="right" sideOffset={10} collisionPadding={12} className="wiki-library-nav-tooltip">
-        <span className="wiki-library-nav-tip-pointer" aria-hidden="true" />
-        <span className="wiki-frame wiki-library-nav-tip">
+        <span className="wiki-library-nav-tip">
           <strong>{tip.name}</strong>
           {tip.line && <span className="wiki-library-nav-tip-line">{tip.line}</span>}
         </span>
