@@ -7,7 +7,9 @@ public enum ItemErrorCode implements ApiErrorCode {
     ITEM_NOT_FOUND(HttpStatus.NOT_FOUND),
     ITEM_REVISION_NOT_FOUND(HttpStatus.NOT_FOUND),
     ITEM_CONFLICT(HttpStatus.CONFLICT),
-    ITEM_INVALID_CONTENT(HttpStatus.UNPROCESSABLE_ENTITY);
+    ITEM_INVALID_CONTENT(HttpStatus.UNPROCESSABLE_ENTITY),
+    ITEM_SLUG_INVALID(HttpStatus.BAD_REQUEST),
+    ITEM_SLUG_TAKEN(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

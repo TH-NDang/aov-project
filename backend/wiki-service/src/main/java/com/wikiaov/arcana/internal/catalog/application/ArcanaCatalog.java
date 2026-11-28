@@ -14,6 +14,7 @@ import com.wikiaov.arcana.internal.catalog.persistence.ArcanaRevisionRepository;
 import com.wikiaov.arcana.internal.catalog.persistence.entity.ArcanaIdentity;
 import com.wikiaov.arcana.internal.catalog.persistence.entity.ArcanaRevision;
 import com.wikiaov.arcana.internal.domain.ArcanaContent;
+import com.wikiaov.arcana.internal.slug.application.ArcanaSlugs;
 import com.wikiaov.media.MediaUsage;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.patch.PatchDataReviews;
@@ -45,11 +46,12 @@ public class ArcanaCatalog {
     private final ArcanaCatalogQueries queries;
     private final ArcanaRevisionContent revisionContent;
     private final ArcanaContentRules contentRules;
+    private final ArcanaSlugs slugs;
 
     public ArcanaCatalog(PatchDataReviews dataReviews, ArcanaIdentityRepository identities,
             ArcanaRevisionRepository revisions, GameplayContexts contexts, CurrentActor actors, AuditLog audit,
             Clock clock, ArcanaCatalogQueries queries, ArcanaRevisionContent revisionContent,
-            ArcanaContentRules contentRules) {
+            ArcanaContentRules contentRules, ArcanaSlugs slugs) {
         this.dataReviews = dataReviews;
         this.identities = identities;
         this.revisions = revisions;
@@ -60,6 +62,7 @@ public class ArcanaCatalog {
         this.queries = queries;
         this.revisionContent = revisionContent;
         this.contentRules = contentRules;
+        this.slugs = slugs;
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
@@ -162,6 +165,7 @@ public class ArcanaCatalog {
 
         publishRevision(revision);
         recordAuditEvent("PUBLISHED", owner, revision, input.changeNote());
+        slugs.ensureMissing(List.of(id));
 
         return revisionContent.view(owner, revision);
     }

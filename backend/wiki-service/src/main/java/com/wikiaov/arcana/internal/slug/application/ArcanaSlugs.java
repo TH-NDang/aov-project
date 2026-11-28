@@ -1,0 +1,288 @@
+package com.wikiaov.arcana.internal.slug.application;
+
+import com.wikiaov.access.Actor;
+import com.wikiaov.access.ActorType;
+import com.wikiaov.access.AuditEntry;
+import com.wikiaov.access.AuditLog;
+import com.wikiaov.access.CurrentActor;
+import com.wikiaov.arcana.internal.application.ArcanaErrorCode;
+import com.wikiaov.arcana.internal.catalog.persistence.ArcanaIdentityRepository;
+import com.wikiaov.arcana.internal.catalog.persistence.entity.ArcanaIdentity;
+import com.wikiaov.arcana.internal.slug.persistence.ArcanaSlugRepository;
+import com.wikiaov.arcana.internal.slug.persistence.entity.ArcanaSlug;
+import com.wikiaov.platform.ApiException;
+import com.wikiaov.platform.CatalogAggregates;
+import com.wikiaov.platform.CatalogLocales;
+import com.wikiaov.platform.CatalogSlugs;
+import com.wikiaov.platform.PublicSlugSource;
+import com.wikiaov.platform.PublicSlugs;
+import com.wikiaov.platform.PublicSlugs.Change;
+import com.wikiaov.platform.RevisionState;
+import com.wikiaov.terminology.CatalogNameOverlays;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * The public slugs of arcana (owner decision 2026-11-28): every published entry has one current slug per Wiki
+ * locale where it has a candidate. The fill gives vi-VN the code and every other Wiki locale the newest published name
+ * in that locale, folded, else the name the reference settings lay over the entry there. A name that folds like the
+ * Vietnamese name is a copy, not a translation, and gives no slug, so such an entry is reached by its code until it
+ * has a real name. After that a slug changes only when an editor sets another one, never when the entry is renamed.
+ */
+@Service
+@Transactional(readOnly = true)
+public class ArcanaSlugs implements PublicSlugSource {
+    private static final Actor FILL = new Actor(PublicSlugs.FILL_ISSUER, PublicSlugs.FILL_SUBJECT,
+            ActorType.SERVICE, null, Set.of());
+
+    private final ArcanaSlugRepository slugs;
+    private final ArcanaIdentityRepository identities;
+    private final CatalogNameOverlays overlays;
+    private final CurrentActor actors;
+    private final AuditLog audit;
+    private final Clock clock;
+
+    public ArcanaSlugs(ArcanaSlugRepository slugs, ArcanaIdentityRepository identities, CatalogNameOverlays overlays,
+            CurrentActor actors, AuditLog audit, Clock clock) {
+        this.slugs = slugs;
+        this.identities = identities;
+        this.overlays = overlays;
+        this.actors = actors;
+        this.audit = audit;
+        this.clock = clock;
+    }
+
+    /**
+     * Gives each of these entries that readers can open a slug in every Wiki locale where it has none yet and has a
+     * candidate. A slug already stored is never changed, so running it again changes nothing. It runs in the caller's
+     * transaction right after a publication.
+     *
+     * @return how many slugs were stored
+     */
+    @Transactional
+    public int ensureMissing(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return 0;
+        }
+        return fill(slugs.ownersWith(RevisionState.PUBLISHED, ids));
+    }
+
+    /** {@link #ensureMissing} for every entry; the service runs it once at startup. */
+    @Transactional
+    public int ensureMissingForAll() {
+        return fill(slugs.ownersWith(RevisionState.PUBLISHED));
+    }
+
+    @PreAuthorize("hasAuthority('catalog:read')")
+    public PublicSlugs.View view(UUID id) {
+        identities.findById(id).orElseThrow(ArcanaSlugs::notFound);
+        return viewOf(slugs.findByOwnerIdOrderByCreatedAtAscIdAsc(id));
+    }
+
+    /**
+     * Makes {@code slug} the entry's current slug in {@code locale}. The current slug is retired and keeps leading to
+     * the entry; a retired slug of the same entry is revived instead of stored again.
+     */
+    @PreAuthorize("hasAuthority('arcana:publish')")
+    @Transactional
+    public PublicSlugs.View change(UUID id, String locale, SetSlugCommand input) {
+        String slug = input.slug();
+        if (!CatalogLocales.WIKI_LOCALES.contains(locale)) {
+            throw invalid("Arcana have slugs only in the Wiki locales.");
+        }
+        var violation = CatalogSlugs.check(slug);
+        if (violation.isPresent()) {
+            throw new ApiException(ArcanaErrorCode.ARCANA_SLUG_INVALID, "The slug is not a valid public slug.",
+                    Map.of("violation", violation.get().name()));
+        }
+
+        identities.lockById(id).orElseThrow(ArcanaSlugs::notFound);
+        if (slugs.ownersWith(RevisionState.PUBLISHED, List.of(id)).isEmpty()) {
+            throw invalid("Only a published entry has public slugs.");
+        }
+        var rows = slugs.findByOwnerIdOrderByCreatedAtAscIdAsc(id);
+        var change = PublicSlugs.change(rows.stream().map(ArcanaSlug::row).toList(), locale, slug);
+        if (change == Change.UNCHANGED) {
+            return viewOf(rows);
+        }
+        var holder = claims(slugs.findAll()).holder(locale, slug, id);
+        if (holder.isPresent()) {
+            throw taken(locale, slug, identities.findById(holder.get()).map(ArcanaIdentity::getCode).orElse(null));
+        }
+
+        var actor = actors.require();
+        var current = rows.stream().filter(row -> row.getLocale().equals(locale) && row.isCurrent()).findFirst()
+                .orElse(null);
+        write(id, locale, slug, change, rows, current, actor);
+
+        Map<String, Object> metadata = new LinkedHashMap<>();
+        metadata.put("kind", PublicSlugs.ARCANA);
+        metadata.put("locale", locale);
+        metadata.put("slug", slug);
+        metadata.put("change", change.name());
+        if (current != null) {
+            metadata.put("previous", current.getSlug());
+        }
+        audit.record(new AuditEntry(actor, "ARCANA_SLUG_CHANGED", CatalogAggregates.PUBLIC_SLUG, id, null, null, null,
+                null, metadata));
+
+        return viewOf(slugs.findByOwnerIdOrderByCreatedAtAscIdAsc(id));
+    }
+
+    @Override
+    public List<PublicSlugs.Entry> publicSlugs() {
+        var owners = slugs.ownersWith(RevisionState.PUBLISHED);
+        if (owners.isEmpty()) {
+            return List.of();
+        }
+
+        var rows = slugs.findByOwnerIdIn(owners).stream().collect(Collectors.groupingBy(ArcanaSlug::getOwnerId,
+                Collectors.mapping(ArcanaSlug::row, Collectors.toList())));
+
+        return identities.findAllById(owners).stream()
+                .map(entry -> PublicSlugs.entry(PublicSlugs.ARCANA, entry.getId(), entry.getCode(),
+                        rows.getOrDefault(entry.getId(), List.of()), List.of()))
+                .toList();
+    }
+
+    private int fill(Collection<UUID> published) {
+        var owners = published.stream().distinct().toList();
+        if (owners.isEmpty()) {
+            return 0;
+        }
+
+        var stored = slugs.findAll();
+        var claims = claims(stored);
+        Map<UUID, Set<String>> covered = new HashMap<>();
+        stored.stream().filter(ArcanaSlug::isCurrent)
+                .forEach(row -> covered.computeIfAbsent(row.getOwnerId(), ignored -> new HashSet<>())
+                        .add(row.getLocale()));
+        var names = publishedNames(owners);
+        Map<String, Map<UUID, String>> overlaid = new HashMap<>();
+        CatalogLocales.WIKI_LOCALES.stream().filter(locale -> !locale.equals(CatalogLocales.DEFAULT))
+                .forEach(locale -> overlaid.put(locale, overlays.names(PublicSlugs.ARCANA, locale)));
+        // The entry created first keeps the plain slug when two names fold alike.
+        var entries = identities.findAllById(owners).stream()
+                .sorted(Comparator.comparing(ArcanaIdentity::getCreatedAt).thenComparing(ArcanaIdentity::getCode))
+                .toList();
+
+        Instant now = clock.instant();
+        int created = 0;
+        for (var entry : entries) {
+            var own = names.getOrDefault(entry.getId(), Map.of());
+            for (String locale : CatalogLocales.WIKI_LOCALES) {
+                String base = covered.getOrDefault(entry.getId(), Set.of()).contains(locale)
+                        ? null
+                        : candidate(entry, locale, own,
+                                overlaid.getOrDefault(locale, Map.of()).get(entry.getId()));
+                if (base != null) {
+                    String slug = claims.claim(locale, base, entry.getId());
+                    created += slugs.insertIfFree(UUID.randomUUID(), entry.getId(), locale, slug, now,
+                            FILL.issuer(), FILL.subject());
+                }
+            }
+        }
+
+        if (created > 0) {
+            audit.record(new AuditEntry(FILL, "ARCANA_SLUGS_FILLED", CatalogAggregates.PUBLIC_SLUG,
+                    PublicSlugs.FILL_AUDIT_ID, null, null, null, null,
+                    Map.of("kind", PublicSlugs.ARCANA, "created", created)));
+        }
+        return created;
+    }
+
+    /**
+     * vi-VN: the code, else the folded Vietnamese name when the code breaks the slug rules; every other Wiki locale:
+     * the published name in that locale, else the overlay name, folded, unless it folds like the Vietnamese name.
+     */
+    private static @Nullable String candidate(ArcanaIdentity entry, String locale, Map<String, String> names,
+            @Nullable String overlayName) {
+        if (locale.equals(CatalogLocales.DEFAULT)) {
+            return CatalogSlugs.check(entry.getCode()).isEmpty()
+                    ? entry.getCode()
+                    : CatalogSlugs.fold(names.get(locale)).orElse(null);
+        }
+
+        Optional<String> vietnamese = CatalogSlugs.fold(names.get(CatalogLocales.DEFAULT));
+        return Stream.of(names.get(locale), overlayName).map(CatalogSlugs::fold).flatMap(Optional::stream)
+                .filter(folded -> vietnamese.isEmpty() || !vietnamese.get().equals(folded)).findFirst().orElse(null);
+    }
+
+    /** The name of each entry's newest published revision that has one, per Wiki locale. */
+    private Map<UUID, Map<String, String>> publishedNames(Collection<UUID> ids) {
+        Map<UUID, Map<String, String>> names = new HashMap<>();
+        slugs.names(RevisionState.PUBLISHED, CatalogLocales.WIKI_LOCALES, ids).stream()
+                .filter(row -> row.getName() != null && !row.getName().isBlank())
+                .forEach(row -> names.computeIfAbsent(row.getOwnerId(), ignored -> new HashMap<>())
+                        .putIfAbsent(row.getLocale(), row.getName()));
+        return names;
+    }
+
+    /** Every slug of this kind and every code an entry is reached by. */
+    private CatalogSlugs.Claims<UUID> claims(List<ArcanaSlug> stored) {
+        var claims = new CatalogSlugs.Claims<UUID>();
+        stored.forEach(row -> claims.slug(row.getLocale(), row.getSlug(), row.getOwnerId()));
+        slugs.codes().forEach(code -> claims.identifier(code.getIdentifier(), code.getOwnerId()));
+        return claims;
+    }
+
+    private void write(UUID id, String locale, String slug, Change change, List<ArcanaSlug> rows,
+            @Nullable ArcanaSlug current, Actor actor) {
+        Instant now = clock.instant();
+        try {
+            if (current != null) {
+                current.retire(now);
+            }
+            // Written before the new current slug: an entry has at most one current slug per locale.
+            slugs.flush();
+            if (change == Change.REVIVE) {
+                rows.stream().filter(row -> row.getLocale().equals(locale) && row.getSlug().equals(slug))
+                        .forEach(ArcanaSlug::revive);
+            } else {
+                slugs.save(ArcanaSlug.current(id, locale, slug, actor.issuer(), actor.subject(), now));
+            }
+            slugs.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw taken(locale, slug, null);
+        }
+    }
+
+    private static PublicSlugs.View viewOf(List<ArcanaSlug> rows) {
+        return PublicSlugs.view(rows.stream().map(ArcanaSlug::row).toList());
+    }
+
+    private static ApiException notFound() {
+        return new ApiException(ArcanaErrorCode.ARCANA_NOT_FOUND, "The catalog entry was not found.");
+    }
+
+    private static ApiException invalid(String message) {
+        return new ApiException(ArcanaErrorCode.ARCANA_INVALID_CONTENT, message);
+    }
+
+    private static ApiException taken(String locale, String slug, @Nullable String holderCode) {
+        Map<String, Object> context = new LinkedHashMap<>();
+        context.put("locale", locale);
+        context.put("slug", slug);
+        if (holderCode != null) {
+            context.put("takenBy", holderCode);
+        }
+        return new ApiException(ArcanaErrorCode.ARCANA_SLUG_TAKEN, "Another entry already uses this slug.", context);
+    }
+}

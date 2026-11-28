@@ -16,6 +16,7 @@ import com.wikiaov.enchantment.internal.catalog.persistence.entity.EnchantmentId
 import com.wikiaov.enchantment.internal.catalog.persistence.entity.EnchantmentRevision;
 import com.wikiaov.enchantment.internal.domain.EnchantmentContent;
 import com.wikiaov.enchantment.internal.metadata.persistence.EnchantmentBranchRepository;
+import com.wikiaov.enchantment.internal.slug.application.EnchantmentSlugs;
 import com.wikiaov.media.MediaUsage;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.patch.PatchDataReviews;
@@ -53,11 +54,12 @@ public class EnchantmentCatalog {
     private final EnchantmentCatalogQueries queries;
     private final EnchantmentRevisionContent revisionContent;
     private final EnchantmentContentRules contentRules;
+    private final EnchantmentSlugs slugs;
 
     public EnchantmentCatalog(PatchDataReviews dataReviews, EnchantmentIdentityRepository identities,
             EnchantmentRevisionRepository revisions, GameplayContexts contexts, CurrentActor actors, AuditLog audit,
             Clock clock, EnchantmentBranchRepository metadata, EnchantmentCatalogQueries queries,
-            EnchantmentRevisionContent revisionContent, EnchantmentContentRules contentRules) {
+            EnchantmentRevisionContent revisionContent, EnchantmentContentRules contentRules, EnchantmentSlugs slugs) {
         this.dataReviews = dataReviews;
         this.identities = identities;
         this.revisions = revisions;
@@ -69,6 +71,7 @@ public class EnchantmentCatalog {
         this.queries = queries;
         this.revisionContent = revisionContent;
         this.contentRules = contentRules;
+        this.slugs = slugs;
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
@@ -177,6 +180,7 @@ public class EnchantmentCatalog {
 
         publishRevision(revision);
         recordAuditEvent("PUBLISHED", owner, revision, input.changeNote());
+        slugs.ensureMissing(List.of(id));
 
         return revisionContent.view(owner, revision);
     }

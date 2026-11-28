@@ -30,6 +30,7 @@ import com.wikiaov.spell.internal.change.persistence.SpellPatchChangeRepository;
 import com.wikiaov.spell.internal.change.persistence.SpellRemovalRepository;
 import com.wikiaov.spell.internal.change.persistence.entity.SpellRemoval;
 import com.wikiaov.spell.internal.domain.SpellContent;
+import com.wikiaov.spell.internal.slug.application.SpellSlugs;
 import java.net.URI;
 import java.time.Clock;
 import java.util.List;
@@ -57,11 +58,12 @@ public class SpellCatalog implements SpellChangeQueries {
     private final SpellCatalogQueries queries;
     private final SpellRevisionContent revisionContent;
     private final SpellContentRules contentRules;
+    private final SpellSlugs slugs;
 
     public SpellCatalog(PatchDataReviews dataReviews, SpellPatchChangeRepository patchChanges,
             SpellIdentityRepository identities, SpellRevisionRepository revisions, SpellRemovalRepository removals,
             GameplayContexts contexts, CurrentActor actors, AuditLog audit, Clock clock, SpellCatalogQueries queries,
-            SpellRevisionContent revisionContent, SpellContentRules contentRules) {
+            SpellRevisionContent revisionContent, SpellContentRules contentRules, SpellSlugs slugs) {
         this.dataReviews = dataReviews;
         this.patchChanges = patchChanges;
         this.identities = identities;
@@ -74,6 +76,7 @@ public class SpellCatalog implements SpellChangeQueries {
         this.queries = queries;
         this.revisionContent = revisionContent;
         this.contentRules = contentRules;
+        this.slugs = slugs;
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
@@ -178,6 +181,7 @@ public class SpellCatalog implements SpellChangeQueries {
 
         publishRevision(revision);
         recordAuditEvent("PUBLISHED", owner, revision, input.changeNote());
+        slugs.ensureMissing(List.of(id));
 
         return revisionContent.view(owner, revision);
     }

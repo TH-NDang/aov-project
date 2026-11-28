@@ -16,6 +16,7 @@ import com.wikiaov.item.internal.catalog.persistence.entity.ItemIdentity;
 import com.wikiaov.item.internal.catalog.persistence.entity.ItemRecipeLock;
 import com.wikiaov.item.internal.catalog.persistence.entity.ItemRevision;
 import com.wikiaov.item.internal.domain.ItemContent;
+import com.wikiaov.item.internal.slug.application.ItemSlugs;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.patch.PatchDataReviews;
 import com.wikiaov.platform.ApiException;
@@ -34,7 +35,7 @@ class ItemCatalogWorkflowTest {
     private final ItemContentRules rules = mock(ItemContentRules.class);
     private final ItemCatalog catalog = new ItemCatalog(mock(PatchDataReviews.class), identities, revisions,
             mock(GameplayContexts.class), mock(CurrentActor.class), mock(AuditLog.class), Clock.systemUTC(),
-            recipeLock, queries, content, rules);
+            recipeLock, queries, content, rules, mock(ItemSlugs.class));
 
     @Test
     void locksRecipeGraphBeforeIdentityAndChecksVersionBeforeContentValidation() {
