@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -57,7 +58,8 @@ public class EnchantmentSlug extends AssignedIdentifierEntity<UUID> {
         row.ownerId = ownerId;
         row.locale = locale;
         row.slug = slug;
-        row.createdAt = at;
+        // PostgreSQL keeps microseconds; the answer of a change must equal what a later read returns.
+        row.createdAt = at.truncatedTo(ChronoUnit.MICROS);
         row.createdByIssuer = issuer;
         row.createdBySubject = subject;
         return row;
@@ -69,7 +71,8 @@ public class EnchantmentSlug extends AssignedIdentifierEntity<UUID> {
 
     /** The slug stops being current; it keeps leading to the entry. */
     public void retire(Instant at) {
-        retiredAt = at;
+        // Microseconds, as PostgreSQL keeps them.
+        retiredAt = at.truncatedTo(ChronoUnit.MICROS);
     }
 
     /** A retired slug becomes current again. */
