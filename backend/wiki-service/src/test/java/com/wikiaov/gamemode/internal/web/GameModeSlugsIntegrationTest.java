@@ -1,5 +1,7 @@
 package com.wikiaov.gamemode.internal.web;
 
+import static com.wikiaov.PublicSlugTables.context;
+import static com.wikiaov.PublicSlugTables.locale;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -10,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.wikiaov.DockerBacked;
+import com.wikiaov.PublicSlugTables;
 import com.wikiaov.SeaweedFsTestConfiguration;
 import com.wikiaov.TestcontainersConfiguration;
 import com.wikiaov.gamemode.internal.slug.application.GameModeSlugs;
@@ -55,17 +58,19 @@ class GameModeSlugsIntegrationTest {
     JsonMapper json;
     @Autowired
     GameModeSlugs modeSlugs;
+    private PublicSlugTables tables;
 
     @BeforeEach
     void cleanUp() {
         jdbc.sql("TRUNCATE gamemode.lineup_like, gamemode.community_lineup, gamemode.auto_chess_revision, "
                 + "gamemode.map_guide_revision, gamemode.game_mode_revision, gamemode.game_mode_slug, "
                 + "gamemode.game_mode").update();
+        tables = new PublicSlugTables(jdbc);
     }
 
     @Test
     void publishingAModeGivesItsCodeInVietnameseOnlyAndADraftGetsNoSlug() throws Exception {
-        long fills = audits("GAME_MODE_SLUGS_FILLED");
+        long fills = tables.audits("GAME_MODE_SLUGS_FILLED");
         var draft = create("co-lien-quan");
         UUID id = UUID.fromString(draft.get("id").toString());
         assertThat(slugRows(id)).isEmpty();
@@ -73,7 +78,7 @@ class GameModeSlugsIntegrationTest {
         publish(draft);
 
         assertThat(slugRows(id)).containsExactly(List.of("vi-VN", "co-lien-quan", true));
-        assertThat(audits("GAME_MODE_SLUGS_FILLED") - fills).isEqualTo(1);
+        assertThat(tables.audits("GAME_MODE_SLUGS_FILLED") - fills).isEqualTo(1);
         var view = send(get(ADMIN + "/" + id + "/slugs"), null, publisher(), 200);
         assertThat((List<Map<String, Object>>) view.get("entries")).extracting(entry -> entry.get("locale"),
                 entry -> entry.get("current")).containsExactly(tuple("vi-VN", "co-lien-quan"), tuple("en-US", null));
@@ -93,12 +98,12 @@ class GameModeSlugsIntegrationTest {
     void anEditorGivesAModeAnEnglishSlugAndAnotherModesCodeIsRefused() throws Exception {
         UUID chess = published("co-lien-quan");
         published("dau-truong");
-        long epoch = epoch();
+        long epoch = tables.epoch();
 
         var changed = send(put(ADMIN + "/" + chess + "/slugs/en-US"), Map.of("slug", "auto-chess"), publisher(), 200);
 
         assertThat(locale(changed, "en-US")).containsEntry("current", "auto-chess");
-        assertThat(epoch()).isGreaterThan(epoch);
+        assertThat(tables.epoch()).isGreaterThan(epoch);
         assertThat(context(send(put(ADMIN + "/" + chess + "/slugs/en-US"), Map.of("slug", "dau-truong"),
                 publisher(), 409), "GAME_MODE_SLUG_TAKEN")).containsEntry("takenBy", "dau-truong");
         assertThat(context(send(put(ADMIN + "/" + chess + "/slugs/vi-VN"), Map.of("slug", "Co Lien Quan"),
@@ -116,12 +121,12 @@ class GameModeSlugsIntegrationTest {
         create("dau-truong");
         // A database from before the slugs: TRUNCATE skips the guard, which only rejects row deletes.
         jdbc.sql("TRUNCATE gamemode.game_mode_slug").update();
-        long epoch = epoch();
+        long epoch = tables.epoch();
 
         assertThat(modeSlugs.ensureMissingForAll()).isOne();
-        assertThat(epoch()).isEqualTo(epoch + 1);
+        assertThat(tables.epoch()).isEqualTo(epoch + 1);
         assertThat(modeSlugs.ensureMissingForAll()).isZero();
-        assertThat(epoch()).isEqualTo(epoch + 1);
+        assertThat(tables.epoch()).isEqualTo(epoch + 1);
         assertThat(slugRows(chess)).containsExactly(List.of("vi-VN", "co-lien-quan", true));
     }
 
@@ -150,19 +155,7 @@ class GameModeSlugsIntegrationTest {
     }
 
     private List<List<Object>> slugRows(UUID mode) {
-        return jdbc.sql("SELECT locale, slug, retired_at IS NULL FROM gamemode.game_mode_slug WHERE owner_id=? "
-                + "ORDER BY locale, created_at, slug").param(mode)
-                .query((row, number) -> List.<Object>of(row.getString(1), row.getString(2), row.getBoolean(3)))
-                .list();
-    }
-
-    private long audits(String action) {
-        return jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action=? AND aggregate_type='PUBLIC_SLUG'")
-                .param(action).query(Long.class).single();
-    }
-
-    private long epoch() {
-        return jdbc.sql("SELECT epoch FROM platform.catalog_cache_epoch WHERE id=1").query(Long.class).single();
+        return tables.rows("gamemode.game_mode_slug", "owner_id", mode);
     }
 
     private Map<String, Object> send(MockHttpServletRequestBuilder request, @Nullable Object body,
@@ -174,17 +167,6 @@ class GameModeSlugsIntegrationTest {
         String response = mvc.perform(request).andExpect(status().is(expected)).andReturn().getResponse()
                 .getContentAsString();
         return response.isEmpty() ? Map.of() : json.readValue(response, Map.class);
-    }
-
-    private static Map<String, Object> locale(Map<String, Object> view, String locale) {
-        return ((List<Map<String, Object>>) view.get("entries")).stream()
-                .filter(entry -> entry.get("locale").equals(locale)).findFirst()
-                .orElseThrow(() -> new AssertionError("No row for " + locale));
-    }
-
-    private static Map<String, Object> context(Map<String, Object> problem, String code) {
-        assertThat(problem).containsEntry("code", code);
-        return (Map<String, Object>) problem.get("context");
     }
 
     private static RequestPostProcessor editor() {

@@ -12,12 +12,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.wikiaov.DockerBacked;
 import com.wikiaov.MutableClock;
+import com.wikiaov.MutableClockConfiguration;
 import com.wikiaov.TestcontainersConfiguration;
 import com.wikiaov.hero.internal.web.HeroAuthoringFixture;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.platform.PublicSlugSource;
 import com.wikiaov.platform.PublicSlugs;
-import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +31,6 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
@@ -44,7 +43,7 @@ import tools.jackson.databind.json.JsonMapper;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({TestcontainersConfiguration.class, SlugIndexIntegrationTest.Beans.class})
+@Import({TestcontainersConfiguration.class, MutableClockConfiguration.class, SlugIndexIntegrationTest.Beans.class})
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 @DockerBacked
 @SuppressWarnings("unchecked")
@@ -53,12 +52,6 @@ class SlugIndexIntegrationTest {
 
     @TestConfiguration
     static class Beans {
-        @Bean
-        @Primary
-        MutableClock slugClock() {
-            return new MutableClock(Instant.parse("2026-10-15T00:00:00Z"));
-        }
-
         /** Stand-ins for entries of the other catalogs, which this test does not publish: one item and one term. */
         @Bean
         PublicSlugSource otherCatalogs() {

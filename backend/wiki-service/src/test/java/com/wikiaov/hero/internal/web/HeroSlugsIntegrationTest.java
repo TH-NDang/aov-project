@@ -1,5 +1,8 @@
 package com.wikiaov.hero.internal.web;
 
+import static com.wikiaov.PublicSlugTables.context;
+import static com.wikiaov.PublicSlugTables.locale;
+import static com.wikiaov.PublicSlugTables.retired;
 import static com.wikiaov.hero.internal.web.HeroAuthoringFixture.ROOT;
 import static com.wikiaov.hero.internal.web.HeroAuthoringFixture.heroId;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,6 +15,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.wikiaov.DockerBacked;
 import com.wikiaov.MutableClock;
+import com.wikiaov.MutableClockConfiguration;
+import com.wikiaov.PublicSlugTables;
 import com.wikiaov.TestcontainersConfiguration;
 import com.wikiaov.hero.internal.slug.application.HeroSlugs;
 import com.wikiaov.media.MediaAssets;
@@ -39,7 +44,7 @@ import tools.jackson.databind.json.JsonMapper;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({TestcontainersConfiguration.class, DomainCoreIntegrationTest.Beans.class})
+@Import({TestcontainersConfiguration.class, MutableClockConfiguration.class})
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
 @DockerBacked
 @SuppressWarnings("unchecked")
@@ -57,16 +62,18 @@ class HeroSlugsIntegrationTest {
     @MockitoBean
     MediaAssets media;
     private HeroAuthoringFixture heroes;
+    private PublicSlugTables tables;
 
     @BeforeEach
     void prepare() throws Exception {
         heroes = new HeroAuthoringFixture(mvc, json, jdbc, media, clock);
         heroes.prepare();
+        tables = new PublicSlugTables(jdbc);
     }
 
     @Test
     void publishingAHeroGivesItItsFoldedVietnameseNameAndItsCodeButADraftGetsNoSlug() throws Exception {
-        long fills = audits("HERO_SLUGS_FILLED");
+        long fills = tables.audits("HERO_SLUGS_FILLED");
         var draft = heroes.draft("wukong", "Ngộ Không");
         UUID wukong = heroId(draft);
         assertThat(slugRows(wukong)).isEmpty();
@@ -75,9 +82,8 @@ class HeroSlugsIntegrationTest {
 
         assertThat(slugRows(wukong)).containsExactly(List.of("en-US", "wukong", true),
                 List.of("vi-VN", "ngo-khong", true));
-        assertThat(jdbc.sql("SELECT DISTINCT created_by_issuer || ' ' || created_by_subject FROM hero.hero_slug")
-                .query(String.class).list()).containsExactly("urn:wikiaov:system public-slugs");
-        assertThat(audits("HERO_SLUGS_FILLED") - fills).isEqualTo(1);
+        assertThat(tables.creators("hero.hero_slug")).containsExactly("urn:wikiaov:system public-slugs");
+        assertThat(tables.audits("HERO_SLUGS_FILLED") - fills).isEqualTo(1);
     }
 
     @Test
@@ -142,15 +148,15 @@ class HeroSlugsIntegrationTest {
     @Test
     void anEditorSetsANewSlugTheOldOneStaysRetiredAndCanBeRevived() throws Exception {
         UUID wukong = heroes.published("wukong", "Ngộ Không");
-        long changes = audits("HERO_SLUG_CHANGED");
-        long epoch = epoch();
+        long changes = tables.audits("HERO_SLUG_CHANGED");
+        long epoch = tables.epoch();
 
         var changed = heroes.send(put(slugPath(wukong) + "/vi-VN"), Map.of("slug", "ton-ngo-khong"), 200);
 
         assertThat(locale(changed, "vi-VN")).containsEntry("current", "ton-ngo-khong");
         assertThat(retired(changed, "vi-VN")).containsExactly("ngo-khong");
         assertThat(locale(changed, "en-US")).containsEntry("current", "wukong").containsEntry("retired", List.of());
-        assertThat(epoch()).isGreaterThan(epoch);
+        assertThat(tables.epoch()).isGreaterThan(epoch);
 
         heroes.send(put(slugPath(wukong) + "/vi-VN"), Map.of("slug", "ton-ngo-khong"), 200);
         var revived = heroes.send(put(slugPath(wukong) + "/vi-VN"), Map.of("slug", "ngo-khong"), 200);
@@ -158,7 +164,7 @@ class HeroSlugsIntegrationTest {
         assertThat(locale(revived, "vi-VN")).containsEntry("current", "ngo-khong");
         assertThat(retired(revived, "vi-VN")).containsExactly("ton-ngo-khong");
         assertThat(heroes.send(get(slugPath(wukong)), null, 200)).isEqualTo(revived);
-        assertThat(audits("HERO_SLUG_CHANGED") - changes).isEqualTo(2);
+        assertThat(tables.audits("HERO_SLUG_CHANGED") - changes).isEqualTo(2);
         assertThat(slugRows(wukong)).containsExactly(List.of("en-US", "wukong", true),
                 List.of("vi-VN", "ngo-khong", true), List.of("vi-VN", "ton-ngo-khong", false));
     }
@@ -220,52 +226,23 @@ class HeroSlugsIntegrationTest {
         UUID draftOnly = heroId(heroes.draft("airi", "Airi"));
         // A database from before the slugs: TRUNCATE skips the guard, which only rejects row deletes.
         jdbc.sql("TRUNCATE hero.hero_slug").update();
-        long epoch = epoch();
+        long epoch = tables.epoch();
 
         assertThat(heroSlugs.ensureMissingForAll()).isEqualTo(2);
-        assertThat(epoch()).isEqualTo(epoch + 1);
+        assertThat(tables.epoch()).isEqualTo(epoch + 1);
         assertThat(heroSlugs.ensureMissingForAll()).isZero();
-        assertThat(epoch()).isEqualTo(epoch + 1);
+        assertThat(tables.epoch()).isEqualTo(epoch + 1);
 
         assertThat(slugRows(wukong)).containsExactly(List.of("en-US", "wukong", true),
                 List.of("vi-VN", "ngo-khong", true));
         assertThat(slugRows(draftOnly)).isEmpty();
     }
 
-    /** Locale, slug and whether it is current, by locale and then creation. */
     private List<List<Object>> slugRows(UUID hero) {
-        return jdbc.sql("SELECT locale, slug, retired_at IS NULL FROM hero.hero_slug WHERE owner_id=? "
-                + "ORDER BY locale, created_at, slug").param(hero)
-                .query((row, number) -> List.<Object>of(row.getString(1), row.getString(2), row.getBoolean(3)))
-                .list();
-    }
-
-    private long audits(String action) {
-        return jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action=? AND aggregate_type='PUBLIC_SLUG'")
-                .param(action).query(Long.class).single();
-    }
-
-    private long epoch() {
-        return jdbc.sql("SELECT epoch FROM platform.catalog_cache_epoch WHERE id=1").query(Long.class).single();
+        return tables.rows("hero.hero_slug", "owner_id", hero);
     }
 
     private static String slugPath(UUID hero) {
         return ROOT + "/admin/heroes/" + hero + "/slugs";
-    }
-
-    private static Map<String, Object> locale(Map<String, Object> view, String locale) {
-        return ((List<Map<String, Object>>) view.get("entries")).stream()
-                .filter(entry -> entry.get("locale").equals(locale)).findFirst()
-                .orElseThrow(() -> new AssertionError("No row for " + locale));
-    }
-
-    private static List<Object> retired(Map<String, Object> view, String locale) {
-        return ((List<Map<String, Object>>) locale(view, locale).get("retired")).stream()
-                .map(row -> row.get("slug")).toList();
-    }
-
-    private static Map<String, Object> context(Map<String, Object> problem, String code) {
-        assertThat(problem).containsEntry("code", code);
-        return (Map<String, Object>) problem.get("context");
     }
 }

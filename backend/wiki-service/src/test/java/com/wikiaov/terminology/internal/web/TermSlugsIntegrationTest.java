@@ -1,5 +1,8 @@
 package com.wikiaov.terminology.internal.web;
 
+import static com.wikiaov.PublicSlugTables.context;
+import static com.wikiaov.PublicSlugTables.locale;
+import static com.wikiaov.PublicSlugTables.retired;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -8,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.wikiaov.DockerBacked;
+import com.wikiaov.PublicSlugTables;
 import com.wikiaov.TestcontainersConfiguration;
 import com.wikiaov.terminology.internal.slug.application.TermSlugs;
 import java.util.ArrayList;
@@ -17,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -55,6 +60,12 @@ class TermSlugsIntegrationTest {
     JdbcClient jdbc;
     @Autowired
     TermSlugs termSlugs;
+    private PublicSlugTables tables;
+
+    @BeforeEach
+    void prepare() {
+        tables = new PublicSlugTables(jdbc);
+    }
 
     @Test
     void theStartupFillGivesTheSeededGlossaryTermsTheirSlugsAndSkipsTheTranslationOnlyWords() {
@@ -68,7 +79,7 @@ class TermSlugsIntegrationTest {
 
     @Test
     void savingTheSettingsGivesANewGlossaryTermItsSlugsAndATranslationOnlyWordNone() throws Exception {
-        long fills = audits("REFERENCE_SLUGS_FILLED");
+        long fills = tables.audits("REFERENCE_SLUGS_FILLED");
 
         save(term("phan-don", true, "Phản đòn", "Counterattack"),
                 term("Phan_Xa", true, "Phản xạ nhanh", "Phản xạ nhanh"),
@@ -78,20 +89,20 @@ class TermSlugsIntegrationTest {
                 List.of("vi-VN", "phan-don", true));
         assertThat(slugRows("Phan_Xa")).containsExactly(List.of("vi-VN", "phan-xa-nhanh", true));
         assertThat(slugRows("chi-dich")).isEmpty();
-        assertThat(audits("REFERENCE_SLUGS_FILLED") - fills).isEqualTo(1);
+        assertThat(tables.audits("REFERENCE_SLUGS_FILLED") - fills).isEqualTo(1);
     }
 
     @Test
     void anEditorSetsANewSlugTheOldOneStaysRetiredAndCanBeRevived() throws Exception {
         save(term("hut-nang-luong", true, "Hút năng lượng", "Energy drain"));
-        long epoch = epoch();
+        long epoch = tables.epoch();
         String path = ADMIN + "/reference-terms/hut-nang-luong/slugs";
 
         var changed = send(put(path + "/en-US"), Map.of("slug", "energy-leech"), editor(), 200);
 
         assertThat(locale(changed, "en-US")).containsEntry("current", "energy-leech");
         assertThat(retired(changed, "en-US")).containsExactly("energy-drain");
-        assertThat(epoch()).isGreaterThan(epoch);
+        assertThat(tables.epoch()).isGreaterThan(epoch);
         var revived = send(put(path + "/en-US"), Map.of("slug", "energy-drain"), editor(), 200);
         assertThat(locale(revived, "en-US")).containsEntry("current", "energy-drain");
         assertThat(send(get(path), null, reader(), 200)).isEqualTo(revived);
@@ -137,12 +148,12 @@ class TermSlugsIntegrationTest {
     void theStartupFillStoresWhatIsMissingOnceAndThenChangesNothing() {
         // A database from before the slugs: TRUNCATE skips the guard, which only rejects row deletes.
         jdbc.sql("TRUNCATE terminology.term_slug").update();
-        long epoch = epoch();
+        long epoch = tables.epoch();
 
         assertThat(termSlugs.ensureMissingForAll()).isPositive();
-        assertThat(epoch()).isEqualTo(epoch + 1);
+        assertThat(tables.epoch()).isEqualTo(epoch + 1);
         assertThat(termSlugs.ensureMissingForAll()).isZero();
-        assertThat(epoch()).isEqualTo(epoch + 1);
+        assertThat(tables.epoch()).isEqualTo(epoch + 1);
         assertThat(slugRows("noi-tai")).containsExactly(List.of("en-US", "passive", true),
                 List.of("vi-VN", "noi-tai", true));
     }
@@ -183,21 +194,8 @@ class TermSlugsIntegrationTest {
         return entries.stream().anyMatch(entry -> entry.get("kind").equals("term") && entry.get("code").equals(key));
     }
 
-    /** Locale, slug and whether it is current, by locale and then creation. */
     private List<List<Object>> slugRows(String key) {
-        return jdbc.sql("SELECT locale, slug, retired_at IS NULL FROM terminology.term_slug WHERE reference_key=? "
-                + "ORDER BY locale, created_at, slug").param(key)
-                .query((row, number) -> List.<Object>of(row.getString(1), row.getString(2), row.getBoolean(3)))
-                .list();
-    }
-
-    private long audits(String action) {
-        return jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action=? AND aggregate_type='PUBLIC_SLUG'")
-                .param(action).query(Long.class).single();
-    }
-
-    private long epoch() {
-        return jdbc.sql("SELECT epoch FROM platform.catalog_cache_epoch WHERE id=1").query(Long.class).single();
+        return tables.rows("terminology.term_slug", "reference_key", key);
     }
 
     private Map<String, Object> send(MockHttpServletRequestBuilder request, @Nullable Object body,
@@ -209,22 +207,6 @@ class TermSlugsIntegrationTest {
         String response = mvc.perform(request).andExpect(status().is(expected)).andReturn().getResponse()
                 .getContentAsString();
         return response.isEmpty() ? Map.of() : json.readValue(response, Map.class);
-    }
-
-    private static Map<String, Object> locale(Map<String, Object> view, String locale) {
-        return ((List<Map<String, Object>>) view.get("entries")).stream()
-                .filter(entry -> entry.get("locale").equals(locale)).findFirst()
-                .orElseThrow(() -> new AssertionError("No row for " + locale));
-    }
-
-    private static List<Object> retired(Map<String, Object> view, String locale) {
-        return ((List<Map<String, Object>>) locale(view, locale).get("retired")).stream()
-                .map(row -> row.get("slug")).toList();
-    }
-
-    private static Map<String, Object> context(Map<String, Object> problem, String code) {
-        assertThat(problem).containsEntry("code", code);
-        return (Map<String, Object>) problem.get("context");
     }
 
     private static RequestPostProcessor reader() {
