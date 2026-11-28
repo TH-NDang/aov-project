@@ -162,7 +162,7 @@ export function WikiVersionPicker({
                   .map((patch) => (
                     <DropdownMenuItem
                       key={patch.id}
-                      className="wiki-version-option"
+                      className="wiki-version-option wiki-version-option-patch"
                       onSelect={() =>
                         setScope(
                           patch.isCurrent

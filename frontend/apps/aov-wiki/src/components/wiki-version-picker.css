@@ -134,6 +134,11 @@
   text-align: left;
   cursor: pointer;
 }
+/* The versions of a season sit a step in from its name; the whole-season choice stays level with the name. */
+.wiki-version-menu .wiki-version-option-patch {
+  width: calc(100% - 14px);
+  margin-left: 14px;
+}
 .wiki-version-menu .wiki-version-option:is(:hover, :focus, [data-highlighted]) {
   background: var(--aov-raised);
   outline: 0;
