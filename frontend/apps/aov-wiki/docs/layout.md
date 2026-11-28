@@ -86,7 +86,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   trường đang chọn; không suy đoán mùa nếu backend chưa xác nhận. Ngày patch giữ đúng độ chính xác backend. Lỗi kết nối
   có nút thử lại.
 - Khám phá (`HomeExplore`, `home-explore.tsx`): mỗi mục của Wiki là một thẻ kiểu thẻ tướng: ảnh thật của mục phủ kín
-  thẻ, chân thẻ tối dần, viền là một đường xám mảnh bên trong (rê chuột thì sáng hơn và thẻ nhích lên); ở chân thẻ là ổ
+  thẻ, chân thẻ tối dần, viền là một đường xám mảnh bên trong (rê chuột thì viền sáng hơn, thẻ đứng yên); ở chân thẻ là ổ
   lục giác xám chứa dấu mục, tên mục chữ sáng trơn cùng cỡ và độ đậm với tiêu đề các phần (`--wiki-type-section`), số mục
   thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục có thay đổi trong mùa
   đang áp dụng có nhãn chữ "Mới" màu xanh trên nền xanh sẫm ở góc trên phải, như sidebar. Wide bốn cột: Tướng và
@@ -99,8 +99,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   Phụ trợ bốn biểu tượng; Cập nhật mặt các tướng đổi ở bản đang áp dụng, mỗi mặt có dấu loại thay đổi ở góc, và ở dòng
   tên là các dấu kèm số tướng thay vì số mục; Thuật ngữ vài thuật ngữ thành chip chữ nghiêng. Trang chủ không có hàng
   "Theo vai trò" (chủ dự án bỏ ngày 29/11/2026); lọc theo vai trò nằm ở thư viện Tướng. Số mục đọc từ tổng của một trang một dòng ở từng
-  API danh mục (`sectionCountsQuery`). Thẻ Chế độ chơi chỉ hiện khi `GET /game-modes` đã có chế độ nào. Rê chuột thì thẻ
-  nhích lên và viền sáng hơn, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Thuật ngữ chiếm cả hàng, bốn phần
+  API danh mục (`sectionCountsQuery`). Thẻ Chế độ chơi chỉ hiện khi `GET /game-modes` đã có chế độ nào. Rê chuột thì viền
+  thẻ sáng hơn, thẻ đứng yên, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Thuật ngữ chiếm cả hàng, bốn phần
   kho hai thẻ một hàng với dải ảnh thấp hơn.
 
 ## Thư viện Tướng
@@ -247,7 +247,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   tên kèm vị trí trong danh sách ("2 / 19"), các thông tin (tướng có liên kết, bậc, cách nhận kèm giá) và nguồn ảnh có
   nút xem chi tiết. Từ 1100px phần ảnh và phần chữ chia hai cột. Trình xem theo khung kiểu game: trên wide cả trình xem
   là một khung vát góc viền vàng chuyển đồng; nút đóng và nút trước/sau là ổ lục giác; mỗi ảnh nhỏ trong dải là một
-  khung vát góc, ảnh đang xem có viền sáng và nhích lên; dải kéo được bằng chuột, không hiện thanh cuộn, mờ dần ở hai
+  khung vát góc, ảnh đang xem có viền sáng; dải kéo được bằng chuột, không hiện thanh cuộn, mờ dần ở hai
   mép; tên trang phục chữ sáng trơn; nhãn thông tin là chữ hoa nhỏ vàng, các hàng ngăn bằng đường vàng mờ dần; huy hiệu
   bậc có ánh vàng. Trên drawer điện thoại ảnh trải hết bề ngang (cao tối đa 42% màn hình, ảnh splash phủ kín, không có
   dải trống), không có nút đóng hiện ra (chạm vùng trang tối phía trên hoặc kéo drawer xuống, kể cả kéo từ ảnh; nút đóng ẩn

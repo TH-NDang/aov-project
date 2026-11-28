@@ -88,7 +88,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Không lồng khung trong khung, và không dùng một khung cho mọi chỗ. Cách trình bày từng loại nội dung nằm trong `RESPONSIVE.md`.
 - Một mục gồm tiêu đề và nội dung nằm thẳng trên nền trang; chỉ thứ bấm được hoặc nhóm cần
   tách biệt mới là thẻ. Bên trong một thẻ, các phần ngăn nhau bằng khoảng trống hoặc đường kẻ mảnh, không bằng thẻ khác.
-- Thẻ dùng màu nền `--aov-surface`, không thêm viền và bóng. Trạng thái rê chuột dùng `--aov-raised`. Thẻ đang chọn có
+- Thẻ dùng màu nền `--aov-surface`, không thêm viền và bóng. Trạng thái rê chuột dùng `--aov-raised`. Trên Wiki, thứ được rê chuột qua không nhích lên hay nảy lên (chủ dự án, 29/11/2026): chỉ đổi màu nền hoặc viền, ảnh bên trong có thể phóng nhẹ. Thẻ đang chọn có
   viền 1px màu nhấn và nền nhấn rất nhạt. Riêng ô trận trong nhánh đấu của Stream (`.tn-node`) giữ viền mảnh vì nằm
   dày đặc; một trận trong lưới (`.tn-match`) không khung, chỉ có vạch phía trên cho biết sức nặng của vòng.
 - Các hàng của một danh sách ngăn nhau bằng đường 1px `--aov-line`.

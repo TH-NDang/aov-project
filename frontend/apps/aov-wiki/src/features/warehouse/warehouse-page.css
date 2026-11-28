@@ -1,7 +1,7 @@
 /* The armory: search and filters, then the catalog at full width. An open entry stands in a panel beside it. */
 .wiki-warehouse-page {
-  /* One look for every entry that opens: a fine edge, a surface lit a little from above, and on hover a lift with a
-     gold edge and glow. */
+  /* One look for every entry that opens: a fine edge, a surface lit a little from above, and on hover a gold edge and
+     glow, without moving. */
   --wiki-entry-line: color-mix(in srgb, var(--aov-line) 80%, transparent);
   --wiki-entry-bg: linear-gradient(
     180deg,

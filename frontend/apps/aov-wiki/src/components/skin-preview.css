@@ -246,9 +246,7 @@
   background: var(--wiki-frame-rim);
   clip-path: var(--thumb-shape);
   opacity: 0.7;
-  transition:
-    opacity 140ms ease-out,
-    transform 140ms ease-out;
+  transition: opacity 140ms ease-out;
 }
 .wiki-skin-thumb > :is(.wiki-skin-art, .wiki-skin-missing) {
   position: absolute;
@@ -263,7 +261,6 @@
 .wiki-skin-thumb[aria-current="true"] {
   background: var(--wiki-frame-rim-lit);
   opacity: 1;
-  transform: translateY(-2px);
 }
 .wiki-skin-thumb[aria-current="true"] > :is(.wiki-skin-art, .wiki-skin-missing) {
   inset: 2.5px;
@@ -275,9 +272,6 @@
 @media (prefers-reduced-motion: reduce) {
   .wiki-skin-thumb {
     transition: none;
-  }
-  .wiki-skin-thumb[aria-current="true"] {
-    transform: none;
   }
 }
 .wiki-skin-preview-info {

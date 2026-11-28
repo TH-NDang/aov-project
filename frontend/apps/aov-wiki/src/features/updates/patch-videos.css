@@ -72,9 +72,7 @@
   padding: 1.5px;
   background: var(--wiki-frame-rim);
   clip-path: var(--wiki-video-thumb-shape);
-  transition:
-    background 140ms ease-out,
-    transform 140ms ease-out;
+  transition: background 140ms ease-out;
 }
 .wiki-patch-video[data-side="after"] .wiki-patch-video-frame {
   background: var(--wiki-frame-rim-lit);
@@ -83,7 +81,6 @@
   .wiki-patch-video > :is(button, a):hover .wiki-patch-video-frame {
     --wiki-video-thumb-zoom: 1.03;
     background: var(--wiki-frame-rim-lit);
-    transform: translateY(-2px);
   }
 }
 .wiki-patch-video-tag {

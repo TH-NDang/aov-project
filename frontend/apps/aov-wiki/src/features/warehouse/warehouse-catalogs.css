@@ -235,12 +235,8 @@
     box-shadow: var(--wiki-entry-glow);
   }
 }
-/* The card lifts and its picture grows a little under the pointer, where motion is welcome. */
+/* The card stays where it is; only its picture grows a little under the pointer, where motion is welcome. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card):not([aria-current="true"]):hover,
-  .wiki-item-board [data-item-node]:not(:has(> .shop-item-select[aria-pressed="true"])):hover {
-    transform: translateY(-2px);
-  }
   :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card):hover {
     --wiki-entry-art-scale: 1.06;
   }
