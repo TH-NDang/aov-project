@@ -2,13 +2,12 @@ import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CommunityPost, PageCard } from "@aov/community-contracts"
-import { profileKindLabels } from "@aov/community-contracts"
 import { OfficialName } from "../../../components/official-name"
 import { PageMark } from "../../../components/page-mark"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { profileKindEnglish, regionKey, regionName, TimeAgo } from "../../../components/community-ui"
+import { regionKey, regionName, TimeAgo } from "../../../components/community-ui"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
@@ -17,15 +16,14 @@ import { AuthorMark } from "./post-comments"
 import "./post-head.css"
 
 /**
- * The top line of a post: who wrote it, as a mark and a name, and when. A page writes as itself, and a player's page
- * shows the logo of the team they play for beside the name. A member's post is their own, on no page: their mark and
- * name open their member page unless they hide it. `page` is missing while the list still reads it, and for a member's
- * post. `following` is null for signed-out readers, whose "Follow" asks them to sign in first; a page's own list
- * (`onPage`) has the follow button in the page's head, so its posts have none. `menu` holds the post's other actions,
- * at the end of the line. A page that names its country shows the flag and the country where its kind would be, so a
- * reader sees at once which region a post comes from. On a
- * phone's post page (`detail`) the page's head is out of sight, so a round follow button ends the line instead, also on
- * the page's own list: a plus to follow, a tick once followed, which a press takes back.
+ * The top of a post: the writer's mark, then their name with its marks after it (the verified tick, a player's team
+ * logo, and last the flag of their region), and the time under the name. What the writer is (player, member…) is not
+ * spelled out. A member's post is their own, on no page: their mark and name open their member page unless they hide
+ * it. `page` is missing while the list still reads it, and for a member's post. `following` is null for signed-out
+ * readers, whose "Follow" asks them to sign in first; a page's own list (`onPage`) has the follow button in the page's
+ * head, so its posts have none. `menu` holds the post's other actions, at the end of the line. On a phone's post page
+ * (`detail`) the page's head is out of sight, so a round follow button ends the line instead, also on the page's own
+ * list: a plus to follow, a tick once followed, which a press takes back.
  */
 export function PostHead({
   post,
@@ -55,9 +53,8 @@ export function PostHead({
     staleTime: 10 * 60_000,
     retry: false,
   })
-  const country = post.asPage ? (page?.country ?? profile.data?.content?.country) : null
-  // A person keeps what they are beside the flag; an organization or a team is named by its country.
-  const individual = !!page && (page.kind === "PLAYER" || page.kind === "PERSON")
+  // A page's flag follows the country it names; a member's, the region they chose.
+  const country = post.asPage ? (page?.country ?? profile.data?.content?.country) : post.authorRegion
   const region = regionName(country, languageTag)
   const byPage = post.asPage && page
   const to = page && `/pages/${page.code}`
@@ -98,27 +95,13 @@ export function PostHead({
               {page.team.logoUrl ? <img src={page.team.logoUrl} alt="" /> : <span>{page.team.name}</span>}
             </Link>
           )}
+          {region && (
+            <span className="ps-head-flag" title={region} role="img" aria-label={region}>
+              <RegionMark code={regionKey(country)} size={18} />
+            </span>
+          )}
         </strong>
         <span className="ps-head-meta">
-          {!post.asPage ? (
-            <span className="ps-head-region" title={regionName(post.authorRegion, languageTag) ?? undefined}>
-              <RegionMark code={post.authorRegion} size={16} />
-              {text("Thành viên cộng đồng", "Community member")}
-            </span>
-          ) : region && individual ? (
-            <span className="ps-head-region" title={region}>
-              <RegionMark code={regionKey(country)} size={16} />
-              {text(profileKindLabels[page.kind], profileKindEnglish[page.kind])}
-            </span>
-          ) : region ? (
-            <span className="ps-head-region">
-              <RegionMark code={regionKey(country)} size={16} />
-              {region}
-            </span>
-          ) : (
-            page && <span>{text(profileKindLabels[page.kind], profileKindEnglish[page.kind])}</span>
-          )}
-          {(!post.asPage || page) && <span aria-hidden="true">·</span>}
           <TimeAgo value={post.createdAt} />
           {post.pinned && (
             <>

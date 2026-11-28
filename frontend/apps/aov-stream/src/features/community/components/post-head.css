@@ -32,6 +32,11 @@
 .ps-head-text > strong > a:hover {
   color: var(--hub-accent-strong);
 }
+/* The flag of the writer's region, last after the name and its marks. */
+.ps-head-flag {
+  display: inline-flex;
+  align-items: center;
+}
 /* A player's team beside their name: its logo, or its name in a small pill where it has none. */
 .ps-head-text > strong > .ps-head-team {
   display: inline-grid;
@@ -54,7 +59,7 @@
   background: var(--hub-hover);
   line-height: 20px;
 }
-/* What the writer is, when, and whether the post is pinned, one after another with a dot between. */
+/* When the post went up, and whether it is pinned, under the name. */
 .ps-head-meta {
   display: flex;
   min-width: 0;
@@ -71,11 +76,6 @@
   gap: 4px;
   color: var(--hub-accent-strong);
   font-weight: 600;
-}
-.ps-head-region {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
 /* "Follow" in words, left of the menu: a link's colour, no frame, so the head stays one quiet line. */
 .ps-head-follow {
