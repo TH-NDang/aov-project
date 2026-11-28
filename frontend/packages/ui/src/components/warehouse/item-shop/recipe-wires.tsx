@@ -17,9 +17,9 @@ export type RecipeWire = { key: string; d: string; label: string; to: string; di
 
 /**
  * The wires of the selected item's recipe, routed between the cards as the board lays them out, and measured again
- * when a card or the board changes size, or when the cards move. The wires from one card are routed as one tree, and
- * every wire turns in the same lane of a gap, so wires that run the same way share one line that branches instead of
- * running side by side a few pixels apart.
+ * when a card or the board changes size, or when the cards move. The wires from one card are routed as one tree in that
+ * card's own lane, so they share one line that branches; wires into one card meet in its lane, a true merge. Different
+ * cards keep different lanes, so no shared line suggests a recipe that does not exist.
  */
 export function useRecipeWires({
   canvas,
@@ -70,14 +70,15 @@ export function useRecipeWires({
         if (!map.has(node.dataset.itemNode!)) map.set(node.dataset.itemNode!, rects[i])
       })
       const routes = new Map<Edge, Point[] | null>()
-      for (const from of new Set(edges.map((edge) => edge.from))) {
+      for (const [lane, from] of [...new Set(edges.map((edge) => edge.from))].entries()) {
         const source = map.get(from)
         const outgoing = edges.filter((edge) => edge.from === from && map.has(edge.to))
         if (!source || !outgoing.length) continue
         const routed = routeItemWires(
           source,
-          outgoing.map((edge) => ({ card: map.get(edge.to)! })),
+          outgoing.map((edge) => ({ card: map.get(edge.to)!, lane: 0 })),
           rects,
+          lane,
         )
         outgoing.forEach((edge, index) => routes.set(edge, routed[index]))
       }

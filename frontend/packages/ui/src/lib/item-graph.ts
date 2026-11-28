@@ -107,8 +107,8 @@ function laneGap(lane: number) {
 
 /**
  * Routes the wires from one card to several as one tree: they leave by the same lane and keep one path until they
- * part, so a bundle reads as one line that branches rather than as parallel lines a few pixels apart, each dashed in
- * its own rhythm. Returns one route per target, in order, or null where no free way exists.
+ * part, so a bundle reads as one line that branches rather than as parallel lines a few pixels apart. Returns one route
+ * per target, in order, or null where no free way exists.
  */
 export function routeItemWires(
   source: CardRect,
@@ -213,9 +213,10 @@ export function routeItemWires(
 
 /**
  * A wire whose ends differ in height by a few pixels at most, and which only runs forward, is drawn as one straight line
- * at the target's height instead of with a small jog in the middle.
+ * at the target's height instead of with a small jog in the middle. The tolerance stays under the port's radius and the
+ * 4px clearance of the route, so the line still leaves its port and never enters a card.
  */
-export function straightenWire(points: Point[], tolerance = 6): Point[] {
+export function straightenWire(points: Point[], tolerance = 3): Point[] {
   const first = points[0],
     last = points.at(-1)
   if (!first || !last || points.length < 3) return points
@@ -224,7 +225,7 @@ export function straightenWire(points: Point[], tolerance = 6): Point[] {
   return level && forward ? [{ x: first.x, y: last.y }, last] : points
 }
 
-/** A binary heap of grid nodes by cost, cheapest first. */
+/** A binary heap of search states (a point and the way the wire runs through it) by cost, cheapest first. */
 class CostQueue {
   private keys: number[] = []
   private costs: number[] = []
