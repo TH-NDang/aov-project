@@ -739,6 +739,7 @@
 /* The section's head, the title alone or the title in a row with its tools, sits over the rule that opens the section. */
 .wiki-warehouse-detail-body > section > h3,
 .wiki-warehouse-detail-body > section > div:has(> h3) {
+  border-bottom: 1px solid transparent;
   background: var(--wiki-section-rule);
   padding-bottom: 8px;
 }
@@ -756,7 +757,7 @@
   min-height: 36px;
   color: var(--aov-accent);
 }
-/* The last line of a list of facts meets the rule of the next section. */
+/* The last line of a list of facts draws no rule; the space before the next section separates them. */
 .wiki-warehouse-detail-body dl > div:last-child {
   border-bottom: 0;
 }

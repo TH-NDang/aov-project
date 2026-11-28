@@ -593,7 +593,8 @@ a.wiki-mode-row:active {
 .wiki-mode-fold > summary::-webkit-details-marker {
   display: none;
 }
-.wiki-mode-fold > summary:hover {
+/* Under the pointer the title stays put and its chevron brightens. */
+.wiki-mode-fold > summary:hover svg {
   color: var(--aov-text);
 }
 .wiki-mode-fold > summary svg {
