@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Link } from "react-router"
 import type { CommunityPost, PageCard } from "@aov/community-contracts"
 import { profileKindLabels } from "@aov/community-contracts"
@@ -14,18 +15,20 @@ import "./post-head.css"
  * The top line of a post: who wrote it, as a mark and a name, and when. A page writes as itself; a member who wrote on
  * a page shows as themselves, with the page after the name where the list holds posts of several pages (`onPage` is
  * false). `page` is missing while the list still reads it. `following` is null for signed-out readers, who see no
- * follow button.
+ * follow button. `menu` holds the post's other actions, at the end of the line.
  */
 export function PostHead({
   post,
   page,
   onPage,
   following,
+  menu,
 }: {
   post: CommunityPost
   page?: PageCard
   onPage: boolean
   following: Set<string> | null
+  menu?: ReactNode
 }) {
   const { text } = useStreamLocale()
   const follow = useFollowPage()
@@ -88,6 +91,7 @@ export function PostHead({
           {text("Theo dõi", "Follow")}
         </button>
       )}
+      {menu}
     </header>
   )
 }

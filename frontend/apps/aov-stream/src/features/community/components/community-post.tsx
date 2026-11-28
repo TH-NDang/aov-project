@@ -88,9 +88,58 @@ export function PostCard({
       () => setReporting({ commentId, at: Date.now() }),
     )
   const error = pin.error || hide.error || like.error
+  const menu = (published || canEdit || canModerate) && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="ps-action ps-more" aria-label={text("Thao tác với bài viết", "Post actions")}>
+          <StreamIcon name="more" size={20} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="hub-popover hub-post-menu"
+        drawerTitle={text("Tùy chọn bài viết", "Post options")}
+      >
+        {canEdit && (
+          <DropdownMenuItem className="hub-menu-item" onSelect={() => setEditing(true)}>
+            <StreamIcon name="edit" size={16} />
+            {text("Chỉnh sửa", "Edit")}
+          </DropdownMenuItem>
+        )}
+        {canPin && (
+          <DropdownMenuItem className="hub-menu-item" disabled={pin.isPending} onSelect={() => pin.mutate()}>
+            <StreamIcon name="pin" size={16} />
+            {post.pinned ? text("Bỏ ghim", "Unpin") : text("Ghim lên đầu trang", "Pin to the top of the page")}
+          </DropdownMenuItem>
+        )}
+        {translation.offer && !translation.shown && !translation.loading && (
+          <DropdownMenuItem className="hub-menu-item" onSelect={translation.translate}>
+            <StreamIcon name="globe" size={16} />
+            {translation.offer === "images"
+              ? text("Dịch chữ trong ảnh", "Translate image text")
+              : text("Dịch bài viết", "Translate post")}
+          </DropdownMenuItem>
+        )}
+        {published && (
+          <DropdownMenuItem className="hub-menu-item" onSelect={() => startReport()}>
+            <StreamIcon name="flag" size={16} />
+            {text("Báo cáo bài viết", "Report post")}
+          </DropdownMenuItem>
+        )}
+        {canModerate && (
+          <DropdownMenuItem className="hub-menu-item" disabled={hide.isPending} onSelect={() => hide.mutate()}>
+            <StreamIcon name={post.status === "HIDDEN" ? "eye" : "eyeOff"} size={16} />
+            {post.status === "HIDDEN"
+              ? text("Khôi phục hiển thị", "Restore visibility")
+              : text("Ẩn bài viết", "Hide post")}
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
   return (
     <article className="ps-post" data-form={form} ref={translation.watch}>
-      <PostHead post={post} page={page} onPage={onPage} following={following} />
+      <PostHead post={post} page={page} onPage={onPage} following={following} menu={menu} />
       <div className="ps-main">
         {!published && (
           <span className="cp-badge" data-status={post.status}>
@@ -107,27 +156,27 @@ export function PostCard({
         {!editing && post.status === "DRAFT" && canEdit && (
           <PostDraftActions post={post} onEdit={() => setEditing(true)} />
         )}
-        <div className="ps-actions">
-          {published && (
-            <button
-              className="ps-action ps-like"
-              aria-pressed={session.status === "authenticated" ? shown.liked : undefined}
-              aria-label={text(
-                `${shown.liked ? "Bỏ thích" : "Thích"} · ${shown.likes.toLocaleString(languageTag)} lượt thích`,
-                `${shown.liked ? "Unlike" : "Like"} · ${shown.likes.toLocaleString(languageTag)} ${shown.likes === 1 ? "like" : "likes"}`,
-              )}
-              disabled={like.isPending}
-              onClick={() =>
-                signedIn(text("Đăng nhập để thích bài viết này.", "Sign in to like this post."), () =>
-                  like.mutate(!shown.liked),
-                )
-              }
-            >
-              <StreamIcon name="heart" size={20} />
-              {shown.likes > 0 && <span>{shown.likes.toLocaleString(languageTag)}</span>}
-            </button>
-          )}
-          {post.status !== "DRAFT" && (
+        {post.status !== "DRAFT" && (
+          <div className="ps-actions">
+            {published && (
+              <button
+                className="ps-action ps-like"
+                aria-pressed={session.status === "authenticated" ? shown.liked : undefined}
+                aria-label={text(
+                  `${shown.liked ? "Bỏ thích" : "Thích"} · ${shown.likes.toLocaleString(languageTag)} lượt thích`,
+                  `${shown.liked ? "Unlike" : "Like"} · ${shown.likes.toLocaleString(languageTag)} ${shown.likes === 1 ? "like" : "likes"}`,
+                )}
+                disabled={like.isPending}
+                onClick={() =>
+                  signedIn(text("Đăng nhập để thích bài viết này.", "Sign in to like this post."), () =>
+                    like.mutate(!shown.liked),
+                  )
+                }
+              >
+                <StreamIcon name="heart" size={20} />
+                {shown.likes > 0 && <span>{shown.likes.toLocaleString(languageTag)}</span>}
+              </button>
+            )}
             <button
               className="ps-action"
               aria-expanded={expanded}
@@ -141,57 +190,8 @@ export function PostCard({
               <StreamIcon name="message" size={20} />
               {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
             </button>
-          )}
-          {(published || canEdit || canModerate) && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="ps-action ps-more" aria-label={text("Thao tác với bài viết", "Post actions")}>
-                  <StreamIcon name="more" size={20} />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="hub-popover hub-post-menu"
-                drawerTitle={text("Tùy chọn bài viết", "Post options")}
-              >
-                {canEdit && (
-                  <DropdownMenuItem className="hub-menu-item" onSelect={() => setEditing(true)}>
-                    <StreamIcon name="edit" size={16} />
-                    {text("Chỉnh sửa", "Edit")}
-                  </DropdownMenuItem>
-                )}
-                {canPin && (
-                  <DropdownMenuItem className="hub-menu-item" disabled={pin.isPending} onSelect={() => pin.mutate()}>
-                    <StreamIcon name="pin" size={16} />
-                    {post.pinned ? text("Bỏ ghim", "Unpin") : text("Ghim lên đầu trang", "Pin to the top of the page")}
-                  </DropdownMenuItem>
-                )}
-                {translation.offer && !translation.shown && !translation.loading && (
-                  <DropdownMenuItem className="hub-menu-item" onSelect={translation.translate}>
-                    <StreamIcon name="globe" size={16} />
-                    {translation.offer === "images"
-                      ? text("Dịch chữ trong ảnh", "Translate image text")
-                      : text("Dịch bài viết", "Translate post")}
-                  </DropdownMenuItem>
-                )}
-                {published && (
-                  <DropdownMenuItem className="hub-menu-item" onSelect={() => startReport()}>
-                    <StreamIcon name="flag" size={16} />
-                    {text("Báo cáo bài viết", "Report post")}
-                  </DropdownMenuItem>
-                )}
-                {canModerate && (
-                  <DropdownMenuItem className="hub-menu-item" disabled={hide.isPending} onSelect={() => hide.mutate()}>
-                    <StreamIcon name={post.status === "HIDDEN" ? "eye" : "eyeOff"} size={16} />
-                    {post.status === "HIDDEN"
-                      ? text("Khôi phục hiển thị", "Restore visibility")
-                      : text("Ẩn bài viết", "Hide post")}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
+          </div>
+        )}
         {error && (
           <p className="cp-error" role="alert">
             {error.message}

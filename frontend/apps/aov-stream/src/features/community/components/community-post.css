@@ -101,12 +101,15 @@
   margin-top: -2px;
 }
 
-/* ---------- Like, comment and the other actions: quiet until used ---------- */
+/*
+ * ---------- Like and comment under the pictures, at the right; the other actions wait in the head (ps-more) ----------
+ */
 .ps-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 4px;
-  margin: -2px 0 -6px -10px;
+  margin: -2px -10px -6px 0;
 }
 .ps-action {
   display: inline-flex;
@@ -133,8 +136,8 @@
   color: var(--hub-text);
 }
 .ps-more {
+  flex: none;
   margin-right: -10px;
-  margin-left: auto;
 }
 .ps-like[aria-pressed="true"] {
   color: var(--hub-accent-strong);
