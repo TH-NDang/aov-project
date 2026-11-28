@@ -784,7 +784,7 @@ class PageApiIntegrationTest {
         String word = "badge" + UUID.randomUUID().toString().substring(0, 8);
         String owner = "badge-owner-" + UUID.randomUUID();
         var player = send(post(ROOT + "/admin/pages"), "editor", true, Map.of("kind", "PLAYER", "code", word,
-                "content", Map.of("name", "Badge player", "sources",
+                "content", Map.of("name", "Badge player", "country", "VN", "sources",
                         List.of(Map.of("label", "Source", "url", "https://example.com")))));
         String playerId = player.path("id").asText();
         send(post(ROOT + "/admin/pages/" + playerId + "/publish"), "editor", true, Map.of("version", 0));
@@ -805,7 +805,8 @@ class PageApiIntegrationTest {
 
         mvc.perform(get(ROOT + "/posts?q=" + word)).andExpect(jsonPath("$.items[0].page.kind").value("PLAYER"))
                 .andExpect(jsonPath("$.items[0].page.team.name").value("Badge team"))
-                .andExpect(jsonPath("$.items[0].page.team.code").value(word + "-team"));
+                .andExpect(jsonPath("$.items[0].page.team.code").value(word + "-team"))
+                .andExpect(jsonPath("$.items[0].page.country").value("VN"));
     }
 
     @Test

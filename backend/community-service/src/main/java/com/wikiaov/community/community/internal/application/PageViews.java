@@ -120,8 +120,8 @@ public final class PageViews {
     }
 
     /**
-     * The published page a feed post belongs to; the avatar follows the representative's presentation. A player's card
-     * carries the team they play for now.
+     * The published page a feed post belongs to; the avatar follows the representative's presentation. {@code country}
+     * is the region the page names, as written; a player's card carries the team they play for now.
      */
     public record PageCard(
             UUID id,
@@ -130,7 +130,8 @@ public final class PageViews {
             String name,
             String avatarUrl,
             boolean represented,
-            @Nullable TeamBadge team
+            @Nullable TeamBadge team,
+            @Nullable String country
     ) {
     }
 

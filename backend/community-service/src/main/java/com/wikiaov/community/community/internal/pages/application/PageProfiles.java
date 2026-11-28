@@ -215,7 +215,7 @@ public class PageProfiles {
             var content = row.getPublishedContent().present(row.getPresentation());
             var team = row.getKind() == Kind.PLAYER ? currentTeam(row.getId()) : null;
             cards.put(row.getId(), new PageCard(row.getId(), row.getCode(), row.getKind(), content.name(),
-                    content.avatarUrl(), represented.contains(row.getId()), team));
+                    content.avatarUrl(), represented.contains(row.getId()), team, content.country()));
         }
         return cards;
     }
