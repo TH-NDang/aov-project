@@ -161,6 +161,8 @@ export type CommunityPost = {
   reactions?: ReactionCounts
   /** The country the writer's member page shows (ISO 3166), null like `authorId`. */
   authorRegion?: string | null
+  /** The key of the writer's profile card in wiki-service (ADR-039), null like `authorId`. */
+  authorProfileKey?: string | null
 }
 /** How a reader reacts to a post or a comment; each reader keeps one (spec 04, reactions). */
 export type Reaction = "LIKE" | "LOVE" | "HAHA" | "WOW" | "SAD" | "ANGRY"
@@ -206,6 +208,7 @@ export type CommunityComment = {
   reaction?: Reaction | null
   reactions?: ReactionCounts
   authorRegion?: string | null
+  authorProfileKey?: string | null
 }
 /** A member page: the name the account wrote under last, since when, and how much of its writing is on show. */
 export type CommunityMember = {
@@ -213,6 +216,8 @@ export type CommunityMember = {
   name: string
   /** The country the member chose (ISO 3166), or null. */
   region: string | null
+  /** The key of the account's profile card in wiki-service: introduction, avatar and cover (ADR-039). */
+  profileKey?: string
   activeSince: string
   posts: number
   comments: number
@@ -226,7 +231,14 @@ export type CommunityMember = {
   followed?: boolean | null
 }
 /** A member in a list of follows; `followed` says whether the signed-in reader follows them, null for a guest. */
-export type MemberCard = { id: string; name: string; region: string | null; followed?: boolean | null }
+export type MemberCard = {
+  id: string
+  name: string
+  region: string | null
+  /** As on a member page. */
+  profileKey?: string
+  followed?: boolean | null
+}
 /** A post as a line about it: its words, who wrote it, and the page it speaks for if any. */
 export type PostBrief = {
   id: string
