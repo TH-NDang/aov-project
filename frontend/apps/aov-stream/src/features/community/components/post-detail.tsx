@@ -36,8 +36,8 @@ export function usePostDetail() {
 }
 
 /**
- * The page a phone opens for one post, over the list it came from: a bar with the way back, its name and the post's
- * menu, then the whole post. The list keeps its place underneath; Escape goes back too.
+ * The page a phone opens for one post, over the list it came from: a bar with the way back (an arrow), its name and the
+ * post's menu, then the whole post. The list keeps its place underneath; Escape goes back too.
  */
 export function PostDetail({ menu, back, children }: { menu: ReactNode; back: () => void; children: ReactNode }) {
   const { text } = useStreamLocale()
@@ -63,9 +63,15 @@ export function PostDetail({ menu, back, children }: { menu: ReactNode; back: ()
       }}
     >
       <header className="ps-detail-bar">
-        <button ref={backButton} type="button" className="ps-detail-back" onClick={back}>
-          <StreamIcon name="chevronLeft" size={22} />
-          <span>{text("Trở lại", "Back")}</span>
+        <button
+          ref={backButton}
+          type="button"
+          className="ps-detail-back"
+          aria-label={text("Trở lại", "Back")}
+          title={text("Trở lại", "Back")}
+          onClick={back}
+        >
+          <StreamIcon name="chevronLeft" size={24} />
         </button>
         <strong>{text("Bài viết", "Post")}</strong>
         <span className="ps-detail-menu">{menu}</span>

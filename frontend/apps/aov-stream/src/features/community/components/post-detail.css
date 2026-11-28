@@ -25,19 +25,17 @@
   font-weight: 700;
 }
 .ps-detail-back {
-  display: inline-flex;
-  justify-self: start;
-  align-items: center;
-  gap: 2px;
+  display: grid;
+  width: 40px;
   height: 40px;
+  justify-self: start;
+  place-items: center;
   margin-left: -8px;
-  padding: 0 10px 0 4px;
+  padding: 0;
   border: 0;
-  border-radius: var(--aov-radius-pill);
+  border-radius: 50%;
   background: none;
   color: var(--hub-text);
-  font-size: 15px;
-  font-weight: 600;
 }
 .ps-detail-back:active {
   background: var(--hub-hover);
