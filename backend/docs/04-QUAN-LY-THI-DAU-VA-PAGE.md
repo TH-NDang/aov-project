@@ -1108,6 +1108,19 @@ diện.
 - Giới hạn: 30 bản dịch mới mỗi giờ cho một tài khoản hoặc địa chỉ, và ngân sách mỗi tháng (mặc định 5 USD). Hết ngân sách
   thì nút Dịch ẩn tới tháng sau.
 
+## Biểu cảm (28/11/2026)
+
+Thích một bài hoặc một bình luận là chọn một trong sáu biểu cảm: `LIKE` 👍 Thích, `LOVE` ❤️ Yêu thích, `HAHA` 😆 Haha,
+`WOW` 😮 Wow, `SAD` 😢 Buồn, `ANGRY` 😡 Phẫn nộ. Mỗi người giữ một biểu cảm cho mỗi bài hoặc bình luận; chọn biểu cảm
+khác thì thay cái cũ, bỏ thích thì xóa.
+
+- Bấm "Thích" là thả 👍, hoặc gỡ biểu cảm đang có. Trên máy tính, rê chuột lên nút một lúc thì hiện thanh sáu biểu cảm phía
+  trên nút. Trên điện thoại, nhấn giữ nút thì hiện thanh đó; chạm một biểu cảm để chọn, chạm ra ngoài để đóng. Bàn phím:
+  phím mũi tên lên mở thanh, mũi tên trái phải chuyển, Enter chọn, Esc đóng.
+- Nút hiện biểu cảm người xem đã chọn, bằng hình và chữ của nó. Cạnh số lượt là tối đa ba biểu cảm nhiều nhất của bài hoặc
+  bình luận.
+- `likes` vẫn là tổng số biểu cảm và `liked` là người xem đã thả biểu cảm nào chưa, nên ứng dụng cũ vẫn đọc được.
+
 ## Trang thành viên (28/11/2026)
 
 Tên và ảnh người viết bài hoặc bình luận trên Stream bấm được: bài và bình luận đăng thay mặt page mở page đó, của
@@ -1241,6 +1254,10 @@ source_language, title, body, images jsonb, model, input_tokens, output_tokens, 
 created_at), unique(post_id, locale); bảng `community.translation_usage` (month là ngày đầu tháng UTC, calls,
 input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời gọi Claude API. Không đổi dữ liệu.
 
+V033 phục vụ "Biểu cảm": cột `reaction` varchar(16) NOT NULL mặc định `LIKE` cho `community.post_like` và
+`community.comment_like`, CHECK trong sáu giá trị. Lượt thích cũ thành 👍. Chọn biểu cảm dùng INSERT ... ON CONFLICT DO
+UPDATE reaction.
+
 V032 phục vụ "Trang thành viên": bảng `community.member` (id, actor unique, name, hidden mặc định false, created_at).
 Điền một dòng cho mỗi tài khoản đã đăng bài hoặc bình luận không thay mặt page, `created_at` là lần viết đầu tiên và
 `name` là tên ở lần viết gần nhất. Viết bài hoặc bình luận cá nhân dùng INSERT ... ON CONFLICT (actor) DO UPDATE tên.
@@ -1321,11 +1338,11 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /me/follows?page=&size=; GET /me/suggestions?page=&size= | Page đang theo dõi (theo tên) / gợi ý page để theo dõi |
 | POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish} |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
-| POST /me/comments/{id}/like | {liked}; trả {liked,likes}. Mỗi người thích một bình luận một lần |
+| POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |
 | GET /members/{id} | Trang thành viên {id,name,activeSince,posts,comments}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId`: mã thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
 | GET /members/{id}/posts?page=&size=; GET /me/members/{id}/posts | Bài đã đăng của thành viên trên page công khai, không gồm bài đăng thay mặt page, dạng {post,page}; `liked` luôn false ở danh sách công khai |
 | GET /me/member; PUT /me/member | {id,hidden} của chính mình, `id` null khi chưa viết gì; PUT {hidden} bật hoặc tắt ẩn trang, tạo mã nếu chưa có |
-| POST /me/posts/{id}/like | {liked}; trả {liked,likes}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị) |
+| POST /me/posts/{id}/like | {liked,reaction?}; `reaction` mặc định `LIKE`, gửi loại khác thì thay biểu cảm cũ; trả {liked,likes,reaction,reactions}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị), `reaction` của người xem và `reactions` như bình luận |
 | POST /me/pages/{id}/follow | {following} |
 | POST /me/pages/{id}/reports | {postId?,commentId?,reason}; không có postId là góp ý hồ sơ |
 | POST /me/pages/{id}/moderate | {postId,commentId?,hidden} |
