@@ -57,6 +57,8 @@ nhìn thấy ở thanh địa chỉ:
 
 ### Ngôn ngữ và thị trường
 
+*Từ 28/11/2026, phần này được sửa bởi ADR-039: mỗi ngôn ngữ có đường dẫn riêng (`/vi/...`, `/en/...`).*
+
 Trang tĩnh, canonical và sitemap chỉ dành cho VN + `vi-VN`. `?locale=`, `?region=`, `?season=`, `?patch=` chỉ đổi cách
 xem cùng một trang, nên canonical luôn bỏ query. Người dùng vẫn chọn ngôn ngữ như cũ; ngôn ngữ đã lưu vẫn được áp dụng.
 Không dùng `hreflang`, vì nội dung tiếng Anh hiện chỉ là bản dự phòng tiếng Việt, đánh chỉ mục sẽ thành trùng lặp.
