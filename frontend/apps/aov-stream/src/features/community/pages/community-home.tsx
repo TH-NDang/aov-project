@@ -13,7 +13,7 @@ import { useCommunitySession } from "../../../lib/stream-auth"
 import { ProfileCard } from "../components/community-directory"
 import { PostCard } from "../components/community-post"
 import { LiveRow } from "../components/community-live"
-import { HomeCompetitions, HomeMatches } from "../components/home-matches"
+import { HomeCompetitions } from "../components/home-matches"
 import { useFollowedIds } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
 import { StreamHead } from "../../../components/stream-head"
@@ -52,12 +52,7 @@ export function CommunityHome() {
   const open = (next: Tab) => setParams(next === "latest" ? {} : { tab: next })
   return (
     <StreamShell
-      lead={
-        <>
-          <h1 className="sr-only">{text("Bảng tin cộng đồng", "Community feed")}</h1>
-          <HomeMatches />
-        </>
-      }
+      lead={<h1 className="sr-only">{text("Bảng tin cộng đồng", "Community feed")}</h1>}
       aside={
         <>
           <HomeCompetitions />
