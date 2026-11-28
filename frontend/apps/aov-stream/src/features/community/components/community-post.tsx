@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CommunityPost, PageCard, PageRole, PostTranslation } from "@aov/community-contracts"
 import {
@@ -234,11 +234,6 @@ function PostContent({
   const shownTitle = replaced ? (replaced.title ?? post.title) : post.title
   const shownBody = replaced ? replaced.body : post.body
   const images = post.imageUrls || []
-  const title = shownTitle && (
-    <h3 className="ps-title" lang={lang}>
-      {shownTitle}
-    </h3>
-  )
   const media = (
     <>
       {post.videoUrl && (
@@ -251,15 +246,12 @@ function PostContent({
       {translation && <PostImageNotes translation={translation} count={Math.min(images.length, 4)} />}
     </>
   )
-  const words = shownBody && <PostBody body={shownBody} lang={lang} />
+  const words = (shownTitle || shownBody) && <PostWords title={shownTitle} body={shownBody} lang={lang} />
   if (news)
     return (
       <>
         <Stage tint={page?.name ?? post.authorName} lights={[{ src: page?.avatarUrl, at: "left" }]} className="ps-news">
-          <div className="ps-news-words">
-            {title}
-            {words}
-          </div>
+          <div className="ps-news-words">{words}</div>
           {media}
         </Stage>
         {bar}
@@ -267,7 +259,6 @@ function PostContent({
     )
   return (
     <>
-      {title}
       {words}
       {bar}
       {media}
@@ -276,44 +267,63 @@ function PostContent({
 }
 
 /**
- * The words of a post, two lines of them until the reader asks for the rest, by "Show more" or a tap on the words;
- * "Show more" shows only when there is more than fits. The words also open for a keyboard that reaches a hidden link.
+ * The headline and the words of a post, two lines of each until the reader asks for the rest, by "Show more" or a tap
+ * on them; "Show more" shows only when either runs past its two lines. The words also open for a keyboard that reaches
+ * a hidden link.
  */
-function PostBody({ body, lang }: { body: string; lang?: string }) {
+function PostWords({ title, body, lang }: { title?: string | null; body: string; lang?: string }) {
   const { text } = useStreamLocale()
-  const [unfolded, setUnfolded] = useState(false)
+  const [open, setOpen] = useState(false)
   const [overflows, setOverflows] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
   const words = useRef<HTMLParagraphElement>(null)
-  // The two lines are measured where they are drawn: how much fits depends on the width and the font.
+  // Measured where they are drawn: how much fits in two lines depends on the width and the font.
   useLayoutEffect(() => {
-    const element = words.current
-    if (!element || unfolded || typeof ResizeObserver === "undefined") return
-    const observer = new ResizeObserver(() => setOverflows(element.scrollHeight > element.clientHeight + 1))
-    observer.observe(element)
+    const shown = [heading.current, words.current].flatMap((element) => (element ? [element as HTMLElement] : []))
+    if (open || !shown.length || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() =>
+      setOverflows(shown.some((element) => element.scrollHeight > element.clientHeight + 1)),
+    )
+    shown.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
-  }, [body, unfolded])
-  const long = overflows || unfolded
+  }, [title, body, open])
+  const opens = !open && overflows
+  // A tap on the folded words opens them, as "Show more" does; a name inside still opens its own page.
+  const tap = (event: MouseEvent) => {
+    if (opens && !(event.target as Element).closest("a, button")) setOpen(true)
+  }
   return (
     <>
-      <p
-        ref={words}
-        className="cp-prose ps-body"
-        lang={lang}
-        data-folded={!unfolded || undefined}
-        data-opens={(!unfolded && overflows) || undefined}
-        onFocus={(event) => {
-          if (focusesFoldedLink(event)) setUnfolded(true)
-        }}
-        // A tap on the folded words opens them, as "Show more" does; a name inside still opens its own page.
-        onClick={(event) => {
-          if (!unfolded && overflows && !(event.target as Element).closest("a, button")) setUnfolded(true)
-        }}
-      >
-        <ReferenceText text={body} />
-      </p>
-      {long && (
-        <button className="cp-text-button ps-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
-          {unfolded ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")}
+      {title && (
+        <h3
+          ref={heading}
+          className="ps-title"
+          lang={lang}
+          data-folded={!open || undefined}
+          data-opens={opens || undefined}
+          onClick={tap}
+        >
+          {title}
+        </h3>
+      )}
+      {body && (
+        <p
+          ref={words}
+          className="cp-prose ps-body"
+          lang={lang}
+          data-folded={!open || undefined}
+          data-opens={opens || undefined}
+          onFocus={(event) => {
+            if (focusesFoldedLink(event)) setOpen(true)
+          }}
+          onClick={tap}
+        >
+          <ReferenceText text={body} />
+        </p>
+      )}
+      {(overflows || open) && (
+        <button className="cp-text-button ps-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")}
         </button>
       )}
     </>

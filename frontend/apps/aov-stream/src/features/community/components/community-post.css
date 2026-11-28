@@ -57,13 +57,14 @@
   font-size: 14px;
   line-height: 21px;
 }
-.ps-body[data-folded] {
+/* A headline and the words show two lines each until the post is opened. */
+:is(.ps-title, .ps-body)[data-folded] {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.ps-body[data-opens] {
+:is(.ps-title, .ps-body)[data-opens] {
   cursor: pointer;
 }
 .ps-fold {
