@@ -59,10 +59,10 @@ export function CommunityMemberPage() {
   })
   const name = member.data?.name
   const mine = useOwnMemberPage(member.data?.id)
-  // On a phone the page stands on its own: back, the member's name, and the page's menu in a bar of its own.
+  // On a phone the page stands on its own: back, the title the owner chose ("personal centre"), and the page's menu.
   const bar = (
     <PageBar
-      title={name ?? text("Thành viên", "Member")}
+      title={text("Trung tâm cá nhân", "Profile")}
       menu={member.data && <MemberMenu member={member.data} mine={mine} bare />}
     />
   )
