@@ -32,7 +32,15 @@ function usePageCard(pageId: string): PageCard | undefined {
   })
   if (!page.data) return undefined
   const { id, code, kind, content, represented } = page.data
-  return { id, code, kind, name: content?.name || code, avatarUrl: content?.avatarUrl, represented }
+  return {
+    id,
+    code,
+    kind,
+    name: content?.name || code,
+    avatarUrl: content?.avatarUrl,
+    represented,
+    country: content?.country ?? null,
+  }
 }
 
 /**

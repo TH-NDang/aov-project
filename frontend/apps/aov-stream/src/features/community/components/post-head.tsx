@@ -47,15 +47,17 @@ export function PostHead({
   const signedIn = useSignedInAction()
   // A page's own list passes no follows, so its post page reads them here.
   const followed = useFollowedIds()
-  // The feed's page card carries no country; the page's profile, shared with the page itself, does.
+  // A card from an older service carries no country; the page's profile, shared with the page itself, does.
   const profile = useQuery({
     queryKey: communityKeys.publicPage(page?.id ?? ""),
     queryFn: () => communityApi.page(page!.id),
-    enabled: !!page && post.asPage,
+    enabled: !!page && post.asPage && page.country === undefined,
     staleTime: 10 * 60_000,
     retry: false,
   })
-  const country = post.asPage ? profile.data?.content?.country : null
+  const country = post.asPage ? (page?.country ?? profile.data?.content?.country) : null
+  // A person keeps what they are beside the flag; an organization or a team is named by its country.
+  const individual = !!page && (page.kind === "PLAYER" || page.kind === "PERSON")
   const region = regionName(country, languageTag)
   const byPage = post.asPage && page
   const to = page && `/pages/${page.code}`
@@ -102,6 +104,11 @@ export function PostHead({
             <span className="ps-head-region" title={regionName(post.authorRegion, languageTag) ?? undefined}>
               <RegionMark code={post.authorRegion} size={16} />
               {text("Thành viên cộng đồng", "Community member")}
+            </span>
+          ) : region && individual ? (
+            <span className="ps-head-region" title={region}>
+              <RegionMark code={regionKey(country)} size={16} />
+              {text(profileKindLabels[page.kind], profileKindEnglish[page.kind])}
             </span>
           ) : region ? (
             <span className="ps-head-region">
