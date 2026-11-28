@@ -1134,6 +1134,8 @@ cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
 - Bảng tin "Đang theo dõi" chỉ gồm bài của page đang theo dõi; bài thành viên nằm ở bảng tin chung.
 - Bài của tuyển thủ: page PLAYER đăng bài thì thẻ page kèm `team` {id,code,name,logoUrl}, đội công khai có tuyển thủ trong
   đội hình chính hoặc dự bị lúc đọc. Stream hiện logo đội cạnh tên tuyển thủ. Bài của đội là bài của page TEAM như mọi page.
+- Thẻ page trong bảng tin kèm `country` (khu vực page ghi, như trong hồ sơ). Stream hiện cờ ở đầu mọi bài: tuyển thủ và người
+  khác là cờ cùng vai trò ("🇻🇳 Tuyển thủ"), tổ chức và đội là cờ cùng tên nước, thành viên là cờ khu vực họ chọn.
 
 ## Trang thành viên (28/11/2026)
 
