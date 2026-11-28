@@ -2,7 +2,6 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   legacyWarehouseTarget,
-  supportedWikiLocale,
   warehouseListPath,
   warehousePath,
   wikiCatalogParameters,
@@ -60,20 +59,11 @@ test("switching public catalogs returns to the market's current patch while same
     assert.equal(params.get("season"), null)
     assert.equal(params.get("unscoped"), null)
     assert.equal(params.get("region"), "VN")
-    assert.equal(params.get("locale"), "en-US")
+    assert.equal(params.get("locale"), null)
   }
   assert.equal(target("/hero/dolia", fromHero).get("patch"), "patch-1")
   assert.equal(target("/warehouse?tab=items&item=sword", fromItems).get("season"), "s3")
   assert.equal(target("/skins?patch=explicit", fromHero).get("patch"), "explicit")
-})
-
-test("unsupported locale URL values cannot crash localized prices and stats", () => {
-  for (const input of ["en_US", "unknown", "", null, undefined]) {
-    const locale = supportedWikiLocale(input)
-    assert.equal(locale, "vi-VN")
-    assert.doesNotThrow(() => (1000.5).toLocaleString(locale))
-  }
-  assert.equal(supportedWikiLocale("en-US"), "en-US")
 })
 
 test("catalog cache keys isolate country, UI language, season, patch and undated observations", () => {
@@ -117,14 +107,14 @@ test("reference navigation preserves detail and browsing context while allowing 
   assert.equal(link.searchParams.get("item"), "sword")
   assert.equal(link.searchParams.get("patch"), "patch-2")
   assert.equal(link.searchParams.get("season"), "s3")
-  assert.equal(link.searchParams.get("locale"), "en-US")
+  assert.equal(link.searchParams.get("locale"), null)
   assert.equal(link.searchParams.get("unscoped"), "1")
   assert.equal(link.hash, "#recipe")
 })
 
-test("links leave out the market and language the Wiki would pick anyway, so crawlers follow canonical addresses", () => {
-  const implied = { region: "VN", locale: "vi-VN" }
+test("links leave out the market the Wiki would pick anyway and never name the language, which is the address prefix", () => {
+  const implied = { region: "VN" }
   assert.equal(wikiScopeHref("/hero/airi", { region: "VN", locale: "vi-VN", implied }), "/hero/airi")
   assert.equal(wikiScopeHref("/hero/airi", { region: "TH", locale: "vi-VN", implied }), "/hero/airi?region=TH")
-  assert.equal(wikiScopeHref("/hero/airi", { region: "VN", locale: "en-US", implied }), "/hero/airi?locale=en-US")
+  assert.equal(wikiScopeHref("/hero/airi", { region: "VN", locale: "en-US", implied }), "/hero/airi")
 })

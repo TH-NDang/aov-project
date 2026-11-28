@@ -15,7 +15,7 @@ type EntryLinkProps = Omit<ComponentProps<"a">, "href" | "onClick"> & {
  * open one in a new tab; a plain click opens the panel in place, as before.
  */
 export function WarehouseEntryLink({ kind, entry, selected, onOpen, children, ...props }: EntryLinkProps) {
-  const { href } = useWikiContext()
+  const { link } = useWikiContext()
   function open(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -24,7 +24,7 @@ export function WarehouseEntryLink({ kind, entry, selected, onOpen, children, ..
   return (
     <a
       {...props}
-      href={href(warehousePath(kind, entry.code))}
+      href={link(warehousePath(kind, entry.code))}
       aria-current={selected ? "true" : undefined}
       onClick={open}
     >

@@ -82,15 +82,15 @@ function guideReferences(
 
 export function AutoChessGuide({ code, tab, guide }: { code: string; tab: GuideTab; guide: PublicGuide }) {
   const index = useGuideIndex(guide)
-  const { href, locale } = useWikiContext()
+  const { href, link, locale } = useWikiContext()
   const text = useWikiText()
   const links = useMemo(
     () => ({
-      entities: guideReferences(index, code, href, locale),
+      entities: guideReferences(index, code, link, locale),
       traitHref: (traitCode: string) =>
         href(`/modes/${encodeURIComponent(code)}/traits?trait=${encodeURIComponent(traitCode)}`),
     }),
-    [index, code, href, locale],
+    [index, code, href, link, locale],
   )
   const [params, setParams] = useSearchParams()
   const openUnit = params.get("unit")

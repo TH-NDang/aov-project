@@ -23,7 +23,7 @@ import { heroStatTerm } from "@aov/ui/lib/hero-stat-terms"
 import { HeroRatings } from "./hero-ratings"
 import { useHeroVideos, useVideoParam, VideoGallery } from "../../../components/videos/subject-videos"
 import { SkillIcon } from "../../../components/hero-skill-icon"
-import { wikiReferencesQuery } from "../../../lib/wiki-references"
+import { useWikiReferences } from "../../../lib/use-wiki-references"
 import { heroStatRulesQuery, type HeroDetail, type PublicSkill } from "../../../lib/hero-api"
 import "./hero-handbook.css"
 import { HeroSkins } from "./hero-skins"
@@ -93,7 +93,7 @@ function useHandbook(hero: HeroDetail) {
       },
       { replace: true, preventScrollReset: true },
     )
-  const references = useQuery(wikiReferencesQuery(scope))
+  const references = useWikiReferences(scope)
   const settings = references.data
   const index = useMemo(
     () =>
