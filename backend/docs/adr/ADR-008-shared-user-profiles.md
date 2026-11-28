@@ -72,3 +72,9 @@ module `user`: `community-service` giữ mã thành viên, tên dùng khi viết
 vì bài và bình luận nằm ở đó. Không chép giới thiệu, avatar, locale hay múi giờ sang `community-service`; khi trang thành viên cần
 avatar hoặc giới thiệu, cần một contract đọc công khai của module `user`, quyết định trong ADR riêng, thay vì
 tạo bản sao.
+
+## Cập nhật 29/11/2026 — thẻ hồ sơ công khai (ADR-039)
+
+Contract đó là thẻ hồ sơ công khai `GET /profile-cards?keys=`: giới thiệu, avatar và ảnh bìa (mới, chọn từ ảnh minh họa
+trang phục của Wiki), đọc theo một khóa mà hai service tự tính từ issuer và subject. `community-service` chỉ đưa khóa của
+trang thành viên đang hiện. Hồ sơ vẫn chỉ ở module `user`; không có trang hồ sơ công khai hay danh sách hồ sơ.

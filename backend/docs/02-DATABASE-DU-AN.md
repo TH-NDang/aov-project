@@ -1427,10 +1427,12 @@ Migration `V003__create_user_profiles.sql`; module `user` sở hữu. Thay phư�
 | date_format | VARCHAR(8) NOT NULL, mặc định `AUTO`; một trong `AUTO`, `DMY`, `MDY`, `YMD`: cách người dùng muốn đọc ngày |
 | currency | VARCHAR(3) nullable, mã ISO 4217; null là người dùng chưa từng chọn |
 | avatar_asset_id | UUID nullable; tham chiếu qua contract media, không FK chéo module |
+| public_key | UUID NOT NULL unique (V093, ADR-039): khóa thẻ hồ sơ công khai, SHA-256 của issuer + xuống dòng + subject lấy 16 byte đầu làm UUID phiên bản 8; không đổi |
+| cover_asset_id | UUID nullable (V093): ảnh bìa, một ảnh `HERO_SKIN_ART` kiểm qua contract media; không FK chéo module |
 | version | BIGINT > 0, optimistic version |
 | created_at, updated_at | TIMESTAMPTZ |
 
-Không lưu email, mật khẩu hoặc role. Index theo thời gian tạo và avatar. Hồ sơ được tạo ở lần lưu đầu,
+Không lưu email, mật khẩu hoặc role. Index theo thời gian tạo, avatar và ảnh bìa. Hồ sơ được tạo ở lần lưu đầu,
 không tạo chỉ vì GET hoặc đăng nhập. Tên mặc định đọc từ actor khi chưa có hồ sơ.
 
 ### `user_profile.password_change_challenge` — phiếu mã đổi mật khẩu (ADR-028)

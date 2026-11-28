@@ -178,12 +178,16 @@ Base `/api/wiki/v1`, Bearer JWT đã xác minh. Tất cả response `no-store`.
 | PUT /admin/users/{id} | catalog:read + user:write, HUMAN | Sửa hồ sơ đã tồn tại |
 | POST /users/me/avatar-uploads | HUMAN | `{fileName, contentType, sizeBytes}` → ticket PUT tới storage. Tối đa 10 lần mỗi giờ cho một người, vượt thì 429 `MEDIA_AVATAR_RATE_LIMITED` (context `limit`) |
 | POST /users/me/avatar-uploads/{uploadId}/complete | Chủ upload, HUMAN | `{assetId, avatarUrl}` sau khi media xác minh |
+| GET /profile-cards?keys= | Công khai | Thẻ hồ sơ theo khóa công khai (ADR-039), xem dưới bảng |
 
 Body PUT: `{displayName, biography, locale, timeZone, dateFormat?, currency, avatarAssetId, expectedVersion}`. `dateFormat` nhận `AUTO`, `DMY`, `MDY`, `YMD`; bỏ trống thì giữ nguyên giá trị đang lưu.
 `currency` là mã ISO 4217 viết hoa và không bắt buộc; bỏ trống hoặc null thì giữ giá trị đã lưu.
-Avatar null để gỡ. `expectedVersion` bắt buộc; 0 chỉ khi tạo. Không nhận issuer, subject hay capability từ body.
+Avatar null để gỡ. `cover: {assetId}` (ADR-039) chọn ảnh bìa là một ảnh minh họa trang phục (`HERO_SKIN_ART`) đang dùng
+được trên Wiki; `assetId: null` gỡ ảnh bìa, thiếu trường `cover` thì giữ ảnh đang lưu.
+`expectedVersion` bắt buộc; 0 chỉ khi tạo. Không nhận issuer, subject hay capability từ body.
 Tên tối đa 80 ký tự, giới thiệu 1000, locale 35, múi giờ 64. Response hồ sơ gồm
-`id, displayName, biography, locale, timeZone, dateFormat, currency, avatarAssetId, avatarUrl, version, createdAt, updatedAt`.
+`id, displayName, biography, locale, timeZone, dateFormat, currency, avatarAssetId, avatarUrl, coverAssetId, coverUrl,
+version, createdAt, updatedAt`. `coverUrl` là URL công khai của ảnh bìa, null khi chưa chọn hoặc ảnh đã bị ngừng dùng.
 Không có hồ sơ: id và thời gian null; GET không ghi DB. Avatar URL ký sẵn hết hạn sau 15 phút, không lưu bền.
 
 Ticket: `{uploadId, assetId, method, uploadUrl, headers, expiresAt}`. Browser gửi đúng headers tới storage,
@@ -195,7 +199,15 @@ Danh sách admin chỉ có hồ sơ đã lưu, không đồng bộ danh sách t�
 - 409 USER_PROFILE_CONFLICT: version cũ; tải lại rồi xem xét trước khi lưu, không tự retry ghi đè.
 - 422 USER_PROFILE_INVALID: nội dung, locale hoặc múi giờ không hợp lệ.
 - 422 USER_AVATAR_INVALID: avatar chưa READY/ACTIVE, không đúng loại hoặc không thuộc người sửa.
+- 422 USER_COVER_INVALID: ảnh bìa không tồn tại, không phải ảnh minh họa trang phục hoặc không còn dùng được.
 - 401/403: token hoặc quyền không phù hợp. Không công khai danh sách hồ sơ.
+
+**Thẻ hồ sơ công khai (ADR-039).** `GET /api/wiki/v1/profile-cards?keys=k1,k2` không cần token, nằm ngoài `/users`.
+Khóa là UUID phiên bản 8 tính từ SHA-256 của `issuer` + xuống dòng + `subject` (cột `public_key`); `community-service`
+đưa khóa ra trên trang thành viên đang hiện (`profileKey`, `authorProfileKey`, 04 mục "Trang thành viên"). Response
+`{items: [{key, biography, avatarUrl, coverUrl}]}`, chỉ hồ sơ đã lưu, không theo thứ tự; khóa không có hồ sơ bị bỏ qua.
+`avatarUrl` ký sẵn 15 phút như trên, `coverUrl` như response hồ sơ. Luôn `Cache-Control: no-store`. Tối đa 60 khóa
+mỗi lần: hơn thế trả 400 `USER_PROFILE_CARDS_LIMIT`; khóa không phải UUID trả 400. Không có tìm kiếm hay liệt kê thẻ.
 
 ### 1.5 Cài đặt bảo mật tài khoản (ADR-028)
 

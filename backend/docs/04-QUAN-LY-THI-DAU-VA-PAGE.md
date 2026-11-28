@@ -1146,8 +1146,8 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
 
 - Mã thành viên do `community-service` cấp ở lần đầu tài khoản đăng bài hoặc bình luận với tư cách cá nhân. Mã là UUID
   ngẫu nhiên, không suy ra được danh tính Keycloak. Tên là tên tài khoản dùng ở lần viết gần nhất, cùng nguồn với tên
-  người viết đã lưu trên bài và bình luận. Ảnh đại diện và lời giới thiệu thuộc module `user` của wiki-service
-  (ADR-008), chưa hiện ở trang này.
+  người viết đã lưu trên bài và bình luận. Ảnh đại diện, lời giới thiệu và ảnh bìa thuộc module `user` của wiki-service
+  (ADR-008) và hiện qua thẻ hồ sơ công khai (ADR-039, mục dưới).
 - Trang công khai mặc định. Cài đặt tài khoản có công tắc "Ẩn trang thành viên của tôi": khi bật, trang trả 404, bài và
   bình luận không mang mã thành viên nên tên không bấm được; tên vẫn hiện như cũ. Tắt công tắc thì trang hiện lại với
   cùng mã.
@@ -1165,6 +1165,13 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
 - Khu vực: thành viên chọn quốc gia của mình (mã ISO 3166 hai chữ, như `VN`, `TH`) trong Cài đặt, hoặc bỏ trống. Có khu
   vực thì cờ hiện sau tên ở đầu bài và trong bình luận, và ở đầu trang thành viên kèm tên nước.
   Trang đang ẩn thì khu vực cũng không hiện.
+- Thẻ hồ sơ (29/11/2026, ADR-039): trang thành viên đang hiện trả `profileKey`, bài và bình luận viết với tư cách cá nhân
+  trả `authorProfileKey`, mỗi dòng danh sách theo dõi trả `profileKey`. Khóa là UUID phiên bản 8 tính từ SHA-256 của khóa
+  tài khoản (issuer, xuống dòng, subject), cùng cách wiki-service tính, nên không lộ subject và không cần gọi wiki-service.
+  Stream đọc `GET /api/wiki/v1/profile-cards?keys=` để có lời giới thiệu, ảnh đại diện và ảnh bìa. Đầu trang thành viên
+  theo kiểu mạng cộng đồng game: ảnh bìa trải ngang (ảnh minh họa trang phục người đó chọn ở Tài khoản, không chọn thì nền
+  mặc định), ảnh đại diện tròn đè lên mép dưới ảnh bìa, tên kèm cờ, một dòng giới thiệu, nút Theo dõi và ⋯ bên phải, rồi
+  dải số liệu. Bài, bình luận và danh sách theo dõi hiện ảnh đại diện thay chữ cái đầu khi có. Trang ẩn thì không có khóa.
 
 ## Kiểm chứng dữ liệu giải (28/11/2026)
 
@@ -1380,13 +1387,13 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/posts/{id}/reports | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
 | POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |
-| GET /members/{id} | Trang thành viên {id,name,region,activeSince,posts,comments,likesReceived,following,followers,followed}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId` và `authorRegion`: mã và khu vực của thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
+| GET /members/{id} | Trang thành viên {id,name,region,profileKey,activeSince,posts,comments,likesReceived,following,followers,followed}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId`, `authorRegion` và `authorProfileKey`: mã, khu vực và khóa thẻ hồ sơ của thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
 | GET /members/{id}/posts?page=&size=; GET /me/members/{id}/posts | Bài của chính thành viên, dạng {post,page} với `page` null; `liked` luôn false ở danh sách công khai. Thành viên xem trang của mình thì thấy cả bản nháp |
 | GET /members/{id}/comments?page=&size= | Bình luận của thành viên, mỗi mục {comment, post}; `post` là {id,title,body,authorName,pageId,pageName} |
 | GET /members/{id}/likes?page=&size=; GET /me/members/{id}/likes | Bài đã đăng mà thành viên thả biểu cảm, mới thả trước, dạng {post,page} |
 | GET /posts/{id}; GET /me/posts/{id} | Một bài đã đăng, dạng {post,page} (`page` null với bài thành viên); bản `/me` kèm `reaction` của người xem |
 | GET /me/members/{id}; POST /me/members/{id}/follow | Trang thành viên kèm `followed` của người xem; {following} trả {following,followers}. Tự theo dõi trả 422 |
-| GET /members/{id}/followers; GET /members/{id}/following/members; GET /members/{id}/following/pages | Người theo dõi, thành viên đang theo dõi (mỗi dòng {id,name,region,followed}, mới nhất trước; bản `/me` của hai danh sách đầu có `followed` của người xem) và page đang theo dõi (hồ sơ công khai, theo tên) |
+| GET /members/{id}/followers; GET /members/{id}/following/members; GET /members/{id}/following/pages | Người theo dõi, thành viên đang theo dõi (mỗi dòng {id,name,region,profileKey,followed}, mới nhất trước; bản `/me` của hai danh sách đầu có `followed` của người xem) và page đang theo dõi (hồ sơ công khai, theo tên) |
 | GET /me/member; PUT /me/member | {id,hidden,region} của chính mình, `id` null khi chưa viết gì; PUT {hidden,region} đặt lại cả hai (`region` null là bỏ trống), tạo mã nếu chưa có. Mã khu vực không phải quốc gia ISO thì 422 |
 | POST /me/posts/{id}/like | {liked,reaction?}; `reaction` mặc định `LIKE`, gửi loại khác thì thay biểu cảm cũ; trả {liked,likes,reaction,reactions}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị), `reaction` của người xem và `reactions` như bình luận |
 | POST /me/pages/{id}/follow | {following} |
