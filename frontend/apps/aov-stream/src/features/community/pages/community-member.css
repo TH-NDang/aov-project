@@ -1,11 +1,11 @@
 /*
- * A member page: the head across the page (cover, avatar over its edge, name, introduction, actions, figures), then the
- * tabs and their list in the feed's column, and on a computer "About" beside them.
+ * A member page in the feed's column: the head (cover, avatar over its edge, name, introduction, actions, figures),
+ * then the tabs and their list.
  */
 .cp-member-page {
   display: grid;
   width: 100%;
-  max-width: 944px;
+  max-width: 600px;
   min-width: 0;
   gap: 12px;
   margin-inline: auto;
@@ -25,7 +25,7 @@
 /* The cover: the chosen skin art over the member's colour, which shows while it loads or when there is none. */
 .cp-member-cover {
   position: relative;
-  height: clamp(140px, 24vw, 220px);
+  height: 180px;
   background: linear-gradient(
     120deg,
     light-dark(hsl(var(--hub-hue, 222) 70% 90%), hsl(var(--hub-hue, 222) 40% 26%)),
@@ -61,11 +61,18 @@
 .cp-member-cover-change:hover {
   background: rgb(0 0 0 / 72%);
 }
-/* The avatar over the cover's lower edge, the name and introduction beside it, the actions at the far end. */
+/*
+ * The avatar over the cover's lower edge; beside it the name with the actions at the far end, and under both the
+ * introduction and since when the member writes. The words' box lets its lines take their own places in this grid.
+ */
 .cp-member-identity {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "mark words actions";
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "mark name actions"
+    "mark bio bio"
+    "mark since since";
   align-items: start;
   gap: 0 16px;
   padding: 0 24px;
@@ -75,6 +82,7 @@
   display: grid;
   overflow: hidden;
   grid-area: mark;
+  align-self: start;
   width: 112px;
   height: 112px;
   margin-top: -48px;
@@ -98,13 +106,11 @@
   object-fit: cover;
 }
 .cp-member-words {
-  display: grid;
-  grid-area: words;
-  min-width: 0;
-  gap: 4px;
-  padding-top: 14px;
+  display: contents;
 }
 .cp-member-name {
+  grid-area: name;
+  padding-top: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -119,26 +125,27 @@
 .cp-member-flag {
   display: inline-flex;
 }
-/* The introduction in two lines at most; the whole of it is in "About". */
+/* The introduction in three lines at most, four on a phone. */
 .cp-member-bio {
   display: -webkit-box;
   overflow: hidden;
-  margin: 0;
+  grid-area: bio;
+  margin: 4px 0 0;
   color: var(--hub-text-soft);
   font-size: 14px;
   line-height: 20px;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
-.cp-member-bio[data-empty] > a,
-.cp-member-about-bio[data-empty] > a {
+.cp-member-bio[data-empty] > a {
   color: var(--hub-accent-strong);
   font-weight: 600;
 }
-/* Since when the member writes: on a computer it is in "About" instead. */
+/* Since when the member writes. */
 .cp-member-since {
-  display: none;
+  grid-area: since;
+  display: flex;
   align-items: center;
   gap: 6px;
   margin: 2px 0 0;
@@ -227,75 +234,6 @@
 .cp-member-facts dd > button:hover {
   color: var(--hub-accent-strong);
 }
-/* Under the head: the feed's column, and "About" beside it on a computer. */
-.cp-member-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 600px) 320px;
-  align-items: start;
-  justify-content: space-between;
-  gap: 24px;
-}
-.cp-member-main {
-  display: grid;
-  min-width: 0;
-  gap: 12px;
-}
-.cp-member-about {
-  position: sticky;
-  top: 16px;
-  display: grid;
-  gap: 12px;
-  padding: 16px 20px 18px;
-  border-radius: var(--hub-radius);
-  background: var(--hub-surface);
-}
-.cp-member-about > h2 {
-  margin: 0;
-  color: var(--hub-text);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 24px;
-}
-.cp-member-about-bio {
-  margin: 0;
-  color: var(--hub-text-soft);
-  font-size: 14px;
-  line-height: 20px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.cp-member-about-bio[data-empty] {
-  color: var(--hub-muted);
-}
-.cp-member-about > dl {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--hub-border);
-}
-.cp-member-about > dl > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.cp-member-about dt {
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
-.cp-member-about dd {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--hub-text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
-}
 /* The tabs: words side by side, the open one underlined in the accent. */
 .cp-member-tabs {
   display: flex;
@@ -329,19 +267,14 @@
   font-weight: 700;
 }
 
-/*
- * A phone: the avatar and the actions share the row under the cover, the name and the introduction below them, the
- * figures share the width, and "About" is left out because the head says it all.
- */
+/* A phone: the avatar and the actions share the row under the cover, the name and the introduction below them. */
 @media (max-width: 899.98px) {
-  .cp-member-page {
-    max-width: 600px;
-  }
   .cp-member-cover {
     height: 136px;
   }
   .cp-member-identity {
     grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
     grid-template-areas:
       "mark actions"
       "words words";
@@ -357,14 +290,23 @@
     justify-content: flex-end;
     padding-top: 10px;
   }
+  /* On a phone the words are a block of their own under the avatar's row. */
   .cp-member-words {
+    display: grid;
+    grid-area: words;
+    min-width: 0;
+    gap: 4px;
     padding-top: 8px;
+  }
+  .cp-member-name,
+  .cp-member-bio,
+  .cp-member-since {
+    grid-area: auto;
+    margin-top: 0;
+    padding-top: 0;
   }
   .cp-member-bio {
     -webkit-line-clamp: 4;
-  }
-  .cp-member-since {
-    display: flex;
   }
   .cp-member-facts {
     display: grid;
@@ -381,12 +323,6 @@
   .cp-member-facts dt {
     font-size: 12px;
     line-height: 16px;
-  }
-  .cp-member-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cp-member-about {
-    display: none;
   }
   .cp-member-tabs {
     justify-content: space-between;

@@ -40,7 +40,7 @@ const memberTabs: [MemberTab, StreamIconName, readonly [string, string]][] = [
 /**
  * A community member's page (spec 04, member pages): the head as game communities draw it, with the cover, avatar and
  * introduction of their profile card (ADR-039), then three tabs: their posts, their comments, and the posts they
- * reacted to. On a computer an "About" column stands beside the tabs. The tab is in the address
+ * reacted to, in one column like the feed. The tab is in the address
  * (`?tab=`), so a link and the back button keep it. A page its member hides, or an id that names nobody, reads as
  * missing. Search engines are asked not to index it.
  */
@@ -140,16 +140,13 @@ function useOwnMemberPage(memberId: string | undefined) {
   return !!memberId && own.data?.id === memberId
 }
 
-/** The head across the page, then the tabs and their list in the feed's column, and on a computer "About" beside it. */
+/** The head, then the tabs and their list. */
 function MemberBody({ member, mine, children }: { member: CommunityMember; mine: boolean; children: ReactNode }) {
   const card = useProfileCard(member.profileKey)
   return (
     <>
       <MemberHead member={member} card={card.data ?? null} mine={mine} />
-      <div className="cp-member-columns">
-        <div className="cp-member-main">{children}</div>
-        <MemberAbout member={member} card={card.data ?? null} mine={mine} />
-      </div>
+      {children}
     </>
   )
 }
@@ -317,54 +314,5 @@ function MemberMenu({ member, mine, bare = false }: { member: CommunityMember; m
         )}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-/**
- * "About" in the column beside the tabs on a computer: the whole introduction, the region by name, since when the
- * member writes and how many comments they left. A phone shows the introduction in the head and leaves this out.
- */
-function MemberAbout({ member, card, mine }: { member: CommunityMember; card: ProfileCard | null; mine: boolean }) {
-  const { text, languageTag } = useStreamLocale()
-  const timeZone = useUserTimeZone()
-  const region = regionName(member.region, languageTag)
-  const biography = card?.biography.trim() ?? ""
-  const since = new Intl.DateTimeFormat(languageTag, { month: "long", year: "numeric", timeZone }).format(
-    new Date(member.activeSince),
-  )
-  return (
-    <aside className="cp-member-about" aria-labelledby="member-about-title">
-      <h2 id="member-about-title">{text("Giới thiệu", "About")}</h2>
-      {biography ? (
-        <p className="cp-member-about-bio">{biography}</p>
-      ) : (
-        <p className="cp-member-about-bio" data-empty="">
-          {mine ? (
-            <Link to="/account">{text("Thêm lời giới thiệu", "Add an introduction")}</Link>
-          ) : (
-            text("Chưa có lời giới thiệu.", "No introduction yet.")
-          )}
-        </p>
-      )}
-      <dl>
-        {region && (
-          <div>
-            <dt>{text("Khu vực", "Region")}</dt>
-            <dd>
-              <RegionMark code={member.region} size={16} />
-              {region}
-            </dd>
-          </div>
-        )}
-        <div>
-          <dt>{text("Hoạt động từ", "Writing since")}</dt>
-          <dd>{since}</dd>
-        </div>
-        <div>
-          <dt>{text("Bình luận", "Comments")}</dt>
-          <dd>{member.comments.toLocaleString(languageTag)}</dd>
-        </div>
-      </dl>
-    </aside>
   )
 }
