@@ -1108,6 +1108,21 @@ diện.
 - Giới hạn: 30 bản dịch mới mỗi giờ cho một tài khoản hoặc địa chỉ, và ngân sách mỗi tháng (mặc định 5 USD). Hết ngân sách
   thì nút Dịch ẩn tới tháng sau.
 
+## Trang thành viên (28/11/2026)
+
+Tên và ảnh người viết bài hoặc bình luận trên Stream bấm được: bài và bình luận đăng thay mặt page mở page đó, của
+thành viên thì mở trang thành viên `/members/{id}`. Trang thành viên có tên, tháng bắt đầu hoạt động, số bài và số
+bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (không gồm bài đăng thay mặt page), mới nhất trước.
+
+- Mã thành viên do `community-service` cấp ở lần đầu tài khoản đăng bài hoặc bình luận với tư cách cá nhân. Mã là UUID
+  ngẫu nhiên, không suy ra được danh tính Keycloak. Tên là tên tài khoản dùng ở lần viết gần nhất, cùng nguồn với tên
+  người viết đã lưu trên bài và bình luận. Ảnh đại diện và lời giới thiệu thuộc module `user` của wiki-service
+  (ADR-008), chưa hiện ở trang này.
+- Trang công khai mặc định. Cài đặt tài khoản có công tắc "Ẩn trang thành viên của tôi": khi bật, trang trả 404, bài và
+  bình luận không mang mã thành viên nên tên không bấm được; tên vẫn hiện như cũ. Tắt công tắc thì trang hiện lại với
+  cùng mã.
+- Thích không tạo mã thành viên. Danh sách page đang theo dõi không hiện ở trang thành viên.
+
 ## Kiểm chứng dữ liệu giải (28/11/2026)
 
 Phần lớn dữ liệu giải được nhập hoặc do AI đọc từ nguồn, chưa được chủ dự án tự đối chiếu. Admin cho người có quyền
@@ -1226,6 +1241,10 @@ source_language, title, body, images jsonb, model, input_tokens, output_tokens, 
 created_at), unique(post_id, locale); bảng `community.translation_usage` (month là ngày đầu tháng UTC, calls,
 input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời gọi Claude API. Không đổi dữ liệu.
 
+V032 phục vụ "Trang thành viên": bảng `community.member` (id, actor unique, name, hidden mặc định false, created_at).
+Điền một dòng cho mỗi tài khoản đã đăng bài hoặc bình luận không thay mặt page, `created_at` là lần viết đầu tiên và
+`name` là tên ở lần viết gần nhất. Viết bài hoặc bình luận cá nhân dùng INSERT ... ON CONFLICT (actor) DO UPDATE tên.
+
 V031 phục vụ "Thích và trả lời bình luận": cột `community.comment.parent_id` (FK bình luận, null với bình luận gốc) kèm
 index một phần cho câu trả lời; bảng `community.comment_like` (id, comment_id FK bình luận, actor, created_at),
 unique(comment_id, actor). Thích dùng INSERT ... ON CONFLICT DO NOTHING như `post_like`. Bình luận cũ là bình luận gốc,
@@ -1303,6 +1322,9 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish} |
 | GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
 | POST /me/comments/{id}/like | {liked}; trả {liked,likes}. Mỗi người thích một bình luận một lần |
+| GET /members/{id} | Trang thành viên {id,name,activeSince,posts,comments}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId`: mã thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
+| GET /members/{id}/posts?page=&size=; GET /me/members/{id}/posts | Bài đã đăng của thành viên trên page công khai, không gồm bài đăng thay mặt page, dạng {post,page}; `liked` luôn false ở danh sách công khai |
+| GET /me/member; PUT /me/member | {id,hidden} của chính mình, `id` null khi chưa viết gì; PUT {hidden} bật hoặc tắt ẩn trang, tạo mã nếu chưa có |
 | POST /me/posts/{id}/like | {liked}; trả {liked,likes}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị) |
 | POST /me/pages/{id}/follow | {following} |
 | POST /me/pages/{id}/reports | {postId?,commentId?,reason}; không có postId là góp ý hồ sơ |
