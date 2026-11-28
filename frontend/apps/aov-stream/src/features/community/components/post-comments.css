@@ -79,7 +79,7 @@
   align-self: start;
   border-radius: 50%;
 }
-.pc-comment[data-page] .pc-head > span {
+.pc-comment[data-page] .pc-head > .pc-role {
   color: var(--hub-accent-strong);
   font-weight: 600;
 }
@@ -123,18 +123,17 @@
   background: var(--hub-hover);
   color: var(--hub-text);
 }
-.pc-act[aria-pressed="true"] {
-  color: var(--hub-accent-strong);
+/* The faces given to the comment sit at the end of its name line, inside the bubble. */
+.pc-head > .pc-reactions {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 400;
+  --react-ground: var(--hub-bg);
 }
-.pc-likes {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--hub-accent-strong);
-  font-variant-numeric: tabular-nums;
-}
-.pc-likes > svg {
-  fill: currentColor;
+.pc-comment[data-page] .pc-head > .pc-reactions {
+  --react-ground: var(--hub-accent-soft);
 }
 .pc-more {
   display: inline-grid;

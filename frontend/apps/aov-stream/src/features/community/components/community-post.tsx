@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { CommunityPost, PageCard, PageRole, PostTranslation } from "@aov/community-contracts"
+import type { CommunityPost, PageCard, PageRole, PostTranslation, Reaction } from "@aov/community-contracts"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,10 +14,11 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { refreshPostLists } from "../../../lib/community-keys"
 import { focusesFoldedLink } from "../../../lib/folded-text"
-import { useCommunitySession } from "../../../lib/stream-auth"
 import { useSignedInAction } from "../../../components/community-signin"
 import { postForm } from "../model/post-form"
 import { replacesWords } from "../model/post-translation"
+import { reactionLabels, reactionState, withReaction, type ReactionState } from "../model/reactions"
+import { ReactionLabel, ReactionPicker, ReactionSummary } from "./reaction-picker"
 import { PostImages, PostVideo } from "./post-media"
 import { PostCommentsSheet } from "./post-comments-sheet"
 import { CommentBox, PostComments, type ReplyTarget, type SentComment } from "./post-comments"
@@ -55,7 +56,6 @@ export function PostCard({
   opens?: () => void
   detail?: () => void
 }) {
-  const session = useCommunitySession()
   const signedIn = useSignedInAction()
   const client = useQueryClient()
   const { text, languageTag } = useStreamLocale()
@@ -69,18 +69,18 @@ export function PostCard({
   const [editing, setEditing] = useState(false)
   // The report being written; the counter starts a fresh form each time a report is asked for.
   const [reporting, setReporting] = useState<{ commentId?: string; at: number } | null>(null)
-  // A like shown before the feed refetches; a newer `post` from the server replaces it.
-  const [liking, setLiking] = useState<{ source: CommunityPost; liked: boolean; likes: number } | null>(null)
-  const shown = liking?.source === post ? liking : post
+  // A reaction shown before the feed refetches; a newer `post` from the server replaces it.
+  const [liking, setLiking] = useState<({ source: CommunityPost } & ReactionState) | null>(null)
+  const shown = liking?.source === post ? liking : reactionState(post)
   const like = useMutation({
-    mutationFn: (liked: boolean) => communityApi.likePost(post.id, liked),
-    onMutate: (liked) => {
+    mutationFn: (next: Reaction | null) => communityApi.reactToPost(post.id, next),
+    onMutate: (next) => {
       const previous = liking
-      setLiking({ source: post, liked, likes: Math.max(0, shown.likes + (liked ? 1 : -1)) })
+      setLiking({ source: post, ...withReaction(shown, next) })
       return previous
     },
-    onSuccess: (result) => setLiking({ source: post, ...result }),
-    onError: (_error, _liked, previous) => setLiking(previous ?? null),
+    onSuccess: (result) => setLiking({ source: post, ...reactionState(result) }),
+    onError: (_error, _next, previous) => setLiking(previous ?? null),
   })
   const hide = useMutation({
     mutationFn: () => communityApi.moderate(post.pageId, { postId: post.id, hidden: post.status !== "HIDDEN" }),
@@ -191,24 +191,26 @@ export function PostCard({
         )}
         {post.status !== "DRAFT" && (
           <div className="ps-actions">
+            {published && <ReactionSummary state={shown} className="ps-reactions" />}
             {published && (
-              <button
+              <ReactionPicker
+                current={shown.reaction}
+                align="end"
                 className="ps-action ps-like"
-                aria-pressed={session.status === "authenticated" ? shown.liked : undefined}
-                aria-label={text(
-                  `${shown.liked ? "Bỏ thích" : "Thích"} · ${shown.likes.toLocaleString(languageTag)} lượt thích`,
-                  `${shown.liked ? "Unlike" : "Like"} · ${shown.likes.toLocaleString(languageTag)} ${shown.likes === 1 ? "like" : "likes"}`,
-                )}
-                disabled={like.isPending}
-                onClick={() =>
-                  signedIn(text("Đăng nhập để thích bài viết này.", "Sign in to like this post."), () =>
-                    like.mutate(!shown.liked),
-                  )
+                label={
+                  shown.reaction
+                    ? text(
+                        `Đã bày tỏ: ${reactionLabels[shown.reaction][0]}. Bấm để bỏ, giữ để đổi`,
+                        `Reacted: ${reactionLabels[shown.reaction][1]}. Press to take back, hold to change`,
+                      )
+                    : text("Thích. Giữ để chọn biểu cảm khác", "Like. Hold for other reactions")
                 }
+                disabled={like.isPending}
+                guard={(run) => signedIn(text("Đăng nhập để bày tỏ cảm xúc.", "Sign in to react."), run)}
+                onReact={(next) => like.mutate(next)}
               >
-                <StreamIcon name="heart" size={20} />
-                {shown.likes > 0 && <span>{shown.likes.toLocaleString(languageTag)}</span>}
-              </button>
+                <ReactionLabel current={shown.reaction} icon={<StreamIcon name="thumb" size={20} />} />
+              </ReactionPicker>
             )}
             <button
               className="ps-action"

@@ -6,12 +6,14 @@ import type {
   CommunityProfile,
   CompetitionView,
   FeedPost,
+  Liking,
   MemberSettings,
   PageClaim,
   PageManager,
   PageSlice,
   PageViewer,
   PostTranslation,
+  Reaction,
   TeamAffiliation,
   TranslationStatus,
   YouTubeChannel,
@@ -86,12 +88,17 @@ export const communityApi = {
   writePost: (pageId: string, body: Record<string, unknown>) => communityRequest(`/me/pages/${pageId}/posts`, { body }),
   editPost: (pageId: string, postId: string, body: Record<string, unknown>) =>
     communityRequest(`/me/pages/${pageId}/posts/${postId}`, { method: "PUT", body }),
-  likePost: (postId: string, liked: boolean) =>
-    communityRequest<{ liked: boolean; likes: number }>(`/me/posts/${postId}/like`, { body: { liked } }),
+  /** Gives the reader's reaction to a post (`null` takes it back). */
+  reactToPost: (postId: string, reaction: Reaction | null) =>
+    communityRequest<Liking>(`/me/posts/${postId}/like`, {
+      body: reaction ? { liked: true, reaction } : { liked: false },
+    }),
   comment: (postId: string, body: { body: string; asPage: boolean; parentId?: string }) =>
     communityRequest(`/me/posts/${postId}/comments`, { body }),
-  likeComment: (commentId: string, liked: boolean) =>
-    communityRequest<{ liked: boolean; likes: number }>(`/me/comments/${id(commentId)}/like`, { body: { liked } }),
+  reactToComment: (commentId: string, reaction: Reaction | null) =>
+    communityRequest<Liking>(`/me/comments/${id(commentId)}/like`, {
+      body: reaction ? { liked: true, reaction } : { liked: false },
+    }),
   report: (pageId: string, body: { postId: string; commentId?: string; reason: string }) =>
     communityRequest(`/me/pages/${pageId}/reports`, { body }),
   moderate: (pageId: string, body: { postId: string; commentId?: string; hidden: boolean }) =>

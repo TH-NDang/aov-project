@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Link } from "react-router"
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import type { CommunityComment, CommunityPost, PageCard, PageRole } from "@aov/community-contracts"
+import type { CommunityComment, CommunityPost, PageCard, PageRole, Reaction } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import {
   DropdownMenu,
@@ -21,6 +21,8 @@ import { communityKeys, refreshPostLists } from "../../../lib/community-keys"
 import { initials } from "../../../lib/profile-model"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { commentThreads, replyTarget } from "../model/comment-threads"
+import { reactionLabels, reactionState, withReaction, type ReactionState } from "../model/reactions"
+import { ReactionPicker, ReactionSummary } from "./reaction-picker"
 import "./post-comments.css"
 
 /** The comment a reply goes under, and the name of the one being answered. */
@@ -198,19 +200,27 @@ function CommentItem({
   onReport: () => void
   onReply: () => void
 }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text } = useStreamLocale()
   const signedIn = useSignedInAction()
-  const [liking, setLiking] = useState<{ source: CommunityComment; liked: boolean; likes: number } | null>(null)
-  const shown = liking?.source === comment ? liking : { liked: !!comment.liked, likes: comment.likes ?? 0 }
+  const [liking, setLiking] = useState<({ source: CommunityComment } & ReactionState) | null>(null)
+  const shown =
+    liking?.source === comment
+      ? liking
+      : reactionState({
+          liked: !!comment.liked,
+          likes: comment.likes ?? 0,
+          reaction: comment.reaction,
+          reactions: comment.reactions,
+        })
   const like = useMutation({
-    mutationFn: (liked: boolean) => communityApi.likeComment(comment.id, liked),
-    onMutate: (liked) => {
+    mutationFn: (next: Reaction | null) => communityApi.reactToComment(comment.id, next),
+    onMutate: (next) => {
       const previous = liking
-      setLiking({ source: comment, liked, likes: Math.max(0, shown.likes + (liked ? 1 : -1)) })
+      setLiking({ source: comment, ...withReaction(shown, next) })
       return previous
     },
-    onSuccess: (result) => setLiking({ source: comment, ...result }),
-    onError: (_error, _liked, previous) => setLiking(previous ?? null),
+    onSuccess: (result) => setLiking({ source: comment, ...reactionState(result) }),
+    onError: (_error, _next, previous) => setLiking(previous ?? null),
   })
   const to = comment.asPage ? page && `/pages/${page.code}` : comment.authorId && `/members/${comment.authorId}`
   const mark = comment.asPage ? (
@@ -231,7 +241,8 @@ function CommentItem({
         <div className="pc-bubble">
           <p className="pc-head">
             <strong>{to ? <Link to={to}>{comment.authorName}</Link> : comment.authorName}</strong>
-            {comment.asPage && <span>{text("Đại diện trang", "Page representative")}</span>}
+            {comment.asPage && <span className="pc-role">{text("Đại diện trang", "Page representative")}</span>}
+            {comment.likes !== undefined && <ReactionSummary state={shown} className="pc-reactions" />}
           </p>
           <p className="pc-text">
             <ReferenceText text={comment.body} />
@@ -240,25 +251,24 @@ function CommentItem({
         <p className="pc-tools">
           <TimeAgo value={comment.createdAt} />
           {comment.likes !== undefined && (
-            <button
-              type="button"
+            <ReactionPicker
+              current={shown.reaction}
+              align="start"
               className="pc-act"
-              aria-pressed={shown.liked}
-              disabled={like.isPending}
-              onClick={() =>
-                signedIn(text("Đăng nhập để thích bình luận.", "Sign in to like comments."), () =>
-                  like.mutate(!shown.liked),
-                )
+              label={
+                shown.reaction
+                  ? text(
+                      `Đã bày tỏ: ${reactionLabels[shown.reaction][0]}. Bấm để bỏ, giữ để đổi`,
+                      `Reacted: ${reactionLabels[shown.reaction][1]}. Press to take back, hold to change`,
+                    )
+                  : text("Thích. Giữ để chọn biểu cảm khác", "Like. Hold for other reactions")
               }
+              disabled={like.isPending}
+              guard={(run) => signedIn(text("Đăng nhập để bày tỏ cảm xúc.", "Sign in to react."), run)}
+              onReact={(next) => like.mutate(next)}
             >
-              {text("Thích", "Like")}
-              {shown.likes > 0 && (
-                <span className="pc-likes">
-                  <StreamIcon name="heart" size={12} />
-                  {shown.likes.toLocaleString(languageTag)}
-                </span>
-              )}
-            </button>
+              {text(...reactionLabels[shown.reaction ?? "LIKE"])}
+            </ReactionPicker>
           )}
           <button type="button" className="pc-act" onClick={onReply}>
             {text("Trả lời", "Reply")}
