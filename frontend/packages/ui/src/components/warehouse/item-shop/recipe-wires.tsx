@@ -167,9 +167,19 @@ export function RecipeWires({
       {/*
         Each kind is one layer, so wires that share a stretch draw it once rather than darkening where they overlap.
         Indirect wires are thin rather than dashed: dashes of overlapping wires would fall out of step and break up.
+        A page may colour each kind through --recipe-wire-direct and --recipe-wire-indirect; both default to the primary.
       */}
       {[false, true].map((direct) => (
-        <g key={String(direct)} className="text-primary" opacity={direct ? 1 : 0.65} aria-hidden="true">
+        <g
+          key={String(direct)}
+          className={
+            direct
+              ? "text-[var(--recipe-wire-direct,var(--primary))]"
+              : "text-[var(--recipe-wire-indirect,var(--primary))]"
+          }
+          opacity={direct ? 1 : 0.65}
+          aria-hidden="true"
+        >
           {paths
             .filter((path) => path.direct === direct)
             .map((path) => (

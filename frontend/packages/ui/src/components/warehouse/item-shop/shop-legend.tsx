@@ -38,11 +38,14 @@ export function ShopLegend({
         {selectedId && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-card/95 py-1 pr-1 pl-2.5 text-xs text-muted-foreground shadow-sm backdrop-blur">
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="h-0 w-5 border-t-[3px] border-primary" />
+              <span aria-hidden className="h-0 w-5 border-t-[3px] border-[var(--recipe-wire-direct,var(--primary))]" />
               {t("Nguyên liệu trực tiếp", "Direct ingredients")}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="h-0 w-5 border-t-2 border-primary/65" />
+              <span
+                aria-hidden
+                className="h-0 w-5 border-t-2 border-[var(--recipe-wire-indirect,var(--primary))] opacity-65"
+              />
               {t("Gián tiếp / nâng cấp", "Indirect / upgrade")}
             </span>
             {showOpenButton && (

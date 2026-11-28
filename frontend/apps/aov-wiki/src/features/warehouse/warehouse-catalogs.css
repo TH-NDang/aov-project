@@ -249,7 +249,10 @@
 
 /* ---------- Equipment as the shop board ---------- */
 /* The board comes from the shared catalog of the editors; here it is dressed for readers. */
+/* The recipe wires in light grey rather than gold, so the board stays calm; the selected card keeps the only gold. */
 .wiki-item-board {
+  --recipe-wire-direct: var(--aov-wiki-text-soft);
+  --recipe-wire-indirect: var(--aov-wiki-text-soft);
   min-width: 0;
 }
 /* The groups are chosen in the page's own controls. A group with branches keeps its branch choice, at the right end
