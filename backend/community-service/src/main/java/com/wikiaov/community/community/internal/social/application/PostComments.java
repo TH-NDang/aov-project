@@ -157,10 +157,11 @@ public class PostComments {
     }
 
     private static Comment view(CommunityComment row, @Nullable CommunityActor actor, ReactionTally tally,
-            @Nullable UUID authorId) {
+            CommunityMembers.@Nullable Author author) {
         var mine = tally.mineOf(row.getId());
         return new Comment(row.getId(), row.getPostId(), row.getAuthorName(), row.getAsPage(), row.getBody(),
                 row.getCreatedAt(), actor != null && actor.key().equals(row.getActor()), row.getParentId(),
-                tally.total(row.getId()), mine != null, authorId, mine, tally.countsOf(row.getId()));
+                tally.total(row.getId()), mine != null, author == null ? null : author.id(), mine,
+                tally.countsOf(row.getId()), author == null ? null : author.region());
     }
 }

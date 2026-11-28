@@ -5,6 +5,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An account that wrote as itself, with the public id of its member page. Rows are added by
@@ -19,6 +20,8 @@ public class CommunityMember {
     /** The name the account wrote under last. */
     private String name;
     private boolean hidden;
+    /** An ISO 3166 country code the member chose, or null. */
+    private String region;
     /** When the account first wrote as itself. */
     private Instant createdAt;
 
@@ -43,6 +46,14 @@ public class CommunityMember {
 
     public void setHidden(boolean value) {
         this.hidden = value;
+    }
+
+    public @Nullable String getRegion() {
+        return region;
+    }
+
+    public void setRegion(@Nullable String value) {
+        this.region = value;
     }
 
     public Instant getCreatedAt() {

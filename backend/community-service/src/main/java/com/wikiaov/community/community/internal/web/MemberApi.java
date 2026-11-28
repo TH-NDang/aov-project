@@ -10,13 +10,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 @Tag(name = "members")
 public interface MemberApi {
 
-    /** Hides or shows the reader's own member page. */
-    record Hiding(
-            boolean hidden
+    /** Whether the reader's own member page is hidden, and the region it shows (null for none). */
+    record MemberChange(
+            boolean hidden,
+            @Nullable String region
     ) {
     }
 
@@ -32,6 +34,6 @@ public interface MemberApi {
     @Operation(operationId = "memberApi_own", summary = "The reader's own member page", description = "`id` is null until the account writes as itself or hides its page.")
     MemberSettings own();
 
-    @Operation(operationId = "memberApi_hide", summary = "Hide or show the reader's member page", description = "While hidden, the page answers `PAGE_NOT_FOUND` and the account's posts and comments carry no `authorId`. Gives the account a member page first when it has none.")
-    MemberSettings hide(Hiding body);
+    @Operation(operationId = "memberApi_change", summary = "Hide or show the reader's member page and choose its region", description = "While hidden, the page answers `PAGE_NOT_FOUND` and the account's posts and comments carry no `authorId` or `authorRegion`. `region` is an ISO 3166 country code, or null for none; another value answers `PAGE_INVALID_CONTENT`. Gives the account a member page first when it has none.")
+    MemberSettings change(MemberChange body);
 }

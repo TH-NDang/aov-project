@@ -363,7 +363,7 @@ public class PageCommunity {
         return new PageSlice<>(items, rows.getNumber(), rows.getSize(), rows.getTotalElements());
     }
 
-    private @Nullable UUID authorOf(CommunityPost row) {
+    private CommunityMembers.@Nullable Author authorOf(CommunityPost row) {
         return row.getAsPage() ? null : members.author(row.getActor());
     }
 
@@ -377,12 +377,13 @@ public class PageCommunity {
     }
 
     private Post postView(CommunityPost row, CommunityActor actor, ReactionTally tally, long commentCount,
-            @Nullable UUID authorId) {
+            CommunityMembers.@Nullable Author author) {
         var mine = tally.mineOf(row.getId());
         return new Post(row.getId(), row.getVersion(), row.getPageId(), row.getAuthorName(), row.getAsPage(),
                 row.getBody(), row.getStatus().name(), row.getCreatedAt(),
                 actor != null && actor.key().equals(row.getActor()), tally.total(row.getId()), mine != null,
                 commentCount, row.getKind(), row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()),
-                row.getPinnedAt() != null, authorId, mine, tally.countsOf(row.getId()));
+                row.getPinnedAt() != null, author == null ? null : author.id(), mine, tally.countsOf(row.getId()),
+                author == null ? null : author.region());
     }
 }

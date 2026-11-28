@@ -90,7 +90,7 @@ public final class PageViews {
 
     /**
      * A post. {@code authorId} opens the writer's member page: null when the post speaks for the page or the writer
-     * hides their page. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
+     * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
      * {@code reaction} is the reader's own, null for anonymous lists.
      */
     public record Post(
@@ -113,7 +113,8 @@ public final class PageViews {
             boolean pinned,
             @Nullable UUID authorId,
             @Nullable Reaction reaction,
-            Map<Reaction, Long> reactions
+            Map<Reaction, Long> reactions,
+            @Nullable String authorRegion
     ) {
     }
 
@@ -166,7 +167,8 @@ public final class PageViews {
             boolean liked,
             @Nullable UUID authorId,
             @Nullable Reaction reaction,
-            Map<Reaction, Long> reactions
+            Map<Reaction, Long> reactions,
+            @Nullable String authorRegion
     ) {
     }
 
@@ -177,6 +179,7 @@ public final class PageViews {
     public record PublicMember(
             UUID id,
             String name,
+            @Nullable String region,
             Instant activeSince,
             long posts,
             long comments
@@ -186,7 +189,8 @@ public final class PageViews {
     /** The reader's own member page; {@code id} is null until they write as themselves or choose to hide it. */
     public record MemberSettings(
             @Nullable UUID id,
-            boolean hidden
+            boolean hidden,
+            @Nullable String region
     ) {
     }
 

@@ -62,7 +62,7 @@ class MemberController implements MemberApi {
 
     @Override
     @PutMapping(path = ApiPaths.ROOT + "/me/member", version = "1")
-    public MemberSettings hide(@RequestBody Hiding body) {
-        return members.hide(body.hidden());
+    public MemberSettings change(@RequestBody MemberChange body) {
+        return members.change(body.hidden(), body.region());
     }
 }

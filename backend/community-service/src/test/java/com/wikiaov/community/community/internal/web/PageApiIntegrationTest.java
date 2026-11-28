@@ -753,6 +753,31 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void aMemberRegionShowsWithTheirWritingUntilTheyClearIt() throws Exception {
+        String pageId = publishedOrganization("Regional organization");
+        String writer = "regional-" + UUID.randomUUID();
+        var story = send(post(ROOT + "/me/pages/" + pageId + "/posts"), writer, false,
+                Map.of("body", "From Hanoi", "asPage", false, "publish", true));
+        String memberId = story.path("authorId").asText();
+        var region = new HashMap<String, Object>();
+        region.put("hidden", false);
+        region.put("region", "VN");
+
+        var chosen = send(put(ROOT + "/me/member"), writer, false, region);
+
+        assertThat(chosen.path("region").asText()).isEqualTo("VN");
+        mvc.perform(get(ROOT + "/pages/" + pageId + "/posts"))
+                .andExpect(jsonPath("$.items[0].authorRegion").value("VN"));
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(jsonPath("$.region").value("VN"));
+        region.put("region", "XX");
+        mvc.perform(as(put(ROOT + "/me/member"), writer, false).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(region))).andExpect(status().isUnprocessableEntity());
+        region.put("region", null);
+        send(put(ROOT + "/me/member"), writer, false, region);
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(jsonPath("$.region").isEmpty());
+    }
+
+    @Test
     void readersWhoNeverWroteHaveNoMemberPageUntilTheyChooseItsVisibility() throws Exception {
         String reader = "reader-" + UUID.randomUUID();
 

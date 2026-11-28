@@ -1,5 +1,6 @@
 package com.wikiaov.community.community.internal.social.application;
 
+import com.wikiaov.community.community.internal.application.PageChecks;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
@@ -11,7 +12,9 @@ import com.wikiaov.community.platform.CommunityActor;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -26,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class CommunityMembers {
+    private static final Set<String> COUNTRIES = Set.of(Locale.getISOCountries());
+
     private final CommunityMemberRepository members;
     private final CommunityPostRepository posts;
     private final CommunityCommentRepository comments;
@@ -42,18 +47,25 @@ public class CommunityMembers {
         members.enlist(UUID.randomUUID(), actor.key(), actor.name(), Instant.now());
     }
 
-    /** The member page ids of the given accounts; accounts without a page or with a hidden one are left out. */
+    /** A writer as their posts and comments name them: the member page and the region it shows. */
+    public record Author(
+            UUID id,
+            @Nullable String region
+    ) {
+    }
+
+    /** The member pages of the given accounts; accounts without a page or with a hidden one are left out. */
     @Transactional(readOnly = true)
-    public Map<String, UUID> authors(Collection<String> actors) {
+    public Map<String, Author> authors(Collection<String> actors) {
         if (actors.isEmpty()) {
             return Map.of();
         }
-        return members.findByActorInAndHiddenFalse(actors).stream()
-                .collect(Collectors.toMap(CommunityMember::getActor, CommunityMember::getId));
+        return members.findByActorInAndHiddenFalse(actors).stream().collect(Collectors
+                .toMap(CommunityMember::getActor, member -> new Author(member.getId(), member.getRegion())));
     }
 
     @Transactional(readOnly = true)
-    public @Nullable UUID author(String actor) {
+    public @Nullable Author author(String actor) {
         return authors(List.of(actor)).get(actor);
     }
 
@@ -74,25 +86,34 @@ public class CommunityMembers {
         long postCount = posts.writtenBy(member.getActor(), PageRequest.of(0, 1)).getTotalElements();
         long commentCount = comments.countWrittenBy(member.getActor());
 
-        return new PublicMember(member.getId(), member.getName(), member.getCreatedAt(), postCount, commentCount);
+        return new PublicMember(member.getId(), member.getName(), member.getRegion(), member.getCreatedAt(), postCount,
+                commentCount);
     }
 
     @Transactional(readOnly = true)
     public MemberSettings own() {
         var actor = CommunityActor.require();
         return members.findByActor(actor.key())
-                .map(member -> new MemberSettings(member.getId(), member.getHidden()))
-                .orElse(new MemberSettings(null, false));
+                .map(member -> new MemberSettings(member.getId(), member.getHidden(), member.getRegion()))
+                .orElse(new MemberSettings(null, false, null));
     }
 
-    /** Hides or shows the reader's member page, giving them one first if they have none yet. */
-    public MemberSettings hide(boolean hidden) {
+    /**
+     * Sets whether the reader's member page is hidden and the region it shows (null for none), giving them a page first
+     * if they have none yet.
+     */
+    public MemberSettings change(boolean hidden, @Nullable String region) {
         var actor = CommunityActor.require();
+        if (region != null && !COUNTRIES.contains(region)) {
+            throw PageChecks.invalid("A region is an ISO 3166 country code such as VN.");
+        }
+
         enlist(actor);
+        var member = members.findByActor(actor.key()).orElseThrow(PageAccess::missing);
 
-        var member = members.findByActor(actor.key()).orElseThrow();
         member.setHidden(hidden);
+        member.setRegion(region);
 
-        return new MemberSettings(member.getId(), hidden);
+        return new MemberSettings(member.getId(), hidden, region);
     }
 }
