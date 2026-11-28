@@ -1,0 +1,47 @@
+/*
+ * The developer's note beside a hero's changes: a quiet inset with a large opening quote in the colour of the change,
+ * so it reads as their words and not the Wiki's. It takes the tone of the card it sits in.
+ */
+.wiki-change-reason {
+  position: relative;
+  display: grid;
+  max-width: 72ch;
+  gap: 4px;
+  margin: 0;
+  border-radius: var(--aov-radius-control);
+  padding: 10px 14px 12px 36px;
+  background: color-mix(in srgb, var(--change-tone, var(--aov-accent)) 7%, transparent);
+}
+.wiki-change-reason::before {
+  position: absolute;
+  top: 2px;
+  left: 10px;
+  color: var(--change-tone, var(--aov-accent));
+  content: "\201C";
+  font:
+    700 32px/1 Georgia,
+    "Times New Roman",
+    serif;
+  opacity: 0.8;
+}
+.wiki-change-reason > figcaption {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-weight: 600;
+}
+.wiki-change-reason > blockquote {
+  margin: 0;
+}
+.wiki-change-reason > blockquote > p {
+  font: var(--wiki-type-body);
+  color: var(--aov-text-soft);
+}
+@media (max-width: 520px) {
+  .wiki-change-reason {
+    padding: 8px 12px 10px 30px;
+  }
+  .wiki-change-reason::before {
+    left: 8px;
+    font-size: 26px;
+  }
+}
