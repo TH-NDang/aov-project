@@ -91,7 +91,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục bản đang áp dụng có
   thay đổi có nhãn "Mới" ở góc trên phải như sidebar. Wide bốn cột: Tướng và
   Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật hai cột và Thuật ngữ hai cột
-  ở hàng ba; khi đã có chế độ chơi thì Thuật ngữ và Chế độ chơi mỗi thẻ một cột. Mục không có ảnh (Chế độ chơi) hiện dấu
+  ở hàng ba; khi đã có chế độ chơi thì Thuật ngữ và Chế độ chơi mỗi thẻ một cột. Dưới 900px thẻ Tướng và Trang phục
+  cùng một chiều cao (150–200px theo bề ngang, chủ dự án 29/11/2026): ảnh trang phục vốn cao không còn làm thẻ của nó cao
+  gấp đôi thẻ Tướng. Mục không có ảnh (Chế độ chơi) hiện dấu
   mục lớn trong dải.
   Dải ảnh (`useHomeSections`, `use-home-sections.ts`, chọn theo ngày bằng `dailySpread`): Tướng tám chân dung; Trang
   phục ba ảnh trang phục từ một trang nhỏ của `GET /skins`; Trang bị bốn món cấp 3 (đồ hoàn chỉnh) từ danh mục trang bị;
