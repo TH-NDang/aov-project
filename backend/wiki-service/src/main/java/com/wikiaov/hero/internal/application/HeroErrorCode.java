@@ -39,7 +39,8 @@ public enum HeroErrorCode implements ApiErrorCode {
     HERO_RANKING_REVIEW_OPEN(HttpStatus.CONFLICT),
     HERO_RANKING_INVALID(HttpStatus.UNPROCESSABLE_ENTITY),
     HERO_STAT_RULE_NOT_FOUND(HttpStatus.NOT_FOUND),
-    HERO_STAT_RULE_CONFLICT(HttpStatus.CONFLICT);
+    HERO_STAT_RULE_CONFLICT(HttpStatus.CONFLICT),
+    HERO_TRAIT_TIER_CONFLICT(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

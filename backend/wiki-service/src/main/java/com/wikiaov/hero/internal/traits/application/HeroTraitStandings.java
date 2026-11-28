@@ -1,0 +1,92 @@
+package com.wikiaov.hero.internal.traits.application;
+
+import com.wikiaov.hero.internal.catalog.application.HeroQueries;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
+import com.wikiaov.hero.internal.domain.HeroContent.Trait;
+import com.wikiaov.hero.internal.domain.HeroContent.TraitCode;
+import com.wikiaov.hero.internal.domain.HeroContent.TraitTranslation;
+import com.wikiaov.hero.internal.domain.HeroSection;
+import com.wikiaov.hero.internal.forms.application.HeroForms;
+import com.wikiaov.hero.internal.skills.persistence.HeroSkillSnapshots;
+import com.wikiaov.hero.internal.skills.persistence.HeroSkillSnapshots.KitSkill;
+import com.wikiaov.hero.internal.traits.domain.TraitLadder;
+import com.wikiaov.hero.internal.traits.domain.TraitLadder.Entry;
+import com.wikiaov.hero.internal.traits.domain.TraitLadder.Kit;
+import com.wikiaov.hero.internal.traits.domain.TraitLadder.Standing;
+import com.wikiaov.hero.internal.traits.persistence.HeroTraitTierRepository;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Every trait with the heroes readers see with it in a market today, each placed on the trait's ladder (ADR-029,
+ * ADR-039). Heroes and forms are listed, not the heroes that hold forms, from the revisions the hero list shows.
+ */
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class HeroTraitStandings {
+    private static final String DETAIL_LOCALE = "vi-VN";
+
+    private final HeroQueries queries;
+    private final HeroSkillSnapshots skills;
+    private final HeroForms forms;
+    private final HeroTraitTierRepository tiers;
+
+    /** The ladder of every trait in the fixed trait order; a trait no hero has gets an empty ladder. */
+    public Map<TraitCode, List<Standing>> read(String region) {
+        var structure = forms.structure();
+        Map<UUID, String> codes = new LinkedHashMap<>();
+        Map<UUID, UUID> skillSets = new LinkedHashMap<>();
+        queries.published(region).forEach((hero, revision) -> {
+            if (structure.holdsForms(hero.getId())) {
+                return;
+            }
+            codes.put(hero.getId(), hero.getCode());
+            skillSets.put(hero.getId(), revision.sections().get(HeroSection.SKILLS));
+        });
+
+        var ids = new HashSet<>(skillSets.values());
+        ids.remove(null);
+        var traits = skills.traits(ids);
+        var kits = skills.kits(ids);
+        Map<String, Integer> given = new HashMap<>();
+        tiers.findAll().forEach(row -> given.put(row.getTraitCode() + "/" + row.getHeroId(), row.getTier()));
+
+        Map<TraitCode, List<Entry>> entries = new EnumMap<>(TraitCode.class);
+        skillSets.forEach((heroId, skillSetId) -> traits.getOrDefault(skillSetId, List.of()).forEach(trait -> {
+            var kit = kit(trait, kits.getOrDefault(skillSetId, Map.of()));
+            entries.computeIfAbsent(trait.code(), code -> new ArrayList<>()).add(
+                    new Entry(heroId, codes.get(heroId), kit, given.get(trait.code() + "/" + heroId)));
+        }));
+
+        Map<TraitCode, List<Standing>> result = new EnumMap<>(TraitCode.class);
+        for (var code : TraitCode.values()) {
+            result.put(code, TraitLadder.rank(entries.getOrDefault(code, List.of())));
+        }
+        return result;
+    }
+
+    private static Kit kit(Trait trait, Map<String, KitSkill> kit) {
+        var named = trait.skillKeys().stream().map(kit::get).filter(Objects::nonNull).toList();
+        boolean passive = named.stream().anyMatch(skill -> skill.kind() == SkillKind.PASSIVE);
+        var cooldown = named.stream().filter(skill -> skill.kind() == SkillKind.ACTIVE).map(KitSkill::cooldown)
+                .filter(Objects::nonNull).min(BigDecimal::compareTo).orElse(null);
+        return new Kit(trait.skillKeys().size(), passive, TraitLadder.control(trait.code(), detail(trait)), cooldown);
+    }
+
+    private static String detail(Trait trait) {
+        return trait.translations().stream().filter(text -> DETAIL_LOCALE.equals(text.locale())).findFirst()
+                .or(() -> trait.translations().stream().findFirst()).map(TraitTranslation::detail).orElse(null);
+    }
+}
