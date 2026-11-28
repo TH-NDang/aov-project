@@ -35,6 +35,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -109,6 +110,19 @@ public class PageCommunity {
                 posts.published(following ? actor.key() : null, filter, null,
                         PageProfiles.paging(page, size)),
                 actor);
+    }
+
+    /** One published post with its page, if any; {@code personal} reads it as the account, with its reaction. */
+    @Transactional(readOnly = true)
+    public FeedPost one(UUID id, boolean personal) {
+        var actor = personal ? CommunityActor.require() : null;
+        var post = publishedPost(id);
+
+        var items = feedView(new PageImpl<>(List.of(post)), actor).items();
+        if (items.isEmpty()) {
+            throw PageAccess.missing();
+        }
+        return items.get(0);
     }
 
     /** Writes a post that speaks for the page; a member writes as themselves through {@link MemberPosts}. */

@@ -31,6 +31,13 @@ public interface PostLikeRepository extends JpaRepository<PostLike, UUID> {
             """)
     List<ReactionCount> countReactions(Collection<UUID> posts);
 
+    /** Reactions given to the account's own published posts. */
+    @Query("""
+            select count(l) from PostLike l, CommunityPost p
+            where p.id = l.postId and p.actor = :actor and p.pageId is null and p.status = PUBLISHED
+            """)
+    long countOnPostsOf(String actor);
+
     @Query("select l.postId as target, l.reaction as reaction from PostLike l where l.actor = :actor and l.postId in :posts")
     List<ReaderReaction> reactionsOf(String actor, Collection<UUID> posts);
 }

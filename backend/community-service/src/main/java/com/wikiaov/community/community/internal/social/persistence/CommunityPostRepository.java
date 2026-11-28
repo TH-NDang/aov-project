@@ -78,4 +78,17 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
             select count(p) from CommunityPost p where p.pageId is null and p.actor = :actor and p.status <> HIDDEN
             """)
     Page<CommunityPost> ownPosts(String actor, Pageable pageable);
+
+    /** Published posts the account reacted to, on published pages or of members, the latest reaction first. */
+    @Query(value = """
+            select p from CommunityPost p join PostLike l on l.postId = p.id left join PageRecord g on g.id = p.pageId
+            where l.actor = :actor and p.status = PUBLISHED
+              and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
+            order by l.createdAt desc, p.id
+            """, countQuery = """
+            select count(p) from CommunityPost p join PostLike l on l.postId = p.id left join PageRecord g on g.id = p.pageId
+            where l.actor = :actor and p.status = PUBLISHED
+              and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
+            """)
+    Page<CommunityPost> reactedBy(String actor, Pageable pageable);
 }

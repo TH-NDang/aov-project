@@ -92,6 +92,18 @@ public class MemberPosts {
         return social.feedView(rows, actor);
     }
 
+    /**
+     * The published posts a member reacted to, the latest reaction first; {@code personal} reads them as the account,
+     * with its own reactions.
+     */
+    @Transactional(readOnly = true)
+    public PageSlice<FeedPost> reacted(UUID memberId, int page, int size, boolean personal) {
+        var actor = personal ? CommunityActor.require() : null;
+        var member = members.shown(memberId);
+
+        return social.feedView(posts.reactedBy(member.getActor(), PageProfiles.paging(page, size)), actor);
+    }
+
     /** Reports a member's published post, or a visible comment under it, to the administrators. */
     public void report(UUID postId, @Nullable UUID commentId, String reason) {
         var actor = CommunityActor.require();

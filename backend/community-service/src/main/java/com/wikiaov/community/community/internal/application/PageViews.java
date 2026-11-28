@@ -189,8 +189,8 @@ public final class PageViews {
     }
 
     /**
-     * A member page: the name the account wrote under last, when it first wrote as itself, and how many of its posts
-     * and comments are on show.
+     * A member page: the name the account wrote under last, when it first wrote as itself, how many of its posts and
+     * comments are on show, and how many reactions they got.
      */
     public record PublicMember(
             UUID id,
@@ -198,7 +198,26 @@ public final class PageViews {
             @Nullable String region,
             Instant activeSince,
             long posts,
-            long comments
+            long comments,
+            long likesReceived
+    ) {
+    }
+
+    /** A comment a member wrote, with the post it is under. */
+    public record MemberComment(
+            Comment comment,
+            PostBrief post
+    ) {
+    }
+
+    /** A post as a line about it: its words, who wrote it, and the page it speaks for if any. */
+    public record PostBrief(
+            UUID id,
+            @Nullable String title,
+            String body,
+            String authorName,
+            @Nullable UUID pageId,
+            @Nullable String pageName
     ) {
     }
 

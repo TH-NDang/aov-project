@@ -284,6 +284,12 @@ public interface PageApi {
     @Operation(operationId = "pageApi_suggestions", summary = "Suggest pages to follow")
     PageSlice<Profile> suggestions(@Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
+    @Operation(operationId = "pageApi_post", summary = "One published post", description = "Public. The post with the page it speaks for, null for a member's own post. `liked` is always false.")
+    FeedPost readPost(UUID id);
+
+    @Operation(operationId = "pageApi_myPost", summary = "One published post with the account's reaction")
+    FeedPost readMyPost(UUID id);
+
     @Operation(operationId = "pageApi_comments", summary = "List the comments of a post")
     PageSlice<Comment> comments(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 

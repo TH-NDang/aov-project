@@ -1,12 +1,14 @@
 package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
+import com.wikiaov.community.community.internal.application.PageViews.MemberComment;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.Post;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
 import com.wikiaov.community.community.internal.domain.PostContent;
 import com.wikiaov.community.community.internal.social.application.CommunityMembers;
 import com.wikiaov.community.community.internal.social.application.MemberPosts;
+import com.wikiaov.community.community.internal.social.application.PostComments;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.platform.QueryParameters;
@@ -25,11 +27,13 @@ import org.springframework.web.bind.annotation.RestController;
 class MemberController implements MemberApi {
     private final CommunityMembers members;
     private final MemberPosts posts;
+    private final PostComments comments;
     private final HttpServletRequest request;
 
-    MemberController(CommunityMembers members, MemberPosts posts, HttpServletRequest request) {
+    MemberController(CommunityMembers members, MemberPosts posts, PostComments comments, HttpServletRequest request) {
         this.members = members;
         this.posts = posts;
+        this.comments = comments;
         this.request = request;
     }
 
@@ -76,6 +80,30 @@ class MemberController implements MemberApi {
             @RequestParam(defaultValue = "20") int size) {
         QueryParameters.requireOnly(request, Set.of("page", "size"));
         return posts.list(id, page, size, true);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/members/{id}/comments", version = "1")
+    public PageSlice<MemberComment> comments(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return comments.writtenBy(id, page, size);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/members/{id}/likes", version = "1")
+    public PageSlice<FeedPost> reacted(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return posts.reacted(id, page, size, false);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/me/members/{id}/likes", version = "1")
+    public PageSlice<FeedPost> myReacted(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return posts.reacted(id, page, size, true);
     }
 
     @Override

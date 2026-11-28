@@ -1,6 +1,7 @@
 package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
+import com.wikiaov.community.community.internal.application.PageViews.MemberComment;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.Post;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
@@ -60,6 +61,15 @@ public interface MemberApi {
 
     @Operation(operationId = "memberApi_myPosts", summary = "The posts of a member with the account's likes", description = "The member reading their own page also sees their drafts.")
     PageSlice<FeedPost> myPosts(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "memberApi_comments", summary = "The comments of a member", description = "Public. Comments the member wrote as themselves under published posts, newest first, each with a line about its post. `liked` is always false.")
+    PageSlice<MemberComment> comments(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "memberApi_reacted", summary = "The posts a member reacted to", description = "Public. Published posts the member gave a reaction to, the latest first, each with its page if any. `liked` is always false.")
+    PageSlice<FeedPost> reacted(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "memberApi_myReacted", summary = "The posts a member reacted to, with the account's reactions")
+    PageSlice<FeedPost> myReacted(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
     @Operation(operationId = "memberApi_own", summary = "The reader's own member page", description = "`id` is null until the account writes as itself or hides its page.")
     MemberSettings own();

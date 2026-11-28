@@ -4,10 +4,12 @@ import com.wikiaov.community.community.internal.application.PageChecks;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
+import com.wikiaov.community.community.internal.social.persistence.CommentLikeRepository;
 import com.wikiaov.community.community.internal.social.persistence.CommunityCommentRepository;
 import com.wikiaov.community.community.internal.social.persistence.CommunityMember;
 import com.wikiaov.community.community.internal.social.persistence.CommunityMemberRepository;
 import com.wikiaov.community.community.internal.social.persistence.CommunityPostRepository;
+import com.wikiaov.community.community.internal.social.persistence.PostLikeRepository;
 import com.wikiaov.community.platform.CommunityActor;
 import java.time.Instant;
 import java.util.Collection;
@@ -34,12 +36,16 @@ public class CommunityMembers {
     private final CommunityMemberRepository members;
     private final CommunityPostRepository posts;
     private final CommunityCommentRepository comments;
+    private final PostLikeRepository postLikes;
+    private final CommentLikeRepository commentLikes;
 
     public CommunityMembers(CommunityMemberRepository members, CommunityPostRepository posts,
-            CommunityCommentRepository comments) {
+            CommunityCommentRepository comments, PostLikeRepository postLikes, CommentLikeRepository commentLikes) {
         this.members = members;
         this.posts = posts;
         this.comments = comments;
+        this.postLikes = postLikes;
+        this.commentLikes = commentLikes;
     }
 
     /** Records that the account wrote as itself, keeping the name it wrote under. */
@@ -85,9 +91,11 @@ public class CommunityMembers {
 
         long postCount = posts.writtenBy(member.getActor(), PageRequest.of(0, 1)).getTotalElements();
         long commentCount = comments.countWrittenBy(member.getActor());
+        long likesReceived = postLikes.countOnPostsOf(member.getActor())
+                + commentLikes.countOnCommentsOf(member.getActor());
 
         return new PublicMember(member.getId(), member.getName(), member.getRegion(), member.getCreatedAt(), postCount,
-                commentCount);
+                commentCount, likesReceived);
     }
 
     @Transactional(readOnly = true)

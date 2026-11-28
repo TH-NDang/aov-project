@@ -28,6 +28,13 @@ public interface CommentLikeRepository extends JpaRepository<CommentLike, UUID> 
             """)
     List<ReactionCount> countReactions(Collection<UUID> comments);
 
+    /** Reactions given to the comments the account wrote as itself and that are on show. */
+    @Query("""
+            select count(l) from CommentLike l, CommunityComment c
+            where c.id = l.commentId and c.actor = :actor and c.asPage = false and c.hidden = false
+            """)
+    long countOnCommentsOf(String actor);
+
     @Query("""
             select l.commentId as target, l.reaction as reaction from CommentLike l
             where l.actor = :actor and l.commentId in :comments

@@ -810,6 +810,38 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void aMemberPageListsTheirCommentsAndThePostsTheyReactedTo() throws Exception {
+        String writer = "tabs-writer-" + UUID.randomUUID();
+        String fan = "tabs-fan-" + UUID.randomUUID();
+        var story = send(post(ROOT + "/me/posts"), writer, false,
+                Map.of("kind", "NEWS", "title", "Final week", "body", "Who wins?", "publish", true));
+        String storyId = story.path("id").asText();
+        var said = send(post(ROOT + "/me/posts/" + storyId + "/comments"), fan, false,
+                Map.of("body", "Phantom, easily", "asPage", false));
+        send(post(ROOT + "/me/posts/" + storyId + "/like"), fan, false, Map.of("liked", true, "reaction", "WOW"));
+        send(post(ROOT + "/me/comments/" + said.path("id").asText() + "/like"), writer, false, Map.of("liked", true));
+        String fanId = said.path("authorId").asText();
+
+        mvc.perform(get(ROOT + "/members/" + fanId + "/comments")).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].comment.body").value("Phantom, easily"))
+                .andExpect(jsonPath("$.items[0].post.id").value(storyId))
+                .andExpect(jsonPath("$.items[0].post.title").value("Final week"))
+                .andExpect(jsonPath("$.items[0].post.pageId").isEmpty());
+        mvc.perform(get(ROOT + "/members/" + fanId + "/likes")).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].post.id").value(storyId))
+                .andExpect(jsonPath("$.items[0].post.reaction").isEmpty());
+        mvc.perform(as(get(ROOT + "/me/members/" + fanId + "/likes"), fan, false))
+                .andExpect(jsonPath("$.items[0].post.reaction").value("WOW"));
+        mvc.perform(get(ROOT + "/members/" + fanId)).andExpect(jsonPath("$.likesReceived").value(1));
+        mvc.perform(get(ROOT + "/members/" + story.path("authorId").asText()))
+                .andExpect(jsonPath("$.likesReceived").value(1));
+        mvc.perform(get(ROOT + "/posts/" + storyId)).andExpect(jsonPath("$.post.title").value("Final week"))
+                .andExpect(jsonPath("$.page").isEmpty());
+        mvc.perform(as(get(ROOT + "/me/posts/" + storyId), fan, false))
+                .andExpect(jsonPath("$.post.reaction").value("WOW"));
+    }
+
+    @Test
     void anonymousReadersFollowTheCrossPageFeedWhileFollowsAndSuggestionsNeedAnAccount() throws Exception {
         String followed = ownedOrganization("Followed organization", "feed-writer");
         String other = ownedOrganization("Other organization", "feed-writer");

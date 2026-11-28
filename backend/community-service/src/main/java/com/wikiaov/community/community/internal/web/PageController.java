@@ -394,6 +394,20 @@ public class PageController implements PageApi {
     }
 
     @Override
+    @GetMapping(path = ApiPaths.ROOT + "/posts/{id}", version = "1")
+    public FeedPost readPost(@PathVariable UUID id) {
+        QueryParameters.requireOnly(request, Set.of());
+        return social.one(id, false);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/me/posts/{id}", version = "1")
+    public FeedPost readMyPost(@PathVariable UUID id) {
+        QueryParameters.requireOnly(request, Set.of());
+        return social.one(id, true);
+    }
+
+    @Override
     @PostMapping(path = ApiPaths.ROOT + "/me/posts/{id}/comments", version = "1")
     public Comment comment(@PathVariable UUID id, @RequestBody CommentWrite body) {
         return comments.write(id, body.body(), body.asPage(), body.parentId());

@@ -31,6 +31,14 @@ public interface CommunityCommentRepository extends JpaRepository<CommunityComme
             + VISIBLE + " group by c.postId")
     List<CommentCount> countByPosts(Collection<UUID> posts);
 
+    /** Visible comments an account wrote as itself under published posts, newest first. */
+    @Query(value = "select c from CommunityComment c where c.actor = :actor and c.asPage = false and " + VISIBLE
+            + " and exists (select p.id from CommunityPost p where p.id = c.postId and p.status = PUBLISHED)"
+            + " order by c.createdAt desc, c.id", countQuery = "select count(c) from CommunityComment c where c.actor = :actor"
+                    + " and c.asPage = false and " + VISIBLE
+                    + " and exists (select p.id from CommunityPost p where p.id = c.postId and p.status = PUBLISHED)")
+    Page<CommunityComment> writtenBy(String actor, Pageable pageable);
+
     /** Visible comments an account wrote as itself under published posts. */
     @Query("select count(c) from CommunityComment c where c.actor = :actor and c.asPage = false and " + VISIBLE
             + " and exists (select p.id from CommunityPost p where p.id = c.postId and p.status = PUBLISHED)")

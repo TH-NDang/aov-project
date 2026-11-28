@@ -3,6 +3,9 @@ package com.wikiaov.community.community.internal.social.application;
 import com.wikiaov.community.community.internal.application.PageChecks;
 import com.wikiaov.community.community.internal.application.PageViews.Comment;
 import com.wikiaov.community.community.internal.application.PageViews.Liking;
+import com.wikiaov.community.community.internal.application.PageViews.MemberComment;
+import com.wikiaov.community.community.internal.application.PageViews.PageCard;
+import com.wikiaov.community.community.internal.application.PageViews.PostBrief;
 import com.wikiaov.community.community.internal.domain.NotificationKind;
 import com.wikiaov.community.community.internal.domain.PageAuditAction;
 import com.wikiaov.community.community.internal.domain.PageContent.Role;
@@ -19,7 +22,10 @@ import com.wikiaov.community.community.internal.social.persistence.CommunityPost
 import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -40,9 +46,12 @@ public class PostComments {
     private final CommentLikeRepository likes;
     private final PageNotifications notifications;
     private final CommunityMembers members;
+    private final PageProfiles profiles;
 
     public PostComments(PageAccess access, CommunityPostRepository posts, CommunityCommentRepository comments,
-            CommentLikeRepository likes, PageNotifications notifications, CommunityMembers members) {
+            CommentLikeRepository likes, PageNotifications notifications, CommunityMembers members,
+            PageProfiles profiles) {
+        this.profiles = profiles;
         this.access = access;
         this.posts = posts;
         this.comments = comments;
@@ -65,6 +74,29 @@ public class PostComments {
 
         return PageSlice
                 .from(rows.map(row -> view(row, actor, tally, row.getAsPage() ? null : authors.get(row.getActor()))));
+    }
+
+    /** The comments a member wrote as themselves under published posts, newest first, each with its post. */
+    @Transactional(readOnly = true)
+    public PageSlice<MemberComment> writtenBy(UUID memberId, int page, int size) {
+        var member = members.shown(memberId);
+
+        var rows = comments.writtenBy(member.getActor(), PageProfiles.paging(page, size));
+        var tally = reactions(rows.map(CommunityComment::getId).toList(), null);
+        var author = new CommunityMembers.Author(member.getId(), member.getRegion());
+        var parents = new HashMap<UUID, CommunityPost>();
+        posts.findAllById(rows.map(CommunityComment::getPostId).toSet()).forEach(row -> parents.put(row.getId(), row));
+        var cards = profiles.cards(parents.values().stream().map(CommunityPost::getPageId).filter(Objects::nonNull)
+                .collect(Collectors.toSet()));
+
+        return PageSlice.from(rows.map(row -> new MemberComment(view(row, null, tally, author),
+                brief(parents.get(row.getPostId()), cards))));
+    }
+
+    private static PostBrief brief(CommunityPost post, Map<UUID, PageCard> cards) {
+        var card = post.getPageId() == null ? null : cards.get(post.getPageId());
+        return new PostBrief(post.getId(), post.getTitle(), post.getBody() == null ? "" : post.getBody(),
+                post.getAuthorName(), post.getPageId(), card == null ? null : card.name());
     }
 
     /**
