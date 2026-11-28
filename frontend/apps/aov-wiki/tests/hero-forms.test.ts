@@ -141,7 +141,7 @@ test("switching forms keeps the reader's scroll position, other pages still star
   assert.equal(wikiScrollKey("/hero"), "/hero")
 })
 
-test("each published form has a static page; former addresses preview it without being listed", () => {
+test("each published form has a static page; former addresses lead to it without being listed", () => {
   const catalog: PublishedCatalog = {
     heroes: [
       {
@@ -165,36 +165,38 @@ test("each published form has a static page; former addresses preview it without
     patches: [],
     modes: [],
   }
-  const pages = buildStaticPages(catalog)
+  const pages = buildStaticPages([{ locale: "vi-VN", catalog }])
   const at = (pagePath: string) => pages.find((page) => page.path === pagePath)
 
-  const marksman = at("/hero/flowborn")!
+  const marksman = at("/vi/tuong/flowborn")!
   assert.equal(marksman.listed, true)
   assert.equal(marksman.meta.heading, "Flowborn — Hậu duệ Khởi Nguyên")
   assert.match(marksman.body, /Nỏ tiễn phá không/)
   assert.match(marksman.body, /Trang phục chung/)
-  assert.match(marksman.body, /href="\/hero\/flowborn\/mid"/)
+  assert.match(marksman.body, /href="\/vi\/tuong\/flowborn\/mid"/)
 
-  const mage = at("/hero/flowborn/mid")!
+  const mage = at("/vi/tuong/flowborn/mid")!
   assert.equal(mage.listed, true)
-  assert.equal(mage.meta.path, "/hero/flowborn/mid")
+  assert.equal(mage.meta.path, "/vi/tuong/flowborn/mid")
+  assert.equal(mage.internalPath, "/hero/flowborn/mid")
   assert.equal(mage.meta.heading, "Flowborn (Pháp sư) — Hậu duệ Khởi Nguyên")
   assert.match(mage.body, /Dòng chảy pháp trận/)
   assert.doesNotMatch(mage.body, /Nỏ tiễn phá không/)
 
   for (const [alias, canonical] of [
-    ["/hero/flowborn-ad", "/hero/flowborn"],
-    ["/hero/form-ad", "/hero/flowborn"],
-    ["/hero/hero-flowborn", "/hero/flowborn"],
-    ["/hero/flowborn/ad", "/hero/flowborn"],
-    ["/hero/flowborn-mid", "/hero/flowborn/mid"],
-    ["/hero/form-mid", "/hero/flowborn/mid"],
+    ["/hero/flowborn", "/vi/tuong/flowborn"],
+    ["/hero/flowborn-ad", "/vi/tuong/flowborn"],
+    ["/hero/form-ad", "/vi/tuong/flowborn"],
+    ["/hero/hero-flowborn", "/vi/tuong/flowborn"],
+    ["/hero/flowborn/ad", "/vi/tuong/flowborn"],
+    ["/hero/flowborn-mid", "/vi/tuong/flowborn/mid"],
+    ["/hero/form-mid", "/vi/tuong/flowborn/mid"],
   ]) {
-    assert.equal(at(alias)?.meta.path, canonical, alias)
+    assert.equal(at(alias)?.redirect?.targets["vi-VN"], canonical, alias)
     assert.equal(at(alias)?.listed, false, alias)
   }
   const sitemap = renderSitemap(pages, "https://wiki.example.test")
-  assert.ok(sitemap.includes("<loc>https://wiki.example.test/hero/flowborn/mid</loc>"))
+  assert.ok(sitemap.includes("<loc>https://wiki.example.test/vi/tuong/flowborn/mid</loc>"))
   assert.ok(!sitemap.includes("flowborn-ad"))
 })
 
