@@ -190,7 +190,8 @@ public final class PageViews {
 
     /**
      * A member page: the name the account wrote under last, when it first wrote as itself, how many of its posts and
-     * comments are on show, and how many reactions they got.
+     * comments are on show, how many reactions they got, how many members and pages it follows and how many members
+     * follow it. {@code followed} says whether the reader follows the member, null when nobody is signed in.
      */
     public record PublicMember(
             UUID id,
@@ -199,7 +200,26 @@ public final class PageViews {
             Instant activeSince,
             long posts,
             long comments,
-            long likesReceived
+            long likesReceived,
+            long following,
+            long followers,
+            @Nullable Boolean followed
+    ) {
+    }
+
+    /** A member in a list of follows: who they are, and for a signed-in reader whether they follow them. */
+    public record MemberCard(
+            UUID id,
+            String name,
+            @Nullable String region,
+            @Nullable Boolean followed
+    ) {
+    }
+
+    /** The answer to following or unfollowing a member. */
+    public record Following(
+            boolean following,
+            long followers
     ) {
     }
 

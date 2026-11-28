@@ -186,9 +186,14 @@ public class PageProfiles {
 
     @Transactional(readOnly = true)
     public PageSlice<Profile> followed(int page, int size) {
-        var actor = CommunityActor.require();
-        return PageSlice.from(
-                pages.followedBy(actor.key(), Kind.CIRCUIT.name(), paging(page, size)).map(row -> view(row, false)));
+        return followedBy(CommunityActor.require().key(), page, size);
+    }
+
+    /** The published pages an account follows, by name; circuits have no followers. */
+    @Transactional(readOnly = true)
+    public PageSlice<Profile> followedBy(String actor, int page, int size) {
+        return PageSlice
+                .from(pages.followedBy(actor, Kind.CIRCUIT.name(), paging(page, size)).map(row -> view(row, false)));
     }
 
     @Transactional(readOnly = true)

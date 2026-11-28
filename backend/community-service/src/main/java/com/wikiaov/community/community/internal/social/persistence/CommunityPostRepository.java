@@ -46,14 +46,16 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, UU
 
     /**
      * Published posts of published pages and of members, newest first; circuits have none. {@code follower} limits
-     * them to the pages that account follows, {@code kind} to one post kind and {@code pattern} (an escaped ILIKE
+     * them to the pages and members that account follows, {@code kind} to one post kind and {@code pattern} (an escaped ILIKE
      * pattern) to matching titles or text.
      */
     @Query("""
             select p from CommunityPost p left join PageRecord g on g.id = p.pageId
             where p.status = PUBLISHED and (p.pageId is null or (g.publishedContent is not null and g.kind <> CIRCUIT))
               and (:follower is null or exists (
-                select 1 from PageFollow f where f.pageId = p.pageId and f.actor = :follower))
+                select 1 from PageFollow f where f.pageId = p.pageId and f.actor = :follower) or exists (
+                select 1 from MemberFollow mf, CommunityMember m
+                where p.pageId is null and m.actor = p.actor and mf.memberId = m.id and mf.actor = :follower))
               and (:kind is null or p.kind = :kind)
               and (:pattern is null or p.body ilike :pattern escape '\\' or p.title ilike :pattern escape '\\')
             order by p.createdAt desc, p.id

@@ -842,6 +842,42 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void membersFollowMembersAndTheirPagesListBothSides() throws Exception {
+        String star = "follow-star-" + UUID.randomUUID();
+        String fan = "follow-fan-" + UUID.randomUUID();
+        String pageId = publishedOrganization("Followed by a fan");
+        var story = send(post(ROOT + "/me/posts"), star, false, Map.of("body", "Star post", "publish", true));
+        String starId = story.path("authorId").asText();
+        String follow = ROOT + "/me/members/" + starId + "/follow";
+
+        var followed = send(post(follow), fan, false, Map.of("following", true));
+        send(post(follow), fan, false, Map.of("following", true));
+        send(post(ROOT + "/me/pages/" + pageId + "/follow"), fan, false, Map.of("following", true));
+        String fanId = send(get(ROOT + "/me/member"), fan, false, null).path("id").asText();
+
+        assertThat(followed.path("followers").asLong()).isEqualTo(1);
+        mvc.perform(as(post(ROOT + "/me/members/" + fanId + "/follow"), fan, false)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"following\":true}"))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(get(ROOT + "/members/" + starId)).andExpect(jsonPath("$.followers").value(1))
+                .andExpect(jsonPath("$.followed").isEmpty());
+        mvc.perform(as(get(ROOT + "/me/members/" + starId), fan, false)).andExpect(jsonPath("$.followed").value(true));
+        mvc.perform(get(ROOT + "/members/" + fanId)).andExpect(jsonPath("$.following").value(2));
+        mvc.perform(get(ROOT + "/members/" + starId + "/followers")).andExpect(jsonPath("$.items[0].id").value(fanId))
+                .andExpect(jsonPath("$.items[0].followed").isEmpty());
+        mvc.perform(get(ROOT + "/members/" + fanId + "/following/members"))
+                .andExpect(jsonPath("$.items[0].id").value(starId));
+        mvc.perform(get(ROOT + "/members/" + fanId + "/following/pages"))
+                .andExpect(jsonPath("$.items[0].id").value(pageId));
+        var feed = send(get(ROOT + "/me/feed?following=true&size=100"), fan, false, null);
+        assertThat(feed.path("items")).extracting(item -> item.path("post").path("body").asText())
+                .contains("Star post");
+
+        send(post(follow), fan, false, Map.of("following", false));
+        mvc.perform(get(ROOT + "/members/" + starId)).andExpect(jsonPath("$.followers").value(0));
+    }
+
+    @Test
     void anonymousReadersFollowTheCrossPageFeedWhileFollowsAndSuggestionsNeedAnAccount() throws Exception {
         String followed = ownedOrganization("Followed organization", "feed-writer");
         String other = ownedOrganization("Other organization", "feed-writer");

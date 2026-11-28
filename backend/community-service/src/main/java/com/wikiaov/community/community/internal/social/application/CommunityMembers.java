@@ -4,11 +4,13 @@ import com.wikiaov.community.community.internal.application.PageChecks;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
+import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.persistence.CommentLikeRepository;
 import com.wikiaov.community.community.internal.social.persistence.CommunityCommentRepository;
 import com.wikiaov.community.community.internal.social.persistence.CommunityMember;
 import com.wikiaov.community.community.internal.social.persistence.CommunityMemberRepository;
 import com.wikiaov.community.community.internal.social.persistence.CommunityPostRepository;
+import com.wikiaov.community.community.internal.social.persistence.MemberFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PostLikeRepository;
 import com.wikiaov.community.platform.CommunityActor;
 import java.time.Instant;
@@ -38,9 +40,14 @@ public class CommunityMembers {
     private final CommunityCommentRepository comments;
     private final PostLikeRepository postLikes;
     private final CommentLikeRepository commentLikes;
+    private final MemberFollowRepository follows;
+    private final PageProfiles profiles;
 
     public CommunityMembers(CommunityMemberRepository members, CommunityPostRepository posts,
-            CommunityCommentRepository comments, PostLikeRepository postLikes, CommentLikeRepository commentLikes) {
+            CommunityCommentRepository comments, PostLikeRepository postLikes, CommentLikeRepository commentLikes,
+            MemberFollowRepository follows, PageProfiles profiles) {
+        this.follows = follows;
+        this.profiles = profiles;
         this.members = members;
         this.posts = posts;
         this.comments = comments;
@@ -85,8 +92,10 @@ public class CommunityMembers {
         return member;
     }
 
+    /** A member page; {@code personal} also says whether the reader follows the member. */
     @Transactional(readOnly = true)
-    public PublicMember profile(UUID id) {
+    public PublicMember profile(UUID id, boolean personal) {
+        var reader = personal ? CommunityActor.require() : null;
         var member = shown(id);
 
         long postCount = posts.writtenBy(member.getActor(), PageRequest.of(0, 1)).getTotalElements();
@@ -94,8 +103,17 @@ public class CommunityMembers {
         long likesReceived = postLikes.countOnPostsOf(member.getActor())
                 + commentLikes.countOnCommentsOf(member.getActor());
 
+        long following = follows.followedBy(member.getActor(), PageRequest.of(0, 1)).getTotalElements()
+                + profiles.followedBy(member.getActor(), 0, 1).totalElements();
+        Boolean followed = reader == null ? null : follows.existsByMemberIdAndActor(member.getId(), reader.key());
+
         return new PublicMember(member.getId(), member.getName(), member.getRegion(), member.getCreatedAt(), postCount,
-                commentCount, likesReceived);
+                commentCount, likesReceived, following, followerCount(member), followed);
+    }
+
+    /** How many members, on show, follow the member. */
+    long followerCount(CommunityMember member) {
+        return follows.followersOf(member.getId(), PageRequest.of(0, 1)).getTotalElements();
     }
 
     @Transactional(readOnly = true)

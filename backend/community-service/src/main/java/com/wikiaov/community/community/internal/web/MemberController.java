@@ -1,12 +1,16 @@
 package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
+import com.wikiaov.community.community.internal.application.PageViews.Following;
+import com.wikiaov.community.community.internal.application.PageViews.MemberCard;
 import com.wikiaov.community.community.internal.application.PageViews.MemberComment;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.Post;
+import com.wikiaov.community.community.internal.application.PageViews.Profile;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
 import com.wikiaov.community.community.internal.domain.PostContent;
 import com.wikiaov.community.community.internal.social.application.CommunityMembers;
+import com.wikiaov.community.community.internal.social.application.MemberFollows;
 import com.wikiaov.community.community.internal.social.application.MemberPosts;
 import com.wikiaov.community.community.internal.social.application.PostComments;
 import com.wikiaov.community.platform.ApiPaths;
@@ -28,12 +32,15 @@ class MemberController implements MemberApi {
     private final CommunityMembers members;
     private final MemberPosts posts;
     private final PostComments comments;
+    private final MemberFollows follows;
     private final HttpServletRequest request;
 
-    MemberController(CommunityMembers members, MemberPosts posts, PostComments comments, HttpServletRequest request) {
+    MemberController(CommunityMembers members, MemberPosts posts, PostComments comments, MemberFollows follows,
+            HttpServletRequest request) {
         this.members = members;
         this.posts = posts;
         this.comments = comments;
+        this.follows = follows;
         this.request = request;
     }
 
@@ -63,7 +70,7 @@ class MemberController implements MemberApi {
     @GetMapping(path = ApiPaths.ROOT + "/members/{id}", version = "1")
     public PublicMember member(@PathVariable UUID id) {
         QueryParameters.requireOnly(request, Set.of());
-        return members.profile(id);
+        return members.profile(id, false);
     }
 
     @Override
@@ -80,6 +87,59 @@ class MemberController implements MemberApi {
             @RequestParam(defaultValue = "20") int size) {
         QueryParameters.requireOnly(request, Set.of("page", "size"));
         return posts.list(id, page, size, true);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/me/members/{id}", version = "1")
+    public PublicMember myMember(@PathVariable UUID id) {
+        QueryParameters.requireOnly(request, Set.of());
+        return members.profile(id, true);
+    }
+
+    @Override
+    @PostMapping(path = ApiPaths.ROOT + "/me/members/{id}/follow", version = "1")
+    public Following follow(@PathVariable UUID id, @RequestBody FollowMember body) {
+        return follows.follow(id, body.following());
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/members/{id}/followers", version = "1")
+    public PageSlice<MemberCard> followers(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return follows.followers(id, page, size, false);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/me/members/{id}/followers", version = "1")
+    public PageSlice<MemberCard> myFollowers(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return follows.followers(id, page, size, true);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/members/{id}/following/members", version = "1")
+    public PageSlice<MemberCard> followingMembers(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return follows.followingMembers(id, page, size, false);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/me/members/{id}/following/members", version = "1")
+    public PageSlice<MemberCard> myFollowingMembers(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return follows.followingMembers(id, page, size, true);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/members/{id}/following/pages", version = "1")
+    public PageSlice<Profile> followingPages(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return follows.followingPages(id, page, size);
     }
 
     @Override

@@ -1,9 +1,12 @@
 package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
+import com.wikiaov.community.community.internal.application.PageViews.Following;
+import com.wikiaov.community.community.internal.application.PageViews.MemberCard;
 import com.wikiaov.community.community.internal.application.PageViews.MemberComment;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.Post;
+import com.wikiaov.community.community.internal.application.PageViews.Profile;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
 import com.wikiaov.community.platform.PageLimits;
 import com.wikiaov.community.platform.PageSlice;
@@ -37,6 +40,12 @@ public interface MemberApi {
     ) {
     }
 
+    /** Follows a member, or stops following them. */
+    record FollowMember(
+            boolean following
+    ) {
+    }
+
     /** A report on a member's post, or on a comment under it. */
     record OwnPostReport(
             @Nullable UUID commentId,
@@ -61,6 +70,27 @@ public interface MemberApi {
 
     @Operation(operationId = "memberApi_myPosts", summary = "The posts of a member with the account's likes", description = "The member reading their own page also sees their drafts.")
     PageSlice<FeedPost> myPosts(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "memberApi_myMember", summary = "A member page with whether the reader follows the member")
+    PublicMember myMember(UUID id);
+
+    @Operation(operationId = "memberApi_follow", summary = "Follow or stop following a member", description = "Repeats change nothing. Following oneself answers `PAGE_INVALID_CONTENT`. The reader gets a member page of their own, so the member's followers list can name them.")
+    Following follow(UUID id, FollowMember body);
+
+    @Operation(operationId = "memberApi_followers", summary = "Who follows a member", description = "Public. The latest first; members who hide their page are left out.")
+    PageSlice<MemberCard> followers(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "memberApi_myFollowers", summary = "Who follows a member, with whether the reader follows each")
+    PageSlice<MemberCard> myFollowers(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "memberApi_followingMembers", summary = "The members a member follows", description = "Public. The latest first; members who hide their page are left out.")
+    PageSlice<MemberCard> followingMembers(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "memberApi_myFollowingMembers", summary = "The members a member follows, with whether the reader follows each")
+    PageSlice<MemberCard> myFollowingMembers(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "memberApi_followingPages", summary = "The pages a member follows", description = "Public. Published pages by name.")
+    PageSlice<Profile> followingPages(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
     @Operation(operationId = "memberApi_comments", summary = "The comments of a member", description = "Public. Comments the member wrote as themselves under published posts, newest first, each with a line about its post. `liked` is always false.")
     PageSlice<MemberComment> comments(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
