@@ -67,7 +67,8 @@ class HeroPatchChangeViewsTests {
         visual.setNewAssetId(UUID.randomUUID());
         visual.setSortOrder(5);
 
-        var entry = new Entry(header, assessment, null, List.of(visual, role, stat, other, mechanic, skill), Map.of());
+        var entry = new Entry(header, assessment, null, null, List.of(visual, role, stat, other, mechanic, skill),
+                Map.of());
         JsonNode result = new JsonMapper().valueToTree(HeroPatchChangeViews.render(List.of(entry)).getFirst());
 
         assertThat(result.path("heroId").asText()).isEqualTo(hero.toString());

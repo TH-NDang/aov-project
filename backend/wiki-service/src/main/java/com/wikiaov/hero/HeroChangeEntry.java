@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  * @param overallKind       the editor's overall assessment, or {@code null} until one is recorded
  * @param assessmentVersion the version of that assessment, {@code 0} until one is recorded
  * @param actualLocale      the locale of the summary; left out with it when the change set has no summary
+ * @param reason            the developer's reason from the official patch notes; left out when the notes give none
  * @param holderId          the hero that holds this hero as a form (ADR-024); left out for a hero without a holder
  * @param holderCode        the code of that holding hero; left out with it
  * @param formKey           the form this hero is on its holder; left out with it
@@ -40,6 +41,7 @@ public record HeroChangeEntry(
         boolean introducesHero,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String actualLocale,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String summary,
+        @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Reason reason,
         List<Line> changes,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable UUID holderId,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String holderCode,
@@ -51,14 +53,28 @@ public record HeroChangeEntry(
     public HeroChangeEntry withHolder(UUID id, String code, @Nullable String form) {
         return new HeroChangeEntry(this.id, overallKind, assessmentVersion, heroId, heroCode, patchVariantId,
                 fromHeroRevisionId, toHeroRevisionId, sourceKind, sourceUrl, introducesHero, actualLocale, summary,
-                changes, id, code, form, patch);
+                reason, changes, id, code, form, patch);
     }
 
     /** The same entry with the patch it belongs to. */
     public HeroChangeEntry withPatch(PublishedPatch value) {
         return new HeroChangeEntry(id, overallKind, assessmentVersion, heroId, heroCode, patchVariantId,
                 fromHeroRevisionId, toHeroRevisionId, sourceKind, sourceUrl, introducesHero, actualLocale, summary,
-                changes, holderId, holderCode, formKey, value);
+                reason, changes, holderId, holderCode, formKey, value);
+    }
+
+    /**
+     * Why the developer made the changes, in the words of the official patch notes.
+     *
+     * @param text    the reason
+     * @param locale  the locale of the text, which may differ from the summary's when one of them falls back
+     * @param version the version to send when an editor changes the reason of this locale
+     */
+    public record Reason(
+            String text,
+            String locale,
+            long version
+    ) {
     }
 
     /** One recorded change; {@code type} names the kind of line and which fields it carries. */
