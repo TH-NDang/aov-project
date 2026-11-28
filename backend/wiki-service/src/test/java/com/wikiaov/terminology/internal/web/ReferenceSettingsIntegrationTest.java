@@ -77,7 +77,7 @@ class ReferenceSettingsIntegrationTest {
                         "Giảm tốc chạy."),
                 Map.of("locale", "en-US", "name", "Slow", "aliases", List.of(), "description",
                         "Reduces movement speed.")),
-                "destinations", Map.of("admin", "/terminology?term=slow", "wiki", "/?term=slow"));
+                "destinations", Map.of("admin", "/terminology?term=slow", "wiki", "/?term=slow"), "inGlossary", false);
         var hidden = Map.of("id", hiddenId, "kind", "hero", "translations", List.of(
                 Map.of("locale", "vi-VN", "name", "Hidden draft", "aliases", List.of(), "description",
                         "Private text")));
@@ -100,7 +100,8 @@ class ReferenceSettingsIntegrationTest {
         mvc.perform(put("/api/wiki/v1/admin/reference-settings").with(editor).contentType(MediaType.APPLICATION_JSON)
                 .content(body)).andExpect(status().isConflict());
         var shared = mvc.perform(get("/api/wiki/v1/reference-settings")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.settings.entities[0].destinations.admin").doesNotExist()).andReturn()
+                .andExpect(jsonPath("$.settings.entities[0].destinations.admin").doesNotExist())
+                .andExpect(jsonPath("$.settings.entities[?(@.id == 'slow')].inGlossary").value(false)).andReturn()
                 .getResponse().getContentAsString();
         assertThat(shared).contains("Slow", "Làm chậm").doesNotContain("Hidden draft", hiddenId);
         when(heroes.references(any(PublicReferenceProvider.Scope.class), eq("vi-VN"))).thenReturn(List.of(
@@ -111,7 +112,8 @@ class ReferenceSettingsIntegrationTest {
                         "", "vi-VN", "/rune.png")));
         var response = mvc.perform(get("/api/wiki/v1/reference-catalog?region=VN&locale=vi-VN"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(response).contains("Airi", "Làm chậm", "Ngọc thử").doesNotContain("Hidden draft", hiddenId);
+        assertThat(response).contains("Airi", "Làm chậm", "Ngọc thử", "\"inGlossary\":false")
+                .doesNotContain("Hidden draft", hiddenId);
         mvc.perform(get("/api/wiki/v1/reference-settings?unexpected=true")).andExpect(status().isBadRequest());
     }
 

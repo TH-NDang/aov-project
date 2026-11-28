@@ -1941,11 +1941,15 @@ Xuyên giáp phép, Tỷ lệ chí mạng, Sát thương chí mạng, Hút máu,
 lượng mỗi 5 giây) và viết lại mô tả của các thuật ngữ chỉ số V029 khi mô tả còn đúng câu seed. Tên trang bị trong mô tả
 thành tham chiếu `<ref=item:id>` theo `item.item.code` nếu trang bị có trong DB, không thì để tên thường.
 
+V092 (28/11/2026) thêm cột `terminology.entry.in_glossary` và đặt `false` cho 47 từ V088 thêm để dịch bài Stream (hạng,
+quái lớn, đường, vai trò, giai đoạn trận, tiếng lóng): chúng không phải thuật ngữ của Wiki nhưng việc dịch vẫn dùng. Chỉ từ
+do V088 tạo (`auto_match = false`) mới bị ẩn; biên tập viên bật lại được trong Admin.
+
 Schema `terminology` gồm:
 
 - `configuration`: UUID cố định của cấu hình chung, `version`, `auto_recognize`, `fallback_locale`, `updated_at`.
-- `entry`: UUID nội bộ, `kind`, `reference_key`, `icon`, `auto_match`, `display_order`, JSONB `display` và
-  `destinations`. Unique `(kind, reference_key)`; `reference_key` giữ nguyên ID/slug trong thẻ `<ref>` cũ.
+- `entry`: UUID nội bộ, `kind`, `reference_key`, `icon`, `auto_match`, `display_order`, `in_glossary` (mặc định
+  `true`; `false` thì trang Thuật ngữ của Wiki không liệt kê), JSONB `display` và `destinations`. Unique `(kind, reference_key)`; `reference_key` giữ nguyên ID/slug trong thẻ `<ref>` cũ.
 - `translation`: UUID, `entry_id` (FK nội bộ), `locale`, `name`, `description`, JSONB `aliases`.
   Unique `(entry_id, locale)`; bản dịch tách khỏi tùy chỉnh hiển thị dùng chung.
 

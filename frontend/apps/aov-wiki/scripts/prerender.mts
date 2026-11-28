@@ -211,11 +211,16 @@ async function readTerms(read: Reader) {
         id: string
         kind: string
         translations?: { locale: string; name: string; description?: string | null }[]
+        inGlossary?: boolean
       }[]
     }
   }>("/reference-catalog")
   return settings.entities.flatMap((entity) => {
-    const text = entity.kind === "term" ? warehouseText(entity.translations ?? [], STATIC_SCOPE.locale) : undefined
+    // A word kept only for post translation has no glossary page.
+    const text =
+      entity.kind === "term" && entity.inGlossary !== false
+        ? warehouseText(entity.translations ?? [], STATIC_SCOPE.locale)
+        : undefined
     return text ? [{ id: entity.id, name: text.name, description: text.description }] : []
   })
 }

@@ -3086,8 +3086,10 @@ Các đường dẫn dưới đây nằm dưới `/api/wiki/v1`:
 
 `settings`: `{schemaVersion:1, autoRecognize, fallbackLocale, entities}`. Mỗi entity có `id` là khóa
 tham chiếu, `kind` (`term`, `hero`, `item`, `enchantment`, `arcana`, `spell`), `translations:[{locale,name,aliases,description}]`, tùy chọn
-`icon`, `autoMatch`, `display:{color,underline,showIcon}`, `destinations:{admin,wiki}`. Đích đến phải
-là đường dẫn nội bộ. Tối đa 2.000 mục, 30 bản dịch/mục, 20 tên gọi khác/bản dịch, 4.000 ký tự mô tả.
+`icon`, `autoMatch`, `display:{color,underline,showIcon}`, `destinations:{admin,wiki}`, `inGlossary`. Đích đến phải
+là đường dẫn nội bộ. `inGlossary:false` đánh dấu thuật ngữ mà trang Thuật ngữ của Wiki không liệt kê (từ chỉ dùng khi dịch
+bài Stream, ADR-037): Wiki không tạo trang, không tìm và không liên kết tới nó, còn việc dịch bài vẫn đọc nó; thiếu trường này
+nghĩa là thuật ngữ được liệt kê. Tối đa 2.000 mục, 30 bản dịch/mục, 20 tên gọi khác/bản dịch, 4.000 ký tự mô tả.
 Không đưa audit, token hoặc revision nháp vào API công khai. Tùy chỉnh tướng/trang bị chỉ xuất hiện
 trong catalog công khai nếu đối tượng gốc được công khai tại context tương ứng.
 

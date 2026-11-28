@@ -8,7 +8,7 @@ import { HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications
 import { SECTION_NAMES, wikiSections, type WikiSectionKey } from "../../lib/wiki-sections"
 import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
 import { warehouseImage } from "../../lib/warehouse-types"
-import { wikiReferencesQuery } from "../../lib/wiki-references"
+import { inWikiGlossary, wikiReferencesQuery } from "../../lib/wiki-references"
 import { HOME_BANNERS } from "../../lib/home-banners"
 import { sectionCountsQuery } from "../../lib/section-counts"
 import { skinSampleQuery } from "../../lib/skin-api"
@@ -113,10 +113,7 @@ export function useHomeSections(): HomeSection[] {
       })
       .slice(0, 8),
   }
-  const words = pick(
-    entities.filter((entity) => entity.kind === "term"),
-    6,
-  ).flatMap((term) => {
+  const words = pick(entities.filter(inWikiGlossary), 6).flatMap((term) => {
     const name = referenceTranslation(term, locale)?.name
     return name ? [{ name, term }] : []
   })

@@ -654,6 +654,17 @@ export function TerminologyPage() {
                           />{" "}
                           Hiện biểu tượng
                         </label>
+                        {entity.kind === "term" && (
+                          <label className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
+                            <input
+                              type="checkbox"
+                              className="size-4 accent-primary"
+                              checked={entity.inGlossary !== false}
+                              onChange={(e) => update({ ...entity, inGlossary: e.target.checked ? undefined : false })}
+                            />{" "}
+                            Hiện ở trang Thuật ngữ của Wiki
+                          </label>
+                        )}
                       </div>
                       <div className="space-y-2 rounded-lg bg-muted/30 p-3">
                         <label className="flex items-center gap-2 text-sm">
