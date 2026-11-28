@@ -33,7 +33,7 @@
 .wiki-map-details-head h2 {
   font: var(--wiki-type-section);
   margin: 0;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
 }
 .wiki-map-details-socket {
   --socket-size: 48px;
@@ -132,7 +132,7 @@
 .wiki-map-section h3 {
   font: var(--wiki-type-category);
   margin: 0 0 6px;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-wiki-text);
 }
 .wiki-map-section p,
 .wiki-map-section ul {

@@ -95,8 +95,11 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
+/* A group's name in plain muted text, like the sidebar's group titles. */
 .wiki-map-index-group h2 {
+  font: var(--wiki-type-category);
   margin: 0 0 8px;
+  color: var(--aov-wiki-text-soft);
 }
 .wiki-map-index-group ul {
   display: grid;

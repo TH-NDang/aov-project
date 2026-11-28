@@ -49,7 +49,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-updates-heading h2 small {
   font: var(--wiki-type-meta);

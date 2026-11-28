@@ -10,20 +10,21 @@
   nội dung bắt đầu trên cùng một đường.
 - Trên wide, `WikiLibraryLayout` đặt sidebar các mục (`LibraryNavigation layout="sidebar"` trong
   `src/components/library-navigation.tsx`) bên trái trang: Trang chủ, rồi các mục theo nhóm Sổ tay nhân vật, Kho trang
-  bị, Lối chơi, Tham khảo, như một sảnh game trong khung kiểu game (`GameFrame`, `src/styles/game-frame.css`): cả sidebar
-  là một khung vát góc viền vàng chuyển đồng, tên nhóm nằm giữa hai đường kẻ mờ dần (chữ hoa nhỏ vàng), mỗi mục là một ô
-  khung nhỏ, hai ô một hàng, dấu mục trong ổ lục giác phía trên tên (tên dài xuống hai dòng); Trang chủ là một ô rộng, ổ
-  bên cạnh tên. Không có số mục. Rê chuột thì viền ô sáng nhẹ; mục đang ở có viền sáng, ổ vàng đặc phát sáng và ô nhích
-  lên (`aria-current="page"`); focus bằng bàn phím có viền vàng. Mục có thay đổi trong mùa đang áp dụng có nhãn xiên
-  "MỚI" màu xanh cập nhật (`--aov-info`) ở góc trên phải, nhấp nháy nhẹ (đứng yên khi giảm chuyển động); dữ liệu từ
+  bị, Lối chơi, Tham khảo. Sidebar không có khung vàng (chủ dự án, 29/11/2026): tên nhóm là chữ hoa nhỏ màu chữ mờ, mỗi
+  mục là một ô phẳng vát góc trên nền tối, hai ô một hàng, dấu mục màu xám trong ổ lục giác xám phía trên tên (tên dài
+  xuống hai dòng); Trang chủ là một ô rộng, ổ bên cạnh tên. Không có số mục. Rê chuột thì ô và ổ sáng lên một bậc; chỉ mục
+  đang ở có màu vàng: viền 1px vàng, nền vàng rất nhạt và dấu vàng (`aria-current="page"`), không phát sáng, không nhích
+  lên; ở chế độ tương phản cao của Windows mục đang ở có viền màu chữ của hệ thống; focus bằng bàn phím có viền vàng. Mục
+  có thay đổi trong mùa đang áp dụng có nhãn chữ "Mới" màu xanh cập nhật (`--aov-info`) trên nền xanh nhạt ở góc trên
+  phải, không nhấp nháy; dữ liệu từ
   `useSeasonMarks` (`src/lib/season-updates.ts`): mỗi phần (Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ) một truy vấn
   đọc tổng của trang một dòng `GET /patches/{id}/changes?domain=…` cho từng bản của mùa, giữ 5 phút, đang tải hoặc lỗi
-  thì không có nhãn. Rê chuột hoặc focus vào mục có nhãn (và mọi mục khi chỉ còn ổ) hiện chú thích sau 150ms: một khung
-  nhỏ có viên đá chỉ vào mục, tên mục đậm và một dòng ngắn: với Tướng là bản mới nhất có thay đổi kèm số tướng theo
+  thì không có nhãn. Rê chuột hoặc focus vào mục có nhãn (và mọi mục khi chỉ còn ổ) hiện chú thích sau 150ms: một thẻ
+  tối nhỏ viền xám bên cạnh mục, tên mục đậm và một dòng ngắn: với Tướng là bản mới nhất có thay đổi kèm số tướng theo
   loại có dấu màu ("Bản 17/11: 1 làm lại · 5 tăng · 1 giảm · 2 sửa lỗi"), với các phần kho là các bản đã đổi ("Đổi ở
-  bản 29/09"), với Ghi chú cập nhật là số bản của mùa. Sidebar rộng 200px, dính dưới thanh đầu trang và tự cuộn nếu cửa
-  sổ thấp; dưới 1180px chỉ còn các ổ 36px, nhãn "MỚI" thu thành viên đá xanh ở góc, tên và chi tiết nằm trong chú
-  thích. Trang chủ không có sidebar vì đã có các ô mục. Chi tiết tướng (`HeroDetailLayout`) cũng có sidebar trên
+  bản 29/09"), với Ghi chú cập nhật là số bản của mùa. Sidebar rộng 200px, thẳng hàng với logo, dính dưới thanh đầu trang
+  và tự cuộn nếu cửa sổ thấp; dưới 1180px chỉ còn các ổ 36px, các nhóm ngăn nhau bằng một vạch xám ngắn, nhãn "Mới" thu
+  thành chấm xanh ở góc, tên và chi tiết nằm trong chú thích. Trang chủ không có sidebar vì đã có các ô mục. Chi tiết tướng (`HeroDetailLayout`) cũng có sidebar trên
   wide: ảnh tướng nằm trong cột trang bên phải sidebar, vẫn bắt đầu dưới thanh đầu trang trong suốt. Phía trên tên tướng
   là breadcrumb Trang chủ › Tướng › tên tướng (`WikiBreadcrumb` trong `src/components/wiki-breadcrumb.tsx`) thay cho
   nút quay lại. Trên compact các mục nằm trong tấm mục lục mở từ header.
@@ -85,10 +86,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   trường đang chọn; không suy đoán mùa nếu backend chưa xác nhận. Ngày patch giữ đúng độ chính xác backend. Lỗi kết nối
   có nút thử lại.
 - Khám phá (`HomeExplore`, `home-explore.tsx`): mỗi mục của Wiki là một thẻ kiểu thẻ tướng: ảnh thật của mục phủ kín
-  thẻ, chân thẻ tối dần, viền là một đường sáng mảnh bên trong (rê chuột thì sáng hơn và thẻ nhích lên); ở chân thẻ là
-  tấm kim loại nhỏ mang tên mục màu vàng sáng, ổ lục giác chứa dấu mục gắn ở đầu tấm, số mục thành chip bên phải. Cả thẻ
-  là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab); các chip vai trò trong thẻ Tướng là liên kết riêng
-  nằm trên. Mục có thay đổi trong mùa đang áp dụng có nhãn xiên "MỚI" màu xanh ở góc trên phải. Wide bốn cột: Tướng và
+  thẻ, chân thẻ tối dần, viền là một đường xám mảnh bên trong (rê chuột thì sáng hơn và thẻ nhích lên); ở chân thẻ là ổ
+  lục giác xám chứa dấu mục, tên mục chữ sáng trơn cùng cỡ và độ đậm với tiêu đề các phần (`--wiki-type-section`), số mục
+  thành chip bên phải. Cả thẻ là một liên kết (bấm vào bất cứ đâu trên thẻ, một điểm dừng Tab). Mục có thay đổi trong mùa
+  đang áp dụng có nhãn chữ "Mới" màu xanh trên nền xanh tối ở góc trên phải, như sidebar. Wide bốn cột: Tướng và
   Trang phục mỗi thẻ hai cột ở hàng đầu, bốn phần kho mỗi thẻ một cột ở hàng hai, Cập nhật hai cột và Thuật ngữ hai cột
   ở hàng ba; khi đã có chế độ chơi thì Thuật ngữ và Chế độ chơi mỗi thẻ một cột. Mục không có ảnh (Chế độ chơi) hiện dấu
   mục lớn trong dải.
@@ -96,12 +97,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   phục ba ảnh trang phục từ một trang nhỏ của `GET /skins`; Trang bị bốn món cấp 3 (đồ hoàn chỉnh) từ danh mục trang bị;
   Phù hiệu biểu tượng của mọi hệ (`GET /enchantment-branches`); Bảng ngọc ba viên cấp 3, mỗi màu đỏ, tím, xanh một viên;
   Phụ trợ bốn biểu tượng; Cập nhật mặt các tướng đổi ở bản đang áp dụng, mỗi mặt có dấu loại thay đổi ở góc, và ở dòng
-  tên là các dấu kèm số tướng thay vì số mục; Thuật ngữ vài thuật ngữ thành chip chữ nghiêng. Thẻ Tướng kết thúc bằng
-  "Theo vai trò" (`HomeRoles`), tách khỏi dải ảnh bằng một đường kẻ để không bị hiểu là vai trò của các tướng trong ảnh:
-  sáu ô bằng nhau, mỗi ô có dấu, tên và số tướng, mở `/hero?role=...`. Số mục đọc từ tổng của một trang một dòng ở từng
+  tên là các dấu kèm số tướng thay vì số mục; Thuật ngữ vài thuật ngữ thành chip chữ nghiêng. Trang chủ không có hàng
+  "Theo vai trò" (chủ dự án bỏ ngày 29/11/2026); lọc theo vai trò nằm ở thư viện Tướng. Số mục đọc từ tổng của một trang một dòng ở từng
   API danh mục (`sectionCountsQuery`). Thẻ Chế độ chơi chỉ hiện khi `GET /game-modes` đã có chế độ nào. Rê chuột thì thẻ
-  nhích lên, viền và tên chuyển vàng. Compact hai cột: Tướng, Trang phục, Cập nhật, Thuật ngữ chiếm cả hàng, bốn phần kho
-  hai thẻ một hàng với dải ảnh thấp hơn; "Theo vai trò" là một hàng chip có đủ tên, vuốt ngang.
+  nhích lên và viền sáng hơn, tên giữ màu. Compact hai cột: Tướng, Trang phục, Cập nhật, Thuật ngữ chiếm cả hàng, bốn phần
+  kho hai thẻ một hàng với dải ảnh thấp hơn.
 
 ## Thư viện Tướng
 
@@ -248,7 +248,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   nút xem chi tiết. Từ 1100px phần ảnh và phần chữ chia hai cột. Trình xem theo khung kiểu game: trên wide cả trình xem
   là một khung vát góc viền vàng chuyển đồng; nút đóng và nút trước/sau là ổ lục giác; mỗi ảnh nhỏ trong dải là một
   khung vát góc, ảnh đang xem có viền sáng và nhích lên; dải kéo được bằng chuột, không hiện thanh cuộn, mờ dần ở hai
-  mép; tên trang phục màu vàng sáng; nhãn thông tin là chữ hoa nhỏ vàng, các hàng ngăn bằng đường vàng mờ dần; huy hiệu
+  mép; tên trang phục chữ sáng trơn; nhãn thông tin là chữ hoa nhỏ vàng, các hàng ngăn bằng đường vàng mờ dần; huy hiệu
   bậc có ánh vàng. Trên drawer điện thoại ảnh trải hết bề ngang (cao tối đa 42% màn hình, ảnh splash phủ kín, không có
   dải trống), không có nút đóng hiện ra (chạm vùng trang tối phía trên hoặc kéo drawer xuống, kể cả kéo từ ảnh; nút đóng ẩn
   vẫn có cho trình đọc màn hình), không có nút trước/sau (vuốt ảnh hoặc chạm dải ảnh); kéo dải ảnh sang ngang không kéo
@@ -393,13 +393,13 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Dữ liệu lấy từ `/api/wiki/v1/game-modes`; đội hình riêng của người đọc đã đăng nhập lấy từ
   `/api/wiki/v1/users/me/game-modes`. Thứ tự từng phần trên hai bố cục nằm ở `frontend/docs/RESPONSIVE.md`.
 - Khung kiểu game (`GameFrame`) chỉ dùng cho cẩm nang nổi bật, để nó nổi lên; các thẻ khác có kiểu riêng, không lặp
-  một khung ở mọi chỗ. Tiêu đề từng phần có viên đá vàng, chữ vàng sáng và đường kẻ vàng mờ dần sang phải.
+  một khung ở mọi chỗ. Tiêu đề từng phần là chữ sáng trơn cỡ tiêu đề mục (`--wiki-type-section`) trên một đường kẻ xám mờ dần sang phải.
 - `/modes` mở bằng phần trưng bày (`ModesShowcase`, `modes-showcase.tsx`) như các trang danh sách khác: tiêu đề, số chế
   độ, viên "N đang mở" màu xanh; cảnh là sảnh chọn chế độ, các tấm ảnh cao nghiêng viền vàng (cẩm nang trước, rồi chế độ
   đang mở; chế độ đóng không lên sảnh), 6 tấm bên phải trên wide, 4 tấm phủ cả banner trên điện thoại. Chân banner wide ghi
   số chế độ chưa rõ lịch mở và lịch mở là lịch ghi nhận từ sảnh game; điện thoại ghi câu này ở cuối danh sách. Ô tìm (`q`)
   và chip lọc (`loc`: Đang mở, PVP, Giải trí, Có cẩm nang) nằm trên một hàng; chip đang chọn được cuộn vào tầm nhìn.
-- Cẩm nang nổi bật đứng đầu trong một khung sáng: wide là ảnh bên trái, bên phải là tấm biển "Cẩm nang", tên vàng, thời
+- Cẩm nang nổi bật đứng đầu trong một khung sáng: wide là ảnh bên trái, bên phải là tấm biển "Cẩm nang", tên chữ sáng, thời
   lượng, tình trạng, giới thiệu, nút vàng vát góc "Mở cẩm nang" và chip các phần; điện thoại là ảnh trên cùng, tấm biển đè
   lên mép ảnh, nút trải hết bề ngang, chip cuộn ngang, không có đoạn giới thiệu. Bấm đâu trên khung cũng mở cẩm nang.
 - Sau đó là các nhóm PVP và Chế độ giải trí. Wide là lưới thẻ poster tỉ lệ 4:3: ảnh phủ cả thẻ, tối dần ở chân, tên và
@@ -409,7 +409,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   xanh. Chế độ tạm đóng hoặc chưa mở khóa có ảnh nhạt màu.
 - `/modes/:code` trên wide mở bằng breadcrumb Trang chủ › Chế độ chơi › tên chế độ, rồi banner (`ModeBanner`,
   `mode-banner.tsx`): cao 300px, viền mảnh bo góc như banner các trang danh sách, ảnh chế độ làm nền, góc dưới trái là tấm biển nhóm,
-  tên lớn màu vàng và thời lượng · số người · tình trạng; nút nguồn ảnh ở góc dưới phải. Trên điện thoại banner trải sát
+  tên lớn chữ sáng và thời lượng · số người · tình trạng; nút nguồn ảnh ở góc dưới phải. Trên điện thoại banner trải sát
   hai mép, ảnh chạy lên sau thanh đầu trang trong suốt (thanh mờ dần khi cuộn), kết thúc bằng đường kẻ vàng có viên đá.
   Chế độ chưa có ảnh dùng dấu mục mờ trên nền vàng tối. Ở các tab cẩm nang ngoài Tổng quan, banner thấp lại (148px trên
   wide) để công cụ bắt đầu gần đầu trang.
@@ -420,7 +420,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   tấm đóng và chuyển phần.
 - Tổng quan gồm giới thiệu, một câu nêu những gì Wiki chưa ghi nhận, nguồn, và khung nhỏ các thông tin còn lại (ngày
   ghi nhận, thời gian mở, phiên bản cẩm nang, ghi chú; nhóm, thời lượng, số người, tình trạng đã có trên banner) trên một tấm nền, hai cột
-  trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu vàng, gấp theo nhóm trên điện
+  trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu chữ mờ trên đường kẻ xám, gấp theo nhóm trên điện
   thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề có viên đá, bấm để mở. Rồi tướng, vật phẩm riêng khi có. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
@@ -429,7 +429,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   hàng điều khiển và lưới mục. Trên điện thoại ba bước "Mỗi hiệp" của Tổng quan là một hàng vuốt ngang, dừng từng
   bước, bước sau ló ra ở mép, thay cho ba thẻ xếp dọc.
 - Chi tiết quân cờ, Phe/Nghề, trang bị mở trong ngăn kéo: từ bên phải trên wide, mép trái viền vàng, tiêu đề chữ hoa nhỏ
-  màu vàng, nút đóng là ổ lục giác. Trên điện thoại ngăn kéo trồi từ dưới lên dưới một đường kẻ vàng, không có nút đóng
+  chữ sáng, nút đóng là ổ lục giác. Trên điện thoại ngăn kéo trồi từ dưới lên dưới một đường kẻ vàng, không có nút đóng
   hiện ra: chạm vùng trang tối phía trên hoặc kéo thanh trên cùng xuống để đóng (nút đóng vẫn còn cho bàn phím và trình
   đọc màn hình).
 

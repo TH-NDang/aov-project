@@ -10,7 +10,7 @@
   align-items: baseline;
   gap: 8px;
   margin: 0;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-skin-releases > h2 > small {
   font: var(--wiki-type-meta);

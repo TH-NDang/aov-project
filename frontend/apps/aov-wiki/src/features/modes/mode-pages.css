@@ -150,9 +150,8 @@
 }
 .wiki-mode-feature h2 {
   font: 700 1.625rem/2rem var(--wiki-font-display);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   letter-spacing: -0.01em;
-  text-shadow: 0 0 18px color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
 }
 .wiki-mode-feature-meta {
   font: var(--wiki-type-meta);
@@ -630,13 +629,12 @@ a.wiki-mode-row:active {
   gap: 10px;
   min-width: 0;
 }
-/* A group's name in gold small capitals over a rule that fades out to the right. */
+/* A group's name in plain capitals over a grey rule that fades out to the right. */
 .wiki-mode-rule-group > h3,
 .wiki-mode-rule-group > summary {
   font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent), transparent) left
-    bottom / 100% 1px no-repeat;
-  color: var(--aov-wiki-gold);
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent) left bottom / 100% 1px no-repeat;
+  color: var(--aov-wiki-text-soft);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

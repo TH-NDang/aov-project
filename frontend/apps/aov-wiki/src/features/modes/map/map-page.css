@@ -16,7 +16,7 @@
 .wiki-map-heading h1 {
   font: var(--wiki-type-page);
   margin: 0;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
 }
 .wiki-map-heading p {
   font: var(--wiki-type-meta);

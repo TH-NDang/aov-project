@@ -59,11 +59,9 @@
 }
 .wiki-mode-banner h1 {
   font: 700 2.25rem/2.75rem var(--wiki-font-display);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   letter-spacing: -0.01em;
-  text-shadow:
-    0 0 24px color-mix(in srgb, var(--aov-wiki-gold) 35%, transparent),
-    0 2px 12px var(--aov-bg);
+  text-shadow: 0 2px 12px var(--aov-bg);
 }
 .wiki-mode-banner-meta {
   font: var(--wiki-type-category);

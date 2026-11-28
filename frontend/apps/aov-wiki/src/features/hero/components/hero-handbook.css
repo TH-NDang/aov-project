@@ -24,7 +24,7 @@
 .wiki-handbook-profile h2 {
   font: var(--wiki-type-section);
   margin: 0 0 12px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 
 /*

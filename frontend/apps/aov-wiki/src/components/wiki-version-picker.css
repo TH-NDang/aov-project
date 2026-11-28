@@ -122,7 +122,7 @@
 }
 .wiki-version-season-name {
   padding: 6px 10px 2px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-category);
 }
 .wiki-version-menu .wiki-version-option {

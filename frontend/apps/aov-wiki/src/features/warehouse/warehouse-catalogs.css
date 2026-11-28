@@ -15,9 +15,9 @@
   align-items: baseline;
   gap: 10px;
   margin: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
+  border-bottom: 1px solid var(--aov-line);
   padding-bottom: 10px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 /* A heading that carries a control keeps the rule under both. */
 .wiki-warehouse-heading-row {
@@ -26,7 +26,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
+  border-bottom: 1px solid var(--aov-line);
   padding-bottom: 8px;
 }
 .wiki-warehouse-heading-row > .wiki-warehouse-heading {
@@ -55,8 +55,7 @@
   text-align: left;
 }
 .wiki-warehouse-fold[data-open] > h2 > button {
-  border-bottom-color: color-mix(in srgb, var(--aov-accent) 24%, transparent);
-  color: var(--aov-accent);
+  border-bottom-color: var(--aov-line-strong);
 }
 .wiki-warehouse-fold > h2 > button > svg {
   flex: none;
@@ -184,8 +183,6 @@
   --pip-1: var(--aov-accent);
   --pip-2: var(--aov-accent);
   --pip-3: var(--aov-accent);
-  border-image: linear-gradient(90deg, var(--aov-accent), color-mix(in srgb, var(--aov-accent) 8%, transparent)) 1;
-  color: var(--aov-accent-strong);
 }
 .wiki-item-row-main {
   display: flex;
@@ -378,7 +375,7 @@
     padding: 8px 4px;
   }
 }
-/* Each column is headed by its name, tier pips and how many items it holds. The finished column is marked in gold. */
+/* Each column is headed by its name, tier pips and how many items it holds; the gold pips tell the tier. */
 .wiki-item-board .shop-column-label {
   --pip-off: color-mix(in srgb, var(--aov-text) 18%, transparent);
   --pip-1: var(--aov-accent);
@@ -418,8 +415,6 @@
 .wiki-item-board [data-shop-column="2"] > .shop-column-label {
   --pip-2: var(--aov-accent);
   --pip-3: var(--aov-accent);
-  border-image: linear-gradient(90deg, var(--aov-accent), color-mix(in srgb, var(--aov-accent) 10%, transparent)) 1;
-  color: var(--aov-accent-strong);
 }
 @container warehouse (max-width: 500px) {
   .wiki-item-board .shop-column-label {

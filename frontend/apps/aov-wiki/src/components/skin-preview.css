@@ -296,7 +296,7 @@
 }
 .wiki-skin-preview-info [data-slot="dialog-title"] {
   padding-top: 4px;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   font: 700 1.375rem/1.75rem var(--wiki-font-display);
   overflow-wrap: anywhere;
   text-wrap: balance;

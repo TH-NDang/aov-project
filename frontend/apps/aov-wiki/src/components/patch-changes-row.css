@@ -13,7 +13,7 @@
 }
 .wiki-changes-heading h2 {
   min-width: 0;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-section);
 }
 .wiki-changes-heading small {

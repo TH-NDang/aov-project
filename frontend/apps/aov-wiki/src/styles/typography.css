@@ -28,10 +28,10 @@
   }
 }
 
-/* Reuse the same reading roles for shared catalog components and public pages; section titles are gold in the Wiki. */
+/* Reuse the same reading roles for shared catalog components and public pages; section titles are plain light text. */
 .type-section-title {
   font: var(--wiki-type-section);
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 
 .type-body {

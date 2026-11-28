@@ -146,7 +146,7 @@ a.wiki-evaluation-hero:focus-visible {
   align-items: center;
   gap: 8px;
   padding-bottom: 4px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-evaluation-group-icon {
   flex: none;

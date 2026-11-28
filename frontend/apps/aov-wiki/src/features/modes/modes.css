@@ -17,40 +17,22 @@
   min-width: 0;
 }
 /*
- * A section's heading in the game frame's manner: a small gold gem, the name in gold with an optional count, one muted
- * line under it, and a gold rule that fades out to the right.
+ * A section's heading: the name in plain light text with an optional count, one muted line under it, and a grey rule
+ * that fades out to the right.
  */
 .wiki-mode-heading {
   display: grid;
   gap: 2px;
   padding-bottom: 12px;
-  background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent),
-      color-mix(in srgb, var(--aov-wiki-bronze) 45%, transparent) 35%,
-      transparent
-    )
-    left bottom / 100% 1px no-repeat;
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent) left bottom / 100% 1px no-repeat;
 }
 .wiki-mode-heading h2 {
-  font: 700 1.125rem/1.5rem var(--wiki-font-display);
+  font: var(--wiki-type-section);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  color: var(--aov-wiki-gold-bright);
-  letter-spacing: 0.01em;
-}
-.wiki-mode-heading h2:not(:has(.wiki-mode-heading-icon))::before {
-  content: "";
-  flex: none;
-  align-self: center;
-  width: 8px;
-  height: 8px;
-  margin-right: 2px;
-  background: linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
-  transform: rotate(45deg);
+  color: var(--aov-wiki-text);
 }
 .wiki-mode-heading p {
   font: var(--wiki-type-meta);
@@ -293,14 +275,13 @@ html:has(.wiki-mode-dialog[open]) {
   gap: 10px;
   align-items: center;
   padding: 12px 14px 12px 20px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent), transparent) left
-    bottom / 100% 1px no-repeat;
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent) left bottom / 100% 1px no-repeat;
 }
 .wiki-mode-dialog-title {
   font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
   flex: 1;
   min-width: 0;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-wiki-text);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

@@ -71,7 +71,9 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Wiki dùng các vai trò trong `apps/aov-wiki/src/styles/typography.css` thay vì tự chọn cỡ: `--wiki-type-page` (28/36
   đậm, 22/28 trên compact), `--wiki-type-section` (18/24), `--wiki-type-entry` (15/22 đậm vừa), `--wiki-type-category`
   (14/20 đậm vừa), `--wiki-type-body` (15/24), `--wiki-type-prose` (16px, dòng 1.7, cho phần đọc dài),
-  `--wiki-type-meta` (13/18). Trên compact tiêu đề mục và tên mục nhỏ đi một chút.
+  `--wiki-type-meta` (13/18). Trên compact tiêu đề mục và tên mục nhỏ đi một chút. Tiêu đề mục là chữ sáng trơn
+  (`--aov-text`), cùng cỡ và độ đậm `--wiki-type-section`, không tô vàng, như tiêu đề của HoYoLAB Wiki (chủ dự án,
+  29/11/2026); vàng dành cho liên kết, số liệu nổi bật và mục đang chọn.
 - Stream: 28/36 cho tiêu đề trang (22/28 trên compact), 22/28 cho tiêu đề mục (18/24 trên compact), 17/24 cho tiêu đề
   thẻ ở cột phụ, 14/20 cho nội dung, 15/20 cho tên trong hàng, 13/18 cho chữ phụ, 12/16 cho nhãn. Bài đăng: chữ 15/25,
   tiêu đề 20/27, tin tức 26/33, lời nhắn ngắn 22/31, số ngày 44/46 (18/25, 21/28, 19/27 và 20/26 trên compact). Trên sân
@@ -95,11 +97,11 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   `--aov-wiki-bronze`) mờ dần dọc cạnh, một đường viền trong thứ hai, viên đá nhỏ giữa cạnh trên và dưới, ánh sáng nhẹ
   phía trong; ổ biểu tượng hình lục giác sáng viền vàng khi đang chọn; thanh tiêu đề vát hai đầu; đường ngăn có viên đá ở
   giữa. Hình trang trí tự vẽ bằng CSS, không lấy ảnh từ game; ánh sáng chạy (nếu có) dừng khi người đọc chọn giảm chuyển
-  động. Chữ trên khung vẫn đạt tương phản AA. Câu dưới đây vẫn áp dụng cho Stream và Admin.
-  Thanh mục bên trái của Wiki và bảng mục lục trên điện thoại không dùng khung vàng (chủ dự án, 29/11/2026): ô phẳng vát
-  góc trên nền tối, ổ lục giác xám, tên nhóm màu chữ mờ; chỉ ô đang mở có viền 1px vàng, nền vàng rất nhạt và biểu tượng
-  vàng. Mục có thay đổi trong mùa mang nhãn chữ "Mới" màu xanh trên nền xanh nhạt ở góc ô, không nhấp nháy; khi thanh
-  bên chỉ còn biểu tượng, nhãn thu thành một chấm xanh và chú thích nói rõ thay đổi.
+  động. Chữ trên khung vẫn đạt tương phản AA. Thanh mục bên trái của Wiki, bảng mục lục trên điện thoại và thẻ mục ở
+  trang chủ không dùng khung vàng (chủ dự án, 29/11/2026): ô phẳng vát góc trên nền tối, ổ lục giác xám, tên nhóm màu chữ
+  mờ; chỉ ô đang mở có viền 1px vàng, nền vàng rất nhạt và biểu tượng vàng. Mục có thay đổi trong mùa mang nhãn chữ "Mới"
+  màu xanh dương (`--aov-info`) trên nền xanh nhạt ở góc ô, không nhấp nháy; khi thanh bên chỉ còn biểu tượng, nhãn thu
+  thành một chấm xanh dương và chú thích nói rõ thay đổi. Câu dưới đây vẫn áp dụng cho Stream và Admin.
 - Không dùng góc vàng, khung trang trí, vạch vàng trên đầu, họa tiết hay dải màu phía sau chữ và dữ liệu. Trên Stream,
   vàng dành cho nhà vô địch và chung kết tổng: viền huy hiệu đội (`Crest`), cờ của đương kim vô địch, cúp trên kệ
   (`TitleShelf`; năm bậc vàng của `Trophy` pha từ `--aov-medal-gold`, thủy tinh và men pha từ oải hương và đêm), số lần vô địch ở đầu trang và vạch của trận chung kết tổng.
