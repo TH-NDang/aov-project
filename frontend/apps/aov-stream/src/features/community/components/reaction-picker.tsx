@@ -4,7 +4,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { pressed, REACTIONS, reactionEmoji, reactionLabels, topReactions, type ReactionState } from "../model/reactions"
 import "./reaction-picker.css"
 
-const HOVER_MS = 450
+const HOVER_MS = 180
 const HOLD_MS = 420
 const LEAVE_MS = 320
 const MOVE_PX = 10
@@ -199,7 +199,7 @@ function scrollerTop(element: HTMLElement) {
   return 0
 }
 
-/** The faces given most to a post or a comment, overlapping, with the total after them. */
+/** The faces given most to a post or a comment, side by side, with the total after them. */
 export function ReactionSummary({ state, className }: { state: ReactionState; className?: string }) {
   const { text, languageTag } = useStreamLocale()
   const faces = topReactions(state)

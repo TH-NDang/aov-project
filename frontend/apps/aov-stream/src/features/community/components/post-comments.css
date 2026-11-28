@@ -134,8 +134,6 @@
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 400;
-  /* The bubbles are tinted, some see-through, so the faces overlap without a round behind them. */
-  --react-ground: transparent;
 }
 .pc-more {
   display: inline-grid;

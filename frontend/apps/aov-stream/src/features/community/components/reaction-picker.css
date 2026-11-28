@@ -131,10 +131,7 @@
   }
 }
 
-/*
- * The faces given most, each in a small round of what lies behind them (--react-ground) so they overlap cleanly, and
- * the total after them.
- */
+/* The faces given most, each whole and side by side, and the total after them. */
 .cp-react-summary {
   display: inline-flex;
   align-items: center;
@@ -146,20 +143,11 @@
 }
 .cp-react-stack {
   display: inline-flex;
+  gap: 2px;
 }
 .cp-react-stack > span {
-  display: grid;
-  width: 20px;
-  height: 20px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--react-ground, var(--hub-surface));
-  box-shadow: 0 0 0 2px var(--react-ground, var(--hub-surface));
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1;
-}
-.cp-react-stack > span + span {
-  margin-left: -5px;
 }
 
 @media (max-width: 899.98px) {
