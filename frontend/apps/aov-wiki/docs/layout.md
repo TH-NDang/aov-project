@@ -210,9 +210,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   (splash ngang) của trang phục nổi bật hôm nay phủ banner, nhân vật bên phải, tiến lại rất chậm; chữ ở góc dưới trái.
   Trên wide thêm bốn thẻ `portrait` của các trang phục khác trong ngày ở bên phải và một dòng kính mờ ở chân banner "Nổi
   bật hôm nay · tên · tướng", bấm mở xem trước trang phục đó. Trang phục lấy từ hai bậc cao nhất, đổi theo ngày
-  (`dailySpread`); chuyển động tắt khi giảm chuyển động. Dưới thanh công cụ, trên wide có một dòng mờ ghi số trang phục đang hiện, ví dụ "1.101 trang
-  phục của 123 tướng", đổi theo bộ lọc; trên compact dòng đó đi cùng các chip bộ lọc và chỉ hiện khi đã lọc. Trang dùng
-  hết cột trang.
+  (`dailySpread`); chuyển động tắt khi giảm chuyển động. Dưới thanh công cụ trên wide không có dòng đếm (chủ dự án bỏ dòng
+  "1.101 trang phục của 123 tướng" ngày 29/11/2026, vì cảnh phía trên đã ghi tổng số); số kết quả chỉ đọc cho trình đọc
+  màn hình. Trên compact số kết quả đi cùng các chip bộ lọc và chỉ hiện khi đã lọc. Trang dùng hết cột trang.
 - Dữ liệu lấy từ API public `GET /api/wiki/v1/skins?region=VN&locale=vi-VN&page=0&size=60`; chương trình đọc hết các
   trang (ba trang một lượt) rồi lọc, sắp xếp ở client. API chọn bản tướng đã xuất bản theo gameplay context hiện hành, trả
   trang phục, tên tướng, ảnh và nhãn bậc đã bản địa hóa. Không gọi API admin hay tải detail riêng của từng tướng để dựng

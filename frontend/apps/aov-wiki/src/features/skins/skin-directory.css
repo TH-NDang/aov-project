@@ -3,13 +3,6 @@
   --skin-gap: 12px;
   min-width: 0;
 }
-/* How many skins and heroes the filters keep, quiet under the search; it holds its line while the count is unknown. */
-.wiki-skin-summary {
-  min-height: 1.25rem;
-  margin: -4px 0 12px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
 
 /* ---------- Search and filters ---------- */
 .wiki-skin-toolbar-marker {
