@@ -174,6 +174,12 @@ export type CommunityComment = {
   body: string
   createdAt: string
   own: boolean
+  /** The comment this one answers; null or absent for a comment on the post itself. Replies are one level deep. */
+  parentId?: string | null
+  /** Absent in responses from services older than comment likes, which then offer no like. */
+  likes?: number
+  /** Always false in the anonymous public list. */
+  liked?: boolean
 }
 /** What a notification tells its reader; the app words it in the reader's language. See spec 04, notifications. */
 export type NotificationKind =
