@@ -42,7 +42,7 @@ export function ShopLegend({
               {t("Nguyên liệu trực tiếp", "Direct ingredients")}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="h-0 w-5 border-t border-dashed border-primary" />
+              <span aria-hidden className="h-0 w-5 border-t-2 border-primary/65" />
               {t("Gián tiếp / nâng cấp", "Indirect / upgrade")}
             </span>
             {showOpenButton && (

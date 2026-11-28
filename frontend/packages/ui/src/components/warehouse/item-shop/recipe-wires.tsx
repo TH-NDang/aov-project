@@ -1,5 +1,11 @@
 import { useLayoutEffect, useState, type RefObject } from "react"
-import { routeItemWire, type CardRect, type selectedItemEdges } from "@aov/ui/lib/item-graph"
+import {
+  routeItemWires,
+  straightenWire,
+  type CardRect,
+  type Point,
+  type selectedItemEdges,
+} from "@aov/ui/lib/item-graph"
 import type { ItemShopLayout } from "@aov/ui/lib/item-shop-layout"
 import { warehouseName } from "@aov/ui/lib/warehouse-content"
 import { useWarehouseText } from "../warehouse-view"
@@ -11,7 +17,9 @@ export type RecipeWire = { key: string; d: string; label: string; to: string; di
 
 /**
  * The wires of the selected item's recipe, routed between the cards as the board lays them out, and measured again
- * when a card or the board changes size, or when the cards move.
+ * when a card or the board changes size, or when the cards move. The wires from one card are routed as one tree, and
+ * every wire turns in the same lane of a gap, so wires that run the same way share one line that branches instead of
+ * running side by side a few pixels apart.
  */
 export function useRecipeWires({
   canvas,
@@ -61,17 +69,29 @@ export function useRecipeWires({
       nodes.forEach((node, i) => {
         if (!map.has(node.dataset.itemNode!)) map.set(node.dataset.itemNode!, rects[i])
       })
+      const routes = new Map<Edge, Point[] | null>()
+      for (const from of new Set(edges.map((edge) => edge.from))) {
+        const source = map.get(from)
+        const outgoing = edges.filter((edge) => edge.from === from && map.has(edge.to))
+        if (!source || !outgoing.length) continue
+        const routed = routeItemWires(
+          source,
+          outgoing.map((edge) => ({ card: map.get(edge.to)! })),
+          rects,
+        )
+        outgoing.forEach((edge, index) => routes.set(edge, routed[index]))
+      }
       setPaths(
-        edges.flatMap((edge, index) => {
+        edges.flatMap((edge) => {
           const source = map.get(edge.from),
-            target = map.get(edge.to)
-          if (!source || !target) return []
-          const route = routeItemWire(source, target, rects, index)
-          const points = route && [
+            target = map.get(edge.to),
+            route = routes.get(edge)
+          if (!source || !target || !route) return []
+          const points = straightenWire([
             { x: source.right - portInset + portRadius, y: (source.top + source.bottom) / 2 },
             ...route,
             { x: target.left + portInset - portRadius, y: (target.top + target.bottom) / 2 },
-          ]
+          ])
           return points
             ? [
                 {
@@ -143,19 +163,31 @@ export function RecipeWires({
           <path key={path.key} d={path.d} data-recipe-halo="" />
         ))}
       </g>
+      {/*
+        Each kind is one layer, so wires that share a stretch draw it once rather than darkening where they overlap.
+        Indirect wires are thin rather than dashed: dashes of overlapping wires would fall out of step and break up.
+      */}
+      {[false, true].map((direct) => (
+        <g key={String(direct)} className="text-primary" opacity={direct ? 1 : 0.65} aria-hidden="true">
+          {paths
+            .filter((path) => path.direct === direct)
+            .map((path) => (
+              <path
+                key={path.key}
+                d={path.d}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={direct ? 3.2 : 1.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                markerEnd={`url(#${marker})`}
+                data-recipe-line={direct ? "direct" : "indirect"}
+              />
+            ))}
+        </g>
+      ))}
       {paths.map((path) => (
-        <g key={path.key} className="text-primary" opacity={path.direct ? 1 : 0.65}>
-          <path
-            d={path.d}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={path.direct ? 3.2 : 1.6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray={path.direct ? undefined : "6 5"}
-            markerEnd={`url(#${marker})`}
-            data-recipe-line={path.direct ? "direct" : "indirect"}
-          />
+        <g key={path.key}>
           <path
             d={path.d}
             fill="none"
