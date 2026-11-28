@@ -218,7 +218,15 @@ export type CommunityMember = {
   comments: number
   /** Reactions the member's posts and comments received. */
   likesReceived?: number
+  /** How many members and pages the member follows. */
+  following?: number
+  /** How many members follow the member. */
+  followers?: number
+  /** Whether the signed-in reader follows the member; null for a guest. */
+  followed?: boolean | null
 }
+/** A member in a list of follows; `followed` says whether the signed-in reader follows them, null for a guest. */
+export type MemberCard = { id: string; name: string; region: string | null; followed?: boolean | null }
 /** A post as a line about it: its words, who wrote it, and the page it speaks for if any. */
 export type PostBrief = {
   id: string
