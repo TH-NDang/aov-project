@@ -857,8 +857,9 @@ class PageApiIntegrationTest {
         mvc.perform(get(ROOT + "/posts?size=100")).andExpect(jsonPath("$.items[?(@.post.body == 'Other news')]")
                 .isEmpty());
 
+        // Two pages handed over to the writer and one comment on their news.
         mvc.perform(as(get(ROOT + "/me/notifications/unread"), "feed-writer", false))
-                .andExpect(jsonPath("$.unread").value(1));
+                .andExpect(jsonPath("$.unread").value(3));
         send(post(ROOT + "/me/notifications/read-all"), "feed-writer", false, null);
         mvc.perform(as(get(ROOT + "/me/notifications/unread"), "feed-writer", false))
                 .andExpect(jsonPath("$.unread").value(0));
