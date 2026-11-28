@@ -70,103 +70,7 @@
   border-radius: 2px;
   object-fit: cover;
 }
-/*
- * The market, language and display sections of the account and settings panel (wiki-user-menu.css): short sections
- * under small titles. Markets are rows of 40px (flag, name, a check on the current one, "Unavailable" on the right of
- * one not yet supported); the two languages are a segmented switch.
- */
-.wiki-preference-heading {
-  font: 600 0.75rem/1rem var(--wiki-font-reading);
-  margin: 0;
-  padding: 6px 8px 2px;
-  color: var(--aov-muted);
-}
-.wiki-preference-heading:not(:first-child) {
-  margin-top: 6px;
-  border-top: 1px solid var(--aov-line);
-  padding-top: 10px;
-}
-.wiki-preference-status {
-  font: var(--wiki-type-meta);
-  padding: 8px;
-  color: var(--aov-muted);
-}
-.wiki-preference-options {
-  display: grid;
-  max-height: 280px;
-  gap: 2px;
-  overflow-y: auto;
-}
-.wiki-preference-options > button {
-  font: var(--wiki-type-body);
-  display: flex;
-  height: 40px;
-  align-items: center;
-  gap: 10px;
-  border-radius: var(--aov-radius-control);
-  padding: 0 10px;
-  color: var(--aov-text);
-  text-align: left;
-}
-.wiki-preference-options > button > span {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wiki-preference-options small {
-  font: var(--wiki-type-meta);
-  flex: none;
-  color: var(--aov-muted);
-}
-.wiki-preference-options > button[aria-pressed="true"] {
-  background: var(--aov-accent-soft);
-  font-weight: 600;
-}
-.wiki-preference-options > button[aria-pressed="true"] > svg {
-  flex: none;
-  color: var(--aov-accent);
-}
-.wiki-preference-options > button:hover:not(:disabled, [aria-pressed="true"]) {
-  background: var(--aov-raised);
-}
-.wiki-preference-options > button:disabled {
-  cursor: not-allowed;
-  color: var(--aov-muted);
-}
-.wiki-preference-options > button:disabled .wiki-preference-flag {
-  opacity: 0.5;
-}
-:is(.wiki-preference-options, .wiki-preference-segment) > button:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: -2px;
-}
-/* Display settings: a label on the left, its select on the right, one 36px row each. */
-.wiki-preference-display {
-  display: grid;
-  gap: 4px;
-  padding-inline: 2px;
-}
-.wiki-preference-display > label {
-  font: var(--wiki-type-meta);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--aov-text-soft);
-}
-.wiki-preference-display .wiki-preference-select {
-  font: var(--wiki-type-meta);
-  width: 172px;
-  min-height: 34px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-control);
-  padding: 0 8px;
-  background: var(--aov-surface);
-  color: var(--aov-text);
-}
-/* The two languages as one control: a sunken track, the current one raised on it. */
+/* The two languages as one control in the phone's settings: a sunken track, the current one raised on it. */
 .wiki-preference-segment {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -188,6 +92,10 @@
   background: var(--aov-raised);
   box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
   color: var(--aov-text);
+}
+.wiki-preference-segment > button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
 }
 .wiki-preferences-mobile > p {
   font: var(--wiki-type-meta);

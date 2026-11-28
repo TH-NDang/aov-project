@@ -1,8 +1,9 @@
 /*
  * The account and settings button of the wide header and its panel. The button is the reader's picture or initial in
- * the same soft round fill as the search beside it, the data market's flag on its lower right corner. The panel is
- * 320px, aligned to the button's right edge: the account first (picture, name, then the account page and signing out,
- * or signing in), then the market, the language and the display settings under small titles.
+ * the same soft round fill as the search beside it, the data market's flag on its lower right corner. The panel is a
+ * list in the manner of the game's own settings (owner's examples, 29/11/2026), 340px wide and aligned to the button's
+ * right edge: groups under a bold title, parted by thin rules, each line 44px with a muted mark, its name, what it is set
+ * to in muted text and a chevron.
  */
 .wiki-user-trigger {
   position: relative;
@@ -49,16 +50,169 @@
 }
 .wiki-user-panel[data-slot="popover-content"] {
   display: grid;
-  width: min(320px, calc(100vw - 24px));
+  grid-template-columns: minmax(0, 1fr);
+  width: min(340px, calc(100vw - 24px));
   max-height: min(640px, calc(100dvh - 80px));
-  gap: 4px;
+  gap: 0;
   overflow-y: auto;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
-  padding: 8px;
+  padding: 6px;
   background: var(--aov-popover);
   color: var(--aov-text);
   box-shadow: var(--aov-shadow-lg);
+}
+.wiki-user-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wiki-user-group + .wiki-user-group {
+  margin-top: 6px;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 6px;
+}
+.wiki-user-title {
+  font: 700 1rem/1.5rem var(--wiki-font-reading);
+  margin: 0;
+  padding: 8px 10px 6px;
+  color: var(--aov-text);
+}
+/* The reader signed in: the picture and the name under the account's title. */
+.wiki-user-who {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 10px 8px;
+}
+.wiki-user-who > strong {
+  font: var(--wiki-type-entry);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-user-row {
+  font: var(--wiki-type-body);
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px;
+  color: var(--aov-text-soft);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+:is(a, button).wiki-user-row:hover:not(:disabled),
+.wiki-user-row[data-select]:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+:is(a, button).wiki-user-row:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+button.wiki-user-row:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.wiki-user-row-icon {
+  display: grid;
+  width: 20px;
+  flex: none;
+  place-items: center;
+  color: var(--aov-muted);
+}
+.wiki-user-row-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-user-row-value {
+  font: var(--wiki-type-meta);
+  min-width: 0;
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--aov-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-user-row-chevron,
+.wiki-user-row-check {
+  flex: none;
+  color: var(--aov-muted);
+}
+.wiki-user-row[aria-pressed="true"] {
+  color: var(--aov-text);
+}
+.wiki-user-row[aria-pressed="true"] .wiki-user-row-check {
+  color: var(--aov-text);
+}
+/* A setting that keeps its own list: its value is the list's button, drawn like the other lines' value and chevron. */
+.wiki-user-row-select[data-slot="select-trigger"] {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  width: auto;
+  max-width: 60%;
+  height: 32px;
+  min-height: 0;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  padding: 0 0 0 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--aov-muted);
+}
+.wiki-user-row-select[data-slot="select-trigger"]:hover,
+.wiki-user-row-select[data-slot="select-trigger"][data-state="open"] {
+  background: transparent;
+  color: var(--aov-text);
+}
+.wiki-user-row-select[data-slot="select-trigger"] > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* One setting's choices: the way back with its name, then a line for each choice. */
+.wiki-user-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--aov-radius-control);
+  padding-left: 4px;
+  color: var(--aov-muted);
+  text-align: left;
+}
+.wiki-user-back:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-user-back:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-user-back > .wiki-user-title {
+  padding-left: 2px;
+}
+.wiki-user-status {
+  font: var(--wiki-type-meta);
+  padding: 8px 10px;
+  color: var(--aov-muted);
+}
+.wiki-user-retry {
+  color: var(--aov-accent);
+  text-decoration: underline;
 }
 .wiki-account-avatar {
   display: grid;
@@ -81,78 +235,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.wiki-account-avatar-large {
-  width: 40px;
-  height: 40px;
-  font-size: 1rem;
-}
-.wiki-account-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px 8px;
-}
-.wiki-account-head > span {
-  display: grid;
-  min-width: 0;
-}
-.wiki-account-head strong {
-  font: var(--wiki-type-entry);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wiki-account-head small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-account-rows {
-  display: grid;
-  gap: 2px;
-  border-top: 1px solid var(--aov-line);
-  padding-top: 6px;
-}
-.wiki-account-rows > :is(a, button) {
-  font: var(--wiki-type-body);
-  display: flex;
-  height: 40px;
-  align-items: center;
-  gap: 10px;
-  border-radius: var(--aov-radius-control);
-  padding: 0 10px;
-  color: var(--aov-text);
-  text-align: left;
-  text-decoration: none;
-}
-.wiki-account-rows > :is(a, button) > svg {
-  flex: none;
-  color: var(--aov-muted);
-}
-.wiki-account-rows > :is(a, button):hover {
-  background: var(--aov-raised);
-}
-.wiki-account-rows > :is(a, button):focus-visible,
-.wiki-account-signin:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: -2px;
-}
-.wiki-account-signin {
-  font: var(--wiki-type-category);
-  display: flex;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: var(--aov-radius-control);
-  background: var(--aov-accent);
-  color: var(--aov-on-accent);
-}
-.wiki-account-signin:hover:not(:disabled) {
-  background: var(--aov-accent-strong);
-}
-.wiki-account-signin:disabled {
-  opacity: 0.7;
 }
 .wiki-account-error {
   font: var(--wiki-type-meta);

@@ -3,7 +3,7 @@ import { PublicDateFormatSelect } from "@aov/ui/components/public-date-format-se
 import { PublicCurrencySelect } from "@aov/ui/components/public-currency-select"
 import { PublicTimeZoneSelect } from "@aov/ui/components/public-time-zone-select"
 import { WikiIcon } from "../components/wiki-icon"
-import { useWikiContext, type WikiRegion } from "./wiki-context"
+import { useWikiContext } from "./wiki-context"
 import { isEnglishLocale, localeText, marketName } from "@aov/ui/lib/locale-text"
 
 const FLAGS = new Set(["VN", "US", "TH", "TW", "ID"])
@@ -21,12 +21,9 @@ export function MarketFlag({ code }: { code: string }) {
     <WikiIcon name="globe" size={16} />
   )
 }
-function MarketName({ region, english }: { region: WikiRegion; english: boolean }) {
-  return <>{marketName(region.code, english ? "en-US" : "vi-VN", region.displayName)}</>
-}
 
 /** Each language is named in itself, so a reader finds their own whichever language the page is in. */
-const LANGUAGE_NAMES: Record<string, string> = { "vi-VN": "Tiếng Việt", "en-US": "English" }
+export const LANGUAGE_NAMES: Record<string, string> = { "vi-VN": "Tiếng Việt", "en-US": "English" }
 
 /** The settings rows of the phone's "more" sheet: language, time, date, currency and the game market. */
 export function WikiPreferenceControls() {
@@ -104,75 +101,6 @@ export function WikiPreferenceControls() {
         </button>
       )}
     </div>
-  )
-}
-
-/**
- * The market, language and display sections of the wide header's account panel: markets as rows of 40px (flag, name, a
- * check on the current one, "Unavailable" on one not yet supported), the two languages as a segmented switch, then the
- * display choices.
- */
-export function WikiPreferenceSections({ onMarketChosen }: { onMarketChosen?: () => void }) {
-  const context = useWikiContext()
-  const { region, locale, regions, regionsPending, regionsError, setRegion } = context
-  const t = localeText(locale)
-  const english = isEnglishLocale(locale)
-  return (
-    <>
-      <h2 className="wiki-preference-heading">{t("Thị trường", "Market")}</h2>
-      {regionsPending ? (
-        <p className="wiki-preference-status" role="status">
-          {t("Đang tải…", "Loading…")}
-        </p>
-      ) : regionsError ? (
-        <button className="wiki-preference-retry" type="button" onClick={() => void context.retryRegions()}>
-          {t("Chưa tải được thị trường.", "Markets could not be loaded.")} {t("Thử lại", "Retry")}
-        </button>
-      ) : (
-        <div className="wiki-preference-options">
-          {regions.map((market) => (
-            <button
-              key={market.code}
-              type="button"
-              disabled={!market.available}
-              title={market.unavailableReason ?? undefined}
-              aria-pressed={market.code === region}
-              onClick={() => {
-                setRegion(market.code)
-                onMarketChosen?.()
-              }}
-            >
-              <MarketFlag code={market.code} />
-              <span>
-                <MarketName region={market} english={english} />
-              </span>
-              {market.available ? (
-                market.code === region && <WikiIcon name="check" size={16} />
-              ) : (
-                <small>{t("Chưa hỗ trợ", "Unavailable")}</small>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-      <h2 className="wiki-preference-heading">{t("Ngôn ngữ", "Language")}</h2>
-      <LanguageSwitch />
-      <h2 className="wiki-preference-heading">{t("Hiển thị", "Display")}</h2>
-      <div className="wiki-preference-display">
-        <label>
-          <span>{t("Múi giờ", "Time zone")}</span>
-          <PublicTimeZoneSelect locale={locale} product="wiki" triggerClassName="wiki-preference-select" />
-        </label>
-        <label>
-          <span>{t("Định dạng ngày", "Date format")}</span>
-          <PublicDateFormatSelect locale={locale} product="wiki" triggerClassName="wiki-preference-select" />
-        </label>
-        <label>
-          <span>{t("Tiền tệ", "Currency")}</span>
-          <PublicCurrencySelect locale={locale} product="wiki" triggerClassName="wiki-preference-select" />
-        </label>
-      </div>
-    </>
   )
 }
 

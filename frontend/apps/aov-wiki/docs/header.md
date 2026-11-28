@@ -25,16 +25,18 @@
 - Giữa: ô tìm kiếm chung, cao 36px, rộng tối đa 420px, nằm giữa phần logo và phần tiện ích, hiện ở mọi bề rộng.
 - Phải: một nút tài khoản và cài đặt (`WikiUserMenu`, `src/components/wiki-user-menu.tsx`). Chủ dự án gộp nút thị
   trường, ngôn ngữ với nút tài khoản ngày 29/11/2026: nút tròn có ảnh, chữ cái đầu của tên hoặc hình người khi chưa đăng
-  nhập, cờ thị trường dữ liệu nhỏ ở góc dưới phải. Bảng rộng 320px, canh mép phải với nút: phần tài khoản (xem mục Tài
-  khoản), rồi các phần cài đặt (`WikiPreferenceSections`, `src/context/wiki-preferences.tsx`): tiêu đề nhỏ "Thị trường", mỗi thị trường một
-  hàng cao 40px có cờ và tên, thị trường đang chọn có nền vàng nhạt và dấu ✓, thị trường chưa hỗ trợ mờ đi với chữ "Chưa
-  hỗ trợ" ở bên phải (lý do là tooltip); rồi tiêu đề nhỏ "Ngôn ngữ" và công tắc hai nửa Tiếng Việt | English, nửa đang
-  chọn nổi lên; rồi tiêu đề nhỏ "Hiển thị" với ba hàng múi giờ, định dạng ngày, tiền tệ (nhãn bên trái, ô chọn bên phải).
-  Không có câu giải thích. Thị trường Global của API không được đưa ra; đường dẫn hay lựa chọn cũ `region=GLOBAL` đọc
-  thành Việt Nam. Tab đi qua từng lựa chọn, Escape đóng. Chọn thị trường thì bảng đóng.
+  nhập, cờ thị trường dữ liệu nhỏ ở góc dưới phải. Bảng rộng 340px, canh mép phải với nút, là một danh sách hàng theo
+  kiểu thiết lập trong game (hai ảnh mẫu của chủ dự án): các nhóm có tiêu đề đậm 16px, ngăn bằng đường mảnh; mỗi hàng cao
+  44px có dấu mờ, tên, giá trị đang chọn chữ mờ và mũi tên. Đã đăng nhập thì nhóm đầu là "Tài khoản của tôi" (ảnh và tên,
+  hàng "Cài đặt tài khoản"). Nhóm "Thiết lập" có Ngôn ngữ, Thị trường dữ liệu (cờ làm dấu), Múi giờ, Định dạng ngày, Tiền
+  tệ. Ngôn ngữ và Thị trường mở danh sách lựa chọn ngay trong bảng (nút quay lại kèm tên, mỗi lựa chọn một hàng, dấu ✓ ở
+  lựa chọn đang dùng, thị trường chưa hỗ trợ mờ đi với chữ "Chưa hỗ trợ"); chọn xong bảng về danh sách chính. Ba thiết
+  lập hiển thị giữ danh sách riêng của chúng, giá trị trong hàng là nút mở danh sách. Nhóm cuối là hàng "Đăng nhập" hoặc
+  "Đăng xuất". Thị trường Global của API không được đưa ra; đường dẫn hay lựa chọn cũ `region=GLOBAL` đọc thành Việt
+  Nam. Tab đi qua từng hàng, Escape đóng.
 - Rê chuột lên nút 0,12 giây thì bảng mở (chủ dự án muốn mở khi rê chuột); rời cả nút và bảng 0,26 giây thì bảng đóng,
-  trừ khi một danh sách mở từ bảng (múi giờ, định dạng ngày, tiền tệ) còn đang mở. Bấm nút thì bảng ghim lại, chỉ đóng
-  khi bấm ra ngoài, Escape hoặc sang trang khác; bàn phím và màn hình cảm ứng mở bảng bằng bấm. Mở bằng rê chuột thì tiêu
+  trừ khi một danh sách mở từ bảng (múi giờ, định dạng ngày, tiền tệ) còn đang mở. Bấm nút hoặc bấm bất cứ đâu trong
+  bảng thì bảng ghim lại, chỉ đóng khi bấm ra ngoài, Escape hoặc sang trang khác; bàn phím và màn hình cảm ứng mở bảng bằng bấm. Mở bằng rê chuột thì tiêu
   điểm bàn phím ở yên chỗ cũ; mở bằng bấm thì tiêu điểm vào bảng và về lại nút khi đóng. Bảng cách nút 10px.
 - Ô tìm kiếm và nút tài khoản cùng một kiểu: không viền, bo tròn, nền mờ `--aov-text` 6% (9% khi rê
   chuột). Ô tìm kiếm có viền xám sáng khi đang gõ.
@@ -148,10 +150,9 @@ Wiki, nên chỗ nào dùng class Tailwind thì ghi bo góc bằng token hoặc 
 ## Tài khoản
 
 Thanh rộng dùng `WikiUserMenu` (`src/components/wiki-user-menu.tsx`): nút tròn có ảnh, chữ cái đầu của tên trên nền
-vàng, hoặc hình người khi chưa đăng nhập, cờ thị trường ở góc. Phần tài khoản ở đầu bảng (ảnh hoặc chữ cái, tên hoặc
-"Chưa đăng nhập", một dòng "Một tài khoản cho Wiki và Stream") có một việc: chưa đăng nhập là nút vàng "Đăng nhập"; đã
-đăng nhập là hai hàng 40px "Cài đặt tài khoản" và "Đăng xuất". Thị trường, ngôn ngữ và hiển thị nằm ngay dưới trong cùng
-bảng. Góp ý nằm ở chân
+vàng, hoặc hình người khi chưa đăng nhập, cờ thị trường ở góc. Đã đăng nhập, bảng mở bằng nhóm "Tài khoản của tôi"
+(ảnh hoặc chữ cái và tên, hàng "Cài đặt tài khoản") và kết thúc bằng hàng "Đăng xuất"; chưa đăng nhập thì chỉ có hàng
+"Đăng nhập" ở cuối. Ngôn ngữ, thị trường và hiển thị nằm giữa, trong nhóm "Thiết lập". Góp ý nằm ở chân
 trang và trên từng trang, không đặt trong bảng vì hộp góp ý không mở được từ một bảng đang đóng. Compact dùng
 `PublicAccountSummary` ngay trong menu “⋯”, không mở popup tài khoản lồng nhau. Wiki không có thiết lập giao diện. Ngôn ngữ dùng `WikiContext`, giữ thị trường/bộ lọc hiện tại.
 Đăng nhập qua trang AOV riêng tại máy chủ xác thực, public client `aov-wiki` với Code + PKCE S256.
