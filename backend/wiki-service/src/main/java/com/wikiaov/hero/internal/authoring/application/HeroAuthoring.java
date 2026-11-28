@@ -30,6 +30,7 @@ import com.wikiaov.hero.internal.domain.HeroSection;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
 import com.wikiaov.hero.internal.forms.domain.HeroFormGameplay;
 import com.wikiaov.hero.internal.sections.persistence.HeroSections;
+import com.wikiaov.hero.internal.slug.application.HeroSlugs;
 import com.wikiaov.hero.internal.stats.domain.HeroStatObservations;
 import com.wikiaov.patch.GameplayContext;
 import com.wikiaov.patch.GameplayContexts;
@@ -65,10 +66,12 @@ public class HeroAuthoring {
     private final Clock clock;
     private final IdentifierAliases aliases;
     private final HeroForms forms;
+    private final HeroSlugs slugs;
 
     public HeroAuthoring(PatchDataReviews dataReviews, HeroStore store, HeroSections sections,
             HeroValidation validation, GameplayContexts contexts,
-            CurrentActor actors, AuditLog audit, Clock clock, IdentifierAliases aliases, HeroForms forms) {
+            CurrentActor actors, AuditLog audit, Clock clock, IdentifierAliases aliases, HeroForms forms,
+            HeroSlugs slugs) {
         this.dataReviews = dataReviews;
         this.store = store;
         this.sections = sections;
@@ -79,6 +82,7 @@ public class HeroAuthoring {
         this.clock = clock;
         this.aliases = aliases;
         this.forms = forms;
+        this.slugs = slugs;
     }
 
     @PreAuthorize("hasAuthority('hero:write')")
@@ -325,6 +329,7 @@ public class HeroAuthoring {
 
         record("HERO_PUBLISHED", heroId, draftId, input.expectedVersion(), input.expectedVersion() + 1,
                 input.changeNote());
+        slugs.ensureMissing(List.of(heroId));
 
         return store.revision(heroId, draftId);
     }

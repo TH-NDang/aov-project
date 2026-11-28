@@ -16,6 +16,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Skins;
 import com.wikiaov.hero.internal.domain.HeroImages;
 import com.wikiaov.hero.internal.domain.HeroSection;
 import com.wikiaov.hero.internal.sections.persistence.HeroSections;
+import com.wikiaov.hero.internal.slug.application.HeroSlugs;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.CatalogAggregates;
@@ -41,9 +42,11 @@ public class SkinImagePublications {
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
+    private final HeroSlugs slugs;
 
     public SkinImagePublications(HeroStore store, HeroSections sections, HeroQueries queries,
-            GameplayContexts contexts, HeroValidation validation, CurrentActor actors, AuditLog audit, Clock clock) {
+            GameplayContexts contexts, HeroValidation validation, CurrentActor actors, AuditLog audit, Clock clock,
+            HeroSlugs slugs) {
         this.store = store;
         this.sections = sections;
         this.queries = queries;
@@ -52,6 +55,7 @@ public class SkinImagePublications {
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
+        this.slugs = slugs;
     }
 
     @PreAuthorize("hasAuthority('hero:write') and hasAuthority('hero:publish')")
@@ -98,6 +102,7 @@ public class SkinImagePublications {
                 revision.getId(), null,
                 1L, input.changeNote(),
                 Map.of("sourceRevisionId", source.id(), "imageSourceRevisionId", imageSource.id())));
+        slugs.ensureMissing(List.of(heroId));
 
         return store.revision(heroId, revision.getId());
     }

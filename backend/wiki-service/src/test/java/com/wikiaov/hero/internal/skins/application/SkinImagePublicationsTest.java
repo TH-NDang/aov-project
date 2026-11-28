@@ -32,6 +32,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.SkinTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.Skins;
 import com.wikiaov.hero.internal.domain.HeroSection;
 import com.wikiaov.hero.internal.sections.persistence.HeroSections;
+import com.wikiaov.hero.internal.slug.application.HeroSlugs;
 import com.wikiaov.patch.GameplayContext;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.platform.ApiException;
@@ -67,7 +68,7 @@ class SkinImagePublicationsTest {
     private final HeroRevisionView draft = revision(RevisionState.DRAFT, 9, null);
     private final AtomicReference<HeroRevision> inserted = new AtomicReference<>();
     private final SkinImagePublications publications = new SkinImagePublications(store, sections, queries, contexts,
-            validation, actors, audit, Clock.fixed(now, ZoneOffset.UTC));
+            validation, actors, audit, Clock.fixed(now, ZoneOffset.UTC), mock(HeroSlugs.class));
 
     @BeforeEach
     void prepareCurrentHero() {
