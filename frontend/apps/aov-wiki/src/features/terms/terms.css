@@ -110,9 +110,10 @@
   min-width: 0;
   color: var(--aov-text-soft);
 }
-/* Where the items of today's shop that give the stat are listed. */
+/* Where the items of today's shop that give the stat are listed, on a line of its own under the explanation. */
 .wiki-term-items {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 6px;
   margin-top: 10px;
