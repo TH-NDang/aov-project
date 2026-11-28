@@ -108,6 +108,18 @@ class HeroSlugsIntegrationTest {
     }
 
     @Test
+    void aHeroTakesASlugEqualToItsOwnLegacyCodeButAnotherHeroDoesNot() throws Exception {
+        var draft = heroes.draft("wukong", "Ngộ Không");
+        jdbc.sql("INSERT INTO hero.hero_code_alias (legacy_code, hero_id) VALUES ('ngo-khong', ?)")
+                .param(heroId(draft)).update();
+        heroes.publish(draft);
+        UUID sun = heroes.published("sun", "Ngô Không");
+
+        assertThat(slugRows(heroId(draft))).contains(List.of("vi-VN", "ngo-khong", true));
+        assertThat(slugRows(sun)).contains(List.of("vi-VN", "ngo-khong-2", true));
+    }
+
+    @Test
     void aStoredSlugIsNeverDeletedOrRewrittenAndOnlyItsRetirementChanges() throws Exception {
         UUID wukong = heroes.published("wukong", "Ngộ Không");
         UUID airi = heroes.published("airi", "Airi");
