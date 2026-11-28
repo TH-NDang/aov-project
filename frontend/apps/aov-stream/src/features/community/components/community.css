@@ -909,6 +909,12 @@
 }
 
 /* ---------- Home feed: the filters, then the posts, straight on the page ---------- */
+/* As wide as a post, in the middle of its column, so a wide screen keeps the feed together. */
+.cp-home-feed {
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+}
 .cp-feed-header {
   padding: 8px 0;
   border-bottom: 1px solid var(--hub-border);

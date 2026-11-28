@@ -1,6 +1,7 @@
 /*
  * Posts, read from the top: who wrote it and when (post-head.css), the headline, the words, then the video or the
- * pictures. Each post takes the width of its list; a line parts it from the next.
+ * pictures. A post is at most 600px wide, so a picture or a video never fills a wide screen and the like and comment
+ * buttons end where the picture ends; a line parts it from the next.
  */
 .ps-list {
   display: flex;
@@ -9,6 +10,8 @@
 }
 .ps-post {
   display: grid;
+  width: 100%;
+  max-width: 600px;
   min-width: 0;
   gap: 14px;
   padding: 22px 0;

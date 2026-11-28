@@ -68,7 +68,7 @@ export function CommunityHome() {
         )}
       />
       <div className="cp-container">
-        <section>
+        <section className="cp-home-feed">
           <div className="cp-feed-header">
             <div className="hub-pills" data-padded="" role="group" aria-label={text("Lọc bảng tin", "Filter the feed")}>
               {filters.map((filter) => (
