@@ -39,14 +39,13 @@
   width: 100%;
 }
 
-/* ---------- The words ---------- */
+/* ---------- The words: a 16px headline over 14px words, the same on a phone and a computer ---------- */
 .ps-title {
   margin: 0;
   color: var(--hub-text);
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 27px;
-  letter-spacing: -0.012em;
+  line-height: 22px;
   text-wrap: pretty;
 }
 .ps-title + .ps-body {
@@ -55,8 +54,8 @@
 .ps-body {
   max-width: 68ch;
   margin: 0;
-  font-size: 15px;
-  line-height: 25px;
+  font-size: 14px;
+  line-height: 21px;
 }
 .ps-body[data-folded] {
   display: -webkit-box;
@@ -67,15 +66,15 @@
 .ps-fold {
   margin-top: -8px;
   padding: 4px 0;
+  font-size: 13px;
 }
-/* A short message with nothing else is said out loud. */
+/* A short message with nothing else is said a step louder. */
 .ps-post[data-form="statement"] .ps-body {
-  max-width: 34ch;
+  max-width: 40ch;
   color: var(--hub-text);
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 31px;
-  letter-spacing: -0.012em;
+  line-height: 23px;
   text-wrap: pretty;
 }
 /* News on the stage of the page it is about: its picture to the edges, then the headline and the words. */
@@ -87,14 +86,13 @@
   display: grid;
   min-width: 0;
   justify-items: start;
-  gap: 12px;
-  padding: 26px 28px 28px;
+  gap: 10px;
+  padding: 20px 22px 22px;
 }
 .ps-news .ps-title {
   color: #fff;
-  font-size: 26px;
-  line-height: 33px;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  line-height: 24px;
   text-wrap: balance;
 }
 .ps-news .ps-body {
@@ -163,19 +161,7 @@
 }
 
 @media (max-width: 899.98px) {
-  .ps-title {
-    font-size: 18px;
-    line-height: 25px;
-  }
-  .ps-post[data-form="statement"] .ps-body {
-    font-size: 19px;
-    line-height: 27px;
-  }
   .ps-news-words {
-    padding: 20px 18px 22px;
-  }
-  .ps-news .ps-title {
-    font-size: 21px;
-    line-height: 28px;
+    padding: 16px 16px 18px;
   }
 }
