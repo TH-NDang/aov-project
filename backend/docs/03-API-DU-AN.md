@@ -3969,11 +3969,19 @@ GET `/slugs`
   - `slugs`: slug hiện tại theo locale, chỉ các locale đã có. Locale không có thì client dùng `code`.
   - `retired`: slug cũ theo locale, cũ trước. Chúng vẫn dẫn về mục.
   - `aliases`: định danh khác vẫn phân giải, theo thứ tự chữ. Hiện chỉ có mã cũ của tướng (`hero.hero_code_alias`).
-- Chỉ có mục công khai: tướng có revision `PUBLISHED` và không phải dạng (trang dạng dùng slug của tướng chứa dạng và
-  `form_key`); mục kho và chế độ chơi có revision `PUBLISHED`; thuật ngữ `kind = term` mà trang Thuật ngữ liệt kê
-  (`inGlossary` khác `false`). Mục chưa có slug nào vẫn có mặt.
+- Chỉ có mục công khai:
+  - Tướng không phải dạng (trang dạng dùng slug của tướng chứa dạng và `form_key`) và mục kho mà người đọc thấy được
+    một revision `PUBLISHED`: revision của patch mà một khu vực đang mở của ruleset đã tới, hoặc revision không có
+    patch (mục kho: chỉ baseline, như đọc danh mục hiện tại).
+  - Mục chỉ có revision của patch mà lịch phát hành còn chờ thì chưa có mặt. Slug của nó đã được giữ từ lúc xuất bản,
+    và nó có mặt khi lịch phát hành tới hạn.
+  - Chế độ chơi có revision `PUBLISHED`; thuật ngữ `kind = term` mà trang Thuật ngữ liệt kê (`inGlossary` khác
+    `false`).
+  - Mục chưa có slug nào vẫn có mặt.
 - Cache: chính sách public của mục 51 (ETag, `max-age=60`, 304 khi `If-None-Match` khớp). Redis giữ câu trả lời trong
-  vùng `PUBLIC_CATALOGS`. Mỗi lần ghi slug có audit `PUBLIC_SLUG`, làm tăng epoch, nên lần đọc sau thấy ngay.
+  vùng `PUBLIC_CATALOGS`. Mỗi lần ghi slug có audit `PUBLIC_SLUG`, làm tăng epoch, nên lần đọc sau thấy ngay. Khóa
+  cache gồm patch đang hiệu lực ở mọi khu vực mở, nên khi một lịch phát hành tới hạn, lần đọc kế tiếp đọc lại ngay,
+  không chờ TTL.
 
 ```json
 {
@@ -4012,6 +4020,10 @@ PUT `<đường dẫn>/{locale}`
 - Body `{slug}`, `slug` bắt buộc. Có hiệu lực ngay, không qua nháp. Trả cùng dạng như GET.
 - Thứ tự kiểm tra: locale, dạng của slug, khóa mục (tướng, mục kho, chế độ: dòng identity `FOR UPDATE`; thuật ngữ: dòng
   cấu hình tham chiếu), mục có được đặt slug không, slug đã bị chiếm chưa.
+- Mỗi lần đổi chạy trong transaction riêng. Lần tạo slug không khóa mục, nên nó hay một lần đổi khác có thể commit một
+  dòng trùng sau bước kiểm tra. Khi lần ghi chạm ràng buộc unique, service chạy lại một lần trong transaction mới. Lần
+  chạy lại thấy dòng đó: trả `*_SLUG_TAKEN` có `takenBy`, hoặc coi slug mà lần tạo vừa giao cho chính mục là slug hiện
+  tại và cho nó thôi dùng như mọi slug hiện tại.
 - Kết quả:
   - Slug đang là slug hiện tại: không đổi gì, không ghi audit.
   - Slug cũ của chính mục: dùng lại slug đó, slug hiện tại thôi dùng.
@@ -4027,7 +4039,7 @@ PUT `<đường dẫn>/{locale}`
 | 400 | `INVALID_REQUEST` | Thiếu `slug`, `slug` là `null` hoặc body có field lạ |
 | 400 | `HERO_SLUG_INVALID`, `ITEM_SLUG_INVALID`, `ARCANA_SLUG_INVALID`, `SPELL_SLUG_INVALID`, `ENCHANTMENT_SLUG_INVALID`, `GAME_MODE_SLUG_INVALID`, `REFERENCE_SLUG_INVALID` | Slug rỗng, sai dạng `^[a-z0-9]+(-[a-z0-9]+)*$`, dài quá 120 ký tự hoặc giống UUID. `context.violation`: `INVALID`, `TOO_LONG` hoặc `UUID_SHAPED` |
 | 404 | `*_NOT_FOUND` như GET | Không có mục |
-| 409 | `HERO_SLUG_TAKEN`, `ITEM_SLUG_TAKEN`, `ARCANA_SLUG_TAKEN`, `SPELL_SLUG_TAKEN`, `ENCHANTMENT_SLUG_TAKEN`, `GAME_MODE_SLUG_TAKEN`, `REFERENCE_SLUG_TAKEN` | Mục khác cùng loại giữ slug đó trong cùng ngôn ngữ, hiện tại hay đã thôi dùng; hoặc slug là mã của mục khác cùng loại (tướng: cả mã cũ; thuật ngữ: `reference_key` của thuật ngữ khác). `context`: `locale`, `slug`, `takenBy` (mã hoặc `reference_key` của mục kia; không có khi chỉ ràng buộc unique phát hiện lúc ghi) |
+| 409 | `HERO_SLUG_TAKEN`, `ITEM_SLUG_TAKEN`, `ARCANA_SLUG_TAKEN`, `SPELL_SLUG_TAKEN`, `ENCHANTMENT_SLUG_TAKEN`, `GAME_MODE_SLUG_TAKEN`, `REFERENCE_SLUG_TAKEN` | Mục khác cùng loại giữ slug đó trong cùng ngôn ngữ, hiện tại hay đã thôi dùng; hoặc slug là mã của mục khác cùng loại (tướng: cả mã cũ; thuật ngữ: `reference_key` của thuật ngữ khác). `context`: `locale`, `slug`, `takenBy` (mã hoặc `reference_key` của mục kia; không có khi lần chạy lại cũng chạm ràng buộc unique) |
 | 422 | `HERO_INVALID_CONTENT`, `ITEM_INVALID_CONTENT`, `ARCANA_INVALID_CONTENT`, `SPELL_INVALID_CONTENT`, `ENCHANTMENT_INVALID_CONTENT`, `GAME_MODE_INVALID_CONTENT` | Locale ngoài `vi-VN`, `en-US`; mục chưa xuất bản; tướng là một dạng |
 | 422 | `REFERENCE_INVALID_LOCALE` | Thuật ngữ, locale ngoài `vi-VN`, `en-US` |
 | 422 | `REFERENCE_INVALID_SETTINGS` | Thuật ngữ mà trang Thuật ngữ không liệt kê (`inGlossary: false`) |
@@ -4037,10 +4049,27 @@ PUT `<đường dẫn>/{locale}`
   `src/main/resources/contracts/hero-authoring.openapi.json` (`heroSlugs`, `setHeroSlug`; schema `HeroSlugs`,
   `HeroSlugLocale`, `HeroSlugRetired`, `SetHeroSlug`).
 
+### Mã mới không trùng slug
+
+Mã luôn dẫn tới mục ở mọi ngôn ngữ, nên mã mới không được là slug mà mục khác cùng loại đang giữ, hiện tại hay đã thôi
+dùng, ở bất kỳ ngôn ngữ nào. Hai loại khác nhau vẫn có thể có mã trùng slug của nhau.
+
+| Tạo | Status | Mã |
+|---|---|---|
+| Tướng (`POST /admin/heroes`; mã đã đổi theo `CharacterCodes`) | 409 | `HERO_CODE_EXISTS` |
+| Trang bị, bảng ngọc, phụ trợ, phù hiệu | 409 | `ITEM_CONFLICT`, `ARCANA_CONFLICT`, `SPELL_CONFLICT`, `ENCHANTMENT_CONFLICT` |
+| Chế độ chơi | 409 | `GAME_MODE_CODE_TAKEN` |
+| Thuật ngữ: `PUT /admin/reference-settings` thêm mục `kind = term` mà cấu hình chưa có | 422 | `REFERENCE_INVALID_SETTINGS`, `context.referenceKey` (khóa mới), `context.takenBy` (`reference_key` của thuật ngữ giữ slug) |
+
+Thuật ngữ được thêm lại vào cấu hình giữ slug của chính nó. Khóa mà cấu hình đã có không bị kiểm tra lại, nên lưu
+cấu hình không hỏng vì một mục có sẵn.
+
 ### Slug do service tạo
 
 Slug ban đầu không đi qua API (quy tắc ở ADR-039). Service tạo slug còn thiếu khi khởi động và trong transaction xuất
-bản (tướng, ảnh trang phục, bốn module kho, chế độ chơi) hoặc lưu cấu hình tham chiếu (thuật ngữ). Mỗi lần tạo có thêm
+bản (tướng, ảnh trang phục, bốn module kho, chế độ chơi) hoặc lưu cấu hình tham chiếu (thuật ngữ). Mục chỉ có revision
+của patch mà lịch phát hành còn chờ cũng được tạo slug ngay, từ tên nó được xuất bản; mục đã công khai chỉ lấy tên từ
+revision người đọc thấy được. Mỗi lần tạo có thêm
 dòng ghi một audit: `HERO_SLUGS_FILLED`, `ITEM_SLUGS_FILLED`, `ARCANA_SLUGS_FILLED`, `SPELL_SLUGS_FILLED`,
 `ENCHANTMENT_SLUGS_FILLED`, `GAME_MODE_SLUGS_FILLED`, `REFERENCE_SLUGS_FILLED`. Actor là service
 `urn:wikiaov:system` / `public-slugs`, aggregate `PUBLIC_SLUG`, id `00000000-0000-0000-0000-000000000000`, metadata

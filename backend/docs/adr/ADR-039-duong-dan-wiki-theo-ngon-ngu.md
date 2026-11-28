@@ -106,8 +106,8 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
 
 | Loại | `vi-VN` | `en-US` |
 |---|---|---|
-| Tướng (không phải dạng) | Tên `vi-VN` bỏ dấu của hồ sơ đã xuất bản mới nhất có bản dịch `vi-VN` (publication sequence cao nhất, mọi ruleset); không có thì mã | Mã, tức tên quốc tế (ADR-010) |
-| Trang bị, bảng ngọc, phụ trợ, phù hiệu | Mã; mã sai quy tắc slug thì tên `vi-VN` bỏ dấu | Tên `en-US` bỏ dấu của revision đã xuất bản mới nhất (phụ trợ: bản dịch có `target_key = ''`); không có thì tên `en-US` mà cấu hình tham chiếu đặt cho mục (V088, ví dụ Cấp cứu → "Heal"), đọc qua `terminology.CatalogNameOverlays`; không có thì chưa có slug |
+| Tướng (không phải dạng) | Tên `vi-VN` bỏ dấu của hồ sơ đã xuất bản mới nhất có bản dịch `vi-VN` (publication sequence cao nhất, mọi ruleset; tướng đã công khai: chỉ revision người đọc thấy được); không có thì mã | Mã, tức tên quốc tế (ADR-010) |
+| Trang bị, bảng ngọc, phụ trợ, phù hiệu | Mã; mã sai quy tắc slug thì tên `vi-VN` bỏ dấu | Tên `en-US` bỏ dấu của revision đã xuất bản mới nhất (phụ trợ: bản dịch có `target_key = ''`; mục đã công khai: chỉ revision người đọc thấy được); không có thì tên `en-US` mà cấu hình tham chiếu đặt cho mục (V088, ví dụ Cấp cứu → "Heal"), đọc qua `terminology.CatalogNameOverlays`; không có thì chưa có slug |
 | Thuật ngữ | `reference_key` khi đúng quy tắc slug; không thì tên `vi-VN` bỏ dấu | Tên `en-US` bỏ dấu; không có thì chưa có slug |
 | Chế độ chơi | Mã | Chưa có slug: chế độ chưa có nội dung tiếng Anh |
 
@@ -116,8 +116,14 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
 - Trùng: ứng viên đã bị chiếm khi mục khác cùng loại giữ slug đó trong cùng ngôn ngữ (hiện tại hay đã thôi dùng), hoặc
   khi đó là mã của mục khác (tướng: cả mã cũ; thuật ngữ: `reference_key`). Khi đó thử `-2`, `-3`, … Mục luôn lấy được
   mã và mã cũ của chính nó. Mục tạo trước giữ slug không có số; thuật ngữ theo thứ tự biên tập.
-- Mục công khai: tướng, mục kho và chế độ chơi có ít nhất một revision `PUBLISHED`; thuật ngữ `kind = 'term'` có
+- Mục có slug: tướng, mục kho và chế độ chơi có ít nhất một revision `PUBLISHED`; thuật ngữ `kind = 'term'` có
   `in_glossary = true`. Dạng tướng không có slug.
+- Mục công khai, có mặt trong `/slugs`: thuật ngữ và chế độ chơi như trên; tướng và mục kho khi người đọc thấy được
+  một revision `PUBLISHED` của chúng (ADR-016): revision của patch mà một khu vực đang mở của ruleset đã tới, hoặc
+  revision không có patch (mục kho: chỉ baseline). Mục chỉ có revision của patch mà lịch phát hành còn chờ được tạo
+  slug ngay khi xuất bản, từ tên nó được xuất bản, nên slug đã sẵn khi lịch phát hành tới hạn; tới lúc đó nó mới có
+  mặt trong `/slugs`. Mục đã công khai chỉ lấy tên từ revision người đọc thấy được, nên tên của patch chưa phát hành
+  không lọt ra sớm. Mục kho đã bị gỡ (`REMOVED`) vẫn có mặt: nó đã công khai, và slug của nó phải tiếp tục dẫn về.
 - Thời điểm tạo:
   - Khi khởi động, sau Flyway: mỗi module nghe `ApplicationReadyEvent` (`*SlugStartupFill`) và gọi
     `ensureMissingForAll()` trong transaction riêng. Ghi một dòng INFO với số slug đã tạo. Lỗi chỉ ghi WARN, không dừng
@@ -140,6 +146,11 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
   slug hiện tại thôi dùng rồi thêm slug mới, hoặc dùng lại một slug cũ của chính mục.
 - `code` vẫn là định danh nội bộ, bất biến, và luôn là bí danh ở mọi ngôn ngữ. Mã cũ của tướng
   (`hero.hero_code_alias`) và UUID cũng vậy.
+- Vì thế mã mới không được là slug mà mục khác cùng loại giữ, hiện tại hay đã thôi dùng, ở bất kỳ ngôn ngữ nào. Tạo mục
+  bị từ chối bằng lỗi trùng mã sẵn có của module (`HERO_CODE_EXISTS`, `ITEM_CONFLICT`, `ARCANA_CONFLICT`,
+  `SPELL_CONFLICT`, `ENCHANTMENT_CONFLICT`, `GAME_MODE_CODE_TAKEN`). Lưu cấu hình tham chiếu thêm thuật ngữ có
+  `reference_key` là slug của thuật ngữ khác bị từ chối bằng `REFERENCE_INVALID_SETTINGS` (`context.referenceKey`,
+  `context.takenBy`); thuật ngữ được thêm lại giữ slug của chính nó, và khóa cấu hình đã có không bị kiểm tra lại.
 - Bản nháp không bao giờ có slug. `/slugs` chỉ có mục công khai, nên tên nháp không lọt ra ngoài. API quản trị
   từ chối đặt slug cho mục chưa xuất bản.
 
@@ -147,13 +158,17 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
 
 - `GET /api/wiki/v1/slugs` (module `query`): mọi mục công khai, mỗi mục có `kind`, `id`, `code`, `slugs` (slug hiện tại
   theo ngôn ngữ), `retired` (slug cũ theo ngôn ngữ, cũ trước), `aliases` (mã cũ của tướng). Sắp theo loại rồi mã. Có
-  ETag và cache read model theo epoch. Client tải một lần để dựng và phân giải đường dẫn.
+  ETag và cache read model theo epoch; khóa cache gồm patch đang hiệu lực ở mọi khu vực mở, nên lịch phát hành tới hạn
+  được đọc lại ngay. Client tải một lần để dựng và phân giải đường dẫn.
 - Admin đọc và đổi slug qua `GET .../slugs` và `PUT .../slugs/{locale}` dưới `/admin/heroes/{heroId}`,
   `/admin/items/{id}`, `/admin/arcana/{id}`, `/admin/spells/{id}`, `/admin/enchantments/{id}`, `/admin/game-modes/{id}`,
   `/admin/reference-terms/{referenceKey}`.
 - Đọc cần `catalog:read`. Đổi cần quyền xuất bản của module: `hero:publish`, `item:publish`, `arcana:publish`,
   `spell:publish`, `enchantment:publish`, `gamemode:publish`. Thuật ngữ cần `hero:write`, như khi lưu cấu hình tham
   chiếu.
+- Một lần đổi chạy trong transaction riêng. Lần tạo slug không khóa mục, nên khi lần ghi chạm ràng buộc unique vì một
+  dòng vừa commit, service chạy lại một lần: lần đó thấy dòng mới, nên trả `*_SLUG_TAKEN` có `takenBy` hoặc cho slug
+  lần tạo vừa giao cho chính mục thôi dùng. Chỉ khi lần chạy lại cũng chạm ràng buộc thì lỗi không có `takenBy`.
 - Mỗi lần ghi slug (một lần đổi trong Admin, hoặc một lần tạo có thêm dòng) ghi một audit với aggregate
   `CatalogAggregates.PUBLIC_SLUG`. Loại này nằm trong `CatalogAggregates.CACHED`, nên epoch cache tăng và `/slugs` mới
   ngay.
@@ -203,13 +218,17 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
 ## Kiểm chứng
 
 - Unit test, không cần Docker: `CatalogSlugsTest` (bỏ dấu các tên ví dụ, tên Thái và Trung không có slug, cắt độ dài,
-  hậu tố), `PublicSlugsTest`, `ItemSlugsTest`, `TermSlugsTest`, `SlugIndexQueriesTest`.
+  hậu tố), `PublicSlugsTest`, `ItemSlugsTest` (cả mục chỉ có patch chưa phát hành và lần chạy lại sau khi chạm ràng
+  buộc unique), `TermSlugsTest`, `SlugIndexQueriesTest`, `ReachedPatchesTest`, `SlugStartupFillsTest` (mọi listener
+  khởi động), `SkinImagePublicationsTest`.
 - Integration test với Testcontainers PostgreSQL, cần Docker và chạy trong CI: `HeroSlugsIntegrationTest`,
   `WarehouseSlugsIntegrationTest`, `GameModeSlugsIntegrationTest`, `TermSlugsIntegrationTest`,
   `SlugIndexIntegrationTest`. Chúng kiểm tra: tạo slug khi xuất bản và khi khởi động, chạy lại không đổi gì; nháp và
   dạng không có slug; tên `en-US` chép từ tiếng Việt không cho slug; tên của cấu hình tham chiếu cho slug `en-US`; hậu
   tố khi trùng; tướng lấy được mã cũ của chính nó; trigger chặn xóa và sửa slug; đổi, dùng lại, slug bị chiếm, slug sai
-  quy tắc; `/slugs` có ETag và thấy slug mới ngay sau khi đổi.
+  quy tắc; `/slugs` có ETag và thấy slug mới ngay sau khi đổi; mục chỉ có patch chưa phát hành có slug nhưng chỉ vào
+  `/slugs` khi lịch phát hành tới hạn; mã hay khóa thuật ngữ mới trùng slug của mục khác bị từ chối; mọi loại mục kho
+  được xuất bản và đổi slug.
 
 ## Cập nhật đặc tả
 

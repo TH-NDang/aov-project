@@ -181,7 +181,8 @@ khác của V093 (kho trang bị, thuật ngữ, chế độ chơi; xem các ph�
   của chính tướng) đều được.
 - Dạng (`hero.hero_form`) không có dòng: trang dạng dùng slug của tướng chứa dạng và `form_key`. Application kiểm tra
   việc này, database không ràng buộc.
-- Slug không trùng mã hay mã cũ (`hero.hero_code_alias`) của tướng khác; application kiểm tra, vì đó là bảng khác.
+- Slug không trùng mã hay mã cũ (`hero.hero_code_alias`) của tướng khác, và mã của tướng mới không trùng slug đã lưu
+  của tướng khác; application kiểm tra, vì đó là bảng khác.
 - V093 không điền dữ liệu, vì bỏ dấu tiếng Việt cần Java (database không có `unaccent`), và tăng
   `platform.catalog_cache_epoch`. Service tạo slug còn thiếu khi khởi động và sau mỗi lần xuất bản; quy tắc ở ADR-039.
 
@@ -1919,9 +1920,10 @@ schema của module, cùng cột và ràng buộc như `hero.hero_slug` (mục 4
 - Trigger `trg_<bảng>_guard` (`<schema>.guard_<bảng>()`): chặn DELETE và chặn UPDATE đổi cột khác ngoài `retired_at`,
   `version`.
 - Slug là duy nhất trong một loại: một trang bị và một phụ trợ có thể cùng slug. Application kiểm tra thêm rằng slug
-  không trùng mã của mục khác cùng loại.
-- Chỉ những mục có revision `PUBLISHED` mới có slug. Tên `en-US` lấy từ `<module>_translation` của revision đã
-  xuất bản mới nhất (phụ trợ: `target_key = ''`), không thì từ cấu hình tham chiếu; slug tạo xong không đổi theo tên.
+  không trùng mã của mục khác cùng loại, và mã của mục mới không trùng slug đã lưu của mục khác cùng loại.
+- Chỉ những mục có revision `PUBLISHED` mới có slug, kể cả revision của patch mà lịch phát hành còn chờ. Tên `en-US`
+  lấy từ `<module>_translation` của revision đã xuất bản mới nhất (phụ trợ: `target_key = ''`; mục đã công khai: chỉ
+  revision người đọc thấy được), không thì từ cấu hình tham chiếu; slug tạo xong không đổi theo tên.
 
 ### Dữ liệu nền Kho trang bị chưa rõ patch (V034)
 
