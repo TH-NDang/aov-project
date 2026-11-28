@@ -67,6 +67,26 @@
   font-size: 14px;
   font-weight: 700;
 }
+/* On a phone's post page: follow as a round mark, filled while the reader does not follow yet. */
+.ps-head-follow-mark {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hub-accent-strong);
+  color: var(--aov-on-accent);
+}
+.ps-head-follow-mark[aria-pressed="true"] {
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}
+.ps-head-follow-mark:disabled {
+  opacity: 0.6;
+}
 .ps-head-follow:hover {
   background: var(--hub-accent-soft);
 }

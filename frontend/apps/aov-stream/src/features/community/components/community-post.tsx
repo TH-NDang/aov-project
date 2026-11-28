@@ -170,7 +170,14 @@ export function PostCard({
         })
       }
     >
-      <PostHead post={post} page={page} onPage={onPage} following={following} menu={!opens && !detail && menu} />
+      <PostHead
+        post={post}
+        page={page}
+        onPage={onPage}
+        following={following}
+        menu={!opens && !detail && menu}
+        detail={!!detail}
+      />
       <div className="ps-main">
         {!published && (
           <span className="cp-badge" data-status={post.status}>

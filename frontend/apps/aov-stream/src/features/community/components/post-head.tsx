@@ -11,7 +11,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { profileKindEnglish, regionKey, regionName, TimeAgo } from "../../../components/community-ui"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
-import { useFollowPage } from "../../../lib/community-queries"
+import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
 import { AuthorMark } from "./post-comments"
 import "./post-head.css"
@@ -21,7 +21,9 @@ import "./post-head.css"
  * a page shows as themselves, with the page after the name where the list holds posts of several pages (`onPage` is
  * false); their mark and name open their member page unless they hide it. `page` is missing while the list still reads it. `following` is null for signed-out readers, whose "Follow"
  * asks them to sign in first; a page's own list has the follow button in the page's head, so its posts have none. `menu` holds the post's other actions, at the end of the line. A page that names its country shows
- * the flag and the country where its kind would be, so a reader sees at once which region a post comes from.
+ * the flag and the country where its kind would be, so a reader sees at once which region a post comes from. On a
+ * phone's post page (`detail`) the page's head is out of sight, so a round follow button ends the line instead, also on
+ * the page's own list: a plus to follow, a tick once followed, which a press takes back.
  */
 export function PostHead({
   post,
@@ -29,16 +31,20 @@ export function PostHead({
   onPage,
   following,
   menu,
+  detail = false,
 }: {
   post: CommunityPost
   page?: PageCard
   onPage: boolean
   following: Set<string> | null
   menu?: ReactNode
+  detail?: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const follow = useFollowPage()
   const signedIn = useSignedInAction()
+  // A page's own list passes no follows, so its post page reads them here.
+  const followed = useFollowedIds()
   // The feed's page card carries no country; the page's profile, shared with the page itself, does.
   const profile = useQuery({
     queryKey: communityKeys.publicPage(page?.id ?? ""),
@@ -109,7 +115,19 @@ export function PostHead({
           )}
         </span>
       </div>
-      {byPage && !onPage && !following?.has(page.id) && (
+      {byPage && detail && (
+        <FollowMark
+          name={page.name}
+          following={!!(following ?? followed)?.has(page.id)}
+          busy={follow.isPending}
+          onToggle={(next) =>
+            signedIn(text(`Đăng nhập để theo dõi ${page.name}.`, `Sign in to follow ${page.name}.`), () =>
+              follow.mutate({ pageId: page.id, following: next }),
+            )
+          }
+        />
+      )}
+      {byPage && !detail && !onPage && !following?.has(page.id) && (
         <button
           type="button"
           className="ps-head-follow"
@@ -126,5 +144,37 @@ export function PostHead({
       )}
       {menu}
     </header>
+  )
+}
+
+/** Follow as a round mark: a plus while the reader does not follow the page, a tick once they do. */
+function FollowMark({
+  name,
+  following,
+  busy,
+  onToggle,
+}: {
+  name: string
+  following: boolean
+  busy: boolean
+  onToggle: (next: boolean) => void
+}) {
+  const { text } = useStreamLocale()
+  return (
+    <button
+      type="button"
+      className="ps-head-follow-mark"
+      aria-pressed={following}
+      aria-label={
+        following
+          ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
+          : text(`Theo dõi ${name}`, `Follow ${name}`)
+      }
+      title={following ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}
+      disabled={busy}
+      onClick={() => onToggle(!following)}
+    >
+      <StreamIcon name={following ? "check" : "plus"} size={20} />
+    </button>
   )
 }
