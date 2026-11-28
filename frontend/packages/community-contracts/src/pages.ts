@@ -152,6 +152,8 @@ export type CommunityPost = {
   imageUrls?: string[]
   /** Only page posts are pinned, one per page. */
   pinned?: boolean
+  /** The writer's member page; null for a post that speaks for the page or a writer who hides their page. */
+  authorId?: string | null
 }
 export type PostKind = "TEXT" | "NEWS" | "VIDEO"
 export const postKindLabels: Record<PostKind, string> = { TEXT: "Bài viết", NEWS: "Tin tức", VIDEO: "Video" }
@@ -180,7 +182,13 @@ export type CommunityComment = {
   likes?: number
   /** Always false in the anonymous public list. */
   liked?: boolean
+  /** The writer's member page; null for a comment that speaks for the page or a writer who hides their page. */
+  authorId?: string | null
 }
+/** A member page: the name the account wrote under last, since when, and how much of its writing is on show. */
+export type CommunityMember = { id: string; name: string; activeSince: string; posts: number; comments: number }
+/** The reader's own member page; `id` is null until they write as themselves or choose whether to hide it. */
+export type MemberSettings = { id: string | null; hidden: boolean }
 /** What a notification tells its reader; the app words it in the reader's language. See spec 04, notifications. */
 export type NotificationKind =
   | "PAGE_POST_PUBLISHED"
