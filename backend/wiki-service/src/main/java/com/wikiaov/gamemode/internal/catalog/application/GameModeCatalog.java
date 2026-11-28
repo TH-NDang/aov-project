@@ -24,6 +24,7 @@ import com.wikiaov.gamemode.internal.domain.GameModeContent;
 import com.wikiaov.gamemode.internal.domain.RevisionRecord;
 import com.wikiaov.gamemode.internal.guide.persistence.AutoChessRevisionRepository;
 import com.wikiaov.gamemode.internal.mapguide.persistence.MapGuideRevisionRepository;
+import com.wikiaov.gamemode.internal.slug.application.GameModeSlugs;
 import com.wikiaov.media.MediaSemanticType;
 import com.wikiaov.media.MediaUsage;
 import com.wikiaov.media.MediaUsageScope;
@@ -63,15 +64,18 @@ public class GameModeCatalog {
 
     private final RevisionWorkflow workflow;
 
+    private final GameModeSlugs slugs;
+
     public GameModeCatalog(GameModeRepository modes, GameModeRevisionRepository revisions,
             AutoChessRevisionRepository guideRevisions, MapGuideRevisionRepository mapRevisions, GameModeImages images,
-            RevisionWorkflow workflow) {
+            RevisionWorkflow workflow, GameModeSlugs slugs) {
         this.modes = modes;
         this.revisions = revisions;
         this.guideRevisions = guideRevisions;
         this.mapRevisions = mapRevisions;
         this.images = images;
         this.workflow = workflow;
+        this.slugs = slugs;
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
@@ -205,6 +209,7 @@ public class GameModeCatalog {
         workflow.publish(draft, input.changeNote());
         revisions.saveAndFlush(draft);
         workflow.record("GAME_MODE_PUBLISHED", AGGREGATE, id, draft, before, input.changeNote());
+        slugs.ensureMissing(List.of(id));
 
         return adminView(mode, draft);
     }
