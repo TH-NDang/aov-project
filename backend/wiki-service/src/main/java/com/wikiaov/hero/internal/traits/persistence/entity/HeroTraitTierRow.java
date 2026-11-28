@@ -32,8 +32,8 @@ public class HeroTraitTierRow extends AssignedIdentifierEntity<HeroTraitTierRow.
     @Id
     private UUID heroId;
 
-    @Setter
-    private int tier;
+    /** Stored as {@code SMALLINT}; read and written as an {@code int}. */
+    private short tier;
 
     @Setter
     private Instant updatedAt;
@@ -43,6 +43,14 @@ public class HeroTraitTierRow extends AssignedIdentifierEntity<HeroTraitTierRow.
         row.traitCode = traitCode;
         row.heroId = heroId;
         return row;
+    }
+
+    public int getTier() {
+        return tier;
+    }
+
+    public void setTier(int tier) {
+        this.tier = (short) tier;
     }
 
     @Override
