@@ -8,6 +8,7 @@ import {
   wikiCatalogParameters,
   wikiScopeHref,
   wikiScopeKey,
+  wikiAliasTarget,
   wikiScrollKey,
   wikiSection,
 } from "../src/lib/wiki-catalog.ts"
@@ -28,6 +29,15 @@ test("armory tabs and entries live in the path and older query links open the sa
     legacyWarehouseTarget("?tab=spells&item=boc-pha&q=x&region=VN&locale=en-US"),
     "/warehouse/spells/boc-pha?q=x&region=VN&locale=en-US",
   )
+})
+
+test("an address typed under /wiki opens the same page at the root and never leaves the site", () => {
+  assert.equal(wikiAliasTarget("/wiki"), "/")
+  assert.equal(wikiAliasTarget("/wiki/"), "/")
+  assert.equal(wikiAliasTarget("/Wiki/hero/airi"), "/hero/airi")
+  assert.equal(wikiAliasTarget("/wiki/warehouse/items/kiem-ngan"), "/warehouse/items/kiem-ngan")
+  assert.equal(wikiAliasTarget("/wiki//evil.example/x"), "/evil.example/x")
+  assert.equal(wikiAliasTarget("/wiki/\\evil.example"), "/evil.example")
 })
 
 test("each armory tab is its own catalog section, whichever form its address takes", () => {

@@ -11,7 +11,7 @@ import { ContactPage } from "./features/contact/contact-page"
 import { WikiLoginCallback } from "./components/wiki-account"
 import { WikiFooter } from "./components/wiki-footer"
 import { NotFoundPage } from "./features/not-found/not-found-page"
-import { legacyWarehouseTarget, WAREHOUSE_TABS, wikiScrollKey } from "./lib/wiki-catalog"
+import { legacyWarehouseTarget, WAREHOUSE_TABS, wikiAliasTarget, wikiScrollKey } from "./lib/wiki-catalog"
 import { homeMeta } from "./lib/seo/page-meta"
 import { usePageHead } from "./lib/seo/use-page-head"
 
@@ -64,6 +64,12 @@ function WarehouseRoute() {
 function LegacyWarehouseRedirect() {
   const { search } = useLocation()
   return <Navigate to={legacyWarehouseTarget(search)} replace />
+}
+
+/** The server sends /wiki on to the root; this covers the dev server and any link made inside the app. */
+function WikiAliasRedirect() {
+  const { pathname, search, hash } = useLocation()
+  return <Navigate to={{ pathname: wikiAliasTarget(pathname), search, hash }} replace />
 }
 
 /** Term links used to point at the home page; they now open the glossary. */
@@ -196,6 +202,7 @@ export default function App() {
         <Route path="/hero/:heroCode" element={<HeroDetailRoute />} />
         <Route path="/hero/:heroCode/:formKey" element={<HeroDetailRoute />} />
         <Route path="/hero/*" element={<HeroDetailRoute />} />
+        <Route path="/wiki/*" element={<WikiAliasRedirect />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <WikiFooter />

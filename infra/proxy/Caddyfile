@@ -177,6 +177,14 @@ http://127.0.0.1:2020 {
 	redir /stream /stream/ 308
 	redir /admin /admin/ 308
 
+	# The Wiki lives at the root, yet Stream and Admin live in folders, so people type /wiki too. That address and any
+	# Wiki address under it open the same page at the root. The rest must start with a letter or digit: "/wiki//host"
+	# or "/wiki/\host" would otherwise send the browser to another site. Temporary, so a browser never keeps it.
+	@wiki_alias path /wiki /wiki/
+	redir @wiki_alias /{?query} 302
+	@wiki_alias_page path_regexp wiki_alias_page ^/wiki(/[A-Za-z0-9][^\\\s]*)$
+	redir @wiki_alias_page {re.wiki_alias_page.1}{?query} 302
+
 	# The service web-publish keeps /srv/apps/stream and /srv/apps/admin.
 	handle /stream/* {
 		import spa /srv/apps /stream/

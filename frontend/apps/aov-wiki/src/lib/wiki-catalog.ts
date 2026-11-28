@@ -54,6 +54,14 @@ export function warehouseListPath(pathname: string) {
   return root === "warehouse" && tab && entry ? warehousePath(tab) : pathname
 }
 
+/**
+ * The Wiki lives at the root while Stream and Admin live in folders, so people type /wiki too. That address and any
+ * Wiki address under it open the same page at the root; only slashes are trimmed, so the target always stays here.
+ */
+export function wikiAliasTarget(pathname: string) {
+  return `/${pathname.replace(/^\/wiki(?=\/|$)/i, "").replace(/^[/\\]+/, "")}`
+}
+
 /** Links from before the tab and entry moved into the path keep opening the same view. */
 export function legacyWarehouseTarget(search: string) {
   const params = new URLSearchParams(search)
