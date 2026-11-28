@@ -1,12 +1,11 @@
-/* Comments as a conversation: each in a bubble beside its author, the page's own in the accent's tint. */
+/*
+ * Comments as a conversation, in their sheet: each in a bubble beside its author, the page's own in the accent's tint,
+ * and the box to write one held at the foot while the comments scroll.
+ */
 .pc {
   display: grid;
   width: 100%;
-  max-width: 620px;
   gap: 16px;
-  margin-top: 4px;
-  padding-top: 18px;
-  border-top: 1px solid var(--hub-border);
 }
 .pc > p {
   margin: 0;
@@ -23,6 +22,8 @@
   min-width: 0;
   grid-template-columns: 32px minmax(0, 1fr);
   gap: 10px;
+  /* A comment scrolled into view clears the box to write at the foot. */
+  scroll-margin-bottom: 96px;
 }
 .pc-comment > div {
   display: grid;
@@ -33,7 +34,7 @@
   max-width: 100%;
   padding: 9px 14px 11px;
   border-radius: 4px 16px 16px;
-  background: var(--hub-surface);
+  background: var(--hub-bg);
 }
 .pc-comment[data-page] .pc-bubble {
   background: var(--hub-accent-soft);
@@ -93,6 +94,16 @@
   background: var(--hub-hover);
   color: var(--hub-text);
 }
+.pc-foot {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: grid;
+  margin-top: 2px;
+  padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hub-border);
+  background: var(--hub-surface);
+}
 .pc-reply {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) 40px;
@@ -108,9 +119,9 @@
   min-height: 42px;
   max-height: 200px;
   padding: 10px 16px;
-  border: 1px solid transparent;
+  border: 1px solid var(--hub-border);
   border-radius: 21px;
-  background: var(--hub-surface);
+  background: var(--hub-bg);
   field-sizing: content;
   resize: none;
 }
@@ -127,7 +138,7 @@
   color: var(--hub-on-accent);
 }
 .pc-send:disabled {
-  background: var(--hub-surface);
+  background: var(--hub-bg);
   color: var(--hub-muted);
   opacity: 1;
 }

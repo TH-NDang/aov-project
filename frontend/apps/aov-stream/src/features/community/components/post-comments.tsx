@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useRef, useState, type CSSProperties } from "react"
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CommunityPost, PageCard, PageRole } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -56,6 +56,7 @@ export function PostComments({
   const { text } = useStreamLocale()
   const [body, setBody] = useState("")
   const [asPage, setAsPage] = useState(false)
+  const list = useRef<HTMLOListElement>(null)
   const comments = useInfiniteQuery({
     queryKey: communityKeys.comments(post.id),
     initialPageParam: 0,
@@ -73,6 +74,8 @@ export function PostComments({
     onSuccess: async () => {
       setBody("")
       await refresh()
+      // The new comment is the last one; it comes into view above the box it was written in.
+      list.current?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" })
     },
   })
   const hide = useMutation({
@@ -102,7 +105,7 @@ export function PostComments({
         </p>
       )}
       {rows.length > 0 && (
-        <ol className="pc-list">
+        <ol ref={list} className="pc-list">
           {rows.map((comment) => (
             <li key={comment.id} className="pc-comment" data-page={comment.asPage || undefined}>
               {comment.asPage ? (
@@ -165,57 +168,59 @@ export function PostComments({
         label={text("Đang tải thêm bình luận", "Loading more comments")}
         retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
       />
-      {session.status === "authenticated" ? (
-        <form
-          className="pc-reply"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (body.trim()) reply.mutate()
-          }}
-        >
-          <span className="pc-self">
-            <AuthorMark name={session.name} small />
-          </span>
-          <label className="pc-field">
-            <span className="sr-only">{text("Bình luận của bạn", "Your comment")}</span>
-            <textarea
-              required
-              rows={1}
-              maxLength={4000}
-              placeholder={text("Viết bình luận…", "Write a comment…")}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-            />
-          </label>
-          <button
-            className="pc-send"
-            aria-label={text("Gửi bình luận", "Send comment")}
-            title={text("Gửi bình luận", "Send comment")}
-            disabled={reply.isPending || !body.trim()}
+      <div className="pc-foot">
+        {session.status === "authenticated" ? (
+          <form
+            className="pc-reply"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (body.trim()) reply.mutate()
+            }}
           >
-            <StreamIcon name="send" size={18} />
-          </button>
-          {role && (
-            <label className="cp-check pc-as">
-              <input type="checkbox" checked={asPage} onChange={(event) => setAsPage(event.target.checked)} />
-              {text("Trả lời với tư cách trang", "Reply as the page")}
+            <span className="pc-self">
+              <AuthorMark name={session.name} small />
+            </span>
+            <label className="pc-field">
+              <span className="sr-only">{text("Bình luận của bạn", "Your comment")}</span>
+              <textarea
+                required
+                rows={1}
+                maxLength={4000}
+                placeholder={text("Viết bình luận…", "Write a comment…")}
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+              />
             </label>
-          )}
-        </form>
-      ) : (
-        <button
-          className="cp-button pc-prompt"
-          onClick={() =>
-            signedIn(
-              text("Đăng nhập để bình luận và tham gia thảo luận.", "Sign in to comment and join the discussion."),
-              () => undefined,
-            )
-          }
-        >
-          <StreamIcon name="message" size={16} />
-          {text("Đăng nhập để bình luận", "Sign in to comment")}
-        </button>
-      )}
+            <button
+              className="pc-send"
+              aria-label={text("Gửi bình luận", "Send comment")}
+              title={text("Gửi bình luận", "Send comment")}
+              disabled={reply.isPending || !body.trim()}
+            >
+              <StreamIcon name="send" size={18} />
+            </button>
+            {role && (
+              <label className="cp-check pc-as">
+                <input type="checkbox" checked={asPage} onChange={(event) => setAsPage(event.target.checked)} />
+                {text("Trả lời với tư cách trang", "Reply as the page")}
+              </label>
+            )}
+          </form>
+        ) : (
+          <button
+            className="cp-button pc-prompt"
+            onClick={() =>
+              signedIn(
+                text("Đăng nhập để bình luận và tham gia thảo luận.", "Sign in to comment and join the discussion."),
+                () => undefined,
+              )
+            }
+          >
+            <StreamIcon name="message" size={16} />
+            {text("Đăng nhập để bình luận", "Sign in to comment")}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

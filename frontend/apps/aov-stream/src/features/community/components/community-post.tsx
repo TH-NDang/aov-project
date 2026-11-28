@@ -19,7 +19,7 @@ import { useSignedInAction } from "../../../components/community-signin"
 import { postForm } from "../model/post-form"
 import { replacesWords } from "../model/post-translation"
 import { PostImages, PostVideo } from "./post-media"
-import { PostComments } from "./post-comments"
+import { PostCommentsSheet } from "./post-comments-sheet"
 import { PostHead } from "./post-head"
 import { PostDetail } from "./post-detail"
 import { PostDraftActions, PostEditForm, PostReportForm } from "./post-forms"
@@ -56,7 +56,7 @@ export function PostCard({
   const client = useQueryClient()
   const { text, languageTag } = useStreamLocale()
   const translation = usePostTranslationState(post)
-  const [expanded, setExpanded] = useState(!!detail)
+  const [commenting, setCommenting] = useState(false)
   const [editing, setEditing] = useState(false)
   // The report being written; the counter starts a fresh form each time a report is asked for.
   const [reporting, setReporting] = useState<{ commentId?: string; at: number } | null>(null)
@@ -188,13 +188,13 @@ export function PostCard({
             )}
             <button
               className="ps-action"
-              aria-expanded={expanded}
+              aria-haspopup="dialog"
               aria-label={text(
                 `Bình luận · ${post.comments.toLocaleString(languageTag)}`,
                 `${post.comments.toLocaleString(languageTag)} ${post.comments === 1 ? "comment" : "comments"}`,
               )}
               disabled={!published}
-              onClick={() => (opens ? opens() : setExpanded(!expanded))}
+              onClick={() => setCommenting(true)}
             >
               <StreamIcon name="message" size={20} />
               {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
@@ -214,7 +214,17 @@ export function PostCard({
             onClose={() => setReporting(null)}
           />
         )}
-        {expanded && <PostComments post={post} page={page} role={role} onReport={startReport} />}
+        <PostCommentsSheet
+          open={commenting}
+          onOpenChange={setCommenting}
+          post={post}
+          page={page}
+          role={role}
+          onReport={(commentId) => {
+            setCommenting(false)
+            startReport(commentId)
+          }}
+        />
       </div>
     </article>
   )
