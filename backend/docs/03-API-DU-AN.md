@@ -3739,6 +3739,27 @@ qua, khóa kỹ năng không còn trong bộ kỹ năng mới bị bỏ khỏi �
 có dòng chi tiết trả `detail: null`, `actualLocale: null`, `fallbackApplied: false`. Hồ sơ có `strengths`,
 `weaknesses`, `counterTips` của bản dịch đã chọn, chưa viết thì `null`.
 
+**Mức và hạng trong từng đặc điểm (ADR-039).** `GET /hero-traits?region=VN` trả mỗi mã một mục
+`{code, heroes: [{id, code, rank, tier}]}`: các tướng và dạng người đọc đang thấy có đặc điểm, tướng có hạng trước
+(hạng 1 là mạnh nhất, cùng hạng khi cùng mức và bộ kỹ năng đọc giống nhau), rồi tướng chưa có mức (`rank` và `tier`
+là `null`) theo thứ tự của bộ kỹ năng.
+
+```http
+GET    /api/wiki/v1/admin/hero-trait-tiers?region=VN
+PUT    /api/wiki/v1/admin/hero-trait-tiers/{code}
+```
+
+- `GET` cần `catalog:read`, trả `{region, traits: [{code, heroes: [{id, code, tier, suggestedTier, rank, skills,
+  passive, control, cooldown}]}]}` theo thứ tự cố định của 22 mã. `suggestedTier` là mức máy gợi ý từ bộ kỹ năng;
+  `skills` là số kỹ năng có đặc điểm, `passive` có nội tại trong đó, `control` là số giây khống chế lớn nhất đọc từ dòng
+  chi tiết tiếng Việt (chỉ `HARD_CC`, `DISPLACE`, `SILENCE`), `cooldown` là hồi chiêu cấp 1 nhỏ nhất của kỹ năng chủ
+  động; không đọc được thì `null`. Tham số lạ trả 400.
+- `PUT` cần `hero:write`, body `{changes: [{heroId, tier, previousTier}]}`: 1–200 thay đổi của một đặc điểm, mỗi tướng
+  một lần, `tier` 1–5 hoặc `null` để bỏ mức, `previousTier` là mức đã đọc (`null` khi chưa có). Sai trả 422
+  `HERO_INVALID_CONTENT`, tướng không tồn tại 404 `HERO_NOT_FOUND`, mã lạ 400, `previousTier` khác mức đang lưu 409
+  `HERO_TRAIT_TIER_CONFLICT` và không lưu gì. Thành công trả 204; có thay đổi thì ghi audit `HERO_TRAIT_TIERS_SET`
+  (aggregate `HERO_TRAIT_TIER`, id cố định theo mã, metadata là mã và các thay đổi).
+
 **Số liệu đấu hạng** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`, `^[A-Z]{2,16}$`) và `mode` (mặc định
 `RANKED_ELITE`, `^[A-Z][A-Z0-9_]*$`); giá trị sai mẫu hay tham số lạ đều trả 400 `INVALID_QUERY_PARAMETER` như mọi
 endpoint khác. Đọc bản chụp **đã xác

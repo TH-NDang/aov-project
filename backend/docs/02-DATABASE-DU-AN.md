@@ -380,6 +380,21 @@ với `0`. Giá trị là số đọc từ game, không tính từ `base_value`.
 
 `base_value` là giá trị ở cấp 1 như màn Thuộc tính; `growth_per_level` là mức tăng mỗi cấp, `NULL` khi chưa ghi.
 
+### `hero.hero_trait_tier` (V093)
+
+Mức một đặc điểm (ADR-029) trong bộ kỹ năng của một tướng, so với các tướng cùng có nó (ADR-039). Giá trị hiện tại,
+không thuộc phiên bản kỹ năng; biên tập viên đổi trong Admin và người đọc thấy ngay.
+
+| Column | Type | Ghi chú |
+|---|---|---|
+| trait_code | VARCHAR(32) | một trong 22 mã của ADR-029 |
+| hero_id | UUID FK `hero.hero` | tướng hoặc dạng (ADR-024) |
+| tier | SMALLINT | 1–5, 5 là mạnh nhất |
+| updated_at | TIMESTAMPTZ | |
+
+PK `(trait_code, hero_id)`, chỉ mục `hero_id`. Không có dòng nghĩa là chưa chấm. Dòng của tướng không còn đặc điểm ở
+phiên bản đã xuất bản không được đọc.
+
 ### `hero.stat_rule` (V086)
 
 Giá trị mọi tướng dùng chung cho một chỉ số, không theo patch. Thay `patch.stat_default` (V042, đã xóa).
