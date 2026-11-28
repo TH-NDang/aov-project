@@ -71,8 +71,9 @@
 Một hàng cao 48px (`WikiHeaderCompact`):
 
 - Trái: trang chủ để trống (`home`); Liên hệ, Tài khoản, trang không tìm thấy và các trang danh sách có nút ngôi nhà về
-  trang chủ. Một tướng, một mục kho (trang bị, phù hiệu, ngọc, phép), một chế độ và một bản cập nhật là trang riêng
-  (`backTo`, chủ dự án 29/11/2026): nút quay lại thay nút ngôi nhà. Nút quay lại về trang trước nếu người đọc đến từ
+  trang chủ. Một tướng, một chế độ và một bản cập nhật là trang riêng (`backTo`, chủ dự án 29/11/2026): nút quay lại
+  thay nút ngôi nhà. Một mục kho (trang bị, phù hiệu, ngọc, phép) vẫn mở trong tấm trượt trên danh mục, header giữ như
+  trang danh sách (chủ dự án muốn giữ tấm trượt). Nút quay lại về trang trước nếu người đọc đến từ
   trong Wiki (giữ bộ lọc và chỗ đang cuộn), nếu không thì về trang danh sách của mục.
 - Giữa: chữ AOV WiKi (không có ảnh logo) ở trang chủ, Liên hệ, Tài khoản và trang không tìm thấy; trang chi tiết tướng
   để trống vì tên tướng đã lớn ngay trên ảnh bên dưới, rồi hiện nút ảnh, tên tướng và dấu đổi tướng khi tên đã cuộn
@@ -80,9 +81,7 @@ Một hàng cao 48px (`WikiHeaderCompact`):
   trang này tự có `h1` mang tên riêng, nên header chỉ ghi tên mục (`pageTitleIsHeading`). Kho trang bị ghi chung "Kho
   trang bị", bốn phần là dãy tab dính ngay dưới header.
 - Phải: tìm kiếm, mục lục và "⋯". Trang riêng chỉ có "⋯" (`WikiPageMenu`, `src/components/wiki-page-menu.tsx`) với
-  tùy chọn của chính trang: trang mục kho có "Đề xuất chỉnh sửa" và "Nguồn ảnh" (trước là hai nút nhỏ trên chi tiết),
-  mọi trang riêng có "Chia sẻ" (khi trình duyệt hỗ trợ) và "Sao chép liên kết"; trang ghi tùy chọn bằng
-  `usePageOptions` (`src/context/page-options.tsx`). Tài khoản và cài đặt ở lại "⋯" của các trang danh sách. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
+  "Chia sẻ" (khi trình duyệt hỗ trợ) và "Sao chép liên kết". Tài khoản và cài đặt ở lại "⋯" của các trang danh sách. Bấm tìm kiếm thì cả hàng thành ô nhập bo tròn (kính lúp bên trong, nút × khi đã gõ)
   và nút chữ "Hủy" ("Cancel") cao 40px ở bên phải, và bên dưới header mở một màn tìm kiếm phủ kín trang: chưa gõ thì là
   bảng gợi ý có ảnh như trên wide (năm mặt tướng một hàng, các mục thành ô vuông dấu trên tên, ba ô một hàng); gõ chữ
   thì danh sách gợi ý chiếm cả màn, mỗi hàng cao 52px. Màn tìm kiếm là một mục riêng trong lịch sử trình duyệt: "Hủy",

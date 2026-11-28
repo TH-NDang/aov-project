@@ -3,19 +3,17 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
 import { useWikiText } from "../context/wiki-context"
-import type { WikiPageOption } from "../context/page-options"
 import { WikiIcon } from "./wiki-icon"
 import "./wiki-page-menu.css"
 
 /**
- * The "more" button of a page of its own on a phone: the page's own options first (suggesting an edit, where a picture
- * comes from), then sharing the page and copying its link. The account and settings stay on the section pages.
+ * The "more" button of a page of its own on a phone: sharing the page and copying its link. The account and settings
+ * stay on the section pages.
  */
-export function WikiPageMenu({ options }: { options: WikiPageOption[] | null }) {
+export function WikiPageMenu() {
   const t = useWikiText()
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -39,13 +37,6 @@ export function WikiPageMenu({ options }: { options: WikiPageOption[] | null }) 
         className="wiki-page-menu"
         drawerTitle={t("Tùy chọn trang", "Page options")}
       >
-        {options?.map((option) => (
-          <DropdownMenuItem key={option.key} className="wiki-page-menu-item" onSelect={() => option.onSelect()}>
-            <WikiIcon name={option.icon} size={20} />
-            {option.label}
-          </DropdownMenuItem>
-        ))}
-        {!!options?.length && <DropdownMenuSeparator className="wiki-page-menu-separator" />}
         {canShare && (
           <DropdownMenuItem
             className="wiki-page-menu-item"

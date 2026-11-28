@@ -1,11 +1,5 @@
-/* The options of a page of its own: rows of the shared bottom menu, each led by a muted mark, the page's own options
-   above a thin rule and the ones every page has below it. */
+/* The options of a page of its own: rows of the shared bottom menu, each led by a muted mark. */
 .wiki-page-menu-item > svg {
   flex: none;
   color: var(--aov-muted);
-}
-.wiki-page-menu-separator {
-  height: 1px;
-  margin: 6px 4px;
-  background: var(--aov-line);
 }

@@ -1,5 +1,5 @@
-import { useState, type CSSProperties, type ReactNode } from "react"
-import { Outlet, useLocation, useMatch, useSearchParams } from "react-router"
+import { type CSSProperties, type ReactNode } from "react"
+import { Outlet, useLocation, useMatch } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { LibraryNavigation } from "../components/library-navigation"
 import { WikiHeader } from "../components/wiki-header"
@@ -9,8 +9,6 @@ import "./wiki-library-layout.css"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { libraryPageMeta, type PageMeta } from "../lib/seo/page-meta"
 import { usePageHead } from "../lib/seo/use-page-head"
-import { PageOptionsProvider, type WikiPageOption } from "../context/page-options"
-import { warehousePath } from "../lib/wiki-catalog"
 
 /**
  * The frame of every list and reference page: the header, then on wide screens a sidebar with every section beside the
@@ -30,8 +28,6 @@ export function WikiLibraryLayout() {
   const isModeDetail = useMatch("/modes/:code/*")
   const isPatchDetail = useMatch("/updates/:patchCode")
   const isWarehouseEntry = useMatch("/warehouse/:tab/:entryCode")
-  const [params] = useSearchParams()
-  const [options, setOptions] = useState<WikiPageOption[] | null>(null)
   const active = isMap
     ? "map"
     : isModes
@@ -47,17 +43,9 @@ export function WikiLibraryLayout() {
               : "heroes"
   const pageTitle = t(...SECTION_NAMES[active])
   usePageHead(libraryPageMeta(pathname, locale))
-  // On phones one entry, one mode or one update is a page of its own, with a way back to its section.
-  const backTo =
-    layout !== "compact"
-      ? undefined
-      : isWarehouseEntry
-        ? `${warehousePath(warehouseKind(isWarehouseEntry.params.tab ?? null))}${params.size ? `?${params}` : ""}`
-        : isModeDetail
-          ? "/modes"
-          : isPatchDetail
-            ? "/updates"
-            : undefined
+  // On phones one mode or one update is a page of its own, with a way back to its section. An armory entry keeps the
+  // sheet that rises over its catalog (owner, 29/11/2026).
+  const backTo = layout !== "compact" ? undefined : isModeDetail ? "/modes" : isPatchDetail ? "/updates" : undefined
 
   return (
     <div className="wiki-library-shell">
@@ -73,13 +61,10 @@ export function WikiLibraryLayout() {
         pageTitleIsHeading={!isModeDetail && !isPatchDetail && !isWarehouseEntry && !isMap}
         section={active}
         backTo={backTo}
-        options={options}
       />
       {layout === "compact" ? (
         <main id="main" className="wiki-library-main-compact" tabIndex={-1}>
-          <PageOptionsProvider register={setOptions}>
-            <Outlet />
-          </PageOptionsProvider>
+          <Outlet />
         </main>
       ) : (
         <div className="wiki-library-body">
@@ -111,16 +96,15 @@ export function HeroDetailLayout({
 }) {
   usePageHead(meta)
   const layout = usePageLayout()
-  const [options, setOptions] = useState<WikiPageOption[] | null>(null)
   const main = (
     <main id="main" className="wiki-hero-detail-main" tabIndex={-1}>
-      <PageOptionsProvider register={setOptions}>{children}</PageOptionsProvider>
+      {children}
     </main>
   )
   // Wide screens keep the sections beside the hero, as on the list pages; the artwork then fills the page column.
   return (
     <div className="wiki-hero-detail-shell" style={style}>
-      <WikiHeader variant="hero" backTo={backTo} section="heroes" centre={headerCentre} options={options} />
+      <WikiHeader variant="hero" backTo={backTo} section="heroes" centre={headerCentre} />
       {layout === "compact" ? (
         main
       ) : (

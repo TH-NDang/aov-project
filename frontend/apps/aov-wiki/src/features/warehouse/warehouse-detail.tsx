@@ -17,6 +17,7 @@ import {
   type RefObject,
 } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
@@ -26,7 +27,6 @@ import { FeedbackDialog } from "../../components/feedback-dialog"
 import { SubjectVideos } from "../../components/videos/subject-videos"
 import { wikiReferencesQuery } from "../../lib/wiki-references"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import { usePageOptions, type WikiPageOption } from "../../context/page-options"
 import { arcanaTitle } from "./warehouse-arcana"
 import { romanTier } from "./warehouse-parts"
 import { SpellChargePips, spellCooldownText, spellKeepsCharges } from "./warehouse-spells"
@@ -45,6 +45,14 @@ import {
 /** The panel shows the entry the address names, so its name is the page's h1; the section above is only context. */
 function PanelTitle(props: ComponentProps<"h1">) {
   return <h1 data-slot="sheet-title" {...props} />
+}
+
+function SheetPageTitle({ children, ...props }: ComponentProps<typeof SheetTitle>) {
+  return (
+    <SheetTitle asChild {...props}>
+      <h1>{children}</h1>
+    </SheetTitle>
+  )
 }
 
 /** The name as lists and headings show it: an arcana goes without the color and tier its group already states. */
@@ -91,7 +99,6 @@ function DetailContent({
   onSelect,
   Title,
   close,
-  page = false,
 }: {
   entry: PublishedWarehouseRecord
   kind: WarehouseKind
@@ -99,15 +106,12 @@ function DetailContent({
   groups: WarehouseGroup[]
   onSelect: (entry: PublishedWarehouseRecord) => void
   Title: ElementType
-  /** The control that puts the detail away, in the panel beside the catalog. */
+  /** The control that puts the detail away; the panel and the sheet each bring their own. */
   close: ReactNode
-  /** A page of its own on a phone: its tools move to the header's "more" menu. */
-  page?: boolean
 }) {
   const content: WarehouseEntry["content"] = entry.content
   const [stateKey, setStateKey] = useState(content.defaultStateKey)
   const [editing, setEditing] = useState(false)
-  const [creditOpen, setCreditOpen] = useState(false)
   const pencil = useRef<HTMLButtonElement>(null)
   const scope = useWikiContext()
   const ui = (vi: string, en: string) => wikiText(scope.locale, vi, en)
@@ -202,33 +206,6 @@ function DetailContent({
         ]
       : []
 
-  // On a page of its own the tools of the bar are options of the page.
-  const pageOptions: WikiPageOption[] = page
-    ? [
-        ...(editing
-          ? []
-          : [
-              {
-                key: "edit",
-                label: ui("Đề xuất chỉnh sửa", "Suggest an edit"),
-                icon: "feedback" as const,
-                onSelect: () => setEditing(true),
-              },
-            ]),
-        ...(artwork?.currentVersion
-          ? [
-              {
-                key: "credit",
-                label: ui("Nguồn ảnh", "Image source"),
-                icon: "info" as const,
-                onSelect: () => setCreditOpen(true),
-              },
-            ]
-          : []),
-      ]
-    : []
-  usePageOptions(pageOptions)
-
   function rich(value: string, locale = scope.locale) {
     return (
       <EntityRichText
@@ -252,12 +229,9 @@ function DetailContent({
             className="wiki-warehouse-detail-tool"
             sources={artwork.currentVersion.sources}
             contactHref={`/contact?assetId=${encodeURIComponent(artwork.assetId)}&versionId=${encodeURIComponent(artwork.currentVersion.versionId)}`}
-            trigger={!page}
-            open={page ? creditOpen : undefined}
-            onOpenChange={page ? setCreditOpen : undefined}
           />
         )}
-        {!editing && !page && (
+        {!editing && (
           <button
             ref={pencil}
             type="button"
@@ -486,6 +460,11 @@ export function WarehouseDetail({
   const { locale } = useWikiContext()
   const ui = (vi: string, en: string) => wikiText(locale, vi, en)
   const selected = entries.find((entry) => entry.id === selectedId || entry.code === selectedId)
+  const lastSelection = useRef<PublishedWarehouseRecord | undefined>(undefined)
+  useEffect(() => {
+    if (selected) lastSelection.current = selected
+  }, [selected])
+  const shown = selected ?? (!selectedId ? lastSelection.current : undefined)
 
   useEffect(() => {
     if (!selected || order.length < 2) return
@@ -574,30 +553,57 @@ export function WarehouseDetail({
     )
   }
 
-  // A phone shows the entry as a page of its own; the header holds the way back to the catalog and the page's options.
-  if (!selectedId) return null
+  // The sheet rises from the bottom on a phone, where a tap above it or a pull down closes it, so it shows no X.
+  const close = null
   return (
-    <article className="wiki-warehouse-detail wiki-warehouse-entry-page" aria-label={ui("Chi tiết", "Details")}>
-      {selected ? (
-        <>
-          <DetailContent
-            key={JSON.stringify([selected.id, selected.revision.id, locale])}
-            entry={selected}
-            kind={kind}
-            entries={entries}
-            groups={groups}
-            onSelect={onSelect}
-            Title={PanelTitle}
-            close={null}
-            page
-          />
-          <DetailStepper current={selected} order={order} onSelect={onSelect} />
-        </>
-      ) : (
-        <div className="wiki-warehouse-detail-missing" role="status">
-          {missing}
-        </div>
-      )}
-    </article>
+    <Sheet
+      open={!!selectedId}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
+      <SheetContent
+        side="right"
+        fitContent
+        showCloseButton={false}
+        className="wiki-warehouse-detail"
+        onCloseAutoFocus={(event) => {
+          if (returnFocus.current?.isConnected) {
+            event.preventDefault()
+            returnFocus.current.focus()
+          }
+        }}
+      >
+        <SheetDescription className="sr-only">
+          {ui("Thông tin, chỉ số và hiệu ứng.", "Details, stats and effects.")}
+        </SheetDescription>
+        {shown ? (
+          <>
+            <DetailContent
+              key={JSON.stringify([shown.id, shown.revision.id, locale])}
+              entry={shown}
+              kind={kind}
+              entries={entries}
+              groups={groups}
+              onSelect={onSelect}
+              Title={SheetPageTitle}
+              close={close}
+            />
+            <DetailStepper current={shown} order={order} onSelect={onSelect} />
+          </>
+        ) : (
+          <>
+            <div className="wiki-warehouse-detail-bar">
+              <span />
+              {close}
+            </div>
+            <div className="wiki-warehouse-detail-missing" role="status">
+              <SheetTitle className="sr-only">{ui("Chi tiết", "Details")}</SheetTitle>
+              {missing}
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   )
 }

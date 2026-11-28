@@ -23,7 +23,6 @@ import { WikiSearch } from "./wiki-search"
 import { WikiAccountMenu } from "./wiki-account"
 import { WikiUserMenu } from "./wiki-user-menu"
 import { useWikiAccountPreferences } from "../lib/wiki-auth"
-import type { WikiPageOption } from "../context/page-options"
 import { WikiPageMenu } from "./wiki-page-menu"
 
 type IconName = "chevron" | "check" | "chevronRight"
@@ -205,13 +204,11 @@ interface WikiHeaderProps {
   /** The compact title names the page (its h1) unless the page below it is one item of the section with its own h1. */
   pageTitleIsHeading?: boolean
   /**
-   * Makes the compact bar that of a page of its own, below a section: a way back instead of the way home, and only the
-   * page's options on the right. The way back returns to the page before when the reader came from inside the Wiki,
-   * otherwise it leads here.
+   * Makes the compact bar that of a page of its own, below a section: a way back instead of the way home, and only a
+   * "more" menu for the page on the right. The way back returns to the page before when the reader came from inside the
+   * Wiki, otherwise it leads here.
    */
   backTo?: string
-  /** The options of a page of its own, in its "more" menu. */
-  options?: WikiPageOption[] | null
   /** The section to mark in the compact contents sheet; the wide layout marks it in the library sidebar. */
   section?: WikiSectionKey
   /** Fills the compact bar from the first pixel, for a page with no artwork under it. */
@@ -226,7 +223,7 @@ interface WikiHeaderProps {
 
 /**
  * One row: the way home, where you are, then search, the contents and the sheet with everything else. A page of its
- * own has the way back, where you are and its options only.
+ * own has the way back, where you are and its own menu only.
  */
 function WikiHeaderCompact({
   variant = "home",
@@ -238,7 +235,6 @@ function WikiHeaderCompact({
   clear = false,
   home = false,
   centre,
-  options = null,
 }: WikiHeaderProps) {
   const { href, locale } = useWikiContext()
   const t = useWikiText()
@@ -308,7 +304,7 @@ function WikiHeaderCompact({
       )}
       {backTo ? (
         <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
-          <WikiPageMenu options={options} />
+          <WikiPageMenu />
         </nav>
       ) : (
         <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
