@@ -42,6 +42,11 @@ export const communityKeys = {
   memberPostAll: ["member-posts"] as const,
   memberPosts: (memberId: string, revision: number) => ["member-posts", memberId, revision] as const,
   memberSettings: (revision: number) => ["member-settings", revision] as const,
+  memberComments: (memberId: string) => ["member-comments", memberId] as const,
+  memberLikeAll: ["member-likes"] as const,
+  memberLikes: (memberId: string, revision: number) => ["member-likes", memberId, revision] as const,
+  postAll: ["community-post"] as const,
+  post: (postId: string, revision: number) => ["community-post", postId, revision] as const,
   competitionPage: (filter: Query, page: number, size: number) =>
     ["published-competitions", filter, page, size] as const,
   competitionFeed: (filter: Query, size: number) => ["published-competitions", "feed", filter, size] as const,
@@ -81,5 +86,7 @@ export const refreshPostLists = (client: QueryClient) =>
       communityKeys.postSearchAll,
       communityKeys.videoHighlights,
       communityKeys.memberPostAll,
+      communityKeys.memberLikeAll,
+      communityKeys.postAll,
     ].map((queryKey) => client.invalidateQueries({ queryKey })),
   )

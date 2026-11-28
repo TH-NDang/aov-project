@@ -1,10 +1,10 @@
-/* A member page: the member's head as one block, then their posts, in the feed's column. */
+/* A member page: the member's head as one block, the tabs, then what the tab lists, in the feed's column. */
 .cp-member-page {
   display: grid;
   width: 100%;
   max-width: 600px;
   min-width: 0;
-  gap: 16px;
+  gap: 12px;
   margin-inline: auto;
 }
 .cp-member-skeleton {
@@ -48,7 +48,12 @@
   font-size: 28px;
   font-weight: 700;
 }
+/* The name with the flag of the member's region after it. */
 .cp-member-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
   margin: 10px 0 0;
   color: var(--hub-text);
   font-size: 24px;
@@ -56,36 +61,39 @@
   line-height: 32px;
   overflow-wrap: anywhere;
 }
-.cp-member-kind {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 6px;
+.cp-member-flag {
+  display: inline-flex;
+}
+.cp-member-since {
   margin: 0;
   color: var(--hub-muted);
   font-size: 14px;
   line-height: 20px;
 }
-/* Three small figures side by side: the number large, its meaning under it. */
+/* Three figures in a row, each its number large with its meaning after it, a thin line between them. */
 .cp-member-facts {
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin: 14px 0 0;
 }
 .cp-member-facts > div {
   display: flex;
-  min-width: 0;
-  flex-direction: column-reverse;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--hub-bg);
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 14px;
+}
+.cp-member-facts > div:first-child {
+  padding-left: 0;
+}
+.cp-member-facts > div + div {
+  border-left: 1px solid var(--hub-border);
 }
 .cp-member-facts dt {
   color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
 }
 .cp-member-facts dd {
   margin: 0;
@@ -109,17 +117,37 @@
   color: var(--hub-accent-strong);
   font-weight: 600;
 }
-.cp-member-posts {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
+/* The tabs: words side by side, the open one underlined in the accent. */
+.cp-member-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  scrollbar-width: none;
 }
-.cp-member-posts-title {
-  margin: 4px 4px 0;
+.cp-member-tabs > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--hub-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.cp-member-tabs > button:hover {
   color: var(--hub-text);
-  font-size: 16px;
+}
+.cp-member-tabs > button[aria-current="page"] {
+  border-bottom-color: var(--hub-accent-strong);
+  color: var(--hub-text);
   font-weight: 700;
-  line-height: 24px;
 }
 
 @media (max-width: 899.98px) {
@@ -136,5 +164,14 @@
     height: 72px;
     margin-top: -36px;
     font-size: 24px;
+  }
+  .cp-member-tabs {
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+  .cp-member-tabs > button {
+    flex: 1;
+    justify-content: center;
+    padding: 0 6px;
   }
 }

@@ -1,12 +1,10 @@
 import type { CSSProperties } from "react"
-import { Link, useParams } from "react-router"
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
+import { Link, useParams, useSearchParams } from "react-router"
+import { useQuery } from "@tanstack/react-query"
 import type { CommunityMember } from "@aov/community-contracts"
-import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
-import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { StreamHead } from "../../../components/stream-head"
-import { StreamIcon } from "../../../components/stream-icon"
+import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamShell } from "../../../components/stream-shell"
 import { hueOf, regionName } from "../../../components/community-ui"
@@ -14,25 +12,33 @@ import { RegionMark } from "../../../components/region-mark"
 import { ApiError } from "../../../lib/api-client"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
-import { useFollowedIds } from "../../../lib/community-queries"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { initials } from "../../../lib/profile-model"
-import { PostCard } from "../components/community-post"
-import { PostComposer } from "../components/post-composer"
-import { usePostDetail } from "../components/post-detail"
+import { MemberComments, MemberLikes, MemberPosts } from "../components/member-lists"
 import "../components/community.css"
 import "./community-member.css"
 
 const missing = (error: Error) => error instanceof ApiError && error.status === 404
 
+type MemberTab = "posts" | "comments" | "likes"
+const memberTabs: [MemberTab, StreamIconName, readonly [string, string]][] = [
+  ["posts", "edit", ["Bài viết", "Posts"]],
+  ["comments", "message", ["Bình luận", "Comments"]],
+  ["likes", "heart", ["Yêu thích", "Likes"]],
+]
+
 /**
- * A community member's page (spec 04, member pages): who they are as their writing names them, since when they write,
- * and the posts they published as themselves on any page. A page its member hides, or an id that names nobody, reads
- * as missing. Search engines are asked not to index it.
+ * A community member's page (spec 04, member pages): who they are as their writing names them and how much of it there
+ * is, then three tabs: their posts, their comments, and the posts they reacted to. The tab is in the address
+ * (`?tab=`), so a link and the back button keep it. A page its member hides, or an id that names nobody, reads as
+ * missing. Search engines are asked not to index it.
  */
 export function CommunityMemberPage() {
   const { id = "" } = useParams()
   const { text } = useStreamLocale()
+  const [params, setParams] = useSearchParams()
+  const requested = params.get("tab") as MemberTab | null
+  const tab = memberTabs.some(([value]) => value === requested) ? requested! : "posts"
   const member = useQuery({
     queryKey: communityKeys.member(id),
     queryFn: () => communityApi.member(id),
@@ -74,7 +80,26 @@ export function CommunityMemberPage() {
           ) : (
             <>
               <MemberHead member={member.data} />
-              <MemberPosts member={member.data} />
+              <nav className="cp-member-tabs" aria-label={text("Mục của thành viên", "Member sections")}>
+                {memberTabs.map(([value, icon, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-current={tab === value ? "page" : undefined}
+                    onClick={() => setParams(value === "posts" ? {} : { tab: value }, { replace: true })}
+                  >
+                    <StreamIcon name={icon} size={16} />
+                    {text(...label)}
+                  </button>
+                ))}
+              </nav>
+              {tab === "comments" ? (
+                <MemberComments member={member.data} />
+              ) : tab === "likes" ? (
+                <MemberLikes member={member.data} />
+              ) : (
+                <MemberPosts member={member.data} />
+              )}
             </>
           )}
         </div>
@@ -84,8 +109,9 @@ export function CommunityMemberPage() {
 }
 
 /**
- * The member's band in their own colour, the large mark over its lower edge, the name, and three small figures: posts,
- * comments and the month they started writing. Their own page says so and points to where it can be hidden.
+ * The member's band in their own colour, the large mark over its lower edge, the name with the flag of their region,
+ * since when they write, and three figures in a row: posts, comments and the reactions their writing received. Their
+ * own page says so and points to where it can be hidden.
  */
 function MemberHead({ member }: { member: CommunityMember }) {
   const { text, languageTag } = useStreamLocale()
@@ -100,37 +126,34 @@ function MemberHead({ member }: { member: CommunityMember }) {
   const since = new Intl.DateTimeFormat(languageTag, { month: "numeric", year: "numeric", timeZone }).format(
     new Date(member.activeSince),
   )
-  const count = (value: number) => value.toLocaleString(languageTag)
+  const region = regionName(member.region, languageTag)
+  const figures: [number, readonly [string, string]][] = [
+    [member.posts, ["Bài viết", "Posts"]],
+    [member.comments, ["Bình luận", "Comments"]],
+    [member.likesReceived ?? 0, ["Được thích", "Reactions"]],
+  ]
   return (
     <header className="cp-member-head" style={{ "--hub-hue": hueOf(member.name) } as CSSProperties}>
       <div className="cp-member-band" aria-hidden="true" />
       <span className="cp-member-mark" aria-hidden="true">
         {initials(member.name)}
       </span>
-      <h1 className="cp-member-name">{member.name}</h1>
-      <p className="cp-member-kind">
-        {member.region && (
-          <>
-            <RegionMark code={member.region} size={18} />
-            <span>{regionName(member.region, languageTag)}</span>
-            <span aria-hidden="true">·</span>
-          </>
+      <h1 className="cp-member-name">
+        {member.name}
+        {region && (
+          <span className="cp-member-flag" title={region} role="img" aria-label={region}>
+            <RegionMark code={member.region} size={22} />
+          </span>
         )}
-        <span>{text("Thành viên cộng đồng", "Community member")}</span>
-      </p>
+      </h1>
+      <p className="cp-member-since">{text(`Hoạt động từ ${since}`, `Writing since ${since}`)}</p>
       <dl className="cp-member-facts">
-        <div>
-          <dt>{text("Bài viết", "Posts")}</dt>
-          <dd>{count(member.posts)}</dd>
-        </div>
-        <div>
-          <dt>{text("Bình luận", "Comments")}</dt>
-          <dd>{count(member.comments)}</dd>
-        </div>
-        <div>
-          <dt>{text("Hoạt động từ", "Writing since")}</dt>
-          <dd>{since}</dd>
-        </div>
+        {figures.map(([value, label]) => (
+          <div key={label[1]}>
+            <dt>{text(...label)}</dt>
+            <dd>{value.toLocaleString(languageTag)}</dd>
+          </div>
+        ))}
       </dl>
       {own.data?.id === member.id && (
         <p className="cp-member-own">
@@ -140,77 +163,5 @@ function MemberHead({ member }: { member: CommunityMember }) {
         </p>
       )}
     </header>
-  )
-}
-
-/**
- * The member's own posts, newest first; signed-in readers see their own likes, and the member reading their own page
- * also sees their drafts and the place to write.
- */
-function MemberPosts({ member }: { member: CommunityMember }) {
-  const { text } = useStreamLocale()
-  const session = useCommunitySession()
-  const followedIds = useFollowedIds()
-  const signedIn = session.status === "authenticated"
-  const posts = useInfiniteQuery({
-    queryKey: communityKeys.memberPosts(member.id, signedIn ? session.revision : 0),
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) => communityApi.memberPosts(member.id, pageParam, signedIn),
-    getNextPageParam: nextPageOf,
-  })
-  const own = useQuery({
-    queryKey: communityKeys.memberSettings(session.revision),
-    queryFn: communityApi.memberSettings,
-    enabled: signedIn,
-    staleTime: 60_000,
-  })
-  const items = posts.data?.pages.flatMap((page) => page.items) || []
-  const detail = usePostDetail()
-  const opened = detail.openId ? items.find(({ post }) => post.id === detail.openId) : undefined
-  return (
-    <section className="cp-member-posts" aria-labelledby="member-posts">
-      <h2 id="member-posts" className="cp-member-posts-title">
-        {text("Bài viết", "Posts")}
-      </h2>
-      {own.data?.id === member.id && <PostComposer />}
-      {posts.isPending ? (
-        <div className="ps-list" role="status" aria-label={text("Đang tải bài viết", "Loading posts")}>
-          <div className="hub-skeleton ps-skeleton" />
-        </div>
-      ) : posts.isLoadingError ? (
-        <div className="hub-state" role="alert">
-          <h3>{text("Chưa tải được bài viết", "The posts could not be loaded")}</h3>
-          <button className="cp-button" onClick={() => void posts.refetch()}>
-            {text("Thử lại", "Retry")}
-          </button>
-        </div>
-      ) : !items.length ? (
-        <div className="hub-state">
-          <h3>{text("Chưa có bài viết", "No posts yet")}</h3>
-          <p>{text(`${member.name} chưa đăng bài nào.`, `${member.name} has not posted yet.`)}</p>
-        </div>
-      ) : (
-        <div className="ps-list">
-          {items.map(({ post, page }) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              page={page}
-              role=""
-              following={followedIds}
-              opens={detail.open && (() => detail.open!(post.id))}
-            />
-          ))}
-          {opened && (
-            <PostCard post={opened.post} page={opened.page} role="" following={followedIds} detail={detail.back} />
-          )}
-          <InfiniteScroll
-            query={posts}
-            label={text("Đang tải thêm bài viết", "Loading more posts")}
-            retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
-          />
-        </div>
-      )}
-    </section>
   )
 }

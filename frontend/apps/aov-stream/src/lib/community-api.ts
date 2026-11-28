@@ -2,6 +2,7 @@ import type {
   CommunityComment,
   CommunityMember,
   CommunityNotification,
+  MemberComment,
   CommunityPost,
   CommunityProfile,
   CompetitionView,
@@ -62,6 +63,19 @@ export const communityApi = {
     communityRequest<PageSlice<FeedPost>>(
       list(`${personal ? "/me" : ""}/members/${id(memberId)}/posts`, { page: String(page), size: "20" }),
     ),
+  /** The comments a member wrote, each with a line about its post. */
+  memberComments: (memberId: string, page: number) =>
+    communityRequest<PageSlice<MemberComment>>(
+      list(`/members/${id(memberId)}/comments`, { page: String(page), size: "20" }),
+    ),
+  /** The posts a member reacted to; `personal` reads them with the signed-in reader's reactions. */
+  memberLikes: (memberId: string, page: number, personal: boolean) =>
+    communityRequest<PageSlice<FeedPost>>(
+      list(`${personal ? "/me" : ""}/members/${id(memberId)}/likes`, { page: String(page), size: "20" }),
+    ),
+  /** One published post with its page, if any. */
+  post: (postId: string, personal: boolean) =>
+    communityRequest<FeedPost>(`${personal ? "/me" : ""}/posts/${id(postId)}`),
   competitions: (query: Query) => communityRequest<PageSlice<CompetitionView>>(list("/competitions", query)),
   /** The YouTube channel behind one of the page's links, given exactly as the page lists it. */
   youtubeChannel: (pageId: string, url: string) =>
