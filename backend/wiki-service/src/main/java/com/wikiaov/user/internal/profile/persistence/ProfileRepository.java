@@ -1,6 +1,7 @@
 package com.wikiaov.user.internal.profile.persistence;
 
 import com.wikiaov.user.internal.profile.persistence.entity.Profile;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,13 +22,22 @@ public interface ProfileRepository extends Repository<Profile, UUID> {
     @Query("select p from Profile p where locate(lower(:search), lower(p.displayName)) > 0")
     Page<Profile> search(@Param("search") String search, Pageable pageable);
 
+    List<Profile> findByPublicKeyIn(Collection<UUID> publicKeys);
+
     @Query("select p.id from Profile p where p.avatarAssetId = :assetId")
     List<UUID> avatarOwners(@Param("assetId") UUID assetId);
 
-    @Query("select p.id as ownerId,p.avatarAssetId as assetId from Profile p where p.avatarAssetId is not null")
-    List<Avatar> avatars();
+    @Query("select p.id from Profile p where p.coverAssetId = :assetId")
+    List<UUID> coverOwners(@Param("assetId") UUID assetId);
 
-    interface Avatar {
+    @Query("select p.id as ownerId,p.coverAssetId as assetId from Profile p where p.coverAssetId is not null")
+    List<Picture> covers();
+
+    @Query("select p.id as ownerId,p.avatarAssetId as assetId from Profile p where p.avatarAssetId is not null")
+    List<Picture> avatars();
+
+    /** A profile and one picture it shows. */
+    interface Picture {
         UUID getOwnerId();
 
         UUID getAssetId();

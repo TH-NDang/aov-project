@@ -9,8 +9,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
+/** Profiles use their avatar and, since ADR-039, a skin art as the cover of their card. */
 @Component
 class UserMediaUsage implements MediaUsageProvider {
     private final ProfileRepository profiles;
@@ -21,20 +23,26 @@ class UserMediaUsage implements MediaUsageProvider {
 
     @Override
     public List<MediaUsage> findUsages(UUID assetId) {
-        return profiles.avatarOwners(assetId).stream().map(UserMediaUsage::usage).toList();
+        return Stream.concat(profiles.avatarOwners(assetId).stream().map(owner -> usage(owner, "AVATAR")),
+                profiles.coverOwners(assetId).stream().map(owner -> usage(owner, "COVER"))).toList();
     }
 
     @Override
     public Map<UUID, List<MediaUsage>> findAllUsages() {
         Map<UUID, List<MediaUsage>> usages = new HashMap<>();
         for (var avatar : profiles.avatars()) {
-            usages.computeIfAbsent(avatar.getAssetId(), ignored -> new ArrayList<>()).add(usage(avatar.getOwnerId()));
+            usages.computeIfAbsent(avatar.getAssetId(), ignored -> new ArrayList<>())
+                    .add(usage(avatar.getOwnerId(), "AVATAR"));
+        }
+        for (var cover : profiles.covers()) {
+            usages.computeIfAbsent(cover.getAssetId(), ignored -> new ArrayList<>())
+                    .add(usage(cover.getOwnerId(), "COVER"));
         }
 
         return usages;
     }
 
-    private static MediaUsage usage(UUID owner) {
-        return new MediaUsage("USER", "USER_PROFILE", owner, null, "AVATAR", MediaUsageScope.CURRENT);
+    private static MediaUsage usage(UUID owner, String role) {
+        return new MediaUsage("USER", "USER_PROFILE", owner, null, role, MediaUsageScope.CURRENT);
     }
 }

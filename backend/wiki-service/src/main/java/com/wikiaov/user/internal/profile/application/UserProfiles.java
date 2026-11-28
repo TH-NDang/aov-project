@@ -6,11 +6,15 @@ import com.wikiaov.access.AuditEntry;
 import com.wikiaov.access.AuditLog;
 import com.wikiaov.access.CurrentActor;
 import com.wikiaov.media.AvatarUploads;
+import com.wikiaov.media.MediaAssetReference;
+import com.wikiaov.media.MediaAssets;
+import com.wikiaov.media.MediaSemanticType;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.PageSlice;
 import com.wikiaov.platform.PlatformErrorCode;
 import com.wikiaov.user.internal.application.ProfileDefaults;
 import com.wikiaov.user.internal.application.UserErrorCode;
+import com.wikiaov.user.internal.application.response.ProfileCards;
 import com.wikiaov.user.internal.application.response.UserProfile;
 import com.wikiaov.user.internal.domain.ProfileInput;
 import com.wikiaov.user.internal.profile.application.mapper.UserProfileMapper;
@@ -18,6 +22,9 @@ import com.wikiaov.user.internal.profile.persistence.ProfileRepository;
 import com.wikiaov.user.internal.profile.persistence.entity.Profile;
 import java.sql.SQLException;
 import java.time.Clock;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -39,9 +46,11 @@ public class UserProfiles {
     private final AvatarUploads avatars;
     private final UserProfileMapper mapper;
     private final ProfileDefaults defaults;
+    private final MediaAssets media;
 
     public UserProfiles(ProfileRepository profiles, CurrentActor currentActor, AuditLog audit, AvatarUploads avatars,
-            Clock clock, UserProfileMapper mapper, ProfileDefaults defaults) {
+            Clock clock, UserProfileMapper mapper, ProfileDefaults defaults, MediaAssets media) {
+        this.media = media;
         this.profiles = profiles;
         this.clock = clock;
         this.currentActor = currentActor;
@@ -57,7 +66,7 @@ public class UserProfiles {
         return profiles.findByIssuerAndSubject(actor.issuer(), actor.subject()).map(this::view).orElseGet(
                 () -> new UserProfile(null, actor.displayName() == null ? "" : actor.displayName(), "",
                         defaults.locale(),
-                        defaults.timeZone(), "AUTO", null, false, null, null, 0, null, null));
+                        defaults.timeZone(), "AUTO", null, false, null, null, null, null, 0, null, null));
     }
 
     @Transactional
@@ -65,6 +74,7 @@ public class UserProfiles {
         Actor actor = human();
         var existing = profiles.findByIssuerAndSubject(actor.issuer(), actor.subject());
         validateAvatar(input, existing.map(Profile::getAvatarAssetId).orElse(null));
+        validateCover(input, existing.map(Profile::getCoverAssetId).orElse(null));
 
         Profile row = existing.map(profile -> update(profile, input))
                 .orElseGet(() -> createOwnProfile(actor, input));
@@ -94,11 +104,38 @@ public class UserProfiles {
         Actor actor = human();
         var existing = require(id);
         validateAvatar(input, existing.getAvatarAssetId());
+        validateCover(input, existing.getCoverAssetId());
 
         var row = update(existing, input);
         record(actor, row, input.expectedVersion());
 
         return view(row);
+    }
+
+    /** Most cards one request may ask for: a page of posts with its comments. */
+    static final int CARDS_LIMIT = 60;
+
+    /**
+     * The public cards of the given keys (ADR-039). Anyone may read them; a key names a card only where community-service
+     * showed it, on a member page that is not hidden.
+     */
+    @Transactional(readOnly = true)
+    public ProfileCards cards(Collection<UUID> keys) {
+        var wanted = new LinkedHashSet<>(keys);
+        if (wanted.size() > CARDS_LIMIT) {
+            throw new ApiException(UserErrorCode.USER_PROFILE_CARDS_LIMIT,
+                    "At most " + CARDS_LIMIT + " profile cards can be read at once.");
+        }
+        if (wanted.isEmpty()) {
+            return new ProfileCards(List.of());
+        }
+
+        var rows = profiles.findByPublicKeyIn(wanted);
+        var covers = media.findAll(rows.stream().map(Profile::getCoverAssetId).filter(Objects::nonNull).toList());
+
+        return new ProfileCards(rows.stream().map(row -> new ProfileCards.Card(row.getPublicKey(), row.getBiography(),
+                row.getAvatarAssetId() == null ? null : avatars.previewUrl(row.getAvatarAssetId()).orElse(null),
+                coverUrl(row.getCoverAssetId() == null ? null : covers.get(row.getCoverAssetId())))).toList());
     }
 
     private Profile createOwnProfile(Actor actor, ProfileInput input) {
@@ -151,11 +188,32 @@ public class UserProfiles {
         }
     }
 
+    /** A cover must be a skin art the Wiki can show; keeping the saved one needs no check. */
+    private void validateCover(ProfileInput input, @Nullable UUID previous) {
+        if (input.cover() == null || input.cover().assetId() == null
+                || Objects.equals(previous, input.cover().assetId())) {
+            return;
+        }
+
+        var asset = media.find(input.cover().assetId()).orElse(null);
+        if (asset == null || !asset.usable() || asset.semanticType() != MediaSemanticType.HERO_SKIN_ART) {
+            throw new ApiException(UserErrorCode.USER_COVER_INVALID, "Cover must be a skin art shown on the Wiki.");
+        }
+    }
+
     private UserProfile view(Profile row) {
         String avatarUrl = row.getAvatarAssetId() == null
                 ? null
                 : avatars.previewUrl(row.getAvatarAssetId()).orElse(null);
-        return mapper.toResponse(row, avatarUrl);
+        String coverUrl = row.getCoverAssetId() == null
+                ? null
+                : coverUrl(media.find(row.getCoverAssetId()).orElse(null));
+        return mapper.toResponse(row, avatarUrl, coverUrl);
+    }
+
+    /** A cover whose picture was retired since it was chosen shows no cover. */
+    private static @Nullable String coverUrl(@Nullable MediaAssetReference asset) {
+        return asset == null || !asset.usable() ? null : asset.currentVersion().url();
     }
 
     private void record(Actor actor, Profile row, long before) {

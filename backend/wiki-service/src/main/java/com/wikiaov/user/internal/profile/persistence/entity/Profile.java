@@ -1,6 +1,7 @@
 package com.wikiaov.user.internal.profile.persistence.entity;
 
 import com.wikiaov.user.internal.domain.ProfileInput;
+import com.wikiaov.user.internal.domain.ProfileKey;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -28,6 +29,8 @@ public class Profile implements Persistable<UUID> {
     private String issuer;
     @Column(nullable = false, updatable = false, columnDefinition = "text")
     private String subject;
+    @Column(name = "public_key", nullable = false, updatable = false)
+    private UUID publicKey;
     @Column(name = "display_name", nullable = false, length = 80)
     private String displayName;
     @Column(nullable = false, length = 1000)
@@ -46,6 +49,8 @@ public class Profile implements Persistable<UUID> {
     private boolean autoTranslate;
     @Column(name = "avatar_asset_id")
     private @Nullable UUID avatarAssetId;
+    @Column(name = "cover_asset_id")
+    private @Nullable UUID coverAssetId;
     @Version
     @Column(nullable = false)
     private long version = 1;
@@ -61,6 +66,7 @@ public class Profile implements Persistable<UUID> {
         profile.id = UUID.randomUUID();
         profile.issuer = issuer;
         profile.subject = subject;
+        profile.publicKey = ProfileKey.of(issuer, subject);
         profile.createdAt = now;
         profile.update(input, now);
         return profile;
@@ -82,6 +88,9 @@ public class Profile implements Persistable<UUID> {
             autoTranslate = input.autoTranslate();
         }
         avatarAssetId = input.avatarAssetId();
+        if (input.cover() != null) {
+            coverAssetId = input.cover().assetId();
+        }
         // Every accepted save must dirty the entity, even when a test clock is fixed.
         updatedAt = updatedAt != null && !now.isAfter(updatedAt) ? updatedAt.plusNanos(1000) : now;
     }
