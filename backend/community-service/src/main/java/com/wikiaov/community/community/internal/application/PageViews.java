@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.application;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.wikiaov.community.community.internal.domain.NotificationKind;
 import com.wikiaov.community.community.internal.domain.PageContent;
+import com.wikiaov.community.community.internal.domain.Reaction;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -89,7 +90,8 @@ public final class PageViews {
 
     /**
      * A post. {@code authorId} opens the writer's member page: null when the post speaks for the page or the writer
-     * hides their page.
+     * hides their page. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
+     * {@code reaction} is the reader's own, null for anonymous lists.
      */
     public record Post(
             UUID id,
@@ -109,7 +111,9 @@ public final class PageViews {
             String videoUrl,
             List<String> imageUrls,
             boolean pinned,
-            @Nullable UUID authorId
+            @Nullable UUID authorId,
+            @Nullable Reaction reaction,
+            Map<Reaction, Long> reactions
     ) {
     }
 
@@ -135,9 +139,12 @@ public final class PageViews {
     ) {
     }
 
+    /** A reader's reaction after giving or taking it back, with the new counts. */
     public record Liking(
             boolean liked,
-            long likes
+            long likes,
+            @Nullable Reaction reaction,
+            Map<Reaction, Long> reactions
     ) {
     }
 
@@ -157,7 +164,9 @@ public final class PageViews {
             @Nullable UUID parentId,
             long likes,
             boolean liked,
-            @Nullable UUID authorId
+            @Nullable UUID authorId,
+            @Nullable Reaction reaction,
+            Map<Reaction, Long> reactions
     ) {
     }
 

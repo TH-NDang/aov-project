@@ -661,6 +661,51 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void readersKeepOneReactionPerPostAndCountsGoByKind() throws Exception {
+        String pageId = publishedOrganization("Reacted organization");
+        var story = send(post(ROOT + "/me/pages/" + pageId + "/posts"), "reaction-author", false,
+                Map.of("body", "Reactions", "asPage", false, "publish", true));
+        String like = ROOT + "/me/posts/" + story.path("id").asText() + "/like";
+
+        send(post(like), "fan", false, Map.of("liked", true, "reaction", "HAHA"));
+        send(post(like), "other-fan", false, Map.of("liked", true));
+        var changed = send(post(like), "fan", false, Map.of("liked", true, "reaction", "LOVE"));
+
+        assertThat(changed.path("reaction").asText()).isEqualTo("LOVE");
+        assertThat(changed.path("likes").asLong()).isEqualTo(2);
+        assertThat(changed.path("reactions").path("LOVE").asLong()).isEqualTo(1);
+        assertThat(changed.path("reactions").path("LIKE").asLong()).isEqualTo(1);
+        assertThat(changed.path("reactions").has("HAHA")).isFalse();
+        mvc.perform(as(get(ROOT + "/me/pages/" + pageId + "/feed"), "fan", false))
+                .andExpect(jsonPath("$.items[0].reaction").value("LOVE"))
+                .andExpect(jsonPath("$.items[0].liked").value(true));
+        mvc.perform(get(ROOT + "/pages/" + pageId + "/posts")).andExpect(jsonPath("$.items[0].reaction").isEmpty())
+                .andExpect(jsonPath("$.items[0].reactions.LOVE").value(1));
+        mvc.perform(as(post(like), "fan", false).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"liked\":true,\"reaction\":\"MEH\"}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aNewReactionToACommentReplacesTheReadersFirst() throws Exception {
+        String pageId = publishedOrganization("Reacted comments");
+        var story = send(post(ROOT + "/me/pages/" + pageId + "/posts"), "comment-reaction-author", false,
+                Map.of("body", "Talk", "asPage", false, "publish", true));
+        String storyId = story.path("id").asText();
+        var comment = send(post(ROOT + "/me/posts/" + storyId + "/comments"), "talker", false,
+                Map.of("body", "Hello", "asPage", false));
+        String like = ROOT + "/me/comments/" + comment.path("id").asText() + "/like";
+
+        send(post(like), "fan", false, Map.of("liked", true, "reaction", "WOW"));
+        var changed = send(post(like), "fan", false, Map.of("liked", true, "reaction", "SAD"));
+
+        assertThat(changed.path("likes").asLong()).isEqualTo(1);
+        assertThat(changed.path("reaction").asText()).isEqualTo("SAD");
+        mvc.perform(as(get(ROOT + "/me/posts/" + storyId + "/comments"), "fan", false))
+                .andExpect(jsonPath("$.items[0].reaction").value("SAD"))
+                .andExpect(jsonPath("$.items[0].reactions.SAD").value(1));
+    }
+
+    @Test
     void writersGetAPublicMemberPageWithTheirPublishedPosts() throws Exception {
         String pageId = publishedOrganization("Member organization");
         String writer = "member-" + UUID.randomUUID();

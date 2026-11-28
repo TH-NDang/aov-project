@@ -8,6 +8,7 @@ import com.wikiaov.community.community.internal.domain.PageAuditAction;
 import com.wikiaov.community.community.internal.domain.PageContent.Role;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostStatus;
+import com.wikiaov.community.community.internal.domain.Reaction;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.persistence.CommentLikeRepository;
@@ -18,8 +19,7 @@ import com.wikiaov.community.community.internal.social.persistence.CommunityPost
 import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -61,17 +61,10 @@ public class PostComments {
         var ids = rows.map(CommunityComment::getId).toList();
         var authors = members.authors(rows.getContent().stream().filter(row -> !row.getAsPage())
                 .map(CommunityComment::getActor).collect(Collectors.toSet()));
-        var likeCounts = new HashMap<UUID, Long>();
-        var liked = new HashSet<UUID>();
-        if (!ids.isEmpty()) {
-            likes.countByComments(ids).forEach(count -> likeCounts.put(count.getCommentId(), count.getLikes()));
-            if (actor != null) {
-                liked.addAll(likes.likedBy(actor.key(), ids));
-            }
-        }
+        var tally = reactions(ids, actor);
 
-        return PageSlice.from(rows.map(row -> view(row, actor, likeCounts.getOrDefault(row.getId(), 0L),
-                liked.contains(row.getId()), row.getAsPage() ? null : authors.get(row.getActor()))));
+        return PageSlice
+                .from(rows.map(row -> view(row, actor, tally, row.getAsPage() ? null : authors.get(row.getActor()))));
     }
 
     /**
@@ -114,21 +107,26 @@ public class PostComments {
         }
         access.audit(post.getPageId(), actor, PageAuditAction.PAGE_COMMENT_ADDED);
 
-        return view(row, actor, 0, false, asPage ? null : members.author(actor.key()));
+        return view(row, actor, ReactionTally.empty(), asPage ? null : members.author(actor.key()));
     }
 
-    /** Likes or unlikes a visible comment of a published post; repeats change nothing. */
-    public Liking like(UUID commentId, boolean liked) {
+    /**
+     * Gives the reader's reaction to a visible comment of a published post, {@code LIKE} unless named, or takes it
+     * back; giving another kind replaces the first.
+     */
+    public Liking like(UUID commentId, boolean liked, @Nullable Reaction reaction) {
         var actor = CommunityActor.require();
         var comment = visible(commentId);
         publishedPost(comment.getPostId());
 
         if (liked) {
-            likes.like(UUID.randomUUID(), commentId, actor.key());
+            likes.react(UUID.randomUUID(), commentId, actor.key(),
+                    (reaction == null ? Reaction.LIKE : reaction).name());
         } else {
             likes.unlike(commentId, actor.key());
         }
-        return new Liking(liked, likes.countByCommentId(commentId));
+
+        return reactions(List.of(commentId), actor).liking(commentId);
     }
 
     private CommunityComment visible(UUID commentId) {
@@ -150,10 +148,19 @@ public class PostComments {
         return post;
     }
 
-    private static Comment view(CommunityComment row, @Nullable CommunityActor actor, long likeCount, boolean liked,
+    private ReactionTally reactions(List<UUID> ids, @Nullable CommunityActor actor) {
+        if (ids.isEmpty()) {
+            return ReactionTally.empty();
+        }
+        return ReactionTally.of(likes.countReactions(ids),
+                actor == null ? List.of() : likes.reactionsOf(actor.key(), ids));
+    }
+
+    private static Comment view(CommunityComment row, @Nullable CommunityActor actor, ReactionTally tally,
             @Nullable UUID authorId) {
+        var mine = tally.mineOf(row.getId());
         return new Comment(row.getId(), row.getPostId(), row.getAuthorName(), row.getAsPage(), row.getBody(),
-                row.getCreatedAt(), actor != null && actor.key().equals(row.getActor()), row.getParentId(), likeCount,
-                liked, authorId);
+                row.getCreatedAt(), actor != null && actor.key().equals(row.getActor()), row.getParentId(),
+                tally.total(row.getId()), mine != null, authorId, mine, tally.countsOf(row.getId()));
     }
 }

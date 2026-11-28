@@ -14,6 +14,7 @@ import com.wikiaov.community.community.internal.application.PageViews.Report;
 import com.wikiaov.community.community.internal.application.PageViews.TeamAffiliation;
 import com.wikiaov.community.community.internal.application.PageViews.UnreadCount;
 import com.wikiaov.community.community.internal.domain.PageContent;
+import com.wikiaov.community.community.internal.domain.Reaction;
 import com.wikiaov.community.platform.PageLimits;
 import com.wikiaov.community.platform.PageSlice;
 import io.swagger.v3.oas.annotations.Operation;
@@ -113,8 +114,10 @@ public interface PageApi {
     ) {
     }
 
+    /** Gives a reaction, LIKE when {@code reaction} is null, or takes it back when {@code liked} is false. */
     record Like(
-            boolean liked
+            boolean liked,
+            @Nullable Reaction reaction
     ) {
     }
 

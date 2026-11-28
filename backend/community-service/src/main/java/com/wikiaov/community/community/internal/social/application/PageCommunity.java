@@ -11,6 +11,7 @@ import com.wikiaov.community.community.internal.domain.PageContent.Role;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostContent;
 import com.wikiaov.community.community.internal.domain.PostStatus;
+import com.wikiaov.community.community.internal.domain.Reaction;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.persistence.CommunityComment;
@@ -27,7 +28,6 @@ import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.CompetitionAssets;
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -173,9 +173,8 @@ public class PageCommunity {
             notifications.followers(pageId, NotificationKind.PAGE_POST_PUBLISHED,
                     Map.of(NotificationKind.PAGE_NAME, profile.getPublishedContent().name()));
         }
-        return postView(row, actor, likes.countByPostId(row.getId()),
-                likes.existsByPostIdAndActor(row.getId(), actor.key()),
-                comments.countVisible(row.getId()), authorOf(row));
+        return postView(row, actor, reactions(List.of(row.getId()), actor), comments.countVisible(row.getId()),
+                authorOf(row));
     }
 
     public void follow(UUID pageId, boolean following) {
@@ -222,20 +221,21 @@ public class PageCommunity {
         posts.saveAndFlush(post);
         access.audit(pageId, actor, pinned ? PageAuditAction.PAGE_POST_PINNED : PageAuditAction.PAGE_POST_UNPINNED);
 
-        return postView(post, actor, likes.countByPostId(postId), likes.existsByPostIdAndActor(postId, actor.key()),
-                comments.countVisible(postId), authorOf(post));
+        return postView(post, actor, reactions(List.of(postId), actor), comments.countVisible(postId), authorOf(post));
     }
 
-    public Liking like(UUID postId, boolean liked) {
+    /** Gives the reader's reaction to a published post, {@code LIKE} unless named, or takes it back. */
+    public Liking like(UUID postId, boolean liked, @Nullable Reaction reaction) {
         var actor = CommunityActor.require();
         publishedPost(postId);
 
         if (liked) {
-            likes.like(UUID.randomUUID(), postId, actor.key());
+            likes.react(UUID.randomUUID(), postId, actor.key(), (reaction == null ? Reaction.LIKE : reaction).name());
         } else {
             likes.unlike(postId, actor.key());
         }
-        return new Liking(liked, likes.countByPostId(postId));
+
+        return reactions(List.of(postId), actor).liking(postId);
     }
 
     public void report(UUID pageId, UUID postId, UUID commentId, String reason) {
@@ -341,21 +341,15 @@ public class PageCommunity {
     private Page<Post> views(Page<CommunityPost> rows,
             CommunityActor actor) {
         var ids = rows.map(CommunityPost::getId).getContent();
-        var likeCounts = new HashMap<UUID, Long>();
         var commentCounts = new HashMap<UUID, Long>();
-        var liked = new HashSet<UUID>();
         var authors = members.authors(rows.getContent().stream().filter(row -> !row.getAsPage())
                 .map(CommunityPost::getActor).collect(Collectors.toSet()));
+        var tally = reactions(ids, actor);
         if (!ids.isEmpty()) {
-            likes.countByPosts(ids).forEach(count -> likeCounts.put(count.getPostId(), count.getLikes()));
             comments.countByPosts(ids).forEach(count -> commentCounts.put(count.getPostId(), count.getComments()));
-            if (actor != null) {
-                liked.addAll(likes.likedBy(actor.key(), ids));
-            }
         }
 
-        return rows.map(row -> postView(row, actor, likeCounts.getOrDefault(row.getId(), 0L),
-                liked.contains(row.getId()), commentCounts.getOrDefault(row.getId(), 0L),
+        return rows.map(row -> postView(row, actor, tally, commentCounts.getOrDefault(row.getId(), 0L),
                 row.getAsPage() ? null : authors.get(row.getActor())));
     }
 
@@ -373,12 +367,22 @@ public class PageCommunity {
         return row.getAsPage() ? null : members.author(row.getActor());
     }
 
-    private Post postView(CommunityPost row, CommunityActor actor, long likeCount, boolean liked, long commentCount,
+    /** The reactions of the given posts; {@code actor} null reads no reader's own. */
+    private ReactionTally reactions(List<UUID> ids, @Nullable CommunityActor actor) {
+        if (ids.isEmpty()) {
+            return ReactionTally.empty();
+        }
+        return ReactionTally.of(likes.countReactions(ids),
+                actor == null ? List.of() : likes.reactionsOf(actor.key(), ids));
+    }
+
+    private Post postView(CommunityPost row, CommunityActor actor, ReactionTally tally, long commentCount,
             @Nullable UUID authorId) {
+        var mine = tally.mineOf(row.getId());
         return new Post(row.getId(), row.getVersion(), row.getPageId(), row.getAuthorName(), row.getAsPage(),
                 row.getBody(), row.getStatus().name(), row.getCreatedAt(),
-                actor != null && actor.key().equals(row.getActor()), likeCount, liked, commentCount, row.getKind(),
-                row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()), row.getPinnedAt() != null,
-                authorId);
+                actor != null && actor.key().equals(row.getActor()), tally.total(row.getId()), mine != null,
+                commentCount, row.getKind(), row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()),
+                row.getPinnedAt() != null, authorId, mine, tally.countsOf(row.getId()));
     }
 }
