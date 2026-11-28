@@ -1,9 +1,8 @@
 /*
  * Every section of the Wiki as quiet tiles: a flat dark tile with cut corners, the section's mark in a hexagonal socket
  * over its name; group titles are muted small capitals. Only the current tile takes the gold: a 1px rim, a faint gold
- * panel and a gold mark. A section the version in force changed carries a small tag on its corner with the word for
- * what it did, in that kind's colour, a dot of that colour when only the sockets show. The sidebar holds two tiles to a
- * row; the contents sheet three.
+ * panel and a gold mark. A section the version in force changed carries a quiet blue "New" tag on its corner, a small
+ * blue dot when only the sockets show. The sidebar holds two tiles to a row; the contents sheet three.
  */
 .wiki-library-navigation {
   --nav-tile: var(--aov-wiki-panel-deep);
@@ -129,11 +128,7 @@
   -webkit-line-clamp: 2;
   text-wrap: balance;
 }
-/*
- * Changed by the version in force: a small tag on the tile's upper right, the word in the colour of the change on a dark
- * plate of that colour, never blinking. The colours are the change tags' own: a buff red, a nerf green, a rework amber,
- * something new gold, anything else blue.
- */
+/* Changed by the version in force: a small "New" tag on the tile's upper right, blue words on a dark blue plate. */
 .wiki-library-nav-tag {
   --tag-tone: var(--aov-info);
   font: 600 0.75rem/1rem var(--wiki-font-reading);
@@ -145,18 +140,6 @@
   background: color-mix(in srgb, var(--tag-tone) 16%, var(--nav-tile));
   color: var(--tag-tone);
   white-space: nowrap;
-}
-.wiki-library-nav-tag[data-tone="up"] {
-  --tag-tone: var(--aov-danger);
-}
-.wiki-library-nav-tag[data-tone="down"] {
-  --tag-tone: var(--aov-success);
-}
-.wiki-library-nav-tag[data-tone="rework"] {
-  --tag-tone: var(--aov-warning);
-}
-.wiki-library-nav-tag[data-tone="new"] {
-  --tag-tone: var(--aov-accent);
 }
 
 /* ---------- Sidebar of the wide layout ---------- */
@@ -236,7 +219,7 @@
   .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-socket {
     --socket-size: 36px;
   }
-  /* No room for words: the tag shrinks to a dot of its colour by the socket's shoulder, named by the tooltip. */
+  /* No room for words: the tag shrinks to a blue dot by the socket's shoulder, named by the tooltip. */
   .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-tag {
     top: 4px;
     right: 4px;

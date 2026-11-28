@@ -3,8 +3,6 @@ import { Link } from "react-router"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { WikiIcon, type WikiIconName } from "./wiki-icon"
 import { ChangeKindMark } from "./change-tag"
-import { patchChangeTone, sectionTagWord } from "../lib/change-kinds"
-import { sectionTagKind } from "../lib/section-tag-kind"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { useSeasonMarks } from "../lib/season-updates"
 import { wikiSections, type WikiSectionKey, SECTION_NAMES } from "../lib/wiki-sections"
@@ -48,9 +46,8 @@ const KIND_WORDS: Record<string, [string, string]> = {
  * Every section of the Wiki in its group, as quiet tiles: each section's mark in a hexagonal socket over its name, two
  * to a row under a muted title; only the current tile takes the gold. `sidebar` is the column beside every section page
  * of the wide layout, which starts with the home page and narrows to its sockets below 1180px; `sheet` is the contents
- * sheet of the compact header, the same tiles three to a row. A section the version in force changed carries a tag on
- * its corner with the word for what it did (New, Buff, Nerf, Rework, Fix, Balance…) in that kind's colour, a small dot
- * of that colour when only sockets show, detailed by its tooltip.
+ * sheet of the compact header, the same tiles three to a row. A section the version in force changed carries a quiet
+ * "New" tag on its corner (a small blue dot when only sockets show); its tooltip says what the version changed.
  */
 export function LibraryNavigation({
   active,
@@ -69,7 +66,6 @@ export function LibraryNavigation({
 
   const entry = (key: string, to: string, icon: WikiIconName, name: string, current = false) => {
     const mark = marks[key as WikiSectionKey]
-    const tagKind = mark && sectionTagKind(mark.kinds.map(([kind]) => kind))
     const tip: Tip = mark
       ? {
           name,
@@ -107,10 +103,10 @@ export function LibraryNavigation({
             <WikiIcon name={icon} size={22} />
           </span>
           <span className="wiki-library-nav-name">{name}</span>
-          {tagKind && (
-            <span className="wiki-library-nav-tag" data-tone={patchChangeTone(tagKind)}>
+          {mark && (
+            <span className="wiki-library-nav-tag">
               <span className="sr-only">: </span>
-              {sectionTagWord(tagKind, locale)}
+              {t("Mới", "New")}
             </span>
           )}
         </Link>
