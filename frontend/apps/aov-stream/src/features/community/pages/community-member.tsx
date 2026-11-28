@@ -156,7 +156,7 @@ function MemberBody({ member, mine, children }: { member: CommunityMember; mine:
  * the name with the flag of their region and a line of introduction beside it, ⋯ and Follow at the right, then four
  * figures: posts, whom they follow, who follows them and the reactions their writing received. The two follow figures
  * open their lists. On their own page Follow becomes "Edit profile" and the cover offers to change it. On a phone ⋯ is
- * in the page's bar and Follow is a round plus.
+ * in the page's bar and Follow is a small flat plus.
  */
 function MemberHead({ member, card, mine }: { member: CommunityMember; card: ProfileCard | null; mine: boolean }) {
   const [lists, setLists] = useState<FollowSide | null>(null)
@@ -214,7 +214,7 @@ function MemberHead({ member, card, mine }: { member: CommunityMember; card: Pro
               memberId={member.id}
               name={member.name}
               followed={member.followed === true}
-              round={compact}
+              plus={compact}
             />
           )}
         </div>

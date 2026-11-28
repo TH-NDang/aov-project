@@ -36,21 +36,21 @@ export function useFollowMember() {
 }
 
 /**
- * "Follow" or "Following" for one member; a guest is asked to sign in first. `round` draws it as a round mark, a plus
- * or a tick, as the head of a member page does on a phone.
+ * "Follow" or "Following" for one member; a guest is asked to sign in first. `plus` draws it as a small flat mark, a
+ * plus or a tick, as the head of a member page does on a phone.
  */
 export function FollowMemberButton({
   memberId,
   name,
   followed,
   compact = false,
-  round = false,
+  plus = false,
 }: {
   memberId: string
   name: string
   followed: boolean
   compact?: boolean
-  round?: boolean
+  plus?: boolean
 }) {
   const { text } = useStreamLocale()
   const signedIn = useSignedInAction()
@@ -60,16 +60,16 @@ export function FollowMemberButton({
       type="button"
       className="cp-follow-button"
       data-compact={compact || undefined}
-      data-round={round || undefined}
+      data-plus={plus || undefined}
       aria-pressed={followed}
       aria-label={
-        round
+        plus
           ? followed
             ? text(`Đang theo dõi ${name}. Bấm để bỏ theo dõi`, `Following ${name}. Press to unfollow`)
             : text(`Theo dõi ${name}`, `Follow ${name}`)
           : undefined
       }
-      title={round ? (followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")) : undefined}
+      title={plus ? (followed ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")) : undefined}
       disabled={follow.isPending}
       onClick={() =>
         signedIn(text(`Đăng nhập để theo dõi ${name}.`, `Sign in to follow ${name}.`), () =>
@@ -77,8 +77,8 @@ export function FollowMemberButton({
         )
       }
     >
-      {round ? (
-        <StreamIcon name={followed ? "check" : "plus"} size={22} />
+      {plus ? (
+        <StreamIcon name={followed ? "check" : "plus"} size={18} />
       ) : followed ? (
         <>
           <StreamIcon name="check" size={16} />

@@ -288,7 +288,7 @@
   }
   .cp-member-actions {
     justify-content: flex-end;
-    padding-top: 10px;
+    padding-top: 8px;
   }
   /* On a phone the words are a block of their own under the avatar's row. */
   .cp-member-words {
@@ -296,7 +296,7 @@
     grid-area: words;
     min-width: 0;
     gap: 4px;
-    padding-top: 8px;
+    padding-top: 6px;
   }
   .cp-member-name,
   .cp-member-bio,
