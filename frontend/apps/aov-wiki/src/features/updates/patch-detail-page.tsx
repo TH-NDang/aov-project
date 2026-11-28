@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { ChangeKindMark, ChangeTag } from "../../components/change-tag"
 import { WikiTip } from "../../components/wiki-tip"
-import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Link, useLocation, useNavigate, useParams } from "react-router"
 import { KIND_ORDER, patchChangeLabel, patchChangeTone } from "../../lib/change-kinds"
@@ -782,7 +781,7 @@ export function PatchDetailPage() {
   )
 
   return (
-    <TooltipProvider delayDuration={120}>
+    <>
       {release ? (
         <PatchContent key={release.id} release={release} />
       ) : releases.isPending ? (
@@ -805,6 +804,6 @@ export function PatchDetailPage() {
           <Link to={href("/updates")}>{wikiText(locale, "Xem tất cả bản cập nhật", "See all updates")}</Link>
         </div>
       )}
-    </TooltipProvider>
+    </>
   )
 }

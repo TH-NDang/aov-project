@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
-import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { patchChangeLabel } from "../../lib/change-kinds"
@@ -245,19 +244,16 @@ export function UpdatesPage() {
                   </small>
                 </h2>
               </header>
-              {/* Marks and faces name themselves in a tooltip; neighbouring ones open without a new wait. */}
-              <TooltipProvider delayDuration={120}>
-                <ol>
-                  {items.map((release) => (
-                    <PatchRow
-                      key={release.id}
-                      release={release}
-                      variant={variants.get(release.variantId)}
-                      faces={faces}
-                    />
-                  ))}
-                </ol>
-              </TooltipProvider>
+              <ol>
+                {items.map((release) => (
+                  <PatchRow
+                    key={release.id}
+                    release={release}
+                    variant={variants.get(release.variantId)}
+                    faces={faces}
+                  />
+                ))}
+              </ol>
             </section>
           ))}
           <InfiniteScroll

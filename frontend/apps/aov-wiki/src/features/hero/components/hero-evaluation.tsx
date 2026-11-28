@@ -353,7 +353,10 @@ export function HeroEvaluation({
       )}
       {!!traits.length && (
         <>
-          <h3 className="wiki-evaluation-subtitle">{text("Đặc điểm bộ kỹ năng", "What the kit can do")}</h3>
+          {/* The subtitle parts the traits from the ranking and notes above; alone, the section's title says it. */}
+          {(rankingShown || !!notes.length) && (
+            <h3 className="wiki-evaluation-subtitle">{text("Đặc điểm bộ kỹ năng", "What the kit can do")}</h3>
+          )}
           <TraitList hero={hero} traits={traits} links={links} onOpenSkill={onOpenSkill} />
         </>
       )}

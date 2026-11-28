@@ -553,7 +553,14 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   không liệt kê chính tướng giữ dạng. Tướng chưa có vị trí thì lấy các tướng chung vai trò. Dữ liệu là danh sách tướng
   của thư viện, không gọi thêm API. Mỗi tướng là ô nhỏ giống bảng Đổi tướng nhanh (ảnh vuông và tên). Trên wide là một hàng 8 ô; trên compact là một hàng cuộn ngang, ô kế tiếp ló ra ở mép màn hình. "Xem tất cả" mở thư viện lọc theo đường đó.
 - Build đề cử (`hero-builds.tsx`, ADR-026) đọc từ `GET /api/wiki/v1/builds?hero=<mã>&region=<thị trường>` và chỉ hiện khi
-  đã có build được ghi nhận cho tướng.
+  đã có build được ghi nhận cho tướng. Dòng nguồn chỉ ghi nguồn, thị trường, ngày chụp và bản (ví dụ "Đề cử Pro · Việt
+  Nam · 11/11/2026 · bản 30/10/2026"); chỉ khi có từ hai bộ mới ghi "Bộ 1", "Bộ 2". Rê chuột lên một trang bị, phù hiệu
+  hoặc phép thì thẻ của nó mở ra như một tên nhắc tới trong bài.
+- Trang tướng chỉ giữ phần cần đọc (chủ dự án, 29/11/2026): chỉ số công bằng 0 (Công phép của tướng vật lý) không hiện;
+  tiêu đề phụ "Đặc điểm bộ kỹ năng" chỉ hiện khi Đánh giá còn xếp hạng hoặc nhận xét ở trên. Các nút và dấu chỉ có hình
+  (đổi tướng, bút góp ý, dấu "Đổi ở bản đang xem" trên thẻ kỹ năng, ảnh nhỏ của trang phục) có thẻ tooltip của Wiki
+  (`WikiTip`, `src/components/wiki-tip.tsx`) thay cho tooltip mặc định của trình duyệt; App bọc mọi trang trong một
+  `TooltipProvider` chờ 0,12 giây.
 - Mục Trang phục nằm dưới bộ kỹ năng, lấy từ `GET /api/wiki/v1/skins?hero=<mã tướng>` theo đúng mốc dữ liệu đang xem, kèm
   liên kết sang thư viện Trang phục. Ảnh lớn giữ tỉ lệ ảnh trang phục trong game, bên dưới ghi tên, bậc và cách nhận. Khi
   đủ chỗ, các trang phục khác xếp lưới bên cạnh ảnh, số cột chọn để lưới kết thúc cùng ảnh và hàng cuối không còn một ảnh
