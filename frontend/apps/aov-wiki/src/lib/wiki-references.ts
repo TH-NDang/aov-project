@@ -22,6 +22,9 @@ const REFERENCE_TABS: Partial<Record<EntityReference["kind"], WarehouseKind>> = 
   spell: "spells",
 }
 
+/** A term the Wiki's glossary lists. A word kept only for post translation has no page there and is not searched. */
+export const inWikiGlossary = (entity: EntityReference) => entity.kind === "term" && entity.inGlossary !== false
+
 export const wikiReferencesQuery = (scope: WikiCatalogScope) =>
   queryOptions({
     queryKey: referenceKeys.catalog(scope),
@@ -33,6 +36,8 @@ export const wikiReferencesQuery = (scope: WikiCatalogScope) =>
       return {
         ...settings,
         entities: settings.entities.map((entity) => {
+          if (entity.kind === "term" && !inWikiGlossary(entity))
+            return { ...entity, destinations: { ...entity.destinations, wiki: undefined } }
           const tab = REFERENCE_TABS[entity.kind]
           const destination = tab
             ? warehousePath(tab, entity.id)

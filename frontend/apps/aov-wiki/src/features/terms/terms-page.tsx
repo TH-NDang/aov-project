@@ -8,7 +8,7 @@ import { gameIcon } from "@aov/ui/components/game-icons"
 import { createEntityIndex, defaultEntityColor, referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { TermsShowcase } from "./terms-showcase"
-import { wikiReferencesQuery } from "../../lib/wiki-references"
+import { inWikiGlossary, wikiReferencesQuery } from "../../lib/wiki-references"
 import { notFoundMeta, termMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
 import { foldSearchText } from "@aov/ui/lib/search-text"
@@ -53,7 +53,7 @@ export function TermsPage() {
   const terms = useMemo(
     () =>
       (settings?.entities ?? [])
-        .filter((entity) => entity.kind === "term")
+        .filter(inWikiGlossary)
         .flatMap((entity) => {
           const translation = referenceTranslation(entity, locale, fallback)
           return translation ? [{ entity, translation, wide: readsWide(translation.description) }] : []
