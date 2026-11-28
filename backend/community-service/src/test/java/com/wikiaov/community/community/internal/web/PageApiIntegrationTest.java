@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.wikiaov.community.community.internal.domain.MemberProfileKey;
 import com.wikiaov.community.testsupport.ApiCalls;
 import com.wikiaov.community.testsupport.CommunityApplicationTest;
 import java.util.Collections;
@@ -722,6 +723,21 @@ class PageApiIntegrationTest {
     }
 
     @Test
+    void aMemberPageAndWhatTheMemberWritesNameTheirProfileCard() throws Exception {
+        String writer = "carded-" + UUID.randomUUID();
+        String card = MemberProfileKey.of(ApiCalls.ISSUER + "\n" + writer).toString();
+
+        var story = send(post(ROOT + "/me/posts"), writer, false, Map.of("body", "Cover chosen", "publish", true));
+        var comment = send(post(ROOT + "/me/posts/" + story.path("id").asText() + "/comments"), writer, false,
+                Map.of("body", "Looks good", "asPage", false));
+
+        assertThat(story.path("authorProfileKey").asText()).isEqualTo(card);
+        assertThat(comment.path("authorProfileKey").asText()).isEqualTo(card);
+        mvc.perform(get(ROOT + "/members/" + story.path("authorId").asText()))
+                .andExpect(jsonPath("$.profileKey").value(card));
+    }
+
+    @Test
     void aHiddenMemberPageIsMissingAndItsWritingLinksNowhere() throws Exception {
         String writer = "quiet-" + UUID.randomUUID();
         String words = "quiet" + UUID.randomUUID().toString().substring(0, 8);
@@ -737,8 +753,10 @@ class PageApiIntegrationTest {
         assertThat(hidden.path("hidden").asBoolean()).isTrue();
         mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(status().isNotFound());
         mvc.perform(get(ROOT + "/members/" + memberId + "/posts")).andExpect(status().isNotFound());
-        mvc.perform(get(ROOT + "/posts?q=" + words)).andExpect(jsonPath("$.items[0].post.authorId").isEmpty());
-        mvc.perform(get(ROOT + "/posts/" + storyId + "/comments")).andExpect(jsonPath("$.items[0].authorId").isEmpty());
+        mvc.perform(get(ROOT + "/posts?q=" + words)).andExpect(jsonPath("$.items[0].post.authorId").isEmpty())
+                .andExpect(jsonPath("$.items[0].post.authorProfileKey").isEmpty());
+        mvc.perform(get(ROOT + "/posts/" + storyId + "/comments")).andExpect(jsonPath("$.items[0].authorId").isEmpty())
+                .andExpect(jsonPath("$.items[0].authorProfileKey").isEmpty());
         send(put(ROOT + "/me/member"), writer, false, Map.of("hidden", false));
         mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(status().isOk());
     }

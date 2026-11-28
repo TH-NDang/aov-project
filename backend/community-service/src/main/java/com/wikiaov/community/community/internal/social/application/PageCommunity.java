@@ -430,6 +430,6 @@ public class PageCommunity {
                 actor != null && actor.key().equals(row.getActor()), tally.total(row.getId()), mine != null,
                 commentCount, row.getKind(), row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()),
                 row.getPinnedAt() != null, author == null ? null : author.id(), mine, tally.countsOf(row.getId()),
-                author == null ? null : author.region());
+                author == null ? null : author.region(), author == null ? null : author.profileKey());
     }
 }

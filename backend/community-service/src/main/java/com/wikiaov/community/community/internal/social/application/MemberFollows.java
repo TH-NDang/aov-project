@@ -4,6 +4,7 @@ import com.wikiaov.community.community.internal.application.PageChecks;
 import com.wikiaov.community.community.internal.application.PageViews.Following;
 import com.wikiaov.community.community.internal.application.PageViews.MemberCard;
 import com.wikiaov.community.community.internal.application.PageViews.Profile;
+import com.wikiaov.community.community.internal.domain.MemberProfileKey;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.persistence.CommunityMember;
 import com.wikiaov.community.community.internal.social.persistence.MemberFollowRepository;
@@ -79,6 +80,6 @@ public class MemberFollows {
                 : follows.followedAmong(reader.key(), rows.map(CommunityMember::getId).toList());
 
         return PageSlice.from(rows.map(row -> new MemberCard(row.getId(), row.getName(), row.getRegion(),
-                reader == null ? null : followed.contains(row.getId()))));
+                MemberProfileKey.of(row.getActor()), reader == null ? null : followed.contains(row.getId()))));
     }
 }

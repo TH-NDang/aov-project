@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.social.application;
 import com.wikiaov.community.community.internal.application.PageChecks;
 import com.wikiaov.community.community.internal.application.PageViews.MemberSettings;
 import com.wikiaov.community.community.internal.application.PageViews.PublicMember;
+import com.wikiaov.community.community.internal.domain.MemberProfileKey;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.persistence.CommentLikeRepository;
@@ -60,11 +61,18 @@ public class CommunityMembers {
         members.enlist(UUID.randomUUID(), actor.key(), actor.name(), Instant.now());
     }
 
-    /** A writer as their posts and comments name them: the member page and the region it shows. */
+    /**
+     * A writer as their posts and comments name them: the member page, the region it shows and the key of their profile
+     * card.
+     */
     public record Author(
             UUID id,
-            @Nullable String region
+            @Nullable String region,
+            UUID profileKey
     ) {
+        public static Author of(CommunityMember member) {
+            return new Author(member.getId(), member.getRegion(), MemberProfileKey.of(member.getActor()));
+        }
     }
 
     /** The member pages of the given accounts; accounts without a page or with a hidden one are left out. */
@@ -74,7 +82,7 @@ public class CommunityMembers {
             return Map.of();
         }
         return members.findByActorInAndHiddenFalse(actors).stream().collect(Collectors
-                .toMap(CommunityMember::getActor, member -> new Author(member.getId(), member.getRegion())));
+                .toMap(CommunityMember::getActor, Author::of));
     }
 
     @Transactional(readOnly = true)
@@ -107,7 +115,8 @@ public class CommunityMembers {
                 + profiles.followedBy(member.getActor(), 0, 1).totalElements();
         Boolean followed = reader == null ? null : follows.existsByMemberIdAndActor(member.getId(), reader.key());
 
-        return new PublicMember(member.getId(), member.getName(), member.getRegion(), member.getCreatedAt(), postCount,
+        return new PublicMember(member.getId(), member.getName(), member.getRegion(),
+                MemberProfileKey.of(member.getActor()), member.getCreatedAt(), postCount,
                 commentCount, likesReceived, following, followerCount(member), followed);
     }
 

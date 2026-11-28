@@ -83,7 +83,7 @@ public class PostComments {
 
         var rows = comments.writtenBy(member.getActor(), PageProfiles.paging(page, size));
         var tally = reactions(rows.map(CommunityComment::getId).toList(), null);
-        var author = new CommunityMembers.Author(member.getId(), member.getRegion());
+        var author = CommunityMembers.Author.of(member);
         var parents = new HashMap<UUID, CommunityPost>();
         posts.findAllById(rows.map(CommunityComment::getPostId).toSet()).forEach(row -> parents.put(row.getId(), row));
         var cards = profiles.cards(parents.values().stream().map(CommunityPost::getPageId).filter(Objects::nonNull)
@@ -204,6 +204,7 @@ public class PostComments {
         return new Comment(row.getId(), row.getPostId(), row.getAuthorName(), row.getAsPage(), row.getBody(),
                 row.getCreatedAt(), actor != null && actor.key().equals(row.getActor()), row.getParentId(),
                 tally.total(row.getId()), mine != null, author == null ? null : author.id(), mine,
-                tally.countsOf(row.getId()), author == null ? null : author.region());
+                tally.countsOf(row.getId()), author == null ? null : author.region(),
+                author == null ? null : author.profileKey());
     }
 }

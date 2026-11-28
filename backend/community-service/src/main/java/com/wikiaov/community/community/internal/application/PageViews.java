@@ -92,7 +92,8 @@ public final class PageViews {
      * A post. {@code pageId} is the page it speaks for, null for a member's own post. {@code authorId} opens the
      * writer's member page: null when the post speaks for the page or the writer
      * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
-     * {@code reaction} is the reader's own, null for anonymous lists.
+     * {@code reaction} is the reader's own, null for anonymous lists. {@code authorProfileKey} names the writer's profile
+     * card in wiki-service (ADR-039), null exactly when {@code authorId} is.
      */
     public record Post(
             UUID id,
@@ -115,7 +116,8 @@ public final class PageViews {
             @Nullable UUID authorId,
             @Nullable Reaction reaction,
             Map<Reaction, Long> reactions,
-            @Nullable String authorRegion
+            @Nullable String authorRegion,
+            @Nullable UUID authorProfileKey
     ) {
     }
 
@@ -168,7 +170,7 @@ public final class PageViews {
     /**
      * A comment of a post. {@code parentId} is the comment it answers (one level deep), null for one on the post
      * itself; {@code liked} is always false in the anonymous list. {@code authorId} opens the writer's member page,
-     * as on {@link Post}.
+     * as on {@link Post}, and {@code authorProfileKey} names their profile card.
      */
     public record Comment(
             UUID id,
@@ -184,7 +186,8 @@ public final class PageViews {
             @Nullable UUID authorId,
             @Nullable Reaction reaction,
             Map<Reaction, Long> reactions,
-            @Nullable String authorRegion
+            @Nullable String authorRegion,
+            @Nullable UUID authorProfileKey
     ) {
     }
 
@@ -192,11 +195,14 @@ public final class PageViews {
      * A member page: the name the account wrote under last, when it first wrote as itself, how many of its posts and
      * comments are on show, how many reactions they got, how many members and pages it follows and how many members
      * follow it. {@code followed} says whether the reader follows the member, null when nobody is signed in.
+     * {@code profileKey} names the account's profile card in wiki-service, with its introduction, avatar and cover
+     * (ADR-039).
      */
     public record PublicMember(
             UUID id,
             String name,
             @Nullable String region,
+            UUID profileKey,
             Instant activeSince,
             long posts,
             long comments,
@@ -207,11 +213,15 @@ public final class PageViews {
     ) {
     }
 
-    /** A member in a list of follows: who they are, and for a signed-in reader whether they follow them. */
+    /**
+     * A member in a list of follows: who they are, the key of their profile card, and for a signed-in reader whether they
+     * follow them.
+     */
     public record MemberCard(
             UUID id,
             String name,
             @Nullable String region,
+            UUID profileKey,
             @Nullable Boolean followed
     ) {
     }
