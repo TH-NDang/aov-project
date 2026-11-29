@@ -157,7 +157,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   ảnh chân dung phủ kín thẻ (3:4), tên, vai trò và dấu vị trí nằm trên lớp tối ở chân ảnh như thẻ trang phục; rê chuột thì
   viền chuyển xám sáng và tên chuyển vàng.
   Mỗi nhóm tướng mở bằng một ô mục lục cùng cỡ thẻ: chữ lớn viền xám trên nền chấm và số tướng của nhóm.
-- Ô "Xếp theo" cạnh số tướng (`sort` trên URL) chỉ hiện những cách xếp có dữ liệu: Tên A–Z (mặc định), Độ khó (nhóm
+- Ô "Xếp theo" cạnh số tướng (`sort` trên URL) là một nút tròn ghi cách xếp đang dùng; bấm mở menu tối của Wiki (trên
+  điện thoại là drawer "Xếp theo"), cách đang dùng có dấu tích, không dùng ô chọn mặc định của trình duyệt. Menu chỉ hiện
+  những cách xếp có dữ liệu: Tên A–Z (mặc định), Độ khó (nhóm
   Dễ/Trung bình/Khó theo `difficulty` của danh sách, thang 10), Bậc và Tỉ lệ thắng (từ `GET /hero-rankings`, chỉ khi có
   bảng xếp hạng đã xác nhận; tướng có hình thái lấy dòng của hình thái mặc định). Tướng chưa có dữ liệu xếp cuối, trong
   ô "Chưa có". Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
