@@ -142,7 +142,7 @@ function PlacedRow({
       }}
       data-moved={moved || undefined}
       className={cn(
-        "grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-2 py-2 min-[900px]:grid-cols-[auto_auto_minmax(0,1fr)_auto] min-[900px]:px-3",
+        "grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-1.5 px-1.5 py-2 min-[900px]:gap-x-2 min-[900px]:px-3",
         moved && "bg-(--aov-warning-soft)",
         sortable.isDragging && "shadow-lg",
       )}
@@ -154,20 +154,13 @@ function PlacedRow({
         {...sortable.listeners}
         aria-label={`Kéo ${name}`}
         disabled={!canWrite}
-        className="row-span-2 grid size-10 shrink-0 touch-none cursor-grab place-items-center rounded-lg text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing disabled:invisible min-[900px]:row-span-1 min-[900px]:size-9"
+        className="grid h-10 w-7 shrink-0 touch-none cursor-grab place-items-center rounded-lg text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing disabled:invisible min-[900px]:size-9"
       >
         <GripVertical className="size-4" />
       </button>
-      <PlaceInput
-        name={name}
-        value={place}
-        max={total}
-        disabled={!canWrite}
-        onCommit={onMove}
-        className="row-span-2 min-[900px]:row-span-1"
-      />
+      <PlaceInput name={name} value={place} max={total} disabled={!canWrite} onCommit={onMove} />
       <HeroLabel hero={hero} name={name} head={head} hint={moved && hero.rank ? `trước: #${hero.rank}` : undefined} />
-      <div className="col-start-3 flex items-center justify-end gap-0.5 min-[900px]:col-start-4">
+      <div className="flex items-center">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -221,25 +214,21 @@ function WaitingRow({
     <li
       data-moved={removed || undefined}
       className={cn(
-        "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-2 py-2 min-[900px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[900px]:px-3",
+        "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5 px-1.5 py-2 min-[900px]:gap-x-2 min-[900px]:px-3",
         removed && "bg-(--aov-warning-soft)",
       )}
     >
-      <PlaceInput
-        name={name}
-        value={null}
-        max={next}
-        disabled={!canWrite}
-        onCommit={onPlace}
-        className="row-span-2 min-[900px]:row-span-1"
-      />
+      <PlaceInput name={name} value={null} max={next} disabled={!canWrite} onCommit={onPlace} />
       <HeroLabel hero={hero} name={name} head={head} hint={removed ? `trước: #${hero.rank}` : undefined} />
-      <div className="col-start-2 flex justify-end min-[900px]:col-start-3">
-        <Button variant="outline" size="sm" disabled={!canWrite} onClick={() => onPlace(next)}>
-          <Plus className="size-4" />
-          Xếp #{next}
-        </Button>
-      </div>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={`Xếp ${name} vào vị trí ${next}`}
+        disabled={!canWrite}
+        onClick={() => onPlace(next)}
+      >
+        <Plus className="size-4" />#{next}
+      </Button>
     </li>
   )
 }
@@ -256,11 +245,14 @@ function HeroLabel({
   hint: string | undefined
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex min-w-0 items-center gap-2 min-[900px]:gap-2.5">
       {head ? (
-        <img src={head} alt="" className="size-9 shrink-0 rounded-md object-cover" loading="lazy" />
+        <img src={head} alt="" className="size-8 shrink-0 rounded-md object-cover min-[900px]:size-9" loading="lazy" />
       ) : (
-        <span className="type-label grid size-9 shrink-0 place-items-center rounded-md bg-muted" aria-hidden>
+        <span
+          className="type-label grid size-8 shrink-0 place-items-center rounded-md bg-muted min-[900px]:size-9"
+          aria-hidden
+        >
           {name.charAt(0).toUpperCase()}
         </span>
       )}
@@ -323,7 +315,7 @@ function PlaceInput({
         }
       }}
       className={cn(
-        "type-label w-12 shrink-0 px-1 text-center tabular-nums disabled:border-transparent disabled:opacity-100 disabled:shadow-none",
+        "type-label w-10 shrink-0 px-1 text-center tabular-nums min-[900px]:w-12 disabled:border-transparent disabled:opacity-100 disabled:shadow-none",
         className,
       )}
     />
