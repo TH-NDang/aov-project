@@ -1,25 +1,12 @@
 import { Fragment, useState, type ReactNode } from "react"
 import type { CompetitionStage } from "@aov/community-contracts"
-import { ArrowRight, CalendarDays, CopyPlus, LayoutTemplate, Pencil, Plus, Trash2 } from "lucide-react"
+import { ArrowRight, CalendarDays, CopyPlus, Pencil, Plus, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@aov/ui/components/dropdown-menu"
 import { confirmAction } from "@/components/confirm-dialog"
 import { TeamLogo } from "@/features/esports/components/primitives"
 import { stageDays, stagesByDate } from "../model/schedule-model"
-import {
-  STAGE_TEMPLATES,
-  STAGE_TEMPLATE_LABELS,
-  duplicatedStage,
-  freeStageCode,
-  movedStage,
-  templateStages,
-  type StageTemplate,
-} from "../model/stage-templates"
+import { FormatTemplateBar } from "../formats/format-template-bar"
+import { duplicatedStage, freeStageCode, movedStage, templateStages } from "../model/stage-templates"
 import { FORMAT_NAMES, hostOf, isLeagueStage } from "./model"
 import { CheckMark } from "./content-check"
 import { Chip, Notice, Panel, type Workspace } from "./parts"
@@ -42,19 +29,6 @@ export function FormatStep({ ws }: { ws: Workspace }) {
   const open = (code: string, edit = false) => {
     setSelected(code)
     setEditing(edit)
-  }
-  const applyTemplate = async (template: StageTemplate) => {
-    const stages = templateStages(template, plan.sourceUrl)
-    if (plan.stages.length) {
-      const confirmed = await confirmAction({
-        title: "Thay các giai đoạn bằng mẫu?",
-        description: `${plan.stages.map((entry) => entry.name).join(", ")} → ${stages.map((entry) => entry.name).join(", ")}. Hoàn tác được trước khi lưu.`,
-        confirmLabel: "Dùng mẫu",
-      })
-      if (!confirmed) return
-    }
-    setStages(stages)
-    open(stages[0]!.code)
   }
   const add = () => {
     const code = freeStageCode(plan)
@@ -109,20 +83,6 @@ export function FormatStep({ ws }: { ws: Workspace }) {
                 <Button type="button" variant="outline" onClick={() => ws.openCopy(["stages"])}>
                   <CopyPlus aria-hidden /> Chép từ giải khác
                 </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="outline">
-                      <LayoutTemplate aria-hidden /> Dùng mẫu
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {STAGE_TEMPLATES.map((template) => (
-                      <DropdownMenuItem key={template} onSelect={() => void applyTemplate(template)}>
-                        {STAGE_TEMPLATE_LABELS[template]}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
               </>
             )}
             <Button type="button" variant="outline" onClick={add}>
@@ -131,6 +91,7 @@ export function FormatStep({ ws }: { ws: Workspace }) {
           </div>
         )}
       </div>
+      <FormatTemplateBar ws={ws} />
       <div className="flex flex-wrap items-stretch gap-3">
         {plan.stages.map((entry, index) => (
           <Fragment key={entry.code}>

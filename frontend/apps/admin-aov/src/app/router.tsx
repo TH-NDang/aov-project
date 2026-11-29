@@ -258,6 +258,13 @@ const routes: RouteObject[] = [
             }),
           },
           {
+            path: "tournaments/formats",
+            handle: title("Thể thức"),
+            lazy: async () => ({
+              Component: (await import("@/features/competition/formats/format-library-page")).FormatLibraryPage,
+            }),
+          },
+          {
             path: "tournaments/trash",
             handle: title("Thùng rác giải đấu"),
             lazy: async () => ({

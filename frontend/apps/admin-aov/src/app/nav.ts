@@ -198,6 +198,12 @@ export const NAV_AREAS: NavArea[] = [
             description: "Giải đấu, lịch thi đấu và kết quả",
           },
           {
+            title: "Thể thức",
+            icon: "formats",
+            to: "/tournaments/formats",
+            description: "Thể thức dùng chung, nhiều giải chép luật",
+          },
+          {
             title: "Hồ sơ thi đấu",
             icon: "competitionProfile",
             to: "/organizations",
