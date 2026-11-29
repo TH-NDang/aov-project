@@ -107,6 +107,8 @@ const ALLY = /đồng minh|đồng đội/u
 const DASH_WORD =
   /lướt|lao (tới|đến|về|lên|vào|ra|thẳng)|nhảy (tới|đến|về|lên|xổ|vào|ra|vồ|lùi)|dịch chuyển|tốc biến|bay (tới|đến|lên|về)|phóng (tới|đến|về|lên)|xông (tới|đến|vào)|húc (tới|đến|về)|biến lại gần|áp sát|lộn|độn thổ|vọt/u
 const CC_IMMUNE = /miễn khống|miễn nhiễm (?:\S+ ){0,6}khống chế|không thể bị khống chế/u
+// Text saying the control holds through Purify and the like, which is what the suppression trait is for.
+const UNCLEANSABLE = /không thể (bị )?(thanh tẩy|hóa giải|giải trừ|giải khống)/u
 const CLEANSE = /giải (?:trừ )?(?:mọi |các |tất cả )?(?:trạng thái |hiệu ứng )?(?:khống|tiêu cực|bất lợi|xấu)/u
 const UNTARGETABLE = /không (thể )?bị (chọn|khóa) (làm )?mục tiêu/u
 const STEALTH = /tàng hình|ngụy trang|ẩn thân/u
@@ -307,6 +309,18 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
       controls.push({ type: "OTHER", seconds: null, area: skillArea })
       add("HARD_CC", skill, tagged("Khống chế"))
     }
+    // Suppression is hard control that holds through Purify: a skill with it keeps its hard control and gets both.
+    const held = controls.filter(
+      (control) => control.type === "SUPPRESS" || (controlTrait(control.type) === "HARD_CC" && UNCLEANSABLE.test(all)),
+    )
+    if (held.length)
+      add(
+        "SUPPRESS",
+        skill,
+        held.some((control) => control.type === "SUPPRESS")
+          ? (sentence(/áp chế/u) ?? tagged("Áp chế"))
+          : sentence(UNCLEANSABLE),
+      )
     // One detail part per kind of control on this skill: the skill name, then the effect, its seconds and its area.
     for (const control of controls) {
       const trait = controlTrait(control.type)
@@ -318,6 +332,7 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
         .filter(Boolean)
         .join(", ")
       found.get(trait)!.parts.push(`${read.name} (${what})`)
+      if (held.includes(control)) found.get("SUPPRESS")!.parts.push(`${read.name} (${what})`)
     }
 
     if (tags.includes("Dịch chuyển") || (skill.kind === "ACTIVE" && DASH_WORD.test(all)))

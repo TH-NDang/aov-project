@@ -10,7 +10,7 @@ import { useSession } from "@/app/auth/auth-gate"
 import { confirmDiscard } from "@/components/confirm-dialog"
 import { Page, PageHeader } from "@/components/page-header"
 import { errorMessage } from "@/lib/api/errors"
-import { usePublicHeroes, type PublicHero } from "@/lib/public-heroes"
+import { playableByCode, usePublicHeroes } from "@/lib/public-heroes"
 import type { TraitOrderHero } from "./trait-order-api"
 import { placeRest, sameOrder, savedOrder, waiting } from "./trait-order-model"
 import { TraitOrderList } from "./trait-order-list"
@@ -18,7 +18,6 @@ import { TraitOrderPaste } from "./trait-order-paste"
 import { useSaveTraitOrder, useTraitOrderBoard } from "./use-trait-order"
 
 const REGION = "VN"
-const byCode = (heroes: PublicHero[]) => new Map(heroes.map((hero) => [hero.code, hero] as const))
 
 /**
  * Where each hero stands among the heroes that have a kit trait (ADR-040). An editor puts the heroes of each trait in
@@ -30,7 +29,7 @@ export function TraitOrderPage() {
   const [draft, setDraft] = useState<{ code: string; order: string[] } | null>(null)
   const canWrite = useSession().actor?.capabilities.includes("hero:write") ?? false
   const board = useTraitOrderBoard(REGION)
-  const names = usePublicHeroes(byCode)
+  const names = usePublicHeroes(playableByCode)
   const save = useSaveTraitOrder()
 
   const group = (params.get("group") as HeroTraitGroup | null) ?? "DAMAGE"

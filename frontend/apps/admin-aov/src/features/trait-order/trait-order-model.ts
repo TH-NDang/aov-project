@@ -1,5 +1,5 @@
 import { normalize } from "@/lib/text"
-import type { TraitOrderHero } from "./trait-order-api"
+import type { TraitOrderHero, TraitOrderSkill } from "./trait-order-api"
 
 /** The saved order of a trait: the ids of the placed heroes, strongest first. */
 export function savedOrder(heroes: readonly TraitOrderHero[]): string[] {
@@ -37,13 +37,18 @@ export function sameOrder(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((id, index) => id === b[index])
 }
 
-/** What the kit says, in a few words: skills, passive, control seconds and cooldown, in Vietnamese. */
-export function kitSummary(hero: TraitOrderHero): string {
-  const parts = [`${hero.skills} chiêu`]
-  if (hero.passive) parts.push("bị động")
+/** Where a skill sits in the kit, as the game names it: the passive, then the numbered abilities. */
+export function skillPlace(skill: TraitOrderSkill): string {
+  if (skill.passive || skill.slot === 0) return "Nội tại"
+  return skill.slot != null && skill.slot > 0 ? `Chiêu ${skill.slot}` : "Kỹ năng"
+}
+
+/** The numbers the kit gives the trait, in Vietnamese: the longest control and the shortest cooldown. */
+export function kitNumbers(hero: TraitOrderHero): string[] {
+  const parts: string[] = []
   if (hero.control != null) parts.push(`khống ${hero.control} giây`)
   if (hero.cooldown != null) parts.push(`hồi ${hero.cooldown} giây`)
-  return parts.join(" · ")
+  return parts
 }
 
 /** A name as people type it: no accents, no case, no spaces or marks, so an accented name matches its plain spelling. */

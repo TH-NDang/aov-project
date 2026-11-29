@@ -110,6 +110,7 @@ export function draftHeroNotes({ traits, skills, roles, ranking, survivability }
   if (has("CC_IMMUNE")) strengths.push(`Có miễn khống: ${detail("CC_IMMUNE")}.`)
   if (has("REVIVE")) strengths.push(`Có hồi sinh hoặc miễn tử: ${detail("REVIVE")}.`)
   if (has("HARD_CC")) strengths.push(`Khống chế cứng: ${detail("HARD_CC")}.`)
+  if (has("SUPPRESS")) strengths.push(`Áp chế, Thanh tẩy không giải được: ${detail("SUPPRESS")}.`)
   const team = (["ALLY_HEAL", "ALLY_SHIELD", "ALLY_BUFF"] as const).filter(has)
   if (team.length) {
     const words = { ALLY_HEAL: "hồi máu", ALLY_SHIELD: "lá chắn", ALLY_BUFF: "tăng tốc hoặc tăng lực" }
