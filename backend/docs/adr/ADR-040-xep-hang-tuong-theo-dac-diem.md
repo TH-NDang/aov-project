@@ -56,7 +56,8 @@ Chủ dự án chọn C ngày 29/11/2026 và sẽ tự cung cấp thứ tự, c�
 
 - `GET /hero-traits?region=VN` (ADR-029) thêm `rank` cho mỗi tướng (`null` khi chưa xếp); tướng đã xếp đứng trước.
 - `GET /admin/hero-trait-orders?region=VN` (`catalog:read`): mỗi đặc điểm có `revision` của thứ tự đang lưu và các
-  tướng người đọc đang thấy có nó, kèm `rank` và những gì máy đọc được (`skills`, `passive`, `control`, `cooldown`).
+  tướng người đọc đang thấy có nó, kèm `rank` và những gì máy đọc được (`skills`, `control`, `cooldown`). `skills` liệt kê từng kỹ năng mang
+  đặc điểm với vị trí trong bộ (nội tại, chiêu 1–3) và tên tiếng Việt, để biên tập viên biết chiêu nào (sửa 29/11/2026).
 - `PUT /admin/hero-trait-orders/{code}` (`hero:write`): `{heroes: [heroId...], revision}`, tối đa 200 tướng; tướng
   không có trong danh sách thành chưa xếp. `revision` khác thứ tự đang lưu thì 409 `HERO_TRAIT_ORDER_CONFLICT`. Ghi
   audit `HERO_TRAIT_ORDER_SET` với thứ tự trước và sau.
@@ -79,10 +80,10 @@ Chủ dự án chọn C ngày 29/11/2026 và sẽ tự cung cấp thứ tự, c�
 ## Đánh đổi
 
 - Thứ tự là nhận định của người sắp; trước khi sắp, người đọc chỉ thấy "–" thay cho hạng.
-- Sắp đủ 22 đặc điểm tốn công (đặc điểm lớn nhất 94 tướng); xếp sẵn theo bộ kỹ năng và dán danh sách giảm phần này.
+- Sắp đủ 23 đặc điểm tốn công (đặc điểm lớn nhất 94 tướng); xếp sẵn theo bộ kỹ năng và dán danh sách giảm phần này.
 - Thứ tự không theo bản cập nhật: xem bản cũ của tướng vẫn thấy hạng của hôm nay. Sau mỗi bản cân bằng, biên tập viên
   xem lại các đặc điểm của tướng đổi; tướng mới có đặc điểm thì chờ ở phần Chờ xếp.
-- Thêm một đặc điểm mới (nhãn mới) vẫn cần thêm mã vào danh sách 22 mã của ADR-029 và ràng buộc của bảng.
+- Thêm một đặc điểm mới (nhãn mới) vẫn cần thêm mã vào danh sách mã của ADR-029 (23 mã từ V096) và ràng buộc của bảng.
 
 ## Kiểm chứng
 
