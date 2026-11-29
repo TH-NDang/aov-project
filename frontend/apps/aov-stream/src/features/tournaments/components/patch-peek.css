@@ -1,0 +1,183 @@
+/* The card of a patch, beside its name: an item's card, with a calendar leaf for the day and its heroes as names. */
+.tn-patch-popup {
+  width: 312px;
+}
+.tn-patch-card {
+  background: radial-gradient(130% 80% at 0% 0%, var(--hub-indigo-soft), transparent 60%);
+}
+/* The day the patch reached Vietnam, as a leaf torn from a calendar. */
+.tn-patch-day {
+  display: grid;
+  width: 52px;
+  height: 56px;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--hub-surface);
+  box-shadow:
+    inset 0 4px 0 var(--hub-indigo),
+    0 0 0 1px var(--hub-border-strong),
+    0 6px 16px rgb(0 0 0 / 18%);
+  color: var(--hub-muted);
+}
+.tn-patch-day > b {
+  margin-top: 3px;
+  color: var(--hub-text);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 24px;
+}
+.tn-patch-day > small {
+  color: var(--hub-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 13px;
+  text-transform: uppercase;
+}
+.tn-patch-card-on {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-patch-card-summary {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0 14px 10px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 19px;
+}
+.tn-patch-card-none {
+  margin: 0;
+  padding: 0 14px 12px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+/* The heroes, a group to each kind of change; many of them scroll within the card. */
+.tn-patch-card-heroes {
+  display: grid;
+  gap: 10px;
+  max-height: min(300px, 46vh);
+  margin: 0 6px 12px 0;
+  padding: 2px 8px 2px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--hub-border-strong) transparent;
+  scrollbar-width: thin;
+}
+.tn-patch-card-heroes:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.tn-patch-group {
+  --tone: var(--hub-muted);
+  --tone-soft: var(--hub-sunken);
+  display: grid;
+  gap: 6px;
+}
+.tn-patch-group[data-tone="new"] {
+  --tone: var(--hub-accent-strong);
+  --tone-soft: var(--hub-accent-soft);
+}
+.tn-patch-group[data-tone="up"] {
+  --tone: var(--hub-success);
+  --tone-soft: var(--hub-success-soft);
+}
+.tn-patch-group[data-tone="down"] {
+  --tone: var(--hub-danger);
+  --tone-soft: var(--hub-danger-soft);
+}
+.tn-patch-group[data-tone="rework"] {
+  --tone: var(--hub-indigo);
+  --tone-soft: var(--hub-indigo-soft);
+}
+.tn-patch-group > h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--tone);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+.tn-patch-group > h4 > span {
+  font-size: 9px;
+}
+.tn-patch-group > h4 > small {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--tone-soft);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+.tn-patch-group > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One hero: the face, with the name beside it, on a chip edged in the colour of its change. */
+.tn-patch-group li {
+  --stream-image-size: 22px;
+  --stream-image-radius: 50%;
+  --stream-image-initials: 9px;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 2px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-sunken);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 34%, transparent);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+/* The name of a patch that opens its card: a press or a point, never a page of its own. */
+.tn-patch-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 120ms;
+}
+.tn-patch-name:is(:hover, :focus-visible, [data-state="open"]) {
+  color: var(--hub-accent-strong);
+  text-decoration-color: currentColor;
+}
+.tn-patch-name:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+/* On the dark banner of a game, beside its other facts, it keeps their white and the height of a link. */
+.tn-duel-facts > .tn-patch-name {
+  min-height: 36px;
+}
+.tn-duel-facts > .tn-patch-name:is(:hover, :focus-visible, [data-state="open"]) {
+  color: #fff;
+}

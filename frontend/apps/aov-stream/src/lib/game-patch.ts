@@ -1,11 +1,15 @@
 import type { CompetitionView, PublishedGame, ResolvedContext, StagePatch } from "@aov/community-contracts"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { patchLine } from "./game-feed.ts"
+import { patchKeyOf, type PatchKey } from "./patch-peek.ts"
 import { findSeriesMatch, planZone } from "./match-model.ts"
 import { playWeeks } from "./play-weeks.ts"
 
-/** The patch a game was played on, as far as it is known; `day` (yyyy-mm-dd) is when it came out. */
-export type GamePatch = { season: string | null; day: string | null; title: string | null }
+/**
+ * The patch a game was played on, as far as it is known; `day` (yyyy-mm-dd) is when it came out, and `wiki` finds the
+ * patch among the Wiki's where the game or the plan points there.
+ */
+export type GamePatch = { season: string | null; day: string | null; title: string | null; wiki: PatchKey | null }
 
 /** A patch code that is the day the patch came out; any other code is the wiki's own and says nothing to a reader. */
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -39,12 +43,18 @@ export function plannedPatch(
 export function gamePatch(context?: ResolvedContext | null, planned?: StagePatch | null): GamePatch | null {
   const season = (!context?.unknown && context?.seasonName) || null
   if (context && datedPatch(context))
-    return { season, day: context.patchCode ?? null, title: context.patchTitle || null }
+    return {
+      season,
+      day: context.patchCode ?? null,
+      title: context.patchTitle || null,
+      wiki: patchKeyOf({ variantId: context.patchVariantId, code: context.patchCode }),
+    }
   const line = planned && (!season || !planned.seasonName || planned.seasonName === season) ? planned : null
   if (!season && !line) return null
   return {
     season: season ?? line?.seasonName ?? null,
     day: line?.releasedOn || null,
     title: line?.name || null,
+    wiki: patchKeyOf(line?.patchId ? { id: line.patchId } : null),
   }
 }

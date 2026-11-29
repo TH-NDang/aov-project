@@ -5,6 +5,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { codeName, playedOrder, STAGE_FORMAT_NAMES } from "../../../lib/competition-model"
 import { stageName } from "../../../lib/match-labels"
 import { stagePhases } from "../../../lib/stage-phases"
+import { PatchPeek } from "./patch-peek"
 import { Section } from "./section"
 import "./competition-format.css"
 
@@ -28,11 +29,22 @@ const DRAFT_RULES: Record<DraftRule, readonly [string, string]> = {
 function Patch({ patch }: { patch: StagePatch }) {
   const { text, languageTag } = useStreamLocale()
   const day = patch.releasedOn && formatCalendarDate(patch.releasedOn, undefined, languageTag)
+  const name = patch.name || (day ? text(`Bản ${day}`, `Patch of ${day}`) : text("Bản cập nhật", "Game update"))
   return (
     <li>
-      <strong>
-        {patch.name || (day ? text(`Bản ${day}`, `Patch of ${day}`) : text("Bản cập nhật", "Game update"))}
-      </strong>
+      {patch.patchId ? (
+        // A line that points to the Wiki opens the patch's card there, with the way to its page.
+        <PatchPeek
+          patchKey={{ id: patch.patchId }}
+          known={{ title: patch.name, day: patch.releasedOn, season: patch.seasonName }}
+        >
+          <button type="button" className="tn-patch-name">
+            <strong>{name}</strong>
+          </button>
+        </PatchPeek>
+      ) : (
+        <strong>{name}</strong>
+      )}
       <span className="tn-patch-facts">
         {patch.label && <span>{patch.label}</span>}
         {patch.seasonName && <span>{patch.seasonName}</span>}

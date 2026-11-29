@@ -23,19 +23,25 @@ const line = (label: string, releasedOn: string, seasonName = "S3 2026", name: s
 })
 
 test("a patch the game dates is named by its day and title", () => {
-  const dated = context({ seasonName: "S4 2026", patchCode: "2026-09-29", patchTitle: "Vết Nứt Thời Không" })
+  const dated = context({
+    seasonName: "S4 2026",
+    patchVariantId: "variant-0929",
+    patchCode: "2026-09-29",
+    patchTitle: "Vết Nứt Thời Không",
+  })
 
   assert.equal(datedPatch(dated), true)
   assert.deepEqual(gamePatch(dated, line("Tuần 1", "2026-08-13")), {
     season: "S4 2026",
     day: "2026-09-29",
     title: "Vết Nứt Thời Không",
+    wiki: { variantId: "variant-0929", code: "2026-09-29" },
   })
 })
 
 test("a code the wiki made up is never shown, nor the title that goes with it", () => {
   assert.equal(datedPatch(context()), false)
-  assert.deepEqual(gamePatch(context()), { season: "S3 2026", day: null, title: null })
+  assert.deepEqual(gamePatch(context()), { season: "S3 2026", day: null, title: null, wiki: null })
 })
 
 test("the plan adds the day to a game that knows its season alone", () => {
@@ -43,6 +49,7 @@ test("the plan adds the day to a game that knows its season alone", () => {
     season: "S3 2026",
     day: "2026-08-13",
     title: null,
+    wiki: null,
   })
 })
 
@@ -51,6 +58,7 @@ test("a line of another season than the game's says nothing of it", () => {
     season: "S3 2026",
     day: null,
     title: null,
+    wiki: null,
   })
 })
 
@@ -61,9 +69,16 @@ test("the plan speaks for a game whose patch nobody entered, and silence for one
     season: "S4 2026",
     day: "2026-10-15",
     title: "Điều chỉnh giữa mùa",
+    wiki: null,
   })
   assert.equal(gamePatch(unknown, null), null)
   assert.equal(gamePatch(undefined, null), null)
+})
+
+test("a line of the plan that points to the Wiki lets the game open that patch", () => {
+  const linked = { ...line("Tuần 1", "2026-08-13"), patchId: "patch-0813" }
+
+  assert.deepEqual(gamePatch(context(), linked)?.wiki, { id: "patch-0813" })
 })
 
 /** Two weeks of a stage, the second of them after a pause of five days, and a stage of one patch. */
