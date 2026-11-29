@@ -1,0 +1,62 @@
+/* The traits of the ability being read: small tags in the colour of their group, each opening its ranking. */
+.wiki-skill-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-skill-traits > li {
+  --wiki-trait-colour: var(--aov-accent);
+  display: contents;
+}
+.wiki-skill-traits > li[data-group="DAMAGE"] {
+  --wiki-trait-colour: var(--aov-wiki-danger);
+}
+.wiki-skill-traits > li[data-group="MOBILITY"] {
+  --wiki-trait-colour: var(--aov-wiki-info);
+}
+.wiki-skill-traits > li[data-group="SURVIVAL"] {
+  --wiki-trait-colour: var(--aov-wiki-success);
+}
+.wiki-skill-traits > li[data-group="CONTROL"] {
+  --wiki-trait-colour: var(--aov-wiki-warning);
+}
+.wiki-skill-traits button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 3px 4px 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--wiki-trait-colour) 38%, transparent);
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--wiki-trait-colour) 9%, var(--aov-surface));
+  font: var(--wiki-type-meta);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-skill-traits button > svg {
+  flex: none;
+  color: var(--wiki-trait-colour);
+}
+.wiki-skill-traits button:hover {
+  border-color: var(--wiki-trait-colour);
+}
+.wiki-skill-traits button:focus-visible {
+  outline: 2px solid var(--wiki-trait-colour);
+  outline-offset: 2px;
+}
+.wiki-skill-trait-name {
+  font-weight: 600;
+}
+.wiki-skill-trait-note {
+  color: var(--aov-muted);
+}
+.wiki-skill-trait-rank {
+  padding: 1px 6px;
+  border-radius: calc(var(--aov-radius-control) - 2px);
+  background: color-mix(in srgb, var(--wiki-trait-colour) 22%, transparent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

@@ -3,6 +3,7 @@ package com.wikiaov.hero.internal.skills.persistence;
 import com.wikiaov.access.Actor;
 import com.wikiaov.hero.internal.domain.HeroContent.Effect;
 import com.wikiaov.hero.internal.domain.HeroContent.Skill;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
@@ -23,6 +24,7 @@ import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitSkillRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitTranslationRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTranslationRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillsRevision;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
@@ -134,6 +136,31 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
                     texts.getOrDefault(key, List.of()).stream()
                             .map(text -> new TraitTranslation(text.getLocale(), text.getDetail())).toList());
         }).toList())));
+        return result;
+    }
+
+    /** A skill as the trait ladder reads it: whether it is always on and its shortest level 1 cooldown. */
+    public record KitSkill(
+            SkillKind kind,
+            BigDecimal cooldown
+    ) {
+    }
+
+    /** The kind and cooldown of every skill of many skill sets in two queries, by revision and skill key. */
+    public Map<UUID, Map<String, KitSkill>> kits(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<String, BigDecimal> cooldowns = new HashMap<>();
+        effects.findCooldowns(ids).forEach(row -> cooldowns.merge(row.getRevisionId() + "/" + row.getSkillKey(),
+                new BigDecimal(row.getSeconds()), BigDecimal::min));
+
+        Map<UUID, Map<String, KitSkill>> result = new HashMap<>();
+        snapshots.findBySkillSetRevisionIdIn(ids, Sort.by("displayOrder"))
+                .forEach(row -> result.computeIfAbsent(row.getSkillSetRevisionId(), id -> new HashMap<>()).put(
+                        row.getSkillKey(), new KitSkill(row.getKind(),
+                                cooldowns.get(row.getSkillSetRevisionId() + "/" + row.getSkillKey()))));
         return result;
     }
 

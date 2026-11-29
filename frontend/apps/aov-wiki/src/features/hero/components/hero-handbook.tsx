@@ -29,6 +29,8 @@ import "./hero-handbook.css"
 import { HeroSkins } from "./hero-skins"
 import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
+import { SkillTraitTags } from "./skill-trait-tags"
+import { useTraitStandings } from "./use-trait-standings"
 import { HeroSectionNav } from "./hero-section-nav"
 import { HeroRelated } from "./hero-related"
 import { skillLabel } from "./skill-slot-label"
@@ -191,6 +193,7 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
   const state = chosenState.skillKey === active?.skillKey ? chosenState.index : null
   const stateIcons = active?.stateIcons ?? []
   const cooldownRange = active ? skillCooldownRange(active) : null
+  const standings = useTraitStandings(hero)
   const formName = (skill: PublicSkill) =>
     localizedFormName(
       skillFormName(skill, (n) => text(`Biến thể ${n}`, `Form ${n}`)),
@@ -294,6 +297,7 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
             source?.energyCost?.display && localizedSkillCost(source.energyCost.display, locale),
           ].map((value, i) => (typeof value === "string" && value.trim() ? <span key={i}>{rich(value)}</span> : null))}
         </div>
+        <SkillTraitTags heroId={hero.id} skill={active} kit={skills} standings={standings} />
         <SkillStateToggle
           states={stateIcons.map((icon) => localizedStateName(icon.label, locale))}
           value={state}

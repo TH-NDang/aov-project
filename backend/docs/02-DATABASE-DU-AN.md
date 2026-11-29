@@ -408,6 +408,23 @@ với `0`. Giá trị là số đọc từ game, không tính từ `base_value`.
 
 `base_value` là giá trị ở cấp 1 như màn Thuộc tính; `growth_per_level` là mức tăng mỗi cấp, `NULL` khi chưa ghi.
 
+### `hero.hero_trait_order` (V094)
+
+Vị trí biên tập viên đặt cho một tướng trong các tướng cùng có một đặc điểm (ADR-029), 1 là mạnh nhất (ADR-040). Giá
+trị hiện tại, không thuộc phiên bản kỹ năng; biên tập viên đổi trong Admin và người đọc thấy ngay.
+
+| Column | Type | Ghi chú |
+|---|---|---|
+| trait_code | VARCHAR(32) | một trong 22 mã của ADR-029 |
+| hero_id | UUID FK `hero.hero` | tướng hoặc dạng (ADR-024) |
+| position | INTEGER | từ 1 |
+| updated_at | TIMESTAMPTZ | |
+
+PK `(trait_code, hero_id)`, `UNIQUE (trait_code, position)` kiểm khi kết thúc transaction (`DEFERRABLE INITIALLY
+DEFERRED`) vì mỗi lần lưu thay cả thứ tự của đặc điểm; chỉ mục `hero_id`. Không có dòng nghĩa là chưa xếp. Hạng công
+khai đếm lại từ 1 trên các tướng đang có đặc điểm ở phiên bản đã xuất bản; dòng của tướng không còn đặc điểm không được
+đọc và mất ở lần lưu kế tiếp của đặc điểm đó.
+
 ### `hero.stat_rule` (V086)
 
 Giá trị mọi tướng dùng chung cho một chỉ số, không theo patch. Thay `patch.stat_default` (V042, đã xóa).
