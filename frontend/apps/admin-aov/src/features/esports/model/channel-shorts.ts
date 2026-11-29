@@ -17,7 +17,7 @@ export const shortsWindow = (day: number) => ({ from: day - BEFORE_MS, to: day +
 export const isShort = (video: YouTubeVideo) =>
   !video.broadcast && (video.shortForm || (video.durationSeconds !== null && video.durationSeconds <= SHORT_SECONDS))
 
-/** Words without case, marks or punctuation, so that "Sài Gòn" and "SAI-GON" are the same words. */
+/** Words without case, marks or punctuation, so that a team name with accents and one typed in capitals with dashes are the same words. */
 const words = (text: string) =>
   normalize(text)
     .replace(/[^\p{L}\p{N}]+/gu, " ")
