@@ -65,6 +65,9 @@ Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-t
   còn lại cùng hash. Không có JavaScript thì `<noscript>` chuyển sang bản tiếng Việt. Canonical của trang chuyển tiếp là
   bản tiếng Việt. Slug cũ (`/vi/kho/trang-bi/ao-choang-cu`) dẫn về slug hiện tại của cùng ngôn ngữ. Trong ứng dụng, địa
   chỉ cũ được chuyển theo cùng thứ tự.
+- Người đọc hay gõ `/wiki` vì Stream và Admin nằm trong thư mục. Caddy chuyển `/wiki` về `/` (trang chủ theo ngôn ngữ
+  đã chọn) và `/wiki/<địa chỉ>` về `<địa chỉ>`, giữ query, bằng 302 (`infra/proxy/Caddyfile`). Ứng dụng đọc các địa chỉ
+  này theo cùng cách, không phân biệt hoa thường, cho bản dev và liên kết trong ứng dụng.
 - `/auth/*` giữ một địa chỉ cho mọi ngôn ngữ, vì nhà cung cấp đăng nhập trả người đọc về đó.
 - Canonical không bao giờ có query string. `region`, `season`, `patch` và các bộ lọc chỉ đổi cách xem.
 - Trang mà nội dung chính rơi về ngôn ngữ khác thì `noindex` và không vào sitemap: mục kho chưa có bản dịch, mục chưa có

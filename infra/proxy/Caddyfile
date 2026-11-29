@@ -177,6 +177,15 @@ http://127.0.0.1:2020 {
 	redir /stream /stream/ 308
 	redir /admin /admin/ 308
 
+	# People type /wiki for the Wiki's home page, since Stream and Admin live in folders. It goes to the root, which opens
+	# the home page in the reader's language, and a Wiki address under it goes to the same address without /wiki; the
+	# Wiki then moves it into a language (ADR-039). The rest must start with a letter or digit, so "/wiki//host" or
+	# "/wiki/\host" cannot send the browser to another site. Temporary, so no browser keeps it.
+	@wiki_home path_regexp wiki_home ^/(?i:wiki)/?$
+	redir @wiki_home /{?query} 302
+	@wiki_page path_regexp wiki_page ^/(?i:wiki)(/[A-Za-z0-9][^\\\s]*)$
+	redir @wiki_page {re.wiki_page.1}{?query} 302
+
 	# The service web-publish keeps /srv/apps/stream and /srv/apps/admin.
 	handle /stream/* {
 		import spa /srv/apps /stream/

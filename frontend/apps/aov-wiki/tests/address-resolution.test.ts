@@ -47,6 +47,12 @@ test("an address from before the languages moves to the language it asked for, e
   })
   assert.deepEqual(resolveWikiAddress(at("/wiki/hero/wukong"), loaded), { kind: "redirect", to: "/vi/tuong/ngo-khong" })
   assert.deepEqual(resolveWikiAddress(at("/"), loaded), { kind: "redirect", to: "/vi/" })
+  // People type /wiki for the home page; it opens the home page in the language they chose.
+  assert.deepEqual(resolveWikiAddress(at("/Wiki/"), { ...loaded, savedLocale: "en-US" }), {
+    kind: "redirect",
+    to: "/en/",
+  })
+  assert.deepEqual(resolveWikiAddress(at("/wiki?locale=en-US"), loaded), { kind: "redirect", to: "/en/" })
 })
 
 test("the login callback keeps its one address", () => {
