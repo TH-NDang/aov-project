@@ -98,7 +98,7 @@ class FormatTemplateIntegrationTest {
         assertThat(after.path("templateVersion").asLong()).as("the tournament keeps the version it copied").isZero();
         assertThat(after.path("same").asBoolean()).as("its rules are its own").isFalse();
         var plan = api.send(as(get(ADMIN + "/competitions/" + competition.id()), "editor", EDITOR), null, 200);
-        assertThat(plan.path("content").path("stages").get(0).path("bestOf").asInt()).isEqualTo(5);
+        assertThat(plan.path("content").path("plan").path("stages").get(0).path("bestOf").asInt()).isEqualTo(5);
     }
 
     @Test
@@ -111,9 +111,10 @@ class FormatTemplateIntegrationTest {
         api.send(as(post(FORMATS + "/" + id + "/remove"), "editor", EDITOR), null, 204);
 
         assertThat(listed(id)).isNull();
-        var plan = api.send(as(get(ADMIN + "/competitions/" + competition.id()), "editor", EDITOR), null, 200);
-        assertThat(plan.path("content").path("formatTemplate").path("name").asString()).isEqualTo("Hai bảng");
-        assertThat(plan.path("content").path("stages").get(0).path("legs").asInt()).isEqualTo(1);
+        var plan = api.send(as(get(ADMIN + "/competitions/" + competition.id()), "editor", EDITOR), null, 200)
+                .path("content").path("plan");
+        assertThat(plan.path("formatTemplate").path("name").asString()).isEqualTo("Hai bảng");
+        assertThat(plan.path("stages").get(0).path("legs").asInt()).isEqualTo(1);
         api.send(as(post(FORMATS + "/" + id + "/remove"), "editor", EDITOR), null, 404);
     }
 
