@@ -70,11 +70,14 @@ export function CompetitionHead({
   trail,
   head,
   stages,
+  actions,
 }: {
   view: CompetitionView
   trail: ReactNode
   head: RefObject<HTMLDivElement | null>
   stages: StageDoor
+  /** The competition's buttons, such as Follow, under its facts. */
+  actions?: ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
   const { tournament, plan } = view.content
@@ -145,6 +148,7 @@ export function CompetitionHead({
                 </span>
               )}
             </div>
+            {actions && <div className="tn-head-actions">{actions}</div>}
           </div>
           {won ? <ChampionMark won={won} /> : status !== "FINISHED" && <ClockMark view={view} />}
         </header>

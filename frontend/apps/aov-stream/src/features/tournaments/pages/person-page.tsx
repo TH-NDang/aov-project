@@ -12,6 +12,7 @@ import { PlayerMark } from "../../../components/player-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
+import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
@@ -92,6 +93,8 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { name, roles, seasons } = profile
+  const { id = "" } = useParams()
+  const followers = useEntityFollow("people", id)
   const roleName = (role: PersonRole) => text(personRoleLabels[role], personRoleEnglish[role])
   const team = seasons.find((season) => season.team)
   const shown = open ? seasons : seasons.slice(0, SEASONS)
@@ -126,7 +129,16 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
             value: seasons.length.toLocaleString(languageTag),
             label: text("giải đã tham gia", seasons.length === 1 ? "tournament" : "tournaments"),
           },
+          ...(followers.data?.followers
+            ? [
+                {
+                  value: followers.data.followers.toLocaleString(languageTag),
+                  label: text("người theo dõi", followers.data.followers === 1 ? "follower" : "followers"),
+                },
+              ]
+            : []),
         ]}
+        actions={<EntityFollowButton kind="people" id={id} name={name} />}
       />
       <Part title={text("Giải đã tham gia", "Tournaments")} note={seasons.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">

@@ -62,6 +62,10 @@ export const communityKeys = {
   memberAll: ["page-members"] as const,
   members: (revision: number, pageId: string) => ["page-members", revision, pageId] as const,
   followAll: ["my-follows"] as const,
+  entityFollowAll: ["entity-follow"] as const,
+  entityFollow: (kind: string, entityId: string, revision: number) =>
+    ["entity-follow", kind, entityId, revision] as const,
+  entityFollows: (revision: number) => ["entity-follow", "mine", revision] as const,
   follows: (revision: number) => ["my-follows", revision] as const,
   suggestionAll: ["page-suggestions"] as const,
   suggestions: (revision: number, size: number) => ["page-suggestions", revision, size] as const,

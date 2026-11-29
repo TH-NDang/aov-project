@@ -13,6 +13,7 @@ import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
+import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
@@ -105,6 +106,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const [open, setOpen] = useState(false)
   const { team, seasons, titles, won, lost } = profile
   const region = regionName(team.country, languageTag)
+  const followers = useEntityFollow("teams", id)
   const entries = seasons.flatMap((season) => season.entries)
   const strip = matchStrip(entries, now, 4, layout === "compact" ? 4 : 8).slice(0, layout === "compact" ? 4 : 8)
   const shown = open ? seasons : seasons.slice(0, SEASONS)
@@ -114,6 +116,14 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       : []),
     { value: String(seasons.length), label: text("giải đã tham gia", "tournaments played") },
     ...(won + lost ? [{ value: `${won}–${lost}`, label: text("thắng – thua", "won – lost") }] : []),
+    ...(followers.data?.followers
+      ? [
+          {
+            value: followers.data.followers.toLocaleString(languageTag),
+            label: text("người theo dõi", followers.data.followers === 1 ? "follower" : "followers"),
+          },
+        ]
+      : []),
   ]
   const marks = teamForm(entries, id)
   return (
@@ -143,6 +153,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           )
         }
         figures={figures}
+        actions={<EntityFollowButton kind="teams" id={id} name={team.name} />}
       />
       <TeamSquad id={id} profile={profile} />
       <ShelfPart titles={seasons.filter(isTitleSeason)}>

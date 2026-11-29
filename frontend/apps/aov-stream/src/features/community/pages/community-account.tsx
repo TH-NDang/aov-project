@@ -29,6 +29,7 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { signOut, useCommunitySession } from "../../../lib/stream-auth"
 import { CommunityFeed } from "../components/community-feed"
+import { FollowedEntities } from "../components/followed-entities"
 import { openSignIn, SignInBenefits } from "../../../components/community-signin"
 import {
   useFollowedPages,
@@ -157,7 +158,10 @@ export function CommunityAccount() {
               {tab === "settings" ? (
                 <AccountSettings />
               ) : tab === "follows" ? (
-                <FollowedPages />
+                <>
+                  <FollowedPages />
+                  <FollowedEntities />
+                </>
               ) : tab === "notifications" ? (
                 <NotificationInbox />
               ) : tab === "pages" ? (

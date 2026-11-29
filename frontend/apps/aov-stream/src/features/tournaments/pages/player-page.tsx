@@ -13,6 +13,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
+import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TitleShelf } from "../../../components/title-shelf"
 import { communityApi } from "../../../lib/community-api"
@@ -99,6 +100,8 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { player, lane, seasons, titles, mvps, awards } = profile
+  const { id = "" } = useParams()
+  const followers = useEntityFollow("players", id)
   const region = regionName(player.country, languageTag)
   const stints = playerStints(seasons)
   const now = stints[0]
@@ -108,6 +111,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
     { value: seasons.length, label: text("giải đã tham gia", "tournaments played") },
     { value: mvps, label: text("MVP trận", "match MVPs") },
     { value: awards, label: text("giải cá nhân", "awards") },
+    { value: followers.data?.followers ?? 0, label: text("người theo dõi", "followers") },
   ].flatMap(({ value, ...figure }) => (value ? [{ ...figure, value: value.toLocaleString(languageTag) }] : []))
   return (
     <>
@@ -153,6 +157,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           )
         }
         figures={figures}
+        actions={<EntityFollowButton kind="players" id={id} name={player.nickname} />}
       />
       <ShelfPart titles={seasons.filter(isTitleSeason)}>
         {(shelf) => (
