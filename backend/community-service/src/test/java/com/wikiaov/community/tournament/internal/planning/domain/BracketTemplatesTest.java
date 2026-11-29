@@ -25,7 +25,7 @@ class BracketTemplatesTest {
         var entries = IntStream.rangeClosed(1, teams).mapToObj(seed -> new Entry(UUID.randomUUID(), seed, null, ""))
                 .toList();
         return new CompetitionPlan("", "", null, null, "", "", "", "", null, entries, List.of(stage), null, matches,
-                null);
+                null, null);
     }
 
     private static Match titled(List<Match> matches, Kind kind) {
