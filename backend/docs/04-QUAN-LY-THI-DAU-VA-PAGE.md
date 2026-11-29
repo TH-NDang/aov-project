@@ -1177,7 +1177,7 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
 
 Trang tổ chức, hệ thống giải, đội, tuyển thủ và nhân sự (page cộng đồng lẫn trang lấy từ dữ liệu giải) dùng cùng kiểu đầu
 trang với trang thành viên: ảnh bìa (của page, không có thì nền theo màu logo), mạng xã hội ở góc dưới bên phải ảnh bìa,
-logo hoặc áo đấu đè lên mép dưới ảnh bìa, loại và khu vực, tên, các dòng dưới tên (đội đang thi đấu, phong độ), nút Theo dõi
+logo hoặc áo đấu đè lên mép dưới ảnh bìa, loại trang, tên với cờ khu vực ở cuối (rê chuột hiện tên nước), các dòng dưới tên (đội đang thi đấu, phong độ), nút Theo dõi
 và ⋯ ở bên phải, rồi dải số liệu. Trên điện thoại đầu trang trải hết chiều ngang, trang có thanh riêng (Trở lại, loại
 trang, ⋯) và Theo dõi là nút + nhỏ.
 
