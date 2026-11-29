@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type ReactNode } from "react"
+import { useMemo, useRef, type CSSProperties, type ReactNode } from "react"
 import type { ModeImage } from "../auto-chess-model"
 import { LaneMark, MapGlyph } from "@aov/ui/components/battle-map-glyph"
 import {
@@ -38,6 +38,19 @@ export function ObjectIcon({
 
 /** No areas or lanes to keep names off. */
 const NONE: never[] = []
+
+/**
+ * Areas whose names the board leaves out: the caves lie under Caesar and the Dragon and the jungles round the giants,
+ * whose own names already say where they are. Only the bases and the river keep a name (owner, 29/11/2026).
+ */
+const UNNAMED_AREAS = new Set([
+  "hang-caesar",
+  "hang-rong",
+  "rung-xanh-caesar",
+  "rung-xanh-rong",
+  "rung-do-caesar",
+  "rung-do-rong",
+])
 
 /** How far each kind of terrain rounds its corners, in percent of the map: rock and water are soft, the floor less. */
 const ROUNDING: Record<TerrainKind, number> = { JUNGLE: 2.5, RIVER: 3, BUSH: 1.5, WALL: 1.2 }
@@ -132,7 +145,11 @@ export function MapBoard({
   const areas = terrain ? content.areas.filter((area) => showAreas || highlightArea?.code === area.code) : content.areas
   const fieldRef = useRef<HTMLDivElement>(null)
   const named = markers.filter((marker) => marker.object.category === "EPIC" && marker.stack === 0)
-  const corners = useMapLabels(fieldRef, markers, showAreas ? content.areas : NONE, laneMarks ? content.lanes : NONE)
+  const namedAreas = useMemo(
+    () => (showAreas ? content.areas.filter((area) => !UNNAMED_AREAS.has(area.code)) : NONE),
+    [showAreas, content.areas],
+  )
+  const corners = useMapLabels(fieldRef, markers, namedAreas, laneMarks ? content.lanes : NONE)
   /** A name at its placed corner, or at its own place until the board has measured it. */
   const labelAt = (id: string, fallback: { x: number; y: number }): CSSProperties => {
     const corner = corners?.get(id)
@@ -211,24 +228,23 @@ export function MapBoard({
           ))}
         </svg>
 
-        {showAreas &&
-          content.areas.map((area) => {
-            const middle = centre(area.outline)
-            return (
-              <button
-                type="button"
-                key={area.code}
-                className="wiki-map-area-name"
-                data-label={areaLabelId(area.code)}
-                data-side={area.side ?? undefined}
-                aria-pressed={selected === area.code}
-                style={labelAt(areaLabelId(area.code), middle)}
-                onClick={() => onPick(area.code)}
-              >
-                {area.name}
-              </button>
-            )
-          })}
+        {namedAreas.map((area) => {
+          const middle = centre(area.outline)
+          return (
+            <button
+              type="button"
+              key={area.code}
+              className="wiki-map-area-name"
+              data-label={areaLabelId(area.code)}
+              data-side={area.side ?? undefined}
+              aria-pressed={selected === area.code}
+              style={labelAt(areaLabelId(area.code), middle)}
+              onClick={() => onPick(area.code)}
+            >
+              {area.name}
+            </button>
+          )
+        })}
 
         {laneMarks &&
           content.lanes.flatMap((lane) =>
