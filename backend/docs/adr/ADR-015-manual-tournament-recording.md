@@ -187,7 +187,9 @@ và dữ liệu giữ nguyên.
   cuối và cờ vào trận; cờ vào trận không trước mốc cấm chọn cuối cùng và ván không đè lên ván sau. Sự kiện của ván
   lưu theo đồng hồ ván, nên kéo cờ vào trận dời toàn bộ sự kiện của ván trên video; thông báo sau khi thả nói rõ
   điều đó và có "Hoàn tác". "Video & kết thúc ván" và "Cấm chọn" vẫn đặt được các mốc này bằng vị trí video.
-- Mốc "video hiện" của từng đội có trên thanh: lúc video hiện phụ trợ, phù hiệu, bảng ngọc và từng mốc trang bị.
+- Mốc "video hiện" của từng đội có trên thanh: lúc video hiện phù hiệu, bảng ngọc và từng mốc trang bị. (Phụ trợ có
+  mốc này tới 29/11/2026; người dùng thấy không cần vì phụ trợ hiện suốt ván, nên Admin bỏ nút lấy giây và không vẽ
+  mốc phụ trợ nữa.)
   Mỗi mốc gom các tuyển thủ cùng đội có cùng giây, nằm ở mép dải của đội đó (đội xanh phía trên, đội đỏ phía dưới),
   bấm để tua tới. Kéo mốc đổi giây cho cả nhóm. Mốc trang bị của một tuyển thủ phải theo thứ tự thời gian, nên mốc
   chỉ kéo được giữa mốc trang bị trước và sau của các tuyển thủ trong nhóm.

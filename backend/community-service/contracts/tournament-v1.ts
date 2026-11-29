@@ -40,7 +40,8 @@ export type RankContext = "TEAM_IN_TOURNAMENT" | "TEAM" | "TOURNAMENT" | "PARTIC
 export type PageSlice<T> = { items: T[]; totalElements: number; page: number; size: number }
 export type EditorReference = { id: string; kind: "team" | "player"; translations: { locale: "vi-VN"; name: string; aliases: string[]; description: string }[]; icon?: string | null; autoMatch: boolean; destinations: { admin: string } }
 export type Reference = { id: string; code: string; name: string; iconUrl?: string | null; tier?: number | null; color?: string | null; branchCode?: string | null; revisionId?: string | null; components?: string[]; active?: boolean }
-export type ResolvedContext = { region: string; locale: string; rulesetId?: string | null; seasonId?: string | null; seasonName?: string | null; patchVariantId?: string | null; patchCode?: string | null; patchTitle?: string | null; unknown: boolean; includeUnscoped: boolean }
+export type ResolvedContext = { region: string; locale: string; rulesetId?: string | null; seasonId?: string | null; seasonName?: string | null; patchVariantId?: string | null; patchCode?: string | null; patchTitle?: string | null; unknown: boolean; includeUnscoped: boolean; borrowed?: BorrowedList[] }
+export type BorrowedList = { kind: "heroes" | "items" | "arcana" | "enchantments" | "spells"; patchVariantId: string; patchCode?: string | null; patchTitle?: string | null }
 export type Catalog = { heroes: Reference[]; items: Reference[]; arcana: Reference[]; enchantments: Reference[]; spells: Reference[]; resolvedContext?: ResolvedContext }
 export type PublishedGame = { id: string; publishedAt: string; content: GameContent; teams: Record<string,TeamContent>; players: Record<string,PlayerContent>; catalog: Catalog; series: SeriesContent; tournament: TournamentContent; resolvedContext: ResolvedContext }
 

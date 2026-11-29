@@ -17,9 +17,10 @@ export const MARK_LABELS: Record<MarkPart, string> = {
  */
 export type ObservationMark = { side: Side; part: MarkPart; at: number; lanes: Lane[]; min: number; max: number }
 
-const LOADOUT_PARTS = ["spell", "enchantments", "arcana"] as const
+/** A spell is seen all game long and takes no second; one an older version wrote is not shown. */
+const LOADOUT_PARTS = ["enchantments", "arcana"] as const
 
-const observedAt = (participant: Participant, part: (typeof LOADOUT_PARTS)[number]) =>
+const observedAt = (participant: Participant, part: Exclude<MarkPart, "equipment">) =>
   part === "spell" ? participant.spellObservedAtSeconds : participant[part].observedAtSeconds
 
 /** Marks of a game in time order. Players of one team sharing a part and a second are one mark. */

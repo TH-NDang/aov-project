@@ -69,8 +69,8 @@ test("the moments a broadcast showed loadouts are one mark per team, part and se
   const marks = observationMarks(content, 2400)
   assert.deepEqual(
     marks.map((mark) => `${mark.side} ${mark.part} ${mark.at} ${mark.lanes.join("+")} ${mark.min}-${mark.max}`),
+    // A spell takes no mark; the second an older version wrote for it is not shown.
     [
-      "BLUE spell 42 TOP+JUNGLE+MID+DRAGON+SUPPORT 0-2400",
       "BLUE enchantments 42 TOP+JUNGLE+MID+DRAGON+SUPPORT 0-2400",
       "BLUE equipment 300 TOP+JUNGLE 0-599",
       "BLUE equipment 600 TOP 301-2400",

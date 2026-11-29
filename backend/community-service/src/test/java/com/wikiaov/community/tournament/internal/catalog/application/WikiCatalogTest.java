@@ -20,7 +20,7 @@ class WikiCatalogTest {
     private static final UUID SEASON = UUID.randomUUID(), OTHER = UUID.randomUUID(), FIRST = UUID.randomUUID(),
             LATEST = UUID.randomUUID(), RULESET = UUID.randomUUID(), HERO = UUID.randomUUID(),
             REVISION = UUID.randomUUID(), LATEST_PATCH = UUID.randomUUID(), ITEM = UUID.randomUUID(),
-            PART = UUID.randomUUID(), OTHER_PART = UUID.randomUUID();
+            PART = UUID.randomUUID(), OTHER_PART = UUID.randomUUID(), EMBLEM = UUID.randomUUID();
     private HttpServer server;
     private WikiCatalog catalog;
     private final List<String> requested = new ArrayList<>();
@@ -31,15 +31,7 @@ class WikiCatalogTest {
         server.createContext("/api/wiki/v1/", exchange -> {
             String path = exchange.getRequestURI().getPath();
             requested.add(exchange.getRequestURI().toString());
-            String response = path.endsWith("regions")
-                    ? "[{\"code\":\"VN\",\"available\":true},{\"code\":\"TH\",\"available\":false}]"
-                    : path.endsWith("catalog-context")
-                            ? context()
-                            : path.endsWith("heroes")
-                                    ? "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + HERO
-                                            + "\",\"code\":\"hero\",\"name\":\"Hero\",\"revisionId\":\"" + REVISION
-                                            + "\"}],\"page\":0,\"size\":100,\"totalElements\":1}}"
-                                    : path.endsWith("items") ? items() : "{\"items\":[],\"totalElements\":0}";
+            String response = body(path, exchange.getRequestURI().getQuery());
             byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, bytes.length);
@@ -83,8 +75,11 @@ class WikiCatalogTest {
         assertThat(requested).allMatch(value -> !value.contains("patchVariantId"));
         requested.clear();
         catalog.read("VN", "vi-VN", SEASON, FIRST, true);
-        assertThat(requested).filteredOn(value -> !value.contains("catalog-context") && !value.endsWith("/regions"))
-                .allMatch(value -> value.contains("includeUnscoped=true") && value.contains("patchVariantId=" + FIRST));
+        var lists = requested.stream()
+                .filter(value -> !value.contains("catalog-context") && !value.endsWith("/regions")).toList();
+        assertThat(lists).allMatch(value -> value.contains("includeUnscoped=true"));
+        // Each list is read at the game's own patch first; only a list it holds nothing of goes on to a later one.
+        assertThat(lists).filteredOn(value -> value.contains("patchVariantId=" + FIRST)).hasSize(5);
     }
 
     @Test
@@ -94,6 +89,33 @@ class WikiCatalogTest {
         assertThat(result.resolvedContext().patchVariantId()).isEqualTo(LATEST);
         assertThat(requested).filteredOn(value -> !value.contains("catalog-context") && !value.endsWith("/regions"))
                 .allMatch(value -> value.contains("patchVariantId=" + LATEST));
+    }
+
+    @Test
+    void aListThePatchHoldsNothingOfIsReadFromTheNextPatchOfTheSeasonThatHoldsIt() {
+        var result = catalog.read("VN", "vi-VN", SEASON, FIRST, true);
+
+        assertThat(result.resolvedContext().patchVariantId()).isEqualTo(FIRST);
+        assertThat(result.enchantments()).extracting(reference -> reference.id()).containsExactly(EMBLEM);
+        assertThat(result.enchantments().getFirst().branchCode()).isEqualTo("thanh-khoi-nguyen");
+        assertThat(result.resolvedContext().borrowed()).singleElement().satisfies(list -> {
+            assertThat(list.kind()).isEqualTo("enchantments");
+            assertThat(list.patchVariantId()).isEqualTo(LATEST);
+            assertThat(list.patchCode()).isEqualTo("patch-3");
+        });
+        // A list that no patch of the season holds stays empty, and is not named.
+        assertThat(result.arcana()).isEmpty();
+        assertThat(result.items()).isNotEmpty();
+        assertThat(requested).filteredOn(value -> value.contains("/items?"))
+                .allMatch(value -> value.contains("patchVariantId=" + FIRST));
+    }
+
+    @Test
+    void theLatestPatchOfASeasonHasNoLaterPatchToBorrowFrom() {
+        var result = catalog.read("VN", "vi-VN", SEASON, LATEST, false);
+
+        assertThat(result.resolvedContext().borrowed()).isEmpty();
+        assertThat(result.enchantments()).hasSize(1);
     }
 
     @Test
@@ -136,6 +158,33 @@ class WikiCatalogTest {
         return "{\"items\":[{\"id\":\"" + ITEM + "\",\"code\":\"item\",\"content\":{\"tier\":3,\"components\":["
                 + "{\"itemId\":\"" + PART + "\",\"quantity\":1},{\"itemId\":\"" + OTHER_PART
                 + "\",\"quantity\":2}]}}],\"totalElements\":1}";
+    }
+
+    private static String body(String path, String query) {
+        if (path.endsWith("regions")) {
+            return "[{\"code\":\"VN\",\"available\":true},{\"code\":\"TH\",\"available\":false}]";
+        }
+        if (path.endsWith("catalog-context")) {
+            return context();
+        }
+        if (path.endsWith("heroes")) {
+            return "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + HERO
+                    + "\",\"code\":\"hero\",\"name\":\"Hero\",\"revisionId\":\"" + REVISION
+                    + "\"}],\"page\":0,\"size\":100,\"totalElements\":1}}";
+        }
+        if (path.endsWith("items")) {
+            return items();
+        }
+        // Emblems are recorded at the latest patch of the season alone.
+        if (path.endsWith("enchantments") && query != null && query.contains("patchVariantId=" + LATEST)) {
+            return emblems();
+        }
+        return "{\"items\":[],\"totalElements\":0}";
+    }
+
+    private static String emblems() {
+        return "{\"items\":[{\"id\":\"" + EMBLEM + "\",\"code\":\"qua-cau-bang-suong\",\"content\":{\"tier\":1,"
+                + "\"branchCode\":\"thanh-khoi-nguyen\",\"activation\":\"ACTIVE\"}}],\"totalElements\":1}";
     }
 
     private static String context() {

@@ -18,6 +18,7 @@ import {
   type ArcanaColor,
 } from "../../model/loadout"
 import {
+  CatalogSource,
   HiddenToggle,
   LoadoutStatus,
   NoteField,
@@ -246,6 +247,7 @@ export function ArcanaEditor({
           <HiddenToggle hidden={hidden} label="bảng ngọc" onToggle={() => void toggleHidden()} />
         </span>
       </header>
+      {!hidden && <CatalogSource catalog={catalog} kind="arcana" what="ngọc" />}
       {hidden ? (
         <p className="text-sm text-muted-foreground">
           Video không hiện bảng ngọc của tuyển thủ này; không xem đây là bảng trống.

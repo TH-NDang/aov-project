@@ -172,13 +172,8 @@ function Part({
             label={`Phụ trợ của ${who}`}
             value={participant.spell}
             spells={catalog.spells}
-            onPick={(spell) =>
-              onUpdate((value) => ({
-                ...value,
-                spell,
-                spellObservedAtSeconds: value.spellObservedAtSeconds ?? (spell.id || spell.name ? now : null),
-              }))
-            }
+            // A spell takes no second of the video; one written before is dropped with the next pick.
+            onPick={(spell) => onUpdate((value) => ({ ...value, spell, spellObservedAtSeconds: null }))}
           />
         </section>
       )

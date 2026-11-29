@@ -1,5 +1,5 @@
 import { useState } from "react"
-import type { ObservationStatus, Reference, Selection } from "@aov/community-contracts"
+import type { BorrowedList, Catalog, ObservationStatus, Reference, Selection } from "@aov/community-contracts"
 import { EyeOff, Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Textarea } from "@aov/ui/components/textarea"
@@ -31,6 +31,30 @@ export function indexOfEntry<T extends { selection: Selection }>(
 
 export const without = <T,>(entries: T[], index: number) =>
   index < 0 ? entries : entries.filter((_, position) => position !== index)
+
+/**
+ * Where the list to pick from comes from when it is not the game's own patch: a later patch of the same season, read
+ * because the Wiki holds nothing of it at the game's patch; or nowhere, when no patch of the season holds it yet.
+ */
+export function CatalogSource({ catalog, kind, what }: { catalog: Catalog; kind: BorrowedList["kind"]; what: string }) {
+  const context = catalog.resolvedContext
+  const patch = context?.patchCode || context?.patchTitle
+  const borrowed = context?.borrowed?.find((list) => list.kind === kind)
+  if (borrowed)
+    return (
+      <p className="type-meta" role="note" data-catalog-source="borrowed">
+        Danh sách theo mốc {borrowed.patchCode || borrowed.patchTitle} cùng mùa
+        {patch ? ` (patch ${patch} chưa có ${what} trên Wiki)` : ""}.
+      </p>
+    )
+  if (catalog[kind].length) return null
+  return (
+    <p className="text-sm text-muted-foreground" role="note" data-catalog-source="empty">
+      Wiki chưa có {what} cho {patch ? `patch ${patch}` : "ván này"}
+      {context?.seasonName ? ` hay mốc nào sau nó trong mùa ${context.seasonName}` : ""}.
+    </p>
+  )
+}
 
 /** How much of a loadout is recorded, in words. */
 export function LoadoutStatus({ status, progress }: { status: ObservationStatus; progress: string }) {

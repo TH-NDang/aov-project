@@ -321,10 +321,12 @@ test("a video whose length is known ends the axis, though a game ends at its ver
 })
 
 test("a loadout mark of a game without its end may go up to the next game, not past it", () => {
-  const shown = seat(completeGame(1, "a"), "BLUE", "MID", { spellObservedAtSeconds: 30 })
+  const shown = seat(completeGame(1, "a"), "BLUE", "MID", {
+    arcana: { status: "UNKNOWN", entries: [], observedAtSeconds: 30 },
+  })
   const content = { ...shown.content, sourceUrl: url, sourceTimestampSeconds: 1000, durationSeconds: null }
   const [running] = layoutChapters([{ ...shown, content }], "R5rCsGqDJIg")
-  const mark = { kind: "mark" as const, gameId: "g1", side: "BLUE" as const, part: "spell" as const, at: 30 }
+  const mark = { kind: "mark" as const, gameId: "g1", side: "BLUE" as const, part: "arcana" as const, at: 30 }
   assert.deepEqual(retimeRange(running!, mark, 5000, { nextFrom: 4000 }), { min: 1000, max: 3999 })
 })
 

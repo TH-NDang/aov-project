@@ -822,6 +822,10 @@ public final class TournamentContent {
         }
     }
 
+    /**
+     * The market, season and patch a catalog was read in. {@code borrowed} names the lists the patch holds nothing of,
+     * which were read from a later patch of the same season instead.
+     */
     public record ResolvedContext(
             String region,
             String locale,
@@ -832,7 +836,34 @@ public final class TournamentContent {
             String patchCode,
             String patchTitle,
             boolean unknown,
-            boolean includeUnscoped
+            boolean includeUnscoped,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<BorrowedList> borrowed
+    ) {
+        public ResolvedContext {
+            borrowed = borrowed == null ? List.of() : List.copyOf(borrowed);
+        }
+
+        public ResolvedContext(String region, String locale, UUID rulesetId, UUID seasonId, String seasonName,
+                UUID patchVariantId, String patchCode, String patchTitle, boolean unknown, boolean includeUnscoped) {
+            this(region, locale, rulesetId, seasonId, seasonName, patchVariantId, patchCode, patchTitle, unknown,
+                    includeUnscoped, List.of());
+        }
+
+        public ResolvedContext withBorrowed(List<BorrowedList> lists) {
+            return new ResolvedContext(region, locale, rulesetId, seasonId, seasonName, patchVariantId, patchCode,
+                    patchTitle, unknown, includeUnscoped, lists);
+        }
+    }
+
+    /**
+     * A reference list, such as {@code enchantments}, that the patch of a game holds nothing of and that was read from a
+     * later patch of the same season.
+     */
+    public record BorrowedList(
+            String kind,
+            UUID patchVariantId,
+            String patchCode,
+            String patchTitle
     ) {
     }
 

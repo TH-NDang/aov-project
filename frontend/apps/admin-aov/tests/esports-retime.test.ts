@@ -14,7 +14,7 @@ const teams = [
 ] as Parameters<typeof buildGameView>[1]
 
 const complete = completeGame(1, "a")
-/** 0:00 at 1000, a pause of a minute at 5:00, fifteen minutes long; a dragon at 6:21 and spells shown at 0:27. */
+/** 0:00 at 1000, a pause of a minute at 5:00, fifteen minutes long; a dragon at 6:21 and arcana shown at 0:27. */
 const entry: DocumentView<GameContent> = seat(
   {
     ...complete,
@@ -38,7 +38,7 @@ const entry: DocumentView<GameContent> = seat(
   },
   "BLUE",
   "MID",
-  { spellObservedAtSeconds: 27 },
+  { arcana: { status: "UNKNOWN", entries: [], observedAtSeconds: 27 } },
 )
 
 const [chapter] = layoutChapters([entry], VIDEO)
@@ -91,10 +91,10 @@ test("moving the end changes the length on the game clock, whatever pauses lie b
 })
 
 test("a mark of what the video showed moves for every player it stands for", () => {
-  const { text, after, back } = applied({ kind: "mark", gameId: "g1", side: "BLUE", part: "spell", at: 27 }, 1030)
+  const { text, after, back } = applied({ kind: "mark", gameId: "g1", side: "BLUE", part: "arcana", at: 27 }, 1030)
   const observed = (content: GameContent) =>
-    content.sides[0]!.participants.find((participant) => participant.lane === "MID")!.spellObservedAtSeconds
-  assert.equal(text, "Đã dời lúc video hiện phụ trợ của AZU: 0:27 → 0:30")
+    content.sides[0]!.participants.find((participant) => participant.lane === "MID")!.arcana.observedAtSeconds
+  assert.equal(text, "Đã dời lúc video hiện bảng ngọc của AZU: 0:27 → 0:30")
   assert.deepEqual([observed(after), observed(back)], [30, 27])
 })
 
@@ -126,14 +126,15 @@ test("a game whose end is not recorded has no end to drop", () => {
 test("a ring dropped onto another is taken back without the players who stood there before", () => {
   const lanes = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"] as const
   const seen = lanes.reduce(
-    (game, lane, index) => seat(game, "BLUE", lane, { spellObservedAtSeconds: index < 3 ? 60 : 90 }),
+    (game, lane, index) =>
+      seat(game, "BLUE", lane, { arcana: { status: "UNKNOWN", entries: [], observedAtSeconds: index < 3 ? 60 : 90 } }),
     entry,
   )
   const [rings] = layoutChapters([seen], VIDEO)
-  const ring: RetimeTarget = { kind: "mark", gameId: "g1", side: "BLUE", part: "spell", at: 60 }
+  const ring: RetimeTarget = { kind: "mark", gameId: "g1", side: "BLUE", part: "arcana", at: 60 }
   const moved = retimeChange(rings!, undefined, ring, 1090)!
   const observed = (content: GameContent) =>
-    Object.fromEntries(content.sides[0]!.participants.map((player) => [player.lane, player.spellObservedAtSeconds]))
+    Object.fromEntries(content.sides[0]!.participants.map((player) => [player.lane, player.arcana.observedAtSeconds]))
   const after = moved.apply(seen.content)
   assert.deepEqual(observed(after), { TOP: 90, JUNGLE: 90, MID: 90, DRAGON: 90, SUPPORT: 90 })
   assert.deepEqual(observed(moved.revert!(after)), { TOP: 60, JUNGLE: 60, MID: 60, DRAGON: 90, SUPPORT: 90 })
