@@ -1173,6 +1173,20 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
   mặc định), ảnh đại diện tròn đè lên mép dưới ảnh bìa, tên kèm cờ, một dòng giới thiệu, nút Theo dõi và ⋯ bên phải, rồi
   dải số liệu. Bài, bình luận và danh sách theo dõi hiện ảnh đại diện thay chữ cái đầu khi có. Trang ẩn thì không có khóa.
 
+## Đầu trang của page trên Stream (29/11/2026)
+
+Trang tổ chức, hệ thống giải, đội, tuyển thủ và nhân sự (page cộng đồng lẫn trang lấy từ dữ liệu giải) dùng cùng kiểu đầu
+trang với trang thành viên: ảnh bìa (của page, không có thì nền theo màu logo), mạng xã hội ở góc dưới bên phải ảnh bìa,
+logo hoặc áo đấu đè lên mép dưới ảnh bìa, loại và khu vực, tên, các dòng dưới tên (đội đang thi đấu, phong độ), nút Theo dõi
+và ⋯ ở bên phải, rồi dải số liệu. Trên điện thoại đầu trang trải hết chiều ngang, trang có thanh riêng (Trở lại, loại
+trang, ⋯) và Theo dõi là nút + nhỏ.
+
+Thẻ của page cộng đồng: Tổng quan; Bài viết chỉ khi page đã có chủ nhận và có bài đã đăng (người OWNER, EDITOR của page
+vẫn thấy thẻ này để đăng bài đầu); các thẻ hồ sơ như trước (Giải đấu hoặc Thi đấu, Đội tuyển, Thành tích, Sự nghiệp hoặc
+Lịch sử); Giới thiệu cuối cùng trên mọi màn hình, gom lời giới thiệu, thông tin (loại trang, vai trò, tên viết tắt, khu vực,
+người theo dõi, người quản lý, mỗi dòng một biểu tượng), nguồn và page cùng khu vực. Không còn cột tham khảo bên cạnh nội
+dung trên máy tính.
+
 ## Kiểm chứng dữ liệu giải (28/11/2026)
 
 Phần lớn dữ liệu giải được nhập hoặc do AI đọc từ nguồn, chưa được chủ dự án tự đối chiếu. Admin cho người có quyền
