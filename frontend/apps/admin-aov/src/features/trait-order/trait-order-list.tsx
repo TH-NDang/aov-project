@@ -21,7 +21,7 @@ import { Input } from "@aov/ui/components/input"
 import { cn } from "@aov/ui/lib/utils"
 import type { PublicHero } from "@/lib/public-heroes"
 import type { TraitOrderHero } from "./trait-order-api"
-import { kitSummary, moveTo, unplace } from "./trait-order-model"
+import { kitNumbers, moveTo, skillPlace, unplace } from "./trait-order-model"
 
 interface ListProps {
   /** The heroes of the trait, as the board lists them. */
@@ -90,7 +90,7 @@ export function TraitOrderList({ heroes, order, names, canWrite, onChange }: Lis
       {!!rest.length && (
         <section aria-label="Chờ xếp" className="space-y-2">
           <h2 className="type-label">Chờ xếp · {rest.length}</h2>
-          <p className="type-meta">Xếp sẵn theo bộ kỹ năng: nhiều chiêu, có bị động, khống chế lâu, hồi chiêu ngắn.</p>
+          <p className="type-meta">Xếp sẵn theo bộ kỹ năng: nhiều chiêu, có nội tại, khống chế lâu, hồi chiêu ngắn.</p>
           <ul className="divide-y rounded-xl border border-dashed bg-card/60">
             {rest.map((hero) => (
               <WaitingRow
@@ -258,9 +258,23 @@ function HeroLabel({
       )}
       <div className="min-w-0">
         <p className="type-body truncate">{name}</p>
-        <p className="type-meta truncate">
-          {kitSummary(hero)}
-          {hint && ` · ${hint}`}
+        <p className="type-meta flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          {hero.skills.map((skill) => (
+            <span
+              key={skill.key}
+              className="inline-flex max-w-full items-baseline gap-1 rounded-md bg-muted px-1.5 py-0.5"
+              title={`${skillPlace(skill)}${skill.name ? `: ${skill.name}` : ""}`}
+            >
+              <strong className="shrink-0 font-medium text-foreground">{skillPlace(skill)}</strong>
+              {skill.name && <span className="truncate">{skill.name}</span>}
+            </span>
+          ))}
+          {[...kitNumbers(hero), ...(hint ? [hint] : [])].map((part, index) => (
+            <span key={part} className="whitespace-nowrap">
+              {index > 0 && "· "}
+              {part}
+            </span>
+          ))}
         </p>
       </div>
     </div>

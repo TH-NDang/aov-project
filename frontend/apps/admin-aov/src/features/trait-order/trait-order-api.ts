@@ -7,12 +7,22 @@ export interface TraitOrderHero {
   code: string
   /** The place in the editor's order, 1 the strongest; null until the hero is placed. */
   rank: number | null
-  skills: number
-  passive: boolean
+  /** The skills that give the trait, in the order the trait names them. */
+  skills: TraitOrderSkill[]
   /** The longest control the detail line names, in seconds. */
   control: number | null
   /** The shortest level 1 cooldown of the active skills that give the trait, in seconds. */
   cooldown: number | null
+}
+
+/** A skill that gives a trait, so an editor sees which one without opening the hero. */
+export interface TraitOrderSkill {
+  key: string
+  /** Where it sits in the kit as the game numbers it, 0 the passive; null when unknown. */
+  slot: number | null
+  passive: boolean
+  /** Its name in Vietnamese, or in its first language. */
+  name: string | null
 }
 
 export interface TraitOrderBoard {

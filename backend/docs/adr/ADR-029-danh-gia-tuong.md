@@ -84,13 +84,18 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 
 ### Bước 2 — Đặc điểm có hay không
 
-- **Danh sách cố định 22 đặc điểm**, mã ổn định, nhóm theo năm mục:
+- **Danh sách cố định 23 đặc điểm**, mã ổn định, nhóm theo năm mục:
   - Sát thương: `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`.
   - Di chuyển: `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`.
   - Sống sót: `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`.
-  - Khống chế: `HARD_CC`, `DISPLACE`, `SILENCE`.
+  - Khống chế: `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`.
   - Đồng đội: `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION`.
   Thêm đặc điểm mới là thêm mã vào danh sách (đổi `CHECK` qua Flyway), không đổi cấu trúc.
+- **`SUPPRESS` "Áp chế, không giải được"** (thêm ngày 29/11/2026, V096, chủ dự án chọn): khống chế mà Thanh tẩy và
+  "Mở trói" của đồ trợ thủ không giải được, như chủ dự án nhớ ở chiêu cuối Aleister và Arum. Mô tả chính thức của Thanh
+  tẩy ("Hóa giải tất cả hiệu ứng bất lợi và khống chế") và Mở trói không nêu ngoại lệ, nên đặc điểm ghi theo từng chiêu
+  và biên tập viên xác nhận. Chiêu đó vẫn mang `HARD_CC`, để bảng Khống chế cứng đủ tướng. Admin gợi ý khi chiêu có nhãn
+  game "Áp chế", chữ "áp chế", hoặc khống chế cứng kèm câu "không thể bị thanh tẩy / hóa giải".
 - **Mỗi đặc điểm có một dòng chi tiết** theo locale (không bắt buộc, tối đa 300 ký tự), ví dụ "Tài hoa (miễn khống
   3 giây)", "Hào hoa (choáng 0.75 giây)", và danh sách khóa kỹ năng làm căn cứ (có thể rỗng).
 - **Lưu trong phần kỹ năng của bản nháp tướng** (V072), vì đặc điểm dẫn tới khóa kỹ năng và đổi cùng bộ kỹ năng:
@@ -113,7 +118,7 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   tick, chọn kỹ năng, sửa dòng chi tiết rồi bấm lưu; hủy khi có thay đổi thì hỏi lại. `WALL_CROSS` chỉ được gợi ý khi mô
   tả ghi rõ (3 kỹ năng, ví dụ Thần hành bách biến của Ryoma); các tướng còn lại do biên tập viên tự đánh dấu. Bộ gợi ý
   là module TypeScript của Admin (`hero-traits.ts`), cho kết quả trùng với script nghiên cứu ở cả 130 tướng; backend
-  chỉ kiểm tra mã đặc điểm, khóa kỹ năng và locale hợp lệ. Danh sách 22 mã và tên tiếng Việt, tiếng Anh dùng chung ở
+  chỉ kiểm tra mã đặc điểm, khóa kỹ năng và locale hợp lệ. Danh sách 23 mã và tên tiếng Việt, tiếng Anh dùng chung ở
   `@aov/ui/lib/hero-traits`. Quyền như các phần khác của bản nháp tướng (`hero:write`, xuất bản `hero:publish`).
 - **API:** Admin `PUT /admin/heroes/{heroId}/drafts/{draftId}/traits` với `expectedDraftVersion`, danh sách `traits`
   đầy đủ (rỗng là xóa hết) và `changeNote`. Công khai: đặc điểm nằm trong nội dung phần kỹ năng đã xuất bản

@@ -2,13 +2,14 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { TraitOrderHero } from "../src/features/trait-order/trait-order-api"
 import {
-  kitSummary,
+  kitNumbers,
   moveTo,
   nameKey,
   placeRest,
   readPastedOrder,
   sameOrder,
   savedOrder,
+  skillPlace,
   unplace,
   waiting,
 } from "../src/features/trait-order/trait-order-model"
@@ -18,8 +19,7 @@ const hero = (id: string, rank: number | null, extra: Partial<TraitOrderHero> = 
     id,
     code: id,
     rank,
-    skills: 1,
-    passive: false,
+    skills: [{ key: "skill-1-1", slot: 1, passive: false, name: "Chiêu một" }],
     control: null,
     cooldown: null,
     ...extra,
@@ -65,10 +65,10 @@ test("a pasted list matches names without accents or numbering and reports what 
   assert.equal(nameKey("Đông Phương Bất Bại"), "dongphuongbatbai")
 })
 
-test("the kit summary names skills, passive, control and cooldown", () => {
-  assert.equal(kitSummary(hero("a", 1, { skills: 2 })), "2 chiêu")
-  assert.equal(
-    kitSummary(hero("b", null, { skills: 3, passive: true, control: 1.5, cooldown: 8 })),
-    "3 chiêu · bị động · khống 1.5 giây · hồi 8 giây",
-  )
+test("a skill is named by its place in the kit and the numbers by what they measure", () => {
+  assert.equal(skillPlace({ key: "capture-passive", slot: 0, passive: true, name: "Tia sét" }), "Nội tại")
+  assert.equal(skillPlace({ key: "skill-3-1", slot: 3, passive: false, name: "Giam cầm" }), "Chiêu 3")
+  assert.equal(skillPlace({ key: "odd", slot: null, passive: false, name: null }), "Kỹ năng")
+  assert.deepEqual(kitNumbers(hero("a", 1)), [])
+  assert.deepEqual(kitNumbers(hero("b", null, { control: 1.5, cooldown: 8 })), ["khống 1.5 giây", "hồi 8 giây"])
 })

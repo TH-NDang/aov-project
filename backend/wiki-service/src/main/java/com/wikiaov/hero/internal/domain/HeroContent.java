@@ -228,6 +228,7 @@ public final class HeroContent {
         DAMAGE_REDUCTION,
         REVIVE,
         HARD_CC,
+        SUPPRESS,
         DISPLACE,
         SILENCE,
         ALLY_HEAL,

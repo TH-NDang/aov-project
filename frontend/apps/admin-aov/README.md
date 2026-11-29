@@ -400,7 +400,8 @@ xếp sẵn theo bộ kỹ năng (nhiều chiêu, có nội tại, khống chế
 phần này xuống cuối thứ tự. **Dán danh sách** nhận thứ tự viết sẵn, mỗi dòng một tên tướng (bỏ dấu, hoa thường, số thứ tự
 đầu dòng đều được). Dòng đã đổi so với bản lưu được tô; **Lưu thứ tự** gửi cả thứ tự của đặc điểm, đổi đặc điểm khi chưa
 lưu thì hỏi lại. Thứ tự có hiệu lực ngay trên Wiki; tướng chưa xếp không có hạng. Xem cần `catalog:read`, sắp cần
-`hero:write`.
+`hero:write`. Mỗi dòng ghi các chiêu mang đặc điểm (Nội tại, Chiêu 1… kèm tên), rồi số giây khống chế và hồi chiêu.
+Hai dạng của Flowborn hiện như hai tướng, tên và ảnh lấy từ danh sách dạng của tướng (`playableByCode`).
 
 ## Truy cập trong cùng Wi-Fi
 

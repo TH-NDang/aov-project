@@ -2786,7 +2786,7 @@ tính. Mục gồm ba khối, khối nào chưa có nội dung thì không hiệ
   và tối đa ba tướng mà game ghi là tướng này thắng nhiều hơn khi gặp. Lấy từ bản chụp đấu hạng **đã xác nhận** mới
   nhất (ADR-025) của thị trường đang đọc; giá trị còn chờ duyệt không hiện. Ghi rõ nguồn là bảng xếp hạng trong game,
   chế độ, máy chủ và ngày chụp.
-- **Đặc điểm bộ kỹ năng:** danh sách cố định 22 đặc điểm có hay không, chia năm nhóm (Sát thương, Di chuyển, Sống sót,
+- **Đặc điểm bộ kỹ năng:** danh sách cố định 23 đặc điểm có hay không, chia năm nhóm (Sát thương, Di chuyển, Sống sót,
   Khống chế, Đồng đội). Mỗi đặc điểm có các kỹ năng làm căn cứ và một dòng chi tiết theo ngôn ngữ, ví dụ “Hào hoa (choáng
   0.75 giây)”. Đặc điểm thuộc phần kỹ năng của phiên bản tướng nên đổi theo bản cập nhật; xem bản cũ thì thấy đặc điểm
   của bản đó. Từ 28/11/2026 (ADR-040) đặc điểm là nhãn của kỹ năng: dưới tên mỗi kỹ năng có nhãn các đặc điểm nó mang,

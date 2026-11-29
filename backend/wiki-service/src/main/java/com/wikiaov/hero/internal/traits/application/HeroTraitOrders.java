@@ -68,8 +68,7 @@ public class HeroTraitOrders {
      * A hero on a trait's board.
      *
      * @param rank     the place readers see, {@code null} until the hero is placed
-     * @param skills   how many skills give the trait
-     * @param passive  whether one of them is always on
+     * @param skills   the skills that give the trait, in the order the trait names them
      * @param control  the longest control the detail line names, in seconds
      * @param cooldown the shortest level 1 cooldown of the active skills that give it, in seconds
      */
@@ -77,10 +76,24 @@ public class HeroTraitOrders {
             UUID id,
             String code,
             Integer rank,
-            int skills,
-            boolean passive,
+            List<BoardSkill> skills,
             BigDecimal control,
             BigDecimal cooldown
+    ) {
+    }
+
+    /**
+     * A skill that gives the trait, so an editor sees which one without opening the hero.
+     *
+     * @param slot    where it sits in the kit as the game numbers it, 0 the passive; {@code null} when unknown
+     * @param passive whether it is always on
+     * @param name    its name in Vietnamese, or in its first language
+     */
+    public record BoardSkill(
+            String key,
+            Integer slot,
+            boolean passive,
+            String name
     ) {
     }
 
@@ -102,14 +115,16 @@ public class HeroTraitOrders {
         Map<TraitCode, List<HeroTraitOrderRow>> saved = new EnumMap<>(TraitCode.class);
         orders.findAll().forEach(row -> saved.computeIfAbsent(row.getTraitCode(), code -> new ArrayList<>())
                 .add(row));
-        return new Board(region, standings.read(region).entrySet().stream()
+        return new Board(region, standings.read(region, true).entrySet().stream()
                 .map(trait -> new TraitBoard(trait.getKey().name(),
                         revision(saved.getOrDefault(trait.getKey(), List.of())),
                         trait.getValue().stream().map(standing -> {
                             var entry = standing.entry();
                             var kit = entry.kit();
-                            return new BoardHero(entry.heroId(), entry.heroCode(), standing.rank(), kit.skills(),
-                                    kit.passive(), kit.control(), kit.cooldown());
+                            var skills = kit.skills().stream().map(skill -> new BoardSkill(skill.key(), skill.slot(),
+                                    skill.passive(), skill.name())).toList();
+                            return new BoardHero(entry.heroId(), entry.heroCode(), standing.rank(), skills,
+                                    kit.control(), kit.cooldown());
                         }).toList()))
                 .toList());
     }
