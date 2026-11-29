@@ -31,22 +31,7 @@ class WikiCatalogTest {
         server.createContext("/api/wiki/v1/", exchange -> {
             String path = exchange.getRequestURI().getPath();
             requested.add(exchange.getRequestURI().toString());
-            String response = path.endsWith("regions")
-                    ? "[{\"code\":\"VN\",\"available\":true},{\"code\":\"TH\",\"available\":false}]"
-                    : path.endsWith("catalog-context")
-                            ? context()
-                            : path.endsWith("heroes")
-                                    ? "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + HERO
-                                            + "\",\"code\":\"hero\",\"name\":\"Hero\",\"revisionId\":\"" + REVISION
-                                            + "\"}],\"page\":0,\"size\":100,\"totalElements\":1}}"
-                                    : path.endsWith("items")
-                                            ? items()
-                                            : path.endsWith("enchantments")
-                                                    && exchange.getRequestURI().getQuery() != null
-                                                    && exchange.getRequestURI().getQuery()
-                                                            .contains("patchVariantId=" + LATEST)
-                                                            ? emblems()
-                                                            : "{\"items\":[],\"totalElements\":0}";
+            String response = body(path, exchange.getRequestURI().getQuery());
             byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, bytes.length);
@@ -173,6 +158,28 @@ class WikiCatalogTest {
         return "{\"items\":[{\"id\":\"" + ITEM + "\",\"code\":\"item\",\"content\":{\"tier\":3,\"components\":["
                 + "{\"itemId\":\"" + PART + "\",\"quantity\":1},{\"itemId\":\"" + OTHER_PART
                 + "\",\"quantity\":2}]}}],\"totalElements\":1}";
+    }
+
+    private static String body(String path, String query) {
+        if (path.endsWith("regions")) {
+            return "[{\"code\":\"VN\",\"available\":true},{\"code\":\"TH\",\"available\":false}]";
+        }
+        if (path.endsWith("catalog-context")) {
+            return context();
+        }
+        if (path.endsWith("heroes")) {
+            return "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + HERO
+                    + "\",\"code\":\"hero\",\"name\":\"Hero\",\"revisionId\":\"" + REVISION
+                    + "\"}],\"page\":0,\"size\":100,\"totalElements\":1}}";
+        }
+        if (path.endsWith("items")) {
+            return items();
+        }
+        // Emblems are recorded at the latest patch of the season alone.
+        if (path.endsWith("enchantments") && query != null && query.contains("patchVariantId=" + LATEST)) {
+            return emblems();
+        }
+        return "{\"items\":[],\"totalElements\":0}";
     }
 
     private static String emblems() {
