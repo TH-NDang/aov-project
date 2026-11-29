@@ -2,7 +2,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type Rea
 import { ChangeKindLabel } from "./patch-changes-row"
 import { WikiIcon } from "./wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
-import { changeFieldLabel, changeSkillLabel, type HeroChangeItem } from "../lib/wiki-change-format"
+import { changeFieldLabel, changeSkillKey, changeSkillLabel, type HeroChangeItem } from "../lib/wiki-change-format"
 import type { HeroDetail, PublicSkill } from "../lib/hero-api"
 import { SkillIcon } from "./hero-skill-icon"
 import { readChangeValues, writtenForReaders, type LevelTable } from "../lib/change-values"
@@ -150,11 +150,14 @@ function ChangeRow({
   change,
   skill,
   marked,
+  named,
   kindMark,
 }: {
   change: HeroChangeItem
   skill?: PublicSkill
   marked: boolean
+  /** The heading above already names what this note is about: a mechanic note found its skill by its name. */
+  named: boolean
   kindMark?: (kind: string) => ReactNode
 }) {
   const { locale } = useWikiContext()
@@ -164,8 +167,10 @@ function ChangeRow({
   // A note about the hero as a whole has no name of its own; its sentence says everything.
   const label = valueKey
     ? changeFieldLabel(valueKey, locale)
-    : (writtenForReaders(change.mechanicKey) ??
-      (change.type === "HERO_OTHER_CHANGE" ? null : text("Cơ chế", "Mechanic")))
+    : named
+      ? null
+      : (writtenForReaders(change.mechanicKey) ??
+        (change.type === "HERO_OTHER_CHANGE" ? null : text("Cơ chế", "Mechanic")))
   // A hero without a public profile has no skill record, but the key still tells the slot and so the number of levels.
   const rankSkill = skill ?? (change.skillKey ? { skillKey: change.skillKey, kind: "ACTIVE" } : undefined)
   const read = valueKey && label ? readChangeValues(change, rankSkill, label, locale) : null
@@ -347,13 +352,13 @@ export function ChangeList({
   const { locale } = useWikiContext()
   if (!changes.length) return null
 
+  const skills = hero?.content.skills?.skills ?? []
   const groups = new Map<string, HeroChangeItem[]>()
   for (const change of changes) {
-    const key = change.skillKey ?? ""
+    const key = changeSkillKey(change, skills) ?? ""
     groups.set(key, [...(groups.get(key) ?? []), change])
   }
   const ordered = [...groups].sort(([a], [b]) => kitOrder(a) - kitOrder(b))
-  const skills = hero?.content.skills?.skills ?? []
   const marked = !!kindMark || !overallKind || changes.some((change) => change.changeKind !== overallKind)
 
   return (
@@ -378,7 +383,14 @@ export function ChangeList({
             )}
             <ul className="wiki-change-list">
               {rows.map((change) => (
-                <ChangeRow key={change.id} change={change} skill={skill} marked={marked} kindMark={kindMark} />
+                <ChangeRow
+                  key={change.id}
+                  change={change}
+                  skill={skill}
+                  marked={marked}
+                  named={!!key && !change.skillKey}
+                  kindMark={kindMark}
+                />
               ))}
             </ul>
           </li>

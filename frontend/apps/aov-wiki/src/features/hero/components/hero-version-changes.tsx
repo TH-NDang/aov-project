@@ -6,6 +6,7 @@ import { useWikiContext, type WikiPatch } from "../../../context/wiki-context"
 import { heroChangesQuery } from "../../../lib/updates-api"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { previousPatch } from "../../../lib/hero-patch-line"
+import { changeSkillKey } from "../../../lib/wiki-change-format"
 
 /** The side mark of the band says what the version did to the hero, in the tones the home page uses. */
 export const CHANGE_TONES: Record<string, string> = {
@@ -35,9 +36,14 @@ export function useHeroVersion(hero: HeroDetail) {
 
   const changedSkills = useMemo(() => {
     const keys = new Set<string>()
-    for (const row of notes) for (const change of row.changes ?? []) if (change.skillKey) keys.add(change.skillKey)
+    const skills = hero.content.skills?.skills
+    for (const row of notes)
+      for (const change of row.changes ?? []) {
+        const key = changeSkillKey(change, skills)
+        if (key) keys.add(key)
+      }
     return keys
-  }, [notes])
+  }, [notes, hero.content.skills])
 
   return { selected, previous, notes, rows, changedSkills, pending: history.isPending }
 }
