@@ -144,6 +144,18 @@ test("addresses without a prefix are legacy ones, except the login callback", ()
   assert.deepEqual(readWikiAddress("/auth/callback", lookup), { kind: "fixed", internalPath: "/auth/callback" })
 })
 
+test("a /wiki after the language prefix leads home, or to the page written after it", () => {
+  assert.deepEqual(readWikiAddress("/vi/wiki", lookup), {
+    kind: "page",
+    locale: "vi-VN",
+    internalPath: "/",
+    canonical: "/vi/",
+  })
+  assert.equal(readWikiAddress("/en/wiki/", lookup).canonical, "/en/")
+  assert.equal(readWikiAddress("/vi/wiki/tuong/ngo-khong", lookup).internalPath, "/hero/wukong")
+  assert.equal(readWikiAddress("/en/wiki/hero/ngo-khong", lookup).canonical, "/en/hero/wukong")
+})
+
 test("an internal path names the entry it is about", () => {
   assert.deepEqual(wikiPathSubject("/hero/flowborn/mid"), { kind: "hero", code: "flowborn" })
   assert.deepEqual(wikiPathSubject("/warehouse/arcana/do-1?x=1"), { kind: "arcana", code: "do-1" })

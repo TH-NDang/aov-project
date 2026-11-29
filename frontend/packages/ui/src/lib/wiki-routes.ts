@@ -271,6 +271,8 @@ export function readWikiAddress(pathname: string, lookup: WikiSlugLookup = EMPTY
     return { kind: "legacy", internalPath }
   }
   const segments = pathname.split("/").slice(2)
+  // Readers still type /wiki after the language too: /vi/wiki is the home page, /en/wiki/hero/airi a hero.
+  if (segments[0] === "wiki") segments.shift()
   if (!segments[0]) return { kind: "page", locale, internalPath: "/", canonical: localizeWikiPath("/", locale) }
   const section = sectionOf(decode(segments[0]), locale)
   const internal = [...segments]
