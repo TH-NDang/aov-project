@@ -1,6 +1,13 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { findWikiPatch, patchHeroGroups, vietnamDay, wikiPatchUrl, type WikiPatch } from "../src/lib/patch-peek.ts"
+import {
+  findWikiPatch,
+  patchChangeWord,
+  patchHeroGroups,
+  vietnamDay,
+  wikiPatchUrl,
+  type WikiPatch,
+} from "../src/lib/patch-peek.ts"
 
 const patch = (id: string, code: string, extra: Partial<WikiPatch> = {}): WikiPatch => ({
   id,
@@ -56,10 +63,22 @@ test("heroes are grouped by what happened to them, new ones first and fixes last
       ["NERF", "down", ["lu-bu"]],
       ["SOMETHING_NEW", "adjust", ["raz"]],
       ["UPDATED", "adjust", ["zuka"]],
-      ["FIX", "fix", ["airi"]],
+      ["FIX", "adjust", ["airi"]],
     ],
   )
   assert.deepEqual(patchHeroGroups(undefined), [])
+})
+
+test("each group is tagged with the Wiki's short word, a fix with its own", () => {
+  const words = patchHeroGroups([
+    { heroId: "h1", overallKind: "BUFF" },
+    { heroId: "h2", overallKind: "NERF" },
+    { heroId: "h3", overallKind: "REWORK" },
+    { heroId: "h4", introducesHero: true },
+    { heroId: "h5", overallKind: "ADJUSTMENT" },
+    { heroId: "h6", overallKind: "FIX" },
+  ]).map(({ kind, tone }) => patchChangeWord(kind, tone))
+  assert.deepEqual(words, ["New", "Rework", "Buff", "Nerf", "Tweak", "Fix"])
 })
 
 test("a patch opens on its Wiki page in the reader's language", () => {

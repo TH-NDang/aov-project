@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactElement } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { changeKindIcon, changeKindIcons } from "@aov/ui/components/change-kind-icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { isEnglishLocale } from "@aov/ui/lib/locale-text"
@@ -10,11 +11,11 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { WIKI_URL } from "../../../components/stream-shell"
 import {
   findWikiPatch,
+  patchChangeWord,
   patchHeroGroups,
   vietnamDay,
   wikiPatchUrl,
   type PatchKey,
-  type PatchTone,
   type WikiPatch,
 } from "../../../lib/patch-peek"
 import { wikiCatalogQuery, wikiPatchesQuery, wikiPatchHeroesQuery, wikiPatchQuery } from "../../../lib/reference-api"
@@ -38,8 +39,19 @@ const KIND_NAMES: Record<string, readonly [string, string]> = {
   FIX: ["Sửa lỗi", "Fixes"],
 }
 
-/** The mark in front of a group: what its tone means without the colour. */
-const TONE_MARKS: Record<PatchTone, string> = { new: "✦", up: "▲", down: "▼", rework: "↻", adjust: "◆", fix: "✓" }
+/**
+ * The Wiki's mark of a kind of change (its `ChangeKindMark`): the shared change icon in a soft disc of the kind's colour,
+ * a rising line for a buff (red) and a falling one for a nerf (green). A kind without a mark of its own reads as an
+ * adjustment.
+ */
+function KindMark({ kind }: { kind: string }) {
+  const Icon = changeKindIcon(kind) ?? changeKindIcons.ADJUSTMENT
+  return (
+    <span className="tn-patch-mark" aria-hidden="true">
+      <Icon size={12} strokeWidth={2.75} />
+    </span>
+  )
+}
 
 const LONG_DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }
 
@@ -77,9 +89,13 @@ function PatchHeroes({ patch }: { patch: WikiPatch }) {
     >
       {groups.map((group) => (
         <section key={group.kind} className="tn-patch-group" data-tone={group.tone}>
+          {/* Tagged as the Wiki tags a change: its mark and one short word, with the kind in full for screen readers. */}
           <h4>
-            <span aria-hidden="true">{TONE_MARKS[group.tone]}</span>
-            {KIND_NAMES[group.kind] ? text(...KIND_NAMES[group.kind]) : group.kind}
+            <KindMark kind={group.kind} />
+            <span className="tn-patch-word" aria-hidden="true">
+              {patchChangeWord(group.kind, group.tone)}
+            </span>
+            <span className="sr-only">{KIND_NAMES[group.kind] ? text(...KIND_NAMES[group.kind]) : group.kind}</span>
             <small>{group.heroes.length}</small>
           </h4>
           <ul>
