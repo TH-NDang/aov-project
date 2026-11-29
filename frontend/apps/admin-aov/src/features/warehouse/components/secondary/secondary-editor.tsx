@@ -20,6 +20,7 @@ import type { WarehouseSection } from "../sheet/warehouse-edit-section"
 import { SecondaryAttributes } from "./secondary-attributes"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@aov/ui/components/tabs"
+import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import { useIsWide } from "@/hooks/use-media-query"
 import { ContentsSection, SectionContents, useSectionContents, type ContentsEntry } from "@/components/section-contents"
 import { errorMessage } from "@/lib/api/errors"
@@ -83,6 +84,13 @@ const partIcons = { mechanics: SlidersHorizontal, stats: ChartNoAxesCombined, st
  * and every action, one pencil that turns the whole page into its form, and underlined tabs right under the header.
  * A new entry opens straight into its form.
  */
+/** What the Wiki's slugs call each kind of this sheet. */
+const SLUG_KINDS: Record<SecondaryKind, "spell" | "enchantment" | "arcana"> = {
+  spells: "spell",
+  enchantments: "enchantment",
+  arcana: "arcana",
+}
+
 export function SecondaryEditor({
   kind,
   entryId,
@@ -864,6 +872,7 @@ export function SecondaryEditor({
                   canPublish={canPublish}
                 />
               )}
+              {!isNew && entryId && <PublicSlugsPanel kind={SLUG_KINDS[kind]} id={entryId} />}
             </TabsContent>
           </div>
         </Tabs>

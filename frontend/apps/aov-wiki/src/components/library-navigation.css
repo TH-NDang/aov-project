@@ -1,51 +1,124 @@
 /*
- * Every section of the Wiki as tiles of a game lobby (frames and sockets from styles/game-frame.css): each tile a small
- * frame with the section's mark in a hexagonal socket over its name; group titles sit between two fading lines; the
- * current tile has a lit rim, a lit socket and rises a little. A section the season in force changed carries a small
- * gold dot on its socket. The sidebar is one ornate frame, two tiles to a row; the contents sheet three to a row.
+ * Every section of the Wiki as quiet tiles: a flat dark tile with cut corners, the section's mark in a hexagonal socket
+ * over its name; group titles are muted small capitals. The current tile stands out by a light grey 1px rim, a faint
+ * gold panel and a gold mark. A section the version in force changed carries a quiet blue "New" tag on its corner, a
+ * small blue dot when only the sockets show. The sidebar holds two tiles to a row; the contents sheet three.
  */
 .wiki-library-navigation {
+  --nav-tile: var(--aov-wiki-panel-deep);
+  --nav-tile-hover: var(--aov-wiki-panel);
+  --nav-socket: var(--aov-wiki-panel-high);
   font: var(--wiki-type-body);
-  padding: 0 14px 16px;
+  padding: 4px 14px 16px;
+}
+/* The sheet is a raised panel itself, so a hovered tile steps up one more. */
+.wiki-library-navigation[data-layout="sheet"] {
+  --nav-tile-hover: var(--aov-wiki-panel-high);
 }
 .wiki-library-nav-group {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  margin: 0 0 12px;
+  margin: 0 0 16px;
 }
 .wiki-library-nav-group h3 {
+  font: 600 0.8125rem/1rem var(--wiki-font-reading);
   grid-column: 1 / -1;
-  padding: 6px 0 4px;
+  padding: 6px 2px 2px;
+  color: var(--aov-wiki-text-muted);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
 }
 .wiki-library-nav-link {
-  --wiki-frame-cut: 7px;
+  --nav-cut: 6px;
+  --nav-shape: polygon(
+    var(--nav-cut) 0,
+    calc(100% - var(--nav-cut)) 0,
+    100% var(--nav-cut),
+    100% calc(100% - var(--nav-cut)),
+    calc(100% - var(--nav-cut)) 100%,
+    var(--nav-cut) 100%,
+    0 calc(100% - var(--nav-cut)),
+    0 var(--nav-cut)
+  );
+  position: relative;
+  isolation: isolate;
   font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
   display: grid;
   justify-items: center;
   gap: 6px;
   padding: 12px 4px 10px;
-  color: var(--aov-text-soft);
+  background: var(--nav-tile);
+  clip-path: var(--nav-shape);
+  color: var(--aov-wiki-text-soft);
   text-align: center;
   text-decoration: none;
   transition:
     color 150ms ease-out,
-    transform 180ms ease-out;
+    background-color 150ms ease-out;
 }
+/* The tile's panel, 1px inside it: the tile's own background shows as a rim only when it differs, on the current one. */
+.wiki-library-nav-link::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: var(--nav-tile);
+  clip-path: var(--nav-shape);
+  transition: background-color 150ms ease-out;
+  pointer-events: none;
+}
+.wiki-library-nav-link:hover,
+.wiki-library-nav-link:hover::before {
+  background-color: var(--nav-tile-hover);
+}
+/* The socket steps up with the tile so it never melts into it. */
 .wiki-library-nav-link:hover {
-  color: var(--aov-text);
+  --nav-socket: var(--aov-wiki-line-strong);
+  color: var(--aov-wiki-text);
 }
 .wiki-library-nav-link:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -3px;
 }
 .wiki-library-nav-link[aria-current="page"] {
-  color: var(--aov-wiki-gold-bright);
-  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--wiki-edge) 55%, var(--nav-tile));
+  color: var(--aov-wiki-text);
 }
+.wiki-library-nav-link[aria-current="page"]::before {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 8%, var(--nav-tile));
+}
+
+/* The mark in a flat hexagon a step lighter than the tile; gold only on the current tile. */
 .wiki-library-nav-socket {
-  --socket-size: 42px;
+  --socket-size: 40px;
+  position: relative;
+  display: grid;
+  width: var(--socket-size);
+  height: var(--socket-size);
+  flex: none;
+  place-items: center;
+  color: var(--aov-wiki-text-muted);
+  transition: color 150ms ease-out;
 }
+.wiki-library-nav-socket::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--nav-socket);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.wiki-library-nav-link:hover .wiki-library-nav-socket {
+  color: var(--aov-wiki-text-soft);
+}
+.wiki-library-nav-link[aria-current="page"] .wiki-library-nav-socket {
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-library-nav-link[aria-current="page"] .wiki-library-nav-socket::before {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--nav-tile));
+}
+
 /* A long name takes two lines rather than an ellipsis. */
 .wiki-library-nav-name {
   display: -webkit-box;
@@ -55,38 +128,23 @@
   -webkit-line-clamp: 2;
   text-wrap: balance;
 }
-/*
- * Changed this season: an angled "New" tag pinned on the tile's top corner, in the update blue so it stands apart from
- * the gold of the current tile; it pulses softly.
- */
-.wiki-library-nav-new {
-  font: 700 0.75rem/1rem var(--wiki-font-reading);
+/* Changed by the version in force: a small "New" tag on the tile's upper right, blue words on a dark blue plate. */
+.wiki-library-nav-tag {
+  --tag-tone: var(--aov-info);
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
   position: absolute;
-  z-index: 1;
-  top: 4px;
-  right: 6px;
-  padding: 0 7px 0 8px;
-  background: linear-gradient(180deg, var(--aov-info), color-mix(in srgb, var(--aov-info) 70%, var(--aov-wiki-bar)));
-  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
-  color: var(--aov-wiki-bar);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wiki-library-nav-new {
-    animation: wiki-library-new 2.4s ease-in-out infinite;
-  }
-}
-@keyframes wiki-library-new {
-  50% {
-    filter: brightness(1.25);
-  }
+  top: 5px;
+  right: 5px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 5px;
+  background: color-mix(in srgb, var(--tag-tone) 16%, var(--nav-tile));
+  color: var(--tag-tone);
+  white-space: nowrap;
 }
 
-/* ---------- Sidebar of the wide layout: one ornate frame holding every section ---------- */
+/* ---------- Sidebar of the wide layout ---------- */
 .wiki-library-navigation[data-layout="sidebar"] {
-  --wiki-frame-cut: 14px;
-  padding: 18px 12px 16px;
+  padding: 0;
 }
 .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-group {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -98,7 +156,11 @@
 .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-link {
   font-size: 0.75rem;
   line-height: 1rem;
-  padding: 16px 4px 8px;
+  padding: 17px 4px 8px;
+}
+.wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-tag {
+  top: 4px;
+  right: 4px;
 }
 /* The home page: one wide tile, its socket beside its name. */
 .wiki-library-navigation .wiki-library-nav-group[data-group="home"] {
@@ -112,47 +174,61 @@
   padding: 6px 10px;
 }
 .wiki-library-nav-group[data-group="home"] .wiki-library-nav-socket {
-  --socket-size: 34px;
+  --socket-size: 32px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wiki-library-nav-link {
+  .wiki-library-nav-link,
+  .wiki-library-nav-link::before,
+  .wiki-library-nav-socket {
     transition: none;
   }
+}
+/*
+ * Contrast themes drop the tiles' colours: the current section keeps a dashed outline in the system's text colour, and
+ * keyboard focus a thicker solid one in the highlight colour, so the two never look alike.
+ */
+@media (forced-colors: active) {
   .wiki-library-nav-link[aria-current="page"] {
-    transform: none;
+    outline: 2px dashed CanvasText;
+    outline-offset: -3px;
+  }
+  .wiki-library-nav-link:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: -4px;
   }
 }
 
 /* Narrow desktops and tablets on their side: only the sockets stay, each named by its tooltip and for screen readers. */
 @media (max-width: 1179.98px) {
-  .wiki-library-navigation[data-layout="sidebar"] {
-    padding: 14px 6px;
-  }
   .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-group {
     grid-template-columns: minmax(0, 1fr);
-    margin-bottom: 6px;
+    gap: 4px;
+    margin-bottom: 0;
   }
+  /* A group's title becomes a short line between the groups. */
   .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-group h3 {
-    height: 9px;
+    height: 17px;
     padding: 0;
+    background: linear-gradient(var(--aov-wiki-line-strong), var(--aov-wiki-line-strong)) center / 24px 1px no-repeat;
     font-size: 0;
   }
   .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-link {
     justify-content: center;
-    padding: 5px;
+    padding: 4px;
   }
   .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-socket {
     --socket-size: 36px;
   }
-  /* Only sockets: the tag shrinks to a lit blue gem on the corner. */
-  .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-new {
-    top: 3px;
-    right: 3px;
-    width: 10px;
-    height: 10px;
+  /* No room for words: the tag shrinks to a blue dot by the socket's shoulder, named by the tooltip. */
+  .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-tag {
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
     overflow: hidden;
+    border-radius: 50%;
     padding: 0;
-    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--tag-tone);
     font-size: 0;
   }
   .wiki-library-navigation[data-layout="sidebar"] .wiki-library-nav-name {
@@ -166,30 +242,32 @@
 }
 
 /*
- * The tooltip of a tile: a small game frame beside it, its name in bold and, under it, what the season changed, with a
- * gold gem pointing at the tile. It fades and slides in after 150ms (the shared tooltip's motion).
+ * The tooltip of a tile: a small dark card beside it, its name in bold and, under it, what the season changed. It fades
+ * and slides in after 150ms (the shared tooltip's motion).
  */
 .wiki-library-nav-tooltip[data-slot="tooltip-content"] {
-  position: relative;
-  padding: 0 0 0 6px;
+  padding: 0;
   border: 0;
   background: none;
   box-shadow: none;
   color: var(--aov-wiki-text);
-  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 55%));
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 45%));
 }
-.wiki-library-nav-tooltip[data-slot="tooltip-content"] > svg {
+/* The shared tooltip's arrow sits in a span of its own; the card needs none. */
+.wiki-library-nav-tooltip[data-slot="tooltip-content"] > span:has(> svg) {
   display: none;
 }
 .wiki-library-nav-tip {
-  --wiki-frame-cut: 6px;
   display: grid;
   gap: 2px;
-  padding: 8px 14px 9px;
+  border: 1px solid var(--aov-wiki-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 7px 12px 8px;
+  background: var(--aov-wiki-panel);
 }
 .wiki-library-nav-tip > strong {
   font: 700 0.875rem/1.25rem var(--wiki-font-display);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   white-space: nowrap;
 }
 .wiki-library-nav-tip-line {
@@ -204,16 +282,4 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-}
-/* The pointer: a gem on the frame's left edge, toward the tile. */
-.wiki-library-nav-tip-pointer {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 2px;
-  width: 9px;
-  height: 9px;
-  margin-top: -4.5px;
-  background: linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze));
-  transform: rotate(45deg);
 }

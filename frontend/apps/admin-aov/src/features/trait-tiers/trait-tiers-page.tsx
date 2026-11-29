@@ -17,7 +17,7 @@ const REGION = "VN"
 const byCode = (heroes: PublicHero[]) => new Map(heroes.map((hero) => [hero.code, hero] as const))
 
 /**
- * How strong each kit trait is in each hero, from 1 to 5, compared with the other heroes that have it (ADR-039). The
+ * How strong each kit trait is in each hero, from 1 to 5, compared with the other heroes that have it (ADR-040). The
  * Wiki ranks the heroes of a trait by these tiers and orders equal tiers by what the kits say; a hero without a tier
  * shows no rank. The machine suggests a tier from the kit, which an editor accepts or changes.
  */

@@ -80,7 +80,8 @@ function BuildRow({
   index,
 }: {
   build: PublicBuild
-  number: number
+  /** The build's place in the list; a list of one names none. */
+  number?: number
   /** Whether the list has a column for arcana at all. */
   withArcana: boolean
   entities: Entities
@@ -98,7 +99,7 @@ function BuildRow({
   return (
     <li className="wiki-build">
       <div className="wiki-build-name">
-        <h3>{text(`Bộ ${number}`, `Build ${number}`)}</h3>
+        {number != null && <h3>{text(`Bộ ${number}`, `Build ${number}`)}</h3>}
         {build.positions.length > 1 && (
           <span>
             {text(
@@ -182,10 +183,8 @@ function BuildSourceBlock({
   return (
     <div className="wiki-builds-source">
       <p className="wiki-builds-origin">
-        {text(
-          `${source.sourceLabel} trong game · máy chủ ${market[0]} · chụp ngày `,
-          `In-game ${source.sourceLabel} · ${market[1]} server · captured `,
-        )}
+        {/* Where and when, in as few words as tell it; the missing arcana is said where it would stand. */}
+        {text(`${source.sourceLabel} · ${market[0]} · `, `${source.sourceLabel} · ${market[1]} · `)}
         <LocalTime
           value={source.capturedAt}
           sourceTimeZone={source.sourceTimeZone}
@@ -198,8 +197,6 @@ function BuildSourceBlock({
             {patch ? <PatchName patch={patch} /> : source.patchCode}
           </>
         )}
-        {/* Said once for the whole list instead of on every build. */}
-        {!withArcana && ` · ${text("chưa ghi nhận bảng ngọc", "arcana pages not recorded yet")}`}
       </p>
       <ol className="wiki-build-list" data-arcana={withArcana || undefined}>
         {/* The column names when the builds line up as rows; each build still names its own parts for assistive technology. */}
@@ -213,7 +210,7 @@ function BuildSourceBlock({
           <BuildRow
             key={build.contentKey}
             build={build}
-            number={position + 1}
+            number={source.builds.length > 1 ? position + 1 : undefined}
             withArcana={withArcana}
             entities={entities}
             index={index}

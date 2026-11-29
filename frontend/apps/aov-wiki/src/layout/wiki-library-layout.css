@@ -21,7 +21,6 @@
   align-self: start;
   max-height: calc(100svh - var(--wiki-header-height));
   overflow-y: auto;
-  margin-inline: -10px;
   padding: 20px 0 24px;
   overscroll-behavior: contain;
 }
@@ -36,9 +35,6 @@
   .wiki-library-body {
     grid-template-columns: 52px minmax(0, 1fr);
     gap: 20px;
-  }
-  .wiki-library-sidebar {
-    margin-inline: 0;
   }
 }
 .wiki-library-main-compact {

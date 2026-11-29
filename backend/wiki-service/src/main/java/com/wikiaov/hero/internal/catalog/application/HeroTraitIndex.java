@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Which heroes readers see with each trait in a market today and where each stands (ADR-029, ADR-039), for the trait
+ * Which heroes readers see with each trait in a market today and where each stands (ADR-029, ADR-040), for the trait
  * tags and rankings of the Wiki. Heroes and forms are listed, not the heroes that hold forms, from the same published
  * revisions the hero list shows; ranked heroes come first, strongest first.
  */

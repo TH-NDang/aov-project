@@ -45,7 +45,7 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
   const canonical = `${siteUrl}${meta.path}`
   const organization = { "@id": `${siteUrl}/#organization` }
   const graph: Record<string, unknown>[] = []
-  if (meta.path === "/")
+  if (meta.home)
     graph.push(
       {
         "@type": "WebSite",
@@ -93,6 +93,26 @@ export function structuredData(meta: PageMeta, siteUrl: string | null) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")
 }
 
+/** The language of an hreflang link: the Wiki has one page per language, not per country. */
+const hreflang = (locale: string) => locale.split("-")[0]
+
+/**
+ * The page in each indexed language, the page itself included, and the Vietnamese one for readers of any other language
+ * (ADR-039). Only a static page lists them: it knows every language's page.
+ */
+function alternateTags(meta: PageMeta, siteUrl: string): HeadTag[] {
+  if (!meta.alternates?.length) return []
+  const link = (lang: string, path: string): HeadTag => ({
+    tag: "link",
+    attrs: { rel: "alternate", hreflang: lang, href: `${siteUrl}${path}` },
+  })
+  const fallback = meta.alternates.find((alternate) => alternate.locale === "vi-VN") ?? meta.alternates[0]
+  return [
+    ...meta.alternates.map((alternate) => link(hreflang(alternate.locale), alternate.path)),
+    link("x-default", fallback.path),
+  ]
+}
+
 /** One list for the static pages and for the browser, so the two cannot describe a page differently. */
 export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   const canonical = siteUrl && `${siteUrl}${meta.path}`
@@ -111,6 +131,7 @@ export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   ]
   if (hidden) tags.push(named("robots", "noindex"))
   if (canonical && !meta.noindex) tags.push({ tag: "link", attrs: { rel: "canonical", href: canonical } })
+  if (siteUrl && !hidden) tags.push(...alternateTags(meta, siteUrl))
   if (canonical) tags.push(property("og:url", canonical))
   if (image) {
     tags.push(property("og:image", image), named("twitter:image", image))
@@ -127,10 +148,22 @@ export function headTags(meta: PageMeta, siteUrl: string | null): HeadTag[] {
   return tags
 }
 
-/** Replaces the previous page's tags, including those written into a static page before the app started. */
-export function applyPageHead(document: Document, meta: PageMeta, siteUrl: string | null) {
+/**
+ * Replaces the previous page's tags, including those written into a static page before the app started. The static
+ * page's language links stay while the reader is on that page and it is indexed: only the static page knows them.
+ */
+export function applyPageHead(
+  document: Document,
+  meta: PageMeta,
+  siteUrl: string | null,
+  { keepAlternates = false }: { keepAlternates?: boolean } = {},
+) {
   document.title = meta.title
-  for (const element of document.head.querySelectorAll("[data-seo]")) element.remove()
+  for (const element of document.head.querySelectorAll("[data-seo]")) {
+    const keep =
+      keepAlternates && !meta.noindex && element.getAttribute("rel") === "alternate" && element.hasAttribute("hreflang")
+    if (!keep) element.remove()
+  }
   for (const { tag, attrs, text } of headTags(meta, siteUrl)) {
     const element = document.createElement(tag)
     element.setAttribute("data-seo", "")

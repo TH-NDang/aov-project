@@ -17,40 +17,22 @@
   min-width: 0;
 }
 /*
- * A section's heading in the game frame's manner: a small gold gem, the name in gold with an optional count, one muted
- * line under it, and a gold rule that fades out to the right.
+ * A section's heading: the name in plain light text with an optional count, one muted line under it, and a grey rule
+ * that fades out to the right.
  */
 .wiki-mode-heading {
   display: grid;
   gap: 2px;
   padding-bottom: 12px;
-  background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent),
-      color-mix(in srgb, var(--aov-wiki-bronze) 45%, transparent) 35%,
-      transparent
-    )
-    left bottom / 100% 1px no-repeat;
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent) left bottom / 100% 1px no-repeat;
 }
 .wiki-mode-heading h2 {
-  font: 700 1.125rem/1.5rem var(--wiki-font-display);
+  font: var(--wiki-type-section);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
-  color: var(--aov-wiki-gold-bright);
-  letter-spacing: 0.01em;
-}
-.wiki-mode-heading h2:not(:has(.wiki-mode-heading-icon))::before {
-  content: "";
-  flex: none;
-  align-self: center;
-  width: 8px;
-  height: 8px;
-  margin-right: 2px;
-  background: linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
-  transform: rotate(45deg);
+  color: var(--aov-wiki-text);
 }
 .wiki-mode-heading p {
   font: var(--wiki-type-meta);
@@ -168,11 +150,11 @@
   color: var(--aov-text);
 }
 /* A card under its chips sets --mode-chip-bg and --mode-chip-hover to the steps above its own. */
-/* The chosen chip: a gold outline over a faint gold tint. */
+/* The chosen chip: a light grey outline over a faint gold tint. */
 .wiki-mode-chip[aria-pressed="true"],
 .wiki-mode-chip[aria-current="page"],
 .wiki-mode-chip[data-tone="accent"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -251,8 +233,8 @@
 }
 
 /*
- * Detail drawer: from the right on wide screens, its left edge a gold rim; the phone rule below turns it into a bottom
- * sheet under a gold rule with a gem, closed by a tap above it or a drag down.
+ * Detail drawer: from the right on wide screens, its left edge a steel rim; the phone rule below turns it into a bottom
+ * sheet under a grey rule with a gem, closed by a tap above it or a drag down.
  */
 .wiki-mode-dialog {
   position: fixed;
@@ -267,8 +249,8 @@
   border: 0;
   border-radius: 0;
   background:
-    linear-gradient(180deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze) 40%, var(--aov-wiki-gold)) left / 1px
-      100% no-repeat,
+    linear-gradient(180deg, var(--wiki-edge-bright), var(--wiki-edge-dark) 40%, var(--wiki-edge)) left / 1px 100%
+      no-repeat,
     radial-gradient(120% 40% at 50% 0%, color-mix(in srgb, var(--aov-wiki-gold) 7%, transparent), transparent 70%),
     linear-gradient(170deg, var(--aov-wiki-panel-high), var(--aov-wiki-panel-deep) 40%, var(--aov-wiki-bar));
   box-shadow: var(--aov-shadow-lg);
@@ -293,14 +275,13 @@ html:has(.wiki-mode-dialog[open]) {
   gap: 10px;
   align-items: center;
   padding: 12px 14px 12px 20px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent), transparent) left
-    bottom / 100% 1px no-repeat;
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent) left bottom / 100% 1px no-repeat;
 }
 .wiki-mode-dialog-title {
   font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
   flex: 1;
   min-width: 0;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-wiki-text);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -312,7 +293,7 @@ html:has(.wiki-mode-dialog[open]) {
 }
 .wiki-mode-dialog-close:is(:hover, :focus-visible) {
   color: var(--aov-wiki-gold-bright);
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--wiki-edge-bright) 40%, transparent));
 }
 /* Hidden tooltips of icons near the edge must not make the drawer scroll sideways. */
 .wiki-mode-dialog-body {
@@ -358,7 +339,7 @@ html:has(.wiki-mode-dialog[open]) {
     max-height: 88dvh;
     border-radius: var(--aov-radius-media) var(--aov-radius-media) 0 0;
     background:
-      linear-gradient(90deg, transparent, var(--aov-wiki-gold) 25% 75%, transparent) top / 100% 1px no-repeat,
+      linear-gradient(90deg, transparent, var(--wiki-edge) 25% 75%, transparent) top / 100% 1px no-repeat,
       radial-gradient(120% 40% at 50% 0%, color-mix(in srgb, var(--aov-wiki-gold) 9%, transparent), transparent 70%),
       linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-panel-deep) 40%, var(--aov-wiki-bar));
     box-shadow: var(--aov-shadow-lg);
@@ -388,7 +369,7 @@ html:has(.wiki-mode-dialog[open]) {
     width: 44px;
     height: 4px;
     border-radius: var(--aov-radius-pill);
-    background: linear-gradient(90deg, var(--aov-wiki-bronze), var(--aov-wiki-gold), var(--aov-wiki-bronze));
+    background: linear-gradient(90deg, var(--wiki-edge-dark), var(--wiki-edge), var(--wiki-edge-dark));
     transform: translateX(-50%);
   }
   .wiki-mode-dialog-body {

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText, wikiText } from "../../../context/wiki-context"
 import { heroSkinsQuery, type SkinEntry } from "../../../lib/skin-api"
 import { groupSkins } from "../../../lib/skin-groups"
@@ -239,21 +240,21 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
               {skins.map((skin) => {
                 const active = skin.skinKey === selected.skinKey
                 return (
-                  <button
-                    key={skin.skinKey}
-                    ref={active ? activeThumb : undefined}
-                    type="button"
-                    className="wiki-hero-skin-thumb"
-                    data-skin-card={skinId(skin)}
-                    aria-current={active || undefined}
-                    aria-label={`${text("Xem", "View")} ${skin.name}`}
-                    title={skin.name}
-                    tabIndex={active ? 0 : -1}
-                    onPointerEnter={() => preload(skin)}
-                    onClick={() => setSelectedKey(skin.skinKey)}
-                  >
-                    <SkinArtwork skin={skin} />
-                  </button>
+                  <WikiTip key={skin.skinKey} title={skin.name}>
+                    <button
+                      ref={active ? activeThumb : undefined}
+                      type="button"
+                      className="wiki-hero-skin-thumb"
+                      data-skin-card={skinId(skin)}
+                      aria-current={active || undefined}
+                      aria-label={`${text("Xem", "View")} ${skin.name}`}
+                      tabIndex={active ? 0 : -1}
+                      onPointerEnter={() => preload(skin)}
+                      onClick={() => setSelectedKey(skin.skinKey)}
+                    >
+                      <SkinArtwork skin={skin} />
+                    </button>
+                  </WikiTip>
                 )
               })}
             </div>

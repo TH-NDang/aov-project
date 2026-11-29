@@ -1,5 +1,5 @@
 -- How strong a kit trait is in a hero compared with the other heroes that have it, from 1 to 5, set by an editor
--- (ADR-039). The tier compares today's kits across heroes, so it is a current value, not part of a skill revision: the
+-- (ADR-040). The tier compares today's kits across heroes, so it is a current value, not part of a skill revision: the
 -- Wiki ranks the heroes that show the trait today by it and orders equal tiers by what the kits say.
 CREATE TABLE hero.hero_trait_tier (
     trait_code VARCHAR(32) NOT NULL CHECK (trait_code IN (

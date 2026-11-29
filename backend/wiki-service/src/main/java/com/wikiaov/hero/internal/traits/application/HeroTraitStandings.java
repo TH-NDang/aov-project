@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Every trait with the heroes readers see with it in a market today, each placed on the trait's ladder (ADR-029,
- * ADR-039). Heroes and forms are listed, not the heroes that hold forms, from the revisions the hero list shows.
+ * ADR-040). Heroes and forms are listed, not the heroes that hold forms, from the revisions the hero list shows.
  */
 @Service
 @RequiredArgsConstructor

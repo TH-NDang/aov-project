@@ -18,7 +18,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** The tier an editor gave a trait in a hero's kit, compared with the other heroes that have it (ADR-039). */
+/** The tier an editor gave a trait in a hero's kit, compared with the other heroes that have it (ADR-040). */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

@@ -1,7 +1,8 @@
 /*
  * Guide tabs (guide-tabs.tsx): one row under the banner that stays under the header, whose height is
- * --wiki-header-height, and scrolls sideways when it is narrow. The row sits on the dark bar over a gold rule; the open tab glows from below and
- * stands on a brighter rule with a gem. Sticky parts of the guide sit right under this row (--guide-tabs-height).
+ * --wiki-header-height, and scrolls sideways when it is narrow. The row sits on the dark bar over a grey rule; the open
+ * tab glows from below and stands on a brighter rule with a gem. Sticky parts of the guide sit right under this row
+ * (--guide-tabs-height).
  */
 .wiki-guide-tabs {
   position: sticky;
@@ -11,8 +12,8 @@
   gap: 4px;
   overflow-x: auto;
   background:
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent) 15% 85%, transparent)
-      left bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--wiki-edge) 45%, transparent) 15% 85%, transparent) left
+      bottom / 100% 1px no-repeat,
     color-mix(in srgb, var(--aov-wiki-bar) 90%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -50,9 +51,8 @@
   inset: auto 6px 0;
   height: 7px;
   background:
-    linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze)) center / 7px 7px no-repeat,
-    linear-gradient(90deg, transparent, var(--aov-wiki-gold-bright) 30% 70%, transparent) center bottom / 100% 2px
-      no-repeat;
+    linear-gradient(135deg, var(--wiki-edge-bright), var(--wiki-edge-dark)) center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, var(--wiki-edge-bright) 30% 70%, transparent) center bottom / 100% 2px no-repeat;
   clip-path: polygon(0 calc(100% - 2px), 50% 0, 100% calc(100% - 2px), 100% 100%, 0 100%);
 }
 .wiki-guide-tab:focus-visible {
@@ -77,8 +77,8 @@
   align-items: stretch;
   margin-inline: calc(-1 * var(--wiki-gutter));
   background:
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent) 15% 85%, transparent)
-      left bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--wiki-edge) 45%, transparent) 15% 85%, transparent) left
+      bottom / 100% 1px no-repeat,
     color-mix(in srgb, var(--aov-wiki-bar) 92%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -102,7 +102,7 @@
   place-items: center;
   width: 48px;
   border: 0;
-  border-left: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   background: none;
   color: var(--aov-wiki-gold);
   cursor: pointer;
@@ -140,7 +140,7 @@
   background: var(--aov-raised);
 }
 .wiki-guide-tabs-tile[aria-current="page"] {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background:
     radial-gradient(90% 80% at 50% 100%, color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent), transparent 75%),
     var(--aov-surface);

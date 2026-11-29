@@ -23,6 +23,7 @@
   transition: color 150ms;
 }
 .wiki-breadcrumb a:is(:hover, :focus-visible) {
+  background: var(--aov-raised);
   color: var(--aov-accent);
 }
 .wiki-breadcrumb [aria-current="page"] {

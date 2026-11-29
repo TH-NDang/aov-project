@@ -14,7 +14,7 @@
 .wiki-enchantment-banner {
   position: relative;
   overflow: hidden;
-  border-inline: 1px solid color-mix(in srgb, var(--banner-tone) 45%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   background:
     radial-gradient(70% 45% at 50% 34%, color-mix(in srgb, var(--banner-tone) 38%, transparent), transparent),
     linear-gradient(
@@ -59,7 +59,7 @@
 .wiki-enchantment-banner-pieces > img {
   width: calc(24px * var(--scene-scale, 1));
   height: calc(24px * var(--scene-scale, 1));
-  border: 1px solid color-mix(in srgb, var(--banner-tone) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 55%, transparent);
   border-radius: 50%;
   background: var(--aov-sunken);
 }

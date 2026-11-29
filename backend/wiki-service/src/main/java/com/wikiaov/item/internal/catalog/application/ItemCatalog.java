@@ -15,6 +15,7 @@ import com.wikiaov.item.internal.catalog.persistence.ItemRevisionRepository;
 import com.wikiaov.item.internal.catalog.persistence.entity.ItemIdentity;
 import com.wikiaov.item.internal.catalog.persistence.entity.ItemRevision;
 import com.wikiaov.item.internal.domain.ItemContent;
+import com.wikiaov.item.internal.slug.application.ItemSlugs;
 import com.wikiaov.media.MediaUsage;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.patch.PatchDataReviews;
@@ -50,11 +51,12 @@ public class ItemCatalog {
     private final ItemCatalogQueries queries;
     private final ItemRevisionContent revisionContent;
     private final ItemContentRules contentRules;
+    private final ItemSlugs slugs;
 
     public ItemCatalog(PatchDataReviews dataReviews, ItemIdentityRepository identities,
             ItemRevisionRepository revisions, GameplayContexts contexts, CurrentActor actors, AuditLog audit,
             Clock clock, ItemRecipeLockRepository recipeLock, ItemCatalogQueries queries,
-            ItemRevisionContent revisionContent, ItemContentRules contentRules) {
+            ItemRevisionContent revisionContent, ItemContentRules contentRules, ItemSlugs slugs) {
         this.dataReviews = dataReviews;
         this.identities = identities;
         this.revisions = revisions;
@@ -66,6 +68,7 @@ public class ItemCatalog {
         this.queries = queries;
         this.revisionContent = revisionContent;
         this.contentRules = contentRules;
+        this.slugs = slugs;
     }
 
     @PreAuthorize("hasAuthority('catalog:read')")
@@ -104,6 +107,9 @@ public class ItemCatalog {
     public ItemView create(Create input) {
         if (identities.findByCode(input.code()).isPresent()) {
             conflict("The code is already in use.");
+        }
+        if (slugs.isSlug(input.code())) {
+            conflict("The code is another entry's public slug.");
         }
         requireObservationContext(input.rulesetId(), input.effectiveFromPatchVariantId(), false);
 
@@ -176,6 +182,7 @@ public class ItemCatalog {
 
         publishRevision(revision);
         recordAuditEvent("PUBLISHED", owner, revision, input.changeNote());
+        slugs.ensureMissing(List.of(id));
 
         return revisionContent.view(owner, revision);
     }

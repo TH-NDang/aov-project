@@ -3,7 +3,7 @@ package com.wikiaov.hero.internal.application.response;
 import java.util.List;
 import java.util.UUID;
 
-/** Every trait with the heroes of a market that have it, strongest first (ADR-029, ADR-039). */
+/** Every trait with the heroes of a market that have it, strongest first (ADR-029, ADR-040). */
 public record HeroTraitsView(
         String region,
         List<Trait> traits

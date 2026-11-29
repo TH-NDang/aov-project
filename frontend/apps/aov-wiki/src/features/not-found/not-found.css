@@ -40,8 +40,9 @@
 .wiki-not-found-sections h2 {
   font: var(--wiki-type-section);
   padding-bottom: 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
-  color: var(--aov-accent);
+  border-bottom: 1px solid transparent;
+  background: var(--wiki-section-rule);
+  color: var(--aov-text);
 }
 
 @media (max-width: 899.98px) {

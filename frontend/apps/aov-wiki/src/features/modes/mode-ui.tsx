@@ -128,7 +128,7 @@ export function ModeArt({
 }
 
 /**
- * A section's heading: its name in the accent color with an optional icon and count, one muted line under it, and at
+ * A section's heading: its name in plain light text with an optional icon and count, one muted line under it, and at
  * most one action on the right.
  */
 export function ModeHeading({

@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Where each hero stands among the heroes that have a trait (ADR-039). Editors give a tier from 1 to 5; heroes with
+ * Where each hero stands among the heroes that have a trait (ADR-040). Editors give a tier from 1 to 5; heroes with
  * the same tier are ordered by what their kits say, and the same reading suggests a tier where an editor has not given
  * one. Only heroes with a tier get a rank, so a reader never sees a place the machine made up alone.
  */

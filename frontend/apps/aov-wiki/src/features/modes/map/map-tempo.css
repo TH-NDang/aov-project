@@ -1,6 +1,7 @@
 /*
- * The match timeline (map-tempo.tsx): a clock plate, the phases above a gold rail whose marks are small gems with
- * their time, a range under the rail to drag the clock, and the card of the chosen mark.
+ * The match timeline (map-tempo.tsx): a clock plate, the phases above a rail lit gold as the clock runs, whose marks
+ * are small gems with grey edges and their time, a range under the rail to drag the clock, and the card of the chosen
+ * mark.
  */
 .wiki-map-tempo {
   display: grid;
@@ -77,7 +78,7 @@
   top: 0;
   overflow: hidden;
   padding-left: 6px;
-  border-left: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 40%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   color: var(--aov-wiki-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -106,7 +107,6 @@
   left: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--aov-wiki-bronze), var(--aov-wiki-gold-bright));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent);
 }
 .wiki-map-rail-mark {
   position: absolute;
@@ -128,7 +128,7 @@
   height: 12px;
   margin-top: 1px;
   rotate: 45deg;
-  border: 1.5px solid var(--aov-wiki-gold);
+  border: 1.5px solid var(--wiki-edge);
   background: var(--aov-wiki-bar);
 }
 .wiki-map-rail-mark[data-passed]::before {
@@ -136,7 +136,6 @@
 }
 .wiki-map-rail-mark[aria-pressed="true"]::before {
   background: var(--aov-wiki-gold-bright);
-  box-shadow: 0 0 10px var(--aov-wiki-gold);
 }
 .wiki-map-rail-mark span {
   font: 600 0.75rem/1rem var(--wiki-font-reading);

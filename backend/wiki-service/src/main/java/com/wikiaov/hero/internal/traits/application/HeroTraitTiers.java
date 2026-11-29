@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The tiers editors give each trait in each hero's kit (ADR-039). A tier is a current value shown to readers as soon as
+ * The tiers editors give each trait in each hero's kit (ADR-040). A tier is a current value shown to readers as soon as
  * it is saved, like the stats every hero shares, so writing it needs {@code hero:write} and every change is audited.
  */
 @Service

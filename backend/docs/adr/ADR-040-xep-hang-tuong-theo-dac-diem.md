@@ -1,4 +1,4 @@
-# ADR-039 — Xếp hạng tướng theo từng đặc điểm: mức 1–5 do biên tập viên chấm, máy gợi ý và xếp cùng mức
+# ADR-040 — Xếp hạng tướng theo từng đặc điểm: mức 1–5 do biên tập viên chấm, máy gợi ý và xếp cùng mức
 
 **Trạng thái:** Đề xuất (chờ chủ dự án chọn cách xếp hạng ngày 2026-11-28)  
 **Ngày:** 2026-11-28  

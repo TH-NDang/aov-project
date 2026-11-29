@@ -21,4 +21,18 @@ public interface ReferenceTranslationRepository extends JpaRepository<ReferenceT
          WHERE entry.kind='hero'
         """)
     List<HeroAliases> heroAliases();
+
+    interface EntryName {
+        String getReferenceKey();
+
+        String getName();
+    }
+
+    /** The names in {@code locale} of the entries of {@code kind}, by reference key. */
+    @Query("""
+        SELECT entry.referenceKey AS referenceKey, text.name AS name
+          FROM ReferenceTranslation text JOIN ReferenceEntry entry ON entry.id=text.entryId
+         WHERE entry.kind=:kind AND text.locale=:locale
+        """)
+    List<EntryName> names(String kind, String locale);
 }

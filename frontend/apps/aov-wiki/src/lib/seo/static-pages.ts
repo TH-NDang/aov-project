@@ -2,6 +2,7 @@ import { formLabelRole, heroFormPath } from "../hero-forms.ts"
 import type { HeroRole } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { absoluteUrl, headTags } from "./head-tags.ts"
+import { localizedPageMeta } from "./localized-meta.ts"
 import {
   contactMeta,
   DEFAULT_IMAGE,
@@ -27,12 +28,23 @@ import {
   type WarehouseTab,
 } from "./page-meta.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import { localeText } from "@aov/ui/lib/locale-text"
+import {
+  DEFAULT_WIKI_LOCALE,
+  localizeWikiPath,
+  wikiPathSubject,
+  withWikiPathSubject,
+  type WikiLocale,
+  type WikiSlugLookup,
+} from "@aov/ui/lib/wiki-routes"
 import { resizedImageUrl, sizedImageSources } from "../sized-image.ts"
 import { HOME_BANNERS, HOME_BANNER_WIDTH } from "../home-banners.ts"
 
-/** Static pages describe the default market and language; other languages stay a view of the same URL (ADR-022). */
-export const STATIC_SCOPE = { region: "VN", locale: "vi-VN" } as const
-const LOCALE = STATIC_SCOPE.locale
+/**
+ * Static pages describe the default market, once per language of the Wiki, each at its own address (ADR-039). The
+ * market stays a view of the same address (ADR-022).
+ */
+export const STATIC_REGION = "VN"
 
 /** One build as a static page lists it: the warehouse entries by id, in slot order. */
 export interface PublishedBuild {
@@ -77,11 +89,12 @@ export interface PublishedPatch extends PatchLike {
   effectiveAt?: string | null
 }
 
+/** What the public API shows in one language. */
 export interface PublishedCatalog {
   heroes: readonly PublishedHero[]
   skins: readonly { heroCode: string; heroName: string; name: string }[]
   warehouse: Record<WarehouseTab, readonly PublishedEntry[]>
-  terms: readonly { id: string; name: string; description?: string | null }[]
+  terms: readonly { id: string; name: string; description?: string | null; locale?: string }[]
   patches: readonly PublishedPatch[]
   /** Published game modes; older callers may leave them out. */
   modes?: readonly PublishedMode[]
@@ -92,26 +105,44 @@ export interface PublishedMode extends ModeMetaSource {
   publishedAt?: string | null
 }
 
+export interface LocaleCatalog {
+  locale: WikiLocale
+  catalog: PublishedCatalog
+}
+
 export interface StaticPage {
-  /** Where the page is served. It differs from the canonical path for older links to the same content. */
+  /** Where the page is served: the canonical address of a page, or an older address that leads to one. */
   path: string
+  /** The page's description, its addresses in its language. */
   meta: PageMeta
+  /** The path the app's routes match, the same for every language of a page. */
+  internalPath: string
   body: string
-  /** Only canonical pages belong in the sitemap. */
+  /** Only indexed canonical pages belong in the sitemap. */
   listed: boolean
   lastmod?: string | null
   /** Markup for the head beside the page's tags, such as the preload of the picture the app draws first. */
   head?: string
+  /**
+   * An address that only sends readers on: an older address of the page or an earlier slug. It lists the page's address
+   * per language and the language to use when the reader has chosen none.
+   */
+  redirect?: { targets: Partial<Record<WikiLocale, string>>; locale: WikiLocale }
 }
 
 /** What the static pages need to know about the build they are written into. */
 export interface StaticPageOptions {
   /** The build asks the image service for resized pictures (`VITE_IMAGE_RESIZE=cloudflare`). */
   imageResize?: boolean
+  /** The public slug index, for the addresses of every page (ADR-039); without it, codes stand in for slugs. */
+  lookup?: WikiSlugLookup
 }
 
 /** How a build names the entries it holds: each links to that entry's own page. */
 type EntryNames = ReadonlyMap<string, { tab: WarehouseTab; code: string; name: string }>
+
+/** A page of one language before its addresses are localized: every path in it is internal. */
+type DraftPage = Omit<StaticPage, "internalPath" | "redirect"> & { aliases?: readonly string[] }
 
 const escapeHtml = (value: string) =>
   value
@@ -121,11 +152,20 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;")
 
+const unescapeHtml = (value: string) =>
+  value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+
 const link = (href: string, text: string) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`
-const sectionName = (key: SectionKey) => SECTIONS[key].name[0]
 const list = (rows: readonly string[]) =>
   rows.length ? `<ul>${rows.map((row) => `<li>${row}</li>`).join("")}</ul>` : ""
 const paragraph = (text: string | null | undefined) => (text ? `<p>${escapeHtml(text)}</p>` : "")
+/** A linked name with what follows it in a list, when there is something. */
+const described = (label: string, text: string | null | undefined) => (text ? `${label}: ${escapeHtml(text)}` : label)
 
 /**
  * The page's picture for readers without JavaScript. It is lazy: with JavaScript the static page stays hidden until the
@@ -167,175 +207,171 @@ export function homeBannerPreload(options: StaticPageOptions) {
   return `<script src="/banner-preload.js" data-banners="${escapeHtml(JSON.stringify(urls))}" async></script>`
 }
 
-const contents = `<nav aria-label="Mục lục">${list(
-  (Object.keys(SECTIONS) as SectionKey[]).map((key) => link(SECTIONS[key].path, sectionName(key))),
-)}</nav>`
-
-/** `heroId` names the hero a page is about, so the app can ask for its details before the hero list arrives. */
-function page(heading: string, content: string, heroId?: string) {
-  const hero = heroId ? ` data-hero-id="${escapeHtml(heroId)}"` : ""
-  return `<div data-prerendered${hero}><header>${link("/", SITE_NAME)}${contents}</header><main><h1>${escapeHtml(heading)}</h1>${content}</main></div>`
-}
-
-/**
- * A hero that holds forms has one page per form (ADR-024): the default form at the hero's own address, every other
- * at /hero/<hero>/<form key>. The forms' former addresses and ids preview the same page, unlisted.
- */
-function heroFormPages(
-  hero: PublishedHero,
-  forms: readonly PublishedHeroForm[],
-  names: EntryNames,
-  options: StaticPageOptions,
-): StaticPage[] {
-  return forms.flatMap((form, index) => {
-    const role = formLabelRole(form, forms)
-    const label = (role && heroRoleLabels([role], LOCALE)[0]) || form.name
-    const page = heroPage(
-      {
-        ...hero,
-        roles: form.roles,
-        positions: form.positions,
-        summary: form.summary || hero.summary,
-        media: { ...hero.media, ...form.media },
-        skills: form.skills,
-        skins: [...hero.skins, ...form.skins],
-        builds: form.builds,
-        form: { key: form.formKey, label, isDefault: index === 0 },
-        forms: undefined,
-      },
-      names,
-      options,
-    )[0]
-    const switcher = list(forms.map((other) => link(heroFormPath(hero.code, other.formKey, forms), other.name)))
-    const listed = { ...page, body: page.body.replace("</main>", `<h2>Dạng</h2>${switcher}</main>`) }
-    const aliases = [form.code, form.id, ...(index === 0 ? [hero.id, `${hero.code}/${form.formKey}`] : [])]
-    return [listed, ...aliases.map((alias) => ({ ...listed, path: `/hero/${alias}`, listed: false }))]
-  })
-}
-
-/** The builds as lists of linked names; an entry the catalog does not know is left out. */
-function buildSection(builds: readonly PublishedBuild[], names: EntryNames) {
-  const named = (ids: readonly string[]) =>
-    ids.flatMap((id) => {
-      const entry = names.get(id)
-      return entry ? [link(warehousePath(entry.tab, entry.code), entry.name)] : []
-    })
-  const rows = builds.flatMap((build) => {
-    const parts = [
-      ["Trang bị", named(build.items)],
-      ["Phù hiệu", named(build.enchantments)],
-      [
-        "Bảng ngọc",
-        build.arcana.flatMap((row) => {
-          const [name] = named([row.id])
-          return name ? [`${name} ×${row.quantity}`] : []
-        }),
-      ],
-      ["Phụ trợ", named(build.spellId ? [build.spellId] : [])],
-    ] as const
-    const lines = parts.flatMap(([label, values]) => (values.length ? [`${label}: ${values.join(", ")}`] : []))
-    return lines.length ? [`<h3>${escapeHtml(build.source)}</h3>${list(lines)}`] : []
-  })
-  return rows.length ? `<h2>Lên đồ</h2>${rows.join("")}` : ""
-}
-
-function heroPage(hero: PublishedHero, names: EntryNames, options: StaticPageOptions): StaticPage[] {
-  if (hero.forms?.length) return heroFormPages(hero, hero.forms, names, options)
-  const meta = heroMeta({ ...hero, hasBuild: !!hero.builds?.length }, LOCALE)
-  const roles = heroRoleLabels(hero.roles, LOCALE)
-  const positions = heroPositionLabels(hero.positions, LOCALE)
-  const skills = hero.skills.flatMap((skill) =>
-    skill.name ? [`<strong>${escapeHtml(skill.name)}</strong>: ${escapeHtml(plainText(skill.description))}`] : [],
-  )
-  const skins = hero.skins.flatMap((skin) => (skin.name ? [escapeHtml(skin.name)] : []))
-  const body = page(
-    hero.name,
-    [
-      picture(meta.image),
-      paragraph(hero.title),
-      paragraph(plainText(hero.summary)),
-      roles.length ? paragraph(`Vai trò: ${roles.join(", ")}`) : "",
-      positions.length ? paragraph(`Vị trí: ${positions.join(", ")}`) : "",
-      skills.length ? `<h2>Kỹ năng</h2>${list(skills)}` : "",
-      buildSection(hero.builds ?? [], names),
-      skins.length ? `<h2>Trang phục</h2>${list(skins)}` : "",
-      `<p>${link("/hero", "Tất cả tướng")}</p>`,
-    ].join(""),
-    hero.id,
-  )
-  const head = heroArtworkPreload(hero, options)
-  // Rich text in the wiki links heroes by id, so those addresses must preview the same page.
-  return [
-    { path: meta.path, meta, body, listed: true, head },
-    { path: `/hero/${encodeURIComponent(hero.id)}`, meta, body, listed: false, head },
-  ]
-}
-
-function warehouseEntryPage(tab: WarehouseTab, entry: PublishedEntry): StaticPage[] {
-  const meta = warehouseEntryMeta(tab, entry, LOCALE)
-  const text = warehouseText(entry.content.translations, LOCALE)
-  const body = page(
-    text?.name ?? entry.code,
-    [
-      picture(meta.image?.url.startsWith("/images/") ? undefined : meta.image),
-      paragraph(plainText(text?.summary)),
-      paragraph(plainText(text?.description)),
-      `<p>${link(warehousePath(tab), `Tất cả ${sectionName(tab).toLowerCase()}`)}</p>`,
-    ].join(""),
-  )
-  const lastmod = entry.revision?.publishedAt
-  return [
-    { path: meta.path, meta, body, listed: true, lastmod },
-    { path: warehousePath(tab, entry.id), meta, body, listed: false },
-  ]
-}
-
-function warehouseListPage(tab: WarehouseTab, entries: readonly PublishedEntry[]): StaticPage {
-  const meta = sectionMeta(tab, LOCALE)
-  const rows = entries.map((entry) => {
-    const text = warehouseText(entry.content.translations, LOCALE)
-    const summary = plainText(text?.summary)
-    return `${link(warehousePath(tab, entry.code), text?.name ?? entry.code)}${summary ? `: ${escapeHtml(summary)}` : ""}`
-  })
-  return {
-    path: meta.path,
-    meta,
-    body: page(meta.heading, paragraph(meta.description) + list(rows)),
-    listed: true,
-    lastmod: latest(entries.map((entry) => entry.revision?.publishedAt)),
-  }
-}
-
 /** The newest of the dates that have already passed: a list changes when the last of its entries went live. */
 function latest(values: readonly (string | null | undefined)[], now = new Date().toISOString()) {
   const passed = values.filter((value): value is string => !!value && value <= now)
   return passed.length ? passed.reduce((newest, value) => (value > newest ? value : newest)) : null
 }
 
-function skinsPage(catalog: PublishedCatalog): StaticPage {
-  const meta = sectionMeta("skins", LOCALE)
-  const byHero = new Map<string, { name: string; skins: string[] }>()
-  for (const skin of catalog.skins) {
-    const hero = byHero.get(skin.heroCode) ?? { name: skin.heroName, skins: [] }
-    hero.skins.push(skin.name)
-    byHero.set(skin.heroCode, hero)
-  }
-  const groups = [...byHero].map(
-    ([code, hero]) =>
-      `<h2>${link(`/hero/${encodeURIComponent(code)}`, hero.name)}</h2>${list(hero.skins.map(escapeHtml))}`,
-  )
-  return {
-    path: meta.path,
-    meta,
-    body: page(meta.heading, paragraph(meta.description) + groups.join("")),
-    listed: true,
-  }
-}
+/** Writes the pages of one language. Every path in them is internal; `buildStaticPages` gives them their addresses. */
+function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: StaticPageOptions): DraftPage[] {
+  const t = localeText(locale)
+  const sectionName = (key: SectionKey) => t(...SECTIONS[key].name)
+  const every = (key: SectionKey) =>
+    t(`Tất cả ${sectionName(key).toLowerCase()}`, `All ${sectionName(key).toLowerCase()}`)
+  const contents = `<nav aria-label="${escapeHtml(t("Mục lục", "Contents"))}">${list(
+    (Object.keys(SECTIONS) as SectionKey[]).map((key) => link(SECTIONS[key].path, sectionName(key))),
+  )}</nav>`
 
-/** Every page crawlers can reach, from published data only: anything the public API does not return has no page. */
-export function buildStaticPages(catalog: PublishedCatalog, options: StaticPageOptions = {}): StaticPage[] {
-  const pages: StaticPage[] = []
-  const home = homeMeta(LOCALE)
+  /**
+   * `internalPath` names the page the app shows here, so its address resolves before the slug index arrives; `heroId`
+   * names the hero a page is about, so the app can ask for its details before the hero list arrives.
+   */
+  function page(heading: string, content: string, internalPath: string, heroId?: string) {
+    const hero = heroId ? ` data-hero-id="${escapeHtml(heroId)}"` : ""
+    return `<div data-prerendered data-internal-path="${escapeHtml(internalPath)}"${hero}><header>${link("/", SITE_NAME)}${contents}</header><main><h1>${escapeHtml(heading)}</h1>${content}</main></div>`
+  }
+
+  /** The builds as lists of linked names; an entry the catalog does not know is left out. */
+  function buildSection(builds: readonly PublishedBuild[], names: EntryNames) {
+    const named = (ids: readonly string[]) =>
+      ids.flatMap((id) => {
+        const entry = names.get(id)
+        return entry ? [link(warehousePath(entry.tab, entry.code), entry.name)] : []
+      })
+    const rows = builds.flatMap((build) => {
+      const parts = [
+        [sectionName("items"), named(build.items)],
+        [sectionName("enchantments"), named(build.enchantments)],
+        [
+          sectionName("arcana"),
+          build.arcana.flatMap((row) => {
+            const [name] = named([row.id])
+            return name ? [`${name} ×${row.quantity}`] : []
+          }),
+        ],
+        [sectionName("spells"), named(build.spellId ? [build.spellId] : [])],
+      ] as const
+      const lines = parts.flatMap(([label, values]) => (values.length ? [`${label}: ${values.join(", ")}`] : []))
+      return lines.length ? [`<h3>${escapeHtml(build.source)}</h3>${list(lines)}`] : []
+    })
+    return rows.length ? `<h2>${escapeHtml(t("Lên đồ", "Build"))}</h2>${rows.join("")}` : ""
+  }
+
+  /**
+   * A hero that holds forms has one page per form (ADR-024): the default form at the hero's own address, every other
+   * at /hero/<hero>/<form key>. The forms' former addresses and ids lead to the same page.
+   */
+  function heroFormPages(hero: PublishedHero, forms: readonly PublishedHeroForm[], names: EntryNames): DraftPage[] {
+    return forms.map((form, index) => {
+      const role = formLabelRole(form, forms)
+      const label = (role && heroRoleLabels([role], locale)[0]) || form.name
+      const formPage = heroPage(
+        {
+          ...hero,
+          roles: form.roles,
+          positions: form.positions,
+          summary: form.summary || hero.summary,
+          media: { ...hero.media, ...form.media },
+          skills: form.skills,
+          skins: [...hero.skins, ...form.skins],
+          builds: form.builds,
+          form: { key: form.formKey, label, isDefault: index === 0 },
+          forms: undefined,
+        },
+        names,
+      )[0]
+      const switcher = list(forms.map((other) => link(heroFormPath(hero.code, other.formKey, forms), other.name)))
+      const aliases = [form.code, form.id, ...(index === 0 ? [hero.id, `${hero.code}/${form.formKey}`] : [])]
+      return {
+        ...formPage,
+        body: formPage.body.replace("</main>", `<h2>${escapeHtml(t("Dạng", "Forms"))}</h2>${switcher}</main>`),
+        aliases: aliases.map((alias) => `/hero/${alias}`),
+      }
+    })
+  }
+
+  function heroPage(hero: PublishedHero, names: EntryNames): DraftPage[] {
+    if (hero.forms?.length) return heroFormPages(hero, hero.forms, names)
+    const meta = heroMeta({ ...hero, hasBuild: !!hero.builds?.length }, locale)
+    const roles = heroRoleLabels(hero.roles, locale)
+    const positions = heroPositionLabels(hero.positions, locale)
+    const skills = hero.skills.flatMap((skill) =>
+      skill.name ? [`<strong>${escapeHtml(skill.name)}</strong>: ${escapeHtml(plainText(skill.description))}`] : [],
+    )
+    const skins = hero.skins.flatMap((skin) => (skin.name ? [escapeHtml(skin.name)] : []))
+    const body = page(
+      hero.name,
+      [
+        picture(meta.image),
+        paragraph(hero.title),
+        paragraph(plainText(hero.summary)),
+        roles.length ? paragraph(`${t("Vai trò", "Roles")}: ${roles.join(", ")}`) : "",
+        positions.length ? paragraph(`${t("Vị trí", "Positions")}: ${positions.join(", ")}`) : "",
+        skills.length ? `<h2>${escapeHtml(t("Kỹ năng", "Abilities"))}</h2>${list(skills)}` : "",
+        buildSection(hero.builds ?? [], names),
+        skins.length ? `<h2>${escapeHtml(sectionName("skins"))}</h2>${list(skins)}` : "",
+        `<p>${link("/hero", t("Tất cả tướng", "All heroes"))}</p>`,
+      ].join(""),
+      meta.path,
+      hero.id,
+    )
+    // Rich text in the wiki linked heroes by id, so that address leads to the same page.
+    const aliases = [`/hero/${encodeURIComponent(hero.id)}`]
+    return [{ path: meta.path, meta, body, listed: true, head: heroArtworkPreload(hero, options), aliases }]
+  }
+
+  function warehouseEntryPage(tab: WarehouseTab, entry: PublishedEntry): DraftPage {
+    const meta = warehouseEntryMeta(tab, entry, locale)
+    const text = warehouseText(entry.content.translations, locale)
+    const body = page(
+      text?.name ?? entry.code,
+      [
+        picture(meta.image?.url.startsWith("/images/") ? undefined : meta.image),
+        paragraph(plainText(text?.summary)),
+        paragraph(plainText(text?.description)),
+        `<p>${link(warehousePath(tab), every(tab))}</p>`,
+      ].join(""),
+      meta.path,
+    )
+    return {
+      path: meta.path,
+      meta,
+      body,
+      listed: true,
+      lastmod: entry.revision?.publishedAt,
+      aliases: [warehousePath(tab, entry.id)],
+    }
+  }
+
+  /** A section's own page: its description and a line per entry. */
+  function sectionPage(key: SectionKey, content: string, lastmod?: string | null): DraftPage {
+    const meta = sectionMeta(key, locale)
+    return {
+      path: meta.path,
+      meta,
+      body: page(meta.heading, paragraph(meta.description) + content, meta.path),
+      listed: true,
+      lastmod,
+    }
+  }
+
+  function skinsPage(): DraftPage {
+    const byHero = new Map<string, { name: string; skins: string[] }>()
+    for (const skin of catalog.skins) {
+      const hero = byHero.get(skin.heroCode) ?? { name: skin.heroName, skins: [] }
+      hero.skins.push(skin.name)
+      byHero.set(skin.heroCode, hero)
+    }
+    const groups = [...byHero].map(
+      ([code, hero]) =>
+        `<h2>${link(`/hero/${encodeURIComponent(code)}`, hero.name)}</h2>${list(hero.skins.map(escapeHtml))}`,
+    )
+    return sectionPage("skins", groups.join(""))
+  }
+
+  const pages: DraftPage[] = []
+  const home = homeMeta(locale)
   pages.push({
     head: homeBannerPreload(options),
     path: home.path,
@@ -344,134 +380,124 @@ export function buildStaticPages(catalog: PublishedCatalog, options: StaticPageO
       SITE_NAME,
       paragraph(home.description) +
         list(
-          (Object.keys(SECTIONS) as SectionKey[]).map(
-            (key) => `${link(SECTIONS[key].path, sectionName(key))}: ${escapeHtml(SECTIONS[key].description[0])}`,
+          (Object.keys(SECTIONS) as SectionKey[]).map((key) =>
+            described(link(SECTIONS[key].path, sectionName(key)), t(...SECTIONS[key].description)),
           ),
         ),
+      home.path,
     ),
     listed: true,
   })
 
-  const contact = contactMeta(LOCALE)
+  const contact = contactMeta(locale)
   pages.push({
     path: contact.path,
     meta: contact,
-    body: page(contact.heading, paragraph(contact.description)),
+    body: page(contact.heading, paragraph(contact.description), contact.path),
     listed: true,
   })
 
-  const heroes = sectionMeta("heroes", LOCALE)
-  pages.push({
-    path: heroes.path,
-    meta: heroes,
-    body: page(
-      heroes.heading,
-      paragraph(heroes.description) +
-        list(
-          catalog.heroes.map((hero) => {
-            const roles = heroRoleLabels(hero.roles, LOCALE)
-            const label = link(`/hero/${encodeURIComponent(hero.code)}`, hero.name)
-            return roles.length ? `${label}: ${escapeHtml(roles.join(", "))}` : label
-          }),
+  pages.push(
+    sectionPage(
+      "heroes",
+      list(
+        catalog.heroes.map((hero) =>
+          described(
+            link(`/hero/${encodeURIComponent(hero.code)}`, hero.name),
+            heroRoleLabels(hero.roles, locale).join(", "),
+          ),
         ),
+      ),
     ),
-    listed: true,
-  })
+  )
   const names: EntryNames = new Map(
     WAREHOUSE_TABS.flatMap((tab) =>
       catalog.warehouse[tab]
         .filter((entry) => entry.revision?.state === "PUBLISHED")
         .map((entry) => [
           entry.id,
-          { tab, code: entry.code, name: warehouseText(entry.content.translations, LOCALE)?.name ?? entry.code },
+          { tab, code: entry.code, name: warehouseText(entry.content.translations, locale)?.name ?? entry.code },
         ]),
     ),
   )
-  pages.push(...catalog.heroes.flatMap((hero) => heroPage(hero, names, options)))
-  pages.push(skinsPage(catalog))
+  pages.push(...catalog.heroes.flatMap((hero) => heroPage(hero, names)))
+  pages.push(skinsPage())
 
   for (const tab of WAREHOUSE_TABS) {
     const entries = catalog.warehouse[tab].filter((entry) => entry.revision?.state === "PUBLISHED")
-    pages.push(warehouseListPage(tab, entries))
-    pages.push(...entries.flatMap((entry) => warehouseEntryPage(tab, entry)))
-    // A bare /warehouse opens the first tab.
-    if (tab === WAREHOUSE_TABS[0]) pages.push({ ...warehouseListPage(tab, entries), path: "/warehouse", listed: false })
+    const rows = entries.map((entry) => {
+      const text = warehouseText(entry.content.translations, locale)
+      return described(link(warehousePath(tab, entry.code), text?.name ?? entry.code), plainText(text?.summary))
+    })
+    // A bare /warehouse opened the first tab.
+    const aliases = tab === WAREHOUSE_TABS[0] ? ["/warehouse"] : undefined
+    pages.push({
+      ...sectionPage(tab, list(rows), latest(entries.map((entry) => entry.revision?.publishedAt))),
+      aliases,
+    })
+    pages.push(...entries.map((entry) => warehouseEntryPage(tab, entry)))
   }
 
-  const terms = sectionMeta("terms", LOCALE)
-  pages.push({
-    path: terms.path,
-    meta: terms,
-    body: page(
-      terms.heading,
-      paragraph(terms.description) +
-        list(
-          catalog.terms.map((term) => {
-            const details = plainText(term.description)
-            const label = link(`/terms/${encodeURIComponent(term.id)}`, term.name)
-            return details ? `${label}: ${escapeHtml(details)}` : label
-          }),
+  pages.push(
+    sectionPage(
+      "terms",
+      list(
+        catalog.terms.map((term) =>
+          described(link(`/terms/${encodeURIComponent(term.id)}`, term.name), plainText(term.description)),
         ),
+      ),
     ),
-    listed: true,
-  })
+  )
   for (const term of catalog.terms) {
-    const meta = termMeta(term, LOCALE)
+    const meta = termMeta(term, locale)
     pages.push({
       path: meta.path,
       meta,
-      body: page(term.name, paragraph(plainText(term.description)) + `<p>${link("/terms", "Tất cả thuật ngữ")}</p>`),
+      body: page(
+        term.name,
+        paragraph(plainText(term.description)) + `<p>${link("/terms", every("terms"))}</p>`,
+        meta.path,
+      ),
       listed: true,
     })
   }
 
-  const modes = sectionMeta("modes", LOCALE)
-  pages.push({
-    path: modes.path,
-    meta: modes,
-    body: page(
-      modes.heading,
-      paragraph(modes.description) +
-        list(
-          (catalog.modes ?? []).map((mode) => {
-            const label = link(`/modes/${encodeURIComponent(mode.code)}`, mode.name)
-            const details = plainText(mode.summary)
-            return details ? `${label}: ${escapeHtml(details)}` : label
-          }),
+  const modes = catalog.modes ?? []
+  pages.push(
+    sectionPage(
+      "modes",
+      list(
+        modes.map((mode) =>
+          described(link(`/modes/${encodeURIComponent(mode.code)}`, mode.name), plainText(mode.summary)),
         ),
+      ),
+      latest(modes.map((mode) => mode.publishedAt)),
     ),
-    listed: true,
-    lastmod: latest((catalog.modes ?? []).map((mode) => mode.publishedAt)),
-  })
-  for (const mode of catalog.modes ?? []) {
-    const meta = modeMeta(mode, LOCALE)
+  )
+  for (const mode of modes) {
+    const meta = modeMeta(mode, locale)
     pages.push({
       path: meta.path,
       meta,
-      body: page(mode.name, paragraph(plainText(mode.summary)) + `<p>${link("/modes", "Tất cả chế độ chơi")}</p>`),
+      body: page(mode.name, paragraph(plainText(mode.summary)) + `<p>${link("/modes", every("modes"))}</p>`, meta.path),
       listed: true,
       lastmod: mode.publishedAt,
     })
   }
 
-  const updates = sectionMeta("updates", LOCALE)
-  pages.push({
-    path: updates.path,
-    meta: updates,
-    body: page(
-      updates.heading,
-      paragraph(updates.description) +
-        list(
-          catalog.patches.map((patch) =>
-            link(`/updates/${encodeURIComponent(patch.code)}`, plainText(patch.title) || patch.code),
-          ),
+  pages.push(
+    sectionPage(
+      "updates",
+      list(
+        catalog.patches.map((patch) =>
+          link(`/updates/${encodeURIComponent(patch.code)}`, plainText(patch.title) || patch.code),
         ),
+      ),
+      latest(catalog.patches.map((patch) => patch.effectiveAt)),
     ),
-    listed: true,
-    lastmod: latest(catalog.patches.map((patch) => patch.effectiveAt)),
-  })
+  )
   for (const patch of catalog.patches) {
-    const meta = patchMeta(patch, LOCALE)
+    const meta = patchMeta(patch, locale)
     pages.push({
       path: meta.path,
       meta,
@@ -479,13 +505,89 @@ export function buildStaticPages(catalog: PublishedCatalog, options: StaticPageO
         meta.heading,
         paragraph(plainText(patch.summary)) +
           paragraph(plainText(patch.description)) +
-          `<p>${link("/updates", "Tất cả ghi chú cập nhật")}</p>`,
+          `<p>${link("/updates", every("updates"))}</p>`,
+        meta.path,
       ),
       listed: true,
       lastmod: patch.effectiveAt,
     })
   }
   return pages
+}
+
+/** The links of a body in its language. The internal path a static page names for the app is not a link. */
+function localizeBody(body: string, locale: WikiLocale, lookup: WikiSlugLookup | undefined) {
+  return body.replace(
+    / href="(\/[^"]*)"/g,
+    (_, href: string) => ` href="${escapeHtml(localizeWikiPath(unescapeHtml(href), locale, lookup))}"`,
+  )
+}
+
+/**
+ * Every page crawlers can reach, from published data only: anything the public API does not return has no page. Each
+ * language's pages live at their own addresses and list each other (hreflang) when both are indexed. Older addresses,
+ * those without a language and earlier slugs, lead to the page (ADR-039).
+ */
+export function buildStaticPages(catalogs: readonly LocaleCatalog[], options: StaticPageOptions = {}): StaticPage[] {
+  const { lookup } = options
+  const pages: StaticPage[] = []
+  const drafts = new Map<WikiLocale, DraftPage[]>()
+  for (const { locale, catalog } of catalogs) {
+    const own = localePages(catalog, locale, options)
+    drafts.set(locale, own)
+    for (const draft of own) {
+      const meta = localizedPageMeta(draft.meta, lookup)
+      pages.push({
+        path: meta.path,
+        meta,
+        internalPath: draft.meta.path,
+        body: localizeBody(draft.body, locale, lookup),
+        listed: draft.listed && !meta.noindex,
+        lastmod: draft.lastmod,
+        head: draft.head,
+      })
+    }
+  }
+
+  // Each indexed page lists itself and its indexed siblings in the other languages.
+  const siblings = new Map<string, StaticPage[]>()
+  for (const page of pages.filter((candidate) => candidate.listed))
+    siblings.set(page.internalPath, [...(siblings.get(page.internalPath) ?? []), page])
+  for (const group of siblings.values())
+    if (group.length > 1) {
+      const alternates = group.map((page) => ({ locale: page.meta.locale, path: page.meta.path }))
+      for (const page of group) page.meta = { ...page.meta, alternates }
+    }
+
+  const served = new Set(pages.map((page) => page.path))
+  const redirects = new Map<string, StaticPage>()
+  const redirect = (path: string, target: StaticPage, targets: Partial<Record<WikiLocale, string>>) => {
+    if (served.has(path) || redirects.has(path)) return
+    const locale = target.meta.locale as WikiLocale
+    redirects.set(path, { ...target, path, listed: false, head: undefined, redirect: { targets, locale } })
+  }
+
+  // Addresses from before the language prefixes: every page of the default language and its aliases had one.
+  const fallback = drafts.has(DEFAULT_WIKI_LOCALE) ? DEFAULT_WIKI_LOCALE : catalogs[0]?.locale
+  const addresses = (internalPath: string) =>
+    Object.fromEntries(catalogs.map(({ locale }) => [locale, localizeWikiPath(internalPath, locale, lookup)]))
+  for (const draft of fallback ? (drafts.get(fallback) ?? []) : []) {
+    const target = pages.find((page) => page.internalPath === draft.meta.path && page.meta.locale === fallback)
+    if (target)
+      for (const path of [draft.path, ...(draft.aliases ?? [])]) redirect(path, target, addresses(draft.meta.path))
+  }
+
+  // Earlier slugs keep leading to the entry, in their own language.
+  for (const page of pages) {
+    const locale = page.meta.locale as WikiLocale
+    const subject = wikiPathSubject(page.internalPath)
+    const entry = subject && lookup?.find(subject.kind, subject.code, locale)
+    for (const slug of entry?.retired?.[locale] ?? [])
+      redirect(localizeWikiPath(withWikiPathSubject(page.internalPath, slug), locale), page, {
+        [locale]: page.meta.path,
+      })
+  }
+  return [...pages, ...redirects.values()]
 }
 
 function renderHead(meta: PageMeta, siteUrl: string) {
@@ -508,14 +610,35 @@ const replaceBetween = (html: string, pattern: RegExp, value: string, label: str
   return html.replace(pattern, () => value)
 }
 
+/**
+ * An address that moved: a script picks the language and keeps the query and hash (public/address-redirect.js), and a
+ * reader without JavaScript is sent to the page in its own language. The canonical link names that page.
+ */
+function renderRedirectPage(page: StaticPage, siteUrl: string) {
+  const { targets, locale } = page.redirect!
+  const target = targets[locale] ?? page.meta.path
+  return `<!doctype html>
+<html lang="${escapeHtml(locale)}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${escapeHtml(page.meta.title)}</title>
+    <link rel="canonical" href="${escapeHtml(`${siteUrl}${target}`)}" />
+    <script src="/address-redirect.js" data-targets="${escapeHtml(JSON.stringify(targets))}" data-default="${escapeHtml(locale)}"></script>
+    <noscript><meta http-equiv="refresh" content="0; url=${escapeHtml(target)}" /></noscript>
+  </head>
+  <body>
+    <p><a href="${escapeHtml(target)}">${escapeHtml(page.meta.heading)}</a></p>
+  </body>
+</html>
+`
+}
+
 /** The app replaces the body when it starts, so what is written here is only ever read without JavaScript. */
 export function renderStaticPage(template: string, page: StaticPage, siteUrl: string) {
-  let html = replaceBetween(
-    template,
-    /<title>[\s\S]*?<\/title>/,
-    `<title>${escapeHtml(page.meta.title)}</title>`,
-    "title",
-  )
+  if (page.redirect) return renderRedirectPage(page, siteUrl)
+  let html = template.replace(/<html lang="[^"]*"/, () => `<html lang="${escapeHtml(page.meta.locale)}"`)
+  html = replaceBetween(html, /<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(page.meta.title)}</title>`, "title")
   html = replaceBetween(
     html,
     /<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/,
@@ -536,25 +659,39 @@ function sitemapImage(page: StaticPage, siteUrl: string) {
   return image ? `<image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>` : ""
 }
 
+/** The page in each indexed language and the Vietnamese one as the default, as its hreflang links list them. */
+function sitemapAlternates(page: StaticPage, siteUrl: string) {
+  const alternates = page.meta.alternates ?? []
+  if (!alternates.length) return ""
+  const fallback = alternates.find((alternate) => alternate.locale === DEFAULT_WIKI_LOCALE) ?? alternates[0]
+  return [
+    ...alternates.map((alternate) => [alternate.locale.split("-")[0], alternate.path] as const),
+    ["x-default", fallback.path] as const,
+  ]
+    .map(([lang, path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escapeHtml(`${siteUrl}${path}`)}"/>`)
+    .join("")
+}
+
 export function renderSitemap(pages: readonly StaticPage[], siteUrl: string) {
   const urls = pages
     .filter((page) => page.listed)
     .map((page) => {
       const lastmod = sitemapDate(page.lastmod)
-      return `  <url><loc>${escapeHtml(`${siteUrl}${page.meta.path}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}${sitemapImage(page, siteUrl)}</url>`
+      return `  <url><loc>${escapeHtml(`${siteUrl}${page.meta.path}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}${sitemapAlternates(page, siteUrl)}${sitemapImage(page, siteUrl)}</url>`
     })
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>\n`
 }
 
-/** Two pages sharing a title or description compete with each other in search results. */
+/** Two pages of one language sharing a title or description compete with each other in search results. */
 export function repeatedMeta(pages: readonly StaticPage[]) {
   const repeated: string[] = []
   for (const field of ["title", "description"] as const) {
     const seen = new Map<string, string>()
     for (const page of pages.filter((candidate) => candidate.listed)) {
-      const other = seen.get(page.meta[field])
+      const key = `${page.meta.locale} ${page.meta[field]}`
+      const other = seen.get(key)
       if (other) repeated.push(`${field}: ${other} and ${page.path}`)
-      else seen.set(page.meta[field], page.path)
+      else seen.set(key, page.path)
     }
   }
   return repeated

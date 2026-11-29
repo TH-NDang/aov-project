@@ -1,7 +1,7 @@
 import { backendRequest } from "@/app/auth/session"
 import type { Request } from "@/lib/api/publishing-api"
 
-/** A hero on a trait's board (ADR-039): the tier an editor gave, what the kit suggests and what the kit says. */
+/** A hero on a trait's board (ADR-040): the tier an editor gave, what the kit suggests and what the kit says. */
 export interface TraitTierHero {
   id: string
   code: string

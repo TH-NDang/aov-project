@@ -391,7 +391,7 @@ Trang Import chuẩn bị dữ liệu/ảnh rồi gửi một tác vụ có UUID
 
 Lịch phát hành trong patch hiển thị từng thị trường với khoảng từ–đến. Mốc đến suy ra từ bản cập nhật tiếp theo đã lên lịch/xuất bản tại cùng thị trường hoặc kết thúc liên kết ruleset nếu đến trước; chưa có mốc thì hiển thị rõ chưa xác định. Kết thúc mùa không tự kết thúc patch. Không cần migration cho thay đổi giao diện này.
 
-### Mức đặc điểm (ADR-039)
+### Mức đặc điểm (ADR-040)
 
 Trang **Mức đặc điểm** (`/hero/trait-tiers`, nhóm Tướng) chấm mức 1–5 cho mỗi tướng trong từng đặc điểm, so với các
 tướng cùng có đặc điểm đó. Chọn nhóm rồi đặc điểm (điện thoại: ô chọn); danh sách theo thứ tự Wiki đang hiện, mỗi dòng
@@ -688,8 +688,8 @@ bản nháp đã được chỉnh ngoài importer. Xem README cùng thư mục �
 ### Thao tác trên sơ đồ trang bị và phù hiệu
 
 - Chọn thẻ trang bị để chỉ hiện nhánh ghép liên quan; nút mở chi tiết nằm bên phải.
-  Nguyên liệu trực tiếp dùng nét liền đậm, nguyên liệu gián tiếp/nâng cấp dùng nét đứt và
-  có mũi tên. Cột đầu chỉ có cổng ra, cột cuối chỉ có cổng vào. Thẻ giữ chiều rộng tối
+  Nguyên liệu trực tiếp dùng nét liền đậm, nguyên liệu gián tiếp/nâng cấp dùng nét đứt mảnh,
+  nhạt hơn, có mũi tên; các đường ra từ một thẻ chung một trục rồi mới tách nhánh. Cột đầu chỉ có cổng ra, cột cuối chỉ có cổng vào. Thẻ giữ chiều rộng tối
   thiểu 220 px; màn hình hẹp cuộn ngang sơ đồ. Bỏ chọn hoặc Esc để ẩn đường nối.
 - Phù hiệu dùng trục liên tục từ icon hệ qua I–II–III, chia các hàng bằng đường ngang.
   Không bao từng hệ/node bằng khung; icon chi tiết và kho chọn ảnh dùng khung tròn.

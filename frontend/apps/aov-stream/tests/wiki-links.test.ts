@@ -1,21 +1,31 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 import { describeEntry, wikiEntryUrl } from "../src/lib/wiki-links.ts"
 
 test("an entry opens on the Wiki by its code, by its id without one, in the reader's language", () => {
   const wiki = "https://athahub.com/wiki"
-  assert.equal(wikiEntryUrl(wiki, "heroes", { id: "h1", code: "airi" }, "vi-VN"), "https://athahub.com/wiki/hero/airi")
+  assert.equal(
+    wikiEntryUrl(wiki, "heroes", { id: "h1", code: "airi" }, "vi-VN"),
+    "https://athahub.com/wiki/vi/tuong/airi",
+  )
   assert.equal(
     wikiEntryUrl(`${wiki}/`, "items", { id: "i1", code: "giay-kien-cuong" }, "en"),
-    "https://athahub.com/wiki/warehouse/items/giay-kien-cuong?locale=en",
+    "https://athahub.com/wiki/en/armory/items/giay-kien-cuong",
   )
   assert.equal(
     wikiEntryUrl(wiki, "enchantments", { id: "e 1", code: "" }, "vi-VN"),
-    "https://athahub.com/wiki/warehouse/enchantments/e%201",
+    "https://athahub.com/wiki/vi/kho/phu-hieu/e%201",
   )
+})
+
+test("with the Wiki's slug index an entry opens at its slug in the reader's language", () => {
+  const lookup = wikiSlugLookup([
+    { kind: "spell", id: "s1", code: "toc-bien", slugs: { "vi-VN": "toc-bien", "en-US": "sprint" } },
+  ])
   assert.equal(
-    wikiEntryUrl(wiki, "spells", { id: "s1", code: "toc-bien" }, "vi-VN"),
-    `${wiki}/warehouse/spells/toc-bien`,
+    wikiEntryUrl("https://athahub.com", "spells", { id: "s1", code: "toc-bien" }, "en-US", lookup),
+    "https://athahub.com/en/armory/spells/sprint",
   )
 })
 

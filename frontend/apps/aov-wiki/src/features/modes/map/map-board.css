@@ -1,7 +1,7 @@
 /*
  * The battlefield board (map-board.tsx): a square ground drawn in SVG, with markers, area names and callouts placed
  * over it in percent. Blue belongs to the reader's side at the bottom left, red to the other side; neutral places wear
- * the Wiki gold. The ground sits inside a rim about half a marker wide. Markers keep a size in pixels, larger on wide
+ * a grey ring and the lanes the Wiki gold. The ground sits inside a rim about half a marker wide. Markers keep a size in pixels, larger on wide
  * screens, and fan out by --spread when they share a place.
  */
 .wiki-map-board {
@@ -17,7 +17,7 @@
   border-radius: 6px;
   background: var(--aov-wiki-bar);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 35%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 35%, transparent),
     0 18px 40px -24px rgb(0 0 0 / 0.8);
   touch-action: manipulation;
   user-select: none;
@@ -47,7 +47,7 @@
   position: absolute;
   inset: calc(var(--marker) * 0.6);
   border-radius: 3px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 22%, transparent);
 }
 .wiki-map-ground {
   position: absolute;
@@ -131,13 +131,13 @@
   fill: color-mix(in srgb, var(--red) 6%, transparent);
 }
 .wiki-map-area[data-outlined] {
-  stroke: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  stroke: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   stroke-width: 0.35;
   stroke-dasharray: 1.2 0.9;
 }
 .wiki-map-area[data-lit] {
   fill: color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent);
-  stroke: var(--aov-wiki-gold-bright);
+  stroke: var(--wiki-edge-bright);
   stroke-width: 0.5;
   stroke-dasharray: none;
 }
@@ -190,7 +190,7 @@
   inset: -7px;
 }
 .wiki-map-marker-face {
-  --ring: var(--aov-wiki-gold);
+  --ring: var(--wiki-edge);
   display: grid;
   width: var(--marker);
   height: var(--marker);
@@ -232,8 +232,7 @@
   width: calc(var(--marker) * 1.35);
   height: calc(var(--marker) * 1.35);
   box-shadow:
-    0 0 0 2px var(--aov-wiki-gold-bright),
-    0 0 14px color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent),
+    0 0 0 2px var(--wiki-edge-bright),
     0 2px 6px rgb(0 0 0 / 0.6);
 }
 .wiki-map-marker[data-category="EPIC"] svg {
@@ -289,15 +288,14 @@
 .wiki-map-marker[aria-pressed="true"] .wiki-map-marker-face {
   transform: scale(1.22);
   box-shadow:
-    0 0 0 2px var(--aov-wiki-gold-bright),
-    0 0 0 5px color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent),
-    0 0 18px color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent);
+    0 0 0 2px var(--wiki-edge-bright),
+    0 0 0 5px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
 }
 .wiki-map-marker[aria-pressed="true"]::before {
   content: "";
   position: absolute;
   inset: -10px;
-  border: 1.5px solid var(--aov-wiki-gold-bright);
+  border: 1.5px solid var(--wiki-edge-bright);
   border-radius: 50%;
   animation: wiki-map-ping 1.6s ease-out infinite;
   pointer-events: none;
@@ -308,7 +306,7 @@
 .wiki-map-marker:focus-visible,
 .wiki-map-lane-mark:focus-visible,
 .wiki-map-area-name:focus-visible {
-  outline: 2px solid var(--aov-wiki-gold-bright);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 4px;
 }
 
@@ -349,7 +347,7 @@
   z-index: 3;
   max-width: 28%;
   padding: 1px 6px;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   border-radius: 3px;
   background: color-mix(in srgb, var(--aov-wiki-bar) 75%, transparent);
   color: var(--aov-wiki-text-soft);
@@ -364,7 +362,7 @@
   color: color-mix(in srgb, var(--red) 70%, var(--aov-wiki-text));
 }
 .wiki-map-area-name[aria-pressed="true"] {
-  border-color: var(--aov-wiki-gold-bright);
+  border-color: var(--wiki-edge-bright);
   background: var(--aov-wiki-gold);
   color: var(--aov-wiki-bar);
 }
@@ -372,7 +370,7 @@
 /* ---------- Timeline callouts ---------- */
 .wiki-map-callout-ring {
   fill: color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent);
-  stroke: var(--aov-wiki-gold-bright);
+  stroke: var(--wiki-edge-bright);
   stroke-width: 0.45;
 }
 .wiki-map-callout {
@@ -381,7 +379,7 @@
   z-index: 4;
   max-width: 42%;
   padding: 3px 8px;
-  border-left: 2px solid var(--aov-wiki-gold-bright);
+  border-left: 2px solid var(--wiki-edge-bright);
   background: color-mix(in srgb, var(--aov-wiki-bar) 88%, transparent);
   color: var(--aov-wiki-gold-bright);
   translate: calc(var(--marker) * 0.9) -50%;
@@ -389,7 +387,7 @@
   animation: wiki-map-callout-in 220ms ease-out both;
 }
 .wiki-map-callout[data-flip] {
-  border-right: 2px solid var(--aov-wiki-gold-bright);
+  border-right: 2px solid var(--wiki-edge-bright);
   border-left: 0;
   text-align: right;
   translate: calc(-100% - var(--marker) * 0.9) -50%;

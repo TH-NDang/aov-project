@@ -7,6 +7,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { Textarea } from "@aov/ui/components/textarea"
+import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import { useSession } from "@/app/auth/auth-gate"
 import { Page, PageHeader } from "@/components/page-header"
 import { errorMessage } from "@/lib/api/errors"
@@ -388,6 +389,8 @@ export function GameModeEditorPage() {
           </Section>
         </aside>
       </fieldset>
+      {/* Outside the form: an address changes at once, also while no draft is open. */}
+      <PublicSlugsPanel kind="mode" id={modeId} className="bg-card lg:max-w-2xl" />
     </Page>
   )
 }
