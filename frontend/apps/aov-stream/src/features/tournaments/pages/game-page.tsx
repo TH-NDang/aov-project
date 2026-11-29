@@ -22,6 +22,7 @@ import { competitionMark } from "../components/competition-mark"
 import { DraftOrder } from "../components/draft-order"
 import { EquipmentEvents } from "../components/equipment-events"
 import { GameLineup } from "../components/game-lineup"
+import { PatchPeek } from "../components/patch-peek"
 import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
 import { roomInside } from "../components/room-inside"
@@ -29,8 +30,9 @@ import { StreamHead } from "../../../components/stream-head"
 import "./match-page.css"
 
 /**
- * The patch a game was played on, named by its day (the season in front of it carries the year) with its title on
- * hover. A game that knows no more than its season is placed by the patches of the competition.
+ * The patch a game was played on, named by its day (the season in front of it carries the year); a patch the Wiki
+ * knows opens its card, and any other shows its title on hover. A game that knows no more than its season is placed by
+ * the patches of the competition.
  */
 function PatchFact({ game }: { game: PublishedGame }) {
   const { text, languageTag } = useStreamLocale()
@@ -40,14 +42,19 @@ function PatchFact({ game }: { game: PublishedGame }) {
   })
   const patch = gamePatch(game.resolvedContext, competition.data && plannedPatch(competition.data, game))
   if (!patch) return null
-  const { season, day, title } = patch
+  const { season, day, title, wiki } = patch
   const named =
     day &&
     (season?.includes(day.slice(0, 4)) ? dayMonth(day, languageTag) : formatCalendarDate(day, undefined, languageTag))
+  const words = [season, named ? text(`bản ${named}`, `patch ${named}`) : title].filter(Boolean).join(", ")
+  if (!wiki) return <span title={title || undefined}>{words}</span>
+  // A patch the Wiki knows opens its card, which names it in full and leads to its page.
   return (
-    <span title={title || undefined}>
-      {[season, named ? text(`bản ${named}`, `patch ${named}`) : title].filter(Boolean).join(", ")}
-    </span>
+    <PatchPeek patchKey={wiki} known={{ title, day, season }}>
+      <button type="button" className="tn-patch-name">
+        {words}
+      </button>
+    </PatchPeek>
   )
 }
 
