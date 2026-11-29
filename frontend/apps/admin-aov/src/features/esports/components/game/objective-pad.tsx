@@ -37,7 +37,7 @@ export function ObjectivePad({
       <span>{game.sides.BLUE.team.shortName}</span>
       {onOther ? (
         <Button type="button" size="xs" variant="ghost" aria-keyshortcuts="E" onClick={onOther}>
-          <Plus aria-hidden /> Diễn biến khác
+          <Plus aria-hidden /> Mục tiêu khác
         </Button>
       ) : (
         <span />

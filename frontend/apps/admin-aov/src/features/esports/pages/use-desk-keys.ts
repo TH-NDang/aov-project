@@ -7,6 +7,7 @@ import { knownEnd } from "../model/series-vod"
 import type { TimelineEvent, TimelineKind } from "../model/timeline"
 import type { GameDesk } from "./game-desk"
 import type { Studio } from "./match-studio"
+import { pressFight } from "./tools/fight-actions"
 import { deleteMoment, moveMoment, recordObjective } from "./tools/moment-actions"
 import { newMomentRefusal } from "./tools/new-moment"
 
@@ -28,6 +29,8 @@ type DeskKeys = {
   close: (depth: "form" | "panel" | "selection") => void
   next?: () => void
   objective?: (side: Side, objective: ObjectiveKind) => void
+  /** Starts a teamfight, or ends the one going on. */
+  fight?: () => void
   form?: (kind?: TimelineKind) => void
   /** Moves the selected moment a number of seconds. */
   nudge?: (seconds: number) => void
@@ -43,12 +46,10 @@ const OBJECTIVE_KEYS: Record<string, [Side, ObjectiveKind]> = {
   "8": ["RED", "ABYSSAL_DRAGON"],
   "9": ["RED", "DARK_SLAYER"],
 }
+/** Moments recorded in a form: objectives only, since teamfights took the place of kills and notes. */
 const FORM_KEYS: Record<string, TimelineKind | undefined> = {
   e: undefined,
-  k: "KILL",
   o: "OBJECTIVE",
-  i: "ITEM",
-  n: "NOTE",
 }
 
 /** The keys that may be held down; every other key does one thing a press. */
@@ -115,6 +116,8 @@ function actionOf(event: KeyboardEvent, keys: DeskKeys): (() => void) | undefine
       return keys.next
     case "delete":
       return keys.remove
+    case "t":
+      return keys.fight
   }
   const { objective, form } = keys
   const pad = OBJECTIVE_KEYS[key]
@@ -221,6 +224,11 @@ export function useStudioKeys(studio: Studio) {
       objective: records
         ? (side, objective) => {
             if (studio.desk.current) recordObjective(studio.desk.current, side, objective)
+          }
+        : undefined,
+      fight: records
+        ? () => {
+            if (studio.desk.current) pressFight(studio.desk.current)
           }
         : undefined,
       form: records

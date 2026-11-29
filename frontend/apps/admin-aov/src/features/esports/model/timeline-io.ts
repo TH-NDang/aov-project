@@ -88,7 +88,7 @@ function toEquipment(event: ItemEvent): EquipmentEvent {
 
 /**
  * Writes the full set of moments back into the game: equipment events go to their participant (time ordered, as the
- * API requires) and everything else to `timeline.events`. Pauses and other game fields are kept.
+ * API requires) and everything else to `timeline.events`. Pauses, fights and other game fields are kept.
  */
 export function writeTimeline(content: GameContent, events: TimelineEvent[]): GameContent {
   const sorted = sortEvents(events)
@@ -103,6 +103,7 @@ export function writeTimeline(content: GameContent, events: TimelineEvent[]): Ga
       })),
     })),
     timeline: {
+      ...content.timeline,
       pauses: content.timeline?.pauses ?? [],
       events: sorted.filter((event): event is Exclude<TimelineEvent, ItemEvent> => event.kind !== "ITEM").map(toStored),
     },
@@ -118,6 +119,7 @@ export function withPlayback(content: GameContent, change: Playback): GameConten
     ...(change.startSecond !== undefined ? { sourceTimestampSeconds: change.startSecond ?? undefined } : {}),
     ...(change.durationSeconds !== undefined ? { durationSeconds: change.durationSeconds } : {}),
     timeline: {
+      ...content.timeline,
       events: content.timeline?.events ?? [],
       pauses: [...(change.pauses ?? content.timeline?.pauses ?? [])].sort((a, b) => a.atSeconds - b.atSeconds),
     },

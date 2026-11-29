@@ -30,6 +30,7 @@ const OF_GAME: Record<string, string> = {
   "draft.lockedSecond.range": "Mốc chốt đội hình phải sau mốc bắt đầu cấm chọn",
   "draft.lockedSecond.afterGameStart": "Mốc chốt đội hình phải trước lúc vào trận",
   "timeline.maximum": "Dòng thời gian có quá nhiều mục",
+  "timeline.fights.maximum": "Ván có quá nhiều giao tranh",
 }
 
 /** What is wrong with the place before it; the steps of a rule are named without their index. */
@@ -66,6 +67,11 @@ const RULES: Record<string, string> = {
   "durationSeconds.range": "thời lượng không hợp lệ",
   "fields.unexpected": "có phần không thuộc loại này",
   "kill.participant": "cần người hạ gục hoặc người bị hạ",
+  "fromSeconds.range": "lúc bắt đầu nằm ngoài ván",
+  "toSeconds.range": "lúc kết thúc phải sau lúc bắt đầu, trong ván và không quá 10 phút",
+  place: "vùng không có trên bản đồ",
+  "kills.range": "số mạng phải từ 0 đến 30",
+  videoId: "link Short không hợp lệ",
   "victim.sameSide": "người hạ gục và người bị hạ cùng đội",
   "assists.maximum": "nhiều nhất bốn người hỗ trợ",
   "by.side": "người phá không thuộc đội ghi điểm",
@@ -123,6 +129,7 @@ const PLACES: Record<string, string> = {
   turns: "lượt cấm chọn",
   pauses: "đoạn tạm dừng",
   events: "diễn biến",
+  fights: "giao tranh",
   assists: "người hỗ trợ",
   entries: "mục",
   build: "trang bị đã lên, món",

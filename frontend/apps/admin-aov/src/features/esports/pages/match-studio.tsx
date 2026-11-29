@@ -77,6 +77,8 @@ function useStudio(props: MatchStudioProps) {
   const words = useStudioWords()
   const [panelState, setPanel] = useState<DeskPanel | null>(null)
   const [forms, setForms] = useState<MomentForms>({})
+  /** The video second the teamfight going on in each game began. */
+  const [fightStarts, setFightStarts] = useState<Record<string, number>>({})
   /** A mark of the game on the desk is pressed on the timeline, so the video that follows it chooses no other game. */
   const [moving, setMoving] = useState(false)
   // The quick entry closes with the last number it could fill in.
@@ -187,6 +189,14 @@ function useStudio(props: MatchStudioProps) {
     onDone: words.onDone,
     onActive: (id: string | null) => setSelected(id && gameId ? { gameId, id } : null),
     onForm: tools.onForm,
+    fightStarts,
+    onFightStart: (id: string, second: number | null) =>
+      setFightStarts((current) => {
+        const next = { ...current }
+        if (second === null) delete next[id]
+        else next[id] = second
+        return next
+      }),
     onTouch: tools.onTouch,
     onPhase: tools.onPhase,
     onMoving: setMoving,

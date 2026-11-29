@@ -143,6 +143,11 @@ const SERVICE_FIELDS = [
   ...["assists[1].duplicate", "assists[1].side", "side", "objective", "by", "by.side", "title"].map(
     (rule) => `timeline.events[6].${rule}`,
   ),
+  "timeline.fights.maximum",
+  ...["id", "id.duplicate", "fromSeconds.range", "time.order", "toSeconds.range", "place", "kills.range"].map(
+    (rule) => `timeline.fights[2].${rule}`,
+  ),
+  ...["videoId", "note.length"].map((rule) => `timeline.fights[2].${rule}`),
   ...["draft.maximum", "draft.startSecond.range", "draft.lockedSecond.range"],
   ...["draft.startSecond.afterGameStart", "draft.lockedSecond.afterGameStart"],
   ...["order", "kind", "side", "hero", "hero.name.length", "hero.duplicate", "maximum"].map(
@@ -162,7 +167,7 @@ test("every field the service can report is told in words, with nothing of its c
     const left = steps.filter((step) => new RegExp(`(^|[^\\p{L}])${step}([^\\p{L}]|$)`, "iu").test(text))
     return left.length || /[.[\]]|[a-z][A-Z]/.test(text) ? [`${field}: ${text}`] : []
   })
-  assert.deepEqual([SERVICE_FIELDS.length, raw], [152, []])
+  assert.deepEqual([SERVICE_FIELDS.length, raw], [162, []])
 })
 
 test("a game the service finds without content says so", () => {
@@ -180,6 +185,11 @@ test("a person of a moment named alone lacks a side or a lane, and is not missin
   assert.equal(words("timeline.events[6].killer"), "Diễn biến 7, người hạ gục: chưa đủ bên và đường")
   assert.equal(words("timeline.events[6].victim"), "Diễn biến 7, người bị hạ: chưa đủ bên và đường")
   assert.equal(words("timeline.events[6].assists[1]"), "Diễn biến 7, người hỗ trợ 2: chưa đủ bên và đường")
+})
+
+test("a teamfight is named by its number and what is wrong with it", () => {
+  assert.equal(words("timeline.fights[2].kills.range"), "Giao tranh 3: số mạng phải từ 0 đến 30")
+  assert.equal(words("timeline.fights.maximum"), "Ván có quá nhiều giao tranh")
 })
 
 test("one who took an objective for the other team is told so, not as one who assists", () => {

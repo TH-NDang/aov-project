@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { act } from "react"
-import type { GameContent } from "@aov/community-contracts"
+import type { Fight, GameContent, Side } from "@aov/community-contracts"
 import { readTimeline } from "../src/features/esports/model/timeline-io"
-import { click, flush, render, type, waitFor, withDom } from "./fixtures/dom"
+import { click, flush, render, type, withDom } from "./fixtures/dom"
 import { deskOf, recordedGame, selection, type DeskOptions } from "./fixtures/esports-desk"
 import { popoverGlobals } from "./fixtures/esports-ui"
 
@@ -11,6 +11,7 @@ withDom({ url: "http://localhost:5175/tournaments/t/matches/s", globals: popover
 
 const { MomentsTool } = await import("../src/features/esports/pages/tools/moments-tool")
 const { deleteMoment, moveMoment, saveMoment } = await import("../src/features/esports/pages/tools/moment-actions")
+const { saveFight } = await import("../src/features/esports/pages/tools/fight-actions")
 
 const objective = (
   id: string,
@@ -26,6 +27,22 @@ const objective = (
 })
 const withMoments = (...events: NonNullable<GameContent["timeline"]>["events"]) =>
   recordedGame({ timeline: { pauses: [], events } })
+const fight = (
+  id: string,
+  fromSeconds: number,
+  toSeconds: number,
+  favoured: Side | null,
+  more: Partial<Fight> = {},
+) => ({
+  id,
+  fromSeconds,
+  toSeconds,
+  favoured,
+  highlight: false,
+  ...more,
+})
+const withFights = (fights: Fight[], ...events: NonNullable<GameContent["timeline"]>["events"]) =>
+  recordedGame({ timeline: { pauses: [], events, fights } })
 
 async function tool(options: DeskOptions = {}) {
   const desk = deskOf(options)
@@ -185,7 +202,7 @@ test("the filter is offered only where there are two kinds of moments", async ()
   assert.equal(named("Lọc"), undefined)
 })
 
-test("two kinds of moments can be narrowed to one, and its words let go of it again", async () => {
+test("kills and notes recorded before wait folded under the fights, and can still be opened", async () => {
   await tool({
     content: withMoments(objective("a", 381, "BLUE"), {
       id: "n",
@@ -194,45 +211,50 @@ test("two kinds of moments can be narrowed to one, and its words let go of it ag
       title: "Pha cướp Rồng",
     }),
   })
-  const filter = named("Lọc")!
-  await act(async () => filter.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
-  const kind = await waitFor(() =>
-    [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find((entry) =>
-      entry.textContent?.startsWith("Khoảnh khắc"),
-    ),
-  )
-  await click(kind)
-  assert.equal(row("a"), null)
-  assert.ok(row("n"))
-  await click(named("Bỏ lọc Khoảnh khắc"))
   assert.ok(row("a"))
+  assert.equal(row("n"), null)
+  await click(named("Ghi theo cách cũ: 1 khoảnh khắc"))
+  assert.ok(row("n"))
 })
 
-test("items of tier 1 and 2 wait behind the filter", async () => {
+test("items stay with the build of their player, out of the fights", async () => {
   const content = withMoments(objective("a", 381, "BLUE"))
   content.sides[0]!.participants[0]!.equipmentEvents = [
     { atSeconds: 60, type: "BUY", item: selection("Kiếm ngắn"), toSlot: 1 },
   ]
   await tool({ content })
   assert.equal(document.querySelectorAll('[data-kind="ITEM"]').length, 0)
-  assert.ok(named("Lọc"))
+  assert.equal(
+    [...document.querySelectorAll("button")].some((entry) => entry.textContent?.startsWith("Ghi theo cách cũ")),
+    false,
+  )
 })
 
-test("the line of now stands between what the video has shown and the later moments", async () => {
-  const kept = await tool({ content: withMoments(objective("a", 100, "BLUE"), objective("b", 600, "RED")) })
+test("newest first, the objectives taken outside a fight stand between the fights", async () => {
+  const kept = await tool({
+    content: withFights(
+      [fight("f1", 420, 450, "RED", { blueKills: 0, redKills: 2 })],
+      objective("a", 100, "BLUE"),
+      objective("b", 600, "RED"),
+      objective("c", 448, "RED", "ABYSSAL_DRAGON"),
+    ),
+  })
   const order = () =>
-    [...document.querySelectorAll<HTMLElement>("[data-event], [data-now]")].map(
-      (entry) => entry.dataset.event ?? entry.textContent,
+    [...document.querySelectorAll<HTMLElement>("[data-event], [data-fight]")].map(
+      (entry) => entry.dataset.event ?? entry.dataset.fight,
     )
-  assert.deepEqual(order(), ["a", "7:20", "b"])
-  assert.equal(row("b").dataset.later, "true")
+  assert.deepEqual(order(), ["b", "f1", "a"], "the dragon taken during the fight is what the fight won")
+  const card = document.querySelector<HTMLElement>('[data-fight="f1"]')!
+  assert.match(card.textContent!, /CRI lợi2–0 mạng/)
+  assert.match(card.textContent!, /Rồng · CRI/)
+  assert.equal(card.dataset.current, "true", "7:20 of the video is inside the fight")
   await act(async () => kept.play(4800))
-  assert.deepEqual(order(), ["a", "b"], "outside the game there is no now")
+  assert.equal(card.dataset.current, undefined, "outside the game no fight is going on")
 })
 
 test("the form takes the place of the pad, and the list stays", async () => {
   const kept = await tool({ content: withMoments(objective("a", 100, "BLUE")) })
-  await click(named("Diễn biến khác"))
+  await click(named("Mục tiêu khác"))
   assert.ok(document.querySelector("form.esp-form"))
   assert.equal(document.querySelectorAll(".esp-pad-key").length, 0)
   assert.ok(row("a"))
@@ -282,4 +304,109 @@ test("an edited moment goes back to what it was", async () => {
   assert.equal(readTimeline(desk.kept.content())[0]?.at, 390)
   await desk.kept.undo()
   assert.equal(readTimeline(desk.kept.content())[0]?.at, 381)
+})
+
+const fightForm = () => document.querySelector<HTMLFormElement>("form.esp-fight-form")
+const startsWith = (text: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>("button")].find((entry) => entry.textContent?.startsWith(text))
+
+test("one press starts a fight at the second on screen, the next ends it and opens its form", async () => {
+  const kept = await tool({ at: 4158.6 })
+  await click(document.querySelector(".esp-fight-start"))
+  assert.match(document.querySelector(".esp-fight-bar")!.textContent!, /Đang ghi giao tranh 1từ 7:20/)
+  await act(async () => kept.play(4158.6 + 25))
+  assert.match(document.querySelector(".esp-fight-bar")!.textContent!, /được 0:25/)
+  await click(startsWith("Kết thúc"))
+  const form = fightForm()!
+  assert.deepEqual(
+    [...form.querySelectorAll<HTMLInputElement>(".esp-fight-time input")].map((input) => input.value),
+    ["1:09:18", "1:09:43"],
+    "the form shows the video times it was pressed at",
+  )
+  assert.equal(startsWith("Lưu giao tranh")!.disabled, true, "who came out ahead is the one thing it needs")
+  await click(form.querySelector('.esp-fight-side[data-side="BLUE"]'))
+  await click(named("Hang Rồng"))
+  await click(named("Thêm một mạng cho AZU"))
+  await click(named("Thêm một mạng cho AZU"))
+  await click(startsWith("Lưu giao tranh"))
+  await flush()
+  assert.deepEqual(kept.content().timeline?.fights, [
+    {
+      id: kept.content().timeline!.fights![0]!.id,
+      fromSeconds: 440,
+      toSeconds: 465,
+      favoured: "BLUE",
+      place: "hang-rong",
+      blueKills: 2,
+      redKills: null,
+      highlight: false,
+      videoId: null,
+      note: null,
+    },
+  ])
+  assert.equal(kept.changes.at(-1)?.text, "Đã ghi giao tranh lúc 7:20")
+  assert.equal(fightForm(), null)
+})
+
+test("a fight ends only after it began", async () => {
+  const kept = await tool({ at: 4158 })
+  await click(document.querySelector(".esp-fight-start"))
+  await click(startsWith("Kết thúc"))
+  assert.equal(fightForm(), null)
+  assert.equal(kept.said.at(-1), "Giao tranh bắt đầu lúc ▸1:09:18: cho video chạy qua mốc đó rồi bấm kết thúc.")
+  await click(named("Hủy"))
+  assert.ok(document.querySelector(".esp-fight-start"))
+})
+
+test("a game without a video takes its fights at typed game times", async () => {
+  const kept = await tool({ videoId: null })
+  await click(startsWith("Thêm giao tranh"))
+  const [from, to] = fightForm()!.querySelectorAll<HTMLInputElement>(".esp-fight-time input")
+  await type(from!, "7:00")
+  await type(to!, "6:50")
+  assert.match(fightForm()!.textContent!, /Lúc kết thúc phải sau lúc bắt đầu/)
+  await type(to!, "7:30")
+  await click(fightForm()!.querySelector(".esp-fight-side:not([data-side])"))
+  await click(startsWith("Lưu giao tranh"))
+  await flush()
+  const [stored] = kept.content().timeline!.fights!
+  assert.deepEqual([stored?.fromSeconds, stored?.toSeconds, stored?.favoured], [420, 450, null], "Cân is no side")
+})
+
+test("a fight is edited in its form and goes back to what it was", async () => {
+  const kept = await tool({
+    content: withFights([fight("f1", 420, 450, "RED", { highlight: true, videoId: "R5rCsGqDJIg" })]),
+    activeId: "f1",
+  })
+  const card = document.querySelector<HTMLElement>('[data-fight="f1"]')!
+  assert.equal(card.dataset.highlight, "true")
+  assert.equal(
+    card.querySelector<HTMLAnchorElement>(".esp-fight-short")?.href,
+    "https://www.youtube.com/shorts/R5rCsGqDJIg",
+  )
+  await click(named("Sửa"))
+  assert.match(fightForm()!.getAttribute("aria-label")!, /Sửa giao tranh 1/)
+  await click(fightForm()!.querySelector('.esp-fight-side[data-side="BLUE"]'))
+  await click(named("Cập nhật"))
+  await flush()
+  assert.equal(kept.content().timeline?.fights?.[0]?.favoured, "BLUE")
+  assert.equal(kept.content().timeline?.fights?.[0]?.videoId, "R5rCsGqDJIg", "what the form did not change stays")
+  await act(async () => kept.undo())
+  assert.equal(kept.content().timeline?.fights?.[0]?.favoured, "RED")
+})
+
+test("a refused fight comes back in its form with what was chosen", async () => {
+  const desk = deskOf()
+  desk.kept.refuse(true)
+  let form: unknown = "closed"
+  const refused = fight("f9", 420, 450, "BLUE")
+  saveFight({ ...desk, onForm: (next) => (form = next) }, refused, null)
+  await flush()
+  assert.deepEqual(form, { fight: { refused } })
+})
+
+test("objectives and moments written later keep the fights", async () => {
+  const kept = await tool({ content: withFights([fight("f1", 420, 450, "RED")]) })
+  await click(key("TURRET", "RED"))
+  assert.equal(kept.content().timeline?.fights?.length, 1)
 })

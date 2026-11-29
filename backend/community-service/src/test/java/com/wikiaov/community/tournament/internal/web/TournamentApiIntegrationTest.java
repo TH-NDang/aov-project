@@ -33,6 +33,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalo
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.CompetitionType;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftTurn;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Fight;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.GameDraft;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.GameSide;
@@ -239,7 +240,9 @@ class TournamentApiIntegrationTest {
                         new Seat(Side.RED, Lane.MID), List.of(new Seat(Side.BLUE, Lane.MID)), null, null, null, null,
                         "first blood"),
                         new TimelineEvent("slayer-1", 640, TimelineKind.OBJECTIVE, null, null, null, Side.RED,
-                                ObjectiveKind.DARK_SLAYER, new Seat(Side.RED, Lane.JUNGLE), null, null)));
+                                ObjectiveKind.DARK_SLAYER, new Seat(Side.RED, Lane.JUNGLE), null, null)),
+                List.of(new Fight("fight-1", 620, 648, Side.RED, "hang-caesar", 1, 3, true, "R5rCsGqDJIg",
+                        "Red turn the slayer fight")));
         var base = fixture.game();
         var withTimeline = new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null,
                 1122, Side.BLUE, "https://www.youtube.com/watch?v=R5rCsGqDJIg", 95, base.note(), base.sides(), false,
@@ -249,13 +252,16 @@ class TournamentApiIntegrationTest {
         mvc.perform(authorized(get(ADMIN + "/games/" + id))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.timeline.pauses[0].durationSeconds").value(90))
                 .andExpect(jsonPath("$.content.timeline.events[0].assists[0].lane").value("MID"))
-                .andExpect(jsonPath("$.content.timeline.events[1].objective").value("DARK_SLAYER"));
+                .andExpect(jsonPath("$.content.timeline.events[1].objective").value("DARK_SLAYER"))
+                .andExpect(jsonPath("$.content.timeline.fights[0].place").value("hang-caesar"))
+                .andExpect(jsonPath("$.content.timeline.fights[0].highlight").value(true))
+                .andExpect(jsonPath("$.content.timeline.fights[0].videoId").value("R5rCsGqDJIg"));
 
         var impossible = new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null, 600,
                 null, null, null, null, base.sides(), false,
                 new GameTimeline(List.of(), List.of(new TimelineEvent("late", 900, TimelineKind.KILL,
                         new Seat(Side.BLUE, Lane.TOP), new Seat(Side.BLUE, Lane.MID), List.of(), null, null, null,
-                        null, null))));
+                        null, null)), List.of()));
         mvc.perform(authorized(put(ADMIN + "/games/" + id)).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("version", version(saved), "content", impossible))))
                 .andExpect(status().isBadRequest())
@@ -268,6 +274,7 @@ class TournamentApiIntegrationTest {
         write(put(ADMIN + "/games/" + id), Map.of("version", version(published), "content", edited));
         mvc.perform(get(PUBLIC + "/games/" + id)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.timeline.events.length()").value(2))
+                .andExpect(jsonPath("$.content.timeline.fights[0].favoured").value("RED"))
                 .andExpect(jsonPath("$.content.sourceTimestampSeconds").value(95));
     }
 

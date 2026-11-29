@@ -10,6 +10,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalo
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.DraftKind;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.EnchantmentAllocation;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.EventType;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Fight;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.GameDraft;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.GameTimeline;
@@ -48,6 +49,13 @@ public final class GameRules {
     public static final int PLAYERS_PER_SIDE = 5;
     public static final int MAX_ASSISTS = PLAYERS_PER_SIDE - 1;
     public static final int MAX_EVENT_NOTE = 500;
+    /** Teamfights of one game, and the longest one, ten minutes. */
+    public static final int MAX_FIGHTS = 80;
+    public static final int MAX_FIGHT_SECONDS = 600;
+    /** Kills one team can take in one fight, respawns included. */
+    public static final int MAX_FIGHT_KILLS = 30;
+    private static final String MAP_CODE = "[a-z0-9-]{1,64}";
+    private static final String YOUTUBE_ID = "[A-Za-z0-9_-]{11}";
     public static final int MAX_EVENT_TITLE = 120;
     /** Arcana: at most ten of one kind and ten of each colour, thirty in a full page. */
     public static final int MAX_ARCANA_COUNT = 10;
@@ -395,6 +403,56 @@ public final class GameRules {
                 case NOTE -> note(event, field, errors);
             }
         }
+        fights(timeline.fights(), duration, errors);
+    }
+
+    /** Fights in the order they began; each lies inside the game and names its place by a map code. */
+    private static void fights(List<Fight> fights, Integer duration, List<String> errors) {
+        if (fights.size() > MAX_FIGHTS) {
+            errors.add("timeline.fights.maximum");
+            return;
+        }
+        var ids = new HashSet<String>();
+        int previous = -1;
+        for (int index = 0; index < fights.size(); index++) {
+            var fight = fights.get(index);
+            String field = "timeline.fights[" + index + "]";
+            if (fight.id() == null || !fight.id().matches("[A-Za-z0-9:_-]{1,64}")) {
+                errors.add(field + ".id");
+            } else if (!ids.add(fight.id())) {
+                errors.add(field + ".id.duplicate");
+            }
+            Integer from = fight.fromSeconds();
+            Integer to = fight.toSeconds();
+            if (from == null || from < 0 || duration != null && from > duration || from > MAX_GAME_SECOND) {
+                errors.add(field + ".fromSeconds.range");
+            } else {
+                if (from < previous) {
+                    errors.add(field + ".time.order");
+                }
+                previous = from;
+            }
+            if (to == null || to > MAX_GAME_SECOND || duration != null && to > duration
+                    || from != null && (to <= from || to - from > MAX_FIGHT_SECONDS)) {
+                errors.add(field + ".toSeconds.range");
+            }
+            if (fight.place() != null && !fight.place().matches(MAP_CODE)) {
+                errors.add(field + ".place");
+            }
+            if (!kills(fight.blueKills()) || !kills(fight.redKills())) {
+                errors.add(field + ".kills.range");
+            }
+            if (fight.videoId() != null && !fight.videoId().matches(YOUTUBE_ID)) {
+                errors.add(field + ".videoId");
+            }
+            if (fight.note() != null && fight.note().length() > MAX_EVENT_NOTE) {
+                errors.add(field + ".note.length");
+            }
+        }
+    }
+
+    private static boolean kills(Integer count) {
+        return count == null || count >= 0 && count <= MAX_FIGHT_KILLS;
     }
 
     private static void kill(TimelineEvent event, String path, List<String> errors) {

@@ -80,10 +80,10 @@ test("a letter typed after a press on a mark of the track goes to the hero searc
   assert.equal(clock(), at, "L did not move the video")
 })
 
-test("Diễn biến khác in a game that has not begun says why instead of opening the form", async () => {
+test("Mục tiêu khác in a game that has not begun says why instead of opening the form", async () => {
   await open("?edit=1&t=60", { games: [drafting] })
   await click(button("Diễn biến", document.querySelector(".esp-tools")!))
-  await click(button("Diễn biến khác", body()))
+  await click(button("Mục tiêu khác", body()))
   assert.equal(body().querySelector("form"), null)
   assert.equal(said(), "Ván 1 chưa vào trận.")
 })

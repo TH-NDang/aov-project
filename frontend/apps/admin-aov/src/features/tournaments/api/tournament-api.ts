@@ -86,6 +86,8 @@ export const tournamentKeys = {
   rostersOf: (actorKey: string, kind: "TEAM" | "PLAYER", id: string) =>
     [...all, "roster-memberships", actorKey, "of", kind, id] as const,
   stats: (actorKey: string) => [...all, "tournament-stats", actorKey] as const,
+  /** The uploads of an organizer's YouTube channel read back past one match day, for the Shorts of its fights. */
+  organizerChannel: (pageId: string, day: number | null) => [...all, "organizer-channel", pageId, day] as const,
   catalog: (actorKey: string, scope?: CatalogScope) =>
     [
       ...all,

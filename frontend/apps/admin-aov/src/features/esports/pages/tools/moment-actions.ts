@@ -13,11 +13,11 @@ const ONE_PRESS_MS = 800
 const presses = new WeakMap<Playhead, Map<string, number>>()
 
 /** The video second a press records at, or the game's own when the video can not be read. */
-const videoSecond = (desk: GameDesk) => desk.markNow() ?? desk.playhead.get()
+export const videoSecond = (desk: GameDesk) => desk.markNow() ?? desk.playhead.get()
 
 /** Why no moment can be recorded where the video is; null when one can. */
 export function momentRefusal(desk: GameDesk): string | null {
-  if (!desk.videoId) return `Ván ${desk.view.number} không có video: ghi ở “Diễn biến khác”.`
+  if (!desk.videoId) return `Ván ${desk.view.number} không có video: ghi ở “Mục tiêu khác”.`
   return outsideRefusal(desk.chapter, videoSecond(desk))
 }
 

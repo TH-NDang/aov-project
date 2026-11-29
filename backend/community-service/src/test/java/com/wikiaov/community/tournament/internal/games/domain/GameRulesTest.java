@@ -12,6 +12,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Enchan
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.EquipmentEvent;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.EquipmentSnapshot;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.EventType;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Fight;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.GameDraft;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.GameSide;
@@ -496,7 +497,9 @@ class GameRulesTest {
                         new TimelineEvent("o1", 240, TimelineKind.OBJECTIVE, null, null, null, Side.RED,
                                 ObjectiveKind.DARK_SLAYER, seat(Side.RED, Lane.JUNGLE), null, null),
                         new TimelineEvent("n1", 240, TimelineKind.NOTE, null, null, null, null, null, null,
-                                "Teamfight at the dragon pit", null)));
+                                "Teamfight at the dragon pit", null)),
+                List.of(new Fight("f1", 225, 250, Side.RED, "hang-caesar", 0, 2, true, "R5rCsGqDJIg", null),
+                        new Fight("f2", 300, 310, null, null, null, null, false, null, "Even trade")));
 
         assertThat(GameRules.violations(withTimeline(game(), timeline), true, CATALOG)).isEmpty();
         assertThat(GameRules.violations(withTimeline(game(), GameTimeline.EMPTY), true, CATALOG)).isEmpty();
@@ -514,7 +517,7 @@ class GameRulesTest {
                 new TimelineEvent("bad id!", 600, TimelineKind.OBJECTIVE, null, null, null, null, null,
                         seat(Side.RED, Lane.JUNGLE), "title", null),
                 new TimelineEvent("note", 600, TimelineKind.NOTE, null, null, null, Side.BLUE, null, null, " ", null),
-                new TimelineEvent("kind", 600, null, null, null, null, null, null, null, null, null)));
+                new TimelineEvent("kind", 600, null, null, null, null, null, null, null, null, null)), List.of());
 
         assertThat(GameRules.violations(withTimeline(game(), timeline), false, CATALOG)).contains(
                 "timeline.pauses[0].durationSeconds.range", "timeline.pauses[1].time.order",
@@ -527,9 +530,29 @@ class GameRulesTest {
     }
 
     @Test
+    void fightsLieInsideTheGameInOrderAndNameTheirPlaceAndShortByCode() {
+        var fights = List.of(
+                new Fight("f1", 100, 100, Side.BLUE, "Hang Rồng", 31, -1, false, "bad id", null),
+                new Fight("f1", 90, 800, null, "song", null, null, false, null, "x".repeat(501)),
+                new Fight("f3", 200, 900, null, null, null, null, false, null, null),
+                new Fight("f4", null, null, null, null, null, null, false, null, null));
+
+        assertThat(GameRules.violations(withTimeline(game(), new GameTimeline(List.of(), List.of(), fights)), false,
+                CATALOG)).containsExactlyInAnyOrder(
+                        "timeline.fights[0].toSeconds.range", "timeline.fights[0].place",
+                        "timeline.fights[0].kills.range",
+                        "timeline.fights[0].videoId", "timeline.fights[1].id.duplicate",
+                        "timeline.fights[1].time.order",
+                        "timeline.fights[1].toSeconds.range", "timeline.fights[1].note.length",
+                        "timeline.fights[2].toSeconds.range", "timeline.fights[3].fromSeconds.range",
+                        "timeline.fights[3].toSeconds.range");
+    }
+
+    @Test
     void objectiveFinisherMustBelongToTheTeamThatTookIt() {
         var timeline = new GameTimeline(List.of(), List.of(new TimelineEvent("o1", 100, TimelineKind.OBJECTIVE, null,
-                null, null, Side.BLUE, ObjectiveKind.ABYSSAL_DRAGON, seat(Side.RED, Lane.JUNGLE), null, null)));
+                null, null, Side.BLUE, ObjectiveKind.ABYSSAL_DRAGON, seat(Side.RED, Lane.JUNGLE), null, null)),
+                List.of());
 
         assertThat(GameRules.violations(withTimeline(game(), timeline), false, CATALOG))
                 .containsExactly("timeline.events[0].by.side");
