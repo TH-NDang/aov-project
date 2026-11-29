@@ -5,8 +5,15 @@ import { parseRichText, type EntityReference } from "@aov/ui/lib/entity-rich-tex
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
 import { runningTextReferences, type RunningTextReferences } from "@aov/ui/lib/running-text"
 import type { WikiMode } from "@aov/ui/lib/running-text-names"
+import type { WikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 import { useStreamLocale } from "../components/stream-locale"
-import { referenceNamesQuery, referencePeopleQuery, wikiCatalogQuery, wikiModesQuery } from "./reference-api"
+import {
+  referenceNamesQuery,
+  referencePeopleQuery,
+  wikiCatalogQuery,
+  wikiModesQuery,
+  wikiSlugsQuery,
+} from "./reference-api"
 import { mayNamePeople } from "./reference-model"
 
 type Source = {
@@ -15,6 +22,7 @@ type Source = {
   catalog: EntityReference[]
   modes: WikiMode[]
   locale: string
+  wikiLookup: WikiSlugLookup | undefined
 }
 
 const none: never[] = []
@@ -51,6 +59,7 @@ export function useReferences(text: string, about: readonly string[] = none): Ru
   const names = useQuery({ ...referenceNamesQuery, enabled })
   const catalog = useQuery({ ...wikiCatalogQuery(languageTag), enabled })
   const modes = useQuery({ ...wikiModesQuery, enabled })
+  const slugs = useQuery({ ...wikiSlugsQuery, enabled })
   const source = useMemo<Source | undefined>(() => {
     // The text waits for its own site's names; the Wiki's join them when they come.
     if (!names.data) return undefined
@@ -60,8 +69,9 @@ export function useReferences(text: string, about: readonly string[] = none): Ru
       catalog: catalog.data ?? none,
       modes: modes.data ?? none,
       locale: languageTag,
+      wikiLookup: slugs.data,
     }
-  }, [names.data, catalog.data, modes.data, languageTag])
+  }, [names.data, catalog.data, modes.data, languageTag, slugs.data])
   const core = useMemo(() => source && references(source), [source])
   const wantsPeople = useMemo(() => {
     if (!core) return false

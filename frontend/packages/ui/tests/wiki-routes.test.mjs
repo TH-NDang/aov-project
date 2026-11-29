@@ -3,6 +3,10 @@ import test from "node:test"
 
 import {
   localizeWikiPath,
+  wikiAddressSubject,
+  wikiEntryPath,
+  wikiLocaleOf,
+  wikiPageUrl,
   readWikiAddress,
   wikiAddressLocale,
   wikiPathSubject,
@@ -150,4 +154,29 @@ test("an internal path names the entry it is about", () => {
   assert.equal(withWikiPathSubject("/warehouse/items", "x"), "/warehouse/items")
   assert.equal(wikiAddressLocale("/en/hero"), "en-US")
   assert.equal(wikiAddressLocale("/hero"), undefined)
+})
+
+test("another site links a page in the reader's language, under the Wiki's own address", () => {
+  assert.equal(
+    wikiPageUrl("https://athahub.com", "/hero/wukong", "vi-VN", lookup),
+    "https://athahub.com/vi/tuong/ngo-khong",
+  )
+  assert.equal(
+    wikiPageUrl("https://athahub.com/", wikiEntryPath("spell", "cap-cuu"), "en", lookup),
+    "https://athahub.com/en/armory/spells/heal",
+  )
+  assert.equal(wikiPageUrl("https://example.test/wiki", "/contact", "th-TH"), "https://example.test/wiki/vi/lien-he")
+  assert.equal(
+    wikiPageUrl("https://athahub.com", wikiEntryPath("item", "a b"), "vi-VN"),
+    "https://athahub.com/vi/kho/trang-bi/a%20b",
+  )
+  assert.equal(wikiLocaleOf("en-GB"), "en-US")
+  assert.equal(wikiLocaleOf(undefined), "vi-VN")
+})
+
+test("any address of an entry names it, with the index entry when the index is known", () => {
+  assert.equal(wikiAddressSubject("/en/hero/wukong", lookup)?.entry?.code, "wukong")
+  assert.equal(wikiAddressSubject("/hero/6f1c0d1e-0000-4000-8000-000000000001", lookup)?.entry?.code, "wukong")
+  assert.deepEqual(wikiAddressSubject("/vi/kho/trang-bi/x"), { kind: "item", code: "x", entry: undefined })
+  assert.equal(wikiAddressSubject("/vi/kho/trang-bi"), undefined)
 })

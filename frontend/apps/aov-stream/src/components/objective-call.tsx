@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { MapGlyph } from "@aov/ui/components/battle-map-glyph"
 import { clock, epicCalls, type EpicCall } from "@aov/ui/lib/battle-map"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
+import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { battleMapQuery, TOURNAMENT_MODE } from "../lib/battle-map-api"
 import { CALL_SHOWN, callAt, callSwitch, readingOf } from "../lib/objective-calls"
 import { StreamIcon } from "./stream-icon"
@@ -20,7 +21,7 @@ export const useCallsOn = () => useSyncExternalStore(callSwitch.subscribe, callS
  * match is open, and calls nothing the reader jumps past.
  */
 export function ObjectiveCall(): ReactNode {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const on = useCallsOn()
   const timed = useWatch((view) => view.match?.story.level === "TIMED")
   const map = useQuery({ ...battleMapQuery(TOURNAMENT_MODE), enabled: on && timed })
@@ -46,7 +47,7 @@ export function ObjectiveCall(): ReactNode {
 
   if (!on || !call) return null
   const wiki = publicSiteUrl(import.meta.env.VITE_WIKI_URL, 5173, window.location.origin)
-  const href = new URL(`map/${TOURNAMENT_MODE}?tab=tempo&t=${call.seconds}`, `${wiki.replace(/\/$/, "")}/`).href
+  const href = wikiPageUrl(wiki, `/map/${TOURNAMENT_MODE}?tab=tempo&t=${call.seconds}`, languageTag)
   return (
     <div className="hub-call" role="status">
       <span className="hub-call-mark" aria-hidden="true">

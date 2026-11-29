@@ -8,6 +8,7 @@ import {
   PublicAccountSummary,
   PublicAccountSwitch,
 } from "@aov/ui/components/public-account-menu"
+import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { PublicPreferencesDrawer } from "@aov/ui/components/public-preferences-drawer"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { chooseAutoTranslate, useAccountAutoTranslate, useAutoTranslate } from "@aov/ui/lib/auto-translate"
@@ -56,7 +57,7 @@ export function CommunitySessionButton() {
     const saved = await saveProfile({ ...profileRequest(profileDraft(latest), latest.version), autoTranslate })
     client.setQueryData(accountKeys.profile(session.revision), saved)
   })
-  const { locale, setLocale, text } = useStreamLocale()
+  const { locale, setLocale, text, languageTag } = useStreamLocale()
   const { theme, setTheme } = useStreamTheme()
   const mobile = usePageLayout() === "compact"
   const unread = useUnreadCount().data?.unread ?? 0
@@ -113,7 +114,7 @@ export function CommunitySessionButton() {
           {links && <PublicAccountLinks layout="sheet">{links}</PublicAccountLinks>}
           <div className="public-preferences-label">{text("Chọn ứng dụng", "Choose application")}</div>
           <nav className="public-preferences-apps" aria-label={text("Chọn ứng dụng", "Choose application")}>
-            <a className="public-preferences-app" href={WIKI_URL}>
+            <a className="public-preferences-app" href={wikiPageUrl(WIKI_URL, "/", languageTag)}>
               <img src={wikiLogoUrl} alt="" width={30} height={30} />
               <span>
                 <strong>AOV WiKi</strong>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 
 import { addressResolver, communityReferences, previewKind, wikiReferences } from "../src/lib/running-text-names.ts"
+import { wikiSlugLookup } from "../src/lib/wiki-routes.ts"
 
 const circuit = {
   id: "c1",
@@ -62,7 +63,11 @@ test("game entries open on the Wiki, and terms stay words", () => {
 
   assert.deepEqual(
     references.map((entity) => entity.destinations?.stream),
-    ["https://athahub.com/hero/h1", "https://athahub.com/warehouse/items/i1", "https://athahub.com/modes/auto-chess"],
+    [
+      "https://athahub.com/vi/tuong/h1",
+      "https://athahub.com/vi/kho/trang-bi/i1",
+      "https://athahub.com/vi/che-do/auto-chess",
+    ],
   )
 })
 
@@ -74,7 +79,43 @@ test("a hero an editor keeps out of recognition stays out, an item follows the r
 
   assert.equal(hero.autoMatch, false)
   assert.equal(item.autoMatch, true)
-  assert.equal(hero.destinations?.stream, "https://athahub.com/hero/h1?locale=en-US")
+  assert.equal(hero.destinations?.stream, "https://athahub.com/en/hero/h1")
+})
+
+test("with the Wiki's slug index, a game entry opens at its slug in the reader's language", () => {
+  const lookup = wikiSlugLookup([
+    { kind: "hero", id: "h1", code: "wukong", slugs: { "vi-VN": "ngo-khong", "en-US": "wukong" } },
+  ])
+  const [hero] = wikiReferences([entry("hero", "h1", true)], [], {
+    wikiUrl: "https://athahub.com",
+    locale: "vi-VN",
+    lookup,
+  })
+
+  assert.equal(hero.destinations?.stream, "https://athahub.com/vi/tuong/ngo-khong")
+})
+
+test("a pasted Wiki address finds its entry in either language, by slug, code or id, and from before the languages", () => {
+  const lookup = wikiSlugLookup([
+    { kind: "hero", id: "h1", code: "wukong", slugs: { "vi-VN": "ngo-khong", "en-US": "wukong" } },
+  ])
+  const wikiUrl = "https://athahub.com"
+  const resolve = addressResolver(
+    wikiReferences([entry("hero", "h1", true)], [], { wikiUrl, locale: "vi-VN", lookup }),
+    "https://athahub.com/stream/",
+    { url: wikiUrl, lookup },
+  )
+
+  for (const address of [
+    "https://athahub.com/vi/tuong/ngo-khong",
+    "athahub.com/en/hero/wukong?region=TH",
+    "https://athahub.com/hero/wukong",
+    "https://athahub.com/hero/h1",
+    "https://athahub.com/vi/tuong/h1",
+  ])
+    assert.equal(resolve(address), "hero:h1", address)
+  assert.equal(resolve("https://athahub.com/vi/tuong/someone-else"), undefined)
+  assert.equal(resolve("https://athahub.com/stream/teams/x"), undefined)
 })
 
 test("an address of one of our pages is found however it is written", () => {
@@ -89,7 +130,7 @@ test("an address of one of our pages is found however it is written", () => {
   assert.equal(resolve("https://athahub.com/stream/pages/rpl"), "circuit:c1")
   assert.equal(resolve("athahub.com/stream/pages/rpl/?tab=history#top"), "circuit:c1")
   assert.equal(resolve("http://www.athahub.com/stream/competitions/s1"), "competition:s1")
-  assert.equal(resolve("https://athahub.com/hero/h1"), "hero:h1")
+  assert.equal(resolve("https://athahub.com/vi/tuong/h1"), "hero:h1")
 })
 
 test("a record with a page is also found by the address it has without one", () => {

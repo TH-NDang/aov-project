@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { StreamShell, WIKI_URL } from "../../../components/stream-shell"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { StreamHead } from "../../../components/stream-head"
+import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import "./credits-page.css"
 
 function Out({ href, children }: { href: string; children: ReactNode }) {
@@ -14,7 +15,7 @@ function Out({ href, children }: { href: string; children: ReactNode }) {
 
 /** Whose the pictures, the data and the icons of the app are, and how their owners reach us. */
 export function CreditsPage() {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   return (
     <StreamShell>
       <StreamHead
@@ -89,7 +90,10 @@ export function CreditsPage() {
               "Nếu bạn sở hữu một logo và muốn sửa, thay hoặc gỡ, hãy gửi yêu cầu cho ban biên tập qua ",
               "If you own a logo and want it corrected, replaced or removed, send the editors a request through the ",
             )}
-            <Out href={`${WIKI_URL}/contact`}>{text("trang liên hệ của AOV WiKi", "contact page of AOV WiKi")}</Out>.
+            <Out href={wikiPageUrl(WIKI_URL, "/contact", languageTag)}>
+              {text("trang liên hệ của AOV WiKi", "contact page of AOV WiKi")}
+            </Out>
+            .
           </p>
         </section>
       </article>

@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { useQuery } from "@tanstack/react-query"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { GoLink } from "../../../components/go-link"
 import { Stage } from "../../../components/stage"
@@ -7,6 +8,7 @@ import { WIKI_URL } from "../../../components/stream-shell"
 import { gamesText, laneName } from "../../../lib/feed-words"
 import { laneCounts, type HeroRecord } from "../../../lib/hero-model"
 import { verdict, type HeroFate } from "../../../lib/hero-page-model"
+import { wikiSlugsQuery } from "../../../lib/reference-api"
 import { statsHref } from "../../../lib/statistics-routes"
 import { wikiEntryUrl } from "../../../lib/wiki-links"
 import { FateBar, FateLegend } from "./fate-bar"
@@ -104,6 +106,7 @@ export function HeroHead({ data, record, fate }: Props) {
   const { text, languageTag } = useStreamLocale()
   const { hero } = record
   const games = gamesText(fate.games, text, languageTag)
+  const slugs = useQuery(wikiSlugsQuery)
   return (
     <Stage tint={hero.name} lights={[{ src: hero.iconUrl, at: "left" }]} shaded className="tn-hh">
       <span className="tn-hh-art">
@@ -112,7 +115,15 @@ export function HeroHead({ data, record, fate }: Props) {
       <div className="tn-hh-name">
         <h2>
           {hero.code ? (
-            <GoLink to={wikiEntryUrl(WIKI_URL, "heroes", { id: hero.id ?? hero.code, code: hero.code }, languageTag)}>
+            <GoLink
+              to={wikiEntryUrl(
+                WIKI_URL,
+                "heroes",
+                { id: hero.id ?? hero.code, code: hero.code },
+                languageTag,
+                slugs.data,
+              )}
+            >
               {hero.name}
             </GoLink>
           ) : (

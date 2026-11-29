@@ -1,4 +1,5 @@
 import { ItemCategorySelect } from "./item-category-icon"
+import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import { ItemCategoryIcon } from "@/features/warehouse/components/items/item-category-view"
 import { ItemRecipe } from "./item-recipe"
 import { ItemRowPicker } from "./item-row-picker"
@@ -708,6 +709,7 @@ export function ItemEditor({
                 locale={locale}
                 currentRevisionId={entry.revision.id}
               />
+              <PublicSlugsPanel kind="item" id={entry.id} />
             </TabsContent>
           </div>
         </Tabs>
