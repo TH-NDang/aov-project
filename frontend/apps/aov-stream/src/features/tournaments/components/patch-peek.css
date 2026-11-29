@@ -27,7 +27,7 @@
   color: var(--hub-text);
   font-size: 22px;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 24px;
 }
 .tn-patch-day > small {
@@ -78,51 +78,60 @@
   outline-offset: -2px;
   border-radius: 6px;
 }
+/* A group's colour is the Wiki's colour of its change: a buff red, a nerf green, a rework amber, a new hero the
+   accent, any other change blue. */
 .tn-patch-group {
-  --tone: var(--hub-muted);
-  --tone-soft: var(--hub-sunken);
+  --tone: var(--hub-indigo);
   display: grid;
   gap: 6px;
 }
 .tn-patch-group[data-tone="new"] {
-  --tone: var(--hub-accent-strong);
-  --tone-soft: var(--hub-accent-soft);
+  --tone: var(--hub-accent);
 }
 .tn-patch-group[data-tone="up"] {
-  --tone: var(--hub-success);
-  --tone-soft: var(--hub-success-soft);
+  --tone: var(--hub-danger);
 }
 .tn-patch-group[data-tone="down"] {
-  --tone: var(--hub-danger);
-  --tone-soft: var(--hub-danger-soft);
+  --tone: var(--hub-success);
 }
 .tn-patch-group[data-tone="rework"] {
-  --tone: var(--hub-indigo);
-  --tone-soft: var(--hub-indigo-soft);
+  --tone: var(--aov-warning);
 }
+/* The tag of a group, as the Wiki writes it: the mark, one short word bold and slanted, and how many heroes. */
 .tn-patch-group > h4 {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin: 0;
   color: var(--tone);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  line-height: 14px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 18px;
 }
-.tn-patch-group > h4 > span {
-  font-size: 9px;
+.tn-patch-word {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+.tn-patch-mark {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hub-border-strong) 35%, transparent);
+}
+.tn-patch-mark > svg {
+  display: block;
 }
 .tn-patch-group > h4 > small {
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: var(--aov-radius-pill);
-  background: var(--tone-soft);
-  font-size: 11px;
-  line-height: 16px;
-  text-align: center;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 .tn-patch-group > ul {
   display: flex;

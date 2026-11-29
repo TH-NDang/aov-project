@@ -31,8 +31,8 @@ export type WikiPatchHeroChange = {
 /** How a patch is known: by its Wiki id (a line of a competition's plan), or by its variant and code (a game's own). */
 export type PatchKey = { id?: string | null; variantId?: string | null; code?: string | null }
 
-/** How a change reads at a glance: new, stronger, weaker, remade, or any other touch. */
-export type PatchTone = "new" | "up" | "down" | "rework" | "adjust" | "fix"
+/** How a change reads at a glance, as the Wiki colours it: new, stronger, weaker, remade, or any other touch. */
+export type PatchTone = "new" | "up" | "down" | "rework" | "adjust"
 
 export type PatchHeroGroup = { kind: string; tone: PatchTone; heroes: { id: string; code: string | null }[] }
 
@@ -42,14 +42,20 @@ const VN_ZONE = "Asia/Ho_Chi_Minh"
 /** The order the Wiki's patch page shows heroes in: new heroes first, fixes last. */
 const KIND_ORDER = ["RELEASE", "ADDED", "REWORK", "BUFF", "NERF", "ADJUSTMENT", "BALANCE", "UPDATED", "REMOVED", "FIX"]
 
-const TONES: Record<string, PatchTone> = {
-  RELEASE: "new",
-  ADDED: "new",
-  REWORK: "rework",
-  BUFF: "up",
-  NERF: "down",
-  FIX: "fix",
+/** The Wiki's tones (its `patchChangeTone`): every kind without one of its own, a fix included, reads as an adjustment. */
+const TONES: Record<string, PatchTone> = { RELEASE: "new", ADDED: "new", REWORK: "rework", BUFF: "up", NERF: "down" }
+
+/** The Wiki's one short word for a change (its `changeShortWord`), the same in every language; a fix keeps its own. */
+const SHORT_WORDS: Record<PatchTone, string> = {
+  up: "Buff",
+  down: "Nerf",
+  rework: "Rework",
+  new: "New",
+  adjust: "Tweak",
 }
+
+export const patchChangeWord = (kind: string, tone: PatchTone) =>
+  kind === "FIX" || kind === "BUG_FIX" ? "Fix" : SHORT_WORDS[tone]
 
 export const patchKeyOf = (key: PatchKey | null | undefined) =>
   key && (key.id || key.variantId || key.code) ? key : null
