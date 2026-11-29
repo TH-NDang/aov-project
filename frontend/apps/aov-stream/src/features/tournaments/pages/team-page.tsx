@@ -10,7 +10,6 @@ import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
 import { EntityPageLink } from "../../../components/go-link"
-import { RegionMark } from "../../../components/region-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
@@ -128,17 +127,8 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
           </span>
         }
-        kicker={
-          <>
-            {team.shortName && team.shortName !== team.name && team.shortName}
-            {region && (
-              <>
-                {team.shortName && team.shortName !== team.name && " · "}
-                <RegionMark code={team.country} size={18} /> {region}
-              </>
-            )}
-          </>
-        }
+        kicker={team.shortName && team.shortName !== team.name ? team.shortName : text("Đội tuyển", "Team")}
+        region={region && team.country ? { code: team.country, name: region } : null}
         name={team.name}
         title={team.name}
         smallMark={

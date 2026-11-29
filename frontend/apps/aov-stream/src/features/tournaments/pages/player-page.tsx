@@ -8,7 +8,6 @@ import { GoLink } from "../../../components/go-link"
 import { Jersey } from "../../../components/jersey"
 import { useSections } from "../../../components/place-trail"
 import { PageHead } from "../../../components/page-head"
-import { RegionMark } from "../../../components/region-mark"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -125,17 +124,8 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
             size={layout === "compact" ? 76 : 104}
           />
         }
-        kicker={
-          <>
-            {lane && text(LANE_NAMES[lane][0], LANE_NAMES[lane][1])}
-            {region && (
-              <>
-                {lane && " · "}
-                <RegionMark code={player.country} size={18} /> {region}
-              </>
-            )}
-          </>
-        }
+        kicker={lane ? text(LANE_NAMES[lane][0], LANE_NAMES[lane][1]) : text("Tuyển thủ", "Player")}
+        region={region && player.country ? { code: player.country, name: region } : null}
         name={player.nickname}
         title={player.nickname}
         smallMark={

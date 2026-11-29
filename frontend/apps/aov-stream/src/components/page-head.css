@@ -88,6 +88,10 @@
   text-underline-offset: 3px;
 }
 .ph-title > h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
   margin: 0;
   color: var(--hub-text);
   font-size: 28px;
@@ -96,6 +100,11 @@
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+.ph-flag {
+  display: inline-flex;
+  flex: none;
+  cursor: help;
 }
 /* What stands under the name: a team, a run of results. */
 .ph-line {

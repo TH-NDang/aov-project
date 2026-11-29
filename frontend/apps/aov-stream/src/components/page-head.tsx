@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { PlaceBar, PlaceTrail, type Place } from "./place-trail"
+import { RegionMark } from "./region-mark"
 import { Stage, type StageLight } from "./stage"
 import { useStreamLocale } from "./stream-locale"
 import "./page-head.css"
@@ -33,6 +34,7 @@ export function PageHead({
   channels,
   description,
   descriptionLong = false,
+  region,
 }: {
   /** The name the stage takes a hue from when no logo lights it. */
   tint: string
@@ -61,6 +63,8 @@ export function PageHead({
   description?: ReactNode
   /** Long enough to fold behind "Show more". */
   descriptionLong?: boolean
+  /** The page's country: its flag after the name, its name on hover. */
+  region?: { code: string; name: string } | null
 }) {
   const { text } = useStreamLocale()
   const wide = usePageLayout() === "wide"
@@ -83,7 +87,14 @@ export function PageHead({
               <span>{kicker}</span>
               {live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
             </p>
-            <h1>{name}</h1>
+            <h1>
+              <span>{name}</span>
+              {region && (
+                <span className="ph-flag" title={region.name} role="img" aria-label={region.name}>
+                  <RegionMark code={region.code} size={22} />
+                </span>
+              )}
+            </h1>
             {lines}
             {description && <HeadDescription long={descriptionLong}>{description}</HeadDescription>}
             {aside}

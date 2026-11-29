@@ -15,7 +15,6 @@ import { usePageLayout, type PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamShell } from "../../../components/stream-shell"
 import { FollowPlus } from "../../../components/follow-plus"
 import { PageBar } from "../../../components/page-bar"
-import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { streamText, useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionCard } from "../../../components/competition-card"
@@ -338,17 +337,8 @@ function Profile({ profile }: { profile: CommunityProfile }) {
           )
         }
         lights={stint && [{ src: stint.team.logoUrl, darkSrc: stint.team.logoDarkUrl, at: "left" }]}
-        kicker={
-          <>
-            {(!region || profile.kind === "PERSON") && kind}
-            {region && (
-              <>
-                {profile.kind === "PERSON" && " · "}
-                <RegionMark code={regionKey(content.country)} size={18} /> {region}
-              </>
-            )}
-          </>
-        }
+        kicker={kind}
+        region={region ? { code: regionKey(content.country)!, name: region } : null}
         lines={
           individual ? (
             <ProfileTeams

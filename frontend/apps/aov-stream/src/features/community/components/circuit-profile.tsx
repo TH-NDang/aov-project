@@ -9,7 +9,6 @@ import { pageReferenceKey, plainReferences } from "../../../lib/reference-model"
 import { pageSummary } from "../../../lib/stream-head"
 import { regionKey, regionName } from "../../../components/community-ui"
 import { ReferenceText } from "../../../components/reference-text"
-import { RegionMark } from "../../../components/region-mark"
 import { useSections } from "../../../components/place-trail"
 import { ProfileHead } from "./profile-head"
 import { LiveBlock } from "./profile-home"
@@ -85,17 +84,8 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
       <ProfileHead
         profile={profile}
         places={[tournaments]}
-        kicker={
-          <>
-            <Link to="/explore?kind=CIRCUIT">{text("Hệ thống giải", "Tournament circuit")}</Link>
-            {region && (
-              <>
-                {" · "}
-                <RegionMark code={regionKey(content.country)} size={18} /> {region}
-              </>
-            )}
-          </>
-        }
+        kicker={<Link to="/explore?kind=CIRCUIT">{text("Hệ thống giải", "Tournament circuit")}</Link>}
+        region={region ? { code: regionKey(content.country)!, name: region } : null}
         figures={
           seasonCount
             ? [{ value: String(seasonCount), label: text("mùa giải", seasonCount === 1 ? "season" : "seasons") }]
