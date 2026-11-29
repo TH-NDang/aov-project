@@ -10,9 +10,11 @@ import {
   branchLabel,
   enchantmentBranches,
   enchantmentStatus,
+  isSignalEmblem,
   lostEnchantments,
   mainBranch,
   pickEnchantment,
+  signalPlace,
 } from "../../model/loadout"
 import {
   CatalogSource,
@@ -136,7 +138,10 @@ export function EnchantmentEditor({
       ) : allSlots ? (
         <AllSlots {...parts} onSecondary={(emblem) => pick(emblem, false)} onChange={onChange} />
       ) : (
-        <MainEmblems {...parts} />
+        <>
+          <MainEmblems {...parts} />
+          <SignalEmblems {...parts} onPick={pick} />
+        </>
       )}
       <NoteField
         label="Ghi chú phù hiệu"
@@ -174,6 +179,94 @@ function MainEmblems({ value, catalog, onMain }: PartsProps) {
           </div>
         </div>
       ))}
+    </div>
+  )
+}
+
+const SIGNAL_HINTS: Record<string, string> = {
+  ACTIVE: "Nút kích hoạt trên màn hình",
+  TALENT_UPGRADE: "Đổi hình phụ trợ",
+}
+
+const slotName = (primary: boolean, tier: number) => `${primary ? "Chính" : "Phụ"} ${TIER_NUMERALS[tier - 1] ?? tier}`
+
+/**
+ * Emblems a broadcast gives away without an emblem page: a button on screen or a changed spell. A press records the
+ * emblem in the slot its branch decides, next to the main emblem; while no main emblem is recorded, the editor asks
+ * whether it is a main or a secondary pick.
+ */
+function SignalEmblems({
+  value,
+  catalog,
+  onMain,
+  onPick,
+}: PartsProps & { onPick: (emblem: Reference, main: boolean) => void }) {
+  const signals = useMemo(() => catalog.enchantments.filter(isSignalEmblem), [catalog.enchantments])
+  if (!signals.length) return null
+  return (
+    <div className="space-y-1" role="group" aria-label="Lộ qua biểu tượng">
+      <p className="type-label">Lộ qua biểu tượng</p>
+      {signals.map((emblem) => {
+        const entry = value.entries.find((current) => current.selection.id === emblem.id)
+        const place = signalPlace(value.entries, emblem)
+        const tier = emblem.tier ?? 1
+        const record = (main: boolean) => (main && tier >= MAIN_EMBLEM_TIER ? onMain(emblem) : onPick(emblem, main))
+        const tag = entry ? slotName(entry.primary, entry.tier) : place && `→ ${slotName(place === "primary", tier)}`
+        const face = (
+          <>
+            <ReferenceIcon reference={emblem} name={emblem.name} size={30} round />
+            <span className="min-w-0 flex-1 leading-4">
+              <span className="block truncate font-semibold">{emblem.name}</span>
+              <span className="block truncate text-muted-foreground">{SIGNAL_HINTS[emblem.activation ?? ""]}</span>
+            </span>
+          </>
+        )
+        return (
+          <div
+            key={emblem.id}
+            data-signal={emblem.code}
+            className={cn(
+              "flex min-h-11 items-center gap-2 rounded-md border px-1.5 text-xs",
+              entry ? cn(chosenTile, "border-transparent") : "border-border",
+            )}
+          >
+            {tag ? (
+              <button
+                type="button"
+                aria-pressed={!!entry}
+                title={entry ? `Bỏ ${emblem.name}` : `Ghi ${emblem.name} vào ô ${tag.replace("→ ", "")}`}
+                onClick={() => (entry ? onPick(emblem, entry.primary) : record(place === "primary"))}
+                className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                {face}
+                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{tag}</span>
+              </button>
+            ) : (
+              <>
+                {face}
+                <span className="flex shrink-0 gap-1" role="group" aria-label={`${emblem.name} ở ô nào`}>
+                  {[true, false].map((main) => (
+                    <Button
+                      key={String(main)}
+                      type="button"
+                      size="xs"
+                      variant="secondary"
+                      title={
+                        main
+                          ? `Nhánh chính là ${branchLabel(emblem.branchCode)}`
+                          : `Nhánh chính không phải ${branchLabel(emblem.branchCode)}`
+                      }
+                      onClick={() => record(main)}
+                    >
+                      {slotName(main, tier)}
+                    </Button>
+                  ))}
+                </span>
+              </>
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }

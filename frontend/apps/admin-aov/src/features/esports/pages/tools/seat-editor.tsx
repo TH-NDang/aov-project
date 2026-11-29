@@ -13,7 +13,7 @@ import { useShownGame } from "../../data/pending-turns"
 import { useBuildRoles } from "../../data/use-esports-data"
 import { itemIndex } from "../../model/build"
 import type { GameSeat } from "../../model/game-view"
-import { MAIN_EMBLEM_TIER, type LoadoutPart } from "../../model/loadout"
+import { MAIN_EMBLEM_TIER, isSignalEmblem, type LoadoutPart } from "../../model/loadout"
 import { participantAt, seatsChange, seatWords, seenAt } from "../../model/seat-changes"
 import { seatSide, type SeatKey } from "../../model/timeline"
 import { BuildEditor } from "../build-editor"
@@ -178,7 +178,11 @@ function Part({
         </section>
       )
     case "enchantments": {
-      const more = participant.enchantments.entries.some((entry) => !entry.primary || entry.tier !== MAIN_EMBLEM_TIER)
+      // An emblem the broadcast gave away by itself is recorded beside the main one and needs no five slots.
+      const signals = new Set(catalog.enchantments.filter(isSignalEmblem).map((emblem) => emblem.id))
+      const more = participant.enchantments.entries.some(
+        (entry) => !(entry.primary && entry.tier === MAIN_EMBLEM_TIER) && !signals.has(entry.selection.id ?? ""),
+      )
       return (
         <EnchantmentEditor
           value={participant.enchantments}

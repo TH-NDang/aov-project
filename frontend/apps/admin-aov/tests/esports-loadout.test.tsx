@@ -496,6 +496,76 @@ test("a list the game's patch lacks names the later patch it was read from, and 
   })
 })
 
+test("an emblem a broadcast gives away by a button goes beside the main one, in the slot its branch decides", async () => {
+  const orb: Reference = { ...emblem("orb", "Quả cầu băng sương", "thanh-khoi-nguyen", 1), activation: "ACTIVE" }
+  const rebirth: Reference = { ...emblem("rebirth", "Chuyển sinh", "thanh-khoi-nguyen", 3), activation: "ACTIVE" }
+  const alchemy = emblem("alchemy", "Luyện kim", "thanh-khoi-nguyen", 3)
+  const signals: Catalog = { ...catalog, enchantments: [...Object.values(emblems), orb, rebirth, alchemy] }
+  const main = (selection: Reference) => ({
+    status: "PARTIAL" as const,
+    entries: [
+      {
+        selection: { id: selection.id, name: selection.name },
+        primary: true,
+        tier: 3,
+        branchCode: selection.branchCode ?? undefined,
+      },
+    ],
+  })
+  const tile = (document: Document, code: string) => document.querySelector<HTMLElement>(`[data-signal="${code}"]`)!
+
+  await withDom(async ({ document, render, click }) => {
+    const { kept, Host } = await loadoutOf(participant("MID", { enchantments: main(emblems.light3) }), false, signals)
+    await render(<Host />)
+    assert.deepEqual(
+      [...document.querySelectorAll("[data-signal]")].map((entry) => entry.getAttribute("data-signal")),
+      ["orb", "rebirth"],
+      "only emblems a broadcast shows by themselves are listed",
+    )
+    assert.match(tile(document, "orb").textContent ?? "", /Nút kích hoạt trên màn hình→ Phụ I/)
+    await click('[data-signal="orb"] button')
+    assert.deepEqual(
+      kept.latest.enchantments.entries.map(({ selection, primary, tier }) => [selection.id, primary, tier]),
+      [
+        ["light-3", true, 3],
+        ["orb", false, 1],
+      ],
+    )
+    assert.equal(kept.latest.enchantments.status, "PARTIAL")
+    assert.equal(tile(document, "orb").querySelector("button")!.getAttribute("aria-pressed"), "true")
+    await click('[data-signal="orb"] button')
+    assert.deepEqual(ids(kept.latest.enchantments.entries), ["light-3"], "a second press takes it back")
+  })
+
+  await withDom(async ({ document, render, click }) => {
+    const { kept, Host } = await loadoutOf(participant("MID", { enchantments: main(alchemy) }), false, signals)
+    await render(<Host />)
+    assert.match(tile(document, "orb").textContent ?? "", /→ Chính I/)
+    await click('[data-signal="orb"] button')
+    assert.deepEqual(
+      kept.latest.enchantments.entries.map(({ selection, primary }) => [selection.id, primary]),
+      [
+        ["orb", true],
+        ["alchemy", true],
+      ],
+      "the main branch takes it as its own tier I",
+    )
+  })
+
+  await withDom(async ({ document, render }) => {
+    const { kept, Host } = await loadoutOf(participant("MID"), false, signals)
+    await render(<Host />)
+    const choices = [...tile(document, "orb").querySelectorAll("button")].map((entry) => entry.textContent)
+    assert.deepEqual(choices, ["Chính I", "Phụ I"], "with no main emblem recorded the editor asks")
+    assert.match(tile(document, "rebirth").textContent ?? "", /→ Chính III/, "a tier III emblem can only be main")
+    await act(async () => [...tile(document, "orb").querySelectorAll("button")][1]!.click())
+    assert.deepEqual(
+      kept.latest.enchantments.entries.map(({ selection, primary }) => [selection.id, primary]),
+      [["orb", false]],
+    )
+  })
+})
+
 test("the cards of a player list every slot of the emblems and every colour of the arcana", async () => {
   await withDom(async ({ document, render }) => {
     const { ArcanaCard, EnchantmentCard } = await import("../src/features/esports/components/game/loadout-summary")

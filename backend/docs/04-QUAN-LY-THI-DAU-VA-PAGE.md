@@ -196,6 +196,19 @@ mùa, nên catalog của các patch trước nó không có hai danh sách này.
 - **Admin:** phần Phù hiệu và Ngọc ghi một dòng ngắn khi danh sách là danh sách mượn (tên mốc), hoặc khi Wiki chưa có
   danh sách đó cho patch và các mốc sau trong mùa.
 
+### Phù hiệu lộ qua biểu tượng (29/11/2026)
+
+Người dùng yêu cầu ngày 29/11/2026: nhiều ván chỉ thấy phù hiệu chính, nhưng vài phù hiệu tự lộ trên màn hình. Ví
+dụ Quả cầu băng sương (Thành Khởi Nguyên cấp I) chiếm một ô đồ từ 4:00 và chỉ dùng một lần. Phù hiệu đó là Chính hay
+Phụ tùy nhánh chính của tuyển thủ.
+
+- **Dữ liệu:** `Reference.activation` mang cách phù hiệu hoạt động theo Wiki (`PASSIVE`, `ACTIVE`, `TALENT_UPGRADE`,
+  `UNKNOWN`); chỉ phù hiệu có trường này. Bản chụp catalog của ván giữ trường này. Không thêm trường nào cho ván.
+- **Admin:** ở chế độ "chỉ ô chính", phần Phù hiệu có khối "Lộ qua biểu tượng" liệt kê phù hiệu `ACTIVE` và
+  `TALENT_UPGRADE`. Bấm một ô thì ghi vào ô Chính nếu cùng nhánh với nhánh chính đã ghi, vào ô Phụ nếu khác nhánh.
+  Phù hiệu cấp III luôn vào ô Chính. Chưa ghi nhánh chính thì ô hiện hai nút "Chính" và "Phụ". Bấm lại để bỏ.
+- Phù hiệu ghi qua khối này không bật chế độ "Đủ năm ô"; trạng thái là "Một phần" cho tới khi đủ năm ô.
+
 ### Bảng đấu, mẫu nhánh, đội hình ghi cả đội và lịch sử kế hoạch (24/11/2026)
 
 Người dùng yêu cầu ngày 24/11/2026: Admin thao tác giải đấu nhanh hơn, thiếu thao tác thì bổ sung. Phần này ghi các

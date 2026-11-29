@@ -98,6 +98,8 @@ class WikiCatalogTest {
         assertThat(result.resolvedContext().patchVariantId()).isEqualTo(FIRST);
         assertThat(result.enchantments()).extracting(reference -> reference.id()).containsExactly(EMBLEM);
         assertThat(result.enchantments().getFirst().branchCode()).isEqualTo("thanh-khoi-nguyen");
+        // How an emblem works in a game comes along, since a button on screen gives it away.
+        assertThat(result.enchantments().getFirst().activation()).isEqualTo("ACTIVE");
         assertThat(result.resolvedContext().borrowed()).singleElement().satisfies(list -> {
             assertThat(list.kind()).isEqualTo("enchantments");
             assertThat(list.patchVariantId()).isEqualTo(LATEST);

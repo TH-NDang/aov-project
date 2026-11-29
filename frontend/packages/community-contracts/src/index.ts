@@ -430,6 +430,11 @@ export type Reference = {
   components?: string[]
   /** The wiki gives the item an effect its holder activates. */
   active?: boolean
+  /**
+   * How an emblem works in a game: a button a broadcast shows (ACTIVE), a changed spell (TALENT_UPGRADE) or nothing
+   * on screen (PASSIVE); UNKNOWN while the wiki has not said. Absent for everything but emblems.
+   */
+  activation?: "PASSIVE" | "ACTIVE" | "TALENT_UPGRADE" | "UNKNOWN" | null
 }
 export type ResolvedContext = {
   region: string

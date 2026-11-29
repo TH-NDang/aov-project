@@ -161,6 +161,25 @@ export function pickEnchantment(
   return [...primaryOf(others), ...(partner ? [partner] : []), pick]
 }
 
+/**
+ * Emblems a broadcast gives away by themselves, though it shows no emblem page: a button the player presses (Quả cầu
+ * băng sương from 4:00, Hồi sinh after a death) or a spell turned into another one (Siêu hồi máu).
+ */
+export const isSignalEmblem = (emblem: Pick<Reference, "activation"> | undefined) =>
+  emblem?.activation === "ACTIVE" || emblem?.activation === "TALENT_UPGRADE"
+
+/**
+ * Where an emblem a broadcast gave away belongs. A tier III emblem is always the main pick of its branch. Another one
+ * is a main pick when its branch is the main branch recorded and a secondary pick when another branch is; while no main
+ * pick is recorded the broadcast does not tell, so the editor asks.
+ */
+export function signalPlace(entries: EnchantmentAllocation[], emblem: Reference): "primary" | "secondary" | null {
+  if ((emblem.tier ?? 1) >= MAIN_EMBLEM_TIER) return "primary"
+  const main = mainBranch(entries)
+  if (!main) return null
+  return main === emblem.branchCode ? "primary" : "secondary"
+}
+
 /** What a click on a main enchantment throws away beyond the pick of its own tier, whose place it takes. */
 export function lostEnchantments(entries: EnchantmentAllocation[], enchantment: Reference): EnchantmentAllocation[] {
   if (entries.some((entry) => entry.primary && entry.selection.id === enchantment.id)) return []
