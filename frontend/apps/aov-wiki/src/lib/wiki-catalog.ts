@@ -6,14 +6,10 @@ export interface WikiCatalogScope {
   includeUnscoped?: boolean
   section?: string
   /**
-   * The market and language the Wiki falls back to when the address names none: the saved choice, else VN and vi-VN.
-   * Links leave those out, so the addresses crawlers follow are the canonical ones (ADR-022).
+   * The market the Wiki falls back to when the address names none: the saved choice, else VN. Links leave it out, so
+   * the addresses crawlers follow are the canonical ones (ADR-022). The language is the address prefix (ADR-039).
    */
-  implied?: { region: string; locale: string }
-}
-
-export function supportedWikiLocale(value: string | null | undefined) {
-  return value === "en-US" ? "en-US" : "vi-VN"
+  implied?: { region: string }
 }
 
 export function wikiScopeKey(scope: WikiCatalogScope) {
@@ -82,7 +78,6 @@ export function wikiScopeHref(path: string, scope: WikiCatalogScope) {
     scope.section === undefined || scope.section === wikiSection(target.pathname, target.searchParams.get("tab"))
   const values = {
     region: scope.implied?.region !== scope.region && scope.region,
-    locale: scope.implied?.locale !== scope.locale && scope.locale,
     season: sameSection && scope.seasonId,
     patch: sameSection && scope.patchVariantId,
     unscoped: sameSection && scope.includeUnscoped ? "1" : null,

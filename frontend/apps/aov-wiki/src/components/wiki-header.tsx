@@ -81,7 +81,7 @@ function SectionItemBody({ section }: { section: Section }) {
 
 /** Area switcher beside the wordmark. The compact layout has this list in the "more" sheet. */
 function SectionSelector() {
-  const { href } = useWikiContext()
+  const { link } = useWikiContext()
   const t = useWikiText()
   const current = SECTIONS.find((s) => s.id === CURRENT_SECTION)!
   return (
@@ -117,7 +117,7 @@ function SectionSelector() {
               data-current={selected || undefined}
               asChild
             >
-              <a href={selected ? href(s.href) : s.href} aria-current={selected ? "true" : undefined}>
+              <a href={selected ? link(s.href) : s.href} aria-current={selected ? "true" : undefined}>
                 <SectionItemBody section={s} />
               </a>
             </DropdownMenuItem>
@@ -147,7 +147,7 @@ function useScrollProgressVar(ref: RefObject<HTMLElement | null>, distance: numb
 
 /** The compact layout's sheet for what is not about the wiki's contents: account, the other app and settings. */
 function MoreMenu() {
-  const { href, locale } = useWikiContext()
+  const { link, locale } = useWikiContext()
   const t = useWikiText()
 
   return (
@@ -172,7 +172,7 @@ function MoreMenu() {
           return (
             <a
               key={s.id}
-              href={selected ? href(s.href) : s.href}
+              href={selected ? link(s.href) : s.href}
               className="public-preferences-app"
               data-product={s.id}
               data-current={selected || undefined}
@@ -227,7 +227,7 @@ function WikiHeaderCompact({
   home = false,
   centre,
 }: WikiHeaderProps) {
-  const { href, locale } = useWikiContext()
+  const { href, link, locale } = useWikiContext()
   const t = useWikiText()
   // The open search is an entry of its own in the history, so the system back gesture closes it.
   const location = useLocation()
@@ -268,7 +268,7 @@ function WikiHeaderCompact({
       ) : home ? (
         <span />
       ) : (
-        <a className="wiki-compact-button" href={href("/")} aria-label={t("Trang chủ", "Home")}>
+        <a className="wiki-compact-button" href={link("/")} aria-label={t("Trang chủ", "Home")}>
           <WikiIcon name="house" weight="bold" />
         </a>
       )}
@@ -301,7 +301,7 @@ function WikiHeaderCompact({
 
 /** The brand, the search and the tools. The sections are on the home page and in the sidebar of every section page. */
 function WikiHeaderWide({ variant = "home" }: WikiHeaderProps) {
-  const { href } = useWikiContext()
+  const { link } = useWikiContext()
   const t = useWikiText()
   // Hero headers darken over the first 100px of scroll, as they start on top of the artwork.
   const headerRef = useRef<HTMLElement>(null)
@@ -310,7 +310,7 @@ function WikiHeaderWide({ variant = "home" }: WikiHeaderProps) {
     <header ref={headerRef} data-variant={variant} className="wiki-header">
       <div className="wiki-header-inner">
         <div className="public-app-theme wiki-header-brand" data-appearance="wiki">
-          <a className="wiki-header-logo" href={href("/")} aria-label={`${SITE_NAME} — ${t("Trang chủ", "Home")}`}>
+          <a className="wiki-header-logo" href={link("/")} aria-label={`${SITE_NAME} — ${t("Trang chủ", "Home")}`}>
             <img src={WIKI_LOGO_URL} alt="" width={32} height={32} fetchPriority="high" />
           </a>
           <SectionSelector />

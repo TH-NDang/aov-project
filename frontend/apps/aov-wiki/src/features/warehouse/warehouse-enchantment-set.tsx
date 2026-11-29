@@ -1,5 +1,4 @@
 import { useMemo } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import {
   EnchantmentSetBuilder,
@@ -10,7 +9,7 @@ import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import { startSet, type EnchantmentSet } from "@aov/ui/lib/enchantment-set"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import { wikiReferencesQuery } from "../../lib/wiki-references"
+import { useWikiReferences } from "../../lib/use-wiki-references"
 import {
   warehouseName,
   warehouseText,
@@ -42,7 +41,7 @@ export function EnchantmentSetView({
 }) {
   const scope = useWikiContext()
   const text = (vi: string, en: string) => wikiText(scope.locale, vi, en)
-  const references = useQuery(wikiReferencesQuery(scope))
+  const references = useWikiReferences(scope)
 
   const records = useMemo(
     () => entries.filter((entry): entry is WarehouseEnchantment => entry.kind === "enchantments"),

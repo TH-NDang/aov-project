@@ -15,6 +15,8 @@ import {
   termMeta,
   warehouseEntryMeta,
 } from "../src/lib/seo/page-meta.ts"
+import { localizedPageMeta } from "../src/lib/seo/localized-meta.ts"
+import { wikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 
 const SITE = "https://wiki.example.test"
 const splash = {
@@ -36,6 +38,18 @@ const item = {
   },
   media: { icon: { currentVersion: { url: "https://cdn.test/ao.png", width: 100, height: 100 } } },
 }
+/** The item with an English translation of its own. */
+const english = {
+  ...item,
+  content: {
+    ...item.content,
+    translations: [...item.content.translations, { locale: "en-US", name: "Cloak", summary: "Slows" }],
+  },
+}
+const lookup = wikiSlugLookup([
+  { kind: "hero", id: "h", code: "airi", slugs: { "vi-VN": "airi", "en-US": "airi" } },
+  { kind: "item", id: "i", code: "ao-choang", slugs: { "vi-VN": "ao-choang", "en-US": "cloak" } },
+])
 const attribute = (tags: ReturnType<typeof headTags>, key: string) =>
   tags.find(({ attrs }) => attrs.property === key || attrs.name === key)?.attrs.content
 
@@ -102,11 +116,33 @@ test("an item page previews the item's own icon with its real size on a small ca
   assert.equal(attribute(tags, "twitter:card"), "summary")
 })
 
-test("canonical links ignore locale and browsing scope, which only change the view of one page", () => {
+test("a page names its internal path whatever the language, and browsing scope never changes it", () => {
   for (const locale of ["vi-VN", "en-US"]) assert.equal(heroMeta(hero, locale).path, "/hero/airi")
   assert.equal(sectionMeta("arcana", "en-US").path, "/warehouse/arcana")
   assert.equal(heroMeta(hero, "en-US").locale, "en-US")
   assert.match(heroMeta(hero, "en-US").description, /Assassin hero in Arena of Valor/)
+})
+
+test("each language gives a page its own address, with that language's section words and slug", () => {
+  assert.equal(localizedPageMeta(heroMeta(hero, "vi-VN"), lookup).path, "/vi/tuong/airi")
+  assert.equal(localizedPageMeta(warehouseEntryMeta("items", english, "en-US"), lookup).path, "/en/armory/items/cloak")
+  assert.equal(localizedPageMeta(sectionMeta("arcana", "en-US"), lookup).path, "/en/armory/arcana")
+  // Before the slug index arrives, the code stands in for the slug.
+  assert.equal(
+    localizedPageMeta(warehouseEntryMeta("items", english, "en-US"), undefined).path,
+    "/en/armory/items/ao-choang",
+  )
+})
+
+test("a page that shows another language's text stays out of the index", () => {
+  // The armory falls back to Vietnamese text when an entry has no English translation.
+  assert.equal(localizedPageMeta(warehouseEntryMeta("items", item, "en-US"), lookup).noindex, true)
+  assert.equal(localizedPageMeta(warehouseEntryMeta("items", english, "en-US"), lookup).noindex, undefined)
+  // An entry without a slug in the language has no name of its own there, whatever its text says.
+  const withoutSlug = wikiSlugLookup([{ kind: "item", id: "i", code: "ao-choang", slugs: { "vi-VN": "ao-choang" } }])
+  assert.equal(localizedPageMeta(warehouseEntryMeta("items", english, "en-US"), withoutSlug).noindex, true)
+  assert.equal(localizedPageMeta(patchMeta({ code: "2026-10-30", title: "Giữa mùa" }, "en-US"), lookup).noindex, true)
+  assert.equal(localizedPageMeta(sectionMeta("items", "en-US"), lookup).noindex, undefined)
 })
 
 test("library pages take their description from the address alone", () => {
@@ -180,14 +216,14 @@ test("the home page describes the site and its publisher for search results", ()
 })
 
 test("a page below the home page carries its breadcrumb trail with canonical addresses", () => {
-  const [trail] = structured(warehouseEntryMeta("items", item, "vi-VN"))
+  const [trail] = structured(localizedPageMeta(warehouseEntryMeta("items", item, "vi-VN"), lookup))
   assert.equal(trail["@type"], "BreadcrumbList")
   assert.deepEqual(
     (trail.itemListElement as { name: string; item: string }[]).map(({ name, item }) => [name, item]),
     [
-      ["Trang chủ", `${SITE}/`],
-      ["Trang bị", `${SITE}/warehouse/items`],
-      ["Áo choàng", `${SITE}/warehouse/items/ao-choang`],
+      ["Trang chủ", `${SITE}/vi/`],
+      ["Trang bị", `${SITE}/vi/kho/trang-bi`],
+      ["Áo choàng", `${SITE}/vi/kho/trang-bi/ao-choang`],
     ],
   )
 })
@@ -273,4 +309,32 @@ test("client navigation replaces the static page's tags instead of adding to the
   assert.ok(!contents.includes(`${SITE}/hero/airi`))
   assert.equal(live.filter((element) => element.attributes.get("name") === "description").length, 1)
   assert.ok(live.every((element) => element.attributes.has("data-seo")))
+})
+
+test("the first page keeps the language links its static page listed, and later pages carry none", () => {
+  const element = (attributes: Record<string, string>) => {
+    const map = new Map(Object.entries({ "data-seo": "", ...attributes }))
+    return {
+      removed: false,
+      getAttribute: (name: string) => map.get(name) ?? null,
+      hasAttribute: (name: string) => map.has(name),
+      setAttribute: (name: string, value: string) => void map.set(name, value),
+      remove() {
+        this.removed = true
+      },
+    }
+  }
+  const page = (keepAlternates: boolean, meta = heroMeta(hero, "vi-VN")) => {
+    const alternate = element({ rel: "alternate", hreflang: "en", href: `${SITE}/en/hero/airi` })
+    const document = {
+      title: "",
+      createElement: () => element({}),
+      head: { querySelectorAll: () => [alternate], append() {} },
+    }
+    applyPageHead(document as unknown as Document, meta, SITE, { keepAlternates })
+    return alternate.removed
+  }
+  assert.equal(page(true), false)
+  assert.equal(page(false), true)
+  assert.equal(page(true, { ...heroMeta(hero, "vi-VN"), noindex: true }), true)
 })
