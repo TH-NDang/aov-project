@@ -218,6 +218,7 @@ function Part({
             participant={participant}
             index={items}
             roles={roles.data}
+            categories={catalog.itemCategories}
             duration={content.durationSeconds}
             nowGame={now}
             stamp={choices.stamp}

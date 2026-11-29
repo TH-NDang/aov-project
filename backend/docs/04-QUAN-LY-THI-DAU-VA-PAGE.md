@@ -1031,6 +1031,11 @@ món tốt hơn. Từ đó vai trò của món tách khỏi số phận của n�
   ý "lên từ" và "nâng lên". Món không có công thức thì bỏ trường. Snapshot của ván không giữ `components`. Từ 28/11/2026 mục còn
   có `active` khi Wiki ghi món có hiệu ứng kích hoạt (`effects[].activation = ACTIVE`), để Admin và Stream gắn dấu ⚡; snapshot
   giữ trường này, và không có trong JSON khi `false`.
+- Từ 29/11/2026 mục trang bị còn có `shop {category, row, column, variant?}`: nhóm của shop trong game (mã nhóm trang bị của
+  Wiki như `cong`, `phep`) và ô của nó theo `shopPositions` của Wiki, ưu tiên ô thuộc chính nhóm của món; món chưa có ô chỉ
+  có `category`. Danh mục có thêm `itemCategories [{code, name, iconUrl?}]` theo thứ tự của Wiki, đọc từ
+  `/api/wiki/v1/item-categories` theo locale của ván. Admin dùng hai trường này để chọn món theo nhóm như shop trong game.
+  Snapshot của ván không giữ hai trường này.
 - `GET /admin/build-roles?heroId=` (`tournament:read`) trả `{items: {itemId: role}}`: vai trò ghi gần nhất của mỗi món, cho
   tướng này trước, không có thì cho tướng bất kỳ, trong mọi ván chưa xóa. Admin lấy nó làm vai trò mặc định khi thêm món;
   món chưa ai ghi là `CORE`.

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react"
-import type { BuildRole, BuildRoles, BuildStep, Participant, Selection } from "@aov/community-contracts"
+import type { BuildRole, BuildRoles, BuildStep, ItemCategory, Participant, Selection } from "@aov/community-contracts"
 import { Camera, RotateCcw, TriangleAlert } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Checkbox } from "@aov/ui/components/checkbox"
@@ -23,6 +23,7 @@ import {
   type BuildRefusal,
   type ItemIndex,
 } from "../model/build"
+import { shopTabs, startTab } from "../model/item-shop"
 
 /**
  * The items a player built, in the order they were bought, each for the build itself or for protection; the six slots
@@ -33,6 +34,7 @@ export function BuildEditor({
   participant,
   index,
   roles,
+  categories,
   duration,
   nowGame,
   stamp,
@@ -45,6 +47,8 @@ export function BuildEditor({
   index: ItemIndex
   /** The role last recorded for each item, for this hero first: what an added item is bought for unless changed. */
   roles?: BuildRoles
+  /** The groups of the game's shop, which the catalogue is browsed by. */
+  categories?: ItemCategory[]
   /** How long the game lasted, when known. */
   duration?: number | null
   /** The game second the video is at, when a synced video plays beside the editor. */
@@ -63,6 +67,11 @@ export function BuildEditor({
   const seen = useMemo(
     () => seenItems(participant, duration, build.steps, index),
     [participant, duration, build.steps, index],
+  )
+  const tabs = useMemo(() => shopTabs(index, categories), [index, categories])
+  const shop = useMemo(
+    () => (tabs.length ? { tabs, start: startTab(tabs, build.steps, participant.lane, index) } : undefined),
+    [tabs, build.steps, participant.lane, index],
   )
   const [open, setOpen] = useState<OpenPart | null>(null)
   const stampId = useId()
@@ -189,6 +198,7 @@ export function BuildEditor({
         now={stampAt}
         heading={stampBox}
         inline={inline}
+        shop={shop}
         open={open}
         onOpen={setOpen}
         onClose={(part) => setOpen((current) => (current === part ? null : current))}

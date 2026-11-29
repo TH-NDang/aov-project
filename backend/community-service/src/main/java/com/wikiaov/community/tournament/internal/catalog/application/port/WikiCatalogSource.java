@@ -1,5 +1,6 @@
 package com.wikiaov.community.tournament.internal.catalog.application.port;
 
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.ItemCategory;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +18,11 @@ public interface WikiCatalogSource {
 
     /** One page of a reference list: {@code heroes}, {@code items}, {@code arcana}, {@code enchantments}, ... */
     ReferencePage references(String kind, ReferenceScope scope, int page);
+
+    /** The groups of the game's shop in the wiki's order, named in the locale; none where the wiki holds none. */
+    default List<ItemCategory> itemCategories(String locale) {
+        return List.of();
+    }
 
     record Market(
             String code,

@@ -778,6 +778,8 @@ public final class TournamentContent {
      * that an item has an effect its holder uses. {@code activation} is how an emblem works in a game, as the wiki
      * records it: {@code PASSIVE}, {@code ACTIVE} (a button the player presses, which a broadcast shows) or
      * {@code TALENT_UPGRADE} (it changes the spell and its picture), or {@code UNKNOWN}; absent for everything else.
+     * {@code shop} is where the game's shop lists an item, so a picker can browse items as the game shows them; absent
+     * for everything else and in the snapshot a published game keeps.
      */
     public record Reference(
             UUID id,
@@ -790,11 +792,17 @@ public final class TournamentContent {
             UUID revisionId,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<UUID> components,
             @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean active,
-            @JsonInclude(JsonInclude.Include.NON_NULL) String activation
+            @JsonInclude(JsonInclude.Include.NON_NULL) String activation,
+            @JsonInclude(JsonInclude.Include.NON_NULL) ShopPlace shop
     ) {
         public Reference {
             components = components == null ? List.of() : List.copyOf(components);
             active = Boolean.TRUE.equals(active);
+        }
+
+        public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
+                String branchCode, UUID revisionId, List<UUID> components, Boolean active, String activation) {
+            this(id, code, name, iconUrl, tier, color, branchCode, revisionId, components, active, activation, null);
         }
 
         public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
@@ -813,13 +821,39 @@ public final class TournamentContent {
         }
     }
 
+    /**
+     * Where the game's shop lists an item: its group ({@code category}, an item category code of the wiki such as
+     * {@code cong}), and its cell, a column and a row of that group, while the wiki knows it. {@code variant} names the
+     * set of the group the item belongs to where the group has more than one, as the support items of an element.
+     */
+    public record ShopPlace(
+            String category,
+            Integer row,
+            Integer column,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String variant
+    ) {
+    }
+
+    /** A group of the game's shop, in the catalog's language; {@code iconUrl} while the wiki has a picture of it. */
+    public record ItemCategory(
+            String code,
+            String name,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String iconUrl
+    ) {
+    }
+
+    /**
+     * {@code itemCategories} are the groups of the shop in the wiki's order, which a game's own snapshot does not
+     * keep.
+     */
     public record Catalog(
             List<Reference> heroes,
             List<Reference> items,
             List<Reference> arcana,
             List<Reference> enchantments,
             List<Reference> spells,
-            ResolvedContext resolvedContext
+            ResolvedContext resolvedContext,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ItemCategory> itemCategories
     ) {
         public Catalog {
             heroes = List.copyOf(heroes);
@@ -827,6 +861,12 @@ public final class TournamentContent {
             arcana = List.copyOf(arcana);
             enchantments = List.copyOf(enchantments);
             spells = List.copyOf(spells);
+            itemCategories = itemCategories == null ? List.of() : List.copyOf(itemCategories);
+        }
+
+        public Catalog(List<Reference> heroes, List<Reference> items, List<Reference> arcana,
+                List<Reference> enchantments, List<Reference> spells, ResolvedContext resolvedContext) {
+            this(heroes, items, arcana, enchantments, spells, resolvedContext, null);
         }
     }
 

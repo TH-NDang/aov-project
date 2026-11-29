@@ -7,6 +7,8 @@ import com.sun.net.httpserver.HttpServer;
 import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.catalog.infrastructure.WikiCatalogClient;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.ItemCategory;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.ShopPlace;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -53,7 +55,7 @@ class WikiCatalogTest {
         assertThat(result.resolvedContext().patchVariantId()).isEqualTo(LATEST);
         assertThat(result.resolvedContext().unknown()).isFalse();
         assertThat(result.heroes().getFirst().revisionId()).isEqualTo(REVISION);
-        assertThat(requested).filteredOn(value -> !value.contains("catalog-context") && !value.endsWith("/regions"))
+        assertThat(requested).filteredOn(value -> isList(value))
                 .allMatch(value -> value.contains("seasonId=" + SEASON) && value.contains("patchVariantId=" + LATEST));
         // Games record the form a player picked, so the hero list must name forms rather than holding heroes.
         assertThat(requested).filteredOn(value -> value.contains("/heroes?")).isNotEmpty()
@@ -76,7 +78,7 @@ class WikiCatalogTest {
         requested.clear();
         catalog.read("VN", "vi-VN", SEASON, FIRST, true);
         var lists = requested.stream()
-                .filter(value -> !value.contains("catalog-context") && !value.endsWith("/regions")).toList();
+                .filter(value -> isList(value)).toList();
         assertThat(lists).allMatch(value -> value.contains("includeUnscoped=true"));
         // Each list is read at the game's own patch first; only a list it holds nothing of goes on to a later one.
         assertThat(lists).filteredOn(value -> value.contains("patchVariantId=" + FIRST)).hasSize(5);
@@ -87,7 +89,7 @@ class WikiCatalogTest {
         var result = catalog.read("VN", "vi-VN", SEASON, LATEST_PATCH, false);
 
         assertThat(result.resolvedContext().patchVariantId()).isEqualTo(LATEST);
-        assertThat(requested).filteredOn(value -> !value.contains("catalog-context") && !value.endsWith("/regions"))
+        assertThat(requested).filteredOn(value -> isList(value))
                 .allMatch(value -> value.contains("patchVariantId=" + LATEST));
     }
 
@@ -156,10 +158,51 @@ class WikiCatalogTest {
                         .isEqualTo(TournamentErrorCode.TOURNAMENT_WIKI_UNAVAILABLE));
     }
 
+    @Test
+    void anItemSaysWhereTheShopListsItAndTheShopsGroupsComeInTheWikisOrder() {
+        var result = catalog.read("VN", "vi-VN", null, null, false);
+
+        assertThat(result.items().getFirst().shop()).isEqualTo(new ShopPlace("thu", 3, 2, null));
+        assertThat(result.itemCategories()).containsExactly(new ItemCategory("cong", "Công", null),
+                new ItemCategory("thu", "Thủ", "https://img.example/thu.png"));
+        assertThat(requested).filteredOn(value -> value.contains("/item-categories?"))
+                .singleElement().satisfies(value -> assertThat(value).contains("locale=vi-VN"));
+        // Only items have a place in the shop.
+        assertThat(result.heroes().getFirst().shop()).isNull();
+    }
+
+    @Test
+    void aSupportItemKeepsTheSetOfItsGroupAndAnItemWithoutACellKeepsItsGroup() {
+        assertThat(catalog.read("VN", "vi-VN", SEASON, FIRST, true).items())
+                .extracting(reference -> reference.shop())
+                .containsExactly(new ShopPlace("phu-tro", 0, 2, "fire"), new ShopPlace("cong", null, null, null));
+    }
+
+    /** A request for a reference list, which names the patch the game was played in. */
+    private static boolean isList(String value) {
+        return !value.contains("catalog-context") && !value.endsWith("/regions") && !value.contains("item-categories");
+    }
+
     private static String items() {
-        return "{\"items\":[{\"id\":\"" + ITEM + "\",\"code\":\"item\",\"content\":{\"tier\":3,\"components\":["
+        return "{\"items\":[{\"id\":\"" + ITEM + "\",\"code\":\"item\",\"content\":{\"tier\":3,"
+                + "\"categoryCode\":\"thu\",\"shopPositions\":[{\"categoryCode\":\"cong\",\"row\":9,\"column\":1},"
+                + "{\"categoryCode\":\"thu\",\"row\":3,\"column\":2,\"variant\":null}],\"components\":["
                 + "{\"itemId\":\"" + PART + "\",\"quantity\":1},{\"itemId\":\"" + OTHER_PART
                 + "\",\"quantity\":2}]}}],\"totalElements\":1}";
+    }
+
+    /** The items of the first patch: a support item of one element, and an item the shop has no cell for yet. */
+    private static String firstPatchItems() {
+        return "{\"items\":[{\"id\":\"" + ITEM + "\",\"code\":\"liet-hoa\",\"content\":{\"tier\":3,"
+                + "\"categoryCode\":\"phu-tro\",\"shopPositions\":[{\"categoryCode\":\"phu-tro\",\"row\":0,"
+                + "\"column\":2,\"variant\":\"fire\"}]}},{\"id\":\"" + PART + "\",\"code\":\"new\",\"content\":{"
+                + "\"tier\":3,\"categoryCode\":\"cong\",\"shopPositions\":[]}}],\"totalElements\":2}";
+    }
+
+    private static String categories() {
+        return "[{\"code\":\"cong\",\"displayOrder\":0,\"translations\":[{\"locale\":\"vi-VN\",\"name\":\"Công\"}],"
+                + "\"icon\":null},{\"code\":\"thu\",\"displayOrder\":2,\"translations\":[{\"locale\":\"vi-VN\","
+                + "\"name\":\"Thủ\"}],\"icon\":{\"currentVersion\":{\"url\":\"https://img.example/thu.png\"}}}]";
     }
 
     private static String body(String path, String query) {
@@ -174,8 +217,11 @@ class WikiCatalogTest {
                     + "\",\"code\":\"hero\",\"name\":\"Hero\",\"revisionId\":\"" + REVISION
                     + "\"}],\"page\":0,\"size\":100,\"totalElements\":1}}";
         }
+        if (path.endsWith("item-categories")) {
+            return categories();
+        }
         if (path.endsWith("items")) {
-            return items();
+            return query != null && query.contains("patchVariantId=" + FIRST) ? firstPatchItems() : items();
         }
         // Emblems are recorded at the latest patch of the season alone.
         if (path.endsWith("enchantments") && query != null && query.contains("patchVariantId=" + LATEST)) {
