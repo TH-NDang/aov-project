@@ -207,12 +207,15 @@ async function teamAction(team: string, label: string) {
 }
 
 test("a part of a whole team is marked at the second the video shows it, and the undo takes every mark back", async () => {
-  const kept = await tool({ content: seated("BLUE", 0, { spellObservedAtSeconds: 12 }) })
-  const marks = (side: number) => kept.content().sides[side]!.participants.map((entry) => entry.spellObservedAtSeconds)
-  await teamAction("AZU", "Mốc phụ trợ cả đội")
+  const kept = await tool({
+    content: seated("BLUE", 0, { enchantments: { status: "UNKNOWN", entries: [], observedAtSeconds: 12 } }),
+  })
+  const marks = (side: number) =>
+    kept.content().sides[side]!.participants.map((entry) => entry.enchantments.observedAtSeconds)
+  await teamAction("AZU", "Mốc phù hiệu cả đội")
   assert.deepEqual(marks(0), [440, 440, 440, 440, 440], "the mark is the game second at the player position")
   assert.deepEqual(marks(1), Array(5).fill(undefined), "the other team is untouched")
-  assert.equal(kept.changes.at(-1)?.text, "Đã đặt mốc phụ trợ của cả đội AZU lúc 7:20")
+  assert.equal(kept.changes.at(-1)?.text, "Đã đặt mốc phù hiệu của cả đội AZU lúc 7:20")
   await act(async () => kept.undo())
   assert.deepEqual(marks(0), [12, undefined, undefined, undefined, undefined])
 })

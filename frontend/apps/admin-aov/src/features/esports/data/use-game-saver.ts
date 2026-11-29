@@ -44,15 +44,24 @@ export type GameSaver = {
 const GAMES = { queryKey: tournamentKeys.kind("games") }
 
 /**
+ * A cached list of games with a written game in place of its older copy. Other views are kept under "games" too, such
+ * as the roles of items or the patch of each game; they are no list of games and are left as they are.
+ */
+export function withSavedGame<T>(rows: T, saved: DocumentView<GameContent>): T {
+  if (!Array.isArray(rows)) return rows
+  const isGame = (row: unknown): row is DocumentView<GameContent> =>
+    typeof row === "object" && row !== null && "content" in row && (row as { id?: unknown }).id === saved.id
+  return rows.some(isGame) ? (rows.map((row: unknown) => (isGame(row) ? saved : row)) as T) : rows
+}
+
+/**
  * Puts a written game into every list of games. A list read that was under way left the service before the write, so
  * it would bring the older copy back: it is cancelled, and read again after.
  */
 async function showSaved(client: QueryClient, saved: DocumentView<GameContent>) {
   const reading = client.isFetching(GAMES) > 0
   if (reading) await client.cancelQueries(GAMES)
-  client.setQueriesData<DocumentView<GameContent>[]>(GAMES, (rows) =>
-    rows?.map((row) => (row.id === saved.id ? saved : row)),
-  )
+  client.setQueriesData<unknown>(GAMES, (rows: unknown) => withSavedGame(rows, saved))
   if (reading) void client.invalidateQueries(GAMES)
 }
 

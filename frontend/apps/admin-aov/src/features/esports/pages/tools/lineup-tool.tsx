@@ -172,7 +172,7 @@ function teamActions(desk: GameDesk, side: Side): TeamAction[] {
     if (done) void desk.record(done)
     else desk.say(`Không còn tuyển thủ nào của ${team.shortName} để ghi.`)
   }
-  const mark = (part: "spell" | "enchantments" | "arcana"): TeamAction => ({
+  const mark = (part: "enchantments" | "arcana"): TeamAction => ({
     label: `Mốc ${MARK_LABELS[part]} cả đội`,
     title: `Video hiện ${MARK_LABELS[part]} của cả đội ở giây này`,
     group: "mark",
@@ -208,7 +208,8 @@ function teamActions(desk: GameDesk, side: Side): TeamAction[] {
         ]
       : []
   return [
-    ...(videoId === null ? [] : (["spell", "enchantments", "arcana"] as const).map(mark)),
+    // A spell is seen all game long, so it takes no second of the video.
+    ...(videoId === null ? [] : (["enchantments", "arcana"] as const).map(mark)),
     hide("enchantments"),
     hide("arcana"),
     ...(previous

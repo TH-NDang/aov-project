@@ -180,6 +180,22 @@ patch mới nhất của Wiki.
   khi ghi ván đọc theo patch đã suy ra. Bảng "Kiểm tra dữ liệu" báo các ván không thuộc phạm vi nào khi giải đã có
   dòng phiên bản.
 
+### Danh sách mượn từ mốc sau cùng mùa (29/11/2026)
+
+Người dùng báo ngày 29/11/2026: ghi ván ĐTDV Mùa Đông 2026 (patch 2026-08-26, mùa S3 2026) không thấy phù hiệu và
+ngọc để chọn. Wiki chỉ có phù hiệu và ngọc của S3 2026 ở mốc quan sát `s3-2026-observed`, xếp sau patch cuối của
+mùa, nên catalog của các patch trước nó không có hai danh sách này.
+
+- **Quy tắc:** catalog của ván đọc từng danh sách (tướng, trang bị, ngọc, phù hiệu, phụ trợ) ở patch của ván như
+  trước. Danh sách nào rỗng thì đọc ở các patch sau của cùng mùa, gần nhất trước, và lấy danh sách đầu tiên có mục.
+  Không mượn sang mùa khác; mùa không có patch nào chứa danh sách đó thì danh sách vẫn rỗng.
+- **Ghi nhận:** `resolvedContext.borrowed` liệt kê các danh sách đã mượn: `{kind, patchVariantId, patchCode,
+  patchTitle}`. Danh sách không mượn thì không có mục; trường vắng khi không mượn gì.
+- **Kiểm tra khi công bố:** dùng cùng catalog nên mục chọn từ danh sách mượn hợp lệ; bản công bố giữ
+  `resolvedContext` kèm `borrowed`.
+- **Admin:** phần Phù hiệu và Ngọc ghi một dòng ngắn khi danh sách là danh sách mượn (tên mốc), hoặc khi Wiki chưa có
+  danh sách đó cho patch và các mốc sau trong mùa.
+
 ### Bảng đấu, mẫu nhánh, đội hình ghi cả đội và lịch sử kế hoạch (24/11/2026)
 
 Người dùng yêu cầu ngày 24/11/2026: Admin thao tác giải đấu nhanh hơn, thiếu thao tác thì bổ sung. Phần này ghi các

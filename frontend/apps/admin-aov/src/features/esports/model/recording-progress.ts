@@ -105,7 +105,6 @@ export function recordingProgress(entry: DocumentView<GameContent>): RecordingPr
   const heroes = participants.filter((participant) => present(participant.hero)).length
   const players = participants.filter((participant) => participant.playerId).length
   const spells = participants.filter((participant) => present(participant.spell)).length
-  const spellTimes = participants.filter((participant) => participant.spellObservedAtSeconds != null).length
   const kills = events.filter((event) => event.kind === "KILL").length
   const objectives = events.filter((event) => event.kind === "OBJECTIVE").length
   const turns = draft.turns.length
@@ -168,7 +167,7 @@ export function recordingProgress(entry: DocumentView<GameContent>): RecordingPr
     {
       id: "spells",
       label: "Phụ trợ",
-      detail: `${spells}/${SEATS}${spellTimes ? `, ${spellTimes} có mốc` : ""}`,
+      detail: `${spells}/${SEATS}`,
       status: status(spells, SEATS),
       required: true,
       target: "loadout",

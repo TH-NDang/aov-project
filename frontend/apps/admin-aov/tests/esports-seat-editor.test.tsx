@@ -80,10 +80,13 @@ test("a press on a spell records it, says so and can be taken back", async () =>
   assert.equal(top(kept).spell?.name, "Tốc biến")
 })
 
-test("the first spell of a player takes the second the video is at as the second it was seen", async () => {
-  const kept = await editor({ content: withTop({ spell: null }) })
+test("a spell takes no second of the video, and a pick drops the one an older version wrote", async () => {
+  const kept = await editor({ content: withTop({ spell: null, spellObservedAtSeconds: 64 }) })
+  assert.equal(document.querySelector('[aria-label^="Lấy ▸"]'), null, "no second is offered for a spell")
   await click(button("Trừng trị"))
-  assert.equal(top(kept).spellObservedAtSeconds, 440)
+  assert.equal(top(kept).spell?.name, "Trừng trị")
+  assert.equal(top(kept).spellObservedAtSeconds, null)
+  assert.equal(said(kept), "Đã ghi phụ trợ của AZU Top: Trừng trị")
 })
 
 test("a press on the recorded spell takes it off", async () => {

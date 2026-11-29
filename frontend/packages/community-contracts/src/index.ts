@@ -442,6 +442,15 @@ export type ResolvedContext = {
   patchTitle?: string | null
   unknown: boolean
   includeUnscoped: boolean
+  /** Lists the patch holds nothing of, read from a later patch of the same season instead. */
+  borrowed?: BorrowedList[]
+}
+/** A reference list of a catalog read from another patch than the game's, because the game's patch holds none. */
+export type BorrowedList = {
+  kind: "heroes" | "items" | "arcana" | "enchantments" | "spells"
+  patchVariantId: string
+  patchCode?: string | null
+  patchTitle?: string | null
 }
 export type Catalog = {
   heroes: Reference[]

@@ -15,6 +15,7 @@ import {
   pickEnchantment,
 } from "../../model/loadout"
 import {
+  CatalogSource,
   HiddenToggle,
   LoadoutStatus,
   NoteField,
@@ -127,6 +128,7 @@ export function EnchantmentEditor({
           )}
         </span>
       </header>
+      {!hidden && <CatalogSource catalog={catalog} kind="enchantments" what="phù hiệu" />}
       {hidden ? (
         <p className="text-sm text-muted-foreground">
           Video không hiện phù hiệu của tuyển thủ này; không xem đây là chưa dùng phù hiệu.

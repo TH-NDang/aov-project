@@ -95,7 +95,8 @@ hiện đủ:
 
 - `Participant.spellObservedAtSeconds`, `arcana.observedAtSeconds`, `enchantments.observedAtSeconds`: giây trên đồng hồ
   trận lúc nguồn hiển thị thông tin đó (tùy chọn, từ 0 tới thời lượng ván khi đã biết). Quan sát trước 0:00 (màn cấm
-  chọn, màn tải trận) ghi là 0.
+  chọn, màn tải trận) ghi là 0. Từ 29/11/2026 Admin không ghi giây cho phụ trợ nữa (phụ trợ hiện suốt ván) và bỏ giây
+  cũ khi chọn lại phụ trợ; trường vẫn được nhận.
 - Trạng thái quan sát có thêm `PARTIAL` (hiện một phần): được lưu danh sách chưa đầy đủ; một dòng ngọc có thể chỉ có
   màu và số lượng khi video chỉ hiện chỉ số, phù hiệu không cần đủ 3 chính + 2 phụ. Các ràng buộc cấu trúc (không
   trùng, tối đa 10 viên mỗi màu, tối đa 30 viên, đúng nhánh) vẫn áp dụng. `KNOWN` vẫn bắt buộc đầy đủ khi xuất bản;

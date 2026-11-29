@@ -8,11 +8,13 @@ import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCa
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.ReferenceScope;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.Season;
 import com.wikiaov.community.tournament.internal.domain.CatalogLocales;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.BorrowedList;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ResolvedContext;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,8 +22,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
- * The wiki references a game records, for one market, locale and patch. Answers are cached for a minute; the source
- * is reached through {@link WikiCatalogSource}.
+ * The wiki references a game records, for one market, locale and patch. A list the patch holds nothing of, such as the
+ * emblems of a season whose data was only recorded at a later patch, is read from the next patch of the same season that
+ * holds it, and the context names it. Answers are cached for a minute; the source is reached through
+ * {@link WikiCatalogSource}.
  */
 @Service
 public class WikiCatalog {
@@ -40,6 +44,13 @@ public class WikiCatalog {
         ReferenceScope scope() {
             return new ReferenceScope(region, locale, season, patch, unscoped);
         }
+    }
+
+    /** The context of a catalog, and the patches of its season after its own, nearest first. */
+    private record Resolution(
+            ResolvedContext context,
+            List<Patch> later
+    ) {
     }
 
     private record Cached(
@@ -76,11 +87,17 @@ public class WikiCatalog {
                 return remember(key, new Catalog(List.of(), List.of(), List.of(), List.of(), List.of(), unknown));
             }
 
-            var context = context(key);
+            var resolution = context(key);
+            var context = resolution.context();
             var resolved = new Key(region, locale, context.seasonId(), context.patchVariantId(), includeUnscoped);
-            return remember(key, new Catalog(references("heroes", resolved), references("items", resolved),
-                    references("arcana", resolved), references("enchantments", resolved),
-                    references("spells", resolved), context));
+            var borrowed = new ArrayList<BorrowedList>();
+            var heroes = references("heroes", resolved, resolution.later(), borrowed);
+            var items = references("items", resolved, resolution.later(), borrowed);
+            var arcana = references("arcana", resolved, resolution.later(), borrowed);
+            var enchantments = references("enchantments", resolved, resolution.later(), borrowed);
+            var spells = references("spells", resolved, resolution.later(), borrowed);
+            return remember(key, new Catalog(heroes, items, arcana, enchantments, spells,
+                    context.withBorrowed(borrowed)));
         } catch (WikiCatalogSource.Unavailable unavailable) {
             throw new ApiException(TournamentErrorCode.TOURNAMENT_WIKI_UNAVAILABLE,
                     "The published wiki catalog is unavailable. Retry before publishing.", unavailable);
@@ -105,7 +122,7 @@ public class WikiCatalog {
      * The season and patch the game names; with a season only, its latest patch. The patch may be named by the
      * market's release or by the Wiki patch, as a stage's patch line names it; either resolves to the release.
      */
-    private ResolvedContext context(Key key) {
+    private Resolution context(Key key) {
         var data = source.context(key.region(), key.locale());
         Season selectedSeason = null;
         Patch selectedPatch = null;
@@ -129,14 +146,38 @@ public class WikiCatalog {
         }
 
         if (selectedPatch == null) {
-            return new ResolvedContext(key.region(), key.locale(), data.currentRulesetId(), null, null, null, null,
-                    null, true, key.unscoped());
+            return new Resolution(new ResolvedContext(key.region(), key.locale(), data.currentRulesetId(), null, null,
+                    null, null, null, true, key.unscoped()), List.of());
         }
-        return new ResolvedContext(key.region(), key.locale(),
+        long ordinal = selectedPatch.ordinal();
+        var later = selectedSeason.patches().stream()
+                .filter(patch -> patch.id() != null && patch.ordinal() > ordinal)
+                .sorted(Comparator.comparingLong(Patch::ordinal))
+                .toList();
+        return new Resolution(new ResolvedContext(key.region(), key.locale(),
                 selectedPatch.rulesetId() != null ? selectedPatch.rulesetId() : data.currentRulesetId(),
                 selectedSeason.id(),
                 selectedSeason.name(), selectedPatch.id(), selectedPatch.code(), selectedPatch.title(), false,
-                key.unscoped());
+                key.unscoped()), later);
+    }
+
+    /**
+     * A reference list of the patch; when the patch holds nothing of it, the list of the nearest later patch of the
+     * season that does, which is then named in {@code borrowed}.
+     */
+    private List<Reference> references(String kind, Key key, List<Patch> later, List<BorrowedList> borrowed) {
+        var own = references(kind, key);
+        if (!own.isEmpty()) {
+            return own;
+        }
+        for (var patch : later) {
+            var other = references(kind, new Key(key.region(), key.locale(), key.season(), patch.id(), key.unscoped()));
+            if (!other.isEmpty()) {
+                borrowed.add(new BorrowedList(kind, patch.id(), patch.code(), patch.title()));
+                return other;
+            }
+        }
+        return own;
     }
 
     private List<Reference> references(String kind, Key key) {

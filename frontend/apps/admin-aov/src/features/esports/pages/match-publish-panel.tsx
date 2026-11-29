@@ -10,6 +10,7 @@ import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tourna
 import { gameFieldWords } from "@/features/tournaments/model/game-field-words"
 import type { TeamView } from "../model/game-view"
 import { publishGames, type PublishResult } from "../data/match-publishing"
+import { withSavedGame } from "../data/use-game-saver"
 import { commonGaps, publishRows, type PublishRow } from "../model/match-publishing"
 import type { ProgressStep } from "../model/recording-progress"
 import { STATE_LABELS } from "../components/game/progress-badge"
@@ -58,8 +59,8 @@ export function MatchPublishPanel({
       return publishGames(tournamentApi, latest, (result) => {
         setResults((current) => ({ ...current, [result.number]: result }))
         if (result.ok)
-          client.setQueriesData<DocumentView<GameContent>[]>({ queryKey: tournamentKeys.kind("games") }, (cached) =>
-            cached?.map((row) => (row.id === result.entry.id ? result.entry : row)),
+          client.setQueriesData<unknown>({ queryKey: tournamentKeys.kind("games") }, (cached: unknown) =>
+            withSavedGame(cached, result.entry),
           )
       })
     },

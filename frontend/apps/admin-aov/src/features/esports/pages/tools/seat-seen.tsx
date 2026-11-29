@@ -18,12 +18,14 @@ export type UpdateSeat = (
   text?: string,
 ) => Promise<boolean> | undefined
 
-type SeenPart = Exclude<LoadoutPart, "equipment">
+type SeenPart = Exclude<LoadoutPart, "equipment" | "spell">
 
-const seenSecond = (participant: Participant, part: SeenPart) =>
-  (part === "spell" ? participant.spellObservedAtSeconds : participant[part].observedAtSeconds) ?? null
+const seenSecond = (participant: Participant, part: SeenPart) => participant[part].observedAtSeconds ?? null
 
-/** When the video showed the part on screen: the way there, and the second on screen taken for it. */
+/**
+ * When the video showed the part on screen: the way there, and the second on screen taken for it. A spell stands on the
+ * screen all game long, and items keep their own seconds, so neither takes one here.
+ */
 export function Seen({
   desk,
   participant,
@@ -36,7 +38,7 @@ export function Seen({
   onUpdate: UpdateSeat
 }) {
   const now = usePlayheadValue(desk.playhead, Math.floor)
-  if (part === "equipment") return null
+  if (part === "equipment" || part === "spell") return null
   const { chapter } = desk
   const second = seenSecond(participant, part)
   const what = MARK_LABELS[part]

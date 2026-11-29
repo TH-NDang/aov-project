@@ -81,7 +81,7 @@ test("a second seen before the game has its 0:00 is told, with no way to go to i
         ? {
             ...side,
             participants: side.participants.map((value, lane) =>
-              lane === 0 ? { ...value, spellObservedAtSeconds: 0 } : value,
+              lane === 0 ? { ...value, arcana: { ...value.arcana, observedAtSeconds: 0 } } : value,
             ),
           }
         : side,
@@ -90,7 +90,7 @@ test("a second seen before the game has its 0:00 is told, with no way to go to i
   const desk = deskOf({ content: seen })
   await render(
     <desk.kept.Host>
-      {(current) => <LineupTool desk={current} target={{ seat: "BLUE:TOP", part: "spell" }} />}
+      {(current) => <LineupTool desk={current} target={{ seat: "BLUE:TOP", part: "arcana" }} />}
     </desk.kept.Host>,
   )
   assert.match(document.querySelector(".esp-seen")?.textContent ?? "", /thấy lúc0:00/)

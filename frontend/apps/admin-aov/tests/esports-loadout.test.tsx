@@ -222,7 +222,7 @@ const participant = (lane: Participant["lane"], overrides: Partial<Participant> 
   ...overrides,
 })
 /** The editors of the emblems and the arcana of one player; `latest` is what they wrote. */
-async function loadoutOf(start: Participant, all = true) {
+async function loadoutOf(start: Participant, all = true, shown: Catalog = catalog) {
   const { ArcanaEditor } = await import("../src/features/esports/components/game/arcana-editor")
   const { EnchantmentEditor } = await import("../src/features/esports/components/game/enchantment-editor")
   const kept = { latest: start }
@@ -237,14 +237,14 @@ async function loadoutOf(start: Participant, all = true) {
       <>
         <EnchantmentEditor
           value={value.enchantments}
-          catalog={catalog}
+          catalog={shown}
           allSlots={allSlots}
           onAllSlots={setAllSlots}
           onChange={(change) => update((entry) => ({ ...entry, enchantments: change(entry.enchantments) }))}
         />
         <ArcanaEditor
           value={value.arcana}
-          catalog={catalog}
+          catalog={shown}
           onChange={(change) => update((entry) => ({ ...entry, arcana: change(entry.arcana) }))}
         />
       </>
@@ -456,6 +456,43 @@ test("the main emblem of tier III is one press among the twelve, and all five sl
       [...document.querySelectorAll("button")].find((entry) => entry.textContent === "Đủ năm ô")!.click(),
     )
     assert.equal(document.querySelectorAll('[aria-label="Phù hiệu đã ghi"] li').length, 5)
+  })
+})
+
+test("a list the game's patch lacks names the later patch it was read from, and one no patch holds says so", async () => {
+  const context = {
+    region: "VN",
+    locale: "vi-VN",
+    seasonName: "S3 2026",
+    patchCode: "2026-08-26",
+    unknown: false,
+    includeUnscoped: true,
+  }
+  await withDom(async ({ document, render }) => {
+    const borrowed: Catalog = {
+      ...catalog,
+      arcana: [],
+      resolvedContext: {
+        ...context,
+        borrowed: [{ kind: "enchantments", patchVariantId: "observed", patchCode: "s3-2026-observed" }],
+      },
+    }
+    const { Host } = await loadoutOf(participant("MID"), false, borrowed)
+    await render(<Host />)
+    const note = (part: string) =>
+      document.querySelector(`[data-part="${part}"] [role="note"]`)?.textContent?.replace(/\s+/g, " ")
+    assert.equal(
+      note("enchantments"),
+      "Danh sách theo mốc s3-2026-observed cùng mùa (patch 2026-08-26 chưa có phù hiệu trên Wiki).",
+    )
+    assert.ok(document.querySelector('[data-enchantment="light-3"]'), "the borrowed emblems are offered")
+    assert.equal(note("arcana"), "Wiki chưa có ngọc cho patch 2026-08-26 hay mốc nào sau nó trong mùa S3 2026.")
+  })
+  await withDom(async ({ document, render }) => {
+    const own: Catalog = { ...catalog, resolvedContext: context }
+    const { Host } = await loadoutOf(participant("MID"), false, own)
+    await render(<Host />)
+    assert.equal(document.querySelector('[role="note"]'), null, "a catalog of the game's own patch needs no word")
   })
 })
 
