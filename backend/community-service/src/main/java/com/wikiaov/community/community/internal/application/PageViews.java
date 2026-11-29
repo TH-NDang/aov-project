@@ -226,6 +226,31 @@ public final class PageViews {
     ) {
     }
 
+    /**
+     * Follows of a competition, team, player or person that has no page: whether the reader follows it (null when
+     * nobody is signed in) and how many accounts do.
+     */
+    public record FollowState(
+            @Nullable Boolean following,
+            long followers
+    ) {
+    }
+
+    /**
+     * One of the reader's follows without a page: its {@code kind} as its address names it (competitions, teams,
+     * players, people), its name and picture, null once it is no longer on show, and the code of a person's published
+     * page.
+     */
+    public record FollowedEntity(
+            String kind,
+            UUID id,
+            @Nullable String name,
+            @Nullable String imageUrl,
+            @Nullable String code,
+            Instant followedAt
+    ) {
+    }
+
     /** The answer to following or unfollowing a member. */
     public record Following(
             boolean following,

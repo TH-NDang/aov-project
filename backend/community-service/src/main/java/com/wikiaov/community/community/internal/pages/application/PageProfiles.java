@@ -6,6 +6,7 @@ import com.wikiaov.community.community.internal.application.PageViews.PageCard;
 import com.wikiaov.community.community.internal.application.PageViews.Profile;
 import com.wikiaov.community.community.internal.application.PageViews.TeamAffiliation;
 import com.wikiaov.community.community.internal.application.PageViews.TeamBadge;
+import com.wikiaov.community.community.internal.domain.FollowKind;
 import com.wikiaov.community.community.internal.domain.PageAuditAction;
 import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.domain.PageContent.Kind;
@@ -16,6 +17,7 @@ import com.wikiaov.community.community.internal.membership.persistence.PageMembe
 import com.wikiaov.community.community.internal.pages.persistence.PageAuditRepository;
 import com.wikiaov.community.community.internal.pages.persistence.PageRecord;
 import com.wikiaov.community.community.internal.pages.persistence.PageRepository;
+import com.wikiaov.community.community.internal.social.persistence.EntityFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PageFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PageLiveRepository;
 import com.wikiaov.community.platform.CommunityActor;
@@ -79,12 +81,14 @@ public class PageProfiles {
     private final PageRosterProfiles rosters;
     private final PageLiveRepository lives;
     private final PageLinks links;
+    private final EntityFollowRepository entityFollows;
 
     public PageProfiles(PageRepository pages, PageAccess access, PageMemberRepository members,
             PageFollowRepository follows, CompetitionIdentities identities,
             CompetitionAssets assets, PageAuditRepository audits,
             List<CompetitionReferences> references, PageRosterProfiles rosters, PageLiveRepository lives,
-            PageLinks links) {
+            PageLinks links, EntityFollowRepository entityFollows) {
+        this.entityFollows = entityFollows;
         this.pages = pages;
         this.access = access;
         this.members = members;
@@ -318,8 +322,29 @@ public class PageProfiles {
         row.setPublishedAt(Instant.now());
         row.setUpdatedAt(Instant.now());
         pages.flush();
+        moveFollows(row.getKind(), row.getEntityId(), id);
         access.audit(id, CommunityActor.require(), PageAuditAction.PAGE_PUBLISHED);
         return view(row, true);
+    }
+
+    /**
+     * Readers who followed the team, player or person before it had a page now follow the page (spec 04, follows); a
+     * person is followed by the id of their page itself.
+     */
+    private void moveFollows(Kind kind, @Nullable UUID entityId, UUID pageId) {
+        var followed = switch (kind) {
+            case TEAM -> entityId == null ? null : FollowKind.TEAM;
+            case PLAYER -> entityId == null ? null : FollowKind.PLAYER;
+            case PERSON -> FollowKind.PERSON;
+            default -> null;
+        };
+        if (followed == null) {
+            return;
+        }
+
+        var target = followed == FollowKind.PERSON ? pageId : entityId;
+        entityFollows.copyToPage(followed.name(), target, pageId);
+        entityFollows.deleteAllOf(followed, target);
     }
 
     /** Takes the page out of public view; its draft, history and representatives stay. */

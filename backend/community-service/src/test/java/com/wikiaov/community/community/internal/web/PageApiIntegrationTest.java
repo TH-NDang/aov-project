@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.wikiaov.community.community.internal.domain.MemberProfileKey;
 import com.wikiaov.community.testsupport.ApiCalls;
 import com.wikiaov.community.testsupport.CommunityApplicationTest;
+import com.wikiaov.community.testsupport.CompetitionFixture;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -795,6 +796,57 @@ class PageApiIntegrationTest {
         assertThat(chosen.path("id").isNull()).isFalse();
         assertThat(send(get(ROOT + "/me/member"), reader, false, null).path("hidden").asBoolean()).isTrue();
         mvc.perform(get(ROOT + "/me/member")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void readersFollowAPublishedCompetitionAndFindItAmongTheirFollows() throws Exception {
+        var competition = CompetitionFixture.published(new ApiCalls(mvc, json));
+        String reader = "competition-fan-" + UUID.randomUUID();
+        String follow = ROOT + "/me/follows/competitions/" + competition.id();
+
+        var followed = send(post(follow), reader, false, Map.of("following", true));
+
+        assertThat(followed.path("following").asBoolean()).isTrue();
+        assertThat(followed.path("followers").asLong()).isEqualTo(1);
+        mvc.perform(get(ROOT + "/follows/competitions/" + competition.id())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.followers").value(1)).andExpect(jsonPath("$.following").isEmpty());
+        mvc.perform(as(get(ROOT + "/me/follows/entities"), reader, false))
+                .andExpect(jsonPath("$.items[0].kind").value("competitions"))
+                .andExpect(jsonPath("$.items[0].id").value(competition.id()))
+                .andExpect(jsonPath("$.items[0].name").value("Cup"));
+        assertThat(send(post(follow), reader, false, Map.of("following", false)).path("followers").asLong())
+                .isZero();
+    }
+
+    @Test
+    void onlyWhatIsOnShowCanBeFollowed() throws Exception {
+        var draft = CompetitionFixture.draft(new ApiCalls(mvc, json));
+
+        mvc.perform(as(post(ROOT + "/me/follows/competitions/" + draft.id()), "fan", false)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"following\":true}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(as(post(ROOT + "/me/follows/teams/" + UUID.randomUUID()), "fan", false)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"following\":true}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(ROOT + "/follows/leagues/" + UUID.randomUUID())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void followersOfATeamWithoutAPageFollowThePageOnceItIsPublished() throws Exception {
+        String code = "followed-" + UUID.randomUUID().toString().substring(0, 8);
+        var team = send(post(ROOT + "/admin/pages"), "editor", true, Map.of("kind", "TEAM", "code", code,
+                "content", Map.of("name", "Followed team", "sources",
+                        List.of(Map.of("label", "Source", "url", "https://example.com")))));
+        String pageId = team.path("id").asText();
+        String teamId = team.path("entityId").asText();
+        send(post(ROOT + "/me/follows/teams/" + teamId), "early-fan", false, Map.of("following", true));
+
+        send(post(ROOT + "/admin/pages/" + pageId + "/publish"), "editor", true, Map.of("version", 0));
+
+        mvc.perform(get(ROOT + "/pages/" + pageId)).andExpect(jsonPath("$.followers").value(1));
+        mvc.perform(as(get(ROOT + "/me/pages/" + pageId), "early-fan", false))
+                .andExpect(jsonPath("$.following").value(true));
+        mvc.perform(get(ROOT + "/follows/teams/" + teamId)).andExpect(jsonPath("$.followers").value(0));
     }
 
     @Test
