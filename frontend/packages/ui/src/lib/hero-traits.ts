@@ -7,6 +7,8 @@ export type HeroTraitCode =
   | "PERCENT_HP_DAMAGE"
   | "MISSING_HP_DAMAGE"
   | "ARMOR_SHRED"
+  | "BURST"
+  | "SUSTAINED_DAMAGE"
   | "DASH"
   | "WALL_CROSS"
   | "UNTARGETABLE"
@@ -26,8 +28,17 @@ export type HeroTraitCode =
   | "ALLY_SHIELD"
   | "ALLY_BUFF"
   | "VISION"
+  | "NO_MANA"
+  | "FAST_ULTIMATE"
+  | "COOLDOWN_RESET"
+  | "POKE"
+  | "HIT_AND_RUN"
+  | "ENGAGE"
+  | "KITE"
+  | "SUMMON"
+  | "FORM_SHIFT"
 
-export type HeroTraitGroup = "DAMAGE" | "MOBILITY" | "SURVIVAL" | "CONTROL" | "TEAM"
+export type HeroTraitGroup = "DAMAGE" | "MOBILITY" | "SURVIVAL" | "CONTROL" | "TEAM" | "TEMPO" | "PLAYSTYLE"
 
 export const HERO_TRAIT_GROUPS: readonly { key: HeroTraitGroup; vi: string; en: string }[] = [
   { key: "DAMAGE", vi: "Sát thương", en: "Damage" },
@@ -35,6 +46,8 @@ export const HERO_TRAIT_GROUPS: readonly { key: HeroTraitGroup; vi: string; en: 
   { key: "SURVIVAL", vi: "Sống sót", en: "Survival" },
   { key: "CONTROL", vi: "Khống chế", en: "Crowd control" },
   { key: "TEAM", vi: "Đồng đội", en: "Team" },
+  { key: "TEMPO", vi: "Nhịp chiêu", en: "Tempo" },
+  { key: "PLAYSTYLE", vi: "Lối chơi", en: "Playstyle" },
 ]
 
 export interface HeroTraitInfo {
@@ -81,6 +94,24 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     en: "Lowers the target's armor",
     shortVi: "Giảm giáp",
     shortEn: "Armor shred",
+  },
+  {
+    code: "BURST",
+    group: "DAMAGE",
+    vi: "Dồn sát thương trong chớp mắt",
+    en: "Burst damage",
+    manual: true,
+    shortVi: "Dồn sát thương",
+    shortEn: "Burst",
+  },
+  {
+    code: "SUSTAINED_DAMAGE",
+    group: "DAMAGE",
+    vi: "Sát thương duy trì trong giao tranh dài",
+    en: "Sustained damage in long fights",
+    manual: true,
+    shortVi: "Sát thương duy trì",
+    shortEn: "Sustained damage",
   },
   { code: "DASH", group: "MOBILITY", vi: "Có kỹ năng lướt", en: "Has a dash", shortVi: "Lướt", shortEn: "Dash" },
   {
@@ -208,6 +239,82 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     en: "Reveals vision",
     shortVi: "Soi tầm nhìn",
     shortEn: "Vision",
+  },
+  {
+    // A trait of the whole kit: no ability costs mana, whatever else it spends.
+    code: "NO_MANA",
+    group: "TEMPO",
+    vi: "Không tốn năng lượng",
+    en: "Costs no mana",
+    shortVi: "Không tốn năng lượng",
+    shortEn: "No mana",
+  },
+  {
+    code: "FAST_ULTIMATE",
+    group: "TEMPO",
+    vi: "Chiêu cuối hồi nhanh",
+    en: "Short ultimate cooldown",
+    shortVi: "Chiêu cuối hồi nhanh",
+    shortEn: "Fast ultimate",
+  },
+  {
+    code: "COOLDOWN_RESET",
+    group: "TEMPO",
+    vi: "Làm mới chiêu khi hạ gục",
+    en: "Resets cooldowns on takedowns",
+    shortVi: "Làm mới chiêu",
+    shortEn: "Cooldown reset",
+  },
+  {
+    code: "POKE",
+    group: "PLAYSTYLE",
+    vi: "Cấu rỉa từ xa",
+    en: "Pokes from range",
+    manual: true,
+    shortVi: "Cấu rỉa",
+    shortEn: "Poke",
+  },
+  {
+    code: "HIT_AND_RUN",
+    group: "PLAYSTYLE",
+    vi: "Đánh rồi chạy",
+    en: "Hit and run",
+    manual: true,
+    shortVi: "Đánh rồi chạy",
+    shortEn: "Hit and run",
+  },
+  {
+    code: "ENGAGE",
+    group: "PLAYSTYLE",
+    vi: "Mở giao tranh",
+    en: "Starts fights",
+    shortVi: "Mở giao tranh",
+    shortEn: "Engage",
+  },
+  {
+    code: "KITE",
+    group: "PLAYSTYLE",
+    vi: "Thả diều, vừa đánh vừa lùi",
+    en: "Kites, attacking while backing off",
+    manual: true,
+    shortVi: "Thả diều",
+    shortEn: "Kite",
+  },
+  {
+    code: "SUMMON",
+    group: "PLAYSTYLE",
+    vi: "Triệu hồi đồng minh hoặc bản sao",
+    en: "Summons minions or clones",
+    shortVi: "Triệu hồi",
+    shortEn: "Summon",
+  },
+  {
+    code: "FORM_SHIFT",
+    group: "PLAYSTYLE",
+    vi: "Đổi dạng",
+    en: "Changes form",
+    shortVi: "Đổi dạng",
+    shortEn: "Form change",
   },
 ]
 
