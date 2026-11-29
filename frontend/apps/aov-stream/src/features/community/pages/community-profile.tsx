@@ -21,6 +21,7 @@ import { streamText, useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionCard } from "../../../components/competition-card"
 import { Jersey } from "../../../components/jersey"
 import type { HeadFigure } from "../../../components/page-head"
+import { ReferenceText } from "../../../components/reference-text"
 import { StreamImage } from "../../../components/stream-image"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
@@ -44,7 +45,6 @@ import {
   regionName,
 } from "../../../components/community-ui"
 import { CircuitProfile } from "../components/circuit-profile"
-import { ProfileAside } from "../components/profile-aside"
 import { ProfileHead } from "../components/profile-head"
 import { LiveBlock, LiveControl, ProfileMatches } from "../components/profile-home"
 import { ProfileOptions } from "../components/profile-options"
@@ -138,7 +138,10 @@ function ProfileBarMenu({ profile }: { profile: CommunityProfile }) {
   return <ProfileOptions profile={profile} role={authenticated ? viewer.data?.role || undefined : undefined} bare />
 }
 
-type ProfileTab = "home" | "posts" | "history" | "competitions" | "teams" | "achievements" | "overview"
+type ProfileTab = "home" | "posts" | "history" | "competitions" | "teams" | "achievements"
+
+/** Introductions longer than this fold behind "Show more" in the head. */
+const DESCRIPTION_FOLD = 160
 
 /** Rows of a record the overview shows in full; a longer record gets a tab of its own. */
 const PREVIEW = 3
@@ -148,8 +151,8 @@ const teamPreview = (layout: PageLayout) => (layout === "compact" ? 4 : 6)
 
 /**
  * The overview first, then the posts when the page has any, then only the sections that hold more than the overview
- * already shows, and the introduction with the page's facts and sources last. The names follow the reader's
- * language, so call it while rendering.
+ * already shows. The introduction is in the head and the sources behind ⋯, so there is no About tab. The names follow
+ * the reader's language, so call it while rendering.
  */
 function profileTabs(
   profile: CommunityProfile,
@@ -177,7 +180,6 @@ function profileTabs(
   if (profile.kind !== "ORGANIZATION" && records.achievements > PREVIEW)
     tabs.push(["achievements", streamText("Thành tích", "Achievements")])
   if (!individual && records.history > 0) tabs.push(["history", streamText("Lịch sử", "History")])
-  tabs.push(["overview", streamText("Giới thiệu", "About")])
   return tabs
 }
 
@@ -288,19 +290,6 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     ...(organization ? figure(teamCount, text("đội tuyển", teamCount === 1 ? "team" : "teams")) : []),
     ...figure(profile.followers, text("người theo dõi", profile.followers === 1 ? "follower" : "followers")),
   ]
-  const missing = [
-    profile.kind === "TEAM" &&
-      !content.roster.length &&
-      !(profile.entityId && competitionLineup(views, profile.entityId)) &&
-      text("đội hình", "roster"),
-    (profile.kind === "TEAM" || profile.kind === "PLAYER") &&
-      !achievements.length &&
-      text("thành tích", "achievements"),
-    competitionCount === 0 &&
-      (organization ? text("giải đấu đã tổ chức", "tournaments") : text("giải đấu đã tham gia", "tournaments played")),
-    !content.biography && text("phần giới thiệu", "introduction"),
-    !content.sources.length && text("nguồn đối chiếu", "sources"),
-  ].filter((entry) => typeof entry === "string")
   const tabRow = tabs.length > 1 && (
     <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hồ sơ", "Profile content")}>
       {tabs.map(([value, label]) => (
@@ -333,6 +322,10 @@ function Profile({ profile }: { profile: CommunityProfile }) {
       />
       <ProfileHead
         profile={profile}
+        description={
+          content.biography && <ReferenceText text={content.biography} about={[pageReferenceKey(profile)]} />
+        }
+        descriptionLong={(content.biography?.length ?? 0) > DESCRIPTION_FOLD}
         mark={
           profile.kind === "PLAYER" && (
             <Jersey
@@ -457,7 +450,6 @@ function Profile({ profile }: { profile: CommunityProfile }) {
             <AchievementRows groups={achievements} />
           </section>
         )}
-        {tab === "overview" && <ProfileAside profile={profile} missing={missing} />}
       </div>
     </div>
   )

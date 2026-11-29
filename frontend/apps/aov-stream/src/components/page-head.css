@@ -108,6 +108,37 @@
   font-size: 14px;
   line-height: 20px;
 }
+/* The introduction: soft words, folded to three lines while it is long, with the way to the rest under it. */
+.ph-description {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin-top: 4px;
+}
+.ph-description > p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.ph-description > p[data-folded] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.ph-description > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hub-accent-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
 .ph-actions {
   display: flex;
   grid-area: actions;

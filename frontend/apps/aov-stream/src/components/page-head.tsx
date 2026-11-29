@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { PlaceBar, PlaceTrail, type Place } from "./place-trail"
 import { Stage, type StageLight } from "./stage"
@@ -10,8 +10,8 @@ export type HeadFigure = { value: string; label: string; title?: boolean }
 
 /**
  * Who a page is, drawn like a member page: a cover across the top (the page's own, or a stage lit by its picture),
- * its channels at the cover's lower right, the mark over the cover's lower edge, the kicker, name and lines beside it
- * with the page's buttons at the far end, then its figures under a thin line. On a phone the head runs from one edge
+ * its channels at the cover's lower right, the mark over the cover's lower edge, the kicker, name, lines and the
+ * page's introduction beside it with the page's buttons at the far end, then its figures under a thin line. On a phone the head runs from one edge
  * of the screen to the other, and the page's own bar (PageBar) names where it stands; on a computer the trail stands
  * above the head and a bar with the name stays in reach once the head scrolls away.
  */
@@ -31,6 +31,8 @@ export function PageHead({
   actions,
   aside,
   channels,
+  description,
+  descriptionLong = false,
 }: {
   /** The name the stage takes a hue from when no logo lights it. */
   tint: string
@@ -55,6 +57,10 @@ export function PageHead({
   /** What the page is known for, under its name. */
   aside?: ReactNode
   channels?: ReactNode
+  /** The page's introduction, a few lines under the name. */
+  description?: ReactNode
+  /** Long enough to fold behind "Show more". */
+  descriptionLong?: boolean
 }) {
   const { text } = useStreamLocale()
   const wide = usePageLayout() === "wide"
@@ -79,6 +85,7 @@ export function PageHead({
             </p>
             <h1>{name}</h1>
             {lines}
+            {description && <HeadDescription long={descriptionLong}>{description}</HeadDescription>}
             {aside}
           </div>
           {actions && <div className="ph-actions">{actions}</div>}
@@ -96,5 +103,21 @@ export function PageHead({
       </header>
       {wide && <PlaceBar head={head} places={places} name={title} mark={smallMark} />}
     </>
+  )
+}
+
+/** The introduction under the name: three lines at most until the reader asks for the rest. */
+function HeadDescription({ long, children }: { long: boolean; children: ReactNode }) {
+  const { text } = useStreamLocale()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="ph-description">
+      <p data-folded={(long && !open) || undefined}>{children}</p>
+      {long && (
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")}
+        </button>
+      )}
+    </div>
   )
 }
