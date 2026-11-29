@@ -1,5 +1,5 @@
 /*
- * One mode's head: its art as the scene, the group on a plate, the name in gold and the facts a reader decides by,
+ * One mode's head: its art as the scene, the group on a plate, the name in plain light text and the facts a reader decides by,
  * over a shade that is darkest where the text stands.
  */
 .wiki-mode-banner {
@@ -59,11 +59,9 @@
 }
 .wiki-mode-banner h1 {
   font: 700 2.25rem/2.75rem var(--wiki-font-display);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   letter-spacing: -0.01em;
-  text-shadow:
-    0 0 24px color-mix(in srgb, var(--aov-wiki-gold) 35%, transparent),
-    0 2px 12px var(--aov-bg);
+  text-shadow: 0 2px 12px var(--aov-bg);
 }
 .wiki-mode-banner-meta {
   font: var(--wiki-type-category);
@@ -100,7 +98,7 @@
 }
 
 /*
- * Phones: edge to edge and tall, the art running up behind the clear header to the top of the screen, ending on a gold
+ * Phones: edge to edge and tall, the art running up behind the clear header to the top of the screen, ending on a grey
  * rule with a gem in its middle, as the game frames end.
  */
 .wiki-mode-banner[data-layout="compact"] {
@@ -123,8 +121,8 @@
   inset: auto 0 0;
   height: 9px;
   background:
-    linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze)) center / 7px 7px no-repeat,
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent) 30% 70%, transparent)
+    linear-gradient(135deg, var(--wiki-edge-bright), var(--wiki-edge-dark)) center / 7px 7px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--wiki-edge) 60%, transparent) 30% 70%, transparent)
       center / 100% 1px no-repeat;
   pointer-events: none;
 }

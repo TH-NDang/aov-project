@@ -157,6 +157,8 @@ Mọi giá trị nằm trong `.env`; Git chỉ theo dõi `.env.example`. Secret 
 | `REQUIRE_STAFF_OTP`, `VERIFY_EMAIL` | Chỉ cho `keycloak-harden`, mặc định `false`; xem [Bảo mật realm](#bảo-mật-realm) |
 | `COMMUNITY_EXCHANGE_RATES_ENABLED` | Lấy tỷ giá hằng ngày từ `api.frankfurter.dev`; đặt `false` nếu không muốn gọi ra ngoài |
 | `YOUTUBE_API_KEY` | Khóa YouTube Data API v3 của `community-service`, cho phần xem kênh YouTube trong web. Tạo riêng cho máy chủ trên Google Cloud, chỉ cho phép YouTube Data API v3 và địa chỉ IP của máy chủ. Để trống thì chỉ đọc feed công khai của kênh |
+| `ANTHROPIC_API_KEY` | Khóa Claude API của `community-service`, dùng để dịch bài đăng Stream (ADR-037). Tạo trong một workspace riêng của Claude Console và đặt giới hạn chi tiêu ở đó. Để trống thì ẩn nút Dịch |
+| `COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD`, `COMMUNITY_TRANSLATION_HOURLY` | Tùy chọn: số USD tối đa cho việc dịch trong một tháng (UTC), mặc định 5; số bài mới một tài khoản hoặc địa chỉ được dịch trong một giờ, mặc định 30 |
 | `IMAGE_TAG`, `WIKI_MEM_LIMIT`, `COMMUNITY_MEM_LIMIT`, `KEYCLOAK_MEM_LIMIT`, `PAGE_READER_MEM_LIMIT` | Tùy chọn: nhãn image, giới hạn RAM |
 
 Hai điều dễ nhầm khi đổi `.env` sau lần chạy đầu:
@@ -307,8 +309,8 @@ Trên máy chủ, `scripts/deploy.sh` đưa stack lên một commit mới mà si
   thêm một lần để tab đang mở không lỗi. Caddy không phải khởi động lại.
 - **Caddyfile**: áp bằng `caddy reload`. Container Caddy chỉ thay khi `proxy/Dockerfile` đổi (dừng vài giây).
 - **Keycloak**: chỉ khởi động lại khi `keycloak/` hoặc theme đổi. Khoảng một phút không đăng nhập mới được; phiên đang có được giữ.
-- **`page-reader`**: thay thẳng khi `page-reader/` hoặc `compose.yaml` đổi. Không lên được thì lần cập nhật vẫn đi tiếp, chỉ trang
-  tin Indonesia chưa được đọc.
+- **`page-reader`**: thay thẳng khi `page-reader/` hoặc `compose.yaml` đổi, và được dựng ở bất kỳ lần cập nhật nào khi máy chưa có
+  container của nó. Không lên được thì lần cập nhật vẫn đi tiếp, chỉ trang tin Indonesia chưa được đọc.
 - Trước khi container backend mới chạy migration, `db-backup` dump database như với `up`.
 
 Migration phải để bản cũ vẫn chạy được, vì hai bản cùng chạy một lúc trên schema mới. Xóa hay đổi tên cột, bảng thì làm qua hai lần
@@ -601,3 +603,6 @@ Những việc sau chủ dự án phải quyết định hoặc làm, repo khôn
   YouTube (gồm `www.youtube-nocookie.com`), Twitch, Facebook, TikTok. Thêm nhúng mới hay script ngoài thì sửa chính sách ở
   đó. `Referrer-Policy: strict-origin-when-cross-origin` cũng nằm ở đó và phải giữ, nếu không YouTube trả lỗi 153. Nếu bật
   proxy Cloudflare, các tính năng chèn script như Web Analytics, Rocket Loader hay Email Obfuscation sẽ bị chặn.
+- **Cross-Origin-Opener-Policy** (`same-origin-allow-popups`) cũng đặt ở đó, trừ các trang mà popup đăng nhập Google của
+  Admin đi qua: `/admin/auth/`, `/idp/` và callback `/api/wiki/*/auth/google/callback`. Nếu một trong các trang đó có COOP,
+  popup sang Google sẽ mất liên kết với Admin: Admin báo cửa sổ đã đóng, còn popup dừng ở trang hoàn tất mà không tự đóng.

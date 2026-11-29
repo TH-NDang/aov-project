@@ -7,7 +7,7 @@ import {
 } from "@aov/ui/lib/video-playback"
 import { matchesQuery } from "@/lib/text"
 
-export type VideoSubjectKind = "HERO" | "SKILL" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL"
+export type VideoSubjectKind = "HERO" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL" | "PATCH"
 export type VideoPurpose =
   | "INTRO"
   | "GUIDE_BASIC"
@@ -17,6 +17,9 @@ export type VideoPurpose =
   | "SKIN_TRAILER"
   | "LORE"
   | "PATCH_CHANGE"
+  | "PATCH_PREVIEW"
+  | "PATCH_OVERVIEW"
+  | "PATCH_REVIEW"
   | "OTHER"
 export type VideoStatus = "PUBLISHED" | "DRAFT" | "HIDDEN"
 export type VideoOrigin = "MANUAL" | "IMPORT"
@@ -36,6 +39,10 @@ export interface AdminVideo {
   durationSeconds: number | null
   channelName: string | null
   publishedOn: string | null
+  /** When the video went up, which places it before or after a release; older rows only have the day. */
+  publishedAt?: string | null
+  /** BCP 47 tag of the language spoken in the video. */
+  locale?: string | null
   patchVariantId: string | null
   displayOrder: number
   status: VideoStatus
@@ -70,6 +77,8 @@ export interface SaveVideo {
   durationSeconds: number | null
   channelName: string | null
   publishedOn: string | null
+  publishedAt?: string | null
+  locale?: string | null
   patchVariantId: string | null
   displayOrder: number | null
   status: VideoStatus
@@ -85,6 +94,9 @@ export const PURPOSE_LABELS: Record<VideoPurpose, string> = {
   SKIN_TRAILER: "Trailer trang phục",
   LORE: "Cốt truyện",
   PATCH_CHANGE: "Thay đổi theo bản",
+  PATCH_PREVIEW: "Xem trước",
+  PATCH_OVERVIEW: "Tổng hợp",
+  PATCH_REVIEW: "Trải nghiệm",
   OTHER: "Khác",
 }
 
@@ -96,23 +108,23 @@ export const STATUS_LABELS: Record<VideoStatus, string> = {
 
 export const KIND_LABELS: Record<VideoSubjectKind, string> = {
   HERO: "Tướng",
-  SKILL: "Kỹ năng",
   SKIN: "Trang phục",
   ITEM: "Trang bị",
   ENCHANTMENT: "Phù hiệu",
   ARCANA: "Bảng ngọc",
   SPELL: "Phụ trợ",
+  PATCH: "Bản cập nhật",
 }
 
 /** The purposes an editor is most likely to want, in the order they are offered for each kind of subject. */
 const PURPOSES_BY_KIND: Record<VideoSubjectKind, readonly VideoPurpose[]> = {
-  HERO: ["GUIDE_BASIC", "GUIDE_ADVANCED", "INTRO", "LORE", "PATCH_CHANGE", "OTHER"],
-  SKILL: ["SKILL_DEMO", "GUIDE_ADVANCED", "PATCH_CHANGE", "OTHER"],
+  HERO: ["GUIDE_BASIC", "GUIDE_ADVANCED", "SKILL_DEMO", "INTRO", "LORE", "PATCH_CHANGE", "OTHER"],
   SKIN: ["SKIN_SHOWCASE", "SKIN_TRAILER", "OTHER"],
   ITEM: ["GUIDE_BASIC", "GUIDE_ADVANCED", "PATCH_CHANGE", "OTHER"],
   ENCHANTMENT: ["GUIDE_BASIC", "GUIDE_ADVANCED", "PATCH_CHANGE", "OTHER"],
   ARCANA: ["GUIDE_BASIC", "GUIDE_ADVANCED", "PATCH_CHANGE", "OTHER"],
   SPELL: ["GUIDE_BASIC", "GUIDE_ADVANCED", "PATCH_CHANGE", "OTHER"],
+  PATCH: ["PATCH_PREVIEW", "PATCH_OVERVIEW", "PATCH_REVIEW", "OTHER"],
 }
 
 /** Keeps a purpose set on another kind of subject selectable when the video is moved or opened for editing. */
@@ -123,7 +135,7 @@ export function purposesFor(kind: VideoSubjectKind, current?: VideoPurpose): Vid
 
 export function capabilityFor(kind: VideoSubjectKind, action: "write" | "publish"): string {
   const domain =
-    kind === "HERO" || kind === "SKILL" || kind === "SKIN"
+    kind === "HERO" || kind === "SKIN"
       ? "hero"
       : kind === "ITEM"
         ? "item"
@@ -131,7 +143,9 @@ export function capabilityFor(kind: VideoSubjectKind, action: "write" | "publish
           ? "enchantment"
           : kind === "ARCANA"
             ? "arcana"
-            : "spell"
+            : kind === "PATCH"
+              ? "patch"
+              : "spell"
   return `${domain}:${action}`
 }
 
@@ -187,6 +201,8 @@ export function saveBody(video: AdminVideo, changes: Partial<SaveVideo> = {}): S
     durationSeconds: video.durationSeconds,
     channelName: video.channelName,
     publishedOn: video.publishedOn,
+    publishedAt: video.publishedAt ?? null,
+    locale: video.locale ?? null,
     patchVariantId: video.patchVariantId,
     displayOrder: video.displayOrder,
     status: video.status,
@@ -211,11 +227,11 @@ export function reorder(videos: readonly AdminVideo[], id: string, direction: -1
     .filter(({ video, displayOrder }) => video.displayOrder !== displayOrder)
 }
 
-/** Names a subject as readers know it: the hero first for skills and skins, then the entry. */
+/** Names a subject as readers know it: the hero first for skins, then the entry. */
 export function subjectLabel(subjects: readonly VideoSubject[] | undefined, video: AdminVideo) {
   const wanted = videoSubjectId(video)
   const own = subjects?.find((subject) => subjectId(subject) === wanted)
-  if (video.subjectKind !== "SKILL" && video.subjectKind !== "SKIN") return own?.name ?? video.subjectId
+  if (video.subjectKind !== "SKIN") return own?.name ?? video.subjectId
   const hero = subjects?.find((subject) => subject.kind === "HERO" && subject.id === video.subjectId)
   return `${hero?.name ?? "Tướng chưa rõ"} · ${own?.name ?? video.subjectKey}`
 }

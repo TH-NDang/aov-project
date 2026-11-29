@@ -64,7 +64,9 @@ test("pauses and the end of a game are entered as broadcast positions", async ()
       </MemoryRouter>,
     )
     const pauses = document.querySelector('[role="group"][aria-label="Tạm dừng"]')!
-    await act(async () => [...pauses.querySelectorAll("button")].find((entry) => entry.textContent === "Lấy")!.click())
+    await act(async () =>
+      [...pauses.querySelectorAll("button")].find((entry) => entry.textContent === "Lấy lúc dừng")!.click(),
+    )
     assert.equal(document.querySelector<HTMLInputElement>('[aria-label="Mốc video bắt đầu tạm dừng"]')!.value, "35:00")
     type(document.querySelector<HTMLInputElement>('[aria-label="Mốc video tiếp tục ván"]')!, "36:30")
     await settle()
@@ -178,7 +180,6 @@ test("ban/pick turns are recorded per team in order and only suggest heroes the 
       kind: "PICK",
       side: "BLUE",
       hero: selection("Murad"),
-      atSecond: 130,
     })
     assert.deepEqual(
       next.sides[0]!.bans.map((ban) => ban.name),
@@ -289,5 +290,33 @@ test("the schedule strip shows each game's progress, games nobody recorded and o
     await act(async () => button(document, "Ván 3: thiếu kết quả").click())
     await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="Mở ván 1"]')!.click())
     assert.deepEqual(opened, ["g3", "g1"])
+  })
+})
+
+test("games nobody recorded that follow each other read as one run", async () => {
+  await inPage(async (document, render) => {
+    const { MatchRecordingStrip } = await import("../src/features/esports/components/match-recording-strip")
+    await render(
+      <MatchRecordingStrip
+        recording={{
+          state: "missing",
+          expected: 6,
+          confirmed: 0,
+          games: [
+            {
+              id: "g3",
+              number: 3,
+              progress: { steps: [], done: 6, total: 6, state: "confirmed", publishable: true, missing: [] },
+            },
+          ],
+          gaps: [],
+        }}
+        onOpen={() => {}}
+      />,
+    )
+    const absent = [...document.querySelectorAll("button")]
+      .map((entry) => entry.textContent ?? "")
+      .filter((text) => text.endsWith("chưa ghi"))
+    assert.deepEqual(absent, ["V1–V2 chưa ghi", "V4–V6 chưa ghi"])
   })
 })

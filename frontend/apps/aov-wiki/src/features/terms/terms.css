@@ -70,7 +70,7 @@
 }
 /* The term a link opened: outlined and tinted like the ability chosen on a hero's page. */
 .wiki-term[aria-current="true"] {
-  outline: 1px solid color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent);
   outline-offset: -1px;
   background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface));
 }
@@ -110,6 +110,26 @@
   min-width: 0;
   color: var(--aov-text-soft);
 }
+/* Where the items of today's shop that give the stat are listed, on a line of its own under the explanation. */
+.wiki-term-items {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wiki-term-items:hover {
+  color: var(--aov-accent-strong);
+  text-decoration-thickness: 2px;
+}
+.wiki-term-items::after {
+  content: "→";
+  text-decoration: none;
+}
 /* A table inside an explanation is ruled between its rows; the card around it is frame enough. */
 .wiki-term-body :has(> [role="table"]) {
   border: 0;
@@ -148,8 +168,9 @@
   /*
    * With a row to itself, the parts of a long explanation stand side by side: the rule, its example, its note. A part
    * is never narrower than an example table needs to keep each level on one line; what does not fit moves down.
+   * Running text is never laid out this way: each word run and each reference in it would become a column.
    */
-  .wiki-terms-list > li[data-wide] [data-slot="entity-rich-text"] {
+  .wiki-terms-list > li[data-wide][data-parts] [data-slot="entity-rich-text"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     align-items: start;

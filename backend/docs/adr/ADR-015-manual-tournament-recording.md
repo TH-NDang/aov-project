@@ -40,7 +40,9 @@ ranh giới đó, không thêm một dịch vụ cho từng nhóm dữ liệu ga
   hay chưa quan sát được. Các giao dịch mua/bán/ghép/chuyển ô chỉ ghi như sự kiện khi có chứng
   cứ rõ; không tự suy ra mua/bán từ hai ảnh chụp khác nhau. Cho phép ghi trang bị cấp thấp từ đầu
   và lưu nhiều mốc trong cùng ván, thay vì chỉ có một bộ “đồ cuối”. Từ 25/11/2026 ván ghi thêm các trang bị đã lên, không theo
-  mốc (04, "Trang bị đã lên").
+  mốc (04, "Trang bị đã lên"). Từ 28/11/2026 mỗi món ghi vai trò (đồ chính hay bảo hộ), món ghép vào và món bán để lấy
+  nó; món đã nâng lên, đã bán hay giữ đến cuối được đọc ra từ các bước sau, không ai ghi tay, nên sáu ô cuối ván không
+  thể nói khác với lộ trình.
 - Dữ liệu tham chiếu game đi qua HTTP public API wiki với timeout/cache có giới hạn. Không giữ
   transaction database mở trong lúc gọi wiki. Snapshot công khai chỉ lưu metadata của đối tượng
   thực sự dùng; không sao chép toàn bộ catalog vào mỗi ván.
@@ -130,6 +132,15 @@ giây trước lúc vào trận để có thể ghi ngay khi đang cấm chọn 
 Cấm/chọn cuối cùng trong `sides` vẫn là dữ liệu dùng cho xuất bản và thống kê; khi có lượt, dịch vụ kiểm tra cấm/chọn
 cuối cùng phải lấy từ các lượt đó. Khi lưu, dịch vụ áp luật của loạt BO: ngoài ván cuối cùng có thể, một đội không chọn
 lại tướng mình đã chọn ở ván khác của loạt. Không cần migration; ván cũ đọc thành giai đoạn cấm chọn rỗng.
+
+Bổ sung 2026-11-28, theo góp ý của người dùng: các lượt đã có thứ tự nên Admin không ghi, không hiện và không kéo giây
+video của từng lượt nữa; chỉ còn mốc bắt đầu cấm chọn và mốc chốt đội hình (vùng cấm chọn trên thanh thời gian). Mỗi
+lần Admin lưu `draft` (thêm, sửa, bỏ lượt hay dời hai mốc trên) đều bỏ `atSecond` cũ của các lượt, để giây cũ không
+còn chặn việc dời mốc theo điều kiện của dịch vụ. Trường `atSecond` của lượt vẫn là tùy chọn trong API, không cần
+migration. Các ý ở phần dưới về kéo lượt cấm chọn trên thanh, "bắt đầu cấm chọn không sau lượt đầu" và "mốc chốt
+nằm giữa lượt cuối và cờ vào trận" không còn áp dụng cho Admin: mốc bắt đầu chỉ cần trước mốc chốt và cờ vào trận,
+mốc chốt chỉ cần sau mốc bắt đầu và trước cờ vào trận. Stream coi lượt không có giây như diễn ra ở mốc chốt và không
+gắn link tua cho lượt đó.
 
 ## Thao tác ngay trên thanh thời gian khi ghi
 

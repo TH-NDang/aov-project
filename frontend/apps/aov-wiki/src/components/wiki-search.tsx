@@ -1,10 +1,9 @@
 import { useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "react-router"
 import { EntityReferenceArtwork } from "@aov/ui/components/entity-rich-text"
 import { referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
-import { wikiReferencesQuery } from "../lib/wiki-references"
+import { useWikiReferences } from "../lib/use-wiki-references"
 import { WikiIcon } from "./wiki-icon"
 import { SITE_NAME } from "../lib/seo/page-meta"
 import { foldSearchText } from "@aov/ui/lib/search-text"
@@ -39,7 +38,7 @@ type Match = { entity: EntityReference; name: string; to: string }
 function useMatches(search: string) {
   const scope = useWikiContext()
   const needle = foldSearchText(search.trim())
-  const references = useQuery({ ...wikiReferencesQuery(scope), enabled: needle.length > 0 })
+  const references = useWikiReferences(scope, { enabled: needle.length > 0 })
   const matches = useMemo<Match[]>(() => {
     if (!needle || !references.data) return []
     const fallback = references.data.fallbackLocale ?? "vi-VN"

@@ -16,7 +16,6 @@ import {
   type ReactNode,
   type RefObject,
 } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { WikiIcon } from "../../components/wiki-icon"
@@ -25,7 +24,7 @@ import { WarehouseUpdates } from "./warehouse-updates"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { FeedbackDialog } from "../../components/feedback-dialog"
 import { SubjectVideos } from "../../components/videos/subject-videos"
-import { wikiReferencesQuery } from "../../lib/wiki-references"
+import { useWikiReferences } from "../../lib/use-wiki-references"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { arcanaTitle } from "./warehouse-arcana"
 import { romanTier } from "./warehouse-parts"
@@ -115,7 +114,7 @@ function DetailContent({
   const pencil = useRef<HTMLButtonElement>(null)
   const scope = useWikiContext()
   const ui = (vi: string, en: string) => wikiText(scope.locale, vi, en)
-  const references = useQuery(wikiReferencesQuery(scope))
+  const references = useWikiReferences(scope)
   const states = content.states ?? []
   const state = states.find((state) => state.key === stateKey) ?? states[0]
   const artworkId = state?.iconAssetId ?? content.iconAssetId
@@ -206,7 +205,7 @@ function DetailContent({
         ]
       : []
 
-  function rich(value: string, locale = scope.locale) {
+  function rich(value: string, locale: string = scope.locale) {
     return (
       <EntityRichText
         text={value}

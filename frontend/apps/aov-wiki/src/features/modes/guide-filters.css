@@ -18,7 +18,7 @@
   opacity: 0.7;
 }
 .wiki-guide-menu-chip[data-active] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }

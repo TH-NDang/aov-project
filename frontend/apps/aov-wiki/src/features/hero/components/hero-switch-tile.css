@@ -1,4 +1,4 @@
-/* A hero in the quick switch: a square picture, the name below; gold ring on the hero being read. */
+/* A hero in the quick switch: a square picture, the name below; a light ring on the hero being read. */
 .wiki-hero-tile {
   display: grid;
   min-width: 0;
@@ -26,7 +26,6 @@
   height: 100%;
   object-fit: cover;
   object-position: center 18%;
-  transition: transform 220ms ease-out;
 }
 .wiki-hero-tile-picture[data-kind="head"] img {
   object-position: center;
@@ -43,9 +42,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The index tile of a letter: the letter outlined in gold over a dot screen, as the library's index cards. */
+/* The index tile of a letter: the letter outlined in grey over a dot screen, as the library's index cards. */
 .wiki-hero-tile-letter {
-  border: 1px dashed color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   background:
     radial-gradient(color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent) 1px, transparent 1.5px) 0 0 / 8px 8px,
     linear-gradient(160deg, color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface)), var(--aov-bg));
@@ -54,7 +53,7 @@
 .wiki-hero-tile-letter > span {
   color: transparent;
   font: 700 2.25rem / 1 var(--wiki-font-display);
-  -webkit-text-stroke: 1.5px var(--aov-wiki-gold);
+  -webkit-text-stroke: 1.5px var(--wiki-edge);
   transform: rotate(-6deg);
 }
 .wiki-hero-tile-name-skeleton {
@@ -67,14 +66,11 @@
     color: var(--aov-text);
   }
   .wiki-hero-tile:hover .wiki-hero-tile-picture {
-    box-shadow: inset 0 0 0 1px var(--aov-accent);
-  }
-  .wiki-hero-tile:hover img {
-    transform: scale(1.06);
+    box-shadow: inset 0 0 0 1px var(--wiki-edge);
   }
 }
 .wiki-hero-tile:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 1px;
 }
 .wiki-hero-tile[aria-current] {
@@ -83,8 +79,8 @@
 }
 .wiki-hero-tile[aria-current] .wiki-hero-tile-picture {
   box-shadow:
-    inset 0 0 0 2px var(--aov-accent),
-    0 0 0 3px color-mix(in srgb, var(--aov-accent) 22%, transparent);
+    inset 0 0 0 2px var(--wiki-edge),
+    0 0 0 3px color-mix(in srgb, var(--wiki-edge) 22%, transparent);
 }
 .wiki-hero-tile-current {
   position: absolute;
@@ -130,9 +126,4 @@
 }
 .wiki-hero-tile-mark[data-tone="new"] {
   --change-tone: var(--aov-accent);
-}
-@media (prefers-reduced-motion: reduce) {
-  .wiki-hero-tile-picture img {
-    transition: none;
-  }
 }

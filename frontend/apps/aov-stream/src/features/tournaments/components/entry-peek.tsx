@@ -7,7 +7,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WIKI_URL } from "../../../components/stream-shell"
-import { wikiCatalogQuery } from "../../../lib/reference-api"
+import { wikiCatalogQuery, wikiSlugsQuery } from "../../../lib/reference-api"
 import type { CatalogKind } from "../../../lib/tournament-model"
 import { describeEntry, wikiEntryUrl, wikiKind } from "../../../lib/wiki-links"
 import "./entry-peek.css"
@@ -26,6 +26,7 @@ const WIKI_MARK = new URL("images/mole-logo-v4.png", `${WIKI_URL.replace(/\/$/, 
 function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Reference }) {
   const { text, languageTag } = useStreamLocale()
   const wiki = useQuery(wikiCatalogQuery(languageTag))
+  const slugs = useQuery(wikiSlugsQuery)
   const entity = wiki.data?.find((entry) => entry.kind === wikiKind(kind) && entry.id === reference.id)
   const translation = entity && referenceTranslation(entity, languageTag)
   const name = translation?.name || reference.name
@@ -68,7 +69,7 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
       )}
       <a
         className="tn-entry-wiki"
-        href={wikiEntryUrl(WIKI_URL, kind, reference, languageTag)}
+        href={wikiEntryUrl(WIKI_URL, kind, reference, languageTag, slugs.data)}
         target="_blank"
         rel="noopener"
       >

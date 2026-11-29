@@ -1,5 +1,12 @@
 import type { EntityReference } from "@aov/ui/lib/entity-rich-text"
 import type { EntityKind } from "@aov/ui/lib/reference-kinds"
+import {
+  wikiAddressSubject,
+  wikiEntryPath,
+  wikiPageUrl,
+  type WikiSlugKind,
+  type WikiSlugLookup,
+} from "@aov/ui/lib/wiki-routes"
 
 /** The community's data has one language, the one its editors write in. */
 export const DATA_LOCALE = "vi-VN"
@@ -68,21 +75,9 @@ export function communityReferences(names: NamedRecord[]): EntityReference[] {
 
 export type WikiMode = { code: string; name: string; summary?: string | null }
 
-const WIKI_PATHS: Partial<Record<EntityKind, string>> = {
-  hero: "hero",
-  item: "warehouse/items",
-  enchantment: "warehouse/enchantments",
-  arcana: "warehouse/arcana",
-  spell: "warehouse/spells",
-  mode: "modes",
-}
-
-/** The page of a game entry on the Wiki, which is another site. */
-function wikiAddress(wikiUrl: string, kind: EntityKind, id: string, locale: string) {
-  const address = new URL(`${WIKI_PATHS[kind]}/${encodeURIComponent(id)}`, wikiUrl.replace(/\/*$/, "/"))
-  if (locale !== DATA_LOCALE) address.searchParams.set("locale", locale)
-  return address.href
-}
+/** The kinds of the Wiki's catalog that have pages there. */
+const WIKI_PAGE_KINDS = new Set<EntityKind>(["hero", "item", "enchantment", "arcana", "spell", "mode"])
+const hasWikiPage = (kind: EntityKind): kind is EntityKind & WikiSlugKind => WIKI_PAGE_KINDS.has(kind)
 
 /**
  * Game entries of the Wiki's own catalog. Terms stay out: "armor" or "stun" in a post is a word, not a place to go.
@@ -90,9 +85,9 @@ function wikiAddress(wikiUrl: string, kind: EntityKind, id: string, locale: stri
 export function wikiReferences(
   entities: EntityReference[],
   modes: WikiMode[],
-  { wikiUrl, locale }: { wikiUrl: string; locale: string },
+  { wikiUrl, locale, lookup }: { wikiUrl: string; locale: string; lookup?: WikiSlugLookup },
 ): EntityReference[] {
-  const catalog = entities.filter((entity) => WIKI_PATHS[entity.kind])
+  const catalog = entities.filter((entity) => hasWikiPage(entity.kind))
   const entries: EntityReference[] = [
     ...catalog.map((entity) => ({
       ...entity,
@@ -108,7 +103,9 @@ export function wikiReferences(
   ]
   return entries.map((entity) => ({
     ...entity,
-    destinations: { stream: wikiAddress(wikiUrl, entity.kind, entity.id, locale) },
+    destinations: {
+      stream: wikiPageUrl(wikiUrl, wikiEntryPath(entity.kind as WikiSlugKind, entity.id), locale, lookup),
+    },
   }))
 }
 
@@ -122,10 +119,19 @@ function place(address: string) {
   }
 }
 
-/** Finds the record an address opens, for texts that paste a link to one of our pages. */
-export function addressResolver(references: EntityReference[], streamUrl: string) {
+/**
+ * Finds the record an address opens, for texts that paste a link to one of our pages. With `wiki`, an entry of the
+ * Wiki is found by any of its addresses: in either language, by an earlier slug, or from before the languages.
+ */
+export function addressResolver(
+  references: EntityReference[],
+  streamUrl: string,
+  wiki?: { url: string; lookup?: WikiSlugLookup },
+) {
   const root = streamUrl.replace(/\/*$/, "")
   const keys = new Map<string, string>()
+  const known = new Set(references.map(({ kind, id }) => referenceKey(kind, id)))
+  const wikiRoot = wiki && place(wiki.url)
   const add = (address: string, key: string) => {
     const found = place(address)
     if (found && !keys.has(found)) keys.set(found, key)
@@ -139,8 +145,17 @@ export function addressResolver(references: EntityReference[], streamUrl: string
     const own = { team: "teams", player: "players", person: "people", circuit: "pages", organization: "pages" }
     if (kind in own) add(`${root}/${own[kind as keyof typeof own]}/${id}`, key)
   }
+  const wikiEntry = (found: string) => {
+    if (!wiki || !wikiRoot || !found.startsWith(wikiRoot)) return undefined
+    const path = found.slice(wikiRoot.length) || "/"
+    const subject = path.startsWith("/") ? wikiAddressSubject(path, wiki.lookup) : undefined
+    if (!subject) return undefined
+    return [subject.entry?.id, subject.entry?.code, subject.code]
+      .flatMap((id) => (id ? [referenceKey(subject.kind as EntityKind, id)] : []))
+      .find((key) => known.has(key))
+  }
   return (address: string) => {
     const found = place(address)
-    return found ? keys.get(found) : undefined
+    return found ? (keys.get(found) ?? wikiEntry(found)) : undefined
   }
 }

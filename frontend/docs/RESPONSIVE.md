@@ -45,15 +45,15 @@ lục bên trái và không có thanh điều hướng ở đáy màn hình.
 
 | Trang | Compact | Wide |
 |---|---|---|
-| Đầu trang | Một hàng cao 48px: logo (trang chủ) hoặc nút về trang chủ hoặc quay lại, tên trang ở giữa màn hình, tìm kiếm, mục lục, "⋯". Bấm tìm kiếm thì cả hàng thành nút đóng và ô nhập | Một thanh cao 56px: logo và menu chuyển ứng dụng, ô tìm kiếm ở giữa, thị trường và tài khoản |
+| Đầu trang | Một hàng cao 48px: logo (trang chủ) hoặc nút về trang chủ, tên trang ở giữa màn hình, tìm kiếm, mục lục, "⋯". Bấm tìm kiếm thì cả hàng thành nút đóng và ô nhập. Trang riêng (một tướng, một chế độ, một bản cập nhật): nút quay lại, tên mục, "⋯" với Chia sẻ và Sao chép liên kết | Một thanh cao 56px: logo và menu chuyển ứng dụng, ô tìm kiếm ở giữa, một nút tài khoản và cài đặt (rê chuột là mở) |
 | Điều hướng mục | Nút mục lục mở tấm trượt bên phải với mọi mục theo nhóm | Trang chủ có các ô mục; trang danh sách và tham khảo có sidebar các mục bên trái, dưới 1180px chỉ còn icon |
-| Đầu trang danh sách | Tên trang nằm trên header, trang không lặp lại. Trang con (một chế độ, một bản cập nhật) tự có đường quay lại và tên | `CatalogHeading`: tiêu đề, một dòng mờ, phiên bản dữ liệu hoặc một nút bên phải; trang con có đường quay lại phía trên tiêu đề |
-| Trang chủ | Sân khấu ảnh trang phục của ngày phủ kín, cắt vào mặt tướng, header trong suốt đè lên → tiêu đề → bản đang áp dụng tràn hai mép: ba dòng đầu ngắn, hàng thẻ chân dung vuốt ngang có thẻ kế ló ra, các bản của mùa thành dòng thời gian vuốt ngang mở ở bản đang áp dụng → Khám phá: thẻ hai cột, Tướng, Trang phục, Cập nhật, Thuật ngữ cả hàng, bốn phần kho hai thẻ một hàng, vai trò thành hàng chip vuốt ngang | Tiêu đề trên sân khấu tràn bề ngang (ảnh lớn bên phải, bản mờ của nó phủ màu cả dải) → bản đang áp dụng: một dòng đầu, một hàng thẻ chân dung nhỏ, các bản của mùa thành dòng thời gian ngang, mới nhất bên trái → Khám phá: thẻ có dải ảnh trên bốn cột, Tướng và Trang phục 2 cột, bốn phần kho 1 cột, Cập nhật và Thuật ngữ 2 cột; vai trò là sáu ô dưới tên Tướng |
+| Đầu trang danh sách | Tên trang nằm trên header, trang không lặp lại. Trang con (một chế độ, một bản cập nhật) có nút quay lại trên header và tự ghi tên | `CatalogHeading`: tiêu đề, một dòng mờ, phiên bản dữ liệu hoặc một nút bên phải; trang con có breadcrumb phía trên tiêu đề |
+| Trang chủ | Sân khấu ảnh trang phục của ngày phủ kín, cắt vào mặt tướng, header trong suốt đè lên → tiêu đề → bản đang áp dụng tràn hai mép: ba dòng đầu ngắn, hàng thẻ chân dung vuốt ngang có thẻ kế ló ra, các bản của mùa thành dòng thời gian vuốt ngang mở ở bản đang áp dụng → Khám phá: thẻ hai cột, Tướng, Trang phục, Cập nhật, Thuật ngữ cả hàng, bốn phần kho hai thẻ một hàng | Tiêu đề trên sân khấu tràn bề ngang (ảnh lớn bên phải, bản mờ của nó phủ màu cả dải) → bản đang áp dụng: một dòng đầu, một hàng thẻ chân dung nhỏ, các bản của mùa thành dòng thời gian ngang, mới nhất bên trái → Khám phá: thẻ có dải ảnh trên bốn cột, Tướng và Trang phục 2 cột, bốn phần kho 1 cột, Cập nhật và Thuật ngữ 2 cột |
 | Chi tiết tướng | Ảnh, tên, vai trò, giá và nút Video trên ảnh → Phiên bản dữ liệu (menu các bản có thay đổi) → Một dòng "Thay đổi ở bản …", bấm để mở xuống → Tổng quan gọn → Bộ kỹ năng → Build đề cử (khi có) → Trang phục → Video → Tướng cùng vị trí (một hàng cuộn ngang). Nút nổi mở drawer các phần | Màn đầu: tên, vai trò, giá và Tổng quan bên trái, ảnh tướng phủ bên phải, mờ dần vào nền. Sau đó: Phiên bản dữ liệu (menu các bản có thay đổi) → Thay đổi ở bản đang xem → Bộ kỹ năng → Build đề cử → Trang phục → Video → Tướng cùng vị trí, đặt thẳng trên nền. Từ 1180px có cột "Trên trang này" bên phải, dưới đó dùng nút nổi |
 | Danh sách tướng | Ô tìm và nút Lọc (Vị trí, Vai trò trong drawer) dính dưới đầu trang → dòng phiên bản dữ liệu → Thay đổi ở bản đang xem → Lưới tướng 5 cột (4 dưới 720px, 3 dưới 480px) | Tiêu đề và phiên bản dữ liệu → Ô tìm, chip Vị trí và Vai trò có icon và tên → Thay đổi ở bản đang xem → Lưới tướng 7 cột (6 dưới 1100px) |
 | Trang phục | Ô tìm và nút Lọc (tướng, bậc, hai kiểu sắp xếp trong drawer) dính dưới đầu trang → dòng phiên bản → bộ lọc đang chọn thành chip bỏ được, kèm số kết quả → mỗi tướng một hàng vuốt ngang, thẻ cuối bị mép màn hình cắt để báo còn nữa | Tiêu đề, số trang phục và phiên bản → thanh công cụ một hàng dính dưới đầu trang: tìm, tướng, bậc, sắp xếp → mỗi tướng một hàng 8, 7 hoặc 6 thẻ trọn vẹn tùy độ rộng, cuối hàng là ô "+N" mở hết hàng tại chỗ. Lọc một tướng, hoặc tìm và lọc bậc ra nhiều tướng, thì thành một lưới |
 | Kho trang bị | Đầu trang trong suốt, ghi tên phần đang xem ở giữa, phủ mờ khi cuộn; các phần khác mở từ nút mục lục → Khung minh họa: số mục, câu dẫn và một câu về cách phần này hoạt động bên trái, ảnh của chính phần đó dựng thành cảnh bên phải (phù hiệu: một bộ mẫu, ba bậc của hệ chính nối bằng đường màu hệ và hai phù hiệu hệ khác; các phần khác: ảnh xếp như kệ trưng bày) → Ô tìm và nút Lọc → dòng phiên bản → Danh mục (trang bị là danh sách dưới 768px vì sơ đồ cửa hàng cần ba cột). Chọn một mục mở tấm chi tiết từ bên phải, từ dưới lên khi màn hình từ 640px trở xuống | Khung minh họa có viền: tên phần và số mục, câu dẫn, câu về cách hoạt động, phiên bản dữ liệu bên trái; cùng cảnh như trên điện thoại, dàn rộng trên ba phần năm bên phải → một hàng tìm kiếm và bộ lọc (trang bị có thêm nút chuyển Sơ đồ / Danh sách và một hàng chip chỉ số) → Danh mục rộng hết cột; chọn một mục thì chi tiết đứng bên phải, rộng 320–380px |
-| Một bản cập nhật | Quay lại "Tất cả bản cập nhật" → tên bản và thông tin → hàng mục lục cuộn ngang, có ảnh tướng → thay đổi theo nhóm Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ | Tiêu đề có đường quay lại, ngày và nguồn → thay đổi theo nhóm bên trái, mục lục dính bên phải tô sáng mục đang đọc |
+| Một bản cập nhật | Trang riêng, nút quay lại trên header → tên bản và thông tin → hàng mục lục cuộn ngang, có ảnh tướng → thay đổi theo nhóm Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ | Breadcrumb, tiêu đề, ngày và nguồn → thay đổi theo nhóm bên trái, mục lục dính bên phải tô sáng mục đang đọc |
 | Chế độ chơi | Sân khấu sát hai mép dưới thanh đầu trang (một chế độ: tên, thời lượng, tình trạng, nút vàng trải ngang, liên kết cẩm nang cuộn ngang) → Hàng Đang mở vuốt từng thẻ → Tất cả chế độ: ô tìm, chip lọc cuộn ngang, bộ sưu tập hai cột theo nhóm → ghi chú lịch ở cuối | Sân khấu (tiêu đề và số chế độ ở góc, một chế độ chiếu lớn với giới thiệu và nút vào) → Hàng Đang mở có nút lùi, tiến → Tất cả chế độ: ô tìm và chip lọc một hàng, tường ghép theo nhóm PVP, Chế độ giải trí, ô rộng hai cột cho chế độ có ảnh, ô nhỏ cho chế độ khóa (6 cột, 4 dưới 1180px) → ghi chú lịch |
 | Một chế độ | Banner ảnh sát hai mép dưới thanh đầu trang trong suốt (nhóm, tên, thời lượng · số người · tình trạng; thấp hơn ở các tab công cụ) → Hàng tab cẩm nang dính dưới đầu trang, cuối hàng có nút mở tấm chín ô của mọi phần (khi chế độ có cẩm nang) → Giới thiệu → Một câu nêu những gì chưa ghi nhận → Tấm thông tin còn lại dạng ô → Luật chơi gấp theo nhóm, nhóm đầu mở sẵn → Nguồn | Breadcrumb → Banner có ảnh → Hàng tab → Giới thiệu và nguồn bên trái, tấm thông tin còn lại dạng hàng bên phải → Luật chơi |
 | Cẩm nang Cờ Liên quân | Quân cờ: ô tìm, nút Lọc (giá, Phe, Nghề) và nút chuyển Theo giá / Chỉ số; theo giá là tiêu đề từng giá rồi lưới 5 cột (7 cột từ 600px) chỉ ảnh và tên; bảng chỉ số chỉ giữ cột đang sắp xếp để không cuộn ngang; bấm quân mở chi tiết trong ngăn kéo. Phe & Nghề: danh mục, bấm một mục mở chi tiết trong ngăn kéo; bảng Phe × Nghề cuộn ngang, cột Nghề đứng yên. Trang bị, Chúc phúc, Nhiệm vụ: các hàng ngăn bằng vạch; Chúc phúc lọc bằng ô tìm và chip theo bậc. Đội hình: nút chuyển Bàn cờ / Danh sách; bàn cờ 3 hàng × 7 ô vuông (hàng trước ở trên, phía đối thủ), quân chưa có ô nằm ở hàng chờ dưới bàn; danh sách 5 quân một hàng. Xếp đội hình: bàn cờ là phần chính — bấm ô trống mở sheet chọn quân cho đúng ô đó, bấm quân để chọn rồi bấm ô khác để chuyển hoặc đổi chỗ; chế độ danh sách là 10 ô + ô thêm → Phe/Nghề đang kích hoạt | Quân cờ: một hàng công cụ (tìm, chip giá, chip Phe và chip Nghề mở bảng chọn, nút chuyển); mỗi giá một hàng như cửa hàng trong game, 14 quân một hàng từ 1180px, 7 quân dưới đó; bảng chỉ số sắp được theo nhiều cột. Phe & Nghề: danh mục bên trái, chi tiết bên phải dính dưới hàng tab. Đội hình: mỗi đội hình một thẻ, hai thẻ một hàng. Xếp đội hình: thẻ bàn cờ và mọi quân chờ bên dưới để bấm hoặc kéo vào ô, Phe/Nghề đang kích hoạt ở cột phải. Phân tích: hai cột |
@@ -80,7 +80,45 @@ là hàng thứ hai dính ở đầu màn hình. Trang nằm trong cột `--aov-
 
 ## Admin
 
-Admin vẫn dùng một bố cục, co giãn bằng container query theo độ rộng khung nội dung, vì khung này đổi theo thanh bên và bảng ảnh gốc. Ngoại lệ là màn xem và ghi trận: hai bố cục ở mốc 900px như Wiki và Stream, bên trong mỗi bố cục vẫn đo theo khung.
+Trang Admin dùng một bố cục, co giãn bằng container query theo độ rộng khung nội dung, vì khung này đổi theo danh sách trang bên cạnh và bảng ảnh gốc. Ngoại lệ là điều hướng và màn xem và ghi trận: hai bố cục ở mốc 900px như Wiki và Stream, bên trong mỗi bố cục vẫn đo theo khung.
+
+### Điều hướng
+
+- **Năm khu vực:** Tổng quan, Wiki, Quản lý game, Giải đấu, Hệ thống (`NAV_AREAS` trong `src/app/nav.ts`). Mỗi trang
+  thuộc đúng một khu vực. Trang người đọc không có quyền mở thì ẩn, khu vực không còn trang nào cũng ẩn. Số bài cập
+  nhật mới hiện cạnh trang và cộng lên dấu của khu vực.
+- **Từ 1200px:** thanh biểu tượng 76px ở mép trái, cạnh đó là danh sách trang 232px của khu vực đang chọn. Bấm khu vực
+  trên thanh để xem trang của nó; khu vực của trang đang đọc luôn giữ khung vàng. Ctrl B hoặc nút thu gọn cất danh
+  sách, lựa chọn nhớ trong cookie `sidebar_state`.
+- **900–1199px, hoặc khi đã cất danh sách:** chỉ còn thanh biểu tượng. Bấm khu vực mở danh sách trang nổi bên cạnh, mở
+  một trang thì danh sách đóng.
+- **Dưới 900px:** năm khu vực nằm ở thanh đáy, trong tầm ngón cái. Chạm khu vực mở tấm trượt các ô trang; kéo xuống
+  hoặc chạm ra ngoài để đóng, không có nút X. Tài khoản, giao diện, Cài đặt và Đăng xuất nằm trong tấm Hệ thống.
+  Thanh trượt xuống khi người đọc cuộn trang xuống, hiện lại khi kéo lên một chút (32px), khi về gần đầu trang, khi
+  sang trang khác hoặc khi bàn phím đi tới nó. Trang tự cuộn (như quay lại đúng chỗ cũ) không làm thanh ẩn.
+- **Gần đây:** khu vực Tổng quan thêm năm trang mở gần nhất, lưu trong trình duyệt theo từng tài khoản.
+- Tìm kiếm (Ctrl K) ở đầu thanh biểu tượng; trên điện thoại ở thanh mỏng trên cùng, cạnh dấu tác vụ dữ liệu.
+
+### Đầu trang và dòng thời gian patch
+
+Các trang danh mục (Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ) và Phiên bản và thị trường có đầu trang `PageHeader`
+rồi dòng thời gian patch `CatalogTimeline` ngay dưới.
+
+- **Đầu trang.** Tiêu đề và nhóm nút chung một hàng. Thiếu chỗ thì tiêu đề xuống dòng trước (cắt cân hai dòng), chỉ khi
+  tiêu đề còn hẹp hơn 10rem thì cả nhóm nút xuống hàng dưới. Trang có ô tìm: khung từ 48rem đặt ô tìm giữa tiêu đề và
+  nút, hẹp hơn thì ô tìm là một nút kính lúp mở ô nhập đè lên hàng tiêu đề.
+- **Dòng thời gian.** Mỗi mùa là một mốc trên một đường kẻ, cũ bên trái, mới bên phải. Chỉ mùa đang xem mở ra thành một
+  khung chứa các patch của mùa; các mùa khác chỉ còn tên và số patch, mùa không có patch nào thay đổi thì mờ đi. Mùa
+  đang chứa patch hiện tại giữ patch đó cạnh tên để một chạm là quay về. Chưa chọn gì thì mọi mùa đều mở.
+- Patch đặt tên bằng ngày hiện ngày/tháng (`17/11`), năm đã có ở tên mùa; mã đầy đủ nằm trong tooltip và nhãn đọc màn
+  hình. Nhóm patch chưa gắn mùa mang tên các năm nó trải qua (`2021–2024`), bấm vào thì mở ở patch mới nhất của nhóm, và
+  trong nhóm này mỗi lần sang năm mới có một mốc năm nhỏ.
+- Tên mùa dính ở mép trái khung khi vuốt qua các patch. Khi chọn đổi, hoặc khi số liệu về muộn làm ẩn hiện patch, hàng
+  tự cuộn để cả khung mùa nằm trong màn hình (khung dài hơn màn hình thì đưa patch đang chọn vào giữa). Mép còn nội
+  dung thì mờ dần; không có thanh cuộn và nút mũi tên.
+- **Điện thoại (dưới 768px):** dòng thời gian tràn hai mép màn hình để vuốt bằng ngón cái, nút Tùy chọn chỉ còn icon
+  và mở bảng trượt từ dưới. **Từ 768px:** dòng thời gian nằm trong khung viền dưới tiêu đề; từ 640px nút Tùy chọn có chữ
+  và mở popover.
 
 ### Màn xem và ghi trận
 
@@ -91,7 +129,7 @@ Trận đấu (`/tournaments/:id/matches/:seriesId`) là một bàn làm việc 
 | Cả màn | Vừa một cửa sổ, vùng nội dung không cuộn. Trên: đầu màn 48px. Trái: hình, hàng điều khiển 44px, thanh toàn video 28px, đường thời gian (ít nhất 140px). Phải: khung ghi cao từ dưới đầu màn tới đáy. Chỉ nội dung khung ghi cuộn | Một cột cuộn theo trang: đầu màn trôi đi, hình cùng hàng điều khiển (48px) và thanh toàn video dính trên cùng, rồi các ván, bốn phần, chân khung, nội dung. Chân khung đứng trước nội dung để bước tiếp theo luôn trong tầm mắt; không có thanh dính đáy, không có nút nổi |
 | Hình | Lấy hết chiều cao còn lại, khung ghi lấy bề ngang hình chừa ra: rộng 320–640px (ít nhất một phần tư màn). 1366×768 mở thanh bên: hình 746×420, khung ghi 380px; 1920×1032: 1260×709 và 420px | Rộng hết màn, cao 16:9 nhưng không quá 56% chiều cao cửa sổ, ít nhất 200px. Cửa sổ thấp dưới 560px (điện thoại xoay ngang) thì không dính gì |
 | Đường thời gian | Luôn hiện; phần dư của chiều cao dùng để xếp mốc thành nhiều hàng, không kéo giãn | Cột video hẹp hơn 640px hoặc cửa sổ thấp dưới 560px thì gập sau nút "Dòng thời gian ván n" |
-| Hàng điều khiển | Đo chính nó: từ 700px đủ mọi nút; dưới 700px bỏ thanh âm lượng (nút tắt tiếng còn); dưới 600px phụ đề, YouTube, toàn màn hình vào `⋯`; dưới 480px chỉ còn −10, phát, +10, vị trí, `⋯` | Như wide |
+| Hàng điều khiển | Đo chính nó: từ 700px đủ mọi nút; dưới 700px bỏ thanh âm lượng (nút tắt tiếng còn); dưới 600px hàng nút YouTube, mở trên YouTube, toàn màn hình vào `⋯`; dưới 480px chỉ còn −10, phát, +10, vị trí, `⋯` | Như wide |
 | Đầu màn | Thiếu chỗ thì tên giải ngắn lại trước, rồi vòng đấu, rồi giờ; vùng nội dung từ 1300px mới có tên đầy đủ của hai đội, BO và giờ, dưới 900px (cả khi cửa sổ rộng mà thanh bên mở) ẩn tên giải và vòng đấu | Như wide; dưới 600px nút Xuất bản và chuyển trận vào bảng "Trận này" |
 | Khung ghi | Một phần một lúc, vừa ở 320px. Trận không có video: khung ghi chiếm cả bề ngang, các ván và bốn phần chung một hàng, nội dung hai cột, chân khung một dòng (khung từ 760px) | Như wide; phím tắt tắt, trừ Esc |
 | Menu, ô chọn | Mở trong khung ghi (`PopoverBoundary`), không che hình và đường thời gian | Giữ trong phần dưới video |
@@ -153,7 +191,7 @@ Các hàng của một danh sách dài nằm thẳng trên nền, ngăn nhau b�
 
 ### AOV Wiki: Đêm hoàng kim
 
-Nền xanh mực đậm, thẻ sáng hơn nền một bậc, tiêu đề mục và dấu nhấn vàng đậm; Wiki luôn tối. Màu nằm trong `tokens.css`
+Nền xanh mực đậm, thẻ sáng hơn nền một bậc, dấu nhấn vàng đậm, tiêu đề mục chữ sáng trơn; Wiki luôn tối. Màu nằm trong `tokens.css`
 với tên `--aov-wiki-*` và được `wiki.css` gán vào các token chung.
 
 | Nội dung | Cách trình bày |
@@ -161,7 +199,7 @@ với tên `--aov-wiki-*` và được `wiki.css` gán vào các token chung.
 | Thanh đầu trang | Nền gần đặc màu thanh, vạch vàng mờ ở dưới. Mục đang ở có chữ vàng và gạch chân vàng |
 | Đầu trang danh sách | `CatalogHeading`: tiêu đề màu chữ, một dòng mờ, phiên bản dữ liệu hoặc một nút bên phải; không có ảnh hay hình trang trí |
 | Mở đầu trang chủ và trang tướng | Ảnh tướng phủ nửa phải, mờ dần vào nền ở mép trái và mép dưới; chữ đặt thẳng trên nền bên trái. Trên compact ảnh nằm trên cùng, tên tướng ở chân ảnh |
-| Tiêu đề mục | Màu vàng, số đếm nhỏ màu mờ, tối đa một liên kết bên phải, đường vàng mảnh bên dưới |
+| Tiêu đề mục | Chữ sáng trơn cỡ `--wiki-type-section`, số đếm nhỏ màu mờ, tối đa một liên kết bên phải, đường xám mảnh bên dưới |
 | Thẻ (tướng, ô mục, trang phục, mục kho, chế độ, kỹ năng) | Nền thẻ, bo 10px, không viền, không bóng; rê chuột sáng lên một bậc. Thẻ đang chọn có viền vàng 1px và nền vàng rất nhạt |
 | Thay đổi ở bản này | Một bề mặt, vạch bên trái theo màu của loại thay đổi: tăng sức mạnh xanh lá, giảm đỏ, làm lại cam, mới vàng, còn lại xanh dương |
 | Thay đổi ở bản đang áp dụng trên trang chủ | Nhóm theo loại thay đổi, mỗi tướng một thẻ nhỏ có vạch màu của loại bên trái |
@@ -199,9 +237,9 @@ của người xem, thanh trên và chân trang cũng vậy.
 | Một trận trong lưới | `MatchCard`: một cột của bảng tỉ số, không khung và không nền; vạch phía trên theo sức nặng của vòng (chung kết tổng màu vàng, chung kết nhánh màu nhấn, đang đấu màu đỏ) |
 | Huy hiệu đội | `Crest`: logo trên khiên viền vàng; logo chỉ có một bản thì khiên mang nền của bản đó |
 | Đương kim vô địch | `ChampionRafters`: cờ treo dưới giàn mái nhà thi đấu, nền tối ở cả hai giao diện; màu vải lấy từ logo đội, mỗi ngôi sao là một lần vô địch của hệ thống giải đó |
-| Thống kê tướng | Một vạch là một ván: cao và đặc là thắng, thấp và nhạt là thua, rỗng là chưa rõ. Vạch theo thứ tự ván (`GameMarks`) chỉ ở nơi thứ tự là câu chuyện, như một trận hay một mùa của đội; nơi khác ván thắng đứng trước (`GameCells`). Cả danh sách chung một cỡ vạch nên dài ngắn so được với nhau, cỡ dưới 3px thì thành thanh hai phần. Số phận của một tướng là một thanh (`FateBar`) dài bằng mọi ván đang đếm, luôn kèm số: thắng đặc, thua nhạt, chọn mà chưa rõ kết quả nhạt nhất, bị cấm rỗng, không ai chọn là đường mảnh, chưa ghi lượt cấm là đường chấm. Thắng thua chỉ dùng màu nhấn; xanh và đỏ chỉ khi nói về bên của bản đồ, luôn kèm chữ hoặc vị trí. Tướng bị cấm mất màu và bị gạch chéo bằng một nét trắng viền tối, cùng một nét ở mọi trang. Con số đếm ván mở đúng những ván đó khi Tìm ván hỏi được. Số đếm đứng trước; tỷ lệ tính trên số ván chỉ ghi từ 10 ván, ít hơn thì ghi số ván; tỷ lệ thắng chỉ dùng để xếp khi đủ lượt chọn (`enoughPicks`). Vàng chỉ cho nhà vô địch |
+| Thống kê tướng | Một vạch là một ván: cao và đặc là thắng, thấp và nhạt là thua, rỗng là chưa rõ. Vạch theo thứ tự ván (`GameMarks`) chỉ ở nơi thứ tự là câu chuyện, như một trận hay một mùa của đội; nơi khác ván thắng đứng trước (`GameCells`). Cả danh sách chung một cỡ vạch nên dài ngắn so được với nhau, cỡ dưới 3px thì thành thanh hai phần. Số phận của một tướng là một thanh (`FateBar`) dài bằng mọi ván đang đếm, luôn kèm số: thắng đặc, thua nhạt, chọn mà chưa rõ kết quả nhạt nhất, bị cấm rỗng, không ai chọn là đường mảnh, chưa ghi lượt cấm là đường chấm. Thắng thua chỉ dùng màu nhấn; xanh và đỏ chỉ khi nói về bên của bản đồ, luôn kèm chữ hoặc vị trí. Tướng bị cấm mất màu và đeo huy hiệu cấm đỏ ở góc, cùng một dấu ở mọi trang (xem dòng Tướng bị cấm). Con số đếm ván mở đúng những ván đó khi Tìm ván hỏi được. Số đếm đứng trước; tỷ lệ tính trên số ván chỉ ghi từ 10 ván, ít hơn thì ghi số ván; tỷ lệ thắng chỉ dùng để xếp khi đủ lượt chọn (`enoughPicks`). Vàng chỉ cho nhà vô địch |
 | Đầu trang hồ sơ | `ProfileHead`: ánh màu lấy từ ảnh bìa hoặc logo; có ảnh bìa thì hình của trang đè lên mép ảnh bìa. Các con số ở chân, số lần vô địch màu vàng. Dòng loại trang viết thường |
-| Diễn biến ván | Chỉ có mục tiêu thì là dòng thời gian ngang, mỗi đội một phía của trục; có hạ gục hoặc trên compact thì là danh sách dọc. Ván có mốc trên video thì mỗi diễn biến và mỗi lượt cấm chọn là liên kết vào phòng xem ở giây đó, giờ của diễn biến mang màu nhấn |
+| Diễn biến ván | Chỉ có mục tiêu thì là dòng thời gian ngang, mỗi đội một phía của trục; có hạ gục hoặc trên compact thì là danh sách dọc. Ván có mốc trên video thì mỗi diễn biến, và lượt cấm chọn nào có giây riêng, là liên kết vào phòng xem ở giây đó, giờ của diễn biến mang màu nhấn |
 | Phòng xem | `WatchRoom`: nền đêm ở cả hai giao diện; không gì của Stream nằm đè lên video và không nút nào của YouTube được vẽ lại. Phần theo dõi đi theo video: cấm chọn từng lượt, đội hình cùng số trụ, Rồng, tà thần Caesar tới giây đang xem, giữa hai ván là ván kế; mỗi lượt và mỗi diễn biến bấm được để xem lại. Thanh kể trận: mỗi ván một chương, giờ nghỉ không chiếm chỗ; mốc đã qua đứng ở làn của đội, mốc chưa tới đứng giữa và không nói của đội nào, logo đội thắng chỉ hiện khi đã xem hết ván. Giờ nghỉ, đoạn chờ và tạm dừng tự bỏ qua sau khi đếm ngược, luôn có một nút ở lại. Video chưa có mốc thì thanh kể trận là hàng tab các ván, không có mốc giả |
 | Màu nhấn | Giao diện sáng: xanh tím đậm của lông cú. Giao diện tối: tím oải hương. Liên kết, chip và tab đang chọn theo màu này |
 | Chip | `.hub-pills`: một hàng cuộn ngang, chip đang chọn tô đặc màu nhấn |
@@ -219,7 +257,7 @@ của người xem, thanh trên và chân trang cũng vậy.
 | Tướng, trang bị, phù hiệu, phụ trợ | `EntryPeek` (qua `ReferenceArt`): rê vào hình hiện thẻ tên, chỉ số và một dòng mô tả từ Wiki, chân thẻ là lối mở trang Wiki ở thẻ mới. Bấm hình không rời trang; trên điện thoại chạm hình để mở thẻ |
 | Gợi ý khi rê | `Tip` (`components/stream-tip.tsx`) thay `title`: nhãn nền đậm, cả trang dùng chung một lần chờ. Biểu tượng không chữ (đường đi của đội, ô cấm chưa rõ tướng) luôn có `Tip` |
 | MVP | `MvpBadge`: chữ MVP trên nền vàng huy chương, kèm `Tip` nói rõ MVP của ván, trận hay giải; không dùng ngôi sao |
-| Tướng bị cấm | Hình xám (`--hub-ban-filter`) kèm huy hiệu cấm đỏ ở góc (`--hub-ban-mark`); hàng cấm của ván nằm trong một khay có nhãn "Cấm", trên điện thoại khay bỏ nhãn |
+| Tướng bị cấm | Dùng chung với Admin (`BAN_FACE` trong `packages/ui/src/components/draft-marks`): hình xám (`--aov-ban-filter`) kèm huy hiệu cấm đỏ ở góc (`--aov-ban-mark`), lượt bỏ cấm giữ chỗ với dấu mờ (`data-empty`). Hàng cấm của ván nằm trong một khay có nhãn "Cấm", trên điện thoại khay bỏ nhãn. Nơi hai đội đối mặt, hàng của đội bên phải lật chiều (`DRAFT_ROW` với `data-mirrored`): lượt đầu ở mép ngoài, như màn hình phát sóng; thứ tự trong trang giữ nguyên cho bàn phím và trình đọc màn hình |
 | Tên trong văn bản | `ReferenceText`: trong câu tên có gạch chân màu nhấn, không có mũi tên vì mũi tên chen giữa tên và dấu câu. Rê chuột hiện thẻ xem trước; chạm lần đầu hiện thẻ cạnh tên (không dùng bảng trượt, để người đọc giữ chỗ đang đọc), chạm tiếp mở trang |
 | Thứ hạng | `RankBadge`: ba hạng đầu là đồng xu trong vòng nguyệt quế, hạng 1 có vương miện; không dùng quầng sáng |
 | Tìm kiếm | Mỗi màn hình một ô, ở thanh trên. Trang có danh sách riêng truyền `search` cho `StreamShell` để ô đó lọc danh sách |

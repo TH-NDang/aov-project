@@ -391,6 +391,18 @@ Trang Import chuẩn bị dữ liệu/ảnh rồi gửi một tác vụ có UUID
 
 Lịch phát hành trong patch hiển thị từng thị trường với khoảng từ–đến. Mốc đến suy ra từ bản cập nhật tiếp theo đã lên lịch/xuất bản tại cùng thị trường hoặc kết thúc liên kết ruleset nếu đến trước; chưa có mốc thì hiển thị rõ chưa xác định. Kết thúc mùa không tự kết thúc patch. Không cần migration cho thay đổi giao diện này.
 
+### Thứ tự đặc điểm (ADR-040)
+
+Trang **Thứ tự đặc điểm** (`/hero/trait-order`, nhóm Tướng) sắp các tướng của từng đặc điểm, mạnh nhất lên đầu; vị trí
+là hạng Wiki hiện. Chọn nhóm rồi đặc điểm (điện thoại: ô chọn). Phần **Đã xếp** kéo bằng tay nắm (bàn phím: Space và mũi
+tên), gõ số vào ô vị trí rồi Enter, hoặc dùng nút lên/xuống và bỏ khỏi thứ tự. Phần **Chờ xếp** là tướng chưa có vị trí,
+xếp sẵn theo bộ kỹ năng (nhiều chiêu, có nội tại, khống chế lâu, hồi chiêu ngắn); **Xếp nốt N tướng theo gợi ý** đưa cả
+phần này xuống cuối thứ tự. **Dán danh sách** nhận thứ tự viết sẵn, mỗi dòng một tên tướng (bỏ dấu, hoa thường, số thứ tự
+đầu dòng đều được). Dòng đã đổi so với bản lưu được tô; **Lưu thứ tự** gửi cả thứ tự của đặc điểm, đổi đặc điểm khi chưa
+lưu thì hỏi lại. Thứ tự có hiệu lực ngay trên Wiki; tướng chưa xếp không có hạng. Xem cần `catalog:read`, sắp cần
+`hero:write`. Mỗi dòng ghi các chiêu mang đặc điểm (Nội tại, Chiêu 1… kèm tên), rồi số giây khống chế và hồi chiêu.
+Hai dạng của Flowborn hiện như hai tướng, tên và ảnh lấy từ danh sách dạng của tướng (`playableByCode`).
+
 ## Truy cập trong cùng Wi-Fi
 
 Xem IPv4 Wi-Fi bằng `ipconfig`, ví dụ `192.168.1.6`. Trong `frontend` chạy:
@@ -680,8 +692,8 @@ bản nháp đã được chỉnh ngoài importer. Xem README cùng thư mục �
 ### Thao tác trên sơ đồ trang bị và phù hiệu
 
 - Chọn thẻ trang bị để chỉ hiện nhánh ghép liên quan; nút mở chi tiết nằm bên phải.
-  Nguyên liệu trực tiếp dùng nét liền đậm, nguyên liệu gián tiếp/nâng cấp dùng nét đứt và
-  có mũi tên. Cột đầu chỉ có cổng ra, cột cuối chỉ có cổng vào. Thẻ giữ chiều rộng tối
+  Nguyên liệu trực tiếp dùng nét liền đậm, nguyên liệu gián tiếp/nâng cấp dùng nét đứt mảnh,
+  nhạt hơn, có mũi tên; các đường ra từ một thẻ chung một trục rồi mới tách nhánh. Cột đầu chỉ có cổng ra, cột cuối chỉ có cổng vào. Thẻ giữ chiều rộng tối
   thiểu 220 px; màn hình hẹp cuộn ngang sơ đồ. Bỏ chọn hoặc Esc để ẩn đường nối.
 - Phù hiệu dùng trục liên tục từ icon hệ qua I–II–III, chia các hàng bằng đường ngang.
   Không bao từng hệ/node bằng khung; icon chi tiết và kho chọn ảnh dùng khung tròn.
@@ -707,7 +719,7 @@ URL chuẩn: /hero, /hero/new, /hero/import, /hero/:id, /hero/:id/translations; 
 Thuật ngữ và tham chiếu có tab và biên tập bên phải/bottom. Cấu hình tooltip dùng backend chung; JSON cũ chỉ dùng để chuyển đổi
 của môi trường phát triển, không thay thế snapshot gameplay trong backend.
 
-Timeline danh mục gộp bộ chọn mùa và nút tạo mùa ở hàng đầu, các patch và nút tạo patch bên dưới. `show=all` giữ chế độ toàn bộ dữ liệu tại mốc trong URL; bỏ tham số để chỉ xem thay đổi. Mục kế thừa có nhãn riêng, chỉ ghi không thay đổi khi patch đã hoàn tất rà soát.
+Timeline danh mục là một hàng các mùa, chỉ mùa đang xem mở ra thành các patch của nó (xem "Đầu trang và dòng thời gian patch" trong `frontend/docs/RESPONSIVE.md`). `show=all` giữ chế độ toàn bộ dữ liệu tại mốc trong URL; bỏ tham số để chỉ xem thay đổi. Mục kế thừa có nhãn riêng, chỉ ghi không thay đổi khi patch đã hoàn tất rà soát.
 
 ### Chèn tham chiếu theo nhóm (tiếng Việt)
 
@@ -891,14 +903,15 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
   chứa cả ngày đấu được cắt theo trận; nút "Trận này" đổi sang "Cả video". Nút khoảng ("14 phút") đổi giữa giai đoạn của
   ván và cả video, − và + đổi từng nấc.
 - **Đường thời gian** có làn của đội bên xanh và bên đỏ của ván đang chọn, trục giữa mang bốn mốc của ván (bắt đầu cấm
-  chọn, chốt đội hình, vào trận, kết thúc) và các đoạn tạm dừng. Mốc trên làn là mục tiêu, hạ gục, trang bị cấp 3 và lượt
-  cấm chọn, xếp nhiều hàng khi chật. Bấm để tua, bấm đúp vào làn để ghi cho đội đó, kéo mốc để đổi giây (video chạy theo,
+  chọn, chốt đội hình, vào trận, kết thúc) và các đoạn tạm dừng. Mốc trên làn là mục tiêu, hạ gục và trang bị cấp 3, xếp
+  nhiều hàng khi chật. Bấm để tua, bấm đúp vào làn để ghi cho đội đó, kéo mốc để đổi giây (video chạy theo,
   Esc trả lại), Ctrl và lăn chuột để phóng. Khoảng xem tự theo giai đoạn của ván cho tới khi người ghi phóng tay.
 - **Khung ghi** mở phần hợp với điều video đang chiếu (cấm chọn, chờ vào trận, đang đấu) cho tới khi người ghi chọn một
   phần; chấm vàng là phần còn thiếu. Dấu trên số ván: tam giác là đã sửa sau khi xuất bản hoặc mốc chồng ván khác, máy ảnh
   gạch là chưa đặt mốc, vòng là đang ghi, chấm đặc là đủ dữ liệu chờ xuất bản. `+N` là ván tỷ số nói có mà chưa ghi.
-  - Cấm chọn: bàn cấm chọn và ô chọn tướng luôn mở, chỉ có tướng được phép; Enter lấy tướng đầu tiên, giây của lượt là
-    giây lúc gõ phím đầu. Ván có mười tướng mà chưa có thứ tự lượt thì các lượt gom trong trình duyệt
+  - Cấm chọn: bàn cấm chọn và ô chọn tướng luôn mở, chỉ có tướng được phép; Enter lấy tướng đầu tiên. Lượt chỉ giữ thứ
+    tự, không có giây video riêng; video chỉ đánh dấu lúc bắt đầu cấm chọn và lúc chốt. Đội bên phải đọc từ phải sang
+    trái, tướng bị cấm mang cùng dấu cấm với Stream (`BAN_FACE`, `DRAFT_ROW` trong `@aov/ui/components/draft-marks`). Ván có mười tướng mà chưa có thứ tự lượt thì các lượt gom trong trình duyệt
     (`esports:pending-turns:<gameId>`) và lưu một lần khi đã gọi tên đủ các tướng đã ghi, vì lưu từng lượt sẽ bỏ chúng.
   - Đội hình: hai đội đối mặt theo đường. Chỗ tên là ô chọn tuyển thủ; bấm ảnh để đổi tướng trong đội; bấm phụ trợ, phù
     hiệu, ngọc hoặc trang bị mở phần sửa của tuyển thủ đó thay chỗ bảng, dải mười khuôn mặt chuyển sang người khác và giữ
@@ -918,8 +931,9 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
   tạm dừng vào `timeline`; trang bị đã lên vào `build`, mua/bán vào `equipmentEvents` của tuyển thủ; link video, giây
   bắt đầu và thời lượng vào các trường của ván. Các lần lưu được xếp hàng theo phiên bản; xung đột với người sửa khác
   hiện lỗi kèm nút tải bản mới. Ván đã xuất bản chỉ thay đổi bản nháp cho tới khi xuất bản lại.
-- Icon mục tiêu lớn trong `src/features/esports/assets/objectives` là ảnh thiết kế riêng tạo bằng ChatGPT cho dự án,
-  không lấy từ tài nguyên game.
+- Icon mục tiêu lớn (Caesar, Rồng, trụ, nhà chính) là icon game đã tải lên bản đồ chiến trường 5v5 trong Chế độ chơi:
+  trang trận đọc bản đồ đó rồi đưa icon xuống qua `ObjectiveArt`. Chưa đọc được (hoặc không có quyền xem Chế độ chơi) thì
+  hiện ký hiệu vẽ của Wiki. Stream lấy cùng icon từ bản đồ đã xuất bản.
 - Cần chạy community-service bản có trường `timeline`; bản cũ bỏ qua trường lạ và UI sẽ báo cần khởi động lại.
 - Thành phần trong `src/features/esports/components` và `model` không phụ thuộc API/phiên admin để dùng lại cho trang
   công khai; trang chỉ đọc chỉ cần bỏ quyền ghi.

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 class ReferenceSettingsTest {
     private Entry term(String icon, List<Translation> translations) {
-        return new Entry("slow", "term", translations, icon, true, null, null);
+        return new Entry("slow", "term", translations, icon, true, null, null, null);
     }
 
     private final Translation text = new Translation("vi-VN", "Slow", List.of("Chậm"), "Description");

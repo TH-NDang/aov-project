@@ -18,7 +18,7 @@ Các mục bên dưới vẫn mô tả đích toàn backend; bảng này xác đ
 | Hero admin | GET/POST admin/heroes; GET admin/heroes/publish-readiness; GET admin/heroes/{id}; GET admin/heroes/{id}/revisions; GET revision/draft detail; POST drafts; PUT sáu section; POST publish/discard |
 | Hero public | GET heroes; heroes/{id}; heroes/{id}/manifest; heroes/{id}/changes |
 | Immutable section | hero-profile-revisions, hero-overview-rating-revisions, hero-stats-revisions, hero-skills-revisions, hero-skins-revisions, hero-media-binding-revisions |
-| Patch history | POST admin/patch-variants/{id}/hero-changes; POST admin/hero-changes/{changeSetId}/mechanics/{changeId}/previous; GET patches, patches/{id}, patches/{id}/changes |
+| Patch history | POST admin/patch-variants/{id}/hero-changes; PUT admin/hero-changes/{changeSetId}; PUT admin/hero-changes/{changeSetId}/reasons/{locale}; POST admin/hero-changes/{changeSetId}/mechanics/{changeId}/previous; GET patches, patches/{id}, patches/{id}/changes |
 
 Tất cả path trong bảng nối sau `/api/wiki/v1/`. POST tạo trả 201; publish variant trả 204;
 Hero mutation/publish/discard trả 200 với composition revision mới nhất. Create Hero trả
@@ -160,7 +160,9 @@ dưới tên `totp` cho tài khoản đã bật xác thực hai bước (ADR-028
 
 Callback hợp lệ nhưng bị từ chối/hủy sẽ chuyển về trang hoàn tất với trạng thái lỗi cố định;
 không chuyển thông báo thô của IdP hoặc token vào URL. Popup báo hoàn tất cho opener bằng
-postMessage kiểm tra origin, source và state. Frontend sau đó gọi refresh để lấy access token.
+postMessage kiểm tra origin, source và state. Nếu popup mất opener trên đường đi (một trang có header COOP làm vậy), trang
+hoàn tất báo qua BroadcastChannel `aov-admin-google` cùng origin, Admin chỉ nhận state của lần đăng nhập nó đang chờ, rồi
+popup tự đóng. Frontend sau đó gọi refresh để lấy access token.
 State/verifier được lưu tối đa 5 phút, chỉ dùng một lần, xem giới hạn nhiều replica trong ADR-007.
 
 ### 1.4 Hồ sơ người dùng dùng chung (ADR-008)
@@ -791,7 +793,14 @@ page=0
 size=20
 ```
 
-Trả patch families cùng release/effective metadata của region yêu cầu.
+Trả patch families cùng release/effective metadata của region yêu cầu. Mỗi patch có thêm `sources`: danh sách
+`{url, label, locale, region}` là link tới ghi chú cập nhật chính thức của variant, theo thứ tự biên tập viên chọn (rỗng
+khi chưa có; `locale`, `region` bỏ khi trống). Chi tiết patch (mục 10) trả cùng trường này.
+
+Từ 28/11/2026 (ADR-038) mỗi patch có thêm `markets`: lịch của variant ở mọi thị trường có lịch không bị hủy, kể cả thị
+trường đang khóa, theo thứ tự thị trường. Mỗi dòng `{region, timeZone, effectiveAt?, effectiveOn?}`: `effectiveAt` khi
+biết thời điểm chính xác, `effectiveOn` (ngày theo lịch của thị trường) khi chỉ biết ngày, kể cả khi ngày đã được xác
+nhận. Thị trường không có lịch không xuất hiện. Chi tiết patch trả cùng trường này.
 
 ---
 
@@ -1189,6 +1198,7 @@ PUT /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/combat-stats
     {
       "statKey": "HP",
       "baseValue": 3600,
+      "growthPerLevel": 250,
       "unit": "POINT"
     },
     {
@@ -1204,9 +1214,9 @@ PUT /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/combat-stats
 
 Full replace của section trong draft; không merge field mơ hồ.
 
-Mỗi dòng phải có `baseValue`, thiếu trả 422. Đó là số màn Thuộc tính trong game ghi: chỉ số của tướng không đổi theo
-cấp tướng (cấp 1 đến 15 như nhau), trang bị, phù hiệu và bảng ngọc cộng thêm khi vào trận. Không có mức tăng theo cấp;
-trường `growthPerLevel` đã bỏ, body cũ còn gửi trường này thì nó bị bỏ qua.
+Mỗi dòng phải có `baseValue`, thiếu trả 422: đó là giá trị cấp 1 như màn Thuộc tính trong game. `growthPerLevel` tùy
+chọn, là mức tăng mỗi cấp tướng, không âm (âm trả 422); `null` nghĩa là chưa ghi. Chỉ số có tăng theo cấp (28/11/2026,
+V086 thêm lại trường mà V075 đã bỏ).
 
 `percentValue` tùy chọn, là phần trăm game hiển thị sau dấu `|` (`150 | 20%`). Chỉ `ARMOR`, `MAGIC_DEFENSE`,
 `ARMOR_PIERCE` và `MAGIC_PIERCE` có giá trị này, phải có `baseValue` và nằm trong khoảng 0–100; sai trả 422. Bỏ trống
@@ -1823,7 +1833,8 @@ Request:
 Auto diff có thể gợi ý payload nhưng không tự public mà không review.
 
 `sourceKind` mặc định `SNAPSHOT`: bắt buộc `toHeroRevisionId` là revision GAME_PATCH đã xuất bản đúng
-variant. `PATCH_NOTES` ghi từ ghi chú cập nhật chính thức: bắt buộc `sourceUrl` HTTP(S), không bắt buộc
+variant. `PATCH_NOTES` ghi từ ghi chú cập nhật chính thức: cần nguồn, là `sourceUrl` HTTP(S) riêng hoặc link chung
+của patch (`admin/patch-variants/{id}/sources`); bỏ `sourceUrl` khi patch chưa có link chung trả 422. Không bắt buộc
 revision nguồn/đích, dòng STAT/SKILL bắt buộc `oldValue` và `newValue`, không nhận dòng VISUAL; khóa chỉ
 số và kỹ năng phải thuộc snapshot đã xuất bản mới nhất của tướng khi có. Lỗi kiểm tra trả
 `HERO_INVALID_CONTENT`.
@@ -1840,7 +1851,7 @@ GET /api/wiki/v1/admin/heroes/{heroId}/patch-view?patchVariantId=...
 ```
 
 Quyền `catalog:read`. Trả `anchor` (revision dùng làm mốc, `direction`: `EXACT`, `FORWARD`,
-`BACKWARD` hoặc `NONE`), `stats` (statKey, unit, baseValue, percentValue, `provenance`:
+`BACKWARD` hoặc `NONE`), `stats` (statKey, unit, baseValue, percentValue, growthPerLevel, `provenance`:
 `OBSERVED`, `DERIVED`, `CARRIED`, changeSetId, patchVariantId), `roles` (roleCode, provenance,
 changeSetId, patchVariantId), `skillFields` (skillKey, fieldKey, value, provenance, changeSetId,
 patchVariantId) và `appliedChangeSetIds`. Giá trị suy ra ghi change set và patch đã đặt giá trị đó. Suy ra theo
@@ -1863,6 +1874,25 @@ Quyền `patch:write`. Body `{description, sourceUrl}`: `description` là văn b
 xóa. Change set hoặc dòng không tồn tại trả 404 `HERO_PATCH_CHANGE_NOT_FOUND`, nội dung sai trả 422
 `HERO_INVALID_CONTENT`. Trả 201 `{id}` là `changeId`. Mô tả không
 đổi `patch-view` và không tạo snapshot ([ADR-016](adr/ADR-016-patch-note-changes.md)).
+
+### 39b2. Lý do chỉnh sửa của change set
+
+```http
+PUT /api/wiki/v1/admin/hero-changes/{changeSetId}/reasons/{locale}
+```
+
+Quyền `patch:write`. Ghi "Lý do chỉnh sửa" mà bài cập nhật chính thức đưa cho tướng, theo từng locale. Body
+`{reason, expectedVersion}`: `reason` được cắt khoảng trắng hai đầu, tối đa 4.000 ký tự; rỗng hoặc `null` là xóa lý do
+của locale đó. `expectedVersion` là `reason.version` đọc được ở locale đó, `0` khi chưa có; khác thì trả 409
+`HERO_PATCH_CHANGE_CONFLICT`. Locale phải là BCP 47 chuẩn, sai locale hoặc quá dài trả 422 `HERO_INVALID_CONTENT`;
+change set không tồn tại trả 404 `HERO_PATCH_CHANGE_NOT_FOUND`. Trả 200 `{locale, reason, version}`; sau khi xóa
+`reason` là `null` và `version` là `0`. Gửi lại đúng nội dung đang có không tăng version và không ghi audit.
+
+Lý do là văn bản biên tập nằm cạnh change set như đánh giá tổng thể: vẫn sửa được khi `wiki.hero.change-edits` đã khóa
+các dòng thay đổi. Nhiều tướng không có lý do trong bài chính thức, nên trường này không bắt buộc. Các API đọc change
+set (`GET admin/patch-variants/{id}/hero-changes`, `GET heroes/{heroId}/changes`, `GET patches/{id}/changes`) trả thêm
+`reason: {text, locale, version}` khi có, rơi về locale khác theo cùng thứ tự với tóm tắt
+(locale yêu cầu → en-US → vi-VN); không có lý do thì bỏ hẳn trường.
 
 ### 39c. Thư viện ảnh của tướng
 
@@ -1951,6 +1981,36 @@ Request:
 ```
 
 Backend validate ruleset assignment của region tại effective time.
+
+### 42.1 Thay lịch của cả patch (28/11/2026, ADR-038)
+
+```http
+PUT /api/wiki/v1/admin/patch-variants/{variantId}/releases
+```
+
+```json
+{
+  "releases": [
+    { "regionId": "...VN", "effectiveAt": "2026-09-28T20:30:00Z", "sourceUrl": "https://lienquan.garena.vn/..." },
+    { "regionId": "...TW", "effectiveAt": "2026-09-23T00:00:00Z" },
+    { "regionId": "...ID", "effectiveOn": "2026-09-18" }
+  ]
+}
+```
+
+- Cần `patch:publish`, trả 204. Tối đa 16 dòng, mỗi thị trường một dòng, mỗi dòng đúng một trong `effectiveAt` và
+  `effectiveOn`, `sourceUrl` HTTP(S) tùy chọn (tối đa 2.000 ký tự). Danh sách rỗng xóa mọi lịch của variant; danh sách
+  có dòng cần variant đã publish.
+- Thị trường không có trong danh sách mất lịch. Dòng cùng thời điểm (ngày so ngày, giờ so giờ) giữ nguyên id, trạng
+  thái và xác nhận, chỉ cập nhật `sourceUrl`. Dòng đổi thời điểm: giờ chính xác thành `SCHEDULED` áp dụng từ lúc đó, ngày
+  thành `DRAFT` chờ xác nhận lại.
+- Mọi dòng thêm hoặc đổi đều kiểm tra lịch mùa của thị trường; giờ chính xác còn kiểm tra ruleset của thị trường tại lúc
+  đó và thứ tự patch (dòng của chính variant không tính). Thị trường đang khóa cũng nhận giờ chính xác.
+- Lỗi: 404 `PATCH_NOT_FOUND` khi variant hoặc thị trường không tồn tại; 422 `PATCH_INVALID` khi thiếu hoặc thừa thời
+  điểm, trùng thị trường, ngoài mùa, sai ruleset, đảo thứ tự hoặc variant chưa publish; 409 `PATCH_CONFLICT` khi trùng
+  thời điểm với patch khác của cùng thị trường.
+- Có thay đổi thì ghi một audit `PATCH_RELEASES_REPLACED` (aggregate PATCH, id variant) với số dòng `removed`, `moved`,
+  `added`, `relinked`.
 
 ---
 
@@ -2497,7 +2557,7 @@ POST admin/patches/{id}/variants thêm beforeVariantId tùy chọn: chèn trư�
 ## Tổng quan phát hành cho admin
 
 - GET `/api/wiki/v1/admin/publication-overview`, quyền `catalog:read`, không nhận query parameter. Trả `asOf`, `markets`, `rulesets`, `assignments`, `seasons`, `variants`, `releases`. Variant có `patchTitle` nullable: tên vi-VN, không có thì tên en-US, rồi tên của locale đầu tiên theo thứ tự chữ cái. Market có currentRulesetId/currentSeasonId/currentReleaseId nullable. Phase mùa: UPCOMING/CURRENT/ENDED; phase release: UPCOMING/CURRENT/PAST/DRAFT/CANCELLED. PAST biểu thị đã đến lịch nhưng không còn current, không phải chứng nhận nguồn ngoài game. Mốc ngày giờ ISO-8601. Contract nằm trong hero-authoring.openapi.json, frontend sinh type từ contract.
-- GET `/api/wiki/v1/admin/patch-variants/{id}/hero-changes?locale=vi-VN`, quyền `catalog:read`. Trả change set có heroCode, heroId, revision nguồn/đích, summary với actualLocale và danh sách changes. Change set của một dạng có thêm `holderId`, `holderCode`, `formKey` (ADR-024); trang patch công khai nhận cùng các trường. Chỉ trả thay đổi được biên tập, không tự tạo khác biệt từ baseline. Giai đoạn này chỉ có provider Hero.
+- GET `/api/wiki/v1/admin/patch-variants/{id}/hero-changes?locale=vi-VN`, quyền `catalog:read`. Trả change set theo thứ tự biên tập viên đã sắp (xem PUT .../hero-changes/order), có heroCode, heroId, revision nguồn/đích, summary với actualLocale và danh sách changes. Change set của một dạng có thêm `holderId`, `holderCode`, `formKey` (ADR-024); trang patch công khai nhận cùng các trường. Chỉ trả thay đổi được biên tập, không tự tạo khác biệt từ baseline. Giai đoạn này chỉ có provider Hero.
 
 Frontend dùng TanStack Query cho tổng quan (làm mới 60 giây), danh mục và snapshot tướng, bảng thay đổi theo variant/locale (chỉ tải khi mở). Sau mutation thiết lập mùa/patch hoặc ghi thay đổi, invalidate các cache liên quan. Đổi trang giữ cache theo cơ chế workspace hiện có.
 
@@ -2555,7 +2615,7 @@ và effectiveOn (YYYY-MM-DD). Ngày không có giờ được lưu DATE, effecti
 không tự áp dụng vào nửa đêm. POST admin/patch-releases/{id}/confirm (patch:publish) xác nhận
 đang áp dụng ở thời điểm server, chỉ khi ngày đã tới, đúng ruleset/lịch mùa và không đảo thứ tự.
 Từ 26/11/2026, ngày phát hành trước hôm nay theo múi giờ thị trường là bản ghi lịch sử: mốc kích hoạt
-và confirmed_at là đầu ngày đó, để lưu trữ các mùa cũ được xác nhận sau mà vẫn đúng thứ tự; chỉ bản có
+và confirmed_at là đầu ngày đó (hoặc giờ mở mùa của thị trường nếu mùa mở muộn hơn trong chính ngày đó), để lưu trữ các mùa cũ được xác nhận sau mà vẫn đúng thứ tự; chỉ bản có
 ngày là hôm nay lấy thời điểm server. Admin xác nhận một lượt mọi bản chờ của thị trường, cũ trước.
 Ghi confirmed_at và mốc kích hoạt nội bộ effective_at; không biến thời điểm xác nhận thành
 thời điểm phát hành được nguồn công bố. Gọi lại xác nhận thành công là idempotent.
@@ -2633,7 +2693,7 @@ vẹn; không sửa snapshot đã lưu. Khi bổ sung trường gameplay capture
 `GET /admin/heroes/import/fields` thêm overviewRatings và combatStats, type=json.
 `values.overviewRatings` nhận `{scaleCode,survivability,attackDamage,skillEffects,difficulty,derived,sources}`;
 scale đã có GAME_OVERVIEW_10 giới hạn 0–10, derived bắt buộc có nguồn. `values.combatStats` nhận
-`{values:[{statKey,baseValue,percentValue?,unit}],sources}`; mỗi dòng phải có `baseValue`,
+`{values:[{statKey,baseValue,percentValue?,growthPerLevel?,unit}],sources}`; mỗi dòng phải có `baseValue`,
 `percentValue` theo cùng quy tắc của cập nhật chỉ số chiến đấu.
 Đây là field cấp object: OVERWRITE thay cả object, FILL_EMPTY chỉ điền nếu section chưa có dữ liệu,
 SKIP giữ nguyên. Bỏ field khỏi values không xóa section. Tên field/kiểu không hợp lệ trả 422.
@@ -2968,7 +3028,8 @@ Ngoại trừ REMOVED, target nằm đúng patch. From là snapshot đã xuất 
 UPDATED/BUFF/NERF/BALANCE/REWORK/FIX cần GAME_PATCH và from; ADDED và DATA_BASELINE là nhãn độc lập.
 REMOVED chỉ một kind, cho phép target ở patch trước để bổ sung lịch sử khi đã có nguồn.
 Tóm tắt theo locale và nguồn HTTP bắt buộc. Trả 201 {id}; trùng owner/patch 409, sai nội dung 422.
-Không cung cấp API kéo đổi/xóa lịch sử đã xác nhận.
+Không có API xóa lịch sử đã ghi. Change set tướng sửa tại chỗ được bằng PUT admin/hero-changes/{changeSetId} khi công
+tắc sửa còn mở.
 
 PUT /admin/hero-changes/{changeSetId}/assessment cần patch:write, nhận {kind,expectedVersion}.
 Kind dùng HeroChanges (ADJUSTMENT hiển thị Cân bằng) và thêm `RELEASE` (Ra mắt) chỉ cho change set có
@@ -2977,22 +3038,51 @@ version=0, lưu tăng version, xung đột 409. Change set không tồn tại tr
 API hero changes thêm overallKind,assessmentVersion; gameplayChanges của /admin/heroes thêm overallKind nullable,
 giữ nguyên changeKinds là nhãn chi tiết. Sửa đánh giá không thay sự kiện kỹ năng/chỉ số.
 
+PUT /admin/patch-variants/{variantId}/hero-changes/order cần patch:write, nhận {changeSetIds} (tối đa 500) và trả 204.
+Danh sách phải nêu mỗi change set của variant đúng một lần: thiếu, thừa hoặc có change set của variant khác trả 409
+`HERO_PATCH_CHANGE_CONFLICT`; trùng id trả 422; variant không tồn tại trả 404. Thứ tự này áp cho
+GET admin/patch-variants/{id}/hero-changes và trang patch công khai; change set ghi sau lần sắp xếp đứng đầu cho tới
+lần sắp xếp kế tiếp. Lưu khi có vị trí đổi thì ghi audit `HERO_PATCH_CHANGES_REORDERED` (aggregate PATCH, id variant).
+
+PUT /admin/hero-changes/{changeSetId} cần patch:write, nhận `{sourceUrl, summaryTranslations, changes}` cùng dạng và
+cùng giới hạn với lúc ghi (mục 39), trả 204. Lần sửa ghi đè change set tại chỗ, không tạo phiên bản mới
+([ADR-016](adr/ADR-016-patch-note-changes.md), bổ sung 2026-11-27): thay toàn bộ dòng thay đổi, thay tóm tắt của các
+locale được gửi (locale khác giữ nguyên) và thay `sourceUrl`. Tướng, patch, `sourceKind`, revision nguồn/đích,
+`introducesHero`, đánh giá tổng thể và vị trí trong patch không đổi. Nội dung được kiểm tra như lúc ghi theo nguồn của
+change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại trả 404 `HERO_PATCH_CHANGE_NOT_FOUND`. Mô tả
+"trước khi đổi" (mục 39b) đi theo dòng MECHANIC mới đầu tiên có cùng `mechanicKey`. Ghi audit `HERO_PATCH_CHANGE_EDITED`
+(aggregate HERO). Khi wiki-service chạy với `HERO_CHANGE_EDITS=false` (`wiki.hero.change-edits`), mọi lần sửa trả 409
+`HERO_PATCH_CHANGE_LOCKED`.
+
 ### Xem toàn bộ dữ liệu tại mốc và rà soát patch
 
 - `GET /admin/patch-variants/{id}/notes/{locale}` cần `catalog:read`, trả `{body, version}` của đúng patch và ngôn ngữ (chưa ghi: chuỗi rỗng, phiên bản 0).
   `PUT` cùng đường dẫn cần `patch:write`, nhận `{body, expectedVersion}`; tối đa 20.000 ký tự, để trống để bỏ ghi chú, xung đột trả 409.
   Ghi chú bổ sung không tạo sự kiện gameplay cho tướng hoặc kho trang bị.
+- `GET /admin/patch-variants/{id}/sources` cần `catalog:read`, trả danh sách `{url, label, locale, region}` theo thứ tự.
+  `PUT` cùng đường dẫn cần `patch:write`, nhận `{sources: [{url, label, locale, region}]}` và thay cả danh sách: tối đa
+  20 link (10 trước 28/11/2026), `url` HTTP(S) tối đa 2.048 ký tự và không trùng, `label` không rỗng tối đa 80 ký tự
+  (cắt khoảng trắng hai đầu), `locale` bỏ trống hoặc là thẻ BCP 47 chuẩn, `region` bỏ trống hoặc là mã thị trường có
+  thật (`VN`, `TH`, `TW`, `ID`, ...; ADR-038). Sai trả 422 `PATCH_INVALID`, variant không tồn tại trả 404. Lưu khi danh
+  sách đổi thì ghi audit `PATCH_SOURCES_UPDATED` (aggregate PATCH, id variant). Link chung là nguồn của mọi change set
+  `PATCH_NOTES` không có `sourceUrl` riêng và hiện trên trang patch công khai. Từ 28/11/2026 Admin chỉ ghi link chung,
+  không gửi `sourceUrl` riêng cho change set mới (ADR-016).
 
 - `GET /admin/patch-variants/{id}/hero-stat-samples` cần quyền `catalog:read`. Mỗi tướng có tối đa một mẫu,
   lấy revision mới nhất còn hiệu lực gắn trực tiếp với variant và bộ luật. Mẫu có trạng thái nháp, vai trò,
   chỉ số cơ bản đã nhập (`value`, `unit`, `percent`) và các giá trị đọc thủ công từ ảnh kèm patch và cấp tướng nếu biết.
   Mặc định kế thừa không được tính như một lần quan sát.
 
-- `GET /admin/patch-variants/{id}/stat-defaults` cần quyền `catalog:read`. Mỗi dòng trả mã thuộc tính,
-  giá trị, đơn vị, URL nguồn, patch khai báo và phiên bản của dòng. API kế thừa từ các patch đã xuất bản trong cùng bộ luật.
-- `PUT /admin/patch-variants/{id}/stat-defaults/{key}` cần quyền `patch:write`. Body gồm
-  `baseValue`, `unit` (POINT hoặc PERCENT), `sourceUrl` và `expectedVersion` của dòng tại patch đích
-  (0 khi tạo). Thành công trả 204 và mở lại rà soát nếu cần. Khi xung đột phiên bản, trả 409.
+- Mặc định chung của chỉ số tướng, không theo patch (V086, ADR-036; thay `/admin/patch-variants/{id}/stat-defaults`
+  đã bỏ). `GET /admin/hero-stat-rules` cần `catalog:read`, `GET /hero-stat-rules` công khai; cả hai trả mỗi chỉ số một
+  dòng `{statKey, unit, baseValue, percentValue, growthPerLevel, capValue, sourceUrl, version}`, xếp theo mã.
+- `PUT /admin/hero-stat-rules/{key}` cần `hero:write`. Body `{unit, baseValue?, percentValue?, growthPerLevel?, capValue?,
+  sourceUrl?, expectedVersion}`, `expectedVersion` là 0 khi thêm. Cần ít nhất giá trị cấp 1, mức tăng hoặc giới hạn; số
+  không âm; giới hạn lớn hơn 0 và không nhỏ hơn giá trị cấp 1; `percentValue` 0–100 chỉ cho `ARMOR`, `MAGIC_DEFENSE`,
+  `ARMOR_PIERCE`, `MAGIC_PIERCE` và cần giá trị cấp 1; nguồn là HTTP(S). Sai trả 422 `HERO_INVALID_CONTENT`, lệch phiên
+  bản trả 409 `HERO_STAT_RULE_CONFLICT`. Thành công trả 200 với dòng mới và ghi audit `HERO_STAT_RULE_SET`.
+- `DELETE /admin/hero-stat-rules/{key}?expectedVersion=` cần `hero:write`: bỏ giá trị chung, tướng giữ giá trị riêng. Trả
+  204, 404 `HERO_STAT_RULE_NOT_FOUND` hoặc 409; ghi audit `HERO_STAT_RULE_REMOVED`.
 
 - `GET /admin/{heroes|items|enchantments|arcana|spells}` thêm `includeUnchanged=true` khi lọc `seasonId` / `patchVariantId`: kế thừa dữ liệu đã xuất bản đến mốc đích. Mặc định giữ chế độ chỉ thay đổi.
 - Với Trang bị và Phụ trợ, danh sách quản trị “Tất cả” có thể gửi thêm `includeUnscoped=true` cùng ruleset và mốc đang xem. Khi chưa có bản có ngày áp dụng phù hợp, danh sách trả bản đã xuất bản chưa rõ patch và giữ nguyên patch rỗng. Hồ sơ này không tạo thay đổi gameplay tại mốc đang xem.
@@ -3015,8 +3105,10 @@ Các đường dẫn dưới đây nằm dưới `/api/wiki/v1`:
 
 `settings`: `{schemaVersion:1, autoRecognize, fallbackLocale, entities}`. Mỗi entity có `id` là khóa
 tham chiếu, `kind` (`term`, `hero`, `item`, `enchantment`, `arcana`, `spell`), `translations:[{locale,name,aliases,description}]`, tùy chọn
-`icon`, `autoMatch`, `display:{color,underline,showIcon}`, `destinations:{admin,wiki}`. Đích đến phải
-là đường dẫn nội bộ. Tối đa 2.000 mục, 30 bản dịch/mục, 20 tên gọi khác/bản dịch, 4.000 ký tự mô tả.
+`icon`, `autoMatch`, `display:{color,underline,showIcon}`, `destinations:{admin,wiki}`, `inGlossary`. Đích đến phải
+là đường dẫn nội bộ. `inGlossary:false` đánh dấu thuật ngữ mà trang Thuật ngữ của Wiki không liệt kê (từ chỉ dùng khi dịch
+bài Stream, ADR-037): Wiki không tạo trang, không tìm và không liên kết tới nó, còn việc dịch bài vẫn đọc nó; thiếu trường này
+nghĩa là thuật ngữ được liệt kê. Tối đa 2.000 mục, 30 bản dịch/mục, 20 tên gọi khác/bản dịch, 4.000 ký tự mô tả.
 Không đưa audit, token hoặc revision nháp vào API công khai. Tùy chỉnh tướng/trang bị chỉ xuất hiện
 trong catalog công khai nếu đối tượng gốc được công khai tại context tương ứng.
 
@@ -3266,38 +3358,48 @@ hợp đồng và tính bất biến của snapshot theo đặc tả 04.
 
 GET `/api/wiki/v1/videos` (công khai)
 - Query: `subjectKind` và `subjectId` bắt buộc, `subjectKey` tùy chọn; tham số khác trả 400.
-- `subjectKind=HERO` trả cả video của kỹ năng và trang phục của tướng đó. `SKILL`, `SKIN` kèm
-  `subjectKey` thu về một mục. `subjectKey` với loại khác trả 422 `VIDEO_INVALID`.
+- `subjectKind=HERO` trả cả video trang phục của tướng đó. `SKIN` kèm `subjectKey` thu về một trang phục.
+  `subjectKey` với loại khác trả 422 `VIDEO_INVALID`. Từ V083 không còn loại `SKILL` (trả 400); video về kỹ năng
+  là video `HERO` với `purpose=SKILL_DEMO`.
 - Trả `{items: [...]}`, tối đa 200 dòng `PUBLISHED`, theo `displayOrder` rồi ngày đăng mới nhất. Mỗi dòng
   không có `status`, `origin`, `version`. Cache: chính sách public của mục 51. Lọc theo patch do client thực hiện.
+- `subjectKind=PATCH` (28/11/2026, ADR-038) nhận id variant và trả video của patch cùng video `PATCH_CHANGE` có
+  `patchVariantId` là variant đó (thường là video của tướng), theo `publishedOn` rồi `publishedAt` cũ trước, dòng không
+  có ngày xếp cuối. Client tự chia trước và sau phát hành theo `markets` của patch.
+- Mỗi dòng có thêm `publishedAt` (thời điểm đăng) và `locale` (ngôn ngữ của video) khi biết.
 
-Các API quản trị đều cần `catalog:read`. Ghi cần `hero:write` (tướng, kỹ năng, trang phục), `item:write`,
-`enchantment:write`, `arcana:write` hoặc `spell:write`. Đưa video vào hoặc ra khỏi `PUBLISHED` cần thêm
+Các API quản trị đều cần `catalog:read`. Ghi cần `hero:write` (tướng, trang phục), `item:write`,
+`enchantment:write`, `arcana:write`, `spell:write` hoặc `patch:write` (video của patch). Đưa video vào hoặc ra khỏi `PUBLISHED` cần thêm
 capability `:publish` tương ứng; thiếu quyền trả 403.
 
 GET `/api/wiki/v1/admin/videos`
-- Query: `subjectKind`, `subjectId`, `subjectKey`, `status`, `purpose`, `origin`, `q`, `page`, `size` (1 đến 100,
-  mặc định 24). `HERO` kèm `subjectId` gồm cả kỹ năng và trang phục của tướng. Trả `PageSlice`.
+- Query: `subjectKind`, `subjectId`, `subjectKey`, `status`, `purpose`, `origin`, `q`, `patchVariantId`, `page`,
+  `size` (1 đến 100, mặc định 24). `HERO` kèm `subjectId` gồm cả trang phục của tướng. `patchVariantId` giữ các video
+  ghi patch đó (video của patch và video thay đổi gắn patch). Trả `PageSlice`.
 
 GET `/api/wiki/v1/admin/videos/subjects`
 - Query: `locale`, mặc định `vi-VN`. Trả `{items: [{kind, id, key, code, name, aliases}]}` cho mọi mục có thể
-  gắn video. `aliases` gồm tên cũ và mã cũ, dùng để so khớp dữ liệu nhập.
+  gắn video, kể cả mọi patch variant (`kind=PATCH`, `code` là mã patch, `name` là tiêu đề patch). `aliases` gồm tên cũ và mã cũ, dùng để so khớp dữ liệu nhập.
 
 POST `/api/wiki/v1/admin/videos` và PUT `/api/wiki/v1/admin/videos/{id}`
 - Body: `subjectKind`, `subjectId`, `subjectKey`, `purpose`, `title`, `note`, `url`, `startSeconds`,
-  `durationSeconds`, `channelName`, `publishedOn`, `patchVariantId`, `displayOrder`, `status`,
+  `durationSeconds`, `channelName`, `publishedOn`, `publishedAt`, `locale`, `patchVariantId`, `displayOrder`, `status`,
   `expectedVersion` (bắt buộc với PUT). POST trả 201.
+- `PATCH_PREVIEW`, `PATCH_OVERVIEW`, `PATCH_REVIEW` chỉ dành cho `subjectKind=PATCH`; video `PATCH` chỉ nhận ba mục
+  đích đó và `OTHER`. Video `PATCH` luôn có `patchVariantId` bằng `subjectId` (gửi khác trả 422). `locale` bỏ trống
+  hoặc là thẻ BCP 47 chuẩn.
 - `url` chỉ nhận `http`, `https`. Mọi dạng link YouTube đổi về `https://www.youtube.com/watch?v=ID`; `startSeconds`
   null thì lấy từ `t=` hoặc `start=` của link. Thiếu `displayOrder` khi tạo thì xếp cuối.
-- Lỗi: 422 `VIDEO_INVALID`, 422 `VIDEO_SUBJECT_NOT_FOUND`, 404 `PATCH_NOT_FOUND` khi patch không tồn tại,
-  404 `VIDEO_NOT_FOUND`, 409 `VIDEO_DUPLICATE`, 409 `VIDEO_CONFLICT`. Audit `VIDEO_CREATED`, `VIDEO_UPDATED`.
+- Lỗi: 422 `VIDEO_INVALID` (từ 28/11/2026 cả khi `patchVariantId` không tồn tại, trước đó là 404
+  `PATCH_NOT_FOUND`), 422 `VIDEO_SUBJECT_NOT_FOUND`, 404 `VIDEO_NOT_FOUND`, 409 `VIDEO_DUPLICATE`, 409 `VIDEO_CONFLICT`. Audit `VIDEO_CREATED`, `VIDEO_UPDATED`.
 
 DELETE `/api/wiki/v1/admin/videos/{id}?expectedVersion=`
 - Trả 204. Audit `VIDEO_DELETED`. Video nhập từ dữ liệu thu thập nên ẩn thay vì xóa để không quay lại.
 
 POST `/api/wiki/v1/admin/videos/import`
-- Body: `{items: [{subjectKind, subjectId, subjectKey, purpose, title, url, durationSeconds, publishedOn,
-  displayOrder, status}]}`, 1 đến 500 dòng; kiểm tra quyền của mọi dòng trước khi ghi.
+- Body: `{items: [{subjectKind, subjectId, subjectKey, purpose, title, url, durationSeconds, channelName,
+  publishedOn, publishedAt, locale, patchVariantId, displayOrder, status}]}`, 1 đến 500 dòng; kiểm tra quyền của mọi
+  dòng trước khi ghi. Dòng sai mục đích, sai `locale` hoặc gắn patch không tồn tại bị báo trong `rejected`.
 - Trả `{created, skipped, rejected: [{index, reason}]}`. Dòng đã có bị bỏ qua và giữ nguyên; dòng sai được báo
   mà không làm hỏng cả lô. Audit `VIDEOS_IMPORTED` nếu có dòng được thêm.
 
@@ -3306,7 +3408,7 @@ POST `/api/wiki/v1/admin/videos/import`
 Nội dung trả `contentLocale: "vi-VN"`. Ảnh trả dạng `{assetId, url, width, height, credits}` chỉ khi asset dùng
 được; asset thiếu hoặc chưa sẵn sàng bị bỏ qua thay vì lỗi. Mã lỗi thuộc `GameModeErrorCode`:
 404 `GAME_MODE_NOT_FOUND`, 404 `GAME_MODE_REVISION_NOT_FOUND`, 404 `GAME_MODE_GUIDE_NOT_FOUND`,
-404 `GAME_MODE_LINEUP_NOT_FOUND`, 409 `GAME_MODE_CONFLICT`, 409 `GAME_MODE_CODE_TAKEN`,
+404 `GAME_MODE_MAP_NOT_FOUND`, 404 `GAME_MODE_LINEUP_NOT_FOUND`, 409 `GAME_MODE_CONFLICT`, 409 `GAME_MODE_CODE_TAKEN`,
 422 `GAME_MODE_INVALID_CONTENT` (kèm `missingFields` khi xuất bản thiếu dữ liệu), 403 `GAME_MODE_FORBIDDEN`,
 429 `GAME_MODE_RATE_LIMITED`.
 
@@ -3315,11 +3417,16 @@ Nội dung trả `contentLocale: "vi-VN"`. Ảnh trả dạng `{assetId, url, wi
 GET `/api/wiki/v1/game-modes`
 - Không có query. Trả `{items: [GameModeCard]}` của các chế độ đã xuất bản, sắp theo nhóm (`PVP` trước) rồi
   thứ tự hiển thị. Card gồm `code`, `name`, `group`, `summary`, `playersLabel`, `duration`, `availability`,
-  `art`, `hasGuide`.
+  `art`, `hasGuide`, `hasMap`.
 
 GET `/api/wiki/v1/game-modes/{code}`
 - Trả chế độ đã xuất bản: card + `rules`, `heroes`, `specialItems`, `sources`, `publishedAt`. 404 khi chưa
   xuất bản.
+
+GET `/api/wiki/v1/game-modes/{code}/map`
+- Trả bản đồ chiến trường đã xuất bản: `{modeCode, modeName, contentLocale, revisionId, publishedAt, content,
+  images}`; `content` theo mục “Bản đồ chiến trường” ở 01, `images` là ảnh nền đã hydrate theo `assetId`.
+  404 `GAME_MODE_MAP_NOT_FOUND` khi chế độ chưa xuất bản hoặc chưa có bản đồ xuất bản.
 
 GET `/api/wiki/v1/game-modes/{code}/auto-chess`
 - Trả cẩm nang đã xuất bản: nội dung ở 01, ảnh đã hydrate, mỗi đội hình đề xuất có `likes`, `recentLikes`.
@@ -3363,11 +3470,11 @@ DELETE `/api/wiki/v1/users/me/game-modes/{code}/auto-chess/lineups/{lineupId}?ex
 ### Admin
 
 Cần `catalog:read`; ghi cần `gamemode:write`; xuất bản, ẩn/hiện đội hình cần `gamemode:publish`.
-Mọi thao tác ghi có `expectedVersion` trừ tạo mới; audit `GAME_MODE_*`, `AUTO_CHESS_*`, `LINEUP_*`.
+Mọi thao tác ghi có `expectedVersion` trừ tạo mới; audit `GAME_MODE_*`, `AUTO_CHESS_*`, `MAP_GUIDE_*`, `LINEUP_*`.
 
 - GET `/api/wiki/v1/admin/game-modes` — danh sách mọi chế độ: `id`, `code`, `name`, `group`, `order`,
   `guideKind`, `published` (revision xuất bản gần nhất hoặc null), `draft` (nháp mở hoặc null), `guide`
-  (trạng thái cẩm nang).
+  (trạng thái cẩm nang), `map` (trạng thái bản đồ, cùng dạng `{published, draft}`).
 - POST `/api/wiki/v1/admin/game-modes` — body `{code, name, group, content?}`; tạo identity và nháp đầu; 201.
   409 `GAME_MODE_CODE_TAKEN` khi trùng mã.
 - GET `/api/wiki/v1/admin/game-modes/{id}` — nháp mở nếu có, không thì bản xuất bản gần nhất; kèm
@@ -3382,6 +3489,12 @@ Mọi thao tác ghi có `expectedVersion` trừ tạo mới; audit `GAME_MODE_*`
   (GET hiện hành, GET `revisions`, GET `revisions/{revisionId}`, POST `drafts` với `{changeNote, content?}` —
   `content` chỉ dùng cho nháp đầu tiên khi chưa có bản xuất bản, PUT `drafts/{revisionId}`, POST
   `drafts/{revisionId}/publish`, `drafts/{revisionId}/discard`). 422 khi chế độ không có `guideKind = AUTO_CHESS`.
+- Bản đồ chiến trường dùng cùng bộ endpoint dưới `/api/wiki/v1/admin/game-modes/{id}/map`; POST `drafts` nhận
+  `content` chỉ khi chưa có bản xuất bản (409 `GAME_MODE_CONFLICT` nếu đã có), không có `content` thì sao bản xuất
+  bản gần nhất hoặc revision gần nhất. Mọi chế độ đều có thể có bản đồ. Phản hồi admin gồm `modeId`, `modeCode`,
+  `revision`, `hasPublished`, `content`, `missingFields`, `images`. 422 `GAME_MODE_INVALID_CONTENT` với lỗi theo
+  đường dẫn (`objects[2].family UNKNOWN_REFERENCE`, `tempo[1].seconds OUT_OF_ORDER`…). Audit
+  `MAP_GUIDE_DRAFT_CREATED`, `MAP_GUIDE_DRAFT_UPDATED`, `MAP_GUIDE_PUBLISHED`, `MAP_GUIDE_DRAFT_DISCARDED`.
 - GET `/api/wiki/v1/admin/game-modes/{id}/auto-chess/community-lineups` — query `status`, `page`, `size`;
   `PageSlice` đội hình cộng đồng kèm `likes`, `status`, `hiddenReason`, `version`, `updatedAt`.
 - POST `/api/wiki/v1/admin/game-modes/{id}/auto-chess/community-lineups/{lineupId}/visibility` — body
@@ -3627,7 +3740,7 @@ GET    /api/wiki/v1/hero-traits?region=VN
 }
 ```
 
-Quy tắc: tối đa 32 đặc điểm; `code` thuộc 22 mã của ADR-029 (mã lạ trả 400), không trùng; `skillKeys` tối đa 20, phải
+Quy tắc: tối đa 32 đặc điểm; `code` thuộc 23 mã của ADR-029 (mã lạ trả 400), không trùng; `skillKeys` tối đa 20, phải
 là kỹ năng của phần kỹ năng hiện tại của bản nháp (có thể rỗng, khóa lặp lại được gộp); `translations` tối đa 30,
 locale chuẩn không trùng, `detail` 1–300 ký tự. Sai trả 422 `HERO_INVALID_CONTENT`. Server sắp đặc điểm theo thứ tự
 cố định, kỹ năng và locale theo thứ tự chữ, bỏ khoảng trắng hai đầu. Không đổi gì thì không tạo phiên bản kỹ năng mới.
@@ -3644,6 +3757,30 @@ qua, khóa kỹ năng không còn trong bộ kỹ năng mới bị bỏ khỏi �
 `[{code, skillKeys, detail, actualLocale, fallbackApplied}]`, dòng chi tiết chọn locale như tên kỹ năng; đặc điểm chưa
 có dòng chi tiết trả `detail: null`, `actualLocale: null`, `fallbackApplied: false`. Hồ sơ có `strengths`,
 `weaknesses`, `counterTips` của bản dịch đã chọn, chưa viết thì `null`.
+
+**Hạng trong từng đặc điểm (ADR-040).** `GET /hero-traits?region=VN` trả mỗi mã một mục
+`{code, heroes: [{id, code, rank}]}`: các tướng và dạng người đọc đang thấy có đặc điểm, tướng đã xếp trước theo thứ
+tự biên tập viên sắp (hạng 1 là mạnh nhất, đếm liền từ 1, không có hạng trùng), rồi tướng chưa xếp (`rank: null`) theo
+thứ tự của bộ kỹ năng.
+
+```http
+GET    /api/wiki/v1/admin/hero-trait-orders?region=VN
+PUT    /api/wiki/v1/admin/hero-trait-orders/{code}
+```
+
+- `GET` cần `catalog:read`, trả `{region, traits: [{code, revision, heroes: [{id, code, rank, skills: [{key, slot,
+  passive, name}], control, cooldown}]}]}` theo thứ tự cố định của 23 mã; `heroes` xếp như `/hero-traits`. `revision` đặt tên cho thứ tự
+  đang lưu của đặc điểm. `skills` là các kỹ năng mang đặc điểm theo thứ tự của đặc điểm: `slot` là vị trí game đánh số
+  (0 là nội tại, theo `sourceSlot` của ảnh chụp hoặc khóa `skill-N-M`, không rõ thì `null`), `passive` là nội tại, `name`
+  là tên tiếng Việt hoặc tên ở ngôn ngữ đầu tiên. `control` là số giây khống
+  chế lớn nhất đọc từ dòng chi tiết tiếng Việt (chỉ `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`), `cooldown` là hồi chiêu cấp 1 nhỏ
+  nhất của kỹ năng chủ động; không đọc được thì `null`. Tham số lạ trả 400.
+- `PUT` cần `hero:write`, body `{heroes: [heroId...], revision}`: cả thứ tự của một đặc điểm, mạnh nhất trước, tối đa
+  200 tướng, mỗi tướng một lần; tướng không có trong danh sách thành chưa xếp, danh sách rỗng bỏ cả thứ tự. `revision`
+  là giá trị đã đọc từ `GET`. Thiếu `heroes` hay `revision`, tướng lặp hay quá 200 trả 422 `HERO_INVALID_CONTENT`,
+  tướng không tồn tại 404 `HERO_NOT_FOUND`, mã lạ 400, `revision` khác thứ tự đang lưu 409 `HERO_TRAIT_ORDER_CONFLICT`
+  và không lưu gì. Thành công trả 204; thứ tự đổi thì ghi audit `HERO_TRAIT_ORDER_SET` (aggregate `HERO_TRAIT_ORDER`,
+  id cố định theo mã, metadata là mã, thứ tự trước và sau).
 
 **Số liệu đấu hạng** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`, `^[A-Z]{2,16}$`) và `mode` (mặc định
 `RANKED_ELITE`, `^[A-Z][A-Z0-9_]*$`); giá trị sai mẫu hay tham số lạ đều trả 400 `INVALID_QUERY_PARAMETER` như mọi
@@ -3696,7 +3833,7 @@ theo id của dạng. Không phân trang: mỗi tướng của game có tối đ
 `null` và `entries` rỗng.
 
 **Tướng theo đặc điểm** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`). Trả
-`{region, traits:[{code, heroes:[{id, code}]}]}` cho cả 22 mã theo thứ tự cố định, tính từ phiên bản người đọc đang
+`{region, traits:[{code, heroes:[{id, code}]}]}` cho cả 23 mã theo thứ tự cố định, tính từ phiên bản người đọc đang
 thấy của từng tướng trong thị trường. Liệt kê tướng thường và từng dạng; tướng chứa các dạng không có trong danh sách.
 
 ## Tệp nguồn riêng tư và dung lượng R2 (ADR-030)
@@ -3856,4 +3993,147 @@ SOURCE_OBJECT_IN_USE                409  context.files, context.usages
 SOURCE_OBJECT_BUSY                  409
 SOURCE_LINK_LIMIT_EXCEEDED          400  context.max
 STORAGE_ESTIMATE_LIMIT_EXCEEDED     400  context.max
+```
+
+## Slug công khai theo ngôn ngữ (28/11/2026, ADR-039)
+
+Mỗi mục công khai có tối đa một slug hiện tại cho mỗi ngôn ngữ Wiki (`vi-VN`, `en-US`) và giữ mọi slug cũ. Backend
+chỉ trả slug; Wiki tự dựng đường dẫn từ từ mục và slug (ADR-039). Các câu trả lời công khai khác chưa có slug. Mọi
+đường dẫn dưới đây nằm dưới `/api/wiki/v1`.
+
+### Công khai
+
+GET `/slugs`
+- Không nhận query; tham số nào cũng trả 400 `INVALID_QUERY_PARAMETER`.
+- Trả `{entries: [{kind, id, code, slugs, retired, aliases}]}`, sắp theo `kind` rồi `code`:
+  - `kind`: `arcana`, `enchantment`, `hero`, `item`, `mode`, `spell` hoặc `term`.
+  - `id`: UUID của mục; `null` với thuật ngữ.
+  - `code`: mã ổn định, luôn phân giải ở mọi ngôn ngữ. Với thuật ngữ là `reference_key`.
+  - `slugs`: slug hiện tại theo locale, chỉ các locale đã có. Locale không có thì client dùng `code`.
+  - `retired`: slug cũ theo locale, cũ trước. Chúng vẫn dẫn về mục.
+  - `aliases`: định danh khác vẫn phân giải, theo thứ tự chữ. Hiện chỉ có mã cũ của tướng (`hero.hero_code_alias`).
+- Chỉ có mục công khai:
+  - Tướng không phải dạng (trang dạng dùng slug của tướng chứa dạng và `form_key`) và mục kho mà người đọc thấy được
+    một revision `PUBLISHED`: revision của patch mà một khu vực đang mở của ruleset đã tới, hoặc revision không có
+    patch (mục kho: chỉ baseline, như đọc danh mục hiện tại).
+  - Mục chỉ có revision của patch mà lịch phát hành còn chờ thì chưa có mặt. Slug của nó đã được giữ từ lúc xuất bản,
+    và nó có mặt khi lịch phát hành tới hạn.
+  - Chế độ chơi có revision `PUBLISHED`; thuật ngữ `kind = term` mà trang Thuật ngữ liệt kê (`inGlossary` khác
+    `false`).
+  - Mục chưa có slug nào vẫn có mặt.
+- Cache: chính sách public của mục 51 (ETag, `max-age=60`, 304 khi `If-None-Match` khớp). Redis giữ câu trả lời trong
+  vùng `PUBLIC_CATALOGS`. Mỗi lần ghi slug có audit `PUBLIC_SLUG`, làm tăng epoch, nên lần đọc sau thấy ngay. Khóa
+  cache gồm patch đang hiệu lực ở mọi khu vực mở, nên khi một lịch phát hành tới hạn, lần đọc kế tiếp đọc lại ngay,
+  không chờ TTL.
+
+```json
+{
+  "entries": [
+    {"kind": "hero", "id": "…", "code": "wukong", "slugs": {"en-US": "wukong", "vi-VN": "ngo-khong"},
+     "retired": {}, "aliases": ["ngo-khong"]},
+    {"kind": "spell", "id": "…", "code": "cap-cuu", "slugs": {"en-US": "heal", "vi-VN": "cap-cuu"},
+     "retired": {}, "aliases": []},
+    {"kind": "term", "id": null, "code": "sat-thuong-vat-ly",
+     "slugs": {"en-US": "physical-damage", "vi-VN": "sat-thuong-vat-ly"}, "retired": {}, "aliases": []}
+  ]
+}
+```
+
+### Quản trị
+
+| Loại | Đường dẫn | Quyền đổi |
+|---|---|---|
+| Tướng | `/admin/heroes/{heroId}/slugs` | `hero:publish` |
+| Trang bị | `/admin/items/{id}/slugs` | `item:publish` |
+| Bảng ngọc | `/admin/arcana/{id}/slugs` | `arcana:publish` |
+| Phụ trợ | `/admin/spells/{id}/slugs` | `spell:publish` |
+| Phù hiệu | `/admin/enchantments/{id}/slugs` | `enchantment:publish` |
+| Chế độ chơi | `/admin/game-modes/{id}/slugs` | `gamemode:publish` |
+| Thuật ngữ | `/admin/reference-terms/{referenceKey}/slugs` | `hero:write`, như khi lưu cấu hình tham chiếu |
+
+GET `<đường dẫn>`
+- Cần `catalog:read`. Không nhận query. Admin trả `Cache-Control: no-store`.
+- Trả `{entries: [{locale, current, retired: [{slug, retiredAt}]}]}`: một dòng cho mỗi ngôn ngữ Wiki, `vi-VN` trước
+  `en-US`. `current` là `null` khi ngôn ngữ chưa có slug. `retired` cũ trước.
+- Mục không tồn tại: 404 `HERO_NOT_FOUND`, `ITEM_NOT_FOUND`, `ARCANA_NOT_FOUND`, `SPELL_NOT_FOUND`,
+  `ENCHANTMENT_NOT_FOUND`, `GAME_MODE_NOT_FOUND`; thuật ngữ: 404 `REFERENCE_TERM_NOT_FOUND` khi cấu hình không có mục
+  `term` với khóa đó. Dạng và mục chưa xuất bản vẫn đọc được, các dòng không có slug.
+
+PUT `<đường dẫn>/{locale}`
+- Body `{slug}`, `slug` bắt buộc. Có hiệu lực ngay, không qua nháp. Trả cùng dạng như GET.
+- Thứ tự kiểm tra: locale, dạng của slug, khóa mục (tướng, mục kho, chế độ: dòng identity `FOR UPDATE`; thuật ngữ: dòng
+  cấu hình tham chiếu), mục có được đặt slug không, slug đã bị chiếm chưa.
+- Mỗi lần đổi chạy trong transaction riêng. Lần tạo slug không khóa mục, nên nó hay một lần đổi khác có thể commit một
+  dòng trùng sau bước kiểm tra. Khi lần ghi chạm ràng buộc unique, service chạy lại một lần trong transaction mới. Lần
+  chạy lại thấy dòng đó: trả `*_SLUG_TAKEN` có `takenBy`, hoặc coi slug mà lần tạo vừa giao cho chính mục là slug hiện
+  tại và cho nó thôi dùng như mọi slug hiện tại.
+- Kết quả:
+  - Slug đang là slug hiện tại: không đổi gì, không ghi audit.
+  - Slug cũ của chính mục: dùng lại slug đó, slug hiện tại thôi dùng.
+  - Slug mới: slug hiện tại (nếu có) thôi dùng, slug mới thành slug hiện tại.
+- Audit `HERO_SLUG_CHANGED`, `ITEM_SLUG_CHANGED`, `ARCANA_SLUG_CHANGED`, `SPELL_SLUG_CHANGED`,
+  `ENCHANTMENT_SLUG_CHANGED`, `GAME_MODE_SLUG_CHANGED`, `REFERENCE_SLUG_CHANGED`. Aggregate `PUBLIC_SLUG`, id là id của
+  mục (thuật ngữ: id của cấu hình tham chiếu). Metadata `kind`, `locale`, `slug`, `change` (`CREATE` hoặc
+  `REVIVE`), `previous` khi trước đó có slug hiện tại; thuật ngữ có thêm `referenceKey`.
+- Lỗi:
+
+| Status | Mã | Khi |
+|---|---|---|
+| 400 | `INVALID_REQUEST` | Thiếu `slug`, `slug` là `null` hoặc body có field lạ |
+| 400 | `HERO_SLUG_INVALID`, `ITEM_SLUG_INVALID`, `ARCANA_SLUG_INVALID`, `SPELL_SLUG_INVALID`, `ENCHANTMENT_SLUG_INVALID`, `GAME_MODE_SLUG_INVALID`, `REFERENCE_SLUG_INVALID` | Slug rỗng, sai dạng `^[a-z0-9]+(-[a-z0-9]+)*$`, dài quá 120 ký tự hoặc giống UUID. `context.violation`: `INVALID`, `TOO_LONG` hoặc `UUID_SHAPED` |
+| 404 | `*_NOT_FOUND` như GET | Không có mục |
+| 409 | `HERO_SLUG_TAKEN`, `ITEM_SLUG_TAKEN`, `ARCANA_SLUG_TAKEN`, `SPELL_SLUG_TAKEN`, `ENCHANTMENT_SLUG_TAKEN`, `GAME_MODE_SLUG_TAKEN`, `REFERENCE_SLUG_TAKEN` | Mục khác cùng loại giữ slug đó trong cùng ngôn ngữ, hiện tại hay đã thôi dùng; hoặc slug là mã của mục khác cùng loại (tướng: cả mã cũ; thuật ngữ: `reference_key` của thuật ngữ khác). `context`: `locale`, `slug`, `takenBy` (mã hoặc `reference_key` của mục kia; không có khi lần chạy lại cũng chạm ràng buộc unique) |
+| 422 | `HERO_INVALID_CONTENT`, `ITEM_INVALID_CONTENT`, `ARCANA_INVALID_CONTENT`, `SPELL_INVALID_CONTENT`, `ENCHANTMENT_INVALID_CONTENT`, `GAME_MODE_INVALID_CONTENT` | Locale ngoài `vi-VN`, `en-US`; mục chưa xuất bản; tướng là một dạng |
+| 422 | `REFERENCE_INVALID_LOCALE` | Thuật ngữ, locale ngoài `vi-VN`, `en-US` |
+| 422 | `REFERENCE_INVALID_SETTINGS` | Thuật ngữ mà trang Thuật ngữ không liệt kê (`inGlossary: false`) |
+
+- Mô tả OpenAPI nằm trên các interface `*SlugsApi` (`HeroSlugsApi`, `ItemSlugsApi`, `ArcanaSlugsApi`, `SpellSlugsApi`,
+  `EnchantmentSlugsApi`, `GameModeSlugsApi`, `TermSlugsApi`). Hai endpoint của tướng cũng có trong hợp đồng viết tay
+  `src/main/resources/contracts/hero-authoring.openapi.json` (`heroSlugs`, `setHeroSlug`; schema `HeroSlugs`,
+  `HeroSlugLocale`, `HeroSlugRetired`, `SetHeroSlug`).
+
+### Mã mới không trùng slug
+
+Mã luôn dẫn tới mục ở mọi ngôn ngữ, nên mã mới không được là slug mà mục khác cùng loại đang giữ, hiện tại hay đã thôi
+dùng, ở bất kỳ ngôn ngữ nào. Hai loại khác nhau vẫn có thể có mã trùng slug của nhau.
+
+| Tạo | Status | Mã |
+|---|---|---|
+| Tướng (`POST /admin/heroes`; mã đã đổi theo `CharacterCodes`) | 409 | `HERO_CODE_EXISTS` |
+| Trang bị, bảng ngọc, phụ trợ, phù hiệu | 409 | `ITEM_CONFLICT`, `ARCANA_CONFLICT`, `SPELL_CONFLICT`, `ENCHANTMENT_CONFLICT` |
+| Chế độ chơi | 409 | `GAME_MODE_CODE_TAKEN` |
+| Thuật ngữ: `PUT /admin/reference-settings` thêm mục `kind = term` mà cấu hình chưa có | 422 | `REFERENCE_INVALID_SETTINGS`, `context.referenceKey` (khóa mới), `context.takenBy` (`reference_key` của thuật ngữ giữ slug) |
+
+Thuật ngữ được thêm lại vào cấu hình giữ slug của chính nó. Khóa mà cấu hình đã có không bị kiểm tra lại, nên lưu
+cấu hình không hỏng vì một mục có sẵn.
+
+### Slug do service tạo
+
+Slug ban đầu không đi qua API (quy tắc ở ADR-039). Service tạo slug còn thiếu khi khởi động và trong transaction xuất
+bản (tướng, ảnh trang phục, bốn module kho, chế độ chơi) hoặc lưu cấu hình tham chiếu (thuật ngữ). Mục chỉ có revision
+của patch mà lịch phát hành còn chờ cũng được tạo slug ngay, từ tên nó được xuất bản; mục đã công khai chỉ lấy tên từ
+revision người đọc thấy được. Mỗi lần tạo có thêm
+dòng ghi một audit: `HERO_SLUGS_FILLED`, `ITEM_SLUGS_FILLED`, `ARCANA_SLUGS_FILLED`, `SPELL_SLUGS_FILLED`,
+`ENCHANTMENT_SLUGS_FILLED`, `GAME_MODE_SLUGS_FILLED`, `REFERENCE_SLUGS_FILLED`. Actor là service
+`urn:wikiaov:system` / `public-slugs`, aggregate `PUBLIC_SLUG`, id `00000000-0000-0000-0000-000000000000`, metadata
+`{kind, created}`.
+
+### Mã lỗi mới
+
+```text
+HERO_SLUG_INVALID             400  context.violation
+HERO_SLUG_TAKEN               409  context.locale, context.slug, context.takenBy
+ITEM_SLUG_INVALID             400  context.violation
+ITEM_SLUG_TAKEN               409  context.locale, context.slug, context.takenBy
+ARCANA_SLUG_INVALID           400  context.violation
+ARCANA_SLUG_TAKEN             409  context.locale, context.slug, context.takenBy
+SPELL_SLUG_INVALID            400  context.violation
+SPELL_SLUG_TAKEN              409  context.locale, context.slug, context.takenBy
+ENCHANTMENT_SLUG_INVALID      400  context.violation
+ENCHANTMENT_SLUG_TAKEN        409  context.locale, context.slug, context.takenBy
+GAME_MODE_SLUG_INVALID        400  context.violation
+GAME_MODE_SLUG_TAKEN          409  context.locale, context.slug, context.takenBy
+REFERENCE_SLUG_INVALID        400  context.violation
+REFERENCE_SLUG_TAKEN          409  context.locale, context.slug, context.takenBy
+REFERENCE_TERM_NOT_FOUND      404
 ```

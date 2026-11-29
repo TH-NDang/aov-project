@@ -48,11 +48,16 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [026](adr/ADR-026-build-de-cu.md) | Build đề cử theo tướng: module `build`, trang ngọc và bộ phù hiệu dùng chung theo nội dung, lần chụp có duyệt và xác nhận |
 | [027](adr/ADR-027-thu-vien-anh-tuong.md) | Thư viện ảnh của tướng: ảnh theo bản tính khi đọc, ảnh gắn thêm cho icon chiêu trước khi làm lại, sticker và ảnh sự kiện |
 | [028](adr/ADR-028-account-security-settings.md) | Cài đặt bảo mật tài khoản: mã email đổi mật khẩu, phiên đăng nhập, xác thực hai bước |
-| [029](adr/ADR-029-danh-gia-tuong.md) | Đánh giá tướng: số liệu đấu hạng đã xác nhận, 22 đặc điểm có hay không lưu trong phần kỹ năng do biên tập viên xác nhận, nhận định do người viết trong hồ sơ; không tự tính điểm |
+| [029](adr/ADR-029-danh-gia-tuong.md) | Đánh giá tướng: số liệu đấu hạng đã xác nhận, 23 đặc điểm có hay không lưu trong phần kỹ năng do biên tập viên xác nhận, nhận định do người viết trong hồ sơ; không tự tính điểm |
 | [030](adr/ADR-030-tep-nguon-va-dung-luong-r2.md) | Tệp nguồn riêng tư trên R2 (ảnh đối chứng, dữ liệu nhập), theo dõi dung lượng so với gói miễn phí, bỏ `resources/` khỏi git |
 | [031](adr/ADR-031-ma-dung-chung-cua-bon-kho.md) | Mã thuần giống hệt ở bốn module kho (giới hạn trang, cắt trang, thứ tự patch) vào `platform` hoặc contract của `patch`; luồng nghiệp vụ giữ riêng (bổ sung ADR-013) |
 | [032](adr/ADR-032-lien-ket-ban-ghi-thi-dau.md) | Liên kết giữa các bản ghi thi đấu: ê-kíp phát sóng, ban huấn luyện, MVP, đội của giải thưởng, giải của mốc lịch sử, tổ chức chủ quản; kiểm tra id khi lưu, chặn xóa, điền ngược bằng script có duyệt |
 | [035](adr/ADR-035-theo-doi-ghi-chu-cap-nhat.md) | Theo dõi bài cập nhật chính thức và máy chủ thử nghiệm của các nhà phát hành: lịch theo nguồn (mặc định 08:00 mỗi ngày), hộp bài trong Admin, `page-reader` cho trang tin Indonesia |
+| [036](adr/ADR-036-chi-so-tuong-mac-dinh-chung.md) | Chỉ số tướng: mặc định chung không theo patch (`hero.stat_rule`, có giới hạn), tăng theo cấp trở lại, một thuật ngữ cho mỗi chỉ số |
+| [037](adr/ADR-037-dich-bai-dang-stream.md) | Dịch bài đăng Stream bằng Claude Haiku 5.5 trong `community-service`: thuật ngữ đọc từ danh mục công khai của wiki-service, chữ trong ảnh, kiểm tra câu trả lời, lưu theo bài và ngôn ngữ, giới hạn giờ và ngân sách tháng |
+| [038](adr/ADR-038-phat-hanh-patch-giua-cac-thi-truong.md) | Một thời điểm phát hành cho mọi thị trường (kế hoạch cả patch, ngoại lệ từng nơi), nguồn theo khu vực, video của patch (xem trước, tổng hợp, trải nghiệm) |
+| [039](adr/ADR-039-duong-dan-wiki-theo-ngon-ngu.md) | Đường dẫn Wiki theo ngôn ngữ (`/vi/tuong/ngo-khong`, `/en/hero/wukong`): từ mục và slug theo ngôn ngữ, bảng slug của từng module (V093), slug cũ giữ mãi, chỉ mục `/slugs` và API đổi slug |
+| [040](adr/ADR-040-xep-hang-tuong-theo-dac-diem.md) | Xếp hạng tướng trong từng đặc điểm: biên tập viên tự sắp thứ tự đầy đủ (`hero.hero_trait_order`, giá trị hiện tại), tướng chưa xếp không có hạng và chờ theo bộ kỹ năng; đặc điểm thành nhãn của kỹ năng, mục Đánh giá kiểu Huy chương |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

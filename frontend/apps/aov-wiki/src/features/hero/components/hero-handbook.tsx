@@ -1,5 +1,5 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react"
-import { useLocation, useSearchParams } from "react-router"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { Link, useLocation, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
@@ -18,21 +18,25 @@ import {
   localizedSkillCost,
   localizedStateName,
 } from "../model/hero-skill-labels"
-import { statText } from "../model/hero-stat-text"
+import { statGrowthText, statText } from "../model/hero-stat-text"
+import { heroStatTerm } from "@aov/ui/lib/hero-stat-terms"
 import { HeroRatings } from "./hero-ratings"
 import { useHeroVideos, useVideoParam, VideoGallery } from "../../../components/videos/subject-videos"
 import { SkillIcon } from "../../../components/hero-skill-icon"
-import { wikiReferencesQuery } from "../../../lib/wiki-references"
-import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
+import { useWikiReferences } from "../../../lib/use-wiki-references"
+import { heroStatRulesQuery, type HeroDetail, type PublicSkill } from "../../../lib/hero-api"
 import "./hero-handbook.css"
 import { HeroSkins } from "./hero-skins"
 import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
+import { SkillTraitTags } from "./skill-trait-tags"
+import { useTraitStandings } from "./use-trait-standings"
 import { HeroSectionNav } from "./hero-section-nav"
 import { HeroRelated } from "./hero-related"
 import { skillLabel } from "./skill-slot-label"
 import { WikiIcon } from "../../../components/wiki-icon"
-import { SkillVideos } from "../../../components/videos/skill-videos"
+import { WikiTip } from "../../../components/wiki-tip"
+import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
 import { SkillSummary, hasSkillSummary } from "./skill-summary"
 import { SkillFormSwitch, SkillStateToggle, SkillVariantDots } from "@aov/ui/components/skill-kit"
 import { groupSkillKit, skillCooldownRange, skillFormName } from "@aov/ui/lib/skill-kit"
@@ -92,17 +96,7 @@ function useHandbook(hero: HeroDetail) {
       },
       { replace: true, preventScrollReset: true },
     )
-  const activeKey = active?.skillKey
-  // A shared link can name a video of another skill, which then has to be the skill on screen for the video to open.
-  // Only a newly named video or a new list moves the skill, so a skill picked by hand afterwards stays.
-  const showSkill = useEffectEvent((skillKey: string) => {
-    if (skillKey !== activeKey) selectSkill(skillKey)
-  })
-  useEffect(() => {
-    for (const [skillKey, list] of videos.bySkill)
-      if (list.some((video) => video.id === videoParam.id)) showSkill(skillKey)
-  }, [videoParam.id, videos.bySkill])
-  const references = useQuery(wikiReferencesQuery(scope))
+  const references = useWikiReferences(scope)
   const settings = references.data
   const index = useMemo(
     () =>
@@ -139,13 +133,28 @@ function useHandbook(hero: HeroDetail) {
     ? table.rows.filter((row) => row?.label && Array.isArray(row.display_values) && row.display_values.length)
     : []
   const profile = hero.content.profile
+  // A stat the hero has no value of its own for shows the value every hero shares, whatever the patch.
+  const statRules = useQuery(heroStatRulesQuery())
   const facts = baseStats.flatMap(([key, vi, en, Icon]) => {
     const roles = profile?.roles ?? []
     if (key === "ATTACK_DAMAGE" && roles.includes("MAGE") && !roles.includes("MARKSMAN")) return []
     if (key === "ABILITY_POWER" && !roles.includes("MAGE") && roles.includes("MARKSMAN")) return []
-    const stat = hero.content.combatStats?.values?.find((value) => value.statKey === key)
-    if (stat?.baseValue == null) return []
-    return [{ label: text(vi, en), Icon, value: statText(stat) }]
+    const own = hero.content.combatStats?.values?.find((value) => value.statKey === key)
+    const shared = statRules.data?.find((rule) => rule.statKey === key)
+    const stat = own?.baseValue != null ? own : shared?.baseValue != null ? shared : undefined
+    if (!stat) return []
+    // A damage stat at nothing says nothing about the hero, so the hero with no ability power shows none.
+    if ((key === "ATTACK_DAMAGE" || key === "ABILITY_POWER") && Number(stat.baseValue) === 0) return []
+    const term = heroStatTerm(key)
+    return [
+      {
+        label: text(vi, en),
+        Icon,
+        value: statText(stat),
+        growth: statGrowthText(own?.growthPerLevel ?? shared?.growthPerLevel, text("cấp", "level")),
+        term: term && scope.href(`/terms/${encodeURIComponent(term)}`),
+      },
+    ]
   })
   return {
     scope,
@@ -171,7 +180,7 @@ type Handbook = ReturnType<typeof useHandbook>
 
 /** The ability picker and the chosen ability. */
 function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook }) {
-  const { locale, text, skills, active, source, version, videos } = handbook
+  const { locale, text, skills, active, source, version } = handbook
   const { selectSkill, rich, columns, tableLabel, rows, profile } = handbook
   // The forms of a slot share one entry in the kit and switch in place, as in the game.
   const groups = groupSkillKit(skills)
@@ -184,6 +193,7 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
   const state = chosenState.skillKey === active?.skillKey ? chosenState.index : null
   const stateIcons = active?.stateIcons ?? []
   const cooldownRange = active ? skillCooldownRange(active) : null
+  const standings = useTraitStandings(hero)
   const formName = (skill: PublicSkill) =>
     localizedFormName(
       skillFormName(skill, (n) => text(`Biến thể ${n}`, `Form ${n}`)),
@@ -202,13 +212,12 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
           const chosen = entry.skills.some((skill) => skill.skillKey === active.skillKey)
           const skill = chosen ? active : entry.skills[0]!
           const changed = entry.skills.some((member) => version.changedSkills.has(member.skillKey))
-          const hasVideo = entry.skills.some((member) => videos.bySkill.has(member.skillKey))
           const forms = entry.skills.length > 1 ? ` · ${entry.skills.length} ${text("dạng", "forms")}` : ""
           return (
             <button
               type="button"
               key={entry.key}
-              aria-label={`${skillLabel(skill, locale)} · ${skill.name || ""}${forms}${changed ? ` · ${text("có thay đổi", "changed")}` : ""}${hasVideo ? text(" · có video", " · has video") : ""}`}
+              aria-label={`${skillLabel(skill, locale)} · ${skill.name || ""}${forms}${changed ? ` · ${text("có thay đổi", "changed")}` : ""}`}
               aria-pressed={chosen}
               onClick={() => selectSkill(skill.skillKey)}
             >
@@ -218,8 +227,11 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
                 <strong>{skill.name || text("Chưa rõ tên", "Unnamed ability")}</strong>
                 <SkillVariantDots count={entry.skills.length} active={entry.skills.indexOf(skill)} />
               </span>
-              {changed && <i className="wiki-skill-changed" aria-hidden="true" />}
-              {hasVideo && <WikiIcon name="play" className="wiki-skill-has-video" />}
+              {changed && (
+                <WikiTip title={text("Đổi ở bản đang xem", "Changed in this version")}>
+                  <i className="wiki-skill-changed" aria-hidden="true" />
+                </WikiTip>
+              )}
             </button>
           )
         })}
@@ -285,6 +297,7 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
             source?.energyCost?.display && localizedSkillCost(source.energyCost.display, locale),
           ].map((value, i) => (typeof value === "string" && value.trim() ? <span key={i}>{rich(value)}</span> : null))}
         </div>
+        <SkillTraitTags heroId={hero.id} skill={active} kit={skills} standings={standings} />
         <SkillStateToggle
           states={stateIcons.map((icon) => localizedStateName(icon.label, locale))}
           value={state}
@@ -292,11 +305,6 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
           normalLabel={text("Thường", "Normal")}
           label={text("Trạng thái của chiêu", "Ability state")}
           unnamed={text("Chưa đặt tên", "Unnamed")}
-        />
-        <SkillVideos
-          skillKey={active.skillKey}
-          videos={videos.bySkill.get(active.skillKey) ?? []}
-          patchName={videos.patchName}
         />
         <SkillSummary
           key={`summary-${active.skillKey}`}
@@ -391,9 +399,12 @@ function OverviewPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handboo
             <div key={fact.label}>
               <dt>
                 <fact.Icon size={18} className="wiki-fact-icon" />
-                {fact.label}
+                {fact.term ? <Link to={fact.term}>{fact.label}</Link> : fact.label}
               </dt>
-              <dd>{fact.value}</dd>
+              <dd>
+                {fact.value}
+                {fact.growth && <small className="wiki-fact-growth">{fact.growth}</small>}
+              </dd>
             </div>
           ))}
         </dl>
@@ -500,8 +511,10 @@ function AbilitiesSection({ hero, handbook }: { hero: HeroDetail; handbook: Hand
         <h2 id="wiki-kit-title" tabIndex={-1}>
           {handbook.text("Bộ kỹ năng", "Abilities")}
         </h2>
+        <SkillVideoShortcut videos={handbook.videos.skills} />
       </header>
       <AbilityPanel hero={hero} handbook={handbook} />
+      <SkillVideoStrip videos={handbook.videos.skills} patchName={handbook.videos.patchName} />
     </section>
   )
 }

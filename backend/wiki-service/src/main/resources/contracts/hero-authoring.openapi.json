@@ -1365,29 +1365,18 @@
         }
       }
     },
-    "/api/wiki/v1/admin/patch-variants/{id}/stat-defaults": {
+    "/api/wiki/v1/admin/hero-stat-rules": {
       "get": {
-        "operationId": "patchStatDefaults_effective",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "operationId": "heroStatRules_list",
         "responses": {
           "200": {
-            "description": "Effective stat defaults for the selected ruleset and patch",
+            "description": "What every hero shares for each stat, whatever the patch",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/PatchStatDefault"
+                    "$ref": "#/components/schemas/HeroStatRule"
                   }
                 }
               }
@@ -1396,19 +1385,10 @@
         }
       }
     },
-    "/api/wiki/v1/admin/patch-variants/{id}/stat-defaults/{key}": {
+    "/api/wiki/v1/admin/hero-stat-rules/{key}": {
       "put": {
-        "operationId": "patchStatDefaults_set",
+        "operationId": "heroStatRules_set",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "key",
             "in": "path",
@@ -1424,20 +1404,62 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SetPatchStatDefault"
+                "$ref": "#/components/schemas/SetHeroStatRule"
               }
             }
           }
         },
         "responses": {
-          "204": {
-            "description": "Default saved"
+          "200": {
+            "description": "Shared stat saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroStatRule"
+                }
+              }
+            }
           },
           "409": {
-            "description": "Stale default version"
+            "description": "Stale shared stat version"
           },
           "422": {
-            "description": "Invalid default or source URL"
+            "description": "Invalid value, cap or source URL"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "heroStatRules_remove",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+            }
+          },
+          {
+            "name": "expectedVersion",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Shared stat removed; heroes keep their own values"
+          },
+          "404": {
+            "description": "No shared values for this stat"
+          },
+          "409": {
+            "description": "Stale shared stat version"
           }
         }
       }
@@ -1606,6 +1628,101 @@
           },
           "422": {
             "description": "Mã dạng sai quy ước, dạng lồng nhau hoặc tướng chứa dạng còn dữ liệu gameplay (HERO_FORM_PARENT_GAMEPLAY)"
+          }
+        }
+      }
+    },
+    "/api/wiki/v1/admin/heroes/{heroId}/slugs": {
+      "get": {
+        "operationId": "heroSlugs",
+        "description": "Slug công khai của tướng theo từng ngôn ngữ Wiki: slug hiện tại (không có thì Wiki dùng mã) và các slug cũ vẫn dẫn về tướng, cũ nhất trước. Dạng tướng không có slug riêng. Quyền catalog:read.",
+        "parameters": [
+          {
+            "name": "heroId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Slug công khai của tướng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroSlugs"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không có tướng"
+          }
+        }
+      }
+    },
+    "/api/wiki/v1/admin/heroes/{heroId}/slugs/{locale}": {
+      "put": {
+        "operationId": "setHeroSlug",
+        "description": "Đặt slug hiện tại của tướng cho một ngôn ngữ Wiki, có hiệu lực ngay. Slug hiện tại thành slug cũ và vẫn dẫn về tướng; slug cũ của chính tướng được dùng lại; gửi lại slug hiện tại không đổi gì. Quyền hero:publish.",
+        "parameters": [
+          {
+            "name": "heroId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vi-VN",
+                "en-US"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHeroSlug"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Slug công khai của tướng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroSlugs"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "HERO_SLUG_INVALID: slug không phải chữ thường và số nối bằng một gạch ngang, dài quá 120 ký tự hoặc giống UUID (context.violation)"
+          },
+          "404": {
+            "description": "Không có tướng"
+          },
+          "409": {
+            "description": "HERO_SLUG_TAKEN: tướng khác đang giữ slug này trong ngôn ngữ đó, kể cả slug cũ, hoặc có mã hay mã cũ trùng slug (context.takenBy)"
+          },
+          "422": {
+            "description": "Dạng tướng, tướng chưa xuất bản hoặc ngôn ngữ không có slug (HERO_INVALID_CONTENT)"
           }
         }
       }
@@ -2948,15 +3065,17 @@
           }
         }
       },
-      "PatchStatDefault": {
+      "HeroStatRule": {
         "type": "object",
+        "description": "What every hero shares for one stat, whatever the patch. A hero keeps its own value only where it differs.",
         "required": [
           "statKey",
-          "baseValue",
           "unit",
+          "baseValue",
+          "percentValue",
+          "growthPerLevel",
+          "capValue",
           "sourceUrl",
-          "variantId",
-          "patchCode",
           "version"
         ],
         "properties": {
@@ -2964,9 +3083,6 @@
             "type": "string",
             "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
           },
-          "baseValue": {
-            "type": "number"
-          },
           "unit": {
             "type": "string",
             "enum": [
@@ -2974,37 +3090,52 @@
               "PERCENT"
             ]
           },
+          "baseValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "The level 1 value every hero starts with; null when heroes differ.",
+            "minimum": 0
+          },
+          "percentValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "For armor, magic defense and both pierces, the percent the game shows after the number.",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "growthPerLevel": {
+            "type": "number",
+            "nullable": true,
+            "description": "How much the stat rises with each level for every hero; null when heroes differ.",
+            "minimum": 0
+          },
+          "capValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "The most the stat can reach in a match; null when it has no cap."
+          },
           "sourceUrl": {
             "type": "string",
             "format": "uri",
-            "maxLength": 2048
-          },
-          "variantId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "patchCode": {
-            "type": "string"
+            "maxLength": 2048,
+            "nullable": true,
+            "description": "Where the value or cap was read."
           },
           "version": {
             "type": "integer",
             "format": "int64",
-            "minimum": 0
+            "minimum": 1
           }
         }
       },
-      "SetPatchStatDefault": {
+      "SetHeroStatRule": {
         "type": "object",
+        "description": "Needs at least a level 1 value, a rise per level or a cap.",
         "required": [
-          "baseValue",
           "unit",
-          "sourceUrl",
           "expectedVersion"
         ],
         "properties": {
-          "baseValue": {
-            "type": "number"
-          },
           "unit": {
             "type": "string",
             "enum": [
@@ -3012,15 +3143,42 @@
               "PERCENT"
             ]
           },
+          "baseValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "The level 1 value every hero starts with; null when heroes differ.",
+            "minimum": 0
+          },
+          "percentValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "For armor, magic defense and both pierces, the percent the game shows after the number.",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "growthPerLevel": {
+            "type": "number",
+            "nullable": true,
+            "description": "How much the stat rises with each level for every hero; null when heroes differ.",
+            "minimum": 0
+          },
+          "capValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "The most the stat can reach in a match; null when it has no cap."
+          },
           "sourceUrl": {
             "type": "string",
             "format": "uri",
-            "maxLength": 2048
+            "maxLength": 2048,
+            "nullable": true,
+            "description": "Where the value or cap was read."
           },
           "expectedVersion": {
             "type": "integer",
             "format": "int64",
-            "minimum": 0
+            "minimum": 0,
+            "description": "0 to add a stat that has no shared values yet."
           }
         }
       },
@@ -3052,7 +3210,7 @@
                 "baseValue": {
                   "type": "number",
                   "nullable": true,
-                  "description": "The value the game's attribute screen shows, required to save the stat. It is the same at every hero level; items, arcana and enchantments add to it in a match."
+                  "description": "The value at level 1 as the game's attribute screen shows it, required to save the stat. Items, arcana and enchantments add to it in a match."
                 },
                 "percentValue": {
                   "type": "number",
@@ -3060,6 +3218,12 @@
                   "minimum": 0,
                   "maximum": 100,
                   "description": "The percent the game shows after the bar, as in 150 | 20%. Only ARMOR, MAGIC_DEFENSE, ARMOR_PIERCE and MAGIC_PIERCE have one, and it needs baseValue."
+                },
+                "growthPerLevel": {
+                  "type": "number",
+                  "nullable": true,
+                  "minimum": 0,
+                  "description": "How much the stat rises with each hero level; null when not recorded."
                 }
               }
             }
@@ -4419,6 +4583,75 @@
             "type": "string",
             "maxLength": 4000,
             "nullable": true
+          }
+        }
+      },
+      "HeroSlugs": {
+        "type": "object",
+        "description": "Slug công khai của một tướng, một dòng cho mỗi ngôn ngữ Wiki theo thứ tự vi-VN, en-US.",
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeroSlugLocale"
+            }
+          }
+        }
+      },
+      "HeroSlugLocale": {
+        "type": "object",
+        "required": [
+          "locale",
+          "current",
+          "retired"
+        ],
+        "properties": {
+          "locale": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string",
+            "nullable": true,
+            "description": "Slug hiện tại; null khi ngôn ngữ chưa có slug và Wiki dùng mã."
+          },
+          "retired": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeroSlugRetired"
+            }
+          }
+        }
+      },
+      "HeroSlugRetired": {
+        "type": "object",
+        "required": [
+          "slug",
+          "retiredAt"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "retiredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SetHeroSlug": {
+        "type": "object",
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           }
         }
       }

@@ -32,7 +32,7 @@
   cursor: zoom-in;
 }
 .wiki-hero-skin-open:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
   border-radius: inherit;
 }
@@ -82,7 +82,7 @@
   background: #0b1829;
 }
 .wiki-hero-skin-step:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-hero-skin-step[data-side="previous"] {
@@ -170,11 +170,11 @@
   opacity: 1;
 }
 .wiki-hero-skin-thumb[aria-current="true"] {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 1px;
 }
 .wiki-hero-skin-thumb:focus-visible {
-  outline: 2px solid var(--aov-accent-strong);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 1px;
 }
 

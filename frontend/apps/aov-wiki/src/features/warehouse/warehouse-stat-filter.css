@@ -23,7 +23,7 @@
   color: var(--aov-text);
 }
 .wiki-stat-filter-trigger[data-active] {
-  border-color: color-mix(in srgb, var(--aov-accent) 60%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 60%, transparent);
   color: var(--aov-accent-strong);
 }
 .wiki-stat-filter-count {
@@ -101,7 +101,7 @@
   color: var(--aov-text);
 }
 .wiki-stat-filter-choice[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -131,7 +131,7 @@
   height: 32px;
   align-items: center;
   gap: 6px;
-  border: 1px solid color-mix(in srgb, var(--aov-accent) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: var(--aov-radius-pill);
   padding: 0 10px 0 4px;
   background: var(--aov-accent-soft);

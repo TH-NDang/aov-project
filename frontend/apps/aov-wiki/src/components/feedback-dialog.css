@@ -221,7 +221,7 @@
   font: var(--wiki-type-meta);
 }
 .wiki-feedback-upload:hover {
-  border-color: color-mix(in srgb, var(--aov-accent) 44%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 44%, transparent);
   color: var(--aov-accent);
 }
 .wiki-feedback-upload:focus-within {

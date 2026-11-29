@@ -9,7 +9,7 @@
   min-width: 0;
   overflow: hidden;
   background:
-    radial-gradient(70% 90% at 72% 40%, color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent), transparent 70%),
+    radial-gradient(70% 90% at 72% 40%, color-mix(in srgb, var(--aov-wiki-text) 6%, transparent), transparent 70%),
     linear-gradient(180deg, var(--aov-wiki-panel-deep), var(--aov-wiki-bar));
 }
 .wiki-modes-stage-art {
@@ -19,7 +19,7 @@
   display: grid;
   place-items: center end;
   padding-right: 10%;
-  color: color-mix(in srgb, var(--aov-wiki-gold) 25%, transparent);
+  color: color-mix(in srgb, var(--aov-wiki-text) 18%, transparent);
 }
 .wiki-modes-stage-art > img {
   position: absolute;
@@ -60,13 +60,13 @@
   color: var(--aov-text-soft);
   font-variant-numeric: tabular-nums;
 }
-/* A short gold line before the kicker ties it to the name under it. */
+/* A short grey line before the kicker ties it to the name under it. */
 .wiki-modes-stage-kicker {
   font: 700 0.75rem/1rem var(--wiki-font-reading);
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--aov-wiki-gold);
+  color: var(--aov-text-soft);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -74,15 +74,13 @@
   content: "";
   width: 28px;
   height: 2px;
-  background: linear-gradient(90deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze));
+  background: var(--wiki-edge);
 }
 .wiki-modes-stage h2 {
   font: 700 2.5rem/2.875rem var(--wiki-font-display);
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
   letter-spacing: -0.015em;
-  text-shadow:
-    0 0 26px color-mix(in srgb, var(--aov-wiki-gold) 35%, transparent),
-    0 2px 12px var(--aov-bg);
+  text-shadow: 0 2px 12px var(--aov-bg);
 }
 .wiki-modes-stage-meta {
   font: var(--wiki-type-category);
@@ -117,7 +115,6 @@
   padding: 0 22px;
   border-radius: var(--aov-radius-pill);
   background: linear-gradient(180deg, var(--aov-wiki-gold-bright), var(--aov-wiki-gold));
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent);
   color: var(--aov-wiki-bar);
   text-decoration: none;
   text-shadow: none;
@@ -125,12 +122,6 @@
 }
 .wiki-modes-stage-go:hover {
   filter: brightness(1.08);
-}
-.wiki-modes-stage-go > svg {
-  transition: transform 0.18s ease;
-}
-.wiki-modes-stage-go:hover > svg {
-  transform: translateX(3px);
 }
 /* The guide's parts: plain text links in a row, a dot between them. */
 .wiki-modes-stage-links {
@@ -161,11 +152,13 @@
   height: 4px;
   margin-right: 12px;
   border-radius: 50%;
-  background: var(--aov-wiki-gold);
+  background: var(--wiki-edge);
   opacity: 0.6;
 }
 .wiki-modes-stage-links > a:hover {
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* Wide: a tall banner with the page's rounded corners and thin border. */
@@ -222,10 +215,4 @@
 .wiki-modes-stage[data-skeleton][data-layout="wide"] .wiki-modes-stage-body {
   justify-content: flex-end;
   min-height: 380px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wiki-modes-stage-go > svg {
-    transition: none;
-  }
 }

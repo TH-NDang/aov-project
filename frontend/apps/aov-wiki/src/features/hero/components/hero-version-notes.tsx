@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react"
 import { Link } from "react-router"
+import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -8,7 +9,10 @@ import { ChangeDisclosure, ChangeList } from "../../../components/change-list"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { PatchName } from "../../../components/hero-patch-name"
 import { BackToChanges, CHANGE_TONES, usePatchOpener, type HeroVersion } from "./hero-version-changes"
-import { ChangeTag } from "../../../components/change-tag"
+import { ChangeKindMark, ChangeTag } from "../../../components/change-tag"
+import { ChangeReason } from "../../../components/change-reason"
+import { patchReleasesQuery } from "../../../lib/updates-api"
+import { patchSourceLinks, preferredPatchSource } from "../../../lib/patch-sources"
 
 /**
  * What the version being read changed for the hero, from its published notes: one band marked on its side with the tone
@@ -25,9 +29,11 @@ export function HeroVersionChanges({
   version: HeroVersion
   onOpenSkill: (skillKey: string) => void
 }) {
-  const { locale, href } = useWikiContext()
+  const scope = useWikiContext()
+  const { locale, href } = scope
   const text = useWikiText()
   const openPatch = usePatchOpener()
+  const releases = useQuery(patchReleasesQuery(scope))
   const compact = usePageLayout() === "compact"
   const panel = useRef<HTMLElement>(null)
   const heading = useRef<HTMLDivElement>(null)
@@ -43,9 +49,12 @@ export function HeroVersionChanges({
   const skillName = (key: string) => skills.get(key)?.name || changeSkillLabel(key, locale)
   const changes = notes.flatMap((row) => row.changes ?? [])
   const summaries = notes.map((row) => parseChangeSummary(row.summary))
-  const source =
+  // The patch's own links come first; a link written with the hero's change only stands in for a patch without any.
+  const recorded =
     notes.map((row) => row.sourceUrl).find((url) => url && /^https:\/\//i.test(url)) ??
     summaries.map((summary) => summary.source).find(Boolean)
+  const shared = releases.data?.find((release) => release.variantId === selected.id)?.sources
+  const source = preferredPatchSource(patchSourceLinks(shared, recorded), locale)?.url
   const overall = notes.map((row) => changeSetKind(row)).find(Boolean)
   const open = !compact || unfolded
   const title = (
@@ -72,13 +81,29 @@ export function HeroVersionChanges({
             aria-expanded={unfolded}
             onClick={() => setUnfolded(!unfolded)}
           >
+            <span className="wiki-version-changes-mark">
+              <ChangeKindMark kind={overall ?? "UPDATED"} size={28} />
+            </span>
             <h2>{title}</h2>
             <ChangeTag kind={overall} />
             <WikiIcon name="chevron" size={16} />
           </button>
         ) : (
           <>
-            <h2>{title}</h2>
+            <span className="wiki-version-changes-mark">
+              <ChangeKindMark kind={overall ?? "UPDATED"} size={36} />
+            </span>
+            <div className="wiki-version-changes-titles">
+              <h2>{title}</h2>
+              {previous && (
+                <p className="wiki-version-compared">
+                  {text("So với ", "Compared with ")}
+                  <button type="button" onClick={() => openPatch(previous)}>
+                    <PatchName patch={previous} />
+                  </button>
+                </p>
+              )}
+            </div>
             <span className="wiki-version-changes-kind">
               <ChangeTag kind={overall} />
             </span>
@@ -87,7 +112,8 @@ export function HeroVersionChanges({
       </div>
       {open && (
         <>
-          {previous && (
+          {/* On a phone the head is one line that opens the band, so the comparison waits inside it. */}
+          {compact && previous && (
             <p className="wiki-version-compared">
               {text("So với ", "Compared with ")}
               <button type="button" onClick={() => openPatch(previous)}>
@@ -103,6 +129,9 @@ export function HeroVersionChanges({
                 </p>
               ),
           )}
+          {notes.map((row, index) => (
+            <ChangeReason reason={row.reason} key={row.id ?? index} />
+          ))}
           {changes.length > 0 && (
             <ChangeDisclosure count={changes.length} open={expanded} onToggle={() => setExpanded(!expanded)}>
               <ChangeList

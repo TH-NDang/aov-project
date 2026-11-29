@@ -32,6 +32,7 @@ import { selectSkillTranslation, skillLabel, skillVariantLabel } from "../../mod
 import { mechanicSkillKey } from "../../model/patch-changes/patch-description-marks"
 import { NativeSelect } from "@/components/native-select"
 import { Input } from "@aov/ui/components/input"
+import { PatchSourceStrip, usePatchSources } from "./patch-sources"
 
 const api = createPublishingApi(backendRequest)
 export const compactControl =
@@ -48,11 +49,13 @@ export interface PatchChangeEditorProps {
   toRevisionId?: string | null
   initialRows?: ChangeRow[]
   defaultSourceUrl?: string
+  /** A recorded change set to rewrite in place; its hero, patch, source kind and revisions stay as they are. */
+  editing?: { changeSetId: string; summary: string }
   onSaved: (id: string) => void
   onCancel?: () => void
 }
 
-/** One form for both sources: rows pick keys from a snapshot, and patch notes also need a source link. */
+/** One form for both sources: rows pick keys from a snapshot, and patch notes cite the links of their patch. */
 export function PatchChangeEditor({
   source,
   heroId,
@@ -63,6 +66,7 @@ export function PatchChangeEditor({
   toRevisionId = null,
   initialRows,
   defaultSourceUrl = "",
+  editing,
   onSaved,
   onCancel,
 }: PatchChangeEditorProps) {
@@ -71,8 +75,13 @@ export function PatchChangeEditor({
   const fieldsId = useId()
   const [rows, setRows] = useState<ChangeRow[]>(() => (initialRows?.length ? initialRows : [emptyRow("STAT")]))
   const starter = useRef(notes && !initialRows?.length ? rows[0].id : null)
-  const [summary, setSummary] = useState("")
-  const [sourceUrl, setSourceUrl] = useState(defaultSourceUrl)
+  const [summary, setSummary] = useState(editing?.summary ?? "")
+  // Patch notes cite the patch's shared links, written once for every hero of the patch. A change recorded before
+  // its patch had any keeps the link it was written with until the patch gets some.
+  const sources = usePatchSources(variantId)
+  const shared = sources.data ?? []
+  const keepsOwnLink = notes && !!editing && !shared.length && isHttpUrl(defaultSourceUrl)
+  const needsShared = notes && sources.isSuccess && !shared.length && !keepsOwnLink
   const [introduces, setIntroduces] = useState(false)
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -85,8 +94,7 @@ export function PatchChangeEditor({
       rowProblem(row, source) ?? (duplicates.has(row.id) ? "Dòng này trùng với một dòng phía trên." : null),
     ]),
   )
-  const urlProblem = notes && !isHttpUrl(sourceUrl) ? "Dán liên kết ghi chú cập nhật chính thức (http/https)." : null
-  const invalid = !summary.trim() || !!urlProblem || [...problems.values()].some(Boolean)
+  const invalid = !summary.trim() || needsShared || [...problems.values()].some(Boolean)
   const skills = notes ? [...(reference?.SKILLS?.skills ?? [])].sort((a, b) => a.displayOrder - b.displayOrder) : []
   // A skill without an icon of its own shows the hero's library picture, as the skills editor does.
   const library = useHeroSkillImages(notes ? heroId : undefined).data ?? []
@@ -107,16 +115,23 @@ export function PatchChangeEditor({
     setBusy(true)
     setError("")
     try {
-      const result = await api.send<{ id: string }>(`/admin/patch-variants/${variantId}/hero-changes`, "POST", {
-        heroId,
-        sourceKind: source,
-        sourceUrl: sourceUrl.trim() || null,
-        fromHeroRevisionId: fromRevisionId,
-        toHeroRevisionId: toRevisionId,
+      const content = {
+        sourceUrl: !notes || keepsOwnLink ? defaultSourceUrl.trim() || null : null,
         summaryTranslations: [{ locale, summary: summary.trim() }],
         changes: rows.map(changePayload),
-        introducesHero: introduces,
-      })
+      }
+      const result = editing
+        ? await api
+            .send<void>(`/admin/hero-changes/${editing.changeSetId}`, "PUT", content)
+            .then(() => ({ id: editing.changeSetId }))
+        : await api.send<{ id: string }>(`/admin/patch-variants/${variantId}/hero-changes`, "POST", {
+            ...content,
+            heroId,
+            sourceKind: source,
+            fromHeroRevisionId: fromRevisionId,
+            toHeroRevisionId: toRevisionId,
+            introducesHero: introduces,
+          })
       await Promise.all([
         cache.invalidateQueries({ queryKey: publishingKeys.allPatchChanges }),
         cache.invalidateQueries({ queryKey: publishingKeys.heroes }),
@@ -140,36 +155,36 @@ export function PatchChangeEditor({
       }}
     >
       <fieldset disabled={busy} className="min-w-0 space-y-4">
-        {notes && (
-          <label className="grid gap-1.5 text-sm">
-            <span className="font-medium">Nguồn ghi chú cập nhật</span>
-            <span className="relative">
-              <Link2 className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="url"
-                inputMode="url"
-                className={cn(compactControl, "pl-8")}
-                placeholder="https://lienquan.garena.vn/…"
-                value={sourceUrl}
-                aria-invalid={checked && !!urlProblem}
-                onChange={(event) => setSourceUrl(event.target.value)}
-              />
+        {notes && shared.length > 0 && (
+          <p className="type-meta flex items-center gap-2">
+            <Link2 aria-hidden className="size-4" />
+            Nguồn: {shared.length} link chung của patch.
+          </p>
+        )}
+        {needsShared && (
+          <div className="space-y-2 rounded-md border border-dashed p-2.5">
+            <p className="type-meta" role={checked ? "alert" : undefined}>
+              Patch chưa có link nguồn. Thêm link ghi chú cập nhật một lần, mọi tướng của patch dùng chung.
+            </p>
+            <PatchSourceStrip variantId={variantId} canEdit />
+          </div>
+        )}
+        {!editing && (
+          <label className="flex items-start gap-2.5 rounded-md border p-2.5">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
+              checked={introduces}
+              onChange={(event) => setIntroduces(event.target.checked)}
+            />
+            <span className="grid gap-0.5">
+              <span className="type-label">Tướng mới ra mắt ở bản này</span>
+              <span className="type-meta">
+                Wiki không hiện tướng ở các bản trước. Mỗi tướng chỉ đánh dấu ở một bản.
+              </span>
             </span>
-            {checked && urlProblem && <span className="text-xs text-destructive">{urlProblem}</span>}
           </label>
         )}
-        <label className="flex items-start gap-2.5 rounded-md border p-2.5">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 shrink-0 accent-primary"
-            checked={introduces}
-            onChange={(event) => setIntroduces(event.target.checked)}
-          />
-          <span className="grid gap-0.5">
-            <span className="type-label">Tướng mới ra mắt ở bản này</span>
-            <span className="type-meta">Wiki không hiện tướng ở các bản trước. Mỗi tướng chỉ đánh dấu ở một bản.</span>
-          </span>
-        </label>
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium">Tóm tắt</span>
           <textarea

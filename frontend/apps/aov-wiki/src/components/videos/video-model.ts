@@ -5,7 +5,7 @@ export {
   videoWatchUrl,
 } from "@aov/ui/lib/video-playback"
 
-export type VideoSubjectKind = "HERO" | "SKILL" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL"
+export type VideoSubjectKind = "HERO" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL" | "PATCH"
 export type VideoPurpose =
   | "INTRO"
   | "GUIDE_BASIC"
@@ -15,6 +15,9 @@ export type VideoPurpose =
   | "SKIN_TRAILER"
   | "LORE"
   | "PATCH_CHANGE"
+  | "PATCH_PREVIEW"
+  | "PATCH_OVERVIEW"
+  | "PATCH_REVIEW"
   | "OTHER"
 
 export interface PublicVideo {
@@ -32,6 +35,10 @@ export interface PublicVideo {
   durationSeconds: number | null
   channelName: string | null
   publishedOn: string | null
+  /** When the video went up; older rows only have the day. */
+  publishedAt?: string | null
+  /** BCP 47 tag of the language spoken in the video. */
+  locale?: string | null
   patchVariantId: string | null
 }
 
@@ -44,6 +51,9 @@ const PURPOSE_TEXT: Record<VideoPurpose, readonly [string, string]> = {
   SKIN_TRAILER: ["Trailer", "Trailer"],
   LORE: ["Cốt truyện", "Lore"],
   PATCH_CHANGE: ["Thay đổi theo bản", "Patch changes"],
+  PATCH_PREVIEW: ["Xem trước", "Preview"],
+  PATCH_OVERVIEW: ["Tổng hợp", "Overview"],
+  PATCH_REVIEW: ["Trải nghiệm", "Hands-on"],
   OTHER: ["Khác", "Other"],
 }
 
@@ -76,18 +86,19 @@ export function videosAtVersion<T extends Pick<PublicVideo, "patchVariantId">>(
   })
 }
 
-/** Splits a hero's videos by where the page shows them. Skin videos belong to the skin viewer. */
-export function splitHeroVideos<T extends Pick<PublicVideo, "subjectKind" | "subjectKey" | "purpose">>(
-  videos: readonly T[],
-) {
+/**
+ * Splits a hero's videos by where the page shows them: skill demos in one strip under the abilities, the rest in the
+ * video section. Skin videos belong to the skin viewer.
+ */
+export function splitHeroVideos<T extends Pick<PublicVideo, "subjectKind" | "purpose">>(videos: readonly T[]) {
   const general: T[] = []
-  const bySkill = new Map<string, T[]>()
+  const skills: T[] = []
   for (const video of videos) {
-    if (video.subjectKind === "HERO") general.push(video)
-    else if (video.subjectKind === "SKILL" && video.subjectKey)
-      bySkill.set(video.subjectKey, [...(bySkill.get(video.subjectKey) ?? []), video])
+    if (video.subjectKind !== "HERO") continue
+    if (video.purpose === "SKILL_DEMO") skills.push(video)
+    else general.push(video)
   }
-  return { general, loreCount: general.filter((video) => video.purpose === "LORE").length, bySkill }
+  return { general, skills, loreCount: general.filter((video) => video.purpose === "LORE").length }
 }
 
 /** How a reader usually looks for a video: how to play first, background later. */

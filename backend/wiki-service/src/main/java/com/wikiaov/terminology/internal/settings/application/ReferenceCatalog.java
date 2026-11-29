@@ -10,7 +10,9 @@ import com.wikiaov.terminology.internal.application.response.ReferenceSettingsVi
 import com.wikiaov.terminology.internal.domain.ReferenceSettings;
 import com.wikiaov.terminology.internal.settings.persistence.ReferenceConfigurationRepository;
 import com.wikiaov.terminology.internal.settings.persistence.entity.ReferenceConfiguration;
+import com.wikiaov.terminology.internal.slug.application.TermSlugs;
 import java.time.Clock;
+import java.util.List;
 import java.util.Map;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -24,14 +26,16 @@ public class ReferenceCatalog {
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
+    private final TermSlugs slugs;
 
     public ReferenceCatalog(ReferenceConfigurationRepository configurations, ReferenceSettingsContent content,
-            CurrentActor actors, AuditLog audit, Clock clock) {
+            CurrentActor actors, AuditLog audit, Clock clock, TermSlugs slugs) {
         this.configurations = configurations;
         this.content = content;
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
+        this.slugs = slugs;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -61,6 +65,7 @@ public class ReferenceCatalog {
         validateInput(input);
 
         var config = lockCurrentConfiguration(expectedVersion);
+        slugs.requireNewKeysFree(terms(input));
 
         content.replace(input.entities());
         long before = config.getVersion();
@@ -69,8 +74,15 @@ public class ReferenceCatalog {
                 new AuditEntry(actors.require(), "REFERENCE_SETTINGS_UPDATED", CatalogAggregates.REFERENCE_SETTINGS,
                         config.getId(), null, before, config.getVersion(), null,
                         Map.of("entryCount", input.entities().size())));
+        slugs.ensureMissing(terms(input));
 
         return new ReferenceSettingsView(config.getVersion(), input);
+    }
+
+    /** The keys of the glossary terms among the entries. */
+    private static List<String> terms(ReferenceSettings input) {
+        return input.entities().stream().filter(entry -> TermSlugs.TERM_KIND.equals(entry.kind()))
+                .map(ReferenceSettings.Entry::id).toList();
     }
 
     private static void validateInput(ReferenceSettings input) {

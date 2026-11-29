@@ -223,14 +223,18 @@ export type LineupGame = {
 /** Every published game of a competition in short: who picked and banned what, and how it ended. */
 export type CompetitionLineups = { heroes: LineupHero[]; players: LineupPlayer[]; games: LineupGame[] }
 export type BuildPart = { id?: string | null; name: string; iconUrl?: string | null; tier?: number | null }
-/** Parts are places in the lists of the answer. `items` were held to the end; the other two lists may be absent. */
+/**
+ * Parts are places in the lists of the answer. `items` were built for the build itself and `protective` for
+ * protection, each held to the end or sold but none that went into another; `sold` are those of either kind sold
+ * before the end. The other two lists may be absent.
+ */
 export type HeroBuild = {
   gameId: string
   spell?: number | null
   enchantment?: number | null
   items: number[]
-  replaced?: number[]
-  situational?: number[]
+  protective?: number[]
+  sold?: number[]
 }
 /** What a hero was played with in the published games of a competition. */
 export type HeroBuilds = { spells: BuildPart[]; enchantments: BuildPart[]; items: BuildPart[]; builds: HeroBuild[] }
@@ -243,6 +247,22 @@ export type CompetitionRevision = {
   stages: number
   matches: number
 }
+/**
+ * A person's own check of one version of one part of a competition (spec 04, tournament data verification): `INFO`,
+ * `TEAM:<team id>`, `FORMAT`, `SCHEDULE:<stage code>` or `FINAL`. The token names the version Admin showed. Only Admin
+ * reads these; neither Stream nor a published snapshot carries them.
+ */
+export type ContentVerification = {
+  id: string
+  part: string
+  contentToken: string
+  label?: string | null
+  note?: string | null
+  verifiedAt: string
+  verifiedByName?: string | null
+}
+/** How far the checks of one competition go: parts with a check of any version, and the newest check. */
+export type ContentVerificationSummary = { tournamentId: string; parts: number; lastVerifiedAt: string }
 /**
  * How a bracket is drawn: the seeds it holds, whether the losing semifinalists play for third place, and the seed that
  * seed one chose to meet in the AOG playoffs (a double elimination of six).

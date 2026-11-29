@@ -9,7 +9,6 @@ import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { useSeasonMarks } from "../../lib/season-updates"
 import { HomeChangeCounts } from "./home-change-counts"
-import { HomeRoles } from "./home-roles"
 import { useHomeSections, type HomeSection } from "./use-home-sections"
 import "./home-explore.css"
 
@@ -69,11 +68,10 @@ function Strip({ section }: { section: HomeSection }) {
 }
 
 /**
- * Every section of the Wiki as a hero card: its real pictures fill it, and at its foot a metal plate with the
- * section's mark in a socket, its name and count (for updates, the change marks with their numbers); a "New" tag when
- * the season in force changed it. Heroes,
- * skins and updates take two columns; the four armory catalogs, the glossary and game modes one each (the glossary two
- * when there are no modes). The heroes card ends with the roles, under a title of their own, apart from the portraits.
+ * Every section of the Wiki as a hero card: its real pictures fill it, and at its foot the section's mark in a grey
+ * socket, its name in plain light text and its count (for updates, the change marks with their numbers); a tag with the
+ * quiet "New" tag when the version in force changed it, as in the sidebar. Heroes, skins and updates take two columns; the four armory catalogs, the
+ * glossary and game modes one each (the glossary two when there are no modes).
  */
 export function HomeExplore() {
   const { locale } = useWikiContext()
@@ -90,14 +88,14 @@ export function HomeExplore() {
         {sections.map((section) => (
           <li key={section.key} className="wiki-home-card" data-section={section.key}>
             <Strip section={section} />
-            {marks[section.key] && <span className="wiki-home-card-new">{t("Mới", "New")}</span>}
+            {marks[section.key] && <span className="wiki-home-card-tag">{t("Mới", "New")}</span>}
             <span className="wiki-home-card-body">
-              <span className="wiki-frame-socket wiki-home-card-socket">
+              <span className="wiki-home-card-socket">
                 <WikiIcon name={section.icon} size={20} />
               </span>
-              {/* The link covers the whole card; the plate inside it carries the name. */}
+              {/* The link covers the whole card and carries the name. */}
               <Link className="wiki-home-card-link" to={section.to}>
-                <span className="wiki-home-card-plate">{section.name}</span>
+                <span className="wiki-home-card-name">{section.name}</span>
               </Link>
               {section.count != null && (
                 <span className="wiki-home-card-count">{section.count.toLocaleString(locale)}</span>
@@ -108,7 +106,6 @@ export function HomeExplore() {
                 </span>
               )}
             </span>
-            {section.key === "heroes" && <HomeRoles />}
           </li>
         ))}
       </ul>

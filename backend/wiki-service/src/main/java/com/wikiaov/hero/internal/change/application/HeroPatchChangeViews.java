@@ -5,6 +5,7 @@ import com.wikiaov.hero.HeroChangeEntry.Line;
 import com.wikiaov.hero.HeroChangeEntry.MechanicLine;
 import com.wikiaov.hero.HeroChangeEntry.OtherLine;
 import com.wikiaov.hero.HeroChangeEntry.Previous;
+import com.wikiaov.hero.HeroChangeEntry.Reason;
 import com.wikiaov.hero.HeroChangeEntry.RoleLine;
 import com.wikiaov.hero.HeroChangeEntry.SkillLine;
 import com.wikiaov.hero.HeroChangeEntry.StatLine;
@@ -40,6 +41,7 @@ final class HeroPatchChangeViews {
         var header = entry.header();
         var assessment = entry.assessment();
         var translation = entry.translation();
+        var reason = entry.reason();
 
         var changes = entry.changes().stream().map(change -> line(change, entry.previous()))
                 .sorted(Comparator.comparingInt(Line::sortOrder)
@@ -51,7 +53,9 @@ final class HeroPatchChangeViews {
                 header.getPatchVariantId(), header.getFromHeroRevisionId(), header.getToHeroRevisionId(),
                 header.getSourceKind(), header.getSourceUrl(), header.getIntroducesHero(),
                 translation == null ? null : translation.getLocale(),
-                translation == null ? null : translation.getSummary(), changes, null, null, null, null);
+                translation == null ? null : translation.getSummary(),
+                reason == null ? null : new Reason(reason.getReason(), reason.getLocale(), reason.getVersion()),
+                changes, null, null, null, null);
     }
 
     private static Line line(HeroChangeClassification change, Map<UUID, MechanicChangePrevious> previous) {

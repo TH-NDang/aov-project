@@ -12,6 +12,8 @@ import com.wikiaov.access.ActorType;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchChangeSetRepository.Header;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroChangeClassification;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchAssessment;
+import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangePosition;
+import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeReason;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeSet;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeTranslation;
 import com.wikiaov.hero.internal.change.persistence.entity.MechanicChangeClassification;
@@ -48,8 +50,11 @@ class HeroPatchHistoryTests {
     private final HeroPatchAssessmentRepository assessments = mock(HeroPatchAssessmentRepository.class);
     private final MechanicChangeRepository mechanics = mock(MechanicChangeRepository.class);
     private final MechanicChangePreviousRepository previous = mock(MechanicChangePreviousRepository.class);
+    private final HeroPatchChangePositionRepository positions = mock(HeroPatchChangePositionRepository.class);
+    private final HeroChangeSetRewriteRepository rewrites = mock(HeroChangeSetRewriteRepository.class);
+    private final HeroPatchChangeReasonRepository reasons = mock(HeroPatchChangeReasonRepository.class);
     private final HeroPatchHistory history = new HeroPatchHistory(sets, translations, changes, assessments, mechanics,
-            previous);
+            previous, positions, rewrites, reasons);
 
     @Test
     void batchesHistoryAndKeepsRequestedVietnameseAndAlphabeticalLocaleFallback() {
@@ -71,12 +76,18 @@ class HeroPatchHistoryTests {
                 copy(second.getId(), "de-DE"), copy(second.getId(), "vi-VN"),
                 copy(third.getId(), "ja-JP"), copy(third.getId(), "de-DE"));
         when(translations.findByChangeSetIdIn(ids)).thenReturn(copies);
+        var written = List.of(reason(first.getId(), "vi-VN"), reason(second.getId(), "en-US"),
+                reason(second.getId(), "vi-VN"));
+        when(reasons.findByChangeSetIdIn(ids)).thenReturn(written);
 
         var entries = history.forVariant(variant, "en-US");
 
         assertThat(entries).extracting(entry -> entry.header().getId()).containsExactlyElementsOf(ids);
         assertThat(entries).extracting(entry -> entry.translation().getLocale())
                 .containsExactly("en-US", "vi-VN", "de-DE");
+        // A reason falls back on its own: the first hero has only a Vietnamese one, the third has none.
+        assertThat(entries).extracting(entry -> entry.reason() == null ? null : entry.reason().getLocale())
+                .containsExactly("vi-VN", "en-US", null);
         assertThat(entries.getFirst().changes()).containsExactly(fact);
         assertThat(entries.getFirst().assessment()).isNull();
         assertThat(entries.get(1).assessment()).isSameAs(assessment);
@@ -85,7 +96,8 @@ class HeroPatchHistoryTests {
         verify(assessments).findAllById(ids);
         verify(translations).findByChangeSetIdIn(ids);
         verify(changes).findByChangeSetIdIn(ids);
-        verifyNoMoreInteractions(sets, assessments, translations, changes);
+        verify(reasons).findByChangeSetIdIn(ids);
+        verifyNoMoreInteractions(sets, assessments, translations, changes, reasons);
     }
 
     @Test
@@ -163,6 +175,30 @@ class HeroPatchHistoryTests {
                 value -> assertThat(value.getDescription()).isEqualTo("Other note"));
     }
 
+    @Test
+    void placesEachChangeSetAtItsIndexAndCountsOnlyThePlacesThatChanged() {
+        UUID kept = UUID.randomUUID(), moved = UUID.randomUUID(), placed = UUID.randomUUID();
+        var at = Instant.parse("2026-11-27T00:00:00Z");
+        var earlier = Instant.parse("2026-11-20T00:00:00Z");
+        var actor = new Actor("issuer", "editor", ActorType.HUMAN, "Editor", Set.of());
+        var keptPosition = HeroPatchChangePosition.place(kept, 0, earlier, "issuer", "someone");
+        var movedPosition = HeroPatchChangePosition.place(moved, 0, earlier, "issuer", "someone");
+        var order = List.of(kept, moved, placed);
+        when(positions.findAllById(order)).thenReturn(List.of(keptPosition, movedPosition));
+
+        assertThat(history.place(order, at, actor)).isEqualTo(2);
+
+        assertThat(keptPosition.getUpdatedAt()).isEqualTo(earlier);
+        assertThat(movedPosition.getPosition()).isEqualTo(1);
+        assertThat(movedPosition.getUpdatedAt()).isEqualTo(at);
+        assertThat(movedPosition.getUpdatedBySubject()).isEqualTo("editor");
+        var saved = ArgumentCaptor.forClass(HeroPatchChangePosition.class);
+        verify(positions).save(saved.capture());
+        assertThat(saved.getValue().getChangeSetId()).isEqualTo(placed);
+        assertThat(saved.getValue().getPosition()).isEqualTo(2);
+        assertThat(saved.getValue().isNew()).isTrue();
+    }
+
     private static Header header() {
         var value = mock(Header.class);
         when(value.getId()).thenReturn(UUID.randomUUID());
@@ -175,5 +211,10 @@ class HeroPatchHistoryTests {
         value.setLocale(locale);
         value.setSummary(locale + " summary");
         return value;
+    }
+
+    private static HeroPatchChangeReason reason(UUID changeSetId, String locale) {
+        return HeroPatchChangeReason.write(changeSetId, locale, locale + " reason", Instant.EPOCH, "issuer",
+                "editor");
     }
 }

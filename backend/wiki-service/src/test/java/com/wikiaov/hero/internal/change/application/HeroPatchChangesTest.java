@@ -9,16 +9,22 @@ import static org.mockito.Mockito.when;
 import com.wikiaov.access.AuditLog;
 import com.wikiaov.access.CurrentActor;
 import com.wikiaov.hero.internal.application.HeroErrorCode;
+import com.wikiaov.hero.internal.application.response.HeroReasonView;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchHistory;
+import com.wikiaov.hero.internal.domain.HeroChanges.Kind;
+import com.wikiaov.hero.internal.domain.HeroChanges.OtherChange;
 import com.wikiaov.hero.internal.domain.HeroChanges.OverallKind;
+import com.wikiaov.hero.internal.domain.HeroChanges.Summary;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
 import com.wikiaov.hero.internal.sections.persistence.HeroSections;
 import com.wikiaov.patch.GameplayContexts;
 import com.wikiaov.patch.PatchCatalog;
 import com.wikiaov.patch.PatchDataReviews;
+import com.wikiaov.patch.PatchSources;
 import com.wikiaov.platform.ApiException;
 import java.time.Clock;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -29,7 +35,7 @@ class HeroPatchChangesTest {
     private final AuditLog audit = mock(AuditLog.class);
     private final HeroPatchChanges changes = new HeroPatchChanges(mock(PatchDataReviews.class), history, store,
             mock(GameplayContexts.class), audit, mock(CurrentActor.class), Clock.systemUTC(),
-            mock(PatchCatalog.class), mock(HeroSections.class), mock(HeroForms.class));
+            mock(PatchCatalog.class), mock(HeroSections.class), mock(HeroForms.class), mock(PatchSources.class), true);
 
     @Test
     void assessingAChangeSetThatDoesNotExistIsNotFound() {
@@ -40,6 +46,45 @@ class HeroPatchChangesTest {
                 .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getErrorCode())
                         .isEqualTo(HeroErrorCode.HERO_PATCH_CHANGE_NOT_FOUND));
         verifyNoInteractions(store, audit);
+    }
+
+    @Test
+    void rewritingARecordedChangeSetIsRefusedOnceEditsAreLocked() {
+        var locked = new HeroPatchChanges(mock(PatchDataReviews.class), history, store, mock(GameplayContexts.class),
+                audit, mock(CurrentActor.class), Clock.systemUTC(), mock(PatchCatalog.class), mock(HeroSections.class),
+                mock(HeroForms.class), mock(PatchSources.class), false);
+        var input = new HeroChangeEditCommand("https://example.org/notes",
+                List.of(new Summary("vi-VN", "Sửa lại")), List.of(new OtherChange(Kind.OTHER, "Ghi chú")));
+
+        assertThatThrownBy(() -> locked.edit(UUID.randomUUID(), input))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getErrorCode())
+                        .isEqualTo(HeroErrorCode.HERO_PATCH_CHANGE_LOCKED));
+        verifyNoInteractions(history, store, audit);
+    }
+
+    @Test
+    void writingTheReasonOfAChangeSetThatDoesNotExistIsNotFound() {
+        UUID changeSet = UUID.randomUUID();
+        when(history.heroId(changeSet)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> changes.reason(changeSet, "vi-VN", new HeroPatchChanges.ReasonInput("Lý do", 0)))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getErrorCode())
+                        .isEqualTo(HeroErrorCode.HERO_PATCH_CHANGE_NOT_FOUND));
+        verifyNoInteractions(store, audit);
+    }
+
+    @Test
+    void theReasonStaysOpenOnceRecordedChangesAreLocked() {
+        var locked = new HeroPatchChanges(mock(PatchDataReviews.class), history, store, mock(GameplayContexts.class),
+                audit, mock(CurrentActor.class), Clock.systemUTC(), mock(PatchCatalog.class), mock(HeroSections.class),
+                mock(HeroForms.class), mock(PatchSources.class), false);
+        UUID changeSet = UUID.randomUUID();
+        when(history.heroId(changeSet)).thenReturn(Optional.of(UUID.randomUUID()));
+        when(history.reason(changeSet, "vi-VN")).thenReturn(Optional.empty());
+
+        assertThat(locked.reason(changeSet, "vi-VN", new HeroPatchChanges.ReasonInput("  ", 0)))
+                .isEqualTo(new HeroReasonView("vi-VN", null, 0));
+        verifyNoInteractions(audit);
     }
 
     @Test

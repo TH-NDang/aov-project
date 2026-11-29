@@ -4,6 +4,7 @@ import type { PublishedChange } from "./published-change-subjects"
 import type { HeroChangeItem } from "./wiki-change-format"
 import type { ChangeDomain } from "./wiki-patch-changes"
 import { wikiGetAll } from "./wiki-api"
+import type { PatchSourceLink } from "./patch-sources"
 
 /** Every query key of patch notes; reads and invalidation both use these. */
 export const updateKeys = {
@@ -24,6 +25,18 @@ export interface PatchRelease {
   actualLocale: string | null
   variantId: string
   effectiveAt: string | null
+  /** The pages of the official notes, each named by its language or market; older answers leave it out. */
+  sources?: PatchSourceLink[]
+  /** When each market gets the patch, ordered like the markets; older answers leave it out (ADR-038). */
+  markets?: PatchMarketRelease[]
+}
+
+/** A market's release: an exact moment when the hour is known, else the day on the market's calendar. */
+export interface PatchMarketRelease {
+  region: string
+  timeZone: string
+  effectiveAt?: string | null
+  effectiveOn?: string | null
 }
 
 export type PatchChangeRow = PublishedChange & {

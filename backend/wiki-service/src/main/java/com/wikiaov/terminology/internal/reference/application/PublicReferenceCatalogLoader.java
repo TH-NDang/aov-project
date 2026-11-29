@@ -61,7 +61,7 @@ public class PublicReferenceCatalogLoader {
                         List.of(new Translation(candidate.locale(), candidate.name(), List.of(),
                                 candidate.description())),
                         candidate.icon(), candidate.kind().equals("hero") || candidate.kind().equals("term"), null,
-                        destination(candidate.kind(), id, region, locale)));
+                        destination(candidate.kind(), id, region, locale), null));
             }
         }
         for (var custom : config.entities()) {
@@ -83,7 +83,8 @@ public class PublicReferenceCatalogLoader {
                     custom.autoMatch() == null ? original.autoMatch() : custom.autoMatch(), custom.display(),
                     custom.destinations() != null && custom.destinations().wiki() != null
                             ? custom.destinations()
-                            : original.destinations()));
+                            : original.destinations(),
+                    null));
         }
 
         return new ReferenceSettingsView(document.version(), new ReferenceSettings(1, config.autoRecognize(),

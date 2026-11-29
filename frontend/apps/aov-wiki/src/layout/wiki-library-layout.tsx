@@ -24,22 +24,28 @@ export function WikiLibraryLayout() {
   const isUpdates = useMatch("/updates/*")
   const isTerms = useMatch("/terms/*")
   const isModes = useMatch("/modes/*")
+  const isMap = useMatch("/map/*")
   const isModeDetail = useMatch("/modes/:code/*")
   const isPatchDetail = useMatch("/updates/:patchCode")
   const isWarehouseEntry = useMatch("/warehouse/:tab/:entryCode")
-  const active = isModes
-    ? "modes"
-    : isTerms
-      ? "terms"
-      : isUpdates
-        ? "updates"
-        : isWarehouse
-          ? warehouseKind(pathname.split("/")[2] ?? null)
-          : isSkins
-            ? "skins"
-            : "heroes"
+  const active = isMap
+    ? "map"
+    : isModes
+      ? "modes"
+      : isTerms
+        ? "terms"
+        : isUpdates
+          ? "updates"
+          : isWarehouse
+            ? warehouseKind(pathname.split("/")[2] ?? null)
+            : isSkins
+              ? "skins"
+              : "heroes"
   const pageTitle = t(...SECTION_NAMES[active])
   usePageHead(libraryPageMeta(pathname, locale))
+  // On phones one mode or one update is a page of its own, with a way back to its section. An armory entry keeps the
+  // sheet that rises over its catalog (owner, 29/11/2026).
+  const backTo = layout !== "compact" ? undefined : isModeDetail ? "/modes" : isPatchDetail ? "/updates" : undefined
 
   return (
     <div className="wiki-library-shell">
@@ -52,8 +58,9 @@ export function WikiLibraryLayout() {
         variant={layout === "compact" && isModeDetail ? "hero" : "library"}
         clear={layout === "compact" && !isModeDetail}
         pageTitle={pageTitle}
-        pageTitleIsHeading={!isModeDetail && !isPatchDetail && !isWarehouseEntry}
+        pageTitleIsHeading={!isModeDetail && !isPatchDetail && !isWarehouseEntry && !isMap}
         section={active}
+        backTo={backTo}
       />
       {layout === "compact" ? (
         <main id="main" className="wiki-library-main-compact" tabIndex={-1}>

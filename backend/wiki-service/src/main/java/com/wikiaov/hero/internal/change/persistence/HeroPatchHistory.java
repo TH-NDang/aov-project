@@ -2,8 +2,11 @@ package com.wikiaov.hero.internal.change.persistence;
 
 import com.wikiaov.access.Actor;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchChangeSetRepository.Header;
+import com.wikiaov.hero.internal.change.persistence.HeroPatchChangeSetRepository.Member;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroChangeClassification;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchAssessment;
+import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangePosition;
+import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeReason;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeSet;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeTranslation;
 import com.wikiaov.hero.internal.change.persistence.entity.MechanicChangeClassification;
@@ -24,6 +27,7 @@ import com.wikiaov.hero.internal.domain.HeroChanges.Summary;
 import com.wikiaov.hero.internal.domain.HeroChanges.VisualChange;
 import com.wikiaov.platform.CatalogLocales;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,16 +45,24 @@ public class HeroPatchHistory {
     private final HeroPatchAssessmentRepository assessments;
     private final MechanicChangeRepository mechanics;
     private final MechanicChangePreviousRepository previous;
+    private final HeroPatchChangePositionRepository positions;
+    private final HeroChangeSetRewriteRepository rewrites;
+    private final HeroPatchChangeReasonRepository reasons;
 
     public HeroPatchHistory(HeroPatchChangeSetRepository changeSets, HeroPatchChangeTranslationRepository translations,
             HeroChangeClassificationRepository changes, HeroPatchAssessmentRepository assessments,
-            MechanicChangeRepository mechanics, MechanicChangePreviousRepository previous) {
+            MechanicChangeRepository mechanics, MechanicChangePreviousRepository previous,
+            HeroPatchChangePositionRepository positions, HeroChangeSetRewriteRepository rewrites,
+            HeroPatchChangeReasonRepository reasons) {
         this.changeSets = changeSets;
         this.translations = translations;
         this.changes = changes;
         this.assessments = assessments;
         this.mechanics = mechanics;
         this.previous = previous;
+        this.positions = positions;
+        this.rewrites = rewrites;
+        this.reasons = reasons;
     }
 
     public void create(UUID id, UUID variantId, HeroChanges.Record input,
@@ -80,7 +92,8 @@ public class HeroPatchHistory {
         translations.save(value);
     }
 
-    public void appendChange(UUID changeSetId, int order, Change change) {
+    /** Appends one line and returns its id. */
+    public UUID appendChange(UUID changeSetId, int order, Change change) {
         HeroChangeClassification value = switch (change) {
             case StatChange input -> stat(input);
             case SkillChange input -> skill(input);
@@ -96,6 +109,55 @@ public class HeroPatchHistory {
         value.setSortOrder(order);
 
         changes.save(value);
+        return value.getId();
+    }
+
+    /**
+     * Rewrites a recorded change set in place (ADR-016, 2026-11-27): the source link, the summaries of the given
+     * locales and every line. What a mechanic did before moves to the first new line of the same mechanic and is
+     * dropped when no line names that mechanic any more.
+     */
+    public void rewrite(UUID changeSetId, String sourceUrl, List<Summary> summaries, List<Change> lines) {
+        var kept = previousByMechanic(changeSetId);
+
+        rewrites.openRewrite();
+        rewrites.replaceSourceUrl(changeSetId, sourceUrl);
+        rewrites.deleteTranslations(changeSetId, summaries.stream().map(Summary::locale).toList());
+        rewrites.deletePrevious(changeSetId);
+        rewrites.deleteLines(changeSetId);
+
+        summaries.forEach(summary -> appendTranslation(changeSetId, summary));
+        int order = 0;
+        for (var line : lines) {
+            UUID id = appendChange(changeSetId, order++, line);
+            var earlier = line instanceof MechanicChange mechanic ? kept.remove(mechanic.mechanicKey()) : null;
+            if (earlier != null) {
+                previous.save(movedPrevious(earlier, id));
+            }
+        }
+        previous.flush();
+    }
+
+    private Map<String, MechanicChangePrevious> previousByMechanic(UUID changeSetId) {
+        var keys = mechanics.findByChangeSetIdInOrderBySortOrderAscIdAsc(List.of(changeSetId)).stream()
+                .collect(Collectors.toMap(MechanicChangeClassification::getId,
+                        MechanicChangeClassification::getMechanicKey));
+        var kept = new HashMap<String, MechanicChangePrevious>();
+        previous.findAllById(keys.keySet()).forEach(value -> kept.putIfAbsent(keys.get(value.getMechanicChangeId()),
+                value));
+        return kept;
+    }
+
+    private static MechanicChangePrevious movedPrevious(MechanicChangePrevious earlier, UUID mechanicChangeId) {
+        var value = new MechanicChangePrevious();
+        value.setMechanicChangeId(mechanicChangeId);
+        value.setDescription(earlier.getDescription());
+        value.setSourceUrl(earlier.getSourceUrl());
+        value.setCreatedAt(earlier.getCreatedAt());
+        value.setCreatedByIssuer(earlier.getCreatedByIssuer());
+        value.setCreatedBySubject(earlier.getCreatedBySubject());
+
+        return value;
     }
 
     public Optional<MechanicChangeClassification> mechanicChange(UUID id) {
@@ -118,6 +180,10 @@ public class HeroPatchHistory {
         value.setCreatedBySubject(actor.subject());
 
         previous.saveAndFlush(value);
+    }
+
+    public Optional<Header> header(UUID changeSetId) {
+        return changeSets.header(changeSetId);
     }
 
     public Optional<UUID> heroId(UUID changeSetId) {
@@ -147,6 +213,46 @@ public class HeroPatchHistory {
         assessments.saveAndFlush(assessment);
     }
 
+    public Optional<HeroPatchChangeReason> reason(UUID changeSetId, String locale) {
+        return reasons.findById(new HeroPatchChangeReason.Key(changeSetId, locale));
+    }
+
+    /** Saves the reason and returns it with the version it now has. */
+    public HeroPatchChangeReason saveReason(HeroPatchChangeReason reason) {
+        return reasons.saveAndFlush(reason);
+    }
+
+    public void removeReason(HeroPatchChangeReason reason) {
+        reasons.delete(reason);
+        reasons.flush();
+    }
+
+    public List<Member> members(UUID variantId) {
+        return changeSets.membersOfVariant(variantId);
+    }
+
+    /** Gives each change set its index in the list and returns how many places changed. */
+    public int place(List<UUID> changeSetIds, Instant at, Actor actor) {
+        var current = positions.findAllById(changeSetIds).stream()
+                .collect(Collectors.toMap(HeroPatchChangePosition::getChangeSetId, Function.identity()));
+
+        int moved = 0;
+        for (int index = 0; index < changeSetIds.size(); index++) {
+            var id = changeSetIds.get(index);
+            var position = current.get(id);
+            if (position == null) {
+                positions.save(HeroPatchChangePosition.place(id, index, at, actor.issuer(), actor.subject()));
+                moved++;
+            } else if (position.getPosition() != index) {
+                position.move(index, at, actor.issuer(), actor.subject());
+                moved++;
+            }
+        }
+        positions.flush();
+
+        return moved;
+    }
+
     public List<Entry> forVariant(UUID variantId, String locale) {
         return entries(changeSets.historyForVariant(variantId), locale);
     }
@@ -165,6 +271,8 @@ public class HeroPatchHistory {
                 .collect(Collectors.toMap(HeroPatchAssessment::getChangeSetId, Function.identity()));
         var copyById = translations.findByChangeSetIdIn(ids).stream()
                 .collect(Collectors.groupingBy(HeroPatchChangeTranslation::getChangeSetId));
+        var reasonsById = reasons.findByChangeSetIdIn(ids).stream()
+                .collect(Collectors.groupingBy(HeroPatchChangeReason::getChangeSetId));
         var facts = changes.findByChangeSetIdIn(ids);
         var changesById = facts.stream().collect(Collectors.groupingBy(HeroChangeClassification::getChangeSetId));
         var mechanicIds = facts.stream().filter(MechanicChangeClassification.class::isInstance)
@@ -178,14 +286,20 @@ public class HeroPatchHistory {
 
         return headers.stream().map(header -> new Entry(header, assessmentById.get(header.getId()),
                 copyById.getOrDefault(header.getId(), List.of()).stream().min(preferred).orElse(null),
+                CatalogLocales.pick(reasonsById.getOrDefault(header.getId(), List.of()), locale,
+                        HeroPatchChangeReason::getLocale),
                 changesById.getOrDefault(header.getId(), List.of()), previousById)).toList();
     }
 
-    /** A change set with its facts and, by mechanic change id, what those mechanics did before. */
+    /**
+     * A change set with its facts and, by mechanic change id, what those mechanics did before. The translation and the
+     * reason are the ones a reader of the requested locale sees, each falling back on its own.
+     */
     public record Entry(
             Header header,
             HeroPatchAssessment assessment,
             HeroPatchChangeTranslation translation,
+            HeroPatchChangeReason reason,
             List<HeroChangeClassification> changes,
             Map<UUID, MechanicChangePrevious> previous
     ) {

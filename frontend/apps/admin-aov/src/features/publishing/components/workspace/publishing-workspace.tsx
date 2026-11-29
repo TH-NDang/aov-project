@@ -47,6 +47,7 @@ import { HeroSharedPart } from "@/features/publishing/components/editing/hero-sh
 import { selectCatalogRevisions } from "@/features/publishing/model/catalog/catalog-data"
 import { HeroCatalog } from "@/features/publishing/components/catalog/hero-catalog"
 import { HeroRevisionHistory } from "@/features/publishing/components/workspace/hero-revision-history"
+import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import { HeroPatchTimeline } from "@/features/publishing/components/patch-changes/hero-patch-view"
 
 import { HeroLanguagePicker } from "@/features/publishing/components/editing/hero-language-picker"
@@ -69,7 +70,7 @@ import { languageOptions } from "@/features/users/profile-preference-picker"
 import { PatchChangeForm } from "@/features/publishing/components/patch-changes/patch-change-form"
 import { SectionEditor, emptySection } from "@/features/publishing/components/editing/section-editor"
 import { statPatchContext } from "@/features/publishing/model/assessment/combat-attributes"
-import { useStatDefaults } from "@/features/publishing/components/setup/patch-stat-defaults"
+import { useHeroStatRules } from "@/features/publishing/components/setup/hero-stat-rules"
 import {
   replaceProfilePart,
   type ProfileEditorPart,
@@ -250,7 +251,7 @@ export function PublishingWorkspace({
     heroLocationId(urlParams.get("atPatch")) || filter.variantId || null,
     preview?.content,
   )
-  const statDefaults = useStatDefaults(statPatch?.id)
+  const statRules = useHeroStatRules()
   const writable = canWrite && revision?.state === "DRAFT"
   const savedChanges = useQuery({
     queryKey: publishingKeys.draftChange(heroId, revision?.id, revision?.version),
@@ -1016,8 +1017,8 @@ export function PublishingWorkspace({
                   savedSkillKeys={new Set(read.data?.content.SKILLS?.skills.map((skill) => skill.skillKey) ?? [])}
                   savedSkinKeys={new Set(read.data?.content.SKINS?.skins.map((skin) => skin.skinKey) ?? [])}
                   focusSkinKey={skinFocus}
-                  statDefaults={statDefaults.data}
-                  referenceError={statDefaults.isError}
+                  statRules={statRules.data}
+                  referenceError={statRules.isError}
                   skills={preview.content.SKILLS}
                   patchCode={statPatch?.patchCode}
                   section={section}
@@ -1295,8 +1296,8 @@ export function PublishingWorkspace({
                     sharedTitle={!!formHolder}
                     editing={editing && editorPanel ? { section, title: editorTitle, node: editorPanel } : null}
                     variantId={statPatch?.id}
-                    statDefaults={statDefaults.data}
-                    referenceError={statDefaults.isError}
+                    statRules={statRules.data}
+                    referenceError={statRules.isError}
                     patchCode={statPatch?.patchCode}
                     reviewTarget={reviewTarget}
                     onReviewShown={() => setReviewTarget(null)}
@@ -1409,6 +1410,7 @@ export function PublishingWorkspace({
                         </div>
                       )}
                     </details>
+                    <PublicSlugsPanel kind="hero" id={heroId} />
                   </div>
                 )}
                 {view !== "overview" && editorPanel}

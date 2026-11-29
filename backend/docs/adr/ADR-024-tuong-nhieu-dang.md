@@ -115,6 +115,8 @@ Danh sách vẫn có hai Flowborn, tên/danh hiệu/trang phục chung phải nh
 
 ### Mã, đường dẫn, alias
 
+*Từ 28/11/2026, đường dẫn Wiki ở đây được sửa bởi ADR-039: `/vi/tuong/flowborn/mid`, `/en/hero/flowborn/mid`.*
+
 - Tướng mới `flowborn` có UUID mới. Không cần `hero_code_alias`: `flowborn-ad`, `flowborn-mid` vẫn là mã thật.
 - Wiki:
   - `/hero/flowborn` hiển thị dạng mặc định, canonical, có trong sitemap.

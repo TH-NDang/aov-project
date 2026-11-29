@@ -18,12 +18,14 @@ VITE_WIKI_URL=https://wiki.example.com WIKI_API_TARGET=https://api-noi-bo pnpm p
   build chặn crawler và gắn `noindex`, còn `pnpm prerender` từ chối chạy.
 - `WIKI_API_TARGET`: gốc của wiki-service, mặc định `http://localhost:8080`.
 - Bước 2 chạy lại được mà không cần build lại. Nội dung mới xuất bản chỉ có trang tĩnh sau lần chạy kế tiếp.
+- Bước 2 đọc API lần lượt cho từng ngôn ngữ của Wiki (vi-VN rồi en-US) và đọc bảng slug `/slugs` một lần; bản lên đồ
+  không có ngôn ngữ nên chỉ đọc một lần cho mỗi tướng.
 
 Xem thử cục bộ theo đúng cách tra file của môi trường thật:
 
 ```sh
 pnpm preview
-curl http://localhost:5173/hero/airi
+curl http://localhost:5173/vi/tuong/airi
 ```
 
 ## Thêm một trang công khai
@@ -32,23 +34,57 @@ curl http://localhost:5173/hero/airi
 2. Gọi `usePageHead(...)` trong trang. Truyền `null` khi dữ liệu đang tải; truyền `notFoundMeta(...)` khi không tìm thấy.
    Các trang danh sách trong thư viện đã được `libraryPageMeta` xử lý theo địa chỉ.
 3. Thêm trang vào `buildStaticPages` trong `src/lib/seo/static-pages.ts`.
-4. Nếu trang có thư mục gốc mới, thêm thư mục đó vào `OWNED_DIRECTORIES` trong `scripts/prerender.mts` để nội dung bị gỡ
-   xuất bản được dọn đi.
+4. Nếu trang có thư mục gốc mới, thêm chữ của mục cho từng ngôn ngữ vào `SECTION_WORDS` trong
+   `packages/ui/src/lib/wiki-routes.ts`, và thêm đường dẫn trong của thư mục đó vào `OWNED_DIRECTORIES` trong
+   `scripts/prerender.mts`: trang chuyển tiếp của địa chỉ không tiền tố nằm ở đó, nên nội dung bị gỡ xuất bản được dọn
+   đi.
 
 Không dùng thẻ `<title>` hoặc `<meta>` trong JSX: chúng sẽ nằm song song với các thẻ do trang tĩnh ghi sẵn.
 
-## Địa chỉ
+## Địa chỉ theo ngôn ngữ
 
-- Canonical không bao giờ có query string. `locale`, `region`, `season`, `patch` và các bộ lọc chỉ đổi cách xem.
-- Kho trang bị dùng `/warehouse/<tab>` và `/warehouse/<tab>/<code>`. Liên kết cũ dạng `?tab=&item=` được chuyển hướng.
-- Tướng nhiều dạng (ADR-024, ví dụ Flowborn) dùng `/hero/<tướng>` cho dạng mặc định và `/hero/<tướng>/<khóa dạng>` cho
-  các dạng khác; mỗi dạng có trang tĩnh và canonical riêng. Mã và UUID cũ của dạng (`/hero/flowborn-ad`,
-  `/hero/<uuid dạng>`) là trang không vào sitemap, canonical trỏ về địa chỉ mới, ứng dụng chuyển hướng `replace`.
-  Đổi dạng giữ vị trí cuộn và kỹ năng đang mở.
-- Liên kết nội bộ không ghi `region` và `locale` khi chúng trùng giá trị Wiki tự chọn (`implied` trong
-  `context/wiki-context.tsx`), nên địa chỉ crawler gặp trùng với canonical.
-- Mỗi mục trong kho là một liên kết `<a>` tới `/warehouse/<tab>/<code>`. Bấm chuột trái mở bảng chi tiết tại chỗ;
-  mở tab mới hoặc crawler đi tới trang riêng của mục. Trang mục lấy tên mục làm `h1`.
+Lý do nằm ở [ADR-039](../../../../backend/docs/adr/ADR-039-duong-dan-wiki-theo-ngon-ngu.md).
+
+- Mỗi ngôn ngữ có địa chỉ riêng: tiền tố ngôn ngữ, chữ của mục và slug của mục theo ngôn ngữ đó. Ví dụ
+  `/vi/tuong/ngo-khong` và `/en/hero/wukong`, `/vi/kho/phu-tro/cap-cuu` và `/en/armory/spells/heal`. Bản cập nhật giữ
+  mã ngày ở mọi ngôn ngữ. Chữ của mục và hàm đổi địa chỉ nằm ở `packages/ui/src/lib/wiki-routes.ts`, dùng chung cho
+  Wiki, Stream và Admin.
+- Bên trong ứng dụng, route, trang và liên kết vẫn dùng đường dẫn trong không có ngôn ngữ (`/hero/wukong`,
+  `/warehouse/spells/cap-cuu`); mã vẫn là định danh. `WikiRouter` (`context/wiki-address.tsx`) đưa cho route đường dẫn
+  trong và đổi mọi `Link`, `navigate` sang địa chỉ của ngôn ngữ trang. Thẻ `<a>` viết tay, văn bản có liên kết và nút
+  sao chép dùng `link()` của `useWiki()` hoặc `useWikiAddress().address()`; liên kết `destinations.wiki` của API đi qua
+  `useWikiReferences`.
+- Slug lấy từ `GET /api/wiki/v1/slugs`, câu trả lời được giữ trong trình duyệt. Địa chỉ có mã, slug của ngôn ngữ khác,
+  chữ mục của ngôn ngữ khác hoặc slug cũ được thay (`replace`) bằng địa chỉ canonical. Trang tĩnh ghi sẵn đường dẫn
+  trong (`data-internal-path`) nên hiện ngay; địa chỉ khác của một mục chờ bảng slug rồi mới hiện. Cách chọn nằm ở
+  `src/lib/address-resolution.ts`.
+- Đổi ngôn ngữ là mở cùng trang ở địa chỉ của ngôn ngữ kia. Ngôn ngữ đã chọn được lưu (`aov-wiki:browsing:v1`) chỉ để
+  quyết định `/` và địa chỉ cũ dẫn tới đâu.
+- Địa chỉ không tiền tố (`/`, `/hero/airi`, `/hero/<uuid>`, `/warehouse/items/<id>`, `?locale=en-US`) là trang chuyển
+  tiếp: `public/address-redirect.js` chọn ngôn ngữ theo `?locale=`, rồi ngôn ngữ đã lưu, rồi tiếng Việt, và giữ query
+  còn lại cùng hash. Không có JavaScript thì `<noscript>` chuyển sang bản tiếng Việt. Canonical của trang chuyển tiếp là
+  bản tiếng Việt. Slug cũ (`/vi/kho/trang-bi/ao-choang-cu`) dẫn về slug hiện tại của cùng ngôn ngữ. Trong ứng dụng, địa
+  chỉ cũ được chuyển theo cùng thứ tự.
+- Người đọc hay gõ `/wiki` vì Stream và Admin nằm trong thư mục, kể cả sau tiền tố ngôn ngữ. Caddy chuyển `/wiki` về
+  `/` (trang chủ theo ngôn ngữ đã chọn), `/vi/wiki` về `/vi/`, và `/wiki/<địa chỉ>` hay `/en/wiki/<địa chỉ>` về địa chỉ
+  đó khi bỏ `/wiki`, giữ query, bằng 302 (`infra/proxy/Caddyfile`). Ứng dụng đọc các địa chỉ này theo cùng cách, không
+  phân biệt hoa thường, cho bản dev và liên kết trong ứng dụng.
+- `/auth/*` giữ một địa chỉ cho mọi ngôn ngữ, vì nhà cung cấp đăng nhập trả người đọc về đó.
+- Canonical không bao giờ có query string. `region`, `season`, `patch` và các bộ lọc chỉ đổi cách xem.
+- Trang mà nội dung chính rơi về ngôn ngữ khác thì `noindex` và không vào sitemap: mục kho chưa có bản dịch, mục chưa có
+  slug ở ngôn ngữ đó (backend chỉ cho slug khi có tên thật của ngôn ngữ đó), chế độ chơi, bản cập nhật tiếng Việt. Trang
+  có bản riêng ở hai ngôn ngữ ghi `hreflang` cho cả hai và `x-default` là bản tiếng Việt, trong trang tĩnh và trong
+  sitemap. Ứng dụng giữ các thẻ này trên trang đầu tiên; điều hướng sau đó không ghi `hreflang`.
+- Kho trang bị dùng `/<tiền tố>/<kho|armory>/<tab>` và thêm `/<slug>` cho từng mục. Liên kết cũ dạng `?tab=&item=` được
+  chuyển hướng.
+- Tướng nhiều dạng (ADR-024, ví dụ Flowborn) dùng `/vi/tuong/flowborn` cho dạng mặc định và `/vi/tuong/flowborn/mid` cho
+  dạng khác; dạng không có slug riêng. Mỗi dạng có trang tĩnh và canonical riêng. Mã và UUID cũ của dạng
+  (`/hero/flowborn-ad`, `/hero/<uuid dạng>`) là trang chuyển tiếp; trong ứng dụng, chúng được chuyển hướng `replace`. Đổi
+  dạng giữ vị trí cuộn và kỹ năng đang mở.
+- Liên kết nội bộ không ghi `region` khi trùng giá trị Wiki tự chọn (`implied` trong `context/wiki-context.tsx`), nên
+  địa chỉ crawler gặp trùng với canonical.
+- Mỗi mục trong kho là một liên kết `<a>` tới trang riêng của mục. Bấm chuột trái mở bảng chi tiết tại chỗ; mở tab mới
+  hoặc crawler đi tới trang riêng của mục. Trang mục lấy tên mục làm `h1`.
 
 ## Tiêu đề, dữ liệu có cấu trúc và ảnh xem trước
 

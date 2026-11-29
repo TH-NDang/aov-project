@@ -1,4 +1,7 @@
-/* Shared parts of the compact layout of the public apps. The width is the one in `use-page-layout.ts`. */
+/*
+ * Shared parts of the compact layout of the public apps. The width is the one in `use-page-layout.ts`. An app that
+ * draws its edges in one colour sets --public-edge; the chosen tab's underline and an active filter's border take it.
+ */
 /* A page sets --public-tab-bar-top to stick the bar under its header and --public-tab-bar-margin to bleed it. */
 .public-tab-bar {
   position: sticky;
@@ -31,7 +34,7 @@
   touch-action: manipulation;
 }
 .public-tab-bar > button[aria-selected="true"] {
-  border-bottom-color: var(--aov-accent);
+  border-bottom-color: var(--public-edge, var(--aov-accent));
   color: var(--aov-accent);
   font-weight: 600;
 }
@@ -68,7 +71,7 @@
   touch-action: manipulation;
 }
 .public-filter-button[data-active] {
-  border-color: var(--aov-accent);
+  border-color: var(--public-edge, var(--aov-accent));
   color: var(--aov-accent);
 }
 /* The mark alone: a square button, with the count of filters on when there are some. */

@@ -3,6 +3,7 @@ import { test } from "node:test"
 import { act } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { MemoryRouter } from "react-router"
+import { countryReferenceFlag } from "@aov/ui/lib/country-references"
 import { createHeroFixture } from "./fixtures/hero-workspace-data"
 import { createWindow, flush, installWindow } from "./fixtures/dom"
 
@@ -169,16 +170,17 @@ test("publication overview shows flags and hero heads, and only tabs with change
       ),
     )
     const document = dom.window.document
-    const openView = async (name: string) => {
-      const tab = [
-        ...document.querySelectorAll<HTMLButtonElement>('[aria-label="Quản lý phiên bản và thị trường"] [role="tab"]'),
-      ].find((tab) => tab.textContent?.trim() === name)!
-      await act(async () => {
-        tab.dispatchEvent(new dom.window.MouseEvent("mousedown", { bubbles: true, button: 0 }))
-        tab.click()
-      })
+    const pressButton = async (name: string) => {
+      const button = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+        (button) => button.textContent?.trim() === name,
+      )
+      assert.ok(button, `Missing button ${name}`)
+      await act(async () => button.click())
+      await flush()
     }
-    await openView("Thị trường")
+    // The markets open on a sheet over the patch instead of a tab of their own.
+    await pressButton("Thị trường")
+    assert.ok(document.querySelector('[role="dialog"] [aria-label="Thị trường"]'))
     // With a single default ruleset the market overview does not repeat the ruleset name.
     assert.doesNotMatch(document.body.textContent ?? "", /Shared gameplay/)
     assert.match(document.querySelector('[aria-label="Thị trường"]')?.textContent ?? "", /S4 2026.*patch-october/)
@@ -186,11 +188,23 @@ test("publication overview shows flags and hero heads, and only tabs with change
     assert.ok(document.querySelector('[aria-label="Ghi lịch mùa cho Thái Lan"]'))
     assert.match(document.querySelector('[aria-label="Phiên bản cho Thái Lan"]')?.textContent ?? "", /Chưa ghi lịch/)
     assert.ok(document.querySelector('[aria-label="Xem patch cho Việt Nam"]'))
-    assert.ok(document.querySelector('[aria-label="Thị trường"] img[src="/images/flags/vn.svg"]'))
-    await openView("Phiên bản")
+    assert.ok(document.querySelector(`[aria-label="Thị trường"] img[src="${countryReferenceFlag("VN")}"]`))
+    await pressButton("Close")
+    assert.equal(document.querySelector('[role="dialog"]'), null)
+    // The patch's schedule, defaults and data check are buttons beside its changes, each opening a sheet.
+    assert.equal(document.querySelector('[aria-label="Lịch phát hành theo thị trường"]'), null)
+    await pressButton("Lịch phát hành")
+    assert.ok(document.querySelector('[role="dialog"] [aria-label="Lịch phát hành theo thị trường"]'))
+    await pressButton("Close")
     assert.match(document.body.textContent ?? "", /Đang áp dụng/)
     assert.equal(document.querySelector('[aria-label="Phạm vi hiển thị"]'), null)
     assert.ok([...document.querySelectorAll("h2")].some((title) => title.textContent === "patch-october"))
+    // The schedule already names the patch's markets, videos sit beside it, and shared hero defaults live with the hero stats.
+    assert.deepEqual(
+      [...document.querySelectorAll('[aria-label="Thiết lập patch"] button')].map((b) => b.getAttribute("aria-label")),
+      ["Lịch phát hành", "Video", "Kiểm tra dữ liệu"],
+    )
+    assert.doesNotMatch(document.body.textContent ?? "", /Thị trường của patch/)
     assert.equal(document.querySelector('[aria-label="Gán mùa cho Việt Nam"]'), null)
     assert.ok(document.querySelector('button[aria-label="Xem thay đổi Airi"]'))
     assert.ok(document.querySelector("td.sticky"))
@@ -203,7 +217,7 @@ test("publication overview shows flags and hero heads, and only tabs with change
     assert.equal(tabs()[0].getAttribute("aria-selected"), "true", "A stale empty domain falls back to a populated tab")
     assert.ok(tabs()[0].querySelector("svg"))
     assert.ok(document.querySelector('img[src="/fixture-head.png"]'))
-    assert.ok(document.querySelector('td img[src="/images/flags/vn.svg"]'))
+    assert.ok(document.querySelector(`td img[src="${countryReferenceFlag("VN")}"]`))
     const overview = cache.getQueryData<
       import("../src/features/publishing/api/publication-overview").PublicationOverview
     >(["publication-overview"])!
@@ -230,7 +244,7 @@ test("publication overview shows flags and hero heads, and only tabs with change
       ],
     })
     const heroPanel = document.querySelector('[role="tabpanel"][data-state="active"]')!
-    assert.ok(heroPanel.querySelector('img[src="/images/flags/vn.svg"]'))
+    assert.ok(heroPanel.querySelector(`img[src="${countryReferenceFlag("VN")}"]`))
     assert.match(heroPanel.querySelector('[title^="Việt Nam"]')?.getAttribute("title") ?? "", /Chờ xác nhận áp dụng/)
     await updateCache(warehouseKey("enchantments"), [
       {
@@ -312,7 +326,19 @@ test("publication overview shows flags and hero heads, and only tabs with change
         },
       ],
     )
-    await act(async () => document.querySelector<HTMLButtonElement>('[aria-label="Thêm ghi chú · Trang bị"]')!.click())
+    const addNote = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.textContent?.trim() === "Thêm ghi chú",
+    )!
+    await act(async () =>
+      addNote.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true })),
+    )
+    await flush()
+    const itemNote = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+      (item) => item.textContent?.trim() === "Trang bị",
+    )
+    assert.ok(itemNote, "The note menu offers items")
+    await act(async () => itemNote.click())
+    await flush()
     assert.ok(document.querySelector('[aria-label="Chọn trang bị"] img[src="/item-icon.png"]'))
     await press("Item A")
     await press("Thêm mới")

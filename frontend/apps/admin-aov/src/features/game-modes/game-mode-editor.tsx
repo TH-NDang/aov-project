@@ -7,6 +7,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { Textarea } from "@aov/ui/components/textarea"
+import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import { useSession } from "@/app/auth/auth-gate"
 import { Page, PageHeader } from "@/components/page-header"
 import { errorMessage } from "@/lib/api/errors"
@@ -140,13 +141,16 @@ export function GameModeEditorPage() {
           Cần bổ sung trước khi xuất bản: {data.missingFields.map((path) => missingLabel(path)).join(", ")}
         </p>
       )}
-      {content.guideKind === "AUTO_CHESS" && (
-        <p className="type-body">
+      <p className="type-body flex flex-wrap gap-x-6 gap-y-1">
+        {content.guideKind === "AUTO_CHESS" && (
           <Link to={`/game-modes/${modeId}/auto-chess`} className="underline">
             Mở cẩm nang Cờ Liên Quân →
           </Link>
-        </p>
-      )}
+        )}
+        <Link to={`/game-modes/${modeId}/map`} className="underline">
+          Mở bản đồ chiến trường →
+        </Link>
+      </p>
 
       <fieldset disabled={!editable} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid content-start gap-4">
@@ -385,6 +389,8 @@ export function GameModeEditorPage() {
           </Section>
         </aside>
       </fieldset>
+      {/* Outside the form: an address changes at once, also while no draft is open. */}
+      <PublicSlugsPanel kind="mode" id={modeId} className="bg-card lg:max-w-2xl" />
     </Page>
   )
 }

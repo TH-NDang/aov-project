@@ -2,6 +2,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { ChangeKindMark, ChangeTag } from "../../components/change-tag"
+import { WikiTip } from "../../components/wiki-tip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Link, useLocation, useNavigate, useParams } from "react-router"
 import { KIND_ORDER, patchChangeLabel, patchChangeTone } from "../../lib/change-kinds"
@@ -20,7 +21,14 @@ import { warehouseImage, type WarehouseKind } from "../../lib/warehouse-types"
 import { heroDetailQuery, type HeroDetail } from "../../lib/hero-api"
 import { activeSection } from "../../lib/hero-section-position"
 import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/change-list"
+import { ChangeReason } from "../../components/change-reason"
 import { ReleaseDate } from "./release-date"
+import { PatchFixes, type FixEntry } from "./patch-fixes"
+import { PatchSourceList } from "./patch-sources"
+import { PatchMarketBoard } from "./patch-markets"
+import { HeroPatchVideoButton, PatchVideoTimeline } from "./patch-videos"
+import { patchSourceLinks } from "../../lib/patch-sources"
+import { FIX_KIND, isCatalogFix, splitHeroFixes } from "../../lib/patch-fixes"
 import {
   patchChangesQuery,
   patchReleasesQuery,
@@ -136,14 +144,17 @@ function useReadingPlace(ids: string[]) {
   return active
 }
 
+/** The mark of a kind of change beside a name, named by a tooltip under the pointer and for screen readers. */
 function KindMark({ kind, size }: { kind?: string | null; size: number }) {
   const { locale } = useWikiContext()
   if (!kind) return null
   return (
-    <span className="wiki-patch-kind">
-      <ChangeKindMark kind={kind} size={size} />
-      <span className="sr-only">{patchChangeLabel(kind, locale)}</span>
-    </span>
+    <WikiTip title={patchChangeLabel(kind, locale)}>
+      <span className="wiki-patch-kind">
+        <ChangeKindMark kind={kind} size={size} />
+        <span className="sr-only">{patchChangeLabel(kind, locale)}</span>
+      </span>
+    </WikiTip>
   )
 }
 
@@ -295,6 +306,7 @@ function HeroNotes({
               </>
             )}
             {count > 0 && <span>{text(`${count} thay đổi`, count === 1 ? "1 change" : `${count} changes`)}</span>}
+            <HeroPatchVideoButton variantId={variantId} heroId={row.heroId ?? hero?.id} />
           </p>
         </div>
         {page && layout === "wide" && (
@@ -306,6 +318,7 @@ function HeroNotes({
       </header>
       <div className="wiki-patch-hero-body">
         {showSummary && entry.summary && <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>}
+        <ChangeReason reason={row.reason} />
         {count > 0 && (
           <ChangeDisclosure count={count} open={open} onToggle={onToggle} onLongChange={onLongChange}>
             <ChangeList
@@ -377,11 +390,15 @@ function PatchContent({ release }: { release: PatchRelease }) {
   })
   const variant = scope.options?.patches.find((patch) => patch.id === release.variantId)
   const season = scope.options?.seasons.find((item) => item.id === variant?.seasonId)
-  const sections = DOMAINS.map((domain, index) => ({
-    ...domain,
-    id: `patch-${domain.domain.toLowerCase()}`,
-    rows: results[index].data ?? [],
-  }))
+  // Fixes are read apart from the balance changes: `rows` holds what the section shows, `fixes` what moves to the end.
+  const sections = DOMAINS.map((domain, index) => {
+    const all = results[index].data ?? []
+    const split =
+      domain.domain === "HERO"
+        ? splitHeroFixes(all)
+        : { main: all.filter((row) => !isCatalogFix(row)), fixes: all.filter(isCatalogFix) }
+    return { ...domain, id: `patch-${domain.domain.toLowerCase()}`, all, rows: split.main, fixes: split.fixes }
+  })
   const filled = sections.filter((section) => section.rows.length)
   const pending = results.some((result) => result.isPending)
   const failed = results.some((result) => result.isError)
@@ -398,7 +415,7 @@ function PatchContent({ release }: { release: PatchRelease }) {
       ...warehouseCatalogQuery(section.tab ?? "items", catalogScope),
       // The browser keeps one copy of each armory: the version the reader picked, not this one.
       meta: undefined,
-      enabled: !!section.tab && !!variant && section.rows.length > 0,
+      enabled: !!section.tab && !!variant && section.all.length > 0,
     })),
   })
   const pictureOf = (index: number, row: PatchChangeRow) => {
@@ -407,7 +424,8 @@ function PatchContent({ release }: { release: PatchRelease }) {
     return entry && warehouseImage(entry)
   }
 
-  const heroRows = sections.find((section) => section.domain === "HERO")?.rows ?? []
+  const heroSection = sections.find((section) => section.domain === "HERO")
+  const heroRows = heroSection?.all ?? []
   // The hero as of this update gives its name and picture, names its skills and tells how many levels each has.
   // Each is read straight from the row's hero, without waiting for the whole hero list.
   const details = useQueries({
@@ -430,19 +448,23 @@ function PatchContent({ release }: { release: PatchRelease }) {
     taken.add(id)
     return id
   }
-  const heroes: HeroEntry[] = heroRows.map((row, index) => {
-    const hero = details[index]?.data
+  const detailOf = new Map(heroRows.map((row, index) => [row.heroId, details[index]?.data]))
+  const heroLook = (row: PatchChangeRow) => {
+    const hero = row.heroId ? detailOf.get(row.heroId) : undefined
     return {
-      key: String(row.id ?? index),
-      id: place(`patch-hero-${row.heroCode ?? index}`),
-      row,
       hero,
       name: hero?.content.profile?.name ?? titleCase(row.heroCode ?? ""),
-      kind: changeSetKind(row),
       image: hero?.media.HEAD?.currentVersion?.url ?? hero?.media.PORTRAIT?.currentVersion?.url,
-      summary: parseChangeSummary(row.summary).text,
     }
-  })
+  }
+  const heroes: HeroEntry[] = (heroSection?.rows ?? []).map((row, index) => ({
+    ...heroLook(row),
+    key: String(row.id ?? index),
+    id: place(`patch-hero-${row.heroCode ?? index}`),
+    row,
+    kind: changeSetKind(row),
+    summary: parseChangeSummary(row.summary).text,
+  }))
   // Imported notes can carry one sentence for every hero; said once, it does not have to be read eight times.
   const sharedSummary =
     heroes.length > 1 && heroes.every((entry) => entry.summary === heroes[0].summary) ? heroes[0].summary : ""
@@ -460,6 +482,31 @@ function PatchContent({ release }: { release: PatchRelease }) {
         })),
       ]),
   )
+  const fixes = sections.flatMap((section, at) =>
+    section.fixes.map((row, index): FixEntry => {
+      if (section.domain === "HERO") {
+        const look = heroLook(row)
+        return {
+          ...look,
+          id: place(`patch-fix-${row.heroCode ?? index}`),
+          kind: FIX_KIND,
+          page: look.hero ? href(`/hero/${look.hero.code}`) : null,
+          row,
+        }
+      }
+      const target = row.subject?.id ?? row.spellId
+      return {
+        id: place(`patch-fix-${row.subject?.code ?? row.code ?? index}`),
+        name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
+        kind: FIX_KIND,
+        image: pictureOf(at, row),
+        page: target && section.tab ? href(warehousePath(section.tab, target)) : null,
+        domainLabel: text(...section.title),
+        row,
+      }
+    }),
+  )
+  const fixesTitle = text("Sửa lỗi và tối ưu", "Fixes and optimisations")
   const groups: IndexGroup[] = filled.map((section) => {
     const entries = section.domain === "HERO" ? heroes : (catalogEntries.get(section.domain) ?? [])
     return {
@@ -469,6 +516,7 @@ function PatchContent({ release }: { release: PatchRelease }) {
       entries,
     }
   })
+  if (fixes.length) groups.push({ id: "patch-fixes", title: fixesTitle, pictured: true, entries: fixes })
   const indexed = groups.reduce((total, group) => total + group.entries.length, 0) > 1
   const indexTitle = text("Trong bản cập nhật này", "In this update")
 
@@ -502,15 +550,13 @@ function PatchContent({ release }: { release: PatchRelease }) {
 
   const summary = releaseSummary(release.summary)
   const source = [
-    ...sections
-      .flatMap((section) => section.rows)
-      .map((row) => row.sourceUrl ?? parseChangeSummary(row.summary).source),
+    ...sections.flatMap((section) => section.all).map((row) => row.sourceUrl ?? parseChangeSummary(row.summary).source),
     summary.source,
   ].find((url) => url && /^https:\/\//i.test(url))
 
   // An address that names a place on the page is followed once the notes that hold the place have arrived.
   const arrived = useRef(false)
-  const ready = !pending && filled.length > 0
+  const ready = !pending && groups.length > 0
   useEffect(() => {
     if (arrived.current || !ready || hash.length < 2) return
     // After the app's own return to the top of a new address, which runs once this effect has.
@@ -532,34 +578,57 @@ function PatchContent({ release }: { release: PatchRelease }) {
       {variant?.isCurrent && <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>}
     </span>
   )
-  const sourceLink = source && (
-    <a className="wiki-patch-source" href={source} target="_blank" rel="noopener noreferrer">
+  // One page is a link beside the title; several are named by language in a row of their own under it.
+  const links = patchSourceLinks(release.sources, source)
+  const sourceLink = links.length === 1 && !(release.markets?.length || links[0].region) && (
+    <a
+      className="wiki-patch-source"
+      href={links[0].url}
+      target="_blank"
+      rel="noopener noreferrer"
+      hrefLang={links[0].locale ?? undefined}
+      title={links[0].label || undefined}
+    >
       {text("Nguồn công bố", "Publication source")} <WikiIcon name="open" size={16} />
     </a>
   )
+  // Markets with a release or a page of their own get the ledger of when and where; older patches keep the plain row.
+  const marketBoard =
+    (release.markets?.length ?? 0) > 0 || links.some((link) => link.region) ? (
+      <PatchMarketBoard markets={release.markets ?? []} sources={links} />
+    ) : null
+  const sourceList = marketBoard ?? (links.length > 1 && <PatchSourceList links={links} />)
+  const videoMarket =
+    release.markets?.find((market) => market.region === "VN") ??
+    (scope.region === "VN" && release.effectiveAt
+      ? { region: "VN", timeZone: "Asia/Ho_Chi_Minh", effectiveAt: release.effectiveAt }
+      : undefined)
+  const heroNames = new Map(heroes.map((entry) => [entry.row.heroId ?? entry.hero?.id ?? "", entry.name]))
 
   return (
     <>
       {layout === "compact" ? (
         <header className="wiki-patch-compact-head">
-          <div className="wiki-patch-compact-links">
-            {/* The header already names the section, so the way back says where it leads. */}
-            <Link className="wiki-patch-back" to={href("/updates")}>
-              <WikiIcon name="chevronLeft" size={16} />
-              {text("Tất cả bản cập nhật", "All updates")}
-            </Link>
-            {sourceLink}
-          </div>
+          {/* The header holds the way back to the list; the page keeps the link to where the notes were published. */}
+          {sourceLink && <div className="wiki-patch-compact-links">{sourceLink}</div>}
           <h1 className="wiki-patch-title">{title}</h1>
           <p>{meta}</p>
+          {sourceList}
         </header>
       ) : (
-        <CatalogHeading
-          title={title}
-          back={{ to: href("/updates"), label: t("Ghi chú cập nhật", "Patch notes") }}
-          lead={meta}
-          action={sourceLink}
-        />
+        <>
+          <CatalogHeading
+            title={title}
+            trail={[
+              { label: t("Trang chủ", "Home"), to: href("/") },
+              { label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") },
+              { label: title },
+            ]}
+            lead={meta}
+            action={sourceLink}
+          />
+          {sourceList}
+        </>
       )}
 
       <div className="wiki-patch-layout" data-rail={layout === "wide" && indexed ? "" : undefined}>
@@ -570,6 +639,11 @@ function PatchContent({ release }: { release: PatchRelease }) {
             </p>
           )}
           {layout === "compact" && indexed && <PatchStrip groups={groups} title={indexTitle} />}
+          <PatchVideoTimeline
+            variantId={release.variantId}
+            release={videoMarket}
+            heroName={(heroId) => heroNames.get(heroId)}
+          />
 
           {filled.map((section) => (
             <section
@@ -652,9 +726,10 @@ function PatchContent({ release }: { release: PatchRelease }) {
               </div>
             </section>
           ))}
+          {fixes.length > 0 && <PatchFixes id="patch-fixes" title={fixesTitle} entries={fixes} />}
 
           {pending &&
-            (filled.length ? (
+            (groups.length ? (
               <p role="status" className="wiki-updates-state">
                 {t("Đang tải…", "Loading…")}
               </p>
@@ -677,7 +752,7 @@ function PatchContent({ release }: { release: PatchRelease }) {
               </button>
             </div>
           )}
-          {!pending && !failed && !filled.length && (
+          {!pending && !failed && !groups.length && (
             <p role="status" className="wiki-updates-state wiki-mascot-state">
               {text(
                 "Bản cập nhật này chưa có ghi chú gameplay được công bố.",

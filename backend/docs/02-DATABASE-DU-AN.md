@@ -22,7 +22,8 @@ ordinal không mâu thuẫn timeline trong transaction khóa region.
 
 Section root/composition dùng FK ghép `(section_revision_id, hero_id)` để không compose nhầm Hero.
 Published root, section và các row con được bảo vệ bằng trigger; source chỉ được ghi cho DRAFT section.
-Change history append-only, không có normal API update/delete. Một draft cho mỗi hero/ruleset bằng
+Change history append-only, không có normal API update/delete; ngoại lệ duy nhất là sửa tại chỗ một change set
+tướng đã ghi (V078). Một draft cho mỗi hero/ruleset bằng
 partial unique index. Application khóa Hero identity trước mutation/publish và kiểm tra expected version.
 
 `hero.hero_overview_rating_revision` có thêm version/actor như các section khác. `hero.rating_scale`
@@ -156,6 +157,34 @@ V060 tạo bảng. V061 tạo tướng `flowborn` (UUID `1bca4c6c-88a3-476c-a3aa
 bản xuất bản mới nhất), gắn `flowborn-ad` (`ad`, 1) và `flowborn-mid` (`mid`, 2), ghi external identity và tăng
 `platform.catalog_cache_epoch`. Revision, nháp, change set và ảnh của hai dạng giữ nguyên. Database không có
 `flowborn-ad` hoặc đã có mã `flowborn` thì không đổi.
+
+### `hero.hero_slug` — slug công khai theo ngôn ngữ (V093, ADR-039)
+
+Mỗi tướng đã xuất bản, trừ dạng, có tối đa một slug hiện tại cho mỗi ngôn ngữ Wiki và giữ mọi slug cũ. Sáu bảng slug
+khác của V093 (kho trang bị, thuật ngữ, chế độ chơi; xem các phần đó) có cùng cột, ràng buộc và trigger.
+
+| Column | Type | Rule |
+|---|---|---|
+| id | UUID | PK |
+| owner_id | UUID | NOT NULL, FK `hero.hero` |
+| locale | VARCHAR(16) | NOT NULL, CHECK `^[a-z]{2,3}(-[A-Z]{2})?$`; hiện chỉ `vi-VN`, `en-US` (`CatalogLocales.WIKI_LOCALES`) |
+| slug | VARCHAR(120) | NOT NULL, CHECK `^[a-z0-9]+(-[a-z0-9]+)*$` |
+| retired_at | TIMESTAMPTZ | NULL là slug hiện tại; có giá trị là slug đã thôi dùng |
+| created_at, created_by_issuer, created_by_subject | | như các bảng khác; slug do service tự tạo ghi `urn:wikiaov:system` / `public-slugs` |
+| version | BIGINT | NOT NULL DEFAULT 0, `@Version` của JPA |
+
+- `UNIQUE (locale, slug)` trên mọi dòng, kể cả slug đã thôi dùng: một slug trong một ngôn ngữ thuộc một tướng mãi mãi.
+- `uq_hero_slug_current`: unique `(owner_id, locale) WHERE retired_at IS NULL`, tối đa một slug hiện tại.
+  `ix_hero_slug_owner` trên `owner_id`.
+- Trigger `trg_hero_slug_guard` (`hero.guard_hero_slug()`, BEFORE UPDATE OR DELETE, FOR EACH ROW): chặn DELETE; chặn
+  UPDATE đổi cột nào khác ngoài `retired_at` và `version`. Đặt `retired_at` (thôi dùng) và xóa nó (dùng lại slug cũ
+  của chính tướng) đều được.
+- Dạng (`hero.hero_form`) không có dòng: trang dạng dùng slug của tướng chứa dạng và `form_key`. Application kiểm tra
+  việc này, database không ràng buộc.
+- Slug không trùng mã hay mã cũ (`hero.hero_code_alias`) của tướng khác, và mã của tướng mới không trùng slug đã lưu
+  của tướng khác; application kiểm tra, vì đó là bảng khác.
+- V093 không điền dữ liệu, vì bỏ dấu tiếng Việt cần Java (database không có `unaccent`), và tăng
+  `platform.catalog_cache_epoch`. Service tạo slug còn thiếu khi khởi động và sau mỗi lần xuất bản; quy tắc ở ADR-039.
 
 ### External identity
 
@@ -368,6 +397,7 @@ created_at
 | stat_key | VARCHAR(64) | canonical key |
 | base_value | NUMERIC NULL | |
 | percent_value | NUMERIC NULL | phần trăm game hiển thị sau dấu `\|`, từ 0 đến 100; cần có `base_value` |
+| growth_per_level | NUMERIC NULL | mức tăng mỗi cấp tướng, không âm (V086 thêm lại sau khi V075 bỏ nhầm) |
 | unit_code | VARCHAR(32) | HP/POINT/PERCENT/... |
 | metadata | JSONB NULL | chỉ metadata mở, không thay canonical columns |
 
@@ -376,14 +406,46 @@ PK `(stats_revision_id, stat_key)`.
 `percent_value` chỉ dùng cho `ARMOR`, `MAGIC_DEFENSE`, `ARMOR_PIERCE` và `MAGIC_PIERCE`. `NULL` nghĩa là chưa ghi, khác
 với `0`. Giá trị là số đọc từ game, không tính từ `base_value`.
 
-Chỉ số của tướng không đổi theo cấp tướng: màn Thuộc tính trong game ghi cùng một số từ cấp 1 đến 15, trang bị, phù
-hiệu và bảng ngọc cộng thêm khi vào trận. Bảng không lưu mức tăng theo cấp; cột `growth_per_level` đã bỏ ở V075 (chưa
-dòng nào ghi giá trị).
+`base_value` là giá trị ở cấp 1 như màn Thuộc tính; `growth_per_level` là mức tăng mỗi cấp, `NULL` khi chưa ghi.
 
-`patch.stat_default` lưu giá trị chung có nguồn theo `(variant_id, stat_key)`, gồm `base_value`,
-`unit`, `source_url` và `version`. Mỗi thuộc tính lấy bản gần nhất theo `ruleset_ordinal` trong
-cùng bộ luật đến patch đích. Chỉ bản đang xem được dùng giá trị còn nháp. Mặc định không được nhân
-bản vào các dòng chỉ số riêng của tướng.
+### `hero.hero_trait_order` (V094)
+
+Vị trí biên tập viên đặt cho một tướng trong các tướng cùng có một đặc điểm (ADR-029), 1 là mạnh nhất (ADR-040). Giá
+trị hiện tại, không thuộc phiên bản kỹ năng; biên tập viên đổi trong Admin và người đọc thấy ngay.
+
+| Column | Type | Ghi chú |
+|---|---|---|
+| trait_code | VARCHAR(32) | một trong 23 mã của ADR-029 (V096 thêm `SUPPRESS`) |
+| hero_id | UUID FK `hero.hero` | tướng hoặc dạng (ADR-024) |
+| position | INTEGER | từ 1 |
+| updated_at | TIMESTAMPTZ | |
+
+PK `(trait_code, hero_id)`, `UNIQUE (trait_code, position)` kiểm khi kết thúc transaction (`DEFERRABLE INITIALLY
+DEFERRED`) vì mỗi lần lưu thay cả thứ tự của đặc điểm; chỉ mục `hero_id`. Không có dòng nghĩa là chưa xếp. Hạng công
+khai đếm lại từ 1 trên các tướng đang có đặc điểm ở phiên bản đã xuất bản; dòng của tướng không còn đặc điểm không được
+đọc và mất ở lần lưu kế tiếp của đặc điểm đó.
+
+### `hero.stat_rule` (V086)
+
+Giá trị mọi tướng dùng chung cho một chỉ số, không theo patch. Thay `patch.stat_default` (V042, đã xóa).
+
+| Column | Type | Ghi chú |
+|---|---|---|
+| id | UUID PK | |
+| stat_key | VARCHAR(64) UNIQUE | cùng mã với `hero_combat_stat_value` |
+| unit | VARCHAR(32) | `POINT` hoặc `PERCENT` |
+| base_value | NUMERIC NULL | giá trị cấp 1 mọi tướng có |
+| percent_value | NUMERIC NULL | phần trăm sau dấu `\|`, 0–100, cần `base_value` |
+| growth_per_level | NUMERIC NULL | mức tăng mỗi cấp chung, không âm |
+| cap_value | NUMERIC NULL | giới hạn trong trận, lớn hơn 0 |
+| source_url | TEXT NULL | HTTP(S), tối đa 2.048 ký tự |
+| version | BIGINT | khóa lạc quan, từ 1 |
+| updated_at | TIMESTAMPTZ | |
+
+Phải có ít nhất một trong `base_value`, `growth_per_level`, `cap_value`. V086 chép giá trị mới nhất của mỗi chỉ số từ
+`patch.stat_default` (ưu tiên patch đã xuất bản, rồi `ruleset_ordinal` lớn nhất), thêm các giá trị cả 128 tướng giống
+nhau ngày 28/11/2026 và giới hạn của Học viện Liên Quân (tốc đánh cộng thêm 200%, giảm hồi chiêu 40%, tốc chạy 800, tỷ lệ
+chí mạng 100%). Giá trị chung không được nhân bản vào các dòng chỉ số riêng của tướng (ADR-036).
 
 Canonical stat dictionary table tùy chọn:
 
@@ -1100,6 +1162,15 @@ Ghi chú biên tập bổ sung nằm trong `patch.variant_note` (V045), mỗi c�
 Trường `body` giữ nội dung nhiều dòng; `version` dùng để phát hiện ghi đè, kể cả sau khi xóa nội dung.
 Ghi chú độc lập với các lần phát hành theo thị trường và với lịch sử gameplay trong từng danh mục.
 
+`patch.variant_source` (V079) giữ link tới ghi chú cập nhật chính thức của một variant, dùng chung cho mọi thay đổi ghi
+từ các trang đó: `variant_id`, `position` (thứ tự biên tập viên chọn), `url` HTTP(S) tối đa 2.048 ký tự, `label` (ngôn
+ngữ, thị trường hoặc mô tả ngắn, tối đa 80 ký tự) và `locale` tùy chọn. Mỗi variant tối đa 10 link, không trùng vị trí
+hay URL; danh sách được thay cả cụm. V079 cũng bỏ ràng buộc `hero_patch_change_set_notes_source_check`: change set
+`PATCH_NOTES` có thể không có link riêng khi patch đã có link chung (ứng dụng kiểm tra một trong hai). V085 đưa mọi
+`source_url` khác nhau của change set `PATCH_NOTES` lên `patch.variant_source` của variant (nhãn và ngôn ngữ suy từ
+tên miền, tối đa 10 link); cột `source_url` giữ nguyên. V090 (28/11/2026, ADR-038) thêm `region_code` tùy chọn: mã
+thị trường của bài (ứng dụng kiểm tra mã có trong `patch.region`, không có khóa ngoại); mỗi variant tối đa 20 link.
+
 ## 27. `patch.patch_release`
 
 Region rollout.
@@ -1135,6 +1206,10 @@ Validation application:
 
 - variant ruleset phải phù hợp RegionRulesetAssignment tại `effective_at`;
 - không schedule release mâu thuẫn timeline.
+
+Từ 28/11/2026 (ADR-038) Admin có thể thay mọi dòng của một variant trong một lần (`PUT
+admin/patch-variants/{id}/releases`). Khi so thứ tự timeline, dòng của chính variant đó không tính, để dời giờ của một
+patch không bị chặn bởi giờ cũ của nó. Không thêm bảng hay cột: thời điểm chung của các thị trường chỉ có trong Admin.
 
 ---
 
@@ -1240,9 +1315,11 @@ item.item_revision
 item.item_translation / structured children
 item.item_patch_change_set
 item.item_*_change
+item.item_slug
 ```
 
-Không dùng chung một `catalog_entity` polymorphic khổng lồ làm source-of-truth.
+Không dùng chung một `catalog_entity` polymorphic khổng lồ làm source-of-truth. Slug công khai theo ngôn ngữ cũng
+nằm trong schema của từng module (V093, mục "Slug công khai của kho trang bị" bên dưới).
 
 ---
 
@@ -1631,6 +1708,7 @@ Không tuyên bố RPO/RTO cho đến khi có phép đo thật.
 13. Nâng quality cùng artwork không tạo HeroRevision.
 14. Artwork semantic mới tạo MediaAsset mới.
 15. Region/Locale không dùng thay Ruleset.
+16. Slug công khai không bị xóa, không bị sửa ngoài `retired_at`, không giao cho mục khác (V093, ADR-039).
 
 ---
 
@@ -1727,7 +1805,7 @@ và effectiveOn (YYYY-MM-DD). Ngày không có giờ được lưu DATE, effecti
 không tự áp dụng vào nửa đêm. POST admin/patch-releases/{id}/confirm (patch:publish) xác nhận
 đang áp dụng ở thời điểm server, chỉ khi ngày đã tới, đúng ruleset/lịch mùa và không đảo thứ tự.
 Từ 26/11/2026, ngày phát hành trước hôm nay theo múi giờ thị trường là bản ghi lịch sử: mốc kích hoạt
-và confirmed_at là đầu ngày đó, để lưu trữ các mùa cũ được xác nhận sau mà vẫn đúng thứ tự; chỉ bản có
+và confirmed_at là đầu ngày đó (hoặc giờ mở mùa của thị trường nếu mùa mở muộn hơn trong chính ngày đó), để lưu trữ các mùa cũ được xác nhận sau mà vẫn đúng thứ tự; chỉ bản có
 ngày là hôm nay lấy thời điểm server. Admin xác nhận một lượt mọi bản chờ của thị trường, cũ trước.
 Ghi confirmed_at và mốc kích hoạt nội bộ effective_at; không biến thời điểm xác nhận thành
 thời điểm phát hành được nguồn công bố. Gọi lại xác nhận thành công là idempotent.
@@ -1846,6 +1924,24 @@ trường tự tạo. API không cho tạo cột mới. Trigger chặn sửa/xó
 bản dịch thuộc revision PUBLISHED; publication luôn có published_at và sequence. Yêu cầu patch
 context áp dụng như dưới đây, không thay đổi các migration đã triển khai.
 
+### Slug công khai của kho trang bị (V093, ADR-039)
+
+V093 tạo `item.item_slug`, `arcana.arcana_slug`, `spell.spell_slug`, `enchantment.enchantment_slug`, mỗi bảng trong
+schema của module, cùng cột và ràng buộc như `hero.hero_slug` (mục 4):
+
+- `owner_id` UUID NOT NULL, FK tới identity của module (`item.item`, `arcana.arcana`, `spell.spell`,
+  `enchantment.enchantment`); `locale`, `slug` (VARCHAR(120), CHECK `^[a-z0-9]+(-[a-z0-9]+)*$`), `retired_at`,
+  `created_at`, `created_by_issuer`, `created_by_subject`, `version`.
+- `UNIQUE (locale, slug)` trên mọi dòng của bảng, kể cả slug đã thôi dùng. Unique một phần
+  `uq_<bảng>_current (owner_id, locale) WHERE retired_at IS NULL`; index `ix_<bảng>_owner (owner_id)`.
+- Trigger `trg_<bảng>_guard` (`<schema>.guard_<bảng>()`): chặn DELETE và chặn UPDATE đổi cột khác ngoài `retired_at`,
+  `version`.
+- Slug là duy nhất trong một loại: một trang bị và một phụ trợ có thể cùng slug. Application kiểm tra thêm rằng slug
+  không trùng mã của mục khác cùng loại, và mã của mục mới không trùng slug đã lưu của mục khác cùng loại.
+- Chỉ những mục có revision `PUBLISHED` mới có slug, kể cả revision của patch mà lịch phát hành còn chờ. Tên `en-US`
+  lấy từ `<module>_translation` của revision đã xuất bản mới nhất (phụ trợ: `target_key = ''`; mục đã công khai: chỉ
+  revision người đọc thấy được), không thì từ cấu hình tham chiếu; slug tạo xong không đổi theo tên.
+
 ### Dữ liệu nền Kho trang bị chưa rõ patch (V034)
 
 V034 đổi CHECK publication của `item.item_revision` và `spell.spell_revision`: cho phép patch
@@ -1888,6 +1984,20 @@ V027 tạo hero.hero_patch_assessment, PK change_set_id, kind, version và actor
 Đánh giá tổng thể là metadata biên tập có optimistic version và audit, độc lập các typed immutable events.
 Không backfill đánh giá tổng thể bằng hợp các nhãn con.
 V064 thêm `RELEASE` vào `kind` của đánh giá tổng thể, dùng cho change set đánh dấu tướng ra mắt (ADR-016).
+V077 tạo `hero.hero_patch_change_position`: PK `change_set_id` (FK tới change set), `position` ≥ 0, `lock_version`
+và actor/thời điểm cập nhật. Đây là thứ tự biên tập viên chọn cho các tướng của một variant, dùng chung cho Admin và
+trang patch công khai; change set vẫn bất biến. Đọc theo `position` tăng dần; change set chưa có vị trí (ghi sau lần
+sắp xếp gần nhất) đứng đầu, mới trước cũ, như thứ tự mặc định trước đây.
+V078 thay `hero.guard_change_history()`: trigger vẫn chặn UPDATE/DELETE trên các bảng lịch sử change set, trừ khi
+transaction đã bật `set_config('hero.change_history_rewrite', 'on', true)`. Cờ này chỉ sống trong transaction và chỉ
+API sửa change set đã ghi bật nó (03, mục sửa change set). Lần sửa đổi `source_url`, thay bản dịch tóm tắt của các
+locale được gửi và ghi lại toàn bộ dòng thay đổi; hero, variant, nguồn, revision, cờ ra mắt, đánh giá tổng thể và vị trí
+giữ nguyên. Mô tả "trước khi đổi" chuyển sang dòng MECHANIC mới đầu tiên có cùng `mechanic_key`, không còn dòng nào
+cùng khóa thì bị xóa theo dòng cũ.
+V095 tạo `hero.hero_patch_change_reason`: PK (`change_set_id`, `locale`), `reason` 1–4.000 ký tự sau khi bỏ khoảng
+trắng, `version` > 0 (khóa lạc quan, bắt đầu từ 1) và actor/thời điểm cập nhật. Đây là "Lý do chỉnh sửa" của bài cập
+nhật chính thức, văn bản biên tập cạnh change set bất biến như đánh giá tổng thể, nên sửa và xóa được kể cả khi các
+dòng thay đổi đã khóa. Không có dòng nghĩa là bài chính thức không ghi lý do cho tướng đó.
 
 ### V028 — Rà soát nhập liệu patch
 
@@ -1896,13 +2006,29 @@ V064 thêm `RELEASE` vào `kind` của đánh giá tổng thể, dùng cho chang
 
 ## Thuật ngữ dùng chung — V029 (2026-10-20)
 
+V087 (28/11/2026) thêm thuật ngữ cho mọi chỉ số trên màn Thuộc tính (Máu tối đa, Năng lượng, Tầm đánh, Xuyên giáp,
+Xuyên giáp phép, Tỷ lệ chí mạng, Sát thương chí mạng, Hút máu, Hút máu phép, Kháng hiệu ứng, Hồi máu mỗi 5 giây, Hồi năng
+lượng mỗi 5 giây) và viết lại mô tả của các thuật ngữ chỉ số V029 khi mô tả còn đúng câu seed. Tên trang bị trong mô tả
+thành tham chiếu `<ref=item:id>` theo `item.item.code` nếu trang bị có trong DB, không thì để tên thường.
+
+V092 (28/11/2026) thêm cột `terminology.entry.in_glossary` và đặt `false` cho 47 từ V088 thêm để dịch bài Stream (hạng,
+quái lớn, đường, vai trò, giai đoạn trận, tiếng lóng): chúng không phải thuật ngữ của Wiki nhưng việc dịch vẫn dùng. Chỉ từ
+do V088 tạo (`auto_match = false`) mới bị ẩn; biên tập viên bật lại được trong Admin.
+
 Schema `terminology` gồm:
 
 - `configuration`: UUID cố định của cấu hình chung, `version`, `auto_recognize`, `fallback_locale`, `updated_at`.
-- `entry`: UUID nội bộ, `kind`, `reference_key`, `icon`, `auto_match`, `display_order`, JSONB `display` và
-  `destinations`. Unique `(kind, reference_key)`; `reference_key` giữ nguyên ID/slug trong thẻ `<ref>` cũ.
+- `entry`: UUID nội bộ, `kind`, `reference_key`, `icon`, `auto_match`, `display_order`, `in_glossary` (mặc định
+  `true`; `false` thì trang Thuật ngữ của Wiki không liệt kê), JSONB `display` và `destinations`. Unique `(kind, reference_key)`; `reference_key` giữ nguyên ID/slug trong thẻ `<ref>` cũ.
 - `translation`: UUID, `entry_id` (FK nội bộ), `locale`, `name`, `description`, JSONB `aliases`.
   Unique `(entry_id, locale)`; bản dịch tách khỏi tùy chỉnh hiển thị dùng chung.
+- `term_slug` (V093, ADR-039): slug công khai theo ngôn ngữ của thuật ngữ, cùng cột, ràng buộc và trigger như
+  `hero.hero_slug` (mục 4), trừ cột chủ: `reference_key` VARCHAR(128) NOT NULL, không có khóa ngoại, vì `entry` được
+  ghi lại với UUID mới mỗi lần lưu cấu hình. `UNIQUE (locale, slug)` trên mọi dòng; unique một phần
+  `uq_term_slug_current (reference_key, locale) WHERE retired_at IS NULL`; index `ix_term_slug_owner (reference_key)`;
+  trigger `trg_term_slug_guard` (`terminology.guard_term_slug()`) chặn DELETE và UPDATE ngoài `retired_at`, `version`.
+  Chỉ `entry` có `kind = 'term'` và `in_glossary = true` mới được tạo slug. Thuật ngữ bị bỏ khỏi cấu hình vẫn giữ dòng
+  và slug của nó không giao cho thuật ngữ khác.
 
 V029 tạo 16 thuật ngữ tiếng Việt từ danh mục khởi đầu hiện có. Không thay migration đã áp dụng.
 Cập nhật toàn bộ cấu hình trong một transaction, khóa cấu hình chung và kiểm tra version. Audit không
@@ -2026,14 +2152,15 @@ Migration V047 tạo schema `video` và bảng `video.subject_video`, thuộc mo
 | Cột | Ý nghĩa |
 |---|---|
 | `id` | UUID |
-| `subject_kind` | `HERO`, `SKILL`, `SKIN`, `ITEM`, `ENCHANTMENT`, `ARCANA`, `SPELL` |
-| `subject_id` | Định danh mục; với `SKILL` và `SKIN` là định danh tướng |
-| `subject_key` | Khóa kỹ năng hoặc trang phục; bắt buộc với `SKILL`, `SKIN` và phải null với loại khác |
-| `purpose` | `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `SKILL_DEMO`, `SKIN_SHOWCASE`, `SKIN_TRAILER`, `LORE`, `PATCH_CHANGE`, `OTHER` |
+| `subject_kind` | `HERO`, `SKIN`, `ITEM`, `ENCHANTMENT`, `ARCANA`, `SPELL`, `PATCH` (từ V091; `SKILL` bỏ từ V083) |
+| `subject_id` | Định danh mục; với `SKIN` là định danh tướng, với `PATCH` là định danh variant |
+| `subject_key` | Khóa trang phục; bắt buộc với `SKIN` và phải null với loại khác |
+| `purpose` | `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `SKILL_DEMO`, `SKIN_SHOWCASE`, `SKIN_TRAILER`, `LORE`, `PATCH_CHANGE`, `PATCH_PREVIEW`, `PATCH_OVERVIEW`, `PATCH_REVIEW`, `OTHER` |
 | `title`, `note`, `channel_name`, `published_on` | Thông tin hiển thị |
+| `published_at`, `locale` | Thời điểm đăng và ngôn ngữ của video (V091), tùy chọn |
 | `url`, `provider`, `provider_video_id` | Liên kết đã chuẩn hóa; `provider_video_id` chỉ có khi nhúng được |
 | `start_seconds`, `duration_seconds` | Mốc bắt đầu và thời lượng |
-| `patch_variant_id` | Áp dụng từ patch này; null là mọi phiên bản |
+| `patch_variant_id` | Áp dụng từ patch này; null là mọi phiên bản. Với `PATCH` luôn bằng `subject_id` |
 | `display_order` | Thứ tự trong một mục |
 | `status` | `PUBLISHED`, `DRAFT`, `HIDDEN` |
 | `origin` | `MANUAL`, `IMPORT` |
@@ -2046,6 +2173,18 @@ Ràng buộc `subject_video_unique` là `UNIQUE NULLS NOT DISTINCT (subject_kind
 start_seconds)`, cần PostgreSQL 15 trở lên. Chỉ mục `subject_video_public_idx (subject_id, status,
 display_order)` phục vụ đọc công khai, `subject_video_review_idx (status, updated_at DESC)` phục vụ hàng chờ.
 
+Migration V083 (27/11/2026) bỏ loại `SKILL`: video của kỹ năng thành video của tướng sở hữu, giữ nguyên `purpose`,
+`subject_key` về null, `version` tăng 1. Các video này xếp sau video sẵn có của tướng, theo khóa kỹ năng rồi thứ tự
+cũ. Khi tướng đã có cùng `(url, start_seconds)`, hoặc hai kỹ năng cùng giữ một video, chỉ giữ một dòng: dòng
+`PUBLISHED` trước, rồi dòng của tướng, rồi dòng cũ nhất; dòng còn lại bị xóa, không ghi audit. Ràng buộc
+`subject_kind` và `subject_video_key_matches_kind` được tạo lại không có `SKILL`.
+
+Migration V091 (28/11/2026, ADR-038) thêm loại `PATCH` và ba mục đích `PATCH_PREVIEW`, `PATCH_OVERVIEW`,
+`PATCH_REVIEW` (ứng dụng chỉ cho video `PATCH` nhận ba mục đích này và `OTHER`), cột `published_at`
+`TIMESTAMPTZ` và `locale VARCHAR(35)`, ràng buộc `subject_video_patch_names_itself` (`subject_kind <> 'PATCH' OR
+patch_variant_id = subject_id`) và chỉ mục một phần `subject_video_patch_idx (patch_variant_id, status) WHERE
+patch_variant_id IS NOT NULL` cho trang patch.
+
 ## Chế độ chơi và Cờ Liên quân — V057 (ADR-023)
 
 Migration V057 tạo các bảng trong schema `gamemode` (đã có từ V000), thuộc module `gamemode`. Không có khóa
@@ -2054,7 +2193,15 @@ ngoại sang schema khác; asset và tướng được xác nhận qua contract 
 `gamemode.game_mode` — identity chế độ: `id` UUID, `code` duy nhất (slug), `created_at`, `created_by_issuer`,
 `created_by_subject`.
 
-`gamemode.game_mode_revision` và `gamemode.auto_chess_revision` — cùng cấu trúc revision:
+`gamemode.game_mode_slug` (V093, ADR-039) — slug công khai theo ngôn ngữ của chế độ, cùng cột, ràng buộc và trigger
+như `hero.hero_slug` (phần A, mục 4): `owner_id` FK `game_mode(id)`, `UNIQUE (locale, slug)` trên mọi dòng, unique một
+phần `uq_game_mode_slug_current (owner_id, locale) WHERE retired_at IS NULL`, index `ix_game_mode_slug_owner`, trigger
+`trg_game_mode_slug_guard` (`gamemode.guard_game_mode_slug()`) chặn DELETE và UPDATE ngoài `retired_at`, `version`.
+Chế độ có revision `PUBLISHED` nhận mã làm slug `vi-VN`. Service không tạo slug `en-US`, vì nội dung chỉ có tiếng
+Việt; biên tập viên đặt được qua API quản trị.
+
+`gamemode.game_mode_revision`, `gamemode.auto_chess_revision` và `gamemode.map_guide_revision` (bản đồ chiến
+trường, V080) — cùng cấu trúc revision:
 
 | Cột | Ý nghĩa |
 |---|---|
@@ -2069,9 +2216,16 @@ ngoại sang schema khác; asset và tướng được xác nhận qua contract 
 | `published_at` | Thời điểm xuất bản; bắt buộc khi `PUBLISHED` |
 | `created_at`, `created_by_*`, `updated_at`, `updated_by_*` | Người và thời điểm thao tác |
 
-Chỉ mục duy nhất một phần `(mode_id) WHERE state = 'DRAFT'` bảo đảm tối đa một nháp mở. Chỉ mục
+Chỉ mục duy nhất một phần `(mode_id) WHERE state = 'DRAFT'` (mỗi bảng) bảo đảm tối đa một nháp mở. Chỉ mục
 `(mode_id, state, published_at DESC)` phục vụ đọc bản xuất bản gần nhất. Khóa ghi bằng `SELECT ... FOR UPDATE`
 trên `game_mode` trước khi tạo/sửa/xuất bản revision của chế độ đó.
+
+V081 thêm bản đồ xuất bản đầu tiên cho chế độ `5v5` (UUID cố định, người tạo `urn:wikiaov:migration`); bỏ qua khi
+chưa có chế độ `5v5` hoặc chế độ đã có bản đồ. V082 xuất bản revision 2 (trụ, gói máu, nhà chính nằm thẳng trên đường;
+tường quanh nhà chính thành cung đều) với `source_revision_id` là revision của V081; chỉ chạy khi bản đồ vẫn chỉ có đúng
+revision đó, tức chưa ai mở nháp hay xuất bản bản khác. V084 xuất bản revision 3 (đường biên uốn quanh góc, góc nhà
+chính bo tròn, Mắt tinh linh dời chỗ) với `source_revision_id` là revision của V082; chỉ chạy khi bản đồ vẫn chỉ có hai
+revision của V081 và V082.
 
 `gamemode.community_lineup` — đội hình cộng đồng:
 
@@ -2300,7 +2454,7 @@ Migration V072 thêm ba bảng con của phần kỹ năng (`hero.hero_skill_set
 | Cột | Ý nghĩa |
 |---|---|
 | `skill_set_revision_id` | FK `hero_skill_set_revision` |
-| `trait_code` | `VARCHAR(32)`, `CHECK` trong 22 mã: `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`, `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`, `HARD_CC`, `DISPLACE`, `SILENCE`, `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION` |
+| `trait_code` | `VARCHAR(32)`, `CHECK` trong 23 mã (V096 thêm `SUPPRESS`): `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`, `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`, `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`, `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION` |
 
 Khóa chính `(skill_set_revision_id, trait_code)`; chỉ mục `trait_code` phục vụ danh sách tướng theo đặc điểm. Thêm mã
 mới là đổi `CHECK` bằng migration mới.

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react"
-import { Link, useParams, useSearchParams } from "react-router"
+import { Link, useLocation, useParams, useSearchParams } from "react-router"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { DocumentView, SeriesContent } from "@aov/community-contracts"
 import { Swords } from "lucide-react"
@@ -7,9 +7,11 @@ import { Skeleton } from "@aov/ui/components/skeleton"
 import { parseClock } from "@/lib/clock"
 import { initialGame } from "@/features/tournaments/model/tournament-model"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
+import { ObjectiveArt } from "../components/game/objective-icon"
 import { EmptyState } from "../components/primitives"
 import { useFullscreen } from "../components/series/use-fullscreen"
 import { withSeats } from "../data/game-seats"
+import { useObjectiveArt } from "../data/objective-art"
 import { useGames, useRecords, useRosters } from "../data/use-esports-data"
 import { useTournamentView } from "../data/use-tournament-view"
 import { byStanding, type RosterOption } from "../model/line-up"
@@ -21,7 +23,12 @@ const linkSecond = (value: string | null) =>
   value === null ? null : /^\d+$/.test(value) ? Number(value) : parseClock(value)
 
 export function MatchPage() {
-  return <AccessGate pending={<StudioSkeleton />}>{(access) => <MatchView access={access} />}</AccessGate>
+  const art = useObjectiveArt()
+  return (
+    <ObjectiveArt value={art}>
+      <AccessGate pending={<StudioSkeleton />}>{(access) => <MatchView access={access} />}</AccessGate>
+    </ObjectiveArt>
+  )
 }
 
 /** The desk before its match is there: everything where it will be. */
@@ -60,6 +67,7 @@ function StudioSkeleton() {
 function MatchView({ access }: { access: Access }) {
   const { tournamentId = "", seriesId = "" } = useParams()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
   const client = useQueryClient()
   // The desk of the next match keeps the whole screen, so full screen belongs to the page.
   const { fullscreen, toggle } = useFullscreen()
@@ -83,9 +91,10 @@ function MatchView({ access }: { access: Access }) {
           }
           return next
         },
-        { replace: true },
+        // The way back the screen was opened with stays when its own address changes.
+        { replace: true, state: location.state },
       ),
-    [setParams],
+    [setParams, location.state],
   )
   const onConsumeLink = useCallback(() => setParam({ game: null, t: null, view: null }), [setParam])
   const create = useMutation({

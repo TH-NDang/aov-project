@@ -8,20 +8,18 @@ import { gameIcon } from "@aov/ui/components/game-icons"
 import { createEntityIndex, defaultEntityColor, referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { TermsShowcase } from "./terms-showcase"
-import { wikiReferencesQuery } from "../../lib/wiki-references"
+import { inWikiGlossary, wikiReferencesQuery } from "../../lib/wiki-references"
 import { notFoundMeta, termMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import "./terms.css"
 import { PageSearch } from "../../components/page-search"
+import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
+import { warehousePath } from "../../lib/wiki-catalog"
+import { readsInParts, readsWide } from "./term-layout"
 
 /** A term with no picture of its own wears the glossary's mark. */
 const GlossaryMark = gameIcon("spell-book")
-
-/** An explanation this long, or one that holds a table, needs a row of its own instead of a third of one. */
-const LONG_EXPLANATION = 320
-const readsWide = (description: string) =>
-  description.includes("<exampletable>") || description.length > LONG_EXPLANATION
 
 /**
  * How the last short terms share their rows, so no term is left alone in one. `fromEnd` is 1 for the last short term.
@@ -55,7 +53,7 @@ export function TermsPage() {
   const terms = useMemo(
     () =>
       (settings?.entities ?? [])
-        .filter((entity) => entity.kind === "term")
+        .filter(inWikiGlossary)
         .flatMap((entity) => {
           const translation = referenceTranslation(entity, locale, fallback)
           return translation ? [{ entity, translation, wide: readsWide(translation.description) }] : []
@@ -156,6 +154,7 @@ export function TermsPage() {
                     id={`term-${entity.id}`}
                     ref={current ? target : undefined}
                     data-wide={wide ? "" : undefined}
+                    data-parts={wide && readsInParts(translation.description) ? "" : undefined}
                     data-two={share?.two}
                     data-three={share?.three}
                   >
@@ -187,6 +186,17 @@ export function TermsPage() {
                           />
                         ) : (
                           text("Chưa có giải thích cho thuật ngữ này.", "This term has no explanation yet.")
+                        )}
+                        {/* The shop changes each patch, so a stat's items are read from the item catalog itself. */}
+                        {TERM_ITEM_FILTERS[entity.id] && (
+                          <Link
+                            className="wiki-term-items"
+                            to={href(
+                              `${warehousePath("items")}?${new URLSearchParams({ stats: TERM_ITEM_FILTERS[entity.id]! })}`,
+                            )}
+                          >
+                            {text("Mọi trang bị có chỉ số này", "Every item with this stat")}
+                          </Link>
                         )}
                       </div>
                     </article>

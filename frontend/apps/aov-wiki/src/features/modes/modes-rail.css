@@ -17,8 +17,9 @@
   cursor: pointer;
 }
 .wiki-modes-rail-step:hover {
-  border-color: var(--aov-wiki-gold);
-  color: var(--aov-wiki-gold-bright);
+  border-color: var(--wiki-edge-bright);
+  background: var(--aov-raised);
+  color: var(--aov-text);
 }
 .wiki-modes-rail-row {
   display: grid;
@@ -56,11 +57,18 @@
   z-index: -1;
   inset: 0;
 }
-.wiki-modes-rail-art > img {
-  transition: transform 0.45s ease;
+/* Under the pointer the card's edge lights up in grey; nothing moves or zooms. */
+.wiki-modes-rail-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 0.15s ease;
 }
-.wiki-modes-rail-card:hover .wiki-modes-rail-art > img {
-  transform: scale(1.05);
+.wiki-modes-rail-card:is(:hover, :focus-visible)::after {
+  border-color: var(--wiki-edge-bright);
 }
 .wiki-modes-rail-art:not([data-empty])::after {
   content: "";
@@ -99,9 +107,6 @@
   color: var(--aov-text);
   overflow-wrap: anywhere;
 }
-.wiki-modes-rail-card:hover strong {
-  color: var(--aov-wiki-gold-bright);
-}
 .wiki-modes-rail-text small {
   font: var(--wiki-type-meta);
   flex: none;
@@ -118,7 +123,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wiki-modes-rail-art > img {
+  .wiki-modes-rail-card::after {
     transition: none;
   }
 }
