@@ -1812,7 +1812,7 @@ class PageApiIntegrationTest {
     }
 
     @Test
-    void circuitPagesAllowEditorialContentAndSuggestionsButRejectCommunityActions() throws Exception {
+    void circuitPagesAllowEditorialContentAndFollowsButRejectOtherCommunityActions() throws Exception {
         String code = "circuit-info-" + UUID.randomUUID();
         var content = Map.of("name", "Circuit information", "biography", "An editorial competition circuit.",
                 "sources", List.of(Map.of("label", "Rules", "url", "https://example.com")));
@@ -1827,7 +1827,6 @@ class PageApiIntegrationTest {
 
         for (var action : List.of(
                 Map.entry("/me/pages/" + id + "/claims", Map.of("evidence", "Official channel")),
-                Map.entry("/me/pages/" + id + "/follow", Map.of("following", true)),
                 Map.entry("/me/pages/" + id + "/posts", Map.of("body", "Page post", "asPage", true, "publish", true)),
                 Map.entry("/me/pages/" + id + "/invitations", Map.of("role", "EDITOR")),
                 Map.entry("/admin/pages/" + id + "/handover", Map.of()))) {
@@ -1840,6 +1839,10 @@ class PageApiIntegrationTest {
         mvc.perform(as(get(ROOT + "/me/suggestions").param("size", "100"), "fan", false))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[?(@.kind == 'CIRCUIT')]").isEmpty());
+        send(post(ROOT + "/me/pages/" + id + "/follow"), "circuit-fan", false, Map.of("following", true));
+        mvc.perform(get(ROOT + "/pages/by-code/" + code)).andExpect(jsonPath("$.followers").value(1));
+        mvc.perform(as(get(ROOT + "/me/follows"), "circuit-fan", false))
+                .andExpect(jsonPath("$.items[?(@.kind == 'CIRCUIT')].code").value(code));
         send(post(ROOT + "/me/pages/" + id + "/follow"), "fan", false, Map.of("following", false));
         send(post(ROOT + "/me/pages/" + id + "/reports"), "fan", false,
                 Map.of("reason", "Please check the circuit introduction against https://example.com"));

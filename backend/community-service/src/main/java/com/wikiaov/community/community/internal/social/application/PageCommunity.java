@@ -185,13 +185,11 @@ public class PageCommunity {
         row.setUpdatedAt(Instant.now());
     }
 
+    /** Any published page can be followed, a circuit's too, although a circuit refuses every other community action. */
     public void follow(UUID pageId, boolean following) {
         var actor = CommunityActor.require();
         access.lock(pageId);
-        var page = access.published(pageId);
-        if (following) {
-            PageAccess.requireCommunity(page);
-        }
+        access.published(pageId);
         var previous = follows.findByPageIdAndActor(pageId, actor.key());
         if (following && previous.isEmpty()) {
             var row = new PageFollow();

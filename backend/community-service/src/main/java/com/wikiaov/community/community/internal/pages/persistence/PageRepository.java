@@ -252,16 +252,16 @@ public interface PageRepository extends JpaRepository<PageRecord, UUID> {
         """, nativeQuery = true)
     long countOwnerReferences(String team, String id);
 
-    /** Native: orders by the name inside the jsonb document. {@code editorial} is the kind with no followers. */
+    /** Native: orders by the name inside the jsonb document. Circuits count: they can be followed too. */
     @Query(value = """
         SELECT p.* FROM community.page p JOIN community.follow f ON f.page_id = p.id
-        WHERE f.actor = :actor AND p.published_content IS NOT NULL AND p.kind <> :editorial
+        WHERE f.actor = :actor AND p.published_content IS NOT NULL
         ORDER BY lower(p.published_content->>'name'), p.id
         """, countQuery = """
         SELECT count(*) FROM community.page p JOIN community.follow f ON f.page_id = p.id
-        WHERE f.actor = :actor AND p.published_content IS NOT NULL AND p.kind <> :editorial
+        WHERE f.actor = :actor AND p.published_content IS NOT NULL
         """, nativeQuery = true)
-    Page<PageRecord> followedBy(String actor, String editorial, Pageable pageable);
+    Page<PageRecord> followedBy(String actor, Pageable pageable);
 
     /** Published pages the account neither follows nor manages, the most followed first; circuits have no followers. */
     @Query(value = """

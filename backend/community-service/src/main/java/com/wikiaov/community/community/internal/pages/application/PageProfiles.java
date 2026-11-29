@@ -197,7 +197,7 @@ public class PageProfiles {
     @Transactional(readOnly = true)
     public PageSlice<Profile> followedBy(String actor, int page, int size) {
         return PageSlice
-                .from(pages.followedBy(actor, Kind.CIRCUIT.name(), paging(page, size)).map(row -> view(row, false)));
+                .from(pages.followedBy(actor, paging(page, size)).map(row -> view(row, false)));
     }
 
     @Transactional(readOnly = true)
