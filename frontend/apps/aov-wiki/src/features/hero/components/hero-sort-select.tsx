@@ -1,3 +1,9 @@
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@aov/ui/components/public-overlay"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroSort } from "../model/hero-order"
@@ -11,8 +17,8 @@ const SORT_LABELS: Record<HeroSort, readonly [string, string]> = {
 }
 
 /**
- * The order of the library, as the phone's own picker where there is one. Only the orders the data can fill are
- * offered, and the control is left out while the name is the only one.
+ * The order of the library: a quiet pill naming the order in force, which opens the Wiki's own menu (a bottom sheet on
+ * phones). Only the orders the data can fill are offered, and the control is left out while the name is the only one.
  */
 export function HeroSortSelect({
   sorts,
@@ -25,17 +31,28 @@ export function HeroSortSelect({
 }) {
   const { locale } = useWikiContext()
   if (sorts.length < 2) return null
+
+  const title = wikiText(locale, "Xếp theo", "Sort by")
   return (
-    <label className="wiki-hero-sort">
-      <span>{wikiText(locale, "Xếp theo", "Sort by")}</span>
-      <select value={sort} onChange={(event) => onChange(event.target.value as HeroSort)}>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger className="wiki-hero-sort">
+        <span className="wiki-hero-sort-label">{title}</span>
+        <span className="wiki-hero-sort-value">{wikiText(locale, ...SORT_LABELS[sort])}</span>
+        <WikiIcon name="chevron" size={16} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={6} className="wiki-hero-sort-menu" drawerTitle={title}>
         {sorts.map((value) => (
-          <option key={value} value={value}>
-            {wikiText(locale, ...SORT_LABELS[value])}
-          </option>
+          <DropdownMenuItem key={value} className="wiki-hero-sort-option" onSelect={() => onChange(value)}>
+            <span className="wiki-hero-sort-option-name">{wikiText(locale, ...SORT_LABELS[value])}</span>
+            {value === sort && (
+              <span className="wiki-hero-sort-check">
+                <WikiIcon name="check" size={18} />
+                <span className="sr-only">{wikiText(locale, "Đang chọn", "Chosen")}</span>
+              </span>
+            )}
+          </DropdownMenuItem>
         ))}
-      </select>
-      <WikiIcon name="chevron" size={16} />
-    </label>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

@@ -1,7 +1,10 @@
 import type { ReactNode } from "react"
 import { GameIcon, type GameIconName } from "@aov/ui/components/game-icons"
 
-/** The marks of the wiki's sections, from Game Icons as Admin draws them; every other name is a line drawing below. */
+/**
+ * The marks of the wiki's sections and of a skin tier, from Game Icons as Admin draws them (the tier wears the mark of
+ * Admin's skin badges); every other name is a line drawing below.
+ */
 const SECTION_ICONS = {
   home: "family-house",
   hero: "samurai-helmet",
@@ -14,6 +17,7 @@ const SECTION_ICONS = {
   map: "compass",
   updates: "tied-scroll",
   terms: "spell-book",
+  skinTier: "rank-3",
 } satisfies Record<string, GameIconName>
 type SectionIcon = keyof typeof SECTION_ICONS
 
