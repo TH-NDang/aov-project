@@ -2791,9 +2791,11 @@ tính. Mục gồm ba khối, khối nào chưa có nội dung thì không hiệ
   0.75 giây)”. Đặc điểm thuộc phần kỹ năng của phiên bản tướng nên đổi theo bản cập nhật; xem bản cũ thì thấy đặc điểm
   của bản đó. Từ 28/11/2026 (ADR-040) đặc điểm là nhãn của kỹ năng: dưới tên mỗi kỹ năng có nhãn các đặc điểm nó mang,
   mục Đánh giá tổng hợp các đặc điểm của tướng, và bấm một nhãn mở bảng xếp hạng các tướng có đặc điểm đó.
-- **Mức và hạng trong từng đặc điểm (ADR-040):** biên tập viên chấm mức 1–5 cho mỗi tướng so với các tướng cùng có đặc
-  điểm, máy gợi ý sẵn từ bộ kỹ năng. Người đọc thấy hạng của tướng đã có mức; cùng mức thì xếp theo số kỹ năng có đặc
-  điểm, nội tại, thời gian khống chế, hồi chiêu. Mức là giá trị hiện tại, không theo bản cập nhật; đổi cần `hero:write`.
+- **Hạng trong từng đặc điểm (ADR-040):** biên tập viên tự sắp thứ tự đầy đủ các tướng của mỗi đặc điểm, mạnh nhất
+  lên đầu, trên trang Admin **Thứ tự đặc điểm**; vị trí là hạng người đọc thấy. Tướng chưa xếp không có hạng (Wiki hiện
+  “–”) và chờ ở cuối theo bộ kỹ năng (số kỹ năng có đặc điểm, nội tại, thời gian khống chế, hồi chiêu) để xếp một lần
+  rồi sửa. Thứ tự là giá trị hiện tại, không theo bản cập nhật; đổi cần `hero:write`. Mục Đánh giá dùng kiểu **Huy
+  chương**: ba đặc điểm tướng đứng cao nhất thành thẻ huy chương, còn lại là ô nhỏ.
 - **Nhận định:** điểm mạnh, điểm yếu và cách khắc chế do biên tập viên viết theo từng ngôn ngữ, mỗi ý một dòng, thuộc
   hồ sơ của phiên bản tướng. Ô chưa viết thì không hiện.
 - **Admin:** khối **Đặc điểm** và **Mạnh, yếu và khắc chế** ngay sau phần Kỹ năng của trang tướng.

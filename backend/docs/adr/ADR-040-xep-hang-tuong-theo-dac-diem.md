@@ -1,7 +1,7 @@
-# ADR-040 — Xếp hạng tướng theo từng đặc điểm: mức 1–5 do biên tập viên chấm, máy gợi ý và xếp cùng mức
+# ADR-040 — Xếp hạng tướng theo từng đặc điểm: biên tập viên tự sắp thứ tự đầy đủ
 
-**Trạng thái:** Đề xuất (chờ chủ dự án chọn cách xếp hạng ngày 2026-11-28)  
-**Ngày:** 2026-11-28  
+**Trạng thái:** Chấp nhận (chủ dự án chọn thứ tự đầy đủ và kiểu Huy chương ngày 29/11/2026)  
+**Ngày:** 2026-11-28, sửa 2026-11-29  
 **Bổ sung:** ADR-029 (bước 2, đặc điểm có hay không)
 
 ## Bối cảnh
@@ -23,78 +23,75 @@ Nakroth). Thứ hạng trong một đặc điểm vẫn là một nhận định
 
 - **A — Máy tự xếp từ dữ liệu bộ kỹ năng.** Không phải nhập gì, nhưng thô và nhiều tướng bằng nhau, đúng điều ADR-029
   đã tránh.
-- **B — Mức 1–5 do biên tập viên chấm, máy gợi ý; cùng mức thì máy xếp (đề xuất).** Người quyết phần khó (tướng này
-  lướt mạnh hơn tướng kia), máy chỉ làm phần dễ (tướng nhiều chiêu lướt hơn, hồi chiêu ngắn hơn đứng trước trong cùng
-  mức). Một nút nhận gợi ý cho cả đặc điểm, rồi sửa chỗ sai.
-- **C — Kéo thả thứ tự đầy đủ cho từng đặc điểm.** Chính xác nhất, nhưng khoảng 580 cặp tướng và đặc điểm, có đặc điểm
-  94 tướng; giữ cho đúng sau mỗi bản cập nhật rất tốn công.
+- **B — Mức 1–5 do biên tập viên chấm, máy xếp trong cùng mức.** Ít việc hơn, nhưng thứ tự trong cùng mức vẫn do máy.
+  Bản đầu của ADR này làm theo B.
+- **C — Biên tập viên sắp thứ tự đầy đủ cho từng đặc điểm (chọn).** Chính xác nhất; khoảng 580 cặp tướng và đặc điểm,
+  có đặc điểm 94 tướng, nên trang sắp phải nhanh và máy xếp sẵn phần chưa sắp.
 
-## Quyết định (theo phương án B)
+Chủ dự án chọn C ngày 29/11/2026 và sẽ tự cung cấp thứ tự, có thể bổ sung nhãn sau.
+
+## Quyết định
 
 ### Dữ liệu
 
-- Bảng `hero.hero_trait_tier` (V094): `trait_code`, `hero_id`, `tier` 1–5, `updated_at`; khóa `(trait_code, hero_id)`.
-  Là giá trị **hiện tại**, không thuộc phiên bản kỹ năng: mức so sánh các bộ kỹ năng của hôm nay giữa các tướng, và
-  biên tập viên cần chấm cả đặc điểm trên một màn hình mà không phải mở bản nháp của từng tướng. Đổi mức có hiệu lực
-  ngay, như mặc định chung của chỉ số (ADR-036).
-- Tướng mất đặc điểm ở bản cập nhật thì dòng mức vẫn còn nhưng không được đọc, vì danh sách tướng của một đặc điểm lấy
-  từ phiên bản đã xuất bản. Có lại đặc điểm thì mức cũ hiện lại.
+- Bảng `hero.hero_trait_order` (V094): `trait_code`, `hero_id`, `position` từ 1, `updated_at`; khóa
+  `(trait_code, hero_id)`, `UNIQUE (trait_code, position)` kiểm khi kết thúc transaction. Là giá trị **hiện tại**, không
+  thuộc phiên bản kỹ năng: thứ tự so sánh các bộ kỹ năng của hôm nay giữa các tướng, và biên tập viên sắp cả đặc điểm
+  trên một màn hình mà không phải mở bản nháp của từng tướng. Đổi có hiệu lực ngay, như mặc định chung của chỉ số
+  (ADR-036).
+- Mỗi lần lưu thay **cả thứ tự** của một đặc điểm. Tướng mất đặc điểm ở bản cập nhật thì dòng vẫn còn nhưng không được
+  đọc (danh sách tướng của một đặc điểm lấy từ phiên bản đã xuất bản) và mất ở lần lưu kế tiếp của đặc điểm đó; có lại
+  đặc điểm thì chờ được xếp lại giữa các tướng của lúc đó.
 
 ### Xếp hạng
 
-- Trong một đặc điểm, chỉ **tướng đã có mức** được xếp hạng: mức cao trước; cùng mức thì theo bộ kỹ năng:
-  1. nhiều kỹ năng có đặc điểm hơn,
-  2. có nội tại (luôn có hiệu lực),
-  3. khống chế lâu hơn, đọc số giây lớn nhất trong dòng chi tiết tiếng Việt của đặc điểm khống chế (`HARD_CC`,
-     `DISPLACE`, `SILENCE`), ví dụ "Hào hoa (choáng 0.75 giây)",
-  4. hồi chiêu cấp 1 ngắn hơn, lấy nhỏ nhất trong các kỹ năng chủ động có đặc điểm (`cooldown.value` của ảnh chụp kỹ
-     năng).
-  Hai tướng cùng mức và giống nhau cả bốn điều thì cùng hạng. Tướng chưa có mức không có hạng, đứng sau theo thứ tự
-  của bộ kỹ năng.
-- **Mức gợi ý** chia thứ tự theo bộ kỹ năng của mọi tướng có đặc điểm thành năm phần bằng nhau (phần đầu là mức 5);
-  tướng có bộ kỹ năng đọc giống nhau nhận cùng mức. Gợi ý chỉ hiện ở Admin, không bao giờ thành hạng cho người đọc.
+- Trong một đặc điểm, chỉ **tướng đã xếp** có hạng: theo vị trí, đếm liền từ 1 trên các tướng đang có đặc điểm, không
+  có hạng trùng.
+- Tướng chưa xếp không có hạng và đứng sau, theo bộ kỹ năng: nhiều kỹ năng có đặc điểm hơn, có nội tại, khống chế lâu
+  hơn (số giây lớn nhất trong dòng chi tiết tiếng Việt của `HARD_CC`, `DISPLACE`, `SILENCE`, ví dụ "Hào hoa (choáng
+  0.75 giây)"), hồi chiêu cấp 1 ngắn hơn (nhỏ nhất trong các kỹ năng chủ động có đặc điểm, `cooldown.value` của ảnh
+  chụp kỹ năng), rồi theo mã. Thứ tự này chỉ để biên tập viên bắt đầu, không bao giờ thành hạng cho người đọc.
 
 ### API
 
-- `GET /hero-traits?region=VN` (ADR-029) thêm `rank` và `tier` cho mỗi tướng (cả hai `null` khi chưa có mức); tướng có
-  hạng đứng trước.
-- `GET /admin/hero-trait-tiers?region=VN` (`catalog:read`): mỗi đặc điểm, các tướng người đọc đang thấy có nó, kèm
-  `tier`, `suggestedTier`, `rank` và những gì máy đọc được (`skills`, `passive`, `control`, `cooldown`).
-- `PUT /admin/hero-trait-tiers/{code}` (`hero:write`): `{changes: [{heroId, tier, previousTier}]}`, 1–200 thay đổi,
-  `tier` 1–5 hoặc `null` để bỏ. `previousTier` là mức biên tập viên đã đọc; khác mức đang lưu thì 409
-  `HERO_TRAIT_TIER_CONFLICT`. Ghi audit `HERO_TRAIT_TIERS_SET`.
+- `GET /hero-traits?region=VN` (ADR-029) thêm `rank` cho mỗi tướng (`null` khi chưa xếp); tướng đã xếp đứng trước.
+- `GET /admin/hero-trait-orders?region=VN` (`catalog:read`): mỗi đặc điểm có `revision` của thứ tự đang lưu và các
+  tướng người đọc đang thấy có nó, kèm `rank` và những gì máy đọc được (`skills`, `passive`, `control`, `cooldown`).
+- `PUT /admin/hero-trait-orders/{code}` (`hero:write`): `{heroes: [heroId...], revision}`, tối đa 200 tướng; tướng
+  không có trong danh sách thành chưa xếp. `revision` khác thứ tự đang lưu thì 409 `HERO_TRAIT_ORDER_CONFLICT`. Ghi
+  audit `HERO_TRAIT_ORDER_SET` với thứ tự trước và sau.
 
 ### Giao diện
 
 - **Wiki, mục kỹ năng:** dưới tên kỹ năng là nhãn các đặc điểm kỹ năng đó mang: biểu tượng nhóm, tên ngắn, phần dòng
   chi tiết nói về kỹ năng này (như "choáng 0.75 giây"), và hạng `#72` khi có. Bấm nhãn mở bảng xếp hạng của đặc điểm.
-- **Wiki, mục Đánh giá:** phần tổng hợp các đặc điểm của tướng, đặc điểm tướng đứng cao nhất (hạng trên số tướng)
-  trước. Kiểu hiển thị do chủ dự án chọn giữa "Huy chương" (ba đặc điểm đứng cao nhất thành thẻ huy chương, còn lại là
-  ô nhỏ) và "Thang vị trí" (mỗi đặc điểm một dòng có thanh và dấu vị trí). Số liệu đấu hạng và nhận định giữ nguyên.
-- **Bảng xếp hạng một đặc điểm:** mọi tướng có đặc điểm, hạng và mức, tướng đang xem được tô và cuộn tới. Màn rộng là
-  bảng nổi cạnh nút bấm, điện thoại là bảng trượt từ dưới lên.
+- **Wiki, mục Đánh giá:** kiểu **Huy chương** (chủ dự án chọn 29/11/2026): ba đặc điểm tướng đứng cao nhất (hạng trên
+  số tướng) thành thẻ huy chương, còn lại là ô nhỏ có hạng hoặc "–". Số liệu đấu hạng và nhận định giữ nguyên.
+- **Bảng xếp hạng một đặc điểm:** mọi tướng có đặc điểm với hạng hoặc "–", tướng đang xem được tô và cuộn tới. Màn rộng
+  là bảng nổi cạnh nút bấm, điện thoại là bảng trượt từ dưới lên.
 - Tên đặc điểm có thêm tên ngắn cho nhãn (`shortVi`, `shortEn` trong `@aov/ui/lib/hero-traits`), tên đầy đủ dùng ở
   đầu bảng xếp hạng.
-- **Admin, trang "Mức đặc điểm":** chọn nhóm và đặc điểm, danh sách tướng theo thứ tự người đọc thấy, mỗi dòng có
-  những gì máy đọc được, mức gợi ý và năm nút mức. Nút "Nhận gợi ý cho N tướng" điền mức gợi ý cho tướng chưa có mức;
-  lưu một lần cho cả đặc điểm.
+- **Admin, trang "Thứ tự đặc điểm":** chọn nhóm và đặc điểm; phần **Đã xếp** kéo bằng tay nắm (bàn phím: Space và mũi
+  tên), gõ vị trí, nút lên/xuống, bỏ khỏi thứ tự; phần **Chờ xếp** theo bộ kỹ năng, nút "Xếp nốt N tướng theo gợi ý"
+  đưa cả phần này xuống cuối. "Dán danh sách" nhận thứ tự viết sẵn, mỗi dòng một tên tướng. Lưu một lần cho cả đặc
+  điểm. Trên điện thoại mỗi dòng có ô vị trí và nút ngay dưới tên, không cần kéo.
 
 ## Đánh đổi
 
-- Mức là nhận định của người chấm; trước khi chấm, người đọc chỉ thấy "–" thay cho hạng.
-- Mức không theo bản cập nhật: xem bản cũ của tướng vẫn thấy mức và hạng của hôm nay. Sau mỗi bản cân bằng, biên tập
-  viên xem lại các đặc điểm của tướng đổi.
-- Thứ tự cùng mức dùng bốn điều đọc được từ dữ liệu, không đo độ mạnh thật (tầm lướt, sát thương), nên hai tướng cùng
-  mức có thể đứng sai thứ tự; biên tập viên tách mức nếu cần.
-- Dòng chi tiết chưa ghi số giây thì không có thời gian khống chế; kỹ năng chưa có ảnh chụp thì không có hồi chiêu.
+- Thứ tự là nhận định của người sắp; trước khi sắp, người đọc chỉ thấy "–" thay cho hạng.
+- Sắp đủ 22 đặc điểm tốn công (đặc điểm lớn nhất 94 tướng); xếp sẵn theo bộ kỹ năng và dán danh sách giảm phần này.
+- Thứ tự không theo bản cập nhật: xem bản cũ của tướng vẫn thấy hạng của hôm nay. Sau mỗi bản cân bằng, biên tập viên
+  xem lại các đặc điểm của tướng đổi; tướng mới có đặc điểm thì chờ ở phần Chờ xếp.
+- Thêm một đặc điểm mới (nhãn mới) vẫn cần thêm mã vào danh sách 22 mã của ADR-029 và ràng buộc của bảng.
 
 ## Kiểm chứng
 
-- Kiểm thử đơn vị `TraitLadderTest`: chỉ tướng có mức được xếp, mức trước bộ kỹ năng, cùng hạng khi giống hệt, thứ tự
-  của bộ kỹ năng, mức gợi ý chia năm phần, đọc số giây khống chế.
-- Kiểm thử tích hợp `HeroEvaluationIntegrationTest`: bảng Admin có mức gợi ý và số giây khống chế; đặt, đổi, bỏ mức
-  đổi hạng công khai; mức đã đổi trước đó trả 409; mức ngoài 1–5, tướng lặp, tướng lạ, mã lạ và thiếu quyền bị từ chối;
-  audit.
-- Kiểm thử Wiki `hero-trait-standing.test.ts` và Admin `trait-tiers-model.test.ts`.
-- Bản thử chạy trên dữ liệu thật của 128 tướng (thứ hạng giả) trên máy tính và điện thoại, ảnh trong thư mục chung của
-  dự án `danh-gia-tuong/`.
+- Kiểm thử đơn vị `TraitLadderTest`: chỉ tướng đã xếp có hạng, đếm liền từ 1; thứ tự bộ kỹ năng cho tướng chưa xếp;
+  đọc số giây khống chế.
+- Kiểm thử tích hợp `HeroEvaluationIntegrationTest`: bảng Admin có số giây khống chế và thứ tự gợi ý; lưu, đổi, rút
+  ngắn thứ tự đổi hạng công khai; `revision` cũ trả 409; tướng lặp, thiếu `revision`, tướng lạ, mã lạ và thiếu quyền
+  bị từ chối; lưu lại cùng thứ tự không ghi audit.
+- Kiểm thử Wiki `hero-trait-standing.test.ts` và Admin `trait-order-model.test.ts` (di chuyển, bỏ, xếp nốt, đọc danh
+  sách dán).
+- Bản thử chạy trên dữ liệu thật của 128 tướng trên máy tính và điện thoại, ảnh trong thư mục chung của dự án
+  `danh-gia-tuong/`.

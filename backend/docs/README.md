@@ -57,7 +57,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [037](adr/ADR-037-dich-bai-dang-stream.md) | Dịch bài đăng Stream bằng Claude Haiku 5.5 trong `community-service`: thuật ngữ đọc từ danh mục công khai của wiki-service, chữ trong ảnh, kiểm tra câu trả lời, lưu theo bài và ngôn ngữ, giới hạn giờ và ngân sách tháng |
 | [038](adr/ADR-038-phat-hanh-patch-giua-cac-thi-truong.md) | Một thời điểm phát hành cho mọi thị trường (kế hoạch cả patch, ngoại lệ từng nơi), nguồn theo khu vực, video của patch (xem trước, tổng hợp, trải nghiệm) |
 | [039](adr/ADR-039-duong-dan-wiki-theo-ngon-ngu.md) | Đường dẫn Wiki theo ngôn ngữ (`/vi/tuong/ngo-khong`, `/en/hero/wukong`): từ mục và slug theo ngôn ngữ, bảng slug của từng module (V093), slug cũ giữ mãi, chỉ mục `/slugs` và API đổi slug |
-| [040](adr/ADR-040-xep-hang-tuong-theo-dac-diem.md) | Xếp hạng tướng trong từng đặc điểm: mức 1–5 do biên tập viên chấm (`hero.hero_trait_tier`, giá trị hiện tại), máy gợi ý và xếp các tướng cùng mức theo bộ kỹ năng; đặc điểm thành nhãn của kỹ năng trên Wiki |
+| [040](adr/ADR-040-xep-hang-tuong-theo-dac-diem.md) | Xếp hạng tướng trong từng đặc điểm: biên tập viên tự sắp thứ tự đầy đủ (`hero.hero_trait_order`, giá trị hiện tại), tướng chưa xếp không có hạng và chờ theo bộ kỹ năng; đặc điểm thành nhãn của kỹ năng, mục Đánh giá kiểu Huy chương |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.
