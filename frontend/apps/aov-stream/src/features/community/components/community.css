@@ -309,6 +309,14 @@
   border-bottom: 1px solid var(--tabs-line, var(--hub-border));
   scrollbar-width: none;
 }
+/* Tabs under a page head drawn like a member page: a card of their own, the open one underlined. */
+.cp-tabs[data-card] {
+  --tabs-space: 0;
+  --tabs-line: transparent;
+  padding: 4px 8px 0;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
 .cp-tabs::-webkit-scrollbar {
   display: none;
 }

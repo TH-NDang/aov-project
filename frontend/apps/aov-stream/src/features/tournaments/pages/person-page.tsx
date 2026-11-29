@@ -11,6 +11,7 @@ import { PageHead } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageBar } from "../../../components/page-bar"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
@@ -39,7 +40,7 @@ export function PersonPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? personProfile(competitions.data, id) : null
   return (
-    <StreamShell>
+    <StreamShell bar={<PageBar title={text("Nhân sự", "Staff")} />}>
       <StreamHead
         title={
           profile
@@ -100,7 +101,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         tint={name}
         lights={team?.team ? [{ src: team.team.logoUrl, darkSrc: team.team.logoDarkUrl, at: "left" }] : []}
         places={[explore, { to: "/explore?kind=PERSON", name: text("Nhân sự", "Staff") }]}
-        mark={<PlayerMark name={name} size={layout === "compact" ? 72 : 120} round />}
+        mark={<PlayerMark name={name} size={layout === "compact" ? 76 : 104} round />}
         kicker={roles.map(roleName).join(" · ")}
         name={name}
         title={name}

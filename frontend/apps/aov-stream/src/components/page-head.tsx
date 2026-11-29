@@ -9,8 +9,11 @@ import "./page-head.css"
 export type HeadFigure = { value: string; label: string; title?: boolean }
 
 /**
- * Who a page is, across the window and in its own colours: where it stands, the cover when it has one, the mark, the
- * name, the page's buttons, then its figures and channels. On a wide layout the tabs close it and stay in reach.
+ * Who a page is, drawn like a member page: a cover across the top (the page's own, or a stage lit by its picture),
+ * its channels at the cover's lower right, the mark over the cover's lower edge, the kicker, name and lines beside it
+ * with the page's buttons at the far end, then its figures under a thin line. On a phone the head runs from one edge
+ * of the screen to the other, and the page's own bar (PageBar) names where it stands; on a computer the trail stands
+ * above the head and a bar with the name stays in reach once the head scrolls away.
  */
 export function PageHead({
   tint,
@@ -28,7 +31,6 @@ export function PageHead({
   actions,
   aside,
   channels,
-  tabs,
 }: {
   /** The name the stage takes a hue from when no logo lights it. */
   tint: string
@@ -50,55 +52,49 @@ export function PageHead({
   /** Already without the ones the page does not have. */
   figures?: HeadFigure[]
   actions?: ReactNode
-  /** What the page is known for, at the other end of the stage. */
+  /** What the page is known for, under its name. */
   aside?: ReactNode
   channels?: ReactNode
-  tabs?: ReactNode
 }) {
   const { text } = useStreamLocale()
   const wide = usePageLayout() === "wide"
+  const compact = usePageLayout() === "compact"
   const head = useRef<HTMLElement>(null)
   return (
     <>
+      {!compact && <PlaceTrail places={places} />}
       <header ref={head} className="ph" data-place-head="" data-cover={coverUrl ? "" : undefined}>
-        <Stage tint={tint} lights={lights} bleeds className="ph-stage">
-          <div className="ph-inner">
-            <PlaceTrail places={places} />
-            {coverUrl && <img className="ph-cover" src={coverUrl} alt="" />}
-            <div className="ph-identity">
-              <span className="ph-mark" data-place-mark="" data-live={live || undefined}>
-                {mark}
-              </span>
-              <div className="ph-title">
-                <p className="ph-kicker">
-                  <span>{kicker}</span>
-                  {live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
-                </p>
-                <h1>{name}</h1>
-                {lines}
-              </div>
-              {aside}
-              {actions && <div className="ph-actions">{actions}</div>}
-            </div>
-            {(figures.length > 0 || channels) && (
-              <div className="ph-foot">
-                {figures.length > 0 && (
-                  <dl className="ph-figures">
-                    {figures.map(({ value, label, title }) => (
-                      <div key={label} data-title={title || undefined}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {channels}
-              </div>
-            )}
-          </div>
+        <Stage tint={tint} lights={lights} className="ph-cover">
+          {coverUrl && <img className="ph-cover-image" src={coverUrl} alt="" />}
+          {channels && <div className="ph-channels">{channels}</div>}
         </Stage>
+        <div className="ph-identity">
+          <span className="ph-mark" data-place-mark="" data-live={live || undefined}>
+            {mark}
+          </span>
+          <div className="ph-title">
+            <p className="ph-kicker">
+              <span>{kicker}</span>
+              {live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
+            </p>
+            <h1>{name}</h1>
+            {lines}
+            {aside}
+          </div>
+          {actions && <div className="ph-actions">{actions}</div>}
+        </div>
+        {figures.length > 0 && (
+          <dl className="ph-figures">
+            {figures.map(({ value, label, title }) => (
+              <div key={label} data-title={title || undefined}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </header>
-      {wide && <PlaceBar head={head} places={places} name={title} mark={smallMark} tabs={tabs} />}
+      {wide && <PlaceBar head={head} places={places} name={title} mark={smallMark} />}
     </>
   )
 }

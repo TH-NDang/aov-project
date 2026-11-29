@@ -13,6 +13,7 @@ import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageBar } from "../../../components/page-bar"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TitleShelf } from "../../../components/title-shelf"
 import { communityApi } from "../../../lib/community-api"
@@ -44,7 +45,7 @@ export function PlayerPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
-    <StreamShell>
+    <StreamShell bar={<PageBar title={text("Tuyển thủ", "Player")} />}>
       <StreamHead
         title={
           profile
@@ -121,7 +122,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
             lane={lane}
             logoUrl={now?.team.logoUrl}
             logoDarkUrl={now?.team.logoDarkUrl}
-            size={layout === "compact" ? 84 : 148}
+            size={layout === "compact" ? 76 : 104}
           />
         }
         kicker={

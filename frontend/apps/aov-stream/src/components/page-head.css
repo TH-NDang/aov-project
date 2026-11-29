@@ -1,84 +1,75 @@
 /*
- * The head of a page: a stage from one edge of the window to the other, flush with the bar above it, in the colours of
- * the page's own picture. What stands on it is drawn for a dark ground in both themes.
+ * The head of a page, drawn like a member page: one card with a cover across its top, the mark over the cover's lower
+ * edge, the name beside it, the buttons at the far end and the figures under a thin line. Only the cover is dark; what
+ * stands under it takes the page's theme.
  */
 .ph {
-  --ph-mark: 132px;
-  --ph-space: 36px;
-  min-width: 0;
-}
-.ph-stage {
-  --hub-on-accent: var(--aov-stream-night);
-  --hub-surface: rgb(255 255 255 / 8%);
-  --hub-hover: rgb(255 255 255 / 15%);
-  --hub-border-strong: rgb(255 255 255 / 30%);
-  --hub-logo-paper: color-mix(in srgb, var(--aov-stream-mist) 76%, var(--aov-stream-indigo));
-  --stage-light-left: calc(var(--stage-side) + var(--ph-mark) / 2);
-  --stage-light-scale: 5.6;
-}
-/* A cover lights the whole stage with its own colours. */
-.ph[data-cover] .ph-stage {
-  --stage-light-scale: 16;
-}
-.ph-inner {
+  --ph-mark: 112px;
+  position: relative;
   display: grid;
   min-width: 0;
-  padding: 14px var(--stage-side) 0;
-}
-/* The trail stands close above what it leads to. */
-.ph-inner > :first-child {
-  margin-bottom: 12px;
-}
-/* A page without tabs or figures ends as far from its edge as it begins. */
-.ph-inner > .ph-identity:last-child {
-  padding-bottom: var(--ph-space);
-}
-.ph-cover {
-  display: block;
-  width: 100%;
-  height: clamp(140px, 21vw, 292px);
+  overflow: hidden;
+  padding-bottom: 16px;
   border-radius: var(--hub-radius);
-  background: rgb(0 0 0 / 24%);
+  background: var(--hub-surface);
+  color: var(--hub-text);
+}
+/* The cover: the page's own picture, or a stage lit by its logo while it has none. */
+.ph-cover {
+  --stage-radius: 0;
+  height: clamp(150px, 20vw, 240px);
+}
+.ph-cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: 50% 30%;
 }
-
+/* The page's channels at the cover's lower right, on dark glass that reads over any picture. */
+.ph-channels {
+  --hub-surface: rgb(0 0 0 / 52%);
+  --hub-hover: rgb(0 0 0 / 72%);
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+}
+/* The mark over the cover's lower edge; the name and what stands under it beside it; the buttons at the far end. */
 .ph-identity {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 28px;
-}
-.ph[data-cover] .ph-identity {
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "mark title actions";
+  align-items: start;
+  gap: 0 18px;
+  padding: 0 24px;
 }
 .ph-mark {
   position: relative;
   display: grid;
-  flex: none;
+  grid-area: mark;
+  min-width: calc(var(--ph-mark) * 0.6);
+  margin-top: calc(var(--ph-mark) * -0.45);
+  padding: 4px;
   place-items: center;
-}
-/* The picture stands over the edge of the cover, cut out of it. */
-.ph[data-cover] .ph-mark {
-  margin: -60px 0 0 22px;
   border-radius: 24%;
-  box-shadow: 0 0 0 5px var(--aov-stream-dusk);
-}
-.ph[data-cover] .ph-title {
-  padding-top: 16px;
+  background: var(--hub-surface);
 }
 .ph-mark[data-live]::after {
   content: "";
   position: absolute;
-  inset: -5px;
+  inset: 0;
   border: 3px solid var(--hub-red);
-  border-radius: 26%;
+  border-radius: 24%;
   pointer-events: none;
 }
 .ph-title {
   display: grid;
+  grid-area: title;
   min-width: 0;
-  flex: 1;
   gap: 4px;
+  padding-top: 14px;
 }
 .ph-kicker {
   display: flex;
@@ -86,22 +77,23 @@
   align-items: center;
   gap: 0 12px;
   margin: 0;
-  color: rgb(255 255 255 / 80%);
-  font-size: 15px;
+  color: var(--hub-muted);
+  font-size: 14px;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 20px;
 }
 .ph-kicker a:hover {
+  color: var(--hub-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .ph-title > h1 {
   margin: 0;
-  color: #fff;
-  font-size: 42px;
+  color: var(--hub-text);
+  font-size: 28px;
   font-weight: 700;
-  line-height: 48px;
-  letter-spacing: -0.03em;
+  line-height: 34px;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -112,131 +104,101 @@
   align-items: center;
   gap: 4px 14px;
   margin: 2px 0 0;
-  color: rgb(255 255 255 / 80%);
+  color: var(--hub-text-soft);
   font-size: 14px;
   line-height: 20px;
 }
 .ph-actions {
   display: flex;
-  flex: none;
+  grid-area: actions;
   align-items: center;
   gap: 8px;
+  padding-top: 16px;
 }
-.ph-actions > button {
-  min-height: 42px;
-}
-
-/* Figures on one side, channels on the other, over a rule of the stage's own light. */
-.ph-foot {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
-  margin-top: 26px;
-  padding: 18px 0;
-  border-top: 1px solid rgb(255 255 255 / 12%);
-}
+/* Figures in a row under a thin line, each its number large with its meaning after it; a title count is gold. */
 .ph-figures {
   display: flex;
-  min-width: 0;
   flex-wrap: wrap;
-  gap: 8px 36px;
-  margin: 0;
+  gap: 8px 0;
+  margin: 16px 24px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hub-border);
 }
 .ph-figures > div {
-  display: grid;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 16px;
+}
+.ph-figures > div:first-child {
+  padding-left: 0;
+}
+.ph-figures > div + div {
+  border-left: 1px solid var(--hub-border);
 }
 .ph-figures dt {
-  grid-row: 2;
-  color: rgb(255 255 255 / 66%);
+  color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
 }
 .ph-figures dd {
   margin: 0;
-  color: #fff;
-  font-size: 24px;
+  color: var(--hub-text);
+  font-size: 18px;
   font-weight: 700;
-  line-height: 30px;
-  letter-spacing: -0.02em;
+  line-height: 24px;
   font-variant-numeric: tabular-nums;
 }
 .ph-figures > [data-title] > dd {
   color: var(--aov-medal-gold);
 }
 
-@media (max-width: 1099.98px) {
-  .ph {
-    --ph-space: 28px;
-  }
-  .ph-title > h1 {
-    font-size: 34px;
-    line-height: 40px;
-  }
-}
+/*
+ * A phone: the head from one edge of the screen to the other, right under the page's bar; the mark and the buttons
+ * share the row under the cover and the name takes the row below; the figures share the width.
+ */
 @media (max-width: 899.98px) {
   .ph {
-    --ph-mark: 72px;
-    --ph-space: 20px;
-  }
-  .ph-inner {
-    padding-top: 4px;
-  }
-  .ph-inner > :first-child {
-    margin-bottom: 6px;
-  }
-  .ph-cover {
-    width: calc(100% + 2 * var(--stage-side));
-    max-width: none;
-    height: 148px;
-    margin-inline: calc(-1 * var(--stage-side));
+    --ph-mark: 84px;
+    margin: calc(-1 * var(--hub-layout-gap)) calc(-1 * var(--hub-gutter)) 0;
     border-radius: 0;
   }
+  .ph-cover {
+    height: 150px;
+  }
   .ph-identity {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "mark actions"
+      "title title";
+    padding: 0 16px;
   }
-  .ph[data-cover] .ph-identity {
-    align-items: flex-end;
+  .ph-actions {
+    justify-content: flex-end;
+    padding-top: 8px;
   }
-  .ph[data-cover] .ph-mark {
-    margin: -28px 0 0;
-    box-shadow: 0 0 0 4px var(--aov-stream-dusk);
-  }
-  .ph[data-cover] .ph-title {
-    padding-top: 12px;
-  }
-  .ph-kicker {
-    font-size: 14px;
-    line-height: 20px;
+  .ph-title {
+    padding-top: 6px;
   }
   .ph-title > h1 {
-    font-size: 25px;
+    font-size: 24px;
     line-height: 30px;
   }
-  /*
-   * Several buttons take a row of their own, the main one as wide as a phone allows; one alone stays beside the name.
-   */
-  .ph-actions:has(> :nth-child(2)) {
-    flex: 1 0 100%;
-  }
-  .ph-actions:has(> :nth-child(2)) > :first-child {
-    max-width: 420px;
-    flex: 1;
-  }
-  .ph-foot {
-    gap: 14px 24px;
-    margin-top: 16px;
-    padding: 14px 0 16px;
-  }
   .ph-figures {
-    gap: 8px 26px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    margin-inline: 16px;
   }
-  .ph-figures dd {
-    font-size: 20px;
-    line-height: 26px;
+  .ph-figures > div {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0;
+    padding: 0 10px;
+  }
+  .ph-figures dt {
+    font-size: 12px;
+    line-height: 16px;
   }
 }

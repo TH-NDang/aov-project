@@ -13,6 +13,7 @@ import { EntityPageLink } from "../../../components/go-link"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageBar } from "../../../components/page-bar"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
@@ -51,7 +52,7 @@ export function TeamPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
-    <StreamShell>
+    <StreamShell bar={<PageBar title={text("Đội tuyển", "Team")} />}>
       <StreamHead
         title={
           profile

@@ -1,13 +1,24 @@
-/* The reference column of a page: parts straight on the page, a rule between two of them. */
+/* The About tab of a page: its parts as cards, one under the other. */
 .pa {
   display: grid;
   min-width: 0;
   align-content: start;
-  gap: 26px;
+  gap: 12px;
 }
-.pa > section + section {
-  padding-top: 26px;
-  border-top: 1px solid var(--hub-border);
+.pa > section {
+  padding: 16px 20px 18px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+/* On a computer the introduction takes the wide side and the facts, sources and related pages stand beside it. */
+@media (min-width: 900px) {
+  .pa:not([data-column]) {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+  .pa:not([data-column]) > section:first-child {
+    grid-row: span 3;
+  }
 }
 .pa h2 {
   margin: 0 0 10px;
@@ -25,26 +36,43 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+.pa-bio[data-empty] {
+  color: var(--hub-muted);
+}
+/* One fact to a row: its icon and what it is on one side, the value on the other, a thin line between rows. */
 .pa-facts {
   display: grid;
-  gap: 8px;
   margin: 0;
 }
 .pa-facts > div {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+}
+.pa-facts > div + div {
+  border-top: 1px solid var(--hub-border);
 }
 .pa-facts dt {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
   color: var(--hub-muted);
   font-size: 14px;
   line-height: 20px;
+}
+.pa-facts dt > svg {
+  align-self: center;
 }
 .pa-facts dd {
   margin: 0;
   color: var(--hub-text);
   font-size: 14px;
+  font-weight: 600;
   line-height: 20px;
+  text-align: end;
   overflow-wrap: anywhere;
 }
 .pa-facts dd > svg {
@@ -73,6 +101,11 @@
   gap: 0 8px;
   font-size: 14px;
   line-height: 20px;
+}
+.pa-links > li > svg {
+  flex: none;
+  align-self: center;
+  color: var(--hub-muted);
 }
 .pa-links a {
   display: inline-flex;

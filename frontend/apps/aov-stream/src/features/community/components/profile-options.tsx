@@ -25,7 +25,16 @@ const dialogTitles: Record<ProfileDialog, readonly [string, string]> = {
   claim: ["Yêu cầu quản lý trang", "Request to manage page"],
 }
 
-export function ProfileOptions({ profile, role }: { profile: CommunityProfile; role?: PageRole | null }) {
+export function ProfileOptions({
+  profile,
+  role,
+  bare = false,
+}: {
+  profile: CommunityProfile
+  role?: PageRole | null
+  /** Drawn as a plain icon, for the bar of a phone page. */
+  bare?: boolean
+}) {
   const { text } = useStreamLocale()
   const signedIn = useSignedInAction()
   const [dialog, setDialog] = useState<ProfileDialog>("sources")
@@ -65,7 +74,7 @@ export function ProfileOptions({ profile, role }: { profile: CommunityProfile; r
           <button
             ref={trigger}
             type="button"
-            className="cp-button pf-options"
+            className={bare ? "hub-icon-button" : "cp-button pf-options"}
             aria-label={text("Tùy chọn trang", "Page options")}
             title={text("Tùy chọn trang", "Page options")}
           >

@@ -1,15 +1,23 @@
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { profileKindLabels, type CommunityProfile, type ProfileLink } from "@aov/community-contracts"
+import { personRoleLabels, profileKindLabels, type CommunityProfile, type ProfileLink } from "@aov/community-contracts"
 import { OfficialBadge } from "@aov/ui/components/official-badge"
 import { ProfileMark } from "../../../components/page-mark"
 import { ReferenceText } from "../../../components/reference-text"
-import { StreamIcon } from "../../../components/stream-icon"
+import { RegionMark } from "../../../components/region-mark"
+import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { pageReferenceKey } from "../../../lib/reference-model"
-import { followersLabel, formatDay, profileKindEnglish, regionKey, regionName } from "../../../components/community-ui"
+import {
+  followersLabel,
+  formatDay,
+  personRoleEnglish,
+  profileKindEnglish,
+  regionKey,
+  regionName,
+} from "../../../components/community-ui"
 import "./profile-aside.css"
 
 function linkName(link: ProfileLink) {
@@ -22,9 +30,8 @@ function linkName(link: ProfileLink) {
 }
 
 /**
- * What a page says about itself and where that comes from: introduction and facts, sources and related pages, straight
- * on the page. A wide layout shows it as the `column` beside the content, a compact one as the content of its own tab.
- * `missing` names what the page does not record yet.
+ * The About tab of a page: its introduction, then its facts one to a row, each with an icon, the sources it was read
+ * from and pages like it, each part a card. `missing` names what the page does not record yet.
  */
 export function ProfileAside({
   profile,
@@ -38,6 +45,46 @@ export function ProfileAside({
   const { text, languageTag } = useStreamLocale()
   const content = profile.content!
   const region = regionName(content.country, languageTag)
+  const roles = content.personRoles?.map((role) => text(personRoleLabels[role], personRoleEnglish[role])) ?? []
+  const facts: [StreamIconName, string, React.ReactNode][] = [
+    ["grid", text("Loại trang", "Kind"), text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind])],
+    ...(roles.length ? [["user", text("Vai trò", "Roles"), roles.join(", ")] as [StreamIconName, string, string]] : []),
+    ...(content.shortName
+      ? [["info", text("Tên viết tắt", "Short name"), content.shortName] as [StreamIconName, string, string]]
+      : []),
+    ...(region
+      ? [
+          [
+            "globe",
+            text("Khu vực", "Region"),
+            <>
+              <RegionMark code={regionKey(content.country)} size={16} /> {region}
+            </>,
+          ] as [StreamIconName, string, React.ReactNode],
+        ]
+      : []),
+    ...(profile.followers > 0
+      ? [
+          ["users", text("Người theo dõi", "Followers"), profile.followers.toLocaleString(languageTag)] as [
+            StreamIconName,
+            string,
+            string,
+          ],
+        ]
+      : []),
+    [
+      "check",
+      text("Quản lý trang", "Managed by"),
+      profile.represented ? (
+        <>
+          {text("Đại diện đã xác minh", "Verified representative")}{" "}
+          <OfficialBadge label={text("Đại diện đã xác minh", "Verified representative")} />
+        </>
+      ) : (
+        text("AthaHub, từ nguồn công khai", "AthaHub, from public sources")
+      ),
+    ],
+  ]
   return (
     <aside
       className="pa"
@@ -46,37 +93,28 @@ export function ProfileAside({
     >
       <section>
         <h2>{text("Giới thiệu", "About")}</h2>
-        {content.biography && (
+        {content.biography ? (
           <p className="pa-bio">
             <ReferenceText text={content.biography} about={[pageReferenceKey(profile)]} />
           </p>
+        ) : (
+          <p className="pa-bio" data-empty="">
+            {text("Trang chưa có lời giới thiệu.", "This page has no introduction yet.")}
+          </p>
         )}
+      </section>
+      <section>
+        <h2>{text("Thông tin", "Details")}</h2>
         <dl className="pa-facts">
-          {content.shortName && (
-            <div>
-              <dt>{text("Tên viết tắt", "Short name")}</dt>
-              <dd>{content.shortName}</dd>
+          {facts.map(([icon, label, value]) => (
+            <div key={label}>
+              <dt>
+                <StreamIcon name={icon} size={16} />
+                {label}
+              </dt>
+              <dd>{value}</dd>
             </div>
-          )}
-          {region && (
-            <div>
-              <dt>{text("Khu vực", "Region")}</dt>
-              <dd>{region}</dd>
-            </div>
-          )}
-          <div>
-            <dt>{text("Quản lý trang", "Managed by")}</dt>
-            <dd>
-              {profile.represented ? (
-                <>
-                  {text("Đại diện đã xác minh", "Verified representative")}{" "}
-                  <OfficialBadge label={text("Đại diện đã xác minh", "Verified representative")} />
-                </>
-              ) : (
-                text("AthaHub, từ nguồn công khai", "AthaHub, from public sources")
-              )}
-            </dd>
-          </div>
+          ))}
         </dl>
         {(missing.length > 0 || !profile.represented) && (
           <p className="pa-note">
@@ -99,6 +137,7 @@ export function ProfileAside({
           <ul className="pa-links">
             {content.sources.map((source, index) => (
               <li key={`${source.url}-${index}`}>
+                <StreamIcon name="link" size={16} />
                 <a href={source.url} target="_blank" rel="noreferrer">
                   <span>{linkName(source)}</span>
                   <StreamIcon name="external" size={13} />

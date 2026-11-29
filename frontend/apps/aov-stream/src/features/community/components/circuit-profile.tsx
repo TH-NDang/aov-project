@@ -58,7 +58,7 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
   const compact = usePageLayout() === "compact"
   const { tournaments } = useSections()
   const tabRow = history.length > 0 && (
-    <nav className="cp-tabs" aria-label={text("Nội dung hệ thống giải", "Tournament circuit content")}>
+    <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hệ thống giải", "Tournament circuit content")}>
       <button
         type="button"
         aria-current={tab === "overview" ? "page" : undefined}
@@ -107,10 +107,9 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
         }
         channels={content.links.length > 0 && <ProfileSocials pageId={profile.id} links={content.links} />}
         aside={<Holder views={views} name={content.name} />}
-        actions={<ProfileOptions profile={profile} />}
-        tabs={!compact && tabRow}
+        actions={!compact && <ProfileOptions profile={profile} />}
       />
-      {compact && tabRow}
+      {tabRow}
       {tab === "history" ? (
         <section aria-label={text("Lịch sử hệ thống giải", "Tournament circuit history")}>
           <HistoryRows items={history} about={pageReferenceKey(profile)} />

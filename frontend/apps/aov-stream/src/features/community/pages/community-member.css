@@ -269,6 +269,11 @@
 
 /* A phone: the avatar and the actions share the row under the cover, the name and the introduction below them. */
 @media (max-width: 899.98px) {
+  /* The head runs from one edge of the screen to the other, right under the page's bar. */
+  .cp-member-head {
+    margin: calc(-1 * var(--hub-layout-gap)) calc(-1 * var(--hub-gutter)) 0;
+    border-radius: 0;
+  }
   .cp-member-cover {
     height: 136px;
   }
