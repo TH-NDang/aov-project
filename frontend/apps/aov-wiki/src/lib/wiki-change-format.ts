@@ -60,7 +60,7 @@ export function changeFieldLabel(key: string | null | undefined, locale: string)
 /** Skill keys follow skill-{slot}-{form}; slot 0 is the passive. */
 /**
  * The skill a change is about: its own key, or for a mechanic note the skill its name points at, the way the patch
- * notes name it ("Chiêu 3", "Nội tại"). Such a note then sits with that skill, under its name and icon.
+ * notes name it (skill 3, the passive). Such a note then sits with that skill, under its name and icon.
  */
 export function changeSkillKey(change: HeroChangeItem, skills: readonly PublicSkill[] = []) {
   if (change.skillKey) return change.skillKey

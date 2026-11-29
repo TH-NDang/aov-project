@@ -15,7 +15,7 @@ const mechanic = (mechanicKey: string): HeroChangeItem => ({
 })
 
 test("a mechanic note named the way the patch notes name a skill sits with that skill", () => {
-  // Rouie's "Chiêu 3" and Valhein's "Nội tại" in the 26/11/2026 update had no skill key of their own.
+  // Rouie's skill 3 note and Valhein's passive note in the 26/11/2026 update had no skill key of their own.
   assert.equal(changeSkillKey(mechanic("Chiêu 3"), skills), "skill-3-1")
   assert.equal(changeSkillKey(mechanic("Nội tại"), skills), "skill-0-1")
   assert.equal(changeSkillKey(mechanic("chiêu 2"), skills), "skill-2-1")
