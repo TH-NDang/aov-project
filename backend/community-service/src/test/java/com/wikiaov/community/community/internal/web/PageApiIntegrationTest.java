@@ -8,8 +8,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.wikiaov.community.community.internal.domain.MemberProfileKey;
 import com.wikiaov.community.testsupport.ApiCalls;
 import com.wikiaov.community.testsupport.CommunityApplicationTest;
+import com.wikiaov.community.testsupport.CompetitionFixture;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -315,38 +317,39 @@ class PageApiIntegrationTest {
     }
 
     @Test
-    void personalDraftsStayPrivateAndModeratedPostsCannotBeRepublishedByTheAuthor() throws Exception {
-        var page = send(post(ROOT + "/admin/pages"), "editor", true,
-                Map.of("kind", "ORGANIZATION", "code", "org-" + UUID.randomUUID(),
-                        "content", Map.of("name", "Test organization", "sources",
-                                List.of(Map.of("label", "Official", "url", "https://example.com")))));
-        String id = page.path("id").asText();
-        send(post(ROOT + "/admin/pages/" + id + "/publish"), "editor", true, Map.of("version", 0));
-        var draft = send(post(ROOT + "/me/pages/" + id + "/posts"), "author", false,
-                Map.of("body", "Private draft", "asPage", false, "publish", false));
-        mvc.perform(get(ROOT + "/pages/" + id + "/posts")).andExpect(jsonPath("$.totalElements").value(0));
-        mvc.perform(as(get(ROOT + "/me/pages/" + id + "/feed"), "other", false))
-                .andExpect(jsonPath("$.totalElements").value(0));
-        mvc.perform(as(get(ROOT + "/me/pages/" + id + "/feed"), "author", false))
-                .andExpect(jsonPath("$.items[0].own").value(true));
-        String postId = draft.path("id").asText();
-        var published = send(put(ROOT + "/me/pages/" + id + "/posts/" + postId), "author", false,
-                Map.of("version", draft.path("version").asLong(), "body", "Published text", "asPage", false, "publish",
-                        true));
-        mvc.perform(
-                as(post(ROOT + "/me/pages/" + id + "/moderate"), "other", false).contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(Map.of("postId", postId, "hidden", true))))
-                .andExpect(status().isForbidden());
-        send(post(ROOT + "/me/pages/" + id + "/moderate"), "moderator", true, Map.of("postId", postId, "hidden", true));
-        mvc.perform(get(ROOT + "/pages/" + id + "/posts")).andExpect(jsonPath("$.totalElements").value(0));
-        mvc.perform(as(put(ROOT + "/me/pages/" + id + "/posts/" + postId), "author", false)
+    void membersPostOnTheirOwnWithPrivateDraftsAndCannotRepublishWhatAReportHid() throws Exception {
+        String pageId = publishedOrganization("Not a wall");
+        String author = "own-author-" + UUID.randomUUID();
+        mvc.perform(as(post(ROOT + "/me/pages/" + pageId + "/posts"), author, false)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("version", published.path("version").asLong() + 1, "body",
-                        "Bypass", "asPage", false, "publish", true))))
+                .content("{\"body\":\"On their wall\",\"asPage\":false,\"publish\":true}"))
                 .andExpect(status().isUnprocessableEntity());
-        send(post(ROOT + "/me/pages/" + id + "/moderate"), "moderator", true,
-                Map.of("postId", postId, "hidden", false));
-        mvc.perform(get(ROOT + "/pages/" + id + "/posts")).andExpect(jsonPath("$.totalElements").value(1));
+
+        var draft = send(post(ROOT + "/me/posts"), author, false, Map.of("body", "Private draft", "publish", false));
+        String postId = draft.path("id").asText();
+        String memberId = draft.path("authorId").asText();
+        assertThat(draft.path("pageId").isNull()).isTrue();
+        mvc.perform(get(ROOT + "/members/" + memberId + "/posts")).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(as(get(ROOT + "/me/members/" + memberId + "/posts"), "other", false))
+                .andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(as(get(ROOT + "/me/members/" + memberId + "/posts"), author, false))
+                .andExpect(jsonPath("$.items[0].post.own").value(true))
+                .andExpect(jsonPath("$.items[0].page").isEmpty());
+        mvc.perform(as(put(ROOT + "/me/posts/" + postId), "other", false).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("version", draft.path("version").asLong(), "body", "Mine now",
+                        "publish", true))))
+                .andExpect(status().isForbidden());
+        var published = send(put(ROOT + "/me/posts/" + postId), author, false,
+                Map.of("version", draft.path("version").asLong(), "body", "Published text", "publish", true));
+        mvc.perform(get(ROOT + "/members/" + memberId + "/posts")).andExpect(jsonPath("$.totalElements").value(1));
+
+        hideByReport(postId, null);
+
+        mvc.perform(get(ROOT + "/members/" + memberId + "/posts")).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(as(put(ROOT + "/me/posts/" + postId), author, false).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("version", published.path("version").asLong() + 1, "body",
+                        "Bypass", "publish", true))))
+                .andExpect(status().isUnprocessableEntity());
     }
 
     @Test
@@ -578,16 +581,10 @@ class PageApiIntegrationTest {
 
     @Test
     void publishedPostsCountOneLikePerAccount() throws Exception {
-        var page = send(post(ROOT + "/admin/pages"), "editor", true,
-                Map.of("kind", "ORGANIZATION", "code", "likes-" + UUID.randomUUID(), "content", Map.of("name",
-                        "Liked organization", "sources",
-                        List.of(Map.of("label", "Official", "url", "https://e.com")))));
-        String id = page.path("id").asText();
-        send(post(ROOT + "/admin/pages/" + id + "/publish"), "editor", true, Map.of("version", 0));
-        var story = send(post(ROOT + "/me/pages/" + id + "/posts"), "author", false,
-                Map.of("body", "Match day", "asPage", false, "publish", true));
-        var draft = send(post(ROOT + "/me/pages/" + id + "/posts"), "author", false,
-                Map.of("body", "Not yet", "asPage", false, "publish", false));
+        String author = "like-author-" + UUID.randomUUID();
+        var story = send(post(ROOT + "/me/posts"), author, false, Map.of("body", "Match day", "publish", true));
+        var draft = send(post(ROOT + "/me/posts"), author, false, Map.of("body", "Not yet", "publish", false));
+        String writings = "/members/" + story.path("authorId").asText() + "/posts";
         String like = ROOT + "/me/posts/" + story.path("id").asText() + "/like";
         assertThat(story.path("likes").asLong()).isZero();
 
@@ -596,12 +593,12 @@ class PageApiIntegrationTest {
         send(post(like), "fan", false, Map.of("liked", true));
         assertThat(send(post(like), "fan", false, Map.of("liked", true)).path("likes").asLong()).isEqualTo(1);
         assertThat(send(post(like), "other-fan", false, Map.of("liked", true)).path("likes").asLong()).isEqualTo(2);
-        mvc.perform(get(ROOT + "/pages/" + id + "/posts")).andExpect(jsonPath("$.items[0].likes").value(2))
-                .andExpect(jsonPath("$.items[0].liked").value(false));
-        mvc.perform(as(get(ROOT + "/me/pages/" + id + "/feed"), "fan", false))
-                .andExpect(jsonPath("$.items[?(@.body == 'Match day')].liked").value(true));
-        mvc.perform(as(get(ROOT + "/me/pages/" + id + "/feed"), "stranger", false))
-                .andExpect(jsonPath("$.items[0].liked").value(false));
+        mvc.perform(get(ROOT + writings)).andExpect(jsonPath("$.items[0].post.likes").value(2))
+                .andExpect(jsonPath("$.items[0].post.liked").value(false));
+        mvc.perform(as(get(ROOT + "/me" + writings), "fan", false))
+                .andExpect(jsonPath("$.items[?(@.post.body == 'Match day')].post.liked").value(true));
+        mvc.perform(as(get(ROOT + "/me" + writings), "stranger", false))
+                .andExpect(jsonPath("$.items[0].post.liked").value(false));
 
         var unliked = send(post(like), "fan", false, Map.of("liked", false));
         assertThat(unliked.path("liked").asBoolean()).isFalse();
@@ -609,22 +606,357 @@ class PageApiIntegrationTest {
         assertThat(send(post(like), "fan", false, Map.of("liked", false)).path("likes").asLong()).isEqualTo(1);
         mvc.perform(as(post(ROOT + "/me/posts/" + draft.path("id").asText() + "/like"), "fan", false)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}")).andExpect(status().isNotFound());
-        send(post(ROOT + "/me/pages/" + id + "/moderate"), "moderator", true,
-                Map.of("postId", story.path("id").asText(), "hidden", true));
+        hideByReport(story.path("id").asText(), null);
         mvc.perform(as(post(like), "late-fan", false).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"liked\":true}")).andExpect(status().isNotFound());
     }
 
     @Test
+    void commentsAreAnsweredOneLevelDeepAndLikedOncePerAccount() throws Exception {
+        var story = send(post(ROOT + "/me/posts"), "comment-author-" + UUID.randomUUID(), false,
+                Map.of("body", "Final tonight", "publish", true));
+        String storyId = story.path("id").asText();
+        String writings = ROOT + "/members/" + story.path("authorId").asText() + "/posts";
+        String comments = ROOT + "/me/posts/" + storyId + "/comments";
+        var first = send(post(comments), "fan", false, Map.of("body", "Phantom 4-1", "asPage", false));
+        String firstId = first.path("id").asText();
+        var reply = send(post(comments), "other-fan", false,
+                Map.of("body", "More like 4-3", "asPage", false, "parentId", firstId));
+        assertThat(reply.path("parentId").asText()).isEqualTo(firstId);
+        mvc.perform(as(post(comments), "fan", false).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(
+                        Map.of("body", "Too deep", "asPage", false, "parentId", reply.path("id").asText()))))
+                .andExpect(status().isUnprocessableEntity());
+
+        String like = ROOT + "/me/comments/" + firstId + "/like";
+        mvc.perform(post(like).contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}"))
+                .andExpect(status().isUnauthorized());
+        send(post(like), "other-fan", false, Map.of("liked", true));
+        assertThat(send(post(like), "other-fan", false, Map.of("liked", true)).path("likes").asLong()).isEqualTo(1);
+        assertThat(send(post(like), "third-fan", false, Map.of("liked", true)).path("likes").asLong()).isEqualTo(2);
+        assertThat(send(post(like), "third-fan", false, Map.of("liked", false)).path("likes").asLong()).isEqualTo(1);
+
+        mvc.perform(get(ROOT + "/posts/" + storyId + "/comments")).andExpect(jsonPath("$.items[0].likes").value(1))
+                .andExpect(jsonPath("$.items[0].liked").value(false))
+                .andExpect(jsonPath("$.items[0].parentId").isEmpty())
+                .andExpect(jsonPath("$.items[1].parentId").value(firstId));
+        var mine = send(get(comments), "other-fan", false, null);
+        assertThat(mine.path("items").get(0).path("liked").asBoolean()).isTrue();
+        assertThat(mine.path("items").get(1).path("own").asBoolean()).isTrue();
+        mvc.perform(get(comments)).andExpect(status().isUnauthorized());
+
+        hideByReport(storyId, firstId);
+        mvc.perform(get(ROOT + "/posts/" + storyId + "/comments")).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get(writings)).andExpect(jsonPath("$.items[0].post.comments").value(0));
+        mvc.perform(as(post(ROOT + "/me/posts/" + storyId + "/comments"), "fan", false)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("body", "As a page", "asPage", true))))
+                .andExpect(status().isUnprocessableEntity());
+        for (var hidden : List.of(firstId, reply.path("id").asText())) {
+            mvc.perform(as(post(ROOT + "/me/comments/" + hidden + "/like"), "late-fan", false)
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}"))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
+    void readersKeepOneReactionPerPostAndCountsGoByKind() throws Exception {
+        var story = send(post(ROOT + "/me/posts"), "reaction-author-" + UUID.randomUUID(), false,
+                Map.of("body", "Reactions", "publish", true));
+        String writings = "/members/" + story.path("authorId").asText() + "/posts";
+        String like = ROOT + "/me/posts/" + story.path("id").asText() + "/like";
+
+        send(post(like), "fan", false, Map.of("liked", true, "reaction", "HAHA"));
+        send(post(like), "other-fan", false, Map.of("liked", true));
+        var changed = send(post(like), "fan", false, Map.of("liked", true, "reaction", "LOVE"));
+
+        assertThat(changed.path("reaction").asText()).isEqualTo("LOVE");
+        assertThat(changed.path("likes").asLong()).isEqualTo(2);
+        assertThat(changed.path("reactions").path("LOVE").asLong()).isEqualTo(1);
+        assertThat(changed.path("reactions").path("LIKE").asLong()).isEqualTo(1);
+        assertThat(changed.path("reactions").has("HAHA")).isFalse();
+        mvc.perform(as(get(ROOT + "/me" + writings), "fan", false))
+                .andExpect(jsonPath("$.items[0].post.reaction").value("LOVE"))
+                .andExpect(jsonPath("$.items[0].post.liked").value(true));
+        mvc.perform(get(ROOT + writings)).andExpect(jsonPath("$.items[0].post.reaction").isEmpty())
+                .andExpect(jsonPath("$.items[0].post.reactions.LOVE").value(1));
+        mvc.perform(as(post(like), "fan", false).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"liked\":true,\"reaction\":\"MEH\"}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aNewReactionToACommentReplacesTheReadersFirst() throws Exception {
+        var story = send(post(ROOT + "/me/posts"), "comment-reaction-author", false,
+                Map.of("body", "Talk", "publish", true));
+        String storyId = story.path("id").asText();
+        var comment = send(post(ROOT + "/me/posts/" + storyId + "/comments"), "talker", false,
+                Map.of("body", "Hello", "asPage", false));
+        String like = ROOT + "/me/comments/" + comment.path("id").asText() + "/like";
+
+        send(post(like), "fan", false, Map.of("liked", true, "reaction", "WOW"));
+        var changed = send(post(like), "fan", false, Map.of("liked", true, "reaction", "SAD"));
+
+        assertThat(changed.path("likes").asLong()).isEqualTo(1);
+        assertThat(changed.path("reaction").asText()).isEqualTo("SAD");
+        mvc.perform(as(get(ROOT + "/me/posts/" + storyId + "/comments"), "fan", false))
+                .andExpect(jsonPath("$.items[0].reaction").value("SAD"))
+                .andExpect(jsonPath("$.items[0].reactions.SAD").value(1));
+    }
+
+    @Test
+    void writersGetAPublicMemberPageWithTheirPublishedPosts() throws Exception {
+        String writer = "member-" + UUID.randomUUID();
+        var story = send(post(ROOT + "/me/posts"), writer, false, Map.of("body", "My first post", "publish", true));
+        var comment = send(post(ROOT + "/me/posts/" + story.path("id").asText() + "/comments"), writer, false,
+                Map.of("body", "And a comment", "asPage", false));
+        send(post(ROOT + "/me/posts"), writer, false, Map.of("body", "Not yet", "publish", false));
+        String memberId = send(get(ROOT + "/me/member"), writer, false, null).path("id").asText();
+
+        assertThat(story.path("authorId").asText()).isEqualTo(memberId);
+        assertThat(comment.path("authorId").asText()).isEqualTo(memberId);
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(writer)).andExpect(jsonPath("$.posts").value(1))
+                .andExpect(jsonPath("$.comments").value(1));
+        mvc.perform(get(ROOT + "/members/" + memberId + "/posts")).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].post.body").value("My first post"))
+                .andExpect(jsonPath("$.items[0].post.authorId").value(memberId))
+                .andExpect(jsonPath("$.items[0].page").isEmpty());
+    }
+
+    @Test
+    void aMemberPageAndWhatTheMemberWritesNameTheirProfileCard() throws Exception {
+        String writer = "carded-" + UUID.randomUUID();
+        String card = MemberProfileKey.of(ApiCalls.ISSUER + "\n" + writer).toString();
+
+        var story = send(post(ROOT + "/me/posts"), writer, false, Map.of("body", "Cover chosen", "publish", true));
+        var comment = send(post(ROOT + "/me/posts/" + story.path("id").asText() + "/comments"), writer, false,
+                Map.of("body", "Looks good", "asPage", false));
+
+        assertThat(story.path("authorProfileKey").asText()).isEqualTo(card);
+        assertThat(comment.path("authorProfileKey").asText()).isEqualTo(card);
+        mvc.perform(get(ROOT + "/members/" + story.path("authorId").asText()))
+                .andExpect(jsonPath("$.profileKey").value(card));
+    }
+
+    @Test
+    void aHiddenMemberPageIsMissingAndItsWritingLinksNowhere() throws Exception {
+        String writer = "quiet-" + UUID.randomUUID();
+        String words = "quiet" + UUID.randomUUID().toString().substring(0, 8);
+        var story = send(post(ROOT + "/me/posts"), writer, false, Map.of("body", "Keep " + words, "publish", true));
+        String storyId = story.path("id").asText();
+        send(post(ROOT + "/me/posts/" + storyId + "/comments"), writer, false,
+                Map.of("body", "Me too", "asPage", false));
+        String memberId = story.path("authorId").asText();
+
+        var hidden = send(put(ROOT + "/me/member"), writer, false, Map.of("hidden", true));
+
+        assertThat(hidden.path("id").asText()).isEqualTo(memberId);
+        assertThat(hidden.path("hidden").asBoolean()).isTrue();
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(status().isNotFound());
+        mvc.perform(get(ROOT + "/members/" + memberId + "/posts")).andExpect(status().isNotFound());
+        mvc.perform(get(ROOT + "/posts?q=" + words)).andExpect(jsonPath("$.items[0].post.authorId").isEmpty())
+                .andExpect(jsonPath("$.items[0].post.authorProfileKey").isEmpty());
+        mvc.perform(get(ROOT + "/posts/" + storyId + "/comments")).andExpect(jsonPath("$.items[0].authorId").isEmpty())
+                .andExpect(jsonPath("$.items[0].authorProfileKey").isEmpty());
+        send(put(ROOT + "/me/member"), writer, false, Map.of("hidden", false));
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(status().isOk());
+    }
+
+    @Test
+    void aMemberRegionShowsWithTheirWritingUntilTheyClearIt() throws Exception {
+        String writer = "regional-" + UUID.randomUUID();
+        var story = send(post(ROOT + "/me/posts"), writer, false, Map.of("body", "From Hanoi", "publish", true));
+        String memberId = story.path("authorId").asText();
+        var region = new HashMap<String, Object>();
+        region.put("hidden", false);
+        region.put("region", "VN");
+
+        var chosen = send(put(ROOT + "/me/member"), writer, false, region);
+
+        assertThat(chosen.path("region").asText()).isEqualTo("VN");
+        mvc.perform(get(ROOT + "/members/" + memberId + "/posts"))
+                .andExpect(jsonPath("$.items[0].post.authorRegion").value("VN"));
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(jsonPath("$.region").value("VN"));
+        region.put("region", "XX");
+        mvc.perform(as(put(ROOT + "/me/member"), writer, false).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(region))).andExpect(status().isUnprocessableEntity());
+        region.put("region", null);
+        send(put(ROOT + "/me/member"), writer, false, region);
+        mvc.perform(get(ROOT + "/members/" + memberId)).andExpect(jsonPath("$.region").isEmpty());
+    }
+
+    @Test
+    void readersWhoNeverWroteHaveNoMemberPageUntilTheyChooseItsVisibility() throws Exception {
+        String reader = "reader-" + UUID.randomUUID();
+
+        var before = send(get(ROOT + "/me/member"), reader, false, null);
+        var chosen = send(put(ROOT + "/me/member"), reader, false, Map.of("hidden", true));
+
+        assertThat(before.path("id").isNull()).isTrue();
+        assertThat(chosen.path("id").isNull()).isFalse();
+        assertThat(send(get(ROOT + "/me/member"), reader, false, null).path("hidden").asBoolean()).isTrue();
+        mvc.perform(get(ROOT + "/me/member")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void readersFollowAPublishedCompetitionAndFindItAmongTheirFollows() throws Exception {
+        var competition = CompetitionFixture.published(new ApiCalls(mvc, json));
+        String reader = "competition-fan-" + UUID.randomUUID();
+        String follow = ROOT + "/me/follows/competitions/" + competition.id();
+
+        var followed = send(post(follow), reader, false, Map.of("following", true));
+
+        assertThat(followed.path("following").asBoolean()).isTrue();
+        assertThat(followed.path("followers").asLong()).isEqualTo(1);
+        mvc.perform(get(ROOT + "/follows/competitions/" + competition.id())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.followers").value(1)).andExpect(jsonPath("$.following").isEmpty());
+        mvc.perform(as(get(ROOT + "/me/follows/entities"), reader, false))
+                .andExpect(jsonPath("$.items[0].kind").value("competitions"))
+                .andExpect(jsonPath("$.items[0].id").value(competition.id()))
+                .andExpect(jsonPath("$.items[0].name").value("Cup"));
+        assertThat(send(post(follow), reader, false, Map.of("following", false)).path("followers").asLong())
+                .isZero();
+    }
+
+    @Test
+    void onlyWhatIsOnShowCanBeFollowed() throws Exception {
+        var draft = CompetitionFixture.draft(new ApiCalls(mvc, json));
+
+        mvc.perform(as(post(ROOT + "/me/follows/competitions/" + draft.id()), "fan", false)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"following\":true}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(as(post(ROOT + "/me/follows/teams/" + UUID.randomUUID()), "fan", false)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"following\":true}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(ROOT + "/follows/leagues/" + UUID.randomUUID())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void followersOfATeamWithoutAPageFollowThePageOnceItIsPublished() throws Exception {
+        String code = "followed-" + UUID.randomUUID().toString().substring(0, 8);
+        var team = send(post(ROOT + "/admin/pages"), "editor", true, Map.of("kind", "TEAM", "code", code,
+                "content", Map.of("name", "Followed team", "sources",
+                        List.of(Map.of("label", "Source", "url", "https://example.com")))));
+        String pageId = team.path("id").asText();
+        String teamId = team.path("entityId").asText();
+        send(post(ROOT + "/me/follows/teams/" + teamId), "early-fan", false, Map.of("following", true));
+
+        send(post(ROOT + "/admin/pages/" + pageId + "/publish"), "editor", true, Map.of("version", 0));
+
+        mvc.perform(get(ROOT + "/pages/" + pageId)).andExpect(jsonPath("$.followers").value(1));
+        mvc.perform(as(get(ROOT + "/me/pages/" + pageId), "early-fan", false))
+                .andExpect(jsonPath("$.following").value(true));
+        mvc.perform(get(ROOT + "/follows/teams/" + teamId)).andExpect(jsonPath("$.followers").value(0));
+    }
+
+    @Test
+    void aPlayersPostsCarryTheTeamTheyPlayForNow() throws Exception {
+        String word = "badge" + UUID.randomUUID().toString().substring(0, 8);
+        String owner = "badge-owner-" + UUID.randomUUID();
+        var player = send(post(ROOT + "/admin/pages"), "editor", true, Map.of("kind", "PLAYER", "code", word,
+                "content", Map.of("name", "Badge player", "country", "VN", "sources",
+                        List.of(Map.of("label", "Source", "url", "https://example.com")))));
+        String playerId = player.path("id").asText();
+        send(post(ROOT + "/admin/pages/" + playerId + "/publish"), "editor", true, Map.of("version", 0));
+        var roster = new HashMap<String, Object>();
+        roster.put("name", "Badge team");
+        roster.put("sources", List.of(Map.of("label", "Source", "url", "https://example.com")));
+        roster.put("roster", List.of(Map.of("pageId", playerId, "name", "Badge player", "role", "Jungle", "standing",
+                "ACTIVE")));
+        var team = send(post(ROOT + "/admin/pages"), "editor", true,
+                Map.of("kind", "TEAM", "code", word + "-team", "content", roster));
+        send(post(ROOT + "/admin/pages/" + team.path("id").asText() + "/publish"), "editor", true,
+                Map.of("version", 0));
+        var issued = send(post(ROOT + "/admin/pages/" + playerId + "/handover"), "publisher", true, null);
+        accept(issued.path("token").asText(), owner).andExpect(status().isOk());
+
+        send(post(ROOT + "/me/pages/" + playerId + "/posts"), owner, false,
+                Map.of("body", "Training " + word, "asPage", true, "publish", true));
+
+        mvc.perform(get(ROOT + "/posts?q=" + word)).andExpect(jsonPath("$.items[0].page.kind").value("PLAYER"))
+                .andExpect(jsonPath("$.items[0].page.team.name").value("Badge team"))
+                .andExpect(jsonPath("$.items[0].page.team.code").value(word + "-team"))
+                .andExpect(jsonPath("$.items[0].page.country").value("VN"));
+    }
+
+    @Test
+    void aMemberPageListsTheirCommentsAndThePostsTheyReactedTo() throws Exception {
+        String writer = "tabs-writer-" + UUID.randomUUID();
+        String fan = "tabs-fan-" + UUID.randomUUID();
+        var story = send(post(ROOT + "/me/posts"), writer, false,
+                Map.of("kind", "NEWS", "title", "Final week", "body", "Who wins?", "publish", true));
+        String storyId = story.path("id").asText();
+        var said = send(post(ROOT + "/me/posts/" + storyId + "/comments"), fan, false,
+                Map.of("body", "Phantom, easily", "asPage", false));
+        send(post(ROOT + "/me/posts/" + storyId + "/like"), fan, false, Map.of("liked", true, "reaction", "WOW"));
+        send(post(ROOT + "/me/comments/" + said.path("id").asText() + "/like"), writer, false, Map.of("liked", true));
+        String fanId = said.path("authorId").asText();
+
+        mvc.perform(get(ROOT + "/members/" + fanId + "/comments")).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].comment.body").value("Phantom, easily"))
+                .andExpect(jsonPath("$.items[0].post.id").value(storyId))
+                .andExpect(jsonPath("$.items[0].post.title").value("Final week"))
+                .andExpect(jsonPath("$.items[0].post.pageId").isEmpty());
+        mvc.perform(get(ROOT + "/members/" + fanId + "/likes")).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.items[0].post.id").value(storyId))
+                .andExpect(jsonPath("$.items[0].post.reaction").isEmpty());
+        mvc.perform(as(get(ROOT + "/me/members/" + fanId + "/likes"), fan, false))
+                .andExpect(jsonPath("$.items[0].post.reaction").value("WOW"));
+        mvc.perform(get(ROOT + "/members/" + fanId)).andExpect(jsonPath("$.likesReceived").value(1));
+        mvc.perform(get(ROOT + "/members/" + story.path("authorId").asText()))
+                .andExpect(jsonPath("$.likesReceived").value(1));
+        mvc.perform(get(ROOT + "/posts/" + storyId)).andExpect(jsonPath("$.post.title").value("Final week"))
+                .andExpect(jsonPath("$.page").isEmpty());
+        mvc.perform(as(get(ROOT + "/me/posts/" + storyId), fan, false))
+                .andExpect(jsonPath("$.post.reaction").value("WOW"));
+    }
+
+    @Test
+    void membersFollowMembersAndTheirPagesListBothSides() throws Exception {
+        String star = "follow-star-" + UUID.randomUUID();
+        String fan = "follow-fan-" + UUID.randomUUID();
+        String pageId = publishedOrganization("Followed by a fan");
+        var story = send(post(ROOT + "/me/posts"), star, false, Map.of("body", "Star post", "publish", true));
+        String starId = story.path("authorId").asText();
+        String follow = ROOT + "/me/members/" + starId + "/follow";
+
+        var followed = send(post(follow), fan, false, Map.of("following", true));
+        send(post(follow), fan, false, Map.of("following", true));
+        send(post(ROOT + "/me/pages/" + pageId + "/follow"), fan, false, Map.of("following", true));
+        String fanId = send(get(ROOT + "/me/member"), fan, false, null).path("id").asText();
+
+        assertThat(followed.path("followers").asLong()).isEqualTo(1);
+        mvc.perform(as(post(ROOT + "/me/members/" + fanId + "/follow"), fan, false)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"following\":true}"))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(get(ROOT + "/members/" + starId)).andExpect(jsonPath("$.followers").value(1))
+                .andExpect(jsonPath("$.followed").isEmpty());
+        mvc.perform(as(get(ROOT + "/me/members/" + starId), fan, false)).andExpect(jsonPath("$.followed").value(true));
+        mvc.perform(get(ROOT + "/members/" + fanId)).andExpect(jsonPath("$.following").value(2));
+        mvc.perform(get(ROOT + "/members/" + starId + "/followers")).andExpect(jsonPath("$.items[0].id").value(fanId))
+                .andExpect(jsonPath("$.items[0].followed").isEmpty());
+        mvc.perform(get(ROOT + "/members/" + fanId + "/following/members"))
+                .andExpect(jsonPath("$.items[0].id").value(starId));
+        mvc.perform(get(ROOT + "/members/" + fanId + "/following/pages"))
+                .andExpect(jsonPath("$.items[0].id").value(pageId));
+        var feed = send(get(ROOT + "/me/feed?following=true&size=100"), fan, false, null);
+        assertThat(feed.path("items")).extracting(item -> item.path("post").path("body").asText())
+                .contains("Star post");
+
+        send(post(follow), fan, false, Map.of("following", false));
+        mvc.perform(get(ROOT + "/members/" + starId)).andExpect(jsonPath("$.followers").value(0));
+    }
+
+    @Test
     void anonymousReadersFollowTheCrossPageFeedWhileFollowsAndSuggestionsNeedAnAccount() throws Exception {
-        String followed = publishedOrganization("Followed organization");
-        String other = publishedOrganization("Other organization");
+        String followed = ownedOrganization("Followed organization", "feed-writer");
+        String other = ownedOrganization("Other organization", "feed-writer");
         var news = send(post(ROOT + "/me/pages/" + followed + "/posts"), "feed-writer", false,
-                Map.of("body", "Followed news", "asPage", false, "publish", true));
+                Map.of("body", "Followed news", "asPage", true, "publish", true));
         send(post(ROOT + "/me/pages/" + other + "/posts"), "feed-writer", false,
-                Map.of("body", "Other news", "asPage", false, "publish", true));
+                Map.of("body", "Other news", "asPage", true, "publish", true));
         send(post(ROOT + "/me/pages/" + other + "/posts"), "feed-writer", false,
-                Map.of("body", "Draft news", "asPage", false, "publish", false));
+                Map.of("body", "Draft news", "asPage", true, "publish", false));
         String newsId = news.path("id").asText();
         send(post(ROOT + "/me/posts/" + newsId + "/comments"), "feed-reader", false,
                 Map.of("body", "First", "asPage", false));
@@ -664,8 +996,9 @@ class PageApiIntegrationTest {
         mvc.perform(get(ROOT + "/posts?size=100")).andExpect(jsonPath("$.items[?(@.post.body == 'Other news')]")
                 .isEmpty());
 
+        // Two pages handed over to the writer and one comment on their news.
         mvc.perform(as(get(ROOT + "/me/notifications/unread"), "feed-writer", false))
-                .andExpect(jsonPath("$.unread").value(1));
+                .andExpect(jsonPath("$.unread").value(3));
         send(post(ROOT + "/me/notifications/read-all"), "feed-writer", false, null);
         mvc.perform(as(get(ROOT + "/me/notifications/unread"), "feed-writer", false))
                 .andExpect(jsonPath("$.unread").value(0));
@@ -729,10 +1062,10 @@ class PageApiIntegrationTest {
                 .andExpect(jsonPath("$.items[?(@.pinned == true)].id").value(video.path("id").asText()));
         perform(post(pin.formatted(news.path("id").asText())), "outsider-" + UUID.randomUUID(), Map.of("pinned", true))
                 .andExpect(status().isForbidden());
-        var personal = send(post(posts), "fan-" + UUID.randomUUID(), false,
-                Map.of("body", "Fan post", "asPage", false, "publish", true));
+        var personal = send(post(ROOT + "/me/posts"), "fan-" + UUID.randomUUID(), false,
+                Map.of("body", "Fan post", "publish", true));
         perform(post(pin.formatted(personal.path("id").asText())), owner, Map.of("pinned", true))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isNotFound());
 
         send(post(ROOT + "/me/pages/" + id + "/moderate"), "moderator", true,
                 Map.of("postId", video.path("id").asText(), "hidden", true));
@@ -857,6 +1190,21 @@ class PageApiIntegrationTest {
     }
 
     /** A published organization whose owner received the page through a handover code. */
+    /** Hides a member's post, or a comment under it, the only way there is: a report the administrators resolve. */
+    private void hideByReport(String postId, String commentId) throws Exception {
+        var report = new HashMap<String, Object>();
+        report.put("reason", "Spam " + UUID.randomUUID());
+        report.put("commentId", commentId);
+        send(post(ROOT + "/me/posts/" + postId + "/reports"), "reporter", false, report);
+        var queue = send(get(ROOT + "/admin/community-reports?size=100"), "moderator", true, null).path("items");
+        for (var waiting : queue) {
+            if (waiting.path("reason").asText().equals(report.get("reason"))) {
+                send(post(ROOT + "/admin/community-reports/" + waiting.path("id").asText() + "/resolve"), "moderator",
+                        true, Map.of("resolution", "Hidden after review", "hide", true));
+            }
+        }
+    }
+
     private String ownedOrganization(String name, String owner) throws Exception {
         String id = publishedOrganization(name);
         var issued = send(post(ROOT + "/admin/pages/" + id + "/handover"), "publisher", true, null);
@@ -1464,7 +1812,7 @@ class PageApiIntegrationTest {
     }
 
     @Test
-    void circuitPagesAllowEditorialContentAndSuggestionsButRejectCommunityActions() throws Exception {
+    void circuitPagesAllowEditorialContentAndFollowsButRejectOtherCommunityActions() throws Exception {
         String code = "circuit-info-" + UUID.randomUUID();
         var content = Map.of("name", "Circuit information", "biography", "An editorial competition circuit.",
                 "sources", List.of(Map.of("label", "Rules", "url", "https://example.com")));
@@ -1479,8 +1827,7 @@ class PageApiIntegrationTest {
 
         for (var action : List.of(
                 Map.entry("/me/pages/" + id + "/claims", Map.of("evidence", "Official channel")),
-                Map.entry("/me/pages/" + id + "/follow", Map.of("following", true)),
-                Map.entry("/me/pages/" + id + "/posts", Map.of("body", "Fan post", "asPage", false, "publish", true)),
+                Map.entry("/me/pages/" + id + "/posts", Map.of("body", "Page post", "asPage", true, "publish", true)),
                 Map.entry("/me/pages/" + id + "/invitations", Map.of("role", "EDITOR")),
                 Map.entry("/admin/pages/" + id + "/handover", Map.of()))) {
             mvc.perform(as(post(ROOT + action.getKey()), "publisher", true)
@@ -1492,6 +1839,10 @@ class PageApiIntegrationTest {
         mvc.perform(as(get(ROOT + "/me/suggestions").param("size", "100"), "fan", false))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[?(@.kind == 'CIRCUIT')]").isEmpty());
+        send(post(ROOT + "/me/pages/" + id + "/follow"), "circuit-fan", false, Map.of("following", true));
+        mvc.perform(get(ROOT + "/pages/by-code/" + code)).andExpect(jsonPath("$.followers").value(1));
+        mvc.perform(as(get(ROOT + "/me/follows"), "circuit-fan", false))
+                .andExpect(jsonPath("$.items[?(@.kind == 'CIRCUIT')].code").value(code));
         send(post(ROOT + "/me/pages/" + id + "/follow"), "fan", false, Map.of("following", false));
         send(post(ROOT + "/me/pages/" + id + "/reports"), "fan", false,
                 Map.of("reason", "Please check the circuit introduction against https://example.com"));

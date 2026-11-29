@@ -1,13 +1,13 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { CommunityProfile, PageCard, PageRole, PostKind } from "@aov/community-contracts"
-import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { useCommunitySession } from "../../../lib/stream-auth"
-import { dayOpenings } from "../model/post-form"
 import { PostCard } from "./community-post"
 import { PostComposer } from "./post-composer"
+import { PinnedPost } from "./pinned-post"
+import { usePostDetail } from "./post-detail"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 
@@ -32,7 +32,15 @@ function usePageCard(pageId: string): PageCard | undefined {
   })
   if (!page.data) return undefined
   const { id, code, kind, content, represented } = page.data
-  return { id, code, kind, name: content?.name || code, avatarUrl: content?.avatarUrl, represented }
+  return {
+    id,
+    code,
+    kind,
+    name: content?.name || code,
+    avatarUrl: content?.avatarUrl,
+    represented,
+    country: content?.country ?? null,
+  }
 }
 
 /**
@@ -56,7 +64,6 @@ export function CommunityFeed({
 }) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
-  const zone = useUserTimeZone()
   const page = usePageCard(pageId)
   const personal = !manage && session.status === "authenticated"
   const posts = useInfiniteQuery({
@@ -73,12 +80,11 @@ export function CommunityFeed({
   const items = (posts.data?.pages.flatMap((part) => part.items) || []).filter(
     (post) => !kind || (post.kind || "TEXT") === kind,
   )
-  const openings = dayOpenings(items, zone)
+  const detail = usePostDetail()
+  const opened = detail.openId ? items.find((post) => post.id === detail.openId) : undefined
   return (
     <div className="cp-feed">
-      {composer && session.status === "authenticated" && (
-        <PostComposer pageId={pageId} pageName={pageName} role={role} manage={manage} />
-      )}
+      {composer && (role === "OWNER" || role === "EDITOR") && <PostComposer page={{ id: pageId, name: pageName }} />}
       {posts.isPending ? (
         <div className="hub-skeleton-rows" role="status" aria-label={text("Đang tải bài viết", "Loading posts")} />
       ) : posts.isLoadingError ? (
@@ -102,9 +108,27 @@ export function CommunityFeed({
         </div>
       ) : (
         <div className="ps-list">
-          {items.map((post) => (
-            <PostCard key={post.id} post={post} role={role} page={page} journal opensDay={openings.has(post.id)} />
-          ))}
+          {items.map((post) =>
+            post.pinned ? (
+              <PinnedPost
+                key={post.id}
+                post={post}
+                role={role}
+                page={page}
+                opens={detail.open && (() => detail.open!(post.id))}
+              />
+            ) : (
+              <PostCard
+                key={post.id}
+                post={post}
+                role={role}
+                page={page}
+                onPage
+                opens={detail.open && (() => detail.open!(post.id))}
+              />
+            ),
+          )}
+          {opened && <PostCard post={opened} role={role} page={page} onPage detail={detail.back} />}
         </div>
       )}
       <InfiniteScroll

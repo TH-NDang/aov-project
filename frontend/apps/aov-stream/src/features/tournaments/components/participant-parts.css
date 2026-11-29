@@ -7,7 +7,7 @@
 }
 /* A team's logo in the head of its page. */
 .pt-mark {
-  --stream-image-size: 132px;
+  --stream-image-size: 104px;
   --stream-image-radius: 24%;
   display: grid;
 }
@@ -124,7 +124,7 @@
     gap: 24px;
   }
   .pt-mark {
-    --stream-image-size: 72px;
+    --stream-image-size: 76px;
   }
   .pt-season {
     grid-template-columns: 36px 36px minmax(0, 1fr) 14px;

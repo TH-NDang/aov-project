@@ -15,6 +15,8 @@ public record UserProfile(
         boolean autoTranslate,
         @Nullable UUID avatarAssetId,
         @Nullable String avatarUrl,
+        @Nullable UUID coverAssetId,
+        @Nullable String coverUrl,
         long version,
         @Nullable Instant createdAt,
         @Nullable Instant updatedAt

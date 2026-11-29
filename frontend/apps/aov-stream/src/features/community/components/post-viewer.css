@@ -1,18 +1,61 @@
-/* The pictures of a post over the whole screen: dark in both themes, one slide per picture. */
+/*
+ * The pictures of a post over the whole screen, dark in both themes: a bar on top with the count, the post and the close
+ * button, the picture as large as the screen allows, and a row of small pictures at the foot.
+ */
 .pv {
+  --pv-bar: 64px;
+  --pv-strip: 92px;
   width: 100vw;
   max-width: none;
   height: 100dvh;
   max-height: none;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   border: 0;
-  background: rgb(8 8 18 / 94%);
+  background: rgb(6 6 12 / calc(0.97 - var(--pv-fade, 0)));
   color: #fff;
+  backdrop-filter: blur(14px);
 }
 .pv::backdrop {
   background: none;
 }
+
+/* ---------- The bar on top ---------- */
+.pv-bar {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  min-height: var(--pv-bar);
+  align-items: center;
+  gap: 14px;
+  padding: env(safe-area-inset-top, 0px) 16px 0 22px;
+  background: linear-gradient(to bottom, rgb(6 6 12 / 85%), transparent);
+  transition: opacity 180ms;
+}
+.pv-count {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: var(--aov-radius-pill);
+  background: rgb(255 255 255 / 12%);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.pv-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: rgb(255 255 255 / 86%);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- The pictures ---------- */
 .pv-track {
   display: flex;
   height: 100%;
@@ -24,75 +67,157 @@
   outline: none;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+  /* Sideways is the track's own; a pull down reaches the viewer, which closes on it. */
+  touch-action: pan-x;
 }
 .pv-track > li {
   display: grid;
   min-width: 0;
   flex: 0 0 100%;
   place-items: center;
-  padding: 64px 84px;
+  padding: var(--pv-bar) 96px var(--pv-strip);
   scroll-snap-align: start;
 }
 .pv-track img {
   display: block;
   max-width: 100%;
-  max-height: calc(100dvh - 128px);
-  border-radius: 6px;
+  max-height: calc(100dvh - var(--pv-bar) - var(--pv-strip));
+  border-radius: 8px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
   object-fit: contain;
+  transform: translateY(var(--pv-pull, 0)) scale(calc(1 - var(--pv-fade, 0) / 4));
 }
+.pv:not([data-pulling]) .pv-track img {
+  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- Buttons ---------- */
 .pv-button {
-  position: absolute;
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
+  flex: none;
   place-items: center;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: rgb(255 255 255 / 10%);
   color: #fff;
+  transition:
+    background-color 140ms,
+    opacity 180ms;
 }
 .pv-button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 20%);
+  background: rgb(255 255 255 / 22%);
 }
-.pv-button:disabled {
-  opacity: 0.25;
+.pv-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .pv-close {
-  top: 14px;
-  right: 18px;
+  margin-left: auto;
 }
-.pv-back,
-.pv-next {
-  top: calc(50% - 24px);
-}
-.pv-back {
-  left: 18px;
-}
-.pv-next {
-  right: 18px;
-}
-.pv-count {
+.pv-side {
   position: absolute;
-  bottom: 20px;
-  left: 0;
-  width: 100%;
-  margin: 0;
-  color: rgb(255 255 255 / 80%);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+  z-index: 2;
+  top: calc(50% - 28px);
+  width: 56px;
+  height: 56px;
+}
+.pv-side:disabled {
+  opacity: 0;
   pointer-events: none;
 }
+.pv-back {
+  left: 24px;
+}
+.pv-next {
+  right: 24px;
+}
+
+/* ---------- The row of small pictures ---------- */
+.pv-strip {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: safe center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+  overflow-x: auto;
+  list-style: none;
+  background: linear-gradient(to top, rgb(6 6 12 / 85%), transparent);
+  scrollbar-width: none;
+  transition: opacity 180ms;
+}
+.pv-strip button {
+  display: block;
+  width: 76px;
+  height: 52px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+  opacity: 0.55;
+  transition:
+    opacity 140ms,
+    border-color 140ms;
+}
+.pv-strip button:hover,
+.pv-strip button[aria-current] {
+  opacity: 1;
+}
+.pv-strip button[aria-current] {
+  border-color: #fff;
+}
+.pv-strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A tap on the picture puts the bars away, and a pull fades them. */
+.pv:is([data-bare], [data-pulling]) :is(.pv-bar, .pv-strip, .pv-side) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 @media (max-width: 899.98px) {
+  .pv {
+    --pv-bar: 56px;
+    --pv-strip: 80px;
+  }
+  .pv-bar {
+    padding-left: 16px;
+    padding-right: 10px;
+  }
   .pv-track > li {
-    padding: 64px 0;
+    padding: var(--pv-bar) 0 var(--pv-strip);
   }
   .pv-track img {
     border-radius: 0;
+    box-shadow: none;
   }
-  .pv-back,
-  .pv-next {
+  .pv-side {
     display: none;
+  }
+  .pv-strip {
+    gap: 6px;
+  }
+  .pv-strip button {
+    width: 60px;
+    height: 44px;
+    border-radius: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-strip,
+  .pv-bar,
+  .pv-button,
+  .pv:not([data-pulling]) .pv-track img {
+    transition: none;
   }
 }

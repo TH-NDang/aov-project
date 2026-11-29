@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.application;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.wikiaov.community.community.internal.domain.NotificationKind;
 import com.wikiaov.community.community.internal.domain.PageContent;
+import com.wikiaov.community.community.internal.domain.Reaction;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -87,10 +88,17 @@ public final class PageViews {
     ) {
     }
 
+    /**
+     * A post. {@code pageId} is the page it speaks for, null for a member's own post. {@code authorId} opens the
+     * writer's member page: null when the post speaks for the page or the writer
+     * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
+     * {@code reaction} is the reader's own, null for anonymous lists. {@code authorProfileKey} names the writer's profile
+     * card in wiki-service (ADR-042), null exactly when {@code authorId} is.
+     */
     public record Post(
             UUID id,
             long version,
-            UUID pageId,
+            @Nullable UUID pageId,
             String authorName,
             boolean asPage,
             String body,
@@ -104,24 +112,44 @@ public final class PageViews {
             String title,
             String videoUrl,
             List<String> imageUrls,
-            boolean pinned
+            boolean pinned,
+            @Nullable UUID authorId,
+            @Nullable Reaction reaction,
+            Map<Reaction, Long> reactions,
+            @Nullable String authorRegion,
+            @Nullable UUID authorProfileKey
     ) {
     }
 
-    /** The published page a feed post belongs to; the avatar follows the representative's presentation. */
+    /**
+     * The published page a feed post belongs to; the avatar follows the representative's presentation. {@code country}
+     * is the region the page names, as written; a player's card carries the team they play for now.
+     */
     public record PageCard(
             UUID id,
             String code,
             PageContent.Kind kind,
             String name,
             String avatarUrl,
-            boolean represented
+            boolean represented,
+            @Nullable TeamBadge team,
+            @Nullable String country
     ) {
     }
 
+    /** A team as a player's posts show it: its name and logo beside the player's. */
+    public record TeamBadge(
+            UUID id,
+            String code,
+            String name,
+            @Nullable String logoUrl
+    ) {
+    }
+
+    /** A feed item: the post and the page it speaks for, which a member's own post has none of. */
     public record FeedPost(
             Post post,
-            PageCard page
+            @Nullable PageCard page
     ) {
     }
 
@@ -130,12 +158,20 @@ public final class PageViews {
     ) {
     }
 
+    /** A reader's reaction after giving or taking it back, with the new counts. */
     public record Liking(
             boolean liked,
-            long likes
+            long likes,
+            @Nullable Reaction reaction,
+            Map<Reaction, Long> reactions
     ) {
     }
 
+    /**
+     * A comment of a post. {@code parentId} is the comment it answers (one level deep), null for one on the post
+     * itself; {@code liked} is always false in the anonymous list. {@code authorId} opens the writer's member page,
+     * as on {@link Post}, and {@code authorProfileKey} names their profile card.
+     */
     public record Comment(
             UUID id,
             UUID postId,
@@ -143,7 +179,108 @@ public final class PageViews {
             boolean asPage,
             String body,
             Instant createdAt,
-            boolean own
+            boolean own,
+            @Nullable UUID parentId,
+            long likes,
+            boolean liked,
+            @Nullable UUID authorId,
+            @Nullable Reaction reaction,
+            Map<Reaction, Long> reactions,
+            @Nullable String authorRegion,
+            @Nullable UUID authorProfileKey
+    ) {
+    }
+
+    /**
+     * A member page: the name the account wrote under last, when it first wrote as itself, how many of its posts and
+     * comments are on show, how many reactions they got, how many members and pages it follows and how many members
+     * follow it. {@code followed} says whether the reader follows the member, null when nobody is signed in.
+     * {@code profileKey} names the account's profile card in wiki-service, with its introduction, avatar and cover
+     * (ADR-042).
+     */
+    public record PublicMember(
+            UUID id,
+            String name,
+            @Nullable String region,
+            UUID profileKey,
+            Instant activeSince,
+            long posts,
+            long comments,
+            long likesReceived,
+            long following,
+            long followers,
+            @Nullable Boolean followed
+    ) {
+    }
+
+    /**
+     * A member in a list of follows: who they are, the key of their profile card, and for a signed-in reader whether they
+     * follow them.
+     */
+    public record MemberCard(
+            UUID id,
+            String name,
+            @Nullable String region,
+            UUID profileKey,
+            @Nullable Boolean followed
+    ) {
+    }
+
+    /**
+     * Follows of a competition, team, player or person that has no page: whether the reader follows it (null when
+     * nobody is signed in) and how many accounts do.
+     */
+    public record FollowState(
+            @Nullable Boolean following,
+            long followers
+    ) {
+    }
+
+    /**
+     * One of the reader's follows without a page: its {@code kind} as its address names it (competitions, teams,
+     * players, people), its name and picture, null once it is no longer on show, and the code of a person's published
+     * page.
+     */
+    public record FollowedEntity(
+            String kind,
+            UUID id,
+            @Nullable String name,
+            @Nullable String imageUrl,
+            @Nullable String code,
+            Instant followedAt
+    ) {
+    }
+
+    /** The answer to following or unfollowing a member. */
+    public record Following(
+            boolean following,
+            long followers
+    ) {
+    }
+
+    /** A comment a member wrote, with the post it is under. */
+    public record MemberComment(
+            Comment comment,
+            PostBrief post
+    ) {
+    }
+
+    /** A post as a line about it: its words, who wrote it, and the page it speaks for if any. */
+    public record PostBrief(
+            UUID id,
+            @Nullable String title,
+            String body,
+            String authorName,
+            @Nullable UUID pageId,
+            @Nullable String pageName
+    ) {
+    }
+
+    /** The reader's own member page; {@code id} is null until they write as themselves or choose to hide it. */
+    public record MemberSettings(
+            @Nullable UUID id,
+            boolean hidden,
+            @Nullable String region
     ) {
     }
 
@@ -162,9 +299,10 @@ public final class PageViews {
     ) {
     }
 
+    /** A report waiting for review; {@code pageId} is null for one on a member's own post. */
     public record Report(
             UUID id,
-            UUID pageId,
+            @Nullable UUID pageId,
             UUID postId,
             UUID commentId,
             String reason,

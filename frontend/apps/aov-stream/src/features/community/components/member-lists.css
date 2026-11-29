@@ -1,0 +1,95 @@
+/* What a member page lists under its tabs: posts as the feed shows them, or the member's comments. */
+.cp-member-list {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.cp-member-comment-skeleton {
+  height: 180px;
+  border-radius: var(--hub-radius);
+}
+.cp-member-comments {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A comment as a block: the post it is under on a tinted line at the top, then the comment as in a thread. */
+.cp-member-comment {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.cp-member-comment-post {
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  background: var(--hub-accent-soft);
+  color: var(--hub-text);
+}
+.cp-member-comment-post:hover .cp-member-comment-about {
+  text-decoration: underline;
+}
+.cp-member-comment-where {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.cp-member-comment-about {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-member-comment-body {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 16px 8px;
+}
+.cp-member-comment-body > div {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+}
+.cp-member-comment-bubble {
+  max-width: 100%;
+  padding: 9px 14px 11px;
+  border-radius: 4px 16px 16px;
+  background: var(--hub-bg);
+}
+.cp-member-comment-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 14px;
+  line-height: 18px;
+}
+.cp-member-comment-head > span {
+  display: inline-flex;
+}
+.cp-member-comment-text {
+  margin: 1px 0 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.cp-member-comment-tools {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0 4px 0 12px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}

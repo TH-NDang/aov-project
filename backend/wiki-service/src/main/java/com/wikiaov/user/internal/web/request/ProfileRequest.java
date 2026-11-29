@@ -19,12 +19,20 @@ public record ProfileRequest(
         @Nullable UUID avatarAssetId,
         @NotNull @Min(0) Long expectedVersion,
         @Nullable @Size(max = 3) String currency,
-        @Nullable Boolean autoTranslate
+        @Nullable Boolean autoTranslate,
+        @Nullable CoverRequest cover
 ) {
+    /** Absent keeps the saved cover; an object sets it, or removes it with a null asset id. */
+    public record CoverRequest(
+            @Nullable UUID assetId
+    ) {
+    }
+
     public ProfileInput toInput() {
         try {
             return new ProfileInput(displayName, biography, locale, timeZone, dateFormat, avatarAssetId,
-                    expectedVersion, currency, autoTranslate);
+                    expectedVersion, currency, autoTranslate,
+                    cover == null ? null : new ProfileInput.Cover(cover.assetId()));
         } catch (IllegalArgumentException ex) {
             throw new ApiException(UserErrorCode.USER_PROFILE_INVALID,
                     "Invalid profile language, time zone, currency or content.");

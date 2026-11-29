@@ -4,6 +4,7 @@ import com.wikiaov.media.AvatarUploads;
 import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.PageSlice;
 import com.wikiaov.platform.QueryParameters;
+import com.wikiaov.user.internal.application.response.ProfileCards;
 import com.wikiaov.user.internal.application.response.UserProfile;
 import com.wikiaov.user.internal.profile.application.UserProfiles;
 import com.wikiaov.user.internal.web.request.ProfileRequest;
@@ -12,8 +13,11 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,6 +48,14 @@ public class UserController implements UserApi {
     public UserProfile saveSelf(HttpServletRequest http, @RequestBody ProfileRequest body) {
         QueryParameters.requireOnly(http, Set.of());
         return profiles.saveSelf(body.toInput());
+    }
+
+    /** Public, outside `/users`, and never cached: the avatar URLs in it expire. */
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/profile-cards", version = "1")
+    public ResponseEntity<ProfileCards> cards(HttpServletRequest http, @RequestParam List<UUID> keys) {
+        QueryParameters.requireOnly(http, Set.of("keys"));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(profiles.cards(keys));
     }
 
     @Override

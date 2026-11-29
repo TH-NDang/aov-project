@@ -1,15 +1,24 @@
 import type {
   CommunityComment,
+  CommunityMember,
   CommunityNotification,
+  MemberCard,
+  MemberComment,
   CommunityPost,
   CommunityProfile,
   CompetitionView,
   FeedPost,
+  FollowKind,
+  FollowState,
+  FollowedEntity,
+  Liking,
+  MemberSettings,
   PageClaim,
   PageManager,
   PageSlice,
   PageViewer,
   PostTranslation,
+  Reaction,
   TeamAffiliation,
   TranslationStatus,
   YouTubeChannel,
@@ -47,10 +56,45 @@ export const communityApi = {
     ),
   pagePostCount: (pageId: string, kind?: "VIDEO") =>
     communityRequest<PageSlice<unknown>>(list(`/pages/${pageId}/posts`, { ...(kind ? { kind } : {}), size: "1" })),
-  comments: (postId: string, page: number) =>
+  /** The comments of a post; `personal` reads them as the signed-in reader, with what they liked. */
+  comments: (postId: string, page: number, personal = false) =>
     communityRequest<PageSlice<CommunityComment>>(
-      list(`/posts/${postId}/comments`, { page: String(page), size: "30" }),
+      list(`${personal ? "/me" : ""}/posts/${postId}/comments`, { page: String(page), size: "30" }),
     ),
+  /** A member page; `personal` also says whether the signed-in reader follows the member. */
+  member: (memberId: string, personal = false) =>
+    communityRequest<CommunityMember>(`${personal ? "/me" : ""}/members/${id(memberId)}`),
+  followMember: (memberId: string, following: boolean) =>
+    communityRequest<{ following: boolean; followers: number }>(`/me/members/${id(memberId)}/follow`, {
+      body: { following },
+    }),
+  /** Who follows a member, or the members they follow; `personal` says for each whether the reader follows them. */
+  memberFollows: (memberId: string, side: "followers" | "following/members", page: number, personal: boolean) =>
+    communityRequest<PageSlice<MemberCard>>(
+      list(`${personal ? "/me" : ""}/members/${id(memberId)}/${side}`, { page: String(page), size: "30" }),
+    ),
+  memberFollowedPages: (memberId: string, page: number) =>
+    communityRequest<PageSlice<CommunityProfile>>(
+      list(`/members/${id(memberId)}/following/pages`, { page: String(page), size: "30" }),
+    ),
+  /** The posts a member published as themselves; `personal` reads them with the signed-in reader's likes. */
+  memberPosts: (memberId: string, page: number, personal: boolean) =>
+    communityRequest<PageSlice<FeedPost>>(
+      list(`${personal ? "/me" : ""}/members/${id(memberId)}/posts`, { page: String(page), size: "20" }),
+    ),
+  /** The comments a member wrote, each with a line about its post. */
+  memberComments: (memberId: string, page: number) =>
+    communityRequest<PageSlice<MemberComment>>(
+      list(`/members/${id(memberId)}/comments`, { page: String(page), size: "20" }),
+    ),
+  /** The posts a member reacted to; `personal` reads them with the signed-in reader's reactions. */
+  memberLikes: (memberId: string, page: number, personal: boolean) =>
+    communityRequest<PageSlice<FeedPost>>(
+      list(`${personal ? "/me" : ""}/members/${id(memberId)}/likes`, { page: String(page), size: "20" }),
+    ),
+  /** One published post with its page, if any. */
+  post: (postId: string, personal: boolean) =>
+    communityRequest<FeedPost>(`${personal ? "/me" : ""}/posts/${id(postId)}`),
   competitions: (query: Query) => communityRequest<PageSlice<CompetitionView>>(list("/competitions", query)),
   /** The YouTube channel behind one of the page's links, given exactly as the page lists it. */
   youtubeChannel: (pageId: string, url: string) =>
@@ -74,13 +118,38 @@ export const communityApi = {
     communityRequest(`/me/pages/${pageId}/members/${memberId}/${action}`, { body: {} }),
   acceptInvitation: (token: string) =>
     communityRequest<{ pageId: string }>("/me/invitations/accept", { body: { token } }),
-  writePost: (pageId: string, body: Record<string, unknown>) => communityRequest(`/me/pages/${pageId}/posts`, { body }),
-  editPost: (pageId: string, postId: string, body: Record<string, unknown>) =>
-    communityRequest(`/me/pages/${pageId}/posts/${postId}`, { method: "PUT", body }),
-  likePost: (postId: string, liked: boolean) =>
-    communityRequest<{ liked: boolean; likes: number }>(`/me/posts/${postId}/like`, { body: { liked } }),
-  comment: (postId: string, body: { body: string; asPage: boolean }) =>
+  /** A post that speaks for the page. */
+  writePost: (pageId: string, body: Record<string, unknown>) =>
+    communityRequest(`/me/pages/${pageId}/posts`, { body: { ...body, asPage: true } }),
+  /** A post of the reader's own, which belongs to no page. */
+  writeOwnPost: (body: Record<string, unknown>) => communityRequest<CommunityPost>("/me/posts", { body }),
+  /** Changes a post: a page's through its page, a member's own one directly. */
+  changePost: (post: Pick<CommunityPost, "id" | "pageId">, body: Record<string, unknown>) =>
+    post.pageId
+      ? communityRequest(`/me/pages/${post.pageId}/posts/${post.id}`, {
+          method: "PUT",
+          body: { ...body, asPage: true },
+        })
+      : communityRequest(`/me/posts/${id(post.id)}`, {
+          method: "PUT",
+          body: Object.fromEntries(Object.entries(body).filter(([key]) => key !== "asPage")),
+        }),
+  /** Reports a post or a comment under it: to the page's moderators, or to the administrators for a member's post. */
+  reportPost: (post: Pick<CommunityPost, "id" | "pageId">, body: { commentId?: string; reason: string }) =>
+    post.pageId
+      ? communityRequest(`/me/pages/${post.pageId}/reports`, { body: { postId: post.id, ...body } })
+      : communityRequest(`/me/posts/${id(post.id)}/reports`, { body }),
+  /** Gives the reader's reaction to a post (`null` takes it back). */
+  reactToPost: (postId: string, reaction: Reaction | null) =>
+    communityRequest<Liking>(`/me/posts/${postId}/like`, {
+      body: reaction ? { liked: true, reaction } : { liked: false },
+    }),
+  comment: (postId: string, body: { body: string; asPage: boolean; parentId?: string }) =>
     communityRequest(`/me/posts/${postId}/comments`, { body }),
+  reactToComment: (commentId: string, reaction: Reaction | null) =>
+    communityRequest<Liking>(`/me/comments/${id(commentId)}/like`, {
+      body: reaction ? { liked: true, reaction } : { liked: false },
+    }),
   report: (pageId: string, body: { postId: string; commentId?: string; reason: string }) =>
     communityRequest(`/me/pages/${pageId}/reports`, { body }),
   moderate: (pageId: string, body: { postId: string; commentId?: string; hidden: boolean }) =>
@@ -94,7 +163,20 @@ export const communityApi = {
     communityRequest(`/me/pages/${pageId}/live`, { method: "PUT", body }),
   endLive: (pageId: string) => communityRequest(`/me/pages/${pageId}/live/end`, { body: {} }),
 
+  memberSettings: () => communityRequest<MemberSettings>("/me/member"),
+  /** Whether the reader's member page is hidden, and the country it shows (null for none). */
+  changeMemberPage: (body: { hidden: boolean; region: string | null }) =>
+    communityRequest<MemberSettings>("/me/member", { method: "PUT", body }),
+
   follows: async () => ({ items: await communityGetAll<CommunityProfile>("/me/follows") }),
+  /** Followers of a competition, team, player or person without a page; `personal` adds whether the reader follows. */
+  entityFollow: (kind: FollowKind, entityId: string, personal: boolean) =>
+    communityRequest<FollowState>(`${personal ? "/me" : ""}/follows/${kind}/${id(entityId)}`),
+  followEntity: (kind: FollowKind, entityId: string, following: boolean) =>
+    communityRequest<FollowState>(`/me/follows/${kind}/${id(entityId)}`, { body: { following } }),
+  /** What the reader follows without a page, the latest first. */
+  entityFollows: (page: number) =>
+    communityRequest<PageSlice<FollowedEntity>>(list("/me/follows/entities", { page: String(page), size: "30" })),
   suggestions: (size: number) =>
     communityRequest<PageSlice<CommunityProfile>>(list("/me/suggestions", { size: String(size) })),
   follow: (pageId: string, following: boolean) =>

@@ -131,22 +131,68 @@
   gap: 8px;
   margin-left: auto;
 }
+/* The phone's way in: one wide button with the reader's mark, which opens the sheet. */
+/*
+ * The pen on a phone, floating at the lower right above everything the page scrolls. While the page scrolls it slides
+ * into the right edge, a sliver still showing, and glides back once the page stops.
+ */
+.pw-fab {
+  position: fixed;
+  z-index: 45;
+  right: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hub-accent-strong);
+  box-shadow: var(--aov-shadow-lg);
+  color: var(--aov-on-accent);
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 380ms ease;
+  will-change: transform;
+}
+.pw-fab[data-tucked] {
+  opacity: 0.72;
+  transform: translateX(calc(100% - 4px)) scale(0.92);
+}
+.pw-fab:active {
+  transform: scale(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pw-fab {
+    transition: opacity 120ms ease;
+  }
+}
+/* The sheet: the form without its card, room to write, and the buttons to post held at the bottom while typing. */
+.pw-sheet {
+  --public-bottom-body-padding: 0 16px;
+}
+.pw-form[data-sheet] {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.pw-form[data-sheet] .pw-kinds {
+  margin-inline: 0;
+}
+.pw-form[data-sheet] .pw-body {
+  min-height: 28dvh;
+  font-size: 16px;
+}
+.pw-form[data-sheet] .pw-actions {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: var(--hub-surface);
+}
 @media (max-width: 899.98px) {
   .pw {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .pw-self {
-    display: none;
-  }
-  .pw-line > .pw-kind {
-    width: 44px;
-    padding: 0;
-    justify-content: center;
-    overflow: hidden;
-    font-size: 0;
-  }
-  .pw-form {
-    border-radius: var(--hub-radius);
   }
   .pw-send {
     flex: 1 0 100%;

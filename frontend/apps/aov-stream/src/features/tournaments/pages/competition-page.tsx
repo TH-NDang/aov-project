@@ -5,6 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { asksAhead } from "../../../components/on-demand"
 import { PlaceBar, PlaceTrail, useSections, type Place } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
+import { EntityFollowButton } from "../../../components/entity-follow"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { freshTab, type CompetitionTab } from "../../../lib/competition-tabs"
@@ -166,6 +167,7 @@ export function PublicCompetitionPage() {
           head={head}
           trail={<PlaceTrail places={places} current={<SeasonSwitch view={view} />} />}
           stages={stages}
+          actions={<EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />}
         />
         {compact ? (
           <div className="tn-sticky-tabs">{tabRow}</div>

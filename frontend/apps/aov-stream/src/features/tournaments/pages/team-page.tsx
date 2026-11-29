@@ -10,9 +10,10 @@ import { useSections } from "../../../components/place-trail"
 import { PageHead, type HeadFigure } from "../../../components/page-head"
 import { PlayerMark } from "../../../components/player-mark"
 import { EntityPageLink } from "../../../components/go-link"
-import { RegionMark } from "../../../components/region-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageBar } from "../../../components/page-bar"
+import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
@@ -51,7 +52,7 @@ export function TeamPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
-    <StreamShell>
+    <StreamShell bar={<PageBar title={text("Đội tuyển", "Team")} />}>
       <StreamHead
         title={
           profile
@@ -105,6 +106,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const [open, setOpen] = useState(false)
   const { team, seasons, titles, won, lost } = profile
   const region = regionName(team.country, languageTag)
+  const followers = useEntityFollow("teams", id)
   const entries = seasons.flatMap((season) => season.entries)
   const strip = matchStrip(entries, now, 4, layout === "compact" ? 4 : 8).slice(0, layout === "compact" ? 4 : 8)
   const shown = open ? seasons : seasons.slice(0, SEASONS)
@@ -114,6 +116,14 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
       : []),
     { value: String(seasons.length), label: text("giải đã tham gia", "tournaments played") },
     ...(won + lost ? [{ value: `${won}–${lost}`, label: text("thắng – thua", "won – lost") }] : []),
+    ...(followers.data?.followers
+      ? [
+          {
+            value: followers.data.followers.toLocaleString(languageTag),
+            label: text("người theo dõi", followers.data.followers === 1 ? "follower" : "followers"),
+          },
+        ]
+      : []),
   ]
   const marks = teamForm(entries, id)
   return (
@@ -127,17 +137,8 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
             <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
           </span>
         }
-        kicker={
-          <>
-            {team.shortName && team.shortName !== team.name && team.shortName}
-            {region && (
-              <>
-                {team.shortName && team.shortName !== team.name && " · "}
-                <RegionMark code={team.country} size={18} /> {region}
-              </>
-            )}
-          </>
-        }
+        kicker={team.shortName && team.shortName !== team.name ? team.shortName : text("Đội tuyển", "Team")}
+        region={region && team.country ? { code: team.country, name: region } : null}
         name={team.name}
         title={team.name}
         smallMark={
@@ -152,6 +153,7 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           )
         }
         figures={figures}
+        actions={<EntityFollowButton kind="teams" id={id} name={team.name} />}
       />
       <TeamSquad id={id} profile={profile} />
       <ShelfPart titles={seasons.filter(isTitleSeason)}>

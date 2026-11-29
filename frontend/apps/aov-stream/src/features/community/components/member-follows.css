@@ -1,0 +1,156 @@
+/* Following a member: a pill, filled in the accent until followed, then quiet with a tick. */
+.cp-follow-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-accent-strong);
+  color: var(--aov-on-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+.cp-follow-button[aria-pressed="true"] {
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}
+.cp-follow-button[data-compact] {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+/* A small flat plus or tick, in the head of a member page on a phone, low enough to leave the name under the avatar. */
+.cp-follow-button[data-plus] {
+  width: 48px;
+  height: 30px;
+  justify-content: center;
+  padding: 0;
+}
+.cp-follow-button:disabled {
+  opacity: 0.6;
+}
+
+/* Who follows whom, in a sheet: a heading that stays, members or pages to choose between, then one row each. */
+.cp-follows-sheet {
+  --public-bottom-body-padding: 0 16px;
+}
+.cp-follows-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--hub-border);
+  background: var(--hub-surface);
+}
+.cp-follows-title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.cp-follows-title > span {
+  color: var(--hub-muted);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cp-follows-kinds {
+  padding-top: 12px;
+}
+.cp-follows-body {
+  padding: 8px 0 16px;
+}
+.cp-follows-skeleton {
+  height: 160px;
+  border-radius: var(--hub-radius);
+}
+.cp-follows-empty {
+  margin: 16px 0;
+  color: var(--hub-muted);
+  font-size: 14px;
+}
+.cp-follows-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-follows-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.cp-follows-row + .cp-follows-row {
+  border-top: 1px solid var(--hub-border);
+}
+.cp-follows-who {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+}
+.cp-follows-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-follows-who:hover .cp-follows-name {
+  text-decoration: underline;
+}
+.cp-follows-flag {
+  display: inline-flex;
+  flex: none;
+}
+
+/* On a computer the sheet is a panel in the middle of the screen. */
+@media (min-width: 900px) {
+  .cp-follows-sheet {
+    display: flex;
+    width: min(480px, calc(100% - 32px));
+    max-width: none;
+    max-height: min(680px, calc(100dvh - 64px));
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--hub-border);
+    border-radius: var(--hub-radius);
+    background: var(--hub-surface);
+    color: var(--hub-text);
+  }
+  .cp-follows-head {
+    padding: 12px 12px 12px 20px;
+  }
+  .cp-follows-kinds {
+    padding: 12px 20px 0;
+  }
+  .cp-follows-body {
+    min-height: 0;
+    flex: 1;
+    padding: 8px 20px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 899.98px) {
+  .cp-follows-close {
+    display: none;
+  }
+}

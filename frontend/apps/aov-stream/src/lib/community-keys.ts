@@ -35,7 +35,21 @@ export const communityKeys = {
   feedAll: ["community-feed"] as const,
   feed: (following: boolean, kind: string | undefined, revision: number) =>
     ["community-feed", following, kind, revision] as const,
+  commentAll: ["post-comments"] as const,
   comments: (postId: string) => ["post-comments", postId] as const,
+  communityMemberAll: ["community-member"] as const,
+  member: (memberId: string, revision: number) => ["community-member", memberId, revision] as const,
+  memberFollowAll: ["member-follows"] as const,
+  memberFollows: (memberId: string, side: string, revision: number) =>
+    ["member-follows", memberId, side, revision] as const,
+  memberPostAll: ["member-posts"] as const,
+  memberPosts: (memberId: string, revision: number) => ["member-posts", memberId, revision] as const,
+  memberSettings: (revision: number) => ["member-settings", revision] as const,
+  memberComments: (memberId: string) => ["member-comments", memberId] as const,
+  memberLikeAll: ["member-likes"] as const,
+  memberLikes: (memberId: string, revision: number) => ["member-likes", memberId, revision] as const,
+  postAll: ["community-post"] as const,
+  post: (postId: string, revision: number) => ["community-post", postId, revision] as const,
   competitionPage: (filter: Query, page: number, size: number) =>
     ["published-competitions", filter, page, size] as const,
   competitionFeed: (filter: Query, size: number) => ["published-competitions", "feed", filter, size] as const,
@@ -48,6 +62,10 @@ export const communityKeys = {
   memberAll: ["page-members"] as const,
   members: (revision: number, pageId: string) => ["page-members", revision, pageId] as const,
   followAll: ["my-follows"] as const,
+  entityFollowAll: ["entity-follow"] as const,
+  entityFollow: (kind: string, entityId: string, revision: number) =>
+    ["entity-follow", kind, entityId, revision] as const,
+  entityFollows: (revision: number) => ["entity-follow", "mine", revision] as const,
   follows: (revision: number) => ["my-follows", revision] as const,
   suggestionAll: ["page-suggestions"] as const,
   suggestions: (revision: number, size: number) => ["page-suggestions", revision, size] as const,
@@ -74,5 +92,8 @@ export const refreshPostLists = (client: QueryClient) =>
       communityKeys.feedAll,
       communityKeys.postSearchAll,
       communityKeys.videoHighlights,
+      communityKeys.memberPostAll,
+      communityKeys.memberLikeAll,
+      communityKeys.postAll,
     ].map((queryKey) => client.invalidateQueries({ queryKey })),
   )

@@ -1,6 +1,5 @@
 package com.wikiaov.community.community.internal.web;
 
-import static com.wikiaov.community.testsupport.ApiCalls.ADMIN;
 import static com.wikiaov.community.testsupport.ApiCalls.ROOT;
 import static com.wikiaov.community.testsupport.ApiCalls.as;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,8 +42,6 @@ import tools.jackson.databind.json.JsonMapper;
 @TestPropertySource(properties = {"community.translation.api-key=test-key",
         "community.translation.hourly-per-requester=1000"})
 class TranslationApiIntegrationTest {
-    private static final String EDITOR = "editor";
-    private static final String[] CAPABILITIES = {"tournament:read", "tournament:write", "tournament:publish"};
 
     @Autowired
     MockMvc mvc;
@@ -164,15 +161,8 @@ class TranslationApiIntegrationTest {
     }
 
     private String publishedPost(String body, List<String> imageUrls) throws Exception {
-        var created = api.send(as(post(ADMIN + "/pages"), EDITOR, CAPABILITIES), Map.of("kind", "ORGANIZATION",
-                "code", "org-" + UUID.randomUUID(), "content", Map.of("name", "Test organization", "sources",
-                        List.of(Map.of("label", "Official", "url", "https://example.com")))),
-                200);
-        var page = created.path("id").asString();
-        api.send(as(post(ADMIN + "/pages/" + page + "/publish"), EDITOR, CAPABILITIES),
-                Map.of("version", created.path("version").asLong()), 200);
-        var posted = api.send(as(post(ROOT + "/me/pages/" + page + "/posts"), "author"),
-                Map.of("body", body, "asPage", false, "publish", true, "imageUrls", imageUrls), 200);
+        var posted = api.send(as(post(ROOT + "/me/posts"), "author"),
+                Map.of("body", body, "publish", true, "imageUrls", imageUrls), 200);
         return posted.path("id").asString();
     }
 }

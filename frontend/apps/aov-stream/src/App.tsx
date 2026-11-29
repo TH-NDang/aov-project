@@ -22,6 +22,8 @@ const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, 
 const GamePage = named(() => import("./features/tournaments/pages/game-page"), "GamePage")
 const CommunityExplore = named(() => import("./features/community/pages/community-explore"), "CommunityExplore")
 const CommunityProfilePage = named(() => import("./features/community/pages/community-profile"), "CommunityProfilePage")
+const CommunityPostPage = named(() => import("./features/community/pages/community-post-page"), "CommunityPostPage")
+const CommunityMemberPage = named(() => import("./features/community/pages/community-member"), "CommunityMemberPage")
 const CommunityAccount = named(() => import("./features/community/pages/community-account"), "CommunityAccount")
 const CommunityPageManager = named(() => import("./features/community/pages/community-account"), "CommunityPageManager")
 const CommunityInvitation = named(() => import("./features/community/pages/community-account"), "CommunityInvitation")
@@ -86,6 +88,8 @@ function PageRoutes({ location }: { location: Location }) {
       <Route path="/explore" element={<CommunityExplore />} />
       <Route path="/pages" element={<ExploreRedirect />} />
       <Route path="/pages/:code" element={<CommunityProfilePage />} />
+      <Route path="/members/:id" element={<CommunityMemberPage />} />
+      <Route path="/posts/:id" element={<CommunityPostPage />} />
       <Route path="/account" element={<CommunityAccount />} />
       <Route path="/manage/:id" element={<CommunityPageManager />} />
       <Route path="/invitations" element={<CommunityInvitation />} />

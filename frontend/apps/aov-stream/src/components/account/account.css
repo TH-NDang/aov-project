@@ -30,6 +30,23 @@
   align-items: center;
   gap: 20px;
 }
+/* The cover as the member page shows it, wide and short, the picture chosen or an empty band. */
+.account-cover-field {
+  display: grid;
+}
+.account-cover {
+  overflow: hidden;
+  aspect-ratio: 4 / 1;
+  margin-bottom: 10px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-sunken);
+}
+.account-cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
 .account-avatar-note {
   margin: 8px 0 0;
   line-height: 16px;
@@ -194,6 +211,54 @@
 }
 .account-pref-control {
   min-width: 0;
+}
+.account-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* An on/off setting: the switch at the row's end, with a link to what it governs before it. */
+.account-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.account-switch-link {
+  color: var(--hub-accent-strong);
+  font-size: 14px;
+  font-weight: 600;
+}
+.account-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-border);
+  transition: background-color 0.15s;
+}
+.account-switch > span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--hub-surface);
+  box-shadow: var(--aov-shadow);
+  transition: transform 0.15s;
+}
+.account-switch[aria-checked="true"] {
+  background: var(--hub-accent-strong);
+}
+.account-switch[aria-checked="true"] > span {
+  transform: translateX(18px);
+}
+.account-switch:disabled {
+  opacity: 0.6;
 }
 
 /* ---------- Appearance: a small picture of each look ---------- */

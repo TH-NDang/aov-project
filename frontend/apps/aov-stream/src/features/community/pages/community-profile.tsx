@@ -13,12 +13,14 @@ import {
 import { readStanding } from "@aov/community-contracts/achievements"
 import { usePageLayout, type PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamShell } from "../../../components/stream-shell"
-import { RegionMark } from "../../../components/region-mark"
+import { FollowPlus } from "../../../components/follow-plus"
+import { PageBar } from "../../../components/page-bar"
 import { StreamIcon } from "../../../components/stream-icon"
 import { streamText, useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionCard } from "../../../components/competition-card"
 import { Jersey } from "../../../components/jersey"
 import type { HeadFigure } from "../../../components/page-head"
+import { ReferenceText } from "../../../components/reference-text"
 import { StreamImage } from "../../../components/stream-image"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
@@ -42,7 +44,6 @@ import {
   regionName,
 } from "../../../components/community-ui"
 import { CircuitProfile } from "../components/circuit-profile"
-import { ProfileAside } from "../components/profile-aside"
 import { ProfileHead } from "../components/profile-head"
 import { LiveBlock, LiveControl, ProfileMatches } from "../components/profile-home"
 import { ProfileOptions } from "../components/profile-options"
@@ -79,8 +80,19 @@ export function CommunityProfilePage() {
     queryKey: communityKeys.publicPage(code),
     queryFn: () => communityApi.pageByAddress(code),
   })
+  // On a phone the page stands on its own: back, what kind of page it is, and its menu.
+  const bar = (
+    <PageBar
+      title={
+        profile.data
+          ? text(profileKindLabels[profile.data.kind], profileKindEnglish[profile.data.kind])
+          : text("Trang", "Page")
+      }
+      menu={profile.data && <ProfileBarMenu profile={profile.data} />}
+    />
+  )
   return (
-    <StreamShell>
+    <StreamShell bar={bar}>
       {profile.isPending ? (
         <div className="cp-container pf-page" role="status" aria-label={text("Đang tải hồ sơ", "Loading profile")}>
           <div className="pf-skeleton-head">
@@ -113,7 +125,22 @@ export function CommunityProfilePage() {
   )
 }
 
-type ProfileTab = "home" | "history" | "competitions" | "teams" | "achievements" | "overview"
+/** The page's ⋯ in the bar of a phone, knowing the reader's role on the page when they are signed in. */
+function ProfileBarMenu({ profile }: { profile: CommunityProfile }) {
+  const session = useCommunitySession()
+  const authenticated = session.status === "authenticated"
+  const viewer = useQuery({
+    queryKey: communityKeys.viewer(session.revision, profile.id),
+    queryFn: () => communityApi.viewer(profile.id),
+    enabled: authenticated && profile.kind !== "CIRCUIT",
+  })
+  return <ProfileOptions profile={profile} role={authenticated ? viewer.data?.role || undefined : undefined} bare />
+}
+
+type ProfileTab = "home" | "posts" | "history" | "competitions" | "teams" | "achievements"
+
+/** Introductions longer than this fold behind "Show more" in the head. */
+const DESCRIPTION_FOLD = 160
 
 /** Rows of a record the overview shows in full; a longer record gets a tab of its own. */
 const PREVIEW = 3
@@ -122,17 +149,24 @@ const PREVIEW = 3
 const teamPreview = (layout: PageLayout) => (layout === "compact" ? 4 : 6)
 
 /**
- * The overview first, then only the sections that hold more than the overview already shows. The introduction and
- * its sources are the column beside the content on a wide layout and a tab of their own on a compact one. The names
- * follow the reader's language, so call it while rendering.
+ * The overview first, then the posts when the page has any, then only the sections that hold more than the overview
+ * already shows. The introduction is in the head and the sources behind ⋯, so there is no About tab. The names follow
+ * the reader's language, so call it while rendering.
  */
 function profileTabs(
   profile: CommunityProfile,
   layout: PageLayout,
-  records: { history: number; achievements: number; competitions: number | undefined; teams: number | undefined },
+  records: {
+    posts: boolean
+    history: number
+    achievements: number
+    competitions: number | undefined
+    teams: number | undefined
+  },
 ): [ProfileTab, string][] {
   const individual = isIndividualProfile(profile.kind)
   const tabs: [ProfileTab, string][] = [["home", streamText("Tổng quan", "Overview")]]
+  if (records.posts) tabs.push(["posts", streamText("Bài viết", "Posts")])
   if (individual && records.history > PREVIEW) tabs.push(["history", streamText("Sự nghiệp", "Career")])
   // Shown while the count is still loading, so the row does not shift for the many pages that have competitions.
   if (profileCompetitionFilter(profile) && records.competitions !== 0)
@@ -145,7 +179,6 @@ function profileTabs(
   if (profile.kind !== "ORGANIZATION" && records.achievements > PREVIEW)
     tabs.push(["achievements", streamText("Thành tích", "Achievements")])
   if (!individual && records.history > 0) tabs.push(["history", streamText("Lịch sử", "History")])
-  if (layout === "compact") tabs.push(["overview", streamText("Giới thiệu", "About")])
   return tabs
 }
 
@@ -200,8 +233,16 @@ function Profile({ profile }: { profile: CommunityProfile }) {
   const organization = profile.kind === "ORGANIZATION"
   const ownedTeams = useInfiniteQuery({ ...organizationTeamsQuery(profile.id), enabled: organization })
   const teamCount = ownedTeams.data?.pages[0]?.totalElements
+  const posts = useQuery({
+    queryKey: communityKeys.pagePostCount(profile.id),
+    queryFn: () => communityApi.pagePostCount(profile.id),
+  })
+  const writer = ["OWNER", "EDITOR"].includes(viewer.data?.role || "")
+  // Posts get a tab once the page's own people speak on it: a claimed page with posts, or its writers before the first.
+  const speaks = (profile.represented && !!posts.data?.totalElements) || writer
 
   const tabs = profileTabs(profile, layout, {
+    posts: speaks,
     history: history.length,
     achievements: achievements.length,
     competitions: competitionCount,
@@ -248,21 +289,8 @@ function Profile({ profile }: { profile: CommunityProfile }) {
     ...(organization ? figure(teamCount, text("đội tuyển", teamCount === 1 ? "team" : "teams")) : []),
     ...figure(profile.followers, text("người theo dõi", profile.followers === 1 ? "follower" : "followers")),
   ]
-  const missing = [
-    profile.kind === "TEAM" &&
-      !content.roster.length &&
-      !(profile.entityId && competitionLineup(views, profile.entityId)) &&
-      text("đội hình", "roster"),
-    (profile.kind === "TEAM" || profile.kind === "PLAYER") &&
-      !achievements.length &&
-      text("thành tích", "achievements"),
-    competitionCount === 0 &&
-      (organization ? text("giải đấu đã tổ chức", "tournaments") : text("giải đấu đã tham gia", "tournaments played")),
-    !content.biography && text("phần giới thiệu", "introduction"),
-    !content.sources.length && text("nguồn đối chiếu", "sources"),
-  ].filter((entry) => typeof entry === "string")
   const tabRow = tabs.length > 1 && (
-    <nav className="cp-tabs" aria-label={text("Nội dung hồ sơ", "Profile content")}>
+    <nav className="cp-tabs" data-card="" aria-label={text("Nội dung hồ sơ", "Profile content")}>
       {tabs.map(([value, label]) => (
         <button
           key={value}
@@ -293,6 +321,10 @@ function Profile({ profile }: { profile: CommunityProfile }) {
       />
       <ProfileHead
         profile={profile}
+        description={
+          content.biography && <ReferenceText text={content.biography} about={[pageReferenceKey(profile)]} />
+        }
+        descriptionLong={(content.biography?.length ?? 0) > DESCRIPTION_FOLD}
         mark={
           profile.kind === "PLAYER" && (
             <Jersey
@@ -300,22 +332,13 @@ function Profile({ profile }: { profile: CommunityProfile }) {
               lane={career?.lane}
               logoUrl={stint?.team.logoUrl}
               logoDarkUrl={stint?.team.logoDarkUrl}
-              size={compact ? 84 : 148}
+              size={compact ? 76 : 104}
             />
           )
         }
         lights={stint && [{ src: stint.team.logoUrl, darkSrc: stint.team.logoDarkUrl, at: "left" }]}
-        kicker={
-          <>
-            {(!region || profile.kind === "PERSON") && kind}
-            {region && (
-              <>
-                {profile.kind === "PERSON" && " · "}
-                <RegionMark code={regionKey(content.country)} size={18} /> {region}
-              </>
-            )}
-          </>
-        }
+        kicker={kind}
+        region={region ? { code: regionKey(content.country)!, name: region } : null}
         lines={
           individual ? (
             <ProfileTeams
@@ -345,69 +368,78 @@ function Profile({ profile }: { profile: CommunityProfile }) {
         }
         figures={figures}
         channels={content.links.length > 0 && <ProfileSocials pageId={profile.id} links={content.links} />}
-        tabs={!compact && tabRow}
         actions={
           <>
-            <button
-              type="button"
-              className={following ? "cp-button" : "cp-button cp-primary"}
-              aria-pressed={following}
-              disabled={follow.isPending || (authenticated && !viewer.data)}
-              onClick={() =>
-                signedIn(text(`Đăng nhập để theo dõi ${content.name}.`, `Sign in to follow ${content.name}.`), () =>
-                  follow.mutate({ pageId: profile.id, following: !following }),
-                )
-              }
-            >
-              <StreamIcon name={following ? "check" : "plus"} size={16} />
-              {following ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}
-            </button>
-            {["OWNER", "EDITOR"].includes(viewer.data?.role || "") && <LiveControl profile={profile} />}
-            <ProfileOptions profile={profile} role={authenticated ? viewer.data?.role || undefined : undefined} />
+            {compact ? (
+              <FollowPlus
+                name={content.name}
+                following={following}
+                busy={follow.isPending || (authenticated && !viewer.data)}
+                onToggle={(next) =>
+                  signedIn(text(`Đăng nhập để theo dõi ${content.name}.`, `Sign in to follow ${content.name}.`), () =>
+                    follow.mutate({ pageId: profile.id, following: next }),
+                  )
+                }
+              />
+            ) : (
+              <button
+                type="button"
+                className={following ? "cp-button" : "cp-button cp-primary"}
+                aria-pressed={following}
+                disabled={follow.isPending || (authenticated && !viewer.data)}
+                onClick={() =>
+                  signedIn(text(`Đăng nhập để theo dõi ${content.name}.`, `Sign in to follow ${content.name}.`), () =>
+                    follow.mutate({ pageId: profile.id, following: !following }),
+                  )
+                }
+              >
+                <StreamIcon name={following ? "check" : "plus"} size={16} />
+                {following ? text("Đang theo dõi", "Following") : text("Theo dõi", "Follow")}
+              </button>
+            )}
+            {writer && <LiveControl profile={profile} />}
+            {!compact && (
+              <ProfileOptions profile={profile} role={authenticated ? viewer.data?.role || undefined : undefined} />
+            )}
           </>
         }
       />
-      {compact && tabRow}
+      {tabRow}
       {(follow.isError || viewer.isError) && (
         <p className="cp-error" role="alert">
           {follow.error?.message || viewer.error?.message}
         </p>
       )}
-      <div className="pf-layout">
-        <div className="pf-main">
-          {tab === "home" && (
-            <ProfileHome
-              profile={profile}
-              views={views}
-              competitionsPending={!!filter && competitions.isPending}
-              competitionCount={competitionCount}
-              achievements={achievements}
-              played={played}
-              history={history}
-              links={links}
-              crest={stint?.team ?? { logoUrl: content.avatarUrl }}
-              ownedTeams={ownedTeams}
-              role={viewer.data?.role || ""}
-              authenticated={authenticated}
-              open={openTab}
-            />
-          )}
-          {tab === "teams" && <OrganizationTeams query={ownedTeams} />}
-          {tab === "history" && (
-            <section aria-label={individual ? text("Sự nghiệp", "Career") : text("Lịch sử", "History")}>
-              <HistoryRows items={history} links={links} about={pageReferenceKey(profile)} />
-            </section>
-          )}
-          {tab === "competitions" &&
-            (organization ? <CompetitionList profile={profile} /> : <ProfileCompetitionSummary profile={profile} />)}
-          {tab === "achievements" && (
-            <section aria-label={text("Thành tích", "Achievements")}>
-              <AchievementRows groups={achievements} />
-            </section>
-          )}
-          {tab === "overview" && <ProfileAside profile={profile} missing={missing} />}
-        </div>
-        {!compact && <ProfileAside profile={profile} missing={missing} column />}
+      <div className="pf-main">
+        {tab === "home" && (
+          <ProfileHome
+            profile={profile}
+            views={views}
+            competitionsPending={!!filter && competitions.isPending}
+            competitionCount={competitionCount}
+            achievements={achievements}
+            played={played}
+            history={history}
+            links={links}
+            crest={stint?.team ?? { logoUrl: content.avatarUrl }}
+            ownedTeams={ownedTeams}
+            open={openTab}
+          />
+        )}
+        {tab === "posts" && <ProfilePosts profile={profile} role={viewer.data?.role || ""} />}
+        {tab === "teams" && <OrganizationTeams query={ownedTeams} />}
+        {tab === "history" && (
+          <section aria-label={individual ? text("Sự nghiệp", "Career") : text("Lịch sử", "History")}>
+            <HistoryRows items={history} links={links} about={pageReferenceKey(profile)} />
+          </section>
+        )}
+        {tab === "competitions" &&
+          (organization ? <CompetitionList profile={profile} /> : <ProfileCompetitionSummary profile={profile} />)}
+        {tab === "achievements" && (
+          <section aria-label={text("Thành tích", "Achievements")}>
+            <AchievementRows groups={achievements} />
+          </section>
+        )}
       </div>
     </div>
   )
@@ -415,7 +447,7 @@ function Profile({ profile }: { profile: CommunityProfile }) {
 
 /**
  * What a reader comes to the page for, in the order they ask it: a broadcast that is on, the matches around now,
- * the squad or the latest of a career, the titles and the best of the record, then the page's posts.
+ * the squad or the latest of a career, then the titles and the best of the record. Posts have a tab of their own.
  */
 function ProfileHome({
   profile,
@@ -428,8 +460,6 @@ function ProfileHome({
   links,
   crest,
   ownedTeams,
-  role,
-  authenticated,
   open,
 }: {
   profile: CommunityProfile
@@ -445,8 +475,6 @@ function ProfileHome({
   crest: { logoUrl?: string | null; logoDarkUrl?: string | null }
   /** The teams an organization owns; an empty read for other pages. */
   ownedTeams: OrganizationTeamsQuery
-  role: PageRole | ""
-  authenticated: boolean
   open: (tab: ProfileTab) => void
 }) {
   const { text, languageTag } = useStreamLocale()
@@ -456,19 +484,6 @@ function ProfileHome({
   const layout = usePageLayout()
   // Competition cards take a row each on a compact layout, so fewer of them stand before the posts.
   const organized = views.slice(0, layout === "compact" ? 3 : 6)
-  const [onlyVideo, setOnlyVideo] = useState(false)
-  const posts = useQuery({
-    queryKey: communityKeys.pagePostCount(profile.id),
-    queryFn: () => communityApi.pagePostCount(profile.id),
-  })
-  const videos = useQuery({
-    queryKey: communityKeys.pagePostCount(profile.id, "VIDEO"),
-    queryFn: () => communityApi.pagePostCount(profile.id, "VIDEO"),
-  })
-  const postCount = posts.data?.totalElements
-  const hasVideos = !!videos.data?.totalElements
-  // Readers who are signed in can write on the page, so they get the feed even while it is empty.
-  const feed = authenticated || !!postCount
   const titles = organization ? [] : achievements.filter(isTitle)
   const others = organization ? [] : achievements.filter((group) => !isTitle(group))
   return (
@@ -537,33 +552,43 @@ function ProfileHome({
           {others.length > 0 && <AchievementRows groups={others.slice(0, PREVIEW)} />}
         </section>
       )}
-      {feed && (
-        <section className="pf-posts" aria-labelledby="profile-posts">
-          <div className="tn-heading">
-            <h2 id="profile-posts">{text("Bài viết", "Posts")}</h2>
-            {hasVideos && (
-              <div className="hub-pills" role="group" aria-label={text("Loại bài viết", "Post type")}>
-                <button type="button" aria-pressed={!onlyVideo} onClick={() => setOnlyVideo(false)}>
-                  {text("Tất cả", "All")}
-                </button>
-                <button type="button" aria-pressed={onlyVideo} onClick={() => setOnlyVideo(true)}>
-                  <StreamIcon name="play" size={14} />
-                  Video
-                </button>
-              </div>
-            )}
-          </div>
-          <CommunityFeed
-            key={onlyVideo ? "video" : "all"}
-            pageId={profile.id}
-            pageName={content.name}
-            role={role}
-            kind={onlyVideo ? "VIDEO" : undefined}
-            composer={!onlyVideo}
-          />
-        </section>
-      )}
     </>
+  )
+}
+
+/**
+ * The page's posts in a tab of their own, with all of them or only videos when it has some; its writers can post
+ * from the top of the list.
+ */
+function ProfilePosts({ profile, role }: { profile: CommunityProfile; role: PageRole | "" }) {
+  const { text } = useStreamLocale()
+  const [onlyVideo, setOnlyVideo] = useState(false)
+  const videos = useQuery({
+    queryKey: communityKeys.pagePostCount(profile.id, "VIDEO"),
+    queryFn: () => communityApi.pagePostCount(profile.id, "VIDEO"),
+  })
+  return (
+    <section className="pf-posts" aria-label={text("Bài viết", "Posts")}>
+      {!!videos.data?.totalElements && (
+        <div className="hub-pills" role="group" aria-label={text("Loại bài viết", "Post type")}>
+          <button type="button" aria-pressed={!onlyVideo} onClick={() => setOnlyVideo(false)}>
+            {text("Tất cả", "All")}
+          </button>
+          <button type="button" aria-pressed={onlyVideo} onClick={() => setOnlyVideo(true)}>
+            <StreamIcon name="play" size={14} />
+            Video
+          </button>
+        </div>
+      )}
+      <CommunityFeed
+        key={onlyVideo ? "video" : "all"}
+        pageId={profile.id}
+        pageName={profile.content!.name}
+        role={role}
+        kind={onlyVideo ? "VIDEO" : undefined}
+        composer={!onlyVideo}
+      />
+    </section>
   )
 }
 

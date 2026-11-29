@@ -2,6 +2,7 @@ package com.wikiaov.user.internal.web;
 
 import com.wikiaov.media.AvatarUploads;
 import com.wikiaov.platform.PageSlice;
+import com.wikiaov.user.internal.application.response.ProfileCards;
 import com.wikiaov.user.internal.application.response.UserProfile;
 import com.wikiaov.user.internal.web.UserController.AvatarRequest;
 import com.wikiaov.user.internal.web.request.ProfileRequest;
@@ -16,7 +17,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import java.util.UUID;
+import org.springframework.http.ResponseEntity;
 
 /** HTTP API documentation contract. Runtime mappings, binding and logic remain on the controller; validation is inherited from this interface. */
 @Tag(name = "user")
@@ -32,6 +35,13 @@ public interface UserApi {
     })
     UserProfile saveSelf(@Parameter(hidden = true) HttpServletRequest http,
             @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid ProfileRequest body);
+
+    @Operation(operationId = "userApi_cards", summary = "Read profile cards", description = "Reads the public cards of saved profiles by their public keys (ADR-042): introduction, avatar and cover, as Stream member pages draw them. At most 60 keys; keys without a saved profile are left out. Never cached, because avatar URLs expire after 15 minutes. Unrecognized query parameters are rejected.", responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "More than 60 keys, or a key that is not a UUID.")
+    })
+    ResponseEntity<ProfileCards> cards(@Parameter(hidden = true) HttpServletRequest http,
+            @Parameter(description = "Public profile keys, separated by commas.") List<UUID> keys);
 
     @Operation(operationId = "userApi_list", summary = "List - user", description = "List for user. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Unrecognized query parameters are rejected. Direct authorization checks: hasAuthority('user:read').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)

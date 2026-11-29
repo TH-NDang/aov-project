@@ -249,10 +249,11 @@ cho `title`. Đổi tên không bỏ `title`, xóa tên thì trận lại hiển
 Loại `CIRCUIT` mô tả hệ thống giải xuyên nhiều mùa, ví dụ Đấu Trường Danh Vọng; không tạo danh tính đội hay
 tuyển thủ. Hồ sơ có giới thiệu, ảnh, liên kết, lịch sử, nguồn và tab các mùa giải; không có đội hình hoặc thành tích
 thi đấu. Đây là trang thông tin biên tập, không phải danh tính cộng đồng. Quyền biên tập/công bố thuộc admin;
-không nhận đại diện, bàn giao, thành viên quản lý, lớp trình bày của đại diện, bài viết hoặc theo dõi.
-Public có Tổng quan, Các mùa giải và Lịch sử; vẫn xem nguồn và gửi đề xuất chỉnh sửa. Danh bạ vẫn tìm được
-hệ thống giải; gợi ý theo dõi, danh sách đang theo dõi/quản lý và bảng tin loại CIRCUIT.
-API chặn thao tác cộng đồng bằng 403 PAGE_ACTION_FORBIDDEN, kể cả gọi trực tiếp; bỏ theo dõi cũ vẫn được phép.
+không nhận đại diện, bàn giao, thành viên quản lý, lớp trình bày của đại diện hoặc bài viết. Từ 29/11/2026 hệ thống
+giải nhận theo dõi như page khác (chủ dự án đồng ý): nút Theo dõi ở đầu trang, số người theo dõi, có trong danh sách
+đang theo dõi của tài khoản và trang thành viên. Public có Tổng quan, Các mùa giải và Lịch sử; vẫn xem nguồn và gửi
+đề xuất chỉnh sửa. Danh bạ vẫn tìm được hệ thống giải; gợi ý theo dõi, danh sách quản lý và bảng tin loại CIRCUIT.
+API chặn các thao tác cộng đồng khác bằng 403 PAGE_ACTION_FORBIDDEN, kể cả gọi trực tiếp.
 Dữ liệu cộng đồng cũ được giữ, không tự xóa; không áp dụng lớp trình bày cũ lên nội dung hệ thống giải.
 Thuật ngữ giải thích (BO5, nhánh thắng/thua…) thuộc kho thuật ngữ, không tự tạo hồ sơ cộng đồng.
 
@@ -341,9 +342,9 @@ nhận đăng nhập bằng tài khoản của chính họ và nhận mã qua /m
 có owner, mã bàn giao không dùng được nữa.
 
 OWNER/EDITOR được viết thay page và sửa trình bày. OWNER/MODERATOR ẩn/khôi phục bài, ẩn bình luận.
-Người thường viết bằng danh tính cá nhân, theo dõi, bình luận, báo cáo. Không đổi danh tính tác giả khi
-sửa bài. Tác giả sửa bài cá nhân, người có quyền viết page sửa bài page. Bài đã kiểm duyệt không được
-tự xuất bản lại. Bản nháp cá nhân không hiển thị cho người khác. Thông báo nội bộ cho bài page mới,
+Bài trên page luôn là bài của page. Người thường theo dõi, bình luận, báo cáo, và đăng bài của chính mình (mục "Bài của
+thành viên"). Không đổi danh tính tác giả khi sửa bài. Người có quyền viết page sửa bài page. Bài đã kiểm duyệt không
+được tự xuất bản lại. Thông báo nội bộ cho bài page mới,
 bình luận, xử lý yêu cầu và thay đổi quyền; không gửi email. Quyền page không cấp quyền quản trị giải.
 
 Nội dung thông báo (18/11/2026): backend không lưu câu chữ của thông báo. Mỗi thông báo lưu `kind` và `parameters`;
@@ -1108,6 +1109,93 @@ diện.
 - Giới hạn: 30 bản dịch mới mỗi giờ cho một tài khoản hoặc địa chỉ, và ngân sách mỗi tháng (mặc định 5 USD). Hết ngân sách
   thì nút Dịch ẩn tới tháng sau.
 
+## Biểu cảm (28/11/2026)
+
+Thích một bài hoặc một bình luận là chọn một trong sáu biểu cảm: `LIKE` 👍 Thích, `LOVE` ❤️ Yêu thích, `HAHA` 😆 Haha,
+`WOW` 😮 Wow, `SAD` 😢 Buồn, `ANGRY` 😡 Phẫn nộ. Mỗi người giữ một biểu cảm cho mỗi bài hoặc bình luận; chọn biểu cảm
+khác thì thay cái cũ, bỏ thích thì xóa.
+
+- Bấm "Thích" là thả 👍, hoặc gỡ biểu cảm đang có. Trên máy tính, rê chuột lên nút một lúc thì hiện thanh sáu biểu cảm phía
+  trên nút. Trên điện thoại, nhấn giữ nút thì hiện thanh đó; chạm một biểu cảm để chọn, chạm ra ngoài để đóng. Bàn phím:
+  phím mũi tên lên mở thanh, mũi tên trái phải chuyển, Enter chọn, Esc đóng.
+- Nút hiện biểu cảm người xem đã chọn, bằng hình và chữ của nó. Cạnh số lượt là tối đa ba biểu cảm nhiều nhất của bài hoặc
+  bình luận.
+- `likes` vẫn là tổng số biểu cảm và `liked` là người xem đã thả biểu cảm nào chưa, nên ứng dụng cũ vẫn đọc được.
+
+## Bài của thành viên (29/11/2026)
+
+Bài của thành viên đứng riêng, không thuộc page nào: thành viên đăng ở bảng tin hoặc trang thành viên của mình, bài hiện ở
+trang thành viên và bảng tin chung, không hiện trong danh sách bài của page. Bài trên page chỉ là bài page viết với tư
+cách page; gửi `asPage` false vào đường dẫn bài của page trả 422.
+
+- Chỉ người viết sửa bài của mình. Bản nháp chỉ người viết thấy, ở trang thành viên của chính họ.
+- Bài thành viên không có người kiểm duyệt page. Báo cáo bài hoặc bình luận dưới bài đi vào hàng chờ của quản trị viên
+  (`pageId` null); quản trị viên xử lý kèm ẩn thì bài hoặc bình luận bị ẩn, người viết không đăng lại được.
+- Không bình luận với tư cách page dưới bài thành viên, không ghim bài thành viên.
+- Bảng tin "Đang theo dõi" chỉ gồm bài của page đang theo dõi; bài thành viên nằm ở bảng tin chung.
+- Bài của tuyển thủ: page PLAYER đăng bài thì thẻ page kèm `team` {id,code,name,logoUrl}, đội công khai có tuyển thủ trong
+  đội hình chính hoặc dự bị lúc đọc. Stream hiện logo đội cạnh tên tuyển thủ. Bài của đội là bài của page TEAM như mọi page.
+- Thẻ page trong bảng tin kèm `country` (khu vực page ghi, như trong hồ sơ). Đầu bài trên Stream: dòng trên là tên người
+  viết, sau tên là dấu xác minh, logo đội (với tuyển thủ) và cuối cùng là cờ khu vực (của page, hoặc khu vực thành viên
+  chọn); dòng dưới là thời gian đăng. Không ghi vai trò như "Tuyển thủ" hay "Thành viên cộng đồng".
+
+## Trang thành viên (28/11/2026)
+
+Tên và ảnh người viết bài hoặc bình luận trên Stream bấm được: bài và bình luận đăng thay mặt page mở page đó, của
+thành viên thì mở trang thành viên `/members/{id}`. Trang thành viên có tên, tháng bắt đầu hoạt động, số bài và số
+bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (không gồm bài đăng thay mặt page), mới nhất trước.
+
+- Mã thành viên do `community-service` cấp ở lần đầu tài khoản đăng bài hoặc bình luận với tư cách cá nhân. Mã là UUID
+  ngẫu nhiên, không suy ra được danh tính Keycloak. Tên là tên tài khoản dùng ở lần viết gần nhất, cùng nguồn với tên
+  người viết đã lưu trên bài và bình luận. Ảnh đại diện, lời giới thiệu và ảnh bìa thuộc module `user` của wiki-service
+  (ADR-008) và hiện qua thẻ hồ sơ công khai (ADR-042, mục dưới).
+- Trang công khai mặc định. Cài đặt tài khoản có công tắc "Ẩn trang thành viên của tôi": khi bật, trang trả 404, bài và
+  bình luận không mang mã thành viên nên tên không bấm được; tên vẫn hiện như cũ. Tắt công tắc thì trang hiện lại với
+  cùng mã.
+- Thích không tạo mã thành viên.
+- Theo dõi thành viên (29/11/2026): tài khoản đã đăng nhập theo dõi một thành viên như theo dõi page, không tự theo dõi
+  mình. Theo dõi thì người theo dõi cũng có mã thành viên, để danh sách người theo dõi gọi được tên họ. Đầu trang thành
+  viên có nút Theo dõi, số "Đang theo dõi" (thành viên và page họ theo dõi) và số "Người theo dõi"; bấm mỗi số mở danh
+  sách, mỗi dòng có nút theo dõi. Danh sách và số đếm bỏ qua thành viên đang ẩn trang. Bảng tin "Đang theo dõi" gồm bài
+  của page và thành viên đang theo dõi. Theo dõi thành viên không tạo thông báo.
+- Trang thành viên (29/11/2026) có ba mục: "Bài viết" (bài của chính thành viên), "Bình luận" (bình luận đang hiện của họ
+  dưới bài đã đăng, mới nhất trước, mỗi bình luận kèm một dòng về bài) và "Yêu thích" (bài đã đăng mà họ thả biểu cảm,
+  mới thả trước). Đầu trang có số bài, số bình luận và số lượt được thích (biểu cảm nhận được ở bài và bình luận của họ).
+  Mục Yêu thích công khai như các mục khác; ẩn trang thành viên thì ẩn cả ba.
+- Mỗi bài đã đăng có trang riêng `/posts/{id}` trên Stream, mở từ mục Bình luận, đọc được khi chưa đăng nhập.
+- Khu vực: thành viên chọn quốc gia của mình (mã ISO 3166 hai chữ, như `VN`, `TH`) trong Cài đặt, hoặc bỏ trống. Có khu
+  vực thì cờ hiện sau tên ở đầu bài và trong bình luận, và ở đầu trang thành viên kèm tên nước.
+  Trang đang ẩn thì khu vực cũng không hiện.
+- Thẻ hồ sơ (29/11/2026, ADR-042): trang thành viên đang hiện trả `profileKey`, bài và bình luận viết với tư cách cá nhân
+  trả `authorProfileKey`, mỗi dòng danh sách theo dõi trả `profileKey`. Khóa là UUID phiên bản 8 tính từ SHA-256 của khóa
+  tài khoản (issuer, xuống dòng, subject), cùng cách wiki-service tính, nên không lộ subject và không cần gọi wiki-service.
+  Stream đọc `GET /api/wiki/v1/profile-cards?keys=` để có lời giới thiệu, ảnh đại diện và ảnh bìa. Đầu trang thành viên
+  theo kiểu mạng cộng đồng game: ảnh bìa trải ngang (ảnh minh họa trang phục người đó chọn ở Tài khoản, không chọn thì nền
+  mặc định), ảnh đại diện tròn đè lên mép dưới ảnh bìa, tên kèm cờ, một dòng giới thiệu, nút Theo dõi và ⋯ bên phải, rồi
+  dải số liệu. Bài, bình luận và danh sách theo dõi hiện ảnh đại diện thay chữ cái đầu khi có. Trang ẩn thì không có khóa.
+
+## Theo dõi giải đấu, đội, tuyển thủ, nhân sự (29/11/2026)
+
+Page cộng đồng (tổ chức, hệ thống giải, page đã đăng của đội, tuyển thủ, nhân sự) và thành viên được theo dõi như trước.
+Giải đấu đã công bố, đội và tuyển thủ trong danh mục, và nhân sự (theo page của họ) chưa có page đã đăng cũng theo dõi
+được: tài khoản đã đăng nhập bấm Theo dõi trên trang giải, đội, tuyển thủ, nhân sự; theo dõi lại không đổi gì. Đầu trang
+đó có số người theo dõi. Tài khoản → Đang theo dõi liệt kê thêm những gì đang theo dõi theo cách này, mới nhất trước.
+Khi page của đội, tuyển thủ hoặc nhân sự được đăng, mọi người đang theo dõi chuyển thành người theo dõi page (không trùng
+nếu đã theo dõi page). Theo dõi giải hay đội chưa tạo bài trong bảng tin hay thông báo; thông báo trận đấu là việc sau.
+
+## Đầu trang của page trên Stream (29/11/2026)
+
+Trang tổ chức, hệ thống giải, đội, tuyển thủ và nhân sự (page cộng đồng lẫn trang lấy từ dữ liệu giải) dùng cùng kiểu đầu
+trang với trang thành viên: ảnh bìa (của page, không có thì nền theo màu logo), mạng xã hội ở góc dưới bên phải ảnh bìa,
+logo hoặc áo đấu đè lên mép dưới ảnh bìa, loại trang, tên với cờ khu vực ở cuối (rê chuột hiện tên nước), các dòng dưới tên (đội đang thi đấu, phong độ), nút Theo dõi
+và ⋯ ở bên phải, rồi dải số liệu. Trên điện thoại đầu trang trải hết chiều ngang, trang có thanh riêng (Trở lại, loại
+trang, ⋯) và Theo dõi là nút + nhỏ.
+
+Thẻ của page cộng đồng: Tổng quan; Bài viết chỉ khi page đã có chủ nhận và có bài đã đăng (người OWNER, EDITOR của page
+vẫn thấy thẻ này để đăng bài đầu); các thẻ hồ sơ như trước (Giải đấu hoặc Thi đấu, Đội tuyển, Thành tích, Sự nghiệp hoặc
+Lịch sử). Không có thẻ Giới thiệu hay cột tham khảo: lời giới thiệu nằm ngay dưới tên ở đầu trang như trang thành viên, dài
+thì gọn ba dòng với "Xem thêm"; nguồn mở từ ⋯ ("Nguồn thông tin"); hệ thống giải ghi tổ chức dùng chung kênh ngay dưới tên.
+
 ## Kiểm chứng dữ liệu giải (28/11/2026)
 
 Phần lớn dữ liệu giải được nhập hoặc do AI đọc từ nguồn, chưa được chủ dự án tự đối chiếu. Admin cho người có quyền
@@ -1284,6 +1372,32 @@ nhớ mẫu trong `content.formatTemplate`, không có khóa ngoại: bỏ mẫu
 V032 đặt `legs: 2` cho giai đoạn vòng tròn một lượt mà mọi cặp đội gặp nhau đúng hai lần, ở bản nháp (version + 1) và
 bản công bố; xem "Lượt đi và lượt về". Hàm tạm `pg_temp` chỉ sống trong phiên chạy migration.
 
+V033 phục vụ "Thích và trả lời bình luận": cột `community.comment.parent_id` (FK bình luận, null với bình luận gốc) kèm
+index một phần cho câu trả lời; bảng `community.comment_like` (id, comment_id FK bình luận, actor, created_at),
+unique(comment_id, actor). Thích dùng INSERT ... ON CONFLICT DO NOTHING như `post_like`. Bình luận cũ là bình luận gốc,
+không đổi dữ liệu.
+
+V034 phục vụ "Trang thành viên": bảng `community.member` (id, actor unique, name, hidden mặc định false, created_at).
+Điền một dòng cho mỗi tài khoản đã đăng bài hoặc bình luận không thay mặt page, `created_at` là lần viết đầu tiên và
+`name` là tên ở lần viết gần nhất. Viết bài hoặc bình luận cá nhân dùng INSERT ... ON CONFLICT (actor) DO UPDATE tên.
+
+V035 phục vụ "Biểu cảm": cột `reaction` varchar(16) NOT NULL mặc định `LIKE` cho `community.post_like` và
+`community.comment_like`, CHECK trong sáu giá trị. Lượt thích cũ thành 👍. Chọn biểu cảm dùng INSERT ... ON CONFLICT DO
+UPDATE reaction.
+
+V036 thêm `community.member.region` varchar(2), null khi chưa chọn, CHECK hai chữ hoa. Không đổi dữ liệu.
+
+V037 phục vụ "Bài của thành viên": `community.post.page_id` cho phép null, bài thành viên cũ bỏ page và bỏ ghim, CHECK
+bài có page khi và chỉ khi viết với tư cách page, index (actor, created_at DESC) cho bài thành viên;
+`community.report.page_id` cho phép null.
+
+V038 tạo `community.member_follow` (id, member_id FK thành viên, actor, created_at), unique(member_id, actor), index (actor,
+created_at DESC). Theo dõi dùng INSERT ... ON CONFLICT DO NOTHING.
+
+V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, entity_id, actor, created_at),
+unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
+`entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
+
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
@@ -1346,16 +1460,29 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /me/pages/{id}/invitations; /me/invitations/accept | {role} trả token; {token} nhận lời mời hoặc mã bàn giao |
 | POST /me/pages/{id}/members/{memberId}/revoke hoặc /transfer | Thu hồi / chuyển owner |
 | GET /pages/{id}/posts?kind=, /me/pages/{id}/posts, /me/pages/{id}/feed | Công khai (bài ghim đứng đầu) / quản lý / công khai cùng nháp của chính mình |
-| GET /posts?kind=&q=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai, mỗi mục {post,page}; `liked` luôn false |
-| GET /me/feed?following=&kind=&page=&size= | Bảng tin của người xem, cùng dạng {post,page}; `following=true` chỉ lấy page đang theo dõi |
+| GET /posts?kind=&q=&page=&size= | Bảng tin công khai: bài đã đăng của mọi page công khai và của thành viên, mỗi mục {post,page} (`page` null với bài thành viên); `liked` luôn false |
+| GET /me/feed?following=&kind=&page=&size= | Bảng tin của người xem, cùng dạng {post,page}; `following=true` chỉ lấy bài của page và thành viên đang theo dõi |
 | POST /me/pages/{id}/posts/{postId}/pin | {pinned}; ghim/bỏ ghim bài đã đăng với tư cách page |
 | PUT /me/pages/{id}/live; POST /me/pages/{id}/live/end | {url,title} bật hoặc cập nhật trực tiếp / tắt |
 | PUT /admin/pages/{id}/live; POST /admin/pages/{id}/live/end | Như trên cho người có tournament:write |
 | GET /live?page=&size= | Page công khai đang phát trực tiếp, mỗi mục là hồ sơ công khai có `live` |
 | GET /me/follows?page=&size=; GET /me/suggestions?page=&size= | Page đang theo dõi (theo tên) / gợi ý page để theo dõi |
-| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish} |
-| GET /posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai; {body,asPage} |
-| POST /me/posts/{id}/like | {liked}; trả {liked,likes}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị) |
+| POST /me/pages/{id}/posts; PUT /me/pages/{id}/posts/{postId} | Bài của page: {version?,kind?,title?,body,videoUrl?,imageUrls?,asPage,publish}; `asPage` phải là true |
+| POST /me/posts; PUT /me/posts/{id} | Bài của chính mình: {version?,kind?,title?,body,videoUrl?,imageUrls?,publish}; bài không có `pageId`. Chỉ người viết sửa |
+| POST /me/posts/{id}/reports | {commentId?,reason}; báo cáo bài thành viên hoặc bình luận dưới bài, vào hàng chờ quản trị |
+| GET /posts/{id}/comments; GET /me/posts/{id}/comments; POST /me/posts/{id}/comments | Bình luận công khai / cùng `liked` của người xem; {body,asPage,parentId?}. Mỗi bình luận có `parentId` (null với bình luận gốc), `likes` và `liked` (luôn false ở danh sách công khai). Trả lời chỉ một tầng: `parentId` là một bình luận gốc của cùng bài; trả lời vào một câu trả lời thì gửi `parentId` của bình luận gốc. Bình luận gốc bị ẩn thì các câu trả lời của nó cũng không hiện |
+| POST /me/comments/{id}/like | {liked,reaction?}; trả {liked,likes,reaction,reactions}. Mỗi người giữ một biểu cảm cho một bình luận; mỗi bình luận có `reaction` của người xem (null khi chưa thả hoặc ở danh sách công khai) và `reactions` (số theo từng biểu cảm, chỉ loại có lượt) |
+| GET /members/{id} | Trang thành viên {id,name,region,profileKey,activeSince,posts,comments,likesReceived,following,followers,followed}; 404 khi không có hoặc đang ẩn. Mọi bài và bình luận có `authorId`, `authorRegion` và `authorProfileKey`: mã, khu vực và khóa thẻ hồ sơ của thành viên khi viết với tư cách cá nhân và trang không ẩn, còn lại null |
+| GET /members/{id}/posts?page=&size=; GET /me/members/{id}/posts | Bài của chính thành viên, dạng {post,page} với `page` null; `liked` luôn false ở danh sách công khai. Thành viên xem trang của mình thì thấy cả bản nháp |
+| GET /members/{id}/comments?page=&size= | Bình luận của thành viên, mỗi mục {comment, post}; `post` là {id,title,body,authorName,pageId,pageName} |
+| GET /members/{id}/likes?page=&size=; GET /me/members/{id}/likes | Bài đã đăng mà thành viên thả biểu cảm, mới thả trước, dạng {post,page} |
+| GET /posts/{id}; GET /me/posts/{id} | Một bài đã đăng, dạng {post,page} (`page` null với bài thành viên); bản `/me` kèm `reaction` của người xem |
+| GET /me/members/{id}; POST /me/members/{id}/follow | Trang thành viên kèm `followed` của người xem; {following} trả {following,followers}. Tự theo dõi trả 422 |
+| GET /members/{id}/followers; GET /members/{id}/following/members; GET /members/{id}/following/pages | Người theo dõi, thành viên đang theo dõi (mỗi dòng {id,name,region,profileKey,followed}, mới nhất trước; bản `/me` của hai danh sách đầu có `followed` của người xem) và page đang theo dõi (hồ sơ công khai, theo tên) |
+| GET /follows/{kind}/{id}; GET /me/follows/{kind}/{id}; POST /me/follows/{kind}/{id} | Theo dõi thứ chưa có page: `kind` là `competitions`, `teams`, `players` hoặc `people`; `id` là giải đấu, đội hoặc tuyển thủ trong danh mục, hoặc page của nhân sự. Trả {following,followers}, `following` null ở bản công khai; POST {following}. Giải chưa công bố, đội hoặc tuyển thủ đã vào thùng rác, hay `kind` khác thì 404 `PAGE_NOT_FOUND` |
+| GET /me/follows/entities?page=&size= | Những gì tài khoản theo dõi không qua page, mới nhất trước: {kind,id,name,imageUrl,code,followedAt}; thứ không còn hiển thị có `name` null; `code` là page đã đăng của nhân sự |
+| GET /me/member; PUT /me/member | {id,hidden,region} của chính mình, `id` null khi chưa viết gì; PUT {hidden,region} đặt lại cả hai (`region` null là bỏ trống), tạo mã nếu chưa có. Mã khu vực không phải quốc gia ISO thì 422 |
+| POST /me/posts/{id}/like | {liked,reaction?}; `reaction` mặc định `LIKE`, gửi loại khác thì thay biểu cảm cũ; trả {liked,likes,reaction,reactions}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị), `reaction` của người xem và `reactions` như bình luận |
 | POST /me/pages/{id}/follow | {following} |
 | POST /me/pages/{id}/reports | {postId?,commentId?,reason}; không có postId là góp ý hồ sơ |
 | POST /me/pages/{id}/moderate | {postId,commentId?,hidden} |

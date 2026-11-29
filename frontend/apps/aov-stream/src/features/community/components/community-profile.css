@@ -37,23 +37,23 @@
   object-fit: contain;
 }
 .pf-holder {
-  --crest: 76px;
+  --crest: 56px;
   --crest-ground: var(--aov-stream-night);
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 16px;
-  margin-right: 12px;
+  gap: 14px;
+  margin-top: 8px;
 }
 .pf-holder > span:last-child {
   display: grid;
   min-width: 0;
-  color: rgb(255 255 255 / 80%);
+  color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
 }
 .pf-holder strong {
-  color: #fff;
+  color: var(--hub-text);
   font-size: 18px;
   font-weight: 700;
   line-height: 24px;
@@ -580,8 +580,6 @@
     order: 1;
     gap: 12px;
     margin: 4px 0 0;
-    padding-top: 12px;
-    border-top: 1px solid rgb(255 255 255 / 12%);
   }
   .pf-holder strong {
     font-size: 16px;

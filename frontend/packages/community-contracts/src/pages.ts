@@ -130,7 +130,8 @@ export type PageViewer = { role: PageRole | ""; following: boolean; version: num
 export type CommunityPost = {
   id: string
   version: number
-  pageId: string
+  /** The page the post speaks for; null for a member's own post, which belongs to no page. */
+  pageId: string | null
   authorName: string
   asPage: boolean
   body: string
@@ -152,7 +153,22 @@ export type CommunityPost = {
   imageUrls?: string[]
   /** Only page posts are pinned, one per page. */
   pinned?: boolean
+  /** The writer's member page; null for a post that speaks for the page or a writer who hides their page. */
+  authorId?: string | null
+  /** The reader's own reaction; null when they gave none, and always in the anonymous public list. */
+  reaction?: Reaction | null
+  /** How many of each reaction the post has; kinds nobody gave are left out. */
+  reactions?: ReactionCounts
+  /** The country the writer's member page shows (ISO 3166), null like `authorId`. */
+  authorRegion?: string | null
+  /** The key of the writer's profile card in wiki-service (ADR-042), null like `authorId`. */
+  authorProfileKey?: string | null
 }
+/** How a reader reacts to a post or a comment; each reader keeps one (spec 04, reactions). */
+export type Reaction = "LIKE" | "LOVE" | "HAHA" | "WOW" | "SAD" | "ANGRY"
+export type ReactionCounts = Partial<Record<Reaction, number>>
+/** The answer to giving or taking back a reaction. */
+export type Liking = { liked: boolean; likes: number; reaction?: Reaction | null; reactions?: ReactionCounts }
 export type PostKind = "TEXT" | "NEWS" | "VIDEO"
 export const postKindLabels: Record<PostKind, string> = { TEXT: "Bài viết", NEWS: "Tin tức", VIDEO: "Video" }
 /** The published page a feed post belongs to; the avatar follows the representative's presentation. */
@@ -163,9 +179,15 @@ export type PageCard = {
   name: string
   avatarUrl?: string | null
   represented: boolean
+  /** On a player's card: the team they play for now. */
+  team?: TeamBadge | null
+  /** The region the page names, as its editors wrote it: a code such as `VN`, or a country's name. */
+  country?: string | null
 }
-/** An item of the cross-page feed (`GET /posts`, `GET /me/feed`). */
-export type FeedPost = { post: CommunityPost; page: PageCard }
+/** A team as a player's posts show it, beside the player's name. */
+export type TeamBadge = { id: string; code: string; name: string; logoUrl?: string | null }
+/** An item of the cross-page feed (`GET /posts`, `GET /me/feed`); a member's own post has no page. */
+export type FeedPost = { post: CommunityPost; page: PageCard | null }
 export type CommunityComment = {
   id: string
   postId: string
@@ -174,7 +196,76 @@ export type CommunityComment = {
   body: string
   createdAt: string
   own: boolean
+  /** The comment this one answers; null or absent for a comment on the post itself. Replies are one level deep. */
+  parentId?: string | null
+  /** Absent in responses from services older than comment likes, which then offer no like. */
+  likes?: number
+  /** Always false in the anonymous public list. */
+  liked?: boolean
+  /** The writer's member page; null for a comment that speaks for the page or a writer who hides their page. */
+  authorId?: string | null
+  /** As on a post. */
+  reaction?: Reaction | null
+  reactions?: ReactionCounts
+  authorRegion?: string | null
+  authorProfileKey?: string | null
 }
+/** A member page: the name the account wrote under last, since when, and how much of its writing is on show. */
+export type CommunityMember = {
+  id: string
+  name: string
+  /** The country the member chose (ISO 3166), or null. */
+  region: string | null
+  /** The key of the account's profile card in wiki-service: introduction, avatar and cover (ADR-042). */
+  profileKey?: string
+  activeSince: string
+  posts: number
+  comments: number
+  /** Reactions the member's posts and comments received. */
+  likesReceived?: number
+  /** How many members and pages the member follows. */
+  following?: number
+  /** How many members follow the member. */
+  followers?: number
+  /** Whether the signed-in reader follows the member; null for a guest. */
+  followed?: boolean | null
+}
+/** A member in a list of follows; `followed` says whether the signed-in reader follows them, null for a guest. */
+export type MemberCard = {
+  id: string
+  name: string
+  region: string | null
+  /** As on a member page. */
+  profileKey?: string
+  followed?: boolean | null
+}
+/** What an account follows without a page, as its address names it (spec 04, follows). */
+export type FollowKind = "competitions" | "teams" | "players" | "people"
+/** Whether the signed-in reader follows a competition, team, player or person (null for a guest), and how many do. */
+export type FollowState = { following: boolean | null; followers: number }
+/** One of the reader's follows without a page; `name` is null once it is no longer on show. */
+export type FollowedEntity = {
+  kind: FollowKind
+  id: string
+  name: string | null
+  imageUrl: string | null
+  /** The published page of a person, which their row opens. */
+  code: string | null
+  followedAt: string
+}
+/** A post as a line about it: its words, who wrote it, and the page it speaks for if any. */
+export type PostBrief = {
+  id: string
+  title?: string | null
+  body: string
+  authorName: string
+  pageId?: string | null
+  pageName?: string | null
+}
+/** A comment a member wrote, with the post it is under. */
+export type MemberComment = { comment: CommunityComment; post: PostBrief }
+/** The reader's own member page; `id` is null until they write as themselves or choose whether to hide it. */
+export type MemberSettings = { id: string | null; hidden: boolean; region: string | null }
 /** What a notification tells its reader; the app words it in the reader's language. See spec 04, notifications. */
 export type NotificationKind =
   | "PAGE_POST_PUBLISHED"
@@ -200,7 +291,8 @@ export type CommunityNotification = {
 }
 export type CommunityReport = {
   id: string
-  pageId: string
+  /** Null for a report on a member's own post, which belongs to no page. */
+  pageId: string | null
   postId?: string
   commentId?: string
   reason: string

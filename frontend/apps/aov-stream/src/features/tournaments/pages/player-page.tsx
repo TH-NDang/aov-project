@@ -8,11 +8,12 @@ import { GoLink } from "../../../components/go-link"
 import { Jersey } from "../../../components/jersey"
 import { useSections } from "../../../components/place-trail"
 import { PageHead } from "../../../components/page-head"
-import { RegionMark } from "../../../components/region-mark"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageBar } from "../../../components/page-bar"
+import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TitleShelf } from "../../../components/title-shelf"
 import { communityApi } from "../../../lib/community-api"
@@ -44,7 +45,7 @@ export function PlayerPage() {
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
-    <StreamShell>
+    <StreamShell bar={<PageBar title={text("Tuyển thủ", "Player")} />}>
       <StreamHead
         title={
           profile
@@ -99,6 +100,8 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const layout = usePageLayout()
   const [open, setOpen] = useState(false)
   const { player, lane, seasons, titles, mvps, awards } = profile
+  const { id = "" } = useParams()
+  const followers = useEntityFollow("players", id)
   const region = regionName(player.country, languageTag)
   const stints = playerStints(seasons)
   const now = stints[0]
@@ -108,6 +111,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
     { value: seasons.length, label: text("giải đã tham gia", "tournaments played") },
     { value: mvps, label: text("MVP trận", "match MVPs") },
     { value: awards, label: text("giải cá nhân", "awards") },
+    { value: followers.data?.followers ?? 0, label: text("người theo dõi", "followers") },
   ].flatMap(({ value, ...figure }) => (value ? [{ ...figure, value: value.toLocaleString(languageTag) }] : []))
   return (
     <>
@@ -121,20 +125,11 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
             lane={lane}
             logoUrl={now?.team.logoUrl}
             logoDarkUrl={now?.team.logoDarkUrl}
-            size={layout === "compact" ? 84 : 148}
+            size={layout === "compact" ? 76 : 104}
           />
         }
-        kicker={
-          <>
-            {lane && text(LANE_NAMES[lane][0], LANE_NAMES[lane][1])}
-            {region && (
-              <>
-                {lane && " · "}
-                <RegionMark code={player.country} size={18} /> {region}
-              </>
-            )}
-          </>
-        }
+        kicker={lane ? text(LANE_NAMES[lane][0], LANE_NAMES[lane][1]) : text("Tuyển thủ", "Player")}
+        region={region && player.country ? { code: player.country, name: region } : null}
         name={player.nickname}
         title={player.nickname}
         smallMark={
@@ -162,6 +157,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           )
         }
         figures={figures}
+        actions={<EntityFollowButton kind="players" id={id} name={player.nickname} />}
       />
       <ShelfPart titles={seasons.filter(isTitleSeason)}>
         {(shelf) => (

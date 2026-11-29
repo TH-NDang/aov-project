@@ -1,18 +1,12 @@
-import { useState, type ReactNode } from "react"
-import { Link } from "react-router"
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { CommunityPost, PageCard, PageRole, PostTranslation } from "@aov/community-contracts"
-import { profileKindLabels } from "@aov/community-contracts"
+import type { CommunityPost, PageCard, PageRole, PostTranslation, Reaction } from "@aov/community-contracts"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
-import { LocalTime } from "@aov/ui/components/local-time"
-import { formatInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
-import { OfficialName } from "../../../components/official-name"
-import { PageMark } from "../../../components/page-mark"
 import { ReferenceText } from "../../../components/reference-text"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -20,67 +14,80 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { refreshPostLists } from "../../../lib/community-keys"
 import { focusesFoldedLink } from "../../../lib/folded-text"
-import { useCommunitySession } from "../../../lib/stream-auth"
-import { useFollowPage } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
-import { profileKindEnglish, timeAgo, TimeAgo } from "../../../components/community-ui"
-import { foldsBody, postForm } from "../model/post-form"
+import { postForm } from "../model/post-form"
 import { replacesWords } from "../model/post-translation"
+import { reactionLabels, reactionState, withReaction, type ReactionState } from "../model/reactions"
+import { ReactionLabel, ReactionPicker, ReactionSummary } from "./reaction-picker"
 import { PostImages, PostVideo } from "./post-media"
-import { AuthorMark, PostComments } from "./post-comments"
-import { PostEditForm, PostReportForm } from "./post-forms"
+import { PostCommentsSheet } from "./post-comments-sheet"
+import { CommentBox, PostComments, type ReplyTarget, type SentComment } from "./post-comments"
+import { PostHead } from "./post-head"
+import { PostDetail } from "./post-detail"
+import { PostDraftActions, PostEditForm, PostReportForm } from "./post-forms"
 import { PostImageNotes, PostTranslationBar, usePostTranslationState } from "./post-translation"
 import "./community-post.css"
 
 /**
- * One post with its likes, comments and actions, laid out by what it carries (`postForm`). Its margin says who posted
- * it; in the `journal` of the page itself it keeps the day instead, which `opensDay` names once. `page` is the page the
- * post is on, missing while a journal still reads it. `following` is null for signed-out viewers, who see no follow
- * buttons; their likes, comments and reports open the sign-in prompt instead.
+ * One post with its likes, comments and actions, read from the top: who wrote it and when, the headline, the words, then
+ * the video or pictures. What it carries decides the rest of its look (`postForm`). `page` is the page the post is on,
+ * missing while the list still reads it; `onPage` says the list is that page's own. `following` is null for
+ * signed-out viewers, who see no follow buttons; their likes, comments and reports open the sign-in prompt instead.
+ * On a phone a list passes `opens`: a tap on the words, the pictures or the comments opens the post on its own page,
+ * where it is drawn with `detail`, the way back, and its menu moves from the head to the page's bar.
  */
+/** What in a post does something of its own when tapped, so a tap there does not open the post. */
+const INTERACTIVE = "a, button, input, textarea, select, label, iframe, [role='button'], [role='menuitem']"
+
 export function PostCard({
   post,
   role,
   page,
-  journal = false,
-  opensDay = true,
+  onPage = false,
   following = null,
+  opens,
+  detail,
 }: {
   post: CommunityPost
   role: PageRole | ""
-  page?: PageCard
-  journal?: boolean
-  opensDay?: boolean
+  page?: PageCard | null
+  onPage?: boolean
   following?: Set<string> | null
+  opens?: () => void
+  detail?: () => void
 }) {
-  const session = useCommunitySession()
   const signedIn = useSignedInAction()
   const client = useQueryClient()
   const { text, languageTag } = useStreamLocale()
   const translation = usePostTranslationState(post)
-  const [expanded, setExpanded] = useState(false)
+  const [commenting, setCommenting] = useState(false)
+  // On the post's own page: the comment that just went out, to bring into view, the reply being written, and the box at
+  // the foot, which the list and the box share.
+  const [sent, setSent] = useState<SentComment | null>(null)
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null)
+  const box = useRef<HTMLDivElement>(null)
   const [editing, setEditing] = useState(false)
   // The report being written; the counter starts a fresh form each time a report is asked for.
   const [reporting, setReporting] = useState<{ commentId?: string; at: number } | null>(null)
-  // A like shown before the feed refetches; a newer `post` from the server replaces it.
-  const [liking, setLiking] = useState<{ source: CommunityPost; liked: boolean; likes: number } | null>(null)
-  const shown = liking?.source === post ? liking : post
+  // A reaction shown before the feed refetches; a newer `post` from the server replaces it.
+  const [liking, setLiking] = useState<({ source: CommunityPost } & ReactionState) | null>(null)
+  const shown = liking?.source === post ? liking : reactionState(post)
   const like = useMutation({
-    mutationFn: (liked: boolean) => communityApi.likePost(post.id, liked),
-    onMutate: (liked) => {
+    mutationFn: (next: Reaction | null) => communityApi.reactToPost(post.id, next),
+    onMutate: (next) => {
       const previous = liking
-      setLiking({ source: post, liked, likes: Math.max(0, shown.likes + (liked ? 1 : -1)) })
+      setLiking({ source: post, ...withReaction(shown, next) })
       return previous
     },
-    onSuccess: (result) => setLiking({ source: post, ...result }),
-    onError: (_error, _liked, previous) => setLiking(previous ?? null),
+    onSuccess: (result) => setLiking({ source: post, ...reactionState(result) }),
+    onError: (_error, _next, previous) => setLiking(previous ?? null),
   })
   const hide = useMutation({
-    mutationFn: () => communityApi.moderate(post.pageId, { postId: post.id, hidden: post.status !== "HIDDEN" }),
+    mutationFn: () => communityApi.moderate(post.pageId!, { postId: post.id, hidden: post.status !== "HIDDEN" }),
     onSuccess: () => refreshPostLists(client),
   })
   const pin = useMutation({
-    mutationFn: () => communityApi.pin(post.pageId, post.id, !post.pinned),
+    mutationFn: () => communityApi.pin(post.pageId!, post.id, !post.pinned),
     onSuccess: () => refreshPostLists(client),
   })
   const canEdit = post.status !== "HIDDEN" && (post.own || (post.asPage && ["OWNER", "EDITOR"].includes(role)))
@@ -97,114 +104,136 @@ export function PostCard({
       () => setReporting({ commentId, at: Date.now() }),
     )
   const error = pin.error || hide.error || like.error
-  return (
-    <article className="ps-post" data-form={form} ref={translation.watch}>
-      <header className="ps-margin">
-        {page && !journal ? (
-          <PostAuthor post={post} page={page} following={following} />
-        ) : (
-          <PostDay value={post.createdAt} opens={opensDay} />
+  const menu = (published || canEdit || canModerate) && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="ps-action ps-more" aria-label={text("Thao tác với bài viết", "Post actions")}>
+          <StreamIcon name="more" size={20} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="hub-popover hub-post-menu"
+        drawerTitle={text("Tùy chọn bài viết", "Post options")}
+      >
+        {canEdit && (
+          <DropdownMenuItem className="hub-menu-item" onSelect={() => setEditing(true)}>
+            <StreamIcon name="edit" size={16} />
+            {text("Chỉnh sửa", "Edit")}
+          </DropdownMenuItem>
         )}
-        {post.pinned && (
-          <span className="ps-pinned">
-            <StreamIcon name="pin" size={14} />
-            {text("Đã ghim", "Pinned")}
-          </span>
+        {canPin && (
+          <DropdownMenuItem className="hub-menu-item" disabled={pin.isPending} onSelect={() => pin.mutate()}>
+            <StreamIcon name="pin" size={16} />
+            {post.pinned ? text("Bỏ ghim", "Unpin") : text("Ghim lên đầu trang", "Pin to the top of the page")}
+          </DropdownMenuItem>
         )}
-      </header>
+        {translation.offer && !translation.shown && !translation.loading && (
+          <DropdownMenuItem className="hub-menu-item" onSelect={translation.translate}>
+            <StreamIcon name="globe" size={16} />
+            {translation.offer === "images"
+              ? text("Dịch chữ trong ảnh", "Translate image text")
+              : text("Dịch bài viết", "Translate post")}
+          </DropdownMenuItem>
+        )}
+        {published && (
+          <DropdownMenuItem className="hub-menu-item" onSelect={() => startReport()}>
+            <StreamIcon name="flag" size={16} />
+            {text("Báo cáo bài viết", "Report post")}
+          </DropdownMenuItem>
+        )}
+        {canModerate && (
+          <DropdownMenuItem className="hub-menu-item" disabled={hide.isPending} onSelect={() => hide.mutate()}>
+            <StreamIcon name={post.status === "HIDDEN" ? "eye" : "eyeOff"} size={16} />
+            {post.status === "HIDDEN"
+              ? text("Khôi phục hiển thị", "Restore visibility")
+              : text("Ẩn bài viết", "Hide post")}
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+  const card = (
+    <article
+      className="ps-post"
+      data-form={form}
+      data-detail={detail ? "" : undefined}
+      data-opens={opens ? "" : undefined}
+      ref={translation.watch}
+      // On a phone a tap anywhere in the post opens its page, except on what does something of its own. A sheet or
+      // menu the post opened is drawn elsewhere in the page; its taps reach here through React and are left alone.
+      onClick={
+        opens &&
+        ((event) => {
+          const target = event.target as Element
+          if (event.currentTarget.contains(target) && !target.closest(INTERACTIVE)) opens()
+        })
+      }
+    >
+      <PostHead
+        post={post}
+        page={page}
+        onPage={onPage}
+        following={following}
+        menu={!opens && !detail && menu}
+        detail={!!detail}
+      />
       <div className="ps-main">
         {!published && (
           <span className="cp-badge" data-status={post.status}>
             {post.status === "HIDDEN" ? text("Đã ẩn", "Hidden") : text("Bản nháp", "Draft")}
           </span>
         )}
-        {!post.asPage && <PostMember name={post.authorName} />}
-        <PostContent post={post} page={page} translation={editing ? null : translation.shown} />
-        {!editing && <PostTranslationBar state={translation} post={post} />}
+        <PostContent
+          post={post}
+          page={page}
+          translation={editing ? null : translation.shown}
+          bar={!editing && <PostTranslationBar state={translation} post={post} />}
+          opens={opens}
+          whole={!!detail}
+        />
         {editing && <PostEditForm post={post} onClose={() => setEditing(false)} />}
-        <div className="ps-actions">
-          {published && (
-            <button
-              className="ps-action ps-like"
-              aria-pressed={session.status === "authenticated" ? shown.liked : undefined}
-              aria-label={text(
-                `${shown.liked ? "Bỏ thích" : "Thích"} · ${shown.likes.toLocaleString(languageTag)} lượt thích`,
-                `${shown.liked ? "Unlike" : "Like"} · ${shown.likes.toLocaleString(languageTag)} ${shown.likes === 1 ? "like" : "likes"}`,
-              )}
-              disabled={like.isPending}
-              onClick={() =>
-                signedIn(text("Đăng nhập để thích bài viết này.", "Sign in to like this post."), () =>
-                  like.mutate(!shown.liked),
-                )
-              }
-            >
-              <StreamIcon name="heart" size={20} />
-              {shown.likes > 0 && <span>{shown.likes.toLocaleString(languageTag)}</span>}
-            </button>
-          )}
-          <button
-            className="ps-action"
-            aria-expanded={expanded}
-            aria-label={text(
-              `Bình luận · ${post.comments.toLocaleString(languageTag)}`,
-              `${post.comments.toLocaleString(languageTag)} ${post.comments === 1 ? "comment" : "comments"}`,
-            )}
-            disabled={!published}
-            onClick={() => setExpanded(!expanded)}
-          >
-            <StreamIcon name="message" size={20} />
-            {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
-          </button>
-          {(published || canEdit || canModerate) && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="ps-action ps-more" aria-label={text("Thao tác với bài viết", "Post actions")}>
-                  <StreamIcon name="more" size={20} />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
+        {!editing && post.status === "DRAFT" && canEdit && (
+          <PostDraftActions post={post} onEdit={() => setEditing(true)} />
+        )}
+        {post.status !== "DRAFT" && (
+          <div className="ps-actions">
+            {published && <ReactionSummary state={shown} className="ps-reactions" />}
+            {published && (
+              <ReactionPicker
+                current={shown.reaction}
                 align="end"
-                className="hub-popover hub-post-menu"
-                drawerTitle={text("Tùy chọn bài viết", "Post options")}
+                className="ps-action ps-like"
+                label={
+                  shown.reaction
+                    ? text(
+                        `Đã bày tỏ: ${reactionLabels[shown.reaction][0]}. Bấm để bỏ, giữ để đổi`,
+                        `Reacted: ${reactionLabels[shown.reaction][1]}. Press to take back, hold to change`,
+                      )
+                    : text("Thích. Giữ để chọn biểu cảm khác", "Like. Hold for other reactions")
+                }
+                disabled={like.isPending}
+                guard={(run) => signedIn(text("Đăng nhập để bày tỏ cảm xúc.", "Sign in to react."), run)}
+                onReact={(next) => like.mutate(next)}
               >
-                {canEdit && (
-                  <DropdownMenuItem className="hub-menu-item" onSelect={() => setEditing(true)}>
-                    <StreamIcon name="edit" size={16} />
-                    {text("Chỉnh sửa", "Edit")}
-                  </DropdownMenuItem>
-                )}
-                {canPin && (
-                  <DropdownMenuItem className="hub-menu-item" disabled={pin.isPending} onSelect={() => pin.mutate()}>
-                    <StreamIcon name="pin" size={16} />
-                    {post.pinned ? text("Bỏ ghim", "Unpin") : text("Ghim lên đầu trang", "Pin to the top of the page")}
-                  </DropdownMenuItem>
-                )}
-                {translation.offer && !translation.shown && !translation.loading && (
-                  <DropdownMenuItem className="hub-menu-item" onSelect={translation.translate}>
-                    <StreamIcon name="globe" size={16} />
-                    {translation.offer === "images"
-                      ? text("Dịch chữ trong ảnh", "Translate image text")
-                      : text("Dịch bài viết", "Translate post")}
-                  </DropdownMenuItem>
-                )}
-                {published && (
-                  <DropdownMenuItem className="hub-menu-item" onSelect={() => startReport()}>
-                    <StreamIcon name="flag" size={16} />
-                    {text("Báo cáo bài viết", "Report post")}
-                  </DropdownMenuItem>
-                )}
-                {canModerate && (
-                  <DropdownMenuItem className="hub-menu-item" disabled={hide.isPending} onSelect={() => hide.mutate()}>
-                    <StreamIcon name={post.status === "HIDDEN" ? "eye" : "eyeOff"} size={16} />
-                    {post.status === "HIDDEN"
-                      ? text("Khôi phục hiển thị", "Restore visibility")
-                      : text("Ẩn bài viết", "Hide post")}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
+                <ReactionLabel current={shown.reaction} icon={<StreamIcon name="thumb" size={20} />} />
+              </ReactionPicker>
+            )}
+            <button
+              className="ps-action"
+              aria-haspopup="dialog"
+              aria-label={text(
+                `Bình luận · ${post.comments.toLocaleString(languageTag)}`,
+                `${post.comments.toLocaleString(languageTag)} ${post.comments === 1 ? "comment" : "comments"}`,
+              )}
+              disabled={!published}
+              onClick={() => (detail ? box.current?.querySelector("textarea")?.focus() : setCommenting(true))}
+            >
+              <StreamIcon name="message" size={20} />
+              {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
+            </button>
+          </div>
+        )}
         {error && (
           <p className="cp-error" role="alert">
             {error.message}
@@ -218,24 +247,83 @@ export function PostCard({
             onClose={() => setReporting(null)}
           />
         )}
-        {expanded && <PostComments post={post} page={page} role={role} onReport={startReport} />}
+        {detail && (
+          <>
+            <h2 className="ps-detail-heading">
+              {text("Bình luận", "Comments")}
+              {post.comments > 0 && <span>{post.comments.toLocaleString(languageTag)}</span>}
+            </h2>
+            <PostComments
+              post={post}
+              page={page}
+              role={role}
+              onReport={startReport}
+              box={false}
+              reveal={sent}
+              replyTo={replyTo}
+              onReply={setReplyTo}
+            />
+          </>
+        )}
+        <PostCommentsSheet
+          open={commenting}
+          onOpenChange={setCommenting}
+          post={post}
+          page={page}
+          role={role}
+          onReport={(commentId) => {
+            setCommenting(false)
+            startReport(commentId)
+          }}
+        />
       </div>
     </article>
+  )
+  return detail ? (
+    <PostDetail
+      menu={menu}
+      back={detail}
+      footer={
+        <div ref={box}>
+          <CommentBox
+            post={post}
+            role={role}
+            replyTo={replyTo}
+            onCancelReply={() => setReplyTo(null)}
+            onSent={(id) => {
+              setReplyTo(null)
+              setSent({ id, at: Date.now() })
+            }}
+          />
+        </div>
+      }
+    >
+      {card}
+    </PostDetail>
+  ) : (
+    card
   )
 }
 
 /**
- * What the post says, in the order its form gives it: pictures first, words after. News stands on the page's stage.
- * A `translation` replaces the words and adds what the pictures say.
+ * What the post says: the headline and the words, the line about their translation (`bar`), then the video or the
+ * pictures. News stands on the page's stage, its picture at the foot. A `translation` replaces the words and adds what
+ * the pictures say under them. `opens` and `whole` are the post's way to its own page and that page (PostCard).
  */
 function PostContent({
   post,
   page,
   translation,
+  bar,
+  opens,
+  whole,
 }: {
   post: CommunityPost
-  page?: PageCard
+  page?: PageCard | null
   translation: PostTranslation | null
+  bar: ReactNode
+  opens?: () => void
+  whole: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const news = postForm(post) === "news"
@@ -244,11 +332,6 @@ function PostContent({
   const shownTitle = replaced ? (replaced.title ?? post.title) : post.title
   const shownBody = replaced ? replaced.body : post.body
   const images = post.imageUrls || []
-  const title = shownTitle && (
-    <h3 className="ps-title" lang={lang}>
-      {shownTitle}
-    </h3>
-  )
   const media = (
     <>
       {post.videoUrl && (
@@ -257,132 +340,110 @@ function PostContent({
           title={post.title || text(`Video của ${post.authorName}`, `Video by ${post.authorName}`)}
         />
       )}
-      <PostImages urls={images} alt={post.title || post.authorName} />
+      <PostImages urls={images} alt={post.title || post.authorName} all={whole} onOpen={opens} />
       {translation && <PostImageNotes translation={translation} count={Math.min(images.length, 4)} />}
     </>
   )
-  const words = shownBody && <PostBody body={shownBody} lang={lang} />
+  const words = (shownTitle || shownBody) && (
+    <PostWords title={shownTitle} body={shownBody} lang={lang} whole={whole} onOpen={opens} />
+  )
   if (news)
     return (
-      <Stage tint={page?.name ?? post.authorName} lights={[{ src: page?.avatarUrl, at: "left" }]} className="ps-news">
-        {media}
-        <div className="ps-news-words">
-          {title}
-          {words}
-        </div>
-      </Stage>
+      <>
+        <Stage tint={page?.name ?? post.authorName} lights={[{ src: page?.avatarUrl, at: "left" }]} className="ps-news">
+          <div className="ps-news-words">{words}</div>
+          {media}
+        </Stage>
+        {bar}
+      </>
     )
   return (
     <>
-      {media}
-      {title}
       {words}
+      {bar}
+      {media}
     </>
-  )
-}
-
-/** The words of a post. Long ones fold, and open for a keyboard that reaches a link inside. */
-function PostBody({ body, lang }: { body: string; lang?: string }) {
-  const { text } = useStreamLocale()
-  const [unfolded, setUnfolded] = useState(false)
-  const long = foldsBody(body)
-  return (
-    <>
-      <p
-        className="cp-prose ps-body"
-        lang={lang}
-        data-folded={(long && !unfolded) || undefined}
-        onFocus={(event) => {
-          if (long && focusesFoldedLink(event)) setUnfolded(true)
-        }}
-      >
-        <ReferenceText text={body} />
-      </p>
-      {long && (
-        <button className="cp-text-button ps-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
-          {unfolded ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")}
-        </button>
-      )}
-    </>
-  )
-}
-
-/** The page a post is on, when it was posted, and the way to follow that page. */
-function PostAuthor({ post, page, following }: { post: CommunityPost; page: PageCard; following: Set<string> | null }) {
-  const { text } = useStreamLocale()
-  const follow = useFollowPage()
-  return (
-    <div className="ps-author">
-      <Link to={`/pages/${page.code}`} className="ps-author-mark" aria-label={page.name}>
-        <PageMark kind={page.kind} name={page.name} url={page.avatarUrl} size={48} />
-      </Link>
-      <div className="ps-author-text">
-        <strong>
-          <Link to={`/pages/${page.code}`}>
-            <OfficialName name={page.name} official={page.represented} />
-          </Link>
-        </strong>
-        <span>
-          <span className="ps-author-kind">{text(profileKindLabels[page.kind], profileKindEnglish[page.kind])}</span>
-          <TimeAgo value={post.createdAt} />
-        </span>
-      </div>
-      {following && !following.has(page.id) && (
-        <button
-          className="cp-follow-chip"
-          disabled={follow.isPending}
-          onClick={() => follow.mutate({ pageId: page.id, following: true })}
-          aria-label={text(`Theo dõi ${page.name}`, `Follow ${page.name}`)}
-        >
-          <StreamIcon name="plus" size={14} />
-          {text("Theo dõi", "Follow")}
-        </button>
-      )}
-    </div>
   )
 }
 
 /**
- * The day a page posted something, as a wall calendar shows it, and the hour. The posts after the first of a day keep
- * the hour only.
+ * The headline and the words of a post, two lines of each until the reader asks for the rest, by "Show more" or a tap
+ * on them; "Show more" shows only when either runs past its two lines. The words also open for a keyboard that reaches
+ * a hidden link. `onOpen` takes the reader to the post's own page instead; there the words are `whole`.
  */
-function PostDay({ value, opens }: { value: string; opens: boolean }) {
-  const { text, languageTag } = useStreamLocale()
-  const zone = useUserTimeZone()
-  const part = (options: Intl.DateTimeFormatOptions) => formatInZone(value, zone, options, languageTag)
-  const recent = Date.now() - Date.parse(value) < 86_400_000
+function PostWords({
+  title,
+  body,
+  lang,
+  whole,
+  onOpen,
+}: {
+  title?: string | null
+  body: string
+  lang?: string
+  whole: boolean
+  onOpen?: () => void
+}) {
+  const { text } = useStreamLocale()
+  const [unfolded, setOpen] = useState(false)
+  const open = whole || unfolded
+  const [overflows, setOverflows] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const words = useRef<HTMLParagraphElement>(null)
+  // Measured where they are drawn: how much fits in two lines depends on the width and the font.
+  useLayoutEffect(() => {
+    const shown = [heading.current, words.current].flatMap((element) => (element ? [element as HTMLElement] : []))
+    if (open || !shown.length || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() =>
+      setOverflows(shown.some((element) => element.scrollHeight > element.clientHeight + 1)),
+    )
+    shown.forEach((element) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [title, body, open])
+  // Folded words open in place with a tap; on a phone the post itself takes the tap and opens its page.
+  const opens = !whole && !onOpen && !open && overflows
+  // A tap on the folded words opens them, as "Show more" does; a name inside still opens its own page.
+  const tap = (event: MouseEvent) => {
+    if (opens && !(event.target as Element).closest("a, button")) (onOpen ?? (() => setOpen(true)))()
+  }
   return (
-    <div className="ps-day" data-same={!opens || undefined}>
-      {opens && (
-        <p>
-          <b>{part({ day: "numeric" })}</b>
-          <span>
-            {text(`Tháng ${part({ month: "numeric" })}`, part({ month: "long" }))}
-            <small>{part({ year: "numeric" })}</small>
-          </span>
+    <>
+      {title && (
+        <h3
+          ref={heading}
+          className="ps-title"
+          lang={lang}
+          data-folded={!open || undefined}
+          data-opens={opens || undefined}
+          onClick={tap}
+        >
+          {title}
+        </h3>
+      )}
+      {body && (
+        <p
+          ref={words}
+          className="cp-prose ps-body"
+          lang={lang}
+          data-folded={!open || undefined}
+          data-opens={opens || undefined}
+          onFocus={(event) => {
+            if (focusesFoldedLink(event)) setOpen(true)
+          }}
+          onClick={tap}
+        >
+          <ReferenceText text={body} />
         </p>
       )}
-      <LocalTime
-        value={value}
-        locale={languageTag}
-        label={(shown): ReactNode =>
-          recent
-            ? timeAgo(value, Date.now(), shown, languageTag)
-            : formatInZone(value, shown, { hour: "2-digit", minute: "2-digit" }, languageTag)
-        }
-      />
-    </div>
-  )
-}
-
-/** A member who wrote on the page as themselves. */
-function PostMember({ name }: { name: string }) {
-  const { text } = useStreamLocale()
-  return (
-    <p className="ps-member">
-      <AuthorMark name={name} small />
-      <strong>{name}</strong>
-      <span>{text("Thành viên cộng đồng", "Community member")}</span>
-    </p>
+      {!whole && (overflows || open) && (
+        <button
+          className="cp-text-button ps-fold"
+          aria-expanded={open}
+          onClick={() => (onOpen && !open ? onOpen() : setOpen(!open))}
+        >
+          {open ? text("Thu gọn", "Show less") : text("Xem thêm", "Show more")}
+        </button>
+      )}
+    </>
   )
 }

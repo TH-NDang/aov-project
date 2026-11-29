@@ -19,6 +19,7 @@ import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.application.PageBroadcasts;
 import com.wikiaov.community.community.internal.social.application.PageCommunity;
 import com.wikiaov.community.community.internal.social.application.PageNotifications;
+import com.wikiaov.community.community.internal.social.application.PostComments;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.CommunityActor;
 import com.wikiaov.community.platform.PageSlice;
@@ -41,16 +42,18 @@ public class PageController implements PageApi {
     private final PageProfiles profiles;
     private final PageMemberships memberships;
     private final PageCommunity social;
+    private final PostComments comments;
     private final PageNotifications notifications;
     private final PageBroadcasts broadcasts;
     private final HttpServletRequest request;
 
     public PageController(PageProfiles profiles, PageMemberships memberships, PageCommunity social,
-            PageNotifications notifications, PageBroadcasts broadcasts,
+            PostComments comments, PageNotifications notifications, PageBroadcasts broadcasts,
             HttpServletRequest request) {
         this.profiles = profiles;
         this.memberships = memberships;
         this.social = social;
+        this.comments = comments;
         this.notifications = notifications;
         this.broadcasts = broadcasts;
         this.request = request;
@@ -379,19 +382,47 @@ public class PageController implements PageApi {
     public PageSlice<Comment> comments(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "30") int size) {
         QueryParameters.requireOnly(request, Set.of("page", "size"));
-        return social.comments(id, page, size);
+        return comments.list(id, page, size, false);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/me/posts/{id}/comments", version = "1")
+    public PageSlice<Comment> myComments(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size) {
+        QueryParameters.requireOnly(request, Set.of("page", "size"));
+        return comments.list(id, page, size, true);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/posts/{id}", version = "1")
+    public FeedPost readPost(@PathVariable UUID id) {
+        QueryParameters.requireOnly(request, Set.of());
+        return social.one(id, false);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ROOT + "/me/posts/{id}", version = "1")
+    public FeedPost readMyPost(@PathVariable UUID id) {
+        QueryParameters.requireOnly(request, Set.of());
+        return social.one(id, true);
     }
 
     @Override
     @PostMapping(path = ApiPaths.ROOT + "/me/posts/{id}/comments", version = "1")
     public Comment comment(@PathVariable UUID id, @RequestBody CommentWrite body) {
-        return social.comment(id, body.body(), body.asPage());
+        return comments.write(id, body.body(), body.asPage(), body.parentId());
+    }
+
+    @Override
+    @PostMapping(path = ApiPaths.ROOT + "/me/comments/{id}/like", version = "1")
+    public Liking likeComment(@PathVariable UUID id, @RequestBody Like body) {
+        return comments.like(id, body.liked(), body.reaction());
     }
 
     @Override
     @PostMapping(path = ApiPaths.ROOT + "/me/posts/{id}/like", version = "1")
     public Liking like(@PathVariable UUID id, @RequestBody Like body) {
-        return social.like(id, body.liked());
+        return social.like(id, body.liked(), body.reaction());
     }
 
     @Override

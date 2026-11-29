@@ -13,7 +13,7 @@ const SETTLE = 300
 /** What a page or a tile is recognised by: the picture that travels with the reader. */
 const MARKS = ".pm, .tn-logo, .tn-shield, .jersey, .stream-image, .pl-mark"
 /** The boxes a link may stand in, so the one the reader comes back to can be shown. */
-const BOXES = "li, .ps-author, .tn-card, .pg-card, .lv-card, .tn-match"
+const BOXES = "li, .ps-head, .tn-card, .pg-card, .lv-card, .tn-match"
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "")
 
 const historyIndex = () => (window.history.state as { idx?: number } | null)?.idx ?? 0

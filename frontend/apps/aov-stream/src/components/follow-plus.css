@@ -1,0 +1,22 @@
+/* A small flat follow mark: filled while the reader does not follow yet, soft once they do. */
+.follow-plus {
+  display: inline-grid;
+  width: 48px;
+  min-width: 0;
+  height: 30px;
+  min-height: 0;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-accent-strong);
+  color: var(--aov-on-accent);
+}
+.follow-plus[aria-pressed="true"] {
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}
+.follow-plus:disabled {
+  opacity: 0.6;
+}

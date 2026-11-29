@@ -146,6 +146,11 @@
 }
 
 /* ---------- Followed pages: a wall of tiles ---------- */
+/* A followed competition, team or player: its logo the size of a page's mark. */
+.ac-follow-image {
+  --stream-image-size: 48px;
+  --stream-image-radius: var(--aov-radius-control);
+}
 .ac-follows {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));

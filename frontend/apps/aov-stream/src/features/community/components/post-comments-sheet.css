@@ -1,0 +1,69 @@
+/* The comments of a post in a sheet: a heading that stays, the comments, and the box to write at the foot. */
+.pc-sheet {
+  --public-bottom-body-padding: 0 16px;
+}
+.pc-sheet-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--hub-border);
+  background: var(--hub-surface);
+}
+.pc-sheet-title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.pc-sheet-title > span {
+  color: var(--hub-muted);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pc-sheet-body {
+  padding-top: 14px;
+}
+
+/* On a computer the sheet is a panel in the middle of the screen, as tall as the comments need up to most of it. */
+@media (min-width: 900px) {
+  .pc-sheet {
+    display: flex;
+    width: min(560px, calc(100% - 32px));
+    max-width: none;
+    max-height: min(760px, calc(100dvh - 64px));
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--hub-border);
+    border-radius: var(--hub-radius);
+    background: var(--hub-surface);
+    color: var(--hub-text);
+  }
+  .pc-sheet-head {
+    padding: 12px 12px 12px 20px;
+  }
+  .pc-sheet-body {
+    min-height: 0;
+    flex: 1;
+    padding: 14px 20px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+/* A phone's sheet closes by a tap above it or a pull down, as every sheet there does. */
+@media (max-width: 899.98px) {
+  .pc-sheet-close {
+    display: none;
+  }
+}

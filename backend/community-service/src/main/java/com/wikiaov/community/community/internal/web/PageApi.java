@@ -14,6 +14,7 @@ import com.wikiaov.community.community.internal.application.PageViews.Report;
 import com.wikiaov.community.community.internal.application.PageViews.TeamAffiliation;
 import com.wikiaov.community.community.internal.application.PageViews.UnreadCount;
 import com.wikiaov.community.community.internal.domain.PageContent;
+import com.wikiaov.community.community.internal.domain.Reaction;
 import com.wikiaov.community.platform.PageLimits;
 import com.wikiaov.community.platform.PageSlice;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,6 +26,7 @@ import jakarta.validation.constraints.Min;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 @Tag(name = "pages")
 public interface PageApi {
@@ -99,9 +101,11 @@ public interface PageApi {
     ) {
     }
 
+    /** A comment, or a reply to the comment {@code parentId} names. */
     record CommentWrite(
             String body,
-            boolean asPage
+            boolean asPage,
+            @Nullable UUID parentId
     ) {
     }
 
@@ -110,8 +114,10 @@ public interface PageApi {
     ) {
     }
 
+    /** Gives a reaction, LIKE when {@code reaction} is null, or takes it back when {@code liked} is false. */
     record Like(
-            boolean liked
+            boolean liked,
+            @Nullable Reaction reaction
     ) {
     }
 
@@ -278,8 +284,20 @@ public interface PageApi {
     @Operation(operationId = "pageApi_suggestions", summary = "Suggest pages to follow")
     PageSlice<Profile> suggestions(@Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
 
+    @Operation(operationId = "pageApi_post", summary = "One published post", description = "Public. The post with the page it speaks for, null for a member's own post. `liked` is always false.")
+    FeedPost readPost(UUID id);
+
+    @Operation(operationId = "pageApi_myPost", summary = "One published post with the account's reaction")
+    FeedPost readMyPost(UUID id);
+
     @Operation(operationId = "pageApi_comments", summary = "List the comments of a post")
     PageSlice<Comment> comments(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "pageApi_myComments", summary = "List the comments of a post with the account's likes")
+    PageSlice<Comment> myComments(UUID id, @Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size);
+
+    @Operation(operationId = "pageApi_likeComment", summary = "Like or unlike a comment")
+    Liking likeComment(UUID id, Like body);
 
     @Operation(operationId = "pageApi_comment", summary = "Comment on a post")
     Comment comment(UUID id, CommentWrite body);

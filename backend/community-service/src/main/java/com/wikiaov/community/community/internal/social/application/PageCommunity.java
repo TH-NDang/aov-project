@@ -1,7 +1,6 @@
 package com.wikiaov.community.community.internal.social.application;
 
 import com.wikiaov.community.community.internal.application.PageChecks;
-import com.wikiaov.community.community.internal.application.PageViews.Comment;
 import com.wikiaov.community.community.internal.application.PageViews.FeedPost;
 import com.wikiaov.community.community.internal.application.PageViews.Liking;
 import com.wikiaov.community.community.internal.application.PageViews.Post;
@@ -12,6 +11,7 @@ import com.wikiaov.community.community.internal.domain.PageContent.Role;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.domain.PostContent;
 import com.wikiaov.community.community.internal.domain.PostStatus;
+import com.wikiaov.community.community.internal.domain.Reaction;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
 import com.wikiaov.community.community.internal.pages.application.PageProfiles;
 import com.wikiaov.community.community.internal.social.persistence.CommunityComment;
@@ -28,11 +28,14 @@ import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.CompetitionAssets;
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,10 +52,12 @@ public class PageCommunity {
     private final PageNotifications notifications;
     private final PageProfiles profiles;
     private final CompetitionAssets assets;
+    private final CommunityMembers members;
 
     public PageCommunity(PageAccess access, CommunityPostRepository posts, CommunityCommentRepository comments,
             PageFollowRepository follows, PostLikeRepository likes, CommunityReportRepository reports,
-            PageNotifications notifications, PageProfiles profiles, CompetitionAssets assets) {
+            PageNotifications notifications, PageProfiles profiles, CompetitionAssets assets,
+            CommunityMembers members) {
         this.access = access;
         this.posts = posts;
         this.comments = comments;
@@ -62,6 +67,7 @@ public class PageCommunity {
         this.notifications = notifications;
         this.profiles = profiles;
         this.assets = assets;
+        this.members = members;
     }
 
     @Transactional(readOnly = true)
@@ -106,8 +112,25 @@ public class PageCommunity {
                 actor);
     }
 
+    /** One published post with its page, if any; {@code personal} reads it as the account, with its reaction. */
+    @Transactional(readOnly = true)
+    public FeedPost one(UUID id, boolean personal) {
+        var actor = personal ? CommunityActor.require() : null;
+        var post = publishedPost(id);
+
+        var items = feedView(new PageImpl<>(List.of(post)), actor).items();
+        if (items.isEmpty()) {
+            throw PageAccess.missing();
+        }
+        return items.get(0);
+    }
+
+    /** Writes a post that speaks for the page; a member writes as themselves through {@link MemberPosts}. */
     public Post write(UUID pageId, UUID id, Long version, PostContent input, boolean asPage, boolean publish) {
         var actor = CommunityActor.require();
+        if (!asPage) {
+            throw PageChecks.invalid("A post on a page speaks for the page; members post on their own.");
+        }
         var content = PageChecks.post(input);
         assets.acquire(content.imageUrls().toArray(String[]::new));
         access.lock(pageId);
@@ -138,6 +161,18 @@ public class PageCommunity {
             row.setAuthorName(asPage ? profile.getPublishedContent().name() : actor.name());
         }
         boolean newlyPublished = publish && row.getStatus() != PostStatus.PUBLISHED;
+        fill(row, content, publish);
+        posts.saveAndFlush(row);
+        access.audit(pageId, actor, PageAuditAction.PAGE_POST_SAVED);
+        if (newlyPublished && asPage) {
+            notifications.followers(pageId, NotificationKind.PAGE_POST_PUBLISHED,
+                    Map.of(NotificationKind.PAGE_NAME, profile.getPublishedContent().name()));
+        }
+        return view(row, actor);
+    }
+
+    /** Puts the checked content and the chosen state on a post; a draft is never pinned. */
+    static void fill(CommunityPost row, PostContent content, boolean publish) {
         row.setKind(content.kind());
         row.setTitle(content.title());
         row.setBody(content.body());
@@ -148,57 +183,13 @@ public class PageCommunity {
             row.setPinnedAt(null);
         }
         row.setUpdatedAt(Instant.now());
-        posts.saveAndFlush(row);
-        access.audit(pageId, actor, PageAuditAction.PAGE_POST_SAVED);
-        if (newlyPublished && asPage) {
-            notifications.followers(pageId, NotificationKind.PAGE_POST_PUBLISHED,
-                    Map.of(NotificationKind.PAGE_NAME, profile.getPublishedContent().name()));
-        }
-        return postView(row, actor, likes.countByPostId(row.getId()),
-                likes.existsByPostIdAndActor(row.getId(), actor.key()),
-                comments.countByPostIdAndHiddenFalse(row.getId()));
     }
 
-    @Transactional(readOnly = true)
-    public PageSlice<Comment> comments(UUID postId, int page, int size) {
-        publishedPost(postId);
-        return PageSlice
-                .from(comments.findByPostIdAndHiddenFalseOrderByCreatedAtAsc(postId, PageProfiles.paging(page, size))
-                        .map(row -> new Comment(row.getId(), postId, row.getAuthorName(), row.getAsPage(),
-                                row.getBody(),
-                                row.getCreatedAt(), false)));
-    }
-
-    public Comment comment(UUID postId, String body, boolean asPage) {
-        var actor = CommunityActor.require();
-        PageChecks.text(body, PageRules.MAX_MESSAGE, true);
-        var post = publishedPost(postId);
-        access.lock(post.getPageId());
-        if (asPage) {
-            access.require(post.getPageId(), actor, Role.OWNER, Role.EDITOR, Role.MODERATOR);
-        }
-        var row = new CommunityComment();
-        row.setPostId(postId);
-        row.setActor(actor.key());
-        row.setBody(body.strip());
-        row.setAsPage(asPage);
-        row.setCreatedAt(Instant.now());
-        row.setAuthorName(asPage ? access.social(post.getPageId()).getPublishedContent().name() : actor.name());
-        comments.saveAndFlush(row);
-        if (!post.getActor().equals(actor.key())) {
-            notifications.send(post.getActor(), post.getPageId(), NotificationKind.POST_COMMENTED);
-        }
-        access.audit(post.getPageId(), actor, PageAuditAction.PAGE_COMMENT_ADDED);
-        return new Comment(row.getId(), postId, row.getAuthorName(), asPage, body, row.getCreatedAt(), true);
-    }
-
+    /** Any published page can be followed, a circuit's too, although a circuit refuses every other community action. */
     public void follow(UUID pageId, boolean following) {
         var actor = CommunityActor.require();
         access.lock(pageId);
-        var page = access.published(pageId);
-        if (following) {
-            PageAccess.requireCommunity(page);
-        }
+        access.published(pageId);
         var previous = follows.findByPageIdAndActor(pageId, actor.key());
         if (following && previous.isEmpty()) {
             var row = new PageFollow();
@@ -218,7 +209,7 @@ public class PageCommunity {
             access.require(pageId, actor, Role.OWNER, Role.EDITOR);
         }
         var post = posts.findById(postId).orElseThrow(PageAccess::missing);
-        if (!post.getPageId().equals(pageId)) {
+        if (!pageId.equals(post.getPageId())) {
             throw PageAccess.missing();
         }
         if (pinned && (!post.getAsPage() || post.getStatus() != PostStatus.PUBLISHED)) {
@@ -236,27 +227,28 @@ public class PageCommunity {
         posts.saveAndFlush(post);
         access.audit(pageId, actor, pinned ? PageAuditAction.PAGE_POST_PINNED : PageAuditAction.PAGE_POST_UNPINNED);
 
-        return postView(post, actor, likes.countByPostId(postId), likes.existsByPostIdAndActor(postId, actor.key()),
-                comments.countByPostIdAndHiddenFalse(postId));
+        return view(post, actor);
     }
 
-    public Liking like(UUID postId, boolean liked) {
+    /** Gives the reader's reaction to a published post, {@code LIKE} unless named, or takes it back. */
+    public Liking like(UUID postId, boolean liked, @Nullable Reaction reaction) {
         var actor = CommunityActor.require();
         publishedPost(postId);
 
         if (liked) {
-            likes.like(UUID.randomUUID(), postId, actor.key());
+            likes.react(UUID.randomUUID(), postId, actor.key(), (reaction == null ? Reaction.LIKE : reaction).name());
         } else {
             likes.unlike(postId, actor.key());
         }
-        return new Liking(liked, likes.countByPostId(postId));
+
+        return reactions(List.of(postId), actor).liking(postId);
     }
 
     public void report(UUID pageId, UUID postId, UUID commentId, String reason) {
         var actor = CommunityActor.require();
         PageChecks.text(reason, PageRules.MAX_NOTE, true);
         access.published(pageId);
-        if (postId != null && !publishedPost(postId).getPageId().equals(pageId)) {
+        if (postId != null && !pageId.equals(publishedPost(postId).getPageId())) {
             throw PageAccess.missing();
         }
         if (commentId != null) {
@@ -297,7 +289,7 @@ public class PageCommunity {
             throw PageChecks.invalid("Choose a post.");
         }
         var post = posts.findById(postId).orElseThrow(PageAccess::missing);
-        if (!post.getPageId().equals(pageId)) {
+        if (!pageId.equals(post.getPageId())) {
             throw PageAccess.missing();
         }
         if (commentId != null) {
@@ -323,14 +315,42 @@ public class PageCommunity {
     public void resolve(UUID id, String resolution, boolean hide) {
         PageChecks.text(resolution, PageRules.MAX_NOTE, true);
         var row = reports.findById(id).orElseThrow(PageAccess::missing);
-        access.lock(row.getPageId());
+        var pageId = row.getPageId();
+        if (pageId != null) {
+            access.lock(pageId);
+        }
+
         if (hide && row.getPostId() != null) {
-            hide(row.getPageId(), row.getPostId(), row.getCommentId(), true);
+            if (pageId != null) {
+                hide(pageId, row.getPostId(), row.getCommentId(), true);
+            } else {
+                hideMemberContent(row.getPostId(), row.getCommentId());
+            }
         }
         row.setResolved(true);
         row.setResolution(resolution);
-        access.audit(row.getPageId(), CommunityActor.require(), PageAuditAction.PAGE_REPORT_RESOLVED);
-        notifications.send(row.getActor(), row.getPageId(), NotificationKind.REPORT_RESOLVED);
+        if (pageId != null) {
+            access.audit(pageId, CommunityActor.require(), PageAuditAction.PAGE_REPORT_RESOLVED);
+        }
+        notifications.send(row.getActor(), pageId, NotificationKind.REPORT_RESOLVED);
+    }
+
+    /** Hides a member's post, or a comment under it, after a report; such posts have no page moderators. */
+    private void hideMemberContent(UUID postId, @Nullable UUID commentId) {
+        var post = posts.findById(postId).orElseThrow(PageAccess::missing);
+        if (post.getPageId() != null) {
+            throw PageAccess.missing();
+        }
+
+        if (commentId != null) {
+            var comment = comments.findById(commentId).orElseThrow(PageAccess::missing);
+            if (!comment.getPostId().equals(postId)) {
+                throw PageAccess.missing();
+            }
+            comment.setHidden(true);
+        } else if (post.getStatus() == PostStatus.PUBLISHED) {
+            post.setStatus(PostStatus.HIDDEN);
+        }
     }
 
     private void moderate(UUID pageId, CommunityActor actor) {
@@ -341,7 +361,9 @@ public class PageCommunity {
 
     private CommunityPost publishedPost(UUID id) {
         var post = posts.findById(id).orElseThrow(PageAccess::missing);
-        access.social(post.getPageId());
+        if (post.getPageId() != null) {
+            access.social(post.getPageId());
+        }
         if (post.getStatus() != PostStatus.PUBLISHED) {
             throw PageAccess.missing();
         }
@@ -352,38 +374,60 @@ public class PageCommunity {
      * Counts likes and visible comments for a whole page of posts in batch queries; {@code actor} is null for
      * anonymous readers.
      */
-    private Page<Post> views(Page<CommunityPost> rows,
-            CommunityActor actor) {
+    Page<Post> views(Page<CommunityPost> rows, @Nullable CommunityActor actor) {
         var ids = rows.map(CommunityPost::getId).getContent();
-        var likeCounts = new HashMap<UUID, Long>();
         var commentCounts = new HashMap<UUID, Long>();
-        var liked = new HashSet<UUID>();
+        var authors = members.authors(rows.getContent().stream().filter(row -> !row.getAsPage())
+                .map(CommunityPost::getActor).collect(Collectors.toSet()));
+        var tally = reactions(ids, actor);
         if (!ids.isEmpty()) {
-            likes.countByPosts(ids).forEach(count -> likeCounts.put(count.getPostId(), count.getLikes()));
             comments.countByPosts(ids).forEach(count -> commentCounts.put(count.getPostId(), count.getComments()));
-            if (actor != null) {
-                liked.addAll(likes.likedBy(actor.key(), ids));
-            }
         }
 
-        return rows.map(row -> postView(row, actor, likeCounts.getOrDefault(row.getId(), 0L),
-                liked.contains(row.getId()), commentCounts.getOrDefault(row.getId(), 0L)));
+        return rows.map(row -> postView(row, actor, tally, commentCounts.getOrDefault(row.getId(), 0L),
+                row.getAsPage() ? null : authors.get(row.getActor())));
     }
 
-    /** Feed rows whose page was withdrawn between the two reads are dropped from the slice. */
-    private PageSlice<FeedPost> feedView(Page<CommunityPost> rows,
-            CommunityActor actor) {
-        var cards = profiles.cards(rows.map(CommunityPost::getPageId).toSet());
-        var items = views(rows, actor).getContent().stream().filter(post -> cards.containsKey(post.pageId()))
-                .map(post -> new FeedPost(post, cards.get(post.pageId()))).toList();
+    /**
+     * Feed rows with their pages; a member's post has none. Rows whose page was withdrawn between the two reads are
+     * dropped from the slice.
+     */
+    PageSlice<FeedPost> feedView(Page<CommunityPost> rows, @Nullable CommunityActor actor) {
+        var cards = profiles.cards(rows.map(CommunityPost::getPageId).filter(Objects::nonNull).toSet());
+        var items = views(rows, actor).getContent().stream()
+                .filter(post -> post.pageId() == null || cards.containsKey(post.pageId()))
+                .map(post -> new FeedPost(post, post.pageId() == null ? null : cards.get(post.pageId()))).toList();
 
         return new PageSlice<>(items, rows.getNumber(), rows.getSize(), rows.getTotalElements());
     }
 
-    private Post postView(CommunityPost row, CommunityActor actor, long likeCount, boolean liked, long commentCount) {
+    private CommunityMembers.@Nullable Author authorOf(CommunityPost row) {
+        return row.getAsPage() ? null : members.author(row.getActor());
+    }
+
+    /** One post as its writer or reader sees it right after a change. */
+    Post view(CommunityPost row, CommunityActor actor) {
+        return postView(row, actor, reactions(List.of(row.getId()), actor), comments.countVisible(row.getId()),
+                authorOf(row));
+    }
+
+    /** The reactions of the given posts; {@code actor} null reads no reader's own. */
+    private ReactionTally reactions(List<UUID> ids, @Nullable CommunityActor actor) {
+        if (ids.isEmpty()) {
+            return ReactionTally.empty();
+        }
+        return ReactionTally.of(likes.countReactions(ids),
+                actor == null ? List.of() : likes.reactionsOf(actor.key(), ids));
+    }
+
+    private Post postView(CommunityPost row, CommunityActor actor, ReactionTally tally, long commentCount,
+            CommunityMembers.@Nullable Author author) {
+        var mine = tally.mineOf(row.getId());
         return new Post(row.getId(), row.getVersion(), row.getPageId(), row.getAuthorName(), row.getAsPage(),
                 row.getBody(), row.getStatus().name(), row.getCreatedAt(),
-                actor != null && actor.key().equals(row.getActor()), likeCount, liked, commentCount, row.getKind(),
-                row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()), row.getPinnedAt() != null);
+                actor != null && actor.key().equals(row.getActor()), tally.total(row.getId()), mine != null,
+                commentCount, row.getKind(), row.getTitle(), row.getVideoUrl(), List.copyOf(row.getImageUrls()),
+                row.getPinnedAt() != null, author == null ? null : author.id(), mine, tally.countsOf(row.getId()),
+                author == null ? null : author.region(), author == null ? null : author.profileKey());
     }
 }

@@ -10,8 +10,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Validated profile content; never contains identity or privileges supplied by the client. A null date format,
- * currency or auto-translate choice keeps the one already saved, so a client that does not know the field cannot erase
- * it.
+ * currency, auto-translate choice or cover keeps the one already saved, so a client that does not know the field cannot
+ * erase it.
  */
 public record ProfileInput(
         String displayName,
@@ -22,8 +22,15 @@ public record ProfileInput(
         @Nullable UUID avatarAssetId,
         long expectedVersion,
         @Nullable String currency,
-        @Nullable Boolean autoTranslate
+        @Nullable Boolean autoTranslate,
+        @Nullable Cover cover
 ) {
+    /** The cover a save asks for: a skin art, or none when {@code assetId} is null. */
+    public record Cover(
+            @Nullable UUID assetId
+    ) {
+    }
+
     public ProfileInput {
         displayName = displayName == null ? "" : displayName.strip();
         biography = biography == null ? "" : biography.strip();

@@ -57,18 +57,21 @@ const destinations: Destination[] = [
  * The portal frame: a top bar with the main tabs, the page content and, on wide screens, an `aside` column that
  * follows the content on narrower ones. `lead` runs across the full width above both. On phones only the tab row
  * stays pinned while scrolling, thinner than at the top of the page. A page with a list of its own passes `search`:
- * the bar's field then searches that list as the reader types, so no page needs a second search.
+ * the bar's field then searches that list as the reader types, so no page needs a second search. A page that stands
+ * on its own on a phone passes `bar` (a PageBar), which takes the top bar's place there.
  */
 export function StreamShell({
   children,
   aside,
   lead,
   search: pageSearch,
+  bar,
 }: {
   children: ReactNode
   aside?: ReactNode
   lead?: ReactNode
   search?: PageSearch
+  bar?: ReactNode
 }) {
   const { text } = useStreamLocale()
   const { pathname, search } = useLocation()
@@ -135,59 +138,63 @@ export function StreamShell({
       <a href="#main" className="stream-skip">
         {text("Đến nội dung chính", "Skip to content")}
       </a>
-      <header
-        className={`hub-topbar${searchOpen ? " hub-search-open" : ""}${searchOpen && sheetOpen ? " hub-search-sheet-open" : ""}`}
-      >
-        <div className="hub-topbar-inner">
-          <div className="hub-brand-group">
-            <Link to="/" className="hub-brand-link" aria-label={text("AOV Stream — Bảng tin", "AOV Stream — Feed")}>
-              <StreamBrand />
-            </Link>
-            <StreamAppSwitcher wikiUrl={WIKI_URL} />
-          </div>
-          {!compact && topnav}
-          {pageSearch ? (
-            <ListSearch search={pageSearch} inputRef={searchInput} onDismiss={closeSearch} />
-          ) : (
-            <StreamSearch
-              key={`${pathname}:${search}`}
-              inputRef={searchInput}
-              sheet={compact}
-              sheetOpen={searchOpen && sheetOpen}
-              onSheetOpen={(open) => {
-                setSearchOpen(true)
-                setSheetOpen(open)
-              }}
-              onDismiss={closeSearch}
-              onDone={(opened) => (opened === "page" ? closeSearch() : setSheetOpen(false))}
-            />
-          )}
-          <button
-            type="button"
-            className="hub-search-close"
-            onClick={closeSearch}
-            aria-label={text("Đóng tìm kiếm", "Close search")}
-          >
-            {text("Đóng", "Close")}
-          </button>
-          <div className="hub-topbar-actions">
-            {MUSIC_SHOWN && <MusicButton />}
+      {compact && bar ? (
+        bar
+      ) : (
+        <header
+          className={`hub-topbar${searchOpen ? " hub-search-open" : ""}${searchOpen && sheetOpen ? " hub-search-sheet-open" : ""}`}
+        >
+          <div className="hub-topbar-inner">
+            <div className="hub-brand-group">
+              <Link to="/" className="hub-brand-link" aria-label={text("AOV Stream — Bảng tin", "AOV Stream — Feed")}>
+                <StreamBrand />
+              </Link>
+              <StreamAppSwitcher wikiUrl={WIKI_URL} />
+            </div>
+            {!compact && topnav}
+            {pageSearch ? (
+              <ListSearch search={pageSearch} inputRef={searchInput} onDismiss={closeSearch} />
+            ) : (
+              <StreamSearch
+                key={`${pathname}:${search}`}
+                inputRef={searchInput}
+                sheet={compact}
+                sheetOpen={searchOpen && sheetOpen}
+                onSheetOpen={(open) => {
+                  setSearchOpen(true)
+                  setSheetOpen(open)
+                }}
+                onDismiss={closeSearch}
+                onDone={(opened) => (opened === "page" ? closeSearch() : setSheetOpen(false))}
+              />
+            )}
             <button
-              ref={searchTrigger}
               type="button"
-              className="hub-icon-button hub-search-link"
-              aria-label={text("Mở tìm kiếm", "Open search")}
-              aria-expanded={searchOpen}
-              aria-controls="stream-global-search"
-              onClick={openSearch}
+              className="hub-search-close"
+              onClick={closeSearch}
+              aria-label={text("Đóng tìm kiếm", "Close search")}
             >
-              <StreamIcon name="search" size={18} />
+              {text("Đóng", "Close")}
             </button>
-            <CommunitySessionButton />
+            <div className="hub-topbar-actions">
+              {MUSIC_SHOWN && <MusicButton />}
+              <button
+                ref={searchTrigger}
+                type="button"
+                className="hub-icon-button hub-search-link"
+                aria-label={text("Mở tìm kiếm", "Open search")}
+                aria-expanded={searchOpen}
+                aria-controls="stream-global-search"
+                onClick={openSearch}
+              >
+                <StreamIcon name="search" size={18} />
+              </button>
+              <CommunitySessionButton />
+            </div>
+            {compact && topnav}
           </div>
-          {compact && topnav}
-        </div>
-      </header>
+        </header>
+      )}
       <main id="main" className="hub-body" tabIndex={-1}>
         {lead}
         <div className={aside ? "hub-content hub-content-split" : "hub-content"}>

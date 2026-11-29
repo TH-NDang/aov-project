@@ -5,15 +5,19 @@ import com.wikiaov.community.community.internal.application.PageViews.Live;
 import com.wikiaov.community.community.internal.application.PageViews.PageCard;
 import com.wikiaov.community.community.internal.application.PageViews.Profile;
 import com.wikiaov.community.community.internal.application.PageViews.TeamAffiliation;
+import com.wikiaov.community.community.internal.application.PageViews.TeamBadge;
+import com.wikiaov.community.community.internal.domain.FollowKind;
 import com.wikiaov.community.community.internal.domain.PageAuditAction;
 import com.wikiaov.community.community.internal.domain.PageContent;
 import com.wikiaov.community.community.internal.domain.PageContent.Kind;
 import com.wikiaov.community.community.internal.domain.PageContent.Role;
+import com.wikiaov.community.community.internal.domain.PageContent.Standing;
 import com.wikiaov.community.community.internal.domain.PageRules;
 import com.wikiaov.community.community.internal.membership.persistence.PageMemberRepository;
 import com.wikiaov.community.community.internal.pages.persistence.PageAuditRepository;
 import com.wikiaov.community.community.internal.pages.persistence.PageRecord;
 import com.wikiaov.community.community.internal.pages.persistence.PageRepository;
+import com.wikiaov.community.community.internal.social.persistence.EntityFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PageFollowRepository;
 import com.wikiaov.community.community.internal.social.persistence.PageLiveRepository;
 import com.wikiaov.community.platform.CommunityActor;
@@ -77,12 +81,14 @@ public class PageProfiles {
     private final PageRosterProfiles rosters;
     private final PageLiveRepository lives;
     private final PageLinks links;
+    private final EntityFollowRepository entityFollows;
 
     public PageProfiles(PageRepository pages, PageAccess access, PageMemberRepository members,
             PageFollowRepository follows, CompetitionIdentities identities,
             CompetitionAssets assets, PageAuditRepository audits,
             List<CompetitionReferences> references, PageRosterProfiles rosters, PageLiveRepository lives,
-            PageLinks links) {
+            PageLinks links, EntityFollowRepository entityFollows) {
+        this.entityFollows = entityFollows;
         this.pages = pages;
         this.access = access;
         this.members = members;
@@ -184,9 +190,14 @@ public class PageProfiles {
 
     @Transactional(readOnly = true)
     public PageSlice<Profile> followed(int page, int size) {
-        var actor = CommunityActor.require();
-        return PageSlice.from(
-                pages.followedBy(actor.key(), Kind.CIRCUIT.name(), paging(page, size)).map(row -> view(row, false)));
+        return followedBy(CommunityActor.require().key(), page, size);
+    }
+
+    /** The published pages an account follows, by name, circuits among them. */
+    @Transactional(readOnly = true)
+    public PageSlice<Profile> followedBy(String actor, int page, int size) {
+        return PageSlice
+                .from(pages.followedBy(actor, paging(page, size)).map(row -> view(row, false)));
     }
 
     @Transactional(readOnly = true)
@@ -211,10 +222,26 @@ public class PageProfiles {
         var cards = new HashMap<UUID, PageCard>();
         for (var row : rows) {
             var content = row.getPublishedContent().present(row.getPresentation());
+            var team = row.getKind() == Kind.PLAYER ? currentTeam(row.getId()) : null;
             cards.put(row.getId(), new PageCard(row.getId(), row.getCode(), row.getKind(), content.name(),
-                    content.avatarUrl(), represented.contains(row.getId())));
+                    content.avatarUrl(), represented.contains(row.getId()), team, content.country()));
         }
         return cards;
+    }
+
+    /** The published team whose roster has the player in its lineup or on its bench now, if any. */
+    private @Nullable TeamBadge currentTeam(UUID playerId) {
+        for (var team : pages.teamsForMember(Kind.TEAM.name(), playerId.toString(), true)) {
+            var content = team.getPublishedContent().present(team.getPresentation());
+            boolean plays = content.roster().stream().anyMatch(member -> playerId.equals(member.pageId())
+                    && (member.standing() == null
+                            ? member.endsOn() == null
+                            : member.standing() == Standing.ACTIVE || member.standing() == Standing.SUBSTITUTE));
+            if (plays) {
+                return new TeamBadge(team.getId(), team.getCode(), content.name(), content.avatarUrl());
+            }
+        }
+        return null;
     }
 
     @Transactional(readOnly = true)
@@ -295,8 +322,29 @@ public class PageProfiles {
         row.setPublishedAt(Instant.now());
         row.setUpdatedAt(Instant.now());
         pages.flush();
+        moveFollows(row.getKind(), row.getEntityId(), id);
         access.audit(id, CommunityActor.require(), PageAuditAction.PAGE_PUBLISHED);
         return view(row, true);
+    }
+
+    /**
+     * Readers who followed the team, player or person before it had a page now follow the page (spec 04, follows); a
+     * person is followed by the id of their page itself.
+     */
+    private void moveFollows(Kind kind, @Nullable UUID entityId, UUID pageId) {
+        var followed = switch (kind) {
+            case TEAM -> entityId == null ? null : FollowKind.TEAM;
+            case PLAYER -> entityId == null ? null : FollowKind.PLAYER;
+            case PERSON -> FollowKind.PERSON;
+            default -> null;
+        };
+        if (followed == null) {
+            return;
+        }
+
+        var target = followed == FollowKind.PERSON ? pageId : entityId;
+        entityFollows.copyToPage(followed.name(), target, pageId);
+        entityFollows.deleteAllOf(followed, target);
     }
 
     /** Takes the page out of public view; its draft, history and representatives stay. */
@@ -447,7 +495,7 @@ public class PageProfiles {
                 row.getEntityId(),
                 content, row.getPublishedContent() != null,
                 community && members.existsByPageIdAndRole(row.getId(), Role.OWNER),
-                community ? follows.countByPageId(row.getId()) : 0, row.getUpdatedAt(), community ? live(row) : null);
+                follows.countByPageId(row.getId()), row.getUpdatedAt(), community ? live(row) : null);
     }
 
     private Live live(PageRecord row) {

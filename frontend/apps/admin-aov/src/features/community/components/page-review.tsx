@@ -89,9 +89,13 @@ function ReviewCard({ claim, report }: { claim?: PageClaim; report?: CommunityRe
   return (
     <article className="space-y-4 admin-section py-5">
       <div>
-        <Link className="type-section-title hover:underline" to={`/pages/${claim?.pageId || report?.pageId}`}>
-          {claim?.pageName || "Báo cáo nội dung"}
-        </Link>
+        {claim?.pageId || report?.pageId ? (
+          <Link className="type-section-title hover:underline" to={`/pages/${claim?.pageId || report?.pageId}`}>
+            {claim?.pageName || "Báo cáo nội dung"}
+          </Link>
+        ) : (
+          <h2 className="type-section-title">Báo cáo bài của thành viên</h2>
+        )}
         {claim && <p className="type-meta mt-1">Người yêu cầu: {claim.name}</p>}
       </div>
       <p className="type-body whitespace-pre-wrap break-words rounded-lg bg-muted p-4">

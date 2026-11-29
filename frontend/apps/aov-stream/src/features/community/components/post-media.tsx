@@ -3,32 +3,50 @@ import { music } from "../../../components/music-session"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { watch } from "../../../components/watch-session"
-import { videoEmbed, videoPoster, type VideoEmbed } from "../model/post-media-model"
+import { imageGrid, playerSource, videoEmbed, videoPoster, type VideoEmbed } from "../model/post-media-model"
 import { PostViewer } from "./post-viewer"
 import "./post-media.css"
 
+/** How much of a video must be on screen before it starts by itself. */
+const ON_SCREEN = 0.6
+
 /**
- * A post's video. A YouTube video shows its own picture with a play mark and loads the player only when pressed, so a
- * feed of videos stays light and never shows an empty black frame; other platforms get a card that opens the video in
- * a new tab. `title` names the video for assistive technology; the post shows it as its heading.
+ * A post's video. A YouTube video starts by itself without sound once most of it is on screen, and goes back to its
+ * picture when it leaves, so only the video being looked at plays and a feed of videos stays light. The reader turns
+ * the sound on in the player, or presses the picture to play with sound; a reader who asks for less motion gets the
+ * picture with its play mark only. Other platforms get a card that opens the video in a new tab. `title` names the
+ * video for assistive technology; the post shows it as its heading.
  */
 export function PostVideo({ url, title }: { url: string; title: string }) {
   const { text } = useStreamLocale()
   const [playing, setPlaying] = useState(false)
+  const [onScreen, setOnScreen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   // The pressed poster gives way to the player; keyboard focus moves into it.
   useEffect(() => {
     if (playing) frame.current?.focus()
   }, [playing])
+  useEffect(() => {
+    const element = box.current
+    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (!element || still || typeof IntersectionObserver === "undefined") return
+    const observer = new IntersectionObserver(
+      ([entry]) => setOnScreen(!!entry && entry.isIntersecting && entry.intersectionRatio >= ON_SCREEN),
+      { threshold: [0, ON_SCREEN] },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   const embed = videoEmbed(url)
   if (!embed) return null
   if (embed.kind === "youtube")
     return (
-      <div className="cp-post-video">
-        {playing ? (
+      <div ref={box} className="cp-post-video">
+        {playing || onScreen ? (
           <iframe
             ref={frame}
-            src={`${embed.src}?autoplay=1`}
+            src={playerSource(embed, !playing)}
             title={title}
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"
@@ -85,25 +103,51 @@ function Poster({ embed }: { embed: VideoEmbed }) {
   )
 }
 
-/** Up to four images: one whole, two side by side, or the first large with the others in a column beside it. */
-export function PostImages({ urls, alt }: { urls: string[]; alt: string }) {
+/**
+ * Up to three pictures: one whole, two side by side, or the first large with the others in a column beside it. When
+ * the post carries more, the last one says how many more ("+1"); the viewer pages through all of them. A post on its
+ * own page shows `all` of them, one under another; `onOpen` takes a tap to that page instead of the viewer.
+ */
+export function PostImages({
+  urls,
+  alt,
+  all = false,
+  onOpen,
+}: {
+  urls: string[]
+  alt: string
+  all?: boolean
+  onOpen?: () => void
+}) {
   const { text } = useStreamLocale()
   const [viewing, setViewing] = useState<number | null>(null)
-  const shown = urls.slice(0, 4)
+  const { shown, more } = all ? { shown: urls, more: 0 } : imageGrid(urls)
   if (!shown.length) return null
   return (
-    <div className="cp-post-images" data-count={shown.length}>
-      {shown.map((url, index) => (
-        <button
-          key={`${url}-${index}`}
-          type="button"
-          aria-label={text(`Xem ảnh ${index + 1} trong ${shown.length}`, `View image ${index + 1} of ${shown.length}`)}
-          onClick={() => setViewing(index)}
-        >
-          <img src={url} alt={text(`${alt} · ảnh ${index + 1}`, `${alt} · image ${index + 1}`)} loading="lazy" />
-        </button>
-      ))}
-      {viewing != null && <PostViewer urls={shown} alt={alt} at={viewing} onClose={() => setViewing(null)} />}
+    <div className="cp-post-images" data-count={all ? undefined : shown.length} data-all={all || undefined}>
+      {shown.map((url, index) => {
+        const last = more > 0 && index === shown.length - 1
+        return (
+          <button
+            key={`${url}-${index}`}
+            type="button"
+            aria-label={
+              last
+                ? text(`Xem ảnh ${index + 1} và ${more} ảnh nữa`, `View image ${index + 1} and ${more} more`)
+                : text(`Xem ảnh ${index + 1} trong ${urls.length}`, `View image ${index + 1} of ${urls.length}`)
+            }
+            onClick={() => (onOpen ? onOpen() : setViewing(index))}
+          >
+            <img src={url} alt={text(`${alt} · ảnh ${index + 1}`, `${alt} · image ${index + 1}`)} loading="lazy" />
+            {last && (
+              <span className="cp-post-images-more" aria-hidden="true">
+                +{more}
+              </span>
+            )}
+          </button>
+        )
+      })}
+      {viewing != null && <PostViewer urls={urls} alt={alt} at={viewing} onClose={() => setViewing(null)} />}
     </div>
   )
 }

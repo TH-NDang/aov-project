@@ -60,7 +60,7 @@ export function ProfileHead({
       tint={name}
       lights={lights ?? own}
       coverUrl={coverUrl}
-      mark={mark || <ProfileMark profile={profile} size={compact ? 72 : 132} />}
+      mark={mark || <ProfileMark profile={profile} size={compact ? 76 : 104} />}
       live={!!profile.live}
       name={<OfficialName name={name} official={profile.represented && isCommunityProfile(profile.kind)} />}
     />

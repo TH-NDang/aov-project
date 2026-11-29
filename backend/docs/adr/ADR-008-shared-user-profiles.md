@@ -64,3 +64,17 @@ nhận mật khẩu mới để đổi/đặt mật khẩu, chỉ áp dụng sau
 wiki-service một lần tới Keycloak Admin API, không lưu, không log. Đăng nhập vẫn chỉ trên trang Keycloak theme AOV.
 Module `user` thêm phiếu mã đổi mật khẩu và các endpoint `/users/me/security/**`; Keycloak tiếp tục sở hữu mật khẩu,
 OTP, mã khôi phục và phiên.
+
+## Cập nhật 28/11/2026 — trang thành viên trên Stream
+
+Stream có trang thành viên công khai `/members/{id}` (04 mục "Trang thành viên"). Trang này không phải hồ sơ công khai của
+module `user`: `community-service` giữ mã thành viên, tên dùng khi viết, cờ ẩn, khu vực hiển thị và các bài của tài khoản,
+vì bài và bình luận nằm ở đó. Không chép giới thiệu, avatar, locale hay múi giờ sang `community-service`; khi trang thành viên cần
+avatar hoặc giới thiệu, cần một contract đọc công khai của module `user`, quyết định trong ADR riêng, thay vì
+tạo bản sao.
+
+## Cập nhật 29/11/2026 — thẻ hồ sơ công khai (ADR-042)
+
+Contract đó là thẻ hồ sơ công khai `GET /profile-cards?keys=`: giới thiệu, avatar và ảnh bìa (mới, chọn từ ảnh minh họa
+trang phục của Wiki), đọc theo một khóa mà hai service tự tính từ issuer và subject. `community-service` chỉ đưa khóa của
+trang thành viên đang hiện. Hồ sơ vẫn chỉ ở module `user`; không có trang hồ sơ công khai hay danh sách hồ sơ.
