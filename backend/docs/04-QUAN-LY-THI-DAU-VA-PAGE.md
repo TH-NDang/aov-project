@@ -1183,6 +1183,13 @@ hoạch, chạy thử có ROLLBACK trên laptop và VPS cho cùng kết quả. L
 lần (GCS Spring 2018, Spring 2020, Summer 2020, RPL 2020 Winter), thiếu một cặp (ĐTDV Mùa Đông 2019) hay gộp nhiều bảng
 trong một giai đoạn (APL 2020, 2022) được để nguyên và cần sửa tay nếu muốn.
 
+Cách hiển thị. Vòng của một trận là vòng, tuần hay ngày thi đấu mà nhãn của mọi trận cùng ghi ("Vòng 12 · …"), nếu
+không thì `round` của kế hoạch, nếu không nữa thì ngày đấu (`planSteps` trong community-contracts). Stream: lịch giải có
+kiểu xem "Theo vòng", mỗi lượt một phần; bảng xếp hạng có nút "Hết lượt đi"/"Hết lượt về" và vạch giữa hai lượt trên
+biểu đồ. Admin, bước Lịch & kết quả: kiểu xem "Gọn" là mặc định khi giai đoạn chia được vòng (mỗi vòng một ô, dòng đã
+quá giờ mà chưa có tỷ số có vạch vàng, bấm một dòng mở trận ở tấm bên); bộ lọc "Cả hai lượt / Lượt đi / Lượt về" nằm
+trong địa chỉ (`leg`) và áp dụng cho cả "Nhập kết quả" và "Xếp lịch".
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
