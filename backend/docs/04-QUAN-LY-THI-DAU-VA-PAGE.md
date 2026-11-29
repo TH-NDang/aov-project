@@ -1173,6 +1173,15 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
   mặc định), ảnh đại diện tròn đè lên mép dưới ảnh bìa, tên kèm cờ, một dòng giới thiệu, nút Theo dõi và ⋯ bên phải, rồi
   dải số liệu. Bài, bình luận và danh sách theo dõi hiện ảnh đại diện thay chữ cái đầu khi có. Trang ẩn thì không có khóa.
 
+## Theo dõi giải đấu, đội, tuyển thủ, nhân sự (29/11/2026)
+
+Page cộng đồng (tổ chức, hệ thống giải, page đã đăng của đội, tuyển thủ, nhân sự) và thành viên được theo dõi như trước.
+Giải đấu đã công bố, đội và tuyển thủ trong danh mục, và nhân sự (theo page của họ) chưa có page đã đăng cũng theo dõi
+được: tài khoản đã đăng nhập bấm Theo dõi trên trang giải, đội, tuyển thủ, nhân sự; theo dõi lại không đổi gì. Đầu trang
+đó có số người theo dõi. Tài khoản → Đang theo dõi liệt kê thêm những gì đang theo dõi theo cách này, mới nhất trước.
+Khi page của đội, tuyển thủ hoặc nhân sự được đăng, mọi người đang theo dõi chuyển thành người theo dõi page (không trùng
+nếu đã theo dõi page). Theo dõi giải hay đội chưa tạo bài trong bảng tin hay thông báo; thông báo trận đấu là việc sau.
+
 ## Đầu trang của page trên Stream (29/11/2026)
 
 Trang tổ chức, hệ thống giải, đội, tuyển thủ và nhân sự (page cộng đồng lẫn trang lấy từ dữ liệu giải) dùng cùng kiểu đầu
@@ -1307,6 +1316,10 @@ input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời g
 V036 tạo `community.member_follow` (id, member_id FK thành viên, actor, created_at), unique(member_id, actor), index (actor,
 created_at DESC). Theo dõi dùng INSERT ... ON CONFLICT DO NOTHING.
 
+V037 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, entity_id, actor, created_at),
+unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
+`entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
+
 V035 phục vụ "Bài của thành viên": `community.post.page_id` cho phép null, bài thành viên cũ bỏ page và bỏ ghim, CHECK
 bài có page khi và chỉ khi viết với tư cách page, index (actor, created_at DESC) cho bài thành viên;
 `community.report.page_id` cho phép null.
@@ -1407,6 +1420,8 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /posts/{id}; GET /me/posts/{id} | Một bài đã đăng, dạng {post,page} (`page` null với bài thành viên); bản `/me` kèm `reaction` của người xem |
 | GET /me/members/{id}; POST /me/members/{id}/follow | Trang thành viên kèm `followed` của người xem; {following} trả {following,followers}. Tự theo dõi trả 422 |
 | GET /members/{id}/followers; GET /members/{id}/following/members; GET /members/{id}/following/pages | Người theo dõi, thành viên đang theo dõi (mỗi dòng {id,name,region,profileKey,followed}, mới nhất trước; bản `/me` của hai danh sách đầu có `followed` của người xem) và page đang theo dõi (hồ sơ công khai, theo tên) |
+| GET /follows/{kind}/{id}; GET /me/follows/{kind}/{id}; POST /me/follows/{kind}/{id} | Theo dõi thứ chưa có page: `kind` là `competitions`, `teams`, `players` hoặc `people`; `id` là giải đấu, đội hoặc tuyển thủ trong danh mục, hoặc page của nhân sự. Trả {following,followers}, `following` null ở bản công khai; POST {following}. Giải chưa công bố, đội hoặc tuyển thủ đã vào thùng rác, hay `kind` khác thì 404 `PAGE_NOT_FOUND` |
+| GET /me/follows/entities?page=&size= | Những gì tài khoản theo dõi không qua page, mới nhất trước: {kind,id,name,imageUrl,code,followedAt}; thứ không còn hiển thị có `name` null; `code` là page đã đăng của nhân sự |
 | GET /me/member; PUT /me/member | {id,hidden,region} của chính mình, `id` null khi chưa viết gì; PUT {hidden,region} đặt lại cả hai (`region` null là bỏ trống), tạo mã nếu chưa có. Mã khu vực không phải quốc gia ISO thì 422 |
 | POST /me/posts/{id}/like | {liked,reaction?}; `reaction` mặc định `LIKE`, gửi loại khác thì thay biểu cảm cũ; trả {liked,likes,reaction,reactions}. Mọi bài trả kèm `comments` (số bình luận đang hiển thị), `reaction` của người xem và `reactions` như bình luận |
 | POST /me/pages/{id}/follow | {following} |
