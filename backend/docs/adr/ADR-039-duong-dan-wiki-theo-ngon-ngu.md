@@ -181,7 +181,8 @@ Service tự tạo slug còn thiếu cho mục công khai. Ứng viên theo lo�
 2. Wiki và Caddy: tiền tố ngôn ngữ, bảng từ mục dùng chung, dựng và phân giải đường dẫn từ `/slugs`, prerender và
    sitemap theo ngôn ngữ, chuyển hướng đường dẫn cũ. Xem mục "Wiki (PR 2)".
 3. Admin và Stream: Admin hiện và đổi slug theo ngôn ngữ (thông báo cho mã lỗi mới, chủ của slug bị chiếm qua
-   `context.takenBy`); Stream và chữ chạy trong bài dựng link Wiki từ bảng từ mục và slug.
+   `context.takenBy`); Stream và chữ chạy trong bài dựng link Wiki từ bảng từ mục và slug. Xem mục "Admin và Stream
+   (PR 3)".
 
 ## Đánh đổi
 
@@ -224,6 +225,18 @@ Cách dùng trong code nằm ở `frontend/apps/aov-wiki/docs/seo.md`, mục "Đ
 - `/` (chọn ngày 28/11/2026): đi theo ngôn ngữ người đọc đã chọn trước đó, nếu chưa chọn thì tới `/vi/`. Không đoán
   theo ngôn ngữ của trình duyệt.
 - `/auth/*` không có tiền tố.
+
+## Admin và Stream (PR 3)
+
+- Admin có ô "Đường dẫn trên Wiki" (`features/public-slugs`) ở trang tướng (tab lịch sử xuất bản), từng mục kho, chế
+  độ chơi và thuật ngữ đã lưu. Mỗi ngôn ngữ một dòng: địa chỉ hiện tại mở được, ô đổi slug và các slug cũ. Đổi là có
+  hiệu lực ngay, không qua bản nháp; bấm một slug cũ để dùng lại. Ô chỉ cho sửa khi tài khoản có quyền xuất bản của
+  loại mục đó (thuật ngữ: `hero:write`). Lỗi của backend hiện ngay dưới ô theo mã lỗi, không theo câu chữ.
+- Liên kết từ Stream và Admin tới Wiki dùng `wikiPageUrl` và `wikiEntryPath` của `packages/ui/src/lib/wiki-routes.ts`:
+  tiền tố và từ mục theo ngôn ngữ người đọc, slug lấy từ `/slugs` (Stream giữ câu trả lời trong trình duyệt,
+  `stream-wiki-slugs@1`). Chưa có bảng slug thì liên kết dùng mã, và Wiki chuyển người đọc tới địa chỉ canonical.
+- Văn bản trên Stream dán địa chỉ Wiki ở bất kỳ dạng nào (hai ngôn ngữ, slug cũ, mã, địa chỉ không tiền tố) vẫn nhận
+  ra mục đó.
 
 ## Kiểm chứng
 
