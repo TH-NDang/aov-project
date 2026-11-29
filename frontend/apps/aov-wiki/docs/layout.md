@@ -398,14 +398,13 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   `/api/wiki/v1/users/me/game-modes`. Thứ tự từng phần trên hai bố cục nằm ở `frontend/docs/RESPONSIVE.md`.
 - Tiêu đề từng phần là chữ sáng trơn cỡ tiêu đề mục (`--wiki-type-section`) trên một đường kẻ xám mờ dần sang phải. Mỗi
   khối có kiểu thẻ riêng, không lặp một khung ở mọi chỗ; mọi viền màu xám, rê chuột chỉ đổi nền hoặc viền, không phóng ảnh.
-- `/modes` mở bằng sân khấu (`ModesStage`, `modes-stage.tsx`): một chế độ được chiếu lớn (chế độ có cẩm nang trước,
-  không có thì chế độ đang mở có ảnh), ảnh phủ cả khung, tối dần bên trái và ở chân. Trên wide góc trên trái là tiêu đề
-  trang và số chế độ; dưới cùng là dòng nhỏ chữ hoa (Có cẩm nang hoặc tên nhóm), tên lớn chữ sáng, thời lượng · số người ·
-  tình trạng, giới thiệu, nút vàng bo tròn (Mở cẩm nang hoặc Xem chế độ) và liên kết chữ tới các phần hay dùng của cẩm
-  nang. Trên điện thoại sân khấu trải sát hai mép dưới thanh đầu trang trong suốt (thanh đã ghi tên trang), không có đoạn
-  giới thiệu, nút trải hết bề ngang, liên kết cuộn ngang.
-- Rồi hàng "Đang mở" (`ModesRail`, `modes-rail.tsx`): các chế độ chơi được lúc này trừ chế độ trên sân khấu, thẻ ngang
-  16:9 có ảnh, viên ghi thời hạn mở theo lời game ở góc trên, tên và thời lượng ở chân. Hàng cuộn ngang, dừng từng thẻ;
+- `/modes` mở bằng đầu trang chung của các trang danh sách (`ModesShowcase`, `modes-showcase.tsx` dùng `CatalogShowcase`),
+  như Trang phục: tiêu đề và số chế độ ở chân banner, cảnh là ảnh của chế độ nổi bật (chế độ có cẩm nang trước, không có
+  thì chế độ đang mở có ảnh) phủ bên phải, bên trái tan vào trang. Trên wide chân phải có một dòng nhỏ trên nền mờ ghi
+  "Có cẩm nang" và tên chế độ, bấm vào thì mở chế độ đó. Trên điện thoại banner trải sát hai mép dưới thanh đầu trang
+  trong suốt, thanh đã ghi tên trang.
+- Rồi hàng "Đang mở" (`ModesRail`, `modes-rail.tsx`): các chế độ chơi được lúc này, thẻ ngang 16:9 có ảnh, viên ghi
+  thời hạn mở theo lời game (và "Cẩm nang" nếu có) ở góc trên, tên và thời lượng ở chân. Hàng cuộn ngang, dừng từng thẻ;
   wide có hai nút tròn cạnh tiêu đề để lùi, tiến; điện thoại vuốt, mỗi thẻ gần hết bề ngang, thẻ sau ló ra ở mép. Hàng
   chỉ hiện khi không tìm và không lọc.
 - Cuối là "Tất cả chế độ": ô tìm (`q`) và chip lọc (`loc`: Đang mở, PVP, Giải trí, Có cẩm nang) trên một hàng, rồi các

@@ -83,6 +83,8 @@
 }
 /* How long the mode stays open, in the game's words, on a dark pill at the top. */
 .wiki-modes-rail-state {
+  display: flex;
+  gap: 10px;
   position: absolute;
   top: 10px;
   left: 10px;

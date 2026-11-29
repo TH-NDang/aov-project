@@ -8,7 +8,7 @@ import { modeCardsQuery, type ModeCard } from "./mode-api"
 import { GROUP_NAMES, hasSchedule, isOpen, ModeHeading } from "./mode-ui"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { scheduleNote } from "./mode-lead"
-import { ModesStage, ModesStageSkeleton } from "./modes-stage"
+import { ModesShowcase } from "./modes-showcase"
 import { ModesRail } from "./modes-rail"
 import { ModesWall } from "./modes-wall"
 import "./modes.css"
@@ -29,8 +29,8 @@ const GROUPS = ["PVP", "ENTERTAINMENT"] as const
 /** The modes until they load; one array, so the filtered list is not worked out again on every render. */
 const NO_MODES: ModeCard[] = []
 
-/** The mode on the stage: the first one with a guide, else the first open one with art, else the first with art. */
-function stageMode(modes: ModeCard[]) {
+/** The mode in the head's scene: the first one with a guide, else the first open one with art, else the first with art. */
+function featuredMode(modes: ModeCard[]) {
   return (
     modes.find((mode) => mode.hasGuide) ??
     modes.find((mode) => mode.art && isOpen(mode.availability)) ??
@@ -40,9 +40,10 @@ function stageMode(modes: ModeCard[]) {
 }
 
 /**
- * Every published game mode: one mode on a stage, a row of the modes open now, then every mode on a wall of tiles by
- * the game's groups, which the search and the chips narrow. Phones get the same order in their own shapes: the stage
- * under the clear header, a row to swipe, and a wall two tiles wide.
+ * Every published game mode: the catalog head every list page opens with (title, count, the featured mode's art), a
+ * row of the modes open now, then every mode on a wall of tiles by the game's groups, which the search and the chips
+ * narrow. Phones get the same order in their own shapes: the head under the clear header, a row to swipe, and a wall
+ * two tiles wide.
  */
 export function ModesPage() {
   const text = useWikiText()
@@ -63,10 +64,9 @@ export function ModesPage() {
       return true
     })
   }, [all, filter, search])
-  const staged = stageMode(all)
+  const featured = featuredMode(all)
   // The row of open modes is a way in, not a result: it stands only while nothing narrows the list.
-  const openNow =
-    filter === "all" && !search ? all.filter((mode) => isOpen(mode.availability) && mode !== staged) : NO_MODES
+  const openNow = filter === "all" && !search ? all.filter((mode) => isOpen(mode.availability)) : NO_MODES
   // A mode without a recorded schedule shows no status, so the page counts those once, in words.
   const unknownShown = visible.filter((mode) => !hasSchedule(mode.availability)).length
   const chips = useRef<HTMLDivElement>(null)
@@ -124,13 +124,13 @@ export function ModesPage() {
         role="status"
         aria-label={text("Đang tải danh sách chế độ", "Loading the list of modes")}
       >
-        <ModesStageSkeleton wide={wide} />
+        <ModesShowcase count={0} wide={wide} />
       </div>
     )
 
   return (
     <div className="wiki-mode-page wiki-mode-index">
-      {staged && <ModesStage mode={staged} count={all.length} wide={wide} />}
+      <ModesShowcase featured={featured} count={all.length} wide={wide} />
       {openNow.length > 0 && <ModesRail modes={openNow} wide={wide} />}
 
       <section className="wiki-mode-group" aria-labelledby="modes-all-title">

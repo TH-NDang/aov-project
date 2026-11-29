@@ -58,6 +58,7 @@ export function ModesRail({ modes, wide }: { modes: ModeCard[]; wide: boolean })
                 <ModeArt className="wiki-modes-rail-art" image={mode.art} name={mode.name} inCard />
                 <span className="wiki-modes-rail-state">
                   <AvailabilityState availability={mode.availability} />
+                  {mode.hasGuide && <span className="wiki-mode-tag">{text("Cẩm nang", "Guide")}</span>}
                 </span>
                 <span className="wiki-modes-rail-text">
                   <strong>{mode.name}</strong>

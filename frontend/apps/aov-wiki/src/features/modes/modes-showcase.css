@@ -1,0 +1,61 @@
+/*
+ * The game modes' scene: the featured mode's art over the whole banner, its figure on the right; the left melts into
+ * the page for the title.
+ */
+.wiki-modes-cover {
+  position: absolute;
+  inset: 0;
+}
+.wiki-modes-cover-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 78%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 34%);
+  mask-image: linear-gradient(90deg, transparent, black 34%);
+  animation: wiki-modes-cover-in 900ms ease-out backwards;
+}
+/* The line that names the featured mode: quiet, on a frosted pill, opening the mode. */
+.wiki-modes-cover-note {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 32px;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--aov-text) 14%, transparent);
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--aov-wiki-bar) 55%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--aov-text-soft);
+  text-decoration: none;
+}
+.wiki-modes-cover-note > strong {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-modes-cover-note:hover {
+  border-color: var(--wiki-edge-bright);
+}
+.wiki-modes-cover-note:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+@keyframes wiki-modes-cover-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Phones: the art across the whole width. */
+.wiki-catalog-showcase[data-layout="compact"] .wiki-modes-cover-art {
+  width: 100%;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-modes-cover-art {
+    animation: none;
+  }
+}
