@@ -18,13 +18,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** The tier an editor gave a trait in a hero's kit, compared with the other heroes that have it (ADR-040). */
+/** Where an editor placed a hero among the heroes that have a trait, 1 the strongest (ADR-040). */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(schema = "hero", name = "hero_trait_tier")
-@IdClass(HeroTraitTierRow.Key.class)
-public class HeroTraitTierRow extends AssignedIdentifierEntity<HeroTraitTierRow.Key> {
+@Table(schema = "hero", name = "hero_trait_order")
+@IdClass(HeroTraitOrderRow.Key.class)
+public class HeroTraitOrderRow extends AssignedIdentifierEntity<HeroTraitOrderRow.Key> {
     @Id
     @Enumerated(EnumType.STRING)
     private TraitCode traitCode;
@@ -32,25 +32,17 @@ public class HeroTraitTierRow extends AssignedIdentifierEntity<HeroTraitTierRow.
     @Id
     private UUID heroId;
 
-    /** Stored as {@code SMALLINT}; read and written as an {@code int}. */
-    private short tier;
+    @Setter
+    private int position;
 
     @Setter
     private Instant updatedAt;
 
-    public static HeroTraitTierRow of(TraitCode traitCode, UUID heroId) {
-        var row = new HeroTraitTierRow();
+    public static HeroTraitOrderRow of(TraitCode traitCode, UUID heroId) {
+        var row = new HeroTraitOrderRow();
         row.traitCode = traitCode;
         row.heroId = heroId;
         return row;
-    }
-
-    public int getTier() {
-        return tier;
-    }
-
-    public void setTier(int tier) {
-        this.tier = (short) tier;
     }
 
     @Override

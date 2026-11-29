@@ -13,7 +13,7 @@ import com.wikiaov.hero.internal.traits.domain.TraitLadder;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Entry;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Kit;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Standing;
-import com.wikiaov.hero.internal.traits.persistence.HeroTraitTierRepository;
+import com.wikiaov.hero.internal.traits.persistence.HeroTraitOrderRepository;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -41,7 +41,7 @@ public class HeroTraitStandings {
     private final HeroQueries queries;
     private final HeroSkillSnapshots skills;
     private final HeroForms forms;
-    private final HeroTraitTierRepository tiers;
+    private final HeroTraitOrderRepository orders;
 
     /** The ladder of every trait in the fixed trait order; a trait no hero has gets an empty ladder. */
     public Map<TraitCode, List<Standing>> read(String region) {
@@ -60,14 +60,14 @@ public class HeroTraitStandings {
         ids.remove(null);
         var traits = skills.traits(ids);
         var kits = skills.kits(ids);
-        Map<String, Integer> given = new HashMap<>();
-        tiers.findAll().forEach(row -> given.put(row.getTraitCode() + "/" + row.getHeroId(), row.getTier()));
+        Map<String, Integer> placed = new HashMap<>();
+        orders.findAll().forEach(row -> placed.put(row.getTraitCode() + "/" + row.getHeroId(), row.getPosition()));
 
         Map<TraitCode, List<Entry>> entries = new EnumMap<>(TraitCode.class);
         skillSets.forEach((heroId, skillSetId) -> traits.getOrDefault(skillSetId, List.of()).forEach(trait -> {
             var kit = kit(trait, kits.getOrDefault(skillSetId, Map.of()));
             entries.computeIfAbsent(trait.code(), code -> new ArrayList<>()).add(
-                    new Entry(heroId, codes.get(heroId), kit, given.get(trait.code() + "/" + heroId)));
+                    new Entry(heroId, codes.get(heroId), kit, placed.get(trait.code() + "/" + heroId)));
         }));
 
         Map<TraitCode, List<Standing>> result = new EnumMap<>(TraitCode.class);

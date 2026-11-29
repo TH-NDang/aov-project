@@ -15,61 +15,41 @@ import org.junit.jupiter.api.Test;
 class TraitLadderTest {
 
     @Test
-    void onlyHeroesWithATierAreRankedAndTheTierComesBeforeTheKit() {
+    void onlyPlacedHeroesAreRankedInTheEditorsOrderWithoutGaps() {
         var ladder = TraitLadder.rank(List.of(
-                entry("nakroth", kit(3, false, null, "6"), 4),
+                entry("nakroth", kit(3, false, null, "6"), 7),
                 entry("florentino", kit(3, true, null, "2"), null),
-                entry("murad", kit(2, false, null, "5"), 5),
+                entry("murad", kit(2, false, null, "5"), 2),
                 entry("zuka", kit(1, false, null, "8"), 4)));
 
         assertThat(ladder).extracting(standing -> standing.entry().heroCode(), Standing::rank)
-                .containsExactly(tuple("murad", 1), tuple("nakroth", 2), tuple("zuka", 3), tuple("florentino", null));
+                .containsExactly(tuple("murad", 1), tuple("zuka", 2), tuple("nakroth", 3), tuple("florentino", null));
     }
 
     @Test
-    void heroesWithTheSameTierAndTheSameKitShareARank() {
+    void theKitLinesUpTheUnplacedHeroesByMoreSkillsThenPassivesThenLongerControlThenShorterCooldowns() {
         var ladder = TraitLadder.rank(List.of(
-                entry("a", kit(1, false, null, "10"), 3),
-                entry("b", kit(1, false, null, "10"), 3),
-                entry("c", kit(1, false, null, "12"), 3)));
+                entry("cooldown-short", kit(1, false, null, "4"), null),
+                entry("no-cooldown", kit(1, false, null, null), null),
+                entry("passive", kit(1, true, null, "20"), null),
+                entry("two-skills", kit(2, false, null, "30"), null),
+                entry("control", new Kit(1, false, new BigDecimal("1.5"), new BigDecimal("30")), null),
+                entry("cooldown-long", kit(1, false, null, "9"), null),
+                entry("placed", kit(1, false, null, null), 9)));
 
-        assertThat(ladder).extracting(standing -> standing.entry().heroCode(), Standing::rank)
-                .containsExactly(tuple("a", 1), tuple("b", 1), tuple("c", 3));
+        assertThat(ladder).extracting(standing -> standing.entry().heroCode()).containsExactly("placed",
+                "two-skills", "passive", "control", "cooldown-short", "cooldown-long", "no-cooldown");
     }
 
     @Test
-    void theKitOrdersMoreSkillsThenPassivesThenLongerControlThenShorterCooldowns() {
+    void heroesWhoseKitsReadTheSameWaitInCodeOrder() {
         var ladder = TraitLadder.rank(List.of(
-                entry("cooldown-short", kit(1, false, null, "4"), 1),
-                entry("no-cooldown", kit(1, false, null, null), 1),
-                entry("passive", kit(1, true, null, "20"), 1),
-                entry("two-skills", kit(2, false, null, "30"), 1),
-                entry("control", new Kit(1, false, new BigDecimal("1.5"), new BigDecimal("30")), 1),
-                entry("cooldown-long", kit(1, false, null, "9"), 1)));
-
-        assertThat(ladder).extracting(standing -> standing.entry().heroCode()).containsExactly("two-skills",
-                "passive", "control", "cooldown-short", "cooldown-long", "no-cooldown");
-    }
-
-    @Test
-    void theSuggestedTierSplitsTheKitOrderIntoFiveBands() {
-        var entries = new java.util.ArrayList<Entry>();
-        for (int n = 0; n < 10; n++) {
-            entries.add(entry("hero-" + n, kit(1, false, null, String.valueOf(n + 1)), null));
-        }
-
-        assertThat(TraitLadder.rank(entries)).extracting(Standing::suggested)
-                .containsExactly(5, 5, 4, 4, 3, 3, 2, 2, 1, 1);
-    }
-
-    @Test
-    void heroesWhoseKitsReadTheSameGetTheSameSuggestion() {
-        var ladder = TraitLadder.rank(List.of(
+                entry("c", kit(1, false, null, null), null),
                 entry("a", kit(1, false, null, null), null),
-                entry("b", kit(1, false, null, null), null),
-                entry("c", kit(1, false, null, null), null)));
+                entry("b", kit(1, false, null, null), null)));
 
-        assertThat(ladder).extracting(Standing::suggested).containsOnly(5);
+        assertThat(ladder).extracting(standing -> standing.entry().heroCode()).containsExactly("a", "b", "c");
+        assertThat(ladder).extracting(Standing::rank).containsOnlyNulls();
     }
 
     @Test
@@ -83,8 +63,8 @@ class TraitLadderTest {
         assertThat(TraitLadder.control(TraitCode.HARD_CC, null)).isNull();
     }
 
-    private static Entry entry(String code, Kit kit, Integer tier) {
-        return new Entry(UUID.nameUUIDFromBytes(code.getBytes()), code, kit, tier);
+    private static Entry entry(String code, Kit kit, Integer position) {
+        return new Entry(UUID.nameUUIDFromBytes(code.getBytes()), code, kit, position);
     }
 
     private static Kit kit(int skills, boolean passive, String control, String cooldown) {

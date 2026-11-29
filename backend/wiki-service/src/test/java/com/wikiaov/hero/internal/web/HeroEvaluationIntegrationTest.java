@@ -190,52 +190,55 @@ class HeroEvaluationIntegrationTest {
     }
 
     @Test
-    void editorsGiveTraitTiersAndReadersSeeOnlyTheHeroesWithATierRanked() throws Exception {
+    void editorsOrderTheHeroesOfATraitAndReadersSeeOnlyThePlacedOnesRanked() throws Exception {
         UUID florentino = publishedWithTraits("florentino", "Florentino",
                 trait("HARD_CC", List.of("skill-1-1"), "Hào hoa (choáng 0.75 giây)"),
                 Map.of("code", "DASH", "skillKeys", List.of("skill-1-1", "skill-2-1"), "translations", List.of()));
         UUID nakroth = publishedWithTraits("nakroth", "Nakroth",
                 trait("HARD_CC", List.of("skill-2-1"), "Trảm phong (hất tung 1 giây)"),
                 Map.of("code", "DASH", "skillKeys", List.of("skill-2-1"), "translations", List.of()));
+        UUID murad = publishedWithTraits("murad", "Murad",
+                Map.of("code", "DASH", "skillKeys", List.of("skill-1-1"), "translations", List.of()));
 
-        var board = (List<Map<String, Object>>) send(get(ROOT + "/admin/hero-trait-tiers"), null, 200).get("traits");
-        assertThat(boardHeroes(board, "DASH")).extracting(h -> h.get("code"), h -> h.get("tier"),
-                h -> h.get("suggestedTier"), h -> h.get("rank"), h -> h.get("skills"))
-                .containsExactly(tuple("florentino", null, 5, null, 2), tuple("nakroth", null, 3, null, 1));
+        var board = board();
+        assertThat(boardHeroes(board, "DASH")).extracting(h -> h.get("code"), h -> h.get("rank"), h -> h.get("skills"))
+                .containsExactly(tuple("florentino", null, 2), tuple("murad", null, 1), tuple("nakroth", null, 1));
         assertThat(boardHeroes(board, "HARD_CC"))
                 .extracting(h -> h.get("code"), h -> ((Number) h.get("control")).doubleValue())
                 .containsExactly(tuple("nakroth", 1.0), tuple("florentino", 0.75));
-        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("florentino", null, null),
-                tuple("nakroth", null, null));
+        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("florentino", null),
+                tuple("murad", null), tuple("nakroth", null));
 
-        String dash = ROOT + "/admin/hero-trait-tiers/DASH";
-        send(put(dash), Map.of("changes", List.of(change(nakroth, 5, null), change(florentino, 4, null))), 204);
-        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("nakroth", 1, 5),
-                tuple("florentino", 2, 4));
-        send(put(dash), Map.of("changes", List.of(change(florentino, 5, 4))), 204);
-        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("florentino", 1, 5),
-                tuple("nakroth", 2, 5));
-        send(put(dash), Map.of("changes", List.of(change(nakroth, null, 5))), 204);
-        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("florentino", 1, 5),
-                tuple("nakroth", null, null));
+        String dash = ROOT + "/admin/hero-trait-orders/DASH";
+        String first = revision(board, "DASH");
+        send(put(dash), order(first, nakroth, florentino), 204);
+        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("nakroth", 1), tuple("florentino", 2),
+                tuple("murad", null));
+        assertThat(code(send(put(dash), order(first, florentino), 409))).isEqualTo("HERO_TRAIT_ORDER_CONFLICT");
 
-        assertThat(code(send(put(dash), Map.of("changes", List.of(change(florentino, 3, 4))), 409)))
-                .isEqualTo("HERO_TRAIT_TIER_CONFLICT");
-        assertThat(code(send(put(dash), Map.of("changes", List.of(change(florentino, 6, 5))), 422)))
+        send(put(dash), order(revision(board(), "DASH"), murad, florentino, nakroth), 204);
+        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("murad", 1), tuple("florentino", 2),
+                tuple("nakroth", 3));
+        send(put(dash), order(revision(board(), "DASH"), florentino), 204);
+        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("florentino", 1), tuple("murad", null),
+                tuple("nakroth", null));
+        send(put(dash), order(revision(board(), "DASH"), florentino), 204);
+        assertThat(rankedWith(traitIndex(), "HARD_CC")).containsExactly(tuple("nakroth", null),
+                tuple("florentino", null));
+
+        String latest = revision(board(), "DASH");
+        assertThat(code(send(put(dash), order(latest, florentino, florentino), 422)))
                 .isEqualTo("HERO_INVALID_CONTENT");
-        assertThat(code(send(put(dash), Map.of("changes", List.of(change(florentino, 3, 5),
-                change(florentino, 2, 5))), 422))).isEqualTo("HERO_INVALID_CONTENT");
-        assertThat(code(send(put(dash), Map.of("changes", List.of(change(UUID.randomUUID(), 3, null))), 404)))
-                .isEqualTo("HERO_NOT_FOUND");
-        send(put(ROOT + "/admin/hero-trait-tiers/FLYING"), Map.of("changes", List.of(change(florentino, 3, 5))),
-                400);
-        send(get(ROOT + "/admin/hero-trait-tiers").param("unknown", "1"), null, 400);
+        assertThat(code(send(put(dash), order(null, florentino), 422))).isEqualTo("HERO_INVALID_CONTENT");
+        assertThat(code(send(put(dash), order(latest, UUID.randomUUID()), 404))).isEqualTo("HERO_NOT_FOUND");
+        send(put(ROOT + "/admin/hero-trait-orders/FLYING"), order(latest, florentino), 400);
+        send(get(ROOT + "/admin/hero-trait-orders").param("unknown", "1"), null, 400);
         mvc.perform(put(dash).with(jwt().authorities(new SimpleGrantedAuthority("catalog:read")))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("changes", List.of(change(florentino, 3, 5))))))
+                .content(json.writeValueAsString(order(latest, florentino))))
                 .andExpect(status().isForbidden());
 
-        assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action='HERO_TRAIT_TIERS_SET'")
+        assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action='HERO_TRAIT_ORDER_SET'")
                 .query(Long.class).single()).isEqualTo(3L);
     }
 
@@ -412,9 +415,17 @@ class HeroEvaluationIntegrationTest {
         return (List<Map<String, Object>>) send(get(ROOT + "/hero-traits"), null, 200).get("traits");
     }
 
+    private List<Map<String, Object>> board() throws Exception {
+        return (List<Map<String, Object>>) send(get(ROOT + "/admin/hero-trait-orders"), null, 200).get("traits");
+    }
+
+    private static String revision(List<Map<String, Object>> board, String code) {
+        return board.stream().filter(entry -> entry.get("code").equals(code)).findFirst()
+                .map(entry -> (String) entry.get("revision")).orElseThrow();
+    }
+
     private static List<Tuple> rankedWith(List<Map<String, Object>> index, String code) {
-        return boardHeroes(index, code).stream().map(h -> tuple(h.get("code"), h.get("rank"), h.get("tier")))
-                .toList();
+        return boardHeroes(index, code).stream().map(h -> tuple(h.get("code"), h.get("rank"))).toList();
     }
 
     private static List<Map<String, Object>> boardHeroes(List<Map<String, Object>> traits, String code) {
@@ -422,12 +433,11 @@ class HeroEvaluationIntegrationTest {
                 .map(entry -> (List<Map<String, Object>>) entry.get("heroes")).orElseThrow();
     }
 
-    private static Map<String, Object> change(UUID hero, Integer tier, Integer previousTier) {
-        var change = new HashMap<String, Object>();
-        change.put("heroId", hero);
-        change.put("tier", tier);
-        change.put("previousTier", previousTier);
-        return change;
+    private static Map<String, Object> order(String revision, UUID... heroes) {
+        var order = new HashMap<String, Object>();
+        order.put("heroes", List.of(heroes));
+        order.put("revision", revision);
+        return order;
     }
 
     private Map<String, Object> draft(String code, String name) throws Exception {

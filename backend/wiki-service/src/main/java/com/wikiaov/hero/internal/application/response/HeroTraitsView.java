@@ -18,15 +18,13 @@ public record HeroTraitsView(
     /**
      * A hero with the trait.
      *
-     * @param rank where the hero stands among the heroes with the trait, 1 the strongest, equal heroes sharing a rank;
-     *             {@code null} until an editor gives a tier
-     * @param tier how strong the trait is in the kit, from 1 to 5, as an editor gave it; {@code null} when none
+     * @param rank where the hero stands among the heroes with the trait, 1 the strongest, as an editor ordered them;
+     *             {@code null} until the hero is placed
      */
     public record Hero(
             UUID id,
             String code,
-            Integer rank,
-            Integer tier
+            Integer rank
     ) {
     }
 }

@@ -42,7 +42,7 @@ public enum HeroErrorCode implements ApiErrorCode {
     HERO_STAT_RULE_CONFLICT(HttpStatus.CONFLICT),
     HERO_SLUG_INVALID(HttpStatus.BAD_REQUEST),
     HERO_SLUG_TAKEN(HttpStatus.CONFLICT),
-    HERO_TRAIT_TIER_CONFLICT(HttpStatus.CONFLICT);
+    HERO_TRAIT_ORDER_CONFLICT(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

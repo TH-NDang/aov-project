@@ -1,9 +1,9 @@
 package com.wikiaov.hero.internal.web;
 
 import com.wikiaov.hero.internal.domain.HeroContent.TraitCode;
-import com.wikiaov.hero.internal.traits.application.HeroTraitTiers;
-import com.wikiaov.hero.internal.traits.application.HeroTraitTiers.Board;
-import com.wikiaov.hero.internal.traits.application.HeroTraitTiers.SetTiers;
+import com.wikiaov.hero.internal.traits.application.HeroTraitOrders;
+import com.wikiaov.hero.internal.traits.application.HeroTraitOrders.Board;
+import com.wikiaov.hero.internal.traits.application.HeroTraitOrders.SetOrder;
 import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.QueryParameters;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,21 +21,21 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(ApiPaths.ADMIN + "/hero-trait-tiers")
-public class HeroTraitTiersController implements HeroTraitTiersApi {
-    private final HeroTraitTiers tiers;
+@RequestMapping(ApiPaths.ADMIN + "/hero-trait-orders")
+public class HeroTraitOrdersController implements HeroTraitOrdersApi {
+    private final HeroTraitOrders orders;
 
     @Override
     @GetMapping(version = "1")
     public Board board(@RequestParam(defaultValue = "VN") String region, HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of("region"));
-        return tiers.board(region);
+        return orders.board(region);
     }
 
     @Override
     @PutMapping(path = "/{code}", version = "1")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void set(@PathVariable TraitCode code, @RequestBody SetTiers input) {
-        tiers.set(code, input);
+    public void set(@PathVariable TraitCode code, @RequestBody SetOrder input) {
+        orders.set(code, input);
     }
 }
