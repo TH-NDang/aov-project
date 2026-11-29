@@ -219,3 +219,27 @@
     forced-color-adjust: none;
   }
 }
+/* Where the next leg of a league begins, and the name of each leg at the foot of the field, on its own side. */
+.tn-race-legline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--at) * 100%);
+  width: 0;
+  border-left: 1px dashed color-mix(in srgb, var(--hub-text) 34%, transparent);
+}
+.tn-race-legname {
+  position: absolute;
+  bottom: 2px;
+  left: calc(var(--at) * 100%);
+  padding: 1px 6px;
+  border-radius: var(--hub-radius-sm);
+  background: color-mix(in srgb, var(--hub-surface) 86%, transparent);
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(6px);
+}

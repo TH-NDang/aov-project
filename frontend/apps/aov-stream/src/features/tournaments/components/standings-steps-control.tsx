@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { legName } from "@aov/community-contracts/stage-legs"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import type { LegStop } from "../../../lib/leg-stops"
 import { stepDays, stepWords } from "../../../lib/standing-words"
 import type { StandingStep } from "../../../lib/standings-steps"
 import type { ShownStep } from "./standings-address"
@@ -127,5 +129,28 @@ export function StepRange({
       }}
       onChange={(event) => step.move(Number(event.target.value))}
     />
+  )
+}
+
+/** The ways to the end of each leg of a league that has ended, "After the first leg", beside the control of its steps. */
+export function LegJumps({ stops, step }: { stops: LegStop[]; step: ShownStep }) {
+  const { text } = useStreamLocale()
+  const ended = stops.filter((stop) => stop.complete)
+  if (!ended.length) return null
+  const name = (stop: LegStop, english: boolean) =>
+    legName(stop.leg, stop.count, (vi, en) => (english ? en : vi)).toLowerCase()
+  return (
+    <div className="tn-steps-legs" role="group" aria-label={text("Bảng khi hết một lượt", "The table after a leg")}>
+      {ended.map((stop) => (
+        <button
+          key={stop.leg}
+          type="button"
+          aria-pressed={step.shown === stop.last}
+          onClick={() => step.read(stop.last)}
+        >
+          {text(`Hết ${name(stop, false)}`, `After the ${name(stop, true)}`)}
+        </button>
+      ))}
+    </div>
   )
 }

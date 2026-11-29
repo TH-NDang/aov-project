@@ -8,6 +8,7 @@ import { competitionMatches, type CompetitionMatch } from "../../../lib/match-mo
 import { dayMonth } from "../../../lib/match-time"
 import { placeZones, type PlaceZones } from "../../../lib/place-zones"
 import { LEAST_RACE } from "../../../lib/race-model"
+import { legStops, type LegStop } from "../../../lib/leg-stops"
 import { groupWords } from "../../../lib/standing-words"
 import { hasDraws, standingGroups, tableOver, type StandingGroup } from "../../../lib/standings-model"
 import { movement, type SteppedTable } from "../../../lib/standings-steps"
@@ -17,7 +18,7 @@ import { StandingsMatches } from "./standings-matches"
 import { StandingsRace } from "./standings-race"
 import { StandingsReason } from "./standings-reason"
 import type { TableReading } from "./standings-row"
-import { StepButtons, StepRange } from "./standings-steps-control"
+import { LegJumps, StepButtons, StepRange } from "./standings-steps-control"
 import { StandingsRows, tableName } from "./standings-table"
 import { StageMeetings } from "./stage-meetings"
 import "./standings-stage.css"
@@ -49,6 +50,8 @@ type GroupProps = Following & {
   feed: GameFeed | null
   lit: string | null
   onPoint: (team: string | null) => void
+  /** The legs of a league among its steps. */
+  legs: LegStop[]
 }
 
 /** One group of a stage: its race and its table, why its borders fell where they fell, its matches and its meetings. */
@@ -70,6 +73,7 @@ function Group({
   followed,
   onFollow,
   onPoint,
+  legs,
 }: GroupProps) {
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
@@ -106,6 +110,7 @@ function Group({
             shown={step.shown}
             gold={over}
             lit={lit}
+            legs={legs}
           />
         )}
         {control && compact && (
@@ -180,6 +185,10 @@ export function StandingsStage({
   )
   const steps = stepped?.steps ?? []
   const step = useShownStep(steps, stage.code, first)
+  const legs = useMemo(
+    () => (stepped ? legStops(stage, view.content.plan.matches, stepped.steps) : []),
+    [stage, view, stepped],
+  )
   const raced = groups.map(({ rows }) => steps.length >= LEAST_RACE && rows.length >= LEAST_RACE)
   const [pointed, setPointed] = useState<string | null>(null)
   const over = tableOver(view, table)
@@ -202,9 +211,12 @@ export function StandingsStage({
             {stageName(stage.name)} <small>{state}</small>
           </h2>
         </div>
-        {control && !(compact && within) && (
+        {control && (legs.length > 0 || !(compact && within)) && (
           <div className="tn-stand-control">
-            <StepButtons {...control}>{!within && steps.length > 2 && <StepRange {...control} />}</StepButtons>
+            {!(compact && within) && (
+              <StepButtons {...control}>{!within && steps.length > 2 && <StepRange {...control} />}</StepButtons>
+            )}
+            <LegJumps stops={legs} step={step} />
           </div>
         )}
       </div>
@@ -229,6 +241,7 @@ export function StandingsStage({
             followed={followed}
             onFollow={onFollow}
             onPoint={setPointed}
+            legs={legs}
           />
         ))}
       </div>
