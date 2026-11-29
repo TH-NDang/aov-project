@@ -7,9 +7,11 @@ import com.wikiaov.hero.internal.domain.HeroContent.TraitCode;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Entry;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Kit;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Standing;
+import com.wikiaov.hero.internal.traits.domain.TraitLadder.TraitSkill;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class TraitLadderTest {
@@ -33,7 +35,7 @@ class TraitLadderTest {
                 entry("no-cooldown", kit(1, false, null, null), null),
                 entry("passive", kit(1, true, null, "20"), null),
                 entry("two-skills", kit(2, false, null, "30"), null),
-                entry("control", new Kit(1, false, new BigDecimal("1.5"), new BigDecimal("30")), null),
+                entry("control", kit(1, false, "1.5", "30"), null),
                 entry("cooldown-long", kit(1, false, null, "9"), null),
                 entry("placed", kit(1, false, null, null), 9)));
 
@@ -57,6 +59,7 @@ class TraitLadderTest {
         assertThat(TraitLadder.control(TraitCode.HARD_CC, "Hào hoa (choáng 0.75 giây); Tài hoa (hất tung 1,5 giây)"))
                 .isEqualByComparingTo("1.5");
         assertThat(TraitLadder.control(TraitCode.SILENCE, "Silences for 2 seconds")).isEqualByComparingTo("2");
+        assertThat(TraitLadder.control(TraitCode.SUPPRESS, "Giam cầm (áp chế 2.5 giây)")).isEqualByComparingTo("2.5");
         assertThat(TraitLadder.control(TraitCode.HARD_CC, "Stun 1s, area")).isEqualByComparingTo("1");
         assertThat(TraitLadder.control(TraitCode.DASH, "Thưởng hoa (hồi chiêu 2 giây)")).isNull();
         assertThat(TraitLadder.control(TraitCode.HARD_CC, "Hào hoa")).isNull();
@@ -68,7 +71,9 @@ class TraitLadderTest {
     }
 
     private static Kit kit(int skills, boolean passive, String control, String cooldown) {
-        return new Kit(skills, passive, control == null ? null : new BigDecimal(control),
+        var given = IntStream.rangeClosed(1, skills)
+                .mapToObj(slot -> new TraitSkill("skill-" + slot + "-1", passive && slot == 1, slot, null)).toList();
+        return new Kit(given, control == null ? null : new BigDecimal(control),
                 cooldown == null ? null : new BigDecimal(cooldown));
     }
 }

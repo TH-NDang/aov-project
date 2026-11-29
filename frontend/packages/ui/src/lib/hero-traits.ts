@@ -19,6 +19,7 @@ export type HeroTraitCode =
   | "DAMAGE_REDUCTION"
   | "REVIVE"
   | "HARD_CC"
+  | "SUPPRESS"
   | "DISPLACE"
   | "SILENCE"
   | "ALLY_HEAL"
@@ -156,6 +157,16 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     en: "Hard crowd control",
     shortVi: "Khống chế cứng",
     shortEn: "Hard control",
+  },
+  {
+    // Purify and the release of the support items say they lift every control, yet some skills hold regardless, so
+    // an editor marks them skill by skill (ADR-029); such a skill keeps its hard control too.
+    code: "SUPPRESS",
+    group: "CONTROL",
+    vi: "Áp chế, không giải được",
+    en: "Suppression, cannot be cleansed",
+    shortVi: "Áp chế",
+    shortEn: "Suppression",
   },
   {
     code: "DISPLACE",

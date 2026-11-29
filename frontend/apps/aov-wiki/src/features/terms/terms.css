@@ -79,28 +79,28 @@
   grid-area: art;
   color: var(--term-color, var(--aov-text-soft));
 }
+/* The name, the pencil that suggests an edit at its end, and the other names on the full width under both. */
 .wiki-term-head {
   display: grid;
   grid-area: head;
+  grid-template-columns: minmax(0, 1fr) auto;
   min-height: 40px;
   align-content: center;
+  column-gap: 8px;
 }
+/* The pencil's target reaches into the card's padding, so the name keeps its line and its width. */
+.wiki-term-edit {
+  display: flex;
+  align-self: center;
+  margin: -10px -10px -10px 0;
+}
+/* The name is plain text in the term's colour: the card is already on the page, so it leads nowhere. */
 .wiki-term h2 {
   font: var(--wiki-type-entry);
-}
-/* The name leads to the term's own address: its target is taller than its line without moving anything. */
-.wiki-term h2 a {
-  display: inline-block;
-  margin-block: -8px;
-  padding-block: 8px;
   color: var(--term-color, var(--aov-text));
-  text-decoration: none;
-}
-.wiki-term h2 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .wiki-term-aliases {
+  grid-column: 1 / -1;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }

@@ -3740,7 +3740,7 @@ GET    /api/wiki/v1/hero-traits?region=VN
 }
 ```
 
-Quy tắc: tối đa 32 đặc điểm; `code` thuộc 22 mã của ADR-029 (mã lạ trả 400), không trùng; `skillKeys` tối đa 20, phải
+Quy tắc: tối đa 32 đặc điểm; `code` thuộc 23 mã của ADR-029 (mã lạ trả 400), không trùng; `skillKeys` tối đa 20, phải
 là kỹ năng của phần kỹ năng hiện tại của bản nháp (có thể rỗng, khóa lặp lại được gộp); `translations` tối đa 30,
 locale chuẩn không trùng, `detail` 1–300 ký tự. Sai trả 422 `HERO_INVALID_CONTENT`. Server sắp đặc điểm theo thứ tự
 cố định, kỹ năng và locale theo thứ tự chữ, bỏ khoảng trắng hai đầu. Không đổi gì thì không tạo phiên bản kỹ năng mới.
@@ -3768,10 +3768,12 @@ GET    /api/wiki/v1/admin/hero-trait-orders?region=VN
 PUT    /api/wiki/v1/admin/hero-trait-orders/{code}
 ```
 
-- `GET` cần `catalog:read`, trả `{region, traits: [{code, revision, heroes: [{id, code, rank, skills, passive,
-  control, cooldown}]}]}` theo thứ tự cố định của 22 mã; `heroes` xếp như `/hero-traits`. `revision` đặt tên cho thứ tự
-  đang lưu của đặc điểm. `skills` là số kỹ năng có đặc điểm, `passive` có nội tại trong đó, `control` là số giây khống
-  chế lớn nhất đọc từ dòng chi tiết tiếng Việt (chỉ `HARD_CC`, `DISPLACE`, `SILENCE`), `cooldown` là hồi chiêu cấp 1 nhỏ
+- `GET` cần `catalog:read`, trả `{region, traits: [{code, revision, heroes: [{id, code, rank, skills: [{key, slot,
+  passive, name}], control, cooldown}]}]}` theo thứ tự cố định của 23 mã; `heroes` xếp như `/hero-traits`. `revision` đặt tên cho thứ tự
+  đang lưu của đặc điểm. `skills` là các kỹ năng mang đặc điểm theo thứ tự của đặc điểm: `slot` là vị trí game đánh số
+  (0 là nội tại, theo `sourceSlot` của ảnh chụp hoặc khóa `skill-N-M`, không rõ thì `null`), `passive` là nội tại, `name`
+  là tên tiếng Việt hoặc tên ở ngôn ngữ đầu tiên. `control` là số giây khống
+  chế lớn nhất đọc từ dòng chi tiết tiếng Việt (chỉ `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`), `cooldown` là hồi chiêu cấp 1 nhỏ
   nhất của kỹ năng chủ động; không đọc được thì `null`. Tham số lạ trả 400.
 - `PUT` cần `hero:write`, body `{heroes: [heroId...], revision}`: cả thứ tự của một đặc điểm, mạnh nhất trước, tối đa
   200 tướng, mỗi tướng một lần; tướng không có trong danh sách thành chưa xếp, danh sách rỗng bỏ cả thứ tự. `revision`
@@ -3831,7 +3833,7 @@ theo id của dạng. Không phân trang: mỗi tướng của game có tối đ
 `null` và `entries` rỗng.
 
 **Tướng theo đặc điểm** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`). Trả
-`{region, traits:[{code, heroes:[{id, code}]}]}` cho cả 22 mã theo thứ tự cố định, tính từ phiên bản người đọc đang
+`{region, traits:[{code, heroes:[{id, code}]}]}` cho cả 23 mã theo thứ tự cố định, tính từ phiên bản người đọc đang
 thấy của từng tướng trong thị trường. Liệt kê tướng thường và từng dạng; tướng chứa các dạng không có trong danh sách.
 
 ## Tệp nguồn riêng tư và dung lượng R2 (ADR-030)

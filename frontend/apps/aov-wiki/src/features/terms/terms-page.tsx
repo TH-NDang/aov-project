@@ -17,6 +17,8 @@ import { PageSearch } from "../../components/page-search"
 import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
 import { warehousePath } from "../../lib/wiki-catalog"
 import { readsInParts, readsWide } from "./term-layout"
+import { FeedbackDialog } from "../../components/feedback-dialog"
+import { SECTION_NAMES } from "../../lib/wiki-sections"
 
 /** A term with no picture of its own wears the glossary's mark. */
 const GlossaryMark = gameIcon("spell-book")
@@ -164,10 +166,24 @@ export function TermsPage() {
                       style={color ? ({ "--term-color": color } as CSSProperties) : undefined}
                     >
                       <Art size={40} className="wiki-term-art" />
+                      {/* The page already shows every term, so the name is a heading, not a link to its own card. */}
                       <div className="wiki-term-head">
-                        <h2>
-                          <Link to={href(`/terms/${encodeURIComponent(entity.id)}`)}>{translation.name}</Link>
-                        </h2>
+                        <h2>{translation.name}</h2>
+                        <span className="wiki-term-edit">
+                          <FeedbackDialog
+                            target={`${text(...SECTION_NAMES.terms)} · ${translation.name}`}
+                            identity={`terms/${entity.id}`}
+                            fields={[
+                              {
+                                label: text("Giải thích", "Explanation"),
+                                value: translation.description,
+                                multiline: true,
+                              },
+                              { label: text("Tên thuật ngữ", "Term name"), value: translation.name },
+                              { label: text("Tên gọi khác", "Other names"), value: translation.aliases.join(", ") },
+                            ]}
+                          />
+                        </span>
                         {translation.aliases.length > 0 && (
                           <p className="wiki-term-aliases">
                             {text("Còn gọi là", "Also called")} {translation.aliases.join(", ")}

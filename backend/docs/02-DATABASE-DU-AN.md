@@ -415,7 +415,7 @@ trị hiện tại, không thuộc phiên bản kỹ năng; biên tập viên đ
 
 | Column | Type | Ghi chú |
 |---|---|---|
-| trait_code | VARCHAR(32) | một trong 22 mã của ADR-029 |
+| trait_code | VARCHAR(32) | một trong 23 mã của ADR-029 (V096 thêm `SUPPRESS`) |
 | hero_id | UUID FK `hero.hero` | tướng hoặc dạng (ADR-024) |
 | position | INTEGER | từ 1 |
 | updated_at | TIMESTAMPTZ | |
@@ -2454,7 +2454,7 @@ Migration V072 thêm ba bảng con của phần kỹ năng (`hero.hero_skill_set
 | Cột | Ý nghĩa |
 |---|---|
 | `skill_set_revision_id` | FK `hero_skill_set_revision` |
-| `trait_code` | `VARCHAR(32)`, `CHECK` trong 22 mã: `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`, `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`, `HARD_CC`, `DISPLACE`, `SILENCE`, `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION` |
+| `trait_code` | `VARCHAR(32)`, `CHECK` trong 23 mã (V096 thêm `SUPPRESS`): `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`, `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`, `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`, `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION` |
 
 Khóa chính `(skill_set_revision_id, trait_code)`; chỉ mục `trait_code` phục vụ danh sách tướng theo đặc điểm. Thêm mã
 mới là đổi `CHECK` bằng migration mới.
