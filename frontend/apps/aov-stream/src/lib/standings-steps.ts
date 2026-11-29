@@ -1,12 +1,13 @@
 import type { CompetitionStage, CompetitionStanding, CompetitionView } from "@aov/community-contracts"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
+import { planSteps, type StepKind } from "@aov/community-contracts/match-steps"
 import { competitionMatches, planZone, type CompetitionMatch } from "./match-model.ts"
 import { standingGroups } from "./standings-model.ts"
 
 type Table = CompetitionView["content"]["standings"][number]
 
-/** What a step of a table counts: the rounds or weeks the plan names, or the days matches were played on. */
-export type StepKind = "ROUND" | "WEEK" | "MATCHDAY" | "DAY"
+export { labelStep, type StepKind } from "@aov/community-contracts/match-steps"
+
 export type StandingStep = {
   /** What the address calls the step: the number of a round or a week, or a day as yyyy-mm-dd. */
   key: string
@@ -22,22 +23,6 @@ export type StandingStep = {
 /** One group of a stage: who plays in it, and its table after every step, each in order. */
 export type SteppedGroup = { name: string | null; tables: CompetitionStanding[][] }
 export type SteppedTable = { steps: StandingStep[]; groups: SteppedGroup[] }
-
-const LABELS: [RegExp, StepKind][] = [
-  [/^(?:vòng|round) (\d+)$/i, "ROUND"],
-  [/^(?:(?:match ?)?week|tuần) (\d+)$/i, "WEEK"],
-  [/^(?:match ?day|day|ngày(?: thi đấu)?) (\d+)$/i, "MATCHDAY"],
-]
-
-/** The round, week or match day a label names among its parts ("Round 12 · FPL vs SGP"). */
-export function labelStep(label: string | null | undefined): { kind: StepKind; number: number } | null {
-  for (const part of (label ?? "").split("·").map((item) => item.trim()))
-    for (const [pattern, kind] of LABELS) {
-      const match = pattern.exec(part)
-      if (match) return { kind, number: Number(match[1]) }
-    }
-  return null
-}
 
 /** A match between two known teams, with its score. */
 export type CountedMatch = { a: string; b: string; scoreA: number; scoreB: number }
@@ -131,33 +116,11 @@ export type MatchStep = Pick<StandingStep, "key" | "kind" | "number" | "days"> &
  * The steps of some matches of one stage, the earliest first: the rounds, weeks or match days all their labels name,
  * else the rounds of the plan, else the days they are played on (`dayOf`). None while all of them fall in one.
  */
-export function matchSteps(entries: CompetitionMatch[], dayOf: (entry: CompetitionMatch) => string | null) {
-  const labels = entries.map((entry) => labelStep(entry.match.label))
-  const named = labels.every((step) => step && step.kind === labels[0]!.kind)
-  const rounds = entries.map((entry) => entry.match.round)
-  const numbers = named ? labels.map((step) => step!.number) : rounds
-  const days = entries.map(dayOf)
-  let of: (index: number) => Pick<StandingStep, "key" | "kind" | "number"> | null
-  if (new Set(numbers).size > 1)
-    of = (index) => ({ key: String(numbers[index]), kind: named ? labels[0]!.kind : "ROUND", number: numbers[index]! })
-  else if (new Set(days.filter(Boolean)).size > 1)
-    of = (index) => (days[index] ? { key: days[index], kind: "DAY", number: 0 } : null)
-  else return []
-
-  const steps = new Map<string, Pick<StandingStep, "key" | "kind" | "number"> & { entries: CompetitionMatch[] }>()
-  entries.forEach((entry, index) => {
-    const step = of(index)
-    if (!step) return
-    const known = steps.get(step.key) ?? { ...step, entries: [] }
-    known.entries.push(entry)
-    steps.set(step.key, known)
-  })
-  return [...steps.values()]
-    .map((step): MatchStep => ({
-      ...step,
-      days: [...new Set(step.entries.flatMap((entry) => dayOf(entry) ?? []))].sort(),
-    }))
-    .sort((x, y) => x.number - y.number || (x.days[0] ?? "").localeCompare(y.days[0] ?? ""))
+export function matchSteps(
+  entries: CompetitionMatch[],
+  dayOf: (entry: CompetitionMatch) => string | null,
+): MatchStep[] {
+  return planSteps(entries, (entry) => entry.match, dayOf).map(({ items, ...step }) => ({ ...step, entries: items }))
 }
 
 /** The steps of a stage with the match of each, the earliest first, its days counted where the event is held. */
