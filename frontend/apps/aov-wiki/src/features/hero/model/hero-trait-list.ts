@@ -1,4 +1,4 @@
-import { heroTraitInfo, heroTraitOrder, type HeroTraitGroup } from "@aov/ui/lib/hero-traits"
+import { HERO_TRAIT_GROUPS, heroTraitInfo, heroTraitOrder, type HeroTraitGroup } from "@aov/ui/lib/hero-traits"
 
 /** A trait an editor confirmed, with its detail line in the reader's language when one is written. */
 export interface PublicHeroTrait {
@@ -7,57 +7,54 @@ export interface PublicHeroTrait {
   detail?: string | null
 }
 
-/** One hero's place among the heroes that share a trait: first is the strongest at it. */
+/** A hero that has a trait, as the index lists it. */
 export interface TraitIndexEntry {
   id: string
   code: string
-  /** The place in the editor's order, 1 the strongest; null until the hero is placed. */
-  rank?: number | null
 }
 
-export interface TraitStanding {
+export interface HeroTrait {
   code: string
   group: HeroTraitGroup
   skillKeys: string[]
   detail: string | null
-  rank: number | null
   /** How many heroes share the trait, this one included. */
   of: number
 }
 
-/**
- * The hero's traits with where it stands among the heroes sharing each one, the ones it ranks highest at first. A
- * trait that has no ranking yet keeps the shared order after the ranked ones.
- */
-export function traitStandings(
+/** The hero's traits the Wiki knows, in the shared order, each with how many heroes share it. */
+export function heroTraits(
   traits: readonly PublicHeroTrait[],
   index: readonly { code: string; heroes: readonly TraitIndexEntry[] }[] | undefined,
-  heroId: string,
-): TraitStanding[] {
-  const standings = traits.flatMap((trait) => {
-    const info = heroTraitInfo(trait.code)
-    if (!info) return []
-    const heroes = index?.find((entry) => entry.code === trait.code)?.heroes ?? []
-    const own = heroes.find((entry) => entry.id === heroId)
-    return [
-      {
-        code: trait.code,
-        group: info.group,
-        skillKeys: trait.skillKeys,
-        detail: trait.detail ?? null,
-        rank: own?.rank ?? null,
-        of: Math.max(heroes.length, 1),
-      },
-    ]
-  })
-  const share = (standing: TraitStanding) => (standing.rank == null ? 2 : standing.rank / standing.of)
-  return standings.sort(
-    (left, right) => share(left) - share(right) || heroTraitOrder(left.code) - heroTraitOrder(right.code),
-  )
+): HeroTrait[] {
+  return traits
+    .flatMap((trait) => {
+      const info = heroTraitInfo(trait.code)
+      if (!info) return []
+      const heroes = index?.find((entry) => entry.code === trait.code)?.heroes ?? []
+      return [
+        {
+          code: trait.code,
+          group: info.group,
+          skillKeys: trait.skillKeys,
+          detail: trait.detail ?? null,
+          of: Math.max(heroes.length, 1),
+        },
+      ]
+    })
+    .sort((left, right) => heroTraitOrder(left.code) - heroTraitOrder(right.code))
 }
 
-/** The heroes of a trait from the strongest, placed ones before those still waiting for a place, in the API's order. */
-export function traitLadder<T extends TraitIndexEntry>(heroes: readonly T[]): T[] {
-  const place = (entry: T) => entry.rank ?? Number.MAX_SAFE_INTEGER
-  return [...heroes].sort((left, right) => place(left) - place(right))
+/** The traits by group, in the shared order of the groups, leaving out the groups the hero has nothing in. */
+export function traitGroups(traits: readonly HeroTrait[]) {
+  return HERO_TRAIT_GROUPS.map((group) => ({
+    group: group.key,
+    traits: traits.filter((trait) => trait.group === group.key),
+  })).filter((entry) => entry.traits.length)
+}
+
+/** The heroes in the reader's alphabetical order of their names. */
+export function alphabetical<T>(heroes: readonly T[], name: (hero: T) => string, locale: string): T[] {
+  const collator = new Intl.Collator(locale, { sensitivity: "base", numeric: true })
+  return [...heroes].sort((left, right) => collator.compare(name(left), name(right)))
 }

@@ -6,8 +6,8 @@ import { WikiImage } from "../../../components/wiki-image"
 import { heroRankingQuery, type HeroDetail, type HeroRankingReading } from "../../../lib/hero-api"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { HeroTraitBoard } from "./hero-trait-board"
-import { useHeroLinks, type HeroLink } from "./hero-trait-ranking"
-import { useTraitStandings } from "./use-trait-standings"
+import { useHeroLinks, type HeroLink } from "./hero-trait-heroes"
+import { useHeroTraits } from "./use-hero-traits"
 import "./hero-evaluation.css"
 
 /** The parts of a published hero this section reads: the profile's notes and the skills' traits (ADR-029). */
@@ -154,7 +154,7 @@ export function HeroEvaluation({
   const ranking = useQuery(heroRankingQuery(hero.id, region))
   const links = useHeroLinks()
   const content = hero.content as EvaluatedContent
-  const standings = useTraitStandings(hero)
+  const traits = useHeroTraits(hero)
   const profile = content.profile
   const notes = NOTES.map(([key, vi, en]) => ({
     key,
@@ -162,7 +162,7 @@ export function HeroEvaluation({
     points: points(profile?.[key] ?? ""),
   })).filter((note) => note.points.length)
   const rankingShown = !!ranking.data?.snapshot && !!ranking.data.entry
-  if (!rankingShown && !standings.length && !notes.length) return null
+  if (!rankingShown && !traits.length && !notes.length) return null
 
   return (
     <section className="wiki-evaluation" aria-labelledby="wiki-hero-evaluation">
@@ -171,7 +171,7 @@ export function HeroEvaluation({
           {text("Đánh giá", "Assessment")}
         </h2>
       </header>
-      <HeroTraitBoard hero={hero} standings={standings} onOpenSkill={onOpenSkill} />
+      <HeroTraitBoard hero={hero} traits={traits} onOpenSkill={onOpenSkill} />
       {rankingShown && <RankingCard reading={ranking.data!} links={links} />}
       {!!notes.length && (
         <div className="wiki-evaluation-notes">

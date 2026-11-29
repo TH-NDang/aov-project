@@ -1,71 +1,87 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { traitLadder, traitStandings } from "../src/features/hero/model/hero-trait-standing.ts"
+import { alphabetical, heroTraits, traitGroups } from "../src/features/hero/model/hero-trait-list.ts"
 
 const index = [
   {
     code: "DASH",
     heroes: [
-      { id: "nakroth", code: "nakroth", rank: 1 },
-      { id: "florentino", code: "florentino", rank: 2 },
-      { id: "zuka", code: "zuka", rank: null },
-      { id: "murad", code: "murad", rank: null },
+      { id: "nakroth", code: "nakroth" },
+      { id: "florentino", code: "florentino" },
+      { id: "zuka", code: "zuka" },
+      { id: "murad", code: "murad" },
     ],
   },
   {
     code: "HARD_CC",
     heroes: [
-      { id: "florentino", code: "florentino", rank: 1 },
-      { id: "nakroth", code: "nakroth", rank: 2 },
+      { id: "florentino", code: "florentino" },
+      { id: "nakroth", code: "nakroth" },
     ],
   },
-  { code: "TRUE_DAMAGE", heroes: [{ id: "florentino", code: "florentino", rank: null }] },
+  { code: "NO_MANA", heroes: [{ id: "florentino", code: "florentino" }] },
 ]
 
-test("a hero's traits come by how high it stands among the heroes sharing each, unranked ones last", () => {
-  const standings = traitStandings(
+test("a hero's traits come in the shared order, each with how many heroes share it", () => {
+  const traits = heroTraits(
     [
-      { code: "TRUE_DAMAGE", skillKeys: ["skill-2-1"] },
-      { code: "DASH", skillKeys: ["skill-1-1", "skill-2-1"], detail: "Lướt hai lần" },
+      { code: "NO_MANA", skillKeys: [], detail: "Dùng nội năng thay năng lượng" },
       { code: "HARD_CC", skillKeys: ["skill-1-1"] },
+      { code: "DASH", skillKeys: ["skill-1-1", "skill-2-1"], detail: "Lướt hai lần" },
     ],
     index,
-    "florentino",
   )
 
   assert.deepEqual(
-    standings.map((standing) => [standing.code, standing.rank, standing.of]),
+    traits.map((trait) => [trait.code, trait.group, trait.of]),
     [
-      ["DASH", 2, 4],
-      ["HARD_CC", 1, 2],
-      ["TRUE_DAMAGE", null, 1],
+      ["DASH", "MOBILITY", 4],
+      ["HARD_CC", "CONTROL", 2],
+      ["NO_MANA", "TEMPO", 1],
     ],
   )
-  assert.equal(standings[0]!.group, "MOBILITY")
-  assert.equal(standings[0]!.detail, "Lướt hai lần")
+  assert.equal(traits[0]!.detail, "Lướt hai lần")
+  assert.equal(traits[1]!.detail, null)
 })
 
-test("a trait the index does not know yet still shows, without a place", () => {
-  const [standing] = traitStandings([{ code: "SHIELD", skillKeys: [] }], undefined, "florentino")
+test("a trait the index does not know yet still shows, as the hero's alone", () => {
+  const [trait] = heroTraits([{ code: "SHIELD", skillKeys: [] }], undefined)
 
-  assert.equal(standing!.rank, null)
-  assert.equal(standing!.of, 1)
+  assert.equal(trait!.of, 1)
 })
 
 test("an unknown trait code is left out", () => {
-  assert.deepEqual(traitStandings([{ code: "FLYING", skillKeys: [] }], index, "florentino"), [])
+  assert.deepEqual(heroTraits([{ code: "FLYING", skillKeys: [] }], index), [])
 })
 
-test("the ladder keeps ranked heroes first and the others in the order the API sent them", () => {
-  const ladder = traitLadder([
-    { id: "zuka", code: "zuka", rank: null },
-    { id: "florentino", code: "florentino", rank: 2 },
-    { id: "murad", code: "murad", rank: null },
-    { id: "nakroth", code: "nakroth", rank: 1 },
-  ])
+test("traits gather by group in the shared order of the groups, empty groups left out", () => {
+  const groups = traitGroups(
+    heroTraits(
+      [
+        { code: "POKE", skillKeys: ["skill-1-1"] },
+        { code: "TRUE_DAMAGE", skillKeys: ["skill-2-1"] },
+        { code: "FAST_ULTIMATE", skillKeys: ["skill-3-1"] },
+        { code: "BURST", skillKeys: [] },
+      ],
+      index,
+    ),
+  )
 
   assert.deepEqual(
-    ladder.map((entry) => entry.id),
-    ["nakroth", "florentino", "zuka", "murad"],
+    groups.map((entry) => [entry.group, entry.traits.map((trait) => trait.code)]),
+    [
+      ["DAMAGE", ["TRUE_DAMAGE", "BURST"]],
+      ["TEMPO", ["FAST_ULTIMATE"]],
+      ["PLAYSTYLE", ["POKE"]],
+    ],
+  )
+})
+
+test("the heroes of a trait come in the reader's alphabetical order", () => {
+  const names = ["Zuka", "Ác Ma", "Arthur", "Điêu Thuyền", "Dirak", "Elsu", "aleister"]
+
+  assert.deepEqual(
+    alphabetical(names, (name) => name, "vi"),
+    ["Ác Ma", "aleister", "Arthur", "Dirak", "Điêu Thuyền", "Elsu", "Zuka"],
   )
 })

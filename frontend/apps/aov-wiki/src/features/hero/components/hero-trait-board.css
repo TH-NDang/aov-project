@@ -1,37 +1,93 @@
 /*
- * The hero's kit traits, each with where the hero stands among the heroes sharing it: medals for the best three over
- * small tiles.
+ * The hero's kit traits by group. Wide screens lay the groups out as small panels with their colour along the top;
+ * phones keep them in one framed list, a group under the other.
  */
 .wiki-trait-board {
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.wiki-trait-group {
+  display: grid;
+  gap: 2px;
+  padding: 10px 10px 8px;
+  border: 1px solid var(--aov-line);
+  border-top: 2px solid var(--wiki-trait-colour);
+  border-radius: var(--aov-radius-card);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--wiki-trait-colour) 10%, transparent), transparent 56px),
+    var(--aov-surface);
+}
+.wiki-trait-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  padding-inline: 4px;
+  font: var(--wiki-type-meta);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--aov-muted);
+  text-transform: uppercase;
+}
+.wiki-trait-group-head > svg {
+  flex: none;
+  color: var(--wiki-trait-colour);
+}
+.wiki-trait-group > ul {
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.wiki-trait-board li,
-.wiki-trait-medals > li {
-  --wiki-trait-colour: var(--aov-accent);
+
+/* A trait: its name and how many heroes share it, the abilities that give it on the right, a note of the kit under. */
+.wiki-trait-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
 }
-.wiki-trait-board li[data-group="DAMAGE"] {
-  --wiki-trait-colour: var(--aov-wiki-danger);
+.wiki-trait-row + .wiki-trait-row {
+  border-top: 1px solid color-mix(in srgb, var(--aov-line) 70%, transparent);
 }
-.wiki-trait-board li[data-group="MOBILITY"] {
-  --wiki-trait-colour: var(--aov-wiki-info);
-}
-.wiki-trait-board li[data-group="SURVIVAL"] {
-  --wiki-trait-colour: var(--aov-wiki-success);
-}
-.wiki-trait-board li[data-group="CONTROL"] {
-  --wiki-trait-colour: var(--aov-wiki-warning);
-}
-.wiki-trait-board button {
+.wiki-trait-row-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  background: none;
   color: var(--aov-text);
+  text-align: left;
   cursor: pointer;
 }
-.wiki-trait-board button:focus-visible {
-  outline: 2px solid var(--aov-accent);
-  outline-offset: 2px;
+.wiki-trait-row-open:hover .wiki-trait-row-name {
+  color: var(--wiki-trait-colour);
+}
+.wiki-trait-row-open:focus-visible {
+  outline: 2px solid var(--wiki-trait-colour);
+  outline-offset: -2px;
+}
+.wiki-trait-row-name {
+  font: var(--wiki-type-entry);
+}
+.wiki-trait-row-of {
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--aov-muted);
+}
+.wiki-trait-row-note {
+  grid-column: 1 / -1;
+  margin: -6px 0 6px;
+  padding-inline: 4px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
 }
 
 /* The abilities that give a trait. */
@@ -49,174 +105,39 @@
   border: 1px solid var(--aov-line-strong);
   border-radius: 50%;
   background: var(--aov-raised);
+  cursor: pointer;
 }
 .wiki-trait-skills > button:hover {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-trait-colour);
+}
+.wiki-trait-skills > button:focus-visible {
+  outline: 2px solid var(--wiki-trait-colour);
+  outline-offset: 2px;
 }
 .wiki-trait-skills img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.wiki-trait-place {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 1px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.wiki-trait-place strong {
-  font: var(--wiki-type-entry);
-}
-.wiki-trait-place small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-
-/* Medals: three framed cards, the place on a coin, the trait's colour washing in from the top. */
-.wiki-trait-medals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-trait-medals > li {
-  position: relative;
-  display: grid;
-  align-content: start;
-  padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 42%, var(--aov-line));
-  border-radius: var(--aov-radius-card);
-  background:
-    radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--wiki-trait-colour) 20%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--aov-wiki-panel), var(--aov-wiki-panel-deep));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, #000 45%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--aov-wiki-gold-bright) 28%, transparent);
-}
-.wiki-trait-medals > li:first-child {
-  border-color: color-mix(in srgb, var(--aov-wiki-gold) 75%, transparent);
-}
-/* The coin on the left, the trait and its strength beside it; the abilities sit in the top corner. */
-.wiki-trait-medal {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  align-items: center;
-  column-gap: 12px;
-  row-gap: 2px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-}
-.wiki-trait-medal-badge {
-  display: grid;
-  grid-row: 1 / 4;
-  width: 60px;
-  height: 60px;
-  place-items: center;
-}
-/* Below the third place the number sits in a socket instead of a coin. */
-.wiki-trait-medal-socket {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, var(--aov-wiki-panel-high), var(--aov-wiki-panel-deep));
-  box-shadow:
-    inset 0 0 0 3px var(--aov-wiki-panel-deep),
-    inset 0 0 0 4px color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
-  font: var(--wiki-type-section);
-  color: var(--aov-wiki-gold-bright);
-}
-.wiki-trait-medal-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font: var(--wiki-type-entry);
-}
-.wiki-trait-medal-name > svg {
-  flex: none;
-  color: var(--wiki-trait-colour);
-}
-.wiki-trait-medal-of {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-trait-medals .wiki-trait-skills {
-  justify-self: end;
-  margin-top: -18px;
-}
-.wiki-trait-medals .wiki-trait-skills > button {
-  width: 26px;
-  height: 26px;
-}
-
-/* The other traits: small tiles with the place on the right. */
-.wiki-trait-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wiki-trait-tile {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding: 6px 12px;
-  border: 1px solid var(--aov-line);
-  border-left: 3px solid var(--wiki-trait-colour);
-  border-radius: var(--aov-radius-control);
-  background: var(--aov-surface);
-  text-align: left;
-}
-.wiki-trait-tile:hover {
-  background: var(--aov-raised);
-}
-.wiki-trait-tile > svg {
-  color: var(--wiki-trait-colour);
-}
-.wiki-trait-tile-name {
-  font: var(--wiki-type-meta);
-  font-weight: 600;
-}
 
 @media (max-width: 899.98px) {
-  /* The medals swipe sideways, one and a bit in view; the tiles go two by two. */
-  .wiki-trait-medals {
-    display: flex;
-    margin-inline: -16px;
-    padding-inline: 16px;
-    overflow-x: auto;
-    scroll-padding-inline: 16px;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+  .wiki-trait-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--aov-line);
+    border-radius: var(--aov-radius-card);
+    background: var(--aov-surface);
+    overflow: hidden;
   }
-  .wiki-trait-medals > li {
-    flex: 0 0 78%;
-    scroll-snap-align: start;
+  /* Each group gets a coloured edge on the left instead of its own frame. */
+  .wiki-trait-group {
+    padding: 8px 12px 4px;
+    border: 0;
+    border-left: 3px solid var(--wiki-trait-colour);
+    border-radius: 0;
+    background: none;
   }
-  .wiki-trait-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .wiki-trait-tile {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    padding: 8px 10px;
-  }
-  .wiki-trait-tile > .wiki-trait-place {
-    grid-column: 2;
+  .wiki-trait-group + .wiki-trait-group {
+    border-top: 1px solid var(--aov-line);
   }
 }

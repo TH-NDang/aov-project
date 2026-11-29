@@ -2,27 +2,27 @@ import { heroTraitInfo } from "@aov/ui/lib/hero-traits"
 import { useWikiText } from "../../../context/wiki-context"
 import type { PublicSkill } from "../../../lib/hero-api"
 import { traitSkillNotes } from "../model/hero-trait-skills"
-import type { TraitStanding } from "../model/hero-trait-standing"
-import { TRAIT_GROUP_ICONS, TraitRanking } from "./hero-trait-ranking"
+import type { HeroTrait } from "../model/hero-trait-list"
+import { TRAIT_GROUP_ICONS, TraitHeroes } from "./hero-trait-heroes"
 import "./skill-trait-tags.css"
 
 /**
- * The traits an ability gives the hero, as tags under its name: the trait, what the editor noted about this ability
- * (such as its cooldown) and where the hero stands at it. A tag opens the ranking of its trait.
+ * The traits an ability gives the hero, as tags under its name: the trait and what the editor noted about this
+ * ability, such as its cooldown. A tag opens the heroes that share its trait.
  */
 export function SkillTraitTags({
   heroId,
   skill,
   kit,
-  standings,
+  traits,
 }: {
   heroId: string
   skill: PublicSkill
   kit: readonly PublicSkill[]
-  standings: readonly TraitStanding[]
+  traits: readonly HeroTrait[]
 }) {
   const text = useWikiText()
-  const tags = standings.filter((standing) => standing.skillKeys.includes(skill.skillKey))
+  const tags = traits.filter((trait) => trait.skillKeys.includes(skill.skillKey))
   if (!tags.length) return null
 
   return (
@@ -33,19 +33,14 @@ export function SkillTraitTags({
         const named = tag.skillKeys.flatMap((key) => kit.filter((entry) => entry.skillKey === key))
         const note = traitSkillNotes(tag.detail, named).skills.find((entry) => entry.skillKey === skill.skillKey)?.note
         return (
-          <li key={tag.code} data-group={tag.group}>
-            <TraitRanking code={tag.code} heroId={heroId} of={tag.of}>
+          <li key={tag.code} data-trait-group={tag.group}>
+            <TraitHeroes code={tag.code} heroId={heroId} of={tag.of}>
               <button type="button">
                 <Icon size={15} />
                 <span className="wiki-skill-trait-name">{text(info.shortVi, info.shortEn)}</span>
                 {note && <span className="wiki-skill-trait-note">{note}</span>}
-                {tag.rank != null && (
-                  <span className="wiki-skill-trait-rank" title={text("Hạng trong số tướng có", "Rank among heroes")}>
-                    #{tag.rank}
-                  </span>
-                )}
               </button>
-            </TraitRanking>
+            </TraitHeroes>
           </li>
         )
       })}
