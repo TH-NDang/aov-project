@@ -136,3 +136,33 @@
     forced-color-adjust: none;
   }
 }
+/* The ways to the end of each leg, small beside the steps. */
+.tn-steps-legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tn-steps-legs > button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-steps-legs > button:hover {
+  border-color: var(--hub-border-strong);
+  color: var(--hub-text);
+}
+.tn-steps-legs > button[aria-pressed="true"] {
+  border-color: var(--hub-accent-border);
+  background: color-mix(in srgb, var(--hub-accent) 14%, transparent);
+  color: var(--hub-accent-strong);
+}
+@media (max-width: 899.98px) {
+  .tn-steps-legs > button {
+    min-height: 36px;
+  }
+}

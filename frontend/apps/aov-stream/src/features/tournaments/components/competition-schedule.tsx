@@ -5,12 +5,22 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { knownScheduleDay, matchSides, scheduleDay, scheduleParts } from "../../../lib/match-schedule"
+import { hasRounds, openingPart, scheduleRounds } from "../../../lib/schedule-rounds"
+import { ChoiceTrack } from "./choice-track"
 import { DayStrip } from "./day-strip"
 import { FilterMenu, FilterTokens, type FilterGroup } from "./filter-menu"
 import { scheduleDayLabel, scheduleScope, ScheduleScopePills, type FilterOption } from "./schedule-controls"
 import { ScheduleEmpty, ScheduleList, ScheduleNote } from "./schedule-list"
+import { ScheduleRounds } from "./schedule-rounds"
 
 const FILTER_KEYS = ["scope", "stage", "team", "date"]
+
+/** The two ways to read a schedule, with their names in Vietnamese and in English. */
+type ScheduleView = "days" | "rounds"
+const VIEWS: [ScheduleView, readonly [string, string]][] = [
+  ["days", ["Theo ngày", "By day"]],
+  ["rounds", ["Theo vòng", "By round"]],
+]
 
 /** The filters of a competition's schedule, kept in the address. */
 function useScheduleFilters(entries: CompetitionMatch[]) {
@@ -47,7 +57,20 @@ function useScheduleFilters(entries: CompetitionMatch[]) {
       (team === "all" || matchSides(entry).some((side) => side.teamId === team)),
   )
   const shown = scheduleParts(narrowed.filter((entry) => !day || scheduleDay(entry, timeZone) === day))
-  return { update, clear, stages, stage, teams, teamIds, team, day, switchable, scope, narrowed, shown }
+  // Reading by rounds is offered where the rounds tell more than the days; it opens there once all is played.
+  const roundable = hasRounds(scheduleRounds(entries, timeZone))
+  const requestedView = params.get("view")
+  const view: ScheduleView =
+    roundable && (requestedView === "rounds" || (requestedView !== "days" && !whole.upcoming.length))
+      ? "rounds"
+      : "days"
+  const kept = new Set(narrowed.map((entry) => entry.match.key))
+  const parts = view === "rounds" ? scheduleRounds(entries, timeZone, (entry) => kept.has(entry.match.key)) : []
+  const ahead = new Set(whole.upcoming.map((entry) => entry.match.key))
+  const upcoming = (entry: CompetitionMatch) => ahead.has(entry.match.key)
+  const part = parts.find((item) => item.key === params.get("part")) ?? openingPart(parts, upcoming)
+  const rounds = { roundable, view, parts, part, upcoming }
+  return { update, clear, stages, stage, teams, teamIds, team, day, switchable, scope, narrowed, shown, rounds }
 }
 
 /**
@@ -58,7 +81,9 @@ function useScheduleFilters(entries: CompetitionMatch[]) {
 export function CompetitionSchedule({ entries }: { entries: CompetitionMatch[] }) {
   const { text, languageTag } = useStreamLocale()
   const filters = useScheduleFilters(entries)
-  const { update, clear, stages, stage, teams, teamIds, team, day, switchable, scope, narrowed, shown } = filters
+  const { update, clear, stages, stage, teams, teamIds, team, day, switchable, scope, narrowed, shown, rounds } =
+    filters
+  const byRound = rounds.view === "rounds"
   const groups: FilterGroup[] = [
     {
       key: "stage",
@@ -80,13 +105,25 @@ export function CompetitionSchedule({ entries }: { entries: CompetitionMatch[] }
     },
   ]
   const active = Number(stage !== "all") + Number(team !== "all")
-  const total = (scope === "results" ? 0 : shown.upcoming.length) + (scope === "upcoming" ? 0 : shown.results.length)
+  const total = byRound
+    ? narrowed.length
+    : (scope === "results" ? 0 : shown.upcoming.length) + (scope === "upcoming" ? 0 : shown.results.length)
   const counted = total.toLocaleString(languageTag)
   return (
     <div className="tn-schedule-view">
-      {(switchable || stages.length > 1 || teamIds.length > 2) && (
+      {(rounds.roundable || switchable || stages.length > 1 || teamIds.length > 2) && (
         <div className="tn-schedule-bar">
-          {switchable && (
+          {rounds.roundable && (
+            <ChoiceTrack
+              label={text("Cách xem lịch", "How the schedule reads")}
+              size="small"
+              className="tn-schedule-scope"
+              value={rounds.view}
+              choices={VIEWS.map(([key, name]) => ({ key, name: text(...name) }))}
+              onChoose={(value) => update("view", value === "rounds" ? "rounds" : "days")}
+            />
+          )}
+          {switchable && !byRound && (
             <ScheduleScopePills
               value={scope}
               onChange={(value) => update("scope", value)}
@@ -99,21 +136,38 @@ export function CompetitionSchedule({ entries }: { entries: CompetitionMatch[] }
             result={text(`${counted} trận`, `${counted} ${total === 1 ? "match" : "matches"}`)}
             onChange={update}
             onReset={clear}
-            className={switchable ? "tn-schedule-filter" : undefined}
-            align={switchable ? "end" : "start"}
+            className={switchable || rounds.roundable ? "tn-schedule-filter" : undefined}
+            align={switchable || rounds.roundable ? "end" : "start"}
           />
           <FilterTokens groups={groups} onChange={update} onReset={clear} />
         </div>
       )}
-      <DayStrip entries={narrowed} value={day} onChange={(value) => update("date", value)} />
-      <ScheduleNote day={day && scheduleDayLabel(day, languageTag)} onClear={() => update("date", "")} />
-      <ScheduleList
-        upcoming={shown.upcoming}
-        results={shown.results}
-        scope={scope}
-        listKey={`${stage}:${team}:${day}`}
-        empty={<ScheduleEmpty filtered={active > 0 || !!day || scope !== "all"} onClear={day ? undefined : clear} />}
-      />
+      {byRound ? (
+        rounds.part ? (
+          <ScheduleRounds
+            parts={rounds.parts}
+            part={rounds.part}
+            onPart={(key) => update("part", key)}
+            upcoming={rounds.upcoming}
+          />
+        ) : (
+          <ScheduleEmpty filtered={active > 0} onClear={clear} />
+        )
+      ) : (
+        <>
+          <DayStrip entries={narrowed} value={day} onChange={(value) => update("date", value)} />
+          <ScheduleNote day={day && scheduleDayLabel(day, languageTag)} onClear={() => update("date", "")} />
+          <ScheduleList
+            upcoming={shown.upcoming}
+            results={shown.results}
+            scope={scope}
+            listKey={`${stage}:${team}:${day}`}
+            empty={
+              <ScheduleEmpty filtered={active > 0 || !!day || scope !== "all"} onClear={day ? undefined : clear} />
+            }
+          />
+        </>
+      )}
     </div>
   )
 }

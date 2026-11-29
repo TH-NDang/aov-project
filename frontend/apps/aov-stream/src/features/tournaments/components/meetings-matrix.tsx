@@ -37,9 +37,11 @@ function useNote(mode: MeetingsMode, room: TableRoom, legs: number, ahead: boole
       "Score by match, seen from the team a row starts with. A tall mark is a game won.",
     )
   const read =
-    legs > 1
-      ? text(`Đọc theo hàng, mỗi ô ${legs} trận.`, `Read along a row, ${legs} matches a cell.`)
-      : text("Đọc theo hàng.", "Read along a row.")
+    legs === 2
+      ? text("Đọc theo hàng, mỗi ô lượt đi rồi lượt về.", "Read along a row, each cell the first leg then the second.")
+      : legs > 1
+        ? text(`Đọc theo hàng, mỗi ô ${legs} trận.`, `Read along a row, ${legs} matches a cell.`)
+        : text("Đọc theo hàng.", "Read along a row.")
   const bold =
     ahead && room.kind === "stack" && room.narrow
       ? text("Đậm là trận thắng, vòng tròn là trận chưa đấu.", "Bold is a match won, a ring one to come.")

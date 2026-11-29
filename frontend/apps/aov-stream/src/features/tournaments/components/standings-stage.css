@@ -13,6 +13,14 @@
   gap: 8px 16px;
   margin-bottom: 14px;
 }
+/* The steps of the table, then the ways to the end of each leg. */
+.tn-stand-control {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
 .tn-stand-groups {
   display: grid;
   min-width: 0;
