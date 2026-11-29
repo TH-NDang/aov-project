@@ -223,8 +223,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   danh sách.
 - Ảnh gốc của tướng được lưu dưới trang phục “Mặc định” không xuất hiện trong danh mục này. Backend loại trước khi tính số kết quả, bộ lọc và phân trang; các ảnh đó vẫn dùng trong trang Tướng.
 - Wide: tìm, tướng, bậc và sắp xếp nằm trên một thanh công cụ dính dưới header, chỉ có nền khi nội dung cuộn dưới nó; ô
-  tìm co lại trước và lựa chọn dài được rút gọn, nên không có gì xuống dòng. Nút Tướng và Bậc mang icon của mục Tướng và
-  mục Trang phục ở thanh bên (`hero`, `skin`), để cùng một nghĩa chỉ có một hình. Bộ lọc đang chọn hiện ảnh và tên với viền
+  tìm co lại trước và lựa chọn dài được rút gọn, nên không có gì xuống dòng. Nút Tướng mang icon mũ của mục Tướng ở thanh
+  bên (`hero`), nút Bậc mang icon cấp hiệu của mục "Bậc trang phục" trong Admin (`skinTier`, Game Icons `rank-3`), để cùng
+  một nghĩa chỉ có một hình. Bộ lọc đang chọn hiện ảnh và tên với viền
   nhấn, kèm nút × để bỏ; từ hai điều kiện trở lên có thêm "Xóa lọc". Danh sách bậc xếp SSS+ xuống A trước, rồi các nhãn
   khác theo tên (`orderTierOptions` trong `skin-groups.ts`).
 - Compact: ô tìm và nút Lọc dính dưới header; tướng, bậc và hai nhóm sắp xếp nằm trong `PublicFilterSheet`. Bộ lọc đang
