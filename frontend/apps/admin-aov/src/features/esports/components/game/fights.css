@@ -1,0 +1,613 @@
+/* In the components layer so Tailwind utilities on the same elements can still override. */
+@layer components {
+  /* The bar that starts and ends a teamfight, under the objectives. */
+  .esp-fight-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .esp-fight-start {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 40px;
+    padding-inline: 12px;
+    border: 1px solid color-mix(in oklch, var(--esp-gold) 55%, transparent);
+    border-radius: var(--aov-radius-control);
+    font-size: 14px;
+    background: var(--esp-gold-soft);
+    touch-action: manipulation;
+  }
+  .esp-fight-start > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--esp-gold-text);
+  }
+  .esp-fight-start:hover {
+    background: color-mix(in oklch, var(--esp-gold) 28%, transparent);
+  }
+  .esp-fight-start:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .esp-fight-start[aria-disabled="true"] {
+    opacity: 0.5;
+  }
+  .esp-fight-bar[data-live] {
+    background: color-mix(in oklch, var(--esp-red) 10%, var(--card));
+  }
+  .esp-fight-bar[data-live] > :nth-child(2) {
+    flex: 1;
+    font-size: 14px;
+  }
+  .esp-fight-bar-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--esp-red);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .esp-fight-bar-dot {
+      animation: esp-fight-pulse 1.4s ease-in-out infinite;
+    }
+  }
+  @keyframes esp-fight-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  .esp-fight-bar kbd {
+    margin-left: 2px;
+  }
+
+  /* The small battlefield: dark in both themes, as the game's own map. */
+  .esp-fight-map {
+    flex: none;
+    border-radius: var(--aov-radius-control);
+  }
+  .esp-fight-map-ground {
+    fill: oklch(0.27 0.02 255);
+  }
+  .esp-fight-map-base {
+    fill: color-mix(in oklch, var(--side) 30%, transparent);
+  }
+  .esp-fight-map-river {
+    fill: oklch(0.36 0.05 235);
+  }
+  .esp-fight-map-lane {
+    fill: none;
+    stroke: oklch(0.45 0.02 255);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+  }
+  .esp-fight-map-place {
+    fill: transparent;
+    stroke: transparent;
+  }
+  .esp-fight-map-place[data-kind="lane"] {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .esp-fight-map[data-choosing] .esp-fight-map-place {
+    cursor: pointer;
+  }
+  .esp-fight-map[data-choosing] .esp-fight-map-place[data-kind="area"] {
+    stroke: oklch(1 0 0 / 0.16);
+    stroke-width: 0.6;
+  }
+  .esp-fight-map[data-choosing] .esp-fight-map-place:hover {
+    fill: oklch(1 0 0 / 0.1);
+  }
+  .esp-fight-map[data-choosing] .esp-fight-map-place[data-kind="lane"]:hover {
+    fill: none;
+    stroke: oklch(1 0 0 / 0.25);
+  }
+  .esp-fight-map-place[data-lit] {
+    fill: color-mix(in oklch, var(--esp-gold) 55%, transparent);
+    stroke: var(--esp-gold);
+    stroke-width: 1.5;
+  }
+  .esp-fight-map-place[data-kind="lane"][data-lit] {
+    fill: none;
+    stroke-width: 7;
+  }
+  .esp-fight-map-dot {
+    fill: var(--esp-gold);
+    stroke: oklch(0.27 0.02 255);
+    stroke-width: 4;
+  }
+  .esp-fight-map[data-choosing] .esp-fight-map-place[data-lit] {
+    stroke-width: 1;
+  }
+  .esp-fight-map[data-choosing] .esp-fight-map-place[data-kind="lane"][data-lit] {
+    stroke-width: 5;
+  }
+
+  /* The form of a teamfight. */
+  .esp-fight-form {
+    gap: 12px;
+  }
+  .esp-fight-form-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+  }
+  .esp-fight-form-head h3 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .esp-fight-times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 6px 12px;
+  }
+  .esp-fight-time {
+    display: grid;
+    gap: 2px;
+  }
+  .esp-fight-times > [aria-live] {
+    flex: 1 1 140px;
+    padding-bottom: 7px;
+  }
+  .esp-fight-field {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .esp-fight-sides {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .esp-fight-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    height: 36px;
+    padding-inline: 12px;
+    border: 1px solid var(--input);
+    border-radius: var(--aov-radius-control);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .esp-fight-side[data-side] {
+    border-left: 3px solid var(--side);
+  }
+  .esp-fight-side:hover {
+    background: var(--muted);
+  }
+  .esp-fight-side[aria-pressed="true"] {
+    border-color: var(--foreground);
+    background: color-mix(in oklch, var(--foreground) 10%, transparent);
+  }
+  .esp-fight-side[data-side][aria-pressed="true"] {
+    border-color: var(--side);
+    background: var(--side-soft);
+    color: var(--side);
+  }
+  .esp-fight-side:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .esp-fight-where {
+    display: flex;
+    align-items: start;
+    gap: 10px;
+  }
+  .esp-fight-pair {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .esp-fight-score {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+  }
+  .esp-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--input);
+    border-radius: var(--aov-radius-control);
+  }
+  .esp-stepper b {
+    min-width: 18px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .esp-fight-won,
+  .esp-fight-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 24px;
+    padding: 2px 8px 2px 4px;
+    border-radius: var(--aov-radius-pill);
+    font-size: 12px;
+    white-space: nowrap;
+    background: color-mix(in oklch, var(--foreground) 7%, transparent);
+  }
+  .esp-fight-won[data-side],
+  .esp-fight-chip[data-side] {
+    background: var(--side-soft);
+  }
+  .esp-fight-highlight {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--aov-radius-control);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .esp-fight-highlight > svg {
+    color: var(--esp-gold-text);
+  }
+  .esp-fight-highlight:has([data-state="checked"]) {
+    border-color: color-mix(in oklch, var(--esp-gold) 60%, transparent);
+    background: var(--esp-gold-soft);
+  }
+  .esp-fight-highlight:has([data-state="checked"]) > svg {
+    fill: currentColor;
+  }
+
+  /* Shorts: upright pictures, as they are watched. */
+  .esp-yt {
+    display: inline-block;
+    width: 14px;
+    height: 10px;
+    border-radius: var(--aov-radius-control);
+    background: #ff0033;
+  }
+  .esp-short-thumb {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 54px;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: var(--aov-radius-control);
+    background: oklch(0.2 0.01 255);
+  }
+  .esp-short-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .esp-short-thumb > span {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    padding: 0 3px;
+    border-radius: var(--aov-radius-control);
+    font-size: 12px;
+    color: #fff;
+    background: oklch(0 0 0 / 0.7);
+  }
+  .esp-short-chosen {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .esp-short-pick {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .esp-shorts {
+    display: grid;
+    grid-auto-columns: 96px;
+    grid-auto-flow: column;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    overscroll-behavior-x: contain;
+  }
+  .esp-short {
+    position: relative;
+    display: grid;
+    gap: 3px;
+    width: 96px;
+    padding: 0;
+    text-align: left;
+  }
+  .esp-short .esp-short-thumb {
+    width: 96px;
+  }
+  .esp-short:hover .esp-short-thumb {
+    outline: 2px solid var(--foreground);
+    outline-offset: 1px;
+  }
+  .esp-short:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .esp-short-match {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: var(--aov-radius-control);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--esp-ink);
+    background: var(--esp-gold);
+  }
+  .esp-short-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 15px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* The fights of the game as cards. */
+  .esp-fights {
+    min-width: 0;
+    padding: 4px 12px 12px;
+  }
+  .esp-fights-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .esp-fights-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding-inline: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--aov-radius-pill);
+    font-size: 12px;
+  }
+  .esp-fights-filter[aria-pressed="true"] {
+    border-color: var(--esp-gold);
+    background: var(--esp-gold-soft);
+  }
+  .esp-fights-list {
+    display: grid;
+    gap: 6px;
+  }
+  .esp-fight-card:not([data-side]) {
+    --side: var(--muted-foreground);
+  }
+  .esp-fight-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--side);
+    border-radius: var(--aov-radius-card);
+    background: color-mix(in oklch, var(--side) 6%, var(--card));
+  }
+  .esp-fight-card[data-highlight] {
+    border-color: color-mix(in oklch, var(--esp-gold) 70%, transparent);
+    border-left-color: var(--side);
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--esp-gold) 25%, transparent);
+  }
+  .esp-fight-card[data-current] {
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--foreground) 35%, transparent);
+  }
+  .esp-fight-card[data-active] {
+    box-shadow: 0 0 0 2px var(--foreground);
+  }
+  .esp-fight-card-body {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .esp-fight-card-body:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: var(--aov-radius-control);
+  }
+  .esp-fight-card-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .esp-fight-number {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: var(--aov-radius-control);
+    font-size: 12px;
+    background: color-mix(in oklch, var(--foreground) 10%, transparent);
+  }
+  .esp-fight-star {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--esp-gold-text);
+  }
+  .esp-fight-card-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 16px;
+  }
+  .esp-fight-who {
+    font-weight: 700;
+    color: var(--side);
+  }
+  .esp-fight-card:not([data-side]) .esp-fight-who {
+    color: var(--foreground);
+  }
+  .esp-fight-card-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .esp-fight-note {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .esp-fight-short {
+    position: relative;
+    display: block;
+    align-self: center;
+    width: 48px;
+    aspect-ratio: 9 / 16;
+    margin: 8px 8px 8px 0;
+    overflow: hidden;
+    border-radius: var(--aov-radius-control);
+    background: oklch(0.2 0.01 255);
+  }
+  .esp-fight-short img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .esp-fight-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+  }
+  .esp-fight-play > svg {
+    box-sizing: content-box;
+    padding: 5px;
+    border-radius: var(--aov-radius-pill);
+    background: #ff0033;
+  }
+  .esp-fight-short:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .esp-fight-acts {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 2px;
+    padding: 0 6px 6px;
+    border-top: 1px solid var(--border);
+    padding-top: 4px;
+  }
+  .esp-fight-acts > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .esp-fight-acts > span:first-child {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+  .esp-fight-objective {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 4px;
+    padding-inline: 6px;
+  }
+  .esp-fight-objective-acts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px;
+    width: 100%;
+  }
+  .esp-fight-objective > button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 32px;
+    padding-inline: 4px;
+    border-radius: var(--aov-radius-control);
+    font-size: 14px;
+    text-align: left;
+    color: var(--muted-foreground);
+  }
+  .esp-fight-objective b {
+    font-weight: 600;
+    color: var(--side);
+  }
+  .esp-fight-objective > button:hover,
+  .esp-fight-objective[data-active] > button {
+    background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  }
+  .esp-fight-objective > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  @container dock (max-width: 359.98px) {
+    .esp-fight-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .esp-fight-where {
+      flex-direction: column;
+    }
+  }
+  /* The objectives and the bar stay over the list together. */
+  @media (min-width: 900px) {
+    .esp-fight-top {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+  }
+  @container dock (min-width: 760px) {
+    .esp-fight-bar {
+      border-bottom: 0;
+    }
+  }
+  @media (pointer: coarse) {
+    .esp-fight-objective > button,
+    .esp-fights-filter,
+    .esp-fight-acts button,
+    .esp-stepper button {
+      min-height: 36px;
+    }
+    .esp-stepper button {
+      min-width: 36px;
+    }
+  }
+  @media (pointer: coarse) and (max-width: 899.98px) {
+    .esp-fight-objective > button,
+    .esp-fights-filter,
+    .esp-fight-acts button,
+    .esp-stepper button {
+      min-height: 40px;
+    }
+    .esp-stepper button {
+      min-width: 40px;
+    }
+  }
+}

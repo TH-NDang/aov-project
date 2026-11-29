@@ -54,6 +54,11 @@ export type GameDesk = {
   onActive: (id: string | null) => void
   form: MomentForm | null
   onForm: (form: MomentForm | null) => void
+  /** The video second the teamfight going on began; null while none is. */
+  fightStart: number | null
+  onFightStart: (videoSecond: number | null) => void
+  /** The day the match was played, as a time, to find the Shorts of its fights; null when not known. */
+  matchDay: number | null
   /** The game on screen was deleted. */
   onDeleted: () => void
 }

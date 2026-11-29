@@ -18,6 +18,11 @@ import { MomentsTool } from "./tools/moments-tool"
 
 const NONE: Reference[] = []
 
+const dayOf = (time?: string) => {
+  const parsed = time ? Date.parse(time) : Number.NaN
+  return Number.isNaN(parsed) ? null : parsed
+}
+
 /**
  * The game on the desk: its tool or a panel, and its foot. Its writes go through the saver the studio keeps for the
  * game, which outlives this view, so a write still under way when another game comes on the desk is still answered.
@@ -87,6 +92,9 @@ export function GameDeskView({
     form: momentForm,
     // A form that comes back after a refusal comes back to this game, wherever the desk is by then.
     onForm: (form) => studio.onForm(form, entry.id),
+    fightStart: studio.fightStarts[entry.id] ?? null,
+    onFightStart: (second) => studio.onFightStart(entry.id, second),
+    matchDay: dayOf(series.content.scheduledAt ?? entry.content.startedAt),
     onDeleted: () => studio.openPanel(null),
   }
   useEffect(() => {

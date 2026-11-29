@@ -123,8 +123,9 @@ export function StudioWatch({
     if (!chapter?.live || second < chapter.start) return say("Chỗ này chưa nằm trong ván nào đã vào trận.")
     const open = () => {
       seek(second)
+      // The middle row holds teamfights; a team's row, the objectives it took.
       studio.onForm(
-        { kind: row === "SPINE" ? "NOTE" : "KILL", at: second, side: row === "SPINE" ? undefined : row },
+        row === "SPINE" ? { fight: { from: Math.floor(second) } } : { kind: "OBJECTIVE", at: second, side: row },
         chapter.gameId,
       )
     }

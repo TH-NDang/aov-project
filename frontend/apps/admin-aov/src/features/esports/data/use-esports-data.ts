@@ -9,7 +9,7 @@ import {
 } from "@/features/tournaments/api/tournament-api"
 
 /** Cache keys stay under the shared tournament prefix so registry editors refresh these views after saving. */
-function useActorKey() {
+export function useActorKey() {
   const { actor } = useSession()
   return `${actor?.issuer ?? ""}:${actor?.subject ?? ""}`
 }

@@ -20,13 +20,13 @@ const open = studioPage()
 
 const conflict = () => json({ code: "TOURNAMENT_VERSION_CONFLICT", detail: "Version conflict" }, 409)
 const form = () => document.querySelector<HTMLFormElement>(".esp-body form")
-const title = () => form()?.querySelector<HTMLInputElement>('input[aria-label="Tiêu đề"]') ?? null
+const title = () => form()?.querySelector<HTMLInputElement>('input[aria-label="Ghi chú"]') ?? null
 const notes = (content: GameContent) =>
-  (content.timeline?.events ?? []).flatMap((event) => (event.kind === "NOTE" ? [event.title] : []))
+  (content.timeline?.events ?? []).flatMap((event) => (event.kind === "OBJECTIVE" && event.note ? [event.note] : []))
 
-/** Opens the form of a note with N and types its title. */
+/** Opens the form of an objective with E and types its note. */
 async function typeNote(text: string) {
-  await press("n")
+  await press("e")
   await type(title()!, text)
 }
 const saveForm = () => click(button("Lưu diễn biến", form()!) ?? button("Cập nhật", form()!), "the save of the form")
@@ -44,7 +44,10 @@ test("a refused moment of a game that left the desk comes back to that game only
     /Cấm chọn/,
     "game 2 keeps its own tool",
   )
-  assert.match(document.querySelector(".esp-notice")?.textContent ?? "", /Không lưu được ván 1: ghi Pha A lúc 3:25\./)
+  assert.match(
+    document.querySelector(".esp-notice")?.textContent ?? "",
+    /Không lưu được ván 1: ghi Tà thần của \S+ lúc 3:25\./,
+  )
 
   await click(tab(0))
   assert.equal(title()?.value, "Pha A")
@@ -64,7 +67,7 @@ test("a moment that was refused and then saved is taken back whole", async () =>
   await waitFor(() => title(), "The refused form did not come back")
   await type(title()!, "Lần hai")
   await saveForm()
-  await waitFor(() => /^Đã ghi Lần hai lúc 3:25/.test(said()), "The moment was not saved")
+  await waitFor(() => /^Đã ghi Tà thần của \S+ lúc 3:25/.test(said()), "The moment was not saved")
 
   await press("z", document.body, { ctrlKey: true })
   await waitFor(() => /^Đã hoàn tác/.test(said()))

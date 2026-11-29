@@ -39,6 +39,15 @@ test("outside the game an objective key records nothing and says why", async () 
   assert.equal(saves.length, 0)
 })
 
+test("T starts a teamfight at the second on screen, and again ends it only once the video has moved on", async () => {
+  await open("?edit=1&t=300")
+  await click(button("Diễn biến", document.querySelector(".esp-tools")!))
+  assert.equal(await press("t"), true)
+  await waitFor(() => /Đang ghi giao tranh 1/.test(document.querySelector(".esp-fight-bar")?.textContent ?? ""))
+  await press("t")
+  assert.equal(said(), "Giao tranh bắt đầu lúc ▸5:00: cho video chạy qua mốc đó rồi bấm kết thúc.")
+})
+
 test("viewing, the keys of recording do nothing", async () => {
   const { saves } = await open("?t=300")
   assert.equal(await press("1"), false)

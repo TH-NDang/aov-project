@@ -4,7 +4,6 @@ import { Clock3 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { cn } from "@aov/ui/lib/utils"
-import { Segmented } from "@/components/segmented"
 import { formatClock, parseClock } from "@/lib/clock"
 import type { GameSeat, GameView } from "../../model/game-view"
 import { canPick, pickKill, scoringSide, type KillRole } from "../../model/kill-picks"
@@ -58,7 +57,6 @@ export type VideoClock = {
 /** Where and for whom a new moment starts when it was asked for on the timeline rather than at the playhead. */
 export type ComposerStart = { videoSecond?: number; side?: Side }
 
-const KINDS = (["KILL", "OBJECTIVE", "ITEM", "NOTE"] as const).map((kind) => [kind, KIND_LABELS[kind]] as const)
 const OBJECTIVES: readonly ObjectiveKind[] = ["TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER", "BASE", "OTHER"]
 const SIDES: readonly Side[] = ["BLUE", "RED"]
 
@@ -406,7 +404,7 @@ export function EventComposer({
   itemIcon,
   editing,
   refused,
-  initialKind = "KILL",
+  initialKind = "OBJECTIVE",
   start,
   snapshotsFor,
   events,
@@ -423,6 +421,7 @@ export function EventComposer({
   editing?: TimelineEvent
   /** What was typed before its save was refused; the form opens with it instead of the stored moment. */
   refused?: TimelineEvent
+  /** A new moment is an objective; a stored one keeps its kind (fights replaced kills and notes). */
   initialKind?: TimelineKind
   /** Position and team the timeline asked for; ignored when the form opens with a moment. */
   start?: ComposerStart
@@ -503,10 +502,9 @@ export function EventComposer({
       }}
       aria-label={editing ? "Sửa diễn biến" : "Ghi diễn biến mới"}
     >
-      {/* Four kinds in the narrowest dock leave no room for the usual padding of the buttons. */}
-      <div className="flex min-w-0 [&_button]:px-2">
-        <Segmented label="Loại diễn biến" value={draft.kind} options={KINDS} onChange={(kind) => set({ kind })} />
-      </div>
+      <h3 className="type-label">
+        {editing ? "Sửa" : "Ghi"} {KIND_LABELS[draft.kind].toLocaleLowerCase("vi")}
+      </h3>
       <div className="esp-form-row" data-time>
         <span className="esp-form-label" aria-hidden="true">
           Lúc

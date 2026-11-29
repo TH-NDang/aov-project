@@ -1,4 +1,4 @@
-import type { GameContent, Side } from "@aov/community-contracts"
+import type { Fight, GameContent, Side } from "@aov/community-contracts"
 import type { LoadoutPart } from "./loadout"
 import type { ProgressStep } from "./recording-progress"
 import type { SeatKey, TimelineEvent, TimelineKind } from "./timeline"
@@ -20,7 +20,14 @@ export type MomentForm = {
   side?: Side
   editing?: TimelineEvent
   refused?: TimelineEvent
+  /** The form of a teamfight instead of a moment. */
+  fight?: FightForm
 }
+/**
+ * The form of one teamfight: a new one between two video seconds (game seconds without a video), or a stored one;
+ * `refused` is what it held when its save was refused.
+ */
+export type FightForm = { from?: number; to?: number; editing?: Fight; refused?: Fight }
 export type GameRow = "result" | "times" | "scope" | "video" | "public"
 /** The part of a tool to bring forward. */
 export type ToolTarget = { seat?: SeatKey; part?: LoadoutPart; row?: GameRow }
