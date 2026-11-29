@@ -131,7 +131,8 @@ public class WikiCatalogClient implements WikiCatalogSource {
                 string(content.get("color")), string(content.get("branchCode")), revision,
                 maps(content.get("components")).stream().map(component -> uuid(component.get("itemId")))
                         .filter(Objects::nonNull).distinct().toList(),
-                maps(content.get("effects")).stream().anyMatch(effect -> "ACTIVE".equals(effect.get("activation"))));
+                maps(content.get("effects")).stream().anyMatch(effect -> "ACTIVE".equals(effect.get("activation"))),
+                kind.equals("enchantments") ? string(content.get("activation")) : null);
     }
 
     private static @Nullable String url(Map<String, Object> asset) {

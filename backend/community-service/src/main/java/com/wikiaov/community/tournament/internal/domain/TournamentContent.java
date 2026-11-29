@@ -775,7 +775,9 @@ public final class TournamentContent {
 
     /**
      * {@code components} are the items an item is made of, where the wiki has verified its recipe; {@code active} says
-     * that an item has an effect its holder uses.
+     * that an item has an effect its holder uses. {@code activation} is how an emblem works in a game, as the wiki
+     * records it: {@code PASSIVE}, {@code ACTIVE} (a button the player presses, which a broadcast shows) or
+     * {@code TALENT_UPGRADE} (it changes the spell and its picture), or {@code UNKNOWN}; absent for everything else.
      */
     public record Reference(
             UUID id,
@@ -787,11 +789,17 @@ public final class TournamentContent {
             String branchCode,
             UUID revisionId,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<UUID> components,
-            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean active
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean active,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String activation
     ) {
         public Reference {
             components = components == null ? List.of() : List.copyOf(components);
             active = Boolean.TRUE.equals(active);
+        }
+
+        public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
+                String branchCode, UUID revisionId, List<UUID> components, Boolean active) {
+            this(id, code, name, iconUrl, tier, color, branchCode, revisionId, components, active, null);
         }
 
         public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
