@@ -68,10 +68,26 @@ export function fillFromRoster(content: GameContent, roster: (teamId: string) =>
   }
 }
 
-/** A member as a choice for a seat: the lane only when it is not the seat's, and whether they sit out or left. */
-export const rosterOptionLabel = (member: RosterOption, lane: Lane) =>
-  [
-    member.name,
-    member.lane && member.lane !== lane ? ` (${LANE_LABELS[member.lane].name})` : "",
-    member.status === "INACTIVE" ? ", đã rời" : member.status === "SUBSTITUTE" ? ", dự bị" : "",
-  ].join("")
+/**
+ * What a list of choices says of a member's standing. A Liquipedia "Former" line is a player who left the team during
+ * the tournament, so they may well have played its early games.
+ */
+const STANDING_NOTES: Record<RosterStatus, string> = {
+  ACTIVE: "",
+  UNKNOWN: "",
+  SUBSTITUTE: ", dự bị",
+  INACTIVE: ", rời giữa giải",
+}
+
+/**
+ * A member as a choice for a seat: the lane only when it is not the seat's, and whether they sit out or left. The one
+ * recorded in the seat played the game, so they are named alone.
+ */
+export const rosterOptionLabel = (member: RosterOption, lane: Lane, seated = false) =>
+  seated
+    ? member.name
+    : [
+        member.name,
+        member.lane && member.lane !== lane ? ` (${LANE_LABELS[member.lane].name})` : "",
+        STANDING_NOTES[member.status ?? "UNKNOWN"],
+      ].join("")

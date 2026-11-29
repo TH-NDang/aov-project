@@ -296,6 +296,14 @@
     display: grid;
     border-radius: var(--aov-radius-control);
   }
+  /* A press turns up to fifteen faces faint or back; easing it keeps the rows from flashing. */
+  @media (prefers-reduced-motion: no-preference) {
+    .esp-form-face {
+      transition:
+        opacity 140ms ease,
+        filter 140ms ease;
+    }
+  }
   .esp-form-face[aria-pressed="true"] {
     z-index: 1;
     box-shadow:
@@ -303,7 +311,9 @@
       0 0 0 3px var(--foreground);
   }
   .esp-form-face:disabled {
-    opacity: 0.25;
+    opacity: 0.3;
+    filter: grayscale(1);
+    cursor: default;
   }
   .esp-form-face:focus-visible {
     z-index: 1;
