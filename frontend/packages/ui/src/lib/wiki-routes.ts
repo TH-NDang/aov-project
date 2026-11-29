@@ -266,11 +266,14 @@ export function readWikiAddress(pathname: string, lookup: WikiSlugLookup = EMPTY
   if (UNPREFIXED.test(pathname)) return { kind: "fixed", internalPath: pathname }
   const locale = wikiAddressLocale(pathname)
   if (!locale) {
-    // /wiki was an address of the home page; its pages are the Wiki's own.
-    const internalPath = pathname.replace(/^\/wiki(?=\/|$)/, "") || "/"
+    // People type /wiki for the home page, since Stream and Admin live in folders; a page under it is the Wiki's own.
+    // Extra slashes go, so the address stays on this site.
+    const internalPath = `/${pathname.replace(/^\/wiki(?=\/|$)/i, "").replace(/^[/\\]+/, "")}`
     return { kind: "legacy", internalPath }
   }
   const segments = pathname.split("/").slice(2)
+  // Readers still type /wiki after the language too: /vi/wiki is the home page, /en/wiki/hero/airi a hero.
+  if (segments[0]?.toLowerCase() === "wiki") segments.shift()
   if (!segments[0]) return { kind: "page", locale, internalPath: "/", canonical: localizeWikiPath("/", locale) }
   const section = sectionOf(decode(segments[0]), locale)
   const internal = [...segments]

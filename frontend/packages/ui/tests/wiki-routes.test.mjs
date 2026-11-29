@@ -141,7 +141,28 @@ test("addresses without a prefix are legacy ones, except the login callback", ()
   assert.deepEqual(readWikiAddress("/hero/wukong", lookup), { kind: "legacy", internalPath: "/hero/wukong" })
   assert.deepEqual(readWikiAddress("/wiki/hero/wukong", lookup), { kind: "legacy", internalPath: "/hero/wukong" })
   assert.deepEqual(readWikiAddress("/wiki", lookup), { kind: "legacy", internalPath: "/" })
+  assert.deepEqual(readWikiAddress("/wiki/", lookup), { kind: "legacy", internalPath: "/" })
+  assert.deepEqual(readWikiAddress("/Wiki/terms", lookup), { kind: "legacy", internalPath: "/terms" })
+  assert.deepEqual(readWikiAddress("/wiki//evil.example/x", lookup), {
+    kind: "legacy",
+    internalPath: "/evil.example/x",
+  })
+  assert.deepEqual(readWikiAddress("/wiki/\\evil.example", lookup), { kind: "legacy", internalPath: "/evil.example" })
+  assert.deepEqual(readWikiAddress("/wikipedia", lookup), { kind: "legacy", internalPath: "/wikipedia" })
   assert.deepEqual(readWikiAddress("/auth/callback", lookup), { kind: "fixed", internalPath: "/auth/callback" })
+})
+
+test("a /wiki after the language prefix leads home, or to the page written after it", () => {
+  assert.deepEqual(readWikiAddress("/vi/wiki", lookup), {
+    kind: "page",
+    locale: "vi-VN",
+    internalPath: "/",
+    canonical: "/vi/",
+  })
+  assert.equal(readWikiAddress("/en/wiki/", lookup).canonical, "/en/")
+  assert.equal(readWikiAddress("/vi/Wiki", lookup).canonical, "/vi/")
+  assert.equal(readWikiAddress("/vi/wiki/tuong/ngo-khong", lookup).internalPath, "/hero/wukong")
+  assert.equal(readWikiAddress("/en/wiki/hero/ngo-khong", lookup).canonical, "/en/hero/wukong")
 })
 
 test("an internal path names the entry it is about", () => {
