@@ -193,7 +193,7 @@ public class PageProfiles {
         return followedBy(CommunityActor.require().key(), page, size);
     }
 
-    /** The published pages an account follows, by name; circuits have no followers. */
+    /** The published pages an account follows, by name, circuits among them. */
     @Transactional(readOnly = true)
     public PageSlice<Profile> followedBy(String actor, int page, int size) {
         return PageSlice
@@ -495,7 +495,7 @@ public class PageProfiles {
                 row.getEntityId(),
                 content, row.getPublishedContent() != null,
                 community && members.existsByPageIdAndRole(row.getId(), Role.OWNER),
-                community ? follows.countByPageId(row.getId()) : 0, row.getUpdatedAt(), community ? live(row) : null);
+                follows.countByPageId(row.getId()), row.getUpdatedAt(), community ? live(row) : null);
     }
 
     private Live live(PageRecord row) {
