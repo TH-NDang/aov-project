@@ -12,7 +12,6 @@ import { CommunityAside } from "../components/community-aside"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { ProfileCard } from "../components/community-directory"
 import { PostCard } from "../components/community-post"
-import { PostComposer } from "../components/post-composer"
 import { usePostDetail } from "../components/post-detail"
 import { LiveRow } from "../components/community-live"
 import { HomeCompetitions } from "../components/home-matches"
@@ -97,9 +96,6 @@ export function CommunityHome() {
             </div>
           </div>
           <div className="cp-feed-body">
-            {session.status === "authenticated" && (tab === "latest" || tab === "news" || tab === "video") && (
-              <PostComposer />
-            )}
             {tab === "latest" && <LiveRow />}
             <CrossFeed key={tab} following={tab === "following"} kind={tabKinds[tab]} />
           </div>

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { postKindLabels, type PostKind } from "@aov/community-contracts"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
@@ -29,29 +29,59 @@ const imageLines = (value: string) =>
 /** The page a post speaks for, when it is written there by its owner or an editor. */
 export type ComposerPage = { id: string; name: string }
 
+/** How long the page stays still before the tucked pen slides back. */
+const SETTLE_MS = 450
+
+/** True while the page scrolls and a moment after, so a floating button can step aside and come back. */
+function useScrolling() {
+  const [scrolling, setScrolling] = useState(false)
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onScroll = () => {
+      setScrolling(true)
+      clearTimeout(timer)
+      timer = setTimeout(() => setScrolling(false), SETTLE_MS)
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      clearTimeout(timer)
+    }
+  }, [])
+  return scrolling
+}
+
 /**
- * The place to write a post: one line that opens into the form of the kind asked for. With `page` the post speaks for
- * that page; without, it is the reader's own and belongs to no page. A phone gets one wide button instead, which opens
- * the form on a sheet from the bottom, with room to write and the buttons to post always in reach.
+ * The place to write a post, shown only where the reader may write: their own member page, or a page they own or edit.
+ * On a computer it is one line that opens into the form of the kind asked for. With `page` the post speaks for that
+ * page; without, it is the reader's own and belongs to no page. On a phone it is a pen floating at the lower right,
+ * tucked into the edge while the page scrolls and back once it stops; it opens the form on a sheet from the bottom,
+ * with room to write and the buttons to post always in reach.
  */
 export function PostComposer({ page }: { page?: ComposerPage }) {
   const { text } = useStreamLocale()
   const session = useCommunitySession()
   const [kind, setKind] = useState<PostKind | null>(null)
   const compact = usePageLayout() === "compact"
+  const scrolling = useScrolling()
   const form = (sheet: boolean) =>
     kind && <ComposerForm kind={kind} setKind={setKind} page={page} sheet={sheet} close={() => setKind(null)} />
   if (compact)
     return (
-      <section className="pw" aria-label={text("Viết bài mới", "Write a new post")}>
-        <button type="button" className="pw-open" onClick={() => setKind("TEXT")}>
-          <AuthorMark name={page?.name ?? session.name} small />
-          <span className="pw-open-label">
-            {page
-              ? text(`Đăng với tư cách ${page.name}…`, `Post as ${page.name}…`)
-              : text("Bạn đang nghĩ gì?", "What's on your mind?")}
-          </span>
-          <StreamIcon name="edit" size={18} />
+      <section aria-label={text("Viết bài mới", "Write a new post")}>
+        <button
+          type="button"
+          className="pw-fab"
+          data-tucked={(scrolling && kind == null) || undefined}
+          aria-label={
+            page ? text(`Đăng với tư cách ${page.name}`, `Post as ${page.name}`) : text("Viết bài", "Write a post")
+          }
+          title={
+            page ? text(`Đăng với tư cách ${page.name}`, `Post as ${page.name}`) : text("Viết bài", "Write a post")
+          }
+          onClick={() => setKind("TEXT")}
+        >
+          <StreamIcon name="edit" size={24} />
         </button>
         <PublicDrawer open={kind != null} onOpenChange={(open) => !open && setKind(null)}>
           <PublicDrawerContent
