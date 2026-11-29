@@ -203,7 +203,7 @@ public final class HeroContent {
     public record Skills(
             @NotEmpty @Size(max = 100) List<@Valid Skill> skills,
             @NotNull @Size(max = 30) List<@Valid Source> sources,
-            @Size(max = 32) List<@NotNull @Valid Trait> traits
+            @Size(max = 40) List<@NotNull @Valid Trait> traits
     ) {
         public Skills(List<Skill> skills, List<Source> sources) {
             this(skills, sources, null);
@@ -216,6 +216,8 @@ public final class HeroContent {
         PERCENT_HP_DAMAGE,
         MISSING_HP_DAMAGE,
         ARMOR_SHRED,
+        BURST,
+        SUSTAINED_DAMAGE,
         DASH,
         WALL_CROSS,
         UNTARGETABLE,
@@ -234,7 +236,16 @@ public final class HeroContent {
         ALLY_HEAL,
         ALLY_SHIELD,
         ALLY_BUFF,
-        VISION
+        VISION,
+        NO_MANA,
+        FAST_ULTIMATE,
+        COOLDOWN_RESET,
+        POKE,
+        HIT_AND_RUN,
+        ENGAGE,
+        KITE,
+        SUMMON,
+        FORM_SHIFT
     }
 
     public record Trait(
