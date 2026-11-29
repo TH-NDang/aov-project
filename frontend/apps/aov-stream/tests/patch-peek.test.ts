@@ -1,0 +1,71 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { findWikiPatch, patchHeroGroups, vietnamDay, wikiPatchUrl, type WikiPatch } from "../src/lib/patch-peek.ts"
+
+const patch = (id: string, code: string, extra: Partial<WikiPatch> = {}): WikiPatch => ({
+  id,
+  code,
+  variantId: `variant-${id}`,
+  title: null,
+  summary: null,
+  effectiveAt: null,
+  ...extra,
+})
+
+const patches = [patch("a", "2026-11-26"), patch("b", "2026-08-26"), patch("c", "2026-08-13")]
+
+test("a patch is found by its id alone, else by its variant, else by its code", () => {
+  assert.equal(findWikiPatch(patches, { id: "b" })?.code, "2026-08-26")
+  assert.equal(findWikiPatch(patches, { id: "gone", code: "2026-08-13" }), null)
+  assert.equal(findWikiPatch(patches, { variantId: "variant-c", code: "2026-11-26" })?.id, "c")
+  assert.equal(findWikiPatch(patches, { variantId: "unknown", code: "2026-11-26" })?.id, "a")
+  assert.equal(findWikiPatch(patches, null), null)
+  assert.equal(findWikiPatch(undefined, { id: "a" }), null)
+})
+
+test("the day in Vietnam is the market's own, else its moment there, else the code", () => {
+  const thailandFirst = patch("d", "2026-08-26", {
+    markets: [
+      { region: "TH", timeZone: "Asia/Bangkok", effectiveOn: "2026-08-26" },
+      { region: "VN", timeZone: "Asia/Ho_Chi_Minh", effectiveOn: "2026-08-27" },
+    ],
+  })
+  assert.equal(vietnamDay(thailandFirst), "2026-08-27")
+  // Five past midnight in Vietnam is still the evening before in UTC.
+  assert.equal(vietnamDay(patch("e", "2026-08-13", { effectiveAt: "2026-08-13T17:05:00Z" })), "2026-08-14")
+  assert.equal(vietnamDay(patch("f", "2026-09-29")), "2026-09-29")
+  assert.equal(vietnamDay(patch("g", "s3-2026-observed")), null)
+})
+
+test("heroes are grouped by what happened to them, new ones first and fixes last, each hero once", () => {
+  const groups = patchHeroGroups([
+    { heroId: "h1", heroCode: "airi", overallKind: "FIX" },
+    { heroId: "h2", heroCode: "lu-bu", overallKind: "NERF" },
+    { heroId: "h3", heroCode: "evita", overallKind: "BUFF", introducesHero: true },
+    { heroId: "h4", heroCode: "kahlii", overallKind: "BUFF" },
+    { heroId: "h4", heroCode: "kahlii", overallKind: "NERF" },
+    { heroId: "h5", heroCode: "raz", overallKind: "SOMETHING_NEW" },
+    { heroId: "h6", heroCode: "zuka" },
+    { heroCode: "no-id", overallKind: "BUFF" },
+  ])
+  assert.deepEqual(
+    groups.map(({ kind, tone, heroes }) => [kind, tone, heroes.map((hero) => hero.code)]),
+    [
+      ["RELEASE", "new", ["evita"]],
+      ["BUFF", "up", ["kahlii"]],
+      ["NERF", "down", ["lu-bu"]],
+      ["SOMETHING_NEW", "adjust", ["raz"]],
+      ["UPDATED", "adjust", ["zuka"]],
+      ["FIX", "fix", ["airi"]],
+    ],
+  )
+  assert.deepEqual(patchHeroGroups(undefined), [])
+})
+
+test("a patch opens on its Wiki page in the reader's language", () => {
+  assert.equal(
+    wikiPatchUrl("https://athahub.com/", "2026-11-26", "vi-VN"),
+    "https://athahub.com/vi/cap-nhat/2026-11-26",
+  )
+  assert.equal(wikiPatchUrl("https://athahub.com", "2026-11-26", "en"), "https://athahub.com/en/updates/2026-11-26")
+})

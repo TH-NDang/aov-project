@@ -51,6 +51,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A patch's name can be long, so it takes two lines before it stops, under a kicker in the colour of patches. */
+.tn-entry[data-kind="patch"] .tn-entry-words > small {
+  color: var(--hub-indigo);
+}
+.tn-entry[data-kind="patch"] .tn-entry-words > b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
 /* An item's stats, as small tags. */
 .tn-entry-stats {
   display: flex;
