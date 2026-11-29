@@ -13,6 +13,7 @@ import com.wikiaov.hero.internal.traits.domain.TraitLadder;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Entry;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Kit;
 import com.wikiaov.hero.internal.traits.domain.TraitLadder.Standing;
+import com.wikiaov.hero.internal.traits.domain.TraitLadder.TraitSkill;
 import com.wikiaov.hero.internal.traits.persistence.HeroTraitOrderRepository;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -45,6 +46,14 @@ public class HeroTraitStandings {
 
     /** The ladder of every trait in the fixed trait order; a trait no hero has gets an empty ladder. */
     public Map<TraitCode, List<Standing>> read(String region) {
+        return read(region, false);
+    }
+
+    /**
+     * The ladders as {@link #read(String)} gives them; with {@code named}, every skill that gives a trait also carries
+     * its name, for the editors who order the heroes.
+     */
+    public Map<TraitCode, List<Standing>> read(String region, boolean named) {
         var structure = forms.structure();
         Map<UUID, String> codes = new LinkedHashMap<>();
         Map<UUID, UUID> skillSets = new LinkedHashMap<>();
@@ -60,12 +69,13 @@ public class HeroTraitStandings {
         ids.remove(null);
         var traits = skills.traits(ids);
         var kits = skills.kits(ids);
+        var names = named ? skills.names(ids, DETAIL_LOCALE) : Map.<UUID, Map<String, String>>of();
         Map<String, Integer> placed = new HashMap<>();
         orders.findAll().forEach(row -> placed.put(row.getTraitCode() + "/" + row.getHeroId(), row.getPosition()));
 
         Map<TraitCode, List<Entry>> entries = new EnumMap<>(TraitCode.class);
         skillSets.forEach((heroId, skillSetId) -> traits.getOrDefault(skillSetId, List.of()).forEach(trait -> {
-            var kit = kit(trait, kits.getOrDefault(skillSetId, Map.of()));
+            var kit = kit(trait, kits.getOrDefault(skillSetId, Map.of()), names.getOrDefault(skillSetId, Map.of()));
             entries.computeIfAbsent(trait.code(), code -> new ArrayList<>()).add(
                     new Entry(heroId, codes.get(heroId), kit, placed.get(trait.code() + "/" + heroId)));
         }));
@@ -77,12 +87,16 @@ public class HeroTraitStandings {
         return result;
     }
 
-    private static Kit kit(Trait trait, Map<String, KitSkill> kit) {
-        var named = trait.skillKeys().stream().map(kit::get).filter(Objects::nonNull).toList();
-        boolean passive = named.stream().anyMatch(skill -> skill.kind() == SkillKind.PASSIVE);
-        var cooldown = named.stream().filter(skill -> skill.kind() == SkillKind.ACTIVE).map(KitSkill::cooldown)
-                .filter(Objects::nonNull).min(BigDecimal::compareTo).orElse(null);
-        return new Kit(trait.skillKeys().size(), passive, TraitLadder.control(trait.code(), detail(trait)), cooldown);
+    private static Kit kit(Trait trait, Map<String, KitSkill> kit, Map<String, String> names) {
+        var given = trait.skillKeys().stream().map(key -> {
+            var skill = kit.get(key);
+            return new TraitSkill(key, skill != null && skill.kind() == SkillKind.PASSIVE,
+                    skill == null ? null : skill.slot(), names.get(key));
+        }).toList();
+        var cooldown = trait.skillKeys().stream().map(kit::get).filter(Objects::nonNull)
+                .filter(skill -> skill.kind() == SkillKind.ACTIVE).map(KitSkill::cooldown).filter(Objects::nonNull)
+                .min(BigDecimal::compareTo).orElse(null);
+        return new Kit(given, TraitLadder.control(trait.code(), detail(trait)), cooldown);
     }
 
     private static String detail(Trait trait) {

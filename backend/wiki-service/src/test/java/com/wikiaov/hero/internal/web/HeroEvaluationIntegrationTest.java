@@ -175,7 +175,7 @@ class HeroEvaluationIntegrationTest {
                 .containsEntry("counterTips", "Chờ hết miễn khống.");
 
         var index = (List<Map<String, Object>>) send(get(ROOT + "/hero-traits"), null, 200).get("traits");
-        assertThat(index).hasSize(22);
+        assertThat(index).hasSize(23);
         assertThat(heroesWith(index, "DASH")).containsExactly("florentino");
         assertThat(heroesWith(index, "TRUE_DAMAGE")).isEmpty();
         send(get(ROOT + "/hero-traits").param("unknown", "1"), null, 400);
@@ -196,18 +196,28 @@ class HeroEvaluationIntegrationTest {
                 Map.of("code", "DASH", "skillKeys", List.of("skill-1-1", "skill-2-1"), "translations", List.of()));
         UUID nakroth = publishedWithTraits("nakroth", "Nakroth",
                 trait("HARD_CC", List.of("skill-2-1"), "Trảm phong (hất tung 1 giây)"),
+                trait("SUPPRESS", List.of("skill-2-1"), "Trảm phong (áp chế 1.5 giây)"),
                 Map.of("code", "DASH", "skillKeys", List.of("skill-2-1"), "translations", List.of()));
         UUID murad = publishedWithTraits("murad", "Murad",
                 Map.of("code", "DASH", "skillKeys", List.of("skill-1-1"), "translations", List.of()));
 
         var board = board();
-        assertThat(boardHeroes(board, "DASH")).extracting(h -> h.get("code"), h -> h.get("rank"), h -> h.get("skills"))
+        assertThat(boardHeroes(board, "DASH")).extracting(h -> h.get("code"), h -> h.get("rank"),
+                h -> ((List<?>) h.get("skills")).size())
                 .containsExactly(tuple("florentino", null, 2), tuple("murad", null, 1), tuple("nakroth", null, 1));
+        assertThat((List<Map<String, Object>>) boardHeroes(board, "DASH").getFirst().get("skills"))
+                .extracting(s -> s.get("key"), s -> s.get("slot"), s -> s.get("passive"), s -> s.get("name"))
+                .containsExactly(tuple("skill-1-1", 1, false, "Chiêu 1"), tuple("skill-2-1", 2, false, "Chiêu 2"));
         assertThat(boardHeroes(board, "HARD_CC"))
                 .extracting(h -> h.get("code"), h -> ((Number) h.get("control")).doubleValue())
                 .containsExactly(tuple("nakroth", 1.0), tuple("florentino", 0.75));
         assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("florentino", null),
                 tuple("murad", null), tuple("nakroth", null));
+        assertThat(boardHeroes(board, "SUPPRESS"))
+                .extracting(h -> h.get("code"), h -> ((Number) h.get("control")).doubleValue())
+                .containsExactly(tuple("nakroth", 1.5));
+        send(put(ROOT + "/admin/hero-trait-orders/SUPPRESS"), order(revision(board, "SUPPRESS"), nakroth), 204);
+        assertThat(rankedWith(traitIndex(), "SUPPRESS")).containsExactly(tuple("nakroth", 1));
 
         String dash = ROOT + "/admin/hero-trait-orders/DASH";
         String first = revision(board, "DASH");
@@ -239,7 +249,7 @@ class HeroEvaluationIntegrationTest {
                 .andExpect(status().isForbidden());
 
         assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action='HERO_TRAIT_ORDER_SET'")
-                .query(Long.class).single()).isEqualTo(3L);
+                .query(Long.class).single()).isEqualTo(4L);
     }
 
     @Test

@@ -17,13 +17,13 @@ import java.util.regex.Pattern;
  */
 public final class TraitLadder {
     /** Traits whose detail line names how long the control lasts, such as "stun 0.75 seconds". */
-    private static final Set<TraitCode> CONTROL = EnumSet.of(TraitCode.HARD_CC, TraitCode.DISPLACE,
-            TraitCode.SILENCE);
+    private static final Set<TraitCode> CONTROL = EnumSet.of(TraitCode.HARD_CC, TraitCode.SUPPRESS,
+            TraitCode.DISPLACE, TraitCode.SILENCE);
     private static final Pattern SECONDS = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(?:giây|seconds?|s)(?![\\p{L}])",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     /** Strongest first by what the kit says: more skills, always on, longer control, then a shorter cooldown. */
-    static final Comparator<Kit> KIT_ORDER = Comparator.comparingInt(Kit::skills).reversed()
+    static final Comparator<Kit> KIT_ORDER = Comparator.comparingInt(Kit::count).reversed()
             .thenComparing(Kit::passive, Comparator.reverseOrder())
             .thenComparing(Kit::control, Comparator.nullsLast(Comparator.reverseOrder()))
             .thenComparing(Kit::cooldown, Comparator.nullsLast(Comparator.naturalOrder()));
@@ -34,16 +34,41 @@ public final class TraitLadder {
     /**
      * What a hero's kit says about one trait.
      *
-     * @param skills   how many skills give the trait
-     * @param passive  whether one of them is a passive, which is always on
+     * @param skills   the skills that give the trait
      * @param control  the longest control the detail line names, in seconds, for control traits
      * @param cooldown the shortest level 1 cooldown of the active skills that give it, in seconds
      */
     public record Kit(
-            int skills,
-            boolean passive,
+            List<TraitSkill> skills,
             BigDecimal control,
             BigDecimal cooldown
+    ) {
+        public Kit {
+            skills = List.copyOf(skills);
+        }
+
+        /** How many skills give the trait. */
+        public int count() {
+            return skills.size();
+        }
+
+        /** Whether one of them is a passive, which is always on. */
+        public boolean passive() {
+            return skills.stream().anyMatch(TraitSkill::passive);
+        }
+    }
+
+    /**
+     * A skill that gives a trait.
+     *
+     * @param slot where it sits in the kit as the game numbers it, 0 the passive; {@code null} when unknown
+     * @param name its name in Vietnamese, or in its first language; {@code null} where names are not read
+     */
+    public record TraitSkill(
+            String key,
+            boolean passive,
+            Integer slot,
+            String name
     ) {
     }
 
