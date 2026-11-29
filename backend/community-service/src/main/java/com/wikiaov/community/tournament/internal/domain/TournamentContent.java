@@ -679,15 +679,42 @@ public final class TournamentContent {
         }
     }
 
+    /**
+     * A teamfight on the game clock, from its first blow to when the teams part. {@code favoured} is the team that came
+     * out ahead and null when neither did; {@code place} is the code of a battlefield map area or lane; the kill counts
+     * are what the broadcast showed and stay null when nobody counted; {@code videoId} names the organizer's short of
+     * it on YouTube.
+     */
+    public record Fight(
+            String id,
+            Integer fromSeconds,
+            Integer toSeconds,
+            Side favoured,
+            String place,
+            Integer blueKills,
+            Integer redKills,
+            boolean highlight,
+            String videoId,
+            String note
+    ) {
+        public Fight {
+            place = place == null || place.isBlank() ? null : place.strip();
+            videoId = videoId == null || videoId.isBlank() ? null : videoId.strip();
+            note = note == null || note.isBlank() ? null : note.strip();
+        }
+    }
+
     public record GameTimeline(
             List<VodPause> pauses,
-            List<TimelineEvent> events
+            List<TimelineEvent> events,
+            List<Fight> fights
     ) {
-        public static final GameTimeline EMPTY = new GameTimeline(List.of(), List.of());
+        public static final GameTimeline EMPTY = new GameTimeline(List.of(), List.of(), List.of());
 
         public GameTimeline {
             pauses = pauses == null ? List.of() : List.copyOf(pauses);
             events = events == null ? List.of() : List.copyOf(events);
+            fights = fights == null ? List.of() : List.copyOf(fights);
         }
     }
 

@@ -320,7 +320,24 @@ export type TimelineEvent = {
   title?: string | null
   note?: string | null
 }
-export type GameTimeline = { pauses: VodPause[]; events: TimelineEvent[] }
+/**
+ * A teamfight: the span of game clock it took, the team that came out ahead (none for an even trade), where on the
+ * battlefield map it happened (an area or lane code), the lives each team took when seen, whether it is a highlight and
+ * the YouTube Short of it from the tournament's own channel.
+ */
+export type Fight = {
+  id: string
+  fromSeconds: number
+  toSeconds: number
+  favoured?: Side | null
+  place?: string | null
+  blueKills?: number | null
+  redKills?: number | null
+  highlight: boolean
+  videoId?: string | null
+  note?: string | null
+}
+export type GameTimeline = { pauses: VodPause[]; events: TimelineEvent[]; fights?: Fight[] }
 export type DraftKind = "BAN" | "PICK"
 /** One ban/pick turn in the order it was taken; `atSecond` is a position in the game video. */
 export type DraftTurn = {
