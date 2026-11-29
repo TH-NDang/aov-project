@@ -629,6 +629,34 @@ class DomainCoreIntegrationTest {
         send(put(ROOT + "/admin/hero-changes/" + newerChange + "/assessment"),
                 Map.of("kind", "NERF", "expectedVersion", 0), 409);
 
+        // The developer's reason is editorial text per locale: set, refused on a stale version, read with the
+        // change set, unchanged without a new version when resent, and removed by a blank text.
+        String reasonPath = ROOT + "/admin/hero-changes/" + newerChange + "/reasons/vi-VN";
+        send(put(ROOT + "/admin/hero-changes/" + newerChange + "/reasons/vi_VN"),
+                Map.of("reason", "Lý do", "expectedVersion", 0), 422);
+        send(put(reasonPath), Map.of("reason", "x".repeat(4001), "expectedVersion", 0), 422);
+        send(put(ROOT + "/admin/hero-changes/" + UUID.randomUUID() + "/reasons/vi-VN"),
+                Map.of("reason", "Lý do", "expectedVersion", 0), 404);
+        assertThat(send(put(reasonPath), Map.of("reason", "  Tướng quá mạnh đầu trận.  ", "expectedVersion", 0),
+                200)).containsEntry("locale", "vi-VN").containsEntry("reason", "Tướng quá mạnh đầu trận.")
+                .containsEntry("version", 1);
+        send(put(reasonPath), Map.of("reason", "Khác", "expectedVersion", 0), 409);
+        assertThat(send(put(reasonPath), Map.of("reason", "Tướng quá mạnh đầu trận.", "expectedVersion", 1), 200))
+                .containsEntry("version", 1);
+        assertThat((Map<String, Object>) heroChanges(second).getFirst().get("reason"))
+                .containsEntry("text", "Tướng quá mạnh đầu trận.").containsEntry("locale", "vi-VN")
+                .containsEntry("version", 1);
+        assertThat(send(put(reasonPath), Map.of("reason", " ", "expectedVersion", 1), 200))
+                .containsEntry("reason", null).containsEntry("version", 0);
+        assertThat(heroChanges(second).getFirst()).doesNotContainKey("reason");
+        assertThat(send(put(reasonPath), Map.of("reason", "Giảm sức mạnh đầu trận.", "expectedVersion", 0), 200))
+                .containsEntry("version", 1);
+        assertThat(send(put(reasonPath), Map.of("reason", "Giảm sức mạnh giữa trận.", "expectedVersion", 1), 200))
+                .containsEntry("reason", "Giảm sức mạnh giữa trận.").containsEntry("version", 2);
+        assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE aggregate_id=? AND "
+                + "action IN ('HERO_PATCH_REASON_SET','HERO_PATCH_REASON_REMOVED')").param(hero).query(Long.class)
+                .single()).isEqualTo(4L);
+
         // A mechanic change takes, once and later, what it did before; the recorded change itself stays as it was.
         var mechanic = changeOfType(heroChanges(second).getFirst(), "HERO_MECHANIC_CHANGE");
         var stat = changeOfType(heroChanges(second).getFirst(), "HERO_STAT_CHANGE");

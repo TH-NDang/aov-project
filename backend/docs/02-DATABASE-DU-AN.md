@@ -1994,6 +1994,10 @@ API sửa change set đã ghi bật nó (03, mục sửa change set). Lần sử
 locale được gửi và ghi lại toàn bộ dòng thay đổi; hero, variant, nguồn, revision, cờ ra mắt, đánh giá tổng thể và vị trí
 giữ nguyên. Mô tả "trước khi đổi" chuyển sang dòng MECHANIC mới đầu tiên có cùng `mechanic_key`, không còn dòng nào
 cùng khóa thì bị xóa theo dòng cũ.
+V095 tạo `hero.hero_patch_change_reason`: PK (`change_set_id`, `locale`), `reason` 1–4.000 ký tự sau khi bỏ khoảng
+trắng, `version` > 0 (khóa lạc quan, bắt đầu từ 1) và actor/thời điểm cập nhật. Đây là "Lý do chỉnh sửa" của bài cập
+nhật chính thức, văn bản biên tập cạnh change set bất biến như đánh giá tổng thể, nên sửa và xóa được kể cả khi các
+dòng thay đổi đã khóa. Không có dòng nghĩa là bài chính thức không ghi lý do cho tướng đó.
 
 ### V028 — Rà soát nhập liệu patch
 

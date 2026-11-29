@@ -1,9 +1,18 @@
+/** The developer's reason for a hero's changes, as the official notes give it, in the language it was found in. */
+export interface ChangeReason {
+  text: string
+  locale: string
+  version: number
+}
+
 export interface PublishedChange {
   id?: string
   changeSetId?: string
   confirmed?: boolean
   summary?: string | null
   actualLocale?: string | null
+  /** Left out when the official notes give no reason for the hero. */
+  reason?: ChangeReason | null
   sourceUrl?: string | null
   /** The hero joined the game in this update (ADR-016). */
   introducesHero?: boolean

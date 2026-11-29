@@ -20,6 +20,7 @@ import { SkillRankComparison, SkillRankPartsComparison } from "../skills/skill-r
 import { ROLES, type ChangeSource, type Content, type Role, type Skill } from "@/lib/hero-types"
 import { publishingKeys } from "@/lib/api/publishing-api"
 import { Input } from "@aov/ui/components/input"
+import type { HeroChangeReasonValue } from "../assessment/hero-change-reason"
 
 export interface RecordedChange {
   id: string
@@ -42,6 +43,8 @@ export interface RecordedChangeSet {
   introducesHero?: boolean
   summary?: string
   actualLocale?: string
+  /** The developer's reason from the official notes; left out when they give none. */
+  reason?: HeroChangeReasonValue | null
   changes: RecordedChange[]
 }
 

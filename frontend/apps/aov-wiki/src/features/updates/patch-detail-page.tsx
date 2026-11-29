@@ -21,6 +21,7 @@ import { warehouseImage, type WarehouseKind } from "../../lib/warehouse-types"
 import { heroDetailQuery, type HeroDetail } from "../../lib/hero-api"
 import { activeSection } from "../../lib/hero-section-position"
 import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/change-list"
+import { ChangeReason } from "../../components/change-reason"
 import { ReleaseDate } from "./release-date"
 import { PatchFixes, type FixEntry } from "./patch-fixes"
 import { PatchSourceList } from "./patch-sources"
@@ -317,6 +318,7 @@ function HeroNotes({
       </header>
       <div className="wiki-patch-hero-body">
         {showSummary && entry.summary && <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>}
+        <ChangeReason reason={row.reason} />
         {count > 0 && (
           <ChangeDisclosure count={count} open={open} onToggle={onToggle} onLongChange={onLongChange}>
             <ChangeList

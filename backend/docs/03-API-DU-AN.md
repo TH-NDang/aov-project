@@ -18,7 +18,7 @@ Các mục bên dưới vẫn mô tả đích toàn backend; bảng này xác đ
 | Hero admin | GET/POST admin/heroes; GET admin/heroes/publish-readiness; GET admin/heroes/{id}; GET admin/heroes/{id}/revisions; GET revision/draft detail; POST drafts; PUT sáu section; POST publish/discard |
 | Hero public | GET heroes; heroes/{id}; heroes/{id}/manifest; heroes/{id}/changes |
 | Immutable section | hero-profile-revisions, hero-overview-rating-revisions, hero-stats-revisions, hero-skills-revisions, hero-skins-revisions, hero-media-binding-revisions |
-| Patch history | POST admin/patch-variants/{id}/hero-changes; PUT admin/hero-changes/{changeSetId}; POST admin/hero-changes/{changeSetId}/mechanics/{changeId}/previous; GET patches, patches/{id}, patches/{id}/changes |
+| Patch history | POST admin/patch-variants/{id}/hero-changes; PUT admin/hero-changes/{changeSetId}; PUT admin/hero-changes/{changeSetId}/reasons/{locale}; POST admin/hero-changes/{changeSetId}/mechanics/{changeId}/previous; GET patches, patches/{id}, patches/{id}/changes |
 
 Tất cả path trong bảng nối sau `/api/wiki/v1/`. POST tạo trả 201; publish variant trả 204;
 Hero mutation/publish/discard trả 200 với composition revision mới nhất. Create Hero trả
@@ -1874,6 +1874,25 @@ Quyền `patch:write`. Body `{description, sourceUrl}`: `description` là văn b
 xóa. Change set hoặc dòng không tồn tại trả 404 `HERO_PATCH_CHANGE_NOT_FOUND`, nội dung sai trả 422
 `HERO_INVALID_CONTENT`. Trả 201 `{id}` là `changeId`. Mô tả không
 đổi `patch-view` và không tạo snapshot ([ADR-016](adr/ADR-016-patch-note-changes.md)).
+
+### 39b2. Lý do chỉnh sửa của change set
+
+```http
+PUT /api/wiki/v1/admin/hero-changes/{changeSetId}/reasons/{locale}
+```
+
+Quyền `patch:write`. Ghi "Lý do chỉnh sửa" mà bài cập nhật chính thức đưa cho tướng, theo từng locale. Body
+`{reason, expectedVersion}`: `reason` được cắt khoảng trắng hai đầu, tối đa 4.000 ký tự; rỗng hoặc `null` là xóa lý do
+của locale đó. `expectedVersion` là `reason.version` đọc được ở locale đó, `0` khi chưa có; khác thì trả 409
+`HERO_PATCH_CHANGE_CONFLICT`. Locale phải là BCP 47 chuẩn, sai locale hoặc quá dài trả 422 `HERO_INVALID_CONTENT`;
+change set không tồn tại trả 404 `HERO_PATCH_CHANGE_NOT_FOUND`. Trả 200 `{locale, reason, version}`; sau khi xóa
+`reason` là `null` và `version` là `0`. Gửi lại đúng nội dung đang có không tăng version và không ghi audit.
+
+Lý do là văn bản biên tập nằm cạnh change set như đánh giá tổng thể: vẫn sửa được khi `wiki.hero.change-edits` đã khóa
+các dòng thay đổi. Nhiều tướng không có lý do trong bài chính thức, nên trường này không bắt buộc. Các API đọc change
+set (`GET admin/patch-variants/{id}/hero-changes`, `GET heroes/{heroId}/changes`, `GET patches/{id}/changes`) trả thêm
+`reason: {text, locale, version}` khi có, rơi về locale khác theo cùng thứ tự với tóm tắt
+(locale yêu cầu → en-US → vi-VN); không có lý do thì bỏ hẳn trường.
 
 ### 39c. Thư viện ảnh của tướng
 

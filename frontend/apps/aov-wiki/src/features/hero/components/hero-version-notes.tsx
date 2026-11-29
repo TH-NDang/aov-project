@@ -10,6 +10,7 @@ import type { HeroDetail } from "../../../lib/hero-api"
 import { PatchName } from "../../../components/hero-patch-name"
 import { BackToChanges, CHANGE_TONES, usePatchOpener, type HeroVersion } from "./hero-version-changes"
 import { ChangeKindMark, ChangeTag } from "../../../components/change-tag"
+import { ChangeReason } from "../../../components/change-reason"
 import { patchReleasesQuery } from "../../../lib/updates-api"
 import { patchSourceLinks, preferredPatchSource } from "../../../lib/patch-sources"
 
@@ -128,6 +129,9 @@ export function HeroVersionChanges({
                 </p>
               ),
           )}
+          {notes.map((row, index) => (
+            <ChangeReason reason={row.reason} key={row.id ?? index} />
+          ))}
           {changes.length > 0 && (
             <ChangeDisclosure count={changes.length} open={expanded} onToggle={() => setExpanded(!expanded)}>
               <ChangeList
