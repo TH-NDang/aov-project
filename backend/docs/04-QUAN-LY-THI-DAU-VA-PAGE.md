@@ -1169,6 +1169,20 @@ nhưng không ghi mẫu. "Chép từ giải khác" chép cả mẫu mà giải n
 Stream và API công khai không đọc thư viện. `formatTemplate` nằm trong kế hoạch nên có trong bản công bố, nhưng Stream
 không cần nó để hiển thị thể thức.
 
+## Lượt đi và lượt về (29/11/2026)
+
+Một giai đoạn vòng tròn có `legs` lượt: mỗi cặp đội gặp nhau `legs` lần. Trận sinh từ kế hoạch ghi lượt trong
+`title.leg`; trận nhập từ Liquipedia không có `title` và đều ở vòng 1. Khi đó lượt của trận là lần gặp thứ mấy giữa hai
+đội, đếm theo thứ tự đấu (vòng, giờ, mã trận): lần gặp đầu là lượt đi. Cách đếm này (`stageLegs` trong
+community-contracts) khớp 36/36 trận với Liquipedia ở AOG Mùa Đông 2026. Giai đoạn mà các cặp gặp nhau nhiều lần hơn
+`legs` được đọc với số lượt bằng số lần gặp, vì kế hoạch đã ghi thiếu.
+
+Dữ liệu cũ (migration V032): giai đoạn vòng tròn một lượt mà mọi cặp đội (ít nhất 3 đội, đủ mọi cặp) gặp nhau đúng hai
+lần được đặt `legs: 2`, ở bản nháp (version tăng 1) và bản công bố. Ngày 29/11/2026 đó là 58 giai đoạn của 53 kế
+hoạch, chạy thử có ROLLBACK trên laptop và VPS cho cùng kết quả. Lịch sử kế hoạch giữ nguyên. Giai đoạn các cặp gặp ba
+lần (GCS Spring 2018, Spring 2020, Summer 2020, RPL 2020 Winter), thiếu một cặp (ĐTDV Mùa Đông 2019) hay gộp nhiều bảng
+trong một giai đoạn (APL 2020, 2022) được để nguyên và cần sửa tay nếu muốn.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1259,6 +1273,9 @@ input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời g
 V031 phục vụ "Thể thức dùng chung": bảng `tournament.format_template` (id, version, name ≤ 200 và không rỗng, note ≤
 2000, stages jsonb là mảng không rỗng, created_at, updated_at, edited_by, edited_by_name), unique(lower(name)). Kế hoạch
 nhớ mẫu trong `content.formatTemplate`, không có khóa ngoại: bỏ mẫu không đổi giải. Không đổi dữ liệu.
+
+V032 đặt `legs: 2` cho giai đoạn vòng tròn một lượt mà mọi cặp đội gặp nhau đúng hai lần, ở bản nháp (version + 1) và
+bản công bố; xem "Lượt đi và lượt về". Hàm tạm `pg_temp` chỉ sống trong phiên chạy migration.
 
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
