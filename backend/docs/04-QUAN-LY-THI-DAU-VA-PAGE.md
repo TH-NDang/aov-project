@@ -1139,6 +1139,36 @@ ngược về bản cũ thì dấu cũ có hiệu lực lại. Khi bản nháp k
 kiểm chứng (sáu dòng đầu, "Xem cả N phần" để mở hết), mỗi dòng mở đúng bước và đội hoặc giai đoạn. Danh sách giải ghi "Kiểm
 chứng N phần" dưới tên giải có dấu, đếm phần có dấu của bất kỳ phiên bản nào.
 
+## Thể thức dùng chung (29/11/2026)
+
+Chủ dự án chọn cách "Chép và nhớ mẫu" ngày 29/11/2026 (ADR-041). Nhiều giải dùng lại cùng một thể thức qua các mùa
+(AOG, GCS, RPL…), nên thể thức được lưu một lần trong thư viện của Admin (Giải đấu › Thể thức) và các giải chép từ đó.
+
+**Mẫu giữ gì.** Một thể thức (`tournament.format_template`) có tên (duy nhất, không phân biệt hoa thường), ghi chú và
+danh sách giai đoạn. Mỗi giai đoạn giữ luật: mã, tên, cách đấu, BO, số lượt, điểm thắng/thua, số đội đi tiếp, luật khi
+bằng điểm, cấm chọn, chọn bên và luật khác, theo đúng giới hạn của giai đoạn trong kế hoạch. Mẫu không giữ đội, ngày,
+phiên bản (patch) hay nguồn: những thứ đó thuộc từng giải.
+
+**Giải nhớ mẫu.** Chọn một thể thức ở bước "Thể thức" chép luật của nó vào bản nháp và ghi
+`formatTemplate {id, version, name}` vào kế hoạch: mẫu nào, ở phiên bản nào lúc chép. Mỗi giai đoạn của giải giữ đội,
+phiên bản và nguồn của nó (tìm theo mã rồi theo vị trí). Giải đã có trận giữ mã và tên giai đoạn vì trận được xếp theo
+mã, và chỉ nhận mẫu có cùng số giai đoạn. Như mọi thay đổi khác, việc chép chỉ có hiệu lực khi lưu bản nháp.
+
+**Sửa mẫu không đổi giải.** Sửa hay bỏ một thể thức không viết lại giải nào; giải đã bỏ mẫu vẫn giữ luật và tên mẫu.
+So với mẫu, một giải là "Giống mẫu" khi từng giai đoạn theo thứ tự có cùng luật (không xét tên và mã), "Khác mẫu" khi
+luật của giải đã được sửa (Admin ghi điểm khác, ví dụ "Vòng bảng: BO5 → BO3", và có nút "Đưa về như mẫu"), "Mẫu đã đổi"
+khi luật khác và mẫu đã có phiên bản mới hơn bản đã chép (nút "Áp bản mới"), "Mẫu đã bỏ" khi mẫu không còn trong thư
+viện. Thư viện ghi mỗi thể thức đang được giải nào dùng (bản nháp kế hoạch của giải chưa xóa) và giải đó đứng thế nào.
+
+**Admin.** Trang Thể thức liệt kê các mẫu theo tên, mỗi mẫu có chuỗi giai đoạn ngắn ("Vòng tròn 2 lượt · BO5 → Nhánh
+thắng / thua · BO7") và số giải đang dùng; chi tiết có các giai đoạn, giải dùng mẫu và nút Sửa, Nhân đôi, Bỏ. Mẫu mới
+bắt đầu từ một khung dựng sẵn. Bước "Thể thức" của giải có dòng mẫu ở đầu: chọn hoặc đổi mẫu, đưa về như mẫu, và "Lưu
+thành mẫu" để tạo mẫu từ luật của giải (giải nhớ ngay mẫu vừa tạo). Khung dựng sẵn vẫn dùng được cho giải chưa có trận
+nhưng không ghi mẫu. "Chép từ giải khác" chép cả mẫu mà giải nguồn nhớ.
+
+Stream và API công khai không đọc thư viện. `formatTemplate` nằm trong kế hoạch nên có trong bản công bố, nhưng Stream
+không cần nó để hiển thị thể thức.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1225,6 +1255,10 @@ V030 phục vụ "Dịch bài đăng": bảng `community.post_translation` (id, 
 source_language, title, body, images jsonb, model, input_tokens, output_tokens, cost_micros, failed_checks jsonb,
 created_at), unique(post_id, locale); bảng `community.translation_usage` (month là ngày đầu tháng UTC, calls,
 input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời gọi Claude API. Không đổi dữ liệu.
+
+V031 phục vụ "Thể thức dùng chung": bảng `tournament.format_template` (id, version, name ≤ 200 và không rỗng, note ≤
+2000, stages jsonb là mảng không rỗng, created_at, updated_at, edited_by, edited_by_name), unique(lower(name)). Kế hoạch
+nhớ mẫu trong `content.formatTemplate`, không có khóa ngoại: bỏ mẫu không đổi giải. Không đổi dữ liệu.
 
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
@@ -1324,6 +1358,10 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/competitions/{id}/verifications | {part,contentToken,label?,note?}; cần thêm tournament:publish. Ghi dấu, hoặc làm mới dấu đã có của cùng phần và token. Phần hoặc token sai dạng, nhãn quá 200 hay ghi chú quá 1000 ký tự trả 400 |
 | POST /admin/competitions/{id}/verifications/{verificationId}/remove | Cần thêm tournament:publish. Xóa một dấu, trả 204; dấu của giải khác trả 404 |
 | GET /admin/competitions/verifications | [{tournamentId,parts,lastVerifiedAt}] của mọi giải có dấu: số phần có dấu (mọi phiên bản) và lần đánh dấu mới nhất |
+| GET /admin/format-templates | [{id,version,name,note?,stages,createdAt,updatedAt,editedByName?,uses:[{tournamentId,templateVersion,same}]}] theo tên (xem "Thể thức dùng chung"); cần tournament:read |
+| POST /admin/format-templates | {name,note?,stages}; cần thêm tournament:write. Tên rỗng hay quá 200 ký tự, ghi chú quá 2000, không có giai đoạn hoặc giai đoạn sai luật trả 400; tên đã có trả 409 |
+| PUT /admin/format-templates/{id} | {version,name,note?,stages}; cần thêm tournament:write. Sai version trả 409, mẫu không có trả 404. Không đổi giải nào |
+| POST /admin/format-templates/{id}/remove | Cần thêm tournament:write. Bỏ mẫu, trả 204; giải đã chép giữ luật và tên mẫu |
 
 Lỗi page: PAGE_NOT_FOUND 404, PAGE_ACTION_FORBIDDEN 403, PAGE_CONFLICT 409, PAGE_INVALID_CONTENT 422.
 Thi đấu dùng bộ TOURNAMENT_* hiện có. Không tin vai trò hoặc tên tác giả do client gửi trong body.
