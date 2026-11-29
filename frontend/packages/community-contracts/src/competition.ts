@@ -1,3 +1,4 @@
+import type { FormatTemplateRef } from "./format-templates"
 import type {
   Lane,
   PlayerContent,
@@ -88,6 +89,8 @@ export type CompetitionPlan = {
   stages: CompetitionStage[]
   playoffSeeds: Record<number, string>
   matches: PlannedMatch[]
+  /** The shared format the stages were copied from (spec 04, shared formats); absent when they were set by hand. */
+  formatTemplate?: FormatTemplateRef | null
 }
 /** The circuit of a competition; its short name and introduction are what its page says now. */
 export type CompetitionCircuit = {

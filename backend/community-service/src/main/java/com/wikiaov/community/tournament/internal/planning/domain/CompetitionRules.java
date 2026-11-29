@@ -3,6 +3,7 @@ package com.wikiaov.community.tournament.internal.planning.domain;
 import com.wikiaov.community.tournament.internal.domain.MatchTitle;
 import com.wikiaov.community.tournament.internal.domain.MatchTitle.Kind;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Entry;
+import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.FormatTemplateRef;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Match;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Slot;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Stage;
@@ -53,6 +54,7 @@ public final class CompetitionRules {
         }
         ZoneId.of(plan.timezone());
         planText(plan);
+        formatTemplate(plan.formatTemplate());
         if (plan.entrants().size() > MAX_ENTRANTS || plan.stages().size() > MAX_STAGES
                 || plan.matches().size() > MAX_MATCHES) {
             throw new IllegalArgumentException("Competition plan exceeds its limits.");
@@ -79,6 +81,14 @@ public final class CompetitionRules {
             text(venue.city(), MAX_LABEL);
             text(venue.stageCode(), MAX_CODE);
         });
+    }
+
+    /** A plan that remembers a shared format names it by id, version and name. */
+    private static void formatTemplate(@Nullable FormatTemplateRef template) {
+        if (template != null && (template.id() == null || template.version() < 0 || blank(template.name())
+                || template.name().length() > MAX_LABEL)) {
+            throw new IllegalArgumentException("Name the shared format by its id, version and name.");
+        }
     }
 
     /** Checks the entrants and returns their teams. */

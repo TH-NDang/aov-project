@@ -23,7 +23,8 @@ public record CompetitionPlan(
         List<Stage> stages,
         Map<Integer, UUID> playoffSeeds,
         List<Match> matches,
-        UUID circuitPageId
+        UUID circuitPageId,
+        @Nullable FormatTemplateRef formatTemplate
 ) {
     public CompetitionPlan {
         timezone = timezone == null || timezone.isBlank() ? "Asia/Ho_Chi_Minh" : timezone;
@@ -32,6 +33,18 @@ public record CompetitionPlan(
         stages = stages == null ? List.of() : List.copyOf(stages);
         playoffSeeds = playoffSeeds == null ? Map.of() : Map.copyOf(playoffSeeds);
         matches = matches == null ? List.of() : List.copyOf(matches);
+    }
+
+    /**
+     * The shared format whose rules the stages were copied from, at the template's version of that moment (spec 04,
+     * shared formats). The plan keeps its own copy of the rules: a later change to the template never rewrites it, and
+     * the name stays readable after the template is removed.
+     */
+    public record FormatTemplateRef(
+            UUID id,
+            long version,
+            String name
+    ) {
     }
 
     public record Venue(
@@ -167,17 +180,17 @@ public record CompetitionPlan(
 
     public CompetitionPlan schedule(List<Match> value) {
         return new CompetitionPlan(circuit, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, value, circuitPageId);
+                notes, venues, entrants, stages, playoffSeeds, value, circuitPageId, formatTemplate);
     }
 
     public CompetitionPlan organizedBy(String name) {
         return new CompetitionPlan(circuit, name, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId);
+                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate);
     }
 
     public CompetitionPlan inCircuit(String name) {
         return new CompetitionPlan(name, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId);
+                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate);
     }
 
     /** The entrants that play a stage, in entry order. */
@@ -212,6 +225,6 @@ public record CompetitionPlan(
     }
 
     public static CompetitionPlan empty() {
-        return new CompetitionPlan("", "", null, null, "", "VND", "", "", null, null, null, null, null, null);
+        return new CompetitionPlan("", "", null, null, "", "VND", "", "", null, null, null, null, null, null, null);
     }
 }

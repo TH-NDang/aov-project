@@ -5,6 +5,8 @@ export * from "./pages"
 export * from "./channels"
 export * from "./competition"
 export * from "./match-titles"
+export * from "./stage-legs"
+export * from "./format-templates"
 export * from "./references"
 export * from "./translation"
 export type Selection = { id?: string | null; name?: string | null }

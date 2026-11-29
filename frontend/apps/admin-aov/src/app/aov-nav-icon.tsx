@@ -37,6 +37,7 @@ export const NAV_ICONS = {
   competition: gameIcon("crossed-swords"),
   competitionProfile: gameIcon("id-card"),
   tournaments: gameIcon("trophy-cup"),
+  formats: gameIcon("organigram"),
   page: gameIcon("papers"),
   moderation: gameIcon("gavel"),
   organizations: gameIcon("castle"),

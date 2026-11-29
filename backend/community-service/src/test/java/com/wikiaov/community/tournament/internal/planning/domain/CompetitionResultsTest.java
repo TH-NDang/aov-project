@@ -193,7 +193,7 @@ class CompetitionResultsTest {
         var matches = List.of(results).stream().map(result -> new Match(result.key(), "GROUP", 1, "", 2, null,
                 Slot.team(result.teamAId()), Slot.team(result.teamBId()), null, null)).toList();
         var plan = new CompetitionPlan("", "", null, null, "", "", "", "", null, entrants, List.of(stage), null,
-                matches, null);
+                matches, null, null);
 
         return CompetitionResults.tables(plan, List.of(results)).getFirst();
     }
