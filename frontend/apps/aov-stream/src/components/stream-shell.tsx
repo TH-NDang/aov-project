@@ -13,6 +13,7 @@ import { ListSearch, StreamSearch, type PageSearch } from "./stream-search"
 import { useStreamLocale } from "./stream-locale"
 import { CommunitySessionButton } from "./community-session"
 import { MusicButton } from "./music-button"
+import { MUSIC_SHOWN } from "../lib/music-switch"
 import { SignInDialog } from "./community-signin"
 
 export const WIKI_URL = publicSiteUrl(import.meta.env.VITE_WIKI_URL, 5173, window.location.origin)
@@ -170,7 +171,7 @@ export function StreamShell({
             {text("Đóng", "Close")}
           </button>
           <div className="hub-topbar-actions">
-            <MusicButton />
+            {MUSIC_SHOWN && <MusicButton />}
             <button
               ref={searchTrigger}
               type="button"

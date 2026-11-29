@@ -7,6 +7,7 @@ import { useStreamLocale } from "./components/stream-locale"
 import { StreamNotFound } from "./components/stream-not-found"
 import { Travel } from "./components/travel"
 import { MusicDeck } from "./components/music-deck"
+import { MUSIC_SHOWN } from "./lib/music-switch"
 import { VideoFrame } from "./components/video-frame"
 import "./features/community/components/community.css"
 import "./features/tournaments/tournaments.css"
@@ -43,7 +44,7 @@ export default function App() {
     <>
       <Travel>{(location) => <Pages location={location} />}</Travel>
       <VideoFrame />
-      <MusicDeck />
+      {MUSIC_SHOWN && <MusicDeck />}
     </>
   )
 }
