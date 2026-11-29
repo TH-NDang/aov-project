@@ -47,6 +47,7 @@ import { HeroSharedPart } from "@/features/publishing/components/editing/hero-sh
 import { selectCatalogRevisions } from "@/features/publishing/model/catalog/catalog-data"
 import { HeroCatalog } from "@/features/publishing/components/catalog/hero-catalog"
 import { HeroRevisionHistory } from "@/features/publishing/components/workspace/hero-revision-history"
+import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import { HeroPatchTimeline } from "@/features/publishing/components/patch-changes/hero-patch-view"
 
 import { HeroLanguagePicker } from "@/features/publishing/components/editing/hero-language-picker"
@@ -1409,6 +1410,7 @@ export function PublishingWorkspace({
                         </div>
                       )}
                     </details>
+                    <PublicSlugsPanel kind="hero" id={heroId} />
                   </div>
                 )}
                 {view !== "overview" && editorPanel}

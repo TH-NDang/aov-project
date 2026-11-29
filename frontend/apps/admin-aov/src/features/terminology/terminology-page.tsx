@@ -1,4 +1,5 @@
 import { UnsavedBar } from "@/components/unsaved-bar"
+import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import {
   BookOpenText,
   Link2,
@@ -704,6 +705,11 @@ export function TerminologyPage() {
                         </label>
                       ))}
                     </details>
+                    {/* A term has its address once it is saved; the address changes at once, without saving. */}
+                    {entity.kind === "term" &&
+                      catalog.settings.data?.settings.entities.some(
+                        (saved) => saved.kind === "term" && saved.id === entity.id,
+                      ) && <PublicSlugsPanel kind="term" id={entity.id} className="bg-muted/10" />}
                     <Button
                       variant="ghost"
                       size="sm"
