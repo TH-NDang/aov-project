@@ -7,7 +7,7 @@ import { heroCatalogQuery } from "../lib/hero-api"
 import { readRecentHeroes } from "../lib/recent-heroes"
 import { useChangedHeroes } from "../lib/use-changed-heroes"
 import { warehouseCatalogQuery } from "../lib/warehouse-api"
-import { wikiReferencesQuery } from "../lib/wiki-references"
+import { useWikiReferences } from "../lib/use-wiki-references"
 import { SECTION_NAMES, wikiSections } from "../lib/wiki-sections"
 import { ChangeKindMark } from "./change-tag"
 import { WikiIcon, type WikiIconName } from "./wiki-icon"
@@ -42,7 +42,7 @@ function useStartGroups(): StartGroup[] {
   const { href, locale } = scope
   const t = useWikiText()
   const heroes = useQuery(heroCatalogQuery(scope))
-  const references = useQuery(wikiReferencesQuery(scope))
+  const references = useWikiReferences(scope)
   const items = useQuery(warehouseCatalogQuery("items", scope))
   const changed = useChangedHeroes()
   // Read once when the panel opens; the list only changes when a hero page is opened.

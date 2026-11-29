@@ -49,9 +49,9 @@
     color: var(--aov-text);
   }
 }
-/* The chosen chip, as everywhere in the Wiki: a gold outline over a faint gold tint. */
+/* The chosen chip, as everywhere in the Wiki: a light grey outline over a faint gold tint. */
 .wiki-hero-chip[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }

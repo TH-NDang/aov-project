@@ -55,7 +55,7 @@ export function ItemOverview<E extends WarehouseEntry<ItemContent>>({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="type-meta rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-foreground"
+              className="type-meta rounded-full border border-[color:var(--warehouse-edge,var(--primary))]/30 bg-primary/10 px-2.5 py-0.5 text-foreground"
             >
               {tag}
             </li>
@@ -111,7 +111,7 @@ export function ItemOverview<E extends WarehouseEntry<ItemContent>>({
       {readerView && description && (
         <section className="space-y-2">
           <h3 className="type-section-title">{t("Mô tả trong game", "In-game description")}</h3>
-          <div className="type-body rounded-lg border-l-2 border-primary/40 bg-muted/20 px-3 py-2 whitespace-pre-line text-muted-foreground">
+          <div className="type-body rounded-lg border-l-2 border-[color:var(--warehouse-edge,var(--primary))]/40 bg-muted/20 px-3 py-2 whitespace-pre-line text-muted-foreground">
             {renderText(description, language)}
           </div>
         </section>

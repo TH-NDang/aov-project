@@ -13,7 +13,9 @@ public enum GameModeErrorCode implements ApiErrorCode {
     GAME_MODE_CODE_TAKEN(HttpStatus.CONFLICT),
     GAME_MODE_INVALID_CONTENT(HttpStatus.UNPROCESSABLE_ENTITY),
     GAME_MODE_FORBIDDEN(HttpStatus.FORBIDDEN),
-    GAME_MODE_RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS);
+    GAME_MODE_RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS),
+    GAME_MODE_SLUG_INVALID(HttpStatus.BAD_REQUEST),
+    GAME_MODE_SLUG_TAKEN(HttpStatus.CONFLICT);
 
     private final HttpStatus status;
 

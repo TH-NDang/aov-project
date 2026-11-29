@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 import type { ReferenceKind, ReferenceNames, ReferencePreview } from "@aov/community-contracts"
 import type { RichTextSettings } from "@aov/ui/lib/entity-rich-text"
 import type { WikiMode } from "@aov/ui/lib/running-text-names"
+import { wikiSlugLookup, type WikiSlugEntry } from "@aov/ui/lib/wiki-routes"
 import { communityRequest, wikiPublicRequest } from "./stream-api"
 
 /** Every query key of references in texts; reads and invalidation both use these. */
@@ -11,6 +12,7 @@ export const referenceKeys = {
   preview: (kind: ReferenceKind, id: string) => ["references", "preview", kind, id] as const,
   wiki: (locale: string) => ["references", "wiki", locale] as const,
   modes: ["references", "modes"] as const,
+  slugs: ["references", "wiki-slugs"] as const,
 }
 
 /** Lists change with a publication; an hour-old one still finds its names, so a page never waits for a newer one. */
@@ -61,4 +63,13 @@ export const wikiModesQuery = queryOptions({
   queryKey: referenceKeys.modes,
   queryFn: async ({ signal }) => (await wikiPublicRequest<{ items: WikiMode[] }>("/game-modes", { signal })).items,
   meta: { storedAnswer: "stream-wiki-modes@1" },
+})
+
+/** The Wiki's slug of every entry in each language, so links to the Wiki name entries as the Wiki does (ADR-039). */
+export const wikiSlugsQuery = queryOptions({
+  ...LIST,
+  queryKey: referenceKeys.slugs,
+  queryFn: ({ signal }) => wikiPublicRequest<{ entries: WikiSlugEntry[] }>("/slugs", { signal }),
+  select: (answer) => wikiSlugLookup(answer.entries),
+  meta: { storedAnswer: "stream-wiki-slugs@1" },
 })

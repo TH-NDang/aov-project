@@ -47,7 +47,7 @@
   width: 56px;
   height: 56px;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   border-radius: var(--aov-radius-card);
   background: var(--aov-popover);
   color: var(--aov-wiki-gold);

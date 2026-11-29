@@ -1,6 +1,6 @@
 /*
  * When each market got the patch and where it published its notes. A ledger under the title: one ruled line per
- * market, the reader's own market marked by an accent notch on the left, the day and hour in tabular figures so a
+ * market, the reader's own market marked by a light notch on the left, the day and hour in tabular figures so a
  * market that came earlier stands out by its shorter date.
  */
 .wiki-patch-markets {
@@ -37,7 +37,7 @@
   inset: 8px auto 8px 0;
   width: 3px;
   border-radius: 2px;
-  background: var(--aov-accent);
+  background: var(--wiki-edge-bright);
   content: "";
 }
 .wiki-patch-market-name {
@@ -101,11 +101,11 @@
   transition: border-color 140ms ease-out;
 }
 .wiki-patch-market-links a:hover {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   color: var(--aov-accent-strong);
 }
 .wiki-patch-market-links a:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-patch-market-links a > svg {

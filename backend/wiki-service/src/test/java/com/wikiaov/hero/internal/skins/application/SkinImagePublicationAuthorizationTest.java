@@ -11,6 +11,7 @@ import com.wikiaov.hero.internal.authoring.application.HeroValidation;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
 import com.wikiaov.hero.internal.catalog.application.HeroQueries;
 import com.wikiaov.hero.internal.sections.persistence.HeroSections;
+import com.wikiaov.hero.internal.slug.application.HeroSlugs;
 import com.wikiaov.patch.GameplayContexts;
 import java.time.Clock;
 import java.util.UUID;
@@ -61,7 +62,7 @@ class SkinImagePublicationAuthorizationTest {
         SkinImagePublications publications(HeroStore store) {
             return new SkinImagePublications(store, mock(HeroSections.class), mock(HeroQueries.class),
                     mock(GameplayContexts.class), mock(HeroValidation.class), mock(CurrentActor.class),
-                    mock(AuditLog.class), Clock.systemUTC());
+                    mock(AuditLog.class), Clock.systemUTC(), mock(HeroSlugs.class));
         }
     }
 }

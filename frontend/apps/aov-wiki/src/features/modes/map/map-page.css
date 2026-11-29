@@ -16,7 +16,7 @@
 .wiki-map-heading h1 {
   font: var(--wiki-type-page);
   margin: 0;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
 }
 .wiki-map-heading p {
   font: var(--wiki-type-meta);
@@ -32,7 +32,7 @@
 .wiki-map-heading-clock {
   font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
   padding: 0 8px;
-  border: 1px solid var(--aov-wiki-gold);
+  border: 1px solid var(--wiki-edge);
   border-radius: 999px;
   background: none;
   color: var(--aov-wiki-gold-bright);
@@ -97,7 +97,7 @@
   font: var(--wiki-type-category);
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid var(--aov-wiki-gold);
+  border: 1px solid var(--wiki-edge);
   border-radius: 3px;
   background: none;
   color: var(--aov-wiki-gold-bright);

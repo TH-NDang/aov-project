@@ -1,5 +1,5 @@
 /*
- * The items' scene: the shop's wall of icons, every item on a dark tile with a thin gilded edge, laid back in
+ * The items' scene: the shop's wall of icons, every item on a dark tile with a thin grey edge, laid back in
  * perspective like the floor of the shop under a warm light, drifting slowly past. It fades out towards the title.
  */
 .wiki-items-wall {
@@ -34,7 +34,7 @@
   width: var(--tile);
   height: var(--tile);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   border-radius: 10px;
   background: var(--aov-sunken);
   box-shadow: 0 6px 14px -8px var(--aov-wiki-bar);

@@ -1,5 +1,6 @@
 /**
- * Writes one static HTML file per public page into dist/, plus sitemap.xml and robots.txt, from the public API.
+ * Writes one static HTML file per public page and language into dist/, plus sitemap.xml and robots.txt, from the
+ * public API. Older addresses of each page get a file that leads to it (ADR-039).
  *
  * Runs after `vite build` and can run again at any time without rebuilding: it reads the template from dist/200.html
  * and replaces what an earlier run wrote. See backend/docs/adr/ADR-022-wiki-static-prerender.md.
@@ -15,7 +16,8 @@ import {
   renderSitemap,
   renderStaticPage,
   repeatedMeta,
-  STATIC_SCOPE,
+  STATIC_REGION,
+  type LocaleCatalog,
   type PublishedBuild,
   type PublishedCatalog,
   type PublishedEntry,
@@ -25,6 +27,7 @@ import {
   type StaticPage,
 } from "../src/lib/seo/static-pages.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
+import { WIKI_LOCALES, wikiSlugLookup, type WikiLocale, type WikiSlugEntry } from "@aov/ui/lib/wiki-routes"
 
 const DETAIL_CONCURRENCY = 4
 const PAGE_SIZE = 100
@@ -32,18 +35,31 @@ const ATTEMPTS = 3
 const REQUEST_TIMEOUT_MS = 30_000
 /** How the public API answers before any patch is live: a new system has no market data to read yet. */
 const NO_GAMEPLAY_CONTEXT = "PATCH_CONTEXT_UNAVAILABLE"
-/** Directories written only by this script; removing them is how unpublished content disappears. */
-const OWNED_DIRECTORIES = ["hero", "skins", "warehouse", "terms", "updates", "modes", "contact"]
+/**
+ * Directories written only by this script; removing them is how unpublished content disappears. The language prefixes
+ * hold the pages; the rest hold the files that lead from the addresses before them (ADR-039).
+ */
+const OWNED_DIRECTORIES = [
+  ...WIKI_LOCALES.map((row) => row.prefix),
+  "hero",
+  "skins",
+  "warehouse",
+  "terms",
+  "updates",
+  "modes",
+  "contact",
+]
 
 class NotPublic extends Error {}
 
 /** The API answered, with no hero at all: a new system, or a fault that must not wipe the pages already online. */
 export class NothingPublished extends Error {}
 
-function apiReader(apiBase: string, retryDelayMs: number) {
+function apiReader(apiBase: string, retryDelayMs: number, locale: WikiLocale) {
+  const scope = { region: STATIC_REGION, locale }
   /** `scoped: false` for content that has no region or language variant, such as game modes. */
   return async function read<T>(apiPath: string, params: Record<string, string> = {}, scoped = true): Promise<T> {
-    const query = new URLSearchParams({ ...(scoped ? STATIC_SCOPE : {}), ...params })
+    const query = new URLSearchParams({ ...(scoped ? scope : {}), ...params })
     const url = `${apiBase.replace(/\/$/, "")}/api/wiki/v1${apiPath}${query.size ? `?${query}` : ""}`
     let failure: unknown
     for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
@@ -104,6 +120,7 @@ interface HeroListRow {
   id: string
   code: string
   name: string
+  actualLocale?: string
   roles?: string[]
   positions?: string[]
   forms?: { id: string; code: string; formKey: string; name: string; roles?: HeroRole[]; positions?: string[] }[]
@@ -133,10 +150,19 @@ interface BuildReading {
 
 const bySlot = <T extends { slot: number }>(rows: readonly T[]) => [...rows].sort((a, b) => a.slot - b.slot)
 
-/** The first build of each source; a hero or form without one has an empty list. Builds vary by market only. */
-async function readBuilds(read: Reader, heroCode: string): Promise<PublishedBuild[]> {
+/** Builds already read by hero code: they vary by market only, so every language reads them once. */
+type BuildCache = Map<string, Promise<PublishedBuild[]>>
+
+/** The first build of each source; a hero or form without one has an empty list. */
+function readBuilds(read: Reader, heroCode: string, cache: BuildCache): Promise<PublishedBuild[]> {
+  let builds = cache.get(heroCode)
+  if (!builds) cache.set(heroCode, (builds = readBuildsOnce(read, heroCode)))
+  return builds
+}
+
+async function readBuildsOnce(read: Reader, heroCode: string): Promise<PublishedBuild[]> {
   try {
-    const reading = await read<BuildReading>("/builds", { hero: heroCode, region: STATIC_SCOPE.region }, false)
+    const reading = await read<BuildReading>("/builds", { hero: heroCode, region: STATIC_REGION }, false)
     return reading.sources.flatMap((source) =>
       source.builds.slice(0, 1).map((build) => ({
         source: source.sourceLabel,
@@ -152,7 +178,7 @@ async function readBuilds(read: Reader, heroCode: string): Promise<PublishedBuil
   }
 }
 
-async function readHeroes(read: Reader) {
+async function readHeroes(read: Reader, builds: BuildCache) {
   const rows = await readPages<HeroListRow>(read, "/heroes", (body) => (body as { page: Slice<HeroListRow> }).page)
   const heroes = await mapLimit(rows, DETAIL_CONCURRENCY, async (row): Promise<PublishedHero | null> => {
     try {
@@ -169,18 +195,20 @@ async function readHeroes(read: Reader) {
             media: formDetail.media,
             skills: formDetail.content.skills?.skills ?? [],
             skins: formDetail.content.skins?.skins ?? [],
-            builds: await readBuilds(read, form.code),
+            builds: await readBuilds(read, form.code, builds),
           })
       }
+      const { actualLocale, ...listed } = row
       return {
-        ...row,
+        ...listed,
+        contentLocale: actualLocale,
         forms: undefined,
         title: detail.content.profile?.title,
         summary: detail.content.profile?.summary,
         media: detail.media,
         skills: detail.content.skills?.skills ?? [],
         skins: detail.content.skins?.skins ?? [],
-        builds: forms.length ? [] : await readBuilds(read, row.code),
+        builds: forms.length ? [] : await readBuilds(read, row.code, builds),
         ...(forms.length ? { forms } : {}),
       }
     } catch (error) {
@@ -203,7 +231,7 @@ async function readSkins(read: Reader) {
   }
 }
 
-async function readTerms(read: Reader) {
+async function readTerms(read: Reader, locale: WikiLocale) {
   const { settings } = await read<{
     settings: {
       fallbackLocale?: string
@@ -219,18 +247,23 @@ async function readTerms(read: Reader) {
     // A word kept only for post translation has no glossary page.
     const text =
       entity.kind === "term" && entity.inGlossary !== false
-        ? warehouseText(entity.translations ?? [], STATIC_SCOPE.locale)
+        ? warehouseText(entity.translations ?? [], locale)
         : undefined
-    return text ? [{ id: entity.id, name: text.name, description: text.description }] : []
+    return text ? [{ id: entity.id, name: text.name, description: text.description, locale: text.locale }] : []
   })
 }
 
-export async function readPublishedCatalog(apiBase: string, retryDelayMs = 1000): Promise<PublishedCatalog> {
-  const read = apiReader(apiBase, retryDelayMs)
+export async function readPublishedCatalog(
+  apiBase: string,
+  retryDelayMs = 1000,
+  locale: WikiLocale = WIKI_LOCALES[0].locale,
+  builds: BuildCache = new Map(),
+): Promise<PublishedCatalog> {
+  const read = apiReader(apiBase, retryDelayMs, locale)
   const [heroes, skins, terms, patches, items, enchantments, arcana, spells, archived, modes] = await Promise.all([
-    readHeroes(read),
+    readHeroes(read, builds),
     readSkins(read),
-    readTerms(read),
+    readTerms(read, locale),
     readPages<PublishedPatch>(read, "/patches"),
     readPages<PublishedEntry>(read, "/items"),
     readPages<PublishedEntry>(read, "/enchantments"),
@@ -279,9 +312,19 @@ export async function prerender({ distDir, siteUrl, apiBase, retryDelayMs, image
   })
 
   // Everything is prepared before anything is touched, so a failing API leaves the previous pages online.
-  const catalog = await readPublishedCatalog(apiBase, retryDelayMs)
+  const catalogs: LocaleCatalog[] = []
+  const builds: BuildCache = new Map()
+  // One language after the other, so the API never answers more than one language's reads at a time.
+  for (const { locale } of WIKI_LOCALES)
+    catalogs.push({ locale, catalog: await readPublishedCatalog(apiBase, retryDelayMs, locale, builds) })
+  const catalog = catalogs[0].catalog
   if (!catalog.heroes.length) throw new NothingPublished("The public API returned no published heroes.")
-  const pages = buildStaticPages(catalog, { imageResize })
+  const slugs = await apiReader(apiBase, retryDelayMs ?? 1000, catalogs[0].locale)<{ entries: WikiSlugEntry[] }>(
+    "/slugs",
+    {},
+    false,
+  )
+  const pages = buildStaticPages(catalogs, { imageResize, lookup: wikiSlugLookup(slugs.entries) })
   const files = pages.map((page) => ({
     file: staticFile(distDir, page),
     html: renderStaticPage(template, page, siteUrl),

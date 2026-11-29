@@ -19,7 +19,7 @@
 }
 
 /*
- * The wheel: a gilded double rim with a fine dial turning slowly inside it, an inner ring between the two runs of
+ * The wheel: a steel double rim with a fine dial turning slowly inside it, an inner ring between the two runs of
  * slots, three tapered spokes ending in small diamonds, and a glowing core with the page's level. Every piece stands by
  * its share of the wheel, so the wheel only sets its own size.
  */
@@ -34,28 +34,27 @@
   isolation: isolate;
   width: var(--wheel);
   height: var(--wheel);
-  border: 2px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  border: 2px solid color-mix(in srgb, var(--wiki-edge) 60%, transparent);
   border-radius: 50%;
   background:
     radial-gradient(circle, transparent 30%, color-mix(in srgb, var(--night) 55%, transparent) 72%),
     radial-gradient(circle at 50% 40%, var(--aov-wiki-panel), var(--night) 80%);
   box-shadow:
     inset 0 0 0 4px color-mix(in srgb, var(--night) 85%, transparent),
-    inset 0 0 0 5px color-mix(in srgb, var(--gold) 28%, transparent),
-    inset 0 0 28px color-mix(in srgb, var(--aov-accent) 14%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--gold) 18%, transparent),
-    0 0 48px -4px color-mix(in srgb, var(--aov-accent) 30%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, var(--wiki-edge) 28%, transparent),
+    inset 0 0 28px color-mix(in srgb, var(--wiki-edge) 14%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--wiki-edge) 18%, transparent),
+    0 0 48px -4px color-mix(in srgb, var(--wiki-edge) 30%, transparent),
     0 24px 40px -20px var(--night);
   translate: 0 -50%;
 }
-/* The ring between the two runs of slots, a thin gilded line. */
+/* The ring between the two runs of slots, a thin grey line. */
 .wiki-arcana-scene-wheel::before {
   content: "";
   position: absolute;
   inset: 21%;
-  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 22%, transparent);
   border-radius: 50%;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 8%, transparent);
 }
 /*
  * A wide banner holds the wheel huge on its right, larger than the banner is tall, so only its middle band shows: a
@@ -107,8 +106,8 @@
   background: linear-gradient(
     to bottom,
     transparent 30%,
-    color-mix(in srgb, var(--gold) 55%, transparent) 55%,
-    color-mix(in srgb, var(--gold) 20%, transparent)
+    color-mix(in srgb, var(--wiki-edge) 55%, transparent) 55%,
+    color-mix(in srgb, var(--wiki-edge) 20%, transparent)
   );
   transform-origin: top center;
   rotate: var(--spoke);
@@ -120,13 +119,12 @@
   left: 50%;
   width: 6px;
   height: 6px;
-  border: 1px solid color-mix(in srgb, var(--gold) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 80%, transparent);
   background: var(--night);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 50%, transparent);
   translate: -50% 0;
   rotate: 45deg;
 }
-/* The core: a lit stone in a double gilded setting, showing the page's level. */
+/* The core: a lit stone in a double steel setting, showing the page's level. */
 .wiki-arcana-scene-core {
   position: absolute;
   top: 50%;
@@ -135,7 +133,7 @@
   width: 30%;
   height: 30%;
   place-items: center;
-  border: 2px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  border: 2px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 30%,
@@ -144,9 +142,9 @@
   );
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--night) 90%, transparent),
-    0 0 0 4px color-mix(in srgb, var(--gold) 30%, transparent),
-    0 0 22px color-mix(in srgb, var(--aov-accent) 40%, transparent),
-    inset 0 0 12px color-mix(in srgb, var(--aov-accent) 30%, transparent);
+    0 0 0 4px color-mix(in srgb, var(--wiki-edge) 30%, transparent),
+    0 0 22px color-mix(in srgb, var(--wiki-edge) 40%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   color: var(--aov-wiki-gold-bright);
   font: 700 calc(1.25rem * var(--scene-scale, 1)) / 1 var(--wiki-font-display);
   font-variant-numeric: tabular-nums;
@@ -184,19 +182,19 @@
   border-radius: 50%;
   translate: -50% -50%;
 }
-/* A gem sits in a gilded setting with a little shadow under it. */
+/* A gem sits in a steel setting with a little shadow under it. */
 .wiki-arcana-scene-gem {
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--gold) 65%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--wiki-edge) 65%, transparent),
     0 0 0 2.5px color-mix(in srgb, var(--night) 80%, transparent),
     0 4px 8px -2px var(--night);
   object-fit: cover;
   animation: wiki-arcana-scene-gem-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1.2) backwards;
   animation-delay: calc(var(--piece-order) * 24ms);
 }
-/* An empty socket: a dark hollow with a dashed gilded edge. */
+/* An empty socket: a dark hollow with a dashed grey edge. */
 .wiki-arcana-scene-slot {
-  border: 1px dashed color-mix(in srgb, var(--gold) 40%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--night) 40%, transparent), var(--night));
   box-shadow: inset 0 2px 5px var(--night);
 }

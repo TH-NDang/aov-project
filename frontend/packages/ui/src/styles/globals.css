@@ -41,7 +41,8 @@
   --destructive: var(--aov-danger);
   --border: var(--aov-line);
   --input: var(--aov-line-strong);
-  --ring: var(--aov-accent);
+  /* An app that draws its edges in one colour sets --public-edge-bright, and the focus ring takes it. */
+  --ring: var(--public-edge-bright, var(--aov-accent));
   --radius: var(--aov-radius-card);
   --sidebar: var(--aov-surface);
   --sidebar-foreground: var(--aov-text-soft);
@@ -50,7 +51,7 @@
   --sidebar-accent: var(--aov-raised);
   --sidebar-accent-foreground: var(--aov-text);
   --sidebar-border: var(--aov-line);
-  --sidebar-ring: var(--aov-accent);
+  --sidebar-ring: var(--public-edge-bright, var(--aov-accent));
 }
 @theme inline {
   --font-sans: var(--aov-font-sans);

@@ -4,7 +4,6 @@ import type { WikiIconName } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { dailySpread } from "../../lib/daily-spread"
 import { heroCatalogQuery } from "../../lib/hero-api"
-import { HERO_ROLES, localizedHeroOptions } from "../../lib/hero-classifications"
 import { SECTION_NAMES, wikiSections, type WikiSectionKey } from "../../lib/wiki-sections"
 import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
 import { warehouseImage } from "../../lib/warehouse-types"
@@ -135,17 +134,4 @@ export function useHomeSections(): HomeSection[] {
       words: section.key === "terms" ? words : [],
       tally: section.key === "updates" ? [...kindTally(changed.heroes)] : [],
     }))
-}
-
-/** The six roles with how many heroes each holds, as links into the hero list. */
-export function useHomeRoles() {
-  const scope = useWikiContext()
-  const { href, locale } = scope
-  const heroes = useQuery(heroCatalogQuery(scope))
-  const list = heroes.data?.items ?? []
-  return localizedHeroOptions(HERO_ROLES, locale).map((role) => ({
-    ...role,
-    to: href(`/hero?role=${role.value}`),
-    count: list.filter((hero) => hero.roles.includes(role.value)).length || undefined,
-  }))
 }

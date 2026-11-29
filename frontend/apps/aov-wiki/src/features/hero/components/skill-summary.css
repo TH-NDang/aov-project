@@ -1,5 +1,5 @@
 /*
- * A skill's summary: the first thing to read. It sits on the page like the rest of the skill text, with a gold
+ * A skill's summary: the first thing to read. It sits on the page like the rest of the skill text, with a plain
  * heading and a thin rule between it and the game's own description.
  */
 .wiki-skill-summary {
@@ -15,7 +15,8 @@
   margin: 0;
 }
 .wiki-skill-summary h4 {
-  color: var(--aov-accent);
+  color: var(--aov-text);
+  font-weight: 600;
 }
 .wiki-skill-summary p {
   font: var(--wiki-type-prose);

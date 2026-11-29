@@ -1,8 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { supportedWikiLocale, warehouseListPath, wikiScopeHref, wikiSection } from "../lib/wiki-catalog"
+import { warehouseListPath, wikiScopeHref, wikiSection } from "../lib/wiki-catalog"
+import { readBrowsingPreferences, saveBrowsingPreferences } from "../lib/browsing-preferences"
+import { isWikiLocale } from "@aov/ui/lib/wiki-routes"
 import { catalogContextQuery, regionsQuery } from "./wiki-context-api"
+import { useWikiAddress } from "./wiki-address"
 import { localeText, marketName } from "@aov/ui/lib/locale-text"
 import { LocaleProvider } from "@aov/ui/hooks/use-locale-text"
 
@@ -69,23 +72,9 @@ export type CatalogContextResponse = {
   current?: { rulesetId?: string | null; seasonId?: string | null; patchVariantId?: string | null }
 }
 
-const PREFERENCE_KEY = "aov-wiki:browsing:v1"
 const UI_LANGUAGES = new Set(["vi-VN", "en-US"])
 export const wikiText = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
-function readPreferences(): { region?: string; locale?: string } {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(PREFERENCE_KEY) ?? "{}")
-    if (!value || typeof value !== "object") return {}
-    const saved = value as Record<string, unknown>
-    return {
-      region: typeof saved.region === "string" && /^[A-Z]{2,16}$/.test(saved.region) ? saved.region : undefined,
-      locale: typeof saved.locale === "string" && UI_LANGUAGES.has(saved.locale) ? saved.locale : undefined,
-    }
-  } catch {
-    return {}
-  }
-}
 function normalizeOptions(value: CatalogContextResponse): WikiOptions {
   return {
     regions: value.regions,
@@ -121,28 +110,13 @@ function useWikiState() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const section = wikiSection(pathname, params.get("tab"))
-  const [preferences] = useState(readPreferences)
-  const implied = useMemo(
-    () => ({ region: offered(preferences.region || DEFAULT_MARKET), locale: supportedWikiLocale(preferences.locale) }),
-    [preferences],
-  )
+  const { locale, switchLocale, address } = useWikiAddress()
+  const [preferences] = useState(readBrowsingPreferences)
+  const implied = useMemo(() => ({ region: offered(preferences.region || DEFAULT_MARKET) }), [preferences])
   const region = offered(params.get("region") || implied.region)
-  const requestedLocale = params.get("locale") || preferences.locale
-  const locale = supportedWikiLocale(requestedLocale)
   const seasonId = params.get("season") ?? ""
   const patchVariantId = params.get("patch") ?? ""
   const includeUnscoped = params.get("unscoped") === "1"
-  useEffect(() => {
-    if (!params.has("locale") || params.get("locale") === locale) return
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        next.set("locale", locale)
-        return next
-      },
-      { replace: true },
-    )
-  }, [params, locale, setParams])
   useEffect(() => {
     if (!params.has("region") || params.get("region") === region) return
     setParams(
@@ -159,21 +133,18 @@ function useWikiState() {
   }, [locale])
   const markets = useQuery(regionsQuery)
   const context = useQuery({ ...catalogContextQuery(region, locale), select: normalizeOptions })
+  // The language is kept even before the markets arrive: it decides where `/` and older addresses lead. A market is kept
+  // only once the API offers it.
   useEffect(() => {
-    if (!markets.data?.some((market) => market.code === region && market.available) || !UI_LANGUAGES.has(locale)) return
-    try {
-      localStorage.setItem(PREFERENCE_KEY, JSON.stringify({ region, locale }))
-    } catch {
-      /* Preferences are optional when storage is unavailable. */
-    }
-  }, [region, locale, markets.data])
+    const offeredMarket = markets.data?.some((market) => market.code === region && market.available)
+    saveBrowsingPreferences({ region: offeredMarket ? region : offered(preferences.region || DEFAULT_MARKET), locale })
+  }, [region, locale, markets.data, preferences])
 
   const setRegion = useCallback(
     (value: string) => {
       if (!markets.data?.some((market) => market.code === value && market.available)) return
       const next = new URLSearchParams(params)
       next.set("region", value)
-      next.set("locale", locale)
       for (const key of [
         "season",
         "patch",
@@ -190,19 +161,14 @@ function useWikiState() {
         next.delete(key)
       void navigate({ pathname: warehouseListPath(pathname), search: `?${next}` })
     },
-    [locale, markets.data, navigate, params, pathname],
+    [markets.data, navigate, params, pathname],
   )
+  /** The same page in another language: its address in that language (ADR-039). */
   const setLocale = useCallback(
     (value: string) => {
-      if (!UI_LANGUAGES.has(value)) return
-      setParams((current) => {
-        const next = new URLSearchParams(current)
-        next.set("region", region)
-        next.set("locale", value)
-        return next
-      })
+      if (isWikiLocale(value)) switchLocale(value)
     },
-    [region, setParams],
+    [switchLocale],
   )
   const setScope = useCallback(
     (value: { seasonId: string; patchVariantId: string; includeUnscoped?: boolean }) => {
@@ -225,6 +191,11 @@ function useWikiState() {
       wikiScopeHref(path, { region, locale, seasonId, patchVariantId, includeUnscoped, section, implied }),
     [region, locale, seasonId, patchVariantId, includeUnscoped, section, implied],
   )
+  /**
+   * The address a reader sees for an internal path, with the page's scope: for a plain `<a>`, a copied link or rich
+   * text. Router links and `navigate` take the internal path from `href` and get the address by themselves.
+   */
+  const link = useCallback((path: string) => address(href(path)), [address, href])
   const marketList = markets.data ?? context.data?.regions
   const regions = useMemo(
     () =>
@@ -248,6 +219,7 @@ function useWikiState() {
     setLocale,
     setScope,
     href,
+    link,
     options: context.data,
     optionsPending: context.isPending,
     optionsError: context.error,

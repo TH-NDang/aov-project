@@ -123,6 +123,8 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   đọc từ `/hero-traits`.
 - **Wiki:** khối **Đặc điểm bộ kỹ năng** nhóm theo năm mục, mỗi nhãn kèm dòng chi tiết (chưa có thì tên các kỹ năng);
   mở "N tướng khác cũng có" để xem các tướng cùng đặc điểm. Không hiện dòng "Không có: …".
+  Từ 29/11/2026 ADR-040 thay cách hiện này: đặc điểm thành nhãn của kỹ năng, mục Đánh giá tổng hợp kèm hạng của tướng
+  trong từng đặc điểm theo thứ tự biên tập viên tự sắp.
 
 ### Bước 3 — Nhận định do người viết
 

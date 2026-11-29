@@ -56,7 +56,8 @@ export async function runPrerenderJob({
     await publishSite(distDir, siteDir)
     return pages.length
   } catch (error) {
-    // A new system has nothing published yet. On a site that had heroes, the same answer is a fault to report.
+    // A new system has nothing published yet. On a site that had heroes, the same answer is a fault to report. Such a
+    // site has a hero folder in every release: today it holds the addresses from before the languages (ADR-039).
     const nothingPublished = renderer !== undefined && error instanceof renderer.NothingPublished
     if (nothingPublished && !(await exists(path.join(siteDir, "hero")))) {
       await publishSite(distDir, siteDir)

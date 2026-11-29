@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@aov/ui/components/sheet"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
+import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
 import { HeroSwitchLetterTile, HeroSwitchTile, HeroSwitchTileSkeleton } from "./hero-switch-tile"
@@ -306,25 +307,27 @@ export function HeroQuickSwitch({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        {named ? (
-          <button type="button" className="wiki-hero-switch-named" aria-label={`${named.name}. ${label}`} title={label}>
-            <span className="wiki-hero-switch-named-head" aria-hidden="true">
-              {named.head ? (
-                <WikiImage src={named.head} frameWidth={64} alt="" width="28" height="28" decoding="async" />
-              ) : (
-                named.name.charAt(0)
-              )}
-            </span>
-            <span className="wiki-hero-switch-named-name">{named.name}</span>
-            <WikiIcon name="switch" size={16} />
-          </button>
-        ) : (
-          <button type="button" className="wiki-hero-switch-trigger" aria-label={label} title={label}>
-            <WikiIcon name="switch" />
-          </button>
-        )}
-      </SheetTrigger>
+      <WikiTip title={label}>
+        <SheetTrigger asChild>
+          {named ? (
+            <button type="button" className="wiki-hero-switch-named" aria-label={`${named.name}. ${label}`}>
+              <span className="wiki-hero-switch-named-head" aria-hidden="true">
+                {named.head ? (
+                  <WikiImage src={named.head} frameWidth={64} alt="" width="28" height="28" decoding="async" />
+                ) : (
+                  named.name.charAt(0)
+                )}
+              </span>
+              <span className="wiki-hero-switch-named-name">{named.name}</span>
+              <WikiIcon name="switch" size={16} />
+            </button>
+          ) : (
+            <button type="button" className="wiki-hero-switch-trigger" aria-label={label}>
+              <WikiIcon name="switch" />
+            </button>
+          )}
+        </SheetTrigger>
+      </WikiTip>
       <SheetContent
         side="left"
         className="wiki-hero-switch-panel ease-out data-[state=open]:duration-200 data-[state=closed]:duration-150 motion-reduce:animate-none"

@@ -1,34 +1,34 @@
 import type { Reference } from "@aov/community-contracts"
-import { DATA_LOCALE } from "@aov/ui/lib/running-text-names"
 import type { EntityKind } from "@aov/ui/lib/reference-kinds"
+import { wikiEntryPath, wikiPageUrl, type WikiSlugKind, type WikiSlugLookup } from "@aov/ui/lib/wiki-routes"
 import type { CatalogKind } from "./tournament-model.ts"
 
-/** Where each kind of the game's catalog has its pages on the Wiki, and what the Wiki's own catalog calls it. */
-const WIKI_PLACES: Record<CatalogKind, { path: string; kind: EntityKind }> = {
-  heroes: { path: "hero", kind: "hero" },
-  items: { path: "warehouse/items", kind: "item" },
-  enchantments: { path: "warehouse/enchantments", kind: "enchantment" },
-  arcana: { path: "warehouse/arcana", kind: "arcana" },
-  spells: { path: "warehouse/spells", kind: "spell" },
+/** What the Wiki's own catalog calls each kind of the game's catalog. */
+const WIKI_KINDS: Record<CatalogKind, EntityKind & WikiSlugKind> = {
+  heroes: "hero",
+  items: "item",
+  enchantments: "enchantment",
+  arcana: "arcana",
+  spells: "spell",
 }
 
 /** The kind of a catalogue entry as the Wiki's list of names knows it. */
-export const wikiKind = (kind: CatalogKind) => WIKI_PLACES[kind].kind
+export const wikiKind = (kind: CatalogKind) => WIKI_KINDS[kind]
 
 /**
- * The page of a hero, an item or another entry of the game on the Wiki, which is another site. The Wiki names its pages
- * by code and finds them by id too; a form of a hero opens on the hero that holds it.
+ * The page of a hero, an item or another entry of the game on the Wiki, which is another site, in the reader's
+ * language (ADR-039). With the slug index it is named by its slug; otherwise by its code, or its id without one, and
+ * the Wiki moves the reader on. A form of a hero opens on the hero that holds it.
  */
 export function wikiEntryUrl(
   wikiUrl: string,
   kind: CatalogKind,
   entry: Pick<Reference, "id" | "code">,
   locale: string,
+  lookup?: WikiSlugLookup,
 ) {
   const key = entry.code?.trim() || entry.id
-  const address = new URL(`${WIKI_PLACES[kind].path}/${encodeURIComponent(key)}`, wikiUrl.replace(/\/*$/, "/"))
-  if (locale !== DATA_LOCALE) address.searchParams.set("locale", locale)
-  return address.href
+  return wikiPageUrl(wikiUrl, wikiEntryPath(WIKI_KINDS[kind], key), locale, lookup)
 }
 
 /** A line of a description, with the heading it opens with before its colon (an active or a passive), if any. */

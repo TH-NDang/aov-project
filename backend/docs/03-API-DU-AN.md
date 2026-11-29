@@ -3758,6 +3758,28 @@ qua, khóa kỹ năng không còn trong bộ kỹ năng mới bị bỏ khỏi �
 có dòng chi tiết trả `detail: null`, `actualLocale: null`, `fallbackApplied: false`. Hồ sơ có `strengths`,
 `weaknesses`, `counterTips` của bản dịch đã chọn, chưa viết thì `null`.
 
+**Hạng trong từng đặc điểm (ADR-040).** `GET /hero-traits?region=VN` trả mỗi mã một mục
+`{code, heroes: [{id, code, rank}]}`: các tướng và dạng người đọc đang thấy có đặc điểm, tướng đã xếp trước theo thứ
+tự biên tập viên sắp (hạng 1 là mạnh nhất, đếm liền từ 1, không có hạng trùng), rồi tướng chưa xếp (`rank: null`) theo
+thứ tự của bộ kỹ năng.
+
+```http
+GET    /api/wiki/v1/admin/hero-trait-orders?region=VN
+PUT    /api/wiki/v1/admin/hero-trait-orders/{code}
+```
+
+- `GET` cần `catalog:read`, trả `{region, traits: [{code, revision, heroes: [{id, code, rank, skills, passive,
+  control, cooldown}]}]}` theo thứ tự cố định của 22 mã; `heroes` xếp như `/hero-traits`. `revision` đặt tên cho thứ tự
+  đang lưu của đặc điểm. `skills` là số kỹ năng có đặc điểm, `passive` có nội tại trong đó, `control` là số giây khống
+  chế lớn nhất đọc từ dòng chi tiết tiếng Việt (chỉ `HARD_CC`, `DISPLACE`, `SILENCE`), `cooldown` là hồi chiêu cấp 1 nhỏ
+  nhất của kỹ năng chủ động; không đọc được thì `null`. Tham số lạ trả 400.
+- `PUT` cần `hero:write`, body `{heroes: [heroId...], revision}`: cả thứ tự của một đặc điểm, mạnh nhất trước, tối đa
+  200 tướng, mỗi tướng một lần; tướng không có trong danh sách thành chưa xếp, danh sách rỗng bỏ cả thứ tự. `revision`
+  là giá trị đã đọc từ `GET`. Thiếu `heroes` hay `revision`, tướng lặp hay quá 200 trả 422 `HERO_INVALID_CONTENT`,
+  tướng không tồn tại 404 `HERO_NOT_FOUND`, mã lạ 400, `revision` khác thứ tự đang lưu 409 `HERO_TRAIT_ORDER_CONFLICT`
+  và không lưu gì. Thành công trả 204; thứ tự đổi thì ghi audit `HERO_TRAIT_ORDER_SET` (aggregate `HERO_TRAIT_ORDER`,
+  id cố định theo mã, metadata là mã, thứ tự trước và sau).
+
 **Số liệu đấu hạng** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`, `^[A-Z]{2,16}$`) và `mode` (mặc định
 `RANKED_ELITE`, `^[A-Z][A-Z0-9_]*$`); giá trị sai mẫu hay tham số lạ đều trả 400 `INVALID_QUERY_PARAMETER` như mọi
 endpoint khác. Đọc bản chụp **đã xác
@@ -3969,4 +3991,147 @@ SOURCE_OBJECT_IN_USE                409  context.files, context.usages
 SOURCE_OBJECT_BUSY                  409
 SOURCE_LINK_LIMIT_EXCEEDED          400  context.max
 STORAGE_ESTIMATE_LIMIT_EXCEEDED     400  context.max
+```
+
+## Slug công khai theo ngôn ngữ (28/11/2026, ADR-039)
+
+Mỗi mục công khai có tối đa một slug hiện tại cho mỗi ngôn ngữ Wiki (`vi-VN`, `en-US`) và giữ mọi slug cũ. Backend
+chỉ trả slug; Wiki tự dựng đường dẫn từ từ mục và slug (ADR-039). Các câu trả lời công khai khác chưa có slug. Mọi
+đường dẫn dưới đây nằm dưới `/api/wiki/v1`.
+
+### Công khai
+
+GET `/slugs`
+- Không nhận query; tham số nào cũng trả 400 `INVALID_QUERY_PARAMETER`.
+- Trả `{entries: [{kind, id, code, slugs, retired, aliases}]}`, sắp theo `kind` rồi `code`:
+  - `kind`: `arcana`, `enchantment`, `hero`, `item`, `mode`, `spell` hoặc `term`.
+  - `id`: UUID của mục; `null` với thuật ngữ.
+  - `code`: mã ổn định, luôn phân giải ở mọi ngôn ngữ. Với thuật ngữ là `reference_key`.
+  - `slugs`: slug hiện tại theo locale, chỉ các locale đã có. Locale không có thì client dùng `code`.
+  - `retired`: slug cũ theo locale, cũ trước. Chúng vẫn dẫn về mục.
+  - `aliases`: định danh khác vẫn phân giải, theo thứ tự chữ. Hiện chỉ có mã cũ của tướng (`hero.hero_code_alias`).
+- Chỉ có mục công khai:
+  - Tướng không phải dạng (trang dạng dùng slug của tướng chứa dạng và `form_key`) và mục kho mà người đọc thấy được
+    một revision `PUBLISHED`: revision của patch mà một khu vực đang mở của ruleset đã tới, hoặc revision không có
+    patch (mục kho: chỉ baseline, như đọc danh mục hiện tại).
+  - Mục chỉ có revision của patch mà lịch phát hành còn chờ thì chưa có mặt. Slug của nó đã được giữ từ lúc xuất bản,
+    và nó có mặt khi lịch phát hành tới hạn.
+  - Chế độ chơi có revision `PUBLISHED`; thuật ngữ `kind = term` mà trang Thuật ngữ liệt kê (`inGlossary` khác
+    `false`).
+  - Mục chưa có slug nào vẫn có mặt.
+- Cache: chính sách public của mục 51 (ETag, `max-age=60`, 304 khi `If-None-Match` khớp). Redis giữ câu trả lời trong
+  vùng `PUBLIC_CATALOGS`. Mỗi lần ghi slug có audit `PUBLIC_SLUG`, làm tăng epoch, nên lần đọc sau thấy ngay. Khóa
+  cache gồm patch đang hiệu lực ở mọi khu vực mở, nên khi một lịch phát hành tới hạn, lần đọc kế tiếp đọc lại ngay,
+  không chờ TTL.
+
+```json
+{
+  "entries": [
+    {"kind": "hero", "id": "…", "code": "wukong", "slugs": {"en-US": "wukong", "vi-VN": "ngo-khong"},
+     "retired": {}, "aliases": ["ngo-khong"]},
+    {"kind": "spell", "id": "…", "code": "cap-cuu", "slugs": {"en-US": "heal", "vi-VN": "cap-cuu"},
+     "retired": {}, "aliases": []},
+    {"kind": "term", "id": null, "code": "sat-thuong-vat-ly",
+     "slugs": {"en-US": "physical-damage", "vi-VN": "sat-thuong-vat-ly"}, "retired": {}, "aliases": []}
+  ]
+}
+```
+
+### Quản trị
+
+| Loại | Đường dẫn | Quyền đổi |
+|---|---|---|
+| Tướng | `/admin/heroes/{heroId}/slugs` | `hero:publish` |
+| Trang bị | `/admin/items/{id}/slugs` | `item:publish` |
+| Bảng ngọc | `/admin/arcana/{id}/slugs` | `arcana:publish` |
+| Phụ trợ | `/admin/spells/{id}/slugs` | `spell:publish` |
+| Phù hiệu | `/admin/enchantments/{id}/slugs` | `enchantment:publish` |
+| Chế độ chơi | `/admin/game-modes/{id}/slugs` | `gamemode:publish` |
+| Thuật ngữ | `/admin/reference-terms/{referenceKey}/slugs` | `hero:write`, như khi lưu cấu hình tham chiếu |
+
+GET `<đường dẫn>`
+- Cần `catalog:read`. Không nhận query. Admin trả `Cache-Control: no-store`.
+- Trả `{entries: [{locale, current, retired: [{slug, retiredAt}]}]}`: một dòng cho mỗi ngôn ngữ Wiki, `vi-VN` trước
+  `en-US`. `current` là `null` khi ngôn ngữ chưa có slug. `retired` cũ trước.
+- Mục không tồn tại: 404 `HERO_NOT_FOUND`, `ITEM_NOT_FOUND`, `ARCANA_NOT_FOUND`, `SPELL_NOT_FOUND`,
+  `ENCHANTMENT_NOT_FOUND`, `GAME_MODE_NOT_FOUND`; thuật ngữ: 404 `REFERENCE_TERM_NOT_FOUND` khi cấu hình không có mục
+  `term` với khóa đó. Dạng và mục chưa xuất bản vẫn đọc được, các dòng không có slug.
+
+PUT `<đường dẫn>/{locale}`
+- Body `{slug}`, `slug` bắt buộc. Có hiệu lực ngay, không qua nháp. Trả cùng dạng như GET.
+- Thứ tự kiểm tra: locale, dạng của slug, khóa mục (tướng, mục kho, chế độ: dòng identity `FOR UPDATE`; thuật ngữ: dòng
+  cấu hình tham chiếu), mục có được đặt slug không, slug đã bị chiếm chưa.
+- Mỗi lần đổi chạy trong transaction riêng. Lần tạo slug không khóa mục, nên nó hay một lần đổi khác có thể commit một
+  dòng trùng sau bước kiểm tra. Khi lần ghi chạm ràng buộc unique, service chạy lại một lần trong transaction mới. Lần
+  chạy lại thấy dòng đó: trả `*_SLUG_TAKEN` có `takenBy`, hoặc coi slug mà lần tạo vừa giao cho chính mục là slug hiện
+  tại và cho nó thôi dùng như mọi slug hiện tại.
+- Kết quả:
+  - Slug đang là slug hiện tại: không đổi gì, không ghi audit.
+  - Slug cũ của chính mục: dùng lại slug đó, slug hiện tại thôi dùng.
+  - Slug mới: slug hiện tại (nếu có) thôi dùng, slug mới thành slug hiện tại.
+- Audit `HERO_SLUG_CHANGED`, `ITEM_SLUG_CHANGED`, `ARCANA_SLUG_CHANGED`, `SPELL_SLUG_CHANGED`,
+  `ENCHANTMENT_SLUG_CHANGED`, `GAME_MODE_SLUG_CHANGED`, `REFERENCE_SLUG_CHANGED`. Aggregate `PUBLIC_SLUG`, id là id của
+  mục (thuật ngữ: id của cấu hình tham chiếu). Metadata `kind`, `locale`, `slug`, `change` (`CREATE` hoặc
+  `REVIVE`), `previous` khi trước đó có slug hiện tại; thuật ngữ có thêm `referenceKey`.
+- Lỗi:
+
+| Status | Mã | Khi |
+|---|---|---|
+| 400 | `INVALID_REQUEST` | Thiếu `slug`, `slug` là `null` hoặc body có field lạ |
+| 400 | `HERO_SLUG_INVALID`, `ITEM_SLUG_INVALID`, `ARCANA_SLUG_INVALID`, `SPELL_SLUG_INVALID`, `ENCHANTMENT_SLUG_INVALID`, `GAME_MODE_SLUG_INVALID`, `REFERENCE_SLUG_INVALID` | Slug rỗng, sai dạng `^[a-z0-9]+(-[a-z0-9]+)*$`, dài quá 120 ký tự hoặc giống UUID. `context.violation`: `INVALID`, `TOO_LONG` hoặc `UUID_SHAPED` |
+| 404 | `*_NOT_FOUND` như GET | Không có mục |
+| 409 | `HERO_SLUG_TAKEN`, `ITEM_SLUG_TAKEN`, `ARCANA_SLUG_TAKEN`, `SPELL_SLUG_TAKEN`, `ENCHANTMENT_SLUG_TAKEN`, `GAME_MODE_SLUG_TAKEN`, `REFERENCE_SLUG_TAKEN` | Mục khác cùng loại giữ slug đó trong cùng ngôn ngữ, hiện tại hay đã thôi dùng; hoặc slug là mã của mục khác cùng loại (tướng: cả mã cũ; thuật ngữ: `reference_key` của thuật ngữ khác). `context`: `locale`, `slug`, `takenBy` (mã hoặc `reference_key` của mục kia; không có khi lần chạy lại cũng chạm ràng buộc unique) |
+| 422 | `HERO_INVALID_CONTENT`, `ITEM_INVALID_CONTENT`, `ARCANA_INVALID_CONTENT`, `SPELL_INVALID_CONTENT`, `ENCHANTMENT_INVALID_CONTENT`, `GAME_MODE_INVALID_CONTENT` | Locale ngoài `vi-VN`, `en-US`; mục chưa xuất bản; tướng là một dạng |
+| 422 | `REFERENCE_INVALID_LOCALE` | Thuật ngữ, locale ngoài `vi-VN`, `en-US` |
+| 422 | `REFERENCE_INVALID_SETTINGS` | Thuật ngữ mà trang Thuật ngữ không liệt kê (`inGlossary: false`) |
+
+- Mô tả OpenAPI nằm trên các interface `*SlugsApi` (`HeroSlugsApi`, `ItemSlugsApi`, `ArcanaSlugsApi`, `SpellSlugsApi`,
+  `EnchantmentSlugsApi`, `GameModeSlugsApi`, `TermSlugsApi`). Hai endpoint của tướng cũng có trong hợp đồng viết tay
+  `src/main/resources/contracts/hero-authoring.openapi.json` (`heroSlugs`, `setHeroSlug`; schema `HeroSlugs`,
+  `HeroSlugLocale`, `HeroSlugRetired`, `SetHeroSlug`).
+
+### Mã mới không trùng slug
+
+Mã luôn dẫn tới mục ở mọi ngôn ngữ, nên mã mới không được là slug mà mục khác cùng loại đang giữ, hiện tại hay đã thôi
+dùng, ở bất kỳ ngôn ngữ nào. Hai loại khác nhau vẫn có thể có mã trùng slug của nhau.
+
+| Tạo | Status | Mã |
+|---|---|---|
+| Tướng (`POST /admin/heroes`; mã đã đổi theo `CharacterCodes`) | 409 | `HERO_CODE_EXISTS` |
+| Trang bị, bảng ngọc, phụ trợ, phù hiệu | 409 | `ITEM_CONFLICT`, `ARCANA_CONFLICT`, `SPELL_CONFLICT`, `ENCHANTMENT_CONFLICT` |
+| Chế độ chơi | 409 | `GAME_MODE_CODE_TAKEN` |
+| Thuật ngữ: `PUT /admin/reference-settings` thêm mục `kind = term` mà cấu hình chưa có | 422 | `REFERENCE_INVALID_SETTINGS`, `context.referenceKey` (khóa mới), `context.takenBy` (`reference_key` của thuật ngữ giữ slug) |
+
+Thuật ngữ được thêm lại vào cấu hình giữ slug của chính nó. Khóa mà cấu hình đã có không bị kiểm tra lại, nên lưu
+cấu hình không hỏng vì một mục có sẵn.
+
+### Slug do service tạo
+
+Slug ban đầu không đi qua API (quy tắc ở ADR-039). Service tạo slug còn thiếu khi khởi động và trong transaction xuất
+bản (tướng, ảnh trang phục, bốn module kho, chế độ chơi) hoặc lưu cấu hình tham chiếu (thuật ngữ). Mục chỉ có revision
+của patch mà lịch phát hành còn chờ cũng được tạo slug ngay, từ tên nó được xuất bản; mục đã công khai chỉ lấy tên từ
+revision người đọc thấy được. Mỗi lần tạo có thêm
+dòng ghi một audit: `HERO_SLUGS_FILLED`, `ITEM_SLUGS_FILLED`, `ARCANA_SLUGS_FILLED`, `SPELL_SLUGS_FILLED`,
+`ENCHANTMENT_SLUGS_FILLED`, `GAME_MODE_SLUGS_FILLED`, `REFERENCE_SLUGS_FILLED`. Actor là service
+`urn:wikiaov:system` / `public-slugs`, aggregate `PUBLIC_SLUG`, id `00000000-0000-0000-0000-000000000000`, metadata
+`{kind, created}`.
+
+### Mã lỗi mới
+
+```text
+HERO_SLUG_INVALID             400  context.violation
+HERO_SLUG_TAKEN               409  context.locale, context.slug, context.takenBy
+ITEM_SLUG_INVALID             400  context.violation
+ITEM_SLUG_TAKEN               409  context.locale, context.slug, context.takenBy
+ARCANA_SLUG_INVALID           400  context.violation
+ARCANA_SLUG_TAKEN             409  context.locale, context.slug, context.takenBy
+SPELL_SLUG_INVALID            400  context.violation
+SPELL_SLUG_TAKEN              409  context.locale, context.slug, context.takenBy
+ENCHANTMENT_SLUG_INVALID      400  context.violation
+ENCHANTMENT_SLUG_TAKEN        409  context.locale, context.slug, context.takenBy
+GAME_MODE_SLUG_INVALID        400  context.violation
+GAME_MODE_SLUG_TAKEN          409  context.locale, context.slug, context.takenBy
+REFERENCE_SLUG_INVALID        400  context.violation
+REFERENCE_SLUG_TAKEN          409  context.locale, context.slug, context.takenBy
+REFERENCE_TERM_NOT_FOUND      404
 ```

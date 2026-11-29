@@ -23,6 +23,7 @@ export const NAV_ICONS = {
   badges: gameIcon("rank-3"),
   builds: gameIcon("anvil-impact"),
   ranking: gameIcon("podium-winner"),
+  traitOrder: gameIcon("skills"),
   items: gameIcon("battle-gear"),
   enchantments: gameIcon("winged-emblem"),
   arcana: gameIcon("gem-pendant"),

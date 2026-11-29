@@ -525,6 +525,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/wiki/v1/admin/heroes/{heroId}/slugs": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Slug công khai của tướng theo từng ngôn ngữ Wiki: slug hiện tại (không có thì Wiki dùng mã) và các slug cũ vẫn dẫn về tướng, cũ nhất trước. Dạng tướng không có slug riêng. Quyền catalog:read. */
+    get: operations["heroSlugs"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/wiki/v1/admin/heroes/{heroId}/slugs/{locale}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** @description Đặt slug hiện tại của tướng cho một ngôn ngữ Wiki, có hiệu lực ngay. Slug hiện tại thành slug cũ và vẫn dẫn về tướng; slug cũ của chính tướng được dùng lại; gửi lại slug hiện tại không đổi gì. Quyền hero:publish. */
+    put: operations["setHeroSlug"]
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1345,6 +1379,24 @@ export interface components {
       expectedForms: string[]
       forms: components["schemas"]["HeroFormEntry"][]
       changeNote?: string | null
+    }
+    /** @description Slug công khai của một tướng, một dòng cho mỗi ngôn ngữ Wiki theo thứ tự vi-VN, en-US. */
+    HeroSlugs: {
+      entries: components["schemas"]["HeroSlugLocale"][]
+    }
+    HeroSlugLocale: {
+      locale: string
+      /** @description Slug hiện tại; null khi ngôn ngữ chưa có slug và Wiki dùng mã. */
+      current: string | null
+      retired: components["schemas"]["HeroSlugRetired"][]
+    }
+    HeroSlugRetired: {
+      slug: string
+      /** Format: date-time */
+      retiredAt: string
+    }
+    SetHeroSlug: {
+      slug: string
     }
   }
   responses: never
@@ -2580,6 +2632,90 @@ export interface operations {
         content?: never
       }
       /** @description Mã dạng sai quy ước, dạng lồng nhau hoặc tướng chứa dạng còn dữ liệu gameplay (HERO_FORM_PARENT_GAMEPLAY) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  heroSlugs: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        heroId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Slug công khai của tướng */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["HeroSlugs"]
+        }
+      }
+      /** @description Không có tướng */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  setHeroSlug: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        heroId: string
+        locale: "vi-VN" | "en-US"
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetHeroSlug"]
+      }
+    }
+    responses: {
+      /** @description Slug công khai của tướng */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["HeroSlugs"]
+        }
+      }
+      /** @description HERO_SLUG_INVALID: slug không phải chữ thường và số nối bằng một gạch ngang, dài quá 120 ký tự hoặc giống UUID (context.violation) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Không có tướng */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description HERO_SLUG_TAKEN: tướng khác đang giữ slug này trong ngôn ngữ đó, kể cả slug cũ, hoặc có mã hay mã cũ trùng slug (context.takenBy) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Dạng tướng, tướng chưa xuất bản hoặc ngôn ngữ không có slug (HERO_INVALID_CONTENT) */
       422: {
         headers: {
           [name: string]: unknown

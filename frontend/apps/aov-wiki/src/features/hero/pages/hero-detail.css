@@ -97,7 +97,7 @@
   overflow: hidden;
   place-items: center;
   padding: 2px;
-  border: 1px solid color-mix(in srgb, var(--aov-accent) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 50%;
   background: var(--aov-raised);
   color: var(--aov-accent);

@@ -1,7 +1,7 @@
 /*
  * The search field of every section page, as the armory first drew it: 40px high, a soft raised fill with a faint top
- * light, the magnifier in muted ink that turns gold with the border and a soft ring while typing, a chip with what the
- * search leaves, and a round cross. Its width comes from the page that holds it.
+ * light, the magnifier in muted ink that turns gold, with a light grey border and a soft ring, while typing, a chip
+ * with what the search leaves, and a round cross. Its width comes from the page that holds it.
  */
 .wiki-page-search {
   display: flex;
@@ -24,9 +24,9 @@
   border-color: var(--aov-line-strong);
 }
 .wiki-page-search:focus-within {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-sunken);
-  box-shadow: 0 0 0 3px var(--aov-accent-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wiki-edge) 15%, transparent);
   color: var(--aov-accent);
 }
 .wiki-page-search > svg {
@@ -75,7 +75,7 @@
   color: var(--aov-text);
 }
 .wiki-page-search-clear:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: -2px;
 }
 .wiki-page-search[data-size="large"] {
