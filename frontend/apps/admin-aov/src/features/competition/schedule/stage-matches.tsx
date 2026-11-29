@@ -1,13 +1,16 @@
+import { useMemo } from "react"
 import type { CompetitionStage, PlannedMatch } from "@aov/community-contracts"
 import { Trophy } from "lucide-react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { cn } from "@aov/ui/lib/utils"
 import { Segmented } from "@/components/segmented"
+import { roundBoxes } from "../model/round-boxes"
 import type { MatchPanelMode } from "../workspace/match-panel"
 import { defaultGroupMode, groupMatches, hasScore, matchLabel, type GroupMode } from "../workspace/model"
 import { Panel, type Workspace } from "../workspace/parts"
 import { PlanBracket } from "../workspace/plan-bracket"
 import { MatchDetail, MatchGroups, MatchSheet, ScoreChip, SideName } from "./match-groups"
+import { RoundBoxGrid } from "./round-box-grid"
 import { SeedStrip } from "./seed-strip"
 import { StandingsPanel } from "./standings-panel"
 
@@ -25,10 +28,30 @@ type StageProps = {
   teamIds: string[]
 }
 
+/** How a league's matches are laid out: a compact box to each round, or the detailed list by round or by day. */
+type LeagueLayout = "boxes" | GroupMode
+
 export function LeagueMatches({ ws, stage, matches, shown, narrowed, focus, focusMode, teamIds }: StageProps) {
   const compact = usePageLayout() === "compact"
-  const mode: GroupMode =
-    ws.focus.group === "day" || ws.focus.group === "round" ? ws.focus.group : defaultGroupMode(matches)
+  const { timezone } = ws.plan
+  const boxes = useMemo(
+    () => roundBoxes(stage.code, matches, timezone, ws.resolved, new Set(shown.map((match) => match.key))),
+    [stage.code, matches, shown, timezone, ws.resolved],
+  )
+  // The boxes come first wherever the matches fall into rounds, weeks or days; else the list as before.
+  const stepped = useMemo(
+    () => roundBoxes(stage.code, matches, timezone, new Map()).length > 1,
+    [stage.code, matches, timezone],
+  )
+  const asked = ws.focus.group
+  const layout: LeagueLayout =
+    asked === "boxes" || asked === "day" || asked === "round" ? asked : stepped ? "boxes" : defaultGroupMode(matches)
+  const layouts = [
+    ["boxes", "Gọn"],
+    ["round", compact ? "Vòng" : "Theo vòng"],
+    ["day", compact ? "Ngày" : "Theo ngày"],
+  ] as const
+  const pickLayout = (next: LeagueLayout) => ws.keep({ group: next })
   // Below the widest screens the standings would sit after every match; they get a switch of their own instead.
   const table = ws.focus.view === "table"
   return (
@@ -39,46 +62,34 @@ export function LeagueMatches({ ws, stage, matches, shown, narrowed, focus, focu
           value={table ? "table" : "matches"}
           options={[
             ["matches", "Trận đấu"],
-            ["table", "Bảng xếp hạng"],
+            ["table", compact ? "BXH" : "Bảng xếp hạng"],
           ]}
           onChange={(next) => ws.keep({ view: next === "table" ? "table" : undefined })}
         />
-        {!table && (
-          <Segmented
-            label="Cách gom trận"
-            value={mode}
-            options={[
-              ["round", compact ? "Vòng" : "Theo vòng"],
-              ["day", compact ? "Ngày" : "Theo ngày"],
-            ]}
-            onChange={(next) => ws.keep({ group: next })}
-          />
-        )}
+        {!table && <Segmented label="Cách xem trận" value={layout} options={layouts} onChange={pickLayout} />}
       </div>
       <div className={cn("min-w-0 space-y-3", table && "max-xl:hidden")}>
         <div className="flex items-center justify-between gap-2 max-xl:hidden">
-          <Segmented
-            label="Cách gom trận"
-            value={mode}
-            options={[
-              ["round", "Theo vòng"],
-              ["day", "Theo ngày"],
-            ]}
-            onChange={(next) => ws.keep({ group: next })}
-          />
+          <Segmented label="Cách xem trận" value={layout} options={layouts} onChange={pickLayout} />
           <span className="type-meta">{shown.length} trận</span>
         </div>
-        <MatchGroups
-          key={mode}
-          ws={ws}
-          groups={groupMatches(shown, mode, ws.plan.timezone, ws.resolved)}
-          mode={mode}
-          restFrom={narrowed ? undefined : teamIds}
-          focus={focus}
-          focusMode={focusMode}
-          openAll={narrowed}
-          remember={`${stage.code}:${mode}`}
-        />
+        {layout === "boxes" ? (
+          shown.length > 0 && (
+            <RoundBoxGrid key={stage.code} ws={ws} boxes={boxes} focus={focus} focusMode={focusMode} />
+          )
+        ) : (
+          <MatchGroups
+            key={layout}
+            ws={ws}
+            groups={groupMatches(shown, layout, timezone, ws.resolved)}
+            mode={layout}
+            restFrom={narrowed ? undefined : teamIds}
+            focus={focus}
+            focusMode={focusMode}
+            openAll={narrowed}
+            remember={`${stage.code}:${layout}`}
+          />
+        )}
         {!shown.length && (
           <p className="type-body rounded-lg border border-dashed px-4 py-6 text-muted-foreground">
             {matches.length ? "Không có trận nào khớp bộ lọc." : "Giai đoạn này chưa có trận."}

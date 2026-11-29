@@ -31,10 +31,12 @@ export type WorkspaceFocus = {
   open?: string
   /** How a stage is shown when not as usual: "list" or "bracket" for a bracket, "table" for a league's standings. */
   view?: string
-  /** How a league's matches are grouped: "round" or "day". */
+  /** How a league's matches are laid out: "boxes", a compact box to each round, or a list grouped by "round" or "day". */
   group?: string
+  /** The leg of a league played more than once whose matches are listed, from 1. */
+  leg?: string
 }
-export const FOCUS_KEYS = ["team", "stage", "match", "key", "show", "open", "view", "group"] as const
+export const FOCUS_KEYS = ["team", "stage", "match", "key", "show", "open", "view", "group", "leg"] as const
 
 export type WorkspaceAction = "save" | "publish" | "withdraw" | "materialize"
 
