@@ -224,7 +224,7 @@ function SeatPlayer({
       )}
       {ordered.map((member) => (
         <option key={member.id} value={member.id}>
-          {rosterOptionLabel(member, seat.lane)}
+          {rosterOptionLabel(member, seat.lane, member.id === seat.playerId)}
         </option>
       ))}
     </NativeSelect>

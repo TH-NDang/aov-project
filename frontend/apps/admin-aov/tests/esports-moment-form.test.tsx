@@ -41,6 +41,35 @@ test("faces pressed with the mouse leave the focus in the form of a moment, so E
   }, popoverGlobals)
 })
 
+test("a killer leaves the other team only to fall, and its own team to assist", async () => {
+  await inPage(async (document, render) => {
+    const { EventComposer } = await import("../src/features/esports/components/game/event-composer")
+    await render(
+      <EventComposer
+        game={game}
+        at={100}
+        knownDuration={900}
+        items={[]}
+        initialKind="KILL"
+        snapshotsFor={() => []}
+        events={[]}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    )
+    const row = (label: string) => document.querySelector(`[role="group"][aria-label="${label}"]`)!
+    const face = (label: string, seat: string) => row(label).querySelector<HTMLButtonElement>(`[data-seat="${seat}"]`)!
+    await act(async () => face("Hạ gục", "BLUE:JUNGLE").click())
+    const off = (label: string) =>
+      [...row(label).querySelectorAll<HTMLButtonElement>("[data-seat]")]
+        .filter((b) => b.disabled)
+        .map((b) => b.dataset.seat)
+    assert.deepEqual(off("Hạ gục"), ["RED:MID", "RED:JUNGLE"])
+    assert.deepEqual(off("Bị hạ"), ["BLUE:MID", "BLUE:JUNGLE"])
+    assert.deepEqual(off("Hỗ trợ"), ["BLUE:JUNGLE", "RED:MID", "RED:JUNGLE"])
+  }, popoverGlobals)
+})
+
 test("a long title of a moment is said whole where the list cuts it", async () => {
   await inPage(async (document, render) => {
     const { MomentRow } = await import("../src/features/esports/components/game/moment-row")

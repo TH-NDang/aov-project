@@ -7,6 +7,7 @@ import { cn } from "@aov/ui/lib/utils"
 import { Segmented } from "@/components/segmented"
 import { formatClock, parseClock } from "@/lib/clock"
 import type { GameSeat, GameView } from "../../model/game-view"
+import { canPick, pickKill, scoringSide, type KillRole } from "../../model/kill-picks"
 import { nameKey } from "../../model/name-key"
 import { OBJECTIVE_NAMES } from "../../model/quick-moment"
 import {
@@ -15,7 +16,6 @@ import {
   inventoryAt,
   newEventId,
   objectiveActor,
-  otherSide,
   seatSide,
   type ItemAction,
   type ItemRef,
@@ -217,44 +217,17 @@ function Teams({
 
 type Fields = { game: GameView; draft: Draft; set: (change: Partial<Draft>) => void }
 
+/** Who took the kill, who fell and who helped; the first face chosen settles which team is which. */
 function KillFields({ game, draft, set }: Fields) {
-  const scoring = draft.killer ? seatSide(draft.killer) : draft.victim ? otherSide(seatSide(draft.victim)) : null
+  const row = (role: KillRole) => ({
+    off: (seat: GameSeat) => !canPick(draft, role, seat.key),
+    onToggle: (seat: SeatKey) => set(pickKill(draft, role, seat)),
+  })
   return (
     <>
-      <Faces
-        game={game}
-        label="Hạ gục"
-        selected={[draft.killer]}
-        onToggle={(seat) =>
-          set({
-            killer: draft.killer === seat ? undefined : seat,
-            victim: draft.victim && seatSide(draft.victim) === seatSide(seat) ? undefined : draft.victim,
-            assists: [],
-          })
-        }
-      />
-      <Faces
-        game={game}
-        label="Bị hạ"
-        selected={[draft.victim]}
-        off={(seat) => !!draft.killer && seat.side === scoring}
-        onToggle={(seat) =>
-          set({ victim: draft.victim === seat ? undefined : seat, assists: draft.killer ? draft.assists : [] })
-        }
-      />
-      <Faces
-        game={game}
-        label="Hỗ trợ"
-        selected={draft.assists}
-        off={(seat) => seat.side !== scoring || seat.key === draft.killer}
-        onToggle={(seat) =>
-          set({
-            assists: draft.assists.includes(seat)
-              ? draft.assists.filter((entry) => entry !== seat)
-              : [...draft.assists, seat],
-          })
-        }
-      />
+      <Faces game={game} label="Hạ gục" selected={[draft.killer]} {...row("killer")} />
+      <Faces game={game} label="Bị hạ" selected={[draft.victim]} {...row("victim")} />
+      <Faces game={game} label="Hỗ trợ" selected={draft.assists} {...row("assist")} />
     </>
   )
 }
@@ -386,7 +359,7 @@ function eventOf(
   const base = { id: editing?.id ?? newEventId(), at: second, note: draft.note.trim() || undefined }
   switch (draft.kind) {
     case "KILL": {
-      const scoring = draft.killer ? seatSide(draft.killer) : draft.victim ? otherSide(seatSide(draft.victim)) : null
+      const scoring = scoringSide(draft)
       return {
         ...base,
         kind: "KILL",
