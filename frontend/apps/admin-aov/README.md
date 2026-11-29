@@ -391,13 +391,16 @@ Trang Import chuẩn bị dữ liệu/ảnh rồi gửi một tác vụ có UUID
 
 Lịch phát hành trong patch hiển thị từng thị trường với khoảng từ–đến. Mốc đến suy ra từ bản cập nhật tiếp theo đã lên lịch/xuất bản tại cùng thị trường hoặc kết thúc liên kết ruleset nếu đến trước; chưa có mốc thì hiển thị rõ chưa xác định. Kết thúc mùa không tự kết thúc patch. Không cần migration cho thay đổi giao diện này.
 
-### Mức đặc điểm (ADR-040)
+### Thứ tự đặc điểm (ADR-040)
 
-Trang **Mức đặc điểm** (`/hero/trait-tiers`, nhóm Tướng) chấm mức 1–5 cho mỗi tướng trong từng đặc điểm, so với các
-tướng cùng có đặc điểm đó. Chọn nhóm rồi đặc điểm (điện thoại: ô chọn); danh sách theo thứ tự Wiki đang hiện, mỗi dòng
-có số kỹ năng, nội tại, thời gian khống chế, hồi chiêu và mức máy gợi ý (viền đứt). **Nhận gợi ý cho N tướng** điền mức
-gợi ý cho tướng chưa có mức; **Lưu** gửi mọi mức đã đổi của đặc điểm, đổi đặc điểm khi chưa lưu thì hỏi lại. Mức có hiệu
-lực ngay trên Wiki; tướng chưa có mức không có hạng. Xem cần `catalog:read`, chấm cần `hero:write`.
+Trang **Thứ tự đặc điểm** (`/hero/trait-order`, nhóm Tướng) sắp các tướng của từng đặc điểm, mạnh nhất lên đầu; vị trí
+là hạng Wiki hiện. Chọn nhóm rồi đặc điểm (điện thoại: ô chọn). Phần **Đã xếp** kéo bằng tay nắm (bàn phím: Space và mũi
+tên), gõ số vào ô vị trí rồi Enter, hoặc dùng nút lên/xuống và bỏ khỏi thứ tự. Phần **Chờ xếp** là tướng chưa có vị trí,
+xếp sẵn theo bộ kỹ năng (nhiều chiêu, có nội tại, khống chế lâu, hồi chiêu ngắn); **Xếp nốt N tướng theo gợi ý** đưa cả
+phần này xuống cuối thứ tự. **Dán danh sách** nhận thứ tự viết sẵn, mỗi dòng một tên tướng (bỏ dấu, hoa thường, số thứ tự
+đầu dòng đều được). Dòng đã đổi so với bản lưu được tô; **Lưu thứ tự** gửi cả thứ tự của đặc điểm, đổi đặc điểm khi chưa
+lưu thì hỏi lại. Thứ tự có hiệu lực ngay trên Wiki; tướng chưa xếp không có hạng. Xem cần `catalog:read`, sắp cần
+`hero:write`.
 
 ## Truy cập trong cùng Wi-Fi
 
