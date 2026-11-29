@@ -1,0 +1,263 @@
+/* A schedule read by rounds: the parts to switch between, then a small box for each round. */
+.tn-rounds {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+/* The legs and the stages after them, each with its days, as cards side by side. */
+.tn-rounds-parts {
+  display: flex;
+  min-width: 0;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tn-rounds-parts > button {
+  display: grid;
+  min-width: 150px;
+  flex: none;
+  gap: 2px;
+  padding: 9px 14px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+  color: var(--hub-text-soft);
+  text-align: left;
+}
+.tn-rounds-parts > button:hover {
+  border-color: var(--hub-border-strong);
+  color: var(--hub-text);
+}
+.tn-rounds-parts > button[aria-pressed="true"] {
+  border-color: var(--hub-accent-border);
+  background: color-mix(in srgb, var(--hub-accent) 10%, var(--hub-surface));
+  color: var(--hub-text);
+}
+.tn-rounds-parts b {
+  font-size: 15px;
+  line-height: 20px;
+}
+.tn-rounds-parts button[aria-pressed="true"] b {
+  color: var(--hub-accent-strong);
+}
+.tn-rounds-parts small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The boxes fill the width in columns of the same size. */
+.tn-rounds-boxes {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+.tn-roundbox {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+}
+/* The round of the match on now or next stands out by its frame. */
+.tn-roundbox[data-next] {
+  border-color: var(--hub-accent-border);
+}
+.tn-roundbox-head {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--hub-border);
+  background: color-mix(in srgb, var(--hub-text) 4%, transparent);
+}
+.tn-roundbox-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tn-roundbox-head span {
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-roundbox-day > p {
+  margin: 0;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--hub-border);
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-roundbox-day > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-roundbox-day li + li,
+.tn-roundbox-day + .tn-roundbox-day {
+  border-top: 1px solid var(--hub-border);
+}
+/* The time, then the two sides facing each other across their scores. */
+.tn-roundbox-match {
+  display: grid;
+  min-height: 38px;
+  align-items: stretch;
+  grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr);
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-roundbox-match:is(:hover, :focus-visible) {
+  background: var(--hub-hover);
+}
+.tn-roundbox-match:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: -2px;
+}
+.tn-roundbox-time {
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+.tn-roundbox-time em {
+  color: var(--hub-red);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.tn-roundbox-match[data-live] {
+  box-shadow: inset 3px 0 0 var(--hub-red);
+}
+/* One side: its name, logo and score, mirrored on the side of team B so the scores meet in the middle. */
+.tn-roundbox-side {
+  --stream-image-size: 20px;
+  --stream-image-radius: 4px;
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 20px 22px;
+  padding: 0 8px 0 4px;
+  font-size: 13px;
+}
+.tn-roundbox-side[data-side="b"] {
+  grid-template-columns: 22px 20px minmax(0, 1fr);
+  padding: 0 12px 0 0;
+}
+.tn-roundbox-side[data-side="b"] > b {
+  order: 3;
+  text-align: left;
+}
+.tn-roundbox-side[data-side="b"] > .tn-roundbox-score {
+  order: -1;
+}
+.tn-roundbox-side > b {
+  overflow: hidden;
+  font-weight: 600;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-roundbox-score {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+/* The half of the side that won is tinted, its name and score in the accent; the other steps back. */
+.tn-roundbox-side[data-won] {
+  background: color-mix(in srgb, var(--hub-accent) 13%, transparent);
+}
+.tn-roundbox-side[data-won] > :is(b, .tn-roundbox-score) {
+  color: var(--hub-accent-strong);
+  font-weight: 700;
+}
+.tn-roundbox-side:is([data-lost], [data-open]) {
+  color: var(--hub-muted);
+}
+.tn-roundbox-side:is([data-lost], [data-open]) > b {
+  font-weight: 500;
+}
+.tn-roundbox-side[data-lost] > .tn-roundbox-score {
+  font-weight: 500;
+}
+/* A side still open has no logo, so its words take that room too. */
+.tn-roundbox-side[data-open] {
+  grid-template-columns: minmax(0, 1fr) 22px;
+}
+.tn-roundbox-side[data-open][data-side="b"] {
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+/* The numbers of the rounds on a phone, a row that slides. */
+.tn-rounds-jump {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tn-rounds-jump > button {
+  min-width: 40px;
+  min-height: 36px;
+  flex: none;
+  padding: 0 10px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-rounds-jump > button[aria-pressed="true"] {
+  border-color: var(--hub-accent-border);
+  background: color-mix(in srgb, var(--hub-accent) 14%, transparent);
+  color: var(--hub-accent-strong);
+}
+/* On a phone the boxes stand in a row, one in view with the edge of the next showing. */
+.tn-rounds-boxes[data-slide] {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.tn-rounds-boxes[data-slide] > .tn-roundbox {
+  width: 86%;
+  flex: none;
+  scroll-snap-align: start;
+}
+/* Room after the last box, so it too can stand at the start of the row. */
+.tn-rounds-boxes[data-slide]::after {
+  content: "";
+  width: calc(14% - 10px);
+  flex: none;
+}
+@media (max-width: 899.98px) {
+  .tn-rounds-parts > button {
+    min-width: 0;
+    padding: 7px 14px;
+  }
+  .tn-rounds-parts b {
+    font-size: 14px;
+  }
+  .tn-roundbox-match {
+    min-height: 42px;
+  }
+}
+@media (max-width: 559.98px) {
+  /* The days of a part leave the cards on a phone, where only the names fit side by side. */
+  .tn-rounds-parts small {
+    display: none;
+  }
+}

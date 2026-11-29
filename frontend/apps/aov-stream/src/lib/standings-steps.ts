@@ -124,14 +124,14 @@ export function tableAfter(stage: CompetitionStage, teams: string[], matches: Co
 
 const startOf = ({ match }: CompetitionMatch) => Date.parse(match.scheduledAt || "") || Infinity
 
-/** The steps of a stage with the match of each, the earliest first. Rounds come from labels, the plan, or the days. */
-function stepsOf(view: CompetitionView, entries: CompetitionMatch[]) {
-  const { plan } = view.content
-  const zone = planZone(plan)
-  const dayOf = (entry: CompetitionMatch) => {
-    const at = startOf(entry)
-    return at === Infinity ? null : dayKeyInZone(at, zone)
-  }
+/** A step with the matches of it, as they were given. */
+export type MatchStep = Pick<StandingStep, "key" | "kind" | "number" | "days"> & { entries: CompetitionMatch[] }
+
+/**
+ * The steps of some matches of one stage, the earliest first: the rounds, weeks or match days all their labels name,
+ * else the rounds of the plan, else the days they are played on (`dayOf`). None while all of them fall in one.
+ */
+export function matchSteps(entries: CompetitionMatch[], dayOf: (entry: CompetitionMatch) => string | null) {
   const labels = entries.map((entry) => labelStep(entry.match.label))
   const named = labels.every((step) => step && step.kind === labels[0]!.kind)
   const rounds = entries.map((entry) => entry.match.round)
@@ -153,8 +153,20 @@ function stepsOf(view: CompetitionView, entries: CompetitionMatch[]) {
     steps.set(step.key, known)
   })
   return [...steps.values()]
-    .map((step) => ({ ...step, days: [...new Set(step.entries.flatMap((entry) => dayOf(entry) ?? []))].sort() }))
+    .map((step): MatchStep => ({
+      ...step,
+      days: [...new Set(step.entries.flatMap((entry) => dayOf(entry) ?? []))].sort(),
+    }))
     .sort((x, y) => x.number - y.number || (x.days[0] ?? "").localeCompare(y.days[0] ?? ""))
+}
+
+/** The steps of a stage with the match of each, the earliest first, its days counted where the event is held. */
+function stepsOf(view: CompetitionView, entries: CompetitionMatch[]) {
+  const zone = planZone(view.content.plan)
+  return matchSteps(entries, (entry) => {
+    const at = startOf(entry)
+    return at === Infinity ? null : dayKeyInZone(at, zone)
+  })
 }
 
 const sameFigures = (x: CompetitionStanding, y: CompetitionStanding) =>
