@@ -7,8 +7,8 @@
  * The sections as hero cards on four columns. Heroes and skins share the first row, the four armory catalogs the
  * second, updates and the glossary the third. The pictures fill each card in the way that suits them: portraits and
  * artwork side by side, icons and faces whole on a dark ground, glossary terms as words. A dark gradient rises from the
- * foot of the card under a small metal plate with the name, the section's socket at its head and the count beside it;
- * a thin inner light edge stands in for a frame. The heroes card ends with the roles (home-roles.css).
+ * foot of the card under the section's grey socket, its name in plain light text and the count beside it; a thin grey
+ * inner edge stands in for a frame.
  */
 .wiki-home-cards {
   display: grid;
@@ -65,24 +65,22 @@
   border-radius: 12px;
   background: var(--aov-wiki-panel-deep);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--aov-wiki-gold-bright) 45%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-text) 8%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--aov-wiki-text) 14%, transparent);
   color: var(--aov-text);
-  transition: transform 180ms ease-out;
 }
 .wiki-home-card:hover {
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent),
-    inset 0 1px 0 var(--aov-wiki-gold-bright),
+    inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-text) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--aov-wiki-text) 28%, transparent),
     0 14px 30px -16px rgb(0 0 0 / 70%);
-  transform: translateY(-3px);
 }
 .wiki-home-card:has(.wiki-home-card-link:focus-visible) {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 
-/* The pictures fill the card; all but photos leave the foot to the plate. */
+/* The pictures fill the card; all but photos leave the foot to the name row. */
 .wiki-home-card-strip {
   display: flex;
   min-height: 176px;
@@ -93,11 +91,11 @@
   overflow: hidden;
   padding-bottom: 52px;
   background:
-    radial-gradient(90% 80% at 50% 30%, color-mix(in srgb, var(--aov-wiki-gold) 8%, transparent), transparent 70%),
+    radial-gradient(90% 80% at 50% 30%, color-mix(in srgb, var(--aov-wiki-text) 4%, transparent), transparent 70%),
     var(--aov-wiki-bar);
 }
 .wiki-home-card-strip[data-shape="mark"] {
-  color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
+  color: var(--aov-wiki-text-muted);
 }
 .wiki-home-card-frame {
   position: relative;
@@ -187,7 +185,7 @@
 }
 
 /*
- * An overlay on artwork: the foot of the card darkens under the plate. The body overlaps the pictures by its own height
+ * An overlay on artwork: the foot of the card darkens under the name. The body overlaps the pictures by its own height
  * and stays out of positioning, so the link's overlay stretches over the whole card, not over the body.
  */
 .wiki-home-card-body {
@@ -200,28 +198,39 @@
   padding: 26px 14px 12px;
   background: linear-gradient(180deg, transparent, rgb(8 10 14 / 92%) 55%);
 }
+/* The section's mark in a flat grey hexagon, as in the sidebar. */
 .wiki-home-card-socket {
   --socket-size: 38px;
+  position: relative;
   z-index: 1;
+  isolation: isolate;
+  display: grid;
+  width: var(--socket-size);
+  height: var(--socket-size);
+  flex: none;
+  place-items: center;
+  color: var(--aov-wiki-text-soft);
+}
+.wiki-home-card-socket::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--aov-wiki-panel-high);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
 }
 /* The card's one link: its overlay makes the whole card the target. */
 .wiki-home-card-link {
   display: flex;
   min-width: 0;
-  margin-left: -18px;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   text-decoration: none;
 }
-/* The name on a small metal plate, the socket at its head. */
-.wiki-home-card-plate {
-  font: var(--wiki-type-entry);
+/* The name in plain light text, the same size and weight as the page's section titles. */
+.wiki-home-card-name {
+  font: var(--wiki-type-section);
   min-width: 0;
   overflow: hidden;
-  padding: 3px 14px 3px 22px;
-  background: linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-panel-deep));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--aov-wiki-gold-bright) 40%, transparent);
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
-  font-family: var(--wiki-font-display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -232,9 +241,6 @@
 }
 .wiki-home-card-link:focus-visible {
   outline: none;
-}
-.wiki-home-card:hover .wiki-home-card-link {
-  color: var(--aov-accent-strong);
 }
 .wiki-home-card-count {
   font: var(--wiki-type-meta);
@@ -249,28 +255,19 @@
 .wiki-home-card-tally {
   margin-left: auto;
 }
-/* Changed this season: an angled "New" tag on the card's top right, in the update blue. */
-.wiki-home-card-new {
-  font: 700 0.75rem/1rem var(--wiki-font-reading);
+/* Changed by the version in force: the sidebar's "New" tag, blue words on a dark blue plate. */
+.wiki-home-card-tag {
+  --tag-tone: var(--aov-info);
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
   position: absolute;
   z-index: 3;
   top: 8px;
   right: 8px;
-  padding: 1px 8px 1px 9px;
-  background: linear-gradient(180deg, var(--aov-info), color-mix(in srgb, var(--aov-info) 70%, var(--aov-wiki-bar)));
-  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
-  color: var(--aov-wiki-bar);
-  letter-spacing: 0.04em;
+  border-radius: var(--aov-radius-control);
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--tag-tone) 22%, var(--aov-wiki-bar));
+  color: var(--tag-tone);
   pointer-events: none;
-  text-transform: uppercase;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wiki-home-card {
-    transition: none;
-  }
-  .wiki-home-card:hover {
-    transform: none;
-  }
 }
 @media (max-width: 899.98px) {
   .wiki-home-cards {
@@ -313,11 +310,22 @@
   .wiki-home-card[data-section="skins"] .wiki-home-card-frame:nth-child(n + 5) {
     display: none;
   }
+  /*
+   * The heroes and the skins stand at one height (owner, 29/11/2026): the skin cards, tall by nature, no longer make
+   * their card twice as high as the heroes', whose portraits get a little more room. Pictures fill it from the top.
+   */
+  .wiki-home-card-strip[data-shape="photo"] {
+    height: clamp(150px, 28vw, 200px);
+    min-height: 0;
+  }
+  .wiki-home-card-strip[data-shape="photo"] .wiki-home-card-frame {
+    height: 100%;
+  }
   .wiki-home-card-strip[data-shape="words"] {
     gap: 6px;
     padding-inline: 12px;
   }
-  /* Two cards to a row leave little room: a smaller socket, plate and chip so the name keeps its letters. */
+  /* Two cards to a row leave little room: a smaller socket and chip so the name keeps its letters. */
   .wiki-home-card-body {
     gap: 4px;
     padding: 22px 8px 10px;
@@ -327,12 +335,6 @@
   }
   .wiki-home-card-body {
     margin-top: -56px;
-  }
-  .wiki-home-card-link {
-    margin-left: -12px;
-  }
-  .wiki-home-card-plate {
-    padding: 2px 8px 2px 14px;
   }
   .wiki-home-card-count {
     padding: 2px 6px;

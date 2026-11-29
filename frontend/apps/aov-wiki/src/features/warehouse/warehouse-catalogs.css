@@ -15,9 +15,10 @@
   align-items: baseline;
   gap: 10px;
   margin: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
+  border-bottom: 1px solid transparent;
+  background: var(--wiki-section-rule);
   padding-bottom: 10px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 /* A heading that carries a control keeps the rule under both. */
 .wiki-warehouse-heading-row {
@@ -26,11 +27,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
+  border-bottom: 1px solid transparent;
+  background: var(--wiki-section-rule);
   padding-bottom: 8px;
 }
 .wiki-warehouse-heading-row > .wiki-warehouse-heading {
   border-bottom: 0;
+  background: none;
   padding-bottom: 0;
 }
 .wiki-warehouse-heading small,
@@ -49,14 +52,11 @@
   min-height: 44px;
   align-items: baseline;
   gap: 10px;
-  border-bottom: 1px solid var(--aov-line);
+  border-bottom: 1px solid transparent;
   padding: 9px 0;
+  background: var(--wiki-section-rule);
   color: var(--aov-text);
   text-align: left;
-}
-.wiki-warehouse-fold[data-open] > h2 > button {
-  border-bottom-color: color-mix(in srgb, var(--aov-accent) 24%, transparent);
-  color: var(--aov-accent);
 }
 .wiki-warehouse-fold > h2 > button > svg {
   flex: none;
@@ -148,19 +148,18 @@
 .wiki-item-tiers > .wiki-warehouse-section {
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
-/* A finished item's picture is ringed in gold, as on the board. */
+/* A finished item's picture has a light grey ring, as on the board. */
 .wiki-item-row[data-tier="3"] {
-  --wiki-warehouse-art-ring:
-    0 0 0 1px color-mix(in srgb, var(--aov-accent) 55%, transparent),
-    0 0 14px -4px color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  --wiki-warehouse-art-ring: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
 }
-/* A tier heads its rows as a board column heads its cards: pips for the tier over a rule, gold for tier III. */
+/* A tier heads its rows as a board column heads its cards: gold pips for the tier over a grey rule. */
 .wiki-item-tiers > .wiki-warehouse-section[data-tier] > .wiki-warehouse-heading {
   --pip-off: color-mix(in srgb, var(--aov-text) 18%, transparent);
   display: flex;
   align-items: center;
   gap: 10px;
-  border-bottom: 1px solid var(--aov-line);
+  border-bottom: 1px solid transparent;
+  background: var(--wiki-section-rule);
   padding-bottom: 8px;
 }
 .wiki-item-tiers > .wiki-warehouse-section[data-tier] > .wiki-warehouse-heading::before {
@@ -184,8 +183,6 @@
   --pip-1: var(--aov-accent);
   --pip-2: var(--aov-accent);
   --pip-3: var(--aov-accent);
-  border-image: linear-gradient(90deg, var(--aov-accent), color-mix(in srgb, var(--aov-accent) 8%, transparent)) 1;
-  color: var(--aov-accent-strong);
 }
 .wiki-item-row-main {
   display: flex;
@@ -221,9 +218,9 @@
   color: currentColor;
 }
 
-/* One look for every entry of a catalog that can be opened: a quiet surface, and a gold outline once chosen. */
+/* One look for every entry of a catalog that can be opened: a quiet surface, and a light grey outline once chosen. */
 :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card)[aria-current="true"] {
-  border-color: color-mix(in srgb, var(--wiki-entry-tone, var(--aov-accent)) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--wiki-entry-tone, var(--aov-accent)) 10%, var(--aov-surface));
 }
 /* Muted text is for the page and for plain cards; on the tint of the chosen one it takes the softer text colour. */
@@ -238,23 +235,13 @@
     box-shadow: var(--wiki-entry-glow);
   }
 }
-/* The card lifts and its picture grows a little under the pointer, where motion is welcome. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card):not([aria-current="true"]):hover,
-  .wiki-item-board [data-item-node]:not(:has(> .shop-item-select[aria-pressed="true"])):hover {
-    transform: translateY(-2px);
-  }
-  :is(.wiki-item-row, .wiki-arcana-row, .wiki-enchantment-node, .wiki-spell-card):hover {
-    --wiki-entry-art-scale: 1.06;
-  }
-  .wiki-item-board [data-item-node]:hover .shop-item-art > :first-child {
-    transform: scale(1.06);
-  }
-}
 
 /* ---------- Equipment as the shop board ---------- */
 /* The board comes from the shared catalog of the editors; here it is dressed for readers. */
+/* The recipe wires in light grey rather than gold, so the board stays calm; the selected card keeps the only gold. */
 .wiki-item-board {
+  --recipe-wire-direct: var(--aov-wiki-text-soft);
+  --recipe-wire-indirect: var(--aov-wiki-text-soft);
   min-width: 0;
 }
 /* The groups are chosen in the page's own controls. A group with branches keeps its branch choice, at the right end
@@ -378,7 +365,7 @@
     padding: 8px 4px;
   }
 }
-/* Each column is headed by its name, tier pips and how many items it holds. The finished column is marked in gold. */
+/* Each column is headed by its name, tier pips and how many items it holds; the gold pips tell the tier. */
 .wiki-item-board .shop-column-label {
   --pip-off: color-mix(in srgb, var(--aov-text) 18%, transparent);
   --pip-1: var(--aov-accent);
@@ -418,8 +405,6 @@
 .wiki-item-board [data-shop-column="2"] > .shop-column-label {
   --pip-2: var(--aov-accent);
   --pip-3: var(--aov-accent);
-  border-image: linear-gradient(90deg, var(--aov-accent), color-mix(in srgb, var(--aov-accent) 10%, transparent)) 1;
-  color: var(--aov-accent-strong);
 }
 @container warehouse (max-width: 500px) {
   .wiki-item-board .shop-column-label {
@@ -441,7 +426,7 @@
   align-content: start;
 }
 /* Below the shared utilities, so the outline of the chosen item and of its ingredients still shows. A finished item,
-   in the last column or the finished band of the middle one, has a gold edge; a basic one sits quieter. */
+   in the last column or the finished band of the middle one, has a lighter edge; a basic one sits quieter. */
 @layer components {
   .wiki-item-board [data-item-node] {
     border-color: var(--wiki-entry-line);
@@ -451,7 +436,7 @@
     background: color-mix(in srgb, var(--aov-surface) 70%, transparent);
   }
   .wiki-item-board :is([data-shop-column="2"], section > section) [data-item-node] {
-    border-color: color-mix(in srgb, var(--aov-accent) 26%, var(--aov-line));
+    border-color: color-mix(in srgb, var(--wiki-edge) 26%, var(--aov-line));
     background:
       radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--aov-accent) 9%, transparent), transparent 60%),
       var(--wiki-entry-bg);
@@ -459,8 +444,8 @@
 }
 .wiki-item-board :is([data-shop-column="2"], section > section) .shop-item-art > :first-child {
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--aov-accent) 55%, transparent),
-    0 0 16px -4px color-mix(in srgb, var(--aov-accent) 70%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent),
+    0 0 16px -4px color-mix(in srgb, var(--wiki-edge) 70%, transparent);
 }
 .wiki-item-board [data-item-node] {
   min-height: 60px;
@@ -470,7 +455,7 @@
   transition: var(--wiki-entry-transition);
 }
 .wiki-item-board [data-item-node]:has(> .shop-item-select[aria-pressed="true"]) {
-  border-color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface));
 }
 .wiki-item-board .shop-item-select[aria-pressed="true"] > span:last-child > .shop-item-summary {
@@ -535,6 +520,10 @@
   width: 36px;
   height: 36px;
   margin-block: -8px;
+}
+.wiki-item-board button[data-item-region-help]:hover {
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-text);
 }
 /* Finished items of the middle column: a rule and a label instead of a frame around cards. */
 .wiki-item-board .shop-viewport section > section {
@@ -749,24 +738,23 @@
 .wiki-enchantments[data-single] {
   grid-template-columns: minmax(0, 1fr);
 }
-/* A branch in its own colour, as the game draws it: a rounded frame lit from the top, the emblem in a round rim, and
-   a line in that colour from the emblem down through the tier marks, beside the enchantments. The emblem and the marks
-   share one column, 44px wide. The page sets --branch-color from the branch. */
+/* A branch lit in its own colour from the top, as the game draws it, inside grey edges: a rounded frame, the emblem
+   in a round rim, and a line from the emblem down through the tier marks, beside the enchantments. The emblem and the
+   marks share one column, 44px wide. The page sets --branch-color from the branch. */
 .wiki-enchantment-branch {
   --wiki-branch-tone: var(--branch-color, var(--aov-accent));
-  --wiki-branch-rail: color-mix(in srgb, var(--wiki-branch-tone) 60%, transparent);
-  /* Its enchantments hover, glow and show as chosen in the branch's colour rather than the page's gold. */
+  --wiki-branch-rail: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
+  /* Its enchantments light up in the branch's colour under the pointer; their edges stay grey, as every edge. */
   --wiki-entry-tone: var(--wiki-branch-tone);
-  --wiki-entry-hover-line: var(--wiki-branch-tone);
+  --wiki-entry-hover-line: var(--wiki-edge);
   --wiki-entry-hover-bg:
     radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--wiki-branch-tone) 26%, transparent), transparent 80%),
     color-mix(in srgb, var(--aov-bg) 55%, transparent);
-  --wiki-entry-glow: 0 12px 26px -16px color-mix(in srgb, var(--wiki-branch-tone) 80%, transparent);
   display: grid;
   min-width: 0;
   align-content: start;
   gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--wiki-branch-tone) 32%, var(--aov-line));
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 32%, var(--aov-line));
   border-radius: var(--aov-radius-card);
   padding: 14px 14px 16px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--wiki-branch-tone) 10%, transparent), transparent 160px);
@@ -778,7 +766,7 @@
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 4px;
-  border-bottom: 1px solid color-mix(in srgb, var(--wiki-branch-tone) 30%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, transparent);
   padding-bottom: 10px;
 }
 /* From under the emblem's rim to the rule below the heading. */
@@ -795,11 +783,10 @@
   width: 44px;
   height: 44px;
   flex: none;
-  border: 2px solid var(--wiki-branch-tone);
+  border: 2px solid var(--wiki-edge);
   border-radius: 50%;
   padding: 4px;
   background: radial-gradient(circle, color-mix(in srgb, var(--wiki-branch-tone) 28%, transparent), transparent 72%);
-  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--wiki-branch-tone) 55%, transparent);
   object-fit: contain;
 }
 .wiki-enchantment-branch > header > div {
@@ -853,7 +840,7 @@
   height: 28px;
   place-items: center;
   place-self: center;
-  border: 2px solid var(--wiki-branch-rail);
+  border: 2px solid var(--wiki-edge);
   border-radius: 50%;
   background: var(--aov-bg);
   color: color-mix(in srgb, var(--wiki-branch-tone) 75%, var(--aov-text));
@@ -881,7 +868,7 @@
   /* The picture keeps one height in every card of a row, whether the name below takes one line or two. */
   justify-content: flex-start;
   gap: 4px;
-  border: 1px solid color-mix(in srgb, var(--wiki-branch-tone, var(--aov-accent)) 22%, var(--aov-line));
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 22%, var(--aov-line));
   border-radius: var(--aov-radius-card);
   padding: 10px 6px 8px;
   background:
@@ -1029,7 +1016,7 @@
   margin-top: 2px;
   color: var(--aov-accent-strong);
 }
-/* One gilded pip a charge, a small lit stone. */
+/* One gold pip a charge, a small lit stone in a grey ring. */
 .wiki-spell-pips {
   display: inline-flex;
   flex: none;
@@ -1038,10 +1025,9 @@
 .wiki-spell-pips > i {
   width: 10px;
   height: 10px;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 80%, transparent);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, var(--aov-wiki-gold-bright), var(--aov-accent) 70%);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--aov-accent) 55%, transparent);
 }
 
 /* Rows and cards come up as they scroll into view, in browsers that can drive an animation from scrolling. */
@@ -1082,7 +1068,7 @@
 }
 .wiki-enchantment-set-tools > button:hover,
 .wiki-enchantment-set-paste button:hover {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   color: var(--aov-accent-strong);
 }
 /* On a phone the two tools are their icons alone, so they share the line with the view switch. */
@@ -1124,6 +1110,6 @@
   color: var(--aov-text);
 }
 .wiki-enchantment-set-paste input:focus-visible {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   outline: none;
 }

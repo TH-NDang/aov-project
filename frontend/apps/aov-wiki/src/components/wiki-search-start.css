@@ -35,7 +35,7 @@
   color: var(--aov-text);
 }
 .wiki-search-start-row > a[aria-selected="true"] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 60%, transparent);
 }
 .wiki-search-start-picture {
   position: relative;

@@ -121,9 +121,7 @@ export function MapIndex({
     <nav className="wiki-map-index" aria-label={text("Danh sách", "All places")}>
       {groups.map(({ category, objects }) => (
         <section key={category} className="wiki-map-index-group" aria-labelledby={`wiki-map-index-${category}`}>
-          <h2 id={`wiki-map-index-${category}`} className="wiki-frame-divider">
-            {text(...CATEGORY_NAMES[category])}
-          </h2>
+          <h2 id={`wiki-map-index-${category}`}>{text(...CATEGORY_NAMES[category])}</h2>
           <ul>
             {objects.map((object) => {
               const first = spawnClock(object.firstSpawn)

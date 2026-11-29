@@ -21,7 +21,6 @@
 }
 .wiki-section-tile-icon {
   margin-bottom: 8px;
-  transition: transform 150ms;
 }
 .wiki-section-tiles strong {
   font: var(--wiki-type-category);
@@ -34,9 +33,6 @@
 }
 .wiki-section-tiles a:hover strong {
   color: var(--aov-accent);
-}
-.wiki-section-tiles a:hover .wiki-section-tile-icon {
-  transform: translateY(-2px);
 }
 
 /* Compact only: muted until pointed at, turned up once the rest is open. It overlaps the fading row it opens. */

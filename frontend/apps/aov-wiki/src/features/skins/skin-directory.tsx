@@ -143,8 +143,10 @@ export function SkinDirectory() {
         skinCount={skins.length}
         onFiltersCleared={focusFilters}
       />
+      {/* The count under the search was dropped (owner, 29/11/2026): the scene above already says how many skins there
+          are. Screen readers still hear what the filters keep. */}
       {layout === "wide" && (
-        <p className="wiki-skin-summary" role="status" aria-live="polite">
+        <p className="sr-only" role="status" aria-live="polite">
           {summary}
         </p>
       )}

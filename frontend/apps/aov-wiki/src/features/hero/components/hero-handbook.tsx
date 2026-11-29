@@ -33,6 +33,7 @@ import { HeroSectionNav } from "./hero-section-nav"
 import { HeroRelated } from "./hero-related"
 import { skillLabel } from "./skill-slot-label"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiTip } from "../../../components/wiki-tip"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
 import { SkillSummary, hasSkillSummary } from "./skill-summary"
 import { SkillFormSwitch, SkillStateToggle, SkillVariantDots } from "@aov/ui/components/skill-kit"
@@ -140,6 +141,8 @@ function useHandbook(hero: HeroDetail) {
     const shared = statRules.data?.find((rule) => rule.statKey === key)
     const stat = own?.baseValue != null ? own : shared?.baseValue != null ? shared : undefined
     if (!stat) return []
+    // A damage stat at nothing says nothing about the hero, so the hero with no ability power shows none.
+    if ((key === "ATTACK_DAMAGE" || key === "ABILITY_POWER") && Number(stat.baseValue) === 0) return []
     const term = heroStatTerm(key)
     return [
       {
@@ -221,7 +224,11 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
                 <strong>{skill.name || text("Chưa rõ tên", "Unnamed ability")}</strong>
                 <SkillVariantDots count={entry.skills.length} active={entry.skills.indexOf(skill)} />
               </span>
-              {changed && <i className="wiki-skill-changed" aria-hidden="true" />}
+              {changed && (
+                <WikiTip title={text("Đổi ở bản đang xem", "Changed in this version")}>
+                  <i className="wiki-skill-changed" aria-hidden="true" />
+                </WikiTip>
+              )}
             </button>
           )
         })}

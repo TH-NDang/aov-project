@@ -21,7 +21,9 @@ import { LibraryContents } from "./library-contents"
 import { WikiIcon } from "./wiki-icon"
 import { WikiSearch } from "./wiki-search"
 import { WikiAccountMenu } from "./wiki-account"
+import { WikiUserMenu } from "./wiki-user-menu"
 import { useWikiAccountPreferences } from "../lib/wiki-auth"
+import { WikiPageMenu } from "./wiki-page-menu"
 
 type IconName = "chevron" | "check" | "chevronRight"
 
@@ -160,7 +162,7 @@ function MoreMenu() {
         </button>
       }
     >
-      <WikiAccountMenu inline />
+      <WikiAccountMenu />
       <div className="public-preferences-label">{t("Chọn ứng dụng", "Choose application")}</div>
       <nav
         aria-label={t("Chọn ứng dụng", "Choose application")}
@@ -191,7 +193,7 @@ function MoreMenu() {
         })}
       </nav>
       <div className="public-preferences-label">{wikiText(locale, "Cài đặt", "Settings")}</div>
-      <WikiPreferenceControls mobile />
+      <WikiPreferenceControls />
     </PublicPreferencesDrawer>
   )
 }
@@ -201,7 +203,11 @@ interface WikiHeaderProps {
   pageTitle?: string
   /** The compact title names the page (its h1) unless the page below it is one item of the section with its own h1. */
   pageTitleIsHeading?: boolean
-  /** Where the compact layout's back button leads, for a page below the main sections. */
+  /**
+   * Makes the compact bar that of a page of its own, below a section: a way back instead of the way home, and only a
+   * "more" menu for the page on the right. The way back returns to the page before when the reader came from inside the
+   * Wiki, otherwise it leads here.
+   */
   backTo?: string
   /** The section to mark in the compact contents sheet; the wide layout marks it in the library sidebar. */
   section?: WikiSectionKey
@@ -215,7 +221,10 @@ interface WikiHeaderProps {
   centre?: ReactNode
 }
 
-/** One row: the way back, where you are, then search, the contents and the sheet with everything else. */
+/**
+ * One row: the way home, where you are, then search, the contents and the sheet with everything else. A page of its
+ * own has the way back, where you are and its own menu only.
+ */
 function WikiHeaderCompact({
   variant = "home",
   pageTitle,
@@ -262,7 +271,18 @@ function WikiHeaderCompact({
       data-clear={clear || undefined}
     >
       {backTo ? (
-        <Link className="wiki-compact-button" to={href(backTo)} aria-label={wikiText(locale, "Quay lại", "Back")}>
+        <Link
+          className="wiki-compact-button"
+          to={href(backTo)}
+          aria-label={wikiText(locale, "Quay lại", "Back")}
+          onClick={(event) => {
+            // Back to where the reader was, with its filters and place, when that was a page of the Wiki.
+            if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) {
+              event.preventDefault()
+              void navigate(-1)
+            }
+          }}
+        >
           <WikiIcon name="chevronLeft" size={22} weight="bold" />
         </Link>
       ) : home ? (
@@ -282,19 +302,25 @@ function WikiHeaderCompact({
       ) : (
         <PublicAppWordmark product="Wiki" size="small" className="wiki-compact-wordmark" />
       )}
-      <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
-        <button
-          ref={searchButton}
-          type="button"
-          className="wiki-compact-button"
-          aria-label={t("Tìm kiếm", "Search")}
-          onClick={openSearch}
-        >
-          <WikiIcon name="search" weight="bold" />
-        </button>
-        <LibraryContents active={section} />
-        <MoreMenu />
-      </nav>
+      {backTo ? (
+        <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
+          <WikiPageMenu />
+        </nav>
+      ) : (
+        <nav className="wiki-compact-utilities" aria-label={t("Tiện ích", "Utilities")}>
+          <button
+            ref={searchButton}
+            type="button"
+            className="wiki-compact-button"
+            aria-label={t("Tìm kiếm", "Search")}
+            onClick={openSearch}
+          >
+            <WikiIcon name="search" weight="bold" />
+          </button>
+          <LibraryContents active={section} />
+          <MoreMenu />
+        </nav>
+      )}
     </header>
   )
 }
@@ -317,8 +343,7 @@ function WikiHeaderWide({ variant = "home" }: WikiHeaderProps) {
         </div>
         <WikiSearch />
         <nav className="wiki-header-tools" aria-label={t("Tiện ích", "Utilities")}>
-          <WikiPreferenceControls />
-          <WikiAccountMenu />
+          <WikiUserMenu />
         </nav>
       </div>
     </header>

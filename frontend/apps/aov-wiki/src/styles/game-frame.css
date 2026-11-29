@@ -1,32 +1,31 @@
 /*
  * The Wiki's game frames, the Wiki's exception to the no-frames rule in frontend/docs/DESIGN-TOKENS.md. Drawn in CSS
- * only, from the Wiki gold.
+ * only, in the edge greys of wiki.css: a steel, since every edge on the Wiki is grey.
  *
- * - .wiki-frame: a panel with cut corners. Its own background is the rim, a gold that turns to bronze and fades along
+ * - .wiki-frame: a panel with cut corners. Its own background is the rim, a light steel that turns dark and fades along
  *   the edges; ::before is the dark metal panel 1px inside it, lit faintly from the top; ::after is a second, inner line
  *   that breaks at the corners. GameFrame adds a small gem on the top and bottom edges. data-selected lights the rim and
  *   the panel; .wiki-frame-hover softens it under the pointer.
- * - .wiki-frame-socket: a hexagonal socket for an icon or a small picture, its rim lit gold when data-lit is set.
- * - .wiki-frame-divider: a thin line fading at both ends with a gem in the middle, optionally holding a title.
+ * - .wiki-frame-socket: a hexagonal socket for an icon or a small picture, its rim lit when data-lit is set.
  * - .wiki-frame-plate: a title bar with angled ends.
  */
 :root {
   --wiki-frame-cut: 10px;
   --wiki-frame-rim: linear-gradient(
     135deg,
-    var(--aov-wiki-gold-bright),
-    var(--aov-wiki-bronze) 24%,
-    color-mix(in srgb, var(--aov-wiki-bronze) 35%, transparent) 50%,
-    var(--aov-wiki-bronze) 76%,
-    var(--aov-wiki-gold)
+    var(--wiki-edge),
+    var(--wiki-edge-dark) 24%,
+    color-mix(in srgb, var(--wiki-edge-dark) 35%, transparent) 50%,
+    var(--wiki-edge-dark) 76%,
+    color-mix(in srgb, var(--wiki-edge) 80%, var(--wiki-edge-dark))
   );
   --wiki-frame-rim-lit: linear-gradient(
     135deg,
-    var(--aov-wiki-gold-bright),
-    var(--aov-wiki-gold) 30%,
-    var(--aov-wiki-bronze) 50%,
-    var(--aov-wiki-gold) 70%,
-    var(--aov-wiki-gold-bright)
+    var(--wiki-edge-bright),
+    var(--wiki-edge) 30%,
+    var(--wiki-edge-dark) 50%,
+    var(--wiki-edge) 70%,
+    var(--wiki-edge-bright)
   );
   --wiki-frame-panel:
     radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--aov-wiki-gold) 7%, transparent), transparent 65%),
@@ -68,9 +67,9 @@
   padding: 1px;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--aov-wiki-gold) 40%, transparent),
-    color-mix(in srgb, var(--aov-wiki-gold) 8%, transparent) 40% 60%,
-    color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent)
+    color-mix(in srgb, var(--wiki-edge) 40%, transparent),
+    color-mix(in srgb, var(--wiki-edge) 8%, transparent) 40% 60%,
+    color-mix(in srgb, var(--wiki-edge) 30%, transparent)
   );
   mask:
     linear-gradient(#000 0 0) content-box,
@@ -85,7 +84,7 @@
   width: 7px;
   height: 7px;
   margin-left: -3.5px;
-  background: linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze));
+  background: linear-gradient(135deg, var(--wiki-edge-bright), var(--wiki-edge-dark));
   pointer-events: none;
   transform: rotate(45deg);
 }
@@ -106,19 +105,19 @@
 .wiki-frame[data-selected]::after {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--aov-wiki-gold-bright) 70%, transparent),
-    color-mix(in srgb, var(--aov-wiki-gold) 25%, transparent) 50%,
-    color-mix(in srgb, var(--aov-wiki-gold-bright) 60%, transparent)
+    color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent),
+    color-mix(in srgb, var(--wiki-edge) 25%, transparent) 50%,
+    color-mix(in srgb, var(--wiki-edge-bright) 60%, transparent)
   );
 }
 .wiki-frame-hover:hover:not([data-selected]) {
   background: linear-gradient(
     135deg,
-    var(--aov-wiki-gold-bright),
-    var(--aov-wiki-gold) 20%,
-    color-mix(in srgb, var(--aov-wiki-bronze) 60%, transparent) 50%,
-    var(--aov-wiki-gold) 80%,
-    var(--aov-wiki-gold-bright)
+    var(--wiki-edge-bright),
+    var(--wiki-edge) 20%,
+    color-mix(in srgb, var(--wiki-edge-dark) 60%, transparent) 50%,
+    var(--wiki-edge) 80%,
+    var(--wiki-edge-bright)
   );
 }
 
@@ -161,41 +160,12 @@
 }
 .wiki-frame-socket[data-lit] {
   color: var(--aov-wiki-bar);
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--aov-wiki-gold) 65%, transparent));
 }
 .wiki-frame-socket[data-lit]::before {
   background: var(--wiki-frame-rim-lit);
 }
 .wiki-frame-socket[data-lit]::after {
   background: linear-gradient(180deg, var(--aov-wiki-gold-bright), var(--aov-wiki-gold) 60%, var(--aov-wiki-bronze));
-}
-
-/* ---------- Divider ---------- */
-.wiki-frame-divider {
-  font: 600 0.8125rem/1rem var(--wiki-font-reading);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--aov-wiki-gold);
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-.wiki-frame-divider::before,
-.wiki-frame-divider::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent));
-}
-.wiki-frame-divider::after {
-  background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent));
-}
-/* Without a title the divider holds a gem in its middle. */
-.wiki-frame-divider:empty {
-  gap: 13px;
-  height: 9px;
-  background: linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze)) center / 7px 7px no-repeat;
 }
 
 /* ---------- Plate ---------- */

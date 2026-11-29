@@ -3,13 +3,6 @@
   --skin-gap: 12px;
   min-width: 0;
 }
-/* How many skins and heroes the filters keep, quiet under the search; it holds its line while the count is unknown. */
-.wiki-skin-summary {
-  min-height: 1.25rem;
-  margin: -4px 0 12px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
 
 /* ---------- Search and filters ---------- */
 .wiki-skin-toolbar-marker {
@@ -64,7 +57,7 @@
   color: var(--aov-text);
 }
 .wiki-skin-filter[data-active] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -84,7 +77,7 @@
   font: 400 0.875rem/1.25rem var(--wiki-font-reading);
 }
 .wiki-skin-select[data-slot="select-trigger"]:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-skin-select[data-slot="select-trigger"] > svg {
@@ -101,7 +94,7 @@
   width: 32px;
   flex: none;
   place-items: center;
-  border-left: 1px solid color-mix(in srgb, var(--aov-accent) 40%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   border-radius: 0 5px 5px 0;
 }
 .wiki-skin-filter-clear:hover {
@@ -188,7 +181,7 @@
   color: var(--aov-text);
 }
 .wiki-skin-sort[data-active] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -278,7 +271,7 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--aov-accent);
+  border: 1px solid var(--wiki-edge);
   border-radius: var(--aov-radius-pill);
   padding: 0 10px 0 4px;
   background: var(--aov-accent-soft);
@@ -348,7 +341,7 @@
   text-align: left;
 }
 .wiki-skin-sheet-choices > button[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -371,7 +364,7 @@
 }
 .wiki-skin-group-heading h2 {
   min-width: 0;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-section);
   overflow-wrap: anywhere;
 }
@@ -454,7 +447,7 @@
 }
 .wiki-skin-card:focus-visible,
 .wiki-skin-more:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 /* The name is read on a scrim over the foot of the picture. */
@@ -471,11 +464,19 @@
     transparent
   );
 }
+/* A long name keeps to two lines and ends in an ellipsis (owner, 29/11/2026); the card's label and the viewer give it
+   whole. */
 .wiki-skin-card-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   color: var(--aov-text);
   font: var(--wiki-type-entry);
   overflow-wrap: anywhere;
-  text-wrap: balance;
+  /* Lines filled from the start, so a name that fits in two lines is not cut by evening them out. */
+  text-wrap: pretty;
 }
 .wiki-skin-card-hero,
 .wiki-skin-card-caption > small {
@@ -511,12 +512,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .wiki-skin-card .wiki-skin-art > img {
-    transition:
-      opacity 180ms ease-out,
-      transform 320ms ease-out;
-  }
-  .wiki-skin-card:hover .wiki-skin-art > img {
-    transform: scale(1.05);
+    transition: opacity 180ms ease-out;
   }
   .wiki-skin-card:hover .wiki-skin-card-name {
     color: var(--aov-accent-strong);

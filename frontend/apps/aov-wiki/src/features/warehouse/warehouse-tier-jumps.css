@@ -7,7 +7,7 @@
   justify-self: end;
   align-items: center;
   gap: 2px;
-  border: 1px solid color-mix(in srgb, var(--aov-accent) 30%, var(--aov-line));
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, var(--aov-line));
   border-radius: var(--aov-radius-pill);
   padding: 4px;
   background: color-mix(in srgb, var(--aov-wiki-bar) 88%, transparent);

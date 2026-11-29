@@ -4,12 +4,12 @@ import { Link, useNavigate } from "react-router"
 import { PublicAccountSummary } from "@aov/ui/components/public-account-menu"
 import { publicAuthError } from "@aov/ui/lib/public-auth"
 import { useWikiContext, wikiText } from "../context/wiki-context"
-import { WikiAccountPopover } from "./wiki-account-popover"
 import { WikiHeader } from "./wiki-header"
 import { signIn, signOut, completeLogin, useWikiSession } from "../lib/wiki-auth"
 import "./wiki-account.css"
 
-export function WikiAccountMenu({ inline = false }: { inline?: boolean }) {
+/** The account block of the phone's "more" sheet; the wide header has it in its account and settings panel. */
+export function WikiAccountMenu() {
   const { locale, setLocale, href } = useWikiContext()
   const session = useWikiSession()
   const settings =
@@ -33,12 +33,10 @@ export function WikiAccountMenu({ inline = false }: { inline?: boolean }) {
     onSignOut: () => signOut(),
     children: settings,
   }
-  return inline ? (
+  return (
     <div className="public-account-panel public-account-inline" data-product="wiki">
       <PublicAccountSummary {...accountProps} layout="sheet" />
     </div>
-  ) : (
-    <WikiAccountPopover />
   )
 }
 

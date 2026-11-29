@@ -1,5 +1,5 @@
 /*
- * The patch notes' scene: a timeline of the latest updates. A gold line draws itself from the left, then each update
+ * The patch notes' scene: a timeline of the latest updates. A grey line draws itself from the left, then each update
  * rises onto it in turn: its faces over a dot, its day under it. The update in force has the brightest dot and a slow
  * pulse around it.
  */
@@ -19,8 +19,8 @@
   background: linear-gradient(
     90deg,
     transparent,
-    color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent) 18%,
-    var(--aov-wiki-gold) 88%,
+    color-mix(in srgb, var(--wiki-edge) 55%, transparent) 18%,
+    var(--wiki-edge) 88%,
     transparent
   );
   transform-origin: left center;
@@ -42,7 +42,7 @@
   left: -6px;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--aov-wiki-gold);
+  border: 2px solid var(--wiki-edge);
   border-radius: 50%;
   background: var(--aov-bg);
 }
@@ -53,10 +53,10 @@
   height: 16px;
   border-width: 3px;
   background: var(--aov-wiki-gold);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--aov-wiki-gold) 50%, transparent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--wiki-edge) 50%, transparent);
   animation: wiki-updates-stop-pulse 2.4s ease-out 1.6s infinite;
 }
-/* The faces stand over the dot, overlapping like a small crowd, each ringed in the colour of its change. */
+/* The faces stand over the dot, overlapping like a small crowd, each in a grey ring. */
 .wiki-updates-stop-faces {
   position: absolute;
   bottom: 16px;
@@ -73,7 +73,7 @@
   flex: none;
   place-items: center;
   overflow: hidden;
-  border: 2px solid var(--change-tone);
+  border: 2px solid var(--wiki-edge);
   border-radius: 50%;
   background: var(--aov-raised);
   box-shadow: 0 6px 14px -6px var(--aov-wiki-bar);

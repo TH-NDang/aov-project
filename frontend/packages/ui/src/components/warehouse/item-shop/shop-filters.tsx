@@ -64,11 +64,12 @@ export function ShopFilters({
                     )
                   : undefined
               }
-              // The chosen group is underlined in its own colour, as the reader's armory marks it.
+              // The chosen group is underlined in its own colour, or in the page's edge colour where it sets
+              // --warehouse-edge (the Wiki draws every edge grey).
               style={{ "--tab-tone": itemCategoryTone(group.code) ?? "var(--primary)" } as CSSProperties}
               className={cn(
                 "[&_svg]:size-5",
-                active && "shadow-[inset_0_-2px_0_var(--tab-tone)]",
+                active && "shadow-[inset_0_-2px_0_var(--warehouse-edge,var(--tab-tone))]",
                 matches && !count && !active && "opacity-50",
               )}
               onClick={() => onCategory(group.code)}

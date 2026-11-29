@@ -5,7 +5,7 @@
   cursor: help;
 }
 .local-time[role="button"]:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--public-edge-bright, var(--aov-accent));
   outline-offset: 2px;
   border-radius: var(--aov-radius-control);
 }
@@ -60,7 +60,7 @@
   cursor: help;
 }
 .local-money[role="button"]:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--public-edge-bright, var(--aov-accent));
   outline-offset: 2px;
   border-radius: var(--aov-radius-control);
 }

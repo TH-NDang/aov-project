@@ -222,10 +222,10 @@
   overflow-wrap: anywhere;
 }
 .wiki-guide-lineup-unit[data-carry="true"] .wiki-guide-portrait {
-  box-shadow: 0 0 0 2px var(--aov-accent);
+  box-shadow: 0 0 0 2px var(--wiki-edge);
 }
 .wiki-guide-lineup-unit[data-extra] .wiki-guide-portrait {
-  outline: 2px dashed var(--aov-accent);
+  outline: 2px dashed var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-guide-lineup-items {

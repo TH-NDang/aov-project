@@ -29,12 +29,12 @@
 .wiki-input:hover:not(:disabled) {
   border-color: var(--aov-line-strong);
 }
-/* A gold ring two pixels wide marks the field being typed in. */
+/* A light grey ring two pixels wide marks the field being typed in. */
 .wiki-input:focus {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   outline: none;
   background: var(--aov-sunken);
-  box-shadow: 0 0 0 1px var(--aov-accent);
+  box-shadow: 0 0 0 1px var(--wiki-edge);
 }
 .wiki-input:disabled {
   opacity: 0.6;

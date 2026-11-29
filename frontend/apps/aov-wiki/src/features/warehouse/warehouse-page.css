@@ -1,15 +1,16 @@
 /* The armory: search and filters, then the catalog at full width. An open entry stands in a panel beside it. */
 .wiki-warehouse-page {
-  /* One look for every entry that opens: a fine edge, a surface lit a little from above, and on hover a lift with a
-     gold edge and glow. */
+  /* One look for every entry that opens: a fine edge and a surface lit a little from above; on hover the panel steps
+     up two shades and the edge turns light grey, without moving, so the change reads at a glance. */
   --wiki-entry-line: color-mix(in srgb, var(--aov-line) 80%, transparent);
   --wiki-entry-bg: linear-gradient(
     180deg,
     color-mix(in srgb, var(--aov-raised) 70%, var(--aov-surface)),
     var(--aov-surface) 70%
   );
-  --wiki-entry-hover-line: color-mix(in srgb, var(--aov-accent) 50%, var(--aov-line));
-  --wiki-entry-glow: 0 14px 28px -18px color-mix(in srgb, var(--aov-accent) 75%, transparent);
+  --wiki-entry-hover-line: color-mix(in srgb, var(--aov-text) 32%, var(--aov-line));
+  --wiki-entry-hover-bg: var(--aov-wiki-panel-high);
+  --wiki-entry-glow: 0 12px 26px -18px rgb(0 0 0 / 70%);
   --wiki-entry-transition:
     background 160ms, border-color 160ms, box-shadow 160ms, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
   color: var(--aov-text);
@@ -87,7 +88,7 @@
   overflow: visible;
 }
 /* Groups that switch what the catalog shows read as tabs on a rule: no fill, the chosen one lit and underlined in
-   gold. The rule runs the full width, so the tabs sit like a lid on the catalog below. */
+   light grey. The rule runs the full width, so the tabs sit like a lid on the catalog below. */
 .wiki-warehouse-chips[data-tabs] {
   gap: 2px;
   border-bottom: 1px solid var(--aov-line);
@@ -130,18 +131,17 @@
 .wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip:hover .wiki-warehouse-chip-tile {
   filter: none;
 }
-/* The chosen tab takes its group's own colour: its tile filled with it, a thick underline and a glow from below. */
+/* The chosen tab takes its group's own colour in its tile and words, over a thick grey underline. */
 .wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip {
   --tab-tone: var(--chip-accent, var(--aov-accent));
 }
 .wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip[aria-pressed="true"] .wiki-warehouse-chip-tile {
-  border-color: color-mix(in srgb, var(--tab-tone) 75%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 75%, transparent);
   background: radial-gradient(
     circle at 50% 30%,
     color-mix(in srgb, var(--tab-tone) 34%, var(--aov-raised)),
     color-mix(in srgb, var(--tab-tone) 12%, var(--aov-sunken))
   );
-  box-shadow: 0 0 14px -3px color-mix(in srgb, var(--tab-tone) 85%, transparent);
   color: var(--tab-tone);
   filter: none;
 }
@@ -153,7 +153,7 @@
 }
 .wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip[aria-pressed="true"] {
   background: linear-gradient(0deg, color-mix(in srgb, var(--tab-tone) 16%, transparent), transparent 85%);
-  box-shadow: inset 0 -3px 0 var(--tab-tone);
+  box-shadow: inset 0 -3px 0 var(--wiki-edge);
   color: var(--aov-text);
 }
 .wiki-warehouse-chips[data-tabs] .wiki-warehouse-chip[aria-pressed="true"] small {
@@ -168,7 +168,7 @@
   background: transparent;
 }
 .wiki-warehouse-chips[data-secondary] .wiki-warehouse-chip[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
 }
 .wiki-warehouse-chips-caption {
@@ -217,7 +217,7 @@
   font-variant-numeric: tabular-nums;
 }
 .wiki-warehouse-chip[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -225,14 +225,14 @@
 .wiki-warehouse-chip[aria-pressed="true"] small {
   color: inherit;
 }
-/* A chip with a colour of its own (an enchantment branch) rings its picture in it and is marked in it once chosen. */
+/* A chip with a colour of its own (an enchantment branch) lights its picture in it and is tinted in it once chosen. */
 .wiki-warehouse-chip[data-tone] {
   height: 36px;
   padding: 0 12px 0 4px;
 }
 .wiki-warehouse-chip[data-tone] .wiki-warehouse-chip-art {
   --wiki-warehouse-art-size: 28px;
-  border: 1.5px solid color-mix(in srgb, var(--chip-tone) 70%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   border-radius: 50%;
   padding: 2px;
   background: radial-gradient(circle, color-mix(in srgb, var(--chip-tone) 30%, transparent), transparent 72%);
@@ -247,9 +247,8 @@
   }
 }
 .wiki-warehouse-chip[data-tone][aria-pressed="true"] {
-  border-color: var(--chip-tone);
+  border-color: var(--wiki-edge);
   background: color-mix(in srgb, var(--chip-tone) 16%, transparent);
-  box-shadow: 0 0 14px -6px var(--chip-tone);
   color: color-mix(in srgb, var(--chip-tone) 55%, var(--aov-text));
 }
 /* A ring drawn outside would be cut by a row that scrolls sideways. */
@@ -328,7 +327,7 @@
   box-shadow: none;
 }
 .wiki-warehouse-select[data-slot="select-trigger"][data-active] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -373,7 +372,7 @@
   font-variant-numeric: tabular-nums;
 }
 .wiki-warehouse-sheet-choice[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -466,9 +465,6 @@
   /* A fine ring sets the picture off the card, the way the game frames its icons; a catalog may light it. */
   box-shadow: var(--wiki-warehouse-art-ring, 0 0 0 1px color-mix(in srgb, var(--aov-text) 12%, transparent));
   object-fit: contain;
-  /* A card the pointer rests on sets the scale, so its picture grows a little. */
-  transform: scale(var(--wiki-entry-art-scale, 1));
-  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .wiki-warehouse-art-fallback {
   display: grid;
@@ -663,10 +659,10 @@
   height: 56px;
   border-radius: var(--aov-radius-card);
 }
-/* An enchantment reads in its branch's colour: a lit band behind its picture, which sits in a round rim like the
-   branch emblem, and the branch line above in that colour. */
+/* An enchantment reads in its branch's colour: a lit band behind its picture, which sits in a round grey rim like the
+   branch emblem, and the branch name above in that colour. */
 .wiki-warehouse-detail-identity[data-branch] {
-  border: 1px solid color-mix(in srgb, var(--branch-color) 30%, var(--aov-line));
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 30%, var(--aov-line));
   border-radius: var(--aov-radius-card);
   padding: 14px;
   background: radial-gradient(
@@ -678,11 +674,10 @@
 .wiki-warehouse-detail-identity[data-branch] > .wiki-warehouse-art {
   width: 64px;
   height: 64px;
-  border: 2px solid var(--branch-color);
+  border: 2px solid var(--wiki-edge);
   border-radius: 50%;
   padding: 5px;
   background: radial-gradient(circle, color-mix(in srgb, var(--branch-color) 28%, transparent), transparent 72%);
-  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--branch-color) 60%, transparent);
 }
 .wiki-warehouse-detail-bar[data-branch] > span:first-child {
   color: color-mix(in srgb, var(--branch-color) 75%, var(--aov-text));
@@ -709,30 +704,39 @@
 .wiki-warehouse-detail-price svg {
   color: currentColor;
 }
-/* Sections follow one another with a thin rule between them; nothing inside the panel is boxed again. */
+/*
+ * Sections follow one another with space between them, each opening with its title over a thin rule, as an entry of the
+ * HoYoLAB wiki does; nothing inside the panel is boxed again.
+ */
 .wiki-warehouse-detail-body {
   display: grid;
   min-width: 0;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 24px;
+  margin-top: 20px;
 }
 .wiki-warehouse-detail-body > * {
   min-width: 0;
 }
 .wiki-warehouse-detail-body > section {
   display: grid;
-  gap: 10px;
-  border-top: 1px solid var(--aov-line);
-  padding-top: 16px;
+  gap: 12px;
 }
 .wiki-warehouse-detail-body > section > * {
   min-width: 0;
   margin-block: 0;
 }
+/* A section title in plain light text at the section size. */
 .wiki-warehouse-detail .wiki-warehouse-detail-body h3 {
   margin: 0;
-  color: var(--aov-accent);
-  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+  font: var(--wiki-type-section);
+}
+/* The section's head, the title alone or the title in a row with its tools, sits over the rule that opens the section. */
+.wiki-warehouse-detail-body > section > h3,
+.wiki-warehouse-detail-body > section > div:has(> h3) {
+  border-bottom: 1px solid transparent;
+  background: var(--wiki-section-rule);
+  padding-bottom: 8px;
 }
 .wiki-warehouse-detail .wiki-warehouse-detail-body h3 :is(small, .type-meta) {
   color: var(--aov-muted);
@@ -748,7 +752,11 @@
   min-height: 36px;
   color: var(--aov-accent);
 }
-/* The last line of a list of facts meets the rule of the next section. */
+.wiki-warehouse-detail-body > section > button:hover {
+  color: var(--aov-accent-strong);
+  text-decoration-thickness: 2px;
+}
+/* The last line of a list of facts draws no rule; the space before the next section separates them. */
 .wiki-warehouse-detail-body dl > div:last-child {
   border-bottom: 0;
 }
@@ -830,7 +838,7 @@
   text-align: left;
 }
 .wiki-warehouse-state-switch button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-raised));
   color: var(--aov-text);
 }

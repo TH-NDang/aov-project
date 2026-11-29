@@ -84,7 +84,7 @@
 }
 .wiki-home-timeline li[data-current] a::before {
   background: var(--aov-accent);
-  box-shadow: 0 0 0 4px var(--aov-accent-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wiki-edge) 15%, transparent);
 }
 .wiki-home-stop-date {
   font: 600 0.875rem/1.25rem var(--wiki-font-reading);
@@ -119,7 +119,7 @@
   color: var(--aov-accent-strong);
 }
 .wiki-home-timeline a:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
   border-radius: var(--aov-radius-control);
 }

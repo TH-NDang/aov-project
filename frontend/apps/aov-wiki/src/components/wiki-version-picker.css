@@ -36,6 +36,10 @@
   border-color: var(--aov-line-strong);
   background: var(--aov-surface);
 }
+/* The label is part of the control, so a press on it opens the menu too; it keeps its quiet colour. */
+.wiki-version-trigger > .wiki-version-label {
+  color: var(--aov-muted);
+}
 .wiki-version-trigger > svg {
   flex: none;
   color: var(--aov-muted);
@@ -46,7 +50,7 @@
 }
 /* An earlier version is a filter on the whole page, so it is marked the way a chosen filter is. */
 .wiki-version-picker[data-historical] .wiki-version-trigger {
-  border-color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-accent) 10%, transparent);
 }
 .wiki-version-value {
@@ -110,11 +114,6 @@
   color: var(--aov-text);
   box-shadow: var(--aov-shadow-lg);
 }
-.wiki-version-note {
-  padding: 6px 10px 8px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
 .wiki-version-season + .wiki-version-season {
   margin-top: 6px;
   border-top: 1px solid var(--aov-line);
@@ -122,7 +121,7 @@
 }
 .wiki-version-season-name {
   padding: 6px 10px 2px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
   font: var(--wiki-type-category);
 }
 .wiki-version-menu .wiki-version-option {
@@ -138,6 +137,11 @@
   font: var(--wiki-type-meta);
   text-align: left;
   cursor: pointer;
+}
+/* The versions of a season sit a step in from its name; the whole-season choice stays level with the name. */
+.wiki-version-menu .wiki-version-option-patch {
+  width: calc(100% - 14px);
+  margin-left: 14px;
 }
 .wiki-version-menu .wiki-version-option:is(:hover, :focus, [data-highlighted]) {
   background: var(--aov-raised);
@@ -208,7 +212,7 @@
     background 160ms;
 }
 .wiki-version-picker[data-appearance="pill"]:has(.wiki-version-trigger:is(:hover, [data-state="open"])) {
-  border-color: color-mix(in srgb, var(--aov-accent) 55%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 55%, transparent);
   background: color-mix(in srgb, var(--aov-bg) 78%, transparent);
 }
 .wiki-version-picker[data-appearance="pill"] .wiki-version-trigger {
@@ -224,7 +228,7 @@
 }
 /* An earlier version is a filter on the whole page: the capsule takes the gold of a chosen filter. */
 .wiki-version-picker[data-appearance="pill"][data-historical] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: color-mix(in srgb, var(--aov-accent) 14%, color-mix(in srgb, var(--aov-bg) 70%, transparent));
 }
 

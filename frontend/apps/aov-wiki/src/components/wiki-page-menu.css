@@ -1,0 +1,5 @@
+/* The options of a page of its own: rows of the shared bottom menu, each led by a muted mark. */
+.wiki-page-menu-item > svg {
+  flex: none;
+  color: var(--aov-muted);
+}

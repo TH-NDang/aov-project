@@ -7,6 +7,8 @@ import {
   relatedItemEdges,
   selectedItemEdges,
   routeItemWire,
+  routeItemWires,
+  straightenWire,
 } from "@aov/ui/lib/item-graph"
 import { warehouseBaselineMode, type WarehouseEntry } from "../src/features/warehouse/model/warehouse-types"
 import { type ItemContent, type SpellContent } from "@aov/ui/lib/warehouse-content"
@@ -130,6 +132,42 @@ test("orthogonal wires route around intervening cards without crossing their int
       false,
     )
   }
+})
+test("wires from one card to several share their way until they part", () => {
+  const source = { left: 0, right: 200, top: 0, bottom: 80 }
+  const targets = [0, 1, 2].map((row) => ({ left: 280, right: 480, top: 120 + row * 120, bottom: 200 + row * 120 }))
+  const routes = routeItemWires(
+    source,
+    targets.map((card) => ({ card })),
+    [source, ...targets],
+  )
+  assert.ok(routes.every(Boolean))
+  // Every wire turns down at the same place, so the bundle is one line that branches.
+  const turns = routes.map((route) => route![1])
+  assert.deepEqual(turns, [turns[0], turns[0], turns[0]])
+  const trunk = routes.map((route) =>
+    route!.find((p, i) => i > 0 && p.x === route![i - 1].x && p.y !== route![i - 1].y),
+  )
+  assert.equal(new Set(trunk.map((p) => p?.x)).size, 1)
+})
+test("a wire between cards a few pixels apart in height is drawn straight", () => {
+  const jog = [
+    { x: 192, y: 103 },
+    { x: 206, y: 103 },
+    { x: 206, y: 101 },
+    { x: 232, y: 101 },
+  ]
+  assert.deepEqual(straightenWire(jog), [
+    { x: 192, y: 101 },
+    { x: 232, y: 101 },
+  ])
+  const real = [
+    { x: 0, y: 40 },
+    { x: 20, y: 40 },
+    { x: 20, y: 160 },
+    { x: 60, y: 160 },
+  ]
+  assert.deepEqual(straightenWire(real), real)
 })
 test("same-column and backwards recipes keep the output and input ports attached", () => {
   const source = { left: 200, right: 300, top: 20, bottom: 80 }

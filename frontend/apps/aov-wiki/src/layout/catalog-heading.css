@@ -1,21 +1,12 @@
-/* The head of a library page: a way back for nested pages, the title with one action, one muted line. */
+/* The head of a library page: a breadcrumb for nested pages, the title with one action, one muted line. */
 .wiki-catalog-heading {
   display: grid;
   gap: 4px;
   padding: 4px 0 16px;
 }
-.wiki-catalog-back {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 2px;
-  margin-left: -4px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
-.wiki-catalog-back:hover,
-.wiki-catalog-back:focus-visible {
-  color: var(--aov-accent);
+/* The trail's first word lines up with the title under it. */
+.wiki-catalog-trail {
+  margin: 0 0 4px -4px;
 }
 .wiki-catalog-title {
   display: flex;

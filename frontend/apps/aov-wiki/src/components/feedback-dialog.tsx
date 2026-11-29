@@ -11,6 +11,7 @@ import {
 import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { WikiIcon } from "./wiki-icon"
+import { WikiTip } from "./wiki-tip"
 import { ContactRequestError, sendContactRequest } from "../lib/contact-request"
 import { FeedbackImages } from "./feedback-images"
 import "./feedback-dialog.css"
@@ -323,18 +324,20 @@ function Feedback({
         }
       }}
     >
-      <DialogTrigger asChild>
-        <button
-          type="button"
-          className="wiki-feedback-trigger"
-          data-variant={variant}
-          title={target ? `${title} · ${target}` : title}
-          aria-label={target ? `${title} · ${target}` : title}
-        >
-          <WikiIcon name="feedback" size={17} />
-          {variant === "link" && title}
-        </button>
-      </DialogTrigger>
+      {/* The pencil alone names itself in a tooltip; the worded link needs none. */}
+      <WikiTip title={title} line={variant === "link" ? undefined : target} disabled={variant === "link"}>
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            className="wiki-feedback-trigger"
+            data-variant={variant}
+            aria-label={target ? `${title} · ${target}` : title}
+          >
+            <WikiIcon name="feedback" size={17} />
+            {variant === "link" && title}
+          </button>
+        </DialogTrigger>
+      </WikiTip>
       <DialogContent className="wiki-feedback-dialog" showCloseButton={false}>
         <div className="wiki-feedback-heading">
           <DialogTitle>{title}</DialogTitle>

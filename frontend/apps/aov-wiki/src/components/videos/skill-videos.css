@@ -75,7 +75,7 @@
   cursor: pointer;
 }
 .wiki-skill-video-strip li > :is(button, a):focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 3px;
 }
 .wiki-skill-video-frame {
@@ -85,15 +85,11 @@
   padding: 1.5px;
   background: var(--wiki-frame-rim);
   clip-path: var(--wiki-video-thumb-shape);
-  transition:
-    background 140ms ease-out,
-    transform 140ms ease-out;
+  transition: background 140ms ease-out;
 }
 @media (hover: hover) {
   .wiki-skill-video-strip li > :is(button, a):hover .wiki-skill-video-frame {
-    --wiki-video-thumb-zoom: 1.03;
     background: var(--wiki-frame-rim-lit);
-    transform: translateY(-2px);
   }
 }
 .wiki-skill-video-strip li > :is(button, a):focus-visible .wiki-skill-video-frame {
