@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react"
+import { useMemo, useRef, type CSSProperties, type ReactNode } from "react"
 import type { ModeImage } from "../auto-chess-model"
 import { LaneMark, MapGlyph } from "@aov/ui/components/battle-map-glyph"
 import {
@@ -15,6 +15,7 @@ import {
   type Marker,
   type TerrainKind,
 } from "@aov/ui/lib/battle-map"
+import { areaLabelId, markerLabelId, useMapLabels } from "./use-map-labels"
 import "./map-board.css"
 
 /** A marker's icon: the uploaded one when Admin set it, otherwise the Wiki's drawing. */
@@ -34,6 +35,22 @@ export function ObjectIcon({
     <MapGlyph glyph={object.glyph} size={size} />
   )
 }
+
+/** No areas or lanes to keep names off. */
+const NONE: never[] = []
+
+/**
+ * Areas whose names the board leaves out: the caves lie under Caesar and the Dragon and the jungles round the giants,
+ * whose own names already say where they are. Only the bases and the river keep a name (owner, 29/11/2026).
+ */
+const UNNAMED_AREAS = new Set([
+  "hang-caesar",
+  "hang-rong",
+  "rung-xanh-caesar",
+  "rung-xanh-rong",
+  "rung-do-caesar",
+  "rung-do-rong",
+])
 
 /** How far each kind of terrain rounds its corners, in percent of the map: rock and water are soft, the floor less. */
 const ROUNDING: Record<TerrainKind, number> = { JUNGLE: 2.5, RIVER: 3, BUSH: 1.5, WALL: 1.2 }
@@ -126,10 +143,24 @@ export function MapBoard({
   // Traced terrain draws the river and the jungle itself, so areas only show when asked for or chosen.
   const terrain = !background && (content.terrain ?? []).length > 0
   const areas = terrain ? content.areas.filter((area) => showAreas || highlightArea?.code === area.code) : content.areas
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const named = markers.filter((marker) => marker.object.category === "EPIC" && marker.stack === 0)
+  const namedAreas = useMemo(
+    () => (showAreas ? content.areas.filter((area) => !UNNAMED_AREAS.has(area.code)) : NONE),
+    [showAreas, content.areas],
+  )
+  const corners = useMapLabels(fieldRef, markers, namedAreas, laneMarks ? content.lanes : NONE)
+  /** A name at its placed corner, or at its own place until the board has measured it. */
+  const labelAt = (id: string, fallback: { x: number; y: number }): CSSProperties => {
+    const corner = corners?.get(id)
+    return corner
+      ? { left: `${corner.x}%`, top: `${corner.y}%`, translate: "none" }
+      : { left: `${fallback.x}%`, top: `${fallback.y}%` }
+  }
 
   return (
     <div className="wiki-map-board" data-art={background ? "" : undefined} data-walled={terrain || undefined}>
-      <div className="wiki-map-field">
+      <div className="wiki-map-field" ref={fieldRef}>
         <svg
           className="wiki-map-ground"
           data-terrain={terrain || undefined}
@@ -197,23 +228,23 @@ export function MapBoard({
           ))}
         </svg>
 
-        {showAreas &&
-          content.areas.map((area) => {
-            const middle = centre(area.outline)
-            return (
-              <button
-                type="button"
-                key={area.code}
-                className="wiki-map-area-name"
-                data-side={area.side ?? undefined}
-                aria-pressed={selected === area.code}
-                style={{ left: `${middle.x}%`, top: `${middle.y}%` }}
-                onClick={() => onPick(area.code)}
-              >
-                {area.name}
-              </button>
-            )
-          })}
+        {namedAreas.map((area) => {
+          const middle = centre(area.outline)
+          return (
+            <button
+              type="button"
+              key={area.code}
+              className="wiki-map-area-name"
+              data-label={areaLabelId(area.code)}
+              data-side={area.side ?? undefined}
+              aria-pressed={selected === area.code}
+              style={labelAt(areaLabelId(area.code), middle)}
+              onClick={() => onPick(area.code)}
+            >
+              {area.name}
+            </button>
+          )
+        })}
 
         {laneMarks &&
           content.lanes.flatMap((lane) =>
@@ -254,12 +285,22 @@ export function MapBoard({
               <span className="wiki-map-marker-face">
                 <ObjectIcon object={object} images={images} size={16} />
               </span>
-              {object.category === "EPIC" && marker.stack === 0 && (
-                <span className="wiki-map-marker-name">{object.name}</span>
-              )}
             </button>
           )
         })}
+
+        {named.map((marker) => (
+          <span
+            key={marker.ref}
+            className="wiki-map-marker-name"
+            data-label={markerLabelId(marker.ref)}
+            data-dim={dimmed?.has(marker.ref) || undefined}
+            aria-hidden="true"
+            style={labelAt(markerLabelId(marker.ref), marker.spot)}
+          >
+            {marker.object.name}
+          </span>
+        ))}
 
         {callouts.map((callout, index) => (
           <span

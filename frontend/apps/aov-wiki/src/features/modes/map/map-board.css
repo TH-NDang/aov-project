@@ -259,19 +259,26 @@
   clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
   background: radial-gradient(circle at 50% 35%, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
 }
+/*
+ * Names over the ground: a big monster's, and an area's when the reader shows areas. Until the board has measured them
+ * (use-map-labels.ts) a monster's name hangs under its marker and an area's sits on its middle; then each moves to the
+ * nearest place where it covers no marker and no other name, and its inline style drops the translate.
+ */
 .wiki-map-marker-name {
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-top: 4px;
+  z-index: 3;
+  width: max-content;
   padding: 0 6px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--aov-wiki-bar) 80%, transparent);
   color: var(--aov-wiki-gold-bright);
   white-space: nowrap;
-  translate: -50% 0;
+  translate: -50% calc(var(--marker) * 0.675 + 3px);
   pointer-events: none;
+}
+.wiki-map-marker-name[data-dim] {
+  opacity: 0.3;
 }
 @media (max-width: 899.98px) {
   .wiki-map-marker-name {
@@ -345,6 +352,7 @@
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   position: absolute;
   z-index: 3;
+  width: max-content;
   max-width: 28%;
   padding: 1px 6px;
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
@@ -377,6 +385,7 @@
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   position: absolute;
   z-index: 4;
+  width: max-content;
   max-width: 42%;
   padding: 3px 8px;
   border-left: 2px solid var(--wiki-edge-bright);
