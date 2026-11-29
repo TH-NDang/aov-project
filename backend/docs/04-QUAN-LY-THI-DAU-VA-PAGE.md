@@ -249,10 +249,11 @@ cho `title`. Đổi tên không bỏ `title`, xóa tên thì trận lại hiển
 Loại `CIRCUIT` mô tả hệ thống giải xuyên nhiều mùa, ví dụ Đấu Trường Danh Vọng; không tạo danh tính đội hay
 tuyển thủ. Hồ sơ có giới thiệu, ảnh, liên kết, lịch sử, nguồn và tab các mùa giải; không có đội hình hoặc thành tích
 thi đấu. Đây là trang thông tin biên tập, không phải danh tính cộng đồng. Quyền biên tập/công bố thuộc admin;
-không nhận đại diện, bàn giao, thành viên quản lý, lớp trình bày của đại diện, bài viết hoặc theo dõi.
-Public có Tổng quan, Các mùa giải và Lịch sử; vẫn xem nguồn và gửi đề xuất chỉnh sửa. Danh bạ vẫn tìm được
-hệ thống giải; gợi ý theo dõi, danh sách đang theo dõi/quản lý và bảng tin loại CIRCUIT.
-API chặn thao tác cộng đồng bằng 403 PAGE_ACTION_FORBIDDEN, kể cả gọi trực tiếp; bỏ theo dõi cũ vẫn được phép.
+không nhận đại diện, bàn giao, thành viên quản lý, lớp trình bày của đại diện hoặc bài viết. Từ 29/11/2026 hệ thống
+giải nhận theo dõi như page khác (chủ dự án đồng ý): nút Theo dõi ở đầu trang, số người theo dõi, có trong danh sách
+đang theo dõi của tài khoản và trang thành viên. Public có Tổng quan, Các mùa giải và Lịch sử; vẫn xem nguồn và gửi
+đề xuất chỉnh sửa. Danh bạ vẫn tìm được hệ thống giải; gợi ý theo dõi, danh sách quản lý và bảng tin loại CIRCUIT.
+API chặn các thao tác cộng đồng khác bằng 403 PAGE_ACTION_FORBIDDEN, kể cả gọi trực tiếp.
 Dữ liệu cộng đồng cũ được giữ, không tự xóa; không áp dụng lớp trình bày cũ lên nội dung hệ thống giải.
 Thuật ngữ giải thích (BO5, nhánh thắng/thua…) thuộc kho thuật ngữ, không tự tạo hồ sơ cộng đồng.
 
