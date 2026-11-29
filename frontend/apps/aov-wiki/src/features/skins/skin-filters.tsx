@@ -10,7 +10,8 @@ export type FilterKind = "hero" | "badge"
 export type FilterOption = SkinFilterOption & { image?: string }
 
 const ALL = "__all"
-const filterIcon = (kind: FilterKind) => (kind === "hero" ? "user" : "badge")
+/** The marks of the Wiki's own sections: the hero's helmet for heroes, the robe of skins for their tiers. */
+const filterIcon = (kind: FilterKind) => (kind === "hero" ? "hero" : "skin")
 
 /** The picture of a choice: the hero's face or the tier's label, with a plain icon while there is none. */
 export function FilterArt({ kind, image }: { kind: FilterKind; image?: string }) {
