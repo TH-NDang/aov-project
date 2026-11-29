@@ -162,8 +162,8 @@ export function pickEnchantment(
 }
 
 /**
- * Emblems a broadcast gives away by themselves, though it shows no emblem page: a button the player presses (Quả cầu
- * băng sương from 4:00, Hồi sinh after a death) or a spell turned into another one (Siêu hồi máu).
+ * Emblems a broadcast gives away by themselves, though it shows no emblem page: a button the player presses (the
+ * frost orb from 4:00, the revive after a death) or a spell turned into another one (the stronger heal).
  */
 export const isSignalEmblem = (emblem: Pick<Reference, "activation"> | undefined) =>
   emblem?.activation === "ACTIVE" || emblem?.activation === "TALENT_UPGRADE"
