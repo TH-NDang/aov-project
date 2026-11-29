@@ -7,10 +7,12 @@ import type {
   Catalog,
   EquipmentSnapshot,
   GameContent,
+  ItemCategory,
   Participant,
   Reference,
+  ShopPlace,
 } from "@aov/community-contracts"
-import { itemIndex } from "../src/features/esports/model/build"
+import { itemIndex, type ItemIndex } from "../src/features/esports/model/build"
 import type { GameView } from "../src/features/esports/model/game-view"
 import { answerConfirm, button, click, QuietResizeObserver, render, type, waitFor, withDom } from "./fixtures/dom"
 import { catalog as deskCatalog, deskOf, recordedGame, type Kept } from "./fixtures/esports-desk"
@@ -48,6 +50,26 @@ const ITEMS = [
   reference("rage", "Giáp cuồng nộ", 3, ["greaves"]),
 ]
 const index = itemIndex(ITEMS)
+/** The same items with their places in the game's shop, and the shop's groups. */
+const place = (category: string, row: number, column: number): ShopPlace => ({ category, row, column })
+const PLACES: Record<string, ShopPlace> = {
+  short: place("cong", 0, 0),
+  sword: place("cong", 0, 1),
+  holy: place("cong", 2, 2),
+  fang: place("cong", 7, 2),
+  greaves: place("thu", 0, 1),
+  gauntlet: place("thu", 3, 1),
+  revive: place("thu", 5, 2),
+  rage: place("thu", 7, 1),
+  aegis: place("thu", 9, 2),
+  boots: place("toc-chay", 0, 1),
+}
+const shopIndex = itemIndex(ITEMS.map((item) => ({ ...item, shop: PLACES[item.id] })))
+const CATEGORIES: ItemCategory[] = [
+  { code: "cong", name: "Công" },
+  { code: "thu", name: "Thủ" },
+  { code: "toc-chay", name: "Tốc chạy" },
+]
 const pick = (id: string) => ({ id, name: ITEMS.find((item) => item.id === id)!.name })
 const step = (id: string, more: Partial<BuildStep> = {}): BuildStep => ({
   item: pick(id),
@@ -96,11 +118,15 @@ function Host({
   nowGame,
   inline,
   roles,
+  items = index,
+  categories,
 }: {
   start: Participant
   nowGame?: number
   inline?: boolean
   roles?: BuildRoles
+  items?: ItemIndex
+  categories?: ItemCategory[]
 }) {
   const [value, setValue] = useState(start)
   const [stamp, setStamp] = useState(false)
@@ -108,8 +134,9 @@ function Host({
   return (
     <BuildEditor
       participant={value}
-      index={index}
+      index={items}
       roles={roles}
+      categories={categories}
       duration={900}
       nowGame={nowGame}
       stamp={stamp}
@@ -125,6 +152,9 @@ function Host({
 }
 const edit = (more: Partial<Participant> = {}, nowGame?: number, inline?: boolean, roles?: BuildRoles) =>
   render(<Host start={player(more)} nowGame={nowGame} inline={inline} roles={roles} />)
+/** The editor of a catalog that knows the groups of the game's shop. */
+const editShop = (more: Partial<Participant> = {}, inline?: boolean) =>
+  render(<Host start={player(more)} inline={inline} items={shopIndex} categories={CATEGORIES} />)
 
 const one = <T extends HTMLElement = HTMLElement>(selector: string) => {
   const element = document.querySelector<T>(selector)
@@ -163,7 +193,7 @@ test("a moment of the middle of the game starts no list, and its items are offer
   assert.equal(document.querySelector('[data-item="boots"]'), null)
 
   await openAdd()
-  assert.match(catalogue()!.textContent ?? "", /Đã thấy ở các mốc.*Giày hộ vệ5:00/)
+  assert.match(catalogue()!.textContent ?? "", /Đã thấy.*Giày hộ vệ5:00/)
   await choose("boots")
   assert.equal(stepOf("boots")?.atSeconds, 300)
 })
@@ -204,7 +234,7 @@ test("items are added in a row from the open catalogue, and a seventh asks which
   assert.match(one('[data-item="boots"]').textContent ?? "", /Đã bán\s*7/)
 })
 
-test("without room beside the list the catalogue opens under it, takes items and is closed there", async () => {
+test("without room beside the list the catalogue opens as a sheet, takes items and is closed by its handle", async () => {
   await edit({}, undefined, true)
   await openAdd()
   assert.equal(menu(), null, "nothing lies over the rest of the screen")
@@ -315,7 +345,7 @@ test("an item seen at an earlier moment is offered first and brings that moment 
     equipmentSnapshots: [snapshot(300, ["boots"]), snapshot(900, ["holy"])],
   })
   await openAdd()
-  assert.equal(catalogue()!.querySelector("h5")?.textContent, "Đã thấy ở các mốc")
+  assert.equal(catalogue()!.querySelector("h5")?.textContent, "Đã thấy")
   await click(catalogue()!.querySelector('[data-option="boots"]'))
   assert.deepEqual(stepOf("boots"), step("boots", { atSeconds: 300 }))
 })
@@ -418,6 +448,94 @@ test("a fourth part is refused in the list it was chosen from", async () => {
   await choose("gauntlet")
   assert.match(alertText(), /nhiều nhất 3 món/)
   assert.equal(stepOf("holy")!.from!.length, 3)
+})
+
+const tabs = () => [...document.querySelectorAll('[role="tab"]')]
+const openTab = () => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent
+const offered = () =>
+  [...catalogue()!.querySelectorAll<HTMLElement>("[data-option]")].map((option) => option.dataset.option)
+const keyOn = async (target: Element, key: string) => {
+  await act(async () =>
+    target.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })),
+  )
+}
+
+test("with the groups of the shop the catalogue is browsed a group at a time, in the order of the shop", async () => {
+  await editShop()
+  await openAdd()
+  assert.deepEqual(
+    tabs().map((tab) => tab.textContent),
+    ["Công", "Thủ", "Tốc chạy"],
+  )
+  assert.equal(openTab(), "Công", "a top laner with nothing recorded starts on attack items")
+  assert.equal(document.querySelector('[aria-label="Tìm trang bị"]'), null, "the search waits behind its button")
+  assert.deepEqual(offered(), ["holy", "fang", "sword"])
+  assert.deepEqual(
+    [...catalogue()!.querySelectorAll("h5")].map((heading) => heading.textContent),
+    ["Cấp 3", "Cấp 2"],
+  )
+  await click(tabs()[1])
+  assert.equal(openTab(), "Thủ")
+  assert.deepEqual(offered(), ["revive", "rage", "aegis", "greaves", "gauntlet"])
+  await choose("rage")
+  assert.deepEqual(listed(), ["rage"])
+  assert.match(one('[data-option="rage"]').textContent ?? "", /Cuối ván/)
+})
+
+test("a letter typed over the pictures searches every group, and Escape goes back to the group", async () => {
+  await editShop()
+  await openAdd()
+  await keyOn(catalogue()!, "g")
+  assert.equal(search().value, "g")
+  await type(search(), "giay")
+  assert.deepEqual(offered(), ["boots"])
+  await press("Enter")
+  assert.deepEqual(listed(), ["boots"])
+  await keyOn(search(), "Escape")
+  assert.equal(document.querySelector('[aria-label="Tìm trang bị"]'), null)
+  assert.equal(openTab(), "Công")
+  assert.ok(catalogue(), "the catalogue stays open")
+  await click(button("Tìm theo tên"))
+  assert.equal(search().value, "")
+})
+
+test("arrow keys walk the pictures of a group and Enter takes what they reach", async () => {
+  await editShop()
+  await openAdd()
+  await keyOn(catalogue()!, "ArrowRight")
+  await keyOn(catalogue()!, "ArrowRight")
+  assert.equal(catalogue()!.getAttribute("aria-activedescendant"), one("[data-marked]").id)
+  await keyOn(catalogue()!, "Enter")
+  assert.equal(listed().length, 1)
+})
+
+test("the catalogue opens on the group of the items recorded, and keeps the group chosen for the player", async () => {
+  await editShop({ build: [step("revive")] }, true)
+  await openAdd()
+  assert.equal(openTab(), "Thủ")
+  await click(tabs()[2])
+  await click(button("Đóng danh mục"))
+  await openAdd()
+  assert.equal(openTab(), "Tốc chạy")
+})
+
+test("the sheet of a small screen is let go of when its handle is pulled down, and stays when pulled a little", async () => {
+  await editShop({}, true)
+  await openAdd()
+  const handle = button("Đóng danh mục")!
+  const pull = async (to: number) => {
+    for (const [type, clientY] of [
+      ["pointerdown", 100],
+      ["pointermove", to],
+      ["pointerup", to],
+    ] as const)
+      await act(async () => handle.dispatchEvent(new window.MouseEvent(type, { clientY, bubbles: true })))
+    await click(handle)
+  }
+  await pull(130)
+  assert.ok(catalogue(), "a short pull puts it back")
+  await pull(220)
+  assert.equal(catalogue(), null)
 })
 
 const timeField = () => one<HTMLInputElement>('[aria-label^="Thời điểm có món này"]')

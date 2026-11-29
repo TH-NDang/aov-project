@@ -1,7 +1,9 @@
 package com.wikiaov.community.tournament.internal.catalog.infrastructure;
 
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.ItemCategory;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.ShopPlace;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -83,6 +85,23 @@ public class WikiCatalogClient implements WikiCatalogSource {
         return new ReferencePage(items, number(rows.get("totalElements")));
     }
 
+    @Override
+    public List<ItemCategory> itemCategories(String locale) {
+        List<?> values = call(() -> client.get()
+                .uri(builder -> builder.path("/api/wiki/v1/item-categories").queryParam("locale", locale).build())
+                .retrieve().body(List.class));
+        if (values == null) {
+            return List.of();
+        }
+        return values.stream().map(WikiCatalogClient::map).filter(category -> string(category.get("code")) != null)
+                .map(category -> {
+                    var text = maps(category.get("translations"));
+                    String name = text.isEmpty() ? null : string(text.getFirst().get("name"));
+                    String code = string(category.get("code"));
+                    return new ItemCategory(code, name == null ? code : name, url(map(category.get("icon"))));
+                }).toList();
+    }
+
     private Map<String, Object> read(Function<UriBuilder, URI> uri) {
         Map<?, ?> body = call(() -> client.get().uri(uri).retrieve().body(Map.class));
         return map(body);
@@ -132,7 +151,22 @@ public class WikiCatalogClient implements WikiCatalogSource {
                 maps(content.get("components")).stream().map(component -> uuid(component.get("itemId")))
                         .filter(Objects::nonNull).distinct().toList(),
                 maps(content.get("effects")).stream().anyMatch(effect -> "ACTIVE".equals(effect.get("activation"))),
-                kind.equals("enchantments") ? string(content.get("activation")) : null);
+                kind.equals("enchantments") ? string(content.get("activation")) : null,
+                kind.equals("items") ? shop(content) : null);
+    }
+
+    /** The shop cell of an item: the first one in the item's own group, else its first, else its group alone. */
+    private static @Nullable ShopPlace shop(Map<String, Object> content) {
+        String category = string(content.get("categoryCode"));
+        var places = maps(content.get("shopPositions")).stream()
+                .filter(place -> string(place.get("categoryCode")) != null).toList();
+        var place = places.stream().filter(entry -> category == null || category.equals(entry.get("categoryCode")))
+                .findFirst().orElse(places.isEmpty() ? null : places.getFirst());
+        if (place == null) {
+            return category == null ? null : new ShopPlace(category, null, null, null);
+        }
+        return new ShopPlace(string(place.get("categoryCode")), integer(place.get("row")),
+                integer(place.get("column")), string(place.get("variant")));
     }
 
     private static @Nullable String url(Map<String, Object> asset) {

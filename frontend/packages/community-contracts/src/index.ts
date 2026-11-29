@@ -435,7 +435,16 @@ export type Reference = {
    * on screen (PASSIVE); UNKNOWN while the wiki has not said. Absent for everything but emblems.
    */
   activation?: "PASSIVE" | "ACTIVE" | "TALENT_UPGRADE" | "UNKNOWN" | null
+  /** Where the game's shop lists an item; absent for everything else and in a published game's snapshot. */
+  shop?: ShopPlace | null
 }
+/**
+ * An item's group in the game's shop (an item category code of the wiki, such as `cong`) and its cell there while the
+ * wiki knows it. `variant` names the set of the group the item belongs to where the group has more than one.
+ */
+export type ShopPlace = { category: string; row: number | null; column: number | null; variant?: string | null }
+/** A group of the game's shop, in the catalog's language. */
+export type ItemCategory = { code: string; name: string; iconUrl?: string | null }
 export type ResolvedContext = {
   region: string
   locale: string
@@ -464,6 +473,8 @@ export type Catalog = {
   enchantments: Reference[]
   spells: Reference[]
   resolvedContext?: ResolvedContext
+  /** The groups of the game's shop in the wiki's order; absent in a published game's snapshot. */
+  itemCategories?: ItemCategory[]
 }
 export type PublishedGame = {
   id: string

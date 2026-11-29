@@ -24,8 +24,8 @@ import org.springframework.stereotype.Service;
 /**
  * The wiki references a game records, for one market, locale and patch. A list the patch holds nothing of, such as the
  * emblems of a season whose data was only recorded at a later patch, is read from the next patch of the same season that
- * holds it, and the context names it. Answers are cached for a minute; the source is reached through
- * {@link WikiCatalogSource}.
+ * holds it, and the context names it. The groups of the game's shop come with the items. Answers are cached for a
+ * minute; the source is reached through {@link WikiCatalogSource}.
  */
 @Service
 public class WikiCatalog {
@@ -97,7 +97,7 @@ public class WikiCatalog {
             var enchantments = references("enchantments", resolved, resolution.later(), borrowed);
             var spells = references("spells", resolved, resolution.later(), borrowed);
             return remember(key, new Catalog(heroes, items, arcana, enchantments, spells,
-                    context.withBorrowed(borrowed)));
+                    context.withBorrowed(borrowed), items.isEmpty() ? List.of() : source.itemCategories(locale)));
         } catch (WikiCatalogSource.Unavailable unavailable) {
             throw new ApiException(TournamentErrorCode.TOURNAMENT_WIKI_UNAVAILABLE,
                     "The published wiki catalog is unavailable. Retry before publishing.", unavailable);
