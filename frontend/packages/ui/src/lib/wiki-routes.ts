@@ -22,6 +22,13 @@ export const isWikiLocale = (value: unknown): value is WikiLocale => WIKI_LOCALE
 
 export const wikiPrefix = (locale: WikiLocale) => WIKI_LOCALES.find((row) => row.locale === locale)!.prefix
 
+/** The Wiki language for a reader's language tag: the same one, one of the same language, else the default. */
+export function wikiLocaleOf(value: string | null | undefined): WikiLocale {
+  if (isWikiLocale(value)) return value
+  const language = value?.split("-")[0]?.toLowerCase()
+  return WIKI_LOCALES.find((row) => row.prefix === language)?.locale ?? DEFAULT_WIKI_LOCALE
+}
+
 const words = (vietnamese: string, english: string): Record<WikiLocale, string> => ({
   "vi-VN": vietnamese,
   "en-US": english,
@@ -68,6 +75,20 @@ const SECTION_KINDS: Partial<Record<Section, WikiSlugKind>> = {
   modes: "mode",
   map: "mode",
 }
+
+/** Where each kind's entries have their pages, as internal paths. */
+const ENTRY_SECTIONS: Record<WikiSlugKind, string> = {
+  hero: "/hero",
+  item: "/warehouse/items",
+  arcana: "/warehouse/arcana",
+  spell: "/warehouse/spells",
+  enchantment: "/warehouse/enchantments",
+  term: "/terms",
+  mode: "/modes",
+}
+
+/** The internal path of an entry's page, named by its code or id; a form of a hero opens on the hero that holds it. */
+export const wikiEntryPath = (kind: WikiSlugKind, key: string) => `${ENTRY_SECTIONS[kind]}/${encodeURIComponent(key)}`
 
 /** Paths that keep one address in every language: the identity provider returns readers to the login callback. */
 const UNPREFIXED = /^\/auth(?:\/|$)/
@@ -264,4 +285,26 @@ export function readWikiAddress(pathname: string, lookup: WikiSlugLookup = EMPTY
   }
   const internalPath = `/${internal.join("/")}`.replace(/(?<=.)\/$/, "")
   return { kind: "page", locale, internalPath, canonical: localizeWikiPath(internalPath, locale, lookup) }
+}
+
+/**
+ * The full address of a page on the Wiki, for the sites that link to it (Stream, Admin): `wikiUrl` is where the Wiki
+ * lives, `locale` the reader's language. Without the slug index the entry keeps the key it was given, and the Wiki
+ * moves the reader to its canonical address.
+ */
+export function wikiPageUrl(wikiUrl: string, internalPath: string, locale: string, lookup?: WikiSlugLookup) {
+  const address = localizeWikiPath(internalPath, wikiLocaleOf(locale), lookup)
+  return new URL(address.replace(/^\//, ""), wikiUrl.replace(/\/*$/, "/")).href
+}
+
+/**
+ * The entry a Wiki address names, in any of its forms: with or without a language, by slug, earlier slug, code or id.
+ * `path` is the address without the Wiki's own base.
+ */
+export function wikiAddressSubject(path: string, lookup?: WikiSlugLookup) {
+  const read = readWikiAddress(path, lookup)
+  const subject = wikiPathSubject(read.internalPath)
+  if (!subject) return undefined
+  const locale = read.kind === "page" ? read.locale : DEFAULT_WIKI_LOCALE
+  return { ...subject, entry: lookup?.find(subject.kind, subject.code, locale) }
 }
