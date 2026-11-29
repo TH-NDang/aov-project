@@ -1183,9 +1183,8 @@ trang, ⋯) và Theo dõi là nút + nhỏ.
 
 Thẻ của page cộng đồng: Tổng quan; Bài viết chỉ khi page đã có chủ nhận và có bài đã đăng (người OWNER, EDITOR của page
 vẫn thấy thẻ này để đăng bài đầu); các thẻ hồ sơ như trước (Giải đấu hoặc Thi đấu, Đội tuyển, Thành tích, Sự nghiệp hoặc
-Lịch sử); Giới thiệu cuối cùng trên mọi màn hình, gom lời giới thiệu, thông tin (loại trang, vai trò, tên viết tắt, khu vực,
-người theo dõi, người quản lý, mỗi dòng một biểu tượng), nguồn và page cùng khu vực. Không còn cột tham khảo bên cạnh nội
-dung trên máy tính.
+Lịch sử). Không có thẻ Giới thiệu hay cột tham khảo: lời giới thiệu nằm ngay dưới tên ở đầu trang như trang thành viên, dài
+thì gọn ba dòng với "Xem thêm"; nguồn mở từ ⋯ ("Nguồn thông tin"); hệ thống giải ghi tổ chức dùng chung kênh ngay dưới tên.
 
 ## Kiểm chứng dữ liệu giải (28/11/2026)
 
