@@ -5,10 +5,8 @@ import { SkillIcon } from "../../../components/hero-skill-icon"
 import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
 import type { TraitStanding } from "../model/hero-trait-standing"
 import { skillLabel } from "./skill-slot-label"
-import { TRAIT_GROUP_ICONS, TraitRanking, TraitTier } from "./hero-trait-ranking"
+import { TRAIT_GROUP_ICONS, TraitRanking } from "./hero-trait-ranking"
 import "./hero-trait-board.css"
-
-export type TraitBoardLook = "medal" | "ladder"
 
 interface BoardProps {
   hero: HeroDetail
@@ -66,7 +64,7 @@ function MedalBoard({ hero, standings, onOpenSkill }: BoardProps) {
   const top = standings.filter((standing) => standing.rank != null).slice(0, 3)
   const rest = standings.filter((standing) => !top.includes(standing))
   return (
-    <div className="wiki-trait-board" data-look="medal">
+    <div className="wiki-trait-board">
       <ol className="wiki-trait-medals">
         {top.map((standing) => {
           const info = heroTraitInfo(standing.code)!
@@ -89,7 +87,6 @@ function MedalBoard({ hero, standings, onOpenSkill }: BoardProps) {
                   <span className="wiki-trait-medal-of">
                     {text(`trong ${standing.of} tướng`, `of ${standing.of} heroes`)}
                   </span>
-                  <TraitTier tier={standing.tier} label={text("Mức", "Strength")} className="wiki-trait-medal-tier" />
                 </button>
               </TraitRanking>
               <TraitSkills hero={hero} standing={standing} onOpenSkill={onOpenSkill} />
@@ -120,39 +117,8 @@ function MedalBoard({ hero, standings, onOpenSkill }: BoardProps) {
   )
 }
 
-/** One row per trait, best first: a track of every hero that has it, with a mark where this hero stands. */
-function LadderBoard({ hero, standings, onOpenSkill }: BoardProps) {
-  const text = useWikiText()
-  return (
-    <ul className="wiki-trait-board" data-look="ladder">
-      {standings.map((standing) => {
-        const info = heroTraitInfo(standing.code)!
-        const Icon = TRAIT_GROUP_ICONS[standing.group]
-        const at = standing.rank == null ? null : standing.of > 1 ? (standing.rank - 1) / (standing.of - 1) : 0
-        return (
-          <li key={standing.code} data-group={standing.group} data-top={at != null && at <= 0.1 ? "" : undefined}>
-            <TraitRanking code={standing.code} heroId={hero.id} of={standing.of}>
-              <button type="button" className="wiki-trait-row">
-                <span className="wiki-trait-row-name">
-                  <Icon size={16} />
-                  {text(info.shortVi, info.shortEn)}
-                </span>
-                <span className="wiki-trait-row-track" aria-hidden="true">
-                  {at != null && <i style={{ left: `${at * 100}%` }} />}
-                </span>
-                <Place standing={standing} />
-              </button>
-            </TraitRanking>
-            <TraitSkills hero={hero} standing={standing} onOpenSkill={onOpenSkill} />
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
 /** The hero's kit traits gathered from its abilities, each with where the hero stands among the heroes sharing it. */
-export function HeroTraitBoard({ look, ...props }: BoardProps & { look: TraitBoardLook }) {
+export function HeroTraitBoard(props: BoardProps) {
   if (!props.standings.length) return null
-  return look === "ladder" ? <LadderBoard {...props} /> : <MedalBoard {...props} />
+  return <MedalBoard {...props} />
 }

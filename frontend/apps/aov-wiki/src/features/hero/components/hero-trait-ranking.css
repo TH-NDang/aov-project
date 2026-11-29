@@ -96,20 +96,6 @@ li[aria-current] .wiki-trait-ladder-rank {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-trait-tier {
-  display: inline-flex;
-  gap: 2px;
-}
-.wiki-trait-tier > span {
-  width: 7px;
-  height: 10px;
-  border-radius: 1px;
-  background: var(--aov-raised);
-  transform: skewX(-14deg);
-}
-.wiki-trait-tier > span[data-on] {
-  background: var(--wiki-trait-colour, var(--aov-accent));
-}
 @media (min-width: 900px) {
   .wiki-trait-ranking {
     display: grid;

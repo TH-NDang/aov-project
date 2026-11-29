@@ -46,34 +46,6 @@ export function useHeroLinks() {
   }, [catalog.data])
 }
 
-/** Five segments like the game's own bars above, filled up to how strong the trait is in the kit. */
-export function TraitTier({
-  tier,
-  label,
-  className,
-}: {
-  tier: number | null | undefined
-  label?: string
-  /** A class of the sheet around it, to place the bar there. */
-  className?: string
-}) {
-  if (tier == null) return null
-  return (
-    <span
-      className={className ? `wiki-trait-tier ${className}` : "wiki-trait-tier"}
-      role="meter"
-      aria-label={label}
-      aria-valuemin={1}
-      aria-valuemax={5}
-      aria-valuenow={tier}
-    >
-      {Array.from({ length: 5 }, (_, index) => (
-        <span key={index} data-on={index < tier || undefined} />
-      ))}
-    </span>
-  )
-}
-
 function HeroHead({ link }: { link: HeroLink | undefined }) {
   const image = link?.head?.currentVersion?.url
   if (!image)
@@ -88,7 +60,6 @@ function HeroHead({ link }: { link: HeroLink | undefined }) {
 /** Every hero with the trait, strongest first, with this hero marked and brought into view. */
 function TraitLadder({ code, heroId }: { code: string; heroId: string }) {
   const { region, href } = useWikiContext()
-  const text = useWikiText()
   const index = useQuery(heroTraitIndexQuery(region))
   const links = useHeroLinks()
   const list = useRef<HTMLOListElement>(null)
@@ -113,7 +84,6 @@ function TraitLadder({ code, heroId }: { code: string; heroId: string }) {
             </span>
             <HeroHead link={link} />
             <span className="wiki-trait-ladder-name">{link?.name ?? entry.code}</span>
-            <TraitTier tier={entry.tier} label={text("Mức", "Strength")} />
           </>
         )
         return (

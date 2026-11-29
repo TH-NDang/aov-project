@@ -6,20 +6,20 @@ const index = [
   {
     code: "DASH",
     heroes: [
-      { id: "nakroth", code: "nakroth", rank: 1, tier: 5 },
-      { id: "florentino", code: "florentino", rank: 2, tier: 5 },
-      { id: "zuka", code: "zuka", rank: null, tier: null },
-      { id: "murad", code: "murad", rank: null, tier: null },
+      { id: "nakroth", code: "nakroth", rank: 1 },
+      { id: "florentino", code: "florentino", rank: 2 },
+      { id: "zuka", code: "zuka", rank: null },
+      { id: "murad", code: "murad", rank: null },
     ],
   },
   {
     code: "HARD_CC",
     heroes: [
-      { id: "florentino", code: "florentino", rank: 1, tier: 3 },
-      { id: "nakroth", code: "nakroth", rank: 2, tier: 2 },
+      { id: "florentino", code: "florentino", rank: 1 },
+      { id: "nakroth", code: "nakroth", rank: 2 },
     ],
   },
-  { code: "TRUE_DAMAGE", heroes: [{ id: "florentino", code: "florentino", rank: null, tier: null }] },
+  { code: "TRUE_DAMAGE", heroes: [{ id: "florentino", code: "florentino", rank: null }] },
 ]
 
 test("a hero's traits come by how high it stands among the heroes sharing each, unranked ones last", () => {
@@ -34,11 +34,11 @@ test("a hero's traits come by how high it stands among the heroes sharing each, 
   )
 
   assert.deepEqual(
-    standings.map((standing) => [standing.code, standing.rank, standing.of, standing.tier]),
+    standings.map((standing) => [standing.code, standing.rank, standing.of]),
     [
-      ["DASH", 2, 4, 5],
-      ["HARD_CC", 1, 2, 3],
-      ["TRUE_DAMAGE", null, 1, null],
+      ["DASH", 2, 4],
+      ["HARD_CC", 1, 2],
+      ["TRUE_DAMAGE", null, 1],
     ],
   )
   assert.equal(standings[0]!.group, "MOBILITY")

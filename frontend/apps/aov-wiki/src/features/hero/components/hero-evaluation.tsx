@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link, useSearchParams } from "react-router"
+import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiImage } from "../../../components/wiki-image"
@@ -155,8 +155,6 @@ export function HeroEvaluation({
   const links = useHeroLinks()
   const content = hero.content as EvaluatedContent
   const standings = useTraitStandings(hero)
-  const [params] = useSearchParams()
-  const look = params.get("traits") === "ladder" ? "ladder" : "medal"
   const profile = content.profile
   const notes = NOTES.map(([key, vi, en]) => ({
     key,
@@ -173,7 +171,7 @@ export function HeroEvaluation({
           {text("Đánh giá", "Assessment")}
         </h2>
       </header>
-      <HeroTraitBoard look={look} hero={hero} standings={standings} onOpenSkill={onOpenSkill} />
+      <HeroTraitBoard hero={hero} standings={standings} onOpenSkill={onOpenSkill} />
       {rankingShown && <RankingCard reading={ranking.data!} links={links} />}
       {!!notes.length && (
         <div className="wiki-evaluation-notes">

@@ -229,7 +229,7 @@ export interface HeroTraitIndex {
   region: string
   traits: {
     code: string
-    heroes: { id: string; code: string; rank?: number | null; tier?: number | null }[]
+    heroes: { id: string; code: string; rank?: number | null }[]
   }[]
 }
 

@@ -1,6 +1,6 @@
 /*
- * The hero's kit traits, each with where the hero stands among the heroes sharing it. Two looks while the owner picks
- * one: medals for the best three over small tiles, or a ladder row per trait.
+ * The hero's kit traits, each with where the hero stands among the heroes sharing it: medals for the best three over
+ * small tiles.
  */
 .wiki-trait-board {
   display: grid;
@@ -150,9 +150,6 @@
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-trait-medal-tier {
-  margin-top: 4px;
-}
 .wiki-trait-medals .wiki-trait-skills {
   justify-self: end;
   margin-top: -18px;
@@ -196,77 +193,6 @@
   font-weight: 600;
 }
 
-/* Ladder: a row per trait, its track coloured from the strongest end, a gold mark where the hero stands. */
-.wiki-trait-board[data-look="ladder"] {
-  gap: 0;
-  padding: 4px 14px;
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-surface);
-}
-.wiki-trait-board[data-look="ladder"] > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 132px;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-}
-.wiki-trait-board[data-look="ladder"] > li + li {
-  border-top: 1px solid var(--aov-line);
-}
-.wiki-trait-row {
-  display: grid;
-  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 64px;
-  align-items: center;
-  gap: 14px;
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-}
-.wiki-trait-row-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: var(--wiki-type-meta);
-  font-weight: 600;
-}
-.wiki-trait-row-name > svg {
-  flex: none;
-  color: var(--wiki-trait-colour);
-}
-li[data-top] .wiki-trait-row-name {
-  color: var(--aov-wiki-gold-bright);
-}
-.wiki-trait-row-track {
-  position: relative;
-  height: 8px;
-  margin-inline: 7px;
-  border-radius: 4px;
-  background: linear-gradient(
-    90deg,
-    var(--wiki-trait-colour),
-    color-mix(in srgb, var(--wiki-trait-colour) 35%, var(--aov-raised)) 35%,
-    var(--aov-raised)
-  );
-}
-.wiki-trait-row-track > i {
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--aov-wiki-panel-deep);
-  background: var(--aov-wiki-gold-bright);
-  box-shadow: 0 0 0 1px var(--aov-wiki-gold);
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-.wiki-trait-row .wiki-trait-place {
-  justify-content: flex-end;
-}
-.wiki-trait-board[data-look="ladder"] .wiki-trait-skills {
-  justify-content: flex-end;
-}
-
 @media (max-width: 899.98px) {
   /* The medals swipe sideways, one and a bit in view; the tiles go two by two. */
   .wiki-trait-medals {
@@ -292,29 +218,5 @@ li[data-top] .wiki-trait-row-name {
   }
   .wiki-trait-tile > .wiki-trait-place {
     grid-column: 2;
-  }
-  /* A ladder row stacks: the trait and its place, then the track, the abilities on the right of the track. */
-  .wiki-trait-board[data-look="ladder"] {
-    padding-inline: 12px;
-  }
-  .wiki-trait-board[data-look="ladder"] > li {
-    position: relative;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
-    padding: 10px 0;
-  }
-  .wiki-trait-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 10px;
-    min-height: 0;
-  }
-  .wiki-trait-row-track {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-inline: 7px 0;
-  }
-  .wiki-trait-board[data-look="ladder"] .wiki-trait-skills > button {
-    width: 26px;
-    height: 26px;
   }
 }

@@ -11,10 +11,8 @@ export interface PublicHeroTrait {
 export interface TraitIndexEntry {
   id: string
   code: string
-  /** 1 is the strongest; shared by heroes the ranking cannot tell apart; null until an editor gives a tier. */
+  /** The place in the editor's order, 1 the strongest; null until the hero is placed. */
   rank?: number | null
-  /** How strong the trait is in the hero's kit, from 1 to 5, as an editor gave it. */
-  tier?: number | null
 }
 
 export interface TraitStanding {
@@ -25,7 +23,6 @@ export interface TraitStanding {
   rank: number | null
   /** How many heroes share the trait, this one included. */
   of: number
-  tier: number | null
 }
 
 /**
@@ -50,7 +47,6 @@ export function traitStandings(
         detail: trait.detail ?? null,
         rank: own?.rank ?? null,
         of: Math.max(heroes.length, 1),
-        tier: own?.tier ?? null,
       },
     ]
   })
@@ -60,7 +56,7 @@ export function traitStandings(
   )
 }
 
-/** The heroes of a trait from the strongest, ranked ones before those still waiting for a tier, in the API's order. */
+/** The heroes of a trait from the strongest, placed ones before those still waiting for a place, in the API's order. */
 export function traitLadder<T extends TraitIndexEntry>(heroes: readonly T[]): T[] {
   const place = (entry: T) => entry.rank ?? Number.MAX_SAFE_INTEGER
   return [...heroes].sort((left, right) => place(left) - place(right))
