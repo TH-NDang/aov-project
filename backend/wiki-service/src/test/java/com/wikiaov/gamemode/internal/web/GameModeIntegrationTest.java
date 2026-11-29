@@ -97,7 +97,8 @@ class GameModeIntegrationTest {
     @BeforeEach
     void cleanUp() {
         jdbc.sql("TRUNCATE gamemode.lineup_like, gamemode.community_lineup, gamemode.auto_chess_revision, "
-                + "gamemode.map_guide_revision, gamemode.game_mode_revision, gamemode.game_mode").update();
+                + "gamemode.map_guide_revision, gamemode.game_mode_revision, gamemode.game_mode_slug, gamemode.game_mode")
+                .update();
         code = "co-lien-quan";
     }
 
@@ -326,7 +327,8 @@ class GameModeIntegrationTest {
 
     private String publishedMode(String guideKind) throws Exception {
         jdbc.sql("TRUNCATE gamemode.lineup_like, gamemode.community_lineup, gamemode.auto_chess_revision, "
-                + "gamemode.map_guide_revision, gamemode.game_mode_revision, gamemode.game_mode").update();
+                + "gamemode.map_guide_revision, gamemode.game_mode_revision, gamemode.game_mode_slug, gamemode.game_mode")
+                .update();
         JsonNode mode = createMode(code, "Cờ Liên quân");
         String id = mode.get("id").asText();
         String draft = mode.at("/revision/id").asText();

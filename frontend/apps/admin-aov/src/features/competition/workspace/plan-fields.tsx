@@ -10,7 +10,7 @@ import { CompetitionChoiceField } from "../competition-choice-field"
 import { bestOfOptions, stageNameOptions } from "../competition-field-options"
 import { FORMAT_NAMES, matchLabel } from "./model"
 import { NativeSelect } from "@/components/native-select"
-import { StageRulesFields } from "./stage-rules-fields"
+import { StagePlayRules, StageRulesFields } from "./stage-rules-fields"
 
 export function BestOfField({
   label,
@@ -141,6 +141,7 @@ export function StageFields({
   days,
   others,
   disabled,
+  scope = "plan",
   onChange,
 }: {
   stage: CompetitionStage
@@ -149,6 +150,8 @@ export function StageFields({
   days?: { first: string; last: string }
   others?: CompetitionStage[]
   disabled: boolean
+  /** A shared format keeps only the rules: no source and no game updates, which belong to each tournament. */
+  scope?: "plan" | "format"
   onChange: (value: CompetitionStage) => void
 }) {
   const league = stage.format === "ROUND_ROBIN"
@@ -233,25 +236,31 @@ export function StageFields({
           </div>
         </fieldset>
       )}
-      <fieldset className="space-y-3">
-        <legend className="type-label text-muted-foreground">Nguồn</legend>
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field
-            label="Nguồn điều lệ"
-            type="url"
-            value={stage.sourceUrl}
-            onChange={(event) => onChange({ ...stage, sourceUrl: event.target.value })}
+      {scope === "format" ? (
+        <StagePlayRules stage={stage} disabled={disabled} onChange={onChange} />
+      ) : (
+        <>
+          <fieldset className="space-y-3">
+            <legend className="type-label text-muted-foreground">Nguồn</legend>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field
+                label="Nguồn điều lệ"
+                type="url"
+                value={stage.sourceUrl}
+                onChange={(event) => onChange({ ...stage, sourceUrl: event.target.value })}
+              />
+            </div>
+          </fieldset>
+          <StageRulesFields
+            stage={stage}
+            region={region}
+            days={days}
+            others={others}
+            disabled={disabled}
+            onChange={onChange}
           />
-        </div>
-      </fieldset>
-      <StageRulesFields
-        stage={stage}
-        region={region}
-        days={days}
-        others={others}
-        disabled={disabled}
-        onChange={onChange}
-      />
+        </>
+      )}
     </div>
   )
 }

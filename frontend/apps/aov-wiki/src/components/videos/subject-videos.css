@@ -12,7 +12,8 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
+  border-bottom: 1px solid transparent;
+  background: var(--wiki-section-rule);
 }
 .wiki-videos .wiki-videos-heading :is(h2, h3) {
   font: var(--wiki-type-section);
@@ -21,7 +22,7 @@
   align-items: baseline;
   gap: 4px 10px;
   margin: 0;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 .wiki-videos-heading small {
   font: var(--wiki-type-meta);
@@ -58,7 +59,7 @@
   color: var(--aov-text);
 }
 .wiki-videos-filters button[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-accent-strong);
 }
@@ -108,7 +109,7 @@
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
-/* A place that frames the picture its own way sets the shape and the zoom on hover through these properties. */
+/* A place that frames the picture its own way sets its shape through these properties. */
 .wiki-video-thumb {
   position: relative;
   display: grid;
@@ -125,11 +126,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(var(--wiki-video-thumb-zoom, 1));
-  transition: transform 160ms ease;
-}
-.wiki-video-card > :is(button, a):hover .wiki-video-thumb img {
-  transform: scale(1.03);
 }
 .wiki-video-thumb-provider {
   font: var(--wiki-type-meta);
@@ -326,7 +322,7 @@
 .wiki-skin-videos :is(button, a):focus-visible,
 .wiki-video-theater :is(button, a, input):focus-visible,
 .wiki-hero-video-button:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 
@@ -377,7 +373,7 @@
 .wiki-skin-videos li > button[aria-pressed="true"],
 .wiki-video-theater-list li > button[aria-current="true"] {
   background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
 }
 /* Muted text is too faint on the tint of the chosen entry. */
 .wiki-skin-videos li > button[aria-pressed="true"] .wiki-video-meta,
@@ -412,7 +408,8 @@
   cursor: pointer;
 }
 .wiki-hero-video-button:hover {
-  background: var(--aov-raised);
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-accent-strong);
 }
 .wiki-hero-video-button svg {
   fill: currentColor;
@@ -586,6 +583,10 @@
   min-height: 40px;
   padding-block: 0 4px;
   border-bottom: 0;
+}
+/* The phone sheet closes by a tap above it or a drag down, like every other sheet, so it shows no close button. */
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-close {
+  display: none;
 }
 .wiki-video-theater.public-bottom-drawer .wiki-video-theater-stage {
   position: sticky;

@@ -3,6 +3,7 @@ package com.wikiaov.hero.internal.skills.persistence;
 import com.wikiaov.access.Actor;
 import com.wikiaov.hero.internal.domain.HeroContent.Effect;
 import com.wikiaov.hero.internal.domain.HeroContent.Skill;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
@@ -23,13 +24,16 @@ import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitSkillRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTraitTranslationRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillTranslationRow;
 import com.wikiaov.hero.internal.skills.persistence.entity.SkillsRevision;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -38,6 +42,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 public class HeroSkillSnapshots implements HeroSectionSnapshots {
+    private static final Pattern VARIANT_KEY = Pattern.compile("skill-(\\d+)-(\\d+)");
+    private static final Pattern CAPTURED_KEY = Pattern.compile("capture-skill-(\\d+)");
+
     private final SkillsRevisionRepository revisions;
     private final SkillIdentityRepository identities;
     private final SkillSnapshotRepository snapshots;
@@ -135,6 +142,87 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
                             .map(text -> new TraitTranslation(text.getLocale(), text.getDetail())).toList());
         }).toList())));
         return result;
+    }
+
+    /**
+     * A skill as the trait ladder reads it.
+     *
+     * @param cooldown the shortest level 1 cooldown its snapshot shows, in seconds
+     * @param slot     where it sits in the kit as the game numbers it, 0 the passive; {@code null} when unknown
+     */
+    public record KitSkill(
+            SkillKind kind,
+            BigDecimal cooldown,
+            Integer slot
+    ) {
+    }
+
+    /** The kind, cooldown and slot of every skill of many skill sets in two queries, by revision and skill key. */
+    public Map<UUID, Map<String, KitSkill>> kits(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<String, BigDecimal> cooldowns = new HashMap<>();
+        Map<String, Integer> slots = new HashMap<>();
+        effects.findSnapshotFacts(ids).forEach(row -> {
+            String key = row.getRevisionId() + "/" + row.getSkillKey();
+            if (row.getSeconds() != null) {
+                cooldowns.merge(key, new BigDecimal(row.getSeconds()), BigDecimal::min);
+            }
+            sourceSlot(row.getSlot()).ifPresent(slot -> slots.putIfAbsent(key, slot));
+        });
+
+        Map<UUID, Map<String, KitSkill>> result = new HashMap<>();
+        snapshots.findBySkillSetRevisionIdIn(ids, Sort.by("displayOrder")).forEach(row -> {
+            String key = row.getSkillSetRevisionId() + "/" + row.getSkillKey();
+            var slot = slots.containsKey(key) ? slots.get(key) : keySlot(row.getSkillKey());
+            result.computeIfAbsent(row.getSkillSetRevisionId(), id -> new HashMap<>()).put(row.getSkillKey(),
+                    new KitSkill(row.getKind(), cooldowns.get(key), slot));
+        });
+        return result;
+    }
+
+    /** The names of every skill of many skill sets in one language, or in the first language a skill has. */
+    public Map<UUID, Map<String, String>> names(Collection<UUID> ids, String locale) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<UUID, Map<String, String>> result = new HashMap<>();
+        for (var row : translations.findNames(ids)) {
+            var names = result.computeIfAbsent(UUID.fromString(row.getRevisionId()), id -> new HashMap<>());
+            if (locale.equals(row.getLocale())) {
+                names.put(row.getSkillKey(), row.getName());
+            } else {
+                names.putIfAbsent(row.getSkillKey(), row.getName());
+            }
+        }
+        return result;
+    }
+
+    /** The slot an imported source gave a skill, a whole number from 0; it wins over the slot in the skill key. */
+    private static Optional<Integer> sourceSlot(String value) {
+        if (value == null) {
+            return Optional.empty();
+        }
+        var number = new BigDecimal(value);
+        return number.signum() >= 0 && number.stripTrailingZeros().scale() <= 0
+                ? Optional.of(number.intValueExact())
+                : Optional.empty();
+    }
+
+    /** The slot a skill key names: "skill-2-1" is the second ability, a captured passive the passive. */
+    private static Integer keySlot(String skillKey) {
+        var variant = VARIANT_KEY.matcher(skillKey);
+        if (variant.matches()) {
+            return Integer.valueOf(variant.group(1));
+        }
+        if ("capture-passive".equals(skillKey)) {
+            return 0;
+        }
+        var captured = CAPTURED_KEY.matcher(skillKey);
+        return captured.matches() ? Integer.valueOf(captured.group(1)) : null;
     }
 
     @Override

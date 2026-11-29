@@ -70,7 +70,7 @@
 }
 /* The term a link opened: outlined and tinted like the ability chosen on a hero's page. */
 .wiki-term[aria-current="true"] {
-  outline: 1px solid color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent);
   outline-offset: -1px;
   background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface));
 }
@@ -79,28 +79,28 @@
   grid-area: art;
   color: var(--term-color, var(--aov-text-soft));
 }
+/* The name, the pencil that suggests an edit at its end, and the other names on the full width under both. */
 .wiki-term-head {
   display: grid;
   grid-area: head;
+  grid-template-columns: minmax(0, 1fr) auto;
   min-height: 40px;
   align-content: center;
+  column-gap: 8px;
 }
+/* The pencil's target reaches into the card's padding, so the name keeps its line and its width. */
+.wiki-term-edit {
+  display: flex;
+  align-self: center;
+  margin: -10px -10px -10px 0;
+}
+/* The name is plain text in the term's colour: the card is already on the page, so it leads nowhere. */
 .wiki-term h2 {
   font: var(--wiki-type-entry);
-}
-/* The name leads to the term's own address: its target is taller than its line without moving anything. */
-.wiki-term h2 a {
-  display: inline-block;
-  margin-block: -8px;
-  padding-block: 8px;
   color: var(--term-color, var(--aov-text));
-  text-decoration: none;
-}
-.wiki-term h2 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .wiki-term-aliases {
+  grid-column: 1 / -1;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
@@ -110,9 +110,10 @@
   min-width: 0;
   color: var(--aov-text-soft);
 }
-/* Where the items of today's shop that give the stat are listed. */
+/* Where the items of today's shop that give the stat are listed, on a line of its own under the explanation. */
 .wiki-term-items {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 6px;
   margin-top: 10px;
@@ -120,6 +121,10 @@
   color: var(--aov-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.wiki-term-items:hover {
+  color: var(--aov-accent-strong);
+  text-decoration-thickness: 2px;
 }
 .wiki-term-items::after {
   content: "→";
@@ -163,8 +168,9 @@
   /*
    * With a row to itself, the parts of a long explanation stand side by side: the rule, its example, its note. A part
    * is never narrower than an example table needs to keep each level on one line; what does not fit moves down.
+   * Running text is never laid out this way: each word run and each reference in it would become a column.
    */
-  .wiki-terms-list > li[data-wide] [data-slot="entity-rich-text"] {
+  .wiki-terms-list > li[data-wide][data-parts] [data-slot="entity-rich-text"] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     align-items: start;

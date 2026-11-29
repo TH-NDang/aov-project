@@ -22,9 +22,11 @@ const HOVER_OPEN_MS = 120
 const HOVER_CLOSE_MS = 220
 
 /**
- * Says which game version the page shows. Where other versions changed what the page lists, the value opens a menu of
- * them; `changedVariants` names those versions. With a mouse the menu opens as soon as the pointer rests on the value
- * and closes once it has left both the value and the menu; touch and the keyboard open it with a press.
+ * Says which game version the page shows. The whole line, label included, opens a menu of the versions that changed
+ * what the page lists (`changedVariants` names them) with the version shown and the whole season, so a press on any
+ * of its words always opens it, even where no other version changed the page. With a mouse the menu opens as soon as
+ * the pointer rests on the line and closes once it has left both the line and the menu; touch and the keyboard open it
+ * with a press.
  */
 export function WikiVersionPicker({
   changedVariants,
@@ -123,8 +125,8 @@ export function WikiVersionPicker({
       aria-label={text("Phiên bản dữ liệu", "Data version")}
       data-historical={historical || undefined}
     >
-      {label}
-      {seasons.length && changedVariants?.size ? (
+      {seasons.length ? null : label}
+      {seasons.length ? (
         <DropdownMenu
           modal={false}
           open={open}
@@ -141,6 +143,7 @@ export function WikiVersionPicker({
               if (open && byMouse(event)) event.preventDefault()
             }}
           >
+            {label}
             {value}
             <WikiIcon name="chevron" size={16} />
           </DropdownMenuTrigger>
@@ -151,12 +154,6 @@ export function WikiVersionPicker({
             {...hover}
             drawerTitle={text("Xem dữ liệu theo phiên bản", "Read the data of a version")}
           >
-            <p className="wiki-version-note">
-              {text(
-                "Chỉ liệt kê các phiên bản có thay đổi ở trang này.",
-                "Only versions that changed this page are listed.",
-              )}
-            </p>
             {seasons.map((season) => (
               <div key={season.id} className="wiki-version-season" role="group" aria-label={season.displayName}>
                 <div className="wiki-version-season-name" aria-hidden="true">
@@ -168,7 +165,7 @@ export function WikiVersionPicker({
                   .map((patch) => (
                     <DropdownMenuItem
                       key={patch.id}
-                      className="wiki-version-option"
+                      className="wiki-version-option wiki-version-option-patch"
                       onSelect={() =>
                         setScope(
                           patch.isCurrent

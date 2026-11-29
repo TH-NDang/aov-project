@@ -1,6 +1,8 @@
-import type { CSSProperties } from "react"
+import { Fragment, type CSSProperties } from "react"
+import { legName } from "@aov/community-contracts/stage-legs"
 import type { CompetitionView } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
+import type { LegStop } from "../../../lib/leg-stops"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import type { PlaceZone } from "../../../lib/place-zones"
 import {
@@ -45,6 +47,8 @@ type Race = {
   /** Whether the line of the first place is golden. */
   gold: boolean
   lit: string | null
+  /** The legs of a league, each after a dashed line. */
+  legs?: LegStop[]
 }
 
 const at = (step: number, last: number) => ({ "--at": step / last, "--step": 1 / last }) as CSSProperties
@@ -105,6 +109,21 @@ function Dots({ line, outcomes, last }: { line: RaceLine; outcomes: (boolean | n
   )
 }
 
+/** A dashed line where each leg of a league after the first begins; beside the table each leg is named on its side. */
+function LegLines({ legs, last, named }: { legs: LegStop[]; last: number; named: boolean }) {
+  const { text } = useStreamLocale()
+  return legs.map((stop, index) => (
+    <Fragment key={stop.leg}>
+      {index > 0 && <i className="tn-race-legline" style={at(stop.first - 0.5, last)} />}
+      {named && (
+        <b className="tn-race-legname" style={at(index > 0 ? stop.first - 0.5 : 0, last)}>
+          {legName(stop.leg, stop.count, text)}
+        </b>
+      )}
+    </Fragment>
+  ))
+}
+
 /** What lies behind the lines: where one way ends and the next begins, and the zones as bands where none is named. */
 function Ground({ scale, borders, bands = [] }: { scale: RaceScale; borders: number[]; bands?: PlaceZone[] }) {
   return (
@@ -132,6 +151,8 @@ function Lines({
   shoulder,
   outcomes,
   landing,
+  legs = [],
+  named = false,
 }: Pick<Race, "steps" | "shown"> & {
   lines: RaceLine[]
   scale: RaceScale
@@ -139,6 +160,9 @@ function Lines({
   outcomes: (boolean | null)[][]
   /** The width of the strip between the end of the lines and the rows. */
   landing: number
+  legs?: LegStop[]
+  /** Whether the legs are named under their lines. */
+  named?: boolean
 }) {
   const last = steps.length - 1
   const lit = lines.some(({ look }) => look === "lit") || undefined
@@ -155,6 +179,7 @@ function Lines({
             </g>
           ))}
         </svg>
+        {legs.length > 1 && <LegLines legs={legs} last={last} named={named} />}
         <span className="tn-race-now" style={at(shown, last)} />
         {lines.map((line) => (
           <Dots key={line.teamId} line={line} outcomes={outcomes} last={last} />
@@ -180,12 +205,12 @@ function Lines({
  * share, and nothing is drawn after the step shown but the guides. The table says all of it in words and figures, so
  * the drawing is hidden from screen readers.
  */
-export function StandingsRace({ view, steps, group, entries, zones, shown, gold, lit }: Race) {
+export function StandingsRace({ view, steps, group, entries, zones, shown, gold, lit, legs = [] }: Race) {
   const rows = group.tables[shown]!
   const beside = raceScale(rows.length, ROW, zones, ZONE)
   const above = raceScale(rows.length, PLACE)
   const outcomes = lit ? stepOutcomes(steps, entries, lit) : []
-  const drawn = { steps, shown, outcomes, shoulder: raceShoulder(group) }
+  const drawn = { steps, shown, outcomes, shoulder: raceShoulder(group), legs }
   return (
     <>
       <div className="tn-race" data-form="above" aria-hidden="true">
@@ -207,7 +232,13 @@ export function StandingsRace({ view, steps, group, entries, zones, shown, gold,
         <Axis steps={steps} shown={shown} />
         <Places scale={beside} count={rows.length} />
         <Ground scale={beside} borders={raceBorders(zones, beside).map((y) => y + LEAN)} />
-        <Lines {...drawn} lines={raceLines(group, shown, beside, { lit, gold })} scale={beside} landing={BESIDE} />
+        <Lines
+          {...drawn}
+          lines={raceLines(group, shown, beside, { lit, gold })}
+          scale={beside}
+          landing={BESIDE}
+          named
+        />
       </div>
     </>
   )

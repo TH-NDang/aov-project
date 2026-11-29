@@ -35,7 +35,7 @@ export type ReplyTarget = { id: string; name: string }
 export type SentComment = { id: string | null; at: number }
 
 /**
- * A member who wrote as themselves: the avatar of their profile card (`profileKey`, ADR-039) over the initials of their
+ * A member who wrote as themselves: the avatar of their profile card (`profileKey`, ADR-042) over the initials of their
  * name in its colour, which show while it loads, when it fails and when they have none. `url` gives the picture
  * directly, such as the reader's own; null draws the initials only.
  */

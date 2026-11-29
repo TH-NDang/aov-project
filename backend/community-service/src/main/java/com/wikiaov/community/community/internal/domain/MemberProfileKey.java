@@ -7,7 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 
 /**
- * The key of an account's profile card in wiki-service (ADR-039). An actor key is the token's issuer and subject on two
+ * The key of an account's profile card in wiki-service (ADR-042). An actor key is the token's issuer and subject on two
  * lines, which is what wiki-service hashes: SHA-256, its first 16 bytes made a version 8 UUID (RFC 9562). A member page
  * hands this key out, never the subject, and only while it is on show.
  */

@@ -11,7 +11,7 @@
   cursor: pointer;
 }
 .wiki-guide-members button[aria-current] .wiki-guide-portrait {
-  box-shadow: 0 0 0 2px var(--aov-accent);
+  box-shadow: 0 0 0 2px var(--wiki-edge);
 }
 .wiki-guide-actions {
   display: flex;
@@ -206,7 +206,7 @@
   display: inline-flex;
   flex: none;
   overflow: hidden;
-  border: 1px solid var(--aov-accent);
+  border: 1px solid var(--wiki-edge);
   border-radius: var(--aov-radius-pill);
   background: var(--aov-accent-soft);
 }
@@ -224,7 +224,7 @@
 }
 .wiki-guide-sort-rule button + button {
   padding: 0 10px;
-  border-left: 1px solid color-mix(in srgb, var(--aov-accent) 40%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
 }
 .wiki-guide-sort-rule button:focus-visible {
   outline-offset: -2px;

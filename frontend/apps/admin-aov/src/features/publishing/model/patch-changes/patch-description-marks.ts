@@ -1,19 +1,5 @@
-import { skillSlot, splitSkillRanks, type RankPart, type RankVariable } from "@aov/ui/lib/skill-rank-values"
+import { splitSkillRanks, type RankPart, type RankVariable } from "@aov/ui/lib/skill-rank-values"
 import type { Skill } from "@/lib/hero-types"
-
-/**
- * The skill a mechanic note is about. Notes name it the way the patch notes do (the passive, or skill N) or by its key;
- * the first form of that slot stands for it, so the note sits in the skill's card with its icon.
- */
-export function mechanicSkillKey(name: string, skills: Skill[] = []): string | undefined {
-  const key = name.trim()
-  if (skills.some((skill) => skill.skillKey === key)) return key
-  const slot = /^(?:nội tại|passive)$/iu.test(key) ? 0 : Number(/^(?:chiêu|skill)[\s_-]*(\d+)$/iu.exec(key)?.[1])
-  if (!Number.isInteger(slot)) return undefined
-  return skills
-    .filter((skill) => skillSlot(skill) === slot)
-    .sort((a, b) => a.displayOrder - b.displayOrder || a.skillKey.localeCompare(b.skillKey))[0]?.skillKey
-}
 
 const statWords: [RegExp, RankVariable][] = [
   [/^công vật lý cộng thêm/iu, "bonusPhysicalAttack"],

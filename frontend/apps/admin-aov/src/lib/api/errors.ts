@@ -104,6 +104,7 @@ const MESSAGES: Record<string, string> = {
   HERO_RANKING_VERSION_CONFLICT: "Người khác vừa sửa mục này. Tải lại trang rồi thử lại.",
   HERO_RANKING_REVIEW_OPEN: "Còn giá trị chờ duyệt, nên chưa xác nhận được cả bản chụp.",
   HERO_RANKING_INVALID: "Dữ liệu thống kê chưa hợp lệ.",
+  HERO_TRAIT_ORDER_CONFLICT: "Thứ tự của đặc điểm này vừa được lưu ở nơi khác. Tải lại trang rồi xếp tiếp.",
 }
 
 export function errorMessage(error: unknown): string {

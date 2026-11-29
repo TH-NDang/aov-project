@@ -7,12 +7,14 @@ import com.wikiaov.hero.HeroChangeEntry;
 import com.wikiaov.hero.HeroChangeQueries;
 import com.wikiaov.hero.internal.application.HeroErrorCode;
 import com.wikiaov.hero.internal.application.response.HeroAssessmentView;
+import com.wikiaov.hero.internal.application.response.HeroReasonView;
 import com.wikiaov.hero.internal.application.response.HeroRevisionView;
 import com.wikiaov.hero.internal.authoring.application.HeroValidation;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchChangeSetRepository.Member;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchHistory;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchAssessment;
+import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeReason;
 import com.wikiaov.hero.internal.domain.HeroChanges;
 import com.wikiaov.hero.internal.domain.HeroChanges.Change;
 import com.wikiaov.hero.internal.domain.HeroChanges.ChangeSource;
@@ -63,6 +65,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class HeroPatchChanges implements HeroChangeQueries {
+    private static final int REASON_LENGTH = 4000;
+
     private final PatchDataReviews dataReviews;
     private final HeroPatchHistory history;
     private final HeroStore store;
@@ -455,6 +459,73 @@ public class HeroPatchChanges implements HeroChangeQueries {
                 value.getVersion(), null, Map.of("changeSetId", changeSetId, "kind", input.kind().name())));
 
         return new HeroAssessmentView(value.getKind(), value.getVersion());
+    }
+
+    /** @param reason the reason in the path's locale; blank or {@code null} removes it */
+    @Schema(name = "com.wikiaov.hero.internal.application.service.HeroPatchChanges.ReasonInput")
+    public record ReasonInput(
+            String reason,
+            long expectedVersion
+    ) {
+    }
+
+    /**
+     * Sets, corrects or removes the developer's reason of a change set in one locale, as the official patch notes give
+     * it. Like the overall assessment, it is editorial text beside the recorded changes, so it stays open once
+     * {@code wiki.hero.change-edits} locks them.
+     */
+    @Transactional
+    @PreAuthorize("hasAuthority('patch:write')")
+    public HeroReasonView reason(UUID changeSetId, String locale, ReasonInput input) {
+        HeroValidation.locale(locale);
+        String text = reasonText(input);
+        UUID heroId = history.heroId(changeSetId).orElseThrow(HeroPatchChanges::changeSetNotFound);
+        store.lockHero(heroId);
+
+        var current = history.reason(changeSetId, locale);
+        long version = current.map(HeroPatchChangeReason::getVersion).orElse(0L);
+        if (version != input.expectedVersion()) {
+            throw new ApiException(HeroErrorCode.HERO_PATCH_CHANGE_CONFLICT, "The reason has changed.");
+        }
+        if (current.isEmpty() && text.isEmpty()) {
+            return new HeroReasonView(locale, null, 0);
+        }
+        if (current.isPresent() && text.equals(current.get().getReason())) {
+            return new HeroReasonView(locale, text, version);
+        }
+
+        var actor = actors.require();
+        if (text.isEmpty()) {
+            history.removeReason(current.get());
+            audit.record(new AuditEntry(actor, "HERO_PATCH_REASON_REMOVED", CatalogAggregates.HERO, heroId, null,
+                    version, 0L, null, Map.of("changeSetId", changeSetId, "locale", locale)));
+            return new HeroReasonView(locale, null, 0);
+        }
+        var at = clock.instant();
+        HeroPatchChangeReason value;
+        if (current.isPresent()) {
+            value = current.get();
+            value.rewrite(text, at, actor.issuer(), actor.subject());
+        } else {
+            value = HeroPatchChangeReason.write(changeSetId, locale, text, at, actor.issuer(), actor.subject());
+        }
+        value = history.saveReason(value);
+
+        audit.record(new AuditEntry(actor, "HERO_PATCH_REASON_SET", CatalogAggregates.HERO, heroId, null,
+                version, value.getVersion(), null, Map.of("changeSetId", changeSetId, "locale", locale)));
+        return new HeroReasonView(locale, text, value.getVersion());
+    }
+
+    /** The stripped reason of the input; empty when it removes the reason. */
+    private static String reasonText(ReasonInput input) {
+        if (input == null) {
+            throw HeroValidation.invalid("A reason and its expected version are required.");
+        }
+        String text = input.reason() == null ? "" : input.reason().strip();
+        if (text.length() > REASON_LENGTH) {
+            throw HeroValidation.invalid("The reason must have at most 4000 characters.");
+        }
+        return text;
     }
 
     /**

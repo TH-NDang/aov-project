@@ -2,6 +2,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { ChangeKindMark, ChangeTag } from "../../components/change-tag"
+import { WikiTip } from "../../components/wiki-tip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Link, useLocation, useNavigate, useParams } from "react-router"
 import { KIND_ORDER, patchChangeLabel, patchChangeTone } from "../../lib/change-kinds"
@@ -20,6 +21,7 @@ import { warehouseImage, type WarehouseKind } from "../../lib/warehouse-types"
 import { heroDetailQuery, type HeroDetail } from "../../lib/hero-api"
 import { activeSection } from "../../lib/hero-section-position"
 import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/change-list"
+import { ChangeReason } from "../../components/change-reason"
 import { ReleaseDate } from "./release-date"
 import { PatchFixes, type FixEntry } from "./patch-fixes"
 import { PatchSourceList } from "./patch-sources"
@@ -142,14 +144,17 @@ function useReadingPlace(ids: string[]) {
   return active
 }
 
+/** The mark of a kind of change beside a name, named by a tooltip under the pointer and for screen readers. */
 function KindMark({ kind, size }: { kind?: string | null; size: number }) {
   const { locale } = useWikiContext()
   if (!kind) return null
   return (
-    <span className="wiki-patch-kind">
-      <ChangeKindMark kind={kind} size={size} />
-      <span className="sr-only">{patchChangeLabel(kind, locale)}</span>
-    </span>
+    <WikiTip title={patchChangeLabel(kind, locale)}>
+      <span className="wiki-patch-kind">
+        <ChangeKindMark kind={kind} size={size} />
+        <span className="sr-only">{patchChangeLabel(kind, locale)}</span>
+      </span>
+    </WikiTip>
   )
 }
 
@@ -313,6 +318,7 @@ function HeroNotes({
       </header>
       <div className="wiki-patch-hero-body">
         {showSummary && entry.summary && <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>}
+        <ChangeReason reason={row.reason} />
         {count > 0 && (
           <ChangeDisclosure count={count} open={open} onToggle={onToggle} onLongChange={onLongChange}>
             <ChangeList
@@ -603,14 +609,8 @@ function PatchContent({ release }: { release: PatchRelease }) {
     <>
       {layout === "compact" ? (
         <header className="wiki-patch-compact-head">
-          <div className="wiki-patch-compact-links">
-            {/* The header already names the section, so the way back says where it leads. */}
-            <Link className="wiki-patch-back" to={href("/updates")}>
-              <WikiIcon name="chevronLeft" size={16} />
-              {text("Tất cả bản cập nhật", "All updates")}
-            </Link>
-            {sourceLink}
-          </div>
+          {/* The header holds the way back to the list; the page keeps the link to where the notes were published. */}
+          {sourceLink && <div className="wiki-patch-compact-links">{sourceLink}</div>}
           <h1 className="wiki-patch-title">{title}</h1>
           <p>{meta}</p>
           {sourceList}
@@ -619,7 +619,11 @@ function PatchContent({ release }: { release: PatchRelease }) {
         <>
           <CatalogHeading
             title={title}
-            back={{ to: href("/updates"), label: t("Ghi chú cập nhật", "Patch notes") }}
+            trail={[
+              { label: t("Trang chủ", "Home"), to: href("/") },
+              { label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") },
+              { label: title },
+            ]}
             lead={meta}
             action={sourceLink}
           />

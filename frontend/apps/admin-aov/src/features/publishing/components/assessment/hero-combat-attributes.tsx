@@ -25,7 +25,9 @@ const statArtwork: Partial<Record<string, GameplayIconName>> = {
   ARMOR: "shield",
   MAGIC_DEFENSE: "runeShield",
   MAX_RESOURCE: "mana",
+  MAX_ENERGY: "mana",
   MOVEMENT_SPEED: "boot",
+  ATTACK_RANGE_TYPE: "range",
   ARMOR_PIERCE: "pierce",
   MAGIC_PIERCE: "pierce",
   BONUS_ATTACK_SPEED: "bolt",
@@ -34,6 +36,9 @@ const statArtwork: Partial<Record<string, GameplayIconName>> = {
   PHYSICAL_LIFESTEAL: "vamp",
   MAGIC_LIFESTEAL: "vamp",
   COOLDOWN_REDUCTION: "cooldown",
+  TENACITY: "tenacity",
+  HP_REGEN: "heal",
+  RESOURCE_REGEN: "mana",
 }
 
 /** The game's own silhouette for a stat, so a stat looks the same here, in terms and on the Wiki. */

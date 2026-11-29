@@ -10,16 +10,17 @@ import { ChangeKindBadge } from "./hero-change-badges"
 import { cn } from "@aov/ui/lib/utils"
 import { AdminEntityText } from "../../../terminology/catalog"
 import { selectSkillTranslation } from "../../model/skills/hero-skills"
-import { markDescriptionChanges, mechanicSkillKey } from "../../model/patch-changes/patch-description-marks"
+import { markDescriptionChanges } from "../../model/patch-changes/patch-description-marks"
 import { SOURCE_LABELS, UNIT_LABELS, isHttpUrl, statLabel } from "../../model/patch-changes/patch-change-model"
 import { skillFieldLabel } from "@/features/publishing/model/skills/skill-field-labels"
 import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import { SkillChangeList } from "../skills/skill-change-list"
-import { compareSkillRanks, splitSkillRanks } from "@aov/ui/lib/skill-rank-values"
+import { compareSkillRanks, mechanicSkillKey, splitSkillRanks } from "@aov/ui/lib/skill-rank-values"
 import { SkillRankComparison, SkillRankPartsComparison } from "../skills/skill-rank-table"
 import { ROLES, type ChangeSource, type Content, type Role, type Skill } from "@/lib/hero-types"
 import { publishingKeys } from "@/lib/api/publishing-api"
 import { Input } from "@aov/ui/components/input"
+import type { HeroChangeReasonValue } from "../assessment/hero-change-reason"
 
 export interface RecordedChange {
   id: string
@@ -42,6 +43,8 @@ export interface RecordedChangeSet {
   introducesHero?: boolean
   summary?: string
   actualLocale?: string
+  /** The developer's reason from the official notes; left out when they give none. */
+  reason?: HeroChangeReasonValue | null
   changes: RecordedChange[]
 }
 

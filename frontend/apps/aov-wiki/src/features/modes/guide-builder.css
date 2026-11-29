@@ -98,7 +98,7 @@
   color: var(--aov-muted);
 }
 .wiki-guide-field:focus-visible {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   outline: 0;
 }
 /* Free cells invite a unit; with a unit picked up, or a cell chosen for the next one, they light up. */
@@ -131,7 +131,7 @@
   opacity: 0;
 }
 .wiki-guide-board-empty[data-target] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
 }
 .wiki-guide-board-empty[data-target] span {
@@ -237,7 +237,7 @@
   cursor: pointer;
 }
 .wiki-guide-builder-slot-empty:is(:hover, :focus-visible) {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   color: var(--aov-text);
 }
 .wiki-guide-builder-slot-plus {
@@ -251,7 +251,7 @@
   color: var(--aov-accent-strong);
 }
 .wiki-guide-builder-slot[data-extra] {
-  border-color: color-mix(in srgb, var(--aov-accent) 55%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 55%, transparent);
 }
 .wiki-guide-builder-extra {
   display: flex;
@@ -283,7 +283,7 @@
   cursor: pointer;
 }
 .wiki-guide-builder-emblems .wiki-guide-trait-tag:hover {
-  border-color: var(--aov-danger);
+  border-color: var(--wiki-edge);
 }
 .wiki-guide-builder-paste {
   display: flex;
@@ -326,7 +326,7 @@
   color: var(--aov-text);
 }
 .wiki-guide-builder-pool-unit[aria-pressed="true"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
   color: var(--aov-text);
 }

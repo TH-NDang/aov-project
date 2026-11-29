@@ -1,4 +1,5 @@
 import { UnsavedBar } from "@/components/unsaved-bar"
+import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import {
   BookOpenText,
   Link2,
@@ -654,6 +655,17 @@ export function TerminologyPage() {
                           />{" "}
                           Hiện biểu tượng
                         </label>
+                        {entity.kind === "term" && (
+                          <label className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2">
+                            <input
+                              type="checkbox"
+                              className="size-4 accent-primary"
+                              checked={entity.inGlossary !== false}
+                              onChange={(e) => update({ ...entity, inGlossary: e.target.checked ? undefined : false })}
+                            />{" "}
+                            Hiện ở trang Thuật ngữ của Wiki
+                          </label>
+                        )}
                       </div>
                       <div className="space-y-2 rounded-lg bg-muted/30 p-3">
                         <label className="flex items-center gap-2 text-sm">
@@ -693,6 +705,11 @@ export function TerminologyPage() {
                         </label>
                       ))}
                     </details>
+                    {/* A term has its address once it is saved; the address changes at once, without saving. */}
+                    {entity.kind === "term" &&
+                      catalog.settings.data?.settings.entities.some(
+                        (saved) => saved.kind === "term" && saved.id === entity.id,
+                      ) && <PublicSlugsPanel kind="term" id={entity.id} className="bg-muted/10" />}
                     <Button
                       variant="ghost"
                       size="sm"

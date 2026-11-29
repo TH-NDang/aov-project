@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   compareSkillRanks,
+  mechanicSkillKey,
   rankPartLabel,
   rankSummary,
   rankValues,
@@ -9,10 +10,7 @@ import {
   skillSourceTable,
   splitSkillRanks,
 } from "@aov/ui/lib/skill-rank-values"
-import {
-  markDescriptionChanges,
-  mechanicSkillKey,
-} from "../src/features/publishing/model/patch-changes/patch-description-marks"
+import { markDescriptionChanges } from "../src/features/publishing/model/patch-changes/patch-description-marks"
 import { buildSkillComparison } from "../src/features/publishing/model/skills/hero-skill-comparison"
 import type { Skill } from "@/lib/hero-types"
 import type { HeroComparison } from "@/lib/api/publishing-api"

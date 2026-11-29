@@ -39,6 +39,70 @@ const blankLine = (): StagePatch => ({
   note: "",
 })
 
+/** How a stage's series are played: the draft and side rules and anything else the rules say. */
+export function StagePlayRules({
+  stage,
+  disabled,
+  onChange,
+}: {
+  stage: CompetitionStage
+  disabled: boolean
+  onChange: (value: CompetitionStage) => void
+}) {
+  return (
+    <fieldset className="space-y-3">
+      <legend className="type-label text-muted-foreground">Luật thi đấu</legend>
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="grid gap-2">
+          <span className="type-label">Cấm chọn</span>
+          <NativeSelect
+            className="w-full"
+            disabled={disabled}
+            value={stage.draftRule ?? ""}
+            onChange={(event) => onChange({ ...stage, draftRule: (event.target.value || null) as DraftRule | null })}
+          >
+            <option value="">Chưa ghi</option>
+            {DRAFT_RULES.map((rule) => (
+              <option key={rule} value={rule}>
+                {DRAFT_RULE_NAMES[rule]}
+              </option>
+            ))}
+          </NativeSelect>
+          {stage.draftRule && <span className="type-meta">{DRAFT_RULE_HINTS[stage.draftRule]}</span>}
+        </label>
+        <label className="grid gap-2">
+          <span className="type-label">Chọn bên</span>
+          <NativeSelect
+            className="w-full"
+            disabled={disabled}
+            value={stage.sideSelection ?? ""}
+            onChange={(event) =>
+              onChange({ ...stage, sideSelection: (event.target.value || null) as SideSelection | null })
+            }
+          >
+            <option value="">Chưa ghi</option>
+            {SIDE_SELECTIONS.map((rule) => (
+              <option key={rule} value={rule}>
+                {SIDE_SELECTION_NAMES[rule]}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+      </div>
+      <label className="grid gap-2">
+        <span className="type-label">Luật khác</span>
+        <Textarea
+          rows={2}
+          maxLength={2000}
+          disabled={disabled}
+          value={stage.rulesNote ?? ""}
+          onChange={(event) => onChange({ ...stage, rulesNote: event.target.value })}
+        />
+      </label>
+    </fieldset>
+  )
+}
+
 /** The rules a stage is played under and the game updates it was played on, linked to the Wiki where it can be. */
 export function StageRulesFields({
   stage,
@@ -81,56 +145,7 @@ export function StageRulesFields({
 
   return (
     <>
-      <fieldset className="space-y-3">
-        <legend className="type-label text-muted-foreground">Luật thi đấu</legend>
-        <div className="grid gap-4 md:grid-cols-2">
-          <label className="grid gap-2">
-            <span className="type-label">Cấm chọn</span>
-            <NativeSelect
-              className="w-full"
-              disabled={disabled}
-              value={stage.draftRule ?? ""}
-              onChange={(event) => onChange({ ...stage, draftRule: (event.target.value || null) as DraftRule | null })}
-            >
-              <option value="">Chưa ghi</option>
-              {DRAFT_RULES.map((rule) => (
-                <option key={rule} value={rule}>
-                  {DRAFT_RULE_NAMES[rule]}
-                </option>
-              ))}
-            </NativeSelect>
-            {stage.draftRule && <span className="type-meta">{DRAFT_RULE_HINTS[stage.draftRule]}</span>}
-          </label>
-          <label className="grid gap-2">
-            <span className="type-label">Chọn bên</span>
-            <NativeSelect
-              className="w-full"
-              disabled={disabled}
-              value={stage.sideSelection ?? ""}
-              onChange={(event) =>
-                onChange({ ...stage, sideSelection: (event.target.value || null) as SideSelection | null })
-              }
-            >
-              <option value="">Chưa ghi</option>
-              {SIDE_SELECTIONS.map((rule) => (
-                <option key={rule} value={rule}>
-                  {SIDE_SELECTION_NAMES[rule]}
-                </option>
-              ))}
-            </NativeSelect>
-          </label>
-        </div>
-        <label className="grid gap-2">
-          <span className="type-label">Luật khác</span>
-          <Textarea
-            rows={2}
-            maxLength={2000}
-            disabled={disabled}
-            value={stage.rulesNote ?? ""}
-            onChange={(event) => onChange({ ...stage, rulesNote: event.target.value })}
-          />
-        </label>
-      </fieldset>
+      <StagePlayRules stage={stage} disabled={disabled} onChange={onChange} />
       <fieldset className="space-y-3">
         <legend className="type-label text-muted-foreground">Phiên bản</legend>
         {wikiPatches.isError && (

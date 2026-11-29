@@ -26,14 +26,14 @@
   padding-left: 10px;
   animation: wiki-hero-wall-drift 140s linear infinite;
 }
-/* A strip: the portrait cut tall, with a thin gold edge and a shadow that parts it from the next. */
+/* A strip: the portrait cut tall, with a thin grey edge and a shadow that parts it from the next. */
 .wiki-hero-wall-strip {
   flex: none;
   width: calc(var(--strip) * var(--scene-scale, 1));
   height: calc(100% + 24px - var(--drop) * var(--scene-scale, 1));
   margin-top: calc(var(--drop) * var(--scene-scale, 1));
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 28%, transparent);
   border-radius: 6px;
   background: var(--aov-raised);
   box-shadow: 0 10px 24px -12px var(--aov-wiki-bar);

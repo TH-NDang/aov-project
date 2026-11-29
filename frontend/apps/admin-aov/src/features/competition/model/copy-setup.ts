@@ -81,7 +81,10 @@ export function planWithCopy(
     next.currency = source.currency
     next.venues = source.venues.map((venue) => ({ ...venue, stageCode: parts.has("stages") ? venue.stageCode : "" }))
   }
-  if (parts.has("stages")) next.stages = copiedStages(source.stages, plan.sourceUrl)
+  if (parts.has("stages")) {
+    next.stages = copiedStages(source.stages, plan.sourceUrl)
+    next.formatTemplate = source.formatTemplate ?? null
+  }
   if (parts.has("entrants")) {
     const entered = new Set(plan.entrants.map((entry) => entry.teamId))
     next.entrants = [

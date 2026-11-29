@@ -9,11 +9,12 @@ import {
 import owlMark from "../assets/stream-owl.svg"
 import { PublicAppOptionBody, PublicAppWordmark } from "@aov/ui/components/public-app-brand"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 import { useStreamLocale } from "./stream-locale"
 import "./stream-app-switcher.css"
 
 export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
-  const { text } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const mobile = usePageLayout() === "compact"
   const wikiLogoUrl = new URL("images/mole-logo-v4.png", `${wikiUrl.replace(/\/$/, "")}/`).href
 
@@ -55,7 +56,7 @@ export function StreamAppSwitcher({ wikiUrl }: { wikiUrl: string }) {
           {text("Chọn ứng dụng", "Choose application")}
         </DropdownMenuTitle>
         <DropdownMenuItem asChild className="public-app-option" data-product="wiki">
-          <a href={wikiUrl}>
+          <a href={wikiPageUrl(wikiUrl, "/", languageTag)}>
             <PublicAppOptionBody
               product="Wiki"
               image={wikiLogoUrl}

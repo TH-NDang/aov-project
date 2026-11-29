@@ -23,16 +23,19 @@ import { heroStatTerm } from "@aov/ui/lib/hero-stat-terms"
 import { HeroRatings } from "./hero-ratings"
 import { useHeroVideos, useVideoParam, VideoGallery } from "../../../components/videos/subject-videos"
 import { SkillIcon } from "../../../components/hero-skill-icon"
-import { wikiReferencesQuery } from "../../../lib/wiki-references"
+import { useWikiReferences } from "../../../lib/use-wiki-references"
 import { heroStatRulesQuery, type HeroDetail, type PublicSkill } from "../../../lib/hero-api"
 import "./hero-handbook.css"
 import { HeroSkins } from "./hero-skins"
 import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
+import { SkillTraitTags } from "./skill-trait-tags"
+import { useTraitStandings } from "./use-trait-standings"
 import { HeroSectionNav } from "./hero-section-nav"
 import { HeroRelated } from "./hero-related"
 import { skillLabel } from "./skill-slot-label"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { WikiTip } from "../../../components/wiki-tip"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
 import { SkillSummary, hasSkillSummary } from "./skill-summary"
 import { SkillFormSwitch, SkillStateToggle, SkillVariantDots } from "@aov/ui/components/skill-kit"
@@ -93,7 +96,7 @@ function useHandbook(hero: HeroDetail) {
       },
       { replace: true, preventScrollReset: true },
     )
-  const references = useQuery(wikiReferencesQuery(scope))
+  const references = useWikiReferences(scope)
   const settings = references.data
   const index = useMemo(
     () =>
@@ -140,6 +143,8 @@ function useHandbook(hero: HeroDetail) {
     const shared = statRules.data?.find((rule) => rule.statKey === key)
     const stat = own?.baseValue != null ? own : shared?.baseValue != null ? shared : undefined
     if (!stat) return []
+    // A damage stat at nothing says nothing about the hero, so the hero with no ability power shows none.
+    if ((key === "ATTACK_DAMAGE" || key === "ABILITY_POWER") && Number(stat.baseValue) === 0) return []
     const term = heroStatTerm(key)
     return [
       {
@@ -188,6 +193,7 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
   const state = chosenState.skillKey === active?.skillKey ? chosenState.index : null
   const stateIcons = active?.stateIcons ?? []
   const cooldownRange = active ? skillCooldownRange(active) : null
+  const standings = useTraitStandings(hero)
   const formName = (skill: PublicSkill) =>
     localizedFormName(
       skillFormName(skill, (n) => text(`Biến thể ${n}`, `Form ${n}`)),
@@ -221,7 +227,11 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
                 <strong>{skill.name || text("Chưa rõ tên", "Unnamed ability")}</strong>
                 <SkillVariantDots count={entry.skills.length} active={entry.skills.indexOf(skill)} />
               </span>
-              {changed && <i className="wiki-skill-changed" aria-hidden="true" />}
+              {changed && (
+                <WikiTip title={text("Đổi ở bản đang xem", "Changed in this version")}>
+                  <i className="wiki-skill-changed" aria-hidden="true" />
+                </WikiTip>
+              )}
             </button>
           )
         })}
@@ -287,6 +297,7 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
             source?.energyCost?.display && localizedSkillCost(source.energyCost.display, locale),
           ].map((value, i) => (typeof value === "string" && value.trim() ? <span key={i}>{rich(value)}</span> : null))}
         </div>
+        <SkillTraitTags heroId={hero.id} skill={active} kit={skills} standings={standings} />
         <SkillStateToggle
           states={stateIcons.map((icon) => localizedStateName(icon.label, locale))}
           value={state}

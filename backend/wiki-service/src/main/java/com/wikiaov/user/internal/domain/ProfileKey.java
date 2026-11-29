@@ -7,9 +7,9 @@ import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 
 /**
- * The public key of a profile card (ADR-039): the SHA-256 of the account's issuer, a line feed and its subject, whose
+ * The public key of a profile card (ADR-042): the SHA-256 of the account's issuer, a line feed and its subject, whose
  * first 16 bytes become a version 8 UUID (RFC 9562). community-service derives the same key from its actor key, so a
- * member page can name a card without either service sharing the account's subject. Migration V093 computes the same
+ * member page can name a card without either service sharing the account's subject. Migration V097 computes the same
  * value for profiles saved before it.
  */
 public final class ProfileKey {

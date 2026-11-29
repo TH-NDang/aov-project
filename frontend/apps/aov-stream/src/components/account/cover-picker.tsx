@@ -17,7 +17,7 @@ type SkinCatalog = { page: PageSlice<SkinEntry> }
 export type CoverChoice = { assetId: string; url: string }
 
 /**
- * The Wiki's skin art to choose a cover from (ADR-039), in a sheet on a phone and a panel on a computer: a search by
+ * The Wiki's skin art to choose a cover from (ADR-042), in a sheet on a phone and a panel on a computer: a search by
  * skin or hero name, then the pictures in two columns, more as the reader scrolls. Choosing one closes the sheet; the
  * profile form saves it with the rest.
  */

@@ -156,6 +156,8 @@ export type EntityReference = {
   qualifiedSkillAliases?: string[]
   display?: { color?: string; underline?: boolean; showIcon?: boolean }
   destinations?: { admin?: string; wiki?: string; stream?: string }
+  /** False for a term the Wiki's glossary leaves out, such as a word kept only for post translation. */
+  inGlossary?: boolean
   /** The teams a player or person was with: naming one of them in a paragraph tells their name from a common word. */
   teamIds?: string[]
   heroId?: string
@@ -351,6 +353,7 @@ export function validateRichTextSettings(value: unknown): RichTextSettings {
     const translations = readTranslations(entity.translations)
     const result: EntityReference = { id, kind, translations }
     if (entity.autoMatch !== undefined) result.autoMatch = boolean(entity.autoMatch)
+    if (entity.inGlossary != null) result.inGlossary = boolean(entity.inGlossary)
     if (entity.icon != null) {
       // A chosen silhouette is stored by name; anything else must be a picture's address.
       const glyph = typeof entity.icon === "string" && /^glyph:[a-zA-Z]{1,32}$/.test(entity.icon)

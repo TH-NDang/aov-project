@@ -12,6 +12,7 @@ import {
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { useWikiAddress } from "../../context/wiki-address"
 import { signIn, useWikiSession } from "../../lib/wiki-auth"
 import {
   BOARD_SLOTS,
@@ -472,9 +473,10 @@ function PriorityBlessings({ codes, index }: { codes: string[]; index: GuideInde
 function LineupCopyMenu({ builder }: { builder: string }) {
   const text = useWikiText()
   const navigate = useNavigate()
+  const { address } = useWikiAddress()
   const [copied, setCopied] = useState(false)
   const copy = async () => {
-    await navigator.clipboard?.writeText(new URL(builder, window.location.origin).toString())
+    await navigator.clipboard?.writeText(new URL(address(builder), window.location.origin).toString())
     setCopied(true)
     window.setTimeout(() => setCopied(false), 2000)
   }

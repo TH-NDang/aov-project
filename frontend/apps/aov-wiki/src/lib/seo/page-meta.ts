@@ -20,9 +20,18 @@ export interface PageMeta {
   /** The name shown on a preview card, which adds the site name by itself. */
   heading: string
   description: string
-  /** The root path of the canonical URL: never a query string, because locale and scope only change the view. */
+  /**
+   * The internal path of the page (ADR-039), never with a query string, because scope only changes the view. Its
+   * address in the page's language is the canonical URL: `localizedPageMeta` puts that address here.
+   */
   path: string
   locale: string
+  /** The language of the page's own text when it is known; text shown in a fallback language keeps a page unindexed. */
+  contentLocale?: string
+  /** The home page of the site, which describes the site itself in its structured data. */
+  home?: boolean
+  /** The same page in each language that is indexed, for hreflang; only static pages know them all. */
+  alternates?: readonly { locale: string; path: string }[]
   type?: "website" | "article"
   image?: PageImage
   noindex?: boolean
@@ -59,6 +68,8 @@ export interface HeroMetaSource {
   form?: { key: string; label: string; isDefault: boolean } | null
   /** Whether a build is published for the hero; only then do the title and description promise one. */
   hasBuild?: boolean
+  /** The language the hero's profile was found in (`actualLocale`). */
+  contentLocale?: string
 }
 
 export interface TranslationLike {
@@ -76,6 +87,8 @@ export interface WarehouseEntryLike {
 
 export interface PatchLike {
   code: string
+  /** The language the patch's title was found in; patch notes without a title of their own are Vietnamese. */
+  actualLocale?: string | null
   title?: string | null
   summary?: string | null
   description?: string | null
@@ -114,6 +127,12 @@ export const DEFAULT_IMAGE: PageImage = {
   type: "image/jpeg",
   alt: `${SITE_NAME} — Sổ tay Liên Quân Mobile`,
 }
+
+/** The wide card in the page's language. */
+const defaultImage = (locale: string): PageImage => ({
+  ...DEFAULT_IMAGE,
+  alt: pick(locale, DEFAULT_IMAGE.alt!, `${SITE_NAME} — Arena of Valor handbook`),
+})
 
 /** The square mark, for structured data that asks for a logo. */
 export const LOGO_IMAGE = "/images/mole-logo-v4.png"
@@ -235,7 +254,7 @@ export function sectionMeta(key: SectionKey, locale: string): PageMeta {
     description: pick(locale, ...section.description),
     path: section.path,
     locale,
-    image: DEFAULT_IMAGE,
+    image: defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb(key, locale)),
   }
 }
@@ -252,7 +271,8 @@ export function homeMeta(locale: string): PageMeta {
     ),
     path: "/",
     locale,
-    image: DEFAULT_IMAGE,
+    home: true,
+    image: defaultImage(locale),
   }
 }
 
@@ -268,7 +288,7 @@ export function contactMeta(locale: string): PageMeta {
     ),
     path: "/contact",
     locale,
-    image: DEFAULT_IMAGE,
+    image: defaultImage(locale),
     breadcrumbs: crumbs(locale, { name: heading, path: "/contact" }),
   }
 }
@@ -288,7 +308,7 @@ export function notFoundMeta(locale: string, path: string, section?: SectionKey)
     ),
     path,
     locale,
-    image: DEFAULT_IMAGE,
+    image: defaultImage(locale),
     noindex: true,
   }
 }
@@ -354,8 +374,9 @@ export function heroMeta(hero: HeroMetaSource, locale: string): PageMeta {
     description: clampDescription(`${identity} ${details}`),
     path,
     locale,
+    contentLocale: hero.contentLocale,
     type: "article",
-    image: pageImage(hero.media?.SPLASH ?? hero.media?.PORTRAIT ?? hero.media?.HEAD, hero.name) ?? DEFAULT_IMAGE,
+    image: pageImage(hero.media?.SPLASH ?? hero.media?.PORTRAIT ?? hero.media?.HEAD, hero.name) ?? defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("heroes", locale), { name: named, path }),
   }
 }
@@ -378,13 +399,17 @@ export function warehouseEntryMeta(tab: WarehouseTab, entry: WarehouseEntryLike,
     ),
     path,
     locale,
+    contentLocale: text?.locale,
     type: "article",
-    image: pageImage(icon, name) ?? DEFAULT_IMAGE,
+    image: pageImage(icon, name) ?? defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb(tab, locale), { name, path }),
   }
 }
 
-export function termMeta(term: { id: string; name: string; description?: string | null }, locale: string): PageMeta {
+export function termMeta(
+  term: { id: string; name: string; description?: string | null; locale?: string },
+  locale: string,
+): PageMeta {
   const section = pick(locale, ...SECTIONS.terms.name)
   const heading = `${term.name} — ${section}`
   const details = plainText(term.description)
@@ -403,8 +428,9 @@ export function termMeta(term: { id: string; name: string; description?: string 
     ),
     path,
     locale,
+    contentLocale: term.locale,
     type: "article",
-    image: DEFAULT_IMAGE,
+    image: defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("terms", locale), { name: term.name, path }),
   }
 }
@@ -439,7 +465,7 @@ export function modeMeta(mode: ModeMetaSource, locale: string): PageMeta {
     type: "article",
     image: mode.art
       ? { url: mode.art.url, width: mode.art.width, height: mode.art.height, alt: mode.name }
-      : DEFAULT_IMAGE,
+      : defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("modes", locale), { name: mode.name, path }),
   }
 }
@@ -467,7 +493,7 @@ export function mapMeta(map: MapMetaSource, locale: string): PageMeta {
     ),
     path,
     locale,
-    image: DEFAULT_IMAGE,
+    image: defaultImage(locale),
     breadcrumbs: crumbs(
       locale,
       sectionCrumb("modes", locale),
@@ -494,8 +520,9 @@ export function patchMeta(patch: PatchLike, locale: string): PageMeta {
     ),
     path,
     locale,
+    contentLocale: patch.actualLocale ?? "vi-VN",
     type: "article",
-    image: DEFAULT_IMAGE,
+    image: defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb("updates", locale), { name: heading, path }),
     published: patch.effectiveAt,
   }

@@ -36,11 +36,11 @@
   color: var(--aov-text);
 }
 .wiki-hero-form:focus-visible {
-  outline: 2px solid var(--aov-accent);
+  outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
 .wiki-hero-form[aria-current="page"] {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-surface));
   color: var(--aov-text);
   font-weight: 600;

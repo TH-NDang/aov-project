@@ -1,0 +1,36 @@
+/*
+ * The tooltip card of a mark or a picture: the sidebar's tooltip look, a dark panel with a grey edge and a soft
+ * shadow, the name in bold and a muted line under it. It fades in after the shared tooltip's short wait.
+ */
+.wiki-tip[data-slot="tooltip-content"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--aov-wiki-text);
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 45%));
+}
+/* The shared tooltip's arrow sits in a span of its own; the card needs none. */
+.wiki-tip[data-slot="tooltip-content"] > span:has(> svg) {
+  display: none;
+}
+.wiki-tip-card {
+  display: grid;
+  max-width: 280px;
+  gap: 2px;
+  border: 1px solid var(--aov-wiki-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 7px 12px 8px;
+  background: var(--aov-wiki-panel);
+}
+.wiki-tip-card > strong {
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-wiki-text);
+}
+.wiki-tip-line {
+  font: var(--wiki-type-meta);
+  color: var(--aov-wiki-text-soft);
+}

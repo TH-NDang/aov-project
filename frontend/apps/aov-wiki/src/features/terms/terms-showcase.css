@@ -1,7 +1,7 @@
 /*
- * The glossary's scene: a sky of the terms' glyphs around the title, each on a round seal tinted with its colour. Near
- * seals are large and sharp, far ones small, dim and soft, so the sky has depth; every seal drifts up and down on its
- * own beat.
+ * The glossary's scene: a sky of the terms' glyphs around the title, each on a round seal tinted with its colour inside a
+ * grey edge. Near seals are large and sharp, far ones small, dim and soft, so the sky has depth; every seal drifts up and
+ * down on its own beat.
  */
 .wiki-terms-sky {
   position: absolute;
@@ -16,14 +16,14 @@
   width: var(--seal);
   height: var(--seal);
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--term-color) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 35%,
     color-mix(in srgb, var(--term-color) 26%, var(--aov-raised)),
     var(--aov-raised) 72%
   );
-  box-shadow: 0 8px 18px -10px var(--term-color);
+  box-shadow: 0 8px 18px -10px var(--aov-wiki-bar);
   color: var(--term-color);
   translate: -50% -50%;
   animation:
@@ -33,7 +33,6 @@
 }
 .wiki-terms-seal[data-depth="near"] {
   --seal: calc(60px * var(--scene-scale, 1));
-  box-shadow: 0 0 26px -6px var(--term-color);
 }
 .wiki-terms-seal[data-depth="far"] {
   --seal: calc(30px * var(--scene-scale, 1));

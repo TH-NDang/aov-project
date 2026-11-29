@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
-/** Profiles use their avatar and, since ADR-039, a skin art as the cover of their card. */
+/** Profiles use their avatar and, since ADR-042, a skin art as the cover of their card. */
 @Component
 class UserMediaUsage implements MediaUsageProvider {
     private final ProfileRepository profiles;

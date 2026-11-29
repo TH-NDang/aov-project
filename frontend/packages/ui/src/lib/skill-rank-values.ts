@@ -22,6 +22,24 @@ export function skillSlot(skill: RankSkill): number | null {
   return captured ? Number(captured[1]) : null
 }
 
+/**
+ * The skill a mechanic note is about. Notes name it the way the patch notes do (the passive, or skill N) or by its key;
+ * the first form of that slot stands for it, so the note sits with the skill, its name and its icon.
+ */
+export function mechanicSkillKey<T extends RankSkill & { displayOrder: number }>(
+  name: string | null | undefined,
+  skills: readonly T[] = [],
+): string | undefined {
+  const key = (name ?? "").trim()
+  if (!key) return undefined
+  if (skills.some((skill) => skill.skillKey === key)) return key
+  const slot = /^(?:nội tại|passive)$/iu.test(key) ? 0 : Number(/^(?:chiêu|skill)[\s_-]*(\d+)$/iu.exec(key)?.[1])
+  if (!Number.isInteger(slot)) return undefined
+  return [...skills]
+    .filter((skill) => skillSlot(skill) === slot)
+    .sort((a, b) => a.displayOrder - b.displayOrder || a.skillKey.localeCompare(b.skillKey))[0]?.skillKey
+}
+
 type RecordValue = Record<string, unknown>
 const record = (value: unknown): RecordValue | null =>
   value !== null && typeof value === "object" && !Array.isArray(value) ? (value as RecordValue) : null

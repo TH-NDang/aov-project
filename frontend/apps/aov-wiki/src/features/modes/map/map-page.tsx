@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -135,7 +135,11 @@ function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const lanesTab = tab === "lanes"
   const tempoTab = tab === "tempo"
   const chosenLane = chosen?.kind === "lane" ? chosen.lane : lanesTab ? (content.lanes[0] ?? null) : null
-  const drawn = markers(content, tab === "map" ? shown : lanesTab ? STRUCTURES : ALL)
+  // Kept between renders, so the ticking match clock does not make the board place its names again.
+  const drawn = useMemo(
+    () => markers(content, tab === "map" ? shown : tab === "lanes" ? STRUCTURES : ALL),
+    [content, tab, shown],
+  )
   const calloutRefs = new Set(
     (chosenMoment?.callouts ?? []).flatMap((callout) =>
       callout.objectCode ? [callout.objectCode, refOf(callout.objectCode, callout.spotKey)] : [],
@@ -263,20 +267,22 @@ function MapScreen({ code, map }: { code: string; map: PublicMap }) {
             {board}
           </div>
           <GameFrame as="section" className="wiki-map-panel" aria-label={text("Chi tiết", "Details")}>
-            {tempoTab ? (
-              tempoPanel
-            ) : lanesTab ? (
-              lanePanel
-            ) : details ? (
-              <>
-                <button type="button" className="wiki-map-back" onClick={() => update({ at: null })}>
-                  ‹ {text("Danh sách", "All places")}
-                </button>
-                {details}
-              </>
-            ) : (
-              <MapIndex content={content} images={images} shown={shown} onPick={pick} />
-            )}
+            <div className="wiki-map-panel-body">
+              {tempoTab ? (
+                tempoPanel
+              ) : lanesTab ? (
+                lanePanel
+              ) : details ? (
+                <>
+                  <button type="button" className="wiki-map-back" onClick={() => update({ at: null })}>
+                    ‹ {text("Danh sách", "All places")}
+                  </button>
+                  {details}
+                </>
+              ) : (
+                <MapIndex content={content} images={images} shown={shown} onPick={pick} />
+              )}
+            </div>
           </GameFrame>
         </div>
       </div>

@@ -93,7 +93,7 @@ public final class PageViews {
      * writer's member page: null when the post speaks for the page or the writer
      * hides their page, and {@code authorRegion} the country that page shows. {@code likes} counts every reaction, {@code reactions} counts them by kind, and
      * {@code reaction} is the reader's own, null for anonymous lists. {@code authorProfileKey} names the writer's profile
-     * card in wiki-service (ADR-039), null exactly when {@code authorId} is.
+     * card in wiki-service (ADR-042), null exactly when {@code authorId} is.
      */
     public record Post(
             UUID id,
@@ -196,7 +196,7 @@ public final class PageViews {
      * comments are on show, how many reactions they got, how many members and pages it follows and how many members
      * follow it. {@code followed} says whether the reader follows the member, null when nobody is signed in.
      * {@code profileKey} names the account's profile card in wiki-service, with its introduction, avatar and cover
-     * (ADR-039).
+     * (ADR-042).
      */
     public record PublicMember(
             UUID id,

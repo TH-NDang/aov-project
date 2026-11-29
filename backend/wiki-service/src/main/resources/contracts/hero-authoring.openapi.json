@@ -1631,6 +1631,101 @@
           }
         }
       }
+    },
+    "/api/wiki/v1/admin/heroes/{heroId}/slugs": {
+      "get": {
+        "operationId": "heroSlugs",
+        "description": "Slug công khai của tướng theo từng ngôn ngữ Wiki: slug hiện tại (không có thì Wiki dùng mã) và các slug cũ vẫn dẫn về tướng, cũ nhất trước. Dạng tướng không có slug riêng. Quyền catalog:read.",
+        "parameters": [
+          {
+            "name": "heroId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Slug công khai của tướng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroSlugs"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không có tướng"
+          }
+        }
+      }
+    },
+    "/api/wiki/v1/admin/heroes/{heroId}/slugs/{locale}": {
+      "put": {
+        "operationId": "setHeroSlug",
+        "description": "Đặt slug hiện tại của tướng cho một ngôn ngữ Wiki, có hiệu lực ngay. Slug hiện tại thành slug cũ và vẫn dẫn về tướng; slug cũ của chính tướng được dùng lại; gửi lại slug hiện tại không đổi gì. Quyền hero:publish.",
+        "parameters": [
+          {
+            "name": "heroId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vi-VN",
+                "en-US"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHeroSlug"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Slug công khai của tướng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroSlugs"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "HERO_SLUG_INVALID: slug không phải chữ thường và số nối bằng một gạch ngang, dài quá 120 ký tự hoặc giống UUID (context.violation)"
+          },
+          "404": {
+            "description": "Không có tướng"
+          },
+          "409": {
+            "description": "HERO_SLUG_TAKEN: tướng khác đang giữ slug này trong ngôn ngữ đó, kể cả slug cũ, hoặc có mã hay mã cũ trùng slug (context.takenBy)"
+          },
+          "422": {
+            "description": "Dạng tướng, tướng chưa xuất bản hoặc ngôn ngữ không có slug (HERO_INVALID_CONTENT)"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4488,6 +4583,75 @@
             "type": "string",
             "maxLength": 4000,
             "nullable": true
+          }
+        }
+      },
+      "HeroSlugs": {
+        "type": "object",
+        "description": "Slug công khai của một tướng, một dòng cho mỗi ngôn ngữ Wiki theo thứ tự vi-VN, en-US.",
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeroSlugLocale"
+            }
+          }
+        }
+      },
+      "HeroSlugLocale": {
+        "type": "object",
+        "required": [
+          "locale",
+          "current",
+          "retired"
+        ],
+        "properties": {
+          "locale": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string",
+            "nullable": true,
+            "description": "Slug hiện tại; null khi ngôn ngữ chưa có slug và Wiki dùng mã."
+          },
+          "retired": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeroSlugRetired"
+            }
+          }
+        }
+      },
+      "HeroSlugRetired": {
+        "type": "object",
+        "required": [
+          "slug",
+          "retiredAt"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "retiredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SetHeroSlug": {
+        "type": "object",
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           }
         }
       }

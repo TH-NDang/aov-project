@@ -7,11 +7,12 @@ import { confirmDiscard } from "@/components/confirm-dialog"
 import { NativeSelect } from "@/components/native-select"
 import { Segmented } from "@/components/segmented"
 import { seriesLabel } from "@/features/esports/model/series-label"
+import { legSummaries, pickedLeg } from "../model/round-boxes"
 import { filterCounts, matchFilterOf, matchPasses, type MatchFacts, type MatchFilter } from "../model/schedule-model"
 import { QuickResults } from "../schedule/quick-results"
 import { QuickTimes } from "../schedule/quick-times"
 import { LinkBracket, ScheduleSetup } from "../schedule/schedule-setup"
-import { NeedFilter, TeamFilter } from "../schedule/schedule-toolbar"
+import { LegFilter, NeedFilter, TeamFilter } from "../schedule/schedule-toolbar"
 import { BracketMatches, LeagueMatches } from "../schedule/stage-matches"
 import { CheckMark } from "./content-check"
 import { MatchPeople } from "./match-people"
@@ -83,11 +84,17 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
       description: "Các tỷ số và link vừa nhập chưa được ghi.",
     }))
   const open = async (code: string) => {
-    if (await leaving()) ws.keep({ stage: code, key: undefined, match: undefined, view: undefined })
+    if (await leaving()) ws.keep({ stage: code, key: undefined, match: undefined, view: undefined, leg: undefined })
   }
+  const league = isLeagueStage(stage)
   const own = facts.filter((row) => row.match.stageCode === stage.code)
+  // A league played twice is read one leg at a time when asked; entering results and arranging times follow it.
+  const legs = league ? legSummaries(stage, plan.matches, plan.timezone, ws.resolved) : []
+  const leg = pickedLeg(legs, focus.leg)
   const withTeam = own.filter(
-    ({ match, row }) => !teamId || [row?.teamAId ?? match.a.teamId, row?.teamBId ?? match.b.teamId].includes(teamId),
+    ({ match, row }) =>
+      (!leg || leg.keys.has(match.key)) &&
+      (!teamId || [row?.teamAId ?? match.a.teamId, row?.teamBId ?? match.b.teamId].includes(teamId)),
   )
   const shown = withTeam.filter((row) => matchPasses(row, filter))
   const matches = own.map((row) => row.match)
@@ -102,7 +109,6 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
   const bare = !matches.length
   const showSetup = ws.canEdit && (setup || bare)
   const waiting = own.filter((row) => matchPasses(row, "NOT_OPEN")).length
-  const league = isLeagueStage(stage)
   const loose = !league && matches.length > 2 && !layoutBracket(matches).linked
   const focusMode = focus.open === "result" ? "result" : undefined
   const props = {
@@ -177,6 +183,16 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
   const teamFilter = (
     <TeamFilter ws={ws} teamIds={teamIds} teamId={teamId} onTeam={(id) => ws.keep({ team: id || undefined })} />
   )
+  const legFilter = legs.length > 0 && (
+    <LegFilter
+      legs={legs}
+      leg={leg}
+      full={compact}
+      onLeg={(next) =>
+        void leaving().then((ok) => ok && ws.keep({ stage: stage.code, leg: next ? String(next) : undefined }))
+      }
+    />
+  )
   const needFilter = (
     <NeedFilter
       filter={filter}
@@ -216,13 +232,17 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
               {setupButton}
             </div>
           )}
+          {legFilter}
           {matches.length > 0 && needFilter}
         </div>
       ) : (
         <>
-          {/* The stage and the way of working on the first line, what is listed and the setup on the second. */}
+          {/* The stage, its leg and the way of working on the first line, what is listed and the setup on the second. */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {stageTabs}
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              {stageTabs}
+              {legFilter}
+            </div>
             {working && <Segmented label="Cách làm việc với lịch" value={mode} options={MODES} onChange={setMode} />}
           </div>
           <div className="flex flex-wrap items-center gap-2">

@@ -9,7 +9,8 @@ import { ChangeDisclosure, ChangeList } from "../../../components/change-list"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { PatchName } from "../../../components/hero-patch-name"
 import { BackToChanges, CHANGE_TONES, usePatchOpener, type HeroVersion } from "./hero-version-changes"
-import { ChangeTag } from "../../../components/change-tag"
+import { ChangeKindMark, ChangeTag } from "../../../components/change-tag"
+import { ChangeReason } from "../../../components/change-reason"
 import { patchReleasesQuery } from "../../../lib/updates-api"
 import { patchSourceLinks, preferredPatchSource } from "../../../lib/patch-sources"
 
@@ -80,13 +81,29 @@ export function HeroVersionChanges({
             aria-expanded={unfolded}
             onClick={() => setUnfolded(!unfolded)}
           >
+            <span className="wiki-version-changes-mark">
+              <ChangeKindMark kind={overall ?? "UPDATED"} size={28} />
+            </span>
             <h2>{title}</h2>
             <ChangeTag kind={overall} />
             <WikiIcon name="chevron" size={16} />
           </button>
         ) : (
           <>
-            <h2>{title}</h2>
+            <span className="wiki-version-changes-mark">
+              <ChangeKindMark kind={overall ?? "UPDATED"} size={36} />
+            </span>
+            <div className="wiki-version-changes-titles">
+              <h2>{title}</h2>
+              {previous && (
+                <p className="wiki-version-compared">
+                  {text("So với ", "Compared with ")}
+                  <button type="button" onClick={() => openPatch(previous)}>
+                    <PatchName patch={previous} />
+                  </button>
+                </p>
+              )}
+            </div>
             <span className="wiki-version-changes-kind">
               <ChangeTag kind={overall} />
             </span>
@@ -95,7 +112,8 @@ export function HeroVersionChanges({
       </div>
       {open && (
         <>
-          {previous && (
+          {/* On a phone the head is one line that opens the band, so the comparison waits inside it. */}
+          {compact && previous && (
             <p className="wiki-version-compared">
               {text("So với ", "Compared with ")}
               <button type="button" onClick={() => openPatch(previous)}>
@@ -111,6 +129,9 @@ export function HeroVersionChanges({
                 </p>
               ),
           )}
+          {notes.map((row, index) => (
+            <ChangeReason reason={row.reason} key={row.id ?? index} />
+          ))}
           {changes.length > 0 && (
             <ChangeDisclosure count={changes.length} open={expanded} onToggle={() => setExpanded(!expanded)}>
               <ChangeList

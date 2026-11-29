@@ -4,6 +4,7 @@ import { ScrollableTabsList } from "@/components/scrollable-tabs-list"
 import { WarehousePatchChanges } from "../../../warehouse/components/history/warehouse-patch-changes"
 import { WarehouseOrderPicker } from "../../../warehouse/components/secondary/warehouse-order-picker"
 import { HeroOverallAssessment, InlineAssessment } from "../assessment/hero-overall-assessment"
+import { HeroChangeReason } from "../assessment/hero-change-reason"
 import { Fragment, createContext, useContext, useMemo, useState } from "react"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table"
@@ -397,6 +398,13 @@ function HeroPatchChangesTable({
             ) : (
               <>
                 {detail && <HeroOverallAssessment key={`${detail.id}-${detail.assessmentVersion}`} change={detail} />}
+                {detail && (
+                  <HeroChangeReason
+                    key={`${detail.id}-${detail.reason?.locale}-${detail.reason?.version ?? 0}`}
+                    change={detail}
+                    locale={locale}
+                  />
+                )}
                 {detail && (
                   <ChangeLines
                     changes={detail.changes}

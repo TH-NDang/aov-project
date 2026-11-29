@@ -301,6 +301,11 @@ export function ReferenceCatalogTable({
                               Chọn bằng @
                             </span>
                           )}
+                          {termsOnly && entity.inGlossary === false && (
+                            <span className="ml-1 inline-flex rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
+                              Chỉ dùng khi dịch
+                            </span>
+                          )}
                         </span>
                         <span className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/70 transition-colors group-hover:bg-muted group-hover:text-foreground">
                           <ChevronRight aria-hidden className="size-3.5" />

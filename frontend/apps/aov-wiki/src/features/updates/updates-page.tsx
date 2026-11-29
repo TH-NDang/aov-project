@@ -4,15 +4,16 @@ import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
+import { useKeptRows } from "../../lib/use-scroll-memory"
 import { patchChangeLabel } from "../../lib/change-kinds"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
+import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, wikiText, type WikiPatch, useWikiText } from "../../context/wiki-context"
 import { changeSetKind } from "../../lib/wiki-change-format"
 import { heroCatalogQuery } from "../../lib/hero-api"
-import { patchChangesQuery, patchReleasesQuery, type PatchRelease } from "../../lib/updates-api"
-import { ReleaseDate } from "./release-date"
+import { patchChangesQuery, patchReleasesQuery, releaseDateValue, type PatchRelease } from "../../lib/updates-api"
+import { patchDayLabel } from "../../lib/patch-day-label"
 import { UpdatesShowcase, type HeroFace, type HeroRow } from "./updates-showcase"
 import "./updates.css"
 
@@ -22,9 +23,20 @@ const KIND_ORDER = ["RELEASE", "ADDED", "REWORK", "BUFF", "NERF", "ADJUSTMENT", 
 /** How many portraits a row shows before it counts the rest: what fits beside the text, or across a small phone. */
 const FACES = { wide: 8, compact: 6 }
 
+/** How many hero names a kind's tooltip lists before it counts the rest. */
+const TIP_NAMES = 6
+
 /** How many patches come into view at a time; each one reads its own summary. */
 const BATCH = 12
 
+const kindRank = (kind: string) => KIND_ORDER.indexOf(kind) + 1 || 99
+
+/**
+ * One patch of the list, read at a glance: its day large with the year under it; its name with "Current" when it is in
+ * force; the patch's own one-line summary of what it brought; how many heroes it changed with a mark and a number for
+ * each kind of change; and the faces of those heroes, ordered by kind, each with its kind's mark on the corner. Resting
+ * the pointer on a kind's mark names the kind and its heroes; on a face, the hero and what changed.
+ */
 function PatchRow({
   release,
   variant,
@@ -38,6 +50,11 @@ function PatchRow({
   const { locale, href } = scope
   const text = useWikiText()
   const faceCount = FACES[usePageLayout()]
+  // The day as the market set it, written as the home page writes it (dd/mm), the year under it.
+  const zone = scope.regions.find((market) => market.code === scope.region)?.timeZone ?? "Asia/Ho_Chi_Minh"
+  const released = releaseDateValue(variant?.regionalDate, release.effectiveAt)
+  const day = released ? patchDayLabel(released, zone) : null
+  const year = released ? patchDayLabel(released, zone, "year") : null
   // The same notes the patch page reads, so opening the patch afterwards needs no second request.
   const changes = useQuery(patchChangesQuery(scope, release, "HERO"))
   const rows: HeroRow[] = changes.data ?? []
@@ -46,12 +63,27 @@ function PatchRow({
     const kind = changeSetKind(row) ?? "UPDATED"
     kinds.set(kind, (kinds.get(kind) ?? 0) + 1)
   }
-  const ordered = [...kinds].sort(
-    ([a], [b]) => (KIND_ORDER.indexOf(a) + 1 || 99) - (KIND_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b),
+  const ordered = [...kinds].sort(([a], [b]) => kindRank(a) - kindRank(b) || a.localeCompare(b))
+  // The faces follow the same order as the counts, so each kind's heroes stand together.
+  const heroes = rows
+    .map((row) => ({
+      kind: changeSetKind(row) ?? "UPDATED",
+      hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
+    }))
+    .sort((a, b) => kindRank(a.kind) - kindRank(b.kind))
+  const pictured = heroes.filter((entry): entry is { kind: string; hero: HeroFace & { image: string } } =>
+    Boolean(entry.hero?.image),
   )
-  const heroes = rows.map((row) => faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""))
-  const pictured = heroes.filter((hero): hero is HeroFace & { image: string } => !!hero?.image)
-  const names = heroes.flatMap((hero) => (hero ? [hero.name] : []))
+  const names = heroes.flatMap(({ hero }) => (hero ? [hero.name] : []))
+  const tally = ordered.map(([kind, count]) => `${count} ${patchChangeLabel(kind, locale)}`).join(", ")
+  // A kind's tooltip names its heroes, the first few and how many more.
+  const kindNames = (kind: string) => {
+    const of = heroes.flatMap((entry) => (entry.kind === kind && entry.hero ? [entry.hero.name] : []))
+    const shown = of.slice(0, TIP_NAMES).join(", ")
+    return of.length > TIP_NAMES
+      ? `${shown} ${text(`và ${of.length - TIP_NAMES} tướng khác`, `and ${of.length - TIP_NAMES} more`)}`
+      : shown
+  }
 
   return (
     <li>
@@ -60,41 +92,65 @@ function PatchRow({
         className="wiki-updates-row"
         data-current={variant?.isCurrent || undefined}
       >
-        <ReleaseDate
-          className="wiki-updates-date"
-          regionalDate={variant?.regionalDate}
-          effectiveAt={release.effectiveAt}
-          fallback={<time className="wiki-updates-date">{release.code}</time>}
-        />
+        <span className="wiki-updates-when">
+          {day ? (
+            <>
+              <span className="wiki-updates-day">{day}</span>
+              <span className="wiki-updates-year">{year}</span>
+            </>
+          ) : (
+            <span className="wiki-updates-day">{release.code}</span>
+          )}
+        </span>
         <span className="wiki-updates-copy">
           <span className="wiki-updates-title">
             <strong>{release.title || release.code}</strong>
             {variant?.isCurrent && <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>}
           </span>
-          <span className="wiki-updates-summary" aria-busy={changes.isPending || undefined}>
-            {changes.isError ? (
-              text("Chưa tải được tóm tắt thay đổi.", "The summary of changes could not be loaded.")
-            ) : changes.isSuccess && !rows.length ? (
-              text("Chưa ghi nhận thay đổi về tướng.", "No hero changes are recorded.")
-            ) : rows.length ? (
-              <>
-                <b>{text(`${rows.length} tướng`, rows.length === 1 ? "1 hero" : `${rows.length} heroes`)}</b>
-                {ordered.map(([kind, count]) => (
-                  <span className="wiki-updates-kind" data-kind={kind} key={kind}>
+          {release.summary && <span className="wiki-updates-brief">{release.summary}</span>}
+          {changes.isError ? (
+            <span className="wiki-updates-summary">
+              {text("Chưa tải được tóm tắt thay đổi.", "The summary of changes could not be loaded.")}
+            </span>
+          ) : rows.length ? (
+            <span
+              className="wiki-updates-summary"
+              aria-label={`${text(`${rows.length} tướng`, rows.length === 1 ? "1 hero" : `${rows.length} heroes`)}: ${tally}`}
+            >
+              <b aria-hidden="true">
+                {text(`${rows.length} tướng`, rows.length === 1 ? "1 hero" : `${rows.length} heroes`)}
+              </b>
+              {ordered.map(([kind, count]) => (
+                <WikiTip
+                  key={kind}
+                  title={
+                    <>
+                      <ChangeKindMark kind={kind} size={16} />
+                      {patchChangeLabel(kind, locale)} ·{" "}
+                      {text(`${count} tướng`, count === 1 ? "1 hero" : `${count} heroes`)}
+                    </>
+                  }
+                  line={kindNames(kind)}
+                >
+                  <span className="wiki-updates-kind" data-kind={kind} aria-hidden="true">
                     <ChangeKindMark kind={kind} size={18} />
-                    <span>{patchChangeLabel(kind, locale)}</span>
                     <b>{count}</b>
                   </span>
-                ))}
-              </>
-            ) : null}
-          </span>
-        </span>
-        <span className="wiki-updates-faces">
-          {pictured.slice(0, faceCount).map((hero, index) => (
-            <span className="wiki-updates-face" key={index}>
-              <WikiImage frameWidth={32} src={hero.image} alt="" />
+                </WikiTip>
+              ))}
             </span>
+          ) : null}
+        </span>
+        <span className="wiki-updates-faces" aria-busy={changes.isPending || undefined}>
+          {pictured.slice(0, faceCount).map(({ kind, hero }, index) => (
+            <WikiTip key={index} title={hero.name} line={patchChangeLabel(kind, locale)}>
+              <span className="wiki-updates-face">
+                <WikiImage frameWidth={32} src={hero.image} alt="" />
+                <span className="wiki-updates-face-pip">
+                  <ChangeKindMark kind={kind} size={14} />
+                </span>
+              </span>
+            </WikiTip>
           ))}
           {rows.length > faceCount && pictured.length >= faceCount && (
             <span className="wiki-updates-more" aria-hidden="true">
@@ -141,7 +197,7 @@ export function UpdatesPage() {
       b.sequence - a.sequence
     )
   })
-  const revealed = useRevealedRows(ordered, `${scope.region}:${scope.locale}`, BATCH)
+  const revealed = useKeptRows(ordered, `${scope.region}:${scope.locale}`, BATCH)
   const groups = new Map<string, PatchRelease[]>()
   for (const release of revealed.rows) {
     const season = variants.get(release.variantId)?.seasonId ?? ""

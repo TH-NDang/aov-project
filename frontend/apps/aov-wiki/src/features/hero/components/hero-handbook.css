@@ -24,11 +24,11 @@
 .wiki-handbook-profile h2 {
   font: var(--wiki-type-section);
   margin: 0 0 12px;
-  color: var(--aov-accent);
+  color: var(--aov-text);
 }
 
 /*
- * The head of a section of the hero page: the gold title with an optional count, at most one link on the right and a
+ * The head of a section of the hero page: the plain title with an optional count, at most one link on the right and a
  * thin rule under it. What follows sits straight on the page; only what can be pressed is a card.
  */
 .wiki-hero-section-head {
@@ -37,7 +37,8 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--aov-accent) 24%, transparent);
+  border-bottom: 1px solid transparent;
+  background: var(--wiki-section-rule);
 }
 .wiki-handbook .wiki-hero-section-head h2 {
   display: flex;
@@ -211,6 +212,10 @@
 .wiki-hero-stage-info .wiki-hero-video-button {
   color: var(--aov-accent);
 }
+.wiki-hero-stage-info .wiki-hero-video-button:hover {
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-accent-strong);
+}
 .wiki-hero-stage-info > .wiki-handbook-profile {
   max-width: 680px;
   margin-top: 20px;
@@ -276,9 +281,14 @@
 .wiki-handbook-profile details[open] summary {
   margin-bottom: 10px;
 }
+/*
+ * The abilities as one row of equal choices, whatever the width, so none drops to a line of its own (owner, 29/11/2026).
+ * A hero with five or more stands each choice upright, the picture over its slot, as on a phone.
+ */
 .wiki-skill-options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 8px;
   padding: 0;
 }
@@ -298,12 +308,20 @@
   overflow-wrap: anywhere;
   transition:
     border-color 160ms,
-    background 160ms,
-    box-shadow 200ms ease-out,
-    transform 200ms ease-out;
+    background 160ms;
+}
+.wiki-skill-options:has(> button:nth-child(5)) button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.wiki-skill-options:has(> button:nth-child(5)) [data-slot="skill-variant-dots"] {
+  justify-content: center;
 }
 .wiki-skill-options button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface));
 }
 @media (hover: hover) {
@@ -422,13 +440,15 @@
 .wiki-fact-icon {
   flex: none;
 }
-/* The game's advice on playing the hero: a small gold label over the text, held by a thin gold rule. */
+/* The game's advice on playing the hero: a small gold label over the text, held by a thin grey rule. */
+/* The game's advice: a soft panel a step lighter than the page, without a line on its side, the label in gold. */
 .wiki-hero-tip {
   display: grid;
   justify-items: start;
   gap: 4px;
-  padding-left: 12px;
-  border-left: 2px solid color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  border-radius: var(--aov-radius-control);
+  padding: 10px 14px 12px;
+  background: color-mix(in srgb, var(--aov-text) 5%, transparent);
 }
 .wiki-hero-tip-label {
   font: var(--wiki-type-meta);
@@ -533,9 +553,6 @@ button.wiki-handbook-action svg:first-child {
 .wiki-handbook-compact .wiki-handbook-profile details,
 .wiki-handbook-compact .wiki-handbook-profile summary {
   color: inherit;
-}
-.wiki-handbook-compact .wiki-skill-options {
-  grid-template-columns: repeat(auto-fit, minmax(min(66px, 100%), 1fr));
 }
 .wiki-handbook-compact .wiki-skill-options button {
   flex-direction: column;
@@ -711,16 +728,18 @@ button.wiki-handbook-action svg:first-child {
 }
 
 /*
- * What the chosen version changed for the hero: one surface, marked on its side with the tone of the change. The
- * list inside parts abilities with thin rules; nothing in it is a card of its own.
+ * What the chosen version changed for the hero: one surface with a faint grey edge all round, no line on its side
+ * (owner, 29/11/2026). Its head is led by the mark of the change in a disc of its colour, the title with the version it
+ * is compared with under it, and the change's word on the right; the links close it on a thin rule. The list inside
+ * parts abilities with thin rules; nothing in it is a card of its own.
  */
 .wiki-version-changes {
   --change-tone: var(--aov-info);
   min-width: 0;
   border-radius: var(--aov-radius-card);
-  padding: 16px 20px 16px 23px;
+  padding: 18px 20px 14px;
   background: var(--aov-surface);
-  box-shadow: inset 3px 0 0 var(--change-tone);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-text) 7%, transparent);
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
 .wiki-version-changes[data-tone="up"] {
@@ -745,9 +764,18 @@ section.wiki-version-changes {
 }
 .wiki-version-changes-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
+  align-items: center;
+  gap: 12px;
+}
+.wiki-version-changes-mark {
+  display: grid;
+  flex: none;
+}
+.wiki-version-changes-titles {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
 }
 .wiki-handbook .wiki-version-changes-head h2 {
   margin: 0;
@@ -799,6 +827,8 @@ section.wiki-version-changes {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 6px;
 }
 .wiki-version-links :is(a, button) {
   display: inline-flex;
@@ -814,7 +844,11 @@ section.wiki-version-changes {
 }
 @media (max-width: 899.98px) {
   .wiki-version-changes {
-    padding-inline: 19px 16px;
+    padding: 8px 16px;
+  }
+  /* Open on a phone, the band keeps a little room under its links. */
+  .wiki-version-changes:has(.wiki-version-links) {
+    padding-bottom: 12px;
   }
   .wiki-version-links :is(a, button) {
     min-height: 36px;

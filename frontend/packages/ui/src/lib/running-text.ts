@@ -13,6 +13,7 @@ import {
   type NamedRecord,
   type WikiMode,
 } from "./running-text-names"
+import type { WikiSlugLookup } from "./wiki-routes"
 
 /** Everything a text people write can name, ready to be found in one. */
 export type RunningTextReferences = {
@@ -29,6 +30,7 @@ export function runningTextReferences({
   locale,
   streamUrl,
   wikiUrl,
+  wikiLookup,
 }: {
   names: NamedRecord[]
   catalog: EntityReference[]
@@ -36,12 +38,17 @@ export function runningTextReferences({
   locale: string
   streamUrl: string
   wikiUrl: string
+  /** The Wiki's slug index, so links name entries by their slug in the reader's language. */
+  wikiLookup?: WikiSlugLookup
 }): RunningTextReferences {
-  const entities = [...communityReferences(names), ...wikiReferences(catalog, modes, { wikiUrl, locale })]
+  const entities = [
+    ...communityReferences(names),
+    ...wikiReferences(catalog, modes, { wikiUrl, locale, lookup: wikiLookup }),
+  ]
   return {
     entities,
     index: createEntityIndex(entities, locale, DATA_LOCALE, { scope: "all" }),
-    resolveAddress: addressResolver(entities, streamUrl),
+    resolveAddress: addressResolver(entities, streamUrl, { url: wikiUrl, lookup: wikiLookup }),
   }
 }
 

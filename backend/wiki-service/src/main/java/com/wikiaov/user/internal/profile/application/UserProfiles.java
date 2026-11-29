@@ -116,7 +116,7 @@ public class UserProfiles {
     static final int CARDS_LIMIT = 60;
 
     /**
-     * The public cards of the given keys (ADR-039). Anyone may read them; a key names a card only where community-service
+     * The public cards of the given keys (ADR-042). Anyone may read them; a key names a card only where community-service
      * showed it, on a member page that is not hidden.
      */
     @Transactional(readOnly = true)

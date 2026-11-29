@@ -11,7 +11,7 @@ export interface UserProfile {
   autoTranslate?: boolean
   avatarAssetId: string | null
   avatarUrl: string | null
-  /** A skin art chosen as the cover of the profile card (ADR-039); missing from older services. */
+  /** A skin art chosen as the cover of the profile card (ADR-042); missing from older services. */
   coverAssetId?: string | null
   /** Its public URL, null when none is chosen or the picture was retired. */
   coverUrl?: string | null
@@ -31,7 +31,7 @@ export type ProfileRequest = Omit<ProfileDraft, "coverAssetId"> & {
   cover?: { assetId: string | null }
 }
 /**
- * The public card of a profile (ADR-039), as Stream draws it on member pages and beside what members write. The avatar
+ * The public card of a profile (ADR-042), as Stream draws it on member pages and beside what members write. The avatar
  * URL is signed for 15 minutes.
  */
 export interface ProfileCard {

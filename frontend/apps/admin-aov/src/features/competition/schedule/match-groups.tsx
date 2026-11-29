@@ -4,6 +4,7 @@ import type { PlannedMatch } from "@aov/community-contracts"
 import { ChevronDown, ChevronRight, Pencil, PlayCircle, Swords } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@aov/ui/components/drawer"
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { dayKeyInZone, formatCalendarDate, formatInZone } from "@aov/ui/lib/time-zone"
@@ -96,8 +97,9 @@ const shortDay = (value: number, timeZone: string) =>
   formatInZone(value, timeZone, { day: "2-digit", month: "2-digit" })
 
 /**
- * One match over the list on a phone: its teams and score on top, then everything the wide screen shows under the row.
- * It closes when dragged down or tapped outside, and the list stays where it was.
+ * One match over the list: its teams and score on top, then everything the wide screen shows under a row of the list.
+ * On a phone it rises from the bottom and closes when dragged down; a wide screen opens it at the side, so the boxes it
+ * was picked from stay in sight. Either closes when tapped outside, and the list stays where it was.
  */
 export function MatchSheet({
   ws,
@@ -110,50 +112,73 @@ export function MatchSheet({
   mode?: MatchPanelMode
   onClose: () => void
 }) {
-  const row = ws.resolved.get(match.key)
-  const scored = hasScore(row)
+  const compact = usePageLayout() === "compact"
+  const body = (
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <MatchSheetHead ws={ws} match={match} />
+      <MatchDetail ws={ws} match={match} mode={mode} sheet />
+    </div>
+  )
+  if (!compact)
+    return (
+      <Sheet open onOpenChange={(value) => !value && onClose()}>
+        {/* Focus goes to the sheet itself, not to the time at its top, whose hint would open over the teams. */}
+        <SheetContent
+          className="w-full gap-0 pt-8 sm:max-w-xl"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            ;(event.currentTarget as HTMLElement | null)?.focus()
+          }}
+        >
+          <SheetTitle className="sr-only">{matchLabel(match)}</SheetTitle>
+          <SheetDescription className="sr-only">Kết quả, video và người của trận</SheetDescription>
+          {body}
+        </SheetContent>
+      </Sheet>
+    )
   return (
     <Drawer open onOpenChange={(value) => !value && onClose()}>
       <DrawerContent className="max-h-[92dvh]">
         <DrawerTitle className="sr-only">{matchLabel(match)}</DrawerTitle>
         <DrawerDescription className="sr-only">Kết quả, video và người của trận</DrawerDescription>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <header className="space-y-2 border-b px-4 pt-1 pb-3">
-            <p className="type-meta flex flex-wrap items-center gap-x-2">
-              <span>{matchLabel(match)}</span>
-              <span aria-hidden>·</span>
-              <LocalTime
-                value={match.scheduledAt}
-                sourceTimeZone={ws.plan.timezone}
-                format={{ day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }}
-                fallback="Chưa có giờ"
-              />
-              <span aria-hidden>·</span>
-              <span>BO{match.bestOf}</span>
-            </p>
-            {(["a", "b"] as const).map((which) => {
-              const id = which === "a" ? row?.teamAId : row?.teamBId
-              const score = which === "a" ? row?.scoreA : row?.scoreB
-              const won = scored && score! > (which === "a" ? row!.scoreB! : row!.scoreA!)
-              return (
-                <div key={which} className="flex items-center gap-3">
-                  {id ? (
-                    <TeamLogo team={ws.team(id)} size={32} />
-                  ) : (
-                    <span className="size-8 shrink-0 rounded-md bg-muted" />
-                  )}
-                  <span className={cn("type-section-title min-w-0 flex-1 truncate", scored && !won && "opacity-70")}>
-                    <SideName ws={ws} match={match} which={which} />
-                  </span>
-                  <span className={cn("type-section-title tabular-nums", won && "text-primary")}>{score ?? "–"}</span>
-                </div>
-              )
-            })}
-          </header>
-          <MatchDetail ws={ws} match={match} mode={mode} sheet />
-        </div>
+        {body}
       </DrawerContent>
     </Drawer>
+  )
+}
+
+function MatchSheetHead({ ws, match }: { ws: Workspace; match: PlannedMatch }) {
+  const row = ws.resolved.get(match.key)
+  const scored = hasScore(row)
+  return (
+    <header className="space-y-2 border-b px-4 pt-1 pb-3">
+      <p className="type-meta flex flex-wrap items-center gap-x-2">
+        <span>{matchLabel(match)}</span>
+        <span aria-hidden>·</span>
+        <LocalTime
+          value={match.scheduledAt}
+          sourceTimeZone={ws.plan.timezone}
+          format={{ day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }}
+          fallback="Chưa có giờ"
+        />
+        <span aria-hidden>·</span>
+        <span>BO{match.bestOf}</span>
+      </p>
+      {(["a", "b"] as const).map((which) => {
+        const id = which === "a" ? row?.teamAId : row?.teamBId
+        const score = which === "a" ? row?.scoreA : row?.scoreB
+        const won = scored && score! > (which === "a" ? row!.scoreB! : row!.scoreA!)
+        return (
+          <div key={which} className="flex items-center gap-3">
+            {id ? <TeamLogo team={ws.team(id)} size={32} /> : <span className="size-8 shrink-0 rounded-md bg-muted" />}
+            <span className={cn("type-section-title min-w-0 flex-1 truncate", scored && !won && "opacity-70")}>
+              <SideName ws={ws} match={match} which={which} />
+            </span>
+            <span className={cn("type-section-title tabular-nums", won && "text-primary")}>{score ?? "–"}</span>
+          </div>
+        )
+      })}
+    </header>
   )
 }
 

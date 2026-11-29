@@ -5,7 +5,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The public cards of saved profiles (ADR-039), drawn on Stream member pages and beside what members write.
+ * The public cards of saved profiles (ADR-042), drawn on Stream member pages and beside what members write.
  *
  * @param items the cards found, in no particular order; keys without a saved profile are left out
  */

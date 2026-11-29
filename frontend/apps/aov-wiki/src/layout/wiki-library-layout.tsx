@@ -43,6 +43,9 @@ export function WikiLibraryLayout() {
               : "heroes"
   const pageTitle = t(...SECTION_NAMES[active])
   usePageHead(libraryPageMeta(pathname, locale))
+  // On phones one mode or one update is a page of its own, with a way back to its section. An armory entry keeps the
+  // sheet that rises over its catalog (owner, 29/11/2026).
+  const backTo = layout !== "compact" ? undefined : isModeDetail ? "/modes" : isPatchDetail ? "/updates" : undefined
 
   return (
     <div className="wiki-library-shell">
@@ -57,6 +60,7 @@ export function WikiLibraryLayout() {
         pageTitle={pageTitle}
         pageTitleIsHeading={!isModeDetail && !isPatchDetail && !isWarehouseEntry && !isMap}
         section={active}
+        backTo={backTo}
       />
       {layout === "compact" ? (
         <main id="main" className="wiki-library-main-compact" tabIndex={-1}>

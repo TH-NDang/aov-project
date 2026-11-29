@@ -1,5 +1,5 @@
 /*
- * The talents' scene, a skill bar: every talent as a round button in a gilded ring, zigzagging across the banner in two
+ * The talents' scene, a skill bar: every talent as a round button in a steel ring, zigzagging across the banner in two
  * staggered rows over a soft light. A flare runs from left to right through them, one button after another, and starts
  * again.
  */
@@ -22,7 +22,7 @@
   width: var(--button);
   height: var(--button);
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  border: 2px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 50%;
   background: var(--aov-sunken);
   box-shadow:
@@ -54,7 +54,7 @@
   0%,
   16%,
   100% {
-    border-color: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+    border-color: color-mix(in srgb, var(--wiki-edge) 45%, transparent);
     box-shadow:
       0 0 0 3px color-mix(in srgb, var(--aov-wiki-bar) 80%, transparent),
       0 10px 20px -10px var(--aov-wiki-bar);
@@ -62,10 +62,10 @@
     scale: 1;
   }
   5% {
-    border-color: var(--aov-wiki-gold);
+    border-color: var(--wiki-edge);
     box-shadow:
       0 0 0 3px color-mix(in srgb, var(--aov-wiki-bar) 80%, transparent),
-      0 0 22px color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent);
+      0 0 22px color-mix(in srgb, var(--wiki-edge) 60%, transparent);
     filter: saturate(1.1) brightness(1.15);
     scale: 1.14;
   }

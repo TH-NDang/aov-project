@@ -100,115 +100,6 @@
   filter: grayscale(1);
 }
 
-/*
- * A mode with a guide: a lit game frame, the art inside its inner line on the left, that opens the guide wherever it
- * is pressed.
- */
-.wiki-mode-feature {
-  --wiki-frame-cut: 14px;
-  --mode-chip-bg: var(--aov-raised);
-  --mode-chip-hover: var(--aov-wiki-panel-high);
-  display: grid;
-  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
-  gap: 4px 24px;
-  padding: 7px;
-}
-.wiki-mode-feature-art {
-  align-self: stretch;
-  min-height: 200px;
-  clip-path: polygon(
-    9px 0,
-    calc(100% - 9px) 0,
-    100% 9px,
-    100% calc(100% - 9px),
-    calc(100% - 9px) 100%,
-    9px 100%,
-    0 calc(100% - 9px),
-    0 9px
-  );
-}
-.wiki-mode-feature-art > img {
-  transition: transform 0.4s ease;
-}
-.wiki-mode-feature:has(.wiki-mode-cta:hover) .wiki-mode-feature-art > img {
-  transform: scale(1.04);
-}
-.wiki-mode-feature-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-items: start;
-  gap: 8px;
-  padding: 18px 20px 18px 0;
-}
-.wiki-mode-feature-kicker {
-  --plate-cut: 9px;
-  font: 700 0.75rem/1rem var(--wiki-font-reading);
-  min-height: 24px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.wiki-mode-feature h2 {
-  font: 700 1.625rem/2rem var(--wiki-font-display);
-  color: var(--aov-wiki-gold-bright);
-  letter-spacing: -0.01em;
-  text-shadow: 0 0 18px color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
-}
-.wiki-mode-feature-meta {
-  font: var(--wiki-type-meta);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  color: var(--aov-muted);
-}
-.wiki-mode-feature .wiki-mode-prose {
-  max-width: 72ch;
-}
-.wiki-mode-feature-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  min-width: 0;
-  max-width: 100%;
-  margin-top: 6px;
-}
-.wiki-mode-feature-links > .wiki-mode-chip-row {
-  flex: 0 1 auto;
-}
-/* The link that opens the guide: a gold plate with cut corners. Its hit area covers the whole feature. */
-.wiki-mode-cta {
-  font: var(--wiki-type-category);
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 20px;
-  background: linear-gradient(180deg, var(--aov-wiki-gold-bright), var(--aov-wiki-gold) 55%, var(--aov-wiki-bronze));
-  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
-  color: var(--aov-wiki-bar);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.wiki-mode-cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.wiki-mode-cta:hover {
-  filter: brightness(1.08);
-}
-.wiki-mode-cta:focus-visible {
-  outline: none;
-  filter: brightness(1.15) drop-shadow(0 0 6px var(--aov-wiki-gold));
-}
-.wiki-mode-feature .wiki-mode-chip {
-  position: relative;
-  z-index: 1;
-}
-
 /* Wide: a grid of poster cards. Each group sets its own column count, so its rows fill. */
 .wiki-mode-grid {
   display: grid;
@@ -225,7 +116,7 @@
   min-width: 0;
 }
 /*
- * A poster: the art fills the card and darkens toward its foot, where the name and the length stand; a gold line grows
+ * A poster: the art fills the card and darkens toward its foot, where the name and the length stand; a light line grows
  * along the foot under the pointer.
  */
 .wiki-mode-card {
@@ -247,7 +138,7 @@
   z-index: 2;
   inset: auto 0 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--aov-wiki-gold-bright), transparent);
+  background: linear-gradient(90deg, transparent, var(--wiki-edge-bright), transparent);
   opacity: 0;
   transform: scaleX(0.2);
   transition:
@@ -262,12 +153,6 @@ a.wiki-mode-card:is(:hover, :focus-visible)::after {
   position: absolute;
   z-index: -1;
   inset: 0;
-}
-.wiki-mode-card-art > img {
-  transition: transform 0.45s ease;
-}
-a.wiki-mode-card:hover .wiki-mode-card-art > img {
-  transform: scale(1.06);
 }
 .wiki-mode-card-art:not([data-empty])::after {
   content: "";
@@ -332,7 +217,7 @@ a.wiki-mode-card:hover h3 {
 
 /*
  * Compact: a list of strips. The name, the length and the status sit on the left; the art fades in from the right, as
- * the game's own list of modes does. An open mode has a green edge on the left.
+ * the game's own list of modes does. An open mode has a light grey edge on the left.
  */
 .wiki-mode-list {
   display: grid;
@@ -350,7 +235,7 @@ a.wiki-mode-card:hover h3 {
   text-decoration: none;
 }
 .wiki-mode-row[data-open] {
-  box-shadow: inset 3px 0 0 var(--aov-success);
+  box-shadow: inset 3px 0 0 var(--wiki-edge);
 }
 a.wiki-mode-row:active {
   background: var(--aov-raised);
@@ -410,21 +295,33 @@ a.wiki-mode-row:active {
   }
 }
 
-/* The list of modes: the page head with its filters, the guide, then the game's groups. */
+/* The list of modes: the stage, the row of open modes, then the wall by the game's groups. */
 .wiki-mode-page.wiki-mode-index {
-  gap: 32px;
+  gap: 36px;
 }
-.wiki-mode-index-head,
-.wiki-mode-index-loading {
+/* A group of the wall: its name in grey small capitals over a rule that fades out, then its tiles. */
+.wiki-modes-wall-group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   min-width: 0;
 }
-.wiki-mode-index-loading {
-  gap: 32px;
+.wiki-modes-wall-group > h3 {
+  font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0 6px;
+  background: linear-gradient(90deg, var(--aov-line-strong), transparent) left bottom / 100% 1px no-repeat;
+  color: var(--aov-text-soft);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.wiki-mode-feature[data-skeleton] {
-  min-height: 202px;
+.wiki-modes-wall-group > h3 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 .wiki-mode-footnote {
   font: var(--wiki-type-meta);
@@ -573,29 +470,20 @@ a.wiki-mode-row:active {
     border-top: 1px solid var(--aov-line);
   }
 }
-/* A long part that starts folded: a heading row with a gem that opens it, under a gold rule that fades out. */
+/* A long part that starts folded: a plain heading row that opens it, under a grey rule that fades out. */
 .wiki-mode-fold {
   min-width: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent), transparent) left top /
-    100% 1px no-repeat;
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent) left top / 100% 1px no-repeat;
 }
 .wiki-mode-fold > summary {
-  font: 700 1.125rem/1.5rem var(--wiki-font-display);
+  font: var(--wiki-type-section);
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  color: var(--aov-wiki-gold-bright);
+  color: var(--aov-wiki-text);
   cursor: pointer;
   list-style: none;
-}
-.wiki-mode-fold > summary::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: linear-gradient(135deg, var(--aov-wiki-gold-bright), var(--aov-wiki-bronze));
-  transform: rotate(45deg);
 }
 .wiki-mode-fold > summary svg {
   margin-left: auto;
@@ -603,7 +491,8 @@ a.wiki-mode-row:active {
 .wiki-mode-fold > summary::-webkit-details-marker {
   display: none;
 }
-.wiki-mode-fold > summary:hover {
+/* Under the pointer the title stays put and its chevron brightens. */
+.wiki-mode-fold > summary:hover svg {
   color: var(--aov-text);
 }
 .wiki-mode-fold > summary svg {
@@ -630,13 +519,12 @@ a.wiki-mode-row:active {
   gap: 10px;
   min-width: 0;
 }
-/* A group's name in gold small capitals over a rule that fades out to the right. */
+/* A group's name in plain capitals over a grey rule that fades out to the right. */
 .wiki-mode-rule-group > h3,
 .wiki-mode-rule-group > summary {
   font: 700 0.8125rem/1.25rem var(--wiki-font-reading);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent), transparent) left
-    bottom / 100% 1px no-repeat;
-  color: var(--aov-wiki-gold);
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent) left bottom / 100% 1px no-repeat;
+  color: var(--aov-wiki-text-soft);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -742,7 +630,7 @@ a.wiki-mode-row:active {
 @media (max-width: 899.98px) {
   /* The list's own search takes a row; its chips scroll on the next one, out to the screen's edges. */
   .wiki-mode-page.wiki-mode-index {
-    gap: 24px;
+    gap: 28px;
   }
   .wiki-mode-find {
     flex: 1 1 100%;
@@ -752,60 +640,12 @@ a.wiki-mode-row:active {
     margin-inline: calc(-1 * var(--wiki-gutter));
     padding-inline: var(--wiki-gutter);
   }
-  /*
-   * The guide on a phone: its art across the frame's top, then the plate, the name and its length, the gold button
-   * across the frame, and the guide's parts on a row that scrolls.
-   */
-  .wiki-mode-feature {
-    --wiki-frame-cut: 12px;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 6px;
-  }
-  .wiki-mode-feature-art {
-    min-height: 0;
-    aspect-ratio: 21 / 9;
-  }
-  .wiki-mode-feature-body {
-    gap: 6px;
-    padding: 4px 8px 10px;
-  }
-  .wiki-mode-feature-kicker {
-    margin-top: -18px;
-  }
-  .wiki-mode-feature h2 {
-    font: 700 1.375rem/1.75rem var(--wiki-font-display);
-  }
-  .wiki-mode-feature .wiki-mode-prose {
-    display: none;
-  }
-  .wiki-mode-feature-links {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-self: stretch;
-    gap: 10px;
-  }
-  .wiki-mode-cta {
-    min-height: 44px;
-  }
-  .wiki-mode-feature-links > .wiki-mode-chip-row {
-    margin-inline: -14px;
-    padding-inline: 14px;
-  }
-  .wiki-mode-feature[data-skeleton] {
-    min-height: 300px;
-  }
   /* Rows of a group sit closer than the cards of the wide grid. */
   .wiki-mode-group {
     gap: 12px;
   }
   .wiki-mode-overview {
     gap: 28px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wiki-mode-card,
-  .wiki-mode-feature {
-    transition: none;
   }
 }
 
@@ -895,10 +735,10 @@ a.wiki-mode-row:active {
   transform: scale(0.88);
 }
 .wiki-mode-overview-player[data-winner] b {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent);
   color: var(--aov-on-accent);
-  box-shadow: 0 0 0 4px var(--aov-accent-soft);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wiki-edge) 15%, transparent);
   animation: ov-glow 1.2s ease-in-out infinite alternate;
 }
 @keyframes ov-glow {
@@ -969,7 +809,7 @@ a.wiki-mode-row:active {
 }
 .wiki-mode-overview-step[data-active] {
   background: color-mix(in srgb, var(--aov-accent) 8%, var(--aov-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 70%, transparent);
 }
 /* The dashed link to the next step, flowing toward it. */
 .wiki-mode-overview-step:not(:last-child)::after {
@@ -979,7 +819,7 @@ a.wiki-mode-row:active {
   right: -16px;
   width: 16px;
   height: 2px;
-  background: linear-gradient(90deg, var(--aov-accent) 50%, transparent 0) 0 0 / 6px 2px repeat-x;
+  background: linear-gradient(90deg, var(--wiki-edge) 50%, transparent 0) 0 0 / 6px 2px repeat-x;
   animation: ov-flow 0.8s linear infinite;
 }
 @keyframes ov-flow {
@@ -1140,11 +980,11 @@ a.wiki-mode-row:active {
   inset: -2px 0;
 }
 .wiki-mode-overview-alive button:hover {
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
 }
 .wiki-mode-overview-alive button[data-on] {
   border-style: solid;
-  border-color: var(--aov-accent);
+  border-color: var(--wiki-edge);
   background: var(--aov-accent-soft);
 }
 .wiki-mode-overview-alive b,
@@ -1297,7 +1137,7 @@ a.wiki-mode-row:active {
   gap: 14px;
   align-items: center;
   padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   border-radius: 4px;
   background:
     radial-gradient(80% 140% at 0% 50%, color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent), transparent 70%),
@@ -1307,7 +1147,7 @@ a.wiki-mode-row:active {
   transition: border-color 160ms ease-out;
 }
 .wiki-mode-map-link:hover {
-  border-color: var(--aov-wiki-gold-bright);
+  border-color: var(--wiki-edge-bright);
 }
 .wiki-mode-map-link span {
   display: grid;

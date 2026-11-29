@@ -69,6 +69,26 @@ test("a suggested detail writes part of a second with a decimal point, as game n
   assert.equal(control!.detail, "Hào hoa (choáng 0.75 giây)")
 })
 
+test("suppression is suggested as its own trait next to the hard control it also is", () => {
+  const suggestions = suggestTraits([
+    skill("skill-3", "ACTIVE", "Giam cầm", "Áp chế một tướng địch trong 2.5 giây, gây 300 sát thương phép."),
+    skill("skill-2", "ACTIVE", "Xiềng xích", "Trói chân kẻ địch 1 giây. Hiệu ứng này không thể bị thanh tẩy."),
+    skill("skill-1", "ACTIVE", "Vồ mồi", "Gây 100 sát thương vật lý.", { tags: ["Áp chế"] }),
+    skill("passive", "PASSIVE", "Tia sét", "Làm choáng mục tiêu 0.5 giây."),
+  ])
+  const suppress = suggestions.find((suggestion) => suggestion.code === "SUPPRESS")!
+  const hard = suggestions.find((suggestion) => suggestion.code === "HARD_CC")!
+
+  assert.deepEqual(suppress.skillKeys, ["skill-3", "skill-2", "skill-1"], "A stun Purify lifts is no suppression")
+  assert.equal(suppress.detail, "Giam cầm (áp chế 2.5 giây); Xiềng xích (trói 1 giây); Vồ mồi (áp chế)")
+  assert.deepEqual(hard.skillKeys, ["skill-3", "skill-2", "skill-1", "passive"])
+  assert.equal(
+    suggestions.findIndex((suggestion) => suggestion.code === "SUPPRESS"),
+    suggestions.findIndex((suggestion) => suggestion.code === "HARD_CC") + 1,
+    "Listed right after hard control",
+  )
+})
+
 test("saved traits keep the fixed order, skills that still exist and written details only", () => {
   const traits = cleanTraits(
     [

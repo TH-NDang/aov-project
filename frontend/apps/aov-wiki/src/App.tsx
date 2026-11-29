@@ -1,7 +1,7 @@
 import { WikiHeader } from "./components/wiki-header"
 import { WikiHome } from "./features/home/wiki-home"
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router"
-import { lazy, Suspense, useEffect } from "react"
+import { lazy, Suspense } from "react"
 import { HeroDirectoryLoading, HeroDetailLoading } from "./features/hero/components/hero-loading"
 import { WikiLibraryLayout } from "./layout/wiki-library-layout"
 import { SkinDirectoryLoading } from "./features/skins/skin-loading"
@@ -14,6 +14,8 @@ import { NotFoundPage } from "./features/not-found/not-found-page"
 import { legacyWarehouseTarget, WAREHOUSE_TABS, wikiScrollKey } from "./lib/wiki-catalog"
 import { homeMeta } from "./lib/seo/page-meta"
 import { usePageHead } from "./lib/seo/use-page-head"
+import { TooltipProvider } from "@aov/ui/components/tooltip"
+import { useScrollMemory } from "./lib/use-scroll-memory"
 
 const TermsPage = lazy(() => import("./features/terms/terms-page").then((module) => ({ default: module.TermsPage })))
 const UpdatesPage = lazy(() =>
@@ -91,10 +93,7 @@ function HomePage() {
 export default function App() {
   const { locale } = useWikiContext()
   const { pathname } = useLocation()
-  const scrollKey = wikiScrollKey(pathname)
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [scrollKey])
+  useScrollMemory(wikiScrollKey(pathname))
 
   return (
     <>
@@ -104,100 +103,103 @@ export default function App() {
       >
         {wikiText(locale, "Đến nội dung chính", "Skip to content")}
       </a>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/auth/callback" element={<WikiLoginCallback />} />
-        <Route
-          path="/account"
-          element={
-            <Suspense fallback={<WikiHeader />}>
-              <AccountSettingsPage />
-            </Suspense>
-          }
-        />
-        <Route element={<WikiLibraryLayout />}>
+      {/* One wait for every tooltip of the Wiki; moving from one to the next opens it at once. */}
+      <TooltipProvider delayDuration={120}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/auth/callback" element={<WikiLoginCallback />} />
           <Route
-            path="/hero"
+            path="/account"
             element={
-              <Suspense fallback={<HeroDirectoryLoading />}>
-                <HeroDirectory />
+              <Suspense fallback={<WikiHeader />}>
+                <AccountSettingsPage />
               </Suspense>
             }
           />
-          <Route
-            path="/skins"
-            element={
-              <Suspense fallback={<SkinDirectoryLoading />}>
-                <SkinDirectory />
-              </Suspense>
-            }
-          />
-          <Route path="/warehouse" element={<LegacyWarehouseRedirect />} />
-          <Route path="/warehouse/:tab/:entryCode?" element={<WarehouseRoute />} />
-          {["/terms", "/terms/:termId"].map((path) => (
+          <Route element={<WikiLibraryLayout />}>
             <Route
-              key={path}
-              path={path}
+              path="/hero"
               element={
-                <Suspense fallback={null}>
-                  <TermsPage />
+                <Suspense fallback={<HeroDirectoryLoading />}>
+                  <HeroDirectory />
                 </Suspense>
               }
             />
-          ))}
-          <Route
-            path="/modes"
-            element={
-              <Suspense fallback={null}>
-                <ModesPage />
-              </Suspense>
-            }
-          />
-          {["/modes/:code", "/modes/:code/:tab"].map((path) => (
             <Route
-              key={path}
-              path={path}
+              path="/skins"
               element={
-                <Suspense fallback={null}>
-                  <ModeDetailPage />
+                <Suspense fallback={<SkinDirectoryLoading />}>
+                  <SkinDirectory />
                 </Suspense>
               }
             />
-          ))}
-          {["/map", "/map/:code"].map((path) => (
+            <Route path="/warehouse" element={<LegacyWarehouseRedirect />} />
+            <Route path="/warehouse/:tab/:entryCode?" element={<WarehouseRoute />} />
+            {["/terms", "/terms/:termId"].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <Suspense fallback={null}>
+                    <TermsPage />
+                  </Suspense>
+                }
+              />
+            ))}
             <Route
-              key={path}
-              path={path}
+              path="/modes"
               element={
                 <Suspense fallback={null}>
-                  <MapPage />
+                  <ModesPage />
                 </Suspense>
               }
             />
-          ))}
-          <Route
-            path="/updates"
-            element={
-              <Suspense fallback={null}>
-                <UpdatesPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/updates/:patchCode"
-            element={
-              <Suspense fallback={null}>
-                <PatchDetailPage />
-              </Suspense>
-            }
-          />
-        </Route>
-        <Route path="/hero/:heroCode" element={<HeroDetailRoute />} />
-        <Route path="/hero/:heroCode/:formKey" element={<HeroDetailRoute />} />
-        <Route path="/hero/*" element={<HeroDetailRoute />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+            {["/modes/:code", "/modes/:code/:tab"].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <Suspense fallback={null}>
+                    <ModeDetailPage />
+                  </Suspense>
+                }
+              />
+            ))}
+            {["/map", "/map/:code"].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <Suspense fallback={null}>
+                    <MapPage />
+                  </Suspense>
+                }
+              />
+            ))}
+            <Route
+              path="/updates"
+              element={
+                <Suspense fallback={null}>
+                  <UpdatesPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/updates/:patchCode"
+              element={
+                <Suspense fallback={null}>
+                  <PatchDetailPage />
+                </Suspense>
+              }
+            />
+          </Route>
+          <Route path="/hero/:heroCode" element={<HeroDetailRoute />} />
+          <Route path="/hero/:heroCode/:formKey" element={<HeroDetailRoute />} />
+          <Route path="/hero/*" element={<HeroDetailRoute />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </TooltipProvider>
       <WikiFooter />
     </>
   )

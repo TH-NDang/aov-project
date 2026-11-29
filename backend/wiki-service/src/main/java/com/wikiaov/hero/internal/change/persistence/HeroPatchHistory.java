@@ -6,6 +6,7 @@ import com.wikiaov.hero.internal.change.persistence.HeroPatchChangeSetRepository
 import com.wikiaov.hero.internal.change.persistence.entity.HeroChangeClassification;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchAssessment;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangePosition;
+import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeReason;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeSet;
 import com.wikiaov.hero.internal.change.persistence.entity.HeroPatchChangeTranslation;
 import com.wikiaov.hero.internal.change.persistence.entity.MechanicChangeClassification;
@@ -46,11 +47,13 @@ public class HeroPatchHistory {
     private final MechanicChangePreviousRepository previous;
     private final HeroPatchChangePositionRepository positions;
     private final HeroChangeSetRewriteRepository rewrites;
+    private final HeroPatchChangeReasonRepository reasons;
 
     public HeroPatchHistory(HeroPatchChangeSetRepository changeSets, HeroPatchChangeTranslationRepository translations,
             HeroChangeClassificationRepository changes, HeroPatchAssessmentRepository assessments,
             MechanicChangeRepository mechanics, MechanicChangePreviousRepository previous,
-            HeroPatchChangePositionRepository positions, HeroChangeSetRewriteRepository rewrites) {
+            HeroPatchChangePositionRepository positions, HeroChangeSetRewriteRepository rewrites,
+            HeroPatchChangeReasonRepository reasons) {
         this.changeSets = changeSets;
         this.translations = translations;
         this.changes = changes;
@@ -59,6 +62,7 @@ public class HeroPatchHistory {
         this.previous = previous;
         this.positions = positions;
         this.rewrites = rewrites;
+        this.reasons = reasons;
     }
 
     public void create(UUID id, UUID variantId, HeroChanges.Record input,
@@ -209,6 +213,20 @@ public class HeroPatchHistory {
         assessments.saveAndFlush(assessment);
     }
 
+    public Optional<HeroPatchChangeReason> reason(UUID changeSetId, String locale) {
+        return reasons.findById(new HeroPatchChangeReason.Key(changeSetId, locale));
+    }
+
+    /** Saves the reason and returns it with the version it now has. */
+    public HeroPatchChangeReason saveReason(HeroPatchChangeReason reason) {
+        return reasons.saveAndFlush(reason);
+    }
+
+    public void removeReason(HeroPatchChangeReason reason) {
+        reasons.delete(reason);
+        reasons.flush();
+    }
+
     public List<Member> members(UUID variantId) {
         return changeSets.membersOfVariant(variantId);
     }
@@ -253,6 +271,8 @@ public class HeroPatchHistory {
                 .collect(Collectors.toMap(HeroPatchAssessment::getChangeSetId, Function.identity()));
         var copyById = translations.findByChangeSetIdIn(ids).stream()
                 .collect(Collectors.groupingBy(HeroPatchChangeTranslation::getChangeSetId));
+        var reasonsById = reasons.findByChangeSetIdIn(ids).stream()
+                .collect(Collectors.groupingBy(HeroPatchChangeReason::getChangeSetId));
         var facts = changes.findByChangeSetIdIn(ids);
         var changesById = facts.stream().collect(Collectors.groupingBy(HeroChangeClassification::getChangeSetId));
         var mechanicIds = facts.stream().filter(MechanicChangeClassification.class::isInstance)
@@ -266,14 +286,20 @@ public class HeroPatchHistory {
 
         return headers.stream().map(header -> new Entry(header, assessmentById.get(header.getId()),
                 copyById.getOrDefault(header.getId(), List.of()).stream().min(preferred).orElse(null),
+                CatalogLocales.pick(reasonsById.getOrDefault(header.getId(), List.of()), locale,
+                        HeroPatchChangeReason::getLocale),
                 changesById.getOrDefault(header.getId(), List.of()), previousById)).toList();
     }
 
-    /** A change set with its facts and, by mechanic change id, what those mechanics did before. */
+    /**
+     * A change set with its facts and, by mechanic change id, what those mechanics did before. The translation and the
+     * reason are the ones a reader of the requested locale sees, each falling back on its own.
+     */
     public record Entry(
             Header header,
             HeroPatchAssessment assessment,
             HeroPatchChangeTranslation translation,
+            HeroPatchChangeReason reason,
             List<HeroChangeClassification> changes,
             Map<UUID, MechanicChangePrevious> previous
     ) {

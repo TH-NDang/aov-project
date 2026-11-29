@@ -36,7 +36,7 @@ public interface UserApi {
     UserProfile saveSelf(@Parameter(hidden = true) HttpServletRequest http,
             @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid ProfileRequest body);
 
-    @Operation(operationId = "userApi_cards", summary = "Read profile cards", description = "Reads the public cards of saved profiles by their public keys (ADR-039): introduction, avatar and cover, as Stream member pages draw them. At most 60 keys; keys without a saved profile are left out. Never cached, because avatar URLs expire after 15 minutes. Unrecognized query parameters are rejected.", responses = {
+    @Operation(operationId = "userApi_cards", summary = "Read profile cards", description = "Reads the public cards of saved profiles by their public keys (ADR-042): introduction, avatar and cover, as Stream member pages draw them. At most 60 keys; keys without a saved profile are left out. Never cached, because avatar URLs expire after 15 minutes. Unrecognized query parameters are rejected.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true),
             @ApiResponse(responseCode = "400", description = "More than 60 keys, or a key that is not a UUID.")
     })

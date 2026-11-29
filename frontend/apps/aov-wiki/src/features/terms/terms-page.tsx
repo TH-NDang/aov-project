@@ -8,7 +8,7 @@ import { gameIcon } from "@aov/ui/components/game-icons"
 import { createEntityIndex, defaultEntityColor, referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { TermsShowcase } from "./terms-showcase"
-import { wikiReferencesQuery } from "../../lib/wiki-references"
+import { inWikiGlossary, wikiReferencesQuery } from "../../lib/wiki-references"
 import { notFoundMeta, termMeta } from "../../lib/seo/page-meta"
 import { usePageHead } from "../../lib/seo/use-page-head"
 import { foldSearchText } from "@aov/ui/lib/search-text"
@@ -16,14 +16,12 @@ import "./terms.css"
 import { PageSearch } from "../../components/page-search"
 import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
 import { warehousePath } from "../../lib/wiki-catalog"
+import { readsInParts, readsWide } from "./term-layout"
+import { FeedbackDialog } from "../../components/feedback-dialog"
+import { SECTION_NAMES } from "../../lib/wiki-sections"
 
 /** A term with no picture of its own wears the glossary's mark. */
 const GlossaryMark = gameIcon("spell-book")
-
-/** An explanation this long, or one that holds a table, needs a row of its own instead of a third of one. */
-const LONG_EXPLANATION = 320
-const readsWide = (description: string) =>
-  description.includes("<exampletable>") || description.length > LONG_EXPLANATION
 
 /**
  * How the last short terms share their rows, so no term is left alone in one. `fromEnd` is 1 for the last short term.
@@ -57,7 +55,7 @@ export function TermsPage() {
   const terms = useMemo(
     () =>
       (settings?.entities ?? [])
-        .filter((entity) => entity.kind === "term")
+        .filter(inWikiGlossary)
         .flatMap((entity) => {
           const translation = referenceTranslation(entity, locale, fallback)
           return translation ? [{ entity, translation, wide: readsWide(translation.description) }] : []
@@ -158,6 +156,7 @@ export function TermsPage() {
                     id={`term-${entity.id}`}
                     ref={current ? target : undefined}
                     data-wide={wide ? "" : undefined}
+                    data-parts={wide && readsInParts(translation.description) ? "" : undefined}
                     data-two={share?.two}
                     data-three={share?.three}
                   >
@@ -167,10 +166,24 @@ export function TermsPage() {
                       style={color ? ({ "--term-color": color } as CSSProperties) : undefined}
                     >
                       <Art size={40} className="wiki-term-art" />
+                      {/* The page already shows every term, so the name is a heading, not a link to its own card. */}
                       <div className="wiki-term-head">
-                        <h2>
-                          <Link to={href(`/terms/${encodeURIComponent(entity.id)}`)}>{translation.name}</Link>
-                        </h2>
+                        <h2>{translation.name}</h2>
+                        <span className="wiki-term-edit">
+                          <FeedbackDialog
+                            target={`${text(...SECTION_NAMES.terms)} · ${translation.name}`}
+                            identity={`terms/${entity.id}`}
+                            fields={[
+                              {
+                                label: text("Giải thích", "Explanation"),
+                                value: translation.description,
+                                multiline: true,
+                              },
+                              { label: text("Tên thuật ngữ", "Term name"), value: translation.name },
+                              { label: text("Tên gọi khác", "Other names"), value: translation.aliases.join(", ") },
+                            ]}
+                          />
+                        </span>
                         {translation.aliases.length > 0 && (
                           <p className="wiki-term-aliases">
                             {text("Còn gọi là", "Also called")} {translation.aliases.join(", ")}

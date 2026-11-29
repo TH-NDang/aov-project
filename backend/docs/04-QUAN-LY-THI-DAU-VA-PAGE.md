@@ -1148,7 +1148,7 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
 - Mã thành viên do `community-service` cấp ở lần đầu tài khoản đăng bài hoặc bình luận với tư cách cá nhân. Mã là UUID
   ngẫu nhiên, không suy ra được danh tính Keycloak. Tên là tên tài khoản dùng ở lần viết gần nhất, cùng nguồn với tên
   người viết đã lưu trên bài và bình luận. Ảnh đại diện, lời giới thiệu và ảnh bìa thuộc module `user` của wiki-service
-  (ADR-008) và hiện qua thẻ hồ sơ công khai (ADR-039, mục dưới).
+  (ADR-008) và hiện qua thẻ hồ sơ công khai (ADR-042, mục dưới).
 - Trang công khai mặc định. Cài đặt tài khoản có công tắc "Ẩn trang thành viên của tôi": khi bật, trang trả 404, bài và
   bình luận không mang mã thành viên nên tên không bấm được; tên vẫn hiện như cũ. Tắt công tắc thì trang hiện lại với
   cùng mã.
@@ -1166,7 +1166,7 @@ bình luận đang hiển thị, rồi các bài thành viên đó đã đăng (
 - Khu vực: thành viên chọn quốc gia của mình (mã ISO 3166 hai chữ, như `VN`, `TH`) trong Cài đặt, hoặc bỏ trống. Có khu
   vực thì cờ hiện sau tên ở đầu bài và trong bình luận, và ở đầu trang thành viên kèm tên nước.
   Trang đang ẩn thì khu vực cũng không hiện.
-- Thẻ hồ sơ (29/11/2026, ADR-039): trang thành viên đang hiện trả `profileKey`, bài và bình luận viết với tư cách cá nhân
+- Thẻ hồ sơ (29/11/2026, ADR-042): trang thành viên đang hiện trả `profileKey`, bài và bình luận viết với tư cách cá nhân
   trả `authorProfileKey`, mỗi dòng danh sách theo dõi trả `profileKey`. Khóa là UUID phiên bản 8 tính từ SHA-256 của khóa
   tài khoản (issuer, xuống dòng, subject), cùng cách wiki-service tính, nên không lộ subject và không cần gọi wiki-service.
   Stream đọc `GET /api/wiki/v1/profile-cards?keys=` để có lời giới thiệu, ảnh đại diện và ảnh bìa. Đầu trang thành viên
@@ -1226,6 +1226,57 @@ ngược về bản cũ thì dấu cũ có hiệu lực lại. Khi bản nháp k
 **Admin.** Tổng quan có bảng "Kiểm chứng của bạn": số phần đã kiểm chứng trên tổng, các phần đã đổi rồi tới phần chưa
 kiểm chứng (sáu dòng đầu, "Xem cả N phần" để mở hết), mỗi dòng mở đúng bước và đội hoặc giai đoạn. Danh sách giải ghi "Kiểm
 chứng N phần" dưới tên giải có dấu, đếm phần có dấu của bất kỳ phiên bản nào.
+
+## Thể thức dùng chung (29/11/2026)
+
+Chủ dự án chọn cách "Chép và nhớ mẫu" ngày 29/11/2026 (ADR-041). Nhiều giải dùng lại cùng một thể thức qua các mùa
+(AOG, GCS, RPL…), nên thể thức được lưu một lần trong thư viện của Admin (Giải đấu › Thể thức) và các giải chép từ đó.
+
+**Mẫu giữ gì.** Một thể thức (`tournament.format_template`) có tên (duy nhất, không phân biệt hoa thường), ghi chú và
+danh sách giai đoạn. Mỗi giai đoạn giữ luật: mã, tên, cách đấu, BO, số lượt, điểm thắng/thua, số đội đi tiếp, luật khi
+bằng điểm, cấm chọn, chọn bên và luật khác, theo đúng giới hạn của giai đoạn trong kế hoạch. Mẫu không giữ đội, ngày,
+phiên bản (patch) hay nguồn: những thứ đó thuộc từng giải.
+
+**Giải nhớ mẫu.** Chọn một thể thức ở bước "Thể thức" chép luật của nó vào bản nháp và ghi
+`formatTemplate {id, version, name}` vào kế hoạch: mẫu nào, ở phiên bản nào lúc chép. Mỗi giai đoạn của giải giữ đội,
+phiên bản và nguồn của nó (tìm theo mã rồi theo vị trí). Giải đã có trận giữ mã và tên giai đoạn vì trận được xếp theo
+mã, và chỉ nhận mẫu có cùng số giai đoạn. Như mọi thay đổi khác, việc chép chỉ có hiệu lực khi lưu bản nháp.
+
+**Sửa mẫu không đổi giải.** Sửa hay bỏ một thể thức không viết lại giải nào; giải đã bỏ mẫu vẫn giữ luật và tên mẫu.
+So với mẫu, một giải là "Giống mẫu" khi từng giai đoạn theo thứ tự có cùng luật (không xét tên và mã), "Khác mẫu" khi
+luật của giải đã được sửa (Admin ghi điểm khác, ví dụ "Vòng bảng: BO5 → BO3", và có nút "Đưa về như mẫu"), "Mẫu đã đổi"
+khi luật khác và mẫu đã có phiên bản mới hơn bản đã chép (nút "Áp bản mới"), "Mẫu đã bỏ" khi mẫu không còn trong thư
+viện. Thư viện ghi mỗi thể thức đang được giải nào dùng (bản nháp kế hoạch của giải chưa xóa) và giải đó đứng thế nào.
+
+**Admin.** Trang Thể thức liệt kê các mẫu theo tên, mỗi mẫu có chuỗi giai đoạn ngắn ("Vòng tròn 2 lượt · BO5 → Nhánh
+thắng / thua · BO7") và số giải đang dùng; chi tiết có các giai đoạn, giải dùng mẫu và nút Sửa, Nhân đôi, Bỏ. Mẫu mới
+bắt đầu từ một khung dựng sẵn. Bước "Thể thức" của giải có dòng mẫu ở đầu: chọn hoặc đổi mẫu, đưa về như mẫu, và "Lưu
+thành mẫu" để tạo mẫu từ luật của giải (giải nhớ ngay mẫu vừa tạo). Khung dựng sẵn vẫn dùng được cho giải chưa có trận
+nhưng không ghi mẫu. "Chép từ giải khác" chép cả mẫu mà giải nguồn nhớ.
+
+Stream và API công khai không đọc thư viện. `formatTemplate` nằm trong kế hoạch nên có trong bản công bố, nhưng Stream
+không cần nó để hiển thị thể thức.
+
+## Lượt đi và lượt về (29/11/2026)
+
+Một giai đoạn vòng tròn có `legs` lượt: mỗi cặp đội gặp nhau `legs` lần. Trận sinh từ kế hoạch ghi lượt trong
+`title.leg`; trận nhập từ Liquipedia không có `title` và đều ở vòng 1. Khi đó lượt của trận là lần gặp thứ mấy giữa hai
+đội, đếm theo thứ tự đấu (vòng, giờ, mã trận): lần gặp đầu là lượt đi. Cách đếm này (`stageLegs` trong
+community-contracts) khớp 36/36 trận với Liquipedia ở AOG Mùa Đông 2026. Giai đoạn mà các cặp gặp nhau nhiều lần hơn
+`legs` được đọc với số lượt bằng số lần gặp, vì kế hoạch đã ghi thiếu.
+
+Dữ liệu cũ (migration V032): giai đoạn vòng tròn một lượt mà mọi cặp đội (ít nhất 3 đội, đủ mọi cặp) gặp nhau đúng hai
+lần được đặt `legs: 2`, ở bản nháp (version tăng 1) và bản công bố. Ngày 29/11/2026 đó là 58 giai đoạn của 53 kế
+hoạch, chạy thử có ROLLBACK trên laptop và VPS cho cùng kết quả. Lịch sử kế hoạch giữ nguyên. Giai đoạn các cặp gặp ba
+lần (GCS Spring 2018, Spring 2020, Summer 2020, RPL 2020 Winter), thiếu một cặp (ĐTDV Mùa Đông 2019) hay gộp nhiều bảng
+trong một giai đoạn (APL 2020, 2022) được để nguyên và cần sửa tay nếu muốn.
+
+Cách hiển thị. Vòng của một trận là vòng, tuần hay ngày thi đấu mà nhãn của mọi trận cùng ghi ("Vòng 12 · …"), nếu
+không thì `round` của kế hoạch, nếu không nữa thì ngày đấu (`planSteps` trong community-contracts). Stream: lịch giải có
+kiểu xem "Theo vòng", mỗi lượt một phần; bảng xếp hạng có nút "Hết lượt đi"/"Hết lượt về" và vạch giữa hai lượt trên
+biểu đồ. Admin, bước Lịch & kết quả: kiểu xem "Gọn" là mặc định khi giai đoạn chia được vòng (mỗi vòng một ô, dòng đã
+quá giờ mà chưa có tỷ số có vạch vàng, bấm một dòng mở trận ở tấm bên); bộ lọc "Cả hai lượt / Lượt đi / Lượt về" nằm
+trong địa chỉ (`leg`) và áp dụng cho cả "Nhập kết quả" và "Xếp lịch".
 
 ## Cơ sở dữ liệu
 
@@ -1314,31 +1365,38 @@ source_language, title, body, images jsonb, model, input_tokens, output_tokens, 
 created_at), unique(post_id, locale); bảng `community.translation_usage` (month là ngày đầu tháng UTC, calls,
 input_tokens, output_tokens, cost_micros, updated_at) cộng dồn mỗi lời gọi Claude API. Không đổi dữ liệu.
 
-V036 tạo `community.member_follow` (id, member_id FK thành viên, actor, created_at), unique(member_id, actor), index (actor,
-created_at DESC). Theo dõi dùng INSERT ... ON CONFLICT DO NOTHING.
+V031 phục vụ "Thể thức dùng chung": bảng `tournament.format_template` (id, version, name ≤ 200 và không rỗng, note ≤
+2000, stages jsonb là mảng không rỗng, created_at, updated_at, edited_by, edited_by_name), unique(lower(name)). Kế hoạch
+nhớ mẫu trong `content.formatTemplate`, không có khóa ngoại: bỏ mẫu không đổi giải. Không đổi dữ liệu.
 
-V037 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, entity_id, actor, created_at),
-unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
-`entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
+V032 đặt `legs: 2` cho giai đoạn vòng tròn một lượt mà mọi cặp đội gặp nhau đúng hai lần, ở bản nháp (version + 1) và
+bản công bố; xem "Lượt đi và lượt về". Hàm tạm `pg_temp` chỉ sống trong phiên chạy migration.
 
-V035 phục vụ "Bài của thành viên": `community.post.page_id` cho phép null, bài thành viên cũ bỏ page và bỏ ghim, CHECK
-bài có page khi và chỉ khi viết với tư cách page, index (actor, created_at DESC) cho bài thành viên;
-`community.report.page_id` cho phép null.
-
-V034 thêm `community.member.region` varchar(2), null khi chưa chọn, CHECK hai chữ hoa. Không đổi dữ liệu.
-
-V033 phục vụ "Biểu cảm": cột `reaction` varchar(16) NOT NULL mặc định `LIKE` cho `community.post_like` và
-`community.comment_like`, CHECK trong sáu giá trị. Lượt thích cũ thành 👍. Chọn biểu cảm dùng INSERT ... ON CONFLICT DO
-UPDATE reaction.
-
-V032 phục vụ "Trang thành viên": bảng `community.member` (id, actor unique, name, hidden mặc định false, created_at).
-Điền một dòng cho mỗi tài khoản đã đăng bài hoặc bình luận không thay mặt page, `created_at` là lần viết đầu tiên và
-`name` là tên ở lần viết gần nhất. Viết bài hoặc bình luận cá nhân dùng INSERT ... ON CONFLICT (actor) DO UPDATE tên.
-
-V031 phục vụ "Thích và trả lời bình luận": cột `community.comment.parent_id` (FK bình luận, null với bình luận gốc) kèm
+V033 phục vụ "Thích và trả lời bình luận": cột `community.comment.parent_id` (FK bình luận, null với bình luận gốc) kèm
 index một phần cho câu trả lời; bảng `community.comment_like` (id, comment_id FK bình luận, actor, created_at),
 unique(comment_id, actor). Thích dùng INSERT ... ON CONFLICT DO NOTHING như `post_like`. Bình luận cũ là bình luận gốc,
 không đổi dữ liệu.
+
+V034 phục vụ "Trang thành viên": bảng `community.member` (id, actor unique, name, hidden mặc định false, created_at).
+Điền một dòng cho mỗi tài khoản đã đăng bài hoặc bình luận không thay mặt page, `created_at` là lần viết đầu tiên và
+`name` là tên ở lần viết gần nhất. Viết bài hoặc bình luận cá nhân dùng INSERT ... ON CONFLICT (actor) DO UPDATE tên.
+
+V035 phục vụ "Biểu cảm": cột `reaction` varchar(16) NOT NULL mặc định `LIKE` cho `community.post_like` và
+`community.comment_like`, CHECK trong sáu giá trị. Lượt thích cũ thành 👍. Chọn biểu cảm dùng INSERT ... ON CONFLICT DO
+UPDATE reaction.
+
+V036 thêm `community.member.region` varchar(2), null khi chưa chọn, CHECK hai chữ hoa. Không đổi dữ liệu.
+
+V037 phục vụ "Bài của thành viên": `community.post.page_id` cho phép null, bài thành viên cũ bỏ page và bỏ ghim, CHECK
+bài có page khi và chỉ khi viết với tư cách page, index (actor, created_at DESC) cho bài thành viên;
+`community.report.page_id` cho phép null.
+
+V038 tạo `community.member_follow` (id, member_id FK thành viên, actor, created_at), unique(member_id, actor), index (actor,
+created_at DESC). Theo dõi dùng INSERT ... ON CONFLICT DO NOTHING.
+
+V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, entity_id, actor, created_at),
+unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
+`entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
@@ -1451,6 +1509,10 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/competitions/{id}/verifications | {part,contentToken,label?,note?}; cần thêm tournament:publish. Ghi dấu, hoặc làm mới dấu đã có của cùng phần và token. Phần hoặc token sai dạng, nhãn quá 200 hay ghi chú quá 1000 ký tự trả 400 |
 | POST /admin/competitions/{id}/verifications/{verificationId}/remove | Cần thêm tournament:publish. Xóa một dấu, trả 204; dấu của giải khác trả 404 |
 | GET /admin/competitions/verifications | [{tournamentId,parts,lastVerifiedAt}] của mọi giải có dấu: số phần có dấu (mọi phiên bản) và lần đánh dấu mới nhất |
+| GET /admin/format-templates | [{id,version,name,note?,stages,createdAt,updatedAt,editedByName?,uses:[{tournamentId,templateVersion,same}]}] theo tên (xem "Thể thức dùng chung"); cần tournament:read |
+| POST /admin/format-templates | {name,note?,stages}; cần thêm tournament:write. Tên rỗng hay quá 200 ký tự, ghi chú quá 2000, không có giai đoạn hoặc giai đoạn sai luật trả 400; tên đã có trả 409 |
+| PUT /admin/format-templates/{id} | {version,name,note?,stages}; cần thêm tournament:write. Sai version trả 409, mẫu không có trả 404. Không đổi giải nào |
+| POST /admin/format-templates/{id}/remove | Cần thêm tournament:write. Bỏ mẫu, trả 204; giải đã chép giữ luật và tên mẫu |
 
 Lỗi page: PAGE_NOT_FOUND 404, PAGE_ACTION_FORBIDDEN 403, PAGE_CONFLICT 409, PAGE_INVALID_CONTENT 422.
 Thi đấu dùng bộ TOURNAMENT_* hiện có. Không tin vai trò hoặc tên tác giả do client gửi trong body.

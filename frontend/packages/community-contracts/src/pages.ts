@@ -161,7 +161,7 @@ export type CommunityPost = {
   reactions?: ReactionCounts
   /** The country the writer's member page shows (ISO 3166), null like `authorId`. */
   authorRegion?: string | null
-  /** The key of the writer's profile card in wiki-service (ADR-039), null like `authorId`. */
+  /** The key of the writer's profile card in wiki-service (ADR-042), null like `authorId`. */
   authorProfileKey?: string | null
 }
 /** How a reader reacts to a post or a comment; each reader keeps one (spec 04, reactions). */
@@ -216,7 +216,7 @@ export type CommunityMember = {
   name: string
   /** The country the member chose (ISO 3166), or null. */
   region: string | null
-  /** The key of the account's profile card in wiki-service: introduction, avatar and cover (ADR-039). */
+  /** The key of the account's profile card in wiki-service: introduction, avatar and cover (ADR-042). */
   profileKey?: string
   activeSince: string
   posts: number

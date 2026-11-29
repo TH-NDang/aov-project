@@ -39,7 +39,7 @@ const memberTabs: [MemberTab, StreamIconName, readonly [string, string]][] = [
 
 /**
  * A community member's page (spec 04, member pages): the head as game communities draw it, with the cover, avatar and
- * introduction of their profile card (ADR-039), then three tabs: their posts, their comments, and the posts they
+ * introduction of their profile card (ADR-042), then three tabs: their posts, their comments, and the posts they
  * reacted to, in one column like the feed. The tab is in the address
  * (`?tab=`), so a link and the back button keep it. A page its member hides, or an id that names nobody, reads as
  * missing. Search engines are asked not to index it.

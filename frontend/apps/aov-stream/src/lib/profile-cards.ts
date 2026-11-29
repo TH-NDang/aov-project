@@ -17,7 +17,7 @@ export const profileCardKeys = { card: (key: string) => ["profile-card", key] as
 
 /**
  * The public card (introduction, avatar, cover) behind a member page or a member's writing, by the key community-service
- * hands out (ADR-039). Every card a screen asks for in one render goes out in one request. The avatar URL is signed for
+ * hands out (ADR-042). Every card a screen asks for in one render goes out in one request. The avatar URL is signed for
  * 15 minutes, so a card is read again after 10. Null when the account never saved a profile.
  */
 export function useProfileCard(key: string | null | undefined) {
