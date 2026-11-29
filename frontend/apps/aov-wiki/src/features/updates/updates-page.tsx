@@ -4,7 +4,7 @@ import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
+import { useKeptRows } from "../../lib/use-scroll-memory"
 import { patchChangeLabel } from "../../lib/change-kinds"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
@@ -197,7 +197,7 @@ export function UpdatesPage() {
       b.sequence - a.sequence
     )
   })
-  const revealed = useRevealedRows(ordered, `${scope.region}:${scope.locale}`, BATCH)
+  const revealed = useKeptRows(ordered, `${scope.region}:${scope.locale}`, BATCH)
   const groups = new Map<string, PatchRelease[]>()
   for (const release of revealed.rows) {
     const season = variants.get(release.variantId)?.seasonId ?? ""

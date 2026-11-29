@@ -1,4 +1,6 @@
 import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
+import { mechanicSkillKey } from "@aov/ui/lib/skill-rank-values"
+import type { PublicSkill } from "./hero-api"
 /** Readable wording for published hero change records. Unknown keys and formulas stay as the source wrote them. */
 const text = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
@@ -56,6 +58,15 @@ export function changeFieldLabel(key: string | null | undefined, locale: string)
 }
 
 /** Skill keys follow skill-{slot}-{form}; slot 0 is the passive. */
+/**
+ * The skill a change is about: its own key, or for a mechanic note the skill its name points at, the way the patch
+ * notes name it ("Chiêu 3", "Nội tại"). Such a note then sits with that skill, under its name and icon.
+ */
+export function changeSkillKey(change: HeroChangeItem, skills: readonly PublicSkill[] = []) {
+  if (change.skillKey) return change.skillKey
+  return change.type === "HERO_MECHANIC_CHANGE" ? mechanicSkillKey(change.mechanicKey, skills) : undefined
+}
+
 export function changeSkillLabel(key: string | null | undefined, locale: string) {
   if (key === "passive" || key === "capture-passive") return text(locale, "Nội tại", "Passive")
   const slot = /^(?:capture-)?skill-(\d+)/.exec(key ?? "")?.[1]

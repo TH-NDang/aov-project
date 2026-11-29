@@ -1,7 +1,7 @@
 import { WikiHeader } from "./components/wiki-header"
 import { WikiHome } from "./features/home/wiki-home"
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router"
-import { lazy, Suspense, useEffect } from "react"
+import { lazy, Suspense } from "react"
 import { HeroDirectoryLoading, HeroDetailLoading } from "./features/hero/components/hero-loading"
 import { WikiLibraryLayout } from "./layout/wiki-library-layout"
 import { SkinDirectoryLoading } from "./features/skins/skin-loading"
@@ -15,6 +15,7 @@ import { legacyWarehouseTarget, WAREHOUSE_TABS, wikiScrollKey } from "./lib/wiki
 import { homeMeta } from "./lib/seo/page-meta"
 import { usePageHead } from "./lib/seo/use-page-head"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
+import { useScrollMemory } from "./lib/use-scroll-memory"
 
 const TermsPage = lazy(() => import("./features/terms/terms-page").then((module) => ({ default: module.TermsPage })))
 const UpdatesPage = lazy(() =>
@@ -92,10 +93,7 @@ function HomePage() {
 export default function App() {
   const { locale } = useWikiContext()
   const { pathname } = useLocation()
-  const scrollKey = wikiScrollKey(pathname)
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [scrollKey])
+  useScrollMemory(wikiScrollKey(pathname))
 
   return (
     <>
