@@ -12,6 +12,7 @@ import { ReferenceText } from "../../../components/reference-text"
 import { useSections } from "../../../components/place-trail"
 import { ProfileHead } from "./profile-head"
 import { LiveBlock } from "./profile-home"
+import { PageFollowButton } from "./page-follow"
 import { ProfileOptions } from "./profile-options"
 import { HistoryRows } from "./profile-records"
 import { distinctHistory } from "../model/profile-records-model"
@@ -86,11 +87,19 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
         places={[tournaments]}
         kicker={<Link to="/explore?kind=CIRCUIT">{text("Hệ thống giải", "Tournament circuit")}</Link>}
         region={region ? { code: regionKey(content.country)!, name: region } : null}
-        figures={
-          seasonCount
+        figures={[
+          ...(seasonCount
             ? [{ value: String(seasonCount), label: text("mùa giải", seasonCount === 1 ? "season" : "seasons") }]
-            : []
-        }
+            : []),
+          ...(profile.followers
+            ? [
+                {
+                  value: profile.followers.toLocaleString(languageTag),
+                  label: text("người theo dõi", profile.followers === 1 ? "follower" : "followers"),
+                },
+              ]
+            : []),
+        ]}
         channels={content.links.length > 0 && <ProfileSocials pageId={profile.id} links={content.links} />}
         description={
           content.biography && <ReferenceText text={content.biography} about={[pageReferenceKey(profile)]} />
@@ -105,7 +114,12 @@ export function CircuitProfile({ profile }: { profile: CommunityProfile }) {
           )
         }
         aside={<Holder views={views} name={content.name} />}
-        actions={!compact && <ProfileOptions profile={profile} />}
+        actions={
+          <>
+            <PageFollowButton profile={profile} />
+            {!compact && <ProfileOptions profile={profile} />}
+          </>
+        }
       />
       {tabRow}
       {tab === "history" ? (
