@@ -391,18 +391,6 @@ Trang Import chuẩn bị dữ liệu/ảnh rồi gửi một tác vụ có UUID
 
 Lịch phát hành trong patch hiển thị từng thị trường với khoảng từ–đến. Mốc đến suy ra từ bản cập nhật tiếp theo đã lên lịch/xuất bản tại cùng thị trường hoặc kết thúc liên kết ruleset nếu đến trước; chưa có mốc thì hiển thị rõ chưa xác định. Kết thúc mùa không tự kết thúc patch. Không cần migration cho thay đổi giao diện này.
 
-### Thứ tự đặc điểm (ADR-040)
-
-Trang **Thứ tự đặc điểm** (`/hero/trait-order`, nhóm Tướng) sắp các tướng của từng đặc điểm, mạnh nhất lên đầu; vị trí
-là hạng Wiki hiện. Chọn nhóm rồi đặc điểm (điện thoại: ô chọn). Phần **Đã xếp** kéo bằng tay nắm (bàn phím: Space và mũi
-tên), gõ số vào ô vị trí rồi Enter, hoặc dùng nút lên/xuống và bỏ khỏi thứ tự. Phần **Chờ xếp** là tướng chưa có vị trí,
-xếp sẵn theo bộ kỹ năng (nhiều chiêu, có nội tại, khống chế lâu, hồi chiêu ngắn); **Xếp nốt N tướng theo gợi ý** đưa cả
-phần này xuống cuối thứ tự. **Dán danh sách** nhận thứ tự viết sẵn, mỗi dòng một tên tướng (bỏ dấu, hoa thường, số thứ tự
-đầu dòng đều được). Dòng đã đổi so với bản lưu được tô; **Lưu thứ tự** gửi cả thứ tự của đặc điểm, đổi đặc điểm khi chưa
-lưu thì hỏi lại. Thứ tự có hiệu lực ngay trên Wiki; tướng chưa xếp không có hạng. Xem cần `catalog:read`, sắp cần
-`hero:write`. Mỗi dòng ghi các chiêu mang đặc điểm (Nội tại, Chiêu 1… kèm tên), rồi số giây khống chế và hồi chiêu.
-Hai dạng của Flowborn hiện như hai tướng, tên và ảnh lấy từ danh sách dạng của tướng (`playableByCode`).
-
 ## Truy cập trong cùng Wi-Fi
 
 Xem IPv4 Wi-Fi bằng `ipconfig`, ví dụ `192.168.1.6`. Trong `frontend` chạy:

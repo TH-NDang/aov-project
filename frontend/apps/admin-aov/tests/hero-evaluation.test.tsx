@@ -89,6 +89,55 @@ test("suppression is suggested as its own trait next to the hard control it also
   )
 })
 
+test("a kit whose active skills spend no mana is tagged as a whole, naming the resource it spends instead", () => {
+  const energy = (value: number, display: string) => ({ energyCost: { value, display } })
+  const [noMana] = suggestTraits([
+    skill(
+      "skill-1-1",
+      "ACTIVE",
+      "Phi tiêu",
+      "Gây 100 sát thương vật lý.",
+      energy(0, "<color=#62A2CC>N.lượng: 0</color>"),
+    ),
+    skill("skill-2-1", "ACTIVE", "Ám khí", "Gây 120 sát thương vật lý.", energy(50, "Nội năng cần: 50")),
+  ]).filter((suggestion) => suggestion.code === "NO_MANA")
+  const manaKit = suggestTraits([
+    skill("skill-1-1", "ACTIVE", "Cầu lửa", "Gây 300 sát thương phép.", energy(80, "N.lượng: 80")),
+  ])
+  const unpriced = suggestTraits([skill("skill-1-1", "ACTIVE", "Cầu lửa", "Gây 300 sát thương phép.")])
+
+  assert.deepEqual(noMana!.skillKeys, [], "A trait of the whole kit names no skill")
+  assert.equal(noMana!.detail, "Dùng nội năng thay năng lượng")
+  assert.ok(!manaKit.some((suggestion) => suggestion.code === "NO_MANA"))
+  assert.ok(!unpriced.some((suggestion) => suggestion.code === "NO_MANA"), "A kit without costs read says nothing")
+})
+
+test("an ultimate with a level 1 cooldown of 20 seconds or less is fast, and one of 0 seconds is a recast", () => {
+  const ultimate = (key: string, cooldown: number) =>
+    skill(key, "ACTIVE", `Chiêu cuối ${key}`, "Gây 300 sát thương phép.", { cooldown: { value: cooldown } })
+  const fast = suggestTraits([ultimate("skill-3-1", 12), ultimate("skill-3-2", 0), ultimate("skill-2-1", 5)]).find(
+    (suggestion) => suggestion.code === "FAST_ULTIMATE",
+  )
+  const slow = suggestTraits([ultimate("skill-3-1", 21)])
+
+  assert.deepEqual(fast!.skillKeys, ["skill-3-1"])
+  assert.equal(fast!.detail, "Chiêu cuối skill-3-1 (hồi chiêu 12 giây)")
+  assert.ok(!slow.some((suggestion) => suggestion.code === "FAST_ULTIMATE"))
+})
+
+test("engages, cooldown resets, summons and form changes are read from the skill text", () => {
+  const codes = (description: string) =>
+    suggestTraits([skill("skill-1-1", "ACTIVE", "Chiêu", description)]).map((suggestion) => suggestion.code)
+
+  assert.ok(codes("Lao tới vị trí chỉ định và hất tung những kẻ địch trúng chiêu 1 giây.").includes("ENGAGE"))
+  assert.ok(!codes("Lao tới vị trí chỉ định và làm choáng mục tiêu 1 giây.").includes("ENGAGE"), "One target")
+  assert.ok(codes("Khi hạ gục tướng địch, hồi chiêu của chiêu này được làm mới.").includes("COOLDOWN_RESET"))
+  assert.ok(!codes("Đánh trúng tướng địch sẽ làm mới chiêu 2.").includes("COOLDOWN_RESET"), "No takedown")
+  assert.ok(codes("Triệu hồi 2 phân thân chiến đấu cùng bản thân.").includes("SUMMON"))
+  assert.ok(codes("Bản thân hóa thân thành rồng, tăng 20% tốc chạy.").includes("FORM_SHIFT"))
+  assert.ok(!codes("Biến hình kẻ địch thành gà trong 1 giây.").includes("FORM_SHIFT"), "Turning an enemy is control")
+})
+
 test("saved traits keep the fixed order, skills that still exist and written details only", () => {
   const traits = cleanTraits(
     [
