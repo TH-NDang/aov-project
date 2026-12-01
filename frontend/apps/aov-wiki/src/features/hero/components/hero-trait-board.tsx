@@ -1,29 +1,27 @@
-import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
-import { heroTraitInfo } from "@aov/ui/lib/hero-traits"
+import { HERO_TRAIT_GROUPS, heroTraitInfo } from "@aov/ui/lib/hero-traits"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { SkillIcon } from "../../../components/hero-skill-icon"
 import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
-import type { TraitStanding } from "../model/hero-trait-standing"
+import { traitSkillNotes } from "../model/hero-trait-skills"
+import { traitGroups, type HeroTrait } from "../model/hero-trait-list"
 import { skillLabel } from "./skill-slot-label"
-import { TRAIT_GROUP_ICONS, TraitRanking } from "./hero-trait-ranking"
+import { TRAIT_GROUP_ICONS, TraitHeroes } from "./hero-trait-heroes"
 import "./hero-trait-board.css"
 
 interface BoardProps {
   hero: HeroDetail
-  standings: readonly TraitStanding[]
+  traits: readonly HeroTrait[]
   onOpenSkill: (skillKey: string) => void
 }
 
 /** The abilities that give a trait, as small pictures that open the ability above. */
 function TraitSkills({
   hero,
-  standing,
+  named,
   onOpenSkill,
-}: { hero: HeroDetail; standing: TraitStanding } & Pick<BoardProps, "onOpenSkill">) {
+}: { hero: HeroDetail; named: readonly PublicSkill[] } & Pick<BoardProps, "onOpenSkill">) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const kit = hero.content.skills?.skills ?? []
-  const named = standing.skillKeys.flatMap((key) => kit.filter((skill: PublicSkill) => skill.skillKey === key))
   if (!named.length) return null
   return (
     <span className="wiki-trait-skills">
@@ -41,84 +39,53 @@ function TraitSkills({
   )
 }
 
-function Place({ standing }: { standing: TraitStanding }) {
+function TraitRow({ hero, trait, onOpenSkill }: { trait: HeroTrait } & Omit<BoardProps, "traits">) {
   const text = useWikiText()
-  if (standing.rank == null)
-    return (
-      <span className="wiki-trait-place" title={text("Chưa xếp hạng", "Not ranked yet")}>
-        <strong>–</strong>
-        <small>/{standing.of}</small>
-      </span>
-    )
+  const info = heroTraitInfo(trait.code)!
+  const kit = hero.content.skills?.skills ?? []
+  const named = trait.skillKeys.flatMap((key) => kit.filter((skill: PublicSkill) => skill.skillKey === key))
+  // The parts of the note that name no ability say something of the whole kit, such as what it spends instead of mana.
+  const note = traitSkillNotes(trait.detail, named).rest
   return (
-    <span className="wiki-trait-place">
-      <strong>#{standing.rank}</strong>
-      <small>/{standing.of}</small>
-    </span>
+    <li className="wiki-trait-row">
+      <TraitHeroes code={trait.code} heroId={hero.id} of={trait.of}>
+        <button type="button" className="wiki-trait-row-open">
+          <span className="wiki-trait-row-name">{text(info.shortVi, info.shortEn)}</span>
+          <span className="wiki-trait-row-of">{text(`${trait.of} tướng`, `${trait.of} heroes`)}</span>
+        </button>
+      </TraitHeroes>
+      <TraitSkills hero={hero} named={named} onOpenSkill={onOpenSkill} />
+      {note && <p className="wiki-trait-row-note">{note}</p>}
+    </li>
   )
 }
 
-/** The three traits the hero ranks highest at as medals, the others as small tiles under them. */
-function MedalBoard({ hero, standings, onOpenSkill }: BoardProps) {
+/**
+ * The hero's kit traits gathered from its abilities, by group. Each trait opens the heroes that share it, and its
+ * abilities open the ability above.
+ */
+export function HeroTraitBoard({ hero, traits, onOpenSkill }: BoardProps) {
   const text = useWikiText()
-  const top = standings.filter((standing) => standing.rank != null).slice(0, 3)
-  const rest = standings.filter((standing) => !top.includes(standing))
+  if (!traits.length) return null
   return (
     <div className="wiki-trait-board">
-      <ol className="wiki-trait-medals">
-        {top.map((standing) => {
-          const info = heroTraitInfo(standing.code)!
-          const Icon = TRAIT_GROUP_ICONS[standing.group]
-          return (
-            <li key={standing.code} data-group={standing.group}>
-              <TraitRanking code={standing.code} heroId={hero.id} of={standing.of}>
-                <button type="button" className="wiki-trait-medal">
-                  <span className="wiki-trait-medal-badge">
-                    {medalOf(standing.rank!) ? (
-                      <RankBadge place={standing.rank!} size={56} />
-                    ) : (
-                      <span className="wiki-trait-medal-socket">{standing.rank}</span>
-                    )}
-                  </span>
-                  <span className="wiki-trait-medal-name">
-                    <Icon size={16} />
-                    {text(info.shortVi, info.shortEn)}
-                  </span>
-                  <span className="wiki-trait-medal-of">
-                    {text(`trong ${standing.of} tướng`, `of ${standing.of} heroes`)}
-                  </span>
-                </button>
-              </TraitRanking>
-              <TraitSkills hero={hero} standing={standing} onOpenSkill={onOpenSkill} />
-            </li>
-          )
-        })}
-      </ol>
-      {!!rest.length && (
-        <ul className="wiki-trait-tiles">
-          {rest.map((standing) => {
-            const info = heroTraitInfo(standing.code)!
-            const Icon = TRAIT_GROUP_ICONS[standing.group]
-            return (
-              <li key={standing.code} data-group={standing.group}>
-                <TraitRanking code={standing.code} heroId={hero.id} of={standing.of}>
-                  <button type="button" className="wiki-trait-tile">
-                    <Icon size={16} />
-                    <span className="wiki-trait-tile-name">{text(info.shortVi, info.shortEn)}</span>
-                    <Place standing={standing} />
-                  </button>
-                </TraitRanking>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      {traitGroups(traits).map(({ group, traits: rows }) => {
+        const label = HERO_TRAIT_GROUPS.find((entry) => entry.key === group)!
+        const Icon = TRAIT_GROUP_ICONS[group]
+        return (
+          <section key={group} className="wiki-trait-group" data-trait-group={group}>
+            <h3 className="wiki-trait-group-head">
+              <Icon size={16} />
+              {text(label.vi, label.en)}
+            </h3>
+            <ul>
+              {rows.map((trait) => (
+                <TraitRow key={trait.code} hero={hero} trait={trait} onOpenSkill={onOpenSkill} />
+              ))}
+            </ul>
+          </section>
+        )
+      })}
     </div>
   )
-}
-
-/** The hero's kit traits gathered from its abilities, each with where the hero stands among the heroes sharing it. */
-export function HeroTraitBoard(props: BoardProps) {
-  if (!props.standings.length) return null
-  return <MedalBoard {...props} />
 }

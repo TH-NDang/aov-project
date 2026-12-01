@@ -3752,7 +3752,7 @@ GET    /api/wiki/v1/hero-traits?region=VN
 }
 ```
 
-Quy tắc: tối đa 32 đặc điểm; `code` thuộc 23 mã của ADR-029 (mã lạ trả 400), không trùng; `skillKeys` tối đa 20, phải
+Quy tắc: tối đa 40 đặc điểm; `code` thuộc 34 mã của ADR-029 (mã lạ trả 400), không trùng; `skillKeys` tối đa 20, phải
 là kỹ năng của phần kỹ năng hiện tại của bản nháp (có thể rỗng, khóa lặp lại được gộp); `translations` tối đa 30,
 locale chuẩn không trùng, `detail` 1–300 ký tự. Sai trả 422 `HERO_INVALID_CONTENT`. Server sắp đặc điểm theo thứ tự
 cố định, kỹ năng và locale theo thứ tự chữ, bỏ khoảng trắng hai đầu. Không đổi gì thì không tạo phiên bản kỹ năng mới.
@@ -3770,29 +3770,8 @@ qua, khóa kỹ năng không còn trong bộ kỹ năng mới bị bỏ khỏi �
 có dòng chi tiết trả `detail: null`, `actualLocale: null`, `fallbackApplied: false`. Hồ sơ có `strengths`,
 `weaknesses`, `counterTips` của bản dịch đã chọn, chưa viết thì `null`.
 
-**Hạng trong từng đặc điểm (ADR-040).** `GET /hero-traits?region=VN` trả mỗi mã một mục
-`{code, heroes: [{id, code, rank}]}`: các tướng và dạng người đọc đang thấy có đặc điểm, tướng đã xếp trước theo thứ
-tự biên tập viên sắp (hạng 1 là mạnh nhất, đếm liền từ 1, không có hạng trùng), rồi tướng chưa xếp (`rank: null`) theo
-thứ tự của bộ kỹ năng.
-
-```http
-GET    /api/wiki/v1/admin/hero-trait-orders?region=VN
-PUT    /api/wiki/v1/admin/hero-trait-orders/{code}
-```
-
-- `GET` cần `catalog:read`, trả `{region, traits: [{code, revision, heroes: [{id, code, rank, skills: [{key, slot,
-  passive, name}], control, cooldown}]}]}` theo thứ tự cố định của 23 mã; `heroes` xếp như `/hero-traits`. `revision` đặt tên cho thứ tự
-  đang lưu của đặc điểm. `skills` là các kỹ năng mang đặc điểm theo thứ tự của đặc điểm: `slot` là vị trí game đánh số
-  (0 là nội tại, theo `sourceSlot` của ảnh chụp hoặc khóa `skill-N-M`, không rõ thì `null`), `passive` là nội tại, `name`
-  là tên tiếng Việt hoặc tên ở ngôn ngữ đầu tiên. `control` là số giây khống
-  chế lớn nhất đọc từ dòng chi tiết tiếng Việt (chỉ `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`), `cooldown` là hồi chiêu cấp 1 nhỏ
-  nhất của kỹ năng chủ động; không đọc được thì `null`. Tham số lạ trả 400.
-- `PUT` cần `hero:write`, body `{heroes: [heroId...], revision}`: cả thứ tự của một đặc điểm, mạnh nhất trước, tối đa
-  200 tướng, mỗi tướng một lần; tướng không có trong danh sách thành chưa xếp, danh sách rỗng bỏ cả thứ tự. `revision`
-  là giá trị đã đọc từ `GET`. Thiếu `heroes` hay `revision`, tướng lặp hay quá 200 trả 422 `HERO_INVALID_CONTENT`,
-  tướng không tồn tại 404 `HERO_NOT_FOUND`, mã lạ 400, `revision` khác thứ tự đang lưu 409 `HERO_TRAIT_ORDER_CONFLICT`
-  và không lưu gì. Thành công trả 204; thứ tự đổi thì ghi audit `HERO_TRAIT_ORDER_SET` (aggregate `HERO_TRAIT_ORDER`,
-  id cố định theo mã, metadata là mã, thứ tự trước và sau).
+**Không xếp hạng (29/11/2026).** `GET /hero-traits` không còn `rank`; hai endpoint
+`/admin/hero-trait-orders` và lỗi `HERO_TRAIT_ORDER_CONFLICT` của ADR-040 đã bỏ, V098 xóa thứ tự đã lưu.
 
 **Số liệu đấu hạng** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`, `^[A-Z]{2,16}$`) và `mode` (mặc định
 `RANKED_ELITE`, `^[A-Z][A-Z0-9_]*$`); giá trị sai mẫu hay tham số lạ đều trả 400 `INVALID_QUERY_PARAMETER` như mọi
@@ -3845,7 +3824,7 @@ theo id của dạng. Không phân trang: mỗi tướng của game có tối đ
 `null` và `entries` rỗng.
 
 **Tướng theo đặc điểm** — không cần đăng nhập; chỉ nhận `region` (mặc định `VN`). Trả
-`{region, traits:[{code, heroes:[{id, code}]}]}` cho cả 23 mã theo thứ tự cố định, tính từ phiên bản người đọc đang
+`{region, traits:[{code, heroes:[{id, code}]}]}` cho cả 34 mã theo thứ tự cố định, tính từ phiên bản người đọc đang
 thấy của từng tướng trong thị trường. Liệt kê tướng thường và từng dạng; tướng chứa các dạng không có trong danh sách.
 
 ## Tệp nguồn riêng tư và dung lượng R2 (ADR-030)

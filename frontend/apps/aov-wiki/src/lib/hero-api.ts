@@ -221,15 +221,12 @@ export interface HeroRankingReading {
   } | null
 }
 
-/**
- * Every hero that has each kit trait in a market, strongest first, so a trait can list the other heroes that share it
- * and say where this one stands.
- */
+/** Every hero that has each kit trait in a market, so a trait can list the other heroes that share it. */
 export interface HeroTraitIndex {
   region: string
   traits: {
     code: string
-    heroes: { id: string; code: string; rank?: number | null }[]
+    heroes: { id: string; code: string }[]
   }[]
 }
 

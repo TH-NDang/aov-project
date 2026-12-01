@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -175,7 +174,7 @@ class HeroEvaluationIntegrationTest {
                 .containsEntry("counterTips", "Chờ hết miễn khống.");
 
         var index = (List<Map<String, Object>>) send(get(ROOT + "/hero-traits"), null, 200).get("traits");
-        assertThat(index).hasSize(23);
+        assertThat(index).hasSize(34);
         assertThat(heroesWith(index, "DASH")).containsExactly("florentino");
         assertThat(heroesWith(index, "TRUE_DAMAGE")).isEmpty();
         send(get(ROOT + "/hero-traits").param("unknown", "1"), null, 400);
@@ -190,66 +189,25 @@ class HeroEvaluationIntegrationTest {
     }
 
     @Test
-    void editorsOrderTheHeroesOfATraitAndReadersSeeOnlyThePlacedOnesRanked() throws Exception {
-        UUID florentino = publishedWithTraits("florentino", "Florentino",
-                trait("HARD_CC", List.of("skill-1-1"), "Hào hoa (choáng 0.75 giây)"),
-                Map.of("code", "DASH", "skillKeys", List.of("skill-1-1", "skill-2-1"), "translations", List.of()));
-        UUID nakroth = publishedWithTraits("nakroth", "Nakroth",
-                trait("HARD_CC", List.of("skill-2-1"), "Trảm phong (hất tung 1 giây)"),
-                trait("SUPPRESS", List.of("skill-2-1"), "Trảm phong (áp chế 1.5 giây)"),
-                Map.of("code", "DASH", "skillKeys", List.of("skill-2-1"), "translations", List.of()));
-        UUID murad = publishedWithTraits("murad", "Murad",
-                Map.of("code", "DASH", "skillKeys", List.of("skill-1-1"), "translations", List.of()));
+    void tempoAndPlaystyleTagsListTheHeroesThatHaveThemWithoutAnyRank() throws Exception {
+        var draft = draft("murad", "Murad");
+        UUID hero = uuid(draft, "heroId");
+        draft = send(put(path(hero, id(draft)) + "/traits"), Map.of("expectedDraftVersion", number(draft, "version"),
+                "traits", List.of(trait("FAST_ULTIMATE", List.of("skill-2-1"), "Chiêu 2 (hồi chiêu 12 giây)"),
+                        Map.of("code", "NO_MANA", "skillKeys", List.of(), "translations", List.of()),
+                        Map.of("code", "HIT_AND_RUN", "skillKeys", List.of("skill-1-1"), "translations", List.of()))),
+                200);
+        publish(draft);
 
-        var board = board();
-        assertThat(boardHeroes(board, "DASH")).extracting(h -> h.get("code"), h -> h.get("rank"),
-                h -> ((List<?>) h.get("skills")).size())
-                .containsExactly(tuple("florentino", null, 2), tuple("murad", null, 1), tuple("nakroth", null, 1));
-        assertThat((List<Map<String, Object>>) boardHeroes(board, "DASH").getFirst().get("skills"))
-                .extracting(s -> s.get("key"), s -> s.get("slot"), s -> s.get("passive"), s -> s.get("name"))
-                .containsExactly(tuple("skill-1-1", 1, false, "Chiêu 1"), tuple("skill-2-1", 2, false, "Chiêu 2"));
-        assertThat(boardHeroes(board, "HARD_CC"))
-                .extracting(h -> h.get("code"), h -> ((Number) h.get("control")).doubleValue())
-                .containsExactly(tuple("nakroth", 1.0), tuple("florentino", 0.75));
-        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("florentino", null),
-                tuple("murad", null), tuple("nakroth", null));
-        assertThat(boardHeroes(board, "SUPPRESS"))
-                .extracting(h -> h.get("code"), h -> ((Number) h.get("control")).doubleValue())
-                .containsExactly(tuple("nakroth", 1.5));
-        send(put(ROOT + "/admin/hero-trait-orders/SUPPRESS"), order(revision(board, "SUPPRESS"), nakroth), 204);
-        assertThat(rankedWith(traitIndex(), "SUPPRESS")).containsExactly(tuple("nakroth", 1));
-
-        String dash = ROOT + "/admin/hero-trait-orders/DASH";
-        String first = revision(board, "DASH");
-        send(put(dash), order(first, nakroth, florentino), 204);
-        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("nakroth", 1), tuple("florentino", 2),
-                tuple("murad", null));
-        assertThat(code(send(put(dash), order(first, florentino), 409))).isEqualTo("HERO_TRAIT_ORDER_CONFLICT");
-
-        send(put(dash), order(revision(board(), "DASH"), murad, florentino, nakroth), 204);
-        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("murad", 1), tuple("florentino", 2),
-                tuple("nakroth", 3));
-        send(put(dash), order(revision(board(), "DASH"), florentino), 204);
-        assertThat(rankedWith(traitIndex(), "DASH")).containsExactly(tuple("florentino", 1), tuple("murad", null),
-                tuple("nakroth", null));
-        send(put(dash), order(revision(board(), "DASH"), florentino), 204);
-        assertThat(rankedWith(traitIndex(), "HARD_CC")).containsExactly(tuple("nakroth", null),
-                tuple("florentino", null));
-
-        String latest = revision(board(), "DASH");
-        assertThat(code(send(put(dash), order(latest, florentino, florentino), 422)))
-                .isEqualTo("HERO_INVALID_CONTENT");
-        assertThat(code(send(put(dash), order(null, florentino), 422))).isEqualTo("HERO_INVALID_CONTENT");
-        assertThat(code(send(put(dash), order(latest, UUID.randomUUID()), 404))).isEqualTo("HERO_NOT_FOUND");
-        send(put(ROOT + "/admin/hero-trait-orders/FLYING"), order(latest, florentino), 400);
-        send(get(ROOT + "/admin/hero-trait-orders").param("unknown", "1"), null, 400);
-        mvc.perform(put(dash).with(jwt().authorities(new SimpleGrantedAuthority("catalog:read")))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(order(latest, florentino))))
-                .andExpect(status().isForbidden());
-
-        assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action='HERO_TRAIT_ORDER_SET'")
-                .query(Long.class).single()).isEqualTo(4L);
+        var index = (List<Map<String, Object>>) send(get(ROOT + "/hero-traits"), null, 200).get("traits");
+        assertThat(index).extracting(entry -> entry.get("code")).endsWith("NO_MANA", "FAST_ULTIMATE",
+                "COOLDOWN_RESET", "POKE", "HIT_AND_RUN", "ENGAGE", "KITE", "SUMMON", "FORM_SHIFT");
+        assertThat(heroesWith(index, "NO_MANA")).containsExactly("murad");
+        assertThat(heroesWith(index, "HIT_AND_RUN")).containsExactly("murad");
+        assertThat(heroesWith(index, "POKE")).isEmpty();
+        assertThat(index.stream().filter(entry -> entry.get("code").equals("FAST_ULTIMATE")).findFirst()
+                .map(entry -> ((List<Map<String, Object>>) entry.get("heroes")).getFirst()).orElseThrow())
+                .containsOnlyKeys("id", "code");
     }
 
     @Test
@@ -411,45 +369,6 @@ class HeroEvaluationIntegrationTest {
                 List.of(Map.of("locale", "vi-VN", "detail", detail)));
     }
 
-    @SafeVarargs
-    private UUID publishedWithTraits(String code, String name, Map<String, Object>... traits) throws Exception {
-        var draft = draft(code, name);
-        UUID hero = uuid(draft, "heroId");
-        draft = send(put(path(hero, id(draft)) + "/traits"),
-                Map.of("expectedDraftVersion", number(draft, "version"), "traits", List.of(traits)), 200);
-        publish(draft);
-        return hero;
-    }
-
-    private List<Map<String, Object>> traitIndex() throws Exception {
-        return (List<Map<String, Object>>) send(get(ROOT + "/hero-traits"), null, 200).get("traits");
-    }
-
-    private List<Map<String, Object>> board() throws Exception {
-        return (List<Map<String, Object>>) send(get(ROOT + "/admin/hero-trait-orders"), null, 200).get("traits");
-    }
-
-    private static String revision(List<Map<String, Object>> board, String code) {
-        return board.stream().filter(entry -> entry.get("code").equals(code)).findFirst()
-                .map(entry -> (String) entry.get("revision")).orElseThrow();
-    }
-
-    private static List<Tuple> rankedWith(List<Map<String, Object>> index, String code) {
-        return boardHeroes(index, code).stream().map(h -> tuple(h.get("code"), h.get("rank"))).toList();
-    }
-
-    private static List<Map<String, Object>> boardHeroes(List<Map<String, Object>> traits, String code) {
-        return traits.stream().filter(entry -> entry.get("code").equals(code)).findFirst()
-                .map(entry -> (List<Map<String, Object>>) entry.get("heroes")).orElseThrow();
-    }
-
-    private static Map<String, Object> order(String revision, UUID... heroes) {
-        var order = new HashMap<String, Object>();
-        order.put("heroes", List.of(heroes));
-        order.put("revision", revision);
-        return order;
-    }
-
     private Map<String, Object> draft(String code, String name) throws Exception {
         var draft = send(post(ROOT + "/admin/heroes"), Map.of("code", code, "initialLocale", "vi-VN", "name", name,
                 "rulesetId", ruleset, "releaseId", release), 201);
@@ -506,7 +425,10 @@ class HeroEvaluationIntegrationTest {
     }
 
     private static List<Object> heroesWith(List<Map<String, Object>> index, String code) {
-        return boardHeroes(index, code).stream().map(h -> h.get("code")).toList();
+        return index.stream().filter(entry -> entry.get("code").equals(code)).findFirst()
+                .map(entry -> ((List<Map<String, Object>>) entry.get("heroes")).stream().map(h -> h.get("code"))
+                        .toList())
+                .orElseThrow();
     }
 
     private Map<String, Object> send(MockHttpServletRequestBuilder request, Object body, int status) throws Exception {

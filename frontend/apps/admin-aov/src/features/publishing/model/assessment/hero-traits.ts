@@ -1,6 +1,6 @@
 import { HERO_TRAITS, HERO_TRAIT_GROUPS } from "@aov/ui/lib/hero-traits"
 import type { Skill, Trait, TraitCode } from "@/lib/hero-types"
-import { skillLabel } from "../skills/hero-skills"
+import { skillLabel, skillSlot } from "../skills/hero-skills"
 
 /**
  * The yes/no traits of a hero (ADR-029), as the Admin names them. The machine reads them from the Vietnamese skill text
@@ -127,6 +127,18 @@ const EXECUTE = /(dưới|thấp hơn|ít hơn) \d+% máu|kết liễu|trảm|h�
 const ARMOR_SHRED = /giảm (\d+(?:\.\d+)?%? ?)?(\(\S+\) )?(giáp|kháng phép|giáp phép)(?! ?(của )?bản thân)/u
 const VISION = /lộ diện|tầm nhìn/u
 const DURATION = /(?:(\d+(?:\.\d+)?)\s*(?:-|–|đến|~)\s*)?(\d+(?:\.\d+)?)\s*giây/u
+// An ultimate counts as fast at this level 1 cooldown or below; most ultimates take 31 to 50 seconds.
+export const FAST_ULTIMATE_SECONDS = 20
+// The game labels a mana cost with its short word for mana; any other label is another resource, such as inner
+// energy.
+const MANA_COST = /^n\.\s?lượng$/u
+const TAKEDOWN = /hạ gục|tiêu diệt|kết liễu|hỗ trợ hạ/u
+const RESET =
+  /(làm mới|đặt lại|hoàn lại|xóa) (\S+ ){0,5}(hồi chiêu|chiêu)|(hồi chiêu|chiêu \d) (\S+ ){0,4}(được )?(làm mới|đặt lại)/u
+const SUMMON =
+  /triệu hồi (\S+ ){0,3}(lính|quái|thú|sói|chim|rồng|bản sao|phân thân|ảo ảnh|tay sai|linh hồn|binh|vệ binh|hộ vệ|đệ tử)|tạo (ra )?(\S+ ){0,2}(bản sao|phân thân|ảo ảnh)/u
+const FORM_SHIFT =
+  /(biến hình|hóa thân)(?! (kẻ địch|mục tiêu|chúng|nạn nhân))|chuyển (sang |đổi )?(dạng|hình thái)|đổi (dạng|hình thái)|(hai|2) (dạng|hình thái|tư thế)/u
 
 const strip = (text: string) => text.replace(/<[^>]+>/g, "")
 const squash = (text: string) => text.replace(/\s+/g, " ").trim()
@@ -260,10 +272,28 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
       }
   }
 
+  // What the active skills cost: whether any spends mana, and the names of the other resources they spend.
+  let priced = false
+  let mana = false
+  const resources = new Set<string>()
+
   for (const skill of skills) {
     const read = vietnamese(skill)
     if (!read) continue
     const meta = snapshot(skill)
+    const cost = record(meta?.energyCost)
+    const spent = num(cost?.value)
+    if (skill.kind === "ACTIVE" && spent !== null) {
+      priced = true
+      const resource = squash(strip(String(cost?.display ?? "")).split(":")[0] ?? "")
+      if (spent > 0 && (!resource || MANA_COST.test(lower(resource)))) mana = true
+      else if (spent > 0)
+        resources.add(
+          lower(resource)
+            .replace(/^(tiêu hao|hao) /u, "")
+            .replace(/ (cần|dùng)$/u, ""),
+        )
+    }
     const tags = (Array.isArray(meta?.tags) ? meta.tags : [])
       .filter((tag): tag is string => typeof tag === "string")
       .map((tag) => squash(strip(tag)))
@@ -293,6 +323,9 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
         if (/tăng (\S+ ){0,6}(tốc chạy|tốc đánh|công|giáp|sát thương)|miễn (khống|thương)|giải (trừ|khống)/u.test(text))
           add("ALLY_BUFF", skill, part)
       }
+      if (TAKEDOWN.test(text) && RESET.test(text)) add("COOLDOWN_RESET", skill, part, read.name)
+      if (SUMMON.test(text)) add("SUMMON", skill, part)
+      if (FORM_SHIFT.test(text)) add("FORM_SHIFT", skill, part)
       if (VISION.test(text)) add("VISION", skill, part)
       if (GLOBAL.test(text)) add("GLOBAL", skill, part)
       if (TERRAIN.test(text) && !/không xuyên/u.test(text)) add("WALL_CROSS", skill, part)
@@ -335,13 +368,21 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
       if (held.includes(control)) found.get("SUPPRESS")!.parts.push(`${read.name} (${what})`)
     }
 
-    if (tags.includes("Dịch chuyển") || (skill.kind === "ACTIVE" && DASH_WORD.test(all)))
+    const dashes = tags.includes("Dịch chuyển") || (skill.kind === "ACTIVE" && DASH_WORD.test(all))
+    if (dashes)
       add(
         "DASH",
         skill,
         tagged("Dịch chuyển") ?? sentence(DASH_WORD),
         `${read.name}${cooldown ? ` (hồi chiêu ${seconds(cooldown)} giây)` : ""}`,
       )
+    // A dash that lands hard control or a knock back on several enemies opens a fight.
+    const opener = controls.find((control) => control.area && controlTrait(control.type) !== "SILENCE")
+    if (dashes && skill.kind === "ACTIVE" && opener && controlTrait(opener.type))
+      add("ENGAGE", skill, sentence(DASH_WORD) ?? tagged("Dịch chuyển"), read.name)
+    // A zero cooldown is a toggle or a recast, not a fast ultimate.
+    if (skill.kind === "ACTIVE" && skillSlot(skill) === 3 && cooldown && cooldown <= FAST_ULTIMATE_SECONDS)
+      add("FAST_ULTIMATE", skill, null, `${read.name} (hồi chiêu ${seconds(cooldown)} giây)`)
     if (tags.includes("Không bị khóa m.tiêu") || UNTARGETABLE.test(all))
       add("UNTARGETABLE", skill, sentence(UNTARGETABLE) ?? tagged("Không bị khóa m.tiêu"))
     if (tags.includes("Ẩn thân") || STEALTH.test(all)) add("STEALTH", skill, sentence(STEALTH) ?? tagged("Ẩn thân"))
@@ -360,9 +401,17 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
       add("REVIVE", skill, sentence(REVIVE) ?? (revive ? tagged(revive) : null))
   }
 
+  // A trait of the whole kit, so it names no skill.
+  if (priced && !mana)
+    found.set("NO_MANA", {
+      skillKeys: [],
+      evidence: null,
+      parts: resources.size ? [`Dùng ${[...resources].join(", ")} thay năng lượng`] : [],
+    })
+
   return TRAITS.filter((trait) => found.has(trait.code)).map((trait) => {
     const entry = found.get(trait.code)!
-    // Only crowd control and dashes have something to add to the skill names, which are shown anyway; the other
+    // Crowd control, dashes and the tempo traits add numbers to the skill names, which are shown anyway; the other
     // details are left for the editor to write, such as how long an immunity lasts.
     const detail = [...new Set(entry.parts)].join("; ").slice(0, TRAIT_DETAIL_MAX)
     return { code: trait.code, skillKeys: entry.skillKeys, evidence: entry.evidence, detail }

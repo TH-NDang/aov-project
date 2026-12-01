@@ -1,8 +1,20 @@
 # ADR-040 — Xếp hạng tướng theo từng đặc điểm: biên tập viên tự sắp thứ tự đầy đủ
 
-**Trạng thái:** Chấp nhận (chủ dự án chọn thứ tự đầy đủ và kiểu Huy chương ngày 29/11/2026)  
+**Trạng thái:** Bị thay ngày 29/11/2026: chủ dự án bỏ phần xếp hạng, đặc điểm chỉ còn là nhãn (ADR-029)  
 **Ngày:** 2026-11-28, sửa 2026-11-29  
 **Bổ sung:** ADR-029 (bước 2, đặc điểm có hay không)
+
+## Bị thay (29/11/2026)
+
+Tối 29/11/2026 chủ dự án nghĩ lại: thứ tự do một người tự sắp là ý kiến riêng quá để làm hạng cho người đọc. Quyết
+định mới: bỏ hẳn phần hạng; chủ dự án và Claude xem lại từng tướng theo thứ tự chữ cái và sửa nhãn.
+
+- Bỏ: bảng `hero.hero_trait_order` (V098 xóa bảng cùng các thứ tự đã lưu), `rank` trong `GET /hero-traits`, hai
+  endpoint `/admin/hero-trait-orders`, lỗi `HERO_TRAIT_ORDER_CONFLICT`, trang Admin "Thứ tự đặc điểm", huy chương và
+  hạng `#n` trên Wiki.
+- Giữ: đặc điểm là nhãn của kỹ năng; mục Đánh giá có phần tổng hợp, nay gom theo nhóm; bấm nhãn mở danh sách tướng có
+  đặc điểm, nay theo thứ tự chữ cái (ADR-029, bước 2).
+- Cùng lúc thêm 11 nhãn nhịp chiêu và lối chơi (ADR-029). Phần dưới đây giữ lại làm lịch sử.
 
 ## Bối cảnh
 

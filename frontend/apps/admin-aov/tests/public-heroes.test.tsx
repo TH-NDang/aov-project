@@ -68,27 +68,3 @@ test("the hero list stops at an empty page even when the total says more", async
   assert.equal(all.length, 150)
   assert.equal(heroPages().length, 3)
 })
-
-test("each form of a hero is found by its own code, named after its holder and told apart by its role", async () => {
-  const { playableByCode } = await import("../src/lib/public-heroes")
-  const byCode = playableByCode([
-    { code: "murad", name: "Murad", head: "/heads/murad.png" },
-    {
-      code: "flowborn",
-      name: "Flowborn",
-      head: "/heads/flowborn.png",
-      forms: [
-        { code: "flowborn-ad", formKey: "ad", name: "Flowborn", head: "/heads/ad.png", roles: ["MARKSMAN"] },
-        { code: "flowborn-mid", formKey: "mid", name: "Flowborn", head: "/heads/flowborn.png", roles: ["MAGE"] },
-      ],
-    },
-  ])
-
-  assert.deepEqual(byCode.get("flowborn-mid"), {
-    code: "flowborn-mid",
-    name: "Flowborn (Pháp sư)",
-    head: "/heads/flowborn.png",
-  })
-  assert.equal(byCode.get("flowborn-ad")?.name, "Flowborn (Xạ thủ)")
-  assert.equal(byCode.get("murad")?.head, "/heads/murad.png")
-})

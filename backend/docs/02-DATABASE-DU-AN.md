@@ -408,22 +408,10 @@ với `0`. Giá trị là số đọc từ game, không tính từ `base_value`.
 
 `base_value` là giá trị ở cấp 1 như màn Thuộc tính; `growth_per_level` là mức tăng mỗi cấp, `NULL` khi chưa ghi.
 
-### `hero.hero_trait_order` (V094)
+### `hero.hero_trait_order` (V094, xóa ở V098)
 
-Vị trí biên tập viên đặt cho một tướng trong các tướng cùng có một đặc điểm (ADR-029), 1 là mạnh nhất (ADR-040). Giá
-trị hiện tại, không thuộc phiên bản kỹ năng; biên tập viên đổi trong Admin và người đọc thấy ngay.
-
-| Column | Type | Ghi chú |
-|---|---|---|
-| trait_code | VARCHAR(32) | một trong 23 mã của ADR-029 (V096 thêm `SUPPRESS`) |
-| hero_id | UUID FK `hero.hero` | tướng hoặc dạng (ADR-024) |
-| position | INTEGER | từ 1 |
-| updated_at | TIMESTAMPTZ | |
-
-PK `(trait_code, hero_id)`, `UNIQUE (trait_code, position)` kiểm khi kết thúc transaction (`DEFERRABLE INITIALLY
-DEFERRED`) vì mỗi lần lưu thay cả thứ tự của đặc điểm; chỉ mục `hero_id`. Không có dòng nghĩa là chưa xếp. Hạng công
-khai đếm lại từ 1 trên các tướng đang có đặc điểm ở phiên bản đã xuất bản; dòng của tướng không còn đặc điểm không được
-đọc và mất ở lần lưu kế tiếp của đặc điểm đó.
+Từng lưu thứ tự biên tập viên tự sắp các tướng trong mỗi đặc điểm (ADR-040). Chủ dự án bỏ phần hạng ngày 29/11/2026;
+V098 xóa bảng cùng các thứ tự đã lưu, đặc điểm chỉ còn là nhãn (ADR-029).
 
 ### `hero.stat_rule` (V086)
 
@@ -2456,7 +2444,7 @@ Migration V072 thêm ba bảng con của phần kỹ năng (`hero.hero_skill_set
 | Cột | Ý nghĩa |
 |---|---|
 | `skill_set_revision_id` | FK `hero_skill_set_revision` |
-| `trait_code` | `VARCHAR(32)`, `CHECK` trong 23 mã (V096 thêm `SUPPRESS`): `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`, `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`, `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`, `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION` |
+| `trait_code` | `VARCHAR(32)`, `CHECK` trong 34 mã (V096 thêm `SUPPRESS`, V098 thêm 11 mã nhịp chiêu và lối chơi): `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `BURST`, `SUSTAINED_DAMAGE`, `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`, `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`, `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`, `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION`, `NO_MANA`, `FAST_ULTIMATE`, `COOLDOWN_RESET`, `POKE`, `HIT_AND_RUN`, `ENGAGE`, `KITE`, `SUMMON`, `FORM_SHIFT` |
 
 Khóa chính `(skill_set_revision_id, trait_code)`; chỉ mục `trait_code` phục vụ danh sách tướng theo đặc điểm. Thêm mã
 mới là đổi `CHECK` bằng migration mới.

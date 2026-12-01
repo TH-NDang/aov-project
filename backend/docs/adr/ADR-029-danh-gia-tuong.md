@@ -1,7 +1,7 @@
 # ADR-029 — Đánh giá tướng: số liệu có sẵn, đặc điểm có hay không, nhận định do người viết
 
 **Trạng thái:** Chấp nhận (người dùng duyệt phương án B ngày 2026-11-16), đã triển khai cả ba bước  
-**Ngày:** 2026-11-13, viết lại 2026-11-15, cập nhật theo bản triển khai 2026-11-16
+**Ngày:** 2026-11-13, viết lại 2026-11-15, cập nhật theo bản triển khai 2026-11-16, thêm nhãn 2026-11-29
 
 ## Bối cảnh
 
@@ -84,18 +84,35 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 
 ### Bước 2 — Đặc điểm có hay không
 
-- **Danh sách cố định 23 đặc điểm**, mã ổn định, nhóm theo năm mục:
-  - Sát thương: `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`.
+- **Danh sách cố định 34 đặc điểm** (từ V098), mã ổn định, nhóm theo bảy mục:
+  - Sát thương: `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `BURST`, `SUSTAINED_DAMAGE`.
   - Di chuyển: `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`.
   - Sống sót: `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`.
   - Khống chế: `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`.
   - Đồng đội: `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION`.
+  - Nhịp chiêu: `NO_MANA`, `FAST_ULTIMATE`, `COOLDOWN_RESET`.
+  - Lối chơi: `POKE`, `HIT_AND_RUN`, `ENGAGE`, `KITE`, `SUMMON`, `FORM_SHIFT`.
   Thêm đặc điểm mới là thêm mã vào danh sách (đổi `CHECK` qua Flyway), không đổi cấu trúc.
 - **`SUPPRESS` "Áp chế, không giải được"** (thêm ngày 29/11/2026, V096, chủ dự án chọn): khống chế mà Thanh tẩy và
   "Mở trói" của đồ trợ thủ không giải được, như chủ dự án nhớ ở chiêu cuối Aleister và Arum. Mô tả chính thức của Thanh
   tẩy ("Hóa giải tất cả hiệu ứng bất lợi và khống chế") và Mở trói không nêu ngoại lệ, nên đặc điểm ghi theo từng chiêu
   và biên tập viên xác nhận. Chiêu đó vẫn mang `HARD_CC`, để bảng Khống chế cứng đủ tướng. Admin gợi ý khi chiêu có nhãn
   game "Áp chế", chữ "áp chế", hoặc khống chế cứng kèm câu "không thể bị thanh tẩy / hóa giải".
+- **Mười một nhãn nhịp chiêu và lối chơi** (thêm ngày 29/11/2026, V098, chủ dự án chọn cả 11 trước khi duyệt từng
+  tướng theo thứ tự chữ cái):
+  - `NO_MANA` "Không tốn năng lượng" là đặc điểm của cả bộ kỹ năng, không gắn kỹ năng nào. Admin gợi ý khi có kỹ năng
+    chủ động ghi giá và không kỹ năng chủ động nào tốn "N.lượng" lớn hơn 0; dòng chi tiết nêu thứ được dùng thay, như
+    "Dùng nội năng thay năng lượng" (nội năng, máu, đoản thương). Dữ liệu 29/11/2026: 39 tướng.
+  - `FAST_ULTIMATE` "Chiêu cuối hồi nhanh": chiêu cuối (vị trí 3) có hồi chiêu cấp 1 từ 20 giây trở xuống (chủ dự án
+    chọn mốc 20; phần lớn chiêu cuối hồi 31–50 giây; khoảng 19 tướng). Hồi chiêu 0 là chiêu bật tắt hay dùng lại, không
+    tính. Dòng chi tiết "Tên chiêu (hồi chiêu N giây)".
+  - `COOLDOWN_RESET` "Làm mới chiêu khi hạ gục": một câu vừa nói hạ gục, tiêu diệt hay hỗ trợ hạ, vừa nói làm mới, đặt
+    lại hay hoàn lại hồi chiêu.
+  - `ENGAGE` "Mở giao tranh": kỹ năng chủ động có lướt và khống chế cứng hoặc đẩy, kéo lên nhiều kẻ địch.
+  - `SUMMON` "Triệu hồi" và `FORM_SHIFT` "Đổi dạng" gợi ý từ chữ của mô tả (triệu hồi lính, thú, bản sao; biến hình,
+    chuyển dạng).
+  - `BURST`, `SUSTAINED_DAMAGE`, `POKE`, `HIT_AND_RUN`, `KITE` là nhận định từ cách chơi, mô tả hiếm khi nói thẳng:
+    không có gợi ý, biên tập viên tự đánh dấu như `WALL_CROSS`.
 - **Mỗi đặc điểm có một dòng chi tiết** theo locale (không bắt buộc, tối đa 300 ký tự), ví dụ "Tài hoa (miễn khống
   3 giây)", "Hào hoa (choáng 0.75 giây)", và danh sách khóa kỹ năng làm căn cứ (có thể rỗng).
 - **Lưu trong phần kỹ năng của bản nháp tướng** (V072), vì đặc điểm dẫn tới khóa kỹ năng và đổi cùng bộ kỹ năng:
@@ -109,7 +126,7 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   điểm đang có, bỏ khóa kỹ năng không còn trong bộ kỹ năng; nội dung `traits` gửi kèm bị bỏ qua. Đổi đặc điểm tạo phiên
   bản kỹ năng mới (sao chép khi ghi), không đổi thì không tạo. Một tướng chứa các dạng (ADR-024) chỉ lưu đặc điểm ở
   từng dạng, như kỹ năng.
-- **Admin:** trang tướng là một trang cuộn; ngay sau phần Kỹ năng là khối **Đặc điểm**: 22 ô tick theo năm nhóm.
+- **Admin:** trang tướng là một trang cuộn; ngay sau phần Kỹ năng là khối **Đặc điểm**: 34 ô tick theo bảy nhóm.
   Máy gợi
   ý từ mô tả và nhãn kỹ năng tiếng Việt của bản đang xem, hiện câu làm căn cứ; tick một gợi ý thì điền sẵn kỹ năng, và
   với khống chế, lướt thì điền cả dòng chi tiết (loại, thời gian, diện rộng; hồi chiêu), chỉ khi đang sửa tiếng Việt.
@@ -118,7 +135,7 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   tick, chọn kỹ năng, sửa dòng chi tiết rồi bấm lưu; hủy khi có thay đổi thì hỏi lại. `WALL_CROSS` chỉ được gợi ý khi mô
   tả ghi rõ (3 kỹ năng, ví dụ Thần hành bách biến của Ryoma); các tướng còn lại do biên tập viên tự đánh dấu. Bộ gợi ý
   là module TypeScript của Admin (`hero-traits.ts`), cho kết quả trùng với script nghiên cứu ở cả 130 tướng; backend
-  chỉ kiểm tra mã đặc điểm, khóa kỹ năng và locale hợp lệ. Danh sách 23 mã và tên tiếng Việt, tiếng Anh dùng chung ở
+  chỉ kiểm tra mã đặc điểm, khóa kỹ năng và locale hợp lệ. Danh sách 34 mã và tên tiếng Việt, tiếng Anh dùng chung ở
   `@aov/ui/lib/hero-traits`. Quyền như các phần khác của bản nháp tướng (`hero:write`, xuất bản `hero:publish`).
 - **API:** Admin `PUT /admin/heroes/{heroId}/drafts/{draftId}/traits` với `expectedDraftVersion`, danh sách `traits`
   đầy đủ (rỗng là xóa hết) và `changeNote`. Công khai: đặc điểm nằm trong nội dung phần kỹ năng đã xuất bản
@@ -129,7 +146,11 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 - **Wiki:** khối **Đặc điểm bộ kỹ năng** nhóm theo năm mục, mỗi nhãn kèm dòng chi tiết (chưa có thì tên các kỹ năng);
   mở "N tướng khác cũng có" để xem các tướng cùng đặc điểm. Không hiện dòng "Không có: …".
   Từ 29/11/2026 ADR-040 thay cách hiện này: đặc điểm thành nhãn của kỹ năng, mục Đánh giá tổng hợp kèm hạng của tướng
-  trong từng đặc điểm theo thứ tự biên tập viên tự sắp.
+  trong từng đặc điểm theo thứ tự biên tập viên tự sắp. Tối cùng ngày chủ dự án bỏ phần hạng (thứ tự tự sắp mang ý kiến
+  riêng quá, ADR-040 bị thay): đặc điểm chỉ là nhãn. Dưới tên kỹ năng vẫn là nhãn các đặc điểm nó mang; mục Đánh giá
+  gom đặc điểm theo bảy nhóm, mỗi đặc điểm ghi số tướng có và các kỹ năng mang nó; bấm nhãn mở danh sách các tướng có
+  đặc điểm theo thứ tự chữ cái của tên ở ngôn ngữ đang đọc, tướng đang xem được tô. V098 xóa bảng
+  `hero.hero_trait_order` cùng thứ tự đã lưu.
 
 ### Bước 3 — Nhận định do người viết
 
@@ -184,6 +205,9 @@ sáu luật khắc chế, thống kê đối đầu có hiệu chỉnh Elo, đ�
   trùng, khóa kỹ năng lạ, phiên bản cũ và thiếu quyền bị từ chối; nội dung công khai có `traits`; `/hero-traits`; nhật
   ký kiểm toán. Kiểm thử đơn vị đọc đặc điểm của nhiều phiên bản kỹ năng; kiểm thử Admin của bộ gợi ý, của việc tick
   gợi ý và bút chì khi chưa có bản nháp. Bộ gợi ý trùng với script nghiên cứu ở 130/130 tướng.
+  Từ 29/11/2026 thêm kiểm thử tích hợp cho nhãn nhịp chiêu và lối chơi (`/hero-traits` chỉ trả `{id, code}`, không
+  có hạng) và kiểm thử Admin của gợi ý không tốn năng lượng, chiêu cuối hồi nhanh, mở giao tranh, làm mới chiêu, triệu
+  hồi, đổi dạng.
 - Bước 3: kiểm thử tích hợp lưu nhận định theo locale (locale chưa có trong hồ sơ bị từ chối, chữ trống thành `null`)
   và giữ khi lưu hồ sơ; kiểm thử Admin của bản nháp nhận định với số liệu mẫu và khi chưa có bản chụp xác nhận.
 

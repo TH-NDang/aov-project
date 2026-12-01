@@ -2,15 +2,14 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
-import { RankBadge } from "@aov/ui/components/rank-badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { heroTraitInfo, type HeroTraitGroup } from "@aov/ui/lib/hero-traits"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiImage } from "../../../components/wiki-image"
 import { heroCatalogQuery, heroTraitIndexQuery, type HeroMedia } from "../../../lib/hero-api"
 import { heroFormPath } from "../../../lib/hero-forms"
-import { traitLadder } from "../model/hero-trait-standing"
-import "./hero-trait-ranking.css"
+import { alphabetical } from "../model/hero-trait-list"
+import "./hero-trait-heroes.css"
 
 /** The mark of each group of traits, from the same set as the stats on the page. */
 export const TRAIT_GROUP_ICONS: Record<HeroTraitGroup, (typeof gameplayIcons)[keyof typeof gameplayIcons]> = {
@@ -19,6 +18,8 @@ export const TRAIT_GROUP_ICONS: Record<HeroTraitGroup, (typeof gameplayIcons)[ke
   SURVIVAL: gameplayIcons.shield,
   CONTROL: gameplayIcons.stun,
   TEAM: gameplayIcons.heal,
+  TEMPO: gameplayIcons.cooldown,
+  PLAYSTYLE: gameplayIcons.range,
 }
 
 export interface HeroLink {
@@ -50,21 +51,25 @@ function HeroHead({ link }: { link: HeroLink | undefined }) {
   const image = link?.head?.currentVersion?.url
   if (!image)
     return (
-      <span className="wiki-trait-ladder-initial" aria-hidden="true">
+      <span className="wiki-trait-hero-initial" aria-hidden="true">
         {link?.name.charAt(0) ?? "?"}
       </span>
     )
   return <WikiImage frameWidth={64} src={image} alt="" width="32" height="32" loading="lazy" decoding="async" />
 }
 
-/** Every hero with the trait, strongest first, with this hero marked and brought into view. */
-function TraitLadder({ code, heroId }: { code: string; heroId: string }) {
-  const { region, href } = useWikiContext()
+/** Every hero with the trait in alphabetical order, this hero marked and brought into view. */
+function TraitHeroList({ code, heroId }: { code: string; heroId: string }) {
+  const { region, locale, href } = useWikiContext()
   const index = useQuery(heroTraitIndexQuery(region))
   const links = useHeroLinks()
-  const list = useRef<HTMLOListElement>(null)
+  const list = useRef<HTMLUListElement>(null)
   const own = useRef<HTMLLIElement>(null)
-  const heroes = traitLadder(index.data?.traits.find((entry) => entry.code === code)?.heroes ?? [])
+  const heroes = alphabetical(
+    index.data?.traits.find((entry) => entry.code === code)?.heroes ?? [],
+    (entry) => links.get(entry.id)?.name ?? entry.code,
+    locale,
+  )
   // Only the list scrolls to the hero: scrolling it into view would move the page and the sheet as well.
   useEffect(() => {
     const box = list.current
@@ -73,17 +78,14 @@ function TraitLadder({ code, heroId }: { code: string; heroId: string }) {
   }, [heroes.length])
 
   return (
-    <ol className="wiki-trait-ladder" ref={list}>
+    <ul className="wiki-trait-hero-list" ref={list}>
       {heroes.map((entry) => {
         const link = links.get(entry.id)
         const current = entry.id === heroId
         const body = (
           <>
-            <span className="wiki-trait-ladder-rank">
-              {entry.rank == null ? "–" : <RankBadge place={entry.rank} size={28} />}
-            </span>
             <HeroHead link={link} />
-            <span className="wiki-trait-ladder-name">{link?.name ?? entry.code}</span>
+            <span className="wiki-trait-hero-name">{link?.name ?? entry.code}</span>
           </>
         )
         return (
@@ -92,12 +94,15 @@ function TraitLadder({ code, heroId }: { code: string; heroId: string }) {
           </li>
         )
       })}
-    </ol>
+    </ul>
   )
 }
 
-/** Opens the ranking of a trait from anything that names it: a popover on wide screens, a bottom sheet on phones. */
-export function TraitRanking({
+/**
+ * Opens the heroes that share a trait from anything that names it: a popover on wide screens, a bottom sheet on
+ * phones.
+ */
+export function TraitHeroes({
   code,
   heroId,
   of,
@@ -120,18 +125,18 @@ export function TraitRanking({
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
         drawerTitle={name}
-        className="wiki-trait-ranking"
-        data-group={info.group}
+        className="wiki-trait-heroes"
+        data-trait-group={info.group}
         align="start"
         sideOffset={8}
         collisionPadding={12}
       >
-        <header className="wiki-trait-ranking-head">
+        <header className="wiki-trait-heroes-head">
           <Icon size={18} />
           <strong>{name}</strong>
           <span>{text(`${of} tướng`, `${of} heroes`)}</span>
         </header>
-        {open && <TraitLadder code={code} heroId={heroId} />}
+        {open && <TraitHeroList code={code} heroId={heroId} />}
       </PopoverContent>
     </Popover>
   )

@@ -1,23 +1,34 @@
 /*
- * The ranking of one kit trait: every hero that has it, strongest first, the hero being read marked in gold. A
- * popover beside what opened it on wide screens, the bottom sheet on phones.
+ * The colour of each group of traits, shared by everything that shows one and names its group: the summary, the tags
+ * under an ability and the list of heroes a trait opens.
  */
-.wiki-trait-ranking {
+[data-trait-group] {
   --wiki-trait-colour: var(--aov-accent);
 }
-.wiki-trait-ranking[data-group="DAMAGE"] {
+[data-trait-group="DAMAGE"] {
   --wiki-trait-colour: var(--aov-wiki-danger);
 }
-.wiki-trait-ranking[data-group="MOBILITY"] {
+[data-trait-group="MOBILITY"] {
   --wiki-trait-colour: var(--aov-wiki-info);
 }
-.wiki-trait-ranking[data-group="SURVIVAL"] {
+[data-trait-group="SURVIVAL"] {
   --wiki-trait-colour: var(--aov-wiki-success);
 }
-.wiki-trait-ranking[data-group="CONTROL"] {
+[data-trait-group="CONTROL"] {
   --wiki-trait-colour: var(--aov-wiki-warning);
 }
-.wiki-trait-ranking-head {
+[data-trait-group="TEMPO"] {
+  --wiki-trait-colour: var(--aov-wiki-gold-bright);
+}
+[data-trait-group="PLAYSTYLE"] {
+  --wiki-trait-colour: var(--aov-wiki-bronze);
+}
+
+/*
+ * The heroes that share one trait, in alphabetical order, the hero being read marked. A popover beside what opened it
+ * on wide screens, the bottom sheet on phones.
+ */
+.wiki-trait-heroes-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -25,16 +36,16 @@
   border-bottom: 1px solid var(--aov-line);
   font: var(--wiki-type-entry);
 }
-.wiki-trait-ranking-head > svg {
+.wiki-trait-heroes-head > svg {
   flex: none;
   color: var(--wiki-trait-colour);
 }
-.wiki-trait-ranking-head > span {
+.wiki-trait-heroes-head > span {
   margin-left: auto;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-trait-ladder {
+.wiki-trait-hero-list {
   position: relative;
   display: grid;
   align-content: start;
@@ -44,10 +55,10 @@
   overscroll-behavior: contain;
   list-style: none;
 }
-.wiki-trait-ladder > li > a,
-.wiki-trait-ladder > li > span {
+.wiki-trait-hero-list > li > a,
+.wiki-trait-hero-list > li > span {
   display: grid;
-  grid-template-columns: 30px 32px minmax(0, 1fr) auto;
+  grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   min-height: 44px;
@@ -56,51 +67,44 @@
   color: var(--aov-text);
   text-decoration: none;
 }
-.wiki-trait-ladder > li > a:hover {
+.wiki-trait-hero-list > li > a:hover {
   background: var(--aov-raised);
 }
-.wiki-trait-ladder > li > a:focus-visible {
+.wiki-trait-hero-list > li > a:focus-visible {
   outline: 2px solid var(--aov-accent);
   outline-offset: -2px;
 }
-.wiki-trait-ladder > li[aria-current] > span {
+.wiki-trait-hero-list > li[aria-current] > span {
   background: var(--aov-accent-soft);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 55%, transparent);
 }
-.wiki-trait-ladder-rank {
-  font: var(--wiki-type-meta);
-  font-variant-numeric: tabular-nums;
-  color: var(--aov-muted);
-  text-align: center;
-}
-li[aria-current] .wiki-trait-ladder-rank {
+li[aria-current] .wiki-trait-hero-name {
   font-weight: 700;
-  color: var(--aov-accent);
 }
-.wiki-trait-ladder img,
-.wiki-trait-ladder-initial {
+.wiki-trait-hero-list img,
+.wiki-trait-hero-initial {
   width: 32px;
   height: 32px;
   border-radius: var(--aov-radius-control);
   object-fit: cover;
 }
-.wiki-trait-ladder-initial {
+.wiki-trait-hero-initial {
   display: grid;
   place-items: center;
   background: var(--aov-raised);
   font: var(--wiki-type-meta);
 }
-.wiki-trait-ladder-name {
+.wiki-trait-hero-name {
   overflow: hidden;
   font: var(--wiki-type-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 @media (min-width: 900px) {
-  .wiki-trait-ranking {
+  .wiki-trait-heroes {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    width: 340px;
+    width: 320px;
     max-height: min(440px, var(--radix-popover-content-available-height, 440px));
     padding: 0;
     overflow: hidden;
@@ -109,13 +113,13 @@ li[aria-current] .wiki-trait-ladder-rank {
 }
 /* The bottom sheet holds the trait's name in its own heading; the list takes most of the screen and scrolls. */
 @media (max-width: 899.98px) {
-  .wiki-trait-ranking-head {
+  .wiki-trait-heroes-head {
     padding: 0 6px 8px;
   }
-  .wiki-trait-ranking-head > strong {
+  .wiki-trait-heroes-head > strong {
     display: none;
   }
-  .wiki-trait-ladder {
+  .wiki-trait-hero-list {
     max-height: 64dvh;
     padding-inline: 0;
   }
