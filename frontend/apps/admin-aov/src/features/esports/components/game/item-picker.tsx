@@ -18,12 +18,13 @@ import {
 } from "../../model/build"
 import { shopGroups, type ShopTab } from "../../model/item-shop"
 import { nameKey } from "../../model/name-key"
+import { takenTimes, type Suggested } from "../../model/suggestions"
 import { ChosenMark, ItemIcon } from "./build-item"
 
 /** An item that is recorded already: what became of it, and whether it is one of those being chosen. */
 export type ItemMark = { label: string; here: boolean }
 
-type Option = { key: string; item: Reference; atSeconds: number | null }
+type Option = { key: string; item: Reference; atSeconds: number | null; note?: string }
 type Group = { code: string; title: string; options: Option[] }
 
 const tierTitle = (tier: number | null) => (tier == null ? "Chưa rõ cấp" : `Cấp ${tier}`)
@@ -36,32 +37,58 @@ const seenGroup = (seen: SeenItem[], query: string): Group => ({
     .map(({ item, atSeconds }) => ({ key: `seen-${item.id}`, item, atSeconds })),
 })
 
+const suggestedGroup = (suggested: Suggested[], query: string): Group => ({
+  code: "suggested",
+  title: "Gợi ý",
+  options: suggested
+    .filter(({ reference }) => matchesQuery(query, reference.name, reference.code))
+    .map(({ pick, reference }) => ({
+      key: `suggested-${reference.id}`,
+      item: reference,
+      atSeconds: null,
+      note: takenTimes(pick.games),
+    })),
+})
+
 const tierGroup = ({ tier, items }: ItemGroup): Group => ({
   code: `tier-${tier ?? "none"}`,
   title: tierTitle(tier),
   options: items.map((item) => ({ key: item.id, item, atSeconds: null })),
 })
 
-/** Without a search an item seen at a moment also stands in its group, where the eye looks for it by name. */
-const pickerGroups = (index: ItemIndex, seen: SeenItem[], query: string, partsOf: Selection | null): Group[] =>
-  [
+/**
+ * Without a search an item seen at a moment or suggested also stands in its group, where the eye looks for it by name.
+ * The parts of an item are looked for among all items, so nothing is suggested then.
+ */
+function pickerGroups(
+  index: ItemIndex,
+  seen: SeenItem[],
+  suggested: Suggested[],
+  query: string,
+  partsOf: Selection | null,
+): Group[] {
+  const offered = partsOf ? [] : suggested
+  const above = new Set([...seen.map((entry) => entry.item.id), ...offered.map((entry) => entry.reference.id)])
+  return [
     seenGroup(seen, query),
+    suggestedGroup(offered, query),
     ...itemGroups(index, query, partsOf).map((group) =>
-      tierGroup({
-        ...group,
-        items: group.items.filter((item) => !query.trim() || !seen.some((entry) => entry.item.id === item.id)),
-      }),
+      tierGroup({ ...group, items: group.items.filter((item) => !query.trim() || !above.has(item.id)) }),
     ),
   ].filter((group) => group.options.length)
+}
 
-/** One tab of the shop, under what was seen at the moments of the player. */
-const tabGroups = (index: ItemIndex, seen: SeenItem[], tabs: ShopTab[], tab: string): Group[] =>
-  [seenGroup(seen, ""), ...shopGroups(index, tabs, tab).map(tierGroup)].filter((group) => group.options.length)
+/** One tab of the shop, under what was seen at the moments of the player and what the hero is likely to take. */
+const tabGroups = (index: ItemIndex, seen: SeenItem[], suggested: Suggested[], tabs: ShopTab[], tab: string): Group[] =>
+  [seenGroup(seen, ""), suggestedGroup(suggested, ""), ...shopGroups(index, tabs, tab).map(tierGroup)].filter(
+    (group) => group.options.length,
+  )
 
 /** The tabs of the shop the catalogue browses by, and the one open; the caller keeps it from one opening to the next. */
 export type ShopBrowse = { tabs: ShopTab[]; tab: string; onTab: (tab: string) => void }
 
 const NOTHING_SEEN: SeenItem[] = []
+const NOTHING_SUGGESTED: Suggested[] = []
 
 const finePointer = () => !window.matchMedia?.("(pointer: coarse)").matches
 
@@ -94,6 +121,7 @@ export function ItemPicker({
   status,
   marks,
   seen = NOTHING_SEEN,
+  suggested = NOTHING_SUGGESTED,
   partsOf = null,
   shop = null,
   message,
@@ -108,6 +136,8 @@ export function ItemPicker({
   marks: Map<string, ItemMark>
   /** Items the sources of this player name and the list does not, offered first. */
   seen?: SeenItem[]
+  /** Items the hero is likely to take, offered next. */
+  suggested?: Suggested[]
   /** The item whose parts are looked for. */
   partsOf?: Selection | null
   /** The groups of the shop to browse by; without them the catalogue is one list by tier. */
@@ -134,9 +164,9 @@ export function ItemPicker({
   const groups = useMemo(
     () =>
       browsing && tabList && tab != null
-        ? tabGroups(index, seen, tabList, tab)
-        : pickerGroups(index, seen, query, partsOf),
-    [browsing, tabList, tab, index, seen, query, partsOf],
+        ? tabGroups(index, seen, suggested, tabList, tab)
+        : pickerGroups(index, seen, suggested, query, partsOf),
+    [browsing, tabList, tab, index, seen, suggested, query, partsOf],
   )
   const options = groups.flatMap((group) => group.options)
   const typed = browsing ? "" : query.trim()
@@ -170,7 +200,7 @@ export function ItemPicker({
     if (!walking) setMarked(null)
   }
   const search = (text: string) => {
-    const found = pickerGroups(index, seen, text, partsOf).flatMap((group) => group.options)
+    const found = pickerGroups(index, seen, suggested, text, partsOf).flatMap((group) => group.options)
     const meant = found.find((option) => beginsWith(option.item, text)) ?? found[0]
     setQuery(text)
     setMarked(text.trim() && meant ? meant.key : null)
@@ -472,9 +502,9 @@ function OptionTile({
         {mark?.here && <ChosenMark />}
       </span>
       <span className="line-clamp-2 w-full text-balance">{option.item.name}</span>
-      {(mark || option.atSeconds != null) && (
+      {(mark || option.atSeconds != null || option.note) && (
         <span className={cn("esp-num w-full truncate", !mark?.here && "text-muted-foreground")}>
-          {mark ? mark.label : formatClock(option.atSeconds)}
+          {mark ? mark.label : option.atSeconds != null ? formatClock(option.atSeconds) : option.note}
         </span>
       )}
     </button>

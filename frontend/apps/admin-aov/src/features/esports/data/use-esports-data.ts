@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import type { GameContent } from "@aov/community-contracts"
+import type { Catalog, GameContent, Lane } from "@aov/community-contracts"
 import { useSession } from "@/app/auth/auth-gate"
 import {
   catalogScopeOf,
@@ -120,6 +120,28 @@ export function useGameCatalog(content?: GameContent, scope?: GamePatchScope) {
     queryFn: ({ signal }) => tournamentApi.catalog(scoped!, signal),
     enabled: !!content,
     placeholderData: keepPreviousData,
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+}
+
+/**
+ * What the hero of a player is likely to take, read from the other recorded games, in the catalog the game is recorded
+ * in (its resolved scope). Nothing is asked for until the hero and the catalog are known.
+ */
+export function useBuildSuggestions(
+  heroId: string | null | undefined,
+  lane: Lane | null | undefined,
+  gameId: string | null | undefined,
+  catalog: Catalog | undefined,
+) {
+  const actorKey = useActorKey()
+  const scope = catalog?.resolvedContext
+  const ask = heroId && scope ? { heroId, lane, gameId, scope } : null
+  return useQuery({
+    queryKey: ask ? tournamentKeys.buildSuggestions(actorKey, ask) : ["tournament", "build-suggestions", "none"],
+    queryFn: ({ signal }) => tournamentApi.buildSuggestions(ask!, signal),
+    enabled: !!ask,
     staleTime: 5 * 60_000,
     retry: 1,
   })

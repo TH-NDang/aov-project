@@ -13,6 +13,7 @@ import {
   lostEnchantments,
   stepArcana,
 } from "../src/features/esports/model/loadout"
+import type { PartSuggestions } from "../src/features/esports/model/suggestions"
 import { createWindow, installWindow, waitFor } from "./fixtures/dom"
 
 const stone = (code: string, name: string, color: string, tier = 3): Reference => ({
@@ -222,7 +223,12 @@ const participant = (lane: Participant["lane"], overrides: Partial<Participant> 
   ...overrides,
 })
 /** The editors of the emblems and the arcana of one player; `latest` is what they wrote. */
-async function loadoutOf(start: Participant, all = true, shown: Catalog = catalog) {
+async function loadoutOf(
+  start: Participant,
+  all = true,
+  shown: Catalog = catalog,
+  suggestions: { enchantments?: PartSuggestions; arcana?: PartSuggestions } = {},
+) {
   const { ArcanaEditor } = await import("../src/features/esports/components/game/arcana-editor")
   const { EnchantmentEditor } = await import("../src/features/esports/components/game/enchantment-editor")
   const kept = { latest: start }
@@ -239,12 +245,14 @@ async function loadoutOf(start: Participant, all = true, shown: Catalog = catalo
           value={value.enchantments}
           catalog={shown}
           allSlots={allSlots}
+          suggestions={suggestions.enchantments}
           onAllSlots={setAllSlots}
           onChange={(change) => update((entry) => ({ ...entry, enchantments: change(entry.enchantments) }))}
         />
         <ArcanaEditor
           value={value.arcana}
           catalog={shown}
+          suggestions={suggestions.arcana}
           onChange={(change) => update((entry) => ({ ...entry, arcana: change(entry.arcana) }))}
         />
       </>
@@ -456,6 +464,101 @@ test("the main emblem of tier III is one press among the twelve, and all five sl
       [...document.querySelectorAll("button")].find((entry) => entry.textContent === "Đủ năm ô")!.click(),
     )
     assert.equal(document.querySelectorAll('[aria-label="Phù hiệu đã ghi"] li').length, 5)
+  })
+})
+
+test("suggested emblems and stones are one press away, and a whole set or page replaces what is recorded once asked", async () => {
+  const pick = (id: string, games: number, more: Record<string, unknown> = {}) => ({ id, games, ...more })
+  const enchantments: PartSuggestions = {
+    source: "4 trận của Hero MID",
+    part: {
+      basis: "HERO",
+      games: 4,
+      heroes: ["hero"],
+      picks: [pick("abyss-3", 3, { primary: true, tier: 3 }), pick("light-1", 2, { primary: false, tier: 1 })],
+      combos: [
+        {
+          games: 2,
+          picks: [
+            pick("abyss-1", 2, { primary: true, tier: 1 }),
+            pick("abyss-2", 2, { primary: true, tier: 2 }),
+            pick("abyss-3", 2, { primary: true, tier: 3 }),
+            pick("light-1", 2, { primary: false, tier: 1 }),
+            pick("forest-1", 2, { primary: false, tier: 1 }),
+          ],
+        },
+      ],
+    },
+  }
+  const arcana: PartSuggestions = {
+    source: "Tướng giống: Violet",
+    part: {
+      basis: "RELATED",
+      games: 3,
+      heroes: ["violet"],
+      picks: [pick("r-crit", 3, { color: "RED", count: 10 }), pick("r1-ap", 3, { color: "RED", count: 10 })],
+      combos: [
+        {
+          games: 2,
+          picks: [
+            pick("r-ad", 2, { color: "RED", count: 10 }),
+            pick("p-hp", 2, { color: "PURPLE", count: 10 }),
+            pick("g-armor", 2, { color: "GREEN", count: 10 }),
+          ],
+        },
+      ],
+    },
+  }
+  await withDom(async ({ document, render, click }) => {
+    const { ConfirmDialogHost } = await import("../src/components/confirm-dialog")
+    const { kept, Host } = await loadoutOf(participant("MID"), false, catalog, { enchantments, arcana })
+    await render(
+      <>
+        <Host />
+        <ConfirmDialogHost />
+      </>,
+    )
+    const strip = (label: string) => document.querySelector<HTMLElement>(`[aria-label="Gợi ý ${label}"]`)!
+    assert.match(strip("phù hiệu").textContent ?? "", /4 trận của Hero MID/)
+    assert.deepEqual(
+      [...strip("phù hiệu").querySelectorAll("[data-suggested]")].map((tile) => tile.getAttribute("data-suggested")),
+      ["abyss-3"],
+      "only main emblems of tier III are offered one by one",
+    )
+    assert.deepEqual(
+      [...strip("bảng ngọc").querySelectorAll("[data-suggested]")].map((tile) => tile.getAttribute("data-suggested")),
+      ["r-crit"],
+      "a stone of a lower tier is never suggested",
+    )
+
+    await click('[aria-label="Gợi ý phù hiệu"] [data-suggested="abyss-3"]')
+    assert.deepEqual(ids(kept.latest.enchantments.entries), ["abyss-3"])
+    await click('[aria-label="Gợi ý bảng ngọc"] [data-suggested="r-crit"]')
+    assert.deepEqual(kept.latest.arcana.entries, [
+      { selection: { id: "r-crit", name: stones.crit.name }, color: "RED", count: 10 },
+    ])
+
+    await act(async () =>
+      [...strip("phù hiệu").querySelectorAll("button")]
+        .find((entry) => entry.textContent?.startsWith("Cả bộ"))!
+        .click(),
+    )
+    await waitFor(() => document.querySelector('[role="alertdialog"]'), "replacing what is recorded asks first")
+    await act(async () => confirmButton(document, "Thay cả bộ")!.click())
+    await waitFor(() => kept.latest.enchantments.entries.length === 5, "the whole set is recorded")
+    assert.equal(kept.latest.enchantments.status, "KNOWN")
+    assert.equal(document.querySelectorAll('[aria-label="Phù hiệu đã ghi"] [data-filled]').length, 5)
+    assert.match(strip("phù hiệu").textContent ?? "", /Đã ghi cả bộ/)
+
+    await act(async () =>
+      [...strip("bảng ngọc").querySelectorAll("button")]
+        .find((entry) => entry.textContent?.startsWith("Cả bảng"))!
+        .click(),
+    )
+    await waitFor(() => document.querySelector('[role="alertdialog"]'), "replacing the page asks first")
+    await act(async () => confirmButton(document, "Thay cả bảng")!.click())
+    await waitFor(() => kept.latest.arcana.status === "KNOWN", "the whole page is recorded")
+    assert.deepEqual(ids(kept.latest.arcana.entries), ["r-ad", "p-hp", "g-armor"])
   })
 })
 
