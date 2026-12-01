@@ -59,6 +59,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [039](adr/ADR-039-duong-dan-wiki-theo-ngon-ngu.md) | Đường dẫn Wiki theo ngôn ngữ (`/vi/tuong/ngo-khong`, `/en/hero/wukong`): từ mục và slug theo ngôn ngữ, bảng slug của từng module (V093), slug cũ giữ mãi, chỉ mục `/slugs` và API đổi slug |
 | [040](adr/ADR-040-xep-hang-tuong-theo-dac-diem.md) | Xếp hạng tướng trong từng đặc điểm: biên tập viên tự sắp thứ tự đầy đủ (`hero.hero_trait_order`, giá trị hiện tại), tướng chưa xếp không có hạng và chờ theo bộ kỹ năng; đặc điểm thành nhãn của kỹ năng, mục Đánh giá kiểu Huy chương |
 | [041](adr/ADR-041-the-thuc-dung-chung.md) | Thể thức dùng chung: giải chép luật của mẫu và nhớ mẫu (`tournament.format_template`, `formatTemplate` trong kế hoạch), sửa mẫu không đổi giải; Admin báo Giống mẫu / Khác mẫu / Mẫu đã đổi |
+| [043](adr/ADR-043-goi-y-build-theo-tran-da-ghi.md) | Gợi ý build khi ghi ván: phụ trợ, phù hiệu, ngọc cấp 3, trang bị cấp 3 theo ván đã ghi của tướng, rồi tướng giống (lớp, đặc điểm, đường của Wiki), rồi cùng lớp hoặc đường; `GET /admin/build-suggestions` |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.
