@@ -174,7 +174,7 @@ class HeroEvaluationIntegrationTest {
                 .containsEntry("counterTips", "Chờ hết miễn khống.");
 
         var index = (List<Map<String, Object>>) send(get(ROOT + "/hero-traits"), null, 200).get("traits");
-        assertThat(index).hasSize(36);
+        assertThat(index).hasSize(40);
         assertThat(heroesWith(index, "DASH")).containsExactly("florentino");
         assertThat(heroesWith(index, "TRUE_DAMAGE")).isEmpty();
         send(get(ROOT + "/hero-traits").param("unknown", "1"), null, 400);
@@ -197,7 +197,11 @@ class HeroEvaluationIntegrationTest {
                         Map.of("code", "NO_MANA", "skillKeys", List.of(), "translations", List.of()),
                         Map.of("code", "HIT_AND_RUN", "skillKeys", List.of("skill-1-1"), "translations", List.of()),
                         Map.of("code", "LIFESTEAL", "skillKeys", List.of("skill-1-1"), "translations", List.of()),
-                        Map.of("code", "SELF_BUFF", "skillKeys", List.of("skill-2-1"), "translations", List.of()))),
+                        Map.of("code", "SELF_BUFF", "skillKeys", List.of("skill-2-1"), "translations", List.of()),
+                        Map.of("code", "LEAP", "skillKeys", List.of("skill-1-1"), "translations", List.of()),
+                        Map.of("code", "CHARGE", "skillKeys", List.of("skill-2-1"), "translations", List.of()),
+                        Map.of("code", "INVULNERABLE", "skillKeys", List.of("skill-2-1"), "translations", List.of()),
+                        Map.of("code", "PULL", "skillKeys", List.of("skill-1-1"), "translations", List.of()))),
                 200);
         publish(draft);
 
@@ -209,6 +213,8 @@ class HeroEvaluationIntegrationTest {
         assertThat(heroesWith(index, "POKE")).isEmpty();
         assertThat(heroesWith(index, "LIFESTEAL")).containsExactly("murad");
         assertThat(heroesWith(index, "SELF_BUFF")).containsExactly("murad");
+        for (var code : List.of("LEAP", "CHARGE", "INVULNERABLE", "PULL"))
+            assertThat(heroesWith(index, code)).containsExactly("murad");
         assertThat(index.stream().filter(entry -> entry.get("code").equals("FAST_ULTIMATE")).findFirst()
                 .map(entry -> ((List<Map<String, Object>>) entry.get("heroes")).getFirst()).orElseThrow())
                 .containsOnlyKeys("id", "code");

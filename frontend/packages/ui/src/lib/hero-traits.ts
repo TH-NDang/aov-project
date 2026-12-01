@@ -11,6 +11,8 @@ export type HeroTraitCode =
   | "SUSTAINED_DAMAGE"
   | "SELF_BUFF"
   | "DASH"
+  | "LEAP"
+  | "CHARGE"
   | "WALL_CROSS"
   | "UNTARGETABLE"
   | "STEALTH"
@@ -21,10 +23,12 @@ export type HeroTraitCode =
   | "LIFESTEAL"
   | "SHIELD"
   | "DAMAGE_REDUCTION"
+  | "INVULNERABLE"
   | "REVIVE"
   | "HARD_CC"
   | "SUPPRESS"
   | "DISPLACE"
+  | "PULL"
   | "SILENCE"
   | "ALLY_HEAL"
   | "ALLY_SHIELD"
@@ -124,12 +128,39 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     shortVi: "Tăng sát thương bản thân",
     shortEn: "Self damage boost",
   },
-  { code: "DASH", group: "MOBILITY", vi: "Có kỹ năng lướt", en: "Has a dash", shortVi: "Lướt", shortEn: "Dash" },
+  // Dash, leap and charge are three kinds of movement the owner tells apart; crossing walls is a trait of its own.
+  {
+    // Moves fast along the ground in a chosen direction.
+    code: "DASH",
+    group: "MOBILITY",
+    vi: "Có kỹ năng lướt",
+    en: "Has a dash",
+    shortVi: "Lướt",
+    shortEn: "Dash",
+  },
+  {
+    // Jumps and lands on a chosen spot.
+    code: "LEAP",
+    group: "MOBILITY",
+    vi: "Có kỹ năng nhảy",
+    en: "Has a leap",
+    shortVi: "Nhảy",
+    shortEn: "Leap",
+  },
+  {
+    // Rushes onto a target or to the point it hooked, such as an enemy it locked on.
+    code: "CHARGE",
+    group: "MOBILITY",
+    vi: "Có kỹ năng lao tới",
+    en: "Has a charge",
+    shortVi: "Lao",
+    shortEn: "Charge",
+  },
   {
     code: "WALL_CROSS",
     group: "MOBILITY",
-    vi: "Lướt qua tường",
-    en: "Dashes over walls",
+    vi: "Đi qua được tường",
+    en: "Goes over walls",
     manual: true,
     shortVi: "Qua tường",
     shortEn: "Over walls",
@@ -195,6 +226,15 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     shortEn: "Damage reduction",
   },
   {
+    // Takes no damage for a moment, the game's own word for it; a revive is coming back from death.
+    code: "INVULNERABLE",
+    group: "SURVIVAL",
+    vi: "Vô địch, không nhận sát thương",
+    en: "Invulnerable, takes no damage",
+    shortVi: "Vô địch",
+    shortEn: "Invulnerable",
+  },
+  {
     code: "REVIVE",
     group: "SURVIVAL",
     vi: "Hồi sinh hoặc miễn tử",
@@ -221,13 +261,15 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     shortEn: "Suppression",
   },
   {
+    // The code is older than the pull trait; it now means a knock back only.
     code: "DISPLACE",
     group: "CONTROL",
-    vi: "Đẩy lùi hoặc kéo",
-    en: "Knocks back or pulls",
-    shortVi: "Đẩy, kéo",
-    shortEn: "Knock back, pull",
+    vi: "Đẩy lùi kẻ địch",
+    en: "Knocks enemies back",
+    shortVi: "Đẩy lùi",
+    shortEn: "Knock back",
   },
+  { code: "PULL", group: "CONTROL", vi: "Kéo kẻ địch", en: "Pulls enemies", shortVi: "Kéo", shortEn: "Pull" },
   { code: "SILENCE", group: "CONTROL", vi: "Câm lặng", en: "Silence", shortVi: "Câm lặng", shortEn: "Silence" },
   {
     code: "ALLY_HEAL",

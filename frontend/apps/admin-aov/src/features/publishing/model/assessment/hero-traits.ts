@@ -104,8 +104,25 @@ const CONTROL_LABEL: Record<Control, string> = {
 const AREA_CC =
   /(những|các|tất cả) (kẻ địch|nạn nhân|mục tiêu|tướng địch|kẻ|tướng)|(kẻ địch|tướng địch|địch|mục tiêu|nạn nhân) (trong phạm vi|xung quanh|lân cận|trúng chiêu|bên trong|trong vùng)|xung quanh|lân cận|(hất tung|đẩy lùi|làm chậm|làm choáng) chúng/u
 const ALLY = /đồng minh|đồng đội/u
-const DASH_WORD =
-  /lướt|lao (tới|đến|về|lên|vào|ra|thẳng)|nhảy (tới|đến|về|lên|xổ|vào|ra|vồ|lùi)|dịch chuyển|tốc biến|bay (tới|đến|lên|về)|phóng (tới|đến|về|lên)|xông (tới|đến|vào)|húc (tới|đến|về)|biến lại gần|áp sát|lộn|độn thổ|vọt/u
+// Three kinds of movement: a leap lands on a chosen spot, a charge rushes onto a target or the point it hooked, a dash
+// moves along the ground. A lunge that comes with a basic attack moves the hero as part of the hit, so it gives none.
+type Movement = "DASH" | "LEAP" | "CHARGE"
+const LEAP_WORD = /nhảy (tới|đến|về|lên|xổ|vào|ra|vồ|lùi)|bổ nhào|tung người|bật nhảy/u
+const CHARGE_WORD =
+  /lao (tới|đến|về|lên|vào|ra|thẳng)|xông (thẳng |tới|đến|vào)|húc (tới|đến|về)|biến lại gần|áp sát|đột kích (tới|đến)/u
+const DASH_WORD = /lướt|dịch chuyển|tốc biến|lộn|vọt|độn thổ|phóng (tới|đến|về|lên|xuống)|bay (tới|đến|về)/u
+// Whatever word moves the hero, landing on an enemy makes it a charge.
+const ONTO_TARGET =
+  /(lướt|phóng|bay|vọt|dịch chuyển|tốc biến|lộn) (\S+ )?(đến|tới|xuống|vào) (\S+ ){0,2}(kẻ địch|tướng địch|mục tiêu|nạn nhân|đối phương)/u
+const BASIC_ATTACK = /đòn đánh (thường )?(kế|tiếp|sau|cường hóa)/u
+/** The kind of movement a sentence moves the hero with, if any. */
+function movement(text: string): Movement | null {
+  if (BASIC_ATTACK.test(text)) return null
+  if (LEAP_WORD.test(text)) return "LEAP"
+  if (CHARGE_WORD.test(text)) return "CHARGE"
+  if (DASH_WORD.test(text)) return ONTO_TARGET.test(text) ? "CHARGE" : "DASH"
+  return null
+}
 const CC_IMMUNE = /miễn khống|miễn nhiễm (?:\S+ ){0,6}khống chế|không thể bị khống chế/u
 // Text saying the control holds through Purify and the like, which is what the suppression trait is for.
 const UNCLEANSABLE = /không thể (bị )?(thanh tẩy|hóa giải|giải trừ|giải khống)/u
@@ -133,7 +150,9 @@ const RATIO =
   /(\d+(?:\.\d+)?)\s*%\s*(công vật lý cộng thêm|công vật lý thêm|công vật lý|công vl|công phép thêm|công phép cộng thêm|công phép|máu tối đa(?: của)?(?: bản thân| mục tiêu)?|máu thêm|máu đã mất|máu hiện tại|giáp)/gu
 const BASE = /(?:^|[\s(])(\d+(?:\.\d+)?)(?=\s*(?:\(|\+|sát thương|$))(?!\s*%)/gu
 const REDUCTION = /miễn thương|giảm (\d+(?:\.\d+)?%? )?sát thương (phải |gánh )?chịu/u
-const REVIVE = /vô địch|bất tử|hồi sinh|miễn tử|không thể bị hạ/u
+// Invulnerable is taking no damage for a moment; a revive is coming back from death or refusing to die.
+const INVULNERABLE = /vô địch|miễn nhiễm (với )?(mọi |toàn bộ )?sát thương|không (nhận|chịu) (bất kỳ |mọi )?sát thương/u
+const REVIVE = /bất tử|hồi sinh|miễn tử|không thể bị hạ/u
 const GLOBAL = /truyền tống|trên (toàn )?bản đồ|toàn bản đồ/u
 const TERRAIN = /xuyên (qua )?(địa hình|tường)|vượt (qua )?địa hình|băng qua (địa hình|tường)/u
 const TRUE_DAMAGE_WORDS = /thành sát thương chuẩn|đều là sát thương chuẩn|gây sát thương chuẩn/u
@@ -259,9 +278,11 @@ const controlTrait = (type: Control): TraitCode | null =>
     ? null
     : type === "SILENCE"
       ? "SILENCE"
-      : type === "KNOCK_BACK" || type === "PULL"
+      : type === "KNOCK_BACK"
         ? "DISPLACE"
-        : "HARD_CC"
+        : type === "PULL"
+          ? "PULL"
+          : "HARD_CC"
 
 /** The Vietnamese text and name a skill is read from; other languages have no reading rules. */
 function vietnamese(skill: Skill) {
@@ -386,18 +407,20 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
       if (held.includes(control)) found.get("SUPPRESS")!.parts.push(`${read.name} (${what})`)
     }
 
-    const dashes = tags.includes("Dịch chuyển") || (skill.kind === "ACTIVE" && DASH_WORD.test(all))
-    if (dashes)
-      add(
-        "DASH",
-        skill,
-        tagged("Dịch chuyển") ?? sentence(DASH_WORD),
-        `${read.name}${cooldown ? ` (hồi chiêu ${seconds(cooldown)} giây)` : ""}`,
-      )
-    // A dash that lands hard control or a knock back on several enemies opens a fight.
+    // Each kind of movement the sentences name; the game's movement tag alone does not say which, so it reads as a dash.
+    const moves = new Map<Movement, string>()
+    if (skill.kind === "ACTIVE")
+      for (const part of parts) {
+        const kind = movement(lower(part))
+        if (kind && !moves.has(kind)) moves.set(kind, part)
+      }
+    if (!moves.size && tags.includes("Dịch chuyển")) moves.set("DASH", tagged("Dịch chuyển")!)
+    for (const [kind, evidence] of moves)
+      add(kind, skill, evidence, `${read.name}${cooldown ? ` (hồi chiêu ${seconds(cooldown)} giây)` : ""}`)
+    // Moving in and landing hard control or a knock back on several enemies opens a fight.
     const opener = controls.find((control) => control.area && controlTrait(control.type) !== "SILENCE")
-    if (dashes && skill.kind === "ACTIVE" && opener && controlTrait(opener.type))
-      add("ENGAGE", skill, sentence(DASH_WORD) ?? tagged("Dịch chuyển"), read.name)
+    if (moves.size && skill.kind === "ACTIVE" && opener && controlTrait(opener.type))
+      add("ENGAGE", skill, [...moves.values()][0]!, read.name)
     // A zero cooldown is a toggle or a recast, not a fast ultimate.
     if (skill.kind === "ACTIVE" && skillSlot(skill) === 3 && cooldown && cooldown <= FAST_ULTIMATE_SECONDS)
       add("FAST_ULTIMATE", skill, null, `${read.name} (hồi chiêu ${seconds(cooldown)} giây)`)
@@ -417,9 +440,10 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
       add("CC_IMMUNE", skill, sentence(CC_IMMUNE) ?? tagged("Miễn khống"))
     if (tags.includes("Giải khống") || CLEANSE.test(all))
       add("CLEANSE", skill, sentence(CLEANSE) ?? tagged("Giải khống"))
-    const revive = ["Vô địch", "Miễn tử", "Hồi sinh"].find((tag) => tags.includes(tag))
-    if (revive || /bất tử|hồi sinh|vô địch/u.test(all))
-      add("REVIVE", skill, sentence(REVIVE) ?? (revive ? tagged(revive) : null))
+    if (tags.includes("Vô địch") || INVULNERABLE.test(all))
+      add("INVULNERABLE", skill, sentence(INVULNERABLE) ?? tagged("Vô địch"))
+    const revive = ["Miễn tử", "Hồi sinh"].find((tag) => tags.includes(tag))
+    if (revive || REVIVE.test(all)) add("REVIVE", skill, sentence(REVIVE) ?? (revive ? tagged(revive) : null))
   }
 
   // A trait of the whole kit, so it names no skill.
@@ -432,7 +456,7 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
 
   return TRAITS.filter((trait) => found.has(trait.code)).map((trait) => {
     const entry = found.get(trait.code)!
-    // Crowd control, dashes and the tempo traits add numbers to the skill names, which are shown anyway; the other
+    // Crowd control, movement and the tempo traits add numbers to the skill names, which are shown anyway; the other
     // details are left for the editor to write, such as how long an immunity lasts.
     const detail = [...new Set(entry.parts)].join("; ").slice(0, TRAIT_DETAIL_MAX)
     return { code: trait.code, skillKeys: entry.skillKeys, evidence: entry.evidence, detail }

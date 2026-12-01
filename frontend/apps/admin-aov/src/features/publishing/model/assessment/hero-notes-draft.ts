@@ -105,9 +105,10 @@ export function draftHeroNotes({ traits, skills, roles, ranking, survivability }
   ].filter(Boolean)
   if (piercing.length) strengths.push(`Xuyên được tướng trâu: ${piercing.join(", ")}.`)
   if (has("MISSING_HP_DAMAGE")) strengths.push(`Kết liễu tốt: ${detail("MISSING_HP_DAMAGE")}.`)
-  if (has("WALL_CROSS")) strengths.push(`Lướt qua được tường: ${detail("WALL_CROSS")}.`)
+  if (has("WALL_CROSS")) strengths.push(`Đi qua được tường: ${detail("WALL_CROSS")}.`)
   if (has("GLOBAL")) strengths.push(`Hiện diện tầm bản đồ: ${detail("GLOBAL")}.`)
   if (has("CC_IMMUNE")) strengths.push(`Có miễn khống: ${detail("CC_IMMUNE")}.`)
+  if (has("INVULNERABLE")) strengths.push(`Có lúc vô địch: ${detail("INVULNERABLE")}.`)
   if (has("REVIVE")) strengths.push(`Có hồi sinh hoặc miễn tử: ${detail("REVIVE")}.`)
   if (has("HARD_CC")) strengths.push(`Khống chế cứng: ${detail("HARD_CC")}.`)
   if (has("SUPPRESS")) strengths.push(`Áp chế, Thanh tẩy không giải được: ${detail("SUPPRESS")}.`)
@@ -120,8 +121,8 @@ export function draftHeroNotes({ traits, skills, roles, ranking, survivability }
     )
   }
 
-  if (!has("DASH") && !has("UNTARGETABLE"))
-    weaknesses.push("Không có kỹ năng lướt: dễ bị đuổi và bắt khi đứng sai chỗ.")
+  if (!has("DASH") && !has("LEAP") && !has("CHARGE") && !has("UNTARGETABLE"))
+    weaknesses.push("Không có kỹ năng lướt, nhảy hay lao: dễ bị đuổi và bắt khi đứng sai chỗ.")
   if (!has("CC_IMMUNE") && !has("CLEANSE"))
     weaknesses.push("Không có miễn khống hay giải khống: khống chế cứng bắt được bất cứ lúc nào.")
   if (!has("SELF_HEAL") && !has("LIFESTEAL") && !has("SHIELD") && !has("DAMAGE_REDUCTION"))
@@ -145,6 +146,10 @@ export function draftHeroNotes({ traits, skills, roles, ranking, survivability }
   if (has("SHIELD")) counters.push(`Lá chắn từ ${detail("SHIELD")}: chờ lá chắn tan rồi mới dồn sát thương.`)
   if (has("DAMAGE_REDUCTION"))
     counters.push(`${within("DAMAGE_REDUCTION", "Giảm sát thương")}: tránh dồn sát thương vào lúc hiệu ứng còn.`)
+  if (has("INVULNERABLE"))
+    counters.push(
+      `${within("INVULNERABLE", "Vô địch")}: không dồn sát thương lúc tướng đang vô địch, chờ hết rồi mới đánh.`,
+    )
   if (has("REVIVE"))
     counters.push(`${within("REVIVE", "Hồi sinh hoặc miễn tử")}: chờ hiệu ứng đã dùng rồi mới dốc sức kết liễu.`)
   if (has("STEALTH"))
