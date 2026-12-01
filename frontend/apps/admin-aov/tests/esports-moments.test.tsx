@@ -307,6 +307,7 @@ test("an edited moment goes back to what it was", async () => {
 })
 
 const fightForm = () => document.querySelector<HTMLFormElement>("form.esp-fight-form")
+const board = (label: string) => document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!
 const startsWith = (text: string) =>
   [...document.querySelectorAll<HTMLButtonElement>("button")].find((entry) => entry.textContent?.startsWith(text))
 
@@ -326,8 +327,22 @@ test("one press starts a fight at the second on screen, the next ends it and ope
   assert.equal(startsWith("Lưu giao tranh")!.disabled, true, "who came out ahead is the one thing it needs")
   await click(form.querySelector('.esp-fight-side[data-side="BLUE"]'))
   await click(named("Hang Rồng"))
-  await click(named("Thêm một mạng cho AZU"))
-  await click(named("Thêm một mạng cho AZU"))
+  assert.equal(named("Hang Rồng")!.getAttribute("aria-pressed"), "true")
+  assert.deepEqual(
+    [board("AZU lúc bắt đầu").value, board("CRI lúc bắt đầu").value],
+    ["0", "0"],
+    "the first fight starts from an empty scoreboard",
+  )
+  assert.match(form.textContent!, /đầu ván/)
+  await click(named("Tua video tới lúc bắt đầu để xem tỉ số"))
+  assert.deepEqual(kept.seeks, [4158], "the scoreboard is read where the fight began")
+  await type(board("AZU lúc bắt đầu"), "3")
+  await type(board("CRI lúc bắt đầu"), "2")
+  await type(board("AZU lúc kết thúc"), "5")
+  assert.match(form.textContent!, /Gõ đủ tỉ số của hai đội lúc kết thúc/)
+  assert.equal(startsWith("Lưu giao tranh")!.disabled, true, "half a scoreboard is not saved")
+  await type(board("CRI lúc kết thúc"), "2")
+  assert.match(form.textContent!, /Giao tranh này: AZU 2 – 0 CRI mạng/)
   await click(startsWith("Lưu giao tranh"))
   await flush()
   assert.deepEqual(kept.content().timeline?.fights, [
@@ -338,12 +353,15 @@ test("one press starts a fight at the second on screen, the next ends it and ope
       favoured: "BLUE",
       place: "hang-rong",
       blueKills: 2,
-      redKills: null,
+      redKills: 0,
+      blueScore: 5,
+      redScore: 2,
       highlight: false,
       videoId: null,
       note: null,
     },
   ])
+  assert.match(document.querySelector("[data-fight]")!.textContent!, /tỉ số 5–2/)
   assert.equal(kept.changes.at(-1)?.text, "Đã ghi giao tranh lúc 7:20")
   assert.equal(fightForm(), null)
 })
@@ -393,6 +411,57 @@ test("a fight is edited in its form and goes back to what it was", async () => {
   assert.equal(kept.content().timeline?.fights?.[0]?.videoId, "R5rCsGqDJIg", "what the form did not change stays")
   await act(async () => kept.undo())
   assert.equal(kept.content().timeline?.fights?.[0]?.favoured, "RED")
+})
+
+test("a later fight starts from the scoreboard the fight before it ended with", async () => {
+  const kept = await tool({
+    content: withFights([fight("f1", 100, 130, "RED", { blueKills: 1, redKills: 3, blueScore: 4, redScore: 6 })]),
+    at: 4158.6,
+  })
+  await click(document.querySelector(".esp-fight-start"))
+  await act(async () => kept.play(4158.6 + 20))
+  await click(startsWith("Kết thúc"))
+  assert.deepEqual([board("AZU lúc bắt đầu").value, board("CRI lúc bắt đầu").value], ["4", "6"])
+  assert.match(fightForm()!.textContent!, /theo giao tranh 1/)
+  await type(board("AZU lúc kết thúc"), "3")
+  await type(board("CRI lúc kết thúc"), "9")
+  assert.match(fightForm()!.textContent!, /Tỉ số lúc kết thúc nhỏ hơn lúc bắt đầu/)
+  await type(board("AZU lúc kết thúc"), "5")
+  assert.match(fightForm()!.textContent!, /Giao tranh này: AZU 1 – 3 CRI mạng/)
+})
+
+test("a fight counted before the scoreboard keeps its lives until the scoreboard is read", async () => {
+  const kept = await tool({
+    content: withFights([fight("f1", 420, 450, "RED", { blueKills: 2, redKills: 1 })]),
+    activeId: "f1",
+  })
+  await click(named("Sửa"))
+  assert.match(fightForm()!.textContent!, /Đang giữ 2–1 mạng đã đếm/)
+  await click(named("Cập nhật"))
+  await flush()
+  const [stored] = kept.content().timeline!.fights!
+  assert.deepEqual([stored?.blueKills, stored?.redKills, stored?.blueScore], [2, 1, null])
+})
+
+test("places are chosen by side of the map, each with its icon and its whole name", async () => {
+  await tool({ videoId: null })
+  await click(startsWith("Thêm giao tranh"))
+  const groups = [...fightForm()!.querySelectorAll<HTMLElement>(".esp-place-group")]
+  assert.deepEqual(
+    groups.map((group) => group.getAttribute("aria-label")),
+    ["Phía Caesar", "Giữa", "Phía Rồng"],
+  )
+  const caesar = [...groups[0]!.querySelectorAll<HTMLButtonElement>("button")]
+  assert.deepEqual(
+    caesar.map((button) => [button.getAttribute("aria-label"), button.textContent]),
+    [
+      ["Đường Caesar", "Đường Caesar"],
+      ["Rừng xanh phía Caesar", "Rừng xanh"],
+      ["Hang Caesar", "Hang Caesar"],
+      ["Rừng đỏ phía Caesar", "Rừng đỏ"],
+    ],
+  )
+  assert.equal(caesar.filter((button) => button.querySelector(".esp-place-icon")).length, 4)
 })
 
 test("a refused fight comes back in its form with what was chosen", async () => {

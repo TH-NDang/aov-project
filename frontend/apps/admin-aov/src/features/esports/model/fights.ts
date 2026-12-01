@@ -71,8 +71,77 @@ export function fightScore(fight: Pick<Fight, "favoured" | "blueKills" | "redKil
   return `${first ?? 0}–${second ?? 0}`
 }
 
-/** A count of lives one step up or down: an unknown count goes up to one, and below none it is unknown again. */
-export function stepKills(count: number | null | undefined, step: 1 | -1): number | null {
-  if (step === 1) return Math.min(MAX_FIGHT_KILLS, (count ?? 0) + 1)
-  return count == null || count === 0 ? null : count - 1
+/** Team kills on the broadcast's scoreboard, blue then red. */
+export type Scoreboard = { blue: number; red: number }
+
+/** The most team kills a scoreboard is taken to show. */
+export const MAX_SCORE = 200
+
+/** What the scoreboard showed when the fight ended, where it was read. */
+export const scoreAtEnd = (fight: Pick<Fight, "blueScore" | "redScore">): Scoreboard | null =>
+  fight.blueScore != null && fight.redScore != null ? { blue: fight.blueScore, red: fight.redScore } : null
+
+/** What the scoreboard showed when the fight began: its end less the lives it took, where both are known. */
+export function scoreAtStart(fight: Fight): Scoreboard | null {
+  const end = scoreAtEnd(fight)
+  if (!end || fight.blueKills == null || fight.redKills == null) return null
+  return { blue: end.blue - fight.blueKills, red: end.red - fight.redKills }
+}
+
+/**
+ * The scoreboard a fight beginning at `second` most likely starts from: as the last fight that began before it left it,
+ * with that fight's number, or 0–0 when none did. Nothing when that fight's scoreboard was not read.
+ */
+export function scoreBefore(
+  fights: readonly Fight[],
+  second: number,
+  except?: string,
+): { score: Scoreboard; after: number | null } | null {
+  const sorted = sortFights(fights)
+  let index = -1
+  sorted.forEach((fight, at) => {
+    if (fight.id !== except && fight.fromSeconds < second) index = at
+  })
+  if (index < 0) return { score: { blue: 0, red: 0 }, after: null }
+  const score = scoreAtEnd(sorted[index]!)
+  return score ? { score, after: index + 1 } : null
+}
+
+/** A scoreboard as typed: both teams' kills, nothing typed, or something that is not a count of both. */
+export function readScoreboard(blue: string, red: string): Scoreboard | "blank" | "bad" {
+  const [b, r] = [blue.trim(), red.trim()]
+  if (!b && !r) return "blank"
+  if (!/^\d{1,3}$/.test(b) || !/^\d{1,3}$/.test(r)) return "bad"
+  const board = { blue: Number(b), red: Number(r) }
+  return board.blue > MAX_SCORE || board.red > MAX_SCORE ? "bad" : board
+}
+
+/** The lives of a fight as read from the scoreboard at its two ends, and what stops them being read. */
+export type Tally = {
+  score: Scoreboard | null
+  blueKills: number | null
+  redKills: number | null
+  problem: string | null
+}
+
+/**
+ * The lives each team took, as the scoreboard grew from the start of the fight to its end. Without the end nothing is
+ * counted but what was `kept` from before; without the start the end is kept to start the next fight from.
+ */
+export function tallyFight(
+  start: Scoreboard | "blank" | "bad",
+  end: Scoreboard | "blank" | "bad",
+  kept: { blue: number | null; red: number | null } | null = null,
+): Tally {
+  const none = { score: null, blueKills: kept?.blue ?? null, redKills: kept?.red ?? null }
+  if (end === "bad") return { ...none, problem: "Gõ đủ tỉ số của hai đội lúc kết thúc, mỗi bên tối đa 200." }
+  if (start === "bad") return { ...none, problem: "Gõ đủ tỉ số của hai đội lúc bắt đầu, mỗi bên tối đa 200." }
+  if (end === "blank") return { ...none, problem: null }
+  if (start === "blank") return { score: end, blueKills: null, redKills: null, problem: null }
+  const [blue, red] = [end.blue - start.blue, end.red - start.red]
+  if (blue < 0 || red < 0)
+    return { score: end, blueKills: null, redKills: null, problem: "Tỉ số lúc kết thúc nhỏ hơn lúc bắt đầu." }
+  if (blue > MAX_FIGHT_KILLS || red > MAX_FIGHT_KILLS)
+    return { score: end, blueKills: null, redKills: null, problem: "Một giao tranh tối đa 30 mạng mỗi đội." }
+  return { score: end, blueKills: blue, redKills: red, problem: null }
 }
