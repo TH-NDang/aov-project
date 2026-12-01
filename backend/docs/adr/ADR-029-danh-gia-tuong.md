@@ -84,7 +84,7 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 
 ### Bước 2 — Đặc điểm có hay không
 
-- **Danh sách cố định 36 đặc điểm** (từ V099), mã ổn định, nhóm theo bảy mục:
+- **Danh sách cố định 36 đặc điểm** (từ V101), mã ổn định, nhóm theo bảy mục:
   - Sát thương: `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `BURST`, `SUSTAINED_DAMAGE`,
     `SELF_BUFF`.
   - Di chuyển: `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`.
@@ -114,7 +114,7 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
     chuyển dạng).
   - `BURST`, `SUSTAINED_DAMAGE`, `POKE`, `HIT_AND_RUN`, `KITE` là nhận định từ cách chơi, mô tả hiếm khi nói thẳng:
     không có gợi ý, biên tập viên tự đánh dấu như `WALL_CROSS`.
-- **`LIFESTEAL` "Hút máu" và `SELF_BUFF` "Tăng sát thương bản thân"** (thêm ngày 01/12/2026, V099, chủ dự án chọn khi
+- **`LIFESTEAL` "Hút máu" và `SELF_BUFF` "Tăng sát thương bản thân"** (thêm ngày 01/12/2026, V101, chủ dự án chọn khi
   duyệt tướng Airi đến Annette):
   - `LIFESTEAL`: hồi máu nhờ đánh trúng kẻ địch bằng đòn đánh thường hay kỹ năng (Airi, Allain, chiêu 1 của Amily).
     `SELF_HEAL` từ đây chỉ còn hồi máu không cần đánh trúng, như hồi máu khi thoát giao tranh hay khi tung chiêu. Admin
