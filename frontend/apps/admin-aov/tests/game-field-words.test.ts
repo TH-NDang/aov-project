@@ -147,7 +147,7 @@ const SERVICE_FIELDS = [
   ...["id", "id.duplicate", "fromSeconds.range", "time.order", "toSeconds.range", "place", "kills.range"].map(
     (rule) => `timeline.fights[2].${rule}`,
   ),
-  ...["videoId", "note.length"].map((rule) => `timeline.fights[2].${rule}`),
+  ...["score.range", "kills.score", "videoId", "note.length"].map((rule) => `timeline.fights[2].${rule}`),
   ...["draft.maximum", "draft.startSecond.range", "draft.lockedSecond.range"],
   ...["draft.startSecond.afterGameStart", "draft.lockedSecond.afterGameStart"],
   ...["order", "kind", "side", "hero", "hero.name.length", "hero.duplicate", "maximum"].map(
@@ -167,7 +167,7 @@ test("every field the service can report is told in words, with nothing of its c
     const left = steps.filter((step) => new RegExp(`(^|[^\\p{L}])${step}([^\\p{L}]|$)`, "iu").test(text))
     return left.length || /[.[\]]|[a-z][A-Z]/.test(text) ? [`${field}: ${text}`] : []
   })
-  assert.deepEqual([SERVICE_FIELDS.length, raw], [162, []])
+  assert.deepEqual([SERVICE_FIELDS.length, raw], [164, []])
 })
 
 test("a game the service finds without content says so", () => {
@@ -190,6 +190,7 @@ test("a person of a moment named alone lacks a side or a lane, and is not missin
 test("a teamfight is named by its number and what is wrong with it", () => {
   assert.equal(words("timeline.fights[2].kills.range"), "Giao tranh 3: số mạng phải từ 0 đến 30")
   assert.equal(words("timeline.fights.maximum"), "Ván có quá nhiều giao tranh")
+  assert.equal(words("timeline.fights[0].kills.score"), "Giao tranh 1: số mạng nhiều hơn tỉ số lúc kết thúc")
 })
 
 test("one who took an objective for the other team is told so, not as one who assists", () => {

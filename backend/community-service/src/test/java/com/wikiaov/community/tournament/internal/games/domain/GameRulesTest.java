@@ -498,8 +498,8 @@ class GameRulesTest {
                                 ObjectiveKind.DARK_SLAYER, seat(Side.RED, Lane.JUNGLE), null, null),
                         new TimelineEvent("n1", 240, TimelineKind.NOTE, null, null, null, null, null, null,
                                 "Teamfight at the dragon pit", null)),
-                List.of(new Fight("f1", 225, 250, Side.RED, "hang-caesar", 0, 2, true, "R5rCsGqDJIg", null),
-                        new Fight("f2", 300, 310, null, null, null, null, false, null, "Even trade")));
+                List.of(new Fight("f1", 225, 250, Side.RED, "hang-caesar", 0, 2, 5, 9, true, "R5rCsGqDJIg", null),
+                        new Fight("f2", 300, 310, null, null, null, null, null, null, false, null, "Even trade")));
 
         assertThat(GameRules.violations(withTimeline(game(), timeline), true, CATALOG)).isEmpty();
         assertThat(GameRules.violations(withTimeline(game(), GameTimeline.EMPTY), true, CATALOG)).isEmpty();
@@ -530,22 +530,23 @@ class GameRulesTest {
     }
 
     @Test
-    void fightsLieInsideTheGameInOrderAndNameTheirPlaceAndShortByCode() {
+    void fightsLieInsideTheGameInOrderAndNameTheirPlaceScoreAndShortByCode() {
         var fights = List.of(
-                new Fight("f1", 100, 100, Side.BLUE, "Hang Rồng", 31, -1, false, "bad id", null),
-                new Fight("f1", 90, 800, null, "song", null, null, false, null, "x".repeat(501)),
-                new Fight("f3", 200, 900, null, null, null, null, false, null, null),
-                new Fight("f4", null, null, null, null, null, null, false, null, null));
+                new Fight("f1", 100, 100, Side.BLUE, "Hang Rồng", 31, -1, 201, null, false, "bad id", null),
+                new Fight("f1", 90, 800, null, "song", null, null, null, null, false, null, "x".repeat(501)),
+                new Fight("f3", 200, 900, null, null, null, null, null, null, false, null, null),
+                new Fight("f4", null, null, null, null, null, null, null, null, false, null, null),
+                new Fight("f5", 300, 320, Side.RED, "song", 0, 3, 4, 2, false, null, null));
 
         assertThat(GameRules.violations(withTimeline(game(), new GameTimeline(List.of(), List.of(), fights)), false,
                 CATALOG)).containsExactlyInAnyOrder(
                         "timeline.fights[0].toSeconds.range", "timeline.fights[0].place",
-                        "timeline.fights[0].kills.range",
+                        "timeline.fights[0].kills.range", "timeline.fights[0].score.range",
                         "timeline.fights[0].videoId", "timeline.fights[1].id.duplicate",
                         "timeline.fights[1].time.order",
                         "timeline.fights[1].toSeconds.range", "timeline.fights[1].note.length",
                         "timeline.fights[2].toSeconds.range", "timeline.fights[3].fromSeconds.range",
-                        "timeline.fights[3].toSeconds.range");
+                        "timeline.fights[3].toSeconds.range", "timeline.fights[4].kills.score");
     }
 
     @Test

@@ -8,7 +8,7 @@ import { FightList } from "../../components/game/fight-list"
 import { MomentList } from "../../components/game/moment-list"
 import { ObjectivePad } from "../../components/game/objective-pad"
 import { usePlayheadValue } from "../../components/game/use-playhead"
-import { readFights } from "../../model/fights"
+import { readFights, scoreBefore } from "../../model/fights"
 import { placeAt } from "../../model/playback-place"
 import { chapterClock, chapterVideo } from "../../model/series-vod"
 import { objectivesAt, type TimelineEvent } from "../../model/timeline"
@@ -197,6 +197,13 @@ function FightEditor({ desk, events }: { desk: GameDesk; events: TimelineEvent[]
   const video = useVideoClock(desk)
   const fights = useMemo(() => readFights(entry.content), [entry.content])
   const at = form.editing ? fights.findIndex((fight) => fight.id === form.editing!.id) : -1
+  const shown = form.editing ?? form.refused
+  // A new fight's start is a video second while the game is placed in its video.
+  const began = shown ? shown.fromSeconds : video && form.from !== undefined ? video.toGame(form.from) : form.from
+  const before = useMemo(
+    () => (began == null ? null : scoreBefore(fights, began, shown?.id)),
+    [fights, began, shown?.id],
+  )
   const teams = useMemo(
     () => (["BLUE", "RED"] as const).map((side) => [view.sides[side].team.shortName, view.sides[side].team.name]),
     [view.sides],
@@ -212,6 +219,8 @@ function FightEditor({ desk, events }: { desk: GameDesk; events: TimelineEvent[]
       refused={form.refused}
       events={events}
       shorts={{ tournamentId: desk.tournamentId, day: desk.matchDay, teams }}
+      scoreBefore={before}
+      onSeek={video ? (second) => desk.seekGame(second) : undefined}
       onSave={(fight) => saveFight(desk, fight, form.editing ?? null)}
       onCancel={() => desk.onForm(null)}
     />

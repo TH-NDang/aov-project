@@ -4,14 +4,14 @@ import { Check, ExternalLink, Link2, Play, Star } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { formatClock } from "@/lib/clock"
 import { shortUrl } from "../../model/channel-shorts"
-import { placeName } from "../../model/fight-places"
-import { during, fightRows, fightScore, fightSide, type FightRow } from "../../model/fights"
+import { fightPlace, placeName } from "../../model/fight-places"
+import { during, fightRows, fightScore, fightSide, scoreAtEnd, type FightRow } from "../../model/fights"
 import type { GameView } from "../../model/game-view"
 import { OBJECTIVE_NAMES } from "../../model/quick-moment"
 import type { ObjectiveEvent, TimelineEvent } from "../../model/timeline"
 import { TeamLogo } from "../primitives"
-import { FightMap } from "./fight-map"
 import { ObjectiveIcon } from "./objective-icon"
+import { PlaceIcon } from "./place-icon"
 import "./fights.css"
 
 export type FightActions = {
@@ -180,6 +180,8 @@ function FightCard({
   const team = (of: Side) => game.sides[of].team
   const score = fightScore(fight)
   const place = placeName(fight.place)
+  const known = fightPlace(fight.place)
+  const board = scoreAtEnd(fight)
   const length = fight.toSeconds - fight.fromSeconds
   return (
     <article
@@ -208,12 +210,17 @@ function FightCard({
           {side !== "EVEN" && <TeamLogo team={team(side)} size={22} />}
           <b className="esp-fight-who">{side === "EVEN" ? "Cân nhau" : `${team(side).shortName} lợi`}</b>
           {score && <span className="esp-num">{score} mạng</span>}
+          {board && (
+            <span className="type-meta esp-num whitespace-nowrap" title="Tỉ số trên màn hình lúc kết thúc">
+              · tỉ số {board.blue}–{board.red}
+            </span>
+          )}
         </span>
         {(place || objectives.length > 0) && (
           <span className="esp-fight-card-sub">
             {place && (
               <span className="esp-fight-chip">
-                <FightMap place={fight.place} size={16} /> {place}
+                {known && <PlaceIcon place={known} size={16} />} {place}
               </span>
             )}
             {objectives.map((event) => (

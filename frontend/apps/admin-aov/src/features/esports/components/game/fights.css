@@ -96,17 +96,17 @@
     stroke-width: 7;
     stroke-linecap: round;
   }
-  .esp-fight-map[data-choosing] .esp-fight-map-place {
+  .esp-fight-map .esp-fight-map-place {
     cursor: pointer;
   }
-  .esp-fight-map[data-choosing] .esp-fight-map-place[data-kind="area"] {
+  .esp-fight-map .esp-fight-map-place[data-kind="area"] {
     stroke: oklch(1 0 0 / 0.16);
     stroke-width: 0.6;
   }
-  .esp-fight-map[data-choosing] .esp-fight-map-place:hover {
+  .esp-fight-map .esp-fight-map-place:hover {
     fill: oklch(1 0 0 / 0.1);
   }
-  .esp-fight-map[data-choosing] .esp-fight-map-place[data-kind="lane"]:hover {
+  .esp-fight-map .esp-fight-map-place[data-kind="lane"]:hover {
     fill: none;
     stroke: oklch(1 0 0 / 0.25);
   }
@@ -119,15 +119,10 @@
     fill: none;
     stroke-width: 7;
   }
-  .esp-fight-map-dot {
-    fill: var(--esp-gold);
-    stroke: oklch(0.27 0.02 255);
-    stroke-width: 4;
-  }
-  .esp-fight-map[data-choosing] .esp-fight-map-place[data-lit] {
+  .esp-fight-map .esp-fight-map-place[data-lit] {
     stroke-width: 1;
   }
-  .esp-fight-map[data-choosing] .esp-fight-map-place[data-kind="lane"][data-lit] {
+  .esp-fight-map .esp-fight-map-place[data-kind="lane"][data-lit] {
     stroke-width: 5;
   }
 
@@ -206,27 +201,65 @@
     align-items: start;
     gap: 10px;
   }
-  .esp-fight-pair {
+  /* Places in the three bands of the map, each with the game icon of what stands there. */
+  .esp-place-groups {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 12px;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
   }
-  .esp-fight-score {
+  .esp-place-group {
+    display: grid;
+    gap: 3px;
+  }
+  .esp-place-group-name {
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .esp-place-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 4px;
+  }
+  .esp-place-pick {
+    min-width: 0;
+    padding-left: 4px;
+  }
+  /* Game icons are light, so they sit on a dark disc in both themes. */
+  .esp-place-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--aov-radius-pill);
+    background: oklch(0 0 0 / 0.85);
+    color: oklch(1 0 0 / 0.8);
+  }
+  .esp-place-icon[data-side] {
+    box-shadow: 0 0 0 1.5px var(--side);
+  }
+  .esp-place-icon img {
+    width: 86%;
+    height: 86%;
+    object-fit: contain;
+  }
+  /* The scoreboard read at the two ends of a fight, under the logos of the teams. */
+  .esp-fight-board {
+    display: grid;
+    grid-template-columns: auto 44px auto 44px minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: 4px 6px;
+  }
+  .esp-fight-board > .esp-form-label {
+    justify-self: start;
+  }
+  .esp-fight-board-more {
     display: flex;
     align-items: center;
-    gap: 4px;
-    height: 32px;
-  }
-  .esp-stepper {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--input);
-    border-radius: var(--aov-radius-control);
-  }
-  .esp-stepper b {
-    min-width: 18px;
-    font-size: 14px;
-    text-align: center;
+    justify-self: stretch;
+    gap: 6px;
+    min-width: 0;
   }
   .esp-fight-won,
   .esp-fight-chip {
@@ -567,12 +600,13 @@
     outline-offset: -2px;
   }
 
-  @container dock (max-width: 359.98px) {
-    .esp-fight-pair {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  /* A narrow dock puts the map over the places, so their names keep their length. */
+  @container dock (max-width: 439.98px) {
     .esp-fight-where {
       flex-direction: column;
+    }
+    .esp-place-groups {
+      align-self: stretch;
     }
   }
   /* The objectives and the bar stay over the list together. */
@@ -592,22 +626,16 @@
     .esp-fight-objective > button,
     .esp-fights-filter,
     .esp-fight-acts button,
-    .esp-stepper button {
+    .esp-place-pick {
       min-height: 36px;
-    }
-    .esp-stepper button {
-      min-width: 36px;
     }
   }
   @media (pointer: coarse) and (max-width: 899.98px) {
     .esp-fight-objective > button,
     .esp-fights-filter,
     .esp-fight-acts button,
-    .esp-stepper button {
+    .esp-place-pick {
       min-height: 40px;
-    }
-    .esp-stepper button {
-      min-width: 40px;
     }
   }
 }

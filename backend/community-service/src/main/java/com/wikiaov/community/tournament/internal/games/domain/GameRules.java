@@ -54,6 +54,8 @@ public final class GameRules {
     public static final int MAX_FIGHT_SECONDS = 600;
     /** Kills one team can take in one fight, respawns included. */
     public static final int MAX_FIGHT_KILLS = 30;
+    /** The team kills a scoreboard shows, far beyond any game. */
+    public static final int MAX_FIGHT_SCORE = 200;
     private static final String MAP_CODE = "[a-z0-9-]{1,64}";
     private static final String YOUTUBE_ID = "[A-Za-z0-9_-]{11}";
     public static final int MAX_EVENT_TITLE = 120;
@@ -443,6 +445,11 @@ public final class GameRules {
             if (!kills(fight.blueKills()) || !kills(fight.redKills())) {
                 errors.add(field + ".kills.range");
             }
+            if (!score(fight.blueScore()) || !score(fight.redScore())) {
+                errors.add(field + ".score.range");
+            } else if (more(fight.blueKills(), fight.blueScore()) || more(fight.redKills(), fight.redScore())) {
+                errors.add(field + ".kills.score");
+            }
             if (fight.videoId() != null && !fight.videoId().matches(YOUTUBE_ID)) {
                 errors.add(field + ".videoId");
             }
@@ -454,6 +461,15 @@ public final class GameRules {
 
     private static boolean kills(Integer count) {
         return count == null || count >= 0 && count <= MAX_FIGHT_KILLS;
+    }
+
+    private static boolean score(Integer count) {
+        return count == null || count >= 0 && count <= MAX_FIGHT_SCORE;
+    }
+
+    /** A team cannot have taken more lives in a fight than its scoreboard shows when the fight ended. */
+    private static boolean more(Integer kills, Integer score) {
+        return kills != null && score != null && kills > score;
     }
 
     private static void kill(TimelineEvent event, String path, List<String> errors) {

@@ -2,8 +2,16 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { Fight, GameContent, YouTubeVideo } from "@aov/community-contracts"
 import { readFarEnough, shortChoices } from "../src/features/esports/model/channel-shorts"
-import { placeName } from "../src/features/esports/model/fight-places"
-import { fightRows, fightScore, readFights, replaceFight, stepKills } from "../src/features/esports/model/fights"
+import { FIGHT_PLACES, PLACE_GROUPS, placeName } from "../src/features/esports/model/fight-places"
+import {
+  fightRows,
+  fightScore,
+  readFights,
+  readScoreboard,
+  replaceFight,
+  scoreBefore,
+  tallyFight,
+} from "../src/features/esports/model/fights"
 import type { TimelineEvent } from "../src/features/esports/model/timeline"
 import { withPlayback, writeTimeline } from "../src/features/esports/model/timeline-io"
 
@@ -50,11 +58,50 @@ test("lives are told for the team that came out ahead first, and not at all when
   assert.equal(fightScore({ favoured: null, blueKills: null, redKills: null }), null)
 })
 
-test("an unknown count of lives steps up to one, and below none it is unknown again", () => {
-  assert.equal(stepKills(null, 1), 1)
-  assert.equal(stepKills(1, -1), 0)
-  assert.equal(stepKills(0, -1), null)
-  assert.equal(stepKills(30, 1), 30)
+test("the lives of a fight are what the scoreboard grew by between its two ends", () => {
+  const read = (text: string) => readScoreboard(...(text.split("-") as [string, string]))
+  assert.deepEqual(tallyFight(read("4-6"), read("7-6")), {
+    score: { blue: 7, red: 6 },
+    blueKills: 3,
+    redKills: 0,
+    problem: null,
+  })
+  assert.deepEqual(tallyFight(read("-"), read("7-6")), {
+    score: { blue: 7, red: 6 },
+    blueKills: null,
+    redKills: null,
+    problem: null,
+  })
+  assert.match(tallyFight(read("4-6"), read("7-5")).problem!, /nhỏ hơn lúc bắt đầu/)
+  assert.match(tallyFight(read("4-6"), read("7-")).problem!, /hai đội lúc kết thúc/)
+  assert.match(tallyFight(read("0-0"), read("31-0")).problem!, /tối đa 30 mạng/)
+  assert.equal(read("201-3"), "bad")
+  assert.deepEqual(tallyFight(read("4-6"), read("-"), { blue: 2, red: 1 }), {
+    score: null,
+    blueKills: 2,
+    redKills: 1,
+    problem: null,
+  })
+})
+
+test("a fight starts from the scoreboard the fight that began before it ended with", () => {
+  const fights = [
+    fight("a", 100, 130, { blueScore: 2, redScore: 3 }),
+    fight("b", 300, 320),
+    fight("c", 500, 530, { blueScore: 9, redScore: 8 }),
+  ]
+  assert.deepEqual(scoreBefore(fights, 50), { score: { blue: 0, red: 0 }, after: null })
+  assert.deepEqual(scoreBefore(fights, 200), { score: { blue: 2, red: 3 }, after: 1 })
+  assert.equal(scoreBefore(fights, 400), null, "the fight before was not read")
+  assert.deepEqual(scoreBefore(fights, 600, "c"), null, "a fight edited is not its own start")
+  assert.deepEqual(scoreBefore(fights, 600), { score: { blue: 9, red: 8 }, after: 3 })
+})
+
+test("the places of the map stand in three bands, each place once", () => {
+  assert.deepEqual(
+    PLACE_GROUPS.flatMap((group) => group.places.map((place) => place.code)).sort(),
+    FIGHT_PLACES.map((place) => place.code).sort(),
+  )
 })
 
 test("a fight put in or taken out keeps the rest in order, and the moments and pauses stay", () => {
