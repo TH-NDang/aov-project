@@ -550,6 +550,12 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Bộ kỹ năng là một hàng thẻ kỹ năng chia đều bề ngang, không bao giờ rớt dòng (tướng từ năm kỹ năng trở lên thì ảnh nằm
   trên chữ như trên điện thoại); kỹ năng đang chọn có viền xám sáng và nền vàng nhạt, chi tiết viết đầy đủ bên dưới. Thẻ
   kỹ năng có dấu khi kỹ năng đó đổi ở bản đang xem; menu phiên bản dữ liệu chỉ liệt kê các bản có thay đổi.
+- Biến thể của kỹ năng (`ability-panel.tsx`, mô hình chung `packages/ui/src/lib/skill-variants.ts`): tướng có dạng có
+  thanh dạng cả bộ (`skill-form-bar.tsx`) trên hàng kỹ năng, đổi dạng thì mọi thẻ kỹ năng có dạng đó đổi theo, dòng
+  "Vào dạng" ở dưới. Slot có cường hóa hoặc tái kích hoạt mang dấu loại nhỏ ở góc ảnh; chiêu gốc viết đầy đủ, mỗi biến
+  thể còn lại là một thẻ (`skill-upgrade-card.tsx`) ngay dưới, cạnh chiêu gốc khi khung đọc rộng từ 720px. Thẻ có nhãn
+  loại, dòng "Có khi", chip số đổi, chữ khác chiêu gốc được tô (`<mark>`), bảng cấp gạch giá trị cũ và đánh dấu dòng
+  "mới"; mô tả dài trên điện thoại rút còn bốn dòng với nút "Xem đủ".
 - Trong Đánh giá, đặc điểm bộ kỹ năng chia theo nhóm (Sát thương, Di chuyển, Sống sót, Khống chế, Đồng đội), mỗi nhóm
   một thẻ có icon và tên nhóm chữ sáng trơn, các thẻ chảy xuống hai cột nên thẻ ngắn không để lại khoảng trống; trong thẻ là các đặc điểm, ngăn bằng đường mảnh. Dưới tên đặc điểm, mỗi kỹ năng
   tạo ra nó là một hàng: ảnh kỹ năng, vị trí (Nội tại, Chiêu 1…) và tên, bên phải là phần ghi chú của biên tập viên về
