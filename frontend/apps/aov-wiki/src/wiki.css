@@ -40,6 +40,14 @@
   --warehouse-edge: var(--wiki-edge);
   --public-edge: var(--wiki-edge);
   --public-edge-bright: var(--wiki-edge-bright);
+  /*
+   * The kinds of a skill's variants, in words and marks only: a form is blue, an enhanced version amber, a recast green.
+   * Words one variant changes against the skill it varies take the gold highlight.
+   */
+  --wiki-variant-form: var(--aov-wiki-info);
+  --wiki-variant-enhanced: #f2a65a;
+  --wiki-variant-recast: var(--aov-wiki-success);
+  --wiki-skill-mark: color-mix(in srgb, var(--aov-accent-strong) 20%, transparent);
   --wiki-gutter: var(--aov-gutter);
   /* The top bar: 56px with the sections in it, 48px on the compact layout. */
   --wiki-header-height: var(--aov-topbar);

@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 import type { MediaCredit } from "@aov/ui/lib/media-credit"
+import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import type { HeroPosition, HeroRole } from "./hero-classifications"
 import { wikiCatalogParameters, wikiScopeKey, type WikiCatalogScope } from "./wiki-catalog"
 import { FocalPoint } from "@aov/ui/lib/focal-point"
@@ -99,6 +100,10 @@ export interface PublicSkill {
   description?: string | null
   /** A short plain text beside the description, written for readers new to the game; absent until an editor writes it. */
   summary?: string | null
+  /** How this variant of a slot comes about, when an editor set it; otherwise it is read from the form names. */
+  variantKind?: SkillVariantKind | null
+  /** One line on when this variant applies, which the game itself never shows; absent until an editor writes it. */
+  condition?: string | null
   kind: "PASSIVE" | "ACTIVE" | "OTHER"
   displayOrder: number
   effects?: {
