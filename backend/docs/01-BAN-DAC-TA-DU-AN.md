@@ -2453,8 +2453,8 @@ phải biến thể, nên không chép mô tả sang kỹ năng khác:
 - Admin khi đọc có nút chuyển "Thường · <nhãn>" dưới kỹ năng, chỉ đổi ảnh. Wiki chưa hiển thị trong đợt này.
 
 Khi tên hoặc mô tả đổi theo dạng (Edras, Yena, Liliana…), mỗi dạng vẫn là **biến thể**: một kỹ năng riêng cùng slot,
-`skillKey` dạng `skill-<slot>-<biến thể>`, có bản dịch riêng. Biến thể nên có **tên dạng** (`formKey`, trường "Dạng tướng"
-trong Thiết lập kỹ năng) đọc từ mô tả game, ví dụ `Quang minh`/`Hắc ám`, `Loan đao`/`Viên đao`, `Thường`/`Phi hành`,
+`skillKey` dạng `skill-<slot>-<biến thể>`, có bản dịch riêng. Biến thể nên có **tên dạng** (`formKey`, trường "Tên dạng
+hoặc biến thể" trong Thiết lập kỹ năng) đọc từ mô tả game, ví dụ `Quang minh`/`Hắc ám`, `Loan đao`/`Viên đao`, `Thường`/`Phi hành`,
 `Khởi đầu`/`Cường hóa`, `Lần 1`/`Lần 2`; Admin hiện tên này thay cho "Biến thể N" ở tab và chip tham chiếu, và ô tìm `@`
 tìm được theo tên này. Cách chọn: chiêu có nút chuyển ↻ trên trang tướng trong game và có tên/mô tả riêng là biến thể;
 chiêu không có nút chuyển, chỉ đổi icon khi thỏa điều kiện (cộng dồn, tái kích hoạt, trạng thái) là **ảnh theo trạng
@@ -2503,6 +2503,29 @@ không đổi và vẫn là dữ liệu gốc; tóm tắt là nội dung biên t
 - Import: dữ liệu nhập là chữ của game nên thường không có tóm tắt. Khi nhập ghi đè mảng kỹ năng, tóm tắt đang có được
   giữ theo `skillKey` và ngôn ngữ nếu dữ liệu nhập không mang tóm tắt; nếu mô tả của bản dịch đó đổi, preview cảnh báo
   cần xem lại tóm tắt.
+
+### Loại biến thể và điều kiện của kỹ năng (01/12/2026)
+
+Các biến thể cùng slot có ba cách sinh ra khác nhau, người đọc cần phân biệt: **Dạng** (`FORM`) là bộ chiêu đổi theo
+dạng của tướng, cả bộ cùng đổi như nút chuyển trong game (Edras, Liliana, Yena…); **Cường hóa** (`ENHANCED`) là bản
+mạnh hơn mà chiêu tạm biến thành khi thỏa điều kiện (Charlotte, Yan…); **Tái kích hoạt** (`RECAST`) là lần dùng tiếp
+của cùng chiêu (Arduin, Enzo, Volkath…).
+
+- Kỹ năng có thêm `variantKind` (`FORM`, `ENHANCED`, `RECAST`) tùy chọn. Loại thuộc về cả slot: Admin đặt một lần cho
+  mọi biến thể của slot. Chưa đặt thì Wiki đọc theo tên dạng đang có: tên có `Khởi đầu`/`Cường hóa` là cường hóa,
+  `Lần N`/`Giai đoạn N` là tái kích hoạt, tên khác là dạng; không có tên thì hiện chung là "Biến thể". Dữ liệu cũ không
+  cần chuyển.
+- Mỗi bản dịch của kỹ năng có thêm **điều kiện** (`condition`) tùy chọn: một dòng, tối đa 200 ký tự, nói khi nào biến
+  thể này xuất hiện ("Khi đủ 3 điểm Ý chí", "Trong 5 giây sau lần 1"); với dạng là cách vào dạng, viết ở một chiêu của
+  dạng là đủ. Khoảng trắng đầu cuối được bỏ, chuỗi rỗng lưu như chưa có, xuống dòng trả 422 `HERO_INVALID_CONTENT`.
+  Điều kiện là nội dung biên tập như tóm tắt: không ghi change set, không bắt buộc khi xuất bản, được tính vào tiến độ
+  dịch khi ngôn ngữ khác đã có.
+- Import giữ loại và điều kiện đang có theo `skillKey` (điều kiện theo cả ngôn ngữ) khi dữ liệu nhập không mang chúng.
+- Wiki: tướng có dạng có thanh **dạng cả bộ** trên hàng kỹ năng, đổi dạng thì mọi chiêu có dạng đó cùng đổi, dưới thanh
+  là dòng "Vào dạng". Cường hóa và tái kích hoạt không là nút chuyển: chiêu gốc viết đầy đủ, các biến thể còn lại là
+  **thẻ** ngay dưới (cạnh nhau khi khung đủ rộng) có nhãn loại, dòng "Có khi", các chip số đổi (hồi chiêu, tiêu hao,
+  từng dòng bảng cấp, dòng thêm/bớt, "Giống: …"), chữ khác so với chiêu gốc được tô và ô bảng cấp đổi hiện giá trị cũ
+  gạch ngang. Hai mô tả giống nhau dưới 45% số từ thì không tô.
 
 ### Tham chiếu trực tiếp kỹ năng (2026-10-20)
 

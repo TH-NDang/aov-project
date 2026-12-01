@@ -1,10 +1,17 @@
 import { skillSlot, type RankSkill } from "./skill-rank-values"
 import { referenceInputPlainText } from "./reference-input-dom"
 
+/**
+ * How the variants of one slot come about: forms the hero switches between, an enhanced version the skill turns into
+ * for a while, or further casts of the same skill.
+ */
+export type SkillVariantKind = "FORM" | "ENHANCED" | "RECAST"
+
 /** What both the admin and the public skill records carry for laying out a hero's kit. */
 export interface KitSkill extends RankSkill {
   displayOrder: number
   formKey?: string | null
+  variantKind?: SkillVariantKind | null
 }
 
 export interface SkillKitGroup<T extends KitSkill> {
@@ -54,6 +61,24 @@ export function skillFormName(skill: KitSkill, numbered: (variant: number) => st
   if (form) return form
   const variant = skillVariantNo(skill)
   return variant === null ? "" : numbered(variant)
+}
+
+const ENHANCED_FORM = /cường hóa|khởi đầu|^enhanced$/i
+const RECAST_FORM = /^(?:lần|giai đoạn|cast|stage)\s*\d+$/i
+
+/**
+ * The kind of a slot's variants: the one an editor set on any of them, otherwise read from their form names, as most
+ * were written before kinds existed: the words for start or enhanced name an enhanced version, a numbered cast or stage
+ * names a recast, and any other names are forms. Null for a single skill and for variants with neither a kind nor names.
+ */
+export function slotVariantKind(skills: readonly KitSkill[]): SkillVariantKind | null {
+  if (skills.length < 2) return null
+  const set = skills.find((skill) => skill.variantKind)?.variantKind
+  if (set) return set
+  const names = skills.map((skill) => skill.formKey?.trim() ?? "").filter(Boolean)
+  if (names.some((name) => ENHANCED_FORM.test(name))) return "ENHANCED"
+  if (names.some((name) => RECAST_FORM.test(name))) return "RECAST"
+  return names.length ? "FORM" : null
 }
 
 const plain = (value: unknown) => {

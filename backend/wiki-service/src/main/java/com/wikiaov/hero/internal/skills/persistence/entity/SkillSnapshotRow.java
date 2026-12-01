@@ -1,6 +1,7 @@
 package com.wikiaov.hero.internal.skills.persistence.entity;
 
 import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillVariantKind;
 import com.wikiaov.platform.AssignedIdentifierEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -40,6 +41,9 @@ public class SkillSnapshotRow extends AssignedIdentifierEntity<SkillSnapshotRow.
     private int displayOrder;
 
     private UUID iconAssetId;
+
+    @Enumerated(EnumType.STRING)
+    private SkillVariantKind variantKind;
 
     @Override
     public Key getId() {

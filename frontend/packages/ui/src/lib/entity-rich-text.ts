@@ -186,6 +186,7 @@ export type RichTextNode =
   | { type: "strong"; children: RichTextNode[] }
   | { type: "emphasis"; children: RichTextNode[] }
   | { type: "muted"; children: RichTextNode[] }
+  | { type: "mark"; children: RichTextNode[] }
   | { type: "reference"; entity: EntityReference; label: string; actualLocale: string; manual: boolean }
 
 const hex = /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i
@@ -630,6 +631,11 @@ export type RichTextOptions = {
    * paragraph (a blank line ends one) is recognized by itself.
    */
   markup?: "all" | "references"
+  /**
+   * Reads `<mark>` as text the page itself highlights, such as the words one variant of a skill changes. Written
+   * content never carries it, so it is off unless the page adds the tags.
+   */
+  marks?: boolean
   /** Records, as `kind:id`, the text is about or stands on the page of: it names them, but never links them. */
   exclude?: ReadonlySet<string>
   /** The record, as `kind:id`, whose page an address opens. */
@@ -642,7 +648,13 @@ const richTextTokens = new RegExp(
     "|<\\/(?:color|ref|noauto|b|i|muted|note|info|example|exampletable)>",
   "gi",
 )
+const markedTokens = new RegExp(`${richTextTokens.source}|<mark>|<\\/mark>`, "gi")
 const referenceTokens = new RegExp(`<ref=(?:${referenceKinds}):[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}>|<\\/ref>`, "gi")
+
+/** The markup tags of rich text in `text`, in order, as `parseRichText` reads them. */
+export function richTextTags(text: string): RegExpMatchArray[] {
+  return Array.from(text.matchAll(richTextTokens))
+}
 
 export function parseRichText(input: string, index: EntityIndex, options: RichTextOptions = {}): RichTextNode[] {
   if (options.markup !== "references") return parseParagraph(input, index, options)
@@ -681,7 +693,9 @@ function parseParagraph(input: string, index: EntityIndex, options: RichTextOpti
   const maxReferences = limit(options.maxReferences, 500)
   let references = 0
   const recognized = new Set<string>()
-  const tokens = Array.from(source.matchAll(options.markup === "references" ? referenceTokens : richTextTokens))
+  const tokens = Array.from(
+    source.matchAll(options.markup === "references" ? referenceTokens : options.marks ? markedTokens : richTextTokens),
+  )
   let teams: Set<string> | undefined
   const pairs = new Map<number, number>()
   const stack: { index: number; kind: string }[] = []
@@ -983,8 +997,11 @@ function parseParagraph(input: string, index: EntityIndex, options: RichTextOpti
           references++
         } else append(nodes, source.slice(token.index, end))
       } else if (tag === "<noauto>") nodes.push(...parse(contentStart, close.index, position + 1, depth + 1, false))
-      else if (tag === "<muted>")
-        nodes.push({ type: "muted", children: parse(contentStart, close.index, position + 1, depth + 1, auto) })
+      else if (tag === "<muted>" || tag === "<mark>")
+        nodes.push({
+          type: tag === "<mark>" ? "mark" : "muted",
+          children: parse(contentStart, close.index, position + 1, depth + 1, auto),
+        })
       else if (tag === "<b>" || tag === "<i>")
         nodes.push({
           type: tag === "<b>" ? "strong" : "emphasis",

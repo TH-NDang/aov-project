@@ -145,21 +145,28 @@ public final class HeroContent {
 
     /**
      * The summary is a short plain paragraph an editor writes beside the game's own description, for readers new to the
-     * game. A blank one means none has been written.
+     * game. The condition says in one line when a variant of a skill applies, such as "in cannon form" or "after
+     * hitting a hero with skill 1"; the game never shows it. A blank one means none has been written.
      */
     public record SkillTranslation(
             @NotBlank @Size(max = 16) String locale,
             @NotBlank @Size(max = 120) String name,
             @NotNull @NotBlank(groups = Publication.class) @Size(max = 100000) String description,
-            @Size(max = 300) String summary
+            @Size(max = 300) String summary,
+            @Size(max = 200) String condition
     ) {
         public SkillTranslation {
             description = description == null ? "" : description;
             summary = summary == null || summary.isBlank() ? null : summary.strip();
+            condition = condition == null || condition.isBlank() ? null : condition.strip();
         }
 
         public SkillTranslation(String locale, String name, String description) {
-            this(locale, name, description, null);
+            this(locale, name, description, null, null);
+        }
+
+        public SkillTranslation(String locale, String name, String description, String summary) {
+            this(locale, name, description, summary, null);
         }
     }
 
@@ -167,6 +174,17 @@ public final class HeroContent {
             @NotBlank @Size(max = 32) String effectType,
             @NotNull Map<String, Object> metadata
     ) {
+    }
+
+    /**
+     * How one variant of a skill slot comes about: a form the hero switches into, an enhanced version the skill turns
+     * into for a while, or a further cast of the same skill. {@code null} leaves it to the reader, who infers it from
+     * the variant's name.
+     */
+    public enum SkillVariantKind {
+        FORM,
+        ENHANCED,
+        RECAST
     }
 
     public record Skill(
@@ -177,7 +195,8 @@ public final class HeroContent {
             UUID iconAssetId,
             @NotEmpty @Size(max = 30) List<@Valid SkillTranslation> translations,
             @NotNull @Size(max = 100) List<@Valid Effect> effects,
-            @Size(max = 10) List<@NotNull @Valid SkillStateIcon> stateIcons
+            @Size(max = 10) List<@NotNull @Valid SkillStateIcon> stateIcons,
+            SkillVariantKind variantKind
     ) {
         public Skill {
             stateIcons = stateIcons == null ? List.of() : stateIcons;
@@ -185,7 +204,22 @@ public final class HeroContent {
 
         public Skill(String skillKey, SkillKind kind, String formKey, int displayOrder, UUID iconAssetId,
                 List<SkillTranslation> translations, List<Effect> effects) {
-            this(skillKey, kind, formKey, displayOrder, iconAssetId, translations, effects, List.of());
+            this(skillKey, kind, formKey, displayOrder, iconAssetId, translations, effects, List.of(), null);
+        }
+
+        public Skill(String skillKey, SkillKind kind, String formKey, int displayOrder, UUID iconAssetId,
+                List<SkillTranslation> translations, List<Effect> effects, List<SkillStateIcon> stateIcons) {
+            this(skillKey, kind, formKey, displayOrder, iconAssetId, translations, effects, stateIcons, null);
+        }
+
+        public Skill withTranslations(List<SkillTranslation> texts) {
+            return new Skill(skillKey, kind, formKey, displayOrder, iconAssetId, texts, effects, stateIcons,
+                    variantKind);
+        }
+
+        public Skill withVariantKind(SkillVariantKind value) {
+            return new Skill(skillKey, kind, formKey, displayOrder, iconAssetId, translations, effects, stateIcons,
+                    value);
         }
     }
 

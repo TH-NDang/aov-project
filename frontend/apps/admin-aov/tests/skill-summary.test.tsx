@@ -23,6 +23,7 @@ import {
   summaryValue,
 } from "../src/features/publishing/components/skills/skill-summary-field"
 import { updateTranslation } from "../src/features/publishing/components/editing/translation-editor"
+import { conditionValue } from "../src/features/publishing/components/skills/skill-condition-field"
 import type { Revision, Skill, Skills } from "@/lib/hero-types"
 import { installGlobals, parseHtml } from "./fixtures/dom"
 
@@ -68,8 +69,9 @@ test("the summary box counts against the length the writing rule asks for and st
 })
 
 test("a skill's summary is translated like its other texts and named apart from a hero's introduction", () => {
-  assert.deepEqual(sectionTextFields.SKILLS, ["name", "summary", "description"])
+  assert.deepEqual(sectionTextFields.SKILLS, ["name", "condition", "summary", "description"])
   assert.equal(translationFieldLabel("SKILLS", "summary"), "Tóm tắt")
+  assert.equal(translationFieldLabel("SKILLS", "condition"), "Có khi")
   assert.equal(translationFieldLabel("PROFILE", "summary"), "Giới thiệu")
   assert.equal(translationFieldLabel("SKILLS", "description"), "Mô tả")
 
@@ -107,6 +109,29 @@ test("writing a summary in the translation editor touches only that language, an
   assert.equal(cleared.skills[0].translations[0].summary, null)
   assert.equal(cleared.skills[0].translations[0].description, "Mô tả đầy đủ của game.")
   assert.equal(cleared.skills[0].translations[1].summary, "Dashes in.")
+})
+
+test("a variant's condition is one line, translated per language, and an emptied one is stored as none", () => {
+  assert.equal(conditionValue("Sau khi dùng\nchiêu 3"), "Sau khi dùng chiêu 3")
+  assert.equal(conditionValue("  "), null)
+  const variant: Skill = { ...skill(summary), skillKey: "skill-1-2", variantKind: "ENHANCED" }
+  const skills: Skills = { skills: [variant], sources: [] }
+  const vietnamese = updateTranslation("SKILLS", skills, "skill-1-2", "vi-VN", "condition", "Khi đủ 4 điểm") as Skills
+  assert.equal(vietnamese.skills[0].translations[0].condition, "Khi đủ 4 điểm")
+  assert.deepEqual(
+    missingTranslationFields(
+      [...vietnamese.skills[0].translations, { locale: "en-US", name: "Jury", description: "Text", summary: "Dash." }],
+      "en-US",
+      sectionTextFields.SKILLS,
+    ),
+    [{ field: "condition", sourceLocale: "vi-VN" }],
+  )
+  const cleared = updateTranslation("SKILLS", vietnamese, "skill-1-2", "vi-VN", "condition", " ") as Skills
+  assert.equal(cleared.skills[0].translations[0].condition, null)
+  // A working copy restored from this device keeps the kind and the condition.
+  const content = structuredClone(fixtureContent)
+  content.SKILLS!.skills = vietnamese.skills
+  assert.deepEqual(heroWorkingSchema.parse({ content, notes: {} }).content.SKILLS, content.SKILLS)
 })
 
 test("a working copy restored from this device keeps the summaries it held", () => {

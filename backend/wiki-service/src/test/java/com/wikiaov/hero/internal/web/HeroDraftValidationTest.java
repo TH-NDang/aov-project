@@ -12,6 +12,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Skill;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillVariantKind;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
 import com.wikiaov.hero.internal.domain.HeroContent.Stat;
 import com.wikiaov.hero.internal.domain.HeroContent.Stats;
@@ -163,6 +164,39 @@ class HeroDraftValidationTest {
                         .isInstanceOf(ApiException.class);
             }
         }
+    }
+
+    @Test
+    void aVariantConditionIsOneLineAndTheVariantKindIsOptional() {
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            var validation = new HeroValidation(null, factory.getValidator(), null);
+
+            assertThat(new SkillTranslation("vi-VN", "Chiêu", "Mô tả", null, "  Khi ở dạng Pháo binh ").condition())
+                    .isEqualTo("Khi ở dạng Pháo binh");
+            assertThat(new SkillTranslation("vi-VN", "Chiêu", "Mô tả", null, " \n ").condition()).isNull();
+            assertThat(new JsonMapper().readValue("""
+                    {"skillKey":"skill-1-2","kind":"ACTIVE","displayOrder":1,
+                     "translations":[{"locale":"vi-VN","name":"Chiêu","description":"Mô tả"}],"effects":[]}
+                    """, Skill.class))
+                    .as("Content saved before variant kinds existed reads as having none")
+                    .satisfies(skill -> assertThat(skill.variantKind()).isNull())
+                    .satisfies(skill -> assertThat(skill.translations().getFirst().condition()).isNull());
+
+            assertThatCode(() -> validation.validatePublication(HeroSection.SKILLS, conditioned(null, null)))
+                    .doesNotThrowAnyException();
+            assertThatCode(() -> validation.validate(HeroSection.SKILLS,
+                    conditioned(SkillVariantKind.ENHANCED, "x".repeat(200)))).doesNotThrowAnyException();
+            for (var refused : List.of("x".repeat(201), "Khi ở dạng\nPháo binh")) {
+                assertThatThrownBy(() -> validation.validate(HeroSection.SKILLS,
+                        conditioned(SkillVariantKind.RECAST, refused))).isInstanceOf(ApiException.class);
+            }
+        }
+    }
+
+    private static Skills conditioned(SkillVariantKind kind, String condition) {
+        return new Skills(List.of(new Skill("skill-1-2", SkillKind.ACTIVE, "Lần 2", 0, null,
+                List.of(new SkillTranslation("vi-VN", "Chiêu", "Mô tả", null, condition)), List.of(), List.of(),
+                kind)), List.of());
     }
 
     private static Skills summarized(String summary) {

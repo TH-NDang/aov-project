@@ -30,6 +30,8 @@ export interface EntityRichTextProps {
   fallbackLocale?: string
   autoRecognize?: boolean
   firstOccurrenceOnly?: boolean
+  /** Shows the `<mark>` tags the page added to the text, such as the words one variant of a skill changes. */
+  marks?: boolean
   referenceScope?: ReferenceScope
   icons?: boolean
   resolveIcon?: EntityIconResolver
@@ -220,6 +222,7 @@ function renderDescriptionNodes(nodes: RichTextNode[], locale: string): React.Re
           {renderDescriptionNodes(node.children, locale)}
         </span>
       )
+    if (node.type === "mark") return <mark key={position}>{renderDescriptionNodes(node.children, locale)}</mark>
     return (
       <span key={position} style={hexColor.test(node.color) ? { color: node.color } : undefined}>
         {renderDescriptionNodes(node.children, locale)}
@@ -495,6 +498,7 @@ export function EntityRichText({
   fallbackLocale = "vi-VN",
   autoRecognize = true,
   firstOccurrenceOnly = true,
+  marks = false,
   referenceScope = "game",
   icons = true,
   resolveIcon,
@@ -507,8 +511,8 @@ export function EntityRichText({
     return { ...base, byId: new Map([...countries.byId, ...base.byId]) }
   }, [index, entities, locale, fallbackLocale, referenceScope])
   const nodes = React.useMemo(
-    () => parseRichText(text, resolvedIndex, { autoRecognize, firstOccurrenceOnly }),
-    [text, resolvedIndex, autoRecognize, firstOccurrenceOnly],
+    () => parseRichText(text, resolvedIndex, { autoRecognize, firstOccurrenceOnly, marks }),
+    [text, resolvedIndex, autoRecognize, firstOccurrenceOnly, marks],
   )
   const renderNodes = (items: RichTextNode[], explicitColor?: string): React.ReactNode =>
     items.map((node, position) => {
@@ -527,6 +531,12 @@ export function EntityRichText({
           <span key={position} className="text-muted-foreground">
             {renderNodes(node.children, explicitColor)}
           </span>
+        )
+      if (node.type === "mark")
+        return (
+          <mark key={position} data-slot="rich-text-mark">
+            {renderNodes(node.children, explicitColor)}
+          </mark>
         )
       if (node.type === "color")
         return (

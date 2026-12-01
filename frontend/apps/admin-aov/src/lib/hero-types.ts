@@ -1,5 +1,6 @@
 import type { components } from "@/features/publishing/generated/hero-api"
 import { LANE_LABELS } from "@/lib/lanes"
+import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
 export const SECTIONS = [
   ["PROFILE", "profile", "Thông tin"],
   ["OVERVIEW_RATINGS", "overview-ratings", "Đánh giá"],
@@ -85,11 +86,16 @@ export interface Skill {
   formKey: string | null
   displayOrder: number
   iconAssetId: string | null
-  /** `summary` is the short plain text editors write beside the game's description; missing or null means none. */
-  translations: (Translation & { description: string; summary?: string | null })[]
+  /**
+   * `summary` is the short plain text editors write beside the game's description, `condition` the one line on when
+   * this variant applies, such as after using skill 3; missing or null means none.
+   */
+  translations: (Translation & { description: string; summary?: string | null; condition?: string | null })[]
   effects: { effectType: string; metadata: Record<string, unknown> }[]
   /** Read as empty when missing; content saved before states existed has none. */
   stateIcons?: SkillStateIcon[]
+  /** How the variants of the slot come about; missing or null lets the Wiki read it from their form names. */
+  variantKind?: SkillVariantKind | null
 }
 export type TraitCode = import("@aov/ui/lib/hero-traits").HeroTraitCode
 /** A yes/no trait an editor confirmed, the skills that give it and a one-line detail per language (ADR-029). */

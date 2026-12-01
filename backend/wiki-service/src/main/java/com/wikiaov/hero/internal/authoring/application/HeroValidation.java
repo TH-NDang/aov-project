@@ -154,10 +154,16 @@ public class HeroValidation {
         }
     }
 
-    /** A summary reads as one short paragraph wherever it is shown, so it holds no line break. */
+    /**
+     * A summary reads as one short paragraph and a variant condition as one line wherever they are shown, so neither
+     * holds a line break.
+     */
     private static void summary(SkillTranslation text) {
         if (text.summary() != null && text.summary().lines().count() > 1) {
             throw invalid("A skill summary is a single paragraph without line breaks.");
+        }
+        if (text.condition() != null && text.condition().lines().count() > 1) {
+            throw invalid("A skill variant condition is a single line.");
         }
     }
 

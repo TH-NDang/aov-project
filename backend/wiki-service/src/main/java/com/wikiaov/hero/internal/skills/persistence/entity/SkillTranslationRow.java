@@ -36,6 +36,8 @@ public class SkillTranslationRow extends AssignedIdentifierEntity<SkillTranslati
 
     private String summary;
 
+    private String variantCondition;
+
     @Override
     public Key getId() {
         return new Key(skillSetRevisionId, skillKey, locale);
