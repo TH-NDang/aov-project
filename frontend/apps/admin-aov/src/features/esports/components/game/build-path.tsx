@@ -21,6 +21,8 @@ import { ItemButton, ItemIcon, ItemMarks, stepLabel } from "./build-item"
 import { FATE_WORDS, RolePill, StepNotes } from "./build-step-line"
 import { ItemPicker, type ItemMark } from "./item-picker"
 import type { ShopTab } from "../../model/item-shop"
+import { takenTimes, type Suggested } from "../../model/suggestions"
+import { SuggestionStrip, SuggestionTile } from "./suggestion-strip"
 
 /** What can be open in the path: the catalogue, or the menu of an item. */
 export type OpenPart = "catalogue" | `item:${string}`
@@ -136,6 +138,7 @@ export function BuildPath({
   heading,
   inline = false,
   shop,
+  suggestions,
   open,
   onOpen,
   onClose,
@@ -155,6 +158,8 @@ export function BuildPath({
   inline?: boolean
   /** The groups of the shop the catalogue is browsed by, and the one it opens on for this player. */
   shop?: { tabs: ShopTab[]; start: string | null }
+  /** Finished items the hero is likely to take that the path does not hold yet, and where they come from. */
+  suggestions?: { source: string; items: Suggested[] }
   open: OpenPart | null
   onOpen: (part: OpenPart) => void
   /** Closes the part if it is the open one; another may have been opened over it meanwhile. */
@@ -198,6 +203,14 @@ export function BuildPath({
     }
     setRefusal(reason)
     if (!reason) setPending(null)
+  }
+  // A suggestion is added at once; one that is refused opens the catalogue, which says why or asks what it replaces.
+  const takeSuggested = (item: Selection) => {
+    const reason = onPick(item, null)
+    if (!reason) return
+    setRefusal(reason === "HELD" ? null : reason)
+    setPending(reason === "HELD" ? { item, seenAt: null } : null)
+    onOpen("catalogue")
   }
   const focusAdd = () => root.current?.querySelector<HTMLElement>("[data-add]")?.focus()
   const shut = () => {
@@ -315,6 +328,7 @@ export function BuildPath({
       status={`Cuối ván ${held}/${MAX_HELD}`}
       marks={marks}
       seen={seen}
+      suggested={suggestions?.items}
       shop={shop && shown != null ? { tabs: shop.tabs, tab: shown, onTab: setTab } : null}
       message={refusal && BUILD_REFUSALS[refusal]}
       onPick={(item, seenAt) => pick(item, seenAt)}
@@ -330,6 +344,19 @@ export function BuildPath({
         {!(inline && open === "catalogue") && heading}
       </header>
       <ol className="space-y-0.5">{steps.map(row)}</ol>
+      {suggestions && suggestions.items.length > 0 && !full && (
+        <SuggestionStrip label="trang bị" source={suggestions.source}>
+          {suggestions.items.map(({ pick, reference }) => (
+            <SuggestionTile
+              key={reference.id}
+              reference={reference}
+              note={takenTimes(pick.games)}
+              pressed={false}
+              onClick={() => takeSuggested({ id: reference.id, name: reference.name })}
+            />
+          ))}
+        </SuggestionStrip>
+      )}
       {inline ? (
         <>
           {add}

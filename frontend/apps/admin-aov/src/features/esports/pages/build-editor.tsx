@@ -24,6 +24,12 @@ import {
   type ItemIndex,
 } from "../model/build"
 import { shopTabs, startTab } from "../model/item-shop"
+import { suggested, type PartSuggestions } from "../model/suggestions"
+
+/** Finished items suggested at most, above the path. */
+const SUGGESTED_ITEMS = 8
+/** The tier of a finished item, the only one suggested. */
+const FINISHED_TIER = 3
 
 /**
  * The items a player built, in the order they were bought, each for the build itself or for protection; the six slots
@@ -35,6 +41,7 @@ export function BuildEditor({
   index,
   roles,
   categories,
+  suggestions,
   duration,
   nowGame,
   stamp,
@@ -49,6 +56,8 @@ export function BuildEditor({
   roles?: BuildRoles
   /** The groups of the game's shop, which the catalogue is browsed by. */
   categories?: ItemCategory[]
+  /** What the hero is likely to take; those the path holds already are left out. */
+  suggestions?: PartSuggestions
   /** How long the game lasted, when known. */
   duration?: number | null
   /** The game second the video is at, when a synced video plays beside the editor. */
@@ -73,6 +82,17 @@ export function BuildEditor({
     () => (tabs.length ? { tabs, start: startTab(tabs, build.steps, participant.lane, index) } : undefined),
     [tabs, build.steps, participant.lane, index],
   )
+  const offered = useMemo(() => {
+    if (!suggestions) return undefined
+    const held = new Set(build.steps.map((step) => itemKey(step.item, index)))
+    const items = suggested(
+      suggestions.part,
+      index.items,
+      SUGGESTED_ITEMS,
+      (_, item) => item.tier === FINISHED_TIER && !held.has(item.id),
+    )
+    return { source: suggestions.source, items }
+  }, [suggestions, build.steps, index])
   const [open, setOpen] = useState<OpenPart | null>(null)
   const stampId = useId()
   const root = useRef<HTMLElement>(null)
@@ -199,6 +219,7 @@ export function BuildEditor({
         heading={stampBox}
         inline={inline}
         shop={shop}
+        suggestions={offered}
         open={open}
         onOpen={setOpen}
         onClose={(part) => setOpen((current) => (current === part ? null : current))}

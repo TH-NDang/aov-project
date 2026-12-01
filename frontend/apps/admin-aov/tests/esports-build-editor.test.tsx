@@ -13,6 +13,7 @@ import type {
   ShopPlace,
 } from "@aov/community-contracts"
 import { itemIndex, type ItemIndex } from "../src/features/esports/model/build"
+import type { PartSuggestions } from "../src/features/esports/model/suggestions"
 import type { GameView } from "../src/features/esports/model/game-view"
 import { answerConfirm, button, click, QuietResizeObserver, render, type, waitFor, withDom } from "./fixtures/dom"
 import { catalog as deskCatalog, deskOf, recordedGame, type Kept } from "./fixtures/esports-desk"
@@ -120,6 +121,7 @@ function Host({
   roles,
   items = index,
   categories,
+  suggestions,
 }: {
   start: Participant
   nowGame?: number
@@ -127,6 +129,7 @@ function Host({
   roles?: BuildRoles
   items?: ItemIndex
   categories?: ItemCategory[]
+  suggestions?: PartSuggestions
 }) {
   const [value, setValue] = useState(start)
   const [stamp, setStamp] = useState(false)
@@ -137,6 +140,7 @@ function Host({
       index={items}
       roles={roles}
       categories={categories}
+      suggestions={suggestions}
       duration={900}
       nowGame={nowGame}
       stamp={stamp}
@@ -338,6 +342,52 @@ test("a search that finds only items of tier 1 says why none is offered", async 
   await openAdd()
   await type(search(), "kiem ngan")
   assert.match(catalogue()!.textContent ?? "", /Chỉ ghi trang bị cấp 2 và cấp 3/)
+})
+
+/** Items the hero took in other games, the first taken by four players, the next by one fewer each. */
+const offer = (ids: string[]): PartSuggestions => ({
+  source: "4 trận của Biron",
+  part: { basis: "HERO", games: 4, heroes: ["hero"], picks: ids.map((id, at) => ({ id, games: 4 - at })) },
+})
+const suggestedTiles = () =>
+  [...document.querySelectorAll("[data-suggestions] [data-suggested]")].map((tile) =>
+    tile.getAttribute("data-suggested"),
+  )
+
+test("a finished item the hero took before is added from the suggestions in one press and leaves them", async () => {
+  await render(
+    <Host start={player({ build: [step("holy")] })} suggestions={offer(["holy", "sword", "aegis", "fang", "ghost"])} />,
+  )
+  assert.match(one("[data-suggestions]").textContent ?? "", /Gợi ý4 trận của Biron/)
+  assert.deepEqual(
+    suggestedTiles(),
+    ["aegis", "fang"],
+    "neither an item listed, one of tier 2 nor one the catalog lacks",
+  )
+  assert.match(one('[data-suggested="aegis"]').textContent ?? "", /Khiên thánh quang2 trận/)
+
+  await click(one('[data-suggested="aegis"]'))
+  assert.deepEqual(listed(), ["holy", "aegis"])
+  assert.equal(said, "Đã thêm Khiên thánh quang")
+  assert.deepEqual(suggestedTiles(), ["fang"])
+
+  await openAdd()
+  assert.deepEqual(
+    [...catalogue()!.querySelectorAll("h5")].map((heading) => heading.textContent),
+    ["Gợi ý", "Cấp 3", "Cấp 2"],
+  )
+  await type(search(), "nanh")
+  assert.equal(catalogue()!.querySelectorAll('[data-option="fang"]').length, 1, "a search lists it once")
+})
+
+test("a suggestion that finds no free slot asks which item was sold for it", async () => {
+  const held = ["boots", "holy", "aegis", "fang", "rage", "gauntlet"]
+  await render(<Host start={player({ build: held.map((id) => step(id)) })} suggestions={offer(["revive"])} />)
+  await click(one('[data-suggested="revive"]'))
+  const chooser = one('[aria-label="Món bán để lấy"]')
+  assert.match(chooser.textContent ?? "", /Đủ 6 ô\. Giáp hộ mệnh thay món nào\?/)
+  await click(button("Giày hộ vệ", chooser))
+  assert.deepEqual(stepOf("revive")!.replaces, [pick("boots")])
 })
 
 test("an item seen at an earlier moment is offered first and brings that moment along", async () => {

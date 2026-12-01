@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import type { ArcanaAllocation, Catalog, Loadout, Reference } from "@aov/community-contracts"
 import { Minus, Plus, X } from "lucide-react"
+import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmAction } from "@/components/confirm-dialog"
 import {
@@ -18,6 +19,14 @@ import {
   type ArcanaColor,
 } from "../../model/loadout"
 import {
+  arcanaPage,
+  firstCombo,
+  sameEntries,
+  suggested,
+  takenTimes,
+  type PartSuggestions,
+} from "../../model/suggestions"
+import {
   CatalogSource,
   HiddenToggle,
   LoadoutStatus,
@@ -27,6 +36,7 @@ import {
   without,
   type Change,
 } from "./loadout-fields"
+import { SuggestionStrip, SuggestionTile } from "./suggestion-strip"
 
 type Value = Loadout<ArcanaAllocation>
 
@@ -205,6 +215,79 @@ function ArcanaColumn({
   )
 }
 
+/** Stones suggested of one colour, at most. */
+const SUGGESTED_PER_COLOR = 2
+
+/**
+ * The stones of tier III the hero is likely to take, two of each colour at most, and the whole page most taken where the
+ * catalogue holds all of it. A press of a stone fills its colour as a press below would; the page replaces what is
+ * recorded, once asked.
+ */
+function ArcanaSuggestions({
+  value,
+  catalog,
+  suggestions,
+  onChange,
+}: {
+  value: Value
+  catalog: Catalog
+  suggestions: PartSuggestions
+  onChange: Change<Value>
+}) {
+  const stones = useMemo(() => catalog.arcana.filter((stone) => stone.tier === ARCANA_PAGE_TIER), [catalog.arcana])
+  const found = suggested(suggestions.part, stones, stones.length)
+  const picks = ARCANA_COLORS.flatMap((color) =>
+    found.filter(({ reference }) => reference.color === color.code).slice(0, SUGGESTED_PER_COLOR),
+  )
+  const page = firstCombo(suggestions.part, (combo) => arcanaPage(combo, stones))
+  if (!picks.length && !page) return null
+  const stone = (entry: ArcanaAllocation) => `${entry.selection.id}:${entry.count}`
+  const taken = !!page && sameEntries(value.entries, page.entries, stone)
+  const takePage = async (entries: ArcanaAllocation[]) => {
+    if (
+      value.entries.length &&
+      !(await confirmAction({
+        title: "Thay bảng ngọc đã ghi bằng bảng gợi ý?",
+        description: `${value.entries.length} loại ngọc đã ghi sẽ được thay bằng bảng gợi ý.`,
+        confirmLabel: "Thay cả bảng",
+      }))
+    )
+      return
+    onChange((loadout) => withEntries(loadout, entries))
+  }
+  return (
+    <SuggestionStrip
+      label="bảng ngọc"
+      source={suggestions.source}
+      action={
+        page && (
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            disabled={taken}
+            title={`Cả bảng: ${page.entries.map((entry) => `${arcanaLabel(entry.selection.name)} ×${entry.count}`).join(", ")}`}
+            onClick={() => void takePage(page.entries)}
+          >
+            {taken ? "Đã ghi cả bảng" : `Cả bảng · ${takenTimes(page.combo.games)}`}
+          </Button>
+        )
+      }
+    >
+      {picks.map(({ pick, reference }) => (
+        <SuggestionTile
+          key={reference.id}
+          reference={reference}
+          name={arcanaLabel(reference.name)}
+          note={takenTimes(pick.games)}
+          pressed={value.entries.some((entry) => entry.selection.id === reference.id)}
+          onClick={() => onChange((loadout) => withEntries(loadout, pickArcana(loadout.entries, reference)))}
+        />
+      ))}
+    </SuggestionStrip>
+  )
+}
+
 /**
  * The arcana page: one column per colour, each stone a button carrying its picture and the stat a broadcast prints.
  * One click fills the colour, so the common page (one kind per colour) takes three clicks.
@@ -212,10 +295,13 @@ function ArcanaColumn({
 export function ArcanaEditor({
   value,
   catalog,
+  suggestions,
   onChange,
 }: {
   value: Value
   catalog: Catalog
+  /** What the hero is likely to take, offered above the columns. */
+  suggestions?: PartSuggestions
   onChange: Change<Value>
 }) {
   // Where the three columns do not fit side by side, one colour is shown at a time.
@@ -248,6 +334,9 @@ export function ArcanaEditor({
         </span>
       </header>
       {!hidden && <CatalogSource catalog={catalog} kind="arcana" what="ngọc" />}
+      {!hidden && suggestions && (
+        <ArcanaSuggestions value={value} catalog={catalog} suggestions={suggestions} onChange={onChange} />
+      )}
       {hidden ? (
         <p className="text-sm text-muted-foreground">
           Video không hiện bảng ngọc của tuyển thủ này; không xem đây là bảng trống.

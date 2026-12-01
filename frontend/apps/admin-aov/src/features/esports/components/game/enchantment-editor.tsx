@@ -17,6 +17,14 @@ import {
   signalPlace,
 } from "../../model/loadout"
 import {
+  emblemSet,
+  firstCombo,
+  sameEntries,
+  suggested,
+  takenTimes,
+  type PartSuggestions,
+} from "../../model/suggestions"
+import {
   CatalogSource,
   HiddenToggle,
   LoadoutStatus,
@@ -27,6 +35,7 @@ import {
   without,
   type Change,
 } from "./loadout-fields"
+import { SuggestionStrip, SuggestionTile } from "./suggestion-strip"
 
 type Value = Loadout<EnchantmentAllocation>
 
@@ -74,6 +83,7 @@ export function EnchantmentEditor({
   value,
   catalog,
   allSlots,
+  suggestions,
   onAllSlots,
   onChange,
 }: {
@@ -81,6 +91,8 @@ export function EnchantmentEditor({
   catalog: Catalog
   /** All five slots instead of the main emblem alone. */
   allSlots: boolean
+  /** What the hero is likely to take, offered above the emblems. */
+  suggestions?: PartSuggestions
   onAllSlots: (shown: boolean) => void
   onChange: Change<Value>
 }) {
@@ -115,6 +127,19 @@ export function EnchantmentEditor({
       return
     onChange((loadout) => ({ ...loadout, status: "NOT_SHOWN", entries: [] }))
   }
+  const takeSet = async (entries: EnchantmentAllocation[]) => {
+    if (
+      value.entries.length &&
+      !(await confirmAction({
+        title: "Thay phù hiệu đã ghi bằng bộ gợi ý?",
+        description: `${value.entries.length} phù hiệu đã ghi sẽ được thay bằng ${entries.length} ô của bộ gợi ý.`,
+        confirmLabel: "Thay cả bộ",
+      }))
+    )
+      return
+    onChange((loadout) => withEntries(loadout, entries))
+    onAllSlots(true)
+  }
   const parts = { value, catalog, onMain: (emblem: Reference) => void pickMain(emblem) }
 
   return (
@@ -131,6 +156,9 @@ export function EnchantmentEditor({
         </span>
       </header>
       {!hidden && <CatalogSource catalog={catalog} kind="enchantments" what="phù hiệu" />}
+      {!hidden && suggestions && (
+        <EmblemSuggestions {...parts} suggestions={suggestions} onSet={(entries) => void takeSet(entries)} />
+      )}
       {hidden ? (
         <p className="text-sm text-muted-foreground">
           Video không hiện phù hiệu của tuyển thủ này; không xem đây là chưa dùng phù hiệu.
@@ -180,6 +208,65 @@ function MainEmblems({ value, catalog, onMain }: PartsProps) {
         </div>
       ))}
     </div>
+  )
+}
+
+/**
+ * The main emblems the hero is likely to take, and the whole set most taken where the catalogue holds all of it. A
+ * press of a main emblem records it as a press below would; the set replaces what is recorded, once asked.
+ */
+function EmblemSuggestions({
+  value,
+  catalog,
+  suggestions,
+  onMain,
+  onSet,
+}: PartsProps & { suggestions: PartSuggestions; onSet: (entries: EnchantmentAllocation[]) => void }) {
+  const mains = suggested(
+    suggestions.part,
+    catalog.enchantments,
+    3,
+    (pick, emblem) => !!pick.primary && (pick.tier ?? emblem.tier) === MAIN_EMBLEM_TIER,
+  )
+  const set = firstCombo(suggestions.part, (combo) => emblemSet(combo, catalog.enchantments))
+  if (!mains.length && !set) return null
+  const slot = (entry: EnchantmentAllocation) => `${entry.selection.id}:${entry.primary}`
+  const taken = !!set && sameEntries(value.entries, set.entries, slot)
+  return (
+    <SuggestionStrip
+      label="phù hiệu"
+      source={suggestions.source}
+      action={
+        set && (
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            disabled={taken}
+            title={`Cả bộ: ${set.entries.map((entry) => entry.selection.name).join(", ")}`}
+            onClick={() => onSet(set.entries)}
+          >
+            {taken ? "Đã ghi cả bộ" : `Cả bộ · ${takenTimes(set.combo.games)}`}
+          </Button>
+        )
+      }
+    >
+      {mains.map(({ pick, reference }) => {
+        const pressed = chosen(value, reference, true)
+        return (
+          <SuggestionTile
+            key={reference.id}
+            reference={reference}
+            note={takenTimes(pick.games)}
+            pressed={pressed}
+            round
+            onClick={() => {
+              if (!pressed) onMain(reference)
+            }}
+          />
+        )
+      })}
+    </SuggestionStrip>
   )
 }
 

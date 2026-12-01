@@ -7,7 +7,9 @@ import java.util.Set;
  * be resolved; the catalog client and the game rules share this one list.
  */
 public final class CatalogLocales {
-    private static final Set<String> SUPPORTED = Set.of("vi-VN", "en-US");
+    /** The locale of what is read the same in every language, such as the classes of a hero. */
+    public static final String DEFAULT = "vi-VN";
+    private static final Set<String> SUPPORTED = Set.of(DEFAULT, "en-US");
 
     private CatalogLocales() {
     }

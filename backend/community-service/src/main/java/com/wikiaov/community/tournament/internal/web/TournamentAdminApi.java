@@ -20,12 +20,14 @@ import com.wikiaov.community.tournament.internal.directory.application.Directory
 import com.wikiaov.community.tournament.internal.directory.application.TournamentLevel;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Player;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Series;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Team;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Tournament;
 import com.wikiaov.community.tournament.internal.games.application.GamePatchScopes.PatchScope;
 import com.wikiaov.community.tournament.internal.registry.application.PlayerMerge;
+import com.wikiaov.community.tournament.internal.suggestions.domain.BuildSuggestion;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -161,6 +163,11 @@ public interface TournamentAdminApi {
 
     @Operation(operationId = "tournamentAdminApi_buildRoles", summary = "The role a new step of a build of a hero starts with, by item")
     BuildRoles buildRoles(UUID heroId, @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "tournamentAdminApi_buildSuggestions", summary = "What a hero is likely to take, from the games recorded so far")
+    BuildSuggestion buildSuggestions(UUID heroId, Lane lane, UUID gameId, String region, String locale,
+            UUID seasonId, UUID patchVariantId, boolean includeUnscoped,
+            @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "tournamentAdminApi_createGame", summary = "Create a game")
     View<Game> createGame(Create<Game> request);

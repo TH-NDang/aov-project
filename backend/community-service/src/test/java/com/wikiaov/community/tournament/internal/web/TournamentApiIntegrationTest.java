@@ -1,6 +1,7 @@
 package com.wikiaov.community.tournament.internal.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.not;
@@ -419,6 +420,36 @@ class TournamentApiIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath(role).value("CORE"));
         mvc.perform(authorized(get(ADMIN + "/build-roles").param("heroId", skud.id().toString()).param("x", "1")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void suggestionsReadTheFinishedItemsPlayersOfTheHeroTookInOtherGames() throws Exception {
+        var skud = new Selection(UUID.randomUUID(), "Skud");
+        var blade = new Reference(UUID.randomUUID(), "blade", "Blade", null, 3, null, null, UUID.randomUUID());
+        var part = new Reference(UUID.randomUUID(), "half-a-blade", "Half a blade", null, 2, null, null,
+                UUID.randomUUID());
+        var bow = new Reference(UUID.randomUUID(), "bow", "Bow", null, 3, null, null, UUID.randomUUID());
+        catalogHolds(blade, part, bow);
+        create("games", played(fixture().game(), skud, List.of(
+                new BuildStep(new Selection(part.id(), "Half a blade"), List.of(), List.of(), BuildRole.CORE, false,
+                        null),
+                new BuildStep(new Selection(blade.id(), "Blade"), List.of(), List.of(), BuildRole.CORE, false,
+                        null))));
+        var recording = create("games", played(fixture().game(), skud,
+                List.of(new BuildStep(new Selection(bow.id(), "Bow"), List.of(), List.of(), BuildRole.CORE, false,
+                        null))));
+
+        mvc.perform(authorized(get(ADMIN + "/build-suggestions").param("heroId", skud.id().toString())
+                .param("gameId", recording.get("id").toString()))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.basis").value("HERO"))
+                .andExpect(jsonPath("$.items.games").value(1))
+                .andExpect(jsonPath("$.items.picks[*].id").value(contains(blade.id().toString())))
+                .andExpect(jsonPath("$.items.picks[0].games").value(1));
+        mvc.perform(authorized(get(ADMIN + "/build-suggestions").param("heroId", skud.id().toString())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.picks[*].id").value(hasItems(blade.id().toString(), bow.id().toString())));
+        mvc.perform(authorized(get(ADMIN + "/build-suggestions").param("heroId", skud.id().toString())
+                .param("x", "1"))).andExpect(status().isBadRequest());
     }
 
     @Test
