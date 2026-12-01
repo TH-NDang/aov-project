@@ -9,6 +9,7 @@ export type HeroTraitCode =
   | "ARMOR_SHRED"
   | "BURST"
   | "SUSTAINED_DAMAGE"
+  | "SELF_BUFF"
   | "DASH"
   | "WALL_CROSS"
   | "UNTARGETABLE"
@@ -17,6 +18,7 @@ export type HeroTraitCode =
   | "CC_IMMUNE"
   | "CLEANSE"
   | "SELF_HEAL"
+  | "LIFESTEAL"
   | "SHIELD"
   | "DAMAGE_REDUCTION"
   | "REVIVE"
@@ -113,6 +115,15 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     shortVi: "Sát thương duy trì",
     shortEn: "Sustained damage",
   },
+  {
+    // A skill that raises the hero's own damage for a while, such as an ultimate that empowers its other skills.
+    code: "SELF_BUFF",
+    group: "DAMAGE",
+    vi: "Tăng sát thương bản thân",
+    en: "Boosts its own damage",
+    shortVi: "Tăng sát thương bản thân",
+    shortEn: "Self damage boost",
+  },
   { code: "DASH", group: "MOBILITY", vi: "Có kỹ năng lướt", en: "Has a dash", shortVi: "Lướt", shortEn: "Dash" },
   {
     code: "WALL_CROSS",
@@ -157,12 +168,22 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     shortEn: "Cleanse",
   },
   {
+    // Health back with no hit needed, such as regeneration or a heal on cast; health won by hitting is lifesteal.
     code: "SELF_HEAL",
     group: "SURVIVAL",
     vi: "Tự hồi máu",
     en: "Heals itself",
     shortVi: "Tự hồi máu",
     shortEn: "Self-heal",
+  },
+  {
+    // Health won back by hitting enemies with basic attacks or skills.
+    code: "LIFESTEAL",
+    group: "SURVIVAL",
+    vi: "Hút máu khi gây sát thương",
+    en: "Lifesteal",
+    shortVi: "Hút máu",
+    shortEn: "Lifesteal",
   },
   { code: "SHIELD", group: "SURVIVAL", vi: "Lá chắn", en: "Shields", shortVi: "Lá chắn", shortEn: "Shield" },
   {

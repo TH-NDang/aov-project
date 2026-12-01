@@ -174,7 +174,7 @@ class HeroEvaluationIntegrationTest {
                 .containsEntry("counterTips", "Chờ hết miễn khống.");
 
         var index = (List<Map<String, Object>>) send(get(ROOT + "/hero-traits"), null, 200).get("traits");
-        assertThat(index).hasSize(34);
+        assertThat(index).hasSize(36);
         assertThat(heroesWith(index, "DASH")).containsExactly("florentino");
         assertThat(heroesWith(index, "TRUE_DAMAGE")).isEmpty();
         send(get(ROOT + "/hero-traits").param("unknown", "1"), null, 400);
@@ -195,7 +195,9 @@ class HeroEvaluationIntegrationTest {
         draft = send(put(path(hero, id(draft)) + "/traits"), Map.of("expectedDraftVersion", number(draft, "version"),
                 "traits", List.of(trait("FAST_ULTIMATE", List.of("skill-2-1"), "Chiêu 2 (hồi chiêu 12 giây)"),
                         Map.of("code", "NO_MANA", "skillKeys", List.of(), "translations", List.of()),
-                        Map.of("code", "HIT_AND_RUN", "skillKeys", List.of("skill-1-1"), "translations", List.of()))),
+                        Map.of("code", "HIT_AND_RUN", "skillKeys", List.of("skill-1-1"), "translations", List.of()),
+                        Map.of("code", "LIFESTEAL", "skillKeys", List.of("skill-1-1"), "translations", List.of()),
+                        Map.of("code", "SELF_BUFF", "skillKeys", List.of("skill-2-1"), "translations", List.of()))),
                 200);
         publish(draft);
 
@@ -205,6 +207,8 @@ class HeroEvaluationIntegrationTest {
         assertThat(heroesWith(index, "NO_MANA")).containsExactly("murad");
         assertThat(heroesWith(index, "HIT_AND_RUN")).containsExactly("murad");
         assertThat(heroesWith(index, "POKE")).isEmpty();
+        assertThat(heroesWith(index, "LIFESTEAL")).containsExactly("murad");
+        assertThat(heroesWith(index, "SELF_BUFF")).containsExactly("murad");
         assertThat(index.stream().filter(entry -> entry.get("code").equals("FAST_ULTIMATE")).findFirst()
                 .map(entry -> ((List<Map<String, Object>>) entry.get("heroes")).getFirst()).orElseThrow())
                 .containsOnlyKeys("id", "code");
