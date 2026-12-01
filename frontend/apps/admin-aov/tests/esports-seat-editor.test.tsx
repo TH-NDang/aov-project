@@ -133,7 +133,8 @@ test("a place of the emblems offers only what fits it, and Escape closes it", as
   assert.deepEqual(offered(), ["light-1"], "tier I of the main branch alone")
   await escape(document.querySelector('[role="dialog"]'))
   assert.deepEqual(offered(), [])
-  assert.equal(document.activeElement?.getAttribute("data-place"), "main-1", "the focus is back on the place")
+  // The dialog gives the focus back in a timer after it closes, so the test waits for it.
+  await waitFor(() => document.activeElement?.getAttribute("data-place") === "main-1", "the focus is back on the place")
 })
 
 test("edits made before the one before is saved do not undo each other", async () => {

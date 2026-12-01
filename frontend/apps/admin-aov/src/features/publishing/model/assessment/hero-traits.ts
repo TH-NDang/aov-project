@@ -201,7 +201,8 @@ function percentHealth(text: string) {
 
 interface ControlRead {
   type: Control
-  seconds: number | null
+  /** How long the control lasts as the text writes it: one number, or the range it grows over with the skill's rank. */
+  seconds: string | null
   area: boolean
 }
 
@@ -224,10 +225,10 @@ function crowdControl(text: string, skillArea: boolean): ControlRead[] {
       const range = DURATION.exec(after)
       const duration = range
         ? range[1]
-          ? (num(range[1])! + num(range[2])!) / 2
-          : num(range[2])
+          ? `${seconds(num(range[1])!)}–${seconds(num(range[2])!)}`
+          : seconds(num(range[2])!)
         : before
-          ? num(before[1])
+          ? seconds(num(before[1])!)
           : null
       found.push({ type: entry.type, seconds: duration, area: skillArea || AREA_CC.test(text) })
     }
@@ -359,7 +360,7 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
       const trait = controlTrait(control.type)
       if (!trait) continue
       const what = [
-        `${CONTROL_LABEL[control.type]}${control.seconds ? ` ${seconds(control.seconds)} giây` : ""}`,
+        `${CONTROL_LABEL[control.type]}${control.seconds ? ` ${control.seconds} giây` : ""}`,
         control.area ? "diện rộng" : "",
       ]
         .filter(Boolean)

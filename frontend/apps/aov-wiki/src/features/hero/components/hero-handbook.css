@@ -508,11 +508,14 @@ button.wiki-handbook-action svg:first-child {
   font: var(--wiki-type-meta);
   font-variant-numeric: tabular-nums;
 }
-.wiki-rank-scroll caption {
-  color: var(--aov-muted);
-  text-align: left;
-  font-weight: 600;
+.wiki-rank-title {
+  position: sticky;
+  left: 0;
+  margin: 0;
   padding: 0 0 8px;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-weight: 600;
 }
 .wiki-rank-scroll :is(th, td) {
   white-space: nowrap;
@@ -523,9 +526,22 @@ button.wiki-handbook-action svg:first-child {
 .wiki-rank-scroll th:first-child {
   text-align: left;
 }
+/* The stat names stay in view while the ranks scroll past them on a narrow screen. */
+.wiki-rank-scroll :is(thead, tbody) th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--aov-surface);
+}
 .wiki-rank-scroll thead th {
   color: var(--aov-muted);
   font-weight: 600;
+}
+/* The rank the reader set: its column stands out from the top to the last row. */
+.wiki-rank-scroll [data-chosen] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-text);
+  font-weight: 700;
 }
 
 /* Compact layout: a single column, in the order written in the component. */

@@ -69,6 +69,14 @@ test("a suggested detail writes part of a second with a decimal point, as game n
   assert.equal(control!.detail, "Hào hoa (choáng 0.75 giây)")
 })
 
+test("a control that grows with the skill's rank keeps its range in the detail", () => {
+  const [control] = suggestTraits([
+    skill("skill-2", "ACTIVE", "Ma lực bóng tối", "Khiêu khích kẻ địch xung quanh trong 1-1.5 giây."),
+  ]).filter((suggestion) => suggestion.code === "HARD_CC")
+
+  assert.equal(control!.detail, "Ma lực bóng tối (khiêu khích 1–1.5 giây, diện rộng)")
+})
+
 test("suppression is suggested as its own trait next to the hard control it also is", () => {
   const suggestions = suggestTraits([
     skill("skill-3", "ACTIVE", "Giam cầm", "Áp chế một tướng địch trong 2.5 giây, gây 300 sát thương phép."),
