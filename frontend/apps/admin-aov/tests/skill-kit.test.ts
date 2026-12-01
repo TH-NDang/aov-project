@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { groupSkillKit, skillCooldownRange, skillFormName } from "@aov/ui/lib/skill-kit"
+import { groupSkillKit, skillCooldownRange, skillCooldownRanks, skillFormName } from "@aov/ui/lib/skill-kit"
 
 const skill = (skillKey: string, displayOrder: number, extra: Record<string, unknown> = {}) => ({
   skillKey,
@@ -52,4 +52,17 @@ test("the cooldown range comes from the level table and stays single when every 
   )
   assert.equal(skillCooldownRange({ ...skill("skill-1-1", 1), ...table([300, 400], "ST gốc") }), null)
   assert.equal(skillCooldownRange(skill("skill-1-1", 1)), null)
+})
+
+test("the cooldown of each rank is read only when every cell of the row is a number", () => {
+  const table = (values: unknown[], label = "Hồi chiêu") => ({
+    effects: [
+      { effectType: "SOURCE_SNAPSHOT", metadata: { levelTable: { rows: [{ label, display_values: values }] } } },
+    ],
+  })
+  assert.deepEqual(skillCooldownRanks({ ...skill("skill-3-1", 3), ...table(["40s", "35s", "30s"]) }), [40, 35, 30])
+  assert.deepEqual(skillCooldownRanks({ ...skill("skill-1-1", 1), ...table(["6,5", 6]) }), [6.5, 6])
+  assert.equal(skillCooldownRanks({ ...skill("skill-1-1", 1), ...table([7, "—", 5]) }), null)
+  assert.equal(skillCooldownRanks({ ...skill("skill-1-1", 1), ...table([300, 400], "ST gốc") }), null)
+  assert.equal(skillCooldownRanks(skill("skill-1-1", 1)), null)
 })

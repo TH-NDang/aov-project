@@ -61,19 +61,36 @@ const plain = (value: unknown) => {
   return text.includes("<") ? referenceInputPlainText(text) : text
 }
 
+const COOLDOWN_LABEL = /hồi chiêu|h\.\s*chiêu|cooldown/i
+
+/** Whether a row label of a skill's level table names its cooldown. */
+export const isCooldownLabel = (label: unknown) => COOLDOWN_LABEL.test(plain(label))
+
+function cooldownCells(skill: RankSkill) {
+  const source = skill.effects?.find((effect) => effect.effectType === "SOURCE_SNAPSHOT")?.metadata
+  const table = source?.levelTable as { rows?: { label?: unknown; display_values?: unknown[] }[] } | undefined
+  const row = table?.rows?.find((entry) => isCooldownLabel(entry?.label))
+  return (row?.display_values ?? []).map((value) => plain(value).replace(/\s*(?:s|giây)$/i, ""))
+}
+
 /**
  * The cooldown from the first to the last rank, read from the skill's level table ("10s → 8s"), or null when the
  * table has no cooldown row with numbers. A single value is returned once when every rank has the same cooldown.
  */
 export function skillCooldownRange(skill: RankSkill): string | null {
-  const source = skill.effects?.find((effect) => effect.effectType === "SOURCE_SNAPSHOT")?.metadata
-  const table = source?.levelTable as { rows?: { label?: unknown; display_values?: unknown[] }[] } | undefined
-  const row = table?.rows?.find((entry) => /hồi chiêu|h\.\s*chiêu|cooldown/i.test(plain(entry?.label)))
-  const values = (row?.display_values ?? [])
-    .map((value) => plain(value).replace(/\s*(?:s|giây)$/i, ""))
-    .filter((value) => /^\d+(?:[.,]\d+)?$/.test(value))
+  const values = cooldownCells(skill).filter((value) => /^\d+(?:[.,]\d+)?$/.test(value))
   if (!values.length) return null
   const first = values[0]!
   const last = values.at(-1)!
   return first === last ? `${first}s` : `${first}s → ${last}s`
+}
+
+/**
+ * The cooldown in seconds at each rank, in the order of the level table, or null unless every cell of the cooldown
+ * row is a number.
+ */
+export function skillCooldownRanks(skill: RankSkill): number[] | null {
+  const cells = cooldownCells(skill)
+  if (!cells.length || !cells.every((value) => /^\d+(?:[.,]\d+)?$/.test(value))) return null
+  return cells.map((value) => Number(value.replace(",", ".")))
 }
