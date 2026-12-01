@@ -1044,6 +1044,21 @@ món tốt hơn. Từ đó vai trò của món tách khỏi số phận của n�
   500 cho ván có `build`; đã có thì sửa bằng một commit mới. Bản trước 28/11/2026 không biết `role`, `replaces`, `sold` và
   `active`, nên cũng không quay lui về đó được khi đã có ván ghi theo kiểu mới.
 
+## Gợi ý build khi ghi ván (01/12/2026, ADR-043)
+
+Trình ghi gợi ý phụ trợ, phù hiệu, bảng ngọc và trang bị cho tướng của tuyển thủ đang mở, để chọn bằng một lần bấm thay vì
+tìm trong cả danh mục.
+
+- Nguồn, mỗi phần tự lùi: các ván đã ghi của chính tướng đó (`HERO`), không có thì tướng giống nó theo lớp, đặc điểm bộ kỹ
+  năng và đường của Wiki (`RELATED`), không có nữa thì tướng cùng lớp hoặc cùng đường (`NATURE`). Món được nhiều ván lấy nhất
+  đứng đầu, bằng nhau thì món của ván gần nhất.
+- Chỉ gợi ý món có trong danh mục của ván; bảng ngọc và trang bị chỉ cấp 3. Ván đang ghi không tính.
+- Trang bị đọc từ `build`, ván chưa có `build` thì từ các ô đã biết của ảnh chụp.
+- Admin hiện dải "Gợi ý" ở mỗi phần, với dòng nguồn ("4 trận của Valhein", "Tướng giống: …", "Theo vai trò: …"). Phù hiệu có
+  nút "Cả bộ", bảng ngọc có nút "Cả bảng"; cả hai hỏi trước khi thay cái đã ghi. Danh mục trang bị có nhóm "Gợi ý".
+- `GET /admin/build-suggestions` (`tournament:read`, bảng API dưới) trả từng phần `{basis, games, heroes, picks, combos?}`.
+  Chỉ đọc, không cần migration.
+
 ## Công bố ván còn thiếu dữ liệu (25/11/2026)
 
 Trước đây ván phải đủ tuyển thủ, phụ trợ và bốn lượt cấm mỗi bên mới công bố được, nên 1.281 trong 2.007 ván có đủ mười tướng
@@ -1471,6 +1486,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/players/{id}/merge | {version,intoId,intoVersion}: gộp hồ sơ vào `intoId` rồi đưa nó vào thùng rác |
 | GET /admin/reference-catalog?q=&kind= | Khớp tên rồi hoạt động gần nhất; tra theo `ids` không xếp hạng |
 | GET /admin/build-roles?heroId= | {items: {itemId: CORE \| PROTECTIVE}}: vai trò ghi gần nhất của mỗi món, cho tướng này trước rồi tướng bất kỳ (xem "Trang bị đã lên") |
+| GET /admin/build-suggestions?heroId=&lane=&gameId=&region=&locale=&seasonId=&patchVariantId=&includeUnscoped= | {heroId,lane,roles,spells,enchantments,arcana,items}: mỗi phần `{basis HERO \| RELATED \| NATURE \| NONE, games, heroes, picks [{id,games,primary?,tier?,color?,count?}], combos?}`; trang bị và ngọc chỉ cấp 3, bỏ ván `gameId` (xem "Gợi ý build khi ghi ván", ADR-043) |
 | GET /admin/series?q=&tournamentId=, /admin/games?tournamentId= | Trận/ván; trong một giải theo lịch, xuyên giải theo độ khớp rồi mới nhất |
 | GET /admin/tournaments/stats | [{tournamentId,teams,matches,played}], không tải từng trận |
 | GET /admin/link-review?kind=&page=&size=, /admin/link-review/facets | Chỗ còn chữ chưa có liên kết / số đếm theo `kind` (xem "Liên kết cần xem") |

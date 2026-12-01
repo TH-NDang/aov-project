@@ -23,6 +23,7 @@ import com.wikiaov.community.tournament.internal.directory.application.Tournamen
 import com.wikiaov.community.tournament.internal.directory.application.TournamentLevel;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Player;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Series;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Team;
@@ -30,6 +31,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Tourna
 import com.wikiaov.community.tournament.internal.games.application.GamePatchScopes.PatchScope;
 import com.wikiaov.community.tournament.internal.registry.application.PlayerMerge;
 import com.wikiaov.community.tournament.internal.registry.application.TournamentAdministration;
+import com.wikiaov.community.tournament.internal.suggestions.domain.BuildSuggestion;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
@@ -299,6 +301,19 @@ public class TournamentAdminController implements TournamentAdminApi {
     public BuildRoles buildRoles(@RequestParam UUID heroId, HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of("heroId"));
         return administration.buildRoles(heroId);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ADMIN + "/build-suggestions", version = "1")
+    public BuildSuggestion buildSuggestions(@RequestParam UUID heroId, @RequestParam(required = false) Lane lane,
+            @RequestParam(required = false) UUID gameId, @RequestParam(defaultValue = "VN") String region,
+            @RequestParam(defaultValue = "vi-VN") String locale, @RequestParam(required = false) UUID seasonId,
+            @RequestParam(required = false) UUID patchVariantId,
+            @RequestParam(defaultValue = "false") boolean includeUnscoped, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("heroId", "lane", "gameId", "region", "locale", "seasonId",
+                "patchVariantId", "includeUnscoped"));
+        return administration.buildSuggestions(heroId, lane, gameId, region, locale, seasonId, patchVariantId,
+                includeUnscoped);
     }
 
     @Override

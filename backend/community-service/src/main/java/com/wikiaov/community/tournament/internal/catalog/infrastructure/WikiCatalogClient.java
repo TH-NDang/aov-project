@@ -7,6 +7,8 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.ShopPl
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,6 +27,8 @@ import org.springframework.web.util.UriBuilder;
 @Component
 public class WikiCatalogClient implements WikiCatalogSource {
     private static final int REFERENCE_PAGE_SIZE = 100;
+    /** The heroes of the game fit in a few pages; a list longer than this is read no further. */
+    private static final int MAX_PROFILE_PAGES = 10;
 
     private final RestClient client;
 
@@ -100,6 +104,41 @@ public class WikiCatalogClient implements WikiCatalogSource {
                     String code = string(category.get("code"));
                     return new ItemCategory(code, name == null ? code : name, url(map(category.get("icon"))));
                 }).toList();
+    }
+
+    @Override
+    public List<HeroProfile> heroProfiles(String region, String locale) {
+        var traits = new HashMap<UUID, List<String>>();
+        var view = read(builder -> builder.path("/api/wiki/v1/hero-traits").queryParam("region", region).build());
+        for (var trait : maps(view.get("traits"))) {
+            String code = string(trait.get("code"));
+            for (var hero : maps(trait.get("heroes"))) {
+                UUID id = uuid(hero.get("id"));
+                if (code != null && id != null) {
+                    traits.computeIfAbsent(id, ignored -> new ArrayList<>()).add(code);
+                }
+            }
+        }
+
+        var profiles = new ArrayList<HeroProfile>();
+        for (int page = 0; page < MAX_PROFILE_PAGES; page++) {
+            int at = page;
+            var rows = map(read(builder -> builder.path("/api/wiki/v1/heroes").queryParam("region", region)
+                    .queryParam("locale", locale).queryParam("playable", true).queryParam("page", at)
+                    .queryParam("size", REFERENCE_PAGE_SIZE).build()).get("page"));
+            var items = maps(rows.get("items"));
+            for (var row : items) {
+                UUID id = uuid(row.get("id"));
+                if (id != null) {
+                    profiles.add(new HeroProfile(id, strings(row.get("roles")), strings(row.get("positions")),
+                            traits.getOrDefault(id, List.of())));
+                }
+            }
+            if (items.isEmpty() || profiles.size() >= number(rows.get("totalElements"))) {
+                break;
+            }
+        }
+        return List.copyOf(profiles);
     }
 
     private Map<String, Object> read(Function<UriBuilder, URI> uri) {
@@ -181,6 +220,12 @@ public class WikiCatalogClient implements WikiCatalogSource {
     private static List<Map<String, Object>> maps(@Nullable Object value) {
         return value instanceof List<?> list
                 ? list.stream().filter(Map.class::isInstance).map(WikiCatalogClient::map).toList()
+                : List.of();
+    }
+
+    private static List<String> strings(@Nullable Object value) {
+        return value instanceof List<?> list
+                ? list.stream().filter(String.class::isInstance).map(String.class::cast).toList()
                 : List.of();
     }
 

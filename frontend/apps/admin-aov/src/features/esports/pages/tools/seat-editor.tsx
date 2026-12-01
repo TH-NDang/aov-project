@@ -7,14 +7,16 @@ import { EnchantmentEditor } from "../../components/game/enchantment-editor"
 import { NoteField } from "../../components/game/loadout-fields"
 import { SeatParts, SeatStrip } from "../../components/game/seat-head"
 import { SpellPicker } from "../../components/game/spell-picker"
+import { SuggestionStrip, SuggestionTile } from "../../components/game/suggestion-strip"
 import { usePlayheadValue } from "../../components/game/use-playhead"
 import { LaneIcon } from "../../components/primitives"
 import { useShownGame } from "../../data/pending-turns"
-import { useBuildRoles } from "../../data/use-esports-data"
+import { useBuildRoles, useBuildSuggestions } from "../../data/use-esports-data"
 import { itemIndex } from "../../model/build"
 import type { GameSeat } from "../../model/game-view"
 import { MAIN_EMBLEM_TIER, isSignalEmblem, type LoadoutPart } from "../../model/loadout"
 import { participantAt, seatsChange, seatWords, seenAt } from "../../model/seat-changes"
+import { suggested, suggestionSource, takenTimes, type PartSuggestions } from "../../model/suggestions"
 import { seatSide, type SeatKey } from "../../model/timeline"
 import { BuildEditor } from "../build-editor"
 import { LoadError } from "../esports-shell"
@@ -164,10 +166,40 @@ function Part({
   const now = useSeenNow(desk)
   const items = useMemo(() => itemIndex(catalog.items), [catalog.items])
   const roles = useBuildRoles(part === "equipment" ? participant.hero?.id : null)
+  const suggestion = useBuildSuggestions(participant.hero?.id, participant.lane, desk.entry.id, catalog).data
+  const hero = { name: participant.hero?.name || "tướng này", roles: suggestion?.roles ?? [], lane: participant.lane }
+  // A part with nothing to suggest shows nothing of it.
+  const suggestionsOf = (kind: "spells" | "enchantments" | "arcana" | "items"): PartSuggestions | undefined => {
+    const found = suggestion?.[kind]
+    const source = suggestionSource(found, hero, catalog.heroes)
+    return found && source ? { part: found, source } : undefined
+  }
   switch (part) {
-    case "spell":
+    case "spell": {
+      const offered = suggestionsOf("spells")
+      const spells = suggested(offered?.part, catalog.spells, 3)
       return (
-        <section data-part="spell" aria-label="Phụ trợ">
+        <section data-part="spell" aria-label="Phụ trợ" className="space-y-2">
+          {offered && spells.length > 0 && (
+            <SuggestionStrip label="phụ trợ" source={offered.source}>
+              {spells.map(({ pick, reference }) => {
+                const pressed = participant.spell?.id === reference.id
+                return (
+                  <SuggestionTile
+                    key={reference.id}
+                    reference={reference}
+                    note={takenTimes(pick.games)}
+                    pressed={pressed}
+                    onClick={() => {
+                      if (pressed) return
+                      const spell = { id: reference.id, name: reference.name }
+                      void onUpdate((value) => ({ ...value, spell, spellObservedAtSeconds: null }))
+                    }}
+                  />
+                )
+              })}
+            </SuggestionStrip>
+          )}
           <SpellPicker
             label={`Phụ trợ của ${who}`}
             value={participant.spell}
@@ -177,6 +209,7 @@ function Part({
           />
         </section>
       )
+    }
     case "enchantments": {
       // An emblem the broadcast gave away by itself is recorded beside the main one and needs no five slots.
       const signals = new Set(catalog.enchantments.filter(isSignalEmblem).map((emblem) => emblem.id))
@@ -188,6 +221,7 @@ function Part({
           value={participant.enchantments}
           catalog={catalog}
           allSlots={choices.allSlots ?? more}
+          suggestions={suggestionsOf("enchantments")}
           onAllSlots={(allSlots) => onChoices({ ...choices, allSlots })}
           onChange={(change) =>
             onUpdate((value) => {
@@ -203,6 +237,7 @@ function Part({
         <ArcanaEditor
           value={participant.arcana}
           catalog={catalog}
+          suggestions={suggestionsOf("arcana")}
           onChange={(change) =>
             onUpdate((value) => {
               const arcana = change(value.arcana)
@@ -219,6 +254,7 @@ function Part({
             index={items}
             roles={roles.data}
             categories={catalog.itemCategories}
+            suggestions={suggestionsOf("items")}
             duration={content.durationSeconds}
             nowGame={now}
             stamp={choices.stamp}

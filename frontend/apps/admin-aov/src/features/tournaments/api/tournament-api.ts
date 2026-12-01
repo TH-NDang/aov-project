@@ -1,8 +1,10 @@
 import type {
   BuildRoles,
+  BuildSuggestion,
   Catalog,
   DocumentView,
   GameContent,
+  Lane,
   LinkMention,
   LinkMentionCount,
   LinkMentionKind,
@@ -52,6 +54,17 @@ export type GamePatchScope = {
   lineReleasedOn?: string | null
 }
 
+/**
+ * What suggestions are asked for: a hero in a lane, for recording a game (left out of what is read), with the catalog the
+ * game is recorded in.
+ */
+export type SuggestionAsk = {
+  heroId: string
+  lane?: Lane | null
+  gameId?: string | null
+  scope: CatalogScope
+}
+
 /** The scope the catalog of a game is read in: the line of its stage when the game names no patch of its own. */
 export function catalogScopeOf<T extends CatalogScope>(content: T, scope?: GamePatchScope): T {
   if (scope?.source !== "STAGE" || content.seasonId || content.patchVariantId) return content
@@ -88,6 +101,24 @@ export const tournamentKeys = {
   stats: (actorKey: string) => [...all, "tournament-stats", actorKey] as const,
   /** The uploads of an organizer's YouTube channel read back past one match day, for the Shorts of its fights. */
   organizerChannel: (pageId: string, day: number | null) => [...all, "organizer-channel", pageId, day] as const,
+  /**
+   * What a hero is likely to take. Outside `all`: it leaves out the game being recorded, so writing that game changes
+   * nothing of it.
+   */
+  buildSuggestions: (actorKey: string, ask: SuggestionAsk) =>
+    [
+      "tournament",
+      "build-suggestions",
+      actorKey,
+      ask.heroId,
+      ask.lane ?? "",
+      ask.gameId ?? "",
+      ask.scope.region,
+      ask.scope.locale,
+      ask.scope.seasonId ?? "",
+      ask.scope.patchVariantId ?? "",
+      !!ask.scope.includeUnscoped,
+    ] as const,
   catalog: (actorKey: string, scope?: CatalogScope) =>
     [
       ...all,
@@ -308,6 +339,20 @@ export function createTournamentApi(request: Request = communityRequest) {
     /** The role last recorded for each item, for the hero first and else for any hero. */
     buildRoles: (heroId: string, signal?: AbortSignal) =>
       request<BuildRoles>(withQuery("/admin/build-roles", { heroId }), { signal }),
+    buildSuggestions: (ask: SuggestionAsk, signal?: AbortSignal) =>
+      request<BuildSuggestion>(
+        withQuery("/admin/build-suggestions", {
+          heroId: ask.heroId,
+          lane: ask.lane ?? undefined,
+          gameId: ask.gameId ?? undefined,
+          region: ask.scope.region,
+          locale: ask.scope.locale,
+          seasonId: ask.scope.seasonId ?? undefined,
+          patchVariantId: ask.scope.patchVariantId ?? undefined,
+          includeUnscoped: ask.scope.includeUnscoped ? "true" : undefined,
+        }),
+        { signal },
+      ),
     gamePatches: (tournamentId: string, signal?: AbortSignal) =>
       request<GamePatchScope[]>(`/admin/tournaments/${encodeURIComponent(tournamentId)}/game-patches`, { signal }),
     catalog: (

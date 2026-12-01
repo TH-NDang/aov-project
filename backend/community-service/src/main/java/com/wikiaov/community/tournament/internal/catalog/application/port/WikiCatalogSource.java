@@ -24,6 +24,14 @@ public interface WikiCatalogSource {
         return List.of();
     }
 
+    /**
+     * Every playable hero of a market as the wiki publishes it today, with its classes, lanes and kit traits; none where
+     * the wiki holds none.
+     */
+    default List<HeroProfile> heroProfiles(String region, String locale) {
+        return List.of();
+    }
+
     record Market(
             String code,
             boolean available
@@ -68,6 +76,20 @@ public interface WikiCatalogSource {
             @Nullable UUID patchVariantId,
             boolean includeUnscoped
     ) {
+    }
+
+    /** A playable hero: its classes ({@code MAGE}...), lanes ({@code MID}...) and kit traits ({@code DASH}...). */
+    record HeroProfile(
+            UUID id,
+            List<String> roles,
+            List<String> positions,
+            List<String> traits
+    ) {
+        public HeroProfile {
+            roles = List.copyOf(roles);
+            positions = List.copyOf(positions);
+            traits = List.copyOf(traits);
+        }
     }
 
     record ReferencePage(
