@@ -207,7 +207,7 @@ Phụ tùy nhánh chính của tuyển thủ.
 - **Admin:** ở chế độ "chỉ ô chính", phần Phù hiệu có khối "Lộ qua biểu tượng" liệt kê phù hiệu `ACTIVE` và
   `TALENT_UPGRADE`. Bấm một ô thì ghi vào ô Chính nếu cùng nhánh với nhánh chính đã ghi, vào ô Phụ nếu khác nhánh.
   Phù hiệu cấp III luôn vào ô Chính. Chưa ghi nhánh chính thì ô hiện hai nút "Chính" và "Phụ". Bấm lại để bỏ.
-- Phù hiệu ghi qua khối này không bật chế độ "Đủ năm ô"; trạng thái là "Một phần" cho tới khi đủ năm ô.
+- Phù hiệu ghi qua khối này vào đúng ô của nó trong năm ô; trạng thái là "Một phần" cho tới khi đủ năm ô.
 
 ### Bảng đấu, mẫu nhánh, đội hình ghi cả đội và lịch sử kế hoạch (24/11/2026)
 
@@ -1059,6 +1059,18 @@ tìm trong cả danh mục.
   nút "Cả bộ", bảng ngọc có nút "Cả bảng"; cả hai hỏi trước khi thay cái đã ghi. Danh mục trang bị có nhóm "Gợi ý".
 - `GET /admin/build-suggestions` (`tournament:read`, bảng API dưới) trả từng phần `{basis, games, heroes, picks, combos?}`.
   Chỉ đọc, không cần migration.
+
+## Bảng build khi ghi ván (01/12/2026)
+
+Người dùng yêu cầu ngày 01/12/2026: gộp phần ghi phụ trợ, phù hiệu, bảng ngọc và trang bị thành một giao diện, mỗi thứ ở
+đúng chỗ của nó, không bày hết ảnh ra; bỏ phần ghi trang bị cuối ván, gộp vào trang bị đã lên và không cần mốc thời gian.
+
+- **Admin:** một bảng build cho tuyển thủ đang mở (phụ trợ, năm ô phù hiệu, vòng ngọc, trang bị đã lên). Bấm một chỗ thì
+  phần đó mở bên dưới; mỗi ô chỉ mở lựa chọn hợp với nó, thành khung nổi trên máy tính và tấm kéo lên trên điện thoại.
+- Bỏ chế độ "Đủ năm ô" và nút chọn nhánh chính: năm ô luôn hiện, nhánh chính theo phù hiệu đã ghi.
+- Bỏ khối "Cuối ván" và phần gập "Mốc trang bị theo thời gian" khỏi trình ghi. Món của ảnh chụp phút cuối đứng trong
+  "Trang bị đã lên" như đã lên khi chưa có `build`, và tính là đã ghi trong tiến độ. Không đổi dữ liệu hay API: ảnh chụp và
+  giao dịch cũ vẫn giữ nguyên, Stream vẫn đọc như trước.
 
 ## Công bố ván còn thiếu dữ liệu (25/11/2026)
 
