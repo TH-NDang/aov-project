@@ -5,7 +5,7 @@ import { cn } from "@aov/ui/lib/utils"
 import { buildRole, itemKey, itemName, successor, type Fate, type ItemIndex } from "../../model/build"
 
 /** What became of an item, as the catalogue marks one that is listed already. */
-export const FATE_WORDS: Record<Fate, string> = { HELD: "Cuối ván", UPGRADED: "Đã lên", SOLD: "Đã bán" }
+export const FATE_WORDS: Record<Fate, string> = { HELD: "Đang giữ", UPGRADED: "Đã lên", SOLD: "Đã bán" }
 
 /** The number of a step, as the lines of other steps point to it. */
 function StepNumber({ at, className }: { at: number; className?: string }) {

@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import type { Catalog, GameContent, Participant } from "@aov/community-contracts"
-import { EquipmentEditor } from "@/features/tournaments/components/equipment-editor"
+import type { Catalog, GameContent, Participant, Selection } from "@aov/community-contracts"
 import { LANE_LABELS } from "@/lib/lanes"
 import { ArcanaEditor } from "../../components/game/arcana-editor"
 import { EnchantmentEditor } from "../../components/game/enchantment-editor"
 import { NoteField } from "../../components/game/loadout-fields"
-import { SeatParts, SeatStrip } from "../../components/game/seat-head"
-import { SpellPicker } from "../../components/game/spell-picker"
+import { BuildBoard, SeatStrip } from "../../components/game/seat-head"
+import { SpellPart } from "../../components/game/spell-picker"
 import { SuggestionStrip, SuggestionTile } from "../../components/game/suggestion-strip"
 import { usePlayheadValue } from "../../components/game/use-playhead"
 import { LaneIcon } from "../../components/primitives"
@@ -14,7 +13,7 @@ import { useShownGame } from "../../data/pending-turns"
 import { useBuildRoles, useBuildSuggestions } from "../../data/use-esports-data"
 import { itemIndex } from "../../model/build"
 import type { GameSeat } from "../../model/game-view"
-import { MAIN_EMBLEM_TIER, isSignalEmblem, type LoadoutPart } from "../../model/loadout"
+import type { LoadoutPart } from "../../model/loadout"
 import { participantAt, seatsChange, seatWords, seenAt } from "../../model/seat-changes"
 import { suggested, suggestionSource, takenTimes, type PartSuggestions } from "../../model/suggestions"
 import { seatSide, type SeatKey } from "../../model/timeline"
@@ -52,7 +51,7 @@ export function SeatEditor({
   const { catalog, view, record: write } = desk
   const [content, show] = useShownGame(desk.entry.content)
   const items = useMemo(() => itemIndex(catalog?.items), [catalog?.items])
-  const [choices, setChoices] = useState<Choices>({ allSlots: null, stamp: false })
+  const [choices, setChoices] = useState<Choices>({ stamp: false })
   const root = useRef<HTMLDivElement>(null)
   // What was pressed to open the editor is gone, so the keys of the desk and Esc go on from here.
   useEffect(() => root.current?.focus({ preventScroll: true }), [])
@@ -86,10 +85,11 @@ export function SeatEditor({
           <span className="esp-seat-hero">{participant.hero?.name || "chưa có tướng"}</span>
           <Seen desk={desk} participant={participant} part={part} onUpdate={update} />
         </div>
-        <SeatParts
+        <BuildBoard
           participant={participant}
           duration={content.durationSeconds}
           index={items}
+          catalog={catalog}
           open={part}
           onOpen={onPart}
         />
@@ -130,8 +130,6 @@ export function SeatEditor({
 
 /** How the editor records; it holds from one player to the next. */
 type Choices = {
-  /** All five emblem slots, or the main one alone; null while what is recorded decides. */
-  allSlots: boolean | null
   /** Items are added with the time of the video. */
   stamp: boolean
 }
@@ -178,51 +176,46 @@ function Part({
     case "spell": {
       const offered = suggestionsOf("spells")
       const spells = suggested(offered?.part, catalog.spells, 3)
+      // A spell takes no second of the video; one written before is dropped with the next pick.
+      const pick = (spell: Selection) => onUpdate((value) => ({ ...value, spell, spellObservedAtSeconds: null }))
       return (
-        <section data-part="spell" aria-label="Phụ trợ" className="space-y-2">
-          {offered && spells.length > 0 && (
-            <SuggestionStrip label="phụ trợ" source={offered.source}>
-              {spells.map(({ pick, reference }) => {
-                const pressed = participant.spell?.id === reference.id
-                return (
-                  <SuggestionTile
-                    key={reference.id}
-                    reference={reference}
-                    note={takenTimes(pick.games)}
-                    pressed={pressed}
-                    onClick={() => {
-                      if (pressed) return
-                      const spell = { id: reference.id, name: reference.name }
-                      void onUpdate((value) => ({ ...value, spell, spellObservedAtSeconds: null }))
-                    }}
-                  />
-                )
-              })}
-            </SuggestionStrip>
-          )}
-          <SpellPicker
-            label={`Phụ trợ của ${who}`}
-            value={participant.spell}
-            spells={catalog.spells}
-            // A spell takes no second of the video; one written before is dropped with the next pick.
-            onPick={(spell) => onUpdate((value) => ({ ...value, spell, spellObservedAtSeconds: null }))}
-          />
-        </section>
+        <SpellPart
+          who={who}
+          value={participant.spell}
+          spells={catalog.spells}
+          inline={desk.compact}
+          onPick={(spell) => void pick(spell)}
+          suggestions={
+            offered &&
+            spells.length > 0 && (
+              <SuggestionStrip label="phụ trợ" source={offered.source}>
+                {spells.map(({ pick: taken, reference }) => {
+                  const pressed = participant.spell?.id === reference.id
+                  return (
+                    <SuggestionTile
+                      key={reference.id}
+                      reference={reference}
+                      note={takenTimes(taken.games)}
+                      pressed={pressed}
+                      onClick={() => {
+                        if (!pressed) void pick({ id: reference.id, name: reference.name })
+                      }}
+                    />
+                  )
+                })}
+              </SuggestionStrip>
+            )
+          }
+        />
       )
     }
-    case "enchantments": {
-      // An emblem the broadcast gave away by itself is recorded beside the main one and needs no five slots.
-      const signals = new Set(catalog.enchantments.filter(isSignalEmblem).map((emblem) => emblem.id))
-      const more = participant.enchantments.entries.some(
-        (entry) => !(entry.primary && entry.tier === MAIN_EMBLEM_TIER) && !signals.has(entry.selection.id ?? ""),
-      )
+    case "enchantments":
       return (
         <EnchantmentEditor
           value={participant.enchantments}
           catalog={catalog}
-          allSlots={choices.allSlots ?? more}
           suggestions={suggestionsOf("enchantments")}
-          onAllSlots={(allSlots) => onChoices({ ...choices, allSlots })}
+          inline={desk.compact}
           onChange={(change) =>
             onUpdate((value) => {
               const enchantments = change(value.enchantments)
@@ -231,13 +224,13 @@ function Part({
           }
         />
       )
-    }
     case "arcana":
       return (
         <ArcanaEditor
           value={participant.arcana}
           catalog={catalog}
           suggestions={suggestionsOf("arcana")}
+          inline={desk.compact}
           onChange={(change) =>
             onUpdate((value) => {
               const arcana = change(value.arcana)
@@ -248,35 +241,20 @@ function Part({
       )
     case "equipment":
       return (
-        <>
-          <BuildEditor
-            participant={participant}
-            index={items}
-            roles={roles.data}
-            categories={catalog.itemCategories}
-            suggestions={suggestionsOf("items")}
-            duration={content.durationSeconds}
-            nowGame={now}
-            stamp={choices.stamp}
-            inline={desk.compact}
-            onStamp={(stamp) => onChoices({ ...choices, stamp })}
-            onSeekGame={desk.videoId !== null && desk.chapter.live ? (second) => desk.seekGame(second) : undefined}
-            onEdit={(change, text) => onUpdate(change, `${text} của ${who}`)}
-          />
-          <EquipmentEditor
-            participant={participant}
-            catalog={catalog}
-            nowGame={now}
-            // The editor answers with a whole player; only its own two lists are taken from that copy.
-            onChange={(next) =>
-              onUpdate((value) => ({
-                ...value,
-                equipmentSnapshots: next.equipmentSnapshots,
-                equipmentEvents: next.equipmentEvents,
-              }))
-            }
-          />
-        </>
+        <BuildEditor
+          participant={participant}
+          index={items}
+          roles={roles.data}
+          categories={catalog.itemCategories}
+          suggestions={suggestionsOf("items")}
+          duration={content.durationSeconds}
+          nowGame={now}
+          stamp={choices.stamp}
+          inline={desk.compact}
+          onStamp={(stamp) => onChoices({ ...choices, stamp })}
+          onSeekGame={desk.videoId !== null && desk.chapter.live ? (second) => desk.seekGame(second) : undefined}
+          onEdit={(change, text) => onUpdate(change, `${text} của ${who}`)}
+        />
       )
   }
 }

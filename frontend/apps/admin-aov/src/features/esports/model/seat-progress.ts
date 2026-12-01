@@ -13,8 +13,8 @@ const LOADOUT_STATES: Record<ObservationStatus, PartState> = {
   UNKNOWN: "todo",
 }
 
-/** Items read off a snapshot count as recorded in part, since nobody wrote them down. */
-const buildState = (build: Build): PartState => (build.snapshot ? "partial" : build.steps.length ? "done" : "todo")
+/** Items an older record saw at the end of the game count as built, as the editor shows them. */
+const buildState = (build: Build): PartState => (build.steps.length ? "done" : "todo")
 
 export const SEAT_PARTS = ["spell", "enchantments", "arcana", "equipment"] as const satisfies readonly LoadoutPart[]
 
@@ -74,10 +74,8 @@ const STATE_WORDS: Record<PartState, string> = {
   todo: "chưa ghi",
 }
 
-/** How far a player is recorded, in words; a list nobody wrote is named after where it is read. */
+/** How far a player is recorded, in words. */
 export const seatState = (participant: Participant, duration: number | null | undefined, index?: ItemIndex) =>
-  SEAT_PARTS.map((part) => {
-    const state = partState(participant, part, duration, index)
-    const read = part === "equipment" && state === "partial"
-    return `${PART_WORDS[part]} ${read ? "đọc từ mốc" : STATE_WORDS[state]}`
-  }).join(", ")
+  SEAT_PARTS.map((part) => `${PART_WORDS[part]} ${STATE_WORDS[partState(participant, part, duration, index)]}`).join(
+    ", ",
+  )

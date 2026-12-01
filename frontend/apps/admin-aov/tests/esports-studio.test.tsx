@@ -270,11 +270,17 @@ test("a match that cannot be read again stays on the desk with what was read bef
 const part = (name: string) => click(button(name, document.querySelector(".esp-tools")!), name)
 const seat = (key: string) => document.querySelector<HTMLElement>(`[data-seat="${key}"]`)
 
+/** The place of the spell in the open player, and the spells it opens. */
+const spellPlace = () => document.querySelector<HTMLElement>('[data-part="spell"] [data-place="spell"]')
+const spellChoices = () =>
+  document.querySelector<HTMLElement>('[role="dialog"][aria-label="Phụ trợ"], [data-sheet][aria-label="Phụ trợ"]')!
+
 test("an edit of a player is saved through the game, told in the foot and taken back with Ctrl + Z", async () => {
   const { saves } = await open("?edit=1&t=300")
   await part("Đội hình")
   await click(seat("BLUE:TOP")!.querySelector('[aria-label="Phụ trợ: Tốc biến"]'))
-  await click(button("Cấp cứu", document.querySelector('[data-part="spell"]')!))
+  await click(spellPlace())
+  await click(button("Cấp cứu", spellChoices()))
   await waitFor(() => /Đã ghi phụ trợ của AZT Rock: Cấp cứu/.test(said()), "The foot did not tell the spell")
   const spell = () => saves.at(-1)!.sides[0]!.participants[0]!.spell?.name
   assert.equal(spell(), "Cấp cứu")
@@ -282,7 +288,7 @@ test("an edit of a player is saved through the game, told in the foot and taken 
   await press("z", document.body, { ctrlKey: true })
   await waitFor(() => saves.length === 2)
   assert.equal(spell(), "Tốc biến")
-  assert.equal(button("Tốc biến", document.querySelector('[data-part="spell"]')!)?.getAttribute("aria-pressed"), "true")
+  assert.equal(spellPlace()?.getAttribute("aria-label"), "Phụ trợ: Tốc biến")
 })
 
 test("an edit of a player that is refused goes back to what is saved, and the foot says why", async () => {
@@ -290,11 +296,11 @@ test("an edit of a player that is refused goes back to what is saved, and the fo
   games[0] = { ...games[0]!, version: 7 }
   await part("Đội hình")
   await click(seat("BLUE:TOP")!.querySelector('[aria-label="Phụ trợ: Tốc biến"]'))
-  const pressed = () => document.querySelector('[data-part="spell"] [aria-pressed="true"]')?.textContent
-  await click(button("Cấp cứu", document.querySelector('[data-part="spell"]')!))
+  await click(spellPlace())
+  await click(button("Cấp cứu", spellChoices()))
   await waitFor(() => document.querySelector('.esp-foot [role="alert"]'), "The foot did not tell the refusal")
   assert.match(said(), /^Không lưu được: /)
-  assert.match(pressed() ?? "", /Tốc biến/)
+  assert.equal(spellPlace()?.getAttribute("aria-label"), "Phụ trợ: Tốc biến")
 })
 
 test("the part that is open, asked for again, starts at its beginning", async () => {

@@ -76,11 +76,10 @@ function loadoutStep(
 function itemsStep(participants: Participant[], duration: number | null | undefined): ProgressStep {
   const builds = participants.map((participant) => buildOf(participant, duration))
   const recorded = builds.filter((build) => build.steps.length).length
-  const read = builds.filter((build) => build.snapshot).length
   return {
     id: "items",
     label: "Trang bị",
-    detail: `${recorded}/${SEATS}${read ? `, ${read} đọc từ mốc` : ""}`,
+    detail: `${recorded}/${SEATS}`,
     status: status(recorded, SEATS),
     required: false,
     target: "equipment",

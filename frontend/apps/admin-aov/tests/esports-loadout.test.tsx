@@ -222,10 +222,9 @@ const participant = (lane: Participant["lane"], overrides: Partial<Participant> 
   equipmentEvents: [],
   ...overrides,
 })
-/** The editors of the emblems and the arcana of one player; `latest` is what they wrote. */
+/** The editors of the emblems and the arcana of one player, their choices in sheets; `latest` is what they wrote. */
 async function loadoutOf(
   start: Participant,
-  all = true,
   shown: Catalog = catalog,
   suggestions: { enchantments?: PartSuggestions; arcana?: PartSuggestions } = {},
 ) {
@@ -234,7 +233,6 @@ async function loadoutOf(
   const kept = { latest: start }
   function Host() {
     const [value, setValue] = useState(start)
-    const [allSlots, setAllSlots] = useState(all)
     const update = (change: (value: Participant) => Participant) => {
       kept.latest = change(kept.latest)
       setValue(kept.latest)
@@ -244,15 +242,15 @@ async function loadoutOf(
         <EnchantmentEditor
           value={value.enchantments}
           catalog={shown}
-          allSlots={allSlots}
           suggestions={suggestions.enchantments}
-          onAllSlots={setAllSlots}
+          inline
           onChange={(change) => update((entry) => ({ ...entry, enchantments: change(entry.enchantments) }))}
         />
         <ArcanaEditor
           value={value.arcana}
           catalog={shown}
           suggestions={suggestions.arcana}
+          inline
           onChange={(change) => update((entry) => ({ ...entry, arcana: change(entry.arcana) }))}
         />
       </>
@@ -277,7 +275,11 @@ test("arcana and emblems are picked on pictures and their status follows what is
       </>,
     )
     assert.equal(document.querySelector("select"), null, "no dropdown asks how well the loadout was observed")
+    assert.equal(document.querySelector("[data-stone], [data-enchantment]"), null, "no picture is laid out unasked")
+
+    await click('[data-color="RED"]')
     assert.equal(document.querySelector('[data-stone="r1-ap"]'), null, "only tier III stones are offered")
+    assert.equal(document.querySelector('[data-stone="p-hp"]'), null, "only the stones of the colour opened")
     assert.equal(document.querySelector('[aria-label="Cấp ngọc"]'), null, "no switch offers a lower tier")
     assert.match(document.querySelector('[data-stone="r-ad"]')!.textContent ?? "", /Công vật lý\/Xuyên giáp/)
 
@@ -286,7 +288,10 @@ test("arcana and emblems are picked on pictures and their status follows what is
       { selection: { id: "r-ad", name: stones.attack.name }, color: "RED", count: 10 },
     ])
     assert.equal(kept.latest.arcana.status, "PARTIAL")
+    assert.equal(document.querySelector("[data-stone]"), null, "a pick closes the colour")
+    await click('[data-color="PURPLE"]')
     await click('[data-stone="p-hp"]')
+    await click('[data-color="GREEN"]')
     await click('[data-stone="g-armor"]')
     assert.equal(kept.latest.arcana.status, "KNOWN", "three clicks record the usual page")
     assert.match(document.querySelector('[data-part="arcana"] [data-status]')!.textContent ?? "", /Đủ 30\/30/)
@@ -297,10 +302,14 @@ test("arcana and emblems are picked on pictures and their status follows what is
     await click('[aria-label="Bỏ Máu tối đa"]')
     assert.deepEqual(ids(kept.latest.arcana.entries), ["r-ad", "g-armor"])
 
+    await click('[data-place="main-1"]')
+    assert.equal(document.querySelector('[data-enchantment="light-3"]'), null, "a place offers its own tier alone")
     await click('[data-enchantment="light-1"]')
+    await click('[data-place="main-3"]')
     await click('[data-enchantment="light-3"]')
     assert.deepEqual(ids(kept.latest.enchantments.entries), ["light-1", "light-3"])
     assert.equal(kept.latest.enchantments.status, "PARTIAL")
+    await click('[data-place="side-0"]')
     assert.equal(
       document.querySelector('[data-secondary-branch="thap-quang-minh"]'),
       null,
@@ -321,16 +330,7 @@ test("arcana and emblems are picked on pictures and their status follows what is
     assert.deepEqual(ids(kept.latest.enchantments.entries), ["light-1", "light-3"])
 
     // Another main branch throws recorded picks away, so it asks first.
-    await act(async () =>
-      [...document.querySelectorAll<HTMLButtonElement>('[aria-label="Nhánh chính"] button')]
-        .find((entry) => entry.textContent?.includes("Vực Hỗn Mang"))!
-        .click(),
-    )
-    assert.deepEqual(
-      ids(kept.latest.enchantments.entries),
-      ["light-1", "light-3"],
-      "looking at a branch changes nothing",
-    )
+    await click('[data-place="main-3"]')
     await click('[data-enchantment="abyss-3"]')
     await waitFor(() => document.querySelector('[role="alertdialog"]'), "the main branch question opens")
     assert.match(document.querySelector('[role="alertdialog"]')?.textContent ?? "", /Đổi nhánh chính sang Vực Hỗn Mang/)
@@ -370,6 +370,8 @@ test("a lower-tier stone recorded earlier stays listed and can be removed, thoug
       }),
     )
     await render(<Host />)
+    await click('[data-color="RED"]')
+    assert.ok(document.querySelector('[data-stone="r-ad"]'))
     assert.equal(document.querySelector('[data-stone="r1-ap"]'), null, "tier I is not among the choices")
     const earlier = document.querySelector('[aria-label="Ngọc Đỏ đã ghi ngoài cấp III"]')
     assert.match(earlier?.textContent ?? "", /Công phép\/Tốc đánh.*cấp I/)
@@ -445,25 +447,31 @@ test("filling from the roster seats a starter before a substitute, never a playe
   assert.equal(seatOf(fillFromRoster(starterOnTop, roster), 0, "MID"), "sub-mid", "a seated player is not seated again")
 })
 
-test("the main emblem of tier III is one press among the twelve, and all five slots are another", async () => {
+test("the five places of the emblems stand at once, and the main one opens tier III of every branch", async () => {
   await withDom(async ({ document, render, click }) => {
-    const { kept, Host } = await loadoutOf(participant("MID"), false)
+    const { kept, Host } = await loadoutOf(participant("MID"))
     await render(<Host />)
+    assert.deepEqual(
+      [...document.querySelectorAll('[aria-label="Phù hiệu đã ghi"] [data-place]')].map((place) =>
+        place.getAttribute("aria-label"),
+      ),
+      ["Chính III: chưa ghi", "Chính II: chưa ghi", "Chính I: chưa ghi", "Phụ: chưa ghi", "Phụ: chưa ghi"],
+    )
     const shown = () =>
       [...document.querySelectorAll("[data-enchantment]")].map((tile) => tile.getAttribute("data-enchantment"))
+    assert.deepEqual(shown(), [], "no emblem is laid out before a place is opened")
+    await click('[data-place="main-3"]')
     assert.deepEqual(shown(), ["light-3", "abyss-3"], "tier III alone, branch by branch")
     assert.equal(document.querySelector('[aria-pressed="true"][data-enchantment]'), null, "nothing is guessed")
 
     await click('[data-enchantment="light-3"]')
     assert.deepEqual(ids(kept.latest.enchantments.entries), ["light-3"])
     assert.equal(kept.latest.enchantments.status, "PARTIAL")
+    assert.deepEqual(shown(), [], "a pick closes the place")
+    await click('[data-place="main-3"]')
     await click('[data-enchantment="abyss-3"]')
     assert.deepEqual(ids(kept.latest.enchantments.entries), ["abyss-3"], "a wrong one is corrected without a question")
-
-    await act(async () =>
-      [...document.querySelectorAll("button")].find((entry) => entry.textContent === "Đủ năm ô")!.click(),
-    )
-    assert.equal(document.querySelectorAll('[aria-label="Phù hiệu đã ghi"] li').length, 5)
+    assert.equal(document.querySelector('[data-place="main-3"]')!.getAttribute("aria-label"), "Chính III: Đấu khí")
   })
 })
 
@@ -511,7 +519,7 @@ test("suggested emblems and stones are one press away, and a whole set or page r
   }
   await withDom(async ({ document, render, click }) => {
     const { ConfirmDialogHost } = await import("../src/components/confirm-dialog")
-    const { kept, Host } = await loadoutOf(participant("MID"), false, catalog, { enchantments, arcana })
+    const { kept, Host } = await loadoutOf(participant("MID"), catalog, { enchantments, arcana })
     await render(
       <>
         <Host />
@@ -580,8 +588,9 @@ test("a list the game's patch lacks names the later patch it was read from, and 
         borrowed: [{ kind: "enchantments", patchVariantId: "observed", patchCode: "s3-2026-observed" }],
       },
     }
-    const { Host } = await loadoutOf(participant("MID"), false, borrowed)
+    const { Host } = await loadoutOf(participant("MID"), borrowed)
     await render(<Host />)
+    await act(async () => document.querySelector<HTMLElement>('[data-place="main-3"]')!.click())
     const note = (part: string) =>
       document.querySelector(`[data-part="${part}"] [role="note"]`)?.textContent?.replace(/\s+/g, " ")
     assert.equal(
@@ -593,7 +602,7 @@ test("a list the game's patch lacks names the later patch it was read from, and 
   })
   await withDom(async ({ document, render }) => {
     const own: Catalog = { ...catalog, resolvedContext: context }
-    const { Host } = await loadoutOf(participant("MID"), false, own)
+    const { Host } = await loadoutOf(participant("MID"), own)
     await render(<Host />)
     assert.equal(document.querySelector('[role="note"]'), null, "a catalog of the game's own patch needs no word")
   })
@@ -618,7 +627,7 @@ test("an emblem a broadcast gives away by a button goes beside the main one, in 
   const tile = (document: Document, code: string) => document.querySelector<HTMLElement>(`[data-signal="${code}"]`)!
 
   await withDom(async ({ document, render, click }) => {
-    const { kept, Host } = await loadoutOf(participant("MID", { enchantments: main(emblems.light3) }), false, signals)
+    const { kept, Host } = await loadoutOf(participant("MID", { enchantments: main(emblems.light3) }), signals)
     await render(<Host />)
     assert.deepEqual(
       [...document.querySelectorAll("[data-signal]")].map((entry) => entry.getAttribute("data-signal")),
@@ -641,7 +650,7 @@ test("an emblem a broadcast gives away by a button goes beside the main one, in 
   })
 
   await withDom(async ({ document, render, click }) => {
-    const { kept, Host } = await loadoutOf(participant("MID", { enchantments: main(alchemy) }), false, signals)
+    const { kept, Host } = await loadoutOf(participant("MID", { enchantments: main(alchemy) }), signals)
     await render(<Host />)
     assert.match(tile(document, "orb").textContent ?? "", /→ Chính I/)
     await click('[data-signal="orb"] button')
@@ -656,7 +665,7 @@ test("an emblem a broadcast gives away by a button goes beside the main one, in 
   })
 
   await withDom(async ({ document, render }) => {
-    const { kept, Host } = await loadoutOf(participant("MID"), false, signals)
+    const { kept, Host } = await loadoutOf(participant("MID"), signals)
     await render(<Host />)
     const choices = [...tile(document, "orb").querySelectorAll("button")].map((entry) => entry.textContent)
     assert.deepEqual(choices, ["Chính I", "Phụ I"], "with no main emblem recorded the editor asks")

@@ -91,11 +91,89 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  .esp-seat-parts {
+  /* The build on one board: spell, emblems and arcana side by side, the six end slots under them. */
+  .esp-board {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+    margin: 2px 12px 10px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--aov-radius-card);
+    background: linear-gradient(180deg, var(--card), color-mix(in oklch, var(--card) 70%, var(--background)));
+  }
+  .esp-board-place {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "name count"
+      "face face";
+    align-content: start;
+    column-gap: 6px;
+    row-gap: 4px;
+    min-width: 0;
+    padding: 5px 6px 6px;
+    border: 1px solid transparent;
+    border-radius: var(--aov-radius-control);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    text-align: left;
+  }
+  .esp-board-place:hover {
+    background: var(--muted);
+  }
+  .esp-board-place:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .esp-board-place[aria-pressed="true"] {
+    border-color: color-mix(in oklch, var(--aov-accent) 65%, transparent);
+    background: color-mix(in oklch, var(--aov-accent) 9%, transparent);
+    color: var(--aov-accent);
+    font-weight: 600;
+  }
+  .esp-board-place[data-place="equipment"] {
+    grid-column: 1 / -1;
+  }
+  .esp-board-count {
+    grid-area: count;
+    font-weight: 400;
+  }
+  .esp-board-face {
+    grid-area: face;
     display: flex;
-    align-items: stretch;
-    height: 40px;
-    border-block: 1px solid var(--border);
+    align-items: center;
+    min-height: 36px;
+    color: var(--foreground);
+  }
+  .esp-board-emblems {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .esp-board-minis {
+    display: grid;
+    grid-template-columns: repeat(2, 16px);
+    gap: 4px;
+  }
+  .esp-board-items {
+    display: grid;
+    grid-template-columns: repeat(6, 36px);
+    gap: 6px;
+  }
+  .esp-board-more {
+    display: grid;
+    place-items: center;
+    height: 36px;
+    border-radius: var(--aov-radius-control);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .esp-board-empty {
+    flex: none;
+    border: 1px dashed color-mix(in oklch, var(--muted-foreground) 55%, transparent);
   }
   .esp-seat-top {
     background: var(--card);
@@ -113,6 +191,10 @@
     }
   }
   @container dock (max-width: 359.98px) {
+    .esp-board-items {
+      grid-template-columns: repeat(6, minmax(0, 36px));
+      gap: 4px;
+    }
     .esp-ten {
       --dot: 4px;
       gap: 6px;

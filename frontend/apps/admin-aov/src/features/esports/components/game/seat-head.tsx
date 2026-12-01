@@ -1,13 +1,26 @@
-import type { GameContent, Participant, Side } from "@aov/community-contracts"
-import { Check, EyeOff, Users } from "lucide-react"
+import { Fragment, type ReactNode } from "react"
+import type {
+  ArcanaAllocation,
+  Catalog,
+  GameContent,
+  Participant,
+  Reference,
+  Selection,
+  Side,
+} from "@aov/community-contracts"
+import { EyeOff, Users } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import type { ItemIndex } from "../../model/build"
+import { cn } from "@aov/ui/lib/utils"
+import { MAX_HELD, buildOf, fates, type ItemIndex } from "../../model/build"
 import type { GameSeat, GameView } from "../../model/game-view"
-import type { LoadoutPart } from "../../model/loadout"
+import { ARCANA_COLORS, MAIN_EMBLEM_TIER, stonesOf, type ArcanaColor, type LoadoutPart } from "../../model/loadout"
 import { participantAt } from "../../model/seat-changes"
-import { SEAT_PARTS, partCount, partState, seatState } from "../../model/seat-progress"
+import { partCount, partState, seatState } from "../../model/seat-progress"
 import type { SeatKey } from "../../model/timeline"
 import { HeroIcon } from "../primitives"
+import { ItemIcon } from "./build-item"
+import { ReferenceIcon } from "./loadout-fields"
+import { ArcanaRing } from "./loadout-summary"
 import { SeatDots } from "./seat-dots"
 import "./seat-head.css"
 
@@ -69,11 +82,36 @@ const PART_NAMES: Record<LoadoutPart, string> = {
   equipment: "Trang bị",
 }
 
-/** The parts of a player, one on screen at a time, with how much of each is recorded. */
-export function SeatParts({
+const PART_WORDS: Record<LoadoutPart, string> = {
+  spell: "phụ trợ",
+  enchantments: "ô phù hiệu",
+  arcana: "viên ngọc",
+  equipment: "món",
+}
+
+/** How many stones of each colour a page records. */
+const pageCounts = (entries: ArcanaAllocation[]) =>
+  Object.fromEntries(ARCANA_COLORS.map(({ code }) => [code, stonesOf(entries, code)])) as Record<ArcanaColor, number>
+
+/** A place nothing is recorded in yet. */
+const Empty = ({ round, size }: { round?: boolean; size: number }) => (
+  <span
+    className={cn("esp-board-empty", round ? "rounded-full" : "rounded-md")}
+    style={{ width: size, height: size }}
+    aria-hidden="true"
+  />
+)
+
+/**
+ * The whole build of a player on one board, each part in the place the game shows it: the spell, the five emblem slots
+ * around the main one, the arcana ring and the items built, in buying order. A place opens its part under the board; the one
+ * open is framed. The places say what is recorded at a glance, so the board needs no words of its own.
+ */
+export function BuildBoard({
   participant,
   duration,
   index,
+  catalog,
   open,
   onOpen,
 }: {
@@ -81,29 +119,94 @@ export function SeatParts({
   /** How long the game lasted, when known. */
   duration?: number | null
   index: ItemIndex
+  /** Where the pictures of spells and emblems come from, once loaded. */
+  catalog?: Catalog | null
   open: LoadoutPart
   onOpen: (part: LoadoutPart) => void
 }) {
+  const find = (references: Reference[] | undefined, selection: Selection | null | undefined) =>
+    references?.find((entry) => (selection?.id ? entry.id === selection.id : entry.name === selection?.name))
+  const icon = (
+    references: Reference[] | undefined,
+    selection: Selection | null | undefined,
+    size: number,
+    round?: boolean,
+  ) => {
+    const name = selection?.name || find(references, selection)?.name
+    return name ? (
+      <ReferenceIcon reference={find(references, selection)} name={name} size={size} round={round} />
+    ) : (
+      <Empty round={round} size={size} />
+    )
+  }
+
+  const place = (part: LoadoutPart, face: ReactNode) => {
+    const state = partState(participant, part, duration, index)
+    const count = partCount(participant, part, duration, index)
+    return (
+      <button
+        key={part}
+        type="button"
+        className="esp-board-place"
+        data-place={part}
+        data-state={state}
+        aria-pressed={part === open}
+        aria-label={`${PART_NAMES[part]}: ${state === "hidden" ? "không hiển thị" : count ? `${count} ${PART_WORDS[part]}` : state === "done" ? "đã ghi" : "chưa ghi"}`}
+        onClick={() => onOpen(part)}
+      >
+        {PART_NAMES[part]}
+        {count && <span className="esp-board-count esp-num">{count}</span>}
+        <span className="esp-board-face">
+          {state === "hidden" ? <EyeOff size={16} className="text-muted-foreground" aria-hidden /> : face}
+        </span>
+      </button>
+    )
+  }
+
+  const { enchantments, arcana } = participant
+  const primary = enchantments.entries.filter((entry) => entry.primary)
+  const secondary = enchantments.entries.filter((entry) => !entry.primary)
+  const main = primary.find((entry) => entry.tier === MAIN_EMBLEM_TIER) ?? primary.at(-1)
+  const small = [
+    primary.find((entry) => entry.tier === 2),
+    primary.find((entry) => entry.tier === 1),
+    secondary[0],
+    secondary[1],
+  ]
+  // An item that went into a later one is part of it; what was sold was still built.
+  const { steps } = buildOf(participant, duration, index)
+  const fate = fates(steps, index)
+  const built = steps.flatMap((step, at) => (fate[at] === "UPGRADED" ? [] : [{ step, sold: fate[at] === "SOLD" }]))
+  const shown = built.length > MAX_HELD ? built.slice(0, MAX_HELD - 1) : built
+
   return (
-    <nav className="esp-seat-parts type-body" aria-label="Phần của tuyển thủ">
-      {SEAT_PARTS.map((part) => {
-        const state = partState(participant, part, duration, index)
-        const count = partCount(participant, part, duration, index)
-        return (
-          <button
-            key={part}
-            type="button"
-            className="esp-tab"
-            aria-pressed={part === open}
-            onClick={() => onOpen(part)}
-          >
-            {PART_NAMES[part]}
-            {count && <span className="esp-tab-count type-meta esp-num">{count}</span>}
-            {state === "hidden" && <EyeOff size={12} aria-label="không hiển thị" />}
-            {part === "spell" && state === "done" && <Check size={12} aria-label="đã ghi" />}
-          </button>
-        )
-      })}
+    <nav className="esp-board" aria-label="Phần của tuyển thủ">
+      {place("spell", icon(catalog?.spells, participant.spell, 36))}
+      {place(
+        "enchantments",
+        <span className="esp-board-emblems">
+          {icon(catalog?.enchantments, main?.selection, 36, true)}
+          <span className="esp-board-minis">
+            {small.map((entry, at) => (
+              <Fragment key={at}>{icon(catalog?.enchantments, entry?.selection, 16, true)}</Fragment>
+            ))}
+          </span>
+        </span>,
+      )}
+      {place("arcana", <ArcanaRing counts={pageCounts(arcana.entries)} size={36} />)}
+      {place(
+        "equipment",
+        <span className="esp-board-items">
+          {shown.map(({ step, sold }, at) => (
+            <ItemIcon key={at} item={step.item} index={index} size={36} className={cn(sold && "opacity-60")} />
+          ))}
+          {built.length > shown.length ? (
+            <span className="esp-board-more esp-num">+{built.length - shown.length}</span>
+          ) : (
+            Array.from({ length: MAX_HELD - shown.length }, (_, at) => <Empty key={`free-${at}`} size={36} />)
+          )}
+        </span>,
+      )}
     </nav>
   )
 }

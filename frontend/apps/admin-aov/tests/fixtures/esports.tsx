@@ -5,12 +5,13 @@ import "@aov/ui/styles.css"
 import type { DocumentView, GameContent } from "@aov/community-contracts"
 import { EDITOR, matchBackend } from "./esports-backend"
 import * as data from "./esports-data"
+import { buildSuggestion, loadoutCatalog } from "./esports-loadout"
 import { fakeBackend, json } from "./network"
 
 /*
  * The recording screen over the fixture match. Every request is answered here; this page never reads or writes real
- * tournament data. Options in its address: `view` opens it for viewing, `start` names another address of the app, and
- * `match` another state of the match.
+ * tournament data. Options in its address: `view` opens it for viewing, `start` names another address of the app,
+ * `match` another state of the match, and `loadout` a catalogue with emblems and stones, and suggestions for each part.
  */
 const options = new URLSearchParams(location.search)
 
@@ -79,6 +80,9 @@ const backend = fakeBackend((request) => {
           },
     )
   if (request.pathname === "/users/me") return json({ locale: "vi-VN" })
+  if (options.has("loadout") && request.pathname === "/admin/catalog") return json(loadoutCatalog)
+  if (options.has("loadout") && request.pathname === "/admin/build-suggestions")
+    return json(buildSuggestion(request.url.searchParams.get("heroId") ?? "", request.url.searchParams.get("lane")))
   return match.answer(request)
 })
 window.fetch = backend.fetch
