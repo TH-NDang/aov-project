@@ -109,7 +109,8 @@ export interface PublicSkill {
       reviewFlags?: { type?: string }[]
       heroReviewFlags?: { type?: string }[]
       tags?: string
-      cooldown?: { display?: string }
+      /** The game's cooldown line and, when it was read as one number, its seconds at the first rank. */
+      cooldown?: { display?: string; value?: number | string | null }
       energyCost?: { display?: string }
       levelTable?: {
         column_labels?: string[]

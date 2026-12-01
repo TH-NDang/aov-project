@@ -31,6 +31,17 @@ import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
 import { SkillTraitTags } from "./skill-trait-tags"
 import { useHeroTraits } from "./use-hero-traits"
+import { SkillSettingsPanel } from "./skill-settings-panel"
+import { useSkillSettings } from "../../../lib/use-skill-settings"
+import {
+  columnRank,
+  cooldownReading,
+  rankCount,
+  rankKind,
+  reducedCooldown,
+  settledRank,
+  isSettled,
+} from "../../../lib/skill-settings"
 import { HeroSectionNav } from "./hero-section-nav"
 import { HeroRelated } from "./hero-related"
 import { skillLabel } from "./skill-slot-label"
@@ -39,7 +50,14 @@ import { WikiTip } from "../../../components/wiki-tip"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
 import { SkillSummary, hasSkillSummary } from "./skill-summary"
 import { SkillFormSwitch, SkillStateToggle, SkillVariantDots } from "@aov/ui/components/skill-kit"
-import { groupSkillKit, skillCooldownRange, skillFormName } from "@aov/ui/lib/skill-kit"
+import {
+  groupSkillKit,
+  isCooldownLabel,
+  skillCooldownRange,
+  skillCooldownRanks,
+  skillFormName,
+} from "@aov/ui/lib/skill-kit"
+import { skillSlot } from "@aov/ui/lib/skill-rank-values"
 
 const baseStats = [
   ["HP", "Máu", "HP", gameplayIcons.heart],
@@ -178,6 +196,34 @@ function useHandbook(hero: HeroDetail) {
 
 type Handbook = ReturnType<typeof useHandbook>
 
+/** A skill's one cooldown as its source lists it, for a skill without a cooldown at each rank. */
+function listedCooldown(skill: PublicSkill): number | null {
+  const value = skill.effects?.find((effect) => effect.effectType === "SOURCE_SNAPSHOT")?.metadata?.cooldown?.value
+  return value != null && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null
+}
+
+/**
+ * What the kit gives the reader to set: the most ranks of its normal skills and of its ultimate, and whether one of
+ * them has a cooldown. The passive takes no points and is left out.
+ */
+function kitSettings(skills: readonly PublicSkill[]) {
+  let normalRanks = 0
+  let ultimateRanks = 0
+  let cooldown = false
+  for (const skill of skills) {
+    const kind = rankKind(skill.kind, skillSlot(skill))
+    if (!kind) continue
+    const labels = skill.effects?.find((effect) => effect.effectType === "SOURCE_SNAPSHOT")?.metadata?.levelTable
+      ?.column_labels
+    const ranks = rankCount(Array.isArray(labels) ? labels : [])
+    if (kind === "ultimate") ultimateRanks = Math.max(ultimateRanks, ranks)
+    else normalRanks = Math.max(normalRanks, ranks)
+    const one = listedCooldown(skill)
+    cooldown ||= (skillCooldownRanks(skill) ?? (one == null ? [] : [one])).some((value) => value > 0)
+  }
+  return { normalRanks, ultimateRanks, cooldown }
+}
+
 /** The ability picker and the chosen ability. */
 function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook }) {
   const { locale, text, skills, active, source, version } = handbook
@@ -194,6 +240,27 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
   const stateIcons = active?.stateIcons ?? []
   const cooldownRange = active ? skillCooldownRange(active) : null
   const traits = useHeroTraits(hero)
+  // The reader's ranks and cooldown reduction, one setting for the whole kit; with none set it reads as the game
+  // lists it.
+  const [settings, setSettings] = useSkillSettings()
+  const kit = kitSettings(skills)
+  const kind = active ? rankKind(active.kind, skillSlot(active)) : null
+  const cooldownRanks = active ? skillCooldownRanks(active) : null
+  const oneCooldown = active ? listedCooldown(active) : null
+  const hasCooldown = kind != null && (cooldownRanks ?? (oneCooldown == null ? [] : [oneCooldown])).some((v) => v > 0)
+  const chosenRank = settledRank(settings, rankCount(columns), kind)
+  const reduction = kind == null ? 0 : settings.reduction
+  const settledCooldown =
+    kind != null && hasCooldown && isSettled(settings)
+      ? cooldownReading(cooldownRanks, oneCooldown, settings, kind)
+      : null
+  // On a narrow screen the table scrolls sideways; the chosen rank's column is brought into it, the page stays put.
+  const rankTable = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = rankTable.current
+    const cell = box?.querySelector<HTMLElement>("thead [data-chosen]")
+    if (box && cell) box.scrollLeft = cell.offsetLeft - (box.clientWidth - cell.offsetWidth) / 2
+  }, [chosenRank, active?.skillKey])
   const formName = (skill: PublicSkill) =>
     localizedFormName(
       skillFormName(skill, (n) => text(`Biến thể ${n}`, `Form ${n}`)),
@@ -236,6 +303,7 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
           )
         })}
       </div>
+      <SkillSettingsPanel {...kit} reading={kind} settings={settings} onChange={setSettings} />
       <article className="wiki-skill-read" aria-label={active.name ?? skillLabel(active, locale)}>
         <header className="wiki-edit-heading">
           <div className="wiki-skill-title">
@@ -291,9 +359,11 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
           {/* The cooldown from the first to the last rank says more than the first rank alone. */}
           {[
             source?.tags,
-            cooldownRange
-              ? `${text("Hồi chiêu", "Cooldown")}: ${cooldownRange}`
-              : source?.cooldown?.display && localizedSkillCost(source.cooldown.display, locale),
+            settledCooldown
+              ? `${text("Hồi chiêu", "Cooldown")}: ${settledCooldown}`
+              : cooldownRange
+                ? `${text("Hồi chiêu", "Cooldown")}: ${cooldownRange}`
+                : source?.cooldown?.display && localizedSkillCost(source.cooldown.display, locale),
             source?.energyCost?.display && localizedSkillCost(source.energyCost.display, locale),
           ].map((value, i) => (typeof value === "string" && value.trim() ? <span key={i}>{rich(value)}</span> : null))}
         </div>
@@ -321,14 +391,22 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
           <p>{text("Chưa có mô tả được công bố.", "No description has been published.")}</p>
         )}
         {columns.length > 0 && rows.length > 0 && (
-          <div className="wiki-rank-scroll" tabIndex={0} role="region" aria-label={tableLabel}>
+          <div className="wiki-rank-scroll" tabIndex={0} role="region" aria-label={tableLabel} ref={rankTable}>
+            {/* The title sits outside the table so it stays in view while a narrow screen scrolls the ranks. */}
+            <p className="wiki-rank-title" aria-hidden="true">
+              {tableLabel}
+            </p>
             <table>
-              <caption>{tableLabel}</caption>
+              <caption className="sr-only">{tableLabel}</caption>
               <thead>
                 <tr>
                   <th scope="col">{text("Thông số", "Stat")}</th>
                   {columns.map((label, i) => (
-                    <th scope="col" key={i}>
+                    <th
+                      scope="col"
+                      key={i}
+                      data-chosen={(chosenRank != null && columnRank(label) === chosenRank) || undefined}
+                    >
                       {String(label).replace(/^(?:Lv\.?|Cấp)\s*(\d+)$/i, text("Cấp $1", "Lv $1"))}
                     </th>
                   ))}
@@ -338,9 +416,24 @@ function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook
                 {rows.map((row, i) => (
                   <tr key={i}>
                     <th scope="row">{rich(localizedRankLabel(row.label!, locale))}</th>
-                    {columns.map((_, j) => (
-                      <td key={j}>{row.display_values?.[j] == null ? "—" : rich(String(row.display_values[j]))}</td>
-                    ))}
+                    {columns.map((label, j) => {
+                      const cell = row.display_values?.[j]
+                      const chosen = (chosenRank != null && columnRank(label) === chosenRank) || undefined
+                      // Only the cooldown row reads the reduction; the game writes it as seconds with or without "s".
+                      const reduced =
+                        reduction > 0 && cell != null && isCooldownLabel(row.label)
+                          ? /^(\d+(?:[.,]\d+)?)\s*(s|giây)?$/i.exec(String(cell).trim())
+                          : null
+                      return (
+                        <td key={j} data-chosen={chosen}>
+                          {cell == null
+                            ? "—"
+                            : reduced
+                              ? `${reducedCooldown(Number(reduced[1]!.replace(",", ".")), reduction)}${reduced[2] ? "s" : ""}`
+                              : rich(String(cell))}
+                        </td>
+                      )
+                    })}
                   </tr>
                 ))}
               </tbody>
