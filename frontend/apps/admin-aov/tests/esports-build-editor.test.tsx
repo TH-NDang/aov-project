@@ -15,7 +15,7 @@ import type {
 import { itemIndex, type ItemIndex } from "../src/features/esports/model/build"
 import type { PartSuggestions } from "../src/features/esports/model/suggestions"
 import type { GameView } from "../src/features/esports/model/game-view"
-import { answerConfirm, button, click, QuietResizeObserver, render, type, waitFor, withDom } from "./fixtures/dom"
+import { button, click, QuietResizeObserver, render, type, waitFor, withDom } from "./fixtures/dom"
 import { catalog as deskCatalog, deskOf, recordedGame, type Kept } from "./fixtures/esports-desk"
 import { completeGame, view as record } from "./fixtures/match-records"
 
@@ -25,7 +25,6 @@ withDom({
 })
 
 const { BuildEditor } = await import("../src/features/esports/pages/build-editor")
-const { EquipmentEditor } = await import("../src/features/tournaments/components/equipment-editor")
 const { LineupBoard } = await import("../src/features/esports/components/game/lineup-board")
 const { SeatStrip } = await import("../src/features/esports/components/game/seat-head")
 const { buildGameView } = await import("../src/features/esports/model/game-view")
@@ -179,16 +178,17 @@ const press = async (key: string) => {
 }
 const alertText = () => document.querySelector('[role="alert"]')?.textContent ?? ""
 
-test("without a list of its own the editor says which moment it reads, and the first edit writes a list", async () => {
+test("the items an older record saw at the end stand as built, and the first edit writes them down", async () => {
   await edit({ equipmentSnapshots: [snapshot(900, ["holy", "boots"])] })
-  assert.match(one('[data-source="snapshot"]').textContent ?? "", /Đang đọc từ mốc 15:00/)
+  assert.ok(document.querySelector('[data-item="holy"]'))
+  assert.ok(document.querySelector('[data-item="boots"]'))
+  assert.equal(document.body.textContent?.includes("mốc"), false, "no moment is spoken of")
   assert.deepEqual(listed(), [], "nothing is written by looking")
 
   await openAdd()
   await choose("revive")
   assert.deepEqual(listed(), ["holy", "boots", "revive"])
-  assert.equal(document.querySelector('[data-source="snapshot"]'), null)
-  assert.equal(said, "Đã thêm Giáp hộ mệnh, ghi thành danh sách riêng")
+  assert.equal(said, "Đã thêm Giáp hộ mệnh")
 })
 
 test("a moment of the middle of the game starts no list, and its items are offered with it", async () => {
@@ -202,12 +202,6 @@ test("a moment of the middle of the game starts no list, and its items are offer
   assert.equal(stepOf("boots")?.atSeconds, 300)
 })
 
-test("the items of a moment are written down as they are in one press", async () => {
-  await edit({ equipmentSnapshots: [snapshot(900, ["holy", "boots"])] })
-  await click(button("Ghi danh sách này"))
-  assert.deepEqual(listed(), ["holy", "boots"])
-})
-
 test("the first edit can be taken back, and the items are read from the moment again", async () => {
   const kept = await onDesk({ equipmentSnapshots: [snapshot(900, ["holy", "boots"])] })
   await openItem("boots")
@@ -218,12 +212,11 @@ test("the first edit can be taken back, and the items are read from the moment a
   )
   await act(async () => kept.undo())
   assert.equal(top(kept).build?.length ?? 0, 0)
-  assert.ok(document.querySelector('[data-source="snapshot"]'))
+  assert.ok(document.querySelector('[data-item="boots"]'), "the items seen stand as built again")
 })
 
 test("items are added in a row from the open catalogue, and a seventh asks which one was sold for it", async () => {
   await edit()
-  assert.equal(document.querySelectorAll("[data-end] [aria-label='Ô trống']").length, 6)
   await openAdd()
   for (const code of ["boots", "holy", "aegis", "fang", "revive", "rage"]) await choose(code)
   assert.ok(catalogue(), "it stays open")
@@ -234,7 +227,6 @@ test("items are added in a row from the open catalogue, and a seventh asks which
   assert.deepEqual(listed(), ["boots", "holy", "aegis", "fang", "revive", "rage", "gauntlet"])
   assert.deepEqual(stepOf("gauntlet")!.replaces, [pick("boots")])
   assert.equal(said, "Đã thêm Găng bạch kim, bán Giày hộ vệ để lấy")
-  assert.equal(document.querySelectorAll("[data-end] [aria-label='Ô trống']").length, 0)
   assert.match(one('[data-item="boots"]').textContent ?? "", /Đã bán\s*7/)
 })
 
@@ -265,7 +257,7 @@ test("an item that is listed is marked with what became of it and is not listed 
   await edit({ build: [step("sword"), step("holy", { from: [pick("sword")] })] })
   await openAdd()
   assert.match(one('[data-option="sword"]').textContent ?? "", /Đã lên/)
-  assert.match(one('[data-option="holy"]').textContent ?? "", /Cuối ván/)
+  assert.match(one('[data-option="holy"]').textContent ?? "", /Đang giữ/)
   await choose("holy")
   assert.match(alertText(), /Mỗi món chỉ ghi một lần/)
   assert.deepEqual(listed(), ["sword", "holy"])
@@ -292,18 +284,15 @@ test("an item grows from the part of its recipe the player holds", async () => {
   assert.match(one('[data-item="sword"]').textContent ?? "", /lên\s*2/)
 })
 
-test("the pill beside an item turns its role, and the end slots put protective items last", async () => {
+test("the pill beside an item turns its role, and the item is marked with it", async () => {
   await edit({ build: [step("revive"), step("holy"), step("boots", { sold: true })] })
   await click(button("Giáp hộ mệnh: Chính. Đổi sang Bảo hộ"))
   assert.equal(stepOf("revive")!.role, "PROTECTIVE")
   assert.equal(said, "Giáp hộ mệnh là đồ bảo hộ")
-  const end = one("[data-end]")
-  assert.deepEqual(
-    [...end.querySelectorAll("li[title]")].map((slot) => slot.getAttribute("title")),
-    ["Thánh kiếm", "Giáp hộ mệnh"],
-  )
-  assert.ok(end.querySelector('[data-mark="protective"]'))
-  assert.ok(end.querySelector('[data-mark="active"]'), "the bolt of an item that is activated")
+  const revive = one('[data-item="revive"]')
+  assert.ok(revive.querySelector('[data-mark="protective"]'))
+  assert.ok(revive.querySelector('[data-mark="active"]'), "the bolt of an item that is activated")
+  assert.equal(document.querySelector("[data-end]"), null, "no slots of the end are laid out apart")
 })
 
 test("a name typed without accents is taken with Enter, and a second Enter does not take it out again", async () => {
@@ -428,7 +417,7 @@ test("an item sold is held again only while a slot is free, refused where it was
   await edit({ build: [...six, step("sword", { sold: true })] })
   await openItem("sword")
   await click(menu()!.querySelector('[role="checkbox"]'), "the sale")
-  assert.match(alertText(), /Đủ sáu ô cuối ván/)
+  assert.match(alertText(), /Đã đủ sáu ô/)
   assert.equal(stepOf("sword")!.sold, true)
 })
 
@@ -529,7 +518,7 @@ test("with the groups of the shop the catalogue is browsed a group at a time, in
   assert.deepEqual(offered(), ["revive", "rage", "aegis", "greaves", "gauntlet"])
   await choose("rage")
   assert.deepEqual(listed(), ["rage"])
-  assert.match(one('[data-option="rage"]').textContent ?? "", /Cuối ván/)
+  assert.match(one('[data-option="rage"]').textContent ?? "", /Đang giữ/)
 })
 
 test("a letter typed over the pictures searches every group, and Escape goes back to the group", async () => {
@@ -679,21 +668,12 @@ test("a role changed in the menu keeps the menu open", async () => {
   assert.equal(menu()!.getAttribute("aria-label"), "Thánh kiếm")
 })
 
-test("the last item over a moment is not taken out, since an empty list reads that moment again", async () => {
+test("the last item over an older record is not taken out, since an empty list would show that record again", async () => {
   await edit({ build: [step("boots")], equipmentSnapshots: [snapshot(900, ["holy"])] })
   await openItem("boots")
   await inMenu("Bỏ Giày hộ vệ")
-  assert.match(alertText(), /Danh sách trống sẽ lại đọc từ mốc/)
+  assert.match(alertText(), /Phải còn ít nhất một món/)
   assert.deepEqual(listed(), ["boots"])
-})
-
-test("a list is given up for the moment beneath it only after a question", async () => {
-  await edit({ build: [step("boots")], equipmentSnapshots: [snapshot(900, ["holy"])] })
-  await click(button("Đọc lại từ mốc 15:00"))
-  assert.deepEqual(listed(), ["boots"])
-  await answerConfirm("Bỏ danh sách")
-  await waitFor(() => latest.build?.length === 0, "the list is given up")
-  assert.ok(document.querySelector('[data-item="holy"]'))
 })
 
 test("an item the service would refuse is named with the reason", async () => {
@@ -702,23 +682,6 @@ test("an item the service would refuse is named with the reason", async () => {
     [...one('[aria-label="Cần sửa"]').children].map((line) => line.textContent),
     ["Thánh kiếm: Thời điểm phải nằm trong ván.", "Kiếm ngắn: Chỉ ghi trang bị cấp 2 và cấp 3."],
   )
-})
-
-test("the moments of the equipment stay folded under the list and say how many there are", async () => {
-  const catalog: Catalog = { heroes: [], items: ITEMS, arcana: [], enchantments: [], spells: [] }
-  await render(
-    <EquipmentEditor
-      participant={player({
-        equipmentSnapshots: [snapshot(300, ["boots"]), snapshot(900, ["holy"])],
-        equipmentEvents: [{ atSeconds: 200, type: "BUY", item: pick("boots"), toSlot: 1 }],
-      })}
-      catalog={catalog}
-      onChange={() => {}}
-    />,
-  )
-  const part = one<HTMLDetailsElement>("details")
-  assert.equal(part.open, false)
-  assert.match(part.querySelector("summary")!.textContent ?? "", /Mốc trang bị theo thời gian.*2 mốc, 1 lần mua bán/)
 })
 
 const catalog: Catalog = { heroes: [], items: ITEMS, arcana: [], enchantments: [], spells: [] }
@@ -740,22 +703,23 @@ const viewOf = (content: GameContent): GameView => buildGameView(record("g1", co
 
 test("the items of a player are counted at once, and edits made before the last one is saved are kept", async () => {
   const kept = await onDesk({ build: [step("boots")] })
-  const tab = () => document.querySelector('nav[aria-label="Phần của tuyển thủ"] [aria-pressed="true"]')?.textContent
+  const tab = () =>
+    document.querySelector('nav[aria-label="Phần của tuyển thủ"] [aria-pressed="true"] .esp-board-count')?.textContent
   const saved = () => top(kept).build!.map((entry) => entry.item.id)
-  assert.equal(tab(), "Trang bị1")
+  assert.equal(tab(), "1")
 
   const answer = kept.hold()
   await openAdd()
   await choose("holy")
   await choose("aegis")
-  assert.equal(tab(), "Trang bị3", "shown at once")
+  assert.equal(tab(), "3", "shown at once")
   assert.deepEqual(saved(), ["boots"], "while the service has not answered yet")
   answer()
   await waitFor(() => saved().length === 3, "both are saved")
   assert.deepEqual(saved(), ["boots", "holy", "aegis"])
 })
 
-test("the face of each player says whether their items are written down, read from a moment or missing", async () => {
+test("the face of each player says whether their items are written down or missing", async () => {
   const content = withTop({ build: [step("boots")] })
   const [blue] = content.sides
   blue!.participants[1] = { ...blue!.participants[1]!, equipmentSnapshots: [snapshot(900, ["holy"])] }
@@ -773,7 +737,7 @@ test("the face of each player says whether their items are written down, read fr
     [...document.querySelectorAll('[data-side="BLUE"] button')]
       .slice(0, 3)
       .map((face) => face.getAttribute("aria-label")!.split(", ").at(-1)),
-    ["trang bị đã ghi", "trang bị đọc từ mốc", "trang bị chưa ghi"],
+    ["trang bị đã ghi", "trang bị đã ghi", "trang bị chưa ghi"],
   )
 })
 

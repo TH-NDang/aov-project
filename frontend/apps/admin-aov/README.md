@@ -823,16 +823,20 @@ không xóa mục ngoài file và không tạo ván đấu từ tỷ số tổng
 
 Ngọc/phù hiệu phân biệt “Chưa thu thập”, “Nguồn không hiển thị”, “Đã quan sát rõ”. Hai trạng thái đầu
 không phải cấu hình trống. Khi biết đầy đủ, nhập số viên từng loại ngọc và nhánh/cấp của phù hiệu.
-Trang bị của một tuyển thủ là danh sách các món đã lên (`build`, chỉ cấp 2 và 3), ghi ở phần Trang bị của
-tuyển thủ đó trong Đội hình của màn ghi trận, ở ba chỗ: Giữ đến cuối ván (sáu ô), Đã đổi, Tình huống. Mỗi món
-ghi một lần, nhiều nhất 24 món. Bấm một món để chuyển chỗ, đổi thứ tự, bỏ, nâng lên món khác, ghi các món đã
-ghép thành nó (nhiều nhất ba) và thời điểm có món; "Nâng lên" và "Lên từ" gợi ý theo công thức của Wiki. Chưa
-ai ghi thì danh sách đọc từ mốc cuối; lần sửa đầu tiên ghi thành danh sách riêng, "Đọc lại từ mốc" bỏ danh
-sách đó sau khi xác nhận. Mọi thay đổi hoàn tác được ở chân khung ghi. Các mốc sáu ô theo `phút:giây` và giao
-dịch mua bán nằm trong phần gập "Mốc trang bị theo thời gian" bên dưới: mỗi ô phân biệt không rõ, đã xác nhận
-trống và có trang bị; mua, bán, ghép hoặc đổi ô chỉ ghi khi nguồn xác nhận, chương trình không tự suy ra giao
-dịch từ khác biệt giữa hai ảnh. Sáu ô trong Đội hình theo điều nguồn cho thấy tại lúc đang xem; đã có danh
-sách riêng mà nguồn không cho thấy gì, hoặc ván đã hết, thì là các món giữ đến cuối ván.
+Phần build của một tuyển thủ nằm trên một bảng: phụ trợ, năm ô phù hiệu quanh ô chính, vòng ngọc và trang bị đã lên.
+Bấm một chỗ trên bảng thì phần đó mở bên dưới, gợi ý của tướng nằm trên cùng. Ảnh danh mục chỉ hiện khi bấm một ô, và
+chỉ có lựa chọn hợp với ô đó: ô Chính III mở phù hiệu cấp III của mọi nhánh, Chính II và Chính I mở cấp đó của nhánh
+chính, ô Phụ mở cấp I và II của nhánh khác; mỗi màu ngọc mở ngọc cấp III của màu đó. Máy tính mở ô thành khung nổi,
+điện thoại mở thành tấm kéo lên dưới video. Chọn xong thì ô đóng và con trỏ về lại ô.
+
+Trang bị của một tuyển thủ là danh sách các món đã lên (`build`, chỉ cấp 2 và 3), ghi ở phần "Trang bị đã lên". Mỗi
+món ghi một lần, nhiều nhất 24 món, không cần thời điểm; hộp "Ghi kèm lúc video" chỉ gắn giờ khi được bật. Bấm một
+món để đổi thứ tự, bỏ, nâng lên món khác, ghi các món đã ghép thành nó (nhiều nhất ba) và thời điểm có món; "Nâng
+lên" và "Lên từ" gợi ý theo công thức của Wiki. Không còn phần ghi sáu ô cuối ván hay "Mốc trang bị theo thời gian"
+(01/12/2026). Ván cũ chưa có danh sách mà có ảnh chụp trang bị trong phút cuối thì các món đó đứng sẵn trong danh
+sách như đã lên; lần sửa đầu tiên ghi chúng thành danh sách. Các ảnh chụp cũ vẫn được giữ, món thấy trong đó hiện ở
+nhóm "Đã thấy" của danh mục. Mọi thay đổi hoàn tác được ở chân khung ghi. Sáu ô trong Đội hình theo điều nguồn cho
+thấy tại lúc đang xem; đã có danh sách mà nguồn không cho thấy gì, hoặc ván đã hết, thì là các món còn giữ.
 
 Màn ghi trận lưu từng thay đổi vào bản nháp của ván ngay khi ghi. Xuất bản chốt nội dung, tên/ảnh tham chiếu
 và mốc gameplay để người xem Stream không bị thay đổi theo các lần chỉnh Wiki sau đó. Sửa nháp không tác động

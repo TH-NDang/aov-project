@@ -100,13 +100,13 @@ const moment = (item: string | null): Partial<Participant> => ({
   equipmentSnapshots: [{ atSeconds: 900, slots: [{ slot: 1, known: true, item: item ? { name: item } : null }] }],
 })
 
-test("the items step counts the players with a list and those whose last moment is read instead", () => {
+test("the items step counts the items seen at the end of an older record as built", () => {
   const { step } = itemsStep([
     ["BLUE", "TOP", list],
     ["BLUE", "MID", list],
     ["RED", "TOP", moment("Thánh kiếm")],
   ])
-  assert.equal(step.detail, "3/10, 1 đọc từ mốc")
+  assert.equal(step.detail, "3/10")
   assert.equal(step.status, "partial")
 })
 

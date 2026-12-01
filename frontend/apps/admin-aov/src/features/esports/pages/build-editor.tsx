@@ -1,11 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import type { BuildRole, BuildRoles, BuildStep, ItemCategory, Participant, Selection } from "@aov/community-contracts"
-import { Camera, RotateCcw, TriangleAlert } from "lucide-react"
-import { Button } from "@aov/ui/components/button"
+import { TriangleAlert } from "lucide-react"
 import { Checkbox } from "@aov/ui/components/checkbox"
-import { confirmAction } from "@/components/confirm-dialog"
 import { formatClock } from "@/lib/clock"
-import { BuildEnd } from "../components/game/build-end"
 import { BuildPath, type OpenPart } from "../components/game/build-path"
 import { BuildStepMenu, type ApplyEdit } from "../components/game/build-step-menu"
 import {
@@ -32,9 +29,9 @@ const SUGGESTED_ITEMS = 8
 const FINISHED_TIER = 3
 
 /**
- * The items a player built, in the order they were bought, each for the build itself or for protection; the six slots
- * the game ended with are read from them. Every edit is a change to the list the player has when it is saved; while
- * nobody wrote one, that is what the snapshot at the end of the game shows, so the first edit writes a list of its own.
+ * The items a player built, in the order they were bought, each for the build itself or for protection, with no time
+ * needed. Every edit is a change to the list the player has when it is saved; while nobody wrote one, the items an older
+ * record saw on the player at the end of the game stand in it as built, and the first edit writes them down.
  */
 export function BuildEditor({
   participant,
@@ -97,9 +94,6 @@ export function BuildEditor({
   const stampId = useId()
   const root = useRef<HTMLElement>(null)
   const focusNext = useRef<string | null>(null)
-  const own = !!participant.build?.length
-  // What the list would be read from again without a list of the player's own.
-  const beneath = own ? buildOf({ ...participant, build: [] }, duration, index).snapshot : null
   // Before the game starts and after it ended the video shows no moment of it.
   const now = nowGame && (duration == null || nowGame <= duration) ? nowGame : null
 
@@ -116,23 +110,11 @@ export function BuildEditor({
     const next = editBuild(participant, duration, change, index)
     if (refused(next)) return next
     if (next === participant) return null
-    onEdit(
-      (current) => {
-        const result = editBuild(current, duration, change, index)
-        return refused(result) ? current : result
-      },
-      // The first edit also makes the list the player's own.
-      own || !build.snapshot ? text : `${text}, ghi thành danh sách riêng`,
-    )
+    onEdit((current) => {
+      const result = editBuild(current, duration, change, index)
+      return refused(result) ? current : result
+    }, text)
     return null
-  }
-  const readAgain = async () => {
-    const confirmed = await confirmAction({
-      title: "Bỏ danh sách trang bị đã ghi?",
-      description: `${build.steps.length} món đã ghi của tuyển thủ này sẽ bị bỏ. Trang bị lại đọc từ mốc ${formatClock(beneath?.atSeconds)}.`,
-      confirmLabel: "Bỏ danh sách",
-    })
-    if (confirmed) onEdit((current) => ({ ...current, build: [] }), "Đã bỏ danh sách trang bị riêng")
   }
   // An item added now is given the second the video is at, while that is asked for.
   const stampAt = stamp ? now : null
@@ -177,39 +159,7 @@ export function BuildEditor({
   )
 
   return (
-    <section ref={root} data-part="equipment" className="@container space-y-4" aria-label="Trang bị đã lên">
-      {build.snapshot && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b pb-3 text-xs">
-          <p className="flex min-w-0 flex-1 basis-64 items-start gap-2" data-source="snapshot">
-            <Camera size={14} className="mt-px shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span title={build.leftOut ? "Món cấp 1 và món mua lặp lại không vào danh sách" : undefined}>
-              Đang đọc từ mốc {formatClock(build.snapshot.atSeconds)}
-              {build.leftOut > 0 && `, bỏ qua ${build.leftOut} ô`}. Sửa một món là ghi thành danh sách riêng.
-            </span>
-          </p>
-          <Button size="xs" variant="outline" onClick={() => void edit((steps) => [...steps], "Đã ghi trang bị")}>
-            Ghi danh sách này
-          </Button>
-        </div>
-      )}
-      <BuildEnd
-        steps={build.steps}
-        index={index}
-        borrowed={!!build.snapshot}
-        aside={
-          beneath && (
-            <Button
-              size="xs"
-              variant="ghost"
-              className="ml-auto text-muted-foreground"
-              title="Bỏ danh sách đã ghi, trang bị lại đọc từ mốc"
-              onClick={() => void readAgain()}
-            >
-              <RotateCcw aria-hidden /> Đọc lại từ mốc {formatClock(beneath.atSeconds)}
-            </Button>
-          )
-        }
-      />
+    <section ref={root} data-part="equipment" className="@container space-y-4" aria-label="Trang bị">
       <BuildPath
         steps={build.steps}
         index={index}

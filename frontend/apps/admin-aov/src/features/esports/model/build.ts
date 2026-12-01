@@ -209,7 +209,7 @@ export type BuildRefusal =
   "STEPS" | "HELD" | "TWICE" | "TIER" | "PARTS" | "SAME" | "LOWER" | "TIME" | "ORDER" | "REPLACED" | "GONE" | "LAST"
 export const BUILD_REFUSALS: Record<BuildRefusal, string> = {
   STEPS: `Danh sách đã đủ ${MAX_STEPS} món.`,
-  HELD: "Đủ sáu ô cuối ván. Chọn món đã bán để lấy món này.",
+  HELD: "Đã đủ sáu ô. Chọn món đã bán để lấy món này.",
   TWICE: "Mỗi món chỉ ghi một lần.",
   TIER: "Chỉ ghi trang bị cấp 2 và cấp 3.",
   PARTS: `Một món lên từ nhiều nhất ${MAX_PARTS} món.`,
@@ -219,7 +219,7 @@ export const BUILD_REFUSALS: Record<BuildRefusal, string> = {
   ORDER: "Các món có giờ phải theo thứ tự lên.",
   REPLACED: `Một món thay nhiều nhất ${MAX_REPLACED} món.`,
   GONE: "Món bị thay phải lên trước và còn giữ đến lúc đó.",
-  LAST: "Danh sách trống sẽ lại đọc từ mốc. Thêm món khác trước khi bỏ món này.",
+  LAST: "Phải còn ít nhất một món. Thêm món khác trước khi bỏ món này.",
 }
 
 /** The list after an edit, or why it stays as it was. */

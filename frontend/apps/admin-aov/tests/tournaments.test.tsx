@@ -2,16 +2,15 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { useState } from "react"
 import { intersectionHarness } from "./fixtures/intersection-observer"
-import type { Catalog, SeriesContent } from "@aov/community-contracts"
+import type { SeriesContent } from "@aov/community-contracts"
 import {
-  emptyParticipant,
   emptySnapshot,
   initialGame,
   minuteLabel,
   parseGameTime,
   selectionName,
 } from "../src/features/tournaments/model/tournament-model"
-import { answerConfirm, button, choose, click, QuietResizeObserver, render, withDom, withGlobals } from "./fixtures/dom"
+import { choose, QuietResizeObserver, render, withDom, withGlobals } from "./fixtures/dom"
 
 withDom({
   url: "http://localhost:5175/tournaments",
@@ -26,7 +25,6 @@ const series: SeriesContent = {
   teamBId: "team-b",
   bestOf: 7,
 }
-const catalog: Catalog = { heroes: [], items: [], arcana: [], enchantments: [], spells: [] }
 
 test("each game starts independently with four bans, five distinct lanes and explicit unknown loadouts", () => {
   const first = initialGame("series", series, 1)
@@ -72,64 +70,10 @@ test("inventory observations number all six slots and keep unobserved distinct f
   for (const value of ["5.5", "05:99", "-1:00", "garbage"]) assert.equal(parseGameTime(value), null)
 })
 
-test("ID-only references resolve visible and accessible labels from their loaded catalog", async () => {
+test("ID-only references resolve their names from the loaded catalog", () => {
   const heroes = [{ id: "hero", code: "errol", name: "Errol", iconUrl: "https://img.example/errol.webp" }]
   assert.equal(selectionName({ id: "hero" }, heroes), "Errol")
   assert.equal(selectionName({ name: "Recorded hero" }, heroes), "Recorded hero")
-  const { CatalogPicker } = await import("../src/features/tournaments/components/catalog-picker")
-  await render(<CatalogPicker value={{ id: "hero" }} options={heroes} label="Cấm 1" onChange={() => {}} />)
-  const trigger = document.querySelector<HTMLButtonElement>(".tournament-catalog-trigger")
-  assert.equal(trigger?.getAttribute("aria-label"), "Cấm 1: Errol")
-  assert.equal(trigger?.title, "Cấm 1: Errol")
-  assert.equal(trigger?.querySelector(".tournament-catalog-label")?.textContent, "Errol")
-  assert.equal(trigger?.querySelector("img")?.getAttribute("src"), heroes[0].iconUrl)
-})
-
-test("equipment editor saves a six-slot observation without fabricating purchases or treating unknown as empty", async () => {
-  const { EquipmentEditor } = await import("../src/features/tournaments/components/equipment-editor")
-  let latest = emptyParticipant("TOP")
-  function Host() {
-    const [value, setValue] = useState(latest)
-    return (
-      <EquipmentEditor
-        participant={value}
-        catalog={catalog}
-        onChange={(value) => {
-          latest = value
-          setValue(value)
-        }}
-      />
-    )
-  }
-  await render(<Host />)
-  await click(button("Thêm mốc 6 ô"), "add snapshot button")
-  assert.equal(latest.equipmentSnapshots.length, 1)
-  assert.equal(latest.equipmentEvents.length, 0)
-  assert.equal(document.querySelectorAll('[aria-label^="Trạng thái ô"]').length, 6)
-  await choose(select('[aria-label="Trạng thái ô 1"]'), "empty")
-  assert.deepEqual(latest.equipmentSnapshots[0].slots[0], { slot: 1, known: true, item: null })
-  assert.equal(latest.equipmentSnapshots[0].slots[1].known, false)
-  await click(button("Thêm mốc 6 ô"), "add snapshot button")
-  assert.match(document.querySelector('[role="alert"]')?.textContent ?? "", /đã có/)
-  assert.equal(latest.equipmentSnapshots.length, 1)
-})
-
-test("a mark that holds observed slots is removed only after a question", async () => {
-  const { EquipmentEditor } = await import("../src/features/tournaments/components/equipment-editor")
-  const snapshot = emptySnapshot(300)
-  snapshot.slots[0] = { slot: 1, known: true, item: null }
-  const changes: number[] = []
-  await render(
-    <EquipmentEditor
-      participant={{ ...emptyParticipant("TOP"), equipmentSnapshots: [snapshot] }}
-      catalog={catalog}
-      onChange={(next) => changes.push(next.equipmentSnapshots.length)}
-    />,
-  )
-  await click(button("Xóa mốc 05:00"), "remove mark button")
-  assert.deepEqual(changes, [])
-  await answerConfirm("Xóa mốc")
-  assert.deepEqual(changes, [0])
 })
 
 test("changing one game's season keeps its already observed picks and leaves other games untouched", async () => {

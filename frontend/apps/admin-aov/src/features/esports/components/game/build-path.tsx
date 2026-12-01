@@ -1,8 +1,8 @@
-import { useContext, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import { useMemo, useRef, useState, type ReactNode } from "react"
 import type { BuildRole, BuildStep, Selection } from "@aov/community-contracts"
 import { Plus, TriangleAlert } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { Popover, PopoverAnchor, PopoverBoundary, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { cn } from "@aov/ui/lib/utils"
 import { formatClock } from "@/lib/clock"
 import {
@@ -18,6 +18,7 @@ import {
   type SeenItem,
 } from "../../model/build"
 import { ItemButton, ItemIcon, ItemMarks, stepLabel } from "./build-item"
+import { CatalogueSheet } from "./catalogue-sheet"
 import { FATE_WORDS, RolePill, StepNotes } from "./build-step-line"
 import { ItemPicker, type ItemMark } from "./item-picker"
 import type { ShopTab } from "../../model/item-shop"
@@ -26,98 +27,6 @@ import { SuggestionStrip, SuggestionTile } from "./suggestion-strip"
 
 /** What can be open in the path: the catalogue, or the menu of an item. */
 export type OpenPart = "catalogue" | `item:${string}`
-
-/** A sheet pulled down this far is let go of. */
-const LET_GO = 64
-
-/**
- * The catalogue of a small screen: a sheet over what is left under the video, which stays in sight. A press of its
- * handle, a pull down or Escape closes it.
- */
-function CatalogueSheet({
-  label,
-  heading,
-  onClose,
-  children,
-}: {
-  label: string
-  /** At the end of the sheet's title line. */
-  heading?: ReactNode
-  onClose: () => void
-  children: ReactNode
-}) {
-  const box = useRef<HTMLDivElement>(null)
-  const room = useContext(PopoverBoundary)
-  const [top, setTop] = useState(0)
-  // Where a pull of the handle started, and whether it moved the sheet, which its click then does not close.
-  const pull = useRef<{ y: number; by: number } | null>(null)
-  const pulled = useRef(false)
-  useLayoutEffect(() => {
-    const place = () => {
-      // Under the video, but never so low that the sheet holds less than half of the screen.
-      const under = room?.getBoundingClientRect().top ?? 0
-      setTop(Math.round(Math.min(Math.max(under, 48), window.innerHeight * 0.5)))
-    }
-    place()
-    window.addEventListener("resize", place)
-    return () => window.removeEventListener("resize", place)
-  }, [room])
-  const move = (by: number) => {
-    if (box.current) box.current.style.transform = by ? `translateY(${by}px)` : ""
-  }
-  const hold = (event: PointerEvent<HTMLButtonElement>) => {
-    event.currentTarget.setPointerCapture?.(event.pointerId)
-    pull.current = { y: event.clientY, by: 0 }
-  }
-  const drag = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!pull.current) return
-    pull.current.by = Math.max(0, event.clientY - pull.current.y)
-    move(pull.current.by)
-  }
-  const release = () => {
-    const by = pull.current?.by ?? 0
-    pull.current = null
-    pulled.current = by > 4
-    if (by > LET_GO) return onClose()
-    move(0)
-  }
-  return (
-    <div
-      ref={box}
-      role="group"
-      aria-label={label}
-      data-sheet
-      style={{ top }}
-      className="fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-hidden rounded-t-2xl border-t bg-popover shadow-[0_-12px_32px_rgb(0_0_0/0.35)]"
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || event.defaultPrevented) return
-        event.stopPropagation()
-        onClose()
-      }}
-    >
-      <button
-        type="button"
-        aria-label="Đóng danh mục"
-        className="flex h-6 w-full shrink-0 touch-none items-center justify-center"
-        onPointerDown={hold}
-        onPointerMove={drag}
-        onPointerUp={release}
-        onPointerCancel={release}
-        onClick={() => {
-          if (pulled.current) pulled.current = false
-          else onClose()
-        }}
-      >
-        <span className="h-1 w-10 rounded-full bg-muted-foreground/40" aria-hidden="true" />
-      </button>
-      <div className="flex min-h-7 shrink-0 items-center gap-2 px-3 pb-1">
-        <span className="text-sm font-semibold">{label}</span>
-        {heading}
-      </div>
-      {children}
-    </div>
-  )
-}
 
 /** Focus moves into an opened menu without choosing a control, so Tab starts at its first one. */
 const focusInside = (event: Event) => {
@@ -325,7 +234,7 @@ export function BuildPath({
     <ItemPicker
       label="Thêm món"
       index={index}
-      status={`Cuối ván ${held}/${MAX_HELD}`}
+      status={`Đang giữ ${held}/${MAX_HELD}`}
       marks={marks}
       seen={seen}
       suggested={suggestions?.items}
@@ -336,9 +245,9 @@ export function BuildPath({
   )
 
   return (
-    <section ref={root} className="min-w-0 space-y-2" aria-label="Lộ trình lên đồ" data-path>
+    <section ref={root} className="min-w-0 space-y-2" aria-label="Trang bị đã lên" data-path>
       <header className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
-        <h4 className="text-sm font-semibold">Lộ trình lên đồ</h4>
+        <h4 className="text-sm font-semibold">Trang bị đã lên</h4>
         {steps.length > 0 && <span className="esp-num type-meta">{steps.length}</span>}
         {/* The sheet of the catalogue lies over this line and takes what ends it along. */}
         {!(inline && open === "catalogue") && heading}

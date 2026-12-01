@@ -65,6 +65,11 @@ const face = (seat: string) => document.querySelector(`[data-ten-seat="${seat}"]
 const pressedFace = () => document.querySelector('[data-ten-seat][aria-pressed="true"]')?.getAttribute("data-ten-seat")
 const pick = (selector: string) => click(document.querySelector(selector), selector)
 const said = (kept: Awaited<ReturnType<typeof editor>>) => kept.changes.at(-1)?.text
+/** Opens the place of the spell, and answers the spells it offers. */
+const spells = async () => {
+  await pick('[data-part="spell"] [data-place="spell"]')
+  return document.querySelector<HTMLElement>('[role="dialog"][aria-label="Phụ trợ"]')!
+}
 const escape = (target: Element | null) =>
   act(async () => {
     target!.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
@@ -72,9 +77,10 @@ const escape = (target: Element | null) =>
 
 test("a press on a spell records it, says so and can be taken back", async () => {
   const kept = await editor()
-  const spells = document.querySelector('[data-part="spell"]')!
-  await click(button("Trừng trị", spells))
+  assert.equal(document.querySelector("[data-spell]"), null, "no spell is laid out before its place is opened")
+  await click(button("Trừng trị", await spells()))
   assert.equal(top(kept).spell?.name, "Trừng trị")
+  assert.equal(document.querySelector("[data-spell]"), null, "a pick closes the place")
   assert.equal(said(kept), "Đã ghi phụ trợ của AZU Top: Trừng trị")
   await act(async () => kept.undo())
   assert.equal(top(kept).spell?.name, "Tốc biến")
@@ -83,7 +89,7 @@ test("a press on a spell records it, says so and can be taken back", async () =>
 test("a spell takes no second of the video, and a pick drops the one an older version wrote", async () => {
   const kept = await editor({ content: withTop({ spell: null, spellObservedAtSeconds: 64 }) })
   assert.equal(document.querySelector('[aria-label^="Lấy ▸"]'), null, "no second is offered for a spell")
-  await click(button("Trừng trị"))
+  await click(button("Trừng trị", await spells()))
   assert.equal(top(kept).spell?.name, "Trừng trị")
   assert.equal(top(kept).spellObservedAtSeconds, null)
   assert.equal(said(kept), "Đã ghi phụ trợ của AZU Top: Trừng trị")
@@ -91,38 +97,43 @@ test("a spell takes no second of the video, and a pick drops the one an older ve
 
 test("a press on the recorded spell takes it off", async () => {
   const kept = await editor()
-  await click(button("Tốc biến", document.querySelector('[data-part="spell"]')!))
+  await click(button("Tốc biến", await spells()))
   assert.equal(top(kept).spell?.name, null)
   assert.equal(said(kept), "Đã bỏ phụ trợ của AZU Top")
 })
 
 test("a spell the catalog does not have is written by its name and stands among the others", async () => {
   const kept = await editor({ content: withTop({ spell: null }) })
-  await click(button("Tên khác"))
+  await click(button("Tên khác", await spells()))
   await type(document.querySelector<HTMLInputElement>('[aria-label="Tên phụ trợ"]')!, "Phép cũ")
-  await click(button("Ghi", document.querySelector('[data-part="spell"]')!))
+  await click(button("Ghi", document.querySelector('[role="dialog"]')!))
   assert.deepEqual(top(kept).spell, { id: null, name: "Phép cũ" })
-  assert.equal(button("Phép cũ")?.getAttribute("aria-pressed"), "true")
+  assert.equal(button("Phép cũ", await spells())?.getAttribute("aria-pressed"), "true")
 })
 
 test("another player keeps the part, so one part is recorded down a team", async () => {
   const kept = await editor({ target: { seat: "BLUE:TOP", part: "enchantments" } })
+  await pick('[data-place="main-3"]')
   await pick('[data-enchantment="light-3"]')
   await click(face("BLUE:JUNGLE"))
   assert.equal(tab("Phù hiệu")?.getAttribute("aria-pressed"), "true")
+  await pick('[data-place="main-3"]')
   await pick('[data-enchantment="abyss-3"]')
   const names = kept.content().sides[0]!.participants.map(({ enchantments }) => enchantments.entries[0]?.selection.name)
   assert.deepEqual(names.slice(0, 2), ["Thần quang", "Đấu khí"])
   assert.equal(said(kept), "Đã ghi phù hiệu của AZU Jungle: Đấu khí")
 })
 
-test("all five slots stay asked for from one player to the next", async () => {
+test("a place of the emblems offers only what fits it, and Escape closes it", async () => {
   await editor({ target: { seat: "BLUE:TOP", part: "enchantments" } })
-  assert.equal(document.querySelector('[data-enchantment="light-1"]'), null)
-  await click(button("Đủ năm ô"))
-  assert.ok(document.querySelector('[data-enchantment="light-1"]'))
-  await click(face("RED:MID"))
-  assert.ok(document.querySelector('[data-enchantment="light-1"]'))
+  assert.equal(document.querySelector("[data-enchantment]"), null, "no emblem is laid out before a place is opened")
+  await pick('[data-place="main-1"]')
+  const offered = () =>
+    [...document.querySelectorAll("[data-enchantment]")].map((tile) => tile.getAttribute("data-enchantment"))
+  assert.deepEqual(offered(), ["light-1"], "tier I of the main branch alone")
+  await escape(document.querySelector('[role="dialog"]'))
+  assert.deepEqual(offered(), [])
+  assert.equal(document.activeElement?.getAttribute("data-place"), "main-1", "the focus is back on the place")
 })
 
 test("edits made before the one before is saved do not undo each other", async () => {
@@ -216,7 +227,7 @@ test("a main emblem of another branch asks before it throws the other slots away
     content: withTop({ enchantments: { status: "PARTIAL", entries } }),
     target: { seat: "BLUE:TOP", part: "enchantments" },
   })
-  await click(button("Vực Hỗn Mang"))
+  await pick('[data-place="main-3"]')
   await pick('[data-enchantment="abyss-3"]')
   assert.match(confirmDialog()?.textContent ?? "", /1 phù hiệu đã ghi sẽ bị bỏ: Sung mãn/)
   await answerConfirm("Đổi nhánh chính")

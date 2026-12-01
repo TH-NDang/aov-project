@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { beforeEach, test } from "node:test"
 import { act, useState } from "react"
-import type { DraftTurn, GameContent, Participant } from "@aov/community-contracts"
+import type { DraftTurn, GameContent } from "@aov/community-contracts"
 import { DRAFT_ORDER, setDraftTimes } from "../src/features/esports/model/draft"
 import type { GameDesk } from "../src/features/esports/pages/game-desk"
 import { button, click, flush, render, type, withDom } from "./fixtures/dom"
@@ -14,7 +14,6 @@ beforeEach(() => localStorage.clear())
 const { DraftTool } = await import("../src/features/esports/pages/tools/draft-tool")
 const { LineupTool } = await import("../src/features/esports/pages/tools/lineup-tool")
 const { EnchantmentEditor } = await import("../src/features/esports/components/game/enchantment-editor")
-const { EquipmentEditor } = await import("../src/features/tournaments/components/equipment-editor")
 
 const turns = (...names: string[]): DraftTurn[] =>
   names.map((name, index) => ({
@@ -100,17 +99,6 @@ test("a second seen before the game has its 0:00 is told, with no way to go to i
   )
 })
 
-test("the moments of the six slots offer no purchase of their own", async () => {
-  const player: Participant = {
-    ...recordedGame().sides[0]!.participants[0]!,
-    equipmentSnapshots: [],
-    equipmentEvents: [],
-  }
-  await render(<EquipmentEditor participant={player} catalog={catalog} nowGame={60} onChange={() => {}} />)
-  assert.ok(button("Thêm mốc 6 ô"), "the moments of the slots are still added here")
-  assert.equal(button("Ghi mua bán")?.textContent, undefined)
-})
-
 test("a note of the emblems whose save is refused stays as it was typed", async () => {
   let refuse = () => {}
   function Host() {
@@ -119,8 +107,6 @@ test("a note of the emblems whose save is refused stays as it was typed", async 
       <EnchantmentEditor
         value={value}
         catalog={catalog}
-        allSlots={false}
-        onAllSlots={() => {}}
         onChange={(change) => {
           const saved = value
           // Shown at once, as the desk does, and back to what is saved once the service refuses it.

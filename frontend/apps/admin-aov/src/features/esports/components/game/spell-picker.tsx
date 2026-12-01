@@ -1,11 +1,12 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import type { Reference, Selection } from "@aov/community-contracts"
-import { Plus } from "lucide-react"
+import { ChevronRight, Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { cn } from "@aov/ui/lib/utils"
 import { heroKeys } from "../../model/series-rules"
 import { ReferenceIcon, chosenTile } from "./loadout-fields"
+import { SlotPicker } from "./slot-picker"
 
 const NONE: Selection = { id: null, name: null }
 
@@ -52,6 +53,73 @@ export function SpellPicker({
       </div>
       <WrittenName onPick={(name) => onPick({ id: null, name })} />
     </div>
+  )
+}
+
+/**
+ * The spell of a player in its one place: the spell recorded, under what the hero is likely to take. The place opens
+ * every spell, so their pictures are only laid out once asked for.
+ */
+export function SpellPart({
+  who,
+  value,
+  spells,
+  suggestions,
+  inline,
+  onPick,
+}: {
+  who: string
+  value: Selection | null | undefined
+  spells: Reference[]
+  /** The spells suggested, above the place. */
+  suggestions?: ReactNode
+  inline: boolean
+  onPick: (spell: Selection) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const own = new Set(heroKeys(value))
+  const reference = spells.find((spell) => heroKeys(spell).some((key) => own.has(key)))
+  const name = own.size ? value?.name || reference?.name || "Chưa rõ tên" : null
+  const anchor = (
+    <button
+      type="button"
+      data-place="spell"
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-label={`Phụ trợ: ${name ?? "chưa ghi"}`}
+      onClick={() => setOpen(true)}
+      className={cn(
+        "flex min-h-12 w-full items-center gap-2 rounded-lg border px-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring",
+        open ? chosenTile : "hover:bg-muted",
+      )}
+    >
+      {name ? (
+        <ReferenceIcon reference={reference} name={name} size={36} />
+      ) : (
+        <span className="size-9 shrink-0 rounded-md border border-dashed" aria-hidden="true" />
+      )}
+      <span className={cn("min-w-0 flex-1 truncate", name ? "font-semibold" : "text-muted-foreground")}>
+        {name ?? "Chưa ghi"}
+      </span>
+      <span className="shrink-0 text-xs text-muted-foreground">{name ? "Đổi" : "Chọn"}</span>
+      <ChevronRight size={14} className="shrink-0 text-muted-foreground" aria-hidden />
+    </button>
+  )
+  return (
+    <section data-part="spell" aria-label="Phụ trợ" className="space-y-2">
+      {suggestions}
+      <SlotPicker label="Phụ trợ" hint={who} inline={inline} open={open} onClose={() => setOpen(false)} anchor={anchor}>
+        <SpellPicker
+          label={`Phụ trợ của ${who}`}
+          value={value}
+          spells={spells}
+          onPick={(spell) => {
+            onPick(spell)
+            setOpen(false)
+          }}
+        />
+      </SlotPicker>
+    </section>
   )
 }
 

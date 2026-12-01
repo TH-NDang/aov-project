@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import type { Catalog, EnchantmentAllocation, Loadout, Reference } from "@aov/community-contracts"
-import { X } from "lucide-react"
+import { ChevronRight, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmAction } from "@/components/confirm-dialog"
@@ -35,6 +35,7 @@ import {
   without,
   type Change,
 } from "./loadout-fields"
+import { SlotPicker } from "./slot-picker"
 import { SuggestionStrip, SuggestionTile } from "./suggestion-strip"
 
 type Value = Loadout<EnchantmentAllocation>
@@ -74,32 +75,31 @@ function EmblemTile({
 }
 
 /**
- * The emblems of a player. A broadcast mostly shows the main emblem of tier III alone, so the twelve of them come first;
- * all five slots are one press away, as the game lays them out: one main branch with a pick on each of its three tiers,
- * and two secondary picks from the other branches. Picks that cannot stand together replace each other, so the set stays
- * one the service accepts while it is being built.
+ * The emblems of a player, in the five places the game shows them: the main branch with a pick on each of its three
+ * tiers, and two secondary picks from the other branches. A place opens only the emblems that fit it, so no list of
+ * pictures stands open; the main emblem of tier III, which a broadcast mostly shows alone, is the first place. Picks
+ * that cannot stand together replace each other, so the set stays one the service accepts while it is being built.
  */
 export function EnchantmentEditor({
   value,
   catalog,
-  allSlots,
   suggestions,
-  onAllSlots,
+  inline = false,
   onChange,
 }: {
   value: Value
   catalog: Catalog
-  /** All five slots instead of the main emblem alone. */
-  allSlots: boolean
-  /** What the hero is likely to take, offered above the emblems. */
+  /** What the hero is likely to take, offered above the places. */
   suggestions?: PartSuggestions
-  onAllSlots: (shown: boolean) => void
+  /** The choices of a place open as a sheet over the lower screen instead of beside it. */
+  inline?: boolean
   onChange: Change<Value>
 }) {
   const status = enchantmentStatus(value.entries, value.status)
   const hidden = status === "NOT_SHOWN"
   const pick = (emblem: Reference, main: boolean) =>
     onChange((loadout) => withEntries(loadout, pickEnchantment(loadout.entries, emblem, main)))
+  /** Answers whether the emblem was recorded, which a refused change of the main branch does not. */
   const pickMain = async (emblem: Reference) => {
     // Another branch throws away what was recorded of the one before; one main emblem for another is a plain correction.
     const lost = lostEnchantments(value.entries, emblem)
@@ -110,9 +110,10 @@ export function EnchantmentEditor({
         description: `${lost.length} phù hiệu đã ghi sẽ bị bỏ: ${lost.map(({ selection }) => selection.name || "chưa rõ tên").join(", ")}.`,
         confirmLabel: "Đổi nhánh chính",
       })
-      if (!accepted) return
+      if (!accepted) return false
     }
     pick(emblem, true)
+    return true
   }
   const toggleHidden = async () => {
     if (hidden) return onChange((loadout) => ({ ...loadout, status: "UNKNOWN" }))
@@ -138,7 +139,6 @@ export function EnchantmentEditor({
     )
       return
     onChange((loadout) => withEntries(loadout, entries))
-    onAllSlots(true)
   }
   const parts = { value, catalog, onMain: (emblem: Reference) => void pickMain(emblem) }
 
@@ -146,13 +146,8 @@ export function EnchantmentEditor({
     <section data-part="enchantments" className="space-y-2" aria-label="Phù hiệu">
       <header className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1">
         <LoadoutStatus status={status} progress={`${value.entries.length}/5`} />
-        <span className="ml-auto flex flex-wrap justify-end">
+        <span className="ml-auto">
           <HiddenToggle hidden={hidden} label="phù hiệu" onToggle={() => void toggleHidden()} />
-          {!hidden && (
-            <Button type="button" size="xs" variant="ghost" onClick={() => onAllSlots(!allSlots)}>
-              {allSlots ? "Chỉ ô chính" : "Đủ năm ô"}
-            </Button>
-          )}
         </span>
       </header>
       {!hidden && <CatalogSource catalog={catalog} kind="enchantments" what="phù hiệu" />}
@@ -163,11 +158,16 @@ export function EnchantmentEditor({
         <p className="text-sm text-muted-foreground">
           Video không hiện phù hiệu của tuyển thủ này; không xem đây là chưa dùng phù hiệu.
         </p>
-      ) : allSlots ? (
-        <AllSlots {...parts} onSecondary={(emblem) => pick(emblem, false)} onChange={onChange} />
       ) : (
         <>
-          <MainEmblems {...parts} />
+          <Places
+            value={value}
+            catalog={catalog}
+            inline={inline}
+            onMain={pickMain}
+            onSecondary={(emblem) => pick(emblem, false)}
+            onChange={onChange}
+          />
           <SignalEmblems {...parts} onPick={pick} />
         </>
       )}
@@ -358,113 +358,56 @@ function SignalEmblems({
   )
 }
 
-/** The five slots the game shows, the main branch tier by tier and the other branches. */
-function AllSlots({
+/** One of the five places: a main tier, or one of the two secondary picks. */
+type Place = { key: string; label: string; primary: boolean; tier: number | null; entry?: EnchantmentAllocation }
+
+/**
+ * What is recorded, place by place, as the game lays it out: the main branch from tier III down, then the secondary
+ * picks. A place opens the emblems that fit it; an entry recorded outside the five, as older data holds, is listed
+ * after them.
+ */
+function Places({
   value,
   catalog,
+  inline,
   onMain,
   onSecondary,
   onChange,
-}: PartsProps & { onSecondary: (emblem: Reference) => void; onChange: Change<Value> }) {
-  const branches = useMemo(() => enchantmentBranches(catalog.enchantments), [catalog.enchantments])
-  const recorded = mainBranch(value.entries)
-  const [viewed, setViewed] = useState<string | null>(null)
-  const branch = viewed ?? recorded ?? branches[0] ?? null
-  return (
-    <div className="@container space-y-3">
-      <Slots value={value} catalog={catalog} onChange={onChange} />
-      <div className="space-y-1.5 border-t pt-2">
-        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Nhánh chính">
-          <span className="type-label mr-1">Nhánh chính</span>
-          {branches.map((code) => (
-            <button
-              key={code}
-              type="button"
-              aria-pressed={branch === code}
-              onClick={() => setViewed(code)}
-              className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs focus-visible:outline-2 focus-visible:outline-ring",
-                branch === code ? "bg-muted font-semibold" : "text-muted-foreground hover:bg-muted",
-              )}
-            >
-              {branchLabel(code)}
-              {recorded === code && (
-                <span className="size-1.5 rounded-full bg-foreground" title="Nhánh chính đang ghi" />
-              )}
-            </button>
-          ))}
-        </div>
-        {branch &&
-          TIER_NUMERALS.map((numeral, index) => (
-            <div key={numeral} className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-1">
-              <span className="type-meta pt-2">Cấp {numeral}</span>
-              <div className="grid grid-cols-3 gap-1 @lg:grid-cols-5">
-                {emblemsOf(catalog, branch, index + 1).map((emblem) => (
-                  <EmblemTile
-                    key={emblem.id}
-                    emblem={emblem}
-                    stacked
-                    pressed={chosen(value, emblem, true)}
-                    onClick={() => onMain(emblem)}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-      </div>
-      <div className="space-y-2 border-t pt-2">
-        <p
-          className="type-label"
-          title="Hai ô: cấp I và II của một nhánh, hoặc cấp I của hai nhánh"
-          aria-label="Nhánh phụ, hai ô: cấp I và II của một nhánh, hoặc cấp I của hai nhánh"
-        >
-          Nhánh phụ
-        </p>
-        {branches
-          .filter((code) => code !== (recorded ?? branch))
-          .map((code) => (
-            <div key={code} data-secondary-branch={code}>
-              <span className="type-meta">{branchLabel(code)}</span>
-              {[1, 2].map((tier) => (
-                <div key={tier} className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-1">
-                  <span className="type-meta pt-2">Cấp {TIER_NUMERALS[tier - 1]}</span>
-                  <div className="grid grid-cols-3 gap-1 @lg:grid-cols-5">
-                    {emblemsOf(catalog, code, tier).map((emblem) => (
-                      <EmblemTile
-                        key={emblem.id}
-                        emblem={emblem}
-                        stacked
-                        pressed={chosen(value, emblem, false)}
-                        onClick={() => onSecondary(emblem)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
-      </div>
-    </div>
-  )
-}
-
-/** What is recorded, slot by slot; an entry recorded outside the five, as older data holds, is listed after them. */
-function Slots({ value, catalog, onChange }: { value: Value; catalog: Catalog; onChange: Change<Value> }) {
+}: {
+  value: Value
+  catalog: Catalog
+  inline: boolean
+  onMain: (emblem: Reference) => Promise<boolean>
+  onSecondary: (emblem: Reference) => void
+  onChange: Change<Value>
+}) {
+  const [open, setOpen] = useState<string | null>(null)
   const byId = useMemo(() => new Map(catalog.enchantments.map((entry) => [entry.id, entry])), [catalog.enchantments])
+  const branches = useMemo(() => enchantmentBranches(catalog.enchantments), [catalog.enchantments])
+  const main = mainBranch(value.entries)
   const primary = value.entries.filter((entry) => entry.primary)
   const secondary = value.entries.filter((entry) => !entry.primary)
-  const slots: { label: string; entry?: EnchantmentAllocation }[] = [
-    ...TIER_NUMERALS.map((numeral, index) => ({
-      label: `Chính ${numeral}`,
-      entry: primary.find((entry) => entry.tier === index + 1),
-    })),
-    { label: "Phụ", entry: secondary[0] },
-    { label: "Phụ", entry: secondary[1] },
-  ]
-  const placed = new Set(slots.map((slot) => slot.entry))
-  const extra = value.entries
+  const mains: Place[] = [3, 2, 1].map((tier) => ({
+    key: `main-${tier}`,
+    label: slotName(true, tier),
+    primary: true,
+    tier,
+    entry: primary.find((entry) => entry.tier === tier),
+  }))
+  const sides: Place[] = [0, 1].map((at) => {
+    const entry = secondary[at]
+    return { key: `side-${at}`, label: entry ? slotName(false, entry.tier) : "Phụ", primary: false, tier: null, entry }
+  })
+  const placed = new Set([...mains, ...sides].map((place) => place.entry))
+  const extra: Place[] = value.entries
     .filter((entry) => !placed.has(entry))
-    .map((entry) => ({ label: entry.primary ? "Chính" : "Phụ", entry }))
+    .map((entry, at) => ({
+      key: `extra-${at}`,
+      label: entry.primary ? "Chính" : "Phụ",
+      primary: entry.primary,
+      tier: entry.tier,
+      entry,
+    }))
   const remove = (entry: EnchantmentAllocation) =>
     onChange((loadout) =>
       withEntries(
@@ -475,47 +418,209 @@ function Slots({ value, catalog, onChange }: { value: Value; catalog: Catalog; o
         ),
       ),
     )
-  return (
-    <ul className="grid grid-cols-2 gap-x-2 @lg:grid-cols-5" aria-label="Phù hiệu đã ghi">
-      {[...slots, ...extra].map((slot, index) => {
-        const reference = byId.get(slot.entry?.selection.id ?? "")
-        const name = slot.entry ? slot.entry.selection.name || reference?.name || "Chưa rõ tên" : null
-        return (
-          <li
-            key={index}
-            data-filled={!!slot.entry || undefined}
-            className="flex h-11 min-w-0 items-center gap-2 text-xs"
+  const close = () => setOpen(null)
+  const others = branches.filter((code) => code !== main)
+
+  /** What a place offers: tier III of every branch, a lower tier of the main branch, or the secondary picks. */
+  const choices = (place: Place) => {
+    if (place.tier === MAIN_EMBLEM_TIER)
+      return (
+        <MainEmblems
+          value={value}
+          catalog={catalog}
+          onMain={(emblem) => void onMain(emblem).then((done) => done && close())}
+        />
+      )
+    if (place.primary && place.tier)
+      return (
+        <TierEmblems
+          value={value}
+          catalog={catalog}
+          branches={main ? [main] : branches}
+          tier={place.tier}
+          onPick={(emblem) => void onMain(emblem).then((done) => done && close())}
+        />
+      )
+    return (
+      <SecondaryEmblems
+        value={value}
+        catalog={catalog}
+        branches={others}
+        onPick={(emblem) => {
+          onSecondary(emblem)
+          close()
+        }}
+      />
+    )
+  }
+  const hint = (place: Place) =>
+    place.tier === MAIN_EMBLEM_TIER
+      ? "nhánh nào cũng được"
+      : place.primary
+        ? main
+          ? branchLabel(main)
+          : "nhánh chính theo phù hiệu chọn"
+        : "cấp I hoặc II, nhánh khác"
+
+  const row = (place: Place, offered: boolean) => {
+    const reference = byId.get(place.entry?.selection.id ?? "")
+    const name = place.entry ? place.entry.selection.name || reference?.name || "Chưa rõ tên" : null
+    const face = (
+      <>
+        {name ? (
+          <ReferenceIcon reference={reference} name={name} size={28} round />
+        ) : (
+          <span
+            className="grid size-7 shrink-0 place-items-center rounded-full border border-dashed text-muted-foreground"
+            aria-hidden
           >
-            {name ? (
-              <ReferenceIcon reference={reference} name={name} size={26} round />
-            ) : (
-              <span
-                className="grid size-[26px] shrink-0 place-items-center rounded-full border border-dashed text-muted-foreground"
-                aria-hidden
-              >
-                ?
-              </span>
-            )}
-            <span className="min-w-0 flex-1 leading-4">
-              <span className="block text-muted-foreground">{slot.label}</span>
-              <span className={cn("block truncate", name && "font-semibold")} title={name ?? undefined}>
-                {name ?? "Chưa ghi"}
-              </span>
-            </span>
-            {slot.entry && name && (
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={`Bỏ ${name}`}
-                onClick={() => remove(slot.entry!)}
-              >
-                <X aria-hidden />
-              </Button>
-            )}
-          </li>
-        )
-      })}
-    </ul>
+            ?
+          </span>
+        )}
+        <span className="min-w-0 flex-1 leading-4">
+          <span className="block text-muted-foreground">{place.label}</span>
+          <span className={cn("block truncate", name && "font-semibold")} title={name ?? undefined}>
+            {name ?? "Chưa ghi"}
+          </span>
+        </span>
+      </>
+    )
+    const anchor = (
+      <button
+        type="button"
+        data-place={place.key}
+        aria-haspopup="dialog"
+        aria-expanded={open === place.key}
+        aria-label={`${place.label}: ${name ?? "chưa ghi"}`}
+        onClick={() => setOpen(place.key)}
+        className={cn(
+          "flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-1 text-left text-xs focus-visible:outline-2 focus-visible:outline-ring",
+          open === place.key ? chosenTile : "hover:bg-muted",
+        )}
+      >
+        {face}
+        <ChevronRight size={14} className="shrink-0 text-muted-foreground" aria-hidden />
+      </button>
+    )
+    return (
+      <li key={place.key} data-filled={!!place.entry || undefined} className="flex min-w-0 items-center gap-0.5">
+        {offered ? (
+          <SlotPicker
+            label={`Ô ${place.label}`}
+            hint={hint(place)}
+            inline={inline}
+            open={open === place.key}
+            onClose={close}
+            anchor={anchor}
+          >
+            {choices(place)}
+          </SlotPicker>
+        ) : (
+          <span className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-1 text-xs">{face}</span>
+        )}
+        {place.entry && name && (
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            aria-label={`Bỏ ${name}`}
+            onClick={() => remove(place.entry!)}
+          >
+            <X aria-hidden />
+          </Button>
+        )}
+      </li>
+    )
+  }
+
+  return (
+    <div className="@container grid gap-2 @sm:grid-cols-2" role="group" aria-label="Phù hiệu đã ghi">
+      <div className="min-w-0 rounded-lg border p-1.5">
+        <p className="type-meta truncate px-1 pb-0.5">Nhánh chính{main ? ` · ${branchLabel(main)}` : ""}</p>
+        <ul>{mains.map((place) => row(place, true))}</ul>
+      </div>
+      <div className="min-w-0 rounded-lg border p-1.5">
+        <p className="type-meta px-1 pb-0.5">Nhánh phụ</p>
+        <ul>
+          {sides.map((place) => row(place, true))}
+          {extra.map((place) => row(place, false))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+/** The emblems of one tier, branch by branch. */
+function TierEmblems({
+  value,
+  catalog,
+  branches,
+  tier,
+  onPick,
+}: {
+  value: Value
+  catalog: Catalog
+  branches: string[]
+  tier: number
+  onPick: (emblem: Reference) => void
+}) {
+  return (
+    <div className="space-y-1">
+      {branches.map((branch) => (
+        <div key={branch}>
+          {branches.length > 1 && <p className="type-meta px-1">{branchLabel(branch)}</p>}
+          <div className="grid grid-cols-3 gap-1">
+            {emblemsOf(catalog, branch, tier).map((emblem) => (
+              <EmblemTile
+                key={emblem.id}
+                emblem={emblem}
+                stacked
+                pressed={chosen(value, emblem, true)}
+                onClick={() => onPick(emblem)}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The emblems a secondary pick may be: tiers I and II of the branches other than the main one. */
+function SecondaryEmblems({
+  value,
+  catalog,
+  branches,
+  onPick,
+}: {
+  value: Value
+  catalog: Catalog
+  branches: string[]
+  onPick: (emblem: Reference) => void
+}) {
+  return (
+    <div className="space-y-2">
+      {branches.map((code) => (
+        <div key={code} data-secondary-branch={code}>
+          <p className="type-meta px-1">{branchLabel(code)}</p>
+          {[1, 2].map((tier) => (
+            <div key={tier} className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-1">
+              <span className="type-meta pt-2">Cấp {TIER_NUMERALS[tier - 1]}</span>
+              <div className="grid grid-cols-3 gap-1">
+                {emblemsOf(catalog, code, tier).map((emblem) => (
+                  <EmblemTile
+                    key={emblem.id}
+                    emblem={emblem}
+                    stacked
+                    pressed={chosen(value, emblem, false)}
+                    onClick={() => onPick(emblem)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   )
 }

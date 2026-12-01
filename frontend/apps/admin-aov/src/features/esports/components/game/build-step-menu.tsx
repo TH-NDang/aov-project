@@ -129,7 +129,7 @@ export function BuildStepMenu({
     apply("replaces", (current) => toggleReplaced(current, key, gone, index), done)
   }
   const sell = (sold: boolean) =>
-    apply("sold", (current) => setSold(current, key, sold, index), sold ? `Đã bán ${name}` : `${name} giữ đến cuối ván`)
+    apply("sold", (current) => setSold(current, key, sold, index), sold ? `Đã bán ${name}` : `${name} vẫn giữ`)
   const shift = (by: -1 | 1) => apply("order", (current) => shiftItem(current, key, by, index), `Đã đổi thứ tự ${name}`)
   const remove = () => {
     const beside = steps[at + 1] ?? steps[at - 1]
