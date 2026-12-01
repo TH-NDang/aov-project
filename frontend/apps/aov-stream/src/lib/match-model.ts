@@ -4,8 +4,11 @@ import type {
   PlannedMatch,
   PublishedGame,
   ResolvedMatch,
+  SeriesContent,
+  VideoLink,
 } from "@aov/community-contracts"
 import { currentTimeZone, isValidTimeZone } from "@aov/ui/lib/time-zone"
+import { readVideoLink } from "@aov/ui/lib/video-playback"
 
 export type CompetitionMatch = {
   competition: CompetitionView
@@ -50,4 +53,29 @@ export function matchState(entry: CompetitionMatch, now = Date.now()) {
 
 export function orderedMatchGames(games: PublishedGame[], seriesId: string) {
   return games.filter((game) => game.content.seriesId === seriesId).sort((a, b) => a.content.number - b.content.number)
+}
+
+/** One video, whatever form its link takes: the YouTube video it plays, else the link itself. */
+const videoKey = (url?: string | null) => {
+  const text = (url ?? "").trim()
+  return text ? (readVideoLink(text)?.providerVideoId ?? text) : ""
+}
+
+/**
+ * The other videos of a match and of its games, such as a re-stream with commentators of another language, each once and
+ * never one that is the main video of the match or of one of its games: those are watched in the match itself.
+ */
+export function otherMatchVideos(
+  series: Pick<SeriesContent, "sourceUrl" | "otherVideos"> | null | undefined,
+  games: PublishedGame[],
+): VideoLink[] {
+  const seen = new Set([series?.sourceUrl, ...games.map((game) => game.content.sourceUrl)].map(videoKey))
+  const links: VideoLink[] = []
+  for (const link of [...(series?.otherVideos ?? []), ...games.flatMap((game) => game.content.otherVideos ?? [])]) {
+    const key = videoKey(link.url)
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    links.push(link)
+  }
+  return links
 }

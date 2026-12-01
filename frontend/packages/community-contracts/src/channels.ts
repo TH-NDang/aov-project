@@ -29,3 +29,10 @@ export type YouTubeVideo = {
 }
 /** Older uploads, newest first; `nextPageToken` asks for the ones after them. */
 export type YouTubeVideoPage = { videos: YouTubeVideo[]; nextPageToken: string | null }
+/**
+ * Who published each video and which channel each channel link points to (04). Admin compares the two to tell a
+ * broadcast of the tournament's own channels from a re-stream of it. A video or a link YouTube does not know is left out.
+ */
+export type YouTubeOrigins = { videos: YouTubeVideoOrigin[]; channels: YouTubeChannelOrigin[] }
+export type YouTubeVideoOrigin = { id: string; title: string; channelId: string; channelTitle: string | null }
+export type YouTubeChannelOrigin = { url: string; id: string; title: string | null }

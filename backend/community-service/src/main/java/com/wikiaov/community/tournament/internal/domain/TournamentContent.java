@@ -391,6 +391,21 @@ public final class TournamentContent {
         }
     }
 
+    /**
+     * Another video of a match or a game than its {@code sourceUrl}, such as a re-stream with commentators of another
+     * language. {@code sourceUrl} stays the video of the organizer's own channel: every video second recorded for the
+     * game (its 0:00, its ban/pick turns) is a second of that video and never of these.
+     */
+    public record VideoLink(
+            String url,
+            @Nullable String label
+    ) {
+        public VideoLink {
+            url = url == null ? null : url.strip();
+            label = label == null || label.isBlank() ? null : label.strip();
+        }
+    }
+
     public record Series(
             String code,
             UUID tournamentId,
@@ -406,10 +421,20 @@ public final class TournamentContent {
             boolean repeatPicksAllowed,
             @Nullable MatchTitle title,
             List<CrewMember> broadcast,
-            @Nullable UUID mvpPlayerId
+            @Nullable UUID mvpPlayerId,
+            List<VideoLink> otherVideos
     ) {
         public Series {
             broadcast = broadcast == null ? List.of() : List.copyOf(broadcast);
+            otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
+        }
+
+        public Series(String code, UUID tournamentId, String name, String stage, UUID teamAId, UUID teamBId,
+                Integer bestOf, Instant scheduledAt, String sourceUrl, String note, SeriesResult result,
+                boolean repeatPicksAllowed, @Nullable MatchTitle title, List<CrewMember> broadcast,
+                @Nullable UUID mvpPlayerId) {
+            this(code, tournamentId, name, stage, teamAId, teamBId, bestOf, scheduledAt, sourceUrl, note, result,
+                    repeatPicksAllowed, title, broadcast, mvpPlayerId, null);
         }
 
         public Series(String code, UUID tournamentId, String name, String stage, UUID teamAId, UUID teamBId,
@@ -422,7 +447,7 @@ public final class TournamentContent {
         /** The same series moved to where its planned match now stands; who played and who worked it stay. */
         public Series planned(String name, String stage, Instant scheduledAt, @Nullable MatchTitle title) {
             return new Series(code, tournamentId, name, stage, teamAId, teamBId, bestOf, scheduledAt, sourceUrl, note,
-                    result, repeatPicksAllowed, title, broadcast, mvpPlayerId);
+                    result, repeatPicksAllowed, title, broadcast, mvpPlayerId, otherVideos);
         }
 
         /**
@@ -766,7 +791,8 @@ public final class TournamentContent {
             Boolean includeUnscoped,
             GameTimeline timeline,
             GameDraft draft,
-            @Nullable UUID mvpPlayerId
+            @Nullable UUID mvpPlayerId,
+            List<VideoLink> otherVideos
     ) {
         /** Clients may omit {@code includeUnscoped}; it then keeps the catalog to the game's season and patch. */
         public Game {
@@ -774,6 +800,16 @@ public final class TournamentContent {
             sides = sides == null ? List.of() : List.copyOf(sides);
             timeline = timeline == null ? GameTimeline.EMPTY : timeline;
             draft = draft == null ? GameDraft.EMPTY : draft;
+            otherVideos = otherVideos == null ? List.of() : List.copyOf(otherVideos);
+        }
+
+        public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,
+                Instant startedAt, Integer durationSeconds, Side winner, String sourceUrl,
+                Integer sourceTimestampSeconds, String note, List<GameSide> sides, Boolean includeUnscoped,
+                GameTimeline timeline, GameDraft draft, @Nullable UUID mvpPlayerId) {
+            this(seriesId, number, region, locale, seasonId, patchVariantId, startedAt, durationSeconds, winner,
+                    sourceUrl, sourceTimestampSeconds, note, sides, includeUnscoped, timeline, draft, mvpPlayerId,
+                    null);
         }
 
         public Game(UUID seriesId, Integer number, String region, String locale, UUID seasonId, UUID patchVariantId,

@@ -1,5 +1,6 @@
 import { useRef } from "react"
 import { Link } from "react-router"
+import type { VideoLink } from "@aov/community-contracts"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
 import { MatchTime } from "../../../components/match-time"
@@ -11,7 +12,12 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { timeUntil } from "../../../lib/countdown"
 import { mvpOf } from "../../../lib/crew-model"
-import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
+import {
+  competitionMatches,
+  competitionMatchHref,
+  otherMatchVideos,
+  type CompetitionMatch,
+} from "../../../lib/match-model"
 import { matchSides, scheduleParts } from "../../../lib/match-schedule"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { plainNote } from "../../../lib/tournament-model"
@@ -109,6 +115,30 @@ const NO_GAMES: Record<string, readonly [string, string]> = {
   FINISHED: ["Chưa có ván nào của trận này được ghi nhận.", "No game of this match is recorded yet."],
 }
 
+/** Re-streams of the match to watch elsewhere, such as one with commentators of another language. */
+function OtherVideos({ links }: { links: VideoLink[] }) {
+  const { text } = useStreamLocale()
+  return (
+    <nav className="tn-other-videos" aria-label={text("Video khác của trận", "Other videos of this match")}>
+      <span>{text("Video khác", "Other videos")}</span>
+      {links.map((link) => (
+        <a key={link.url} href={link.url} target="_blank" rel="noreferrer noopener">
+          {link.label || (readVideoLink(link.url) ? "YouTube" : hostName(link.url))}{" "}
+          <StreamIcon name="external" size={13} />
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+const hostName = (url: string) => {
+  try {
+    return new URL(url).host.replace(/^www\./, "")
+  } catch {
+    return url
+  }
+}
+
 /** The games of a match, or what to expect of them while none is recorded. */
 function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) {
   const { text } = useStreamLocale()
@@ -118,6 +148,7 @@ function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) 
   // A video that can be watched here is what the head leads to.
   const video = link && readVideoLink(link)?.providerVideoId
   const source = video && film?.story.videos.includes(video) ? null : link
+  const others = otherMatchVideos(series, list)
   return (
     <section className="tn-match-games" aria-labelledby="match-games">
       <div className="tn-heading" data-flush="">
@@ -150,7 +181,7 @@ function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) 
       ) : (
         <p className="tn-quiet">{text(...NO_GAMES[entry ? matchStatus(entry) : "FINISHED"]!)}</p>
       )}
-      {(note || source) && (
+      {(note || source || others.length > 0) && (
         <footer className="tn-footnote">
           {note && <p>{note}</p>}
           {source && (
@@ -158,6 +189,7 @@ function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) 
               {text("Nguồn trận đấu", "Match source")} <StreamIcon name="external" size={13} />
             </a>
           )}
+          {others.length > 0 && <OtherVideos links={others} />}
         </footer>
       )}
     </section>

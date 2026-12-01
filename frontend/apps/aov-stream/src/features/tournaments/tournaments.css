@@ -231,6 +231,25 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Re-streams of the match: a short row of links that wraps on a phone. */
+.tn-other-videos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.tn-other-videos > a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 5px;
+  color: var(--hub-accent-strong);
+  font-weight: 600;
+}
+.tn-other-videos > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* ---------- A short list of competitions in the side column ---------- */
 .tn-mini-list {

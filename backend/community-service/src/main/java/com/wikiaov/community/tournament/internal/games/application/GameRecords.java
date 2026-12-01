@@ -143,7 +143,8 @@ public class GameRecords {
         var frozen = new Game(content.seriesId(), content.number(), content.region(), content.locale(),
                 resolved.seasonId(), resolved.patchVariantId(), content.startedAt(), content.durationSeconds(),
                 content.winner(), content.sourceUrl(), content.sourceTimestampSeconds(), content.note(),
-                content.sides(), content.includeUnscoped(), content.timeline(), content.draft(), content.mvpPlayerId());
+                content.sides(), content.includeUnscoped(), content.timeline(), content.draft(), content.mvpPlayerId(),
+                content.otherVideos());
         var snapshot = new PublishedGame(id, Instant.now(), frozen, Map.copyOf(teamCopies), Map.copyOf(playerCopies),
                 usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved);
         row.publish(snapshot, actor);

@@ -101,6 +101,11 @@ export const tournamentKeys = {
   stats: (actorKey: string) => [...all, "tournament-stats", actorKey] as const,
   /** The uploads of an organizer's YouTube channel read back past one match day, for the Shorts of its fights. */
   organizerChannel: (pageId: string, day: number | null) => [...all, "organizer-channel", pageId, day] as const,
+  /** The organizer's page as readers see it, for the channels it links. */
+  organizerPage: (pageId: string | null) => [...all, "organizer-page", pageId] as const,
+  /** Who published each video, beside the tournament's own channels. Outside `all`: a saved record changes no channel. */
+  videoOrigins: (ids: readonly string[], channels: readonly string[]) =>
+    ["tournament", "video-origins", ids, channels] as const,
   /**
    * What a hero is likely to take. Outside `all`: it leaves out the game being recorded, so writing that game changes
    * nothing of it.

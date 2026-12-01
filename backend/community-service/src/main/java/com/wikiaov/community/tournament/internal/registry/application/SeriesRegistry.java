@@ -15,6 +15,7 @@ import com.wikiaov.community.tournament.internal.domain.CrewRules;
 import com.wikiaov.community.tournament.internal.domain.MatchTitle;
 import com.wikiaov.community.tournament.internal.domain.SourceUrls;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Series;
+import com.wikiaov.community.tournament.internal.domain.VideoLinks;
 import com.wikiaov.community.tournament.internal.registry.persistence.SeriesRecord;
 import com.wikiaov.community.tournament.internal.registry.persistence.SeriesRepository;
 import com.wikiaov.community.tournament.internal.registry.persistence.TeamRepository;
@@ -93,6 +94,12 @@ public class SeriesRegistry {
         if (!SourceUrls.valid(content.sourceUrl())) {
             throw TournamentErrors
                     .invalid("sourceUrl must be an absolute HTTP or HTTPS URL without embedded credentials.");
+        }
+        var videoErrors = VideoLinks.problems(content.sourceUrl(), content.otherVideos());
+        if (!videoErrors.isEmpty()) {
+            throw TournamentErrors.invalid("otherVideos: " + String.join(", ", videoErrors)
+                    + ". Each other video is a distinct HTTP or HTTPS URL other than sourceUrl, at most "
+                    + VideoLinks.MAX_LINKS + " of them.");
         }
         if (content.tournamentId() == null || !tournaments.existsById(content.tournamentId())) {
             throw TournamentErrors.invalid("Choose an existing tournament.");

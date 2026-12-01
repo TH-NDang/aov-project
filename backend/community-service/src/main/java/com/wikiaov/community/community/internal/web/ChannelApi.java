@@ -1,6 +1,7 @@
 package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Channel;
+import com.wikiaov.community.community.internal.channels.application.ChannelViews.Origins;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.VideoPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -8,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -30,4 +32,12 @@ public interface ChannelApi {
     })
     ResponseEntity<VideoPage> videos(UUID id, @Parameter(description = "The link, as the page lists it.") String url,
             @Parameter(description = "The `nextPageToken` of the previous part.") String pageToken);
+
+    @Operation(operationId = "channelApi_origins", summary = "Who published match videos", description = "Admin (`tournament:read`). The channel that published each YouTube video of `ids` (at most 50 ids of 11 characters), and the channel id each link of `channels` names (at most 10). Editors compare them so that the video a match or game keeps as `sourceUrl`, the one its time marks refer to, is the organizer's own broadcast. A private, removed or unknown video and a link that names no channel are left out. A link by channel id is answered without YouTube; a video or a link by handle costs one Data API unit the first time and is kept a day (a video not found, an hour).", responses = {
+            @ApiResponse(responseCode = "200", description = "The videos and channels that were found.", useReturnTypeSchema = true),
+            @ApiResponse(responseCode = "400", description = "Too many ids or links, a malformed id, or an unknown parameter.", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "503", description = "`CHANNEL_UNAVAILABLE`: the Data API is off, today's share of its quota is spent or YouTube cannot be read now.", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    Origins origins(@Parameter(description = "YouTube video ids, comma separated or repeated.") List<String> ids,
+            @Parameter(description = "YouTube channel links, repeated.") List<String> channels);
 }

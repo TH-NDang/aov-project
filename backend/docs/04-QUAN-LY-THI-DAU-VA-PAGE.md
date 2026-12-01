@@ -534,7 +534,8 @@ chúng ghi nhận, không suy diễn số liệu:
 - Tuyển thủ thêm `birthDate`, `lane` (vị trí thường đánh; vị trí trong từng giải vẫn ở đội hình),
   `careerStatus`, `signatureHeroes`.
 - Link video: `sourceUrl` của trận là video cả trận hoặc cả buổi nếu có, nếu không là trang nguồn; `sourceUrl` của
-  ván là video ván. Nguồn của kết quả nằm ở `result.sourceUrl`.
+  ván là video ván. Nguồn của kết quả nằm ở `result.sourceUrl`. Video chính là bản phát của kênh chính thức; bản phát
+  lại của kênh khác nằm ở `otherVideos` (xem "Video chính và video khác của trận", 01/12/2026).
 
 ### Ngôn ngữ danh mục của ván (12/11/2026)
 
@@ -1327,6 +1328,40 @@ biểu đồ. Admin, bước Lịch & kết quả: kiểu xem "Gọn" là mặc 
 quá giờ mà chưa có tỷ số có vạch vàng, bấm một dòng mở trận ở tấm bên); bộ lọc "Cả hai lượt / Lượt đi / Lượt về" nằm
 trong địa chỉ (`leg`) và áp dụng cho cả "Nhập kết quả" và "Xếp lịch".
 
+## Video chính và video khác của trận (01/12/2026)
+
+Một trận hay một ván có thể có nhiều video, ví dụ bản phát lại có bình luận viên tiếng Việt của một giải Thái hay Đài
+Loan. `sourceUrl` vẫn là **video chính**: bản phát của kênh chính thức (kênh của giải, của giải chính hoặc của nhà tổ
+chức). Mọi giây ghi theo video (`sourceTimestampSeconds`, `draft.startSecond`, `draft.lockedSecond`,
+`draft.turns[].atSecond`) là giây của video chính, không bao giờ của video khác. Các video còn lại nằm ở
+`otherVideos`, chỉ để xem.
+
+- Mô hình: `Series.otherVideos` và `Game.otherVideos` là danh sách `{url, label}`; `label` tùy chọn, như tên kênh,
+  bình luận viên hay ngôn ngữ. Tối đa 10 link, mỗi link là URL http/https, không trùng nhau và không trùng
+  `sourceUrl`; `label` tối đa 120 ký tự. Backend chặn khi lưu với mã `otherVideos.maximum`, `otherVideos.url`,
+  `otherVideos.label`, `otherVideos.duplicate`. Bản công bố của ván giữ `otherVideos` như mọi trường khác.
+- Kênh chính thức: link kênh YouTube trong `links` của giải, của giải chính và trong hồ sơ nhà tổ chức
+  (`organizerPageId`). Admin hỏi `GET /admin/youtube/origins` để biết kênh đăng video chính rồi so với các kênh đó.
+- Admin, bộ ghi ván (dòng "Video") và tấm của trận trong Lịch & kết quả: dưới video chính ghi tên kênh đăng nó, có dấu
+  "kênh của giải" khi trùng; khi không trùng thì báo vàng "… không phải kênh của giải". Giải chưa có link kênh nào thì
+  chỉ ghi tên kênh. Dòng "Video khác" thêm, bỏ link (kèm tên) và "Làm video chính". Khi đổi video chính sang video
+  khác, video cũ được giữ ở "Video khác" với tên kênh của nó, trừ khi bỏ chọn "Giữ video cũ ở Video khác". Đổi video
+  chính không dời mốc đã ghi: hộp xác nhận nhắc xem lại mốc trên video mới.
+- Stream: trang trận có dòng "Video khác" ở cuối phần Các ván đấu, gộp video khác của trận và các ván, mỗi video một
+  lần và không lặp video chính nào.
+
+Dữ liệu cũ (migration V040). Lần rà ngày 01/12/2026 trên mọi giải: 6183 trận, 19539 ván, 3094 video YouTube. 63 trận
+và 65 ván dùng video của kênh không phải kênh của giải hay kênh Garena khu vực; 106 trận và 560 ván thuộc giải mà nhà
+tổ chức không có kênh (OGN, CJ ENM, Tencent, Level Infinite, JCG). Không dòng nào trong số đó có mốc theo video. 82
+dòng (43 trận, 39 ván) tìm được bản phát cả buổi của kênh chính thức đúng ngày đấu: video mà các ván khác của trận
+đang dùng, video mà các trận khác cùng ngày của giải đang dùng, hoặc video tìm trên kênh mà giải liên kết (giờ bắt đầu
+phát khớp ngày đấu; AIC 2019 không liên kết kênh nào nên dùng kênh toàn cầu Arena of Valor). V040 đặt video đó làm
+video chính, đưa video cũ lên đầu `otherVideos` với tên kênh, tăng version, và sửa cả bản công bố của ván, bản trận đi
+kèm ván đã công bố và trận trong bản công bố của kế hoạch. Dòng chỉ đổi khi `sourceUrl` vẫn đúng link lúc rà, nên dòng
+đã được sửa tay sau đó giữ nguyên. Dòng AIC 2023 VCF vs FW (video cùng ngày lại là bán kết ngày 23/12) không đổi. Các
+dòng còn lại (đều là bản nháp, phần lớn 2017–2021) chưa tìm được bản phát của kênh mà giải liên kết, hoặc chỉ có bản
+phát của Garena khu vực khác; Admin báo chúng khi mở trận.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1474,6 +1509,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /pages/{id}, /pages/by-code/{code}, /pages/by-entity/{kind}/{id} | Hồ sơ công khai |
 | GET /pages/{id}/youtube-channel?url= | Kênh YouTube sau một link của hồ sơ đã công bố (`url` đúng như hồ sơ ghi): {id,title,handle,description,avatarUrl,bannerUrl,subscriberCount,videoCount,url,videos,more}; `videos` là video mới nhất. 404 `CHANNEL_NOT_FOUND` khi hồ sơ không có link đó hoặc link không phải kênh, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube (ADR-034) |
 | GET /pages/{id}/youtube-channel/videos?url=&pageToken= | Video cũ hơn của kênh đó, 24 video một lần, mới trước: {videos,nextPageToken}. Không có `pageToken` thì bắt đầu từ video mới nhất; client bỏ video đã hiện |
+| GET /admin/youtube/origins?ids=&channels= | Kênh đăng từng video và kênh mà từng link kênh trỏ tới, để Admin biết video chính có phải của kênh chính thức (xem "Video chính và video khác của trận"): {videos:[{id,title,channelId,channelTitle}],channels:[{url,id,title}]}. `ids` tối đa 50 mã video YouTube, `channels` tối đa 10 link kênh; video hay link YouTube không biết thì bị bỏ khỏi kết quả. Mỗi câu trả lời được giữ một ngày (video không thấy: một giờ). 400 khi mã hay link sai, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube |
 | GET /translation | {enabled,locales}: có dịch được không (có khóa và còn ngân sách tháng) và các ngôn ngữ dịch sang (ADR-037) |
 | GET /posts/{id}/translation?locale= | Bài đã công bố trên page công khai, dịch sang `locale`: {postId,locale,sourceLanguage,sameLanguage,title,body,images,model}; `images` mỗi ảnh {index,hasText,language,text}. `Cache-Control: no-store`. 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 429 `TRANSLATION_RATE_LIMITED`, 502 `TRANSLATION_FAILED`, 503 `TRANSLATION_UNAVAILABLE` (`reason` disabled hoặc budget) |
 | GET /admin/tournaments?q=&alsoRegions=&status=&tier=&region=&year=&sort=&level=&teamId=&playerId=&state=&page=&size= | `level` ALL (mặc định) hoặc MAIN: chỉ giải chính, tìm cả theo tên các phần, xếp theo thành viên gần hôm nay nhất. Mặc định sort RECENT; còn STATUS, NAME, UPDATED. `alsoRegions` là các khu vực mà từ khóa gọi tên, để gõ tên nơi vẫn ra giải. teamId/playerId đưa giải họ tham gia lên trước, dòng có `context` PARTICIPANT. state khác ACTIVE thì theo updatedAt |
