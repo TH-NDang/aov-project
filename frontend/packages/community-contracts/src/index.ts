@@ -284,6 +284,46 @@ export type BuildStep = {
 }
 /** The role last recorded for each item by its id, for the hero first and else for any hero. */
 export type BuildRoles = { items: Record<string, BuildRole> }
+/**
+ * Where the suggestions of a part come from, the first that has any (ADR-043): the recorded games of the hero itself,
+ * those of the heroes most like it, those of any hero of its class or lane, or nothing.
+ */
+export type SuggestionBasis = "HERO" | "RELATED" | "NATURE" | "NONE"
+/**
+ * A spell, emblem, stone or item and how many players took it. An emblem names the slot it was taken in; a stone its
+ * colour and how many stones most pages hold of it.
+ */
+export type SuggestedPick = {
+  id: string
+  games: number
+  primary?: boolean
+  tier?: number
+  color?: string
+  count?: number
+}
+/** A whole set of emblems or a whole arcana page, and how many players took exactly it. */
+export type SuggestedCombo = { picks: SuggestedPick[]; games: number }
+/**
+ * The suggestions of one part, the most taken first: `games` players of the `basis` showed it, playing `heroes` (the
+ * closest first, none for NATURE).
+ */
+export type SuggestedPart = {
+  basis: SuggestionBasis
+  games: number
+  heroes: string[]
+  picks: SuggestedPick[]
+  combos?: SuggestedCombo[]
+}
+/** What a hero is likely to take, from the games recorded so far; `roles` are its classes on the Wiki. */
+export type BuildSuggestion = {
+  heroId: string
+  lane?: Lane | null
+  roles: string[]
+  spells: SuggestedPart
+  enchantments: SuggestedPart
+  arcana: SuggestedPart
+  items: SuggestedPart
+}
 export type Participant = {
   playerId?: string | null
   lane: Lane
