@@ -104,11 +104,6 @@
   gap: 12px;
   scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
-.wiki-skillbook .wiki-skill-read {
-  padding: 20px 22px;
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-surface);
-}
 .wiki-handbook-profile {
   min-width: 0;
 }
@@ -281,112 +276,8 @@
 .wiki-handbook-profile details[open] summary {
   margin-bottom: 10px;
 }
-/*
- * The abilities as one row of equal choices, whatever the width, so none drops to a line of its own (owner, 29/11/2026).
- * A hero with five or more stands each choice upright, the picture over its slot, as on a phone.
- */
-.wiki-skill-options {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 8px;
-  padding: 0;
-}
-.wiki-skill-options button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px 8px 8px;
-  flex: 0 0 auto;
-  min-height: 48px;
-  border-radius: var(--aov-radius-card);
-  background: var(--aov-surface);
-  border: 1px solid transparent;
-  text-align: left;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  transition:
-    border-color 160ms,
-    background 160ms;
-}
-.wiki-skill-options:has(> button:nth-child(5)) button {
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 4px;
-  text-align: center;
-}
-.wiki-skill-options:has(> button:nth-child(5)) [data-slot="skill-variant-dots"] {
-  justify-content: center;
-}
-.wiki-skill-options button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  background: color-mix(in srgb, var(--aov-accent) 10%, var(--aov-surface));
-}
-@media (hover: hover) {
-  .wiki-skill-options button:not([aria-pressed="true"]):hover {
-    background: var(--aov-raised);
-  }
-}
-.wiki-skill-options button > svg {
-  color: var(--aov-accent);
-}
-.wiki-skill-options .wiki-skill-option-icon {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--aov-radius-card);
-}
-.wiki-skill-options small,
-.wiki-skill-options strong {
-  display: block;
-}
-.wiki-skill-options small {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-}
-.wiki-skill-options strong {
-  font: var(--wiki-type-category);
-}
-.wiki-skill-changed {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--aov-accent);
-}
-.wiki-skill-read {
-  padding-top: 16px;
-}
 .wiki-skill-read .wiki-skill-prose {
   max-width: 78ch;
-}
-.wiki-skill-read header > div > span {
-  font: var(--wiki-type-meta);
-  color: var(--aov-accent);
-}
-.wiki-skill-read h3 {
-  font: var(--wiki-type-section);
-  margin: 2px 0 0;
-}
-.wiki-skill-meta {
-  font: var(--wiki-type-meta);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-}
-.wiki-skill-meta:empty {
-  display: none;
-}
-.wiki-skill-meta > span {
-  padding: 4px 9px;
-  background: var(--aov-bg);
-  border-radius: var(--aov-radius-control);
-  color: var(--aov-text-soft);
 }
 .wiki-skill-prose {
   font: var(--wiki-type-prose);
@@ -496,54 +387,6 @@ button.wiki-handbook-action {
 button.wiki-handbook-action svg:first-child {
   fill: currentColor;
 }
-.wiki-rank-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-  margin: 20px 0;
-  scrollbar-width: thin;
-}
-.wiki-rank-scroll table {
-  border-collapse: collapse;
-  width: 100%;
-  font: var(--wiki-type-meta);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-rank-title {
-  position: sticky;
-  left: 0;
-  margin: 0;
-  padding: 0 0 8px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-  font-weight: 600;
-}
-.wiki-rank-scroll :is(th, td) {
-  white-space: nowrap;
-  padding: 8px;
-  text-align: center;
-  border-bottom: 1px solid var(--aov-line);
-}
-.wiki-rank-scroll th:first-child {
-  text-align: left;
-}
-/* The stat names stay in view while the ranks scroll past them on a narrow screen. */
-.wiki-rank-scroll :is(thead, tbody) th:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: var(--aov-surface);
-}
-.wiki-rank-scroll thead th {
-  color: var(--aov-muted);
-  font-weight: 600;
-}
-/* The rank the reader set: its column stands out from the top to the last row. */
-.wiki-rank-scroll [data-chosen] {
-  background: var(--aov-accent-soft);
-  color: var(--aov-text);
-  font-weight: 700;
-}
-
 /* Compact layout: a single column, in the order written in the component. */
 .wiki-handbook.wiki-handbook-compact {
   display: flex;
@@ -563,25 +406,9 @@ button.wiki-handbook-action svg:first-child {
 .wiki-handbook-compact > .wiki-handbook-profile > :last-child {
   margin-bottom: 0;
 }
-.wiki-handbook-compact .wiki-skillbook .wiki-skill-read {
-  padding: 16px;
-}
 .wiki-handbook-compact .wiki-handbook-profile details,
 .wiki-handbook-compact .wiki-handbook-profile summary {
   color: inherit;
-}
-.wiki-handbook-compact .wiki-skill-options button {
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 4px;
-  text-align: center;
-}
-.wiki-handbook-compact .wiki-skill-options [data-slot="skill-variant-dots"] {
-  justify-content: center;
-}
-.wiki-handbook-compact .wiki-skill-options strong {
-  display: none;
 }
 .wiki-handbook-compact .wiki-hero-summary:not([data-open]) {
   display: -webkit-box;
@@ -930,54 +757,6 @@ section.wiki-version-changes {
 }
 :is(#wiki-kit-title, #wiki-hero-overview, #wiki-hero-stats, #wiki-hero-lore):focus {
   outline: none;
-}
-
-/* The chosen ability shows its picture beside its name; a state swaps the picture. */
-.wiki-skill-title {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.wiki-skill-title-icon {
-  display: inline-flex;
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-  overflow: hidden;
-  border-radius: var(--aov-radius-pill);
-}
-
-.wiki-skill-title-icon img,
-.wiki-skill-form-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.wiki-skill-form-icon {
-  display: inline-flex;
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  overflow: hidden;
-  border-radius: var(--aov-radius-pill);
-}
-
-.wiki-skill-form-icon svg {
-  width: 100%;
-  height: 100%;
-}
-
-.wiki-skill-read [data-slot="skill-form-switch"],
-.wiki-skill-read [data-slot="skill-state-toggle"] {
-  margin-top: 0.75rem;
-}
-
-.wiki-skill-options [data-slot="skill-variant-dots"] {
-  justify-content: flex-start;
-  margin-top: 0.25rem;
 }
 
 /* The rating bars grow in one after another; the chosen ability's text fades in. */

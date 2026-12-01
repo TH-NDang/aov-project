@@ -16,6 +16,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Skill;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillVariantKind;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
 import com.wikiaov.hero.internal.domain.HeroContent.Skin;
 import com.wikiaov.hero.internal.domain.HeroContent.SkinTranslation;
@@ -137,7 +138,7 @@ public class HeroSectionPages {
         var value = text.value();
         return new SkillContent(skill.skillKey(), skill.kind(), skill.formKey(), skill.displayOrder(),
                 skill.iconAssetId(), skill.effects(), skill.stateIcons(), value.name(), value.description(),
-                value.summary(), text.actualLocale(), text.fallbackApplied());
+                value.summary(), skill.variantKind(), value.condition(), text.actualLocale(), text.fallbackApplied());
     }
 
     /** A trait may have no detail line yet; it is still shown, without one. */
@@ -249,6 +250,8 @@ public class HeroSectionPages {
             String name,
             String description,
             @Nullable String summary,
+            @Nullable SkillVariantKind variantKind,
+            @Nullable String condition,
             String actualLocale,
             boolean fallbackApplied
     ) {

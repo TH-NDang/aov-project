@@ -8,6 +8,7 @@ export const translationFields = {
   lore: "Cốt truyện",
   description: "Mô tả",
   acquisitionNote: "Cách sở hữu",
+  condition: "Có khi",
 } as const
 export type TranslationField = keyof typeof translationFields
 export type TranslationText = { locale: string } & Partial<Record<TranslationField, string | null>>
@@ -19,7 +20,7 @@ export type TranslationTarget = {
 }
 export const sectionTextFields: Record<TranslatableSection, readonly TranslationField[]> = {
   PROFILE: ["name", "title", "summary", "lore"],
-  SKILLS: ["name", "summary", "description"],
+  SKILLS: ["name", "condition", "summary", "description"],
   SKINS: ["name", "description", "acquisitionNote"],
 }
 

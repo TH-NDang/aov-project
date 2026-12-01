@@ -342,3 +342,22 @@ test("settings validate catalog, style and URL bounds and discard unrecognized f
   })
   assert.deepEqual(safe.entities[0]?.display, { color: "#12345678", showIcon: true, underline: false })
 })
+
+test("marks a page adds are read only when the page asks, and keep what they wrap", () => {
+  const text = "Gây <mark>260 <color=#C6633E>sát thương</color></mark> lên <mark>Triệu Vân</mark>"
+  const marked = parseRichText(text, index, { autoRecognize: true, marks: true, firstOccurrenceOnly: false })
+  assert.deepEqual(
+    marked.map((node) => node.type),
+    ["text", "mark", "text", "mark"],
+  )
+  const first = marked[1] as Extract<RichTextNode, { type: "mark" }>
+  assert.deepEqual(
+    first.children.map((node) => node.type),
+    ["text", "color"],
+  )
+  const last = marked[3] as Extract<RichTextNode, { type: "mark" }>
+  assert.equal(last.children[0]?.type, "reference", "a name inside a mark is still recognized")
+  const written = parseRichText(text, index, { autoRecognize: false })
+  assert.ok(!JSON.stringify(written).includes('"type":"mark"'), "written text never reads marks")
+  assert.match(flatten(written), /^Gây <mark>260 .*<\/mark> lên <mark>Triệu Vân<\/mark>$/)
+})

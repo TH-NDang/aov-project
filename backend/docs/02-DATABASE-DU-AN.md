@@ -2071,6 +2071,14 @@ cho lưu chuỗi chỉ có khoảng trắng hoặc có ký tự xuống dòng. M
 revision đã xuất bản giữ `NULL` và vẫn bất biến qua trigger `guard_section_child`, nên tóm tắt cho tướng đã xuất bản
 được thêm bằng bản nháp mới rồi xuất bản.
 
+### Loại và điều kiện biến thể kỹ năng — V100 (01/12/2026)
+
+`hero.hero_skill_snapshot` có thêm cột `variant_kind` VARCHAR(16) NULL, ràng buộc
+`hero_skill_snapshot_variant_kind_check` chỉ nhận `FORM`, `ENHANCED`, `RECAST`; `NULL` nghĩa là chưa đặt và Wiki đọc
+loại theo tên dạng. `hero.hero_skill_translation` có thêm cột `variant_condition` VARCHAR(200) NULL: điều kiện của biến
+thể theo ngôn ngữ; ràng buộc `hero_skill_translation_variant_condition_check` không cho chuỗi chỉ có khoảng trắng hoặc
+có ký tự xuống dòng. Migration chỉ thêm cột, không ghi dữ liệu; dòng của revision đã xuất bản giữ `NULL`.
+
 ### Tham chiếu kỹ năng (2026-10-20)
 
 Identity tham chiếu dùng khóa ghép đã có: `<heroUUID>.<skillKey>`; không tạo UUID mới cho kỹ năng,

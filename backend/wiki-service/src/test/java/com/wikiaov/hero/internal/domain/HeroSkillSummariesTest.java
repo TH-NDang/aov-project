@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.wikiaov.hero.internal.domain.HeroContent.Skill;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillVariantKind;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,26 @@ class HeroSkillSummariesTest {
     }
 
     @Test
+    void incomingVariantsWithoutAKindOrConditionKeepTheOnesEditorsWrote() {
+        var previous = List.of(
+                variant("skill-1-2", SkillVariantKind.ENHANCED,
+                        new SkillTranslation("vi-VN", "Chiêu", "Mô tả cũ", "Tóm tắt", "Sau khi đầy 4 dấu ấn")),
+                variant("skill-2-2", SkillVariantKind.RECAST,
+                        new SkillTranslation("vi-VN", "Chiêu", "Mô tả", null, "Trong 5 giây sau lần 1")));
+        var incoming = List.of(
+                variant("skill-1-2", null, new SkillTranslation("vi-VN", "Chiêu", "Mô tả mới", null, null)),
+                variant("skill-2-2", SkillVariantKind.FORM,
+                        new SkillTranslation("vi-VN", "Chiêu", "Mô tả", null, "Khi ở dạng Pháo binh")));
+
+        var result = HeroSkillSummaries.retain(previous, incoming);
+
+        assertThat(result.getFirst().variantKind()).isEqualTo(SkillVariantKind.ENHANCED);
+        assertThat(result.getFirst().translations()).containsExactly(
+                new SkillTranslation("vi-VN", "Chiêu", "Mô tả mới", "Tóm tắt", "Sau khi đầy 4 dấu ấn"));
+        assertThat(result.getLast()).isEqualTo(incoming.getLast());
+    }
+
+    @Test
     void aSummaryOutlivesItsDescriptionOnlyWhenTheTextChangedUnderTheSameSummary() {
         var before = text("vi-VN", "Mô tả cũ", "Tóm tắt");
 
@@ -57,6 +78,10 @@ class HeroSkillSummariesTest {
 
     private static Skill skill(String key, SkillTranslation... translations) {
         return new Skill(key, SkillKind.ACTIVE, null, 0, null, List.of(translations), List.of());
+    }
+
+    private static Skill variant(String key, SkillVariantKind kind, SkillTranslation text) {
+        return new Skill(key, SkillKind.ACTIVE, null, 0, null, List.of(text), List.of(), List.of(), kind);
     }
 
     private static SkillTranslation text(String locale, String description, String summary) {

@@ -30,9 +30,11 @@ Section PUT dùng payload phẳng, `expectedDraftVersion` và full section conte
 `expectedVersion`. `changeNote` tùy chọn. `sources` có thể bỏ qua và mặc định array rỗng.
 Profile: `{translations:[{locale,name,title?,summary?,lore?}],roles:["ASSASSIN"],positions?:["DRAGON"]}`.
 `positions` nhận `TOP`, `MID`, `JUNGLE`, `DRAGON`, `SUPPORT`; bỏ trống nghĩa là chưa có vị trí đi.
-Skills: `{skills:[{skillKey,kind,formKey?,displayOrder,iconAssetId?,stateIcons?,
-translations:[{locale,name,description,summary?}],effects:[]}]}`. `summary` là tóm tắt dễ hiểu của kỹ năng (mục
-"Tóm tắt kỹ năng — V073"). `stateIcons` là `[{assetId,label}]`, tối đa 10 mỗi
+Skills: `{skills:[{skillKey,kind,formKey?,displayOrder,iconAssetId?,stateIcons?,variantKind?,
+translations:[{locale,name,description,summary?,condition?}],effects:[]}]}`. `summary` là tóm tắt dễ hiểu của kỹ năng
+(mục "Tóm tắt kỹ năng — V073"). `variantKind` là `FORM`, `ENHANCED` hoặc `RECAST`, bỏ trống là chưa đặt; `condition`
+là điều kiện một dòng của biến thể, tối đa 200 ký tự (mục "Loại và điều kiện biến thể kỹ năng — V100"). Trang tướng
+công khai trả hai trường này trên mỗi kỹ năng theo bản dịch được chọn. `stateIcons` là `[{assetId,label}]`, tối đa 10 mỗi
 kỹ năng, asset semantic `HERO_SKILL_ICON`, nhãn 1–64 ký tự; nhãn không trùng (không phân biệt hoa thường), asset
 không trùng nhau và không trùng `iconAssetId`, sai trả 422 `HERO_INVALID_CONTENT`. Bỏ trống nghĩa là danh sách rỗng;
 đọc luôn trả mảng. Đọc Skills còn có `traits` và đọc Profile có `strengths`, `weaknesses`, `counterTips` theo locale

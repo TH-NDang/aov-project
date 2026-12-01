@@ -1,0 +1,51 @@
+/*
+ * How a variant comes about (`VariantKindTag`) and what unlocks it (`VariantCondition`). The kind's colour stays in
+ * words, marks and a faint fill; edges stay grey, as everywhere on the Wiki.
+ */
+.wiki-variant-kind,
+.wiki-variant-condition {
+  --wiki-variant: var(--aov-accent);
+}
+:is(.wiki-variant-kind, .wiki-variant-condition)[data-kind="FORM"] {
+  --wiki-variant: var(--wiki-variant-form);
+}
+:is(.wiki-variant-kind, .wiki-variant-condition)[data-kind="ENHANCED"] {
+  --wiki-variant: var(--wiki-variant-enhanced);
+}
+:is(.wiki-variant-kind, .wiki-variant-condition)[data-kind="RECAST"] {
+  --wiki-variant: var(--wiki-variant-recast);
+}
+.wiki-variant-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--wiki-variant) 14%, transparent);
+  color: var(--wiki-variant);
+  font: var(--wiki-type-meta);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.wiki-variant-condition {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--wiki-variant) 8%, var(--aov-bg));
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-body);
+}
+.wiki-variant-condition > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--wiki-variant);
+}
+.wiki-variant-condition b {
+  font-weight: 600;
+  color: var(--aov-text);
+}

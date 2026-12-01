@@ -16,6 +16,7 @@ import com.wikiaov.hero.internal.domain.HeroContent.Skill;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillKind;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillStateIcon;
 import com.wikiaov.hero.internal.domain.HeroContent.SkillTranslation;
+import com.wikiaov.hero.internal.domain.HeroContent.SkillVariantKind;
 import com.wikiaov.hero.internal.domain.HeroContent.Skills;
 import com.wikiaov.hero.internal.domain.HeroContent.Source;
 import com.wikiaov.hero.internal.domain.HeroContent.Trait;
@@ -89,13 +90,14 @@ class HeroSkillSnapshotsTest {
         var ids = List.of(id);
         when(sources.find(HeroSection.SKILLS, List.of(id))).thenReturn(Map.of());
         when(snapshots.findBySkillSetRevisionIdIn(ids, Sort.by("displayOrder"))).thenReturn(List.of(
-                new SkillSnapshotRow(id, hero, "passive", SkillKind.PASSIVE, null, 0, null),
-                new SkillSnapshotRow(id, hero, "skill-1", SkillKind.ACTIVE, null, 1, null)));
+                new SkillSnapshotRow(id, hero, "passive", SkillKind.PASSIVE, null, 0, null, null),
+                new SkillSnapshotRow(id, hero, "skill-1", SkillKind.ACTIVE, null, 1, null,
+                        SkillVariantKind.ENHANCED)));
         when(translations.findBySkillSetRevisionIdIn(ids, Sort.by("locale"))).thenReturn(List.of(
-                new SkillTranslationRow(id, "skill-1", "en-US", "Strike", "Active skill", null),
-                new SkillTranslationRow(id, "passive", "vi-VN", "Nội tại", "Passive skill", null),
+                new SkillTranslationRow(id, "skill-1", "en-US", "Strike", "Active skill", null, null),
+                new SkillTranslationRow(id, "passive", "vi-VN", "Nội tại", "Passive skill", null, null),
                 new SkillTranslationRow(id, "skill-1", "vi-VN", "Chiêu một", "Active skill",
-                        "Lướt tới và hất tung mục tiêu.")));
+                        "Lướt tới và hất tung mục tiêu.", "Sau khi nội tại đầy 4 dấu ấn")));
         when(effects.findBySkillSetRevisionIdIn(ids, Sort.by("effectOrder"))).thenReturn(List.of(
                 new SkillEffectRow(id, "skill-1", 0, "DAMAGE", Map.of("amount", 10)),
                 new SkillEffectRow(id, "passive", 0, "HEAL", Map.of("amount", 5))));
@@ -114,6 +116,9 @@ class HeroSkillSnapshotsTest {
                 .containsExactly("en-US", "vi-VN");
         assertThat(content.skills().getLast().translations()).extracting(SkillTranslation::summary)
                 .containsExactly(null, "Lướt tới và hất tung mục tiêu.");
+        assertThat(content.skills().getLast().translations()).extracting(SkillTranslation::condition)
+                .containsExactly(null, "Sau khi nội tại đầy 4 dấu ấn");
+        assertThat(content.skills()).extracting(Skill::variantKind).containsExactly(null, SkillVariantKind.ENHANCED);
         assertThat(content.skills().getFirst().effects()).extracting(Effect::effectType).containsExactly("HEAL");
         assertThat(content.skills().getLast().effects()).extracting(Effect::effectType).containsExactly("DAMAGE");
         assertThat(content.skills().getFirst().stateIcons()).isEmpty();
@@ -133,11 +138,11 @@ class HeroSkillSnapshotsTest {
         when(sources.find(HeroSection.SKILLS, ids)).thenReturn(Map.of(second, List.of(
                 new Source("Fixture", null, null, Verification.VERIFIED, null))));
         when(snapshots.findBySkillSetRevisionIdIn(ids, Sort.by("displayOrder"))).thenReturn(List.of(
-                new SkillSnapshotRow(first, hero, "same-key", SkillKind.ACTIVE, null, 0, null),
-                new SkillSnapshotRow(second, hero, "same-key", SkillKind.ACTIVE, null, 0, null)));
+                new SkillSnapshotRow(first, hero, "same-key", SkillKind.ACTIVE, null, 0, null, null),
+                new SkillSnapshotRow(second, hero, "same-key", SkillKind.ACTIVE, null, 0, null, null)));
         when(translations.findBySkillSetRevisionIdIn(ids, Sort.by("locale"))).thenReturn(List.of(
-                new SkillTranslationRow(first, "same-key", "vi-VN", "Trước", "Bản trước", "Tóm tắt trước"),
-                new SkillTranslationRow(second, "same-key", "vi-VN", "Sau", "Bản sau", null)));
+                new SkillTranslationRow(first, "same-key", "vi-VN", "Trước", "Bản trước", "Tóm tắt trước", null),
+                new SkillTranslationRow(second, "same-key", "vi-VN", "Sau", "Bản sau", null, null)));
         when(effects.findBySkillSetRevisionIdIn(ids, Sort.by("effectOrder"))).thenReturn(List.of(
                 new SkillEffectRow(second, "same-key", 0, "DAMAGE", Map.of())));
 
@@ -159,14 +164,14 @@ class HeroSkillSnapshotsTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void savesTheSummaryOfEachTranslationAndLeavesAMissingOneEmpty() {
+    void savesTheSummaryAndConditionOfEachTranslationAndLeavesMissingOnesEmpty() {
         var hero = UUID.randomUUID();
         when(revisions.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
         when(identities.findById(any())).thenReturn(Optional.empty());
-        var skill = new Skill("skill-1", SkillKind.ACTIVE, null, 0, null,
-                List.of(new SkillTranslation("vi-VN", "Chiêu một", "Mô tả", "Lướt tới và hất tung mục tiêu."),
-                        new SkillTranslation("en-US", "Strike", "Description")),
-                List.of());
+        var skill = new Skill("skill-1-2", SkillKind.ACTIVE, "Lần 2", 0, null,
+                List.of(new SkillTranslation("vi-VN", "Chiêu một", "Mô tả", "Lướt tới và hất tung mục tiêu.",
+                        " Trong 5 giây sau lần 1 "), new SkillTranslation("en-US", "Strike", "Description")),
+                List.of(), List.of(), SkillVariantKind.RECAST);
 
         store.create(hero, new Skills(List.of(skill), List.of()),
                 new Actor("issuer", "editor", ActorType.HUMAN, null, Set.of()), Instant.EPOCH);
@@ -174,8 +179,13 @@ class HeroSkillSnapshotsTest {
         var rows = ArgumentCaptor.forClass(List.class);
         verify(translations).saveAll(rows.capture());
         assertThat((List<SkillTranslationRow>) rows.getValue())
-                .extracting(SkillTranslationRow::getLocale, SkillTranslationRow::getSummary)
-                .containsExactly(tuple("vi-VN", "Lướt tới và hất tung mục tiêu."), tuple("en-US", null));
+                .extracting(SkillTranslationRow::getLocale, SkillTranslationRow::getSummary,
+                        SkillTranslationRow::getVariantCondition)
+                .containsExactly(tuple("vi-VN", "Lướt tới và hất tung mục tiêu.", "Trong 5 giây sau lần 1"),
+                        tuple("en-US", null, null));
+        var snapshot = ArgumentCaptor.forClass(SkillSnapshotRow.class);
+        verify(snapshots).saveAndFlush(snapshot.capture());
+        assertThat(snapshot.getValue().getVariantKind()).isEqualTo(SkillVariantKind.RECAST);
     }
 
     @Test

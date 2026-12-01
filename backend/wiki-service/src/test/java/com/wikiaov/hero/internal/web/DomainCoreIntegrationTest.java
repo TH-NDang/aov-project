@@ -1304,7 +1304,7 @@ class DomainCoreIntegrationTest {
         assertThat(names(skills)).containsExactly("skills", "traits");
         assertThat(names(skills.path("skills").get(0))).containsExactly("skillKey", "kind", "formKey",
                 "displayOrder", "iconAssetId", "effects", "stateIcons", "name", "description", "summary",
-                "actualLocale", "fallbackApplied");
+                "variantKind", "condition", "actualLocale", "fallbackApplied");
         assertThat(names(skills.path("traits").get(0))).containsExactly("code", "skillKeys", "detail",
                 "actualLocale", "fallbackApplied");
         assertThat(skills.path("traits").get(1).path("actualLocale").isNull()).isTrue();

@@ -12,52 +12,21 @@ import { HeroVersionChanges, HeroVersionUnchanged } from "./hero-version-notes"
 import { ChangeTag } from "../../../components/change-tag"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { changeSetKind } from "../../../lib/wiki-change-format"
-import {
-  localizedFormName,
-  localizedRankLabel,
-  localizedSkillCost,
-  localizedStateName,
-} from "../model/hero-skill-labels"
 import { statGrowthText, statText } from "../model/hero-stat-text"
 import { heroStatTerm } from "@aov/ui/lib/hero-stat-terms"
 import { HeroRatings } from "./hero-ratings"
 import { useHeroVideos, useVideoParam, VideoGallery } from "../../../components/videos/subject-videos"
-import { SkillIcon } from "../../../components/hero-skill-icon"
 import { useWikiReferences } from "../../../lib/use-wiki-references"
-import { heroStatRulesQuery, type HeroDetail, type PublicSkill } from "../../../lib/hero-api"
+import { heroStatRulesQuery, type HeroDetail } from "../../../lib/hero-api"
 import "./hero-handbook.css"
 import { HeroSkins } from "./hero-skins"
 import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
-import { SkillTraitTags } from "./skill-trait-tags"
-import { useHeroTraits } from "./use-hero-traits"
-import { SkillSettingsPanel } from "./skill-settings-panel"
-import { useSkillSettings } from "../../../lib/use-skill-settings"
-import {
-  columnRank,
-  cooldownReading,
-  rankCount,
-  rankKind,
-  reducedCooldown,
-  settledRank,
-  isSettled,
-} from "../../../lib/skill-settings"
 import { HeroSectionNav } from "./hero-section-nav"
+import { AbilityPanel } from "./ability-panel"
 import { HeroRelated } from "./hero-related"
-import { skillLabel } from "./skill-slot-label"
 import { WikiIcon } from "../../../components/wiki-icon"
-import { WikiTip } from "../../../components/wiki-tip"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
-import { SkillSummary, hasSkillSummary } from "./skill-summary"
-import { SkillFormSwitch, SkillStateToggle, SkillVariantDots } from "@aov/ui/components/skill-kit"
-import {
-  groupSkillKit,
-  isCooldownLabel,
-  skillCooldownRange,
-  skillCooldownRanks,
-  skillFormName,
-} from "@aov/ui/lib/skill-kit"
-import { skillSlot } from "@aov/ui/lib/skill-rank-values"
 
 const baseStats = [
   ["HP", "Máu", "HP", gameplayIcons.heart],
@@ -101,7 +70,6 @@ function useHandbook(hero: HeroDetail) {
   const [params, setParams] = useSearchParams()
   const skills = [...(hero.content.skills?.skills ?? [])].sort((a, b) => a.displayOrder - b.displayOrder)
   const active = skills.find((skill) => skill.skillKey === params.get("skill")) ?? skills[0]
-  const source = active?.effects?.find((effect) => effect.effectType === "SOURCE_SNAPSHOT")?.metadata
   const version = useHeroVersion(hero)
   const videos = useHeroVideos(hero.id, version.selected?.id)
   const videoParam = useVideoParam()
@@ -129,11 +97,12 @@ function useHandbook(hero: HeroDetail) {
       ),
     [hero.id, hero.revisionId, settings, locale],
   )
-  function rich(value: string) {
+  function rich(value: string, options: { marks?: boolean } = {}) {
     if (/^[\d\s+−.,/%-]+$/.test(value)) return value
     return (
       <EntityRichText
         text={value}
+        marks={options.marks}
         index={index}
         locale={locale}
         fallbackLocale={settings?.fallbackLocale}
@@ -142,14 +111,6 @@ function useHandbook(hero: HeroDetail) {
       />
     )
   }
-  const table = source?.levelTable
-  const columns = Array.isArray(table?.column_labels) ? table.column_labels : []
-  const tableLabel = columns.some((label) => /^(?:Lv\.?|Cấp)\s*\d+$/i.test(label))
-    ? text("Thông số theo cấp chiêu", "Stats by ability level")
-    : text("Thông số kỹ năng", "Ability stats")
-  const rows = Array.isArray(table?.rows)
-    ? table.rows.filter((row) => row?.label && Array.isArray(row.display_values) && row.display_values.length)
-    : []
   const profile = hero.content.profile
   // A stat the hero has no value of its own for shows the value every hero shares, whatever the patch.
   const statRules = useQuery(heroStatRulesQuery())
@@ -180,282 +141,17 @@ function useHandbook(hero: HeroDetail) {
     text,
     skills,
     active,
-    source,
     version,
     videos,
     videoParam,
     selectSkill,
     rich,
-    columns,
-    tableLabel,
-    rows,
     profile,
     facts,
   }
 }
 
-type Handbook = ReturnType<typeof useHandbook>
-
-/** A skill's one cooldown as its source lists it, for a skill without a cooldown at each rank. */
-function listedCooldown(skill: PublicSkill): number | null {
-  const value = skill.effects?.find((effect) => effect.effectType === "SOURCE_SNAPSHOT")?.metadata?.cooldown?.value
-  return value != null && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null
-}
-
-/**
- * What the kit gives the reader to set: the most ranks of its normal skills and of its ultimate, and whether one of
- * them has a cooldown. The passive takes no points and is left out.
- */
-function kitSettings(skills: readonly PublicSkill[]) {
-  let normalRanks = 0
-  let ultimateRanks = 0
-  let cooldown = false
-  for (const skill of skills) {
-    const kind = rankKind(skill.kind, skillSlot(skill))
-    if (!kind) continue
-    const labels = skill.effects?.find((effect) => effect.effectType === "SOURCE_SNAPSHOT")?.metadata?.levelTable
-      ?.column_labels
-    const ranks = rankCount(Array.isArray(labels) ? labels : [])
-    if (kind === "ultimate") ultimateRanks = Math.max(ultimateRanks, ranks)
-    else normalRanks = Math.max(normalRanks, ranks)
-    const one = listedCooldown(skill)
-    cooldown ||= (skillCooldownRanks(skill) ?? (one == null ? [] : [one])).some((value) => value > 0)
-  }
-  return { normalRanks, ultimateRanks, cooldown }
-}
-
-/** The ability picker and the chosen ability. */
-function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook }) {
-  const { locale, text, skills, active, source, version } = handbook
-  const { selectSkill, rich, columns, tableLabel, rows, profile } = handbook
-  // The forms of a slot share one entry in the kit and switch in place, as in the game.
-  const groups = groupSkillKit(skills)
-  const group = groups.find((entry) => entry.skills.some((skill) => skill.skillKey === active?.skillKey))
-  // A state only swaps the picture; it starts from the normal one whenever another skill is shown.
-  const [chosenState, setChosenState] = useState<{ skillKey: string; index: number | null }>({
-    skillKey: "",
-    index: null,
-  })
-  const state = chosenState.skillKey === active?.skillKey ? chosenState.index : null
-  const stateIcons = active?.stateIcons ?? []
-  const cooldownRange = active ? skillCooldownRange(active) : null
-  const traits = useHeroTraits(hero)
-  // The reader's ranks and cooldown reduction, one setting for the whole kit; with none set it reads as the game
-  // lists it.
-  const [settings, setSettings] = useSkillSettings()
-  const kit = kitSettings(skills)
-  const kind = active ? rankKind(active.kind, skillSlot(active)) : null
-  const cooldownRanks = active ? skillCooldownRanks(active) : null
-  const oneCooldown = active ? listedCooldown(active) : null
-  const hasCooldown = kind != null && (cooldownRanks ?? (oneCooldown == null ? [] : [oneCooldown])).some((v) => v > 0)
-  const chosenRank = settledRank(settings, rankCount(columns), kind)
-  const reduction = kind == null ? 0 : settings.reduction
-  const settledCooldown =
-    kind != null && hasCooldown && isSettled(settings)
-      ? cooldownReading(cooldownRanks, oneCooldown, settings, kind)
-      : null
-  // On a narrow screen the table scrolls sideways; the chosen rank's column is brought into it, the page stays put.
-  const rankTable = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const box = rankTable.current
-    const cell = box?.querySelector<HTMLElement>("thead [data-chosen]")
-    if (box && cell) box.scrollLeft = cell.offsetLeft - (box.clientWidth - cell.offsetWidth) / 2
-  }, [chosenRank, active?.skillKey])
-  const formName = (skill: PublicSkill) =>
-    localizedFormName(
-      skillFormName(skill, (n) => text(`Biến thể ${n}`, `Form ${n}`)),
-      locale,
-    )
-  if (!active)
-    return (
-      <p>
-        {text("Chưa có kỹ năng được công bố tại phiên bản này.", "No abilities have been published for this version.")}
-      </p>
-    )
-  return (
-    <>
-      <div className="wiki-skill-options" role="group" aria-labelledby="wiki-kit-title">
-        {groups.map((entry) => {
-          const chosen = entry.skills.some((skill) => skill.skillKey === active.skillKey)
-          const skill = chosen ? active : entry.skills[0]!
-          const changed = entry.skills.some((member) => version.changedSkills.has(member.skillKey))
-          const forms = entry.skills.length > 1 ? ` · ${entry.skills.length} ${text("dạng", "forms")}` : ""
-          return (
-            <button
-              type="button"
-              key={entry.key}
-              aria-label={`${skillLabel(skill, locale)} · ${skill.name || ""}${forms}${changed ? ` · ${text("có thay đổi", "changed")}` : ""}`}
-              aria-pressed={chosen}
-              onClick={() => selectSkill(skill.skillKey)}
-            >
-              <SkillIcon hero={hero} skill={skill} locale={locale} className="wiki-skill-option-icon" />
-              <span>
-                <small>{skillLabel(skill, locale)}</small>
-                <strong>{skill.name || text("Chưa rõ tên", "Unnamed ability")}</strong>
-                <SkillVariantDots count={entry.skills.length} active={entry.skills.indexOf(skill)} />
-              </span>
-              {changed && (
-                <WikiTip title={text("Đổi ở bản đang xem", "Changed in this version")}>
-                  <i className="wiki-skill-changed" aria-hidden="true" />
-                </WikiTip>
-              )}
-            </button>
-          )
-        })}
-      </div>
-      <SkillSettingsPanel {...kit} reading={kind} settings={settings} onChange={setSettings} />
-      <article className="wiki-skill-read" aria-label={active.name ?? skillLabel(active, locale)}>
-        <header className="wiki-edit-heading">
-          <div className="wiki-skill-title">
-            <span className="wiki-skill-title-icon">
-              <SkillIcon
-                hero={hero}
-                skill={active}
-                locale={locale}
-                stateAssetId={state === null ? null : stateIcons[state]?.assetId}
-              />
-            </span>
-            <div>
-              <span>
-                {skillLabel(active, locale)}
-                {group && group.skills.length > 1 && formName(active) ? ` · ${formName(active)}` : ""}
-              </span>
-              <h3>{active.name}</h3>
-            </div>
-          </div>
-          <FeedbackDialog
-            target={`${profile?.name ?? hero.code} · ${skillLabel(active, locale)} · ${active.name ?? ""}`}
-            identity={`${hero.code}/${active.skillKey}`}
-            revision={hero.revisionId}
-            fields={[
-              { label: text("Mô tả chiêu", "Ability description"), value: active.description ?? "" },
-              ...(hasSkillSummary(active.summary)
-                ? [{ label: text("Tóm tắt chiêu", "Ability summary"), value: active.summary }]
-                : []),
-              { label: text("Tên kỹ năng", "Ability name"), value: active.name ?? "" },
-              ...rows.map((row) => ({ label: row.label!, value: row.display_values!.join(" / ") })),
-            ]}
-          />
-        </header>
-        {group && group.skills.length > 1 && (
-          <SkillFormSwitch
-            label={text("Dạng của chiêu", "Ability form")}
-            value={active.skillKey}
-            onChange={selectSkill}
-            options={group.skills.map((skill) => ({
-              key: skill.skillKey,
-              label: formName(skill) || skill.name || skillLabel(skill, locale),
-              title: skill.name ?? undefined,
-              ariaLabel: `${formName(skill) || skillLabel(skill, locale)} · ${skill.name ?? ""}`,
-              icon: (
-                <span className="wiki-skill-form-icon">
-                  <SkillIcon hero={hero} skill={skill} locale={locale} />
-                </span>
-              ),
-            }))}
-          />
-        )}
-        <div className="wiki-skill-meta">
-          {/* The cooldown from the first to the last rank says more than the first rank alone. */}
-          {[
-            source?.tags,
-            settledCooldown
-              ? `${text("Hồi chiêu", "Cooldown")}: ${settledCooldown}`
-              : cooldownRange
-                ? `${text("Hồi chiêu", "Cooldown")}: ${cooldownRange}`
-                : source?.cooldown?.display && localizedSkillCost(source.cooldown.display, locale),
-            source?.energyCost?.display && localizedSkillCost(source.energyCost.display, locale),
-          ].map((value, i) => (typeof value === "string" && value.trim() ? <span key={i}>{rich(value)}</span> : null))}
-        </div>
-        <SkillTraitTags heroId={hero.id} skill={active} kit={skills} traits={traits} />
-        <SkillStateToggle
-          states={stateIcons.map((icon) => localizedStateName(icon.label, locale))}
-          value={state}
-          onChange={(index) => setChosenState({ skillKey: active.skillKey, index })}
-          normalLabel={text("Thường", "Normal")}
-          label={text("Trạng thái của chiêu", "Ability state")}
-          unnamed={text("Chưa đặt tên", "Unnamed")}
-        />
-        <SkillSummary
-          key={`summary-${active.skillKey}`}
-          summary={active.summary}
-          locale={locale}
-          render={rich}
-          labelDescription={!!active.description}
-        />
-        {active.description ? (
-          <div className="wiki-skill-prose" key={active.skillKey}>
-            {rich(active.description)}
-          </div>
-        ) : (
-          <p>{text("Chưa có mô tả được công bố.", "No description has been published.")}</p>
-        )}
-        {columns.length > 0 && rows.length > 0 && (
-          <div className="wiki-rank-scroll" tabIndex={0} role="region" aria-label={tableLabel} ref={rankTable}>
-            {/* The title sits outside the table so it stays in view while a narrow screen scrolls the ranks. */}
-            <p className="wiki-rank-title" aria-hidden="true">
-              {tableLabel}
-            </p>
-            <table>
-              <caption className="sr-only">{tableLabel}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{text("Thông số", "Stat")}</th>
-                  {columns.map((label, i) => (
-                    <th
-                      scope="col"
-                      key={i}
-                      data-chosen={(chosenRank != null && columnRank(label) === chosenRank) || undefined}
-                    >
-                      {String(label).replace(/^(?:Lv\.?|Cấp)\s*(\d+)$/i, text("Cấp $1", "Lv $1"))}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, i) => (
-                  <tr key={i}>
-                    <th scope="row">{rich(localizedRankLabel(row.label!, locale))}</th>
-                    {columns.map((label, j) => {
-                      const cell = row.display_values?.[j]
-                      const chosen = (chosenRank != null && columnRank(label) === chosenRank) || undefined
-                      // Only the cooldown row reads the reduction; the game writes it as seconds with or without "s".
-                      const reduced =
-                        reduction > 0 && cell != null && isCooldownLabel(row.label)
-                          ? /^(\d+(?:[.,]\d+)?)\s*(s|giây)?$/i.exec(String(cell).trim())
-                          : null
-                      return (
-                        <td key={j} data-chosen={chosen}>
-                          {cell == null
-                            ? "—"
-                            : reduced
-                              ? `${reducedCooldown(Number(reduced[1]!.replace(",", ".")), reduction)}${reduced[2] ? "s" : ""}`
-                              : rich(String(cell))}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </article>
-      {/* The other abilities stay in the page like closed tabs, so a reader of the markup finds the whole kit and not
-          only the ability on screen. */}
-      <div hidden>
-        {skills
-          .filter((skill) => skill.skillKey !== active.skillKey && skill.description)
-          .map((skill) => (
-            <section key={skill.skillKey}>
-              <h3>{skill.name || skillLabel(skill, locale)}</h3>
-              <div>{rich(skill.description ?? "")}</div>
-            </section>
-          ))}
-      </div>
-    </>
-  )
-}
+export type Handbook = ReturnType<typeof useHandbook>
 
 /** Who the hero is. */
 function OverviewPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook }) {
