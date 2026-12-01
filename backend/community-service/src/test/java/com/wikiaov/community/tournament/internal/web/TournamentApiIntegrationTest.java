@@ -242,7 +242,7 @@ class TournamentApiIntegrationTest {
                         "first blood"),
                         new TimelineEvent("slayer-1", 640, TimelineKind.OBJECTIVE, null, null, null, Side.RED,
                                 ObjectiveKind.DARK_SLAYER, new Seat(Side.RED, Lane.JUNGLE), null, null)),
-                List.of(new Fight("fight-1", 620, 648, Side.RED, "hang-caesar", 1, 3, true, "R5rCsGqDJIg",
+                List.of(new Fight("fight-1", 620, 648, Side.RED, "hang-caesar", 1, 3, 4, 7, true, "R5rCsGqDJIg",
                         "Red turn the slayer fight")));
         var base = fixture.game();
         var withTimeline = new Game(base.seriesId(), base.number(), base.region(), base.locale(), null, null, null,
@@ -255,6 +255,7 @@ class TournamentApiIntegrationTest {
                 .andExpect(jsonPath("$.content.timeline.events[0].assists[0].lane").value("MID"))
                 .andExpect(jsonPath("$.content.timeline.events[1].objective").value("DARK_SLAYER"))
                 .andExpect(jsonPath("$.content.timeline.fights[0].place").value("hang-caesar"))
+                .andExpect(jsonPath("$.content.timeline.fights[0].redScore").value(7))
                 .andExpect(jsonPath("$.content.timeline.fights[0].highlight").value(true))
                 .andExpect(jsonPath("$.content.timeline.fights[0].videoId").value("R5rCsGqDJIg"));
 

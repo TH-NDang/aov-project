@@ -71,6 +71,8 @@ const RULES: Record<string, string> = {
   "toSeconds.range": "lúc kết thúc phải sau lúc bắt đầu, trong ván và không quá 10 phút",
   place: "vùng không có trên bản đồ",
   "kills.range": "số mạng phải từ 0 đến 30",
+  "score.range": "tỉ số trên màn hình phải từ 0 đến 200",
+  "kills.score": "số mạng nhiều hơn tỉ số lúc kết thúc",
   videoId: "link Short không hợp lệ",
   "victim.sameSide": "người hạ gục và người bị hạ cùng đội",
   "assists.maximum": "nhiều nhất bốn người hỗ trợ",

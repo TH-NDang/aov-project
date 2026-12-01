@@ -378,8 +378,12 @@ export type Fight = {
   toSeconds: number
   favoured?: Side | null
   place?: string | null
+  /** Lives each team took in the fight; null when nobody counted. */
   blueKills?: number | null
   redKills?: number | null
+  /** Team kills on the broadcast's scoreboard when the fight ended. */
+  blueScore?: number | null
+  redScore?: number | null
   highlight: boolean
   videoId?: string | null
   note?: string | null

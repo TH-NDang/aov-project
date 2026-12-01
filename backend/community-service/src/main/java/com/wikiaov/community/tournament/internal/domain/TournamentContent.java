@@ -707,8 +707,9 @@ public final class TournamentContent {
     /**
      * A teamfight on the game clock, from its first blow to when the teams part. {@code favoured} is the team that came
      * out ahead and null when neither did; {@code place} is the code of a battlefield map area or lane; the kill counts
-     * are what the broadcast showed and stay null when nobody counted; {@code videoId} names the organizer's short of
-     * it on YouTube.
+     * are the lives each team took in it and stay null when nobody counted; the scores are the team kills the
+     * broadcast's scoreboard showed when it ended, from which the next fight's counts start; {@code videoId} names the
+     * organizer's short of it on YouTube.
      */
     public record Fight(
             String id,
@@ -718,6 +719,8 @@ public final class TournamentContent {
             String place,
             Integer blueKills,
             Integer redKills,
+            Integer blueScore,
+            Integer redScore,
             boolean highlight,
             String videoId,
             String note
