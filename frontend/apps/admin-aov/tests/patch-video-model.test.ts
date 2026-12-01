@@ -192,3 +192,28 @@ test("a short is told by its length, and the window stops at the previous releas
   assert.equal(classifyPatchVideo(preview, release, heroes)?.purpose, "PATCH_PREVIEW")
   assert.equal(classifyPatchVideo(preview, release, heroes, null, previous), null)
 })
+
+test("given the patch's changed heroes, videos about other heroes are left out", () => {
+  // A hotfix that only fixed Yan: the channel meanwhile covers Dirak on the test server and reviews the last big patch.
+  const videos = [
+    video("PHIÊN BẢN MỚI: Dirak Buff Gấp, Vì Flop Quá!", "2026-11-18T03:00:00Z"),
+    video("PHIÊN BẢN MỚI: Yan Sửa Lỗi Lướt", "2026-11-18T05:00:00Z"),
+    video("Liên Quân 10 Chỉnh Sửa Tướng, Review Phiên Bản Mới: Dirak, Kil'Groth Thực Tế", "2026-11-19T03:00:00Z"),
+    video("Review Phiên Bản Mới Thực Tế Không Chém Gió", "2026-11-20T03:00:00Z"),
+  ]
+  const pick = (changed?: ReadonlySet<string> | null) =>
+    suggestPatchVideos(videos, release, heroes, null, null, changed).map((guess) => guess.video.id)
+  assert.equal(pick().length, 4)
+  assert.deepEqual(pick(new Set(["yan"])), [videos[1].id, videos[3].id])
+  assert.deepEqual(pick(new Set()), [videos[3].id])
+})
+
+test("a hero with forms counts as changed when one of its forms changed", () => {
+  const forms = [
+    { id: "flowborn", names: ["Flowborn"] },
+    { id: "flowborn-mid", names: ["Flowborn Pháp sư"] },
+  ]
+  const ap = video("Timu Nerf Phế Luôn! Flowborn AP Bị Nerf Chí Mạng", "2026-11-18T03:00:00Z")
+  assert.equal(suggestPatchVideos([ap], release, forms, null, null, new Set(["flowborn-mid"])).length, 1)
+  assert.equal(suggestPatchVideos([ap], release, forms, null, null, new Set(["yan"])).length, 0)
+})
