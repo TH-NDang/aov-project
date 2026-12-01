@@ -70,6 +70,24 @@ class WikiCatalogTest {
     }
 
     @Test
+    void aHeroProfileJoinsTheClassesAndLanesOfAHeroWithTheTraitsOfItsKitAndIsKept() {
+        var profiles = catalog.heroProfiles("VN");
+
+        assertThat(profiles).singleElement().satisfies(profile -> {
+            assertThat(profile.id()).isEqualTo(HERO);
+            assertThat(profile.roles()).containsExactly("MARKSMAN");
+            assertThat(profile.positions()).containsExactly("DRAGON");
+            assertThat(profile.traits()).containsExactly("DASH");
+        });
+        // Profiles are those of today, whatever patch a game was played in.
+        assertThat(requested).filteredOn(value -> value.contains("/heroes?")).isNotEmpty()
+                .allMatch(value -> value.contains("playable=true") && !value.contains("patchVariantId"));
+        int size = requested.size();
+        catalog.heroProfiles("VN");
+        assertThat(requested).hasSize(size);
+    }
+
+    @Test
     void undatedObservationDoesNotInventPatchAndKnownScopeCanOptIntoUndatedEntries() {
         var result = catalog.read("VN", "vi-VN", null, null, false);
         assertThat(result.resolvedContext().unknown()).isTrue();
@@ -215,7 +233,12 @@ class WikiCatalogTest {
         if (path.endsWith("heroes")) {
             return "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + HERO
                     + "\",\"code\":\"hero\",\"name\":\"Hero\",\"revisionId\":\"" + REVISION
-                    + "\"}],\"page\":0,\"size\":100,\"totalElements\":1}}";
+                    + "\",\"roles\":[\"MARKSMAN\"],\"positions\":[\"DRAGON\"]}],\"page\":0,\"size\":100,"
+                    + "\"totalElements\":1}}";
+        }
+        if (path.endsWith("hero-traits")) {
+            return "{\"region\":\"VN\",\"traits\":[{\"code\":\"DASH\",\"heroes\":[{\"id\":\"" + HERO
+                    + "\",\"code\":\"hero\"}]},{\"code\":\"STEALTH\",\"heroes\":[]}]}";
         }
         if (path.endsWith("item-categories")) {
             return categories();

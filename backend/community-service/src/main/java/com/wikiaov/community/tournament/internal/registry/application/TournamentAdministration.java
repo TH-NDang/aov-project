@@ -21,6 +21,7 @@ import com.wikiaov.community.tournament.internal.directory.application.PlayerFil
 import com.wikiaov.community.tournament.internal.directory.application.TournamentFilter;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Game;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Player;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Series;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Team;
@@ -29,9 +30,12 @@ import com.wikiaov.community.tournament.internal.games.application.GamePatchScop
 import com.wikiaov.community.tournament.internal.games.application.GamePatchScopes.PatchScope;
 import com.wikiaov.community.tournament.internal.games.application.GamePatchScopes.Source;
 import com.wikiaov.community.tournament.internal.games.application.GameRecords;
+import com.wikiaov.community.tournament.internal.suggestions.application.BuildSuggestions;
+import com.wikiaov.community.tournament.internal.suggestions.domain.BuildSuggestion;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -51,13 +55,14 @@ public class TournamentAdministration {
     private final WikiCatalog catalog;
     private final CompetitionDirectory directory;
     private final GamePatchScopes patchScopes;
+    private final BuildSuggestions suggestions;
     private final TransactionTemplate reads;
     private final TransactionTemplate writes;
 
     public TournamentAdministration(TeamRegistry teams, PlayerRegistry players, PlayerMerge merges,
             TournamentRegistry tournaments,
             SeriesRegistry series, GameRecords games, WikiCatalog catalog, CompetitionDirectory directory,
-            GamePatchScopes patchScopes, PlatformTransactionManager transactions) {
+            GamePatchScopes patchScopes, BuildSuggestions suggestions, PlatformTransactionManager transactions) {
         this.teams = teams;
         this.players = players;
         this.merges = merges;
@@ -67,6 +72,7 @@ public class TournamentAdministration {
         this.catalog = catalog;
         this.directory = directory;
         this.patchScopes = patchScopes;
+        this.suggestions = suggestions;
         this.reads = new TransactionTemplate(transactions);
         this.reads.setReadOnly(true);
         this.writes = new TransactionTemplate(transactions);
@@ -269,6 +275,14 @@ public class TournamentAdministration {
     @Transactional(readOnly = true)
     public BuildRoles buildRoles(UUID heroId) {
         return new BuildRoles(games.buildRoles(heroId));
+    }
+
+    /** Holds no transaction: the catalog is read from the wiki first, and the games are read after it. */
+    @PreAuthorize("hasAuthority('tournament:read')")
+    public BuildSuggestion buildSuggestions(UUID heroId, @Nullable Lane lane, @Nullable UUID gameId, String region,
+            String locale, @Nullable UUID seasonId, @Nullable UUID patchVariantId, boolean includeUnscoped) {
+        return suggestions.forRecording(heroId, lane, gameId, region, locale, seasonId, patchVariantId,
+                includeUnscoped);
     }
 
     @PreAuthorize("hasAuthority('tournament:write')")

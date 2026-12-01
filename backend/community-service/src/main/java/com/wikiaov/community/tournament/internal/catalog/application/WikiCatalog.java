@@ -4,6 +4,7 @@ import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource;
+import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.HeroProfile;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.Patch;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.ReferenceScope;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.Season;
@@ -33,6 +34,7 @@ public class WikiCatalog {
     private static final int MAX_REFERENCE_PAGES = 100;
     private static final int MAX_CACHED_CATALOGS = 128;
     private static final long CACHE_SECONDS = 60;
+    private static final long PROFILE_SECONDS = 600;
 
     private record Key(
             String region,
@@ -59,8 +61,15 @@ public class WikiCatalog {
     ) {
     }
 
+    private record CachedProfiles(
+            List<HeroProfile> profiles,
+            Instant expiresAt
+    ) {
+    }
+
     private final WikiCatalogSource source;
     private final Map<Key, Cached> cache = new ConcurrentHashMap<>();
+    private final Map<String, CachedProfiles> profiles = new ConcurrentHashMap<>();
 
     public WikiCatalog(WikiCatalogSource source) {
         this.source = source;
@@ -101,6 +110,30 @@ public class WikiCatalog {
         } catch (WikiCatalogSource.Unavailable unavailable) {
             throw new ApiException(TournamentErrorCode.TOURNAMENT_WIKI_UNAVAILABLE,
                     "The published wiki catalog is unavailable. Retry before publishing.", unavailable);
+        }
+    }
+
+    /**
+     * The playable heroes of a market with their classes, lanes and kit traits, as the wiki publishes them today. They
+     * change with an edit of the wiki, not with a game, so they are kept for ten minutes. A wiki that cannot be reached
+     * answers none, and is asked again after a minute.
+     */
+    public List<HeroProfile> heroProfiles(String region) {
+        if (region == null || !region.matches("[A-Z]{2,16}")) {
+            throw TournamentErrors.invalid("Choose a valid region.");
+        }
+        var cached = profiles.get(region);
+        if (cached != null && cached.expiresAt().isAfter(Instant.now())) {
+            return cached.profiles();
+        }
+
+        try {
+            var read = source.heroProfiles(region, CatalogLocales.DEFAULT);
+            profiles.put(region, new CachedProfiles(read, Instant.now().plusSeconds(PROFILE_SECONDS)));
+            return read;
+        } catch (WikiCatalogSource.Unavailable unavailable) {
+            profiles.put(region, new CachedProfiles(List.of(), Instant.now().plusSeconds(CACHE_SECONDS)));
+            return List.of();
         }
     }
 
