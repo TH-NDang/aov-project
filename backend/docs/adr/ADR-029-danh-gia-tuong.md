@@ -84,12 +84,13 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 
 ### Bước 2 — Đặc điểm có hay không
 
-- **Danh sách cố định 36 đặc điểm** (từ V101), mã ổn định, nhóm theo bảy mục:
+- **Danh sách cố định 40 đặc điểm** (từ V102), mã ổn định, nhóm theo bảy mục:
   - Sát thương: `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `BURST`, `SUSTAINED_DAMAGE`,
     `SELF_BUFF`.
-  - Di chuyển: `DASH`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`.
-  - Sống sót: `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `LIFESTEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `REVIVE`.
-  - Khống chế: `HARD_CC`, `SUPPRESS`, `DISPLACE`, `SILENCE`.
+  - Di chuyển: `DASH`, `LEAP`, `CHARGE`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`.
+  - Sống sót: `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `LIFESTEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `INVULNERABLE`,
+    `REVIVE`.
+  - Khống chế: `HARD_CC`, `SUPPRESS`, `DISPLACE`, `PULL`, `SILENCE`.
   - Đồng đội: `ALLY_HEAL`, `ALLY_SHIELD`, `ALLY_BUFF`, `VISION`.
   - Nhịp chiêu: `NO_MANA`, `FAST_ULTIMATE`, `COOLDOWN_RESET`.
   - Lối chơi: `POKE`, `HIT_AND_RUN`, `ENGAGE`, `KITE`, `SUMMON`, `FORM_SHIFT`.
@@ -109,7 +110,8 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
     tính. Dòng chi tiết "Tên chiêu (hồi chiêu N giây)".
   - `COOLDOWN_RESET` "Làm mới chiêu khi hạ gục": một câu vừa nói hạ gục, tiêu diệt hay hỗ trợ hạ, vừa nói làm mới, đặt
     lại hay hoàn lại hồi chiêu.
-  - `ENGAGE` "Mở giao tranh": kỹ năng chủ động có lướt và khống chế cứng hoặc đẩy, kéo lên nhiều kẻ địch.
+  - `ENGAGE` "Mở giao tranh": kỹ năng chủ động có lướt, nhảy hay lao và khống chế cứng hoặc đẩy, kéo lên nhiều kẻ
+    địch.
   - `SUMMON` "Triệu hồi" và `FORM_SHIFT` "Đổi dạng" gợi ý từ chữ của mô tả (triệu hồi lính, thú, bản sao; biến hình,
     chuyển dạng).
   - `BURST`, `SUSTAINED_DAMAGE`, `POKE`, `HIT_AND_RUN`, `KITE` là nhận định từ cách chơi, mô tả hiếm khi nói thẳng:
@@ -124,6 +126,20 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   - `SELF_BUFF`: tự tăng sát thương của mình trong một lúc, như chiêu cuối của Amily tăng công vật lý cho chiêu 1 và 2.
     Khác `SUSTAINED_DAMAGE`, vốn là nhận định về giao tranh dài. Admin gợi ý khi câu có "cường hóa bản thân" hay bản
     thân được tăng công vật lý, công phép, sát thương, trừ câu nói về đồng minh hay sát thương lên lính, quái, trụ.
+- **Lướt, nhảy, lao; vô địch; kéo** (thêm ngày 01/12/2026, V102, chủ dự án chọn khi duyệt Aoi đến Ata: "lướt là lướt,
+  nhảy là nhảy, lao là lao", khác nhau ở chỗ có qua tường hay không):
+  - `DASH` "Lướt": chạy nhanh trên mặt đất theo hướng chọn (chiêu 2 Airi, Allain, Astrid). `LEAP` "Nhảy": bật lên và
+    rơi xuống điểm chọn (chiêu 1 Ata, chiêu cuối Arduin). `CHARGE` "Lao": lao tới một mục tiêu hay điểm vừa móc (chiêu
+    cuối Allain, Arum; chiêu 2 Aoi, Ata). Cú đá hay đòn đánh thường "đột kích" không tính là di chuyển. Qua tường vẫn là
+    `WALL_CROSS`, ghi riêng từng chiêu từ hiểu biết của chủ dự án. Admin gợi ý theo chữ của từng câu: "nhảy", "bổ nhào"
+    là nhảy; "lao", "xông", "húc", "áp sát" là lao; "lướt", "phóng", "dịch chuyển" là lướt, trừ khi đích đến là kẻ địch
+    thì thành lao; câu về đòn đánh thường kế tiếp không tính; chỉ có nhãn game "Dịch chuyển" thì gợi ý lướt.
+  - `INVULNERABLE` "Vô địch": không nhận sát thương trong một lúc (chiêu cuối Astrid, Cresht; chiêu 1 Azzen'Ka), giữ đúng
+    chữ của game. Khác `DAMAGE_REDUCTION` (chỉ giảm một phần) và `REVIVE` (sống lại hay không thể chết); trước V102 vô
+    địch bị gợi ý nhầm thành `REVIVE`.
+  - `PULL` "Kéo" tách khỏi `DISPLACE`; mã `DISPLACE` giữ nguyên để khỏi đổi dữ liệu đã xuất bản và từ đây chỉ còn nghĩa
+    "Đẩy lùi". Dòng đã xuất bản không sửa được, nên nhãn kéo và vô địch đang có được chuyển sang mã mới bằng bản sửa
+    mới trong Admin.
 - **Mỗi đặc điểm có một dòng chi tiết** theo locale (không bắt buộc, tối đa 300 ký tự), ví dụ "Tài hoa (miễn khống
   3 giây)", "Hào hoa (choáng 0.75 giây)", và danh sách khóa kỹ năng làm căn cứ (có thể rỗng).
 - **Lưu trong phần kỹ năng của bản nháp tướng** (V072), vì đặc điểm dẫn tới khóa kỹ năng và đổi cùng bộ kỹ năng:
@@ -137,7 +153,7 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   điểm đang có, bỏ khóa kỹ năng không còn trong bộ kỹ năng; nội dung `traits` gửi kèm bị bỏ qua. Đổi đặc điểm tạo phiên
   bản kỹ năng mới (sao chép khi ghi), không đổi thì không tạo. Một tướng chứa các dạng (ADR-024) chỉ lưu đặc điểm ở
   từng dạng, như kỹ năng.
-- **Admin:** trang tướng là một trang cuộn; ngay sau phần Kỹ năng là khối **Đặc điểm**: 36 ô tick theo bảy nhóm.
+- **Admin:** trang tướng là một trang cuộn; ngay sau phần Kỹ năng là khối **Đặc điểm**: 40 ô tick theo bảy nhóm.
   Máy gợi
   ý từ mô tả và nhãn kỹ năng tiếng Việt của bản đang xem, hiện câu làm căn cứ; tick một gợi ý thì điền sẵn kỹ năng, và
   với khống chế, lướt thì điền cả dòng chi tiết (loại, thời gian, diện rộng; hồi chiêu), chỉ khi đang sửa tiếng Việt.

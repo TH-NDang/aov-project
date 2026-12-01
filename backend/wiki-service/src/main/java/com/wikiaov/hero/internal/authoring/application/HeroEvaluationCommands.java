@@ -21,7 +21,7 @@ public final class HeroEvaluationCommands {
     @Schema(name = "com.wikiaov.hero.internal.web.request.HeroEvaluationRequests.TraitsRequest")
     public record UpdateTraitsCommand(
             @NotNull @Positive Long expectedDraftVersion,
-            @NotNull @Size(max = 32) List<@NotNull @Valid Trait> traits,
+            @NotNull @Size(max = 40) List<@NotNull @Valid Trait> traits,
             @Size(max = 4000) String changeNote
     ) {
     }
