@@ -53,7 +53,7 @@ test("traits are suggested from the Vietnamese skill text and tags, with the ski
   const dash = suggestions.find((suggestion) => suggestion.code === "DASH")!
   assert.deepEqual(dash.skillKeys, ["skill-1"])
   assert.equal(dash.detail, "Xung phong (hồi chiêu 6 giây)")
-  assert.match(dash.evidence!.text, /Dịch chuyển/, "A tag the game put on the skill is the evidence")
+  assert.match(dash.evidence!.text, /Lướt tới/, "The sentence that names the kind of movement is the evidence")
   const control = suggestions.find((suggestion) => suggestion.code === "HARD_CC")!
   assert.deepEqual(control.skillKeys, ["skill-2"], "“cường hóa đánh” is not a petrify and an immunity is no stun")
   assert.equal(control.detail, "Địa chấn (choáng 1 giây, diện rộng)")
@@ -188,6 +188,38 @@ test("a heal won by hitting is lifesteal, a heal that needs no hit is a self hea
     [],
     "What allies get is neither",
   )
+})
+
+test("a dash, a leap and a charge are told apart, and a lunge with a basic attack moves no hero", () => {
+  const moves = (description: string, tags: string[] = []) =>
+    suggestTraits([skill("skill-1-1", "ACTIVE", "Chiêu", description, { tags })])
+      .map((suggestion) => suggestion.code)
+      .filter((code) => ["DASH", "LEAP", "CHARGE"].includes(code))
+
+  assert.deepEqual(moves("Airi múa kiếm lướt theo hướng chỉ định."), ["DASH"])
+  assert.deepEqual(moves("Ata nhảy xổ đến điểm đã chọn gây 150 sát thương vật lý."), ["LEAP"])
+  assert.deepEqual(moves("Sau 1.5 giây hắn phóng xuống vị trí kẻ địch và gây 300 sát thương chuẩn."), ["CHARGE"])
+  assert.deepEqual(moves("Arum lướt đến áp chế tướng địch trong 2.5 giây."), ["CHARGE"], "Landing on an enemy")
+  assert.deepEqual(moves("Nếu đánh trúng địa hình, Ata sẽ đột kích đến vị trí đó."), ["CHARGE"], "A hooked point")
+  assert.deepEqual(moves("Đòn đánh thường kế tiếp đột kích tới mục tiêu và gây thêm 230 sát thương vật lý."), [])
+  assert.deepEqual(
+    moves("Gây 200 sát thương vật lý.", ["Dịch chuyển"]),
+    ["DASH"],
+    "The game's tag alone reads as a dash",
+  )
+})
+
+test("invulnerable is taking no damage, not a revive, and a pull is a trait apart from a knock back", () => {
+  const codes = (description: string) =>
+    suggestTraits([skill("skill-3-1", "ACTIVE", "Chiêu", description)]).map((suggestion) => suggestion.code)
+
+  const astrid = codes("Astrid tập trung sức mạnh 1 giây được vô địch rồi gây 200 sát thương chuẩn.")
+  assert.ok(astrid.includes("INVULNERABLE") && !astrid.includes("REVIVE"))
+  assert.ok(codes("Khi sắp bị hạ gục, tướng hồi sinh tại chỗ với 30% máu.").includes("REVIVE"))
+  const pull = codes("Kéo kẻ địch về phía bản thân rồi gây 100 sát thương phép.")
+  assert.ok(pull.includes("PULL") && !pull.includes("DISPLACE"))
+  const push = codes("Đẩy lùi kẻ địch trong phạm vi và gây 100 sát thương phép.")
+  assert.ok(push.includes("DISPLACE") && !push.includes("PULL"))
 })
 
 test("saved traits keep the fixed order, skills that still exist and written details only", () => {
