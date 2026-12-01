@@ -158,6 +158,9 @@ function inWindow(at: number, releaseAt: number, nextReleaseAt?: number | null, 
  * The guesses for one patch across a channel's videos, oldest first. Before the release, the channel already plays each
  * changed hero on the test server; such a video is read as that hero's change when the patch's own summaries, previews
  * or reviews name the hero, so a hero video is not tied to a patch that leaves the hero alone.
+ *
+ * Given the heroes the patch changes, a guess must also fit them: the channel films the next patch's test server while
+ * this one is live, so dates alone tied hero videos to hotfixes that only fixed one other hero.
  */
 export function suggestPatchVideos(
   videos: ChannelVideo[],
@@ -165,6 +168,7 @@ export function suggestPatchVideos(
   heroes: HeroName[],
   nextReleaseAt?: number | null,
   previousReleaseAt?: number | null,
+  changedHeroIds?: ReadonlySet<string> | null,
 ): PatchVideoGuess[] {
   const guesses = videos.map((video) => classifyPatchVideo(video, releaseAt, heroes, nextReleaseAt, previousReleaseAt))
   const listed = new Set(
@@ -184,7 +188,27 @@ export function suggestPatchVideos(
         : null
     })
     .filter((guess): guess is PatchVideoGuess => !!guess)
+    .filter((guess) => !changedHeroIds || fitsChanges(guess, heroes, changedHeroIds))
     .sort((a, b) => Date.parse(a.video.publishedAt) - Date.parse(b.video.publishedAt))
+}
+
+/**
+ * Whether a guess is about the heroes a patch changes. A hero's video needs that hero among them; a summary, preview or
+ * review that names heroes needs one of them. A title naming no hero says nothing either way and stays.
+ */
+function fitsChanges(guess: PatchVideoGuess, heroes: HeroName[], changed: ReadonlySet<string>) {
+  if (guess.heroId) return changedAsForm(guess.heroId, heroes, changed)
+  const named = heroesIn(fold(guess.video.title), heroes)
+  return !named.length || named.some((hero) => changedAsForm(hero.id, heroes, changed))
+}
+
+/** A hero with forms of its own (Flowborn and its mage form, flowborn-mid) counts as changed when one of its forms is. */
+function changedAsForm(heroId: string, heroes: HeroName[], changed: ReadonlySet<string>) {
+  if (changed.has(heroId)) return true
+  const base = heroes.find((hero) => hero.id === heroId)?.names[0]
+  if (!base) return false
+  const prefix = `${fold(base)} `
+  return heroes.some((hero) => changed.has(hero.id) && hero.names.some((name) => fold(name).startsWith(prefix)))
 }
 
 /** When a market's release starts: its exact moment, or the start of its day on the market's clock. */

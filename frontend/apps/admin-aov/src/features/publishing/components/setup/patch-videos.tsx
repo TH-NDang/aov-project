@@ -6,15 +6,17 @@ import { Button } from "@aov/ui/components/button"
 import { Checkbox } from "@aov/ui/components/checkbox"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { videoThumbnail } from "@aov/ui/lib/video-playback"
-import { communityRequest } from "@/app/auth/session"
+import { backendRequest, communityRequest } from "@/app/auth/session"
 import { useSession } from "@/app/auth/auth-gate"
 import { errorMessage } from "@/lib/api/errors"
+import { publishingKeys } from "@/lib/api/publishing-api"
 import { videoApi, videoKeys } from "../../../videos/video-api"
 import { VideoFormDialog } from "../../../videos/video-form-dialog"
 import { VideoRow } from "../../../videos/video-row"
 import { useVideoActions, useVideoSubjects } from "../../../videos/use-video-actions"
 import { PURPOSE_LABELS, type AdminVideo, type VideoSubject } from "../../../videos/video-model"
 import type { PublicationOverview, Variant } from "../../api/publication-overview"
+import type { RecordedChangeSet } from "../patch-changes/patch-change-lines"
 import {
   releaseInstant,
   SUGGESTION_WINDOW,
@@ -46,6 +48,17 @@ export function PatchVideos({ variant, data }: { variant: Variant; data: Publica
   const list = useQuery({ queryKey: videoKeys.list(filter), queryFn: ({ signal }) => videoApi.list(filter, signal) })
   const directory = useVideoSubjects()
   const actions = useVideoActions()
+  // Suggestions keep to the heroes this patch changes, so they wait for the patch's hero changes.
+  const changes = useQuery({
+    queryKey: publishingKeys.patchChanges(variant.id, "vi-VN"),
+    queryFn: ({ signal }) =>
+      backendRequest<RecordedChangeSet[]>(`/admin/patch-variants/${variant.id}/hero-changes?locale=vi-VN`, { signal }),
+    staleTime: 60000,
+  })
+  const changedHeroIds = useMemo(
+    () => (changes.data ? new Set(changes.data.map((change) => change.heroId)) : null),
+    [changes.data],
+  )
   const [form, setForm] = useState<{ video: AdminVideo | null; subject: VideoSubject } | null>(null)
 
   const vietnam = data.markets.find((market) => market.code === "VN")
@@ -163,6 +176,8 @@ export function PatchVideos({ variant, data }: { variant: Variant; data: Publica
           previousReleaseAt={previousReleaseAt}
           attached={new Set(videos.map((video) => video.providerVideoId).filter(Boolean) as string[])}
           heroes={(directory.data ?? []).filter((subject) => subject.kind === "HERO")}
+          changedHeroIds={changedHeroIds}
+          changesError={changes.error}
         />
       )}
 
@@ -206,6 +221,8 @@ function ChannelSuggestions({
   previousReleaseAt,
   attached,
   heroes,
+  changedHeroIds,
+  changesError,
 }: {
   variantId: string
   releaseAt: number
@@ -213,6 +230,9 @@ function ChannelSuggestions({
   previousReleaseAt: number | null
   attached: Set<string>
   heroes: VideoSubject[]
+  /** The heroes this patch changes; null until they are read. */
+  changedHeroIds: ReadonlySet<string> | null
+  changesError: unknown
 }) {
   const cache = useQueryClient()
   const canPublish = !!useSession().actor?.capabilities.includes("patch:publish")
@@ -222,16 +242,26 @@ function ChannelSuggestions({
   const scan = useMutation({
     mutationFn: () => readChannel(releaseAt, setRead),
     onSuccess: (videos) => {
-      const guesses = suggestPatchVideos(videos, releaseAt, names, nextReleaseAt, previousReleaseAt).filter(
-        (guess) => !attached.has(guess.video.id),
-      )
+      const guesses = suggestPatchVideos(
+        videos,
+        releaseAt,
+        names,
+        nextReleaseAt,
+        previousReleaseAt,
+        changedHeroIds,
+      ).filter((guess) => !attached.has(guess.video.id))
       setPicked(new Set(guesses.map((guess) => guess.video.id)))
     },
     meta: { silent: true },
   })
-  const guesses = suggestPatchVideos(scan.data ?? [], releaseAt, names, nextReleaseAt, previousReleaseAt).filter(
-    (guess) => !attached.has(guess.video.id),
-  )
+  const guesses = suggestPatchVideos(
+    scan.data ?? [],
+    releaseAt,
+    names,
+    nextReleaseAt,
+    previousReleaseAt,
+    changedHeroIds,
+  ).filter((guess) => !attached.has(guess.video.id))
   const save = useMutation({
     mutationFn: (status: "DRAFT" | "PUBLISHED") =>
       videoApi.importBatch(
@@ -266,14 +296,28 @@ function ChannelSuggestions({
         <h3 id="patch-video-suggestions" className="type-label flex items-center gap-1.5">
           <Sparkles aria-hidden className="size-4" /> Gợi ý từ {CHANNEL_NAME}
         </h3>
-        <Button type="button" size="sm" variant="outline" disabled={scan.isPending} onClick={() => scan.mutate()}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={scan.isPending || !changedHeroIds}
+          onClick={() => scan.mutate()}
+        >
           {scan.isPending ? `Đang đọc… ${read}` : scan.data ? "Đọc lại" : "Tìm quanh ngày phát hành"}
         </Button>
       </div>
       <p className="type-meta">
         Từ {SUGGESTION_WINDOW.beforeDays} ngày trước tới {SUGGESTION_WINDOW.afterDays} ngày sau. Xem trước, tổng hợp,
-        trải nghiệm và từng tướng, đoán theo tiêu đề.
+        trải nghiệm và từng tướng, đoán theo tiêu đề. Chỉ lấy video về tướng có thay đổi trong bản này.
       </p>
+      {changedHeroIds?.size === 0 && (
+        <p className="type-meta">Bản này chưa có tướng thay đổi nên chỉ gợi ý video không nêu tên tướng.</p>
+      )}
+      {!!changesError && (
+        <p role="alert" className="type-body text-destructive">
+          Chưa đọc được thay đổi tướng của bản này: {errorMessage(changesError)}
+        </p>
+      )}
       {scan.isError && (
         <p role="alert" className="type-body text-destructive">
           {errorMessage(scan.error)}

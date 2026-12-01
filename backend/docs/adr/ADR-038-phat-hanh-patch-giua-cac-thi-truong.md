@@ -54,6 +54,10 @@
   trước. Admin lọc `patchVariantId` để thấy cùng tập đó.
 - Nhập video từ kênh dùng API kênh của community-service (ADR-034), phân loại theo tiêu đề rồi để biên tập viên duyệt;
   không có job tự đăng.
+- Gợi ý chỉ giữ video khớp với tướng có thay đổi trong patch: video từng tướng phải là tướng đó, video tổng hợp hay trải
+  nghiệm có nêu tên tướng phải nêu ít nhất một tướng đó; tiêu đề không nêu tướng nào thì giữ. Kênh quay máy chủ thử
+  nghiệm của bản sau trong lúc bản này đang chạy, nên chỉ dựa vào ngày đã gắn nhầm video vào các bản sửa lỗi nhỏ
+  (2026-12-01).
 
 ## Đánh đổi
 
