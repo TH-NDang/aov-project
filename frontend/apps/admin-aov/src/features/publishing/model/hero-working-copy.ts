@@ -72,11 +72,18 @@ const contentSchema = z.object({
           formKey: nullableText,
           displayOrder: number,
           iconAssetId: nullableText,
-          // Without the summary here a restored copy would drop it and the next save would erase it on the server.
-          translations: z.array(translation.extend({ description: text, summary: nullableText.optional() })),
+          // Without a field here a restored copy would drop it and the next save would erase it on the server.
+          translations: z.array(
+            translation.extend({
+              description: text,
+              summary: nullableText.optional(),
+              condition: nullableText.optional(),
+            }),
+          ),
           effects: z.array(z.object({ effectType: text, metadata: z.record(text, z.unknown()) })),
           // A label may be empty while it is being typed; the server checks it on save.
           stateIcons: z.array(z.object({ assetId: text, label: z.string() })).optional(),
+          variantKind: z.enum(["FORM", "ENHANCED", "RECAST"]).nullable().optional(),
         }),
       ),
       sources: z.array(source),

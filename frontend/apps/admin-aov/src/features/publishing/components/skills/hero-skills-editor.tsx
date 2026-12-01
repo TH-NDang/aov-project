@@ -30,7 +30,15 @@ import { applyCostStyle, sharedCostStyle } from "./skill-cost-fields"
 import { SectionSources } from "../editing/fields"
 import { SkillSettings } from "./skill-settings"
 import { SkillSummaryField, summaryValue } from "./skill-summary-field"
-import { skillLabel, skillSlot, skillVariantLabel } from "../../model/skills/hero-skills"
+import { SkillConditionField, conditionValue } from "./skill-condition-field"
+import {
+  applySkillSettings,
+  skillLabel,
+  skillSlot,
+  skillVariantLabel,
+  slotKind,
+  slotVariants,
+} from "../../model/skills/hero-skills"
 import type { Skill, Skills } from "@/lib/hero-types"
 
 export function nextSkillKey(skills: readonly Pick<Skill, "skillKey">[]): string {
@@ -103,9 +111,14 @@ export function HeroSkillsEditor({
       ...value,
       skills: value.skills.map((skill, position) => (position === index ? { ...skill, ...change } : skill)),
     })
-  function updateText(field: "name" | "description" | "summary", text: string) {
+  const variants = selected ? slotVariants(selected, value.skills) : []
+  const variantKind = selected ? (slotKind(selected, value.skills)?.kind ?? null) : null
+  // The first enhanced version or cast is the skill itself, so only forms and the later variants say when they apply.
+  const asksCondition =
+    variants.length > 1 && (variantKind === "FORM" || variants[0] !== selected || !!translation?.condition)
+  function updateText(field: "name" | "description" | "summary" | "condition", text: string) {
     if (!selected) return
-    const written = field === "summary" ? summaryValue(text) : text
+    const written = field === "summary" ? summaryValue(text) : field === "condition" ? conditionValue(text) : text
     const row = { ...(translation ?? { locale, name: "", description: "" }), [field]: written }
     patch({
       translations: translation
@@ -318,10 +331,11 @@ export function HeroSkillsEditor({
                     }
                     locked={!!savedKeys?.has(selected.skillKey)}
                     skill={selected}
+                    variants={variants}
                     locale={locale}
                     disabled={uploading}
                     onApply={(settings) => {
-                      patch(settings)
+                      onChange({ ...value, skills: applySkillSettings(value.skills, selected, settings) })
                       if (settings.skillKey !== selected.skillKey) onSkillChange?.(settings.skillKey)
                     }}
                     onRemoveTranslation={() =>
@@ -337,6 +351,14 @@ export function HeroSkillsEditor({
                   />
                 </div>
               </div>
+              {asksCondition && (
+                <SkillConditionField
+                  key={`condition-${locale}`}
+                  kind={variantKind}
+                  value={translation?.condition ?? ""}
+                  onChange={(text) => updateText("condition", text)}
+                />
+              )}
               {/* The summary sits right above the full description it is written from. */}
               <SkillSummaryField
                 key={`summary-${locale}`}

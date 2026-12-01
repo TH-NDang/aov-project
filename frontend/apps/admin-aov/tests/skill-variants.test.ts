@@ -1,117 +1,155 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { SkillImage } from "../src/features/publishing/components/skills/skill-artwork"
+import { markChangedWords } from "@aov/ui/lib/rich-text-diff"
+import { applySkillSettings, slotKind } from "../src/features/publishing/model/skills/hero-skills"
 import type { Skill } from "@/lib/hero-types"
+import {
+  entryFace,
+  formCondition,
+  heroForms,
+  kitEntries,
+  showsUpgrades,
+  variantDifferences,
+  type VariantSkill,
+} from "@aov/ui/lib/skill-variants"
 
-const skill = (skillKey: string, displayOrder: number, extra: Partial<Skill> = {}): Skill => ({
+const skill = (skillKey: string, displayOrder: number, extra: Partial<VariantSkill> = {}): VariantSkill => ({
   skillKey,
-  kind: skillKey.startsWith("skill-0") ? "PASSIVE" : "ACTIVE",
-  formKey: null,
+  kind: skillKey.startsWith("skill-0-") ? "PASSIVE" : "ACTIVE",
   displayOrder,
-  iconAssetId: null,
-  translations: [{ locale: "vi-VN", name: `Tên ${skillKey}`, description: `Mô tả ${skillKey}` }],
-  effects: [],
-  ...extra,
-})
-const image = (sourceSlot: number, variantNo: number, extra: Partial<SkillImage> = {}): SkillImage => ({
-  id: `image-${sourceSlot}-${variantNo}`,
-  heroId: "billow",
-  skillKey: null,
-  sourceSlot,
-  variantNo,
-  assetId: `asset-${sourceSlot}-${variantNo}`,
-  sourceFilename: `billow-${sourceSlot}-${variantNo}.png`,
-  label: null,
-  version: 0,
   ...extra,
 })
 
-test("a new variant joins its slot right after the others, with the slot's next number and library picture", async () => {
-  const { addSkillVariant } = await import("../src/features/publishing/model/skills/skill-variants")
-  const skills = [skill("skill-0-1", 0), skill("skill-1-1", 1), skill("skill-2-1", 2), skill("skill-3-1", 3)]
-  const library = [image(1, 2), image(2, 2)]
+const table = (rows: [string, (string | number)[]][], cooldown?: string) => ({
+  effects: [
+    {
+      effectType: "SOURCE_SNAPSHOT",
+      metadata: {
+        energyCost: cooldown === undefined ? undefined : { display: "N.lượng: 0" },
+        levelTable: {
+          column_labels: rows[0]?.[1].map((_, n) => `Lv ${n + 1}`) ?? [],
+          rows: rows.map(([label, values]) => ({ label, display_values: values })),
+        },
+      },
+    },
+  ],
+})
 
-  const empty = addSkillVariant(skills, skills[1], { locale: "vi-VN", library })!
-  assert.equal(empty.added.skillKey, "skill-1-2")
-  assert.equal(empty.added.displayOrder, 2, "It sits right after the first skill of its slot")
-  assert.equal(empty.added.iconAssetId, "asset-1-2", "The library picture of the same slot and variant comes along")
-  assert.deepEqual(empty.added.translations, [{ locale: "vi-VN", name: "", description: "" }])
+test("a slot's kind comes from an editor's choice, otherwise from its form names", () => {
+  const entries = kitEntries([
+    skill("skill-0-1", 0),
+    skill("skill-1-1", 1, { formKey: "Khởi đầu" }),
+    skill("skill-1-2", 2, { formKey: "Cường hóa" }),
+    skill("skill-2-1", 3, { formKey: "Lần 1" }),
+    skill("skill-2-2", 4, { formKey: "Lần 2" }),
+    skill("skill-3-1", 5, { formKey: "Thường" }),
+    skill("skill-3-2", 6, { formKey: "Phi hành" }),
+    skill("skill-4-1", 7, { formKey: "Thường" }),
+    skill("skill-4-2", 8, { formKey: "Phi hành", variantKind: "ENHANCED" }),
+  ])
   assert.deepEqual(
-    empty.skills.map((row) => [row.skillKey, row.displayOrder]),
+    entries.map((entry) => entry.kind),
+    [null, "ENHANCED", "RECAST", "FORM", "ENHANCED"],
+  )
+  assert.deepEqual(entries.map(showsUpgrades), [false, true, true, false, true])
+})
+
+test("forms are shared across slots and switch every slot that has them", () => {
+  const entries = kitEntries([
+    skill("skill-0-1", 0, { formKey: "Dạng người", condition: " " }),
+    skill("skill-0-2", 1, { formKey: "Quang minh" }),
+    skill("skill-1-1", 2, { formKey: "dạng người " }),
+    skill("skill-1-2", 3, { formKey: "Quang minh", condition: "Học Quang minh hóa thân" }),
+    skill("skill-2-1", 4),
+  ])
+  const forms = heroForms(entries)
+  assert.deepEqual(
+    forms.map((form) => [form.key, form.name, form.skills.map((one) => one.skillKey)]),
     [
-      ["skill-0-1", 0],
-      ["skill-1-1", 1],
-      ["skill-2-1", 3],
-      ["skill-3-1", 4],
-      ["skill-1-2", 2],
+      ["dạng người", "Dạng người", ["skill-0-1", "skill-1-1"]],
+      ["quang minh", "Quang minh", ["skill-0-2", "skill-1-2"]],
     ],
-    "Later skills move down one place and display orders stay unique",
   )
-  assert.equal(skills[2].displayOrder, 2, "The input list is never changed")
+  assert.equal(formCondition(forms[1]), "Học Quang minh hóa thân")
+  assert.equal(formCondition(forms[0]), null)
+  assert.equal(entryFace(entries[1]!, "quang minh").skillKey, "skill-1-2")
+  assert.equal(entryFace(entries[1]!, "hắc ám").skillKey, "skill-1-1", "a slot without the form shows its first")
+  assert.equal(entryFace(entries[2]!, "quang minh").skillKey, "skill-2-1")
+})
 
-  const copied = addSkillVariant(empty.skills, empty.skills[1], { locale: "vi-VN", copy: true, library })!
-  assert.equal(copied.added.skillKey, "skill-1-3")
-  assert.deepEqual(copied.added.translations, skills[1].translations, "A copy starts from the chosen variant's text")
-  assert.notEqual(copied.added.translations, skills[1].translations)
-  assert.equal(copied.added.iconAssetId, null, "No library picture is guessed for a variant number it lacks")
+test("a variant lists what it changes in numbers and what it keeps", () => {
+  const base = skill("skill-2-1", 1, {
+    ...table(
+      [
+        ["Sát thương gốc", [40, 48]],
+        ["Hồi máu", [70, 84]],
+        ["Hồi chiêu", ["6", "5.8"]],
+      ],
+      "0",
+    ),
+  })
+  const enhanced = skill("skill-2-2", 2, {
+    ...table(
+      [
+        ["Sát thương gốc", [40, 48]],
+        ["Hất tung", ["0.75", "0.75"]],
+        ["Hồi chiêu", ["3", "2.8"]],
+      ],
+      "0",
+    ),
+  })
+  const { changes, same } = variantDifferences(base, enhanced)
+  assert.deepEqual(changes, [
+    { type: "cooldown", from: "6s", to: "3s" },
+    { type: "added", label: "Hất tung" },
+    { type: "removed", label: "Hồi máu" },
+  ])
+  assert.deepEqual(same, [{ type: "cost" }, { type: "row", label: "Sát thương gốc" }])
+})
 
-  const fromPicture = addSkillVariant(skills, skills[1], { locale: "vi-VN", image: image(2, 2), library })!
-  assert.equal(fromPicture.added.skillKey, "skill-2-2", "A picture creates a variant of its own slot and number")
-  assert.equal(fromPicture.added.iconAssetId, "asset-2-2")
-  assert.deepEqual(fromPicture.added.translations[0], { locale: "vi-VN", name: "", description: "" })
-
-  const unknown = skill("custom-move", 9)
+test("the words a variant changes are marked, never across a colour or through a name", () => {
+  const base =
+    "Gây 200 <color=#C6633E>(+100% công vật lý)</color> sát thương lên <ref=hero:abc>Charlotte</ref> và làm chậm."
+  const next =
+    "Gây 260 <color=#C6633E>(+100% công vật lý)</color> sát thương lên mọi kẻ địch quanh <ref=hero:abc>Charlotte</ref> và hất tung."
   assert.equal(
-    addSkillVariant([unknown], unknown, { locale: "vi-VN" }),
-    null,
-    "A skill of no known slot has no variant",
+    markChangedWords(next, base),
+    "Gây <mark>260</mark> <color=#C6633E>(+100% công vật lý)</color> sát thương lên <mark>mọi kẻ địch quanh</mark> " +
+      "<ref=hero:abc>Charlotte</ref> và <mark>hất tung.</mark>",
+  )
+  assert.equal(markChangedWords("Một câu khác hẳn về chiêu khác", base), null, "different texts are not marked")
+  assert.equal(markChangedWords(base, base), base)
+  assert.equal(
+    markChangedWords("Đâm 6 lần,\nmỗi lần hồi 70 máu", "Đâm 6 lần,\nmỗi lần gây 40 máu"),
+    "Đâm 6 lần,\nmỗi lần <mark>hồi 70</mark> máu",
   )
 })
 
-test("unused pictures leave out every picture a skill shows, its states included", async () => {
-  const { unusedSkillImages } = await import("../src/features/publishing/model/skills/skill-variants")
-  const library = [image(1, 1), image(1, 2), image(2, 1), image(2, 2), image(3, 2)]
-  const skills = [
-    // Borrows its library picture: no icon of its own, an unambiguous slot and variant.
-    skill("skill-1-1", 0),
-    skill("skill-2-1", 1, {
-      iconAssetId: "asset-2-1",
-      stateIcons: [{ assetId: "asset-2-2", label: "Hải quái" }],
-    }),
-  ]
+test("a kind chosen in a skill's settings goes to every variant of its slot", () => {
+  const admin = (skillKey: string, displayOrder: number, formKey: string | null = null): Skill => ({
+    skillKey,
+    displayOrder,
+    formKey,
+    kind: "ACTIVE",
+    iconAssetId: null,
+    translations: [],
+    effects: [],
+  })
+  const skills = [admin("skill-1-1", 1), admin("skill-2-1", 2, "Khởi đầu"), admin("skill-2-2", 3, "Cường hóa")]
+  assert.deepEqual(slotKind(skills[1]!, skills), { kind: "ENHANCED", set: false })
+  assert.equal(slotKind(skills[0]!, skills), null)
+
+  const settings = { skillKey: "skill-2-2", kind: "ACTIVE", formKey: "Lần 2", variantKind: "RECAST" } as const
+  const recast = applySkillSettings(skills, skills[2]!, settings)
   assert.deepEqual(
-    unusedSkillImages(skills, library).map((row) => row.id),
-    ["image-1-2", "image-3-2"],
+    recast.map((skill) => skill.variantKind ?? null),
+    [null, "RECAST", "RECAST"],
   )
-})
+  assert.equal(recast[2]!.formKey, "Lần 2")
+  assert.deepEqual(slotKind(recast[1]!, recast), { kind: "RECAST", set: true })
 
-test("state names come from the hero's other states first, then from the terms the description marks", async () => {
-  const { stateLabelHints, knownStateLabels } =
-    await import("../src/features/publishing/components/skills/skill-state-icons")
-  const tide = skill("skill-1-1", 0, {
-    translations: [
-      {
-        locale: "vi-VN",
-        name: "Độn thủy tiềm hành",
-        description: "Khi ở trạng thái <Hải quái> và dùng <Độn thủy tiềm hành>, Billow lao lên.",
-      },
-    ],
-  })
-  assert.deepEqual(stateLabelHints(tide, []), ["Hải quái"], "The skill's own name is never offered as a state")
-  const others = [skill("skill-2-1", 1, { stateIcons: [{ assetId: "a", label: "Bão tố" }] })]
-  assert.deepEqual(stateLabelHints(tide, knownStateLabels(others)), ["Bão tố", "Hải quái"])
-})
-
-test("style tags in a description are never offered as state names", async () => {
-  const { stateLabelHints } = await import("../src/features/publishing/components/skills/skill-state-icons")
-  const tide = skill("skill-1-1", 0, {
-    translations: [
-      {
-        locale: "vi-VN",
-        name: "Độn thủy",
-        description: "<color=#5AADC9>Nhanh</color> <b>đậm</b><br> trạng thái <Hải quái> và <Bão Tố>",
-      },
-    ],
-  })
-  assert.deepEqual(stateLabelHints(tide, []), ["Hải quái", "Bão Tố"])
+  // Settings that keep the kind leave the other variants untouched.
+  const renamed = applySkillSettings(recast, recast[1]!, { ...settings, skillKey: "skill-2-1", formKey: "Lần 1" })
+  assert.equal(renamed[2], recast[2])
+  assert.equal(renamed[1]!.formKey, "Lần 1")
 })

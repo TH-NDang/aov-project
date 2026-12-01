@@ -1,5 +1,5 @@
 import { skillSlot } from "@aov/ui/lib/skill-rank-values"
-import { groupSkillKit } from "@aov/ui/lib/skill-kit"
+import { groupSkillKit, slotVariantKind, type SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import type { Skill } from "@/lib/hero-types"
 import { pickTranslation } from "@aov/ui/lib/translation-fallback"
 
@@ -37,4 +37,38 @@ export function skillLabel(skill: Skill) {
   const slot = skillSlot(skill)
   if (slot !== null && slot > 0) return `Chiêu ${slot}`
   return skill.kind === "ACTIVE" ? "Chủ động" : "Kỹ năng khác"
+}
+
+export const variantKindLabels: Record<SkillVariantKind, string> = {
+  FORM: "Dạng",
+  ENHANCED: "Cường hóa",
+  RECAST: "Tái kích hoạt",
+}
+
+/** The variants of a skill's slot, the skill among them, or just the skill when its slot has no other variant. */
+export function slotVariants(skill: Skill, skills: readonly Skill[]): Skill[] {
+  return groupSkillKit(skills).find((group) => group.skills.includes(skill))?.skills ?? [skill]
+}
+
+/**
+ * The kind of a slot's variants as the Wiki reads it, and whether an editor set it or the Wiki reads it from the form
+ * names. Null for a skill without other variants.
+ */
+export function slotKind(skill: Skill, skills: readonly Skill[]) {
+  const variants = slotVariants(skill, skills)
+  const kind = slotVariantKind(variants)
+  return kind && { kind, set: variants.some((variant) => variant.variantKind) }
+}
+
+/** What the settings sheet of a skill changes. */
+export type SkillSettingsValue = Pick<Skill, "skillKey" | "kind" | "formKey"> & { variantKind: SkillVariantKind | null }
+
+/** Applies the settings sheet to one skill; a changed kind goes to every variant of its slot, as it belongs to the slot. */
+export function applySkillSettings(skills: readonly Skill[], skill: Skill, settings: SkillSettingsValue): Skill[] {
+  const { variantKind, ...rest } = settings
+  const slot = new Set(variantKind !== (skill.variantKind ?? null) ? slotVariants(skill, skills) : [])
+  return skills.map((item) => {
+    const next = item === skill ? { ...item, ...rest } : item
+    return slot.has(item) ? { ...next, variantKind } : next
+  })
 }

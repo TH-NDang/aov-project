@@ -15,6 +15,7 @@ import { Badge } from "@aov/ui/components/badge"
 import { HeroAsset } from "@/features/publishing/components/editing/hero-asset"
 import { translationLanguageLabel } from "../workspace/hero-translation-notice"
 import { SkillSummaryField, summaryValue } from "../skills/skill-summary-field"
+import { SKILL_CONDITION_LIMIT, conditionValue } from "../skills/skill-condition-field"
 import type { Content, Profile, Skills, Skins } from "@/lib/hero-types"
 
 type TextRow = {
@@ -25,6 +26,7 @@ type TextRow = {
   lore?: string | null
   description?: string | null
   acquisitionNote?: string | null
+  condition?: string | null
 }
 type TextField = Exclude<keyof TextRow, "locale">
 
@@ -38,8 +40,13 @@ export function updateTranslation(
 ): NonNullable<Content[TranslatableSection]> {
   function replace<T extends TextRow>(rows: T[], empty: T): T[] {
     const current = rows.find((row) => row.locale === locale)
-    // An emptied skill summary is stored as none, like one that was never written.
-    const written = section === "SKILLS" && field === "summary" ? summaryValue(text) : text
+    // An emptied skill summary or condition is stored as none, like one that was never written.
+    const written =
+      section === "SKILLS" && field === "summary"
+        ? summaryValue(text)
+        : section === "SKILLS" && field === "condition"
+          ? conditionValue(text)
+          : text
     const next = { ...(current ?? empty), [field]: written }
     return current ? rows.map((row) => (row.locale === locale ? next : row)) : [...rows, next]
   }
@@ -132,7 +139,10 @@ export function TranslationEditor({
       key: skill.skillKey,
       label: skill.skillKey,
       rows: skill.translations,
-      fields: ["name", "summary", "description"],
+      // Only a variant has a condition, so the line shows where some language has one to translate.
+      fields: sectionTextFields.SKILLS.filter(
+        (field) => field !== "condition" || skill.translations.some((text) => text.condition?.trim()),
+      ),
       image: skill.iconAssetId,
     }))
   else
@@ -232,7 +242,8 @@ export function TranslationEditor({
                         label={`${translationFieldLabel(section, field)} · ${translationLanguageLabel(targetLocale)}`}
                         value={target?.[field] ?? ""}
                         required={field === "name" && !!target}
-                        multiline={field !== "name" && field !== "title"}
+                        multiline={field !== "name" && field !== "title" && field !== "condition"}
+                        maxLength={field === "condition" ? SKILL_CONDITION_LIMIT : undefined}
                         richTextLocale={targetLocale}
                         onChange={(text) =>
                           onChange(updateTranslation(section, value, group.key, targetLocale, field, text))

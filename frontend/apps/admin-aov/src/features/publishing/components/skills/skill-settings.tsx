@@ -3,13 +3,20 @@ import { Settings2, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { EditorToolSheet } from "../editing/editor-tool-sheet"
 import { Field } from "../editing/fields"
-import { selectSkillTranslation, skillLabel, skillSlot } from "../../model/skills/hero-skills"
+import {
+  selectSkillTranslation,
+  skillLabel,
+  skillSlot,
+  variantKindLabels,
+  type SkillSettingsValue,
+} from "../../model/skills/hero-skills"
+import { slotVariantKind } from "@aov/ui/lib/skill-kit"
 import type { Skill } from "@/lib/hero-types"
 import { NativeSelect } from "@/components/native-select"
 import { Input } from "@aov/ui/components/input"
 
 const kindLabels: Record<Skill["kind"], string> = { PASSIVE: "Nội tại", ACTIVE: "Chủ động", OTHER: "Khác" }
-type Settings = Pick<Skill, "skillKey" | "kind" | "formKey">
+type Settings = SkillSettingsValue
 
 const SLOT_KEY = /^skill-(\d+)-(\d+)$/
 const SLOTS = [0, 1, 2, 3, 4, 5]
@@ -96,8 +103,50 @@ function SkillKeyFields({
   )
 }
 
+/** What the Wiki makes of a slot's variants: forms of the whole kit, an enhanced version, or further casts. */
+function VariantKindField({
+  skill,
+  variants,
+  draft,
+  onChange,
+}: {
+  skill: Skill
+  variants: readonly Skill[]
+  draft: Settings
+  onChange: (next: Settings) => void
+}) {
+  // Without a kind the Wiki reads one from the form names, so the guess follows the name being typed.
+  const guess = slotVariantKind(
+    variants.map((variant) => ({ ...variant, ...(variant === skill ? draft : {}), variantKind: null })),
+  )
+  return (
+    <label className="grid gap-1.5 text-sm">
+      Loại biến thể
+      <NativeSelect
+        className="w-full"
+        value={draft.variantKind ?? ""}
+        onChange={(event) =>
+          onChange({ ...draft, variantKind: (event.target.value || null) as Settings["variantKind"] })
+        }
+      >
+        <option value="">Tự đoán · {guess ? variantKindLabels[guess] : "chưa rõ"}</option>
+        {Object.entries(variantKindLabels).map(([kind, label]) => (
+          <option key={kind} value={kind}>
+            {label}
+          </option>
+        ))}
+      </NativeSelect>
+      <span className="type-meta">
+        Áp dụng cho cả {variants.length} biến thể của ô. Dạng đổi cả bộ chiêu; cường hóa và tái kích hoạt hiện thành thẻ
+        dưới chiêu gốc.
+      </span>
+    </label>
+  )
+}
+
 export function SkillSettings({
   skill,
+  variants = [skill],
   locale,
   disabled,
   onApply,
@@ -107,6 +156,8 @@ export function SkillSettings({
   locked = false,
 }: {
   skill: Skill
+  /** The variants of the skill's slot, the skill among them; their kind is set for all of them at once. */
+  variants?: readonly Skill[]
   locale: string
   disabled: boolean
   /** Keys of the other skills, which this one may not take. */
@@ -122,7 +173,12 @@ export function SkillSettings({
     <EditorToolSheet
       title="Thiết lập kỹ năng"
       description={[skillLabel(skill), name].filter(Boolean).join(" · ")}
-      value={{ skillKey: skill.skillKey, kind: skill.kind, formKey: skill.formKey }}
+      value={{
+        skillKey: skill.skillKey,
+        kind: skill.kind,
+        formKey: skill.formKey,
+        variantKind: skill.variantKind ?? null,
+      }}
       onApply={onApply}
       trigger={
         <Button
@@ -156,11 +212,14 @@ export function SkillSettings({
             </NativeSelect>
           </label>
           <Field
-            label="Dạng tướng (nếu có)"
+            label="Tên dạng hoặc biến thể (nếu có)"
             maxLength={64}
             value={draft.formKey ?? ""}
             onChange={(formKey) => update({ ...draft, formKey: formKey || null })}
           />
+          {variants.length > 1 && (
+            <VariantKindField skill={skill} variants={variants} draft={draft} onChange={update} />
+          )}
           <div className="flex flex-wrap gap-2 border-t pt-3">
             {skill.translations.length > 1 && skill.translations.some((text) => text.locale === locale) && (
               <Button

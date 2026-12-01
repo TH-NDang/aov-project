@@ -4,7 +4,14 @@ import { Badge } from "@aov/ui/components/badge"
 import { cn } from "@aov/ui/lib/utils"
 import { AdminEntityText } from "../../../terminology/catalog"
 import { HeroAsset } from "../editing/hero-asset"
-import { groupHeroSkills, selectSkillTranslation, skillLabel, skillVariantLabel } from "../../model/skills/hero-skills"
+import {
+  groupHeroSkills,
+  selectSkillTranslation,
+  skillLabel,
+  skillVariantLabel,
+  slotKind,
+  variantKindLabels,
+} from "../../model/skills/hero-skills"
 import { SkillArtwork, SkillArtworkStack, skillImageMatch, useHeroSkillImages } from "./skill-artwork"
 import { SkillSourceBadges, SkillSourceDetails } from "../import/hero-source-details"
 import { ImageCreditSummary } from "../assets/image-credit-summary"
@@ -15,6 +22,7 @@ import { captureGroupKeys } from "../../model/captures/patch-capture-model"
 import { translatedText, sectionTextFields, type TranslationTarget } from "../../model/hero-translation-model"
 import { SkillStateSwitch, skillInState, stateIconsOf } from "./skill-state-icons"
 import { SkillSummaryText } from "./skill-summary-field"
+import { conditionLabel } from "./skill-condition-field"
 import { SkillFormSwitch, SkillVariantDots } from "@aov/ui/components/skill-kit"
 
 export type HeroSkillsLayout = "focus" | "flat"
@@ -239,6 +247,7 @@ export function HeroSkillsView({
               locale={locale}
               heroId={heroId}
               variant={skillVariantLabel(current, skills)}
+              kind={slotKind(current, skills)}
               states={currentGroup && currentGroup.skills.length > 1 && variantSwitch(currentGroup.skills)}
             />
           </div>
@@ -324,6 +333,7 @@ export function HeroSkillsView({
               locale={locale}
               heroId={heroId}
               variant={skillVariantLabel(current, skills)}
+              kind={slotKind(current, skills)}
               states={currentGroup && currentGroup.skills.length > 1 && variantSwitch(currentGroup.skills)}
             />
           </div>
@@ -367,6 +377,7 @@ export function HeroSkillsView({
                       locale={locale}
                       heroId={heroId}
                       variant={skillVariantLabel(skill, skills)}
+                      kind={slotKind(skill, skills)}
                     />
                     {activeEditor && skill !== current && (
                       <button
@@ -432,6 +443,7 @@ function SkillDetail({
   locale,
   heroId,
   variant,
+  kind,
   states,
   editor,
   onTranslate,
@@ -440,6 +452,8 @@ function SkillDetail({
   locale: string
   heroId?: string
   variant?: string
+  /** The kind of the slot's variants, and whether an editor set it rather than the Wiki reading it from the names. */
+  kind?: ReturnType<typeof slotKind>
   states?: ReactNode
   editor?: ReactNode
   onTranslate?: (target: TranslationTarget) => void
@@ -468,6 +482,12 @@ function SkillDetail({
               </Badge>
             )}
             {variant && <Badge variant="outline">{variant}</Badge>}
+            {kind && (
+              <Badge variant="secondary" title={kind.set ? undefined : "Chưa chọn loại, Wiki đoán từ tên biến thể"}>
+                {variantKindLabels[kind.kind]}
+                {!kind.set && " · tự đoán"}
+              </Badge>
+            )}
             <SkillSourceBadges skill={skill} />
           </div>
         </div>
@@ -484,6 +504,12 @@ function SkillDetail({
         {states && <div className="basis-full">{states}</div>}
       </header>
       <SkillStateSwitch skill={skill} state={state} onState={setState} />
+      {text?.condition && (
+        <p className="type-body break-words [overflow-wrap:anywhere]">
+          <span className="type-label text-muted-foreground">{conditionLabel(kind?.kind ?? null)}: </span>
+          <AdminEntityText text={text.condition} />
+        </p>
+      )}
       {text?.summary && <SkillSummaryText text={text.summary} />}
       {text?.description ? (
         <div className="space-y-1">
