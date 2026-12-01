@@ -23,10 +23,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Which channel published a match video, and which channels a tournament's links name (spec 04, "Video chính của trận
- * và ván"). Editors read it to keep the organizer's own broadcast as the video every time mark refers to. Only the Data
- * API knows who published a video, so nothing is answered while it is off; answers are kept a day, a video that was
- * not found an hour.
+ * Which channel published a match video, and which channels a tournament's links name (spec 04, main and other videos
+ * of a match). Editors read it to keep the organizer's own broadcast as the video every time mark refers to. Only the
+ * Data API knows who published a video, so nothing is answered while it is off; answers are kept a day, a video that
+ * was not found an hour.
  */
 @Service
 public class VideoOrigins {
