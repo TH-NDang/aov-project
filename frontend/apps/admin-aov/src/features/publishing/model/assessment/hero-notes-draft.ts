@@ -124,12 +124,14 @@ export function draftHeroNotes({ traits, skills, roles, ranking, survivability }
     weaknesses.push("Không có kỹ năng lướt: dễ bị đuổi và bắt khi đứng sai chỗ.")
   if (!has("CC_IMMUNE") && !has("CLEANSE"))
     weaknesses.push("Không có miễn khống hay giải khống: khống chế cứng bắt được bất cứ lúc nào.")
-  if (!has("SELF_HEAL") && !has("SHIELD") && !has("DAMAGE_REDUCTION"))
+  if (!has("SELF_HEAL") && !has("LIFESTEAL") && !has("SHIELD") && !has("DAMAGE_REDUCTION"))
     weaknesses.push("Bộ kỹ năng không có lá chắn, hồi máu hay giảm sát thương: sống sót nhờ vị trí và trang bị.")
   if (survivability && survivability.maximum > 0 && survivability.value <= survivability.maximum * 0.4)
     weaknesses.push(`Thanh Sinh tồn của game chỉ ${amount(survivability.value)}/${amount(survivability.maximum)}.`)
 
   if (has("SELF_HEAL")) counters.push(`Trang bị giảm hồi máu cắt bớt lượng hồi từ ${detail("SELF_HEAL")}.`)
+  if (has("LIFESTEAL"))
+    counters.push(`${within("LIFESTEAL", "Hút máu")}: trang bị giảm hồi máu cắt bớt máu hút được khi tướng đánh trúng.`)
   if (has("CC_IMMUNE"))
     counters.push(
       `${within("CC_IMMUNE", "Miễn khống")}: khống chế trước khi tướng vào chiêu, hoặc chờ hiệu ứng kết thúc rồi mới dùng.`,

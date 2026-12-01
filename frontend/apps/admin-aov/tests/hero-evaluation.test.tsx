@@ -146,6 +146,50 @@ test("engages, cooldown resets, summons and form changes are read from the skill
   assert.ok(!codes("Biến hình kẻ địch thành gà trong 1 giây.").includes("FORM_SHIFT"), "Turning an enemy is control")
 })
 
+test("a heal won by hitting is lifesteal, a heal that needs no hit is a self heal, and a self buff raises damage", () => {
+  const suggestions = suggestTraits([
+    skill(
+      "passive",
+      "PASSIVE",
+      "Huyết kiếm",
+      "Đòn đánh thường hoặc chiêu 1 trúng tướng địch sẽ cộng dồn 1 tầng. Khi đạt đủ 16 tầng sẽ giúp bản thân hồi 3% máu đã mất.",
+    ),
+    skill(
+      "skill-1",
+      "ACTIVE",
+      "Phi đao",
+      "Ném đao gây 200 sát thương vật lý. Sau khi công kích hết các mục tiêu, đao trở về giúp bản thân hồi 6% máu tối đa.",
+      { tags: ["Hồi phục"] },
+    ),
+    skill(
+      "skill-2",
+      "ACTIVE",
+      "Nghỉ ngơi",
+      "Sau khi thoát giao tranh, bản thân được hồi 1% máu tối đa mỗi giây. Kẻ địch trúng chiêu bị giảm 50% hiệu quả hồi máu.",
+    ),
+    skill(
+      "skill-3",
+      "ACTIVE",
+      "Cuồng nộ",
+      "Gây 150 sát thương phép diện rộng và cường hóa bản thân giúp tăng 100 công vật lý trong 5 giây.",
+    ),
+  ])
+  const keys = (code: string) => suggestions.find((suggestion) => suggestion.code === code)?.skillKeys
+
+  assert.deepEqual(keys("LIFESTEAL"), ["passive", "skill-1"], "Full stacks built from hits and a heal after hitting")
+  assert.deepEqual(keys("SELF_HEAL"), ["skill-2"], "Regeneration out of combat needs no hit; a cut to healing is none")
+  assert.deepEqual(keys("SELF_BUFF"), ["skill-3"])
+  assert.deepEqual(
+    suggestTraits([
+      skill("skill-1", "ACTIVE", "Hồi sinh lực", "Hồi 300 máu cho đồng minh và tăng 50 công phép cho đồng đội."),
+    ])
+      .map((suggestion) => suggestion.code)
+      .filter((code) => ["LIFESTEAL", "SELF_BUFF"].includes(code)),
+    [],
+    "What allies get is neither",
+  )
+})
+
 test("saved traits keep the fixed order, skills that still exist and written details only", () => {
   const traits = cleanTraits(
     [

@@ -115,6 +115,20 @@ const STEALTH = /tàng hình|ngụy trang|ẩn thân/u
 // The bare word for recovery is often the enemy's healing being cut, so it only helps find the sentence of a heal.
 const HEAL = /hồi (\S+ ){0,8}máu/u
 const HEAL_SENTENCE = /hồi (\S+ ){0,8}máu|hồi phục/u
+// Health won back by hitting is lifesteal, not a self heal: the word for it, or a heal the sentence ties to a hit. A
+// cut to healing names the words without giving any.
+const LIFESTEAL = /hút máu/u
+const ON_HIT = /trúng|gây (\S+ ){0,3}sát thương|sát thương (gây ra|đã gây)|công kích|đòn đánh/u
+const HEAL_CUT = /giảm (\S+ ){0,4}(hiệu quả )?(hồi|hút) (\S+ ){0,2}máu/u
+const STACKS = /cộng dồn|tầng/u
+/** Whether a sentence heals by hitting; a heal at full stacks does when the skill's stacks come from hits. */
+const stealsHealth = (text: string, stacksOnHit = false) =>
+  !ALLY.test(text) &&
+  !HEAL_CUT.test(text) &&
+  (LIFESTEAL.test(text) || (HEAL.test(text) && (ON_HIT.test(text) || (stacksOnHit && STACKS.test(text)))))
+// The hero raising its own damage for a while, such as an ultimate that empowers the other skills.
+const SELF_BUFF =
+  /cường hóa bản thân|(bản thân|được) (được )?tăng (\S+ ){0,3}(công vật lý|công phép|sát thương)(?! (lên|với|cho) (đơn vị|lính|quái|công trình|trụ))|tăng (\d+(?:\.\d+)?%? )?(\(\S+\) )?(công vật lý|công phép)/u
 const RATIO =
   /(\d+(?:\.\d+)?)\s*%\s*(công vật lý cộng thêm|công vật lý thêm|công vật lý|công vl|công phép thêm|công phép cộng thêm|công phép|máu tối đa(?: của)?(?: bản thân| mục tiêu)?|máu thêm|máu đã mất|máu hiện tại|giáp)/gu
 const BASE = /(?:^|[\s(])(\d+(?:\.\d+)?)(?=\s*(?:\(|\+|sát thương|$))(?!\s*%)/gu
@@ -305,6 +319,7 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
     const tagged = (tag: string) => (tags.includes(tag) ? `Nhãn “${tag}” của game trên ${read.name}` : null)
     const skillArea = tags.includes("ST vùng")
     const controls: ControlRead[] = []
+    const stacksOnHit = parts.some((part) => STACKS.test(lower(part)) && ON_HIT.test(lower(part)))
 
     for (const part of parts) {
       const text = lower(part)
@@ -318,6 +333,8 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
         const trait = controlTrait(control.type)
         if (trait) add(trait, skill, part)
       }
+      if (stealsHealth(text, stacksOnHit)) add("LIFESTEAL", skill, part)
+      if (SELF_BUFF.test(text) && !ALLY.test(text)) add("SELF_BUFF", skill, part)
       if (ALLY.test(text)) {
         if (HEAL_SENTENCE.test(text)) add("ALLY_HEAL", skill, part)
         if (/lá chắn/u.test(text)) add("ALLY_SHIELD", skill, part)
@@ -389,8 +406,11 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
     if (tags.includes("Ẩn thân") || STEALTH.test(all)) add("STEALTH", skill, sentence(STEALTH) ?? tagged("Ẩn thân"))
     if (tags.includes("Lá chắn") || /lá chắn/u.test(all))
       add("SHIELD", skill, sentence(/lá chắn/u) ?? tagged("Lá chắn"))
-    if (tags.includes("Hồi phục") || HEAL.test(all))
-      add("SELF_HEAL", skill, sentence(HEAL_SENTENCE) ?? tagged("Hồi phục"))
+    // A heal that only comes from hitting is lifesteal, which the sentences above already gave.
+    const selfHeal = parts.find((part) => HEAL.test(lower(part)) && !stealsHealth(lower(part), stacksOnHit))
+    const stole = found.get("LIFESTEAL")?.skillKeys.includes(skill.skillKey) ?? false
+    if (selfHeal || (tags.includes("Hồi phục") && !stole))
+      add("SELF_HEAL", skill, selfHeal ?? sentence(HEAL_SENTENCE) ?? tagged("Hồi phục"))
     if (tags.includes("Miễn thương") || REDUCTION.test(all))
       add("DAMAGE_REDUCTION", skill, sentence(REDUCTION) ?? tagged("Miễn thương"))
     if (tags.includes("Miễn khống") || CC_IMMUNE.test(all))
