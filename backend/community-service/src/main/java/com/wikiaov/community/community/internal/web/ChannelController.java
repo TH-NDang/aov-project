@@ -1,12 +1,15 @@
 package com.wikiaov.community.community.internal.web;
 
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.Channel;
+import com.wikiaov.community.community.internal.channels.application.ChannelViews.Origins;
 import com.wikiaov.community.community.internal.channels.application.ChannelViews.VideoPage;
 import com.wikiaov.community.community.internal.channels.application.PageChannels;
+import com.wikiaov.community.community.internal.channels.application.VideoOrigins;
 import com.wikiaov.community.platform.ApiPaths;
 import com.wikiaov.community.platform.QueryParameters;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -21,10 +24,12 @@ class ChannelController implements ChannelApi {
     /** Browsers keep an answer a few minutes; the service keeps its own for longer. */
     private static final CacheControl KEPT = CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic();
     private final PageChannels channels;
+    private final VideoOrigins origins;
     private final HttpServletRequest request;
 
-    ChannelController(PageChannels channels, HttpServletRequest request) {
+    ChannelController(PageChannels channels, VideoOrigins origins, HttpServletRequest request) {
         this.channels = channels;
+        this.origins = origins;
         this.request = request;
     }
 
@@ -41,5 +46,13 @@ class ChannelController implements ChannelApi {
             @RequestParam(required = false) String pageToken) {
         QueryParameters.requireOnly(request, Set.of("url", "pageToken"));
         return ResponseEntity.ok().cacheControl(KEPT).body(channels.videos(id, url, pageToken));
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ADMIN + "/youtube/origins", version = "1")
+    public Origins origins(@RequestParam(required = false) List<String> ids,
+            @RequestParam(required = false) List<String> channels) {
+        QueryParameters.requireOnly(request, Set.of(), Set.of("ids", "channels"));
+        return origins.read(ids, channels);
     }
 }

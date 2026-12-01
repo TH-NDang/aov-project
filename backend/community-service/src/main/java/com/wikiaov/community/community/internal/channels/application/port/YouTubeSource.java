@@ -69,14 +69,21 @@ public interface YouTubeSource {
         }
     }
 
+    /** {@code channelId} and {@code channelTitle} name the channel that published the video. */
     record VideoFacts(
             String id,
             String title,
             Instant publishedAt,
             @Nullable Integer durationSeconds,
             @Nullable Long viewCount,
-            @Nullable Broadcast broadcast
+            @Nullable Broadcast broadcast,
+            @Nullable String channelId,
+            @Nullable String channelTitle
     ) {
+        public VideoFacts(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
+                @Nullable Long viewCount, @Nullable Broadcast broadcast) {
+            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, null, null);
+        }
     }
 
     /** YouTube did not answer, answered with an error, or refused because today's quota is spent. */

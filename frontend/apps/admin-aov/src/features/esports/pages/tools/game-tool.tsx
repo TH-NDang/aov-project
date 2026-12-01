@@ -20,7 +20,8 @@ import type { GameDesk } from "../game-desk"
 import { gameInfoOf, gameInfoSummary, gameMvpGroups } from "./game-info"
 import { GameInfoForm } from "./game-info-form"
 import { GameTimesRows } from "./game-times-rows"
-import { GameVideoRow, type VideoScope } from "./game-video-row"
+import { useVideoOrigins } from "../../data/use-video-origins"
+import { GameVideoRow, type KeptVideo, type VideoScope } from "./game-video-row"
 import { PublicCopy } from "./public-copy"
 import "./game-tool.css"
 
@@ -34,7 +35,7 @@ export function GameTool({
   desk: GameDesk
   target: ToolTarget | null
   issues: TimingIssue[]
-  onVideo: (url: string, scope: VideoScope) => void
+  onVideo: (url: string, scope: VideoScope, kept: KeptVideo) => void
 }) {
   const { entry, view, editable, videoId } = desk
   const root = useRef<HTMLDivElement>(null)
@@ -56,6 +57,8 @@ export function GameTool({
   const shared = others.data
     ? others.data.length > 1 && others.data.every((game) => youtubeVideoId(game.content.sourceUrl) === id)
     : null
+  const otherVideos = entry.content.otherVideos ?? []
+  const origins = useVideoOrigins(editable ? desk.tournamentId : null, [url])
   const part = (row: GameRow) => ({ "data-part": row })
   return (
     <div ref={root} className="esp-two">
@@ -75,9 +78,21 @@ export function GameTool({
             <GameVideoRow
               url={url}
               shared={shared}
+              origin={origins.of(url)}
+              others={otherVideos}
               open={opened === "video"}
               onOpen={toggle("video")}
               onVideo={onVideo}
+              onOthers={(links) =>
+                void desk.record({
+                  text:
+                    links.length > otherVideos.length
+                      ? `Đã thêm video khác cho ván ${view.number}`
+                      : `Đã bỏ một video khác của ván ${view.number}`,
+                  apply: (content) => ({ ...content, otherVideos: links }),
+                  revert: (content) => ({ ...content, otherVideos }),
+                })
+              }
             />
           </div>
         )}

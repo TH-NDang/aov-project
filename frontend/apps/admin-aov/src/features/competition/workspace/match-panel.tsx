@@ -4,12 +4,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { PlannedMatch, ResultVerification } from "@aov/community-contracts"
 import { CalendarClock, ExternalLink, Pencil, PlayCircle, Swords, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { Checkbox } from "@aov/ui/components/checkbox"
 import { Input } from "@aov/ui/components/input"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { timeZoneLabel } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmAction } from "@/components/confirm-dialog"
 import { Field } from "@/features/community/components/profile-form-primitives"
+import { OtherVideos, VideoOriginNote, videoLinkName } from "@/features/esports/components/video-links"
+import { useVideoOrigins } from "@/features/esports/data/use-video-origins"
+import { othersAfterMain, sameLinks, sameVideo } from "@/features/esports/model/video-links"
 import { youtubeVideoId } from "@/features/esports/model/vod"
 import { matchPath } from "@/features/esports/pages/esports-shell"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
@@ -73,11 +77,15 @@ export function MatchPanel({
     return id ? <TeamName id={id} /> : nameOf(which)
   }
   const video = youtubeVideoId(record?.content.sourceUrl)
+  const others = record?.content.otherVideos ?? []
+  const origins = useVideoOrigins(video ? ws.entry.id : null, [record?.content.sourceUrl])
+  const origin = origins.of(record?.content.sourceUrl)
   const ready = !!resolved?.teamAId && !!resolved?.teamBId
 
   if (mode === "result" && record)
     return <ResultForm ws={ws} match={match} onDone={() => setMode("view")} names={[nameOf("a"), nameOf("b")]} />
-  if (mode === "video" && record) return <VideoForm ws={ws} match={match} onDone={() => setMode("view")} />
+  if (mode === "video" && record)
+    return <VideoForm ws={ws} match={match} keptLabel={origin?.channelTitle ?? null} onDone={() => setMode("view")} />
   if (mode === "plan") return <PlanForm ws={ws} match={match} onDone={() => setMode("view")} />
 
   const actions = (
@@ -153,7 +161,19 @@ export function MatchPanel({
             "Chưa gắn video"
           )}
         </Fact>
+        {others.length > 0 && (
+          <Fact label="Video khác" className="sm:col-span-2">
+            <span className="flex flex-wrap gap-x-3 gap-y-1">
+              {others.map((link) => (
+                <a key={link.url} className="underline" href={link.url} target="_blank" rel="noreferrer">
+                  {videoLinkName(link)}
+                </a>
+              ))}
+            </span>
+          </Fact>
+        )}
       </dl>
+      {video && <VideoOriginNote origin={origin} />}
       {record && <MatchPeople ws={ws} record={record} />}
       {resolved && !resolved.consistent && (
         <p className="type-body text-destructive" role="alert">
@@ -182,15 +202,42 @@ export function MatchPanel({
   )
 }
 
-/** The match's video link on its own, so a video can be attached before or after the score is known. */
-function VideoForm({ ws, match, onDone }: { ws: Workspace; match: PlannedMatch; onDone: () => void }) {
+/**
+ * The match's video links on their own, so a video can be attached before or after the score is known. The main video is
+ * the one the games' seconds are counted on; other videos, such as a re-stream with other commentators, are links to
+ * watch beside it, and the main video a new one replaces joins them unless the editor says otherwise.
+ */
+function VideoForm({
+  ws,
+  match,
+  keptLabel,
+  onDone,
+}: {
+  ws: Workspace
+  match: PlannedMatch
+  /** The name the main video keeps among the other videos once replaced: the channel that published it. */
+  keptLabel: string | null
+  onDone: () => void
+}) {
   const client = useQueryClient()
   const record = ws.series.find((row) => row.id === match.seriesId)!
   const current = record.content.sourceUrl ?? ""
   const [url, setUrl] = useState(current)
+  const [others, setOthers] = useState(record.content.otherVideos ?? [])
+  const [keep, setKeep] = useState(true)
   const [problem, setProblem] = useState("")
+  // Asked only where the main video goes and is not listed among the others yet.
+  const replaces =
+    !!current && !!url.trim() && !sameVideo(current, url) && !others.some((link) => sameVideo(link.url, current))
+  const nextOthers = () =>
+    othersAfterMain({ sourceUrl: current, otherVideos: others }, url.trim(), replaces && keep, keptLabel)
   const save = useMutation({
-    mutationFn: () => tournamentApi.save("series", record, { ...record.content, sourceUrl: url.trim() || undefined }),
+    mutationFn: () =>
+      tournamentApi.save("series", record, {
+        ...record.content,
+        sourceUrl: url.trim() || undefined,
+        otherVideos: nextOthers(),
+      }),
     meta: { silent: true, successMessage: "Đã lưu link video." },
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: tournamentKeys.all })
@@ -202,8 +249,9 @@ function VideoForm({ ws, match, onDone }: { ws: Workspace; match: PlannedMatch; 
     const next = url.trim()
     const invalid = next && !isWebLink(next) ? "Link cần bắt đầu bằng https:// hoặc http://." : ""
     setProblem(invalid)
-    if (invalid || next === current) return invalid ? undefined : onDone()
-    if (youtubeVideoId(current)) {
+    if (invalid) return
+    if (next === current && sameLinks(nextOthers(), record.content.otherVideos)) return onDone()
+    if (youtubeVideoId(current) && next !== current) {
       const confirmed = await confirmAction({
         title: next ? "Đổi video của trận?" : "Gỡ video của trận?",
         description: `${current} → ${next || "không có video"}. Mốc thời gian đã ghi ở các ván dùng video riêng của từng ván và không tự đổi theo.`,
@@ -225,9 +273,30 @@ function VideoForm({ ws, match, onDone }: { ws: Workspace; match: PlannedMatch; 
       />
       {youtubeVideoId(url) && (
         <p className="type-meta">
-          Nhận ra video YouTube. Ưu tiên bản phát của kênh chính thức để mốc thời gian không lệch.
+          Nhận ra video YouTube. Video chính là bản phát của kênh chính thức: mốc thời gian của các ván theo video này.
         </p>
       )}
+      {replaces && (
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox checked={keep} onCheckedChange={(checked) => setKeep(checked === true)} />
+          Giữ video cũ ở Video khác
+        </label>
+      )}
+      <div className="space-y-1.5">
+        <p className="type-label text-muted-foreground">Video khác</p>
+        <p className="type-meta">Bản phát lại có bình luận khác hoặc ngôn ngữ khác, chỉ để xem.</p>
+        <OtherVideos
+          links={others}
+          main={url}
+          disabled={save.isPending}
+          onChange={setOthers}
+          onMain={(link) => {
+            const label = sameVideo(url, current) ? keptLabel : null
+            setOthers(othersAfterMain({ sourceUrl: url.trim(), otherVideos: others }, link.url, true, label))
+            setUrl(link.url)
+          }}
+        />
+      </div>
       {(problem || save.error) && (
         <p className="type-body text-destructive" role="alert">
           {problem || tournamentError(save.error)}

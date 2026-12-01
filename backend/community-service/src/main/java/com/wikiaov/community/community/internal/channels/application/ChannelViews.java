@@ -55,6 +55,41 @@ public final class ChannelViews {
         UPCOMING
     }
 
+    /**
+     * Who published videos and which channels some links name, so an editor can tell the organizer's own broadcast
+     * from a re-stream. A video that is private, removed or unknown is left out of {@code videos}; a link that names
+     * no channel YouTube has is left out of {@code channels}.
+     */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record Origins(
+            List<VideoOrigin> videos,
+            List<ChannelOrigin> channels
+    ) {
+        public Origins {
+            videos = List.copyOf(videos);
+            channels = List.copyOf(channels);
+        }
+    }
+
+    /** A public video and the channel that published it. */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record VideoOrigin(
+            String id,
+            String title,
+            String channelId,
+            @Nullable String channelTitle
+    ) {
+    }
+
+    /** The channel a link names, by its id; {@code title} is absent when only the link gave the id. */
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    public record ChannelOrigin(
+            String url,
+            String id,
+            @Nullable String title
+    ) {
+    }
+
     /** Older uploads, newest first; {@code nextPageToken} asks for the ones after them. */
     @JsonInclude(JsonInclude.Include.ALWAYS)
     public record VideoPage(

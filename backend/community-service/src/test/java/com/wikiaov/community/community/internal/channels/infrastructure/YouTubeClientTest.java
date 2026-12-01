@@ -208,6 +208,22 @@ class YouTubeClientTest {
     }
 
     @Test
+    void aVideoNamesTheChannelThatPublishedIt() {
+        answers.put("/youtube/v3/videos", json("""
+                {"items":[
+                 {"id":"CCCCCCCCCCC","snippet":{"title":"Final","publishedAt":"2026-11-20T10:00:00Z",
+                  "channelId":"UCy19QXxbCHh8qVVCbuGk-ig","channelTitle":" Garena RoV Thailand "}},
+                 {"id":"FFFFFFFFFFF","snippet":{"title":"Old","publishedAt":"2026-11-26T10:00:00Z"}}]}
+                """));
+
+        var videos = client.videos(List.of("CCCCCCCCCCC", "FFFFFFFFFFF"));
+
+        assertThat(videos.get(0).channelId()).isEqualTo("UCy19QXxbCHh8qVVCbuGk-ig");
+        assertThat(videos.get(0).channelTitle()).isEqualTo("Garena RoV Thailand");
+        assertThat(videos.get(1).channelId()).isNull();
+    }
+
+    @Test
     void aQuotaRefusalIsToldApart() {
         answers.put("/youtube/v3/videos", new Answer(403, "application/json", """
                 {"error":{"code":403,"message":"The request cannot be completed because you have exceeded your quota.",

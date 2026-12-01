@@ -88,6 +88,11 @@ export const tournamentKeys = {
   stats: (actorKey: string) => [...all, "tournament-stats", actorKey] as const,
   /** The uploads of an organizer's YouTube channel read back past one match day, for the Shorts of its fights. */
   organizerChannel: (pageId: string, day: number | null) => [...all, "organizer-channel", pageId, day] as const,
+  /** The organizer's page as readers see it, for the channels it links. */
+  organizerPage: (pageId: string | null) => [...all, "organizer-page", pageId] as const,
+  /** Who published each video, beside the channels the tournament calls its own. */
+  videoOrigins: (ids: readonly string[], channels: readonly string[]) =>
+    [...all, "video-origins", ids, channels] as const,
   catalog: (actorKey: string, scope?: CatalogScope) =>
     [
       ...all,

@@ -9,6 +9,7 @@ import {
   matchSeriesId,
   matchState,
   orderedMatchGames,
+  otherMatchVideos,
   planZone,
 } from "../src/lib/match-model.ts"
 
@@ -70,4 +71,20 @@ test("game navigation keeps only the exact series and sorts by game number rathe
     ["first", "last"],
   )
   assert.equal(games[0]?.id, "last")
+})
+
+test("other videos of a match and its games are listed once, never as one of the main videos", () => {
+  const main = "https://www.youtube.com/watch?v=IHQBJayxnLM"
+  const restream = { url: "https://youtu.be/UhKWKEWq03c", label: "BLV Thanh Tùng" }
+  const game = (number: number, content: Partial<PublishedGame["content"]>) =>
+    ({ id: `g${number}`, content: { seriesId: "s", number, ...content } }) as PublishedGame
+
+  assert.deepEqual(
+    otherMatchVideos({ sourceUrl: main, otherVideos: [restream, { url: "https://youtu.be/IHQBJayxnLM?t=5" }] }, [
+      game(1, { sourceUrl: main, otherVideos: [{ url: "https://www.youtube.com/watch?v=UhKWKEWq03c", label: null }] }),
+      game(2, { sourceUrl: "https://youtu.be/vleSXxe6LEY", otherVideos: [{ url: "https://youtu.be/vleSXxe6LEY" }] }),
+    ]),
+    [restream],
+  )
+  assert.deepEqual(otherMatchVideos(undefined, []), [])
 })

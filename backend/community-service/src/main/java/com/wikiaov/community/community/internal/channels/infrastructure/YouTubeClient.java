@@ -202,7 +202,8 @@ class YouTubeClient implements YouTubeSource {
         return Optional.of(new VideoFacts(item.id(), snippet.title() == null ? "" : snippet.title().strip(),
                 published, seconds(item.contentDetails() == null ? null : item.contentDetails().duration()),
                 item.statistics() == null ? null : YouTubeFeedReader.count(item.statistics().viewCount()),
-                broadcast));
+                broadcast, blank(snippet.channelId()) ? null : snippet.channelId().strip(),
+                blank(snippet.channelTitle()) ? null : snippet.channelTitle().strip()));
     }
 
     /** An ISO 8601 length such as {@code PT1H2M3S}; a stream that has not ended has {@code P0D}, which is none. */
@@ -231,6 +232,10 @@ class YouTubeClient implements YouTubeSource {
 
     private static boolean secure(@Nullable String url) {
         return url != null && url.startsWith("https://");
+    }
+
+    private static boolean blank(@Nullable String value) {
+        return value == null || value.isBlank();
     }
 
     private static <T> Stream<T> items(@Nullable List<T> items) {
@@ -377,7 +382,9 @@ class YouTubeClient implements YouTubeSource {
     record VideoSnippet(
             String title,
             String publishedAt,
-            String liveBroadcastContent
+            String liveBroadcastContent,
+            String channelId,
+            String channelTitle
     ) {
     }
 

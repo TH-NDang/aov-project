@@ -236,7 +236,14 @@ export type SeriesContent = {
   /** The people who worked this match's broadcast, besides the tournament's crew. */
   broadcast?: CrewMember[]
   mvpPlayerId?: string | null
+  /** Videos of the match besides `sourceUrl`, such as a re-stream with other commentators. */
+  otherVideos?: VideoLink[]
 }
+/**
+ * Another video of a match or a game than its `sourceUrl`, such as a re-stream by commentators of another language.
+ * `sourceUrl` stays the video of the organizer's own channel: every video second recorded for a game is a second of it.
+ */
+export type VideoLink = { url: string; label?: string | null }
 export type SeriesResult = {
   scoreA: number
   scoreB: number
@@ -371,6 +378,8 @@ export type GameContent = {
   timeline?: GameTimeline
   draft?: GameDraft
   mvpPlayerId?: string | null
+  /** Videos of the game besides `sourceUrl`; no time of the game refers to them. */
+  otherVideos?: VideoLink[]
 }
 export type DocumentView<T> = {
   id: string

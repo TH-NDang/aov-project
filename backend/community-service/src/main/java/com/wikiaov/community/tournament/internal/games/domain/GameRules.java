@@ -3,7 +3,6 @@ package com.wikiaov.community.tournament.internal.games.domain;
 import com.wikiaov.community.tournament.internal.domain.BuildPath;
 import com.wikiaov.community.tournament.internal.domain.CatalogLocales;
 import com.wikiaov.community.tournament.internal.domain.SourceUrls;
-
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ArcanaAllocation;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.BuildStep;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
@@ -23,6 +22,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Seat;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Side;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.TimelineEvent;
+import com.wikiaov.community.tournament.internal.domain.VideoLinks;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -123,6 +123,7 @@ public final class GameRules {
         if (!SourceUrls.valid(game.sourceUrl())) {
             errors.add("sourceUrl.invalid");
         }
+        errors.addAll(VideoLinks.problems(game.sourceUrl(), game.otherVideos()));
         if (game.number() != null && (game.number() < 1 || game.number() > MAX_GAME_NUMBER)) {
             errors.add("number.range");
         }
