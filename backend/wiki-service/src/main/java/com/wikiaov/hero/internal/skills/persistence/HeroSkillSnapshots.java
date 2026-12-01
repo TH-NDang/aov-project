@@ -79,9 +79,9 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
         }
         identities.flush();
         snapshots.saveAndFlush(new SkillSnapshotRow(revisionId, heroId, skill.skillKey(), skill.kind(),
-                skill.formKey(), skill.displayOrder(), skill.iconAssetId()));
+                skill.formKey(), skill.displayOrder(), skill.iconAssetId(), skill.variantKind()));
         translations.saveAll(skill.translations().stream().map(t -> new SkillTranslationRow(revisionId,
-                skill.skillKey(), t.locale(), t.name(), t.description(), t.summary())).toList());
+                skill.skillKey(), t.locale(), t.name(), t.description(), t.summary(), t.condition())).toList());
         for (int n = 0; n < skill.effects().size(); n++) {
             var effect = skill.effects().get(n);
             effects.save(new SkillEffectRow(revisionId, skill.skillKey(), n, effect.effectType(), effect.metadata()));
@@ -176,12 +176,13 @@ public class HeroSkillSnapshots implements HeroSectionSnapshots {
                     skill.getDisplayOrder(), skill.getIconAssetId(),
                     skillTexts.getOrDefault(skill.getSkillKey(), List.of()).stream()
                             .map(t -> new SkillTranslation(t.getLocale(), t.getName(), t.getDescription(),
-                                    t.getSummary()))
+                                    t.getSummary(), t.getVariantCondition()))
                             .toList(),
                     effectRows.getOrDefault(skill.getSkillKey(), List.of()).stream()
                             .map(effect -> new Effect(effect.getEffectType(), effect.getMetadata())).toList(),
                     iconRows.getOrDefault(skill.getSkillKey(), List.of()).stream()
-                            .map(icon -> new SkillStateIcon(icon.getAssetId(), icon.getLabel())).toList()))
+                            .map(icon -> new SkillStateIcon(icon.getAssetId(), icon.getLabel())).toList(),
+                    skill.getVariantKind()))
                     .toList(),
                     references.getOrDefault(id, List.of()), traitsById.getOrDefault(id, List.of())));
         }

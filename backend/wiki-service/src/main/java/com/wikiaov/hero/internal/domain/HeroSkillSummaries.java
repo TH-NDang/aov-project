@@ -9,14 +9,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Keeps the summaries editors wrote when skills are replaced by text that carries none, such as the game's own. */
+/**
+ * Keeps what editors wrote about skills (summaries, variant kinds and variant conditions) when skills are replaced by
+ * text that carries none, such as the game's own.
+ */
 public final class HeroSkillSummaries {
     private HeroSkillSummaries() {
     }
 
     /**
-     * Each incoming translation without a summary takes the one its skill already had in the same locale. Incoming
-     * skills may not be validated yet, so an incomplete entry is passed on unchanged for validation to refuse.
+     * Each incoming skill without a variant kind takes the one it already had, and each incoming translation without a
+     * summary or condition takes the one its skill already had in the same locale. Incoming skills may not be validated
+     * yet, so an incomplete entry is passed on unchanged for validation to refuse.
      */
     public static List<Skill> retain(List<Skill> previous, List<Skill> incoming) {
         Map<String, Skill> existing = new HashMap<>();
@@ -37,22 +41,26 @@ public final class HeroSkillSummaries {
     }
 
     private static Skill retain(Skill prior, Skill skill) {
-        Map<String, String> summaries = new HashMap<>();
-        prior.translations().stream().filter(text -> text.summary() != null)
-                .forEach(text -> summaries.put(text.locale(), text.summary()));
-        if (summaries.isEmpty()) {
-            return skill;
+        var result = skill.variantKind() == null && prior.variantKind() != null
+                ? skill.withVariantKind(prior.variantKind())
+                : skill;
+
+        Map<String, SkillTranslation> written = new HashMap<>();
+        prior.translations().stream().filter(text -> text.summary() != null || text.condition() != null)
+                .forEach(text -> written.put(text.locale(), text));
+        if (written.isEmpty()) {
+            return result;
         }
 
         List<SkillTranslation> translations = new ArrayList<>();
         for (var text : skill.translations()) {
-            translations.add(text == null || text.summary() != null || !summaries.containsKey(text.locale())
+            var old = text == null ? null : written.get(text.locale());
+            translations.add(old == null
                     ? text
                     : new SkillTranslation(text.locale(), text.name(), text.description(),
-                            summaries.get(text.locale())));
+                            text.summary() != null ? text.summary() : old.summary(),
+                            text.condition() != null ? text.condition() : old.condition()));
         }
-
-        return new Skill(skill.skillKey(), skill.kind(), skill.formKey(), skill.displayOrder(), skill.iconAssetId(),
-                Collections.unmodifiableList(translations), skill.effects(), skill.stateIcons());
+        return result.withTranslations(Collections.unmodifiableList(translations));
     }
 }
