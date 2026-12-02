@@ -8,7 +8,7 @@ export const translationFields = {
   lore: "Cốt truyện",
   description: "Mô tả",
   acquisitionNote: "Cách sở hữu",
-  condition: "Có khi",
+  condition: "Điều kiện",
 } as const
 export type TranslationField = keyof typeof translationFields
 export type TranslationText = { locale: string } & Partial<Record<TranslationField, string | null>>

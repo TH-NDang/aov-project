@@ -71,7 +71,7 @@ test("the summary box counts against the length the writing rule asks for and st
 test("a skill's summary is translated like its other texts and named apart from a hero's introduction", () => {
   assert.deepEqual(sectionTextFields.SKILLS, ["name", "condition", "summary", "description"])
   assert.equal(translationFieldLabel("SKILLS", "summary"), "Tóm tắt")
-  assert.equal(translationFieldLabel("SKILLS", "condition"), "Có khi")
+  assert.equal(translationFieldLabel("SKILLS", "condition"), "Điều kiện")
   assert.equal(translationFieldLabel("PROFILE", "summary"), "Giới thiệu")
   assert.equal(translationFieldLabel("SKILLS", "description"), "Mô tả")
 
