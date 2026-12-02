@@ -1387,10 +1387,10 @@ Indonesia), AWC 2018 Bootcamp (AoV Esports, kênh esports của AWC và AIC) và
 kênh thứ hai trên Liquipedia). 7 trận và ván đổi sang bản phát của kênh đó, video cũ lên đầu `otherVideos`; 5 ván
 Throne of Glory 2017 chưa có video nhận video ván đó của kênh. Điều kiện và các bản công bố được sửa như V040.
 
-Lần 3 (migration V042, 02/12/2026): lần rà 01/12 đã bỏ qua video của các kênh Garena. 772 dòng (127 trận, 645 ván)
+Lần 3 (migration V042, 02/12/2026): lần rà 01/12 đã bỏ qua video của các kênh Garena. 572 dòng (126 trận, 446 ván)
 đổi sang video mà chính trận đó đang dùng (ở trận hoặc ở một ván khác): bản phát của kênh mà giải, giải chính hoặc nhà
-tổ chức liên kết (AIC 2023–2025, APL 2023–2026, GCS 2020 và 2022, RPL 2022 Summer), hoặc của kênh esports Việt Nam với
-AIC 2020–2022 là các giải không liên kết kênh nào. Ván không nhận video mà tiêu đề ghi số ván khác. Video cũ lên đầu
+tổ chức liên kết (AIC 2023–2025, APL 2023–2026, GCS 2020 và 2022, RPL 2022 Summer). AIC 2020–2022 chưa liên kết kênh
+nào nên chờ người dùng chốt kênh. Ván không nhận video mà tiêu đề ghi số ván khác. Video cũ lên đầu
 `otherVideos` (tối đa 10 link). Dòng có ghi giây trên video (`sourceTimestampSeconds`, giây của lượt cấm chọn) giữ
 nguyên; điều kiện và các bản công bố còn lại như V040.
 
