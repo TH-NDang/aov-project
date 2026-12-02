@@ -77,7 +77,7 @@ test("a control that grows with the skill's rank keeps its range in the detail",
   assert.equal(control!.detail, "Ma lực bóng tối (khiêu khích 1–1.5 giây, diện rộng)")
 })
 
-test("suppression is suggested as its own trait next to the hard control it also is", () => {
+test("suppression is suggested as its own trait, and a skill with it is not listed as hard control too", () => {
   const suggestions = suggestTraits([
     skill("skill-3", "ACTIVE", "Giam cầm", "Áp chế một tướng địch trong 2.5 giây, gây 300 sát thương phép."),
     skill("skill-2", "ACTIVE", "Xiềng xích", "Trói chân kẻ địch 1 giây. Hiệu ứng này không thể bị thanh tẩy."),
@@ -89,7 +89,8 @@ test("suppression is suggested as its own trait next to the hard control it also
 
   assert.deepEqual(suppress.skillKeys, ["skill-3", "skill-2", "skill-1"], "A stun Purify lifts is no suppression")
   assert.equal(suppress.detail, "Giam cầm (áp chế 2.5 giây); Xiềng xích (trói 1 giây); Vồ mồi (áp chế)")
-  assert.deepEqual(hard.skillKeys, ["skill-3", "skill-2", "skill-1", "passive"])
+  assert.deepEqual(hard.skillKeys, ["passive"], "Only the stun Purify lifts")
+  assert.equal(hard.detail, "Tia sét (choáng 0.5 giây)")
   assert.equal(
     suggestions.findIndex((suggestion) => suggestion.code === "SUPPRESS"),
     suggestions.findIndex((suggestion) => suggestion.code === "HARD_CC") + 1,

@@ -98,8 +98,10 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 - **`SUPPRESS` "Áp chế, không giải được"** (thêm ngày 29/11/2026, V096, chủ dự án chọn): khống chế mà Thanh tẩy và
   "Mở trói" của đồ trợ thủ không giải được, như chủ dự án nhớ ở chiêu cuối Aleister và Arum. Mô tả chính thức của Thanh
   tẩy ("Hóa giải tất cả hiệu ứng bất lợi và khống chế") và Mở trói không nêu ngoại lệ, nên đặc điểm ghi theo từng chiêu
-  và biên tập viên xác nhận. Chiêu đó vẫn mang `HARD_CC`, để bảng Khống chế cứng đủ tướng. Admin gợi ý khi chiêu có nhãn
-  game "Áp chế", chữ "áp chế", hoặc khống chế cứng kèm câu "không thể bị thanh tẩy / hóa giải".
+  và biên tập viên xác nhận. Từ 02/12/2026 (chủ dự án chọn), chiêu đã có `SUPPRESS` thì không mang `HARD_CC` nữa, nên
+  bảng Khống chế cứng không liệt kê chiêu đó (trước đó chiêu giữ cả hai). Admin gợi ý khi chiêu có nhãn game "Áp chế",
+  chữ "áp chế", hoặc khống chế cứng kèm câu "không thể bị thanh tẩy / hóa giải", và bỏ chiêu đó khỏi gợi ý
+  `HARD_CC`.
 - **Mười một nhãn nhịp chiêu và lối chơi** (thêm ngày 29/11/2026, V098, chủ dự án chọn cả 11 trước khi duyệt từng
   tướng theo thứ tự chữ cái):
   - `NO_MANA` "Không tốn năng lượng" là đặc điểm của cả bộ kỹ năng, không gắn kỹ năng nào. Admin gợi ý khi có kỹ năng
