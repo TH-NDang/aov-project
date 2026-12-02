@@ -1354,6 +1354,8 @@ chức). Mọi giây ghi theo video (`sourceTimestampSeconds`, `draft.startSecon
   `otherVideos.label`, `otherVideos.duplicate`. Bản công bố của ván giữ `otherVideos` như mọi trường khác.
 - Kênh chính thức: link kênh YouTube trong `links` của giải, của giải chính và trong hồ sơ nhà tổ chức
   (`organizerPageId`). Admin hỏi `GET /admin/youtube/origins` để biết kênh đăng video chính rồi so với các kênh đó.
+  Kênh gắn vào giải là kênh của nơi phát giải. Kênh Garena của khu vực khác phát lại giải thì không phải kênh chính
+  thức, và không có kênh "Garena" chung cho mọi giải (người dùng chốt 02/12/2026).
 - Admin, bộ ghi ván (dòng "Video") và tấm của trận trong Lịch & kết quả: dưới video chính ghi tên kênh đăng nó, có dấu
   "kênh của giải" khi trùng; khi không trùng thì báo vàng "… không phải kênh của giải". Giải chưa có link kênh nào thì
   chỉ ghi tên kênh. Dòng "Video khác" thêm, bỏ link (kèm tên) và "Làm video chính". Khi đổi video chính sang video
@@ -1363,7 +1365,7 @@ chức). Mọi giây ghi theo video (`sourceTimestampSeconds`, `draft.startSecon
   lần và không lặp video chính nào.
 
 Dữ liệu cũ (migration V040). Lần rà ngày 01/12/2026 trên mọi giải: 6183 trận, 19539 ván, 3094 video YouTube. 63 trận
-và 65 ván dùng video của kênh không phải kênh của giải hay kênh Garena khu vực; 106 trận và 560 ván thuộc giải mà nhà
+và 65 ván dùng video của kênh khác, không phải kênh của giải; 106 trận và 560 ván thuộc giải mà nhà
 tổ chức không có kênh (OGN, CJ ENM, Tencent, Level Infinite, JCG). Không dòng nào trong số đó có mốc theo video. 82
 dòng (43 trận, 39 ván) tìm được bản phát cả buổi của kênh chính thức đúng ngày đấu: video mà các ván khác của trận
 đang dùng, video mà các trận khác cùng ngày của giải đang dùng, hoặc video tìm trên kênh mà giải liên kết (giờ bắt đầu
@@ -1371,8 +1373,17 @@ phát khớp ngày đấu; AIC 2019 không liên kết kênh nào nên dùng kê
 video chính, đưa video cũ lên đầu `otherVideos` với tên kênh, tăng version, và sửa cả bản công bố của ván, bản trận đi
 kèm ván đã công bố và trận trong bản công bố của kế hoạch. Dòng chỉ đổi khi `sourceUrl` vẫn đúng link lúc rà, nên dòng
 đã được sửa tay sau đó giữ nguyên. Dòng AIC 2023 VCF vs FW (video cùng ngày lại là bán kết ngày 23/12) không đổi. Các
-dòng còn lại (đều là bản nháp, phần lớn 2017–2021) chưa tìm được bản phát của kênh mà giải liên kết, hoặc chỉ có bản
-phát của Garena khu vực khác; Admin báo chúng khi mở trận.
+dòng còn lại (đều là bản nháp, phần lớn 2017–2021) chưa tìm được bản phát của kênh mà giải liên kết; Admin báo chúng khi
+mở trận. Lần rà này chưa xét video của các kênh Garena; theo quy tắc ở trên, video của kênh Garena khu vực khác phát lại
+giải không phải video chính thức, nên Admin cũng báo chúng.
+
+Lần 2 (migration V041, 02/12/2026): với các dòng còn lại, đọc lại hộp "Links" trên Liquipedia của từng giải, và bảng
+kênh phát khi giải không có. 5 giải được gắn kênh của nơi phát giải, một lần và chỉ khi chưa có link nào tới kênh đó,
+cả ở giải và ở giải trong bản công bố của kế hoạch: Throne of Glory 2017 (kênh Liên Quân Mobile eSports-Garena, giải ở
+Việt Nam), AIC: Asia 2017 (kênh toàn cầu Arena of Valor), Road to APL 2020 - ASL (Garena AOV Indonesia, vòng loại
+Indonesia), AWC 2018 Bootcamp (AoV Esports, kênh esports của AWC và AIC) và RoV Major League 2017 (Garena LIVE Thailand,
+kênh thứ hai trên Liquipedia). 7 trận và ván đổi sang bản phát của kênh đó, video cũ lên đầu `otherVideos`; 5 ván
+Throne of Glory 2017 chưa có video nhận video ván đó của kênh. Điều kiện và các bản công bố được sửa như V040.
 
 ## Cơ sở dữ liệu
 
