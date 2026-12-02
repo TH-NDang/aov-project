@@ -16,6 +16,7 @@ import {
   SECTIONS,
 } from "@/lib/hero-types"
 import { isUploadableImage } from "@/lib/image-types"
+import type { SkillTextDraft, SkillTextView } from "@/lib/skill-text"
 import type { components } from "@/features/publishing/generated/hero-api"
 export type Request = <T>(path: string, init?: RequestInit) => Promise<T>
 
@@ -140,6 +141,9 @@ export const publishingKeys = {
   forms: (heroId: string) => ["hero-forms", heroId] as const,
   formCandidates: (code: string) => ["hero-form-candidates", code] as const,
   patchViews: (heroId: string) => ["hero-patch-view", heroId] as const,
+  /** Every skill-text report of a hero, refreshed when a revision is saved or published. */
+  skillTexts: (heroId: string) => ["hero-skill-text", heroId] as const,
+  skillText: (heroId: string, revisionId: Maybe) => ["hero-skill-text", heroId, revisionId] as const,
   patchView: (heroId: string, variantId: Maybe, anchorRevisionId: Maybe) =>
     ["hero-patch-view", heroId, variantId, anchorRevisionId] as const,
   allStatSamples: ["hero-stat-samples"] as const,
@@ -347,6 +351,15 @@ export function createPublishingApi(request: Request) {
         "PUT",
         { expectedDraftVersion: revision.version, ...content, changeNote },
       ),
+    /** The later patches whose recorded numbers a published revision's skill text misses (ADR-016). */
+    skillText: (heroId: string, revisionId: string) =>
+      request<SkillTextView>(`/admin/heroes/${heroId}/revisions/${revisionId}/skill-text`),
+    /** A game-patch draft of the revision at a later patch, with the recorded numbers written into its skills. */
+    skillTextDraft: (revision: Revision, patchVariantId: string, changeNote?: string) =>
+      send<SkillTextDraft>(`/admin/heroes/${revision.heroId}/revisions/${revision.id}/skill-text/draft`, "POST", {
+        patchVariantId,
+        ...(changeNote ? { changeNote } : {}),
+      }),
     publish: (revision: Revision, changeNote: string) =>
       send<Revision>(`/admin/heroes/${revision.heroId}/drafts/${revision.id}/publish`, "POST", {
         expectedVersion: revision.version,

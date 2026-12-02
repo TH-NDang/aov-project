@@ -158,6 +158,9 @@ export function createHeroFixture(annotations = false, history = false) {
       return Response.json({ items: [], page: 0, size: 100, totalElements: 0 })
     const path = String(input).replace("/api/wiki/v1", "")
     if (/^\/admin\/heroes\/[^/]+\/skill-images$/.test(path)) return Response.json({ items: [] })
+    // The fixture records no later patch notes, so no revision misses a recorded number.
+    if (/^\/admin\/heroes\/[^/]+\/revisions\/[^/]+\/skill-text$/.test(path))
+      return Response.json({ revisionId: "", patchVariantId: "", patchCode: "", newest: true, patches: [] })
     if (path.startsWith("/admin/reference-skills?"))
       return Response.json({ items: [], page: 0, size: 20, totalElements: 0 })
     if (path.startsWith("/admin/reference-catalog"))
