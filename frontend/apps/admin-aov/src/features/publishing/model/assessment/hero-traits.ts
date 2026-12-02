@@ -393,6 +393,13 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
           ? (sentence(/áp chế/u) ?? tagged("Áp chế"))
           : sentence(UNCLEANSABLE),
       )
+    // A skill with suppression is listed under it alone, not under hard control as well.
+    const hard = found.get("HARD_CC")
+    if (held.length && hard) {
+      hard.skillKeys = hard.skillKeys.filter((key) => key !== skill.skillKey)
+      if (hard.evidence?.skillKey === skill.skillKey) hard.evidence = null
+      if (!hard.skillKeys.length) found.delete("HARD_CC")
+    }
     // One detail part per kind of control on this skill: the skill name, then the effect, its seconds and its area.
     for (const control of controls) {
       const trait = controlTrait(control.type)
@@ -403,8 +410,8 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
       ]
         .filter(Boolean)
         .join(", ")
-      found.get(trait)!.parts.push(`${read.name} (${what})`)
       if (held.includes(control)) found.get("SUPPRESS")!.parts.push(`${read.name} (${what})`)
+      if (!(held.length && trait === "HARD_CC")) found.get(trait)!.parts.push(`${read.name} (${what})`)
     }
 
     // Each kind of movement the sentences name; the game's movement tag alone does not say which, so it reads as a dash.

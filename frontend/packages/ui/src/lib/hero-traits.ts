@@ -252,7 +252,7 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
   },
   {
     // Purify and the release of the support items say they lift every control, yet some skills hold regardless, so
-    // an editor marks them skill by skill (ADR-029); such a skill keeps its hard control too.
+    // an editor marks them skill by skill (ADR-029); such a skill is listed under suppression only, not hard control.
     code: "SUPPRESS",
     group: "CONTROL",
     vi: "Áp chế, không giải được",
