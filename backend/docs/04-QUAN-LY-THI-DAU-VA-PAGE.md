@@ -1355,7 +1355,9 @@ chức). Mọi giây ghi theo video (`sourceTimestampSeconds`, `draft.startSecon
 - Kênh chính thức: link kênh YouTube trong `links` của giải, của giải chính và trong hồ sơ nhà tổ chức
   (`organizerPageId`). Admin hỏi `GET /admin/youtube/origins` để biết kênh đăng video chính rồi so với các kênh đó.
   Kênh gắn vào giải là kênh của nơi phát giải. Kênh Garena của khu vực khác phát lại giải thì không phải kênh chính
-  thức, và không có kênh "Garena" chung cho mọi giải (người dùng chốt 02/12/2026).
+  thức, và không có kênh "Garena" chung cho mọi giải (người dùng chốt 02/12/2026). Khi kênh đó không có video của
+  trận, video chính lấy từ kênh esports Việt Nam (Liên Quân Mobile eSports-Garena) trước, rồi tới các kênh khu vực
+  khác.
 - Admin, bộ ghi ván (dòng "Video") và tấm của trận trong Lịch & kết quả: dưới video chính ghi tên kênh đăng nó, có dấu
   "kênh của giải" khi trùng; khi không trùng thì báo vàng "… không phải kênh của giải". Giải chưa có link kênh nào thì
   chỉ ghi tên kênh. Dòng "Video khác" thêm, bỏ link (kèm tên) và "Làm video chính". Khi đổi video chính sang video
@@ -1384,6 +1386,14 @@ Việt Nam), AIC: Asia 2017 (kênh toàn cầu Arena of Valor), Road to APL 2020
 Indonesia), AWC 2018 Bootcamp (AoV Esports, kênh esports của AWC và AIC) và RoV Major League 2017 (Garena LIVE Thailand,
 kênh thứ hai trên Liquipedia). 7 trận và ván đổi sang bản phát của kênh đó, video cũ lên đầu `otherVideos`; 5 ván
 Throne of Glory 2017 chưa có video nhận video ván đó của kênh. Điều kiện và các bản công bố được sửa như V040.
+
+Lần 3 (migration V042, 02/12/2026): lần rà 01/12 đã bỏ qua video của các kênh Garena. 447 dòng (1 trận, 446 ván)
+đổi sang video mà chính trận đó đang dùng (ở trận hoặc ở một ván khác): bản phát của kênh Liên Quân Mobile
+eSports-Garena mà giải liên kết (AIC 2023–2025, APL 2026). Người dùng chọn kênh esports VN làm video chính (lượt theo dõi
+tốt) và giữ video kênh Arena of Valor trong `otherVideos` cho người xem khu vực khác, nên các dòng chuyển sang kênh khu
+vực khác và AIC 2020–2022 để lần sau. Ván không nhận video mà tiêu đề ghi số ván khác. Video cũ lên đầu `otherVideos`
+(tối đa 10 link). Dòng có ghi giây trên video (`sourceTimestampSeconds`, giây của lượt cấm chọn) giữ nguyên; điều kiện
+và các bản công bố còn lại như V040.
 
 ## Cơ sở dữ liệu
 
