@@ -174,6 +174,77 @@ class HeroMediaWorkspaceIntegrationTest {
     }
 
     @Test
+    void imageRemovalDropsOnlyCollectedOptionsAndLaterSectionUpdatesDoNotBringThemBack() throws Exception {
+        var draft = create("airi", "Airi");
+        UUID mainHead = assets.get(MediaSemanticType.HERO_HEAD);
+        UUID oldHead = asset(MediaSemanticType.HERO_HEAD);
+        draft = update(draft, "media-bindings", Map.of("bindings", Map.of("HEAD", mainHead),
+                "images", Map.of("HEAD", List.of(image(mainHead, "Main"), image(oldHead, "Old copy")))));
+        UUID portrait = asset(MediaSemanticType.HERO_SKIN_ART);
+        UUID copy = asset(MediaSemanticType.HERO_SKIN_ART);
+        UUID other = asset(MediaSemanticType.HERO_SKIN_ART);
+        var skin = skin("celestial", "Celestial Airi");
+        skin.put("portraitAssetId", portrait);
+        skin.put("images", Map.of("PORTRAIT",
+                List.of(image(portrait, "Main"), image(copy, "Same art"), image(other, "Other art"))));
+        draft = update(draft, "skins", Map.of("skins", List.of(skin)));
+        String removals = path(draft) + "/image-removals";
+        long version = number(draft, "version");
+
+        for (var refused : List.of(Map.of("role", "HEAD", "assetId", mainHead),
+                Map.of("skinKey", "celestial", "role", "PORTRAIT", "assetId", portrait),
+                Map.of("skinKey", "celestial", "role", "HEAD", "assetId", copy),
+                Map.of("skinKey", "missing", "role", "PORTRAIT", "assetId", copy),
+                Map.of("role", "SPLASH", "assetId", oldHead))) {
+            assertThat(send(post(removals), Map.of("expectedDraftVersion", version, "images", List.of(refused)), 422))
+                    .containsEntry("code", "HERO_INVALID_CONTENT");
+        }
+        send(post(removals), Map.of("expectedDraftVersion", version, "images", List.of()), 400);
+        send(post(removals), Map.of("expectedDraftVersion", version, "images",
+                List.of(Map.of("skinKey", "Not A Key", "role", "PORTRAIT", "assetId", copy))), 400);
+        assertThat(send(post(removals), Map.of("expectedDraftVersion", version - 1, "images",
+                List.of(Map.of("role", "HEAD", "assetId", oldHead))), 409))
+                .containsEntry("code", "HERO_REVISION_VERSION_CONFLICT");
+        assertThat(number(map(send(get(revisionPath(draft)), null, 200).get("revision")), "version"))
+                .isEqualTo(version);
+
+        draft = send(post(removals), Map.of("expectedDraftVersion", version, "changeNote", "Gỡ ảnh trùng",
+                "images", List.of(Map.of("role", "HEAD", "assetId", oldHead),
+                        Map.of("skinKey", "celestial", "role", "PORTRAIT", "assetId", copy))),
+                200);
+        assertThat(number(draft, "version")).isEqualTo(version + 2);
+        var content = map(send(get(revisionPath(draft)), null, 200).get("content"));
+        var bindings = map(content.get("mediaBindings"));
+        assertThat(map(bindings.get("bindings"))).containsEntry("HEAD", mainHead.toString());
+        assertThat(rows(map(bindings.get("images")).get("HEAD"))).extracting(row -> row.get("assetId"))
+                .containsExactly(mainHead.toString());
+        var stored = rows(map(content.get("skins")).get("skins")).getFirst();
+        assertThat(stored).containsEntry("portraitAssetId", portrait.toString());
+        assertThat(rows(map(stored.get("images")).get("PORTRAIT"))).extracting(row -> row.get("assetId"))
+                .containsExactly(portrait.toString(), other.toString());
+        UUID heroId = uuid(draft, "heroId");
+        assertThat(usages(copy)).noneMatch(usage -> usage.ownerId().equals(heroId));
+        assertThat(usages(oldHead)).noneMatch(usage -> usage.ownerId().equals(heroId));
+        assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE action='HERO_IMAGES_REMOVED' "
+                + "AND aggregate_id=?").param(heroId).query(Long.class).single()).isEqualTo(2L);
+
+        skin.remove("images");
+        draft = update(draft, "skins", Map.of("skins", List.of(skin)));
+        draft = update(draft, "media-bindings", Map.of("bindings", Map.of("HEAD", mainHead)));
+        content = map(send(get(revisionPath(draft)), null, 200).get("content"));
+        assertThat(rows(map(map(content.get("mediaBindings")).get("images")).get("HEAD")))
+                .extracting(row -> row.get("assetId")).containsExactly(mainHead.toString());
+        assertThat(rows(map(rows(map(content.get("skins")).get("skins")).getFirst().get("images")).get("PORTRAIT")))
+                .extracting(row -> row.get("assetId")).containsExactly(portrait.toString(), other.toString());
+
+        mvc.perform(post(removals).with(jwt().authorities(new SimpleGrantedAuthority("catalog:read")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("expectedDraftVersion", number(draft, "version"), "images",
+                        List.of(Map.of("skinKey", "celestial", "role", "PORTRAIT", "assetId", other))))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void usageReportCountsOnlyPlacesThatReallyShowAnImage() throws Exception {
         var draft = complete(create("nakroth", "Nakroth"));
         UUID head = asset(MediaSemanticType.HERO_SKIN_ART);

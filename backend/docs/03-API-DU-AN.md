@@ -2821,6 +2821,17 @@ không có images được đọc như bản đồ rỗng. Ảnh tướng theo s
 mọi ảnh trang phục dùng HERO_SKIN_ART. Đổi ảnh chính giữ ứng viên cũ/mới. Các request section vẫn
 cần expectedDraftVersion, chỉ ghi DRAFT; snapshot PUBLISHED bất biến.
 
+**Gỡ ảnh bổ sung (02/12/2026).** Vì `PUT .../media-bindings`, `PUT .../skins`, nhập dữ liệu và
+`skin-images/publish` luôn giữ lại mọi ImageOption đã có, ảnh bổ sung chỉ rời bản nháp qua
+`POST /api/wiki/v1/admin/heroes/{heroId}/drafts/{draftId}/image-removals` (cần `hero:write`), body
+`{expectedDraftVersion, images:[{skinKey?, role, assetId}], changeNote?}` với 1–200 ảnh. Thiếu `skinKey` là ảnh
+của tướng (MEDIA_BINDINGS), có `skinKey` là ảnh của trang phục đó (SKINS). Ảnh chính của vai trò bị từ chối (đổi ảnh
+chính trước), ảnh không có trong danh sách của đối tượng, trang phục không có trong nháp cũng trả
+`422 HERO_INVALID_CONTENT`; version lệch trả `409 HERO_REVISION_VERSION_CONFLICT`. Mỗi section thay đổi tạo một
+snapshot mới, tăng version nháp một lần và ghi audit `HERO_IMAGES_REMOVED`; response là `HeroRevisionView` của nháp.
+Tệp ảnh vẫn ở Media và các bản đã xuất bản vẫn tham chiếu nó, nên gỡ không xóa hay purge asset. Admin có nút
+“Gỡ ảnh này” cho ảnh bổ sung trong phần xem ảnh tướng/trang phục.
+
 `headAssetId` của trang phục vẫn được lưu và trả về như trước nhưng Admin không còn hiển thị hay cho chọn: tab Trang phục,
 form trang phục và tab Head của Không gian ảnh đều bỏ. Lưu trang phục không xóa giá trị đã có. Wiki vẫn đọc `head` từ danh
 sách trang phục công khai để vẽ thay khi trang phục thiếu chân dung; mục 35 nói rõ cách đếm loại tham chiếu này.
