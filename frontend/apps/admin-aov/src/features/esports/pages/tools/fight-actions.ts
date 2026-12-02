@@ -1,15 +1,17 @@
 import type { Fight } from "@aov/community-contracts"
 import { formatClock } from "@/lib/clock"
-import { replaceFight } from "../../model/fights"
+import { readFights, replaceFight, scoreBefore, startBoard } from "../../model/fights"
 import { pressedSecond } from "../../model/quick-moment"
+import { chapterClock } from "../../model/series-vod"
 import type { GameDesk } from "../game-desk"
 import { momentRefusal, videoSecond } from "./moment-actions"
 
 const fightName = (fight: Fight) => `giao tranh lúc ${formatClock(fight.fromSeconds)}`
 
 /**
- * The key of a teamfight: the first press starts one at the second on screen, the next ends it there and opens its form
- * with both times. A game without a video takes its fights in the form alone, at typed times.
+ * The key of a teamfight: the first press starts one at the second on screen, with the scoreboard it most likely starts
+ * from to be checked against the screen while it goes on; the next ends it there and opens its form with both times and
+ * that scoreboard. A game without a video takes its fights in the form alone, at typed times.
  */
 export function pressFight(desk: GameDesk): void {
   if (!desk.videoId) return desk.onForm({ fight: {} })
@@ -17,11 +19,14 @@ export function pressFight(desk: GameDesk): void {
   if (refusal) return desk.say(refusal)
   const now = Math.floor(videoSecond(desk))
   const start = desk.fightStart
-  if (start === null) return desk.onFightStart(now)
-  if (pressedSecond(desk.chapter, now) <= pressedSecond(desk.chapter, start))
-    return desk.say(`Giao tranh bắt đầu lúc ▸${formatClock(start)}: cho video chạy qua mốc đó rồi bấm kết thúc.`)
+  if (start === null) {
+    const before = scoreBefore(readFights(desk.entry.content), Math.floor(chapterClock(desk.chapter, now)))
+    return desk.onFightStart({ second: now, ...startBoard(before) })
+  }
+  if (pressedSecond(desk.chapter, now) <= pressedSecond(desk.chapter, start.second))
+    return desk.say(`Giao tranh bắt đầu lúc ▸${formatClock(start.second)}: cho video chạy qua mốc đó rồi bấm kết thúc.`)
   desk.onFightStart(null)
-  desk.onForm({ fight: { from: start, to: now } })
+  desk.onForm({ fight: { from: start.second, to: now, board: { board: start.board, guess: start.guess } } })
 }
 
 /** Saves what the form holds and closes it; a refused save brings the form back with what was typed. */

@@ -8,7 +8,7 @@ import { FightList } from "../../components/game/fight-list"
 import { MomentList } from "../../components/game/moment-list"
 import { ObjectivePad } from "../../components/game/objective-pad"
 import { usePlayheadValue } from "../../components/game/use-playhead"
-import { readFights, scoreBefore } from "../../model/fights"
+import { objectivesIn, readFights, scoreBefore } from "../../model/fights"
 import { placeAt } from "../../model/playback-place"
 import { chapterClock, chapterVideo } from "../../model/series-vod"
 import { objectivesAt, type TimelineEvent } from "../../model/timeline"
@@ -16,7 +16,14 @@ import { readTimeline } from "../../model/timeline-io"
 import { videoToGame, youtubeWatchUrl } from "../../model/vod"
 import type { GameDesk } from "../game-desk"
 import { deleteFight, pressFight, saveFight } from "./fight-actions"
-import { deleteMoment, momentRefusal, moveMoment, recordObjective, saveMoment } from "./moment-actions"
+import {
+  deleteMoment,
+  momentRefusal,
+  moveMoment,
+  recordObjective,
+  recordObjectiveAt,
+  saveMoment,
+} from "./moment-actions"
 import { newMomentRefusal } from "./new-moment"
 
 /** Moments recorded before the tab took teamfights: kills and notes, kept as they were. */
@@ -52,7 +59,7 @@ export function MomentsTool({ desk }: { desk: GameDesk }) {
       ) : (
         <div className="esp-fight-top">
           <Pad desk={desk} events={events} />
-          {editable && <Fighting desk={desk} next={fights.length + 1} now={now} />}
+          {editable && <Fighting desk={desk} next={fights.length + 1} now={now} events={events} />}
         </div>
       )}
       <FightList
@@ -115,18 +122,36 @@ function Pad({ desk, events }: { desk: GameDesk; events: TimelineEvent[] }) {
 }
 
 /** The bar of the fight going on, or of the next one. */
-function Fighting({ desk, next, now }: { desk: GameDesk; next: number; now: number | null }) {
-  const { chapter, playhead, videoId, fightStart } = desk
+function Fighting({
+  desk,
+  next,
+  now,
+  events,
+}: {
+  desk: GameDesk
+  next: number
+  now: number | null
+  events: TimelineEvent[]
+}) {
+  const { chapter, playhead, videoId, fightStart, view } = desk
   const refusal = usePlayheadValue(playhead, () => (videoId ? momentRefusal(desk) : null))
+  const started = fightStart === null ? null : Math.floor(chapterClock(chapter, fightStart.second))
+  const taken = started === null || now === null ? [] : objectivesIn({ fromSeconds: started, toSeconds: now }, events)
   return (
     <FightBar
       number={next}
       clock={videoId ? now : null}
-      started={fightStart === null ? null : Math.floor(chapterClock(chapter, fightStart))}
+      started={started}
+      teams={{ BLUE: view.sides.BLUE.team, RED: view.sides.RED.team }}
+      board={fightStart}
+      taken={taken}
       refusal={refusal}
       byHand={!videoId}
       keycaps={!desk.compact}
       onPress={() => pressFight(desk)}
+      onBoard={(board) => {
+        if (fightStart) desk.onFightStart({ ...fightStart, board, guess: null })
+      }}
       onCancel={() => desk.onFightStart(null)}
     />
   )
@@ -214,13 +239,15 @@ function FightEditor({ desk, events }: { desk: GameDesk; events: TimelineEvent[]
       number={at >= 0 ? at + 1 : fights.length + 1}
       video={video}
       knownDuration={view.durationSeconds}
-      start={{ from: form.from, to: form.to }}
+      start={{ from: form.from, to: form.to, board: form.board }}
       editing={form.editing}
       refused={form.refused}
       events={events}
       shorts={{ tournamentId: desk.tournamentId, day: desk.matchDay, teams }}
       scoreBefore={before}
       onSeek={video ? (second) => desk.seekGame(second) : undefined}
+      onAddObjective={(side, objective, at) => recordObjectiveAt(desk, side, objective, at)}
+      onRemoveObjective={(event) => deleteMoment(desk, event)}
       onSave={(fight) => saveFight(desk, fight, form.editing ?? null)}
       onCancel={() => desk.onForm(null)}
     />

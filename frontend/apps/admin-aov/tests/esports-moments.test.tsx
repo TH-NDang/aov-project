@@ -366,6 +366,77 @@ test("one press starts a fight at the second on screen, the next ends it and ope
   assert.equal(fightForm(), null)
 })
 
+test("the scoreboard a fight began from is read in the bar while it goes on, and the form counts its lives from it", async () => {
+  const kept = await tool({
+    content: withFights([fight("f1", 100, 130, "RED", { blueKills: 1, redKills: 3, blueScore: 4, redScore: 6 })]),
+    at: 4158.6,
+  })
+  await click(document.querySelector(".esp-fight-start"))
+  const bar = () => document.querySelector<HTMLElement>(".esp-fight-bar")!
+  assert.deepEqual(
+    [board("AZU lúc bắt đầu").value, board("CRI lúc bắt đầu").value],
+    ["4", "6"],
+    "the bar starts from the scoreboard the fight before ended with",
+  )
+  assert.match(bar().textContent!, /theo giao tranh 1 · sửa nếu khác/)
+  await type(board("AZU lúc bắt đầu"), "5")
+  await type(board("CRI lúc bắt đầu"), "7x")
+  assert.equal(board("CRI lúc bắt đầu").value, "7", "a box of the scoreboard keeps digits alone")
+  assert.doesNotMatch(bar().textContent!, /theo giao tranh/, "what was typed is no guess")
+  await act(async () => kept.play(4158.6 + 30))
+  await click(startsWith("Kết thúc"))
+  assert.deepEqual([board("AZU lúc bắt đầu").value, board("CRI lúc bắt đầu").value], ["5", "7"])
+  assert.doesNotMatch(fightForm()!.textContent!, /theo giao tranh/)
+  await type(board("AZU lúc kết thúc"), "6")
+  await type(board("CRI lúc kết thúc"), "10")
+  assert.match(fightForm()!.textContent!, /Giao tranh này: AZU 1 – 3 CRI mạng/)
+})
+
+test("a fight with no scoreboard to start from asks for it in the bar", async () => {
+  await tool({ content: withFights([fight("f1", 100, 130, "RED")]), at: 4158.6 })
+  await click(document.querySelector(".esp-fight-start"))
+  assert.deepEqual([board("AZU lúc bắt đầu").value, board("CRI lúc bắt đầu").value], ["", ""])
+  assert.match(document.querySelector(".esp-fight-bar")!.textContent!, /nhìn màn hình rồi gõ/)
+  await click(named("Hủy"))
+  assert.equal(document.querySelector('input[aria-label="AZU lúc bắt đầu"]'), null)
+})
+
+test("the bar shows the objectives taken since the fight began", async () => {
+  const kept = await tool({ at: 4158.6 })
+  await click(document.querySelector(".esp-fight-start"))
+  const taken = () => document.querySelector<HTMLElement>('.esp-fight-bar [aria-label="Mục tiêu trong giao tranh"]')!
+  assert.match(taken().textContent!, /chưa có · ghi ở bảng trên/)
+  await act(async () => kept.play(4158.6 + 10))
+  await click(key("TURRET", "BLUE"))
+  assert.match(taken().textContent!, /Trụ · AZU/)
+  assert.doesNotMatch(taken().textContent!, /chưa có/)
+})
+
+test("the form puts the lives and objectives of each team under it, and adds an objective the fight won", async () => {
+  const kept = await tool({ content: withMoments(objective("t", 445, "BLUE")), at: 4158.6 })
+  await click(document.querySelector(".esp-fight-start"))
+  await act(async () => kept.play(4158.6 + 20))
+  await click(startsWith("Kết thúc"))
+  await type(board("AZU lúc kết thúc"), "2")
+  await type(board("CRI lúc kết thúc"), "1")
+  const side = (code: Side) => fightForm()!.querySelector<HTMLElement>(`.esp-fight-side[data-side="${code}"]`)!
+  assert.match(side("BLUE").textContent!, /2 mạng/)
+  assert.ok(side("BLUE").querySelector('[title="Trụ"]'), "the turret it took stands under the team")
+  assert.match(side("RED").textContent!, /1 mạng/)
+  assert.equal(side("RED").querySelector('[title="Rồng"]'), null)
+  assert.match(fightForm()!.textContent!, /thêm lúc 7:40/)
+  await click(named("Thêm Rồng của CRI"))
+  await flush()
+  const added = readTimeline(kept.content()).find((event) => event.kind === "OBJECTIVE" && event.side === "RED")
+  assert.deepEqual([added?.at, added?.kind === "OBJECTIVE" && added.objective], [460, "ABYSSAL_DRAGON"])
+  assert.equal(kept.changes.at(-1)?.text, "Đã ghi Rồng của CRI lúc 7:40")
+  assert.ok(side("RED").querySelector('[title="Rồng"]'))
+  assert.ok(fightForm(), "the form stays open")
+  await click(named("Xóa Rồng của CRI lúc 7:40"))
+  await flush()
+  assert.equal(readTimeline(kept.content()).length, 1)
+})
+
 test("a fight ends only after it began", async () => {
   const kept = await tool({ at: 4158 })
   await click(document.querySelector(".esp-fight-start"))

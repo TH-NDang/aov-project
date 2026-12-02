@@ -6,6 +6,7 @@
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from "react"
 import type { Catalog, DocumentView, GameContent, Lane, Reference, Side } from "@aov/community-contracts"
 import type { MomentForm, RecordedChange } from "../../src/features/esports/model/desk"
+import type { FightStart } from "../../src/features/esports/model/fights"
 import { buildGameView } from "../../src/features/esports/model/game-view"
 import { itemLookups } from "../../src/features/esports/model/item-lookups"
 import type { RosterOption } from "../../src/features/esports/model/line-up"
@@ -136,7 +137,7 @@ export function deskOf({
   let held: Promise<void> | null = null
   let activeId = overrides.activeId ?? null
   let form: MomentForm | null = overrides.form ?? null
-  let fightStart: number | null = overrides.fightStart ?? null
+  let fightStart: FightStart | null = overrides.fightStart ?? null
   const listeners = new Set<() => void>()
   const playhead = createPlayhead(at)
   const videoId = overrides.videoId === undefined ? VIDEO : overrides.videoId
@@ -212,8 +213,8 @@ export function deskOf({
         form = next
         draw()
       },
-      onFightStart: (second) => {
-        fightStart = second
+      onFightStart: (start) => {
+        fightStart = start
         draw()
       },
       matchDay: null,

@@ -11,6 +11,7 @@ import { useGameSavers } from "../data/use-game-saver"
 import { useMatchRecording, useMatchViews } from "../data/use-match-recording"
 import type { SeriesRecord } from "../model/competition"
 import type { DeskPanel } from "../model/desk"
+import type { FightStart } from "../model/fights"
 import { openNumbers } from "../model/game-tabs"
 import type { buildGameView, TeamView } from "../model/game-view"
 import type { RosterOption } from "../model/line-up"
@@ -77,8 +78,8 @@ function useStudio(props: MatchStudioProps) {
   const words = useStudioWords()
   const [panelState, setPanel] = useState<DeskPanel | null>(null)
   const [forms, setForms] = useState<MomentForms>({})
-  /** The video second the teamfight going on in each game began. */
-  const [fightStarts, setFightStarts] = useState<Record<string, number>>({})
+  /** The teamfight going on in each game: the video second it began and the scoreboard then. */
+  const [fightStarts, setFightStarts] = useState<Record<string, FightStart>>({})
   /** A mark of the game on the desk is pressed on the timeline, so the video that follows it chooses no other game. */
   const [moving, setMoving] = useState(false)
   // The quick entry closes with the last number it could fill in.
@@ -190,11 +191,11 @@ function useStudio(props: MatchStudioProps) {
     onActive: (id: string | null) => setSelected(id && gameId ? { gameId, id } : null),
     onForm: tools.onForm,
     fightStarts,
-    onFightStart: (id: string, second: number | null) =>
+    onFightStart: (id: string, start: FightStart | null) =>
       setFightStarts((current) => {
         const next = { ...current }
-        if (second === null) delete next[id]
-        else next[id] = second
+        if (start === null) delete next[id]
+        else next[id] = start
         return next
       }),
     onTouch: tools.onTouch,

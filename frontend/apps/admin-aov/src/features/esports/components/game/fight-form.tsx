@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react"
-import type { Fight, Side } from "@aov/community-contracts"
-import { Star } from "lucide-react"
+import type { Fight, ObjectiveKind, Side } from "@aov/community-contracts"
+import { Plus, Star, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { Switch } from "@aov/ui/components/switch"
@@ -15,13 +15,16 @@ import {
   readScoreboard,
   scoreAtEnd,
   scoreAtStart,
+  startBoard,
   tallyFight,
   type FightSide,
+  type ScoreBefore,
   type Scoreboard,
+  type StartBoard,
 } from "../../model/fights"
 import type { GameView } from "../../model/game-view"
-import { OBJECTIVE_NAMES } from "../../model/quick-moment"
-import type { TimelineEvent } from "../../model/timeline"
+import { OBJECTIVE_NAMES, PAD_OBJECTIVES } from "../../model/quick-moment"
+import type { ObjectiveEvent, TimelineEvent } from "../../model/timeline"
 import { TeamLogo } from "../primitives"
 import type { VideoClock } from "./event-composer"
 import { FightMap } from "./fight-map"
@@ -47,33 +50,28 @@ type Draft = {
 
 const MAX_NOTE = 500
 
-/** The scoreboard a new fight most likely starts from: as the fight before it left it, or 0–0 at the start. */
-export type ScoreBefore = { score: Scoreboard; after: number | null } | null
-
 const typed = (board: Scoreboard | null): [string, string] => (board ? [`${board.blue}`, `${board.red}`] : ["", ""])
-const fromWords = (before: ScoreBefore) =>
-  before ? (before.after === null ? "đầu ván" : `theo giao tranh ${before.after}`) : null
 
-function draftOf(
-  fight: Fight | undefined,
-  start: { from?: number; to?: number },
-  before: ScoreBefore,
-  video?: VideoClock,
-): Draft {
+/** Where a new fight is: its two times, and the scoreboard read when it began while the video played. */
+type FormStart = { from?: number; to?: number; board?: StartBoard }
+
+function draftOf(fight: Fight | undefined, start: FormStart, before: ScoreBefore, video?: VideoClock): Draft {
   const time = (second: number | undefined) => (second === undefined ? "" : formatClock(second))
-  if (!fight)
+  if (!fight) {
+    const board = start.board ?? startBoard(before)
     return {
       from: time(start.from),
       to: time(start.to),
       side: null,
       place: null,
-      start: typed(before?.score ?? null),
+      start: board.board,
       end: ["", ""],
-      startFrom: fromWords(before),
+      startFrom: board.guess,
       highlight: false,
       videoId: null,
       note: "",
     }
+  }
   const shown = (second: number) => time(video ? video.toVideo(second) : second)
   const own = scoreAtStart(fight)
   return {
@@ -81,9 +79,9 @@ function draftOf(
     to: shown(fight.toSeconds),
     side: fightSide(fight),
     place: fight.place ?? null,
-    start: typed(own ?? before?.score ?? null),
+    start: own ? typed(own) : startBoard(before).board,
     end: typed(scoreAtEnd(fight)),
-    startFrom: own ? null : fromWords(before),
+    startFrom: own ? null : startBoard(before).guess,
     highlight: fight.highlight,
     videoId: fight.videoId ?? null,
     note: fight.note ?? "",
@@ -150,11 +148,105 @@ function BoardRow({
   )
 }
 
+/** What a team got out of the fight, under its name where the side that came out ahead is chosen. */
+function Gains({ kills, taken }: { kills: number | null; taken: ObjectiveEvent[] }) {
+  const kinds = PAD_OBJECTIVES.flatMap((objective) => {
+    const count = taken.filter((event) => event.objective === objective).length
+    return count ? [{ objective, count }] : []
+  })
+  const others = taken.length - kinds.reduce((sum, kind) => sum + kind.count, 0)
+  if (kills === null && !taken.length) return null
+  return (
+    <span className="esp-fight-gain">
+      {kills !== null && <span className="esp-num">{kills} mạng</span>}
+      {kinds.map(({ objective, count }) => (
+        <span key={objective} className="esp-fight-gain-kind" title={OBJECTIVE_NAMES[objective]}>
+          <ObjectiveIcon objective={objective} size={16} />
+          {count > 1 && <span className="esp-num">×{count}</span>}
+        </span>
+      ))}
+      {others > 0 && <span>+{others} khác</span>}
+    </span>
+  )
+}
+
 /**
- * The form of one teamfight: when it began and ended, the team that came out ahead, where it happened, the scoreboard
- * at its two ends, whether it is a highlight and its Short. The lives each team took are what the scoreboard grew by,
- * so nobody has to keep count while it lasts; what it won is read from the objectives recorded while it lasted. Times
- * are video positions when the game is placed in its video.
+ * The objectives taken while the fight lasted, each with its time and team, and a key per objective of each team to add
+ * one that was not recorded while the video played.
+ */
+function Taken({
+  game,
+  won,
+  at,
+  onAdd,
+  onRemove,
+}: {
+  game: GameView
+  won: ObjectiveEvent[]
+  /** Game second an added objective takes; null while the times of the fight are not right. */
+  at: number | null
+  onAdd?: (side: Side, objective: ObjectiveKind, at: number) => void
+  onRemove?: (event: ObjectiveEvent) => void
+}) {
+  const team = (side: Side) => game.sides[side].team
+  return (
+    <>
+      {won.length > 0 && (
+        <div className="esp-form-picks">
+          {won.map((event) => (
+            <span key={event.id} className="esp-fight-won" data-side={event.side}>
+              <ObjectiveIcon objective={event.objective} size={18} />
+              <span className="esp-num type-meta">{formatClock(event.at)}</span>
+              {OBJECTIVE_NAMES[event.objective]} · {team(event.side).shortName}
+              {onRemove && (
+                <button
+                  type="button"
+                  className="esp-fight-won-out"
+                  aria-label={`Xóa ${OBJECTIVE_NAMES[event.objective]} của ${team(event.side).shortName} lúc ${formatClock(event.at)}`}
+                  onClick={() => onRemove(event)}
+                >
+                  <X aria-hidden />
+                </button>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+      {onAdd && at !== null ? (
+        <div className="esp-fight-adds">
+          {(["BLUE", "RED"] as const).map((side) => (
+            <span key={side} className="esp-fight-add-side" data-side={side} role="group" aria-label={team(side).name}>
+              <TeamLogo team={team(side)} size={20} />
+              {PAD_OBJECTIVES.map((objective) => (
+                <button
+                  key={objective}
+                  type="button"
+                  className="esp-fight-add"
+                  aria-label={`Thêm ${OBJECTIVE_NAMES[objective]} của ${team(side).shortName}`}
+                  title={`Thêm ${OBJECTIVE_NAMES[objective]} của ${team(side).shortName}`}
+                  onClick={() => onAdd(side, objective, at)}
+                >
+                  <ObjectiveIcon objective={objective} size={22} />
+                  <Plus aria-hidden className="esp-fight-add-plus" />
+                </button>
+              ))}
+            </span>
+          ))}
+          <span className="type-meta esp-num">thêm lúc {formatClock(at)}</span>
+        </div>
+      ) : (
+        !won.length && <span className="type-meta">Mục tiêu ghi trong lúc này tự hiện ở đây.</span>
+      )}
+    </>
+  )
+}
+
+/**
+ * The form of one teamfight: when it began and ended, the scoreboard at its two ends, the objectives taken while it
+ * lasted, the team that came out ahead, where it happened, whether it is a highlight and its Short. The lives each team
+ * took are what the scoreboard grew by, so nobody has to keep count while it lasts; what it won is read from the
+ * objectives recorded while it lasted, and what was not recorded can be added here. Both stand under each team where the
+ * side that came out ahead is chosen. Times are video positions when the game is placed in its video.
  */
 export function FightForm({
   game,
@@ -168,6 +260,8 @@ export function FightForm({
   shorts,
   scoreBefore,
   onSeek,
+  onAddObjective,
+  onRemoveObjective,
   onSave,
   onCancel,
 }: {
@@ -176,8 +270,8 @@ export function FightForm({
   number: number
   video?: VideoClock
   knownDuration: number | null
-  /** Video seconds of a fight just ended, or game seconds without a video. */
-  start: { from?: number; to?: number }
+  /** Video seconds of a fight just ended with the scoreboard read when it began, or game seconds without a video. */
+  start: FormStart
   editing?: Fight
   refused?: Fight
   events: TimelineEvent[]
@@ -186,6 +280,9 @@ export function FightForm({
   scoreBefore: ScoreBefore
   /** Moves the video to a second of the game, to read the scoreboard there. */
   onSeek?: (gameSecond: number) => void
+  /** Records an objective a team took during the fight, at a game second inside it, and takes one out. */
+  onAddObjective?: (side: Side, objective: ObjectiveKind, at: number) => void
+  onRemoveObjective?: (event: ObjectiveEvent) => void
   onSave: (fight: Fight) => void
   onCancel: () => void
 }) {
@@ -276,12 +373,23 @@ export function FightForm({
         "Cân"
       ) : (
         <>
-          <TeamLogo team={team(side)} size={20} />
-          <span className="truncate">{team(side).shortName}</span>
+          <span className="esp-fight-side-team">
+            <TeamLogo team={team(side)} size={20} />
+            <span className="truncate">{team(side).shortName}</span>
+          </span>
+          <Gains
+            kills={side === "BLUE" ? tally.blueKills : tally.redKills}
+            taken={won.filter((event) => event.side === side)}
+          />
         </>
       )}
     </button>
   )
+  // An objective added from the form takes the second the video shows inside the fight, or else its end.
+  const shownAt = video?.now == null ? null : video.toGame(video.now)
+  const addAt = span
+    ? Math.min(span.toSeconds, Math.max(span.fromSeconds, Math.floor(shownAt ?? span.toSeconds)))
+    : null
 
   return (
     <form
@@ -343,10 +451,6 @@ export function FightForm({
         </span>
       </div>
 
-      <Field label="Bên được lợi">
-        <div className="esp-fight-sides">{(["BLUE", "EVEN", "RED"] as const).map(sideButton)}</div>
-      </Field>
-
       <Field label="Số mạng · theo tỉ số trên màn hình">
         <div className="esp-fight-board">
           <span />
@@ -373,6 +477,14 @@ export function FightForm({
         <span aria-live="polite" className={cn("type-meta", tally.problem && "text-destructive")}>
           {tallyWords()}
         </span>
+      </Field>
+
+      <Field label="Mục tiêu trong giao tranh">
+        <Taken game={game} won={won} at={addAt} onAdd={onAddObjective} onRemove={onRemoveObjective} />
+      </Field>
+
+      <Field label="Bên được lợi">
+        <div className="esp-fight-sides">{(["BLUE", "EVEN", "RED"] as const).map(sideButton)}</div>
       </Field>
 
       <Field label="Ở đâu">
@@ -406,21 +518,6 @@ export function FightForm({
             ))}
           </div>
         </div>
-      </Field>
-
-      <Field label="Lấy được">
-        {won.length ? (
-          <div className="esp-form-picks">
-            {won.map((event) => (
-              <span key={event.id} className="esp-fight-won" data-side={event.side}>
-                <ObjectiveIcon objective={event.objective} size={18} /> {OBJECTIVE_NAMES[event.objective]} ·{" "}
-                {team(event.side).shortName}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <span className="type-meta">Mục tiêu ghi trong lúc này tự hiện ở đây.</span>
-        )}
       </Field>
 
       <label className="esp-fight-highlight">
