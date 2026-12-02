@@ -1,7 +1,7 @@
 -- Third pass over the matches whose main video is a re-stream (spec 04, main and other videos). On 02/12/2026 the owner
 -- settled which channel is official: the channel of the place that broadcast the tournament, never a Garena channel of
 -- another region, and no "Garena" channel is shared by every tournament. Where that channel has no video of a match, the
--- Vietnamese esports channel (Liên Quân Mobile eSports-Garena) comes next, then the other regional channels.
+-- Vietnamese esports channel (LQ Mobile eSports-Garena) comes next, then the other regional channels.
 --
 -- The audit of 01/12/2026 had passed over the videos of Garena channels. Here 772 of them (127 matches, 645 games) move
 -- to a video their own match already uses: the match or another of its games has the broadcast of the channel that the
@@ -15,7 +15,7 @@
 -- The videos to move to, by tournament.
 CREATE TEMP TABLE same_match_video (kind text, id uuid, old_url text, new_url text, label text) ON COMMIT DROP;
 INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
--- Arena of Valor International Championship 2020: 84 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor International Championship 2020: 84 -> LQ Mobile eSports-Garena
   ('game', '075d8224-23cd-43da-bba4-4c89119264c5', 'https://www.youtube.com/watch?v=Hd0WD9NweL4', 'https://www.youtube.com/watch?v=p7MACWPrQAQ', 'Garena AOV Indonesia'),
   ('game', '9f9ff828-eef0-4d17-bcd5-5a42cdfe0e71', 'https://www.youtube.com/watch?v=Hd0WD9NweL4', 'https://www.youtube.com/watch?v=p7MACWPrQAQ', 'Garena AOV Indonesia'),
   ('game', '5076bb54-ce3d-491c-a524-edc9d2388e46', 'https://www.youtube.com/watch?v=Hd0WD9NweL4', 'https://www.youtube.com/watch?v=S1SNcCYWkWY', 'Garena AOV Indonesia'),
@@ -100,7 +100,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'b6b6008d-a272-4337-866e-bae1c80efc74', 'https://www.youtube.com/watch?v=zkX9Zyb-ew0', 'https://www.youtube.com/watch?v=nLtho0z8sMg', 'Garena AOV Indonesia'),
   ('game', 'fc7322cb-bbaf-4864-a901-97e1f5cf5b1f', 'https://www.youtube.com/watch?v=zkX9Zyb-ew0', 'https://www.youtube.com/watch?v=nLtho0z8sMg', 'Garena AOV Indonesia'),
   ('game', 'd05c398d-983f-42ec-8cbf-95a4071b9d06', 'https://www.youtube.com/watch?v=zkX9Zyb-ew0', 'https://www.youtube.com/watch?v=nLtho0z8sMg', 'Garena AOV Indonesia'),
--- Arena of Valor International Championship 2021: 57 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor International Championship 2021: 57 -> LQ Mobile eSports-Garena
   ('game', 'c0a1f27b-22a2-4736-96b7-66244985158e', 'https://www.youtube.com/watch?v=7-TO1as-FBQ', 'https://www.youtube.com/watch?v=XuMtrHW229M', 'Garena 傳說對決'),
   ('game', '407fe0a3-5c71-4509-a8e5-c4087428ff8b', 'https://www.youtube.com/watch?v=7-TO1as-FBQ', 'https://www.youtube.com/watch?v=XuMtrHW229M', 'Garena 傳說對決'),
   ('game', 'aa690e5e-81db-40c7-b1de-348a2413673f', 'https://www.youtube.com/watch?v=7-TO1as-FBQ', 'https://www.youtube.com/watch?v=5dfsBtxcSdk', 'Garena 傳說對決'),
@@ -158,7 +158,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', '6321bcd3-7164-41bb-a895-aba96df333d8', 'https://www.youtube.com/watch?v=NukAtneDCQI', 'https://www.youtube.com/watch?v=BDFOurikfzs', 'Garena 傳說對決'),
   ('game', '44b6c6ba-976f-4e28-99d8-044636d659d2', 'https://www.youtube.com/watch?v=NukAtneDCQI', 'https://www.youtube.com/watch?v=BDFOurikfzs', 'Garena 傳說對決'),
   ('series', '5a691966-b5ef-4b20-af40-5e15a4fb8464', 'https://www.youtube.com/watch?v=sjdBcVUTMmI', 'https://www.youtube.com/watch?v=dRRSlwgI9-I', 'Garena RoV Thailand'),
--- Arena of Valor International Championship 2022: 59 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor International Championship 2022: 59 -> LQ Mobile eSports-Garena
   ('game', '35706564-f1d2-4306-af13-0d68bb6125b0', 'https://www.youtube.com/watch?v=2KJYSud_FoM', 'https://www.youtube.com/watch?v=5wvfdqlUaiI', 'Garena 傳說對決'),
   ('game', 'ed49b15f-a148-4f36-9fc8-38f8778100ed', 'https://www.youtube.com/watch?v=2KJYSud_FoM', 'https://www.youtube.com/watch?v=T5y2c3QwaZ8', 'Garena 傳說對決'),
   ('game', '417debb4-d0aa-43f0-9f59-d24cd7fa894d', 'https://www.youtube.com/watch?v=2KJYSud_FoM', 'https://www.youtube.com/watch?v=KAMcARcDhVs', 'Garena 傳說對決'),
@@ -218,7 +218,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', '110f4c7d-7e72-4a43-97a5-7fe232bc2dc1', 'https://www.youtube.com/watch?v=oLmX9xPE4XI', 'https://www.youtube.com/watch?v=aIPq3IH7H70', 'Garena 傳說對決'),
   ('game', 'b7de5b98-369d-4433-9dec-ce098415b6df', 'https://www.youtube.com/watch?v=oLmX9xPE4XI', 'https://www.youtube.com/watch?v=aIPq3IH7H70', 'Garena 傳說對決'),
   ('game', '24dc54c2-d19d-43c1-9851-d2856596f9e9', 'https://www.youtube.com/watch?v=oLmX9xPE4XI', 'https://www.youtube.com/watch?v=aIPq3IH7H70', 'Garena 傳說對決'),
--- Arena of Valor International Championship 2023: 133 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor International Championship 2023: 133 -> LQ Mobile eSports-Garena
   ('game', 'dc15dc7b-6393-4647-a6c0-db9a35d44e59', 'https://www.youtube.com/watch?v=pbNNaQX4XL8', 'https://www.youtube.com/watch?v=Och-BwmbDhw', 'Garena RoV Thailand'),
   ('game', '7cfc61d6-d62f-496b-a2d8-455fa9549734', 'https://www.youtube.com/watch?v=pbNNaQX4XL8', 'https://www.youtube.com/watch?v=Och-BwmbDhw', 'Garena RoV Thailand'),
   ('game', '777cfc23-7865-4ec3-ba43-a058722b016e', 'https://www.youtube.com/watch?v=pbNNaQX4XL8', 'https://www.youtube.com/watch?v=Och-BwmbDhw', 'Garena RoV Thailand'),
@@ -352,7 +352,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'ed7d171d-7ba7-43fa-beb0-b487785ab2ce', 'https://www.youtube.com/watch?v=tGcnb4rt3xI', 'https://www.youtube.com/watch?v=q_ZpfdrCG9s', 'Garena RoV Thailand'),
   ('game', '5f2ca6e0-c8b3-4b9d-8897-2b6af9677d81', 'https://www.youtube.com/watch?v=tGcnb4rt3xI', 'https://www.youtube.com/watch?v=q_ZpfdrCG9s', 'Garena RoV Thailand'),
   ('game', '41806f00-c1be-4587-95b9-8517605aae6a', 'https://www.youtube.com/watch?v=tGcnb4rt3xI', 'https://www.youtube.com/watch?v=q_ZpfdrCG9s', 'Garena RoV Thailand'),
--- Arena of Valor International Championship 2023 - Wild Card: 33 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor International Championship 2023 - Wild Card: 33 -> LQ Mobile eSports-Garena
   ('game', '08f2bbaa-35e7-4abd-8a7c-7041b0dec582', 'https://www.youtube.com/watch?v=TEWM2JVZSWs', 'https://www.youtube.com/watch?v=piPkoApIc00', 'Garena RoV Thailand'),
   ('game', 'e2537180-4561-4fdf-b776-7b55608c0d49', 'https://www.youtube.com/watch?v=TEWM2JVZSWs', 'https://www.youtube.com/watch?v=piPkoApIc00', 'Garena RoV Thailand'),
   ('game', 'e03cfd0e-b238-487d-bf32-4a7a503a0667', 'https://www.youtube.com/watch?v=TEWM2JVZSWs', 'https://www.youtube.com/watch?v=TTLllg7cDTY', 'Garena RoV Thailand'),
@@ -386,7 +386,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'cc047e93-a409-4af8-a3d9-95c7493b962f', 'https://www.youtube.com/watch?v=gBx2SMwLjNQ', 'https://www.youtube.com/watch?v=7qf0HrBi5jA', 'Garena RoV Thailand'),
   ('game', 'a5561fc7-a758-4f71-bc61-4a451da2cbc5', 'https://www.youtube.com/watch?v=gBx2SMwLjNQ', 'https://www.youtube.com/watch?v=7qf0HrBi5jA', 'Garena RoV Thailand'),
   ('game', '0937f98f-a432-4f9b-9b92-0987cdf9e6fc', 'https://www.youtube.com/watch?v=gBx2SMwLjNQ', 'https://www.youtube.com/watch?v=7qf0HrBi5jA', 'Garena RoV Thailand'),
--- Arena of Valor International Championship 2024: 133 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor International Championship 2024: 133 -> LQ Mobile eSports-Garena
   ('game', '3143acef-b6ff-4f18-a092-66a974b6b7a7', 'https://www.youtube.com/watch?v=LDGy1whwor8', 'https://www.youtube.com/watch?v=m1Dc87P9ghY', 'Garena RoV Thailand'),
   ('game', '164949d2-d101-4d26-a7be-29075ef571e3', 'https://www.youtube.com/watch?v=LDGy1whwor8', 'https://www.youtube.com/watch?v=m1Dc87P9ghY', 'Garena RoV Thailand'),
   ('game', '816cac0b-7d73-4024-a021-809d4642ce10', 'https://www.youtube.com/watch?v=LDGy1whwor8', 'https://www.youtube.com/watch?v=7ArdDFTQFyM', 'Garena RoV Thailand'),
@@ -520,7 +520,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'abc32d70-a7e9-4a65-8889-4c0f75bc2a45', 'https://www.youtube.com/watch?v=xLygUH4fs80', 'https://www.youtube.com/watch?v=F4oWEvlugvw', 'Garena 傳說對決'),
   ('game', 'cfe75333-c1c8-4536-970e-c3346f68aa73', 'https://www.youtube.com/watch?v=xLygUH4fs80', 'https://www.youtube.com/watch?v=F4oWEvlugvw', 'Garena 傳說對決'),
   ('series', '1c019200-09ba-4b3e-8414-1badee457546', 'https://www.youtube.com/watch?v=yuqYbNk-O8U', 'https://www.youtube.com/watch?v=Jk34zg3Uw4k', 'Garena Liên Quân Mobile'),
--- Arena of Valor International Championship 2025: 83 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor International Championship 2025: 83 -> LQ Mobile eSports-Garena
   ('game', '7e9ca438-7020-4de4-845d-c41d3702fb24', 'https://www.youtube.com/watch?v=nGzCFrpK1eA', 'https://www.youtube.com/watch?v=TvqMDxUQ76w', 'Garena RoV Thailand'),
   ('game', '2ce3be99-6674-4a20-be07-23bd885a31a0', 'https://www.youtube.com/watch?v=nGzCFrpK1eA', 'https://www.youtube.com/watch?v=TvqMDxUQ76w', 'Garena RoV Thailand'),
   ('game', '0d35c71f-ac9a-49dd-87a4-c1f55e27c515', 'https://www.youtube.com/watch?v=nGzCFrpK1eA', 'https://www.youtube.com/watch?v=TvqMDxUQ76w', 'Garena RoV Thailand'),
@@ -622,7 +622,8 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('series', 'e4b530d5-e389-43ef-96b3-fe1895c4d748', 'https://www.youtube.com/watch?v=TFDl5E9O4sY', 'https://www.youtube.com/watch?v=x-sEjK5MkzM', 'Liên Quân Mobile eSports-Garena'),
   ('series', '3fc30d7e-7af5-45e3-a2e3-ad76f6fa37eb', 'https://www.youtube.com/watch?v=1ASqxEN2SWY', 'https://www.youtube.com/watch?v=x-sEjK5MkzM', 'Liên Quân Mobile eSports-Garena'),
   ('series', '157a157d-47c9-4399-bd53-c9f8f4e1f770', 'https://www.youtube.com/watch?v=lKUpf3_bb9w', 'https://www.youtube.com/watch?v=x-sEjK5MkzM', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'e7ed2a89-e4a5-4e52-83e0-e3ea4d0db923', 'https://www.youtube.com/watch?v=NSkJr8W--Sc', 'https://www.youtube.com/watch?v=ZVOnjukl8QA', 'Liên Quân Mobile eSports-Garena'),
+  ('series', 'e7ed2a89-e4a5-4e52-83e0-e3ea4d0db923', 'https://www.youtube.com/watch?v=NSkJr8W--Sc',
+   'https://www.youtube.com/watch?v=ZVOnjukl8QA', 'Liên Quân Mobile eSports-Garena'),
   ('series', '67655192-94ea-434c-ad28-586ee185014c', 'https://www.youtube.com/watch?v=01ld6am0og8', 'https://www.youtube.com/watch?v=Rg798ZiFixo', 'Liên Quân Mobile eSports-Garena'),
   ('series', 'fbfe9918-c072-4fcd-93d1-e880a5560d26', 'https://www.youtube.com/watch?v=JJdsfhpBDxE', 'https://www.youtube.com/watch?v=Rg798ZiFixo', 'Liên Quân Mobile eSports-Garena'),
   ('series', 'd5b0cdbe-2256-4326-9af9-972dba76b5de', 'https://www.youtube.com/watch?v=9LjKhyoZUtk', 'https://www.youtube.com/watch?v=orZep16VizI', 'Liên Quân Mobile eSports-Garena'),
@@ -718,7 +719,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('series', 'e2dfb485-8217-4002-a049-f0404ad16d69', 'https://www.youtube.com/watch?v=bWBQvlhrVIY', 'https://www.youtube.com/watch?v=-uIXV_rimHg', 'Garena Liên Quân Mobile'),
   ('series', '5577c390-d345-488a-987b-ae48557b62b2', 'https://www.youtube.com/watch?v=v8yWbheghtc', 'https://www.youtube.com/watch?v=VU98scIwyDI', 'Liên Quân Mobile eSports-Garena'),
   ('series', '0ba95d29-b806-4e8b-b16c-d05aa54e2937', 'https://www.youtube.com/watch?v=ndUOGsmSBs8', 'https://www.youtube.com/watch?v=VU98scIwyDI', 'Liên Quân Mobile eSports-Garena'),
--- Arena of Valor Premier League 2026: 35 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor Premier League 2026: 35 -> LQ Mobile eSports-Garena
   ('game', 'ebc19ac9-afca-4b79-bc61-2b009c4f3aa2', 'https://www.youtube.com/watch?v=U5Wv8TxGDac', 'https://www.youtube.com/watch?v=a3-oh0sKz_Q', 'Garena RoV Thailand'),
   ('game', '08e3030f-b0d1-405b-a4b1-0d7c679d5f3a', 'https://www.youtube.com/watch?v=U5Wv8TxGDac', 'https://www.youtube.com/watch?v=a3-oh0sKz_Q', 'Garena RoV Thailand'),
   ('game', '7a8059b6-8340-4ae8-86f6-ee8ec5d65e1e', 'https://www.youtube.com/watch?v=U5Wv8TxGDac', 'https://www.youtube.com/watch?v=a3-oh0sKz_Q', 'Garena RoV Thailand'),
@@ -754,7 +755,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'b6e5b962-44fa-4722-88c3-7d904b4ac393', 'https://www.youtube.com/watch?v=36R6aD_U7bE', 'https://www.youtube.com/watch?v=92MpshVcGWw', 'Garena RoV Thailand'),
   ('game', '13899a23-b1ba-4d71-a493-4d3362a5e2a9', 'https://www.youtube.com/watch?v=36R6aD_U7bE', 'https://www.youtube.com/watch?v=92MpshVcGWw', 'Garena RoV Thailand'),
   ('game', 'dcd5edca-ba50-422e-b622-11a405ef81d6', 'https://www.youtube.com/watch?v=36R6aD_U7bE', 'https://www.youtube.com/watch?v=92MpshVcGWw', 'Garena RoV Thailand'),
--- Arena of Valor Premier League 2026 - Wildcard: 30 -> Liên Quân Mobile eSports-Garena
+-- Arena of Valor Premier League 2026 - Wildcard: 30 -> LQ Mobile eSports-Garena
   ('game', '4f8e2476-79bb-41dd-b122-a2076d39cafa', 'https://www.youtube.com/watch?v=kk_JtWO_ksk', 'https://www.youtube.com/watch?v=htCH1NnKXkg', 'Garena RoV Thailand'),
   ('game', '02e97b21-6274-4f12-aa73-e666d9c8ce28', 'https://www.youtube.com/watch?v=kk_JtWO_ksk', 'https://www.youtube.com/watch?v=htCH1NnKXkg', 'Garena RoV Thailand'),
   ('game', '89b56702-749f-4639-97f9-c89f806f9b48', 'https://www.youtube.com/watch?v=kk_JtWO_ksk', 'https://www.youtube.com/watch?v=LpLGOEOp4As', 'Garena RoV Thailand'),
