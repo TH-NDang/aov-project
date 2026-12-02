@@ -1395,6 +1395,20 @@ vực khác và AIC 2020–2022 để lần sau. Ván không nhận video mà ti
 (tối đa 10 link). Dòng có ghi giây trên video (`sourceTimestampSeconds`, giây của lượt cấm chọn) giữ nguyên; điều kiện
 và các bản công bố còn lại như V040.
 
+Lần 4 (migration V043, 02/12/2026): với các giải do chính Arena of Valor phát (AIC 2017–2022, AWC 2018–2021, APL
+2020–2022), video chính là bản phát của kênh Liên Quân Mobile eSports-Garena, và bản phát của kênh Arena of Valor nằm
+trong `otherVideos` cho người xem khu vực khác. Video được tìm trong danh sách video của hai kênh theo giải, hai đội,
+ngày và giờ phát. 1.149 dòng (244 trận, 905 ván) đổi:
+- 787 dòng sang video của kênh VN: video riêng của trận hoặc ván nếu có, không thì buổi phát của ngày đó. Dòng đang dùng
+  buổi phát của kênh Arena of Valor có giây bắt đầu ván thì nhận đúng thời điểm đó trên buổi phát của kênh VN, tính từ
+  giờ bắt đầu của hai buổi phát.
+- 30 dòng kênh VN không có video thì sang buổi phát trong ngày của kênh Arena of Valor.
+- 332 dòng đã dùng video kênh VN giữ nguyên và thêm buổi phát của kênh Arena of Valor.
+
+Video cũ lên đầu `otherVideos` dưới tên kênh của nó, buổi phát Arena of Valor đứng sau (trừ khi danh sách đã có video
+đó), tối đa 10 link. Dòng có ghi giây trên video giữ video chính và chỉ thêm buổi phát Arena of Valor. Điều kiện và các
+bản công bố như V040. Các giải do nơi khác tổ chức và phát (APL 2023–2025, GCS, RPL...) chưa đổi.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
