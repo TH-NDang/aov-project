@@ -34,7 +34,7 @@ public class DeleteMediaAsset {
 
     @PreAuthorize(MediaWritePolicy.CAN_WRITE_MEDIA)
     @Transactional(propagation = Propagation.NEVER)
-    public MediaDeletionView execute(UUID assetId, long expectedVersion, String reason) {
+    public MediaDeletionView execute(UUID assetId, long expectedVersion, String reason, boolean includeHistory) {
         var actor = currentActor.require();
         if (records.complete(assetId)) {
             return records.get(assetId);
@@ -42,7 +42,7 @@ public class DeleteMediaAsset {
         cache.requireConfigured();
         competition.requireUnused(assetId);
 
-        var work = records.prepare(assetId, expectedVersion, reason, actor);
+        var work = records.prepare(assetId, expectedVersion, reason, includeHistory, actor);
         if (work.state() == MediaDeletionState.COMPLETE) {
             return records.get(assetId);
         }

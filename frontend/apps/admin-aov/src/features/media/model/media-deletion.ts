@@ -26,8 +26,15 @@ export async function readMediaDeletion(assetId: string, signal?: AbortSignal): 
   }
 }
 
+/** Where the image is still used: current and draft records or competition data block deletion; older
+ * published revisions block it only until the editor chooses to delete the image from history too. */
+export interface DeletionReferences {
+  blocking: number
+  history: number
+}
+
 /** Include drafts, trash and publication history, not just currently visible records. */
-export async function readDeletionReferences(assetId: string, signal?: AbortSignal) {
+export async function readDeletionReferences(assetId: string, signal?: AbortSignal): Promise<DeletionReferences> {
   const [wiki, competition] = await Promise.all([
     backendRequest<{ counts: { current: number; draft: number; historical: number } }>(
       `/admin/media/assets/${assetId}/usages`,
@@ -38,12 +45,15 @@ export async function readDeletionReferences(assetId: string, signal?: AbortSign
   const counts = [wiki.counts.current, wiki.counts.draft, wiki.counts.historical, competition.references]
   if (counts.some((count) => !Number.isSafeInteger(count) || count < 0))
     throw new Error("Chưa xác minh được nơi sử dụng ảnh. Hãy kiểm tra lại trước khi xóa.")
-  return counts.reduce((total, count) => total + count, 0)
+  return {
+    blocking: wiki.counts.current + wiki.counts.draft + competition.references,
+    history: wiki.counts.historical,
+  }
 }
 
-export function deleteMediaAsset(assetId: string, expectedVersion: number, reason: string) {
+export function deleteMediaAsset(assetId: string, expectedVersion: number, reason: string, includeHistory = false) {
   return backendRequest<MediaDeletion>(`/admin/media/assets/${assetId}/delete`, {
     method: "POST",
-    body: JSON.stringify({ expectedVersion, reason: reason.trim() }),
+    body: JSON.stringify({ expectedVersion, reason: reason.trim(), ...(includeHistory ? { includeHistory } : {}) }),
   })
 }
