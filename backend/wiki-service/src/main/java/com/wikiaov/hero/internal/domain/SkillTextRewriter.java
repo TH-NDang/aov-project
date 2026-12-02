@@ -301,7 +301,10 @@ public final class SkillTextRewriter {
             return new SkillTranslation(text.locale(), text.name(), next.get(), text.summary(), text.condition());
         }
 
-        /** {@code 120 (mỗi cấp tướng +30) <color>(+50%Công vật lý)</color>}: the value with its ratios after it. */
+        /**
+         * A value followed by its ratios, such as the base 120 with a per-hero-level growth in brackets and a colored
+         * physical attack ratio after it.
+         */
         private Optional<String> valueWithRatios(String d) {
             if (to.first() == null) {
                 return Optional.empty();
@@ -387,7 +390,7 @@ public final class SkillTextRewriter {
             return Optional.of(out.toString());
         }
 
-        /** The growth per hero level written in brackets after the value, such as {@code (mỗi cấp tướng +30)}. */
+        /** The growth per hero level written in brackets after the value, such as "+30 per hero level". */
         private String perLevel(String brackets) {
             if (from.perHeroLevel() == null || to.perHeroLevel() == null) {
                 return brackets;
@@ -395,7 +398,7 @@ public final class SkillTextRewriter {
             return replaceNumber(brackets, from.perHeroLevel(), to.perHeroLevel());
         }
 
-        /** A value without ratios, such as {@code 0.5 giây} or {@code 30%}, found exactly once. */
+        /** A value without ratios, such as half a second or {@code 30%}, found exactly once. */
         private Optional<String> plainValue(String d) {
             if (to.first() == null
                     || !from.ratios().isEmpty() && !to.ratios().keySet().equals(from.ratios().keySet())) {

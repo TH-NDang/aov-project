@@ -19,8 +19,9 @@ import java.util.regex.Pattern;
  * addendum). Lines written in other words are not read, and the caller leaves the text they describe to an editor.
  *
  * <p>Read forms: {@code 360 + 16*(rank-1) + 1.0*physicalAttack}, {@code 40 - 5*(rank-1)},
- * {@code 180 + 60/cấp chiêu + 0.35 công phép}, {@code 120 + 10/cấp} (per hero level), {@code 150–275 + 0.5 công vật lý}
- * (first to last rank), {@code 20%/22%/24%} (every rank), {@code 0.75}, {@code 80%} and {@code 4m}.
+ * the same in the Vietnamese notes' words (per skill rank, per hero level, magic or physical attack ratio),
+ * {@code 150–275} with a ratio (first to last rank), {@code 20%/22%/24%} (every rank), {@code 0.75}, {@code 80%}
+ * and {@code 4m}.
  *
  * @param first        the value at the first rank, or {@code null} when the line only gives ratios
  * @param step         growth per skill rank, or {@code null}
