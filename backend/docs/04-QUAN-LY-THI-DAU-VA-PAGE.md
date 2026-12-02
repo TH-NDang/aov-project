@@ -1072,6 +1072,19 @@ Người dùng yêu cầu ngày 01/12/2026: gộp phần ghi phụ trợ, phù h
   "Trang bị đã lên" như đã lên khi chưa có `build`, và tính là đã ghi trong tiến độ. Không đổi dữ liệu hay API: ảnh chụp và
   giao dịch cũ vẫn giữ nguyên, Stream vẫn đọc như trước.
 
+### Hai ô phù hiệu phụ (02/12/2026)
+
+Người dùng báo ngày 02/12/2026: ô phụ cho chọn cấp II ngay khi chưa có cấp I. Chủ dự án chốt theo luật trong game (17/149
+bộ "Đề cử Pro" chụp từ game trên Wiki dùng cấp I của hai nhánh khác nhau, ví dụ Arduin: Siêu hồi máu + Hấp huyết).
+
+- **Admin:** hai ô phụ có thứ tự. Phụ I chỉ nhận cấp I của nhánh khác nhánh chính. Phụ II khóa với dòng "Chọn Phụ I
+  trước" cho tới khi có Phụ I, rồi chỉ mở cấp II cùng nhánh với Phụ I và cấp I của các nhánh khác. Không có hai cấp II
+  hay hai cấp I cùng nhánh. Đổi Phụ I sang nhánh khác hoặc bỏ Phụ I hỏi trước khi bỏ cấp II đi cùng nó. Phù hiệu lộ qua
+  biểu tượng theo cùng luật. "Cả bộ" ở dải gợi ý bỏ qua bộ sai luật. Mục cũ không vừa hai ô hiện riêng với nhãn "sai
+  luật" để bỏ.
+- **Dịch vụ:** `GameRules` đã giữ đúng luật này (cùng nhánh là cấp I và II, khác nhánh là hai cấp I), không đổi.
+  Dữ liệu thật ngày 02/12/2026: 6 tuyển thủ trong 19.539 ván có phù hiệu phụ, đều là một cấp I, không ván nào sai luật.
+
 ## Công bố ván còn thiếu dữ liệu (25/11/2026)
 
 Trước đây ván phải đủ tuyển thủ, phụ trợ và bốn lượt cấm mỗi bên mới công bố được, nên 1.281 trong 2.007 ván có đủ mười tướng

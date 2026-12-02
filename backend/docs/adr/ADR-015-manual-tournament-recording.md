@@ -244,8 +244,10 @@ Quyết định:
     Nút − và + chỉnh từng viên; giảm về 0 là bỏ loại đó.
   - Phù hiệu chọn nhánh chính trước, rồi mỗi cấp I, II, III một ô. Bấm ô khác cùng cấp là đổi, bấm ô đang chọn là
     bỏ. Chọn ô ở nhánh khác khi nhánh chính đã có phù hiệu thì hỏi xác nhận, vì các ô chính cũ sẽ bị bỏ. Nhánh phụ
-    là hai ô cấp I hoặc II của nhánh khác; bảng tự giữ đúng hai cách ghép dịch vụ chấp nhận (cấp I và II của cùng
-    một nhánh, hoặc cấp I của hai nhánh), ô mới thay ô không còn ghép được.
+    là hai ô theo thứ tự (sửa ngày 2026-12-02 theo luật trong game, chủ dự án chốt): Phụ I nhận cấp I của một nhánh
+    khác nhánh chính; Phụ II chỉ mở khi đã có Phụ I và nhận cấp II cùng nhánh với Phụ I hoặc cấp I của một nhánh
+    khác. Không bao giờ có hai cấp II, hai cấp I cùng nhánh, hay cấp II đứng một mình khi chọn. Đổi Phụ I sang nhánh
+    khác hoặc bỏ Phụ I thì hỏi trước khi bỏ cấp II không còn đi cùng. "Cả bộ" ở dải gợi ý chỉ đưa bộ đúng luật.
 - Mức quan sát không còn chọn tay. Chưa ghi gì là "chưa ghi", ghi một phần là "một phần", đủ 30 viên chia 10/10/10
   hoặc đủ ba ô chính và hai ô phụ là "đã rõ". "Nguồn không hiển thị" là một nút bật riêng; bật khi đã có dữ liệu thì
   hỏi xác nhận vì dữ liệu đó bị bỏ.
