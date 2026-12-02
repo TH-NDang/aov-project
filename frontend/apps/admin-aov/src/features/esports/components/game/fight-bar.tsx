@@ -6,8 +6,11 @@ import { Input } from "@aov/ui/components/input"
 import { formatClock } from "@/lib/clock"
 import type { StartBoard } from "../../model/fights"
 import type { TeamView } from "../../model/game-view"
+import { OBJECTIVE_NAMES } from "../../model/quick-moment"
+import type { ObjectiveEvent } from "../../model/timeline"
 import { TeamLogo } from "../primitives"
 import { handToDesk } from "../series/handed-keys"
+import { ObjectiveIcon } from "./objective-icon"
 
 /** The key that starts and ends a teamfight. */
 export const FIGHT_KEY = "T"
@@ -71,11 +74,30 @@ function StartScore({
   )
 }
 
+/** The objectives taken since the fight began, as the pad over the bar records them, to judge who came out ahead. */
+function Taken({ teams, taken }: { teams: Record<Side, TeamView>; taken: ObjectiveEvent[] }) {
+  return (
+    <div className="esp-fight-bar-board" role="group" aria-label="Mục tiêu trong giao tranh">
+      <span className="esp-form-label">Mục tiêu</span>
+      {taken.length ? (
+        taken.map((event) => (
+          <span key={event.id} className="esp-fight-won" data-side={event.side}>
+            <ObjectiveIcon objective={event.objective} size={16} />
+            {OBJECTIVE_NAMES[event.objective]} · {teams[event.side].shortName}
+          </span>
+        ))
+      ) : (
+        <span className="type-meta">chưa có · ghi ở bảng trên</span>
+      )}
+    </div>
+  )
+}
+
 /**
  * Where a teamfight is recorded while the video plays: one press when it begins, one when it is over, and its form
  * opens with both times. While it goes on, the scoreboard it began from stands in the bar to be checked against the
- * screen, so that only the scoreboard at its end is left to read once it is over. A game without a video adds its
- * fights at typed times instead.
+ * screen, so that only the scoreboard at its end is left to read once it is over, with the objectives taken meanwhile.
+ * A game without a video adds its fights at typed times instead.
  */
 export function FightBar({
   number,
@@ -83,6 +105,7 @@ export function FightBar({
   started,
   teams,
   board,
+  taken,
   refusal,
   byHand,
   keycaps,
@@ -99,6 +122,8 @@ export function FightBar({
   teams: Record<Side, TeamView>
   /** The scoreboard when the fight going on began, as typed; null while none is. */
   board: StartBoard | null
+  /** The objectives taken since the fight going on began. */
+  taken: ObjectiveEvent[]
   refusal: string | null
   /** The game has no video: its fights are added at typed times. */
   byHand: boolean
@@ -126,6 +151,7 @@ export function FightBar({
           Kết thúc {cap}
         </Button>
         {board && <StartScore teams={teams} board={board} onBoard={onBoard} />}
+        <Taken teams={teams} taken={taken} />
       </div>
     )
   return (

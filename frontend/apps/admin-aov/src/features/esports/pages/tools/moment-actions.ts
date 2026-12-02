@@ -43,6 +43,16 @@ export function recordObjective(desk: GameDesk, side: Side, objective: Objective
   })
 }
 
+/** Records one objective of a team at a game second chosen elsewhere: one a fight won that was not recorded live. */
+export function recordObjectiveAt(desk: GameDesk, side: Side, objective: ObjectiveKind, at: number): void {
+  const event: TimelineEvent = { id: newEventId(), kind: "OBJECTIVE", at, side, objective }
+  void desk.record({
+    text: `Đã ghi ${momentName(event, desk.view)} lúc ${formatClock(at)}`,
+    apply: (content) => replaceMoment(content, null, event),
+    revert: (content) => replaceMoment(content, event, null),
+  })
+}
+
 export function deleteMoment(desk: GameDesk, event: TimelineEvent): void {
   if (desk.activeId === event.id) desk.onActive(null)
   void desk.record({

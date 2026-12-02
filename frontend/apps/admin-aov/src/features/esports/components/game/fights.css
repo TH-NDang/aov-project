@@ -197,7 +197,38 @@
     font-weight: 600;
   }
   .esp-fight-side[data-side] {
+    flex-direction: column;
+    gap: 2px;
+    height: auto;
+    min-height: 36px;
+    padding-block: 4px;
     border-left: 3px solid var(--side);
+  }
+  .esp-fight-side-team {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* What the team got out of the fight: its lives and the icons of its objectives. */
+  .esp-fight-gain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .esp-fight-side[aria-pressed="true"] .esp-fight-gain {
+    color: inherit;
+  }
+  .esp-fight-gain-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
   }
   .esp-fight-side:hover {
     background: var(--muted);
@@ -295,6 +326,70 @@
   .esp-fight-won[data-side],
   .esp-fight-chip[data-side] {
     background: var(--side-soft);
+  }
+  .esp-fight-won-out {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-right: -4px;
+    border-radius: var(--aov-radius-pill);
+    color: var(--muted-foreground);
+  }
+  .esp-fight-won-out:hover {
+    background: color-mix(in oklch, var(--foreground) 12%, transparent);
+    color: var(--foreground);
+  }
+  .esp-fight-won-out > svg {
+    width: 12px;
+    height: 12px;
+  }
+  /* A key per objective of each team, blue on the left and red on the right as on the pad. */
+  .esp-fight-adds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+  }
+  .esp-fight-add-side {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px 2px 2px;
+    border-left: 3px solid var(--side);
+    border-radius: var(--aov-radius-control);
+    background: var(--side-soft);
+  }
+  .esp-fight-add-side > :first-child {
+    margin-right: 2px;
+  }
+  .esp-fight-add {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 32px;
+    border-radius: var(--aov-radius-control);
+    touch-action: manipulation;
+  }
+  .esp-fight-add:hover {
+    background: color-mix(in oklch, var(--foreground) 10%, transparent);
+  }
+  .esp-fight-add:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .esp-fight-add-plus {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 12px;
+    height: 12px;
+    padding: 1px;
+    border-radius: var(--aov-radius-pill);
+    color: var(--background);
+    background: var(--foreground);
+    stroke-width: 3;
   }
   .esp-fight-highlight {
     display: flex;

@@ -401,6 +401,42 @@ test("a fight with no scoreboard to start from asks for it in the bar", async ()
   assert.equal(document.querySelector('input[aria-label="AZU lúc bắt đầu"]'), null)
 })
 
+test("the bar shows the objectives taken since the fight began", async () => {
+  const kept = await tool({ at: 4158.6 })
+  await click(document.querySelector(".esp-fight-start"))
+  const taken = () => document.querySelector<HTMLElement>('.esp-fight-bar [aria-label="Mục tiêu trong giao tranh"]')!
+  assert.match(taken().textContent!, /chưa có · ghi ở bảng trên/)
+  await act(async () => kept.play(4158.6 + 10))
+  await click(key("TURRET", "BLUE"))
+  assert.match(taken().textContent!, /Trụ · AZU/)
+  assert.doesNotMatch(taken().textContent!, /chưa có/)
+})
+
+test("the form puts the lives and objectives of each team under it, and adds an objective the fight won", async () => {
+  const kept = await tool({ content: withMoments(objective("t", 445, "BLUE")), at: 4158.6 })
+  await click(document.querySelector(".esp-fight-start"))
+  await act(async () => kept.play(4158.6 + 20))
+  await click(startsWith("Kết thúc"))
+  await type(board("AZU lúc kết thúc"), "2")
+  await type(board("CRI lúc kết thúc"), "1")
+  const side = (code: Side) => fightForm()!.querySelector<HTMLElement>(`.esp-fight-side[data-side="${code}"]`)!
+  assert.match(side("BLUE").textContent!, /2 mạng/)
+  assert.ok(side("BLUE").querySelector('[title="Trụ"]'), "the turret it took stands under the team")
+  assert.match(side("RED").textContent!, /1 mạng/)
+  assert.equal(side("RED").querySelector('[title="Rồng"]'), null)
+  assert.match(fightForm()!.textContent!, /thêm lúc 7:40/)
+  await click(named("Thêm Rồng của CRI"))
+  await flush()
+  const added = readTimeline(kept.content()).find((event) => event.kind === "OBJECTIVE" && event.side === "RED")
+  assert.deepEqual([added?.at, added?.kind === "OBJECTIVE" && added.objective], [460, "ABYSSAL_DRAGON"])
+  assert.equal(kept.changes.at(-1)?.text, "Đã ghi Rồng của CRI lúc 7:40")
+  assert.ok(side("RED").querySelector('[title="Rồng"]'))
+  assert.ok(fightForm(), "the form stays open")
+  await click(named("Xóa Rồng của CRI lúc 7:40"))
+  await flush()
+  assert.equal(readTimeline(kept.content()).length, 1)
+})
+
 test("a fight ends only after it began", async () => {
   const kept = await tool({ at: 4158 })
   await click(document.querySelector(".esp-fight-start"))
