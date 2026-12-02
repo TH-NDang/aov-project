@@ -3,14 +3,14 @@
 -- another region, and no "Garena" channel is shared by every tournament. Where that channel has no video of a match, the
 -- Vietnamese esports channel (LQ Mobile eSports-Garena) comes next, then the other regional channels.
 --
--- The audit of 01/12/2026 had passed over the videos of Garena channels. Here 572 of them (126 matches, 446 games) move
--- to a video their own match already uses: the match or another of its games has the broadcast of the channel that the
--- tournament, its main event or its organizer links (AIC 2023-2025, APL 2023-2026, GCS 2020 and 2022, RPL 2022
--- Summer). AIC 2020-2022 link no channel and wait for the owner to name theirs. A game never takes a video whose
--- title names another game of its match. The video a row had stays first among its other videos under its channel's
--- name, and the list keeps at most ten. As in V040 and V041, a row changes only while its video is still the one the
--- audit saw and no second is recorded on that video; a record that changes moves to a new version, and the published
--- copies of a game, of its series and of the plan change with it.
+-- The audit of 01/12/2026 had passed over the videos of Garena channels. Here 447 of them (1 match, 446 games) move to
+-- a video their own match already uses: the match or another of its games has the broadcast of LQ Mobile
+-- eSports-Garena, the channel that the tournament links (AIC 2023-2025, APL 2026). The owner keeps that channel as the
+-- main video (02/12/2026), so the moves to another region's channel and AIC 2020-2022 wait for a later pass. A game
+-- never takes a video whose title names another game of its match. The video a row had stays first among its other
+-- videos under its channel's name, and the list keeps at most ten. As in V040 and V041, a row changes only while its
+-- video is still the one the audit saw and no second is recorded on that video; a record that changes moves to a new
+-- version, and the published copies of a game, of its series and of the plan change with it.
 
 -- The videos to move to, by tournament.
 CREATE TEMP TABLE same_match_video (kind text, id uuid, old_url text, new_url text, label text) ON COMMIT DROP;
@@ -401,121 +401,6 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'ffd0fa25-8bf0-44cc-a120-3566f4791a40', 'https://www.youtube.com/watch?v=6VGnzi1xZRI', 'https://www.youtube.com/watch?v=DDcZMK1GC78', 'Garena RoV Thailand'),
   ('game', '8add0c8f-5b3c-4bff-b02a-18801fdd8a74', 'https://www.youtube.com/watch?v=6VGnzi1xZRI', 'https://www.youtube.com/watch?v=DDcZMK1GC78', 'Garena RoV Thailand'),
   ('game', '564a9edf-a613-4600-a174-baaea0b50f87', 'https://www.youtube.com/watch?v=6VGnzi1xZRI', 'https://www.youtube.com/watch?v=DDcZMK1GC78', 'Garena RoV Thailand'),
--- Arena of Valor Premier League 2023: 22 -> Garena RoV Thailand
-  ('series', '420d6f42-5a36-4d08-b7ad-794d8ac47738', 'https://www.youtube.com/watch?v=uxEZq8THWmE', 'https://www.youtube.com/watch?v=rI-sf2iVBL8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '2c2ba6bf-6d36-4278-b466-e5c3ae321132', 'https://www.youtube.com/watch?v=Bh4kpsiqIUg', 'https://www.youtube.com/watch?v=rI-sf2iVBL8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '8f48ec73-975a-4b1a-a7d9-fc2139a749af', 'https://www.youtube.com/watch?v=BYjhzwWb5EE', 'https://www.youtube.com/watch?v=rI-sf2iVBL8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '119b63fa-8f3a-47fb-892b-d0f3c003eb34', 'https://www.youtube.com/watch?v=8q_Znr5MF5o', 'https://www.youtube.com/watch?v=rI-sf2iVBL8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'ccfa68c6-6436-4340-a90a-ab03ae8baaef', 'https://www.youtube.com/watch?v=ufnMFoDSXZ4', 'https://www.youtube.com/watch?v=CY1W1AD6XdI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '4d3111fc-0347-41fd-819b-4f030a73ff5b', 'https://www.youtube.com/watch?v=ufnMFoDSXZ4', 'https://www.youtube.com/watch?v=CY1W1AD6XdI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '4f7011ac-a91d-4e57-ad53-a5a824eb04e1', 'https://www.youtube.com/watch?v=2HQ5AWemCiE', 'https://www.youtube.com/watch?v=kuRlRuLf0dE', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '928c18be-8ed3-4852-80d6-ff626b54ac20', 'https://www.youtube.com/watch?v=vaK5A4KDhhs', 'https://www.youtube.com/watch?v=kuRlRuLf0dE', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '3fd2fe12-4fea-4f87-b331-41db413b6353', 'https://www.youtube.com/watch?v=oILP_O9BJbQ', 'https://www.youtube.com/watch?v=kuRlRuLf0dE', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '74d0089a-92ae-4665-ab22-291c8a5fb52b', 'https://www.youtube.com/watch?v=dtT90PgFVIo', 'https://www.youtube.com/watch?v=kuRlRuLf0dE', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '6b493c02-b82a-4df2-b43e-fbe40e579f86', 'https://www.youtube.com/watch?v=e2KJ54J5OWM', 'https://www.youtube.com/watch?v=jO3KT2Qqfxg', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'b762bd47-bb5d-4df9-b7bf-5c53f4a52a36', 'https://www.youtube.com/watch?v=pjuppvFM8HA', 'https://www.youtube.com/watch?v=UbYPViCHQYc', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '8e52f908-a68e-48d4-96d0-77efaf3dfee4', 'https://www.youtube.com/watch?v=LxSoueJ3z8c', 'https://www.youtube.com/watch?v=agDnFqS6rg4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '4905e227-cd83-4a14-aacd-1bb753fff0fb', 'https://www.youtube.com/watch?v=xAoB_1UPiMM', 'https://www.youtube.com/watch?v=x-sEjK5MkzM', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'e4b530d5-e389-43ef-96b3-fe1895c4d748', 'https://www.youtube.com/watch?v=TFDl5E9O4sY', 'https://www.youtube.com/watch?v=x-sEjK5MkzM', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '3fc30d7e-7af5-45e3-a2e3-ad76f6fa37eb', 'https://www.youtube.com/watch?v=1ASqxEN2SWY', 'https://www.youtube.com/watch?v=x-sEjK5MkzM', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '157a157d-47c9-4399-bd53-c9f8f4e1f770', 'https://www.youtube.com/watch?v=lKUpf3_bb9w', 'https://www.youtube.com/watch?v=x-sEjK5MkzM', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'e7ed2a89-e4a5-4e52-83e0-e3ea4d0db923', 'https://www.youtube.com/watch?v=NSkJr8W--Sc',
-   'https://www.youtube.com/watch?v=ZVOnjukl8QA', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '67655192-94ea-434c-ad28-586ee185014c', 'https://www.youtube.com/watch?v=01ld6am0og8', 'https://www.youtube.com/watch?v=Rg798ZiFixo', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'fbfe9918-c072-4fcd-93d1-e880a5560d26', 'https://www.youtube.com/watch?v=JJdsfhpBDxE', 'https://www.youtube.com/watch?v=Rg798ZiFixo', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'd5b0cdbe-2256-4326-9af9-972dba76b5de', 'https://www.youtube.com/watch?v=9LjKhyoZUtk', 'https://www.youtube.com/watch?v=orZep16VizI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'fcf27d5b-fe09-428c-b2e0-1eb045dab0e4', 'https://www.youtube.com/watch?v=9LjKhyoZUtk', 'https://www.youtube.com/watch?v=orZep16VizI', 'Liên Quân Mobile eSports-Garena'),
--- Arena of Valor Premier League 2023 - Wild Card: 9 -> Garena RoV Thailand
-  ('series', 'a3bcad51-a6a1-48d8-9371-9158db51f955', 'https://www.youtube.com/watch?v=cQm8Suhr-M8', 'https://www.youtube.com/watch?v=FC5Q2wt_GR8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '5d2eaa85-18ae-48e1-9aa2-76f83a12d0f3', 'https://www.youtube.com/watch?v=nQFEcnHJfag', 'https://www.youtube.com/watch?v=FC5Q2wt_GR8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '21e9acf9-3c2b-4d98-897c-9de4ab435776', 'https://www.youtube.com/watch?v=udxXhXz7gNE', 'https://www.youtube.com/watch?v=FC5Q2wt_GR8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '133fa886-ebe4-4d17-8d91-15f3ab81b85e', 'https://www.youtube.com/watch?v=cOJ7ggLfOU0', 'https://www.youtube.com/watch?v=JbCeizkHz84', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'cbbef935-6e70-4100-a42c-2966bf7f620f', 'https://www.youtube.com/watch?v=wbwyvzojpds', 'https://www.youtube.com/watch?v=JbCeizkHz84', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '0b2c2db2-1471-46b8-af14-25487d261423', 'https://www.youtube.com/watch?v=fYkKkmdd3gI', 'https://www.youtube.com/watch?v=JbCeizkHz84', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'cdc3e1a4-e452-44d8-9c90-daaa3d878c6b', 'https://www.youtube.com/watch?v=doanJegem50', 'https://www.youtube.com/watch?v=fP2hs1lpJLI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '0f7a0a00-acb7-4f8b-a42a-f630ebcdad14', 'https://www.youtube.com/watch?v=fT1Q5N0hj6w', 'https://www.youtube.com/watch?v=fP2hs1lpJLI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '88b55bc3-40fe-4ddc-919c-69683ccf4572', 'https://www.youtube.com/watch?v=EdPGZDL7ci0', 'https://www.youtube.com/watch?v=fP2hs1lpJLI', 'Liên Quân Mobile eSports-Garena'),
--- Arena of Valor Premier League 2024: 38 -> Garena RoV Thailand
-  ('series', '4f208a3f-adef-4c19-8260-959b98469ac1', 'https://www.youtube.com/watch?v=9B59Ob7jvG8', 'https://www.youtube.com/watch?v=blgvrCMw2_s', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '31a12e6d-7d5a-44b7-a695-80eb1606d375', 'https://www.youtube.com/watch?v=plt2cvbPBKg', 'https://www.youtube.com/watch?v=blgvrCMw2_s', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '688c0e8f-f37e-4336-bb55-45d629f5314b', 'https://www.youtube.com/watch?v=gA0ZBb6N0hA', 'https://www.youtube.com/watch?v=blgvrCMw2_s', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'e90a1c83-787b-43b6-aa05-96c2dda3b49e', 'https://www.youtube.com/watch?v=mGyKMUOoEWU', 'https://www.youtube.com/watch?v=blgvrCMw2_s', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'fe1d52d1-a663-46e0-b6ae-19232c97bba6', 'https://www.youtube.com/watch?v=isw08dW8UWc', 'https://www.youtube.com/watch?v=xl5Es_I3PJ4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '958dea4c-0e73-4275-8241-54fa9205408d', 'https://www.youtube.com/watch?v=3dhkEVGguak', 'https://www.youtube.com/watch?v=xl5Es_I3PJ4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '0403cd22-9855-40fe-bd48-7b725a8bd5da', 'https://www.youtube.com/watch?v=3rPCqR3WMdo', 'https://www.youtube.com/watch?v=xl5Es_I3PJ4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '789de2f2-77e9-460d-a1fb-edb73d08c573', 'https://www.youtube.com/watch?v=hfrbBqAphEY', 'https://www.youtube.com/watch?v=xl5Es_I3PJ4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'c2cbd0b2-357b-4afe-bdbd-cfc8c127874e', 'https://www.youtube.com/watch?v=0TkZZOlNtf0', 'https://www.youtube.com/watch?v=vwxzVMXrceg', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'dc974399-9b37-43b6-9431-27c510562330', 'https://www.youtube.com/watch?v=5hP8fx09RJQ', 'https://www.youtube.com/watch?v=vwxzVMXrceg', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '3a0a5317-fb86-4f61-bd49-22166356a124', 'https://www.youtube.com/watch?v=5sp-uIzyy1s', 'https://www.youtube.com/watch?v=vwxzVMXrceg', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '9aea0090-2d82-42e5-b888-3f1e361148d2', 'https://www.youtube.com/watch?v=nCuybgfAcNs', 'https://www.youtube.com/watch?v=vwxzVMXrceg', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '2ab4b1e0-b5f4-4062-a688-6d85620bcc48', 'https://www.youtube.com/watch?v=d4m57Q-kpGE', 'https://www.youtube.com/watch?v=fR6Q50Hoae8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '338e4979-eaeb-4046-be21-5f577f95df3e', 'https://www.youtube.com/watch?v=PoYkgc6irU0', 'https://www.youtube.com/watch?v=fR6Q50Hoae8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'f3c277e8-04de-4ac5-9997-9d9255b5b415', 'https://www.youtube.com/watch?v=1pPOEpeKP9I', 'https://www.youtube.com/watch?v=fR6Q50Hoae8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'dee8b967-c880-4c77-8cdb-6a87148a5da3', 'https://www.youtube.com/watch?v=ECnSk6imQHc', 'https://www.youtube.com/watch?v=fR6Q50Hoae8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'a1f8be48-0858-43be-a055-7a66f0f8653d', 'https://www.youtube.com/watch?v=jJkqiDcvFWM', 'https://www.youtube.com/watch?v=CCLhkXdRqA4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'cfe5cdc0-edb3-446a-a8e8-67bba6ec4e8d', 'https://www.youtube.com/watch?v=J0KqR5j9hqQ', 'https://www.youtube.com/watch?v=CCLhkXdRqA4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '1aee57d8-bd02-4e30-a6a3-fa2be28e9f0d', 'https://www.youtube.com/watch?v=R37o2hQEVPo', 'https://www.youtube.com/watch?v=CCLhkXdRqA4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '2cfa4bca-3d2c-40b3-83a6-3a2ef18320d8', 'https://www.youtube.com/watch?v=8gZFW3PRZjQ', 'https://www.youtube.com/watch?v=CCLhkXdRqA4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '678a39d7-85df-44af-a80a-dc162298f673', 'https://www.youtube.com/watch?v=UmYm5faQAck', 'https://www.youtube.com/watch?v=LZ0tOR1kvZw', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '36499879-3cdc-4062-bc69-70d0d7db8032', 'https://www.youtube.com/watch?v=teArxbDOmkY', 'https://www.youtube.com/watch?v=LZ0tOR1kvZw', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '33cd88ac-c089-446e-a2ae-a65710aa12f5', 'https://www.youtube.com/watch?v=ddTLQIMqT3M', 'https://www.youtube.com/watch?v=LZ0tOR1kvZw', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'c43e2945-9fc4-4075-bf3d-ee6b23588b0d', 'https://www.youtube.com/watch?v=c4k7nWvPCSA', 'https://www.youtube.com/watch?v=MXFpQPsmFU0', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'df93ddba-6e7a-4765-a23e-edbf965ccbe2', 'https://www.youtube.com/watch?v=SWMcXM5uck4', 'https://www.youtube.com/watch?v=MXFpQPsmFU0', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'fae3254f-d554-4cd3-9e13-7bf7f3edb7ad', 'https://www.youtube.com/watch?v=c4k7nWvPCSA', 'https://www.youtube.com/watch?v=MXFpQPsmFU0', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '9dc6665c-b41f-4c94-8258-be11a3815def', 'https://www.youtube.com/watch?v=s_IN_XoehUQ', 'https://www.youtube.com/watch?v=UKYUvO3JfBs', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '413ee5e7-fa7c-4c42-ac80-7ee889c0fb50', 'https://www.youtube.com/watch?v=s_IN_XoehUQ', 'https://www.youtube.com/watch?v=UKYUvO3JfBs', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '2f4ed968-ad94-4c50-8ee7-0f2205f8dc94', 'https://www.youtube.com/watch?v=82D4koAXNtU', 'https://www.youtube.com/watch?v=UKYUvO3JfBs', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '94e7c83a-39ce-460c-b060-02513f99d6d5', 'https://www.youtube.com/watch?v=T7MWfxybm_w', 'https://www.youtube.com/watch?v=Kzqd7qx0bqk', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'be97675e-08fd-4461-b164-c7e497780e43', 'https://www.youtube.com/watch?v=D0tf6uxf3-M', 'https://www.youtube.com/watch?v=Kzqd7qx0bqk', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'c20dcd38-1799-47d8-82ac-3c539aea26bc', 'https://www.youtube.com/watch?v=D0tf6uxf3-M', 'https://www.youtube.com/watch?v=Kzqd7qx0bqk', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '750979fa-4bcf-4fc5-a0d3-3abc4071f898', 'https://www.youtube.com/watch?v=mcdjiVcY3J8', 'https://www.youtube.com/watch?v=m9XSGkeTeg0', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '8c50fd17-2226-4e96-bd63-7ec25e25f623', 'https://www.youtube.com/watch?v=mcdjiVcY3J8', 'https://www.youtube.com/watch?v=m9XSGkeTeg0', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'c6f03627-c2b2-4ef0-b389-2b36304cf233', 'https://www.youtube.com/watch?v=Xb4Askb29zs', 'https://www.youtube.com/watch?v=GnYMvP7u0xk', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'd737ad40-83ac-4907-bd82-b4f83476e484', 'https://www.youtube.com/watch?v=Xb4Askb29zs', 'https://www.youtube.com/watch?v=GnYMvP7u0xk', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'e93c6dbc-467b-41b6-8eac-f09373869ff8', 'https://www.youtube.com/watch?v=KjJtuEptW0Q', 'https://www.youtube.com/watch?v=JHCFw75OOUg', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '4ca6a1d8-ca3c-4d7e-9fb1-5db81a68d8f2', 'https://www.youtube.com/watch?v=v1iB4sa29RI', 'https://www.youtube.com/watch?v=JHCFw75OOUg', 'Liên Quân Mobile eSports-Garena'),
--- Arena of Valor Premier League 2025: 41 -> Garena RoV Thailand
-  ('series', '56911711-de4f-4bea-98ff-7758d195eaa0', 'https://www.youtube.com/watch?v=nCfCjuB7gEY', 'https://www.youtube.com/watch?v=2uqJlL8O9k8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '195e8244-ef10-429e-85d4-b5847a0e04f8', 'https://www.youtube.com/watch?v=6nKVPNII6Po', 'https://www.youtube.com/watch?v=2uqJlL8O9k8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '9ebcf008-f7c2-4f83-bafc-a24d21582a9b', 'https://www.youtube.com/watch?v=xVjZyD9EwAA', 'https://www.youtube.com/watch?v=2uqJlL8O9k8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'ae5ad7f6-1b0f-474f-bd0e-d7ec94fa96ea', 'https://www.youtube.com/watch?v=9vrfvLAMJNg', 'https://www.youtube.com/watch?v=0p4-QOSagQ8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '7b8a8753-5367-4c92-bd8d-fded09d970eb', 'https://www.youtube.com/watch?v=BzGLVnkBQK8', 'https://www.youtube.com/watch?v=0p4-QOSagQ8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'de5d5841-e1cf-43d9-8a2c-e6647e27bc92', 'https://www.youtube.com/watch?v=Ei6BGfnc3uU', 'https://www.youtube.com/watch?v=0p4-QOSagQ8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '84f48d5e-0202-4062-8537-2ef34456addc', 'https://www.youtube.com/watch?v=vdRFXQZjZJI', 'https://www.youtube.com/watch?v=0p4-QOSagQ8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'a9a252c5-285f-44f7-8870-626eca5cf604', 'https://www.youtube.com/watch?v=y-XOIsIlBfU', 'https://www.youtube.com/watch?v=SZLRYiAJQ5o', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'f1c7a706-a0f5-46ec-ba21-98caeb285065', 'https://www.youtube.com/watch?v=xw11q7BkV-c', 'https://www.youtube.com/watch?v=SZLRYiAJQ5o', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'dc47e41c-eb4d-4b0d-a2e0-6a6f3cec743d', 'https://www.youtube.com/watch?v=k5m6T94iU-s', 'https://www.youtube.com/watch?v=SZLRYiAJQ5o', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'fb283c9a-5e29-44ce-8d27-3e33948135d2', 'https://www.youtube.com/watch?v=8ahwBihQ8Bg', 'https://www.youtube.com/watch?v=JxBgBIJSTiI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '5dc074da-3599-4540-81f5-a5d90decedb8', 'https://www.youtube.com/watch?v=TrO1sHj9sLM', 'https://www.youtube.com/watch?v=JxBgBIJSTiI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '074c7db7-14e5-43cd-9695-3374c98e1d3f', 'https://www.youtube.com/watch?v=mP66kPEz-P4', 'https://www.youtube.com/watch?v=JxBgBIJSTiI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '6ff0e3d3-9c57-45a9-a842-5e8bb116bc7c', 'https://www.youtube.com/watch?v=_jWDfnGEmw0', 'https://www.youtube.com/watch?v=JxBgBIJSTiI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '6b162db8-6647-4317-b2e5-1200044ee5c2', 'https://www.youtube.com/watch?v=I4X69YZFUrE', 'https://www.youtube.com/watch?v=I6JgozZZS-U', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '65ab6159-176c-48b4-81b0-63238256552d', 'https://www.youtube.com/watch?v=1yw1woEYmKo', 'https://www.youtube.com/watch?v=I6JgozZZS-U', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '5ee87a9f-5419-4fda-8e41-e53cee8dcf22', 'https://www.youtube.com/watch?v=h3JaV4iZ44w', 'https://www.youtube.com/watch?v=I6JgozZZS-U', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '6a435ff8-896e-4e27-b9e4-4c6b3f933128', 'https://www.youtube.com/watch?v=9vV3I-eHoaA', 'https://www.youtube.com/watch?v=I6JgozZZS-U', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'cc7db680-2ff0-47c4-80c5-7d5b82459f50', 'https://www.youtube.com/watch?v=436FknrfFb0', 'https://www.youtube.com/watch?v=YVlABFD57sQ', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '09e49867-4a7d-4f5d-b4cd-1143cc764c7c', 'https://www.youtube.com/watch?v=RhjNmwCEMbI', 'https://www.youtube.com/watch?v=YVlABFD57sQ', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '4ce3151c-d8c2-4ab5-9fc2-626936d22c61', 'https://www.youtube.com/watch?v=KuAq5ZdnZ3Y', 'https://www.youtube.com/watch?v=YVlABFD57sQ', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'a964cd53-405a-4e2c-8a02-d30ccee1c85f', 'https://www.youtube.com/watch?v=OAnkCz03CBc', 'https://www.youtube.com/watch?v=BDxUQ7zGcz4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '6d563e72-ea64-4d64-9f41-a3c61dfbe25d', 'https://www.youtube.com/watch?v=sLB85wM57ZE', 'https://www.youtube.com/watch?v=BDxUQ7zGcz4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '1b5a8b42-8b02-485f-acdc-87eb90621582', 'https://www.youtube.com/watch?v=Hv-13S_UDQc', 'https://www.youtube.com/watch?v=1Vj1PgREDqU', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '62e16f01-fbcc-44ea-bee2-da79add07d08', 'https://www.youtube.com/watch?v=xpUpGEzpATE', 'https://www.youtube.com/watch?v=1Vj1PgREDqU', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'f97e69ab-f9a8-429d-bcec-5a694fa2df0b', 'https://www.youtube.com/watch?v=M27T_U97c_k', 'https://www.youtube.com/watch?v=1Vj1PgREDqU', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'da68e848-eb12-4675-a478-29cb6abb5d8a', 'https://www.youtube.com/watch?v=9v1a6SXhp9Q', 'https://www.youtube.com/watch?v=WenC5arPey8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '87d5bb62-b70e-40f7-9fa7-1a96e7923eee', 'https://www.youtube.com/watch?v=7eKnxeQ1aGk', 'https://www.youtube.com/watch?v=WenC5arPey8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'c16c2a15-d59b-46fa-bfab-7a50930ea105', 'https://www.youtube.com/watch?v=3yuJ3XasZvY', 'https://www.youtube.com/watch?v=WenC5arPey8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '4fc08e25-e363-43e4-befe-f640cd64f4a9', 'https://www.youtube.com/watch?v=nTMSpjrnfU4', 'https://www.youtube.com/watch?v=o_YvXhSO1Pc', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'b8d46a8f-e122-4ca4-9cd1-39adc2810053', 'https://www.youtube.com/watch?v=ExDPUvhAZkY', 'https://www.youtube.com/watch?v=o_YvXhSO1Pc', 'Garena Liên Quân Mobile'),
-  ('series', 'ebf2fecf-0d93-4ee9-a2f8-7fda88c473ae', 'https://www.youtube.com/watch?v=BbNipBUTwUU', 'https://www.youtube.com/watch?v=o_YvXhSO1Pc', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '00adaedb-fb5c-495e-9c2d-60898f84ff15', 'https://www.youtube.com/watch?v=27JNvT1t9vI', 'https://www.youtube.com/watch?v=o3cDLIwrds4', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '7f7ca581-bef3-4e92-90e6-ffb08ac4663c', 'https://www.youtube.com/watch?v=cdiYXBq4HP4', 'https://www.youtube.com/watch?v=YEPKChV_uAs', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '81b2fa57-045b-4f87-ac5c-04486777a944', 'https://www.youtube.com/watch?v=8-AbZ6eWiMM', 'https://www.youtube.com/watch?v=YEPKChV_uAs', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '93062c30-95a2-4699-b727-12947308a468', 'https://www.youtube.com/watch?v=pd5nFjmXREA', 'https://www.youtube.com/watch?v=tA-wACIFzPc', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '5c62b4e6-58d2-446b-ae42-0318e40c8b79', 'https://www.youtube.com/watch?v=pd5nFjmXREA', 'https://www.youtube.com/watch?v=tA-wACIFzPc', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '2db0fbd7-0277-4477-bff4-812d33220721', 'https://www.youtube.com/watch?v=bWBQvlhrVIY', 'https://www.youtube.com/watch?v=-uIXV_rimHg', 'Garena Liên Quân Mobile'),
-  ('series', 'e2dfb485-8217-4002-a049-f0404ad16d69', 'https://www.youtube.com/watch?v=bWBQvlhrVIY', 'https://www.youtube.com/watch?v=-uIXV_rimHg', 'Garena Liên Quân Mobile'),
-  ('series', '5577c390-d345-488a-987b-ae48557b62b2', 'https://www.youtube.com/watch?v=v8yWbheghtc', 'https://www.youtube.com/watch?v=VU98scIwyDI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '0ba95d29-b806-4e8b-b16c-d05aa54e2937', 'https://www.youtube.com/watch?v=ndUOGsmSBs8', 'https://www.youtube.com/watch?v=VU98scIwyDI', 'Liên Quân Mobile eSports-Garena'),
 -- Arena of Valor Premier League 2026: 35 -> LQ Mobile eSports-Garena
   ('game', 'ebc19ac9-afca-4b79-bc61-2b009c4f3aa2', 'https://www.youtube.com/watch?v=U5Wv8TxGDac', 'https://www.youtube.com/watch?v=a3-oh0sKz_Q', 'Garena RoV Thailand'),
   ('game', '08e3030f-b0d1-405b-a4b1-0d7c679d5f3a', 'https://www.youtube.com/watch?v=U5Wv8TxGDac', 'https://www.youtube.com/watch?v=a3-oh0sKz_Q', 'Garena RoV Thailand'),
@@ -582,25 +467,7 @@ INSERT INTO same_match_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'faf9731d-cd52-4a2a-8dc3-1e88ee1ac91e', 'https://www.youtube.com/watch?v=JtyHPqfXUR0', 'https://www.youtube.com/watch?v=CAZGFHf4dQ4', 'Garena RoV Thailand'),
   ('game', 'ef6abd7a-985c-4716-89c9-3422ef85c832', 'https://www.youtube.com/watch?v=JtyHPqfXUR0', 'https://www.youtube.com/watch?v=CAZGFHf4dQ4', 'Garena RoV Thailand'),
   ('game', '9edbd2c4-9864-4ee2-b46b-54c618002cee', 'https://www.youtube.com/watch?v=JtyHPqfXUR0', 'https://www.youtube.com/watch?v=CAZGFHf4dQ4', 'Garena RoV Thailand'),
-  ('game', '76762628-3526-487d-b83a-8fe9cbaf3110', 'https://www.youtube.com/watch?v=JtyHPqfXUR0', 'https://www.youtube.com/watch?v=CAZGFHf4dQ4', 'Garena RoV Thailand'),
--- Garena Challenger Series Spring 2020: 2 -> Garena 傳說對決
-  ('series', 'e65adfa6-9235-451d-adcc-eff4227972a9', 'https://www.youtube.com/watch?v=DDdpypCuETM', 'https://www.youtube.com/watch?v=slxmasr4fbs', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '82872781-f0bd-4af5-931e-318ec5f68ebc', 'https://www.youtube.com/watch?v=Q2zXX0vISAo', 'https://www.youtube.com/watch?v=6xrtTBADYb8', 'Liên Quân Mobile eSports-Garena'),
--- Garena Challenger Series Spring 2022: 9 -> Garena 傳說對決
-  ('series', 'fb96dc56-0283-4e03-999b-16857d8b7661', 'https://www.youtube.com/watch?v=JTqI0pabOyU', 'https://www.youtube.com/watch?v=OGjN0ip5WnA', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '0ea45faa-bf55-434d-bcef-99ceb9442d5f', 'https://www.youtube.com/watch?v=JTqI0pabOyU', 'https://www.youtube.com/watch?v=39FJnc-hLek', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'c2817039-4a60-4ae9-8b5b-d4e3af818804', 'https://www.youtube.com/watch?v=nO0smv0QcTM', 'https://www.youtube.com/watch?v=sdXkIoUUue8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '7923ac3a-85ec-4f7e-bbdd-f32e6c1c8ab6', 'https://www.youtube.com/watch?v=ujtOSJifJm0', 'https://www.youtube.com/watch?v=cJpkhRL6cfA', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'c1b4b3c2-af7b-4b32-b61a-992b6e790d77', 'https://www.youtube.com/watch?v=yn13L5W_EU0', 'https://www.youtube.com/watch?v=9GQFlAfHShw', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '336bf239-100f-4b56-946b-f97a0680f8f5', 'https://www.youtube.com/watch?v=CVUVbKI91E0', 'https://www.youtube.com/watch?v=5C0zLxE1NXQ', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '0eea289d-2a72-4c6a-aba2-3222b15b852e', 'https://www.youtube.com/watch?v=ovfeSjVfWMU', 'https://www.youtube.com/watch?v=kB5spHjvM18', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'f36369e0-d9ad-4af7-a0b6-9b1f84545cea', 'https://www.youtube.com/watch?v=4FKdk6vwH84', 'https://www.youtube.com/watch?v=w1Br_aY7p4g', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '209d7a60-158b-411b-ac8f-33284ec88775', 'https://www.youtube.com/watch?v=iewdGUxkzkU', 'https://www.youtube.com/watch?v=BgY77yccSHI', 'Liên Quân Mobile eSports-Garena'),
--- RoV Pro League 2022 Summer: 4 -> Garena RoV Thailand
-  ('series', '8880fdc8-1595-4c77-976f-2bbad55bb647', 'https://www.youtube.com/watch?v=SL8yA9fsxu0', 'https://www.youtube.com/watch?v=KBpIFn-3WgI', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '27bd5129-bd75-4b3b-b10e-39fb1225c5f3', 'https://www.youtube.com/watch?v=SL8yA9fsxu0', 'https://www.youtube.com/watch?v=WaJT_PnhmNM', 'Liên Quân Mobile eSports-Garena'),
-  ('series', '59adc731-5b49-407f-8cfa-0e3e43a93049', 'https://www.youtube.com/watch?v=VvWsyT3E6uk', 'https://www.youtube.com/watch?v=9lxLU_9chR8', 'Liên Quân Mobile eSports-Garena'),
-  ('series', 'c556c061-3543-47ac-a4ca-b865031c77fa', 'https://www.youtube.com/watch?v=VvWsyT3E6uk', 'https://www.youtube.com/watch?v=EIdDey3orQQ', 'Liên Quân Mobile eSports-Garena');
+  ('game', '76762628-3526-487d-b83a-8fe9cbaf3110', 'https://www.youtube.com/watch?v=JtyHPqfXUR0', 'https://www.youtube.com/watch?v=CAZGFHf4dQ4', 'Garena RoV Thailand');
 
 -- Whether a match or a game records a second of its video: where the game starts, or the times of its draft.
 CREATE FUNCTION pg_temp.records_video_second(content jsonb) RETURNS boolean

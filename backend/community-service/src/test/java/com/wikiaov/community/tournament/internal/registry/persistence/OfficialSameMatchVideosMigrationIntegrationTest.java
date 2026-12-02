@@ -22,17 +22,17 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 class OfficialSameMatchVideosMigrationIntegrationTest {
     private static final String TOURNAMENT = "e05ea36a-ea16-4aba-9c4e-f8473f7553b3";
     /** A match on a re-stream whose own games use the official video. */
-    private static final String MATCH = "e4b530d5-e389-43ef-96b3-fe1895c4d748";
-    /** A match that already keeps ten other videos. */
-    private static final String FULL = "1c019200-09ba-4b3e-8414-1badee457546";
-    /** A match an editor gave another video after the audit. */
-    private static final String EDITED = "8f48ec73-975a-4b1a-a7d9-fc2139a749af";
+    private static final String MATCH = "1c019200-09ba-4b3e-8414-1badee457546";
+    /** A game of MATCH that already keeps ten other videos. */
+    private static final String FULL = "4ac0bbab-599a-4ab1-b41d-496ebf88bcaf";
+    /** A game of MATCH an editor gave another video after the audit. */
+    private static final String EDITED = "ba8b2c9c-f215-4011-adbe-4e59773e5972";
     /** A game of MATCH that records where it starts in its video. */
     private static final String MARKED = "326088d3-fccd-4c9f-9759-674704fca35e";
     /** A published game of MATCH. */
     private static final String PUBLISHED = "dc15dc7b-6393-4647-a6c0-db9a35d44e59";
-    private static final String MATCH_OLD = youtube("TFDl5E9O4sY");
-    private static final String MATCH_NEW = youtube("x-sEjK5MkzM");
+    private static final String MATCH_OLD = youtube("yuqYbNk-O8U");
+    private static final String MATCH_NEW = youtube("Jk34zg3Uw4k");
     private static final String GAME_OLD = youtube("pbNNaQX4XL8");
     private static final String GAME_NEW = youtube("Och-BwmbDhw");
     private static final PostgreSQLContainer DATABASE = PostgresTestConfiguration.create();
@@ -47,16 +47,17 @@ class OfficialSameMatchVideosMigrationIntegrationTest {
                 + "VALUES ('" + TOURNAMENT + "',0,'aic','aic','{\"name\":\"AIC\"}',now(),now(),'import')");
         series(MATCH, 3, "{\"sourceUrl\":\"" + MATCH_OLD + "\",\"note\":\"kept\",\"otherVideos\":[{\"url\":\""
                 + MATCH_NEW + "\",\"label\":null},{\"url\":\"https://example.test/a\",\"label\":\"A\"}]}");
-        String ten = IntStream.range(0, 10)
-                .mapToObj(index -> "{\"url\":\"https://example.test/" + index + "\",\"label\":null}")
-                .collect(Collectors.joining(","));
-        series(FULL, 1, "{\"sourceUrl\":\"" + youtube("yuqYbNk-O8U") + "\",\"otherVideos\":[" + ten + "]}");
-        series(EDITED, 2, "{\"sourceUrl\":\"" + youtube("edited00000") + "\"}");
         game(MARKED, MATCH, 1, "{\"number\":1,\"sourceUrl\":\"" + youtube("kk_JtWO_ksk")
                 + "\",\"sourceTimestampSeconds\":95}", null);
         game(PUBLISHED, MATCH, 2, "{\"number\":2,\"sourceUrl\":\"" + GAME_OLD + "\"}",
                 "{\"content\":{\"number\":2,\"sourceUrl\":\"" + GAME_OLD + "\"},\"series\":{\"sourceUrl\":\""
                         + MATCH_OLD + "\"}}");
+        String ten = IntStream.range(0, 10)
+                .mapToObj(index -> "{\"url\":\"https://example.test/" + index + "\",\"label\":null}")
+                .collect(Collectors.joining(","));
+        game(FULL, MATCH, 3, "{\"number\":3,\"sourceUrl\":\"" + youtube("xLygUH4fs80") + "\",\"otherVideos\":["
+                + ten + "]}", null);
+        game(EDITED, MATCH, 4, "{\"number\":4,\"sourceUrl\":\"" + youtube("edited00000") + "\"}", null);
         execute("INSERT INTO tournament.competition_plan (id,version,content,published_snapshot,published_at,"
                 + "updated_at,edited_by) VALUES ('" + TOURNAMENT + "',7,'{}','{\"plan\":{},\"tournament\":{},"
                 + "\"series\":{\"" + MATCH + "\":{\"code\":\"" + MATCH + "\",\"sourceUrl\":\"" + MATCH_OLD
@@ -75,7 +76,7 @@ class OfficialSameMatchVideosMigrationIntegrationTest {
 
         assertThat(value("SELECT content->>'sourceUrl' " + match)).isEqualTo(MATCH_NEW);
         assertThat(value("SELECT content->>'otherVideos' " + match)).isEqualTo("[{\"url\": \"" + MATCH_OLD
-                + "\", \"label\": \"Liên Quân Mobile eSports-Garena\"}, {\"url\": \"https://example.test/a\", "
+                + "\", \"label\": \"Garena Liên Quân Mobile\"}, {\"url\": \"https://example.test/a\", "
                 + "\"label\": \"A\"}]");
         assertThat(value("SELECT content->>'note' " + match)).isEqualTo("kept");
         assertThat(value("SELECT CAST(version AS text) " + match)).isEqualTo("4");
@@ -83,12 +84,12 @@ class OfficialSameMatchVideosMigrationIntegrationTest {
 
     @Test
     void theOtherVideosKeepAtMostTen() throws SQLException {
-        String match = "FROM tournament.series WHERE id='" + FULL + "'";
+        String game = "FROM tournament.game WHERE id='" + FULL + "'";
 
-        assertThat(value("SELECT CAST(jsonb_array_length(content->'otherVideos') AS text) " + match)).isEqualTo("10");
-        assertThat(value("SELECT content->'otherVideos'->0->>'label' " + match)).isEqualTo("Garena Liên Quân Mobile");
-        assertThat(value("SELECT content->'otherVideos'->9->>'url' " + match)).isEqualTo("https://example.test/8");
-        assertThat(value("SELECT content->>'sourceUrl' " + match)).isEqualTo(youtube("Jk34zg3Uw4k"));
+        assertThat(value("SELECT CAST(jsonb_array_length(content->'otherVideos') AS text) " + game)).isEqualTo("10");
+        assertThat(value("SELECT content->'otherVideos'->0->>'label' " + game)).isEqualTo("Garena 傳說對決");
+        assertThat(value("SELECT content->'otherVideos'->9->>'url' " + game)).isEqualTo("https://example.test/8");
+        assertThat(value("SELECT content->>'sourceUrl' " + game)).isEqualTo(youtube("F4oWEvlugvw"));
     }
 
     @Test
@@ -119,11 +120,11 @@ class OfficialSameMatchVideosMigrationIntegrationTest {
     }
 
     @Test
-    void aMatchAnEditorChangedSinceIsLeftAlone() throws SQLException {
-        String match = "FROM tournament.series WHERE id='" + EDITED + "'";
+    void aGameAnEditorChangedSinceIsLeftAlone() throws SQLException {
+        String game = "FROM tournament.game WHERE id='" + EDITED + "'";
 
-        assertThat(value("SELECT content::text " + match)).doesNotContain("otherVideos").contains("edited00000");
-        assertThat(value("SELECT CAST(version AS text) " + match)).isEqualTo("2");
+        assertThat(value("SELECT content::text " + game)).doesNotContain("otherVideos").contains("edited00000");
+        assertThat(value("SELECT CAST(version AS text) " + game)).isEqualTo("1");
     }
 
     private static String youtube(String id) {
