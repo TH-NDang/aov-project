@@ -4,9 +4,11 @@ import com.wikiaov.hero.HeroChangeEntry;
 import com.wikiaov.hero.internal.application.response.HeroAssessmentView;
 import com.wikiaov.hero.internal.application.response.HeroPatchView;
 import com.wikiaov.hero.internal.application.response.HeroReasonView;
+import com.wikiaov.hero.internal.application.response.HeroSkillTextView;
 import com.wikiaov.hero.internal.change.application.HeroChangeEditCommand;
 import com.wikiaov.hero.internal.change.application.HeroChangeOrderCommand;
 import com.wikiaov.hero.internal.change.application.HeroPatchChanges;
+import com.wikiaov.hero.internal.change.application.HeroSkillTextUpdates;
 import com.wikiaov.hero.internal.domain.HeroChanges;
 import com.wikiaov.platform.CreatedId;
 import com.wikiaov.platform.PageLimits;
@@ -81,6 +83,20 @@ public interface HeroChangesApi {
             @Parameter(description = "Patch variant whose data is derived.") UUID patchVariantId,
             @Parameter(description = "Optional published revision of this hero and ruleset with a known effective patch.") UUID anchorRevisionId,
             @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "heroChangesApi_skillText", summary = "Skill text - hero changes", description = "The patches after a published revision's own whose recorded changes alter skill text, oldest first, and what writing their numbers into the revision's skills does: for each skill line whether its old value was found once and replaced (APPLIED, with the places and description languages), already matched (UNCHANGED), not found, found more than once (AMBIGUOUS), written in words the rewriter does not read (NOT_READ) or naming no skill of the hero; and the mechanic lines an editor writes by hand. Each patch starts from the text the earlier ones left. Nothing is stored. Requires a valid bearer token with catalog:read. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    HeroSkillTextView skillText(@Parameter(description = "Hero id identifier.") UUID heroId,
+            @Parameter(description = "Published revision of the hero with a known effective patch.") UUID revisionId,
+            @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "heroChangesApi_skillTextDraft", summary = "Skill text draft - hero changes", description = "Opens a GAME_PATCH draft of a published revision, effective from a later patch of its ruleset, with the numbers of every recorded skill change after the revision's patch up to that one written into its skills, and answers the draft with the same report as the skill text read. Mechanic lines and lines that could not be placed stay for an editor. The hero must have no draft of the ruleset (409 HERO_DRAFT_EXISTS), and some recorded change up to the patch must alter skill text. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Direct authorization checks: hasAuthority('hero:write').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+            @ApiResponse(responseCode = "201", description = "Resource created.", useReturnTypeSchema = true)
+    })
+    HeroSkillTextView.Draft skillTextDraft(@Parameter(description = "Hero id identifier.") UUID heroId,
+            @Parameter(description = "Published revision the draft starts from.") UUID revisionId,
+            @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid HeroSkillTextUpdates.DraftInput body);
 
     @Operation(operationId = "heroChangesApi_history", summary = "History - hero changes", description = "One page of the changes released patches made to a hero in a market, each with its patch. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
