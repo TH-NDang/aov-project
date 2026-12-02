@@ -1411,8 +1411,8 @@ bản công bố như V040. Các giải do nơi khác tổ chức và phát (APL
 
 Lần 5 (migration V044, 02/12/2026): người dùng chọn kênh Liên Quân Mobile eSports-Garena làm video chính cho mọi giải
 mà kênh có video, cả giải do khu vực khác tổ chức và phát, và giữ video của nơi phát trong `otherVideos`. Video được tìm
-trong danh sách video của kênh theo giải, hai đội, ngày và giờ phát. 1.124 dòng (23 trận, 1.101 ván) đổi:
-- APL 2020–2026, AIC 2017–2025, AWC 2018–2019: video riêng của trận hoặc ván nếu có, không thì buổi phát của ngày đó.
+trong danh sách video của kênh theo giải, hai đội, ngày và giờ phát. 1.110 dòng (17 trận, 1.093 ván) đổi:
+- APL 2020–2026, AIC 2017, AIC 2023–2025, AWC 2018: video riêng của trận hoặc ván nếu có, không thì buổi phát của ngày đó.
   Ván của trận đã dùng video trận của kênh VN thì nhận video đó.
 - GCS Xuân 2018, Hè 2018, Xuân 2019, Xuân 2020, Xuân 2022, RPL mùa 3 và RPL Hè 2022: buổi tường thuật tiếng Việt của
   kênh, tiêu đề ghi các trận trong buổi. Có buổi phát sau trận tới 4 ngày; một buổi chỉ thuộc trận gần nhất trước nó
