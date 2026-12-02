@@ -199,12 +199,12 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     shortEn: "Cleanse",
   },
   {
-    // Health back with no hit needed, such as regeneration or a heal on cast; health won by hitting is lifesteal.
+    // Health back from regeneration, a cast, or an empowered attack or state; health won by a hit landing is lifesteal.
     code: "SELF_HEAL",
     group: "SURVIVAL",
-    vi: "Tự hồi máu",
+    vi: "Hồi máu",
     en: "Heals itself",
-    shortVi: "Tự hồi máu",
+    shortVi: "Hồi máu",
     shortEn: "Self-heal",
   },
   {
