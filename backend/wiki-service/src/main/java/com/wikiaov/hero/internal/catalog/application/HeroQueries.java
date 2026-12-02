@@ -6,6 +6,7 @@ import com.wikiaov.hero.internal.application.response.HeroRevisionView;
 import com.wikiaov.hero.internal.authoring.application.HeroValidation;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
 import com.wikiaov.hero.internal.authoring.persistence.entity.HeroIdentity;
+import com.wikiaov.hero.internal.change.application.HeroSkillTextReading;
 import com.wikiaov.hero.internal.domain.HeroContent.Bindings;
 import com.wikiaov.hero.internal.domain.HeroContent.MediaRole;
 import com.wikiaov.hero.internal.domain.HeroContent.Position;
@@ -64,10 +65,11 @@ public class HeroQueries {
     private final SkillLibraryIcons libraryIcons;
     private final HeroReadMoments moments;
     private final HeroRatingSnapshots ratings;
+    private final HeroSkillTextReading skillText;
 
     public HeroQueries(HeroStore store, HeroSections sections, GameplayContexts contexts, MediaAssets media,
             Clock clock, HeroForms forms, SkillLibraryIcons libraryIcons, HeroReadMoments moments,
-            HeroRatingSnapshots ratings) {
+            HeroRatingSnapshots ratings, HeroSkillTextReading skillText) {
         this.store = store;
         this.sections = sections;
         this.contexts = contexts;
@@ -77,6 +79,7 @@ public class HeroQueries {
         this.libraryIcons = libraryIcons;
         this.moments = moments;
         this.ratings = ratings;
+        this.skillText = skillText;
     }
 
     public Optional<HeroRevisionView> current(UUID heroId, GameplayContext context, Instant at) {
@@ -135,6 +138,7 @@ public class HeroQueries {
 
         var result = detail(choice.revision(), context, locale, manifest);
         markLaterObservation(result, choice);
+        addSkillText(result, choice, moment, locale, manifest);
         addForms(result, heroId, moment, at, locale, manifest);
         return result;
     }
@@ -165,6 +169,40 @@ public class HeroQueries {
     }
 
     /**
+     * Skills read at a patch their revision did not observe follow the recorded changes in between (ADR-016,
+     * 2026-12-02 addendum). At an earlier patch the numbers are taken back and marked as derived; at a later one the
+     * text stays as observed and says which patch changed it since.
+     */
+    @SuppressWarnings("unchecked")
+    private void addSkillText(Map<String, Object> entry, HeroReadMoments.Choice<HeroRevisionView> choice,
+            HeroReadMoments.Moment moment, String locale, boolean manifest) {
+        var revision = choice.revision();
+        var variant = revision.effectiveFromPatchVariantId();
+        var skillsId = revision.sections().get(HeroSection.SKILLS);
+        if (variant == null || skillsId == null || !moment.ordinals().containsKey(variant)) {
+            return;
+        }
+        long observed = moment.ordinals().get(variant);
+        long target = moment.context().rulesetOrdinal();
+        if (choice.laterVariantId() == null) {
+            skillText.behind(revision.heroId(), observed, target, moment.ordinals())
+                    .ifPresent(later -> entry.put("skillTextBehind",
+                            Map.of("patchVariantId", later, "patchCode", contexts.patchCode(later))));
+            return;
+        }
+        if (manifest || !(entry.get("content") instanceof Map<?, ?> content)) {
+            return;
+        }
+        var skills = (Skills) sections.content(HeroSection.SKILLS, skillsId);
+        skillText.earlier(revision.heroId(), skills, observed, target, moment.ordinals()).ifPresent(derived -> {
+            ((Map<String, Object>) content).put(sectionKey(HeroSection.SKILLS),
+                    HeroSectionPages.content(HeroSection.SKILLS, derived.skills(), locale));
+            entry.put("derivedSkillText", Map.of("applied", derived.applied(), "unapplied", derived.unapplied(),
+                    "mechanics", derived.mechanics()));
+        });
+    }
+
+    /**
      * A hero that holds forms lists each form published in the same context, in switcher order and with the same detail
      * as any hero. A form names the hero that holds it, so readers can be sent to the holding page (ADR-024).
      */
@@ -178,6 +216,7 @@ public class HeroQueries {
                 choose(form.heroId(), moment, at).ifPresent(formChoice -> {
                     var entry = detail(formChoice.revision(), moment.context(), locale, manifest);
                     markLaterObservation(entry, formChoice);
+                    addSkillText(entry, formChoice, moment, locale, manifest);
                     var formContext = (Map<String, Object>) entry.remove("context");
                     entry.put("formKey", form.formKey());
                     entry.put("displayOrder", form.displayOrder());

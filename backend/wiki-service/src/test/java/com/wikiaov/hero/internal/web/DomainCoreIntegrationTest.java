@@ -907,6 +907,104 @@ class DomainCoreIntegrationTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void skillTextFollowsTheRecordedNumbersOfOtherPatches() throws Exception {
+        seedImportSeason();
+        UUID season = id(send(post(ROOT + "/admin/seasons"),
+                Map.of("code", "text-season", "displayName", "Text season"), 201));
+        UUID before = seasonPatch(season, "text-before");
+        UUID observed = seasonPatch(season, "text-observed");
+        UUID after = seasonPatch(season, "text-after");
+        release(after, VN, "2026-10-01T00:00:00Z", 201);
+        var draft = send(post(ROOT + "/admin/heroes"), Map.of("code", "riktor", "name", "Riktor", "initialLocale",
+                "vi-VN", "rulesetId", ruleset, "contextId", observed), 201);
+        UUID hero = uuid(draft, "heroId");
+        draft = complete(hero, id(draft), draft);
+        draft = send(put(path(hero, id(draft)) + "/skills"), Map.of("expectedDraftVersion", number(draft, "version"),
+                "skills", List.of(Map.of("skillKey", "skill-1", "kind", "ACTIVE", "displayOrder", 0, "iconAssetId",
+                        assets.get(MediaSemanticType.HERO_SKILL_ICON), "translations",
+                        List.of(Map.of("locale", "vi-VN", "name", "Chiêu 1", "description",
+                                "Gây 120 <color=#C6633E>(+25%Công vật lý)</color> sát thương.")),
+                        "effects", List.of()))),
+                200);
+        UUID revision = id(send(post(path(hero, id(draft)) + "/publish"),
+                Map.of("expectedVersion", draft.get("version")), 200));
+        send(post(ROOT + "/admin/patch-variants/" + observed + "/hero-changes"), notes(hero, List.of(Map.of("type",
+                "SKILL", "changeKind", "BUFF", "skillKey", "skill-1", "fieldKey", "physicalDamage", "oldValue",
+                "100 + 0.2*physicalAttack", "newValue", "120 + 0.25*physicalAttack"))), 201);
+        send(post(ROOT + "/admin/patch-variants/" + after + "/hero-changes"), notes(hero, List.of(Map.of("type",
+                "SKILL", "changeKind", "BUFF", "skillKey", "skill-1", "fieldKey", "physicalDamage", "oldValue",
+                "120 + 0.25*physicalAttack", "newValue", "150 + 0.25*physicalAttack"),
+                Map.of("type", "MECHANIC",
+                        "changeKind", "ADJUSTMENT", "mechanicKey", "Chiêu 1", "description",
+                        "Thêm hiệu ứng làm chậm."))),
+                201);
+
+        // Readers of an earlier patch see the numbers taken back, and readers of a later one learn the text lags.
+        var earlier = send(get(ROOT + "/heroes/" + hero).param("patchVariantId", before.toString()), null, 200);
+        assertThat(earlier).containsEntry("derivedSkillText", Map.of("applied", 1, "unapplied", 0, "mechanics", 0))
+                .doesNotContainKey("skillTextBehind");
+        assertThat(description(earlier)).isEqualTo("Gây 100 <color=#C6633E>(+20%Công vật lý)</color> sát thương.");
+        var lagging = send(get(ROOT + "/heroes/" + hero), null, 200);
+        assertThat(lagging).containsEntry("skillTextBehind",
+                Map.of("patchVariantId", after.toString(), "patchCode", "text-after"))
+                .doesNotContainKey("derivedSkillText");
+        assertThat(description(lagging)).isEqualTo("Gây 120 <color=#C6633E>(+25%Công vật lý)</color> sát thương.");
+        assertThat(send(get(ROOT + "/heroes/" + hero).param("patchVariantId", observed.toString()), null, 200))
+                .doesNotContainKeys("skillTextBehind", "derivedSkillText");
+
+        String text = ROOT + "/admin/heroes/" + hero + "/revisions/" + revision + "/skill-text";
+        mvc.perform(get(text)).andExpect(status().isUnauthorized());
+        var preview = send(get(text), null, 200);
+        assertThat(preview).containsEntry("revisionId", revision.toString())
+                .containsEntry("patchVariantId", observed.toString()).containsEntry("patchCode", "text-observed")
+                .containsEntry("newest", true);
+        var patch = ((List<Map<String, Object>>) preview.get("patches")).getFirst();
+        assertThat((List<?>) preview.get("patches")).hasSize(1);
+        assertThat(patch).containsEntry("patchVariantId", after.toString()).containsEntry("patchCode", "text-after");
+        assertThat(((List<Map<String, Object>>) patch.get("lines")).getFirst())
+                .containsEntry("skillKey", "skill-1").containsEntry("fieldKey", "physicalDamage")
+                .containsEntry("status", "APPLIED").containsEntry("places", List.of("DESCRIPTION"))
+                .containsEntry("locales", List.of("vi-VN"));
+        assertThat(((List<Map<String, Object>>) patch.get("mechanics")).getFirst())
+                .containsEntry("mechanicKey", "Chiêu 1").containsEntry("description", "Thêm hiệu ứng làm chậm.");
+        send(get(text).param("unknown", "1"), null, 400);
+
+        mvc.perform(post(text + "/draft").with(jwt().authorities(new SimpleGrantedAuthority("catalog:read")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("patchVariantId", after))))
+                .andExpect(status().isForbidden());
+        send(post(text + "/draft"), Map.of("patchVariantId", observed), 422);
+        send(post(text + "/draft"), Map.of("patchVariantId", before), 422);
+        send(post(text + "/draft"), Map.of(), 400);
+        var made = send(post(text + "/draft"), Map.of("patchVariantId", after), 201);
+        var fork = (Map<String, Object>) made.get("revision");
+        assertThat(fork).containsEntry("cause", "GAME_PATCH").containsEntry("state", "DRAFT")
+                .containsEntry("effectiveFromPatchVariantId", after.toString())
+                .containsEntry("sourceRevisionId", revision.toString());
+        assertThat(made.get("patches")).isEqualTo(preview.get("patches"));
+        var read = send(get(path(hero, id(fork))), null, 200);
+        var skills = (Map<String, Object>) ((Map<String, Object>) read.get("content")).get("skills");
+        var skill = ((List<Map<String, Object>>) skills.get("skills")).getFirst();
+        assertThat(((List<Map<String, Object>>) skill.get("translations")).getFirst())
+                .containsEntry("description", "Gây 150 <color=#C6633E>(+25%Công vật lý)</color> sát thương.");
+        send(post(text + "/draft"), Map.of("patchVariantId", after), 409);
+
+        // Once the draft is published, the older revision is no longer the one to bring forward.
+        send(post(path(hero, id(fork)) + "/publish"), Map.of("expectedVersion", fork.get("version")), 200);
+        assertThat(send(get(text), null, 200)).containsEntry("newest", false);
+        send(post(text + "/draft"), Map.of("patchVariantId", after), 422);
+        assertThat(send(get(ROOT + "/heroes/" + hero), null, 200)).doesNotContainKey("skillTextBehind");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String description(Map<String, Object> detail) {
+        var skills = (Map<String, Object>) ((Map<String, Object>) detail.get("content")).get("skills");
+        var skill = ((List<Map<String, Object>>) skills.get("skills")).getFirst();
+        return skill.get("description").toString();
+    }
+
+    @Test
     void editorsSetTheOrderInWhichAPatchListsItsHeroes() throws Exception {
         // The first hero seeds the import season, which only happens while no season exists yet.
         var nakroth = create();

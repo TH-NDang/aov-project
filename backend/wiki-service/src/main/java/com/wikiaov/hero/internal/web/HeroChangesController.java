@@ -4,10 +4,12 @@ import com.wikiaov.hero.HeroChangeEntry;
 import com.wikiaov.hero.internal.application.response.HeroAssessmentView;
 import com.wikiaov.hero.internal.application.response.HeroPatchView;
 import com.wikiaov.hero.internal.application.response.HeroReasonView;
+import com.wikiaov.hero.internal.application.response.HeroSkillTextView;
 import com.wikiaov.hero.internal.change.application.HeroChangeEditCommand;
 import com.wikiaov.hero.internal.change.application.HeroChangeOrderCommand;
 import com.wikiaov.hero.internal.change.application.HeroPatchChanges;
 import com.wikiaov.hero.internal.change.application.HeroPatchDerivation;
+import com.wikiaov.hero.internal.change.application.HeroSkillTextUpdates;
 import com.wikiaov.hero.internal.domain.HeroChanges;
 import com.wikiaov.platform.ApiPaths;
 import com.wikiaov.platform.CatalogLocales;
@@ -34,10 +36,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class HeroChangesController implements HeroChangesApi {
     private final HeroPatchChanges changes;
     private final HeroPatchDerivation derivation;
+    private final HeroSkillTextUpdates skillText;
 
-    public HeroChangesController(HeroPatchChanges changes, HeroPatchDerivation derivation) {
+    public HeroChangesController(HeroPatchChanges changes, HeroPatchDerivation derivation,
+            HeroSkillTextUpdates skillText) {
         this.changes = changes;
         this.derivation = derivation;
+        this.skillText = skillText;
     }
 
     @Override
@@ -97,6 +102,22 @@ public class HeroChangesController implements HeroChangesApi {
             @RequestParam(required = false) UUID anchorRevisionId, HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of("patchVariantId", "anchorRevisionId"));
         return derivation.at(heroId, patchVariantId, anchorRevisionId);
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ADMIN + "/heroes/{heroId}/revisions/{revisionId}/skill-text", version = "1")
+    public HeroSkillTextView skillText(@PathVariable UUID heroId, @PathVariable UUID revisionId,
+            HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of());
+        return skillText.preview(heroId, revisionId);
+    }
+
+    @Override
+    @PostMapping(path = ApiPaths.ADMIN + "/heroes/{heroId}/revisions/{revisionId}/skill-text/draft", version = "1")
+    @ResponseStatus(HttpStatus.CREATED)
+    public HeroSkillTextView.Draft skillTextDraft(@PathVariable UUID heroId, @PathVariable UUID revisionId,
+            @RequestBody HeroSkillTextUpdates.DraftInput body) {
+        return skillText.draft(heroId, revisionId, body);
     }
 
     @Override

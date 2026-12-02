@@ -18,6 +18,7 @@ import com.wikiaov.hero.internal.application.response.HeroListView;
 import com.wikiaov.hero.internal.application.response.HeroRevisionView;
 import com.wikiaov.hero.internal.authoring.persistence.HeroStore;
 import com.wikiaov.hero.internal.authoring.persistence.entity.HeroIdentity;
+import com.wikiaov.hero.internal.change.application.HeroSkillTextReading;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchHistory;
 import com.wikiaov.hero.internal.domain.HeroContent.Bindings;
 import com.wikiaov.hero.internal.domain.HeroContent.Cause;
@@ -66,7 +67,7 @@ class HeroQueriesTest {
     private final HeroRatingSnapshots ratings = mock(HeroRatingSnapshots.class);
     private final HeroQueries queries = new HeroQueries(store, sections, contexts, media,
             Clock.fixed(at, ZoneOffset.UTC), forms, mock(SkillLibraryIcons.class),
-            new HeroReadMoments(contexts, history), ratings);
+            new HeroReadMoments(contexts, history), ratings, new HeroSkillTextReading(history));
 
     @BeforeEach
     void resolvePublishedContext() {

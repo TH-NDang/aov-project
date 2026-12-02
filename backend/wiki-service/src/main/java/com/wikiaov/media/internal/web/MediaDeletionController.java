@@ -24,7 +24,7 @@ class MediaDeletionController implements MediaDeletionApi {
     @Override
     @PostMapping(path = "/{assetId}/delete", version = "1")
     public MediaDeletionView delete(@PathVariable UUID assetId, @RequestBody DeleteMediaRequest request) {
-        return deletion.execute(assetId, request.expectedVersion(), request.reason());
+        return deletion.execute(assetId, request.expectedVersion(), request.reason(), request.deletesHistory());
     }
 
     @Override
