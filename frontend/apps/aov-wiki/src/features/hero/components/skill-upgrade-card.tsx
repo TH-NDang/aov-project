@@ -80,7 +80,7 @@ export function SkillUpgradeCard({
         </div>
       </header>
       {skill.condition?.trim() && (
-        <VariantCondition kind={kind} lead={text("Có khi", "When")}>
+        <VariantCondition kind={kind} lead={text("Dùng được khi", "When")}>
           {rich(skill.condition.trim())}
         </VariantCondition>
       )}

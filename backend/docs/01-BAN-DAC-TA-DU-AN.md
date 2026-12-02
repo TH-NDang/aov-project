@@ -2523,7 +2523,7 @@ của cùng chiêu (Arduin, Enzo, Volkath…).
 - Import giữ loại và điều kiện đang có theo `skillKey` (điều kiện theo cả ngôn ngữ) khi dữ liệu nhập không mang chúng.
 - Wiki: tướng có dạng có thanh **dạng cả bộ** trên hàng kỹ năng, đổi dạng thì mọi chiêu có dạng đó cùng đổi, dưới thanh
   là dòng "Vào dạng". Cường hóa và tái kích hoạt không là nút chuyển: chiêu gốc viết đầy đủ, các biến thể còn lại là
-  **thẻ** ngay dưới (cạnh nhau khi khung đủ rộng) có nhãn loại, dòng "Có khi", các chip số đổi (hồi chiêu, tiêu hao,
+  **thẻ** ngay dưới (cạnh nhau khi khung đủ rộng) có nhãn loại, dòng "Dùng được khi", các chip số đổi (hồi chiêu, tiêu hao,
   từng dòng bảng cấp, dòng thêm/bớt, "Giống: …"), chữ khác so với chiêu gốc được tô và ô bảng cấp đổi hiện giá trị cũ
   gạch ngang. Hai mô tả giống nhau dưới 45% số từ thì không tô.
 
