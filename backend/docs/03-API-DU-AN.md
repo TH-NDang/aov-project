@@ -530,8 +530,14 @@ Bản ghi không thay đổi được kế thừa đến ordinal đã chọn, kh
 có patch sớm nhất sau mốc, cùng ruleset, đã công bố và không vượt patch đang có hiệu lực của thị trường. Áp dụng
 cho `/heroes`, `/heroes/{id}`, `/heroes/{id}/manifest` và `/skins`; mục (và từng dạng) dùng quan sát sau có
 `laterObservation: {patchVariantId, patchCode}`, mục quan sát đúng mốc không có trường này. Tướng có change set
-`introducesHero` ở patch sau mốc không xuất hiện. Không áp ngược change set vào nội dung
+`introducesHero` ở patch sau mốc không xuất hiện. Ngoài số liệu kỹ năng, không áp ngược change set vào nội dung
 ([ADR-016](adr/ADR-016-patch-note-changes.md)).
+
+`/heroes/{id}` (và từng dạng) đưa số liệu đã ghi vào phần kỹ năng (ADR-016, bổ sung 2026-12-02). Đọc từ quan sát
+sau mà giữa mốc và bản quan sát có dòng SKILL hoặc MECHANIC: `content.skills` được suy ngược bằng giá trị cũ của các
+dòng SKILL và có `derivedSkillText: {applied, unapplied, mechanics}` (số dòng đã viết lại, số dòng không viết được, số
+dòng cơ chế). Đọc ở mốc sau bản quan sát mà các change set trong khoảng có dòng kỹ năng hoặc cơ chế: nội dung giữ như
+quan sát và có `skillTextBehind: {patchVariantId, patchCode}` của patch gần nhất như vậy. `/manifest` không suy ngược.
 
 Không chọn mùa/patch giữ cách xem hiện tại, bao gồm dữ liệu nền chưa xác định patch. Khi chọn mốc lịch sử,
 backend mặc định loại các quan sát có patch `null` để không trình bày chúng như sự kiện lịch sử đã được xác minh.
@@ -1881,6 +1887,30 @@ patchVariantId) và `appliedChangeSetIds`. Giá trị suy ra ghi change set và 
 Tham số tùy chọn `anchorRevisionId` chọn mốc thay cho thuật toán tự động. Mốc phải đã xuất bản,
 thuộc đúng tướng/ruleset và có patch xác định trong ruleset. Không hợp lệ trả HTTP 422
 `HERO_INVALID_CONTENT`; không âm thầm đổi sang mốc khác. Khi bỏ tham số, hành vi cũ được giữ nguyên.
+
+### 39a2. Đưa số liệu đã ghi vào mô tả kỹ năng
+
+```http
+GET  /api/wiki/v1/admin/heroes/{heroId}/revisions/{revisionId}/skill-text
+POST /api/wiki/v1/admin/heroes/{heroId}/revisions/{revisionId}/skill-text/draft
+```
+
+`GET` cần quyền `catalog:read`, không nhận tham số. Revision phải đã xuất bản và có patch thuộc ruleset, nếu không trả
+422 `HERO_INVALID_CONTENT`. Trả `{revisionId, patchVariantId, patchCode, newest, patches}`: `newest` cho biết người
+đọc ở patch mới nhất có đang thấy revision này không (không revision đã xuất bản nào khác cùng ruleset ở patch sau,
+hoặc cùng patch mà xuất bản sau). `patches` là các patch sau revision có dòng SKILL hoặc MECHANIC, cũ trước:
+`{patchVariantId, patchCode, lines, mechanics}`. Mỗi `lines[]` là `{changeId, changeSetId, skillKey, fieldKey,
+oldValue, newValue, status, places, locales}`, viết lần lượt từ nội dung patch trước để lại; `status` là `APPLIED`,
+`UNCHANGED` (chữ hiện ra không đổi), `NOT_FOUND`, `AMBIGUOUS` (số cũ ở nhiều chỗ), `NOT_READ` (không đọc được dạng
+giá trị) hoặc `NO_SKILL`; `places` là `DESCRIPTION`, `LEVEL_TABLE`, `COOLDOWN`, `ENERGY_COST`; `locales` là ngôn ngữ
+mô tả đã đổi. `mechanics[]` là `{changeId, changeSetId, mechanicKey, description}`, luôn để người biên tập viết.
+
+`POST` cần quyền `hero:write`, body `{patchVariantId, changeNote?}` (ghi chú tối đa 4.000 ký tự). Patch phải thuộc
+ruleset và sau patch của revision, revision phải là bản `newest`, và trong khoảng phải có dòng kỹ năng hoặc cơ chế;
+sai trả 422 `HERO_INVALID_CONTENT`. Ruleset đã có nháp trả 409 `HERO_DRAFT_EXISTS`. Tạo nháp `GAME_PATCH` tại patch đó
+từ revision, viết số của mọi patch tới đó vào phần kỹ năng, trả 201 `{revision, patches}` với `patches` như `GET` cắt
+tới patch đã chọn. Không xuất bản gì; nháp xuất bản như mọi nháp
+([ADR-016](adr/ADR-016-patch-note-changes.md)).
 
 ### 39b. Mô tả trước khi đổi của dòng cơ chế
 

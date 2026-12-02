@@ -135,6 +135,31 @@ mỗi địa chỉ một lần.
 
 Link nguồn chung ghi thêm thị trường của bài (tùy chọn) và mỗi patch có tối đa 20 link, xem ADR-038.
 
+### Bổ sung ngày 2026-12-02: đưa số liệu đã ghi vào mô tả kỹ năng
+
+Change set `PATCH_NOTES` chỉ lưu dòng thay đổi, không có bước nào cập nhật mô tả kỹ năng của revision đã xuất bản.
+Vì vậy sau một patch, trang tướng vẫn hiện mô tả và bảng thông số của bản cũ dù ghi chú cập nhật đã được ghi (13 tướng
+của patch 17/11 và 26/11/2026). Đây là thiếu sót thiết kế, không phải lỗi. Chủ dự án chọn: có bản mới thì Admin tạo
+nháp với số mới để duyệt rồi đăng; patch cũ thì wiki suy ra số khi đọc và ghi rõ là suy ra.
+
+- Giá trị của dòng SKILL được đọc theo các dạng đang ghi: `A + B*(rank-1) + C*chỉ số`, `A - B*(rank-1)`,
+  `A + B/cấp chiêu + C công vật lý`, `A + B/cấp` (theo cấp tướng), khoảng `A–B (+C …)`, danh sách `a/b/c…` và số đơn
+  có đơn vị. Giá trị không đọc được (câu chữ, "12% máu của Zip") được để lại cho người biên tập.
+- Viết giá trị mới (hoặc cũ khi suy ngược) vào: mọi ngôn ngữ của mô tả (số gốc, số theo cấp trong ngoặc, phần trăm
+  của chỉ số trong thẻ màu), hàng của bảng cấp có đúng các số cũ, và phần hồi chiêu/năng lượng của ảnh chụp nguồn.
+  Chỉ thay khi số cũ xuất hiện đúng một chỗ; nhiều chỗ hoặc không thấy thì báo, không đoán. Dòng cơ chế (làm lại,
+  thêm hiệu ứng) không có số để thay, luôn để người biên tập viết.
+- Admin: `GET /admin/heroes/{heroId}/revisions/{revisionId}/skill-text` liệt kê các patch sau revision có dòng kỹ
+  năng hoặc cơ chế, kết quả từng dòng (`APPLIED`, `UNCHANGED`, `NOT_FOUND`, `AMBIGUOUS`, `NOT_READ`, `NO_SKILL`) và
+  `newest` cho biết revision có phải bản người đọc đang thấy ở patch mới nhất không.
+  `POST .../skill-text/draft` với `patchVariantId` tạo nháp GAME_PATCH tại patch đó từ revision đang thấy, đã viết số
+  của mọi patch tới đó. Người biên tập sửa phần còn lại rồi xuất bản như mọi nháp; không có gì được xuất bản tự động.
+- Wiki công khai: đọc ở patch trước bản quan sát (quan sát sau) thì phần kỹ năng được suy ngược theo các change set
+  trong khoảng và có `derivedSkillText: {applied, unapplied, mechanics}`; đọc ở patch sau mà mô tả chưa theo kịp thì
+  có `skillTextBehind: {patchVariantId, patchCode}`. Điều này thay cho câu "không áp ngược giá trị của change set vào
+  nội dung công khai" của bổ sung 2026-11-11, chỉ với số liệu kỹ năng; các phần khác giữ nguyên quy tắc cũ.
+- Bước viết lại câu chữ bằng Claude (như dịch bài viết) có thể gắn sau vào nháp này; cách tạo nháp không phải đổi.
+
 ## Hệ quả
 
 - Ghi được thay đổi của các patch đã qua mà không cần thu thập lại toàn bộ dữ liệu tướng.
