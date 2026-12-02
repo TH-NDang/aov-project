@@ -6,11 +6,14 @@ import {
   arcanaColorLocked,
   arcanaLabel,
   arcanaStatus,
+  dropEnchantment,
   enchantmentBranches,
   enchantmentStatus,
   pickArcana,
   pickEnchantment,
+  pickSecondary,
   lostEnchantments,
+  secondaryPlaces,
   stepArcana,
 } from "../src/features/esports/model/loadout"
 import type { PartSuggestions } from "../src/features/esports/model/suggestions"
@@ -46,6 +49,7 @@ const emblems = {
   abyss2: emblem("abyss-2", "Cường công", "vuc-hon-mang", 2),
   abyss3: emblem("abyss-3", "Đấu khí", "vuc-hon-mang", 3),
   forest1: emblem("forest-1", "Ám kích", "rung-nguyen-sinh", 1),
+  forest1b: emblem("forest-1b", "Săn mồi", "rung-nguyen-sinh", 1),
   forest2: emblem("forest-2", "Bơm máu", "rung-nguyen-sinh", 2),
 }
 const catalog: Catalog = {
@@ -122,16 +126,66 @@ test("emblem picks stay a set the service accepts while it is built", () => {
   )
   assert.equal(pickEnchantment(entries, emblems.abyss3, false), entries, "a secondary pick is tier I or II")
 
+  assert.equal(
+    pickEnchantment(entries, emblems.abyss2, false),
+    entries,
+    "a secondary tier II waits for the tier I of its branch",
+  )
+  assert.equal(pickSecondary(entries, emblems.abyss1, 1), entries, "the second place waits for the first")
   entries = pickEnchantment(entries, emblems.abyss1, false)
   entries = pickEnchantment(entries, emblems.abyss2, false)
   assert.deepEqual(ids(entries).slice(3), ["abyss-1", "abyss-2"], "tiers I and II of one branch go together")
   assert.equal(enchantmentStatus(entries, "UNKNOWN"), "KNOWN")
+  const abyssSide = entries
 
-  entries = pickEnchantment(entries, emblems.forest1, false)
-  assert.deepEqual(ids(entries).slice(3), ["abyss-1", "forest-1"], "two branches go together on tier I only")
-  entries = pickEnchantment(entries, emblems.forest2, false)
+  assert.equal(pickEnchantment(entries, emblems.forest2, false), entries, "a tier II of another branch is refused")
+  assert.equal(pickSecondary(entries, emblems.forest2, 1), entries, "two tier II never stand together")
+  assert.equal(pickSecondary(entries, emblems.abyss2, 0), entries, "the first place takes a tier I alone")
+  assert.deepEqual(
+    lostEnchantments(entries, emblems.forest1, false),
+    [],
+    "a tier I of another branch takes the second place, a plain correction",
+  )
+  const twoBranches = pickEnchantment(entries, emblems.forest1, false)
+  assert.deepEqual(ids(twoBranches).slice(3), ["abyss-1", "forest-1"], "tier I of two branches go together")
+  assert.equal(enchantmentStatus(twoBranches, "UNKNOWN"), "KNOWN")
+  assert.equal(pickSecondary(twoBranches, emblems.forest2, 1), twoBranches, "a tier II goes with its own tier I only")
+  assert.deepEqual(
+    ids(pickEnchantment(twoBranches, emblems.abyss1, false)).slice(3),
+    ["forest-1"],
+    "a tier I taken off leaves a tier I of another branch in place",
+  )
+
+  assert.deepEqual(
+    ids(lostEnchantments(entries, emblems.forest1, false, 0)),
+    ["abyss-2"],
+    "another branch in the first place throws the old tier II away",
+  )
+  entries = pickSecondary(entries, emblems.forest1, 0)
+  assert.deepEqual(ids(entries).slice(3), ["forest-1"])
+  assert.equal(pickSecondary(entries, emblems.forest1b, 1), entries, "two tier I of one branch never stand together")
+  entries = pickSecondary(entries, emblems.forest2, 1)
   assert.deepEqual(ids(entries).slice(3), ["forest-1", "forest-2"])
   assert.equal(entries.length, 5)
+  assert.deepEqual(
+    ids(pickSecondary(entries, emblems.forest1b, 0)).slice(3),
+    ["forest-1b", "forest-2"],
+    "another tier I of the same branch keeps its tier II",
+  )
+  assert.deepEqual(lostEnchantments(entries, emblems.forest1b, false, 0), [])
+  assert.deepEqual(
+    ids(lostEnchantments(entries, emblems.forest1, false)),
+    ["forest-2"],
+    "taking the tier I off takes its tier II with it",
+  )
+  assert.deepEqual(ids(pickEnchantment(entries, emblems.forest1, false)).slice(3), [])
+  assert.deepEqual(ids(dropEnchantment(entries, entries[4]!)).slice(3), ["forest-1"], "a tier II goes alone")
+  assert.deepEqual(ids(pickSecondary(entries, emblems.forest2, 1)).slice(3), ["forest-1"])
+
+  // Older data may hold what the rules do not allow: it is left over and the set is not whole.
+  const sameBranchTwice = [...entries.slice(0, 4), { ...entries[3]!, selection: { id: "forest-1b" } }]
+  assert.deepEqual(ids(secondaryPlaces(sameBranchTwice).extra), ["forest-1b"])
+  assert.equal(enchantmentStatus(sameBranchTwice, "UNKNOWN"), "PARTIAL")
 
   assert.deepEqual(
     ids(lostEnchantments(entries, emblems.abyss3)),
@@ -144,12 +198,14 @@ test("emblem picks stay a set the service accepts while it is built", () => {
     [],
     "one main emblem for another discards nothing else",
   )
-  const switched = pickEnchantment(pickEnchantment(entries, emblems.abyss1, false), emblems.abyss3, true)
   assert.deepEqual(
-    ids(switched),
-    ["abyss-3", "forest-1"],
+    ids(pickEnchantment(abyssSide, emblems.abyss3, true)),
+    ["abyss-3"],
     "a new main branch drops the old main picks and its own side picks",
   )
+  assert.deepEqual(ids(pickEnchantment(twoBranches, emblems.abyss3, true)), ["abyss-3", "forest-1"])
+  const switched = pickEnchantment(entries, emblems.abyss3, true)
+  assert.deepEqual(ids(switched), ["abyss-3", "forest-1", "forest-2"], "the side picks of another branch stay")
   assert.equal(enchantmentStatus(switched, "KNOWN"), "PARTIAL")
   assert.deepEqual(enchantmentBranches(catalog.enchantments), ["thap-quang-minh", "vuc-hon-mang", "rung-nguyen-sinh"])
 })
@@ -315,6 +371,7 @@ test("arcana and emblems are picked on pictures and their status follows what is
       null,
       "the main branch is not offered for the secondary picks",
     )
+    assert.equal(document.querySelector('[data-enchantment="abyss-2"]'), null, "no tier II before a tier I")
     await click('[data-secondary-branch="vuc-hon-mang"] [data-enchantment="abyss-1"]')
     assert.deepEqual(
       kept.latest.enchantments.entries.map((entry) => entry.primary),
@@ -326,8 +383,48 @@ test("arcana and emblems are picked on pictures and their status follows what is
       5,
       "the two slots still missing stay visible with a question mark",
     )
-    await click('[aria-label="Bỏ Ma hỏa"]')
-    assert.deepEqual(ids(kept.latest.enchantments.entries), ["light-1", "light-3"])
+    await click('[data-place="side-1"]')
+    assert.deepEqual(
+      [...document.querySelectorAll("[data-enchantment]")].map((tile) => tile.getAttribute("data-enchantment")),
+      ["abyss-2", "forest-1", "forest-1b"],
+      "the second place offers the tier II of the first one's branch and tier I of another branch",
+    )
+    await click('[data-enchantment="forest-1"]')
+    assert.deepEqual(ids(kept.latest.enchantments.entries), ["light-1", "light-3", "abyss-1", "forest-1"])
+    await click('[data-place="side-1"]')
+    await click('[data-enchantment="abyss-2"]')
+    assert.deepEqual(
+      ids(kept.latest.enchantments.entries),
+      ["light-1", "light-3", "abyss-1", "abyss-2"],
+      "the second place is corrected without a question",
+    )
+
+    // A tier I of another branch in the first place throws the tier II away, so it asks first.
+    await click('[data-place="side-0"]')
+    await click('[data-enchantment="forest-1"]')
+    await waitFor(() => document.querySelector('[role="alertdialog"]'), "the secondary question opens")
+    assert.match(document.querySelector('[role="alertdialog"]')?.textContent ?? "", /Ghi Ám kích vào ô phụ/)
+    assert.match(document.querySelector('[role="alertdialog"]')?.textContent ?? "", /Cường công/)
+    await act(async () => confirmButton(document, "Ghi và bỏ")!.click())
+    await waitFor(
+      () => ids(kept.latest.enchantments.entries).join() === "light-1,light-3,forest-1",
+      "the new first secondary pick is recorded",
+    )
+    await click('[data-place="side-1"]')
+    await click('[data-enchantment="forest-2"]')
+    assert.deepEqual(ids(kept.latest.enchantments.entries), ["light-1", "light-3", "forest-1", "forest-2"])
+
+    // Taking the tier I off takes its tier II with it, once asked.
+    await click('[aria-label="Bỏ Ám kích"]')
+    await waitFor(
+      () => /Bỏ Ám kích/.test(document.querySelector('[role="alertdialog"]')?.textContent ?? ""),
+      "the question about the tier II opens",
+    )
+    await act(async () => confirmButton(document, "Bỏ cả hai")!.click())
+    await waitFor(
+      () => ids(kept.latest.enchantments.entries).join() === "light-1,light-3",
+      "both secondary picks are taken off",
+    )
 
     // Another main branch throws recorded picks away, so it asks first.
     await click('[data-place="main-3"]')
@@ -455,7 +552,7 @@ test("the five places of the emblems stand at once, and the main one opens tier 
       [...document.querySelectorAll('[aria-label="Phù hiệu đã ghi"] [data-place]')].map((place) =>
         place.getAttribute("aria-label"),
       ),
-      ["Chính III: chưa ghi", "Chính II: chưa ghi", "Chính I: chưa ghi", "Phụ: chưa ghi", "Phụ: chưa ghi"],
+      ["Chính III: chưa ghi", "Chính II: chưa ghi", "Chính I: chưa ghi", "Phụ I: chưa ghi", "Phụ II: chọn Phụ I trước"],
     )
     const shown = () =>
       [...document.querySelectorAll("[data-enchantment]")].map((tile) => tile.getAttribute("data-enchantment"))
@@ -485,6 +582,16 @@ test("suggested emblems and stones are one press away, and a whole set or page r
       heroes: ["hero"],
       picks: [pick("abyss-3", 3, { primary: true, tier: 3 }), pick("light-1", 2, { primary: false, tier: 1 })],
       combos: [
+        {
+          games: 3,
+          picks: [
+            pick("abyss-1", 3, { primary: true, tier: 1 }),
+            pick("abyss-2", 3, { primary: true, tier: 2 }),
+            pick("abyss-3", 3, { primary: true, tier: 3 }),
+            pick("light-2", 3, { primary: false, tier: 2 }),
+            pick("forest-2", 3, { primary: false, tier: 2 }),
+          ],
+        },
         {
           games: 2,
           picks: [
@@ -554,6 +661,11 @@ test("suggested emblems and stones are one press away, and a whole set or page r
     await waitFor(() => document.querySelector('[role="alertdialog"]'), "replacing what is recorded asks first")
     await act(async () => confirmButton(document, "Thay cả bộ")!.click())
     await waitFor(() => kept.latest.enchantments.entries.length === 5, "the whole set is recorded")
+    assert.deepEqual(
+      ids(kept.latest.enchantments.entries).slice(3),
+      ["light-1", "forest-1"],
+      "a set with two tier II secondaries is never offered",
+    )
     assert.equal(kept.latest.enchantments.status, "KNOWN")
     assert.equal(document.querySelectorAll('[aria-label="Phù hiệu đã ghi"] [data-filled]').length, 5)
     assert.match(strip("phù hiệu").textContent ?? "", /Đã ghi cả bộ/)

@@ -8,7 +8,7 @@ import type {
   SuggestedPick,
 } from "@aov/community-contracts"
 import { LANE_LABELS } from "@/lib/lanes"
-import { isArcanaColor } from "./loadout"
+import { isArcanaColor, wholeEmblemSet } from "./loadout"
 
 /** The classes of a hero as the Wiki names them. */
 const ROLE_LABELS: Record<string, string> = {
@@ -76,7 +76,10 @@ export function suggested(
   return found
 }
 
-/** The emblems of a whole set as a player records them, or null where the catalogue lacks one of them. */
+/**
+ * The emblems of a whole set as a player records them, or null where the catalogue lacks one of them or the set breaks
+ * the game's rules, as one recorded before the rules were checked may.
+ */
 export function emblemSet(combo: SuggestedCombo, emblems: Reference[]): EnchantmentAllocation[] | null {
   const entries: EnchantmentAllocation[] = []
   for (const pick of combo.picks) {
@@ -89,7 +92,7 @@ export function emblemSet(combo: SuggestedCombo, emblems: Reference[]): Enchantm
       branchCode: emblem.branchCode ?? undefined,
     })
   }
-  return entries
+  return wholeEmblemSet(entries) ? entries : null
 }
 
 /** The stones of a whole page as a player records them, or null where the catalogue lacks one of them. */

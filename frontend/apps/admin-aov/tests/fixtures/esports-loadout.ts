@@ -95,7 +95,7 @@ export const buildSuggestion = (heroId: string, lane: string | null): BuildSugge
           { id: "vuc-hon-mang-2-0", games: 3, primary: true, tier: 2 },
           { id: "vuc-hon-mang-1-0", games: 3, primary: true, tier: 1 },
           { id: "rung-nguyen-sinh-1-0", games: 3, primary: false, tier: 1 },
-          { id: "thap-quang-minh-2-1", games: 3, primary: false, tier: 2 },
+          { id: "rung-nguyen-sinh-2-1", games: 3, primary: false, tier: 2 },
         ],
       },
     ],

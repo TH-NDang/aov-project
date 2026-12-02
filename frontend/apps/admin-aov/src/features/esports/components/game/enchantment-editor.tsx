@@ -8,12 +8,16 @@ import {
   MAIN_EMBLEM_TIER,
   TIER_NUMERALS,
   branchLabel,
+  dropEnchantment,
   enchantmentBranches,
   enchantmentStatus,
   isSignalEmblem,
   lostEnchantments,
   mainBranch,
   pickEnchantment,
+  pickSecondary,
+  secondaryPlaces,
+  type SecondaryPlace,
   signalPlace,
 } from "../../model/loadout"
 import {
@@ -32,7 +36,6 @@ import {
   ReferenceIcon,
   chosenTile,
   indexOfEntry,
-  without,
   type Change,
 } from "./loadout-fields"
 import { SlotPicker } from "./slot-picker"
@@ -115,6 +118,64 @@ export function EnchantmentEditor({
     pick(emblem, true)
     return true
   }
+  const names = (entries: EnchantmentAllocation[]) =>
+    entries.map(({ selection }) => selection.name || "chưa rõ tên").join(", ")
+  /**
+   * A secondary pick in the place named, or where its tier and branch put it, or one taken off. Picks that no longer
+   * go with it, and the tier II of a tier I taken off, are thrown away, so that asks first; answers whether the change
+   * was made.
+   */
+  const pickSide = async (emblem: Reference, place?: SecondaryPlace) => {
+    const lost = lostEnchantments(value.entries, emblem, false, place)
+    if (lost.length) {
+      const { first, second } = secondaryPlaces(value.entries)
+      const off = (
+        place === undefined ? value.entries.filter((entry) => !entry.primary) : [place === 0 ? first : second]
+      ).some((entry) => entry?.selection.id === emblem.id)
+      const accepted = await confirmAction(
+        off
+          ? {
+              title: `Bỏ ${emblem.name}?`,
+              description: `Phụ II cùng nhánh cũng bị bỏ: ${names(lost)}.`,
+              confirmLabel: "Bỏ cả hai",
+            }
+          : {
+              title: `Ghi ${emblem.name} vào ô phụ?`,
+              description: `Không đi cùng được nên sẽ bị bỏ: ${names(lost)}.`,
+              confirmLabel: "Ghi và bỏ",
+            },
+      )
+      if (!accepted) return false
+    }
+    onChange((loadout) =>
+      withEntries(
+        loadout,
+        place === undefined
+          ? pickEnchantment(loadout.entries, emblem, false)
+          : pickSecondary(loadout.entries, emblem, place),
+      ),
+    )
+    return true
+  }
+  /** Takes a recorded emblem off; a secondary tier I asks first when its tier II goes with it. */
+  const remove = async (entry: EnchantmentAllocation) => {
+    const kept = dropEnchantment(value.entries, entry)
+    const lost = value.entries.filter((other) => other !== entry && !kept.includes(other))
+    if (
+      lost.length &&
+      !(await confirmAction({
+        title: `Bỏ ${entry.selection.name || "phù hiệu này"}?`,
+        description: `Phụ II cùng nhánh cũng bị bỏ: ${names(lost)}.`,
+        confirmLabel: "Bỏ cả hai",
+      }))
+    )
+      return
+    const same = (a: EnchantmentAllocation, b: EnchantmentAllocation) => a.primary === b.primary && a.tier === b.tier
+    onChange((loadout) => {
+      const found = loadout.entries[indexOfEntry(loadout.entries, entry, same)]
+      return found ? withEntries(loadout, dropEnchantment(loadout.entries, found)) : loadout
+    })
+  }
   const toggleHidden = async () => {
     if (hidden) return onChange((loadout) => ({ ...loadout, status: "UNKNOWN" }))
     if (
@@ -165,10 +226,10 @@ export function EnchantmentEditor({
             catalog={catalog}
             inline={inline}
             onMain={pickMain}
-            onSecondary={(emblem) => pick(emblem, false)}
-            onChange={onChange}
+            onSecondary={pickSide}
+            onRemove={(entry) => void remove(entry)}
           />
-          <SignalEmblems {...parts} onPick={pick} />
+          <SignalEmblems {...parts} onPick={(emblem, main) => (main ? pick(emblem, true) : void pickSide(emblem))} />
         </>
       )}
       <NoteField
@@ -280,7 +341,7 @@ const slotName = (primary: boolean, tier: number) => `${primary ? "Chính" : "Ph
 /**
  * Emblems a broadcast gives away without an emblem page: a button on screen or a changed spell. A press records the
  * emblem in the slot its branch decides, next to the main emblem; while no main emblem is recorded, the editor asks
- * whether it is a main or a secondary pick.
+ * whether it is a main or a secondary pick. A secondary tier II waits for the tier I of its branch.
  */
 function SignalEmblems({
   value,
@@ -298,7 +359,13 @@ function SignalEmblems({
         const place = signalPlace(value.entries, emblem)
         const tier = emblem.tier ?? 1
         const record = (main: boolean) => (main && tier >= MAIN_EMBLEM_TIER ? onMain(emblem) : onPick(emblem, main))
-        const tag = entry ? slotName(entry.primary, entry.tier) : place && `→ ${slotName(place === "primary", tier)}`
+        const sideRefused = !entry && pickEnchantment(value.entries, emblem, false) === value.entries
+        const waits = place === "secondary" && sideRefused
+        const tag = entry
+          ? slotName(entry.primary, entry.tier)
+          : waits
+            ? "Cần Phụ I"
+            : place && `→ ${slotName(place === "primary", tier)}`
         const face = (
           <>
             <ReferenceIcon reference={emblem} name={emblem.name} size={30} round />
@@ -317,7 +384,14 @@ function SignalEmblems({
               entry ? cn(chosenTile, "border-transparent") : "border-border",
             )}
           >
-            {tag ? (
+            {waits ? (
+              <>
+                {face}
+                <span className="shrink-0 rounded-full border border-dashed px-2 py-0.5 text-xs text-muted-foreground">
+                  {tag}
+                </span>
+              </>
+            ) : tag ? (
               <button
                 type="button"
                 aria-pressed={!!entry}
@@ -338,6 +412,7 @@ function SignalEmblems({
                       type="button"
                       size="xs"
                       variant="secondary"
+                      disabled={!main && sideRefused}
                       title={
                         main
                           ? `Nhánh chính là ${branchLabel(emblem.branchCode)}`
@@ -358,13 +433,22 @@ function SignalEmblems({
   )
 }
 
-/** One of the five places: a main tier, or one of the two secondary picks. */
-type Place = { key: string; label: string; primary: boolean; tier: number | null; entry?: EnchantmentAllocation }
+/** One of the five places: a main tier, or one of the two secondary places in their order. */
+type Place = {
+  key: string
+  label: string
+  primary: boolean
+  tier: number | null
+  entry?: EnchantmentAllocation
+  /** What an empty place says when it cannot be opened yet. */
+  waiting?: string
+}
 
 /**
- * What is recorded, place by place, as the game lays it out: the main branch from tier III down, then the secondary
- * picks. A place opens the emblems that fit it; an entry recorded outside the five, as older data holds, is listed
- * after them.
+ * What is recorded, place by place, as the game lays it out: the main branch from tier III down, then the two
+ * secondary places. The first takes a tier I; the second opens once it is filled and takes the tier II of its branch or
+ * a tier I of another. An entry recorded outside the five, as older data may hold, is listed after them to be taken
+ * off.
  */
 function Places({
   value,
@@ -372,21 +456,21 @@ function Places({
   inline,
   onMain,
   onSecondary,
-  onChange,
+  onRemove,
 }: {
   value: Value
   catalog: Catalog
   inline: boolean
   onMain: (emblem: Reference) => Promise<boolean>
-  onSecondary: (emblem: Reference) => void
-  onChange: Change<Value>
+  onSecondary: (emblem: Reference, place: SecondaryPlace) => Promise<boolean>
+  onRemove: (entry: EnchantmentAllocation) => void
 }) {
   const [open, setOpen] = useState<string | null>(null)
   const byId = useMemo(() => new Map(catalog.enchantments.map((entry) => [entry.id, entry])), [catalog.enchantments])
   const branches = useMemo(() => enchantmentBranches(catalog.enchantments), [catalog.enchantments])
   const main = mainBranch(value.entries)
   const primary = value.entries.filter((entry) => entry.primary)
-  const secondary = value.entries.filter((entry) => !entry.primary)
+  const { first, second } = secondaryPlaces(value.entries)
   const mains: Place[] = [3, 2, 1].map((tier) => ({
     key: `main-${tier}`,
     label: slotName(true, tier),
@@ -394,30 +478,20 @@ function Places({
     tier,
     entry: primary.find((entry) => entry.tier === tier),
   }))
-  const sides: Place[] = [0, 1].map((at) => {
-    const entry = secondary[at]
-    return { key: `side-${at}`, label: entry ? slotName(false, entry.tier) : "Phụ", primary: false, tier: null, entry }
-  })
+  const sides: Place[] = [
+    { key: "side-0", label: slotName(false, 1), primary: false, tier: 1, entry: first },
+    { key: "side-1", label: slotName(false, 2), primary: false, tier: 2, entry: second, waiting: "Chọn Phụ I trước" },
+  ]
   const placed = new Set([...mains, ...sides].map((place) => place.entry))
   const extra: Place[] = value.entries
     .filter((entry) => !placed.has(entry))
     .map((entry, at) => ({
       key: `extra-${at}`,
-      label: entry.primary ? "Chính" : "Phụ",
+      label: `${slotName(entry.primary, entry.tier)} · sai luật`,
       primary: entry.primary,
       tier: entry.tier,
       entry,
     }))
-  const remove = (entry: EnchantmentAllocation) =>
-    onChange((loadout) =>
-      withEntries(
-        loadout,
-        without(
-          loadout.entries,
-          indexOfEntry(loadout.entries, entry, (a, b) => a.primary === b.primary && a.tier === b.tier),
-        ),
-      ),
-    )
   const close = () => setOpen(null)
   const others = branches.filter((code) => code !== main)
 
@@ -441,15 +515,24 @@ function Places({
           onPick={(emblem) => void onMain(emblem).then((done) => done && close())}
         />
       )
+    // The first place takes a tier I of any branch but the main one; the second, what goes with the first: the tier II
+    // of its branch or a tier I of another.
+    const at: SecondaryPlace = place.tier === 2 ? 1 : 0
+    const groups =
+      at === 0
+        ? others.map((branch) => ({ branch, tier: 1 }))
+        : first
+          ? [
+              ...(first.branchCode ? [{ branch: first.branchCode, tier: 2 }] : []),
+              ...others.filter((branch) => branch !== first.branchCode).map((branch) => ({ branch, tier: 1 })),
+            ]
+          : []
     return (
       <SecondaryEmblems
-        value={value}
         catalog={catalog}
-        branches={others}
-        onPick={(emblem) => {
-          onSecondary(emblem)
-          close()
-        }}
+        groups={groups}
+        chosenId={place.entry?.selection.id}
+        onPick={(emblem) => void onSecondary(emblem, at).then((done) => done && close())}
       />
     )
   }
@@ -460,7 +543,9 @@ function Places({
         ? main
           ? branchLabel(main)
           : "nhánh chính theo phù hiệu chọn"
-        : "cấp I hoặc II, nhánh khác"
+        : place.tier === 2
+          ? "cấp II cùng nhánh, hoặc cấp I nhánh khác"
+          : "cấp I, khác nhánh chính"
 
   const row = (place: Place, offered: boolean) => {
     const reference = byId.get(place.entry?.selection.id ?? "")
@@ -480,26 +565,29 @@ function Places({
         <span className="min-w-0 flex-1 leading-4">
           <span className="block text-muted-foreground">{place.label}</span>
           <span className={cn("block truncate", name && "font-semibold")} title={name ?? undefined}>
-            {name ?? "Chưa ghi"}
+            {name ?? (offered ? "Chưa ghi" : (place.waiting ?? "Chưa ghi"))}
           </span>
         </span>
       </>
     )
+    // A place that waits for another stands with the others, closed, and says what it waits for.
+    const waiting = !offered && place.waiting
     const anchor = (
       <button
         type="button"
         data-place={place.key}
-        aria-haspopup="dialog"
-        aria-expanded={open === place.key}
-        aria-label={`${place.label}: ${name ?? "chưa ghi"}`}
+        disabled={!offered}
+        aria-haspopup={offered ? "dialog" : undefined}
+        aria-expanded={offered ? open === place.key : undefined}
+        aria-label={`${place.label}: ${name ?? (waiting ? waiting.charAt(0).toLocaleLowerCase("vi") + waiting.slice(1) : "chưa ghi")}`}
         onClick={() => setOpen(place.key)}
         className={cn(
           "flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-1 text-left text-xs focus-visible:outline-2 focus-visible:outline-ring",
-          open === place.key ? chosenTile : "hover:bg-muted",
+          open === place.key ? chosenTile : offered ? "hover:bg-muted" : "cursor-not-allowed opacity-60",
         )}
       >
         {face}
-        <ChevronRight size={14} className="shrink-0 text-muted-foreground" aria-hidden />
+        {offered && <ChevronRight size={14} className="shrink-0 text-muted-foreground" aria-hidden />}
       </button>
     )
     return (
@@ -515,6 +603,8 @@ function Places({
           >
             {choices(place)}
           </SlotPicker>
+        ) : place.waiting ? (
+          anchor
         ) : (
           <span className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-1 text-xs">{face}</span>
         )}
@@ -524,7 +614,7 @@ function Places({
             size="icon-xs"
             variant="ghost"
             aria-label={`Bỏ ${name}`}
-            onClick={() => remove(place.entry!)}
+            onClick={() => onRemove(place.entry!)}
           >
             <X aria-hidden />
           </Button>
@@ -542,7 +632,7 @@ function Places({
       <div className="min-w-0 rounded-lg border p-1.5">
         <p className="type-meta px-1 pb-0.5">Nhánh phụ</p>
         <ul>
-          {sides.map((place) => row(place, true))}
+          {sides.map((place) => row(place, place.tier === 1 || !!first))}
           {extra.map((place) => row(place, false))}
         </ul>
       </div>
@@ -586,39 +676,40 @@ function TierEmblems({
   )
 }
 
-/** The emblems a secondary pick may be: tiers I and II of the branches other than the main one. */
+/**
+ * The emblems a secondary place may hold, branch by branch: tier I of the branches other than the main one, and for
+ * the second place the tier II of the first one's branch.
+ */
 function SecondaryEmblems({
-  value,
   catalog,
-  branches,
+  groups,
+  chosenId,
   onPick,
 }: {
-  value: Value
   catalog: Catalog
-  branches: string[]
+  groups: { branch: string; tier: number }[]
+  /** The emblem the place holds now; clicking it again takes it off. */
+  chosenId?: string | null
   onPick: (emblem: Reference) => void
 }) {
   return (
     <div className="space-y-2">
-      {branches.map((code) => (
-        <div key={code} data-secondary-branch={code}>
-          <p className="type-meta px-1">{branchLabel(code)}</p>
-          {[1, 2].map((tier) => (
-            <div key={tier} className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-1">
-              <span className="type-meta pt-2">Cấp {TIER_NUMERALS[tier - 1]}</span>
-              <div className="grid grid-cols-3 gap-1">
-                {emblemsOf(catalog, code, tier).map((emblem) => (
-                  <EmblemTile
-                    key={emblem.id}
-                    emblem={emblem}
-                    stacked
-                    pressed={chosen(value, emblem, false)}
-                    onClick={() => onPick(emblem)}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
+      {groups.map(({ branch, tier }) => (
+        <div key={`${branch}-${tier}`} data-secondary-branch={branch} data-tier={tier}>
+          <p className="type-meta px-1">
+            {branchLabel(branch)} · Cấp {TIER_NUMERALS[tier - 1]}
+          </p>
+          <div className="grid grid-cols-3 gap-1">
+            {emblemsOf(catalog, branch, tier).map((emblem) => (
+              <EmblemTile
+                key={emblem.id}
+                emblem={emblem}
+                stacked
+                pressed={emblem.id === chosenId}
+                onClick={() => onPick(emblem)}
+              />
+            ))}
+          </div>
         </div>
       ))}
     </div>

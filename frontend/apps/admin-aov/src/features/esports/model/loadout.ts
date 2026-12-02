@@ -123,25 +123,126 @@ const secondaryOf = (entries: EnchantmentAllocation[]) => entries.filter((entry)
 /** Branch the main picks belong to, if any is recorded. */
 export const mainBranch = (entries: EnchantmentAllocation[]) => primaryOf(entries)[0]?.branchCode ?? null
 
-export const enchantmentStatus = (entries: EnchantmentAllocation[], current: ObservationStatus) =>
-  statusFor(entries.length > 0, primaryOf(entries).length === 3 && secondaryOf(entries).length === 2, current)
+/** A set is whole with the three main tiers and the two secondary places filled, nothing left over. */
+export function enchantmentStatus(entries: EnchantmentAllocation[], current: ObservationStatus) {
+  const { first, second, extra } = secondaryPlaces(entries)
+  return statusFor(entries.length > 0, primaryOf(entries).length === 3 && !!first && !!second && !extra.length, current)
+}
 
-/** Two secondary picks go together when they are tiers I and II of one branch, or tier I of two branches. */
-const secondaryPair = (a: EnchantmentAllocation, b: EnchantmentAllocation) =>
-  a.branchCode === b.branchCode ? a.tier !== b.tier : a.tier === 1 && b.tier === 1
+/** The two secondary places: 0 holds a tier I, 1 what goes with it. */
+export type SecondaryPlace = 0 | 1
+
+type Tiered = Pick<EnchantmentAllocation, "tier" | "branchCode">
+
+/**
+ * Whether a secondary pick goes with the tier I in the first place: the tier II of its branch, or a tier I of another
+ * branch. Two tier II never stand together, nor two tier I of one branch.
+ */
+export const pairsWith = (first: Tiered, other: Tiered) =>
+  other.tier === 2 ? other.branchCode === first.branchCode : other.tier === 1 && other.branchCode !== first.branchCode
+
+/**
+ * The secondary picks as the game lays them out, outside the main branch: a tier I first, then the tier II of its
+ * branch or a tier I of another. While no tier I is recorded, a lone tier II, as older data may hold, stands in the
+ * second place. Whatever does not fit the two places is left over.
+ */
+export function secondaryPlaces(entries: EnchantmentAllocation[]) {
+  const side = secondaryOf(entries)
+  const first = side.find((entry) => entry.tier === 1)
+  const second = first
+    ? (side.find((entry) => entry.tier === 2 && pairsWith(first, entry)) ??
+      side.find((entry) => entry !== first && pairsWith(first, entry)))
+    : side.find((entry) => entry.tier === 2)
+  return { first, second, extra: side.filter((entry) => entry !== first && entry !== second) }
+}
+
+/** Whether five emblems make a set the game allows: tiers I to III of one main branch, two secondary picks that pair. */
+export function wholeEmblemSet(entries: EnchantmentAllocation[]) {
+  const main = primaryOf(entries)
+  const { first, second, extra } = secondaryPlaces(entries)
+  const branch = main[0]?.branchCode
+  return (
+    main.length === 3 &&
+    new Set(main.map((entry) => entry.tier)).size === 3 &&
+    main.every((entry) => entry.branchCode === branch) &&
+    !!first &&
+    !!second &&
+    !extra.length &&
+    first.branchCode !== branch &&
+    second.branchCode !== branch
+  )
+}
+
+/** Removing a recorded emblem: a secondary tier I takes the tier II of its branch with it, which needs it. */
+export function dropEnchantment(entries: EnchantmentAllocation[], dropped: EnchantmentAllocation) {
+  const { first, second } = secondaryPlaces(entries)
+  const gone = new Set([dropped, ...(dropped === first && second?.tier === 2 ? [second] : [])])
+  return entries.filter((entry) => !gone.has(entry))
+}
+
+/**
+ * The secondary place a click on an emblem fills when none is named, or null when it cannot be a secondary pick now:
+ * the first place for a tier I while it is empty or holds the same branch, the second for what pairs with the first.
+ * A tier II waits for the tier I of its branch.
+ */
+export function secondaryPlaceFor(entries: EnchantmentAllocation[], emblem: Reference): SecondaryPlace | null {
+  const tier = emblem.tier ?? 1
+  if (tier > 2 || (emblem.branchCode && emblem.branchCode === mainBranch(entries))) return null
+  const { first } = secondaryPlaces(entries.filter((entry) => entry.primary || entry.selection.id !== emblem.id))
+  if (!first) return tier === 1 ? 0 : null
+  const pick = { tier, branchCode: emblem.branchCode ?? undefined }
+  if (pairsWith(first, pick)) return 1
+  return tier === 1 ? 0 : null
+}
+
+/**
+ * A secondary pick in one place, or the one there taken off when it is clicked again. The first place takes a tier I and
+ * keeps the second pick while it still pairs; the second takes what pairs with the first. Picks that no longer fit, as
+ * older data may hold, give way. A pick the place cannot take changes nothing.
+ */
+export function pickSecondary(
+  entries: EnchantmentAllocation[],
+  enchantment: Reference,
+  place: SecondaryPlace,
+): EnchantmentAllocation[] {
+  const { first, second } = secondaryPlaces(entries)
+  const current = place === 0 ? first : second
+  if (current?.selection.id === enchantment.id) return dropEnchantment(entries, current)
+  const pick: EnchantmentAllocation = {
+    selection: { id: enchantment.id, name: enchantment.name },
+    primary: false,
+    tier: enchantment.tier ?? 1,
+    branchCode: enchantment.branchCode ?? undefined,
+  }
+  if (pick.tier > 2 || (pick.branchCode && pick.branchCode === mainBranch(entries))) return entries
+  const main = primaryOf(entries)
+  if (place === 0) {
+    if (pick.tier !== 1) return entries
+    const kept = second && second.selection.id !== pick.selection.id && pairsWith(pick, second) ? [second] : []
+    return [...main, pick, ...kept]
+  }
+  return first && first.selection.id !== pick.selection.id && pairsWith(first, pick) ? [...main, first, pick] : entries
+}
 
 /**
  * One click on an enchantment, in the main tree or among the secondary picks. Clicking a chosen one removes it.
  * Otherwise it is added and whatever the game would not allow beside it gives way: main picks share one branch and
- * hold one enchantment per tier, and secondary picks sit outside the main branch in one of the two allowed pairs.
+ * hold one enchantment per tier; a secondary pick goes where `secondaryPlaceFor` says.
  */
 export function pickEnchantment(
   entries: EnchantmentAllocation[],
   enchantment: Reference,
   primary: boolean,
 ): EnchantmentAllocation[] {
-  if (entries.some((entry) => entry.selection.id === enchantment.id && entry.primary === primary))
-    return entries.filter((entry) => entry.selection.id !== enchantment.id)
+  const recorded = entries.find((entry) => entry.selection.id === enchantment.id && entry.primary === primary)
+  if (recorded)
+    return primary
+      ? entries.filter((entry) => entry.selection.id !== enchantment.id)
+      : dropEnchantment(entries, recorded)
+  if (!primary) {
+    const place = secondaryPlaceFor(entries, enchantment)
+    return place === null ? entries : pickSecondary(entries, enchantment, place)
+  }
   const pick: EnchantmentAllocation = {
     selection: { id: enchantment.id, name: enchantment.name },
     primary,
@@ -149,16 +250,9 @@ export function pickEnchantment(
     branchCode: enchantment.branchCode ?? undefined,
   }
   const others = entries.filter((entry) => entry.selection.id !== enchantment.id)
-  if (primary) {
-    const main = primaryOf(others).filter((entry) => entry.branchCode === pick.branchCode && entry.tier !== pick.tier)
-    const side = secondaryOf(others).filter((entry) => entry.branchCode !== pick.branchCode)
-    return [...[...main, pick].sort((a, b) => a.tier - b.tier), ...side]
-  }
-  if (pick.tier > 2 || (pick.branchCode && pick.branchCode === mainBranch(others))) return entries
-  const partner = secondaryOf(others)
-    .reverse()
-    .find((entry) => secondaryPair(entry, pick))
-  return [...primaryOf(others), ...(partner ? [partner] : []), pick]
+  const main = primaryOf(others).filter((entry) => entry.branchCode === pick.branchCode && entry.tier !== pick.tier)
+  const side = secondaryOf(others).filter((entry) => entry.branchCode !== pick.branchCode)
+  return [...[...main, pick].sort((a, b) => a.tier - b.tier), ...side]
 }
 
 /**
@@ -180,14 +274,34 @@ export function signalPlace(entries: EnchantmentAllocation[], emblem: Reference)
   return main === emblem.branchCode ? "primary" : "secondary"
 }
 
-/** What a click on a main enchantment throws away beyond the pick of its own tier, whose place it takes. */
-export function lostEnchantments(entries: EnchantmentAllocation[], enchantment: Reference): EnchantmentAllocation[] {
-  if (entries.some((entry) => entry.primary && entry.selection.id === enchantment.id)) return []
-  const kept = pickEnchantment(entries, enchantment, true)
-  return entries.filter(
-    (entry) =>
-      !kept.includes(entry) &&
-      entry.selection.id !== enchantment.id &&
-      !(entry.primary && entry.tier === enchantment.tier),
-  )
+/**
+ * What a click on an enchantment throws away beyond the pick whose place it takes: the other tiers of an old main
+ * branch, a secondary pick that no longer pairs, or the tier II that goes with a secondary tier I clicked off. A
+ * secondary click fills the place named, or the one `secondaryPlaceFor` picks.
+ */
+export function lostEnchantments(
+  entries: EnchantmentAllocation[],
+  enchantment: Reference,
+  primary = true,
+  place?: SecondaryPlace,
+): EnchantmentAllocation[] {
+  const tier = enchantment.tier ?? 1
+  if (primary) {
+    if (entries.some((entry) => entry.primary && entry.selection.id === enchantment.id)) return []
+    const kept = pickEnchantment(entries, enchantment, true)
+    const replaced = entries.find((entry) => entry.primary && entry.tier === tier)
+    return entries.filter(
+      (entry) => !kept.includes(entry) && entry.selection.id !== enchantment.id && entry !== replaced,
+    )
+  }
+  const recorded = entries.find((entry) => !entry.primary && entry.selection.id === enchantment.id)
+  const { first, second } = secondaryPlaces(entries)
+  const at = place ?? (recorded ? (recorded === first ? 0 : 1) : secondaryPlaceFor(entries, enchantment))
+  if (at === null) return []
+  const kept =
+    recorded && place === undefined ? dropEnchantment(entries, recorded) : pickSecondary(entries, enchantment, at)
+  if (kept === entries) return []
+  // The pick in the place clicked is replaced, or taken off on purpose; neither is lost.
+  const own = at === 0 ? first : second
+  return entries.filter((entry) => !kept.includes(entry) && entry !== own && entry.selection.id !== enchantment.id)
 }
