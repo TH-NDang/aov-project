@@ -1656,7 +1656,7 @@ Response:
 
 Ảnh theo trạng thái của kỹ năng có vai trò `SKILL_STATE:<skillKey>`, `shown = true`, `partName` là tên kỹ năng.
 
-`shown` cho biết nơi đó có thật sự vẽ ảnh không. `false` nghĩa là chỉ còn lưu mã ảnh: ảnh bổ sung (`images`) chưa được chọn làm ảnh chính, ảnh trong thư viện ảnh kỹ năng (Admin dùng làm icon tạm khi kỹ năng chưa gắn icon, người đọc không thấy), phiên nhập đang chờ, và head trang phục (`SKIN_HEAD:<skinKey>`) khi trang phục đã có chân dung. Head trang phục chỉ tính `shown = true` khi trang phục chưa có chân dung, vì khi đó Wiki vẽ head thay chân dung. Mọi tham chiếu, kể cả `shown = false`, vẫn chặn xóa ảnh và `CURRENT` vẫn chặn deprecate như trước. `ownerName` và `partName` là tên đọc được (ưu tiên vi-VN, rồi en-US) của đối tượng và phần bên trong nó như trang phục, kỹ năng; có thể `null`.
+`shown` cho biết nơi đó có thật sự vẽ ảnh không. `false` nghĩa là chỉ còn lưu mã ảnh: ảnh bổ sung (`images`) chưa được chọn làm ảnh chính, ảnh trong thư viện ảnh kỹ năng (Admin dùng làm icon tạm khi kỹ năng chưa gắn icon, người đọc không thấy), phiên nhập đang chờ, và head trang phục (`SKIN_HEAD:<skinKey>`) khi trang phục đã có chân dung. Head trang phục chỉ tính `shown = true` khi trang phục chưa có chân dung, vì khi đó Wiki vẽ head thay chân dung. Mọi tham chiếu, kể cả `shown = false`, vẫn chặn xóa ảnh (trừ `HISTORICAL` khi người xóa chọn `includeHistory`, mục 36.1) và `CURRENT` vẫn chặn deprecate như trước. `ownerName` và `partName` là tên đọc được (ưu tiên vi-VN, rồi en-US) của đối tượng và phần bên trong nó như trang phục, kỹ năng; có thể `null`.
 
 ### 35.1. Nơi dùng trên danh sách ảnh
 
@@ -1717,14 +1717,20 @@ Nếu có CURRENT references:
 
 Draft/historical reference không chặn deprecate. Asset đã `DEPRECATED`/`BLOCKED` → no-op. Sau khi deprecate, asset không nhận upload mới (`409 MEDIA_ASSET_NOT_ACTIVE`) và không được bind mới.
 
-Historical asset/version chỉ purge khi retention policy chứng minh không cần tái tạo lịch sử.
+Historical asset/version chỉ purge khi retention policy chứng minh không cần tái tạo lịch sử, hoặc khi người xóa chọn rõ `includeHistory` (mục 36.1).
 
 ### 36.1 Xóa bytes ảnh không còn sử dụng (01/11/2026)
 
-`POST /api/wiki/v1/admin/media/assets/{assetId}/delete` nhận `{expectedVersion, reason}`; `reason` bắt buộc,
+`POST /api/wiki/v1/admin/media/assets/{assetId}/delete` nhận `{expectedVersion, reason, includeHistory?}`; `reason` bắt buộc,
 không rỗng, tối đa 2000 ký tự. Cần `catalog:read`, `media:write` và quyền `tournament:read/write` để kiểm tra,
 ngừng tham chiếu ảnh tại Community bằng token hiện tại. Mọi CURRENT/DRAFT/HISTORICAL và dữ liệu Community trong
-thùng rác/lịch sử đều chặn xóa (`409 MEDIA_ASSET_IN_USE`). Upload chưa hết hạn hoặc đang xác minh trả
+thùng rác/lịch sử đều chặn xóa (`409 MEDIA_ASSET_IN_USE`, `context.usages` là số tham chiếu còn chặn).
+
+**Xóa cả khỏi lịch sử (02/12/2026).** `includeHistory: true` cho xóa ảnh mà chỉ các bản cũ đã đăng (HISTORICAL)
+còn giữ, ví dụ ảnh trùng đã gỡ khỏi bản hiện tại. CURRENT, DRAFT và Community vẫn luôn chặn. Bản cũ vẫn giữ mã
+ảnh nhưng không hiện ảnh nữa (asset BLOCKED, không còn `usable`); bản nháp tạo từ bản cũ đó bị từ chối khi lưu
+phần chứa ảnh này cho đến khi gỡ hoặc thay ảnh. Audit `MEDIA_DELETION_REQUESTED` ghi thêm `historicalUsages`. Admin hiện lựa chọn này trong hộp
+xóa ảnh khi ảnh chỉ còn ở bản cũ, với ô "Xóa cả khỏi các bản cũ." phải tích riêng; mặc định không gửi trường này. Upload chưa hết hạn hoặc đang xác minh trả
 `409 MEDIA_UPLOAD_IN_PROGRESS`; phiên bản cũ trả `409 MEDIA_ASSET_VERSION_CONFLICT`.
 
 Backend chốt các key/URL, chuyển asset BLOCKED, xóa mọi phiên bản và file upload tạm, rồi purge đúng URL CDN.

@@ -215,6 +215,38 @@ class MediaAdminApiIntegrationTest {
     }
 
     @Test
+    void deletionIncludesHistoryOnlyWhenAskedAndNeverPastCurrentOrDraftUsages() throws Exception {
+        String assetId = createAsset("OTHER");
+        String upload = uploadVersion(assetId, TestImages.png(30, 30), "image/png");
+        String versionId = JsonPath.read(upload, "$.versionId");
+        String key = "assets/" + assetId + "/" + versionId + ".png";
+        UUID id = UUID.fromString(assetId);
+        long expected = assetVersion(assetId);
+        var history = new MediaUsage("HERO", "HERO", UUID.randomUUID(), UUID.randomUUID(), "HEAD",
+                MediaUsageScope.HISTORICAL);
+        try {
+            for (var scope : List.of(MediaUsageScope.CURRENT, MediaUsageScope.DRAFT)) {
+                usages.byAsset.put(id, List.of(history,
+                        new MediaUsage("HERO", "HERO", UUID.randomUUID(), UUID.randomUUID(), "HEAD", scope)));
+                deleteAsset(assetId, expected, true).andExpect(status().isConflict())
+                        .andExpect(jsonPath("$.code").value("MEDIA_ASSET_IN_USE"))
+                        .andExpect(jsonPath("$.context.usages").value(1));
+            }
+            usages.byAsset.put(id, List.of(history, history));
+            deleteAsset(assetId, expected).andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.context.usages").value(2));
+            assertThat(storage.stat(key)).isPresent();
+
+            deleteAsset(assetId, expected, true).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.state").value("COMPLETE"));
+            assertThat(storage.stat(key)).isEmpty();
+            assertThat(mediaAssets.find(id).orElseThrow().usable()).isFalse();
+        } finally {
+            usages.byAsset.remove(id);
+        }
+    }
+
+    @Test
     void deletionRequiresWritePermissionFreshVersionAndSuccessfulExternalChecks() throws Exception {
         String assetId = createAsset("OTHER");
         mvc.perform(post(BASE + "/assets/" + assetId + "/delete").with(reader())
@@ -238,9 +270,14 @@ class MediaAdminApiIntegrationTest {
     }
 
     private ResultActions deleteAsset(String assetId, long version) throws Exception {
+        return deleteAsset(assetId, version, false);
+    }
+
+    private ResultActions deleteAsset(String assetId, long version, boolean includeHistory) throws Exception {
         return mvc.perform(post(BASE + "/assets/" + assetId + "/delete").with(editor())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"expectedVersion\":" + version + ",\"reason\":\"Unused image cleanup\"}"));
+                .content("{\"expectedVersion\":" + version + ",\"reason\":\"Unused image cleanup\""
+                        + (includeHistory ? ",\"includeHistory\":true" : "") + "}"));
     }
 
     @Test

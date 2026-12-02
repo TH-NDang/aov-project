@@ -3,6 +3,7 @@ package com.wikiaov.media.internal.deletion.application;
 import com.wikiaov.access.Actor;
 import com.wikiaov.access.AuditEntry;
 import com.wikiaov.access.AuditLog;
+import com.wikiaov.media.MediaUsageScope;
 import com.wikiaov.media.internal.application.MediaErrorCode;
 import com.wikiaov.media.internal.application.response.MediaDeletionView;
 import com.wikiaov.media.internal.asset.application.MediaAssetAccess;
@@ -68,7 +69,7 @@ public class MediaDeletionRecords {
     }
 
     @Transactional
-    public Work prepare(UUID assetId, long expectedVersion, String reason, Actor actor) {
+    public Work prepare(UUID assetId, long expectedVersion, String reason, boolean includeHistory, Actor actor) {
         var asset = assets.requireAsset(assetId);
         var existing = deletions.lock(assetId);
         var now = clock.instant();
@@ -88,10 +89,13 @@ public class MediaDeletionRecords {
         } else {
             MediaWritePolicy.checkExpectedVersion(asset, expectedVersion);
             var references = usages.collect(assetId);
-            if (!references.isEmpty()) {
-                throw new ApiException(MediaErrorCode.MEDIA_ASSET_IN_USE,
-                        "Current, draft or historical records still reference this image.",
-                        Map.of("usages", references.size()));
+            long history = references.stream().filter(usage -> usage.scope() == MediaUsageScope.HISTORICAL).count();
+            long blocking = includeHistory ? references.size() - history : references.size();
+            if (blocking > 0) {
+                throw new ApiException(MediaErrorCode.MEDIA_ASSET_IN_USE, includeHistory
+                        ? "Current or draft records still reference this image."
+                        : "Current, draft or historical records still reference this image.",
+                        Map.of("usages", blocking));
             }
             var sessions = uploads.findByAssetId(assetId);
             if (sessions.stream().anyMatch(session -> session.getState() == UploadState.VALIDATING
@@ -110,7 +114,7 @@ public class MediaDeletionRecords {
             assets.flush(asset);
             audit.record(new AuditEntry(actor, "MEDIA_DELETION_REQUESTED", MediaWritePolicy.AUDIT_AGGREGATE,
                     assetId, null, expectedVersion, asset.getLockVersion(), reason,
-                    Map.of("objects", keys.size())));
+                    Map.of("objects", keys.size(), "historicalUsages", history)));
         }
 
         deletion.claim(now.plus(Duration.ofMinutes(10)));

@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Tag(name = "media admin")
 public interface MediaDeletionApi {
-    @Operation(operationId = "mediaDeletionApi_delete", summary = "Delete unused media bytes and purge CDN URLs", description = "Requires catalog:read and media:write. Rejects all Wiki and competition references. Retries resume durable deletion checkpoints using the original expectedVersion. Metadata and audit remain.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "mediaDeletionApi_delete", summary = "Delete unused media bytes and purge CDN URLs", description = "Requires catalog:read and media:write. Rejects current and draft Wiki references and all competition references; older published revisions block too unless includeHistory is true. Retries resume durable deletion checkpoints using the original expectedVersion. Metadata and audit remain.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Deletion completed"),
             @ApiResponse(responseCode = "409", description = "Image is referenced, uploading, stale or already being deleted"),
             @ApiResponse(responseCode = "502", description = "Competition check or CDN purge failed; retry is safe"),

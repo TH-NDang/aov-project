@@ -41,12 +41,14 @@ export function ImageDeleteAction({
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState("")
   const [confirmed, setConfirmed] = useState(false)
+  const [withHistory, setWithHistory] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const sending = useRef(false)
   const handled = useRef(false)
   useEffect(() => {
     setConfirmed(false)
+    setWithHistory(false)
   }, [asset.version])
   const status = useQuery({
     queryKey: mediaKeys.deletion(asset.id),
@@ -70,13 +72,22 @@ export function ImageDeleteAction({
   const resuming = !!progress && progress.state !== "COMPLETE"
   const checking = status.isPending || status.isFetching || (!progress && references.isFetching)
   const checkError = status.error || (!progress && references.error)
-  const linked = !progress && (references.data ?? 0) > 0
+  const blocking = references.data?.blocking ?? 0
+  const history = references.data?.history ?? 0
+  const linked = !progress && blocking > 0
+  const historyOnly = !progress && references.isSuccess && blocking === 0 && history > 0
   const ready =
     permitted &&
     !busy &&
     !checking &&
     !checkError &&
-    (resuming || (status.isSuccess && references.isSuccess && references.data === 0 && confirmed && !!reason.trim()))
+    (resuming ||
+      (status.isSuccess &&
+        references.isSuccess &&
+        blocking === 0 &&
+        (history === 0 || withHistory) &&
+        confirmed &&
+        !!reason.trim()))
 
   useEffect(() => {
     if (progress?.state !== "COMPLETE" || handled.current) return
@@ -99,6 +110,7 @@ export function ImageDeleteAction({
         asset.id,
         progress?.expectedVersion ?? asset.version,
         resuming ? "Tiếp tục yêu cầu xóa ảnh đã xác nhận." : reason,
+        !resuming && historyOnly && withHistory,
       )
       await client.cancelQueries({ queryKey: mediaKeys.deletion(asset.id) })
       client.setQueryData(mediaKeys.deletion(asset.id), result)
@@ -131,6 +143,7 @@ export function ImageDeleteAction({
             setOpen(true)
             setError("")
             setConfirmed(false)
+            setWithHistory(false)
           }}
         >
           <Trash2 aria-hidden className="size-4" />
@@ -191,9 +204,25 @@ export function ImageDeleteAction({
               role="alert"
               className="type-body rounded-lg border border-(--aov-warning)/30 bg-(--aov-warning-soft) p-3"
             >
-              Ảnh còn {references.data} liên kết, bao gồm bản nháp, lịch sử hoặc mục trong thùng rác. Gỡ liên kết trước
-              khi xóa.
+              Ảnh còn {blocking} liên kết đang dùng, trong bản nháp hoặc mục trong thùng rác. Gỡ liên kết trước khi xóa.
             </p>
+          )}
+          {historyOnly && (
+            <div className="space-y-2 rounded-lg border border-(--aov-warning)/30 bg-(--aov-warning-soft) p-3">
+              <p className="type-body">
+                Ảnh chỉ còn trong {history} bản cũ đã đăng. Xóa thì các bản cũ đó không hiện ảnh này nữa.
+              </p>
+              <label className="type-body flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  className="mt-1 size-4 shrink-0 accent-primary"
+                  checked={withHistory}
+                  disabled={busy}
+                  onChange={(event) => setWithHistory(event.target.checked)}
+                />
+                Xóa cả khỏi các bản cũ.
+              </label>
+            </div>
           )}
           {progress && progress.state !== "COMPLETE" && (
             <div role="status" className="space-y-2 rounded-lg border bg-muted/30 p-3">
@@ -213,7 +242,7 @@ export function ImageDeleteAction({
               </p>
             </div>
           )}
-          {!progress && !linked && permitted && !checking && !checkError && references.isSuccess && (
+          {!progress && !linked && !historyOnly && permitted && !checking && !checkError && references.isSuccess && (
             <p className="type-body flex items-center gap-2 text-(--aov-success)">
               <Check aria-hidden className="size-4" />
               Ảnh không còn liên kết sử dụng.
