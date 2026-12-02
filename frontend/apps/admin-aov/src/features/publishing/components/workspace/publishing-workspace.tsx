@@ -53,6 +53,7 @@ import { HeroPatchTimeline } from "@/features/publishing/components/patch-change
 import { HeroLanguagePicker } from "@/features/publishing/components/editing/hero-language-picker"
 import { LanguageMenuItem, LanguageSheet, type LanguageRow } from "@/components/language-sheet"
 import { HeroReviewNotice } from "@/features/publishing/components/workspace/hero-review-notice"
+import { HeroSkillTextNotice } from "@/features/publishing/components/workspace/hero-skill-text-notice"
 import { reviewTab, type HeroReviewItem } from "@/features/publishing/model/import/hero-source-review"
 import {
   missingTranslationFields,
@@ -434,6 +435,7 @@ export function PublishingWorkspace({
       toast.success(success)
       await invalidateHeroCatalogs(queryClient)
       await queryClient.invalidateQueries({ queryKey: publishingKeys.comparisons(heroId) })
+      await queryClient.invalidateQueries({ queryKey: publishingKeys.skillTexts(heroId) })
       await revisions.refetch()
     } catch (failure) {
       onFailure(errorMessage(failure))
@@ -558,6 +560,15 @@ export function PublishingWorkspace({
       updateLocation({ view: request.cause === "TRANSLATION" ? "translations" : "overview" })
       if (request.cause !== "TRANSLATION") setEditAskedFor(heroId)
     }, "Đã tạo bản nháp từ phiên bản đang xem.")
+  }
+  // A draft at a later patch with the recorded numbers written into the skills; the rest is finished by hand.
+  function draftSkillText(patchVariantId: string) {
+    if (!revision) return
+    void run(async () => {
+      await openRevision((await api.skillTextDraft(revision, patchVariantId)).revision)
+      updateLocation({ view: "overview", section: "SKILLS", tab: "skills" })
+      setEditAskedFor(heroId)
+    }, "Đã tạo bản nháp với số liệu mới.")
   }
   const canMoveBaseline =
     !!writable &&
@@ -1290,6 +1301,16 @@ export function PublishingWorkspace({
                 </div>
               )}
               <div ref={panelRef} role="tabpanel" id={`workspace-${view}`} className="min-w-0 space-y-5">
+                {view === "overview" && !editing && (
+                  <HeroSkillTextNotice
+                    revision={revision}
+                    skills={preview.content.SKILLS?.skills ?? []}
+                    busy={busy}
+                    onDraft={canFork ? draftSkillText : undefined}
+                    openDraftNo={openDraft?.revisionNo}
+                    onOpenDraft={openDraft ? startDraft : undefined}
+                  />
+                )}
                 {view === "overview" && (
                   <HeroContent
                     revision={revision}

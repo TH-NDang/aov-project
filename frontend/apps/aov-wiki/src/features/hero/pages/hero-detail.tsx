@@ -31,6 +31,7 @@ import { HeroGlyph } from "../../../components/hero-glyph"
 import { HeroQuickSwitch } from "../components/hero-quick-switch"
 import { HeroDetailLoading } from "../components/hero-loading"
 import { HeroLaterObservationNote } from "../components/hero-later-observation"
+import { HeroSkillTextNote } from "../components/hero-skill-text-note"
 import { WikiBreadcrumb } from "../../../components/wiki-breadcrumb"
 import { WikiImage } from "../../../components/wiki-image"
 import { WikiImageCredit as ImageCredit } from "../../../components/wiki-image-credit"
@@ -216,7 +217,16 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
     </section>
   )
   const later = page?.laterObservation
-  const note = later && <HeroLaterObservationNote later={later} />
+  const skillText = (page?.derivedSkillText || page?.skillTextBehind) && (
+    <HeroSkillTextNote derived={page.derivedSkillText} behind={page.skillTextBehind} />
+  )
+  const note =
+    later || skillText ? (
+      <>
+        {later && <HeroLaterObservationNote later={later} />}
+        {skillText}
+      </>
+    ) : undefined
 
   return (
     <HeroDetailLayout
