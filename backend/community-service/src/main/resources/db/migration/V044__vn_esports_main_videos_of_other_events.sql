@@ -2,11 +2,11 @@
 -- asked for the Vietnamese esports channel (LQ Mobile eSports-Garena) as the main video of every tournament it has a
 -- video of, the ones another region hosted and broadcast too, and to keep the host's video among the other videos.
 --
--- Here 1124 rows (23 matches, 1101 games) move to that channel, found from its uploads by tournament, teams, date and
+-- Here 1110 rows (17 matches, 1093 games) move to that channel, found from its uploads by tournament, teams, date and
 -- broadcast time:
---   * APL 2020-2026, AIC 2017-2025 and AWC 2018-2019: the channel's video of the match or of the game when there is
---     one, otherwise its stream of that day. A game whose match already plays the channel's video of that match takes
---     that video too.
+--   * APL 2020-2026, AIC 2017, AIC 2023-2025 and AWC 2018: the channel's video of the match or of the game when
+--     there is one, otherwise its stream of that day. A game whose match already plays the channel's video of that
+--     match takes that video too.
 --   * GCS Spring 2018, Summer 2018, Spring 2019, Spring 2020 and Spring 2022, RPL Season 3 and RPL Summer 2022: the
 --     channel's broadcast with Vietnamese commentary, whose title names the matches it carries. Some of them aired up
 --     to four days after the match; a broadcast belongs to the latest match of its two teams before it.
@@ -18,14 +18,6 @@
 -- The videos, by tournament: the old main video, the new one, and the label the old one keeps.
 CREATE TEMP TABLE vn_broadcast_video (kind text, id uuid, old_url text, new_url text, label text) ON COMMIT DROP;
 INSERT INTO vn_broadcast_video (kind, id, old_url, new_url, label) VALUES
--- Arena of Valor International Championship 2019: 3 matches and 4 games
-  ('series', 'f76e2eed-e78d-4cf3-a535-eb3afeb950a8', 'https://www.youtube.com/watch?v=DyOvB6SUacY', 'https://www.youtube.com/watch?v=iuMEamDPi-A', 'Dinoz'),
-  ('series', '00a35a3d-2744-4628-80a0-0744623b1568', 'https://www.youtube.com/watch?v=VNhMBvsyfv0', 'https://www.youtube.com/watch?v=86RLuo3DLgM', 'Dinoz'),
-  ('game', '0bd96420-ee1b-4cd3-81e8-91334c502c91', 'https://www.youtube.com/watch?v=XYavMnrsHjc', 'https://www.youtube.com/watch?v=86RLuo3DLgM', 'Vrusty Ch'),
-  ('game', '9f9e63ca-4fcd-4d65-b4cb-2eb511e45a63', 'https://www.youtube.com/watch?v=cddnw0wjqlo', 'https://www.youtube.com/watch?v=V2Eaieg5qHk', 'Beken Mania'),
-  ('game', '59cfd7fc-63e5-463f-88b3-5ec5c7cc15cd', 'https://www.youtube.com/watch?v=r-QAibPRw2w', 'https://www.youtube.com/watch?v=2FRrYygOWWU', 'Beken Mania'),
-  ('game', '75450c10-d7eb-4396-a02f-2254ee240b1a', 'https://www.youtube.com/watch?v=Sb0vR01X0ms', 'https://www.youtube.com/watch?v=_IA1D-aMX9o', 'Beken Mania'),
-  ('series', 'e2c01be2-23a2-4953-8d11-06269b0e9b58', 'https://www.youtube.com/watch?v=b9fNvhcoZpU', 'https://www.youtube.com/watch?v=YMTteUiynmE', 'live games'),
 -- Arena of Valor International Championship 2023: 1 match and 7 games
   ('series', 'e6f58f45-9ec5-4249-a1aa-55b2062e9ffc', 'https://www.youtube.com/watch?v=UQCeVWpWLjs', 'https://www.youtube.com/watch?v=UQ_WA38SIbk', 'RoV林口地產'),
   ('game', 'd7bb13c2-897b-40e1-b3be-f8b385189cd7', 'https://www.youtube.com/watch?v=tGcnb4rt3xI', 'https://www.youtube.com/watch?v=UQ_WA38SIbk', 'Garena RoV Thailand'),
@@ -136,10 +128,7 @@ INSERT INTO vn_broadcast_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'd7a24c0b-f486-48d4-b381-1b741aacada6', 'https://www.youtube.com/watch?v=FduAQQyaa0A', 'https://www.youtube.com/watch?v=QP_XewZa1sU', 'Garena 傳說對決'),
   ('game', 'b05b674e-d11a-4f53-af39-75996aea937c', 'https://www.youtube.com/watch?v=FduAQQyaa0A', 'https://www.youtube.com/watch?v=QP_XewZa1sU', 'Garena 傳說對決'),
   ('game', '27471f70-48e5-4740-80d8-9fc9e26f229b', 'https://www.youtube.com/watch?v=FduAQQyaa0A', 'https://www.youtube.com/watch?v=QP_XewZa1sU', 'Garena 傳說對決'),
--- Arena of Valor International Championship: Asia 2017: 3 matches and 1 game
-  ('series', '06cb5864-6b44-4bac-8014-b8877943b910', 'https://www.youtube.com/watch?v=61EEqDLwXd4', 'https://www.youtube.com/watch?v=ZhtUcSzoVDM', 'iCal'),
-  ('series', 'e1a675ca-62a5-4ec5-9f07-078d764571dc', 'https://www.youtube.com/watch?v=d0sQsT1qOs8', 'https://www.youtube.com/watch?v=pvgKc8RuuSE', 'Zaneva'),
-  ('series', 'faa8e13c-5567-4b53-a747-3769c16e4746', 'https://www.youtube.com/watch?v=YErMN6_sQwI', 'https://www.youtube.com/watch?v=FBl1nB2ixrQ', 'Zaneva'),
+-- Arena of Valor International Championship: Asia 2017: 1 game
   ('game', '37aa22e6-da76-4be7-a187-b08824fdc5b4', 'https://www.youtube.com/watch?v=2lTFmPZx07M', 'https://www.youtube.com/watch?v=MjpAOlY8nZo', 'Arena of Valor'),
 -- Arena of Valor Premier League 2020: 83 games
   ('game', '9c168222-2216-4d34-ad3a-9a5d2197da7b', 'https://www.youtube.com/watch?v=7h0pNcXJlug', 'https://www.youtube.com/watch?v=cf__1kgD4aY', 'Garena 傳說對決'),
@@ -807,11 +796,6 @@ INSERT INTO vn_broadcast_video (kind, id, old_url, new_url, label) VALUES
   ('game', 'f07ec053-0281-4cab-b751-2348ca36ace8', 'https://youtu.be/VLs3DBFGxv0?t=6124', 'https://www.youtube.com/watch?v=Sil8-PVjDKc', 'Arena of Valor'),
   ('game', 'd16af01d-b70d-416d-9788-abf5bc8738fc', 'https://youtu.be/VLs3DBFGxv0?t=8451', 'https://www.youtube.com/watch?v=Sil8-PVjDKc', 'Arena of Valor'),
   ('game', '9da78486-ecfd-4192-9560-22e0b2db264b', 'https://youtu.be/VLs3DBFGxv0?t=9793', 'https://www.youtube.com/watch?v=Sil8-PVjDKc', 'Arena of Valor'),
--- Arena of Valor World Cup 2019: 4 games
-  ('game', '3035d02d-1e6a-4a5f-a871-e45bff265042', 'https://www.youtube.com/watch?v=azW44IyWi7Y', 'https://www.youtube.com/watch?v=3iA4WTjqTOE', 'Bắp Đạt'),
-  ('game', '8c9dc3e1-2250-4a9e-9164-6c012417406c', 'https://www.youtube.com/watch?v=raTidY_uTUM', 'https://www.youtube.com/watch?v=3iA4WTjqTOE', 'TL Vlog'),
-  ('game', 'adf18723-77ee-417c-bba0-ce29bd1ce294', 'https://www.youtube.com/watch?v=ko1izV4KIh8', 'https://www.youtube.com/watch?v=nfDPIs_2PG4', 'Liên Quân Replay AIC2019'),
-  ('game', '3607f8b2-16ef-44d5-81d5-867c722dc7f8', 'https://www.youtube.com/watch?v=c6U_7US7fns', 'https://www.youtube.com/watch?v=c-Xysgzxj4s', 'Ralph Christian Suratos'),
 -- Garena Challenger Series Spring 2018: 9 games
   ('game', 'ac4cb876-df9e-4fc8-be95-e06a6c5f27b9', 'https://youtu.be/dj1rL2ht5dw?t=1h15m15s', 'https://www.youtube.com/watch?v=MomV4hmuKzE', 'Garena 傳說對決'),
   ('game', '9a7a3214-ff60-485f-ae8e-8b080a998649', 'https://youtu.be/dj1rL2ht5dw?t=1h44m35s', 'https://www.youtube.com/watch?v=MomV4hmuKzE', 'Garena 傳說對決'),
