@@ -37,6 +37,16 @@ export interface HeroLaterObservation {
   patchCode: string
 }
 
+/**
+ * Set when the skills of an earlier patch than the one observed were worked back from the patch notes in between:
+ * how many numbers were taken back, and how many changes the text could not take (ADR-016, 2026-12-02 addendum).
+ */
+export interface HeroDerivedSkillText {
+  applied: number
+  unapplied: number
+  mechanics: number
+}
+
 export interface HeroListItem {
   unscopedBaseline?: boolean
   laterObservation?: HeroLaterObservation
@@ -128,6 +138,9 @@ export interface PublicSkill {
 export interface HeroDetail {
   unscopedBaseline?: boolean
   laterObservation?: HeroLaterObservation
+  derivedSkillText?: HeroDerivedSkillText
+  /** The latest patch up to the one read whose recorded changes the skill text does not hold yet. */
+  skillTextBehind?: HeroLaterObservation
   id: string
   code: string
   revisionId: string
