@@ -38,7 +38,8 @@ public final class HeroImages {
         return incoming;
     }
 
-    private static Map<MediaRole, UUID> mains(Skin skin) {
+    /** The main image of each role a skin has. */
+    public static Map<MediaRole, UUID> mains(Skin skin) {
         Map<MediaRole, UUID> result = new EnumMap<>(MediaRole.class);
         if (skin.headAssetId() != null) {
             result.put(MediaRole.HEAD, skin.headAssetId());

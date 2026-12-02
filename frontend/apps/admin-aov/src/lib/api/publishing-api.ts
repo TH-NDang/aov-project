@@ -5,6 +5,7 @@ import {
   type Content,
   type HeroNotes,
   type HeroRow,
+  type MediaRole,
   type PageSlice,
   type Preview,
   type Region,
@@ -290,6 +291,17 @@ export function createPublishingApi(request: Request) {
       send<Revision>(`/admin/heroes/${revision.heroId}/drafts/${revision.id}/traits`, "PUT", {
         expectedDraftVersion: revision.version,
         traits,
+        changeNote,
+      }),
+    /** Takes collected image options off a draft; saving a section always keeps them, main images included. */
+    removeImages: (
+      revision: Revision,
+      images: { skinKey?: string | null; role: MediaRole; assetId: string }[],
+      changeNote: string,
+    ) =>
+      send<Revision>(`/admin/heroes/${revision.heroId}/drafts/${revision.id}/image-removals`, "POST", {
+        expectedDraftVersion: revision.version,
+        images,
         changeNote,
       }),
     /** Replaces the notes of one language of a draft's profile; blank text clears a note. */

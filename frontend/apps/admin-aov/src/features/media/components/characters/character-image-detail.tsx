@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "react-router"
-import { ArrowUpRight, Check, ImagePlus, LoaderCircle, ShieldAlert } from "lucide-react"
+import { ArrowUpRight, Check, ImageMinus, ImagePlus, LoaderCircle, ShieldAlert } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Badge } from "@aov/ui/components/badge"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@aov/ui/components/sheet"
@@ -31,7 +31,7 @@ import {
   type CharacterImageGroup,
 } from "../../api/character-image-api"
 import { FocalPointEditor } from "../library/focal-point-editor"
-import { confirmDiscard } from "@/components/confirm-dialog"
+import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
 
 export const imageRoleLabels: Record<MediaRole, string> = { HEAD: "Head", PORTRAIT: "Portrait", SPLASH: "Cover" }
 export function CharacterImageDetail({
@@ -189,6 +189,37 @@ export function CharacterMediaViewer({
         change.section,
         change.value,
         asMain ? `Select main ${role} image` : `Add ${role} image option`,
+      )
+      await Promise.all([
+        invalidateHeroCatalogs(client),
+        client.invalidateQueries({ queryKey: publishingKeys.preview(heroId, revisionId) }),
+      ])
+      onClose()
+    } catch (error) {
+      setError(errorMessage(error))
+    } finally {
+      setSaving(false)
+    }
+  }
+  /** Saving keeps every collected option, so an alternate leaves the draft only through its own request. */
+  async function remove() {
+    if (!preview.data || preview.isFetching || !editable || !entry.assetId || entry.main) return
+    const where = entry.ownerType === "HERO" ? "tướng" : "trang phục"
+    if (
+      !(await confirmAction({
+        title: "Gỡ ảnh này khỏi bản nháp?",
+        description: `Ảnh ${imageRoleLabels[role]} bổ sung này rời khỏi ${where} từ bản nháp. Tệp ảnh vẫn ở thư viện Media và các bản đã xuất bản.`,
+        confirmLabel: "Gỡ ảnh",
+      }))
+    )
+      return
+    setSaving(true)
+    setError("")
+    try {
+      await api.removeImages(
+        preview.data.revision,
+        [{ skinKey: entry.ownerType === "SKIN" ? entry.skinKey : null, role, assetId: entry.assetId }],
+        `Remove ${role} image option`,
       )
       await Promise.all([
         invalidateHeroCatalogs(client),
@@ -383,6 +414,17 @@ export function CharacterMediaViewer({
                 >
                   <Check className="size-4" />
                   Dùng ảnh này làm ảnh chính
+                </Button>
+              )}
+              {entry.assetId && !entry.main && (
+                <Button
+                  variant="outline"
+                  className="w-full text-destructive"
+                  disabled={busy || preview.isFetching}
+                  onClick={() => void remove()}
+                >
+                  <ImageMinus className="size-4" />
+                  Gỡ ảnh này
                 </Button>
               )}
               <div className="space-y-3">

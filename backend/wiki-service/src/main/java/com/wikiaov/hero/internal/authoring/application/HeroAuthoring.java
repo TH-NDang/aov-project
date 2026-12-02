@@ -290,6 +290,55 @@ public class HeroAuthoring {
         return write(heroId, draft, HeroSection.PROFILE, expected, old, content, note, "HERO_NOTES_UPDATED");
     }
 
+    /**
+     * Takes collected image options off the hero and its skins. Section updates keep every option a draft has
+     * collected, so this is the only way to drop one; main images stay until another one replaces them.
+     */
+    @PreAuthorize("hasAuthority('hero:write')")
+    public HeroRevisionView removeImages(UUID heroId, UUID draftId, HeroImageCommands.RemoveImagesCommand command) {
+        long expected = command.expectedDraftVersion();
+        var removals = command.images();
+        String note = command.changeNote();
+        store.lockHero(heroId);
+        var draft = editable(heroId, draftId, expected);
+        if (removals == null || removals.isEmpty()) {
+            throw HeroValidation.invalid("Name at least one image to remove.");
+        }
+
+        var ofHero = removals.stream().filter(removal -> removal.skinKey() == null).toList();
+        var ofSkins = removals.stream().filter(removal -> removal.skinKey() != null).toList();
+        if (!ofHero.isEmpty() && !draft.sections().containsKey(HeroSection.MEDIA_BINDINGS)) {
+            throw HeroValidation.invalid("The draft has no hero images yet.");
+        }
+        if (!ofSkins.isEmpty() && !draft.sections().containsKey(HeroSection.SKINS)) {
+            throw HeroValidation.invalid("The draft has no skins yet.");
+        }
+        Bindings bindings = null;
+        Bindings keptBindings = null;
+        if (!ofHero.isEmpty()) {
+            bindings = (Bindings) sections.content(HeroSection.MEDIA_BINDINGS,
+                    draft.sections().get(HeroSection.MEDIA_BINDINGS));
+            keptBindings = HeroImageRemovals.remove(bindings, ofHero);
+        }
+        Skins skins = null;
+        Skins keptSkins = null;
+        if (!ofSkins.isEmpty()) {
+            skins = (Skins) sections.content(HeroSection.SKINS, draft.sections().get(HeroSection.SKINS));
+            keptSkins = HeroImageRemovals.remove(skins, ofSkins);
+        }
+
+        var result = draft;
+        if (keptBindings != null) {
+            result = write(heroId, result, HeroSection.MEDIA_BINDINGS, result.version(), bindings, keptBindings, note,
+                    "HERO_IMAGES_REMOVED");
+        }
+        if (keptSkins != null) {
+            result = write(heroId, result, HeroSection.SKINS, result.version(), skins, keptSkins, note,
+                    "HERO_IMAGES_REMOVED");
+        }
+        return result;
+    }
+
     private HeroRevisionView write(UUID heroId, HeroRevisionView draft, HeroSection section, long expected,
             Object old, Object content, String note, String action) {
         validation.validate(section, content);
