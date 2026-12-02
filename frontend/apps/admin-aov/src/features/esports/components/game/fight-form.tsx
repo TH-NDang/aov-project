@@ -15,9 +15,12 @@ import {
   readScoreboard,
   scoreAtEnd,
   scoreAtStart,
+  startBoard,
   tallyFight,
   type FightSide,
+  type ScoreBefore,
   type Scoreboard,
+  type StartBoard,
 } from "../../model/fights"
 import type { GameView } from "../../model/game-view"
 import { OBJECTIVE_NAMES } from "../../model/quick-moment"
@@ -47,33 +50,28 @@ type Draft = {
 
 const MAX_NOTE = 500
 
-/** The scoreboard a new fight most likely starts from: as the fight before it left it, or 0–0 at the start. */
-export type ScoreBefore = { score: Scoreboard; after: number | null } | null
-
 const typed = (board: Scoreboard | null): [string, string] => (board ? [`${board.blue}`, `${board.red}`] : ["", ""])
-const fromWords = (before: ScoreBefore) =>
-  before ? (before.after === null ? "đầu ván" : `theo giao tranh ${before.after}`) : null
 
-function draftOf(
-  fight: Fight | undefined,
-  start: { from?: number; to?: number },
-  before: ScoreBefore,
-  video?: VideoClock,
-): Draft {
+/** Where a new fight is: its two times, and the scoreboard read when it began while the video played. */
+type FormStart = { from?: number; to?: number; board?: StartBoard }
+
+function draftOf(fight: Fight | undefined, start: FormStart, before: ScoreBefore, video?: VideoClock): Draft {
   const time = (second: number | undefined) => (second === undefined ? "" : formatClock(second))
-  if (!fight)
+  if (!fight) {
+    const board = start.board ?? startBoard(before)
     return {
       from: time(start.from),
       to: time(start.to),
       side: null,
       place: null,
-      start: typed(before?.score ?? null),
+      start: board.board,
       end: ["", ""],
-      startFrom: fromWords(before),
+      startFrom: board.guess,
       highlight: false,
       videoId: null,
       note: "",
     }
+  }
   const shown = (second: number) => time(video ? video.toVideo(second) : second)
   const own = scoreAtStart(fight)
   return {
@@ -81,9 +79,9 @@ function draftOf(
     to: shown(fight.toSeconds),
     side: fightSide(fight),
     place: fight.place ?? null,
-    start: typed(own ?? before?.score ?? null),
+    start: own ? typed(own) : startBoard(before).board,
     end: typed(scoreAtEnd(fight)),
-    startFrom: own ? null : fromWords(before),
+    startFrom: own ? null : startBoard(before).guess,
     highlight: fight.highlight,
     videoId: fight.videoId ?? null,
     note: fight.note ?? "",
@@ -176,8 +174,8 @@ export function FightForm({
   number: number
   video?: VideoClock
   knownDuration: number | null
-  /** Video seconds of a fight just ended, or game seconds without a video. */
-  start: { from?: number; to?: number }
+  /** Video seconds of a fight just ended with the scoreboard read when it began, or game seconds without a video. */
+  start: FormStart
   editing?: Fight
   refused?: Fight
   events: TimelineEvent[]

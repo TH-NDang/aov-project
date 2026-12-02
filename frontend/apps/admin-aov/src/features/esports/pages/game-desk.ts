@@ -1,5 +1,6 @@
 import type { Catalog, DocumentView, GameContent, Reference } from "@aov/community-contracts"
 import type { ContentChange, DeskPanel, DeskTool, MomentForm, RecordedChange, ToolTarget } from "../model/desk"
+import type { FightStart } from "../model/fights"
 import type { GameView } from "../model/game-view"
 import type { ItemLookups } from "../model/item-lookups"
 import type { RosterOption } from "../model/line-up"
@@ -54,9 +55,9 @@ export type GameDesk = {
   onActive: (id: string | null) => void
   form: MomentForm | null
   onForm: (form: MomentForm | null) => void
-  /** The video second the teamfight going on began; null while none is. */
-  fightStart: number | null
-  onFightStart: (videoSecond: number | null) => void
+  /** The teamfight going on: the video second it began and the scoreboard then; null while none is. */
+  fightStart: FightStart | null
+  onFightStart: (start: FightStart | null) => void
   /** The day the match was played, as a time, to find the Shorts of its fights; null when not known. */
   matchDay: number | null
   /** The game on screen was deleted. */

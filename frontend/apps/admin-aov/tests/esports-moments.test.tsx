@@ -366,6 +366,41 @@ test("one press starts a fight at the second on screen, the next ends it and ope
   assert.equal(fightForm(), null)
 })
 
+test("the scoreboard a fight began from is read in the bar while it goes on, and the form counts its lives from it", async () => {
+  const kept = await tool({
+    content: withFights([fight("f1", 100, 130, "RED", { blueKills: 1, redKills: 3, blueScore: 4, redScore: 6 })]),
+    at: 4158.6,
+  })
+  await click(document.querySelector(".esp-fight-start"))
+  const bar = () => document.querySelector<HTMLElement>(".esp-fight-bar")!
+  assert.deepEqual(
+    [board("AZU lúc bắt đầu").value, board("CRI lúc bắt đầu").value],
+    ["4", "6"],
+    "the bar starts from the scoreboard the fight before ended with",
+  )
+  assert.match(bar().textContent!, /theo giao tranh 1 · sửa nếu khác/)
+  await type(board("AZU lúc bắt đầu"), "5")
+  await type(board("CRI lúc bắt đầu"), "7x")
+  assert.equal(board("CRI lúc bắt đầu").value, "7", "a box of the scoreboard keeps digits alone")
+  assert.doesNotMatch(bar().textContent!, /theo giao tranh/, "what was typed is no guess")
+  await act(async () => kept.play(4158.6 + 30))
+  await click(startsWith("Kết thúc"))
+  assert.deepEqual([board("AZU lúc bắt đầu").value, board("CRI lúc bắt đầu").value], ["5", "7"])
+  assert.doesNotMatch(fightForm()!.textContent!, /theo giao tranh/)
+  await type(board("AZU lúc kết thúc"), "6")
+  await type(board("CRI lúc kết thúc"), "10")
+  assert.match(fightForm()!.textContent!, /Giao tranh này: AZU 1 – 3 CRI mạng/)
+})
+
+test("a fight with no scoreboard to start from asks for it in the bar", async () => {
+  await tool({ content: withFights([fight("f1", 100, 130, "RED")]), at: 4158.6 })
+  await click(document.querySelector(".esp-fight-start"))
+  assert.deepEqual([board("AZU lúc bắt đầu").value, board("CRI lúc bắt đầu").value], ["", ""])
+  assert.match(document.querySelector(".esp-fight-bar")!.textContent!, /nhìn màn hình rồi gõ/)
+  await click(named("Hủy"))
+  assert.equal(document.querySelector('input[aria-label="AZU lúc bắt đầu"]'), null)
+})
+
 test("a fight ends only after it began", async () => {
   const kept = await tool({ at: 4158 })
   await click(document.querySelector(".esp-fight-start"))

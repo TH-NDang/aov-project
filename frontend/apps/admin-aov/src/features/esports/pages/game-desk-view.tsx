@@ -93,7 +93,7 @@ export function GameDeskView({
     // A form that comes back after a refusal comes back to this game, wherever the desk is by then.
     onForm: (form) => studio.onForm(form, entry.id),
     fightStart: studio.fightStarts[entry.id] ?? null,
-    onFightStart: (second) => studio.onFightStart(entry.id, second),
+    onFightStart: (start) => studio.onFightStart(entry.id, start),
     matchDay: dayOf(series.content.scheduledAt ?? entry.content.startedAt),
     onDeleted: () => studio.openPanel(null),
   }

@@ -107,6 +107,25 @@ export function scoreBefore(
   return score ? { score, after: index + 1 } : null
 }
 
+/** The scoreboard a new fight most likely starts from: as the fight before it left it, or 0–0 at the start. */
+export type ScoreBefore = ReturnType<typeof scoreBefore>
+
+/**
+ * The scoreboard when a fight began as typed, blue then red, read off the screen while the fight goes on so that
+ * nobody has to remember it once it is over. `guess` says where it was filled in from while nobody changed it.
+ */
+export type StartBoard = { board: [string, string]; guess: string | null }
+
+/** The teamfight going on: the video second it began and the scoreboard then. */
+export type FightStart = StartBoard & { second: number }
+
+/** The scoreboard a fight that begins now shows at first: the one it most likely starts from, or empty boxes. */
+export function startBoard(before: ScoreBefore): StartBoard {
+  if (!before) return { board: ["", ""], guess: null }
+  const { score, after } = before
+  return { board: [`${score.blue}`, `${score.red}`], guess: after === null ? "đầu ván" : `theo giao tranh ${after}` }
+}
+
 /** A scoreboard as typed: both teams' kills, nothing typed, or something that is not a count of both. */
 export function readScoreboard(blue: string, red: string): Scoreboard | "blank" | "bad" {
   const [b, r] = [blue.trim(), red.trim()]

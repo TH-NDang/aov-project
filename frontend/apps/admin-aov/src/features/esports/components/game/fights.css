@@ -3,6 +3,7 @@
   /* The bar that starts and ends a teamfight, under the objectives. */
   .esp-fight-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
@@ -65,6 +66,24 @@
   }
   .esp-fight-bar kbd {
     margin-left: 2px;
+  }
+  /* The scoreboard the fight began from, under its name: read off the screen while the fight goes on. */
+  .esp-fight-bar-board {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    min-width: 0;
+    padding-left: 18px;
+  }
+  .esp-fight-bar-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .esp-fight-bar-score input {
+    background: var(--card);
   }
 
   /* The small battlefield: dark in both themes, as the game's own map. */

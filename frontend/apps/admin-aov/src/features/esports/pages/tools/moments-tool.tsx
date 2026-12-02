@@ -116,17 +116,22 @@ function Pad({ desk, events }: { desk: GameDesk; events: TimelineEvent[] }) {
 
 /** The bar of the fight going on, or of the next one. */
 function Fighting({ desk, next, now }: { desk: GameDesk; next: number; now: number | null }) {
-  const { chapter, playhead, videoId, fightStart } = desk
+  const { chapter, playhead, videoId, fightStart, view } = desk
   const refusal = usePlayheadValue(playhead, () => (videoId ? momentRefusal(desk) : null))
   return (
     <FightBar
       number={next}
       clock={videoId ? now : null}
-      started={fightStart === null ? null : Math.floor(chapterClock(chapter, fightStart))}
+      started={fightStart === null ? null : Math.floor(chapterClock(chapter, fightStart.second))}
+      teams={{ BLUE: view.sides.BLUE.team, RED: view.sides.RED.team }}
+      board={fightStart}
       refusal={refusal}
       byHand={!videoId}
       keycaps={!desk.compact}
       onPress={() => pressFight(desk)}
+      onBoard={(board) => {
+        if (fightStart) desk.onFightStart({ ...fightStart, board, guess: null })
+      }}
       onCancel={() => desk.onFightStart(null)}
     />
   )
@@ -214,7 +219,7 @@ function FightEditor({ desk, events }: { desk: GameDesk; events: TimelineEvent[]
       number={at >= 0 ? at + 1 : fights.length + 1}
       video={video}
       knownDuration={view.durationSeconds}
-      start={{ from: form.from, to: form.to }}
+      start={{ from: form.from, to: form.to, board: form.board }}
       editing={form.editing}
       refused={form.refused}
       events={events}

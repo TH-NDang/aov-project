@@ -48,6 +48,19 @@ test("T starts a teamfight at the second on screen, and again ends it only once 
   assert.equal(said(), "Giao tranh bắt đầu lúc ▸5:00: cho video chạy qua mốc đó rồi bấm kết thúc.")
 })
 
+test("from a box of the starting scoreboard T and Space still reach the desk, and digits stay in it", async () => {
+  const { players } = await open("?edit=1&t=300")
+  await click(button("Diễn biến", document.querySelector(".esp-tools")!))
+  await press("t")
+  const box = await waitFor(() => document.querySelector<HTMLInputElement>(".esp-fight-bar-board input"))
+  box.focus()
+  assert.equal(await press("4", box), false, "a digit is typed")
+  assert.equal(await press("t", box), true)
+  assert.equal(said(), "Giao tranh bắt đầu lúc ▸5:00: cho video chạy qua mốc đó rồi bấm kết thúc.")
+  assert.equal(await press(" ", box), true)
+  assert.equal(players[0]!.plays, 1)
+})
+
 test("viewing, the keys of recording do nothing", async () => {
   const { saves } = await open("?t=300")
   assert.equal(await press("1"), false)
