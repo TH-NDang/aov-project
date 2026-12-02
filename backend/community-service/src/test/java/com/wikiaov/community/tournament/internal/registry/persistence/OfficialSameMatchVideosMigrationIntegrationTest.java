@@ -30,11 +30,11 @@ class OfficialSameMatchVideosMigrationIntegrationTest {
     /** A game of MATCH that records where it starts in its video. */
     private static final String MARKED = "326088d3-fccd-4c9f-9759-674704fca35e";
     /** A published game of MATCH. */
-    private static final String PUBLISHED = "cd7278f9-d140-490c-82f4-015aefb27379";
+    private static final String PUBLISHED = "dc15dc7b-6393-4647-a6c0-db9a35d44e59";
     private static final String MATCH_OLD = youtube("TFDl5E9O4sY");
     private static final String MATCH_NEW = youtube("x-sEjK5MkzM");
-    private static final String GAME_OLD = youtube("WdjQr1mJLvo");
-    private static final String GAME_NEW = youtube("iOXeKEg5yi8");
+    private static final String GAME_OLD = youtube("pbNNaQX4XL8");
+    private static final String GAME_NEW = youtube("Och-BwmbDhw");
     private static final PostgreSQLContainer DATABASE = PostgresTestConfiguration.create();
     private static String url;
 
