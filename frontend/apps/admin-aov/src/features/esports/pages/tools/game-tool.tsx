@@ -22,6 +22,7 @@ import { GameInfoForm } from "./game-info-form"
 import { GameTimesRows } from "./game-times-rows"
 import { useVideoOrigins } from "../../data/use-video-origins"
 import { GameVideoRow, type KeptVideo, type VideoScope } from "./game-video-row"
+import { PauseRows } from "./pause-rows"
 import { PublicCopy } from "./public-copy"
 import "./game-tool.css"
 
@@ -70,6 +71,9 @@ export function GameTool({
         </div>
         <div {...part("times")}>
           <GameTimesRows desk={desk} chapters={chapters} />
+        </div>
+        <div {...part("pauses")}>
+          <PauseRows desk={desk} chapters={chapters} />
         </div>
       </div>
       <div className="esp-gt-right">

@@ -153,13 +153,25 @@ export function HeroCombatAttributes({
     <div className="space-y-3">
       {summary.length > 0 ? (
         <div className="space-y-2">
-          <dl className="space-y-2.5" aria-label="Thuộc tính nổi bật theo vai trò">
+          {/* Two columns of label and value parted by thin rules, the rise per level under the value, as on the Wiki. */}
+          <dl className="grid gap-x-7 @min-[560px]/stats:grid-cols-2" aria-label="Thuộc tính nổi bật theo vai trò">
             {summary.map((r) => (
-              <div key={r.key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-                <StatIcon statKey={r.key} />
+              <div
+                key={r.key}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 border-b py-2 last:border-b-0 @min-[560px]/stats:nth-last-2:odd:border-b-0"
+              >
+                <span className="pt-0.5">
+                  <StatIcon statKey={r.key} />
+                </span>
                 <dt className="type-body text-muted-foreground">{r.label}</dt>
                 <dd className="type-body text-right tabular-nums">
-                  {r.value}
+                  <strong className="font-semibold">{r.value}</strong>
+                  {r.growth != null && (
+                    <span className="type-meta block">
+                      {r.growth > 0 ? "+" : ""}
+                      {r.growth} / cấp
+                    </span>
+                  )}
                   {!sameSource && <span className="type-meta block">{ATTRIBUTE_SOURCE_LABELS[r.kind]}</span>}
                 </dd>
               </div>

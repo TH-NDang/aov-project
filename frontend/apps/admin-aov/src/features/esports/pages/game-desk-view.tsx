@@ -93,6 +93,8 @@ export function GameDeskView({
     onForm: (form) => studio.onForm(form, entry.id),
     fightStart: studio.fightStarts[entry.id] ?? null,
     onFightStart: (start) => studio.onFightStart(entry.id, start),
+    pauseStart: studio.pauseStarts[entry.id] ?? null,
+    onPauseStart: (second) => studio.onPauseStart(entry.id, second),
     matchDay: dayOf(series.content.scheduledAt ?? entry.content.startedAt),
     onDeleted: () => studio.openPanel(null),
   }

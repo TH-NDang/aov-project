@@ -23,7 +23,7 @@ import { placeAt } from "../../model/playback-place"
 import type { GameChapter } from "../../model/series-vod"
 import { youtubeWatchUrl } from "../../model/vod"
 import type { GameDesk } from "../game-desk"
-import { ClockRow, PauseRows } from "./game-clock-rows"
+import { ClockRow } from "./game-clock-rows"
 import { Row } from "./game-tool-row"
 import "./game-tool.css"
 
@@ -73,8 +73,8 @@ function writeTime(desk: GameDesk, time: GameTime, second: number) {
 }
 
 /**
- * Where the game is in its video: its four edges, the clock on screen that places its 0:00 and finds its pauses, its
- * length where it has no place in a video, and the pauses. `chapters` are the games of the match on the same video.
+ * Where the game is in its video: its four edges, the clock on screen that places its 0:00 and finds its pauses, and its
+ * length where it has no place in a video. `chapters` are the games of the match on the same video.
  */
 export function GameTimesRows({ desk, chapters }: { desk: GameDesk; chapters: Placed }) {
   const { videoId, chapter, editable, view } = desk
@@ -108,7 +108,6 @@ export function GameTimesRows({ desk, chapters }: { desk: GameDesk; chapters: Pl
             }
           />
         ))}
-      <PauseRows desk={desk} />
     </>
   )
 }

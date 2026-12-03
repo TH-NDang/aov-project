@@ -85,6 +85,8 @@ function useStudio(props: MatchStudioProps) {
   const [forms, setForms] = useState<MomentForms>({})
   /** The teamfight going on in each game: the video second it began and the scoreboard then. */
   const [fightStarts, setFightStarts] = useState<Record<string, FightStart>>({})
+  /** The video second each game stopped at by the pause key, until it runs again. */
+  const [pauseStarts, setPauseStarts] = useState<Record<string, number>>({})
   /** A mark of the game on the desk is pressed on the timeline, so the video that follows it chooses no other game. */
   const [moving, setMoving] = useState(false)
   // The quick entry closes with the last number it could fill in.
@@ -207,6 +209,14 @@ function useStudio(props: MatchStudioProps) {
         const next = { ...current }
         if (start === null) delete next[id]
         else next[id] = start
+        return next
+      }),
+    pauseStarts,
+    onPauseStart: (id: string, second: number | null) =>
+      setPauseStarts((current) => {
+        const next = { ...current }
+        if (second === null) delete next[id]
+        else next[id] = second
         return next
       }),
     onTouch: tools.onTouch,

@@ -1,5 +1,4 @@
 import { useState, type KeyboardEvent } from "react"
-import type { GameContent } from "@aov/community-contracts"
 import { Check } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
@@ -8,8 +7,6 @@ import { usePlayheadValue } from "../../components/game/use-playhead"
 import { readClock, stillChange } from "../../model/clock-sync"
 import { atVideo } from "../../model/game-times"
 import { chapterClock } from "../../model/series-vod"
-import { withPlayback } from "../../model/timeline-io"
-import { gameToVideo, videoToGame } from "../../model/vod"
 import type { GameDesk } from "../game-desk"
 import { Row } from "./game-tool-row"
 
@@ -146,154 +143,6 @@ function Reading({
       </span>
       <span className="esp-gt-line">{pauseFirst ? [still, place] : [place, still]}</span>
       {refused && !pauseFirst && <span className="text-xs text-destructive">{refused}</span>}
-    </div>
-  )
-}
-
-type Pause = { atSeconds: number; durationSeconds: number }
-
-const pausesOf = (content: GameContent): Pause[] => content.timeline?.pauses ?? []
-const withPause = (content: GameContent, pause: Pause) =>
-  withPlayback(content, { pauses: [...pausesOf(content), pause] })
-function withoutPause(content: GameContent, pause: Pause) {
-  const pauses = pausesOf(content)
-  const at = pauses.findIndex(
-    (other) => other.atSeconds === pause.atSeconds && other.durationSeconds === pause.durationSeconds,
-  )
-  return at < 0 ? content : withPlayback(content, { pauses: pauses.filter((_, index) => index !== at) })
-}
-
-/** Where the game stood still while the broadcast ran: at a second of its clock, for so long of the video. */
-export function PauseRows({ desk }: { desk: GameDesk }) {
-  const { entry, chapter, editable } = desk
-  const pauses = pausesOf(entry.content)
-  if (!pauses.length && !editable) return null
-  // Each change is made to the game as it is when it is written, so two within one save do not undo each other.
-  const write = (text: string, pause: Pause, added: boolean) =>
-    desk.record({
-      text,
-      apply: (content) => (added ? withPause : withoutPause)(content, pause),
-      revert: (content) => (added ? withoutPause : withPause)(content, pause),
-    })
-  return (
-    <div role="group" aria-label="Tạm dừng">
-      {pauses.length ? (
-        pauses.map((pause, index) => (
-          <Row
-            key={`${pause.atSeconds}-${index}`}
-            label={index ? "" : "Tạm dừng"}
-            value={
-              <>
-                {chapter.live ? (
-                  <button
-                    type="button"
-                    className="esp-gt-time"
-                    aria-label={`Tới chỗ tạm dừng lúc ${formatClock(pause.atSeconds)}`}
-                    onClick={() => desk.seekGame(pause.atSeconds)}
-                  >
-                    {formatClock(pause.atSeconds)}
-                  </button>
-                ) : (
-                  formatClock(pause.atSeconds)
-                )}
-                <span>dừng {formatClock(pause.durationSeconds)}</span>
-              </>
-            }
-            acts={
-              editable && (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  aria-label="Xóa đoạn tạm dừng"
-                  onClick={() => void write(`Đã xóa đoạn tạm dừng lúc ${formatClock(pause.atSeconds)}`, pause, false)}
-                >
-                  Xóa
-                </Button>
-              )
-            }
-          />
-        ))
-      ) : (
-        <Row label="Tạm dừng" value={<span className="esp-gt-none">Không có</span>} />
-      )}
-      {editable && chapter.live && (
-        <PauseForm
-          desk={desk}
-          onAdd={(pause) =>
-            write(
-              `Đã ghi tạm dừng lúc ${formatClock(pause.atSeconds)}, dừng ${formatClock(pause.durationSeconds)}`,
-              pause,
-              true,
-            )
-          }
-        />
-      )}
-    </div>
-  )
-}
-
-/**
- * A pause taken from the video: where the game stopped and where it ran again. The first take fills the stop, the
- * second the restart and adds the pause at once; typed positions are added with a button that comes with them.
- */
-function PauseForm({ desk, onAdd }: { desk: GameDesk; onAdd: (pause: Pause) => Promise<boolean> }) {
-  const { chapter } = desk
-  const now = () => desk.markNow() ?? gameToVideo(chapter.sync, 0) ?? 0
-  const outside = (second: number) => second < chapter.start || (chapter.ended && second > chapter.end)
-  // Both fields stay empty until a position is taken or typed: one filled when the tool opened would be stale by the
-  // time the pause ends. The field the take button fills shows, faint, the position it would take.
-  const [from, setFrom] = useState("")
-  const [to, setTo] = useState("")
-  const shown = usePlayheadValue(desk.playhead, (second) => (outside(second) ? "" : formatClock(Math.floor(second))))
-  const begin = parseClock(from)
-  const end = parseClock(to)
-  const badBegin = !!from.trim() && (begin === null || outside(begin))
-  const badEnd = (value: number | null) => value === null || (begin !== null && value <= begin)
-  const ready = begin !== null && end !== null && !badBegin && !badEnd(end)
-  const add = async (until: number | null = end) => {
-    if (begin === null || until === null) return
-    const atSeconds = Math.round(videoToGame(chapter.sync, begin) ?? 0)
-    if (!(await onAdd({ atSeconds, durationSeconds: until - begin }))) return
-    setFrom("")
-    setTo("")
-  }
-  const taking = from.trim() ? "to" : "from"
-  const take = () => {
-    const second = now()
-    if (taking === "from") return setFrom(formatClock(second))
-    setTo(formatClock(second))
-    if (!badBegin && !badEnd(second)) void add(second)
-  }
-  const field = (value: string, set: (value: string) => void, label: string, bad: boolean, hint: boolean) => (
-    <Input
-      value={value}
-      onChange={(event) => set(event.target.value)}
-      className="esp-num h-8 w-20 px-1 text-center"
-      inputMode="numeric"
-      placeholder={hint ? shown : undefined}
-      aria-label={label}
-      aria-invalid={bad}
-    />
-  )
-  return (
-    <div className="esp-gt-row">
-      <div className="esp-gt-line col-span-full py-1">
-        <span>Từ</span>
-        {field(from, setFrom, "Mốc video bắt đầu tạm dừng", badBegin, taking === "from")}
-        <span>đến</span>
-        {field(to, setTo, "Mốc video tiếp tục ván", !!to.trim() && badEnd(end), taking === "to")}
-        {/* The position goes where one is still missing; the second one adds the pause. */}
-        <Button type="button" size="xs" variant="secondary" onClick={take}>
-          {taking === "to" ? "Lấy lúc chạy lại" : "Lấy lúc dừng"}
-        </Button>
-        {/* Typed positions are added here; taken ones were added by the second take. */}
-        {!!to.trim() && (
-          <Button type="button" size="xs" variant="secondary" disabled={!ready} onClick={() => void add()}>
-            Thêm
-          </Button>
-        )}
-      </div>
     </div>
   )
 }

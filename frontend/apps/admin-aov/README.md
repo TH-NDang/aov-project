@@ -895,9 +895,11 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
   chứa cả ngày đấu được cắt theo trận; nút "Trận này" đổi sang "Cả video". Nút khoảng ("14 phút") đổi giữa giai đoạn của
   ván và cả video, − và + đổi từng nấc.
 - **Đường thời gian** có làn của đội bên xanh và bên đỏ của ván đang chọn, trục giữa mang bốn mốc của ván (bắt đầu cấm
-  chọn, chốt đội hình, vào trận, kết thúc) và các đoạn tạm dừng. Mốc trên làn là mục tiêu, hạ gục và trang bị cấp 3, xếp
-  nhiều hàng khi chật. Bấm để tua, bấm đúp vào làn để ghi cho đội đó, kéo mốc để đổi giây (video chạy theo,
-  Esc trả lại), Ctrl và lăn chuột để phóng. Khoảng xem tự theo giai đoạn của ván cho tới khi người ghi phóng tay.
+  chọn, chốt đội hình, vào trận, kết thúc) và hai mép của mỗi đoạn tạm dừng. Đoạn tạm dừng phủ vàng gạch chéo lên hai
+  làn, trên trục ghi thời lượng; đoạn đang ghi bằng phím P lớn dần theo video. Mốc trên làn là mục tiêu, hạ gục và trang
+  bị cấp 3, xếp nhiều hàng khi chật. Bấm để tua, bấm đúp vào làn để ghi cho đội đó, kéo mốc hoặc mép tạm dừng để đổi
+  giây (video chạy theo, Esc trả lại), Ctrl và lăn chuột để phóng. Khoảng xem tự theo giai đoạn của ván cho tới khi
+  người ghi phóng tay.
 - **Khung ghi** mở phần hợp với điều video đang chiếu (cấm chọn và chờ vào trận mở Đội hình, đang đấu mở Diễn biến) cho
   tới khi người ghi chọn một phần; chấm vàng là phần còn thiếu. Dấu trên số ván: tam giác là đã sửa sau khi xuất bản hoặc mốc chồng ván khác, máy ảnh
   gạch là chưa đặt mốc, vòng là đang ghi, chấm đặc là đủ dữ liệu chờ xuất bản. `+N` là ván tỷ số nói có mà chưa ghi.
@@ -914,9 +916,14 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
     video cho cả đội và chép từ ván trước.
   - Diễn biến: sáu phím Trụ, Rồng, Tà thần của hai bên ghi ngay ở giây đang xem; "Diễn biến khác" mở biểu mẫu hạ gục, mục
     tiêu, trang bị, khoảnh khắc. Danh sách chạy theo video; bấm một dòng để tới, dời 1 giây, sửa, xóa, chép liên kết. Trang
-    bị cấp 1–2 nằm sau "Lọc".
+    bị cấp 1–2 nằm sau "Lọc". Dưới nút giao tranh là "Tạm dừng" (phím P): bấm lúc đồng hồ game đứng, bấm lại lúc game
+    chạy tiếp là ghi đoạn tạm dừng; giữa hai lần bấm có dòng vàng "Đang dừng ở …" với Hủy và Chạy lại. "N lần dừng" mở
+    danh sách ở tab Ván đấu.
   - Ván đấu: đội thắng, MVP, bốn mốc (lấy giây đang xem hoặc gõ), đồng hồ game, tạm dừng, video của ván hoặc của cả trận,
-    phiên bản game, bản công khai, xóa ván.
+    phiên bản game, bản công khai, xóa ván. Mỗi đoạn tạm dừng một dòng: đồng hồ game lúc dừng (bấm để tới), thời lượng,
+    hai giây video, Sửa và Xóa; "Thêm" mở biểu mẫu hai giây video (gõ hoặc Lấy). Đoạn trùng đoạn khác, nằm ngoài ván hay
+    làm ván lấn sang ván sau thì bị từ chối kèm lý do. Diễn biến giữ đồng hồ game, nên thêm, sửa hay xóa một đoạn tạm
+    dừng thì mọi thứ sau nó dời theo trên video, như khi dời lúc vào trận.
 - **Dòng trạng thái** nói việc vừa lưu kèm Hoàn tác (tới 20 thay đổi của ván, Ctrl Z) và lý do một việc chưa làm được.
   Từ 900px nó nằm trên đầu màn, cạnh "Xem | Ghi" và Xuất bản (hẹp thì Hoàn tác chỉ còn biểu tượng); màn hẹp hơn giữ nó
   ở đầu khung ghi. Lỗi lưu kèm "Tải bản mới" vẫn ở chân khung.

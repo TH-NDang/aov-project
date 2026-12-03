@@ -216,6 +216,7 @@ export function StudioWatch({
             ? { gameId: focused.gameId, canCreate: focused.live, onCreate: createAt, onRetime: retime }
             : undefined
         }
+        openPause={editable && gameId ? (studio.pauseStarts[gameId] ?? null) : null}
         onSeek={(second) => {
           studio.onActive(null)
           seek(second)

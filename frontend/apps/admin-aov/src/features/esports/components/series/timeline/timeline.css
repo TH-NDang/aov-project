@@ -317,14 +317,47 @@
   .esp-part[data-part="play"] {
     background: color-mix(in oklch, var(--foreground) 24%, transparent);
   }
-  .esp-part[data-part="pause"] {
-    background: color-mix(in oklch, var(--background) 70%, transparent);
-  }
   .esp-part[data-part="guess"] {
     border: 1px dashed color-mix(in oklch, var(--foreground) 30%, transparent);
   }
   .esp-part[data-part="clash"] {
     background: repeating-linear-gradient(135deg, var(--aov-warning) 0 3px, transparent 3px 6px);
+  }
+  /* A pause of the game: a shade over the lanes in the warning colour, with its length on the spine. */
+  .esp-pause-zone {
+    position: absolute;
+    z-index: 1;
+    container-type: inline-size;
+    border-inline: 1px solid color-mix(in oklch, var(--aov-warning) 70%, transparent);
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--aov-warning) 24%, transparent) 0 4px,
+      color-mix(in oklch, var(--aov-warning) 8%, transparent) 4px 8px
+    );
+    pointer-events: none;
+  }
+  /* The one the key began: it grows with the video until the game runs again. */
+  .esp-pause-zone[data-open] {
+    border-right-style: dashed;
+  }
+  .esp-pause-zone-label {
+    position: absolute;
+    left: 50%;
+    padding-inline: 4px;
+    border-radius: var(--aov-radius-control);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--background);
+    background: var(--aov-warning);
+    transform: translateX(-50%);
+  }
+  @container (max-width: 39.98px) {
+    .esp-pause-zone-label {
+      display: none;
+    }
   }
   .esp-handle {
     position: absolute;
@@ -484,8 +517,8 @@
     .esp-part:is([data-part="wait"], [data-part="play"]) {
       background: CanvasText;
     }
-    .esp-part[data-part="pause"] {
-      background: Canvas;
+    .esp-pause-zone {
+      border: 1px dashed CanvasText;
     }
     .esp-strip-bar,
     .esp-strip-game {

@@ -31,6 +31,7 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ["1", "2", "3"], text: "Trụ, Rồng, Tà thần của bên xanh", recording: true },
   { keys: ["7", "8", "9"], text: "Trụ, Rồng, Tà thần của bên đỏ", recording: true },
   { keys: ["T"], text: "Bắt đầu, kết thúc giao tranh", recording: true },
+  { keys: ["P"], text: "Game tạm dừng, game chạy lại", recording: true },
   { keys: ["E"], text: "Mục tiêu khác, ghi bằng biểu mẫu", recording: true },
   { keys: ["I"], text: "Lấy thông tin từ khung video", recording: true },
   { keys: ["Alt", "←", "→"], text: "Dời mốc đang chọn 1 giây (giữ Shift: 5 giây)", recording: true },

@@ -117,11 +117,21 @@ export function AdminReferenceProvider({
     </ReferenceContext.Provider>
   )
 }
-export function AdminEntityText({ text }: { text: string }) {
+/** `marks` shows the `<mark>` tags the page put in the text, such as the words a variant of a skill changes. */
+export function AdminEntityText({ text, marks = false }: { text: string; marks?: boolean }) {
   const value = useContext(ReferenceContext)
   if (!value)
-    return <EntityRichText text={text} locale="vi-VN" autoRecognize={false} context="admin" firstOccurrenceOnly />
-  return <ResolvedAdminEntityText text={text} value={value} />
+    return (
+      <EntityRichText
+        text={text}
+        locale="vi-VN"
+        autoRecognize={false}
+        context="admin"
+        firstOccurrenceOnly
+        marks={marks}
+      />
+    )
+  return <ResolvedAdminEntityText text={text} value={value} marks={marks} />
 }
 
 type TermHintProps = { termId: string; locale?: string; children: ReactElement }
@@ -163,7 +173,15 @@ function CatalogTermHint({ termId, locale = "vi-VN", children }: TermHintProps) 
   )
 }
 
-function ResolvedAdminEntityText({ text, value }: { text: string; value: ReferenceContextValue }) {
+function ResolvedAdminEntityText({
+  text,
+  value,
+  marks,
+}: {
+  text: string
+  value: ReferenceContextValue
+  marks: boolean
+}) {
   const skills = useSkillReferences(text, value.locale, value.rulesetId)
   const community = useCommunityReferences(text, value.locale)
   const index = useMemo(() => {
@@ -180,6 +198,7 @@ function ResolvedAdminEntityText({ text, value }: { text: string; value: Referen
       autoRecognize={value.autoRecognize}
       context="admin"
       firstOccurrenceOnly
+      marks={marks}
       resolveIcon={value.resolveIcon}
     />
   )

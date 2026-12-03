@@ -1,5 +1,6 @@
 import type { DraftTurn, GameContent, Side } from "@aov/community-contracts"
 import type { MarkPart } from "./observation-marks"
+import { pauseSpans } from "./pauses"
 import { chapterVideo, knownEnd, recordedUntil, type GameChapter } from "./series-vod"
 import type { TimelineEvent } from "./timeline"
 import { gameToVideo, youtubeLinkTime, youtubeVideoId, type VodSync } from "./vod"
@@ -73,8 +74,9 @@ export function spanLabel(span: number, duration: number) {
 
 /**
  * A marker of one game that an editor may drag along the video axis: a recorded moment, an edge of the ban/pick phase
- * (its start, the line-up lock, the game start that ends it), the end of the game or the moment the broadcast showed a
- * part of a team's loadouts. The turns of the draft have an order and no place on the video.
+ * (its start, the line-up lock, the game start that ends it), the end of the game, the moment the broadcast showed a
+ * part of a team's loadouts, or an edge of a pause, which is named by the second of the game clock it holds at. The
+ * turns of the draft have an order and no place on the video.
  */
 export type RetimeTarget =
   | { kind: "event"; gameId: string; id: string }
@@ -83,6 +85,7 @@ export type RetimeTarget =
   | { kind: "gameStart"; gameId: string }
   | { kind: "gameEnd"; gameId: string }
   | { kind: "mark"; gameId: string; side: Side; part: MarkPart; at: number }
+  | { kind: "pauseStart" | "pauseEnd"; gameId: string; at: number }
 
 /** Where the games around a chapter sit, so a dragged edge never enters another game. */
 export type Neighbours = { previousEnd?: number | null; nextFrom?: number | null }
@@ -128,6 +131,7 @@ export function retimeRange(
     const last = chapterVideo(chapter, mark.max)
     return range(chapterVideo(chapter, mark.min), chapter.ended ? last : Math.min(before, last))
   }
+  if (target.kind === "pauseStart" || target.kind === "pauseEnd") return pauseRange(chapter, target, before)
   if (target.kind === "gameEnd") {
     if (!chapter.live || !chapter.ended) return null
     const first = Math.max(chapter.start + 1, chapterVideo(chapter, recordedUntil(chapter)))
@@ -149,4 +153,24 @@ export function retimeRange(
   if (target.kind === "draftStart")
     return range(Math.min(after, draft.start), Math.min(before, draft.locked ?? before, open))
   return draft.locked == null ? null : range(draft.start, open)
+}
+
+/**
+ * Where an edge of a pause may go. The moments keep their game clock, so a longer pause, by either edge, moves the rest
+ * of the game later in the video: an ended game may not grow into the next one. Its start stays clear of the pause
+ * before it, and a game already reaching into the next one may only shorten its pauses.
+ */
+function pauseRange(chapter: GameChapter, target: { kind: "pauseStart" | "pauseEnd"; at: number }, before: number) {
+  const spans = pauseSpans(chapter)
+  const index = spans.findIndex((span) => span.pause.atSeconds === target.at)
+  const span = spans[index]
+  if (!span) return null
+  const room = chapter.ended ? Math.max(0, before - chapter.end) : Infinity
+  if (target.kind === "pauseStart") {
+    const previous = spans[index - 1]
+    const min = Math.max(chapter.start, previous ? previous.to + 1 : chapter.start, span.from - room)
+    return min <= span.to - 1 ? { min, max: span.to - 1 } : null
+  }
+  const max = Math.max(span.to, Math.min(before, span.to + room))
+  return max >= span.from + 1 ? { min: span.from + 1, max } : null
 }

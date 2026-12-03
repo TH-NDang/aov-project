@@ -1,5 +1,5 @@
 import { skillSlot } from "@aov/ui/lib/skill-rank-values"
-import { groupSkillKit, slotVariantKind, type SkillVariantKind } from "@aov/ui/lib/skill-kit"
+import { SKILL_VARIANT_KIND_NAMES, groupSkillKit, slotVariantKind, type SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import type { Skill } from "@/lib/hero-types"
 import { pickTranslation } from "@aov/ui/lib/translation-fallback"
 
@@ -40,9 +40,9 @@ export function skillLabel(skill: Skill) {
 }
 
 export const variantKindLabels: Record<SkillVariantKind, string> = {
-  FORM: "Dạng",
-  ENHANCED: "Cường hóa",
-  RECAST: "Tái kích hoạt",
+  FORM: SKILL_VARIANT_KIND_NAMES.FORM.vi,
+  ENHANCED: SKILL_VARIANT_KIND_NAMES.ENHANCED.vi,
+  RECAST: SKILL_VARIANT_KIND_NAMES.RECAST.vi,
 }
 
 /** The variants of a skill's slot, the skill among them, or just the skill when its slot has no other variant. */

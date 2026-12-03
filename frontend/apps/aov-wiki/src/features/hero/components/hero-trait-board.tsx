@@ -1,11 +1,11 @@
-import { HERO_TRAIT_GROUPS, heroTraitInfo } from "@aov/ui/lib/hero-traits"
+import { HERO_TRAIT_GROUPS, heroTraitInfo, traitSkillNotes } from "@aov/ui/lib/hero-traits"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { SkillIcon } from "../../../components/hero-skill-icon"
 import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
-import { traitSkillNotes } from "../model/hero-trait-skills"
 import { traitGroups, type HeroTrait } from "../model/hero-trait-list"
 import { skillLabel } from "./skill-slot-label"
-import { TRAIT_GROUP_ICONS, TraitHeroes } from "./hero-trait-heroes"
+import { heroTraitGroupIcons } from "@aov/ui/components/hero-trait-icons"
+import { TraitHeroes } from "./hero-trait-heroes"
 import "./hero-trait-board.css"
 
 interface BoardProps {
@@ -71,7 +71,7 @@ export function HeroTraitBoard({ hero, traits, onOpenSkill }: BoardProps) {
     <div className="wiki-trait-board">
       {traitGroups(traits).map(({ group, traits: rows }) => {
         const label = HERO_TRAIT_GROUPS.find((entry) => entry.key === group)!
-        const Icon = TRAIT_GROUP_ICONS[group]
+        const Icon = heroTraitGroupIcons[group]
         return (
           <section key={group} className="wiki-trait-group" data-trait-group={group}>
             <h3 className="wiki-trait-group-head">

@@ -40,12 +40,19 @@ export type Drag = { key: string; target: RetimeTarget; from: number; second: nu
 /** A mark moved with the keys and not written yet: `from` is where it is stored. */
 type Nudge = Drag
 
-export const keyOf = (target: RetimeTarget) =>
-  target.kind === "event"
-    ? `event:${target.gameId}|${target.id}`
-    : target.kind === "mark"
-      ? `mark:${target.gameId}|${target.side}|${target.part}|${target.at}`
-      : `${target.kind}:${target.gameId}`
+export const keyOf = (target: RetimeTarget) => {
+  switch (target.kind) {
+    case "event":
+      return `event:${target.gameId}|${target.id}`
+    case "mark":
+      return `mark:${target.gameId}|${target.side}|${target.part}|${target.at}`
+    case "pauseStart":
+    case "pauseEnd":
+      return `${target.kind}:${target.gameId}|${target.at}`
+    default:
+      return `${target.kind}:${target.gameId}`
+  }
+}
 
 const within = (second: number, range: Span) => Math.min(range.max, Math.max(range.min, Math.round(second)))
 

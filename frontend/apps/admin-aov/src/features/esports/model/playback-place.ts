@@ -7,11 +7,13 @@ export type Place =
   | { kind: "draft" | "wait" | "play" | "pause"; chapter: GameChapter; clock: number }
   | { kind: "between"; chapter: null; previous: GameChapter | null; next: GameChapter | null }
 
-const PHASE_WORDS = { draft: "cấm chọn", wait: "chờ vào trận", pause: "tạm dừng" } as const
+const PHASE_WORDS = { draft: "cấm chọn", wait: "chờ vào trận" } as const
 
-/** A place inside a game in words: the phase it is in, or its clock while it is played. */
-export const phaseWords = (place: Exclude<Place, { kind: "between" }>) =>
-  place.kind === "play" ? formatClock(place.clock) : PHASE_WORDS[place.kind]
+/** A place inside a game in words: the phase it is in, or its clock while it is played or stands still. */
+export function phaseWords(place: Exclude<Place, { kind: "between" }>) {
+  if (place.kind === "play") return formatClock(place.clock)
+  return place.kind === "pause" ? `tạm dừng ở ${formatClock(place.clock)}` : PHASE_WORDS[place.kind]
+}
 
 /** Whether a pause of the broadcast holds the game clock at a video second. */
 function paused(chapter: GameChapter, second: number) {

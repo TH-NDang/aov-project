@@ -168,31 +168,76 @@ test("a clock that agrees with the record says so and offers nothing", async () 
   assert.equal(group("Đồng hồ game").querySelectorAll("button").length, 0)
 })
 
-test("pauses are entered as positions of the video and can be removed", async () => {
+const pauseForm = (label: string) => document.querySelector<HTMLFormElement>(`form[aria-label="${label}"]`)
+
+test("a pause is added between two seconds of the video, and its removal can be undone", async () => {
   const kept = await tool({ at: 4018 })
-  assert.equal(field("Mốc video bắt đầu tạm dừng").placeholder, "1:06:58", "the start shows what Lấy would take")
-  await click(within("Tạm dừng", "Lấy lúc dừng"))
-  assert.equal(field("Mốc video bắt đầu tạm dừng").value, "1:06:58")
-  await type(field("Mốc video tiếp tục ván"), "1:08:28")
-  await click(button("Thêm"))
+  await click(within("Tạm dừng", "Thêm"))
+  await click(button("Lấy ▸1:06:58 làm lúc game dừng"))
+  assert.equal(field("Lúc game dừng").value, "1:06:58")
+  await type(field("Lúc game chạy lại"), "1:08:28")
+  await click(button("Thêm", pauseForm("Thêm đoạn tạm dừng")!))
   assert.deepEqual(kept.content().timeline?.pauses, [{ atSeconds: 300, durationSeconds: 90 }])
   assert.equal(kept.changes.at(-1)?.text, "Đã ghi tạm dừng lúc 5:00, dừng 1:30")
-  await click(button("Xóa đoạn tạm dừng"))
+  assert.equal(pauseForm("Thêm đoạn tạm dừng"), null, "the form closes once the pause is written")
+  assert.match(group("Tạm dừng").textContent ?? "", /1 lần, tổng 1:30/)
+  await click(button("Xóa đoạn tạm dừng lúc 5:00"))
   assert.deepEqual(kept.content().timeline?.pauses, [])
   await act(async () => kept.undo())
   assert.equal(kept.content().timeline?.pauses.length, 1)
 })
 
-test("a position outside the game is not offered as the start of a pause", async () => {
+test("a stored pause is corrected in its own form, and the undo puts it back", async () => {
+  const pauses = [{ atSeconds: 300, durationSeconds: 90 }]
+  const kept = await tool({ content: recordedGame({ timeline: { events: [], pauses } }) })
+  await click(button("Sửa đoạn tạm dừng lúc 5:00"))
+  assert.equal(field("Lúc game dừng").value, "1:06:58")
+  assert.equal(field("Lúc game chạy lại").value, "1:08:28")
+  assert.equal(button("Lưu", pauseForm("Sửa đoạn tạm dừng lúc 5:00")!)!.disabled, true, "nothing changed yet")
+  await type(field("Lúc game chạy lại"), "1:09:00")
+  await click(button("Lưu", pauseForm("Sửa đoạn tạm dừng lúc 5:00")!))
+  assert.deepEqual(kept.content().timeline?.pauses, [{ atSeconds: 300, durationSeconds: 122 }])
+  assert.equal(kept.changes.at(-1)?.text, "Đã sửa tạm dừng: 5:00, dừng 1:30 → 5:00, dừng 2:02")
+  await act(async () => kept.undo())
+  assert.deepEqual(kept.content().timeline?.pauses, pauses)
+})
+
+test("a pause after the end of the game is refused in words", async () => {
   await tool({ at: 4800 })
-  assert.equal(field("Mốc video bắt đầu tạm dừng").value, "")
+  await click(within("Tạm dừng", "Thêm"))
+  await click(button("Lấy ▸1:20:00 làm lúc game dừng"))
+  await type(field("Lúc game chạy lại"), "1:21:00")
+  assert.match(document.querySelector('[role="alert"]')?.textContent ?? "", /Ván đã kết thúc ở ▸1:15:20/)
+  assert.equal(button("Thêm", pauseForm("Thêm đoạn tạm dừng")!)!.disabled, true)
 })
 
 test("a pause that ends before it begins cannot be added", async () => {
   await tool({ at: 4018 })
-  await type(field("Mốc video bắt đầu tạm dừng"), "1:06:58")
-  await type(field("Mốc video tiếp tục ván"), "1:00:00")
-  assert.equal(button("Thêm")!.disabled, true)
+  await click(within("Tạm dừng", "Thêm"))
+  await type(field("Lúc game dừng"), "1:06:58")
+  await type(field("Lúc game chạy lại"), "1:00:00")
+  assert.match(document.querySelector('[role="alert"]')?.textContent ?? "", /Lúc chạy lại phải sau lúc dừng/)
+  assert.equal(button("Thêm", pauseForm("Thêm đoạn tạm dừng")!)!.disabled, true)
+})
+
+test("a pause that would push the game into the next one is refused", async () => {
+  const third = view("g3", { ...emptyGame(), number: 3, sourceTimestampSeconds: 4580, durationSeconds: 600 })
+  await tool({ at: 4018, others: [third] })
+  await click(within("Tạm dừng", "Thêm"))
+  await type(field("Lúc game dừng"), "1:06:58")
+  await type(field("Lúc game chạy lại"), "1:08:28")
+  await waitFor(() => document.querySelector('[role="alert"]')?.textContent?.includes("lấn sang ván sau"))
+  assert.equal(button("Thêm", pauseForm("Thêm đoạn tạm dừng")!)!.disabled, true)
+})
+
+test("a game with no 0:00 in the video lists its pauses by clock and takes no new one", async () => {
+  const pauses = [{ atSeconds: 300, durationSeconds: 90 }]
+  await tool({ content: recordedGame({ sourceTimestampSeconds: undefined, timeline: { events: [], pauses } }) })
+  const text = group("Tạm dừng").textContent ?? ""
+  assert.match(text, /Lần 1/)
+  assert.match(text, /5:00/)
+  assert.equal(within("Tạm dừng", "Thêm"), undefined)
+  assert.equal(button("Sửa đoạn tạm dừng lúc 5:00"), undefined, "it has no video to be moved in")
 })
 
 test("without a place in a video the length is typed, and the marks are not asked for", async () => {
@@ -290,16 +335,20 @@ test("the clock shown by the game is typed over a faint clock that goes on with 
   assert.equal(group("Đồng hồ game").querySelectorAll("button").length, 0, "nothing to do until a clock is typed")
 })
 
-test("a pause is taken where the game stops and added where it runs again", async () => {
-  const kept = await tool({ at: 4018 })
-  await act(async () => kept.play(4100))
-  await click(within("Tạm dừng", "Lấy lúc dừng"))
-  assert.equal(field("Mốc video bắt đầu tạm dừng").value, "1:08:20")
-  await act(async () => kept.play(4190))
-  await click(within("Tạm dừng", "Lấy lúc chạy lại"))
+test("a pause begun by its key is ended from the rows", async () => {
+  const kept = await tool({ at: 4190, pauseStart: 4100 })
+  assert.match(group("Tạm dừng").textContent ?? "", /Đang dừng từ ▸1:08:20/)
+  await click(within("Tạm dừng", "Chạy lại"))
   assert.deepEqual(kept.content().timeline?.pauses, [{ atSeconds: 382, durationSeconds: 90 }])
   assert.equal(kept.changes.at(-1)?.text, "Đã ghi tạm dừng lúc 6:22, dừng 1:30")
-  assert.equal(field("Mốc video bắt đầu tạm dừng").value, "", "the form is ready for the next pause")
+  assert.doesNotMatch(group("Tạm dừng").textContent ?? "", /Đang dừng/, "the pause is closed")
+})
+
+test("a pause begun by its key can be dropped without writing anything", async () => {
+  const kept = await tool({ at: 4190, pauseStart: 4100 })
+  await click(within("Tạm dừng", "Hủy"))
+  assert.doesNotMatch(group("Tạm dừng").textContent ?? "", /Đang dừng/)
+  assert.equal(kept.changes.length, 0)
 })
 
 test("two pauses removed one after the other within one save both stay removed", async () => {
@@ -309,7 +358,7 @@ test("two pauses removed one after the other within one save both stay removed",
   ]
   const kept = await tool({ content: recordedGame({ timeline: { events: [], pauses } }) })
   const answer = kept.hold()
-  const removals = [...document.querySelectorAll<HTMLButtonElement>('button[aria-label="Xóa đoạn tạm dừng"]')]
+  const removals = [...document.querySelectorAll<HTMLButtonElement>('button[aria-label^="Xóa đoạn tạm dừng"]')]
   await click(removals[0])
   await click(removals[1])
   answer()

@@ -8,7 +8,7 @@ import type { Skill } from "@/lib/hero-types"
 import { heroReviewItems, sourceHttpUrl, sourceReviewNotes } from "../../model/import/hero-source-review"
 import { hasRankFormula, skillSourceTable } from "@aov/ui/lib/skill-rank-values"
 import { SkillTagsEditor, SkillTableEditor } from "../skills/skill-source-editor"
-import { SkillRankSummaryHeading } from "../skills/skill-rank-summary-heading"
+import { SkillLevelTable } from "../skills/skill-level-table"
 import {
   COOLDOWN_COLOR,
   ENERGY_COLOR,
@@ -92,8 +92,11 @@ export function SkillSourceDetails({
   children,
   costStyles,
   onCostStyle,
+  base,
 }: {
   skill: Skill
+  /** The skill this one varies; its table then marks the numbers that differ. */
+  base?: Skill
   collapseSources?: boolean
   locale?: string
   onChange?: (effects: Skill["effects"]) => void
@@ -119,7 +122,7 @@ export function SkillSourceDetails({
   }
   if (!onChange && !source && !children) return null
   const { cooldownText, energyText } = skillCosts(skill)
-  const { columns, rows } = skillSourceTable(skill)
+  const { rows } = skillSourceTable(skill)
   const notes = sourceReviewNotes(source?.reviewFlags ?? source?.review_flags)
   const sourceImageUrl = sourceHttpUrl(source?.sourceImageUrl)
   const tags = strings(source?.tags)
@@ -149,7 +152,7 @@ export function SkillSourceDetails({
     </>
   )
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 empty:hidden">
       {showBadges && !onChange && (cooldownText || energyText || tags.length > 0) && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <SkillSourceBadges skill={skill} />
@@ -226,65 +229,7 @@ export function SkillSourceDetails({
           onChange={(levelTable) => updateSource({ levelTable })}
         />
       ) : (
-        rows.length > 0 && (
-          <div
-            className="max-w-full overflow-x-auto rounded-lg border"
-            tabIndex={0}
-            aria-label={`Thông số theo cấp kỹ năng ${skill.skillKey}`}
-          >
-            <table className="w-full border-collapse text-left text-xs tabular-nums">
-              <caption className="sr-only">Thông số theo cấp chiêu</caption>
-              <thead>
-                <tr className="border-b bg-muted/40">
-                  <th scope="col" className="sticky left-0 z-10 min-w-28 bg-muted px-3 py-2.5 font-medium">
-                    Thông số
-                  </th>
-                  {columns.map((column, index) => (
-                    <th scope="col" key={index} className="min-w-12 px-2 py-2.5 text-center font-medium">
-                      {column}
-                    </th>
-                  ))}
-                  {columns.length > 1 && (
-                    <th scope="col" className="min-w-36 border-l px-3 py-2.5 font-medium">
-                      <SkillRankSummaryHeading locale={locale} />
-                    </th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, index) => (
-                  <tr key={index} className="border-b last:border-0">
-                    <th scope="row" className="sticky left-0 bg-card px-3 py-2.5 font-medium">
-                      <span className="flex items-center gap-2">
-                        {row.label}
-                        {row.reviewRequired && (
-                          <span title="Nhãn và giá trị cần đối chiếu nguồn">
-                            <AlertTriangle className="size-3 shrink-0 text-(--aov-warning)" />
-                            <span className="sr-only">Cần đối chiếu</span>
-                          </span>
-                        )}
-                      </span>
-                    </th>
-                    {row.values.map((value, cell) => (
-                      <td
-                        key={cell}
-                        colSpan={row.values.length === 1 ? Math.max(1, columns.length) : undefined}
-                        className="px-2 py-2.5 text-center"
-                      >
-                        <AdminEntityText text={value ?? "—"} />
-                      </td>
-                    ))}
-                    {columns.length > 1 && (
-                      <td className="min-w-36 border-l bg-muted/15 px-3 py-2.5">
-                        <AdminEntityText text={row.summary ?? "—"} />
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )
+        <SkillLevelTable skill={skill} base={base} locale={locale} />
       )}
       {children}
       {collapseSources && (notes.length > 0 || sourceImageUrl) ? (

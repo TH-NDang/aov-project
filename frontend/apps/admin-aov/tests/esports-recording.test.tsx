@@ -65,12 +65,14 @@ test("pauses and the end of a game are entered as broadcast positions", async ()
     )
     const pauses = document.querySelector('[role="group"][aria-label="Tạm dừng"]')!
     await act(async () =>
-      [...pauses.querySelectorAll("button")].find((entry) => entry.textContent === "Lấy lúc dừng")!.click(),
+      [...pauses.querySelectorAll("button")].find((entry) => entry.textContent?.trim() === "Thêm")!.click(),
     )
-    assert.equal(document.querySelector<HTMLInputElement>('[aria-label="Mốc video bắt đầu tạm dừng"]')!.value, "35:00")
-    type(document.querySelector<HTMLInputElement>('[aria-label="Mốc video tiếp tục ván"]')!, "36:30")
+    const form = document.querySelector('form[aria-label="Thêm đoạn tạm dừng"]')!
+    await act(async () => form.querySelector<HTMLButtonElement>('[aria-label="Lấy ▸35:00 làm lúc game dừng"]')!.click())
+    assert.equal(document.querySelector<HTMLInputElement>('[aria-label="Lúc game dừng"]')!.value, "35:00")
+    type(document.querySelector<HTMLInputElement>('[aria-label="Lúc game chạy lại"]')!, "36:30")
     await settle()
-    await act(async () => button(document, "Thêm").click())
+    await act(async () => form.querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
     assert.deepEqual(desk.kept.content().timeline?.pauses, [{ atSeconds: 300, durationSeconds: 90 }])
     await settle()
     const end = document.querySelector('[role="group"][aria-label="Kết thúc"]')!

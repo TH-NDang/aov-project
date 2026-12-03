@@ -5,6 +5,7 @@ import { EventComposer } from "../../components/game/event-composer"
 import { FightBar } from "../../components/game/fight-bar"
 import { FightForm } from "../../components/game/fight-form"
 import { FightList } from "../../components/game/fight-list"
+import { PauseControl } from "../../components/game/pause-control"
 import { MomentList } from "../../components/game/moment-list"
 import { ObjectivePad } from "../../components/game/objective-pad"
 import { usePlayheadValue } from "../../components/game/use-playhead"
@@ -16,6 +17,7 @@ import { readTimeline } from "../../model/timeline-io"
 import { videoToGame, youtubeWatchUrl } from "../../model/vod"
 import type { GameDesk } from "../game-desk"
 import { deleteFight, pressFight, saveFight } from "./fight-actions"
+import { PAUSE_KEY, pauseKeyRefusal, pressPause } from "./pause-actions"
 import {
   deleteMoment,
   momentRefusal,
@@ -153,6 +155,29 @@ function Fighting({
         if (fightStart) desk.onFightStart({ ...fightStart, board, guess: null })
       }}
       onCancel={() => desk.onFightStart(null)}
+    >
+      {videoId && <Pausing desk={desk} />}
+    </FightBar>
+  )
+}
+
+/** The pause of the game: its key, or the line that waits for the game to run again. */
+function Pausing({ desk }: { desk: GameDesk }) {
+  const { chapter, playhead, pauseStart, entry } = desk
+  const now = usePlayheadValue(playhead, Math.floor)
+  const refusal = usePlayheadValue(playhead, () => pauseKeyRefusal(desk))
+  return (
+    <PauseControl
+      count={entry.content.timeline?.pauses?.length ?? 0}
+      started={pauseStart}
+      clock={pauseStart === null ? null : Math.floor(chapterClock(chapter, pauseStart))}
+      now={now}
+      refusal={refusal}
+      keycaps={!desk.compact}
+      shortcut={PAUSE_KEY}
+      onPress={() => pressPause(desk)}
+      onCancel={() => desk.onPauseStart(null)}
+      onList={() => desk.openTool("game", { row: "pauses" })}
     />
   )
 }

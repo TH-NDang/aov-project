@@ -4,7 +4,7 @@ import { HeroGlyph } from "../../../components/hero-glyph"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { HERO_DIFFICULTIES, HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
-import { DIFFICULTY_WORDS, difficultyBand, difficultyLevel } from "../model/hero-difficulty"
+import { DIFFICULTY_WORDS, difficultyBand, difficultyLevel } from "@aov/ui/lib/hero-difficulty"
 import type { HeroStanding } from "../model/hero-order"
 import "./hero-preview.css"
 

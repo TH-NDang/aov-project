@@ -29,7 +29,7 @@ export type MomentForm = {
  * read when it began, or a stored one; `refused` is what it held when its save was refused.
  */
 export type FightForm = { from?: number; to?: number; board?: StartBoard; editing?: Fight; refused?: Fight }
-export type GameRow = "result" | "times" | "scope" | "video" | "public"
+export type GameRow = "result" | "times" | "pauses" | "scope" | "video" | "public"
 /**
  * The part of a tool to bring forward. `turns` asks the line-ups for the picker of the draft, also for a game whose
  * heroes were recorded without the order they were taken in.
