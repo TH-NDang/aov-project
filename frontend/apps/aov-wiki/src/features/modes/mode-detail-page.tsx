@@ -17,7 +17,8 @@ import { GuideTabs } from "./guide-tabs"
 import { WikiApiError } from "../../lib/wiki-api"
 import { guideQuery, modeCardsQuery, modeQuery, type ModeContent } from "./mode-api"
 import { ModeCards } from "./mode-cards"
-import { durationText, hasSchedule, isOpen, ModeHeading, RuleList } from "./mode-ui"
+import { modeMissingParts, type ModeMissingPart } from "@aov/ui/lib/game-mode"
+import { isOpen, ModeHeading, RuleList } from "./mode-ui"
 import "./modes.css"
 import "./mode-pages.css"
 
@@ -276,14 +277,15 @@ function ModeFacts({ content, edition }: { content: ModeContent; edition?: strin
 /** One plain sentence naming everything the Wiki has not recorded for the mode yet. */
 function MissingNote({ content, art, hasGuide }: { content: ModeContent; art?: ModeImage | null; hasGuide: boolean }) {
   const text = useWikiText()
-  const parts = [
-    !durationText(content.duration) && text("thời lượng trận", "match length"),
-    !content.playersLabel && text("số người chơi", "player count"),
-    !hasSchedule(content.availability) && text("lịch mở", "schedule"),
-    !art && text("hình ảnh", "image"),
-    !content.summary && text("phần giới thiệu", "introduction"),
-    !content.rules.length && !hasGuide && text("luật chơi", "rules"),
-  ].filter((part): part is string => !!part)
+  const words: Record<ModeMissingPart, string> = {
+    duration: text("thời lượng trận", "match length"),
+    players: text("số người chơi", "player count"),
+    schedule: text("lịch mở", "schedule"),
+    art: text("hình ảnh", "image"),
+    summary: text("phần giới thiệu", "introduction"),
+    rules: text("luật chơi", "rules"),
+  }
+  const parts = modeMissingParts(content, { art: !!art, hasGuide }).map((part) => words[part])
   if (!parts.length) return null
   const last = parts.pop()
   const list = (and: string) => (parts.length ? `${parts.join(", ")} ${and} ${last}` : last)

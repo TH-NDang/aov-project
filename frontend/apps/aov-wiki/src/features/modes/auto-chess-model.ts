@@ -341,17 +341,4 @@ export function decodeLineup(search: string, guide?: Pick<GuideContent, "traits"
   return { units, emblems }
 }
 
-/** Splits a rule body into paragraphs and bullet lists ("- " lines). */
-export function ruleBlocks(body: string | null | undefined) {
-  const blocks: ({ kind: "text"; text: string } | { kind: "list"; items: string[] })[] = []
-  for (const line of (body ?? "").split("\n")) {
-    const text = line.trim()
-    if (!text) continue
-    if (text.startsWith("- ")) {
-      const last = blocks.at(-1)
-      if (last?.kind === "list") last.items.push(text.slice(2))
-      else blocks.push({ kind: "list", items: [text.slice(2)] })
-    } else blocks.push({ kind: "text", text })
-  }
-  return blocks
-}
+export { ruleBlocks } from "@aov/ui/lib/game-mode"
