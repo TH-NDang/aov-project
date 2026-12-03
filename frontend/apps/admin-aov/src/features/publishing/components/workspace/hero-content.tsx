@@ -282,6 +282,7 @@ function HeroContentBody({
             <HeroSkillsView
               onTranslate={onTranslate}
               skills={content.SKILLS?.skills ?? []}
+              traits={content.SKILLS?.traits}
               locale={locale}
               heroId={heroId}
               selectedSkillKey={activeSkill}

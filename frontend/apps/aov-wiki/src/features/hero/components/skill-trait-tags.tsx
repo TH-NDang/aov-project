@@ -1,9 +1,9 @@
-import { heroTraitInfo } from "@aov/ui/lib/hero-traits"
+import { heroTraitInfo, traitSkillNotes } from "@aov/ui/lib/hero-traits"
 import { useWikiText } from "../../../context/wiki-context"
 import type { PublicSkill } from "../../../lib/hero-api"
-import { traitSkillNotes } from "../model/hero-trait-skills"
 import type { HeroTrait } from "../model/hero-trait-list"
-import { TRAIT_GROUP_ICONS, TraitHeroes } from "./hero-trait-heroes"
+import { heroTraitGroupIcons } from "@aov/ui/components/hero-trait-icons"
+import { TraitHeroes } from "./hero-trait-heroes"
 import "./skill-trait-tags.css"
 
 /**
@@ -29,7 +29,7 @@ export function SkillTraitTags({
     <ul className="wiki-skill-traits" aria-label={text("Đặc điểm của chiêu", "What this ability gives")}>
       {tags.map((tag) => {
         const info = heroTraitInfo(tag.code)!
-        const Icon = TRAIT_GROUP_ICONS[tag.group]
+        const Icon = heroTraitGroupIcons[tag.group]
         const named = tag.skillKeys.flatMap((key) => kit.filter((entry) => entry.skillKey === key))
         const note = traitSkillNotes(tag.detail, named).skills.find((entry) => entry.skillKey === skill.skillKey)?.note
         return (

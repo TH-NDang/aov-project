@@ -7,6 +7,13 @@ import { referenceInputPlainText } from "./reference-input-dom"
  */
 export type SkillVariantKind = "FORM" | "ENHANCED" | "RECAST"
 
+/** The name of each kind of variant, the same on the Wiki and in Admin. */
+export const SKILL_VARIANT_KIND_NAMES: Record<SkillVariantKind, { vi: string; en: string }> = {
+  FORM: { vi: "Dạng", en: "Form" },
+  ENHANCED: { vi: "Cường hóa", en: "Enhanced" },
+  RECAST: { vi: "Tái kích hoạt", en: "Recast" },
+}
+
 /** What both the admin and the public skill records carry for laying out a hero's kit. */
 export interface KitSkill extends RankSkill {
   displayOrder: number
