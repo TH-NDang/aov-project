@@ -371,9 +371,11 @@
     }
   }
 
+  /* A short form stays over the list it belongs to. A long one, taller than the dock, scrolls with the list: pinned, it
+     would hold still while the list scrolled unseen behind it. */
   @media (min-width: 900px) {
     .esp-pad,
-    .esp-form {
+    .esp-form:not([data-long]) {
       position: sticky;
       top: 0;
       z-index: 1;
