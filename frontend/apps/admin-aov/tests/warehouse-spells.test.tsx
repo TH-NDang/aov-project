@@ -208,8 +208,9 @@ test("spell cards expose both state icons, open details and collapse legacy entr
     assert.ok(openButton)
     assert.doesNotMatch(card.textContent!, /Xem chi tiết/)
     assert.equal(card.textContent!.match(/Trừng trị/g)?.length, 1)
-    assert.equal(card.querySelector('[role="img"][aria-label="Hồi chiêu 10 giây"]')?.textContent, "10 s")
-    assert.doesNotMatch(card.textContent!, /Hồi chiêu/)
+    // As on the Wiki: the clock line reads the seconds, the word for them is only spoken, and the forms are counted.
+    assert.match(card.textContent!, /Hồi chiêu10 giây· 2 dạng/)
+    assert.equal(card.querySelector(".sr-only")?.textContent, "Hồi chiêu")
     assert.doesNotMatch(card.textContent!, /Lv 1|Đang có/)
     assert.deepEqual(
       [...card.querySelectorAll("img")].map((image) => [image.alt, image.getAttribute("src")]).sort(),
@@ -222,7 +223,8 @@ test("spell cards expose both state icons, open details and collapse legacy entr
     const switchButton = card.querySelector<HTMLButtonElement>('button[aria-label="Chuyển sang Trừng trị tê tái"]')!
     assert.ok(switchButton)
     await act(async () => switchButton.click())
-    assert.equal(card.querySelector('[aria-live="polite"]')?.textContent, "Trừng trị tê tái")
+    // The card keeps the talent's name; the chosen state shows in the art in front.
+    assert.equal(card.querySelector("[aria-live]"), null)
     assert.equal(card.textContent!.match(/Trừng trị/g)?.length, 1)
     assert.ok(card.querySelector('button[aria-label="Chuyển sang Trừng trị thường"]'))
     assert.equal(opened, undefined)
@@ -235,7 +237,7 @@ test("spell cards expose both state icons, open details and collapse legacy entr
     await act(async () => toggle.click())
     assert.equal(toggle.getAttribute("aria-expanded"), "true")
     assert.ok(document.querySelector('button[aria-label="Xem Phụ trợ đã gỡ"]'))
-    assert.equal(document.querySelector('[role="img"][aria-label="Chưa rõ hồi chiêu"]')?.textContent, "—")
+    assert.match(document.querySelector('[data-spell-card="legacy"]')!.textContent!, /Chưa rõ hồi chiêu/)
     await act(async () => toggle.click())
     assert.equal(toggle.getAttribute("aria-expanded"), "false")
     await render(<SpellCollection {...props} selectedId={removed.id} />)

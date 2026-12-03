@@ -34,11 +34,11 @@ export function SpellArtwork({
   const nextName = next && (warehouseText(next.translations, locale)?.name || next.key)
   return (
     <div
-      className={cn("min-w-0", card ? "w-full space-y-1.5" : selected && "w-20 space-y-0.5")}
+      className={cn("min-w-0", card ? "shrink-0" : selected && "w-20 space-y-0.5")}
       role={selected && "group"}
       aria-label={selected && t("Các trạng thái phụ trợ", "Talent states")}
     >
-      <div className={cn("grid place-items-center", card && "spell-card-art h-16")}>
+      <div className={cn("grid place-items-center", card && "size-12")}>
         {selected && next ? (
           <div className="relative size-12">
             <div className="absolute top-0 right-0 opacity-75">
@@ -75,18 +75,16 @@ export function SpellArtwork({
             alt={name}
             frameAspectRatio={1}
             preview={preview}
-            className="size-10 shrink-0 rounded-full border bg-transparent"
+            className={cn("shrink-0 rounded-full border bg-transparent", card ? "size-12" : "size-10")}
           />
         )}
       </div>
-      {(card || selected) && (
+      {/* A card names the talent beside its art; only the small art of a header names the chosen state under it. */}
+      {!card && selected && (
         <span
-          aria-live={selected && "polite"}
+          aria-live="polite"
           title={selectedName}
-          className={cn(
-            "block truncate text-center text-xs",
-            card ? "leading-4 font-semibold" : "leading-3 text-muted-foreground",
-          )}
+          className="block truncate text-center text-xs leading-3 text-muted-foreground"
         >
           {selectedName}
         </span>

@@ -1,16 +1,19 @@
 import { useWarehouseText } from "./warehouse-view"
 import { cardChangeKinds, WarehouseBadges as CatalogChangeBadges } from "./warehouse-view"
-import { useEffect, useState } from "react"
-import { ChevronDown } from "lucide-react"
+import { useEffect, useState, type CSSProperties } from "react"
+import { ChevronDown, Clock3 } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@aov/ui/components/collapsible"
 import { cn } from "@aov/ui/lib/utils"
 import { SpellArtwork } from "./spell-artwork"
-import { SpellCooldown } from "./spell-cooldown"
+import { fillStyle } from "@aov/ui/lib/fill-grid"
+import { spellChargesText, spellCooldownText, spellKeepsCharges, spellSummary } from "@aov/ui/lib/spell-text"
 import { warehouseName, warehouseText, type SpellContent, type WarehouseEntry } from "@aov/ui/lib/warehouse-content"
 
 export const availabilityLabels = { AVAILABLE: "Đang có", REMOVED: "Đã gỡ", UNKNOWN: "Chưa xác định" }
-const gridClass = "grid grid-cols-3 gap-2"
+/** One talent a row on a narrow screen; from 720px up to three a row, filled so no card stands alone on the last one. */
+const gridClass =
+  "grid grid-cols-1 gap-2 @min-[720px]/spells:grid-cols-[repeat(var(--fill-3),minmax(0,1fr))] @min-[720px]/spells:gap-3"
 
 export function SpellCollection<E extends WarehouseEntry<SpellContent>>({
   records,
@@ -36,20 +39,24 @@ export function SpellCollection<E extends WarehouseEntry<SpellContent>>({
   useEffect(() => {
     if (selectedLegacy) setLegacyOpen(true)
   }, [selectedId, selectedLegacy])
-  function cards(entries: E[]) {
-    return entries.map((entry) => (
-      <SpellCard
-        key={entry.id}
-        entry={entry}
-        locale={locale}
-        active={entry.id === selectedId}
-        onOpen={() => onOpen(entry)}
-      />
-    ))
+  function grid(entries: E[], className?: string) {
+    return (
+      <div className={cn(gridClass, className)} style={fillStyle(entries.length) as CSSProperties}>
+        {entries.map((entry) => (
+          <SpellCard
+            key={entry.id}
+            entry={entry}
+            locale={locale}
+            active={entry.id === selectedId}
+            onOpen={() => onOpen(entry)}
+          />
+        ))}
+      </div>
+    )
   }
   return (
-    <div className="w-full max-w-2xl space-y-3">
-      {current.length > 0 && <div className={gridClass}>{cards(current)}</div>}
+    <div className="@container/spells w-full space-y-3">
+      {current.length > 0 && grid(current)}
       {legacy.length > 0 && (
         <Collapsible open={legacyOpen} onOpenChange={setLegacyOpen}>
           <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-left hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring">
@@ -65,9 +72,7 @@ export function SpellCollection<E extends WarehouseEntry<SpellContent>>({
               {legacyOpen ? t("Thu gọn", "Collapse") : t("Mở danh sách", "Expand list")}
             </span>
           </CollapsibleTrigger>
-          <CollapsibleContent>
-            <div className={cn(gridClass, "pt-2")}>{cards(legacy)}</div>
-          </CollapsibleContent>
+          <CollapsibleContent>{grid(legacy, "pt-2")}</CollapsibleContent>
         </Collapsible>
       )}
     </div>
@@ -78,6 +83,24 @@ function isLegacy(entry: WarehouseEntry<SpellContent>) {
   return entry.content.legacy || entry.content.availability === "REMOVED"
 }
 
+/** The charges a talent keeps, one gilded pip each, as the game shows them stacked by its icon. */
+function SpellChargePips({ count }: { count: number }) {
+  return (
+    <span className="inline-flex shrink-0 gap-[3px]" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <i
+          key={index}
+          className="size-2.5 rounded-full border border-primary/50 bg-[radial-gradient(circle_at_35%_30%,color-mix(in_srgb,var(--primary)_45%,white),var(--primary)_70%)]"
+        />
+      ))}
+    </span>
+  )
+}
+
+/**
+ * A talent as the Wiki shows it: the art, then the name, the cooldown (and its minutes from one up), how many charges
+ * it keeps and what it does. The editor's marks follow: a draft, a version without its patch, the changes.
+ */
 function SpellCard({
   entry,
   locale,
@@ -90,66 +113,81 @@ function SpellCard({
   onOpen: () => void
 }) {
   const t = useWarehouseText()
-  const text = warehouseText(entry.content.translations, locale)
+  const { content } = entry
+  const name = warehouseName(entry, locale)
+  const text = warehouseText(content.translations, locale)
+  const description = spellSummary(text?.description || text?.summary, content.cooldownSeconds)
+  const charges = spellChargesText(content, locale)
   const changeKinds = cardChangeKinds(entry.changeKinds)
+  const marks = [
+    content.availability !== "AVAILABLE" &&
+      t(availabilityLabels[content.availability], content.availability === "REMOVED" ? "Retired" : "Unknown"),
+    entry.revision.state === "PUBLISHED" &&
+      !entry.revision.effectiveFromPatchVariantId &&
+      t("Chưa rõ patch", "Patch unknown"),
+    entry.revision.state === "DRAFT" &&
+      (entry.revision.effectiveFromPatchVariantId
+        ? t("Nháp", "Draft")
+        : t("Nháp · Chưa gắn patch", "Draft · No patch yet")),
+  ].filter((mark): mark is string => !!mark)
   return (
     <div
       data-spell-card={entry.id}
       className={cn(
-        "group relative flex min-w-0 flex-col items-center gap-1.5 rounded-lg border border-border/60 bg-card px-1.5 py-2 text-center transition-colors hover:border-primary/40 hover:bg-accent/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-        active && "bg-primary/5 ring-1 ring-primary/50",
+        "group relative flex min-w-0 items-start gap-3 rounded-xl border border-border/60 bg-card py-3 pr-3.5 pl-3 text-left transition-colors hover:border-primary/40 hover:bg-accent/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+        active && "border-primary/50 bg-primary/10 hover:bg-primary/10",
       )}
     >
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`${t("Xem", "View")} ${warehouseName(entry, locale)}`}
+        aria-label={`${t("Xem", "View")} ${name}`}
         aria-pressed={active}
-        className="absolute inset-0 z-10 cursor-pointer rounded-lg focus-visible:outline-none"
+        className="absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-none"
       />
       <SpellArtwork
-        iconAssetId={entry.content.iconAssetId}
-        states={entry.content.states}
-        defaultStateKey={entry.content.defaultStateKey}
-        name={warehouseName(entry, locale)}
+        iconAssetId={content.iconAssetId}
+        states={content.states}
+        defaultStateKey={content.defaultStateKey}
+        name={name}
         locale={locale}
         card
       />
-      <div className="flex flex-wrap justify-center gap-1 empty:hidden">
-        {entry.content.availability !== "AVAILABLE" && (
-          <Badge variant="outline" className="px-1.5 py-0 text-xs leading-4">
-            {t(
-              availabilityLabels[entry.content.availability],
-              entry.content.availability === "REMOVED" ? "Retired" : "Unknown",
-            )}
-          </Badge>
-        )}
-        {entry.revision.state === "PUBLISHED" && !entry.revision.effectiveFromPatchVariantId && (
-          <Badge variant="outline" className="px-1.5 py-0 text-xs leading-4">
-            {t("Chưa rõ patch", "Patch unknown")}
-          </Badge>
-        )}
-        {entry.revision.state === "DRAFT" && (
-          <Badge variant="outline" className="px-1.5 py-0 text-xs leading-4">
-            {entry.revision.effectiveFromPatchVariantId
-              ? t("Nháp", "Draft")
-              : t("Nháp · Chưa gắn patch", "Draft · No patch yet")}
-          </Badge>
-        )}
-      </div>
-      {text?.summary && (
-        <p className="w-full truncate text-xs text-muted-foreground" title={text.summary}>
-          {text.summary}
+      <div className="grid min-w-0 flex-1 gap-0.5">
+        <strong className="truncate text-sm leading-5 font-semibold text-foreground">{name}</strong>
+        <p className="flex flex-wrap items-center gap-x-1.5 text-xs leading-4 text-muted-foreground">
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <Clock3 aria-hidden className="size-3.5 shrink-0" />
+            <span className="sr-only">{t("Hồi chiêu", "Cooldown")}</span>
+            {spellCooldownText(content.cooldownSeconds, locale)}
+            {/* With charges, the cooldown is only the pause between two casts. */}
+            {spellKeepsCharges(content) && t(" giữa hai lần dùng", " between casts")}
+          </span>
+          {content.states.length > 1 && (
+            <span>
+              <span aria-hidden>· </span>
+              {t(`${content.states.length} dạng`, `${content.states.length} forms`)}
+            </span>
+          )}
         </p>
-      )}
-      <div className="mt-auto flex w-full min-w-0 items-center justify-center gap-1 border-t border-border/50 pt-1.5 text-xs leading-4 text-muted-foreground">
-        <SpellCooldown seconds={entry.content.cooldownSeconds} />
+        {charges && content.maxCharges && (
+          <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-4 text-primary">
+            <SpellChargePips count={content.maxCharges} />
+            {charges}
+          </p>
+        )}
+        {description && <p className="mt-1 text-sm leading-5 text-muted-foreground">{description}</p>}
+        {(marks.length > 0 || changeKinds.length > 0) && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1">
+            {marks.map((mark) => (
+              <Badge key={mark} variant="outline" className="px-1.5 py-0 text-xs leading-4">
+                {mark}
+              </Badge>
+            ))}
+            {changeKinds.length > 0 && <CatalogChangeBadges kinds={changeKinds} compact />}
+          </div>
+        )}
       </div>
-      {!!changeKinds.length && (
-        <div className="flex justify-center">
-          <CatalogChangeBadges kinds={changeKinds} compact />
-        </div>
-      )}
     </div>
   )
 }
