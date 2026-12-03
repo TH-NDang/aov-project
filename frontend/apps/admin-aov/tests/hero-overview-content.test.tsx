@@ -29,6 +29,10 @@ test("hero overview shows the hero's positions and five-point ratings without ch
     assert.match(document.body.textContent!, /4\/5/)
     assert.match(document.body.textContent!, /Sinh tồnChưa có/)
     assert.doesNotMatch(document.body.textContent!, /\/10/)
+    // The ratings read as the Wiki's tiles: four meters, and difficulty also as its word.
+    assert.equal(document.querySelectorAll('[aria-label="Đánh giá trên thang 5"] [role=meter]').length, 4)
+    assert.match(document.querySelector('[data-rating="difficulty"]')!.textContent!, /^Độ khóKhó4\/5$/)
+    assert.match(document.body.textContent!, /Mẹo chơiGiới thiệu dài/)
     const expand = document.querySelector<HTMLButtonElement>('button[aria-controls][aria-expanded="false"]')!
     assert.ok(expand)
     await click(expand)
