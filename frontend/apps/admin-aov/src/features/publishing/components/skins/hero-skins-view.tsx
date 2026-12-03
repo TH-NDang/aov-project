@@ -1,10 +1,11 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from "react"
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, CircleHelp, Pencil } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Kbd } from "@aov/ui/components/kbd"
 import { currentMediaSources } from "@aov/ui/lib/media-credit"
+import { skinRailColumns } from "@aov/ui/lib/skin-rail"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
 import type { LightboxImage } from "@/components/image-lightbox"
@@ -169,183 +170,175 @@ export function HeroSkinsView({
       {heroId && (
         <SkinAcquisitionSummary rows={rows} total={ordered.length} filter={shownFilter} onFilter={setFilter} />
       )}
+      {/* As on the Wiki: the picture with its name and tier under it, and every other skin beside it on a wide panel or
+          in a row under it on a phone; the work on the chosen skin follows. */}
       <div
         className={cn(
-          "grid min-w-0 gap-3 [grid-template-areas:'stage'_'rail'_'identity'_'compare'_'editor']",
-          "@min-[480px]/skin-tab:grid-cols-2 @min-[480px]/skin-tab:grid-rows-[auto_auto_1fr_auto] @min-[480px]/skin-tab:[grid-template-areas:'rail_rail'_'stage_identity'_'stage_compare'_'editor_editor']",
-          "@min-[900px]/skin-tab:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] @min-[900px]/skin-tab:grid-rows-none @min-[900px]/skin-tab:gap-5 @min-[900px]/skin-tab:[grid-template-areas:none]",
+          "grid min-w-0 gap-3 [grid-template-areas:'stage'_'identity'_'rail'_'compare'_'editor']",
+          "@min-[640px]/skin-tab:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @min-[640px]/skin-tab:grid-rows-[auto_1fr_auto_auto] @min-[640px]/skin-tab:gap-x-5 @min-[640px]/skin-tab:[grid-template-areas:'stage_rail'_'identity_rail'_'compare_compare'_'editor_editor']",
         )}
       >
-        <div className="contents @min-[900px]/skin-tab:block @min-[900px]/skin-tab:min-w-0 @min-[900px]/skin-tab:space-y-3">
-          <SkinStage
-            skin={selected}
-            name={selectedName}
-            locale={locale}
-            position={list.length > 1 ? `${index + 1}/${list.length}` : null}
-            onPrevious={list.length > 1 ? () => move(-1) : undefined}
-            onNext={list.length > 1 ? () => move(1) : undefined}
-          />
-          <div className="min-w-0 [grid-area:rail]">
-            {list.length > 1 && (
-              <div
-                ref={rail}
-                role="group"
-                aria-label="Chọn trang phục"
-                className="relative flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:thin]"
+        <SkinStage
+          skin={selected}
+          name={selectedName}
+          position={list.length > 1 ? `${index + 1}/${list.length}` : null}
+          onPrevious={list.length > 1 ? () => move(-1) : undefined}
+          onNext={list.length > 1 ? () => move(1) : undefined}
+        />
+        <div className="min-w-0 [grid-area:rail]">
+          {list.length > 1 && (
+            <div
+              ref={rail}
+              role="group"
+              aria-label="Chọn trang phục"
+              style={{ "--skin-columns": skinRailColumns(list.length) } as CSSProperties}
+              className="relative flex gap-2 overflow-x-auto p-0.5 [scrollbar-width:thin] @min-[640px]/skin-tab:grid @min-[640px]/skin-tab:grid-cols-[repeat(var(--skin-columns),minmax(0,1fr))] @min-[640px]/skin-tab:overflow-visible"
+            >
+              {list.map((skin) => {
+                const active = skin.skinKey === selected.skinKey
+                const name = text(skin)?.name || skin.skinKey
+                const row = rowOf(skin.skinKey)
+                const review = skinNeedsReview(row)
+                const unknown = !!heroId && skinIsUnknown(row)
+                const unsaved = !!drafts[skin.skinKey]
+                const states = [unsaved && "chưa lưu", review && "cần xem lại", unknown && "chưa rõ cách nhận"]
+                  .filter(Boolean)
+                  .join(", ")
+                return (
+                  <button
+                    key={skin.skinKey}
+                    ref={active ? activeThumb : undefined}
+                    type="button"
+                    aria-current={active || undefined}
+                    aria-label={`Xem ${name}${states ? ` (${states})` : ""}`}
+                    title={states ? `${name} · ${states}` : name}
+                    tabIndex={active ? 0 : -1}
+                    className={cn(
+                      "relative aspect-[3/4] w-14 shrink-0 overflow-hidden rounded-md bg-muted/40 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring @min-[640px]/skin-tab:w-full",
+                      // No frame around the pictures: the chosen one is marked by a ring, the others are dimmed.
+                      active ? "ring-2 ring-primary" : "opacity-70 hover:opacity-100",
+                    )}
+                    onClick={() => select(skin.skinKey)}
+                  >
+                    <HeroAsset
+                      id={skin.portraitAssetId ?? skin.artAssetId}
+                      className="size-full rounded-none border-0"
+                    />
+                    <SkinThumbMark unsaved={unsaved} review={review} unknown={unknown} />
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          {list.length > 1 && (
+            <p className="type-meta mt-2 hidden @min-[640px]/skin-tab:block">
+              <Kbd>←</Kbd> <Kbd>→</Kbd> đổi trang phục
+            </p>
+          )}
+        </div>
+        <div className="min-w-0 space-y-1 [grid-area:identity]">
+          <div className="flex items-start gap-2">
+            <h4 className="type-section-title min-w-0 flex-1 break-words">{selectedName}</h4>
+            <HeroTranslationNotice
+              rows={selected.translations}
+              locale={locale}
+              fields={sectionTextFields.SKINS}
+              section="SKINS"
+              entryKey={selected.skinKey}
+              onTranslate={onTranslate}
+              disabled={busy}
+            />
+            <PatchCaptureLink groupKey={captureGroupKeys.skins} skinKey={selected.skinKey} name={selectedName} />
+            {onEditSkin && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 shrink-0"
+                aria-label={editSkinLabel?.(selectedName) ?? `Chỉnh sửa trang phục ${selectedName}`}
+                title={editSkinLabel?.(selectedName) ?? `Chỉnh sửa trang phục ${selectedName}`}
+                disabled={busy}
+                onClick={() => onEditSkin(selected.skinKey)}
               >
-                {list.map((skin) => {
-                  const active = skin.skinKey === selected.skinKey
-                  const name = text(skin)?.name || skin.skinKey
-                  const row = rowOf(skin.skinKey)
-                  const review = skinNeedsReview(row)
-                  const unknown = !!heroId && skinIsUnknown(row)
-                  const unsaved = !!drafts[skin.skinKey]
-                  const states = [unsaved && "chưa lưu", review && "cần xem lại", unknown && "chưa rõ cách nhận"]
-                    .filter(Boolean)
-                    .join(", ")
-                  return (
-                    <button
-                      key={skin.skinKey}
-                      ref={active ? activeThumb : undefined}
-                      type="button"
-                      aria-current={active || undefined}
-                      aria-label={`Xem ${name}${states ? ` (${states})` : ""}`}
-                      title={states ? `${name} · ${states}` : name}
-                      tabIndex={active ? 0 : -1}
-                      className={cn(
-                        "relative aspect-[3/4] w-14 shrink-0 overflow-hidden rounded-md bg-muted/40 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring @min-[480px]/skin-tab:w-11 @min-[900px]/skin-tab:w-[60px]",
-                        // No frame around the pictures: the chosen one is marked by a ring, the others are dimmed.
-                        active ? "ring-2 ring-primary" : "opacity-70 hover:opacity-100",
-                      )}
-                      onClick={() => select(skin.skinKey)}
-                    >
-                      <HeroAsset
-                        id={skin.portraitAssetId ?? skin.artAssetId}
-                        className="size-full rounded-none border-0"
-                      />
-                      <SkinThumbMark unsaved={unsaved} review={review} unknown={unknown} />
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-            {list.length > 1 && (
-              <p className="type-meta mt-1 hidden @min-[900px]/skin-tab:block">
-                <Kbd>←</Kbd> <Kbd>→</Kbd> chuyển trang phục khi không gõ trong ô nhập
-              </p>
+                <Pencil className="size-4" />
+              </Button>
             )}
           </div>
+          <MediaCode value={selected.skinKey} label="Mã trang phục" plain />
+          <SkinTier code={selected.rarityCode} locale={locale} className="type-meta flex" />
+          {missing.length > 0 && (
+            <p className="type-meta flex items-center gap-1 text-(--aov-warning)">
+              <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
+              Thiếu {missing.join(" và ")}
+              {/* The only place an editor learns the old head is still public. */}
+              {!selected.portraitAssetId && selected.headAssetId && ", Wiki đang dùng ảnh head cũ thay chỗ này"}
+            </p>
+          )}
+          {selectedText?.description && (
+            <p className="type-meta line-clamp-3 break-words" title={selectedText.description}>
+              <AdminEntityText text={selectedText.description} />
+            </p>
+          )}
+          {selectedText?.acquisitionNote && (
+            <p className="type-meta break-words">
+              <AdminEntityText text={selectedText.acquisitionNote} />
+            </p>
+          )}
         </div>
-        <div className="contents @min-[900px]/skin-tab:block @min-[900px]/skin-tab:min-w-0 @min-[900px]/skin-tab:space-y-4">
-          <div className="min-w-0 space-y-1 [grid-area:identity]">
-            <div className="flex items-start gap-2">
-              <h4 className="type-section-title min-w-0 flex-1 break-words">{selectedName}</h4>
-              <HeroTranslationNotice
-                rows={selected.translations}
-                locale={locale}
-                fields={sectionTextFields.SKINS}
-                section="SKINS"
-                entryKey={selected.skinKey}
-                onTranslate={onTranslate}
-                disabled={busy}
-              />
-              <PatchCaptureLink groupKey={captureGroupKeys.skins} skinKey={selected.skinKey} name={selectedName} />
-              {onEditSkin && (
+        {heroId && captures && captures.groups.length > 0 && (
+          <SkinCaptureCompare
+            images={ownCaptures}
+            value={value}
+            draft={drafts[selected.skinKey]}
+            canWrite={canWrite}
+            onOpen={(imageId) => captures.reveal(captureGroupKeys.skins, imageId)}
+            onFill={(price, capturedOn) => {
+              setEditingPrice(true)
+              changeDraft({
+                ...(drafts[selected.skinKey] ?? skinAcquisitionDraft(value)),
+                method: "VOUCHER",
+                voucherPrice: price.toString(),
+                ...(capturedOn ? { capturedOn } : {}),
+              })
+            }}
+          />
+        )}
+        {heroId && (
+          <div className="@container/skin-work min-w-0 rounded-xl border bg-card p-3 [grid-area:editor]">
+            <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
+              <h5 className="type-label">Cách nhận và giá</h5>
+              {canWrite && !editingPrice && !drafts[selected.skinKey] && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   className="size-8 shrink-0"
-                  aria-label={editSkinLabel?.(selectedName) ?? `Chỉnh sửa trang phục ${selectedName}`}
-                  title={editSkinLabel?.(selectedName) ?? `Chỉnh sửa trang phục ${selectedName}`}
+                  aria-label="Chỉnh sửa cách nhận và giá"
+                  data-direct-edit
+                  title="Chỉnh sửa cách nhận và giá"
                   disabled={busy}
-                  onClick={() => onEditSkin(selected.skinKey)}
+                  onClick={() => setEditingPrice(true)}
                 >
                   <Pencil className="size-4" />
                 </Button>
               )}
             </div>
-            <MediaCode value={selected.skinKey} label="Mã trang phục" plain />
-            {/* The stage is too small for its caption beside the panel, so the tier moves here. */}
-            <SkinTier
-              code={selected.rarityCode}
-              locale={locale}
-              className="type-meta hidden @min-[480px]/skin-tab:flex @min-[900px]/skin-tab:hidden"
-            />
-            {missing.length > 0 && (
-              <p className="type-meta flex items-center gap-1 text-(--aov-warning)">
-                <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
-                Thiếu {missing.join(" và ")}
-                {/* The only place an editor learns the old head is still public. */}
-                {!selected.portraitAssetId && selected.headAssetId && ", Wiki đang dùng ảnh head cũ thay chỗ này"}
-              </p>
-            )}
-            {selectedText?.description && (
-              <p className="type-meta line-clamp-3 break-words" title={selectedText.description}>
-                <AdminEntityText text={selectedText.description} />
-              </p>
-            )}
-            {selectedText?.acquisitionNote && (
-              <p className="type-meta break-words">
-                <AdminEntityText text={selectedText.acquisitionNote} />
-              </p>
-            )}
-          </div>
-          {heroId && captures && captures.groups.length > 0 && (
-            <SkinCaptureCompare
-              images={ownCaptures}
+            <SkinAcquisitionEditor
+              key={selected.skinKey}
+              heroId={heroId}
+              skinKey={selected.skinKey}
               value={value}
-              draft={drafts[selected.skinKey]}
+              history={shop.data?.skinHistory.filter((row) => row.skinKey === selected.skinKey)}
               canWrite={canWrite}
-              onOpen={(imageId) => captures.reveal(captureGroupKeys.skins, imageId)}
-              onFill={(price, capturedOn) => {
-                setEditingPrice(true)
-                changeDraft({
-                  ...(drafts[selected.skinKey] ?? skinAcquisitionDraft(value)),
-                  method: "VOUCHER",
-                  voucherPrice: price.toString(),
-                  ...(capturedOn ? { capturedOn } : {}),
-                })
-              }}
+              draft={drafts[selected.skinKey]}
+              onDraftChange={changeDraft}
+              nextName={next ? text(next)?.name || next.skinKey : undefined}
+              onNext={next ? () => select(next.skinKey) : undefined}
+              editing={editingPrice}
+              onEditingChange={setEditingPrice}
             />
-          )}
-          {heroId && (
-            <div className="@container/skin-work min-w-0 rounded-xl border bg-card p-3 [grid-area:editor]">
-              <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
-                <h5 className="type-label">Cách nhận và giá</h5>
-                {canWrite && !editingPrice && !drafts[selected.skinKey] && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 shrink-0"
-                    aria-label="Chỉnh sửa cách nhận và giá"
-                    data-direct-edit
-                    title="Chỉnh sửa cách nhận và giá"
-                    disabled={busy}
-                    onClick={() => setEditingPrice(true)}
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                )}
-              </div>
-              <SkinAcquisitionEditor
-                key={selected.skinKey}
-                heroId={heroId}
-                skinKey={selected.skinKey}
-                value={value}
-                history={shop.data?.skinHistory.filter((row) => row.skinKey === selected.skinKey)}
-                canWrite={canWrite}
-                draft={drafts[selected.skinKey]}
-                onDraftChange={changeDraft}
-                nextName={next ? text(next)?.name || next.skinKey : undefined}
-                onNext={next ? () => select(next.skinKey) : undefined}
-                editing={editingPrice}
-                onEditingChange={setEditingPrice}
-              />
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <ImageCreditSummary
         label="ảnh trang phục"
@@ -394,14 +387,12 @@ function SkinTier({ code, locale, className }: { code: string | null; locale: st
 function SkinStage({
   skin,
   name,
-  locale,
   position,
   onPrevious,
   onNext,
 }: {
   skin: Skin
   name: string
-  locale: string
   position: string | null
   onPrevious?: () => void
   onNext?: () => void
@@ -431,7 +422,7 @@ function SkinStage({
   const backdrop = cover ? undefined : assets[1].data?.currentUrl
 
   return (
-    <div className="relative isolate aspect-video min-w-0 overflow-hidden rounded-xl bg-muted self-start [grid-area:stage]">
+    <div className="relative isolate aspect-[1386/852] min-w-0 self-start overflow-hidden rounded-xl bg-muted [grid-area:stage]">
       {/* The blurred copy reaches past the frame, so the blur never fades to an empty edge. */}
       {backdrop && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -451,12 +442,6 @@ function SkinStage({
         preview
         gallery={images.length ? { images, index: 0 } : undefined}
       />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end gap-3 bg-gradient-to-t from-black/85 to-transparent px-3 pt-8 pb-2 text-white @min-[480px]/skin-tab:hidden @min-[900px]/skin-tab:flex @min-[900px]/skin-tab:px-4 @min-[900px]/skin-tab:pb-3">
-        <div className="grid min-w-0 gap-0.5 pr-8">
-          <strong className="type-section-title truncate">{name}</strong>
-          <SkinTier code={skin.rarityCode} locale={locale} className="type-meta flex text-white/85" />
-        </div>
-      </div>
       {position && (
         <span className="type-meta pointer-events-none absolute top-2 left-2 z-10 rounded-md bg-black/60 px-1.5 text-white tabular-nums">
           {position}
