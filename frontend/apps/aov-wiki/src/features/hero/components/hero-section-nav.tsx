@@ -17,6 +17,7 @@ const SECTIONS = [
   { id: "wiki-hero-evaluation", vi: "Đánh giá", en: "Assessment" },
   { id: "wiki-hero-builds", vi: "Build đề cử", en: "Recommended builds" },
   { id: "wiki-hero-skins", vi: "Trang phục", en: "Skins" },
+  { id: "wiki-hero-history", vi: "Lịch sử", en: "History" },
   { id: "hero-videos", vi: "Video", en: "Videos" },
   { id: "wiki-hero-related-title", vi: "Tướng cùng vị trí", en: "Same lane" },
 ]

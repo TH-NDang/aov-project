@@ -15,6 +15,7 @@ export const heroKeys = {
   traits: (region: string) => ["wiki", "hero-traits", region] as const,
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
+  history: (heroId: string, locale: string) => ["wiki", "hero-history", heroId, locale] as const,
   statRules: ["wiki", "hero-stat-rules"] as const,
 }
 
@@ -378,5 +379,38 @@ export function heroShopQuery(heroId: string, region: string) {
     queryFn: ({ signal }) => wikiGet<HeroShop>(`/heroes/${heroId}/shop?${new URLSearchParams({ region })}`, signal),
     staleTime: 300000,
     retry: false,
+  })
+}
+
+/** What an editorial moment of a hero's history tells (ADR-044); releases and reworks also come from patch changes. */
+export type HeroHistoryKind = "RELEASE" | "REPLACED" | "RENAMED" | "NEW_LOOK" | "MOMENT"
+
+/** A moment of a hero's history that patch notes do not hold, in the reader's language (ADR-044). */
+export interface HeroHistoryEntry {
+  id: string
+  kind: HeroHistoryKind
+  /** yyyy-mm-dd; only the month or year counts when the precision says so. */
+  happenedOn: string
+  datePrecision: "DAY" | "MONTH" | "YEAR"
+  patchVariantId?: string
+  /** The replaced hero or the old name. */
+  formerName?: string
+  sourceUrl?: string
+  locale: string
+  title: string
+  body: string
+  images: { label?: string | null; asset: HeroMedia }[]
+}
+
+export function heroHistoryQuery(heroId: string, locale: string) {
+  return queryOptions({
+    queryKey: heroKeys.history(heroId, locale),
+    queryFn: ({ signal }) =>
+      wikiGet<{ items: HeroHistoryEntry[] }>(
+        `/heroes/${encodeURIComponent(heroId)}/history?locale=${encodeURIComponent(locale)}`,
+        signal,
+      ).then((reading) => reading.items),
+    staleTime: 300_000,
+    retry: 1,
   })
 }

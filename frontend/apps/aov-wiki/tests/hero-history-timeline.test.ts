@@ -1,0 +1,93 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import type { WikiPatch } from "../src/context/wiki-context.tsx"
+import type { HeroHistoryEntry } from "../src/lib/hero-api.ts"
+import type { PatchChangeRow } from "../src/lib/updates-api.ts"
+import { heroTimeline, momentImageShape } from "../src/features/hero/model/hero-history-timeline.ts"
+
+const patch = (id: string, regionalDate: string | null, code = id) =>
+  ({ id, code, regionalDate, published: true }) as unknown as WikiPatch
+
+const entry = (fields: Partial<HeroHistoryEntry>): HeroHistoryEntry => ({
+  id: "entry",
+  kind: "MOMENT",
+  happenedOn: "2024-01-01",
+  datePrecision: "DAY",
+  locale: "vi-VN",
+  title: "Moment",
+  body: "",
+  images: [],
+  ...fields,
+})
+
+test("releases and reworks come from the recorded changes, oldest first", () => {
+  const rows: PatchChangeRow[] = [
+    { id: "rework", patchVariantId: "p2", overallKind: "REWORK", summary: "Làm lại chiêu cuối" },
+    { id: "buff", patchVariantId: "p3", overallKind: "BUFF", summary: "Tăng sát thương" },
+    { id: "release", patchVariantId: "p1", introducesHero: true, summary: "Ra mắt" },
+  ]
+  const moments = heroTimeline(
+    rows,
+    [],
+    [patch("p1", "2023-07-19T00:00:00Z"), patch("p2", "2024-05-02"), patch("p3", null)],
+  )
+  assert.deepEqual(
+    moments.map((moment) => [moment.key, moment.kind, moment.date]),
+    [
+      ["release", "RELEASE", "2023-07-19"],
+      ["rework", "REWORK", "2024-05-02"],
+    ],
+  )
+})
+
+test("an editor's moment on the same patch takes the recorded one's place", () => {
+  const rows: PatchChangeRow[] = [
+    { id: "release", patchVariantId: "p1", introducesHero: true, summary: "Ra mắt" },
+    { id: "rework", patchVariantId: "p2", overallKind: "REWORK", summary: "Làm lại" },
+  ]
+  const moments = heroTimeline(
+    rows,
+    [
+      entry({ id: "replaced", kind: "REPLACED", happenedOn: "2023-07-19", formerName: "Batman", title: "Thay Batman" }),
+      entry({ id: "look", kind: "NEW_LOOK", happenedOn: "2024-05-01", datePrecision: "MONTH", patchVariantId: "p2" }),
+    ],
+    [patch("p1", "2023-07-19"), patch("p2", "2024-05-02")],
+  )
+  assert.deepEqual(
+    moments.map((moment) => [moment.key, moment.kind]),
+    [
+      ["replaced", "REPLACED"],
+      ["look", "NEW_LOOK"],
+    ],
+  )
+  assert.equal(moments[1].patch?.id, "p2")
+})
+
+test("a patch named after its day stands in for a missing date, and a moment with no day goes last", () => {
+  const rows: PatchChangeRow[] = [
+    { id: "late", patchVariantId: "p9", overallKind: "REWORK", summary: "?" },
+    {
+      id: "named",
+      patchVariantId: "p8",
+      overallKind: "REWORK",
+      summary: "Làm lại",
+      patch: { id: "x", code: "2022-06-26", title: "" },
+    },
+  ]
+  const moments = heroTimeline(rows, [], [patch("p9", null, "S1"), patch("p8", null, "S2")])
+  assert.deepEqual(
+    moments.map((moment) => [moment.key, moment.date]),
+    [
+      ["named", "2022-06-26"],
+      ["late", null],
+    ],
+  )
+})
+
+test("wide art keeps its shape, icons stay square", () => {
+  const media = (width: number, height: number) =>
+    ({ assetId: "a", currentVersion: { url: "", width, height } }) as unknown as Parameters<typeof momentImageShape>[0]
+  assert.equal(momentImageShape(media(1920, 1080)), "wide")
+  assert.equal(momentImageShape(media(128, 128)), "square")
+  assert.equal(momentImageShape(media(600, 900)), "tall")
+})
