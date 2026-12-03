@@ -1,12 +1,13 @@
 import { useWarehouseLanguage, useWarehouseText } from "./warehouse-view"
 import { cardChangeKinds, WarehouseBadges as CatalogChangeBadges } from "./warehouse-view"
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { ChevronDown, CircleDot, Gem, Sparkles, Swords } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@aov/ui/components/collapsible"
 import { cn } from "@aov/ui/lib/utils"
 import { WarehouseAsset as HeroAsset } from "./warehouse-view"
 import { arcanaCombatGroup } from "@aov/ui/lib/arcana-stat-colors"
+import { fillStyle } from "@aov/ui/lib/fill-grid"
 import { warehouseName, warehouseText, type ArcanaContent, type WarehouseEntry } from "@aov/ui/lib/warehouse-content"
 const colors = ["RED", "PURPLE", "GREEN"] as const
 const colorDetails = {
@@ -20,8 +21,8 @@ const combatGroups = [
   { key: "magic", label: "Phép", labelEnglish: "Magic", icon: Sparkles, colorLabel: "Công phép" },
   { key: "neutral", label: "Trung tính", labelEnglish: "Neutral", icon: CircleDot, colorLabel: "" },
 ] as const
-const gridClass =
-  "grid grid-cols-1 gap-2 @min-[460px]/arcana:grid-cols-2 @min-[720px]/arcana:grid-cols-3 @min-[960px]/arcana:grid-cols-4"
+/** Rows of a color shown on its own spread over up to three columns, filled so none stands alone on the last one. */
+const rowsFillClass = "@min-[640px]/arcana:grid-cols-[repeat(var(--fill-3),minmax(0,1fr))]"
 
 export function arcanaGroupLabel(color: ArcanaContent["color"], tier: number, locale: string) {
   const rank = tierLabels[tier - 1] ?? tier
@@ -58,62 +59,93 @@ export function ArcanaCollection<E extends WarehouseEntry<ArcanaContent>>({
   // Group names belong to the screen, not to the content `locale` the cards are written in.
   const screenLocale = useWarehouseLanguage()
   const [openTiers, setOpenTiers] = useState<number[]>(revealLowerTiers ? [1, 2] : [])
-  function groups(entries: E[], tier: number) {
-    return colors.map((color) => {
-      const items = entries.filter((entry) => entry.content.color === color)
-      if (!items.length) return null
-      const details = colorDetails[color]
-      const grouped = items.map((entry) => ({ entry, group: arcanaCombatGroup(entry.content) }))
-      return (
-        <section key={color} aria-label={arcanaGroupLabel(color, tier, screenLocale)} className="overflow-hidden">
-          <header className={cn("flex items-center gap-2 rounded-md px-3 py-2", details.header)}>
-            <Gem aria-hidden className={cn("size-4", details.icon)} />
-            <h3 className="text-xs font-semibold">
-              {t(`Ngọc ${details.label}`, `${colorDetails[color].prefixes[1]} arcana`)}
-            </h3>
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {items.length} {t("ngọc", "arcana")}
-            </span>
-          </header>
-          <div className="space-y-4 p-2">
-            {combatGroups.map(({ key, label, labelEnglish, icon: Icon, colorLabel }) => {
-              const members = grouped.filter((item) => item.group === key)
-              if (!members.length) return null
-              return (
-                <section
-                  key={key}
-                  className="space-y-2"
-                  aria-label={`${t(label, labelEnglish)} · ${arcanaGroupLabel(color, tier, screenLocale)}`}
-                >
-                  <div className="flex items-center gap-2 px-1 pt-1">
-                    <Icon
-                      aria-hidden
-                      className="size-3.5 text-muted-foreground"
-                      style={{ color: statColor(colorLabel) }}
-                    />
-                    <h4 className="text-xs font-semibold">{t(label, labelEnglish)}</h4>
-                    <span className="text-xs text-muted-foreground tabular-nums">{members.length}</span>
-                    <div aria-hidden className="h-px flex-1 bg-border/60" />
-                  </div>
-                  <div className={gridClass}>
-                    {members.map(({ entry }) => (
-                      <ArcanaCard
-                        key={entry.id}
-                        entry={entry}
-                        locale={locale}
-                        active={entry.id === selectedId}
-                        statColor={statColor}
-                        onOpen={() => onOpen(entry)}
+  /**
+   * One tier as the Wiki lays it out: a column for each color, each a plain list of rows grouped by stat family, so
+   * no row of a grid is left half empty. A color on its own has the whole width, so its rows spread over several
+   * columns.
+   */
+  function columns(entries: E[], tier: number) {
+    const shown = colors.filter((color) => entries.some((entry) => entry.content.color === color))
+    return (
+      <div
+        className="grid gap-x-6 gap-y-5 @min-[640px]/arcana:grid-cols-[repeat(var(--columns),minmax(0,1fr))]"
+        style={{ "--columns": shown.length } as CSSProperties}
+      >
+        {shown.map((color) => {
+          const items = entries.filter((entry) => entry.content.color === color)
+          const details = colorDetails[color]
+          const grouped = items.map((entry) => ({ entry, group: arcanaCombatGroup(entry.content) }))
+          // The color's art is its highest arcana, as in the game's arcana page.
+          const sample = records
+            .filter((entry) => entry.content.color === color && entry.content.iconAssetId)
+            .sort((a, b) => b.content.tier - a.content.tier || a.code.localeCompare(b.code))[0]
+          return (
+            <section
+              key={color}
+              aria-label={arcanaGroupLabel(color, tier, screenLocale)}
+              className="grid min-w-0 content-start gap-2.5"
+            >
+              <header className="flex items-center gap-2">
+                {sample ? (
+                  <HeroAsset
+                    id={sample.content.iconAssetId}
+                    alt=""
+                    frameAspectRatio={1}
+                    className="size-[22px] shrink-0 rounded-full border-0 bg-transparent"
+                  />
+                ) : (
+                  <Gem aria-hidden className={cn("size-4", details.icon)} />
+                )}
+                <h3 className="text-sm font-semibold">
+                  {t(`Ngọc ${details.label}`, `${colorDetails[color].prefixes[1]} arcana`)}
+                </h3>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {items.length}
+                  <span className="sr-only"> {t("ngọc", "arcana")}</span>
+                </span>
+              </header>
+              {combatGroups.map(({ key, label, labelEnglish, icon: Icon, colorLabel }) => {
+                const members = grouped.filter((item) => item.group === key)
+                if (!members.length) return null
+                return (
+                  <section
+                    key={key}
+                    className="grid gap-1.5"
+                    aria-label={`${t(label, labelEnglish)} · ${arcanaGroupLabel(color, tier, screenLocale)}`}
+                  >
+                    <div className="flex items-center gap-1.5 pt-0.5">
+                      <Icon
+                        aria-hidden
+                        className="size-3.5 text-muted-foreground"
+                        style={{ color: statColor(colorLabel) }}
                       />
-                    ))}
-                  </div>
-                </section>
-              )
-            })}
-          </div>
-        </section>
-      )
-    })
+                      <h4 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                        {t(label, labelEnglish)}
+                      </h4>
+                    </div>
+                    <div
+                      className={cn("grid gap-1.5", shown.length === 1 && rowsFillClass)}
+                      style={shown.length === 1 ? (fillStyle(members.length) as CSSProperties) : undefined}
+                    >
+                      {members.map(({ entry }) => (
+                        <ArcanaRow
+                          key={entry.id}
+                          entry={entry}
+                          locale={locale}
+                          active={entry.id === selectedId}
+                          statColor={statColor}
+                          onOpen={() => onOpen(entry)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )
+              })}
+            </section>
+          )
+        })}
+      </div>
+    )
   }
   const highest = records.filter((entry) => entry.content.tier === 3)
   return (
@@ -123,7 +155,7 @@ export function ArcanaCollection<E extends WarehouseEntry<ArcanaContent>>({
           <h2 className="flex items-center gap-2 px-1 type-section-title">
             {t("Ngọc bậc III", "Tier III arcana")} <span className="ml-1 text-muted-foreground">{highest.length}</span>
           </h2>
-          {groups(highest, 3)}
+          {columns(highest, 3)}
         </section>
       )}
       {[2, 1].map((tier) => {
@@ -154,7 +186,7 @@ export function ArcanaCollection<E extends WarehouseEntry<ArcanaContent>>({
               </span>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <div className="space-y-3 pt-2">{groups(entries, tier)}</div>
+              <div className="pt-2">{columns(entries, tier)}</div>
             </CollapsibleContent>
           </Collapsible>
         )
@@ -163,7 +195,11 @@ export function ArcanaCollection<E extends WarehouseEntry<ArcanaContent>>({
   )
 }
 
-function ArcanaCard({
+/**
+ * One arcana as the Wiki shows it: its art and its stats, one to a line with the figure at the end. Its name is left
+ * out where it only lists those same stats; a name that says something else stays above them.
+ */
+function ArcanaRow({
   entry,
   locale,
   active,
@@ -180,65 +216,83 @@ function ArcanaCard({
   const text = warehouseText(entry.content.translations, locale)
   const changeKinds = cardChangeKinds(entry.changeKinds)
   const name = warehouseName(entry, locale)
+  const shortName = compactArcanaName(name, entry.content.color, entry.content.tier)
+  const labels = entry.content.stats.map((stat) => text?.statLabels?.[stat.key] || stat.key)
+  const namesStats = sameNames(shortName.split(" / "), labels)
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-label={`${t("Xem", "View")} ${name}`}
       aria-pressed={active}
+      title={name}
       className={cn(
-        "arcana-card group flex min-w-0 cursor-pointer flex-col gap-2 rounded-xl bg-card p-2.5 text-left transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-        active && "border-primary bg-primary/5",
+        "arcana-card group flex min-h-12 min-w-0 cursor-pointer items-center gap-3 rounded-xl border py-[7px] pr-3.5 pl-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+        active ? "border-primary/50 bg-primary/10" : "border-border/70 bg-card hover:bg-accent/50",
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
-        <HeroAsset
-          id={entry.content.iconAssetId}
-          alt=""
-          frameAspectRatio={1}
-          className="size-9 shrink-0 rounded-full border-0 bg-transparent"
-        />
-        <p className="line-clamp-2 min-w-0 text-sm leading-[18px] font-bold">
-          {compactArcanaName(name, entry.content.color, entry.content.tier)}
-        </p>
-      </div>
-      <dl className="mt-auto w-full space-y-1 border-t border-border/50 pt-2">
-        {entry.content.stats.map((stat) => {
-          const label = text?.statLabels?.[stat.key] || stat.key
-          const color = statColor(label, stat.key)
-          return (
-            <div
-              key={stat.key}
-              className="flex items-baseline justify-between gap-2 text-xs leading-4"
-              style={{ color }}
-            >
-              <dt className={cn("min-w-0 font-medium break-words", !color && "text-muted-foreground")}>{label}</dt>
-              <dd className="shrink-0 font-bold tabular-nums">
-                {stat.value > 0 ? "+" : ""}
-                {stat.value}
-                {stat.unit}
-              </dd>
-            </div>
-          )
-        })}
-        {!entry.content.stats.length && (
-          <p className="text-xs text-muted-foreground">{t("Chưa có chỉ số", "No stats recorded")}</p>
-        )}
-      </dl>
-      {(entry.revision.state === "DRAFT" || !!changeKinds.length) && (
-        <div className="flex w-full flex-wrap items-center justify-between gap-2">
-          {entry.revision.state === "DRAFT" && (
-            <Badge variant="outline" className="w-fit text-xs">
-              {entry.revision.effectiveFromPatchVariantId
-                ? t("Nháp", "Draft")
-                : t("Nháp · Chưa gắn patch", "Draft · No patch yet")}
-            </Badge>
+      <HeroAsset
+        id={entry.content.iconAssetId}
+        alt=""
+        frameAspectRatio={1}
+        className="size-8 shrink-0 rounded-full border-0 bg-transparent"
+      />
+      <span className="grid min-w-0 flex-1 gap-1">
+        {!namesStats && <p className="line-clamp-2 text-xs leading-4 font-semibold">{shortName}</p>}
+        <dl className="grid gap-0.5">
+          {entry.content.stats.map((stat, index) => {
+            const color = statColor(labels[index]!, stat.key)
+            return (
+              <div
+                key={stat.key}
+                className="flex items-baseline justify-between gap-3 text-[13px] leading-[18px]"
+                style={{ color }}
+              >
+                <dt className={cn("min-w-0 font-medium break-words", !color && "text-foreground")}>{labels[index]}</dt>
+                <dd className={cn("shrink-0 font-bold tabular-nums", !color && "text-primary")}>
+                  {stat.value > 0 ? "+" : ""}
+                  {stat.value}
+                  {stat.unit}
+                </dd>
+              </div>
+            )
+          })}
+          {!entry.content.stats.length && (
+            <p className="text-xs text-muted-foreground">{t("Chưa có chỉ số", "No stats recorded")}</p>
           )}
-          <span className="ml-auto">
-            <CatalogChangeBadges kinds={changeKinds} />
+        </dl>
+        {(entry.revision.state === "DRAFT" || !!changeKinds.length) && (
+          <span className="flex flex-wrap items-center gap-1">
+            {entry.revision.state === "DRAFT" && (
+              <Badge variant="outline" className="px-1.5 py-0 text-xs leading-4">
+                {entry.revision.effectiveFromPatchVariantId
+                  ? t("Nháp", "Draft")
+                  : t("Nháp · Chưa gắn patch", "Draft · No patch yet")}
+              </Badge>
+            )}
+            <CatalogChangeBadges kinds={changeKinds} compact />
           </span>
-        </div>
-      )}
+        )}
+      </span>
     </button>
   )
+}
+
+/**
+ * Whether a name lists the same stats as the arcana holds, in any order and case. A stat may carry a note the name
+ * leaves out, as the health regen stat "per 5s" is named without its "/5s".
+ */
+function sameNames(names: string[], labels: string[]) {
+  const fold = (value: string) => value.trim().toLocaleLowerCase("vi")
+  const left = labels.map(fold)
+  if (!left.length || names.length !== left.length) return false
+  return names.map(fold).every((name) => {
+    const index = [
+      left.indexOf(name),
+      left.findIndex((label) => /^[/ ]/.test(label.slice(name.length)) && label.startsWith(name)),
+    ].find((found) => found >= 0)
+    if (index === undefined) return false
+    left.splice(index, 1)
+    return true
+  })
 }
