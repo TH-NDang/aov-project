@@ -437,6 +437,45 @@ test("the form puts the lives and objectives of each team under it, and adds an 
   assert.equal(readTimeline(kept.content()).length, 1)
 })
 
+test("a fight nobody died in is saved as a trade in one press, and its card says so", async () => {
+  const kept = await tool({
+    content: withFights([fight("f1", 100, 130, "RED", { blueKills: 1, redKills: 3, blueScore: 4, redScore: 6 })]),
+    at: 4158.6,
+  })
+  await click(document.querySelector(".esp-fight-start"))
+  await act(async () => kept.play(4158.6 + 15))
+  await click(startsWith("Kết thúc"))
+  await click(named("Không ai chết"))
+  assert.deepEqual([board("AZU lúc kết thúc").value, board("CRI lúc kết thúc").value], ["4", "6"])
+  assert.equal(named("Không ai chết")!.getAttribute("aria-pressed"), "true")
+  assert.equal(fightForm()!.querySelector('.esp-fight-side[aria-pressed="true"]')!.textContent, "Cân")
+  assert.match(fightForm()!.textContent!, /Không ai chết, không mục tiêu nào\./)
+  await click(startsWith("Lưu giao tranh"))
+  await flush()
+  const saved = kept.content().timeline!.fights!.find((entry) => entry.id !== "f1")!
+  assert.deepEqual(
+    [saved.favoured, saved.blueKills, saved.redKills, saved.blueScore, saved.redScore],
+    [null, 0, 0, 4, 6],
+  )
+  const card = document.querySelector<HTMLElement>(`[data-fight="${saved.id}"]`)!
+  assert.equal(card.dataset.trade, "true")
+  assert.match(card.textContent!, /Trao đổi chiêukhông ai chết/)
+})
+
+test("nobody died leaves who came out ahead to choose when an objective fell, and a second press takes it back", async () => {
+  const kept = await tool({ content: withMoments(objective("t", 445, "BLUE")), at: 4158.6 })
+  await click(document.querySelector(".esp-fight-start"))
+  await act(async () => kept.play(4158.6 + 20))
+  await click(startsWith("Kết thúc"))
+  await click(named("Không ai chết"))
+  assert.equal(fightForm()!.querySelector('.esp-fight-side[aria-pressed="true"]'), null)
+  assert.match(fightForm()!.textContent!, /Không ai chết\./)
+  await click(named("Không ai chết"))
+  assert.deepEqual([board("AZU lúc kết thúc").value, board("CRI lúc kết thúc").value], ["", ""])
+  await type(board("AZU lúc bắt đầu"), "")
+  assert.equal(named("Không ai chết")!.hasAttribute("disabled"), true, "it needs the scoreboard the fight began with")
+})
+
 test("a fight ends only after it began", async () => {
   const kept = await tool({ at: 4158 })
   await click(document.querySelector(".esp-fight-start"))

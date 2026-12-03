@@ -306,10 +306,16 @@
   }
   .esp-fight-board-more {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-self: stretch;
-    gap: 6px;
+    gap: 4px 6px;
     min-width: 0;
+  }
+  /* Nobody died: the end of the fight takes the scoreboard it began with. */
+  .esp-fight-quiet[aria-pressed="true"] {
+    border-color: var(--foreground);
+    background: color-mix(in oklch, var(--foreground) 10%, transparent);
   }
   .esp-fight-won,
   .esp-fight-chip {
@@ -547,6 +553,12 @@
     border-left: 4px solid var(--side);
     border-radius: var(--aov-radius-card);
     background: color-mix(in oklch, var(--side) 6%, var(--card));
+  }
+  /* Skills traded and nothing came of it: a lighter card among the fights. */
+  .esp-fight-card[data-trade] {
+    border-style: dashed;
+    border-left-style: solid;
+    background: var(--card);
   }
   .esp-fight-card[data-highlight] {
     border-color: color-mix(in oklch, var(--esp-gold) 70%, transparent);

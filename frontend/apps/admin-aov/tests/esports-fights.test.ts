@@ -6,6 +6,7 @@ import { FIGHT_PLACES, PLACE_GROUPS, placeName } from "../src/features/esports/m
 import {
   fightRows,
   fightScore,
+  isTrade,
   readFights,
   readScoreboard,
   replaceFight,
@@ -50,6 +51,14 @@ test("fights are numbered by when they began and listed newest first, with lone 
     ),
     ["2:edge", "alone", "1:inside"],
   )
+})
+
+test("a trade is a fight nobody died in, that took no objective and left both sides even", () => {
+  assert.equal(isTrade({ favoured: null, blueKills: 0, redKills: 0 }, []), true)
+  assert.equal(isTrade({ favoured: "BLUE", blueKills: 0, redKills: 0 }, []), false)
+  assert.equal(isTrade({ favoured: null, blueKills: 0, redKills: 0 }, [{}]), false)
+  assert.equal(isTrade({ favoured: null, blueKills: 1, redKills: 1 }, []), false)
+  assert.equal(isTrade({ favoured: null, blueKills: null, redKills: null }, []), false, "lives nobody counted")
 })
 
 test("lives are told for the team that came out ahead first, and not at all when none were counted", () => {

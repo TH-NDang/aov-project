@@ -5,7 +5,7 @@ import { Button } from "@aov/ui/components/button"
 import { formatClock } from "@/lib/clock"
 import { shortUrl } from "../../model/channel-shorts"
 import { fightPlace, placeName } from "../../model/fight-places"
-import { during, fightRows, fightScore, fightSide, scoreAtEnd, type FightRow } from "../../model/fights"
+import { during, fightRows, fightScore, fightSide, isTrade, scoreAtEnd, type FightRow } from "../../model/fights"
 import type { GameView } from "../../model/game-view"
 import { OBJECTIVE_NAMES } from "../../model/quick-moment"
 import type { ObjectiveEvent, TimelineEvent } from "../../model/timeline"
@@ -177,6 +177,7 @@ function FightCard({
   onSelect: () => void
 }) {
   const side = fightSide(fight)
+  const trade = isTrade(fight, objectives)
   const team = (of: Side) => game.sides[of].team
   const score = fightScore(fight)
   const place = placeName(fight.place)
@@ -187,6 +188,7 @@ function FightCard({
     <article
       className="esp-fight-card"
       data-side={side === "EVEN" ? undefined : side}
+      data-trade={trade || undefined}
       data-highlight={fight.highlight || undefined}
       data-current={current || undefined}
       data-active={active || undefined}
@@ -208,8 +210,14 @@ function FightCard({
         </span>
         <span className="esp-fight-card-main">
           {side !== "EVEN" && <TeamLogo team={team(side)} size={22} />}
-          <b className="esp-fight-who">{side === "EVEN" ? "Cân nhau" : `${team(side).shortName} lợi`}</b>
-          {score && <span className="esp-num">{score} mạng</span>}
+          <b className="esp-fight-who">
+            {trade ? "Trao đổi chiêu" : side === "EVEN" ? "Cân nhau" : `${team(side).shortName} lợi`}
+          </b>
+          {trade ? (
+            <span className="type-meta">không ai chết</span>
+          ) : (
+            score && <span className="esp-num">{score} mạng</span>
+          )}
           {board && (
             <span className="type-meta esp-num whitespace-nowrap" title="Tỉ số trên màn hình lúc kết thúc">
               · tỉ số {board.blue}–{board.red}
