@@ -1,7 +1,7 @@
 import { useWarehouseText } from "./warehouse-view"
 import { cardChangeKinds, WarehouseBadges as CatalogChangeBadges } from "./warehouse-view"
 import type { CSSProperties } from "react"
-import { ArrowUpRight, Check, Pencil } from "lucide-react"
+import { Pencil } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
@@ -19,9 +19,9 @@ import {
 } from "@aov/ui/lib/warehouse-content"
 
 // The tier column is as wide as the branch emblem above it and starts at the same edge, so one line runs from the
-// emblem down through the tier marks.
-const rowClass = "grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3"
-const railClass = "absolute left-1/2 w-0.5 -translate-x-1/2 bg-[var(--branch-color)] opacity-60"
+// emblem down through the tier marks. Lines and rims stay quiet; the branch's colour lights the cards from the top.
+const rowClass = "grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2"
+const railClass = "absolute left-1/2 w-0.5 -translate-x-1/2 bg-[var(--branch-rail)]"
 
 export function EnchantmentBranches<E extends WarehouseEntry<EnchantmentContent>, B extends WarehouseMetadata>({
   records,
@@ -121,20 +121,21 @@ export function EnchantmentBranches<E extends WarehouseEntry<EnchantmentContent>
         return (
           <section
             key={branch.code}
-            className="@container/enchantments overflow-hidden rounded-2xl border"
+            aria-label={text?.name ?? branch.code}
+            className="@container/enchantments overflow-hidden rounded-2xl border border-[var(--branch-border)] bg-[linear-gradient(180deg,var(--branch-tint),transparent_160px)] px-3.5 pt-3.5 pb-4 @min-[520px]/enchantments:px-4"
             style={
               {
                 "--branch-color": enchantmentBranchColor(branch),
                 "--branch-border": "color-mix(in srgb, var(--branch-color) 24%, var(--border))",
-                "--branch-tint": "color-mix(in srgb, var(--branch-color) 8%, transparent)",
-                borderColor: "var(--branch-border)",
+                "--branch-tint": "color-mix(in srgb, var(--branch-color) 10%, transparent)",
+                "--branch-rail": "color-mix(in srgb, var(--branch-color) 45%, var(--border))",
               } as CSSProperties
             }
           >
-            <header className="enchantment-branch-heading flex items-center gap-3 border-b border-[var(--branch-border)] bg-linear-to-r from-[var(--branch-tint)] to-transparent p-4 @min-[520px]/enchantments:px-5">
-              <div className="relative grid size-12 shrink-0 place-items-center rounded-full border-2 border-[var(--branch-color)] bg-[radial-gradient(circle,var(--branch-tint),transparent_72%)] p-1.5 shadow-[0_0_14px_-2px_color-mix(in_srgb,var(--branch-color)_55%,transparent)]">
-                {/* From under the emblem to the rule below the heading, where the tiers' line takes over. */}
-                <span aria-hidden className={cn(railClass, "top-full h-[17px]")} />
+            <header className="enchantment-branch-heading relative flex items-start gap-3 border-b border-[var(--branch-border)] pb-2.5">
+              {/* From under the emblem's rim to the rule below the heading, where the tiers' line takes over. */}
+              <span aria-hidden className={cn(railClass, "top-11 -bottom-px left-[1.375rem]")} />
+              <div className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-[var(--branch-rail)] bg-[radial-gradient(circle,color-mix(in_srgb,var(--branch-color)_28%,transparent),transparent_72%)] p-1">
                 <HeroAsset
                   id={branch.iconAssetId}
                   alt=""
@@ -142,13 +143,17 @@ export function EnchantmentBranches<E extends WarehouseEntry<EnchantmentContent>
                   className="size-full border-0 bg-transparent"
                 />
               </div>
-              <div className="min-w-0 flex-1 space-y-1">
-                <h2 className="tracking-tight @min-[520px]/enchantments:text-lg type-section-title">
-                  {text?.name ?? branch.code}
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  {entries.length} {t("phù hiệu", "enchantments")}
-                </p>
+              <div className="min-w-0 flex-1 space-y-0.5 pt-0.5">
+                <div className="flex items-baseline gap-2.5">
+                  <h2 className="tracking-tight text-[color-mix(in_srgb,var(--branch-color)_70%,var(--foreground))] type-section-title">
+                    {text?.name ?? branch.code}
+                  </h2>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {entries.length}
+                    <span className="sr-only"> {t("phù hiệu", "enchantments")}</span>
+                  </span>
+                </div>
+                {text?.description && <p className="text-xs leading-4 text-muted-foreground">{text.description}</p>}
               </div>
               {canWrite && (
                 <Button variant="ghost" size="sm" className="shrink-0" onClick={() => onEditBranch?.(branch)}>
@@ -159,8 +164,9 @@ export function EnchantmentBranches<E extends WarehouseEntry<EnchantmentContent>
                 </Button>
               )}
             </header>
-            <div className="px-4 pb-3 @min-[520px]/enchantments:px-5">
+            <div className="grid gap-2 pt-2">
               {tiers.map((tier, tierIndex) => {
+                const roman = ["I", "II", "III"][tier - 1]
                 const nodes = entries
                   .filter((entry) => entry.content.tier === tier)
                   .sort(
@@ -168,104 +174,86 @@ export function EnchantmentBranches<E extends WarehouseEntry<EnchantmentContent>
                   )
                 return (
                   <div key={tier} className={rowClass}>
-                    <div className="relative">
-                      {tierIndex !== tiers.length - 1 && (
-                        <span aria-hidden className={cn(railClass, "top-10 bottom-0")} />
-                      )}
-                      <span aria-hidden className={cn(railClass, "top-0 h-10")} />
-                      <div className="relative mt-4 flex flex-col items-center gap-1 bg-card py-1">
-                        <span className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-                          {t("Cấp", "Tier")}
-                        </span>
-                        <span className="grid size-7 place-items-center rounded-full border-2 border-[color-mix(in_srgb,var(--branch-color)_60%,transparent)] bg-card font-serif text-xs font-semibold text-foreground">
-                          {["I", "II", "III"][tier - 1]}
-                        </span>
-                      </div>
+                    {/* The tier as the game numbers it, a mark on the line beside the enchantments to choose between. */}
+                    <div className="relative grid place-items-center">
+                      <span
+                        aria-hidden
+                        className={cn(railClass, "-top-2", tierIndex === tiers.length - 1 ? "bottom-1/2" : "bottom-0")}
+                      />
+                      <span
+                        title={`${t("Cấp", "Tier")} ${roman}`}
+                        aria-hidden
+                        className="relative grid size-7 place-items-center rounded-full border-2 border-[var(--branch-rail)] bg-background font-serif text-xs font-bold text-[color-mix(in_srgb,var(--branch-color)_75%,var(--foreground))]"
+                      >
+                        {roman}
+                      </span>
                     </div>
                     <div
-                      className={cn(
-                        "grid min-w-0 gap-1.5 @min-[520px]/enchantments:gap-2",
-                        tierIndex !== tiers.length - 1 && "pb-3",
-                      )}
+                      className="grid min-w-0 gap-2"
                       style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-                      aria-label={t(
-                        `Phù hiệu cấp ${["I", "II", "III"][tier - 1]}`,
-                        `Tier ${["I", "II", "III"][tier - 1]} enchantments`,
-                      )}
+                      role="group"
+                      aria-label={t(`Phù hiệu cấp ${roman}`, `Tier ${roman} enchantments`)}
                     >
                       {nodes.map((entry) => {
                         const label = warehouseText(entry.content.translations, locale)
+                        const name = label?.name ?? entry.code
                         const selected = selectedId === entry.id
                         const changeKinds = cardChangeKinds(entry.changeKinds)
+                        const marked = entry.revision.state === "DRAFT" || !!changeKinds.length
                         return (
                           <button
                             key={entry.id}
                             type="button"
                             onClick={() => onOpen(entry)}
                             style={{ gridColumn: enchantmentColumn(entry.content.position) ?? undefined }}
-                            aria-label={`${t("Xem", "View")} ${label?.name ?? entry.code}`}
+                            aria-label={`${t("Xem", "View")} ${name}`}
                             aria-pressed={selected}
+                            title={label?.summary ? `${name} · ${label.summary}` : name}
                             className={cn(
-                              "enchantment-node group relative flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-lg border px-1.5 py-2 text-center transition-colors outline-none hover:border-[var(--branch-color)] hover:bg-[var(--branch-tint)] focus-visible:ring-2 focus-visible:ring-[var(--branch-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-card @min-[520px]/enchantments:px-2",
+                              "enchantment-node group flex min-w-0 cursor-pointer flex-col items-center justify-start gap-1 rounded-xl border px-1.5 pt-2.5 pb-2 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--branch-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-card @min-[500px]/enchantments:flex-row @min-[500px]/enchantments:items-center @min-[500px]/enchantments:gap-2.5 @min-[500px]/enchantments:py-2 @min-[500px]/enchantments:pr-3 @min-[500px]/enchantments:pl-2 @min-[500px]/enchantments:text-left",
+                              marked
+                                ? "min-h-25 @min-[500px]/enchantments:min-h-16"
+                                : "h-25 @min-[500px]/enchantments:h-16",
                               selected
-                                ? "border-[var(--branch-color)] bg-[var(--branch-tint)]"
-                                : "border-[var(--branch-border)] bg-[radial-gradient(90%_70%_at_50%_0%,var(--branch-tint),transparent_75%)]",
+                                ? "border-[color-mix(in_srgb,var(--branch-color)_55%,var(--border))] bg-[var(--branch-tint)]"
+                                : "border-border/70 bg-[radial-gradient(90%_70%_at_50%_0%,color-mix(in_srgb,var(--branch-color)_14%,transparent),transparent_75%)] hover:border-[color-mix(in_srgb,var(--branch-color)_45%,var(--border))] hover:bg-[radial-gradient(90%_80%_at_50%_0%,color-mix(in_srgb,var(--branch-color)_26%,transparent),transparent_80%)]",
                             )}
                           >
-                            {selected ? (
-                              <Check
-                                aria-hidden
-                                className="absolute top-2 right-2 size-3.5 text-[var(--branch-color)]"
-                              />
-                            ) : (
-                              <ArrowUpRight
-                                aria-hidden
-                                className="absolute top-2 right-2 size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                              />
-                            )}
-                            <div className="grid size-10 max-w-full shrink-0 place-items-center rounded-full bg-[radial-gradient(circle,var(--branch-tint),transparent_70%)] @min-[520px]/enchantments:size-11">
-                              <HeroAsset
-                                id={entry.content.iconAssetId}
-                                alt=""
-                                frameAspectRatio={1}
-                                className="size-9 max-w-full rounded-full border-0 bg-transparent transition-transform group-hover:scale-105 motion-reduce:transform-none @min-[520px]/enchantments:size-10"
-                              />
-                            </div>
-                            <span
-                              className="w-full truncate text-xs leading-4 font-semibold"
-                              title={label?.name ?? entry.code}
-                            >
-                              {label?.name ?? entry.code}
+                            <HeroAsset
+                              id={entry.content.iconAssetId}
+                              alt=""
+                              frameAspectRatio={1}
+                              className="size-10 shrink-0 rounded-full border-0 bg-transparent transition-transform group-hover:scale-105 motion-reduce:transform-none"
+                            />
+                            <span className="grid w-full min-w-0 gap-px">
+                              {/* A narrow card gives the name two lines and leaves the note to the entry. */}
+                              <strong className="line-clamp-2 text-xs leading-4 font-semibold @min-[500px]/enchantments:truncate @min-[500px]/enchantments:text-sm @min-[500px]/enchantments:leading-5">
+                                {name}
+                              </strong>
+                              {label?.summary && (
+                                <span className="hidden truncate text-xs leading-4 text-muted-foreground @min-[500px]/enchantments:block">
+                                  {label.summary}
+                                </span>
+                              )}
+                              {marked && (
+                                <span className="mt-1 flex flex-wrap items-center justify-center gap-1 @min-[500px]/enchantments:justify-start">
+                                  {entry.revision.state === "DRAFT" && (
+                                    <Badge variant="outline" className="px-1.5 py-0 text-xs leading-4">
+                                      {entry.revision.effectiveFromPatchVariantId
+                                        ? t("Nháp", "Draft")
+                                        : t("Nháp · Chưa gắn patch", "Draft · No patch yet")}
+                                    </Badge>
+                                  )}
+                                  <CatalogChangeBadges kinds={changeKinds} compact />
+                                </span>
+                              )}
                             </span>
-                            {label?.summary && (
-                              <span
-                                className="w-full truncate text-xs leading-4 text-muted-foreground @min-[520px]/enchantments:text-xs"
-                                title={label.summary}
-                              >
-                                {label.summary}
-                              </span>
-                            )}
-                            {(entry.revision.state === "DRAFT" || !!changeKinds.length) && (
-                              <div className="mt-auto flex w-full flex-wrap items-center justify-center gap-1 border-t border-border/50 pt-2">
-                                {entry.revision.state === "DRAFT" && (
-                                  <Badge variant="outline" className="text-xs">
-                                    {entry.revision.effectiveFromPatchVariantId
-                                      ? t("Nháp", "Draft")
-                                      : t("Nháp · Chưa gắn patch", "Draft · No patch yet")}
-                                  </Badge>
-                                )}
-                                <CatalogChangeBadges kinds={changeKinds} />
-                              </div>
-                            )}
                           </button>
                         )
                       })}
                       {!nodes.length && (
                         <p className="col-span-full rounded-xl border border-dashed py-8 text-center text-xs text-muted-foreground">
-                          {t(
-                            `Chưa có phù hiệu cấp ${["I", "II", "III"][tier - 1]}.`,
-                            `No tier ${["I", "II", "III"][tier - 1]} enchantments yet.`,
-                          )}
+                          {t(`Chưa có phù hiệu cấp ${roman}.`, `No tier ${roman} enchantments yet.`)}
                         </p>
                       )}
                     </div>
