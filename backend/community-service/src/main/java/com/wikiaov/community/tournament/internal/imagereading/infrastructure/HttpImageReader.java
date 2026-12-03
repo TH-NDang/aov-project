@@ -11,6 +11,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -27,7 +28,9 @@ class HttpImageReader implements ImageReader {
             var factory = new JdkClientHttpRequestFactory(
                     HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
             factory.setReadTimeout(settings.timeout());
-            client = RestClient.builder().baseUrl(settings.url()).requestFactory(factory).build();
+            // The reader reads a body by its Content-Length, and a streamed body goes out chunked without one.
+            var buffered = new BufferingClientHttpRequestFactory(factory);
+            client = RestClient.builder().baseUrl(settings.url()).requestFactory(buffered).build();
         } else {
             client = null;
         }

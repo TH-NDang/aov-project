@@ -22,6 +22,8 @@ class HttpImageReaderTest {
     private static final List<Thing> THINGS = List.of(new Thing("item", "a", "Kiếm", List.of("https://img/a.png")));
 
     private final AtomicReference<String> sent = new AtomicReference<>();
+    private final AtomicReference<String> contentLength = new AtomicReference<>();
+    private final AtomicReference<String> transferEncoding = new AtomicReference<>();
     private HttpServer server;
     private HttpImageReader reader;
     private int status = 200;
@@ -31,6 +33,8 @@ class HttpImageReaderTest {
     void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/read", exchange -> {
+            contentLength.set(exchange.getRequestHeaders().getFirst("Content-Length"));
+            transferEncoding.set(exchange.getRequestHeaders().getFirst("Transfer-Encoding"));
             sent.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             var bytes = answer.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
@@ -71,6 +75,14 @@ class HttpImageReaderTest {
             assertThat(found.text()).isNull();
         });
         assertThat(reading.found().getLast().count()).isEqualTo(10);
+    }
+
+    @Test
+    void sendsTheBodyWithItsLengthBecauseTheReaderDoesNotReadAChunkedBody() {
+        reader.read(new byte[] {1, 2, 3}, THINGS, false);
+
+        assertThat(transferEncoding.get()).isNull();
+        assertThat(contentLength.get()).isEqualTo(String.valueOf(sent.get().getBytes(StandardCharsets.UTF_8).length));
     }
 
     @Test
