@@ -8,6 +8,7 @@ import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCa
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.Patch;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.ReferenceScope;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.Season;
+import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.SkinHead;
 import com.wikiaov.community.tournament.internal.domain.CatalogLocales;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.BorrowedList;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
@@ -35,6 +36,7 @@ public class WikiCatalog {
     private static final int MAX_CACHED_CATALOGS = 128;
     private static final long CACHE_SECONDS = 60;
     private static final long PROFILE_SECONDS = 600;
+    private static final long SKIN_SECONDS = 3600;
 
     private record Key(
             String region,
@@ -67,9 +69,16 @@ public class WikiCatalog {
     ) {
     }
 
+    private record CachedSkins(
+            List<SkinHead> heads,
+            Instant expiresAt
+    ) {
+    }
+
     private final WikiCatalogSource source;
     private final Map<Key, Cached> cache = new ConcurrentHashMap<>();
     private final Map<String, CachedProfiles> profiles = new ConcurrentHashMap<>();
+    private final Map<String, CachedSkins> skins = new ConcurrentHashMap<>();
 
     public WikiCatalog(WikiCatalogSource source) {
         this.source = source;
@@ -133,6 +142,30 @@ public class WikiCatalog {
             return read;
         } catch (WikiCatalogSource.Unavailable unavailable) {
             profiles.put(region, new CachedProfiles(List.of(), Instant.now().plusSeconds(CACHE_SECONDS)));
+            return List.of();
+        }
+    }
+
+    /**
+     * The head pictures of every skin of a market's heroes, as the wiki publishes them today. Skins come with events,
+     * not with patches, so they are kept for an hour. A wiki that cannot be reached answers none, and is asked again
+     * after a minute.
+     */
+    public List<SkinHead> skinHeads(String region) {
+        if (region == null || !region.matches("[A-Z]{2,16}")) {
+            throw TournamentErrors.invalid("Choose a valid region.");
+        }
+        var cached = skins.get(region);
+        if (cached != null && cached.expiresAt().isAfter(Instant.now())) {
+            return cached.heads();
+        }
+
+        try {
+            var read = source.skinHeads(region, CatalogLocales.DEFAULT);
+            skins.put(region, new CachedSkins(read, Instant.now().plusSeconds(SKIN_SECONDS)));
+            return read;
+        } catch (WikiCatalogSource.Unavailable unavailable) {
+            skins.put(region, new CachedSkins(List.of(), Instant.now().plusSeconds(CACHE_SECONDS)));
             return List.of();
         }
     }

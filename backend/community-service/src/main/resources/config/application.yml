@@ -68,6 +68,12 @@ community:
     # Claude Haiku 5.5 prices per million tokens, for the budget.
     input-usd-per-million: 0.10
     output-usd-per-million: 0.50
+  image-reader:
+    # The image reader of the match recorder (ADR-045) on the stack's own network; empty turns reading pictures off.
+    url: ${IMAGE_READER_URL:}
+    # The first reading of a catalogue downloads its icons.
+    timeout: PT120S
+    max-image-bytes: 8000000
   youtube:
     # The Data API key, set in the environment only. Without it a page's YouTube channel is shown from its feed alone,
     # and only when the page links it by its id (ADR-034).

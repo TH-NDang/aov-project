@@ -32,9 +32,25 @@ public interface WikiCatalogSource {
         return List.of();
     }
 
+    /**
+     * The head picture of every skin of a market's heroes as the wiki publishes them today; none where the wiki holds
+     * none.
+     */
+    default List<SkinHead> skinHeads(String region, String locale) {
+        return List.of();
+    }
+
     record Market(
             String code,
             boolean available
+    ) {
+    }
+
+    /** A skin's head picture and the hero it belongs to, by id and by code. */
+    record SkinHead(
+            @Nullable UUID heroId,
+            @Nullable String heroCode,
+            String url
     ) {
     }
 

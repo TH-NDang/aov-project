@@ -15,7 +15,11 @@ public enum TournamentErrorCode implements ApiErrorCode {
     TOURNAMENT_MEDIA_RETIRED(HttpStatus.CONFLICT),
     TOURNAMENT_WIKI_UNAVAILABLE(HttpStatus.BAD_GATEWAY),
     TOURNAMENT_CATALOG_LIMIT(HttpStatus.BAD_GATEWAY),
-    TOURNAMENT_PUBLICATION_INCOMPLETE(HttpStatus.UNPROCESSABLE_CONTENT);
+    TOURNAMENT_PUBLICATION_INCOMPLETE(HttpStatus.UNPROCESSABLE_CONTENT),
+    /** The image reader of the recorder is turned off on this server or cannot be reached (ADR-045). */
+    TOURNAMENT_IMAGE_READER_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE),
+    /** The picture sent to the image reader is not a PNG, JPEG or WebP picture it can read. */
+    TOURNAMENT_IMAGE_UNREADABLE(HttpStatus.BAD_REQUEST);
 
     private final HttpStatus status;
 
