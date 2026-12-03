@@ -1447,8 +1447,9 @@ ván) của AWC 2018 và Bootcamp, AWC 2019, AWC 2021, AIC 2017–2025, APL 2020
 - Ván mở từ lúc vào trận (giống link ván của Stream). Trận mở sớm hơn ván 1 bảy phút, nhưng không sớm hơn lúc ván trước
   đó kết thúc; video chỉ có một trận mà ván 1 bắt đầu trong 15 phút đầu thì mở từ đầu video.
 
-Điều kiện đổi, dòng có ghi giây và các bản công bố như V040. 227 dòng còn lại kênh VN không phát (chủ yếu vòng bảng Bootcamp
-AWC 2018 đấu song song, vòng loại Trung Quốc của AIC 2018 và AWC 2019, AIC Asia 2017, APL 2020 Fight For Glory).
+Điều kiện đổi, dòng có ghi giây và các bản công bố như V040. 227 dòng còn lại kênh VN không phát (chủ yếu vòng bảng
+Bootcamp AWC 2018 đấu song song, vòng loại Trung Quốc của AIC 2018 và AWC 2019, AIC Asia 2017, APL 2020 Fight For
+Glory).
 
 ## Cơ sở dữ liệu
 
