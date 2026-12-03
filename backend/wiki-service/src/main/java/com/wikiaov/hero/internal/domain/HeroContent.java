@@ -252,6 +252,7 @@ public final class HeroContent {
         ARMOR_SHRED,
         BURST,
         SUSTAINED_DAMAGE,
+        AREA_DAMAGE,
         SELF_BUFF,
         DASH,
         LEAP,

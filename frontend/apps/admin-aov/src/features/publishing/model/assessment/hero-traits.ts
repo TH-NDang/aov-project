@@ -371,6 +371,7 @@ export function suggestTraits(skills: Skill[]): TraitSuggestion[] {
     }
 
     if (tags.includes("Chuẩn")) add("TRUE_DAMAGE", skill, tagged("Chuẩn"))
+    if (skillArea) add("AREA_DAMAGE", skill, tagged("ST vùng"))
     for (const [tag, type] of Object.entries(TAG_CONTROL))
       if (tags.includes(tag) && !controls.some((control) => control.type === type)) {
         controls.push({ type, seconds: null, area: skillArea })

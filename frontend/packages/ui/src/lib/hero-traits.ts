@@ -9,6 +9,7 @@ export type HeroTraitCode =
   | "ARMOR_SHRED"
   | "BURST"
   | "SUSTAINED_DAMAGE"
+  | "AREA_DAMAGE"
   | "SELF_BUFF"
   | "DASH"
   | "LEAP"
@@ -118,6 +119,15 @@ export const HERO_TRAITS: readonly HeroTraitInfo[] = [
     manual: true,
     shortVi: "Sát thương duy trì",
     shortEn: "Sustained damage",
+  },
+  {
+    // Hits every enemy in a zone or around the hero, not only the first one it reaches.
+    code: "AREA_DAMAGE",
+    group: "DAMAGE",
+    vi: "Sát thương diện rộng",
+    en: "Area damage",
+    shortVi: "Sát thương vùng",
+    shortEn: "Area damage",
   },
   {
     // A skill that raises the hero's own damage for a while, such as an ultimate that empowers its other skills.

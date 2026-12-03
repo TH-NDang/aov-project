@@ -84,9 +84,9 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
 
 ### Bước 2 — Đặc điểm có hay không
 
-- **Danh sách cố định 40 đặc điểm** (từ V102), mã ổn định, nhóm theo bảy mục:
+- **Danh sách cố định 41 đặc điểm** (từ V103), mã ổn định, nhóm theo bảy mục:
   - Sát thương: `TRUE_DAMAGE`, `PERCENT_HP_DAMAGE`, `MISSING_HP_DAMAGE`, `ARMOR_SHRED`, `BURST`, `SUSTAINED_DAMAGE`,
-    `SELF_BUFF`.
+    `AREA_DAMAGE`, `SELF_BUFF`.
   - Di chuyển: `DASH`, `LEAP`, `CHARGE`, `WALL_CROSS`, `UNTARGETABLE`, `STEALTH`, `GLOBAL`.
   - Sống sót: `CC_IMMUNE`, `CLEANSE`, `SELF_HEAL`, `LIFESTEAL`, `SHIELD`, `DAMAGE_REDUCTION`, `INVULNERABLE`,
     `REVIVE`.
@@ -142,6 +142,9 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   - `PULL` "Kéo" tách khỏi `DISPLACE`; mã `DISPLACE` giữ nguyên để khỏi đổi dữ liệu đã xuất bản và từ đây chỉ còn nghĩa
     "Đẩy lùi". Dòng đã xuất bản không sửa được, nên nhãn kéo và vô địch đang có được chuyển sang mã mới bằng bản sửa
     mới trong Admin.
+- **Sát thương vùng** (thêm ngày 03/12/2026, V103, chủ dự án xin khi duyệt Hayate và Ignis): `AREA_DAMAGE` "Sát
+  thương vùng" là chiêu gây sát thương lên mọi kẻ địch trong một vùng hay quanh tướng, không chỉ mục tiêu đầu tiên
+  (chiêu cuối Hayate, Ignis). Admin gợi ý từ nhãn game "ST vùng". Tướng đã duyệt trước đó được thêm bằng bản sửa mới.
 - **Mỗi đặc điểm có một dòng chi tiết** theo locale (không bắt buộc, tối đa 300 ký tự), ví dụ "Tài hoa (miễn khống
   3 giây)", "Hào hoa (choáng 0.75 giây)", và danh sách khóa kỹ năng làm căn cứ (có thể rỗng).
 - **Lưu trong phần kỹ năng của bản nháp tướng** (V072), vì đặc điểm dẫn tới khóa kỹ năng và đổi cùng bộ kỹ năng:
@@ -155,7 +158,7 @@ Mỗi khối chỉ hiện khi có nội dung; không khối nào có thì Wiki k
   điểm đang có, bỏ khóa kỹ năng không còn trong bộ kỹ năng; nội dung `traits` gửi kèm bị bỏ qua. Đổi đặc điểm tạo phiên
   bản kỹ năng mới (sao chép khi ghi), không đổi thì không tạo. Một tướng chứa các dạng (ADR-024) chỉ lưu đặc điểm ở
   từng dạng, như kỹ năng.
-- **Admin:** trang tướng là một trang cuộn; ngay sau phần Kỹ năng là khối **Đặc điểm**: 40 ô tick theo bảy nhóm.
+- **Admin:** trang tướng là một trang cuộn; ngay sau phần Kỹ năng là khối **Đặc điểm**: 41 ô tick theo bảy nhóm.
   Máy gợi
   ý từ mô tả và nhãn kỹ năng tiếng Việt của bản đang xem, hiện câu làm căn cứ; tick một gợi ý thì điền sẵn kỹ năng, và
   với khống chế, lướt thì điền cả dòng chi tiết (loại, thời gian, diện rộng; hồi chiêu), chỉ khi đang sửa tiếng Việt.
