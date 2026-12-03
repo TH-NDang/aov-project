@@ -1,6 +1,12 @@
 import { markChangedWords } from "@aov/ui/lib/rich-text-diff"
 import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
-import { variantDifferences, type VariantChange, type VariantSame } from "@aov/ui/lib/skill-variants"
+import {
+  variantChangeText,
+  variantDifferences,
+  variantSameText,
+  type VariantChange,
+  type VariantSame,
+} from "@aov/ui/lib/skill-variants"
 import { cn } from "@aov/ui/lib/utils"
 import type { Skill, Trait } from "@/lib/hero-types"
 import { AdminEntityText } from "../../../terminology/catalog"
@@ -13,7 +19,8 @@ import { SkillSummaryText } from "./skill-summary-field"
 import { SkillTraitTags } from "./skill-trait-tags"
 import { VariantCondition, VariantKindTag, variantKindColor, variantKindName } from "./skill-variant-kind"
 
-const plain = (value: string) => value.replace(/<[^<>]*>/g, "").trim()
+/** Admin reads in Vietnamese, rank rows as written. */
+const wording = { say: (vi: string) => vi }
 
 /**
  * An enhanced version or a further cast of a skill, attached to the skill it varies as on the Wiki: what unlocks it,
@@ -108,12 +115,6 @@ export function SkillUpgradeCard({
 /** What the variant changes in numbers, as short chips, then what it keeps. */
 function VariantChanges({ changes, same }: { changes: VariantChange[]; same: VariantSame[] }) {
   if (!changes.length && !same.length) return null
-  const label = (entry: VariantChange | VariantSame) =>
-    "label" in entry ? plain(entry.label) : entry.type === "cooldown" ? "Hồi chiêu" : "Năng lượng"
-  const chip = (change: VariantChange) =>
-    "from" in change
-      ? `${label(change)} ${plain(change.from)} → ${plain(change.to)}`
-      : `${change.type === "added" ? "Thêm" : "Bỏ"}: ${label(change)}`
   return (
     <ul aria-label="So với chiêu gốc" className="flex flex-wrap gap-1.5 text-xs">
       {changes.map((change, index) => (
@@ -122,11 +123,11 @@ function VariantChanges({ changes, same }: { changes: VariantChange[]; same: Var
           data-changed
           className="rounded-md bg-(--aov-accent-soft) px-2 py-1 font-semibold text-(--aov-accent-strong)"
         >
-          {chip(change)}
+          {variantChangeText(change, wording)}
         </li>
       ))}
       {same.length > 0 && (
-        <li className="rounded-md bg-muted px-2 py-1 text-muted-foreground">Giống: {same.map(label).join(", ")}</li>
+        <li className="rounded-md bg-muted px-2 py-1 text-muted-foreground">{variantSameText(same, wording)}</li>
       )}
     </ul>
   )

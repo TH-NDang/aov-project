@@ -106,6 +106,33 @@ export type VariantChange =
 
 export type VariantSame = { type: "cooldown" | "cost" } | { type: "row"; label: string }
 
+/** How a variant's difference chips are worded: the screen's language and, on the Wiki, the rank rows translated. */
+export interface VariantWording {
+  say: (vi: string, en: string) => string
+  /** A rank row's name in the screen's language; left as written when not given. */
+  rankLabel?: (label: string) => string
+}
+
+const plainText = (value: string) => value.replace(/<[^<>]*>/g, "").trim()
+
+/** The name of what a difference or a likeness is about: a rank row, the cooldown or the cost. */
+export function variantEntryLabel(entry: VariantChange | VariantSame, { say, rankLabel }: VariantWording) {
+  if ("label" in entry) return rankLabel ? rankLabel(plainText(entry.label)) : plainText(entry.label)
+  return entry.type === "cooldown" ? say("Hồi chiêu", "Cooldown") : say("Năng lượng", "Cost")
+}
+
+/** One difference as a short chip: the row, cooldown or cost with its old and new value, or that a row came or went. */
+export function variantChangeText(change: VariantChange, wording: VariantWording) {
+  const label = variantEntryLabel(change, wording)
+  if ("from" in change) return `${label} ${plainText(change.from)} → ${plainText(change.to)}`
+  return `${change.type === "added" ? wording.say("Thêm", "Added") : wording.say("Bỏ", "Removed")}: ${label}`
+}
+
+/** What a variant keeps from its base, as one line naming each row it shares. */
+export function variantSameText(same: readonly VariantSame[], wording: VariantWording) {
+  return `${wording.say("Giống", "Same")}: ${same.map((entry) => variantEntryLabel(entry, wording)).join(", ")}`
+}
+
 /** The first values of two lists that differ, as "from → to", or null when the lists agree. */
 function firstDifference(from: readonly unknown[], to: readonly unknown[]) {
   for (let n = 0; n < Math.max(from.length, to.length); n++)

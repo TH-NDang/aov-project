@@ -9,7 +9,9 @@ import {
   heroForms,
   kitEntries,
   showsUpgrades,
+  variantChangeText,
   variantDifferences,
+  variantSameText,
   type VariantSkill,
 } from "@aov/ui/lib/skill-variants"
 
@@ -105,6 +107,17 @@ test("a variant lists what it changes in numbers and what it keeps", () => {
     { type: "removed", label: "Hồi máu" },
   ])
   assert.deepEqual(same, [{ type: "cost" }, { type: "row", label: "Sát thương gốc" }])
+
+  // Admin and the Wiki word the chips the same way; the Wiki can also translate the rank rows.
+  const vi = { say: (text: string) => text }
+  assert.deepEqual(
+    changes.map((change) => variantChangeText(change, vi)),
+    ["Hồi chiêu 6s → 3s", "Thêm: Hất tung", "Bỏ: Hồi máu"],
+  )
+  assert.equal(variantSameText(same, vi), "Giống: Năng lượng, Sát thương gốc")
+  const en = { say: (_vi: string, text: string) => text, rankLabel: (label: string) => `[${label}]` }
+  assert.equal(variantChangeText(changes[1]!, en), "Added: [Hất tung]")
+  assert.equal(variantSameText(same, en), "Same: Cost, [Sát thương gốc]")
 })
 
 test("the words a variant changes are marked, never across a colour or through a name", () => {

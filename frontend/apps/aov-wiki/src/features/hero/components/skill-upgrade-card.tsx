@@ -8,14 +8,20 @@ import { SkillIcon } from "../../../components/hero-skill-icon"
 import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
 import { localizedFormName, localizedRankLabel } from "../model/hero-skill-labels"
 import type { HeroTrait } from "../model/hero-trait-list"
-import { levelTable, variantDifferences, type VariantChange, type VariantSame } from "@aov/ui/lib/skill-variants"
+import {
+  levelTable,
+  variantChangeText,
+  variantDifferences,
+  variantSameText,
+  type VariantChange,
+  type VariantSame,
+} from "@aov/ui/lib/skill-variants"
 import { SkillRankTable } from "./skill-rank-table"
 import { SkillSummary } from "./skill-summary"
 import { SkillTraitTags } from "./skill-trait-tags"
 import { VariantCondition, VariantKindTag, kindValue, useVariantKindName } from "./skill-variant-kind"
 import "./skill-upgrade-card.css"
 
-const plain = (value: string) => value.replace(/<[^<>]*>/g, "").trim()
 /** Past this length a phone shows the first lines of a variant's text and a button for the rest. */
 const LONG_TEXT = 220
 
@@ -112,26 +118,15 @@ function Differences({ changes, same }: { changes: VariantChange[]; same: Varian
   const { locale } = useWikiContext()
   const text = useWikiText()
   if (!changes.length && !same.length) return null
-  const label = (entry: VariantChange | VariantSame) => {
-    if ("label" in entry) return localizedRankLabel(plain(entry.label), locale)
-    return entry.type === "cooldown" ? text("Hồi chiêu", "Cooldown") : text("Năng lượng", "Cost")
-  }
-  const chip = (change: VariantChange) => {
-    if ("from" in change) return `${label(change)} ${plain(change.from)} → ${plain(change.to)}`
-    return `${change.type === "added" ? text("Thêm", "Added") : text("Bỏ", "Removed")}: ${label(change)}`
-  }
+  const wording = { say: text, rankLabel: (label: string) => localizedRankLabel(label, locale) }
   return (
     <ul className="wiki-skill-upgrade-diff" aria-label={text("So với bản gốc", "Against the base ability")}>
       {changes.map((change, n) => (
         <li key={n} data-changed>
-          {chip(change)}
+          {variantChangeText(change, wording)}
         </li>
       ))}
-      {same.length > 0 && (
-        <li>
-          {text("Giống", "Same")}: {same.map(label).join(", ")}
-        </li>
-      )}
+      {same.length > 0 && <li>{variantSameText(same, wording)}</li>}
     </ul>
   )
 }
