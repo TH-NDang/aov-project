@@ -39,25 +39,13 @@
 }
 
 .wiki-history-moment {
+  /* Each kind's colour comes from the shared timeline rules, set on the row. */
   --moment-tone: var(--aov-text-soft);
   position: relative;
   display: grid;
   grid-template-columns: var(--history-rail) minmax(0, 1fr);
   gap: 0 12px;
   align-items: start;
-}
-.wiki-history-moment[data-kind="release"] {
-  --moment-tone: var(--aov-accent);
-}
-.wiki-history-moment[data-kind="rework"] {
-  --moment-tone: var(--aov-warning);
-}
-.wiki-history-moment[data-kind="replaced"],
-.wiki-history-moment[data-kind="renamed"] {
-  --moment-tone: var(--aov-info);
-}
-.wiki-history-moment[data-kind="new_look"] {
-  --moment-tone: var(--aov-game-gold);
 }
 
 /* A diamond, like a waypoint on the map, rather than the round dot of a plain list. */
@@ -71,8 +59,7 @@
   background: var(--aov-bg);
   transform: rotate(45deg);
 }
-.wiki-history-moment[data-kind="release"] .wiki-history-node,
-.wiki-history-moment[data-kind="replaced"] .wiki-history-node {
+.wiki-history-moment[data-filled] .wiki-history-node {
   background: var(--moment-tone);
 }
 

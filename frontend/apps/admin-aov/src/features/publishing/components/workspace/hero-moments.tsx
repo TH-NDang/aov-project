@@ -1,10 +1,17 @@
-import { useState } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowRight, ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react"
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react"
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
+import { ArrowRight, ExternalLink, Pencil, Plus, Tag, Trash2, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { Textarea } from "@aov/ui/components/textarea"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
+import {
+  HERO_HISTORY_KINDS,
+  HERO_HISTORY_TONES,
+  heroHistoryFilled,
+  heroHistoryImageShape,
+} from "@aov/ui/lib/hero-history"
+import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
 import { confirmAction } from "@/components/confirm-dialog"
@@ -14,25 +21,28 @@ import { publishingKeys } from "@/lib/api/publishing-api"
 import { usePublicationOverview } from "../../api/publication-overview"
 import { AssetPicker } from "../assets/asset-picker"
 import { HeroAsset } from "../editing/hero-asset"
+import { heroContentAssetQuery } from "../../model/assets/hero-content-asset"
 import {
   MAX_MOMENT_IMAGES,
   MOMENT_KINDS,
   MOMENT_LOCALES,
   MOMENT_PRECISIONS,
+  heroHistoryStops,
+  marketPatchDay,
   momentDateText,
   momentForm,
   momentPayload,
   momentProblem,
-  momentTitle,
+  momentText,
   namesFormer,
   patchFirstDay,
   type HeroMoment,
+  type HistoryStop,
   type MomentForm,
   type MomentKind,
   type MomentPrecision,
+  type PublicHeroChange,
 } from "../../model/story/hero-moments"
-
-const KIND_LABEL = Object.fromEntries(MOMENT_KINDS.map(({ key, label }) => [key, label])) as Record<MomentKind, string>
 
 /** The kinds of picture a moment shows: old art, an old skin, the old skill icons, or anything else. */
 const IMAGE_TYPES = [
@@ -47,8 +57,9 @@ const IMAGE_TYPES = [
 const momentsPath = (heroId: string) => `/admin/heroes/${encodeURIComponent(heroId)}/history`
 
 /**
- * The hero's memorable moments (ADR-044): the hero it replaced, a former name, an old look and other moments. They show
- * at once in the Wiki's History section, beside the releases and reworks read from the patch changes.
+ * The hero's memorable moments (ADR-044) on the same timeline as the Wiki's History section: the releases and reworks
+ * it reads from the patch changes, and the moments editors write (the hero it replaced, a former name, an old look),
+ * oldest first. Only the written ones can be changed here; they show on the Wiki at once.
  */
 export function HeroMoments({
   heroId,
@@ -66,6 +77,14 @@ export function HeroMoments({
     queryKey: publishingKeys.moments(heroId),
     queryFn: () => backendRequest<{ items: HeroMoment[] }>(momentsPath(heroId)),
   })
+  const changes = useQuery({
+    queryKey: publishingKeys.wikiChanges(heroId, locale),
+    queryFn: ({ signal }) => loadWikiChanges(heroId, locale, signal),
+    staleTime: 60_000,
+    retry: 1,
+    meta: { silent: true },
+  })
+  const overview = usePublicationOverview()
   const [editing, setEditing] = useState<HeroMoment | "new" | null>(null)
   const [error, setError] = useState("")
   const remove = useMutation({
@@ -75,8 +94,13 @@ export function HeroMoments({
     onError: (failure) => setError(errorMessage(failure)),
     meta: { silent: true },
   })
+  const patchDay = useMemo(() => marketPatchDay(overview.data, "VN"), [overview.data])
+  const stops = useMemo(
+    () => heroHistoryStops(moments.data?.items ?? [], changes.data ?? [], patchDay),
+    [moments.data, changes.data, patchDay],
+  )
 
-  if (moments.isPending) return <p className="type-meta">Đang tải lịch sử…</p>
+  if (moments.isPending || changes.isPending) return <p className="type-meta">Đang tải lịch sử…</p>
   if (moments.isError)
     return (
       <p role="alert" className="type-body text-destructive">
@@ -84,13 +108,29 @@ export function HeroMoments({
       </p>
     )
 
-  const items = moments.data.items
+  // A patch named after the day the stop is dated adds nothing to the date, so only other patches are named.
+  const patchName = (stop: HistoryStop) => {
+    const variant = overview.data?.variants.find((item) => item.id === stop.patchVariantId)
+    const title = variant?.patchTitle || stop.change?.patch?.title
+    const code = variant?.patchCode ?? stop.change?.patch?.code
+    if (title) return title
+    return code && code !== stop.date ? `Patch ${patchCodeText(code)}` : null
+  }
+  const confirmRemove = async (moment: HeroMoment) => {
+    const accepted = await confirmAction({
+      title: "Xóa dấu ấn này?",
+      description: "Wiki sẽ không còn hiện nó. Ảnh vẫn còn trong Quản lý tệp.",
+      confirmLabel: "Xóa",
+    })
+    if (accepted) {
+      setError("")
+      remove.mutate(moment)
+    }
+  }
   return (
     <div className="min-w-0 space-y-3" aria-label="Lịch sử đáng nhớ của tướng">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <p className="type-meta min-w-0 flex-1">
-          Hiện ngay ở mục Lịch sử trên Wiki. Ra mắt và làm lại đã tự lấy từ thay đổi theo patch.
-        </p>
+        <p className="type-meta min-w-0 flex-1">Như mục Lịch sử trên Wiki. Ra mắt và làm lại lấy từ patch.</p>
         {canWrite && (
           <Button type="button" size="sm" variant="outline" onClick={() => setEditing("new")}>
             <Plus aria-hidden className="size-4" /> Thêm dấu ấn
@@ -102,79 +142,33 @@ export function HeroMoments({
           {error}
         </p>
       )}
-      {items.length ? (
-        <ol className="grid gap-2">
-          {items.map((moment) => (
-            <li key={moment.id} className="flex min-w-0 gap-3 rounded-lg border p-3">
-              <div className="grid w-20 shrink-0 content-start gap-0.5">
-                <span className="type-label tabular-nums">{momentDateText(moment)}</span>
-                <span className="type-meta">{KIND_LABEL[moment.kind]}</span>
-              </div>
-              <div className="min-w-0 flex-1 space-y-1.5">
-                {moment.formerName && (
-                  <p className="type-body flex flex-wrap items-center gap-1.5">
-                    <s className="text-muted-foreground">{moment.formerName}</s>
-                    <ArrowRight aria-hidden className="size-3.5" />
-                    <span>{name}</span>
-                  </p>
-                )}
-                <p className="type-body break-words">{momentTitle(moment, locale)}</p>
-                {moment.images.length > 0 && (
-                  <ul className="flex flex-wrap gap-1.5" aria-label="Ảnh">
-                    {moment.images.map((image) => (
-                      <li key={image.assetId} className="size-12 overflow-hidden rounded-md border bg-muted/30">
-                        <HeroAsset id={image.assetId} alt={image.label ?? ""} className="size-full" preview />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {moment.sourceUrl && (
-                  <a
-                    href={moment.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="type-meta inline-flex items-center gap-1 text-primary hover:underline"
-                  >
-                    <ExternalLink aria-hidden className="size-3.5" /> Nguồn
-                  </a>
-                )}
-              </div>
-              {canWrite && (
-                <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
-                  <Button
-                    type="button"
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Sửa dấu ấn"
-                    title="Sửa"
-                    onClick={() => setEditing(moment)}
-                  >
-                    <Pencil aria-hidden className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Xóa dấu ấn"
-                    title="Xóa"
-                    disabled={remove.isPending}
-                    onClick={async () => {
-                      const accepted = await confirmAction({
-                        title: "Xóa dấu ấn này?",
-                        description: "Wiki sẽ không còn hiện nó. Ảnh vẫn còn trong Quản lý tệp.",
-                        confirmLabel: "Xóa",
-                      })
-                      if (accepted) {
-                        setError("")
-                        remove.mutate(moment)
-                      }
-                    }}
-                  >
-                    <Trash2 aria-hidden className="size-4" />
-                  </Button>
-                </div>
-              )}
-            </li>
+      {changes.isError && (
+        <p className="type-meta text-warning">Không đọc được thay đổi theo patch, nên chưa hiện ra mắt và làm lại.</p>
+      )}
+      {stops.length ? (
+        // One line down the section, a diamond per stop in its kind's colour; on a wide section the dates move into
+        // their own column beside the line, as on the Wiki.
+        <ol
+          aria-label="Dòng thời gian"
+          className="relative grid gap-3 before:pointer-events-none before:absolute before:inset-y-0 before:left-[7px] before:w-0.5 before:bg-[linear-gradient(to_bottom,transparent,var(--aov-line-strong)_24px,var(--aov-line-strong)_calc(100%-24px),transparent)] @min-[720px]:before:left-[103px]"
+        >
+          {stops.map((stop) => (
+            <HistoryStopRow
+              key={stop.key}
+              stop={stop}
+              name={name}
+              locale={locale}
+              patch={patchName(stop)}
+              actions={
+                canWrite && stop.moment ? (
+                  <MomentActions
+                    busy={remove.isPending}
+                    onEdit={() => setEditing(stop.moment!)}
+                    onRemove={() => confirmRemove(stop.moment!)}
+                  />
+                ) : null
+              }
+            />
           ))}
         </ol>
       ) : (
@@ -187,6 +181,177 @@ export function HeroMoments({
         onClose={() => setEditing(null)}
       />
     </div>
+  )
+}
+
+/** Every page of the hero's patch changes as the Wiki reads them for its market. */
+async function loadWikiChanges(heroId: string, locale: string, signal: AbortSignal) {
+  const rows: PublicHeroChange[] = []
+  for (let page = 0; ; page++) {
+    const query = new URLSearchParams({ region: "VN", locale, page: String(page), size: "50" })
+    const slice = await backendRequest<{
+      items: PublicHeroChange[]
+      page: number
+      size: number
+      totalElements: number
+    }>(`/heroes/${encodeURIComponent(heroId)}/changes?${query}`, { signal })
+    rows.push(...slice.items)
+    if (nextPageOf(slice) === undefined) return rows
+  }
+}
+
+/** A patch named after its day reads as that day; other codes stay as written. */
+function patchCodeText(code: string) {
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(code)
+  return day ? `${day[3]}/${day[2]}/${day[1]}` : code
+}
+
+function MomentActions({ busy, onEdit, onRemove }: { busy: boolean; onEdit: () => void; onRemove: () => void }) {
+  return (
+    <div className="-my-1 -mr-1.5 flex shrink-0 gap-0.5">
+      <Button type="button" size="icon-sm" variant="ghost" aria-label="Sửa dấu ấn" title="Sửa" onClick={onEdit}>
+        <Pencil aria-hidden className="size-4" />
+      </Button>
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="ghost"
+        aria-label="Xóa dấu ấn"
+        title="Xóa"
+        disabled={busy}
+        onClick={onRemove}
+      >
+        <Trash2 aria-hidden className="size-4" />
+      </Button>
+    </div>
+  )
+}
+
+/** One stop: its date beside the line on a wide section, its diamond, and a card edged in its kind's colour. */
+function HistoryStopRow({
+  stop,
+  name,
+  locale,
+  patch,
+  actions,
+}: {
+  stop: HistoryStop
+  name: string
+  locale: string
+  patch: string | null
+  actions: ReactNode
+}) {
+  const date = stop.date ? momentDateText({ happenedOn: stop.date, datePrecision: stop.precision }) : null
+  const text = stop.moment ? momentText(stop.moment, locale) : undefined
+  const body = stop.moment ? text?.body : stop.change?.summary
+  const formerName = stop.moment?.formerName
+  return (
+    <li
+      data-kind={stop.kind}
+      data-recorded={!stop.moment || undefined}
+      style={{ "--moment-tone": HERO_HISTORY_TONES[stop.kind] } as CSSProperties}
+      className="relative grid grid-cols-[16px_minmax(0,1fr)] items-start gap-x-3 @min-[720px]:grid-cols-[84px_16px_minmax(0,1fr)]"
+    >
+      {date && (
+        <time
+          dateTime={stop.date ?? undefined}
+          className="hidden pt-3 text-right text-sm font-semibold text-foreground/80 tabular-nums @min-[720px]:block"
+        >
+          {date}
+        </time>
+      )}
+      <span
+        aria-hidden
+        className={cn(
+          "relative z-1 mx-0.5 mt-4 size-3 rotate-45 border-2 border-(--moment-tone) bg-background @min-[720px]:col-start-2 @min-[720px]:row-start-1",
+          heroHistoryFilled(stop.kind) && "bg-(--moment-tone)",
+        )}
+      />
+      <article className="grid min-w-0 gap-2 rounded-xl border border-l-[3px] border-l-(--moment-tone) bg-[linear-gradient(100deg,color-mix(in_srgb,var(--moment-tone)_9%,var(--card)),var(--card)_55%)] px-3 pt-2.5 pb-3 @min-[720px]:col-start-3 @min-[720px]:row-start-1">
+        <div className="flex min-w-0 items-start gap-2">
+          <p className="type-meta flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
+            {date && (
+              <time dateTime={stop.date ?? undefined} className="@min-[720px]:hidden">
+                {date}
+              </time>
+            )}
+            <span className="text-xs font-semibold tracking-wide text-(--moment-tone) uppercase">
+              {HERO_HISTORY_KINDS[stop.kind][0]}
+            </span>
+            {!stop.moment && <span>Lấy từ patch</span>}
+          </p>
+          {actions}
+        </div>
+        {formerName && (
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-semibold">
+            <s className="text-muted-foreground decoration-2 decoration-(--moment-tone)/70">{formerName}</s>
+            <ArrowRight aria-hidden className="size-3.5 text-(--moment-tone)" />
+            <span>{name}</span>
+          </p>
+        )}
+        {text?.title && <h3 className="text-sm leading-5 font-semibold break-words">{text.title}</h3>}
+        {body && <p className="type-body whitespace-pre-line text-foreground/80">{body}</p>}
+        {!!stop.moment?.images.length && <MomentImages moment={stop.moment} title={text?.title || name} />}
+        {(patch || stop.moment?.sourceUrl) && (
+          <p className="type-meta flex flex-wrap items-center gap-x-4 gap-y-1">
+            {patch && (
+              <span className="inline-flex items-center gap-1">
+                <Tag aria-hidden className="size-3.5" /> {patch}
+              </span>
+            )}
+            {stop.moment?.sourceUrl && (
+              <a
+                href={stop.moment.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-primary hover:underline"
+              >
+                <ExternalLink aria-hidden className="size-3.5" /> Nguồn
+              </a>
+            )}
+          </p>
+        )}
+      </article>
+    </li>
+  )
+}
+
+/** A moment's pictures in a strip, wide art keeping its shape; each opens large among the others. */
+function MomentImages({ moment, title }: { moment: HeroMoment; title: string }) {
+  const assets = useQueries({
+    queries: moment.images.map((image) => ({ ...heroContentAssetQuery(image.assetId), enabled: !!image.assetId })),
+  })
+  const shown = moment.images.flatMap((image, index) => {
+    const url = assets[index].data?.currentUrl
+    return url ? [{ assetId: image.assetId, path: url, title: image.label || title }] : []
+  })
+  return (
+    <ul aria-label="Ảnh" className="flex gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
+      {moment.images.map((image, index) => {
+        const asset = assets[index].data
+        const shape = heroHistoryImageShape(asset?.width, asset?.height)
+        const at = shown.findIndex((item) => item.assetId === image.assetId)
+        return (
+          <li
+            key={image.assetId}
+            data-shape={shape}
+            className={cn("grid flex-none content-start gap-1", shape === "wide" ? "w-42" : "w-18")}
+          >
+            <HeroAsset
+              id={image.assetId}
+              alt={image.label ?? ""}
+              className={cn(
+                "w-full rounded-lg border bg-muted/30",
+                shape === "wide" ? "aspect-video" : shape === "tall" ? "aspect-[3/4]" : "aspect-square",
+              )}
+              preview
+              gallery={at >= 0 ? { images: shown, index: at } : undefined}
+            />
+            {image.label && <span className="type-meta truncate">{image.label}</span>}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

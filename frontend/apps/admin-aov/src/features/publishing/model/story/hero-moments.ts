@@ -1,5 +1,7 @@
+import { mergeHeroHistory, recordedHistoryKind, type HeroHistoryKind } from "@aov/ui/lib/hero-history"
+
 /** A hero's memorable moments as Admin edits them (ADR-044); releases and reworks come from the patch changes. */
-export type MomentKind = "RELEASE" | "REPLACED" | "RENAMED" | "NEW_LOOK" | "MOMENT"
+export type MomentKind = Exclude<HeroHistoryKind, "REWORK">
 export type MomentPrecision = "DAY" | "MONTH" | "YEAR"
 
 export interface MomentText {
@@ -109,13 +111,94 @@ export function momentDateText(moment: Pick<HeroMoment, "happenedOn" | "datePrec
   return `${day}/${month}/${year}`
 }
 
-/** The moment's title in the language being read, else Vietnamese, else whichever it has. */
-export function momentTitle(moment: Pick<HeroMoment, "texts">, locale: string) {
-  const text =
+/** The moment's text in the language being read, else Vietnamese, else whichever it has. */
+export function momentText(moment: Pick<HeroMoment, "texts">, locale: string): MomentText | undefined {
+  return (
     moment.texts.find((item) => item.locale === locale) ??
     moment.texts.find((item) => item.locale === "vi-VN") ??
     moment.texts[0]
-  return text?.title ?? ""
+  )
+}
+
+/** The moment's title in the language being read, else Vietnamese, else whichever it has. */
+export function momentTitle(moment: Pick<HeroMoment, "texts">, locale: string) {
+  return momentText(moment, locale)?.title ?? ""
+}
+
+/** A hero's patch change as the Wiki reads it; its releases and reworks are stops on the timeline too. */
+export interface PublicHeroChange {
+  id: string
+  patchVariantId: string
+  introducesHero?: boolean
+  overallKind?: string | null
+  summary?: string | null
+  changes?: { changeKind?: string | null }[]
+  patch?: { id: string; code: string; title?: string | null }
+}
+
+/** One stop on the hero's timeline: a moment an editor wrote, or a release or rework read from the patch changes. */
+export interface HistoryStop {
+  key: string
+  kind: HeroHistoryKind
+  /** yyyy-mm-dd, or null when the patch has no known day. */
+  date: string | null
+  precision: MomentPrecision
+  patchVariantId: string | null
+  moment?: HeroMoment
+  change?: PublicHeroChange
+}
+
+/**
+ * The timeline the Wiki's History section shows, oldest first: the recorded releases and reworks, dated by `patchDay`,
+ * and the editors' moments, which take the place of a recorded stop they tell with more (ADR-044).
+ */
+export function heroHistoryStops(
+  moments: readonly HeroMoment[],
+  changes: readonly PublicHeroChange[],
+  patchDay: (change: PublicHeroChange) => string | null,
+) {
+  const recorded = changes.flatMap((change): HistoryStop[] => {
+    // A row with no words and no lines is not shown on the Wiki, so it makes no stop either.
+    const kind = (change.summary || change.changes?.length) && recordedHistoryKind(change)
+    if (!kind) return []
+    const date = patchDay(change)
+    return [{ key: change.id, kind, date, precision: "DAY", patchVariantId: change.patchVariantId, change }]
+  })
+  const written = moments.map((moment): HistoryStop => ({
+    key: moment.id,
+    kind: moment.kind,
+    date: moment.happenedOn,
+    precision: moment.datePrecision,
+    patchVariantId: moment.patchVariantId,
+    moment,
+  }))
+  return mergeHeroHistory(recorded, written)
+}
+
+/**
+ * The day a patch reached a market, as the Wiki dates the stops it reads from patch changes: that market's release,
+ * else the day the patch is named after; null when neither is known.
+ */
+export function marketPatchDay(
+  overview:
+    | {
+        markets: { id: string; code: string }[]
+        releases: (Parameters<typeof patchFirstDay>[0][number] & { regionId: string })[]
+        variants: { id: string; patchCode: string }[]
+      }
+    | undefined,
+  market: string,
+) {
+  const regionId = overview?.markets.find((item) => item.code === market)?.id
+  const local = (overview?.releases ?? []).filter((release) => release.regionId === regionId)
+  return (change: Pick<PublicHeroChange, "patchVariantId" | "patch">) => {
+    const variant = {
+      id: change.patchVariantId,
+      patchCode:
+        overview?.variants.find((item) => item.id === change.patchVariantId)?.patchCode ?? change.patch?.code ?? "",
+    }
+    return patchFirstDay(local, variant) || null
+  }
 }
 
 /** The first day a patch came out in any market, or the day a patch is named after; empty when neither is known. */
