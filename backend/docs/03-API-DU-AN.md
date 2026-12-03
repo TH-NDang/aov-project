@@ -1984,6 +1984,48 @@ Quyền `hero:write`, có hiệu lực ngay, không cần xuất bản lại tư
 - Gắn trùng một ảnh hoặc `expectedVersion` cũ trả 409 `HERO_GALLERY_ITEM_CONFLICT`. Mục không thuộc tướng trả 404
   `HERO_GALLERY_ITEM_NOT_FOUND`; tướng không tồn tại trả 404 `HERO_NOT_FOUND`.
 
+### 39d. Lịch sử đáng nhớ của tướng
+
+[ADR-044](adr/ADR-044-lich-su-tuong.md).
+
+```http
+GET /api/wiki/v1/admin/heroes/{heroId}/history
+```
+
+Quyền `catalog:read`. Trả `{items}` theo `happenedOn` rồi thứ tự thêm, mỗi mục:
+`{id, kind, happenedOn, datePrecision, patchVariantId, formerName, sourceUrl, texts: [{locale, title, body}],
+images: [{assetId, label, asset}], sortOrder, version, updatedAt}`.
+
+```http
+POST   /api/wiki/v1/admin/heroes/{heroId}/history
+PUT    /api/wiki/v1/admin/heroes/{heroId}/history/{entryId}
+DELETE /api/wiki/v1/admin/heroes/{heroId}/history/{entryId}?expectedVersion=N
+```
+
+Quyền `hero:write`, có hiệu lực ngay, không cần xuất bản lại tướng. POST nhận
+`{kind, happenedOn, datePrecision?, patchVariantId?, formerName?, sourceUrl?, texts, images?}` và trả 201 `{id}`.
+PUT nhận thêm `expectedVersion`, thay cả dấu ấn (lời và ảnh) và trả `{id, version}`. DELETE trả 204, ảnh vẫn ở media.
+
+- `kind`: `RELEASE`, `REPLACED`, `RENAMED`, `NEW_LOOK`, `MOMENT`. `formerName` (tối đa 80 ký tự) bắt buộc với
+  `REPLACED`, `RENAMED` và bị từ chối với loại khác.
+- `datePrecision` mặc định `DAY`; `MONTH` và `YEAR` lưu `happenedOn` về ngày 1 của tháng hoặc năm.
+- `texts`: 1–10 ngôn ngữ, mỗi ngôn ngữ một lần, `title` 1–120 ký tự, `body` tối đa 2000 ký tự. `images`: tối đa 8, mỗi
+  ảnh một lần, `label` tối đa 80 ký tự.
+- `sourceUrl` phải là link http(s); `patchVariantId` phải là patch có thật. Sai trả 422 `HERO_INVALID_CONTENT`.
+- Ảnh phải tồn tại, dùng được và là ảnh đại diện, chân dung, nền, trang phục, icon kỹ năng, sticker chibi hoặc loại
+  khác; sai trả 422 `HERO_INVALID_MEDIA`.
+- `expectedVersion` cũ trả 409 `HERO_HISTORY_ENTRY_CONFLICT`; dấu ấn không thuộc tướng trả 404
+  `HERO_HISTORY_ENTRY_NOT_FOUND`; tướng không tồn tại trả 404 `HERO_NOT_FOUND`.
+
+```http
+GET /api/wiki/v1/heroes/{heroId}/history?locale=vi-VN
+```
+
+Công khai. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; `locale` sai hoặc tham số lạ trả 400. Trả `{items}`, mỗi mục
+`{id, kind, happenedOn, datePrecision, patchVariantId?, formerName?, sourceUrl?, locale, title, body, images}` với lời
+theo `locale` và ngôn ngữ dự phòng thường dùng (`locale` là ngôn ngữ thật của lời); ảnh không còn dùng được bị bỏ qua.
+Wiki gộp các mục này với lần ra mắt và các đợt làm lại đọc từ `GET /heroes/{heroId}/changes`.
+
 ---
 
 ## 40. Item/Arcana/... patch changes

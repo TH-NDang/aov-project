@@ -472,6 +472,100 @@ class DomainCoreIntegrationTest {
         send(get(ROOT + "/admin/heroes/" + UUID.randomUUID() + "/gallery"), null, 404);
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void historyKeepsEditorialMomentsAndServesThemInTheReadersLanguageOncePublished() throws Exception {
+        var draft = create();
+        UUID hero = uuid(draft, "heroId"), draftId = uuid(draft, "id");
+        UUID oldArt = assets.get(MediaSemanticType.HERO_SPLASH),
+                oldIcon = assets.get(MediaSemanticType.HERO_SKILL_ICON);
+        when(media.findAll(any())).thenAnswer(call -> {
+            Map<UUID, MediaAssetReference> found = new HashMap<>();
+            for (UUID asset : (Collection<UUID>) call.getArgument(0)) {
+                media.find(asset).ifPresent(reference -> found.put(asset, reference));
+            }
+            return found;
+        });
+        String history = ROOT + "/admin/heroes/" + hero + "/history";
+        String publicHistory = ROOT + "/heroes/" + hero + "/history";
+        var replaced = Map.of("kind", "REPLACED", "happenedOn", "2023-07-19", "formerName", " Batman ",
+                "patchVariantId", variant, "sourceUrl", "https://liquipedia.net/honorofkings/Batman",
+                "texts", List.of(Map.of("locale", "vi-VN", "title", " Thay cho Batman ", "body", "Kế thừa bộ chiêu."),
+                        Map.of("locale", "en-US", "title", "Replaced Batman")),
+                "images", List.of(Map.of("assetId", oldArt, "label", "Batman"), Map.of("assetId", oldIcon)));
+
+        // A replaced or renamed hero names its former self, other moments do not; links, patches and images are checked.
+        send(post(history), Map.of("kind", "REPLACED", "happenedOn", "2023-07-19",
+                "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 422);
+        send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "formerName", "Batman",
+                "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 422);
+        send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "sourceUrl", "ftp://x",
+                "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 422);
+        send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "patchVariantId", UUID.randomUUID(),
+                "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 422);
+        send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "images",
+                List.of(Map.of("assetId", UUID.randomUUID())), "texts",
+                List.of(Map.of("locale", "vi-VN", "title", "x"))),
+                422);
+        send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "texts",
+                List.of(Map.of("locale", "vi-VN", "title", "x"), Map.of("locale", "vi-VN", "title", "y"))), 422);
+        send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2023-07-19", "texts", List.of()), 400);
+        UUID moment = id(send(post(history), Map.of("kind", "MOMENT", "happenedOn", "2024-05-20", "datePrecision",
+                "MONTH", "texts", List.of(Map.of("locale", "vi-VN", "title", "Giải đấu đầu tiên"))), 201));
+        UUID entry = id(send(post(history), replaced, 201));
+
+        var items = (List<Map<String, Object>>) send(get(history), null, 200).get("items");
+        assertThat(items).extracting(item -> item.get("id")).containsExactly(entry.toString(), moment.toString());
+        assertThat(items.getFirst()).containsEntry("kind", "REPLACED").containsEntry("formerName", "Batman")
+                .containsEntry("happenedOn", "2023-07-19").containsEntry("datePrecision", "DAY")
+                .containsEntry("patchVariantId", variant.toString()).containsEntry("version", 0);
+        assertThat((List<Map<String, Object>>) items.getFirst().get("texts")).extracting(text -> text.get("locale"))
+                .containsExactly("en-US", "vi-VN");
+        assertThat((List<Map<String, Object>>) items.getFirst().get("images"))
+                .extracting(image -> image.get("assetId"), image -> image.get("label"))
+                .containsExactly(tuple(oldArt.toString(), "Batman"), tuple(oldIcon.toString(), null));
+        assertThat(items.get(1)).containsEntry("happenedOn", "2024-05-01").containsEntry("datePrecision", "MONTH");
+        assertThat(usageProviders.stream().flatMap(p -> p.findUsages(oldIcon).stream()))
+                .anyMatch(usage -> usage.propertyRole().equals("HISTORY:REPLACED") && usage.ownerId().equals(hero));
+
+        // Readers see nothing until the hero is published, then the moments in their language.
+        mvc.perform(get(publicHistory)).andExpect(status().isNotFound());
+        draft = complete(hero, draftId, draft);
+        send(post(path(hero, draftId) + "/publish"), Map.of("expectedVersion", number(draft, "version")), 200);
+        var english = json.readValue(mvc.perform(get(publicHistory).param("locale", "en-US"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), Map.class);
+        var shown = (List<Map<String, Object>>) english.get("items");
+        assertThat(shown.getFirst()).containsEntry("locale", "en-US").containsEntry("title", "Replaced Batman")
+                .containsEntry("body", "").containsEntry("formerName", "Batman");
+        assertThat((List<Map<String, Object>>) shown.getFirst().get("images")).hasSize(2)
+                .first().satisfies(image -> assertThat((Map<String, Object>) image.get("asset"))
+                        .containsEntry("assetId", oldArt.toString()));
+        assertThat(shown.get(1)).containsEntry("locale", "vi-VN").containsEntry("title", "Giải đấu đầu tiên");
+        mvc.perform(get(publicHistory).param("unknown", "1")).andExpect(status().isBadRequest());
+        mvc.perform(get(publicHistory).param("locale", "vietnamese")).andExpect(status().isBadRequest());
+
+        // Entries are rewritten whole with the version read; removing one keeps its pictures in media.
+        assertThat(send(put(history + "/" + entry), Map.of("expectedVersion", 0, "kind", "REPLACED",
+                "happenedOn", "2023-07-18", "formerName", "Batman", "texts",
+                List.of(Map.of("locale", "vi-VN", "title", "Thay cho Batman")), "images",
+                List.of(Map.of("assetId", oldIcon), Map.of("assetId", oldArt))), 200)).containsEntry("version", 1);
+        assertThat((List<Map<String, Object>>) ((List<Map<String, Object>>) send(get(history), null, 200)
+                .get("items")).getFirst().get("images")).extracting(image -> image.get("assetId"))
+                .containsExactly(oldIcon.toString(), oldArt.toString());
+        send(put(history + "/" + entry), Map.of("expectedVersion", 0, "kind", "MOMENT", "happenedOn", "2023-07-18",
+                "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 409);
+        send(put(history + "/" + UUID.randomUUID()), Map.of("expectedVersion", 0, "kind", "MOMENT",
+                "happenedOn", "2023-07-18", "texts", List.of(Map.of("locale", "vi-VN", "title", "x"))), 404);
+        send(delete(history + "/" + entry).param("expectedVersion", "0"), null, 409);
+        send(delete(history + "/" + entry).param("expectedVersion", "1"), null, 204);
+        send(delete(history + "/" + entry).param("expectedVersion", "1"), null, 404);
+        assertThat(usageProviders.stream().flatMap(p -> p.findUsages(oldIcon).stream()))
+                .noneMatch(usage -> usage.propertyRole().startsWith("HISTORY:"));
+        send(get(history).param("unknown", "1"), null, 400);
+        send(get(ROOT + "/admin/heroes/" + UUID.randomUUID() + "/history"), null, 404);
+        mvc.perform(get(ROOT + "/heroes/" + UUID.randomUUID() + "/history")).andExpect(status().isNotFound());
+    }
+
     @SuppressWarnings("unchecked")
     private static Map<String, Object> image(Map<String, Object> gallery, UUID assetId) {
         return ((List<Map<String, Object>>) gallery.get("items")).stream()

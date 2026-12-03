@@ -773,6 +773,32 @@ thẳng vào tướng, cho ảnh không bản nào dùng. Ảnh theo bản đư�
 | created_at, updated_at | TIMESTAMPTZ |
 | created_by_issuer, created_by_subject | TEXT |
 
+### Lịch sử đáng nhớ của tướng
+
+`hero.hero_history_entry` (migration `V104`, [ADR-044](adr/ADR-044-lich-su-tuong.md)): dấu ấn biên tập của tướng mà
+thay đổi theo patch không giữ, như tướng bị thay, tên cũ, ảnh cũ. Ra mắt và làm lại được tính từ thay đổi khi đọc, không
+lưu ở đây.
+
+| Column | Type |
+|---|---|
+| id | UUID PK |
+| hero_id | UUID NOT NULL, FK → `hero.hero(id)` |
+| kind | VARCHAR(16): `RELEASE`, `REPLACED`, `RENAMED`, `NEW_LOOK`, `MOMENT` |
+| happened_on | DATE NOT NULL — ngày 1 của tháng hoặc năm khi chỉ biết tới tháng, năm |
+| date_precision | VARCHAR(8): `DAY`, `MONTH`, `YEAR` |
+| patch_variant_id | UUID NULL — patch của dấu ấn, logical ref |
+| former_name | VARCHAR(80) NULL — bắt buộc với `REPLACED`, `RENAMED` và chỉ với hai loại này |
+| source_url | TEXT NULL, tối đa 2048 ký tự |
+| sort_order | INTEGER NOT NULL |
+| lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
+| created_at, updated_at | TIMESTAMPTZ |
+| created_by_issuer, created_by_subject | TEXT |
+
+`hero.hero_history_text`: lời của dấu ấn, một dòng mỗi ngôn ngữ, PK `(entry_id, locale)`, `title` 1–120 ký tự, `body`
+tối đa 2000 ký tự. `hero.hero_history_image`: ảnh của dấu ấn theo thứ tự `position`, `asset_id` (logical ref tới
+`media.media_asset`, không trùng trong một dấu ấn) và `label` tối đa 80 ký tự. Hai bảng xóa theo dấu ấn
+(`ON DELETE CASCADE`).
+
 `UNIQUE(hero_id, asset_id)`. Sửa và xóa được; xóa chỉ bỏ liên kết, ảnh vẫn ở media.
 
 ---
