@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { warehouseItemLayout } from "../src/features/warehouse/warehouse-item-layout.ts"
+import { warehouseItemLayout } from "@aov/ui/lib/item-layout"
 import type { WarehouseContent, WarehouseEntry } from "../src/lib/warehouse-types.ts"
 
 function item(

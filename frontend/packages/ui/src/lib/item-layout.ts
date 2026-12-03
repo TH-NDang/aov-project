@@ -1,15 +1,34 @@
-import type { WarehouseContent, WarehouseEntry } from "../../lib/warehouse-types"
+/** The two ways the item catalog reads: the game's shop board, or a list of rows grouped by tier. */
+export type ItemLayout = "shop" | "list"
 
-type ShopPosition = NonNullable<WarehouseContent["shopPositions"]>[number]
+/** Below this width the shop board has no room for its three columns, so the items read as a list. */
+export const NARROW_ITEM_LAYOUT = "(max-width: 767px)"
 
-export interface WarehouseItemSection<T extends WarehouseEntry = WarehouseEntry> {
+/**
+ * How the reader asked to see the items: the address decides, otherwise the shop board where there is room for its
+ * three columns and the list on a phone. A link that asks for the grid gets the list.
+ */
+export function preferredItemLayout(requested: string | null, narrow: boolean): ItemLayout {
+  if (requested === "list" || requested === "grid") return "list"
+  return requested === "shop" || !narrow ? "shop" : "list"
+}
+
+type ShopPosition = { categoryCode: string; row: number | null; column: number | null; variant?: string | null }
+
+/** What the sections read from an item: its tier, its shop group and where the shop places it. */
+export interface ItemLayoutEntry {
+  code: string
+  content: { tier?: number | null; categoryCode?: string | null; shopPositions?: readonly ShopPosition[] | null }
+}
+
+export interface WarehouseItemSection<T extends ItemLayoutEntry = ItemLayoutEntry> {
   key: string
   kind: "tier" | "column" | "unplaced"
   value: number
   entries: T[]
 }
 
-export function itemMatchesCategory(entry: WarehouseEntry, category: string) {
+export function itemMatchesCategory(entry: ItemLayoutEntry, category: string) {
   return (
     entry.content.categoryCode === category ||
     !!entry.content.shopPositions?.some((position) => position.categoryCode === category)
@@ -27,7 +46,7 @@ function hasCoordinates(position: ShopPosition): position is ShopPosition & { ro
   )
 }
 
-function categoryPosition(entry: WarehouseEntry, category: string) {
+function categoryPosition(entry: ItemLayoutEntry, category: string) {
   return (entry.content.shopPositions ?? [])
     .filter(hasCoordinates)
     .filter((position) => position.categoryCode === category)
@@ -37,7 +56,7 @@ function categoryPosition(entry: WarehouseEntry, category: string) {
     )[0]
 }
 
-export function warehouseItemLayout<T extends WarehouseEntry>(
+export function warehouseItemLayout<T extends ItemLayoutEntry>(
   entries: T[],
   category: string,
 ): WarehouseItemSection<T>[] {

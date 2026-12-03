@@ -20,7 +20,7 @@ import {
   type ItemSort,
 } from "./use-item-catalog"
 import { ChosenStats, StatBadge, StatFilterButton, type StatFilterState } from "./warehouse-stat-filter"
-import { itemMatchesCategory } from "./warehouse-item-layout"
+import { itemMatchesCategory } from "@aov/ui/lib/item-layout"
 import { ArcanaColorArt, arcanaColorName } from "./warehouse-parts"
 import { PageSearch } from "../../components/page-search"
 import {

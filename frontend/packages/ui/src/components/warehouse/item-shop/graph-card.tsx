@@ -53,6 +53,26 @@ function ShopCardText({ text, summary = false }: { text: string; summary?: boole
   )
 }
 
+/** An item's picture; one still without its icon shows its group's drawing in a dashed amber frame instead. */
+export function ItemIcon({ item }: { item: Pick<Entry, "content"> }) {
+  const t = useWarehouseText()
+  if (item.content.iconAssetId)
+    return <HeroAsset id={item.content.iconAssetId} alt="" className="size-11 rounded-lg" frameAspectRatio={1} />
+  const Fallback = itemCategoryFallback(item.content.categoryCode)
+  return (
+    <span
+      className="relative flex size-11 items-center justify-center rounded-lg border border-dashed border-amber-500/50 bg-amber-500/5 text-amber-600"
+      title={t("Chưa có biểu tượng", "No icon yet")}
+    >
+      <Fallback aria-hidden className="size-5 opacity-70" />
+      <ImageOff
+        aria-label={t("Chưa có biểu tượng", "No icon yet")}
+        className="absolute -top-1 -left-1 size-3.5 rounded-full bg-card"
+      />
+    </span>
+  )
+}
+
 /** One item on the board: its picture and price, name, stats and state, with ports to link recipes. */
 export function GraphCard({
   item,
@@ -110,7 +130,6 @@ export function GraphCard({
   const changeKinds = cardChangeKinds(item.changeKinds)
   const hasOutput = column < columns - 1 && !terminal
   const missing = item.missingFields?.length ?? 0
-  const Fallback = itemCategoryFallback(item.content.categoryCode)
   return (
     <div
       ref={drag.setNodeRef}
@@ -152,20 +171,7 @@ export function GraphCard({
         aria-pressed={selected}
       >
         <span className="shop-item-art relative shrink-0">
-          {item.content.iconAssetId ? (
-            <HeroAsset id={item.content.iconAssetId} alt="" className="size-11 rounded-lg" frameAspectRatio={1} />
-          ) : (
-            <span
-              className="relative flex size-11 items-center justify-center rounded-lg border border-dashed border-amber-500/50 bg-amber-500/5 text-amber-600"
-              title={t("Chưa có biểu tượng", "No icon yet")}
-            >
-              <Fallback aria-hidden className="size-5 opacity-70" />
-              <ImageOff
-                aria-label={t("Chưa có biểu tượng", "No icon yet")}
-                className="absolute -top-1 -left-1 size-3.5 rounded-full bg-card"
-              />
-            </span>
-          )}
+          <ItemIcon item={item} />
           <ItemPrice amount={item.content.price} badge />
         </span>
         <span className="min-w-0 flex-1 space-y-0.5">

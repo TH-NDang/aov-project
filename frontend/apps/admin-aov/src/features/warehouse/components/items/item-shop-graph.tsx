@@ -2,6 +2,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popo
 import { Button } from "@aov/ui/components/button"
 import { CircleHelp } from "lucide-react"
 import { ItemShopGraph as View } from "@aov/ui/components/warehouse/item-shop-graph"
+import { ItemTierList as ListView } from "@aov/ui/components/warehouse/item-tier-list"
 import type { ComponentProps } from "react"
 import { AdminWarehouseView } from "../catalog/warehouse-view"
 
@@ -9,6 +10,14 @@ export function ItemShopGraph(props: ComponentProps<typeof View>) {
   return (
     <AdminWarehouseView>
       <View {...props} />
+    </AdminWarehouseView>
+  )
+}
+
+export function ItemTierList(props: ComponentProps<typeof ListView>) {
+  return (
+    <AdminWarehouseView>
+      <ListView {...props} />
     </AdminWarehouseView>
   )
 }

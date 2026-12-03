@@ -11,9 +11,14 @@ import {
   itemStatFilterCounts,
   type ItemTextStat,
 } from "@aov/ui/lib/item-description"
-import { itemMatchesCategory, warehouseItemLayout } from "./warehouse-item-layout"
+import {
+  itemMatchesCategory,
+  NARROW_ITEM_LAYOUT,
+  preferredItemLayout,
+  warehouseItemLayout,
+  type ItemLayout,
+} from "@aov/ui/lib/item-layout"
 import { useMediaQuery } from "../../lib/use-media-query"
-import { NARROW_ITEM_LAYOUT, preferredItemLayout, type ItemLayout } from "./warehouse-layout"
 import {
   warehouseName,
   warehouseText,
