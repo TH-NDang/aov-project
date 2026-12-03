@@ -9,6 +9,7 @@ import type {
   LinkMentionCount,
   LinkMentionKind,
   PageSlice,
+  PictureReading,
   PlayerContent,
   RosterMembershipContent,
   RecordDeletionImpact,
@@ -33,7 +34,7 @@ export interface TournamentRecords {
   "roster-memberships": RosterMembershipContent
 }
 export type RecordKind = keyof TournamentRecords
-type Request = <T>(path: string, init?: RequestInit) => Promise<T>
+type Request = <T>(path: string, init?: RequestInit & { timeoutMs?: number }) => Promise<T>
 type CatalogScope = Pick<GameContent, "region" | "locale" | "seasonId" | "patchVariantId" | "includeUnscoped">
 
 /**
@@ -357,6 +358,22 @@ export function createTournamentApi(request: Request = communityRequest) {
           includeUnscoped: ask.scope.includeUnscoped ? "true" : undefined,
         }),
         { signal },
+      ),
+    /**
+     * What of the game's catalogue a picture shows (ADR-045): heroes, items, emblems and spells by their icons, arcana by
+     * their names when `text` is asked for. The first reading of a patch loads every icon, so it may take a while.
+     */
+    readPicture: (picture: Blob, scope: CatalogScope, text: boolean, signal?: AbortSignal) =>
+      request<PictureReading>(
+        withQuery("/admin/image-readings", {
+          region: scope.region,
+          locale: scope.locale,
+          seasonId: scope.seasonId ?? undefined,
+          patchVariantId: scope.patchVariantId ?? undefined,
+          includeUnscoped: scope.includeUnscoped ? "true" : undefined,
+          text: text ? "true" : undefined,
+        }),
+        { method: "POST", body: picture, headers: { "Content-Type": picture.type }, signal, timeoutMs: 150_000 },
       ),
     gamePatches: (tournamentId: string, signal?: AbortSignal) =>
       request<GamePatchScope[]>(`/admin/tournaments/${encodeURIComponent(tournamentId)}/game-patches`, { signal }),

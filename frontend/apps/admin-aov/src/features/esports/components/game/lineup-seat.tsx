@@ -15,6 +15,7 @@ import type { SeatStats, SlotState } from "../../model/timeline"
 import { HeroIcon } from "../primitives"
 import { useMouseList } from "../series/mouse-list"
 import { EntityRef, type RefKind } from "./entity-ref"
+import type { DropZone } from "./picture-drop"
 import { ArcanaCard, ArcanaRing, EnchantmentCard, stoneCounts } from "./loadout-summary"
 
 /**
@@ -330,6 +331,7 @@ export function LineupSeat({
   onSwap,
   onPlayer,
   onPart,
+  drop,
 }: {
   seat: GameSeat
   team: string
@@ -347,9 +349,11 @@ export function LineupSeat({
   onSwap?: (hero: Selection) => void
   onPlayer?: (playerId: string | null) => void
   onPart?: (part: LoadoutPart) => void
+  /** Takes what is carried from a picture. */
+  drop?: DropZone
 }) {
   return (
-    <div className="esp-seat" data-side={seat.side} data-seat={seat.key}>
+    <div className="esp-seat" data-side={seat.side} data-seat={seat.key} {...drop}>
       <SeatFace seat={seat} picks={picks} warning={warning} onSwap={onSwap} />
       <div className="esp-seat-who">
         <SeatPlayer seat={seat} team={team} members={members} onPlayer={onPlayer} />

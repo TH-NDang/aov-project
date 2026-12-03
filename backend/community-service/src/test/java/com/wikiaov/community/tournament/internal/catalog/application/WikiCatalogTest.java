@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.sun.net.httpserver.HttpServer;
 import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
+import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource;
 import com.wikiaov.community.tournament.internal.catalog.infrastructure.WikiCatalogClient;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ItemCategory;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ShopPlace;
@@ -84,6 +85,21 @@ class WikiCatalogTest {
                 .allMatch(value -> value.contains("playable=true") && !value.contains("patchVariantId"));
         int size = requested.size();
         catalog.heroProfiles("VN");
+        assertThat(requested).hasSize(size);
+    }
+
+    @Test
+    void theSkinHeadsOfEveryPageAreReadOnceAndKept() {
+        var heads = catalog.skinHeads("VN");
+
+        assertThat(heads).extracting(WikiCatalogSource.SkinHead::url)
+                .containsExactly("https://img.example/skin-0.png", "https://img.example/skin-60.png");
+        assertThat(heads.getFirst().heroId()).isEqualTo(HERO);
+        assertThat(heads.getFirst().heroCode()).isEqualTo("hero");
+        assertThat(requested).filteredOn(value -> value.contains("/skins?")).hasSize(2)
+                .allMatch(value -> value.contains("size=60"));
+        int size = requested.size();
+        catalog.skinHeads("VN");
         assertThat(requested).hasSize(size);
     }
 
@@ -243,6 +259,9 @@ class WikiCatalogTest {
         if (path.endsWith("item-categories")) {
             return categories();
         }
+        if (path.endsWith("skins")) {
+            return skins(query != null && query.contains("page=1") ? 60 : 0);
+        }
         if (path.endsWith("items")) {
             return query != null && query.contains("patchVariantId=" + FIRST) ? firstPatchItems() : items();
         }
@@ -251,6 +270,14 @@ class WikiCatalogTest {
             return emblems();
         }
         return "{\"items\":[],\"totalElements\":0}";
+    }
+
+    /** One skin of a page of 61 skins, and one without a head, which is left out. */
+    private static String skins(int first) {
+        return "{\"page\":{\"items\":[{\"heroId\":\"" + HERO + "\",\"heroCode\":\"hero\",\"head\":{\"currentVersion\":"
+                + "{\"url\":\"https://img.example/skin-" + first + ".png\"}}},{\"heroId\":\"" + HERO
+                + "\",\"heroCode\":\"hero\",\"head\":null}],\"page\":" + first / 60 + ",\"size\":60,"
+                + "\"totalElements\":61}}";
     }
 
     private static String emblems() {

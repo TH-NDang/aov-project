@@ -46,6 +46,9 @@ jobs:
           - image: page-reader
             context: infra/page-reader
             file: infra/page-reader/Dockerfile
+          - image: image-reader
+            context: infra/image-reader
+            file: infra/image-reader/Dockerfile
     steps:
       - uses: actions/checkout@v5
         with:

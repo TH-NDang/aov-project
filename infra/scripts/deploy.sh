@@ -109,6 +109,7 @@ fi
 changes=$(tr ' ' '\n' <<<"$changes")
 changed() { grep -qE "$1" <<<"$changes"; }
 stack=false wiki=false community=false web=false keycloak=false proxy_image=false caddyfile=false page_reader=false
+image_reader=false
 changed '^(everything/|infra/compose\.yaml|infra/postgres/)' && stack=true
 changed '^(everything/|backend/wiki-service/(src/|pom\.xml|Dockerfile|\.mvn/|mvnw$))' && wiki=true
 changed '^(everything/|backend/community-service/)' && community=true
@@ -117,19 +118,25 @@ changed '^(everything/|infra/keycloak/|backend/wiki-service/infra/local/keycloak
 changed '^(everything/|infra/proxy/Dockerfile$)' && proxy_image=true
 changed '^(everything/|infra/proxy/Caddyfile$)' && caddyfile=true
 changed '^(everything/|infra/page-reader/)' && page_reader=true
+changed '^(everything/|infra/image-reader/)' && image_reader=true
 # Compose settings may change any service: the backends and the frontends follow at no cost.
-if $stack; then wiki=true community=true web=true page_reader=true; fi
+if $stack; then wiki=true community=true web=true page_reader=true image_reader=true; fi
 
 log "Updating to $short: stack=$stack wiki=$wiki community=$community web=$web keycloak=$keycloak" \
-    "proxy-image=$proxy_image caddyfile=$caddyfile page-reader=$page_reader"
+    "proxy-image=$proxy_image caddyfile=$caddyfile page-reader=$page_reader image-reader=$image_reader"
 git -C "$repo" checkout --quiet --detach "$target"
 
 # A service that a commit adds is first deployed by the script of an older commit, which does not know it, and later
-# updates skip it while its files stay the same. So the page reader is also started whenever the target has it and no
-# container of it exists yet.
+# updates skip it while its files stay the same. So the page and image readers are also started whenever the target has
+# them and no container of them exists yet.
 if ! $page_reader && grep -q '^  page-reader:$' compose.yaml && [ -z "$(docker compose ps --all --quiet page-reader || true)" ]; then
     page_reader=true
     log "page-reader: no container yet, so it is started too."
+fi
+if ! $image_reader && grep -q '^  image-reader:$' compose.yaml &&
+    [ -z "$(docker compose ps --all --quiet image-reader || true)" ]; then
+    image_reader=true
+    log "image-reader: no container yet, so it is started too."
 fi
 
 # Images: those CI pushed for this commit (.github/workflows/images.yml), otherwise built here while the old containers
@@ -152,6 +159,7 @@ $keycloak && prepare keycloak keycloak
 $proxy_image && prepare reverse-proxy reverse-proxy
 $web && prepare web-publish web
 $page_reader && prepare page-reader page-reader
+$image_reader && prepare image-reader image-reader
 if [ ${#build[@]} -gt 0 ]; then
     log "Building here: ${build[*]}"
     docker compose build "${build[@]}"
@@ -222,6 +230,11 @@ roll() {
 if $page_reader; then
     docker compose up --detach --no-deps --wait page-reader ||
         log "page-reader did not become healthy; the Indonesian news page stays unread until it does."
+fi
+# The image reader too: the recorder asks it only when an editor presses its button, and says so when it is away.
+if $image_reader; then
+    docker compose up --detach --no-deps --wait image-reader ||
+        log "image-reader did not become healthy; the recorder cannot read pictures until it does."
 fi
 $community && roll community-service 8082 "/api/community/v1/tournaments?page=0&size=1"
 $wiki && roll wiki-service 8080 /api/wiki/v1/regions

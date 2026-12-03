@@ -4,6 +4,7 @@ import { confirmAction } from "@/components/confirm-dialog"
 import { LANE_LABELS } from "@/lib/lanes"
 import { CarryOverBar } from "../../components/game/carry-over-bar"
 import { LineupBoard, type TeamAction } from "../../components/game/lineup-board"
+import { usePictureDrop } from "../../components/game/picture-drop"
 import { usePlayheadValue } from "../../components/game/use-playhead"
 import { carryChange, lineupPlan, loadoutPlan, type CarryChange } from "../../model/carry-over"
 import type { ToolTarget } from "../../model/desk"
@@ -18,6 +19,7 @@ import { seatKey, seatSide, type SeatKey } from "../../model/timeline"
 import { readTimeline } from "../../model/timeline-io"
 import { LoadError } from "../esports-shell"
 import type { GameDesk } from "../game-desk"
+import { dropOnSeat } from "./picture-seat"
 import { CATALOG_WAIT, SeatEditor } from "./seat-editor"
 
 /** The player and the part on screen in the place of the board. */
@@ -67,6 +69,7 @@ function Board({ desk, onOpen }: { desk: GameDesk; onOpen: (editing: Editing) =>
   const { content } = entry
   const events = useMemo(() => readTimeline(content), [content])
   const icon = useMemo(() => referenceIndex(desk.heroes), [desk.heroes])
+  const zone = usePictureDrop()
   const at = usePlayheadValue(desk.playhead, (second) => {
     const place = placeAt([chapter], second)
     return place.kind === "play" || place.kind === "pause" ? Math.floor(place.clock) : null
@@ -120,6 +123,15 @@ function Board({ desk, onOpen }: { desk: GameDesk; onOpen: (editing: Editing) =>
       onPlayer={editable ? (key, playerId) => void setPlayer(desk, key, playerId) : undefined}
       onPart={editable ? (seat, part) => onOpen({ seat, part }) : undefined}
       teamActions={editable ? (side) => teamActions(desk, side) : undefined}
+      drop={
+        editable
+          ? (key) =>
+              zone(
+                () => true,
+                (thing) => dropOnSeat(desk, key, thing),
+              )
+          : undefined
+      }
     />
   )
 }

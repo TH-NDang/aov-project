@@ -1,0 +1,12 @@
+/* Places of the game that take the thing of the picture being carried: framed while it is, filled while it is over them. */
+@layer components {
+  [data-picture-drop="ready"] {
+    outline: 2px dashed var(--esp-gold);
+    outline-offset: 2px;
+    cursor: copy;
+  }
+  [data-picture-drop="ready"][data-picture-over] {
+    outline-style: solid;
+    background: var(--esp-gold-soft);
+  }
+}

@@ -4,6 +4,8 @@ import { useLocation, useNavigate } from "react-router"
 import { PopoverBoundary } from "@aov/ui/components/popover"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useHotkeys } from "@/app/hotkeys"
+import { PictureDialog } from "../components/game/picture-dialog"
+import { PictureDropProvider } from "../components/game/picture-drop"
 import { useVideoSettings } from "../components/game/use-video-settings"
 import { MatchSwitcher } from "../components/series/match-switcher"
 import { StudioHead } from "../components/series/studio-head"
@@ -26,6 +28,7 @@ import { useDeskTools, type MomentForms } from "./desk-tools"
 import { StudioPage, tournamentPath, type Access } from "./esports-shell"
 import type { GameActions, GameDesk } from "./game-desk"
 import { GameDeskView } from "./game-desk-view"
+import { usePictureDesk } from "./picture-desk"
 import { GameSetupView, StudioDock } from "./studio-dock"
 import { useVideoLink } from "./studio-video"
 import { StudioWatch } from "./studio-watch"
@@ -158,6 +161,10 @@ function useStudio(props: MatchStudioProps) {
     else if (mark) seek(mark.second)
   }
   const video = useVideoLink({ games, recording, savers, actions, onArrival: words.setArrival })
+  /** The element of the video, which a picture of the tab is cut to. */
+  const view = useRef<HTMLDivElement>(null)
+  // A picture is read in the catalogue of the game on the desk.
+  const picture = usePictureDesk(editable && gameId ? content.catalog : undefined)
 
   return {
     ...props,
@@ -215,6 +222,10 @@ function useStudio(props: MatchStudioProps) {
     linking: editable && !recording.videoId && !!youtubeVideoId(video.link),
     attachVideo: video.attachVideo,
     attaching: video.attaching,
+    view,
+    picture,
+    /** Takes the frame of the video to read what it shows; null while no game on the desk can take it. */
+    capture: picture.ready ? () => void picture.take(view.current) : null,
     shareLink: (second: number) => {
       const url = new URL(window.location.href)
       url.searchParams.set("t", String(Math.round(second)))
@@ -246,52 +257,71 @@ export function MatchStudio(props: MatchStudioProps) {
   const { focused, entry } = studio.recording
   return (
     <WikiReferences rulesetId={studio.catalog?.resolvedContext?.rulesetId ?? ""}>
-      <StudioPage fullscreen={studio.fullscreen}>
-        {/* Popovers of the dock and the head open over the dock, never over the picture or the timeline. */}
-        <PopoverBoundary.Provider value={studio.compact ? (room ?? dock) : dock}>
-          <div className="esp-desk" data-video={studio.recording.videoId ? undefined : "none"}>
-            <StudioHead
-              tournament={{
-                name: tournament.content.name,
-                path: `${tournamentPath(tournament.id)}?step=schedule&match=${series.id}`,
-                back: fromSchedule ? () => void navigate(-1) : undefined,
-              }}
-              content={series.content}
-              team={team}
-              mode={editable ? "record" : "view"}
-              onMode={access.canWrite ? (mode) => studio.onMode(mode === "record") : undefined}
-              publish={
-                studio.publishing
-                  ? {
-                      waiting,
-                      open: panel === "publish",
-                      onOpen: () => studio.openPanel(panel === "publish" ? null : "publish"),
-                    }
-                  : null
-              }
-              menuOpen={panel === "match"}
-              onMenu={() => studio.openPanel(panel === "match" ? null : "match")}
-              switcher={
-                <MatchSwitcher
-                  records={studio.records}
-                  seriesId={series.id}
-                  team={team}
-                  editing={editable}
-                  keysEnabled={hotkeys}
-                />
-              }
-            />
-            <StudioWatch studio={studio} onRoom={setRoom} />
-            <StudioDock studio={studio} onDock={setDock}>
-              {focused && entry ? (
-                <GameDeskView key={focused.gameId} studio={studio} entry={entry} chapter={focused} />
-              ) : (
-                <GameSetupView studio={studio} />
-              )}
-            </StudioDock>
-          </div>
-        </PopoverBoundary.Provider>
-      </StudioPage>
+      <PictureDropProvider onTaken={studio.picture.markUsed}>
+        <StudioPage fullscreen={studio.fullscreen}>
+          {/* Popovers of the dock and the head open over the dock, never over the picture or the timeline. */}
+          <PopoverBoundary.Provider value={studio.compact ? (room ?? dock) : dock}>
+            <div className="esp-desk" data-video={studio.recording.videoId ? undefined : "none"}>
+              <StudioHead
+                tournament={{
+                  name: tournament.content.name,
+                  path: `${tournamentPath(tournament.id)}?step=schedule&match=${series.id}`,
+                  back: fromSchedule ? () => void navigate(-1) : undefined,
+                }}
+                content={series.content}
+                team={team}
+                mode={editable ? "record" : "view"}
+                onMode={access.canWrite ? (mode) => studio.onMode(mode === "record") : undefined}
+                publish={
+                  studio.publishing
+                    ? {
+                        waiting,
+                        open: panel === "publish",
+                        onOpen: () => studio.openPanel(panel === "publish" ? null : "publish"),
+                      }
+                    : null
+                }
+                menuOpen={panel === "match"}
+                onMenu={() => studio.openPanel(panel === "match" ? null : "match")}
+                switcher={
+                  <MatchSwitcher
+                    records={studio.records}
+                    seriesId={series.id}
+                    team={team}
+                    editing={editable}
+                    keysEnabled={hotkeys}
+                  />
+                }
+              />
+              <StudioWatch studio={studio} onRoom={setRoom} />
+              <StudioDock studio={studio} onDock={setDock}>
+                {focused && entry ? (
+                  <GameDeskView key={focused.gameId} studio={studio} entry={entry} chapter={focused} />
+                ) : (
+                  <GameSetupView studio={studio} />
+                )}
+              </StudioDock>
+            </div>
+          </PopoverBoundary.Provider>
+        </StudioPage>
+        {editable && (
+          <PictureDialog
+            open={studio.picture.open}
+            picture={studio.picture.picture}
+            region={studio.picture.region}
+            things={studio.picture.things}
+            reading={studio.picture.reading}
+            problem={studio.picture.problem}
+            text={studio.picture.text}
+            canRetake={studio.picture.canCapture && !!studio.recording.videoId}
+            onOpenChange={studio.picture.setOpen}
+            onRegion={studio.picture.choose}
+            onFile={studio.picture.openFile}
+            onText={studio.picture.setText}
+            onRetake={() => void studio.picture.retake(studio.view.current)}
+          />
+        )}
+      </PictureDropProvider>
     </WikiReferences>
   )
 }

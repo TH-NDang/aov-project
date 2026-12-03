@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { PictureTray } from "../components/game/picture-tray"
 import { GameSetup } from "../components/series/game-setup"
 import { GameTabs } from "../components/series/game-tabs"
 import { NextStep } from "../components/series/next-step"
@@ -196,7 +197,7 @@ export function StudioDock({
   onDock: (dock: HTMLElement | null) => void
   children: ReactNode
 }) {
-  const { series, games, team, access, editable, recording, views, progressOf, issues } = studio
+  const { series, games, team, access, editable, recording, views, progressOf, issues, picture } = studio
   const { chapters, focused, entry } = recording
   // A write of a game that left the desk is still answered; a refusal of it is told here, the desk tells its own.
   const refused = useSyncExternalStore(studio.savers.subscribe, studio.savers.refused).filter(
@@ -229,6 +230,19 @@ export function StudioDock({
       <p key="failure" role="alert" className="type-body text-destructive">
         {studio.addGame.failure}
       </p>
+    ),
+    editable && (picture.picture || picture.problem) && (
+      <PictureTray
+        key="picture"
+        things={picture.things}
+        used={picture.used}
+        url={picture.picture?.url ?? null}
+        reading={picture.reading}
+        problem={picture.problem}
+        missingIcons={picture.missingIcons}
+        onOpen={() => picture.setOpen(true)}
+        onClose={picture.clear}
+      />
     ),
     ...refused.map((refusal) => (
       <p key={`refused-${refusal.gameId}`} role="alert" className="type-body text-destructive">

@@ -1085,6 +1085,24 @@ bộ "Đề cử Pro" chụp từ game trên Wiki dùng cấp I của hai nhánh
 - **Dịch vụ:** `GameRules` đã giữ đúng luật này (cùng nhánh là cấp I và II, khác nhánh là hai cấp I), không đổi.
   Dữ liệu thật ngày 02/12/2026: 6 tuyển thủ trong 19.539 ván có phù hiệu phụ, đều là một cấp I, không ván nào sai luật.
 
+## Lấy thông tin từ ảnh khi ghi ván (03/12/2026, ADR-045)
+
+Chủ dự án yêu cầu ngày 03/12/2026: trong trình ghi, bấm "Lấy thông tin" để chụp khung video (mặc định cả khung, kéo gọn
+được), lấy nhanh tướng, trang bị, phù hiệu, phụ trợ có trong ảnh rồi kéo thả vào đúng chỗ; bảng ngọc chỉ khi màn hình có
+tên ngọc. Không dùng AI bên ngoài, không gắn với bố cục màn hình nào, để sau này đọc được cả ảnh người dùng tải lên.
+
+- **Dịch vụ:** `image-reader` (`infra/image-reader`) tìm biểu tượng của danh mục ở bất kỳ chỗ và cỡ nào trong ảnh (từ 18 điểm
+  ảnh hoặc 1,65% cạnh dài), so cả trang phục của tướng; tên bảng ngọc đọc bằng Indra OCR khi có `text`. Mỗi thứ có `score`,
+  `sure` và `alternatives` (thứ vẽ giống hệt, như các bậc của một phụ trợ).
+- `POST /admin/image-readings` (`tournament:write`, bảng API dưới) nhận ảnh PNG, JPEG hoặc WebP tối đa 8 MB với tham số danh
+  mục của ván, trả tham chiếu của danh mục. Chỉ đọc, không lưu ảnh, không cần migration.
+- **Admin:** nút "Lấy thông tin" ở trình ghi. Trên Chrome máy tính nó chia sẻ chính tab, cắt theo khung video và giữ luồng
+  tới khi rời trận; ở đâu cũng dán hoặc chọn được ảnh. Ảnh mở với vùng là cả khung và đọc ngay; kéo một vùng nhỏ hơn thì đọc
+  lại vùng đó. Kết quả nhóm theo loại, thứ chưa chắc có viền nét đứt; kéo thả (hoặc chạm rồi chạm chỗ đặt trên điện thoại)
+  vào ô cấm/chọn, trang bị đã lên, phù hiệu, phụ trợ, bảng ngọc của tuyển thủ đang mở. Thả vào chỗ đã có thì hỏi trước khi
+  thay; thả sai loại thì không nhận.
+- `IMAGE_READER_URL` trống thì nút báo dịch vụ đang tắt (503 `TOURNAMENT_IMAGE_READER_UNAVAILABLE`).
+
 ## Công bố ván còn thiếu dữ liệu (25/11/2026)
 
 Trước đây ván phải đủ tuyển thủ, phụ trợ và bốn lượt cấm mỗi bên mới công bố được, nên 1.281 trong 2.007 ván có đủ mười tướng
@@ -1612,6 +1630,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /admin/reference-catalog?q=&kind= | Khớp tên rồi hoạt động gần nhất; tra theo `ids` không xếp hạng |
 | GET /admin/build-roles?heroId= | {items: {itemId: CORE \| PROTECTIVE}}: vai trò ghi gần nhất của mỗi món, cho tướng này trước rồi tướng bất kỳ (xem "Trang bị đã lên") |
 | GET /admin/build-suggestions?heroId=&lane=&gameId=&region=&locale=&seasonId=&patchVariantId=&includeUnscoped= | {heroId,lane,roles,spells,enchantments,arcana,items}: mỗi phần `{basis HERO \| RELATED \| NATURE \| NONE, games, heroes, picks [{id,games,primary?,tier?,color?,count?}], combos?}`; trang bị và ngọc chỉ cấp 3, bỏ ván `gameId` (xem "Gợi ý build khi ghi ván", ADR-043) |
+| POST /admin/image-readings?region=&locale=&seasonId=&patchVariantId=&includeUnscoped=&text= | Thân là ảnh (`image/png`, `image/jpeg`, `image/webp`, tối đa 8 MB). {width,height,found [{kind HERO \| ITEM \| ENCHANTMENT \| SPELL \| ARCANA, id, box {x,y,width,height}, score, sure, alternatives [{kind,id}], source ICON \| TEXT, text?, count?}], missingIcons}; 400 `TOURNAMENT_IMAGE_UNREADABLE`, 503 `TOURNAMENT_IMAGE_READER_UNAVAILABLE` (xem "Lấy thông tin từ ảnh khi ghi ván", ADR-045) |
 | GET /admin/series?q=&tournamentId=, /admin/games?tournamentId= | Trận/ván; trong một giải theo lịch, xuyên giải theo độ khớp rồi mới nhất |
 | GET /admin/tournaments/stats | [{tournamentId,teams,matches,played}], không tải từng trận |
 | GET /admin/link-review?kind=&page=&size=, /admin/link-review/facets | Chỗ còn chữ chưa có liên kết / số đếm theo `kind` (xem "Liên kết cần xem") |

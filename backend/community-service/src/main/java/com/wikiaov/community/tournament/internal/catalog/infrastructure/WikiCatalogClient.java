@@ -29,6 +29,10 @@ public class WikiCatalogClient implements WikiCatalogSource {
     private static final int REFERENCE_PAGE_SIZE = 100;
     /** The heroes of the game fit in a few pages; a list longer than this is read no further. */
     private static final int MAX_PROFILE_PAGES = 10;
+    /** The largest page the public skin list answers. */
+    private static final int SKIN_PAGE_SIZE = 60;
+    /** The skins of the game fit in a few dozen pages; a list longer than this is read no further. */
+    private static final int MAX_SKIN_PAGES = 60;
 
     private final RestClient client;
 
@@ -139,6 +143,28 @@ public class WikiCatalogClient implements WikiCatalogSource {
             }
         }
         return List.copyOf(profiles);
+    }
+
+    @Override
+    public List<SkinHead> skinHeads(String region, String locale) {
+        var heads = new ArrayList<SkinHead>();
+        for (int page = 0; page < MAX_SKIN_PAGES; page++) {
+            int at = page;
+            var rows = map(read(builder -> builder.path("/api/wiki/v1/skins").queryParam("region", region)
+                    .queryParam("locale", locale).queryParam("page", at).queryParam("size", SKIN_PAGE_SIZE).build())
+                    .get("page"));
+            var items = maps(rows.get("items"));
+            for (var row : items) {
+                String url = url(map(row.get("head")));
+                if (url != null) {
+                    heads.add(new SkinHead(uuid(row.get("heroId")), string(row.get("heroCode")), url));
+                }
+            }
+            if (items.isEmpty() || (long) (page + 1) * SKIN_PAGE_SIZE >= number(rows.get("totalElements"))) {
+                break;
+            }
+        }
+        return List.copyOf(heads);
     }
 
     private Map<String, Object> read(Function<UriBuilder, URI> uri) {

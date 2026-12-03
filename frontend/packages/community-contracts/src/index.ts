@@ -331,6 +331,26 @@ export type BuildSuggestion = {
   arcana: SuggestedPart
   items: SuggestedPart
 }
+/** The catalogue lists a thing found in a picture comes from (ADR-045). */
+export type PictureKind = "HERO" | "ITEM" | "ENCHANTMENT" | "SPELL" | "ARCANA"
+/**
+ * One thing of the game's catalogue found in a picture, at a box in the picture's pixels. `sure` when it scored high and
+ * far above anything else; `alternatives` are things drawn the same, closest first. A name read from the picture's text
+ * (`source` TEXT) carries its line and, when the line gives one, a count.
+ */
+export type PictureFind = {
+  kind: PictureKind
+  id: string
+  box: { x: number; y: number; width: number; height: number }
+  score: number
+  sure: boolean
+  alternatives: { kind: PictureKind; id: string }[]
+  source: "ICON" | "TEXT"
+  text?: string
+  count?: number
+}
+/** What the image reader found in a picture; `missingIcons` counts icons of the catalogue it could not load. */
+export type PictureReading = { width: number; height: number; found: PictureFind[]; missingIcons: number }
 export type Participant = {
   playerId?: string | null
   lane: Lane

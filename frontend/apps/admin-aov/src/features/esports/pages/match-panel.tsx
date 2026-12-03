@@ -32,6 +32,7 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ["7", "8", "9"], text: "Trụ, Rồng, Tà thần của bên đỏ", recording: true },
   { keys: ["T"], text: "Bắt đầu, kết thúc giao tranh", recording: true },
   { keys: ["E"], text: "Mục tiêu khác, ghi bằng biểu mẫu", recording: true },
+  { keys: ["I"], text: "Lấy thông tin từ khung video", recording: true },
   { keys: ["Alt", "←", "→"], text: "Dời mốc đang chọn 1 giây (giữ Shift: 5 giây)", recording: true },
   { keys: ["Delete"], text: "Xóa diễn biến đang chọn", recording: true },
   { keys: ["Ctrl", "Z"], text: "Hoàn tác thay đổi gần nhất của ván", recording: true },

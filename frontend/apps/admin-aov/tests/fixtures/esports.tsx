@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Link, MemoryRouter, Route, Routes } from "react-router"
 import "@aov/ui/styles.css"
-import type { DocumentView, GameContent } from "@aov/community-contracts"
+import type { Catalog, DocumentView, GameContent, PictureFind, PictureReading } from "@aov/community-contracts"
 import { EDITOR, matchBackend } from "./esports-backend"
 import * as data from "./esports-data"
 import { buildSuggestion, loadoutCatalog } from "./esports-loadout"
@@ -64,6 +64,40 @@ const STATES: Record<string, Parameters<typeof matchBackend>[0]> = {
   clash: { games: [data.game, without(data.game2, { sourceTimestampSeconds: 1200, draft: undefined })] },
 }
 
+/**
+ * What the image reader would find in any picture: the heroes, spells and items of the fixture catalogue laid out as a
+ * scoreboard of a 1280 by 720 frame, two of them unsure, and the arcana of the loadout catalogue by name.
+ */
+function pictureReading(catalog: Catalog): PictureReading {
+  const box = (x: number, y: number, side = 40) => ({ x, y, width: side, height: side })
+  const icon = (kind: PictureFind["kind"], id: string, x: number, y: number, sure = true): PictureFind => ({
+    kind,
+    id,
+    box: box(x, y),
+    score: sure ? 0.9 : 0.78,
+    sure,
+    alternatives: [],
+    source: "ICON",
+  })
+  const found = catalog.heroes.slice(0, 10).flatMap((hero, row) => {
+    const y = 60 + row * 60
+    return [
+      icon("HERO", hero.id, 40, y),
+      ...catalog.spells.slice(row % 2, (row % 2) + 1).map((spell) => icon("SPELL", spell.id, 100, y)),
+      ...catalog.items
+        .slice(row % 3, (row % 3) + 4)
+        .map((item, at) => icon("ITEM", item.id, 160 + at * 50, y, !(row === 2 && at === 1))),
+    ]
+  })
+  const arcana = catalog.arcana.slice(0, 3).map((stone, at): PictureFind => ({
+    ...icon("ARCANA", stone.id, 900, 100 + at * 40),
+    source: "TEXT",
+    text: `${stone.name} x10`,
+    count: 10,
+  }))
+  return { width: 1280, height: 720, found: [...found, ...arcana], missingIcons: 0 }
+}
+
 const match = matchBackend(STATES[options.get("match") ?? ""])
 const backend = fakeBackend((request) => {
   if (request.pathname === "/auth/refresh") return json({ accessToken: "fixture-only", expiresIn: 3600 })
@@ -80,6 +114,8 @@ const backend = fakeBackend((request) => {
           },
     )
   if (request.pathname === "/users/me") return json({ locale: "vi-VN" })
+  if (request.pathname === "/admin/image-readings")
+    return json(pictureReading(options.has("loadout") ? loadoutCatalog : data.catalog))
   if (options.has("loadout") && request.pathname === "/admin/catalog") return json(loadoutCatalog)
   if (options.has("loadout") && request.pathname === "/admin/build-suggestions")
     return json(buildSuggestion(request.url.searchParams.get("heroId") ?? "", request.url.searchParams.get("lane")))

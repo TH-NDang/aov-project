@@ -1,0 +1,129 @@
+import assert from "node:assert/strict"
+import { beforeEach, test } from "node:test"
+import type { ReactNode } from "react"
+import type { PictureKind, Reference } from "@aov/community-contracts"
+import type { GameDesk } from "../src/features/esports/pages/game-desk"
+import type { PictureThing } from "../src/features/esports/model/picture-reading"
+import { answerConfirm, click, render, withDom } from "./fixtures/dom"
+import { catalog, deskOf, emptyGame, type DeskOptions } from "./fixtures/esports-desk"
+import { popoverGlobals } from "./fixtures/esports-ui"
+
+withDom({ url: "http://localhost:5175/tournaments/t/matches/s", globals: popoverGlobals })
+beforeEach(() => localStorage.clear())
+
+const { PictureDropProvider } = await import("../src/features/esports/components/game/picture-drop")
+const { PictureTray } = await import("../src/features/esports/components/game/picture-tray")
+const { DraftTool } = await import("../src/features/esports/pages/tools/draft-tool")
+const { LineupTool } = await import("../src/features/esports/pages/tools/lineup-tool")
+
+const thing = (kind: PictureKind, reference: Reference, y = 0): PictureThing => ({
+  key: `${kind}:${reference.id}:${y}`,
+  kind,
+  reference,
+  box: { x: 0, y, width: 20, height: 20 },
+  sure: true,
+  count: null,
+  alternatives: [],
+})
+const hero = (name: string) =>
+  thing(
+    "HERO",
+    catalog.heroes.find((entry) => entry.name === name)!,
+  )
+const spell = (name: string) =>
+  thing(
+    "SPELL",
+    catalog.spells.find((entry) => entry.name === name)!,
+  )
+
+/** A tool of the desk with the tray of a reading beside it; `taken` lists what was recorded from it. */
+async function withTray(things: PictureThing[], tool: (desk: GameDesk) => ReactNode, options: DeskOptions = {}) {
+  const desk = deskOf(options)
+  const taken: string[] = []
+  await render(
+    <PictureDropProvider onTaken={(entry) => taken.push(entry.key)}>
+      <PictureTray
+        things={things}
+        used={new Set()}
+        url={null}
+        reading={false}
+        problem={null}
+        missingIcons={0}
+        onOpen={() => {}}
+        onClose={() => {}}
+      />
+      <desk.kept.Host>{tool}</desk.kept.Host>
+    </PictureDropProvider>,
+  )
+  return { ...desk.kept, taken }
+}
+const inTray = (name: string) => document.querySelector<HTMLElement>(`.esp-tray-thing[aria-label="${name}"]`)
+const slot = (order: number) => document.querySelector<HTMLElement>(`[data-turn="${order}"]`)
+const ready = () => [...document.querySelectorAll("[data-picture-drop]")].length
+
+test("a hero pressed in the tray and then on the next turn is that turn", async () => {
+  const kept = await withTray([hero("Keera"), hero("Omen")], (desk) => <DraftTool desk={desk} />, {
+    content: emptyGame({ draft: { startSecond: 100, lockedSecond: null, turns: [] } }),
+  })
+  assert.equal(ready(), 0, "nothing is framed while nothing is held")
+  await click(inTray("Keera"), "Keera in the tray")
+  assert.equal(inTray("Keera")!.getAttribute("aria-pressed"), "true")
+  assert.ok(ready() > 0, "the turns are framed")
+  await click(slot(3), "turn 3")
+  assert.deepEqual(kept.said, ["Ghi lượt 1 trước."])
+  assert.equal(kept.content().draft!.turns.length, 0)
+
+  await click(inTray("Keera"), "Keera in the tray")
+  await click(slot(1), "turn 1")
+  assert.deepEqual(
+    kept.content().draft!.turns.map((turn) => [turn.order, turn.side, turn.hero?.name]),
+    [[1, "BLUE", "Keera"]],
+  )
+  assert.equal(kept.changes.at(-1)?.text, "Đã ghi lượt 1, AZU cấm Keera")
+  assert.deepEqual(kept.taken, ["HERO:keera:0"])
+  assert.equal(ready(), 0, "the hero was let go")
+
+  await click(inTray("Omen"), "Omen in the tray")
+  await click(slot(1), "turn 1 again")
+  await answerConfirm("Đổi lượt")
+  assert.equal(kept.content().draft!.turns[0]!.hero?.name, "Omen")
+})
+
+test("a spell dropped on a player of the line-ups replaces theirs after asking", async () => {
+  const kept = await withTray([spell("Trừng trị")], (desk) => <LineupTool desk={desk} target={null} />)
+  await click(inTray("Trừng trị"), "the spell in the tray")
+  const top = document.querySelector<HTMLElement>('[data-seat="BLUE:TOP"]')
+  assert.equal(top?.getAttribute("data-picture-drop"), "ready")
+  await click(top, "the blue top laner")
+  await answerConfirm("Thay phụ trợ")
+  const player = kept.content().sides[0]!.participants[0]!
+  assert.equal(player.spell?.name, "Trừng trị")
+  assert.match(kept.changes.at(-1)!.text, /^Đã ghi phụ trợ của .+: Trừng trị$/)
+  assert.equal(kept.taken.length, 1)
+})
+
+test("a hero the team did not pick is sent to the draft", async () => {
+  const kept = await withTray([hero("Keera")], (desk) => <LineupTool desk={desk} target={null} />)
+  await click(inTray("Keera"), "Keera in the tray")
+  await click(document.querySelector('[data-seat="BLUE:MID"]'), "the blue mid laner")
+  assert.deepEqual(kept.said, ["Keera chưa có trong lượt chọn của AZU. Thả vào Cấm chọn trước."])
+  assert.deepEqual(kept.taken, [])
+})
+
+test("an item goes to the items of the player open in the editor, and opens them", async () => {
+  const item = thing(
+    "ITEM",
+    catalog.items.find((entry) => entry.name === "Gươm Loki")!,
+  )
+  const kept = await withTray([item], (desk) => <LineupTool desk={desk} target={{ seat: "BLUE:TOP", part: "spell" }} />)
+  await click(inTray("Gươm Loki"), "the item in the tray")
+  const place = (part: string) => document.querySelector<HTMLElement>(`[data-place="${part}"]`)
+  assert.equal(place("spell")?.hasAttribute("data-picture-drop"), false, "a spell's place takes no item")
+  assert.ok(document.querySelector('[data-ten-seat="RED:MID"][data-picture-drop]'), "every player takes it")
+  await click(place("equipment"), "the items of the player")
+  assert.deepEqual(
+    kept.content().sides[0]!.participants[0]!.build?.map((step) => step.item.name),
+    ["Gươm Loki"],
+  )
+  assert.equal(place("equipment")?.getAttribute("aria-pressed"), "true")
+})

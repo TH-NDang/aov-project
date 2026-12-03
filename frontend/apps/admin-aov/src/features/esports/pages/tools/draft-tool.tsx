@@ -1,17 +1,18 @@
 import { useMemo, useState } from "react"
-import type { GameContent, Side } from "@aov/community-contracts"
+import type { GameContent, Reference, Side } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { BAN_FACE } from "@aov/ui/components/draft-marks"
 import { confirmAction } from "@/components/confirm-dialog"
 import { DraftBoard, UsedHeroes, turnWords, type BoardSlot } from "../../components/game/draft-board"
+import { usePictureDrop } from "../../components/game/picture-drop"
 import { HeroIcon } from "../../components/primitives"
-import { DRAFT_ORDER, draftSlots, lacksTurns, type DraftedHero } from "../../model/draft"
+import { DRAFT_ORDER, draftSlots, lacksTurns, turnUnavailable, type DraftedHero } from "../../model/draft"
 import { referenceIndex } from "../../model/game-view"
-import { heroKeys } from "../../model/series-rules"
+import { heroKeys, unavailableReason } from "../../model/series-rules"
 import type { KeptChanges } from "../desk-changes"
 import { LoadError } from "../esports-shell"
 import type { GameDesk } from "../game-desk"
-import { useDraftRecorder, type DraftRecorder } from "./draft-recorder"
+import { addTurn, changeTurn, useDraftRecorder, type DraftRecorder } from "./draft-recorder"
 import { TurnList } from "./draft-turns"
 import { TurnPicker } from "./turn-picker"
 
@@ -25,6 +26,7 @@ export function DraftTool({ desk, kept }: { desk: GameDesk; kept?: KeptChanges }
   const { editable, view, locks } = desk
   const icon = useMemo(() => referenceIndex(desk.heroes), [desk.heroes])
   const [selected, setSelected] = useState<number | null>(null)
+  const zone = usePictureDrop()
   const next = draft.turns.length
   // Line-ups without an order have no turns to draw; while those are typed, the board shows what is typed.
   const slots = lacksTurns(content) && !collecting ? recordedSlots(content, icon) : turnSlots(draft, icon)
@@ -42,6 +44,15 @@ export function DraftTool({ desk, kept }: { desk: GameDesk; kept?: KeptChanges }
           locks={locks}
           onSelect={editable ? (index) => setSelected(index === chosen || index >= next ? null : index) : undefined}
           onSwapSides={editable ? () => void recorder.swap() : undefined}
+          drop={
+            editable
+              ? (slot) =>
+                  zone(
+                    (thing) => thing.kind === "HERO",
+                    (thing) => dropOnTurn(desk, recorder, slot.index, thing.reference),
+                  )
+              : undefined
+          }
         />
         <UsedHeroes game={view} locks={locks} icon={icon} />
       </div>
@@ -75,6 +86,53 @@ export function DraftTool({ desk, kept }: { desk: GameDesk; kept?: KeptChanges }
       </div>
     </div>
   )
+}
+
+/**
+ * Records a hero carried from a picture in a turn: the next one is taken, a recorded one is changed after asking, a
+ * later one waits for the turns before it. Answers whether it was recorded.
+ */
+async function dropOnTurn(desk: GameDesk, recorder: DraftRecorder, index: number, reference: Reference) {
+  const { draft, write } = recorder
+  const hero = { id: reference.id, name: reference.name }
+  const next = draft.turns.length
+  if (index > next) {
+    desk.say(`Ghi lượt ${next + 1} trước.`)
+    return false
+  }
+  const stored = index < next ? draft.turns[index] : undefined
+  const turn = stored ?? draftSlots(draft)[index]
+  if (!turn) return false
+  const { team } = desk.view.sides[turn.side]
+  const teamName = (id: string) =>
+    Object.values(desk.view.sides).find((side) => side.team.id === id)?.team.shortName ?? "Đội"
+  const reason = unavailableReason(turnUnavailable(draft, index, turn, team.id, desk.locks, teamName), hero)
+  if (reason) {
+    desk.say(`Không ghi được ${hero.name} ở lượt ${index + 1}: ${reason.toLocaleLowerCase("vi")}.`)
+    return false
+  }
+  if (!stored) {
+    write(
+      addTurn(
+        { order: index + 1, kind: turn.kind, side: turn.side, hero },
+        `Đã ghi lượt ${index + 1}, ${team.shortName} ${turnWords(turn.kind)} ${hero.name}`,
+      ),
+    )
+    return true
+  }
+  if (heroKeys(stored.hero).some((key) => heroKeys(hero).includes(key))) {
+    desk.say(`Lượt ${index + 1} đã là ${hero.name}.`)
+    return false
+  }
+  const was = stored.hero?.name ?? "không cấm"
+  const accepted = await confirmAction({
+    title: `Đổi lượt ${index + 1}?`,
+    description: `${team.shortName} ${turnWords(turn.kind)}: ${was} → ${hero.name}.`,
+    confirmLabel: "Đổi lượt",
+  })
+  if (!accepted) return false
+  write(changeTurn(index, { hero }, `Đã đổi lượt ${index + 1}: ${was} → ${hero.name}`))
+  return true
 }
 
 /** Turns typed so far followed by those the usual order still has. */

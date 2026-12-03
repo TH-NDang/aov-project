@@ -4,6 +4,7 @@ import {
   Minimize,
   Pause,
   Play,
+  ScanSearch,
   SkipBack,
   SkipForward,
   SlidersHorizontal,
@@ -47,6 +48,10 @@ export type TransportProps = {
   onToggle: () => void
   onSeek: (second: number) => void
   onStep: (direction: 1 | -1) => void
+  /** Takes the frame on screen to read what it shows; absent while nothing can be read. */
+  onCapture?: (() => void) | null
+  /** The frame is being taken. */
+  capturing?: boolean
 }
 
 /** A control of the row: an icon or a short text, named for screen readers and under the pointer with its key. */
@@ -213,6 +218,17 @@ export function Transport(props: TransportProps) {
       <Time {...props} />
       <PlaceWords {...props} />
       <span className="esp-transport-end">
+        {props.onCapture && (
+          <Key
+            label="Lấy thông tin"
+            hint="Lấy thông tin từ khung video"
+            shortcut="I"
+            pressed={props.capturing || undefined}
+            onClick={props.onCapture}
+          >
+            <ScanSearch size={16} />
+          </Key>
+        )}
         {steps && (
           <Key label={silent ? "Bật tiếng" : "Tắt tiếng"} shortcut="M" onClick={() => props.onSound(otherSound(sound))}>
             {silent ? <VolumeX size={16} /> : <Volume2 size={16} />}

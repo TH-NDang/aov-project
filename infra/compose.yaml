@@ -349,6 +349,32 @@ services:
       retries: 3
     logging: *logging
 
+  # Image reader of the match recorder (ADR-045): community-service sends it a picture the editor captured and the
+  # icons and names of the game's catalogue, and it answers the heroes, items, emblems, spells and arcana it finds.
+  # Icons are read only from the public media address. No port leaves this network.
+  image-reader:
+    image: aov/image-reader:${IMAGE_TAG:-local}
+    build:
+      context: ./image-reader
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      ICON_PREFIXES: ${MEDIA_PUBLIC_BASE_URL:-}
+      READER_THREADS: ${IMAGE_READER_THREADS:-2}
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${IMAGE_READER_MEM_LIMIT:-1g}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8096/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logging
+
   wiki-service:
     image: aov/wiki-service:${IMAGE_TAG:-local}
     build:
@@ -437,6 +463,8 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD: ${COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD:-5}
       COMMUNITY_TRANSLATION_HOURLY: ${COMMUNITY_TRANSLATION_HOURLY:-30}
+      # Reads pictures for the match recorder (ADR-045); empty turns the reading off.
+      IMAGE_READER_URL: http://image-reader:8096
     mem_limit: ${COMMUNITY_MEM_LIMIT:-768m}
     stop_grace_period: 40s
     depends_on:

@@ -7,6 +7,7 @@ import type { GameView, IconRef } from "../../model/game-view"
 import { heroKeys, type HeroLocks, type HeroUse } from "../../model/series-rules"
 import { HeroIcon } from "../primitives"
 import { EntityRef } from "./entity-ref"
+import type { DropZone } from "./picture-drop"
 import "./draft.css"
 
 /** One place of the board. Without an order, as in an imported game, only its team and its kind are known. */
@@ -52,6 +53,7 @@ export function DraftBoard({
   locks,
   onSelect,
   onSwapSides,
+  drop,
 }: {
   game: GameView
   slots: BoardSlot[]
@@ -62,6 +64,8 @@ export function DraftBoard({
   /** Absent while viewing. */
   onSelect?: (index: number) => void
   onSwapSides?: () => void
+  /** How a slot takes a hero carried from a picture, while recording. */
+  drop?: (slot: BoardSlot) => DropZone
 }) {
   const slot = (entry: BoardSlot) => {
     const team = game.sides[entry.side].team
@@ -90,6 +94,7 @@ export function DraftBoard({
       "data-turn": entry.order ?? undefined,
       "data-recorded": entry.recorded || undefined,
       "data-next": entry.index === next || undefined,
+      ...drop?.(entry),
     }
     if (onSelect && (entry.recorded || entry.index === next))
       return (

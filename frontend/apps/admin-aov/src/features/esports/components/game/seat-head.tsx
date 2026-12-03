@@ -21,6 +21,7 @@ import { HeroIcon } from "../primitives"
 import { ItemIcon } from "./build-item"
 import { ReferenceIcon } from "./loadout-fields"
 import { ArcanaRing } from "./loadout-summary"
+import type { DropZone } from "./picture-drop"
 import { SeatDots } from "./seat-dots"
 import "./seat-head.css"
 
@@ -34,6 +35,7 @@ export function SeatStrip({
   chosen,
   onChoose,
   onBack,
+  drop,
 }: {
   game: GameView
   content: GameContent
@@ -41,6 +43,8 @@ export function SeatStrip({
   chosen: SeatKey
   onChoose: (seat: SeatKey) => void
   onBack: () => void
+  /** How a player takes what is carried from a picture. */
+  drop?: (seat: SeatKey) => DropZone
 }) {
   const face = (seat: GameSeat) => {
     const participant = participantAt(content, seat.key)
@@ -55,6 +59,7 @@ export function SeatStrip({
         aria-label={participant ? `${name}: ${seatState(participant, content.durationSeconds, index)}` : name}
         title={name}
         onClick={() => onChoose(seat.key)}
+        {...drop?.(seat.key)}
       >
         <HeroIcon hero={seat.hero} size={34} title="" className="aspect-square h-auto! w-full! rounded-md" />
         {participant && <SeatDots participant={participant} duration={content.durationSeconds} index={index} />}
@@ -114,6 +119,7 @@ export function BuildBoard({
   catalog,
   open,
   onOpen,
+  drop,
 }: {
   participant: Participant
   /** How long the game lasted, when known. */
@@ -123,6 +129,8 @@ export function BuildBoard({
   catalog?: Catalog | null
   open: LoadoutPart
   onOpen: (part: LoadoutPart) => void
+  /** How a part takes what is carried from a picture. */
+  drop?: (part: LoadoutPart) => DropZone
 }) {
   const find = (references: Reference[] | undefined, selection: Selection | null | undefined) =>
     references?.find((entry) => (selection?.id ? entry.id === selection.id : entry.name === selection?.name))
@@ -153,6 +161,7 @@ export function BuildBoard({
         aria-pressed={part === open}
         aria-label={`${PART_NAMES[part]}: ${state === "hidden" ? "không hiển thị" : count ? `${count} ${PART_WORDS[part]}` : state === "done" ? "đã ghi" : "chưa ghi"}`}
         onClick={() => onOpen(part)}
+        {...drop?.(part)}
       >
         {PART_NAMES[part]}
         {count && <span className="esp-board-count esp-num">{count}</span>}
