@@ -1434,6 +1434,22 @@ trong danh sách video của kênh theo giải, hai đội, ngày và giờ phá
 Video cũ lên đầu `otherVideos` dưới tên kênh của nó, tối đa 10 link. Dòng có ghi giây trên video giữ nguyên. Điều kiện
 và các bản công bố như V040. Các mùa GCS, RPL, ASL khác không có trên kênh VN nên không đổi.
 
+Lần 6 (migration V045, 03/12/2026): người dùng chỉ ra kênh Liên Quân Mobile eSports-Garena có livestream cả ngày của
+các giải quốc tế còn thiếu video, và muốn có mốc giây của từng trận, từng ván trong buổi phát. 550 dòng (239 trận, 311
+ván) của AWC 2018 và Bootcamp, AWC 2019, AWC 2021, AIC 2017–2025, APL 2020–2026 đổi sang video kênh VN:
+- 506 dòng chưa có video: 268 ván không có link và 238 trận chỉ có link trang Liquipedia (kết quả vẫn giữ link này làm
+  nguồn nên nó không vào `otherVideos`). 44 dòng đang dùng video kênh khác: video đó lên đầu `otherVideos`.
+- 286 dòng nằm trong livestream cả ngày, 196 trong video riêng của trận, 68 ván vòng bảng Bootcamp AWC 2018 dùng video
+  riêng của ván.
+- Mốc giây đọc từ ảnh xem trước (storyboard) của video: khung hình trong trận phần lớn là màu xanh của bản đồ; các
+  đoạn của một ván bị tạm dừng được nối lại; các ván trong ngày được xếp theo thứ tự, độ dài ván và lịch thi đấu. Mô tả
+  video có mục lục giờ cấm chọn từng ván (AIC 2021, AWC 2021) thì mốc giây khớp với mục lục đó.
+- Ván mở từ lúc vào trận (giống link ván của Stream). Trận mở sớm hơn ván 1 bảy phút, nhưng không sớm hơn lúc ván trước
+  đó kết thúc; video chỉ có một trận mà ván 1 bắt đầu trong 15 phút đầu thì mở từ đầu video.
+
+Điều kiện đổi, dòng có ghi giây và các bản công bố như V040. 227 dòng còn lại kênh VN không phát (chủ yếu vòng bảng Bootcamp
+AWC 2018 đấu song song, vòng loại Trung Quốc của AIC 2018 và AWC 2019, AIC Asia 2017, APL 2020 Fight For Glory).
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
