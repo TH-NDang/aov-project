@@ -1,13 +1,13 @@
 import type { ReactNode } from "react"
-import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
+import { SKILL_VARIANT_KIND_NAMES, type SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import { useWikiText } from "../../../context/wiki-context"
 import { WikiIcon, type WikiIconName } from "../../../components/wiki-icon"
 import "./skill-variant-kind.css"
 
 const KINDS: Record<SkillVariantKind | "OTHER", { vi: string; en: string; icon: WikiIconName }> = {
-  FORM: { vi: "Dạng", en: "Form", icon: "switch" },
-  ENHANCED: { vi: "Cường hóa", en: "Enhanced", icon: "stronger" },
-  RECAST: { vi: "Tái kích hoạt", en: "Recast", icon: "reset" },
+  FORM: { ...SKILL_VARIANT_KIND_NAMES.FORM, icon: "switch" },
+  ENHANCED: { ...SKILL_VARIANT_KIND_NAMES.ENHANCED, icon: "stronger" },
+  RECAST: { ...SKILL_VARIANT_KIND_NAMES.RECAST, icon: "reset" },
   OTHER: { vi: "Biến thể", en: "Variant", icon: "spark" },
 }
 

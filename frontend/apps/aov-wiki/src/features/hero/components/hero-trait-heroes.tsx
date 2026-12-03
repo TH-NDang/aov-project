@@ -1,26 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
+import { heroTraitGroupIcons } from "@aov/ui/components/hero-trait-icons"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
-import { heroTraitInfo, type HeroTraitGroup } from "@aov/ui/lib/hero-traits"
+import { heroTraitInfo } from "@aov/ui/lib/hero-traits"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiImage } from "../../../components/wiki-image"
 import { heroCatalogQuery, heroTraitIndexQuery, type HeroMedia } from "../../../lib/hero-api"
 import { heroFormPath } from "../../../lib/hero-forms"
 import { alphabetical } from "../model/hero-trait-list"
 import "./hero-trait-heroes.css"
-
-/** The mark of each group of traits, from the same set as the stats on the page. */
-export const TRAIT_GROUP_ICONS: Record<HeroTraitGroup, (typeof gameplayIcons)[keyof typeof gameplayIcons]> = {
-  DAMAGE: gameplayIcons.sword,
-  MOBILITY: gameplayIcons.boot,
-  SURVIVAL: gameplayIcons.shield,
-  CONTROL: gameplayIcons.stun,
-  TEAM: gameplayIcons.heal,
-  TEMPO: gameplayIcons.cooldown,
-  PLAYSTYLE: gameplayIcons.range,
-}
 
 export interface HeroLink {
   name: string
@@ -118,7 +107,7 @@ export function TraitHeroes({
   const [open, setOpen] = useState(false)
   const info = heroTraitInfo(code)
   if (!info) return <>{children}</>
-  const Icon = TRAIT_GROUP_ICONS[info.group]
+  const Icon = heroTraitGroupIcons[info.group]
   const name = text(info.vi, info.en)
   return (
     <Popover open={open} onOpenChange={setOpen}>

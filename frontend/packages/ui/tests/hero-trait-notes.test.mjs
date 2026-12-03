@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
-import { test } from "node:test"
-import { traitSkillNotes } from "../src/features/hero/model/hero-trait-skills.ts"
+import test from "node:test"
+import { traitSkillNotes } from "../src/lib/hero-traits.ts"
 
 const skills = [
   { skillKey: "skill-2-1", name: "Ảnh biến" },
