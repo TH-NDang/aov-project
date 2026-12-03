@@ -12,6 +12,7 @@ import type { HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
 import { useSkinAcquisition } from "../../../components/hero-shop"
 import { useDragScroll } from "../../../lib/use-drag-scroll"
+import { skinRailColumns } from "@aov/ui/lib/skin-rail"
 import "./hero-skins.css"
 
 const preload = (skin: SkinEntry) => {
@@ -19,28 +20,7 @@ const preload = (skin: SkinEntry) => {
   if (source) preloadPicture(source, 768)
 }
 
-/*
- * Measured in widths of the rail beside the picture: the rail is 1/1.7 of the picture's width and the picture has the
- * game's 1386:852 shape, which gives the picture's height; a gap is about 2% of the rail. A thumbnail is 3:4.
- */
-const PICTURE_HEIGHT = (1.7 * 852) / 1386
-const RAIL_GAP = 0.022
-
-/**
- * How many thumbnails share a row beside the picture: the largest thumbnails whose rows still end with the picture, and
- * never a single one alone in the last row.
- */
-function railColumns(count: number) {
-  for (let columns = 3; columns < 8; columns++) {
-    if (count > columns && count % columns === 1) continue
-    const rows = Math.ceil(count / columns)
-    const thumb = ((1 - RAIL_GAP * (columns - 1)) / columns) * (4 / 3)
-    if (rows * thumb + RAIL_GAP * (rows - 1) <= PICTURE_HEIGHT) return columns
-  }
-  return 8
-}
-
-const railStyle = (count: number) => ({ "--skin-columns": railColumns(count) }) as CSSProperties
+const railStyle = (count: number) => ({ "--skin-columns": skinRailColumns(count) }) as CSSProperties
 
 function HeroSkinsSkeleton({ label }: { label: string }) {
   return (
