@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react"
+import { Link } from "react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ListChecks, MessageSquareText, Pencil, Sparkles } from "lucide-react"
+import { ChartNoAxesColumn, ListChecks, MessageSquareText, Pencil, Sparkles } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -12,6 +13,19 @@ import { SectionHeading, sectionFrame } from "@/components/section-contents"
 import { errorMessage, isApiError } from "@/lib/api/errors"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { heroRatingScale } from "@aov/ui/lib/hero-rating-scale"
+import {
+  HERO_NOTES,
+  RANKING_CAPTURE_DAY,
+  RANKING_FIGURES,
+  heroNotePoints,
+  rankingAmount,
+  rankingFigures,
+  rankingPercent,
+  type HeroRankingReading,
+} from "@aov/ui/lib/hero-ranking"
+import { marketName } from "@aov/ui/lib/locale-text"
+import { usePublicHeroes, type PublicHero } from "@/lib/public-heroes"
+import { HeroFace } from "@/features/ranking/ranking-table"
 import { selectSkillTranslation, skillLabel } from "../../model/skills/hero-skills"
 import { draftHeroNotes } from "../../model/assessment/hero-notes-draft"
 import { HeroTraitsView } from "./hero-traits-view"
@@ -31,12 +45,8 @@ const api = createPublishingApi(backendRequest)
 const NOTE_MAX = 4000
 /** Skills of a hero that has none yet; one array, so the suggestions are not worked out again on every render. */
 const NO_SKILLS: Skill[] = []
-const NOTE_FIELDS = [
-  ["strengths", "Điểm mạnh"],
-  ["weaknesses", "Điểm yếu"],
-  ["counterTips", "Cách khắc chế"],
-] as const
-type NoteField = (typeof NOTE_FIELDS)[number][0]
+const NOTE_FIELDS = HERO_NOTES.map(([key, label]) => [key, label] as const)
+type NoteField = (typeof HERO_NOTES)[number][0]
 
 const skillName = (skill: Skill, locale: string) =>
   `${skillLabel(skill)} · ${selectSkillTranslation(skill, locale)?.name || skill.skillKey}`
@@ -77,15 +87,167 @@ export interface HeroEvaluationProps {
 }
 
 /**
- * The editor's evaluation of a hero (ADR-029): the yes/no traits confirmed from the skill kit, then the strengths,
- * weaknesses and counter tips. Both are saved straight into the draft through their own endpoints.
+ * The editor's evaluation of a hero (ADR-029), in the Wiki's order: the yes/no traits confirmed from the skill kit,
+ * the game's ranked figures readers see beside them, then the strengths, weaknesses and counter tips. The traits and
+ * the notes are saved straight into the draft through their own endpoints.
  */
 export function HeroEvaluation(props: HeroEvaluationProps) {
   return (
     <div className="min-w-0 space-y-6">
       <HeroTraitsSection {...props} />
+      {props.heroId && <HeroRankingSection heroId={props.heroId} />}
       <HeroNotesSection {...props} />
     </div>
+  )
+}
+
+/** The ranked figures of the hero, read from the in-game boards for the Wiki's default market. */
+function useHeroRanking(heroId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: publishingKeys.rankingReading(heroId),
+    queryFn: () => api.ranking(heroId!),
+    enabled: !!heroId && enabled,
+    staleTime: 60000,
+    retry: false,
+  })
+}
+
+/** Another hero named by the figures, as a chip with its face that opens its page here. */
+function CounterChip({ heroId, code, hero }: { heroId: string | null; code: string; hero?: PublicHero }) {
+  const name = hero?.name ?? code
+  const body = (
+    <>
+      <HeroFace
+        code={code}
+        name={name}
+        heads={hero?.head ? new Map([[code, hero.head]]) : undefined}
+        className="size-7 rounded-full"
+      />
+      {name}
+    </>
+  )
+  const chip = "inline-flex min-h-9 items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-0.5 text-sm"
+  if (!heroId) return <span className={chip}>{body}</span>
+  return (
+    <Link
+      to={`/hero/${heroId}`}
+      className={cn(
+        chip,
+        "transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring outline-none",
+      )}
+    >
+      {body}
+    </Link>
+  )
+}
+
+/** The hero's row on the in-game ranking board, laid out as the Wiki's card: rates, figures, matchups and source. */
+function RankingCard({ reading }: { reading: HeroRankingReading }) {
+  const snapshot = reading.snapshot!
+  const entry = reading.entry!
+  const heroes = usePublicHeroes((list) => new Map(list.map((hero) => [hero.code, hero])), !!entry.counters.length)
+  const figures = rankingFigures(entry)
+  const rates: [string, ReactNode][] = [
+    ["Tỷ lệ thắng", rankingPercent(entry.winRate, "vi-VN")],
+    ["Tỷ lệ chọn", rankingPercent(entry.pickRate, "vi-VN")],
+    ["Tỷ lệ cấm", rankingPercent(entry.banRate, "vi-VN")],
+  ]
+  // The tier leads, in the accent colour, when the board gives one.
+  if (entry.tier) rates.unshift(["Hạng sức mạnh", <span className="text-primary">{entry.tier}</span>])
+  // Two figures a row on a phone, as many as fit from there.
+  const list = "grid grid-cols-2 gap-x-4 gap-y-2.5 @min-[560px]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]"
+  return (
+    <article aria-label="Số liệu đấu hạng" className="grid gap-3 rounded-xl bg-muted/50 px-4 py-3.5">
+      <dl className={list}>
+        {rates.map(([label, value]) => (
+          <div key={label}>
+            <dt className="type-meta">{label}</dt>
+            <dd className="text-sm font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {figures.length > 0 && (
+        <dl className={cn(list, "border-t pt-3")}>
+          {figures.map((figure) => (
+            <div key={figure.metric}>
+              <dt className="type-meta">{RANKING_FIGURES[figure.metric]![0]}</dt>
+              <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-sm font-semibold tabular-nums">{rankingAmount(figure.value, "vi-VN")}</span>
+                {figure.rank != null && (
+                  <span className="type-meta tabular-nums">
+                    hạng {figure.rank}/{figure.of}
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {entry.counters.length > 0 && (
+        <div className="grid gap-2">
+          <p className="type-meta">Thắng nhiều hơn khi gặp</p>
+          <div className="flex flex-wrap gap-1.5">
+            {entry.counters.map((counter) => (
+              <CounterChip
+                key={counter.heroCode}
+                heroId={counter.heroId}
+                code={counter.heroCode}
+                hero={heroes.data?.get(counter.heroCode)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      <p className="type-meta">
+        Bảng xếp hạng trong game · {snapshot.modeLabel} · máy chủ {marketName(snapshot.regionCode, "vi-VN")} · chụp ngày{" "}
+        <LocalTime value={snapshot.capturedAt} sourceTimeZone={snapshot.sourceTimeZone} format={RANKING_CAPTURE_DAY} />
+        {snapshot.periodLabel && ` · ${snapshot.periodLabel}`}
+      </p>
+    </article>
+  )
+}
+
+/** The figures readers see under the traits on the Wiki; they come from the ranking page, so there is no pencil here. */
+function HeroRankingSection({ heroId }: { heroId: string }) {
+  const ranking = useHeroRanking(heroId)
+  const snapshot = ranking.data?.snapshot
+  return (
+    <Frame
+      title="Số liệu đấu hạng"
+      icon={ChartNoAxesColumn}
+      editing={false}
+      actions={
+        <Button asChild variant="ghost" size="sm" className="h-8">
+          <Link to="/ranking">Mở thống kê</Link>
+        </Button>
+      }
+    >
+      {ranking.isPending ? (
+        <p className="type-body text-muted-foreground">Đang đọc số liệu đấu hạng…</p>
+      ) : ranking.isError ? (
+        <p role="alert" className="type-body text-destructive">
+          {errorMessage(ranking.error)}
+        </p>
+      ) : snapshot && ranking.data.entry ? (
+        <RankingCard reading={ranking.data} />
+      ) : (
+        <p className="type-body text-muted-foreground">
+          {snapshot ? (
+            <>
+              Bảng {snapshot.modeLabel} chụp ngày{" "}
+              <LocalTime
+                value={snapshot.capturedAt}
+                sourceTimeZone={snapshot.sourceTimeZone}
+                format={RANKING_CAPTURE_DAY}
+              />{" "}
+              chưa có tướng này. Wiki không hiện phần này.
+            </>
+          ) : (
+            "Chưa có bảng đấu hạng đã xác nhận. Wiki không hiện phần này."
+          )}
+        </p>
+      )}
+    </Frame>
   )
 }
 
@@ -490,26 +652,35 @@ function HeroNotesSection({
       ) : !written.length ? (
         <p className="type-body text-muted-foreground">Chưa viết nhận định. Wiki chỉ hiện phần đã viết.</p>
       ) : (
-        <div className="grid gap-4 @min-[720px]:grid-cols-3">
-          {NOTE_FIELDS.map(([key, label]) => (
-            <div key={key} className="min-w-0 space-y-1">
-              <h3 className="type-label text-muted-foreground">{label}</h3>
-              {notes[key] ? (
-                <ul className="type-body list-disc space-y-1 pl-5">
-                  {notes[key]
-                    .split("\n")
-                    .filter((line) => line.trim())
-                    .map((line, index) => (
-                      <li key={index} className="break-words">
-                        {line.replace(/^\s*[-•]\s*/, "")}
-                      </li>
-                    ))}
+        <div className="space-y-3">
+          {/* As on the Wiki: a card for each note written, one point a line, the cards sharing the row where they fit. */}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
+            {written.map(([key, label]) => (
+              <article
+                key={key}
+                data-note={key}
+                className="grid min-w-0 content-start gap-2.5 rounded-xl bg-muted/50 px-4 py-3.5"
+              >
+                <h3 className="text-sm font-semibold">{label}</h3>
+                <ul className="type-body list-disc space-y-1.5 pl-[18px] marker:text-primary">
+                  {heroNotePoints(notes[key]).map((point, index) => (
+                    <li key={index} className="break-words">
+                      {point}
+                    </li>
+                  ))}
                 </ul>
-              ) : (
-                <p className="type-meta">Chưa viết.</p>
-              )}
-            </div>
-          ))}
+              </article>
+            ))}
+          </div>
+          {written.length < NOTE_FIELDS.length && (
+            <p className="type-meta">
+              Chưa viết:{" "}
+              {NOTE_FIELDS.filter(([key]) => !notes[key])
+                .map(([, label]) => label)
+                .join(", ")}
+              .
+            </p>
+          )}
         </div>
       )}
     </Frame>
@@ -536,13 +707,7 @@ function NotesEditor({
   const persist = useEvaluationSave(heroId, revision)
   // The machine draft reads Vietnamese rules, so only the Vietnamese notes offer it.
   const drafting = locale === "vi-VN"
-  const ranking = useQuery({
-    queryKey: publishingKeys.rankingReading(heroId),
-    queryFn: () => api.ranking(heroId!),
-    enabled: !!heroId && drafting,
-    staleTime: 60000,
-    retry: false,
-  })
+  const ranking = useHeroRanking(heroId, drafting)
   const save = useMutation({
     mutationFn: () => {
       const value: HeroNotes = {

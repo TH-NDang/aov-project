@@ -1,3 +1,4 @@
+import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
 import {
   type Asset,
   type AssetDetail,
@@ -213,29 +214,7 @@ export interface HeroShop {
 }
 
 /** The hero in the latest confirmed ranked snapshot readers see (ADR-025, ADR-029); `null` parts were not found. */
-export interface HeroRankingReading {
-  snapshot: {
-    code: string
-    regionCode: string
-    modeCode: string
-    modeLabel: string
-    periodLabel: string | null
-    capturedAt: string
-    sourceTimeZone: string | null
-    heroes: number
-  } | null
-  entry: {
-    heroId: string
-    heroCode: string
-    tier: string | null
-    winRate: number | null
-    pickRate: number | null
-    banRate: number | null
-    /** Per-match figures with their rank among the snapshot's heroes, the largest first. */
-    figures: { metric: string; value: number | null; rank: number | null; of: number }[]
-    counters: { heroId: string | null; heroCode: string }[]
-  } | null
-}
+export type { HeroRankingReading }
 
 type AssetResponse = Omit<AssetDetail, "currentUrl"> & { versions: { id: string; url: string }[] }
 

@@ -5,6 +5,15 @@ import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiImage } from "../../../components/wiki-image"
 import { heroRankingQuery, type HeroDetail, type HeroRankingReading } from "../../../lib/hero-api"
 import { marketName } from "@aov/ui/lib/locale-text"
+import {
+  HERO_NOTES,
+  RANKING_CAPTURE_DAY,
+  RANKING_FIGURES,
+  heroNotePoints,
+  rankingAmount,
+  rankingFigures,
+  rankingPercent,
+} from "@aov/ui/lib/hero-ranking"
 import { HeroTraitBoard } from "./hero-trait-board"
 import { useHeroLinks, type HeroLink } from "./hero-trait-heroes"
 import { useHeroTraits } from "./use-hero-traits"
@@ -14,23 +23,6 @@ import "./hero-evaluation.css"
 type EvaluatedContent = HeroDetail["content"] & {
   profile?: { strengths?: string | null; weaknesses?: string | null; counterTips?: string | null }
 }
-
-/** The capture day reads like the one under the recommended builds. */
-const CAPTURE_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
-
-const FIGURES: Record<string, [string, string]> = {
-  DAMAGE_DEALT: ["Sát thương mỗi trận", "Damage per match"],
-  DAMAGE_TAKEN: ["Sát thương phải chịu", "Damage taken"],
-  KILLS: ["Hạ gục", "Kills"],
-  ASSISTS: ["Hỗ trợ", "Assists"],
-  // The game gives this one per minute (570–740), unlike the per-match figures above it.
-  GOLD: ["Vàng mỗi phút", "Gold per minute"],
-}
-const NOTES = [
-  ["strengths", "Điểm mạnh", "Strengths"],
-  ["weaknesses", "Điểm yếu", "Weaknesses"],
-  ["counterTips", "Cách khắc chế", "How to play against"],
-] as const
 
 function HeroChip({ id, code, links }: { id: string | null; code: string; links: Map<string, HeroLink> }) {
   const { href } = useWikiContext()
@@ -56,12 +48,10 @@ function RankingCard({ reading, links }: { reading: HeroRankingReading; links: M
   const text = useWikiText()
   const snapshot = reading.snapshot!
   const entry = reading.entry!
-  const percent = (value: number | null) =>
-    value == null ? "—" : `${value.toLocaleString(locale, { maximumFractionDigits: 2 })}%`
-  const amount = (value: number | null) =>
-    value == null ? "—" : value.toLocaleString(locale, { maximumFractionDigits: value >= 1000 ? 0 : 2 })
+  const percent = (value: number | null) => rankingPercent(value, locale)
+  const amount = (value: number | null) => rankingAmount(value, locale)
   const market = [marketName(snapshot.regionCode, "vi-VN"), marketName(snapshot.regionCode, "en-US")]
-  const figures = entry.figures.filter((figure) => figure.value != null && FIGURES[figure.metric])
+  const figures = rankingFigures(entry)
 
   return (
     <article className="wiki-evaluation-card" aria-label={text("Số liệu đấu hạng", "Ranked figures")}>
@@ -89,7 +79,7 @@ function RankingCard({ reading, links }: { reading: HeroRankingReading; links: M
         <dl className="wiki-evaluation-figures">
           {figures.map((figure) => (
             <div key={figure.metric}>
-              <dt>{text(...FIGURES[figure.metric]!)}</dt>
+              <dt>{text(...RANKING_FIGURES[figure.metric]!)}</dt>
               <dd>
                 <span>{amount(figure.value)}</span>
                 {figure.rank != null && (
@@ -120,7 +110,7 @@ function RankingCard({ reading, links }: { reading: HeroRankingReading; links: M
         <LocalTime
           value={snapshot.capturedAt}
           sourceTimeZone={snapshot.sourceTimeZone}
-          format={CAPTURE_DAY}
+          format={RANKING_CAPTURE_DAY}
           locale={locale}
         />
         {snapshot.periodLabel && ` · ${snapshot.periodLabel}`}
@@ -128,13 +118,6 @@ function RankingCard({ reading, links }: { reading: HeroRankingReading; links: M
     </article>
   )
 }
-
-/** One point per line, as editors write them; a leading dash is dropped since the list draws its own marks. */
-const points = (value: string) =>
-  value
-    .split("\n")
-    .map((line) => line.replace(/^\s*[-•]\s*/, "").trim())
-    .filter(Boolean)
 
 /**
  * How the hero fares (ADR-029): the game's ranked figures with their source and day, the traits an editor confirmed
@@ -156,10 +139,10 @@ export function HeroEvaluation({
   const content = hero.content as EvaluatedContent
   const traits = useHeroTraits(hero)
   const profile = content.profile
-  const notes = NOTES.map(([key, vi, en]) => ({
+  const notes = HERO_NOTES.map(([key, vi, en]) => ({
     key,
     label: text(vi, en),
-    points: points(profile?.[key] ?? ""),
+    points: heroNotePoints(profile?.[key]),
   })).filter((note) => note.points.length)
   const rankingShown = !!ranking.data?.snapshot && !!ranking.data.entry
   if (!rankingShown && !traits.length && !notes.length) return null

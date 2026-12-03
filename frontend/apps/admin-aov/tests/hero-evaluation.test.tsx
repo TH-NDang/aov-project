@@ -325,20 +325,30 @@ test("without a confirmed snapshot the draft uses the traits alone", () => {
   assert.equal(notes.weaknesses!.split("\n").length, 3)
 })
 
-async function createView() {
+async function createView(seed?: HeroRankingReading) {
   const dom = createWindow("http://localhost/hero/test")
   let restoreGlobals = () => {}
   restoreGlobals = installWindow(dom.window)
   const { createRoot } = await import("react-dom/client")
   const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query")
+  const { MemoryRouter } = await import("react-router")
   const { HeroEvaluation } = await import("../src/features/publishing/components/assessment/hero-evaluation")
+  const { publishingKeys } = await import("@/lib/api/publishing-api")
+  const { publicHeroKeys } = await import("@/lib/public-heroes")
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  // The figures come from the ranking reading; the views start with none, as a hero without a confirmed board does.
+  client.setQueryData(publishingKeys.rankingReading("hero"), seed ?? { snapshot: null, entry: null })
+  client.setQueryData(publicHeroKeys.all, [{ code: "zuka", name: "Zuka" }])
   const root = createRoot(dom.window.document.getElementById("root")!)
   return {
     document: dom.window.document,
     render: (element: (component: typeof HeroEvaluation) => React.ReactElement) =>
       act(async () =>
-        root.render(<QueryClientProvider client={client}>{element(HeroEvaluation)}</QueryClientProvider>),
+        root.render(
+          <QueryClientProvider client={client}>
+            <MemoryRouter>{element(HeroEvaluation)}</MemoryRouter>
+          </QueryClientProvider>,
+        ),
       ),
     close: async () => {
       await act(async () => root.unmount())
@@ -396,12 +406,49 @@ test("the evaluation shows saved traits and written notes, and its pencils wait 
     assert.match(text, /· Xung phong/, "The skills that give the trait are named")
     const items = [...view.document.querySelectorAll("li")].map((item) => item.textContent)
     assert.ok(items.includes("Gây nhiều sát thương."), "Each line of a note reads as one point")
-    assert.match(text, /Điểm yếu.*Chưa viết\./)
+    assert.match(text, /Chưa viết: Điểm yếu, Cách khắc chế\./, "Notes not written yet are named under the cards")
+    assert.match(text, /Chưa có bảng đấu hạng đã xác nhận/)
 
     const pencil = view.document.querySelector<HTMLButtonElement>('button[aria-label^="Chỉnh sửa đặc điểm"]')!
     assert.match(pencil.getAttribute("aria-label")!, /tạo bản nháp trước/)
     await act(async () => pencil.click())
     assert.equal(asked, 1, "A published version asks for a draft instead of opening the editor")
+  } finally {
+    await view.close()
+  }
+})
+
+test("the evaluation shows the ranked figures as the Wiki's card, with the heroes it beats linked here", async () => {
+  const view = await createView({
+    ...ranking,
+    entry: {
+      ...ranking.entry!,
+      counters: [
+        { heroId: "zuka-id", heroCode: "zuka" },
+        { heroId: null, heroCode: "nobody" },
+      ],
+    },
+  })
+  try {
+    await view.render((HeroEvaluation) => (
+      <HeroEvaluation heroId="hero" content={content([])} locale="vi-VN" editable={false} busy={false} locked={false} />
+    ))
+    const card = view.document.querySelector('article[aria-label="Số liệu đấu hạng"]')!
+    const terms = [...card.querySelectorAll("dl > div")].map((row) => row.textContent)
+    assert.deepEqual(terms, [
+      "Hạng sức mạnhT1",
+      "Tỷ lệ thắng51,2%",
+      "Tỷ lệ chọn3%",
+      "Tỷ lệ cấm1%",
+      "Sát thương mỗi trận98.000hạng 3/128",
+      "Hạ gục1,2hạng 120/128",
+      "Hỗ trợ4hạng 60/128",
+    ])
+    const zuka = card.querySelector<HTMLAnchorElement>('a[href="/hero/zuka-id"]')!
+    assert.equal(zuka.textContent, "ZZuka", "A hero with no face shows its initial")
+    assert.equal(card.querySelector("a[href$='nobody']"), null, "A hero the board could not match is not a link")
+    assert.match(card.textContent ?? "", /nobody/)
+    assert.match(card.textContent ?? "", /Đấu hạng Tinh anh · máy chủ Việt Nam · chụp ngày 11\/11\/2026/)
   } finally {
     await view.close()
   }
