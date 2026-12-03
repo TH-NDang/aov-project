@@ -48,7 +48,12 @@ interface AdminNav {
   togglePanel: () => void
   /** The area whose pages the docked panel, the floating panel or the phone sheet shows. */
   shown: NavAreaKey
+  /** The area the docked panel returns to once nothing points at another: the one picked, else the page's own. */
+  chosen: NavAreaKey
   pick: (area: NavAreaKey) => void
+  /** Wide screens with the panel: the area pointed at or focused on the rail, shown in the panel until left. */
+  peek: NavAreaKey | null
+  setPeek: (area: NavAreaKey | null) => void
   /** The area shown on its own, floating beside the rail (wide, panel closed) or as a sheet (compact). */
   floating: NavAreaKey | null
   setFloating: (area: NavAreaKey | null) => void
@@ -105,6 +110,7 @@ export function AdminNavProvider({ children }: { children: ReactNode }) {
   const panelOpen = panelWanted && canDock
   const [picked, setPicked] = useState<NavAreaKey | null>(null)
   const [floating, setFloating] = useState<NavAreaKey | null>(null)
+  const [peek, setPeek] = useState<NavAreaKey | null>(null)
   const recent = useRecentPages(pathname)
   const areas = useMemo(() => areasFor(NAV_AREAS, actor?.capabilities ?? []), [actor?.capabilities])
   const current = activeNavArea(pathname)
@@ -113,10 +119,12 @@ export function AdminNavProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setPicked(null)
     setFloating(null)
+    setPeek(null)
   }, [pathname])
 
   const togglePanel = useCallback(() => {
     setFloating(null)
+    setPeek(null)
     setPanelWanted((open) => {
       document.cookie = `${PANEL_COOKIE}=${!open}; path=/; max-age=${PANEL_COOKIE_MAX_AGE}`
       return !open
@@ -139,6 +147,7 @@ export function AdminNavProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [layout, canDock, hotkeys, togglePanel])
 
+  const chosen = picked ?? current?.key ?? "home"
   const value = useMemo<AdminNav>(
     () => ({
       layout,
@@ -147,13 +156,16 @@ export function AdminNavProvider({ children }: { children: ReactNode }) {
       canDock,
       panelOpen,
       togglePanel,
-      shown: picked ?? current?.key ?? "home",
+      shown: peek ?? chosen,
+      chosen,
       pick: setPicked,
+      peek,
+      setPeek,
       floating,
       setFloating,
       recent,
     }),
-    [layout, areas, current, canDock, panelOpen, togglePanel, picked, floating, recent],
+    [layout, areas, current, canDock, panelOpen, togglePanel, chosen, peek, floating, recent],
   )
   return <AdminNavContext.Provider value={value}>{children}</AdminNavContext.Provider>
 }
