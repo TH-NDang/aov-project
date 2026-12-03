@@ -306,6 +306,11 @@ function HeroContentBody({
         busy={busy}
         locked={!!editing}
         onNeedsDraft={onNeedsDraft}
+        onOpenSkill={(skillKey) => {
+          const choose = onSkillChange ?? setLocalSkill
+          choose(skillKey)
+          document.getElementById(heroContentSectionId("skills"))?.scrollIntoView({ block: "start" })
+        }}
       />
     ),
     skins: () => (

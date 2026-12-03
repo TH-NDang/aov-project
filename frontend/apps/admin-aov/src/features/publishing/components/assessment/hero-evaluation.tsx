@@ -14,6 +14,7 @@ import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { heroRatingScale } from "@aov/ui/lib/hero-rating-scale"
 import { selectSkillTranslation, skillLabel } from "../../model/skills/hero-skills"
 import { draftHeroNotes } from "../../model/assessment/hero-notes-draft"
+import { HeroTraitsView } from "./hero-traits-view"
 import {
   TRAITS,
   TRAIT_DETAIL_MAX,
@@ -21,7 +22,6 @@ import {
   cleanTraits,
   suggestTraits,
   traitDetail,
-  traitInfo,
   withTraitDetail,
   type TraitSuggestion,
 } from "../../model/assessment/hero-traits"
@@ -72,6 +72,8 @@ export interface HeroEvaluationProps {
   /** Another part of the page is open in its editor. */
   locked: boolean
   onNeedsDraft?: () => void
+  /** Shows a skill in the skills section, from the skills a trait lists. */
+  onOpenSkill?: (skillKey: string) => void
 }
 
 /**
@@ -175,6 +177,7 @@ function HeroTraitsSection({
   busy,
   locked,
   onNeedsDraft,
+  onOpenSkill,
 }: HeroEvaluationProps) {
   const [editing, setEditing] = useState(false)
   const skills = content.SKILLS?.skills ?? NO_SKILLS
@@ -210,64 +213,16 @@ function HeroTraitsSection({
           onClose={() => setEditing(false)}
         />
       ) : (
-        <TraitsView traits={saved} skills={skills} locale={locale} waiting={waiting} hasSkills={!!skills.length} />
+        <HeroTraitsView
+          traits={saved}
+          skills={skills}
+          locale={locale}
+          heroId={heroId}
+          waiting={waiting}
+          onOpenSkill={onOpenSkill}
+        />
       )}
     </Frame>
-  )
-}
-
-function TraitsView({
-  traits,
-  skills,
-  locale,
-  waiting,
-  hasSkills,
-}: {
-  traits: Trait[]
-  skills: Skill[]
-  locale: string
-  waiting: number
-  hasSkills: boolean
-}) {
-  if (!traits.length)
-    return (
-      <p className="type-body text-muted-foreground">
-        {!hasSkills
-          ? "Thêm kỹ năng trước, đặc điểm được đánh dấu theo kỹ năng."
-          : waiting
-            ? `Chưa đánh dấu đặc điểm nào. Mô tả kỹ năng gợi ý ${waiting} đặc điểm để xem lại.`
-            : "Chưa đánh dấu đặc điểm nào."}
-      </p>
-    )
-  return (
-    <div className="grid gap-4 @min-[720px]:grid-cols-2">
-      {TRAIT_GROUPS.map((group) => {
-        const rows = traits.filter((trait) => traitInfo(trait.code).group === group)
-        if (!rows.length) return null
-        return (
-          <div key={group} className="min-w-0 space-y-2">
-            <h3 className="type-label text-muted-foreground">{group}</h3>
-            <ul className="space-y-2">
-              {rows.map((trait) => {
-                const detail = traitDetail(trait, locale)
-                const names = skills
-                  .filter((skill) => trait.skillKeys.includes(skill.skillKey))
-                  .map((skill) => skillName(skill, locale))
-                return (
-                  <li key={trait.code} className="min-w-0 rounded-lg border px-3 py-2">
-                    <p className="type-body">
-                      <strong className="font-semibold">{traitInfo(trait.code).label}</strong>
-                    </p>
-                    {detail && <p className="type-body text-muted-foreground">{detail}</p>}
-                    {names.length > 0 && <p className="type-meta">{names.join(" · ")}</p>}
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )
-      })}
-    </div>
   )
 }
 
