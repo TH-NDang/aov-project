@@ -91,7 +91,9 @@ test("arcana groups colors consistently and shortens only matching name prefixes
     const red = document.querySelector('[aria-label="Ngọc Đỏ bậc III"]')!
     assert.match(red.querySelector("header")!.textContent!, /2 ngọc/)
     const card = document.querySelector('button[aria-label="Xem Đỏ III Công phép/Tốc đánh"]')!
-    assert.equal(card.querySelector("p")!.textContent, "Công phép / Tốc đánh")
+    // As on the Wiki, a name that only lists the arcana's stats is left to the stats themselves.
+    assert.equal(card.querySelector("p"), null)
+    assert.equal(card.getAttribute("title"), "Đỏ III Công phép/Tốc đánh")
     assert.equal(card.getAttribute("aria-pressed"), "true")
     assert.deepEqual(
       [...card.querySelectorAll("dt")].map((label) => label.textContent),
