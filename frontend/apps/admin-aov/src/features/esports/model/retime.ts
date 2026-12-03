@@ -6,6 +6,7 @@ import { setDraftTimes } from "./draft"
 import { atVideo } from "./game-times"
 import type { GameView } from "./game-view"
 import { MARK_LABELS, moveMark } from "./observation-marks"
+import { pauseChange, pauseSpanAt } from "./pauses"
 import { momentName } from "./quick-moment"
 import { chapterClock, type GameChapter } from "./series-vod"
 import { KIND_LABELS } from "./timeline"
@@ -80,6 +81,14 @@ export function retimeChange(
         (content) => moveMark(content, target, after, lanes),
         (content) => moveMark(content, { ...target, at: after }, target.at, lanes),
       )
+    }
+    case "pauseStart":
+    case "pauseEnd": {
+      const span = pauseSpanAt(chapter, target.at)
+      if (!span) return null
+      const [from, to] = target.kind === "pauseStart" ? [second, span.to] : [span.from, second]
+      if ((target.kind === "pauseStart" ? span.from : span.to) === second || to <= from) return null
+      return pauseChange(chapter, span.pause, from, to)
     }
     case "event": {
       const event = chapter.events.find((candidate) => candidate.id === target.id)

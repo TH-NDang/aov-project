@@ -58,6 +58,9 @@ export type GameDesk = {
   /** The teamfight going on: the video second it began and the scoreboard then; null while none is. */
   fightStart: FightStart | null
   onFightStart: (start: FightStart | null) => void
+  /** The video second the game stopped at by the pause key; null while it runs. */
+  pauseStart: number | null
+  onPauseStart: (second: number | null) => void
   /** The day the match was played, as a time, to find the Shorts of its fights; null when not known. */
   matchDay: number | null
   /** The game on screen was deleted. */

@@ -30,6 +30,7 @@ import { usePlayhead, usePlayheadValue } from "../../game/use-playhead"
 import type { TimelineEditing } from "./match-timeline"
 import { LaneHeads, TrackGround } from "./track-ground"
 import { drawnMarks, TrackMarks, TrackRings, type DrawnMark, type Mark, type Point, type Ring } from "./track-marks"
+import { TrackPauses } from "./track-pauses"
 import { spineHandles, TrackSpine, visibleHandles, type Handle, type Pct } from "./track-spine"
 import { usePlanePress } from "./use-plane-press"
 import type { Drag, Retime } from "./use-retime"
@@ -155,6 +156,7 @@ export function Track({
   label,
   foldable,
   editing,
+  openPause,
   view,
   retime,
   secondAt,
@@ -174,6 +176,8 @@ export function Track({
   label: string
   foldable: boolean
   editing: TimelineEditing | undefined
+  /** The video second the game on the desk stopped at by its key; null while it runs. */
+  openPause: number | null
   view: TimelineView
   retime: Retime
   secondAt: (clientX: number) => number
@@ -265,6 +269,14 @@ export function Track({
                   view={view}
                   pct={pct}
                   top={top}
+                />
+                <TrackPauses
+                  chapters={chapters}
+                  retime={retime}
+                  pct={pct}
+                  rows={{ top: top.BLUE, spine: top.SPINE - top.BLUE, height: top.RED + lane - top.BLUE }}
+                  open={openPause}
+                  playhead={playhead}
                 />
                 <TrackSpine
                   {...shared}

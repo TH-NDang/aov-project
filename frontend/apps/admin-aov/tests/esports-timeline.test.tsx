@@ -571,17 +571,18 @@ test("the spine says what was played, paused and drafted, what is only a guess a
         onSelect={() => {}}
       />
     )
-    const part = (name: string) => {
-      const found = document.querySelector<HTMLElement>(`[data-part="${name}"]`)
-      const second = (share: string) => Math.round((Number.parseFloat(share) / 100) * 2000)
-      return found && [second(found.style.left), second(found.style.left) + second(found.style.width)]
-    }
+    const second = (share: string) => Math.round((Number.parseFloat(share) / 100) * 2000)
+    const span = (found: HTMLElement | null) =>
+      found && [second(found.style.left), second(found.style.left) + second(found.style.width)]
+    const part = (name: string) => span(document.querySelector<HTMLElement>(`[data-part="${name}"]`))
     await render(timeline([]))
     assert.deepEqual(part("draft"), [100, 250])
     assert.deepEqual(part("wait"), [250, 300])
     assert.deepEqual(part("play"), [300, 700], "played as far as the video got")
     assert.deepEqual(part("guess"), [700, 1200], "the rest of the length it may have")
-    assert.deepEqual(part("pause"), [360, 400])
+    const pause = document.querySelector<HTMLElement>(".esp-pause-zone")
+    assert.deepEqual(span(pause), [360, 400], "the pause shades the lanes")
+    assert.equal(pause?.textContent, "0:40", "and says how long it was")
     assert.equal(part("clash"), null)
     assert.equal(document.querySelector('[data-edge="gameEnd"]'), null, "a game without an end has none to drag")
     await act(async () => playhead.set(1500))

@@ -100,6 +100,25 @@
     padding: 4px 0;
     color: var(--aov-warning);
   }
+  /* A pause the key began, waiting for the game to run again: in the colour of the pauses on the timeline. */
+  .esp-gt-pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--aov-warning);
+  }
+  .esp-gt-pause > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .esp-gt-pause-form {
+    display: grid;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--aov-radius-control);
+    background: var(--aov-warning-soft);
+  }
   .esp-gt-form {
     display: grid;
     gap: 12px;

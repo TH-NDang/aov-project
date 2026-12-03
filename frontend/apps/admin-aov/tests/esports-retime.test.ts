@@ -90,6 +90,26 @@ test("moving the end changes the length on the game clock, whatever pauses lie b
   assert.deepEqual([after.durationSeconds, back.durationSeconds], [930, 900])
 })
 
+test("the edges of a pause are dragged on the video, and the moments after it keep their game clock", () => {
+  const end = applied({ kind: "pauseEnd", gameId: "g1", at: 300 }, 1390)
+  assert.equal(end.text, "Đã sửa tạm dừng: 5:00, dừng 1:00 → 5:00, dừng 1:30")
+  assert.deepEqual(end.after.timeline!.pauses, [{ atSeconds: 300, durationSeconds: 90 }])
+  assert.equal(end.after.timeline!.events[0]!.atSeconds, 381)
+  assert.deepEqual(end.back.timeline!.pauses, [{ atSeconds: 300, durationSeconds: 60 }])
+
+  const start = applied({ kind: "pauseStart", gameId: "g1", at: 300 }, 1270)
+  assert.equal(start.text, "Đã sửa tạm dừng: 5:00, dừng 1:00 → 4:30, dừng 1:30")
+  assert.deepEqual(start.after.timeline!.pauses, [{ atSeconds: 270, durationSeconds: 90 }])
+  assert.deepEqual(start.back.timeline!.pauses, [{ atSeconds: 300, durationSeconds: 60 }])
+})
+
+test("a pause edge dropped where it was, or one of a pause that is gone, changes nothing", () => {
+  assert.equal(change({ kind: "pauseEnd", gameId: "g1", at: 300 }, 1360), null)
+  assert.equal(change({ kind: "pauseStart", gameId: "g1", at: 300 }, 1300), null)
+  assert.equal(change({ kind: "pauseStart", gameId: "g1", at: 300 }, 1360), null, "a pause of no length")
+  assert.equal(change({ kind: "pauseEnd", gameId: "g1", at: 301 }, 1400), null, "no pause stands at 5:01")
+})
+
 test("a mark of what the video showed moves for every player it stands for", () => {
   const { text, after, back } = applied({ kind: "mark", gameId: "g1", side: "BLUE", part: "arcana", at: 27 }, 1030)
   const observed = (content: GameContent) =>
