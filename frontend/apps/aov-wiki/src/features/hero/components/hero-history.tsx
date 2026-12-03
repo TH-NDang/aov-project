@@ -28,17 +28,18 @@ function HistoryImages({ moment, onOpen }: { moment: Moment; onOpen: (index: num
         <li key={image.asset.assetId} data-shape={momentImageShape(image.asset)}>
           <button
             type="button"
+            className="wiki-history-image-open"
             onClick={() => onOpen(index)}
             aria-label={`${text("Phóng to", "Enlarge")} ${image.label || moment.title}`}
           >
+            {/* The source button would cover most of a small icon and cannot sit inside this button: the viewer shows it. */}
             <WikiImage
               src={image.asset.currentVersion?.url}
-              media={image.asset}
               alt=""
               frameWidth={momentImageShape(image.asset) === "wide" ? 224 : 96}
             />
           </button>
-          {image.label && <span>{image.label}</span>}
+          {image.label && <span className="wiki-history-image-label">{image.label}</span>}
         </li>
       ))}
     </ul>
