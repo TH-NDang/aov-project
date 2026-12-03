@@ -32,8 +32,6 @@ export function SkillUpgradeCard({
   kit,
   traits,
   focused,
-  chosenRank,
-  reduction,
   rich,
 }: {
   hero: HeroDetail
@@ -44,8 +42,6 @@ export function SkillUpgradeCard({
   traits: readonly HeroTrait[]
   /** The card the reader came to, such as from a change of this variant. */
   focused: boolean
-  chosenRank: number | null
-  reduction: number
   rich: (value: string, options?: { marks?: boolean }) => ReactNode
 }) {
   const { locale } = useWikiContext()
@@ -106,14 +102,7 @@ export function SkillUpgradeCard({
       ) : (
         <p>{text("Chưa có mô tả được công bố.", "No description has been published.")}</p>
       )}
-      <SkillRankTable
-        table={levelTable(skill)}
-        base={levelTable(base)}
-        chosenRank={chosenRank}
-        reduction={reduction}
-        rich={rich}
-        focus={skill.skillKey}
-      />
+      <SkillRankTable table={levelTable(skill)} base={levelTable(base)} rich={rich} />
     </GameFrame>
   )
 }

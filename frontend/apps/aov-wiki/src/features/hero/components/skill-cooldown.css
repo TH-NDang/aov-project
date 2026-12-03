@@ -1,0 +1,229 @@
+/*
+ * The cooldown chip among the ability's facts: it looks like its neighbours with a slider mark at its end, which says
+ * it opens. A reduction in use shows as a small accent badge with the percentage.
+ */
+.wiki-cooldown-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px 4px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-bg);
+  color: var(--aov-text-soft);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+.wiki-cooldown-chip > svg {
+  flex: none;
+  color: var(--aov-muted);
+}
+@media (hover: hover) {
+  .wiki-cooldown-chip:hover {
+    border-color: var(--aov-line-strong);
+    color: var(--aov-text);
+  }
+}
+.wiki-cooldown-chip[data-state="open"] {
+  border-color: var(--aov-accent);
+  color: var(--aov-text);
+}
+.wiki-cooldown-chip[data-state="open"] > svg,
+.wiki-cooldown-chip[data-reduced] > svg {
+  color: var(--aov-accent);
+}
+.wiki-cooldown-chip:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: 2px;
+}
+.wiki-cooldown-chip-cut {
+  padding: 0 5px;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+  font-weight: 700;
+}
+
+/* The card: the reduction and its value, the slider with a notch per step, then the cooldown at each rank. */
+.wiki-cooldown-card.wiki-cooldown-card {
+  display: grid;
+  gap: 10px;
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px;
+  border-color: var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-popover);
+  box-shadow: var(--aov-shadow-lg);
+  font: var(--wiki-type-meta);
+}
+.wiki-cooldown-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wiki-cooldown-head > label {
+  color: var(--aov-text-soft);
+  font-weight: 600;
+}
+.wiki-cooldown-head > output {
+  color: var(--aov-text);
+  font: var(--wiki-type-section);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The slider: a drawn track filled up to the thumb, and under it the steps, each centred where the thumb stops for it
+ * (the thumb's centre runs from half its width in from either end).
+ */
+.wiki-cooldown-slider {
+  --wiki-cooldown-thumb: 20px;
+  --wiki-cooldown-fill: calc(
+    var(--wiki-cooldown-thumb) / 2 + (100% - var(--wiki-cooldown-thumb)) * var(--wiki-cooldown-at)
+  );
+  display: grid;
+}
+.wiki-cooldown-slider > input {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.wiki-cooldown-slider > input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--aov-accent) var(--wiki-cooldown-fill),
+    var(--aov-line-strong) var(--wiki-cooldown-fill)
+  );
+}
+.wiki-cooldown-slider > input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--aov-line-strong);
+}
+.wiki-cooldown-slider > input::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--aov-accent);
+}
+.wiki-cooldown-slider > input::-webkit-slider-thumb {
+  width: var(--wiki-cooldown-thumb);
+  height: var(--wiki-cooldown-thumb);
+  margin-top: calc((4px - var(--wiki-cooldown-thumb)) / 2);
+  border: 3px solid var(--aov-popover);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--aov-accent);
+  box-shadow: 0 0 0 1px var(--aov-accent);
+}
+.wiki-cooldown-slider > input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--wiki-cooldown-thumb);
+  height: var(--wiki-cooldown-thumb);
+  border: 3px solid var(--aov-popover);
+  border-radius: 50%;
+  background: var(--aov-accent);
+  box-shadow: 0 0 0 1px var(--aov-accent);
+}
+.wiki-cooldown-slider > input:focus-visible {
+  outline: none;
+}
+.wiki-cooldown-slider > input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--aov-accent-soft);
+}
+.wiki-cooldown-slider > input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px var(--aov-accent-soft);
+}
+
+.wiki-cooldown-stops {
+  position: relative;
+  height: 26px;
+  margin: 0 calc(var(--wiki-cooldown-thumb) / 2);
+}
+.wiki-cooldown-stops > button {
+  position: absolute;
+  top: 0;
+  left: calc(var(--wiki-cooldown-stop) * 100%);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 24px;
+  padding: 0 0 2px;
+  border: 0;
+  background: none;
+  color: var(--aov-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+/* The notch over each step's number. */
+.wiki-cooldown-stops > button::before {
+  content: "";
+  width: 2px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--aov-line-strong);
+}
+.wiki-cooldown-stops > button[data-passed]::before {
+  background: var(--aov-accent);
+}
+.wiki-cooldown-stops > button[data-on] {
+  color: var(--aov-text);
+  font-weight: 700;
+}
+.wiki-cooldown-stops > button[data-on]::before {
+  background: var(--aov-accent);
+}
+@media (hover: hover) {
+  .wiki-cooldown-stops > button:hover {
+    color: var(--aov-text);
+  }
+}
+
+/* The cooldown at each rank, the base under it struck through while a reduction is set. */
+.wiki-cooldown-ranks {
+  display: grid;
+  grid-template-columns: repeat(var(--wiki-cooldown-ranks), minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-cooldown-ranks > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-bg);
+  text-align: center;
+}
+.wiki-cooldown-ranks dt {
+  color: var(--aov-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.wiki-cooldown-ranks dd {
+  display: grid;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-cooldown-ranks strong {
+  color: var(--aov-text);
+  font-size: 14px;
+}
+.wiki-cooldown-ranks del {
+  color: var(--aov-muted);
+  font-size: 12px;
+}
