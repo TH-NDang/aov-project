@@ -27,7 +27,7 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ["PageUp", "PageDown"], text: "Ván trước, ván sau" },
   { keys: ["Shift", "P"], text: "Trận trước của giải" },
   { keys: ["Shift", "N"], text: "Trận sau của giải" },
-  { keys: ["G"], text: "Bước tiếp theo ở chân khung", recording: true },
+  { keys: ["G"], text: "Bước tiếp theo ở chân khung; ghi xong thì mở Xuất bản", recording: true },
   { keys: ["1", "2", "3"], text: "Trụ, Rồng, Tà thần của bên xanh", recording: true },
   { keys: ["7", "8", "9"], text: "Trụ, Rồng, Tà thần của bên đỏ", recording: true },
   { keys: ["T"], text: "Bắt đầu, kết thúc giao tranh", recording: true },

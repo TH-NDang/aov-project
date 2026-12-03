@@ -200,12 +200,50 @@
   .esp-head-round {
     flex-shrink: 1e4;
   }
+  .esp-head-when {
+    flex-shrink: 1e2;
+  }
   .esp-head-acts {
     display: flex;
     flex: none;
     align-items: center;
     gap: 6px;
     margin-left: auto;
+  }
+  /* While recording: what the desk did last and its undo, beside Publish. It gives way after the time. */
+  .esp-head-said {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: auto;
+  }
+  .esp-head-said + .esp-head-acts {
+    margin-left: 0;
+  }
+  .esp-head-said > .esp-said {
+    gap: 6px;
+    height: auto;
+    padding: 0;
+  }
+  .esp-head-said > .esp-said > span {
+    display: block;
+    text-overflow: ellipsis;
+  }
+  .esp-head-said .esp-said-act {
+    margin-left: 2px;
+  }
+  /* The games waiting to be published, in the gold of the button that used to stand in the foot. */
+  .esp-head-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 6px;
+    border-radius: var(--aov-radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary-foreground);
+    background: var(--primary);
   }
   .esp-head-more {
     position: relative;
@@ -222,6 +260,11 @@
     }
     .esp-head-when {
       display: block;
+    }
+  }
+  @container studio (max-width: 1099.98px) {
+    .esp-head-said .esp-said-label {
+      display: none;
     }
   }
   @container studio (max-width: 899.98px) {
@@ -380,10 +423,14 @@
     }
   }
 
-  /* Foot: what was last recorded, and the one thing to do next. */
+  /* Foot: what was last recorded, and the one thing to do next. On a wide screen the line stands in the head, so the
+     foot is often empty and then takes no room. */
   .esp-foot {
     border-top: 1px solid var(--border);
     background: var(--card);
+  }
+  .esp-foot:empty {
+    display: none;
   }
   .esp-said {
     display: flex;
@@ -434,6 +481,7 @@
       height: 44px;
     }
     .esp-next {
+      grid-column: 2;
       padding-block: 8px;
     }
   }

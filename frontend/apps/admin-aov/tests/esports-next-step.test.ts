@@ -252,10 +252,11 @@ test("without a video the next game is added once the one on the desk lacks noth
   assert.deepEqual(words(step({ games: [completeGame(1, "a")], shown: 1, video: false, toRecord: 2 })), ["Thêm ván 2"])
 })
 
-test("games that wait are published last, by an account that may publish", () => {
+test("games that wait are published last, by an account that may publish, from the button in the head", () => {
   const found = step({ games: [complete], shown: 1, at: 1500, waiting: 6 })
   assert.deepEqual(words(found), ["Xuất bản 6 ván"])
   assert.deepEqual(actions(found), [{ kind: "publish" }])
+  assert.equal(found?.inHead, true, "the foot draws no second Publish; G still presses it")
   assert.equal(step({ games: [complete], shown: 1, at: 1500, waiting: 6, canPublish: false }), null)
 })
 

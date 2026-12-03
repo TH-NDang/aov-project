@@ -80,6 +80,8 @@ function useStudio(props: MatchStudioProps) {
   const typed = useTypedText()
   const words = useStudioWords()
   const [panelState, setPanel] = useState<DeskPanel | null>(null)
+  /** The place in the head where the desk tells what it did last; a compact screen keeps that line in the dock. */
+  const [headLine, setHeadLine] = useState<HTMLElement | null>(null)
   const [forms, setForms] = useState<MomentForms>({})
   /** The teamfight going on in each game: the video second it began and the scoreboard then. */
   const [fightStarts, setFightStarts] = useState<Record<string, FightStart>>({})
@@ -195,6 +197,8 @@ function useStudio(props: MatchStudioProps) {
     actions,
     desk,
     foot,
+    headLine: compact ? null : headLine,
+    onHeadLine: setHeadLine,
     say: words.say,
     onDone: words.onDone,
     onActive: (id: string | null) => setSelected(id && gameId ? { gameId, id } : null),
@@ -291,6 +295,7 @@ export function MatchStudio(props: MatchStudioProps) {
                       }
                     : null
                 }
+                line={editable && !studio.compact ? studio.onHeadLine : undefined}
                 menuOpen={panel === "match"}
                 onMenu={() => studio.openPanel(panel === "match" ? null : "match")}
                 switcher={

@@ -114,6 +114,7 @@ export function DeskFoot({
   const go = arrival?.second
   return (
     <StudioFoot
+      head={studio.headLine}
       status={{
         ...status,
         refusal,

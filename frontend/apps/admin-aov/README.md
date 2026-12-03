@@ -823,7 +823,7 @@ món để đổi thứ tự, bỏ, nâng lên món khác, ghi các món đã gh
 lên" và "Lên từ" gợi ý theo công thức của Wiki. Không còn phần ghi sáu ô cuối ván hay "Mốc trang bị theo thời gian"
 (01/12/2026). Ván cũ chưa có danh sách mà có ảnh chụp trang bị trong phút cuối thì các món đó đứng sẵn trong danh
 sách như đã lên; lần sửa đầu tiên ghi chúng thành danh sách. Các ảnh chụp cũ vẫn được giữ, món thấy trong đó hiện ở
-nhóm "Đã thấy" của danh mục. Mọi thay đổi hoàn tác được ở chân khung ghi. Sáu ô trong Đội hình theo điều nguồn cho
+nhóm "Đã thấy" của danh mục. Mọi thay đổi hoàn tác được ở dòng trạng thái. Sáu ô trong Đội hình theo điều nguồn cho
 thấy tại lúc đang xem; đã có danh sách mà nguồn không cho thấy gì, hoặc ván đã hết, thì là các món còn giữ.
 
 Màn ghi trận lưu từng thay đổi vào bản nháp của ván ngay khi ghi. Xuất bản chốt nội dung, tên/ảnh tham chiếu
@@ -920,9 +920,13 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
     hai giây video, Sửa và Xóa; "Thêm" mở biểu mẫu hai giây video (gõ hoặc Lấy). Đoạn trùng đoạn khác, nằm ngoài ván hay
     làm ván lấn sang ván sau thì bị từ chối kèm lý do. Diễn biến giữ đồng hồ game, nên thêm, sửa hay xóa một đoạn tạm
     dừng thì mọi thứ sau nó dời theo trên video, như khi dời lúc vào trận.
-- **Chân khung** nói việc vừa lưu kèm Hoàn tác (tới 20 thay đổi của ván, Ctrl Z), lý do một việc chưa làm được, và đúng một
-  bước tiếp theo theo điều đã ghi và vị trí video (phím G): bắt đầu cấm chọn, chốt đội hình, vào trận, kết thúc kèm đội
-  thắng, bỏ qua giờ nghỉ, phần còn thiếu, xuất bản. Nút ghi giây nào thì nêu giây đó.
+- **Dòng trạng thái** nói việc vừa lưu kèm Hoàn tác (tới 20 thay đổi của ván, Ctrl Z) và lý do một việc chưa làm được.
+  Từ 900px nó nằm trên đầu màn, cạnh "Xem | Ghi" và Xuất bản (hẹp thì Hoàn tác chỉ còn biểu tượng); màn hẹp hơn giữ nó
+  ở đầu khung ghi. Lỗi lưu kèm "Tải bản mới" vẫn ở chân khung.
+- **Chân khung** có đúng một bước tiếp theo theo điều đã ghi và vị trí video (phím G): bắt đầu cấm chọn, chốt đội hình,
+  vào trận, kết thúc kèm đội thắng, bỏ qua giờ nghỉ, phần còn thiếu. Nút ghi giây nào thì nêu giây đó. Khi chỉ còn xuất
+  bản, chân khung không vẽ nút riêng: dùng nút Xuất bản trên đầu màn (số ván chờ nằm trong ô vàng; điện thoại: trong
+  `⋯`), G vẫn mở bảng đó. Không có gì để nói thì chân khung ẩn.
 - Ba bảng thay chỗ nội dung khung ghi, đóng bằng Esc: Xuất bản, Ghi nhanh (các ván chỉ biết đội thắng), Trận này (vòng,
   nguồn, sửa trận, chép liên kết và danh sách phím tắt, mở bằng `?`). Phím tắt tắt được bằng công tắc phím tắt của Admin
   và không có trên màn hẹp.

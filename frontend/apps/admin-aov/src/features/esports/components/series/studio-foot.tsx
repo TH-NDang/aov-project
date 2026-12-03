@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { createPortal } from "react-dom"
 import { Check, CircleAlert, LoaderCircle, RefreshCw, Undo2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { currentTimeZone, formatInZone } from "@aov/ui/lib/time-zone"
@@ -20,7 +21,7 @@ export type FootStatus = {
   note?: string | null
 }
 
-function Line({ status }: { status: FootStatus }) {
+function Line({ status, inHead }: { status: FootStatus; inHead: boolean }) {
   if (status.saving)
     return (
       <>
@@ -28,7 +29,12 @@ function Line({ status }: { status: FootStatus }) {
         <span>Đang lưu…</span>
       </>
     )
-  if (status.refusal) return <span className="text-foreground">{status.refusal}</span>
+  if (status.refusal)
+    return (
+      <span className="text-foreground" title={status.refusal}>
+        {status.refusal}
+      </span>
+    )
   if (status.said) {
     const { text, act } = status.said
     return (
@@ -36,8 +42,16 @@ function Line({ status }: { status: FootStatus }) {
         <Check size={13} className="shrink-0" aria-hidden />
         <span title={text}>{text}</span>
         {act && (
-          <Button type="button" size="xs" variant="ghost" className="text-foreground" onClick={act.run}>
-            {act.undo && <Undo2 aria-hidden />} {act.label}
+          <Button
+            type="button"
+            size={inHead ? "sm" : "xs"}
+            variant="ghost"
+            className="esp-said-act text-foreground"
+            aria-label={act.label}
+            title={act.undo ? `${act.label} (Ctrl+Z)` : undefined}
+            onClick={act.run}
+          >
+            {act.undo && <Undo2 aria-hidden />} <span className="esp-said-label">{act.label}</span>
           </Button>
         )}
       </>
@@ -50,29 +64,47 @@ function Line({ status }: { status: FootStatus }) {
         <span className="esp-num">Đã lưu {formatInZone(status.savedAt, currentTimeZone(), SAVED_AT)}</span>
       </>
     )
-  return <span>{status.note}</span>
+  return <span title={status.note ?? undefined}>{status.note}</span>
 }
 
-/** The foot of the dock while recording: one line for what happened, and under it the next step. */
-export function StudioFoot({ status, children }: { status: FootStatus; children?: ReactNode }) {
+/**
+ * The foot of the dock while recording: one line for what happened, and under it the next step. Given `head`, a place
+ * in the head of the desk, the line stands there beside Publish, and the foot keeps only a change that was not saved,
+ * which needs room for its reason and its button.
+ */
+export function StudioFoot({
+  status,
+  head = null,
+  children,
+}: {
+  status: FootStatus
+  head?: HTMLElement | null
+  children?: ReactNode
+}) {
+  const line = (
+    <div className="esp-said type-meta" role="status">
+      <Line status={status} inHead={!!head} />
+    </div>
+  )
   return (
-    <footer className="esp-foot">
-      {status.error ? (
-        <div className="esp-said type-meta text-destructive" role="alert">
-          <CircleAlert size={13} className="shrink-0" aria-hidden />
-          <span title={status.error}>{status.error}</span>
-          {status.onReload && (
-            <Button type="button" size="xs" variant="ghost" className="text-foreground" onClick={status.onReload}>
-              <RefreshCw aria-hidden /> Tải bản mới
-            </Button>
-          )}
-        </div>
-      ) : (
-        <div className="esp-said type-meta" role="status">
-          <Line status={status} />
-        </div>
-      )}
-      {children}
-    </footer>
+    <>
+      {head && !status.error && createPortal(line, head)}
+      <footer className="esp-foot">
+        {status.error ? (
+          <div className="esp-said type-meta text-destructive" role="alert">
+            <CircleAlert size={13} className="shrink-0" aria-hidden />
+            <span title={status.error}>{status.error}</span>
+            {status.onReload && (
+              <Button type="button" size="xs" variant="ghost" className="text-foreground" onClick={status.onReload}>
+                <RefreshCw aria-hidden /> Tải bản mới
+              </Button>
+            )}
+          </div>
+        ) : (
+          !head && line
+        )}
+        {children}
+      </footer>
+    </>
   )
 }

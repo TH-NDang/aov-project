@@ -53,6 +53,7 @@ export function StudioHead({
   mode,
   onMode,
   publish,
+  line,
   menuOpen,
   onMenu,
   switcher,
@@ -66,6 +67,8 @@ export function StudioHead({
   onMode?: (mode: Mode) => void
   /** Absent without games, or for an account that can neither record nor publish. */
   publish: { waiting: number; open: boolean; onOpen: () => void } | null
+  /** While recording on a wide screen: takes the place where the desk tells what it did last, with its undo. */
+  line?: (place: HTMLElement | null) => void
   menuOpen: boolean
   onMenu: () => void
   /** The way to the other matches of the tournament. */
@@ -107,6 +110,7 @@ export function StudioHead({
       <span className="esp-head-when type-meta">
         BO{content.bestOf}, <MatchTime value={content.scheduledAt} />
       </span>
+      {line && <span ref={line} className="esp-head-said" />}
       <span className="esp-head-acts">
         {onMode && <Segmented label="Chế độ" value={mode} options={MODES} onChange={onMode} />}
         {publish && (
@@ -117,7 +121,7 @@ export function StudioHead({
               aria-pressed={publish.open}
               onClick={publish.onOpen}
             >
-              Xuất bản {publish.waiting > 0 && <span className="esp-num">{publish.waiting}</span>}
+              Xuất bản {publish.waiting > 0 && <span className="esp-head-count esp-num">{publish.waiting}</span>}
             </Button>
           </span>
         )}

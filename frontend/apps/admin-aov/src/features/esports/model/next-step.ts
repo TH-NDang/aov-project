@@ -27,8 +27,11 @@ type StepButton = {
   action: StepAction
 }
 
-/** `outlined`: each button is an answer of its own, so none of them is the gold one. `lead` is the one G presses. */
-export type NextStep = { outlined: boolean; buttons: StepButton[]; lead: number | null }
+/**
+ * `outlined`: each button is an answer of its own, so none of them is the gold one. `lead` is the one G presses.
+ * `inHead`: the head of the desk has the button already, so the foot draws none and G presses it from here.
+ */
+export type NextStep = { outlined: boolean; buttons: StepButton[]; lead: number | null; inHead?: boolean }
 
 /** The game on screen, as far as the next step reads it. */
 export type StepGame = { content: GameContent; chapter: GameChapter; progress: RecordingProgress; view: GameView }
@@ -194,6 +197,9 @@ export function nextStep(input: NextStepInput): NextStep | null {
   }
   if (!video && toRecord !== null) return create(toRecord)
   if (input.waiting > 0 && input.canPublish)
-    return one({ label: `Xuất bản ${input.waiting} ván`, second: null, refusal: null, action: { kind: "publish" } })
+    return {
+      ...one({ label: `Xuất bản ${input.waiting} ván`, second: null, refusal: null, action: { kind: "publish" } }),
+      inHead: true,
+    }
   return null
 }
