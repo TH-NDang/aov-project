@@ -1,0 +1,134 @@
+/** A hero's memorable moments as Admin edits them (ADR-044); releases and reworks come from the patch changes. */
+export type MomentKind = "RELEASE" | "REPLACED" | "RENAMED" | "NEW_LOOK" | "MOMENT"
+export type MomentPrecision = "DAY" | "MONTH" | "YEAR"
+
+export interface MomentText {
+  locale: string
+  title: string
+  body: string
+}
+
+export interface HeroMoment {
+  id: string
+  kind: MomentKind
+  happenedOn: string
+  datePrecision: MomentPrecision
+  patchVariantId: string | null
+  formerName: string | null
+  sourceUrl: string | null
+  texts: MomentText[]
+  images: { assetId: string; label: string | null }[]
+  sortOrder: number
+  version: number
+  updatedAt: string
+}
+
+export const MOMENT_KINDS: { key: MomentKind; label: string; hint: string }[] = [
+  { key: "REPLACED", label: "Thay tướng cũ", hint: "Tướng này thế chỗ một tướng đã bị gỡ, như Kaine thay Batman." },
+  { key: "RENAMED", label: "Đổi tên", hint: "Cùng tướng, chỉ đổi tên." },
+  { key: "NEW_LOOK", label: "Ngoại hình mới", hint: "Ảnh mặc định hay mô hình được vẽ lại; thêm ảnh cũ bên dưới." },
+  { key: "MOMENT", label: "Dấu ấn", hint: "Một chuyện đáng nhớ khác của tướng." },
+  { key: "RELEASE", label: "Ra mắt", hint: "Chỉ khi patch ra mắt chưa được ghi trong thay đổi theo patch." },
+]
+
+export const MOMENT_PRECISIONS: { key: MomentPrecision; label: string }[] = [
+  { key: "DAY", label: "Ngày" },
+  { key: "MONTH", label: "Tháng" },
+  { key: "YEAR", label: "Năm" },
+]
+
+/** The languages the form writes; any other language an entry already has is kept as it is. */
+export const MOMENT_LOCALES = [
+  { locale: "vi-VN", label: "Tiếng Việt" },
+  { locale: "en-US", label: "English" },
+] as const
+
+export const MAX_MOMENT_IMAGES = 8
+
+export const namesFormer = (kind: MomentKind) => kind === "REPLACED" || kind === "RENAMED"
+
+export interface MomentForm {
+  kind: MomentKind
+  happenedOn: string
+  datePrecision: MomentPrecision
+  patchVariantId: string
+  formerName: string
+  sourceUrl: string
+  texts: Record<string, { title: string; body: string }>
+  images: { assetId: string; label: string }[]
+}
+
+export function momentForm(moment?: HeroMoment): MomentForm {
+  return {
+    kind: moment?.kind ?? "MOMENT",
+    happenedOn: moment?.happenedOn ?? "",
+    datePrecision: moment?.datePrecision ?? "DAY",
+    patchVariantId: moment?.patchVariantId ?? "",
+    formerName: moment?.formerName ?? "",
+    sourceUrl: moment?.sourceUrl ?? "",
+    texts: Object.fromEntries(
+      (moment?.texts ?? []).map((text) => [text.locale, { title: text.title, body: text.body }]),
+    ),
+    images: (moment?.images ?? []).map((image) => ({ assetId: image.assetId, label: image.label ?? "" })),
+  }
+}
+
+/** What is missing before the form can be saved, in the words shown under it; empty when it is ready. */
+export function momentProblem(form: MomentForm) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.happenedOn)) return "Chọn ngày (hoặc một ngày bất kỳ trong tháng, năm đó)."
+  if (namesFormer(form.kind) && !form.formerName.trim()) return "Nhập tên cũ."
+  if (!Object.values(form.texts).some((text) => text.title.trim())) return "Nhập tiêu đề ít nhất một ngôn ngữ."
+  const untitled = Object.entries(form.texts).find(([, text]) => !text.title.trim() && text.body.trim())
+  if (untitled) return `Phần ${untitled[0]} có nội dung nhưng chưa có tiêu đề.`
+  if (form.sourceUrl.trim() && !/^https?:\/\/\S+$/.test(form.sourceUrl.trim())) return "Nguồn phải là liên kết http(s)."
+  return ""
+}
+
+/** The request body; a language with no title is left out, and the former name only goes with a kind that has one. */
+export function momentPayload(form: MomentForm, expectedVersion?: number) {
+  return {
+    ...(expectedVersion === undefined ? {} : { expectedVersion }),
+    kind: form.kind,
+    happenedOn: form.happenedOn,
+    datePrecision: form.datePrecision,
+    patchVariantId: form.patchVariantId || null,
+    formerName: namesFormer(form.kind) ? form.formerName.trim() : null,
+    sourceUrl: form.sourceUrl.trim() || null,
+    texts: Object.entries(form.texts)
+      .filter(([, text]) => text.title.trim())
+      .map(([locale, text]) => ({ locale, title: text.title.trim(), body: text.body.trim() })),
+    images: form.images.map((image) => ({ assetId: image.assetId, label: image.label.trim() || null })),
+  }
+}
+
+/** The moment's date as precise as the editor knows it: 19/07/2023, 07/2023 or 2023. */
+export function momentDateText(moment: Pick<HeroMoment, "happenedOn" | "datePrecision">) {
+  const [year, month, day] = moment.happenedOn.split("-")
+  if (moment.datePrecision === "YEAR") return year
+  if (moment.datePrecision === "MONTH") return `${month}/${year}`
+  return `${day}/${month}/${year}`
+}
+
+/** The moment's title in the language being read, else Vietnamese, else whichever it has. */
+export function momentTitle(moment: Pick<HeroMoment, "texts">, locale: string) {
+  const text =
+    moment.texts.find((item) => item.locale === locale) ??
+    moment.texts.find((item) => item.locale === "vi-VN") ??
+    moment.texts[0]
+  return text?.title ?? ""
+}
+
+/** The first day a patch came out in any market, or the day a patch is named after; empty when neither is known. */
+export function patchFirstDay(
+  releases: { variantId: string; status: string; effectiveOn: string | null; effectiveAt: string | null }[],
+  variant: { id: string; patchCode: string },
+) {
+  const days = releases
+    .filter((release) => release.variantId === variant.id && release.status !== "CANCELLED")
+    .flatMap((release) => {
+      const day = release.effectiveOn ?? release.effectiveAt?.slice(0, 10)
+      return day ? [day] : []
+    })
+    .sort()
+  return days[0] ?? (/^\d{4}-\d{2}-\d{2}$/.test(variant.patchCode) ? variant.patchCode : "")
+}

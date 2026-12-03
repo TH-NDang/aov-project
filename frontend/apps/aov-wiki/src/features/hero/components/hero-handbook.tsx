@@ -20,6 +20,7 @@ import { useWikiReferences } from "../../../lib/use-wiki-references"
 import { heroStatRulesQuery, type HeroDetail } from "../../../lib/hero-api"
 import "./hero-handbook.css"
 import { HeroSkins } from "./hero-skins"
+import { HeroHistory } from "./hero-history"
 import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
 import { HeroSectionNav } from "./hero-section-nav"
@@ -325,6 +326,7 @@ function HandbookParts({
       <HeroEvaluation hero={hero} onOpenSkill={onOpenSkill} />
       <HeroBuilds heroCode={hero.code} />
       <HeroSkins key={hero.id} hero={hero} owner={skinOwner} />
+      <HeroHistory hero={hero} version={handbook.version} />
       <HeroVideos handbook={handbook} />
       <HeroRelated hero={hero} />
     </>

@@ -1,5 +1,5 @@
 import { type ComponentType, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Clapperboard, ImageIcon, LayoutDashboard, ListChecks, Pencil, Shirt, Swords } from "lucide-react"
+import { Clapperboard, History, ImageIcon, LayoutDashboard, ListChecks, Pencil, Shirt, Swords } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
 import {
@@ -21,6 +21,7 @@ import { HeroSkillsView } from "../skills/hero-skills-view"
 import type { HeroContentTab } from "../../model/hero-location"
 import { HeroAsset } from "../editing/hero-asset"
 import { HeroGallery } from "../assets/hero-gallery"
+import { HeroMoments } from "./hero-moments"
 import { HeroSkinsView } from "../skins/hero-skins-view"
 import { visibleSkins } from "../../model/skins/hero-skins"
 import { heroContentSectionId, heroContentTabs } from "./hero-content-tabs"
@@ -388,6 +389,12 @@ function HeroContentBody({
         )}
       </TabSection>
     ),
+    moments: () =>
+      heroId ? (
+        <TabSection title="Lịch sử đáng nhớ" icon={History}>
+          <HeroMoments heroId={heroId} name={name} locale={locale} canWrite={canWrite} />
+        </TabSection>
+      ) : null,
     // The video panel brings its own heading and add button.
     videos: () =>
       heroId ? (
@@ -446,6 +453,7 @@ const CONTENTS_ENTRIES: Record<HeroContentTab, Omit<ContentsEntry, "id">> = {
   evaluation: { label: "Đánh giá", icon: ListChecks },
   skins: { label: "Trang phục", icon: Shirt },
   media: { label: "Ảnh", icon: ImageIcon },
+  moments: { label: "Lịch sử đáng nhớ", icon: History },
   videos: { label: "Video", icon: Clapperboard },
 }
 

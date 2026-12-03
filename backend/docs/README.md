@@ -60,6 +60,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [040](adr/ADR-040-xep-hang-tuong-theo-dac-diem.md) | **Bị thay 29/11/2026.** Xếp hạng tướng trong từng đặc điểm theo thứ tự biên tập viên tự sắp; chủ dự án bỏ phần hạng, V098 xóa `hero.hero_trait_order`, đặc điểm chỉ còn là nhãn (ADR-029) |
 | [041](adr/ADR-041-the-thuc-dung-chung.md) | Thể thức dùng chung: giải chép luật của mẫu và nhớ mẫu (`tournament.format_template`, `formatTemplate` trong kế hoạch), sửa mẫu không đổi giải; Admin báo Giống mẫu / Khác mẫu / Mẫu đã đổi |
 | [043](adr/ADR-043-goi-y-build-theo-tran-da-ghi.md) | Gợi ý build khi ghi ván: phụ trợ, phù hiệu, ngọc cấp 3, trang bị cấp 3 theo ván đã ghi của tướng, rồi tướng giống (lớp, đặc điểm, đường của Wiki), rồi cùng lớp hoặc đường; `GET /admin/build-suggestions` |
+| [044](adr/ADR-044-lich-su-tuong.md) | Lịch sử đáng nhớ của tướng: mục Lịch sử trên Wiki gộp ra mắt và làm lại từ thay đổi theo patch với dấu ấn biên tập (`hero.hero_history_entry`: thay tướng cũ, đổi tên, ngoại hình mới, dấu ấn), có hiệu lực ngay; patch cũ vẫn hiện ảnh hiện tại (ADR-016) |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.

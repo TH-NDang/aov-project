@@ -1,0 +1,351 @@
+/*
+ * The hero's story as one line down the page: a node per moment, coloured by what happened, and a card beside it. The
+ * date sits on the card on a phone and moves into its own column beside the line on a wide screen.
+ */
+.wiki-hero-history {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+}
+.wiki-hero-history:focus {
+  outline: none;
+}
+
+.wiki-history-line {
+  --history-rail: 16px;
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The line itself fades out at both ends, so the story reads as going on before the first moment and after the last. */
+.wiki-history-line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--history-rail) / 2 - 1px);
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--aov-line-strong) 24px,
+    var(--aov-line-strong) calc(100% - 24px),
+    transparent
+  );
+}
+
+.wiki-history-moment {
+  --moment-tone: var(--aov-text-soft);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--history-rail) minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: start;
+}
+.wiki-history-moment[data-kind="release"] {
+  --moment-tone: var(--aov-accent);
+}
+.wiki-history-moment[data-kind="rework"] {
+  --moment-tone: var(--aov-warning);
+}
+.wiki-history-moment[data-kind="replaced"],
+.wiki-history-moment[data-kind="renamed"] {
+  --moment-tone: var(--aov-info);
+}
+.wiki-history-moment[data-kind="new_look"] {
+  --moment-tone: var(--aov-game-gold);
+}
+
+/* A diamond, like a waypoint on the map, rather than the round dot of a plain list. */
+.wiki-history-node {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  margin: 16px 2px 0;
+  border: 2px solid var(--moment-tone);
+  background: var(--aov-bg);
+  transform: rotate(45deg);
+}
+.wiki-history-moment[data-kind="release"] .wiki-history-node,
+.wiki-history-moment[data-kind="replaced"] .wiki-history-node {
+  background: var(--moment-tone);
+}
+
+.wiki-history-card {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  border: 1px solid var(--aov-line);
+  border-left: 3px solid var(--moment-tone);
+  border-radius: var(--aov-radius-card);
+  padding: 10px 12px 12px;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--moment-tone) 9%, var(--aov-surface)),
+    var(--aov-surface) 55%
+  );
+}
+.wiki-history-card > * {
+  margin: 0;
+}
+.wiki-history-card h3 {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+
+.wiki-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-history-kind {
+  font: var(--wiki-type-category);
+  color: var(--moment-tone);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Former name struck through, then the name today: the change reads at a glance. */
+.wiki-history-swap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font: var(--wiki-type-entry);
+}
+.wiki-history-swap s {
+  color: var(--aov-muted);
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, var(--moment-tone) 70%, transparent);
+}
+.wiki-history-swap svg {
+  color: var(--moment-tone);
+}
+.wiki-history-swap strong {
+  color: var(--aov-text);
+}
+
+.wiki-history-body {
+  font: var(--wiki-type-body);
+  color: var(--aov-text-soft);
+  white-space: pre-line;
+}
+
+.wiki-history-images {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.wiki-history-images > li {
+  display: grid;
+  flex: none;
+  width: 72px;
+  gap: 4px;
+  align-content: start;
+}
+.wiki-history-images > li[data-shape="wide"] {
+  width: 168px;
+}
+.wiki-history-images button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 0;
+  background: var(--aov-sunken);
+  cursor: zoom-in;
+}
+.wiki-history-images li[data-shape="wide"] button {
+  aspect-ratio: 16 / 9;
+}
+.wiki-history-images li[data-shape="tall"] button {
+  aspect-ratio: 3 / 4;
+}
+.wiki-history-images button img {
+  object-fit: cover;
+}
+.wiki-history-images button:hover {
+  border-color: var(--moment-tone);
+}
+.wiki-history-images button:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-history-images span {
+  overflow: hidden;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wiki-history-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.wiki-history-links > button,
+.wiki-history-links > a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: var(--wiki-type-category);
+  color: var(--aov-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wiki-history-links > button:hover,
+.wiki-history-links > a:hover {
+  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The viewer: one picture large, its name above it and the way to the next one on its sides. */
+.wiki-history-viewer[data-slot="dialog-content"] {
+  display: block;
+  width: min(880px, calc(100vw - 48px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-media);
+  padding: 14px 14px 16px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  box-shadow: var(--aov-shadow-lg);
+}
+.wiki-history-viewer-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.wiki-history-viewer-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: var(--wiki-type-section);
+}
+.wiki-history-viewer-title small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-history-viewer-close {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-muted);
+}
+.wiki-history-viewer-close:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-history-viewer-stage {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-sunken);
+}
+.wiki-history-viewer-picture {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+.wiki-history-viewer-stage img {
+  max-height: calc(100dvh - 140px);
+  object-fit: contain;
+}
+.wiki-history-viewer-stage > button {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--aov-surface) 86%, transparent);
+  color: var(--aov-text);
+  transform: translateY(-50%);
+}
+.wiki-history-viewer-stage > button[data-side="previous"] {
+  left: 8px;
+}
+.wiki-history-viewer-stage > button[data-side="next"] {
+  right: 8px;
+}
+
+/* On a phone the viewer is a sheet from the bottom: no frame of its own and the close button stays for the thumb. */
+.wiki-history-viewer.public-bottom-drawer {
+  --public-bottom-body-padding: 0 12px max(12px, env(safe-area-inset-bottom));
+}
+.wiki-history-viewer.public-bottom-drawer .wiki-history-viewer-stage img {
+  max-height: 70dvh;
+}
+
+/* The date column beside the line is only drawn on a wide screen; a phone reads the date on the card. */
+.wiki-history-date {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .wiki-history-line {
+    --history-date: 84px;
+  }
+  .wiki-history-line::before {
+    left: calc(var(--history-date) + 12px + var(--history-rail) / 2 - 1px);
+  }
+  /* The date leaves the card for the column beside the line, so the eye runs down the years. */
+  .wiki-history-moment {
+    grid-template-columns: var(--history-date) var(--history-rail) minmax(0, 1fr);
+  }
+  .wiki-history-moment > .wiki-history-node {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .wiki-history-moment > .wiki-history-card {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .wiki-history-moment > .wiki-history-date {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 12px;
+    font: var(--wiki-type-category);
+    color: var(--aov-text-soft);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .wiki-history-meta time {
+    display: none;
+  }
+}

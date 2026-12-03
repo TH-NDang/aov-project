@@ -86,6 +86,7 @@ export function captureFocus({
     evaluation: "SKILLS",
     skins: "SKINS",
     media: "MEDIA_BINDINGS",
+    moments: "MEDIA_BINDINGS",
     videos: "MEDIA_BINDINGS",
   }
   const current = editing || view === "translations" ? section : tabSections[tab]

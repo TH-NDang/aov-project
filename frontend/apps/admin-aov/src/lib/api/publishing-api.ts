@@ -152,6 +152,8 @@ export const publishingKeys = {
   rankingReading: (heroId: Maybe) => ["hero-ranking-reading", heroId] as const,
   gallery: (heroId: string) => ["hero-gallery", heroId] as const,
   galleryView: (heroId: string, locale: string, reload: string) => ["hero-gallery", heroId, locale, reload] as const,
+  /** The hero's memorable moments (ADR-044), read and changed at once like the gallery. */
+  moments: (heroId: string) => ["hero-moments", heroId] as const,
   captureHeroCode: (heroId: string) => ["patch-capture-hero-code", heroId] as const,
   captures: (patchCode: string, heroCode: Maybe) => ["patch-captures", patchCode, heroCode] as const,
   shopCaptures: (heroCode: Maybe) => ["shop-captures", heroCode] as const,
