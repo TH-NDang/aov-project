@@ -73,7 +73,7 @@ export function GameTool({
           <GameTimesRows desk={desk} chapters={chapters} />
         </div>
         <div {...part("pauses")}>
-          <PauseRows desk={desk} chapters={chapters} />
+          <PauseRows desk={desk} />
         </div>
       </div>
       <div className="esp-gt-right">

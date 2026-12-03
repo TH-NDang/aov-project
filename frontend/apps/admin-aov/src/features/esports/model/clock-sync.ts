@@ -1,8 +1,8 @@
-import type { GameContent, VodPause } from "@aov/community-contracts"
-import { formatClock } from "@/lib/clock"
+import type { VodPause } from "@aov/community-contracts"
 import type { RecordedChange } from "./desk"
+import { pauseChange, pauseSpanAt } from "./pauses"
 import { chapterClock, type GameChapter } from "./series-vod"
-import { withPlayback } from "./timeline-io"
+import { gameToVideo } from "./vod"
 
 /**
  * What the clock the game shows on screen says at a video second, against what is recorded. The broadcast may come
@@ -34,26 +34,13 @@ export function readClock(chapter: GameChapter, videoSecond: number, shown: numb
   return { shown, recorded, start, stillFor }
 }
 
-/** The pauses with a game that stood still `by` seconds more at a second of its clock: a pause there grows. */
-function grow(pauses: VodPause[], atSeconds: number, by: number): VodPause[] {
-  const same = pauses.some((pause) => pause.atSeconds === atSeconds)
-  if (!same) return [...pauses, { atSeconds, durationSeconds: by }]
-  return pauses
-    .map((pause) => (pause.atSeconds === atSeconds ? { ...pause, durationSeconds: pause.durationSeconds + by } : pause))
-    .filter((pause) => pause.durationSeconds > 0)
-}
-
 /**
- * The game stood still at a second of its clock for so long: a pause there grows, otherwise one is added. A pause read
- * while the game still stands is made longer by the next reading once it runs again. Each way is made to the game as
- * it is when it is written, so two within one save do not undo each other.
+ * The game stood still at a second of its clock for so long: a pause there grows, otherwise one is added, right where
+ * the video shows that clock. A pause read while the game still stands is made longer by the next reading once it
+ * runs again. Everything after it keeps its place in the video.
  */
-export function stillChange(content: GameContent, atSeconds: number, durationSeconds: number): RecordedChange {
-  const before = (content.timeline?.pauses ?? []).find((pause) => pause.atSeconds === atSeconds)?.durationSeconds ?? 0
-  const pausesOf = (current: GameContent) => current.timeline?.pauses ?? []
-  return {
-    text: `Đã ghi tạm dừng lúc ${formatClock(atSeconds)}, dừng ${formatClock(before + durationSeconds)}`,
-    apply: (current) => withPlayback(current, { pauses: grow(pausesOf(current), atSeconds, durationSeconds) }),
-    revert: (current) => withPlayback(current, { pauses: grow(pausesOf(current), atSeconds, -durationSeconds) }),
-  }
+export function stillChange(chapter: GameChapter, atSeconds: number, durationSeconds: number): RecordedChange {
+  const held = pauseSpanAt(chapter, atSeconds)
+  const from = held ? held.to : (gameToVideo(chapter.sync, atSeconds) ?? chapter.start)
+  return pauseChange(chapter, null, from, from + durationSeconds)
 }

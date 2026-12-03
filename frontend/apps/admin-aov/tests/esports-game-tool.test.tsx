@@ -220,13 +220,15 @@ test("a pause that ends before it begins cannot be added", async () => {
   assert.equal(button("Thêm", pauseForm("Thêm đoạn tạm dừng")!)!.disabled, true)
 })
 
-test("a pause that would push the game into the next one is refused", async () => {
-  const third = view("g3", { ...emptyGame(), number: 3, sourceTimestampSeconds: 4580, durationSeconds: 600 })
-  await tool({ at: 4018, others: [third] })
+test("a pause that runs past the end of the game is refused", async () => {
+  await tool({ at: 4018 })
   await click(within("Tạm dừng", "Thêm"))
-  await type(field("Lúc game dừng"), "1:06:58")
-  await type(field("Lúc game chạy lại"), "1:08:28")
-  await waitFor(() => document.querySelector('[role="alert"]')?.textContent?.includes("lấn sang ván sau"))
+  await type(field("Lúc game dừng"), "1:14:30")
+  await type(field("Lúc game chạy lại"), "1:16:00")
+  assert.match(
+    document.querySelector('[role="alert"]')?.textContent ?? "",
+    /Game phải chạy lại trước lúc kết thúc \(▸1:15:20\)/,
+  )
   assert.equal(button("Thêm", pauseForm("Thêm đoạn tạm dừng")!)!.disabled, true)
 })
 

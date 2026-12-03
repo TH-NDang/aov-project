@@ -76,8 +76,8 @@ test("pauses and the end of a game are entered as broadcast positions", async ()
     assert.deepEqual(desk.kept.content().timeline?.pauses, [{ atSeconds: 300, durationSeconds: 90 }])
     await settle()
     const end = document.querySelector('[role="group"][aria-label="Kết thúc"]')!
-    assert.match(end.textContent ?? "", /15:00/, "the length stays; the end moves by the pause")
-    assert.match(end.textContent ?? "", /▸46:30/)
+    assert.match(end.textContent ?? "", /▸45:00/, "the end stays where the video shows it")
+    assert.match(end.textContent ?? "", /13:30/, "and the game was shorter by the pause")
   }, popoverGlobals)
 })
 

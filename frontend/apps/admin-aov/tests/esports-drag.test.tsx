@@ -172,7 +172,7 @@ test("the edges of a game and the loadout marks move only where the service acce
   })
 })
 
-test("the edges of a pause stay inside the game, clear of its other pauses and out of the next game", () => {
+test("the edges of a pause stay inside the game and clear of its other pauses", () => {
   const pauses = [
     { atSeconds: 100, durationSeconds: 30 },
     { atSeconds: 300, durationSeconds: 60 },
@@ -181,24 +181,13 @@ test("the edges of a pause stay inside the game, clear of its other pauses and o
   const paused: GameChapter = { ...drafted, end: 2290, sync: { ...drafted.sync, pauses } }
   const edge = (kind: "pauseStart" | "pauseEnd", at: number): RetimeTarget => ({ kind, gameId: "g1", at })
   assert.deepEqual(retimeRange(paused, edge("pauseStart", 100), 5000), { min: 1300, max: 1429 })
+  assert.deepEqual(retimeRange(paused, edge("pauseEnd", 100), 5000), { min: 1401, max: 1629 }, "before the next")
   assert.deepEqual(retimeRange(paused, edge("pauseStart", 300), 5000), { min: 1431, max: 1689 }, "after the first")
-  assert.deepEqual(
-    retimeRange(paused, edge("pauseEnd", 300), 5000),
-    { min: 1631, max: 4400 },
-    "to the end of the video",
-  )
-  assert.deepEqual(
-    retimeRange(paused, edge("pauseStart", 300), 5000, { nextFrom: 2300 }),
-    { min: 1621, max: 1689 },
-    "a longer pause ends the game later, so it grows only as far as the next game allows",
-  )
-  assert.deepEqual(retimeRange(paused, edge("pauseEnd", 300), 5000, { nextFrom: 2300 }), { min: 1631, max: 1699 })
-  assert.deepEqual(
-    retimeRange(paused, edge("pauseEnd", 300), 5000, { nextFrom: 2200 }),
-    { min: 1631, max: 1690 },
-    "a game already inside the next one may only shorten its pauses",
-  )
-  assert.deepEqual(retimeRange({ ...paused, ended: false }, edge("pauseEnd", 300), 5000), { min: 1631, max: 5000 })
+  assert.deepEqual(retimeRange(paused, edge("pauseEnd", 300), 5000), { min: 1631, max: 2289 }, "before the end")
+  assert.deepEqual(retimeRange({ ...paused, ended: false }, edge("pauseEnd", 300), 5000, { nextFrom: 4000 }), {
+    min: 1631,
+    max: 3999,
+  })
   assert.equal(retimeRange(paused, edge("pauseEnd", 301), 5000), null, "no pause stands at 5:01")
   assert.equal(retimeRange({ ...paused, live: false }, edge("pauseEnd", 300), 5000), null)
 })
