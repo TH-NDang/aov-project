@@ -42,7 +42,6 @@ const change = (id: string, heroId: string, heroCode: string) => ({
   heroId,
   heroCode,
   sourceKind: "PATCH_NOTES",
-  sourceUrl: "https://example.org/notes",
   overallKind: "BUFF",
   assessmentVersion: 1,
   summary: "Tăng máu",
@@ -75,6 +74,8 @@ const page = { url: "http://localhost/game-configuration" }
 type Answer = (url: string, init: RequestInit | undefined) => Response | undefined
 
 const balanceRows = [change("change-airi", "airi", "airi"), change("change-violet", "violet", "violet")]
+
+const sharedLinks = [{ url: "https://lienquan.garena.vn/patch", label: "Tiếng Việt", locale: "vi-VN" }]
 
 async function openTable(
   dom: Dom,
@@ -174,7 +175,7 @@ test("readers without patch:write see the heroes without the order button", asyn
 
 test("an editor rewrites a recorded change set from its detail and the same lines are sent back", async () => {
   await inDom(page, async (dom) => {
-    const { sent } = await openTable(dom, noContent)
+    const { sent } = await openTable(dom, noContent, ["catalog:read", "patch:write"], balanceRows, sharedLinks)
 
     await click(await waitFor(() => button("Xem thay đổi Airi")), "hero detail")
     await click(await waitFor(() => button("Sửa thay đổi")), "edit button")
@@ -190,7 +191,6 @@ test("an editor rewrites a recorded change set from its detail and the same line
     await waitFor(() => sent.length === 1, "The edit is sent")
     assert.equal(sent[0].url, "/api/wiki/v1/admin/hero-changes/change-airi")
     assert.deepEqual(sent[0].body, {
-      sourceUrl: "https://example.org/notes",
       summaryTranslations: [{ locale: "vi-VN", summary: "Tăng máu cơ bản" }],
       changes: [{ type: "STAT", changeKind: "BUFF", statKey: "HP", unit: "FLAT", oldValue: 3000, newValue: 3200 }],
     })
@@ -198,15 +198,34 @@ test("an editor rewrites a recorded change set from its detail and the same line
   })
 })
 
+test("a patch without links of its own asks for one before a hero's change is saved", async () => {
+  await inDom(page, async (dom) => {
+    const { sent } = await openTable(dom, noContent)
+
+    await click(await waitFor(() => button("Xem thay đổi Airi")), "hero detail")
+    await click(await waitFor(() => button("Sửa thay đổi")), "edit button")
+    await waitFor(() => /Patch chưa có link nguồn/.test(document.body.textContent ?? ""), "The missing link is named")
+    await click(button("Lưu thay đổi"), "save")
+
+    await waitFor(() => document.querySelector('[role="dialog"] [role="alert"]'), "The ask becomes an alert")
+    assert.equal(sent.length, 0)
+  })
+})
+
 test("a change set that is locked keeps the editor open and says why", async () => {
   await inDom(page, async (dom) => {
-    await openTable(dom, (url) =>
-      url.endsWith("/admin/hero-changes/change-airi")
-        ? Response.json(
-            { type: "about:blank", status: 409, code: "HERO_PATCH_CHANGE_LOCKED", detail: "Locked." },
-            { status: 409, headers: { "content-type": "application/problem+json" } },
-          )
-        : undefined,
+    await openTable(
+      dom,
+      (url) =>
+        url.endsWith("/admin/hero-changes/change-airi")
+          ? Response.json(
+              { type: "about:blank", status: 409, code: "HERO_PATCH_CHANGE_LOCKED", detail: "Locked." },
+              { status: 409, headers: { "content-type": "application/problem+json" } },
+            )
+          : undefined,
+      ["catalog:read", "patch:write"],
+      balanceRows,
+      sharedLinks,
     )
 
     await click(await waitFor(() => button("Xem thay đổi Airi")), "hero detail")
@@ -241,14 +260,12 @@ test("heroes whose changes only fix bugs are listed apart from the balance chang
 
 test("a patch names its links once: hero rows carry none, and a rewritten change cites the patch's links", async () => {
   await inDom(page, async (dom) => {
-    const shared = [{ url: "https://lienquan.garena.vn/patch", label: "Tiếng Việt", locale: "vi-VN" }]
-    const { sent } = await openTable(dom, noContent, ["catalog:read", "patch:write"], balanceRows, shared)
+    const { sent } = await openTable(dom, noContent, ["catalog:read", "patch:write"], balanceRows, sharedLinks)
 
     const strip = await waitFor(() => document.querySelector('[aria-label="Nguồn ghi chú cập nhật"]'))
     assert.equal(strip.querySelector("a")?.getAttribute("href"), "https://lienquan.garena.vn/patch")
     await waitFor(() => button("Xem thay đổi Airi"))
     assert.doesNotMatch(document.querySelector("table")?.textContent ?? "", /Từ ghi chú cập nhật/)
-    assert.equal(document.querySelector('table a[href="https://example.org/notes"]'), null)
 
     await click(button("Xem thay đổi Airi"), "hero detail")
     await click(await waitFor(() => button("Sửa thay đổi")), "edit button")
@@ -257,6 +274,6 @@ test("a patch names its links once: hero rows carry none, and a rewritten change
     await click(button("Lưu thay đổi"), "save")
 
     await waitFor(() => sent.length === 1, "The edit is sent")
-    assert.equal((sent[0].body as { sourceUrl: unknown }).sourceUrl, null)
+    assert.equal("sourceUrl" in (sent[0].body as object), false, "A hero's change sends no link of its own")
   })
 })

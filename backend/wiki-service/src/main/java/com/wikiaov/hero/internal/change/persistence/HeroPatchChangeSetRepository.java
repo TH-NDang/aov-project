@@ -16,7 +16,7 @@ public interface HeroPatchChangeSetRepository extends JpaRepository<HeroPatchCha
     @Query("""
             select c.id as id, c.heroId as heroId, h.code as heroCode, c.patchVariantId as patchVariantId,
                 c.fromHeroRevisionId as fromHeroRevisionId, c.toHeroRevisionId as toHeroRevisionId,
-                c.sourceKind as sourceKind, c.sourceUrl as sourceUrl, c.introducesHero as introducesHero
+                c.sourceKind as sourceKind, c.introducesHero as introducesHero
             from HeroPatchChangeSet c join HeroIdentity h on h.id = c.heroId
                 left join HeroPatchChangePosition p on p.changeSetId = c.id
             where c.patchVariantId = :variantId order by p.position asc nulls first, c.createdAt desc, c.id
@@ -29,7 +29,7 @@ public interface HeroPatchChangeSetRepository extends JpaRepository<HeroPatchCha
     @Query("""
             select c.id as id, c.heroId as heroId, h.code as heroCode, c.patchVariantId as patchVariantId,
                 c.fromHeroRevisionId as fromHeroRevisionId, c.toHeroRevisionId as toHeroRevisionId,
-                c.sourceKind as sourceKind, c.sourceUrl as sourceUrl, c.introducesHero as introducesHero
+                c.sourceKind as sourceKind, c.introducesHero as introducesHero
             from HeroPatchChangeSet c join HeroIdentity h on h.id = c.heroId
             where c.heroId = :heroId order by c.createdAt desc, c.id
             """)
@@ -38,7 +38,7 @@ public interface HeroPatchChangeSetRepository extends JpaRepository<HeroPatchCha
     @Query("""
             select c.id as id, c.heroId as heroId, h.code as heroCode, c.patchVariantId as patchVariantId,
                 c.fromHeroRevisionId as fromHeroRevisionId, c.toHeroRevisionId as toHeroRevisionId,
-                c.sourceKind as sourceKind, c.sourceUrl as sourceUrl, c.introducesHero as introducesHero
+                c.sourceKind as sourceKind, c.introducesHero as introducesHero
             from HeroPatchChangeSet c join HeroIdentity h on h.id = c.heroId
             where c.id = :id
             """)
@@ -69,8 +69,6 @@ public interface HeroPatchChangeSetRepository extends JpaRepository<HeroPatchCha
         UUID getToHeroRevisionId();
 
         ChangeSource getSourceKind();
-
-        String getSourceUrl();
 
         boolean getIntroducesHero();
     }

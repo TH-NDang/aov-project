@@ -37,7 +37,6 @@ public record HeroChangeEntry(
         @Nullable UUID fromHeroRevisionId,
         @Nullable UUID toHeroRevisionId,
         ChangeSource sourceKind,
-        @Nullable String sourceUrl,
         boolean introducesHero,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String actualLocale,
         @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String summary,
@@ -52,14 +51,14 @@ public record HeroChangeEntry(
     /** The same entry naming the hero that holds this hero as a form. */
     public HeroChangeEntry withHolder(UUID id, String code, @Nullable String form) {
         return new HeroChangeEntry(this.id, overallKind, assessmentVersion, heroId, heroCode, patchVariantId,
-                fromHeroRevisionId, toHeroRevisionId, sourceKind, sourceUrl, introducesHero, actualLocale, summary,
+                fromHeroRevisionId, toHeroRevisionId, sourceKind, introducesHero, actualLocale, summary,
                 reason, changes, id, code, form, patch);
     }
 
     /** The same entry with the patch it belongs to. */
     public HeroChangeEntry withPatch(PublishedPatch value) {
         return new HeroChangeEntry(id, overallKind, assessmentVersion, heroId, heroCode, patchVariantId,
-                fromHeroRevisionId, toHeroRevisionId, sourceKind, sourceUrl, introducesHero, actualLocale, summary,
+                fromHeroRevisionId, toHeroRevisionId, sourceKind, introducesHero, actualLocale, summary,
                 reason, changes, holderId, holderCode, formKey, value);
     }
 

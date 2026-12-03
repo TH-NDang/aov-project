@@ -676,7 +676,6 @@ note NULL
 | from_hero_revision_id | UUID NULL |
 | to_hero_revision_id | UUID NULL — bắt buộc khi `source_kind = SNAPSHOT` |
 | source_kind | VARCHAR(16): `SNAPSHOT`, `PATCH_NOTES`; mặc định `SNAPSHOT` |
-| source_url | TEXT NULL — bắt buộc khi `source_kind = PATCH_NOTES` |
 | introduces_hero | BOOLEAN NOT NULL DEFAULT false — patch tướng ra mắt; tối đa một dòng `true` mỗi tướng (ADR-016) |
 | changed_sections | TEXT[] hoặc join table |
 | created_at | TIMESTAMPTZ |
@@ -1184,6 +1183,9 @@ hay URL; danh sách được thay cả cụm. V079 cũng bỏ ràng buộc `hero
 `source_url` khác nhau của change set `PATCH_NOTES` lên `patch.variant_source` của variant (nhãn và ngôn ngữ suy từ
 tên miền, tối đa 10 link); cột `source_url` giữ nguyên. V090 (28/11/2026, ADR-038) thêm `region_code` tùy chọn: mã
 thị trường của bài (ứng dụng kiểm tra mã có trong `patch.region`, không có khóa ngoại); mỗi variant tối đa 20 link.
+V105 (3/12/2026, ADR-016) đưa nốt mọi địa chỉ change set tướng còn giữ (cột `source_url` và dòng "Nguồn: <link>" trong
+tóm tắt) lên `patch.variant_source`, bỏ dòng đó khỏi tóm tắt rồi xóa cột `hero.hero_patch_change_set.source_url`:
+change set tướng không còn link riêng, `PATCH_NOTES` cần patch có link chung.
 
 ## 27. `patch.patch_release`
 
@@ -2006,7 +2008,7 @@ trang patch công khai; change set vẫn bất biến. Đọc theo `position` t�
 sắp xếp gần nhất) đứng đầu, mới trước cũ, như thứ tự mặc định trước đây.
 V078 thay `hero.guard_change_history()`: trigger vẫn chặn UPDATE/DELETE trên các bảng lịch sử change set, trừ khi
 transaction đã bật `set_config('hero.change_history_rewrite', 'on', true)`. Cờ này chỉ sống trong transaction và chỉ
-API sửa change set đã ghi bật nó (03, mục sửa change set). Lần sửa đổi `source_url`, thay bản dịch tóm tắt của các
+API sửa change set đã ghi bật nó (03, mục sửa change set). Lần sửa thay bản dịch tóm tắt của các
 locale được gửi và ghi lại toàn bộ dòng thay đổi; hero, variant, nguồn, revision, cờ ra mắt, đánh giá tổng thể và vị trí
 giữ nguyên. Mô tả "trước khi đổi" chuyển sang dòng MECHANIC mới đầu tiên có cùng `mechanic_key`, không còn dòng nào
 cùng khóa thì bị xóa theo dòng cũ.

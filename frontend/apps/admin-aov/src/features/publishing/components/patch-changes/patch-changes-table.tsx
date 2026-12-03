@@ -389,7 +389,6 @@ function HeroPatchChangesTable({
                   fromRevisionId={detail.fromHeroRevisionId}
                   toRevisionId={detail.toHeroRevisionId}
                   initialRows={rowsFromRecorded(detail.changes)}
-                  defaultSourceUrl={detail.sourceUrl ?? ""}
                   editing={{ changeSetId: detail.id, summary: detail.summary ?? "" }}
                   onCancel={() => setEditingId(null)}
                   onSaved={() => setEditingId(null)}

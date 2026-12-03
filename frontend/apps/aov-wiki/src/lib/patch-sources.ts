@@ -36,10 +36,10 @@ export function sourcesByMarket(links: PatchSourceLink[], readerRegion?: string)
 const WEB_ADDRESS = /^https?:\/\/\S+$/i
 
 /**
- * The links a patch page cites: the labelled links written for the patch, in their order, or else the one link its
- * changes were recorded from.
+ * The links a patch page cites: the labelled links written for the patch, in their order, or else the one link an
+ * armory record of the patch was written with. A hero's change has no link of its own (ADR-016).
  */
-export function patchSourceLinks(shared: PatchSourceLink[] | undefined, recorded: string | null | undefined) {
+export function patchSourceLinks(shared: PatchSourceLink[] | undefined, recorded?: string | null) {
   const links = (shared ?? []).filter((link) => WEB_ADDRESS.test(link.url))
   if (links.length) return links
   return recorded ? [{ url: recorded, label: "", locale: null }] : []

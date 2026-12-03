@@ -49,12 +49,9 @@ export function HeroVersionChanges({
   const skillName = (key: string) => skills.get(key)?.name || changeSkillLabel(key, locale)
   const changes = notes.flatMap((row) => row.changes ?? [])
   const summaries = notes.map((row) => parseChangeSummary(row.summary))
-  // The patch's own links come first; a link written with the hero's change only stands in for a patch without any.
-  const recorded =
-    notes.map((row) => row.sourceUrl).find((url) => url && /^https:\/\//i.test(url)) ??
-    summaries.map((summary) => summary.source).find(Boolean)
+  // A hero's change cites the links of its patch and keeps none of its own (ADR-016).
   const shared = releases.data?.find((release) => release.variantId === selected.id)?.sources
-  const source = preferredPatchSource(patchSourceLinks(shared, recorded), locale)?.url
+  const source = preferredPatchSource(patchSourceLinks(shared), locale)?.url
   const overall = notes.map((row) => changeSetKind(row)).find(Boolean)
   const open = !compact || unfolded
   const title = (

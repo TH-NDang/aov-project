@@ -855,8 +855,8 @@ class DomainCoreIntegrationTest {
                 200);
         UUID season = id(send(post(ROOT + "/admin/seasons"),
                 Map.of("code", "notes-season", "displayName", "Notes season"), 201));
-        UUID past = seasonPatch(season, "notes-past");
-        UUID current = seasonPatch(season, "notes-current");
+        UUID past = notesPatch(season, "notes-past");
+        UUID current = notesPatch(season, "notes-current");
         var observed = catalogPatchRevision(baseline, current, 3700, "Current patch name");
 
         Map<String, Object> stat = Map.of("type", "STAT", "changeKind", "BUFF", "statKey", "HP", "oldValue", 3500,
@@ -864,11 +864,10 @@ class DomainCoreIntegrationTest {
         Map<String, Object> skill = Map.of("type", "SKILL", "changeKind", "ADJUSTMENT", "skillKey", "skill-1",
                 "fieldKey", "cooldown", "oldValue", "10", "newValue", "8");
         var notes = notes(hero, List.of(stat, skill));
-        var hostile = new HashMap<>(notes);
-        hostile.remove("sourceUrl");
-        send(post(ROOT + "/admin/patch-variants/" + past + "/hero-changes"), hostile, 422);
-        hostile.put("sourceUrl", "ftp://example.org/notes");
-        send(post(ROOT + "/admin/patch-variants/" + past + "/hero-changes"), hostile, 422);
+        // A change keeps no link of its own: it cites the links of its patch (ADR-016, 2026-12-03).
+        var ownLink = new HashMap<>(notes);
+        ownLink.put("sourceUrl", "https://example.org/patch-notes");
+        send(post(ROOT + "/admin/patch-variants/" + past + "/hero-changes"), ownLink, 400);
         send(post(ROOT + "/admin/patch-variants/" + past + "/hero-changes"), notes(hero, List.of(Map.of("type", "STAT",
                 "changeKind", "BUFF", "statKey", "HP", "newValue", 3600, "unit", "POINT"))), 422);
         send(post(ROOT + "/admin/patch-variants/" + past + "/hero-changes"), notes(hero, List.of(Map.of("type", "STAT",
@@ -889,7 +888,7 @@ class DomainCoreIntegrationTest {
         mvc.perform(get(ROOT + "/admin/patch-variants/" + past + "/hero-changes")
                 .with(jwt().authorities(new SimpleGrantedAuthority("catalog:read"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].sourceKind").value("PATCH_NOTES"))
-                .andExpect(jsonPath("$[0].sourceUrl").value("https://example.org/patch-notes"))
+                .andExpect(jsonPath("$[0].sourceUrl").doesNotExist())
                 .andExpect(jsonPath("$[0].toHeroRevisionId").doesNotExist());
         assertThat(jdbc.sql("SELECT count(*) FROM access.audit_event WHERE aggregate_id=? AND "
                 + "action='HERO_PATCH_CHANGE_RECORDED' AND revision_id IS NULL").param(hero).query(Long.class)
@@ -986,17 +985,10 @@ class DomainCoreIntegrationTest {
         observedBefore.put("introducesHero", true);
         send(post(ROOT + "/admin/patch-variants/" + next + "/hero-changes"), observedBefore, 422);
 
-        // Without a link of its own, a change set from patch notes leans on the links of its patch.
-        var unsourced = new HashMap<>(notes(hero, List.of(stat)));
-        unsourced.remove("sourceUrl");
+        // A change set from patch notes cites the links of its patch, so the patch needs one first.
+        var unsourced = notes(hero, List.of(stat));
         send(post(ROOT + "/admin/patch-variants/" + next + "/hero-changes"), unsourced, 422);
-        mvc.perform(put(ROOT + "/admin/patch-variants/" + next + "/sources")
-                .with(jwt().jwt(t -> t.issuer("https://test.example/issuer").subject("editor"))
-                        .authorities(new SimpleGrantedAuthority("catalog:read"),
-                                new SimpleGrantedAuthority("patch:write")))
-                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("sources",
-                        List.of(Map.of("url", "https://example.org/official", "label", "Tiếng Việt"))))))
-                .andExpect(status().isOk());
+        shareSource(next);
         send(post(ROOT + "/admin/patch-variants/" + next + "/hero-changes"), unsourced, 201);
     }
 
@@ -1007,8 +999,8 @@ class DomainCoreIntegrationTest {
         UUID season = id(send(post(ROOT + "/admin/seasons"),
                 Map.of("code", "text-season", "displayName", "Text season"), 201));
         UUID before = seasonPatch(season, "text-before");
-        UUID observed = seasonPatch(season, "text-observed");
-        UUID after = seasonPatch(season, "text-after");
+        UUID observed = notesPatch(season, "text-observed");
+        UUID after = notesPatch(season, "text-after");
         release(after, VN, "2026-10-01T00:00:00Z", 201);
         var draft = send(post(ROOT + "/admin/heroes"), Map.of("code", "riktor", "name", "Riktor", "initialLocale",
                 "vi-VN", "rulesetId", ruleset, "contextId", observed), 201);
@@ -1104,8 +1096,8 @@ class DomainCoreIntegrationTest {
         var nakroth = create();
         UUID season = id(send(post(ROOT + "/admin/seasons"),
                 Map.of("code", "order-season", "displayName", "Order season"), 201));
-        UUID listed = seasonPatch(season, "order-listed");
-        UUID elsewhere = seasonPatch(season, "order-elsewhere");
+        UUID listed = notesPatch(season, "order-listed");
+        UUID elsewhere = notesPatch(season, "order-elsewhere");
         UUID nakrothId = uuid(nakroth, "heroId");
         nakroth = complete(nakrothId, id(nakroth), nakroth);
         send(post(path(nakrothId, id(nakroth)) + "/publish"), Map.of("expectedVersion", nakroth.get("version")), 200);
@@ -1159,7 +1151,7 @@ class DomainCoreIntegrationTest {
         var draft = create();
         UUID season = id(send(post(ROOT + "/admin/seasons"),
                 Map.of("code", "edit-season", "displayName", "Edit season"), 201));
-        UUID listed = seasonPatch(season, "edit-listed");
+        UUID listed = notesPatch(season, "edit-listed");
         UUID hero = uuid(draft, "heroId");
         draft = complete(hero, id(draft), draft);
         send(post(path(hero, id(draft)) + "/publish"), Map.of("expectedVersion", draft.get("version")), 200);
@@ -1176,8 +1168,8 @@ class DomainCoreIntegrationTest {
                 Map.of("kind", "BUFF", "expectedVersion", 0), 200);
 
         String edit = ROOT + "/admin/hero-changes/" + changeSet;
-        send(put(edit), Map.of("sourceUrl", "https://example.org/fixed-notes",
-                "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Sửa lại theo ghi chú")),
+        send(put(edit), Map.of("summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary",
+                "Sửa lại theo ghi chú")),
                 "changes", List.of(Map.of("type", "STAT", "changeKind", "BUFF", "statKey", "HP", "oldValue", 3500,
                         "newValue", 3700, "unit", "POINT"),
                         Map.of("type", "MECHANIC", "changeKind", "REWORK", "mechanicKey", "fixture", "description",
@@ -1186,8 +1178,7 @@ class DomainCoreIntegrationTest {
                 204);
 
         var rewritten = heroChanges(listed).getFirst();
-        assertThat(rewritten).containsEntry("id", changeSet.toString())
-                .containsEntry("sourceUrl", "https://example.org/fixed-notes")
+        assertThat(rewritten).containsEntry("id", changeSet.toString()).doesNotContainKey("sourceUrl")
                 .containsEntry("summary", "Sửa lại theo ghi chú").containsEntry("overallKind", "BUFF");
         assertThat((List<Map<String, Object>>) rewritten.get("changes")).extracting(line -> line.get("type"))
                 .containsExactly("HERO_STAT_CHANGE", "HERO_MECHANIC_CHANGE", "HERO_OTHER_CHANGE");
@@ -1199,25 +1190,24 @@ class DomainCoreIntegrationTest {
                 + "action='HERO_PATCH_CHANGE_EDITED'").param(hero).query(Long.class).single()).isEqualTo(1L);
 
         // A rewrite follows the rules of recording; outside it the history still refuses changes.
-        send(put(edit), Map.of("sourceUrl", "https://example.org/fixed-notes",
-                "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Sai chỉ số")),
+        send(put(edit), Map.of("summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Sai chỉ số")),
                 "changes", List.of(Map.of("type", "STAT", "changeKind", "BUFF", "statKey", "MANA", "oldValue", 1,
                         "newValue", 2, "unit", "POINT"))),
                 422);
-        send(put(edit), Map.of("sourceUrl", "ftp://example.org/notes",
-                "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Sai nguồn")),
-                "changes", List.of(Map.of("type", "OTHER", "changeKind", "OTHER", "description", "x"))), 422);
+        send(put(edit), Map.of("sourceUrl", "https://example.org/own-link",
+                "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Link riêng")),
+                "changes", List.of(Map.of("type", "OTHER", "changeKind", "OTHER", "description", "x"))), 400);
         assertThat(heroChanges(listed).getFirst()).containsEntry("summary", "Sửa lại theo ghi chú");
-        send(put(ROOT + "/admin/hero-changes/" + UUID.randomUUID()), Map.of("sourceUrl", "https://example.org/n",
+        send(put(ROOT + "/admin/hero-changes/" + UUID.randomUUID()), Map.of(
                 "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "x")),
                 "changes", List.of(Map.of("type", "OTHER", "changeKind", "OTHER", "description", "x"))), 404);
         mvc.perform(put(edit).with(jwt().authorities(new SimpleGrantedAuthority("catalog:read")))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("sourceUrl", "https://example.org/n",
+                .content(json.writeValueAsString(Map.of(
                         "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "x")),
                         "changes", List.of(Map.of("type", "OTHER", "changeKind", "OTHER", "description", "x"))))))
                 .andExpect(status().isForbidden());
-        assertThatThrownBy(() -> jdbc.sql("UPDATE hero.hero_patch_change_set SET source_url = 'https://x.org' "
+        assertThatThrownBy(() -> jdbc.sql("UPDATE hero.hero_patch_change_set SET introduces_hero = false "
                 + "WHERE id = ?").param(changeSet).update()).hasMessageContaining("append only");
     }
 
@@ -1276,7 +1266,7 @@ class DomainCoreIntegrationTest {
     }
 
     private Map<String, Object> notes(UUID hero, List<Map<String, Object>> changes) {
-        return Map.of("heroId", hero, "sourceKind", "PATCH_NOTES", "sourceUrl", "https://example.org/patch-notes",
+        return Map.of("heroId", hero, "sourceKind", "PATCH_NOTES",
                 "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Theo ghi chú cập nhật")),
                 "changes", changes);
     }
@@ -1288,6 +1278,23 @@ class DomainCoreIntegrationTest {
                 201));
         send(post(ROOT + "/admin/patch-variants/" + variant + "/publish"), null, 204);
         return variant;
+    }
+
+    /** A published season patch whose official notes have a link, so changes can be recorded from them. */
+    private UUID notesPatch(UUID season, String code) throws Exception {
+        UUID variant = seasonPatch(season, code);
+        shareSource(variant);
+        return variant;
+    }
+
+    private void shareSource(UUID variant) throws Exception {
+        mvc.perform(put(ROOT + "/admin/patch-variants/" + variant + "/sources")
+                .with(jwt().jwt(t -> t.issuer("https://test.example/issuer").subject("editor"))
+                        .authorities(new SimpleGrantedAuthority("catalog:read"),
+                                new SimpleGrantedAuthority("patch:write")))
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("sources",
+                        List.of(Map.of("url", "https://example.org/official", "label", "Tiếng Việt"))))))
+                .andExpect(status().isOk());
     }
 
     private Map<String, Object> catalogPatchRevision(Map<String, Object> source, UUID patchVariant, int health,
@@ -1511,8 +1518,8 @@ class DomainCoreIntegrationTest {
         assertThat(names(history)).containsExactly("items", "page", "size", "totalElements");
         var entry = history.path("items").get(0);
         assertThat(names(entry)).containsExactly("id", "overallKind", "assessmentVersion", "heroId", "heroCode",
-                "patchVariantId", "fromHeroRevisionId", "toHeroRevisionId", "sourceKind", "sourceUrl",
-                "introducesHero", "actualLocale", "summary", "changes", "patch");
+                "patchVariantId", "fromHeroRevisionId", "toHeroRevisionId", "sourceKind", "introducesHero",
+                "actualLocale", "summary", "changes", "patch");
         assertThat(entry.path("changes").valueStream().map(DomainCoreIntegrationTest::names)).containsExactly(
                 List.of("id", "changeKind", "sortOrder", "type", "statKey", "oldValue", "newValue", "unitCode"),
                 List.of("id", "changeKind", "sortOrder", "type", "mechanicKey", "description", "previous"),

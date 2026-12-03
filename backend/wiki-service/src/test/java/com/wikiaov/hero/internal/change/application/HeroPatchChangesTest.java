@@ -53,8 +53,8 @@ class HeroPatchChangesTest {
         var locked = new HeroPatchChanges(mock(PatchDataReviews.class), history, store, mock(GameplayContexts.class),
                 audit, mock(CurrentActor.class), Clock.systemUTC(), mock(PatchCatalog.class), mock(HeroSections.class),
                 mock(HeroForms.class), mock(PatchSources.class), false);
-        var input = new HeroChangeEditCommand("https://example.org/notes",
-                List.of(new Summary("vi-VN", "Sửa lại")), List.of(new OtherChange(Kind.OTHER, "Ghi chú")));
+        var input = new HeroChangeEditCommand(List.of(new Summary("vi-VN", "Sửa lại")),
+                List.of(new OtherChange(Kind.OTHER, "Ghi chú")));
 
         assertThatThrownBy(() -> locked.edit(UUID.randomUUID(), input))
                 .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getErrorCode())

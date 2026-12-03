@@ -160,6 +160,23 @@ nháp với số mới để duyệt rồi đăng; patch cũ thì wiki suy ra s�
   nội dung công khai" của bổ sung 2026-11-11, chỉ với số liệu kỹ năng; các phần khác giữ nguyên quy tắc cũ.
 - Bước viết lại câu chữ bằng Claude (như dịch bài viết) có thể gắn sau vào nháp này; cách tạo nháp không phải đổi.
 
+### Bổ sung ngày 2026-12-03: xóa hẳn link riêng của từng tướng
+
+Chủ dự án muốn bỏ hẳn link nguồn riêng của từng tướng để sau này không ai nhầm nó với link chung của patch.
+
+- V105 đưa mọi địa chỉ change set tướng còn giữ vào `patch.variant_source` của variant nếu patch chưa có, nhãn và ngôn
+  ngữ suy như V085: cả cột `source_url` (mọi `source_kind`) lẫn dòng "Nguồn: <link>" mà tóm tắt cũ ghi cho cùng mục
+  đích. Dòng "Nguồn: <link>" rời tóm tắt, phần chữ còn lại giữ nguyên; tóm tắt chỉ có dòng đó thì giữ để không rỗng.
+  Migration dừng nếu một địa chỉ không đưa lên được (không phải link http(s) hoặc patch vượt 20 link) thay vì bỏ mất.
+  Sau đó cột `hero.hero_patch_change_set.source_url` bị xóa.
+- Dữ liệu thật trước V105 (3/12/2026): 963/988 change set có link riêng, đều đã nằm trong link chung của patch; 24
+  tóm tắt có dòng "Nguồn:" cũng đã có trong link chung.
+- API ghi và sửa change set tướng không còn trường `sourceUrl` (gửi lên trả 400 `UNKNOWN_FIELD`), lịch sử thay đổi
+  không trả `sourceUrl`. Change set `PATCH_NOTES` cần patch có ít nhất một link chung, thiếu thì 422.
+- Admin không gửi link riêng nữa, kể cả khi sửa change set cũ: patch chưa có link chung thì mời thêm link chung.
+- Wiki chỉ dẫn link chung của patch; trang patch chỉ còn dùng link của bản ghi kho (trang bị, phụ trợ, ngọc, phù hiệu)
+  làm dự phòng khi patch chưa có link chung. Nguồn của mô tả cơ chế trước khi đổi (`previous.sourceUrl`) giữ nguyên.
+
 ## Hệ quả
 
 - Ghi được thay đổi của các patch đã qua mà không cần thu thập lại toàn bộ dữ liệu tướng.
@@ -168,5 +185,5 @@ nháp với số mới để duyệt rồi đăng; patch cũ thì wiki suy ra s�
 - Kết quả suy ra chỉ đúng khi ghi chú cập nhật đầy đủ; giao diện phải hiển thị rõ nguồn suy ra và
   phần chưa xác minh, không trình bày như dữ liệu đã quan sát.
 - Bảng `hero.hero_patch_change_set` thêm `source_kind`, `source_url` và cho phép revision đích null
-  với nguồn `PATCH_NOTES`. Dữ liệu cũ mặc định là `SNAPSHOT`.
+  với nguồn `PATCH_NOTES`. Dữ liệu cũ mặc định là `SNAPSHOT`. Cột `source_url` bị xóa ở V105 (2026-12-03).
 - Trang bị, phụ trợ, bảng ngọc và phù hiệu chưa áp dụng quyết định này; mở rộng sau theo cùng mô hình.

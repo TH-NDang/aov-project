@@ -549,8 +549,12 @@ function PatchContent({ release }: { release: PatchRelease }) {
   const allHeroesOpen = longKeys.length > 0 && longKeys.every((key) => openHeroes.has(key))
 
   const summary = releaseSummary(release.summary)
+  // Armory records still keep a link each; a hero's change cites the patch's links and has none of its own.
   const source = [
-    ...sections.flatMap((section) => section.all).map((row) => row.sourceUrl ?? parseChangeSummary(row.summary).source),
+    ...sections
+      .filter((section) => section.domain !== "HERO")
+      .flatMap((section) => section.all)
+      .map((row) => row.sourceUrl),
     summary.source,
   ].find((url) => url && /^https:\/\//i.test(url))
 

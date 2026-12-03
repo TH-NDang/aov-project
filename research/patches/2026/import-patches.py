@@ -317,7 +317,8 @@ def prepare(api):
             plans.append({"code": code, "heroId": row["id"], "patch": patch["date"],
                           "variantId": variant["id"], "original": original, "originalHash": digest(original),
                           "before": before, "after": after, "omittedPlaceholders": omitted,
-                          "summary": hero["summary"] + "\nNguồn: " + patch["url"]
+                          # The notes page is one of the patch's own links, not a line of each hero (ADR-016).
+                          "summary": hero["summary"]
                           + "\nĐối chiếu các trường được bài công bố; phần còn lại kế thừa dữ liệu nền.",
                           "changes": changes})
     plan = {"schemaVersion": 1, "rulesetId": ruleset["id"], "baselineVariantId": baseline["id"],
