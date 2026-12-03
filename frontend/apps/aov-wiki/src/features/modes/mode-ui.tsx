@@ -4,43 +4,17 @@ import { Link } from "react-router"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
-import { ruleBlocks, type ModeImage, type RuleSection } from "./auto-chess-model"
-import type { ModeAvailability, ModeDuration } from "./mode-api"
+import { groupedRules, modeAvailability, ruleBlocks } from "@aov/ui/lib/game-mode"
+import type { ModeImage, RuleSection } from "./auto-chess-model"
+import type { ModeAvailability } from "./mode-api"
 
-/** The game's two groups of modes, in Vietnamese and in English. */
-export const GROUP_NAMES = {
-  PVP: ["PVP", "PVP"],
-  ENTERTAINMENT: ["Chế độ giải trí", "Casual modes"],
-} as const
-
-/** A mode that can be played now reads green; one that cannot, or whose schedule is not recorded, stays muted. */
-const AVAILABILITY: Record<
-  ModeAvailability["status"],
-  { label: string; english: string; tone: "open" | "closed" | "unknown" }
-> = {
-  ALWAYS_OPEN: { label: "Đang mở", english: "Open", tone: "open" },
-  LIMITED: { label: "Mở có thời hạn", english: "Limited-time", tone: "open" },
-  SPECIAL: { label: "Mở đặc biệt", english: "Special opening", tone: "open" },
-  CLOSED: { label: "Tạm đóng", english: "Temporarily closed", tone: "closed" },
-  LOCKED: { label: "Chưa mở khóa", english: "Locked", tone: "closed" },
-  UNKNOWN: { label: "Chưa rõ lịch mở", english: "Schedule unknown", tone: "unknown" },
-}
-
-const toneOf = (availability: ModeAvailability) => (AVAILABILITY[availability.status] ?? AVAILABILITY.UNKNOWN).tone
-
-export function isOpen(availability?: ModeAvailability | null) {
-  return !!availability && toneOf(availability) === "open"
-}
-
-/** Closed or locked in the game. An unrecorded schedule is not a closed mode. */
-export function isClosed(availability?: ModeAvailability | null) {
-  return !!availability && toneOf(availability) === "closed"
-}
-
-/** Whether the game's schedule for the mode has been recorded at all. */
-export function hasSchedule(availability?: ModeAvailability | null) {
-  return !!availability && toneOf(availability) !== "unknown"
-}
+export { MODE_GROUP_NAMES as GROUP_NAMES } from "@aov/ui/lib/game-mode"
+export {
+  hasModeSchedule as hasSchedule,
+  isModeClosed as isClosed,
+  isModeOpen as isOpen,
+  modeDurationText as durationText,
+} from "@aov/ui/lib/game-mode"
 
 /**
  * Whether the mode is open, as a dot and the game's own wording. `quiet` leaves out an unrecorded schedule, which
@@ -55,7 +29,7 @@ export function AvailabilityState({
 }) {
   const { locale } = useWikiContext()
   if (!availability) return null
-  const known = AVAILABILITY[availability.status] ?? AVAILABILITY.UNKNOWN
+  const known = modeAvailability(availability)
   if (quiet && known.tone === "unknown") return null
   const label = wikiText(locale, known.label, known.english)
   return (
@@ -63,15 +37,6 @@ export function AvailabilityState({
       {availability.gameLabel || label}
     </span>
   )
-}
-
-export function durationText(duration?: ModeDuration | null, locale = "vi-VN") {
-  if (!duration?.minMinutes && !duration?.maxMinutes) return null
-  const minutes =
-    duration.minMinutes && duration.maxMinutes && duration.minMinutes !== duration.maxMinutes
-      ? `${duration.minMinutes}–${duration.maxMinutes}`
-      : `${duration.minMinutes ?? duration.maxMinutes}`
-  return wikiText(locale, `${minutes} phút`, `${minutes} min`)
 }
 
 /**
@@ -178,14 +143,9 @@ function RuleBody({ body }: { body?: string | null }) {
  * first; the first group stays open.
  */
 export function RuleList({ rules, collapsible }: { rules: RuleSection[]; collapsible?: boolean }) {
-  const groups = new Map<string, RuleSection[]>()
-  for (const rule of rules) {
-    const key = rule.group ?? ""
-    groups.set(key, [...(groups.get(key) ?? []), rule])
-  }
   return (
     <div className="wiki-mode-rules">
-      {[...groups.entries()].map(([group, entries], index) => {
+      {groupedRules(rules).map(({ group, rules: entries }, index) => {
         // A rule sits under its group's h3; where the group folds behind a summary, or there is none, it is the h3.
         const Title = group && !collapsible ? "h4" : "h3"
         const items = entries.map((rule, at) => (

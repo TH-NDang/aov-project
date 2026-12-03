@@ -3,7 +3,8 @@ import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import type { ModeCard } from "./mode-api"
-import { AvailabilityState, durationText, isClosed, isOpen, ModeArt } from "./mode-ui"
+import { modeMetaText } from "@aov/ui/lib/game-mode"
+import { AvailabilityState, isClosed, isOpen, ModeArt } from "./mode-ui"
 
 /**
  * How many cards go in a row when a row holds at most `max`: rows as even as possible, so a group fills its rows
@@ -27,9 +28,7 @@ function gridColumns(count: number) {
 }
 
 /** The match length in `locale` and the team size, the two facts a reader compares modes by. */
-export function modeMetaText(mode: Pick<ModeCard, "duration" | "playersLabel">, locale: string) {
-  return [durationText(mode.duration, locale), mode.playersLabel].filter(Boolean).join(" · ")
-}
+export { modeMetaText } from "@aov/ui/lib/game-mode"
 
 function ModeTags({ mode }: { mode: ModeCard }) {
   const { locale } = useWikiContext()
