@@ -41,7 +41,7 @@ test("a refused moment of a game that left the desk comes back to that game only
   assert.equal(form()?.getAttribute("aria-label"), undefined, "game 2 shows no form of game 1")
   assert.match(
     document.querySelector('.esp-tools [aria-pressed="true"]')?.textContent ?? "",
-    /Cấm chọn/,
+    /Đội hình/,
     "game 2 keeps its own tool",
   )
   assert.match(

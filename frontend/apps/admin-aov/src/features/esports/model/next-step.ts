@@ -109,10 +109,11 @@ function gameSteps(input: NextStepInput, game: StepGame): NextStep | "none" | nu
   if (!chapter.live) {
     if (!started && !heroes) return time("Bắt đầu cấm chọn", "draftStart")
     if (started && turns < DRAFT_ORDER.length) {
-      if (input.tool === "draft") return "none"
+      // The line-ups hold the picker of the next turn while turns are left.
+      if (input.tool === "lineup") return "none"
       const slot = draftSlots(draft).find((candidate) => !candidate.recorded)!
       const turn = `Lượt ${slot.order}, ${team(slot.side)} ${slot.kind === "BAN" ? "cấm" : "chọn"}`
-      return one({ label: turn, second: null, refusal: null, action: { kind: "tool", tool: "draft" } })
+      return one({ label: turn, second: null, refusal: null, action: { kind: "tool", tool: "lineup" } })
     }
     if (started && draft.lockedSecond == null) return time("Chốt đội hình", "lock")
     return time(`Vào trận ván ${chapter.number}`, "live")

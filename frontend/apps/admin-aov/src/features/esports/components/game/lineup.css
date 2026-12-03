@@ -1,5 +1,18 @@
 /* In the components layer so Tailwind utilities on the same elements can still override. */
 @layer components {
+  /*
+   * The names of the teams and the draft over the lanes. What stands aside, the picker of the next turn, comes between
+   * them in one column; where the dock has room for two it stands beside them. The parts read their own width, which
+   * is the dock's only in one column.
+   */
+  .esp-lineup-top,
+  .esp-lineup-lanes {
+    container: lineup / inline-size;
+  }
+  .esp-lineup-top,
+  .esp-lineup-aside {
+    border-bottom: 1px solid var(--border);
+  }
   .esp-lineup-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -7,7 +20,6 @@
     gap: 4px;
     height: 44px;
     padding-inline: 12px;
-    border-bottom: 1px solid var(--border);
     font-size: 14px;
     font-weight: 600;
   }
@@ -237,7 +249,27 @@
     white-space: nowrap;
   }
 
-  @container dock (max-width: 359.98px) {
+  @container dock (min-width: 760px) {
+    .esp-lineup[data-aside] {
+      display: grid;
+      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      align-items: start;
+    }
+    .esp-lineup[data-aside] > .esp-lineup-top {
+      grid-area: 1 / 1;
+    }
+    .esp-lineup[data-aside] > .esp-lineup-lanes {
+      grid-area: 2 / 1;
+    }
+    .esp-lineup[data-aside] > .esp-lineup-aside {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: stretch;
+      border-bottom: 0;
+      border-left: 1px solid var(--border);
+    }
+  }
+  @container lineup (max-width: 359.98px) {
     .esp-lineup-when {
       max-width: 72px;
     }
@@ -285,7 +317,7 @@
     }
   }
   /* Room for a seat on one line. */
-  @container dock (min-width: 640px) {
+  @container lineup (min-width: 640px) {
     .esp-lineup-row {
       gap: 40px;
       min-height: 62px;

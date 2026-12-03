@@ -214,6 +214,6 @@ export function seatDrop(
     case "ITEM":
       return itemDrop(participant, thing.reference, who, index, duration, roles?.[thing.reference.id] ?? "CORE")
     case "HERO":
-      return { refusal: "Tướng được ghi ở Cấm chọn." }
+      return { refusal: "Tướng được ghi ở các lượt cấm chọn." }
   }
 }

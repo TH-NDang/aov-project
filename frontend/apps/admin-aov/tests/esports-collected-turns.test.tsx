@@ -17,10 +17,14 @@ const turns: DraftTurn[] = game.content.draft!.turns.map((turn) => ({ ...turn, a
 const KEY = `esports:pending-turns:${GAME_ID}`
 const kept = () => (JSON.parse(localStorage.getItem(KEY) ?? "[]") as DraftTurn[]).length
 
-/** Opens the imported game on its draft with some turns already typed in this browser. */
+/**
+ * Opens the imported game on its draft in the line-ups with some turns already typed in this browser. Without any, the
+ * editor asks to type them first.
+ */
 async function collecting(typed: number) {
   const page = await open("?edit=1", { games: [imported], stored: { [KEY]: JSON.stringify(turns.slice(0, typed)) } })
-  await click(button("Cấm chọn", document.querySelector(".esp-tools")!))
+  await click(button("Đội hình", document.querySelector(".esp-tools")!))
+  if (!typed) await click(button("Ghi 18 lượt"))
   return page
 }
 async function typeTurn(turn: DraftTurn) {
@@ -42,9 +46,9 @@ test("a turn typed for an imported game is told in the foot as not saved yet", a
   assert.match(said(), new RegExp(`^Đã ghi lượt 1, AZT cấm ${turns[0]!.hero!.name}, chưa lưu`))
 })
 
-test("the tab of the draft counts the turns typed before they are saved", async () => {
+test("the tab of the line-ups counts the turns typed before they are saved", async () => {
   await collecting(3)
-  assert.match(document.querySelector(".esp-tools")?.textContent ?? "", /Cấm chọn3\/18/)
+  assert.match(document.querySelector(".esp-tools")?.textContent ?? "", /Đội hình3\/18/)
 })
 
 test("Ctrl + Z while turns are collected drops the last one typed and says so", async () => {

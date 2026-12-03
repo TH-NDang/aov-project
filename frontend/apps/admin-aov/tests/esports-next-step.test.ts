@@ -118,18 +118,18 @@ test("a game without a draft and without heroes starts its draft", () => {
   assert.deepEqual(actions(found), [{ kind: "time", time: "draftStart", second: 667 }])
 })
 
-test("a started draft names its next turn and leads to the draft", () => {
+test("a started draft names its next turn and leads to the line-ups, which hold its picker", () => {
   const found = step({ games: [started], shown: 1, at: 720 })
   assert.deepEqual(words(found), ["Lượt 11, CRI cấm"])
-  assert.deepEqual(actions(found), [{ kind: "tool", tool: "draft" }])
+  assert.deepEqual(actions(found), [{ kind: "tool", tool: "lineup" }])
 })
 
-test("while the draft is on the desk its turns need no button, and no later step is offered instead", () => {
-  assert.equal(step({ games: [started], shown: 1, at: 720, tool: "draft", waiting: 2 }), null)
+test("while the line-ups are on the desk the turns need no button, and no later step is offered instead", () => {
+  assert.equal(step({ games: [started], shown: 1, at: 720, tool: "lineup", waiting: 2 }), null)
 })
 
 test("eighteen turns lead to the lock", () => {
-  assert.deepEqual(words(step({ games: [drafted], shown: 1, at: 900, tool: "draft" })), ["Chốt đội hình ▸900"])
+  assert.deepEqual(words(step({ games: [drafted], shown: 1, at: 900, tool: "lineup" })), ["Chốt đội hình ▸900"])
 })
 
 test("the lock is refused before the draft starts, and the button says why", () => {

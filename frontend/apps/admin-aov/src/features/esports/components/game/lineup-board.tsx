@@ -43,8 +43,10 @@ export type LineupActions = {
 }
 
 /**
- * Both teams lane by lane, blue on the left and red mirrored on the right, with their items at the second on screen.
- * While recording, the hero, the player and every part of a seat are changed by pressing them.
+ * Both teams lane by lane, blue on the left and red mirrored on the right, with their items at the second on screen,
+ * under the names of the teams and what `draft` puts there. `aside` stands beside the lanes where the dock has room for
+ * two columns, and between the head and the lanes where it does not. While recording, the hero, the player and every
+ * part of a seat are changed by pressing them.
  */
 export function LineupBoard({
   game,
@@ -55,6 +57,8 @@ export function LineupBoard({
   roster,
   picks,
   wait,
+  draft,
+  aside,
   fill,
   onSwap,
   onPlayer,
@@ -74,6 +78,10 @@ export function LineupBoard({
   picks: (side: Side) => IconRef[]
   /** What the pictures still wait for, in the place of the time of the items. */
   wait?: string
+  /** The bans and picks, under the names of the teams. */
+  draft?: ReactNode
+  /** What is worked on beside the players, such as the picker of the next turn. */
+  aside?: ReactNode
   /** What can be filled in from elsewhere, under the names of the teams. */
   fill?: ReactNode
 }) {
@@ -129,24 +137,30 @@ export function LineupBoard({
   const lanes = LANE_ORDER.filter((lane) => SIDES.some((side) => seatIn(game, side, lane)))
 
   return (
-    <section aria-label={`Đội hình ván ${game.number}`}>
-      <div className="esp-lineup-head">
-        {team("BLUE")}
-        <span className="esp-lineup-when" role={wait && "status"}>
-          {wait ?? (ended ? "Trang bị cuối ván" : `Trang bị lúc ${formatClock(at)}`)}
-        </span>
-        {team("RED")}
-      </div>
-      {fill && <div className="esp-lineup-fill">{fill}</div>}
-      {lanes.map((lane) => (
-        <div key={lane} className="esp-lineup-row" data-lane={lane}>
-          {seat(seatIn(game, "BLUE", lane), "BLUE")}
-          {seat(seatIn(game, "RED", lane), "RED")}
-          <span className="esp-lineup-lane">
-            <LaneIcon lane={lane} size={18} />
+    <section className="esp-lineup" data-aside={aside ? "" : undefined} aria-label={`Đội hình ván ${game.number}`}>
+      <div className="esp-lineup-top">
+        <div className="esp-lineup-head">
+          {team("BLUE")}
+          <span className="esp-lineup-when" role={wait && "status"}>
+            {wait ?? (ended ? "Trang bị cuối ván" : `Trang bị lúc ${formatClock(at)}`)}
           </span>
+          {team("RED")}
         </div>
-      ))}
+        {draft}
+      </div>
+      {aside && <div className="esp-lineup-aside">{aside}</div>}
+      <div className="esp-lineup-lanes">
+        {fill && <div className="esp-lineup-fill">{fill}</div>}
+        {lanes.map((lane) => (
+          <div key={lane} className="esp-lineup-row" data-lane={lane}>
+            {seat(seatIn(game, "BLUE", lane), "BLUE")}
+            {seat(seatIn(game, "RED", lane), "RED")}
+            <span className="esp-lineup-lane">
+              <LaneIcon lane={lane} size={18} />
+            </span>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

@@ -4,7 +4,7 @@ import type { LoadoutPart } from "./loadout"
 import type { ProgressStep } from "./recording-progress"
 import type { SeatKey, TimelineEvent, TimelineKind } from "./timeline"
 
-export const DESK_TOOLS = ["draft", "lineup", "moments", "game"] as const
+export const DESK_TOOLS = ["lineup", "moments", "game"] as const
 export type DeskTool = (typeof DESK_TOOLS)[number]
 /** What takes the place of the tool. */
 export type DeskPanel = "publish" | "quick" | "match"
@@ -30,8 +30,11 @@ export type MomentForm = {
  */
 export type FightForm = { from?: number; to?: number; board?: StartBoard; editing?: Fight; refused?: Fight }
 export type GameRow = "result" | "times" | "scope" | "video" | "public"
-/** The part of a tool to bring forward. */
-export type ToolTarget = { seat?: SeatKey; part?: LoadoutPart; row?: GameRow }
+/**
+ * The part of a tool to bring forward. `turns` asks the line-ups for the picker of the draft, also for a game whose
+ * heroes were recorded without the order they were taken in.
+ */
+export type ToolTarget = { seat?: SeatKey; part?: LoadoutPart; row?: GameRow; turns?: boolean }
 
 /** The part of a player a step of the line-ups is about; the players themselves are named on the board. */
 const LOADOUT_STEPS: Record<string, LoadoutPart | undefined> = {
@@ -44,7 +47,7 @@ const LOADOUT_STEPS: Record<string, LoadoutPart | undefined> = {
 export function toolOf(step: Pick<ProgressStep, "id" | "target">): { tool: DeskTool; target?: ToolTarget } {
   switch (step.target) {
     case "draft":
-      return { tool: "draft" }
+      return { tool: "lineup", target: step.id === "draft" ? { turns: true } : undefined }
     case "loadout": {
       const part = LOADOUT_STEPS[step.id]
       return { tool: "lineup", target: part && { part } }

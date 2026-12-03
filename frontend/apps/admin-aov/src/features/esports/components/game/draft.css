@@ -1,50 +1,52 @@
 /* In the components layer so Tailwind utilities on the same elements can still override. */
 @layer components {
-  /* The board as a broadcast shows it: blue on the left, red mirrored on the right (DRAFT_ROW), first turns outside. */
+  /*
+   * The board as a broadcast shows it, under the names the line-ups give the teams: blue on the left, red mirrored on
+   * the right (DRAFT_ROW), first turns outside. Bans above picks; the bans leave the middle to the swap of the sides.
+   */
   .esp-draft-board {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0 14px;
-    padding: 0 12px 8px;
-  }
-  .esp-draft-head {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
-    height: 36px;
-    font-size: 12px;
-    font-weight: 600;
+    gap: 5px 14px;
+    padding: 2px 12px 10px;
   }
-  .esp-draft-team {
-    overflow: hidden;
-    padding-left: 8px;
-    border-left: 3px solid var(--side);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .esp-draft-side {
+    display: contents;
   }
-  .esp-draft-team[data-side="RED"] {
-    padding-right: 8px;
-    padding-left: 0;
-    border-right: 3px solid var(--side);
-    border-left: 0;
-    text-align: right;
+  .esp-draft-side[data-side="BLUE"] > .esp-draft-line {
+    grid-column: 1;
+  }
+  .esp-draft-side[data-side="RED"] > .esp-draft-line {
+    grid-column: 2;
   }
   .esp-draft-line {
     display: grid;
+    grid-row: 2;
     grid-template-columns: repeat(5, minmax(0, 52px));
     gap: 4px;
   }
-  .esp-draft-line + .esp-draft-line {
-    margin-top: 5px;
-  }
   .esp-draft-line[data-kind="BAN"] {
+    grid-row: 1;
     grid-template-columns: repeat(4, minmax(0, 52px));
     width: 80%;
   }
   .esp-draft-side[data-side="RED"] .esp-draft-line[data-kind="BAN"] {
     margin-left: auto;
+  }
+  .esp-draft-swap {
+    z-index: 1;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .esp-draft-swap-word {
+    display: none;
+  }
+  @container lineup (min-width: 560px) {
+    .esp-draft-swap-word {
+      display: inline;
+    }
   }
   .esp-draft-slot {
     position: relative;
@@ -166,7 +168,6 @@
     margin-left: auto;
   }
   .esp-draft-top {
-    border-top: 1px solid var(--border);
     background: var(--card);
   }
   .esp-draft-search {
@@ -210,59 +211,6 @@
     white-space: nowrap;
   }
 
-  /* The turns of a recorded draft, mirrored around their order. */
-  .esp-turns {
-    padding-block: 4px;
-    border-top: 1px solid var(--border);
-  }
-  .esp-turn-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
-    align-items: center;
-    width: 100%;
-    min-height: 34px;
-    padding: 2px 12px;
-    font-size: 14px;
-    line-height: 18px;
-    text-align: left;
-  }
-  .esp-turn-time {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    text-align: center;
-  }
-  .esp-turn-what {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    grid-row: 1;
-  }
-  .esp-turn-what[data-side="BLUE"] {
-    flex-direction: row-reverse;
-    grid-column: 1;
-    text-align: right;
-  }
-  .esp-turn-what[data-side="RED"] {
-    grid-column: 3;
-  }
-  .esp-turn-what[data-kind="BAN"] {
-    color: var(--muted-foreground);
-  }
-  .esp-turn-face {
-    display: inline-flex;
-    flex: none;
-    border-radius: var(--aov-radius-control);
-  }
-  .esp-turn-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   @media (min-width: 900px) {
     .esp-draft-top {
       position: sticky;
@@ -270,37 +218,31 @@
       z-index: 2;
     }
   }
-  @container dock (min-width: 760px) {
-    .esp-draft-top {
-      border-top: 0;
+  /* In one column the picker stands between the draft and the players: its faces scroll in a box of their own, so the
+     players stay a short way down. */
+  @container dock (max-width: 759.98px) {
+    .esp-faces {
+      max-height: 256px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
-    .esp-draft-right {
-      min-height: 100%;
-      border-left: 1px solid var(--border);
-    }
-    .esp-turns {
-      border-top: 0;
+    .esp-face {
+      scroll-margin-block: 8px;
     }
   }
   /*
-   * A finger needs a target of 36 px, 40 on a phone; the head and the row of the turn grow with their buttons. The
+   * A finger needs a target of 36 px, 40 on a phone; the swap and the row of the turn grow with their buttons. The
    * squares keep the size of the board: a press reaches above and below a small one, into a wider gap between the lines.
    */
   @media (pointer: coarse) {
     .esp-draft-board {
       --touch: 36px;
+      row-gap: 8px;
     }
-    .esp-draft-head {
-      height: auto;
-      min-height: 36px;
-    }
-    .esp-draft-head button,
+    .esp-draft-swap,
     .esp-draft-asks button {
       min-width: 36px;
       min-height: 36px;
-    }
-    .esp-draft-line + .esp-draft-line {
-      margin-top: 8px;
     }
     button.esp-draft-slot::before {
       content: "";
@@ -311,17 +253,12 @@
   @media (pointer: coarse) and (max-width: 899.98px) {
     .esp-draft-board {
       --touch: 40px;
+      row-gap: 12px;
     }
-    .esp-draft-head {
-      min-height: 40px;
-    }
-    .esp-draft-head button,
+    .esp-draft-swap,
     .esp-draft-asks button {
       min-width: 40px;
       min-height: 40px;
-    }
-    .esp-draft-line + .esp-draft-line {
-      margin-top: 12px;
     }
   }
 }

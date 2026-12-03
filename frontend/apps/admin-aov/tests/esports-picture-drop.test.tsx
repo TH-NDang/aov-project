@@ -106,7 +106,7 @@ test("a hero the team did not pick is sent to the draft", async () => {
   const kept = await withTray([hero("Keera")], (desk) => <LineupTool desk={desk} target={null} />)
   await click(inTray("Keera"), "Keera in the tray")
   await click(document.querySelector('[data-seat="BLUE:MID"]'), "the blue mid laner")
-  assert.deepEqual(kept.said, ["Keera chưa có trong lượt chọn của AZU. Thả vào Cấm chọn trước."])
+  assert.deepEqual(kept.said, ["Keera chưa có trong lượt chọn của AZU. Thả vào một lượt chọn trước."])
   assert.deepEqual(kept.taken, [])
 })
 

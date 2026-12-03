@@ -4,25 +4,21 @@ import type { DeskTool } from "./desk"
 import type { Place } from "./playback-place"
 import type { RecordingProgress } from "./recording-progress"
 import type { GameChapter } from "./series-vod"
-import { heroKeys } from "./series-rules"
 
 /** The tool on screen for one game. Until the editor `chose` one it follows what the video shows. */
 export type ToolState = { gameId: string | null; tool: DeskTool; chosen: boolean }
 
-/** The tool a phase of the game asks for; null outside the game, where the one that is open stays. */
+/**
+ * The tool a phase of the game asks for; null outside the game, where the one that is open stays. The line-ups hold the
+ * draft as well, so they stand for the bans and picks and for the wait after them.
+ */
 export function toolOfPlace(place: Place, gameId: string | null): DeskTool | null {
   if (place.kind === "between" || place.chapter.gameId !== gameId) return null
-  if (place.kind === "draft") return "draft"
-  return place.kind === "wait" ? "lineup" : "moments"
+  return place.kind === "draft" || place.kind === "wait" ? "lineup" : "moments"
 }
 
-/** The tool a game opens with where the video says nothing about it: how far it is recorded decides. */
-export function openingTool(content: GameContent, chapter: GameChapter): DeskTool {
-  if (chapter.live) return "moments"
-  const turns = readDraft(content).turns.length
-  const heroes = content.sides.some((side) => side.participants.some(({ hero }) => heroKeys(hero).length > 0))
-  return heroes && (turns === 0 || turns >= TURNS) ? "lineup" : "draft"
-}
+/** The tool a game opens with where the video says nothing about it: the moments once it is under way. */
+export const openingTool = (chapter: GameChapter): DeskTool => (chapter.live ? "moments" : "lineup")
 
 /** Another game, or another phase of the same one, moves the tool unless the editor chose it for this game. */
 export function followTool(state: ToolState, gameId: string | null, wanted: DeskTool | null): ToolState {
@@ -60,8 +56,8 @@ export function toolMarks(
   const result = [!content.winner && "đội thắng", !chapter.ended && "thời lượng"].filter(Boolean)
   const gap = (list: (string | false)[]) => (options.recording && list.length ? `thiếu ${list.join(", ")}` : null)
   return {
-    draft: { count: counted ? `${turns}/${TURNS}` : null, lacks: null },
-    lineup: { count: null, lacks: drafted ? gap(open) : null },
+    // The draft is counted until its last turn; the players and their parts are what the line-ups lack after it.
+    lineup: { count: counted && turns < TURNS ? `${turns}/${TURNS}` : null, lacks: drafted ? gap(open) : null },
     moments: { count: moments > 0 ? String(moments) : null, lacks: null },
     game: { count: null, lacks: over ? gap(result) : null },
   }

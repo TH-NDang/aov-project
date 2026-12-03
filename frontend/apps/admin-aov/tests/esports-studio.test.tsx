@@ -81,7 +81,7 @@ test("recording can be switched on from the head", async () => {
 test("the part on the desk follows what the video shows until one is chosen", async () => {
   await open("?edit=1&t=20")
   const pressed = () => document.querySelector('.esp-tools [aria-pressed="true"]')?.textContent ?? ""
-  assert.match(pressed(), /Cấm chọn/)
+  assert.match(pressed(), /Đội hình/, "the draft is in the line-ups")
   for (const shiftKey of [false, false, true, true]) await press("l", document.body, { shiftKey })
   assert.match(pressed(), /Diễn biến/, "1:40 of the video is inside the game")
   await click(button("Ván đấu", document.querySelector(".esp-tools")!))
@@ -194,7 +194,7 @@ test("numbers the score counts are offered while recording, and say how their ga
   assert.match(document.querySelector(".esp-next")?.textContent ?? "", /Cấm chọn ván 3▸23:20/)
 })
 
-test("a game is made where the video stands and comes on the desk with its draft", async () => {
+test("a game is made where the video stands and comes on the desk with its draft in the line-ups", async () => {
   const { saves } = await open("?edit=1&t=3000")
   await click(button("Ván 3, chưa ghi"))
   await click(button("Cấm chọn ván 3"))
@@ -203,7 +203,8 @@ test("a game is made where the video stands and comes on the desk with its draft
   )
   assert.equal(saves[0]!.draft?.startSecond, 3000)
   assert.equal(saves[0]!.number, 3)
-  assert.match(document.querySelector('.esp-tools [aria-pressed="true"]')?.textContent ?? "", /Cấm chọn/)
+  assert.match(document.querySelector('.esp-tools [aria-pressed="true"]')?.textContent ?? "", /Đội hình/)
+  assert.ok(document.querySelector("[data-hero-search]"), "the picker of the first turn is open")
 })
 
 /** Moves 0:00 of game 1 from 1:35 to 1:50 of the video. */
