@@ -4,6 +4,7 @@ import type { SkillVariantKind } from "@aov/ui/lib/skill-kit"
 import type { HeroPosition, HeroRole } from "./hero-classifications"
 import { wikiCatalogParameters, wikiScopeKey, type WikiCatalogScope } from "./wiki-catalog"
 import { FocalPoint } from "@aov/ui/lib/focal-point"
+import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
 import { wikiGet, wikiGetPages } from "./wiki-api"
 
 /** Every query key of the hero feature; reads and invalidation both use these. */
@@ -218,28 +219,7 @@ export function heroDetailQuery(heroId: string, scope: WikiCatalogScope) {
 }
 
 /** The hero in the latest confirmed ranked snapshot of the game's boards (ADR-025, ADR-029). */
-export interface HeroRankingReading {
-  snapshot: {
-    code: string
-    regionCode: string
-    modeCode: string
-    modeLabel: string
-    periodLabel: string | null
-    capturedAt: string
-    sourceTimeZone: string | null
-    heroes: number
-  } | null
-  entry: {
-    heroId: string
-    heroCode: string
-    tier: string | null
-    winRate: number | null
-    pickRate: number | null
-    banRate: number | null
-    figures: { metric: string; value: number | null; rank: number | null; of: number }[]
-    counters: { heroId: string | null; heroCode: string }[]
-  } | null
-}
+export type { HeroRankingReading }
 
 /** Every hero that has each kit trait in a market, so a trait can list the other heroes that share it. */
 export interface HeroTraitIndex {
