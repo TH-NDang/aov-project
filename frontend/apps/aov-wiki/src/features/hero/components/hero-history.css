@@ -160,7 +160,7 @@
 .wiki-history-images > li[data-shape="wide"] {
   width: 168px;
 }
-.wiki-history-images button {
+.wiki-history-image-open {
   display: block;
   width: 100%;
   aspect-ratio: 1;
@@ -171,23 +171,23 @@
   background: var(--aov-sunken);
   cursor: zoom-in;
 }
-.wiki-history-images li[data-shape="wide"] button {
+.wiki-history-images > li[data-shape="wide"] > .wiki-history-image-open {
   aspect-ratio: 16 / 9;
 }
-.wiki-history-images li[data-shape="tall"] button {
+.wiki-history-images > li[data-shape="tall"] > .wiki-history-image-open {
   aspect-ratio: 3 / 4;
 }
-.wiki-history-images button img {
+.wiki-history-image-open img {
   object-fit: cover;
 }
-.wiki-history-images button:hover {
+.wiki-history-image-open:hover {
   border-color: var(--moment-tone);
 }
-.wiki-history-images button:focus-visible {
+.wiki-history-image-open:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
-.wiki-history-images span {
+.wiki-history-image-label {
   overflow: hidden;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
