@@ -172,7 +172,7 @@ test("enchantment scope controls clear dependent patches and show both matching 
       iconAssetId: null,
       backgroundAssetId: null,
       color: null,
-      translations: [{ locale: "vi-VN", name: code }],
+      translations: [{ locale: "vi-VN", name: code, description: code === "chaos" ? "Thích hợp: Đấu sĩ" : null }],
     }))
     const entries: WarehouseEntry<EnchantmentContent>[] = ["chaos", "forest"].map((branchCode) => ({
       id: branchCode,
@@ -236,7 +236,11 @@ test("enchantment scope controls clear dependent patches and show both matching 
       [...document.querySelectorAll("h2")].map((heading) => heading.textContent),
       ["chaos", "forest"],
     )
-    assert.equal(document.querySelectorAll('[aria-label="Phù hiệu cấp II"]').length, 2)
+    assert.equal(document.querySelectorAll('[role="group"][aria-label="Phù hiệu cấp II"]').length, 2)
+    // As on the Wiki: the branch says who it suits and its count, and each tier is only its numeral on the line.
+    const chaos = document.querySelector('section[aria-label="chaos"]')!
+    assert.match(chaos.querySelector("header")!.textContent ?? "", /chaos1 phù hiệuThích hợp: Đấu sĩ$/)
+    assert.equal(chaos.querySelector('[title="Cấp II"]')?.textContent, "II")
     assert.equal(document.querySelector('[aria-label="Phù hiệu cấp I"]'), null)
     assert.equal(document.querySelector('[aria-label="Phù hiệu cấp III"]'), null)
     assert.equal(document.body.textContent?.includes("tướng"), false)

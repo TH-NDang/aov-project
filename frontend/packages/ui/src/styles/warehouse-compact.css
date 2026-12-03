@@ -71,14 +71,6 @@
   padding-top: 4px;
 }
 
-[data-warehouse-density="compact"] .enchantment-branch-heading {
-  padding: 8px 12px;
-}
-
-[data-warehouse-density="compact"] .enchantment-node {
-  padding-block: 4px;
-}
-
 @container warehouse (max-width: 500px) {
   [data-warehouse-density="compact"] .shop-viewport {
     --shop-column-width: clamp(87px, calc((100cqi - 59px) / 3), 149px);
