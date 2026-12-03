@@ -43,7 +43,7 @@ export function ClockRow({
   const place = () => void onStart(at().start).then(done)
   const still = () => {
     const { stillFor } = at()
-    if (stillFor) void desk.record(stillChange(desk.entry.content, shown ?? 0, stillFor)).then(done)
+    if (stillFor) void desk.record(stillChange(desk.chapter, shown ?? 0, stillFor)).then(done)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {

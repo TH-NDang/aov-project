@@ -156,21 +156,20 @@ export function retimeRange(
 }
 
 /**
- * Where an edge of a pause may go. The moments keep their game clock, so a longer pause, by either edge, moves the rest
- * of the game later in the video: an ended game may not grow into the next one. Its start stays clear of the pause
- * before it, and a game already reaching into the next one may only shorten its pauses.
+ * Where an edge of a pause may go: inside the game and clear of its other pauses. Nothing else moves in the video, so
+ * an ended game keeps its end and the game after it is never reached.
  */
 function pauseRange(chapter: GameChapter, target: { kind: "pauseStart" | "pauseEnd"; at: number }, before: number) {
   const spans = pauseSpans(chapter)
   const index = spans.findIndex((span) => span.pause.atSeconds === target.at)
   const span = spans[index]
   if (!span) return null
-  const room = chapter.ended ? Math.max(0, before - chapter.end) : Infinity
+  const range = (min: number, max: number) => (max >= min ? { min, max } : null)
   if (target.kind === "pauseStart") {
     const previous = spans[index - 1]
-    const min = Math.max(chapter.start, previous ? previous.to + 1 : chapter.start, span.from - room)
-    return min <= span.to - 1 ? { min, max: span.to - 1 } : null
+    return range(previous ? previous.to + 1 : chapter.start, span.to - 1)
   }
-  const max = Math.max(span.to, Math.min(before, span.to + room))
-  return max >= span.from + 1 ? { min: span.from + 1, max } : null
+  const next = spans[index + 1]
+  const last = chapter.ended ? chapter.end - 1 : before
+  return range(span.from + 1, next ? Math.min(next.from - 1, last) : last)
 }

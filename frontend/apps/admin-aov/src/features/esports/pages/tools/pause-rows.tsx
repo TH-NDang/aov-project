@@ -6,9 +6,7 @@ import { Input } from "@aov/ui/components/input"
 import { formatClock, parseClock } from "@/lib/clock"
 import { usePlayheadValue } from "../../components/game/use-playhead"
 import { atVideo } from "../../model/game-times"
-import { chapterAfter } from "../../model/next-step"
 import { pauseChange, pauseRefusal, pauseSpans, removePauseChange, type PauseSpan } from "../../model/pauses"
-import type { GameChapter } from "../../model/series-vod"
 import type { GameDesk } from "../game-desk"
 import { Row } from "./game-tool-row"
 import { PAUSE_KEY, pressPause } from "./pause-actions"
@@ -27,7 +25,7 @@ const sameEditing = (editing: Editing | null, pause: VodPause) =>
  * video, with the stretch of video it took. While recording, a pause is added, corrected or removed here; it is taken
  * live with the key of the pause in the moments tool.
  */
-export function PauseRows({ desk, chapters }: { desk: GameDesk; chapters: GameChapter[] | null }) {
+export function PauseRows({ desk }: { desk: GameDesk }) {
   const { chapter, editable, videoId, pauseStart } = desk
   const [editing, setEditing] = useState<Editing | null>(null)
   const stored = desk.entry.content.timeline?.pauses ?? []
@@ -38,7 +36,6 @@ export function PauseRows({ desk, chapters }: { desk: GameDesk; chapters: GameCh
   if (!stored.length && (!editable || videoId === null)) return null
   const total = stored.reduce((sum, pause) => sum + Math.max(0, pause.durationSeconds), 0)
   const canAdd = editable && videoId !== null && chapter.live
-  const nextFrom = chapters ? (chapterAfter(chapters, chapter, chapter.start)?.from ?? null) : null
   const close = () => setEditing(null)
 
   return (
@@ -68,11 +65,7 @@ export function PauseRows({ desk, chapters }: { desk: GameDesk; chapters: GameCh
             </Button>
           )
         }
-        under={
-          editing?.kind === "new" && (
-            <PauseForm desk={desk} span={null} nextFrom={nextFrom} onDone={close} onCancel={close} />
-          )
-        }
+        under={editing?.kind === "new" && <PauseForm desk={desk} span={null} onDone={close} onCancel={close} />}
       />
       {pauseStart !== null && editable && (
         <Row
@@ -103,7 +96,7 @@ export function PauseRows({ desk, chapters }: { desk: GameDesk; chapters: GameCh
           span={span}
           editing={sameEditing(editing, pause)}
           onEdit={() => setEditing(sameEditing(editing, pause) ? null : { kind: "edit", pause })}
-          form={<PauseForm desk={desk} span={span} nextFrom={nextFrom} onDone={close} onCancel={close} />}
+          form={<PauseForm desk={desk} span={span} onDone={close} onCancel={close} />}
         />
       ))}
     </div>
@@ -176,7 +169,7 @@ function PauseRow({
               size="xs"
               variant="ghost"
               aria-label={`Xóa đoạn tạm dừng lúc ${clock}`}
-              onClick={() => void desk.record(removePauseChange(pause))}
+              onClick={() => void desk.record(removePauseChange(desk.chapter, pause))}
             >
               Xóa
             </Button>
@@ -195,15 +188,12 @@ function PauseRow({
 function PauseForm({
   desk,
   span,
-  nextFrom,
   onDone,
   onCancel,
 }: {
   desk: GameDesk
   /** The pause the form corrects; null for a new one. */
   span: PauseSpan | null
-  /** Where the next game of the video begins, which the game may not reach once it is longer. */
-  nextFrom: number | null
   onDone: () => void
   onCancel: () => void
 }) {
@@ -220,7 +210,7 @@ function PauseForm({
       : (from.trim() && begin === null) || (to.trim() && end === null)
         ? "Gõ mốc video dạng 1:02:30."
         : begin !== null && end !== null
-          ? pauseRefusal(chapter, begin, end, { except: span?.pause ?? null, nextFrom })
+          ? pauseRefusal(chapter, begin, end, { except: span?.pause ?? null })
           : null
   const changed = !span || begin !== span.from || end !== span.to
   const save = async () => {

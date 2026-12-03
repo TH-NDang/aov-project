@@ -58,10 +58,14 @@ test("P marks where the game stops on screen, and again where it runs, which wri
   await press("l")
   await press("p")
   await waitFor(() => saves.length === 1)
-  assert.deepEqual(saves[0]!.timeline?.pauses, [
-    { atSeconds: 205, durationSeconds: 10 },
-    { atSeconds: 610, durationSeconds: 95 },
-  ])
+  assert.deepEqual(
+    saves[0]!.timeline?.pauses,
+    [
+      { atSeconds: 205, durationSeconds: 10 },
+      { atSeconds: 600, durationSeconds: 95 },
+    ],
+    "the later pause stays where the video shows it, ten seconds earlier on the clock",
+  )
   await waitFor(() => /Đã ghi tạm dừng lúc 3:25, dừng 0:10/.test(said()))
   assert.doesNotMatch(document.querySelector(".esp-pause")?.textContent ?? "", /đang dừng/)
 })

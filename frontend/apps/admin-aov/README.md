@@ -918,8 +918,10 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
   - Ván đấu: đội thắng, MVP, bốn mốc (lấy giây đang xem hoặc gõ), đồng hồ game, tạm dừng, video của ván hoặc của cả trận,
     phiên bản game, bản công khai, xóa ván. Mỗi đoạn tạm dừng một dòng: đồng hồ game lúc dừng (bấm để tới), thời lượng,
     hai giây video, Sửa và Xóa; "Thêm" mở biểu mẫu hai giây video (gõ hoặc Lấy). Đoạn trùng đoạn khác, nằm ngoài ván hay
-    làm ván lấn sang ván sau thì bị từ chối kèm lý do. Diễn biến giữ đồng hồ game, nên thêm, sửa hay xóa một đoạn tạm
-    dừng thì mọi thứ sau nó dời theo trên video, như khi dời lúc vào trận.
+    kéo qua lúc kết thúc thì bị từ chối kèm lý do. Đoạn tạm dừng thuộc về video: thêm, sửa hay xóa một đoạn thì diễn
+    biến, giao tranh, trang bị, các đoạn tạm dừng khác và lúc kết thúc vẫn đứng yên trên video, chỉ giờ game của chúng
+    được tính lại (thời lượng ván ngắn đi đúng bằng phần dừng thêm). Điều đã ghi nằm trong đoạn mới thì về lúc game
+    dừng. Đồng hồ game đọc từ màn hình cũng ghi tạm dừng theo cách này.
 - **Dòng trạng thái** nói việc vừa lưu kèm Hoàn tác (tới 20 thay đổi của ván, Ctrl Z) và lý do một việc chưa làm được.
   Từ 900px nó nằm trên đầu màn, cạnh "Xem | Ghi" và Xuất bản (hẹp thì Hoàn tác chỉ còn biểu tượng); màn hẹp hơn giữ nó
   ở đầu khung ghi. Lỗi lưu kèm "Tải bản mới" vẫn ở chân khung.
