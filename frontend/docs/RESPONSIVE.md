@@ -159,8 +159,9 @@ Trang tướng trong Admin có hai tab quản lý: **Nội dung** và **Lịch s
 
 - **Mọi phần trên một trang**, theo thứ tự đọc: Tổng quan → Kỹ năng → Đặc điểm → Mạnh, yếu và khắc chế → Trang phục → Ảnh → Video (Video chỉ có khi tướng đã lưu). Không có hàng tab mục, cột "Trên trang này" hay nút nổi mở mục lục.
 - **Bố cục Tổng quan.** Thẻ tướng và Đánh giá nằm cùng một hàng, cao bằng nhau; khung Tổng quan từ 820px thì Đánh giá là cột phải 22rem. Thuộc tính chiến đấu chiếm trọn một hàng ngay dưới, trước Kỹ năng. Hẹp hơn thì xếp một cột theo đúng thứ tự đó.
+- **Giống Wiki:** giới thiệu của tướng là ô "Mẹo chơi" nền nhạt, nhãn vàng. Đánh giá là bốn ô nhỏ hai cột: icon và tên, điểm (Độ khó kèm chữ Rất dễ…Rất khó), dải năm đoạn của game; đánh giá chưa ghi nhận ghi "Chưa có" trong ô.
 - **Thuộc tính chiến đấu:**
-  - Các thuộc tính nổi bật hiện thành dòng giống Đánh giá: icon của game, tên, giá trị bên phải. Bên dưới là một dòng nguồn ghi nhận.
+  - Các thuộc tính nổi bật hiện thành dòng như Wiki: icon của game, tên, giá trị đậm bên phải, mức tăng mỗi cấp dưới giá trị; các dòng cách nhau bằng đường mảnh, khung từ 560px chia hai cột. Bên dưới là một dòng nguồn ghi nhận.
   - Nút "Toàn bộ thuộc tính" và "So sánh" mở cùng một cửa sổ rộng, có hai tab. Tab Thuộc tính chia hai cột trên màn rộng; tab So sánh là phần phân tích với các tướng khác.
   - Cảnh báo nguồn trỏ tới thuộc tính sẽ mở thẳng cửa sổ này.
   - Không có thuộc tính nổi bật nào thì toàn bộ danh sách hiện luôn trong thẻ.

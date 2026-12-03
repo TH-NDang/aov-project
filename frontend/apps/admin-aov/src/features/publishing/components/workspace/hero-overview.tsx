@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react"
-import { BookOpen, ChartNoAxesCombined, ListChecks, Pencil, Shield } from "lucide-react"
+import { BookOpen, ChartNoAxesCombined, Lightbulb, ListChecks, Pencil, Shield } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@aov/ui/components/dialog"
 import { cn } from "@aov/ui/lib/utils"
@@ -8,7 +8,8 @@ import { HeroAsset } from "../editing/hero-asset"
 import { HeroPositionBadges, HeroRoleBadge } from "./hero-classification-badges"
 import { HeroShopPanel } from "../skins/hero-shop"
 import { HeroContentSources } from "./hero-content-sources"
-import { heroRatingScale } from "@aov/ui/lib/hero-rating-scale"
+import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
+import { heroRatingRows, type HeroRatings } from "@aov/ui/lib/hero-rating-scale"
 import type { ProfileEditorPart } from "../editing/hero-profile-editor"
 import { HeroTranslationNotice } from "./hero-translation-notice"
 import type { TranslationTarget } from "../../model/hero-translation-model"
@@ -96,16 +97,21 @@ function GroupHeader({ title, icon, action }: { title: string; icon: ReactNode; 
   )
 }
 
+/** The game writes this line as advice on playing the hero, so it reads as a tip, as on the Wiki. */
 function OverviewSummary({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false)
   const id = useId()
   const collapsible = text.length > 320
   return (
-    <div className="mt-3">
+    <div className="mt-3 grid justify-items-start gap-1 rounded-lg bg-foreground/5 px-3.5 pt-2.5 pb-3">
+      <span className="type-meta inline-flex items-center gap-1.5 text-primary">
+        <Lightbulb aria-hidden="true" className="size-4" />
+        <strong className="font-semibold">Mẹo chơi</strong>
+      </span>
       <p
         id={id}
         className={cn(
-          "type-body whitespace-pre-wrap break-words leading-6 text-muted-foreground",
+          "type-body whitespace-pre-wrap break-words leading-6 text-foreground",
           collapsible && !expanded && "line-clamp-3",
         )}
       >
@@ -117,9 +123,9 @@ function OverviewSummary({ text }: { text: string }) {
           aria-expanded={expanded}
           aria-controls={id}
           onClick={() => setExpanded(!expanded)}
-          className="type-meta mt-1 min-h-8 rounded px-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="type-meta -mt-1 min-h-8 rounded text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
-          {expanded ? "Thu gọn giới thiệu" : "Xem đầy đủ giới thiệu"}
+          {expanded ? "Thu gọn" : "Xem thêm"}
         </button>
       )}
     </div>
@@ -252,6 +258,63 @@ export function HeroOverviewCard(props: HeroOverviewProps) {
   )
 }
 
+/**
+ * The four ratings as small tiles, as on the Wiki: the mark and name, the score (difficulty also as a word), then the
+ * game's segments. A rating not recorded yet says so in its tile, so an editor sees the gap.
+ */
+function HeroRatingTiles({ ratings }: { ratings: HeroRatings }) {
+  const rows = heroRatingRows(ratings)
+  const maximum = rows[0]!.maximum
+  return (
+    <dl className="grid grid-cols-2 gap-2" aria-label={`Đánh giá trên thang ${maximum}`}>
+      {rows.map((row) => {
+        const Icon = gameplayIcons[row.icon]
+        return (
+          <div
+            key={row.key}
+            data-rating={row.key}
+            className="grid min-w-0 content-start gap-1.5 rounded-lg bg-muted/50 px-3 pt-2.5 pb-3"
+          >
+            <dt className="type-meta flex min-w-0 items-center gap-2 whitespace-nowrap">
+              <Icon size={16} className="shrink-0 text-primary" />
+              <span className="truncate">{row.vi}</span>
+            </dt>
+            <dd className="contents">
+              <span className="type-meta flex items-baseline gap-px tabular-nums">
+                {row.word && <span className="mr-auto pr-2 font-semibold text-primary">{row.word[0]}</span>}
+                {row.value == null ? (
+                  "Chưa có"
+                ) : (
+                  <>
+                    <strong className="text-base leading-5 font-semibold text-foreground">{row.value}</strong>/{maximum}
+                  </>
+                )}
+              </span>
+              <span
+                role="meter"
+                aria-label={row.vi}
+                aria-valuemin={0}
+                aria-valuemax={maximum}
+                aria-valuenow={row.value ?? 0}
+                className="flex h-1.5 gap-[3px]"
+              >
+                {Array.from({ length: maximum }, (_, index) => (
+                  <span key={index} className="block flex-1 overflow-hidden rounded-xs bg-muted">
+                    <span
+                      className="block h-full bg-primary"
+                      style={{ width: `${Math.max(0, Math.min(1, (row.value ?? 0) - index)) * 100}%` }}
+                    />
+                  </span>
+                ))}
+              </span>
+            </dd>
+          </div>
+        )
+      })}
+    </dl>
+  )
+}
+
 /** What the hero is weighed by: what still blocks publishing, the ratings, then the combat attributes. */
 /**
  * The ratings and the combat attributes. `part` draws one of them alone, so a page can place the ratings beside the
@@ -264,7 +327,6 @@ export function HeroOverviewFacts({
   const { content, heroId, variantId, statRules, patchCode, referenceError, issues = [] } = props
   const { edit } = useOverviewEditing(props)
   const ratings = content.OVERVIEW_RATINGS
-  const scale = heroRatingScale(ratings?.scaleCode ?? "GAME_OVERVIEW_10")
   return (
     <div className="min-w-0">
       {part !== "attributes" && issues.length > 0 && (
@@ -290,39 +352,7 @@ export function HeroOverviewFacts({
             }
           />
           {ratings ? (
-            <dl className="space-y-3">
-              {(
-                [
-                  ["survivability", "Sinh tồn"],
-                  ["attackDamage", "Đánh thường"],
-                  ["skillEffects", "Hiệu ứng kỹ năng"],
-                  ["difficulty", "Độ khó"],
-                ] as const
-              ).map(([key, title]) => {
-                const stored = ratings[key]
-                const value = Number.isFinite(stored) ? stored / scale.factor : NaN
-                return (
-                  <div key={key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                    <dt className="type-body text-muted-foreground">{title}</dt>
-                    <dd className="type-body grid grid-cols-[5rem_3.5rem] items-center gap-2 text-right tabular-nums">
-                      <div className="flex gap-0.5" aria-hidden="true">
-                        {Array.from({ length: scale.maximum }, (_, index) => (
-                          <span key={index} className="h-1.5 flex-1 overflow-hidden rounded-sm bg-muted">
-                            <span
-                              className="block h-full bg-primary"
-                              style={{
-                                width: `${Number.isFinite(value) ? Math.max(0, Math.min(1, value - index)) * 100 : 0}%`,
-                              }}
-                            />
-                          </span>
-                        ))}
-                      </div>
-                      <span>{Number.isFinite(value) ? `${value}/${scale.maximum}` : "Chưa có"}</span>
-                    </dd>
-                  </div>
-                )
-              })}
-            </dl>
+            <HeroRatingTiles ratings={ratings} />
           ) : (
             <p className="type-meta">Chưa ghi nhận đánh giá trong bản dữ liệu này.</p>
           )}

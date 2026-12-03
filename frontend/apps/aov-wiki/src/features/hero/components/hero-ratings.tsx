@@ -1,21 +1,7 @@
-import { gameplayIcons, type GameplayIconName } from "@aov/ui/components/gameplay-icons"
-import { heroRatingScale } from "@aov/ui/lib/hero-rating-scale"
+import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
+import { heroRatingRows } from "@aov/ui/lib/hero-rating-scale"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroDetail } from "../../../lib/hero-api"
-import { DIFFICULTY_WORDS, difficultyLevel } from "../model/hero-difficulty"
-
-const RATINGS = [
-  ["survivability", "Sinh tồn", "Survivability", "shield"],
-  ["attackDamage", "Đánh thường", "Normal attack", "sword"],
-  ["skillEffects", "Hiệu ứng kỹ năng", "Ability effects", "orb"],
-  ["difficulty", "Độ khó", "Difficulty", "flame"],
-] as const satisfies readonly (readonly [string, string, string, GameplayIconName])[]
-
-/** Difficulty is not "more is better", so it also reads as a word, from very easy to very hard. */
-function difficultyWord(value: number, maximum: number, locale: string) {
-  const [vi, en] = DIFFICULTY_WORDS[difficultyLevel(value, maximum) - 1]!
-  return wikiText(locale, vi, en)
-}
 
 /**
  * The summary ratings from the hero profile, one tile each: the label, the score (difficulty also as a word), then the
@@ -23,18 +9,17 @@ function difficultyWord(value: number, maximum: number, locale: string) {
  */
 export function HeroRatings({ ratings }: { ratings: NonNullable<HeroDetail["content"]["overviewRatings"]> }) {
   const { locale } = useWikiContext()
-  const scale = heroRatingScale(ratings.scaleCode ?? "GAME_OVERVIEW_10")
-  const rows = RATINGS.flatMap(([key, vi, en, icon]) => {
-    const value = ratings[key]
-    return typeof value === "number"
-      ? [{ key, label: wikiText(locale, vi, en), value: value / scale.factor, Icon: gameplayIcons[icon] }]
-      : []
-  })
+  const rows = heroRatingRows(ratings).flatMap((row) =>
+    row.value == null
+      ? []
+      : [{ ...row, value: row.value, label: wikiText(locale, row.vi, row.en), Icon: gameplayIcons[row.icon] }],
+  )
   if (!rows.length) return null
+  const maximum = rows[0]!.maximum
   return (
     <dl
       className="wiki-hero-ratings"
-      aria-label={wikiText(locale, `Đánh giá trên thang ${scale.maximum}`, `Rated out of ${scale.maximum}`)}
+      aria-label={wikiText(locale, `Đánh giá trên thang ${maximum}`, `Rated out of ${maximum}`)}
     >
       {rows.map((row) => (
         <div key={row.key} data-rating={row.key}>
@@ -44,20 +29,18 @@ export function HeroRatings({ ratings }: { ratings: NonNullable<HeroDetail["cont
           </dt>
           <dd>
             <span className="wiki-hero-rating-value">
-              {row.key === "difficulty" && (
-                <span className="wiki-hero-rating-word">{difficultyWord(row.value, scale.maximum, locale)}</span>
-              )}
-              <strong>{row.value.toLocaleString(locale)}</strong>/{scale.maximum}
+              {row.word && <span className="wiki-hero-rating-word">{wikiText(locale, row.word[0], row.word[1])}</span>}
+              <strong>{row.value.toLocaleString(locale)}</strong>/{maximum}
             </span>
             <span
               role="meter"
               aria-label={row.label}
               aria-valuemin={0}
-              aria-valuemax={scale.maximum}
+              aria-valuemax={maximum}
               aria-valuenow={row.value}
               className="wiki-hero-rating-track"
             >
-              {Array.from({ length: scale.maximum }, (_, index) => (
+              {Array.from({ length: maximum }, (_, index) => (
                 <span key={index}>
                   <span style={{ width: `${Math.max(0, Math.min(1, row.value - index)) * 100}%` }} />
                 </span>
