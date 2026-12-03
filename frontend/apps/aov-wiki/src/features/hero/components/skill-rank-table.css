@@ -43,12 +43,6 @@
   color: var(--aov-muted);
   font-weight: 600;
 }
-/* The rank the reader set: its column stands out from the top to the last row. */
-.wiki-rank-scroll [data-chosen] {
-  background: var(--aov-accent-soft);
-  color: var(--aov-text);
-  font-weight: 700;
-}
 /*
  * Beside the skill it varies, a cell that differs shows its new value in the highlight colour and the old one struck
  * through under it; a row the base does not have is marked new.
@@ -56,9 +50,6 @@
 .wiki-rank-scroll td[data-changed] {
   background: var(--wiki-skill-mark);
   color: var(--aov-accent-strong);
-}
-.wiki-rank-scroll td[data-changed][data-chosen] {
-  background: color-mix(in srgb, var(--wiki-skill-mark) 60%, var(--aov-accent-soft));
 }
 .wiki-rank-scroll td > del {
   display: block;

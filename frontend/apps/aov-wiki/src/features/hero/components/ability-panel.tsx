@@ -5,8 +5,7 @@ import { FeedbackDialog } from "../../../components/feedback-dialog"
 import { SkillIcon } from "../../../components/hero-skill-icon"
 import { WikiTip } from "../../../components/wiki-tip"
 import type { HeroDetail, PublicSkill } from "../../../lib/hero-api"
-import { cooldownReading, isSettled, rankCount, rankKind, settledRank } from "../../../lib/skill-settings"
-import { useSkillSettings } from "../../../lib/use-skill-settings"
+import { takesReduction } from "../../../lib/cooldown-reduction"
 import { localizedFormName, localizedSkillCost, localizedStateName } from "../model/hero-skill-labels"
 import {
   entryFace,
@@ -19,8 +18,8 @@ import {
 } from "@aov/ui/lib/skill-variants"
 import type { Handbook } from "./hero-handbook"
 import { SkillFormBar } from "./skill-form-bar"
+import { SkillCooldown } from "./skill-cooldown"
 import { SkillRankTable } from "./skill-rank-table"
-import { SkillSettingsPanel } from "./skill-settings-panel"
 import { skillLabel } from "./skill-slot-label"
 import { SkillStateToggle } from "@aov/ui/components/skill-kit"
 import { SkillSummary, hasSkillSummary } from "./skill-summary"
@@ -37,26 +36,6 @@ const sourceOf = (skill: PublicSkill) =>
 function listedCooldown(skill: PublicSkill): number | null {
   const value = sourceOf(skill)?.cooldown?.value
   return value != null && value !== "" && Number.isFinite(Number(value)) ? Number(value) : null
-}
-
-/**
- * What the kit gives the reader to set: the most ranks of its normal skills and of its ultimate, and whether one of
- * them has a cooldown. The passive takes no points and is left out.
- */
-function kitSettings(skills: readonly PublicSkill[]) {
-  let normalRanks = 0
-  let ultimateRanks = 0
-  let cooldown = false
-  for (const skill of skills) {
-    const kind = rankKind(skill.kind, skillSlot(skill))
-    if (!kind) continue
-    const ranks = rankCount(levelTable(skill).columns)
-    if (kind === "ultimate") ultimateRanks = Math.max(ultimateRanks, ranks)
-    else normalRanks = Math.max(normalRanks, ranks)
-    const one = listedCooldown(skill)
-    cooldown ||= (skillCooldownRanks(skill) ?? (one == null ? [] : [one])).some((value) => value > 0)
-  }
-  return { normalRanks, ultimateRanks, cooldown }
 }
 
 /**
@@ -89,31 +68,27 @@ export function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: H
   })
   const state = chosenState.skillKey === shown?.skillKey ? chosenState.index : null
   const traits = useHeroTraits(hero)
-  // The reader's ranks and cooldown reduction, one setting for the whole kit; with none set it reads as the game
-  // lists it.
-  const [settings, setSettings] = useSkillSettings()
   if (!active || !shown)
     return (
       <p>
         {text("Chưa có kỹ năng được công bố tại phiên bản này.", "No abilities have been published for this version.")}
       </p>
     )
-  const kit = kitSettings(skills)
-  const rankOf = (skill: PublicSkill) =>
-    settledRank(settings, rankCount(levelTable(skill).columns), rankKind(skill.kind, skillSlot(skill)))
-  const reductionOf = (skill: PublicSkill) => (rankKind(skill.kind, skillSlot(skill)) == null ? 0 : settings.reduction)
-  const kind = rankKind(shown.kind, skillSlot(shown))
   const source = sourceOf(shown)
   const table = levelTable(shown)
   const stateIcons = shown.stateIcons ?? []
   const cooldownRanks = skillCooldownRanks(shown)
   const oneCooldown = listedCooldown(shown)
-  const hasCooldown = kind != null && (cooldownRanks ?? (oneCooldown == null ? [] : [oneCooldown])).some((v) => v > 0)
-  const settledCooldown =
-    kind != null && hasCooldown && isSettled(settings)
-      ? cooldownReading(cooldownRanks, oneCooldown, settings, kind)
-      : null
+  // A skill of the kit with a cooldown in numbers lets the reader try cooldown reduction on it; a passive does not.
+  const reducible =
+    takesReduction(shown.kind, skillSlot(shown)) &&
+    (cooldownRanks ?? (oneCooldown == null ? [] : [oneCooldown])).some((value) => value > 0)
   const cooldownRange = skillCooldownRange(shown)
+  // The cooldown from the first to the last rank says more than the first rank alone.
+  const listedCooldownText = cooldownRange
+    ? `${text("Hồi chiêu", "Cooldown")}: ${cooldownRange}`
+    : source?.cooldown?.display && localizedSkillCost(source.cooldown.display, locale)
+  const chip = (value: unknown) => (typeof value === "string" && value.trim() ? <span>{rich(value)}</span> : null)
   const formName = (skill: PublicSkill) =>
     localizedFormName(
       skillFormName(skill, (n) => text(`Biến thể ${n}`, `Form ${n}`)),
@@ -165,7 +140,6 @@ export function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: H
           )
         })}
       </div>
-      <SkillSettingsPanel {...kit} reading={kind} settings={settings} onChange={setSettings} />
       <article className="wiki-skill-read" aria-label={shown.name ?? skillLabel(shown, locale)}>
         <header className="wiki-edit-heading">
           <div className="wiki-skill-title">
@@ -202,18 +176,18 @@ export function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: H
         <div className="wiki-skill-pair">
           <div className="wiki-skill-base">
             <div className="wiki-skill-meta">
-              {/* The cooldown from the first to the last rank says more than the first rank alone. */}
-              {[
-                source?.tags,
-                settledCooldown
-                  ? `${text("Hồi chiêu", "Cooldown")}: ${settledCooldown}`
-                  : cooldownRange
-                    ? `${text("Hồi chiêu", "Cooldown")}: ${cooldownRange}`
-                    : source?.cooldown?.display && localizedSkillCost(source.cooldown.display, locale),
-                source?.energyCost?.display && localizedSkillCost(source.energyCost.display, locale),
-              ].map((value, i) =>
-                typeof value === "string" && value.trim() ? <span key={i}>{rich(value)}</span> : null,
+              {chip(source?.tags)}
+              {reducible ? (
+                <SkillCooldown
+                  key={shown.skillKey}
+                  ranks={cooldownRanks}
+                  cooldown={oneCooldown}
+                  listed={listedCooldownText ? rich(listedCooldownText) : null}
+                />
+              ) : (
+                chip(listedCooldownText)
               )}
+              {chip(source?.energyCost?.display && localizedSkillCost(source.energyCost.display, locale))}
             </div>
             <SkillTraitTags heroId={hero.id} skill={shown} kit={skills} traits={traits} />
             <SkillStateToggle
@@ -238,13 +212,7 @@ export function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: H
             ) : (
               <p>{text("Chưa có mô tả được công bố.", "No description has been published.")}</p>
             )}
-            <SkillRankTable
-              table={table}
-              chosenRank={rankOf(shown)}
-              reduction={reductionOf(shown)}
-              rich={rich}
-              focus={shown.skillKey}
-            />
+            <SkillRankTable table={table} rich={rich} />
           </div>
           {others.length > 0 && (
             <div className="wiki-skill-upgrades">
@@ -258,8 +226,6 @@ export function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: H
                   kit={skills}
                   traits={traits}
                   focused={skill.skillKey === active.skillKey}
-                  chosenRank={rankOf(skill)}
-                  reduction={reductionOf(skill)}
                   rich={rich}
                 />
               ))}
