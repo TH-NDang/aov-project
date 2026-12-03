@@ -1,0 +1,6 @@
+# Pinned for the image and the CI job. Indra OCR brings the Hugging Face client the image build uses to fetch its models.
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+onnx==1.23.2
+onnxruntime==1.32.0
+indra-ocr==1.2.0
