@@ -1,11 +1,11 @@
 import { useState, type CSSProperties } from "react"
-import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
+import { spellChargesText, spellCooldownText, spellKeepsCharges, spellSummary } from "@aov/ui/lib/spell-text"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { isRetiredSpell, spellRows, type WarehouseSpell } from "./use-item-catalog"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { WarehouseEntryLink } from "./warehouse-entry-link"
-import { fillStyle } from "./warehouse-grid"
+import { fillStyle } from "@aov/ui/lib/fill-grid"
 import { EmptyGroup, FoldedGroup } from "./warehouse-parts"
 import {
   warehouseName,
@@ -13,39 +13,6 @@ import {
   type PublishedWarehouseRecord,
   type WarehouseEntry,
 } from "../../lib/warehouse-types"
-import { formatGameNumber } from "@aov/ui/lib/game-number"
-
-/**
- * A cooldown as the game writes it, in seconds; from a minute up, the minutes follow after an "about" sign, so a long
- * wait reads at a glance: ninety seconds also reads as about 1.5 minutes.
- */
-export function spellCooldownText(seconds: number | null | undefined, locale: string) {
-  if (seconds == null) return wikiText(locale, "Chưa rõ hồi chiêu", "Cooldown unknown")
-  const exact = wikiText(locale, `${formatGameNumber(seconds)} giây`, `${formatGameNumber(seconds)} s`)
-  if (seconds < 60) return exact
-  const minutes = formatGameNumber(seconds / 60, 1)
-  return `${exact} ≈ ${wikiText(locale, `${minutes} phút`, `${minutes} min`)}`
-}
-
-/**
- * What the talent does, for its card. The game's text opens with the cooldown the card already states beside the
- * clock, so those words are left out here; the entry itself shows the text as written.
- */
-function spellSummary(description: string | null | undefined, cooldown: number | null) {
-  const plain = referenceInputPlainText(description ?? "").trim()
-  const opening = cooldown == null ? null : new RegExp(`^${cooldown}\\s*giây hồi chiêu\\s*:\\s*`, "i").exec(plain)
-  if (!opening) return plain
-  const rest = plain.slice(opening[0].length)
-  return rest.charAt(0).toLocaleUpperCase("vi") + rest.slice(1)
-}
-
-/**
- * Whether a talent keeps several charges, as Punish does: it can be cast again after its short cooldown while a charge
- * is left, and each charge it spends comes back on its own, more slowly.
- */
-export function spellKeepsCharges(content: WarehouseSpell["content"]) {
-  return (content.maxCharges ?? 0) > 1
-}
 
 /** The charges a talent keeps, one gilded pip each, as the game shows them stacked by its icon. */
 export function SpellChargePips({ count }: { count: number }) {
@@ -56,16 +23,6 @@ export function SpellChargePips({ count }: { count: number }) {
       ))}
     </span>
   )
-}
-
-/** How many charges a talent keeps and how often one comes back, such as two charges with one back every 45 seconds. */
-export function spellChargesText(content: WarehouseSpell["content"], locale: string) {
-  if (!spellKeepsCharges(content)) return null
-  const holds = wikiText(locale, `Tích trữ ${content.maxCharges} lần`, `Holds ${content.maxCharges} charges`)
-  const recharge = content.chargeRechargeSeconds
-  return recharge
-    ? `${holds} · ${wikiText(locale, `mỗi lần hồi ${formatGameNumber(recharge)} giây`, `one back every ${formatGameNumber(recharge)} s`)}`
-    : holds
 }
 
 function SpellCard({

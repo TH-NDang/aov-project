@@ -28,7 +28,8 @@ import { useWikiReferences } from "../../lib/use-wiki-references"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { arcanaTitle } from "./warehouse-arcana"
 import { romanTier } from "./warehouse-parts"
-import { SpellChargePips, spellCooldownText, spellKeepsCharges } from "./warehouse-spells"
+import { spellCooldownText, spellKeepsCharges } from "@aov/ui/lib/spell-text"
+import { SpellChargePips } from "./warehouse-spells"
 import {
   arcanaDetailDescription,
   warehouseName,

@@ -13,7 +13,7 @@ import {
 } from "./use-item-catalog"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { WarehouseEntryLink } from "./warehouse-entry-link"
-import { fillStyle } from "./warehouse-grid"
+import { fillStyle } from "@aov/ui/lib/fill-grid"
 import { ArcanaColorArt, arcanaColorName, EmptyGroup, FoldedGroup, GroupHeading, romanTier } from "./warehouse-parts"
 import {
   warehouseName,
