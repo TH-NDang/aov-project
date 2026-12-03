@@ -8,7 +8,7 @@ import { usePlayhead } from "../game/use-playhead"
 
 /**
  * The one thing to do next, always in the same place. It is read again with every reading of the video, because the
- * second it would write is part of its name.
+ * second it would write is part of its name. A step the head already shows, such as publishing, is not drawn twice.
  */
 export function NextStep({
   playhead,
@@ -28,7 +28,7 @@ export function NextStep({
 }) {
   usePlayhead(playhead)
   const step = read()
-  if (!step) return null
+  if (!step || step.inHead) return null
   return (
     <div className="esp-next" data-outlined={step.outlined || undefined}>
       {step.buttons.map((button, index) => {

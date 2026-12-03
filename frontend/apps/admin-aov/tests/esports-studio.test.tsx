@@ -212,13 +212,14 @@ async function moveStart() {
   await drag(document.querySelector('[data-edge="gameStart"][data-movable]')!, 95, 110)
 }
 
-test("a drag is saved through the game, told in the foot and taken back there", async () => {
+test("a drag is saved through the game, told in the head and taken back there", async () => {
   const { saves } = await open("?edit=1&t=300")
   await moveStart()
-  await waitFor(() => /Đã dời lúc vào trận: ▸1:35 → ▸1:50/.test(said()), "The foot did not tell the move")
+  await waitFor(() => /Đã dời lúc vào trận: ▸1:35 → ▸1:50/.test(said()), "The head did not tell the move")
+  assert.ok(document.querySelector(".esp-head .esp-said"), "a wide screen tells it beside Publish")
   assert.equal(saves.at(-1)!.sourceTimestampSeconds, 110)
 
-  await click(button("Hoàn tác"))
+  await click(button("Hoàn tác", document.querySelector(".esp-head")!))
   await waitFor(() => /Đã hoàn tác: dời lúc vào trận/.test(said()))
   assert.equal(saves.at(-1)!.sourceTimestampSeconds, 95)
   assert.equal(button("Hoàn tác"), undefined, "nothing is left to take back")
@@ -344,6 +345,15 @@ test("a game that was imported with its result alone takes a player all the same
 test("a link to a second between two games opens the game before it", async () => {
   await open("?edit=1&t=2900")
   assert.match(current(), /^Ván 2,/)
+})
+
+test("games that wait are published from the head only, and G opens it there", async () => {
+  await open("?edit=1&t=300")
+  assert.match(button("Xuất bản", document.querySelector(".esp-head")!)?.textContent ?? "", /^Xuất bản 2$/)
+  assert.equal(document.querySelector(".esp-next"), null, "the foot draws no second Publish")
+  assert.equal(document.querySelector(".esp-foot")?.children.length, 0, "the foot is empty, and then takes no room")
+  await press("g")
+  assert.match(document.querySelector(".esp-panel-head")?.textContent ?? "", /Xuất bản/)
 })
 
 test("a panel of the match stands in the place of the part and closes with Esc", async () => {
