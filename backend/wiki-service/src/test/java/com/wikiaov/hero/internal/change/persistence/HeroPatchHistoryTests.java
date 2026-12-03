@@ -108,8 +108,7 @@ class HeroPatchHistoryTests {
         UUID asset = UUID.randomUUID();
         var actor = new Actor("issuer", "editor", ActorType.HUMAN, "Editor", Set.of());
         var at = Instant.parse("2026-10-20T03:00:00Z");
-        var source = new HeroChanges.Record(UUID.randomUUID(), null, null, null,
-                target,
+        var source = new HeroChanges.Record(UUID.randomUUID(), null, null, target,
                 List.of(new Summary("vi-VN", "Summary")), List.of(new OtherChange(Kind.OTHER, "Note")), null);
         history.create(changeSet, variant, source, at, actor);
         history.appendTranslation(changeSet, source.summaryTranslations().getFirst());

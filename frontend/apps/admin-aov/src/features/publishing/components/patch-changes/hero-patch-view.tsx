@@ -116,8 +116,6 @@ export function HeroPatchTimeline({
     staleTime: 30000,
   })
   const recorded = changes.data?.find((change) => change.heroId === heroId)
-  const sourceUrl =
-    overview.data?.releases.find((release) => release.variantId === variant?.id && release.sourceUrl)?.sourceUrl ?? ""
 
   if (overview.isPending)
     return (
@@ -366,7 +364,6 @@ export function HeroPatchTimeline({
         rulesetId={revision.rulesetId}
         locale={locale}
         heroId={heroId}
-        defaultSourceUrl={sourceUrl ?? ""}
       />
     </section>
   )

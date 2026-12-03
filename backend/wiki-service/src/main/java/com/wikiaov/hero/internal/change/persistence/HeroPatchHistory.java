@@ -74,7 +74,6 @@ public class HeroPatchHistory {
         value.setFromHeroRevisionId(input.fromHeroRevisionId());
         value.setToHeroRevisionId(input.toHeroRevisionId());
         value.setSourceKind(input.source());
-        value.setSourceUrl(input.sourceUrl());
         value.setIntroducesHero(input.introduces());
         value.setCreatedAt(createdAt);
         value.setCreatedByIssuer(actor.issuer());
@@ -113,15 +112,14 @@ public class HeroPatchHistory {
     }
 
     /**
-     * Rewrites a recorded change set in place (ADR-016, 2026-11-27): the source link, the summaries of the given
-     * locales and every line. What a mechanic did before moves to the first new line of the same mechanic and is
-     * dropped when no line names that mechanic any more.
+     * Rewrites a recorded change set in place (ADR-016, 2026-11-27): the summaries of the given locales and every
+     * line. What a mechanic did before moves to the first new line of the same mechanic and is dropped when no line
+     * names that mechanic any more.
      */
-    public void rewrite(UUID changeSetId, String sourceUrl, List<Summary> summaries, List<Change> lines) {
+    public void rewrite(UUID changeSetId, List<Summary> summaries, List<Change> lines) {
         var kept = previousByMechanic(changeSetId);
 
         rewrites.openRewrite();
-        rewrites.replaceSourceUrl(changeSetId, sourceUrl);
         rewrites.deleteTranslations(changeSetId, summaries.stream().map(Summary::locale).toList());
         rewrites.deletePrevious(changeSetId);
         rewrites.deleteLines(changeSetId);

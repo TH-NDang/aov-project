@@ -6,14 +6,15 @@ const vietnamese = { url: "https://lienquan.garena.vn/patch", label: "Tiếng Vi
 const thai = { url: "https://rov.in.th/patch", label: "Thái Lan", locale: "th-TH" }
 
 test("a patch cites its labelled links in the order they were written", () => {
-  assert.deepEqual(patchSourceLinks([thai, vietnamese], "https://example.org/hero"), [thai, vietnamese])
+  assert.deepEqual(patchSourceLinks([thai, vietnamese], "https://example.org/item"), [thai, vietnamese])
 })
 
-test("a patch without links of its own cites the page its changes were recorded from", () => {
-  assert.deepEqual(patchSourceLinks([], "https://example.org/hero"), [
-    { url: "https://example.org/hero", label: "", locale: null },
+test("a patch without links of its own cites the page an armory record was written from", () => {
+  assert.deepEqual(patchSourceLinks([], "https://example.org/item"), [
+    { url: "https://example.org/item", label: "", locale: null },
   ])
   assert.deepEqual(patchSourceLinks(undefined, null), [])
+  assert.deepEqual(patchSourceLinks(undefined), [])
 })
 
 test("an address that is not a web page is left out", () => {

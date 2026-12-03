@@ -133,8 +133,8 @@ public class HeroPatchChanges implements HeroChangeQueries {
     }
 
     /**
-     * Replaces what a recorded change set says: its source link, the summaries of the given locales and every line
-     * (ADR-016, 2026-11-27). The hero, patch, source kind and revisions stay. Lines follow the rules of
+     * Replaces what a recorded change set says: the summaries of the given locales and every line (ADR-016,
+     * 2026-11-27). The hero, patch, source kind and revisions stay. Lines follow the rules of
      * {@link #record}; a mechanic line keeps what it did before when the new list still names its mechanic. Closed
      * when {@code wiki.hero.change-edits} is false, once the recorded data is official.
      */
@@ -148,13 +148,12 @@ public class HeroPatchChanges implements HeroChangeQueries {
         store.lockHero(heroId);
         var header = history.header(changeSetId).orElseThrow(HeroPatchChanges::changeSetNotFound);
         var variant = contexts.variant(header.getPatchVariantId());
-        var record = new HeroChanges.Record(heroId, header.getSourceKind(), input.sourceUrl(),
-                header.getFromHeroRevisionId(), header.getToHeroRevisionId(), input.summaryTranslations(),
-                input.changes(), header.getIntroducesHero());
+        var record = new HeroChanges.Record(heroId, header.getSourceKind(), header.getFromHeroRevisionId(),
+                header.getToHeroRevisionId(), input.summaryTranslations(), input.changes(), header.getIntroducesHero());
         var to = validateContent(header.getPatchVariantId(), variant, record);
 
         var actor = actors.require();
-        history.rewrite(changeSetId, input.sourceUrl(), input.summaryTranslations(), input.changes());
+        history.rewrite(changeSetId, input.summaryTranslations(), input.changes());
 
         dataReviews.markDirty(header.getPatchVariantId());
         audit.record(new AuditEntry(actor, "HERO_PATCH_CHANGE_EDITED", CatalogAggregates.HERO, heroId,
@@ -169,11 +168,9 @@ public class HeroPatchChanges implements HeroChangeQueries {
         if (!notes && input.toHeroRevisionId() == null) {
             throw HeroValidation.invalid("A snapshot change set requires a target revision.");
         }
-        if (input.sourceUrl() != null) {
-            requireSourceUrl(input.sourceUrl());
-        } else if (notes && sources.of(variantId).isEmpty()) {
-            throw HeroValidation
-                    .invalid("Patch notes need a source: add a source link to the patch or to this change set.");
+        // A change keeps no link of its own: the patch names the official notes once for every hero (ADR-016).
+        if (notes && sources.of(variantId).isEmpty()) {
+            throw HeroValidation.invalid("Patch notes need a source: add a source link to the patch first.");
         }
 
         var to = input.toHeroRevisionId() == null ? null : store.revision(input.heroId(), input.toHeroRevisionId());
@@ -396,12 +393,6 @@ public class HeroPatchChanges implements HeroChangeQueries {
 
     private Profile profile(HeroRevisionView revision) {
         return (Profile) sections.content(HeroSection.PROFILE, revision.sections().get(HeroSection.PROFILE));
-    }
-
-    private static void requireSourceUrl(String value) {
-        if (!isHttpUrl(value)) {
-            throw HeroValidation.invalid("The source must be an http(s) URL of the official patch notes.");
-        }
     }
 
     private static ApiException changeSetNotFound() {

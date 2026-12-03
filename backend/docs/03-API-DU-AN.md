@@ -1859,8 +1859,9 @@ Request:
 Auto diff có thể gợi ý payload nhưng không tự public mà không review.
 
 `sourceKind` mặc định `SNAPSHOT`: bắt buộc `toHeroRevisionId` là revision GAME_PATCH đã xuất bản đúng
-variant. `PATCH_NOTES` ghi từ ghi chú cập nhật chính thức: cần nguồn, là `sourceUrl` HTTP(S) riêng hoặc link chung
-của patch (`admin/patch-variants/{id}/sources`); bỏ `sourceUrl` khi patch chưa có link chung trả 422. Không bắt buộc
+variant. `PATCH_NOTES` ghi từ ghi chú cập nhật chính thức và dẫn link chung của patch
+(`admin/patch-variants/{id}/sources`); patch chưa có link chung trả 422. Change set tướng không có link riêng: body có
+`sourceUrl` trả 400 `UNKNOWN_FIELD` (ADR-016, bổ sung 2026-12-03). Không bắt buộc
 revision nguồn/đích, dòng STAT/SKILL bắt buộc `oldValue` và `newValue`, không nhận dòng VISUAL; khóa chỉ
 số và kỹ năng phải thuộc snapshot đã xuất bản mới nhất của tướng khi có. Lỗi kiểm tra trả
 `HERO_INVALID_CONTENT`.
@@ -3147,10 +3148,10 @@ Danh sách phải nêu mỗi change set của variant đúng một lần: thiế
 GET admin/patch-variants/{id}/hero-changes và trang patch công khai; change set ghi sau lần sắp xếp đứng đầu cho tới
 lần sắp xếp kế tiếp. Lưu khi có vị trí đổi thì ghi audit `HERO_PATCH_CHANGES_REORDERED` (aggregate PATCH, id variant).
 
-PUT /admin/hero-changes/{changeSetId} cần patch:write, nhận `{sourceUrl, summaryTranslations, changes}` cùng dạng và
+PUT /admin/hero-changes/{changeSetId} cần patch:write, nhận `{summaryTranslations, changes}` cùng dạng và
 cùng giới hạn với lúc ghi (mục 39), trả 204. Lần sửa ghi đè change set tại chỗ, không tạo phiên bản mới
 ([ADR-016](adr/ADR-016-patch-note-changes.md), bổ sung 2026-11-27): thay toàn bộ dòng thay đổi, thay tóm tắt của các
-locale được gửi (locale khác giữ nguyên) và thay `sourceUrl`. Tướng, patch, `sourceKind`, revision nguồn/đích,
+locale được gửi (locale khác giữ nguyên). Tướng, patch, `sourceKind`, revision nguồn/đích,
 `introducesHero`, đánh giá tổng thể và vị trí trong patch không đổi. Nội dung được kiểm tra như lúc ghi theo nguồn của
 change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại trả 404 `HERO_PATCH_CHANGE_NOT_FOUND`. Mô tả
 "trước khi đổi" (mục 39b) đi theo dòng MECHANIC mới đầu tiên có cùng `mechanicKey`. Ghi audit `HERO_PATCH_CHANGE_EDITED`

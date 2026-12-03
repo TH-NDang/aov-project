@@ -17,10 +17,6 @@ public interface HeroChangeSetRewriteRepository extends Repository<HeroPatchChan
     String openRewrite();
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query(value = "update hero.hero_patch_change_set set source_url = :sourceUrl where id = :id", nativeQuery = true)
-    int replaceSourceUrl(@Param("id") UUID id, @Param("sourceUrl") String sourceUrl);
-
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "delete from hero.hero_patch_change_translation where change_set_id = :id and locale in (:locales)", nativeQuery = true)
     int deleteTranslations(@Param("id") UUID id, @Param("locales") Collection<String> locales);
 

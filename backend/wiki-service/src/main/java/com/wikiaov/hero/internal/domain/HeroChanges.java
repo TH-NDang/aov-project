@@ -117,7 +117,6 @@ public final class HeroChanges {
     public record Record(
             @NotNull UUID heroId,
             ChangeSource sourceKind,
-            @Size(max = 2048) String sourceUrl,
             UUID fromHeroRevisionId,
             UUID toHeroRevisionId,
             @NotEmpty @Size(max = 30) List<@Valid Summary> summaryTranslations,

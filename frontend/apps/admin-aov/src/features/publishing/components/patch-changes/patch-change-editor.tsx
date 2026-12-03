@@ -15,7 +15,6 @@ import {
   changePayload,
   duplicateRows,
   emptyRow,
-  isHttpUrl,
   rowProblem,
   skillOptions,
   statOptions,
@@ -48,7 +47,6 @@ export interface PatchChangeEditorProps {
   fromRevisionId?: string | null
   toRevisionId?: string | null
   initialRows?: ChangeRow[]
-  defaultSourceUrl?: string
   /** A recorded change set to rewrite in place; its hero, patch, source kind and revisions stay as they are. */
   editing?: { changeSetId: string; summary: string }
   onSaved: (id: string) => void
@@ -65,7 +63,6 @@ export function PatchChangeEditor({
   fromRevisionId = null,
   toRevisionId = null,
   initialRows,
-  defaultSourceUrl = "",
   editing,
   onSaved,
   onCancel,
@@ -76,12 +73,10 @@ export function PatchChangeEditor({
   const [rows, setRows] = useState<ChangeRow[]>(() => (initialRows?.length ? initialRows : [emptyRow("STAT")]))
   const starter = useRef(notes && !initialRows?.length ? rows[0].id : null)
   const [summary, setSummary] = useState(editing?.summary ?? "")
-  // Patch notes cite the patch's shared links, written once for every hero of the patch. A change recorded before
-  // its patch had any keeps the link it was written with until the patch gets some.
+  // Patch notes cite the patch's shared links, written once for every hero of the patch; a hero's change has none.
   const sources = usePatchSources(variantId)
   const shared = sources.data ?? []
-  const keepsOwnLink = notes && !!editing && !shared.length && isHttpUrl(defaultSourceUrl)
-  const needsShared = notes && sources.isSuccess && !shared.length && !keepsOwnLink
+  const needsShared = notes && sources.isSuccess && !shared.length
   const [introduces, setIntroduces] = useState(false)
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -116,7 +111,6 @@ export function PatchChangeEditor({
     setError("")
     try {
       const content = {
-        sourceUrl: !notes || keepsOwnLink ? defaultSourceUrl.trim() || null : null,
         summaryTranslations: [{ locale, summary: summary.trim() }],
         changes: rows.map(changePayload),
       }

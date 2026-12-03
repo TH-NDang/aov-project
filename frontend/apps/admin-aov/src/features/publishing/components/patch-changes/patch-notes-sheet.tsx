@@ -67,6 +67,7 @@ export interface RecordPatchNotesProps {
   rulesetId: string
   locale: string
   heroId?: string
+  /** Item records start from this link when the patch has none of its own; hero changes cite the patch's. */
   defaultSourceUrl?: string
   /** Heroes that already have a change set in this patch. */
   recordedHeroIds?: Set<string>
@@ -225,7 +226,6 @@ function RecordPatchNotesBody({
   rulesetId,
   locale,
   heroId: fixedHeroId,
-  defaultSourceUrl,
   recordedHeroIds,
   onSaved,
 }: RecordPatchNotesProps) {
@@ -262,7 +262,6 @@ function RecordPatchNotesBody({
               variantId={variantId}
               locale={locale}
               reference={reference.content}
-              defaultSourceUrl={defaultSourceUrl}
               onCancel={() => onOpenChange(false)}
               onSaved={() => {
                 onSaved?.(chosen)

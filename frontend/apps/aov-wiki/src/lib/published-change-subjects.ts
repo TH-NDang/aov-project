@@ -13,6 +13,7 @@ export interface PublishedChange {
   actualLocale?: string | null
   /** Left out when the official notes give no reason for the hero. */
   reason?: ChangeReason | null
+  /** The page an armory record was written from; a hero's change cites its patch's links instead (ADR-016). */
   sourceUrl?: string | null
   /** The hero joined the game in this update (ADR-016). */
   introducesHero?: boolean

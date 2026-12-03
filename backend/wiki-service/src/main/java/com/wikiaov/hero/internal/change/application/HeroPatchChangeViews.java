@@ -51,7 +51,7 @@ final class HeroPatchChangeViews {
         return new HeroChangeEntry(header.getId(), assessment == null ? null : assessment.getKind(),
                 assessment == null ? 0L : assessment.getVersion(), header.getHeroId(), header.getHeroCode(),
                 header.getPatchVariantId(), header.getFromHeroRevisionId(), header.getToHeroRevisionId(),
-                header.getSourceKind(), header.getSourceUrl(), header.getIntroducesHero(),
+                header.getSourceKind(), header.getIntroducesHero(),
                 translation == null ? null : translation.getLocale(),
                 translation == null ? null : translation.getSummary(),
                 reason == null ? null : new Reason(reason.getReason(), reason.getLocale(), reason.getVersion()),

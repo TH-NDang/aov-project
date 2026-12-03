@@ -34,7 +34,6 @@ class HeroPatchChangeViewsTests {
         when(header.getHeroId()).thenReturn(hero);
         when(header.getHeroCode()).thenReturn("airi");
         when(header.getSourceKind()).thenReturn(ChangeSource.PATCH_NOTES);
-        when(header.getSourceUrl()).thenReturn("https://example.org/patch-notes");
         var assessment = new HeroPatchAssessment();
         assessment.setKind(HeroChanges.OverallKind.BUFF);
         assessment.setVersion(2);
@@ -78,7 +77,7 @@ class HeroPatchChangeViewsTests {
         assertThat(result.path("fromHeroRevisionId").isNull()).isTrue();
         assertThat(result.path("toHeroRevisionId").isNull()).isTrue();
         assertThat(result.path("sourceKind").asText()).isEqualTo("PATCH_NOTES");
-        assertThat(result.path("sourceUrl").asText()).isEqualTo("https://example.org/patch-notes");
+        assertThat(result.has("sourceUrl")).isFalse();
         assertThat(result.has("actualLocale")).isFalse();
         assertThat(result.has("summary")).isFalse();
         var facts = result.path("changes");
