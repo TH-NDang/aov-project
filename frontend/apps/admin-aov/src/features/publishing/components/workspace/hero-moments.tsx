@@ -11,7 +11,6 @@ import {
   heroHistoryFilled,
   heroHistoryImageShape,
 } from "@aov/ui/lib/hero-history"
-import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
 import { confirmAction } from "@/components/confirm-dialog"
@@ -184,20 +183,25 @@ export function HeroMoments({
   )
 }
 
+const CHANGES_PAGE_SIZE = 50
+/** Far more pages than any hero's changes fill; a reply whose paging never ends cannot keep the section loading. */
+const MAX_CHANGE_PAGES = 20
+
 /** Every page of the hero's patch changes as the Wiki reads them for its market. */
 async function loadWikiChanges(heroId: string, locale: string, signal: AbortSignal) {
   const rows: PublicHeroChange[] = []
-  for (let page = 0; ; page++) {
-    const query = new URLSearchParams({ region: "VN", locale, page: String(page), size: "50" })
-    const slice = await backendRequest<{
-      items: PublicHeroChange[]
-      page: number
-      size: number
-      totalElements: number
-    }>(`/heroes/${encodeURIComponent(heroId)}/changes?${query}`, { signal })
-    rows.push(...slice.items)
-    if (nextPageOf(slice) === undefined) return rows
+  for (let page = 0; page < MAX_CHANGE_PAGES; page++) {
+    const query = new URLSearchParams({ region: "VN", locale, page: String(page), size: String(CHANGES_PAGE_SIZE) })
+    const slice = await backendRequest<{ items?: PublicHeroChange[]; totalElements?: number }>(
+      `/heroes/${encodeURIComponent(heroId)}/changes?${query}`,
+      { signal },
+    )
+    const items = slice?.items ?? []
+    rows.push(...items)
+    // The pages are counted here rather than read back from the reply, and an empty page ends the list.
+    if (!items.length || (page + 1) * CHANGES_PAGE_SIZE >= (slice.totalElements ?? 0)) break
   }
+  return rows
 }
 
 /** A patch named after its day reads as that day; other codes stay as written. */
