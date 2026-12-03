@@ -106,6 +106,7 @@ function BoardRow({
   onChange,
   onSeek,
   hint,
+  children,
 }: {
   label: string
   value: [string, string]
@@ -113,6 +114,7 @@ function BoardRow({
   onChange: (value: [string, string]) => void
   onSeek?: () => void
   hint?: string | null
+  children?: ReactNode
 }) {
   const cell = (index: 0 | 1) => (
     <Input
@@ -143,6 +145,7 @@ function BoardRow({
             ▸ Xem
           </Button>
         )}
+        {children}
         {hint && <span className="type-meta truncate">{hint}</span>}
       </span>
     </>
@@ -318,7 +321,12 @@ export function FightForm({
   // A fight counted before the scoreboard was read keeps its lives until someone reads it.
   const kept =
     editing && scoreAtEnd(editing) === null ? { blue: editing.blueKills ?? null, red: editing.redKills ?? null } : null
-  const tally = tallyFight(readScoreboard(...draft.start), readScoreboard(...draft.end), kept)
+  const began = readScoreboard(...draft.start)
+  const ended = readScoreboard(...draft.end)
+  const tally = tallyFight(began, ended, kept)
+  // Nobody died: the scoreboard ended where it began.
+  const unchanged =
+    typeof began === "object" && typeof ended === "object" && began.blue === ended.blue && began.red === ended.red
   const ready = !!span && draft.side !== null && tally.problem === null
   const save = () => {
     if (!ready || !span) return
@@ -358,6 +366,7 @@ export function FightForm({
   const teams: [string, string] = [team("BLUE").shortName, team("RED").shortName]
   const tallyWords = () => {
     if (tally.problem) return tally.problem
+    if (unchanged) return `Không ai chết${won.length ? "" : ", không mục tiêu nào"}.`
     if (tally.score && tally.blueKills !== null && tally.redKills !== null)
       return `Giao tranh này: ${teams[0]} ${tally.blueKills} – ${tally.redKills} ${teams[1]} mạng.`
     if (tally.score) return "Gõ tỉ số lúc bắt đầu để tính số mạng."
@@ -478,7 +487,26 @@ export function FightForm({
             teams={teams}
             onChange={(value) => set({ end: value })}
             onSeek={onSeek && typeof to === "number" ? () => onSeek(to) : undefined}
-          />
+          >
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              className="esp-fight-quiet"
+              aria-pressed={unchanged}
+              disabled={typeof began !== "object"}
+              title={typeof began === "object" ? "Tỉ số giữ nguyên như lúc bắt đầu" : "Gõ tỉ số lúc bắt đầu trước"}
+              onClick={() =>
+                set(
+                  unchanged
+                    ? { end: ["", ""] }
+                    : { end: [...draft.start], side: draft.side ?? (won.length ? null : "EVEN") },
+                )
+              }
+            >
+              Không ai chết
+            </Button>
+          </BoardRow>
         </div>
         <span aria-live="polite" className={cn("type-meta", tally.problem && "text-destructive")}>
           {tallyWords()}

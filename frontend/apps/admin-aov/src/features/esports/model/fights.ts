@@ -63,6 +63,10 @@ export function fightRows(fights: readonly Fight[], events: readonly TimelineEve
 
 export const fightSide = (fight: Pick<Fight, "favoured">): FightSide => fight.favoured ?? "EVEN"
 
+/** Skills traded and nothing came of it: nobody died, no objective was taken, neither side came out ahead. */
+export const isTrade = (fight: Pick<Fight, "favoured" | "blueKills" | "redKills">, objectives: readonly unknown[]) =>
+  fight.favoured == null && fight.blueKills === 0 && fight.redKills === 0 && objectives.length === 0
+
 /** The lives each team took, the team that came out ahead first, as "4–0"; null when none were counted. */
 export function fightScore(fight: Pick<Fight, "favoured" | "blueKills" | "redKills">): string | null {
   const { blueKills: blue, redKills: red } = fight
