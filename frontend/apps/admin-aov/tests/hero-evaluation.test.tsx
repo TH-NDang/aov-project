@@ -407,6 +407,41 @@ test("the evaluation shows saved traits and written notes, and its pencils wait 
   }
 })
 
+test("a trait lists each skill once with the note on it, and a skill opens in the skills section", async () => {
+  const view = await createView()
+  const opened: string[] = []
+  try {
+    const traits: Trait[] = [
+      {
+        code: "DASH",
+        skillKeys: ["skill-1", "skill-1-enhanced"],
+        translations: [{ locale: "vi-VN", detail: "Xung phong (hồi chiêu 6 giây); tốn máu thay năng lượng" }],
+      },
+    ]
+    const enhanced = skill("skill-1-enhanced", "ACTIVE", "Xung phong", "Lướt hai lần.")
+    await view.render((HeroEvaluation) => (
+      <HeroEvaluation
+        heroId="hero"
+        content={{ ...content(traits), SKILLS: { skills: [...kit, enhanced], sources: [], traits } }}
+        locale="vi-VN"
+        editable={false}
+        busy={false}
+        locked={false}
+        onOpenSkill={(skillKey) => opened.push(skillKey)}
+      />
+    ))
+    const group = view.document.querySelector('section[aria-label="Di chuyển"]')!
+    const chips = [...group.querySelectorAll<HTMLButtonElement>('[aria-label="Chiêu cho đặc điểm"] button')]
+    assert.equal(chips.length, 1, "A variant with its skill's name is listed once")
+    assert.match(chips[0]!.textContent!, /Xung phong.*hồi chiêu 6 giây/)
+    assert.match(group.textContent!, /tốn máu thay năng lượng/, "The part of the note that names no skill stays")
+    await act(async () => chips[0]!.click())
+    assert.deepEqual(opened, ["skill-1"])
+  } finally {
+    await view.close()
+  }
+})
+
 test("checking a suggested trait fills in its skills and detail, and only changes enable saving", async () => {
   const view = await createView()
   try {

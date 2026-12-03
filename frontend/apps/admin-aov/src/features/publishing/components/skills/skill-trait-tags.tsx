@@ -16,6 +16,8 @@ const GROUP_COLORS: Record<HeroTraitGroup, string> = {
   PLAYSTYLE: "var(--aov-accent)",
 }
 
+export const traitGroupColor = (group: HeroTraitGroup) => GROUP_COLORS[group]
+
 /**
  * The confirmed traits a skill gives the hero, as small tags under its name like on the Wiki: the trait and what the
  * editor noted about this skill in the trait's detail, such as its cooldown.
