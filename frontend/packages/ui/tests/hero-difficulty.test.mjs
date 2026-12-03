@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { difficultyLevel } from "../src/features/hero/model/hero-difficulty.ts"
+import { difficultyLevel } from "../src/lib/hero-difficulty.ts"
 
 test("a difficulty on the game's five segments reads as the word of its segment", () => {
   assert.deepEqual(

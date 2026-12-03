@@ -1,4 +1,4 @@
-import { difficultyBand, difficultyLevel, type DifficultyBand } from "./hero-difficulty.ts"
+import { difficultyBand, difficultyLevel, type DifficultyBand } from "@aov/ui/lib/hero-difficulty"
 
 /** The orders the library can be read in. Tier and win rate need a confirmed ranking; difficulty needs the ratings. */
 export const HERO_SORTS = ["name", "difficulty", "tier", "winRate"] as const

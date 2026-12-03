@@ -14,7 +14,7 @@ import {
 } from "../../../lib/hero-classifications"
 import { heroSearchTexts } from "../../../lib/hero-forms"
 import { usePublishedChanges } from "../../../lib/wiki-patch-changes"
-import { DIFFICULTY_BAND_WORDS } from "../model/hero-difficulty"
+import { DIFFICULTY_BAND_WORDS } from "@aov/ui/lib/hero-difficulty"
 import { heroDifficultyBand, heroRuns, heroSortOf, type HeroSort, type HeroStanding } from "../model/hero-order"
 import { heroSearchRank } from "../model/hero-search-rank"
 
