@@ -11,7 +11,6 @@ import type { GameDesk } from "./game-desk"
 import { PanelBody } from "./match-panel"
 import type { Studio } from "./match-studio"
 import { BodyAndFoot, DeskFoot, runWithoutGame } from "./studio-dock"
-import { DraftTool } from "./tools/draft-tool"
 import { GameTool } from "./tools/game-tool"
 import { LineupTool } from "./tools/lineup-tool"
 import { MomentsTool } from "./tools/moments-tool"
@@ -172,8 +171,7 @@ export function GameDeskView({
       {panel && <PanelBody studio={studio} panel={panel} desk={desk} />}
       {(!panel || kept) && (
         <div hidden={kept} onPointerDownCapture={studio.onTouch} onKeyDownCapture={studio.onTouch}>
-          {studio.tool === "draft" && <DraftTool desk={desk} kept={changes.kept} />}
-          {studio.tool === "lineup" && <LineupTool desk={desk} target={target} />}
+          {studio.tool === "lineup" && <LineupTool desk={desk} target={target} kept={changes.kept} />}
           {studio.tool === "moments" && <MomentsTool desk={desk} />}
           {studio.tool === "game" && (
             <GameTool desk={desk} target={target} issues={studio.issues} onVideo={studio.attachVideo} />

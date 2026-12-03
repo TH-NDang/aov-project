@@ -866,8 +866,8 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
   chép video). "Xem | Ghi" ở đầu màn đổi `?edit=1` (cần `tournament:write`). Link cũ `/games/:gameId` chuyển về trang
   trận với `?game=`. `?t=giây` mở video ở giây đó, trên khung là ván chứa giây đó hoặc ván ngay trước nó; `?view=data`
   mở phần Ván đấu. Ba tham số này đọc một lần rồi rời khỏi địa chỉ.
-- **Bố cục.** Bên trái là hình, hàng điều khiển, thanh toàn video và đường thời gian; bên phải là khung ghi: các ván, bốn
-  phần Cấm chọn, Đội hình, Diễn biến, Ván đấu, nội dung của phần đang mở và chân khung. Từ 900px cả màn vừa một cửa sổ,
+- **Bố cục.** Bên trái là hình, hàng điều khiển, thanh toàn video và đường thời gian; bên phải là khung ghi: các ván, ba
+  phần Đội hình, Diễn biến, Ván đấu, nội dung của phần đang mở và chân khung. Từ 900px cả màn vừa một cửa sổ,
   chỉ nội dung khung ghi cuộn; hẹp hơn thì một cột (`frontend/docs/RESPONSIVE.md`). Không gì nổi đè lên hình.
 - **Điều khiển video** chỉ có ở hàng dưới hình: mốc trước, −10, phát, +10, mốc sau, vị trí (bấm để gõ giây cần tới), âm
   lượng, tốc độ, "Hàng nút của YouTube", mở trên YouTube, toàn màn hình. Hàng hẹp thì các nút cuối vào menu `⋯` của chính
@@ -900,16 +900,20 @@ Sau khi xuất bản, trận vẫn nêu mục còn thiếu để bổ sung rồi
   bị cấp 3, xếp nhiều hàng khi chật. Bấm để tua, bấm đúp vào làn để ghi cho đội đó, kéo mốc hoặc mép tạm dừng để đổi
   giây (video chạy theo, Esc trả lại), Ctrl và lăn chuột để phóng. Khoảng xem tự theo giai đoạn của ván cho tới khi
   người ghi phóng tay.
-- **Khung ghi** mở phần hợp với điều video đang chiếu (cấm chọn, chờ vào trận, đang đấu) cho tới khi người ghi chọn một
-  phần; chấm vàng là phần còn thiếu. Dấu trên số ván: tam giác là đã sửa sau khi xuất bản hoặc mốc chồng ván khác, máy ảnh
+- **Khung ghi** mở phần hợp với điều video đang chiếu (cấm chọn và chờ vào trận mở Đội hình, đang đấu mở Diễn biến) cho
+  tới khi người ghi chọn một phần; chấm vàng là phần còn thiếu. Dấu trên số ván: tam giác là đã sửa sau khi xuất bản hoặc mốc chồng ván khác, máy ảnh
   gạch là chưa đặt mốc, vòng là đang ghi, chấm đặc là đủ dữ liệu chờ xuất bản. `+N` là ván tỷ số nói có mà chưa ghi.
-  - Cấm chọn: bàn cấm chọn và ô chọn tướng luôn mở, chỉ có tướng được phép; Enter lấy tướng đầu tiên. Lượt chỉ giữ thứ
-    tự, không có giây video riêng; video chỉ đánh dấu lúc bắt đầu cấm chọn và lúc chốt. Đội bên phải đọc từ phải sang
-    trái, tướng bị cấm mang cùng dấu cấm với Stream (`BAN_FACE`, `DRAFT_ROW` trong `@aov/ui/components/draft-marks`). Ván có mười tướng mà chưa có thứ tự lượt thì các lượt gom trong trình duyệt
+  - Đội hình: dưới tên hai đội là bàn cấm chọn theo thứ tự lượt (hàng cấm trên hàng chọn, nút ⇄ giữa hai hàng cấm đổi
+    bên), rồi hai đội đối mặt theo đường. Còn lượt chưa ghi, hoặc bấm một lượt đã ghi để sửa, thì ô chọn tướng hiện: bên
+    cạnh các đường khi khung ghi rộng từ 760px, giữa bàn cấm chọn và các đường khi hẹp hơn (lưới tướng cuộn trong khung
+    riêng để các đường vẫn gần). Ô chọn chỉ có tướng được phép; Enter lấy tướng đầu tiên. Lượt chỉ giữ thứ tự, không có
+    giây video riêng; video chỉ đánh dấu lúc bắt đầu cấm chọn và lúc chốt. Đội bên phải đọc từ phải sang trái, tướng bị
+    cấm mang cùng dấu cấm với Stream (`BAN_FACE`, `DRAFT_ROW` trong `@aov/ui/components/draft-marks`). Ván có mười tướng
+    mà chưa có thứ tự lượt thì bàn hiện tướng như đã ghi, "Ghi 18 lượt" mới mở ô chọn; các lượt gom trong trình duyệt
     (`esports:pending-turns:<gameId>`) và lưu một lần khi đã gọi tên đủ các tướng đã ghi, vì lưu từng lượt sẽ bỏ chúng.
-  - Đội hình: hai đội đối mặt theo đường. Chỗ tên là ô chọn tuyển thủ; bấm ảnh để đổi tướng trong đội; bấm phụ trợ, phù
-    hiệu, ngọc hoặc trang bị mở phần sửa của tuyển thủ đó thay chỗ bảng, dải mười khuôn mặt chuyển sang người khác và giữ
-    nguyên phần. `⋯` của mỗi đội ghi mốc video cho cả đội và chép từ ván trước.
+    Chỗ tên là ô chọn tuyển thủ; bấm ảnh để đổi tướng trong đội; bấm phụ trợ, phù hiệu, ngọc hoặc trang bị mở phần sửa
+    của tuyển thủ đó thay chỗ bảng, dải mười khuôn mặt chuyển sang người khác và giữ nguyên phần. `⋯` của mỗi đội ghi mốc
+    video cho cả đội và chép từ ván trước.
   - Diễn biến: sáu phím Trụ, Rồng, Tà thần của hai bên ghi ngay ở giây đang xem; "Diễn biến khác" mở biểu mẫu hạ gục, mục
     tiêu, trang bị, khoảnh khắc. Danh sách chạy theo video; bấm một dòng để tới, dời 1 giây, sửa, xóa, chép liên kết. Trang
     bị cấp 1–2 nằm sau "Lọc". Dưới nút giao tranh là "Tạm dừng" (phím P): bấm lúc đồng hồ game đứng, bấm lại lúc game

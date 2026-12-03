@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import type { GameContent, Reference, Side } from "@aov/community-contracts"
+import { X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { BAN_FACE } from "@aov/ui/components/draft-marks"
 import { confirmAction } from "@/components/confirm-dialog"
@@ -13,79 +14,118 @@ import type { KeptChanges } from "../desk-changes"
 import { LoadError } from "../esports-shell"
 import type { GameDesk } from "../game-desk"
 import { addTurn, changeTurn, useDraftRecorder, type DraftRecorder } from "./draft-recorder"
-import { TurnList } from "./draft-turns"
 import { TurnPicker } from "./turn-picker"
 
+/** The draft as the line-ups hold it: its board under the names of the teams, and the picker while turns are typed. */
+export type DraftParts = { board: ReactNode; picker: ReactNode | null }
+
+const together = ({ board, picker }: DraftParts) => (
+  <>
+    {board}
+    {picker}
+  </>
+)
+
 /**
- * The board of bans and picks with, while recording, the turn to type and the heroes it may take. `kept` is how the foot
- * tells, and Ctrl Z takes back, the turns of an imported game that are kept in this browser until they are saved.
+ * The board of bans and picks with, while turns are left or one is being changed, the turn to type and the heroes it
+ * may take; `children` places the two. A game whose heroes were recorded without turns shows them as they are until the
+ * editor asks to type its turns, or `askTurns` does. `kept` is how the foot tells, and Ctrl Z takes back, the turns of
+ * such a game that are kept in this browser until they are saved.
  */
-export function DraftTool({ desk, kept }: { desk: GameDesk; kept?: KeptChanges }) {
+export function DraftTool({
+  desk,
+  kept,
+  askTurns = false,
+  children = together,
+}: {
+  desk: GameDesk
+  kept?: KeptChanges
+  askTurns?: boolean
+  children?: (parts: DraftParts) => ReactNode
+}) {
   const recorder = useDraftRecorder(desk, kept)
   const { content, draft, collecting } = recorder
   const { editable, view, locks } = desk
   const icon = useMemo(() => referenceIndex(desk.heroes), [desk.heroes])
   const [selected, setSelected] = useState<number | null>(null)
+  const [asked, setAsked] = useState(false)
   const zone = usePictureDrop()
   const next = draft.turns.length
-  // Line-ups without an order have no turns to draw; while those are typed, the board shows what is typed.
-  const slots = lacksTurns(content) && !collecting ? recordedSlots(content, icon) : turnSlots(draft, icon)
+  const typing = collecting && (asked || askTurns || next > 0)
+  // Line-ups without an order have no turns to draw; once their turns are typed, the board shows what is typed.
+  const ordered = typing || !lacksTurns(content)
+  const slots = ordered ? turnSlots(draft, icon) : recordedSlots(content, icon)
   const chosen = selected !== null && selected < next ? selected : null
   const open = chosen !== null || next < slots.length
+  const picking = editable && (collecting ? typing : open)
 
-  return (
-    <div className="esp-two">
-      <div>
-        <DraftBoard
-          game={view}
-          slots={slots}
-          next={editable && chosen === null ? next : null}
-          selected={chosen}
-          locks={locks}
-          onSelect={editable ? (index) => setSelected(index === chosen || index >= next ? null : index) : undefined}
-          onSwapSides={editable ? () => void recorder.swap() : undefined}
-          drop={
-            editable
-              ? (slot) =>
-                  zone(
-                    (thing) => thing.kind === "HERO",
-                    (thing) => dropOnTurn(desk, recorder, slot.index, thing.reference),
-                  )
-              : undefined
-          }
-        />
-        <UsedHeroes game={view} locks={locks} icon={icon} />
-      </div>
-      <div className="esp-draft-right">
-        {!editable ? (
-          <TurnList desk={desk} slots={slots} />
-        ) : (
-          <>
-            {collecting && <Collecting desk={desk} recorder={recorder} icon={icon} />}
-            {!open ? (
-              <p className="esp-draft-line-note">Đã đủ {next} lượt.</p>
-            ) : desk.catalogError ? (
-              <div className="p-3">
-                <LoadError error={desk.catalogError} onRetry={desk.reloadCatalog} />
-              </div>
-            ) : !desk.catalog ? (
-              <p className="esp-draft-line-note" role="status">
-                Đang tải danh mục của ván…
-              </p>
-            ) : (
-              <TurnPicker
-                desk={desk}
-                recorder={recorder}
-                index={chosen ?? next}
-                recorded={chosen !== null}
-                onDone={() => setSelected(null)}
-              />
-            )}
-          </>
-        )}
-      </div>
-    </div>
+  const board = (
+    <>
+      <DraftBoard
+        game={view}
+        slots={slots}
+        next={editable && ordered && chosen === null ? next : null}
+        selected={chosen}
+        locks={locks}
+        onSelect={
+          editable
+            ? ordered
+              ? (index) => setSelected(index === chosen || index >= next ? null : index)
+              : () => setAsked(true)
+            : undefined
+        }
+        onSwapSides={editable ? () => void recorder.swap() : undefined}
+        drop={
+          editable && ordered
+            ? (slot) =>
+                zone(
+                  (thing) => thing.kind === "HERO",
+                  (thing) => dropOnTurn(desk, recorder, slot.index, thing.reference),
+                )
+            : undefined
+        }
+      />
+      {collecting && !typing && (
+        <p className="esp-draft-line-note">
+          Ván này chưa có thứ tự cấm chọn.{" "}
+          <button type="button" className="esp-draft-drop" onClick={() => setAsked(true)}>
+            Ghi {DRAFT_ORDER.length} lượt
+          </button>
+        </p>
+      )}
+      {picking && <UsedHeroes game={view} locks={locks} icon={icon} />}
+    </>
   )
+  const picker = !picking ? null : (
+    <>
+      {collecting && (
+        <Collecting
+          desk={desk}
+          recorder={recorder}
+          icon={icon}
+          onStop={next === 0 && !askTurns ? () => setAsked(false) : undefined}
+        />
+      )}
+      {!open ? null : desk.catalogError ? (
+        <div className="p-3">
+          <LoadError error={desk.catalogError} onRetry={desk.reloadCatalog} />
+        </div>
+      ) : !desk.catalog ? (
+        <p className="esp-draft-line-note" role="status">
+          Đang tải danh mục của ván…
+        </p>
+      ) : (
+        <TurnPicker
+          desk={desk}
+          recorder={recorder}
+          index={chosen ?? next}
+          recorded={chosen !== null}
+          onDone={() => setSelected(null)}
+        />
+      )}
+    </>
+  )
+  return children({ board, picker })
 }
 
 /**
@@ -167,10 +207,13 @@ function Collecting({
   desk,
   recorder,
   icon,
+  onStop,
 }: {
   desk: GameDesk
   recorder: DraftRecorder
   icon: ReturnType<typeof referenceIndex>
+  /** Folds the picker away again while nothing is typed. */
+  onStop?: () => void
 }) {
   const { draft, missing } = recorder
   const typed = draft.turns.length
@@ -195,12 +238,19 @@ function Collecting({
   }
   return (
     <div className="esp-draft-line-note space-y-2" data-collecting>
-      <p>
-        Ván này chưa có thứ tự cấm chọn. Ghi đủ 18 lượt thì lưu một lần; tướng đã ghi được giữ.{" "}
-        {typed > 0 && (
-          <button type="button" className="esp-draft-drop" onClick={() => void dropAll()}>
-            Bỏ {typed} lượt vừa nhập
-          </button>
+      <p className="flex items-start gap-2">
+        <span className="min-w-0 flex-1">
+          Ván này chưa có thứ tự cấm chọn. Ghi đủ 18 lượt thì lưu một lần; tướng đã ghi được giữ.{" "}
+          {typed > 0 && (
+            <button type="button" className="esp-draft-drop" onClick={() => void dropAll()}>
+              Bỏ {typed} lượt vừa nhập
+            </button>
+          )}
+        </span>
+        {onStop && (
+          <Button type="button" size="icon-xs" variant="ghost" aria-label="Thôi ghi lượt" onClick={onStop}>
+            <X aria-hidden />
+          </Button>
         )}
       </p>
       {missing.length > 0 && (

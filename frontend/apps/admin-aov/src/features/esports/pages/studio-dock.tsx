@@ -216,7 +216,7 @@ export function StudioDock({
   // Turns typed for a game without an order are on the board before they are saved, so they are counted too.
   const typed = focused ? (studio.typedTurns[focused.gameId] ?? 0) : 0
   const marks =
-    saved && typed > 0 ? { ...saved, draft: { ...saved.draft, count: `${typed}/${DRAFT_ORDER.length}` } } : saved
+    saved && typed > 0 ? { ...saved, lineup: { ...saved.lineup, count: `${typed}/${DRAFT_ORDER.length}` } } : saved
   const notices: ReactNode[] = [
     access.canWrite && (
       <ScoreCheck

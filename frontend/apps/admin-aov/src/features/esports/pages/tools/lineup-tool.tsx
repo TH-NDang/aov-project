@@ -18,15 +18,21 @@ import { partState } from "../../model/seat-progress"
 import { seatKey, seatSide, type SeatKey } from "../../model/timeline"
 import { readTimeline } from "../../model/timeline-io"
 import { LoadError } from "../esports-shell"
+import type { KeptChanges } from "../desk-changes"
 import type { GameDesk } from "../game-desk"
+import { DraftTool, type DraftParts } from "./draft-tool"
 import { dropOnSeat } from "./picture-seat"
 import { CATALOG_WAIT, SeatEditor } from "./seat-editor"
 
 /** The player and the part on screen in the place of the board. */
 type Editing = { seat: SeatKey; part: LoadoutPart }
 
-/** Both line-ups, or the editor of one player in their place. */
-export function LineupTool({ desk, target }: { desk: GameDesk; target: ToolTarget | null }) {
+/**
+ * Both line-ups under the bans and picks of the game, or the editor of one player in their place. While turns are left
+ * the picker of the draft stands beside the players, or between the draft and them where there is no room beside.
+ * `kept` holds the turns typed for a game recorded without them.
+ */
+export function LineupTool({ desk, target, kept }: { desk: GameDesk; target: ToolTarget | null; kept?: KeptChanges }) {
   const [editing, setEditing] = useState<Editing | null>(() => asked(desk, target))
   // Asking for a part again, also for the same one, opens it again; asking for none brings the board back.
   const answered = useRef(target)
@@ -48,7 +54,11 @@ export function LineupTool({ desk, target }: { desk: GameDesk; target: ToolTarge
         onBack={() => setEditing(null)}
       />
     )
-  return <Board desk={desk} onOpen={setEditing} />
+  return (
+    <DraftTool desk={desk} kept={kept} askTurns={!!target?.turns}>
+      {(draft) => <Board desk={desk} draft={draft} onOpen={setEditing} />}
+    </DraftTool>
+  )
 }
 
 /** The player and part a target means: the player it names, or the first that lacks the part it names. */
@@ -64,7 +74,7 @@ function asked(desk: GameDesk, target: ToolTarget | null): Editing | null {
   return first ? { seat: first.seat, part } : null
 }
 
-function Board({ desk, onOpen }: { desk: GameDesk; onOpen: (editing: Editing) => void }) {
+function Board({ desk, draft, onOpen }: { desk: GameDesk; draft: DraftParts; onOpen: (editing: Editing) => void }) {
   const { entry, view, chapter, editable, record } = desk
   const { content } = entry
   const events = useMemo(() => readTimeline(content), [content])
@@ -106,6 +116,8 @@ function Board({ desk, onOpen }: { desk: GameDesk; onOpen: (editing: Editing) =>
       roster={desk.roster}
       picks={picks}
       wait={desk.catalog || desk.catalogError ? undefined : CATALOG_WAIT}
+      draft={draft.board}
+      aside={draft.picker}
       fill={
         <>
           {!desk.catalog && !!desk.catalogError && <LoadError error={desk.catalogError} onRetry={desk.reloadCatalog} />}

@@ -11,6 +11,7 @@ withDom({ url: "http://localhost:5175/tournaments/t/matches/s", globals: popover
 beforeEach(() => localStorage.clear())
 
 const { DraftTool } = await import("../src/features/esports/pages/tools/draft-tool")
+const { LineupTool } = await import("../src/features/esports/pages/tools/lineup-tool")
 
 async function tool(options: DeskOptions = {}) {
   const desk = deskOf(options)
@@ -176,17 +177,47 @@ test("a hero a team played earlier in the match is warned about on the board", a
   assert.match(document.querySelector("summary")?.textContent ?? "", /Đã dùng ở ván trước: 1 tướng/)
 })
 
-test("viewing shows the turns in their order, with nothing that goes to the video", async () => {
+test("viewing shows the order of every turn on the board, with nothing to change and nothing that goes to the video", async () => {
   await tool({ content: started(turns("Aoi", "Elsu")), editable: false })
   assert.equal(search(), null)
   assert.equal(button("Đổi bên"), undefined)
   assert.deepEqual(
-    [...document.querySelectorAll(".esp-turn-row")].map((row) => [row.tagName, row.getAttribute("aria-label")]),
+    [slot(1), slot(2)].map((entry) => [
+      entry.tagName,
+      entry.title,
+      entry.querySelector(".esp-draft-order")?.textContent,
+    ]),
     [
-      ["SPAN", "Lượt 1, AZU cấm Aoi"],
-      ["SPAN", "Lượt 2, CRI cấm Elsu"],
+      ["SPAN", "Lượt 1, AZU cấm Aoi", "1"],
+      ["SPAN", "Lượt 2, CRI cấm Elsu", "2"],
     ],
   )
+})
+
+test("the line-ups hold the draft: its board over the players, and the picker only while turns are left", async () => {
+  const desk = deskOf({ content: started(turns("Aoi", "Elsu")) })
+  const view = await render(<desk.kept.Host>{(current) => <LineupTool desk={current} target={null} />}</desk.kept.Host>)
+  const lineup = document.querySelector("section.esp-lineup")!
+  assert.ok(lineup.querySelector(".esp-lineup-top .esp-draft-board"), "the board stands under the names of the teams")
+  assert.ok(lineup.querySelector(".esp-lineup-aside [data-hero-search]"), "the picker stands aside")
+  assert.equal(lineup.querySelectorAll(".esp-lineup-lanes .esp-lineup-row").length, 5)
+  await take("keera")
+  assert.deepEqual(taken(desk.kept.content()), ["Aoi", "Elsu", "Keera"])
+  await view.unmount()
+
+  await render(<LineupTool desk={deskOf({ content: started(turns(...order())) })} target={null} />)
+  assert.equal(search(), null, "a full draft needs no picker")
+  assert.equal(document.querySelector("section.esp-lineup")?.hasAttribute("data-aside"), false)
+  assert.ok(slot(18), "the board still shows every turn")
+})
+
+test("a recorded turn pressed on the board of full line-ups opens the picker to change it", async () => {
+  const desk = deskOf({ content: started(turns(...order())) })
+  await render(<desk.kept.Host>{(current) => <LineupTool desk={current} target={null} />}</desk.kept.Host>)
+  await click(slot(5))
+  assert.match(document.querySelector(".esp-draft-ask")?.textContent ?? "", /Lượt 5/)
+  await press("Escape")
+  assert.equal(search(), null)
 })
 
 test("the board mirrors the team on the right and gives a ban the shared look", async () => {
@@ -213,6 +244,12 @@ test("without the catalog the picker waits, and says when it could not be read",
 
 /** An imported game: ten heroes and eight bans, no order. */
 const imported = () => recordedGame({ draft: undefined })
+/** Opens the imported game with its turns asked for. */
+async function importedTool(options: DeskOptions = {}) {
+  const kept = await tool({ content: imported(), ...options })
+  await click(button("Ghi 18 lượt"))
+  return kept
+}
 /** The turns that name everything of the imported game. */
 const order = () => {
   const names = (kind: "bans" | "participants", side: 0 | 1) =>
@@ -226,8 +263,19 @@ const order = () => {
   return DRAFT_ORDER.map(({ kind, side }) => left[`${kind}${side}`].shift()!)
 }
 
+test("an imported game shows its heroes as recorded until its turns are asked for", async () => {
+  await tool({ content: imported() })
+  assert.equal(search(), null)
+  assert.equal(document.querySelector("[data-turn]"), null, "nothing has an order yet")
+  assert.match(document.querySelector(".esp-draft-board")?.getAttribute("aria-label") ?? "", /Cấm chọn/)
+  await click(document.querySelector<HTMLElement>(".esp-draft-slot[data-recorded]"))
+  assert.ok(search(), "pressing a recorded hero asks for the turns too")
+  await click(button("Thôi ghi lượt"))
+  assert.equal(search(), null)
+})
+
 test("the first turn of an imported game wipes nothing", async () => {
-  const kept = await tool({ content: imported() })
+  const kept = await importedTool()
   await take("aoi")
   assert.equal(kept.changes.length, 0, "nothing is sent while recorded heroes have no turn")
   assert.deepEqual(heroes(kept.content()), [...HEROES.BLUE, ...HEROES.RED])
@@ -235,7 +283,7 @@ test("the first turn of an imported game wipes nothing", async () => {
 })
 
 test("the turns of an imported game are kept by the browser until they name everything, then saved at once", async () => {
-  const first = await tool({ content: imported() })
+  const first = await importedTool()
   const names = order()
   for (const name of names.slice(0, 9)) await take(name)
   await first.unmount()
@@ -251,7 +299,7 @@ test("the turns of an imported game are kept by the browser until they name ever
 })
 
 test("eighteen turns that leave a recorded hero out are saved only after a question that names it", async () => {
-  const kept = await tool({ content: imported() })
+  const kept = await importedTool()
   const names = order()
   for (const name of names.slice(0, 17)) await take(name)
   await take("biron")
@@ -265,7 +313,7 @@ test("eighteen turns that leave a recorded hero out are saved only after a quest
 })
 
 test("collected turns can be thrown away without touching the game", async () => {
-  const kept = await tool({ content: imported() })
+  const kept = await importedTool()
   await take("aoi")
   await click(button("Bỏ 1 lượt vừa nhập"))
   await answerConfirm("Bỏ 1 lượt")
@@ -274,6 +322,6 @@ test("collected turns can be thrown away without touching the game", async () =>
 })
 
 test("a recorded hero that has no turn yet is offered first", async () => {
-  await tool({ content: imported() })
+  await importedTool()
   assert.deepEqual(faces().slice(0, 4), ["Aoi", "Keera", "Yena", "Qi"])
 })

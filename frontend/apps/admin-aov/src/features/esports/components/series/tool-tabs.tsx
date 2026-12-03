@@ -3,13 +3,12 @@ import { PICTURE_DRAG_TYPE } from "../game/picture-drop"
 import type { ToolMark } from "../../model/tool-state"
 
 const TOOL_NAMES: Record<DeskTool, string> = {
-  draft: "Cấm chọn",
   lineup: "Đội hình",
   moments: "Diễn biến",
   game: "Ván đấu",
 }
 
-/** The four parts of a game, one on screen at a time. Without a game on the desk there is nothing to choose. */
+/** The three parts of a game, one on screen at a time. Without a game on the desk there is nothing to choose. */
 export function ToolTabs({
   open,
   marks,

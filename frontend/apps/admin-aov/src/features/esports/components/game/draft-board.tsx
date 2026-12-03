@@ -41,9 +41,10 @@ function slotLabel(slot: BoardSlot, team: string) {
 }
 
 /**
- * The bans and picks of both teams where a broadcast shows them: the team on the left reads from left to right, the
- * team on the right is mirrored, and a ban wears the look Stream gives it. Recording, a recorded turn is pressed to
- * change it and the next one is ringed; viewing, the faces open the cards of their heroes.
+ * The bans and picks of both teams where a broadcast shows them, under the names the line-ups give the teams: the team
+ * on the left reads from left to right, the team on the right is mirrored, and a ban wears the look Stream gives it. The
+ * sides are swapped between the bans. Recording, a recorded turn is pressed to change it and the next one is ringed;
+ * viewing, the faces open the cards of their heroes.
  */
 export function DraftBoard({
   game,
@@ -129,21 +130,20 @@ export function DraftBoard({
 
   return (
     <div className="esp-draft-board" aria-label="Cấm chọn" role="group">
-      <div className="esp-draft-head">
-        <span className="esp-draft-team" data-side="BLUE">
-          {game.sides.BLUE.team.shortName}
-        </span>
-        {onSwapSides ? (
-          <Button type="button" size="xs" variant="ghost" onClick={onSwapSides}>
-            <ArrowLeftRight aria-hidden /> Đổi bên
-          </Button>
-        ) : (
-          <span />
-        )}
-        <span className="esp-draft-team" data-side="RED">
-          {game.sides.RED.team.shortName}
-        </span>
-      </div>
+      {onSwapSides && (
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          className="esp-draft-swap"
+          aria-label="Đổi bên"
+          title="Đổi bên xanh và bên đỏ"
+          onClick={onSwapSides}
+        >
+          <ArrowLeftRight aria-hidden />
+          <span className="esp-draft-swap-word">Đổi bên</span>
+        </Button>
+      )}
       {SIDES.map((side) => (
         <div key={side} className="esp-draft-side" data-side={side}>
           {KINDS.map((kind) => (

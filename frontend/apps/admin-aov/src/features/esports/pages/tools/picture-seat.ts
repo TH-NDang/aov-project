@@ -34,7 +34,7 @@ function dropHero(desk: GameDesk, key: SeatKey, hero: Selection, who: string): P
   // Without turns the heroes of the lanes are all the team is known to have picked.
   const picks = drafted.length ? drafted : own.participants.map((value) => value.hero)
   if (!picks.some((pick) => sameHero(pick, hero))) {
-    desk.say(`${hero.name} chưa có trong lượt chọn của ${team}. Thả vào Cấm chọn trước.`)
+    desk.say(`${hero.name} chưa có trong lượt chọn của ${team}. Thả vào một lượt chọn trước.`)
     return false
   }
   return desk.record({

@@ -8,6 +8,7 @@ import {
   previousGame,
   revertCarry,
 } from "../src/features/esports/model/carry-over"
+import { DRAFT_ORDER } from "../src/features/esports/model/draft"
 import { swapSides } from "../src/features/esports/model/line-up"
 import { gameTabs, openNumbers } from "../src/features/esports/model/game-tabs"
 import { buildGameView } from "../src/features/esports/model/game-view"
@@ -465,10 +466,10 @@ const drafting = onVideo(game(1), { draft: { startSecond: 600, lockedSecond: 800
 const live = onVideo(drafting, placed)
 const toolAt = (second: number, gameId = "g1") => toolOfPlace(placeAt(layoutChapters([live], VIDEO), second), gameId)
 
-test("the part on the desk follows the phase the video shows", () => {
+test("the part on the desk follows the phase the video shows: the line-ups hold the draft and the wait after it", () => {
   assert.deepEqual(
     [650, 900, 1100].map((second) => toolAt(second)),
-    ["draft", "lineup", "moments"],
+    ["lineup", "lineup", "moments"],
   )
 })
 
@@ -481,13 +482,14 @@ test("outside the game on the desk the part that is open stays", () => {
 test("a part the editor chose stays until another game comes on the desk", () => {
   const chosen = { gameId: "g1", tool: "game" as const, chosen: true }
   assert.equal(followTool(chosen, "g1", "moments"), chosen)
-  assert.deepEqual(followTool(chosen, "g2", "draft"), { gameId: "g2", tool: "draft", chosen: false })
+  assert.deepEqual(followTool(chosen, "g2", "lineup"), { gameId: "g2", tool: "lineup", chosen: false })
 })
 
-test("without a video a game opens with the part it is recorded up to", () => {
-  const opening = (entry: DocumentView<GameContent>) => openingTool(entry.content, layoutChapters([entry], null)[0]!)
-  assert.equal(opening(game(1)), "draft")
+test("a game opens with its line-ups, and with its moments once it is under way", () => {
+  const opening = (entry: DocumentView<GameContent>) => openingTool(layoutChapters([entry], VIDEO)[0]!)
+  assert.equal(opening(game(1)), "lineup")
   assert.equal(opening(completeGame(1, "a")), "lineup")
+  assert.equal(opening(onVideo(completeGame(1, "a"), placed)), "moments")
 })
 
 const marks = (entry: DocumentView<GameContent>, recording = true) => {
@@ -500,6 +502,15 @@ test("the parts of a game say what lacks only once it should be there, and only 
   assert.equal(marks(withoutSpell).lineup.lacks, "thiếu phụ trợ")
   assert.equal(marks(withoutSpell, false).lineup.lacks, null)
   assert.equal(marks(onVideo(game(1))).lineup.lacks, null, "before the draft nothing is late")
+})
+
+test("the line-ups count the turns of a draft that is under way, and no more once it is full", () => {
+  const turns = DRAFT_ORDER.map((turn, index) => ({ ...turn, order: index + 1, hero: { id: null, name: `${index}` } }))
+  const drafted = (count: number) =>
+    onVideo(game(1), { draft: { startSecond: 600, lockedSecond: null, turns: turns.slice(0, count) } })
+  assert.equal(marks(drafted(0)).lineup.count, "0/18")
+  assert.equal(marks(drafted(17)).lineup.count, "17/18")
+  assert.equal(marks(drafted(18)).lineup.count, null)
 })
 
 test("a game that has ended without a winner says that it lacks one", () => {

@@ -42,7 +42,7 @@ export function useDeskTools({
   /** A step of a game is opened while the match is only watched. */
   onRecord: () => void
 }) {
-  const { chapters, entry, focused, playhead } = recording
+  const { chapters, focused, playhead } = recording
   const gameId = focused?.gameId ?? null
   /** The form of the game on the desk, kept while a panel stands over it. */
   const momentForm = editable && gameId ? (forms[gameId] ?? null) : null
@@ -50,7 +50,7 @@ export function useDeskTools({
   const wanted = usePlayheadValue(playhead, (second) => toolOfPlace(placeAt(chapters, second), gameId))
   const [toolState, setToolState] = useState<ToolState>(() => ({
     gameId,
-    tool: openInfo ? "game" : (wanted ?? (entry && focused ? openingTool(entry.content, focused) : "draft")),
+    tool: openInfo ? "game" : (wanted ?? (focused ? openingTool(focused) : "lineup")),
     chosen: openInfo,
   }))
   const [target, setTarget] = useState<ToolTarget | null>(null)
@@ -174,7 +174,7 @@ export function useDeskTools({
     onTouch: () => setToolState((state) => (state.chosen ? state : { ...state, chosen: true })),
     /** The game has moved on by a step of the foot, so the tool follows what the video shows again. */
     onPhase: () => setToolState((state) => ({ ...state, chosen: false })),
-    /** A game was made: the desk starts at its draft, and the tool follows the video from there. */
-    onMadeGame: () => setToolState((state) => ({ ...state, tool: "draft", chosen: false })),
+    /** A game was made: the desk starts at its draft in the line-ups, and the tool follows the video from there. */
+    onMadeGame: () => setToolState((state) => ({ ...state, tool: "lineup", chosen: false })),
   }
 }
