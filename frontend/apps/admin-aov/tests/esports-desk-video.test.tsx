@@ -108,7 +108,7 @@ test("a video changed for one game is taken back with Hoàn tác", async () => {
   await waitFor(() => /^Đã đổi video của ván 1/.test(said()), "The foot did not tell the change")
   assert.equal(games[0]!.content.sourceUrl, OWN)
 
-  await click(button("Hoàn tác", document.querySelector(".esp-foot")!))
+  await click(button("Hoàn tác", document.querySelector(".esp-head")!))
   await waitFor(() => games[0]!.content.sourceUrl === before, "The link was not taken back")
 })
 

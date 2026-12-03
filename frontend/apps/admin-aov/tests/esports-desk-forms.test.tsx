@@ -154,7 +154,7 @@ test("a game made at the playhead is told in the foot and taken back there", asy
   await click(button("Cấm chọn ván 3"))
   await waitFor(() => /^Đã tạo ván 3, cấm chọn từ ▸50:00/.test(said()), "The foot did not tell the new game")
 
-  await click(button("Hoàn tác", document.querySelector(".esp-foot")!))
+  await click(button("Hoàn tác", document.querySelector(".esp-head")!))
   await waitFor(() => /^Đã hoàn tác: ván 3 bắt đầu cấm chọn lúc ▸50:00/.test(said()))
   assert.equal(saves.at(-1)?.draft?.startSecond, null)
 })
