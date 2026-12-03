@@ -4,6 +4,7 @@ import type { NavArea } from "@/app/nav"
 import { BackgroundTaskStatus } from "../background-task-status"
 import { useAdminNav } from "./admin-nav"
 import { AreaPages } from "./area-pages"
+import type { RailPeek } from "./use-rail-peek"
 import "./admin-nav.css"
 
 /** One area: its name over a faint crest of its mark, then its pages. */
@@ -37,14 +38,19 @@ export function AreaPanel({
   )
 }
 
-/** The pages of the area picked on the rail, standing beside it until put away with Ctrl B. */
-export function NavPanel() {
+/**
+ * The pages of the area pointed at or picked on the rail, standing beside it until put away with Ctrl B. It returns to
+ * the picked area a moment after the pointer and focus leave the rail and the panel.
+ */
+export function NavPanel({ peek }: { peek: RailPeek }) {
   const { areas, shown, togglePanel } = useAdminNav()
   const area = areas.find((entry) => entry.key === shown) ?? areas[0]
   if (!area) return null
   return (
-    <aside className="adm-panel">
-      <AreaPanel area={area} onCollapse={togglePanel} />
+    <aside className="adm-panel" {...peek.list}>
+      <div key={area.key} className="adm-swap">
+        <AreaPanel area={area} onCollapse={togglePanel} />
+      </div>
       <BackgroundTaskStatus />
     </aside>
   )

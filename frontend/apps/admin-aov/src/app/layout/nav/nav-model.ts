@@ -62,3 +62,38 @@ export function followScroll(state: BarScroll, top: number): BarScroll {
   const hidden = travel >= BAR_HIDE_AFTER ? true : travel <= -BAR_SHOW_AFTER ? false : state.hidden
   return { hidden, last: top, travel }
 }
+
+/** How long the pointer rests on an area before its pages open, so a pointer only passing over the rail opens nothing. */
+export const PEEK_OPEN_DELAY = 90
+/** How long the pages stay after the pointer leaves the area and the list, enough to cross the gap between them. */
+export const PEEK_CLOSE_DELAY = 250
+/** How long another area waits while the pointer crosses it on its way into the open list. */
+export const PEEK_AIM_DELAY = 280
+/** How far above and below the list a hand that is not quite straight still counts as heading into it. */
+export const PEEK_AIM_SLACK = 24
+
+export interface Point {
+  x: number
+  y: number
+}
+
+/** The near edge of the open list, which stands to the right of the rail. */
+export interface ListEdge {
+  left: number
+  top: number
+  bottom: number
+}
+
+const side = (point: Point, a: Point, b: Point) => (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x)
+
+/**
+ * Whether a pointer that moved from `from` to `to` is on its way into the open list: `to` lies in the triangle between
+ * `from` and the list's near edge. Crossing another area on that way must not swap the list under the pointer.
+ */
+export function headsInto(from: Point, to: Point, list: ListEdge, slack = PEEK_AIM_SLACK): boolean {
+  if (to.x <= from.x || from.x >= list.left) return false
+  const top = { x: list.left, y: list.top - slack }
+  const bottom = { x: list.left, y: list.bottom + slack }
+  const signs = [side(to, from, top), side(to, top, bottom), side(to, bottom, from)]
+  return signs.every((value) => value >= 0) || signs.every((value) => value <= 0)
+}

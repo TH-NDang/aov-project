@@ -243,6 +243,25 @@
   .adm-flyout .adm-area-head {
     min-height: 52px;
   }
+  /* One area's pages; when the pointer moves to another area they slide in over the ones before. */
+  .adm-swap {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    animation: adm-swap-in 140ms ease-out;
+  }
+  @keyframes adm-swap-in {
+    from {
+      opacity: 0.35;
+      translate: -6px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .adm-swap {
+      animation: none;
+    }
+  }
   /* The area's own mark, large and faint behind its name. */
   .adm-area-crest {
     position: absolute;

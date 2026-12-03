@@ -87,11 +87,18 @@ Trang Admin dùng một bố cục, co giãn bằng container query theo độ r
 - **Năm khu vực:** Tổng quan, Wiki, Quản lý game, Giải đấu, Hệ thống (`NAV_AREAS` trong `src/app/nav.ts`). Mỗi trang
   thuộc đúng một khu vực. Trang người đọc không có quyền mở thì ẩn, khu vực không còn trang nào cũng ẩn. Số bài cập
   nhật mới hiện cạnh trang và cộng lên dấu của khu vực.
-- **Từ 1200px:** thanh biểu tượng 76px ở mép trái, cạnh đó là danh sách trang 232px của khu vực đang chọn. Bấm khu vực
-  trên thanh để xem trang của nó; khu vực của trang đang đọc luôn giữ khung vàng. Ctrl B hoặc nút thu gọn cất danh
-  sách, lựa chọn nhớ trong cookie `sidebar_state`.
-- **900–1199px, hoặc khi đã cất danh sách:** chỉ còn thanh biểu tượng. Bấm khu vực mở danh sách trang nổi bên cạnh, mở
-  một trang thì danh sách đóng.
+- **Từ 1200px:** thanh biểu tượng 76px ở mép trái, cạnh đó là danh sách trang 232px của khu vực đang chọn. Rê chuột lên
+  khu vực là danh sách hiện trang của nó ngay, không cần bấm; chuột rời cả thanh lẫn danh sách thì sau 250ms danh sách
+  về khu vực đang chọn. Bấm khu vực để giữ nó. Khu vực của trang đang đọc luôn giữ khung vàng. Ctrl B hoặc nút thu gọn
+  cất danh sách, lựa chọn nhớ trong cookie `sidebar_state`.
+- **900–1199px, hoặc khi đã cất danh sách:** chỉ còn thanh biểu tượng. Rê chuột lên khu vực là danh sách trang nổi
+  hiện ngay bên cạnh; rê sang khu vực khác thì cùng danh sách đó dời theo và đổi trang, rời đi thì đóng sau 250ms. Bấm
+  giữ danh sách mở tới khi bấm ra ngoài, mở một trang thì danh sách đóng. Màn cảm ứng không có rê chuột: chạm để mở,
+  chạm lần nữa để đóng.
+- **Rê chuột chéo vào danh sách:** chuột đang đi về phía danh sách thì khu vực nó lướt qua chờ 280ms rồi mới mở, nên
+  danh sách không bị đổi dưới tay. Lần mở đầu chờ 90ms để chuột chỉ lướt qua thanh không mở gì (`nav-model.ts`).
+- **Bàn phím:** Tab hoặc mũi tên lên, xuống đi qua các khu vực và mở trang của khu vực đó; mũi tên phải vào danh
+  sách, mũi tên trái hoặc Esc quay về khu vực.
 - **Dưới 900px:** năm khu vực nằm ở thanh đáy, trong tầm ngón cái. Chạm khu vực mở tấm trượt các ô trang; kéo xuống
   hoặc chạm ra ngoài để đóng, không có nút X. Tài khoản, giao diện, Cài đặt và Đăng xuất nằm trong tấm Hệ thống.
   Thanh trượt xuống khi người đọc cuộn trang xuống, hiện lại khi kéo lên một chút (32px), khi về gần đầu trang, khi
