@@ -31,6 +31,7 @@ import { FightMap } from "./fight-map"
 import { ObjectiveIcon } from "./objective-icon"
 import { PlaceIcon } from "./place-icon"
 import { ShortField, type ShortSource } from "./short-field"
+import { showHead } from "./show-head"
 import "./fights.css"
 
 type Draft = {
@@ -336,9 +337,13 @@ export function FightForm({
     })
   }
 
-  // The form itself takes the focus, so the keys of the video keep working while it is open.
+  // The form itself takes the focus, so the keys of the video keep working while it is open. It scrolls with the list,
+  // so one opened from a card further down is brought up until its head is in sight.
   useEffect(() => {
-    if (!form.current?.contains(document.activeElement)) form.current?.focus({ preventScroll: true })
+    const node = form.current
+    if (!node) return
+    if (!node.contains(document.activeElement)) node.focus({ preventScroll: true })
+    showHead(node)
   }, [])
   const onPageKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === "Enter" && !event.defaultPrevented && event.target === document.body) save()
@@ -396,6 +401,7 @@ export function FightForm({
       ref={form}
       tabIndex={-1}
       className="esp-form esp-fight-form"
+      data-long=""
       aria-label={editing ? `Sửa giao tranh ${number}` : `Ghi giao tranh ${number}`}
       onSubmit={(event) => {
         event.preventDefault()
