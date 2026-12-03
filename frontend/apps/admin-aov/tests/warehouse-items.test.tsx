@@ -3,7 +3,7 @@ import { test } from "node:test"
 import * as React from "react"
 import { act } from "react"
 import type { WarehouseEntry } from "../src/features/warehouse/model/warehouse-types"
-import type { ItemContent } from "@aov/ui/lib/warehouse-content"
+import type { ItemContent, WarehouseMetadata } from "@aov/ui/lib/warehouse-content"
 import { withWarehouseUi, fixtureRevision } from "./fixtures/warehouse-ui"
 import { flush, installGlobals } from "./fixtures/dom"
 
@@ -281,6 +281,88 @@ test("item cards separate recipe selection from opening details and hide ports o
     })
     assert.equal(selected, null, "The tab scroll container padding clears selection")
     assert.equal(port.getAttribute("aria-pressed"), "false")
+  })
+})
+
+test("item list groups rows by tier, highest first, across every group until one is picked", async () => {
+  await withWarehouseUi(async ({ document, render }) => {
+    const { ItemTierList } = await import("../src/features/warehouse/components/items/item-shop-graph")
+    const item = (id: string, tier: number, price: number, categoryCode: string): WarehouseEntry<ItemContent> => ({
+      id,
+      code: id,
+      revision: fixtureRevision(id),
+      content: {
+        iconAssetId: null,
+        notes: null,
+        translations: [{ locale: "vi-VN", name: id, summary: `${id} summary`, description: null }],
+        tier,
+        price,
+        categoryCode,
+        shopPositions: [{ categoryCode, row: 0, column: tier - 1, variant: null }],
+        recipeStatus: "NONE",
+        components: [],
+        stats: [],
+      },
+    })
+    const items = [
+      item("sword", 1, 250, "attack"),
+      item("blade", 3, 2000, "attack"),
+      item("staff", 3, 2100, "magic"),
+      item("dagger", 2, 900, "attack"),
+    ]
+    const categories: WarehouseMetadata[] = ["attack", "magic"].map((code, displayOrder) => ({
+      code,
+      displayOrder,
+      iconAssetId: null,
+      backgroundAssetId: null,
+      color: null,
+      translations: [{ locale: "vi-VN", name: code === "attack" ? "Công" : "Phép" }],
+    }))
+    let picked = ""
+    let opened = ""
+    const list = (category: string, matches: Set<string> | null = null) => (
+      <ItemTierList
+        items={items}
+        categories={categories}
+        locale="vi-VN"
+        category={category}
+        onCategory={(code) => {
+          picked = code
+        }}
+        matches={matches}
+        selectedId="blade"
+        onSelect={(id) => {
+          opened = id
+        }}
+      />
+    )
+    const headings = () => [...document.querySelectorAll("section[aria-label] h2")].map((h) => h.textContent)
+    const rows = () => [...document.querySelectorAll("[data-item-row]")].map((row) => row.getAttribute("data-item-row"))
+    await render(list(""))
+    assert.deepEqual(headings(), ["Cấp III2", "Cấp II1", "Cấp I1"])
+    assert.deepEqual(rows(), ["staff", "blade", "dagger", "sword"], "The dearer item of a tier comes first")
+    const tabs = [...document.querySelectorAll('[aria-label="Nhóm trang bị"] button')]
+    assert.deepEqual(
+      tabs.map((tab) => [tab.textContent, tab.getAttribute("aria-pressed")]),
+      [
+        ["Tất cả4", "true"],
+        ["Công3", "false"],
+        ["Phép1", "false"],
+      ],
+    )
+    await act(async () => (tabs[2] as HTMLButtonElement).click())
+    assert.equal(picked, "magic")
+    const blade = document.querySelector<HTMLButtonElement>('[data-item-row="blade"]')!
+    assert.equal(blade.getAttribute("aria-current"), "true")
+    assert.match(blade.textContent ?? "", /^bladeblade summary.*2000 vàng$/)
+    await act(async () => document.querySelector<HTMLButtonElement>('[data-item-row="dagger"]')!.click())
+    assert.equal(opened, "dagger")
+
+    await render(list("attack"))
+    assert.deepEqual(rows(), ["blade", "dagger", "sword"])
+    await render(list("", new Set(["sword", "staff"])))
+    assert.deepEqual(rows(), ["staff", "sword"], "A search leaves only the rows it matches")
+    assert.deepEqual(headings(), ["Cấp III1", "Cấp I1"])
   })
 })
 

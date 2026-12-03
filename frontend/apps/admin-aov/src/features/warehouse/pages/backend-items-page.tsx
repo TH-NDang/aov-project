@@ -41,7 +41,10 @@ import { type WarehouseEntry, type WarehouseMetadata } from "../model/warehouse-
 import { warehouseName, warehouseText, type ItemContent } from "@aov/ui/lib/warehouse-content"
 import { EnchantmentBranchEditor } from "../components/secondary/enchantment-branch-editor"
 import { recipeConnectionError } from "@aov/ui/lib/item-graph"
-import { ItemShopGraph, ItemShopHelp } from "../components/items/item-shop-graph"
+import { ItemShopGraph, ItemShopHelp, ItemTierList } from "../components/items/item-shop-graph"
+import { ItemViewSwitch } from "../components/items/item-view-switch"
+import { itemMatchesCategory, NARROW_ITEM_LAYOUT, preferredItemLayout } from "@aov/ui/lib/item-layout"
+import { useMediaQuery } from "@/hooks/use-media-query"
 import { ItemEditor } from "../components/items/item-editor"
 import type { EditTarget, WarehouseSection } from "../components/sheet/warehouse-edit-section"
 import type { NewDraft } from "../components/sheet/warehouse-sheet"
@@ -97,6 +100,9 @@ export function BackendItemsPage() {
   const [group, setGroup] = useSearchParam("group")
   const [selectedId, setSelectedId] = useSearchParam("item")
   const [statParam, setStatParam] = useSearchParam("stats")
+  const [layoutParam, setLayoutParam] = useSearchParam("layout")
+  // As on the Wiki: the shop board where its three columns fit, a list by tier on a phone; the address can ask for either.
+  const layout = preferredItemLayout(layoutParam || null, useMediaQuery(NARROW_ITEM_LAYOUT))
   const [focusId, setFocusId] = useState<string | null>(selectedId || null)
   const [edits, setEdits] = useState<Map<string, PendingItem>>(() => new Map())
   const [undo, setUndo] = useState<Map<string, PendingItem>[]>([])
@@ -154,24 +160,31 @@ export function BackendItemsPage() {
     )
   }, [rows, searchMatches, statsById, activeStats])
   const categories = groups.data ?? []
-  const category = categories.some((c) => c.code === group) ? group : (categories[0]?.code ?? "")
+  const chosenGroup = categories.some((c) => c.code === group) ? group : ""
+  // The board always shows one group; the list shows every group until one is picked.
+  const category = chosenGroup || (categories[0]?.code ?? "")
   const statCounts = useMemo(
     () =>
       itemStatFilterCounts(
         rows
-          .filter((item) => item.content.shopPositions.some((position) => position.categoryCode === category))
+          .filter((item) =>
+            layout === "list"
+              ? !chosenGroup || itemMatchesCategory(item, chosenGroup)
+              : item.content.shopPositions.some((position) => position.categoryCode === category),
+          )
           .filter((item) => !searchMatches || searchMatches.has(item.id))
           .map((item) => statsById.get(item.id) ?? []),
         activeStats,
       ),
-    [rows, category, searchMatches, statsById, activeStats],
+    [rows, layout, chosenGroup, category, searchMatches, statsById, activeStats],
   )
   // Scrolls to a searched item once its group is on screen.
   useEffect(() => {
     if (!jump || (jump.group && jump.group !== category)) return
     setJump(null)
+    const id = CSS.escape(jump.id)
     document
-      .querySelector(`[data-item-node="${CSS.escape(jump.id)}"]`)
+      .querySelector(`[data-item-node="${id}"], [data-item-row="${id}"]`)
       ?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" })
   }, [jump, category])
   const selectedBase =
@@ -214,6 +227,12 @@ export function BackendItemsPage() {
     setSelectedId(id)
   }
   function jumpTo(item: Entry) {
+    // The list keeps the group being read and opens the item; the board moves to the item's group and marks it.
+    if (layout === "list") {
+      select(item.id)
+      setJump({ id: item.id, group: null })
+      return
+    }
     const position = item.content.shopPositions[0]
     if (!position) {
       select(item.id)
@@ -434,6 +453,12 @@ export function BackendItemsPage() {
     setFocusId(null)
     context.setRuleset(id)
   }
+  const toolbar = (
+    <>
+      <ItemStatFilterMenu value={activeStats} counts={statCounts} onChange={(value) => setStatParam(value.join(","))} />
+      <ItemViewSwitch layout={layout} onChange={setLayoutParam} />
+    </>
+  )
   return (
     <Page className="min-h-0 min-w-0 gap-4" data-item-selection-surface>
       <PageHeader
@@ -514,33 +539,41 @@ export function BackendItemsPage() {
       ) : (
         <>
           <ItemChosenStats value={activeStats} onChange={(value) => setStatParam(value.join(","))} />
-          {/* The board grows with the page: three columns share the width, between 232px and 360px each. */}
-          <div className="@container [--shop-column-width:clamp(232px,calc((100cqi-152px)/3),360px)]">
-            <ItemShopGraph
-              columnLabels={SHOP_COLUMNS}
-              toolbar={
-                <ItemStatFilterMenu
-                  value={activeStats}
-                  counts={statCounts}
-                  onChange={(value) => setStatParam(value.join(","))}
-                />
-              }
+          {layout === "list" ? (
+            <ItemTierList
               items={rows}
               categories={categories}
               locale={context.locale}
-              selectedId={focusId}
-              onFocus={setFocusId}
-              category={category}
+              category={chosenGroup}
               onCategory={setGroup}
-              onSelect={select}
-              editable={canWrite && !busy}
               matches={matches}
-              extraRows={extraRows}
-              onExtraRowsChange={setExtraRows}
-              onConnect={connect}
-              onMove={move}
+              selectedId={selectedId || null}
+              onSelect={select}
+              toolbar={toolbar}
             />
-          </div>
+          ) : (
+            // The board grows with the page: three columns share the width, between 232px and 360px each.
+            <div className="@container [--shop-column-width:clamp(232px,calc((100cqi-152px)/3),360px)]">
+              <ItemShopGraph
+                columnLabels={SHOP_COLUMNS}
+                toolbar={toolbar}
+                items={rows}
+                categories={categories}
+                locale={context.locale}
+                selectedId={focusId}
+                onFocus={setFocusId}
+                category={category}
+                onCategory={setGroup}
+                onSelect={select}
+                editable={canWrite && !busy}
+                matches={matches}
+                extraRows={extraRows}
+                onExtraRowsChange={setExtraRows}
+                onConnect={connect}
+                onMove={move}
+              />
+            </div>
+          )}
           {!rows.length && !displayedCatalog.isError && (
             <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
               Chưa có trang bị trong bộ quy tắc này.
