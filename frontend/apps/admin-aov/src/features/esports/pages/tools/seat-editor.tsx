@@ -4,6 +4,7 @@ import { LANE_LABELS } from "@/lib/lanes"
 import { ArcanaEditor } from "../../components/game/arcana-editor"
 import { EnchantmentEditor } from "../../components/game/enchantment-editor"
 import { NoteField } from "../../components/game/loadout-fields"
+import { usePictureDrop } from "../../components/game/picture-drop"
 import { BuildBoard, SeatStrip } from "../../components/game/seat-head"
 import { SpellPart } from "../../components/game/spell-picker"
 import { SuggestionStrip, SuggestionTile } from "../../components/game/suggestion-strip"
@@ -14,12 +15,14 @@ import { useBuildRoles, useBuildSuggestions } from "../../data/use-esports-data"
 import { itemIndex } from "../../model/build"
 import type { GameSeat } from "../../model/game-view"
 import type { LoadoutPart } from "../../model/loadout"
+import { takesKind } from "../../model/picture-drops"
 import { participantAt, seatsChange, seatWords, seenAt } from "../../model/seat-changes"
 import { suggested, suggestionSource, takenTimes, type PartSuggestions } from "../../model/suggestions"
 import { seatSide, type SeatKey } from "../../model/timeline"
 import { BuildEditor } from "../build-editor"
 import { LoadError } from "../esports-shell"
 import type { GameDesk } from "../game-desk"
+import { dropOnSeat } from "./picture-seat"
 import { Seen, type UpdateSeat } from "./seat-seen"
 
 export const CATALOG_WAIT = "Đang tải danh mục của ván…"
@@ -55,9 +58,11 @@ export function SeatEditor({
   const root = useRef<HTMLDivElement>(null)
   // What was pressed to open the editor is gone, so the keys of the desk and Esc go on from here.
   useEffect(() => root.current?.focus({ preventScroll: true }), [])
+  const zone = usePictureDrop()
 
   const seat = view.sides[seatSide(key)].seats.find((value) => value.key === key)
   const participant = participantAt(content, key)
+  const roles = useBuildRoles(participant?.hero?.id).data
   if (!seat || !participant) return null
   const who = seatName(desk, seat)
   const update: UpdateSeat = (change, text) => {
@@ -78,7 +83,21 @@ export function SeatEditor({
       }}
     >
       <div className="esp-seat-top">
-        <SeatStrip game={view} content={content} index={items} chosen={key} onChoose={onSeat} onBack={onBack} />
+        <SeatStrip
+          game={view}
+          content={content}
+          index={items}
+          chosen={key}
+          onChoose={onSeat}
+          onBack={onBack}
+          // Another player takes it as well, without leaving this one.
+          drop={(other) =>
+            zone(
+              () => true,
+              (thing) => dropOnSeat(desk, other, thing),
+            )
+          }
+        />
         <div className="esp-seat-who-row" data-side={seat.side}>
           <LaneIcon lane={seat.lane} size={16} className="shrink-0 text-[var(--side)]" />
           <b title={seat.playerName}>{who}</b>
@@ -92,6 +111,16 @@ export function SeatEditor({
           catalog={catalog}
           open={part}
           onOpen={onPart}
+          drop={(place) =>
+            zone(
+              (thing) => takesKind(place)(thing.kind),
+              async (thing) => {
+                const done = await dropOnSeat(desk, key, thing, roles?.items)
+                if (done) onPart(place)
+                return done
+              },
+            )
+          }
         />
       </div>
       <div className="esp-seat-part">

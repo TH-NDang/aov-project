@@ -1,0 +1,60 @@
+/* The picture taken from the video: the region being read stands out of a darkened picture, the things found are
+   framed, solid when sure. */
+@layer components {
+  .esp-picture-dialog {
+    max-height: calc(100svh - 2rem);
+    overflow-y: auto;
+  }
+  .esp-picture-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .esp-picture-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+  .esp-picture-frame {
+    position: relative;
+    justify-self: center;
+    overflow: hidden;
+    border-radius: var(--aov-radius-control);
+    background: var(--esp-ink);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+  .esp-picture-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .esp-picture-region {
+    position: absolute;
+    outline: 2px solid var(--esp-gold);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.5);
+    pointer-events: none;
+  }
+  .esp-picture-found {
+    position: absolute;
+    border: 1px dashed var(--esp-gold);
+    pointer-events: none;
+  }
+  .esp-picture-found[data-sure] {
+    border: 2px solid var(--esp-live);
+  }
+  .esp-picture-empty {
+    display: grid;
+    place-items: center;
+    gap: 8px;
+    min-height: 200px;
+    padding: 24px;
+    border: 2px dashed var(--border);
+    border-radius: var(--aov-radius-card);
+    color: var(--muted-foreground);
+  }
+}

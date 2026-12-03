@@ -1,4 +1,5 @@
 import { DESK_TOOLS, type DeskTool } from "../../model/desk"
+import { PICTURE_DRAG_TYPE } from "../game/picture-drop"
 import type { ToolMark } from "../../model/tool-state"
 
 const TOOL_NAMES: Record<DeskTool, string> = {
@@ -34,6 +35,10 @@ export function ToolTabs({
             title={mark?.lacks ? name : undefined}
             disabled={!marks}
             onClick={() => onOpen(tool)}
+            // A thing dragged from a picture opens the part it is carried to.
+            onDragEnter={(event) => {
+              if (marks && open !== tool && event.dataTransfer.types.includes(PICTURE_DRAG_TYPE)) onOpen(tool)
+            }}
           >
             {TOOL_NAMES[tool]}
             {mark?.count && <span className="esp-tab-count type-meta esp-num">{mark.count}</span>}

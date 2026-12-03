@@ -104,6 +104,8 @@ const MESSAGES: Record<string, string> = {
   HERO_RANKING_VERSION_CONFLICT: "Người khác vừa sửa mục này. Tải lại trang rồi thử lại.",
   HERO_RANKING_REVIEW_OPEN: "Còn giá trị chờ duyệt, nên chưa xác nhận được cả bản chụp.",
   HERO_RANKING_INVALID: "Dữ liệu thống kê chưa hợp lệ.",
+  TOURNAMENT_IMAGE_READER_UNAVAILABLE: "Dịch vụ đọc ảnh đang tắt hoặc bận. Thử lại sau ít phút.",
+  TOURNAMENT_IMAGE_UNREADABLE: "Không đọc được ảnh này. Dùng ảnh PNG, JPEG hoặc WebP dưới 8 MB.",
 }
 
 export function errorMessage(error: unknown): string {

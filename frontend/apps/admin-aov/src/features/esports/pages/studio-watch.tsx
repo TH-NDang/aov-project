@@ -153,7 +153,7 @@ export function StudioWatch({
     )
   return (
     <section ref={column} className="esp-watch" aria-label="Video" onPointerDownCapture={holdMark}>
-      <div className="esp-view">
+      <div ref={studio.view} className="esp-view">
         <div className={problem ? "hidden" : "min-h-0 min-w-0"}>
           <MatchPlayer
             ref={player}
@@ -193,6 +193,8 @@ export function StudioWatch({
         onToggle={recording.toggle}
         onSeek={seek}
         onStep={studio.step}
+        onCapture={editable ? studio.capture : null}
+        capturing={studio.picture.taking}
       />
       <MatchTimeline
         playhead={playhead}

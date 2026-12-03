@@ -36,6 +36,8 @@ type DeskKeys = {
   nudge?: (seconds: number) => void
   remove?: () => void
   undo?: () => void
+  /** Takes the frame of the video to read what it shows. */
+  capture?: () => void
 }
 
 const OBJECTIVE_KEYS: Record<string, [Side, ObjectiveKind]> = {
@@ -118,6 +120,8 @@ function actionOf(event: KeyboardEvent, keys: DeskKeys): (() => void) | undefine
       return keys.remove
     case "t":
       return keys.fight
+    case "i":
+      return keys.capture
   }
   const { objective, form } = keys
   const pad = OBJECTIVE_KEYS[key]
@@ -243,6 +247,7 @@ export function useStudioKeys(studio: Studio) {
         ? (seconds) => onSelected((desk, event) => moveMoment(desk, event, event.at + seconds))
         : undefined,
       remove: selected ? () => onSelected(deleteMoment) : undefined,
+      capture: studio.capture ?? undefined,
     },
   })
 }

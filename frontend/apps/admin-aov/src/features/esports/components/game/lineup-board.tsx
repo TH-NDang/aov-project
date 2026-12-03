@@ -21,6 +21,7 @@ import { LaneIcon, TeamLogo } from "../primitives"
 import { DockMenuContent } from "./dock-menu"
 import { earlierUse } from "./draft-board"
 import { LineupSeat } from "./lineup-seat"
+import type { DropZone } from "./picture-drop"
 import "./lineup.css"
 
 /** Items bought this many seconds before the playhead are outlined. */
@@ -37,6 +38,8 @@ export type LineupActions = {
   onPlayer?: (seat: SeatKey, playerId: string | null) => void
   onPart?: (seat: SeatKey, part: LoadoutPart) => void
   teamActions?: (side: Side) => TeamAction[]
+  /** How a seat takes what is carried from a picture. */
+  drop?: (seat: SeatKey) => DropZone
 }
 
 /**
@@ -57,6 +60,7 @@ export function LineupBoard({
   onPlayer,
   onPart,
   teamActions,
+  drop,
 }: LineupActions & {
   game: GameView
   events: TimelineEvent[]
@@ -118,6 +122,7 @@ export function LineupBoard({
         onSwap={onSwap && ((hero) => onSwap(entry.key, hero))}
         onPlayer={onPlayer && ((playerId) => onPlayer(entry.key, playerId))}
         onPart={onPart && ((part) => onPart(entry.key, part))}
+        drop={drop?.(entry.key)}
       />
     )
   }

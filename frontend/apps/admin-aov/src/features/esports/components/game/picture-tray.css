@@ -1,0 +1,120 @@
+/* The things read in a picture, under the tabs of the dock: a line that says what was found, the kinds, and the
+   things of one kind in the rows of the picture, a few rows high so the tool under it keeps its room. */
+@layer components {
+  .esp-tray {
+    display: grid;
+    gap: 6px;
+    background: var(--esp-gold-soft);
+  }
+  .esp-tray-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .esp-tray-picture {
+    flex: none;
+    width: 56px;
+    height: 32px;
+    overflow: hidden;
+    border-radius: var(--aov-radius-control);
+    background: var(--esp-ink);
+  }
+  .esp-tray-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .esp-tray-words {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .esp-tray-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .esp-tray-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding-inline: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--aov-radius-pill);
+    background: var(--card);
+  }
+  .esp-tray-kind[aria-pressed="true"] {
+    border-color: var(--foreground);
+    color: var(--foreground);
+  }
+  .esp-tray-hint {
+    margin-inline-start: auto;
+  }
+  .esp-tray-rows {
+    display: grid;
+    gap: 4px;
+    max-height: 124px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .esp-tray-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .esp-tray-thing {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px dashed var(--muted-foreground);
+    border-radius: var(--aov-radius-control);
+    background: var(--card);
+    cursor: grab;
+    touch-action: manipulation;
+  }
+  .esp-tray-thing[data-sure] {
+    border-style: solid;
+    border-color: var(--border);
+  }
+  .esp-tray-thing[aria-pressed="true"] {
+    border: 2px solid var(--esp-gold);
+  }
+  .esp-tray-thing[data-used] {
+    opacity: 0.45;
+  }
+  .esp-tray-count {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    padding-inline: 2px;
+    border-radius: var(--aov-radius-control);
+    background: var(--card);
+    font-size: 12px;
+    line-height: 14px;
+  }
+  .esp-tray-used {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    color: var(--esp-live);
+  }
+  @media (max-width: 899.98px) {
+    .esp-tray-hint {
+      display: none;
+    }
+    .esp-tray-thing {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}
