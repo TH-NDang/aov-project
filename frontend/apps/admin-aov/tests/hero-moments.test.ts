@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  heroHistoryStops,
+  marketPatchDay,
   momentDateText,
   momentForm,
   momentPayload,
@@ -8,6 +10,7 @@ import {
   momentTitle,
   patchFirstDay,
   type HeroMoment,
+  type PublicHeroChange,
 } from "../src/features/publishing/model/story/hero-moments"
 
 const kaine: HeroMoment = {
@@ -95,4 +98,52 @@ test("a patch brings the first day it came out, else the day it is named after",
   assert.equal(patchFirstDay(releases, { id: "p1", patchCode: "S3" }), "2023-07-19")
   assert.equal(patchFirstDay([], { id: "p2", patchCode: "2024-05-02" }), "2024-05-02")
   assert.equal(patchFirstDay([], { id: "p3", patchCode: "S4" }), "")
+})
+
+test("the timeline shows what the Wiki shows: recorded releases and reworks, replaced by moments that tell them", () => {
+  const changes: PublicHeroChange[] = [
+    { id: "release", patchVariantId: "p1", introducesHero: true, summary: "Ra mắt" },
+    { id: "rework", patchVariantId: "p2", overallKind: "REWORK", summary: "Làm lại chiêu cuối" },
+    { id: "buff", patchVariantId: "p3", overallKind: "BUFF", summary: "Tăng sát thương" },
+    { id: "empty", patchVariantId: "p4", overallKind: "REWORK" },
+  ]
+  const days: Record<string, string> = { p1: "2023-07-19", p2: "2024-05-02", p3: "2024-06-01", p4: "2024-07-01" }
+  const day = (change: PublicHeroChange) => days[change.patchVariantId] ?? null
+  assert.deepEqual(
+    heroHistoryStops([], changes, day).map((stop) => [stop.key, stop.kind, stop.date]),
+    [
+      ["release", "RELEASE", "2023-07-19"],
+      ["rework", "REWORK", "2024-05-02"],
+    ],
+  )
+  const look: HeroMoment = { ...kaine, id: "look", kind: "NEW_LOOK", happenedOn: "2024-05-01", patchVariantId: "p2" }
+  assert.deepEqual(
+    heroHistoryStops([look, kaine], changes, day).map((stop) => [stop.key, stop.kind]),
+    [
+      ["m1", "REPLACED"],
+      ["look", "NEW_LOOK"],
+    ],
+  )
+})
+
+test("a recorded stop is dated by the patch's release in the market, else by the day the patch is named after", () => {
+  const overview = {
+    markets: [
+      { id: "vn", code: "VN" },
+      { id: "tw", code: "TW" },
+    ],
+    releases: [
+      { variantId: "p1", regionId: "tw", status: "SCHEDULED", effectiveOn: "2023-07-12", effectiveAt: null },
+      { variantId: "p1", regionId: "vn", status: "SCHEDULED", effectiveOn: "2023-07-19", effectiveAt: null },
+    ],
+    variants: [
+      { id: "p1", patchCode: "S3" },
+      { id: "p2", patchCode: "2024-05-02" },
+    ],
+  }
+  const day = marketPatchDay(overview, "VN")
+  assert.equal(day({ patchVariantId: "p1" }), "2023-07-19")
+  assert.equal(day({ patchVariantId: "p2" }), "2024-05-02")
+  assert.equal(day({ patchVariantId: "p9", patch: { id: "x", code: "2022-06-26" } }), "2022-06-26")
+  assert.equal(marketPatchDay(undefined, "VN")({ patchVariantId: "p1" }), null)
 })

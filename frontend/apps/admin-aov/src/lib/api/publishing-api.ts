@@ -155,6 +155,8 @@ export const publishingKeys = {
   galleryView: (heroId: string, locale: string, reload: string) => ["hero-gallery", heroId, locale, reload] as const,
   /** The hero's memorable moments (ADR-044), read and changed at once like the gallery. */
   moments: (heroId: string) => ["hero-moments", heroId] as const,
+  /** The hero's patch changes as the Wiki reads them, for the releases and reworks its History section adds. */
+  wikiChanges: (heroId: string, locale: string) => ["hero-wiki-changes", heroId, locale] as const,
   captureHeroCode: (heroId: string) => ["patch-capture-hero-code", heroId] as const,
   captures: (patchCode: string, heroCode: Maybe) => ["patch-captures", patchCode, heroCode] as const,
   shopCaptures: (heroCode: Maybe) => ["shop-captures", heroCode] as const,
@@ -216,13 +218,20 @@ export interface HeroShop {
 /** The hero in the latest confirmed ranked snapshot readers see (ADR-025, ADR-029); `null` parts were not found. */
 export type { HeroRankingReading }
 
-type AssetResponse = Omit<AssetDetail, "currentUrl"> & { versions: { id: string; url: string }[] }
+type AssetResponse = Omit<AssetDetail, "currentUrl" | "width" | "height"> & {
+  versions: { id: string; url: string; width?: number | null; height?: number | null }[]
+}
 
-const assetDetail = (detail: AssetResponse): AssetDetail => ({
-  ...detail,
-  provenance: detail.provenance ?? [],
-  currentUrl: detail.versions.find((version) => version.id === detail.currentVersionId)?.url ?? null,
-})
+const assetDetail = (detail: AssetResponse): AssetDetail => {
+  const current = detail.versions.find((version) => version.id === detail.currentVersionId)
+  return {
+    ...detail,
+    provenance: detail.provenance ?? [],
+    currentUrl: current?.url ?? null,
+    width: current?.width ?? null,
+    height: current?.height ?? null,
+  }
+}
 
 /** A link to the official notes of a patch, shared by every change recorded from them. */
 export interface PatchSource {

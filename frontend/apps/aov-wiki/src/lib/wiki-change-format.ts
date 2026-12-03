@@ -103,9 +103,4 @@ export function parseChangeSummary(summary: string | null | undefined) {
   return parsed
 }
 
-/** One label for a whole change set: its own kind, the kind all its changes share, or a general adjustment. */
-export function changeSetKind(row: { overallKind?: string | null; changes?: Pick<HeroChangeItem, "changeKind">[] }) {
-  if (row.overallKind) return row.overallKind
-  const kinds = new Set((row.changes ?? []).map((change) => change.changeKind).filter(Boolean))
-  return kinds.size === 1 ? [...kinds][0] : kinds.size ? "ADJUSTMENT" : null
-}
+export { changeSetKind } from "@aov/ui/lib/hero-history"

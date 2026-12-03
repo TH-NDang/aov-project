@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { HERO_HISTORY_TONES, heroHistoryFilled } from "@aov/ui/lib/hero-history"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@aov/ui/components/public-overlay"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
@@ -151,7 +152,13 @@ export function HeroHistory({ hero, version }: { hero: HeroDetail; version: Hero
           const [vi, en] = KIND_WORDS[moment.kind]
           const date = momentDate(moment, scope.locale)
           return (
-            <li key={moment.key} className="wiki-history-moment" data-kind={moment.kind.toLowerCase()}>
+            <li
+              key={moment.key}
+              className="wiki-history-moment"
+              data-kind={moment.kind.toLowerCase()}
+              data-filled={heroHistoryFilled(moment.kind) || undefined}
+              style={{ "--moment-tone": HERO_HISTORY_TONES[moment.kind] } as CSSProperties}
+            >
               {date && (
                 <time className="wiki-history-date" dateTime={moment.date ?? undefined}>
                   {date}

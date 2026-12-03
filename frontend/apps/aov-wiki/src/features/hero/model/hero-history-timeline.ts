@@ -1,9 +1,15 @@
+import {
+  HERO_HISTORY_KINDS,
+  heroHistoryImageShape,
+  mergeHeroHistory,
+  recordedHistoryKind,
+  type HeroHistoryKind,
+} from "@aov/ui/lib/hero-history"
 import type { WikiPatch } from "../../../context/wiki-context"
 import type { HeroHistoryEntry, HeroMedia } from "../../../lib/hero-api"
 import type { PatchChangeRow } from "../../../lib/updates-api"
-import { changeSetKind } from "../../../lib/wiki-change-format.ts"
 
-export type MomentKind = HeroHistoryEntry["kind"] | "REWORK"
+export type MomentKind = HeroHistoryKind
 
 /** One stop on the hero's timeline, from the recorded patch changes or from an editor. */
 export interface Moment {
@@ -16,18 +22,12 @@ export interface Moment {
   body?: string
   formerName?: string
   images: { label?: string | null; asset: HeroMedia }[]
+  patchVariantId?: string
   patch?: WikiPatch
   sourceUrl?: string
 }
 
-export const KIND_WORDS: Record<MomentKind, [string, string]> = {
-  RELEASE: ["Ra mắt", "Release"],
-  REWORK: ["Làm lại", "Rework"],
-  REPLACED: ["Thay tướng cũ", "Replaced"],
-  RENAMED: ["Đổi tên", "Renamed"],
-  NEW_LOOK: ["Ngoại hình mới", "New look"],
-  MOMENT: ["Dấu ấn", "Moment"],
-}
+export const KIND_WORDS = HERO_HISTORY_KINDS
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/u
 
@@ -41,28 +41,24 @@ function patchDay(patch: WikiPatch | undefined, row: PatchChangeRow) {
 
 /**
  * Releases and reworks come from the recorded patch changes; the editors' moments add the hero it replaced, a former
- * name, an old look and other moments. An editor's moment on the same patch as a recorded one tells it with more and
- * takes its place.
+ * name, an old look and other moments (the shared rule decides which recorded stop an editor's moment replaces).
  */
 export function heroTimeline(rows: PatchChangeRow[], entries: HeroHistoryEntry[], patches: WikiPatch[]) {
   const patchOf = (id: string | null | undefined) => (id ? patches.find((patch) => patch.id === id) : undefined)
-  const told = new Set(entries.flatMap((entry) => (entry.patchVariantId ? [entry.patchVariantId] : [])))
-  const hasRelease = entries.some((entry) => entry.kind === "RELEASE" || entry.kind === "REPLACED")
   const recorded: Moment[] = rows.flatMap((row) => {
-    const kind = changeSetKind(row)
-    const release = row.introducesHero || kind === "RELEASE"
-    if (!release && kind !== "REWORK") return []
-    if ((row.patchVariantId && told.has(row.patchVariantId)) || (release && hasRelease)) return []
+    const kind = recordedHistoryKind(row)
+    if (!kind) return []
     const patch = patchOf(row.patchVariantId)
     return [
       {
         key: row.id ?? row.changeSetId ?? `${row.patchVariantId}:${kind}`,
-        kind: release ? "RELEASE" : "REWORK",
+        kind,
         date: patchDay(patch, row),
         precision: "DAY",
         title: "",
         body: row.summary ?? undefined,
         images: [],
+        patchVariantId: row.patchVariantId,
         patch,
       } satisfies Moment,
     ]
@@ -76,16 +72,14 @@ export function heroTimeline(rows: PatchChangeRow[], entries: HeroHistoryEntry[]
     body: entry.body || undefined,
     formerName: entry.formerName,
     images: entry.images,
+    patchVariantId: entry.patchVariantId,
     patch: patchOf(entry.patchVariantId),
     sourceUrl: entry.sourceUrl,
   }))
-  // Oldest first, so the section reads as the hero's story; a moment without a day goes last.
-  return [...recorded, ...written].sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"))
+  return mergeHeroHistory(recorded, written)
 }
 
 /** Wide art keeps its shape in the strip; icons and heads stay square. */
 export function momentImageShape(media: HeroMedia) {
-  const width = media.currentVersion?.width ?? 1
-  const height = media.currentVersion?.height ?? 1
-  return width / height > 1.25 ? "wide" : height / width > 1.25 ? "tall" : "square"
+  return heroHistoryImageShape(media.currentVersion?.width, media.currentVersion?.height)
 }

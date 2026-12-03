@@ -199,4 +199,7 @@ export interface AssetProvenance {
 }
 export interface AssetDetail extends Asset {
   provenance: AssetProvenance[]
+  /** The current picture's size in pixels, when the asset was read with its versions. */
+  width?: number | null
+  height?: number | null
 }
