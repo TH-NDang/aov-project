@@ -51,6 +51,7 @@ export function MatchTimeline({
   foldable = false,
   fit = 0,
   editing,
+  openPause = null,
   onSeek,
   onSelect,
 }: {
@@ -72,6 +73,8 @@ export function MatchTimeline({
   /** Changes when the phase of the chosen game is asked for again. */
   fit?: number
   editing?: TimelineEditing
+  /** The video second the game on the desk stopped at by its key, while it has not run again. */
+  openPause?: number | null
   onSeek: (second: number) => void
   onSelect: (event: TimelineEvent) => void
 }) {
@@ -118,6 +121,7 @@ export function MatchTimeline({
         label={label}
         foldable={foldable}
         editing={editing}
+        openPause={openPause}
         view={view}
         retime={retime}
         secondAt={secondAt}

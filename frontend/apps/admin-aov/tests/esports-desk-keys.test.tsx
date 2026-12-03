@@ -48,6 +48,31 @@ test("T starts a teamfight at the second on screen, and again ends it only once 
   assert.equal(said(), "Giao tranh bắt đầu lúc ▸5:00: cho video chạy qua mốc đó rồi bấm kết thúc.")
 })
 
+test("P marks where the game stops on screen, and again where it runs, which writes the pause", async () => {
+  const { saves } = await open("?edit=1&t=300")
+  await click(button("Diễn biến", document.querySelector(".esp-tools")!))
+  assert.equal(await press("p"), true)
+  await waitFor(() => /Đang dừng ở 3:25/.test(document.querySelector(".esp-pause")?.textContent ?? ""))
+  await press("p")
+  assert.equal(said(), "Game dừng từ ▸5:00: cho video chạy tới lúc game chạy lại rồi bấm P.")
+  await press("l")
+  await press("p")
+  await waitFor(() => saves.length === 1)
+  assert.deepEqual(saves[0]!.timeline?.pauses, [
+    { atSeconds: 205, durationSeconds: 10 },
+    { atSeconds: 610, durationSeconds: 95 },
+  ])
+  await waitFor(() => /Đã ghi tạm dừng lúc 3:25, dừng 0:10/.test(said()))
+  assert.doesNotMatch(document.querySelector(".esp-pause")?.textContent ?? "", /đang dừng/)
+})
+
+test("the count of pauses beside the teamfight opens their list in the game tab", async () => {
+  await open("?edit=1&t=300")
+  await click(button("Diễn biến", document.querySelector(".esp-tools")!))
+  await click(button("1 lần tạm dừng, mở danh sách"))
+  await waitFor(() => button("Sửa đoạn tạm dừng lúc 10:10"))
+})
+
 test("from a box of the starting scoreboard T and Space still reach the desk, and digits stay in it", async () => {
   const { players } = await open("?edit=1&t=300")
   await click(button("Diễn biến", document.querySelector(".esp-tools")!))

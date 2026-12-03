@@ -8,6 +8,7 @@ import type { TimelineEvent, TimelineKind } from "../model/timeline"
 import type { GameDesk } from "./game-desk"
 import type { Studio } from "./match-studio"
 import { pressFight } from "./tools/fight-actions"
+import { pressPause } from "./tools/pause-actions"
 import { deleteMoment, moveMoment, recordObjective } from "./tools/moment-actions"
 import { newMomentRefusal } from "./tools/new-moment"
 
@@ -31,6 +32,8 @@ type DeskKeys = {
   objective?: (side: Side, objective: ObjectiveKind) => void
   /** Starts a teamfight, or ends the one going on. */
   fight?: () => void
+  /** Marks where the game stops, or where it runs again after the stop. */
+  pause?: () => void
   form?: (kind?: TimelineKind) => void
   /** Moves the selected moment a number of seconds. */
   nudge?: (seconds: number) => void
@@ -120,6 +123,8 @@ function actionOf(event: KeyboardEvent, keys: DeskKeys): (() => void) | undefine
       return keys.remove
     case "t":
       return keys.fight
+    case "p":
+      return keys.pause
     case "i":
       return keys.capture
   }
@@ -233,6 +238,11 @@ export function useStudioKeys(studio: Studio) {
       fight: records
         ? () => {
             if (studio.desk.current) pressFight(studio.desk.current)
+          }
+        : undefined,
+      pause: records
+        ? () => {
+            if (studio.desk.current) pressPause(studio.desk.current)
           }
         : undefined,
       form: records

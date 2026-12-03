@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react"
+import type { KeyboardEvent, ReactNode } from "react"
 import type { Side } from "@aov/community-contracts"
 import { Plus, Swords } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -112,6 +112,7 @@ export function FightBar({
   onPress,
   onBoard,
   onCancel,
+  children,
 }: {
   /** The number the next fight takes in the game. */
   number: number
@@ -131,6 +132,8 @@ export function FightBar({
   onPress: () => void
   onBoard: (board: [string, string]) => void
   onCancel: () => void
+  /** What else stands in the bar: the pause of the game. */
+  children?: ReactNode
 }) {
   const cap = keycaps && <kbd className="esp-pad-cap">{FIGHT_KEY}</kbd>
   if (started !== null)
@@ -150,6 +153,7 @@ export function FightBar({
         <Button type="button" size="sm" aria-keyshortcuts={FIGHT_KEY} onClick={onPress}>
           Kết thúc {cap}
         </Button>
+        {children}
         {board && <StartScore teams={teams} board={board} onBoard={onBoard} />}
         <Taken teams={teams} taken={taken} />
       </div>
@@ -169,6 +173,7 @@ export function FightBar({
         {cap}
         {clock !== null && <span className="esp-num type-meta ml-auto">lúc {formatClock(clock)}</span>}
       </button>
+      {children}
     </div>
   )
 }

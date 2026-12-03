@@ -204,7 +204,7 @@ test("the row says where the video is", async () => {
     assert.equal(await place(9000), "Ngoài ván")
     const paused = { ...second, sync: { ...second.sync, pauses: [{ atSeconds: 440, durationSeconds: 95 }] } }
     await render(node({ chapters: [paused] }))
-    assert.equal(await place(4200), "Ván 2 tạm dừng")
+    assert.equal(await place(4200), "Ván 2 tạm dừng ở 7:20")
     const unplaced = { ...second, synced: false, live: false, draft: null, from: 0, start: 0, end: 0 }
     await render(node({ chapters: [unplaced, third], focusedGameId: "g2" }))
     assert.equal(await place(100), "Ván 2 chưa đặt mốc")

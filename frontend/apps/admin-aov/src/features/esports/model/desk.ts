@@ -29,7 +29,7 @@ export type MomentForm = {
  * read when it began, or a stored one; `refused` is what it held when its save was refused.
  */
 export type FightForm = { from?: number; to?: number; board?: StartBoard; editing?: Fight; refused?: Fight }
-export type GameRow = "result" | "times" | "scope" | "video" | "public"
+export type GameRow = "result" | "times" | "pauses" | "scope" | "video" | "public"
 /** The part of a tool to bring forward. */
 export type ToolTarget = { seat?: SeatKey; part?: LoadoutPart; row?: GameRow }
 

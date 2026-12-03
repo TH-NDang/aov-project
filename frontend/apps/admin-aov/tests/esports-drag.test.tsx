@@ -172,6 +172,37 @@ test("the edges of a game and the loadout marks move only where the service acce
   })
 })
 
+test("the edges of a pause stay inside the game, clear of its other pauses and out of the next game", () => {
+  const pauses = [
+    { atSeconds: 100, durationSeconds: 30 },
+    { atSeconds: 300, durationSeconds: 60 },
+  ]
+  // 0:00 at 1300: the pauses take 1400–1430 and 1630–1690, and the game ends at 2290.
+  const paused: GameChapter = { ...drafted, end: 2290, sync: { ...drafted.sync, pauses } }
+  const edge = (kind: "pauseStart" | "pauseEnd", at: number): RetimeTarget => ({ kind, gameId: "g1", at })
+  assert.deepEqual(retimeRange(paused, edge("pauseStart", 100), 5000), { min: 1300, max: 1429 })
+  assert.deepEqual(retimeRange(paused, edge("pauseStart", 300), 5000), { min: 1431, max: 1689 }, "after the first")
+  assert.deepEqual(
+    retimeRange(paused, edge("pauseEnd", 300), 5000),
+    { min: 1631, max: 4400 },
+    "to the end of the video",
+  )
+  assert.deepEqual(
+    retimeRange(paused, edge("pauseStart", 300), 5000, { nextFrom: 2300 }),
+    { min: 1621, max: 1689 },
+    "a longer pause ends the game later, so it grows only as far as the next game allows",
+  )
+  assert.deepEqual(retimeRange(paused, edge("pauseEnd", 300), 5000, { nextFrom: 2300 }), { min: 1631, max: 1699 })
+  assert.deepEqual(
+    retimeRange(paused, edge("pauseEnd", 300), 5000, { nextFrom: 2200 }),
+    { min: 1631, max: 1690 },
+    "a game already inside the next one may only shorten its pauses",
+  )
+  assert.deepEqual(retimeRange({ ...paused, ended: false }, edge("pauseEnd", 300), 5000), { min: 1631, max: 5000 })
+  assert.equal(retimeRange(paused, edge("pauseEnd", 301), 5000), null, "no pause stands at 5:01")
+  assert.equal(retimeRange({ ...paused, live: false }, edge("pauseEnd", 300), 5000), null)
+})
+
 test("in a game without an end a moment may go to the next game, and there is no end to move", () => {
   const moment: TimelineEvent = { id: "n", kind: "NOTE", at: 60, title: "Steal" }
   const open: GameChapter = { ...drafted, ended: false, events: [moment] }
@@ -384,6 +415,70 @@ test("dragging an edge or a mark makes the video follow, and a cancelled drag pu
     assert.equal(seeks.at(-1), 249)
     await waitFor(() => moved.length === 6)
     assert.deepEqual(moved.at(-1), ["draftLock", 249])
+  })
+})
+
+test("the edges of a pause are dragged on the track, and its shade goes with them", async () => {
+  await inPage(async (document, render) => {
+    const { MatchTimeline } = await import("../src/features/esports/components/series/timeline/match-timeline")
+    const window = document.defaultView!
+    const moved: [string, number][] = []
+    const playhead = createPlayhead(380)
+    // 0:00 at ▸5:00 and a pause of 0:40 at 1:00, so the game stood still from ▸6:00 to ▸6:40.
+    const chapter: GameChapter = {
+      gameId: "g1",
+      number: 1,
+      videoId: "R5rCsGqDJIg",
+      from: 100,
+      start: 300,
+      end: 940,
+      duration: 600,
+      synced: true,
+      live: true,
+      ended: true,
+      draft: { start: 100, locked: 250, turns: [] },
+      sync: { url: "", startSecond: 300, pauses: [{ atSeconds: 60, durationSeconds: 40 }] },
+      winner: null,
+      events: [],
+    }
+    await render(
+      <MatchTimeline
+        duration={1200}
+        playhead={playhead}
+        chapters={[chapter]}
+        events={NO_EVENTS}
+        views={{ g1: view }}
+        focusedGameId="g1"
+        activeId={null}
+        lookups={lookups}
+        editing={{
+          gameId: "g1",
+          canCreate: true,
+          onCreate: () => {},
+          onRetime: (target, second) => moved.push([target.kind, second]),
+        }}
+        onSeek={() => {}}
+        onSelect={() => {}}
+      />,
+    )
+    const slider = document.querySelector<HTMLElement>('[role="slider"]')!
+    slider.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1200, height: 158 }) as DOMRect
+    const pointer = (type: string, clientX: number) =>
+      new window.MouseEvent(type, { bubbles: true, clientX, clientY: 0, button: 0 })
+    const end = document.querySelector<HTMLElement>('[data-edge="pauseEnd"]')!
+    assert.match(end.getAttribute("aria-label") ?? "", /Game chạy lại sau 0:40 dừng, ván 1, ▸6:40/)
+    const shade = () => document.querySelector<HTMLElement>(".esp-pause-zone")!
+    assert.equal(shade().textContent, "0:40")
+    await act(async () => end.dispatchEvent(pointer("pointerdown", 400)))
+    await act(async () => window.dispatchEvent(pointer("pointermove", 430)))
+    assert.equal(shade().textContent, "1:10", "the shade grows while the edge is dragged")
+    await act(async () => window.dispatchEvent(pointer("pointerup", 430)))
+    assert.deepEqual(moved, [["pauseEnd", 430]])
+    const start = document.querySelector<HTMLElement>('[data-edge="pauseStart"]')!
+    await act(async () => start.dispatchEvent(pointer("pointerdown", 360)))
+    await act(async () => window.dispatchEvent(pointer("pointermove", 200)))
+    await act(async () => window.dispatchEvent(pointer("pointerup", 200)))
+    assert.deepEqual(moved.at(-1), ["pauseStart", 300], "a pause begins once the game has")
   })
 })
 

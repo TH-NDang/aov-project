@@ -1,8 +1,10 @@
-import { Flag, Lock, ShieldBan, Square, type LucideIcon } from "lucide-react"
+import { CirclePause, CirclePlay, Flag, Lock, ShieldBan, Square, type LucideIcon } from "lucide-react"
+import { formatClock } from "@/lib/clock"
 import type { BroadcastChapter, RetimeTarget } from "../../../model/broadcast-timeline"
 import { atVideo } from "../../../model/game-times"
+import { pauseSpans } from "../../../model/pauses"
 import type { Playhead } from "../../../model/playhead"
-import { chapterAt, chapterVideo, knownEnd, type GameChapter } from "../../../model/series-vod"
+import { chapterAt, knownEnd, type GameChapter } from "../../../model/series-vod"
 import type { TimingIssue } from "../../../model/timing-issues"
 import { SPINE_HEIGHT } from "../../../model/track-layout"
 import { usePlayheadValue } from "../../game/use-playhead"
@@ -13,7 +15,10 @@ export type Pct = (second: number) => string
 
 const HANDLE_WIDTH = 20
 
-type EdgeKind = "draftStart" | "draftLock" | "gameStart" | "gameEnd"
+/** The edges of a game, which it has once; a pause has two edges of its own, and a game as many pauses as it took. */
+type GameEdge = "draftStart" | "draftLock" | "gameStart" | "gameEnd"
+type PauseEdge = "pauseStart" | "pauseEnd"
+type EdgeKind = GameEdge | PauseEdge
 export type Handle = {
   key: string
   /** Null for a place that belongs to no game, such as the start of the match. */
@@ -24,26 +29,53 @@ export type Handle = {
   name: string
 }
 
-const EDGES: Record<EdgeKind, { icon: LucideIcon; name: (game: number) => string }> = {
-  draftStart: { icon: ShieldBan, name: (game) => `Bắt đầu cấm chọn ván ${game}` },
-  draftLock: { icon: Lock, name: (game) => `Chốt đội hình ván ${game}` },
-  gameStart: { icon: Flag, name: (game) => `Vào trận ván ${game}` },
-  gameEnd: { icon: Square, name: (game) => `Kết thúc ván ${game}` },
+const ICONS: Record<EdgeKind, LucideIcon> = {
+  draftStart: ShieldBan,
+  draftLock: Lock,
+  gameStart: Flag,
+  gameEnd: Square,
+  pauseStart: CirclePause,
+  pauseEnd: CirclePlay,
+}
+const GAME_EDGE_NAMES: Record<GameEdge, (game: number) => string> = {
+  draftStart: (game) => `Bắt đầu cấm chọn ván ${game}`,
+  draftLock: (game) => `Chốt đội hình ván ${game}`,
+  gameStart: (game) => `Vào trận ván ${game}`,
+  gameEnd: (game) => `Kết thúc ván ${game}`,
 }
 
 /** Every edge on the spine in time order; the starts of the games and of the match come from `flags`. */
 export function spineHandles(chapters: GameChapter[], flags: BroadcastChapter[]): Handle[] {
   const handles: Handle[] = []
-  const add = (edge: EdgeKind, chapter: GameChapter, second: number | null | undefined) => {
+  const add = (edge: GameEdge, chapter: GameChapter, second: number | null | undefined) => {
     if (second == null) return
     const target: RetimeTarget = { kind: edge, gameId: chapter.gameId }
-    handles.push({ key: keyOf(target), edge, target, flagId: null, second, name: EDGES[edge].name(chapter.number) })
+    handles.push({
+      key: keyOf(target),
+      edge,
+      target,
+      flagId: null,
+      second,
+      name: GAME_EDGE_NAMES[edge](chapter.number),
+    })
   }
   for (const chapter of chapters) {
     if (!chapter.synced) continue
     add("draftStart", chapter, chapter.draft?.start)
     add("draftLock", chapter, chapter.draft?.locked)
     add("gameEnd", chapter, chapter.live && chapter.ended ? chapter.end : null)
+    // Both edges of a pause, named by the clock it holds.
+    for (const { pause, from, to } of pauseSpans(chapter)) {
+      const clock = formatClock(pause.atSeconds)
+      const edges: [PauseEdge, number, string][] = [
+        ["pauseStart", from, `Game dừng lúc ${clock}, ván ${chapter.number}`],
+        ["pauseEnd", to, `Game chạy lại sau ${formatClock(pause.durationSeconds)} dừng, ván ${chapter.number}`],
+      ]
+      for (const [edge, second, name] of edges) {
+        const target: RetimeTarget = { kind: edge, gameId: chapter.gameId, at: pause.atSeconds }
+        handles.push({ key: keyOf(target), edge, target, flagId: null, second, name })
+      }
+    }
   }
   for (const flag of flags) {
     const chapter = chapters.find((candidate) => candidate.gameId === flag.id)
@@ -54,7 +86,7 @@ export function spineHandles(chapters: GameChapter[], flags: BroadcastChapter[])
       target,
       flagId: flag.id,
       second: flag.at,
-      name: chapter ? EDGES.gameStart.name(chapter.number) : flag.label,
+      name: chapter ? GAME_EDGE_NAMES.gameStart(chapter.number) : flag.label,
     })
   }
   return handles.sort((a, b) => a.second - b.second)
@@ -65,7 +97,15 @@ export function spineHandles(chapters: GameChapter[], flags: BroadcastChapter[])
  * somebody may move is never left out, however close another one stands.
  */
 export function visibleHandles(handles: Handle[], retime: Retime, pxPerSecond: number): Handle[] {
-  const weight: (EdgeKind | null)[] = ["gameStart", "draftStart", "gameEnd", "draftLock", null]
+  const weight: (EdgeKind | null)[] = [
+    "gameStart",
+    "draftStart",
+    "gameEnd",
+    "draftLock",
+    "pauseStart",
+    "pauseEnd",
+    null,
+  ]
   const at = (handle: Handle) => retime.shownAt(handle.key, handle.second)
   const kept: Handle[] = []
   for (const handle of [...handles].sort((a, b) => weight.indexOf(a.edge) - weight.indexOf(b.edge))) {
@@ -75,7 +115,7 @@ export function visibleHandles(handles: Handle[], retime: Retime, pxPerSecond: n
   return handles.filter((handle) => kept.includes(handle))
 }
 
-type PartKind = "draft" | "wait" | "play" | "pause" | "guess" | "clash"
+type PartKind = "draft" | "wait" | "play" | "guess" | "clash"
 
 function Part({ part, from, to, pct }: { part: PartKind; from: number; to: number; pct: Pct }) {
   if (to <= from) return null
@@ -139,7 +179,7 @@ function OpenDraft({
   )
 }
 
-/** What a game is on the spine: its draft, the wait for 0:00, the time played and the pauses in it. */
+/** What a game is on the spine: its draft, the wait for 0:00 and the time played; its pauses are shaded over it. */
 function GameParts({
   chapter,
   chapters,
@@ -154,7 +194,7 @@ function GameParts({
   retime: Retime
 }) {
   const { draft, gameId } = chapter
-  const at = (kind: EdgeKind, second: number) => retime.shownAt(keyOf({ kind, gameId }), second)
+  const at = (kind: GameEdge, second: number) => retime.shownAt(keyOf({ kind, gameId }), second)
   const draftStart = draft ? at("draftStart", draft.start) : null
   if (!chapter.live)
     return draftStart === null ? null : (
@@ -164,7 +204,6 @@ function GameParts({
   const start = at("gameStart", chapter.start)
   // Nothing is banned or picked after the lock: the phase ends there, and the rest is the wait for the game.
   const locked = draft?.locked == null ? null : at("draftLock", draft.locked)
-  const pauses = chapter.sync.pauses.filter((pause) => pause.durationSeconds > 0)
   return (
     <>
       {draftStart !== null && <Part part="draft" from={draftStart} to={locked ?? start} pct={pct} />}
@@ -174,10 +213,6 @@ function GameParts({
       ) : (
         <OpenGame chapter={chapter} chapters={chapters} start={start} playhead={playhead} pct={pct} />
       )}
-      {pauses.map((pause) => {
-        const from = chapterVideo(chapter, pause.atSeconds) + (start - chapter.start)
-        return <Part key={pause.atSeconds} part="pause" from={from} to={from + pause.durationSeconds} pct={pct} />
-      })}
     </>
   )
 }
@@ -234,7 +269,7 @@ export function TrackSpine({
         const { target, key } = handle
         const at = retime.shownAt(key, handle.second)
         const movable = !!target && !!retime.movable(target)
-        const Icon = handle.edge ? EDGES[handle.edge].icon : Flag
+        const Icon = handle.edge ? ICONS[handle.edge] : Flag
         const point = () => onPoint({ second: at, text: `${handle.name} ${atVideo(handle.second)}` })
         return (
           <button
