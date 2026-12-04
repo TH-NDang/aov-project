@@ -82,7 +82,7 @@ def texture(seed):
 CAM_BAN_X = {"BLUE": [310, 390, 470, 550], "RED": [1610, 1530, 1450, 1370]}
 
 
-def cam_frames(turn_seconds=10, step=2):
+def cam_frames(turn_seconds=10, step=2, ban_y=735):
     """Frames of a draft over the player cameras: player photos on the cards until each pick, picks filling the cards
     from the outer edge, then the cards put in lane order (lane LANE_PLACE[k] for the k-th pick of a team)."""
     places = {}
@@ -102,7 +102,7 @@ def cam_frames(turn_seconds=10, step=2):
             if t < (n + 1) * turn_seconds:
                 continue
             if kind == "BAN":
-                seen.append(Seen(hero, box(CAM_BAN_X[side][k], 735, 65), True, 0.9))
+                seen.append(Seen(hero, box(CAM_BAN_X[side][k], ban_y, 65), True, 0.9))
             else:
                 cards[(side, LANE_PLACE[k] if t >= end + 10 else k)] = art[hero]
         frames.append((float(t), seen, [cards[(side, p)] for side in ("BLUE", "RED") for p in range(5)]))
@@ -128,6 +128,24 @@ class CamPicksTest(unittest.TestCase):
         d = read([(t, s + found.get(t, [])) for t, s, _ in frames], 1920)
 
         self.assertEqual([t["hero"] for t in d.turns], HEROES)
+
+    def test_a_strip_of_cards_along_the_bottom_is_read_with_its_own_layout(self):
+        from draft import CAM_LAYOUTS, cam_picks, with_cam_picks
+        strip = next(layout for layout in CAM_LAYOUTS if layout.name == "S26")
+        frames = cam_frames(ban_y=783)
+
+        found, _ = cam_picks(frames, cam_record(), strip)
+        d = read(with_cam_picks(frames, found, strip), 1920)
+
+        self.assertEqual([t["hero"] for t in d.turns], HEROES)
+
+    def test_a_ban_row_lower_than_the_layout_shows_no_draft(self):
+        from draft import cam_picks
+        frames = cam_frames(ban_y=783)
+
+        found, notes = cam_picks(frames, cam_record())
+
+        self.assertEqual(found, {})
 
     def test_cards_filled_before_the_bans_are_not_read(self):
         from draft import cam_picks

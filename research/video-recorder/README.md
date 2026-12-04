@@ -60,7 +60,11 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   trước lúc ván trước kết thúc. Giây của một lượt sớm hơn các lượt trước nó bị để trống thay vì ghi sai. Một số ván
   W26 vẽ cấm chọn đè lên camera tuyển thủ: thẻ chọn là ảnh tướng lớn, không có biểu tượng. Sau khi khoá, mỗi đội được
   xếp thẻ theo đường từ mép ngoài (trên, rừng, giữa, rồng, hỗ trợ), nên thẻ cuối cho biết tướng theo đường trong dữ liệu
-  ván; thẻ ở các khung trước được so với thẻ cuối để biết tướng nào lên thẻ nào, lúc nào.
+  ván; thẻ ở các khung trước được so với thẻ cuối để biết tướng nào lên thẻ nào, lúc nào. Mùa Xuân 2026 (S26) vẽ kiểu
+  khác: một dải mười thẻ sát đáy hình, ảnh tuyển thủ đổi thành ảnh tướng khi chọn, tên tuyển thủ viết dọc mép trái mỗi
+  thẻ; cách đọc giống hệt, chỉ khác chỗ đặt thẻ (`CAM_LAYOUTS` trong `draft.py`), và tên dọc được đọc để ghi tuyển thủ.
+  Vì thẻ không có biểu tượng tướng, cấm chọn kiểu này chỉ được nhận ra nhờ hàng cấm: nếu khung đầu tiên đã có tướng bị
+  cấm, bộ đọc lùi thêm từng 2 phút (tối đa ba lần) để không mất các lượt đầu.
 - **Trang bị**: đọc 6 ô của mỗi hàng trên bảng tuyển thủ mỗi 15 giây. Một món mới cấp 2 hoặc 3 là một bước, ghi các món
   thành phần vừa mất, món bị thay hoặc bán, và món mua lại sau một quãng (đổi giày giữa trận là thật, đã đối chiếu khung
   hình). Bảng kết thúc ván bổ sung món mua sau lần đọc cuối. Ngoài bảng chuẩn W26, bộ đọc biết bảng chỉ số các vòng
