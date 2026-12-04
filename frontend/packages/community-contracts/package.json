@@ -9,7 +9,8 @@
     "./bracket-results": "./src/bracket-results.ts",
     "./match-steps": "./src/match-steps.ts",
     "./match-titles": "./src/match-titles.ts",
-    "./stage-legs": "./src/stage-legs.ts"
+    "./stage-legs": "./src/stage-legs.ts",
+    "./prize-lines": "./src/prize-lines.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

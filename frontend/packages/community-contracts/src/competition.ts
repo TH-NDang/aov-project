@@ -33,6 +33,8 @@ export type PlannedMatch = {
   a: CompetitionSlot
   b: CompetitionSlot
   seriesId?: string | null
+  /** yyyy-mm-dd: the day it is played on while its hour is not known. */
+  day?: string | null
 }
 export type CompetitionStage = {
   code: string
@@ -84,14 +86,51 @@ export type CompetitionPlan = {
   currency: string
   sourceUrl: string
   notes: string
-  venues: { name: string; city: string; stageCode: string }[]
-  entrants: { teamId: string; seed?: number | null; status: string; note: string }[]
+  venues: CompetitionVenue[]
+  entrants: CompetitionEntrant[]
   stages: CompetitionStage[]
   playoffSeeds: Record<number, string>
   matches: PlannedMatch[]
   /** The shared format the stages were copied from (spec 04, shared formats); absent when they were set by hand. */
   formatTemplate?: FormatTemplateRef | null
+  /** Absent in plans saved before 05/12/2026. */
+  draws?: CompetitionDraw[]
+  /** The prize money as the organizer announced it; absent in plans saved before 05/12/2026. */
+  prizes?: PrizeLine[]
 }
+/**
+ * Where matches are played: a stage's, or the days from `startsOn` to `endsOn` when a stage moves between cities.
+ * `country` is the country's two-letter code, such as VN or TH.
+ */
+export type CompetitionVenue = {
+  name: string
+  city: string
+  stageCode: string
+  country?: string | null
+  startsOn?: string | null
+  endsOn?: string | null
+}
+/**
+ * A team of the competition. `pool` is the draw pot it was put in, such as 1 for the stronger teams; `via` is the
+ * league or round it came through, such as AOG or Wildcard.
+ */
+export type CompetitionEntrant = {
+  teamId: string
+  seed?: number | null
+  status: string
+  note: string
+  pool?: number | null
+  via?: string | null
+}
+/** A draw the organizer held, live or recorded: its video or page, the stage it drew and the day (yyyy-mm-dd). */
+export type CompetitionDraw = { url: string; stageCode?: string | null; label?: string | null; heldOn?: string | null }
+export const PRIZE_SHARES = ["ROLE", "PLAYER"] as const
+export type PrizeShare = (typeof PRIZE_SHARES)[number]
+/**
+ * A line of the announced prize money: for a `place` or a range of places such as "5-6", or for an `award` such as the
+ * final's MVP. The amount is in the plan's currency; `each` says it is paid to every role or player of the award.
+ */
+export type PrizeLine = { place?: string | null; award?: string | null; amount: number; each?: PrizeShare | null }
 /** The circuit of a competition; its short name and introduction are what its page says now. */
 export type CompetitionCircuit = {
   id: string

@@ -256,4 +256,38 @@ class CompetitionRulesTest {
         return new Stage("GROUP", "Group A", "ROUND_ROBIN", 3, 1, 1, 0, 1, List.of(), "", null, null, null, null,
                 teamIds);
     }
+
+    @Test
+    void drawsPrizesAndPoolsKeepToTheirShapes() {
+        var stage = groupOf(List.of());
+        var teams = List.of(new Entry(UUID.randomUUID(), null, EntryStatus.QUALIFIED, "", 1, "AOG"),
+                new Entry(UUID.randomUUID(), null, EntryStatus.QUALIFIED, "", 2, "Wildcard"));
+        var draw = new CompetitionPlan.Draw("https://www.youtube.com/watch?v=06lWebqZygw", "GROUP", "Lượt 1",
+                LocalDate.of(2026, 11, 25));
+        var prizes = List.of(new CompetitionPlan.Prize("1", null, 200_000, null),
+                new CompetitionPlan.Prize("9-16", null, 2_000, null),
+                new CompetitionPlan.Prize(null, "Best lineup", 3_000, CompetitionPlan.PrizeShare.ROLE));
+        CompetitionRules.validate(withExtras(teams, stage, List.of(draw), prizes));
+
+        var otherStage = new CompetitionPlan.Draw("https://example.com", "PLAYOFFS", null, null);
+        var plainLink = new CompetitionPlan.Draw("http://example.com", null, null, null);
+        var both = new CompetitionPlan.Prize("1", "MVP", 1, null);
+        var badRange = new CompetitionPlan.Prize("5 to 6", null, 1, null);
+        var placeEach = new CompetitionPlan.Prize("2", null, 1, CompetitionPlan.PrizeShare.PLAYER);
+        var noPool = List.of(new Entry(UUID.randomUUID(), null, null, "", 0, null));
+        for (var plan : List.of(withExtras(teams, stage, List.of(otherStage), List.of()),
+                withExtras(teams, stage, List.of(plainLink), List.of()),
+                withExtras(teams, stage, List.of(), List.of(both)),
+                withExtras(teams, stage, List.of(), List.of(badRange)),
+                withExtras(teams, stage, List.of(), List.of(placeEach)),
+                withExtras(noPool, stage, List.of(), List.of()))) {
+            assertThatThrownBy(() -> CompetitionRules.validate(plan)).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    private CompetitionPlan withExtras(List<Entry> teams, Stage stage, List<CompetitionPlan.Draw> draws,
+            List<CompetitionPlan.Prize> prizes) {
+        return new CompetitionPlan("", "", null, null, "", "USD", "", "", null, teams, List.of(stage), null, null,
+                null, null, draws, prizes);
+    }
 }

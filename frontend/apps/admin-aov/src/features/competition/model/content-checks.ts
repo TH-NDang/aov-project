@@ -70,6 +70,8 @@ const PLAN_INFO_FIELDS = [
   "sourceUrl",
   "notes",
   "venues",
+  "draws",
+  "prizes",
 ] as const satisfies readonly (keyof CompetitionPlan)[]
 const FINAL_FIELDS = ["result", "placements", "awards", "links"] as const satisfies readonly (keyof TournamentContent)[]
 const SERIES_FIELDS = [
@@ -171,7 +173,7 @@ export function checkParts(input: CheckInput): CheckPart[] {
       label: input.teamName(entrant.teamId),
       step: "teams",
       focus: { team: entrant.teamId },
-      token: contentToken({ entrant: pick(entrant, ["seed", "status", "note"]), roster, staff }),
+      token: contentToken({ entrant: pick(entrant, ["seed", "status", "note", "pool", "via"]), roster, staff }),
     })
   }
   if (plan.stages.length)

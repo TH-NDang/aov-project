@@ -21,6 +21,12 @@ public final class CompetitionRules {
     public static final int MAX_STAGES = 16;
     public static final int MAX_MATCHES = 2048;
     public static final int MAX_VENUES = 30;
+    /** Draws listed for one competition. */
+    public static final int MAX_DRAWS = 20;
+    /** Lines of the announced prize money. */
+    public static final int MAX_PRIZES = 40;
+    /** The highest draw pot a team can be put in. */
+    public static final int MAX_POOL = 16;
     /** Highest seed an entrant or a seeded slot can hold. */
     public static final int MAX_SEED = 64;
     public static final Set<Integer> BEST_OF = Set.of(1, 2, 3, 4, 5, 7, 9);
@@ -64,6 +70,8 @@ public final class CompetitionRules {
         var stages = stages(plan, teams);
         seeds(plan, teams);
         matches(plan, teams, stages);
+        draws(plan, stages);
+        prizes(plan);
     }
 
     private static void planText(CompetitionPlan plan) {
@@ -80,7 +88,47 @@ public final class CompetitionRules {
             text(venue.name(), MAX_NAME);
             text(venue.city(), MAX_LABEL);
             text(venue.stageCode(), MAX_CODE);
+            if (venue.country() != null && !venue.country().isBlank() && !venue.country().matches("[A-Z]{2}")) {
+                throw new IllegalArgumentException("Name a venue's country by its two-letter code.");
+            }
+            if (venue.startsOn() != null && venue.endsOn() != null && venue.endsOn().isBefore(venue.startsOn())) {
+                throw new IllegalArgumentException("A venue's days end before they start.");
+            }
         });
+    }
+
+    /** Each draw links its video or page and names a stage of the plan, if any. */
+    private static void draws(CompetitionPlan plan, Set<String> stages) {
+        if (plan.draws().size() > MAX_DRAWS) {
+            throw new IllegalArgumentException("Too many draws.");
+        }
+        for (var draw : plan.draws()) {
+            if (blank(draw.url()) || !draw.url().startsWith("https://") || draw.url().length() > MAX_TEXT) {
+                throw new IllegalArgumentException("A draw needs an https link.");
+            }
+            text(draw.label(), MAX_LABEL);
+            if (!blank(draw.stageCode()) && !stages.contains(draw.stageCode())) {
+                throw new IllegalArgumentException("A draw may only name a stage of the plan.");
+            }
+        }
+    }
+
+    /** Each prize line is for a place, such as "1" or "5-6", or for an award, and pays a whole amount. */
+    private static void prizes(CompetitionPlan plan) {
+        if (plan.prizes().size() > MAX_PRIZES) {
+            throw new IllegalArgumentException("Too many prize lines.");
+        }
+        for (var prize : plan.prizes()) {
+            boolean place = !blank(prize.place());
+            if (place == !blank(prize.award()) || prize.amount() < 0
+                    || place && !prize.place().matches("[1-9][0-9]{0,2}(-[1-9][0-9]{0,2})?")) {
+                throw new IllegalArgumentException("A prize line is for one place or range, or for one award.");
+            }
+            text(prize.award(), MAX_LABEL);
+            if (place && prize.each() != null) {
+                throw new IllegalArgumentException("Only an award is paid to each of its roles or players.");
+            }
+        }
     }
 
     /** A plan that remembers a shared format names it by id, version and name. */
@@ -102,6 +150,10 @@ public final class CompetitionRules {
             if (entrant.seed() != null && (entrant.seed() < 1 || entrant.seed() > MAX_SEED)) {
                 throw new IllegalArgumentException("Invalid seed.");
             }
+            if (entrant.pool() != null && (entrant.pool() < 1 || entrant.pool() > MAX_POOL)) {
+                throw new IllegalArgumentException("Invalid draw pool.");
+            }
+            text(entrant.via(), MAX_LABEL);
         }
         return teams;
     }

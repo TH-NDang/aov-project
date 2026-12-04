@@ -24,7 +24,9 @@ public record CompetitionPlan(
         Map<Integer, UUID> playoffSeeds,
         List<Match> matches,
         UUID circuitPageId,
-        @Nullable FormatTemplateRef formatTemplate
+        @Nullable FormatTemplateRef formatTemplate,
+        List<Draw> draws,
+        List<Prize> prizes
 ) {
     public CompetitionPlan {
         timezone = timezone == null || timezone.isBlank() ? "Asia/Ho_Chi_Minh" : timezone;
@@ -33,6 +35,17 @@ public record CompetitionPlan(
         stages = stages == null ? List.of() : List.copyOf(stages);
         playoffSeeds = playoffSeeds == null ? Map.of() : Map.copyOf(playoffSeeds);
         matches = matches == null ? List.of() : List.copyOf(matches);
+        draws = draws == null ? List.of() : List.copyOf(draws);
+        prizes = prizes == null ? List.of() : List.copyOf(prizes);
+    }
+
+    /** A plan without draws or prize lines, as plans were before they had them. */
+    public CompetitionPlan(String circuit, String organizer, UUID organizerPageId, String timezone, String prizePool,
+            String currency, String sourceUrl, String notes, List<Venue> venues, List<Entry> entrants,
+            List<Stage> stages, Map<Integer, UUID> playoffSeeds, List<Match> matches, UUID circuitPageId,
+            @Nullable FormatTemplateRef formatTemplate) {
+        this(circuit, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl, notes, venues, entrants,
+                stages, playoffSeeds, matches, circuitPageId, formatTemplate, null, null);
     }
 
     /**
@@ -47,11 +60,52 @@ public record CompetitionPlan(
     ) {
     }
 
+    /**
+     * Where matches are played: a stage's, or the days from {@code startsOn} to {@code endsOn} when a stage moves
+     * between cities. {@code country} is the country's code, such as VN or TH.
+     */
     public record Venue(
             String name,
             String city,
-            String stageCode
+            String stageCode,
+            @Nullable String country,
+            @Nullable LocalDate startsOn,
+            @Nullable LocalDate endsOn
     ) {
+        public Venue(String name, String city, String stageCode) {
+            this(name, city, stageCode, null, null, null);
+        }
+    }
+
+    /**
+     * A draw the organizer held, live or recorded, such as the draw of a stage's first round: its video or page, the
+     * stage it drew and the day it was held.
+     */
+    public record Draw(
+            String url,
+            @Nullable String stageCode,
+            @Nullable String label,
+            @Nullable LocalDate heldOn
+    ) {
+    }
+
+    /**
+     * A line of the prize money the organizer announced: for a place or a range of places such as "5-6", or for an
+     * award such as the final's MVP. The amount is in the plan's currency; {@code each} says it is paid to every role
+     * or player the award names.
+     */
+    public record Prize(
+            @Nullable String place,
+            @Nullable String award,
+            long amount,
+            @Nullable PrizeShare each
+    ) {
+    }
+
+    /** Whom an award's amount is paid to, each. */
+    public enum PrizeShare {
+        ROLE,
+        PLAYER
     }
 
     /** How a team takes part in the competition; absent when the sources do not say. */
@@ -62,12 +116,22 @@ public record CompetitionPlan(
         WITHDRAWN
     }
 
+    /**
+     * A team of the competition. {@code pool} is the draw pot it was put in, such as 1 for the stronger teams;
+     * {@code via} is the league or round it came through, such as AOG or Wildcard.
+     */
     public record Entry(
             UUID teamId,
             Integer seed,
             @Nullable EntryStatus status,
-            String note
+            String note,
+            @Nullable Integer pool,
+            @Nullable String via
     ) {
+        public Entry(UUID teamId, Integer seed, @Nullable EntryStatus status, String note) {
+            this(teamId, seed, status, note, null, null);
+        }
+
         /** A team that withdrew keeps its entry but plays no match. */
         public boolean plays() {
             return status != EntryStatus.WITHDRAWN;
@@ -159,7 +223,7 @@ public record CompetitionPlan(
     /**
      * A planned match. {@code title} says what it is in its stage, as a code readers word in their language;
      * {@code label} is a name an editor typed, shown instead of the title when present. A renamed match keeps its
-     * title.
+     * title. {@code day} is the day it is played on while its hour is not known.
      */
     public record Match(
             String key,
@@ -171,26 +235,32 @@ public record CompetitionPlan(
             Slot a,
             Slot b,
             UUID seriesId,
-            @Nullable MatchTitle title
+            @Nullable MatchTitle title,
+            @Nullable LocalDate day
     ) {
+        public Match(String key, String stageCode, int round, @Nullable String label, int bestOf, Instant scheduledAt,
+                Slot a, Slot b, UUID seriesId, @Nullable MatchTitle title) {
+            this(key, stageCode, round, label, bestOf, scheduledAt, a, b, seriesId, title, null);
+        }
+
         public Match linked(UUID id) {
-            return new Match(key, stageCode, round, label, bestOf, scheduledAt, a, b, id, title);
+            return new Match(key, stageCode, round, label, bestOf, scheduledAt, a, b, id, title, day);
         }
     }
 
     public CompetitionPlan schedule(List<Match> value) {
         return new CompetitionPlan(circuit, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, value, circuitPageId, formatTemplate);
+                notes, venues, entrants, stages, playoffSeeds, value, circuitPageId, formatTemplate, draws, prizes);
     }
 
     public CompetitionPlan organizedBy(String name) {
         return new CompetitionPlan(circuit, name, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate);
+                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate, draws, prizes);
     }
 
     public CompetitionPlan inCircuit(String name) {
         return new CompetitionPlan(name, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate);
+                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate, draws, prizes);
     }
 
     /** The entrants that play a stage, in entry order. */

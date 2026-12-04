@@ -38,6 +38,7 @@ import { PlayerName, TeamName } from "../peek/competitor-peek"
 import { ENTRY_STATUS_LABELS } from "../peek/peek-model"
 import { rosterBoard, rosterOrder } from "./model"
 import { CheckMark } from "./content-check"
+import { EntryDrawFields } from "./entry-draw-fields"
 import { Chip, Panel, type Workspace } from "./parts"
 import { useRosterPlayers } from "./use-roster-players"
 import { NativeSelect } from "@/components/native-select"
@@ -172,6 +173,7 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
   const missing = ws.plan.entrants.filter((entry) => !rostersOf(entry.teamId).length).length
   const shown = ws.plan.entrants.filter((entry) => !missingOnly || !rostersOf(entry.teamId).length)
   const setEntrants = (value: typeof ws.plan.entrants) => ws.change("entrants", value)
+  const vias = [...new Set(ws.plan.entrants.flatMap((entry) => (entry.via ? [entry.via] : [])))]
   const missingIds = ws.plan.entrants
     .filter((entry) => entry.status !== "WITHDRAWN" && !rostersOf(entry.teamId).length)
     .map((entry) => entry.teamId)
@@ -328,6 +330,17 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
                     {ENTRY_STATUS_LABELS[entry.status] ?? ENTRY_STATUS_LABELS.REGISTERED}
                   </Chip>
                 )}
+                <EntryDrawFields
+                  entry={entry}
+                  name={view.name}
+                  editing={editing && ws.canEdit}
+                  known={vias}
+                  onChange={(patch) =>
+                    setEntrants(
+                      ws.plan.entrants.map((row) => (row.teamId === entry.teamId ? { ...row, ...patch } : row)),
+                    )
+                  }
+                />
                 {rows.length ? (
                   <span className="type-meta">{rows.length} tuyển thủ</span>
                 ) : (
