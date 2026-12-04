@@ -1,4 +1,9 @@
-import { paragraphStyles } from "@aov/ui/lib/rich-text-blocks"
+import { paragraphStyles } from "./rich-text-blocks.ts"
+
+/**
+ * How the glossary lays out its terms, shared so the Wiki and Admin set the same terms side by side. A short
+ * explanation takes a card of normal width; a long one, or one with a table, takes a row of its own.
+ */
 
 /** An explanation this long, or one that holds a table, needs a row of its own instead of a third of one. */
 const LONG_EXPLANATION = 320
@@ -21,3 +26,16 @@ export const readsWide = (description: string) =>
  */
 export const readsInParts = (description: string) =>
   description.trim() !== "" && description.replace(PART, "").trim() === ""
+
+/**
+ * How the last short terms share their rows, so no term is left alone in one. `fromEnd` is 1 for the last short term.
+ * In two columns a single last term takes the whole row. In three columns a last row of two is split in halves, and a
+ * last row of one is avoided by setting the last four terms two to a row.
+ */
+export function lastRowShare(short: number, fromEnd: number) {
+  const left = short % 3
+  return {
+    two: short % 2 === 1 && fromEnd === 1 ? "full" : undefined,
+    three: short === 1 ? "full" : (left === 1 && fromEnd <= 4) || (left === 2 && fromEnd <= 2) ? "half" : undefined,
+  } as const
+}
