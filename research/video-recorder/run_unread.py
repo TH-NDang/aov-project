@@ -93,8 +93,8 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     def frames_of(seconds):
         """Key frames in batches, so that only one batch of full pictures is held at a time."""
         seconds, last = list(seconds), None
-        for k in range(0, len(seconds), 24):
-            for t, f in source.keyframes(seconds[k:k + 24], 1920, 1080):
+        for k in range(0, len(seconds), 12):
+            for t, f in source.keyframes(seconds[k:k + 12], 1920, 1080):
                 if t != last:
                     last = t
                     yield t, f
@@ -121,9 +121,9 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     seen, recent = [], []
     for t, f in frames_of(np.arange(span[0], span[1], FINE)):
         seen.append((t, draft.finds(matcher, f), draft.cam_crops(f)))
-        recent = (recent + [(t, f.copy())])[-16:]
+        recent = (recent + [(t, f.copy())])[-8:]
     d = draft.read([(t, s) for t, s, _ in seen], 1920)
-    if sum(1 for t in d.turns if t["kind"] == "PICK" and t["hero"]) < 8:
+    if draft.agreeing(d.turns, content) < len(draft.TURNS):
         # The draft over the player cameras shows picks as hero art only.
         extra, cam_notes = draft.cam_picks(seen, content)
         if extra:
@@ -131,7 +131,7 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
             if draft.agreeing(cam.turns, content) > draft.agreeing(d.turns, content):
                 d = cam
                 d.notes.insert(0, "picks read from the card art of the draft over the player cameras")
-        d.notes += cam_notes
+                d.notes += cam_notes
     d.notes = notes + d.notes
     fetched = time.perf_counter() - t0
     people = games.roster(game["id"])

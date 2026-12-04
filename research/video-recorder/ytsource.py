@@ -1,7 +1,10 @@
 """Stream addresses of a YouTube video through yt-dlp, with a private copy of one of the cookie files (paths.COOKIES).
 
 The cookie files are never printed or copied anywhere but a temporary folder that is emptied after each call; yt-dlp
-rewrites its cookie file, so it only ever sees the copy. Answers are cached for a few hours, as stream addresses expire.
+rewrites its cookie file, so it only ever sees the copy. YouTube renews a signed-in session's cookies as they are used,
+and the old ones soon stop working: with YOUTUBE_COOKIES_KEEP set (the VPS, whose cookie file is a private copy), the
+renewed jar is written back over the file after each successful call, one call at a time across processes. Answers are
+cached for a few hours, as stream addresses expire.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ PYTHON = sys.executable
 # The JavaScript runtime yt-dlp solves YouTube challenges with: node on the laptop, deno in the VPS image.
 JS_RUNTIME = os.environ.get("YTDLP_JS_RUNTIME", "node")
 COOKIES = paths.COOKIES
+KEEP = bool(os.environ.get("YOUTUBE_COOKIES_KEEP"))
 FRESH = 4 * 3600
 _turn = [0]
 
@@ -37,17 +41,30 @@ def info(video_id: str, fresh: int = FRESH) -> dict:
     if os.path.exists(file) and time.time() - os.path.getmtime(file) < fresh:
         return json.load(open(file, encoding="utf-8"))
     jar_dir = tempfile.mkdtemp(prefix="aov-yt-")
+    lock = None
     try:
         args = [PYTHON, "-m", "yt_dlp", "--no-warnings", "--js-runtimes", JS_RUNTIME, "-J", "--no-playlist"]
+        source = None
         if COOKIES:
-            jar = os.path.join(jar_dir, "jar.txt")
-            shutil.copyfile(COOKIES[_turn[0] % len(COOKIES)], jar)
+            source = COOKIES[_turn[0] % len(COOKIES)]
             _turn[0] += 1
+            if KEEP:
+                import fcntl
+                lock = open(source + ".lock", "w")
+                fcntl.flock(lock, fcntl.LOCK_EX)
+            jar = os.path.join(jar_dir, "jar.txt")
+            shutil.copyfile(source, jar)
             args += ["--cookies", jar]
         result = subprocess.run(args + [f"https://www.youtube.com/watch?v={video_id}"], capture_output=True,
                                 timeout=300, encoding="utf-8", errors="replace")
+        if KEEP and source and result.returncode == 0 and os.path.getsize(jar) > 0:
+            shutil.copyfile(jar, source + ".new")
+            os.chmod(source + ".new", 0o600)
+            os.replace(source + ".new", source)
     finally:
         shutil.rmtree(jar_dir, ignore_errors=True)
+        if lock is not None:
+            lock.close()
     if result.returncode != 0 or not result.stdout.strip():
         line = next((x for x in result.stderr.splitlines() if "ERROR" in x), result.stderr.strip()[-300:])
         raise Refused(line.split("http")[0][:300])

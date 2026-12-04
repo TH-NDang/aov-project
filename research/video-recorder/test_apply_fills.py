@@ -1,6 +1,6 @@
 import unittest
 
-from apply_fills import merged
+from apply_fills import fit_build, fit_fights, merged
 
 
 def game(**content):
@@ -43,6 +43,43 @@ class MergedTest(unittest.TestCase):
 
         self.assertEqual(done, [])
         self.assertNotIn("playerId", content["sides"][0]["participants"][0])
+
+
+def step(item, at, replaces=None, parts=None):
+    return {"item": {"id": item}, "atSeconds": at, "replaces": [{"id": r} for r in replaces or []],
+            "from": [{"id": p} for p in parts or []]}
+
+
+class FitBuildTest(unittest.TestCase):
+    def test_an_item_bought_again_keeps_only_its_first_step(self):
+        steps = [step("boots", 100), step("sword", 200, replaces=["boots"]), step("boots", 300)]
+
+        fitted = fit_build(steps, 1200)
+
+        self.assertEqual([s["item"]["id"] for s in fitted], ["boots", "sword"])
+
+    def test_a_replaced_item_no_longer_held_is_dropped_from_the_step(self):
+        steps = [step("a", 100), step("b", 200, replaces=["a"]), step("a", 300), step("c", 400, replaces=["a"])]
+
+        fitted = fit_build(steps, 1200)
+
+        self.assertEqual(fitted[2]["replaces"], [])
+
+    def test_a_step_after_the_end_of_the_game_is_left_out(self):
+        self.assertEqual(len(fit_build([step("a", 100), step("b", 1300)], 1200)), 1)
+
+    def test_more_than_six_items_held_at_the_end_fit_nothing(self):
+        self.assertIsNone(fit_build([step(f"i{n}", 100 * n) for n in range(7)], 1200))
+
+
+class FitFightsTest(unittest.TestCase):
+    def test_a_fight_running_past_the_end_of_the_game_ends_with_it(self):
+        fights = fit_fights([{"id": "a", "fromSeconds": 1180, "toSeconds": 1215}], 1200)
+
+        self.assertEqual(fights[0]["toSeconds"], 1200)
+
+    def test_a_fight_starting_at_the_end_of_the_game_is_left_out(self):
+        self.assertEqual(fit_fights([{"id": "a", "fromSeconds": 1200, "toSeconds": 1215}], 1200), [])
 
 
 if __name__ == "__main__":
