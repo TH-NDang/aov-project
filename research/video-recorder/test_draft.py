@@ -1,0 +1,89 @@
+import unittest
+
+from draft import TURNS, Seen, match_name, read
+
+BAN_Y, PICK_Y = 740, 860
+BAN_SIDE, PICK_SIDE = 80, 160
+BAN_X = {"BLUE": [60, 140, 220, 300], "RED": [1860, 1780, 1700, 1620]}
+CARD_X = {"BLUE": [80, 250, 420, 590, 760], "RED": [1840, 1670, 1500, 1330, 1160]}
+# Lane order of the cards once the draft is locked: the card of the n-th pick goes to place LANE_PLACE[n].
+LANE_PLACE = [2, 0, 4, 1, 3]
+
+
+def box(x, y, side):
+    return (x - side / 2, y - side / 2, side, side)
+
+
+def draft_frames(heroes, hover=None, turn_seconds=10, step=2):
+    """Frames of a draft where turn n locks heroes[n] at second 10 n; after the last turn the cards are put in lane
+    order. hover = (turn, hero, seconds): that hero shows on the turn's card for those seconds before the right one."""
+    places = {}
+    count = {(k, s): 0 for k, s in set(TURNS)}
+    for n, (kind, side) in enumerate(TURNS):
+        places[n] = (kind, side, count[(kind, side)])
+        count[(kind, side)] += 1
+    end = len(TURNS) * turn_seconds
+    frames = []
+    for t in range(0, end + 30, step):
+        seen = []
+        for n, hero in enumerate(heroes):
+            kind, side, k = places[n]
+            locked = (n + 1) * turn_seconds
+            shown = hero
+            if hover and hover[0] == n and locked - hover[2] <= t < locked:
+                shown = hover[1]
+            elif t < locked:
+                continue
+            if kind == "BAN":
+                seen.append(Seen(shown, box(BAN_X[side][k], BAN_Y, BAN_SIDE), True, 0.9))
+            else:
+                place = LANE_PLACE[k] if t >= end + 10 else k
+                seen.append(Seen(shown, box(CARD_X[side][place], PICK_Y, PICK_SIDE), False, 0.9))
+        frames.append((float(t), seen))
+    return frames
+
+
+HEROES = [f"hero-{n + 1}" for n in range(len(TURNS))]
+
+
+class DraftReadTest(unittest.TestCase):
+    def test_every_turn_gets_the_hero_locked_in_it(self):
+        d = read(draft_frames(HEROES), 1920)
+
+        self.assertEqual([t["hero"] for t in d.turns], HEROES)
+
+    def test_a_turn_keeps_the_second_its_hero_first_showed(self):
+        d = read(draft_frames(HEROES), 1920)
+
+        self.assertEqual(d.turns[4]["atSecond"], 50)
+
+    def test_a_hero_hovered_and_given_up_is_not_picked(self):
+        d = read(draft_frames(HEROES, hover=(9, "hovered", 8)), 1920)
+
+        self.assertEqual(d.turns[9]["hero"], "hero-10")
+        self.assertNotIn("hovered", [t["hero"] for t in d.turns])
+
+    def test_the_cards_at_the_lock_are_in_lane_order(self):
+        d = read(draft_frames(HEROES), 1920)
+
+        blue = [c["hero"] for c in d.cards if c["side"] == "BLUE"]
+        picks = [HEROES[n] for n, (kind, side) in enumerate(TURNS) if (kind, side) == ("PICK", "BLUE")]
+        self.assertEqual(blue, [picks[LANE_PLACE.index(place)] for place in range(5)])
+
+
+class MatchNameTest(unittest.TestCase):
+    PEOPLE = [{"id": "p1", "name": "Lai Bâng", "names": []}, {"id": "p2", "name": "Yiwei", "names": ["YW"]}]
+
+    def test_a_name_read_with_a_missing_accent_finds_its_player(self):
+        player, _ = match_name("LAI BANG", self.PEOPLE)
+
+        self.assertEqual(player["id"], "p1")
+
+    def test_a_name_like_nobody_finds_no_one(self):
+        player, _ = match_name("Zephys", self.PEOPLE)
+
+        self.assertIsNone(player)
+
+
+if __name__ == "__main__":
+    unittest.main()

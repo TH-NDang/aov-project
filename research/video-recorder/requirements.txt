@@ -1,0 +1,3 @@
+# The image reader's own pins (infra/image-reader/requirements.txt) plus the stream tools.
+-r ../../infra/image-reader/requirements.txt
+yt-dlp==2026.11.23

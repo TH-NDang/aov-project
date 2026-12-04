@@ -1,0 +1,107 @@
+"""What the readings add to each game, as fills that a writer applies only where the game has nothing yet.
+
+One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} where fills may hold
+  "builds":  [{"side", "heroId", "steps": [BuildStep JSON]}]   for participants whose build is empty
+  "fights":  [Fight JSON]                                     when the timeline has no fight
+  "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn
+  "start":   {"sourceTimestampSeconds", "pauses"}             when the game has no start in its video
+  "players": [{"side", "heroId", "playerId"}]                 for participants without a player
+Fills are built from the laptop copy only to say what there is; the writer checks every one against the live game.
+
+Usage: python patches.py
+"""
+
+from __future__ import annotations
+
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import catalog  # noqa: E402
+import paths  # noqa: E402
+
+OUT = paths.OUT
+WIKI = paths.WIKI
+
+
+def selection(by_id: dict, item_id: str) -> dict:
+    return {"id": item_id, "name": by_id[item_id]["name"]}
+
+
+def build_steps(steps: list[dict], by_id: dict) -> list[dict]:
+    out = []
+    for s in steps:
+        step = {"item": selection(by_id, s["item"]), "from": [selection(by_id, i) for i in s.get("from") or []],
+                "role": s["role"], "atSeconds": s.get("atSeconds")}
+        if s.get("replaces"):
+            step["replaces"] = [selection(by_id, i) for i in s["replaces"]]
+        if s.get("sold"):
+            step["sold"] = True
+        out.append(step)
+    return out
+
+
+def builds_of(result: dict, by_id: dict) -> list[dict]:
+    if result.get("status") != "OK":
+        return []
+    return [{"side": r["side"], "heroId": r["heroId"], "steps": build_steps(r["steps"], by_id)}
+            for r in result.get("rows") or [] if r.get("heroId") and r.get("steps")]
+
+
+def main():
+    things = catalog.things(WIKI, "VN", "vi-VN")
+    by_id = {t["id"]: t for t in things}
+    fills: dict[str, dict] = {}
+    tournaments: dict[str, str] = {}
+    for f in glob.glob(os.path.join(OUT, "builds", "*.json")):
+        r = json.load(open(f, encoding="utf-8"))
+        b = builds_of(r, by_id)
+        if b:
+            fills.setdefault(r["gameId"], {})["builds"] = b
+            tournaments[r["gameId"]] = r.get("tournament") or ""
+    for f in glob.glob(os.path.join(OUT, "fights", "*.json")):
+        r = json.load(open(f, encoding="utf-8"))
+        if r["fights"]:
+            fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
+    for f in glob.glob(os.path.join(OUT, "unread", "*.json")):
+        r = json.load(open(f, encoding="utf-8"))
+        if r.get("status") != "OK":
+            continue
+        g = fills.setdefault(r["gameId"], {})
+        tournaments[r["gameId"]] = r.get("tournament") or ""
+        found = r["found"]
+        g["start"] = {"sourceTimestampSeconds": found["start"],
+                      "pauses": [{"atSeconds": p["atSeconds"], "durationSeconds": p["durationSeconds"]}
+                                 for p in found["pauses"]]}
+        d = r["draft"]
+        turns = [{"order": t["order"], "kind": t["kind"], "side": t["side"],
+                  "hero": {"id": t["hero"], "name": by_id[t["hero"]]["name"]} if t.get("hero") else None,
+                  "atSecond": t.get("atSecond")} for t in d["turns"]]
+        if all(t["hero"] for t in turns):
+            g["draft"] = {"startSecond": round(d["startSecond"]) if d.get("startSecond") is not None else None,
+                          "lockedSecond": round(d["lockedSecond"]) if d.get("lockedSecond") is not None else None,
+                          "turns": turns}
+        players = [{"side": c["side"], "heroId": c["hero"], "playerId": c["playerId"]}
+                   for c in d.get("cards") or [] if c.get("hero") and c.get("playerId")]
+        if players:
+            g["players"] = players
+        b = builds_of(r.get("build") or {}, by_id)
+        if b:
+            g["builds"] = b
+    with open(os.path.join(OUT, "patches.jsonl"), "w", encoding="utf-8") as handle:
+        for gid, g in sorted(fills.items()):
+            handle.write(json.dumps({"id": gid, "tournament": tournaments.get(gid, ""), "fills": g},
+                                    ensure_ascii=False) + "\n")
+    kinds = {}
+    for g in fills.values():
+        for k in g:
+            kinds[k] = kinds.get(k, 0) + 1
+    print(len(fills), "games", kinds)
+
+
+if __name__ == "__main__":
+    main()

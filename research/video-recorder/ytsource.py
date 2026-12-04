@@ -1,0 +1,69 @@
+"""Stream addresses of a YouTube video through yt-dlp, with a private copy of one of the cookie files (paths.COOKIES).
+
+The cookie files are never printed or copied anywhere but a temporary folder that is emptied after each call; yt-dlp
+rewrites its cookie file, so it only ever sees the copy. Answers are cached for a few hours, as stream addresses expire.
+"""
+
+from __future__ import annotations
+
+import glob
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import sys
+import time
+
+import paths
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CACHE = os.path.join(paths.CACHE, "info")
+PYTHON = sys.executable
+COOKIES = paths.COOKIES
+FRESH = 4 * 3600
+_turn = [0]
+
+
+class Refused(RuntimeError):
+    """YouTube refused to describe the video: stop the run and let a person look."""
+
+
+def info(video_id: str, fresh: int = FRESH) -> dict:
+    os.makedirs(CACHE, exist_ok=True)
+    file = os.path.join(CACHE, f"{video_id}.json")
+    if os.path.exists(file) and time.time() - os.path.getmtime(file) < fresh:
+        return json.load(open(file, encoding="utf-8"))
+    jar_dir = tempfile.mkdtemp(prefix="aov-yt-")
+    try:
+        args = [PYTHON, "-m", "yt_dlp", "--no-warnings", "--js-runtimes", "node", "-J", "--no-playlist"]
+        if COOKIES:
+            jar = os.path.join(jar_dir, "jar.txt")
+            shutil.copyfile(COOKIES[_turn[0] % len(COOKIES)], jar)
+            _turn[0] += 1
+            args += ["--cookies", jar]
+        result = subprocess.run(args + [f"https://www.youtube.com/watch?v={video_id}"], capture_output=True,
+                                timeout=300, encoding="utf-8", errors="replace")
+    finally:
+        shutil.rmtree(jar_dir, ignore_errors=True)
+    if result.returncode != 0 or not result.stdout.strip():
+        line = next((x for x in result.stderr.splitlines() if "ERROR" in x), result.stderr.strip()[-300:])
+        raise Refused(line.split("http")[0][:300])
+    data = json.loads(result.stdout)
+    with open(file, "w", encoding="utf-8") as handle:
+        json.dump(data, handle)
+    return data
+
+
+def video_format(data: dict, height: int = 1080) -> dict:
+    """The H.264 DASH video stream of the given height, else the closest lower one."""
+    best = None
+    for f in data["formats"]:
+        if f.get("vcodec", "").startswith("avc1") and f.get("protocol") == "https" and f.get("height") \
+                and f.get("acodec") == "none" and f["height"] <= height:
+            fps, best_fps = f.get("fps") or 0, (best or {}).get("fps") or 0
+            if best is None or f["height"] > best["height"] or (f["height"] == best["height"] and fps < best_fps):
+                best = f
+    if best is None:
+        raise RuntimeError("no H.264 DASH stream")
+    return best
