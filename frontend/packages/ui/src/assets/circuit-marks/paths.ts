@@ -1,6 +1,6 @@
 // The marks of the tournament circuits, redrawn as vectors from each circuit's logo as uploaded in Admin, with the
 // wordmarks left out. Coordinates are pixels of that logo. Flat logos were traced edge for edge; GCS is drawn on the
-// 45-degree geometry of its letters; the Đấu Trường Danh Vọng crest is a 3D render, so its lion keeps its relief as
+// 45-degree geometry of its letters; the Arena of Glory (aog) crest is a 3D render, so its lion keeps its relief as
 // cut lines. A part with `tone: "secondary"` is the second colour of a two-colour mark. The logos belong to their
 // owners and are shown to identify the circuits.
 export const circuitMarkShapes = {
