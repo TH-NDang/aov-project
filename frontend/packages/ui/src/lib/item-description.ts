@@ -248,6 +248,7 @@ const UNIQUE_ACTIVE = /k[ií]ch\s+ho[aạ]t\s+duy\s+nh[aấ]t|unique\s+active/i
  * ordinary sentences, so they only count as the label where a label stands: opening the line before a dash or colon,
  * or closing it after a dash.
  */
+// vi-only: a pattern read against game text.
 const ACTIVE_WORD = String.raw`(?:k[ií]ch\s+ho[aạ]t(?:\s+ch[uủ]\s+đ[oộ]ng)?|active(?:\s+ability)?)`
 const ACTIVE_LABEL = new RegExp(String.raw`^${ACTIVE_WORD}\s*[:–—-]\s*|\s+[–—-]\s*${ACTIVE_WORD}\s*\.?$`, "i")
 

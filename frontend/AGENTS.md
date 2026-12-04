@@ -59,6 +59,11 @@ An allow list in a lint rule holds only code that existed when the rule came, an
 - When a screen or component is replaced, delete the old files, their tests, their CSS and the paragraphs of the docs
   that describe them in the same change.
 - Never branch on display text. Values are codes (`"OWN" | "CAPTURED"`); labels live in a lookup table.
+- Interface words of the Wiki, Stream and `packages/ui` keep their English beside the Vietnamese: `text("…", "…")`,
+  a row `[vietnamese, english]` or an object `{ vi, en }` / `{ label, english }`, never in a second table elsewhere.
+  `pnpm lint` reads them with `packages/ui/lint/ui-text.ts` and fails on new Vietnamese without English; Vietnamese
+  that is not interface text (game text matched, song titles) gets a `// vi-only: <why>` comment above it. Admin's
+  Bản dịch page lists what is still missing (ADR-046).
 
 ## Stylesheets
 

@@ -1,0 +1,181 @@
+/* In the components layer so Tailwind utilities on the same elements can still override. */
+@layer components {
+  .trans-content {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  /* Phones swipe the languages as a strip of plates; wide screens lay them out in one row. */
+  .trans-languages {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(176px, 58%);
+    gap: 8px;
+    margin-inline: -4px;
+    padding: 0 4px 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .trans-languages > * {
+    scroll-snap-align: start;
+  }
+
+  .trans-board {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* On a phone the parts are one row of tiles to swipe, without the group headings. */
+  .trans-areas {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: 4px;
+    margin-inline: -4px;
+    padding: 0 4px 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .trans-area-group {
+    display: contents;
+  }
+  .trans-area-group-title {
+    display: none;
+  }
+
+  .trans-missing {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .trans-missing h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .trans-missing-count {
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--aov-warning);
+  }
+
+  .trans-entries {
+    display: grid;
+    gap: 6px;
+  }
+  /* A phone row: the mark, the name and the button on top, the missing parts below. */
+  .trans-entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "socket title open"
+      "fields fields fields";
+    gap: 8px 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: var(--aov-radius-card);
+    background: var(--aov-surface);
+    box-shadow: inset 0 0 0 1px var(--aov-line);
+  }
+  .trans-entry-title {
+    grid-area: title;
+    min-width: 0;
+  }
+  .trans-entry-name {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--aov-text);
+  }
+  .trans-entry-fields {
+    grid-area: fields;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .trans-entry-fields > li {
+    padding: 2px 8px;
+    border: 1px solid var(--aov-line);
+    border-radius: var(--aov-radius-pill);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--aov-text-soft);
+    background: var(--aov-raised);
+  }
+  /* A text that only repeats the Vietnamese reads the same as no text to that language's reader. */
+  .trans-entry-fields > li[data-copied] {
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--aov-warning) 60%, transparent);
+    background: var(--aov-warning-soft);
+  }
+  .trans-entry-copied {
+    color: var(--aov-warning);
+  }
+  .trans-entry-open {
+    grid-area: open;
+  }
+
+  @media (min-width: 900px) {
+    .trans-languages {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      grid-template-columns: repeat(auto-fit, minmax(188px, 1fr));
+      margin-inline: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    /* Wide screens keep the parts in a column beside the list, grouped as the catalogs are. */
+    .trans-board {
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .trans-areas {
+      position: sticky;
+      top: calc(var(--aov-topbar) + 12px);
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      gap: 2px;
+      margin-inline: 0;
+      padding: 8px;
+      overflow: visible;
+      border-radius: var(--aov-radius-card);
+      background: var(--aov-surface);
+      box-shadow: inset 0 0 0 1px var(--aov-line);
+    }
+    .trans-area-group {
+      display: grid;
+      gap: 2px;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--aov-line);
+    }
+    .trans-area-group-title {
+      display: block;
+      padding: 0 10px 2px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--aov-muted);
+    }
+
+    /* A wide row: mark, name, the missing parts, then the button. */
+    .trans-entry {
+      grid-template-columns: auto minmax(160px, 1fr) minmax(0, 1.6fr) auto;
+      grid-template-areas: "socket title fields open";
+      padding: 8px 12px;
+    }
+  }
+}

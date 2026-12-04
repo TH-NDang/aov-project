@@ -99,6 +99,8 @@ export function BackendItemsPage() {
   const canPublish = !!actor?.capabilities.includes("item:publish")
   const [group, setGroup] = useSearchParam("group")
   const [selectedId, setSelectedId] = useSearchParam("item")
+  // The translation page opens an entry in the language it still misses.
+  const [languageParam] = useSearchParam("language")
   const [statParam, setStatParam] = useSearchParam("stats")
   const [layoutParam, setLayoutParam] = useSearchParam("layout")
   // As on the Wiki: the shop board where its three columns fit, a list by tier on a phone; the address can ask for either.
@@ -598,7 +600,7 @@ export function BackendItemsPage() {
           initialLanguage={
             translationView && translationView.entryId === selectedId && translationView.locale === context.locale
               ? translationView.language
-              : undefined
+              : languageParam || undefined
           }
           onLanguageChange={(language) => setTranslationView({ entryId: selectedId, locale: context.locale, language })}
           initialSection={editTarget?.revisionId === selected.revision.id ? editTarget.section : undefined}

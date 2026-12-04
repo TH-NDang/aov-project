@@ -2,6 +2,7 @@ package com.wikiaov.enchantment.internal.catalog.persistence;
 
 import com.wikiaov.enchantment.internal.catalog.persistence.entity.EnchantmentRevision;
 import com.wikiaov.platform.RevisionState;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -23,4 +24,26 @@ public interface EnchantmentRevisionRepository extends JpaRepository<Enchantment
                 select f.id from EnchantmentPatchChange f where f.patchVariantId = :variantId and f.toRevisionId = r.id))
             """)
     List<EnchantmentRevision> publishedForChanges(UUID rulesetId, UUID variantId);
+
+    /** One published revision of an entry, with the entry's code. */
+    interface PublishedRevision {
+        UUID getOwnerId();
+
+        String getCode();
+
+        UUID getRevisionId();
+
+        Instant getPublishedAt();
+
+        long getPublicationSequence();
+    }
+
+    /** Every published revision of every enchantment, for the translation coverage. */
+    @Query("""
+            select r.ownerId as ownerId, e.code as code, r.id as revisionId, r.publishedAt as publishedAt,
+            r.publicationSequence as publicationSequence
+            from EnchantmentRevision r, EnchantmentIdentity e
+            where e.id = r.ownerId and r.state = com.wikiaov.platform.RevisionState.PUBLISHED
+            """)
+    List<PublishedRevision> publishedRevisions();
 }

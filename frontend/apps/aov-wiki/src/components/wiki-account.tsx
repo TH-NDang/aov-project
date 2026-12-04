@@ -23,6 +23,7 @@ export function WikiAccountMenu() {
     product: "wiki" as const,
     locale,
     onLocaleChange: setLocale,
+    // vi-only: each language is named in its own language.
     languages: [
       { code: "vi-VN", name: "Tiếng Việt" },
       { code: "en-US", name: "English" },

@@ -33,6 +33,7 @@ export const NAV_ICONS = {
   videos: gameIcon("clapperboard"),
   channelVideos: gameIcon("film-strip"),
   patchWatch: gameIcon("newspaper"),
+  translations: gameIcon("talk"),
   streams: gameIcon("tv"),
   competition: gameIcon("crossed-swords"),
   competitionProfile: gameIcon("id-card"),

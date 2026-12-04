@@ -9,6 +9,7 @@ const list = (words: string) => new Set(words.trim().split(/\s+/))
  * Everyday words in lower case: those players took as nicknames, given names that are also heroes, and the words that
  * open sentences. The last ones also tell a capital letter at the start of a sentence from the first word of a name.
  */
+// vi-only: words matched in written text, never shown.
 export const everydayWords: ReadonlySet<string> = list(`
   a an and the this that these those his her their its my me your you we our us they he she it all any some none both
   each every one two three four five six seven eight nine ten twenty hundred zero first second third last next new old
@@ -56,6 +57,7 @@ export const everydayCapitals: ReadonlySet<string> = list(`
 `)
 
 /** Places, which provincial and national teams are named after. */
+// vi-only: words matched in written text, never shown.
 export const placeNames: ReadonlySet<string> = new Set(
   `an giang, bà rịa - vũng tàu, vũng tàu, bạc liêu, bắc giang, bắc kạn, bắc ninh, bến tre, bình dương, bình định, bình phước,
   bình thuận, cà mau, cao bằng, cần thơ, đà lạt, đà nẵng, đắk lắk, đắk nông, điện biên, đồng nai, đồng tháp, gia lai,
@@ -75,6 +77,7 @@ export const placeNames: ReadonlySet<string> = new Set(
 /**
  * The game itself. Some organizations use it as their short name, but a text that says it speaks of the game.
  */
+// vi-only: words matched in written text, never shown.
 export const gameNames: ReadonlySet<string> = new Set([
   "aov",
   "rov",
@@ -90,9 +93,11 @@ export const gameNames: ReadonlySet<string> = new Set([
 ])
 
 /** The words before a name that say what it is, per kind; teams and people are often introduced so. */
+// vi-only: words matched in written text, never shown.
 const people =
   "tuyển thủ|đội trưởng|bình luận viên|blv|huấn luyện viên|hlv|phân tích viên|người dẫn chương trình|mc|player|captain|caster|coach|host|analyst"
 
+// vi-only: words matched in written text, never shown.
 export const introductions: Readonly<Record<string, string>> = {
   team: "đội tuyển|đội|câu lạc bộ|clb|team",
   player: people,
