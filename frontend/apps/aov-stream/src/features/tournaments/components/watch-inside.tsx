@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { LiveChat } from "../../../components/live-chat"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { countsAt } from "../../../lib/watch-place"
@@ -149,8 +150,22 @@ export function WatchInside({
   width: number
 }): ReactNode {
   const { text } = useStreamLocale()
+  const video = useWatch((view) => view.video)
   if (kind === "NONE") return <WatchLine match={match} facts={facts} />
   const beside = shape.shape === "side" || shape.shape === "turned"
+  if (kind === "CHAT") {
+    const chat = (
+      <aside key="chat" className="tn-room-side">
+        {video && <LiveChat key={video} video={video} />}
+      </aside>
+    )
+    const line = (
+      <div key="bar" className="tn-room-bar">
+        <WatchLine match={match} facts={facts} />
+      </div>
+    )
+    return beside ? [chat, line] : [line, chat]
+  }
   const barWidth = beside ? shape.video.width + shape.companion : width
   const companion = (
     <aside key="companion" className="tn-room-side" aria-label={text("Theo dõi trận", "Following the match")}>

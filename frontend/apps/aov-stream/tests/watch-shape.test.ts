@@ -108,3 +108,9 @@ test("a screen that lay on its side before has not been turned", () => {
 test("a keyboard that takes the half of an upright screen does not turn it", () => {
   assert.equal(turnedOver({ width: 390, height: 664 }, { width: 390, height: 300 }), false)
 })
+
+test("the chat of a live broadcast stands beside the video on a wide window and under it on a phone", () => {
+  assert.equal(room(1440, 789, "CHAT"), "side 1120 × 630 320 56 roomy")
+  assert.equal(room(390, 664, "CHAT"), "stack, phone 390 × 219 390 56 roomy")
+  assert.equal(room(844, 390, "CHAT"), "turned 580 × 326 264 56 tight")
+})

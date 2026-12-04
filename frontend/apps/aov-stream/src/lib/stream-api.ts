@@ -23,6 +23,11 @@ const PROBLEMS: Record<string, [string, string]> = {
     "Chưa dịch được bài này. Thử lại sau nhé.",
     "This post could not be translated. Try again later.",
   ],
+  LIVE_CHAT_TOO_FAST: ["Chậm lại chút rồi gửi tiếp nhé.", "Slow down a little, then send again."],
+  LIVE_CHAT_MUTED: ["Bạn đang bị tạm khóa chat.", "You cannot chat for a while."],
+  LIVE_CHAT_CLOSED: ["Buổi phát đã kết thúc, chat chỉ còn đọc.", "The broadcast is over; the chat is read only."],
+  LIVE_CHAT_INVALID: ["Tin nhắn tối đa 200 ký tự.", "A message has at most 200 characters."],
+  LIVE_CHAT_FULL: ["Phòng chat đang quá đông. Thử lại sau nhé.", "The chat is too busy now. Try again later."],
 }
 
 /**

@@ -20,4 +20,11 @@ public interface PageLiveRepository extends JpaRepository<PageLive, UUID> {
             order by l.startedAt desc, l.pageId
             """)
     Page<PageLive> active(Instant since, Kind editorialKind, Pageable pageable);
+
+    /** Whether a broadcast started after {@code since} on a published page plays the video with this id. */
+    @Query("""
+            select count(l) > 0 from PageLive l join PageRecord g on g.id = l.pageId
+            where l.startedAt > :since and g.publishedContent is not null and locate(:videoId, l.url) > 0
+            """)
+    boolean playsVideo(String videoId, Instant since);
 }

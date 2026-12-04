@@ -68,6 +68,26 @@ community:
     # Claude Haiku 5.5 prices per million tokens, for the budget.
     input-usd-per-million: 0.10
     output-usd-per-million: 0.50
+  live-chat:
+    # The site's own chat beside a live broadcast, with the broadcast's YouTube chat (ADR-046). A key of a Google project
+    # of its own gives the chat a whole quota of its own; without one the channel viewer's key is shared.
+    youtube-api-key: ${YOUTUBE_CHAT_API_KEY:${YOUTUBE_API_KEY:}}
+    youtube-api-url: ${COMMUNITY_YOUTUBE_API_URL:https://www.googleapis.com/youtube/v3}
+    # Reading a chat costs 5 units: 3000 units read it every 12 seconds for 2 hours a day. With a key of its own,
+    # raise it toward Google's 10,000.
+    youtube-daily-units: ${COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS:3000}
+    youtube-interval: ${COMMUNITY_LIVE_CHAT_YOUTUBE_INTERVAL:PT12S}
+    recent: 60
+    max-listeners: 3000
+    max-relays: 3
+    heartbeat: PT20S
+    stream-timeout: PT30M
+    min-gap: PT2S
+    per-minute: 12
+    repeat-window: PT1M
+    translation-batch: 40
+    translation-every: PT3S
+    translations-per-hour: 2000
   image-reader:
     # The image reader of the match recorder (ADR-045) on the stack's own network; empty turns reading pictures off.
     url: ${IMAGE_READER_URL:}

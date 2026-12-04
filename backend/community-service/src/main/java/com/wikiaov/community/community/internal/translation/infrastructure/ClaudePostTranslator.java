@@ -139,7 +139,7 @@ class ClaudePostTranslator implements PostTranslator, DisposableBean {
         return root;
     }
 
-    private static Map<String, Object> object(Map<String, Object> properties, List<String> required) {
+    static Map<String, Object> object(Map<String, Object> properties, List<String> required) {
         var ordered = new LinkedHashMap<String, Object>();
         required.forEach(name -> ordered.put(name, properties.get(name)));
         var object = new LinkedHashMap<String, Object>();
