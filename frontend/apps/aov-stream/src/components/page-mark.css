@@ -33,6 +33,7 @@
   line-height: 1;
 }
 /* A circuit's mark is drawn, not pictured, so it keeps more room from the edge than a logo. */
-.pm[data-mark] {
-  padding: 15%;
+.pm[data-mark] > svg {
+  width: 70%;
+  height: 70%;
 }

@@ -837,8 +837,9 @@ html[data-room] .hub-topnav {
   font-weight: 700;
 }
 /* A circuit's mark on the plate, drawn, so with a little more room than a logo. */
-.stream-image[data-mark] {
-  padding: 14%;
+.stream-image[data-mark] > svg {
+  width: 72%;
+  height: 72%;
 }
 /*
  * A circuit's mark (StreamCircuitMark) takes the colours of what it stands on: the text's, and the accent for the

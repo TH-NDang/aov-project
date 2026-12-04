@@ -120,6 +120,7 @@
   }
 }
 /* The mark of the circuit a lane stands for, drawn, so with more room than a logo. */
-.tn-logo[data-mark] {
-  padding: 15%;
+.tn-logo[data-mark] > svg {
+  width: 70%;
+  height: 70%;
 }

@@ -26,7 +26,7 @@ export function CircuitMarkTile({
       aria-label={label}
       aria-hidden={label ? undefined : true}
       className={cn(
-        "grid shrink-0 place-items-center bg-card p-[15%] text-foreground [--circuit-mark-secondary:var(--primary)]",
+        "grid shrink-0 place-items-center bg-card text-foreground [--circuit-mark-secondary:var(--primary)] [&>svg]:size-[70%]",
         className,
       )}
     >
