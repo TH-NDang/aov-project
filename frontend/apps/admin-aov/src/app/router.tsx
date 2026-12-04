@@ -358,6 +358,13 @@ const routes: RouteObject[] = [
             lazy: async () => ({ Component: (await import("@/features/community/components/page-review")).PageReview }),
           },
           {
+            path: "live-chats",
+            handle: title("Chat trực tiếp"),
+            lazy: async () => ({
+              Component: (await import("@/features/community/components/live-chat-moderation")).LiveChatModeration,
+            }),
+          },
+          {
             path: "tournaments/:tournamentId",
             handle: {
               ...handle((match) => (

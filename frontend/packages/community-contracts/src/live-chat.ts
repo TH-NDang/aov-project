@@ -38,10 +38,20 @@ export type LiveChatRoom = {
 
 /**
  * What the stream of a room sends, by event name. `spreadMillis` is how long the next batch of the same source is
- * away, so a viewer can let a batch in bit by bit; `texts` holds an empty text for a message that needs no translation.
+ * away, so a viewer can let a batch in bit by bit; `texts` holds only the messages that needed a translation.
  */
 export type LiveChatEvent =
   | { type: "state"; open: boolean; youtube: LiveChatYouTube; translation: boolean }
   | { type: "messages"; messages: LiveChatMessage[]; spreadMillis: number }
   | { type: "hidden"; ids: string[] }
   | { type: "translations"; locale: string; texts: Record<string, string> }
+
+/** A room followed now on one process of the service, with how many follow it. */
+export type LiveChatFollowedRoom = { platform: string; videoId: string; viewers: number }
+
+/** A message of the site's chat as a moderator reads it: when it was taken down and until when its writer is muted. */
+export type LiveChatModeratedMessage = {
+  message: LiveChatMessage
+  hiddenAt: string | null
+  authorMutedUntil: string | null
+}
