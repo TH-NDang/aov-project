@@ -6,7 +6,7 @@ import { Chip } from "./parts"
 const POOLS = [1, 2, 3, 4, 5, 6, 7, 8]
 
 /**
- * Where a team came from and the draw pot it went in, as the organizer's draw show says them: "AOG" and "Nhóm 1". The
+ * Where a team came from and the draw pot it went in, as the organizer's draw show says them: "AOG" and pot 1. The
  * names a competition already uses are offered again, so its regions read the same on every team.
  */
 export function EntryDrawFields({

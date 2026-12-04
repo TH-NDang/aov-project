@@ -2,7 +2,7 @@ import type { CompetitionVenue, CompetitionView } from "@aov/community-contracts
 import { playDay } from "./match-days.ts"
 import { competitionMatches, planZone } from "./match-model.ts"
 
-/** Days in a row that one stage plays at one place: a band of the calendar, such as "Swiss · Việt Nam, 3–6 Dec". */
+/** Days in a row that one stage plays at one place: a band of the calendar, such as "Swiss · Vietnam, 3–6 Dec". */
 export type CalendarRun = { stageCode: string; start: string; end: string; venue: CompetitionVenue | null }
 export type CalendarDay = { day: string; matches: number; run: number | null; inMonth: boolean }
 /** A week of a month, Monday first, with the parts of the runs that fall in it as column spans. */
