@@ -4,12 +4,20 @@ import { useMutation } from "@tanstack/react-query"
 import { tournamentApi } from "@/features/tournaments/api/tournament-api"
 import { errorMessage } from "@/lib/api/errors"
 import { CaptureRefused, FrameCapture, canCaptureFrames } from "../components/game/frame-capture"
-import { pictureThings, sentScale, wholeRegion, type PictureThing, type Region } from "../model/picture-reading"
+import {
+  NO_PEOPLE,
+  pictureThings,
+  sentScale,
+  wholeRegion,
+  type PicturePeople,
+  type PictureThing,
+  type Region,
+} from "../model/picture-reading"
 
 /** A picture to read: the frame of the video taken here, or an image pasted or chosen. */
 export type Picture = { canvas: HTMLCanvasElement; url: string; width: number; height: number }
 
-/** Whether arcana names are read as well; slower, so it is asked for and remembered in this browser. */
+/** Whether names (arcana, teams, players) are read as well; slower, so it is asked for and remembered in this browser. */
 const TEXT_KEY = "esp-picture-text"
 
 const savedText = () => {
@@ -35,16 +43,20 @@ async function cutOut(canvas: HTMLCanvasElement, region: Region) {
   return blobOf(out, "image/jpeg", 0.92)
 }
 
+/** Takes a picture of the video without what its player draws over it; see MatchPlayerHandle.clean. */
+type Clean = (grab: () => Promise<HTMLCanvasElement>) => Promise<HTMLCanvasElement>
+
 const isAborted = (error: unknown) => error instanceof DOMException && error.name === "AbortError"
 
 /** How long the dialog takes to fade away, so a picture taken again does not show it. */
 const DIALOG_FADE_MS = 300
 
 /**
- * The picture of the desk and what was read in it. A new picture is read whole at once; a region drawn on it is read
- * again by itself. The reading outlives the dialog, so its things stay at hand while they are dropped into the game.
+ * The picture of the desk and what was read in it: the catalogue of the game on the desk, and the match's teams and
+ * their players. A new picture is read whole at once; a region drawn on it is read again by itself. The reading outlives
+ * the dialog, so its things stay at hand while they are dropped into the game.
  */
-export function usePictureDesk(catalog: Catalog | undefined) {
+export function usePictureDesk(catalog: Catalog | undefined, people: PicturePeople = NO_PEOPLE) {
   const capture = useRef<FrameCapture | null>(null)
   const [open, setOpen] = useState(false)
   const [picture, setPicture] = useState<Picture | null>(null)
@@ -57,7 +69,13 @@ export function usePictureDesk(catalog: Catalog | undefined) {
   const latest = useRef<AbortController | null>(null)
   const read = useMutation({
     mutationFn: async ({ blob, signal, words }: { blob: Blob; signal: AbortSignal; words: boolean }) =>
-      tournamentApi.readPicture(blob, catalog!.resolvedContext!, words, signal),
+      tournamentApi.readPicture(
+        blob,
+        catalog!.resolvedContext!,
+        words,
+        { teams: people.teams.map((team) => team.id), players: people.players.map((player) => player.id) },
+        signal,
+      ),
     meta: { silent: true },
   })
 
@@ -92,16 +110,20 @@ export function usePictureDesk(catalog: Catalog | undefined) {
 
   /**
    * Takes the frame the video shows, before the dialog covers it, and opens the dialog with it. Where the browser
-   * cannot take it, the dialog opens for a picture to be pasted or chosen.
+   * cannot take it, the dialog opens for a picture to be pasted or chosen. `clean` takes it without what the player
+   * draws over a paused video.
    */
-  const take = async (element: Element | null) => {
+  const take = async (element: Element | null, clean?: Clean) => {
     if (taking) return
     setProblem(null)
     if (element && canCaptureFrames()) {
       setTaking(true)
       try {
-        capture.current ??= new FrameCapture()
-        await show(await capture.current.grab(element))
+        const frames = (capture.current ??= new FrameCapture())
+        // The tab is shared first: the video runs only for the picture, not while the browser asks.
+        await frames.prepare()
+        const grab = () => frames.grab(element)
+        await show(await (clean ? clean(grab) : grab()))
       } catch (failure) {
         setProblem(failure instanceof CaptureRefused ? failure.message : errorMessage(failure))
       } finally {
@@ -131,8 +153,8 @@ export function usePictureDesk(catalog: Catalog | undefined) {
     taking,
     /** What the latest reading found, named by the catalogue of the game on the desk. */
     things: useMemo<PictureThing[]>(
-      () => (answer && catalog ? pictureThings(answer.reading, catalog, answer.region) : []),
-      [answer, catalog],
+      () => (answer && catalog ? pictureThings(answer.reading, catalog, answer.region, people) : []),
+      [answer, catalog, people],
     ),
     missingIcons: answer?.reading.missingIcons ?? 0,
     /** Things already dropped into the game from this reading. */
@@ -142,10 +164,10 @@ export function usePictureDesk(catalog: Catalog | undefined) {
     setOpen,
     take,
     /** Takes the frame again once the dialog is out of the picture. */
-    retake: async (element: Element | null) => {
+    retake: async (element: Element | null, clean?: Clean) => {
       setOpen(false)
       await new Promise((resolve) => setTimeout(resolve, DIALOG_FADE_MS))
-      await take(element)
+      await take(element, clean)
     },
     /** A picture pasted, dropped or chosen. */
     openFile: async (file: Blob) => {

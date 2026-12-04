@@ -6,6 +6,7 @@ import com.wikiaov.community.tournament.internal.application.TournamentErrors;
 import com.wikiaov.community.tournament.internal.catalog.application.WikiCatalog;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.SkinHead;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Reference;
 import com.wikiaov.community.tournament.internal.imagereading.application.ImageReadingView.Alternative;
 import com.wikiaov.community.tournament.internal.imagereading.application.ImageReadingView.Box;
@@ -14,7 +15,10 @@ import com.wikiaov.community.tournament.internal.imagereading.application.ImageR
 import com.wikiaov.community.tournament.internal.imagereading.application.ImageReadingView.Source;
 import com.wikiaov.community.tournament.internal.imagereading.application.port.ImageReader;
 import com.wikiaov.community.tournament.internal.imagereading.application.port.ImageReader.Thing;
+import com.wikiaov.community.tournament.internal.registry.persistence.PlayerRepository;
+import com.wikiaov.community.tournament.internal.registry.persistence.TeamRepository;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -26,27 +30,41 @@ import org.springframework.stereotype.Service;
 
 /**
  * Reads a picture an editor captured in the match recorder (ADR-045): the heroes, items, emblems and spells of the
- * game's catalogue by their icons, a hero's skins included, and arcana by their names when the text is asked for. The
- * answer names catalogue references, so Admin places them like a pick from its own lists.
+ * game's catalogue by their icons, a hero's skins included, the game's teams by their logos, and arcana, teams and
+ * players by their names when the text is asked for. The answer names catalogue, team and player references, so Admin
+ * places them like a pick from its own lists.
  */
 @Service
 public class ImageReadings {
     private static final Map<String, Kind> KINDS = Map.of("hero", Kind.HERO, "item", Kind.ITEM, "enchantment",
-            Kind.ENCHANTMENT, "spell", Kind.SPELL, "arcana", Kind.ARCANA);
+            Kind.ENCHANTMENT, "spell", Kind.SPELL, "arcana", Kind.ARCANA, "team", Kind.TEAM, "player", Kind.PLAYER);
+    /** Two teams play a game; a few more leave room for a picture of a whole day. */
+    static final int MAX_TEAMS = 4;
+    static final int MAX_PLAYERS = 60;
 
     private final ImageReaderSettings settings;
     private final WikiCatalog catalogs;
     private final ImageReader reader;
+    private final TeamRepository teams;
+    private final PlayerRepository players;
 
-    public ImageReadings(ImageReaderSettings settings, WikiCatalog catalogs, ImageReader reader) {
+    public ImageReadings(ImageReaderSettings settings, WikiCatalog catalogs, ImageReader reader, TeamRepository teams,
+            PlayerRepository players) {
         this.settings = settings;
         this.catalogs = catalogs;
         this.reader = reader;
+        this.teams = teams;
+        this.players = players;
     }
 
+    /**
+     * Reads a picture with the catalogue of a game and, when given, the game's teams (found by logo and name) and the
+     * players of their rosters (found by name, with the lane mark beside the name).
+     */
     @PreAuthorize("hasAuthority('tournament:write')")
     public ImageReadingView read(byte[] image, String region, String locale, @Nullable UUID seasonId,
-            @Nullable UUID patchVariantId, boolean includeUnscoped, boolean text) {
+            @Nullable UUID patchVariantId, boolean includeUnscoped, boolean text, List<UUID> teamIds,
+            List<UUID> playerIds) {
         if (!settings.enabled()) {
             throw new ApiException(TournamentErrorCode.TOURNAMENT_IMAGE_READER_UNAVAILABLE,
                     "Reading pictures is turned off on this server.");
@@ -54,9 +72,13 @@ public class ImageReadings {
         if (image.length == 0 || image.length > settings.maxImageBytes()) {
             throw TournamentErrors.invalid("Send a picture of at most " + settings.maxImageBytes() + " bytes.");
         }
+        if (teamIds.size() > MAX_TEAMS || playerIds.size() > MAX_PLAYERS) {
+            throw TournamentErrors.invalid("Name at most " + MAX_TEAMS + " teams and " + MAX_PLAYERS + " players.");
+        }
 
         var catalog = catalogs.read(region, locale, seasonId, patchVariantId, includeUnscoped);
         var things = things(catalog, catalogs.skinHeads(region));
+        things.addAll(people(teamIds, playerIds));
         if (things.isEmpty()) {
             throw TournamentErrors.invalid("The catalogue of this game holds nothing to look for.");
         }
@@ -114,6 +136,37 @@ public class ImageReadings {
         return things;
     }
 
+    /** The teams by their logos and names, the players by their nicknames and the other names they go by. */
+    private List<Thing> people(List<UUID> teamIds, List<UUID> playerIds) {
+        var things = new ArrayList<Thing>();
+        if (!teamIds.isEmpty()) {
+            for (var row : teams.findAllById(new LinkedHashSet<>(teamIds))) {
+                var team = row.getContent();
+                var logos = Arrays.asList(team.logoUrl(), team.logoDarkUrl()).stream()
+                        .filter(url -> !blank(url)).distinct().toList();
+                things.add(new Thing("team", row.getId().toString(), team.name(),
+                        names(team.shortName(), team.aliases()), logos));
+            }
+        }
+        if (!playerIds.isEmpty()) {
+            for (var row : players.findAllById(new LinkedHashSet<>(playerIds))) {
+                var player = row.getContent();
+                things.add(new Thing("player", row.getId().toString(), player.nickname(),
+                        names(null, player.aliases()), List.of()));
+            }
+        }
+        return things;
+    }
+
+    private static List<String> names(@Nullable String first, List<String> others) {
+        var names = new LinkedHashSet<String>();
+        if (!blank(first)) {
+            names.add(first);
+        }
+        others.stream().filter(name -> !blank(name)).forEach(names::add);
+        return List.copyOf(names);
+    }
+
     private static void addIcons(List<Thing> things, String kind, List<Reference> references) {
         for (var reference : references) {
             if (!blank(reference.iconUrl())) {
@@ -141,9 +194,16 @@ public class ImageReadings {
             }
             found.add(new Found(kind, id, new Box(thing.x(), thing.y(), thing.width(), thing.height()), thing.score(),
                     thing.sure(), alternatives, "text".equals(thing.by()) ? Source.TEXT : Source.ICON, thing.text(),
-                    thing.count()));
+                    thing.count(), thing.grey(), lane(thing.lane())));
         }
         return new ImageReadingView(reading.width(), reading.height(), found, reading.missingIcons());
+    }
+
+    private static @Nullable Lane lane(@Nullable String value) {
+        return value == null
+                ? null
+                : Arrays.stream(Lane.values()).filter(lane -> lane.name().equals(value))
+                        .findFirst().orElse(null);
     }
 
     private static @Nullable Kind kind(@Nullable String value) {

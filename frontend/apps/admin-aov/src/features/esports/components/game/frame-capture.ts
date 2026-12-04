@@ -45,9 +45,14 @@ export class FrameCapture {
     return !!this.stream?.getVideoTracks().some((track) => track.readyState === "live")
   }
 
+  /** Asks the browser to share the tab, unless it is shared already. */
+  async prepare() {
+    if (!this.sharing) await this.start()
+  }
+
   /** What `element` shows now, as the tab is shared. The first picture asks the browser to share the tab. */
   async grab(element: Element): Promise<HTMLCanvasElement> {
-    if (!this.sharing) await this.start()
+    await this.prepare()
     const video = this.video!
     await nextFrame(video)
     const { videoWidth: width, videoHeight: height } = video

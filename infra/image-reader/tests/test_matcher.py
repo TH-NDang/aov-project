@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from reader import samples
-from reader.matcher import Matcher, Template, TemplateSet
+from reader.matcher import Matcher, Template, TemplateSet, greyed
 from tests.fixtures import drawn_screen, drawn_templates, overlap
 
 
@@ -62,6 +62,20 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(len(found), 1)
         other = "flicker-2" if found[0].id == "flicker" else "flicker"
         self.assertIn(("spell", other), found[0].alternatives)
+
+    def test_finds_a_hero_drawn_in_grey_and_tells_it_grey(self):
+        heroes = [t for t in self.templates if t.kind == "hero"]
+        picture = samples.screen(800, 450, 8)
+        samples.paste(picture, greyed(heroes[0].picture), 120, 140, 44, round_cut=False)
+        samples.paste(picture, heroes[1].picture, 420, 140, 44, round_cut=True)
+        found = {f.id: f for f in self.matcher.read(picture)}
+        self.assertTrue(found[heroes[0].id].grey)
+        self.assertGreaterEqual(overlap(found[heroes[0].id].box, (120, 140, 44, 44)), 0.6)
+        self.assertFalse(found[heroes[1].id].grey)
+
+    def test_reads_no_grey_hero_in_a_colourful_icon(self):
+        picture, placed = drawn_screen(self.templates, 9, count=12)
+        self.assertEqual([f.id for f in self.matcher.read(picture) if f.grey], [])
 
     def test_refuses_an_empty_template_list(self):
         with self.assertRaises(ValueError):

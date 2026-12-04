@@ -92,6 +92,36 @@
   .esp-tray-thing[data-used] {
     opacity: 0.45;
   }
+  /* A hero the picture draws in grey, as a ban: shown so, a tag in the corner. */
+  .esp-tray-thing[data-grey] img {
+    filter: grayscale(1);
+  }
+  .esp-tray-thing[data-grey]::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--destructive) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+    pointer-events: none;
+  }
+  /* A player: the lane mark and the name, as wide as the name. */
+  .esp-tray-thing[data-wide] {
+    display: inline-flex;
+    gap: 4px;
+    width: auto;
+    max-width: 160px;
+    padding-inline: 8px;
+  }
+  .esp-tray-name {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .esp-tray-count {
     position: absolute;
     right: 1px;
@@ -115,6 +145,9 @@
     .esp-tray-thing {
       width: 44px;
       height: 44px;
+    }
+    .esp-tray-thing[data-wide] {
+      width: auto;
     }
   }
 }

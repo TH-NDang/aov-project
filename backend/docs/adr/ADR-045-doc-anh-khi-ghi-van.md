@@ -65,3 +65,27 @@ mang trang phục, nên đầu tướng mặc định không đủ.
   không đọc được, dịch vụ vắng; client HTTP; đọc trang phục theo trang; quyền và tham số của endpoint.
 - Thử trên ba ảnh thật (khung phát sóng 1440, trang Stream, bảng tổng kết): khoảng 45 đến 58 thứ mỗi ảnh, không thấy nhận
   nhầm trong các thứ `sure` khi xem lại bằng mắt.
+
+## Bổ sung 04/12/2026
+
+Chủ dự án thử trên ảnh thật và muốn thêm: nhận tướng cấm, bỏ chữ tiêu đề và thanh dưới của YouTube khỏi khung chụp, nhận logo
+và tên đội, nhận tên tuyển thủ cùng đường họ đi.
+
+- **Tướng cấm:** mỗi tướng có thêm một bản xám, dò riêng trên những ô gần như không có màu; tìm được theo cách này thì trả
+  `grey: true` và khay kết quả vẽ xám có gạch chéo. Vẫn là so khớp ảnh, nên tướng cấm vẽ bằng ảnh toàn thân bị cắt (không
+  phải đầu tướng) có thể không nhận được.
+- **Đội và tuyển thủ:** trình ghi gửi thêm `teams` và `players` (tối đa 4 đội, 60 tuyển thủ, của trận đang ghi).
+  `community-service` gửi sang `image-reader` mỗi đội với tên, tên viết tắt, biệt danh và hai logo (nền sáng, nền tối), mỗi
+  tuyển thủ với tên và biệt danh. Logo được so bằng sáng tối (đường viền và hình trên nền xám, đảo sáng tối cũng tính) vì màn
+  hình hay vẽ logo một màu. Tên đọc bằng OCR như bảng ngọc, thêm một lần đọc ảnh xoay ngang cho tên viết dọc theo thẻ.
+- **Đường:** năm dấu đường được dò ở mọi cỡ; mỗi tên tuyển thủ ghép với một dấu gần nhất, mỗi dấu một tên, tổng khoảng cách
+  nhỏ nhất. Kết quả `{kind PLAYER, lane}`; khay có nút "Xếp N tuyển thủ vào đội hình" ghi tất cả bằng một thay đổi, một lần
+  hoàn tác, hỏi trước khi thay người đã ghi. Kéo một tuyển thủ chỉ thả được vào ghế của đội họ; kéo logo đội vào một bên của
+  bảng cấm chọn thì đổi bên khi đội đang ở bên kia.
+- **Khung chụp sạch:** YouTube vẽ tiêu đề, "Video khác" và thanh điều khiển lên video đang dừng. Khi chụp một video đang
+  dừng, trình ghi cho nó chạy im lặng từ 4 giây trước (theo tốc độ phát) tới đúng giây đó, chụp lúc đang chạy, rồi dừng lại
+  đúng chỗ cũ; trang không nhận thời gian hay trạng thái phát trong lúc đó. Video đang chạy thì chụp ngay.
+
+Kiểm chứng: test Python với thẻ tuyển thủ, dấu đường và logo tự vẽ (mọi cỡ, mọi nền, logo trắng); dấu đường đúng trên ba màn
+hình thật (cấm chọn, phù hiệu, danh sách tuyển thủ). Logo và tên tuyển thủ chỉ thử bằng ảnh tự vẽ, vì ảnh logo thật và model OCR
+không tải được từ máy thử; cần thử lại trên máy chủ.

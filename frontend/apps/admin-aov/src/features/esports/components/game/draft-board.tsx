@@ -55,6 +55,7 @@ export function DraftBoard({
   onSelect,
   onSwapSides,
   drop,
+  dropSide,
 }: {
   game: GameView
   slots: BoardSlot[]
@@ -67,6 +68,8 @@ export function DraftBoard({
   onSwapSides?: () => void
   /** How a slot takes a hero carried from a picture, while recording. */
   drop?: (slot: BoardSlot) => DropZone
+  /** How a side takes a team carried from a picture, while recording. */
+  dropSide?: (side: Side) => DropZone
 }) {
   const slot = (entry: BoardSlot) => {
     const team = game.sides[entry.side].team
@@ -145,7 +148,7 @@ export function DraftBoard({
         </Button>
       )}
       {SIDES.map((side) => (
-        <div key={side} className="esp-draft-side" data-side={side}>
+        <div key={side} className="esp-draft-side" data-side={side} {...dropSide?.(side)}>
           {KINDS.map((kind) => (
             <div
               key={kind}

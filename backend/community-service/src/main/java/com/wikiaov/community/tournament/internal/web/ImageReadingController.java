@@ -6,8 +6,10 @@ import com.wikiaov.community.tournament.internal.imagereading.application.ImageR
 import com.wikiaov.community.tournament.internal.imagereading.application.ImageReadings;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,11 +33,15 @@ public class ImageReadingController implements ImageReadingApi {
             @RequestParam(defaultValue = "vi-VN") String locale, @RequestParam(required = false) UUID seasonId,
             @RequestParam(required = false) UUID patchVariantId,
             @RequestParam(defaultValue = "false") boolean includeUnscoped,
-            @RequestParam(defaultValue = "false") boolean text, HttpServletRequest request) throws IOException {
-        QueryParameters.requireOnly(request,
-                Set.of("region", "locale", "seasonId", "patchVariantId", "includeUnscoped", "text"));
+            @RequestParam(defaultValue = "false") boolean text,
+            @RequestParam(required = false) @Nullable List<UUID> teams,
+            @RequestParam(required = false) @Nullable List<UUID> players, HttpServletRequest request)
+            throws IOException {
+        QueryParameters.requireOnly(request, Set.of("region", "locale", "seasonId", "patchVariantId",
+                "includeUnscoped", "text", "teams", "players"));
         // The picture is read with a cap, so an oversized body never fills the memory.
         byte[] image = request.getInputStream().readNBytes(MAX_BODY_BYTES + 1);
-        return readings.read(image, region, locale, seasonId, patchVariantId, includeUnscoped, text);
+        return readings.read(image, region, locale, seasonId, patchVariantId, includeUnscoped, text,
+                teams == null ? List.of() : teams, players == null ? List.of() : players);
     }
 }

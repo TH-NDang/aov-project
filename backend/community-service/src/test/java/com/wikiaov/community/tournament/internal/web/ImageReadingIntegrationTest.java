@@ -98,6 +98,15 @@ class ImageReadingIntegrationTest {
     }
 
     @Test
+    void theGamesTeamsAndPlayersMayBeNamed() throws Exception {
+        api.send(as(post(ADMIN + "/image-readings").param("teams", UUID.randomUUID() + "," + UUID.randomUUID())
+                .param("players", UUID.randomUUID().toString()).contentType(MediaType.IMAGE_PNG).content(PICTURE),
+                "editor", EDITOR), null, 200);
+
+        verify(reader).read(eq(PICTURE), any(), eq(false));
+    }
+
+    @Test
     void aQueryParameterThatIsNotKnownIsRefused() throws Exception {
         api.send(as(post(ADMIN + "/image-readings").param("crop", "1").contentType(MediaType.IMAGE_PNG)
                 .content(PICTURE), "editor", EDITOR), null, 400);

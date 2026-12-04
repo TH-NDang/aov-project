@@ -16,6 +16,7 @@ import { toolMarks } from "../model/tool-state"
 import { PanelBody } from "./match-panel"
 import type { Studio } from "./match-studio"
 import { ScoreCheck } from "./score-check"
+import { seatPlayers } from "./tools/seat-player"
 
 /** Two presses this fast are one: the second must not press the step that follows in the same place. */
 const ONE_PRESS_MS = 800
@@ -243,6 +244,13 @@ export function StudioDock({
         missingIcons={picture.missingIcons}
         onOpen={() => picture.setOpen(true)}
         onClose={picture.clear}
+        onSeat={(players) => {
+          const desk = studio.desk.current
+          if (!desk?.editable) return
+          void seatPlayers(desk, players).then((done) => {
+            if (done) players.forEach(picture.markUsed)
+          })
+        }}
       />
     ),
     ...refused.map((refusal) => (

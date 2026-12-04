@@ -84,6 +84,15 @@ export function DraftTool({
                 )
             : undefined
         }
+        dropSide={
+          editable
+            ? (side) =>
+                zone(
+                  (thing) => thing.kind === "TEAM",
+                  (thing) => teamOnSide(desk, side, thing.teamId, recorder.swap),
+                )
+            : undefined
+        }
       />
       {collecting && !typing && (
         <p className="esp-draft-line-note">
@@ -132,6 +141,29 @@ export function DraftTool({
  * Records a hero carried from a picture in a turn: the next one is taken, a recorded one is changed after asking, a
  * later one waits for the turns before it. Answers whether it was recorded.
  */
+/**
+ * Puts a team carried from a picture on the side it was dropped on: the sides change over when it plays the other one.
+ * Answers whether that was recorded.
+ */
+async function teamOnSide(
+  desk: GameDesk,
+  side: Side,
+  teamId: string | null,
+  swap: () => Promise<boolean>,
+): Promise<boolean> {
+  const { sides } = desk.view
+  const words = side === "BLUE" ? "bên xanh" : "bên đỏ"
+  if (sides[side].team.id === teamId) {
+    desk.say(`${sides[side].team.shortName} đã ở ${words}.`)
+    return false
+  }
+  if (sides[side === "BLUE" ? "RED" : "BLUE"].team.id !== teamId) {
+    desk.say("Đội này không đá ván này.")
+    return false
+  }
+  return swap()
+}
+
 async function dropOnTurn(desk: GameDesk, recorder: DraftRecorder, index: number, reference: Reference) {
   const { draft, write } = recorder
   const hero = { id: reference.id, name: reference.name }

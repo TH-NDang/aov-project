@@ -333,12 +333,13 @@ export type BuildSuggestion = {
   arcana: SuggestedPart
   items: SuggestedPart
 }
-/** The catalogue lists a thing found in a picture comes from (ADR-045). */
-export type PictureKind = "HERO" | "ITEM" | "ENCHANTMENT" | "SPELL" | "ARCANA"
+/** The catalogue lists a thing found in a picture comes from, and the game's teams and players (ADR-045). */
+export type PictureKind = "HERO" | "ITEM" | "ENCHANTMENT" | "SPELL" | "ARCANA" | "TEAM" | "PLAYER"
 /**
- * One thing of the game's catalogue found in a picture, at a box in the picture's pixels. `sure` when it scored high and
- * far above anything else; `alternatives` are things drawn the same, closest first. A name read from the picture's text
- * (`source` TEXT) carries its line and, when the line gives one, a count.
+ * One thing of the game's catalogue, or one of its teams or players, found in a picture, at a box in the picture's
+ * pixels. `sure` when it scored high and far above anything else; `alternatives` are things drawn the same, closest
+ * first. A name read from the picture's text (`source` TEXT) carries its line and, when the line gives one, a count.
+ * `grey` when a hero is drawn in grey, as a screen draws a ban; a player carries the lane of the mark beside the name.
  */
 export type PictureFind = {
   kind: PictureKind
@@ -350,6 +351,8 @@ export type PictureFind = {
   source: "ICON" | "TEXT"
   text?: string
   count?: number
+  grey?: boolean
+  lane?: Lane
 }
 /** What the image reader found in a picture; `missingIcons` counts icons of the catalogue it could not load. */
 export type PictureReading = { width: number; height: number; found: PictureFind[]; missingIcons: number }

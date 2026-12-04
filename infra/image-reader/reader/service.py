@@ -6,9 +6,12 @@ A request is JSON:
      "things": [{"kind": "hero", "id": "...", "name": "...", "icons": ["main icon", "skin head", ...]}, ...],
      "text": true}
 
-Kinds are hero, item, enchantment and spell, found by their icons, and arcana, found by name in the text of the picture
-when "text" is true. The first icon of a thing is the one searched for everywhere; the others (a hero's skins) only
-confirm or contest what the search found. The answer lists what was found with its box in the picture's pixels.
+Kinds are hero, item, enchantment and spell, found by their icons; team, found by its logos (any of its icons) and by
+name; and arcana and player, found by name. Names are looked for in the text of the picture only when "text" is true;
+"names" gives a thing other names it goes by. The first icon of a thing is the one searched for everywhere; the others (a
+hero's skins) only confirm or contest what the search found. The answer lists what was found with its box in the
+picture's pixels. A hero drawn in grey, as a screen draws a ban, is told "grey"; a player is told the "lane" of the lane
+mark beside the name.
 """
 
 from __future__ import annotations
@@ -19,20 +22,27 @@ import hashlib
 import json
 import threading
 import time
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 
 import cv2
 import numpy as np
 
 from .icons import SHAPE_OF_KIND
+from .lanes import LaneFinder, pair
+from .logos import LogoFinder, decode_logo
 from .matcher import Matcher, Template, TemplateSet
 from .names import Name, find_names
 from .store import IconStore
 from .text import TextReader
 
 ICON_KINDS = set(SHAPE_OF_KIND)
-TEXT_KINDS = {"arcana"}
-KINDS = ICON_KINDS | TEXT_KINDS
+LOGO_KINDS = {"team"}
+TEXT_KINDS = {"arcana", "player", "team"}
+KINDS = ICON_KINDS | LOGO_KINDS | TEXT_KINDS
+# A team's logo shows on its banner and again on every shirt; the best few places are enough to tell where it is.
+LOGOS_PER_TEAM = 3
+LOGO_SURE = 0.88
+MAX_NAMES = 12
 MAX_IMAGE_BYTES = 12 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 MIN_SIDE = 32
@@ -50,6 +60,7 @@ class Reader:
         self.store = store
         self.text = text
         self.threads = threads
+        self.lanes = LaneFinder()
         self._sets: OrderedDict[str, tuple[TemplateSet, int]] = OrderedDict()
         self._sets_lock = threading.Lock()
 
@@ -67,27 +78,63 @@ class Reader:
             mark = time.perf_counter()
             match_timings: dict[str, float] = {}
             for f in Matcher(templates).read(picture, match_timings):
-                found.append({"kind": f.kind, "id": f.id, "box": _box(f.box), "score": round(f.score, 3),
-                              "sure": f.sure, "alternatives": [{"kind": k, "id": i} for k, i in f.alternatives],
-                              "by": "icon"})
+                entry = {"kind": f.kind, "id": f.id, "box": _box(f.box), "score": round(f.score, 3), "sure": f.sure,
+                         "alternatives": [{"kind": k, "id": i} for k, i in f.alternatives], "by": "icon"}
+                if f.grey:
+                    entry["grey"] = True
+                found.append(entry)
             timings["icons"] = time.perf_counter() - mark
-        named = [Name(t["id"], t["kind"], t["name"]) for t in things if t["kind"] in TEXT_KINDS and t["name"]]
+        teams = [t for t in things if t["kind"] in LOGO_KINDS and t["icons"]]
+        if teams:
+            mark = time.perf_counter()
+            logos, failed = self._logos(teams)
+            missing += failed
+            shown: Counter[str] = Counter()
+            for f in LogoFinder(logos).find(picture):
+                shown[f.id] += 1
+                if shown[f.id] <= LOGOS_PER_TEAM:
+                    found.append({"kind": "team", "id": f.id, "box": _box(f.box), "score": round(f.score, 3),
+                                  "sure": f.score >= LOGO_SURE, "alternatives": [], "by": "icon"})
+            timings["logos"] = time.perf_counter() - mark
+        named = [Name(t["id"], t["kind"], name) for t in things if t["kind"] in TEXT_KINDS
+                 for name in dict.fromkeys([t["name"], *t["names"]]) if name]
         if want_text and named and self.text is not None:
             mark = time.perf_counter()
-            lines = self.text.lines(picture)
+            # Broadcasts write player names upwards along their cards as well.
+            lines = self.text.lines(picture, turned=any(name.kind == "player" for name in named))
+            # One find per thing and line, whichever of its names fits best.
+            entries: dict[tuple[str, str, int], dict] = {}
             for hit in find_names([line.text for line in lines], named):
                 line = lines[hit.line]
+                key = (hit.name.kind, hit.name.id, hit.line)
+                if key in entries and entries[key]["score"] >= hit.score:
+                    continue
                 entry = {"kind": hit.name.kind, "id": hit.name.id, "box": _box(line.box),
                          "score": round(hit.score, 3), "sure": hit.score >= 0.95 and line.confidence >= 0.8,
                          "alternatives": [], "by": "text", "text": line.text}
-                if hit.count is not None:
+                if hit.count is not None and hit.name.kind == "arcana":
                     entry["count"] = hit.count
-                found.append(entry)
+                entries[key] = entry
             timings["text"] = time.perf_counter() - mark
+            players = [entry for entry in entries.values() if entry["kind"] == "player"]
+            if players:
+                mark = time.perf_counter()
+                marks = self.lanes.find(picture)
+                for entry, index in zip(players, pair([tuple(entry["box"]) for entry in players], marks)):
+                    if index is not None:
+                        entry["lane"] = marks[index].lane
+                timings["lanes"] = time.perf_counter() - mark
+            found += entries.values()
         timings["total"] = time.perf_counter() - started
         height, width = picture.shape[:2]
         return {"found": found, "width": width, "height": height, "missingIcons": missing,
                 "timings": {k: round(v, 3) for k, v in timings.items()}}
+
+    def _logos(self, teams: list[dict]) -> tuple[list[tuple[str, np.ndarray]], int]:
+        """The logos of the teams, and how many could not be read."""
+        pictures = self.store.get_many([url for t in teams for url in t["icons"]], decode_logo)
+        logos = [(t["id"], pictures[url]) for t in teams for url in t["icons"] if pictures.get(url) is not None]
+        return logos, sum(1 for t in teams for url in t["icons"] if pictures.get(url) is None)
 
     def _templates(self, things: list[dict]) -> tuple[TemplateSet | None, int]:
         """The template set of these things, built once per distinct list; and how many icons could not be read."""
@@ -144,6 +191,7 @@ def _things(value) -> list[dict]:
         if not isinstance(entry, dict):
             raise BadRequest("every thing must be an object")
         kind, id_, name, icons = entry.get("kind"), entry.get("id"), entry.get("name"), entry.get("icons", [])
+        names = entry.get("names", [])
         if kind not in KINDS:
             raise BadRequest(f"kind must be one of {', '.join(sorted(KINDS))}")
         if not isinstance(id_, str) or not 0 < len(id_) <= 64:
@@ -153,7 +201,11 @@ def _things(value) -> list[dict]:
         if (not isinstance(icons, list) or len(icons) > MAX_ICONS_PER_THING
                 or not all(isinstance(u, str) and 0 < len(u) <= 1000 for u in icons)):
             raise BadRequest(f"icons must be a list of at most {MAX_ICONS_PER_THING} addresses")
-        things.append({"kind": kind, "id": id_, "name": name or "", "icons": list(dict.fromkeys(icons))})
+        if (not isinstance(names, list) or len(names) > MAX_NAMES
+                or not all(isinstance(n, str) and len(n) <= 120 for n in names)):
+            raise BadRequest(f"names must be a list of at most {MAX_NAMES} names of at most 120 characters")
+        things.append({"kind": kind, "id": id_, "name": name or "", "names": [n for n in names if n.strip()],
+                       "icons": list(dict.fromkeys(icons))})
     return things
 
 

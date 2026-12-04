@@ -1,8 +1,21 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { Catalog, Participant, PictureFind, PictureReading, Reference } from "@aov/community-contracts"
+import type {
+  Catalog,
+  GameContent,
+  Participant,
+  PictureFind,
+  PictureReading,
+  Reference,
+} from "@aov/community-contracts"
 import { itemIndex } from "../src/features/esports/model/build"
-import { placeArcana, seatDrop, type Dropped, type SeatDrop } from "../src/features/esports/model/picture-drops"
+import {
+  pictureSeats,
+  placeArcana,
+  seatDrop,
+  type Dropped,
+  type SeatDrop,
+} from "../src/features/esports/model/picture-drops"
 import {
   foundWords,
   pictureThings,
@@ -10,6 +23,7 @@ import {
   rowsOf,
   trayLines,
   wholeRegion,
+  type PicturePeople,
   type PictureThing,
 } from "../src/features/esports/model/picture-reading"
 
@@ -85,6 +99,74 @@ test("things are named by the game's catalogue and placed in the whole picture",
   assert.equal(new Set(things.map((thing) => thing.key)).size, things.length)
 })
 
+const people: PicturePeople = {
+  teams: [
+    { id: "sgp", name: "Saigon Phantom", shortName: "SGP", logoUrl: "https://img/sgp.png" },
+    { id: "bru", name: "Buriram United", shortName: "BRU" },
+  ],
+  players: [
+    { id: "fish", name: "Fish", teamId: "sgp" },
+    { id: "nolan", name: "Nolan", teamId: "sgp" },
+    { id: "nunu", name: "Nunu", teamId: "bru" },
+  ],
+}
+
+test("teams and players are named by the match, each kept in one place of the picture", () => {
+  const things = pictureThings(
+    reading([
+      find("TEAM", "sgp", 10, 10, { sure: false, score: 0.82 }),
+      find("TEAM", "sgp", 200, 10, { source: "TEXT", text: "SAIGON PHANTOM", score: 0.97 }),
+      find("PLAYER", "fish", 10, 100, { source: "TEXT", text: "FISH", score: 1 }),
+      find("PLAYER", "fish", 300, 100, { source: "TEXT", text: "FISH", score: 0.9, lane: "MID" }),
+      find("PLAYER", "someone", 10, 200, { source: "TEXT", text: "SOMEONE" }),
+      find("HERO", "tulen", 10, 250, { grey: true }),
+    ]),
+    catalog,
+    wholeRegion(500, 300),
+    people,
+  )
+  assert.deepEqual(
+    things.map((thing) => [thing.kind, thing.reference.name, thing.box.x, thing.lane, thing.teamId, thing.grey]),
+    [
+      ["TEAM", "SGP", 200, null, "sgp", false],
+      ["PLAYER", "Fish", 300, "MID", "sgp", false],
+      ["HERO", "Tulen", 10, null, null, true],
+    ],
+    "the place that tells the lane wins; a player of neither team is left out",
+  )
+  assert.equal(things[0]!.team?.logoUrl, "https://img/sgp.png")
+  assert.equal(foundWords(things), "1 tướng, 1 tuyển thủ, 1 đội")
+})
+
+test("players read with their lanes sit in the lane of their team's side", () => {
+  const side = (name: "BLUE" | "RED", teamId: string) => ({
+    side: name,
+    teamId,
+    bans: [],
+    participants: (["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"] as const).map((lane) => ({
+      lane,
+      hero: { id: "", name: "" },
+      arcana: { status: "UNKNOWN" as const, entries: [] },
+      enchantments: { status: "UNKNOWN" as const, entries: [] },
+      equipmentSnapshots: [],
+    })),
+  })
+  const content = { sides: [side("BLUE", "bru"), side("RED", "sgp")] } as unknown as GameContent
+  const seen = (id: string, lane: PictureThing["lane"], teamId: string | null) => ({
+    reference: reference(id, id),
+    lane,
+    teamId,
+  })
+  const seats = pictureSeats(content, [
+    seen("fish", "MID", "sgp"),
+    seen("nolan", "MID", "sgp"),
+    seen("nunu", "DRAGON", "bru"),
+    seen("lost", null, "sgp"),
+    seen("guest", "TOP", "other"),
+  ])
+  assert.deepEqual(Object.fromEntries(seats), { "RED:MID": "fish", "BLUE:DRAGON": "nunu" })
+})
+
 test("things are read in the rows of the picture, left to right", () => {
   const thing = (name: string, x: number, y: number): PictureThing => ({
     key: name,
@@ -94,6 +176,9 @@ test("things are read in the rows of the picture, left to right", () => {
     sure: true,
     count: null,
     alternatives: [],
+    grey: false,
+    lane: null,
+    teamId: null,
   })
   const rows = rowsOf([thing("b2", 60, 104), thing("a2", 30, 3), thing("b1", 10, 98), thing("a1", 5, 0)])
   assert.deepEqual(
@@ -114,6 +199,9 @@ test("rows of one thing in a column are laid out as one line", () => {
     sure: true,
     count: null,
     alternatives: [],
+    grey: false,
+    lane: null,
+    teamId: null,
   })
   const lines = trayLines([
     thing("s1", 0, 0),
@@ -163,7 +251,11 @@ const player = (change: Partial<Participant> = {}): Participant => ({
   equipmentEvents: [],
   ...change,
 })
-const dropped = (kind: Dropped["kind"], id: string, count: number | null = null): Dropped => {
+const dropped = (
+  kind: "HERO" | "ITEM" | "SPELL" | "ENCHANTMENT" | "ARCANA",
+  id: string,
+  count: number | null = null,
+): Dropped => {
   const lists = {
     HERO: "heroes",
     ITEM: "items",

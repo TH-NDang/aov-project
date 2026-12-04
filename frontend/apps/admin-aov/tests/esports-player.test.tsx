@@ -556,3 +556,36 @@ test("a recorded video stops a second before its end, where YouTube would cover 
     assert.equal(first.seeks.at(-1), first.duration - 1)
   })
 })
+
+test("a clean picture of a paused video runs it silently up to its second, and leaves it paused there", async () => {
+  await inPlayer(async ({ first, handle, told, read }) => {
+    await act(async () => handle.seek(600))
+    await report(first, UNSTARTED, BUFFERING, PLAYING, PAUSED)
+    first.time = 600
+    const timesBefore = told.times.length
+    const playingBefore = told.playing.length
+    const pausesBefore = first.pauses
+
+    let grabbedAt: number | null = null
+    let ran = false
+    const picture = handle.clean(async () => {
+      grabbedAt = first.time
+      ran = first.state === PLAYING
+      return "picture"
+    })
+    assert.deepEqual([first.seeks.at(-1), first.plays, first.muted], [596, 1, true], "it runs from before, silently")
+    await report(first, BUFFERING, PLAYING)
+    await read()
+    first.time = 599.98
+    assert.equal(await act(async () => picture), "picture")
+    assert.deepEqual([grabbedAt, ran], [599.98, true], "taken while it runs, at its second")
+    assert.deepEqual([first.pauses - pausesBefore, first.seeks.at(-1), first.muted], [1, 600, false])
+    assert.deepEqual([told.times.length, told.playing.length], [timesBefore, playingBefore], "the page saw nothing")
+
+    await report(first, PLAYING)
+    let direct = false
+    await act(async () => handle.clean(async () => void (direct = true)))
+    assert.ok(direct, "a running video is taken as it is")
+    assert.equal(first.plays, 1)
+  })
+})

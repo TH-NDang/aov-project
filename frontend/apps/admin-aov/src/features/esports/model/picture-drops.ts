@@ -1,6 +1,8 @@
 import type {
   ArcanaAllocation,
   BuildRole,
+  GameContent,
+  Lane,
   Participant,
   PictureKind,
   Reference,
@@ -24,6 +26,7 @@ import {
   type LoadoutPart,
 } from "./loadout"
 import { seatWords } from "./seat-changes"
+import { seatKey, type SeatKey } from "./timeline"
 
 /** A thing taken from a picture to record: what it is and, for arcana, how many stones the picture said. */
 export type Dropped = { kind: PictureKind; reference: Reference; count: number | null }
@@ -38,15 +41,15 @@ export type DropQuestion = { title: string; description: string; confirmLabel: s
 export type SeatDrop =
   { change: (participant: Participant) => Participant; text: string; ask: DropQuestion | null } | { refusal: string }
 
-/** The part of a player each kind of thing is recorded in; a hero is the seat itself. */
-export const PART_OF_KIND: Record<Exclude<PictureKind, "HERO">, LoadoutPart> = {
+/** The part of a player each kind of thing is recorded in; a hero and a player are the seat itself. */
+export const PART_OF_KIND: Partial<Record<PictureKind, LoadoutPart>> = {
   SPELL: "spell",
   ENCHANTMENT: "enchantments",
   ARCANA: "arcana",
   ITEM: "equipment",
 }
 
-export const takesKind = (part: LoadoutPart) => (kind: PictureKind) => kind !== "HERO" && PART_OF_KIND[kind] === part
+export const takesKind = (part: LoadoutPart) => (kind: PictureKind) => PART_OF_KIND[kind] === part
 
 const named = (reference: Reference): Selection => ({ id: reference.id, name: reference.name })
 const names = (selections: { selection: Selection }[]) =>
@@ -215,5 +218,31 @@ export function seatDrop(
       return itemDrop(participant, thing.reference, who, index, duration, roles?.[thing.reference.id] ?? "CORE")
     case "HERO":
       return { refusal: "Tướng được ghi ở các lượt cấm chọn." }
+    case "PLAYER":
+    case "TEAM":
+      return { refusal: "Tuyển thủ và đội được ghi ở đội hình." }
   }
+}
+
+/**
+ * Where the players read from a picture sit in a game: each in the seat of the lane the picture shows beside the name,
+ * on the side their team plays. A player without a lane, of a team not in the game, or a second player for one seat
+ * (the first read is kept) has no place.
+ */
+export function pictureSeats(
+  content: GameContent,
+  players: readonly { reference: Reference; lane: Lane | null; teamId: string | null }[],
+): Map<SeatKey, string> {
+  const seats = new Map<SeatKey, string>()
+  const seated = new Set<string>()
+  for (const player of players) {
+    const side = content.sides.find((entry) => entry.teamId === player.teamId)
+    if (!side || !player.lane || seated.has(player.reference.id)) continue
+    if (!side.participants.some((participant) => participant.lane === player.lane)) continue
+    const key = seatKey(side.side, player.lane)
+    if (seats.has(key)) continue
+    seats.set(key, player.reference.id)
+    seated.add(player.reference.id)
+  }
+  return seats
 }

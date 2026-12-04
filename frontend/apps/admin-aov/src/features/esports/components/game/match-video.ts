@@ -10,6 +10,13 @@ export type MatchPlayerHandle = {
   toggle(): void
   /** Null while the player tells no time of its video: before it is ready, and before its first frame. */
   currentTime(): number | null
+  /**
+   * Runs `grab` while the player shows the picture of its video and nothing of YouTube's over it. A paused YouTube
+   * player covers its picture with its title, a row of other videos and its logo, and lays its title over the first
+   * seconds after it starts; so a paused video runs without sound from a little before its second, is grabbed at that
+   * second and stands there again. The page is told nothing of that run.
+   */
+  clean<T>(grab: () => Promise<T>): Promise<T>
 }
 
 /** What is wanted of the video, and who is told what becomes of it. */
@@ -36,6 +43,16 @@ const STUCK_MS = 6000
 const STUCK_READINGS = 4
 /** YouTube covers the picture with other videos once one ends, so the player stops this many seconds before. */
 const BEFORE_END = 1
+/**
+ * Seconds a paused video runs before a clean picture of it is taken: a paused YouTube player shows its title and other
+ * videos over the picture, and a running one hides them, with its controls, within about three seconds.
+ */
+const CLEAN_LEAD_SECONDS = 4
+/** How close to its second the running video is grabbed, and how often that is looked at. */
+const CLEAN_NEAR = 0.05
+const CLEAN_POLL_MS = 40
+/** Milliseconds a clean picture waits beyond its run for a video that is slow to start. */
+const CLEAN_SLACK_MS = 3000
 
 /** Where the video is wanted, and whether it runs from there. */
 type Wish = { second: number; play: boolean }
@@ -69,12 +86,14 @@ export function createMatchVideo(props: () => MatchVideoProps, replace: () => vo
   let startsAt = 0
   /** The player stands in the place of one that was stuck on the same video. */
   let replaced = false
+  /** A clean picture is being taken: the second it is of, and whether the video runs towards it. */
+  let cleaning: { second: number; running: boolean } | null = null
 
   /** The sound of the viewer, but none of a video that only runs until it shows its first frame. */
   function applySound(current: YTPlayer) {
     const { volume, muted } = props().sound
     current.setVolume?.(volume)
-    if (muted || start?.play === false) current.mute?.()
+    if (muted || cleaning || start?.play === false) current.mute?.()
     else current.unMute?.()
   }
 
@@ -205,10 +224,37 @@ export function createMatchVideo(props: () => MatchVideoProps, replace: () => vo
     current.cueVideoById({ videoId: held.videoId, startSeconds: startsAt })
   }
 
+  async function clean<T>(grab: () => Promise<T>): Promise<T> {
+    const current = player
+    if (!ready || !current || switching || cleaning || playing || !hasDrawn(current)) return grab()
+    const second = current.getCurrentTime()
+    const lead = CLEAN_LEAD_SECONDS * props().rate
+    cleaning = { second, running: false }
+    applySound(current)
+    current.seekTo(Math.max(0, second - lead), true)
+    current.playVideo()
+    try {
+      const until = Date.now() + CLEAN_LEAD_SECONDS * 1000 + CLEAN_SLACK_MS
+      while (Date.now() < until && player === current) {
+        if (cleaning.running && current.getCurrentTime() >= second - CLEAN_NEAR) break
+        await new Promise((resolve) => setTimeout(resolve, CLEAN_POLL_MS))
+      }
+      return await grab()
+    } finally {
+      cleaning = null
+      if (player === current) {
+        current.pauseVideo()
+        current.seekTo(second, true)
+        applySound(current)
+      }
+    }
+  }
+
   const handle: MatchPlayerHandle = {
     seek,
     toggle,
     currentTime: () => (ready && player && !switching && hasDrawn(player) ? player.getCurrentTime() : null),
+    clean,
   }
 
   return {
@@ -249,6 +295,11 @@ export function createMatchVideo(props: () => MatchVideoProps, replace: () => vo
 
     onState(state: number) {
       if (!player) return
+      // The run to a clean picture is the player's own; the page keeps the video as it was.
+      if (cleaning) {
+        cleaning.running = state === PLAYING
+        return
+      }
       if (switching) {
         // A player that is given another video first pauses the one it was playing.
         if (state === UNSTARTED || state === PAUSED) return
@@ -274,7 +325,7 @@ export function createMatchVideo(props: () => MatchVideoProps, replace: () => vo
 
     /** Takes one reading of the player. */
     read() {
-      if (!ready || !player?.getCurrentTime) return
+      if (!ready || !player?.getCurrentTime || cleaning) return
       const state = player.getPlayerState()
       if (switching) {
         // A player that was cued before tells nothing new when it is cued again.

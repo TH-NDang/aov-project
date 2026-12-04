@@ -1,7 +1,8 @@
 # image-reader
 
-Dịch vụ đọc ảnh của trình ghi trận (ADR-045). Nhận một ảnh và danh mục của trận, trả lại tướng, trang bị, phù hiệu, phụ trợ
-tìm thấy trong ảnh, và tên bảng ngọc khi ảnh có chữ. Không gọi AI bên ngoài, chạy hoàn toàn trên CPU của máy chủ.
+Dịch vụ đọc ảnh của trình ghi trận (ADR-045). Nhận một ảnh, danh mục của trận và (nếu có) hai đội cùng tuyển thủ của họ, trả
+lại tướng (cả tướng bị cấm, vẽ xám), trang bị, phù hiệu, phụ trợ tìm thấy trong ảnh; logo đội; và khi ảnh có chữ thì tên bảng
+ngọc, tên đội, tên tuyển thủ kèm đường họ đi. Không gọi AI bên ngoài, chạy hoàn toàn trên CPU của máy chủ.
 
 ## Cách tìm
 
@@ -15,13 +16,25 @@ Không có bố cục màn hình nào được viết sẵn: biểu tượng ở
    lên và hơn thứ khác (trừ thứ vẽ giống hệt, như các bậc của một phụ trợ) ít nhất 0,15. `sure` khi điểm từ 0,82 và hơn
    0,25; thứ giống nó nằm trong `alternatives`.
 
+**Tướng cấm**: màn hình cấm chọn vẽ tướng bị cấm bằng màu xám, có khi gạch chéo. Mỗi tướng có thêm một bản xám để dò riêng
+những ô gần như không có màu (độ màu dưới 5), cần điểm từ 0,8; tướng tìm theo cách này trả `"grey": true`.
+
 Trang bị so phần vuông ở giữa (bỏ khung), tướng, phụ trợ, phù hiệu so phần tròn ở giữa vì màn hình thường cắt tròn. Ảnh lớn hơn
 1920 điểm ảnh được thu về 1920; biểu tượng nhỏ nhất được tìm là 18 điểm ảnh hoặc 1,65% cạnh dài. Một khung 1440×810 mất khoảng
 một giây với 4 luồng.
 
-Tên bảng ngọc đọc bằng [Indra OCR](https://github.com/datalab-to/indra) (`reader/text.py`), chỉ khi yêu cầu có `"text": true`,
-rồi so với tên trong danh mục không dấu, không phân biệt hoa thường, sai một hai chữ vẫn nhận (`reader/names.py`). Số như `x10`
-trên cùng dòng thành `count`.
+Chữ đọc bằng [Indra OCR](https://github.com/datalab-to/indra) (`reader/text.py`), chỉ khi yêu cầu có `"text": true`, rồi so
+với tên của bảng ngọc, đội và tuyển thủ, không dấu, không phân biệt hoa thường, sai một hai chữ vẫn nhận; tên từ 4 ký tự trở
+xuống phải đúng hẳn (`reader/names.py`). Số như `x10` trên cùng dòng thành `count`. Khi có tuyển thủ, ảnh được đọc thêm một lần
+xoay ngang, vì nhiều màn hình viết tên tuyển thủ dọc theo thẻ, từ dưới lên.
+
+**Logo đội** (`reader/logos.py`): màn hình hay vẽ logo một màu trắng hoặc đen trên nền bất kỳ, nên logo được so bằng sáng tối:
+theo đường viền (phần không trong suốt) và theo hình của chính nó đặt trên nền xám, đảo sáng tối cũng tính. Logo cao từ 20 điểm
+ảnh (hoặc 3% chiều cao ảnh) tới 40% chiều cao, điểm từ 0,8; mỗi đội giữ tối đa 3 chỗ, `sure` từ 0,88.
+
+**Đường của tuyển thủ** (`reader/lanes.py`): năm dấu đường (Caesar, Rừng, Giữa, Rồng, Trợ thủ) vẽ lại theo dấu của trang, được
+dò ở mọi cỡ từ 12 điểm ảnh. Mỗi tên tuyển thủ đọc được ghép với một dấu gần nhất (trong 8 lần cạnh dấu), mỗi dấu một tên, sao
+cho tổng khoảng cách nhỏ nhất; tuyển thủ ghép được trả `"lane"`.
 
 ## API
 
@@ -35,14 +48,17 @@ trên cùng dòng thành `count`.
   "things": [
     {"kind": "hero", "id": "…", "name": "Valhein", "icons": ["<đầu tướng>", "<đầu trang phục>", "…"]},
     {"kind": "item", "id": "…", "name": "…", "icons": ["<biểu tượng>"]},
-    {"kind": "arcana", "id": "…", "name": "Hủy Diệt"}
+    {"kind": "arcana", "id": "…", "name": "Hủy Diệt"},
+    {"kind": "team", "id": "…", "name": "Saigon Phantom", "names": ["SGP"], "icons": ["<logo>", "<logo nền tối>"]},
+    {"kind": "player", "id": "…", "name": "Lai Bâng", "names": ["…"]}
   ],
   "text": true
 }
 ```
 
-`kind` là `hero`, `item`, `enchantment`, `spell` (tìm theo biểu tượng) hoặc `arcana` (tìm theo tên). Biểu tượng đầu tiên của
-một thứ được dò khắp ảnh; các biểu tượng sau (trang phục) chỉ dùng ở bước kiểm tra, nên không làm chậm bước dò.
+`kind` là `hero`, `item`, `enchantment`, `spell` (tìm theo biểu tượng), `arcana`, `player` (tìm theo tên) hoặc `team` (theo
+logo và tên). `names` (tối đa 12) là các tên khác của một thứ: tên viết tắt, biệt danh. Biểu tượng đầu tiên của một thứ được dò
+khắp ảnh; các biểu tượng sau (trang phục) chỉ dùng ở bước kiểm tra, nên không làm chậm bước dò. Mọi logo của một đội đều được dò.
 
 Trả lời:
 
@@ -52,10 +68,14 @@ Trả lời:
     {"kind": "hero", "id": "…", "box": [x, y, rộng, cao], "score": 0.91, "sure": true,
      "alternatives": [{"kind": "hero", "id": "…"}], "by": "icon"},
     {"kind": "arcana", "id": "…", "box": [x, y, rộng, cao], "score": 0.97, "sure": true, "alternatives": [],
-     "by": "text", "text": "Hủy Diệt x10", "count": 10}
+     "by": "text", "text": "Hủy Diệt x10", "count": 10},
+    {"kind": "hero", "id": "…", "box": […], "score": 0.84, "sure": true, "alternatives": [], "by": "icon", "grey": true},
+    {"kind": "team", "id": "…", "box": […], "score": 0.9, "sure": true, "alternatives": [], "by": "icon"},
+    {"kind": "player", "id": "…", "box": […], "score": 0.95, "sure": true, "alternatives": [], "by": "text",
+     "text": "LAI BANG", "lane": "MID"}
   ],
   "width": 1440, "height": 810, "missingIcons": 0,
-  "timings": {"templates": 0.01, "icons": 0.93, "text": 1.2, "total": 2.1}
+  "timings": {"templates": 0.01, "icons": 0.93, "logos": 0.3, "text": 1.2, "lanes": 0.5, "total": 3.0}
 }
 ```
 
@@ -79,8 +99,9 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python server.py
 ```
 
-Test dùng biểu tượng và màn hình tự vẽ (`reader/samples.py`), không cần ảnh của game. `python server.py --self-check` tìm biểu
-tượng tự vẽ và đọc một chữ tự vẽ bằng model OCR rồi thoát; workflow `image-reader` chạy nó trong image với giới hạn của Compose.
+Test dùng biểu tượng, logo, thẻ tuyển thủ và màn hình tự vẽ (`reader/samples.py`), không cần ảnh của game.
+`python server.py --self-check` tìm biểu tượng tự vẽ và đọc hai chữ tự vẽ bằng model OCR (một chữ viết ngang, một chữ viết dọc
+từ dưới lên) rồi thoát; workflow `image-reader` chạy nó trong image với giới hạn của Compose.
 Lần đầu chạy ngoài image, Indra tải model (khoảng 70 MB) từ Hugging Face.
 
 ## License

@@ -44,7 +44,7 @@ class HttpImageReader implements ImageReader {
         var body = new LinkedHashMap<String, Object>();
         body.put("image", Base64.getEncoder().encodeToString(image));
         body.put("things", things.stream().map(thing -> Map.of("kind", thing.kind(), "id", thing.id(), "name",
-                thing.name(), "icons", thing.icons())).toList());
+                thing.name(), "names", thing.names(), "icons", thing.icons())).toList());
         body.put("text", text);
 
         Map<?, ?> answer;
@@ -79,7 +79,8 @@ class HttpImageReader implements ImageReader {
         return new Found(text(row.get("kind")), text(row.get("id")), number(box, 0), number(box, 1), number(box, 2),
                 number(box, 3), decimal(row.get("score")), Boolean.TRUE.equals(row.get("sure")), alternatives,
                 text(row.get("by")), row.get("text") instanceof String line ? line : null,
-                row.get("count") instanceof Number count ? count.intValue() : null);
+                row.get("count") instanceof Number count ? count.intValue() : null,
+                Boolean.TRUE.equals(row.get("grey")), row.get("lane") instanceof String lane ? lane : null);
     }
 
     private static List<Map<?, ?>> list(@Nullable Object value) {

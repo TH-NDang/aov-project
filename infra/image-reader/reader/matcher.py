@@ -6,6 +6,9 @@
 2. Fine fit: each candidate is shifted and resized a little and compared at FINE_SIDE pixels with its best templates.
 3. Check: the fitted window is compared with every template. It is kept when the best thing beats every other thing
    (look-alike drawings aside) by MARGIN and scores at least ACCEPT.
+
+Screens draw a hero that was banned in grey. Every hero is also looked for in a grey copy, which a window may only match
+when it is grey itself (mean chroma under GREY_CHROMA); a hero found by its grey copy is told as grey.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ SCALE_STEP = 1.15
 COARSE_THRESHOLD = 0.55
 PEAKS_PER_SCALE = 150
 CANDIDATES = 300
+GREY_CANDIDATES = 80
 TOP_TEMPLATES = 6
 # Smallest icon looked for: 18 px, or 1.65% of the long side (a 1440 px video frame shows items at about 28 px).
 MIN_SIDE = 18
@@ -41,7 +45,18 @@ MARGIN = 0.15
 SURE = 0.82
 SURE_MARGIN = 0.25
 LOOKALIKE = 0.9
+# Kinds a screen also draws in grey, and how colourful (mean Lab chroma) a window may be to be read as grey: bans of
+# a broadcast measure 1 to 2, heroes in colour 13 and up.
+GREY_KINDS = frozenset({"hero"})
+GREY_CHROMA = 5.0
+# Plain grey places of a screen (a white shirt, a black microphone) come closer to a hero in grey than coloured
+# places to a hero in colour.
+GREY_ACCEPT = 0.8
 SHAPES = ("square", "disk")
+# Icons of one kind stand side by side: a find over a quarter inside a better one of its kind, or inside one 1.25 times
+# its size, matched part of that icon.
+SAME_KIND_OVERLAP = 0.25
+NESTED = 1.25
 FIT_SCALES = (0.94, 1.0, 1.06)
 FIT_CHUNK = 16
 # Windows resampled in one call; OpenCV wants fewer than 32767 rows.
@@ -56,6 +71,15 @@ class Template:
     id: str
     picture: np.ndarray
     coarse: bool = True
+    grey: bool = False
+
+
+def greyed(picture: np.ndarray) -> np.ndarray:
+    """A BGRA picture in grey, its transparency kept."""
+    grey = cv2.cvtColor(picture[:, :, :3], cv2.COLOR_BGR2GRAY)
+    out = picture.copy()
+    out[:, :, :3] = grey[:, :, None]
+    return out
 
 
 @dataclass
@@ -68,6 +92,8 @@ class Found:
     sure: bool
     # (kind, id) of the other things the window could be, closest first.
     alternatives: list[tuple[str, str]] = field(default_factory=list)
+    # Drawn in grey, as a screen draws a banned hero.
+    grey: bool = False
 
 
 class _Group:
@@ -84,24 +110,31 @@ class TemplateSet:
         if not templates:
             raise ValueError("No templates to look for.")
         threads = threads or max(1, min(4, os.cpu_count() or 1))
+        templates = list(templates) + [Template(t.kind, t.id, greyed(t.picture), t.coarse, grey=True)
+                                       for t in templates if t.kind in GREY_KINDS and not t.grey]
         self.templates = templates
+        self.grey = np.array([t.grey for t in templates])
         self.keys = np.array([f"{t.kind}:{t.id}" for t in templates])
         shapes = np.array([SHAPE_OF_KIND[t.kind] for t in templates])
         self.groups: dict[str, _Group] = {}
-        self.nets: dict[str, tuple[np.ndarray, CoarseNet]] = {}
+        # Coarse nets by drawing: the templates in colour, and apart the grey copies, which look only at grey windows
+        # and get candidates of their own, so grey places of a screen never crowd out the icons in colour.
+        self.nets: dict[bool, list[tuple[np.ndarray, CoarseNet]]] = {False: [], True: []}
         for shape in SHAPES:
             indexes = np.flatnonzero(shapes == shape)
             if len(indexes) == 0:
                 continue
             group = _Group(shape, indexes, templates)
             self.groups[shape] = group
-            coarse = np.array([i for i in indexes if templates[i].coarse])
-            if len(coarse) == 0:
-                continue
             mask = shape_mask(COARSE_SIDE, shape)
-            labs = np.stack([_soften(icon_lab(templates[i].picture, COARSE_SIDE))[mask] for i in coarse])
-            unit, mean, rms = describe(labs)
-            self.nets[shape] = (coarse, CoarseNet(mask, unit, mean, rms, COARSE_DIMS, threads, COARSE_STRIDE))
+            for grey in (False, True):
+                coarse = np.array([i for i in indexes if templates[i].coarse and templates[i].grey == grey])
+                if len(coarse) == 0:
+                    continue
+                labs = np.stack([_soften(icon_lab(templates[i].picture, COARSE_SIDE))[mask] for i in coarse])
+                unit, mean, rms = describe(labs)
+                net = CoarseNet(mask, unit, mean, rms, COARSE_DIMS, threads, COARSE_STRIDE)
+                self.nets[grey].append((coarse, net))
         self.lookalikes = self._lookalikes()
 
     def _lookalikes(self) -> list[set[str]]:
@@ -119,6 +152,31 @@ class TemplateSet:
 
 def _soften(lab: np.ndarray) -> np.ndarray:
     return cv2.GaussianBlur(lab, (0, 0), COARSE_BLUR, borderType=cv2.BORDER_REPLICATE)
+
+
+def _grey_windows(small: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """Which windows of the half grid (top-left corners, as a coarse net scores them) are grey."""
+    chroma = cv2.blur(np.hypot(small[:, :, 1], small[:, :, 2]), (COARSE_SIDE, COARSE_SIDE),
+                      anchor=(0, 0), borderType=cv2.BORDER_REPLICATE)
+    return chroma[::COARSE_STRIDE, ::COARSE_STRIDE][:shape[0], :shape[1]] <= GREY_CHROMA
+
+
+def _distinct(found: list, limit: int) -> list:
+    """The best candidates, near copies of one window (at the next size or a pixel away) taken as one."""
+    if not found:
+        return []
+    found = sorted(found, key=lambda c: -c[0])
+    boxes = np.array([c[1] for c in found], np.float64)
+    alive = np.ones(len(found), bool)
+    kept = []
+    for i in range(len(found)):
+        if not alive[i]:
+            continue
+        kept.append(found[i])
+        if len(kept) == limit:
+            break
+        alive[i + 1:] &= _ious(boxes[i], boxes[i + 1:]) < 0.5
+    return kept
 
 
 def _ious(box, boxes: np.ndarray) -> np.ndarray:
@@ -170,42 +228,33 @@ class Matcher:
         height, width = lab.shape[:2]
         side = max(MIN_SIDE, MIN_SIDE_SHARE * max(height, width))
         largest = 0.95 * min(height, width)
-        found = []
+        found: dict[bool, list] = {False: [], True: []}
         while side <= largest:
             f = COARSE_SIDE / side
             small = cv2.resize(lab, (max(COARSE_SIDE + 2, round(width * f)), max(COARSE_SIDE + 2, round(height * f))),
                                interpolation=cv2.INTER_AREA)
             small = _soften(small)
             x = np.ascontiguousarray(small.transpose(2, 0, 1)[None])
-            best = None
-            for _, net in self.t.nets.values():
-                b = net.run(x)
-                best = b if best is None else np.maximum(best, b)
-            peaks = (best >= cv2.dilate(best, np.ones((3, 3), np.uint8))) & (best > COARSE_THRESHOLD)
-            ys, xs = np.nonzero(peaks)
-            if len(ys) > PEAKS_PER_SCALE:
-                keep = np.argsort(-best[ys, xs])[:PEAKS_PER_SCALE]
-                ys, xs = ys[keep], xs[keep]
-            if len(ys):
-                found += self._peaks(small, ys, xs, f, side)
+            for grey, nets in self.t.nets.items():
+                if not nets:
+                    continue
+                best = None
+                for _, net in nets:
+                    b = net.run(x)
+                    best = b if best is None else np.maximum(best, b)
+                peaks = (best >= cv2.dilate(best, np.ones((3, 3), np.uint8))) & (best > COARSE_THRESHOLD)
+                if grey:
+                    peaks &= _grey_windows(small, best.shape)
+                ys, xs = np.nonzero(peaks)
+                if len(ys) > PEAKS_PER_SCALE:
+                    keep = np.argsort(-best[ys, xs])[:PEAKS_PER_SCALE]
+                    ys, xs = ys[keep], xs[keep]
+                if len(ys):
+                    found[grey] += self._peaks(nets, small, ys, xs, f, side)
             side *= SCALE_STEP
-        # Near copies of one window at the next size or a pixel away are one candidate.
-        if not found:
-            return []
-        found.sort(key=lambda c: -c[0])
-        boxes = np.array([c[1] for c in found], np.float64)
-        alive = np.ones(len(found), bool)
-        kept = []
-        for i in range(len(found)):
-            if not alive[i]:
-                continue
-            kept.append(found[i])
-            if len(kept) == CANDIDATES:
-                break
-            alive[i + 1:] &= _ious(boxes[i], boxes[i + 1:]) < 0.5
-        return kept
+        return _distinct(found[False], CANDIDATES) + _distinct(found[True], GREY_CANDIDATES)
 
-    def _peaks(self, small, ys, xs, f, side):
+    def _peaks(self, nets, small, ys, xs, f, side):
         """Looks at the full grid around each peak of the half grid; returns (score, box, template indexes)."""
         dy = np.array([-1, -1, -1, 0, 0, 0, 1, 1, 1])
         dx = np.array([-1, 0, 1, -1, 0, 1, -1, 0, 1])
@@ -216,7 +265,7 @@ class Matcher:
         values, indexes = [], []
         spot_score = np.full(len(ys), -9.0, np.float32)
         spot = np.zeros(len(ys), np.int64)
-        for coarse, net in self.t.nets.values():
+        for coarse, net in nets:
             s = net.score_windows(small, py.ravel(), px.ravel()).reshape(len(ys), len(dy), -1)
             per_spot = s.max(2)
             here = per_spot.argmax(1)
@@ -292,8 +341,12 @@ class Matcher:
         patches = pyramid.windows(np.array([box[:3] for _, box in fitted], np.float64))
         everything = np.full((len(fitted), len(self.t.templates)), -9.0, np.float32)
         for group in self.t.groups.values():
-            unit, mean, rms = describe(patches[:, group.fine_mask, :])
-            everything[:, group.indexes] = scores(unit, mean, rms, group.unit, group.mean, group.rms)
+            pixels = patches[:, group.fine_mask, :]
+            unit, mean, rms = describe(pixels)
+            s = scores(unit, mean, rms, group.unit, group.mean, group.rms)
+            colourful = np.hypot(pixels[:, :, 1], pixels[:, :, 2]).mean(1) > GREY_CHROMA
+            s[colourful[:, None] & self.t.grey[group.indexes][None, :]] = -9.0
+            everything[:, group.indexes] = s
         found = []
         for row, (_, box) in enumerate(fitted):
             s = everything[row]
@@ -304,7 +357,8 @@ class Matcher:
             rival = next((o for o in order[1:] if self.t.keys[o] != key and self.t.keys[o] not in alike), None)
             margin = float(s[best] - s[rival]) if rival is not None else 1.0
             score = float(s[best])
-            if score < ACCEPT or margin < MARGIN:
+            grey = bool(self.t.grey[best])
+            if score < (GREY_ACCEPT if grey else ACCEPT) or margin < MARGIN:
                 continue
             alternatives = []
             for o in order[1:40]:
@@ -318,11 +372,16 @@ class Matcher:
             template = self.t.templates[best]
             found.append(Found(template.kind, template.id, box, score, margin,
                                score >= SURE and margin >= SURE_MARGIN,
-                               [tuple(a.split(":", 1)) for a in alternatives]))
+                               [tuple(a.split(":", 1)) for a in alternatives], grey))
+        # A smaller find inside a larger one of its kind is dropped whatever it scored.
+        found = [f for f in found if not any(
+            o is not f and o.kind == f.kind and o.box[2] >= NESTED * f.box[2] and _inside(f.box, o.box) > 0.8
+            for o in found)]
         found.sort(key=lambda f: -f.score)
         kept: list[Found] = []
         for f in found:
-            if any(_iou(f.box, k.box) > 0.4 or _inside(f.box, k.box) > 0.8 for k in kept):
+            if any(_iou(f.box, k.box) > 0.4 or _inside(f.box, k.box) > (SAME_KIND_OVERLAP if k.kind == f.kind else 0.8)
+                   for k in kept):
                 continue
             kept.append(f)
         return kept
