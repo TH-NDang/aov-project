@@ -1,3 +1,4 @@
+import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react"
 import { useQueries, useQuery } from "@tanstack/react-query"
@@ -5,7 +6,6 @@ import { ChangeKindMark, ChangeTag } from "../../components/change-tag"
 import { WikiTip } from "../../components/wiki-tip"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Link, useLocation, useNavigate, useParams } from "react-router"
-import { KIND_ORDER, patchChangeLabel, patchChangeTone } from "../../lib/change-kinds"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
@@ -149,10 +149,10 @@ function KindMark({ kind, size }: { kind?: string | null; size: number }) {
   const { locale } = useWikiContext()
   if (!kind) return null
   return (
-    <WikiTip title={patchChangeLabel(kind, locale)}>
+    <WikiTip title={changeKindLabel(kind, locale)}>
       <span className="wiki-patch-kind">
         <ChangeKindMark kind={kind} size={size} />
-        <span className="sr-only">{patchChangeLabel(kind, locale)}</span>
+        <span className="sr-only">{changeKindLabel(kind, locale)}</span>
       </span>
     </WikiTip>
   )
@@ -283,7 +283,7 @@ function HeroNotes({
       id={entry.id}
       tabIndex={-1}
       aria-labelledby={nameId}
-      data-tone={kind ? patchChangeTone(kind) : undefined}
+      data-tone={kind ? changeKindTone(kind) : undefined}
       hidden={hidden}
     >
       <header className="wiki-patch-hero-head">
@@ -523,7 +523,7 @@ function PatchContent({ release }: { release: PatchRelease }) {
   // The kinds among the heroes, in the order readers look for, each with how many heroes it covers.
   const [kindFilter, setKindFilter] = useState<string | null>(null)
   const heroKinds = [...new Set(heroes.map((entry) => entry.kind ?? "UPDATED"))].sort(
-    (a, b) => (KIND_ORDER.indexOf(a) + 1 || 99) - (KIND_ORDER.indexOf(b) + 1 || 99),
+    (a, b) => changeKindRank(a) - changeKindRank(b),
   )
   const heroCount = (kind: string) => heroes.filter((entry) => (entry.kind ?? "UPDATED") === kind).length
   const [openHeroes, setOpenHeroes] = useState<ReadonlySet<string>>(new Set())
@@ -694,7 +694,7 @@ function PatchContent({ release }: { release: PatchRelease }) {
                       onClick={() => setKindFilter(kindFilter === kind ? null : kind)}
                     >
                       <ChangeTag kind={kind} />
-                      <span className="sr-only">{patchChangeLabel(kind, locale)}</span>
+                      <span className="sr-only">{changeKindLabel(kind, locale)}</span>
                       <b>{heroCount(kind)}</b>
                     </button>
                   ))}

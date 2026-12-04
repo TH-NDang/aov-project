@@ -1,10 +1,10 @@
+import { changeKindTone } from "@aov/ui/lib/change-kinds"
 import { useQueries } from "@tanstack/react-query"
 import type { CSSProperties } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { CatalogShowcase } from "../../components/catalog-showcase"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-context"
-import { patchChangeTone } from "../../lib/change-kinds"
 import { changeSetKind } from "../../lib/wiki-change-format"
 import { patchChangesQuery, releaseDateValue, type PatchChangeRow, type PatchRelease } from "../../lib/updates-api"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -67,7 +67,7 @@ export function UpdatesShowcase({
                 const face = faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? "")
                 const kind = changeSetKind(row) ?? "UPDATED"
                 return face?.image
-                  ? [{ image: face.image, tone: patchChangeTone(kind), key: row.heroId ?? face.name }]
+                  ? [{ image: face.image, tone: changeKindTone(kind), key: row.heroId ?? face.name }]
                   : []
               })
               return (
