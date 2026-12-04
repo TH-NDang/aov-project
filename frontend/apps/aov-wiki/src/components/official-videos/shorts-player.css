@@ -1,11 +1,14 @@
-/* Shorts one screen each over a black ground: the whole screen on a phone, a tall frame in the middle elsewhere. */
+/*
+ * Shorts one screen each over a black ground: the whole screen on a phone, a tall frame in the middle elsewhere.
+ * The dialog centres itself with translate -50%; it is undone through the variables as well, because the CSS minifier
+ * drops "translate: none" when the same rule also sets "transform".
+ */
 .wiki-shorts[data-slot="dialog-content"] {
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
   position: fixed;
   inset: 0;
-  top: 0;
-  left: 0;
   translate: none;
-  transform: none;
   display: block;
   width: 100%;
   max-width: none;
