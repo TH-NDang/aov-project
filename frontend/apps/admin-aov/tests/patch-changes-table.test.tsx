@@ -83,6 +83,7 @@ async function openTable(
   capabilities = ["catalog:read", "patch:write"],
   rows: unknown[] = balanceRows,
   sources: unknown[] = [],
+  view: "notes" | "table" = "table",
 ) {
   const fixture = createHeroFixture()
   const sent: { url: string; method?: string; body: unknown }[] = []
@@ -115,7 +116,7 @@ async function openTable(
     client.setQueryData(["warehouse", "changes", kind, "rules", "vi-VN"], [])
   await render(<PatchChangesTable variantId="variant" overview={overview as never} locale="vi-VN" />, {
     client,
-    wrap: (node) => <MemoryRouter>{node}</MemoryRouter>,
+    wrap: (node) => <MemoryRouter initialEntries={[view === "table" ? "/?heroView=table" : "/"]}>{node}</MemoryRouter>,
   })
   return { client, sent }
 }
@@ -275,5 +276,77 @@ test("a patch names its links once: hero rows carry none, and a rewritten change
 
     await waitFor(() => sent.length === 1, "The edit is sent")
     assert.equal("sourceUrl" in (sent[0].body as object), false, "A hero's change sends no link of its own")
+  })
+})
+
+const notesRows = [
+  {
+    ...change("change-airi", "airi", "airi"),
+    reason: { text: "Airi cần trụ lâu hơn ở giữa trận.", locale: "vi-VN", version: 1 },
+  },
+  {
+    ...change("change-violet", "violet", "violet"),
+    overallKind: "NERF",
+    summary: "Giảm máu",
+    changes: [{ ...change("change-violet", "violet", "violet").changes[0], changeKind: "NERF", newValue: 2800 }],
+  },
+]
+
+const card = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>("article[aria-labelledby]")].find(
+    (article) => document.getElementById(article.getAttribute("aria-labelledby") ?? "")?.textContent === name,
+  )
+
+test("a patch's heroes read like the Wiki by default: summary, the developer's reason and each line before and after", async () => {
+  await inDom(page, async (dom) => {
+    await openTable(dom, noContent, ["catalog:read", "patch:write"], notesRows, [], "notes")
+
+    const airi = await waitFor(() => card("Airi"))
+    assert.match(airi.textContent ?? "", /Tăng máu/)
+    assert.match(airi.querySelector("figure")?.textContent ?? "", /Lý do chỉnh sửa.*Airi cần trụ lâu hơn ở giữa trận\./)
+    assert.match(airi.textContent ?? "", /Trước3000Sau3200/)
+    assert.equal(document.querySelector("table"), null)
+  })
+})
+
+test("picking an assessment shows only the heroes it was given to", async () => {
+  await inDom(page, async (dom) => {
+    await openTable(dom, noContent, ["catalog:read", "patch:write"], notesRows, [], "notes")
+
+    const filters = await waitFor(() => document.querySelector<HTMLElement>('[aria-label="Lọc theo đánh giá"]'))
+    await click(button("Giảm sức mạnh", filters), "nerf filter")
+    assert.equal(card("Airi")?.hidden, true)
+    assert.equal(card("Violet")?.hidden, false)
+    await click(button("Tất cả", filters), "all filter")
+    assert.equal(card("Airi")?.hidden, false)
+  })
+})
+
+test("a hero's card opens the same detail the table opens", async () => {
+  await inDom(page, async (dom) => {
+    await openTable(dom, noContent, ["catalog:read", "patch:write"], notesRows, [], "notes")
+
+    await click(await waitFor(() => button("Đánh giá, sửa Airi")), "card button")
+    await waitFor(() => button("Sửa thay đổi"), "The detail opens")
+  })
+})
+
+test("readers without patch:write open a card's detail without the editing words", async () => {
+  await inDom(page, async (dom) => {
+    await openTable(dom, noContent, ["catalog:read"], notesRows, [], "notes")
+
+    await waitFor(() => button("Chi tiết Violet"))
+    assert.equal(button("Đánh giá, sửa Violet"), undefined)
+  })
+})
+
+test("the table stays one press away", async () => {
+  await inDom(page, async (dom) => {
+    await openTable(dom, noContent, ["catalog:read", "patch:write"], notesRows, [], "notes")
+
+    const views = await waitFor(() => document.querySelector<HTMLElement>('[aria-label="Cách xem thay đổi"]'))
+    await click(button("Bảng", views), "table view")
+    await waitFor(() => document.querySelector('table button[aria-label="Xem thay đổi Airi"]'), "The table is shown")
+    assert.equal(card("Airi"), undefined)
   })
 })

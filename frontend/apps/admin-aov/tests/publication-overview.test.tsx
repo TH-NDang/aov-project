@@ -162,7 +162,7 @@ test("publication overview shows flags and hero heads, and only tabs with change
     await verifySession()
     await act(async () =>
       root.render(
-        <MemoryRouter initialEntries={["/game-configuration?domain=items"]}>
+        <MemoryRouter initialEntries={["/game-configuration?domain=items&heroView=table"]}>
           <QueryClientProvider client={cache}>
             <GameConfigurationPage />
           </QueryClientProvider>
