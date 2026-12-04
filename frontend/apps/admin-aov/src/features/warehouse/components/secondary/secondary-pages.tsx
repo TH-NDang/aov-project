@@ -78,6 +78,8 @@ function SecondaryPage({ kind }: { kind: SecondaryKind }) {
   const canWrite = capabilities.includes(`${permissionNames[kind]}:write`)
   const canPublish = capabilities.includes(`${permissionNames[kind]}:publish`)
   const [selectedId, setSelectedId] = useSearchParam("item")
+  // The translation page opens an entry in the language it still misses.
+  const [languageParam] = useSearchParam("language")
   const [selectedEntry, setSelectedEntry] = useState<SecondaryEntry | null>(null)
   const [translationView, setTranslationView] = useState<{ entryId: string; locale: string; language: string } | null>(
     null,
@@ -483,7 +485,7 @@ function SecondaryPage({ kind }: { kind: SecondaryKind }) {
           initialLanguage={
             translationView && translationView.entryId === selectedId && translationView.locale === context.locale
               ? translationView.language
-              : undefined
+              : languageParam || undefined
           }
           onLanguageChange={(language) => setTranslationView({ entryId: selectedId, locale: context.locale, language })}
           initialSection={selected && editTarget?.revisionId === selected.revision.id ? editTarget.section : undefined}
