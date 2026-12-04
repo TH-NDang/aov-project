@@ -28,7 +28,12 @@ function Season({ row, within }: { row: SeasonRow; within: string | null }) {
   const tier = codeName(TIER_NAMES, tournament.tier, text)
   return (
     <Link className="tn-season" to={`/competitions/${view.id}`} data-part={part || undefined}>
-      <CompetitionLogo name={tournament.name} url={tournament.logoUrl} darkUrl={tournament.logoDarkUrl} />
+      <CompetitionLogo
+        name={tournament.name}
+        url={tournament.logoUrl}
+        darkUrl={tournament.logoDarkUrl}
+        circuit={view.content.circuit}
+      />
       <span className="tn-season-name">
         <strong title={tournament.name}>
           {seasonName(tournament.name, within)}

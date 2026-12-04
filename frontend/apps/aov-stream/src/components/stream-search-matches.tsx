@@ -55,6 +55,7 @@ function SuggestionMark({ suggestion, size }: { suggestion: Suggestion; size: nu
           name={tournament.name}
           url={tournament.logoUrl}
           darkUrl={tournament.logoDarkUrl}
+          circuit={suggestion.entry.content.circuit}
           size={size > 40 ? "card" : undefined}
         />
       )

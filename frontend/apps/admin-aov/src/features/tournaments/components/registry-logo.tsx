@@ -9,6 +9,8 @@ import { RegistryLogoUploadError, uploadRegistryLogo } from "../model/team-logo-
 import { OwnerNameHints, OwnerNameInput } from "../../media/components/owner-name-field"
 import { MediaUploadReferences, type UploadReferences } from "../../media/components/media-upload-references"
 import { useThemedLogo } from "@/lib/themed-logo"
+import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
+import { CircuitMarkTile } from "@/components/circuit-mark-tile"
 
 /** The same look as the shared text input, for the owner field that needs suggestions. */
 
@@ -18,10 +20,13 @@ export function RegistryLogo({
   name,
   portrait = false,
   surface = "theme",
+  mark,
 }: {
   url?: string
   darkUrl?: string | null
   name: string
+  /** The mark of a season's circuit, which stands where the season's logo would. */
+  mark?: CircuitMarkId
   portrait?: boolean
   /** "dark" previews a logo on a dark background whatever the theme, as the dark logo field does. */
   surface?: "theme" | "dark"
@@ -38,6 +43,10 @@ export function RegistryLogo({
     .join("")
     .toLocaleUpperCase()
   const showImage = !!shown && failedUrl !== shown && /^https?:\/\//i.test(shown)
+  if (mark)
+    return (
+      <CircuitMarkTile mark={mark} label={`Logo ${name}`} className="size-[42px] rounded-(--aov-radius-card) border" />
+    )
   return (
     <span
       className="tournament-registry-logo"

@@ -12,8 +12,8 @@ import {
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { previewKind } from "@aov/ui/lib/running-text-names"
 import { codeName, TIER_NAMES } from "../lib/competition-model"
-import { referencePreviewQuery } from "../lib/reference-api"
-import { firstLine, pageCodeOfPath } from "../lib/reference-model"
+import { referenceNamesQuery, referencePreviewQuery } from "../lib/reference-api"
+import { circuitPathOf, firstLine, pageCodeOfPath } from "../lib/reference-model"
 import { dayRange, personRoleEnglish, regionName } from "./community-ui"
 import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
@@ -36,7 +36,10 @@ function RecordCard({ entity, label, to, kind }: CardProps & { kind: ReferenceKi
   const { data, isPending } = useQuery(referencePreviewQuery(kind, entity.id))
   const name = data?.name ?? referenceTranslation(entity, languageTag)?.name ?? label
   const person = kind === "PLAYER" || kind === "PERSON"
-  const mark = kind === "CIRCUIT" ? circuitMarkOf(pageCodeOfPath(data?.path ?? to)) : undefined
+  // A competition shows the mark of its circuit, found through the list of names, which texts have read already.
+  const names = useQuery({ ...referenceNamesQuery, enabled: kind === "COMPETITION" })
+  const circuitPath = kind === "CIRCUIT" ? (data?.path ?? to) : circuitPathOf(names.data?.items, entity.id)
+  const mark = kind === "CIRCUIT" || kind === "COMPETITION" ? circuitMarkOf(pageCodeOfPath(circuitPath)) : undefined
   return (
     <CardFrame
       entity={entity}

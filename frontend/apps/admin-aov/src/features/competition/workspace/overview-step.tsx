@@ -20,6 +20,8 @@ import { EventPartsPanel } from "./event-parts"
 import { hasScore, type RecordingTotals, type WorkspaceCheck } from "./model"
 import { Panel, Progress, type Workspace } from "./parts"
 import { ThemedAvatarImage } from "@/components/themed-logo-img"
+import { CircuitMarkTile } from "@/components/circuit-mark-tile"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 
 /** The tournament's facts on the left; on the right what to do next and how much of the season is recorded. */
 export function OverviewStep({
@@ -42,6 +44,7 @@ export function OverviewStep({
 }) {
   const { entry, plan } = ws
   const tournament = entry.content.tournament
+  const mark = circuitMarkOf(entry.content.circuit?.code)
   const scored = plan.matches.filter((match) => hasScore(ws.resolved.get(match.key))).length
   const withRoster = plan.entrants.filter((team) => ws.rosters.some((row) => row.content.teamId === team.teamId)).length
   const withVideo = ws.series.filter((row) => youtubeVideoId(row.content.sourceUrl)).length
@@ -87,10 +90,16 @@ export function OverviewStep({
           >
             <div className="flex items-start gap-3">
               <Avatar className="size-12 rounded-lg border bg-background">
-                <ThemedAvatarImage url={tournament.logoUrl} darkUrl={tournament.logoDarkUrl} />
-                <AvatarFallback className="rounded-lg">
-                  <Trophy className="size-6" />
-                </AvatarFallback>
+                {mark ? (
+                  <CircuitMarkTile mark={mark} className="size-full" />
+                ) : (
+                  <>
+                    <ThemedAvatarImage url={tournament.logoUrl} darkUrl={tournament.logoDarkUrl} />
+                    <AvatarFallback className="rounded-lg">
+                      <Trophy className="size-6" />
+                    </AvatarFallback>
+                  </>
+                )}
               </Avatar>
               <div className="min-w-0 flex-1">
                 <p className="type-section-title">{tournament.name}</p>

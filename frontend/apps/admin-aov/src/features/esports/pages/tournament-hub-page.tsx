@@ -3,8 +3,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-qu
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { competitionApi, competitionKeys } from "@/features/competition/competition-api"
-import { pageKeys } from "@/features/community/api/page-api"
-import { directoryApi } from "@/features/community/directory/directory-api"
+import { useCircuitMarks, useCircuitPages } from "@/features/competition/use-circuit-marks"
 import { useNavigate, useSearchParams } from "react-router"
 import type { DocumentView, TournamentContent, TournamentStats as ContractStats } from "@aov/community-contracts"
 import { Plus, Trash2, Upload } from "lucide-react"
@@ -120,13 +119,9 @@ function Hub({ access }: { access: Access }) {
     queryKey: competitionKeys.summaries(access.actorKey),
     queryFn: competitionApi.summaries,
   })
-  // The circuits' codes, which find the marks drawn for them; the circuit list asks for the same pages.
-  const circuitPages = useQuery({
-    queryKey: pageKeys.directory.competitionPages(access.actorKey, "CIRCUIT", "", "ACTIVE"),
-    queryFn: ({ signal }) => directoryApi.profiles({ kind: "CIRCUIT", q: "", sort: "ACTIVE", size: 100 }, signal),
-    enabled: grouped,
-    staleTime: 60_000,
-  })
+  // The circuits' codes, which find the marks drawn for them; a season shows its circuit's mark in every layout.
+  const circuitPages = useCircuitPages()
+  const marks = useCircuitMarks()
   // How far the owner's own checks of each tournament go; only Admin shows them.
   const verifications = useQuery({
     queryKey: competitionKeys.verificationSummaries(access.actorKey),
@@ -249,6 +244,7 @@ function Hub({ access }: { access: Access }) {
           entries={[...activeTournaments(loaded), ...contradictedTournaments(loaded)]}
           stats={counters.isSuccess && !plans.isPending ? stats : undefined}
           href={tournamentPath}
+          marks={marks}
         />
       )}
 
@@ -280,6 +276,7 @@ function Hub({ access }: { access: Access }) {
               selection={access.canWrite ? selection : undefined}
               search={settled}
               href={tournamentPath}
+              marks={marks}
             />
           ) : (
             <ManagementEmpty

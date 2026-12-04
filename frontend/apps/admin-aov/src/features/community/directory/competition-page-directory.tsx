@@ -22,7 +22,8 @@ import {
 } from "./directory-shell"
 import { NativeSelect } from "@/components/native-select"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
+import { circuitMarkOf, type CircuitMarkId } from "@aov/ui/lib/circuit-marks"
+import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
 
 const COMPETITION_PAGE_SORTS = { ACTIVE: "Gần đây trước", TOURNAMENTS: "Nhiều giải nhất", NAME: "Tên A–Z" }
 type CompetitionPageSort = keyof typeof COMPETITION_PAGE_SORTS
@@ -64,20 +65,25 @@ function useCompetitionPages(kind: "ORGANIZATION" | "CIRCUIT", access: Access) {
 const ActiveOn = ({ page }: { page: CommunityProfile }) =>
   page.lastActiveOn ? <span className="type-meta block truncate">{activityLabel(page.lastActiveOn)}</span> : null
 
-const LatestTournament = ({ stats }: { stats?: CompetitionPageEntry }) =>
+/** The newest season, with the mark of its circuit where one is drawn in place of its logo. */
+const LatestTournament = ({ stats, mark }: { stats?: CompetitionPageEntry; mark?: CircuitMarkId }) =>
   stats?.latestTournament ? (
     <Link
       to={tournamentPath(stats.latestTournament.id)}
       className="relative z-10 flex min-w-0 items-center gap-2 rounded-md underline-offset-2 hover:underline"
     >
-      <Monogram
-        url={stats.latestTournament.logoUrl}
-        darkUrl={stats.latestTournament.logoDarkUrl}
-        label={`Logo ${stats.latestTournament.name}`}
-        text={initials(stats.latestTournament.name).slice(0, 3)}
-        size={28}
-        className="shrink-0 rounded"
-      />
+      {mark ? (
+        <CircuitMarkTile mark={mark} label={`Logo ${stats.latestTournament.name}`} className="size-7 rounded border" />
+      ) : (
+        <Monogram
+          url={stats.latestTournament.logoUrl}
+          darkUrl={stats.latestTournament.logoDarkUrl}
+          label={`Logo ${stats.latestTournament.name}`}
+          text={initials(stats.latestTournament.name).slice(0, 3)}
+          size={28}
+          className="shrink-0 rounded"
+        />
+      )}
       <span className="type-body truncate">{stats.latestTournament.name}</span>
     </Link>
   ) : (
@@ -123,6 +129,7 @@ function CompetitionPageSortSelect({
 export function OrganizationDirectory({ access }: { access: Access }) {
   const { filters, sort, pages, rows, totalTournaments } = useCompetitionPages("ORGANIZATION", access)
   const [editing, setEditing] = useState<CommunityProfile | null>(null)
+  const marks = useCircuitMarks()
   return (
     <DirectoryShell
       section={directorySections[5]}
@@ -202,7 +209,7 @@ export function OrganizationDirectory({ access }: { access: Access }) {
                   <Tiers stats={stats} />
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <LatestTournament stats={stats} />
+                  <LatestTournament stats={stats} mark={marks.get(stats?.latestTournament?.id ?? "")} />
                   <ActiveOn page={page} />
                 </div>
                 {access.canWrite && (
@@ -293,7 +300,7 @@ export function CircuitDirectory({ access }: { access: Access }) {
                 </div>
                 <div className="mt-auto min-w-0 space-y-1 border-t pt-2">
                   <p className="type-meta">Mùa gần nhất</p>
-                  <LatestTournament stats={stats} />
+                  <LatestTournament stats={stats} mark={mark} />
                   <ActiveOn page={page} />
                 </div>
               </li>

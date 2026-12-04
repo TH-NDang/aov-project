@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import type { TournamentContent } from "@aov/community-contracts"
 import { ArrowRight } from "lucide-react"
+import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
 import { RegistryLogo } from "./registry-logo"
 
 export type ListedChange = {
@@ -13,11 +14,17 @@ export type ListedChange = {
 
 /** The tournaments a question is about, each with its old value and the new one. */
 export function ChangeList({ changes }: { changes: ListedChange[] }) {
+  const marks = useCircuitMarks()
   return (
     <ul className="grid max-h-72 gap-px overflow-y-auto rounded-md border bg-border">
       {changes.map(({ id, tournament, from, to }) => (
         <li key={id} className="flex min-w-0 items-center gap-3 bg-background px-3 py-2">
-          <RegistryLogo url={tournament.logoUrl} darkUrl={tournament.logoDarkUrl} name={tournament.name} />
+          <RegistryLogo
+            url={tournament.logoUrl}
+            darkUrl={tournament.logoDarkUrl}
+            name={tournament.name}
+            mark={marks.get(id)}
+          />
           <span className="min-w-0">
             <span className="type-body block break-words">{tournament.name}</span>
             {(from || to) && (

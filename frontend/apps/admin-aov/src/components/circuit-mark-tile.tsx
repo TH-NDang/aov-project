@@ -1,10 +1,11 @@
 import type { ReactNode } from "react"
+import { CalendarDays } from "lucide-react"
 import type { CommunityProfile } from "@aov/community-contracts"
 import { AvatarFallback } from "@aov/ui/components/avatar"
 import { CircuitMark } from "@aov/ui/components/circuit-mark"
 import { circuitMarkOf, type CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import { cn } from "@aov/ui/lib/utils"
-import { ThemedAvatarImage } from "./themed-logo-img"
+import { ThemedAvatarImage, ThemedLogoImg } from "./themed-logo-img"
 
 /**
  * A circuit's mark where Admin used to show its logo, in Admin's colours: the text's, and the accent for the second
@@ -50,5 +51,28 @@ export function PageAvatarContent({
       <ThemedAvatarImage url={page?.content?.avatarUrl} />
       <AvatarFallback className="rounded-lg">{fallback}</AvatarFallback>
     </>
+  )
+}
+
+/** A season's picture in a list of seasons: its circuit's mark where one is drawn, otherwise its own logo. */
+export function SeasonTile({
+  mark,
+  url,
+  darkUrl,
+}: {
+  mark?: CircuitMarkId
+  url?: string | null
+  darkUrl?: string | null
+}) {
+  if (mark) return <CircuitMarkTile mark={mark} className="size-12 rounded-lg border" />
+  return (
+    <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
+      <ThemedLogoImg
+        url={url}
+        darkUrl={darkUrl}
+        className="size-full object-contain"
+        fallback={<CalendarDays className="size-5 text-muted-foreground" />}
+      />
+    </span>
   )
 }

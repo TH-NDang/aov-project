@@ -74,7 +74,12 @@ export function SeasonLine({
           )}
         </span>
       )}
-      <CompetitionLogo name={tournament.name} url={tournament.logoUrl} darkUrl={tournament.logoDarkUrl} />
+      <CompetitionLogo
+        name={tournament.name}
+        url={tournament.logoUrl}
+        darkUrl={tournament.logoDarkUrl}
+        circuit={view.content.circuit}
+      />
       <span className="pt-season-name">
         <Link to={`/competitions/${view.id}`}>{tournament.name}</Link>
         <small>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</small>

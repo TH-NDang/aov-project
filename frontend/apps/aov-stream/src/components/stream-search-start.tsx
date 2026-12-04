@@ -131,6 +131,7 @@ export function StreamSearchStart({
                         name={tournament.name}
                         url={tournament.logoUrl}
                         darkUrl={tournament.logoDarkUrl}
+                        circuit={entry.content.circuit}
                         size="card"
                       />
                       <strong>{tiles[at]!.label}</strong>

@@ -1,5 +1,6 @@
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { ErrorState } from "@/components/query-state"
+import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
 import { RecordCatalogRow } from "./record-catalog-row"
 import type { RecordKind } from "./record-catalog-api"
 import { useRecordCatalog } from "./use-record-catalog"
@@ -12,6 +13,8 @@ export function RecordCatalogRows({ kinds, search }: { kinds: readonly RecordKin
 
 function KindRows({ kind, rest, search }: { kind: RecordKind; rest: readonly RecordKind[]; search: string }) {
   const query = useRecordCatalog(kind, search)
+  // A competition shows the mark of its circuit, which only the plans tell.
+  const marks = useCircuitMarks(kind === "competition")
   // A record that moved while the list was read stands on two pages.
   const records = new Map(query.data?.pages.flatMap((page) => page.items).map((record) => [record.entity.id, record]))
   // A kind that cannot be read ends the list: when the service is away, one message says it for all of them.
@@ -19,7 +22,7 @@ function KindRows({ kind, rest, search }: { kind: RecordKind; rest: readonly Rec
   return (
     <>
       {[...records].map(([id, record]) => (
-        <RecordCatalogRow key={id} record={record} />
+        <RecordCatalogRow key={id} record={{ ...record, mark: record.mark ?? marks.get(id) }} />
       ))}
       {!whole && !query.isLoadingError && (
         <tr className="block @xl/catalog:table-row">

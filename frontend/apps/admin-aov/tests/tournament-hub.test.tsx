@@ -254,6 +254,24 @@ test("a circuit with a drawn mark heads its seasons with the mark instead of a s
   )
 })
 
+test("in a list sorted otherwise a season of a circuit with a drawn mark shows the mark in place of its logo", async () => {
+  rows = [...rows, tournamentRow("apl-2026", "APL 2026", { logoUrl: "https://img.test/apl-2026.png" })]
+  competitionApi.summaries = async () => [
+    { id: "apl-2026", entrants: 8, matches: 4, circuit: "APL", circuitPageId: "apl" },
+  ]
+  directoryApi.profiles = async () =>
+    onePage([{ id: "apl", code: "arena-of-valor-premier-league", kind: "CIRCUIT" } as CommunityProfile])
+  await openHub("/tournaments?sort=NAME")
+  await waitFor(() => opener("APL 2026")?.querySelector('[role="img"] svg path'), "The circuit's mark is drawn")
+  const logos = [...opener("APL 2026")!.querySelectorAll("img")].map((image) => image.getAttribute("src"))
+  assert.deepEqual(
+    logos.filter((src) => src?.startsWith("https://img.test/")),
+    [],
+    "the season's logo is not shown beside it",
+  )
+  assert.ok(!opener("Cup A")?.querySelector('[role="img"] svg'), "a tournament of no circuit keeps its logo tile")
+})
+
 test("what is on and coming up leads the list, and goes while the list is filtered", async () => {
   rows[1] = tournamentRow("b", "Cup B", { status: "ONGOING", startsOn: "2020-01-01", endsOn: "2099-01-01" })
   await openHub()

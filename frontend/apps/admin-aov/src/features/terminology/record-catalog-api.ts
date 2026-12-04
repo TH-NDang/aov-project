@@ -1,4 +1,5 @@
 import type { CommunityProfile, DocumentView, PageSlice, TournamentContent } from "@aov/community-contracts"
+import { circuitMarkOf, type CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import type { EntityKind, EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { directoryApi } from "@/features/community/directory/directory-api"
 import { gameModeApi, type AdminSummary } from "@/features/game-modes/game-mode-api"
@@ -19,6 +20,8 @@ export type CatalogRecord = {
   path: string
   logoUrl?: string | null
   logoDarkUrl?: string | null
+  /** The mark drawn for a circuit, shown in place of its logo. */
+  mark?: CircuitMarkId
 }
 
 export const recordCatalogKeys = {
@@ -49,6 +52,7 @@ const tournamentRecord = ({ id, content }: DocumentView<TournamentContent>): Cat
 const profileRecord = (kind: "circuit" | "organization" | "person", { id, code, content }: CommunityProfile) => ({
   ...record(kind, id, `/pages/${id}`, { name: content?.name ?? code, aliases: [content?.shortName] }),
   logoUrl: kind === "person" ? null : content?.avatarUrl,
+  mark: kind === "circuit" ? circuitMarkOf(code) : undefined,
 })
 
 const modeRecord = ({ id, code, name }: AdminSummary) =>

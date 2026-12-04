@@ -2,7 +2,6 @@ import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { TierEmblem } from "@aov/ui/components/tier-emblem"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { dayRange } from "../../../components/community-ui"
 import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { GoLink } from "../../../components/go-link"
@@ -71,14 +70,7 @@ function Lane({ lane, year }: { lane: SeasonLane; year: number }) {
   return (
     <li className="tn-map-lane" style={{ "--lines": lines, "--tall": tall } as CSSProperties}>
       <div className="tn-map-head">
-        {!other && (
-          <CompetitionLogo
-            name={name}
-            url={drawn?.logoUrl}
-            darkUrl={drawn?.logoDarkUrl}
-            mark={circuitMarkOf(circuit?.code)}
-          />
-        )}
+        {!other && <CompetitionLogo name={name} url={drawn?.logoUrl} darkUrl={drawn?.logoDarkUrl} circuit={circuit} />}
         <div>
           <h3>{circuit?.published && !other ? <GoLink to={`/pages/${circuit.code}`}>{name}</GoLink> : name}</h3>
           <p>

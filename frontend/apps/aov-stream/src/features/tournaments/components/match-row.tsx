@@ -4,7 +4,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { StreamImage } from "../../../components/stream-image"
 import { RoundLabel } from "../../../components/round-label"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { ThemedLogo } from "../../../components/themed-logo"
+import { CompetitionArt } from "../../../components/competition-art"
 import { matchUnderway } from "../../../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
@@ -109,7 +109,7 @@ export function MatchRow({
     round && <RoundLabel key="round" entry={entry} label={round} />,
     competition && (
       <span key="competition" className="tn-fixture-event" title={tournament.name}>
-        <ThemedLogo src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} />
+        <CompetitionArt content={view.content} />
         <span>{shortCompetitionName(view)}</span>
       </span>
     ),

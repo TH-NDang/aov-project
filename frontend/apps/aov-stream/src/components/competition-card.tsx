@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { TierEmblem } from "@aov/ui/components/tier-emblem"
-import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { StreamCircuitMark } from "./stream-circuit-mark"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
@@ -44,23 +44,24 @@ export function StatusBadge({
 }
 
 /**
- * A competition's mark on the plate every logo stands on, in the version for the theme; one without artwork gets its
- * initials on a colour taken from its name.
+ * A competition's mark on the plate every logo stands on: the mark of its circuit where one is drawn, otherwise its
+ * logo in the version for the theme; one without artwork gets its initials on a colour taken from its name.
  */
 export function CompetitionLogo({
   name,
   url,
   darkUrl,
-  mark,
+  circuit,
   size,
 }: {
   name: string
   url?: string | null
   darkUrl?: string | null
-  /** The mark of the circuit it stands for, drawn in place of the logo. */
-  mark?: CircuitMarkId
+  /** The circuit it is a season of, or stands for; its mark replaces the logo. */
+  circuit?: { code: string } | null
   size?: "card" | "head"
 }) {
+  const mark = circuitMarkOf(circuit?.code)
   if (mark)
     return (
       <span className="tn-logo" data-size={size} data-mark="">
@@ -108,7 +109,13 @@ export function CompetitionCard({ entry }: { entry: CompetitionView }) {
   const tier = codeName(TIER_NAMES, tournament.tier, text)
   return (
     <Link className="tn-card" to={`/competitions/${entry.id}`}>
-      <CompetitionLogo name={tournament.name} url={tournament.logoUrl} darkUrl={tournament.logoDarkUrl} size="card" />
+      <CompetitionLogo
+        name={tournament.name}
+        url={tournament.logoUrl}
+        darkUrl={tournament.logoDarkUrl}
+        circuit={entry.content.circuit}
+        size="card"
+      />
       <span className="tn-card-body">
         <strong title={tournament.name}>{tournament.name}</strong>
         <span className="tn-card-meta">

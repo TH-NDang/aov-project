@@ -151,7 +151,7 @@
   align-items: center;
   gap: 6px;
 }
-.tn-fixture-event > img {
+.tn-fixture-event > :is(img, svg) {
   width: 16px;
   height: 16px;
   flex: none;
@@ -176,7 +176,7 @@
 .tn-fixture-undecided:focus-visible {
   background: var(--hub-hover);
 }
-.tn-fixture-undecided > img {
+.tn-fixture-undecided > :is(img, svg) {
   width: 28px;
   height: 28px;
   flex: none;

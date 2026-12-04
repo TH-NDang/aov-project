@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { asksAhead } from "../../../components/on-demand"
 import { PlaceBar, PlaceTrail, useSections, type Place } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
@@ -176,7 +177,15 @@ export function PublicCompetitionPage() {
             head={head}
             places={places}
             name={circuit ? seasonName(tournament.name, circuit.name) : tournament.name}
-            mark={<StreamImage src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} logo name={tournament.name} />}
+            mark={
+              <StreamImage
+                src={tournament.logoUrl}
+                darkSrc={tournament.logoDarkUrl}
+                logo
+                mark={circuitMarkOf(circuit?.code)}
+                name={tournament.name}
+              />
+            }
             tabs={tabRow}
           />
         )}

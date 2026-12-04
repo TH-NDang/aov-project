@@ -105,7 +105,7 @@ function PublishedGameView({
     {
       to: `/competitions/${game.series.tournamentId}?tab=matches`,
       name: game.tournament.name,
-      mark: competitionMark(game.tournament),
+      mark: competitionMark({ tournament: game.tournament, circuit: competition.data?.content.circuit }),
     },
     { to: `/matches/${encodeURIComponent(seriesId)}`, name: `${a.shortName || a.name} – ${b.shortName || b.name}` },
   ]

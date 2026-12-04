@@ -4,7 +4,8 @@ import type { RosterMembershipContent } from "@aov/community-contracts"
 import { ArrowRight, CalendarDays } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { RankBadge } from "@aov/ui/components/rank-badge"
-import { ThemedLogoImg } from "@/components/themed-logo-img"
+import { SeasonTile } from "@/components/circuit-mark-tile"
+import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
 import { Section } from "@/features/community/components/profile-form-primitives"
 import { LINE_STATUS_LABELS } from "@/features/competition/peek/peek-model"
 import { teamViewOf } from "@/features/competition/workspace/parts"
@@ -73,6 +74,7 @@ export function RecordTournaments({
     .map((group) => ({ ...group, tournament: tournamentOf(group.tournamentId) }))
     .sort((a, b) => (b.tournament?.startsOn ?? "").localeCompare(a.tournament?.startsOn ?? ""))
   const back = backState({ label: profileName, to: location.pathname + location.search })
+  const marks = useCircuitMarks()
 
   return (
     <Section
@@ -117,14 +119,11 @@ export function RecordTournaments({
                   state={back}
                   className="flex items-center gap-4 p-4 hover:bg-muted/50"
                 >
-                  <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
-                    <ThemedLogoImg
-                      url={tournament?.logoUrl}
-                      darkUrl={tournament?.logoDarkUrl}
-                      className="size-full object-contain"
-                      fallback={<CalendarDays className="size-5 text-muted-foreground" />}
-                    />
-                  </span>
+                  <SeasonTile
+                    mark={marks.get(tournamentId)}
+                    url={tournament?.logoUrl}
+                    darkUrl={tournament?.logoDarkUrl}
+                  />
                   <div className="min-w-0 flex-1 space-y-1">
                     <h3 className="type-section-title break-words">{tournament?.name ?? "Đang tải giải…"}</h3>
                     <p className="type-meta">
