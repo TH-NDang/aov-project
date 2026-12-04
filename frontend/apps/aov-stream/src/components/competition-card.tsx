@@ -2,6 +2,8 @@ import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { TierEmblem } from "@aov/ui/components/tier-emblem"
+import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
+import { StreamCircuitMark } from "./stream-circuit-mark"
 import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
@@ -49,13 +51,22 @@ export function CompetitionLogo({
   name,
   url,
   darkUrl,
+  mark,
   size,
 }: {
   name: string
   url?: string | null
   darkUrl?: string | null
+  /** The mark of the circuit it stands for, drawn in place of the logo. */
+  mark?: CircuitMarkId
   size?: "card" | "head"
 }) {
+  if (mark)
+    return (
+      <span className="tn-logo" data-size={size} data-mark="">
+        <StreamCircuitMark mark={mark} />
+      </span>
+    )
   if (url || darkUrl)
     return (
       <span className="tn-logo" data-size={size}>

@@ -1,0 +1,54 @@
+import type { ReactNode } from "react"
+import type { CommunityProfile } from "@aov/community-contracts"
+import { AvatarFallback } from "@aov/ui/components/avatar"
+import { CircuitMark } from "@aov/ui/components/circuit-mark"
+import { circuitMarkOf, type CircuitMarkId } from "@aov/ui/lib/circuit-marks"
+import { cn } from "@aov/ui/lib/utils"
+import { ThemedAvatarImage } from "./themed-logo-img"
+
+/**
+ * A circuit's mark where Admin used to show its logo, in Admin's colours: the text's, and the accent for the second
+ * part of a two-colour mark. The tile is sized by `className`; the uploaded logo is still what the page editor edits.
+ */
+export function CircuitMarkTile({
+  mark,
+  label,
+  className,
+}: {
+  mark: CircuitMarkId
+  /** Read out for the tile; without it the name beside the tile says whose mark it is. */
+  label?: string
+  className?: string
+}) {
+  return (
+    <span
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={cn(
+        "grid shrink-0 place-items-center bg-card p-[15%] text-foreground [--circuit-mark-secondary:var(--primary)]",
+        className,
+      )}
+    >
+      <CircuitMark mark={mark} size="100%" />
+    </span>
+  )
+}
+
+/** What the Avatar of a page shows: a circuit's mark, or the page's logo with `fallback` while it has none. */
+export function PageAvatarContent({
+  page,
+  fallback,
+}: {
+  page?: Pick<CommunityProfile, "kind" | "code" | "content"> | null
+  fallback: ReactNode
+}) {
+  const mark = page?.kind === "CIRCUIT" ? circuitMarkOf(page.code) : undefined
+  if (mark) return <CircuitMarkTile mark={mark} className="size-full" />
+  return (
+    <>
+      <ThemedAvatarImage url={page?.content?.avatarUrl} />
+      <AvatarFallback className="rounded-lg">{fallback}</AvatarFallback>
+    </>
+  )
+}

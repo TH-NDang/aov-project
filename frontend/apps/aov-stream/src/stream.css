@@ -836,6 +836,18 @@ html[data-room] .hub-topnav {
   font-size: var(--stream-image-initials, 12px);
   font-weight: 700;
 }
+/* A circuit's mark on the plate, drawn, so with a little more room than a logo. */
+.stream-image[data-mark] {
+  padding: 14%;
+}
+/*
+ * A circuit's mark (StreamCircuitMark) takes the colours of what it stands on: the text's, and the accent for the
+ * second part of a two-colour mark. A stage or a dark roof sets these variables for itself.
+ */
+.stream-circuit-mark {
+  color: var(--hub-text);
+  --circuit-mark-secondary: var(--hub-accent);
+}
 /* The quiet line under a list that has nothing more to load. */
 .stream-load-more {
   margin: 0;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { afterEach, beforeEach, test } from "node:test"
 import { act } from "react"
 import { createMemoryRouter, RouterProvider } from "react-router"
-import type { DocumentView, TournamentContent } from "@aov/community-contracts"
+import type { CommunityProfile, DocumentView, TournamentContent } from "@aov/community-contracts"
 import {
   QuietResizeObserver,
   answerConfirm,
@@ -25,10 +25,15 @@ const { window } = withDom({
 
 const { tournamentApi } = await import("../src/features/tournaments/api/tournament-api")
 const { competitionApi } = await import("../src/features/competition/competition-api")
+const { directoryApi } = await import("../src/features/community/directory/directory-api")
 const { ApiError } = await import("../src/lib/api/errors")
 const { TournamentHubPage } = await import("../src/features/esports/pages/tournament-hub-page")
 
-const originals = { tournament: { ...tournamentApi }, competition: { ...competitionApi } }
+const originals = {
+  tournament: { ...tournamentApi },
+  competition: { ...competitionApi },
+  directory: { ...directoryApi },
+}
 let rows: DocumentView<TournamentContent>[]
 let capabilities: string[]
 let searched: string[]
@@ -67,10 +72,12 @@ beforeEach(() => {
   Object.assign(competitionApi, {
     summaries: async () => [{ id: "c", entrants: 8, matches: 4, publishedAt: "2026-11-01T00:00:00Z" }],
   })
+  Object.assign(directoryApi, { profiles: async () => onePage([]) })
 })
 afterEach(() => {
   Object.assign(tournamentApi, originals.tournament)
   Object.assign(competitionApi, originals.competition)
+  Object.assign(directoryApi, originals.directory)
   router.dispose()
 })
 
@@ -221,6 +228,30 @@ test("the seasons of a circuit stand together and the older ones wait to be show
   assert.equal(opener("Premier League 2023"), null, "older seasons are folded away")
   await click(button("Xem thêm 2 mùa của Premier League"))
   assert.ok(opener("Premier League 2022"))
+})
+
+test("a circuit with a drawn mark heads its seasons with the mark instead of a season's logo", async () => {
+  const seasons = ["2026", "2025"]
+  const name = "Arena of Valor Premier League"
+  rows = [
+    ...rows,
+    ...seasons.map((year) =>
+      tournamentRow(year, `${name} ${year}`, { year: Number(year), logoUrl: `https://img.test/${year}.png` }),
+    ),
+  ]
+  competitionApi.summaries = async () =>
+    seasons.map((id) => ({ id, entrants: 8, matches: 4, circuit: name, circuitPageId: "apl" }))
+  directoryApi.profiles = async () =>
+    onePage([{ id: "apl", code: "arena-of-valor-premier-league", kind: "CIRCUIT" } as CommunityProfile])
+  await openHub()
+  const heading = () => [...document.querySelectorAll("h2")].find((item) => item.textContent === name)
+  await waitFor(() => heading()?.closest("tr")?.querySelector("svg path"), "The circuit's mark is drawn")
+  const logos = [...heading()!.closest("tr")!.querySelectorAll("img")].map((image) => image.getAttribute("src"))
+  assert.deepEqual(
+    logos.filter((src) => src?.startsWith("https://img.test/")),
+    [],
+    "no season's logo stands in for it",
+  )
 })
 
 test("what is on and coming up leads the list, and goes while the list is filtered", async () => {

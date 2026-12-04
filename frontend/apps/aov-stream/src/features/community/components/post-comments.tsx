@@ -248,7 +248,13 @@ function CommentItem({
   })
   const to = comment.asPage ? page && `/pages/${page.code}` : comment.authorId && `/members/${comment.authorId}`
   const mark = comment.asPage ? (
-    <PageMark kind={page?.kind ?? "ORGANIZATION"} name={comment.authorName} url={page?.avatarUrl} size={32} />
+    <PageMark
+      kind={page?.kind ?? "ORGANIZATION"}
+      code={page?.code}
+      name={comment.authorName}
+      url={page?.avatarUrl}
+      size={32}
+    />
   ) : (
     <AuthorMark name={comment.authorName} profileKey={comment.authorProfileKey} small />
   )

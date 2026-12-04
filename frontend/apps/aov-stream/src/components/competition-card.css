@@ -119,3 +119,7 @@
     font-size: 22px;
   }
 }
+/* The mark of the circuit a lane stands for, drawn, so with more room than a logo. */
+.tn-logo[data-mark] {
+  padding: 15%;
+}
