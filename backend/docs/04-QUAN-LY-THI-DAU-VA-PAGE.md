@@ -1500,6 +1500,29 @@ eSports-Garena". Chủ dự án chọn video mới lên Wiki ngay; Admin ẩn, �
 - Wiki: mục "Video" (Tin tức), trình xem Shorts dọc, mục "Kênh chính thức" trên trang tướng.
 - Admin: trang "Kênh chính thức" trong Quản lý game.
 
+## Tự cập nhật giải đang diễn ra (04/12/2026, ADR-049)
+
+Giải đang đấu tự nhận cặp đấu, giờ và video từ kênh YouTube phát giải, để không phải chờ người nhập mới có link xem.
+
+- `community-service` đọc mỗi 15 phút, khi có `YOUTUBE_API_KEY`, mọi giải có ngày thi đấu từ 1 ngày trước ngày đầu tới 3
+  ngày sau ngày cuối. Kênh đọc: link kênh trong giải, giải chính, hồ sơ nhà tổ chức và hệ thống giải, cộng kênh Liên Quân
+  Mobile eSports-Garena. `COMMUNITY_TOURNAMENT_UPDATES_ENABLED=false` tắt việc đọc nền.
+- Video thuộc giải khi tiêu đề nhắc tên giải ("AIC 2026", tên ngắn của hệ thống giải với năm, tên giải, tên thêm tay).
+  Cặp lấy từ `A vs B` trong tiêu đề, buổi phát thêm cặp và giờ từ mô tả (`⚡ 13:00 ▶ A vs B`, giờ Việt Nam), ngày từ
+  `NGÀY dd/mm`.
+- Chỉ điền chỗ trống: đội vào ô "Chưa xác định" của trận hợp nhất (giai đoạn cả hai đội đấu, ngày trong tên trận, lượt,
+  thành tích "1-0" trong tên trận), giờ vào trận chưa có giờ. Trận đủ hai đội thì được mở nhập kết quả. Trận chưa có
+  video nhận buổi phát cả ngày mở tới giây của trận, rồi video riêng của trận khi kênh đăng (buổi phát sang "Video khác").
+  Video do người chọn giữ nguyên.
+- Bản nháp không có gì chưa công bố thì thay đổi được công bố luôn; có thì thay đổi nằm trong bản nháp và Admin báo. Bản
+  nháp người vừa lưu trong 20 phút thì đọc nền để lại.
+- Kênh không ghi tỷ số. Tỷ số lấy từ Liquipedia, đọc từ máy của chủ dự án (người chọn 04/12/2026), một yêu cầu cho cả
+  trang, không đọc dồn. Cặp playoffs cần tỷ số trận trước nên chờ tới khi có tỷ số.
+- Admin, trang Tổng quan của giải, bảng "Tự cập nhật từ YouTube": trạng thái, lần đọc cuối, thay đổi gần đây theo trận
+  (mở trận trong Lịch & kết quả), cặp chưa xếp được (tên lạ kèm video, chờ tỷ số, không còn trận trống), kênh đã đọc và số
+  video nhắc giải, tên giải trong tiêu đề (thêm, bỏ), công tắc "Tự đọc" và nút "Đọc ngay". "Đọc ngay" cần lưu bản nháp
+  trước.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1632,6 +1655,11 @@ bật và tự hiện, nối với page Stream của kênh khi có.
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
+V048 phục vụ "Tự cập nhật giải đang diễn ra" (ADR-049): `tournament.broadcast_follow` (tournament_id PK/FK
+tournament.tournament ON DELETE CASCADE, version, enabled mặc định true, tags jsonb mặc định [], checked_at, changed_at,
+report jsonb, updated_at). Giải chưa có dòng thì vẫn được đọc; `report` giữ kênh đã đọc, thay đổi của 80 lần gần nhất và
+việc còn mở của lần cuối, dưới dạng mã.
+
 V046 phục vụ "Chat trực tiếp": bảng `community.live_chat_message` (id UUID, room `youtube:<mã video>` có CHECK, actor,
 author_name, body 1–200 ký tự, created_at, hidden_at, hidden_by), index (room, created_at DESC, id) và (actor, created_at
 DESC); bảng `community.live_chat_mute` (actor PK, muted_until, reason, created_at, created_by). Tin của YouTube không lưu.
@@ -1755,6 +1783,9 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/competitions/{id}/verifications | {part,contentToken,label?,note?}; cần thêm tournament:publish. Ghi dấu, hoặc làm mới dấu đã có của cùng phần và token. Phần hoặc token sai dạng, nhãn quá 200 hay ghi chú quá 1000 ký tự trả 400 |
 | POST /admin/competitions/{id}/verifications/{verificationId}/remove | Cần thêm tournament:publish. Xóa một dấu, trả 204; dấu của giải khác trả 404 |
 | GET /admin/competitions/verifications | [{tournamentId,parts,lastVerifiedAt}] của mọi giải có dấu: số phần có dấu (mọi phiên bản) và lần đánh dấu mới nhất |
+| GET /admin/competitions/{id}/broadcasts | Tự cập nhật từ kênh phát (ADR-049): {tournamentId,enabled,tags,defaultTags,running,available,checkedAt?,changedAt?,report?}; `report` {checkedAt,channels[{id,title,preferred,videos,complete,error?}],events[{at,kind,matchKey?,matchLabel?,teamA?,teamB?,url?}],pending[{reason,teamA?,teamB?,day?,name?,videoId?}],error?}. `kind` FILLED, TIMED, OPENED, VIDEO_ADDED, VIDEO_UPGRADED, VIDEO_TIMED, VIDEO_OTHERS, PUBLISHED, HELD; `reason` NO_OPEN_MATCH, WAITS_FOR_RESULT, UNKNOWN_TEAM, DRAFT_BUSY. Giải không có trả 404 |
+| PUT /admin/competitions/{id}/broadcasts | {enabled,tags}; cần tournament:write. Tối đa 10 tên, mỗi tên 3–80 ký tự và ít nhất 3 chữ hoặc số, sai trả 400 |
+| POST /admin/competitions/{id}/broadcasts/run | Cần tournament:write. Đọc kênh ngay, bất kể công tắc và ngày, ghi rồi trả như GET. Máy chủ không có khóa YouTube trả 400 |
 | GET /admin/format-templates | [{id,version,name,note?,stages,createdAt,updatedAt,editedByName?,uses:[{tournamentId,templateVersion,same}]}] theo tên (xem "Thể thức dùng chung"); cần tournament:read |
 | POST /admin/format-templates | {name,note?,stages}; cần thêm tournament:write. Tên rỗng hay quá 200 ký tự, ghi chú quá 2000, không có giai đoạn hoặc giai đoạn sai luật trả 400; tên đã có trả 409 |
 | PUT /admin/format-templates/{id} | {version,name,note?,stages}; cần thêm tournament:write. Sai version trả 409, mẫu không có trả 404. Không đổi giải nào |
