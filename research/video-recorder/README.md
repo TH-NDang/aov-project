@@ -25,6 +25,8 @@ Biến môi trường:
 | `YOUTUBE_COOKIES` | Mẫu đường dẫn tới các file cookie YouTube (định dạng Netscape), dùng lần lượt | không dùng cookie |
 | `AOV_WIKI` | Gốc API Wiki công khai để lấy danh mục tướng, trang bị | `http://localhost:8080` |
 | `AOV_DB_CONTAINER` | Container PostgreSQL của bản sao dữ liệu trên laptop | `wiki-service-postgres-1` |
+| `RECORDER_GAMES` | File JSON các ván (xuất từ laptop) cho máy không có cơ sở dữ liệu, như VPS; chỉ `run_many.py` dùng | đọc từ cơ sở dữ liệu |
+| `YTDLP_JS_RUNTIME` | Trình chạy JavaScript yt-dlp dùng (`node` hoặc `deno`) | `node` |
 
 File cookie không bao giờ được in ra hay chép vào repo: mỗi lần gọi yt-dlp chỉ thấy một bản sao trong thư mục tạm, xoá
 ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các video (`--rest`).

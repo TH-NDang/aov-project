@@ -20,6 +20,8 @@ import paths
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(paths.CACHE, "info")
 PYTHON = sys.executable
+# The JavaScript runtime yt-dlp solves YouTube challenges with: node on the laptop, deno in the VPS image.
+JS_RUNTIME = os.environ.get("YTDLP_JS_RUNTIME", "node")
 COOKIES = paths.COOKIES
 FRESH = 4 * 3600
 _turn = [0]
@@ -36,7 +38,7 @@ def info(video_id: str, fresh: int = FRESH) -> dict:
         return json.load(open(file, encoding="utf-8"))
     jar_dir = tempfile.mkdtemp(prefix="aov-yt-")
     try:
-        args = [PYTHON, "-m", "yt_dlp", "--no-warnings", "--js-runtimes", "node", "-J", "--no-playlist"]
+        args = [PYTHON, "-m", "yt_dlp", "--no-warnings", "--js-runtimes", JS_RUNTIME, "-J", "--no-playlist"]
         if COOKIES:
             jar = os.path.join(jar_dir, "jar.txt")
             shutil.copyfile(COOKIES[_turn[0] % len(COOKIES)], jar)

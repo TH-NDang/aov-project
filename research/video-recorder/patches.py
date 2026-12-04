@@ -53,6 +53,21 @@ def builds_of(result: dict, by_id: dict) -> list[dict]:
             for r in result.get("rows") or [] if r.get("heroId") and r.get("steps")]
 
 
+def records(ids: list[str]) -> dict[str, dict]:
+    """The current content of the games, from the laptop database; none when it cannot be reached."""
+    if not ids:
+        return {}
+    try:
+        import games
+        quoted = ",".join(f"'{i}'" for i in ids)
+        rows = games._query(f"select json_build_object('id', id, 'content', content)::text from tournament.game"
+                            f" where id in ({quoted})")
+    except Exception as error:  # the turns stay as read
+        print("game records not read:", repr(error)[:200])
+        return {}
+    return {g["id"]: g["content"] for g in map(json.loads, rows)}
+
+
 def main():
     things = catalog.things(WIKI, "VN", "vi-VN")
     by_id = {t["id"]: t for t in things}
@@ -68,8 +83,9 @@ def main():
         r = json.load(open(f, encoding="utf-8"))
         if r["fights"]:
             fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
-    for f in glob.glob(os.path.join(OUT, "unread", "*.json")):
-        r = json.load(open(f, encoding="utf-8"))
+    unread = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "unread", "*.json"))]
+    by_game = records([r["gameId"] for r in unread if r.get("status") == "OK"])
+    for r in unread:
         if r.get("status") != "OK":
             continue
         g = fills.setdefault(r["gameId"], {})
@@ -79,10 +95,14 @@ def main():
                       "pauses": [{"atSeconds": p["atSeconds"], "durationSeconds": p["durationSeconds"]}
                                  for p in found["pauses"]]}
         d = r["draft"]
+        # Results read before the reader cleared seconds out of turn order and held turns to the game's record.
+        raw = [dict(t) for t in d["turns"]]
+        draft.drop_out_of_order(raw)
+        if by_game.get(r["gameId"]) is not None:
+            draft.agree(raw, by_game[r["gameId"]])
         turns = [{"order": t["order"], "kind": t["kind"], "side": t["side"],
                   "hero": {"id": t["hero"], "name": by_id[t["hero"]]["name"]} if t.get("hero") else None,
-                  "atSecond": t.get("atSecond")} for t in d["turns"]]
-        draft.drop_out_of_order(turns)  # results read before the reader cleared such seconds
+                  "atSecond": t.get("atSecond")} for t in raw]
         if all(t["hero"] for t in turns):
             g["draft"] = {"startSecond": round(d["startSecond"]) if d.get("startSecond") is not None else None,
                           "lockedSecond": round(d["lockedSecond"]) if d.get("lockedSecond") is not None else None,

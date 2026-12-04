@@ -79,13 +79,14 @@ def detect_bottom(matcher, frame, scale=1.6, top=0.6, left=0.15, right=0.85):
     return out
 
 
-PORTRAIT_SCORE = 0.5
-PORTRAIT_MARGIN = 0.03
+PORTRAIT_SCORE = 0.6
+PORTRAIT_MARGIN = 0.05
 
 
 def portrait_votes(kit, frames, strips, hero_ids) -> None:
     """Panels whose portraits are too small for the icon finder: each frame compares the portrait spot of every strip
-    with the game's ten heroes (at a few sizes, a few pixels either way) and votes for the best clear one."""
+    with the game's ten heroes (at a few sizes, a few pixels either way) and votes for the best clear one. The pictures
+    lose a sixth on each edge first: the panel draws its own frame over the portrait's edge."""
     pictures = []
     for t in kit.things:
         if t["kind"] != "hero" or t["id"] not in hero_ids:
@@ -109,7 +110,9 @@ def portrait_votes(kit, frames, strips, hero_ids) -> None:
                 for k, (hid, pic) in enumerate(pictures):
                     tpl = sized.get((k, n))
                     if tpl is None:
-                        tpl = sized[(k, n)] = cv2.resize(pic, (n, n), interpolation=cv2.INTER_AREA)
+                        edge = n // 6
+                        tpl = cv2.resize(pic, (n, n), interpolation=cv2.INTER_AREA)[edge:n - edge, edge:n - edge]
+                        sized[(k, n)] = tpl
                     score = float(cv2.matchTemplate(crop, tpl, cv2.TM_CCOEFF_NORMED).max())
                     best[hid] = max(best.get(hid, 0.0), score)
             ranked = sorted(best.items(), key=lambda kv: -kv[1])

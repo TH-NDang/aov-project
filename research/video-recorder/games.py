@@ -7,6 +7,14 @@ import os
 import subprocess
 
 CONTAINER = os.environ.get("AOV_DB_CONTAINER", "wiki-service-postgres-1")
+# A machine without the database (the VPS) reads the games from a file exported on the laptop instead:
+# a JSON list of {id, version, content, tournament}.
+GAMES_FILE = os.environ.get("RECORDER_GAMES")
+
+
+def _from_file() -> list[dict]:
+    with open(GAMES_FILE, encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def _query(sql: str) -> list[str]:
@@ -84,6 +92,9 @@ def video_id(url: str | None) -> str | None:
 
 def timed_by_tournament(names: list[str]) -> list[dict]:
     """Games of the named tournaments that know where they start and how long they last in their video."""
+    if GAMES_FILE:
+        return [g for g in _from_file() if g.get("tournament") in names
+                and g["content"].get("sourceTimestampSeconds") is not None and g["content"].get("durationSeconds")]
     quoted = ",".join("'" + n.replace("'", "''") + "'" for n in names)
     rows = _query(f"""select json_build_object('id', g.id, 'version', g.version, 'content', g.content,
             'tournament', t.content->>'name')::text
