@@ -53,6 +53,7 @@ export function ReferenceCatalogTable({
   searchSlot,
   languages = noLanguages,
   onLocaleChange,
+  renderCards,
 }: {
   entities: EntityReference[]
   locale: string
@@ -72,6 +73,8 @@ export function ReferenceCatalogTable({
   languages?: string[]
   /** Reads the catalog in another language, so a missing name can be written there. */
   onLocaleChange?: (locale: string) => void
+  /** Shows the entries found as cards instead of the table, all at once. */
+  renderCards?: (rows: EntityReference[]) => ReactNode
 }) {
   const [search, setSearch] = useState("")
   const [kind, setKind] = useState<CatalogKind>("all")
@@ -138,6 +141,26 @@ export function ReferenceCatalogTable({
   const requested =
     termsOnly || missingTranslation ? [] : kind === "all" ? recordKinds : isRecordKind(kind) ? [kind] : []
   const total = termsOnly || missingTranslation ? rows.length : counts.get(kind)
+  const empty = (
+    <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
+      <Search className="mb-1 size-6 text-muted-foreground/60" />
+      <p className="text-sm font-medium">
+        {entities.length ? "Không có mục phù hợp" : termsOnly ? "Chưa có thuật ngữ" : "Chưa có tham chiếu"}
+      </p>
+      {filtered && (
+        <Button size="sm" variant="outline" className="mt-2" onClick={resetFilters}>
+          Xóa bộ lọc
+        </Button>
+      )}
+      <p className="text-xs text-muted-foreground">
+        {entities.length
+          ? "Thử tìm tên khác hoặc bỏ bớt bộ lọc."
+          : termsOnly
+            ? "Tạo thuật ngữ đầu tiên để dùng trong mô tả."
+            : "Danh mục sẽ xuất hiện khi có dữ liệu game."}
+      </p>
+    </div>
+  )
   function resetFilters() {
     setSearch("")
     setKind("all")
@@ -210,239 +233,230 @@ export function ReferenceCatalogTable({
           )}
         </div>
       </div>
-      <div
-        role="region"
-        aria-label={termsOnly ? "Bảng thuật ngữ" : "Bảng tham chiếu"}
-        tabIndex={0}
-        className="overflow-hidden admin-panel outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <table className="block w-full text-left text-sm @xl/catalog:table @xl/catalog:table-fixed">
-          <colgroup className="hidden @xl/catalog:table-column-group">
-            <col className={termsOnly ? "w-[35%]" : "w-[38%]"} />
-            <col />
-            <col className="w-40" />
-            {!termsOnly && <col className="w-12" />}
-          </colgroup>
-          <caption className="sr-only">
-            Danh mục, định nghĩa, bản dịch và tên gọi khác. Chọn tên hoặc một dòng để chỉnh sửa.
-          </caption>
-          <thead className="sr-only border-b bg-muted/30 @xl/catalog:not-sr-only">
-            <tr>
-              {[
-                termsOnly ? "Thuật ngữ" : "Tên tham chiếu",
-                termsOnly ? "Định nghĩa" : "Tên gọi khác",
-                "Bản dịch",
-                ...(!termsOnly ? ["Dữ liệu gốc"] : []),
-              ].map((heading) => (
-                <th key={heading} scope="col" className="px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                  <span className={heading === "Dữ liệu gốc" ? "sr-only" : undefined}>{heading}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="block @xl/catalog:table-row-group">
-            {!loading &&
-              revealed.rows.map((entity) => {
-                const key = `${entity.kind}:${entity.id}`
-                const text =
-                  entity.translations.find((text) => text.locale === locale) ??
-                  entity.translations.find((text) => text.locale === fallbackLocale) ??
-                  entity.translations[0]
-                const available = availableKeys.has(key)
-                const translated = text?.locale.toLowerCase() === locale.toLowerCase()
-                const writable = !!onLocaleChange && !managedCommunityReference(entity.kind)
-                const manual =
-                  entity.autoMatch === false || (!["hero", "term"].includes(entity.kind) && entity.autoMatch !== true)
-                const route = available ? resolveEntityRoute(entity, "admin", locale) : undefined
-                const color = /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(entity.display?.color ?? "")
-                  ? entity.display!.color
-                  : defaultEntityColor(entity)
-                return (
-                  <tr
-                    key={key}
-                    aria-selected={selected === key}
-                    className={`group/entry block cursor-pointer border-b border-border/60 p-3 transition-colors last:border-b-0 hover:bg-muted/35 focus-within:bg-muted/35 @xl/catalog:table-row @xl/catalog:align-middle @xl/catalog:p-0 ${selected === key ? "bg-primary/5" : ""}`}
-                    onClick={(event) => {
-                      if (!(event.target as Element).closest("button, a")) onSelect(key)
-                    }}
-                  >
-                    <td className="block @xl/catalog:table-cell @xl/catalog:px-3 @xl/catalog:py-3">
-                      <button
-                        type="button"
-                        className="group flex min-h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                        onClick={() => onSelect(key)}
-                        aria-label={`Chỉnh sửa ${text?.name || kinds[entity.kind]}`}
-                      >
-                        {termsOnly ? (
-                          <span
-                            role="img"
-                            aria-label={color ? `Màu tham chiếu ${text?.name || entity.id}` : "Màu mặc định"}
-                            title={entity.display?.color || "Màu mặc định của thuật ngữ"}
-                            className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-inset ring-black/10"
-                            style={color ? { backgroundColor: color } : undefined}
-                          />
-                        ) : (
-                          <EntityReferenceArtwork
-                            entity={entity}
-                            resolveIcon={resolveIcon}
-                            className="size-9 shrink-0 overflow-hidden rounded-lg ring-1 ring-foreground/10"
-                          />
-                        )}
-                        <span className="min-w-0 flex-1 space-y-1">
-                          <span className="block break-words font-semibold leading-5 group-hover:underline group-hover:underline-offset-4">
-                            {text?.name || entity.id}
-                          </span>
-                          {!termsOnly && (
-                            <span className="block text-xs text-muted-foreground">{kinds[entity.kind]}</span>
-                          )}
-                          {termsOnly && !!text?.aliases.length && <AliasChips aliases={text.aliases} />}
-                          {termsOnly && manual && (
-                            <span className="inline-flex rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
-                              Chọn bằng @
-                            </span>
-                          )}
-                          {termsOnly && entity.inGlossary === false && (
-                            <span className="ml-1 inline-flex rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
-                              Chỉ dùng khi dịch
-                            </span>
-                          )}
-                        </span>
-                        <span className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/70 transition-colors group-hover:bg-muted group-hover:text-foreground">
-                          <ChevronRight aria-hidden className="size-3.5" />
-                        </span>
-                      </button>
-                      {!available && <p className="mt-2 text-xs text-(--aov-warning)">Thiếu dữ liệu gốc</p>}
-                      {entity.kind !== "term" && customKeys.has(key) && (
-                        <p className="mt-2 text-xs text-muted-foreground">Có tùy chỉnh</p>
-                      )}
-                    </td>
-                    <td className="mt-2 block @xl/catalog:mt-0 @xl/catalog:table-cell @xl/catalog:px-3 @xl/catalog:py-3">
-                      {termsOnly ? (
-                        <p
-                          className={`line-clamp-2 break-words text-sm leading-5 ${text?.description ? "text-foreground/80" : "text-muted-foreground"}`}
+      {renderCards && !loading ? (
+        total === 0 ? (
+          <div className="admin-panel">{empty}</div>
+        ) : (
+          renderCards(rows)
+        )
+      ) : (
+        <div
+          role="region"
+          aria-label={termsOnly ? "Bảng thuật ngữ" : "Bảng tham chiếu"}
+          tabIndex={0}
+          className="overflow-hidden admin-panel outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <table className="block w-full text-left text-sm @xl/catalog:table @xl/catalog:table-fixed">
+            <colgroup className="hidden @xl/catalog:table-column-group">
+              <col className={termsOnly ? "w-[35%]" : "w-[38%]"} />
+              <col />
+              <col className="w-40" />
+              {!termsOnly && <col className="w-12" />}
+            </colgroup>
+            <caption className="sr-only">
+              Danh mục, định nghĩa, bản dịch và tên gọi khác. Chọn tên hoặc một dòng để chỉnh sửa.
+            </caption>
+            <thead className="sr-only border-b bg-muted/30 @xl/catalog:not-sr-only">
+              <tr>
+                {[
+                  termsOnly ? "Thuật ngữ" : "Tên tham chiếu",
+                  termsOnly ? "Định nghĩa" : "Tên gọi khác",
+                  "Bản dịch",
+                  ...(!termsOnly ? ["Dữ liệu gốc"] : []),
+                ].map((heading) => (
+                  <th key={heading} scope="col" className="px-3 py-2.5 text-xs font-medium text-muted-foreground">
+                    <span className={heading === "Dữ liệu gốc" ? "sr-only" : undefined}>{heading}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="block @xl/catalog:table-row-group">
+              {!loading &&
+                revealed.rows.map((entity) => {
+                  const key = `${entity.kind}:${entity.id}`
+                  const text =
+                    entity.translations.find((text) => text.locale === locale) ??
+                    entity.translations.find((text) => text.locale === fallbackLocale) ??
+                    entity.translations[0]
+                  const available = availableKeys.has(key)
+                  const translated = text?.locale.toLowerCase() === locale.toLowerCase()
+                  const writable = !!onLocaleChange && !managedCommunityReference(entity.kind)
+                  const manual =
+                    entity.autoMatch === false || (!["hero", "term"].includes(entity.kind) && entity.autoMatch !== true)
+                  const route = available ? resolveEntityRoute(entity, "admin", locale) : undefined
+                  const color = /^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(entity.display?.color ?? "")
+                    ? entity.display!.color
+                    : defaultEntityColor(entity)
+                  return (
+                    <tr
+                      key={key}
+                      aria-selected={selected === key}
+                      className={`group/entry block cursor-pointer border-b border-border/60 p-3 transition-colors last:border-b-0 hover:bg-muted/35 focus-within:bg-muted/35 @xl/catalog:table-row @xl/catalog:align-middle @xl/catalog:p-0 ${selected === key ? "bg-primary/5" : ""}`}
+                      onClick={(event) => {
+                        if (!(event.target as Element).closest("button, a")) onSelect(key)
+                      }}
+                    >
+                      <td className="block @xl/catalog:table-cell @xl/catalog:px-3 @xl/catalog:py-3">
+                        <button
+                          type="button"
+                          className="group flex min-h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                          onClick={() => onSelect(key)}
+                          aria-label={`Chỉnh sửa ${text?.name || kinds[entity.kind]}`}
                         >
-                          {text?.description ? referenceInputPlainText(text.description) : "Chưa có định nghĩa."}
-                        </p>
-                      ) : text?.aliases.length ? (
-                        <AliasChips aliases={text.aliases} />
-                      ) : (
-                        <span className="hidden text-xs text-muted-foreground @xl/catalog:inline">—</span>
-                      )}
-                      {!termsOnly && renderAliasAction?.(entity)}
-                    </td>
-                    <td className="mt-2 inline-block @xl/catalog:mt-0 @xl/catalog:table-cell @xl/catalog:px-3 @xl/catalog:py-3">
-                      <div className="flex flex-wrap items-center gap-1">
-                        <span className="mr-1 text-xs text-muted-foreground @xl/catalog:hidden">Bản dịch</span>
-                        {kept.map((code) => {
-                          const language = catalogLanguageWord(code)
-                          const mark = catalogLanguageCode(code)
-                          if (hasCatalogLanguage(entity, code))
-                            return (
-                              <span
+                          {termsOnly ? (
+                            <span
+                              role="img"
+                              aria-label={color ? `Màu tham chiếu ${text?.name || entity.id}` : "Màu mặc định"}
+                              title={entity.display?.color || "Màu mặc định của thuật ngữ"}
+                              className="size-2.5 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-inset ring-black/10"
+                              style={color ? { backgroundColor: color } : undefined}
+                            />
+                          ) : (
+                            <EntityReferenceArtwork
+                              entity={entity}
+                              resolveIcon={resolveIcon}
+                              className="size-9 shrink-0 overflow-hidden rounded-lg ring-1 ring-foreground/10"
+                            />
+                          )}
+                          <span className="min-w-0 flex-1 space-y-1">
+                            <span className="block break-words font-semibold leading-5 group-hover:underline group-hover:underline-offset-4">
+                              {text?.name || entity.id}
+                            </span>
+                            {!termsOnly && (
+                              <span className="block text-xs text-muted-foreground">{kinds[entity.kind]}</span>
+                            )}
+                            {termsOnly && !!text?.aliases.length && <AliasChips aliases={text.aliases} />}
+                            {termsOnly && manual && (
+                              <span className="inline-flex rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
+                                Chọn bằng @
+                              </span>
+                            )}
+                            {termsOnly && entity.inGlossary === false && (
+                              <span className="ml-1 inline-flex rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
+                                Chỉ dùng khi dịch
+                              </span>
+                            )}
+                          </span>
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground/70 transition-colors group-hover:bg-muted group-hover:text-foreground">
+                            <ChevronRight aria-hidden className="size-3.5" />
+                          </span>
+                        </button>
+                        {!available && <p className="mt-2 text-xs text-(--aov-warning)">Thiếu dữ liệu gốc</p>}
+                        {entity.kind !== "term" && customKeys.has(key) && (
+                          <p className="mt-2 text-xs text-muted-foreground">Có tùy chỉnh</p>
+                        )}
+                      </td>
+                      <td className="mt-2 block @xl/catalog:mt-0 @xl/catalog:table-cell @xl/catalog:px-3 @xl/catalog:py-3">
+                        {termsOnly ? (
+                          <p
+                            className={`line-clamp-2 break-words text-sm leading-5 ${text?.description ? "text-foreground/80" : "text-muted-foreground"}`}
+                          >
+                            {text?.description ? referenceInputPlainText(text.description) : "Chưa có định nghĩa."}
+                          </p>
+                        ) : text?.aliases.length ? (
+                          <AliasChips aliases={text.aliases} />
+                        ) : (
+                          <span className="hidden text-xs text-muted-foreground @xl/catalog:inline">—</span>
+                        )}
+                        {!termsOnly && renderAliasAction?.(entity)}
+                      </td>
+                      <td className="mt-2 inline-block @xl/catalog:mt-0 @xl/catalog:table-cell @xl/catalog:px-3 @xl/catalog:py-3">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span className="mr-1 text-xs text-muted-foreground @xl/catalog:hidden">Bản dịch</span>
+                          {kept.map((code) => {
+                            const language = catalogLanguageWord(code)
+                            const mark = catalogLanguageCode(code)
+                            if (hasCatalogLanguage(entity, code))
+                              return (
+                                <span
+                                  key={code}
+                                  title={catalogLanguageName(code)}
+                                  className={`min-w-7 rounded-md border px-1 py-0.5 text-center text-xs font-medium ${isLocale(code) ? "border-border bg-muted/60 text-foreground" : "border-transparent text-muted-foreground"}`}
+                                >
+                                  {mark}
+                                </span>
+                              )
+                            const label = `Chưa có tên ${language}`
+                            return writable ? (
+                              <button
                                 key={code}
-                                title={catalogLanguageName(code)}
-                                className={`min-w-7 rounded-md border px-1 py-0.5 text-center text-xs font-medium ${isLocale(code) ? "border-border bg-muted/60 text-foreground" : "border-transparent text-muted-foreground"}`}
+                                type="button"
+                                title={`${label}. Chọn để thêm.`}
+                                aria-label={`Thêm tên ${language} cho ${text?.name || entity.id}`}
+                                className="min-w-7 cursor-pointer rounded-md border border-dashed border-(--aov-warning)/60 px-1 py-0.5 text-center text-xs font-medium text-(--aov-warning) hover:bg-(--aov-warning-soft) focus-visible:outline-2 focus-visible:outline-ring"
+                                onClick={() => {
+                                  onLocaleChange?.(code)
+                                  onSelect(key)
+                                }}
                               >
                                 {mark}
+                              </button>
+                            ) : (
+                              <span
+                                key={code}
+                                title={label}
+                                className="min-w-7 rounded-md border border-dashed border-(--aov-warning)/60 px-1 py-0.5 text-center text-xs font-medium text-(--aov-warning)"
+                              >
+                                <span aria-hidden>{mark}</span>
+                                <span className="sr-only">{label}</span>
                               </span>
                             )
-                          const label = `Chưa có tên ${language}`
-                          return writable ? (
-                            <button
-                              key={code}
-                              type="button"
-                              title={`${label}. Chọn để thêm.`}
-                              aria-label={`Thêm tên ${language} cho ${text?.name || entity.id}`}
-                              className="min-w-7 cursor-pointer rounded-md border border-dashed border-(--aov-warning)/60 px-1 py-0.5 text-center text-xs font-medium text-(--aov-warning) hover:bg-(--aov-warning-soft) focus-visible:outline-2 focus-visible:outline-ring"
-                              onClick={() => {
-                                onLocaleChange?.(code)
-                                onSelect(key)
-                              }}
-                            >
-                              {mark}
-                            </button>
-                          ) : (
-                            <span
-                              key={code}
-                              title={label}
-                              className="min-w-7 rounded-md border border-dashed border-(--aov-warning)/60 px-1 py-0.5 text-center text-xs font-medium text-(--aov-warning)"
-                            >
-                              <span aria-hidden>{mark}</span>
-                              <span className="sr-only">{label}</span>
-                            </span>
-                          )
-                        })}
-                      </div>
-                      {!translated && (
-                        <span className="mt-1.5 block text-xs text-(--aov-warning)">
-                          {text ? `Đang dùng ${text.locale}` : "Chưa có bản dịch"}
-                        </span>
-                      )}
-                    </td>
-                    {!termsOnly && (
-                      <td className="mt-2 inline-block pl-3 align-bottom @xl/catalog:mt-0 @xl/catalog:table-cell @xl/catalog:px-2 @xl/catalog:py-3">
-                        {route ? (
-                          <Link
-                            to={route}
-                            aria-label={`Mở danh mục gốc của ${text?.name || entity.id}`}
-                            title="Mở danh mục gốc"
-                            className="inline-flex size-8 items-center justify-center rounded-lg border border-transparent text-muted-foreground hover:border-border hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                          >
-                            <ArrowUpRight aria-hidden className="size-4" />
-                          </Link>
-                        ) : (
-                          <span
-                            className="px-2 text-xs text-muted-foreground"
-                            title={
-                              entity.kind === "country"
-                                ? "Danh mục quốc gia dùng chung"
-                                : "Chưa có đường dẫn dữ liệu gốc"
-                            }
-                          >
-                            —
+                          })}
+                        </div>
+                        {!translated && (
+                          <span className="mt-1.5 block text-xs text-(--aov-warning)">
+                            {text ? `Đang dùng ${text.locale}` : "Chưa có bản dịch"}
                           </span>
                         )}
                       </td>
-                    )}
-                  </tr>
-                )
-              })}
-            {!loading && !revealed.loader.hasNextPage && <RecordCatalogRows kinds={requested} search={settledSearch} />}
-          </tbody>
-        </table>
-        {loading && (
-          <div role="status" aria-label="Đang tải danh mục" className="space-y-5 p-4">
-            {Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className="flex items-center gap-4">
-                <Skeleton className="size-9 rounded-lg" />
-                <Skeleton className="h-3 w-1/4" />
-                <Skeleton className="ml-auto h-3 w-1/3" />
-              </div>
-            ))}
-          </div>
-        )}
-        {!loading && total === 0 && (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
-            <Search className="mb-1 size-6 text-muted-foreground/60" />
-            <p className="text-sm font-medium">
-              {entities.length ? "Không có mục phù hợp" : termsOnly ? "Chưa có thuật ngữ" : "Chưa có tham chiếu"}
-            </p>
-            {filtered && (
-              <Button size="sm" variant="outline" className="mt-2" onClick={resetFilters}>
-                Xóa bộ lọc
-              </Button>
-            )}
-            <p className="text-xs text-muted-foreground">
-              {entities.length
-                ? "Thử tìm tên khác hoặc bỏ bớt bộ lọc."
-                : termsOnly
-                  ? "Tạo thuật ngữ đầu tiên để dùng trong mô tả."
-                  : "Danh mục sẽ xuất hiện khi có dữ liệu game."}
-            </p>
-          </div>
-        )}
-      </div>
-      <InfiniteScroll query={revealed.loader} label="Đang tải thêm danh mục" />
+                      {!termsOnly && (
+                        <td className="mt-2 inline-block pl-3 align-bottom @xl/catalog:mt-0 @xl/catalog:table-cell @xl/catalog:px-2 @xl/catalog:py-3">
+                          {route ? (
+                            <Link
+                              to={route}
+                              aria-label={`Mở danh mục gốc của ${text?.name || entity.id}`}
+                              title="Mở danh mục gốc"
+                              className="inline-flex size-8 items-center justify-center rounded-lg border border-transparent text-muted-foreground hover:border-border hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                            >
+                              <ArrowUpRight aria-hidden className="size-4" />
+                            </Link>
+                          ) : (
+                            <span
+                              className="px-2 text-xs text-muted-foreground"
+                              title={
+                                entity.kind === "country"
+                                  ? "Danh mục quốc gia dùng chung"
+                                  : "Chưa có đường dẫn dữ liệu gốc"
+                              }
+                            >
+                              —
+                            </span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  )
+                })}
+              {!loading && !revealed.loader.hasNextPage && (
+                <RecordCatalogRows kinds={requested} search={settledSearch} />
+              )}
+            </tbody>
+          </table>
+          {loading && (
+            <div role="status" aria-label="Đang tải danh mục" className="space-y-5 p-4">
+              {Array.from({ length: 6 }, (_, index) => (
+                <div key={index} className="flex items-center gap-4">
+                  <Skeleton className="size-9 rounded-lg" />
+                  <Skeleton className="h-3 w-1/4" />
+                  <Skeleton className="ml-auto h-3 w-1/3" />
+                </div>
+              ))}
+            </div>
+          )}
+          {!loading && total === 0 && empty}
+        </div>
+      )}
+      {!renderCards && <InfiniteScroll query={revealed.loader} label="Đang tải thêm danh mục" />}
     </section>
   )
 }

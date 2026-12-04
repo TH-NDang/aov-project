@@ -1,4 +1,5 @@
 import { createArtworkIcon } from "./artwork-icon"
+import { gameIcon } from "./game-icons"
 
 const artwork = new URL("../assets/gameplay-art.svg?no-inline", import.meta.url).href
 
@@ -93,3 +94,9 @@ export function termIcon(term: { id: string; icon?: string | null }) {
   const name = termGlyphName(term)
   return name ? gameplayIcons[name] : undefined
 }
+
+/** The glossary's own mark, worn by a term with no picture of its own. */
+const glossaryMark = gameIcon("spell-book")
+
+/** A term's picture on a glossary card: its glyph, or the glossary's mark. */
+export const termArt = (term: { id: string; icon?: string | null }) => termIcon(term) ?? glossaryMark

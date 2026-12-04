@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
-import test from "node:test"
-import { readsInParts, readsWide, shownLength } from "../src/features/terms/term-layout.ts"
+import { test } from "node:test"
+import { lastRowShare, readsInParts, readsWide, shownLength } from "../src/lib/term-layout.ts"
 
 const giapPhep =
   "Giảm sát thương phép phải nhận. Có thêm từ <ref=item:31657ff9-45e6-4efd-9617-1ae7be6910cd>Giáp Gaia</ref>, " +
@@ -33,4 +33,11 @@ test("only an explanation made of parts alone has its parts set side by side", (
   assert.equal(readsInParts(giapPhep), false)
   assert.equal(readsInParts("Quy tắc chạy chữ.\n<note>Ghi chú.</note>"), false)
   assert.equal(readsInParts(""), false)
+})
+
+test("the last short terms share their rows so none is left alone", () => {
+  assert.deepEqual(lastRowShare(5, 1), { two: "full", three: "half" })
+  assert.deepEqual(lastRowShare(4, 1), { two: undefined, three: "half" })
+  assert.deepEqual(lastRowShare(4, 5), { two: undefined, three: undefined })
+  assert.deepEqual(lastRowShare(1, 1), { two: "full", three: "full" })
 })

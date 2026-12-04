@@ -2,14 +2,16 @@ import { UnsavedBar } from "@/components/unsaved-bar"
 import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import {
   BookOpenText,
+  ChevronDown,
+  Eye,
+  Languages,
+  LayoutGrid,
   Link2,
   Plus,
-  Settings2,
-  Eye,
-  Save,
   RotateCcw,
-  Languages,
-  ChevronDown,
+  Save,
+  Settings2,
+  Table2,
   Trash2,
 } from "lucide-react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@aov/ui/components/sheet"
@@ -50,9 +52,17 @@ import { invalidateReferenceCatalog } from "./reference-api"
 import { confirmDiscard } from "@/components/confirm-dialog"
 import { randomId } from "@/lib/random-id"
 import { useSearchParam } from "@/hooks/use-search-param"
+import { ViewSwitch, type ViewOption } from "@/components/view-switch"
+import { TermCards } from "./term-cards"
 import { NativeSelect } from "@/components/native-select"
 
 const ReferencePreview = memo(EntityRichText)
+
+type TermView = "wiki" | "table"
+const TERM_VIEWS: ViewOption<TermView>[] = [
+  { value: "wiki", label: "Như Wiki", Icon: LayoutGrid },
+  { value: "table", label: "Bảng", Icon: Table2 },
+]
 const catalogLanguageOrder = languageOptions.map((option) => option.value)
 
 export function TerminologyPage() {
@@ -96,6 +106,9 @@ export function TerminologyPage() {
   }, [params])
   // The language of the translations lives in the URL, so a reload or a shared link keeps it.
   const [locale, setLocale] = useSearchParam("locale", "vi-VN")
+  // Terms read as the Wiki shows them unless the table was asked for; the choice lives in the URL like the language.
+  const [termViewParam, setTermViewParam] = useSearchParam("termView", "wiki")
+  const termView: TermView = termViewParam === "table" ? "table" : "wiki"
   const [preview, setPreview] = useState("")
   const [streamPreview, setStreamPreview] = useState("")
   const [textParam, setTextParam] = useSearchParam("text", "game")
@@ -153,6 +166,14 @@ export function TerminologyPage() {
           )
         : undefined,
     [editorEntities, locale, settings.autoRecognize, settings.fallbackLocale],
+  )
+  // The cards read references as the Wiki does, against the catalog being edited here.
+  const cardIndex = useMemo(
+    () =>
+      view === "terms" && termView === "wiki"
+        ? createEntityIndex(editorEntities, locale, settings.fallbackLocale)
+        : undefined,
+    [view, termView, editorEntities, locale, settings.fallbackLocale],
   )
   const previewSkills = useSkillReferences(preview, locale, catalog.rulesetId, skillOwners)
   const descriptionSkills = useSkillReferences(translation?.description ?? "", locale, catalog.rulesetId, skillOwners)
@@ -441,7 +462,33 @@ export function TerminologyPage() {
                     ))}
                   </NativeSelect>
                 </label>
+                {view === "terms" && (
+                  <div className="ml-auto">
+                    <ViewSwitch
+                      label="Cách xem thuật ngữ"
+                      value={termView}
+                      options={TERM_VIEWS}
+                      onChange={setTermViewParam}
+                      compact
+                    />
+                  </div>
+                )}
               </>
+            }
+            renderCards={
+              cardIndex
+                ? (rows) => (
+                    <TermCards
+                      terms={rows}
+                      locale={locale}
+                      fallbackLocale={settings.fallbackLocale}
+                      index={cardIndex}
+                      resolveIcon={catalog.resolveIcon}
+                      selected={selected}
+                      onSelect={setSelected}
+                    />
+                  )
+                : undefined
             }
             entities={view === "terms" ? terms : references}
             locale={locale}

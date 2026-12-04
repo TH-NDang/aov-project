@@ -3,8 +3,7 @@ import { useEffect, useMemo, useRef, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link, useParams, useSearchParams } from "react-router"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
-import { termIcon } from "@aov/ui/components/gameplay-icons"
-import { gameIcon } from "@aov/ui/components/game-icons"
+import { termArt } from "@aov/ui/components/gameplay-icons"
 import { createEntityIndex, defaultEntityColor, referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { TermsShowcase } from "./terms-showcase"
@@ -16,25 +15,9 @@ import "./terms.css"
 import { PageSearch } from "../../components/page-search"
 import { TERM_ITEM_FILTERS } from "@aov/ui/lib/hero-stat-terms"
 import { warehousePath } from "../../lib/wiki-catalog"
-import { readsInParts, readsWide } from "./term-layout"
+import { lastRowShare, readsInParts, readsWide } from "@aov/ui/lib/term-layout"
 import { FeedbackDialog } from "../../components/feedback-dialog"
 import { SECTION_NAMES } from "../../lib/wiki-sections"
-
-/** A term with no picture of its own wears the glossary's mark. */
-const GlossaryMark = gameIcon("spell-book")
-
-/**
- * How the last short terms share their rows, so no term is left alone in one. `fromEnd` is 1 for the last short term.
- * In two columns a single last term takes the whole row. In three columns a last row of two is split in halves, and a
- * last row of one is avoided by setting the last four terms two to a row.
- */
-function lastRowShare(short: number, fromEnd: number) {
-  const left = short % 3
-  return {
-    two: short % 2 === 1 && fromEnd === 1 ? "full" : undefined,
-    three: short === 1 ? "full" : (left === 1 && fromEnd <= 4) || (left === 2 && fromEnd <= 2) ? "half" : undefined,
-  }
-}
 
 /** The public glossary. Term mentions anywhere in the wiki link to /terms/{id}. */
 export function TermsPage() {
@@ -148,7 +131,7 @@ export function TermsPage() {
               {visible.map(({ entity, translation, wide }, position) => {
                 const current = entity.id === termId
                 const color = entity.display?.color ?? defaultEntityColor(entity)
-                const Art = termIcon(entity) ?? GlossaryMark
+                const Art = termArt(entity)
                 const share = wide ? undefined : lastRowShare(short, short - position)
                 return (
                   <li

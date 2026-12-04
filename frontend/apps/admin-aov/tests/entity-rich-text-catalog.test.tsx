@@ -99,7 +99,7 @@ test("catalog lists backend heroes, warehouse items and glossary; filters, menti
     await act(async () =>
       root.render(
         <QueryClientProvider client={client}>
-          <MemoryRouter initialEntries={["/terminology"]}>
+          <MemoryRouter initialEntries={["/terminology?termView=table"]}>
             <TerminologyPage />
           </MemoryRouter>
         </QueryClientProvider>,
