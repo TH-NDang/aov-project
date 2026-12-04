@@ -73,12 +73,18 @@ export function ChangeLines({
   className,
   changeSetId,
   canRecordPrevious = false,
+  brief = false,
 }: {
   changes: RecordedChange[]
   content?: Content | null
   heroId?: string
   locale: string
   className?: string
+  /**
+   * The Wiki's reading: each change as its value before and after, without the tables by rank or the skill's
+   * description, which the change sheet keeps.
+   */
+  brief?: boolean
   /** The change set the rows belong to; with `canRecordPrevious`, a mechanic row can take its earlier description. */
   changeSetId?: string
   canRecordPrevious?: boolean
@@ -99,13 +105,17 @@ export function ChangeLines({
       heroId={heroId}
       locale={locale}
       className={className}
-      groupAction={(skillKey) => (
-        <SkillDescriptionChange
-          skill={skills.find((skill) => skill.skillKey === skillKey)}
-          changes={changes.filter((change) => skillKeyOf(change) === skillKey)}
-          locale={locale}
-        />
-      )}
+      groupAction={
+        brief
+          ? undefined
+          : (skillKey) => (
+              <SkillDescriptionChange
+                skill={skills.find((skill) => skill.skillKey === skillKey)}
+                changes={changes.filter((change) => skillKeyOf(change) === skillKey)}
+                locale={locale}
+              />
+            )
+      }
       renderRow={(change, skill) => {
         let subject = ""
         let before: unknown
@@ -142,9 +152,11 @@ export function ChangeLines({
         }
         const long = String(before ?? "").length > 40 || String(after ?? "").length > 40
         const parts =
-          change.type === "HERO_SKILL_CHANGE" ? splitSkillRanks(change.oldValue, change.newValue, skill, skill) : null
+          change.type === "HERO_SKILL_CHANGE" && !brief
+            ? splitSkillRanks(change.oldValue, change.newValue, skill, skill)
+            : null
         const ranks =
-          change.type === "HERO_SKILL_CHANGE" && !parts
+          change.type === "HERO_SKILL_CHANGE" && !parts && !brief
             ? compareSkillRanks(change.oldValue, change.newValue, skill, skill)
             : null
         const standalone = change.type !== "HERO_SKILL_CHANGE" && !skill
@@ -177,7 +189,14 @@ export function ChangeLines({
                 </div>
               ) : (
                 (before !== undefined || after !== undefined) &&
-                (long ? (
+                (brief ? (
+                  <dl className="type-body mt-1 grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-2 gap-y-0.5">
+                    <dt className="type-meta">Trước</dt>
+                    <dd className="break-words whitespace-pre-wrap text-muted-foreground">{text(before)}</dd>
+                    <dt className="type-meta">Sau</dt>
+                    <dd className="font-semibold break-words whitespace-pre-wrap">{text(after)}</dd>
+                  </dl>
+                ) : long ? (
                   <span className="type-body mt-1 grid gap-1.5">
                     <span className="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-2 rounded-md bg-muted/30 px-2 py-1.5">
                       <span className="type-meta">Trước</span>

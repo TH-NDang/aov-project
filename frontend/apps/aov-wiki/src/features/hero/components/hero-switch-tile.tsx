@@ -1,9 +1,9 @@
+import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { memo, useState, type MouseEvent } from "react"
 import { Link } from "react-router"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import { patchChangeLabel, patchChangeTone } from "../../../lib/change-kinds"
 import { changeShortWord } from "../../../lib/change-short-word"
 import type { HeroListItem } from "../../../lib/hero-api"
 import "./hero-switch-tile.css"
@@ -34,8 +34,8 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   const portrait = hero.portrait?.currentVersion?.url
   const url = [portrait, hero.head?.currentVersion?.url].find((value) => value && !failed.includes(value))
   const media = url === portrait ? hero.portrait : hero.head
-  const tone = kind ? patchChangeTone(kind) : undefined
-  const name = kind ? `${hero.name}, ${patchChangeLabel(kind, locale).toLowerCase()}` : hero.name
+  const tone = kind ? changeKindTone(kind) : undefined
+  const name = kind ? `${hero.name}, ${changeKindLabel(kind, locale).toLowerCase()}` : hero.name
 
   function pick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return

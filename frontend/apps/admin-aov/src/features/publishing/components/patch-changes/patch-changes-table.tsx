@@ -8,7 +8,7 @@ import { HeroChangeReason } from "../assessment/hero-change-reason"
 import { Fragment, createContext, useContext, useMemo, useState } from "react"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table"
-import { ArrowUpRight, ChevronRight, FilePlus2, Pencil } from "lucide-react"
+import { ArrowUpRight, ChevronRight, FilePlus2, Newspaper, Pencil, Table2 } from "lucide-react"
 import { Link, useSearchParams } from "react-router"
 import { Button } from "@aov/ui/components/button"
 import {
@@ -38,6 +38,8 @@ import { HeroChangeSummary } from "./hero-change-badges"
 import { PatchChangeEditor } from "./patch-change-editor"
 import { isFixOnly, rowsFromRecorded } from "../../model/patch-changes/patch-change-model"
 import { HeroFixList } from "./hero-fix-list"
+import { HeroPatchNotes, useHeroAtPatch } from "./hero-patch-notes"
+import { ViewSwitch, type ViewOption } from "@/components/view-switch"
 import { PatchSourceStrip } from "./patch-sources"
 import {
   RecordPatchNotesSheet,
@@ -48,8 +50,7 @@ import {
   type PatchNoteDomain,
 } from "./patch-notes-sheet"
 import { PatchAdditionalNotes } from "../setup/patch-additional-notes"
-import { selectCatalogRevisions } from "../../model/catalog/catalog-data"
-import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
+import { publishingKeys } from "@/lib/api/publishing-api"
 import { warehouseKeys } from "../../../warehouse/api/warehouse-api"
 
 type ChangeSet = RecordedChangeSet
@@ -203,7 +204,13 @@ const heroColumnsWithMarkets = helper.columns([
 ])
 
 const empty: ChangeSet[] = []
-const api = createPublishingApi(backendRequest)
+
+/** A patch's heroes as the Wiki's patch page lists them, or as a table to assess them quickly. */
+type HeroView = "notes" | "table"
+const HERO_VIEWS: ViewOption<HeroView>[] = [
+  { value: "notes", label: "Như Wiki", Icon: Newspaper },
+  { value: "table", label: "Bảng", Icon: Table2 },
+]
 
 /**
  * Arranges the heroes of a patch: the order is kept for Admin and the public patch page. A hero recorded later goes
@@ -261,21 +268,19 @@ function HeroPatchChangesTable({
   const heroes = useHeroEntries(locale)
   const heroById = useMemo(() => new Map(heroes.map((hero) => [hero.id, hero])), [heroes])
   const detail = query.data?.find((row) => row.id === selected?.id) ?? selected
-  const detailRevisions = useQuery({
-    queryKey: publishingKeys.revisions(detail?.heroId ?? ""),
-    queryFn: () => api.revisions(detail!.heroId),
-    enabled: !!detail && !detail.toHeroRevisionId,
-    staleTime: 30000,
-  })
-  const detailRevisionId =
-    detail?.toHeroRevisionId ??
-    selectCatalogRevisions(detailRevisions.data ?? [], overview, { seasonId: "", variantId })[0]?.id
-  const detailReference = useQuery({
-    queryKey: publishingKeys.preview(detail?.heroId ?? "", detailRevisionId ?? ""),
-    queryFn: () => api.read(detail!.heroId, detailRevisionId!),
-    enabled: !!detail && !!detailRevisionId,
-    staleTime: 60000,
-  })
+  const { revisionId: detailRevisionId, reference: detailReference } = useHeroAtPatch(detail, overview, variantId)
+  const [params, setParams] = useSearchParams()
+  const view: HeroView = params.get("heroView") === "table" ? "table" : "notes"
+  const setView = (next: HeroView) =>
+    setParams(
+      (current) => {
+        const copy = new URLSearchParams(current)
+        if (next === "table") copy.set("heroView", "table")
+        else copy.delete("heroView")
+        return copy
+      },
+      { replace: true, preventScrollReset: true },
+    )
   const markets = overview.releases.filter(
     (r) => r.variantId === variantId && (r.status === "SCHEDULED" || r.phase === "AWAITING_CONFIRMATION"),
   )
@@ -309,46 +314,66 @@ function HeroPatchChangesTable({
         </p>
       ) : (
         <>
-          {canAssess && query.data.length > 1 && (
-            <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {balance.length > 0 ? (
+              <ViewSwitch label="Cách xem thay đổi" value={view} options={HERO_VIEWS} onChange={setView} compact />
+            ) : (
+              <span />
+            )}
+            {canAssess && query.data.length > 1 && (
               <HeroOrderButton variantId={variantId} rows={query.data} heroById={heroById} />
-            </div>
-          )}
-          {balance.length > 0 && (
-            <div className="overflow-x-auto">
-              <HeroTableCellsContext.Provider value={cells}>
-                <table className="w-full min-w-[520px] text-sm">
-                  <thead className="bg-muted/40">
-                    <tr>
-                      {table.getHeaderGroups()[0]?.headers.map((h) => (
-                        <th
-                          key={h.id}
-                          className={`type-label px-3 py-2 text-left text-muted-foreground ${h.column.id === "heroCode" ? "sticky left-0 z-10 min-w-40 bg-muted" : ""}`}
-                        >
-                          <table.FlexRender header={h} />
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {table.getRowModel().rows.map((row) => (
-                      <tr key={row.id} className="border-t border-border/60 align-middle hover:bg-muted/20">
-                        {row.getAllCells().map((cell) => (
-                          <td
-                            key={cell.id}
-                            className={`px-3 py-3 ${cell.column.id === "heroCode" ? "sticky left-0 z-10 bg-card" : ""}`}
-                          >
-                            <table.FlexRender cell={cell} />
-                          </td>
+            )}
+          </div>
+          {view === "notes" ? (
+            <HeroPatchNotes
+              rows={balance}
+              fixes={fixes}
+              heroById={heroById}
+              overview={overview}
+              variantId={variantId}
+              locale={locale}
+              canEdit={canAssess}
+              onOpen={setSelected}
+            />
+          ) : (
+            <>
+              {balance.length > 0 && (
+                <div className="overflow-x-auto">
+                  <HeroTableCellsContext.Provider value={cells}>
+                    <table className="w-full min-w-[520px] text-sm">
+                      <thead className="bg-muted/40">
+                        <tr>
+                          {table.getHeaderGroups()[0]?.headers.map((h) => (
+                            <th
+                              key={h.id}
+                              className={`type-label px-3 py-2 text-left text-muted-foreground ${h.column.id === "heroCode" ? "sticky left-0 z-10 min-w-40 bg-muted" : ""}`}
+                            >
+                              <table.FlexRender header={h} />
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {table.getRowModel().rows.map((row) => (
+                          <tr key={row.id} className="border-t border-border/60 align-middle hover:bg-muted/20">
+                            {row.getAllCells().map((cell) => (
+                              <td
+                                key={cell.id}
+                                className={`px-3 py-3 ${cell.column.id === "heroCode" ? "sticky left-0 z-10 bg-card" : ""}`}
+                              >
+                                <table.FlexRender cell={cell} />
+                              </td>
+                            ))}
+                          </tr>
                         ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </HeroTableCellsContext.Provider>
-            </div>
+                      </tbody>
+                    </table>
+                  </HeroTableCellsContext.Provider>
+                </div>
+              )}
+              {fixes.length > 0 && <HeroFixList rows={fixes} heroById={heroById} onOpen={setSelected} />}
+            </>
           )}
-          {fixes.length > 0 && <HeroFixList rows={fixes} heroById={heroById} onOpen={setSelected} />}
         </>
       )}
       <Sheet

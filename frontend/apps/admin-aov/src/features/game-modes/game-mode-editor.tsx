@@ -7,7 +7,6 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { Textarea } from "@aov/ui/components/textarea"
-import { cn } from "@aov/ui/lib/utils"
 import { PublicSlugsPanel } from "@/features/public-slugs/public-slugs-panel"
 import { useSession } from "@/app/auth/auth-gate"
 import { Page, PageHeader } from "@/components/page-header"
@@ -17,6 +16,7 @@ import { AVAILABILITY_LABEL, missingLabel } from "./game-mode-import"
 import { confirmAction } from "@/components/confirm-dialog"
 import { HeroCodePicker, RowMenu } from "./entry-controls"
 import { ModePreview } from "./mode-preview"
+import { ViewSwitch, type ViewOption } from "@/components/view-switch"
 import { RulesEditor } from "./rules-editor"
 import { NativeSelect } from "@/components/native-select"
 
@@ -529,28 +529,11 @@ function ArtUpload({ onUploaded }: { onUploaded: (assetId: string) => void }) {
 type ModeView = "preview" | "edit"
 
 /** The mode as the Wiki shows it, or its fields; switching keeps unsaved changes, which the preview shows too. */
+const MODE_VIEWS: ViewOption<ModeView>[] = [
+  { value: "preview", label: "Xem như Wiki", Icon: Eye },
+  { value: "edit", label: "Chỉnh sửa", Icon: Pencil },
+]
+
 function ModeViewSwitch({ view, onChange }: { view: ModeView; onChange: (view: ModeView) => void }) {
-  const options = [
-    { value: "preview" as const, label: "Xem như Wiki", Icon: Eye },
-    { value: "edit" as const, label: "Chỉnh sửa", Icon: Pencil },
-  ]
-  return (
-    <div role="group" aria-label="Cách xem" className="inline-flex h-8 shrink-0 rounded-lg border bg-muted/40 p-0.5">
-      {options.map(({ value, label, Icon }) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={view === value}
-          onClick={() => onChange(value)}
-          className={cn(
-            "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-            view === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <Icon aria-hidden className="size-4" />
-          {label}
-        </button>
-      ))}
-    </div>
-  )
+  return <ViewSwitch label="Cách xem" value={view} options={MODE_VIEWS} onChange={onChange} />
 }

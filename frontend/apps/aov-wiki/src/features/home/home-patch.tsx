@@ -1,3 +1,4 @@
+import { changeKindTone } from "@aov/ui/lib/change-kinds"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -5,7 +6,6 @@ import { ChangeTag, ChangeTally } from "../../components/change-tag"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import { patchChangeTone } from "../../lib/change-kinds"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { useDragScroll } from "../../lib/use-drag-scroll"
 import { seasonUpdatesQuery } from "../../lib/season-updates"
@@ -28,7 +28,7 @@ function HeroCard({ hero }: { hero: ChangedHero }) {
     </>
   )
   return (
-    <li data-tone={patchChangeTone(hero.kind)}>{hero.to ? <Link to={hero.to}>{body}</Link> : <span>{body}</span>}</li>
+    <li data-tone={changeKindTone(hero.kind)}>{hero.to ? <Link to={hero.to}>{body}</Link> : <span>{body}</span>}</li>
   )
 }
 

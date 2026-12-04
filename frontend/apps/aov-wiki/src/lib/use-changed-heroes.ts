@@ -1,12 +1,10 @@
+import { changeKindRank } from "@aov/ui/lib/change-kinds"
 import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../context/wiki-context"
-import { KIND_ORDER } from "./change-kinds"
 import { heroCatalogQuery, type HeroListForm, type HeroListItem } from "./hero-api"
 import { heroFormPath } from "./hero-forms"
 import { parseChangeSummary } from "./wiki-change-format"
 import { usePublishedChanges } from "./wiki-patch-changes"
-
-const kindRank = (kind: string) => KIND_ORDER.indexOf(kind) + 1 || 99
 
 /** A hero the version in force changed; `to` and `hero` are missing while the hero has no published profile yet. */
 export interface ChangedHero {
@@ -65,7 +63,7 @@ export function useChangedHeroes() {
       to: hero && scope.href(owner ? heroFormPath(hero.code, owner.form.formKey, hero.forms) : `/hero/${hero.code}`),
     })
   }
-  list.sort((a, b) => kindRank(a.kind) - kindRank(b.kind) || a.name.localeCompare(b.name, scope.locale))
+  list.sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind) || a.name.localeCompare(b.name, scope.locale))
 
   return {
     heroes: list,
@@ -80,5 +78,5 @@ export function useChangedHeroes() {
 export function kindTally(heroes: ChangedHero[]) {
   const tally = new Map<string, number>()
   for (const hero of heroes) tally.set(hero.kind, (tally.get(hero.kind) ?? 0) + 1)
-  return new Map([...tally].sort(([a], [b]) => kindRank(a) - kindRank(b)))
+  return new Map([...tally].sort(([a], [b]) => changeKindRank(a) - changeKindRank(b)))
 }

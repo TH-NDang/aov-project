@@ -1,10 +1,10 @@
+import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { Fragment, useId, useLayoutEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, wikiText } from "../context/wiki-context"
 import { patchDayLabel } from "../lib/patch-day-label"
-import { KIND_ORDER, patchChangeLabel, patchChangeTone } from "../lib/change-kinds"
 import { ChangeKindMark } from "./change-tag"
 import { WikiIcon } from "./wiki-icon"
 import { WikiImage } from "./wiki-image"
@@ -23,7 +23,7 @@ export function groupedChanges<T extends ChangedSubject>(entries: readonly T[], 
   const byKind = new Map<string, T[]>()
   for (const entry of entries) byKind.set(entry.kind ?? "", [...(byKind.get(entry.kind ?? "") ?? []), entry])
   return [...byKind]
-    .sort(([a], [b]) => (KIND_ORDER.indexOf(a) + 1 || 99) - (KIND_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b))
+    .sort(([a], [b]) => changeKindRank(a) - changeKindRank(b) || a.localeCompare(b))
     .map(([kind, list]) => ({ kind, list: list.sort((a, b) => a.name.localeCompare(b.name, locale)) }))
 }
 
@@ -65,7 +65,7 @@ export function ChangeKindLabel({ kind, size = 18 }: { kind: string; size?: numb
   return (
     <span className="inline-flex items-center gap-1.5">
       <ChangeKindMark kind={kind} size={size} />
-      {patchChangeLabel(kind, locale)}
+      {changeKindLabel(kind, locale)}
     </span>
   )
 }
@@ -166,7 +166,7 @@ export function PatchChangesRow({
           {/* A wide row ends where its last whole chip ends, so the link follows the chips without a gap. */}
           <div className="wiki-changes-track" style={{ maxWidth: edge }}>
             {groups.map(({ kind, list }) => {
-              const tone = kind ? patchChangeTone(kind) : undefined
+              const tone = kind ? changeKindTone(kind) : undefined
               return (
                 <Fragment key={kind}>
                   {kind && (
@@ -177,7 +177,7 @@ export function PatchChangesRow({
                       aria-hidden="true"
                     >
                       <ChangeKindMark kind={kind} size={18} />
-                      {patchChangeLabel(kind, locale)}
+                      {changeKindLabel(kind, locale)}
                     </span>
                   )}
                   {list.map((entry) => {
@@ -195,7 +195,7 @@ export function PatchChangesRow({
                           </span>
                         )}
                         {entry.name}
-                        {kind && <span className="sr-only">, {patchChangeLabel(kind, locale)}</span>}
+                        {kind && <span className="sr-only">, {changeKindLabel(kind, locale)}</span>}
                       </>
                     )
                     return entry.href ? (
