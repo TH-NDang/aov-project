@@ -71,6 +71,75 @@ class DraftReadTest(unittest.TestCase):
         self.assertEqual(blue, [picks[LANE_PLACE.index(place)] for place in range(5)])
 
 
+def texture(seed):
+    """A picture of its own for each seed, smooth enough to be found again by template matching."""
+    import cv2
+    import numpy as np
+    noise = np.random.default_rng(seed).integers(0, 256, (55, 55, 3), dtype=np.uint8)
+    return cv2.GaussianBlur(noise, (7, 7), 0)
+
+
+CAM_BAN_X = {"BLUE": [310, 390, 470, 550], "RED": [1610, 1530, 1450, 1370]}
+
+
+def cam_frames(turn_seconds=10, step=2):
+    """Frames of a draft over the player cameras: player photos on the cards until each pick, picks filling the cards
+    from the outer edge, then the cards put in lane order (lane LANE_PLACE[k] for the k-th pick of a team)."""
+    places = {}
+    count = {(k, s): 0 for k, s in set(TURNS)}
+    for n, (kind, side) in enumerate(TURNS):
+        places[n] = (kind, side, count[(kind, side)])
+        count[(kind, side)] += 1
+    art = {h: texture(100 + n) for n, h in enumerate(HEROES)}
+    photos = [texture(200 + n) for n in range(10)]
+    end = len(TURNS) * turn_seconds
+    frames = []
+    for t in range(0, end + 40, step):
+        seen = []
+        cards = {(side, p): photos[i * 5 + p] for i, side in enumerate(("BLUE", "RED")) for p in range(5)}
+        for n, hero in enumerate(HEROES):
+            kind, side, k = places[n]
+            if t < (n + 1) * turn_seconds:
+                continue
+            if kind == "BAN":
+                seen.append(Seen(hero, box(CAM_BAN_X[side][k], 735, 65), True, 0.9))
+            else:
+                cards[(side, LANE_PLACE[k] if t >= end + 10 else k)] = art[hero]
+        frames.append((float(t), seen, [cards[(side, p)] for side in ("BLUE", "RED") for p in range(5)]))
+    return frames
+
+
+def cam_record():
+    sides = []
+    for side in ("BLUE", "RED"):
+        picks = [HEROES[n] for n, (kind, s) in enumerate(TURNS) if (kind, s) == ("PICK", side)]
+        lanes = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
+        sides.append({"side": side, "participants": [{"hero": {"id": h}, "lane": lanes[LANE_PLACE[k]]}
+                                                     for k, h in enumerate(picks)]})
+    return {"sides": sides}
+
+
+class CamPicksTest(unittest.TestCase):
+    def test_picks_shown_as_card_art_get_their_turns(self):
+        from draft import cam_picks
+        frames = cam_frames()
+
+        found, _ = cam_picks(frames, cam_record())
+        d = read([(t, s + found.get(t, [])) for t, s, _ in frames], 1920)
+
+        self.assertEqual([t["hero"] for t in d.turns], HEROES)
+
+    def test_cards_filled_before_the_bans_are_not_read(self):
+        from draft import cam_picks
+        frames = cam_frames()
+        last = frames[-1][2]
+        frames = [(t, s, last) for t, s, _ in frames]
+
+        found, notes = cam_picks(frames, cam_record())
+
+        self.assertEqual(found, {})
+
+
 class DropOutOfOrderTest(unittest.TestCase):
     def test_a_second_earlier_than_the_turns_before_it_is_cleared(self):
         turns = [{"atSecond": s} for s in (100, 110, 60, 120, 130)]
