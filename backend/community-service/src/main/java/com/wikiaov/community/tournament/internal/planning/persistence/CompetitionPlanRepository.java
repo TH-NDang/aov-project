@@ -286,4 +286,17 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
         """, nativeQuery = true)
     Page<ListedRow> listed(String team, String player, String person, String organizer, String circuit,
             Pageable pageable);
+
+    /**
+     * Whether a published competition names a video anywhere in its published copy: the plan's own link or the main or
+     * other video of one of its matches. Native: reads the jsonb copy as text, which a video id cannot be split across.
+     */
+    @Query(value = """
+        SELECT EXISTS (
+            SELECT 1 FROM tournament.competition_plan p
+              JOIN tournament.tournament t ON t.id = p.id
+             WHERE t.deleted_at IS NULL AND p.published_at IS NOT NULL AND p.published_snapshot IS NOT NULL
+               AND strpos(p.published_snapshot::text, :videoId) > 0)
+        """, nativeQuery = true)
+    boolean namesVideo(String videoId);
 }
