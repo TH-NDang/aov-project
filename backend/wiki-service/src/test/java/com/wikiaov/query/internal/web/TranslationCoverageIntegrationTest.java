@@ -13,6 +13,8 @@ import com.wikiaov.MutableClockConfiguration;
 import com.wikiaov.TestcontainersConfiguration;
 import com.wikiaov.hero.internal.web.HeroAuthoringFixture;
 import com.wikiaov.media.MediaAssets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -63,6 +65,8 @@ class TranslationCoverageIntegrationTest {
     void listsTheProfileAndSkillsOfEveryPublishedHeroWithTheLocalesEachTextIsWrittenIn() throws Exception {
         UUID wukong = heroes.published("wukong", "Ngộ Không");
         var airi = heroes.draft("airi", "Airi");
+        // A hero published in English has every skill in English too.
+        airi = heroes.send(put(draftPath(airi) + "/skills"), inEnglishToo(airi), 200);
         airi = heroes.send(put(draftPath(airi) + "/profile"), Map.of("expectedDraftVersion", airi.get("version"),
                 "translations", List.of(Map.of("locale", "vi-VN", "name", "Airi", "title", "Nữ kiếm sĩ"),
                         Map.of("locale", "en-US", "name", "Airi", "title", "Nữ kiếm sĩ")),
@@ -83,6 +87,9 @@ class TranslationCoverageIntegrationTest {
         assertThat(entry(entries, "HERO_PROFILE", "airi")).containsEntry("fields", List.of(
                 Map.of("key", "name", "written", List.of("vi-VN", "en-US"), "copied", List.of()),
                 Map.of("key", "title", "written", List.of("vi-VN"), "copied", List.of("en-US"))));
+        assertThat(entry(entries, "HERO_SKILL", "airi")).containsEntry("fields", List.of(
+                Map.of("key", "name", "written", List.of("vi-VN", "en-US"), "copied", List.of()),
+                Map.of("key", "description", "written", List.of("vi-VN", "en-US"), "copied", List.of())));
         assertThat(entry(entries, "HERO_SKILL", "wukong")).containsEntry("partKey", "skill-1-1")
                 .containsEntry("name", "Skill").containsEntry("fields", List.of(
                         Map.of("key", "name", "written", List.of("vi-VN"), "copied", List.of()),
@@ -112,6 +119,26 @@ class TranslationCoverageIntegrationTest {
 
     private Map<String, Object> read() throws Exception {
         return heroes.send(get(COVERAGE), null, 200);
+    }
+
+    /** The skills section of the draft as Admin reads it, each skill with an English name beside its Vietnamese. */
+    private Map<String, Object> inEnglishToo(Map<String, Object> draft) throws Exception {
+        var content = (Map<String, Object>) heroes.send(get(draftPath(draft)), null, 200).get("content");
+        var section = new HashMap<>((Map<String, Object>) content.get("skills"));
+        var skills = new ArrayList<Map<String, Object>>();
+        for (var skill : (List<Map<String, Object>>) section.get("skills")) {
+            var translations = new ArrayList<>((List<Map<String, Object>>) skill.get("translations"));
+            var english = new HashMap<>(translations.getFirst());
+            english.put("locale", "en-US");
+            english.put("name", "Slash");
+            translations.add(english);
+            var copy = new HashMap<>(skill);
+            copy.put("translations", translations);
+            skills.add(copy);
+        }
+        section.put("skills", skills);
+        section.put("expectedDraftVersion", draft.get("version"));
+        return section;
     }
 
     private static String draftPath(Map<String, Object> draft) {
