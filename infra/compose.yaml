@@ -461,6 +461,8 @@ services:
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
       # Video library of the official channels on the Wiki (ADR-047); reads nothing without the key above.
       COMMUNITY_VIDEO_LIBRARY_ENABLED: ${COMMUNITY_VIDEO_LIBRARY_ENABLED:-true}
+      # Running tournaments follow their broadcasters' uploads (ADR-049); reads nothing without the key above.
+      COMMUNITY_TOURNAMENT_UPDATES_ENABLED: ${COMMUNITY_TOURNAMENT_UPDATES_ENABLED:-true}
       # The live chat's YouTube key and daily units (ADR-046); an empty key shares YOUTUBE_API_KEY.
       YOUTUBE_CHAT_API_KEY: ${YOUTUBE_CHAT_API_KEY:-}
       COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS: ${COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS:-3000}

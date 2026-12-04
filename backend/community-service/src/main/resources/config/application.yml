@@ -116,3 +116,19 @@ community:
     keep-free-units: 2000
     recent-days: 30
     facts-every: PT12H
+  tournament-updates:
+    # Running tournaments take pairings, hours and match videos from the uploads of their broadcasters (ADR-049),
+    # read through the YouTube Data API; nothing is read without its key. Admin can read one tournament by hand.
+    enabled: ${COMMUNITY_TOURNAMENT_UPDATES_ENABLED:true}
+    initial-delay: PT4M
+    refresh-every: PT15M
+    # The Vietnamese esports channel of Garena: its video is a match's main video wherever it has one (spec 04).
+    preferred-channels:
+      - UCpnQwjzvDm1MOMtZV2zkVpA
+    # The zone of the hours the preferred channels write in their descriptions.
+    preferred-zone: Asia/Ho_Chi_Minh
+    # Tournaments are read from a day before their first day to three days after their last.
+    days-before: 1
+    days-after: 3
+    # A draft a person saved is left alone this long by the background runs.
+    quiet-after-edit: PT20M

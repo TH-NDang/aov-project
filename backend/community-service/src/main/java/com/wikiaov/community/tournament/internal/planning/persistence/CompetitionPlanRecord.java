@@ -56,6 +56,14 @@ public class CompetitionPlanRecord {
         return publishedAt;
     }
 
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public String getEditedBy() {
+        return editedBy;
+    }
+
     public void save(CompetitionPlan content, String actor) {
         this.content = content;
         this.editedBy = actor;

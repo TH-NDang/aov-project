@@ -13,6 +13,7 @@ import type { EventFamily } from "@/features/tournaments/model/tournament-parts"
 import { CompetitionInformationFields } from "../competition-information-fields"
 import { OrganizationPicker } from "../organization-picker"
 import { BroadcastCrew } from "./broadcast-crew"
+import { BroadcastFollowPanel } from "./broadcast-follow-panel"
 import { CheckMark, ContentChecksPanel } from "./content-check"
 import { DataChecksPanel } from "./data-checks-panel"
 import { EventPartsPanel } from "./event-parts"
@@ -145,6 +146,7 @@ export function OverviewStep({
 
       <aside className="order-first space-y-5 xl:order-none">
         <DataChecksPanel ws={ws} record={record} />
+        <BroadcastFollowPanel ws={ws} />
         <ContentChecksPanel ws={ws} />
         <Panel title="Việc nên làm tiếp" icon={ListChecks}>
           <ul>

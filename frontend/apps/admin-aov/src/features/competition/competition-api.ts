@@ -1,5 +1,6 @@
 import type {
   BracketOptions,
+  BroadcastFollow,
   CompetitionPlan,
   CompetitionRevision,
   CompetitionView,
@@ -24,6 +25,8 @@ export const competitionKeys = {
   verifications: (actorKey: string, tournamentId: string) =>
     [...plans, actorKey, tournamentId, "verifications"] as const,
   verificationSummaries: (actorKey: string) => [...plans, actorKey, "verification-summaries"] as const,
+  /** What following the competition's broadcasts on YouTube found and did. */
+  broadcasts: (actorKey: string, tournamentId: string) => [...plans, actorKey, tournamentId, "broadcasts"] as const,
   /** What readers see of one competition, read again whenever it is published anew. */
   published: (tournamentId: string, publishedAt: string | null | undefined) =>
     [...plans, "published", tournamentId, publishedAt] as const,
@@ -83,4 +86,14 @@ export const competitionApi = {
     }),
   unverify: (id: string, verificationId: string) =>
     communityRequest<void>(`/admin/competitions/${id}/verifications/${verificationId}/remove`, { method: "POST" }),
+  broadcasts: (id: string) => communityRequest<BroadcastFollow>(`/admin/competitions/${id}/broadcasts`),
+  /** Turns the background reading on or off and sets the extra words that name the tournament in titles. */
+  settleBroadcasts: (id: string, body: { enabled: boolean; tags: string[] }) =>
+    communityRequest<BroadcastFollow>(`/admin/competitions/${id}/broadcasts`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+  /** Reads the channels now and writes what they show into the plan. */
+  readBroadcasts: (id: string) =>
+    communityRequest<BroadcastFollow>(`/admin/competitions/${id}/broadcasts/run`, { method: "POST" }),
 }

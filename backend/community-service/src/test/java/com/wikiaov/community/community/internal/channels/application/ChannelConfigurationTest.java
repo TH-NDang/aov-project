@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 
 import com.wikiaov.community.community.internal.channels.application.port.YouTubeSource;
 import com.wikiaov.community.community.internal.pages.application.PageAccess;
+import com.wikiaov.community.community.internal.pages.persistence.PageRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
@@ -13,6 +14,7 @@ class ChannelConfigurationTest {
     private final ApplicationContextRunner context = new ApplicationContextRunner()
             .withUserConfiguration(ChannelConfiguration.class, PageChannels.class)
             .withBean(PageAccess.class, () -> mock(PageAccess.class))
+            .withBean(PageRepository.class, () -> mock(PageRepository.class))
             .withBean(YouTubeSource.class, () -> mock(YouTubeSource.class))
             .withPropertyValues("community.youtube.api-url=https://www.googleapis.com/youtube/v3",
                     "community.youtube.feed-url=https://www.youtube.com/feeds/videos.xml",
@@ -22,7 +24,8 @@ class ChannelConfigurationTest {
     @Test
     void theServiceAndItsBudgetAreCreated() {
         context.run(started -> {
-            assertThat(started).hasNotFailed().hasSingleBean(PageChannels.class).hasSingleBean(YouTubeBudget.class);
+            assertThat(started).hasNotFailed().hasSingleBean(PageChannels.class).hasSingleBean(YouTubeBudget.class)
+                    .hasSingleBean(BroadcastChannelReader.class);
             assertThat(started.getBean(YouTubeSettings.class).dataApi()).isFalse();
         });
     }

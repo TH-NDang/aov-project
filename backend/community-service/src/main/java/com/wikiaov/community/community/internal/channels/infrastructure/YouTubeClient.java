@@ -204,12 +204,17 @@ class YouTubeClient implements YouTubeSource {
             default -> null;
         };
         var published = instant(snippet.publishedAt()).orElse(Instant.EPOCH);
-        boolean streamed = broadcast != null || item.liveStreamingDetails() != null;
+        var live = item.liveStreamingDetails();
+        boolean streamed = broadcast != null || live != null;
+        var started = live == null
+                ? null
+                : instant(live.actualStartTime()).or(() -> instant(live.scheduledStartTime())).orElse(null);
         return Optional.of(new VideoFacts(item.id(), snippet.title() == null ? "" : snippet.title().strip(),
                 published, seconds(item.contentDetails() == null ? null : item.contentDetails().duration()),
                 item.statistics() == null ? null : YouTubeFeedReader.count(item.statistics().viewCount()),
                 broadcast, blank(snippet.channelId()) ? null : snippet.channelId().strip(),
-                blank(snippet.channelTitle()) ? null : snippet.channelTitle().strip(), streamed));
+                blank(snippet.channelTitle()) ? null : snippet.channelTitle().strip(), streamed,
+                blank(snippet.description()) ? null : snippet.description().strip(), started));
     }
 
     /** An ISO 8601 length such as {@code PT1H2M3S}; a stream that has not ended has {@code P0D}, which is none. */
@@ -396,6 +401,7 @@ class YouTubeClient implements YouTubeSource {
     @JsonIgnoreProperties(ignoreUnknown = true)
     record VideoSnippet(
             String title,
+            String description,
             String publishedAt,
             String liveBroadcastContent,
             String channelId,
