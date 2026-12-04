@@ -14,6 +14,81 @@ sys.path.insert(0, os.environ.get("BACKFILL_DIR", "/root/backfill-links"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER = os.path.join(HERE, "ledger.jsonl")
+# GameRules of community-service.
+MAX_BUILD_STEPS = 24
+INVENTORY_SLOTS = 6
+
+
+def _key(selection) -> str | None:
+    return (selection or {}).get("id")
+
+
+def fit_build(steps: list[dict], duration: int | None) -> list[dict] | None:
+    """The steps as the API takes a build: each item once (an item bought again keeps only its first step), a step
+    replacing only items bought before it and still held, times within the game that never go back, at most 24 steps
+    and 6 items held at the end. None when the steps cannot be made to fit."""
+    built, held, out, previous = set(), set(), [], None
+    for step in steps:
+        item, at = _key(step.get("item")), step.get("atSeconds")
+        if item is None or item in built:
+            continue
+        if at is not None and (at < 0 or (duration is not None and at > duration)
+                               or (previous is not None and at < previous)):
+            continue
+        step = dict(step)
+        if "replaces" in step:
+            replaces, named = [], set()
+            for gone in step["replaces"] or []:
+                key = _key(gone)
+                if key and key != item and key not in named and key in held:
+                    named.add(key)
+                    held.discard(key)
+                    replaces.append(gone)
+            step["replaces"] = replaces
+        for part in step.get("from") or []:
+            held.discard(_key(part))
+        built.add(item)
+        held.add(item)
+        out.append(step)
+        previous = at if at is not None else previous
+    if not out or len(out) > MAX_BUILD_STEPS:
+        return None
+    later = [{_key(s) for s in (x.get("from") or []) + (x.get("replaces") or [])} for x in out]
+    kept = sum(1 for i, s in enumerate(out)
+               if not s.get("sold") and not any(_key(s["item"]) in names for names in later[i + 1:]))
+    return out if kept <= INVENTORY_SLOTS else None
+
+
+MAX_FIGHTS = 80
+MAX_FIGHT_SECONDS = 600
+MAX_PAUSE_SECONDS = 21_600
+
+
+def fit_fights(fights: list[dict], duration: int | None) -> list[dict]:
+    """The fights inside the game, in the order they began: one running past the end of the game ends with it."""
+    out = []
+    for fight in sorted(fights, key=lambda f: f["fromSeconds"]):
+        fight = dict(fight)
+        if duration is not None:
+            if fight["fromSeconds"] >= duration:
+                continue
+            fight["toSeconds"] = min(fight["toSeconds"], duration)
+        if fight["fromSeconds"] < 0 or not 0 < fight["toSeconds"] - fight["fromSeconds"] <= MAX_FIGHT_SECONDS:
+            continue
+        out.append(fight)
+    return out[:MAX_FIGHTS]
+
+
+def fit_pauses(pauses: list[dict], duration: int | None) -> list[dict]:
+    """The pauses inside the game, each later than the one before."""
+    out = []
+    for pause in pauses:
+        at = pause.get("atSeconds")
+        if (at is None or at < 0 or (duration is not None and at > duration) or (out and at <= out[-1]["atSeconds"])
+                or not 1 <= (pause.get("durationSeconds") or 0) <= MAX_PAUSE_SECONDS):
+            continue
+        out.append(pause)
+    return out
 
 
 def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
@@ -21,14 +96,17 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
     c = copy.deepcopy(content)
     done = []
     timeline = c.get("timeline") or {}
+    duration = c.get("durationSeconds")
     if fills.get("start") and c.get("sourceTimestampSeconds") is None:
         c["sourceTimestampSeconds"] = fills["start"]["sourceTimestampSeconds"]
         done.append("start")
-        if not timeline.get("pauses") and fills["start"]["pauses"]:
-            timeline["pauses"] = fills["start"]["pauses"]
+        pauses = fit_pauses(fills["start"]["pauses"], duration)
+        if not timeline.get("pauses") and pauses:
+            timeline["pauses"] = pauses
             done.append("pauses")
-    if fills.get("fights") and not timeline.get("fights"):
-        timeline["fights"] = fills["fights"]
+    fights = fit_fights(fills.get("fights") or [], duration)
+    if fights and not timeline.get("fights"):
+        timeline["fights"] = fights
         done.append("fights")
     if {"pauses", "fights"} & set(done):
         # The timeline's lists are all required once it exists.
@@ -54,8 +132,9 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
             done.append("player")
     for f in fills.get("builds") or []:
         p = seats.get((f["side"], f["heroId"]))
-        if p is not None and not p.get("build"):
-            p["build"] = f["steps"]
+        fitted = fit_build(f["steps"], c.get("durationSeconds"))
+        if p is not None and not p.get("build") and fitted:
+            p["build"] = fitted
             done.append("build")
     return c, done
 

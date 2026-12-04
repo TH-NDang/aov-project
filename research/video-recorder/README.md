@@ -26,6 +26,7 @@ Biến môi trường:
 | `AOV_WIKI` | Gốc API Wiki công khai để lấy danh mục tướng, trang bị | `http://localhost:8080` |
 | `AOV_DB_CONTAINER` | Container PostgreSQL của bản sao dữ liệu trên laptop | `wiki-service-postgres-1` |
 | `RECORDER_GAMES` | File JSON các ván do `export_games.py` xuất trên laptop, cho máy không có cơ sở dữ liệu như VPS (`scan.py`, `run_many.py`, `run_unread.py` đều đọc) | đọc từ cơ sở dữ liệu |
+| `YOUTUBE_COOKIES_KEEP` | Đặt trên VPS (file cookie là bản sao riêng, gắn đọc-ghi): sau mỗi lần gọi thành công, cookie YouTube vừa làm mới được ghi đè lại vào file, mỗi lần một tiến trình | không ghi lại |
 | `YTDLP_JS_RUNTIME` | Trình chạy JavaScript yt-dlp dùng (`node` hoặc `deno`) | `node` |
 
 File cookie không bao giờ được in ra hay chép vào repo: mỗi lần gọi yt-dlp chỉ thấy một bản sao trong thư mục tạm, xoá
@@ -43,7 +44,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền |
-| `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp |
+| `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp. Phần điền được nắn theo quy tắc của máy chủ: mỗi món chỉ một lần trong lối lên đồ (lần mua lại bị bỏ), tối đa 6 món giữ cuối trận, giao tranh và tạm dừng nằm trong thời lượng ván |
 | `python show_build.py <đầu mã ván>` | In lối đi trang bị đã đọc, kèm tên trang bị |
 | `python grab.py <videoId> <giây> [đầu:cuối:bước]` | Lưu khung hình để soi bằng mắt |
 
