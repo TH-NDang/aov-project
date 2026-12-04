@@ -12,6 +12,7 @@ import type { TablePlace } from "../../../lib/place-zones"
 import { useNow } from "../../../lib/use-now"
 import { MatchPeek } from "./match-peek"
 import "./bracket-node.css"
+import { BestOf } from "../../../components/abbr"
 
 function Team({ team, active, place }: { team: MatchSide; active: boolean; place?: TablePlace }) {
   const { text } = useStreamLocale()
@@ -92,7 +93,9 @@ export function BracketMatch({
     >
       <span className="tn-node-head">
         <MatchStatus entry={entry} />
-        <span>BO{entry.match.bestOf}</span>
+        <span>
+          <BestOf games={entry.match.bestOf} inside />
+        </span>
       </span>
       {sides.map((side) => (
         <Team

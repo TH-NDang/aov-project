@@ -1,0 +1,136 @@
+/* The champion on a card washed in gold, the other places beside it on a wide page and under it on a phone. */
+.tn-podium {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--aov-medal-gold) 38%, var(--hub-border));
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-podium:not(:has(.tn-podium-places)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tn-podium-champion {
+  --stream-image-size: 132px;
+  --stream-image-radius: 22px;
+  --stream-image-initials: 36px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 28px;
+  background: radial-gradient(
+    120% 140% at 0% 50%,
+    color-mix(in srgb, var(--aov-medal-gold) 22%, transparent),
+    transparent 70%
+  );
+}
+.tn-podium-crest {
+  display: grid;
+  flex: none;
+  border-radius: var(--stream-image-radius);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--aov-medal-gold) 70%, transparent);
+}
+.tn-podium-champion > div {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 4px;
+}
+.tn-podium-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-medal-gold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tn-podium-champion strong {
+  color: var(--hub-text);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.tn-podium-champion p {
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-podium-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 16px;
+  border-radius: var(--aov-radius-control);
+  background: var(--hub-text);
+  color: var(--hub-bg);
+  font-size: 14px;
+  font-weight: 700;
+}
+.tn-podium-watch:hover {
+  background: var(--hub-accent);
+  color: var(--hub-on-accent);
+}
+.tn-podium-places {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  border-left: 1px solid var(--hub-border);
+  list-style: none;
+}
+.tn-podium-places > li {
+  --stream-image-size: 40px;
+  --stream-image-radius: 9px;
+  display: grid;
+  grid-template-columns: 34px 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-bg);
+}
+.tn-podium-places span {
+  display: grid;
+  min-width: 0;
+}
+.tn-podium-places strong {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-podium-places small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+@media (max-width: 899.98px) {
+  .tn-podium {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tn-podium-champion {
+    --stream-image-size: 84px;
+    --stream-image-radius: 16px;
+    gap: 16px;
+    padding: 18px;
+  }
+  .tn-podium-champion strong {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .tn-podium-places {
+    padding: 12px;
+    border-top: 1px solid var(--hub-border);
+    border-left: 0;
+  }
+}

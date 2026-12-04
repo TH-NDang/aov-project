@@ -1,0 +1,155 @@
+/* The lanes of the records, side by side on a wide page: winning records lean green, losing ones red. */
+.tn-records {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-records-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-records-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tn-records-key > span::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hub-success);
+}
+.tn-records-key > [data-ends="OUT"]::before {
+  background: var(--hub-danger);
+}
+.tn-records-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-records-lanes > li {
+  --tn-lane: var(--hub-border-strong);
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--tn-lane) 45%, transparent);
+  border-radius: var(--hub-radius-sm);
+  background: color-mix(in srgb, var(--tn-lane) 9%, var(--hub-bg));
+}
+.tn-records-lanes > [data-lean="up"] {
+  --tn-lane: var(--hub-success);
+}
+.tn-records-lanes > [data-lean="down"] {
+  --tn-lane: var(--hub-danger);
+}
+.tn-records-lanes > [data-ends] {
+  border-width: 2px;
+}
+.tn-records-lanes > [data-ends="OUT"] {
+  opacity: 0.72;
+}
+.tn-records-lanes header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.tn-records-lanes header strong {
+  color: var(--hub-text);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 28px;
+}
+.tn-records-lanes header small {
+  color: var(--hub-muted);
+  font-size: 13px;
+}
+.tn-records-lanes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A team as a chip: its logo and its short name, a red dot while it plays. */
+.tn-records-lanes ul > li {
+  --stream-image-size: 26px;
+  --stream-image-radius: 7px;
+  --stream-image-initials: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 4px;
+  border: 1px solid var(--hub-border);
+  border-radius: 9px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-records-lanes ul > li > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tn-records-lanes ul > li:has(a:hover) {
+  background: var(--hub-hover);
+}
+.tn-records-lanes ul > [data-playing] {
+  border-color: color-mix(in srgb, var(--hub-red) 70%, transparent);
+}
+.tn-records-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hub-red);
+  animation: tn-records-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tn-records-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-records-live {
+    animation: none;
+  }
+}
+/* On a phone each lane is a row: its record on the left, its teams beside it. */
+@media (max-width: 899.98px) {
+  .tn-records {
+    padding: 12px;
+  }
+  .tn-records-lanes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .tn-records-lanes > li {
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: start;
+  }
+  .tn-records-lanes header {
+    display: grid;
+    gap: 0;
+  }
+  .tn-records-lanes header strong {
+    font-size: 22px;
+  }
+}
+.tn-records:not(:last-child) {
+  margin-bottom: 20px;
+}

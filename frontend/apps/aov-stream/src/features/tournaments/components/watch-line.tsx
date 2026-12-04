@@ -6,6 +6,7 @@ import type { RoomFacts } from "./watch-facts"
 import { RoomClose, RoomEnds, RoomShrink } from "./watch-icon"
 import { CopyLink } from "./watch-tools"
 import "./watch-line.css"
+import { BestOf } from "../../../components/abbr"
 
 /** The games of a match that are recorded with a winner; null while there is none. */
 function gamesWon({ story }: WatchMatch): Score | null {
@@ -48,7 +49,8 @@ export function WatchLine({ match, facts }: { match: WatchMatch; facts: RoomFact
       </span>
       <span className="tn-room-line-round">
         {facts.round}
-        {facts.round ? ", " : ""}BO{facts.bestOf}
+        {facts.round ? ", " : ""}
+        <BestOf games={facts.bestOf} />
       </span>
       <RoomEnds>
         <CopyLink match={match} />

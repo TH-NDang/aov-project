@@ -11,6 +11,7 @@ import { matchRound, matchSides, type MatchSide } from "../../../lib/match-sched
 import { unbroken } from "../../../lib/tournament-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import "./match-row.css"
+import { BestOf } from "../../../components/abbr"
 
 const clockTime: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" }
 
@@ -134,7 +135,9 @@ export function MatchRow({
       <RowScore a={a} b={b} />
       <RowTeam team={b} />
       {!bare && <span className="tn-fixture-meta">{meta}</span>}
-      <span className="tn-fixture-format">BO{match.bestOf}</span>
+      <span className="tn-fixture-format">
+        <BestOf games={match.bestOf} inside />
+      </span>
     </Link>
   )
 }

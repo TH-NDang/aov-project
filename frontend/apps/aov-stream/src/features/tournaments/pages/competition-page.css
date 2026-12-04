@@ -34,4 +34,32 @@
   .tn-comp {
     gap: 14px;
   }
+  /* On a phone every tab is an icon over a short name, all of them in the width; once the page scrolls, names only. */
+  .cp-tabs.tn-comp-tabs[data-icons] {
+    gap: 0;
+  }
+  .cp-tabs.tn-comp-tabs[data-icons] button {
+    min-width: 0;
+    height: 56px;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cp-tabs.tn-comp-tabs[data-icons] button[aria-current] {
+    color: var(--hub-accent);
+  }
+  .cp-tabs.tn-comp-tabs[data-icons] button[aria-current]::after {
+    left: 6px;
+    right: 6px;
+  }
+  .hub-shell[data-scrolled] .cp-tabs.tn-comp-tabs[data-icons] button {
+    height: 40px;
+  }
+  .hub-shell[data-scrolled] .cp-tabs.tn-comp-tabs[data-icons] svg {
+    display: none;
+  }
 }

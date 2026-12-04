@@ -7,6 +7,7 @@ import { asksAhead } from "../../../components/on-demand"
 import { PlaceBar, PlaceTrail, useSections, type Place } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { EntityFollowButton } from "../../../components/entity-follow"
+import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { freshTab, type CompetitionTab } from "../../../lib/competition-tabs"
@@ -25,18 +26,20 @@ import { CompetitionSchedule } from "../components/competition-schedule"
 import { CompetitionTeams } from "../components/competition-teams"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
 import { SeasonSwitch } from "../components/season-switch"
-import type { StageDoor } from "../components/stage-rail"
+import type { StageDoor } from "../components/phase-meter"
 import { StreamHead } from "../../../components/stream-head"
 import "./competition-page.css"
 
-/** The tabs of a competition, each named in Vietnamese and in English. */
-const TABS: readonly [CompetitionTab, readonly [string, string]][] = [
-  ["overview", ["Tổng quan", "Overview"]],
-  ["matches", ["Lịch & kết quả", "Schedule & results"]],
-  ["standings", ["BXH & nhánh đấu", "Standings & bracket"]],
-  ["stats", ["Thống kê", "Statistics"]],
-  ["teams", ["Đội tham dự", "Teams"]],
-  ["info", ["Thể thức & thông tin", "Format & info"]],
+type TabName = readonly [vi: string, en: string]
+
+/** The tabs of a competition, each named in Vietnamese and in English, with its icon and its name on a phone. */
+const TABS: readonly [CompetitionTab, TabName, StreamIconName, TabName?][] = [
+  ["overview", ["Tổng quan", "Overview"], "home"],
+  ["matches", ["Lịch thi đấu", "Schedule"], "calendar", ["Lịch", "Schedule"]],
+  ["standings", ["Bảng đấu", "Standings"], "bracket"],
+  ["stats", ["Thống kê", "Stats"], "table"],
+  ["teams", ["Đội", "Teams"], "shield"],
+  ["info", ["Thông tin", "Info"], "info"],
 ]
 
 /**
@@ -69,13 +72,17 @@ function useTabs() {
   return { tab, setTab, openTab, focus, asked, stages }
 }
 
-/** The tabs of a competition in one row, which keeps the open one in view and takes the focus it is asked to. */
+/**
+ * The tabs of a competition in one row, which keeps the open one in view and takes the focus it is asked to. On a
+ * phone each has its icon over a short name, so all of them fit the width.
+ */
 function Tabs({
   tab,
   tabs,
   setTab,
   focus,
-}: Pick<ReturnType<typeof useTabs>, "tab" | "setTab" | "focus"> & { tabs: typeof TABS }) {
+  compact,
+}: Pick<ReturnType<typeof useTabs>, "tab" | "setTab" | "focus"> & { tabs: typeof TABS; compact: boolean }) {
   const { text } = useStreamLocale()
   const row = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -86,9 +93,16 @@ function Tabs({
     focus.current = null
   }, [tab, focus])
   return (
-    <nav ref={row} className="cp-tabs" data-flush="" aria-label={text("Nội dung giải đấu", "Tournament content")}>
-      {tabs.map(([key, label]) => {
+    <nav
+      ref={row}
+      className="cp-tabs tn-comp-tabs"
+      data-flush=""
+      data-icons={compact || undefined}
+      aria-label={text("Nội dung giải đấu", "Tournament content")}
+    >
+      {tabs.map(([key, label, icon, short]) => {
         const part = TAB_PARTS[key]
+        const name = compact && short ? short : label
         return (
           <button
             key={key}
@@ -96,7 +110,8 @@ function Tabs({
             onClick={() => setTab(key)}
             {...(part && asksAhead(part))}
           >
-            {text(label[0], label[1])}
+            {compact && <StreamIcon name={icon} size={20} />}
+            {text(name[0], name[1])}
           </button>
         )
       })}
@@ -152,7 +167,7 @@ export function PublicCompetitionPage() {
   const opening = requested === "stats" && !statistics.data
   const tabs = TABS.filter(([key]) => key !== "stats" || counted || opening)
   const tab = requested === "stats" && !counted && !opening ? "overview" : requested
-  const tabRow = <Tabs tab={tab} tabs={tabs} setTab={setTab} focus={focus} />
+  const tabRow = <Tabs tab={tab} tabs={tabs} setTab={setTab} focus={focus} compact={compact} />
   return (
     <StreamShell>
       <StreamHead

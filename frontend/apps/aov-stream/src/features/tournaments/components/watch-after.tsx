@@ -13,6 +13,7 @@ import type { RoomFacts } from "./watch-facts"
 import { RoomGo, RoomPress } from "./watch-icon"
 import { RoomMvp } from "./watch-next"
 import "./watch-after.css"
+import { BestOf } from "../../../components/abbr"
 
 const Crest = ({ side }: { side: RoomSide }) => (
   <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />
@@ -49,7 +50,8 @@ function NextMatch({ next }: { next: RoomNext }) {
               />
             </>
           )}
-          {`, BO${next.bestOf}`}
+          {", "}
+          <BestOf games={next.bestOf} inside />
         </small>
       </Link>
       {next.watchable && (

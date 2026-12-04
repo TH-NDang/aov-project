@@ -8,6 +8,8 @@ export type StagePhase = {
   /** The first and the last day of its matches as yyyy-mm-dd, on the calendar where the event is played. */
   startsOn: string | null
   endsOn: string | null
+  /** Whether some of its matches have no day yet, so `endsOn` is only the last day known so far. */
+  undated: boolean
   matches: number
   played: number
   state: "DONE" | "NOW" | "NEXT"
@@ -39,6 +41,7 @@ export function stagePhases(view: CompetitionView, now = Date.now()): StagePhase
         stage,
         startsOn: days[0] ?? null,
         endsOn: days.at(-1) ?? null,
+        undated: days.length < own.length,
         matches: own.length,
         played,
         state: over || played === own.length ? "DONE" : started ? "NOW" : "NEXT",

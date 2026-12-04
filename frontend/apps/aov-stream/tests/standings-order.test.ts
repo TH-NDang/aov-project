@@ -54,6 +54,18 @@ test("a stage that begins days into the one before it is no stage beside it", ()
   assert.deepEqual(codes(view), ["B", "A"])
 })
 
+test("a stage nobody has played in yet follows the one being played", () => {
+  const view = competition(
+    [
+      { key: "s1", stageCode: "SW", a: "a", b: "b", score: [3, 0], scheduledAt: on(1) },
+      { key: "s2", stageCode: "SW", a: "c", b: "d", scheduledAt: on(2) },
+      { key: "p1", stageCode: "PO", scheduledAt: on(9) },
+    ],
+    { stages: [stage("SW", { format: "CUSTOM" }), stage("PO", { format: "DOUBLE_ELIMINATION" })] },
+  )
+  assert.deepEqual(codes(view), ["SW", "PO"])
+})
+
 test("teams stand where the last stage they played in left them", () => {
   // D won the cup against C; A and B were left in the league.
   assert.deepEqual(teamOrder(league, shownStages(league)), ["d", "c", "a", "b"])

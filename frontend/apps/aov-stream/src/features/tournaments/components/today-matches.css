@@ -1,0 +1,202 @@
+/* The day's matches on a line of time: the hour on the left, a dot on the line, the match as a small card. */
+.tn-today {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+}
+.tn-today-card {
+  display: grid;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-today-card > ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 16px 6px;
+  list-style: none;
+}
+.tn-today-card li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 14px;
+}
+/* The line of the day runs down between the hours and the matches. */
+.tn-today-card li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: -16px;
+  left: 54px;
+  width: 2px;
+  background: var(--hub-border);
+}
+.tn-today-card li:last-child::before {
+  bottom: 50%;
+}
+.tn-today-card li::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 51px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--hub-accent);
+  border-radius: 50%;
+  background: var(--hub-surface);
+}
+.tn-today-card li[data-state="done"]::after {
+  background: var(--hub-accent);
+}
+.tn-today-card li[data-state="live"]::after {
+  border-color: var(--hub-red);
+  background: var(--hub-red);
+}
+.tn-today-card time {
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-today-card li[data-state="live"] time {
+  color: var(--hub-red);
+}
+.tn-today-card li > a {
+  display: grid;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  transition: background-color 120ms;
+}
+.tn-today-card li > a:hover {
+  background: var(--hub-hover);
+}
+.tn-today-card li[data-state="live"] > a {
+  border-color: color-mix(in srgb, var(--hub-red) 60%, transparent);
+  background: color-mix(in srgb, var(--hub-red) 8%, var(--hub-bg));
+}
+.tn-today-side {
+  --stream-image-size: 24px;
+  --stream-image-radius: 6px;
+  --stream-image-initials: 9px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-today-side > span:not(.stream-image) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-today-side > b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-today-side[data-lost] {
+  color: var(--hub-muted);
+}
+.tn-today-card [data-tag] {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.tn-today-card [data-tag="live"] {
+  color: var(--hub-red);
+  font-weight: 700;
+}
+.tn-today-card > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-muted);
+  font-size: 13px;
+}
+.tn-today-card > footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hub-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+/* What comes next, as a ticket: the day on the stub, what is played on it beside. */
+.tn-next {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-next-day {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 12px 8px;
+  border-right: 2px dashed var(--hub-border);
+  background: color-mix(in srgb, var(--hub-accent) 10%, var(--hub-surface));
+}
+.tn-next-day small {
+  color: var(--hub-accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.tn-next-day b {
+  color: var(--hub-text);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 30px;
+}
+.tn-next-what {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 12px 16px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-next-what strong {
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+@media (max-width: 899.98px) {
+  .tn-today-card > ol {
+    padding: 12px 12px 4px;
+  }
+  .tn-today-card li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .tn-today-card li::before {
+    left: 48px;
+  }
+  .tn-today-card li::after {
+    left: 45px;
+  }
+  .tn-today-card > footer {
+    padding: 10px 12px;
+  }
+}

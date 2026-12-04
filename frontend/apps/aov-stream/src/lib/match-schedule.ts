@@ -62,10 +62,10 @@ export function scheduleGroups(entries: CompetitionMatch[], timeZone: string, no
 }
 
 /**
- * Matches that name neither a team nor a day, counted by competition, and the others. A bracket drawn before its teams
- * are known holds dozens of them, each saying the same.
+ * Matches that name neither a team nor a day, counted by competition or, in the schedule of one competition, by stage;
+ * and the others. A bracket drawn before its teams are known holds dozens of them, each saying the same.
  */
-export function undecidedMatches(entries: CompetitionMatch[]) {
+export function undecidedMatches(entries: CompetitionMatch[], by: "competition" | "stage" = "competition") {
   const undecided = new Map<string, { entry: CompetitionMatch; count: number }>()
   const rest: CompetitionMatch[] = []
   for (const entry of entries) {
@@ -74,8 +74,9 @@ export function undecidedMatches(entries: CompetitionMatch[]) {
       rest.push(entry)
       continue
     }
-    const counted = undecided.get(entry.competition.id)
-    undecided.set(entry.competition.id, { entry: counted?.entry ?? entry, count: (counted?.count ?? 0) + 1 })
+    const key = by === "stage" ? `${entry.competition.id}:${entry.match.stageCode}` : entry.competition.id
+    const counted = undecided.get(key)
+    undecided.set(key, { entry: counted?.entry ?? entry, count: (counted?.count ?? 0) + 1 })
   }
   return { undecided: [...undecided.values()], rest }
 }

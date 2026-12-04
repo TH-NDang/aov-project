@@ -15,6 +15,7 @@ import { gameWinner } from "../../../lib/series-model"
 import { clock, seriesRound, seriesTeams } from "../../../lib/tournament-model"
 import { TeamName } from "./match-row"
 import "./match-head.css"
+import { BestOf } from "../../../components/abbr"
 
 /** Full names longer than this give way to the short name under a logo on a narrow screen. */
 const HEAD_NAME = 20
@@ -197,7 +198,9 @@ export function MatchHead({
           <header className="tn-duel-main">
             <p className="tn-duel-round">
               {round && <span>{round}</span>}
-              <span>BO{bestOf}</span>
+              <span>
+                <BestOf games={bestOf} />
+              </span>
             </p>
             <h1 className="tn-duel-board">
               <DuelTeam team={a} side="a" />
