@@ -235,6 +235,12 @@ export const NAV_AREAS: NavArea[] = [
         title: "Trực tiếp",
         items: [
           {
+            title: "Chat trực tiếp",
+            icon: "moderation",
+            to: "/live-chats",
+            description: "Ẩn tin và khóa chat người xem trên Stream",
+          },
+          {
             title: "Livestream",
             icon: "streams",
             to: "/streams",
