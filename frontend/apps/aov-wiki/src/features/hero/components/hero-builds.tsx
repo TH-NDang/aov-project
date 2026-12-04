@@ -15,6 +15,7 @@ import { wikiReferencesQuery } from "../../../lib/wiki-references"
 import { PatchName } from "../../../components/hero-patch-name"
 import { heroBuildsQuery, type BuildSource, type PublicBuild } from "../../../lib/hero-api"
 import { marketName } from "@aov/ui/lib/locale-text"
+import { BUILD_PART_NAMES, buildsHaveArcana, chosenTogether, enchantmentBranches } from "@aov/ui/lib/hero-builds"
 import "./hero-builds.css"
 
 const CAPTURE_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
@@ -65,10 +66,10 @@ function Piece({
 function useBuildLabels() {
   const { locale } = useWikiContext()
   return {
-    items: wikiText(locale, "Trang bị theo thứ tự lên đồ", "Items in buying order"),
-    enchantments: wikiText(locale, "Phù hiệu", "Enchantments"),
-    arcana: wikiText(locale, "Ngọc", "Arcana"),
-    spell: wikiText(locale, "Phụ trợ", "Talent"),
+    items: wikiText(locale, ...BUILD_PART_NAMES.items),
+    enchantments: wikiText(locale, ...BUILD_PART_NAMES.enchantments),
+    arcana: wikiText(locale, ...BUILD_PART_NAMES.arcana),
+    spell: wikiText(locale, ...BUILD_PART_NAMES.spell),
   }
 }
 
@@ -91,6 +92,7 @@ function BuildRow({
   const text = useWikiText()
   const labels = useBuildLabels()
   const spell = build.spellId ? entities.get(`spell:${build.spellId}`) : undefined
+  const enchantments = enchantmentBranches(build.enchantments)
   const piece = (kind: EntityKind, id: string, round?: boolean, extra?: ReactNode) => (
     <Piece key={`${kind}:${id}`} kind={kind} id={id} entities={entities} index={index} round={round}>
       {extra}
@@ -100,14 +102,7 @@ function BuildRow({
     <li className="wiki-build">
       <div className="wiki-build-name">
         {number != null && <h3>{text(`Bộ ${number}`, `Build ${number}`)}</h3>}
-        {build.positions.length > 1 && (
-          <span>
-            {text(
-              `${build.positions.length} người chơi pro cùng chọn`,
-              `Chosen by ${build.positions.length} pro players`,
-            )}
-          </span>
-        )}
+        {build.positions.length > 1 && <span>{text(...chosenTogether(build.positions.length))}</span>}
       </div>
       <dl>
         <div data-part="items">
@@ -121,13 +116,9 @@ function BuildRow({
         <div data-part="enchantments">
           <dt>{labels.enchantments}</dt>
           <dd>
-            {build.enchantments
-              .filter((entry) => entry.slot <= 3)
-              .map((entry) => piece("enchantment", entry.enchantmentId, true))}
+            {enchantments.main.map((entry) => piece("enchantment", entry.enchantmentId, true))}
             <span className="wiki-build-split" aria-hidden="true" />
-            {build.enchantments
-              .filter((entry) => entry.slot > 3)
-              .map((entry) => piece("enchantment", entry.enchantmentId, true))}
+            {enchantments.side.map((entry) => piece("enchantment", entry.enchantmentId, true))}
           </dd>
         </div>
         {withArcana && (
@@ -177,7 +168,7 @@ function BuildSourceBlock({
   const limit = usePageLayout() === "compact" ? 1 : source.builds.length
   const [expanded, setExpanded] = useState(false)
   const shown = expanded ? source.builds : source.builds.slice(0, limit)
-  const withArcana = source.builds.some((build) => build.arcana.length > 0)
+  const withArcana = buildsHaveArcana(source.builds)
   const hidden = source.builds.length - limit
 
   return (

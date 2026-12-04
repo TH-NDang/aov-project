@@ -1,21 +1,25 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { useSearchParams } from "react-router"
-import { BadgeCheck, FileUp, Flag, Trash2 } from "lucide-react"
+import { BadgeCheck, Eye, FileUp, Flag, ListChecks, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@aov/ui/components/select"
+import { buildsHaveArcana } from "@aov/ui/lib/hero-builds"
 import { cn } from "@aov/ui/lib/utils"
 import { useSession } from "@/app/auth/auth-gate"
 import { confirmAction } from "@/components/confirm-dialog"
 import { Page, PageHeader } from "@/components/page-header"
 import { PageActionsMenu } from "@/components/page-actions-menu"
 import { SearchField } from "@/components/search-field"
+import { ViewSwitch, type ViewOption } from "@/components/view-switch"
+import { useSearchParam } from "@/hooks/use-search-param"
 import { errorMessage } from "@/lib/api/errors"
 import type { BuildHero, CaptureSummary } from "./builds-api"
 import { RESULT_LABELS, heroRows, nextHeroToReview, openBuilds, sameAs, type HeroView } from "./builds-model"
 import { BuildCard } from "./build-card"
+import { BuildWikiPreview } from "./build-wiki-preview"
 import { useBuildReferences } from "./build-references"
 import { ImportDialog } from "./import-dialog"
 import { useBuildCapture, useBuildCaptures, useCaptureActions } from "./use-builds"
@@ -31,6 +35,12 @@ const captureLabel = (capture: CaptureSummary) => (
     · {capture.sourceLabel} · {capture.regionCode}
   </>
 )
+
+type BuildView = "review" | "wiki"
+const BUILD_VIEWS: ViewOption<BuildView>[] = [
+  { value: "review", label: "Duyệt", Icon: ListChecks },
+  { value: "wiki", label: "Như Wiki", Icon: Eye },
+]
 
 function HeroFace({ hero, heads, className }: { hero: BuildHero; heads?: Map<string, string>; className?: string }) {
   const url = hero.heroCode ? heads?.get(hero.heroCode) : undefined
@@ -57,6 +67,9 @@ export function BuildsPage() {
   const [params, setParams] = useSearchParams()
   const [view, setView] = useState<HeroView>({ query: "", reviewOnly: false })
   const [importing, setImporting] = useState(false)
+  // Builds are reviewed against the screenshot; the Wiki view shows the hero's builds as the hero page will once confirmed.
+  const [viewParam, setBuildView] = useSearchParam("buildView", "review")
+  const buildView: BuildView = viewParam === "wiki" ? "wiki" : "review"
   const [actionError, setActionError] = useState<string | null>(null)
   const capabilities = useSession().actor?.capabilities ?? []
   const canWrite = capabilities.includes("hero:write")
@@ -81,6 +94,7 @@ export function BuildsPage() {
     null
   const next = detail.data && hero ? nextHeroToReview(detail.data, hero.heroId) : null
   const duplicates = useMemo(() => (hero ? sameAs(hero.builds) : new Map<string, number>()), [hero])
+  const withArcana = hero ? buildsHaveArcana(hero.builds) : false
 
   const choose = (key: "capture" | "hero", value: string | null) =>
     setParams(
@@ -309,30 +323,38 @@ export function BuildsPage() {
                           {RESULT_LABELS[hero.result]} · {hero.builds.length} bộ · thứ tự chụp {hero.captureOrder}
                         </p>
                       </div>
-                      {next && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="ml-auto"
-                          onClick={() => choose("hero", next.heroId)}
-                        >
-                          <Flag className="size-4" /> Tướng chờ duyệt tiếp theo: {next.nameOnScreen}
-                        </Button>
-                      )}
-                    </header>
-                    {[...hero.builds]
-                      .sort((a, b) => a.position - b.position)
-                      .map((build) => (
-                        <BuildCard
-                          key={build.id}
-                          captureId={detail.data!.id}
-                          build={build}
-                          sameAs={duplicates.get(build.id)}
-                          references={references}
-                          canWrite={canWrite}
+                      <div className="ml-auto flex flex-wrap items-center gap-2">
+                        {next && (
+                          <Button type="button" variant="outline" size="sm" onClick={() => choose("hero", next.heroId)}>
+                            <Flag className="size-4" /> Tướng chờ duyệt tiếp theo: {next.nameOnScreen}
+                          </Button>
+                        )}
+                        <ViewSwitch
+                          label="Cách xem bộ đồ"
+                          value={buildView}
+                          options={BUILD_VIEWS}
+                          onChange={setBuildView}
+                          compact
                         />
-                      ))}
+                      </div>
+                    </header>
+                    {buildView === "wiki" ? (
+                      <BuildWikiPreview capture={detail.data} hero={hero} references={references} />
+                    ) : (
+                      [...hero.builds]
+                        .sort((a, b) => a.position - b.position)
+                        .map((build) => (
+                          <BuildCard
+                            key={build.id}
+                            captureId={detail.data!.id}
+                            build={build}
+                            sameAs={duplicates.get(build.id)}
+                            references={references}
+                            withArcana={withArcana}
+                            canWrite={canWrite}
+                          />
+                        ))
+                    )}
                   </section>
                 )}
               </div>

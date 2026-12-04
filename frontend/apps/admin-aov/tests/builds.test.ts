@@ -16,6 +16,7 @@ import {
   panelImageStyle,
   reviewBodyOf,
   sameAs,
+  wikiBuilds,
 } from "../src/features/builds/builds-model"
 
 const build = (id: string, position: number, extra: Partial<Build> = {}): Build => ({
@@ -91,6 +92,25 @@ test("heroes narrow by accent-free name and to those with builds in review", () 
 test("a build equal to an earlier one of the same hero points at it", () => {
   const builds = [build("a", 1, { contentKey: "same" }), build("b", 2), build("c", 3, { contentKey: "same" })]
   assert.deepEqual([...sameAs(builds)], [["c", 1]])
+})
+
+test("the Wiki lists a build several players chose alike once, at its first place", () => {
+  const builds = [
+    build("c", 3, { contentKey: "same" }),
+    build("a", 1, { contentKey: "same" }),
+    build("b", 2),
+    build("d", 4, { contentKey: null }),
+    build("e", 5, { contentKey: null }),
+  ]
+  assert.deepEqual(
+    wikiBuilds(builds).map(({ build, positions }) => [build.id, positions]),
+    [
+      ["a", [1, 3]],
+      ["b", [2]],
+      ["d", [4]],
+      ["e", [5]],
+    ],
+  )
 })
 
 test("an unknown item slot keeps the build in review while arcana stay optional", () => {

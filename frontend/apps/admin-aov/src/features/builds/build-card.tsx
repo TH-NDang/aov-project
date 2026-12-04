@@ -17,7 +17,8 @@ import {
   reviewBodyOf,
   type BuildDraft,
 } from "./builds-model"
-import { ReferenceIcon, ReferencePicker, referenceName, type BuildReferences } from "./build-references"
+import { ReferencePicker, type BuildReferences } from "./build-references"
+import { BuildParts } from "./build-parts"
 import { useReviewBuild } from "./use-builds"
 import { BuildEnchantmentSet } from "./build-enchantment-set"
 
@@ -30,66 +31,6 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     <div className="grid gap-1 @min-[40rem]/build:grid-cols-[5rem_minmax(0,1fr)] @min-[40rem]/build:items-center">
       <span className="type-label text-muted-foreground">{label}</span>
       <div className="flex flex-wrap items-center gap-1.5">{children}</div>
-    </div>
-  )
-}
-
-/** The game shows the three primary enchantments joined, then the two secondary ones apart. */
-function EnchantmentRow({
-  ids,
-  children,
-}: {
-  ids: (string | null)[]
-  children: (id: string | null, slot: number) => ReactNode
-}) {
-  return (
-    <>
-      {ids.slice(0, 3).map((id, index) => (
-        <span key={index} className="contents">
-          {children(id, index + 1)}
-        </span>
-      ))}
-      <span className="mx-1 h-8 w-px bg-border" aria-hidden="true" />
-      {ids.slice(3).map((id, index) => (
-        <span key={index + 3} className="contents">
-          {children(id, index + 4)}
-        </span>
-      ))}
-    </>
-  )
-}
-
-function Loadout({ build, references }: { build: Build; references: BuildReferences }) {
-  const draft = draftOf(build)
-  const spell = references.lookup("spell", build.spellId)
-  return (
-    <div className="grid gap-3">
-      <Row label="Trang bị">
-        {draft.items.map((id, index) => (
-          <ReferenceIcon key={index} kind="item" id={id} references={references} />
-        ))}
-      </Row>
-      <Row label="Phù hiệu">
-        <EnchantmentRow ids={draft.enchantments}>
-          {(id) => <ReferenceIcon kind="enchantment" id={id} references={references} round />}
-        </EnchantmentRow>
-      </Row>
-      <Row label="Ngọc">
-        {build.arcana.length ? (
-          build.arcana.map((entry) => (
-            <span key={entry.arcanaId} className="inline-flex items-center gap-1">
-              <ReferenceIcon kind="arcana" id={entry.arcanaId} references={references} className="size-8" round />
-              <span className="type-meta tabular-nums">×{entry.quantity}</span>
-            </span>
-          ))
-        ) : (
-          <span className="type-body text-muted-foreground">Chưa có bảng ngọc</span>
-        )}
-      </Row>
-      <Row label="Phụ trợ">
-        <ReferenceIcon kind="spell" id={build.spellId} references={references} round />
-        <span className="type-body">{build.spellId ? referenceName(spell) : "Chưa xác định"}</span>
-      </Row>
     </div>
   )
 }
@@ -274,12 +215,15 @@ export function BuildCard({
   build,
   sameAs,
   references,
+  withArcana,
   canWrite,
 }: {
   captureId: string
   build: Build
   sameAs: number | undefined
   references: BuildReferences
+  /** Whether the hero's builds have an arcana page at all, so the part is shown on every one of them. */
+  withArcana: boolean
   canWrite: boolean
 }) {
   const review = useReviewBuild(captureId)
@@ -358,7 +302,7 @@ export function BuildCard({
             />
           ) : (
             <>
-              <Loadout build={build} references={references} />
+              <BuildParts parts={draftOf(build)} references={references} withArcana={withArcana} />
               {build.note && <p className="type-body text-muted-foreground">{build.note}</p>}
               {error && <p className="type-body text-destructive">{error}</p>}
             </>
