@@ -24,6 +24,9 @@ import { CompetitionOverview } from "../components/competition-overview"
 import { CompetitionCrew } from "../components/competition-people"
 import { CompetitionSchedule } from "../components/competition-schedule"
 import { CompetitionTeams } from "../components/competition-teams"
+import { MonthCalendar } from "../components/month-calendar"
+import { PrizeBoard } from "../components/prize-board"
+import { Section } from "../components/section"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
 import { SeasonSwitch } from "../components/season-switch"
 import type { StageDoor } from "../components/phase-meter"
@@ -207,7 +210,12 @@ export function PublicCompetitionPage() {
         {tab === "overview" && (
           <CompetitionOverview view={view} matches={matches} statistics={counted} openTab={openTab} />
         )}
-        {tab === "matches" && <CompetitionSchedule entries={matches} />}
+        {tab === "matches" && (
+          <div className="tn-stack">
+            <MonthCalendar view={view} />
+            <CompetitionSchedule entries={matches} />
+          </div>
+        )}
         {tab === "standings" && (
           <AskedStage value={asked}>
             <StandingsTab view={view} />
@@ -230,6 +238,11 @@ export function PublicCompetitionPage() {
         {tab === "info" && (
           <div className="tn-stack">
             <CompetitionFormat view={view} />
+            {(view.content.plan.prizes ?? []).length > 0 && (
+              <Section title={text("Tiền thưởng", "Prize money")}>
+                <PrizeBoard view={view} />
+              </Section>
+            )}
             <div className="tn-info-cards">
               <CompetitionAbout view={view} />
               <CompetitionFacts view={view} />

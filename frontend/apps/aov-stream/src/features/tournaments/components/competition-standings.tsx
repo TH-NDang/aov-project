@@ -7,23 +7,35 @@ import { gameFeed } from "../../../lib/game-feed"
 import { stageName } from "../../../lib/match-labels"
 import { shownStages, teamOrder } from "../../../lib/standings-order"
 import { lineupsQuery } from "../../../lib/tournament-api"
-import { recordBoard } from "../../../lib/record-board"
+import { swissMap } from "../../../lib/swiss-map"
 import { useHeldPlace } from "../../../lib/use-held-place"
-import { useNow } from "../../../lib/use-now"
 import { useAskedStage } from "./asked-stage"
 import { Bracket } from "./bracket"
 import { FinalRanking } from "./final-ranking"
-import { RecordBoard } from "./record-board"
 import { useStandingsAddress } from "./standings-address"
 import { StandingsStage } from "./standings-stage"
 import { Section } from "./section"
+import { SwissMap } from "./swiss-map"
 import { TeamFollow } from "./team-follow"
 
-/** Where the teams of a stage played on records stand, over its rounds. */
-function StageRecords({ view, stage }: { view: CompetitionView; stage: CompetitionStage }) {
-  const now = useNow()
-  const board = recordBoard(view, stage, now)
-  return board && <RecordBoard view={view} board={board} />
+/**
+ * A stage with no table: a stage played on records as its organizer's sheet of rounds and records, any other as its
+ * bracket.
+ */
+function StagePath({
+  view,
+  stage,
+  followed,
+  hinted,
+}: {
+  view: CompetitionView
+  stage: CompetitionStage
+  followed: string | null
+  hinted: string | null
+}) {
+  const map = useMemo(() => swissMap(view, stage), [view, stage])
+  if (map) return <SwissMap view={view} map={map} />
+  return <Bracket view={view} stage={stage} followed={followed} hinted={hinted} />
 }
 
 /** Every stage with its table or its bracket. One team can be followed through them all, and the address says which. */
@@ -81,8 +93,7 @@ export function CompetitionStandings({ view }: { view: CompetitionView }) {
             title={stageName(stage.name)}
             note={codeName(STAGE_FORMAT_NAMES, stage.format, text)}
           >
-            <StageRecords view={view} stage={stage} />
-            <Bracket view={view} stage={stage} followed={followed} hinted={hinted} />
+            <StagePath view={view} stage={stage} followed={followed} hinted={hinted} />
           </Section>
         ),
       )}

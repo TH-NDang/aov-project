@@ -11,6 +11,8 @@ import { TeamRegionBadge } from "@/features/tournaments/components/team-region"
 import { tournamentDates } from "@/features/tournaments/components/tournament-metadata"
 import type { EventFamily } from "@/features/tournaments/model/tournament-parts"
 import { CompetitionInformationFields } from "../competition-information-fields"
+import { CompetitionDrawsFields } from "../competition-draws-fields"
+import { CompetitionPrizesFields } from "../competition-prizes-fields"
 import { OrganizationPicker } from "../organization-picker"
 import { BroadcastCrew } from "./broadcast-crew"
 import { BroadcastFollowPanel } from "./broadcast-follow-panel"
@@ -151,6 +153,14 @@ export function OverviewStep({
           disabled={!ws.canEdit}
           onChange={ws.change}
         />
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <CompetitionDrawsFields plan={plan} disabled={!ws.canEdit} onChange={(draws) => ws.change("draws", draws)} />
+          <CompetitionPrizesFields
+            plan={plan}
+            disabled={!ws.canEdit}
+            onChange={(prizes) => ws.change("prizes", prizes)}
+          />
+        </div>
       </div>
 
       <aside className="order-first space-y-5 xl:order-none">

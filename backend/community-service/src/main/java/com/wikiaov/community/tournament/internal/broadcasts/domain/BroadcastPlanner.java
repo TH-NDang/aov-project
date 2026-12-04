@@ -165,7 +165,7 @@ public final class BroadcastPlanner {
             boolean timed = false;
             if (match.scheduledAt() == null && found.at != null) {
                 match = new Match(match.key(), match.stageCode(), match.round(), match.label(), match.bestOf(),
-                        found.at, match.a(), match.b(), match.seriesId(), match.title());
+                        found.at, match.a(), match.b(), match.seriesId(), match.title(), match.day());
                 matches.set(index, match);
                 timed = true;
             }
@@ -215,7 +215,7 @@ public final class BroadcastPlanner {
             b = Slot.team(found.second);
         }
         matches.set(index, new Match(match.key(), match.stageCode(), match.round(), match.label(), match.bestOf(),
-                match.scheduledAt(), a, b, match.seriesId(), match.title()));
+                match.scheduledAt(), a, b, match.seriesId(), match.title(), match.day()));
         teams.set(index, new UUID[] {a.teamId(), b.teamId()});
     }
 

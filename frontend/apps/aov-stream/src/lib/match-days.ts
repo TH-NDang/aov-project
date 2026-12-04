@@ -6,6 +6,13 @@ export type MatchDay = { day: string; at: number; items: CompetitionMatch[] }
 
 const startOf = (entry: CompetitionMatch) => Date.parse(entry.match.scheduledAt || "")
 
+/** The day a match is played on in a zone: its start's, else the day its plan gives while its hour is not known. */
+export function playDay(entry: CompetitionMatch, timeZone: string): string | null {
+  const start = startOf(entry)
+  if (!Number.isNaN(start)) return dayKeyInZone(start, timeZone)
+  return entry.match.day || null
+}
+
 /** Every day that has matches, in the order of the calendar, each with its matches earliest first. */
 export function matchDays(entries: CompetitionMatch[], timeZone: string): MatchDay[] {
   const days = new Map<string, MatchDay>()

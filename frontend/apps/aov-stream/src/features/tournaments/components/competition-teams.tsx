@@ -12,7 +12,9 @@ import { teamForm, teamRecord } from "../../../lib/standings-model"
 import { statisticsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { TeamStaff } from "./competition-people"
+import { DrawSection } from "./draw-cards"
 import { FormMarks } from "./form-marks"
+import { Section } from "./section"
 import "./competition-teams.css"
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
@@ -76,7 +78,11 @@ function Squad({
   const name = team?.name || text("Đội chưa có thông tin", "No team information yet")
   const roster = rosters.filter((row) => row.teamId === teamId).sort((a, b) => rosterOrder(a) - rosterOrder(b))
   const record = teamRecord(entries, teamId)
-  const withdrawn = plan.entrants.some((entrant) => entrant.teamId === teamId && entrant.status === "WITHDRAWN")
+  const entrant = plan.entrants.find((line) => line.teamId === teamId)
+  const withdrawn = entrant?.status === "WITHDRAWN"
+  const came = [entrant?.pool != null && text(`Nhóm ${entrant.pool}`, `Pool ${entrant.pool}`), entrant?.note]
+    .filter(Boolean)
+    .join(" · ")
   return (
     <section className="tn-squad">
       <Stage
@@ -89,6 +95,7 @@ function Squad({
           <h2>
             <EntityPageLink kind="TEAM" id={teamId} name={name} />
           </h2>
+          {came && <small>{came}</small>}
           {withdrawn ? (
             <span>{text("Đã rút lui", "Withdrawn")}</span>
           ) : record.played > 0 ? (
@@ -119,7 +126,11 @@ function Squad({
   )
 }
 
-/** The teams of a competition. Teams with a roster come first; one sentence says how many have none. */
+/**
+ * The teams of a competition: the draw and its pots first where there was one, then the teams by the league or round
+ * they came through, as the organizer presents them. Teams with a roster come first; one sentence says how many have
+ * none.
+ */
 export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   const { plan, rosters } = view.content
@@ -135,8 +146,15 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const listed = new Set(rosters.map((row) => row.teamId))
   const ordered = [...plan.entrants].sort((a, b) => Number(listed.has(b.teamId)) - Number(listed.has(a.teamId)))
   const without = plan.entrants.filter((entrant) => !listed.has(entrant.teamId)).length
+  // The teams by the league or round they came through, in the order the plan first names each.
+  const regions = new Map<string, typeof ordered>()
+  for (const entrant of ordered) {
+    const via = entrant.via || text("Khác", "Other")
+    regions.set(via, [...(regions.get(via) ?? []), entrant])
+  }
   return (
     <div className="tn-stack">
+      <DrawSection view={view} />
       {without > 0 && (
         <p className="tn-quiet">
           {without === plan.entrants.length
@@ -147,11 +165,23 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
               )}
         </p>
       )}
-      <div className="tn-squads">
-        {ordered.map((entrant) => (
-          <Squad key={entrant.teamId} view={view} teamId={entrant.teamId} entries={entries} counted={counted} />
-        ))}
-      </div>
+      {regions.size > 1 ? (
+        [...regions].map(([via, members]) => (
+          <Section key={via} title={via} note={text(`${members.length} đội`, `${members.length} teams`)}>
+            <div className="tn-squads">
+              {members.map((entrant) => (
+                <Squad key={entrant.teamId} view={view} teamId={entrant.teamId} entries={entries} counted={counted} />
+              ))}
+            </div>
+          </Section>
+        ))
+      ) : (
+        <div className="tn-squads">
+          {ordered.map((entrant) => (
+            <Squad key={entrant.teamId} view={view} teamId={entrant.teamId} entries={entries} counted={counted} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

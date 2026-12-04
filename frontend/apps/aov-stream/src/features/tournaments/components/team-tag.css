@@ -1,0 +1,25 @@
+/* A team in a line of teams: a small logo and its short name. */
+.tn-tag {
+  --stream-image-size: 24px;
+  --stream-image-radius: 6px;
+  display: inline-flex;
+  min-width: 0;
+}
+.tn-tag > a {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tn-tag > a > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-tag > a:hover > span {
+  color: var(--hub-accent);
+}

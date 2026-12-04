@@ -18,6 +18,7 @@ import { Section } from "./section"
 import { StageJourney } from "./stage-journey"
 import { StandingsTable } from "./standings-table"
 import { TeamWall } from "./team-wall"
+import { DrawSection, hasDraw } from "./draw-cards"
 import { NextUp, TodayMatches } from "./today-matches"
 import { TopHeroes } from "./top-heroes"
 import "./competition-overview.css"
@@ -84,6 +85,7 @@ function StageNow({
 
 /** A competition on now or still to come: the match to watch, the day's matches, and where the stage on now stands. */
 function OnNow({ view, matches, open }: { view: CompetitionView; matches: CompetitionMatch[]; open: Open }) {
+  const { text } = useStreamLocale()
   const now = useNow()
   const phases = stagePhases(view, now)
   const phase = phases.find(({ state }) => state === "NOW") ?? phases.find(({ state }) => state === "NEXT")
@@ -92,8 +94,14 @@ function OnNow({ view, matches, open }: { view: CompetitionView; matches: Compet
   const begun = matches.some((entry) => entry.result?.scoreA != null)
   const spotlight = <Spotlight matches={matches} />
   const stage = phase && <StageNow view={view} phase={phase} board={board} open={open} />
-  // Before anybody has played, the teams say more than a table of zeros.
-  const wall = !begun && <TeamWall view={view} open={() => open("teams")} />
+  // Before anybody has played, the draw and its teams say more than a table of zeros.
+  const wall =
+    !begun &&
+    (hasDraw(view) ? (
+      <DrawSection view={view} more={{ label: text("Đội", "Teams"), open: () => open("teams") }} />
+    ) : (
+      <TeamWall view={view} open={() => open("teams")} />
+    ))
   const day = (
     <>
       <TodayMatches matches={matches} open={() => open("matches")} />

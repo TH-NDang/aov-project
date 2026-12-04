@@ -129,7 +129,11 @@ export function MatchPanel({
               {sideOf("a")} <span className="text-muted-foreground">gặp</span> {sideOf("b")}
             </Fact>
             <Fact label="Giờ đấu">
-              <LocalTime value={match.scheduledAt} sourceTimeZone={ws.plan.timezone} fallback="Chưa có giờ" />
+              <LocalTime
+                value={match.scheduledAt}
+                sourceTimeZone={ws.plan.timezone}
+                fallback={match.day ? `Ngày ${match.day.split("-").reverse().join("/")}, chưa có giờ` : "Chưa có giờ"}
+              />
             </Fact>
           </>
         )}
@@ -538,6 +542,13 @@ function PlanForm({ ws, match, onDone }: { ws: Workspace; match: PlannedMatch; o
           type="datetime-local"
           value={zonedInputTime(match.scheduledAt, ws.plan.timezone)}
           onChange={(event) => update({ scheduledAt: zonedInputInstant(event.target.value, ws.plan.timezone) })}
+        />
+        <Field
+          label="Ngày đấu khi chưa có giờ"
+          type="date"
+          disabled={!!match.scheduledAt}
+          value={match.day ?? ""}
+          onChange={(event) => update({ day: event.target.value || null })}
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">

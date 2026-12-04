@@ -17,6 +17,11 @@ import {
   venueStageOptions,
 } from "./competition-field-options"
 import { NativeSelect } from "@/components/native-select"
+import { Input } from "@aov/ui/components/input"
+import { regionName } from "@/features/esports/model/labels"
+
+const VENUE_COUNTRIES = ["VN", "TH", "TW", "HK", "ID", "MY", "PH", "SG", "KR", "CN", "JP"]
+const shortDay = (day?: string | null) => (day ? day.split("-").reverse().slice(0, 2).join("/") : "")
 
 const detailKeys = ["sourceUrl", "prizePool", "currency", "timezone", "notes"] as const
 type Details = Pick<CompetitionPlan, (typeof detailKeys)[number]>
@@ -172,7 +177,13 @@ export function CompetitionInformationFields({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="type-body break-words">{venue.name || "Chưa đặt tên địa điểm"}</p>
-                <p className="type-meta mt-1">{venue.city || "Chưa chọn thành phố"}</p>
+                <p className="type-meta mt-1">
+                  {[venue.city || "Chưa chọn thành phố", venue.country && regionName(venue.country)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  {(venue.startsOn || venue.endsOn) &&
+                    ` · ${[shortDay(venue.startsOn), shortDay(venue.endsOn)].filter(Boolean).join("–")}`}
+                </p>
                 <span className="type-meta mt-2 inline-flex rounded-md bg-muted px-2 py-1">
                   {plan.stages.find((stage) => stage.code === venue.stageCode)?.name ||
                     venue.stageCode ||
@@ -393,6 +404,43 @@ function VenueDrawer({
         </NativeSelect>
       </label>
       {!stages.length && <p className="type-meta">Thêm giai đoạn ở bước Thể thức rồi chọn tại đây.</p>}
+      <label className="grid min-w-0 gap-2">
+        <span className="type-label">Quốc gia</span>
+        <NativeSelect
+          className="w-full"
+          disabled={disabled}
+          value={draft.country ?? ""}
+          onChange={(event) => setDraft((current) => ({ ...current, country: event.target.value || null }))}
+        >
+          <option value="">Chưa chọn</option>
+          {VENUE_COUNTRIES.map((code) => (
+            <option key={code} value={code}>
+              {regionName(code)}
+            </option>
+          ))}
+        </NativeSelect>
+      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="grid min-w-0 gap-2">
+          <span className="type-label">Từ ngày</span>
+          <Input
+            type="date"
+            disabled={disabled}
+            value={draft.startsOn ?? ""}
+            onChange={(event) => setDraft((current) => ({ ...current, startsOn: event.target.value || null }))}
+          />
+        </label>
+        <label className="grid min-w-0 gap-2">
+          <span className="type-label">Đến ngày</span>
+          <Input
+            type="date"
+            disabled={disabled}
+            value={draft.endsOn ?? ""}
+            onChange={(event) => setDraft((current) => ({ ...current, endsOn: event.target.value || null }))}
+          />
+        </label>
+      </div>
+      <p className="type-meta">Ghi ngày khi một giai đoạn đá ở nhiều nơi, như chung kết sang nước khác.</p>
     </CompetitionEditSheet>
   )
 }
