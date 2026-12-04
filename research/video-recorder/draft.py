@@ -126,7 +126,7 @@ def read(frames: list[tuple[float, list[Seen]]], width: int) -> Draft:
     if not rich:
         d.notes.append("no draft screen found")
         return d
-    best = max(rich, key=lambda r: (sum(x.grey for x in r[1]), len(r[1])))
+    best = max(rich, key=lambda r: (rows_of(r[1]) is not None, sum(x.grey for x in r[1]), len(r[1])))
     rows = rows_of(best[1])
     if rows is None:
         d.notes.append("draft rows not told apart")
@@ -303,6 +303,109 @@ def drop_out_of_order(turns: list[dict], slack: float = 4) -> int:
         if i not in keep:
             t["atSecond"] = None
     return len(timed) - len(keep)
+
+
+# Some W26 games draw the draft over the player cameras: the bans in a row of grey icons, under it ten tall cards of
+# hero art with no icon the reader knows. Card left edges at 1920 wide, the outer card of each team first; the part of a
+# card compared (right of the lane mark, above the pick rate the broadcast lays over a new card for a moment); the ban
+# row.
+CAM_LEFT = {"BLUE": [40, 220, 400, 580, 760], "RED": [1710, 1530, 1350, 1170, 990]}
+CAM_TOP, CAM_WIDTH, CAM_HEIGHT = 800, 170, 250
+CAM_ART = (55, 12, 110, 110)
+CAM_BAN_Y = (700, 770)
+LANES = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
+CAM_SCORE = 0.75
+CAM_MARGIN = 0.1
+
+
+def cam_crops(frame) -> list:
+    """The art of the ten cards of the draft over the player cameras, blue outer card first, at half size."""
+    import cv2
+    k = frame.shape[1] / 1920
+    ax, ay, aw, ah = CAM_ART
+    out = []
+    for side in ("BLUE", "RED"):
+        for left in CAM_LEFT[side]:
+            x0, y0 = int((left + ax) * k), int((CAM_TOP + ay) * k)
+            crop = frame[y0:y0 + int(ah * k), x0:x0 + int(aw * k)]
+            out.append(cv2.resize(crop, (aw // 2, ah // 2), interpolation=cv2.INTER_AREA))
+    return out
+
+
+def _likeness(crop, template) -> float:
+    """How alike a card's art and a template card are, allowing a shift of a few pixels."""
+    import cv2
+    e = 3
+    return float(cv2.matchTemplate(crop, template[e:-e, e:-e], cv2.TM_CCOEFF_NORMED).max())
+
+
+def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict) -> tuple[dict[float, list[Seen]], list[str]]:
+    """Picks of the draft drawn over the player cameras. frames: (second, the reader's finds, cam_crops) in time order.
+
+    After the lock the broadcast puts each team's cards in lane order from its outer edge (top, jungle, mid, dragon,
+    support), so the cards of the last frames showing the draft are the heroes of the game's record, by lane. Every
+    card of every frame is compared with those; a card clearly like one of them shows that hero. Returns the heroes
+    found that way per second, as finds of the pick row for read(), and notes."""
+    lanes: dict[str, list[str]] = {}
+    for side in ("BLUE", "RED"):
+        s = next((x for x in content.get("sides") or [] if x.get("side") == side), {})
+        by = {p.get("lane"): (p.get("hero") or {}).get("id") for p in s.get("participants") or []}
+        if any(not by.get(lane) for lane in LANES):
+            return {}, [f"cam draft: the record has no hero for every lane of {side}"]
+        lanes[side] = [by[lane] for lane in LANES]
+    # Frames of the draft: grey heroes in the ban row.
+    shown = [i for i, (_, seen, _) in enumerate(frames)
+             if sum(1 for s in seen if s.grey and CAM_BAN_Y[0] <= s.box[1] + s.box[3] / 2 <= CAM_BAN_Y[1]) >= 3]
+    if len(shown) < 4:
+        return {}, ["cam draft: ban row not found"]
+    templates = frames[shown[-1]][2]
+    before = [frames[i][2] for i in shown[-4:-1]]
+    steady = sum(1 for crops in before if all(_likeness(c, t) >= 0.8 for c, t in zip(crops, templates)))
+    if steady < 2:
+        return {}, ["cam draft: the cards of the last draft frames differ"]
+    found: dict[float, list[Seen]] = defaultdict(list)
+    notes = []
+    during = frames[shown[0]:shown[-1] + 3]
+    for side_index, side in enumerate(("BLUE", "RED")):
+        mine = templates[side_index * 5:side_index * 5 + 5]
+        if any(_likeness(mine[a], mine[b]) >= 0.6 for a in range(5) for b in range(5) if a != b):
+            notes.append(f"cam draft: two cards of {side} alike at the end, its picks not read")
+            continue
+        # The bans come first: no card shows a hero yet when the ban row starts to fill. Cards that do are not this
+        # draft's cards.
+        first = frames[shown[0]][2][side_index * 5:side_index * 5 + 5]
+        if any(_likeness(c, tpl) >= CAM_SCORE for c in first for tpl in mine):
+            notes.append(f"cam draft: cards of {side} already filled when the bans start, its picks not read")
+            continue
+        seen_here: list[tuple[float, Seen]] = []
+        moved = 0
+        for t, _, crops in during:
+            for place in range(5):
+                scores = sorted(((_likeness(crops[side_index * 5 + place], tpl), j) for j, tpl in enumerate(mine)),
+                                reverse=True)
+                (best, j), (second, _) = scores[0], scores[1]
+                if best < CAM_SCORE or best - second < CAM_MARGIN:
+                    continue
+                left = CAM_LEFT[side][place]
+                seen_here.append((t, Seen(lanes[side][j], (left, CAM_TOP, CAM_WIDTH, CAM_HEIGHT), False,
+                                          round(best, 3))))
+                moved += place != j
+        # The lanes hold only once the cards were put in lane order; cards never seen elsewhere may be the pick order
+        # of a broadcast that left the draft before reordering, unless they stayed long enough.
+        if not moved and len(seen_here) < 5 * 8:
+            notes.append(f"cam draft: cards of {side} never seen out of lane order and shown briefly, its picks not"
+                         f" read")
+            continue
+        for t, s in seen_here:
+            found[t].append(s)
+    return dict(found), notes
+
+
+def with_cam_picks(frames: list[tuple[float, list[Seen], list]], found: dict[float, list[Seen]]) -> list:
+    """The frames for read() with the heroes of the cards in place of the reader's finds below the ban row: the cards
+    show no icon, so what the reader finds there is not a pick."""
+    return [(t, [s for s in seen if s.box[1] + s.box[3] / 2 <= CAM_BAN_Y[1]] + found.get(t, []))
+            for t, seen, _ in frames]
 
 
 def pool_of(content: dict, kind: str, side: str) -> list[str]:

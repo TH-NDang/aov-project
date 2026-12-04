@@ -186,13 +186,7 @@ def match(found: list[dict], db: list[dict], step: float) -> list[tuple[dict | N
 def db_games(video: str) -> list[dict]:
     """Database games of the video in the order they were played: by series time, then game number."""
     import games
-    rows = games._query(f"""select json_build_object('id', g.id, 'version', g.version, 'content', g.content,
-            'scheduledAt', s.content->>'scheduledAt', 'tournament', t.content->>'name')::text
-        from tournament.game g join tournament.series s on s.id::text = g.content->>'seriesId'
-        join tournament.tournament t on t.id::text = s.content->>'tournamentId'
-        where g.deleted_at is null and g.content->>'sourceUrl' like '%{video}%'""")
-    out = [json.loads(r) for r in rows]
-    return sorted(out, key=lambda g: (float(g.get("scheduledAt") or 0), g["content"].get("number") or 0))
+    return games.in_video(video)
 
 
 def main():

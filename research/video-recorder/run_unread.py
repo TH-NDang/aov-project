@@ -41,25 +41,13 @@ DRAFT_AFTER = 40
 # Some broadcasts show the players for minutes between the draft and the game; when the usual window reads little,
 # the draft is looked for this far before the start, but never before the game before has ended.
 DRAFT_EARLIEST = 1500
-WELL_READ = 12
+# The draft is found on a frame every COARSE seconds, then read on one every FINE seconds from LEAD seconds before the
+# first frame showing six heroes (the first bans come before) to TAIL seconds after the last.
+COARSE = 20
+FINE = 4
+LEAD = 120
+TAIL = 30
 log = run_build.log
-
-
-def roster(game_id: str) -> list[dict]:
-    rows = games._query(f"""select json_build_object('id', p.id, 'name', p.name, 'aliases', p.content->'aliases',
-            'team', r.team_id, 'lane', r.lane)::text
-        from tournament.game g join tournament.series s on s.id::text = g.content->>'seriesId'
-        join tournament.roster_membership r on r.tournament_id::text = s.content->>'tournamentId'
-             and r.team_id::text in (s.content->>'teamAId', s.content->>'teamBId') and r.deleted_at is null
-        join tournament.player p on p.id = r.player_id and p.deleted_at is null
-        where g.id = '{game_id}'""")
-    out = []
-    for r in rows:
-        p = json.loads(r)
-        aliases = [a if isinstance(a, str) else (a or {}).get("name", "") for a in (p.get("aliases") or [])]
-        out.append({"id": p["id"], "name": p["name"], "names": [a for a in aliases if a], "team": p["team"],
-                    "lane": p["lane"]})
-    return out
 
 
 class DraftKit:
@@ -96,37 +84,66 @@ def last_run(hits: list[float], gap: float = 80) -> list[float]:
 
 def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, earliest: float = 0) -> dict:
     content = game["content"]
-    ids = known_heroes(content)
-    matcher = dk.matcher(ids)
-    seconds = list(np.arange(start - DRAFT_BEFORE, start - DRAFT_AFTER, 2))
+    matcher = dk.matcher(known_heroes(content))
     t0 = time.perf_counter()
-    frames = source.keyframes(seconds, 1920, 1080)
-    seen = [(t, draft.finds(matcher, f)) for t, f in frames]
-    d = draft.read(seen, 1920)
+    end = start - DRAFT_AFTER
     lo = max(start - DRAFT_EARLIEST, earliest)
-    if draft.agreeing(d.turns, content) < WELL_READ and lo < start - DRAFT_BEFORE:
-        # A coarse look first, then every key frame around the last run of frames that show heroes (an earlier run is
-        # more often a replay of the game before than this game's draft).
-        coarse = source.keyframes(list(np.arange(lo, start - DRAFT_BEFORE, 20)), 1920, 1080)
-        hits = [t for t, f in coarse if len(draft.finds(matcher, f)) >= 6]
-        if hits:
-            run = last_run(hits)
-            more = source.keyframes(list(np.arange(max(lo, run[0] - 60), min(start - DRAFT_BEFORE, run[-1] + 40), 2)),
-                                    1920, 1080)
-            wider = draft.read([(t, draft.finds(matcher, f)) for t, f in more] + seen, 1920)
-            if draft.agreeing(wider.turns, content) > draft.agreeing(d.turns, content):
-                d = wider
-                frames = more + frames
-                d.notes.append(f"draft found before the usual window, from {round(more[0][0])}")
+    near = max(start - DRAFT_BEFORE, lo)
+
+    def frames_of(seconds):
+        """Key frames in batches, so that only one batch of full pictures is held at a time."""
+        seconds, last = list(seconds), None
+        for k in range(0, len(seconds), 24):
+            for t, f in source.keyframes(seconds[k:k + 24], 1920, 1080):
+                if t != last:
+                    last = t
+                    yield t, f
+
+    def heroes_on(seconds):
+        return [(t, len(draft.finds(matcher, f))) for t, f in frames_of(seconds)]
+
+    # Where the draft is: a coarse look over the usual window, and further back when the heroes reach its edge or do
+    # not show at all (some broadcasts show the players for minutes between the draft and the game). The last run of
+    # frames showing heroes is the draft: an earlier one is more often a replay of the game before.
+    hits = [t for t, n in heroes_on(np.arange(near, end, COARSE)) if n >= 6]
+    if (not hits or hits[0] - near < LEAD) and lo < near:
+        hits = [t for t, n in heroes_on(np.arange(lo, near, COARSE)) if n >= 6] + hits
+    notes = []
+    if hits:
+        run = last_run(hits)
+        span = (max(lo, run[0] - LEAD), min(end, run[-1] + COARSE + TAIL))
+        if span[0] < near:
+            notes.append(f"draft found before the usual window, from {round(span[0])}")
+    else:
+        span = (near, end)
+        notes.append("no frame with six heroes on the coarse look")
+    # The finds and the card art of every frame; the full pictures of the last ones only, for the names at the lock.
+    seen, recent = [], []
+    for t, f in frames_of(np.arange(span[0], span[1], FINE)):
+        seen.append((t, draft.finds(matcher, f), draft.cam_crops(f)))
+        recent = (recent + [(t, f.copy())])[-16:]
+    d = draft.read([(t, s) for t, s, _ in seen], 1920)
+    if sum(1 for t in d.turns if t["kind"] == "PICK" and t["hero"]) < 8:
+        # The draft over the player cameras shows picks as hero art only.
+        extra, cam_notes = draft.cam_picks(seen, content)
+        if extra:
+            cam = draft.read(draft.with_cam_picks(seen, extra), 1920)
+            if draft.agreeing(cam.turns, content) > draft.agreeing(d.turns, content):
+                d = cam
+                d.notes.insert(0, "picks read from the card art of the draft over the player cameras")
+        d.notes += cam_notes
+    d.notes = notes + d.notes
     fetched = time.perf_counter() - t0
-    people = roster(game["id"])
+    people = games.roster(game["id"])
     cards = d.cards
     if cards and d.lockedSecond is not None:
-        lock = min(frames, key=lambda tf: abs(tf[0] - d.lockedSecond))[1]
-        cards = draft.card_names(lock, cards, dk.text, people)
+        lock = min(recent, key=lambda tf: abs(tf[0] - d.lockedSecond))
+        if abs(lock[0] - d.lockedSecond) > FINE:
+            lock = source.keyframes([d.lockedSecond], 1920, 1080)[0]
+        cards = draft.card_names(lock[1], cards, dk.text, people)
     notes = list(d.notes) + draft.agree(d.turns, content)
     return {"startSecond": d.startSecond, "lockedSecond": d.lockedSecond, "turns": d.turns, "cards": cards,
-            "notes": notes, "frames": len(frames), "fetchSeconds": round(fetched, 1)}
+            "notes": notes, "frames": len(seen), "fetchSeconds": round(fetched, 1)}
 
 
 def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None = None) -> None:
@@ -193,7 +210,7 @@ def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None
 
 
 def main():
-    video = sys.argv[1]
+    video = sys.argv[1].strip()  # a list written on Windows leaves a carriage return
     wanted = set(filter(None, (run_build.opt("games") or "").split(","))) or None
     parts = set(filter(None, (run_build.opt("parts") or "").split(","))) or None
     run_video(video, wanted, parts)
