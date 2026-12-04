@@ -31,6 +31,7 @@ export const NAV_ICONS = {
   releases: gameIcon("tied-scroll"),
   glossary: gameIcon("spell-book"),
   videos: gameIcon("clapperboard"),
+  channelVideos: gameIcon("tv"),
   patchWatch: gameIcon("newspaper"),
   streams: gameIcon("tv"),
   competition: gameIcon("crossed-swords"),
