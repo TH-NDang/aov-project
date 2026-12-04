@@ -1,3 +1,4 @@
+import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
@@ -5,7 +6,6 @@ import { ChangeKindMark } from "../../components/change-tag"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useKeptRows } from "../../lib/use-scroll-memory"
-import { patchChangeLabel } from "../../lib/change-kinds"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
@@ -17,9 +17,6 @@ import { patchDayLabel } from "../../lib/patch-day-label"
 import { UpdatesShowcase, type HeroFace, type HeroRow } from "./updates-showcase"
 import "./updates.css"
 
-/** The order readers look for: who is new, who was remade, who got stronger, who got weaker, then the rest. */
-const KIND_ORDER = ["RELEASE", "ADDED", "REWORK", "BUFF", "NERF", "ADJUSTMENT", "BALANCE", "FIX", "UPDATED", "REMOVED"]
-
 /** How many portraits a row shows before it counts the rest: what fits beside the text, or across a small phone. */
 const FACES = { wide: 8, compact: 6 }
 
@@ -28,8 +25,6 @@ const TIP_NAMES = 6
 
 /** How many patches come into view at a time; each one reads its own summary. */
 const BATCH = 12
-
-const kindRank = (kind: string) => KIND_ORDER.indexOf(kind) + 1 || 99
 
 /**
  * One patch of the list, read at a glance: its day large with the year under it; its name with "Current" when it is in
@@ -63,19 +58,19 @@ function PatchRow({
     const kind = changeSetKind(row) ?? "UPDATED"
     kinds.set(kind, (kinds.get(kind) ?? 0) + 1)
   }
-  const ordered = [...kinds].sort(([a], [b]) => kindRank(a) - kindRank(b) || a.localeCompare(b))
+  const ordered = [...kinds].sort(([a], [b]) => changeKindRank(a) - changeKindRank(b) || a.localeCompare(b))
   // The faces follow the same order as the counts, so each kind's heroes stand together.
   const heroes = rows
     .map((row) => ({
       kind: changeSetKind(row) ?? "UPDATED",
       hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
     }))
-    .sort((a, b) => kindRank(a.kind) - kindRank(b.kind))
+    .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
   const pictured = heroes.filter((entry): entry is { kind: string; hero: HeroFace & { image: string } } =>
     Boolean(entry.hero?.image),
   )
   const names = heroes.flatMap(({ hero }) => (hero ? [hero.name] : []))
-  const tally = ordered.map(([kind, count]) => `${count} ${patchChangeLabel(kind, locale)}`).join(", ")
+  const tally = ordered.map(([kind, count]) => `${count} ${changeKindLabel(kind, locale)}`).join(", ")
   // A kind's tooltip names its heroes, the first few and how many more.
   const kindNames = (kind: string) => {
     const of = heroes.flatMap((entry) => (entry.kind === kind && entry.hero ? [entry.hero.name] : []))
@@ -126,7 +121,7 @@ function PatchRow({
                   title={
                     <>
                       <ChangeKindMark kind={kind} size={16} />
-                      {patchChangeLabel(kind, locale)} ·{" "}
+                      {changeKindLabel(kind, locale)} ·{" "}
                       {text(`${count} tướng`, count === 1 ? "1 hero" : `${count} heroes`)}
                     </>
                   }
@@ -143,7 +138,7 @@ function PatchRow({
         </span>
         <span className="wiki-updates-faces" aria-busy={changes.isPending || undefined}>
           {pictured.slice(0, faceCount).map(({ kind, hero }, index) => (
-            <WikiTip key={index} title={hero.name} line={patchChangeLabel(kind, locale)}>
+            <WikiTip key={index} title={hero.name} line={changeKindLabel(kind, locale)}>
               <span className="wiki-updates-face">
                 <WikiImage frameWidth={32} src={hero.image} alt="" />
                 <span className="wiki-updates-face-pip">

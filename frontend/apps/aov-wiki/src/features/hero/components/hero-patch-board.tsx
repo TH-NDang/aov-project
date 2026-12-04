@@ -1,3 +1,4 @@
+import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { memo, useId } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Link } from "react-router"
@@ -7,7 +8,6 @@ import {
   usePatchNotesPath,
   type ChangedSubject,
 } from "../../../components/patch-changes-row"
-import { patchChangeLabel, patchChangeTone } from "../../../lib/change-kinds"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { ChangeKindMark } from "../../../components/change-tag"
 import { WikiImage } from "../../../components/wiki-image"
@@ -61,8 +61,8 @@ export const HeroPatchBoard = memo(function HeroPatchBoard({
       {entries.length > 0 ? (
         <div className="wiki-hero-patch-lanes">
           {groups.map(({ kind, list }) => {
-            const tone = patchChangeTone(kind)
-            const label = patchChangeLabel(kind, locale)
+            const tone = changeKindTone(kind)
+            const label = changeKindLabel(kind, locale)
             return (
               <section key={kind} className="wiki-hero-patch-lane" data-tone={tone} aria-label={label}>
                 <h3 className="wiki-hero-patch-kind">

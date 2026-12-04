@@ -1,12 +1,10 @@
+import { changeKindRank } from "@aov/ui/lib/change-kinds"
 import { queryOptions, useQueries, useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../context/wiki-context"
 import type { WikiSectionKey } from "./wiki-sections"
 import { wikiCatalogParameters, type WikiCatalogScope } from "./wiki-catalog"
 import { wikiGet } from "./wiki-api"
-import { KIND_ORDER } from "./change-kinds"
 import { patchDayLabel } from "./patch-day-label"
-
-const kindRank = (kind: string) => KIND_ORDER.indexOf(kind) + 1 || 99
 
 /** Every query key of the season in force; reads and invalidation both use these. */
 export const seasonKeys = {
@@ -109,7 +107,7 @@ export function useSeasonMarks() {
           for (const kind of rowKinds(row)) tally.set(kind, (tally.get(kind) ?? 0) + 1)
         return {
           total: page.totalElements ?? page.items?.length ?? 0,
-          kinds: [...tally].sort(([a], [b]) => kindRank(a) - kindRank(b)),
+          kinds: [...tally].sort(([a], [b]) => changeKindRank(a) - changeKindRank(b)),
         }
       },
       staleTime: 5 * 60_000,

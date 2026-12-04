@@ -1,5 +1,5 @@
+import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { changeKindIcon, changeKindIcons } from "@aov/ui/components/change-kind-icons"
-import { patchChangeLabel, patchChangeTone } from "../lib/change-kinds"
 import { changeShortWord } from "../lib/change-short-word"
 import { useWikiContext } from "../context/wiki-context"
 import "./change-tag.css"
@@ -10,7 +10,7 @@ import "./change-tag.css"
  */
 export function ChangeTag({ kind }: { kind?: string | null }) {
   if (!kind) return null
-  const tone = patchChangeTone(kind)
+  const tone = changeKindTone(kind)
   return (
     <span className="wiki-change-tag" data-tone={tone}>
       <ChangeKindMark kind={kind} size={16} />
@@ -23,7 +23,7 @@ export function ChangeTag({ kind }: { kind?: string | null }) {
 export function ChangeTally({ kinds }: { kinds: ReadonlyMap<string, number> }) {
   const { locale } = useWikiContext()
   if (!kinds.size) return null
-  const label = [...kinds].map(([kind, count]) => `${count} ${patchChangeLabel(kind, locale)}`).join(", ")
+  const label = [...kinds].map(([kind, count]) => `${count} ${changeKindLabel(kind, locale)}`).join(", ")
   return (
     <span className="wiki-change-tally" aria-label={label}>
       {[...kinds].map(([kind, count]) => (
@@ -44,7 +44,7 @@ export function ChangeTally({ kinds }: { kinds: ReadonlyMap<string, number> }) {
  */
 export function ChangeKindMark({ kind, size = 20 }: { kind?: string | null; size?: number }) {
   if (!kind) return null
-  const tone = patchChangeTone(kind)
+  const tone = changeKindTone(kind)
   const Icon = changeKindIcon(kind) ?? changeKindIcons.ADJUSTMENT
   return (
     <span
