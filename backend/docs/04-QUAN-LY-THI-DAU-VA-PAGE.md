@@ -1469,6 +1469,21 @@ ván) của AWC 2018 và Bootcamp, AWC 2019, AWC 2021, AIC 2017–2025, APL 2020
 Bootcamp AWC 2018 đấu song song, vòng loại Trung Quốc của AIC 2018 và AWC 2019, AIC Asia 2017, APL 2020 Fight For
 Glory).
 
+## Thư viện video kênh chính thức (04/12/2026, ADR-046)
+
+Wiki tự hiện video và Shorts của hai kênh YouTube chính thức "Garena Liên Quân Mobile" và "Liên Quân Mobile
+eSports-Garena". Chủ dự án chọn video mới lên Wiki ngay; Admin ẩn, đổi loại hoặc sửa tướng khi cần, không có hàng chờ duyệt.
+
+- `community-service` đọc nền mỗi 10 phút khi có `YOUTUBE_API_KEY`: video mới từ feed của kênh, video cũ từ danh sách
+  `UULF…` (video dài) và `UUSH…` (Shorts) từng trang tới hết, lượt xem của video 30 ngày gần nhất sau mỗi 12 giờ. Thư viện
+  để lại 2.000 lượt Data API mỗi ngày cho khung kênh trên Stream. `COMMUNITY_VIDEO_LIBRARY_ENABLED=false` tắt việc đọc nền.
+- Buổi phát trực tiếp dài hơn 30 phút lưu dạng `LIVE` và ẩn; biên tập viên hiện được một buổi, Wiki thấy nó như video dài.
+- Loại (Highlight, Hướng dẫn, Tướng mới, Trang phục, Cập nhật, Giải đấu, Cốt truyện, Sự kiện, Khác) và tướng đọc từ tiêu đề
+  theo từ khóa và tên tướng của Wiki. Thứ biên tập viên sửa được giữ khi đọc lại.
+- Kênh tắt "Tự hiện" thì video mới của nó thành nháp; kênh tắt "Đọc kênh" thì không đọc nữa, video đã có vẫn hiện.
+- Wiki: mục "Video" (Tin tức), trình xem Shorts dọc, mục "Kênh chính thức" trên trang tướng.
+- Admin: trang "Kênh chính thức" trong Quản lý game.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1589,6 +1604,15 @@ V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, e
 unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
 `entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
+V046 phục vụ "Thư viện video kênh chính thức" (ADR-046). `community.video_channel` (id, version, channel_id unique dạng
+`UC…`, page_id FK page null khi không có, title, handle, avatar_url, locale, enabled, auto_publish, display_order,
+videos_page_token/videos_done và shorts_page_token/shorts_done là chỗ dừng của danh sách cũ, facts_checked_at, checked_at,
+last_error, created_at, updated_at). `community.library_video` (id, version, channel_id FK, youtube_id unique, form
+VIDEO|SHORT|LIVE, title, published_at, duration_seconds, view_count, category, category_by_editor, hero_ids jsonb mảng,
+heroes_by_editor, status PUBLISHED|DRAFT|HIDDEN, gone_at khi YouTube không còn video, facts_checked_at, created_at,
+updated_at); index một phần theo dạng và theo loại cho video đang hiện, GIN trên hero_ids. Thêm sẵn hai kênh chính thức,
+bật và tự hiện, nối với page Stream của kênh khi có.
+
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
@@ -1707,6 +1731,17 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/format-templates | {name,note?,stages}; cần thêm tournament:write. Tên rỗng hay quá 200 ký tự, ghi chú quá 2000, không có giai đoạn hoặc giai đoạn sai luật trả 400; tên đã có trả 409 |
 | PUT /admin/format-templates/{id} | {version,name,note?,stages}; cần thêm tournament:write. Sai version trả 409, mẫu không có trả 404. Không đổi giải nào |
 | POST /admin/format-templates/{id}/remove | Cần thêm tournament:write. Bỏ mẫu, trả 204; giải đã chép giữ luật và tên mẫu |
+| GET /videos?form=&category=&heroId=&channel=&q=&page=&size= | Công khai. Video đang hiện của thư viện kênh chính thức (ADR-046), mới trước: {id (mã YouTube),form VIDEO\|SHORT,category,title,publishedAt,durationSeconds,viewCount,heroIds,channel{id,title,handle,avatarUrl,pageCode,url}}. size 1–48, mặc định 24 |
+| GET /videos/overview | Công khai. {channels,shortCount,shorts (12 mới nhất),categories:[{category,total,videos (8 mới nhất)}]}, giữ hai phút |
+| GET /videos/{youtubeId} | Công khai. Một video đang hiện; 404 `LIBRARY_VIDEO_NOT_FOUND` khi thư viện không hiện nó |
+| GET /admin/videos?status=&form=&category=&heroId=&untagged=&channel=&q=&page=&size= | Mọi video của thư viện cho biên tập viên: {id,version,youtubeId,form,category,categoryByEditor,heroIds,heroesByEditor,status,title,publishedAt,durationSeconds,viewCount,goneAt,channelId,channelTitle,createdAt}. Buổi phát (`LIVE`) chỉ khi `form=LIVE`; `untagged=true` giữ video chưa gắn tướng; `channel` là mã kênh YouTube |
+| PUT /admin/videos/{id} | {expectedVersion,category?,heroIds?,status?,automatic}; cần thêm tournament:write, đổi `status` cần thêm tournament:publish. Loại, tướng đặt ở đây được giữ khi đọc lại tiêu đề; `automatic: true` trả cả hai về cách đọc từ tiêu đề. Tối đa 10 tướng, tướng phải có trên Wiki. Version cũ 409 `LIBRARY_CONFLICT`, sai 422 `LIBRARY_INVALID_EDIT` |
+| POST /admin/videos/bulk | {ids,status?,category?}; cần tournament:publish. Cùng trạng thái hoặc loại cho 1–200 video: {changed} |
+| POST /admin/videos/retag | Cần tournament:publish. Đọc lại loại và tướng của mọi video biên tập viên chưa sửa: {read,changed} |
+| GET /admin/video-channels | Các kênh thư viện đọc: {id,version,channelId,title,handle,avatarUrl,pageId,locale,enabled,autoPublish,videosDone,shortsDone,checkedAt,lastError,counts{videos,shorts,lives,hidden,drafts}} |
+| POST /admin/video-channels | {url}; cần tournament:publish. Đọc thêm một kênh theo bất kỳ link kênh nào của YouTube (link theo handle tốn một lượt Data API); video về ở lần đọc tới |
+| PUT /admin/video-channels/{id} | {enabled,autoPublish}; cần tournament:publish |
+| POST /admin/video-channels/{id}/sync | Cần tournament:publish. Đọc kênh ngay như lần đọc nền: {channelId,added,pages,error}; 503 `LIBRARY_UNAVAILABLE` khi Data API tắt |
 
 Lỗi page: PAGE_NOT_FOUND 404, PAGE_ACTION_FORBIDDEN 403, PAGE_CONFLICT 409, PAGE_INVALID_CONTENT 422.
 Thi đấu dùng bộ TOURNAMENT_* hiện có. Không tin vai trò hoặc tên tác giả do client gửi trong body.

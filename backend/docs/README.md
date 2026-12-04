@@ -62,6 +62,7 @@ trong `target/openapi/`, không được xem là một đặc tả thủ công c
 | [043](adr/ADR-043-goi-y-build-theo-tran-da-ghi.md) | Gợi ý build khi ghi ván: phụ trợ, phù hiệu, ngọc cấp 3, trang bị cấp 3 theo ván đã ghi của tướng, rồi tướng giống (lớp, đặc điểm, đường của Wiki), rồi cùng lớp hoặc đường; `GET /admin/build-suggestions` |
 | [044](adr/ADR-044-lich-su-tuong.md) | Lịch sử đáng nhớ của tướng: mục Lịch sử trên Wiki gộp ra mắt và làm lại từ thay đổi theo patch với dấu ấn biên tập (`hero.hero_history_entry`: thay tướng cũ, đổi tên, ngoại hình mới, dấu ấn), có hiệu lực ngay; patch cũ vẫn hiện ảnh hiện tại (ADR-016) |
 | [045](adr/ADR-045-doc-anh-khi-ghi-van.md) | Đọc ảnh khi ghi ván: dịch vụ `image-reader` (Python, ONNX Runtime trên CPU) tìm tướng, trang bị, phù hiệu, phụ trợ ở bất kỳ chỗ và cỡ nào trong ảnh bằng so khớp với ảnh danh mục, tên bảng ngọc bằng Indra OCR; không AI bên ngoài; `POST /admin/image-readings` |
+| [046](adr/ADR-046-thu-vien-video-kenh-chinh-thuc.md) | Thư viện video của kênh chính thức: `community-service` đọc nền video và Shorts của hai kênh YouTube Liên Quân VN (feed, danh sách `UULF`/`UUSH`), đọc loại và tướng từ tiêu đề, buổi phát trực tiếp bị ẩn; video tự lên Wiki (mục Video, Shorts dọc, trang tướng), Admin ẩn, đổi loại, sửa tướng |
 
 ADR mới cần nêu bối cảnh, quyết định, đánh đổi và cách kiểm chứng. Không dùng ADR để tuyên bố
 đã hoàn thành một tính năng hoặc một lượt kiểm thử chưa thực hiện.
