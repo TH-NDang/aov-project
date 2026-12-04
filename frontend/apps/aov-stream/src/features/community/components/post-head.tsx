@@ -63,7 +63,7 @@ export function PostHead({
     <header className="ps-head">
       {byPage ? (
         <Link to={to!} className="ps-head-mark" aria-label={page.name}>
-          <PageMark kind={page.kind} name={page.name} url={page.avatarUrl} size={44} />
+          <PageMark kind={page.kind} code={page.code} name={page.name} url={page.avatarUrl} size={44} />
         </Link>
       ) : member ? (
         <Link to={member} className="ps-head-mark" aria-label={post.authorName}>

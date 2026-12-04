@@ -21,6 +21,8 @@ import {
   useDirectoryFilters,
 } from "./directory-shell"
 import { NativeSelect } from "@/components/native-select"
+import { CircuitMarkTile } from "@/components/circuit-mark-tile"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 
 const COMPETITION_PAGE_SORTS = { ACTIVE: "Gần đây trước", TOURNAMENTS: "Nhiều giải nhất", NAME: "Tên A–Z" }
 type CompetitionPageSort = keyof typeof COMPETITION_PAGE_SORTS
@@ -254,6 +256,7 @@ export function CircuitDirectory({ access }: { access: Access }) {
         <ul className="grid gap-3 p-3 @3xl:grid-cols-2 @3xl:p-4 @6xl:grid-cols-3">
           {rows.map(({ page, stats }) => {
             const name = page.content?.name ?? page.code
+            const mark = circuitMarkOf(page.code)
             return (
               <li
                 key={page.id}
@@ -261,13 +264,17 @@ export function CircuitDirectory({ access }: { access: Access }) {
               >
                 <div className="flex items-start gap-3">
                   <EntryPicture missing={!page.content?.avatarUrl} label="Thiếu logo">
-                    <Monogram
-                      url={page.content?.avatarUrl}
-                      label={`Logo ${name}`}
-                      text={initials(name).slice(0, 3)}
-                      size={64}
-                      className="shrink-0 rounded-lg"
-                    />
+                    {mark ? (
+                      <CircuitMarkTile mark={mark} label={`Logo ${name}`} className="size-16 rounded-lg border" />
+                    ) : (
+                      <Monogram
+                        url={page.content?.avatarUrl}
+                        label={`Logo ${name}`}
+                        text={initials(name).slice(0, 3)}
+                        size={64}
+                        className="shrink-0 rounded-lg"
+                      />
+                    )}
                   </EntryPicture>
                   <div className="min-w-0 flex-1 space-y-1">
                     <h2 className="type-section-title line-clamp-2">

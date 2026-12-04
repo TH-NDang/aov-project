@@ -9,10 +9,11 @@ import {
   safeEntityIconUrl,
   type EntityReference,
 } from "@aov/ui/lib/entity-rich-text"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { previewKind } from "@aov/ui/lib/running-text-names"
 import { codeName, TIER_NAMES } from "../lib/competition-model"
 import { referencePreviewQuery } from "../lib/reference-api"
-import { firstLine } from "../lib/reference-model"
+import { firstLine, pageCodeOfPath } from "../lib/reference-model"
 import { dayRange, personRoleEnglish, regionName } from "./community-ui"
 import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
@@ -35,6 +36,7 @@ function RecordCard({ entity, label, to, kind }: CardProps & { kind: ReferenceKi
   const { data, isPending } = useQuery(referencePreviewQuery(kind, entity.id))
   const name = data?.name ?? referenceTranslation(entity, languageTag)?.name ?? label
   const person = kind === "PLAYER" || kind === "PERSON"
+  const mark = kind === "CIRCUIT" ? circuitMarkOf(pageCodeOfPath(data?.path ?? to)) : undefined
   return (
     <CardFrame
       entity={entity}
@@ -45,7 +47,13 @@ function RecordCard({ entity, label, to, kind }: CardProps & { kind: ReferenceKi
         person ? (
           <PlayerMark name={name} size={48} round={kind === "PERSON"} />
         ) : (
-          <StreamImage src={data?.logoUrl} darkSrc={data?.logoDarkUrl} logo name={data?.shortName || name} />
+          <StreamImage
+            src={data?.logoUrl}
+            darkSrc={data?.logoDarkUrl}
+            logo
+            mark={mark}
+            name={data?.shortName || name}
+          />
         )
       }
     >

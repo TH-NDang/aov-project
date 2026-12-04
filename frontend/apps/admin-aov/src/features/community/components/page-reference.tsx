@@ -3,10 +3,10 @@ import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowUpRight, Link2 } from "lucide-react"
 import { profileKindLabels } from "@aov/community-contracts"
-import { Avatar, AvatarFallback } from "@aov/ui/components/avatar"
+import { Avatar } from "@aov/ui/components/avatar"
 import { Button } from "@aov/ui/components/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
-import { ThemedAvatarImage } from "@/components/themed-logo-img"
+import { PageAvatarContent } from "@/components/circuit-mark-tile"
 import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
 import { pageApi, pageKeys, publicSite } from "../api/page-api"
 import { ProfileTypeIcon } from "./profile-icons"
@@ -49,10 +49,10 @@ export function PageReference({ id, label = "Xem hồ sơ" }: { id: string; labe
           <>
             <div className="flex items-center gap-3">
               <Avatar className="size-12 rounded-lg border">
-                <ThemedAvatarImage url={profile.content.avatarUrl} />
-                <AvatarFallback className="rounded-lg">
-                  <ProfileTypeIcon kind={profile.kind} className="size-5" />
-                </AvatarFallback>
+                <PageAvatarContent
+                  page={profile}
+                  fallback={<ProfileTypeIcon kind={profile.kind} className="size-5" />}
+                />
               </Avatar>
               <div className="min-w-0">
                 <p className="type-section-title break-words">{profile.content.name}</p>

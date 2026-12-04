@@ -10,8 +10,10 @@ import type {
 } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { Checkbox } from "@aov/ui/components/checkbox"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { cn } from "@aov/ui/lib/utils"
 import { TableCell, TableRow } from "@aov/ui/components/table"
+import { CircuitMarkTile } from "@/components/circuit-mark-tile"
 import { TierBadge } from "@/features/esports/components/primitives"
 import { dateRange } from "@/features/esports/model/labels"
 import { ManagementTable } from "./management-list"
@@ -149,14 +151,17 @@ function RestOfLine({ menu }: { menu: boolean }) {
   )
 }
 
-/** The circuit the rows below belong to, with the logo of its newest season. */
+/** The circuit the rows below belong to, with its mark, or the logo of its newest season while none is drawn for it. */
 function GroupHeading({ group, lead, menu }: { group: FoldedGroup; lead: number; menu: boolean }) {
   const newest = group.circuit ? group.entries[0]?.content : undefined
+  const mark = circuitMarkOf(group.circuit?.code)
   return (
     <TableRow className="bg-muted/50 hover:bg-muted/50">
       <TableCell colSpan={lead}>
         <div className="flex min-w-0 items-center gap-3">
-          {newest ? (
+          {mark ? (
+            <CircuitMarkTile mark={mark} className="size-[42px] rounded-(--aov-radius-card) border" />
+          ) : newest ? (
             <RegistryLogo url={newest.logoUrl} darkUrl={newest.logoDarkUrl} name={group.circuit!.name} />
           ) : (
             <span className="grid size-[42px] shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">

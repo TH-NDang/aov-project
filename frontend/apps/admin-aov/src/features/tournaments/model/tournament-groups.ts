@@ -3,8 +3,8 @@ import { statusConflict } from "./tournament-status"
 
 type Entry = DocumentView<TournamentContent>
 
-/** The circuit a tournament's plan names: its page, or only the name while no page is linked. */
-export type CircuitRef = { id: string; name: string }
+/** The circuit a tournament's plan names: its page (and the page's code once read), or only the name while no page is linked. */
+export type CircuitRef = { id: string; name: string; code?: string }
 
 /** The seasons of one circuit in the order of the list. Without a circuit: the tournaments that stand alone. */
 export type TournamentGroup = { key: string; circuit: CircuitRef | null; entries: Entry[] }

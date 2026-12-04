@@ -243,7 +243,7 @@ function PageRow({ page, onOpen }: { page: CommunityProfile; onOpen: () => void 
   return (
     <li className="cp-follows-row">
       <Link to={`/pages/${page.code}`} className="cp-follows-who" onClick={onOpen}>
-        <PageMark kind={page.kind} name={name} url={page.content?.avatarUrl} size={32} />
+        <PageMark kind={page.kind} code={page.code} name={name} url={page.content?.avatarUrl} size={32} />
         <span className="cp-follows-name">{name}</span>
         {region && (
           <span className="cp-follows-flag" title={region} role="img" aria-label={region}>

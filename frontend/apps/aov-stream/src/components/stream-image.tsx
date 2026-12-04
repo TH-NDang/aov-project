@@ -1,4 +1,6 @@
 import { useState } from "react"
+import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
+import { StreamCircuitMark } from "./stream-circuit-mark"
 import { ThemedLogo } from "./themed-logo"
 
 /**
@@ -10,6 +12,7 @@ export function StreamImage({
   darkSrc,
   name,
   logo = false,
+  mark,
   className = "",
 }: {
   src?: string | null
@@ -17,6 +20,8 @@ export function StreamImage({
   name: string
   /** A logo is drawn whole and inset from the plate's edge; a photo fills the plate. */
   logo?: boolean
+  /** A circuit's mark, drawn on the plate in place of its logo. */
+  mark?: CircuitMarkId
   className?: string
 }) {
   const [failed, setFailed] = useState<string[]>([])
@@ -30,6 +35,12 @@ export function StreamImage({
   const fail = (url: string) => setFailed(add(url))
   // The version of a logo the other theme shows never loads.
   const ready = [logo ? dark : null, shown].some((url) => url && loaded.includes(url))
+  if (mark)
+    return (
+      <span className={`stream-image ${className}`} data-mark="">
+        <StreamCircuitMark mark={mark} title={name} />
+      </span>
+    )
   return (
     <span className={`stream-image ${className}`} data-logo={logo || undefined} data-ready={ready || undefined}>
       {shown && logo ? (
