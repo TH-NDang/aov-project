@@ -13,6 +13,7 @@ import {
   type CatalogChange,
   type CatalogBadgeKind,
 } from "./catalog-changes"
+import { CatalogPatchNotes } from "./catalog-patch-notes"
 import { errorMessage } from "@/lib/api/errors"
 import type { WarehouseKind } from "@aov/ui/lib/warehouse-content"
 import { pickTranslation } from "@aov/ui/lib/translation-fallback"
@@ -81,7 +82,7 @@ export function WarehousePatchChanges({
           cell: ({ row }) => (
             <Link
               className="group flex min-w-40 items-center gap-2"
-              to={`/${kind}?item=${row.original.ownerId}&patch=${variantId}${showAll ? "&show=all" : ""}`}
+              to={`/${kind}?item=${row.original.ownerId}&patch=${variantId}&show=all`}
             >
               <HeroAsset
                 id={row.original.iconAssetId}
@@ -128,7 +129,7 @@ export function WarehousePatchChanges({
           ),
         }),
       ]),
-    [kind, variantId, showAll],
+    [kind, variantId],
   )
   const table = useTable({ features, columns, data, getRowId: (row) => row.id })
   if (query.isPending || (showAll && snapshot.isPending))
@@ -150,9 +151,11 @@ export function WarehousePatchChanges({
         mỗi patch.
       </p>
     )
+  // The patch's own changes read like the Wiki; the whole catalog at that patch stays a table to scan.
+  if (!showAll) return <CatalogPatchNotes kind={kind} rows={data} variantId={variantId} locale={locale} />
   return (
     <div className="overflow-x-auto">
-      {showAll && <p className="px-3 py-2 text-xs text-muted-foreground">{data.length} mục tại mốc đã chọn</p>}
+      <p className="px-3 py-2 text-xs text-muted-foreground">{data.length} mục tại mốc đã chọn</p>
       <table className="w-full text-sm">
         <thead className="bg-muted/40">
           {table.getHeaderGroups().map((group) => (
