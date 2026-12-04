@@ -4,6 +4,7 @@ import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource;
+import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.HeroPortrait;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.HeroProfile;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.Patch;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.ReferenceScope;
@@ -75,10 +76,17 @@ public class WikiCatalog {
     ) {
     }
 
+    private record CachedPortraits(
+            List<HeroPortrait> portraits,
+            Instant expiresAt
+    ) {
+    }
+
     private final WikiCatalogSource source;
     private final Map<Key, Cached> cache = new ConcurrentHashMap<>();
     private final Map<String, CachedProfiles> profiles = new ConcurrentHashMap<>();
     private final Map<String, CachedSkins> skins = new ConcurrentHashMap<>();
+    private final Map<String, CachedPortraits> portraits = new ConcurrentHashMap<>();
 
     public WikiCatalog(WikiCatalogSource source) {
         this.source = source;
@@ -166,6 +174,30 @@ public class WikiCatalog {
             return read;
         } catch (WikiCatalogSource.Unavailable unavailable) {
             skins.put(region, new CachedSkins(List.of(), Instant.now().plusSeconds(CACHE_SECONDS)));
+            return List.of();
+        }
+    }
+
+    /**
+     * The portraits of a market's playable heroes, as the wiki publishes them today: the pictures broadcasts cut banned
+     * heroes from. They change with a hero's new art, not with a patch, so they are kept for an hour. A wiki that cannot
+     * be reached answers none, and is asked again after a minute.
+     */
+    public List<HeroPortrait> heroPortraits(String region) {
+        if (region == null || !region.matches("[A-Z]{2,16}")) {
+            throw TournamentErrors.invalid("Choose a valid region.");
+        }
+        var cached = portraits.get(region);
+        if (cached != null && cached.expiresAt().isAfter(Instant.now())) {
+            return cached.portraits();
+        }
+
+        try {
+            var read = source.heroPortraits(region, CatalogLocales.DEFAULT);
+            portraits.put(region, new CachedPortraits(read, Instant.now().plusSeconds(SKIN_SECONDS)));
+            return read;
+        } catch (WikiCatalogSource.Unavailable unavailable) {
+            portraits.put(region, new CachedPortraits(List.of(), Instant.now().plusSeconds(CACHE_SECONDS)));
             return List.of();
         }
     }

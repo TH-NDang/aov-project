@@ -29,6 +29,26 @@ def icon(seed: int, side: int = 64) -> np.ndarray:
     return cv2.cvtColor(picture, cv2.COLOR_BGR2BGRA)
 
 
+def portrait(seed: int, width: int = 160) -> np.ndarray:
+    """A BGRA portrait as tall as a hero's (278 by 436), the picture a hero card or a ban is cut from: small drawings
+    two by four, so that every cut of it has as much in it as a painted portrait has."""
+    cell = width // 2
+    rows = [np.hstack([icon(seed * 10 + row * 2 + column, side=cell) for column in range(2)]) for row in range(4)]
+    return np.vstack(rows)[: width * 157 // 100]
+
+
+def ban(portrait_bgra: np.ndarray, side: float, left: float, top: float, pixels: int) -> np.ndarray:
+    """A square cut from a portrait (side and left in shares of its width, top in shares of its height), turned grey,
+    darkened and crossed out as broadcasts show a banned hero, at `pixels` a side, BGRA."""
+    height, width = portrait_bgra.shape[:2]
+    s, x, y = round(side * width), round(left * width), round(top * height)
+    cut = cv2.resize(portrait_bgra[y:y + s, x:x + s, :3], (pixels, pixels), interpolation=cv2.INTER_AREA)
+    grey = (cv2.cvtColor(cut, cv2.COLOR_BGR2GRAY).astype(np.float32) * 0.8).astype(np.uint8)
+    cv2.line(grey, (2, 2), (pixels - 3, pixels - 3), 200, 1, cv2.LINE_AA)
+    cv2.line(grey, (pixels - 3, 2), (2, pixels - 3), 200, 1, cv2.LINE_AA)
+    return cv2.cvtColor(grey, cv2.COLOR_GRAY2BGRA)
+
+
 def recolour(bgra: np.ndarray) -> np.ndarray:
     """The same drawing in other colours: hue turned by a third."""
     hsv = cv2.cvtColor(np.ascontiguousarray(bgra[:, :, :3]), cv2.COLOR_BGR2HSV)

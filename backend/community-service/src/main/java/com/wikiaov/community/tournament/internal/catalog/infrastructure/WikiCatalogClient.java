@@ -28,7 +28,7 @@ import org.springframework.web.util.UriBuilder;
 public class WikiCatalogClient implements WikiCatalogSource {
     private static final int REFERENCE_PAGE_SIZE = 100;
     /** The heroes of the game fit in a few pages; a list longer than this is read no further. */
-    private static final int MAX_PROFILE_PAGES = 10;
+    private static final int MAX_HERO_PAGES = 10;
     /** The largest page the public skin list answers. */
     private static final int SKIN_PAGE_SIZE = 60;
     /** The skins of the game fit in a few dozen pages; a list longer than this is read no further. */
@@ -125,24 +125,27 @@ public class WikiCatalogClient implements WikiCatalogSource {
         }
 
         var profiles = new ArrayList<HeroProfile>();
-        for (int page = 0; page < MAX_PROFILE_PAGES; page++) {
-            int at = page;
-            var rows = map(read(builder -> builder.path("/api/wiki/v1/heroes").queryParam("region", region)
-                    .queryParam("locale", locale).queryParam("playable", true).queryParam("page", at)
-                    .queryParam("size", REFERENCE_PAGE_SIZE).build()).get("page"));
-            var items = maps(rows.get("items"));
-            for (var row : items) {
-                UUID id = uuid(row.get("id"));
-                if (id != null) {
-                    profiles.add(new HeroProfile(id, strings(row.get("roles")), strings(row.get("positions")),
-                            traits.getOrDefault(id, List.of())));
-                }
-            }
-            if (items.isEmpty() || profiles.size() >= number(rows.get("totalElements"))) {
-                break;
+        for (var row : playableHeroes(region, locale)) {
+            UUID id = uuid(row.get("id"));
+            if (id != null) {
+                profiles.add(new HeroProfile(id, strings(row.get("roles")), strings(row.get("positions")),
+                        traits.getOrDefault(id, List.of())));
             }
         }
         return List.copyOf(profiles);
+    }
+
+    @Override
+    public List<HeroPortrait> heroPortraits(String region, String locale) {
+        var portraits = new ArrayList<HeroPortrait>();
+        for (var row : playableHeroes(region, locale)) {
+            UUID id = uuid(row.get("id"));
+            String url = url(map(row.get("portrait")));
+            if (id != null && url != null) {
+                portraits.add(new HeroPortrait(id, url));
+            }
+        }
+        return List.copyOf(portraits);
     }
 
     @Override
@@ -165,6 +168,23 @@ public class WikiCatalogClient implements WikiCatalogSource {
             }
         }
         return List.copyOf(heads);
+    }
+
+    /** The rows of every page of a market's playable heroes as the public hero list answers them. */
+    private List<Map<String, Object>> playableHeroes(String region, String locale) {
+        var heroes = new ArrayList<Map<String, Object>>();
+        for (int page = 0; page < MAX_HERO_PAGES; page++) {
+            int at = page;
+            var rows = map(read(builder -> builder.path("/api/wiki/v1/heroes").queryParam("region", region)
+                    .queryParam("locale", locale).queryParam("playable", true).queryParam("page", at)
+                    .queryParam("size", REFERENCE_PAGE_SIZE).build()).get("page"));
+            var items = maps(rows.get("items"));
+            heroes.addAll(items);
+            if (items.isEmpty() || heroes.size() >= number(rows.get("totalElements"))) {
+                break;
+            }
+        }
+        return heroes;
     }
 
     private Map<String, Object> read(Function<UriBuilder, URI> uri) {

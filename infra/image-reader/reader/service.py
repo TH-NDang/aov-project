@@ -3,15 +3,17 @@
 A request is JSON:
 
     {"image": "<base64 of a PNG, JPEG or WebP>",
-     "things": [{"kind": "hero", "id": "...", "name": "...", "icons": ["main icon", "skin head", ...]}, ...],
+     "things": [{"kind": "hero", "id": "...", "name": "...", "icons": ["main icon", "skin head", ...],
+                 "portrait": "hero portrait"}, ...],
      "text": true}
 
 Kinds are hero, item, enchantment and spell, found by their icons; team, found by its logos (any of its icons) and by
 name; and arcana and player, found by name. Names are looked for in the text of the picture only when "text" is true;
 "names" gives a thing other names it goes by. The first icon of a thing is the one searched for everywhere; the others (a
-hero's skins) only confirm or contest what the search found. The answer lists what was found with its box in the
-picture's pixels. A hero drawn in grey, as a screen draws a ban, is told "grey"; a player is told the "lane" of the lane
-mark beside the name.
+hero's skins) only confirm or contest what the search found. A hero's portrait, when given, finds it where a screen
+shows it banned: grey, cut square from the portrait. The answer lists what was found with its box in the picture's
+pixels. A hero drawn in grey, as a screen draws a ban, is told "grey"; a player is told the "lane" of the lane mark
+beside the name.
 """
 
 from __future__ import annotations
@@ -27,7 +29,7 @@ from collections import Counter, OrderedDict
 import cv2
 import numpy as np
 
-from .icons import SHAPE_OF_KIND
+from .icons import GREY, SHAPE_OF_KIND, decode_portrait, portrait_cuts
 from .lanes import LaneFinder, pair
 from .logos import LogoFinder, decode_logo
 from .matcher import Matcher, Template, TemplateSet
@@ -140,12 +142,14 @@ class Reader:
         """The template set of these things, built once per distinct list; and how many icons could not be read."""
         if not things:
             return None, 0
-        key = hashlib.sha256(json.dumps([[t["kind"], t["id"], t["icons"]] for t in things]).encode()).hexdigest()
+        listed = [[t["kind"], t["id"], t["icons"], t["portrait"]] for t in things]
+        key = hashlib.sha256(json.dumps(listed).encode()).hexdigest()
         with self._sets_lock:
             if key in self._sets:
                 self._sets.move_to_end(key)
                 return self._sets[key]
         pictures = self.store.get_many([url for t in things for url in t["icons"]])
+        portraits = self.store.get_many([t["portrait"] for t in things if t["portrait"]], decode_portrait)
         templates = []
         missing = 0
         for t in things:
@@ -155,6 +159,13 @@ class Reader:
                     missing += 1
                     continue
                 templates.append(Template(t["kind"], t["id"], picture, coarse=n == 0))
+            if t["portrait"]:
+                portrait = portraits.get(t["portrait"])
+                if portrait is None:
+                    missing += 1
+                    continue
+                templates += [Template(t["kind"], t["id"], cut, coarse=coarse, shape=GREY, frame=frame)
+                              for cut, coarse, frame in portrait_cuts(portrait)]
         built = (TemplateSet(templates, self.threads), missing) if templates else (None, missing)
         # A set with icons that failed is not kept: the next reading tries them again.
         if built[0] is not None and missing == 0:
@@ -191,7 +202,7 @@ def _things(value) -> list[dict]:
         if not isinstance(entry, dict):
             raise BadRequest("every thing must be an object")
         kind, id_, name, icons = entry.get("kind"), entry.get("id"), entry.get("name"), entry.get("icons", [])
-        names = entry.get("names", [])
+        names, portrait = entry.get("names", []), entry.get("portrait")
         if kind not in KINDS:
             raise BadRequest(f"kind must be one of {', '.join(sorted(KINDS))}")
         if not isinstance(id_, str) or not 0 < len(id_) <= 64:
@@ -204,8 +215,10 @@ def _things(value) -> list[dict]:
         if (not isinstance(names, list) or len(names) > MAX_NAMES
                 or not all(isinstance(n, str) and len(n) <= 120 for n in names)):
             raise BadRequest(f"names must be a list of at most {MAX_NAMES} names of at most 120 characters")
+        if portrait is not None and (kind != "hero" or not isinstance(portrait, str) or not 0 < len(portrait) <= 1000):
+            raise BadRequest("portrait must be the address of a hero's portrait")
         things.append({"kind": kind, "id": id_, "name": name or "", "names": [n for n in names if n.strip()],
-                       "icons": list(dict.fromkeys(icons))})
+                       "icons": list(dict.fromkeys(icons)), "portrait": portrait or ""})
     return things
 
 

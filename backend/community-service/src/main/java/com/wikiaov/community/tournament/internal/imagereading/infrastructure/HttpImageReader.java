@@ -43,8 +43,7 @@ class HttpImageReader implements ImageReader {
         }
         var body = new LinkedHashMap<String, Object>();
         body.put("image", Base64.getEncoder().encodeToString(image));
-        body.put("things", things.stream().map(thing -> Map.of("kind", thing.kind(), "id", thing.id(), "name",
-                thing.name(), "names", thing.names(), "icons", thing.icons())).toList());
+        body.put("things", things.stream().map(HttpImageReader::thing).toList());
         body.put("text", text);
 
         Map<?, ?> answer;
@@ -63,6 +62,19 @@ class HttpImageReader implements ImageReader {
             throw new Unavailable("The image reader answered nothing.", null);
         }
         return reading(answer);
+    }
+
+    private static Map<String, Object> thing(Thing thing) {
+        var row = new LinkedHashMap<String, Object>();
+        row.put("kind", thing.kind());
+        row.put("id", thing.id());
+        row.put("name", thing.name());
+        row.put("names", thing.names());
+        row.put("icons", thing.icons());
+        if (thing.portrait() != null) {
+            row.put("portrait", thing.portrait());
+        }
+        return row;
     }
 
     static Reading reading(Map<?, ?> answer) {

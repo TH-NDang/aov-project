@@ -104,6 +104,19 @@ class WikiCatalogTest {
     }
 
     @Test
+    void thePortraitsOfThePlayableHeroesAreReadAndKept() {
+        var portraits = catalog.heroPortraits("VN");
+
+        assertThat(portraits).containsExactly(
+                new WikiCatalogSource.HeroPortrait(HERO, "https://img.example/hero-portrait.png"));
+        assertThat(requested).filteredOn(value -> value.contains("/heroes?")).isNotEmpty()
+                .allMatch(value -> value.contains("playable=true") && !value.contains("patchVariantId"));
+        int size = requested.size();
+        catalog.heroPortraits("VN");
+        assertThat(requested).hasSize(size);
+    }
+
+    @Test
     void undatedObservationDoesNotInventPatchAndKnownScopeCanOptIntoUndatedEntries() {
         var result = catalog.read("VN", "vi-VN", null, null, false);
         assertThat(result.resolvedContext().unknown()).isTrue();
@@ -249,7 +262,8 @@ class WikiCatalogTest {
         if (path.endsWith("heroes")) {
             return "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + HERO
                     + "\",\"code\":\"hero\",\"name\":\"Hero\",\"revisionId\":\"" + REVISION
-                    + "\",\"roles\":[\"MARKSMAN\"],\"positions\":[\"DRAGON\"]}],\"page\":0,\"size\":100,"
+                    + "\",\"roles\":[\"MARKSMAN\"],\"positions\":[\"DRAGON\"],\"portrait\":{\"currentVersion\":"
+                    + "{\"url\":\"https://img.example/hero-portrait.png\"}}}],\"page\":0,\"size\":100,"
                     + "\"totalElements\":1}}";
         }
         if (path.endsWith("hero-traits")) {

@@ -3,6 +3,7 @@ import unittest
 import numpy as np
 
 from reader import samples
+from reader.icons import GREY, portrait_cuts
 from reader.matcher import Matcher, Template, TemplateSet, greyed
 from tests.fixtures import drawn_screen, drawn_templates, overlap
 
@@ -80,6 +81,41 @@ class MatcherTest(unittest.TestCase):
     def test_refuses_an_empty_template_list(self):
         with self.assertRaises(ValueError):
             TemplateSet([])
+
+
+class GreyTest(unittest.TestCase):
+    """Heroes shown grey and crossed out, as a broadcast shows its bans, found by cuts of their portraits."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.colour = drawn_templates()
+        cls.portraits = {f"hero-p{n}": samples.portrait(800 + n) for n in range(8)}
+        cuts = [Template("hero", id_, cut, coarse=coarse, shape=GREY, frame=frame)
+                for id_, portrait in cls.portraits.items() for cut, coarse, frame in portrait_cuts(portrait)]
+        cls.matcher = Matcher(TemplateSet(cls.colour + cuts, threads=2))
+
+    def test_finds_a_banned_hero_by_a_cut_of_its_portrait(self):
+        # The second cut is none of the cuts looked for: the nearest ones must do.
+        bans = [("hero-p7", (0.62, 0.19, 0.10), (1000, 500, 84)), ("hero-p3", (0.64, 0.20, 0.10), (500, 300, 72))]
+        picture = samples.screen(1280, 720, 10)
+        for id_, cut, (x, y, side) in bans:
+            samples.paste(picture, samples.ban(self.portraits[id_], *cut, side), x, y, side, round_cut=False)
+        found = self.matcher.read(picture)
+        for id_, _, (x, y, side) in bans:
+            here = [(f.id, f.grey) for f in found if centre_inside(f.box, (x, y, side, side))]
+            self.assertEqual(here, [(id_, True)], f"{id_} at {(x, y)}")
+
+    def test_still_finds_colour_icons_beside_grey_templates(self):
+        picture, placed = drawn_screen(self.colour, 1)
+        found = self.matcher.read(picture)
+        for id_, box in placed:
+            self.assertTrue([f for f in found if f.id == id_ and not f.grey and overlap(f.box, box) >= 0.6],
+                            f"{id_} at {box}")
+
+
+def centre_inside(box, around) -> bool:
+    x, y = box[0] + box[2] / 2, box[1] + box[3] / 2
+    return around[0] <= x <= around[0] + around[2] and around[1] <= y <= around[1] + around[3]
 
 
 if __name__ == "__main__":
