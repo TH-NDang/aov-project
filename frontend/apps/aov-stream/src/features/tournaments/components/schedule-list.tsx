@@ -13,6 +13,7 @@ import {
   type ScheduleGroup,
   type ScheduleScope,
 } from "../../../lib/match-schedule"
+import { stageName } from "../../../lib/match-labels"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { useKeptRows } from "../../../lib/use-kept-rows"
 import { useNow } from "../../../lib/use-now"
@@ -102,31 +103,57 @@ export function ScheduleDays({
   ))
 }
 
-/** Matches that name neither a team nor a day, a line for each competition, under a heading of their own. */
-function Undecided({ matches }: { matches: { entry: CompetitionMatch; count: number }[] }) {
+type Undecided = { entry: CompetitionMatch; count: number }
+
+/**
+ * Matches that name neither a team nor a day, under a heading of their own: a line for each competition in a list of
+ * several, a line for each stage in the schedule of one.
+ */
+function Undecided({ matches, competition }: { matches: Undecided[]; competition: boolean }) {
   const { text } = useStreamLocale()
   if (!matches.length) return null
   return (
     <div className="tn-day">
       <h3 className="tn-day-title">{text("Chờ xếp đội và giờ đấu", "Waiting for teams and times")}</h3>
       <div className="tn-fixtures">
-        {matches.map(({ entry, count }) => (
-          <UndecidedRow key={entry.competition.id} entry={entry} count={count} />
-        ))}
+        {matches.map(({ entry, count }) =>
+          competition ? (
+            <UndecidedRow key={entry.competition.id} entry={entry} count={count} />
+          ) : (
+            <UndecidedStage key={entry.match.stageCode} entry={entry} count={count} />
+          ),
+        )}
       </div>
     </div>
   )
 }
 
+const counted = (count: number, text: (vi: string, en: string) => string) =>
+  text(`${count} trận`, `${count} ${count === 1 ? "match" : "matches"}`)
+
 /** The matches of a competition whose teams and days are still open, as one line that opens its schedule. */
-function UndecidedRow({ entry, count }: { entry: CompetitionMatch; count: number }) {
+function UndecidedRow({ entry, count }: Undecided) {
   const { text } = useStreamLocale()
   const { tournament } = entry.competition.content
   return (
     <Link className="tn-fixture-undecided" to={`/competitions/${entry.competition.id}?tab=matches`}>
       <CompetitionArt content={entry.competition.content} />
       <strong title={tournament.name}>{shortCompetitionName(entry.competition)}</strong>
-      <span>{text(`${count} trận`, `${count} ${count === 1 ? "match" : "matches"}`)}</span>
+      <span>{counted(count, text)}</span>
+      <StreamIcon name="chevronRight" size={16} />
+    </Link>
+  )
+}
+
+/** The open matches of one stage as one line, which opens the stage's bracket or rounds where they are drawn. */
+function UndecidedStage({ entry, count }: Undecided) {
+  const { text } = useStreamLocale()
+  const stage = entry.competition.content.plan.stages.find(({ code }) => code === entry.match.stageCode)
+  return (
+    <Link className="tn-fixture-undecided" to="?tab=standings">
+      <StreamIcon name="bracket" size={18} />
+      <strong>{stage ? stageName(stage.name) : text("Trận chưa xếp", "Matches to come")}</strong>
+      <span>{counted(count, text)}</span>
       <StreamIcon name="chevronRight" size={16} />
     </Link>
   )
@@ -154,8 +181,8 @@ export function ScheduleList({
   empty: ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
-  // In a list of several competitions, matches that name nobody and no day are one line for each competition.
-  const open = competition ? undecidedMatches(upcoming) : { undecided: [], rest: upcoming }
+  // Matches that name nobody and no day are one line for each competition, or for each stage of one competition.
+  const open = undecidedMatches(upcoming, competition ? "competition" : "stage")
   const ahead = scope === "results" ? [] : open.rest
   const undecided = scope === "results" ? [] : open.undecided
   const played = scope === "upcoming" ? [] : results
@@ -183,7 +210,9 @@ export function ScheduleList({
                 </h2>
               </div>
               <ScheduleDays entries={shown} part={part} competition={competition} />
-              {part === "upcoming" && shown.length === ahead.length && <Undecided matches={undecided} />}
+              {part === "upcoming" && shown.length === ahead.length && (
+                <Undecided matches={undecided} competition={competition} />
+              )}
             </section>
           ),
       )}

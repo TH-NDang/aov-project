@@ -1,20 +1,30 @@
 import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { CompetitionView } from "@aov/community-contracts"
+import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { codeName, STAGE_FORMAT_NAMES } from "../../../lib/competition-model"
 import { gameFeed } from "../../../lib/game-feed"
 import { stageName } from "../../../lib/match-labels"
 import { shownStages, teamOrder } from "../../../lib/standings-order"
 import { lineupsQuery } from "../../../lib/tournament-api"
+import { recordBoard } from "../../../lib/record-board"
 import { useHeldPlace } from "../../../lib/use-held-place"
+import { useNow } from "../../../lib/use-now"
 import { useAskedStage } from "./asked-stage"
 import { Bracket } from "./bracket"
 import { FinalRanking } from "./final-ranking"
+import { RecordBoard } from "./record-board"
 import { useStandingsAddress } from "./standings-address"
 import { StandingsStage } from "./standings-stage"
 import { Section } from "./section"
 import { TeamFollow } from "./team-follow"
+
+/** Where the teams of a stage played on records stand, over its rounds. */
+function StageRecords({ view, stage }: { view: CompetitionView; stage: CompetitionStage }) {
+  const now = useNow()
+  const board = recordBoard(view, stage, now)
+  return board && <RecordBoard view={view} board={board} />
+}
 
 /** Every stage with its table or its bracket. One team can be followed through them all, and the address says which. */
 export function CompetitionStandings({ view }: { view: CompetitionView }) {
@@ -71,6 +81,7 @@ export function CompetitionStandings({ view }: { view: CompetitionView }) {
             title={stageName(stage.name)}
             note={codeName(STAGE_FORMAT_NAMES, stage.format, text)}
           >
+            <StageRecords view={view} stage={stage} />
             <Bracket view={view} stage={stage} followed={followed} hinted={hinted} />
           </Section>
         ),

@@ -1,0 +1,60 @@
+/* How far the competition has come, as a small panel on the head's dark stage. */
+.tn-phase {
+  display: grid;
+  align-content: center;
+  gap: 9px;
+  width: min(100%, 400px);
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: var(--hub-radius-sm);
+  background: rgb(18 18 32 / 46%);
+  color: rgb(255 255 255 / 74%);
+  font-size: 13px;
+  line-height: 18px;
+  transition: background-color 120ms;
+}
+a.tn-phase:hover {
+  background: rgb(18 18 32 / 64%);
+}
+.tn-phase strong {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.tn-phase[data-before] {
+  width: auto;
+}
+.tn-phase-top,
+.tn-phase-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tn-phase-top > :last-child {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+/* A bar for every stage, as long as its matches are many: filled as far as they are decided. */
+.tn-phase-bars {
+  display: flex;
+  gap: 6px;
+}
+.tn-phase-bars > i {
+  height: 5px;
+  flex: 1 1 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--hub-accent), var(--hub-accent)) 0 0 / var(--tn-phase-fill, 0%) 100% no-repeat,
+    rgb(255 255 255 / 18%);
+}
+.tn-phase-bars > [data-state="DONE"] {
+  opacity: 0.6;
+}
+@media (max-width: 899.98px) {
+  .tn-phase {
+    width: 100%;
+    padding: 12px 14px;
+  }
+}

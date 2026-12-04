@@ -2,68 +2,22 @@ import type { ReactNode, RefObject } from "react"
 import { TierEmblem } from "@aov/ui/components/tier-emblem"
 import type { CompetitionView } from "@aov/community-contracts"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayRange } from "../../../components/community-ui"
-import { CompetitionClock, CompetitionLogo, StatusBadge } from "../../../components/competition-card"
-import { EntityPageLink } from "../../../components/go-link"
+import { CompetitionLogo, StatusBadge } from "../../../components/competition-card"
 import { RegionMark } from "../../../components/region-mark"
 import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
-import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionChampion, type Champion } from "../../../lib/champion-model"
 import { competitionRegionName } from "../../../lib/competition-filters"
 import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
-import { competitionProgress } from "../../../lib/stage-phases"
-import { useNow } from "../../../lib/use-now"
-import { StageRail, type StageDoor } from "./stage-rail"
+import { shortCompetitionName } from "../../../lib/season-name"
+import { PhaseMeter, type StageDoor } from "./phase-meter"
 import "./competition-head.css"
 
-/** The champion at the far end of the head, under the light of its own logo. */
-function ChampionMark({ won }: { won: Champion }) {
-  const { text } = useStreamLocale()
-  const { winner, runnerUp, score } = won
-  return (
-    <div className="tn-head-champion">
-      <StreamImage src={winner.logoUrl} darkSrc={winner.logoDarkUrl} logo name={winner.name} />
-      <div>
-        <span>
-          <StreamIcon name="trophy" size={15} />
-          {text("Nhà vô địch", "Champion")}
-        </span>
-        <strong>{winner.id ? <EntityPageLink kind="TEAM" id={winner.id} name={winner.name} /> : winner.name}</strong>
-        {runnerUp && (
-          <small>
-            {score
-              ? text(`Thắng ${score} trước ${runnerUp.name}`, `Beat ${runnerUp.name} ${score}`)
-              : text(`Á quân: ${runnerUp.name}`, `Runner-up: ${runnerUp.name}`)}
-          </small>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** How far a competition that has no champion yet has come. */
-function ClockMark({ view }: { view: CompetitionView }) {
-  const { text } = useStreamLocale()
-  const now = useNow()
-  const ongoing = competitionStatus(view.content, now) === "ONGOING"
-  const { played, total } = competitionProgress(view)
-  return (
-    <div className="tn-head-clock">
-      <strong>
-        <CompetitionClock entry={view} />
-      </strong>
-      {ongoing && total > 0 && (
-        <progress value={played} max={total} aria-label={text("Tiến độ giải", "Tournament progress")} />
-      )}
-    </div>
-  )
-}
-
 /**
- * The head of a competition: where it stands, its logo, what it is and when, its champion or its clock, and its stages
- * in order.
+ * The head of a competition: where it stands, its logo, what it is and when, and how far it has come. The champion
+ * and the stages in full are the page's own: the overview leads with the one, the standings tab holds the other.
  */
 export function CompetitionHead({
   view,
@@ -76,22 +30,22 @@ export function CompetitionHead({
   trail: ReactNode
   head: RefObject<HTMLDivElement | null>
   stages: StageDoor
-  /** The competition's buttons, such as Follow, under its facts. */
+  /** The competition's buttons, such as Follow. */
   actions?: ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
   const { tournament, plan } = view.content
-  const won = competitionChampion(view)
   const status = competitionStatus(view.content)
   const tier = codeName(TIER_NAMES, tournament.tier, text)
+  // A phone has room for the short name, such as "AIC 2026", with the whole one under it, and Follow beside it.
+  const short = shortCompetitionName(view)
+  const brief = compact && short !== tournament.name
   return (
     <div ref={head} data-place-head="">
       <Stage
         tint={tournament.name}
-        lights={[
-          { src: tournament.logoUrl, darkSrc: tournament.logoDarkUrl, at: "left" },
-          ...(won ? [{ src: won.winner.logoUrl, darkSrc: won.winner.logoDarkUrl, at: "right" as const }] : []),
-        ]}
+        lights={[{ src: tournament.logoUrl, darkSrc: tournament.logoDarkUrl, at: "left" }]}
         bleeds
         className="tn-head"
       >
@@ -107,21 +61,11 @@ export function CompetitionHead({
             />
           </span>
           <div className="tn-head-title">
-            <p className="tn-head-place">
-              {tournament.region && (
-                <span className="tn-head-tier">
-                  <RegionMark code={tournament.region} />
-                  {competitionRegionName(tournament.region, languageTag)}
-                </span>
-              )}
-              {tier && (
-                <span className="tn-head-tier">
-                  <TierEmblem tier={tournament.tier} size={20} label={tier} />
-                  <span aria-hidden="true">{tier}</span>
-                </span>
-              )}
-            </p>
-            <h1>{tournament.name}</h1>
+            <div className="tn-head-name">
+              <h1>{brief ? short : tournament.name}</h1>
+              {compact && actions}
+            </div>
+            {brief && <p className="tn-head-whole">{tournament.name}</p>}
             <div className="tn-head-facts">
               <StatusBadge status={status} tone="banner" />
               <span>
@@ -137,6 +81,18 @@ export function CompetitionHead({
                   )}
                 </span>
               )}
+              {tournament.region && (
+                <span>
+                  <RegionMark code={tournament.region} />
+                  {competitionRegionName(tournament.region, languageTag)}
+                </span>
+              )}
+              {tier && (
+                <span>
+                  <TierEmblem tier={tournament.tier} size={20} label={tier} />
+                  <span aria-hidden="true">{tier}</span>
+                </span>
+              )}
               {plan.prizePool && (
                 <span>
                   <StreamIcon name="trophy" size={15} />
@@ -149,11 +105,12 @@ export function CompetitionHead({
                 </span>
               )}
             </div>
-            {actions && <div className="tn-head-actions">{actions}</div>}
           </div>
-          {won ? <ChampionMark won={won} /> : status !== "FINISHED" && <ClockMark view={view} />}
+          <div className="tn-head-end">
+            <PhaseMeter view={view} door={stages} />
+            {actions && !compact && <div className="tn-head-actions">{actions}</div>}
+          </div>
         </header>
-        <StageRail view={view} door={stages} />
       </Stage>
     </div>
   )

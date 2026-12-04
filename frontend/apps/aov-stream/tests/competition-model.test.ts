@@ -45,6 +45,14 @@ test("an edited status wins over the dates", () => {
 
   assert.equal(competitionStatus(edited, AFTER_HANOI_MIDNIGHT), "FINISHED")
 })
+
+test("a status edited as upcoming gives way to the dates once the first day has come", () => {
+  const stale = dated("2026-11-17", "2026-11-20", "Asia/Ho_Chi_Minh", "UPCOMING")
+  const early = dated("2026-11-18", "2026-11-20", "Asia/Ho_Chi_Minh", "ANNOUNCED")
+
+  assert.equal(competitionStatus(stale, AFTER_HANOI_MIDNIGHT), "ONGOING")
+  assert.equal(competitionStatus(early, AFTER_HANOI_MIDNIGHT), "ANNOUNCED")
+})
 import { competitionMatches } from "../src/lib/match-model.ts"
 
 const HOUR = 60 * 60 * 1000

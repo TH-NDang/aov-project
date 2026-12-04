@@ -25,6 +25,7 @@ import { FateBar } from "./fate-bar"
 import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
 import "./hero-table.css"
+import { Abbr } from "../../../components/abbr"
 
 /** Heroes listed before the reader scrolls for more. */
 const HEROES = 30
@@ -124,7 +125,7 @@ function Head({
     return (
       <th scope="col" data-column={column}>
         {column === "record" ? (
-          <abbr title={text("Số ván thắng – số ván thua", "Games won – games lost")}>{text("T–B", "W–L")}</abbr>
+          <Abbr short={text("T–B", "W–L")} long={text("Số ván thắng – số ván thua", "Games won – games lost")} />
         ) : column === "blue" ? (
           text("Bên xanh", "Blue side")
         ) : (

@@ -1,82 +1,136 @@
 import type { CompetitionStatistics, CompetitionView } from "@aov/community-contracts"
-import { MatchCard } from "../../../components/match-card"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MatchSpotlight } from "../../../components/match-spotlight"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionStatus, matchStrip, matchUnderway, playedOrder } from "../../../lib/competition-model"
+import { competitionStatus, isElimination, matchStrip } from "../../../lib/competition-model"
 import type { CompetitionTab } from "../../../lib/competition-tabs"
 import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchSides } from "../../../lib/match-schedule"
+import { recordBoard, type RecordBoard as Board } from "../../../lib/record-board"
+import { stagePhases, type StagePhase } from "../../../lib/stage-phases"
 import { useNow } from "../../../lib/use-now"
 import { Bracket } from "./bracket"
-import { CompetitionAbout } from "./competition-about"
 import { CompetitionAwards } from "./competition-awards"
-import { CompetitionFacts } from "./competition-facts"
-import { FinalRanking } from "./final-ranking"
+import { Podium } from "./podium"
+import { RecordBoard } from "./record-board"
 import { Section } from "./section"
+import { StageJourney } from "./stage-journey"
 import { StandingsTable } from "./standings-table"
 import { TeamWall } from "./team-wall"
+import { NextUp, TodayMatches } from "./today-matches"
 import { TopHeroes } from "./top-heroes"
 import "./competition-overview.css"
 
-/** The main stage of each kind: the table with the most matches and the last elimination stage played. */
-function mainStages(view: CompetitionView) {
-  const { plan, standings } = view.content
-  const count = (code: string) => plan.matches.filter((match) => match.stageCode === code).length
-  const table = [...standings].sort((a, b) => count(b.stageCode) - count(a.stageCode))[0]
-  const knockout = playedOrder(plan.stages, plan.matches)
-    .filter((stage) => stage.format !== "ROUND_ROBIN" && count(stage.code) > 0)
-    .at(-1)
-  return { table, knockout }
+type Open = (tab: CompetitionTab) => void
+
+/** The match a reader came for: the one on now, or the next one whose teams are known. */
+function Spotlight({ matches }: { matches: CompetitionMatch[] }) {
+  const { languageTag } = useStreamLocale()
+  const now = useNow()
+  const ahead = matchStrip(matches, now, 4, 0).find(
+    (entry) => entry.result?.scoreA == null && matchSides(entry, languageTag).every((side) => side.known),
+  )
+  return ahead ? <MatchSpotlight entry={ahead} /> : null
 }
 
-/** The matches a reader wants first: the one on now or next on a stage, the others of that moment as cards. */
-function AroundNow({ matches, open }: { matches: CompetitionMatch[]; open: () => void }) {
-  const { text, languageTag } = useStreamLocale()
-  const now = useNow()
-  const strip = matchStrip(matches, now, 7, 4)
-  // A pairing still open says little here; it has its place in the schedule and the bracket.
-  const ahead = strip.filter(
-    (entry) => entry.result?.scoreA == null && matchSides(entry, languageTag).some((side) => side.known),
-  )
-  const live = ahead.some((entry) => matchUnderway(entry, now))
-  const results = strip.filter((entry) => entry.result?.scoreA != null)
-  const more = { label: text("Lịch & kết quả", "Schedule & results"), open }
+/**
+ * Where the stage on now stands, in the form that says it best: the lanes of the records of a stage played on them,
+ * the top of its table, or its bracket once its teams are known. A stage nobody has played in yet shows nothing.
+ */
+function StageNow({
+  view,
+  phase,
+  board,
+  open,
+}: {
+  view: CompetitionView
+  phase: StagePhase
+  board: Board | null
+  open: Open
+}) {
+  const { text } = useStreamLocale()
+  const { stage, played } = phase
+  const more = { label: text("Bảng đấu", "Standings"), open: () => open("standings") }
+  if (board)
+    return (
+      <Section
+        title={stageName(stage.name)}
+        note={
+          board.done
+            ? text(`sau lượt ${board.done}`, `after round ${board.done}`)
+            : text("lượt 1 đang đấu", "round 1 under way")
+        }
+        more={more}
+      >
+        <RecordBoard view={view} board={board} />
+      </Section>
+    )
+  if (!played) return null
+  const table = view.content.standings.find(({ stageCode }) => stageCode === stage.code)
+  if (table)
+    return (
+      <Section title={stageName(stage.name)} more={more}>
+        <StandingsTable view={view} table={table} limit={8} />
+      </Section>
+    )
+  if (!isElimination(stage)) return null
   return (
+    <Section title={stageName(stage.name)} more={more}>
+      <Bracket view={view} stage={stage} />
+    </Section>
+  )
+}
+
+/** A competition on now or still to come: the match to watch, the day's matches, and where the stage on now stands. */
+function OnNow({ view, matches, open }: { view: CompetitionView; matches: CompetitionMatch[]; open: Open }) {
+  const now = useNow()
+  const phases = stagePhases(view, now)
+  const phase = phases.find(({ state }) => state === "NOW") ?? phases.find(({ state }) => state === "NEXT")
+  const board = phase ? recordBoard(view, phase.stage, now) : null
+  const compact = usePageLayout() === "compact"
+  const begun = matches.some((entry) => entry.result?.scoreA != null)
+  const spotlight = <Spotlight matches={matches} />
+  const stage = phase && <StageNow view={view} phase={phase} board={board} open={open} />
+  // Before anybody has played, the teams say more than a table of zeros.
+  const wall = !begun && <TeamWall view={view} open={() => open("teams")} />
+  const day = (
     <>
-      {ahead.length > 0 && (
-        <Section
-          title={live ? text("Đang và sắp diễn ra", "Now and next") : text("Sắp diễn ra", "Coming up")}
-          more={more}
-        >
-          <div className="tn-now">
-            <MatchSpotlight entry={ahead[0]!} />
-            {ahead.length > 1 && (
-              <div className="tn-now-cards">
-                {ahead.slice(1, 5).map((entry) => (
-                  <MatchCard key={entry.match.key} entry={entry} />
-                ))}
-              </div>
-            )}
-          </div>
-        </Section>
-      )}
-      {results.length > 0 && (
-        <Section title={text("Kết quả mới nhất", "Latest results")} more={ahead.length ? undefined : more}>
-          <div className="tn-results">
-            {results.map((entry) => (
-              <MatchCard key={entry.match.key} entry={entry} />
-            ))}
-          </div>
-        </Section>
-      )}
+      <TodayMatches matches={matches} open={() => open("matches")} />
+      <NextUp matches={matches} board={board} stage={phase?.stage.code} />
     </>
+  )
+  const awards = <CompetitionAwards view={view} preview={3} />
+  // A phone reads down one column: the match to watch, the day's matches, then where the stage stands.
+  if (compact)
+    return (
+      <div className="tn-ongoing" data-column="">
+        {spotlight}
+        {day}
+        {stage}
+        {wall}
+        {awards}
+      </div>
+    )
+  return (
+    <div className="tn-ongoing">
+      <div className="tn-ongoing-main">
+        {spotlight}
+        {stage}
+        {wall}
+      </div>
+      <aside className="tn-ongoing-side">
+        {day}
+        {awards}
+      </aside>
+    </div>
   )
 }
 
 /**
- * What a reader wants first: the matches around now, how the bracket stands, then the table with the final ranking,
- * the awards and the facts beside it. The other tabs hold each of these in full.
+ * What a reader wants first, and only that: on a competition being played, the match to watch, the day's matches and
+ * where the stage stands; on a finished one, its podium, how it got there and what it was played with. The other tabs
+ * hold each of these in full; the facts of the competition have a tab of their own.
  */
 export function CompetitionOverview({
   view,
@@ -87,24 +141,14 @@ export function CompetitionOverview({
   view: CompetitionView
   matches: CompetitionMatch[]
   statistics: CompetitionStatistics | null
-  openTab: (tab: CompetitionTab) => void
+  openTab: Open
 }) {
   const { text } = useStreamLocale()
-  const { plan, standings } = view.content
-  const { table, knockout } = mainStages(view)
-  const stage = plan.stages.find((item) => item.code === table?.stageCode)
-  const started = matches.some((entry) => entry.result?.scoreA != null)
+  const { plan } = view.content
   const finished = competitionStatus(view.content) === "FINISHED"
-  // Before anybody has played, a table of zeros says nothing the list of teams does not say better.
-  const showTable = table && (started || finished)
-  const bracket = knockout && (
-    <Section title={text("Nhánh đấu", "Bracket")} note={stageName(knockout.name)}>
-      <Bracket view={view} stage={knockout} />
-    </Section>
-  )
-  return (
-    <div className="tn-summary">
-      {!matches.length && (
+  if (!matches.length)
+    return (
+      <div className="tn-summary">
         <div className="hub-state">
           <h2>{text("Lịch thi đấu chưa được công bố", "The schedule has not been announced")}</h2>
           <p>
@@ -113,40 +157,22 @@ export function CompetitionOverview({
               "Matches and standings will appear here once the organizer announces them.",
             )}
           </p>
-          {plan.entrants.length > 0 && (
-            <button type="button" className="cp-button" onClick={() => openTab("teams")}>
-              {text(`Xem ${plan.entrants.length} đội tham dự`, `See the ${plan.entrants.length} teams taking part`)}
-            </button>
-          )}
         </div>
-      )}
-      <AroundNow matches={matches} open={() => openTab("matches")} />
-      {bracket}
-      {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
-      <div className="tn-overview">
-        <div className="tn-overview-main">
-          {showTable && (
-            <Section
-              title={text("Bảng xếp hạng", "Standings")}
-              note={stage && stageName(stage.name)}
-              more={
-                table.rows.length > 10 || standings.length > 1
-                  ? { label: text("Xem đầy đủ", "See all"), open: () => openTab("standings") }
-                  : undefined
-              }
-            >
-              <StandingsTable view={view} table={table} limit={10} />
-            </Section>
-          )}
-          {showTable ? <CompetitionFacts view={view} wide /> : <TeamWall view={view} open={() => openTab("teams")} />}
-        </div>
-        <aside className="tn-overview-side">
-          <CompetitionAbout view={view} />
-          {!showTable && <CompetitionFacts view={view} />}
-          <FinalRanking view={view} side />
-          <CompetitionAwards view={view} preview={3} />
-        </aside>
+        {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
       </div>
+    )
+  return (
+    <div className="tn-summary">
+      {finished ? (
+        <>
+          <Podium view={view} matches={matches} />
+          <StageJourney view={view} />
+        </>
+      ) : (
+        <OnNow view={view} matches={matches} open={openTab} />
+      )}
+      {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
+      {finished && <CompetitionAwards view={view} preview={3} wide />}
     </div>
   )
 }

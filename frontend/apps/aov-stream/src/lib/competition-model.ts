@@ -105,21 +105,34 @@ export function codeName(names: CodeNames, code: string | null | undefined, text
 
 export type CompetitionStatus = "ONGOING" | "UPCOMING" | "ANNOUNCED" | "FINISHED"
 
-/**
- * Uses the edited status when there is one; otherwise reads it from the published dates against today on the calendar
- * where the competition is played (`plan.timezone`), so the status turns at local midnight there, not at UTC midnight.
- */
-export function competitionStatus(
+/** The status the published dates give against today on the calendar where the competition is played. */
+function datedStatus(
   { tournament, plan }: Pick<CompetitionView["content"], "tournament" | "plan">,
-  now = Date.now(),
+  now: number,
 ): CompetitionStatus | null {
-  if (tournament.status && tournament.status !== "UNKNOWN") return tournament.status as CompetitionStatus
   const today = dayKeyInZone(now, isValidTimeZone(plan?.timezone) ? plan.timezone : currentTimeZone())
   const { startsOn, endsOn } = tournament
   if (endsOn && endsOn.slice(0, 10) < today) return "FINISHED"
   if (startsOn && startsOn.slice(0, 10) > today) return "UPCOMING"
   if (startsOn && (!endsOn || endsOn.slice(0, 10) >= today)) return "ONGOING"
   return null
+}
+
+/**
+ * Uses the edited status when there is one; otherwise reads it from the published dates against today on the calendar
+ * where the competition is played (`plan.timezone`), so the status turns at local midnight there, not at UTC midnight.
+ * A status edited before the event ("upcoming", "announced") goes stale on its first day, so from then on the dates
+ * decide: nobody has to remember to change it while the matches are already being played.
+ */
+export function competitionStatus(
+  content: Pick<CompetitionView["content"], "tournament" | "plan">,
+  now = Date.now(),
+): CompetitionStatus | null {
+  const edited = content.tournament.status
+  const dated = datedStatus(content, now)
+  if (!edited || edited === "UNKNOWN") return dated
+  const before = edited === "UPCOMING" || edited === "ANNOUNCED"
+  return before && (dated === "ONGOING" || dated === "FINISHED") ? dated : (edited as CompetitionStatus)
 }
 
 /** The champion of a finished competition, from its final table or the result an editor typed by hand. */

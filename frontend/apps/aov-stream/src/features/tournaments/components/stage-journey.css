@@ -1,0 +1,81 @@
+/* The stages side by side, joined by a dashed line: each a card with its days and what came of it. */
+.tn-stageway {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-stageway > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-stageway > li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -41px;
+  width: 40px;
+  border-top: 2px dashed var(--hub-border-strong);
+}
+.tn-stageway header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.tn-stageway h3 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.tn-stageway header > span {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-stageway p {
+  --stream-image-size: 28px;
+  --stream-image-radius: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-stageway p strong {
+  color: var(--hub-text);
+  font-weight: 700;
+}
+/* On a phone the stages run down the page, the line between them too. */
+@media (max-width: 899.98px) {
+  .tn-stageway {
+    grid-auto-flow: row;
+    gap: 16px;
+  }
+  .tn-stageway > li {
+    padding: 12px 14px;
+  }
+  .tn-stageway > li + li::before {
+    top: -17px;
+    left: 24px;
+    width: 0;
+    height: 16px;
+    border-top: 0;
+    border-left: 2px dashed var(--hub-border-strong);
+  }
+}

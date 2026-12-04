@@ -72,8 +72,8 @@ export function StandingsTab({ view }: { view: CompetitionView }) {
     <OnDemandTab
       part={standings}
       view={view}
-      waiting={text("Đang tải BXH & nhánh đấu…", "Loading standings & bracket…")}
-      failed={text("Chưa tải được BXH & nhánh đấu", "The standings and the bracket could not be loaded")}
+      waiting={text("Đang tải bảng đấu…", "Loading the standings…")}
+      failed={text("Chưa tải được bảng đấu", "The standings could not be loaded")}
     />
   )
 }

@@ -1,59 +1,49 @@
-/* The head of a competition on its stage. */
+/* The head of a competition on its stage: low, so the page starts with what is on now. */
 .tn-head {
   --stage-light-left: calc(var(--stage-side) + 64px);
-  --stage-light-right: calc(100% - var(--stage-side) - 280px);
   --stage-light-scale: 5.6;
 }
 .tn-head-trail {
   padding: 14px var(--stage-side) 0;
 }
-.tn-head-main > :first-child {
-  display: grid;
-  flex: none;
-}
 .tn-head-main {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 28px;
-  padding: 14px var(--stage-side) 34px;
+  gap: 24px;
+  padding: 12px var(--stage-side) 26px;
+}
+.tn-head-main > :first-child {
+  display: grid;
+  flex: none;
 }
 .tn-head-title {
   min-width: 0;
   flex: 1;
 }
-/* Follow, under the facts of the competition. */
-.tn-head-actions {
+.tn-head-name {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
-.tn-head-place {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
-  margin: 0;
-  color: rgb(255 255 255 / 82%);
-  font-size: 14px;
-  line-height: 20px;
-}
-.tn-head-tier {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.tn-head-title > h1 {
-  margin: 6px 0 14px;
+.tn-head-name > h1 {
+  min-width: 0;
+  margin: 0 0 12px;
   color: #fff;
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 700;
-  line-height: 42px;
+  line-height: 40px;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-/* Whole white: on a phone the champion's light shines behind these small words too. */
+.tn-head-whole {
+  margin: -8px 0 10px;
+  color: rgb(255 255 255 / 82%);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Whole white: the logo's light shines behind these small words. */
 .tn-head-facts {
   display: flex;
   flex-wrap: wrap;
@@ -69,85 +59,20 @@
   align-items: center;
   gap: 7px;
 }
-.tn-head-champion {
-  --stream-image-size: 104px;
-  --stream-image-plate: transparent;
-  --stream-image-ink: rgb(255 255 255 / 82%);
-  --stream-image-initials: 30px;
+/* How far it has come, then Follow. */
+.tn-head-end {
   display: flex;
-  max-width: 400px;
   flex: none;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
-.tn-head-champion > div {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
+.tn-head-end:empty {
+  display: none;
 }
-/* Under the light of a pale logo the tan of art is too faint for words: they keep the stage's text, the cup the tan. */
-.tn-head-champion span:has(> svg) {
-  display: inline-flex;
+.tn-head-actions {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--hub-text);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-}
-.tn-head-champion span > svg {
-  color: var(--hub-art-accent);
-}
-.tn-head-champion strong {
-  color: #fff;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 30px;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.tn-head-champion a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-.tn-head-champion small {
-  color: rgb(255 255 255 / 92%);
-  font-size: 13px;
-  line-height: 18px;
-}
-.tn-head-clock {
-  display: grid;
-  min-width: 200px;
-  flex: none;
-  gap: 10px;
-  color: #fff;
-}
-.tn-head-clock > strong {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 30px;
-  letter-spacing: -0.015em;
-}
-.tn-head-clock > progress {
-  width: 100%;
-  height: 4px;
-  border: 0;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 20%);
-  appearance: none;
-}
-.tn-head-clock > progress::-webkit-progress-bar {
-  border-radius: 2px;
-  background: rgb(255 255 255 / 20%);
-}
-.tn-head-clock > progress::-webkit-progress-value {
-  border-radius: 2px;
-  background: var(--hub-accent);
-}
-.tn-head-clock > progress::-moz-progress-bar {
-  border-radius: 2px;
-  background: var(--hub-accent);
+  gap: 8px;
 }
 @media (max-width: 1079.98px) {
   .tn-head-main {
@@ -156,12 +81,11 @@
   .tn-head-title {
     flex: 1 1 60%;
   }
-  .tn-head-champion {
-    --stream-image-size: 72px;
-    max-width: none;
+  .tn-head-end {
     flex: 1 1 100%;
   }
 }
+/* On a phone the logo and the names share a row; how far it has come takes the whole width under them. */
 @media (max-width: 899.98px) {
   .tn-head-trail {
     padding-top: 4px;
@@ -169,42 +93,27 @@
   .tn-head-main {
     align-items: flex-start;
     gap: 14px;
-    padding: 8px var(--stage-side) 18px;
+    padding: 8px var(--stage-side) 16px;
   }
   .tn-head-title {
     flex: 1 1 200px;
   }
-  .tn-head-place {
-    gap: 0 12px;
-    font-size: 13px;
-    line-height: 18px;
+  .tn-head-name > h1 {
+    margin: 2px 0 8px;
+    font-size: 24px;
+    line-height: 30px;
   }
-  .tn-head-title > h1 {
-    margin: 4px 0 0;
-    font-size: 22px;
-    line-height: 28px;
+  .tn-head-whole {
+    margin: -6px 0 8px;
   }
   .tn-head-facts {
     gap: 6px 14px;
-    margin-top: 10px;
     font-size: 13px;
     line-height: 18px;
   }
-  .tn-head-champion {
-    --stream-image-size: 64px;
-    padding-top: 14px;
-    border-top: 1px solid rgb(255 255 255 / 14%);
-    gap: 14px;
-  }
-  .tn-head-champion strong {
-    font-size: 20px;
-    line-height: 26px;
-  }
-  .tn-head-clock {
-    flex: 1 1 100%;
-  }
-  .tn-head-clock > strong {
-    font-size: 18px;
-    line-height: 24px;
+  .tn-head-end {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
   }
 }

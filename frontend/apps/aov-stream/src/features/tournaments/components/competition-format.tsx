@@ -8,6 +8,7 @@ import { stagePhases } from "../../../lib/stage-phases"
 import { PatchPeek } from "./patch-peek"
 import { Section } from "./section"
 import "./competition-format.css"
+import { BestOf } from "../../../components/abbr"
 
 /** The rules that order teams level on points, in Vietnamese and in English. */
 const TIE_BREAKERS: Record<string, readonly [string, string]> = {
@@ -109,12 +110,16 @@ export function CompetitionFormat({ view }: { view: CompetitionView }) {
                   <span>
                     {codeName(STAGE_FORMAT_NAMES, stage.format, text) ?? text("Lịch riêng", "Custom schedule")}
                   </span>
-                  <span>BO{stage.bestOf}</span>
+                  <span>
+                    <BestOf games={stage.bestOf} />
+                  </span>
                   {phase?.startsOn && phase.endsOn && (
                     <span>
-                      {phase.startsOn === phase.endsOn
-                        ? day(phase.startsOn)
-                        : `${day(phase.startsOn)} – ${day(phase.endsOn)}`}
+                      {phase.undated
+                        ? text(`Từ ${day(phase.startsOn)}`, `From ${day(phase.startsOn)}`)
+                        : phase.startsOn === phase.endsOn
+                          ? day(phase.startsOn)
+                          : `${day(phase.startsOn)} – ${day(phase.endsOn)}`}
                     </span>
                   )}
                 </p>

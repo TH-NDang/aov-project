@@ -266,6 +266,25 @@ test("search ignores case and tone marks and reaches teams, aliases and the comp
   assert.ok(!key.includes(foldSearchText("box gaming")))
 })
 
+test("in the schedule of one competition such matches are counted by stage", () => {
+  const { undecided } = undecidedMatches(
+    entries([
+      planned("swiss 1", { stageCode: "SWISS" }),
+      planned("swiss 2", { stageCode: "SWISS" }),
+      planned("final", { stageCode: "PLAYOFFS" }),
+    ]),
+    "stage",
+  )
+
+  assert.deepEqual(
+    undecided.map(({ entry, count }) => [entry.match.stageCode, count]),
+    [
+      ["SWISS", 2],
+      ["PLAYOFFS", 1],
+    ],
+  )
+})
+
 test("matches that name neither a team nor a day are counted by competition, and the others stay", () => {
   const { undecided, rest } = undecidedMatches(
     entries([

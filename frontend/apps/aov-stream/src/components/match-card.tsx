@@ -11,6 +11,7 @@ import { matchRound, matchSides, type MatchSide } from "../lib/match-schedule"
 import { shortCompetitionName } from "../lib/season-name"
 import { useNow } from "../lib/use-now"
 import "./match-card.css"
+import { BestOf } from "./abbr"
 
 /** Where a match stands: on now, when it starts, or that its result is still to come. */
 export function MatchStatus({ entry, dayNamed }: { entry: CompetitionMatch; dayNamed?: boolean }) {
@@ -72,7 +73,9 @@ export function MatchCard({
     >
       <span className="tn-match-head">
         <MatchStatus entry={entry} dayNamed={dayNamed} />
-        <span>BO{match.bestOf}</span>
+        <span>
+          <BestOf games={match.bestOf} inside />
+        </span>
       </span>
       {matchSides(entry, languageTag).map((team) => (
         <MatchCardSide key={team.side} team={team} />

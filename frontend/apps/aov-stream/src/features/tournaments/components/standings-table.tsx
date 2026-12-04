@@ -7,6 +7,7 @@ import { isOut, placeZones, type PlaceZones } from "../../../lib/place-zones"
 import { groupWords, wayWords, zoneWords } from "../../../lib/standing-words"
 import { hasDraws, ordersByGames, standingGroups, tableOver } from "../../../lib/standings-model"
 import { useSlidingRows } from "../../../lib/use-sliding-rows"
+import { Abbr } from "../../../components/abbr"
 import { StandingsRow, type TableReading } from "./standings-row"
 import { ZoneHeading, zoneMark } from "./standings-zone"
 import "./standings-table.css"
@@ -25,7 +26,7 @@ function TableHead({ draws, moves }: { draws: boolean; moves: boolean }) {
     <thead>
       <tr>
         <th scope="col" className="tn-table-rank">
-          <abbr title={text("Thứ hạng", "Rank")}>#</abbr>
+          <Abbr short="#" long={text("Thứ hạng", "Rank")} />
         </th>
         {moves && (
           <th scope="col" className="tn-table-moved">
@@ -40,19 +41,23 @@ function TableHead({ draws, moves }: { draws: boolean; moves: boolean }) {
         </th>
         <th scope="col" className="tn-table-record">
           {draws ? (
-            <abbr title={text("Trận thắng – hòa – thua", "Matches won – drawn – lost")}>{text("T–H–B", "W–D–L")}</abbr>
+            <Abbr short={text("T–H–B", "W–D–L")} long={text("Trận thắng – hòa – thua", "Matches won – drawn – lost")} />
           ) : (
-            <abbr title={text("Trận thắng – trận thua", "Matches won – lost")}>{text("T–B", "W–L")}</abbr>
+            <Abbr short={text("T–B", "W–L")} long={text("Trận thắng – trận thua", "Matches won – lost")} />
           )}
         </th>
         <th scope="col" className="tn-table-games">
-          <abbr title={text("Ván thắng – ván thua", "Games won – lost")}>{text("Ván", "Games")}</abbr>
+          <Abbr short={text("Ván", "Games")} long={text("Ván thắng – ván thua", "Games won – lost")} />
         </th>
         <th scope="col" className="tn-table-diff">
-          <abbr title={text("Hiệu số ván", "Game difference")}>{text("HS", "+/−")}</abbr>
+          <Abbr
+            short={text("HS", "+/−")}
+            long={text("Hiệu số ván", "Game difference")}
+            more={text("Số ván thắng trừ số ván thua.", "Games won minus games lost.")}
+          />
         </th>
         <th scope="col" className="tn-table-points">
-          <abbr title={text("Điểm", "Points")}>{text("Điểm", "Pts")}</abbr>
+          <Abbr short={text("Điểm", "Pts")} long={text("Điểm xếp hạng", "Points")} />
         </th>
       </tr>
     </thead>

@@ -16,6 +16,7 @@ import { matchGamesQuery } from "../../../lib/tournament-api"
 import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
 import "./match-peek.css"
+import { BestOf } from "../../../components/abbr"
 
 function Team({ side }: { side: MatchSide }) {
   return (
@@ -116,7 +117,9 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
       >
         <p className="tn-peek-round">
           <RoundLabel entry={entry} label={matchRound(entry, languageTag)} />
-          <span>BO{entry.match.bestOf}</span>
+          <span>
+            <BestOf games={entry.match.bestOf} />
+          </span>
           <MatchStatus entry={entry} />
         </p>
         <div className="tn-peek-teams">

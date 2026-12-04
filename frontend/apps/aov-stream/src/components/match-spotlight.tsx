@@ -9,6 +9,7 @@ import { competitionMatchHref, type CompetitionMatch } from "../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../lib/match-schedule"
 import { useNow } from "../lib/use-now"
 import "./match-spotlight.css"
+import { BestOf } from "./abbr"
 
 function Side({ team }: { team: MatchSide }) {
   return (
@@ -47,7 +48,9 @@ export function MatchSpotlight({ entry }: { entry: CompetitionMatch }) {
       >
         <span className="tn-spot-meta">
           {round && <span>{round}</span>}
-          <span>BO{match.bestOf}</span>
+          <span>
+            <BestOf games={match.bestOf} inside />
+          </span>
         </span>
         <Side team={a} />
         <span className="tn-spot-when">
