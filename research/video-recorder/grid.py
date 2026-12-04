@@ -20,6 +20,8 @@ class Strip:
     side: float
     seen: int = 0
     heroes: Counter = field(default_factory=Counter)
+    # Where the panel draws the row's hero portrait, (x, y, size), when the lattice is a known one.
+    portrait: tuple | None = None
 
     @property
     def hero(self):
@@ -146,3 +148,11 @@ def w26(width: int, height: int) -> list[Strip]:
     k = width / 1920
     return [Strip(x * k, y * k, 33.15 * k, 27 * k, seen=SLOTS)
             for x in (650.7, 1077.7) for y in (877.0, 920.0, 962.0, 1004.0, 1046.0)]
+
+
+def w26_stats(width: int, height: int) -> list[Strip]:
+    """The strips of the stats panel the same league showed in its first rounds of 2026 (kills, gold and items of both
+    teams in one table at the bottom middle); measured on 1920x1080 frames."""
+    k = width / 1920
+    return [Strip(x * k, y * k, 29.5 * k, 25.5 * k, seen=SLOTS, portrait=(px * k, (y - 1) * k, 27 * k))
+            for x, px in ((784.2, 569.0), (961.3, 1322.0)) for y in (823.0, 856.0, 890.0, 924.0, 957.0)]

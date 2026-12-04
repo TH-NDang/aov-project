@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import catalog  # noqa: E402
+import draft  # noqa: E402
 import paths  # noqa: E402
 
 OUT = paths.OUT
@@ -81,6 +82,7 @@ def main():
         turns = [{"order": t["order"], "kind": t["kind"], "side": t["side"],
                   "hero": {"id": t["hero"], "name": by_id[t["hero"]]["name"]} if t.get("hero") else None,
                   "atSecond": t.get("atSecond")} for t in d["turns"]]
+        draft.drop_out_of_order(turns)  # results read before the reader cleared such seconds
         if all(t["hero"] for t in turns):
             g["draft"] = {"startSecond": round(d["startSecond"]) if d.get("startSecond") is not None else None,
                           "lockedSecond": round(d["lockedSecond"]) if d.get("lockedSecond") is not None else None,

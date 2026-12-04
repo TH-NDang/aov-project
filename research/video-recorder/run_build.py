@@ -79,6 +79,45 @@ def detect_bottom(matcher, frame, scale=1.6, top=0.6, left=0.15, right=0.85):
     return out
 
 
+PORTRAIT_SCORE = 0.5
+PORTRAIT_MARGIN = 0.03
+
+
+def portrait_votes(kit, frames, strips, hero_ids) -> None:
+    """Panels whose portraits are too small for the icon finder: each frame compares the portrait spot of every strip
+    with the game's ten heroes (at a few sizes, a few pixels either way) and votes for the best clear one."""
+    pictures = []
+    for t in kit.things:
+        if t["kind"] != "hero" or t["id"] not in hero_ids:
+            continue
+        for u in t["icons"]:
+            pic = kit.pictures.get(u)
+            if pic is not None:
+                pictures.append((t["id"], pic[:, :, :3] if pic.ndim == 3 and pic.shape[2] == 4 else pic))
+    sized = {}
+    for t, frame in frames:
+        for s in strips:
+            if not s.portrait:
+                continue
+            x, y, size = s.portrait
+            pad = max(4, int(size * 0.3))
+            crop = frame[max(0, int(y) - pad):int(y + size) + pad, max(0, int(x) - pad):int(x + size) + pad]
+            best: dict[str, float] = {}
+            for n in (int(size) - 2, int(size), int(size) + 2):
+                if crop.shape[0] < n or crop.shape[1] < n:
+                    continue
+                for k, (hid, pic) in enumerate(pictures):
+                    tpl = sized.get((k, n))
+                    if tpl is None:
+                        tpl = sized[(k, n)] = cv2.resize(pic, (n, n), interpolation=cv2.INTER_AREA)
+                    score = float(cv2.matchTemplate(crop, tpl, cv2.TM_CCOEFF_NORMED).max())
+                    best[hid] = max(best.get(hid, 0.0), score)
+            ranked = sorted(best.items(), key=lambda kv: -kv[1])
+            if ranked and ranked[0][1] >= PORTRAIT_SCORE and (
+                    len(ranked) == 1 or ranked[0][1] - ranked[1][1] >= PORTRAIT_MARGIN):
+                s.heroes[ranked[0][0]] += 1
+
+
 def readable(kit, frames, strips, sample=12):
     """How many rows of a sample of frames read cleanly with at least one item, and how many items they read: a
     lattice one slot off still reads most rows, but fewer items."""
@@ -97,7 +136,8 @@ def lattice(kit, frames, known=None):
     of the Vietnamese broadcasts, the game's own observer panel), the one reading the most items when it reads well;
     else the lattice found from item icons on frames; None when nothing reads."""
     width, height = frames[0][1].shape[1], frames[0][1].shape[0]
-    cheap = [("w26", grid.w26(width, height)), ("native", grid.native(width, height))]
+    cheap = [("w26", grid.w26(width, height)), ("w26-stats", grid.w26_stats(width, height)),
+             ("native", grid.native(width, height))]
     if known:
         cheap.insert(0, ("previous", known))
     scored = []
@@ -154,13 +194,15 @@ def read_game(kit: Kit, source: dash.DashSource, game: dict, step: float, sheets
         return {"gameId": game["id"], "status": "NO_PANEL", "frames": len(frames)}
     game["_lattice"] = strips
     # Fresh strips: the hero votes of the game before must not count for this one.
-    strips = [grid.Strip(s.x0, s.y, s.pitch, s.side, s.seen) for s in strips]
+    strips = [grid.Strip(s.x0, s.y, s.pitch, s.side, s.seen, portrait=s.portrait) for s in strips]
     own = kit.heroes({p["heroId"] for p in people})
     found = []
     for t, frame in frames[::3]:
         for x, box in detect_bottom(own, frame):
             found.append((x.id, box))
     grid.bind(strips, found)
+    if any(s.portrait for s in strips):
+        portrait_votes(kit, frames[::3], strips, {p["heroId"] for p in people})
     rows = [build_path.Row(s) for s in strips]
     for t, frame in frames:
         for r, got in zip(rows, build_path.read_rows(frame, rows, kit.slots)):

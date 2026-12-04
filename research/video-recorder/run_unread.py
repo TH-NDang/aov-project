@@ -5,6 +5,7 @@ The heroes and bans of these games are known (Liquipedia), so the draft is read 
 fast and leaves little to mistake; the reading gives their order, seconds and the players on the cards.
 
 Writes out/unread/<gameId>.json per game. Usage: python run_unread.py <videoId> [--games=id,id] [--keep]
+[--parts=draft|build] (one part again, keeping the other from the earlier result)
 """
 
 from __future__ import annotations
@@ -37,6 +38,10 @@ from reader.text import TextReader  # noqa: E402
 OUT = os.path.join(paths.OUT, "unread")
 DRAFT_BEFORE = 660
 DRAFT_AFTER = 40
+# Some broadcasts show the players for minutes between the draft and the game; when the usual window reads little,
+# the draft is looked for this far before the start, but never before the game before has ended.
+DRAFT_EARLIEST = 1500
+WELL_READ = 12
 log = run_build.log
 
 
@@ -79,16 +84,33 @@ def known_heroes(content: dict) -> set[str]:
     return {i for i in ids if i}
 
 
-def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float) -> dict:
+def turns_read(d) -> int:
+    return sum(1 for t in d.turns if t["hero"])
+
+
+def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, earliest: float = 0) -> dict:
     content = game["content"]
     ids = known_heroes(content)
     matcher = dk.matcher(ids)
     seconds = list(np.arange(start - DRAFT_BEFORE, start - DRAFT_AFTER, 2))
     t0 = time.perf_counter()
     frames = source.keyframes(seconds, 1920, 1080)
-    fetched = time.perf_counter() - t0
     seen = [(t, draft.finds(matcher, f)) for t, f in frames]
     d = draft.read(seen, 1920)
+    lo = max(start - DRAFT_EARLIEST, earliest)
+    if turns_read(d) < WELL_READ and lo < start - DRAFT_BEFORE:
+        # A coarse look first, then every key frame around the frames that show heroes.
+        coarse = source.keyframes(list(np.arange(lo, start - DRAFT_BEFORE, 20)), 1920, 1080)
+        hits = [t for t, f in coarse if len(draft.finds(matcher, f)) >= 6]
+        if hits:
+            more = source.keyframes(list(np.arange(max(lo, hits[0] - 60), min(start - DRAFT_BEFORE, hits[-1] + 40), 2)),
+                                    1920, 1080)
+            wider = draft.read([(t, draft.finds(matcher, f)) for t, f in more] + seen, 1920)
+            if turns_read(wider) > turns_read(d):
+                d = wider
+                frames = more + frames
+                d.notes.append(f"draft found before the usual window, from {round(more[0][0])}")
+    fetched = time.perf_counter() - t0
     people = roster(game["id"])
     cards = d.cards
     if cards and d.lockedSecond is not None:
@@ -131,7 +153,7 @@ def fill_missing_turns(turns: list[dict], content: dict) -> list[str]:
     return notes
 
 
-def run_video(video: str, wanted: set[str] | None = None) -> None:
+def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None = None) -> None:
     os.makedirs(OUT, exist_ok=True)
     rows, duration = scan.readings(video, 60, 720)
     found = scan.games_in(rows, 60)
@@ -150,14 +172,23 @@ def run_video(video: str, wanted: set[str] | None = None) -> None:
     source = dash.DashSource(fmt["url"], {"User-Agent": fmt.get("http_headers", {}).get("User-Agent", "Mozilla/5.0")},
                              refresh=lambda: ytsource.video_format(ytsource.info(video, fresh=0))["url"]).open()
     previous = None
+    parts = parts or {"draft", "build"}
     for f, game in todo:
         began, before = time.perf_counter(), source.bytes
         content = game["content"]
+        path = os.path.join(OUT, f"{game['id']}.json")
         result = {"gameId": game["id"], "version": game["version"], "tournament": game.get("tournament"),
                   "video": video, "found": f, "storedStart": content.get("sourceTimestampSeconds")}
+        if parts != {"draft", "build"} and os.path.exists(path):
+            with open(path, encoding="utf-8") as handle:
+                kept = json.load(handle)
+            result.update({k: kept[k] for k in ("draft", "build") if k in kept and k not in parts})
+        before_it = [g for g in found if g["start"] < f["start"]]
+        earliest = before_it[-1]["end"] + 60 if before_it else 0
         try:
-            result["draft"] = read_draft(dk, source, game, f["start"])
-            result["draft"]["notes"] += fill_missing_turns(result["draft"]["turns"], content)
+            if "draft" in parts:
+                result["draft"] = read_draft(dk, source, game, f["start"], earliest)
+                result["draft"]["notes"] += fill_missing_turns(result["draft"]["turns"], content)
             # The build path, read as for a recorded game, on a copy that carries the found start and pauses.
             timed = dict(game, content=dict(content, sourceTimestampSeconds=f["start"],
                                             timeline=dict(content.get("timeline") or {}, pauses=[
@@ -166,8 +197,9 @@ def run_video(video: str, wanted: set[str] | None = None) -> None:
             if not content.get("durationSeconds"):
                 timed["content"]["durationSeconds"] = f["lastClock"] + 30
             timed["_lattice"] = previous
-            result["build"] = run_build.read_game(kit, source, timed, 15, False)
-            previous = timed.get("_lattice") or previous
+            if "build" in parts:
+                result["build"] = run_build.read_game(kit, source, timed, 15, False)
+                previous = timed.get("_lattice") or previous
             result["status"] = "OK"
         except dash.Blocked:
             raise
@@ -176,7 +208,7 @@ def run_video(video: str, wanted: set[str] | None = None) -> None:
             result["error"] = repr(error)[:400]
         result["bytes"] = source.bytes - before
         result["seconds"] = round(time.perf_counter() - began, 1)
-        with open(os.path.join(OUT, f"{game['id']}.json"), "w", encoding="utf-8") as handle:
+        with open(path, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=1)
         d = result.get("draft") or {}
         read_turns = sum(1 for t in d.get("turns") or [] if t.get("hero") and not t.get("filled"))
@@ -188,7 +220,8 @@ def run_video(video: str, wanted: set[str] | None = None) -> None:
 def main():
     video = sys.argv[1]
     wanted = set(filter(None, (run_build.opt("games") or "").split(","))) or None
-    run_video(video, wanted)
+    parts = set(filter(None, (run_build.opt("parts") or "").split(","))) or None
+    run_video(video, wanted, parts)
 
 
 if __name__ == "__main__":

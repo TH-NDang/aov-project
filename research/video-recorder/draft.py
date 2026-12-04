@@ -260,6 +260,9 @@ def read(frames: list[tuple[float, list[Seen]]], width: int) -> Draft:
         h = placed[(kind, side)].get(k)
         d.turns.append({"order": order, "kind": kind, "side": side, "hero": h,
                         "atSecond": round(first[h]) if h else None})
+    dropped = drop_out_of_order(d.turns)
+    if dropped:
+        d.notes.append(f"{dropped} turn seconds out of turn order left out")
     # The cards at the lock, five a team at the fitted places, in lane order on the broadcasts seen; a card whose hero
     # was not found keeps its place with no hero.
     end_picks = [(s, side) for t, keep in accepted[-3:] for s, kind, side in keep if kind == "PICK"]
@@ -280,6 +283,26 @@ def read(frames: list[tuple[float, list[Seen]]], width: int) -> Draft:
                                     round(typical[1])]})
     d.cards.sort(key=lambda c: c["x"])
     return d
+
+
+def drop_out_of_order(turns: list[dict], slack: float = 4) -> int:
+    """Turns follow each other, so their seconds cannot go back. Keeps the longest run of seconds in turn order (two
+    picks of one turn may show a frame apart either way, hence the slack) and clears the others; returns how many."""
+    timed = [t for t in turns if t.get("atSecond") is not None]
+    best: list[int] = []
+    for i in range(len(timed)):
+        best.append(1 + max((best[j] for j in range(i) if timed[i]["atSecond"] >= timed[j]["atSecond"] - slack),
+                            default=0))
+    keep, want, floor = set(), max(best, default=0), None
+    for i in range(len(timed) - 1, -1, -1):
+        if best[i] == want and (floor is None or timed[i]["atSecond"] <= floor + slack):
+            keep.add(i)
+            want -= 1
+            floor = timed[i]["atSecond"]
+    for i, t in enumerate(timed):
+        if i not in keep:
+            t["atSecond"] = None
+    return len(timed) - len(keep)
 
 
 def _plain(text: str) -> str:

@@ -36,7 +36,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python scan.py <videoId>` | Đọc đồng hồ trận mỗi 60 giây video, tìm các ván, giờ bắt đầu (đồng hồ 0:00) và tạm dừng, ghép với ván trong cơ sở dữ liệu theo thời lượng |
 | `python run_build.py <videoId> [--games=id,...]` | Đọc lối đi trang bị của các ván đã có giờ bắt đầu |
 | `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
-| `python run_unread.py <videoId>` | Ván chưa ghi: tìm giờ bắt đầu, đọc cấm chọn có thứ tự, tên tuyển thủ trên thẻ và lối đi trang bị |
+| `python run_unread.py <videoId> [--games=id,...] [--parts=draft\|build]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cấm chọn có thứ tự, tên tuyển thủ trên thẻ và lối đi trang bị; `--parts` đọc lại một phần, giữ phần kia của lần trước |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền |
@@ -51,10 +51,14 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   trên các ván đã ghi tay.
 - **Cấm chọn**: lượt theo thứ tự cố định của trò chơi (`TURNS`). Tướng cấm giữ chỗ từ mép ngoài vào; tướng chọn lấp thẻ
   từ mép ngoài theo thứ tự chọn rồi mới xếp theo đường ở cuối. Tướng "rê chuột" rồi bị thay trên cùng thẻ được bỏ. Với
-  ván chưa ghi, bộ đọc chỉ so với 18 tướng ván đó đã có (từ Liquipedia).
+  ván chưa ghi, bộ đọc chỉ so với 18 tướng ván đó đã có (từ Liquipedia). Có buổi chiếu camera tuyển thủ vài phút giữa
+  cấm chọn và ván: khi khung thường (11 phút trước giờ bắt đầu) đọc được ít lượt, bộ đọc tìm sớm hơn tới 25 phút, không
+  trước lúc ván trước kết thúc. Giây của một lượt sớm hơn các lượt trước nó bị để trống thay vì ghi sai.
 - **Trang bị**: đọc 6 ô của mỗi hàng trên bảng tuyển thủ mỗi 15 giây. Một món mới cấp 2 hoặc 3 là một bước, ghi các món
   thành phần vừa mất, món bị thay hoặc bán, và món mua lại sau một quãng (đổi giày giữa trận là thật, đã đối chiếu khung
-  hình). Bảng kết thúc ván bổ sung món mua sau lần đọc cuối.
+  hình). Bảng kết thúc ván bổ sung món mua sau lần đọc cuối. Ngoài bảng chuẩn W26, bộ đọc biết bảng chỉ số các vòng
+  đầu W26 (tỉ số, vàng và trang bị hai đội ở giữa); ảnh tướng trên bảng này quá nhỏ cho bộ tìm biểu tượng nên được so
+  thẳng với 10 tướng của ván tại chỗ cố định.
 - **Giao tranh**: các mạng cách nhau không quá 20 giây là một pha, cần ít nhất 2 mạng; rồng hay Caesar lấy ngay sau đặt
   pha ở hang tương ứng.
 
