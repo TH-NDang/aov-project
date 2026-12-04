@@ -1,6 +1,6 @@
 import unittest
 
-from draft import TURNS, Seen, match_name, read
+from draft import TURNS, Seen, drop_out_of_order, match_name, read
 
 BAN_Y, PICK_Y = 740, 860
 BAN_SIDE, PICK_SIDE = 80, 160
@@ -69,6 +69,19 @@ class DraftReadTest(unittest.TestCase):
         blue = [c["hero"] for c in d.cards if c["side"] == "BLUE"]
         picks = [HEROES[n] for n, (kind, side) in enumerate(TURNS) if (kind, side) == ("PICK", "BLUE")]
         self.assertEqual(blue, [picks[LANE_PLACE.index(place)] for place in range(5)])
+
+
+class DropOutOfOrderTest(unittest.TestCase):
+    def test_a_second_earlier_than_the_turns_before_it_is_cleared(self):
+        turns = [{"atSecond": s} for s in (100, 110, 60, 120, 130)]
+
+        self.assertEqual(drop_out_of_order(turns), 1)
+        self.assertEqual([t["atSecond"] for t in turns], [100, 110, None, 120, 130])
+
+    def test_two_picks_of_one_turn_a_frame_apart_either_way_both_stay(self):
+        turns = [{"atSecond": s} for s in (100, 112, 110, 130)]
+
+        self.assertEqual(drop_out_of_order(turns), 0)
 
 
 class MatchNameTest(unittest.TestCase):
