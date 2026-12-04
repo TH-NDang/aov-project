@@ -50,14 +50,13 @@ SHAPES = ("square", "disk", GREY, GREY_HEAD)
 # Kinds a screen also draws in grey.
 GREY_KINDS = frozenset({"hero"})
 # A pixel is grey when its colour (a and b of Lab) is nearer to none than this, and a window is grey when this share of
-# its pixels is: the bans of a broadcast are grey to 93% or more, a red cross or a coloured edge included, while no
-# window of a hero card was over 76%.
+# its pixels is: the bans of a broadcast are grey to 91% or more, a red cross or a coloured edge included, while no
+# window of a hero card was over 76% and dark corners of a panel with a coloured mark measured 81 to 86%.
 GREY_PIXEL = 6.0
-GREY_SHARE = 0.8
-# Grey drawings are told apart by lightness alone, so a grey find must score a little higher than a colour one; plain
-# grey places of a screen (a white shirt, a black microphone) come closer to a grey head than to a cut of a portrait.
-GREY_ACCEPT = 0.79
-GREY_HEAD_ACCEPT = 0.8
+GREY_SHARE = 0.9
+# Plain grey places of a screen (a white shirt, a black microphone, a dark corner) come closer to a hero in grey than
+# coloured places to a hero in colour, so a grey find must score a little higher.
+GREY_ACCEPT = 0.8
 # A ban is often darkened and crossed out: its lightness and contrast stray from the portrait more than an icon's do.
 GREY_COLOUR_WEIGHT = COLOUR_WEIGHT / 3
 GREY_CONTRAST_WEIGHT = CONTRAST_WEIGHT / 4
@@ -498,9 +497,8 @@ class Matcher:
         """The thing a window's scores against every template name, or None when no one is clear enough."""
         best = int(s.argmax())
         score = float(s[best])
-        shape = self.t.templates[best].compared_as
-        grey = shape in GREY_SHAPES
-        if score < (GREY_ACCEPT if shape == GREY else GREY_HEAD_ACCEPT if grey else ACCEPT):
+        grey = self.t.templates[best].compared_as in GREY_SHAPES
+        if score < (GREY_ACCEPT if grey else ACCEPT):
             return None
         order = np.argsort(-s)
         key = self.t.keys[best]
