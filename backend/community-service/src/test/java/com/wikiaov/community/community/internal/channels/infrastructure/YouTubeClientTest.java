@@ -208,6 +208,42 @@ class YouTubeClientTest {
     }
 
     @Test
+    void aVideoThatWasBroadcastIsToldApartAfterItEnded() {
+        answers.put("/youtube/v3/videos", json("""
+                {"items":[
+                 {"id":"CCCCCCCCCCC","snippet":{"title":"Final day","publishedAt":"2026-11-20T10:00:00Z",
+                  "liveBroadcastContent":"none"},"contentDetails":{"duration":"PT5H"},
+                  "liveStreamingDetails":{"actualStartTime":"2026-11-20T10:00:00Z"}},
+                 {"id":"FFFFFFFFFFF","snippet":{"title":"Combo","publishedAt":"2026-11-26T10:00:00Z"}}]}
+                """));
+
+        var videos = client.videos(List.of("CCCCCCCCCCC", "FFFFFFFFFFF"));
+
+        assertThat(videos.get(0).broadcast()).isNull();
+        assertThat(videos.get(0).streamed()).isTrue();
+        assertThat(videos.get(1).streamed()).isFalse();
+        assertThat(queries.get("/youtube/v3/videos")).contains("part=snippet,contentDetails,statistics,"
+                + "liveStreamingDetails");
+    }
+
+    @Test
+    void aListOfTheChannelIsReadByItsOwnId() {
+        answers.put("/youtube/v3/playlistItems", json("""
+                {"items":[{"snippet":{"title":"Short","publishedAt":"2026-11-20T10:00:00Z"},
+                  "contentDetails":{"videoId":"SSSSSSSSSSS","videoPublishedAt":"2026-11-20T10:00:00Z"},
+                  "status":{"privacyStatus":"public"}}]}
+                """));
+
+        var page = client.playlist("UUSHgYkGvtBuY4onYm2Eh61zwQ", null, 50);
+
+        assertThat(page).isPresent();
+        assertThat(page.get().uploads()).extracting(Upload::id).containsExactly("SSSSSSSSSSS");
+        assertThat(page.get().nextPageToken()).isNull();
+        assertThat(queries.get("/youtube/v3/playlistItems")).contains("playlistId=UUSHgYkGvtBuY4onYm2Eh61zwQ",
+                "maxResults=50");
+    }
+
+    @Test
     void aVideoNamesTheChannelThatPublishedIt() {
         answers.put("/youtube/v3/videos", json("""
                 {"items":[

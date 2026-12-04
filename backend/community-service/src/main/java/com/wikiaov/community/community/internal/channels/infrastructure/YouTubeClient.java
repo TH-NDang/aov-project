@@ -106,12 +106,16 @@ class YouTubeClient implements YouTubeSource {
 
     @Override
     public Optional<UploadPage> uploads(String channelId, @Nullable String pageToken, int size) {
-        var playlist = "UU" + channelId.substring(2);
+        return playlist("UU" + channelId.substring(2), pageToken, size);
+    }
+
+    @Override
+    public Optional<UploadPage> playlist(String playlistId, @Nullable String pageToken, int size) {
         PlaylistItems page;
         try {
             page = call("YouTube uploads", () -> api.get().uri(uri -> {
                 uri.path("/playlistItems").queryParam("part", "snippet,contentDetails,status")
-                        .queryParam("playlistId", playlist).queryParam("maxResults", size);
+                        .queryParam("playlistId", playlistId).queryParam("maxResults", size);
                 if (pageToken != null) {
                     uri.queryParam("pageToken", pageToken);
                 }
@@ -138,7 +142,8 @@ class YouTubeClient implements YouTubeSource {
         VideoList list;
         try {
             list = call("YouTube videos", () -> api.get()
-                    .uri(uri -> uri.path("/videos").queryParam("part", "snippet,contentDetails,statistics")
+                    .uri(uri -> uri.path("/videos")
+                            .queryParam("part", "snippet,contentDetails,statistics,liveStreamingDetails")
                             .queryParam("id", joined).queryParam("maxResults", 50).build())
                     .retrieve().body(VideoList.class));
         } catch (Missing missing) {
@@ -199,11 +204,12 @@ class YouTubeClient implements YouTubeSource {
             default -> null;
         };
         var published = instant(snippet.publishedAt()).orElse(Instant.EPOCH);
+        boolean streamed = broadcast != null || item.liveStreamingDetails() != null;
         return Optional.of(new VideoFacts(item.id(), snippet.title() == null ? "" : snippet.title().strip(),
                 published, seconds(item.contentDetails() == null ? null : item.contentDetails().duration()),
                 item.statistics() == null ? null : YouTubeFeedReader.count(item.statistics().viewCount()),
                 broadcast, blank(snippet.channelId()) ? null : snippet.channelId().strip(),
-                blank(snippet.channelTitle()) ? null : snippet.channelTitle().strip()));
+                blank(snippet.channelTitle()) ? null : snippet.channelTitle().strip(), streamed));
     }
 
     /** An ISO 8601 length such as {@code PT1H2M3S}; a stream that has not ended has {@code P0D}, which is none. */
@@ -374,7 +380,16 @@ class YouTubeClient implements YouTubeSource {
             String id,
             VideoSnippet snippet,
             VideoDetails contentDetails,
-            VideoStatistics statistics
+            VideoStatistics statistics,
+            LiveDetails liveStreamingDetails
+    ) {
+    }
+
+    /** Present only on a video that is, or was, a live broadcast. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record LiveDetails(
+            String actualStartTime,
+            String scheduledStartTime
     ) {
     }
 
