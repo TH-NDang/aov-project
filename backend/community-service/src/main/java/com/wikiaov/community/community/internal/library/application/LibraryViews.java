@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/** What readers and editors get of the video library (03, ADR-046). */
+/** What readers and editors get of the video library (03, ADR-047). */
 public final class LibraryViews {
     private LibraryViews() {
     }

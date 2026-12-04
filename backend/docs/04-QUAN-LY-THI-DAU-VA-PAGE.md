@@ -1202,6 +1202,19 @@ diện.
 - Giới hạn: 30 bản dịch mới mỗi giờ cho một tài khoản hoặc địa chỉ, và ngân sách mỗi tháng (mặc định 5 USD). Hết ngân sách
   thì nút Dịch ẩn tới tháng sau.
 
+## Chat trực tiếp (04/12/2026, ADR-046)
+
+Khi một buổi phát đang live, Stream có khung chat cạnh video: tin của người xem trên Stream và tin của chat YouTube trong
+cùng một dòng, mỗi tin có dấu nguồn. Người đã đăng nhập gõ được khi buổi phát còn live; khách chỉ đọc. Bật dịch thì tin
+khác ngôn ngữ giao diện hiện bản dịch, theo thiết lập "Tự dịch".
+
+- Một phòng là một video YouTube, dùng chung cho mọi chỗ chiếu video đó. Chỉ video của page đang phát trực tiếp hoặc video
+  mà giải đã công bố có liên kết mới có phòng.
+- Tin của site lưu trong DB; tin của YouTube chỉ đọc khi có người xem, một lần cho mọi người, không lưu. Quota chat YouTube
+  riêng (mặc định 3000 đơn vị một ngày, khoảng 2 giờ), hết thì chat YouTube tạm dừng, chat của site vẫn chạy.
+- Giới hạn gõ: 200 ký tự, cách nhau 2 giây, 12 tin một phút, không lặp lại cùng tin trong 1 phút.
+- Người viết gỡ được tin của mình. Người có `tournament:publish` ẩn tin và cấm một tài khoản gõ trong một số giờ.
+
 ## Biểu cảm (28/11/2026)
 
 Thích một bài hoặc một bình luận là chọn một trong sáu biểu cảm: `LIKE` 👍 Thích, `LOVE` ❤️ Yêu thích, `HAHA` 😆 Haha,
@@ -1469,7 +1482,7 @@ ván) của AWC 2018 và Bootcamp, AWC 2019, AWC 2021, AIC 2017–2025, APL 2020
 Bootcamp AWC 2018 đấu song song, vòng loại Trung Quốc của AIC 2018 và AWC 2019, AIC Asia 2017, APL 2020 Fight For
 Glory).
 
-## Thư viện video kênh chính thức (04/12/2026, ADR-046)
+## Thư viện video kênh chính thức (04/12/2026, ADR-047)
 
 Wiki tự hiện video và Shorts của hai kênh YouTube chính thức "Garena Liên Quân Mobile" và "Liên Quân Mobile
 eSports-Garena". Chủ dự án chọn video mới lên Wiki ngay; Admin ẩn, đổi loại hoặc sửa tướng khi cần, không có hàng chờ duyệt.
@@ -1604,7 +1617,7 @@ V039 tạo `community.entity_follow` (id, kind COMPETITION|TEAM|PLAYER|PERSON, e
 unique(kind, entity_id, actor), index (actor, created_at): theo dõi thứ chưa có page. Đăng page của đội, tuyển thủ (theo
 `entity_id`) hoặc nhân sự (theo id page) chép các dòng đó sang `community.follow` rồi xoá chúng.
 
-V046 phục vụ "Thư viện video kênh chính thức" (ADR-046). `community.video_channel` (id, version, channel_id unique dạng
+V047 phục vụ "Thư viện video kênh chính thức" (ADR-047). `community.video_channel` (id, version, channel_id unique dạng
 `UC…`, page_id FK page null khi không có, title, handle, avatar_url, locale, enabled, auto_publish, display_order,
 videos_page_token/videos_done và shorts_page_token/shorts_done là chỗ dừng của danh sách cũ, facts_checked_at, checked_at,
 last_error, created_at, updated_at). `community.library_video` (id, version, channel_id FK, youtube_id unique, form
@@ -1615,6 +1628,10 @@ bật và tự hiện, nối với page Stream của kênh khi có.
 
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
+
+V046 phục vụ "Chat trực tiếp": bảng `community.live_chat_message` (id UUID, room `youtube:<mã video>` có CHECK, actor,
+author_name, body 1–200 ký tự, created_at, hidden_at, hidden_by), index (room, created_at DESC, id) và (actor, created_at
+DESC); bảng `community.live_chat_mute` (actor PK, muted_until, reason, created_at, created_by). Tin của YouTube không lưu.
 
 V027 phục vụ "Tổ chức là kênh phát sóng", chạy một lần. Xét mọi giải (kể cả ở thùng rác) mà bản nháp kế hoạch, snapshot
 công bố hoặc lịch sử kế hoạch còn ghi hồ sơ ORGANIZATION mã `garena`. Khi link YouTube của giải trong sổ đăng ký chỉ
@@ -1643,6 +1660,14 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /admin/youtube/origins?ids=&channels= | Kênh đăng từng video và kênh mà từng link kênh trỏ tới, để Admin biết video chính có phải của kênh chính thức (xem "Video chính và video khác của trận"): {videos:[{id,title,channelId,channelTitle}],channels:[{url,id,title}]}. `ids` tối đa 50 mã video YouTube, `channels` tối đa 10 link kênh; video hay link YouTube không biết thì bị bỏ khỏi kết quả. Mỗi câu trả lời được giữ một ngày (video không thấy: một giờ). 400 khi mã hay link sai, 503 `CHANNEL_UNAVAILABLE` khi chưa đọc được YouTube |
 | GET /translation | {enabled,locales}: có dịch được không (có khóa và còn ngân sách tháng) và các ngôn ngữ dịch sang (ADR-037) |
 | GET /posts/{id}/translation?locale= | Bài đã công bố trên page công khai, dịch sang `locale`: {postId,locale,sourceLanguage,sameLanguage,title,body,images,model}; `images` mỗi ảnh {index,hasText,language,text}. `Cache-Control: no-store`. 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 429 `TRANSLATION_RATE_LIMITED`, 502 `TRANSLATION_FAILED`, 503 `TRANSLATION_UNAVAILABLE` (`reason` disabled hoặc budget) |
+| GET /live-chats/{platform}/{videoId} | Phòng chat của một buổi phát (`platform` hiện chỉ `youtube`): {platform,videoId,open,youtube ON \| OFF \| PAUSED \| ENDED,translation,translationLocales,messages}; `messages` là tin mới nhất của cả hai nguồn, cũ trước, mỗi tin {id,source SITE \| YOUTUBE,authorName,authorAvatarUrl,authorId,authorProfileKey,badges,text,at,paid}. 404 `LIVE_CHAT_NOT_FOUND` khi site không chiếu video đó (xem "Chat trực tiếp", ADR-046) |
+| GET /live-chats/{platform}/{videoId}/events?translate= | Server-Sent Events của phòng: `state` {open,youtube,translation}, `messages` {messages,spreadMillis}, `hidden` {ids}, `translations` {locale,texts {id: bản dịch, "" khi không cần dịch}}, và ping. Sự kiện đầu là `state` rồi `messages` tin mới nhất. `translate` là ngôn ngữ muốn đọc (như `GET /translation`); 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 503 `LIVE_CHAT_FULL` |
+| POST /me/live-chats/{platform}/{videoId}/messages | {text}: gõ một tin, trả tin đã lưu. 400 `LIVE_CHAT_INVALID`, 403 `LIVE_CHAT_MUTED` (`until`), 409 `LIVE_CHAT_CLOSED` khi buổi phát không live, 429 `LIVE_CHAT_TOO_FAST` (`retryAfterSeconds`) |
+| POST /me/live-chat-messages/{id}/remove | Gỡ tin của chính mình, trả 204; tin của người khác trả 404 |
+| GET /admin/live-chats | Cần thêm tournament:publish. [{platform,videoId,viewers}]: phòng đang có người theo dõi trên tiến trình này |
+| GET /admin/live-chats/{platform}/{videoId}/messages | Cần thêm tournament:publish. Tin của site trong 12 giờ qua, kể cả tin đã ẩn: [{message,hiddenAt,authorMutedUntil}] |
+| POST /admin/live-chat-messages/{id}/moderate | Cần thêm tournament:publish. {hidden}: ẩn hoặc hiện lại tin, trả 204 |
+| POST /admin/live-chat-messages/{id}/mute | Cần thêm tournament:publish. {hours,reason?}: cấm người viết tin này gõ ở mọi phòng trong `hours` giờ (0 là bỏ cấm, tối đa 8760), trả {until} |
 | GET /admin/tournaments?q=&alsoRegions=&status=&tier=&region=&year=&sort=&level=&teamId=&playerId=&state=&page=&size= | `level` ALL (mặc định) hoặc MAIN: chỉ giải chính, tìm cả theo tên các phần, xếp theo thành viên gần hôm nay nhất. Mặc định sort RECENT; còn STATUS, NAME, UPDATED. `alsoRegions` là các khu vực mà từ khóa gọi tên, để gõ tên nơi vẫn ra giải. teamId/playerId đưa giải họ tham gia lên trước, dòng có `context` PARTICIPANT. state khác ACTIVE thì theo updatedAt |
 | GET /admin/tournaments/facets?q=&alsoRegions=&status=&tier=&region=&year=&level= | {total,statuses,tiers,regions,years}: số giải mỗi giá trị lọc còn lại theo từ khóa và các bộ lọc khác; `level=MAIN` đếm theo giải chính |
 | GET /admin/tournaments/{id}/game-patches | Mùa và patch của từng ván: tự ghi (`GAME`), theo dòng phiên bản của giai đoạn (`STAGE`) hoặc không có (`NONE`) |
@@ -1731,7 +1756,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/format-templates | {name,note?,stages}; cần thêm tournament:write. Tên rỗng hay quá 200 ký tự, ghi chú quá 2000, không có giai đoạn hoặc giai đoạn sai luật trả 400; tên đã có trả 409 |
 | PUT /admin/format-templates/{id} | {version,name,note?,stages}; cần thêm tournament:write. Sai version trả 409, mẫu không có trả 404. Không đổi giải nào |
 | POST /admin/format-templates/{id}/remove | Cần thêm tournament:write. Bỏ mẫu, trả 204; giải đã chép giữ luật và tên mẫu |
-| GET /videos?form=&category=&heroId=&channel=&q=&page=&size= | Công khai. Video đang hiện của thư viện kênh chính thức (ADR-046), mới trước: {id (mã YouTube),form VIDEO\|SHORT,category,title,publishedAt,durationSeconds,viewCount,heroIds,channel{id,title,handle,avatarUrl,pageCode,url}}. size 1–48, mặc định 24 |
+| GET /videos?form=&category=&heroId=&channel=&q=&page=&size= | Công khai. Video đang hiện của thư viện kênh chính thức (ADR-047), mới trước: {id (mã YouTube),form VIDEO\|SHORT,category,title,publishedAt,durationSeconds,viewCount,heroIds,channel{id,title,handle,avatarUrl,pageCode,url}}. size 1–48, mặc định 24 |
 | GET /videos/overview | Công khai. {channels,shortCount,shorts (12 mới nhất),categories:[{category,total,videos (8 mới nhất)}]}, giữ hai phút |
 | GET /videos/{youtubeId} | Công khai. Một video đang hiện; 404 `LIBRARY_VIDEO_NOT_FOUND` khi thư viện không hiện nó |
 | GET /admin/videos?status=&form=&category=&heroId=&untagged=&channel=&q=&page=&size= | Mọi video của thư viện cho biên tập viên: {id,version,youtubeId,form,category,categoryByEditor,heroIds,heroesByEditor,status,title,publishedAt,durationSeconds,viewCount,goneAt,channelId,channelTitle,createdAt}. Buổi phát (`LIVE`) chỉ khi `form=LIVE`; `untagged=true` giữ video chưa gắn tướng; `channel` là mã kênh YouTube |
@@ -1744,6 +1769,8 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/video-channels/{id}/sync | Cần tournament:publish. Đọc kênh ngay như lần đọc nền: {channelId,added,pages,error}; 503 `LIBRARY_UNAVAILABLE` khi Data API tắt |
 
 Lỗi page: PAGE_NOT_FOUND 404, PAGE_ACTION_FORBIDDEN 403, PAGE_CONFLICT 409, PAGE_INVALID_CONTENT 422.
+Lỗi chat trực tiếp: LIVE_CHAT_NOT_FOUND 404, LIVE_CHAT_INVALID 400, LIVE_CHAT_MUTED 403, LIVE_CHAT_CLOSED 409,
+LIVE_CHAT_TOO_FAST 429, LIVE_CHAT_FULL 503.
 Thi đấu dùng bộ TOURNAMENT_* hiện có. Không tin vai trò hoặc tên tác giả do client gửi trong body.
 
 Lỗi dùng chung một dạng với wiki-service: RFC 9457 kèm `code`, `requestId` (trùng header `X-Request-Id` của mọi câu trả lời) và

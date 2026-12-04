@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.springframework.data.domain.Persistable;
 
-/** An official YouTube channel the library reads, and where reading its back catalogue stopped (ADR-046). */
+/** An official YouTube channel the library reads, and where reading its back catalogue stopped (ADR-047). */
 @Entity
 @Table(schema = "community", name = "video_channel")
 public class VideoChannelRecord implements Persistable<UUID> {

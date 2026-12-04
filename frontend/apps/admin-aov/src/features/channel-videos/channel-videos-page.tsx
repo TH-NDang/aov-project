@@ -45,7 +45,7 @@ const NO_HEROES: PublicHero[] = []
 const byName = (heroes: PublicHero[]) => [...heroes].sort((a, b) => a.name.localeCompare(b.name, "vi"))
 
 /**
- * The videos and Shorts of the official channels the Wiki shows by itself (ADR-046). Editors fix what the titles were
+ * The videos and Shorts of the official channels the Wiki shows by itself (ADR-047). Editors fix what the titles were
  * read as, hide what does not belong, and decide which channels are read.
  */
 export function ChannelVideosPage() {

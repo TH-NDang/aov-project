@@ -14,7 +14,7 @@ const heightOf = (width: number) => Math.round((width * 9) / 16)
 const widthOf = (height: number) => (height * 16) / 9
 
 function barHeight(kind: RoomBar, shape: RoomShape["shape"], phone: boolean, height: number) {
-  if (kind === "NONE") return 56
+  if (kind === "NONE" || kind === "CHAT") return 56
   if (kind === "TABS") return phone || shape === "turned" ? 56 : 60
   if (shape === "turned") return 52
   if (phone) return 98

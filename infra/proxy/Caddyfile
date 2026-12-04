@@ -60,7 +60,9 @@ http://127.0.0.1:2020 {
 }
 
 {$SITE_ADDRESS::80} {
-	encode zstd gzip
+	# The live chat's events go out as they come (ADR-046); compressing them would hold them back.
+	@compressed not path_regexp ^/api/community/[^/]+/live-chats/[^/]+/[^/]+/events$
+	encode @compressed zstd gzip
 
 	header {
 		-Server

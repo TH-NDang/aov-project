@@ -163,6 +163,14 @@ Tuyển thủ `swordman`, Ban huấn luyện `teacher`. Hình lấy màu chữ (
 menu tài khoản của Admin (trên điện thoại là tấm Hệ thống) ghi công Game Icons theo giấy phép; giữ các dòng đó khi còn
 dùng bộ này.
 
+Mỗi hệ thống giải có dấu riêng, vẽ lại thành vector từ logo của chính giải đã tải lên Admin, bỏ phần chữ: `CircuitMark`
+trong `packages/ui/src/components/circuit-mark.tsx`, đường vẽ ở `packages/ui/src/assets/circuit-marks/paths.ts`, tìm
+theo mã trang bằng `circuitMarkOf(code)` trong `lib/circuit-marks.ts`. Có sáu dấu: Đấu Trường Danh Vọng `aog`, AIC
+`aic`, APL `apl`, GCS `gcs`, RoV Pro League `rpl`, RoV Thailand Esports Premier League `tepl`. Dấu lấy màu chữ xung
+quanh (`currentColor`), nên đổi màu chỉ cần đặt `color`. GCS và TEPL có hai phần: phần thứ hai lấy
+`--circuit-mark-secondary` nếu có đặt, `--circuit-mark-primary` đổi màu cả dấu. `brand` vẽ đúng màu của logo. Toạ độ là
+điểm ảnh của logo gốc. Giải mới thì vẽ thêm dấu theo cùng cách, đừng dùng ảnh logo ở chỗ cần đổi màu.
+
 Vị trí, vai trò và độ khó của tướng dùng chung một bộ dấu trong `packages/ui/src/components/hero-marks.tsx` (`HeroMark`,
 `HeroLaneIcon`, `HeroRoleIcon`), khung 48×48, lấy màu chữ. Wiki, Admin và Stream đều vẽ bằng bộ này.
 

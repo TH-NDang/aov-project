@@ -4,7 +4,7 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * How the video library reads its channels (ADR-046).
+ * How the video library reads its channels (ADR-047).
  *
  * @param enabled
  *            whether channels are read in the background at all; they are never read without the Data API key

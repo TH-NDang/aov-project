@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Reads the library's channels a while after startup and then on a fixed delay (ADR-046). */
+/** Reads the library's channels a while after startup and then on a fixed delay (ADR-047). */
 @Component
 @EnableScheduling
 @ConditionalOnProperty(name = "community.video-library.enabled", havingValue = "true")

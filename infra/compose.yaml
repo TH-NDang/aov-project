@@ -459,8 +459,11 @@ services:
       COMMUNITY_EXCHANGE_RATES_ENABLED: ${COMMUNITY_EXCHANGE_RATES_ENABLED:-true}
       # YouTube Data API key of the channel viewer; empty reads the channels' public feeds only.
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
-      # Video library of the official channels on the Wiki (ADR-046); reads nothing without the key above.
+      # Video library of the official channels on the Wiki (ADR-047); reads nothing without the key above.
       COMMUNITY_VIDEO_LIBRARY_ENABLED: ${COMMUNITY_VIDEO_LIBRARY_ENABLED:-true}
+      # The live chat's YouTube key and daily units (ADR-046); an empty key shares YOUTUBE_API_KEY.
+      YOUTUBE_CHAT_API_KEY: ${YOUTUBE_CHAT_API_KEY:-}
+      COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS: ${COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS:-3000}
       # Claude API key that translates Stream posts (ADR-037); empty hides the Translate button.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD: ${COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD:-5}

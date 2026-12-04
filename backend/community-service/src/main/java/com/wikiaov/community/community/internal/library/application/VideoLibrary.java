@@ -56,7 +56,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The library of videos of official channels (ADR-046): what the Wiki shows, and what editors change. Videos come in
+ * The library of videos of official channels (ADR-047): what the Wiki shows, and what editors change. Videos come in
  * through {@link LibrarySync}; nothing here calls YouTube except adding a channel and reading one now.
  */
 public class VideoLibrary {

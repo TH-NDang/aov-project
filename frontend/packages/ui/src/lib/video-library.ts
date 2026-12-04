@@ -1,5 +1,5 @@
 /**
- * The video library of official YouTube channels (ADR-046), as the Wiki shows it and Admin edits it: answer shapes,
+ * The video library of official YouTube channels (ADR-047), as the Wiki shows it and Admin edits it: answer shapes,
  * names of the categories in both languages, and the small helpers both apps draw it with.
  */
 

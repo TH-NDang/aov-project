@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Reads the library's channels into it (ADR-046). Each run looks at a channel's free feed for new uploads, reads a few
+ * Reads the library's channels into it (ADR-047). Each run looks at a channel's free feed for new uploads, reads a few
  * pages of its long-video and Shorts lists where the last run stopped until the back catalogue is in, and reads the
  * views of recent uploads again. YouTube is never called inside a database transaction, and one run at a time reads.
  */

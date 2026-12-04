@@ -4,7 +4,7 @@
  * read to their last page the same way everywhere. Endpoints themselves are declared in each feature's `*-api.ts`.
  */
 export const WIKI_API_ROOT = "/api/wiki/v1"
-/** community-service, for the video library of official channels (ADR-046). */
+/** community-service, for the video library of official channels (ADR-047). */
 export const COMMUNITY_API_ROOT = "/api/community/v1"
 
 /** A failed request: the HTTP status, and the problem code when wiki-service sent one. */

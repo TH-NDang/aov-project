@@ -1,0 +1,88 @@
+.hub-chat-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.hub-chat-field {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-text) 6%, transparent);
+}
+.hub-chat-field:focus-within {
+  border-color: var(--hub-accent-border);
+}
+.hub-chat-field > input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--hub-text);
+  /* Sixteen pixels, so a phone does not zoom into the line when it takes the focus. */
+  font-size: 16px;
+  line-height: 22px;
+  outline: none;
+}
+.hub-chat-field > input::placeholder {
+  color: var(--hub-muted);
+}
+.hub-chat-count {
+  flex: none;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.hub-chat-count[data-over] {
+  color: var(--hub-danger);
+  font-weight: 600;
+}
+.hub-chat-send {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hub-accent);
+  color: var(--hub-on-accent);
+}
+.hub-chat-send:disabled {
+  background: color-mix(in srgb, var(--hub-text) 10%, transparent);
+  color: var(--hub-muted);
+}
+.hub-chat-refused {
+  margin: 0;
+  padding-inline: 14px;
+  color: var(--hub-danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+.hub-chat-join {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-accent);
+  color: var(--hub-on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.hub-chat-closed {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--hub-radius-sm);
+  background: color-mix(in srgb, var(--hub-text) 6%, transparent);
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}

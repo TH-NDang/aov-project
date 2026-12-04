@@ -1,4 +1,4 @@
--- The video library of official YouTube channels shown on the Wiki (ADR-046). A channel is read in the background: its
+-- The video library of official YouTube channels shown on the Wiki (ADR-047). A channel is read in the background: its
 -- feed for new uploads, and its long-video and Shorts lists page by page for the back catalogue, from where the last
 -- run stopped. Recordings of live broadcasts are kept as LIVE, hidden until an editor shows one as a long video.
 CREATE TABLE community.video_channel (

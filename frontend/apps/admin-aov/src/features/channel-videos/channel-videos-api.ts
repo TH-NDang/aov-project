@@ -3,7 +3,7 @@ import type { LibraryCategory, LibraryForm, LibraryStatus } from "@aov/ui/lib/vi
 import { communityRequest } from "@/app/auth/session"
 import type { Request } from "@/lib/api/publishing-api"
 
-/** A video of an official channel as editors see it, whatever its status (ADR-046). */
+/** A video of an official channel as editors see it, whatever its status (ADR-047). */
 export interface ChannelVideo {
   id: string
   version: number

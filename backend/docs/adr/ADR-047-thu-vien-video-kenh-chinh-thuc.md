@@ -1,4 +1,4 @@
-# ADR-046 — Thư viện video của kênh chính thức
+# ADR-047 — Thư viện video của kênh chính thức
 
 **Trạng thái:** Chấp nhận  
 **Ngày:** 2026-12-04
@@ -17,9 +17,9 @@ YouTube trên Stream (ADR-034) đã có khóa Data API, ngân sách lượt gọ
 
 ## Quyết định
 
-- **Lưu vào `community-service`** (module `library`, V046): `community.video_channel` (kênh đọc, bật/tắt, tự hiện, chỗ dừng
+- **Lưu vào `community-service`** (module `library`, V047): `community.video_channel` (kênh đọc, bật/tắt, tự hiện, chỗ dừng
   của danh sách cũ, lỗi lần đọc cuối) và `community.library_video` (mã YouTube, dạng `VIDEO|SHORT|LIVE`, loại, tướng, trạng
-  thái `PUBLISHED|HIDDEN|DRAFT`, lượt xem, thời lượng, ngày đăng, `gone_at` khi YouTube không còn video). V046 thêm sẵn hai
+  thái `PUBLISHED|HIDDEN|DRAFT`, lượt xem, thời lượng, ngày đăng, `gone_at` khi YouTube không còn video). V047 thêm sẵn hai
   kênh trên, bật và tự hiện.
 - **Đọc nền mỗi 10 phút** (lần đầu 3 phút sau khi khởi động), chỉ khi có khóa Data API:
   - Video mới từ feed RSS của kênh (miễn phí, biết được Shorts); khi mọi video trong feed đều mới thì đọc thêm trang đầu của
@@ -29,6 +29,9 @@ YouTube trên Stream (ADR-034) đã có khóa Data API, ngân sách lượt gọ
   - Lượt xem và việc video còn trên YouTube của video 30 ngày gần nhất được đọc lại sau mỗi 12 giờ; kênh đổi tiêu đề video
     thì loại và tướng được đọc lại, trừ khi biên tập viên đã chọn.
   - Thư viện để lại 2.000 lượt mỗi ngày cho khung kênh trên Stream. Hết lượt thì dừng, ghi lỗi vào kênh, mai đọc tiếp.
+  - Chat trực tiếp (ADR-046) dùng chung khóa khi không có `YOUTUBE_CHAT_API_KEY`, với 3.000 lượt riêng. Lấy hết video cũ
+    tốn chừng 720 lượt một lần; sau đó thư viện chỉ tốn vài trăm lượt mỗi ngày, nên hai phần hiếm khi chạm 10.000 của
+    Google. Nếu Google báo hết quota, cả hai tự dừng tới ngày mới.
 - **Buổi phát trực tiếp:** video có `liveStreamingDetails` dài hơn 30 phút (hoặc chưa biết thời lượng) là bản ghi của buổi
   phát, lưu dạng `LIVE` và ẩn. Phát sóng ngắn hơn là công chiếu, giữ như video thường. Đang phát hoặc mới hẹn thì chưa lưu.
   Biên tập viên hiện được một buổi phát; Wiki thấy nó như video dài.

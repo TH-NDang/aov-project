@@ -21,7 +21,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.springframework.data.domain.Persistable;
 
-/** An upload of an official channel: what it is about, the heroes it shows, whether the Wiki shows it (ADR-046). */
+/** An upload of an official channel: what it is about, the heroes it shows, whether the Wiki shows it (ADR-047). */
 @Entity
 @Table(schema = "community", name = "library_video")
 public class LibraryVideoRecord implements Persistable<UUID> {

@@ -94,6 +94,21 @@
 .tn-room[data-shape="stack"] > .tn-room-side {
   padding-bottom: 8px;
 }
+/*
+ * The chat of a live broadcast runs down beside the video and the line under it; on a phone it follows the line and
+ * takes what is left of the screen, within bounds, so the page under it can still be reached.
+ */
+.tn-room[data-chat]:is([data-shape="side"], [data-shape="turned"]) > .tn-room-side {
+  grid-row: span 2;
+  height: calc(var(--room-video-h) + var(--room-bar-h));
+}
+.tn-room[data-chat]:is([data-shape="side"], [data-shape="turned"]) > .tn-room-bar {
+  grid-column: 1;
+}
+.tn-room[data-chat][data-shape="stack"] > .tn-room-side {
+  height: clamp(320px, 100dvh - var(--hub-topbar) - var(--room-video-h) - var(--room-bar-h), 640px);
+  padding-bottom: 0;
+}
 .tn-room-bar {
   min-width: 0;
   grid-column: 1 / -1;

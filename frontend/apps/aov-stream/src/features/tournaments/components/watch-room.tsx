@@ -4,6 +4,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { showRoom } from "../../../components/video-place"
 import { watch } from "../../../components/watch-session"
+import { chatMissing, chatVideo, useChatRoom } from "../../../lib/use-live-chat"
 import { turnedOver } from "../../../lib/watch-shape"
 import type { RoomBar, WatchMatch } from "../../../lib/watch-types"
 import { roomInside } from "./room-inside"
@@ -13,8 +14,12 @@ import { WatchScreen } from "./watch-screen"
 import { WatchStandIn } from "./watch-stand-in"
 import "./watch-room.css"
 
-/** What stands under the video: the story of the match, its games as tabs where nothing is timed, or neither. */
-function barKind({ story, live }: WatchMatch, failed: boolean): RoomBar {
+/**
+ * What stands under the video: the chat of a broadcast that is on, the story of the match, its games as tabs where
+ * nothing is timed, or neither.
+ */
+function barKind({ story, live }: WatchMatch, failed: boolean, chat: boolean): RoomBar {
+  if (live && chat) return "CHAT"
   if (!story.chapters.length || (live && story.level !== "TIMED")) return "NONE"
   return failed || story.level === "PLAIN" ? "TABS" : "STORY"
 }
@@ -37,7 +42,11 @@ function useTurned(room: RefObject<HTMLElement | null>, width: number, height: n
 export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFacts }): ReactNode {
   const { text } = useStreamLocale()
   const failed = useWatch((view) => view.failure != null)
-  const kind = barKind(match, failed)
+  // A stream that is on has the room's chat, unless the site keeps none for its video.
+  const video = chatVideo(useWatch((view) => view.video))
+  const chatRoom = useChatRoom(match.live ? video : null)
+  const chat = match.live && !!video && !chatMissing(chatRoom)
+  const kind = barKind(match, failed, chat)
   const { width, height, shape } = useRoomShape(kind)
   const room = useRef<HTMLElement>(null)
   useTurned(room, width, height)
@@ -55,6 +64,7 @@ export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFact
       data-shape={shape.shape}
       data-density={shape.density}
       data-phone={shape.phone || undefined}
+      data-chat={kind === "CHAT" || undefined}
       data-entering={entering || undefined}
       onAnimationEnd={() => setEntering(false)}
       tabIndex={-1}
@@ -65,6 +75,7 @@ export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFact
           "--room-video-w": `${shape.video.width}px`,
           "--room-video-h": `${shape.video.height}px`,
           "--room-side-w": `${shape.companion}px`,
+          "--room-bar-h": `${shape.bar}px`,
         } as CSSProperties
       }
     >

@@ -42,7 +42,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The video library of official channels (ADR-046), read from a stubbed YouTube and driven through HTTP. */
+/** The video library of official channels (ADR-047), read from a stubbed YouTube and driven through HTTP. */
 @CommunityApplicationTest
 class VideoLibraryApiIntegrationTest {
     private static final String EDITOR = "editor";

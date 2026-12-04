@@ -33,7 +33,7 @@ function readShow(value: string | null): Show {
 }
 
 /**
- * Videos and Shorts of the official channels (ADR-046). It opens on shelves: the newest Shorts, then the newest videos
+ * Videos and Shorts of the official channels (ADR-047). It opens on shelves: the newest Shorts, then the newest videos
  * of each category. A chip lists the Shorts or one category in full, and a hero narrows everything to the videos that
  * name the hero. Shorts play one screen each; long videos play in the Wiki's theater.
  */
