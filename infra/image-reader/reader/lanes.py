@@ -31,6 +31,14 @@ MIN_CONTRAST = 0.12
 MARGIN = 0.08
 # A name and a mark are paired only when the mark lies within this many of its own sides of the name.
 REACH = 8.0
+# A broadcast draws all its lane marks at one size, and they read about equally well. A mark smaller or larger than the
+# strongest by more than this factor, or weaker by more than this score, is something else that looks a little like a
+# mark (a jersey stripe, a corner of a logo): it must not take a name only because it lies closer to it.
+SET_SIZE = 1.3
+SET_SCORE = 0.2
+# Within the set, a weaker mark counts as lying farther away: this many of its sides per point of score (on 0 to 1)
+# below the strongest. Nearness alone then decides only between marks that read about equally well.
+WEAKER = 5.0
 
 _TOP = {
     "fill": [[(2, 2), (43.9, 2), (33.9, 12), (12, 12), (12, 33.9), (2, 43.9)]],
@@ -170,8 +178,12 @@ class LaneFinder:
 
 
 def pair(names: list[tuple[float, float, float, float]], marks: list[LaneMark], limit: int = 10) -> list[int | None]:
-    """For each name box, the index of its mark, or None: one mark per name, all pairs together closest."""
-    near = [m for m in range(len(marks)) if any(_gap(box, marks[m].box) <= REACH * marks[m].box[2] for box in names)]
+    """For each name box, the index of its mark, or None: one mark per name, all pairs together closest. Only the marks
+    of the broadcast's own set, the size of the strongest and nearly as strong, are given to names, and a weaker mark
+    counts as farther."""
+    strongest = max(marks, key=lambda m: m.score, default=None)
+    near = [m for m in range(len(marks)) if any(_gap(box, marks[m].box) <= REACH * marks[m].box[2] for box in names)
+            and _of_set(marks[m], strongest)]
     order = sorted(near, key=lambda m: -marks[m].score)[:limit]
     if not names or not order:
         return [None] * len(names)
@@ -184,7 +196,7 @@ def pair(names: list[tuple[float, float, float, float]], marks: list[LaneMark], 
             reach = REACH * mark[2]
             gap = _gap(box, mark)
             if gap <= reach:
-                cost[n, c] = gap
+                cost[n, c] = gap + WEAKER * mark[2] * (strongest.score - marks[m].score)
         alone[n] = REACH * max((marks[m].box[2] for m in order), default=1)
     # Fewest total over every way to give marks to names (each mark to one name at most), by the marks taken so far.
     best = {0: (0.0, ())}
@@ -201,6 +213,11 @@ def pair(names: list[tuple[float, float, float, float]], marks: list[LaneMark], 
         best = step
     _, chosen = min(best.values(), key=lambda v: v[0])
     return [None if c is None else order[c] for c in chosen]
+
+
+def _of_set(mark: LaneMark, strongest: LaneMark) -> bool:
+    side = strongest.box[2]
+    return mark.score >= strongest.score - SET_SCORE and side / SET_SIZE <= mark.box[2] <= side * SET_SIZE
 
 
 def _gap(a, b) -> float:

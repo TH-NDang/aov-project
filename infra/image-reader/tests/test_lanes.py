@@ -51,3 +51,17 @@ class PairTest(unittest.TestCase):
     def test_gives_a_mark_to_one_name_only(self):
         marks = [LaneMark("MID", (100, 100, 20, 20), 0.9)]
         self.assertEqual(sorted(pair([(100, 125, 60, 16), (100, 160, 60, 16)], marks), key=str), [0, None])
+
+    def test_does_not_give_a_name_a_weak_mark_only_because_it_lies_closer(self):
+        # The card's own mark is far above the name; a jersey stripe that looks a little like a mark lies close to it.
+        marks = [LaneMark("MID", (100, 100, 30, 30), 0.85), LaneMark("DRAGON", (110, 210, 30, 30), 0.64)]
+        self.assertEqual(pair([(100, 260, 60, 12)], marks), [0])
+
+    def test_does_not_give_a_name_a_mark_of_another_size(self):
+        marks = [LaneMark("MID", (100, 100, 30, 30), 0.85), LaneMark("TOP", (100, 230, 14, 14), 0.8)]
+        self.assertEqual(pair([(100, 260, 60, 12)], marks), [0])
+
+    def test_takes_the_stronger_of_two_marks_at_about_the_same_distance(self):
+        # The mark beside the name reads well; a weaker one a little nearer, above it, is part of the scoreboard.
+        marks = [LaneMark("TOP", (0, 760, 19, 19), 0.86), LaneMark("DRAGON", (53, 720, 19, 19), 0.68)]
+        self.assertEqual(pair([(47, 761, 93, 20)], marks), [0])

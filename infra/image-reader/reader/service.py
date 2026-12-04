@@ -35,7 +35,7 @@ from .logos import LogoFinder, decode_logo
 from .matcher import Matcher, Template, TemplateSet
 from .names import Name, find_names
 from .store import IconStore
-from .text import TextReader
+from .text import TextReader, overlap
 
 ICON_KINDS = set(SHAPE_OF_KIND)
 LOGO_KINDS = {"team"}
@@ -117,8 +117,14 @@ class Reader:
                 if hit.count is not None and hit.name.kind == "arcana":
                     entry["count"] = hit.count
                 entries[key] = entry
+            # The picture is read at two sizes, so a name may be read twice in one place: that is one find.
+            kept: list[dict] = []
+            for entry in sorted(entries.values(), key=lambda e: -e["score"]):
+                if not any(k["kind"] == entry["kind"] and k["id"] == entry["id"]
+                           and overlap(k["box"], entry["box"]) > 0.5 for k in kept):
+                    kept.append(entry)
             timings["text"] = time.perf_counter() - mark
-            players = [entry for entry in entries.values() if entry["kind"] == "player"]
+            players = [entry for entry in kept if entry["kind"] == "player"]
             if players:
                 mark = time.perf_counter()
                 marks = self.lanes.find(picture)
@@ -126,7 +132,7 @@ class Reader:
                     if index is not None:
                         entry["lane"] = marks[index].lane
                 timings["lanes"] = time.perf_counter() - mark
-            found += entries.values()
+            found += kept
         timings["total"] = time.perf_counter() - started
         height, width = picture.shape[:2]
         return {"found": found, "width": width, "height": height, "missingIcons": missing,

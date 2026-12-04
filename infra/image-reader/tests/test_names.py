@@ -27,6 +27,10 @@ class NamesTest(unittest.TestCase):
     def test_finds_nothing_in_unrelated_text(self):
         self.assertEqual(find_names(["Saigon Phantom 2 - 1 Boom Esports", "Level 7"], ARCANA), [])
 
+    def test_does_not_look_for_a_name_of_one_letter(self):
+        players = [Name("p1", "player", "Weiyu"), Name("p1", "player", "X")]
+        self.assertEqual([(h.name.text, h.line) for h in find_names(["x", "DCG WEIYU"], players)], [("Weiyu", 1)])
+
     def test_reads_a_count_written_before_the_name(self):
         hits = find_names(["10x Hủy Diệt"], ARCANA)
         self.assertEqual([(h.name.id, h.count) for h in hits], [("a1", 10)])
