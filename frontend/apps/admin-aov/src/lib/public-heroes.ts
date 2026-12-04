@@ -3,6 +3,7 @@ import { backendRequest } from "@/app/auth/session"
 
 /** A hero as the public Wiki lists it: its code, its name and the face shown next to it. */
 export interface PublicHero {
+  id: string
   code: string
   name: string
   head?: string
@@ -10,7 +11,7 @@ export interface PublicHero {
 
 type HeroList = {
   page: {
-    items: { code: string; name: string; head?: { currentVersion?: { url?: string } | null } | null }[]
+    items: { id: string; code: string; name: string; head?: { currentVersion?: { url?: string } | null } | null }[]
     page: number
     size: number
     totalElements: number
@@ -27,7 +28,12 @@ export async function loadPublicHeroes(signal?: AbortSignal): Promise<PublicHero
   for (let page = 0; ; page++) {
     const { page: slice } = await backendRequest<HeroList>(`/heroes?page=${page}&size=${PAGE_SIZE}`, { signal })
     heroes.push(
-      ...slice.items.map((hero) => ({ code: hero.code, name: hero.name, head: hero.head?.currentVersion?.url })),
+      ...slice.items.map((hero) => ({
+        id: hero.id,
+        code: hero.code,
+        name: hero.name,
+        head: hero.head?.currentVersion?.url,
+      })),
     )
     if (!slice.items.length || (page + 1) * slice.size >= slice.totalElements) return heroes
   }

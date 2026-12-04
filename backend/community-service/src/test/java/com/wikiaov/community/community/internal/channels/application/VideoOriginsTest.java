@@ -125,6 +125,11 @@ class VideoOriginsTest {
         }
 
         @Override
+        public Optional<UploadPage> playlist(String playlistId, @Nullable String pageToken, int size) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<VideoFacts> videos(Collection<String> ids) {
             calls.add("videos:" + String.join(",", ids));
             var found = new ArrayList<VideoFacts>();

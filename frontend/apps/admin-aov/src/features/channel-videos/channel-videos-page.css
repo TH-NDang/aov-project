@@ -1,0 +1,95 @@
+/* In the components layer so Tailwind utilities on the same elements can still override. */
+@layer components {
+  /* Phones see the channels as a strip to swipe above the videos; wide screens keep them in a column beside them. */
+  .cv-layout {
+    display: grid;
+    gap: 16px;
+    grid-template-areas:
+      "channels"
+      "videos";
+    min-width: 0;
+  }
+  .cv-layout-videos {
+    grid-area: videos;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+  }
+  .cv-layout-channels {
+    grid-area: channels;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .cv-channels {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 84%);
+    gap: 8px;
+    margin-inline: -4px;
+    padding: 0 4px 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .cv-filters {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cv-filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .cv-videos {
+    display: grid;
+    gap: 8px;
+  }
+  /* The selection stays at the foot of the screen while the editor scrolls on to pick more. */
+  .cv-bulk {
+    position: sticky;
+    bottom: 12px;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--aov-accent);
+    border-radius: var(--aov-radius-card);
+    background: var(--aov-raised);
+    box-shadow: var(--aov-shadow-lg);
+  }
+  .cv-bulk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  @media (min-width: 900px) {
+    .cv-layout {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      grid-template-areas: "videos channels";
+      align-items: start;
+    }
+    .cv-layout-channels {
+      position: sticky;
+      top: 72px;
+    }
+    .cv-channels {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      margin-inline: 0;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+}

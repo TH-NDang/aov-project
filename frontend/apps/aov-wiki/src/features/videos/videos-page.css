@@ -1,0 +1,323 @@
+/* The video library: a lead with the channels, a bar of chips, then shelves or one long grid. */
+.wiki-vids {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  min-width: 0;
+  padding-bottom: 32px;
+}
+
+.wiki-vids-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.wiki-vids-lead-title {
+  display: grid;
+  gap: 2px;
+}
+.wiki-vids-lead h1 {
+  font: var(--wiki-type-page);
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-vids-lead p {
+  font: var(--wiki-type-subtitle);
+  margin: 0;
+  color: var(--aov-text-soft);
+}
+.wiki-vids-lead ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-vids-lead a {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--wiki-edge);
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-vids-lead a:hover {
+  border-color: var(--wiki-edge-bright);
+  background: var(--aov-raised);
+}
+.wiki-vids-lead img,
+.wiki-vids-seal-blank {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--aov-wiki-gold);
+  background: var(--aov-sunken);
+}
+
+/* Chips of the kinds on the left, the hero on the right; on a phone the chips scroll sideways under the hero. */
+.wiki-vids-bar {
+  position: sticky;
+  z-index: 3;
+  top: var(--wiki-header-height);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 calc(var(--wiki-gutter) * -1);
+  padding: 8px var(--wiki-gutter);
+  background: color-mix(in srgb, var(--aov-bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+.wiki-vids-chips {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wiki-vids-chips button,
+.wiki-vids-hero-pick,
+.wiki-vids-hero-chip {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-vids-chips button:hover,
+.wiki-vids-hero-pick:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-vids-chips button[aria-pressed="true"] {
+  border-color: var(--wiki-edge-bright);
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-vids-chips small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-vids-hero-pick {
+  border-color: var(--wiki-edge);
+}
+.wiki-vids-hero-chip {
+  padding-left: 3px;
+  border-color: var(--aov-wiki-gold);
+  color: var(--aov-text);
+}
+.wiki-vids-hero-chip img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.wiki-vids-hero-menu {
+  display: grid;
+  gap: 10px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 12px;
+}
+.wiki-vids-hero-menu input {
+  font: var(--wiki-type-body);
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-sunken);
+  color: var(--aov-text);
+}
+.wiki-vids-hero-menu ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+  max-height: min(360px, 55dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.wiki-vids-hero-menu li button {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  background: none;
+  color: var(--aov-text-soft);
+  text-align: center;
+  cursor: pointer;
+}
+.wiki-vids-hero-menu li button:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-vids-hero-menu li img,
+.wiki-vids-hero-blank {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--aov-sunken);
+  box-shadow: 0 0 0 1px var(--wiki-edge);
+}
+
+.wiki-vids-shelf {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.wiki-vids-shelf-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  background: var(--wiki-section-rule);
+}
+.wiki-vids-shelf-head h2,
+.wiki-vids-grid-title {
+  font: var(--wiki-type-section);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-vids-shelf-head small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-vids-shelf-head button {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--aov-accent);
+  cursor: pointer;
+}
+
+/* One row that scrolls sideways: tall Shorts or wide videos, a card and a part of the next showing. */
+.wiki-vids-rail {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 12px;
+  margin: 0 calc(var(--wiki-gutter) * -1);
+  padding: 0 var(--wiki-gutter) 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--wiki-gutter);
+  scrollbar-width: thin;
+  list-style: none;
+}
+.wiki-vids-rail > li {
+  scroll-snap-align: start;
+}
+.wiki-vids-rail[data-shape="tall"] {
+  grid-auto-columns: clamp(132px, 15vw, 176px);
+}
+.wiki-vids-rail[data-shape="wide"] {
+  grid-auto-columns: clamp(240px, 24vw, 300px);
+}
+
+/* The page's first shelf: its newest video large, the next four in a column beside it. */
+.wiki-vids-spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-vids-spotlight > li:first-child {
+  grid-row: span 2;
+}
+
+.wiki-vids-grid {
+  display: grid;
+  gap: 18px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-vids-grid[data-shape="wide"] {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+.wiki-vids-grid[data-shape="tall"] {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.wiki-vids-empty {
+  font: var(--wiki-type-body);
+  margin: 24px 0;
+  color: var(--aov-muted);
+  text-align: center;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-vids {
+    gap: 18px;
+  }
+  .wiki-vids-lead {
+    display: grid;
+  }
+  .wiki-vids-lead ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .wiki-vids-lead a {
+    white-space: nowrap;
+  }
+  .wiki-vids-bar {
+    flex-direction: row-reverse;
+  }
+  .wiki-vids-rail[data-shape="tall"] {
+    grid-auto-columns: 38vw;
+  }
+  .wiki-vids-rail[data-shape="wide"] {
+    grid-auto-columns: 78vw;
+  }
+  /* A phone shows the first shelf as its big card over the next four, two by two. */
+  .wiki-vids-spotlight {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 14px 10px;
+  }
+  .wiki-vids-spotlight > li:first-child {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+  .wiki-vids-grid[data-shape="wide"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wiki-vids-grid[data-shape="tall"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}

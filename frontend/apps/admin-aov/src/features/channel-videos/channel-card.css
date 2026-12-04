@@ -1,0 +1,91 @@
+/* In the components layer so Tailwind utilities on the same elements can still override. */
+@layer components {
+  /* A channel reads like a scoreboard: what of it is on the Wiki, big, and how the last reading went underneath. */
+  .cv-channel {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--aov-success);
+    border-radius: var(--aov-radius-card);
+    background: var(--aov-raised);
+    scroll-snap-align: start;
+  }
+  .cv-channel[data-health="failing"] {
+    border-left-color: var(--aov-danger);
+  }
+  .cv-channel[data-health="off"] {
+    border-left-color: var(--aov-line-strong);
+  }
+  .cv-channel[data-filtering] {
+    box-shadow: 0 0 0 2px var(--aov-accent-soft);
+  }
+  .cv-channel-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cv-channel-avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--aov-accent-soft);
+    color: var(--aov-accent);
+    font-weight: 700;
+    object-fit: cover;
+  }
+  .cv-channel-counts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+  }
+  .cv-channel-counts > div {
+    display: grid;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: var(--aov-radius-control);
+    background: var(--aov-sunken);
+    text-align: center;
+  }
+  .cv-channel-counts dt {
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .cv-channel-counts dd {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cv-channel-counts > div[data-muted] dd {
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+  .cv-channel[data-health="off"] .cv-channel-counts dd {
+    color: var(--muted-foreground);
+  }
+  .cv-channel-failure {
+    color: var(--aov-danger);
+    overflow-wrap: anywhere;
+  }
+  .cv-channel-switches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .cv-channel-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+}

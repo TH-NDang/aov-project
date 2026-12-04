@@ -104,3 +104,15 @@ community:
     daily-units: 8000
     channel-ttl: PT24H
     videos-ttl: PT30M
+  video-library:
+    # Videos and Shorts of official channels shown on the Wiki (ADR-047), read in the background through the YouTube
+    # Data API; nothing is read without its key.
+    enabled: ${COMMUNITY_VIDEO_LIBRARY_ENABLED:true}
+    initial-delay: PT3M
+    refresh-every: PT10M
+    # Pages of 50 per list and channel each run until the back catalogue is in: 2 units a page.
+    pages-per-run: 20
+    # Units left each day for readers of channel panels.
+    keep-free-units: 2000
+    recent-days: 30
+    facts-every: PT12H

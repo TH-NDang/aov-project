@@ -8,7 +8,7 @@ import java.time.ZoneId;
  * The Data API units spent today. Google's quota restarts at midnight Pacific time; once the configured share is spent,
  * or Google refuses for the quota, channels are shown from their feeds alone until then.
  */
-class YouTubeBudget {
+public class YouTubeBudget {
     private static final ZoneId QUOTA_DAY = ZoneId.of("America/Los_Angeles");
     private final int dailyUnits;
     private final Clock clock;
@@ -22,9 +22,16 @@ class YouTubeBudget {
     }
 
     /** Takes one unit when one is left today. */
-    synchronized boolean spend() {
+    public synchronized boolean spend() {
+        return spend(0);
+    }
+
+    /**
+     * Takes one unit when more than {@code keepFree} are left today, so background work leaves room for readers.
+     */
+    public synchronized boolean spend(int keepFree) {
         roll();
-        if (spent >= dailyUnits) {
+        if (spent + Math.max(0, keepFree) >= dailyUnits) {
             return false;
         }
         spent++;
@@ -32,12 +39,12 @@ class YouTubeBudget {
     }
 
     /** Google refused for the quota: nothing more is spent today. */
-    synchronized void exhaust() {
+    public synchronized void exhaust() {
         roll();
         spent = dailyUnits;
     }
 
-    synchronized int spent() {
+    public synchronized int spent() {
         roll();
         return spent;
     }

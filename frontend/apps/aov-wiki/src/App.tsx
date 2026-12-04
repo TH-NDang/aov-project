@@ -39,6 +39,9 @@ const MapPage = lazy(() => import("./features/modes/map/map-page").then((module)
 const ModeDetailPage = lazy(() =>
   import("./features/modes/mode-detail-page").then((module) => ({ default: module.ModeDetailPage })),
 )
+const VideosPage = lazy(() =>
+  import("./features/videos/videos-page").then((module) => ({ default: module.VideosPage })),
+)
 const AccountSettingsPage = lazy(() =>
   import("./features/account/account-settings-page").then((module) => ({ default: module.AccountSettingsPage })),
 )
@@ -131,6 +134,14 @@ export default function App() {
               element={
                 <Suspense fallback={<SkinDirectoryLoading />}>
                   <SkinDirectory />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/videos"
+              element={
+                <Suspense fallback={null}>
+                  <VideosPage />
                 </Suspense>
               }
             />

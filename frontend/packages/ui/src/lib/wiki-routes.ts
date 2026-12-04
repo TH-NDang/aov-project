@@ -43,6 +43,7 @@ const SECTION_WORDS = {
   modes: words("che-do", "modes"),
   map: words("ban-do", "map"),
   updates: words("cap-nhat", "updates"),
+  videos: words("video", "videos"),
   contact: words("lien-he", "contact"),
   account: words("tai-khoan", "account"),
 } as const

@@ -25,6 +25,12 @@ public interface YouTubeSource {
     /** A page of the channel's uploads, newest first; empty when the channel has no uploads list. One unit. */
     Optional<UploadPage> uploads(String channelId, @Nullable String pageToken, int size);
 
+    /**
+     * A page of a playlist, newest first for a channel's own lists; empty when the playlist does not exist. One unit.
+     * Besides {@code UU…}, every channel has {@code UULF…} for its long videos and {@code UUSH…} for its Shorts.
+     */
+    Optional<UploadPage> playlist(String playlistId, @Nullable String pageToken, int size);
+
     /** The public videos among these ids (at most 50); private and removed ones are left out. One unit. */
     List<VideoFacts> videos(Collection<String> ids);
 
@@ -69,7 +75,10 @@ public interface YouTubeSource {
         }
     }
 
-    /** {@code channelId} and {@code channelTitle} name the channel that published the video. */
+    /**
+     * {@code channelId} and {@code channelTitle} name the channel that published the video; {@code streamed} says it
+     * is, or was, a live broadcast.
+     */
     record VideoFacts(
             String id,
             String title,
@@ -78,11 +87,19 @@ public interface YouTubeSource {
             @Nullable Long viewCount,
             @Nullable Broadcast broadcast,
             @Nullable String channelId,
-            @Nullable String channelTitle
+            @Nullable String channelTitle,
+            boolean streamed
     ) {
         public VideoFacts(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
                 @Nullable Long viewCount, @Nullable Broadcast broadcast) {
-            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, null, null);
+            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, null, null, broadcast != null);
+        }
+
+        public VideoFacts(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
+                @Nullable Long viewCount, @Nullable Broadcast broadcast, @Nullable String channelId,
+                @Nullable String channelTitle) {
+            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, channelId, channelTitle,
+                    broadcast != null);
         }
     }
 

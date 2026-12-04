@@ -10,6 +10,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api/wiki": { target: process.env.WIKI_API_TARGET || "http://localhost:8080", changeOrigin: true },
+      "/api/community": { target: process.env.COMMUNITY_API_TARGET || "http://localhost:8082", changeOrigin: true },
       "/media/": {
         target: process.env.WIKI_MEDIA_FILER_TARGET || "http://localhost:8888",
         changeOrigin: true,
@@ -29,6 +30,7 @@ export default defineConfig({
   preview: {
     proxy: {
       "/api/wiki": { target: process.env.WIKI_API_TARGET || "http://localhost:8080", changeOrigin: true },
+      "/api/community": { target: process.env.COMMUNITY_API_TARGET || "http://localhost:8082", changeOrigin: true },
       "/media/": {
         target: process.env.WIKI_MEDIA_FILER_TARGET || "http://localhost:8888",
         changeOrigin: true,

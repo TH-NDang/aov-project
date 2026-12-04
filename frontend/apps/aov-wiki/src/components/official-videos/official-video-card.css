@@ -1,0 +1,176 @@
+/* A long video of an official channel: a wide still in a thin gilded edge, then two lines of text. */
+.wiki-ov-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wiki-ov-card-still {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-sunken);
+  box-shadow: inset 0 0 0 1px var(--wiki-edge);
+}
+.wiki-ov-card-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+.wiki-ov-card:hover .wiki-ov-card-still img {
+  transform: scale(1.04);
+}
+.wiki-ov-card:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: 3px;
+  border-radius: var(--aov-radius-card);
+}
+.wiki-ov-card-kind,
+.wiki-ov-card-length {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  position: absolute;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+}
+.wiki-ov-card-kind {
+  top: 6px;
+  left: 6px;
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-ov-card-length {
+  right: 6px;
+  bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-ov-card-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  opacity: 0;
+  background: radial-gradient(circle, rgb(0 0 0 / 0.35) 0 22px, transparent 23px);
+  transition: opacity 0.2s ease;
+}
+.wiki-ov-card:hover .wiki-ov-card-play,
+.wiki-ov-card:focus-visible .wiki-ov-card-play {
+  opacity: 1;
+}
+.wiki-ov-card-title {
+  font: var(--wiki-type-entry);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--aov-text);
+}
+.wiki-ov-card[data-size="large"] .wiki-ov-card-title {
+  font: var(--wiki-type-section);
+  -webkit-line-clamp: 3;
+}
+.wiki-ov-card-meta {
+  font: var(--wiki-type-meta);
+  display: grid;
+  color: var(--aov-muted);
+}
+.wiki-ov-card-channel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-ov-card-reach > span + span::before {
+  content: "·";
+  margin: 0 6px;
+}
+
+/* The heroes a video names, as small round faces over the bottom corner of its picture. */
+.wiki-ov-faces {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: flex;
+}
+.wiki-ov-faces img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--aov-wiki-gold);
+  background: var(--aov-sunken);
+  object-fit: cover;
+}
+.wiki-ov-faces img + img {
+  margin-left: -8px;
+}
+
+/* A Short: a tall card the picture fills, the words over a dark fade at its foot. */
+.wiki-ov-short {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--aov-sunken);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--wiki-edge);
+}
+.wiki-ov-short img[data-still] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+/* The wide still of a Short holds the tall picture between two bars: zoom past them. */
+.wiki-ov-short img[data-still="hq"] {
+  transform: scale(1.34);
+}
+.wiki-ov-short:hover img[data-still="tall"] {
+  transform: scale(1.04);
+}
+.wiki-ov-short:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: 3px;
+}
+.wiki-ov-short .wiki-ov-faces {
+  top: 8px;
+  bottom: auto;
+  left: 8px;
+}
+.wiki-ov-short-text {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 2px;
+  padding: 36px 10px 10px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.5) 60%, transparent);
+}
+.wiki-ov-short-title {
+  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wiki-ov-short-views {
+  font: 400 0.75rem/1rem var(--wiki-font-reading);
+  color: rgb(255 255 255 / 0.8);
+}

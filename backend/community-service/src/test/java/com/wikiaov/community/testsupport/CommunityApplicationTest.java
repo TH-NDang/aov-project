@@ -17,7 +17,7 @@ import org.springframework.context.annotation.Import;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @DockerBacked
-@SpringBootTest
+@SpringBootTest(properties = "community.video-library.enabled=false")
 @AutoConfigureMockMvc
 @Import(PostgresTestConfiguration.class)
 public @interface CommunityApplicationTest {

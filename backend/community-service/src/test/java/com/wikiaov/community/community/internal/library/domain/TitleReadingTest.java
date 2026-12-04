@@ -1,0 +1,75 @@
+package com.wikiaov.community.community.internal.library.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.wikiaov.community.community.internal.library.domain.TitleReading.HeroName;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class TitleReadingTest {
+    private static final UUID NAKROTH = UUID.randomUUID();
+    private static final UUID TEL_ANNAS = UUID.randomUUID();
+    private static final UUID NGO_KHONG = UUID.randomUUID();
+    private static final UUID FLOWBORN = UUID.randomUUID();
+    private static final UUID FLOWBORN_MAGE = UUID.randomUUID();
+    private static final UUID MAX = UUID.randomUUID();
+
+    private final TitleReading reading = TitleReading.of(List.of(
+            new HeroName(NAKROTH, List.of("Nakroth", "Nak")),
+            new HeroName(TEL_ANNAS, List.of("Tel'Annas")),
+            new HeroName(NGO_KHONG, List.of("Ngộ Không", "Wukong")),
+            new HeroName(FLOWBORN, List.of("Flowborn")),
+            new HeroName(FLOWBORN_MAGE, List.of("Flowborn Mage")),
+            new HeroName(MAX, List.of("Max", "", "X"))));
+
+    @Test
+    void theFirstCategoryWhoseWordsATitleHoldsWins() {
+        assertThat(TitleReading.category("Hướng dẫn chơi Nakroth đi rừng mùa 4")).isEqualTo(LibraryCategory.GUIDE);
+        assertThat(TitleReading.category("Hiệu ứng chiêu thức trang phục Tel'Annas Kiếm Thánh"))
+                .isEqualTo(LibraryCategory.SKIN);
+        assertThat(TitleReading.category("Highlight Saigon Phantom vs V Gaming | ĐTDV mùa Đông 2026"))
+                .isEqualTo(LibraryCategory.HIGHLIGHT);
+        assertThat(TitleReading.category("Saigon Phantom vs V Gaming - Ván 1 | Đấu Trường Danh Vọng"))
+                .isEqualTo(LibraryCategory.ESPORTS);
+        assertThat(TitleReading.category("Cập nhật phiên bản mới: cân bằng tướng")).isEqualTo(LibraryCategory.UPDATE);
+        assertThat(TitleReading.category("Tướng mới Flowborn ra mắt")).isEqualTo(LibraryCategory.HERO);
+        assertThat(TitleReading.category("Cốt truyện Liên Quân: hoạt hình mới")).isEqualTo(LibraryCategory.LORE);
+        assertThat(TitleReading.category("Sự kiện sinh nhật 8 tuổi")).isEqualTo(LibraryCategory.EVENT);
+        assertThat(TitleReading.category("Một ngày ở văn phòng")).isEqualTo(LibraryCategory.OTHER);
+    }
+
+    @Test
+    void categoryWordsMatchWholeWordsOnly() {
+        assertThat(TitleReading.category("Canvas mới cho mùa này")).isEqualTo(LibraryCategory.OTHER);
+        assertThat(TitleReading.category("Top 50 khoảnh khắc")).isEqualTo(LibraryCategory.HIGHLIGHT);
+        assertThat(TitleReading.category("Top 50 thú vị")).isEqualTo(LibraryCategory.OTHER);
+    }
+
+    @Test
+    void heroesComeInTheOrderTheTitleNamesThemOnceEach() {
+        assertThat(reading.heroes("Ngộ Không vs Nakroth: ai mạnh hơn? Nakroth thắng"))
+                .containsExactly(NGO_KHONG, NAKROTH);
+    }
+
+    @Test
+    void aLongerNameWinsOverAShorterOneInsideIt() {
+        assertThat(reading.heroes("Flowborn Mage combo")).containsExactly(FLOWBORN_MAGE);
+        assertThat(reading.heroes("Flowborn Mage và Flowborn")).containsExactly(FLOWBORN_MAGE, FLOWBORN);
+    }
+
+    @Test
+    void namesAreReadWithOrWithoutTheirApostropheAndAnyCase() {
+        assertThat(reading.heroes("TELANNAS xạ thủ")).containsExactly(TEL_ANNAS);
+        assertThat(reading.heroes("Tel’Annas xạ thủ")).containsExactly(TEL_ANNAS);
+        assertThat(reading.heroes("wukong #shorts")).containsExactly(NGO_KHONG);
+    }
+
+    @Test
+    void aNameInsideAnotherWordOrWithoutItsAccentsIsNotAHero() {
+        assertThat(reading.heroes("Maximum damage")).isEmpty();
+        assertThat(reading.heroes("Ngo Khong")).isEmpty();
+        assertThat(reading.heroes("X")).isEmpty();
+        assertThat(reading.heroes(null)).isEmpty();
+    }
+}

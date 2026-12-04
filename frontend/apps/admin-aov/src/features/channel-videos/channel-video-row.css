@@ -1,0 +1,178 @@
+/* In the components layer so Tailwind utilities on the same elements can still override. */
+@layer components {
+  /*
+   * A video reads like a film strip: the still on the left, what it is in the middle, and the editor's tags beside it on
+   * wide screens or under it on phones. A Short keeps its tall still, so the strip is narrower there.
+   */
+  .cv-video {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-areas:
+      "media main"
+      "controls controls";
+    gap: 8px 12px;
+    align-items: start;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--aov-radius-card);
+    background: var(--card);
+  }
+  .cv-video[data-form="short"] {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .cv-video[data-form="live"] {
+    border-style: dashed;
+  }
+  .cv-video[data-selected] {
+    border-color: var(--aov-accent);
+    background: var(--aov-accent-soft);
+  }
+  .cv-video-media {
+    position: relative;
+    grid-area: media;
+  }
+  .cv-video-thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--aov-radius-media);
+    background: var(--aov-sunken);
+    cursor: pointer;
+  }
+  .cv-video[data-form="short"] .cv-video-thumb {
+    aspect-ratio: 9 / 16;
+  }
+  .cv-video-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cv-video:not([data-status="published"]) .cv-video-thumb img {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+  }
+  .cv-video-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: rgb(0 0 0 / 0.15);
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  .cv-video-thumb:hover .cv-video-play,
+  .cv-video-thumb:focus-visible .cv-video-play {
+    opacity: 1;
+  }
+  .cv-video-length {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    padding: 0 4px;
+    border-radius: var(--aov-radius-control);
+    background: rgb(0 0 0 / 0.75);
+    color: white;
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cv-video-check {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: var(--background);
+  }
+  .cv-video-main {
+    display: grid;
+    gap: 4px;
+    grid-area: main;
+    min-width: 0;
+  }
+  .cv-video-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  .cv-video-title:hover {
+    text-decoration: underline;
+  }
+  .cv-video:not([data-status="published"]) .cv-video-title {
+    color: var(--muted-foreground);
+  }
+  .cv-video-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    grid-area: controls;
+    min-width: 0;
+  }
+  .cv-video-category {
+    height: 32px;
+    max-width: 100%;
+  }
+  .cv-video-category[data-by-editor] {
+    border-color: var(--aov-accent);
+  }
+  /* The category and the actions share the first line; the heroes take the next one whole. */
+  .cv-video-heroes {
+    order: 2;
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .cv-video-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 160px;
+    height: 28px;
+    padding: 0 4px 0 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--aov-radius-pill);
+    background: var(--aov-raised);
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .cv-video-hero-remove {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--aov-radius-pill);
+    color: var(--muted-foreground);
+  }
+  .cv-video-hero-remove:hover {
+    color: var(--foreground);
+    background: var(--aov-sunken);
+  }
+  .cv-video-actions {
+    order: 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  @media (min-width: 900px) {
+    .cv-video {
+      grid-template-columns: 160px minmax(0, 1fr) minmax(240px, 34%);
+      grid-template-areas: "media main controls";
+    }
+    .cv-video[data-form="short"] {
+      grid-template-columns: 72px minmax(0, 1fr) minmax(240px, 34%);
+    }
+    .cv-video-controls {
+      align-content: start;
+    }
+  }
+}
