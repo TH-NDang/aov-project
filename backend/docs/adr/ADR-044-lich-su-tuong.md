@@ -7,7 +7,8 @@
 
 Chủ dự án muốn Wiki kể lại những điều đáng nhớ của một tướng: tướng nào đã bị thay, tên cũ, ảnh cũ và các dấu ấn khác.
 Ví dụ trên Liquipedia: Batman bị gỡ và Kaine thay chỗ, The Joker được thay bằng Stuart, Payna được thay bằng Helen;
-22 tướng còn ảnh mặc định cũ trước khi vẽ lại (Airi, Butterfly, Nakroth, Zuka…).
+22 tướng còn ảnh mặc định cũ trước khi vẽ lại (Airi, Butterfly, Nakroth, Zuka…). Với người chơi, ba trường hợp đầu vẫn là
+tướng cũ được đổi tên và làm lại bộ chiêu; tên và ngoại hình lúc đầu (Batman, The Joker) trở thành một trang phục.
 
 Dữ liệu hiện có chỉ giữ một phần:
 
@@ -26,8 +27,9 @@ Dữ liệu hiện có chỉ giữ một phần:
     theo ngôn ngữ (`hero_history_text`), tối đa 8 ảnh có chú thích (`hero_history_image`).
 - Một dấu ấn biên tập gắn cùng patch với một mốc tính từ thay đổi thì thay mốc đó, vì nó kể kỹ hơn. Một dấu ấn
   `RELEASE` hoặc `REPLACED` thay lần ra mắt tính từ thay đổi.
-- `REPLACED` là tướng thế chỗ một tướng đã bị gỡ (Kaine thay Batman); `RENAMED` là cùng tướng đổi tên. Hai loại này
-  bắt buộc có tên cũ, các loại khác không được có. Wiki hiện tên cũ gạch ngang rồi đến tên hiện tại.
+- `RENAMED` là cùng tướng đổi tên, có thể kèm làm lại bộ chiêu (Batman thành Kaine, The Joker thành Stuart, Payna
+  thành Helen, theo cách chủ dự án chọn ngày 2026-12-04); `REPLACED` dành cho tướng mới thế chỗ một tướng khác đã bị
+  gỡ. Hai loại này bắt buộc có tên cũ, các loại khác không được có. Wiki hiện tên cũ gạch ngang rồi đến tên hiện tại.
 - Dấu ấn là dữ liệu biên tập như thư viện ảnh: thêm, sửa, xóa có hiệu lực ngay, không cần xuất bản lại tướng. Mỗi thay
   đổi ghi nhật ký (`HERO_HISTORY_ENTRY_RECORDED`, `_REVISED`, `_REMOVED`) và dùng `expectedVersion` để không ghi đè
   nhau.
