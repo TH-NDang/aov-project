@@ -1,4 +1,4 @@
-# ADR-046 — Trang Bản dịch: biết phần nào chưa dịch
+# ADR-048 — Trang Bản dịch: biết phần nào chưa dịch
 
 **Trạng thái:** Chấp nhận  
 **Ngày:** 2026-12-04

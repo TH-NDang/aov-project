@@ -1214,6 +1214,9 @@ khác ngôn ngữ giao diện hiện bản dịch, theo thiết lập "Tự dị
   riêng (mặc định 3000 đơn vị một ngày, khoảng 2 giờ), hết thì chat YouTube tạm dừng, chat của site vẫn chạy.
 - Giới hạn gõ: 200 ký tự, cách nhau 2 giây, 12 tin một phút, không lặp lại cùng tin trong 1 phút.
 - Người viết gỡ được tin của mình. Người có `tournament:publish` ẩn tin và cấm một tài khoản gõ trong một số giờ.
+- Admin có trang "Chat trực tiếp" (nhóm Trực tiếp): chọn phòng đang có người xem hoặc dán link video, xem tin của site
+  trong 12 giờ qua (mới trước), ẩn hoặc hiện lại một tin, khóa chat người viết 1 giờ, 1 ngày, 7 ngày hoặc 30 ngày, và
+  bỏ khóa.
 
 ## Biểu cảm (28/11/2026)
 
@@ -1637,7 +1640,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /translation | {enabled,locales}: có dịch được không (có khóa và còn ngân sách tháng) và các ngôn ngữ dịch sang (ADR-037) |
 | GET /posts/{id}/translation?locale= | Bài đã công bố trên page công khai, dịch sang `locale`: {postId,locale,sourceLanguage,sameLanguage,title,body,images,model}; `images` mỗi ảnh {index,hasText,language,text}. `Cache-Control: no-store`. 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 429 `TRANSLATION_RATE_LIMITED`, 502 `TRANSLATION_FAILED`, 503 `TRANSLATION_UNAVAILABLE` (`reason` disabled hoặc budget) |
 | GET /live-chats/{platform}/{videoId} | Phòng chat của một buổi phát (`platform` hiện chỉ `youtube`): {platform,videoId,open,youtube ON \| OFF \| PAUSED \| ENDED,translation,translationLocales,messages}; `messages` là tin mới nhất của cả hai nguồn, cũ trước, mỗi tin {id,source SITE \| YOUTUBE,authorName,authorAvatarUrl,authorId,authorProfileKey,badges,text,at,paid}. 404 `LIVE_CHAT_NOT_FOUND` khi site không chiếu video đó (xem "Chat trực tiếp", ADR-046) |
-| GET /live-chats/{platform}/{videoId}/events?translate= | Server-Sent Events của phòng: `state` {open,youtube,translation}, `messages` {messages,spreadMillis}, `hidden` {ids}, `translations` {locale,texts {id: bản dịch, "" khi không cần dịch}}, và ping. Sự kiện đầu là `state` rồi `messages` tin mới nhất. `translate` là ngôn ngữ muốn đọc (như `GET /translation`); 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 503 `LIVE_CHAT_FULL` |
+| GET /live-chats/{platform}/{videoId}/events?translate= | Server-Sent Events của phòng: `state` {open,youtube,translation}, `messages` {messages,spreadMillis}, `hidden` {ids}, `translations` {locale,texts {id: bản dịch}}, chỉ có tin cần dịch, và ping. Sự kiện đầu là `state` rồi `messages` tin mới nhất. `translate` là ngôn ngữ muốn đọc (như `GET /translation`); 400 `TRANSLATION_UNSUPPORTED_LOCALE`, 503 `LIVE_CHAT_FULL` |
 | POST /me/live-chats/{platform}/{videoId}/messages | {text}: gõ một tin, trả tin đã lưu. 400 `LIVE_CHAT_INVALID`, 403 `LIVE_CHAT_MUTED` (`until`), 409 `LIVE_CHAT_CLOSED` khi buổi phát không live, 429 `LIVE_CHAT_TOO_FAST` (`retryAfterSeconds`) |
 | POST /me/live-chat-messages/{id}/remove | Gỡ tin của chính mình, trả 204; tin của người khác trả 404 |
 | GET /admin/live-chats | Cần thêm tournament:publish. [{platform,videoId,viewers}]: phòng đang có người theo dõi trên tiến trình này |
