@@ -31,3 +31,6 @@ export function mayNamePeople(text: string, rest: string, namesTeam: boolean, ab
 
 /** The words of a text while its references are not known yet. */
 export const plainReferences = (text: string) => text.replace(/<ref=[a-z]+:[\w.-]+>([^<>]*)<\/ref>/gi, "$1")
+
+/** The code of the community page an address opens (`/pages/<code>`, as a reference gives it); undefined otherwise. */
+export const pageCodeOfPath = (path: string | null | undefined) => path?.match(/^\/pages\/([^/?#]+)/)?.[1]

@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { CompetitionClock, StatusBadge } from "../../../components/competition-card"
 import { hueOf } from "../../../components/community-ui"
 import { RegionMark } from "../../../components/region-mark"
+import { StreamCircuitMark } from "../../../components/stream-circuit-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { ThemedLogo } from "../../../components/themed-logo"
@@ -44,12 +46,17 @@ function Banner({ banner: { view, titles, next }, at }: { banner: ChampionBanner
   if (!won) return null
   const { winner, runnerUp, score } = won
   const name = circuit?.name || plan.circuit || tournament.name
+  const mark = circuitMarkOf(circuit?.code)
   return (
     <li className="tn-banner" style={{ "--banner-hue": hueOf(winner.name), "--banner-at": at } as CSSProperties}>
       <Cloth team={winner} />
       <p className="tn-banner-circuit">
         <span className="tn-banner-mark" aria-hidden="true">
-          <ThemedLogo src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} />
+          {mark ? (
+            <StreamCircuitMark mark={mark} />
+          ) : (
+            <ThemedLogo src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} />
+          )}
         </span>
         {circuit?.published ? (
           <Link to={`/pages/${circuit.code}`} title={name}>

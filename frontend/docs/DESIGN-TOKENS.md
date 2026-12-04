@@ -170,6 +170,10 @@ theo mã trang bằng `circuitMarkOf(code)` trong `lib/circuit-marks.ts`. Có s�
 quanh (`currentColor`), nên đổi màu chỉ cần đặt `color`. GCS và TEPL có hai phần: phần thứ hai lấy
 `--circuit-mark-secondary` nếu có đặt, `--circuit-mark-primary` đổi màu cả dấu. `brand` vẽ đúng màu của logo. Toạ độ là
 điểm ảnh của logo gốc. Giải mới thì vẽ thêm dấu theo cùng cách, đừng dùng ảnh logo ở chỗ cần đổi màu.
+Chỗ nào hiện một hệ thống giải đã có dấu thì hiện dấu thay logo: Stream dùng `StreamCircuitMark` (màu chữ, phần thứ hai
+màu nhấn `--hub-accent`), Admin dùng `CircuitMarkTile` và `PageAvatarContent` (màu chữ, phần thứ hai màu `--primary`).
+Giải chưa có dấu vẫn hiện logo. Trình sửa trang và ô tải ảnh vẫn hiện logo đã tải lên, vì đó là thứ đang sửa; ánh màu
+mờ sau đầu trang vẫn lấy từ logo.
 
 Vị trí, vai trò và độ khó của tướng dùng chung một bộ dấu trong `packages/ui/src/components/hero-marks.tsx` (`HeroMark`,
 `HeroLaneIcon`, `HeroRoleIcon`), khung 48×48, lấy màu chữ. Wiki, Admin và Stream đều vẽ bằng bộ này.

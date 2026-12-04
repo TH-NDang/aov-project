@@ -1,27 +1,40 @@
 import type { CSSProperties } from "react"
 import { isIndividualProfile, type CommunityProfile, type ProfileKind } from "@aov/community-contracts"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { hueOf } from "./community-ui"
 import { PlayerMark } from "./player-mark"
+import { StreamCircuitMark } from "./stream-circuit-mark"
 import { ThemedLogo } from "./themed-logo"
 import "./page-mark.css"
 
 /**
- * A page's picture at any size: a team's or a circuit's logo on its plate, an organization's picture, a person's mark.
- * A page without a picture has its initials. The name beside it says whose it is.
+ * A page's picture at any size: a team's logo on its plate, a circuit's mark (its logo while none is drawn), an
+ * organization's picture, a person's mark. A page without a picture has its initials. The name beside it says whose it
+ * is.
  */
 export function PageMark({
   kind,
+  code,
   name,
   url,
   size,
 }: {
   kind: ProfileKind
+  /** The page's code, which finds a circuit's mark. */
+  code?: string | null
   name: string
   url?: string | null
   size: number
 }) {
   if (!url && isIndividualProfile(kind)) return <PlayerMark name={name} size={size} round={kind === "PERSON"} />
   const style = { "--pm-size": `${size}px`, "--pm-hue": hueOf(name) } as CSSProperties
+  const mark = kind === "CIRCUIT" ? circuitMarkOf(code) : undefined
+  if (mark)
+    return (
+      <span className="pm" data-mark="" style={style}>
+        <StreamCircuitMark mark={mark} />
+      </span>
+    )
   if (url && (kind === "TEAM" || kind === "CIRCUIT"))
     return (
       <span className="pm" data-logo="" style={style}>
@@ -39,6 +52,7 @@ export function ProfileMark({ profile, size }: { profile: CommunityProfile; size
   return (
     <PageMark
       kind={profile.kind}
+      code={profile.code}
       name={profile.content?.name || profile.code}
       url={profile.content?.avatarUrl}
       size={size}

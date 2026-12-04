@@ -1,11 +1,24 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { firstLine, mayNamePeople, pageReferenceKey, plainReferences } from "../src/lib/reference-model.ts"
+import {
+  firstLine,
+  mayNamePeople,
+  pageCodeOfPath,
+  pageReferenceKey,
+  plainReferences,
+} from "../src/lib/reference-model.ts"
 
 test("a page is the team or player it stands for, or itself", () => {
   assert.equal(pageReferenceKey({ kind: "TEAM", id: "page", entityId: "t1" }), "team:t1")
   assert.equal(pageReferenceKey({ kind: "CIRCUIT", id: "c1", entityId: null }), "circuit:c1")
   assert.equal(pageReferenceKey({ kind: "PERSON", id: "n1", entityId: null }), "person:n1")
+})
+
+test("a page's address gives its code, which finds a circuit's mark", () => {
+  assert.equal(pageCodeOfPath("/pages/dau-truong-danh-vong"), "dau-truong-danh-vong")
+  assert.equal(pageCodeOfPath("/pages/rov-pro-league-2?tab=history"), "rov-pro-league-2")
+  assert.equal(pageCodeOfPath("/competitions/abc"), undefined)
+  assert.equal(pageCodeOfPath(undefined), undefined)
 })
 
 test("the names of people are only needed for a text that may hold one", () => {

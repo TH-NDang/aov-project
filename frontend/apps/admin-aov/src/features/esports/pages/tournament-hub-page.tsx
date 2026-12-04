@@ -3,6 +3,8 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-qu
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { competitionApi, competitionKeys } from "@/features/competition/competition-api"
+import { pageKeys } from "@/features/community/api/page-api"
+import { directoryApi } from "@/features/community/directory/directory-api"
 import { useNavigate, useSearchParams } from "react-router"
 import type { DocumentView, TournamentContent, TournamentStats as ContractStats } from "@aov/community-contracts"
 import { Plus, Trash2, Upload } from "lucide-react"
@@ -118,6 +120,13 @@ function Hub({ access }: { access: Access }) {
     queryKey: competitionKeys.summaries(access.actorKey),
     queryFn: competitionApi.summaries,
   })
+  // The circuits' codes, which find the marks drawn for them; the circuit list asks for the same pages.
+  const circuitPages = useQuery({
+    queryKey: pageKeys.directory.competitionPages(access.actorKey, "CIRCUIT", "", "ACTIVE"),
+    queryFn: ({ signal }) => directoryApi.profiles({ kind: "CIRCUIT", q: "", sort: "ACTIVE", size: 100 }, signal),
+    enabled: grouped,
+    staleTime: 60_000,
+  })
   // How far the owner's own checks of each tournament go; only Admin shows them.
   const verifications = useQuery({
     queryKey: competitionKeys.verificationSummaries(access.actorKey),
@@ -146,11 +155,17 @@ function Hub({ access }: { access: Access }) {
   )
 
   const circuits = useMemo(() => {
+    const codes = new Map((circuitPages.data?.items ?? []).map((page) => [page.id, page.code]))
     const result = new Map<string, CircuitRef>()
     for (const { id, circuit, circuitPageId } of plans.data ?? [])
-      if (circuit) result.set(id, { id: circuitPageId || circuit, name: circuit })
+      if (circuit)
+        result.set(id, {
+          id: circuitPageId || circuit,
+          name: circuit,
+          code: circuitPageId ? codes.get(circuitPageId) : undefined,
+        })
     return result
-  }, [plans.data])
+  }, [plans.data, circuitPages.data])
 
   const loaded = useMemo(() => tournaments.data?.pages.flatMap((page) => page.items) ?? [], [tournaments.data])
   const matching = tournaments.data?.pages[0]?.totalElements ?? 0
