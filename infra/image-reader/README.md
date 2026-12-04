@@ -37,8 +37,13 @@ một giây với 4 luồng.
 
 Chữ đọc bằng [Indra OCR](https://github.com/datalab-to/indra) (`reader/text.py`), chỉ khi yêu cầu có `"text": true`, rồi so
 với tên của bảng ngọc, đội và tuyển thủ, không dấu, không phân biệt hoa thường, sai một hai chữ vẫn nhận; tên từ 4 ký tự trở
-xuống phải đúng hẳn (`reader/names.py`). Số như `x10` trên cùng dòng thành `count`. Khi có tuyển thủ, ảnh được đọc thêm một lần
-xoay ngang, vì nhiều màn hình viết tên tuyển thủ dọc theo thẻ, từ dưới lên.
+xuống phải đúng hẳn, tên chỉ có một chữ cái (như biệt danh "X") không được tìm (`reader/names.py`). Số như `x10` trên cùng dòng
+thành `count`. Khi có tuyển thủ, ảnh được đọc thêm một lần xoay ngang, vì nhiều màn hình viết tên tuyển thủ dọc theo thẻ, từ dưới
+lên.
+
+Bộ dò chữ đọc ảnh ở hai cỡ: cỡ riêng của nó (cạnh dài 1024) và cạnh dài 2048. Ở cỡ 1024, tên tuyển thủ trên thẻ (cao 10–15 điểm
+ảnh trong ảnh rộng 1280–1920) bị thu nhỏ tới mức không dò được; chữ tiêu đề đậm thì lại đọc tốt hơn ở cỡ 1024. Dòng của cả hai cỡ
+đều giữ, một tên đọc hai lần ở cùng chỗ chỉ tính một. Phần chữ mất khoảng 1–2 giây cho một ảnh 1280–1920 với 2 luồng.
 
 **Logo đội** (`reader/logos.py`): màn hình hay vẽ logo một màu trắng hoặc đen trên nền bất kỳ, nên logo được so bằng sáng tối:
 theo đường viền (phần không trong suốt) và theo hình của chính nó đặt trên nền xám, đảo sáng tối cũng tính. Logo cao từ 20 điểm

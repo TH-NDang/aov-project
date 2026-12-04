@@ -109,6 +109,13 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(lanes, {"p1": "MID", "p2": "SUPPORT"})
         self.assertTrue(self.text.turned)
 
+    def test_tells_a_name_read_twice_in_one_place_once(self):
+        self.text.lines_read = [TextLine("NUNU", (260, 420, 50, 16), 0.96), TextLine("NUNU ", (259, 421, 52, 15), 0.9)]
+        request = {"image": base64_png(self.picture), "text": True,
+                   "things": [{"kind": "player", "id": "p2", "name": "Nunu"}]}
+        found = self.reader.read(request)["found"]
+        self.assertEqual([(f["id"], f["box"]) for f in found], [("p2", [260.0, 420.0, 50.0, 16.0])])
+
     def test_counts_icons_that_could_not_be_read_and_reads_the_rest(self):
         request = {"image": base64_png(self.picture),
                    "things": things() + [{"kind": "item", "id": "gone", "icons": ["https://img.example/gone.png"]}]}

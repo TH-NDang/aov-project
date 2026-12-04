@@ -14,6 +14,8 @@ from difflib import SequenceMatcher
 # How close a window of a line must be to a name; short names must match exactly.
 CLOSE = 0.86
 SHORT = 4
+# A name of one letter (a player's alias such as "X") would be found in every stray letter read from a picture.
+MIN_LETTERS = 2
 COUNT = re.compile(r"(?:[x×]\s*(\d{1,2})\b|\b(\d{1,2})\s*[x×])", re.IGNORECASE)
 
 
@@ -42,7 +44,7 @@ class NameHit:
 def find_names(lines: list[str], names: list[Name]) -> list[NameHit]:
     """Every name found in the lines, at most once per line and name; when names overlap, the longest wins."""
     prepared = [(name, plain(name.text)) for name in names]
-    prepared = [(name, words) for name, words in prepared if words]
+    prepared = [(name, words) for name, words in prepared if len(words.replace(" ", "")) >= MIN_LETTERS]
     hits: list[NameHit] = []
     for number, line in enumerate(lines):
         words = plain(line).split()
