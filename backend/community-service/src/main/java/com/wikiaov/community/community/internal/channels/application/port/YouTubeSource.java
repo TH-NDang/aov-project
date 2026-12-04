@@ -77,7 +77,7 @@ public interface YouTubeSource {
 
     /**
      * {@code channelId} and {@code channelTitle} name the channel that published the video; {@code streamed} says it
-     * is, or was, a live broadcast.
+     * is, or was, a live broadcast, and {@code startedAt} when it began (or is due to begin, while it is announced).
      */
     record VideoFacts(
             String id,
@@ -88,18 +88,28 @@ public interface YouTubeSource {
             @Nullable Broadcast broadcast,
             @Nullable String channelId,
             @Nullable String channelTitle,
-            boolean streamed
+            boolean streamed,
+            @Nullable String description,
+            @Nullable Instant startedAt
     ) {
         public VideoFacts(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
+                @Nullable Long viewCount, @Nullable Broadcast broadcast, @Nullable String channelId,
+                @Nullable String channelTitle, boolean streamed) {
+            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, channelId, channelTitle, streamed, null,
+                    null);
+        }
+
+        public VideoFacts(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
                 @Nullable Long viewCount, @Nullable Broadcast broadcast) {
-            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, null, null, broadcast != null);
+            this(id, title, publishedAt, durationSeconds, viewCount, broadcast, null, null, broadcast != null, null,
+                    null);
         }
 
         public VideoFacts(String id, String title, Instant publishedAt, @Nullable Integer durationSeconds,
                 @Nullable Long viewCount, @Nullable Broadcast broadcast, @Nullable String channelId,
                 @Nullable String channelTitle) {
             this(id, title, publishedAt, durationSeconds, viewCount, broadcast, channelId, channelTitle,
-                    broadcast != null);
+                    broadcast != null, null, null);
         }
     }
 
