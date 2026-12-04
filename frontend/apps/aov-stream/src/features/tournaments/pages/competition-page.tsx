@@ -24,8 +24,8 @@ import { CompetitionOverview } from "../components/competition-overview"
 import { CompetitionCrew } from "../components/competition-people"
 import { CompetitionSchedule } from "../components/competition-schedule"
 import { CompetitionTeams } from "../components/competition-teams"
-import { MonthCalendar } from "../components/month-calendar"
 import { PrizeBoard } from "../components/prize-board"
+import { ScheduleHead } from "../components/schedule-head"
 import { Section } from "../components/section"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
 import { SeasonSwitch } from "../components/season-switch"
@@ -212,7 +212,7 @@ export function PublicCompetitionPage() {
         )}
         {tab === "matches" && (
           <div className="tn-stack">
-            <MonthCalendar view={view} />
+            <ScheduleHead view={view} />
             <CompetitionSchedule entries={matches} />
           </div>
         )}
