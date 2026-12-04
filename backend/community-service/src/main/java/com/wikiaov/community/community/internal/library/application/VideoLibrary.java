@@ -50,7 +50,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,7 +64,6 @@ public class VideoLibrary {
     static final int MAX_HEROES = 10;
     static final int MAX_BULK = 200;
     static final int MAX_QUERY = 100;
-    private static final int RETAG_PAGE = 500;
     private static final Pattern YOUTUBE_ID = Pattern.compile("[\\w-]{11}");
     private static final Pattern CHANNEL_ID = Pattern.compile("UC[\\w-]{22}");
 
@@ -77,11 +75,12 @@ public class VideoLibrary {
     private final YouTubeSource source;
     private final YouTubeBudget budget;
     private final LibraryCache cache;
+    private final TitleRereading rereading;
     private final Clock clock;
 
     VideoLibrary(VideoChannelRepository channels, LibraryVideoRepository videos, PageRepository pages,
             LibrarySync sync, HeroNames heroNames, YouTubeSource source, YouTubeBudget budget, LibraryCache cache,
-            Clock clock) {
+            TitleRereading rereading, Clock clock) {
         this.channels = channels;
         this.videos = videos;
         this.pages = pages;
@@ -90,6 +89,7 @@ public class VideoLibrary {
         this.source = source;
         this.budget = budget;
         this.cache = cache;
+        this.rereading = rereading;
         this.clock = clock;
     }
 
@@ -299,39 +299,9 @@ public class VideoLibrary {
 
     /** Reads every title again for the category and heroes an editor did not choose, after the Wiki gained heroes. */
     @PreAuthorize("hasAuthority('tournament:publish') and hasAuthority('tournament:read')")
-    @Transactional
     public RetagResult retag() {
-        var reading = reading();
-        int read = 0;
-        int changed = 0;
-        var request = PageRequest.of(0, RETAG_PAGE, Sort.by("id"));
-        while (true) {
-            var batch = videos.findByCategoryByEditorFalseOrHeroesByEditorFalse(request);
-            for (var row : batch) {
-                read++;
-                boolean touched = false;
-                if (!row.isCategoryByEditor()) {
-                    var category = TitleReading.category(row.getTitle());
-                    touched |= category != row.getCategory();
-                    row.setCategory(category);
-                }
-                if (!row.isHeroesByEditor()) {
-                    var heroes = reading.heroes(row.getTitle());
-                    touched |= !heroes.equals(row.getHeroIds());
-                    row.setHeroIds(new ArrayList<>(heroes));
-                }
-                if (touched) {
-                    row.setUpdatedAt(clock.instant());
-                    changed++;
-                }
-            }
-            if (!batch.hasNext()) {
-                break;
-            }
-            request = request.next();
-        }
-        cache.changed();
-        return new RetagResult(read, changed);
+        return rereading.run()
+                .orElseThrow(() -> unavailable("The Wiki's heroes cannot be read now. Try again in a moment."));
     }
 
     private TitleReading reading() {

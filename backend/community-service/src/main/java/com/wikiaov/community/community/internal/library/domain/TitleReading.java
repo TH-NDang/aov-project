@@ -32,7 +32,8 @@ public final class TitleReading {
             Map.entry(LibraryCategory.GUIDE, List.of("huong dan", "cach choi", "meo choi", "bi kip", "bi quyet",
                     "tips", "combo", "len do", "cach len", "bang ngoc", "phu hieu", "hoc vien", "tutorial", "guide",
                     "kinh nghiem", "cam nang")),
-            Map.entry(LibraryCategory.UPDATE, List.of("cap nhat", "phien ban", "can bang", "patch", "update",
+            // The update word keeps its accents: without them it also matches the Vietnamese for "the most skilful".
+            Map.entry(LibraryCategory.UPDATE, List.of("cập nhật", "phien ban", "can bang", "patch", "update",
                     "dieu chinh", "q&a", "may chu thu nghiem")),
             Map.entry(LibraryCategory.HERO, List.of("tuong moi", "gioi thieu tuong", "ra mat tuong", "new hero",
                     "hero moi", "thong tin tuong")),
@@ -90,11 +91,15 @@ public final class TitleReading {
         return new TitleReading(List.copyOf(candidates));
     }
 
-    /** The category a title's words point to; {@link LibraryCategory#OTHER} when none does. */
+    /**
+     * The category a title's words point to; {@link LibraryCategory#OTHER} when none does. A word written without
+     * accents matches the title without them; a word written with accents only matches them.
+     */
     public static LibraryCategory category(String title) {
+        var lowered = lower(title);
         var folded = fold(title);
         for (var rule : RULES) {
-            if (rule.getValue().stream().anyMatch(word -> contains(folded, word))) {
+            if (rule.getValue().stream().anyMatch(word -> contains(isPlain(word) ? folded : lowered, word))) {
                 return rule.getKey();
             }
         }
@@ -136,6 +141,10 @@ public final class TitleReading {
     static String fold(String text) {
         var lowered = lower(text).replace('đ', 'd');
         return MARKS.matcher(Normalizer.normalize(lowered, Normalizer.Form.NFD)).replaceAll("");
+    }
+
+    private static boolean isPlain(String word) {
+        return word.chars().allMatch(character -> character < 128);
     }
 
     private static boolean contains(String text, String word) {

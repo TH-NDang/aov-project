@@ -47,6 +47,15 @@ class TitleReadingTest {
     }
 
     @Test
+    void anUpdateIsReadWithItsAccentsSoTheMostSkilfulIsNotOne() {
+        assertThat(TitleReading.category("TOP 5 HIGHLIGHT ĐẲNG CẤP NHẤT VÒNG PLAY-OFFS | TOP PLAYS #8"))
+                .isEqualTo(LibraryCategory.HIGHLIGHT);
+        assertThat(TitleReading.category("Đội hình đẳng cấp nhất mùa giải")).isEqualTo(LibraryCategory.OTHER);
+        assertThat(TitleReading.category("💥 VALOR TALK | CẬP NHẬT CHI TIẾT HỆ THỐNG GIAO DIỆN 💥"))
+                .isEqualTo(LibraryCategory.UPDATE);
+    }
+
+    @Test
     void heroesComeInTheOrderTheTitleNamesThemOnceEach() {
         assertThat(reading.heroes("Ngộ Không vs Nakroth: ai mạnh hơn? Nakroth thắng"))
                 .containsExactly(NGO_KHONG, NAKROTH);
