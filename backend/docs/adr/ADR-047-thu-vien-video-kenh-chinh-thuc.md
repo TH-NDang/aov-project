@@ -39,7 +39,9 @@ YouTube trên Stream (ADR-034) đã có khóa Data API, ngân sách lượt gọ
   Cốt truyện → Trang phục → Hướng dẫn → Cập nhật → Tướng mới → Highlight → Giải đấu → Sự kiện, không khớp thì Khác); tướng
   theo tên và tên gọi khác của danh mục tham chiếu công khai của wiki-service (giữ dấu, nguyên từ, tên dài thắng tên ngắn
   nằm trong nó, viết liền dấu nháy như `Tel'Annas`/`TelAnnas`). Loại hay tướng biên tập viên đã sửa được giữ khi đọc lại;
-  "Theo tiêu đề" trả cả hai về cách đọc tự động.
+  "Theo tiêu đề" trả cả hai về cách đọc tự động. Từ "cập nhật" giữ dấu khi so, vì bỏ dấu thì "đẳng cấp nhất" cũng khớp.
+  Sau mỗi lần khởi động, lần đọc nền đầu tiên đọc lại tiêu đề đã lưu (như nút "Đọc lại tiêu đề" của Admin), nên luật đọc
+  mới và tướng mới của Wiki tự áp cho video cũ.
 - **Wiki:** mục "Video" (`/vi/video`, `/en/videos`) nhóm Tin tức: hàng Shorts, rồi từng loại; lọc Shorts, loại, theo tướng;
   trình xem Shorts dọc vuốt lên xuống (cả màn hình trên điện thoại, khung 9:16 trên máy tính), video dài mở trong trình phát
   của Wiki. Trang tướng có mục "Kênh chính thức" với Shorts và video gắn tướng đó. Wiki chỉ nhận video `PUBLISHED`, chưa
