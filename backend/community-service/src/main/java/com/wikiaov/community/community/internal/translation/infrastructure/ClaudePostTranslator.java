@@ -15,7 +15,6 @@ import com.anthropic.models.messages.OutputConfig;
 import com.anthropic.models.messages.StopReason;
 import com.anthropic.models.messages.TextBlockParam;
 import com.wikiaov.community.community.internal.translation.application.TranslationSettings;
-import com.wikiaov.community.community.internal.translation.application.port.ChatTranslator;
 import com.wikiaov.community.community.internal.translation.application.port.PostTranslator;
 import com.wikiaov.community.community.internal.translation.domain.TranslatedPost;
 import com.wikiaov.community.community.internal.translation.domain.TranslationLanguages;
@@ -33,18 +32,13 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Translates with the Claude API through the official Java SDK (ADR-037), posts and the messages of a live chat
- * (ADR-046). The answer is held to a JSON schema whose
+ * Translates with the Claude API through the official Java SDK (ADR-037). The answer is held to a JSON schema whose
  * target language allows one value, so the model cannot answer in the post's own language by mistake.
  */
 @Component
-class ClaudePostTranslator implements PostTranslator, ChatTranslator, DisposableBean {
+class ClaudePostTranslator implements PostTranslator, DisposableBean {
     private static final JsonMapper JSON = JsonMapper.builder()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
-
-    /** Messages are short: a batch of forty fits well within this, and low effort keeps the chat close to live. */
-    private static final int CHAT_OUTPUT_TOKENS = 6000;
-    private static final String CHAT_EFFORT = "low";
 
     private final TranslationSettings settings;
     private final @Nullable AnthropicClient client;
@@ -59,10 +53,9 @@ class ClaudePostTranslator implements PostTranslator, ChatTranslator, Disposable
     }
 
     @Override
-    public PostTranslator.Result translate(String target, String system, String text, List<Image> images,
-            PostTranslator.@Nullable Retry retry) {
+    public Result translate(String target, String system, String text, List<Image> images, @Nullable Retry retry) {
         if (client == null) {
-            throw new PostTranslator.Failed("No Claude API key is set.", null);
+            throw new Failed("No Claude API key is set.", null);
         }
         var content = new ArrayList<ContentBlockParam>();
         for (var image : images) {
@@ -85,20 +78,18 @@ class ClaudePostTranslator implements PostTranslator, ChatTranslator, Disposable
         try {
             message = client.messages().create(request.build());
         } catch (AnthropicServiceException failure) {
-            throw new PostTranslator.Failed("The Claude API answered " + failure.statusCode() + ".", failure);
+            throw new Failed("The Claude API answered " + failure.statusCode() + ".", failure);
         } catch (AnthropicException failure) {
-            throw new PostTranslator.Failed(
-                    "The Claude API could not be reached: " + failure.getClass().getSimpleName() + ".",
+            throw new Failed("The Claude API could not be reached: " + failure.getClass().getSimpleName() + ".",
                     failure);
         }
         var stop = message.stopReason().orElse(null);
         if (StopReason.REFUSAL.equals(stop) || StopReason.MAX_TOKENS.equals(stop)) {
-            throw new PostTranslator.Failed("The Claude API stopped with " + stop + ".", null);
+            throw new Failed("The Claude API stopped with " + stop + ".", null);
         }
         String raw = message.content().stream().flatMap(block -> block.text().stream())
                 .map(block -> block.text()).collect(Collectors.joining());
-        return new PostTranslator.Result(parse(raw, target), raw, message.model().asString(),
-                message.usage().inputTokens(),
+        return new Result(parse(raw, target), raw, message.model().asString(), message.usage().inputTokens(),
                 message.usage().outputTokens());
     }
 
@@ -107,11 +98,11 @@ class ClaudePostTranslator implements PostTranslator, ChatTranslator, Disposable
         try {
             answer = JSON.readValue(raw, Answer.class);
         } catch (JacksonException failure) {
-            throw new PostTranslator.Failed("The answer is not the expected JSON.", failure);
+            throw new Failed("The answer is not the expected JSON.", failure);
         }
         if (answer == null || !target.equals(answer.targetLanguage()) || answer.body() == null
                 || !TranslationLanguages.SOURCES.contains(answer.sourceLanguage())) {
-            throw new PostTranslator.Failed("The answer does not fit the schema.", null);
+            throw new Failed("The answer does not fit the schema.", null);
         }
         var images = new ArrayList<TranslatedPost.ImageText>();
         var listed = answer.images() == null ? List.<AnswerImage>of() : answer.images();
@@ -148,68 +139,7 @@ class ClaudePostTranslator implements PostTranslator, ChatTranslator, Disposable
         return root;
     }
 
-    @Override
-    public ChatTranslator.Result translate(String target, String system, String messages) {
-        if (client == null) {
-            throw new ChatTranslator.Failed("No Claude API key is set.", null);
-        }
-        var request = MessageCreateParams.builder().model(settings.model()).maxTokens(CHAT_OUTPUT_TOKENS)
-                .system(system)
-                .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.of(CHAT_EFFORT))
-                        .format(JsonOutputFormat.builder().schema(chatSchema(target)).build()).build())
-                .addUserMessage(messages).build();
-
-        Message message;
-        try {
-            message = client.messages().create(request);
-        } catch (AnthropicServiceException failure) {
-            throw new ChatTranslator.Failed("The Claude API answered " + failure.statusCode() + ".", failure);
-        } catch (AnthropicException failure) {
-            throw new ChatTranslator.Failed(
-                    "The Claude API could not be reached: " + failure.getClass().getSimpleName() + ".", failure);
-        }
-        var stop = message.stopReason().orElse(null);
-        if (StopReason.REFUSAL.equals(stop) || StopReason.MAX_TOKENS.equals(stop)) {
-            throw new ChatTranslator.Failed("The Claude API stopped with " + stop + ".", null);
-        }
-        String raw = message.content().stream().flatMap(block -> block.text().stream())
-                .map(block -> block.text()).collect(Collectors.joining());
-        return new ChatTranslator.Result(parseChat(raw, target), message.model().asString(),
-                message.usage().inputTokens(), message.usage().outputTokens());
-    }
-
-    static Map<String, String> parseChat(String raw, String target) {
-        ChatAnswer answer;
-        try {
-            answer = JSON.readValue(raw, ChatAnswer.class);
-        } catch (JacksonException failure) {
-            throw new ChatTranslator.Failed("The answer is not the expected JSON.", failure);
-        }
-        if (answer == null || !target.equals(answer.targetLanguage()) || answer.messages() == null) {
-            throw new ChatTranslator.Failed("The answer does not fit the schema.", null);
-        }
-        var texts = new LinkedHashMap<String, String>();
-        for (var line : answer.messages()) {
-            if (line != null && line.id() != null && line.text() != null) {
-                texts.putIfAbsent(line.id(), line.text());
-            }
-        }
-        return texts;
-    }
-
-    static JsonOutputFormat.Schema chatSchema(String target) {
-        Map<String, Object> line = object(Map.of("id", Map.of("type", "string"), "text", Map.of("type", "string")),
-                List.of("id", "text"));
-        Map<String, Object> root = object(Map.of(
-                "targetLanguage", Map.of("type", "string", "enum", List.of(target)),
-                "messages", Map.of("type", "array", "items", line)),
-                List.of("targetLanguage", "messages"));
-        var schema = JsonOutputFormat.Schema.builder();
-        root.forEach((key, value) -> schema.putAdditionalProperty(key, JsonValue.from(value)));
-        return schema.build();
-    }
-
-    private static Map<String, Object> object(Map<String, Object> properties, List<String> required) {
+    static Map<String, Object> object(Map<String, Object> properties, List<String> required) {
         var ordered = new LinkedHashMap<String, Object>();
         required.forEach(name -> ordered.put(name, properties.get(name)));
         var object = new LinkedHashMap<String, Object>();
@@ -233,18 +163,6 @@ class ClaudePostTranslator implements PostTranslator, ChatTranslator, Disposable
             @Nullable String title,
             String body,
             @Nullable List<AnswerImage> images
-    ) {
-    }
-
-    record ChatAnswer(
-            String targetLanguage,
-            @Nullable List<ChatLine> messages
-    ) {
-    }
-
-    record ChatLine(
-            String id,
-            String text
     ) {
     }
 

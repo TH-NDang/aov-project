@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.translation.infrastructure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.wikiaov.community.community.internal.translation.application.port.ChatTranslator;
 import com.wikiaov.community.community.internal.translation.application.port.PostTranslator;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,30 @@ class TranslationAdaptersTest {
                 """, "en-US")).isInstanceOf(PostTranslator.Failed.class);
         assertThatThrownBy(() -> ClaudePostTranslator.parse("Hello", "en-US"))
                 .isInstanceOf(PostTranslator.Failed.class);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theChatSchemaLocksTheTargetLanguage() {
+        var schema = ClaudeChatTranslator.schemaMap("en-US");
+        var properties = (Map<String, Object>) schema.get("properties");
+
+        assertThat(schema).containsEntry("additionalProperties", false);
+        assertThat(properties.get("targetLanguage")).isEqualTo(Map.of("type", "string", "enum", List.of("en-US")));
+        assertThat(ClaudeChatTranslator.schema("en-US")._additionalProperties()).containsKeys("type", "properties");
+    }
+
+    @Test
+    void aChatAnswerGivesEachMessageItsFirstTranslation() {
+        var texts = ClaudeChatTranslator.parse("""
+                {"targetLanguage":"en-US","messages":[{"id":"a","text":"Carry the team"},{"id":"b","text":""},
+                 {"id":"a","text":"Again"}]}
+                """, "en-US");
+
+        assertThat(texts).containsExactly(Map.entry("a", "Carry the team"), Map.entry("b", ""));
+        assertThatThrownBy(() -> ClaudeChatTranslator.parse("""
+                {"targetLanguage":"vi-VN","messages":[]}
+                """, "en-US")).isInstanceOf(ChatTranslator.Failed.class);
     }
 
     @Test
