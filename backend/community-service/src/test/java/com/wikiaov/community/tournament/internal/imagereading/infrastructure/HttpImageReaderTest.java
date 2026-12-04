@@ -86,6 +86,18 @@ class HttpImageReaderTest {
     }
 
     @Test
+    void sendsAHerosPortraitOnlyWhenItHasOne() {
+        reader.read(new byte[] {1},
+                List.of(new Thing("hero", "h", "Valhein", List.of(), List.of(), "https://img/p.png"),
+                        new Thing("hero", "g", "Violet", List.of("https://img/g.png"))),
+                false);
+
+        assertThat(sent.get()).contains("\"id\":\"h\",\"name\":\"Valhein\",\"names\":[],\"icons\":[],"
+                + "\"portrait\":\"https://img/p.png\"}");
+        assertThat(sent.get()).contains("\"icons\":[\"https://img/g.png\"]}");
+    }
+
+    @Test
     void sendsTheBodyWithItsLengthBecauseTheReaderDoesNotReadAChunkedBody() {
         reader.read(new byte[] {1, 2, 3}, THINGS, false);
 

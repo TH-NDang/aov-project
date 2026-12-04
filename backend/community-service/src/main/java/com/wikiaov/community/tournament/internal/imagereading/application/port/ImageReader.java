@@ -29,14 +29,16 @@ public interface ImageReader {
      * A thing to look for. {@code kind} is {@code hero}, {@code item}, {@code enchantment}, {@code spell},
      * {@code arcana}, {@code team} or {@code player}; the first icon is searched for everywhere, the others (a hero's
      * skins) only confirm a find, and every icon of a team is one of its logos. {@code names} are other names the
-     * thing goes by in text.
+     * thing goes by in text. A hero's portrait finds it where a screen shows it banned: grey, cut square from the
+     * portrait.
      */
     record Thing(
             String kind,
             String id,
             String name,
             List<String> names,
-            List<String> icons
+            List<String> icons,
+            @Nullable String portrait
     ) {
         public Thing {
             name = name == null ? "" : name;
@@ -44,8 +46,12 @@ public interface ImageReader {
             icons = List.copyOf(icons);
         }
 
+        public Thing(String kind, String id, String name, List<String> names, List<String> icons) {
+            this(kind, id, name, names, icons, null);
+        }
+
         public Thing(String kind, String id, String name, List<String> icons) {
-            this(kind, id, name, List.of(), icons);
+            this(kind, id, name, List.of(), icons, null);
         }
     }
 

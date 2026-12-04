@@ -4,6 +4,7 @@ import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
 import com.wikiaov.community.tournament.internal.catalog.application.WikiCatalog;
+import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.HeroPortrait;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.SkinHead;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
@@ -30,9 +31,9 @@ import org.springframework.stereotype.Service;
 
 /**
  * Reads a picture an editor captured in the match recorder (ADR-045): the heroes, items, emblems and spells of the
- * game's catalogue by their icons, a hero's skins included, the game's teams by their logos, and arcana, teams and
- * players by their names when the text is asked for. The answer names catalogue, team and player references, so Admin
- * places them like a pick from its own lists.
+ * game's catalogue by their icons, a hero's skins included, banned heroes also by their portraits, the game's teams by
+ * their logos, and arcana, teams and players by their names when the text is asked for. The answer names catalogue,
+ * team and player references, so Admin places them like a pick from its own lists.
  */
 @Service
 public class ImageReadings {
@@ -77,7 +78,7 @@ public class ImageReadings {
         }
 
         var catalog = catalogs.read(region, locale, seasonId, patchVariantId, includeUnscoped);
-        var things = things(catalog, catalogs.skinHeads(region));
+        var things = things(catalog, catalogs.skinHeads(region), catalogs.heroPortraits(region));
         things.addAll(people(teamIds, playerIds));
         if (things.isEmpty()) {
             throw TournamentErrors.invalid("The catalogue of this game holds nothing to look for.");
@@ -96,8 +97,11 @@ public class ImageReadings {
         return view(reading);
     }
 
-    /** Everything of the catalogue with an icon, a hero with its skins after its own head, and arcana by name. */
-    static List<Thing> things(Catalog catalog, List<SkinHead> skins) {
+    /**
+     * Everything of the catalogue with an icon, a hero with its skins after its own head and with its portrait, and
+     * arcana by name.
+     */
+    static List<Thing> things(Catalog catalog, List<SkinHead> skins, List<HeroPortrait> portraits) {
         var heroIds = new HashMap<UUID, Reference>();
         var heroCodes = new HashMap<String, Reference>();
         for (var hero : catalog.heroes()) {
@@ -115,15 +119,24 @@ public class ImageReadings {
             }
         }
 
+        var heroPortraits = new HashMap<UUID, String>();
+        for (var portrait : portraits) {
+            heroPortraits.putIfAbsent(portrait.heroId(), portrait.url());
+        }
+
         var things = new ArrayList<Thing>();
         for (var hero : catalog.heroes()) {
-            if (blank(hero.iconUrl())) {
+            String portrait = heroPortraits.get(hero.id());
+            if (blank(hero.iconUrl()) && portrait == null) {
                 continue;
             }
+            // Skins only confirm a head that was found, so a hero without a head is looked for by its portrait alone.
             var icons = new LinkedHashSet<String>();
-            icons.add(hero.iconUrl());
-            icons.addAll(heroSkins.getOrDefault(hero.id(), new LinkedHashSet<>()));
-            things.add(new Thing("hero", hero.id().toString(), hero.name(), List.copyOf(icons)));
+            if (!blank(hero.iconUrl())) {
+                icons.add(hero.iconUrl());
+                icons.addAll(heroSkins.getOrDefault(hero.id(), new LinkedHashSet<>()));
+            }
+            things.add(new Thing("hero", hero.id().toString(), hero.name(), List.of(), List.copyOf(icons), portrait));
         }
         addIcons(things, "item", catalog.items());
         addIcons(things, "enchantment", catalog.enchantments());

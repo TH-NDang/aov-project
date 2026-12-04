@@ -40,6 +40,14 @@ public interface WikiCatalogSource {
         return List.of();
     }
 
+    /**
+     * The portrait of every playable hero of a market as the wiki publishes it today, the picture a broadcast cuts a
+     * banned hero from; none where the wiki holds none.
+     */
+    default List<HeroPortrait> heroPortraits(String region, String locale) {
+        return List.of();
+    }
+
     record Market(
             String code,
             boolean available
@@ -50,6 +58,13 @@ public interface WikiCatalogSource {
     record SkinHead(
             @Nullable UUID heroId,
             @Nullable String heroCode,
+            String url
+    ) {
+    }
+
+    /** A hero's portrait picture. */
+    record HeroPortrait(
+            UUID heroId,
             String url
     ) {
     }

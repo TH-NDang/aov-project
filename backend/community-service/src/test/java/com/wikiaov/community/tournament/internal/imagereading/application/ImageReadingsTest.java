@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import com.wikiaov.community.platform.ApiException;
 import com.wikiaov.community.tournament.internal.application.TournamentErrorCode;
 import com.wikiaov.community.tournament.internal.catalog.application.WikiCatalog;
+import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.HeroPortrait;
 import com.wikiaov.community.tournament.internal.catalog.application.port.WikiCatalogSource.SkinHead;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Catalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Lane;
@@ -57,7 +58,7 @@ class ImageReadingsTest {
     void aHeroIsLookedForByItsHeadAndConfirmedByItsSkinsFoundByIdOrCode() {
         var things = ImageReadings.things(catalog(), List.of(new SkinHead(HERO, "valhein", "https://img/skin-1.png"),
                 new SkinHead(null, "valhein", "https://img/skin-2.png"),
-                new SkinHead(UUID.randomUUID(), "someone-else", "https://img/other.png")));
+                new SkinHead(UUID.randomUUID(), "someone-else", "https://img/other.png")), List.of());
 
         assertThat(things).filteredOn(thing -> thing.kind().equals("hero")).singleElement().satisfies(thing -> {
             assertThat(thing.id()).isEqualTo(HERO.toString());
@@ -67,8 +68,25 @@ class ImageReadingsTest {
     }
 
     @Test
+    void aHeroIsAlsoLookedForByItsPortraitAsABanShowsIt() {
+        var things = ImageReadings.things(catalog(), List.of(new SkinHead(HERO, "valhein", "https://img/skin-1.png")),
+                List.of(new HeroPortrait(HERO, "https://img/valhein-portrait.png"),
+                        new HeroPortrait(FORM, "https://img/form-portrait.png")));
+
+        assertThat(things).filteredOn(thing -> thing.kind().equals("hero"))
+                .extracting(Thing::id, Thing::icons, Thing::portrait)
+                .containsExactly(
+                        tuple(HERO.toString(), List.of("https://img/valhein.png", "https://img/skin-1.png"),
+                                "https://img/valhein-portrait.png"),
+                        // A form without a head is still found banned.
+                        tuple(FORM.toString(), List.of(), "https://img/form-portrait.png"));
+        assertThat(things).filteredOn(thing -> !thing.kind().equals("hero")).extracting(Thing::portrait)
+                .containsOnlyNulls();
+    }
+
+    @Test
     void itemsEmblemsAndSpellsAreLookedForByTheirIconsAndArcanaByName() {
-        var things = ImageReadings.things(catalog(), List.of());
+        var things = ImageReadings.things(catalog(), List.of(), List.of());
 
         assertThat(things).extracting(Thing::kind, Thing::id, Thing::icons).contains(
                 tuple("item", ITEM.toString(), List.of("https://img/item.png")),
