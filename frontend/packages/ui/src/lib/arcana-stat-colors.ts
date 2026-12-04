@@ -3,6 +3,7 @@ import type { ArcanaContent } from "./warehouse-content"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 
 /** Each group lists the stat keys, the Vietnamese labels seen in the data and the English labels of `en-US` content. */
+// vi-only: labels read from catalog data to find a stat, never shown.
 const statGroups: [string, string[]][] = [
   [
     "cong-phep",

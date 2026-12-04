@@ -5,10 +5,13 @@ import { join, relative } from "node:path"
 import { knownRestyles } from "./known-restyles.ts"
 import { loginStylesheets, loginTokenOffenders } from "./login-theme-tokens.ts"
 import { newRestyles, RESTYLE_HINT } from "./stylesheet-owners.ts"
+import { knownUntranslated } from "./known-untranslated.ts"
+import { newUntranslated, UNTRANSLATED_HINT } from "./ui-text.ts"
 
 const library = join(import.meta.dirname, "..")
 const source = join(library, "src")
 const restyles = newRestyles(source, null, knownRestyles)
+const untranslated = newUntranslated(source, files(source, /\.tsx?$/), knownUntranslated, true)
 
 type Rule = { name: string; hint: string; files: string[]; offenders: (text: string, path: string) => string[] }
 
@@ -48,6 +51,18 @@ const rules: Rule[] = [
     hint: RESTYLE_HINT,
     files: [...restyles.offenders.keys()],
     offenders: (_, path) => restyles.offenders.get(path) ?? [],
+  },
+  {
+    name: "interface words in code have English beside them",
+    hint: UNTRANSLATED_HINT,
+    files: [...untranslated.offenders.keys()],
+    offenders: (_, path) => untranslated.offenders.get(path) ?? [],
+  },
+  {
+    name: "every known untranslated count is still right",
+    hint: "Lower the count in lint/known-untranslated.ts (remove the entry at 0): the file has fewer phrases now.",
+    files: untranslated.stale.length > 0 ? [join(import.meta.dirname, "known-untranslated.ts")] : [],
+    offenders: () => untranslated.stale.map((entry) => ` ${entry}`),
   },
   {
     name: "the Keycloak themes' copies of the tokens match tokens.css",

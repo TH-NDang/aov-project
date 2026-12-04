@@ -20,6 +20,7 @@ export type MusicListCode = "SONGS" | "ARENA" | "HEROES" | "MINE"
 export type MusicList = { code: MusicListCode; tracks: readonly MusicTrack[] }
 
 /** Songs made with singers for the game, newest first. */
+// vi-only: song titles and artists, which keep their own names in every language.
 const SONGS: readonly MusicTrack[] = [
   { video: "qJn0uACPdG0", title: "Vẫn Ở Đây", artist: "Bích Phương ft. Cheng", tag: "AOV 10", seconds: 249 },
   { video: "rAzPwbYr8Oc", title: "Tiếng Con Tim (Echo)", artist: "HepiHepi", tag: "2026", seconds: 161 },
@@ -65,6 +66,7 @@ const SONGS: readonly MusicTrack[] = [
 ]
 
 /** The theme songs of the tournaments, newest first. */
+// vi-only: song titles and artists, which keep their own names in every language.
 const ARENA: readonly MusicTrack[] = [
   {
     video: "GTIQOzEYtwI",
@@ -102,6 +104,7 @@ const ARENA: readonly MusicTrack[] = [
 ]
 
 /** Songs sung by heroes, or made for a hero or a skin. */
+// vi-only: song titles and artists, which keep their own names in every language.
 const HEROES: readonly MusicTrack[] = [
   { video: "lYaNpdVY30M", title: "Listen", artist: "Sephera Nova Stardust", tag: "Sephera", seconds: 161 },
   { video: "rBTPC7cDp2M", title: "Ride On", artist: "WaVe", tag: "WaVe", seconds: 252 },
