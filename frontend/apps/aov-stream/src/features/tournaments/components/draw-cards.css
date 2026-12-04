@@ -1,37 +1,52 @@
-/* A draw as a ticket: the video's picture on the left, what was drawn on the right, a red edge like a live show. */
-.tn-draws {
+/* The draw as one card beside the month: the show's picture with its day on it and what it drew, then the pots. */
+.tn-drawboard {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-content: start;
   gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-drawboard > h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
 }
 .tn-draw {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr);
-  overflow: hidden;
-  border: 1px solid var(--hub-border);
-  border-left: 3px solid var(--hub-red);
-  border-radius: var(--hub-radius);
-  background: var(--hub-surface);
+  grid-template-columns: 136px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
   color: var(--hub-text);
-}
-.tn-draw:hover {
-  border-color: color-mix(in srgb, var(--hub-red) 60%, var(--hub-border));
 }
 .tn-draw-shot {
   position: relative;
   display: grid;
-  min-height: 84px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
   place-items: center;
+  border-radius: var(--hub-radius-sm);
   background: var(--hub-bg);
   color: var(--hub-muted);
 }
 .tn-draw-shot > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 160ms ease;
+}
+.tn-draw:hover .tn-draw-shot > img {
+  transform: scale(1.03);
 }
 .tn-draw-play {
-  position: absolute;
+  position: relative;
   display: grid;
   width: 34px;
   height: 34px;
@@ -40,46 +55,43 @@
   background: rgb(0 0 0 / 62%);
   color: #fff;
 }
+.tn-draw:hover .tn-draw-play {
+  background: var(--hub-red);
+}
+.tn-draw-shot > time {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--hub-red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 .tn-draw-text {
   display: grid;
   min-width: 0;
-  align-content: center;
-  gap: 3px;
-  padding: 10px 14px;
-}
-.tn-draw-text > small {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--hub-red);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  gap: 2px;
 }
 .tn-draw-text > strong {
-  overflow: hidden;
   font-size: 15px;
   font-weight: 700;
   line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.tn-draw-text > span {
+.tn-draw-text > small {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   color: var(--hub-muted);
   font-size: 13px;
 }
-.tn-draw:hover .tn-draw-text > span {
+.tn-draw:hover .tn-draw-text > small {
   color: var(--hub-accent);
 }
 @media (max-width: 899.98px) {
-  .tn-draw {
-    grid-template-columns: 116px minmax(0, 1fr);
-  }
-  .tn-draw-shot {
-    min-height: 72px;
+  .tn-drawboard {
+    padding: 12px;
   }
 }

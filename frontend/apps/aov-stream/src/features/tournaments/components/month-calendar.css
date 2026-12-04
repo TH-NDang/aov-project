@@ -1,6 +1,7 @@
 /* A wall calendar of the competition's month: numbered days, and under each week the bands of the stages it plays. */
 .tn-cal {
   display: grid;
+  align-content: start;
   gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--hub-border);

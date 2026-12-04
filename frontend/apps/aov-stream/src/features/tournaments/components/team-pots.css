@@ -1,4 +1,4 @@
-/* The draw pots as bands, a big number at the start of each, the teams of the pot along it. */
+/* The draw pots: a metal edge for each, gold for the first, the teams of the pot in a grid of logos. */
 .tn-pots {
   display: grid;
   gap: 10px;
@@ -6,66 +6,48 @@
 .tn-pots > section {
   --tn-pot: var(--hub-accent);
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  overflow: hidden;
-  border: 1px solid var(--hub-border);
-  border-radius: var(--hub-radius);
-  background: var(--hub-surface);
+  gap: 8px;
+  padding: 8px 0 0 12px;
+  border-left: 3px solid var(--tn-pot);
 }
-.tn-pots > section[data-pot="2"] {
-  --tn-pot: var(--hub-red);
-}
-.tn-pots > section[data-pot="3"] {
-  --tn-pot: var(--hub-success);
-}
-.tn-pots > section[data-pot="4"] {
+.tn-pots > section[data-pot="1"] {
   --tn-pot: var(--aov-medal-gold);
 }
-.tn-pots header {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  background: color-mix(in srgb, var(--tn-pot) 16%, transparent);
-  color: var(--tn-pot);
+.tn-pots > section[data-pot="2"] {
+  --tn-pot: var(--aov-medal-silver);
 }
-.tn-pots header > small {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.tn-pots > section[data-pot="3"] {
+  --tn-pot: var(--aov-medal-bronze);
+}
+.tn-pots header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 .tn-pots header > strong {
-  font-size: 30px;
+  color: var(--tn-pot);
+  font-size: 13px;
   font-weight: 800;
-  line-height: 34px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tn-pots header > small {
+  color: var(--hub-muted);
+  font-size: 12px;
 }
 .tn-pots ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 6px;
   margin: 0;
-  padding: 12px 14px;
+  padding: 0;
   list-style: none;
 }
 .tn-pots li {
-  display: inline-flex;
+  display: flex;
   min-width: 0;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px 4px 4px;
+  padding: 4px 6px 4px 4px;
   border-radius: var(--hub-radius-sm);
   background: var(--hub-bg);
-}
-.tn-pots li > small {
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-@media (max-width: 899.98px) {
-  .tn-pots > section {
-    grid-template-columns: 52px minmax(0, 1fr);
-  }
-  .tn-pots ul {
-    padding: 10px;
-  }
 }

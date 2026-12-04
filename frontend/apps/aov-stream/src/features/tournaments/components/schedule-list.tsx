@@ -10,6 +10,7 @@ import {
   dayHeading,
   scheduleGroups,
   undecidedMatches,
+  unpairedOnDay,
   type ScheduleGroup,
   type ScheduleScope,
 } from "../../../lib/match-schedule"
@@ -85,25 +86,36 @@ export function ScheduleDays({
   const now = useNow()
   const bare =
     !competition && !!roundOf && entries.every((entry) => !roundOf(entry) && matchStatus(entry, now) !== "PENDING")
-  return scheduleGroups(entries, timeZone, now).map((group) => (
-    <div className="tn-day" key={group.key}>
-      <DayTitle group={group} part={part} timeZone={timeZone} now={now} />
-      <div className="tn-fixtures">
-        {group.items.map((entry) => (
-          <MatchRow
-            key={`${entry.competition.id}:${entry.match.key}`}
-            entry={entry}
-            competition={competition}
-            round={roundOf?.(entry)}
-            bare={bare}
-          />
-        ))}
+  return scheduleGroups(entries, timeZone, now).map((group) => {
+    const { undecided, rest } = unpairedOnDay(group.items, competition ? "competition" : "stage")
+    return (
+      <div className="tn-day" key={group.key}>
+        <DayTitle group={group} part={part} timeZone={timeZone} now={now} />
+        <div className="tn-fixtures">
+          {rest.map((entry) => (
+            <MatchRow
+              key={`${entry.competition.id}:${entry.match.key}`}
+              entry={entry}
+              competition={competition}
+              round={roundOf?.(entry)}
+              bare={bare}
+            />
+          ))}
+          {undecided.map(({ entry, count }) =>
+            competition ? (
+              <UndecidedRow key={entry.competition.id} entry={entry} count={count} unpaired />
+            ) : (
+              <UndecidedStage key={entry.match.stageCode} entry={entry} count={count} unpaired />
+            ),
+          )}
+        </div>
       </div>
-    </div>
-  ))
+    )
+  })
 }
 
-type Undecided = { entry: CompetitionMatch; count: number }
+/** A count of open matches; `unpaired` when they have their day and wait only for their teams. */
+type Undecided = { entry: CompetitionMatch; count: number; unpaired?: boolean }
 
 /**
  * Matches that name neither a team nor a day, under a heading of their own: a line for each competition in a list of
@@ -128,32 +140,34 @@ function Undecided({ matches, competition }: { matches: Undecided[]; competition
   )
 }
 
-const counted = (count: number, text: (vi: string, en: string) => string) =>
-  text(`${count} trận`, `${count} ${count === 1 ? "match" : "matches"}`)
+const counted = (count: number, text: (vi: string, en: string) => string, unpaired = false) =>
+  unpaired
+    ? text(`${count} trận chờ xếp cặp`, `${count} ${count === 1 ? "match" : "matches"} to be paired`)
+    : text(`${count} trận`, `${count} ${count === 1 ? "match" : "matches"}`)
 
 /** The matches of a competition whose teams and days are still open, as one line that opens its schedule. */
-function UndecidedRow({ entry, count }: Undecided) {
+function UndecidedRow({ entry, count, unpaired }: Undecided) {
   const { text } = useStreamLocale()
   const { tournament } = entry.competition.content
   return (
     <Link className="tn-fixture-undecided" to={`/competitions/${entry.competition.id}?tab=matches`}>
       <CompetitionArt content={entry.competition.content} />
       <strong title={tournament.name}>{shortCompetitionName(entry.competition)}</strong>
-      <span>{counted(count, text)}</span>
+      <span>{counted(count, text, unpaired)}</span>
       <StreamIcon name="chevronRight" size={16} />
     </Link>
   )
 }
 
 /** The open matches of one stage as one line, which opens the stage's bracket or rounds where they are drawn. */
-function UndecidedStage({ entry, count }: Undecided) {
+function UndecidedStage({ entry, count, unpaired }: Undecided) {
   const { text } = useStreamLocale()
   const stage = entry.competition.content.plan.stages.find(({ code }) => code === entry.match.stageCode)
   return (
     <Link className="tn-fixture-undecided" to="?tab=standings">
       <StreamIcon name="bracket" size={18} />
       <strong>{stage ? stageName(stage.name) : text("Trận chưa xếp", "Matches to come")}</strong>
-      <span>{counted(count, text)}</span>
+      <span>{counted(count, text, unpaired)}</span>
       <StreamIcon name="chevronRight" size={16} />
     </Link>
   )

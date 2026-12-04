@@ -1,6 +1,8 @@
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { matchUnderway } from "./competition-model.ts"
+import { dayMoment } from "./match-days.ts"
 import type { CompetitionMatch } from "./match-model.ts"
+import { plannedDay } from "./match-schedule.ts"
 
 export type ScheduleDayMark = {
   /** yyyy-mm-dd in the reader's zone. */
@@ -24,9 +26,11 @@ export function scheduleDayMarks(
 ): ScheduleDayMark[] {
   const days = new Map<string, ScheduleDayMark>()
   for (const entry of entries) {
-    const at = Date.parse(entry.match.scheduledAt || "")
+    // A match with a day but no hour counts on that day, which is the same in every zone.
+    const planned = plannedDay(entry)
+    const at = planned ? dayMoment(planned, timeZone) : Date.parse(entry.match.scheduledAt || "")
     if (Number.isNaN(at)) continue
-    const day = dayKeyInZone(at, timeZone)
+    const day = planned ?? dayKeyInZone(at, timeZone)
     const mark = days.get(day)
     const live = matchUnderway(entry, now)
     if (!mark) days.set(day, { day, at, count: 1, live })

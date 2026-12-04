@@ -1,0 +1,13 @@
+/* The month and the draw side by side as two cards of one height, the draw a narrow column at the end. */
+.tn-sched-head {
+  display: grid;
+  gap: 12px;
+}
+.tn-sched-head[data-both] {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+}
+@media (max-width: 899.98px) {
+  .tn-sched-head[data-both] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

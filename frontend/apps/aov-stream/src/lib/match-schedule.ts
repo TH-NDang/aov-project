@@ -3,6 +3,7 @@ import { calendarDaysBetween, dayKeyInZone, formatInZone } from "@aov/ui/lib/tim
 import { bracketRoundName, bracketRoundOf } from "./bracket-model.ts"
 import { matchRoundLabel, matchUnderway, matchWinner } from "./competition-model.ts"
 import { stageName } from "./match-labels.ts"
+import { dayMoment } from "./match-days.ts"
 import { matchState, type CompetitionMatch } from "./match-model.ts"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 
@@ -10,9 +11,22 @@ export type ScheduleScope = "all" | "upcoming" | "results"
 
 const startOf = (entry: CompetitionMatch) => Date.parse(entry.match.scheduledAt || "")
 
+/** The day a match without an hour is set for, as its plan gives it; null once it has an hour, or while it has none. */
+export const plannedDay = (entry: CompetitionMatch) =>
+  Number.isNaN(startOf(entry)) && entry.match.day ? entry.match.day : null
+
 /**
- * A schedule in reading order. `upcoming` holds what is on now, then what comes next soonest first, then the matches
- * still waiting for a date. `results` holds everything already played, newest first; a match whose result was never
+ * Where a match stands in time order: its start, or for one with only a day, the end of that day where it is played,
+ * so it follows the day's matches that have an hour.
+ */
+function orderOf(entry: CompetitionMatch) {
+  const day = plannedDay(entry)
+  return day ? dayMoment(day, entry.competition.content.plan.timezone || "UTC", "23:59") : startOf(entry)
+}
+
+/**
+ * A schedule in reading order. `upcoming` holds what is on now, then what comes next soonest first (a match with a
+ * day but no hour after that day's others), then the matches still waiting for a date. `results` holds everything already played, newest first; a match whose result was never
  * entered stays at its date, and one without a date closes the list.
  */
 export function scheduleParts(entries: CompetitionMatch[], now = Date.now()) {
@@ -22,12 +36,12 @@ export function scheduleParts(entries: CompetitionMatch[], now = Date.now()) {
   const played: CompetitionMatch[] = []
   for (const entry of entries) {
     const state = matchState(entry, now)
-    if (state === "UPCOMING") ahead.push(entry)
+    if (state === "UPCOMING" || (state === "UNSCHEDULED" && plannedDay(entry))) ahead.push(entry)
     else if (state === "UNSCHEDULED") open.push(entry)
     else if (matchUnderway(entry, now)) live.push(entry)
     else played.push(entry)
   }
-  const soonest = (a: CompetitionMatch, b: CompetitionMatch) => startOf(a) - startOf(b)
+  const soonest = (a: CompetitionMatch, b: CompetitionMatch) => orderOf(a) - orderOf(b)
   const newest = (a: CompetitionMatch, b: CompetitionMatch) => {
     const [first, second] = [startOf(a), startOf(b)]
     if (Number.isNaN(first) || Number.isNaN(second)) return Number(Number.isNaN(first)) - Number(Number.isNaN(second))
@@ -51,9 +65,11 @@ export type ScheduleGroup = {
 export function scheduleGroups(entries: CompetitionMatch[], timeZone: string, now = Date.now()): ScheduleGroup[] {
   const groups: ScheduleGroup[] = []
   for (const entry of entries) {
-    const at = startOf(entry)
+    // A day without an hour is a date on the calendar, the same in every zone.
+    const day = plannedDay(entry)
+    const at = day ? dayMoment(day, timeZone) : startOf(entry)
     const dated = !Number.isNaN(at)
-    const key = matchUnderway(entry, now) ? "live" : dated ? dayKeyInZone(at, timeZone) : "open"
+    const key = matchUnderway(entry, now) ? "live" : (day ?? (dated ? dayKeyInZone(at, timeZone) : "open"))
     const last = groups.at(-1)
     if (last?.key === key) last.items.push(entry)
     else groups.push({ key, at: dated && key !== "live" ? at : null, items: [entry] })
@@ -61,29 +77,49 @@ export function scheduleGroups(entries: CompetitionMatch[], timeZone: string, no
   return groups
 }
 
+type OpenCount = { entry: CompetitionMatch; count: number }
+
+/** The matches `open` picks, counted by competition or by stage of one competition, and the others. */
+function countOpen(
+  entries: CompetitionMatch[],
+  by: "competition" | "stage",
+  open: (entry: CompetitionMatch) => boolean,
+) {
+  const counted = new Map<string, OpenCount>()
+  const rest: CompetitionMatch[] = []
+  for (const entry of entries) {
+    if (!open(entry)) {
+      rest.push(entry)
+      continue
+    }
+    const key = by === "stage" ? `${entry.competition.id}:${entry.match.stageCode}` : entry.competition.id
+    const known = counted.get(key)
+    counted.set(key, { entry: known?.entry ?? entry, count: (known?.count ?? 0) + 1 })
+  }
+  return { undecided: [...counted.values()], rest }
+}
+
+const nobodyKnown = (entry: CompetitionMatch) => matchSides(entry).every((side) => !side.known)
+
 /**
  * Matches that name neither a team nor a day, counted by competition or, in the schedule of one competition, by stage;
  * and the others. A bracket drawn before its teams are known holds dozens of them, each saying the same.
  */
 export function undecidedMatches(entries: CompetitionMatch[], by: "competition" | "stage" = "competition") {
-  const undecided = new Map<string, { entry: CompetitionMatch; count: number }>()
-  const rest: CompetitionMatch[] = []
-  for (const entry of entries) {
-    const open = Number.isNaN(startOf(entry)) && matchSides(entry).every((side) => !side.known)
-    if (!open) {
-      rest.push(entry)
-      continue
-    }
-    const key = by === "stage" ? `${entry.competition.id}:${entry.match.stageCode}` : entry.competition.id
-    const counted = undecided.get(key)
-    undecided.set(key, { entry: counted?.entry ?? entry, count: (counted?.count ?? 0) + 1 })
-  }
-  return { undecided: [...undecided.values()], rest }
+  return countOpen(entries, by, (entry) => Number.isNaN(startOf(entry)) && !entry.match.day && nobodyKnown(entry))
+}
+
+/**
+ * Matches set for a day whose teams are not paired yet, such as a Swiss round's, counted the same way; and the others.
+ * Under the day's heading they say how many are to come there rather than a row each of open slots.
+ */
+export function unpairedOnDay(entries: CompetitionMatch[], by: "competition" | "stage" = "competition") {
+  return countOpen(entries, by, (entry) => !!plannedDay(entry) && nobodyKnown(entry))
 }
 
 /** The day a match falls on for the reader, as an address carries it; "unscheduled" while it has no date. */
 export function scheduleDay(entry: CompetitionMatch, timeZone: string) {
-  return dayKeyInZone(entry.match.scheduledAt, timeZone) || "unscheduled"
+  return dayKeyInZone(entry.match.scheduledAt, timeZone) || plannedDay(entry) || "unscheduled"
 }
 
 /**

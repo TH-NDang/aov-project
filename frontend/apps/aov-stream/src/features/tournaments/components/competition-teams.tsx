@@ -12,7 +12,6 @@ import { teamForm, teamRecord } from "../../../lib/standings-model"
 import { statisticsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { TeamStaff } from "./competition-people"
-import { DrawSection } from "./draw-cards"
 import { FormMarks } from "./form-marks"
 import { Section } from "./section"
 import "./competition-teams.css"
@@ -154,7 +153,6 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   }
   return (
     <div className="tn-stack">
-      <DrawSection view={view} />
       {without > 0 && (
         <p className="tn-quiet">
           {without === plan.entrants.length
