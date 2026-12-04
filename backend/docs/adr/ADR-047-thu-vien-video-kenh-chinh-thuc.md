@@ -44,7 +44,8 @@ YouTube trên Stream (ADR-034) đã có khóa Data API, ngân sách lượt gọ
   mới và tướng mới của Wiki tự áp cho video cũ.
 - **Wiki:** mục "Video" (`/vi/video`, `/en/videos`) nhóm Tin tức: hàng Shorts, rồi từng loại; lọc Shorts, loại, theo tướng;
   trình xem Shorts dọc vuốt lên xuống (cả màn hình trên điện thoại, khung 9:16 trên máy tính), video dài mở trong trình phát
-  của Wiki. Trang tướng có mục "Kênh chính thức" với Shorts và video gắn tướng đó. Wiki chỉ nhận video `PUBLISHED`, chưa
+  của Wiki. Phần mô tả và nút tiếng của Wiki không nằm đè lên khung YouTube, để thanh thời gian và các nút của YouTube
+  luôn dùng được: trên máy tính chúng ở hai bên khung, trên điện thoại ở thanh trên và dưới khung. Trang tướng có mục "Kênh chính thức" với Shorts và video gắn tướng đó. Wiki chỉ nhận video `PUBLISHED`, chưa
   `gone_at`.
 - **Admin:** trang "Kênh chính thức" (Quản lý game, `tournament:read`): thẻ kênh với số video đang hiện, ẩn, nháp, tiến độ
   lấy video cũ, lần đọc và lỗi cuối, công tắc "Đọc kênh" và "Tự hiện", nút "Lấy ngay", thêm kênh bằng link. Danh sách lọc

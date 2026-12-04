@@ -37,9 +37,10 @@ function playerState(data: unknown): PlayerState | null {
 }
 
 /**
- * One Short playing. A layer over the player takes the reader's swipes and taps, so swiping moves between Shorts as on
- * YouTube and a tap pauses. Until the player has started the layer lets taps through: a phone that refuses to start it
- * by itself then gets the tap on the player's own button.
+ * One Short playing. A layer over the middle of the player takes the reader's swipes and taps, so swiping moves between
+ * Shorts as on YouTube and a tap pauses; the player's own bars at its top and bottom stay within reach. Until the player
+ * has started the layer lets taps through: a phone that refuses to start it by itself then gets the tap on the
+ * player's own button. The sound button sits outside the player, clear of YouTube's own buttons.
  */
 function ShortFrame({ video }: { video: LibraryVideo }) {
   const text = useWikiText()
@@ -83,27 +84,23 @@ function ShortFrame({ video }: { video: LibraryVideo }) {
 
   return (
     <>
-      <iframe
-        ref={frame}
-        className="wiki-shorts-video"
-        src={source}
-        title={video.title}
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
-      <button
-        type="button"
-        className="wiki-shorts-touch"
-        data-passing={!started || undefined}
-        aria-label={state === 1 ? text("Tạm dừng", "Pause") : text("Phát", "Play")}
-        onClick={() => command(state === 1 ? "pauseVideo" : "playVideo")}
-      >
-        {state === 2 && (
-          <span className="wiki-shorts-paused" aria-hidden="true">
-            <WikiIcon name="play" size={34} />
-          </span>
-        )}
-      </button>
+      <div className="wiki-shorts-frame">
+        <iframe
+          ref={frame}
+          className="wiki-shorts-video"
+          src={source}
+          title={video.title}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+        <button
+          type="button"
+          className="wiki-shorts-touch"
+          data-passing={!started || undefined}
+          aria-label={state === 1 ? text("Tạm dừng", "Pause") : text("Phát", "Play")}
+          onClick={() => command(state === 1 ? "pauseVideo" : "playVideo")}
+        />
+      </div>
       {started && (
         <button
           type="button"
@@ -124,19 +121,24 @@ function ShortFrame({ video }: { video: LibraryVideo }) {
 function ShortStill({ video }: { video: LibraryVideo }) {
   const [still, setStill] = useState<"tall" | "hq">("tall")
   return (
-    <img
-      className="wiki-shorts-still"
-      data-still={still}
-      src={libraryThumbnail(video.id, still)}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      onError={() => setStill("hq")}
-    />
+    <div className="wiki-shorts-frame">
+      <img
+        className="wiki-shorts-still"
+        data-still={still}
+        src={libraryThumbnail(video.id, still)}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={() => setStill("hq")}
+      />
+    </div>
   )
 }
 
-/** What a Short is: its title, its channel, when it went up, its views and the heroes it names. */
+/**
+ * What a Short is: its title, its channel, when it went up, its views and the heroes it names. It sits beside the
+ * player on a wide screen and under it on a phone, never over it: YouTube keeps its own bars inside the player.
+ */
 function ShortCaption({ video, faces }: { video: LibraryVideo; faces: HeroFace[] }) {
   const { locale, href } = useWikiContext()
   const text = useWikiText()
@@ -173,8 +175,9 @@ function ShortCaption({ video, faces }: { video: LibraryVideo; faces: HeroFace[]
 
 /**
  * Shorts one after another, a screen each, as on YouTube: swipe or scroll to the next, ↑ and ↓ on a keyboard. Phones get
- * the whole screen with a way back; wide screens a tall frame in the middle with buttons beside it. Only the Short in
- * view has a player; the rest are their pictures. Near the end of what is loaded `onMore` asks for the next part.
+ * the whole screen, a bar with the way back over the player and the caption under it; wide screens a tall frame in the
+ * middle, the caption to its left and buttons to its right. Only the Short in view has a player; the rest are their
+ * pictures. Near the end of what is loaded `onMore` asks for the next part.
  */
 export function ShortsPlayer({
   shorts,
@@ -275,10 +278,8 @@ export function ShortsPlayer({
         <div ref={setTrack} className="wiki-shorts-track">
           {shorts.map((video, at) => (
             <section key={video.id} className="wiki-shorts-slide" data-short={video.id} aria-label={video.title}>
-              <div className="wiki-shorts-frame">
-                {at === index && placed ? <ShortFrame key={video.id} video={video} /> : <ShortStill video={video} />}
-                <ShortCaption video={video} faces={facesOf(faces, video.heroIds)} />
-              </div>
+              {at === index && placed ? <ShortFrame key={video.id} video={video} /> : <ShortStill video={video} />}
+              <ShortCaption video={video} faces={facesOf(faces, video.heroIds)} />
             </section>
           ))}
         </div>
