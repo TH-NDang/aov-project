@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
-import { useSession } from "@/app/auth/auth-gate"
+import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
 import { errorMessage } from "@/lib/api/errors"
 import type { PageSlice } from "@/lib/hero-types"
 import { formatNumber } from "@/lib/text"
@@ -22,11 +22,14 @@ import {
 } from "./channel-videos-api"
 import { readingError } from "./channel-videos-model"
 
-/** Reading needs `tournament:read`; tagging needs write; showing, hiding and the channels need publish. */
+/**
+ * Reading needs `tournament:read`; tagging needs write; showing, hiding and the channels need publish. These come from
+ * community-service, as on the tournament pages: the Admin session lists the Wiki's capabilities only.
+ */
 export function useChannelVideoAccess() {
-  const capabilities = useSession().actor?.capabilities ?? []
-  const canEdit = capabilities.includes("tournament:write")
-  return { canEdit, canPublish: canEdit && capabilities.includes("tournament:publish") }
+  const access = useTournamentAccess()
+  const canEdit = access.canRead && access.canWrite
+  return { canEdit, canPublish: canEdit && access.canPublish }
 }
 
 export function useLibraryChannels() {
