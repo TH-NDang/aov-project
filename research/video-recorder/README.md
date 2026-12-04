@@ -1,0 +1,65 @@
+# Ghi trận từ video
+
+Đọc ván đấu từ video phát sóng trên YouTube: thứ tự cấm chọn, giờ bắt đầu và tạm dừng của ván trong video, lối đi
+trang bị của từng tuyển thủ theo thời gian, tên tuyển thủ trên thẻ chọn tướng và các pha giao tranh. Kết quả chỉ điền
+vào ô còn trống của ván, ở dạng bản nháp; không đổi gì đã có và không xuất bản.
+
+Công cụ chỉ tải khung hình khoá (keyframe) đầu mỗi đoạn DASH bằng yêu cầu theo khoảng byte, khoảng 250 KB một khung ở
+1080p, nên một ván tốn 10 đến 40 MB thay vì vài trăm MB. Hình được đọc bằng bộ đọc ảnh ở `infra/image-reader`.
+
+## Cài đặt
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+```
+
+Cần `ffmpeg` trên PATH và một trình chạy JavaScript cho yt-dlp (`node` mới hoặc gói `deno`).
+
+Biến môi trường:
+
+| Biến | Ý nghĩa | Mặc định |
+|---|---|---|
+| `RECORDER_DATA` | Thư mục bộ nhớ đệm và kết quả (`cache/`, `out/`) | `.local-state/video-recorder` trong repo |
+| `RECORDER_READER` | Thư mục bộ đọc ảnh | `infra/image-reader` trong repo |
+| `YOUTUBE_COOKIES` | Mẫu đường dẫn tới các file cookie YouTube (định dạng Netscape), dùng lần lượt | không dùng cookie |
+| `AOV_WIKI` | Gốc API Wiki công khai để lấy danh mục tướng, trang bị | `http://localhost:8080` |
+| `AOV_DB_CONTAINER` | Container PostgreSQL của bản sao dữ liệu trên laptop | `wiki-service-postgres-1` |
+
+File cookie không bao giờ được in ra hay chép vào repo: mỗi lần gọi yt-dlp chỉ thấy một bản sao trong thư mục tạm, xoá
+ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các video (`--rest`).
+
+## Các bước
+
+| Lệnh | Làm gì |
+|---|---|
+| `python scan.py <videoId>` | Đọc đồng hồ trận mỗi 60 giây video, tìm các ván, giờ bắt đầu (đồng hồ 0:00) và tạm dừng, ghép với ván trong cơ sở dữ liệu theo thời lượng |
+| `python run_build.py <videoId> [--games=id,...]` | Đọc lối đi trang bị của các ván đã có giờ bắt đầu |
+| `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
+| `python run_unread.py <videoId>` | Ván chưa ghi: tìm giờ bắt đầu, đọc cấm chọn có thứ tự, tên tuyển thủ trên thẻ và lối đi trang bị |
+| `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
+| `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
+| `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền |
+| `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp |
+| `python show_build.py <đầu mã ván>` | In lối đi trang bị đã đọc, kèm tên trang bị |
+| `python grab.py <videoId> <giây> [đầu:cuối:bước]` | Lưu khung hình để soi bằng mắt |
+
+## Cách đọc
+
+- **Giờ bắt đầu**: mỗi khung đọc được đồng hồ cho một độ lệch (giây video trừ đồng hồ). Các khung cùng độ lệch là một
+  quãng chơi; độ lệch tăng là tạm dừng, đồng hồ đứng yên giữa hai quãng cho biết tạm dừng ở giây nào. Lệch tối đa 1 giây
+  trên các ván đã ghi tay.
+- **Cấm chọn**: lượt theo thứ tự cố định của trò chơi (`TURNS`). Tướng cấm giữ chỗ từ mép ngoài vào; tướng chọn lấp thẻ
+  từ mép ngoài theo thứ tự chọn rồi mới xếp theo đường ở cuối. Tướng "rê chuột" rồi bị thay trên cùng thẻ được bỏ. Với
+  ván chưa ghi, bộ đọc chỉ so với 18 tướng ván đó đã có (từ Liquipedia).
+- **Trang bị**: đọc 6 ô của mỗi hàng trên bảng tuyển thủ mỗi 15 giây. Một món mới cấp 2 hoặc 3 là một bước, ghi các món
+  thành phần vừa mất, món bị thay hoặc bán, và món mua lại sau một quãng (đổi giày giữa trận là thật, đã đối chiếu khung
+  hình). Bảng kết thúc ván bổ sung món mua sau lần đọc cuối.
+- **Giao tranh**: các mạng cách nhau không quá 20 giây là một pha, cần ít nhất 2 mạng; rồng hay Caesar lấy ngay sau đặt
+  pha ở hang tương ứng.
+
+## Kiểm thử
+
+```powershell
+python -m unittest discover --pattern "test_*.py"
+```
