@@ -13,6 +13,38 @@ export function playDay(entry: CompetitionMatch, timeZone: string): string | nul
   return entry.match.day || null
 }
 
+/** Minutes a zone's wall clock runs ahead of UTC at a moment, such as 420 for Vietnam. */
+function zoneOffset(at: number, timeZone: string) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+      .formatToParts(at)
+      .map(({ type, value }) => [type, Number(value)]),
+  )
+  return Math.round((Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!) - at) / 60_000)
+}
+
+/**
+ * The moment a wall clock in `timeZone` shows `clock` ("12:00") on a calendar day: a day without a time is placed by
+ * it among matches that have one, and written as a day in that zone.
+ */
+export function dayMoment(day: string, timeZone: string, clock = "12:00") {
+  const wall = Date.parse(`${day}T${clock}:00Z`)
+  if (Number.isNaN(wall)) return Number.NaN
+  try {
+    return wall - zoneOffset(wall, timeZone) * 60_000
+  } catch {
+    return wall
+  }
+}
+
 /** Every day that has matches, in the order of the calendar, each with its matches earliest first. */
 export function matchDays(entries: CompetitionMatch[], timeZone: string): MatchDay[] {
   const days = new Map<string, MatchDay>()
