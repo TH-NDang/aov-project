@@ -4221,7 +4221,7 @@ REFERENCE_SLUG_TAKEN          409  context.locale, context.slug, context.takenBy
 REFERENCE_TERM_NOT_FOUND      404
 ```
 
-## Mức dịch nội dung (04/12/2026, ADR-047)
+## Mức dịch nội dung (04/12/2026, ADR-048)
 
 Cho trang Admin "Bản dịch": mỗi mục người đọc mở được có những trường chữ nào, mỗi trường đã viết ở ngôn ngữ nào. Nội
 dung viết tiếng Việt trước, nên một trường cần bản dịch ở ngôn ngữ X khi nó đã có chữ tiếng Việt mà X chưa có.
