@@ -171,7 +171,6 @@ export const NAV_AREAS: NavArea[] = [
             icon: "channelVideos",
             to: "/channel-videos",
             description: "Video và Shorts của kênh Liên Quân trên Wiki: ẩn, đổi loại, gắn tướng",
-            capability: "tournament:read",
           },
           {
             title: "Thuật ngữ & tham chiếu",
