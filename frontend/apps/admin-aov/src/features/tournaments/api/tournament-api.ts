@@ -363,7 +363,14 @@ export function createTournamentApi(request: Request = communityRequest) {
      * What of the game's catalogue a picture shows (ADR-045): heroes, items, emblems and spells by their icons, arcana by
      * their names when `text` is asked for. The first reading of a patch loads every icon, so it may take a while.
      */
-    readPicture: (picture: Blob, scope: CatalogScope, text: boolean, signal?: AbortSignal) =>
+    /** Reads a picture with the game's catalogue, its teams (by logo and name) and their players (by name). */
+    readPicture: (
+      picture: Blob,
+      scope: CatalogScope,
+      text: boolean,
+      people: { teams: readonly string[]; players: readonly string[] },
+      signal?: AbortSignal,
+    ) =>
       request<PictureReading>(
         withQuery("/admin/image-readings", {
           region: scope.region,
@@ -372,6 +379,8 @@ export function createTournamentApi(request: Request = communityRequest) {
           patchVariantId: scope.patchVariantId ?? undefined,
           includeUnscoped: scope.includeUnscoped ? "true" : undefined,
           text: text ? "true" : undefined,
+          teams: [...people.teams],
+          players: [...people.players],
         }),
         { method: "POST", body: picture, headers: { "Content-Type": picture.type }, signal, timeoutMs: 150_000 },
       ),

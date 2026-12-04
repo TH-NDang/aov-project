@@ -8,6 +8,7 @@ import { participantAt, seatsChange } from "../../model/seat-changes"
 import { heroKeys } from "../../model/series-rules"
 import { seatSide, type SeatKey } from "../../model/timeline"
 import type { GameDesk } from "../game-desk"
+import { setPlayer } from "./seat-player"
 
 const sameHero = (a: Selection | null | undefined, b: Selection | null | undefined) => {
   const keys = new Set(heroKeys(a))
@@ -62,6 +63,7 @@ export async function dropOnSeat(
     ? seat.playerName
     : `${LANE_LABELS[seat.lane].name} của ${desk.view.sides[seat.side].team.shortName}`
   if (thing.kind === "HERO") return dropHero(desk, key, { id: thing.reference.id, name: thing.reference.name }, who)
+  if (thing.kind === "PLAYER") return setPlayer(desk, key, thing.reference.id)
   const plan = seatDrop(participant, thing, who, itemIndex(desk.catalog?.items), content.durationSeconds, roles)
   if ("refusal" in plan) {
     desk.say(plan.refusal)

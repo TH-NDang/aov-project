@@ -1,6 +1,11 @@
 import unittest
 
+import cv2
+import numpy as np
+
 from reader import samples
+from reader.lanes import draw
+from reader.matcher import greyed
 from reader.service import BadRequest, Reader
 from reader.store import IconStore
 from reader.text import TextLine
@@ -20,9 +25,11 @@ class FixedText:
     def __init__(self, lines: list[TextLine]):
         self.lines_read = lines
         self.calls = 0
+        self.turned = None
 
-    def lines(self, bgr):
+    def lines(self, bgr, turned=False):
         self.calls += 1
+        self.turned = turned
         return self.lines_read
 
 
@@ -52,6 +59,38 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual([(f["id"], f["count"], f["by"], f["box"]) for f in arcana],
                          [("huy-diet", 10, "text", [10.0, 20.0, 120.0, 18.0])])
 
+    def test_tells_a_hero_drawn_in_grey(self):
+        hero = samples.icon(5)
+        samples.paste(self.picture, greyed(hero), 300, 120, 44, round_cut=True)
+        found = {(f["kind"], f["id"]): f for f in self.reader.read({"image": base64_png(self.picture),
+                                                                     "things": things()})["found"]}
+        self.assertTrue(found[("hero", "id-5")].get("grey"))
+        self.assertNotIn("grey", found[("hero", "id-9")])
+
+    def test_finds_teams_by_logo_and_name_and_players_with_their_lanes(self):
+        logo = samples.logo(3)
+        self.icons.icons["https://img.example/logo.png"] = png(logo)
+        plate = self.picture[30:90, 640:740]
+        plate[:] = (40, 30, 160)
+        alpha = cv2.resize(logo, (90, 60), interpolation=cv2.INTER_AREA)[:, :, 3:] / 255
+        plate[:, 5:95] = (255 * alpha + plate[:, 5:95] * (1 - alpha)).astype(np.uint8)
+        samples.lane_card(self.picture, draw("MID", 96), 100, 380, 28)
+        samples.lane_card(self.picture, draw("SUPPORT", 96), 260, 380, 28)
+        self.text.lines_read = [TextLine("SAIGON PHANTOM", (620, 100, 200, 20), 0.95),
+                                TextLine("LITTLEBOYZ", (100, 420, 90, 16), 0.96),
+                                TextLine("NUNU", (260, 420, 50, 16), 0.96)]
+        request = {"image": base64_png(self.picture), "text": True, "things": things() + [
+            {"kind": "team", "id": "t1", "name": "Saigon Phantom", "names": ["SGP"],
+             "icons": ["https://img.example/logo.png"]},
+            {"kind": "player", "id": "p1", "name": "Littleboyz", "names": ["LTB"]},
+            {"kind": "player", "id": "p2", "name": "Nunu"},
+            {"kind": "player", "id": "p3", "name": "Fish"}]}
+        found = self.reader.read(request)["found"]
+        self.assertEqual(sorted(f["by"] for f in found if f["kind"] == "team"), ["icon", "text"])
+        lanes = {f["id"]: f.get("lane") for f in found if f["kind"] == "player"}
+        self.assertEqual(lanes, {"p1": "MID", "p2": "SUPPORT"})
+        self.assertTrue(self.text.turned)
+
     def test_counts_icons_that_could_not_be_read_and_reads_the_rest(self):
         request = {"image": base64_png(self.picture),
                    "things": things() + [{"kind": "item", "id": "gone", "icons": ["https://img.example/gone.png"]}]}
@@ -74,6 +113,7 @@ class ReaderTest(unittest.TestCase):
                         {"image": picture, "things": [{"kind": "skin", "id": "x"}]},
                         {"image": picture, "things": [{"kind": "item", "id": ""}]},
                         {"image": picture, "things": [{"kind": "item", "id": "x", "icons": "one"}]},
+                        {"image": picture, "things": [{"kind": "player", "id": "x", "names": "Fish"}]},
                         {"image": picture, "things": "all"}):
             with self.subTest(request=str(request)[:80]), self.assertRaises(BadRequest):
                 self.reader.read(request)

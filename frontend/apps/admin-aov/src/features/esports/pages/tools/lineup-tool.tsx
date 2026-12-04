@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
-import type { GameContent, Participant, Selection, Side } from "@aov/community-contracts"
+import type { Participant, Selection, Side } from "@aov/community-contracts"
 import { confirmAction } from "@/components/confirm-dialog"
 import { LANE_LABELS } from "@/lib/lanes"
 import { CarryOverBar } from "../../components/game/carry-over-bar"
@@ -9,11 +9,11 @@ import { usePlayheadValue } from "../../components/game/use-playhead"
 import { carryChange, lineupPlan, loadoutPlan, type CarryChange } from "../../model/carry-over"
 import type { ToolTarget } from "../../model/desk"
 import { assignHero, readDraft, restoreDraft, teamPicks } from "../../model/draft"
-import { referenceIndex, type GameSeat } from "../../model/game-view"
+import { referenceIndex } from "../../model/game-view"
 import type { LoadoutPart } from "../../model/loadout"
 import { MARK_LABELS } from "../../model/observation-marks"
 import { placeAt } from "../../model/playback-place"
-import { changeSeats, seatsChange, seenAt, seenWords, teamSeats, withSeen } from "../../model/seat-changes"
+import { seatsChange, seenAt, seenWords, teamSeats, withSeen } from "../../model/seat-changes"
 import { partState } from "../../model/seat-progress"
 import { seatKey, seatSide, type SeatKey } from "../../model/timeline"
 import { readTimeline } from "../../model/timeline-io"
@@ -23,6 +23,7 @@ import type { GameDesk } from "../game-desk"
 import { DraftTool, type DraftParts } from "./draft-tool"
 import { dropOnSeat } from "./picture-seat"
 import { CATALOG_WAIT, SeatEditor } from "./seat-editor"
+import { placeOf, seatOf, setPlayer } from "./seat-player"
 
 /** The player and the part on screen in the place of the board. */
 type Editing = { seat: SeatKey; part: LoadoutPart }
@@ -139,51 +140,15 @@ function Board({ desk, draft, onOpen }: { desk: GameDesk; draft: DraftParts; onO
         editable
           ? (key) =>
               zone(
-                () => true,
+                // A player goes only to a seat of their own team; a team goes to the side it plays.
+                (thing) =>
+                  thing.kind === "PLAYER" ? thing.teamId === view.sides[seatSide(key)].team.id : thing.kind !== "TEAM",
                 (thing) => dropOnSeat(desk, key, thing),
               )
           : undefined
       }
     />
   )
-}
-
-const seatOf = (desk: GameDesk, key: SeatKey): GameSeat =>
-  desk.view.sides[seatSide(key)].seats.find((value) => value.key === key)!
-const placeOf = (desk: GameDesk, seat: GameSeat) =>
-  `${LANE_LABELS[seat.lane].name} của ${desk.view.sides[seat.side].team.shortName}`
-
-/** Names who played a seat. Somebody seated in another lane of the team changes places with the one who leaves this one. */
-async function setPlayer(desk: GameDesk, key: SeatKey, playerId: string | null) {
-  const { seats, team } = desk.view.sides[seatSide(key)]
-  const old = seatOf(desk, key)
-  const before = old.playerId ?? null
-  const name = (id: string | null) =>
-    desk.roster(team.id).find((member) => member.id === id)?.name ??
-    seats.find((value) => value.playerId === id)?.playerName ??
-    "chưa rõ tuyển thủ"
-  const other = playerId ? seats.find((value) => value.key !== key && value.playerId === playerId) : undefined
-  if (before) {
-    const accepted = await confirmAction({
-      title: other ? `Đổi chỗ ${name(before)} và ${name(playerId)}?` : `Đổi tuyển thủ ${placeOf(desk, old)}?`,
-      description: other
-        ? `${name(playerId)} sang ${LANE_LABELS[old.lane].name}, ${name(before)} sang ${LANE_LABELS[other.lane].name}.`
-        : `${name(before)} → ${name(playerId)}.`,
-      confirmLabel: other ? "Đổi chỗ" : "Đổi tuyển thủ",
-    })
-    if (!accepted) return
-  }
-  const write = (seated: string | null, beside: string | null) => (current: GameContent) => {
-    const next = changeSeats([key], (value) => ({ ...value, playerId: seated }))(current)
-    return other ? changeSeats([other.key], (value) => ({ ...value, playerId: beside }))(next) : next
-  }
-  void desk.record({
-    text: other
-      ? `Đã đổi chỗ ${name(playerId)} và ${before ? name(before) : "ghế trống"}`
-      : `Đã ghi ${name(playerId)} ở ${placeOf(desk, old)}`,
-    apply: write(playerId, before),
-    revert: write(before, playerId),
-  })
 }
 
 /** What the source showed, or never showed, of a whole team at once, and what can be taken over from the game before. */

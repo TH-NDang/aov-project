@@ -1,9 +1,11 @@
-import type { Catalog, PictureKind, PictureReading, Reference } from "@aov/community-contracts"
+import type { Catalog, Lane, PictureFind, PictureKind, PictureReading, Reference } from "@aov/community-contracts"
+import type { TeamView } from "./game-view"
+import type { RosterOption } from "./line-up"
 
 /** A part of a picture, in the picture's own pixels. */
 export type Region = { x: number; y: number; width: number; height: number }
 
-/** One thing of the game's catalogue found in the picture, where the picture shows it. */
+/** One thing of the game's catalogue, or one of its teams or players, found in the picture, where the picture shows it. */
 export type PictureThing = {
   /** Tells apart two places that show the same thing. */
   key: string
@@ -16,18 +18,39 @@ export type PictureThing = {
   count: number | null
   /** Things drawn the same, such as the levels of one spell; the first may be the right one instead. */
   alternatives: Reference[]
+  /** A hero drawn in grey, as a screen draws a ban. */
+  grey: boolean
+  /** The lane of the mark beside a player's name. */
+  lane: Lane | null
+  /** The team of a player, or the team itself. */
+  teamId: string | null
+  /** A team found, with its logos. */
+  team?: TeamView
 }
+
+/** The teams of the match and their registered players, which a picture is read for besides the catalogue. */
+export type PicturePeople = {
+  teams: readonly TeamView[]
+  players: readonly (RosterOption & { teamId: string })[]
+}
+
+export const NO_PEOPLE: PicturePeople = { teams: [], players: [] }
 
 /** The kinds in the order the tray shows them, with their names. */
 export const PICTURE_KINDS: readonly { kind: PictureKind; label: string }[] = [
   { kind: "HERO", label: "Tướng" },
+  { kind: "PLAYER", label: "Tuyển thủ" },
   { kind: "SPELL", label: "Phụ trợ" },
   { kind: "ENCHANTMENT", label: "Phù hiệu" },
   { kind: "ARCANA", label: "Ngọc" },
   { kind: "ITEM", label: "Trang bị" },
+  { kind: "TEAM", label: "Đội" },
 ]
 
-const LISTS: Record<PictureKind, "heroes" | "items" | "enchantments" | "spells" | "arcana"> = {
+const LISTS: Record<
+  Exclude<PictureKind, "TEAM" | "PLAYER">,
+  "heroes" | "items" | "enchantments" | "spells" | "arcana"
+> = {
   HERO: "heroes",
   ITEM: "items",
   ENCHANTMENT: "enchantments",
@@ -69,21 +92,63 @@ export const isWhole = (region: Region, width: number, height: number) =>
 /** How much a region is shrunk before it is sent, so that its longest side is at most `LONGEST_SIDE`. */
 export const sentScale = (region: Region) => Math.min(1, LONGEST_SIDE / Math.max(region.width, region.height))
 
+/** What a find names: a reference of the catalogue, or a team or player of the match with the team they play for. */
+function named(
+  kind: PictureKind,
+  id: string,
+  catalog: Catalog,
+  people: PicturePeople,
+): { reference: Reference; teamId: string | null; team?: TeamView } | null {
+  if (kind === "TEAM") {
+    const team = people.teams.find((entry) => entry.id === id)
+    return team
+      ? {
+          reference: { id, code: "", name: team.shortName || team.name, iconUrl: team.logoUrl ?? null },
+          teamId: id,
+          team,
+        }
+      : null
+  }
+  if (kind === "PLAYER") {
+    const player = people.players.find((entry) => entry.id === id)
+    return player
+      ? { reference: { id, code: "", name: player.name, iconUrl: player.photoUrl ?? null }, teamId: player.teamId }
+      : null
+  }
+  const reference = catalog[LISTS[kind]].find((entry) => entry.id === id)
+  return reference ? { reference, teamId: null } : null
+}
+
+/** A team or player shows in many places of a picture (a banner, the shirts, a scoreboard); the best one is kept. */
+const ONE_PLACE: ReadonlySet<PictureKind> = new Set(["TEAM", "PLAYER"])
+const placeRank = (found: PictureFind) => (found.lane ? 4 : 0) + (found.sure ? 2 : 0) + found.score
+
 /**
- * The things a reading of a region found, named by the catalogue the game is recorded in, with their boxes in the
- * pixels of the whole picture. What the catalogue does not hold any more is left out.
+ * The things a reading of a region found, named by the catalogue the game is recorded in and by the match's teams and
+ * players, with their boxes in the pixels of the whole picture. What the catalogue does not hold any more is left out.
  */
-export function pictureThings(reading: PictureReading, catalog: Catalog, region: Region): PictureThing[] {
+export function pictureThings(
+  reading: PictureReading,
+  catalog: Catalog,
+  region: Region,
+  people: PicturePeople = NO_PEOPLE,
+): PictureThing[] {
   const scale = reading.width > 0 ? region.width / reading.width : 1
-  const lookup = (kind: PictureKind, id: string) => catalog[LISTS[kind]].find((entry) => entry.id === id)
+  const best = new Map<string, PictureFind>()
+  for (const found of reading.found) {
+    if (!ONE_PLACE.has(found.kind)) continue
+    const kept = best.get(found.id)
+    if (!kept || placeRank(found) > placeRank(kept)) best.set(found.id, found)
+  }
   return reading.found.flatMap((found, index) => {
-    const reference = lookup(found.kind, found.id)
-    if (!reference) return []
+    if (ONE_PLACE.has(found.kind) && best.get(found.id) !== found) return []
+    const thing = named(found.kind, found.id, catalog, people)
+    if (!thing) return []
     return [
       {
         key: `${found.kind}:${found.id}:${index}`,
         kind: found.kind,
-        reference,
+        reference: thing.reference,
         box: {
           x: region.x + found.box.x * scale,
           y: region.y + found.box.y * scale,
@@ -92,7 +157,13 @@ export function pictureThings(reading: PictureReading, catalog: Catalog, region:
         },
         sure: found.sure,
         count: found.count ?? null,
-        alternatives: found.alternatives.flatMap((other) => lookup(other.kind, other.id) ?? []),
+        alternatives: found.alternatives.flatMap(
+          (other) => named(other.kind, other.id, catalog, people)?.reference ?? [],
+        ),
+        grey: found.grey === true,
+        lane: found.lane ?? null,
+        teamId: thing.teamId,
+        ...(thing.team ? { team: thing.team } : {}),
       },
     ]
   })

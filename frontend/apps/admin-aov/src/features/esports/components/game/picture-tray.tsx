@@ -3,8 +3,10 @@ import type { PictureKind } from "@aov/community-contracts"
 import { Check, ChevronDown, Crop, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Spinner } from "@aov/ui/components/spinner"
+import { LANE_LABELS } from "@/lib/lanes"
 import { arcanaLabel } from "../../model/loadout"
 import { PICTURE_KINDS, foundWords, trayLines, type PictureThing } from "../../model/picture-reading"
+import { LaneIcon, TeamLogo } from "../primitives"
 import { ReferenceIcon } from "./loadout-fields"
 import { PICTURE_DRAG_TYPE, usePictureHold } from "./picture-drop"
 import "./picture-tray.css"
@@ -17,7 +19,29 @@ const thingName = (thing: PictureThing) =>
 /** What a thing is called, with what it may be instead when the reader could not tell. */
 function thingTitle(thing: PictureThing) {
   const others = thing.alternatives.map((other) => other.name).join(", ")
-  return [thingName(thing), !thing.sure && "chưa chắc", others && `có thể là ${others}`].filter(Boolean).join(", ")
+  return [
+    thingName(thing),
+    thing.lane && LANE_LABELS[thing.lane].name,
+    thing.grey && "ảnh xám, có thể là tướng cấm",
+    !thing.sure && "chưa chắc",
+    others && `có thể là ${others}`,
+  ]
+    .filter(Boolean)
+    .join(", ")
+}
+
+/** How a thing shows in the tray: an icon, a team's logo, or a player's name beside the mark of their lane. */
+function ThingFace({ thing }: { thing: PictureThing }) {
+  const { reference } = thing
+  if (thing.kind === "TEAM") return <TeamLogo team={thing.team} size={32} />
+  if (thing.kind === "PLAYER")
+    return (
+      <>
+        {thing.lane && <LaneIcon lane={thing.lane} size={16} />}
+        <span className="esp-tray-name">{reference.name}</span>
+      </>
+    )
+  return <ReferenceIcon reference={reference} name={reference.name} size={32} round={ROUND.has(thing.kind)} />
 }
 
 function TrayThing({ thing, used }: { thing: PictureThing; used: boolean }) {
@@ -31,6 +55,8 @@ function TrayThing({ thing, used }: { thing: PictureThing; used: boolean }) {
       draggable
       data-sure={thing.sure || undefined}
       data-used={used || undefined}
+      data-grey={thing.grey || undefined}
+      data-wide={thing.kind === "PLAYER" || undefined}
       aria-pressed={held}
       aria-label={used ? `${title}, đã ghi` : title}
       title={title}
@@ -43,7 +69,7 @@ function TrayThing({ thing, used }: { thing: PictureThing; used: boolean }) {
       }}
       onDragEnd={() => setTimeout(() => hold(null))}
     >
-      <ReferenceIcon reference={thing.reference} name={thing.reference.name} size={32} round={ROUND.has(thing.kind)} />
+      <ThingFace thing={thing} />
       {thing.count && <span className="esp-tray-count esp-num">{thing.count}</span>}
       {used && <Check size={14} className="esp-tray-used" aria-hidden />}
     </button>
@@ -52,7 +78,8 @@ function TrayThing({ thing, used }: { thing: PictureThing; used: boolean }) {
 
 /**
  * What was read in the picture, by kind and in the picture's own rows, ready to be carried to its place in the game:
- * dragged there, or pressed and then put with a press on the place. The picture itself opens again from its thumbnail.
+ * dragged there, or pressed and then put with a press on the place. Players read with their lanes go to their seats all
+ * at once with `onSeat`. The picture itself opens again from its thumbnail.
  */
 export function PictureTray({
   things,
@@ -63,6 +90,7 @@ export function PictureTray({
   missingIcons,
   onOpen,
   onClose,
+  onSeat,
 }: {
   things: PictureThing[]
   used: ReadonlySet<string>
@@ -73,6 +101,8 @@ export function PictureTray({
   missingIcons: number
   onOpen: () => void
   onClose: () => void
+  /** Seats the players read with a lane, each in their lane of their team; absent where nothing can be recorded. */
+  onSeat?: (players: PictureThing[]) => void
 }) {
   const { holding, hold } = usePictureHold()
   const kinds = PICTURE_KINDS.filter(({ kind }) => things.some((thing) => thing.kind === kind))
@@ -81,6 +111,7 @@ export function PictureTray({
   const kind = kinds.find((entry) => entry.kind === chosen)?.kind ?? kinds[0]?.kind ?? null
   const shown = things.filter((thing) => thing.kind === kind)
   const held = holding?.thing
+  const seated = things.filter((thing) => thing.kind === "PLAYER" && thing.lane)
   return (
     <section className="esp-tray" aria-label="Thông tin lấy từ ảnh">
       <div className="esp-tray-head">
@@ -154,6 +185,11 @@ export function PictureTray({
               </button>
             ))}
             <span className="esp-tray-hint type-meta">Kéo vào chỗ cần ghi, hoặc chạm rồi chạm chỗ đặt</span>
+            {onSeat && kind === "PLAYER" && seated.length > 0 && (
+              <Button type="button" size="xs" variant="outline" onClick={() => onSeat(seated)}>
+                Xếp {seated.length} tuyển thủ vào đội hình
+              </Button>
+            )}
           </div>
           <div className="esp-tray-rows">
             {trayLines(shown).map((row) => (

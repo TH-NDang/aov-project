@@ -64,3 +64,23 @@ def paste(picture: np.ndarray, bgra: np.ndarray, x: int, y: int, side: int, roun
         alpha = alpha * (((yy - centre) ** 2 + (xx - centre) ** 2) <= (0.47 * side) ** 2)[:, :, None]
     region = picture[y:y + side, x:x + side].astype(np.float32)
     picture[y:y + side, x:x + side] = (small[:, :, :3] * alpha + region * (1 - alpha)).astype(np.uint8)
+
+
+def lane_card(picture: np.ndarray, mark: np.ndarray, x: int, y: int, side: int,
+              plate: tuple[int, int, int] = (200, 80, 30)) -> None:
+    """Draws a lane mark (light on dark, 0 to 1) in white on a plate of one colour, as broadcasts show a player's lane."""
+    light = cv2.resize(mark, (side, side), interpolation=cv2.INTER_AREA)[:, :, None]
+    picture[y:y + side, x:x + side] = (255 * light + np.array(plate, np.float32) * (1 - light)).astype(np.uint8)
+
+
+def logo(seed: int, width: int = 90, height: int = 60) -> np.ndarray:
+    """A BGRA team logo: a few shapes in one colour on transparency, wider than high."""
+    rng = np.random.default_rng(seed)
+    picture = np.zeros((height, width, 4), np.uint8)
+    colour = tuple(int(c) for c in rng.integers(40, 256, 3)) + (255,)
+    for _ in range(4):
+        points = np.stack([rng.integers(0, width, 4), rng.integers(0, height, 4)], axis=1).astype(np.int32)
+        cv2.fillPoly(picture, [points], colour)
+    cv2.circle(picture, (int(rng.integers(10, width - 10)), int(rng.integers(10, height - 10))), height // 5,
+               (0, 0, 0, 0), -1)
+    return picture

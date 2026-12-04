@@ -53,7 +53,8 @@ class IconStore:
         self.limit = limit
         self.workers = workers
         self.fetch = fetch
-        self._icons: OrderedDict[str, np.ndarray | None] = OrderedDict()
+        # By decoder and address: a team logo is kept larger than an icon.
+        self._icons: OrderedDict[tuple[Callable, str], np.ndarray | None] = OrderedDict()
         self._lock = threading.Lock()
 
     def allowed(self, url: str) -> bool:
@@ -64,36 +65,38 @@ class IconStore:
             return any(url.startswith(prefix) for prefix in self.prefixes)
         return parts.scheme == "https"
 
-    def get_many(self, urls: list[str]) -> dict[str, np.ndarray | None]:
-        """Pictures of the addresses; None for an address that is not allowed or could not be read as a picture."""
+    def get_many(self, urls: list[str], decoder: Callable[[bytes], np.ndarray | None] = decode
+                 ) -> dict[str, np.ndarray | None]:
+        """Pictures of the addresses as `decoder` reads them; None for an address that is not allowed or could not be
+        read as a picture."""
         wanted = list(dict.fromkeys(urls))
         known: dict[str, np.ndarray | None] = {}
         missing = []
         with self._lock:
             for url in wanted:
-                if url in self._icons:
-                    self._icons.move_to_end(url)
-                    known[url] = self._icons[url]
+                if (decoder, url) in self._icons:
+                    self._icons.move_to_end((decoder, url))
+                    known[url] = self._icons[(decoder, url)]
                 elif self.allowed(url):
                     missing.append(url)
                 else:
                     known[url] = None
         if missing:
             with ThreadPoolExecutor(max_workers=self.workers) as pool:
-                pictures = list(pool.map(self._read, missing))
+                pictures = list(pool.map(lambda url: self._read(url, decoder), missing))
             with self._lock:
                 for url, picture in zip(missing, pictures):
                     known[url] = picture
                     # A failure is not remembered, so the next reading tries the address again.
                     if picture is not None:
-                        self._icons[url] = picture
+                        self._icons[(decoder, url)] = picture
                 while len(self._icons) > self.limit:
                     self._icons.popitem(last=False)
         return known
 
-    def _read(self, url: str) -> np.ndarray | None:
+    def _read(self, url: str, decoder: Callable[[bytes], np.ndarray | None]) -> np.ndarray | None:
         try:
-            return decode(self.fetch(url))
+            return decoder(self.fetch(url))
         except Exception as failure:  # noqa: BLE001 (one unreadable icon must not stop the reading)
             log.warning("Icon %s could not be read: %s", url, failure)
             return None

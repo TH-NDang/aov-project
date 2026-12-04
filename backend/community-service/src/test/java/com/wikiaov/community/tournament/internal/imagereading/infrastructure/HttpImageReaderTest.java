@@ -2,11 +2,13 @@ package com.wikiaov.community.tournament.internal.imagereading.infrastructure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.sun.net.httpserver.HttpServer;
 import com.wikiaov.community.tournament.internal.imagereading.application.ImageReaderSettings;
 import com.wikiaov.community.tournament.internal.imagereading.application.port.ImageReader;
 import com.wikiaov.community.tournament.internal.imagereading.application.port.ImageReader.Alternative;
+import com.wikiaov.community.tournament.internal.imagereading.application.port.ImageReader.Found;
 import com.wikiaov.community.tournament.internal.imagereading.application.port.ImageReader.Thing;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -58,14 +60,18 @@ class HttpImageReaderTest {
                 {"found": [{"kind": "item", "id": "a", "box": [1.5, 2, 30, 31], "score": 0.88, "sure": true,
                             "alternatives": [{"kind": "item", "id": "b"}], "by": "icon"},
                            {"kind": "arcana", "id": "c", "box": [0, 0, 10, 5], "score": 0.97, "sure": true,
-                            "alternatives": [], "by": "text", "text": "Hủy Diệt x10", "count": 10}],
+                            "alternatives": [], "by": "text", "text": "Hủy Diệt x10", "count": 10},
+                           {"kind": "hero", "id": "d", "box": [0, 0, 10, 10], "score": 0.85, "sure": true,
+                            "alternatives": [], "by": "icon", "grey": true},
+                           {"kind": "player", "id": "e", "box": [0, 0, 40, 9], "score": 1.0, "sure": true,
+                            "alternatives": [], "by": "text", "text": "FISH", "lane": "MID"}],
                  "width": 640, "height": 360, "missingIcons": 1, "timings": {"total": 0.4}}
                 """;
 
         var reading = reader.read(new byte[] {1, 2, 3}, THINGS, true);
 
         assertThat(sent.get()).contains("\"image\":\"AQID\"", "\"text\":true", "\"kind\":\"item\"",
-                "\"icons\":[\"https://img/a.png\"]");
+                "\"icons\":[\"https://img/a.png\"]", "\"names\":[]");
         assertThat(reading.width()).isEqualTo(640);
         assertThat(reading.missingIcons()).isEqualTo(1);
         assertThat(reading.found().getFirst()).satisfies(found -> {
@@ -74,7 +80,9 @@ class HttpImageReaderTest {
             assertThat(found.alternatives()).containsExactly(new Alternative("item", "b"));
             assertThat(found.text()).isNull();
         });
-        assertThat(reading.found().getLast().count()).isEqualTo(10);
+        assertThat(reading.found().get(1).count()).isEqualTo(10);
+        assertThat(reading.found()).extracting(Found::grey, Found::lane).containsExactly(tuple(false, null),
+                tuple(false, null), tuple(true, null), tuple(false, "MID"));
     }
 
     @Test

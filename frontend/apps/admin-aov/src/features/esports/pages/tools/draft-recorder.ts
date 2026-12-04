@@ -121,6 +121,7 @@ export function useDraftRecorder(desk: GameDesk, kept?: KeptChanges) {
       },
     })
     if (!accepted) flip()
+    return accepted
   }
   return {
     content,

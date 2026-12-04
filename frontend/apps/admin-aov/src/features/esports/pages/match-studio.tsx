@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import type { DocumentView, GameContent, SeriesContent, TournamentContent } from "@aov/community-contracts"
 import { useLocation, useNavigate } from "react-router"
 import { PopoverBoundary } from "@aov/ui/components/popover"
@@ -17,6 +17,7 @@ import type { FightStart } from "../model/fights"
 import { openNumbers } from "../model/game-tabs"
 import type { buildGameView, TeamView } from "../model/game-view"
 import type { RosterOption } from "../model/line-up"
+import type { PicturePeople } from "../model/picture-reading"
 import { publishRows } from "../model/match-publishing"
 import { markSeconds } from "../model/playback-place"
 import { openQuickNumbers, quickRows } from "../model/series-score"
@@ -167,8 +168,17 @@ function useStudio(props: MatchStudioProps) {
   const video = useVideoLink({ games, recording, savers, actions, onArrival: words.setArrival })
   /** The element of the video, which a picture of the tab is cut to. */
   const view = useRef<HTMLDivElement>(null)
-  // A picture is read in the catalogue of the game on the desk.
-  const picture = usePictureDesk(editable && gameId ? content.catalog : undefined)
+  // A picture is read in the catalogue of the game on the desk, for the match's teams and their players too.
+  const { teamAId, teamBId } = series.content
+  const { team, roster } = props
+  const people = useMemo<PicturePeople>(() => {
+    const teams = [teamAId, teamBId].filter(Boolean)
+    return {
+      teams: teams.map(team),
+      players: teams.flatMap((teamId) => roster(teamId).map((player) => ({ ...player, teamId }))),
+    }
+  }, [teamAId, teamBId, team, roster])
+  const picture = usePictureDesk(editable && gameId ? content.catalog : undefined, people)
 
   return {
     ...props,
@@ -239,7 +249,7 @@ function useStudio(props: MatchStudioProps) {
     view,
     picture,
     /** Takes the frame of the video to read what it shows; null while no game on the desk can take it. */
-    capture: picture.ready ? () => void picture.take(view.current) : null,
+    capture: picture.ready ? () => void picture.take(view.current, recording.player.current?.clean) : null,
     shareLink: (second: number) => {
       const url = new URL(window.location.href)
       url.searchParams.set("t", String(Math.round(second)))
@@ -333,7 +343,7 @@ export function MatchStudio(props: MatchStudioProps) {
             onRegion={studio.picture.choose}
             onFile={studio.picture.openFile}
             onText={studio.picture.setText}
-            onRetake={() => void studio.picture.retake(studio.view.current)}
+            onRetake={() => void studio.picture.retake(studio.view.current, studio.recording.player.current?.clean)}
           />
         )}
       </PictureDropProvider>
