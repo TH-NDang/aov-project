@@ -51,7 +51,9 @@ theo đường viền (phần không trong suốt) và theo hình của chính n
 
 **Đường của tuyển thủ** (`reader/lanes.py`): năm dấu đường (Caesar, Rừng, Giữa, Rồng, Trợ thủ) vẽ lại theo dấu của trang, được
 dò ở mọi cỡ từ 12 điểm ảnh. Mỗi tên tuyển thủ đọc được ghép với một dấu gần nhất (trong 8 lần cạnh dấu), mỗi dấu một tên, sao
-cho tổng khoảng cách nhỏ nhất; tuyển thủ ghép được trả `"lane"`.
+cho tổng khoảng cách nhỏ nhất; tuyển thủ ghép được trả `"lane"`. Chỉ dấu cùng bộ với dấu rõ nhất ảnh mới được ghép: cùng cỡ (lệch
+không quá 1,3 lần) và điểm kém không quá 0,2. Trong bộ đó, dấu yếu hơn tính như nằm xa hơn (mỗi 0,1 điểm kém bằng nửa cạnh dấu),
+nên một vệt áo hay góc bảng điểm nằm sát tên không giành tên của dấu thật trên thẻ.
 
 ## API
 
