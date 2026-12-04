@@ -276,6 +276,10 @@ test("publication overview shows flags and hero heads, and only tabs with change
       enchantments.click()
     })
     assert.match(document.querySelector('[role="tabpanel"][data-state="active"]')?.textContent ?? "", /Sân nhà/)
+    // A catalog change reads like the Wiki: a card named as the Wiki names its kind, leading to the editor at that patch.
+    const note = document.querySelector('[role="tabpanel"][data-state="active"] article')!
+    assert.match(note.textContent ?? "", /Sân nhà.*Mới.*Phù hiệu mới/)
+    assert.equal(note.querySelector("h4 a")?.getAttribute("href"), "/enchantments?item=enchantment&patch=variant")
     await updateCache(warehouseKey("enchantments"), [])
     assert.deepEqual(
       tabs().map((tab) => tab.textContent?.trim()),
@@ -341,7 +345,7 @@ test("publication overview shows flags and hero heads, and only tabs with change
     await flush()
     assert.ok(document.querySelector('[aria-label="Chọn trang bị"] img[src="/item-icon.png"]'))
     await press("Item A")
-    await press("Thêm mới")
+    await press("Mới")
     assert.equal(document.querySelector('select[aria-label="Bản dữ liệu đã xuất bản"]'), null)
     const summary = document.querySelector<HTMLTextAreaElement>('[aria-label="Tóm tắt thay đổi"]')!
     const source = document.querySelector<HTMLInputElement>('[aria-label="Liên kết nguồn xác minh"]')!

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Check, Copy } from "lucide-react"
 import { changeKindIcons } from "@aov/ui/components/change-kind-icons"
+import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
 import { backendRequest } from "@/app/auth/session"
 import { cn } from "@aov/ui/lib/utils"
 import { changeTone, useChangeColors } from "../../../publishing/components/patch-changes/change-color-preferences"
@@ -10,16 +11,17 @@ import type { WarehouseKind } from "@aov/ui/lib/warehouse-content"
 import { warehouseKeys } from "../../api/warehouse-api"
 import { type CatalogFilter } from "@/lib/catalog-scope"
 
+/** The kinds a catalog change is filed under, named as the Wiki names them; only the data import is Admin's own. */
 export const catalogChangeKinds = {
   DATA_BASELINE: { label: "Nhập dữ liệu", icon: changeKindIcons.DATA_BASELINE },
-  ADDED: { label: "Thêm mới", icon: changeKindIcons.ADDED },
-  UPDATED: { label: "Chỉnh sửa", icon: changeKindIcons.UPDATED },
-  REMOVED: { label: "Loại bỏ", icon: changeKindIcons.REMOVED },
-  BUFF: { label: "Tăng sức mạnh", icon: changeKindIcons.BUFF },
-  NERF: { label: "Giảm sức mạnh", icon: changeKindIcons.NERF },
-  BALANCE: { label: "Cân bằng", icon: changeKindIcons.BALANCE },
-  REWORK: { label: "Làm lại", icon: changeKindIcons.REWORK },
-  FIX: { label: "Sửa lỗi", icon: changeKindIcons.FIX },
+  ADDED: { label: changeKindLabel("ADDED", "vi-VN"), icon: changeKindIcons.ADDED },
+  UPDATED: { label: changeKindLabel("UPDATED", "vi-VN"), icon: changeKindIcons.UPDATED },
+  REMOVED: { label: changeKindLabel("REMOVED", "vi-VN"), icon: changeKindIcons.REMOVED },
+  BUFF: { label: changeKindLabel("BUFF", "vi-VN"), icon: changeKindIcons.BUFF },
+  NERF: { label: changeKindLabel("NERF", "vi-VN"), icon: changeKindIcons.NERF },
+  BALANCE: { label: changeKindLabel("BALANCE", "vi-VN"), icon: changeKindIcons.BALANCE },
+  REWORK: { label: changeKindLabel("REWORK", "vi-VN"), icon: changeKindIcons.REWORK },
+  FIX: { label: changeKindLabel("FIX", "vi-VN"), icon: changeKindIcons.FIX },
 } as const
 export type CatalogChangeKind = keyof typeof catalogChangeKinds
 export type CatalogBadgeKind = CatalogChangeKind | "UNCHANGED" | "INHERITED"
@@ -72,6 +74,11 @@ export function scopedChanges(changes: CatalogChange[], data: PublicationOvervie
 }
 export function isGameplayChange(change: Pick<CatalogChange, "kinds">) {
   return change.kinds.some((kind) => kind !== "DATA_BASELINE")
+}
+
+/** Where a change stands in the order readers look for: by the first of its kinds in that order. */
+export function catalogChangeRank(change: { kinds: readonly string[] }) {
+  return Math.min(99, ...change.kinds.map(changeKindRank))
 }
 export function changeCounts(changes: CatalogChange[]) {
   const result = new Map<string, TimelineCount>()
