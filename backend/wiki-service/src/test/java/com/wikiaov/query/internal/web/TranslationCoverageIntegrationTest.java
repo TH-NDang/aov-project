@@ -1,0 +1,125 @@
+package com.wikiaov.query.internal.web;
+
+import static com.wikiaov.hero.internal.web.HeroAuthoringFixture.ROOT;
+import static com.wikiaov.hero.internal.web.HeroAuthoringFixture.heroId;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.wikiaov.DockerBacked;
+import com.wikiaov.MutableClock;
+import com.wikiaov.MutableClockConfiguration;
+import com.wikiaov.TestcontainersConfiguration;
+import com.wikiaov.hero.internal.web.HeroAuthoringFixture;
+import com.wikiaov.media.MediaAssets;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.annotation.DirtiesContext.ClassMode;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.json.JsonMapper;
+
+/** The translation coverage Admin reads: which locales each text of each public entry is written in. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import({TestcontainersConfiguration.class, MutableClockConfiguration.class})
+@DirtiesContext(classMode = ClassMode.AFTER_CLASS)
+@DockerBacked
+@SuppressWarnings("unchecked")
+class TranslationCoverageIntegrationTest {
+    private static final String COVERAGE = ROOT + "/admin/translation-coverage";
+
+    @Autowired
+    MockMvc mvc;
+    @Autowired
+    JsonMapper json;
+    @Autowired
+    JdbcClient jdbc;
+    @Autowired
+    MutableClock clock;
+    @MockitoBean
+    MediaAssets media;
+    private HeroAuthoringFixture heroes;
+
+    @BeforeEach
+    void prepare() throws Exception {
+        heroes = new HeroAuthoringFixture(mvc, json, jdbc, media, clock);
+        heroes.prepare();
+    }
+
+    @Test
+    void listsTheProfileAndSkillsOfEveryPublishedHeroWithTheLocalesEachTextIsWrittenIn() throws Exception {
+        UUID wukong = heroes.published("wukong", "Ngộ Không");
+        var airi = heroes.draft("airi", "Airi");
+        airi = heroes.send(put(draftPath(airi) + "/profile"), Map.of("expectedDraftVersion", airi.get("version"),
+                "translations", List.of(Map.of("locale", "vi-VN", "name", "Airi", "title", "Nữ kiếm sĩ"),
+                        Map.of("locale", "en-US", "name", "Airi", "title", "Nữ kiếm sĩ")),
+                "roles", List.of("WARRIOR"), "positions", List.of("TOP")), 200);
+        heroes.publish(airi);
+        heroes.draft("diaochan", "Điêu Thuyền");
+
+        var coverage = read();
+        var entries = (List<Map<String, Object>>) coverage.get("entries");
+
+        assertThat((List<String>) coverage.get("locales")).startsWith("vi-VN", "en-US");
+        assertThat(entries).filteredOn(entry -> "HERO_PROFILE".equals(entry.get("area")))
+                .extracting(entry -> entry.get("ownerCode")).containsExactly("airi", "wukong");
+        assertThat(entry(entries, "HERO_PROFILE", "wukong")).containsEntry("ownerId", wukong.toString())
+                .containsEntry("name", "Ngộ Không").containsEntry("partKey", null)
+                .containsEntry("fields", List.of(Map.of("key", "name", "written", List.of("vi-VN"), "copied",
+                        List.of())));
+        assertThat(entry(entries, "HERO_PROFILE", "airi")).containsEntry("fields", List.of(
+                Map.of("key", "name", "written", List.of("vi-VN", "en-US"), "copied", List.of()),
+                Map.of("key", "title", "written", List.of("vi-VN"), "copied", List.of("en-US"))));
+        assertThat(entry(entries, "HERO_SKILL", "wukong")).containsEntry("partKey", "skill-1-1")
+                .containsEntry("name", "Skill").containsEntry("fields", List.of(
+                        Map.of("key", "name", "written", List.of("vi-VN"), "copied", List.of()),
+                        Map.of("key", "description", "written", List.of("vi-VN"), "copied", List.of())));
+    }
+
+    @Test
+    void eachEntryNamesTheRevisionItWasReadFrom() throws Exception {
+        UUID wukong = heroes.published("wukong", "Ngộ Không");
+        UUID revision = jdbc.sql("SELECT id FROM hero.hero_revision WHERE hero_id=? AND state='PUBLISHED'")
+                .param(wukong).query(UUID.class).single();
+
+        var entries = (List<Map<String, Object>>) read().get("entries");
+
+        assertThat(entry(entries, "HERO_PROFILE", "wukong")).containsEntry("revisionId", revision.toString());
+    }
+
+    @Test
+    void aReaderWithoutCatalogReadIsRefused() throws Exception {
+        mvc.perform(get(COVERAGE)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void anUnknownQueryParameterIsRefused() throws Exception {
+        heroes.send(get(COVERAGE).param("locale", "en-US"), null, 400);
+    }
+
+    private Map<String, Object> read() throws Exception {
+        return heroes.send(get(COVERAGE), null, 200);
+    }
+
+    private static String draftPath(Map<String, Object> draft) {
+        return ROOT + "/admin/heroes/" + heroId(draft) + "/drafts/" + draft.get("id");
+    }
+
+    private static Map<String, Object> entry(List<Map<String, Object>> entries, String area, String ownerCode) {
+        return entries.stream().filter(entry -> area.equals(entry.get("area")) && ownerCode.equals(entry.get(
+                "ownerCode"))).findFirst().orElseThrow(() -> new AssertionError("No " + area + " for " + ownerCode));
+    }
+}
