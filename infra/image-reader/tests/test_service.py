@@ -35,7 +35,9 @@ class FixedText:
 
 class ReaderTest(unittest.TestCase):
     def setUp(self):
-        self.icons = MemoryIcons({f"https://img.example/{n}.png": png(samples.icon(n)) for n in range(60)})
+        icons = {f"https://img.example/{n}.png": png(samples.icon(n)) for n in range(60)}
+        portraits = {f"https://img.example/p{n}.png": png(samples.portrait(900 + n)) for n in range(4)}
+        self.icons = MemoryIcons({**icons, **portraits})
         self.text = FixedText([TextLine("Hủy Diệt x10", (10, 20, 120, 18), 0.97)])
         self.reader = Reader(IconStore(fetch=self.icons), self.text, threads=2)
         self.picture = samples.screen(960, 540, 3)
@@ -58,6 +60,22 @@ class ReaderTest(unittest.TestCase):
         arcana = [f for f in self.reader.read({**request, "text": True})["found"] if f["kind"] == "arcana"]
         self.assertEqual([(f["id"], f["count"], f["by"], f["box"]) for f in arcana],
                          [("huy-diet", 10, "text", [10.0, 20.0, 120.0, 18.0])])
+
+    def test_finds_a_banned_hero_by_the_portrait_it_was_cut_from(self):
+        portraits = [{"kind": "hero", "id": f"hero-p{n}", "icons": [], "portrait": f"https://img.example/p{n}.png"}
+                     for n in range(4)]
+        samples.paste(self.picture, samples.ban(samples.portrait(902), 0.7, 0.15, 0.08, 72), 700, 60, 72,
+                      round_cut=False)
+        answer = self.reader.read({"image": base64_png(self.picture), "things": things() + portraits})
+        found = {(f["kind"], f["id"]) for f in answer["found"]}
+        self.assertIn(("hero", "hero-p2"), found)
+        self.assertIn(("item", "id-4"), found)
+        self.assertEqual(answer["missingIcons"], 0)
+
+    def test_counts_a_portrait_that_could_not_be_read(self):
+        gone = {"kind": "hero", "id": "gone", "icons": [], "portrait": "https://img.example/gone.png"}
+        self.assertEqual(self.reader.read({"image": base64_png(self.picture), "things": things() + [gone]})
+                         ["missingIcons"], 1)
 
     def test_tells_a_hero_drawn_in_grey(self):
         hero = samples.icon(5)
@@ -113,6 +131,8 @@ class ReaderTest(unittest.TestCase):
                         {"image": picture, "things": [{"kind": "skin", "id": "x"}]},
                         {"image": picture, "things": [{"kind": "item", "id": ""}]},
                         {"image": picture, "things": [{"kind": "item", "id": "x", "icons": "one"}]},
+                        {"image": picture, "things": [{"kind": "item", "id": "x", "portrait": "https://img/p.png"}]},
+                        {"image": picture, "things": [{"kind": "hero", "id": "x", "portrait": ["https://img/p.png"]}]},
                         {"image": picture, "things": [{"kind": "player", "id": "x", "names": "Fish"}]},
                         {"image": picture, "things": "all"}):
             with self.subTest(request=str(request)[:80]), self.assertRaises(BadRequest):

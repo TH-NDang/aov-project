@@ -11,13 +11,25 @@ Không có bố cục màn hình nào được viết sẵn: biểu tượng ở
 1. **Dò thô** (`reader/net.py`): ảnh được thu nhỏ nhiều lần sao cho một ô vuông cỡ biểu tượng còn 10 điểm ảnh, làm mờ nhẹ.
    Mỗi ô (cách nhau 2 điểm ảnh) được so với mọi biểu tượng trong một graph ONNX: nét vẽ chiếu lên 32 trục chính của các biểu
    tượng, màu trung bình và độ tương phản, theo không gian màu Lab. Ô cao điểm hơn các ô quanh nó là ứng viên.
-2. **Khớp tinh** (`reader/matcher.py`): mỗi ứng viên được dời và đổi cỡ một chút, so ở 28 điểm ảnh với các biểu tượng gần nhất.
-3. **Kiểm tra**: ô đã khớp được so với mọi ảnh của danh mục, cả trang phục của tướng. Chỉ giữ khi điểm cao nhất từ 0,76 trở
+2. **Khung khác** (chỉ tướng bị cấm, xem dưới): ứng viên xám thử mọi ô cắt khác của chân dung.
+3. **Khớp tinh** (`reader/matcher.py`): mỗi ứng viên được dời và đổi cỡ một chút, so ở 28 điểm ảnh với các biểu tượng gần nhất.
+4. **Kiểm tra**: ô đã khớp được so với mọi ảnh của danh mục, cả trang phục của tướng. Chỉ giữ khi điểm cao nhất từ 0,76 trở
    lên và hơn thứ khác (trừ thứ vẽ giống hệt, như các bậc của một phụ trợ) ít nhất 0,15. `sure` khi điểm từ 0,82 và hơn
    0,25; thứ giống nó nằm trong `alternatives`.
 
-**Tướng cấm**: màn hình cấm chọn vẽ tướng bị cấm bằng màu xám, có khi gạch chéo. Mỗi tướng có thêm một bản xám để dò riêng
-những ô gần như không có màu (độ màu dưới 5), cần điểm từ 0,8; tướng tìm theo cách này trả `"grey": true`.
+**Tướng cấm**: màn hình cấm chọn vẽ tướng bị cấm bằng màu xám, thường tối hơn, có khi gạch chéo. Tùy giải, ô cấm là đầu tướng
+hoặc một ô vuông cắt từ chân dung của tướng, nên mỗi tướng được dò thêm theo hai cách. Mỗi cách có ứng viên riêng và chỉ khớp ở
+chỗ ảnh xám (từ 80% điểm ảnh gần như không màu); tướng tìm theo cách này trả `"grey": true`.
+
+- Bản xám của đầu tướng và đầu trang phục, so như biểu tượng màu, cần điểm từ 0,8.
+- Khi tướng có `portrait`: chân dung được cắt thành khoảng 150 ô vuông (cạnh từ 0,44 đến 0,98 bề ngang; lệch trái, giữa, lệch
+  phải; từ đỉnh xuống một phần năm chiều cao), so chỉ theo độ sáng, cần điểm từ 0,79. Bước dò thô dùng 5 ô cắt của mỗi tướng;
+  ứng viên rồi thử mọi ô cắt khác của chân dung đó, mỗi ô ở đúng chỗ nó phải nằm (bước 2), vì mỗi giải cắt một kiểu.
+
+Trên 60 khung hình cấm chọn của giải VN (1280×720), bộ đọc nhận 437/478 lượt cấm (chỉ với đầu tướng xám: 289), số lượt chọn nhận
+được không đổi (521/600). Tướng xám ở bảng "LAST PICK" của thể thức fearless cũng được nhận. Tướng có ô cấm vẽ bằng ảnh khác cả
+đầu lẫn chân dung (như Marja) vẫn chưa nhận được. Có chân dung, một khung 1920×1080 mất khoảng 3,5 giây với 2 luồng; bộ mẫu của
+một danh mục dựng lần đầu mất khoảng 10 giây và dùng khoảng 370 MB lúc dựng.
 
 Trang bị so phần vuông ở giữa (bỏ khung), tướng, phụ trợ, phù hiệu so phần tròn ở giữa vì màn hình thường cắt tròn. Ảnh lớn hơn
 1920 điểm ảnh được thu về 1920; biểu tượng nhỏ nhất được tìm là 18 điểm ảnh hoặc 1,65% cạnh dài. Một khung 1440×810 mất khoảng
@@ -46,7 +58,8 @@ cho tổng khoảng cách nhỏ nhất; tuyển thủ ghép được trả `"lan
 {
   "image": "<base64 của PNG, JPEG hoặc WebP>",
   "things": [
-    {"kind": "hero", "id": "…", "name": "Valhein", "icons": ["<đầu tướng>", "<đầu trang phục>", "…"]},
+    {"kind": "hero", "id": "…", "name": "Valhein", "icons": ["<đầu tướng>", "<đầu trang phục>", "…"],
+     "portrait": "<chân dung>"},
     {"kind": "item", "id": "…", "name": "…", "icons": ["<biểu tượng>"]},
     {"kind": "arcana", "id": "…", "name": "Hủy Diệt"},
     {"kind": "team", "id": "…", "name": "Saigon Phantom", "names": ["SGP"], "icons": ["<logo>", "<logo nền tối>"]},
@@ -59,6 +72,7 @@ cho tổng khoảng cách nhỏ nhất; tuyển thủ ghép được trả `"lan
 `kind` là `hero`, `item`, `enchantment`, `spell` (tìm theo biểu tượng), `arcana`, `player` (tìm theo tên) hoặc `team` (theo
 logo và tên). `names` (tối đa 12) là các tên khác của một thứ: tên viết tắt, biệt danh. Biểu tượng đầu tiên của một thứ được dò
 khắp ảnh; các biểu tượng sau (trang phục) chỉ dùng ở bước kiểm tra, nên không làm chậm bước dò. Mọi logo của một đội đều được dò.
+`portrait` chỉ dành cho tướng, không bắt buộc: có nó thì tướng bị cấm vẽ bằng ô cắt từ chân dung cũng được tìm.
 
 Trả lời:
 

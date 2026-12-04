@@ -24,19 +24,20 @@ COLOUR_WEIGHT = 0.0003
 CONTRAST_WEIGHT = 0.2
 
 
-def scores(unit, mean, rms, t_unit, t_mean, t_rms) -> np.ndarray:
+def scores(unit, mean, rms, t_unit, t_mean, t_rms, colour_weight: float = COLOUR_WEIGHT,
+           contrast_weight: float = CONTRAST_WEIGHT) -> np.ndarray:
     """Full scores of described windows (rows) against described templates (columns)."""
     drawing = unit @ t_unit.T
     colour = np.maximum(0, (mean ** 2).sum(1)[:, None] + (t_mean ** 2).sum(1)[None, :] - 2 * mean @ t_mean.T)
     contrast = np.log(np.maximum(rms, 1e-3))[:, None] - np.log(np.maximum(t_rms, 1e-3))[None, :]
-    return drawing - COLOUR_WEIGHT * colour - CONTRAST_WEIGHT * contrast ** 2
+    return drawing - colour_weight * colour - contrast_weight * contrast ** 2
 
 
 class CoarseNet:
     """Scores every second window of one side against the templates of one shape."""
 
     def __init__(self, mask: np.ndarray, unit: np.ndarray, mean: np.ndarray, rms: np.ndarray, dims: int, threads: int,
-                 stride: int = 2):
+                 stride: int = 2, colour_weight: float = COLOUR_WEIGHT, contrast_weight: float = CONTRAST_WEIGHT):
         side = mask.shape[0]
         count = int(mask.sum())
         dims = min(dims, len(unit))
@@ -56,10 +57,10 @@ class CoarseNet:
         log_rms = np.log(np.maximum(rms, 1e-3))
         n = len(unit)
         # Feature order: drawing (dims), mean (3), |mean|^2, ln rms, (ln rms)^2.
-        self.weights = np.hstack([unit @ self.basis.T, 2 * COLOUR_WEIGHT * mean, np.full((n, 1), -COLOUR_WEIGHT),
-                                  2 * CONTRAST_WEIGHT * log_rms[:, None],
-                                  np.full((n, 1), -CONTRAST_WEIGHT)]).astype(np.float32)
-        self.bias = (-COLOUR_WEIGHT * (mean ** 2).sum(1) - CONTRAST_WEIGHT * log_rms ** 2).astype(np.float32)
+        self.weights = np.hstack([unit @ self.basis.T, 2 * colour_weight * mean, np.full((n, 1), -colour_weight),
+                                  2 * contrast_weight * log_rms[:, None],
+                                  np.full((n, 1), -contrast_weight)]).astype(np.float32)
+        self.bias = (-colour_weight * (mean ** 2).sum(1) - contrast_weight * log_rms ** 2).astype(np.float32)
 
         inits = [
             numpy_helper.from_array(drawing, "drawing"),
@@ -113,6 +114,9 @@ class CoarseNet:
         # Idle threads must not spin: the numpy work between two runs needs the cores.
         options.add_session_config_entry("session.intra_op.allow_spinning", "0")
         options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        # The scores of every template at every window of the smallest side take a hundred megabytes; an arena would
+        # keep that much for each net after the first picture.
+        options.enable_cpu_mem_arena = False
         self.session = ort.InferenceSession(model.SerializeToString(), options, providers=["CPUExecutionProvider"])
 
     def run(self, x: np.ndarray) -> np.ndarray:
