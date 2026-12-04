@@ -1,0 +1,108 @@
+/*
+ * The chat fills the box it is given: a head, the messages that scroll, and the line to write in. The owner of the box
+ * gives it a height.
+ */
+.hub-chat {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  color: var(--hub-text);
+}
+.hub-chat-head {
+  display: flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.hub-chat-head > h2 {
+  margin: 0 auto 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.hub-chat-youtube {
+  display: inline-flex;
+  overflow: hidden;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hub-chat-youtube[data-state="ON"] > svg {
+  color: var(--hub-red);
+}
+.hub-chat-youtube[data-state="PAUSED"] {
+  color: var(--aov-warning);
+}
+.hub-chat-translate {
+  display: inline-flex;
+  min-height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.hub-chat-translate[aria-pressed="true"] {
+  border-color: var(--hub-accent-border);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent);
+}
+.hub-chat-lines {
+  min-height: 0;
+  flex: 1;
+  margin: 0 -8px;
+  padding: 8px 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.hub-chat-empty {
+  position: absolute;
+  inset: 44px 0 64px;
+  display: grid;
+  margin: 0;
+  place-items: center;
+  color: var(--hub-muted);
+  font-size: 14px;
+  line-height: 20px;
+  pointer-events: none;
+}
+.hub-chat-behind {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-accent);
+  box-shadow: var(--hub-shadow-lg);
+  color: var(--hub-on-accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  transform: translateX(-50%);
+}
+.hub-chat-foot {
+  flex: none;
+  padding: 8px 0 10px;
+}
