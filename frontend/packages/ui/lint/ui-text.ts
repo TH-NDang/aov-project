@@ -44,7 +44,10 @@ export const hasVietnamese = (text: string) => VIETNAMESE.test(text)
 
 const words = (text: string) => text.replace(/\s+/g, " ").trim()
 
-/** English that quotes a Vietnamese name, as in `as with a “Trái tim…” blessing`: at most a third of its words are Vietnamese. */
+/**
+ * English that quotes a Vietnamese name, such as a game blessing the English keeps in Vietnamese: at most a third of
+ * its words have Vietnamese letters.
+ */
 function readsAsEnglish(text: string) {
   const all = words(text).split(" ")
   return all.filter(hasVietnamese).length * 3 <= all.length
@@ -183,7 +186,7 @@ export function uiPhrases(text: string, path: string): UiPhrase[] {
     if (ts.isCallExpression(node))
       for (let index = 0; index + 1 < node.arguments.length; index++)
         if (pair(node.arguments[index]!, node.arguments[index + 1]!, true)) break
-    // A row of a table: each Vietnamese string followed by its English, as in ["HP", "Máu", "HP", icon].
+    // A row of a table: each Vietnamese string followed by its English, as in [code, vietnamese, english, icon].
     if (ts.isArrayLiteralExpression(node))
       for (let index = 0; index + 1 < node.elements.length; index++)
         if (pair(node.elements[index]!, node.elements[index + 1]!)) index++

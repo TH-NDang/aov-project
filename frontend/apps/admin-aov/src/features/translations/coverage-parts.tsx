@@ -31,7 +31,7 @@ export function LanguagePlate({
   locale: string
   value: number
   missing: number
-  /** What `missing` counts, such as "mục" or "chữ". */
+  /** The word for what `missing` counts, entries or phrases, as the page names them. */
   unit: string
   active?: boolean
   onSelect?: () => void
