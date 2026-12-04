@@ -2,11 +2,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { newRestyles, RESTYLE_HINT } from "../../../packages/ui/lint/stylesheet-owners.ts"
+import { newUntranslated, UNTRANSLATED_HINT } from "../../../packages/ui/lint/ui-text.ts"
 import { vietnameseInMarkup } from "../../../packages/ui/lint/vietnamese-in-markup.ts"
 import { knownRestyles } from "./known-restyles.ts"
+import { knownUntranslated } from "./known-untranslated.ts"
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
+const untranslated = newUntranslated(source, files(source, /\.tsx?$/), knownUntranslated)
 const restyles = newRestyles(source, join(app, "../../packages/ui/src"), knownRestyles)
 
 type Rule = { name: string; hint: string; files: string[]; offenders: (text: string, path: string) => string[] }
@@ -58,6 +61,18 @@ const rules: Rule[] = [
     hint: 'Write the words as text("…", "…") from useWikiText, with the English beside the Vietnamese.',
     files: files(source, /\.tsx$/),
     offenders: vietnameseInMarkup,
+  },
+  {
+    name: "interface words in code have English beside them",
+    hint: UNTRANSLATED_HINT,
+    files: [...untranslated.offenders.keys()],
+    offenders: (_, path) => untranslated.offenders.get(path) ?? [],
+  },
+  {
+    name: "every known untranslated count is still right",
+    hint: "Lower the count in lint/known-untranslated.ts (remove the entry at 0): the file has fewer phrases now.",
+    files: untranslated.stale.length > 0 ? [join(import.meta.dirname, "known-untranslated.ts")] : [],
+    offenders: () => untranslated.stale.map((entry) => ` ${entry}`),
   },
   {
     name: "shared folders never import a feature, and a feature never imports another one",

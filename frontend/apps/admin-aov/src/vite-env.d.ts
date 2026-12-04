@@ -8,3 +8,10 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+declare module "virtual:ui-text-catalog" {
+  import type { UiTextCatalog } from "@/features/translations/ui-text-model"
+
+  const catalog: UiTextCatalog
+  export default catalog
+}

@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { fileURLToPath, URL } from "node:url"
 import { jsonStorage } from "./server/json-storage.ts"
+import { uiTextCatalog } from "./server/ui-text-catalog.ts"
 
 export default defineConfig({
   server: {
@@ -47,7 +48,12 @@ export default defineConfig({
     },
   },
   optimizeDeps: { include: ["@tanstack/react-table"] },
-  plugins: [react(), tailwindcss(), jsonStorage(fileURLToPath(new URL("./storage", import.meta.url)))],
+  plugins: [
+    react(),
+    tailwindcss(),
+    jsonStorage(fileURLToPath(new URL("./storage", import.meta.url))),
+    uiTextCatalog(fileURLToPath(new URL("../..", import.meta.url))),
+  ],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: {
     rolldownOptions: {

@@ -172,6 +172,13 @@ export const NAV_AREAS: NavArea[] = [
             icon: "glossary",
             description: "Tên gọi khác, cách hiển thị và xem trước tham chiếu",
           },
+          {
+            title: "Bản dịch",
+            to: "/translations",
+            icon: "translations",
+            description: "Phần nội dung và giao diện còn thiếu bản dịch theo từng ngôn ngữ",
+            capability: "catalog:read",
+          },
         ],
       },
     ],
