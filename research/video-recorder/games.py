@@ -12,9 +12,48 @@ CONTAINER = os.environ.get("AOV_DB_CONTAINER", "wiki-service-postgres-1")
 GAMES_FILE = os.environ.get("RECORDER_GAMES")
 
 
+_loaded: list[dict] = []
+
+
 def _from_file() -> list[dict]:
-    with open(GAMES_FILE, encoding="utf-8") as handle:
-        return json.load(handle)
+    if not _loaded:
+        with open(GAMES_FILE, encoding="utf-8") as handle:
+            _loaded.extend(json.load(handle))
+    return _loaded
+
+
+def in_video(video: str) -> list[dict]:
+    """Games whose source is the video, in the order they were played (series time, then game number); each
+    {id, version, content, scheduledAt, tournament}."""
+    if GAMES_FILE:
+        out = [g for g in _from_file() if video in (g["content"].get("sourceUrl") or "")]
+    else:
+        out = [json.loads(r) for r in _query(f"""select json_build_object('id', g.id, 'version', g.version,
+                'content', g.content, 'scheduledAt', s.content->>'scheduledAt', 'tournament', t.content->>'name')::text
+            from tournament.game g join tournament.series s on s.id::text = g.content->>'seriesId'
+            join tournament.tournament t on t.id::text = s.content->>'tournamentId'
+            where g.deleted_at is null and g.content->>'sourceUrl' like '%{video}%'""")]
+    return sorted(out, key=lambda g: (float(g.get("scheduledAt") or 0), g["content"].get("number") or 0))
+
+
+def roster(game_id: str) -> list[dict]:
+    """The players of the game's two teams in its tournament: {id, name, names, team, lane}."""
+    if GAMES_FILE:
+        return next((g.get("roster") or [] for g in _from_file() if g["id"] == game_id), [])
+    rows = _query(f"""select json_build_object('id', p.id, 'name', p.name, 'aliases', p.content->'aliases',
+            'team', r.team_id, 'lane', r.lane)::text
+        from tournament.game g join tournament.series s on s.id::text = g.content->>'seriesId'
+        join tournament.roster_membership r on r.tournament_id::text = s.content->>'tournamentId'
+             and r.team_id::text in (s.content->>'teamAId', s.content->>'teamBId') and r.deleted_at is null
+        join tournament.player p on p.id = r.player_id and p.deleted_at is null
+        where g.id = '{game_id}'""")
+    out = []
+    for r in rows:
+        p = json.loads(r)
+        aliases = [a if isinstance(a, str) else (a or {}).get("name", "") for a in (p.get("aliases") or [])]
+        out.append({"id": p["id"], "name": p["name"], "names": [a for a in aliases if a], "team": p["team"],
+                    "lane": p["lane"]})
+    return out
 
 
 def _query(sql: str) -> list[str]:

@@ -25,7 +25,7 @@ Biến môi trường:
 | `YOUTUBE_COOKIES` | Mẫu đường dẫn tới các file cookie YouTube (định dạng Netscape), dùng lần lượt | không dùng cookie |
 | `AOV_WIKI` | Gốc API Wiki công khai để lấy danh mục tướng, trang bị | `http://localhost:8080` |
 | `AOV_DB_CONTAINER` | Container PostgreSQL của bản sao dữ liệu trên laptop | `wiki-service-postgres-1` |
-| `RECORDER_GAMES` | File JSON các ván (xuất từ laptop) cho máy không có cơ sở dữ liệu, như VPS; chỉ `run_many.py` dùng | đọc từ cơ sở dữ liệu |
+| `RECORDER_GAMES` | File JSON các ván do `export_games.py` xuất trên laptop, cho máy không có cơ sở dữ liệu như VPS (`scan.py`, `run_many.py`, `run_unread.py` đều đọc) | đọc từ cơ sở dữ liệu |
 | `YTDLP_JS_RUNTIME` | Trình chạy JavaScript yt-dlp dùng (`node` hoặc `deno`) | `node` |
 
 File cookie không bao giờ được in ra hay chép vào repo: mỗi lần gọi yt-dlp chỉ thấy một bản sao trong thư mục tạm, xoá
@@ -39,6 +39,7 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python run_build.py <videoId> [--games=id,...]` | Đọc lối đi trang bị của các ván đã có giờ bắt đầu |
 | `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
 | `python run_unread.py <videoId> [--games=id,...] [--parts=draft\|build]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cấm chọn có thứ tự, tên tuyển thủ trên thẻ và lối đi trang bị; `--parts` đọc lại một phần, giữ phần kia của lần trước |
+| `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền |
@@ -55,7 +56,10 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   từ mép ngoài theo thứ tự chọn rồi mới xếp theo đường ở cuối. Tướng "rê chuột" rồi bị thay trên cùng thẻ được bỏ. Với
   ván chưa ghi, bộ đọc chỉ so với 18 tướng ván đó đã có (từ Liquipedia). Có buổi chiếu camera tuyển thủ vài phút giữa
   cấm chọn và ván: khi khung thường (11 phút trước giờ bắt đầu) đọc được ít lượt, bộ đọc tìm sớm hơn tới 25 phút, không
-  trước lúc ván trước kết thúc. Giây của một lượt sớm hơn các lượt trước nó bị để trống thay vì ghi sai.
+  trước lúc ván trước kết thúc. Giây của một lượt sớm hơn các lượt trước nó bị để trống thay vì ghi sai. Một số ván
+  W26 vẽ cấm chọn đè lên camera tuyển thủ: thẻ chọn là ảnh tướng lớn, không có biểu tượng. Sau khi khoá, mỗi đội được
+  xếp thẻ theo đường từ mép ngoài (trên, rừng, giữa, rồng, hỗ trợ), nên thẻ cuối cho biết tướng theo đường trong dữ liệu
+  ván; thẻ ở các khung trước được so với thẻ cuối để biết tướng nào lên thẻ nào, lúc nào.
 - **Trang bị**: đọc 6 ô của mỗi hàng trên bảng tuyển thủ mỗi 15 giây. Một món mới cấp 2 hoặc 3 là một bước, ghi các món
   thành phần vừa mất, món bị thay hoặc bán, và món mua lại sau một quãng (đổi giày giữa trận là thật, đã đối chiếu khung
   hình). Bảng kết thúc ván bổ sung món mua sau lần đọc cuối. Ngoài bảng chuẩn W26, bộ đọc biết bảng chỉ số các vòng
