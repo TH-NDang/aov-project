@@ -1,0 +1,246 @@
+/* Shorts one screen each over a black ground: the whole screen on a phone, a tall frame in the middle elsewhere. */
+.wiki-shorts[data-slot="dialog-content"] {
+  position: fixed;
+  inset: 0;
+  top: 0;
+  left: 0;
+  translate: none;
+  transform: none;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #050608;
+  color: #fff;
+  box-shadow: none;
+}
+.wiki-shorts-track {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.wiki-shorts-track::-webkit-scrollbar {
+  display: none;
+}
+.wiki-shorts-slide {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.wiki-shorts-frame {
+  position: relative;
+  height: min(calc(100dvh - 40px), 880px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgb(214 178 94 / 0.35),
+    0 18px 60px rgb(0 0 0 / 0.6);
+}
+.wiki-shorts-video,
+.wiki-shorts-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.wiki-shorts-still {
+  object-fit: cover;
+}
+.wiki-shorts-still[data-still="hq"] {
+  transform: scale(1.34);
+}
+
+/* The layer over the player that takes swipes and taps; it lets taps through until the player has started. */
+.wiki-shorts-touch {
+  position: absolute;
+  inset: 0 0 34% 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.wiki-shorts-touch[data-passing] {
+  pointer-events: none;
+}
+.wiki-shorts-paused {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.5);
+}
+.wiki-shorts-sound {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  cursor: pointer;
+}
+
+.wiki-shorts-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 6px;
+  padding: 48px 14px 16px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.55) 65%, transparent);
+  pointer-events: none;
+}
+.wiki-shorts-caption :is(a, button) {
+  pointer-events: auto;
+}
+.wiki-shorts-channel {
+  font: 600 0.875rem/1.25rem var(--wiki-font-reading);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wiki-shorts-channel img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.wiki-shorts-channel a,
+.wiki-shorts-meta a {
+  color: inherit;
+  text-decoration: none;
+}
+.wiki-shorts-title {
+  font: 400 0.9375rem/1.375rem var(--wiki-font-reading);
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.wiki-shorts-meta {
+  font: 400 0.8125rem/1.125rem var(--wiki-font-reading);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  color: rgb(255 255 255 / 0.78);
+}
+.wiki-shorts-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wiki-shorts-heroes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wiki-shorts-heroes a {
+  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 10px 2px 2px;
+  border: 1px solid rgb(214 178 94 / 0.55);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  text-decoration: none;
+}
+.wiki-shorts-heroes img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.wiki-shorts-leave {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+.wiki-shorts-leave:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+.wiki-shorts-steps {
+  position: absolute;
+  top: 50%;
+  right: max(20px, calc(50% - min(calc(100dvh - 40px), 880px) * 9 / 32 - 88px));
+  display: grid;
+  gap: 12px;
+  translate: 0 -50%;
+}
+.wiki-shorts-steps button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+.wiki-shorts-steps button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.22);
+}
+.wiki-shorts-steps button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.wiki-shorts :is(button, a):focus-visible {
+  outline: 2px solid var(--aov-wiki-gold-bright);
+  outline-offset: 2px;
+}
+
+/* A phone: each Short fills the screen edge to edge, the way back at its top left. */
+@media (max-width: 899.98px) {
+  .wiki-shorts-frame {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .wiki-shorts-leave {
+    top: max(10px, env(safe-area-inset-top));
+    right: auto;
+    left: 8px;
+    background: rgb(0 0 0 / 0.35);
+  }
+  .wiki-shorts-sound {
+    top: max(12px, env(safe-area-inset-top));
+  }
+  .wiki-shorts-caption {
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+}

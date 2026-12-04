@@ -26,6 +26,7 @@ import { HeroEvaluation } from "./hero-evaluation"
 import { HeroSectionNav } from "./hero-section-nav"
 import { AbilityPanel } from "./ability-panel"
 import { HeroRelated } from "./hero-related"
+import { HeroOfficialVideos } from "../../../components/official-videos/hero-official-videos"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
 
@@ -328,6 +329,7 @@ function HandbookParts({
       <HeroSkins key={hero.id} hero={hero} owner={skinOwner} />
       <HeroHistory hero={hero} version={handbook.version} />
       <HeroVideos handbook={handbook} />
+      <HeroOfficialVideos heroId={hero.id} heroName={hero.content.profile?.name ?? hero.code} />
       <HeroRelated hero={hero} />
     </>
   )

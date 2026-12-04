@@ -13,6 +13,8 @@ import {
   videoWatchUrl,
   type PublicVideo,
 } from "./video-model"
+// The theater's look is written beside the galleries that opened it first; it is the same wherever it opens.
+import "./subject-videos.css"
 
 const AUTO_NEXT_KEY = "wiki-video-auto-next"
 const PUBLISHED_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
@@ -45,6 +47,7 @@ export function VideoTheater({
   playlist,
   heading,
   patchName,
+  label,
   onSelect,
   onClose,
 }: {
@@ -52,6 +55,8 @@ export function VideoTheater({
   playlist: readonly PublicVideo[]
   heading: string
   patchName?: (video: PublicVideo) => ReactNode
+  /** What kind of video a row is; the purpose an editor gave it when left out. */
+  label?: (video: PublicVideo) => string
   onSelect: (video: PublicVideo) => void
   onClose: () => void
 }) {
@@ -70,6 +75,7 @@ export function VideoTheater({
   const portrait = playback?.kind === "frame" && playback.portrait
   const provider = shown ? providerName(shown) : ""
   const patch = shown ? patchName?.(shown) : undefined
+  const kind = (row: PublicVideo) => label?.(row) ?? purposeLabel(row.purpose, locale)
 
   useEffect(() => {
     if (!video) return
@@ -140,7 +146,7 @@ export function VideoTheater({
               <DialogTitle className="wiki-video-theater-title">{shown.title}</DialogTitle>
               <DialogDescription className="wiki-video-meta" asChild>
                 <span>
-                  <span>{purposeLabel(shown.purpose, locale)}</span>
+                  <span>{kind(shown)}</span>
                   {patch && (
                     <span className="wiki-video-patch">
                       {text("Từ bản", "From")} {patch}
@@ -200,7 +206,7 @@ export function VideoTheater({
                           <span className="wiki-skin-video-text">
                             <span className="wiki-video-title">{row.title}</span>
                             <span className="wiki-video-meta">
-                              <span>{active ? text("Đang phát", "Playing") : purposeLabel(row.purpose, locale)}</span>
+                              <span>{active ? text("Đang phát", "Playing") : kind(row)}</span>
                               {row.durationSeconds && <span>{formatDuration(row.durationSeconds)}</span>}
                             </span>
                           </span>

@@ -96,7 +96,7 @@ export interface PatchLike {
 }
 
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
-export type SectionKey = "heroes" | "skins" | WarehouseTab | "updates" | "terms" | "modes" | "map"
+export type SectionKey = "heroes" | "skins" | WarehouseTab | "updates" | "terms" | "modes" | "map" | "videos"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
@@ -218,6 +218,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Explains the words used in Arena of Valor ability, item and patch descriptions.",
     ],
   },
+  videos: {
+    path: "/videos",
+    name: ["Video", "Videos"],
+    description: [
+      "Highlight, hướng dẫn tướng và Shorts mới nhất từ kênh chính thức của Liên Quân Mobile.",
+      "Highlights, hero guides and Shorts from the official Arena of Valor channels.",
+    ],
+  },
 }
 
 /** Game text carries display markup such as <color=#fff>; worked examples only make sense as tables on the page. */
@@ -322,6 +330,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "updates" && !tab) return sectionMeta("updates", locale)
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
+  if (root === "videos") return sectionMeta("videos", locale)
   if (root === "warehouse" && !entry) {
     const section = WAREHOUSE_TABS.find((candidate) => candidate === tab) ?? "items"
     return sectionMeta(section, locale)

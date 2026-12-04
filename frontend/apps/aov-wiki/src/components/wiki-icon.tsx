@@ -17,6 +17,7 @@ const SECTION_ICONS = {
   map: "compass",
   updates: "tied-scroll",
   terms: "spell-book",
+  video: "clapperboard",
   skinTier: "rank-3",
 } satisfies Record<string, GameIconName>
 type SectionIcon = keyof typeof SECTION_ICONS
@@ -73,6 +74,12 @@ const PATHS = {
   ),
   expand: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
+  back: <path d="M20 12H4m6-6-6 6 6 6" />,
+  up: <path d="m6 14 6-6 6 6" />,
+  down: <path d="m6 10 6 6 6-6" />,
+  pause: <path d="M8 5v14M16 5v14" />,
+  sound: <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />,
+  muted: <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4ZM16 9.5l5 5m0-5-5 5" />,
   play: <path d="m8 5 11 7-11 7Z" />,
   external: <path d="M14 4h6v6m0-6-9 9m7 1v6H4V6h6" />,
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,

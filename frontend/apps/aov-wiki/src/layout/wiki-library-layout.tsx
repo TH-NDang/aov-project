@@ -25,22 +25,25 @@ export function WikiLibraryLayout() {
   const isTerms = useMatch("/terms/*")
   const isModes = useMatch("/modes/*")
   const isMap = useMatch("/map/*")
+  const isVideos = useMatch("/videos")
   const isModeDetail = useMatch("/modes/:code/*")
   const isPatchDetail = useMatch("/updates/:patchCode")
   const isWarehouseEntry = useMatch("/warehouse/:tab/:entryCode")
-  const active = isMap
-    ? "map"
-    : isModes
-      ? "modes"
-      : isTerms
-        ? "terms"
-        : isUpdates
-          ? "updates"
-          : isWarehouse
-            ? warehouseKind(pathname.split("/")[2] ?? null)
-            : isSkins
-              ? "skins"
-              : "heroes"
+  const active = isVideos
+    ? "videos"
+    : isMap
+      ? "map"
+      : isModes
+        ? "modes"
+        : isTerms
+          ? "terms"
+          : isUpdates
+            ? "updates"
+            : isWarehouse
+              ? warehouseKind(pathname.split("/")[2] ?? null)
+              : isSkins
+                ? "skins"
+                : "heroes"
   const pageTitle = t(...SECTION_NAMES[active])
   usePageHead(libraryPageMeta(pathname, locale))
   // On phones one mode or one update is a page of its own, with a way back to its section. An armory entry keeps the

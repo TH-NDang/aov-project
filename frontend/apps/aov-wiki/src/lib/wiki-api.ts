@@ -1,9 +1,11 @@
 /**
- * The Wiki's client of wiki-service. Every request of the app goes through here, so each one carries no cookie, a
- * failure keeps its HTTP status and problem code, and lists are read to their last page the same way everywhere.
- * Endpoints themselves are declared in each feature's `*-api.ts`.
+ * The Wiki's client of wiki-service, and of the few public reads it makes of community-service. Every request of the
+ * app goes through here, so each one carries no cookie, a failure keeps its HTTP status and problem code, and lists are
+ * read to their last page the same way everywhere. Endpoints themselves are declared in each feature's `*-api.ts`.
  */
 export const WIKI_API_ROOT = "/api/wiki/v1"
+/** community-service, for the video library of official channels (ADR-046). */
+export const COMMUNITY_API_ROOT = "/api/community/v1"
 
 /** A failed request: the HTTP status, and the problem code when wiki-service sent one. */
 export class WikiApiError extends Error {
@@ -52,12 +54,14 @@ function requestSignal(signal: AbortSignal | undefined, timeoutMs: number | unde
 }
 
 /** Sends one request to wiki-service and reads its JSON answer; 204 answers undefined. */
-export async function wikiRequest<T>(path: string, request: WikiRequest = {}): Promise<T> {
+export const wikiRequest = <T>(path: string, request: WikiRequest = {}) => send<T>(WIKI_API_ROOT, path, request)
+
+async function send<T>(root: string, path: string, request: WikiRequest): Promise<T> {
   const { method = "GET", body, token, signal, timeoutMs } = request
   const headers: Record<string, string> = {}
   if (body !== undefined) headers["Content-Type"] = "application/json"
   if (token) headers.Authorization = `Bearer ${token}`
-  const response = await fetch(`${WIKI_API_ROOT}${path}`, {
+  const response = await fetch(`${root}${path}`, {
     method,
     signal: requestSignal(signal, timeoutMs),
     credentials: "omit",
@@ -72,6 +76,9 @@ export async function wikiRequest<T>(path: string, request: WikiRequest = {}): P
 
 /** A public read. */
 export const wikiGet = <T>(path: string, signal?: AbortSignal) => wikiRequest<T>(path, { signal })
+
+/** A public read of community-service. */
+export const communityGet = <T>(path: string, signal?: AbortSignal) => send<T>(COMMUNITY_API_ROOT, path, { signal })
 
 export interface WikiPage<T> {
   items: T[]
