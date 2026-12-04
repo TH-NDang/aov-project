@@ -1,6 +1,6 @@
 import unittest
 
-from draft import TURNS, Seen, drop_out_of_order, match_name, read
+from draft import TURNS, Seen, agree, drop_out_of_order, match_name, read
 
 BAN_Y, PICK_Y = 740, 860
 BAN_SIDE, PICK_SIDE = 80, 160
@@ -82,6 +82,29 @@ class DropOutOfOrderTest(unittest.TestCase):
         turns = [{"atSecond": s} for s in (100, 112, 110, 130)]
 
         self.assertEqual(drop_out_of_order(turns), 0)
+
+
+RECORD = {"sides": [{"side": "BLUE", "bans": [{"id": "b1"}, {"id": "b2"}],
+                     "participants": [{"hero": {"id": "p1"}}, {"hero": {"id": "p2"}}]},
+                    {"side": "RED", "bans": [{"id": "b3"}], "participants": [{"hero": {"id": "p3"}}]}]}
+
+
+class AgreeTest(unittest.TestCase):
+    def test_a_hero_the_record_does_not_have_for_that_team_is_left_empty(self):
+        turns = [{"order": 1, "kind": "PICK", "side": "RED", "hero": "p1", "atSecond": 50},
+                 {"order": 2, "kind": "PICK", "side": "RED", "hero": "p3", "atSecond": 60}]
+
+        agree(turns, RECORD)
+
+        self.assertEqual([t["hero"] for t in turns], [None, "p3"])
+
+    def test_the_one_hero_left_fills_the_one_empty_turn_without_a_second(self):
+        turns = [{"order": 1, "kind": "BAN", "side": "BLUE", "hero": "b1", "atSecond": 10},
+                 {"order": 3, "kind": "BAN", "side": "BLUE", "hero": None, "atSecond": None}]
+
+        agree(turns, RECORD)
+
+        self.assertEqual((turns[1]["hero"], turns[1]["atSecond"]), ("b2", None))
 
 
 class MatchNameTest(unittest.TestCase):

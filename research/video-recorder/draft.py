@@ -305,6 +305,42 @@ def drop_out_of_order(turns: list[dict], slack: float = 4) -> int:
     return len(timed) - len(keep)
 
 
+def pool_of(content: dict, kind: str, side: str) -> list[str]:
+    """The heroes a game's record has for one team: its bans or its picks."""
+    s = next((x for x in content.get("sides") or [] if x.get("side") == side), {})
+    return ([(b or {}).get("id") for b in s.get("bans") or []] if kind == "BAN"
+            else [(p.get("hero") or {}).get("id") for p in s.get("participants") or []])
+
+
+def agreeing(turns: list[dict], content: dict) -> int:
+    """Turns whose hero the game's record has for that team and kind."""
+    return sum(1 for t in turns if t.get("hero") and t["hero"] in pool_of(content, t["kind"], t["side"]))
+
+
+def agree(turns: list[dict], content: dict) -> list[str]:
+    """Holds the turns to the game's record (heroes and bans known from Liquipedia): a hero the record does not have
+    for that team and kind is a misreading and the turn is left empty; a team with one turn of a kind left empty and
+    one hero of that kind left over gets it, with no second. Returns notes."""
+    notes = []
+    for t in turns:
+        if t.get("hero") and t["hero"] not in pool_of(content, t["kind"], t["side"]):
+            notes.append(f"turn {t['order']}: hero not among the {t['kind'].lower()}s of {t['side']} in the record,"
+                         f" left empty")
+            t["hero"] = None
+            t["atSecond"] = None
+    for kind in ("BAN", "PICK"):
+        for side in ("BLUE", "RED"):
+            mine = [t for t in turns if t["kind"] == kind and t["side"] == side]
+            empty = [t for t in mine if t.get("hero") is None]
+            left = [h for h in pool_of(content, kind, side) if h and h not in {t.get("hero") for t in mine}]
+            if len(empty) == 1 and len(left) == 1:
+                empty[0]["hero"] = left[0]
+                empty[0]["atSecond"] = None
+                empty[0]["filled"] = True
+                notes.append(f"turn {empty[0]['order']}: the one {kind.lower()} of {side} left, second unknown")
+    return notes
+
+
 def _plain(text: str) -> str:
     import unicodedata
     text = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))

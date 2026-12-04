@@ -84,8 +84,14 @@ def known_heroes(content: dict) -> set[str]:
     return {i for i in ids if i}
 
 
-def turns_read(d) -> int:
-    return sum(1 for t in d.turns if t["hero"])
+def last_run(hits: list[float], gap: float = 80) -> list[float]:
+    """The hits that belong to the run nearest the game: walking back from the last hit while they stay close."""
+    run = hits[-1:]
+    for t in reversed(hits[:-1]):
+        if run[0] - t > gap:
+            break
+        run.insert(0, t)
+    return run
 
 
 def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, earliest: float = 0) -> dict:
@@ -98,15 +104,17 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     seen = [(t, draft.finds(matcher, f)) for t, f in frames]
     d = draft.read(seen, 1920)
     lo = max(start - DRAFT_EARLIEST, earliest)
-    if turns_read(d) < WELL_READ and lo < start - DRAFT_BEFORE:
-        # A coarse look first, then every key frame around the frames that show heroes.
+    if draft.agreeing(d.turns, content) < WELL_READ and lo < start - DRAFT_BEFORE:
+        # A coarse look first, then every key frame around the last run of frames that show heroes (an earlier run is
+        # more often a replay of the game before than this game's draft).
         coarse = source.keyframes(list(np.arange(lo, start - DRAFT_BEFORE, 20)), 1920, 1080)
         hits = [t for t, f in coarse if len(draft.finds(matcher, f)) >= 6]
         if hits:
-            more = source.keyframes(list(np.arange(max(lo, hits[0] - 60), min(start - DRAFT_BEFORE, hits[-1] + 40), 2)),
+            run = last_run(hits)
+            more = source.keyframes(list(np.arange(max(lo, run[0] - 60), min(start - DRAFT_BEFORE, run[-1] + 40), 2)),
                                     1920, 1080)
             wider = draft.read([(t, draft.finds(matcher, f)) for t, f in more] + seen, 1920)
-            if turns_read(wider) > turns_read(d):
+            if draft.agreeing(wider.turns, content) > draft.agreeing(d.turns, content):
                 d = wider
                 frames = more + frames
                 d.notes.append(f"draft found before the usual window, from {round(more[0][0])}")
@@ -116,41 +124,9 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     if cards and d.lockedSecond is not None:
         lock = min(frames, key=lambda tf: abs(tf[0] - d.lockedSecond))[1]
         cards = draft.card_names(lock, cards, dk.text, people)
-    # Bans and picks the reading found against those the database knows.
-    by_side = {s["side"]: s for s in content.get("sides") or []}
-    notes = list(d.notes)
-    for t in d.turns:
-        if t["hero"] is None:
-            continue
-        side = by_side.get(t["side"]) or {}
-        pool = ([(b or {}).get("id") for b in side.get("bans") or []] if t["kind"] == "BAN"
-                else [(p.get("hero") or {}).get("id") for p in side.get("participants") or []])
-        if t["hero"] not in pool:
-            notes.append(f"turn {t['order']}: hero not among the {t['kind'].lower()}s of {t['side']} in the database")
+    notes = list(d.notes) + draft.agree(d.turns, content)
     return {"startSecond": d.startSecond, "lockedSecond": d.lockedSecond, "turns": d.turns, "cards": cards,
             "notes": notes, "frames": len(frames), "fetchSeconds": round(fetched, 1)}
-
-
-def fill_missing_turns(turns: list[dict], content: dict) -> list[str]:
-    """A turn the reading left empty takes the one hero of its kind and side that no other turn took."""
-    notes = []
-    by_side = {s["side"]: s for s in content.get("sides") or []}
-    for kind in ("BAN", "PICK"):
-        for side in ("BLUE", "RED"):
-            mine = [t for t in turns if t["kind"] == kind and t["side"] == side]
-            empty = [t for t in mine if t["hero"] is None]
-            if not empty:
-                continue
-            s = by_side.get(side) or {}
-            pool = ([(b or {}).get("id") for b in s.get("bans") or []] if kind == "BAN"
-                    else [(p.get("hero") or {}).get("id") for p in s.get("participants") or []])
-            left = [h for h in pool if h and h not in {t["hero"] for t in mine}]
-            if len(empty) == 1 and len(left) == 1:
-                empty[0]["hero"] = left[0]
-                empty[0]["atSecond"] = None
-                empty[0]["filled"] = True
-                notes.append(f"turn {empty[0]['order']}: the one {kind.lower()} of {side} left, second unknown")
-    return notes
 
 
 def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None = None) -> None:
@@ -188,7 +164,6 @@ def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None
         try:
             if "draft" in parts:
                 result["draft"] = read_draft(dk, source, game, f["start"], earliest)
-                result["draft"]["notes"] += fill_missing_turns(result["draft"]["turns"], content)
             # The build path, read as for a recorded game, on a copy that carries the found start and pauses.
             timed = dict(game, content=dict(content, sourceTimestampSeconds=f["start"],
                                             timeline=dict(content.get("timeline") or {}, pauses=[
