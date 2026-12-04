@@ -7,7 +7,7 @@ import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { ThemedLogo } from "../../../components/themed-logo"
+import { CompetitionArt } from "../../../components/competition-art"
 import { eventMatches, matchUnderway } from "../../../lib/competition-model"
 import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
 import { dayHeading, matchRound, matchSides, scheduleGroups, scheduleParts } from "../../../lib/match-schedule"
@@ -103,7 +103,7 @@ function Score({ entry }: { entry: CompetitionMatch }) {
       <span className="tn-score-head">
         <MatchStatus entry={entry} dayNamed />
         <span className="tn-score-event" title={tournament.name}>
-          <ThemedLogo src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} />
+          <CompetitionArt content={competition.content} />
           <span className="sr-only">{shortCompetitionName(competition)}</span>
         </span>
       </span>

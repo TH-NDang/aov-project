@@ -10,7 +10,7 @@ import type {
 } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { Checkbox } from "@aov/ui/components/checkbox"
-import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
+import { circuitMarkOf, type CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import { cn } from "@aov/ui/lib/utils"
 import { TableCell, TableRow } from "@aov/ui/components/table"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
@@ -56,6 +56,7 @@ export function TournamentList({
   selection,
   search = "",
   href = (id) => `/tournaments/${id}`,
+  marks,
 }: {
   entries: Entry[]
   groups?: FoldedGroup[]
@@ -74,6 +75,8 @@ export function TournamentList({
   search?: string
   /** Where a tournament or a part of one opens. */
   href?: (id: string) => string
+  /** The marks of the seasons' circuits, by the tournament's id, which stand where their logos would. */
+  marks?: ReadonlyMap<string, CircuitMarkId>
 }) {
   const ticked = selection?.ids.size ?? 0
   const lead = selection ? 2 : 1
@@ -82,6 +85,7 @@ export function TournamentList({
       key={entry.id}
       entry={entry}
       circuit={group?.circuit?.name}
+      mark={marks?.get(entry.id)}
       hideRegion={!!group?.region}
       counts={stats && (stats.get(entry.id) ?? { teams: 0, matches: 0, played: 0 })}
       parts={parts?.get(entry.id) ?? NO_PARTS}
@@ -222,6 +226,7 @@ function GroupFold({
 function TournamentRow({
   entry,
   circuit,
+  mark,
   hideRegion,
   counts,
   parts,
@@ -236,6 +241,8 @@ function TournamentRow({
   entry: Entry
   /** The circuit whose name already stands above the row; the row then names only its season. */
   circuit?: string
+  /** The mark of the season's circuit, which stands where its logo would. */
+  mark?: CircuitMarkId
   /** The region already stands beside the circuit's name. */
   hideRegion?: boolean
   counts?: TournamentStats
@@ -292,7 +299,7 @@ function TournamentRow({
             // Lines the season up with its circuit's name; the logo stands once, beside that name.
             <span className="hidden w-0.5 shrink-0 @2xl:block" aria-hidden="true" />
           ) : (
-            <RegistryLogo url={content.logoUrl} darkUrl={content.logoDarkUrl} name={content.name} />
+            <RegistryLogo url={content.logoUrl} darkUrl={content.logoDarkUrl} name={content.name} mark={mark} />
           )}
           <span className="relative z-1 min-w-0 flex-1 space-y-1">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

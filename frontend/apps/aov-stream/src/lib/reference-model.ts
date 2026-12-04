@@ -1,4 +1,4 @@
-import type { CommunityProfile } from "@aov/community-contracts"
+import type { CommunityProfile, ReferenceName } from "@aov/community-contracts"
 import { introductions } from "@aov/ui/lib/reference-words"
 import { namedRecordKinds, referenceKey } from "@aov/ui/lib/running-text-names"
 
@@ -34,3 +34,9 @@ export const plainReferences = (text: string) => text.replace(/<ref=[a-z]+:[\w.-
 
 /** The code of the community page an address opens (`/pages/<code>`, as a reference gives it); undefined otherwise. */
 export const pageCodeOfPath = (path: string | null | undefined) => path?.match(/^\/pages\/([^/?#]+)/)?.[1]
+
+/** The address of the circuit a competition is a season of, as the list of names gives it; undefined without one. */
+export function circuitPathOf(names: readonly ReferenceName[] | undefined, competitionId: string) {
+  const circuitId = names?.find((name) => name.kind === "COMPETITION" && name.id === competitionId)?.circuitId
+  return circuitId ? names?.find((name) => name.kind === "CIRCUIT" && name.id === circuitId)?.path : undefined
+}

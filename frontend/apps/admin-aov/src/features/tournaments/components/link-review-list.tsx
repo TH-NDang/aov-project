@@ -6,7 +6,9 @@ import { Avatar, AvatarFallback } from "@aov/ui/components/avatar"
 import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { ThemedAvatarImage } from "@/components/themed-logo-img"
+import { CircuitMarkTile } from "@/components/circuit-mark-tile"
 import { competitionKeys } from "@/features/competition/competition-api"
+import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
 import { tournamentApi, tournamentError, tournamentKeys, type RecordKind } from "../api/tournament-api"
 import { useLinkSuggestions } from "../api/use-link-suggestions"
 import { mentionPlace, mentionsByTournament } from "../model/link-review-model"
@@ -283,19 +285,26 @@ function CertainList({ jobs }: { jobs: LinkJob[] }) {
   )
 }
 
-/** The tournament's logo, read the way the pickers read it, so it is shared with them. */
+/** The tournament's logo, read the way the pickers read it, so it is shared with them, or its circuit's mark. */
 function TournamentLogo({ id }: { id: string }) {
   const tournament = useQuery({
     queryKey: tournamentKeys.pickerSelected("tournaments", id),
     queryFn: ({ signal }) => tournamentApi.read("tournaments", id, signal),
     staleTime: 60_000,
   })
+  const mark = useCircuitMarks().get(id)
   return (
     <Avatar className="size-8 shrink-0 rounded-lg border bg-background">
-      <ThemedAvatarImage url={tournament.data?.content.logoUrl} darkUrl={tournament.data?.content.logoDarkUrl} />
-      <AvatarFallback className="rounded-lg">
-        <Trophy className="size-4" />
-      </AvatarFallback>
+      {mark ? (
+        <CircuitMarkTile mark={mark} className="size-full" />
+      ) : (
+        <>
+          <ThemedAvatarImage url={tournament.data?.content.logoUrl} darkUrl={tournament.data?.content.logoDarkUrl} />
+          <AvatarFallback className="rounded-lg">
+            <Trophy className="size-4" />
+          </AvatarFallback>
+        </>
+      )}
     </Avatar>
   )
 }

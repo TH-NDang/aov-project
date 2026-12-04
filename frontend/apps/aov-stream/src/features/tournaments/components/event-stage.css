@@ -22,6 +22,13 @@
 :is(.tn-event-logo, .tn-coming-logo)[data-single] {
   padding: 10px;
 }
+/* A circuit's mark is drawn to its edges, so it keeps the room a logo's own margins give it. */
+svg.tn-event-logo {
+  padding: 18px;
+}
+svg.tn-coming-logo {
+  padding: 10px;
+}
 .tn-event-text {
   display: grid;
   min-width: 0;

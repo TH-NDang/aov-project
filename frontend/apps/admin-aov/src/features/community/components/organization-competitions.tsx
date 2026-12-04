@@ -6,7 +6,8 @@ import { competitionApi, competitionKeys } from "@/features/competition/competit
 import { Section } from "@/features/community/components/profile-form-primitives"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
-import { ThemedLogoImg } from "@/components/themed-logo-img"
+import { SeasonTile } from "@/components/circuit-mark-tile"
+import { useCircuitMarks } from "@/features/competition/use-circuit-marks"
 
 export function OrganizationCompetitions({
   organizationId,
@@ -28,6 +29,7 @@ export function OrganizationCompetitions({
     getNextPageParam: nextPageOf,
   })
   const competitions = query.data?.pages.flatMap((page) => page.items) ?? []
+  const marks = useCircuitMarks()
   return (
     <Section
       title={circuit ? "Các mùa giải" : "Giải đấu tổ chức"}
@@ -68,14 +70,11 @@ export function OrganizationCompetitions({
                 to={`/tournaments/${entry.id}?step=0`}
                 className="flex items-center gap-4 p-4 hover:bg-muted/50"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
-                  <ThemedLogoImg
-                    url={entry.tournament.logoUrl}
-                    darkUrl={entry.tournament.logoDarkUrl}
-                    className="size-full object-contain"
-                    fallback={<CalendarDays className="size-5 text-muted-foreground" />}
-                  />
-                </span>
+                <SeasonTile
+                  mark={marks.get(entry.id)}
+                  url={entry.tournament.logoUrl}
+                  darkUrl={entry.tournament.logoDarkUrl}
+                />
                 <div className="min-w-0 flex-1 space-y-1">
                   <h3 className="type-section-title break-words">{entry.tournament.name}</h3>
                   <p className="type-meta">

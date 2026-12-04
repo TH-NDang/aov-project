@@ -1,13 +1,18 @@
-import type { TournamentContent } from "@aov/community-contracts"
-import { ThemedLogo } from "../../../components/themed-logo"
+import type { CompetitionSnapshot } from "@aov/community-contracts"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
+import { CompetitionArt } from "../../../components/competition-art"
 import "./competition-mark.css"
 
-/** A competition's logo beside its name in a trail; one without a logo has none, and is its name alone. */
-export function competitionMark({ logoUrl, logoDarkUrl }: Pick<TournamentContent, "logoUrl" | "logoDarkUrl">) {
-  if (!logoUrl && !logoDarkUrl) return undefined
+/**
+ * A competition's mark beside its name in a trail: its circuit's mark, or its logo; one with neither has none, and is
+ * its name alone.
+ */
+export function competitionMark(content: Pick<CompetitionSnapshot, "tournament" | "circuit">) {
+  const { logoUrl, logoDarkUrl } = content.tournament
+  if (!logoUrl && !logoDarkUrl && !circuitMarkOf(content.circuit?.code)) return undefined
   return (
     <span className="tn-place-mark" aria-hidden="true">
-      <ThemedLogo src={logoUrl} darkSrc={logoDarkUrl} />
+      <CompetitionArt content={content} />
     </span>
   )
 }

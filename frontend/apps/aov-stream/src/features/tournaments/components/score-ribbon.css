@@ -74,7 +74,7 @@
   font-size: 12px;
   line-height: 18px;
 }
-.tn-score-event > img {
+.tn-score-event > :is(img, svg) {
   width: 18px;
   height: 18px;
   object-fit: contain;

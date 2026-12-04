@@ -51,7 +51,7 @@ a.tn-match:hover .tn-match-team > strong {
 .tn-match-foot[data-context] {
   align-items: flex-start;
 }
-.tn-match-foot > img {
+.tn-match-foot > :is(img, svg) {
   width: 18px;
   height: 18px;
   flex: none;

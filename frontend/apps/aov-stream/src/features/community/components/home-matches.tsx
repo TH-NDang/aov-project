@@ -28,7 +28,12 @@ export function HomeCompetitions() {
           return (
             <li key={view.id}>
               <Link to={`/competitions/${view.id}`}>
-                <CompetitionLogo name={tournament.name} url={tournament.logoUrl} darkUrl={tournament.logoDarkUrl} />
+                <CompetitionLogo
+                  name={tournament.name}
+                  url={tournament.logoUrl}
+                  darkUrl={tournament.logoDarkUrl}
+                  circuit={view.content.circuit}
+                />
                 <span>
                   <strong>{tournament.name}</strong>
                   <small>

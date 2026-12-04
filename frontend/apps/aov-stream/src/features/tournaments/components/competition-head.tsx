@@ -102,6 +102,7 @@ export function CompetitionHead({
               name={tournament.name}
               url={tournament.logoUrl}
               darkUrl={tournament.logoDarkUrl}
+              circuit={view.content.circuit}
               size="head"
             />
           </span>

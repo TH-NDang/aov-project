@@ -172,8 +172,12 @@ quanh (`currentColor`), nên đổi màu chỉ cần đặt `color`. GCS và TEP
 điểm ảnh của logo gốc. Giải mới thì vẽ thêm dấu theo cùng cách, đừng dùng ảnh logo ở chỗ cần đổi màu.
 Chỗ nào hiện một hệ thống giải đã có dấu thì hiện dấu thay logo: Stream dùng `StreamCircuitMark` (màu chữ, phần thứ hai
 màu nhấn `--hub-accent`), Admin dùng `CircuitMarkTile` và `PageAvatarContent` (màu chữ, phần thứ hai màu `--primary`).
+Mỗi mùa giải của hệ thống đó cũng hiện dấu ấy thay logo của mùa. Stream biết hệ thống giải qua `content.circuit.code`
+của giải: `CompetitionArt` cho hình đứng cạnh tên, `CompetitionLogo` nhận `circuit`, thẻ rê chuột tìm qua danh sách
+tên (`circuitPathOf`). Admin tìm qua `useCircuitMarks()` (bản tóm tắt mọi mùa giải cùng trang hệ thống giải, theo mã
+giải); `RegistryLogo` nhận `mark`, danh sách mùa dùng `SeasonTile`, trang giải dùng `content.circuit.code`.
 Giải chưa có dấu vẫn hiện logo. Trình sửa trang và ô tải ảnh vẫn hiện logo đã tải lên, vì đó là thứ đang sửa; ánh màu
-mờ sau đầu trang vẫn lấy từ logo.
+mờ sau đầu trang và nền mờ của thẻ tìm kiếm vẫn lấy từ logo.
 
 Vị trí, vai trò và độ khó của tướng dùng chung một bộ dấu trong `packages/ui/src/components/hero-marks.tsx` (`HeroMark`,
 `HeroLaneIcon`, `HeroRoleIcon`), khung 48×48, lấy màu chữ. Wiki, Admin và Stream đều vẽ bằng bộ này.

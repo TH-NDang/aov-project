@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  circuitPathOf,
   firstLine,
   mayNamePeople,
   pageCodeOfPath,
@@ -19,6 +20,22 @@ test("a page's address gives its code, which finds a circuit's mark", () => {
   assert.equal(pageCodeOfPath("/pages/rov-pro-league-2?tab=history"), "rov-pro-league-2")
   assert.equal(pageCodeOfPath("/competitions/abc"), undefined)
   assert.equal(pageCodeOfPath(undefined), undefined)
+})
+
+test("a competition's circuit is found through the list of names", () => {
+  const names = [
+    {
+      id: "c1",
+      kind: "CIRCUIT" as const,
+      name: "Arena of Valor Premier League",
+      path: "/pages/arena-of-valor-premier-league",
+    },
+    { id: "t1", kind: "COMPETITION" as const, name: "APL 2025", path: "/competitions/t1", circuitId: "c1" },
+    { id: "t2", kind: "COMPETITION" as const, name: "Cup", path: "/competitions/t2" },
+  ]
+  assert.equal(circuitPathOf(names, "t1"), "/pages/arena-of-valor-premier-league")
+  assert.equal(circuitPathOf(names, "t2"), undefined)
+  assert.equal(circuitPathOf(undefined, "t1"), undefined)
 })
 
 test("the names of people are only needed for a text that may hold one", () => {

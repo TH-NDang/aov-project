@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 import { AlertTriangle, CalendarDays, Swords, Users } from "lucide-react"
+import type { CircuitMarkId } from "@aov/ui/lib/circuit-marks"
 import type { DocumentView, TournamentContent, TournamentStats as ContractStats } from "@aov/community-contracts"
 import { StatusPill, TierBadge } from "@/features/esports/components/primitives"
 import { dateRange } from "@/features/esports/model/labels"
@@ -22,10 +23,13 @@ export function TournamentShelf({
   entries,
   stats,
   href = (id) => `/tournaments/${id}`,
+  marks,
 }: {
   entries: Entry[]
   stats?: Map<string, TournamentStats>
   href?: (id: string) => string
+  /** The marks of the seasons' circuits, by the tournament's id, which stand where their logos would. */
+  marks?: ReadonlyMap<string, CircuitMarkId>
 }) {
   if (!entries.length) return null
   return (
@@ -35,14 +39,30 @@ export function TournamentShelf({
       </h2>
       <ul className="grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-3">
         {entries.slice(0, SHELF).map((entry) => (
-          <ShelfCard key={entry.id} entry={entry} counts={stats?.get(entry.id)} href={href(entry.id)} />
+          <ShelfCard
+            key={entry.id}
+            entry={entry}
+            counts={stats?.get(entry.id)}
+            href={href(entry.id)}
+            mark={marks?.get(entry.id)}
+          />
         ))}
       </ul>
     </section>
   )
 }
 
-function ShelfCard({ entry, counts, href }: { entry: Entry; counts?: TournamentStats; href: string }) {
+function ShelfCard({
+  entry,
+  counts,
+  href,
+  mark,
+}: {
+  entry: Entry
+  counts?: TournamentStats
+  href: string
+  mark?: CircuitMarkId
+}) {
   const { content } = entry
   const timing = tournamentTiming(content)
   const conflict = statusConflict(content)
@@ -53,7 +73,7 @@ function ShelfCard({ entry, counts, href }: { entry: Entry; counts?: TournamentS
       className="group relative flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary/60 data-live:border-(--esp-live)/50"
     >
       <div className="flex min-w-0 items-start gap-3">
-        <RegistryLogo url={content.logoUrl} darkUrl={content.logoDarkUrl} name={content.name} />
+        <RegistryLogo url={content.logoUrl} darkUrl={content.logoDarkUrl} name={content.name} mark={mark} />
         <div className="min-w-0 flex-1 space-y-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <StatusPill status={content.status} />

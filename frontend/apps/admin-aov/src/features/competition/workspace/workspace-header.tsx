@@ -26,6 +26,8 @@ import { publicSite } from "@/features/community/api/page-api"
 import { StatusPill, TierBadge } from "@/features/esports/components/primitives"
 import { tournamentDates } from "@/features/tournaments/components/tournament-metadata"
 import { useThemedLogo } from "@/lib/themed-logo"
+import { CircuitMarkTile } from "@/components/circuit-mark-tile"
+import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import type { DraftChange } from "../model/plan-draft"
 import { STEP_LABELS, type WorkspaceStep } from "./model"
 import { Chip, type Workspace } from "./parts"
@@ -66,15 +68,23 @@ export function WorkspaceHeader({
 }) {
   const info = entry.content.tournament
   const logo = useThemedLogo(info.logoUrl, info.logoDarkUrl)
+  // A season of a circuit with a drawn mark shows that mark, as everywhere else its logo stood.
+  const mark = circuitMarkOf(entry.content.circuit?.code)
   const { access, dirty, busy } = ws
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="flex min-w-0 items-center gap-3">
         <Avatar className="size-14 rounded-lg border bg-background">
-          <AvatarImage src={logo.url} alt="" className="object-contain" data-logo-plate={logo.plate} />
-          <AvatarFallback className="rounded-lg">
-            <Trophy className="size-6" />
-          </AvatarFallback>
+          {mark ? (
+            <CircuitMarkTile mark={mark} className="size-full" />
+          ) : (
+            <>
+              <AvatarImage src={logo.url} alt="" className="object-contain" data-logo-plate={logo.plate} />
+              <AvatarFallback className="rounded-lg">
+                <Trophy className="size-6" />
+              </AvatarFallback>
+            </>
+          )}
         </Avatar>
         <div className="min-w-0">
           <h1 className="type-page-title">{info.name}</h1>

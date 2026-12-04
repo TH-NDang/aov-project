@@ -4,7 +4,7 @@ import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { ThemedLogo } from "../../../components/themed-logo"
+import { CompetitionArt } from "../../../components/competition-art"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import {
   dayHeading,
@@ -124,7 +124,7 @@ function UndecidedRow({ entry, count }: { entry: CompetitionMatch; count: number
   const { tournament } = entry.competition.content
   return (
     <Link className="tn-fixture-undecided" to={`/competitions/${entry.competition.id}?tab=matches`}>
-      <ThemedLogo src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} />
+      <CompetitionArt content={entry.competition.content} />
       <strong title={tournament.name}>{shortCompetitionName(entry.competition)}</strong>
       <span>{text(`${count} trận`, `${count} ${count === 1 ? "match" : "matches"}`)}</span>
       <StreamIcon name="chevronRight" size={16} />

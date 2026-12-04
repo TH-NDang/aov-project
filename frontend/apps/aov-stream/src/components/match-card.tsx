@@ -3,7 +3,7 @@ import { MatchTime } from "./match-time"
 import { RoundLabel } from "./round-label"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
-import { ThemedLogo } from "./themed-logo"
+import { CompetitionArt } from "./competition-art"
 import { bracketRoundOf, roundWeight } from "../lib/bracket-model"
 import { matchUnderway } from "../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../lib/match-model"
@@ -79,7 +79,7 @@ export function MatchCard({
       ))}
       {context ? (
         <span className="tn-match-foot" data-context="">
-          <ThemedLogo src={tournament.logoUrl} darkSrc={tournament.logoDarkUrl} />
+          <CompetitionArt content={competition.content} />
           <span>
             <span className="tn-match-competition" title={tournament.name}>
               {shortCompetitionName(competition)}

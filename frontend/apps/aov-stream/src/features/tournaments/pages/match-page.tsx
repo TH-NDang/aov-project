@@ -210,7 +210,7 @@ export function MatchPage() {
         to: `/competitions/${tournamentId}?tab=matches`,
         name: competitionName || text("Giải đấu", "Tournament"),
         short: competition && shortCompetitionName(competition),
-        mark: competition && competitionMark(competition.content.tournament),
+        mark: competition && competitionMark(competition.content),
       }
     : { to: "/competitions?tab=schedule", name: text("Lịch & kết quả", "Schedule & results") }
   const places = [tournaments, up]
