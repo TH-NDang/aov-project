@@ -120,6 +120,7 @@ export function PublicAccountOptions({
   product,
   locale,
   onLocaleChange,
+  // vi-only: each language is named in its own language.
   languages = [
     { code: "vi", name: "Tiếng Việt" },
     { code: "en", name: "English" },
@@ -245,6 +246,7 @@ export function PublicAccountSettings({
   product,
   locale,
   onLocaleChange,
+  // vi-only: each language is named in its own language.
   languages = [
     { code: "vi", name: "Tiếng Việt" },
     { code: "en", name: "English" },

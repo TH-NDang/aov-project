@@ -5,6 +5,7 @@
 // owners and are shown to identify the circuits.
 export const circuitMarkShapes = {
   aog: {
+    // vi-only: the circuit's own name, which tells the marks apart in code and is never shown.
     name: "Đấu Trường Danh Vọng",
     viewBox: "0 0 591 820",
     colors: { primary: "#b0976b" },

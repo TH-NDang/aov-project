@@ -35,4 +35,29 @@ public interface ReferenceTranslationRepository extends JpaRepository<ReferenceT
          WHERE entry.kind=:kind AND text.locale=:locale
         """)
     List<EntryName> names(String kind, String locale);
+
+    /** One translation of an entry, with the entry's reference key. */
+    interface EntryText {
+        UUID getEntryId();
+
+        String getReferenceKey();
+
+        int getDisplayOrder();
+
+        String getLocale();
+
+        String getName();
+
+        String getDescription();
+    }
+
+    /** Every translation of the entries of {@code kind}, in the glossary's order. */
+    @Query("""
+        SELECT entry.id AS entryId, entry.referenceKey AS referenceKey, entry.displayOrder AS displayOrder,
+               text.locale AS locale, text.name AS name, text.description AS description
+          FROM ReferenceTranslation text JOIN ReferenceEntry entry ON entry.id=text.entryId
+         WHERE entry.kind=:kind
+         ORDER BY entry.displayOrder, entry.referenceKey
+        """)
+    List<EntryText> texts(String kind);
 }
