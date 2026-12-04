@@ -49,6 +49,26 @@ export function sameAs(builds: Build[]): Map<string, number> {
   return result
 }
 
+/**
+ * The builds as the Wiki lists them once the capture is confirmed: a build several players chose alike is listed once,
+ * at its first place, with every place it was captured at.
+ */
+export function wikiBuilds(builds: Build[]): { build: Build; positions: number[] }[] {
+  const listed: { build: Build; positions: number[] }[] = []
+  const byContent = new Map<string, { build: Build; positions: number[] }>()
+  for (const build of [...builds].sort((a, b) => a.position - b.position)) {
+    const same = build.contentKey ? byContent.get(build.contentKey) : undefined
+    if (same) {
+      same.positions.push(build.position)
+      continue
+    }
+    const entry = { build, positions: [build.position] }
+    listed.push(entry)
+    if (build.contentKey) byContent.set(build.contentKey, entry)
+  }
+  return listed
+}
+
 /** The next hero (after the given one, wrapping around) that still has a build waiting for review. */
 export function nextHeroToReview(detail: CaptureDetail, heroId: string | null): BuildHero | null {
   const heroes = detail.heroes
