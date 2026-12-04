@@ -1,0 +1,56 @@
+# ADR-046 — Trang Bản dịch: biết phần nào chưa dịch
+
+**Trạng thái:** Chấp nhận  
+**Ngày:** 2026-12-04
+
+## Bối cảnh
+
+Chủ dự án hỏi (04/12/2026) cách quản lý các ngôn ngữ khác và biết rõ phần nào chưa dịch, vì bản dịch đang rời rạc và phần
+lớn nằm trong code. Lúc đó có hai loại chữ:
+
+- **Nội dung danh mục** (tướng, chiêu, trang phục, trang bị, bảng ngọc, phù hiệu, phụ trợ, thuật ngữ) lưu theo ngôn ngữ
+  trong cơ sở dữ liệu. Mỗi trình sửa cho xem ngôn ngữ của một mục, nhưng không chỗ nào cho thấy cả danh mục còn thiếu gì
+  ở một ngôn ngữ.
+- **Chữ giao diện** của Wiki và Stream viết ngay trong code, tiếng Việt và tiếng Anh đặt cạnh nhau: `text("…", "…")`,
+  bảng `[vi, en]`, `{ vi, en }`, `{ label, english }`. Giao diện chỉ có hai ngôn ngữ này. Luật lint cũ chỉ bắt chữ tiếng
+  Việt viết thẳng trong JSX; chữ trong chuỗi, hằng số, bảng thì không ai đếm.
+
+## Quyết định
+
+- **Giữ chữ giao diện cạnh nhau trong code**, không chuyển sang tệp dịch kiểu khóa (`t("hero.title")`). Người sửa thấy hai
+  ngôn ngữ cùng chỗ; không có khóa nào bị bỏ quên. Thêm ngôn ngữ giao diện thứ ba là việc riêng, khi có nhu cầu.
+- **Một bộ đọc dùng chung** `frontend/packages/ui/lint/ui-text.ts` (TypeScript compiler API) tìm mọi cụm tiếng Việt của một
+  tệp và tiếng Anh đặt cạnh nó, hoặc không có. Nó hiểu các kiểu cặp ở trên, phần giữ chỗ (`{count}`), tiếng Anh chọn theo
+  số (`count === 1 ? … : …`), tiếng Anh trích một tên tiếng Việt trong `text()` hay `{ vi, en }`. Nó bỏ qua chữ dùng để so
+  hay dò (`===`, `includes`, `RegExp`, khóa của bảng, kiểu). Code có chữ tiếng Việt không phải giao diện (tên bài hát,
+  từ để dò trong chữ game) ghi `// vi-only: <lý do>` ngay trên.
+- **Lint chặn chữ mới thiếu tiếng Anh** ở Wiki, Stream và `packages/ui` (`pnpm lint`): mỗi tệp không được có nhiều cụm thiếu
+  hơn số ghi trong `lint/known-untranslated.ts` của gói đó. Danh sách chỉ giảm: số nào cao hơn thực tế cũng làm lint hỏng
+  để phải hạ xuống. Admin viết tiếng Việt nên không tính.
+- **Nội dung đếm ở backend**: `GET /admin/translation-coverage` (`catalog:read`, chi tiết ở `03-API-DU-AN.md`) trả mỗi mục
+  đã xuất bản với từng trường chữ và các ngôn ngữ đã viết. Mỗi module danh mục cài `TranslationCoverageSource` trong
+  `platform`, module `query` gộp lại, như `PublicSlugSource`. Chữ ở một ngôn ngữ khác mà giống hệt tiếng Việt và có dấu
+  tiếng Việt là **chép**, vẫn tính là thiếu.
+- **Trang Admin "Bản dịch"** (`/translations`, nhóm Quản lý game):
+  - *Nội dung*: mỗi ngôn ngữ một thẻ với phần trăm trường đã viết; các phần của danh mục; danh sách mục còn thiếu với
+    trường thiếu (đánh dấu trường đang chép) và nút **Dịch** mở đúng trình sửa ở đúng ngôn ngữ (tướng: chế độ dịch của
+    revision đã đọc; kho đồ: `?item=…&language=…`; thuật ngữ: `?entry=term:…&locale=…`).
+  - *Giao diện*: phần trăm chữ có tiếng Anh theo Wiki, Stream, Dùng chung; danh sách chữ với tiếng Anh của nó và dòng
+    code trên GitHub. Danh sách đọc bằng cùng bộ đọc lúc dựng Admin (module ảo `virtual:ui-text-catalog` của Vite), nên
+    nó đúng với bản code của Admin đang chạy.
+
+## Không chọn
+
+- Tệp dịch kiểu khóa cho giao diện: phải đổi hàng nghìn chỗ, chữ xa chỗ dùng, mà chỉ có hai ngôn ngữ.
+- Đếm trong trình duyệt bằng các API công khai: phải tải mọi mục ở mọi ngôn ngữ, và không thấy bản chép.
+- Sửa ngay trong trang Bản dịch hay nháp bằng Claude: các trình sửa đã có lịch sử, xuất bản và kiểm tra riêng; trang này
+  dẫn tới chúng. Có thể thêm sau.
+
+## Hệ quả
+
+- Nội dung chỉ tính khi đã xuất bản; bản nháp dịch chưa làm thanh tiến độ tăng. Chế độ chơi chưa có bản dịch nên chưa có
+  mặt.
+- Bảng tách rời tiếng Anh sang chỗ khác (ví dụ một bảng tiếng Anh theo mã) bị đọc là thiếu; chuyển chúng về dạng cạnh nhau
+  khi động tới, như `hero-classifications.ts` (04/12/2026).
+- Bộ đọc là phỏng đoán theo cú pháp: một cặp lạ có thể bị đếm sai. Sửa bộ đọc kèm test (`packages/ui/tests/ui-text.test.mjs`)
+  thay vì nới danh sách.

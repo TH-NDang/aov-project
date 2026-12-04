@@ -4220,3 +4220,49 @@ REFERENCE_SLUG_INVALID        400  context.violation
 REFERENCE_SLUG_TAKEN          409  context.locale, context.slug, context.takenBy
 REFERENCE_TERM_NOT_FOUND      404
 ```
+
+## Mức dịch nội dung (04/12/2026, ADR-046)
+
+Cho trang Admin "Bản dịch": mỗi mục người đọc mở được có những trường chữ nào, mỗi trường đã viết ở ngôn ngữ nào. Nội
+dung viết tiếng Việt trước, nên một trường cần bản dịch ở ngôn ngữ X khi nó đã có chữ tiếng Việt mà X chưa có.
+
+GET `/admin/translation-coverage`
+- Cần `catalog:read`. Không nhận query; tham số nào cũng trả 400 `INVALID_QUERY_PARAMETER`.
+- Trả `{locales, entries}`:
+  - `locales`: mọi ngôn ngữ có chữ ở ít nhất một mục, `vi-VN` trước, `en-US` sau, còn lại theo thứ tự chữ.
+  - `entries`: theo `area` rồi theo thứ tự của từng danh mục. Mỗi mục `{area, ownerId, ownerCode, partKey, name,
+    revisionId, fields}`.
+- `area` và mục được đếm:
+  - `HERO_PROFILE`, `HERO_SKILL`, `HERO_SKIN`: hồ sơ, từng chiêu, từng trang phục trong revision `PUBLISHED` mới nhất
+    của mỗi tướng, ruleset nào cũng được (mới nhất theo `published_at` rồi `publication_sequence`). Dạng của tướng là
+    tướng riêng nên có mục riêng. `partKey` là `skill_key` hoặc `skin_key`.
+  - `ITEM`, `ARCANA`, `ENCHANTMENT`, `SPELL`: revision `PUBLISHED` mới nhất của mỗi mục kho, cùng cách chọn. Phụ trợ có
+    chữ riêng cho từng mục tiêu: `partKey` là `target_key`, `null` với chữ chính.
+  - `TERM`: thuật ngữ `kind = term` của cấu hình tham chiếu, theo `display_order`. Cấu hình không có revision nên
+    `revisionId` là `null`; `ownerCode` là `reference_key`.
+  - Bản nháp không được đếm: bản dịch được tính khi đã xuất bản. Chế độ chơi chưa có bản dịch nên chưa có mặt.
+- `name` là tên tiếng Việt, không có thì tên tiếng Anh, không có nữa thì mã. `revisionId` là revision đã đọc, để Admin mở
+  đúng trình sửa.
+- `fields`: `[{key, written, copied}]`, theo thứ tự trình sửa hiển thị. Trường không ngôn ngữ nào có chữ bị bỏ qua.
+  - Hồ sơ tướng: `name`, `title`, `summary`, `lore`, `strengths`, `weaknesses`, `counterTips`. Chiêu: `name`,
+    `description`, `summary`, `variantCondition`. Trang phục: `name`, `description`, `acquisitionNote`. Mục kho: `name`,
+    `summary`, `description`, `effects` (tên và mô tả các hiệu ứng, mỗi hiệu ứng một dòng). Thuật ngữ: `name`,
+    `description`.
+  - `written`: các ngôn ngữ có chữ của riêng nó, gồm cả `vi-VN`. Chữ trắng tính là không có.
+  - `copied`: các ngôn ngữ có chữ giống hệt tiếng Việt (sau khi bỏ khoảng trắng đầu cuối) mà chữ đó có dấu tiếng Việt.
+    Người đọc ngôn ngữ đó cũng không đọc được, nên Admin coi là còn thiếu. Tên viết giống nhau ở mọi ngôn ngữ, như
+    `Airi`, vẫn là `written`.
+
+```json
+{
+  "locales": ["vi-VN", "en-US", "th-TH", "zh-TW"],
+  "entries": [
+    {"area": "HERO_PROFILE", "ownerId": "…", "ownerCode": "airi", "partKey": null, "name": "Airi",
+     "revisionId": "…", "fields": [
+       {"key": "name", "written": ["vi-VN", "en-US"], "copied": []},
+       {"key": "title", "written": ["vi-VN"], "copied": ["en-US"]}]},
+    {"area": "SPELL", "ownerId": "…", "ownerCode": "cap-cuu", "partKey": null, "name": "Cấp cứu",
+     "revisionId": "…", "fields": [{"key": "name", "written": ["vi-VN", "en-US", "zh-TW"], "copied": []}]}
+  ]
+}
+```
