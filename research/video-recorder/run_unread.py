@@ -122,15 +122,36 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     for t, f in frames_of(np.arange(span[0], span[1], FINE)):
         seen.append((t, draft.finds(matcher, f), draft.cam_crops(f)))
         recent = (recent + [(t, f.copy())])[-8:]
+    # A draft over the player cameras shows no pick the reader knows, so the coarse look finds it by its bans only, late:
+    # while the first frame already shows bans in the camera ban row, the draft began earlier.
+    for _ in range(3):
+        if not seen or seen[0][0] - lo < FINE or draft.in_cam_ban_row(seen[0][1]) == 0:
+            break
+        first = seen[0][0]
+        earlier = [(t, draft.finds(matcher, f), draft.cam_crops(f))
+                   for t, f in frames_of(np.arange(max(lo, first - LEAD), first - FINE / 2, FINE)) if t < first]
+        if not earlier:
+            break
+        seen = earlier + seen
+        notes.append(f"bans already shown at {round(first)}, looked back to {round(seen[0][0])}")
     d = draft.read([(t, s) for t, s, _ in seen], 1920)
-    if draft.agreeing(d.turns, content) < len(draft.TURNS):
-        # The draft over the player cameras shows picks as hero art only.
-        extra, cam_notes = draft.cam_picks(seen, content)
-        if extra:
-            cam = draft.read(draft.with_cam_picks(seen, extra), 1920)
-            if draft.agreeing(cam.turns, content) > draft.agreeing(d.turns, content):
-                d = cam
-                d.notes.insert(0, "picks read from the card art of the draft over the player cameras")
+    layout = None
+
+    def worth(r):
+        return draft.agreeing(r.turns, content), sum(1 for c in r.cards if c.get("hero"))
+
+    if worth(d) < (len(draft.TURNS), 10):
+        # The draft over the player cameras shows picks as hero art only. The reader may still find some of that art,
+        # even every pick, but not the cards at the lock, where the layout gives the lanes and the names.
+        for k, lay in enumerate(draft.CAM_LAYOUTS):
+            mine = [(t, s, crops[k]) for t, s, crops in seen]
+            extra, cam_notes = draft.cam_picks(mine, content, lay)
+            if not extra:
+                continue
+            cam = draft.read(draft.with_cam_picks(mine, extra, lay), 1920)
+            if worth(cam) > worth(d):
+                d, layout = cam, lay
+                d.notes.insert(0, f"picks read from the card art of the draft over the player cameras ({lay.name})")
                 d.notes += cam_notes
     d.notes = notes + d.notes
     fetched = time.perf_counter() - t0
@@ -140,7 +161,10 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
         lock = min(recent, key=lambda tf: abs(tf[0] - d.lockedSecond))
         if abs(lock[0] - d.lockedSecond) > FINE:
             lock = source.keyframes([d.lockedSecond], 1920, 1080)[0]
-        cards = draft.card_names(lock[1], cards, dk.text, people)
+        if layout is not None and layout.name_column:
+            cards = draft.cam_names(lock[1], cards, layout, dk.text, people)
+        else:
+            cards = draft.card_names(lock[1], cards, dk.text, people)
     notes = list(d.notes) + draft.agree(d.turns, content)
     return {"startSecond": d.startSecond, "lockedSecond": d.lockedSecond, "turns": d.turns, "cards": cards,
             "notes": notes, "frames": len(seen), "fetchSeconds": round(fetched, 1)}

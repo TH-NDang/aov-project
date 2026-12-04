@@ -305,30 +305,50 @@ def drop_out_of_order(turns: list[dict], slack: float = 4) -> int:
     return len(timed) - len(keep)
 
 
-# Some W26 games draw the draft over the player cameras: the bans in a row of grey icons, under it ten tall cards of
-# hero art with no icon the reader knows. Card left edges at 1920 wide, the outer card of each team first; the part of a
-# card compared (right of the lane mark, above the pick rate the broadcast lays over a new card for a moment); the ban
-# row.
-CAM_LEFT = {"BLUE": [40, 220, 400, 580, 760], "RED": [1710, 1530, 1350, 1170, 990]}
-CAM_TOP, CAM_WIDTH, CAM_HEIGHT = 800, 170, 250
-CAM_ART = (55, 12, 110, 110)
-CAM_BAN_Y = (700, 770)
+# Some broadcasts draw the draft over the player cameras: the bans in a row of grey icons, under it ten tall cards that
+# show each player's photo until the pick, then hero art with no icon the reader knows. Each layout gives the card left
+# edges at 1920 wide, the outer card of each team first; the top and size of the cards; the part of a card compared
+# (clear of the lane mark and the name, above the pick rate the broadcast lays over a new card for a moment); the band of
+# the ban row's centres; where a card carries its player's name written downwards, if it does.
+@dataclass(frozen=True)
+class CamLayout:
+    name: str
+    left: dict
+    top: int
+    width: int
+    height: int
+    art: tuple
+    ban_y: tuple
+    name_column: tuple | None = None
+
+
+CAM_LAYOUTS = (
+    # W26: cards apart over the camera picture, the lane mark above each card.
+    CamLayout("W26", {"BLUE": [40, 220, 400, 580, 760], "RED": [1710, 1530, 1350, 1170, 990]}, 800, 170, 250,
+              (55, 12, 110, 110), (700, 770)),
+    # S26 (Vietnam, spring 2026): a strip of cards side by side along the bottom, the player's name down the left of each.
+    CamLayout("S26", {"BLUE": [0, 166, 332, 498, 664], "RED": [1754, 1588, 1422, 1256, 1090]}, 830, 166, 250,
+              (45, 30, 110, 110), (745, 820), name_column=(0, 0, 36, 250)),
+)
 LANES = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 CAM_SCORE = 0.75
 CAM_MARGIN = 0.1
 
 
-def cam_crops(frame) -> list:
-    """The art of the ten cards of the draft over the player cameras, blue outer card first, at half size."""
+def cam_crops(frame) -> list[list]:
+    """The art of the ten cards of each layout of CAM_LAYOUTS, blue outer card first, at half size."""
     import cv2
     k = frame.shape[1] / 1920
-    ax, ay, aw, ah = CAM_ART
     out = []
-    for side in ("BLUE", "RED"):
-        for left in CAM_LEFT[side]:
-            x0, y0 = int((left + ax) * k), int((CAM_TOP + ay) * k)
-            crop = frame[y0:y0 + int(ah * k), x0:x0 + int(aw * k)]
-            out.append(cv2.resize(crop, (aw // 2, ah // 2), interpolation=cv2.INTER_AREA))
+    for layout in CAM_LAYOUTS:
+        ax, ay, aw, ah = layout.art
+        crops = []
+        for side in ("BLUE", "RED"):
+            for left in layout.left[side]:
+                x0, y0 = int((left + ax) * k), int((layout.top + ay) * k)
+                crop = frame[y0:y0 + int(ah * k), x0:x0 + int(aw * k)]
+                crops.append(cv2.resize(crop, (aw // 2, ah // 2), interpolation=cv2.INTER_AREA))
+        out.append(crops)
     return out
 
 
@@ -339,8 +359,10 @@ def _likeness(crop, template) -> float:
     return float(cv2.matchTemplate(crop, template[e:-e, e:-e], cv2.TM_CCOEFF_NORMED).max())
 
 
-def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict) -> tuple[dict[float, list[Seen]], list[str]]:
-    """Picks of the draft drawn over the player cameras. frames: (second, the reader's finds, cam_crops) in time order.
+def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict,
+              layout: CamLayout = CAM_LAYOUTS[0]) -> tuple[dict[float, list[Seen]], list[str]]:
+    """Picks of the draft drawn over the player cameras. frames: (second, the reader's finds, the crops of this layout
+    from cam_crops) in time order.
 
     After the lock the broadcast puts each team's cards in lane order from its outer edge (top, jungle, mid, dragon,
     support), so the cards of the last frames showing the draft are the heroes of the game's record, by lane. Every
@@ -355,7 +377,7 @@ def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict) -> tu
         lanes[side] = [by[lane] for lane in LANES]
     # Frames of the draft: grey heroes in the ban row.
     shown = [i for i, (_, seen, _) in enumerate(frames)
-             if sum(1 for s in seen if s.grey and CAM_BAN_Y[0] <= s.box[1] + s.box[3] / 2 <= CAM_BAN_Y[1]) >= 3]
+             if sum(1 for s in seen if s.grey and layout.ban_y[0] <= s.box[1] + s.box[3] / 2 <= layout.ban_y[1]) >= 3]
     if len(shown) < 4:
         return {}, ["cam draft: ban row not found"]
     templates = frames[shown[-1]][2]
@@ -386,9 +408,8 @@ def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict) -> tu
                 (best, j), (second, _) = scores[0], scores[1]
                 if best < CAM_SCORE or best - second < CAM_MARGIN:
                     continue
-                left = CAM_LEFT[side][place]
-                seen_here.append((t, Seen(lanes[side][j], (left, CAM_TOP, CAM_WIDTH, CAM_HEIGHT), False,
-                                          round(best, 3))))
+                box = (layout.left[side][place], layout.top, layout.width, layout.height)
+                seen_here.append((t, Seen(lanes[side][j], box, False, round(best, 3))))
                 moved += place != j
         # The lanes hold only once the cards were put in lane order; cards never seen elsewhere may be the pick order
         # of a broadcast that left the draft before reordering, unless they stayed long enough.
@@ -401,11 +422,59 @@ def cam_picks(frames: list[tuple[float, list[Seen], list]], content: dict) -> tu
     return dict(found), notes
 
 
-def with_cam_picks(frames: list[tuple[float, list[Seen], list]], found: dict[float, list[Seen]]) -> list:
+def with_cam_picks(frames: list[tuple[float, list[Seen], list]], found: dict[float, list[Seen]],
+                   layout: CamLayout = CAM_LAYOUTS[0]) -> list:
     """The frames for read() with the heroes of the cards in place of the reader's finds below the ban row: the cards
     show no icon, so what the reader finds there is not a pick."""
-    return [(t, [s for s in seen if s.box[1] + s.box[3] / 2 <= CAM_BAN_Y[1]] + found.get(t, []))
+    return [(t, [s for s in seen if s.box[1] + s.box[3] / 2 <= layout.ban_y[1]] + found.get(t, []))
             for t, seen, _ in frames]
+
+
+def cam_names(frame, cards: list[dict], layout: CamLayout, text_reader, people: list[dict]) -> list[dict]:
+    """The player names of a layout whose cards carry them, written downwards along the card's left edge: each card at
+    the lock gets the name on the layout card it stands on. Returns the cards with text, playerId, score."""
+    import cv2
+    if not cards or not layout.name_column:
+        return cards
+    k = frame.shape[1] / 1920
+    nx, ny, nw, nh = layout.name_column
+    out = [dict(c) for c in cards]
+    for side in ("BLUE", "RED"):
+        for left in layout.left[side]:
+            middle = left + layout.width / 2
+            near = min(out, key=lambda c: abs(c["x"] - middle))
+            if abs(near["x"] - middle) > layout.width / 2:
+                continue
+            x0, y0 = int((left + nx) * k), int((layout.top + ny) * k)
+            column = cv2.rotate(frame[y0:y0 + int(nh * k), x0:x0 + int(nw * k)], cv2.ROTATE_90_COUNTERCLOCKWISE)
+            # A line this thin is read only with a margin around it; the reading differs with the size and with
+            # light on dark or dark on light, so each is read and the surest name kept. Stray marks come as lines of
+            # their own, and the narrow capital U of these cards is often read as L.
+            best = (None, 0.0, "")
+            for size in (2.0, 1.5):
+                big = cv2.resize(column, None, fx=size / k, fy=size / k, interpolation=cv2.INTER_CUBIC)
+                for dark in (False, True):
+                    picture = 255 - big if dark else big
+                    picture = cv2.copyMakeBorder(picture, 30, 30, 30, 30, cv2.BORDER_CONSTANT,
+                                                 value=(255, 255, 255) if dark else (0, 0, 0))
+                    lines = [line.text.strip() for line in text_reader.lines(picture) if line.text.strip()]
+                    for text in dict.fromkeys([" ".join(lines), *lines]):
+                        for guess in dict.fromkeys([text, text.replace("L", "U")]):
+                            p, score = match_name(guess, people)
+                            if p and score > best[1] or not best[2]:
+                                best = (p, score if p else 0.0, text)
+            p, score, text = best
+            if p:
+                near.update(text=text, playerId=p["id"], score=round(score, 2))
+            elif text:
+                near["text"] = text
+    return out
+
+
+def in_cam_ban_row(seen: list[Seen]) -> int:
+    """How many grey heroes stand in the ban row of some layout of CAM_LAYOUTS (the most of any layout)."""
+    return max(sum(1 for s in seen if s.grey and lay.ban_y[0] <= s.box[1] + s.box[3] / 2 <= lay.ban_y[1])
+               for lay in CAM_LAYOUTS)
 
 
 def pool_of(content: dict, kind: str, side: str) -> list[str]:
