@@ -854,6 +854,14 @@ viên; máy chủ chỉ gợi ý.
 - Stream: lịch thi đấu (theo vòng và theo ngày), "Hôm nay" ở tổng quan và đầu trang trận vẽ đội có màu trên khung có mũi
   chỉ về đội đối diện (`TeamPlate` của `@aov/ui`, qua `TeamMark` của Stream). Khung hợp cả giao diện sáng và tối; đội chưa
   có màu hiện logo như cũ. Màu chỉ đến Stream khi giải được công bố lại.
+- `plateLogoUrl` (không bắt buộc) là logo vẽ lại cho khung: một màu trắng trên nền trong, chữ và chi tiết sáng để trống.
+  Kiểm tra như `logoUrl` (HTTP(S), ảnh trong kho còn dùng được). Khung dùng nó trước và luôn tô bằng màu mực.
+  `POST /admin/team-colors/pixels` trả điểm ảnh của một logo trên máy chủ ảnh của site cho Admin vẽ lại; ảnh không đọc
+  được (WebP, không tìm thấy) trả 400.
+- Admin: dưới ô "Màu đội" có "Logo vẽ lại cho khung": "Vẽ lại từ logo" đọc bản logo mà khung đang dùng (bản nền tối khi
+  mực trắng), hiện logo gốc và bản vẽ lại trên màu đội, cho chỉnh "Độ mượt nét", "Để trống phần trắng" và đổi bản logo;
+  "Tải lên và dùng" tải ảnh PNG 1024 điểm ảnh qua kho ảnh (cần `media:write` và chủ sở hữu ảnh) rồi điền `plateLogoUrl`.
+  "Bỏ" xóa trường; lưu hồ sơ như mọi thay đổi khác.
 
 ## Người không có ảnh (24/11/2026)
 
@@ -1721,6 +1729,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /admin/tournaments/facets?q=&alsoRegions=&status=&tier=&region=&year=&level= | {total,statuses,tiers,regions,years}: số giải mỗi giá trị lọc còn lại theo từ khóa và các bộ lọc khác; `level=MAIN` đếm theo giải chính |
 | GET /admin/tournaments/{id}/game-patches | Mùa và patch của từng ván: tự ghi (`GAME`), theo dòng phiên bản của giai đoạn (`STAGE`) hoặc không có (`NONE`) |
 | GET /admin/tournaments/parts?parentId= | Các phần chưa xóa của một giải chính, hoặc mọi phần khi bỏ `parentId`: [{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn}] |
+| POST /admin/team-colors/pixels | Cần tournament:write. {url} (logo PNG hay JPEG trên máy chủ ảnh của site): {width,height,data}; `data` là điểm ảnh RGBA theo hàng, Base64, mỗi cạnh tối đa 512; ảnh không đọc được trả 400 (xem "Màu đội và khung logo") |
 | POST /admin/team-colors | Cần tournament:write. {logoUrl?,logoDarkUrl?} (ít nhất một, địa chỉ trên máy chủ ảnh của site): {swatches:[{color,share}],suggestion?:{color,logo}}; `logo` SOLID, CUTOUT hoặc ORIGINAL; `suggestion` trống khi không đọc được ảnh (xem "Màu đội và khung logo") |
 | GET /admin/teams?q=&sort=&tournamentId=&state=&page=&size= | sort RECENT (mặc định), NAME, UPDATED. Dòng có thêm `lastActiveOn`, `context` TOURNAMENT khi thuộc giải; hai trường này không có khi không áp dụng |
 | GET /admin/players?q=&sort=&teamId=&tournamentId=&state=&page=&size= | Như trên; `context` là TEAM_IN_TOURNAMENT, TEAM hoặc TOURNAMENT |

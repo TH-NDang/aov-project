@@ -39,8 +39,20 @@ vẽ chúng một màu hay khoét một màu mà không cần ảnh mới.
   có màu hiện logo như cũ, nên giải cũ không đổi gì cho tới khi có người đặt màu.
 - **Admin:** bảng sửa đội có ô "Màu đội": hai khung đối nhau như Stream vẽ, nút "Gợi ý" đặt cả màu và cách vẽ, các màu
   đọc được, ô chọn màu, ô mã màu, ba cách vẽ và "Bỏ màu".
+- **Logo vẽ lại cho khung** (bổ sung cùng ngày, theo yêu cầu của chủ dự án): tô một màu làm mất chi tiết sáng nằm trong
+  phần màu, như chữ F, P, T trong ba khối của FPT. Hồ sơ đội có thêm `plateLogoUrl`, không bắt buộc: logo đã vẽ lại một
+  màu (trắng trên nền trong), chữ và chi tiết sáng để trống. Khung dùng ảnh này trước, luôn tô bằng màu mực, bất kể
+  `brandLogo`; ảnh lỗi thì quay về cách vẽ cũ. Admin vẽ lại trong trình duyệt: `POST /admin/team-colors/pixels` {url}
+  trả điểm ảnh của logo (RGBA, Base64, thu nhỏ theo diện tích còn tối đa 512 mỗi cạnh; cùng giới hạn máy chủ ảnh như trên),
+  Admin tính phần mực (độ trong × độ không sáng), phóng to mượt (bicubic), tìm đường biên ở mức một nửa, làm mượt đường
+  giữa các góc nhọn rồi xuất đường cong. Biên tập viên chỉnh độ mượt, chọn có để trống phần trắng không (mặc định có với
+  bản nền sáng, không với bản nền tối, vì bản nền tối viết chữ bằng màu trắng), xem trên khung, rồi bấm tải lên: ảnh PNG
+  1024 điểm ảnh đi qua kho ảnh như mọi logo, chủ sở hữu ảnh do người tải lên ghi. Không AI.
 
 ## Không chọn
+
+- Vẽ lại trên máy chủ hay lưu đường SVG trong hồ sơ: kết quả cần người xem và chỉnh trước khi dùng, và ảnh trong kho
+  được đếm, thu hồi và phục vụ như mọi logo.
 
 - Đọc màu trong trình duyệt: cần CORS trên R2 hoặc proxy ảnh qua site, cho mọi người xem chứ không chỉ biên tập viên.
 - Tính màu lúc dựng trang Stream hay lưu sẵn cho mọi đội: màu tự động sai ở vài logo (BOOM Esports, logo đen trắng) và
