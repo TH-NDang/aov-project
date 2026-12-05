@@ -83,7 +83,7 @@ export function ClubPicks({ data, record }: { data: StatsData; record: TeamRecor
   return (
     <Section
       title={text("Hay chọn", "Usual picks")}
-      note={text("số trận có chọn, ván thắng–thua", "matches picked in, games won–lost")}
+      note={text("thắng–thua tính theo ván", "won–lost counted in games")}
     >
       <div className="tn-club-picks" style={{ "--lanes": lanes.length } as CSSProperties} ref={row}>
         {lanes.map(({ lane, heroes }) => (

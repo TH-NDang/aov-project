@@ -9,6 +9,79 @@
   align-items: start;
   gap: 28px 56px;
 }
+/*
+ * The usual build across the top: its items in the order they are bought, each numbered at the corner of its picture,
+ * the name under it.
+ */
+.tn-hbuild-usual {
+  grid-column: 1 / -1;
+}
+.tn-hbuild-usual > h3 {
+  margin: 0 0 12px;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-hbuild-usual > h3 > span {
+  margin-left: 10px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.tn-hbuild-usual > ol {
+  display: grid;
+  max-width: 760px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  counter-reset: usual;
+  list-style: none;
+}
+.tn-hbuild-usual li {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  color: var(--hub-text-soft);
+  counter-increment: usual;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.tn-hbuild-usual .tn-hbuild-art {
+  width: 52px;
+  height: 52px;
+  grid-area: auto;
+}
+.tn-hbuild-usual li::before {
+  content: counter(usual);
+  position: absolute;
+  z-index: 1;
+  top: -6px;
+  left: calc(50% - 34px);
+  display: grid;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--hub-bg);
+  border-radius: 50%;
+  background: var(--hub-accent);
+  color: var(--aov-stream-dusk);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  place-items: center;
+}
+.tn-hbuild-usual li > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .tn-hbuild-rest {
   display: grid;
   min-width: 0;
@@ -116,6 +189,11 @@
 @media (max-width: 899.98px) {
   .tn-hbuild-part {
     min-height: 52px;
+  }
+  /* Three to a line on a phone, so the names keep their room. */
+  .tn-hbuild-usual > ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 12px;
   }
 }
 @media (forced-colors: active) {

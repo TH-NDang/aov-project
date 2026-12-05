@@ -71,7 +71,7 @@ export function ClubScript({ data, record }: { data: StatsData; record: TeamReco
       title={text("Cấm chọn theo lượt", "The draft, part by part")}
       note={
         script.games < games.length
-          ? text(`${known} trong ${all} có ghi thứ tự`, `the order of ${known} of ${all} is recorded`)
+          ? text(`có thứ tự ở ${known}/${all}`, `order known in ${known} of ${all}`)
           : undefined
       }
     >

@@ -206,7 +206,7 @@ export function HeroTeams({ data, record }: Props) {
       {playing.length > 0 && (
         <Section
           title={text("Đội nào chơi", "Who plays it")}
-          note={text("mỗi vạch một ván, vạch cao là thắng", "one mark a game, tall ones won")}
+          note={text("mỗi vạch là một ván, vạch cao là ván thắng", "a mark per game, tall marks were won")}
         >
           <PlayList data={data} hero={record.hero} teams={playing} />
         </Section>

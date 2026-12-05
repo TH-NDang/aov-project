@@ -138,13 +138,17 @@ export function HeroTurns({
   return (
     <Section
       id="hero-turns"
-      title={text("Lúc nào trong lượt cấm chọn", "When in the draft")}
-      note={text(`${known} trong ${all} ván có ghi thứ tự`, `${known} of ${all} games record the order`)}
+      title={text("Thứ tự cấm chọn", "Draft order")}
+      note={
+        ordered < games.length
+          ? text(`có thứ tự ở ${known}/${all} ván`, `order known in ${known} of ${all} games`)
+          : undefined
+      }
     >
       <div className="tn-turns">
         <ul className="tn-turns-legend">
-          <li data-side="BLUE">{text("bên xanh, trên vạch", "blue side, above the line")}</li>
-          <li data-side="RED">{text("bên đỏ, dưới vạch", "red side, below the line")}</li>
+          <li data-side="BLUE">{text("bên xanh ở trên", "blue side above")}</li>
+          <li data-side="RED">{text("bên đỏ ở dưới", "red side below")}</li>
           <li data-kind="BAN">{text("cấm", "bans")}</li>
         </ul>
         <div
