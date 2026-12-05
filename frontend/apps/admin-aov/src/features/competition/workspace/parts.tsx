@@ -33,12 +33,10 @@ export type WorkspaceFocus = {
   open?: string
   /** How a bracket stage is shown when not as usual: "list", or the drawn "bracket" or "swiss" sheet. */
   view?: string
-  /** The leg of a league played more than once whose matches are listed, from 1. */
-  leg?: string
   /** The round of a league an open editor keeps to, by its box key. */
   round?: string
 }
-export const FOCUS_KEYS = ["team", "stage", "match", "key", "show", "open", "view", "leg", "round"] as const
+export const FOCUS_KEYS = ["team", "stage", "match", "key", "show", "open", "view", "round"] as const
 
 export type WorkspaceAction = "save" | "publish" | "withdraw" | "materialize"
 

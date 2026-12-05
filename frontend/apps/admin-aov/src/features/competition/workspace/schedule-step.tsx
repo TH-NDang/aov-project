@@ -5,12 +5,11 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmDiscard } from "@/components/confirm-dialog"
 import { seriesLabel } from "@/features/esports/model/series-label"
-import { legSummaries, pickedLeg } from "../model/round-boxes"
 import { filterCounts, matchFilterOf, matchPasses, type MatchFacts, type MatchFilter } from "../model/schedule-model"
 import { playedOnRecords } from "../model/swiss-sheet"
 import { ScheduleEditor, type Editing, type StageEditing } from "../schedule/schedule-editor"
 import { LinkBracket, ScheduleSetup } from "../schedule/schedule-setup"
-import { LegFilter, NeedFilter, TeamFilter } from "../schedule/schedule-toolbar"
+import { NeedFilter, TeamFilter } from "../schedule/schedule-toolbar"
 import { BracketMatches, LeagueMatches } from "../schedule/stage-matches"
 import { CheckMark } from "./content-check"
 import { MatchPeople } from "./match-people"
@@ -79,18 +78,12 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
       description: "Các tỷ số và link vừa nhập chưa được ghi.",
     }))
   const open = async (code: string) => {
-    if (await leaving())
-      ws.keep({ stage: code, key: undefined, match: undefined, view: undefined, leg: undefined, round: undefined })
+    if (await leaving()) ws.keep({ stage: code, key: undefined, match: undefined, view: undefined, round: undefined })
   }
   const league = isLeagueStage(stage)
   const own = facts.filter((row) => row.match.stageCode === stage.code)
-  // A league played twice is read one leg at a time when asked; entering results and arranging times follow it.
-  const legs = league ? legSummaries(stage, plan.matches, plan.timezone, ws.resolved) : []
-  const leg = pickedLeg(legs, focus.leg)
   const withTeam = own.filter(
-    ({ match, row }) =>
-      (!leg || leg.keys.has(match.key)) &&
-      (!teamId || [row?.teamAId ?? match.a.teamId, row?.teamBId ?? match.b.teamId].includes(teamId)),
+    ({ match, row }) => !teamId || [row?.teamAId ?? match.a.teamId, row?.teamBId ?? match.b.teamId].includes(teamId),
   )
   const shown = withTeam.filter((row) => matchPasses(row, filter))
   const matches = own.map((row) => row.match)
@@ -200,16 +193,6 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
   const teamFilter = (
     <TeamFilter ws={ws} teamIds={teamIds} teamId={teamId} onTeam={(id) => ws.keep({ team: id || undefined })} />
   )
-  const legFilter = legs.length > 0 && (
-    <LegFilter
-      legs={legs}
-      leg={leg}
-      full={compact}
-      onLeg={(next) =>
-        void leaving().then((ok) => ok && ws.keep({ stage: stage.code, leg: next ? String(next) : undefined }))
-      }
-    />
-  )
   const needFilter = (
     <NeedFilter
       filter={filter}
@@ -235,18 +218,14 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
               {setupButton}
             </div>
           )}
-          {legFilter}
           {matches.length > 0 && needFilter}
         </div>
       ) : (
         <>
-          {/* The stage, its leg and the setup on the first line, what is listed on the second. Entering results and
+          {/* The stage and the setup on the first line, what is listed on the second. Entering results and
               arranging matches open on the stage or round they are for, below. */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-3">
-              {stageTabs}
-              {legFilter}
-            </div>
+            <div className="min-w-0">{stageTabs}</div>
             <div className="ml-auto flex items-center gap-2">
               <CheckMark ws={ws} part={`SCHEDULE:${stage.code}`} />
               {setupButton}

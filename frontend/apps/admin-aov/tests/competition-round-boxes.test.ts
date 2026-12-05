@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionSlot, PlannedMatch, ResolvedMatch } from "@aov/community-contracts"
-import { boxParts, legSummaries, pickedLeg, roundBoxes } from "../src/features/competition/model/round-boxes"
+import { boxParts, legSummaries, roundBoxes } from "../src/features/competition/model/round-boxes"
 
 const ZONE = "Asia/Ho_Chi_Minh"
 const STAGE = { code: "RR", format: "ROUND_ROBIN", legs: 1 } as const
@@ -73,31 +73,19 @@ test("matches that fall in no round and on one day make one box", () => {
   assert.equal(boxes[0]!.matches.length, 6)
 })
 
-test("a league whose pairs meet twice offers both legs with their scores, days and rounds", () => {
+test("a league whose pairs meet twice has both legs with their scores and days", () => {
   const legs = legSummaries(STAGE, league, ZONE, resolved)
   assert.deepEqual(
-    legs.map(({ leg, count, total, scored, first, last, boxes, kind }) => ({
-      leg,
-      count,
-      total,
-      scored,
-      first,
-      last,
-      boxes,
-      kind,
-    })),
+    legs.map(({ leg, count, total, scored, first, last }) => ({ leg, count, total, scored, first, last })),
     [
-      { leg: 1, count: 2, total: 3, scored: 2, first: "2026-10-01", last: "2026-10-03", boxes: 3, kind: "ROUND" },
-      { leg: 2, count: 2, total: 3, scored: 1, first: "2026-10-04", last: "2026-10-06", boxes: 3, kind: "ROUND" },
+      { leg: 1, count: 2, total: 3, scored: 2, first: "2026-10-01", last: "2026-10-03" },
+      { leg: 2, count: 2, total: 3, scored: 1, first: "2026-10-04", last: "2026-10-06" },
     ],
   )
   assert.deepEqual([...legs[1]!.keys], ["m4", "m5", "m6"])
-  assert.equal(pickedLeg(legs, "2")?.leg, 2)
-  assert.equal(pickedLeg(legs, "3"), undefined)
-  assert.equal(pickedLeg(legs, undefined), undefined)
 })
 
-test("no legs to pick for a league played once or a stage of another format", () => {
+test("no legs for a league played once or a stage of another format", () => {
   assert.deepEqual(legSummaries(STAGE, league.slice(0, 3), ZONE, resolved), [])
   assert.deepEqual(legSummaries({ ...STAGE, format: "SWISS" }, league, ZONE, resolved), [])
 })

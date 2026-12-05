@@ -21,7 +21,7 @@ export type RoundBox = {
   scored: number
 }
 
-/** One leg of a league as the leg filter offers it. */
+/** One leg of a league as the name over its rounds tells it. */
 export type LegSummary = {
   leg: number
   count: number
@@ -31,9 +31,6 @@ export type LegSummary = {
   /** The first and last day it is played on, yyyy-mm-dd; absent while none of its matches has a time. */
   first?: string
   last?: string
-  /** How many boxes it fills, and what they count. */
-  boxes: number
-  kind: RoundBox["kind"]
 }
 
 const startOf = (match: PlannedMatch) => Date.parse(match.scheduledAt || "") || Infinity
@@ -95,8 +92,6 @@ export function legSummaries(
       scored: matchKeys.filter((key) => hasScore(resolved.get(key))).length,
       first: days[0],
       last: days.at(-1),
-      boxes: boxes.length,
-      kind: boxes[0]?.kind ?? "ALL",
     }
   })
 }
@@ -128,8 +123,3 @@ export function boxParts(
 }
 
 const within = (keys: Set<string>, shown: Set<string>) => new Set([...keys].filter((key) => shown.has(key)))
-
-/** The leg an address names, when the stage has it. */
-export function pickedLeg(legs: LegSummary[], value: string | undefined): LegSummary | undefined {
-  return legs.find((leg) => String(leg.leg) === value)
-}

@@ -10,18 +10,18 @@
     min-width: 0;
     gap: 1.25rem;
   }
-  /* Folded to two rows, the edge of the next row fading out under them. */
-  .esp-rounds[data-folded] {
-    overflow: hidden;
-  }
-  .esp-rounds[data-folded="below"] {
-    mask-image: linear-gradient(to bottom, black calc(100% - 96px), transparent);
-  }
   /* One leg: its name over its boxes. */
   .esp-rounds-part {
     display: grid;
     min-width: 0;
     gap: 0.5rem;
+  }
+  /* A leg folded to two rows, the edge of the next row fading out under them. */
+  .esp-rounds-part[data-folded] {
+    overflow: hidden;
+  }
+  .esp-rounds-part[data-folded="below"] {
+    mask-image: linear-gradient(to bottom, black calc(100% - 96px), transparent);
   }
   /* The name of a leg; in a fold that starts further down it stays over the rounds under it. */
   .esp-rounds-head {
@@ -34,7 +34,8 @@
     gap: 0.5rem;
     background: var(--background);
   }
-  .esp-rounds:is([data-folded], [data-phone]) .esp-rounds-head {
+  .esp-rounds-part[data-folded] .esp-rounds-head,
+  .esp-rounds[data-phone] .esp-rounds-head {
     position: sticky;
   }
   /* The boxes fill the width in columns of the same size. */

@@ -16,14 +16,7 @@
   min-width: 0;
   gap: 20px;
 }
-/* Folded to two rows, the edge of the next row fading out under them. */
-.tn-rounds-row[data-folded] {
-  overflow: hidden;
-}
-.tn-rounds-row[data-folded="below"] {
-  mask-image: linear-gradient(to bottom, black calc(100% - 96px), transparent);
-}
-/* The way to the rest, over the faded edge. */
+/* The way to the rest of a part, under it. */
 .tn-rounds-more {
   position: relative;
   z-index: 2;
@@ -32,7 +25,7 @@
   align-items: center;
   justify-self: center;
   gap: 6px;
-  margin-top: -30px;
+  margin-top: -8px;
   padding: 0 16px;
   border: 1px solid var(--hub-border-strong);
   border-radius: 999px;
@@ -45,14 +38,22 @@
 .tn-rounds-more:hover {
   background: color-mix(in srgb, var(--hub-text) 9%, var(--hub-surface));
 }
-.tn-rounds-more[aria-expanded="true"] {
-  margin-top: 0;
+/* Over the faded edge where more rounds wait below. */
+.tn-rounds-more[data-over] {
+  margin-top: -38px;
 }
 /* One part, a leg or a stage: its name over its boxes. */
 .tn-rounds-part {
   display: grid;
   min-width: 0;
   gap: 8px;
+}
+/* A part folded to two rows, the edge of the next row fading out under them. */
+.tn-rounds-part[data-folded] {
+  overflow: hidden;
+}
+.tn-rounds-part[data-folded="below"] {
+  mask-image: linear-gradient(to bottom, black calc(100% - 96px), transparent);
 }
 /* The name of a part; in a fold that starts further down it stays over the rounds under it. */
 .tn-rounds-part-head {
@@ -79,7 +80,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tn-rounds-row:is([data-folded], [data-phone]) .tn-rounds-part-head {
+.tn-rounds-part[data-folded] .tn-rounds-part-head,
+.tn-rounds-row[data-phone] .tn-rounds-part-head {
   position: sticky;
 }
 /* The boxes fill the width in columns of the same size. */

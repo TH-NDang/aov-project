@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useNavigationType } from "react-router"
 import { legName, type PlannedMatch } from "@aov/community-contracts"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
@@ -69,9 +69,9 @@ function openingBox(boxes: RoundBox[], asked?: string) {
  * A league's matches as Stream lays them out, a box to each round: the round's days, then each match on one line with
  * the winner's half tinted. The latest comes first: a league played twice shows its second leg, then its first, each
  * under its name with how far its scores are, and in each its last round first. On a wide screen the boxes fill the
- * width in columns, two rows of them shown and the rest folded under a fade until asked for; on a phone they stand in
- * one row a finger swipes, one in view with the edge of the next. Either opens on the round of the match asked for, else
- * the first one still waiting for a score. A line opens its match in a sheet, which holds every action the detailed
+ * width in columns, each leg folded on its own to two rows with the rest under a fade until asked for; on a phone they
+ * stand in one row a finger swipes, one in view with the edge of the next. Either opens on the round of the match asked
+ * for, else the first one still waiting for a score. A line opens its match in a sheet, which holds every action the detailed
  * list has.
  */
 export function RoundBoxGrid({
@@ -105,7 +105,6 @@ export function RoundBoxGrid({
   const layout = boxes.map((box) => box.key).join(",")
   const [opening, setOpening] = useState(() => ({ layout, key: openingBox(boxes, arrivedAt) }))
   if (opening.layout !== layout) setOpening({ layout, key: openingBox(boxes) })
-  const { open, fold, folds, toggle } = useFold(frame, { enabled: !compact, start: opening.key, version: layout })
   const close = (key: string | null) => ws.keep({ key: key ?? undefined, match: undefined, open: undefined })
   useEffect(() => {
     const row = frame.current
@@ -114,7 +113,6 @@ export function RoundBoxGrid({
     const left = box ? box.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft : 0
     row.scrollTo({ left })
   }, [compact, opening])
-  const named = parts.some((part) => part.leg)
 
   return (
     <div className="grid min-w-0 gap-2.5">
@@ -122,67 +120,91 @@ export function RoundBoxGrid({
         ref={frame}
         className={cn("esp-rounds", compact && "-mx-4 scroll-px-4 px-4 pb-1")}
         data-phone={compact || undefined}
+      >
+        {[...parts].reverse().map((part) => (
+          <FoldedPart key={part.key} part={part} folding={!compact} start={opening.key} version={layout}>
+            {[...part.boxes].reverse().map((box) => (
+              <Box
+                key={box.key}
+                ws={ws}
+                box={box}
+                focus={focus}
+                arrivedAt={compact ? undefined : arrivedAt}
+                now={now}
+                onOpen={close}
+                edit={edit}
+                editing={box.key === editingRound}
+              />
+            ))}
+          </FoldedPart>
+        ))}
+      </div>
+      {compact && <p className="type-meta text-center">Vuốt ngang qua các vòng, chạm một trận để sửa.</p>}
+      {opened && <MatchSheet ws={ws} match={opened} mode={focusMode} onClose={() => close(null)} />}
+    </div>
+  )
+}
+
+/**
+ * One leg of a league, or every round of one played once: its name over its boxes. On a wide screen it folds on its own
+ * to two rows of boxes, those of the round it opens on where that is further down, with a button for the rest under the fade.
+ */
+function FoldedPart({
+  part,
+  folding,
+  start,
+  version,
+  children,
+}: {
+  part: BoxPart
+  folding: boolean
+  start: string | null
+  version: string
+  children: ReactNode
+}) {
+  const frame = useRef<HTMLElement>(null)
+  const { open, fold, folds, toggle } = useFold(frame, { enabled: folding, start, version })
+  const span = roundSpan(part.boxes)
+  const leg = part.leg
+  const name = leg ? legName(leg.leg, leg.count, (vietnamese) => vietnamese) : undefined
+  return (
+    <>
+      <section
+        ref={frame}
+        className="esp-rounds-part"
+        data-fold-part
         data-folded={fold ? (fold.below ? "below" : "above") : undefined}
         style={fold ? { maxHeight: fold.height } : undefined}
+        aria-label={name}
       >
-        {[...parts].reverse().map((part) => {
-          const span = roundSpan(part.boxes)
-          const leg = part.leg
-          return (
-            <section
-              key={part.key}
-              className="esp-rounds-part"
-              data-fold-part
-              aria-label={leg ? legName(leg.leg, leg.count, (vietnamese) => vietnamese) : undefined}
-            >
-              {named && leg && (
-                <header className="esp-rounds-head" data-fold-head>
-                  <span className="type-label whitespace-nowrap text-primary">
-                    {legName(leg.leg, leg.count, (vietnamese) => vietnamese)}
-                  </span>
-                  <span className="type-meta truncate">
-                    {[daySpan(leg.first, leg.last), span].filter(Boolean).join(" · ")}
-                  </span>
-                  <Chip tone={leg.scored === leg.total ? "ok" : "warn"}>
-                    {leg.scored}/{leg.total}
-                  </Chip>
-                </header>
-              )}
-              <div className="esp-rounds-boxes">
-                {[...part.boxes].reverse().map((box) => (
-                  <Box
-                    key={box.key}
-                    ws={ws}
-                    box={box}
-                    focus={focus}
-                    arrivedAt={compact ? undefined : arrivedAt}
-                    now={now}
-                    onOpen={close}
-                    edit={edit}
-                    editing={box.key === editingRound}
-                  />
-                ))}
-              </div>
-            </section>
-          )
-        })}
-      </div>
+        {leg && (
+          <header className="esp-rounds-head" data-fold-head>
+            <span className="type-label whitespace-nowrap text-primary">{name}</span>
+            <span className="type-meta truncate">
+              {[daySpan(leg.first, leg.last), span].filter(Boolean).join(" · ")}
+            </span>
+            <Chip tone={leg.scored === leg.total ? "ok" : "warn"}>
+              {leg.scored}/{leg.total}
+            </Chip>
+          </header>
+        )}
+        <div className="esp-rounds-boxes">{children}</div>
+      </section>
       {folds && (
         <Button
           type="button"
           variant="outline"
           size="sm"
-          className={cn("relative z-[2] justify-self-center rounded-full", !open && "-mt-9")}
+          className={cn("relative z-[2] justify-self-center rounded-full", fold?.below ? "-mt-[2.875rem]" : "-mt-2")}
           aria-expanded={open}
+          aria-label={name && `${open ? "Thu gọn" : `Xem thêm ${fold?.hidden ?? ""} vòng`} của ${name}`}
           onClick={toggle}
         >
           {open ? "Thu gọn" : `Xem thêm ${fold?.hidden ?? ""} vòng`}
           {open ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
         </Button>
       )}
-      {compact && <p className="type-meta text-center">Vuốt ngang qua các vòng, chạm một trận để sửa.</p>}
-      {opened && <MatchSheet ws={ws} match={opened} mode={focusMode} onClose={() => close(null)} />}
-    </div>
+    </>
   )
 }
 

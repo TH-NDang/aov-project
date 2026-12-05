@@ -197,12 +197,75 @@ function Box({
 }
 
 /**
+ * One part of the rounds, a leg or a stage: its name over its boxes. On a wide screen it folds on its own to two rows of
+ * boxes, those of the round on now or next where that is further down, with a button for the rest under the fade.
+ */
+function FoldedPart({
+  name,
+  meta,
+  folding,
+  start,
+  version,
+  children,
+}: {
+  /** Absent where the schedule has one part, which needs no name. */
+  name?: string
+  /** Its days and the rounds it spans, under the name. */
+  meta: (string | null)[]
+  folding: boolean
+  start: string | null
+  version: string
+  children: ReactNode
+}) {
+  const { text } = useStreamLocale()
+  const frame = useRef<HTMLElement>(null)
+  const { open, fold, folds, toggle } = useFold(frame, { enabled: folding, start, version })
+  const label = open
+    ? text("Thu gọn", "Show less")
+    : text(`Xem thêm ${fold?.hidden ?? ""} vòng`, `Show ${fold?.hidden ?? ""} more rounds`)
+  const shown = meta.filter(Boolean).join(" · ")
+  return (
+    <>
+      <section
+        ref={frame}
+        className="tn-rounds-part"
+        data-fold-part
+        data-folded={fold ? (fold.below ? "below" : "above") : undefined}
+        style={fold ? { maxHeight: fold.height } : undefined}
+        aria-label={name}
+      >
+        {name && (
+          <header className="tn-rounds-part-head" data-fold-head>
+            <b>{name}</b>
+            {shown && <small>{shown}</small>}
+          </header>
+        )}
+        <div className="tn-rounds-boxes">{children}</div>
+      </section>
+      {folds && (
+        <button
+          type="button"
+          className="tn-rounds-more"
+          aria-expanded={open}
+          aria-label={name && `${label} · ${name}`}
+          data-over={fold?.below || undefined}
+          onClick={toggle}
+        >
+          {label}
+          <StreamIcon name={open ? "chevronUp" : "chevronDown"} size={14} />
+        </button>
+      )}
+    </>
+  )
+}
+
+/**
  * A schedule read by rounds, as league sites lay it out: one small box for each round with its days, every match on
  * one line, the side that won tinted. The latest comes first (the owner's choice): the last part, a league's second
  * leg or the stage after it, then the one before, each under its name, which stays in sight while its rounds pass, and
  * in each its last round first. There is no switch between parts. On a wide screen the boxes fill the width in columns,
- * two rows of them shown and the rest folded under a fade until asked for; on a phone they stand in one row that a
- * finger swipes, one in view with the edge of the next. Either opens on the round of the match on now or next, or at
+ * each part folded on its own to two rows with the rest under a fade until asked for; on a phone they stand in one row
+ * that a finger swipes, one in view with the edge of the next. Either opens on the round of the match on now or next, or at
  * the latest round once every match is played.
  */
 export function ScheduleRounds({
@@ -234,56 +297,32 @@ export function ScheduleRounds({
     scroller.scrollTo({ left })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened, compact])
-  const { open, fold, folds, toggle } = useFold(row, { enabled: !compact, start: next?.key ?? null, version: opened })
   const named = parts.length > 1 || parts.some((part) => part.leg != null)
   return (
     <div className="tn-rounds">
       {title}
-      <div
-        ref={row}
-        className="tn-rounds-row"
-        data-phone={compact || undefined}
-        data-folded={fold ? (fold.below ? "below" : "above") : undefined}
-        style={fold ? { maxHeight: fold.height } : undefined}
-      >
-        {[...parts].reverse().map((part) => {
-          const span = roundSpan(part, text)
-          return (
-            <section key={part.key} className="tn-rounds-part" data-fold-part aria-label={partName(part, parts, text)}>
-              {named && (
-                <header className="tn-rounds-part-head" data-fold-head>
-                  <b>{partName(part, parts, text)}</b>
-                  {part.days.length > 0 && (
-                    <small>
-                      {dayRange(part.days, languageTag)}
-                      {span && ` · ${span}`}
-                    </small>
-                  )}
-                </header>
-              )}
-              <div className="tn-rounds-boxes">
-                {[...part.boxes].reverse().map((box) => (
-                  <Box
-                    key={box.key}
-                    box={box}
-                    part={part}
-                    next={box.key === next?.key}
-                    onPeek={compact ? setPeek : undefined}
-                  />
-                ))}
-              </div>
-            </section>
-          )
-        })}
+      <div ref={row} className="tn-rounds-row" data-phone={compact || undefined}>
+        {[...parts].reverse().map((part) => (
+          <FoldedPart
+            key={part.key}
+            name={named ? partName(part, parts, text) : undefined}
+            meta={part.days.length > 0 ? [dayRange(part.days, languageTag), roundSpan(part, text)] : []}
+            folding={!compact}
+            start={next?.key ?? null}
+            version={opened}
+          >
+            {[...part.boxes].reverse().map((box) => (
+              <Box
+                key={box.key}
+                box={box}
+                part={part}
+                next={box.key === next?.key}
+                onPeek={compact ? setPeek : undefined}
+              />
+            ))}
+          </FoldedPart>
+        ))}
       </div>
-      {folds && (
-        <button type="button" className="tn-rounds-more" aria-expanded={open} onClick={toggle}>
-          {open
-            ? text("Thu gọn", "Show less")
-            : text(`Xem thêm ${fold?.hidden ?? ""} vòng`, `Show ${fold?.hidden ?? ""} more rounds`)}
-          <StreamIcon name={open ? "chevronUp" : "chevronDown"} size={14} />
-        </button>
-      )}
       {compact && (
         <PublicDrawer open={peek != null} onOpenChange={(open) => !open && setPeek(null)}>
           <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")}>
