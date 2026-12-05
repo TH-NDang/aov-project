@@ -15,7 +15,7 @@ export function Section({
 }: {
   /** Makes the section a landmark, named by its title. */
   id?: string
-  title: string
+  title: ReactNode
   note?: ReactNode
   control?: ReactNode
   more?: { label: string; open: () => void }
