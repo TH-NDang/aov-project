@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react"
 import { Link } from "react-router"
 import { legName } from "@aov/community-contracts/stage-legs"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
@@ -6,6 +6,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayKeyInZone, formatCalendarDate, useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { bracketRoundName } from "../../../lib/bracket-model"
@@ -194,14 +195,99 @@ function Box({
   )
 }
 
+/** How many rows of boxes a wide screen shows before the rest folds away, and how much of the next row shows faded. */
+const SHOWN_ROWS = 2
+const PEEK = 76
+
+/** The part of a folded frame in view: from where, how tall, how many rounds stay out of it, and whether some below. */
+type Fold = { top: number; height: number; hidden: number; below: boolean }
+
+/**
+ * Folds a wide screen's frame of boxes to two rows, the rows of the round given (the match on now or next) where it
+ * lies further down, with the edge of the next row fading out under them. Opening it shows every round, the box at
+ * the top of the fold kept where it stood on the page; folding it again brings the frame back into view.
+ */
+function useFold(row: RefObject<HTMLDivElement | null>, enabled: boolean, start: string | null, version: string) {
+  const [open, setOpen] = useState(false)
+  const [fold, setFold] = useState<Fold | null>(null)
+  const kept = useRef<{ key: string; y: number } | null>(null)
+  useLayoutEffect(() => {
+    const frame = row.current
+    if (!frame || !enabled) return setFold(null)
+    if (open) return
+    const measure = () => {
+      const origin = frame.getBoundingClientRect().top - frame.scrollTop
+      const boxes = [...frame.querySelectorAll<HTMLElement>("[data-box]")].map((box) => ({
+        box,
+        top: Math.round(box.getBoundingClientRect().top - origin),
+      }))
+      const rows = [...new Set(boxes.map(({ top }) => top))].sort((x, y) => x - y)
+      if (rows.length <= SHOWN_ROWS) return setFold(null)
+      const asked = boxes.find(({ box }) => box.dataset.box === start)
+      const first = Math.min(Math.max(0, asked ? rows.indexOf(asked.top) : 0), rows.length - SHOWN_ROWS)
+      // A fold that starts further down keeps the name of its part over it.
+      const head = boxes
+        .find(({ top }) => top === rows[first])
+        ?.box.closest(".tn-rounds-part")
+        ?.querySelector<HTMLElement>(".tn-rounds-part-head")
+      const top = first === 0 ? 0 : rows[first]! - (head?.offsetHeight ?? 0) - 8
+      const after = rows[first + SHOWN_ROWS]
+      const bottom = after == null ? frame.scrollHeight : after + PEEK
+      const hidden = boxes.filter(({ top }) => top < rows[first]! || (after != null && top >= after)).length
+      setFold((now) =>
+        now && now.top === top && now.height === bottom - top && now.hidden === hidden
+          ? now
+          : { top, height: bottom - top, hidden, below: after != null },
+      )
+    }
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const watch = new ResizeObserver(measure)
+    watch.observe(frame)
+    for (const part of frame.querySelectorAll(".tn-rounds-part")) watch.observe(part)
+    return () => watch.disconnect()
+  }, [row, enabled, start, version, open])
+  // The fold stands at its place in the frame, which does not scroll by itself.
+  useLayoutEffect(() => {
+    if (row.current && fold && !open) row.current.scrollTop = fold.top
+  }, [row, fold, open])
+  // Once opened or folded the page moves so that what was read stays in sight.
+  useLayoutEffect(() => {
+    const frame = row.current
+    const held = kept.current
+    kept.current = null
+    if (!frame) return
+    if (open && held) {
+      const box = frame.querySelector<HTMLElement>(`[data-box="${CSS.escape(held.key)}"]`)
+      if (box) window.scrollBy(0, box.getBoundingClientRect().top - held.y)
+    } else if (!open) {
+      const top = frame.getBoundingClientRect().top
+      if (top < 0) window.scrollBy(0, top - 120)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+  const toggle = () => {
+    const frame = row.current
+    if (frame && !open) {
+      const edge = frame.getBoundingClientRect().top
+      const box = [...frame.querySelectorAll<HTMLElement>("[data-box]")].find(
+        (item) => item.getBoundingClientRect().bottom > edge + 1,
+      )
+      if (box?.dataset.box) kept.current = { key: box.dataset.box, y: box.getBoundingClientRect().top }
+    }
+    setOpen(!open)
+  }
+  return { open, fold: open ? null : fold, folds: fold != null, toggle }
+}
+
 /**
  * A schedule read by rounds, as league sites lay it out: one small box for each round with its days, every match on
  * one line, the side that won tinted. The latest comes first (the owner's choice): the last part, a league's second
  * leg or the stage after it, then the one before, each under its name, which stays in sight while its rounds pass, and
  * in each its last round first. There is no switch between parts. On a wide screen the boxes fill the width in columns,
- * in a frame of limited height that scrolls down; on a phone they stand in one row that a finger swipes, one in view
- * with the edge of the next. Either opens on the round of the match on now or next, or at the latest round once every
- * match is played.
+ * two rows of them shown and the rest folded under a fade until asked for; on a phone they stand in one row that a
+ * finger swipes, one in view with the edge of the next. Either opens on the round of the match on now or next, or at
+ * the latest round once every match is played.
  */
 export function ScheduleRounds({
   parts,
@@ -220,30 +306,30 @@ export function ScheduleRounds({
   const ahead = parts.some((part) => part.boxes.some((box) => box.entries.some(upcoming)))
   const opening = ahead ? openingPart(parts, upcoming) : null
   const next = opening ? openingBox(opening, upcoming) : null
-  // The row opens on the round of the match on now or next, and again when the rounds shown change.
+  // A phone's row opens on the round of the match on now or next, and again when the rounds shown change.
   const opened = `${parts.map((part) => part.key).join(",")}:${next?.key ?? ""}`
   useEffect(() => {
     const scroller = row.current
-    const box = next && scroller?.querySelector<HTMLElement>(`[data-box="${CSS.escape(next.key)}"]`)
-    if (!scroller) return
-    if (!box) {
-      scroller.scrollTo({ left: 0, top: 0 })
-      return
-    }
-    const [from, at] = [scroller.getBoundingClientRect(), box.getBoundingClientRect()]
-    if (compact) scroller.scrollTo({ left: at.left - from.left + scroller.scrollLeft })
-    else {
-      // Down the frame the box stands under the name of its part, which stays over it.
-      const head = box.closest(".tn-rounds-part")?.querySelector<HTMLElement>(".tn-rounds-part-head")
-      scroller.scrollTo({ top: at.top - from.top + scroller.scrollTop - (head?.offsetHeight ?? 0) - 8 })
-    }
+    if (!scroller || !compact) return
+    const box = next && scroller.querySelector<HTMLElement>(`[data-box="${CSS.escape(next.key)}"]`)
+    const left = box
+      ? box.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft
+      : 0
+    scroller.scrollTo({ left })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened, compact])
+  const { open, fold, folds, toggle } = useFold(row, !compact, next?.key ?? null, opened)
   const named = parts.length > 1 || parts.some((part) => part.leg != null)
   return (
     <div className="tn-rounds">
       {title}
-      <div ref={row} className="tn-rounds-row" data-phone={compact || undefined}>
+      <div
+        ref={row}
+        className="tn-rounds-row"
+        data-phone={compact || undefined}
+        data-folded={fold ? (fold.below ? "below" : "above") : undefined}
+        style={fold ? { maxHeight: fold.height } : undefined}
+      >
         {[...parts].reverse().map((part) => {
           const span = roundSpan(part, text)
           return (
@@ -274,6 +360,14 @@ export function ScheduleRounds({
           )
         })}
       </div>
+      {folds && (
+        <button type="button" className="tn-rounds-more" aria-expanded={open} onClick={toggle}>
+          {open
+            ? text("Thu gọn", "Show less")
+            : text(`Xem thêm ${fold?.hidden ?? ""} vòng`, `Show ${fold?.hidden ?? ""} more rounds`)}
+          <StreamIcon name={open ? "chevronUp" : "chevronDown"} size={14} />
+        </button>
+      )}
       {compact && (
         <PublicDrawer open={peek != null} onOpenChange={(open) => !open && setPeek(null)}>
           <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")}>

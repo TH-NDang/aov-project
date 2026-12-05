@@ -6,19 +6,47 @@
   gap: 12px;
 }
 /*
- * On a wide screen a frame of limited height that scrolls down. Positioned, so what hides inside a box (a name for
- * screen readers) is clipped with the frame and does not widen the page.
+ * The parts one under another on a wide screen. Positioned, so what hides inside a box (a name for screen readers) is
+ * clipped with the frame and does not widen the page.
  */
 .tn-rounds-row {
   --rounds-gap: 12px;
   position: relative;
   display: grid;
   min-width: 0;
-  max-height: min(640px, 72vh);
   gap: 20px;
-  overflow-y: auto;
-  scrollbar-color: var(--hub-border-strong) transparent;
-  scrollbar-width: thin;
+}
+/* Folded to two rows, the edge of the next row fading out under them. */
+.tn-rounds-row[data-folded] {
+  overflow: hidden;
+}
+.tn-rounds-row[data-folded="below"] {
+  mask-image: linear-gradient(to bottom, black calc(100% - 96px), transparent);
+}
+/* The way to the rest, over the faded edge. */
+.tn-rounds-more {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-self: center;
+  gap: 6px;
+  margin-top: -30px;
+  padding: 0 16px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: 999px;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 120ms;
+}
+.tn-rounds-more:hover {
+  background: color-mix(in srgb, var(--hub-text) 9%, var(--hub-surface));
+}
+.tn-rounds-more[aria-expanded="true"] {
+  margin-top: 0;
 }
 /* One part, a leg or a stage: its name over its boxes. */
 .tn-rounds-part {
@@ -26,9 +54,8 @@
   min-width: 0;
   gap: 8px;
 }
-/* The name of a part stays over its rounds while they pass under it. */
+/* The name of a part; in a fold that starts further down it stays over the rounds under it. */
 .tn-rounds-part-head {
-  position: sticky;
   z-index: 1;
   top: 0;
   display: flex;
@@ -51,6 +78,9 @@
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.tn-rounds-row:is([data-folded], [data-phone]) .tn-rounds-part-head {
+  position: sticky;
 }
 /* The boxes fill the width in columns of the same size. */
 .tn-rounds-boxes {
