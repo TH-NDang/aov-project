@@ -4,6 +4,13 @@ import { playDay } from "./match-days.ts"
 import { competitionMatches, planZone, type CompetitionMatch } from "./match-model.ts"
 import { playedOnRecords, recordBoard } from "./record-board.ts"
 
+/** The matches of a group played on one day, as the organizer's sheet sets each day of a group apart. */
+export type SwissSitting = {
+  /** yyyy-mm-dd in the organizer's calendar; null for the matches that have no day yet, which come last. */
+  day: string | null
+  bestOf: number[]
+  matches: CompetitionMatch[]
+}
 /** The matches of one round between the teams that share a record, as a draw sheet groups them: "Group 1-0". */
 export type SwissGroup = {
   won: number
@@ -13,6 +20,8 @@ export type SwissGroup = {
   bestOf: number[]
   /** yyyy-mm-dd, in the organizer's calendar, earliest first. */
   days: string[]
+  /** Its matches day by day, earliest first; one sitting where they share a day or have none. */
+  sittings: SwissSitting[]
   /** The teams that hold the record and wait for a pairing in this round, while some of its matches have none. */
   waiting: string[]
 }
@@ -96,7 +105,7 @@ export function swissMap(view: CompetitionView, stage: CompetitionStage): SwissM
       for (let won = Math.min(played, need - 1); won >= 0; won--) {
         const lost = played - won
         if (lost >= need || !(reach.get(key(won, lost)) ?? 0)) continue
-        groups.push({ won, lost, matches: [], bestOf: [], days: [], waiting: [] })
+        groups.push({ won, lost, matches: [], bestOf: [], days: [], sittings: [], waiting: [] })
       }
       const capacity = (group: SwissGroup) => Math.floor((reach.get(key(group.won, group.lost)) ?? 0) / 2)
       const known = before.get(round)!
@@ -126,6 +135,17 @@ export function swissMap(view: CompetitionView, stage: CompetitionStage): SwissM
           )
         group.bestOf = [...new Set(group.matches.map(({ match }) => match.bestOf))].sort((x, y) => x - y)
         group.days = [...new Set(group.matches.flatMap((entry) => playDay(entry, zone) ?? []))].sort()
+        const sittings = new Map<string | null, CompetitionMatch[]>(
+          [...group.days, null].map((day) => [day, [] as CompetitionMatch[]]),
+        )
+        for (const entry of group.matches) sittings.get(playDay(entry, zone))!.push(entry)
+        group.sittings = [...sittings]
+          .filter(([, matches]) => matches.length)
+          .map(([day, matches]) => ({
+            day,
+            matches,
+            bestOf: [...new Set(matches.map(({ match }) => match.bestOf))].sort((x, y) => x - y),
+          }))
       }
     }
     columns.push({

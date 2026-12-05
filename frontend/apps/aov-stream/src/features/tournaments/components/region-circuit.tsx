@@ -120,7 +120,7 @@ export function RegionCircuit({
             </span>
           )}
           {label}
-          {label !== circuit.name && <span className="sr-only"> ({circuit.name})</span>}
+          {!label.includes(circuit.name) && <span className="sr-only"> ({circuit.name})</span>}
         </Link>
       </HoverCardTrigger>
       <HoverCardContent align="start" sideOffset={8} collisionPadding={12} className="hub-ref-popup">

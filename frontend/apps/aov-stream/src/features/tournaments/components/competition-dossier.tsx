@@ -1,6 +1,5 @@
 import type { CompetitionView } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { CompetitionAbout } from "./competition-about"
 import { CompetitionFacts } from "./competition-facts"
 import { CompetitionFormat } from "./competition-format"
 import { CompetitionCrew } from "./competition-people"
@@ -27,7 +26,6 @@ export function DossierMain({ view }: { view: CompetitionView }) {
 export function DossierSide({ view }: { view: CompetitionView }) {
   return (
     <div className="tn-dossier-side">
-      <CompetitionAbout view={view} />
       <CompetitionFacts view={view} />
       <CompetitionCrew view={view} />
     </div>

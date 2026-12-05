@@ -3,12 +3,15 @@ import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import "./team-tag.css"
 
-/** A team as a small tag: its logo and its short name, leading to its page; the full name on hover. */
-export function TeamTag({ view, id }: { view: CompetitionView; id: string }) {
+/**
+ * A team as a small tag: its logo and its short name, leading to its page; the full name on hover. A `small` one fits
+ * a narrow line, such as a row of a Swiss sheet.
+ */
+export function TeamTag({ view, id, small = false }: { view: CompetitionView; id: string; small?: boolean }) {
   const team = view.content.teams[id]
   const name = team?.name ?? id
   return (
-    <span className="tn-tag">
+    <span className="tn-tag" data-size={small ? "small" : undefined}>
       <EntityPageLink kind="TEAM" id={id} name={name} plain>
         <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
         <span title={name}>{team?.shortName || name}</span>

@@ -67,6 +67,17 @@ test("a group carries the best-of counts and the days of its matches, a known ho
   assert.deepEqual(read.columns[3]!.groups[0]!.days, [])
 })
 
+test("a group's matches stand day by day as the organizer's sheet sets them apart, those with no day last", () => {
+  const read = map(plan(round1(0)))
+  const sittings = (column: number) =>
+    read.columns[column]!.groups.map((group) =>
+      group.sittings.map(({ day, bestOf, matches }) => `${day}:${bestOf.join("/")}:${matches.length}`),
+    )
+  assert.deepEqual(sittings(0), [["2026-12-03:3:4", "2026-12-04:3:4"]])
+  assert.deepEqual(sittings(2), [["2026-12-09:5:2"], ["2026-12-09:3:2", "2026-12-10:3:2"], ["2026-12-10:5:2"]])
+  assert.deepEqual(sittings(3), [["null:5:3"], ["null:5:3"]])
+})
+
 test("a paired match goes to the group of its teams' record, whatever its place in the plan", () => {
   const matches = plan(round1(8))
   // The plan lists a match of two losers first in the second round.

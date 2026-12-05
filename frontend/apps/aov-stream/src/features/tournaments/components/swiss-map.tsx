@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
+import { useLayoutEffect, useRef, useState, type RefObject } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
@@ -39,7 +39,7 @@ function Row({ view, entry, now }: { view: CompetitionView; entry: CompetitionMa
         : matchClock(start, timeZone, languageTag)
   const side = (team: string | null, key: "a" | "b") => (
     <span data-won={won === key || undefined} data-lost={(won && won !== key) || undefined}>
-      {team ? <TeamTag view={view} id={team} /> : <i className="tn-swiss-blank" aria-hidden="true" />}
+      {team ? <TeamTag view={view} id={team} small /> : <i className="tn-swiss-blank" aria-hidden="true" />}
     </span>
   )
   return (
@@ -59,58 +59,68 @@ function Row({ view, entry, now }: { view: CompetitionView; entry: CompetitionMa
 }
 
 /**
- * A group of a round, as the organizer's sheet draws it: its record, its best-of and days, then a line for every match,
- * drawn or not, and the teams that wait to be drawn against each other.
+ * A group of a round, as the organizer's sheet draws it: a box for each day it plays, the first headed by its record,
+ * each with its best-of and its day, a line for every match, drawn or not; the teams that wait to be drawn close it.
  */
 function Group({ view, group, now, today }: { view: CompetitionView; group: SwissGroup; now: number; today: string }) {
   const { text, languageTag } = useStreamLocale()
   const lean = group.won > group.lost ? "up" : group.won < group.lost ? "down" : "even"
   const teams = view.content.teams
+  const sittings = group.sittings.length ? group.sittings : [{ day: null, bestOf: group.bestOf, matches: [] }]
   return (
-    <section className="tn-swiss-group" data-lean={lean} data-record={record(group.won, group.lost)}>
-      <header>
-        <strong>
-          <Abbr
-            short={`${group.won}–${group.lost}`}
-            long={text(`Nhóm ${group.won} thắng, ${group.lost} thua`, `Group of ${group.won} won, ${group.lost} lost`)}
-          />
-        </strong>
-        <span>
-          {group.bestOf.map((games) => (
-            <BestOf key={games} games={games} />
-          ))}
-          {group.days.length > 0 && (
-            <small data-today={group.days.includes(today) || undefined}>{dayRuns(group.days, languageTag)}</small>
+    <div className="tn-swiss-record" data-lean={lean} data-record={record(group.won, group.lost)}>
+      {sittings.map((sitting, index) => (
+        <section key={sitting.day ?? "open"} className="tn-swiss-group" data-sitting="">
+          <header>
+            {index === 0 && (
+              <strong>
+                <Abbr
+                  short={`${group.won}–${group.lost}`}
+                  long={text(
+                    `Nhóm ${group.won} thắng, ${group.lost} thua`,
+                    `Group of ${group.won} won, ${group.lost} lost`,
+                  )}
+                />
+              </strong>
+            )}
+            <span>
+              {sitting.bestOf.map((games) => (
+                <BestOf key={games} games={games} />
+              ))}
+              {sitting.day && (
+                <small data-today={sitting.day === today || undefined}>{dayRuns([sitting.day], languageTag)}</small>
+              )}
+            </span>
+          </header>
+          {sitting.matches.length > 0 && (
+            <ul>
+              {sitting.matches.map((entry) => (
+                <Row key={entry.match.key} view={view} entry={entry} now={now} />
+              ))}
+            </ul>
           )}
-        </span>
-      </header>
-      {group.matches.length > 0 && (
-        <ul>
-          {group.matches.map((entry) => (
-            <Row key={entry.match.key} view={view} entry={entry} now={now} />
-          ))}
-        </ul>
-      )}
-      {group.waiting.length > 0 && (
-        <p className="tn-swiss-waiting">
-          <span>{text("Chờ bốc cặp", "To be drawn")}</span>
-          {group.waiting.map((id) => {
-            const team = teams[id]
-            const name = team?.shortName || team?.name || id
-            return (
-              <span key={id} title={team?.name ?? name}>
-                <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-                <span className="sr-only">{name}</span>
-              </span>
-            )
-          })}
-        </p>
-      )}
-    </section>
+          {index === sittings.length - 1 && group.waiting.length > 0 && (
+            <p className="tn-swiss-waiting">
+              <span>{text("Chờ bốc cặp", "To be drawn")}</span>
+              {group.waiting.map((id) => {
+                const team = teams[id]
+                const name = team?.shortName || team?.name || id
+                return (
+                  <span key={id} title={team?.name ?? name}>
+                    <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
+                    <span className="sr-only">{name}</span>
+                  </span>
+                )
+              })}
+            </p>
+          )}
+        </section>
+      ))}
+    </div>
   )
 }
 
-/** A record that ends a team's stage: the teams that reached it, then a blank for every place still open. */
+/** A record that ends a team's stage: the teams that reached it, then a slot for every place still open, in one line. */
 function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
   const { text } = useStreamLocale()
   const open = Math.max(0, exit.places - exit.teams.length)
@@ -123,12 +133,12 @@ function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
       <ul>
         {exit.teams.map((team) => (
           <li key={team}>
-            <TeamTag view={view} id={team} />
+            <TeamTag view={view} id={team} small />
           </li>
         ))}
         {Array.from({ length: open }, (_, index) => (
-          <li key={`open-${index}`} data-open="">
-            {text("Chờ đội", "TBD")}
+          <li key={`open-${index}`} data-open="" title={text("Chờ đội", "To be decided")}>
+            <span className="sr-only">{text("Chờ đội", "To be decided")}</span>
           </li>
         ))}
       </ul>
@@ -137,8 +147,9 @@ function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
 }
 
 /**
- * The lines of the sheet: from every group to the two records its winners and its losers move on to, drawn the way a
- * bracket ties its matches. They are measured from the cards as they stand, and again whenever the sheet changes size.
+ * The lines of the sheet: from every day of a group to the two records its winners and its losers move on to, drawn the
+ * way a bracket ties its matches, the days of one group meeting halfway. They are measured from the cards as they
+ * stand, and again whenever the sheet changes size.
  */
 function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
   const [ties, setTies] = useState<{ size: [number, number]; paths: [string, "won" | "lost"][] }>({
@@ -150,28 +161,30 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
     if (!box) return
     const measure = () => {
       const origin = box.getBoundingClientRect()
-      const at = (key: string) => {
-        const card = box.querySelector<HTMLElement>(`[data-record="${key}"]`)
-        if (!card) return null
+      const place = (card: Element) => {
         const rect = card.getBoundingClientRect()
         const left = rect.left - origin.left + box.scrollLeft
         const top = rect.top - origin.top + box.scrollTop
         return { left, right: left + rect.width, middle: top + rect.height / 2 }
       }
+      const at = (key: string) => {
+        const card = box.querySelector(`[data-record="${key}"]`)
+        return card ? place(card) : null
+      }
       const paths: [string, "won" | "lost"][] = []
       for (const column of map.columns)
         for (const group of column.groups) {
-          const from = at(record(group.won, group.lost))
-          if (!from) continue
-          for (const [next, way] of [
-            [record(group.won + 1, group.lost), "won"],
-            [record(group.won, group.lost + 1), "lost"],
-          ] as const) {
-            const to = at(next)
-            if (!to || to.left <= from.right) continue
-            const turn = from.right + (to.left - from.right) / 2
-            paths.push([`M${from.right} ${from.middle}H${turn}V${to.middle}H${to.left}`, way])
-          }
+          const days = box.querySelectorAll(`[data-record="${record(group.won, group.lost)}"] > [data-sitting]`)
+          for (const from of [...days].map(place))
+            for (const [next, way] of [
+              [record(group.won + 1, group.lost), "won"],
+              [record(group.won, group.lost + 1), "lost"],
+            ] as const) {
+              const to = at(next)
+              if (!to || to.left <= from.right) continue
+              const turn = from.right + (to.left - from.right) / 2
+              paths.push([`M${from.right} ${from.middle}H${turn}V${to.middle}H${to.left}`, way])
+            }
         }
       setTies({ size: [box.scrollWidth, box.scrollHeight], paths })
     }
@@ -185,45 +198,28 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
 }
 
 /**
- * A Swiss stage as its organizer's draw sheet lays it out: a column a round with its days, each with the groups of the
- * teams that share a record and a line for every match with its hour or its score, and between the columns the lines
- * that take winners up and losers down to the records that send teams on or out. On a phone the columns slide sideways.
+ * A Swiss stage as its organizer's draw sheet lays it out: a column a round, all of one width, each with the groups of
+ * the teams that share a record spread down its height, a box for every day a group plays and a line for every match
+ * with its hour or its score; between the columns the lines that take winners up and losers down to the records that
+ * send teams on or out. On a phone the columns slide sideways.
  */
 export function SwissMap({ view, map }: { view: CompetitionView; map: Map }) {
-  const { text, languageTag } = useStreamLocale()
+  const { text } = useStreamLocale()
   const now = useNow()
   const today = dayKeyInZone(now, planZone(view.content.plan))
   const sheet = useRef<HTMLDivElement>(null)
   const ties = useTies(sheet, map)
-  // A round with pairings drawn needs room for two names and the middle; one that waits on them reads in less.
-  const widths = map.columns.map(({ groups }) =>
-    groups.some((group) => group.matches.some((entry) => sideTeam(entry, "a") && sideTeam(entry, "b")))
-      ? "minmax(236px, 1.5fr)"
-      : "minmax(160px, 1fr)",
-  )
   return (
-    <div
-      ref={sheet}
-      className="tn-swiss"
-      role="list"
-      aria-label={text("Sơ đồ vòng Swiss", "Swiss stage map")}
-      style={{ "--tn-swiss-columns": widths.join(" ") } as CSSProperties}
-    >
+    <div ref={sheet} className="tn-swiss" role="list" aria-label={text("Sơ đồ vòng Swiss", "Swiss stage map")}>
       <svg className="tn-swiss-ties" width={ties.size[0]} height={ties.size[1]} aria-hidden="true">
         {ties.paths.map(([path, way]) => (
           <path key={path} d={path} data-way={way} />
         ))}
       </svg>
-      {map.columns.map((column, index) => {
-        const days = column.groups.flatMap((group) => group.days)
-        return (
-          <div key={index} className="tn-swiss-column" role="listitem">
-            <h3>
-              {column.round ? text(`Lượt ${column.round}`, `Round ${column.round}`) : text("Kết thúc", "End")}
-              {days.length > 0 && (
-                <small data-today={days.includes(today) || undefined}>{dayRuns(days, languageTag)}</small>
-              )}
-            </h3>
+      {map.columns.map((column, index) => (
+        <div key={index} className="tn-swiss-column" role="listitem">
+          <h3>{column.round ? text(`Lượt ${column.round}`, `Round ${column.round}`) : text("Kết thúc", "End")}</h3>
+          <div className="tn-swiss-body">
             {column.on.map((exit) => (
               <Exit key={record(exit.won, exit.lost)} view={view} exit={exit} />
             ))}
@@ -234,8 +230,8 @@ export function SwissMap({ view, map }: { view: CompetitionView; map: Map }) {
               <Exit key={record(exit.won, exit.lost)} view={view} exit={exit} />
             ))}
           </div>
-        )
-      })}
+        </div>
+      ))}
     </div>
   )
 }

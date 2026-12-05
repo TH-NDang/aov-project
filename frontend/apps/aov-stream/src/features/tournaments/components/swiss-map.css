@@ -1,14 +1,13 @@
-/* The rounds of a Swiss stage side by side like the organizer's sheet: groups lean green or red with their record,
-   lines take winners up and losers down to the next round, and the records that end a stage sit between them as solid
-   green and red tickets. */
+/* The rounds of a Swiss stage side by side like the organizer's sheet: columns of one width, groups lean green or red
+   with their record and spread down the column's height, a box for each day a group plays, lines taking winners up and
+   losers down to the next round, and the records that end a stage as solid green and red tickets. */
 .tn-swiss {
   /* Positioned, so the lines and the hidden words of its abbreviations scroll with it instead of widening the page. */
   position: relative;
   display: grid;
-  grid-template-columns: var(--tn-swiss-columns);
-  grid-auto-columns: minmax(160px, 1fr);
+  grid-auto-columns: minmax(176px, 1fr);
   grid-auto-flow: column;
-  gap: 24px;
+  gap: 0 28px;
   overflow-x: auto;
   padding-bottom: 6px;
   scroll-snap-type: x proximity;
@@ -32,56 +31,51 @@
   stroke: color-mix(in srgb, var(--hub-danger) 40%, var(--hub-border-strong));
 }
 .tn-swiss-column {
-  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
-  justify-content: center;
   gap: 12px;
   scroll-snap-align: start;
 }
 .tn-swiss-column > h3 {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 auto;
-  padding-bottom: 4px;
+  margin: 0;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--hub-border);
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
+  line-height: 16px;
   text-transform: uppercase;
 }
-.tn-swiss-column > h3 > small,
-.tn-swiss-group > header small {
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
+/* The groups of a round share its height evenly, as the sheet spreads them; the tallest round sets it. */
+.tn-swiss-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 16px;
 }
-:is(.tn-swiss-column > h3, .tn-swiss-group > header) small[data-today] {
-  color: var(--hub-red);
-  font-weight: 800;
+.tn-swiss-record {
+  --tn-lean: var(--hub-border-strong);
+  display: grid;
+  gap: 6px;
+}
+.tn-swiss-record[data-lean="up"] {
+  --tn-lean: color-mix(in srgb, var(--hub-success) 75%, transparent);
+}
+.tn-swiss-record[data-lean="down"] {
+  --tn-lean: color-mix(in srgb, var(--hub-danger) 75%, transparent);
 }
 .tn-swiss-group {
-  --tn-lean: var(--hub-border-strong);
   position: relative;
   display: grid;
-  gap: 8px;
-  padding: 10px 10px 10px 12px;
+  gap: 6px;
+  padding: 8px 8px 8px 10px;
   border: 1px solid var(--hub-border);
   border-left: 3px solid var(--tn-lean);
   border-radius: var(--hub-radius-sm);
   background: var(--hub-surface);
-}
-.tn-swiss-group[data-lean="up"] {
-  --tn-lean: color-mix(in srgb, var(--hub-success) 75%, transparent);
-}
-.tn-swiss-group[data-lean="down"] {
-  --tn-lean: color-mix(in srgb, var(--hub-danger) 75%, transparent);
 }
 .tn-swiss-group > header,
 .tn-swiss-exit > header {
@@ -89,41 +83,53 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 10px;
+  gap: 2px 8px;
 }
 .tn-swiss-group > header > strong {
   color: var(--tn-lean);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
-  line-height: 24px;
+  line-height: 22px;
   font-variant-numeric: tabular-nums;
 }
-.tn-swiss-group[data-lean="even"] > header > strong {
+.tn-swiss-record[data-lean="even"] > .tn-swiss-group > header > strong {
   color: var(--hub-text);
 }
 .tn-swiss-group > header > span {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 8px;
+  gap: 6px;
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 700;
+  line-height: 16px;
+}
+.tn-swiss-group > header small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tn-swiss-group > header small[data-today] {
+  color: var(--hub-red);
+  font-weight: 800;
 }
 .tn-swiss-group > ul,
 .tn-swiss-exit > ul {
-  display: grid;
-  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.tn-swiss-group > ul {
+  display: grid;
+  gap: 4px;
+}
 .tn-swiss-group > ul > li {
   display: grid;
-  min-height: 34px;
+  min-height: 32px;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 4px 6px;
   border-radius: 6px;
   background: var(--hub-bg);
@@ -142,16 +148,17 @@
   opacity: 0.55;
 }
 .tn-swiss-blank {
-  width: 44px;
+  width: 32px;
   height: 2px;
   border-radius: 1px;
   background: var(--hub-border-strong);
 }
 .tn-swiss-score {
-  min-width: 40px;
+  min-width: 32px;
   color: var(--hub-muted);
   font-size: 13px;
   font-weight: 800;
+  line-height: 16px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -160,10 +167,12 @@
 }
 .tn-swiss-score[data-state="time"] {
   color: var(--hub-text);
+  font-size: 12px;
   font-weight: 700;
 }
 .tn-swiss-score[data-state="live"] {
   color: var(--hub-red);
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 .tn-swiss-score[data-state="open"] {
@@ -175,7 +184,7 @@
   color: var(--hub-accent);
 }
 .tn-swiss-waiting {
-  --stream-image-size: 22px;
+  --stream-image-size: 20px;
   --stream-image-radius: 5px;
   display: flex;
   flex-wrap: wrap;
@@ -185,16 +194,17 @@
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 700;
+  line-height: 16px;
 }
 .tn-swiss-waiting > span:first-child {
-  margin-right: 4px;
+  margin-right: 2px;
 }
 .tn-swiss-exit {
   --tn-exit: var(--hub-success);
   position: relative;
   display: grid;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 8px 10px;
   border-radius: var(--hub-radius-sm);
   background: color-mix(in srgb, var(--tn-exit) 14%, var(--hub-surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-exit) 45%, transparent);
@@ -204,9 +214,9 @@
 }
 .tn-swiss-exit > header > strong {
   color: var(--tn-exit);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
-  line-height: 24px;
+  line-height: 22px;
   font-variant-numeric: tabular-nums;
 }
 .tn-swiss-exit > header > span {
@@ -214,35 +224,36 @@
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
+  line-height: 16px;
   text-transform: uppercase;
 }
+/* Its places in one line, as the sheet's "TBD | TBD": the teams that hold one, then an empty slot for each still open. */
 .tn-swiss-exit > ul {
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tn-swiss-exit > ul > li {
+  display: flex;
+  min-width: 0;
+  min-height: 24px;
+  align-items: center;
 }
 .tn-swiss-exit > ul > li[data-open] {
-  padding: 3px 6px;
-  border: 1px dashed color-mix(in srgb, var(--tn-exit) 45%, transparent);
+  flex: 1 0 28px;
+  border: 1px dashed color-mix(in srgb, var(--tn-exit) 50%, transparent);
   border-radius: 6px;
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
 }
-/* On a phone a round fills most of the width; the next one peeks in from the side. */
+/* On a phone a round fills most of the width and the next one peeks in; its groups start under its head. */
 @media (max-width: 899.98px) {
   .tn-swiss {
-    grid-template-columns: none;
     grid-auto-columns: 84%;
-    gap: 18px;
+    gap: 0 18px;
     margin-inline: calc(var(--page-side, 0px) * -1);
     padding-inline: var(--page-side, 0px);
     scroll-snap-type: x mandatory;
   }
-  /* A round starts under its head rather than in the middle of the tallest one. */
-  .tn-swiss-column {
+  .tn-swiss-body {
     justify-content: flex-start;
-  }
-  .tn-swiss-column > h3 {
-    margin-bottom: 0;
   }
 }
