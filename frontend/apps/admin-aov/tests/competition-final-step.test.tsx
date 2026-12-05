@@ -67,7 +67,7 @@ const tableRows = () => [...document.querySelectorAll<HTMLElement>("tr[data-stat
 test("the result and the places stand before the awards", async () => {
   await step(played, { result: result("A"), awards: [{ title: "MVP", recipientName: "Nguyễn" }] })
 
-  const order = ["Vô địch", "Á quân", "Điền 4 thứ hạng", "Thua bán kết", "NGUYỄN"].map((part) => text().indexOf(part))
+  const order = ["Vô địch", "Á quân", "Điền 4 thứ hạng", "Thua bán kết", "NGUYEN"].map((part) => text().indexOf(part))
   assert.ok(!order.includes(-1))
   assert.deepEqual([order[0]! < order[4]!, order[2]! < order[4]!, order[3]! < order[4]!], [true, true, true])
 })

@@ -234,9 +234,10 @@ bị ngắt theo khổ ảnh chụp). Hồi chiêu là câu cuối như trang b�
 - Tiêu đề, nhãn, nút, tên mục và tên hiệu ứng viết hoa chữ đầu của cả cụm, không viết hoa từng chữ, không viết hoa
   toàn bộ. Đúng: `Kho trang bị`, `Lịch phát hành`, `Trói buộc tinh thần`. Sai: `Trói Buộc Tinh Thần`, `ĐỎ I CÔNG PHÉP`.
 - Tên riêng giữ chữ hoa của nó: `Gươm Loki`, `Phong ấn Uriel`, `Đường Caesar`, `Liên Quân Mobile`.
-- Tên thi đấu của tuyển thủ hiện viết hoa toàn bộ ở Stream và Admin, như màn hình giải đấu: `LAI BÂNG`, `PROE`. Hồ sơ
-  vẫn lưu tên như đã gõ, ô sửa tên hiện đúng như vậy; chỉ chỗ hiển thị đi qua `playerName`
-  (`@aov/ui/lib/player-name`). Tên đội, ban huấn luyện và bình luận viên giữ nguyên cách viết.
+- Tên thi đấu của tuyển thủ hiện viết hoa toàn bộ và không dấu ở Stream và Admin, như màn hình giải đấu: `LAI BANG`
+  (gõ `Lai Bâng`), `DUCTIEP` (gõ `ĐứcTiệp`), `PROE`. Chữ Thái, chữ Trung giữ nguyên. Hồ sơ vẫn lưu tên như đã gõ, ô
+  sửa tên hiện đúng như vậy; chỉ chỗ hiển thị đi qua `playerName` (`@aov/ui/lib/player-name`). Tên đội, ban huấn
+  luyện và bình luận viên giữ nguyên cách viết.
 - Tên trang bị viết như một cụm thường có tên riêng: `Quỷ kiếm`, `Thánh kiếm`, `Kiếm Muramasa`. 109 trên 112 món đã
   viết như vậy.
 - Tên chỉ số viết hoa chữ đầu khi đứng đầu dòng chỉ số hoặc làm nhãn; trong câu thì viết thường.
