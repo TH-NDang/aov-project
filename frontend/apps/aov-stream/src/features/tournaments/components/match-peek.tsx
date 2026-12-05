@@ -1,95 +1,218 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import { broadcastRoles, type GameSide, type PublishedGame } from "@aov/community-contracts"
-import { MatchStatus } from "../../../components/match-card"
+import { broadcastRoles, type GameSide, type PublishedGame, type Selection } from "@aov/community-contracts"
+import { BAN_FACE } from "@aov/ui/components/draft-marks"
+import { LocalTime } from "@aov/ui/components/local-time"
+import { formatInZone } from "@aov/ui/lib/time-zone"
+import { BestOf } from "../../../components/abbr"
+import { EntityPageLink, GoLink } from "../../../components/go-link"
+import { MvpBadge } from "../../../components/mvp-badge"
 import { RoundLabel } from "../../../components/round-label"
 import { Stage } from "../../../components/stage"
-import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
+import { matchUnderway } from "../../../lib/competition-model"
 import { crewGroups, mvpOf } from "../../../lib/crew-model"
-import { competitionMatchHref, matchSeriesId, orderedMatchGames, type CompetitionMatch } from "../../../lib/match-model"
+import {
+  competitionMatchHref,
+  matchSeriesId,
+  matchState,
+  orderedMatchGames,
+  type CompetitionMatch,
+} from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
+import { matchClock } from "../../../lib/match-time"
 import { gameWinner } from "../../../lib/series-model"
 import { matchGamesQuery } from "../../../lib/tournament-api"
 import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament-model"
+import { useNow } from "../../../lib/use-now"
 import { ReferenceArt } from "./reference-art"
 import "./match-peek.css"
-import { BestOf } from "../../../components/abbr"
 
+/** The whole day a match is played on, with its weekday and year, so the card says it without the list around it. */
+const FULL_DAY = { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" } as const
+
+/** A team over the score, its name opening its page. */
 function Team({ side }: { side: MatchSide }) {
   return (
     <span className="tn-peek-team" data-side={side.side} data-lost={side.lost || undefined}>
       <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />
-      <b title={side.fullName}>{side.brief}</b>
+      <b title={side.fullName}>
+        {side.teamId && side.known ? (
+          <EntityPageLink kind="TEAM" id={side.teamId} name={side.fullName} plain>
+            {side.brief}
+          </EntityPageLink>
+        ) : (
+          side.brief
+        )}
+      </b>
     </span>
   )
 }
 
 /**
- * Which team took each game, in order: a step towards its end of the line for every game won, so the line tells
- * whether a match was one-sided, traded blow for blow or turned around.
+ * When the match is played, in full: the hour, the weekday and the date. Pointed at, the hour shows in the time zone
+ * it was set in. A match on now or waiting for its result says so after it.
  */
-function Duel({ games, teamA }: { games: PublishedGame[]; teamA: string | null }) {
+function When({ entry }: { entry: CompetitionMatch }) {
+  const { text, languageTag } = useStreamLocale()
+  const now = useNow()
+  const { match, competition } = entry
+  const at = Date.parse(match.scheduledAt ?? "")
+  const live = matchUnderway(entry, now)
   return (
-    <span className="tn-peek-duel" aria-hidden="true">
-      {games.map((game) => {
-        const winner = gameWinner(game)
-        return <i key={game.id} data-side={winner == null ? undefined : winner === teamA ? "a" : "b"} />
-      })}
-    </span>
+    <p className="tn-peek-when">
+      <StreamIcon name="clock" size={14} />
+      {!Number.isNaN(at) ? (
+        <LocalTime
+          value={match.scheduledAt}
+          sourceTimeZone={competition.content.plan.timezone}
+          label={(zone) => `${matchClock(at, zone, languageTag)} · ${formatInZone(at, zone, FULL_DAY, languageTag)}`}
+          locale={languageTag}
+        />
+      ) : match.day ? (
+        <LocalTime value={match.day} format={FULL_DAY} locale={languageTag} />
+      ) : (
+        <span>{text("Chờ lịch", "To be scheduled")}</span>
+      )}
+      {live && <em data-state="live">{text("Đang diễn ra", "Live")}</em>}
+      {!live && matchState(entry, now) === "PENDING" && <em>{text("Chờ kết quả", "Awaiting result")}</em>}
+    </p>
   )
 }
 
-/** The five heroes of one side in lane order; the one the game's MVP played wears a star. */
-function Faces({ game, side, slot }: { game: PublishedGame; side: GameSide; slot: "a" | "b" }) {
+/** Who took each game, in order: the logo of its winner, so the run of a match reads before its games are read. */
+function Run({ games, sides }: { games: PublishedGame[]; sides: [MatchSide, MatchSide] }) {
   const { text } = useStreamLocale()
-  const { mvpPlayerId, winner } = game.content
   return (
-    <span className="tn-peek-faces" data-slot={slot} data-lost={(winner && winner !== side.side) || undefined}>
-      {orderedParticipants(side.participants).map((seat) => {
-        const mvp = !!mvpPlayerId && seat.playerId === mvpPlayerId
+    <ol className="tn-peek-run" aria-label={text("Đội thắng từng ván", "Who took each game")}>
+      {games.map((game) => {
+        const { number } = game.content
+        const winner = gameWinner(game)
+        const side = sides.find((one) => one.teamId != null && one.teamId === winner)
+        const said = side
+          ? text(`Ván ${number}: ${side.fullName} thắng`, `Game ${number}: ${side.fullName} won`)
+          : text(`Ván ${number}: chưa có kết quả`, `Game ${number}: no result yet`)
         return (
-          <span key={seat.lane} className="tn-peek-face" data-mvp={mvp || undefined}>
-            <ReferenceArt catalog={game.catalog} kind="heroes" selection={seat.hero} />
-            {mvp && <span className="sr-only">{text("MVP của ván", "MVP of the game")}</span>}
-          </span>
+          <li key={game.id} data-side={side?.side}>
+            <Tip label={said}>
+              <span className="tn-peek-run-mark" role="img" aria-label={said} tabIndex={0}>
+                {side ? <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} /> : number}
+              </span>
+            </Tip>
+          </li>
         )
       })}
-    </span>
+    </ol>
   )
 }
 
+const present = (selection?: Selection | null): selection is Selection => !!(selection?.id || selection?.name)
+
+/**
+ * One team in one game: its five heroes in lane order on the colour of the side of the map it played, the hero of the
+ * game's MVP framed in gold, and under them the heroes it banned. The team that took the game wears the green of a win.
+ */
+function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; slot: "a" | "b"; won: boolean }) {
+  const { text } = useStreamLocale()
+  const { mvpPlayerId, winner } = game.content
+  const map = side.side === "BLUE" ? text("Phe xanh", "Blue side") : text("Phe đỏ", "Red side")
+  const team = game.teams[side.teamId]?.name ?? ""
+  const bans = side.bans.filter(present)
+  return (
+    <div
+      className="tn-peek-side"
+      data-slot={slot}
+      data-map={side.side}
+      data-won={won || undefined}
+      data-lost={(winner != null && !won) || undefined}
+    >
+      <span className="tn-peek-faces" role="group" aria-label={`${team}, ${map.toLocaleLowerCase()}`}>
+        {orderedParticipants(side.participants).map((seat) => {
+          const mvp = !!mvpPlayerId && seat.playerId === mvpPlayerId
+          return (
+            <span key={seat.lane} className="tn-peek-face" data-mvp={mvp || undefined}>
+              <ReferenceArt catalog={game.catalog} kind="heroes" selection={seat.hero} />
+              {mvp && <span className="sr-only">{text("MVP của ván", "MVP of the game")}</span>}
+            </span>
+          )
+        })}
+      </span>
+      {bans.length > 0 && (
+        <span className="tn-peek-bans" role="group" aria-label={text(`${team} cấm`, `${team} banned`)}>
+          {bans.map((ban, index) => (
+            <ReferenceArt
+              key={index}
+              catalog={game.catalog}
+              kind="heroes"
+              selection={ban}
+              peek={false}
+              className={`tn-peek-ban ${BAN_FACE}`}
+            />
+          ))}
+        </span>
+      )}
+      <Tip label={map}>
+        <span className="tn-peek-map" role="img" aria-label={map} />
+      </Tip>
+    </div>
+  )
+}
+
+/** How long a game lasted, read as a length and not as an hour of the day. */
+function Length({ number, seconds }: { number: number; seconds: number | null | undefined }) {
+  const { text } = useStreamLocale()
+  if (!seconds) return <span className="tn-peek-length">–</span>
+  const [minutes, rest] = [Math.floor(seconds / 60), Math.floor(seconds % 60)]
+  const said = text(`Ván ${number} kéo dài ${minutes} phút ${rest} giây`, `Game ${number} lasted ${minutes}m ${rest}s`)
+  return (
+    <Tip label={said}>
+      <span className="tn-peek-length" role="img" aria-label={said} tabIndex={0}>
+        <StreamIcon name="timer" size={12} />
+        {clock(seconds)}
+      </span>
+    </Tip>
+  )
+}
+
+/** A game between the heroes of its two teams: its number, which opens it, how long it lasted and its MVP. */
 function Game({ game }: { game: PublishedGame }) {
   const { text } = useStreamLocale()
-  const { number, durationSeconds, winner } = game.content
+  const { number, durationSeconds, winner, mvpPlayerId } = game.content
   const [first, second] = seriesSides(game)
   if (!first || !second) return null
   const won = winner === first.side ? "a" : winner === second.side ? "b" : undefined
-  const name = (side: GameSide) => game.teams[side.teamId]?.name ?? ""
+  const mvp = mvpOf(mvpPlayerId, game.players)
+  const taker = won && game.teams[(won === "a" ? first : second).teamId]?.name
   return (
     <li data-won={won}>
-      <Link to={`/games/${game.id}`}>
-        <Faces game={game} side={first} slot="a" />
-        <span className="tn-peek-clock">
-          <b>{text(`Ván ${number}`, `Game ${number}`)}</b>
-          <span>{durationSeconds ? clock(durationSeconds) : "–"}</span>
-          {won && (
-            <span className="sr-only">
-              {text(`${name(won === "a" ? first : second)} thắng`, `${name(won === "a" ? first : second)} won`)}
+      <Side game={game} side={first} slot="a" won={won === "a"} />
+      <span className="tn-peek-mid">
+        <Link className="tn-peek-open" to={`/games/${game.id}`}>
+          {text(`Ván ${number}`, `Game ${number}`)}
+          {taker && <span className="sr-only">{text(`, ${taker} thắng`, `, ${taker} won`)}</span>}
+        </Link>
+        <Length number={number} seconds={durationSeconds} />
+        {mvp && (
+          <span className="tn-peek-mvp">
+            <MvpBadge label={text(`MVP ván ${number}`, `MVP of game ${number}`)} />
+            <span title={mvp.name}>
+              <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} plain />
             </span>
-          )}
-        </span>
-        <Faces game={game} side={second} slot="b" />
-      </Link>
+          </span>
+        )}
+      </span>
+      <Side game={game} side={second} slot="b" won={won === "b"} />
     </li>
   )
 }
 
 /**
- * A match at a glance, without leaving the bracket: both teams on their stage, who took each game, then every game's
- * heroes. Its page has the rest.
+ * A match at a glance, without leaving the bracket or the schedule: both teams on their stage with the hour it is
+ * played, who took each game, then every game's heroes and bans. Teams, MVPs and casters open their pages; the match's
+ * page has the rest.
  */
 export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
   const { text, languageTag } = useStreamLocale()
@@ -102,7 +225,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
   const mvp = mvpOf(series?.mvpPlayerId, content.players)
   const casters = crewGroups(series?.broadcast, content.people, broadcastRoles)
     .filter((group) => group.role === "CASTER")
-    .flatMap((group) => group.people.map((person) => person.name))
+    .flatMap((group) => group.people)
   return (
     <div className="tn-peek">
       <Stage
@@ -120,8 +243,8 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
           <span>
             <BestOf games={entry.match.bestOf} />
           </span>
-          <MatchStatus entry={entry} />
         </p>
+        <When entry={entry} />
         <div className="tn-peek-teams">
           <Team side={a} />
           <span className="tn-peek-score">
@@ -137,7 +260,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
           </span>
           <Team side={b} />
         </div>
-        {games.length > 0 && <Duel games={games} teamA={a.teamId} />}
+        {games.length > 0 && <Run games={games} sides={[a, b]} />}
       </Stage>
       {games.length > 0 ? (
         <ol className="tn-peek-games">
@@ -160,18 +283,26 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
             {mvp && (
               <span>
                 <MvpBadge label={text("MVP trận", "Match MVP")} />
-                <b>{mvp.name}</b>
+                <b>
+                  <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} />
+                </b>
               </span>
             )}
             {casters.length > 0 && (
               <span>
                 <StreamIcon name="message" size={14} />
-                {casters.join(", ")}
+                <span className="sr-only">{text("Bình luận viên:", "Casters:")}</span>
+                {casters.map((person, index) => (
+                  <span key={person.pageId}>
+                    <GoLink to={person.href}>{person.name}</GoLink>
+                    {index < casters.length - 1 && ","}
+                  </span>
+                ))}
               </span>
             )}
           </p>
         )}
-        <Link to={competitionMatchHref(entry.competition.id, entry.match.key)}>
+        <Link className="tn-peek-more" to={competitionMatchHref(entry.competition.id, entry.match.key)}>
           {text("Mở trang trận", "Open the match")}
           <StreamIcon name="arrow" size={16} />
         </Link>
