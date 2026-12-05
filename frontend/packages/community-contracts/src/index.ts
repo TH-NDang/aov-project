@@ -26,6 +26,23 @@ export type TeamContent = {
   /** The logo drawn for a dark background; without it logoUrl serves both themes. */
   logoDarkUrl?: string | null
   aliases?: string[]
+  /** The team's own colour (#rrggbb), the ground its logo stands on in a team plate; without it no plate is drawn. */
+  brandColor?: string | null
+  /** How the logo is drawn on that colour. */
+  brandLogo?: BrandLogo | null
+}
+/**
+ * `SOLID`: the logo in one ink, white or black by the colour's lightness. `CUTOUT`: the same ink with the parts of the
+ * colour itself left open, so they become the plate. `ORIGINAL`: the logo as it is, in the version drawn for a ground
+ * that light or dark.
+ */
+export type BrandLogo = "SOLID" | "CUTOUT" | "ORIGINAL"
+/** A colour of a team's logo and the share of the logo it covers, read by the service (ADR-050). */
+export type TeamColorSwatch = { color: string; share: number }
+/** The colours of a team's logo, the most common first, and the plate they suggest; empty for a logo it cannot read. */
+export type TeamColorReading = {
+  swatches: TeamColorSwatch[]
+  suggestion?: { color: string; logo: BrandLogo } | null
 }
 export type CareerStatus = "ACTIVE" | "INACTIVE" | "RETIRED" | "UNKNOWN"
 export type PlayerContent = {
