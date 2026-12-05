@@ -1,6 +1,6 @@
 import unittest
 
-from apply_fills import fit_build, fit_fights, merged
+from apply_fills import fit_build, fit_draft, fit_fights, merged
 
 
 def game(**content):
@@ -14,10 +14,17 @@ def game(**content):
 FIGHT = {"id": "auto-1", "fromSeconds": 300, "toSeconds": 320}
 
 
+def draft(*seconds, start=100, locked=200):
+    picks = [("BLUE", "h1"), ("RED", "h3"), ("BLUE", "h2")]
+    return {"startSecond": start, "lockedSecond": locked,
+            "turns": [{"order": i + 1, "kind": "PICK", "side": side, "hero": {"id": hero}, "atSecond": at}
+                      for i, ((side, hero), at) in enumerate(zip(picks, seconds))]}
+
+
 class MergedTest(unittest.TestCase):
     def test_empty_fields_are_filled(self):
         fills = {"start": {"sourceTimestampSeconds": 1200, "pauses": [{"atSeconds": 400, "durationSeconds": 60}]},
-                 "fights": [FIGHT], "draft": {"turns": [{"order": 1}]},
+                 "fights": [FIGHT], "draft": draft(110, 120, 130),
                  "players": [{"side": "BLUE", "heroId": "h1", "playerId": "p1"}],
                  "builds": [{"side": "RED", "heroId": "h3", "steps": [{"item": {"id": "i"}}]}]}
 
@@ -84,3 +91,28 @@ class FitFightsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FitDraftTest(unittest.TestCase):
+    def test_a_second_earlier_than_the_turn_before_is_cleared(self):
+        fitted = fit_draft(draft(110, 140, 137), 1200, game()["sides"])
+
+        self.assertEqual([t["atSecond"] for t in fitted["turns"]], [110, 140, None])
+
+    def test_marks_after_the_game_start_clear_the_seconds(self):
+        fitted = fit_draft(draft(110, 120, 130, start=1300, locked=1400), 1200, game()["sides"])
+
+        self.assertEqual((fitted["startSecond"], fitted["lockedSecond"]), (None, None))
+        self.assertEqual([t["atSecond"] for t in fitted["turns"]], [None, None, None])
+
+    def test_a_draft_without_a_hero_of_the_line_up_is_not_filled(self):
+        sides = game()["sides"]
+        sides[1]["participants"].append({"hero": {"id": "h9"}})
+
+        self.assertIsNone(fit_draft(draft(110, 120, 130), 1200, sides))
+
+    def test_a_pick_without_a_hero_is_not_filled(self):
+        d = draft(110, 120, 130)
+        d["turns"][1]["hero"] = None
+
+        self.assertIsNone(fit_draft(d, 1200, game()["sides"]))
