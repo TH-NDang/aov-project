@@ -837,6 +837,24 @@ nền sáng gần như biến mất trên nền tối, và ngược lại.
 - Nguồn: Liquipedia ghi `image`/`imagedark` trong infobox và đặt tên tệp `… lightmode`/`… darkmode`
   (`… allmode` là bản dùng chung). Tải ảnh và gắn vào dữ liệu thật cần người dùng đồng ý.
 
+## Màu đội và khung logo (05/12/2026, ADR-050)
+
+Như ảnh lịch của ban tổ chức AIC 2026, Stream đặt logo đội trên một khung mang màu của đội. Màu là quyết định của biên tập
+viên; máy chủ chỉ gợi ý.
+
+- Hồ sơ đội (`team`) có thêm `brandColor` (`#rrggbb`, lưu chữ thường) và `brandLogo` (`SOLID` vẽ logo một màu, `CUTOUT`
+  khoét màu nền khỏi logo, `ORIGINAL` giữ màu gốc), không bắt buộc. Màu sai dạng hay `brandLogo` không kèm màu trả 400.
+  Công bố hồ sơ đội từ danh mục giữ hai trường đã có; snapshot của giải chép chúng như các trường khác của đội.
+- `POST /admin/team-colors` đọc logo từ máy chủ ảnh của site (`community.team-colors.image-hosts`, mặc định
+  `img.athahub.com`; không theo chuyển hướng, tối đa 8 MB) và trả tối đa 4 màu có sắc độ cùng màu xám tối và xám nhạt
+  khi chúng đủ nhiều, kèm tỷ lệ, và một gợi ý màu với cách vẽ. Logo đen trắng nhận nền trung tính `#f2f0eb` hay `#202330`
+  và giữ màu gốc. Mực trên khung là đen khi độ sáng tương đối của màu trên 0,36, trắng khi thấp hơn.
+- Admin: bảng sửa đội có ô "Màu đội" dưới hai ô logo: hai khung xem trước đối nhau, nút "Gợi ý" (đặt màu và cách vẽ), các
+  màu đọc được, ô chọn màu, ô mã màu, "Một màu / Khoét nền / Giữ nguyên" và "Bỏ màu". Bỏ màu thì bỏ cả cách vẽ.
+- Stream: lịch thi đấu (theo vòng và theo ngày), "Hôm nay" ở tổng quan và đầu trang trận vẽ đội có màu trên khung có mũi
+  chỉ về đội đối diện (`TeamPlate` của `@aov/ui`, qua `TeamMark` của Stream). Khung hợp cả giao diện sáng và tối; đội chưa
+  có màu hiện logo như cũ. Màu chỉ đến Stream khi giải được công bố lại.
+
 ## Người không có ảnh (24/11/2026)
 
 Máy chủ không giữ và không trả ảnh của tuyển thủ và nhân sự. `photoUrl` của tuyển thủ và `avatarUrl` của người trong
@@ -1703,6 +1721,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /admin/tournaments/facets?q=&alsoRegions=&status=&tier=&region=&year=&level= | {total,statuses,tiers,regions,years}: số giải mỗi giá trị lọc còn lại theo từ khóa và các bộ lọc khác; `level=MAIN` đếm theo giải chính |
 | GET /admin/tournaments/{id}/game-patches | Mùa và patch của từng ván: tự ghi (`GAME`), theo dòng phiên bản của giai đoạn (`STAGE`) hoặc không có (`NONE`) |
 | GET /admin/tournaments/parts?parentId= | Các phần chưa xóa của một giải chính, hoặc mọi phần khi bỏ `parentId`: [{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn}] |
+| POST /admin/team-colors | Cần tournament:write. {logoUrl?,logoDarkUrl?} (ít nhất một, địa chỉ trên máy chủ ảnh của site): {swatches:[{color,share}],suggestion?:{color,logo}}; `logo` SOLID, CUTOUT hoặc ORIGINAL; `suggestion` trống khi không đọc được ảnh (xem "Màu đội và khung logo") |
 | GET /admin/teams?q=&sort=&tournamentId=&state=&page=&size= | sort RECENT (mặc định), NAME, UPDATED. Dòng có thêm `lastActiveOn`, `context` TOURNAMENT khi thuộc giải; hai trường này không có khi không áp dụng |
 | GET /admin/players?q=&sort=&teamId=&tournamentId=&state=&page=&size= | Như trên; `context` là TEAM_IN_TOURNAMENT, TEAM hoặc TOURNAMENT |
 | POST /admin/players?allowSameName= | Tạo tuyển thủ; 409 `TOURNAMENT_PLAYER_SAME_NAME` khi trùng tên cùng quốc gia (xem "Tuyển thủ trùng tên và gộp hồ sơ") |
