@@ -209,7 +209,7 @@ export function PublicCompetitionPage() {
             />
           )}
           {tab === "overview" && (
-            <CompetitionOverview view={view} matches={matches} statistics={counted} openTab={openTab} />
+            <CompetitionOverview view={view} matches={matches} statistics={counted} openTab={openTab} stages={stages} />
           )}
           {tab === "matches" && (
             <AskedStage value={asked}>

@@ -58,7 +58,9 @@ export function MatchSpotlight({ entry }: { entry: CompetitionMatch }) {
             <>
               <span className="tn-live">{text("Đang diễn ra", "Live")}</span>
               <span>
-                {text("Bắt đầu", "Started")} <MatchTime entry={entry} />
+                {/* Only the hour: a match on now began a few hours ago at most, and the hour fits one line on a
+                    phone. Pointing at it still gives the whole time. */}
+                {text("Bắt đầu", "Started")} <MatchTime entry={entry} dayNamed />
               </span>
             </>
           ) : left ? (

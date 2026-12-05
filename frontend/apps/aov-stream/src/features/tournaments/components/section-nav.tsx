@@ -10,11 +10,16 @@ type Mark = { element: HTMLElement; label: string; level: 1 | 2 }
 /** The list says nothing a reader could not find by scrolling a few times. */
 const LEAST_MARKS = 3
 
-/** The parts of the page under `root` in the order they stand, those not drawn left out. */
+/**
+ * The parts of the page under `root` in the order they stand from the top, those not drawn left out. Where a page has
+ * two columns, their parts interleave as a reader meets them, not in the order of the markup.
+ */
 function readMarks(root: HTMLElement): Mark[] {
   return [...root.querySelectorAll<HTMLElement>("[data-toc]")]
     .filter((element) => !!element.dataset.toc && element.getClientRects().length > 0)
-    .map((element) => ({ element, label: element.dataset.toc!, level: element.dataset.tocLevel === "2" ? 2 : 1 }))
+    .map((element) => ({ element, top: element.getBoundingClientRect().top }))
+    .sort((one, other) => one.top - other.top)
+    .map(({ element }) => ({ element, label: element.dataset.toc!, level: element.dataset.tocLevel === "2" ? 2 : 1 }))
 }
 
 const sameMarks = (one: Mark[], other: Mark[]) =>
@@ -26,7 +31,10 @@ const sameMarks = (one: Mark[], other: Mark[]) =>
       mark.level === other[index]!.level,
   )
 
-/** The parts of the page, read again whenever what is under `root` changes, as a tab or a filter redraws it. */
+/**
+ * The parts of the page, read again whenever what is under `root` changes, as a tab or a filter redraws it, and when
+ * the window changes size, which can move the parts of two columns past each other.
+ */
 function useMarks(root: RefObject<HTMLElement | null>) {
   const [marks, setMarks] = useState<Mark[]>([])
   useEffect(() => {
@@ -48,8 +56,10 @@ function useMarks(root: RefObject<HTMLElement | null>) {
       attributes: true,
       attributeFilter: ["data-toc", "data-toc-level", "hidden"],
     })
+    window.addEventListener("resize", read)
     return () => {
       watch.disconnect()
+      window.removeEventListener("resize", read)
       cancelAnimationFrame(frame)
     }
   }, [root])

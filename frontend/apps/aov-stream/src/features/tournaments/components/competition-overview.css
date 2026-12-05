@@ -24,9 +24,11 @@
 .tn-ongoing-side:not(:has(> *)) {
   display: none;
 }
+/* A narrow wide window keeps both columns, the side one narrower: one column would put the day after the dossier. */
 @media (max-width: 1079.98px) {
   .tn-ongoing {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(272px, 300px);
+    gap: 24px;
   }
 }
 /* On a phone everything reads down one column. */

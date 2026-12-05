@@ -2,11 +2,13 @@ import type { ReactNode } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
 import { LocalTime } from "@aov/ui/components/local-time"
+import { isValidTimeZone, timeZoneLabel, useUserTimeZone, utcOffsetLabel } from "@aov/ui/lib/time-zone"
 import { GoLink } from "../../../components/go-link"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { codeName, COMPETITION_TYPE_NAMES, VENUE_MODE_NAMES } from "../../../lib/competition-model"
 import { stageName } from "../../../lib/match-labels"
+import { useNow } from "../../../lib/use-now"
 import { RegionCircuit } from "./region-circuit"
 
 /**
@@ -16,11 +18,19 @@ import { RegionCircuit } from "./region-circuit"
  */
 export function CompetitionFacts({ view, wide = false }: { view: CompetitionView; wide?: boolean }) {
   const { text, languageTag } = useStreamLocale()
+  const reader = useUserTimeZone()
+  const now = useNow()
   const { tournament, plan, organizer, circuit } = view.content
   const circuitName =
     circuit &&
     (circuit.shortName && circuit.shortName !== circuit.name ? `${circuit.name} (${circuit.shortName})` : circuit.name)
   const venues = plan.venues.filter((venue) => venue.name || venue.city)
+  // Every time on the page is shown in the reader's zone; the schedule's own is worth a line only where it differs.
+  const on = tournament.startsOn ?? now
+  const scheduleZone =
+    plan.timezone &&
+    (!isValidTimeZone(plan.timezone) || utcOffsetLabel(plan.timezone, on) !== utcOffsetLabel(reader, on)) &&
+    timeZoneLabel(plan.timezone, on, languageTag)
   const stageOf = (code: string) => plan.stages.find((stage) => stage.code === code)?.name
   const rows: [string, ReactNode][] = [
     [
@@ -88,7 +98,7 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
           )
         }),
     ],
-    [text("Múi giờ của lịch", "Schedule time zone"), plan.timezone],
+    [text("Múi giờ của lịch", "Schedule time zone"), scheduleZone],
   ]
   const links = [
     ...(tournament.links ?? []),
@@ -97,7 +107,7 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
       : []),
   ]
   return (
-    <section className="tn-side-card">
+    <section className="tn-side-card" data-toc={text("Thông tin", "Information")}>
       <h2>{text("Thông tin", "Information")}</h2>
       <dl className="tn-facts" data-variant={wide ? "wide" : undefined}>
         {rows.map(([label, value]) =>

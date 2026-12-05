@@ -45,17 +45,31 @@ export function dayMoment(day: string, timeZone: string, clock = "12:00") {
   }
 }
 
-/** Every day that has matches, in the order of the calendar, each with its matches earliest first. */
+/**
+ * Every day that has matches, in the order of the calendar, each with its matches earliest first. A match with a day
+ * but no hour yet, such as one of a Swiss round not paired yet, counts on the day its plan gives, the same in every
+ * zone, after that day's matches that have an hour; a day of such matches alone is placed at its noon.
+ */
 export function matchDays(entries: CompetitionMatch[], timeZone: string): MatchDay[] {
   const days = new Map<string, MatchDay>()
   const dated = entries.filter((entry) => !Number.isNaN(startOf(entry))).sort((a, b) => startOf(a) - startOf(b))
-  for (const entry of dated) {
-    const day = dayKeyInZone(startOf(entry), timeZone)
-    const known = days.get(day) ?? { day, at: startOf(entry), items: [] }
+  const dayOnly = entries.filter(
+    (entry) => Number.isNaN(startOf(entry)) && !Number.isNaN(dayMoment(entry.match.day ?? "", timeZone)),
+  )
+  for (const entry of [...dated, ...dayOnly]) {
+    const day = playDay(entry, timeZone)!
+    const start = startOf(entry)
+    const known = days.get(day) ?? { day, at: Number.isNaN(start) ? dayMoment(day, timeZone) : start, items: [] }
     known.items.push(entry)
     days.set(day, known)
   }
   return [...days.values()].sort((x, y) => x.day.localeCompare(y.day))
+}
+
+/** The start of the first match of a day that has its hour; null while none of them has one. */
+export function dayStart(day: MatchDay): number | null {
+  const starts = day.items.map(startOf).filter((start) => !Number.isNaN(start))
+  return starts.length ? Math.min(...starts) : null
 }
 
 /**
