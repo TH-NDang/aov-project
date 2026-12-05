@@ -26,6 +26,7 @@ import com.wikiaov.community.tournament.internal.archive.application.RecordLifec
 import com.wikiaov.community.tournament.internal.archive.application.RegistryArchivePolicy;
 import com.wikiaov.community.tournament.internal.catalog.application.WikiCatalog;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.ArcanaAllocation;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.BrandLogo;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.BuildPlace;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.BuildRole;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.BuildStep;
@@ -803,6 +804,26 @@ class TournamentApiIntegrationTest {
                             new Team("invalid-alias-" + UUID.randomUUID(), "Team", null, null, null, aliases)))))
                     .andExpect(status().isBadRequest());
         }
+    }
+
+    @Test
+    void aTeamKeepsItsColourAndHowItsLogoStandsOnIt() throws Exception {
+        String key = UUID.randomUUID().toString();
+        var team = create("teams", new Team("brand-" + key, "Brand " + key, null, null, null, List.of(), null,
+                "#E3101A", BrandLogo.CUTOUT));
+        mvc.perform(authorized(get(ADMIN + "/teams/" + team.get("id"))))
+                .andExpect(jsonPath("$.content.brandColor").value("#e3101a"))
+                .andExpect(jsonPath("$.content.brandLogo").value("CUTOUT"));
+        for (var invalid : List.of(new Team("brand-red-" + key, "Red", null, null, null, List.of(), null, "red", null),
+                new Team("brand-short-" + key, "Short", null, null, null, List.of(), null, "#fff", null),
+                new Team("brand-alone-" + key, "Alone", null, null, null, List.of(), null, null, BrandLogo.SOLID))) {
+            mvc.perform(authorized(post(ADMIN + "/teams")).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(Map.of("content", invalid))))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(authorized(post(ADMIN + "/team-colors")).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("logoUrl", "https://example.com/logo.png"))))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

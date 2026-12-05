@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -51,7 +52,11 @@ public final class TournamentContent {
         SWAP
     }
 
-    /** {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes. */
+    /**
+     * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
+     * {@code brandColor} is the team's own colour ({@code #rrggbb}), the ground its logo stands on in a team plate, and
+     * {@code brandLogo} says how the logo is drawn on that colour; without a colour readers show the logo as before.
+     */
     public record Team(
             String code,
             String name,
@@ -59,12 +64,17 @@ public final class TournamentContent {
             String country,
             String logoUrl,
             List<String> aliases,
-            String logoDarkUrl
+            String logoDarkUrl,
+            @Nullable String brandColor,
+            @Nullable BrandLogo brandLogo
     ) {
         public Team {
             aliases = aliases == null
                     ? List.of()
                     : aliases.stream().map(value -> value == null ? null : value.strip()).toList();
+            brandColor = brandColor == null || brandColor.isBlank()
+                    ? null
+                    : brandColor.strip().toLowerCase(Locale.ROOT);
         }
 
         public Team(String code, String name, String shortName, String country, String logoUrl) {
@@ -75,6 +85,22 @@ public final class TournamentContent {
                 List<String> aliases) {
             this(code, name, shortName, country, logoUrl, aliases, null);
         }
+
+        public Team(String code, String name, String shortName, String country, String logoUrl,
+                List<String> aliases, String logoDarkUrl) {
+            this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, null, null);
+        }
+    }
+
+    /**
+     * How a team's logo is drawn on its colour: {@code SOLID} in one ink, white or black by the colour's lightness;
+     * {@code CUTOUT} the same ink with the parts of the colour itself left open, so they become the plate; {@code
+     * ORIGINAL} as it is, in the version drawn for a background that light or dark.
+     */
+    public enum BrandLogo {
+        SOLID,
+        CUTOUT,
+        ORIGINAL
     }
 
     /**

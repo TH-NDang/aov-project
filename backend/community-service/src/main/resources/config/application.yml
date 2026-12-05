@@ -88,6 +88,10 @@ community:
     translation-batch: 40
     translation-every: PT3S
     translations-per-hour: 2000
+  team-colors:
+    # A team's colour is suggested from its logo, downloaded from the site's own image host only (ADR-050).
+    image-hosts: ${COMMUNITY_TEAM_COLOR_IMAGE_HOSTS:img.athahub.com,localhost,127.0.0.1}
+    max-image-bytes: 8000000
   image-reader:
     # The image reader of the match recorder (ADR-045) on the stack's own network; empty turns reading pictures off.
     url: ${IMAGE_READER_URL:}

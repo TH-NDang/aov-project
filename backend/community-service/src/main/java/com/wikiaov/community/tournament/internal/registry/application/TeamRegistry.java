@@ -17,6 +17,7 @@ import com.wikiaov.community.tournament.internal.media.application.CompetitionMe
 import com.wikiaov.community.tournament.internal.registry.persistence.TeamRecord;
 import com.wikiaov.community.tournament.internal.registry.persistence.TeamRepository;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 /** Runs inside the transaction of the facade that calls it. */
 @Service
 public class TeamRegistry {
+    private static final Pattern BRAND_COLOR = Pattern.compile("#[0-9a-f]{6}");
     private final RegistryArchivePolicy archives;
     private final CompetitionMedia media;
     private final TeamRepository repository;
@@ -86,6 +88,16 @@ public class TeamRegistry {
         }
         TournamentErrors.required(content.name(), "name");
         validateAliases(content);
+        validateBrand(content);
+    }
+
+    private static void validateBrand(Team content) {
+        if (content.brandColor() != null && !BRAND_COLOR.matcher(content.brandColor()).matches()) {
+            throw TournamentErrors.invalid("brandColor must be a colour written as #rrggbb.");
+        }
+        if (content.brandLogo() != null && content.brandColor() == null) {
+            throw TournamentErrors.invalid("brandLogo needs a brandColor to stand on.");
+        }
     }
 
     private static void validateAliases(Team content) {
