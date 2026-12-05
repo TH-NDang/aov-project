@@ -46,7 +46,7 @@
     width: var(--bracket-card);
     margin: 0;
     color: var(--muted-foreground);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     line-height: 20px;
   }
@@ -116,7 +116,7 @@
     grid-template-rows: 24px 1fr 1fr;
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--aov-radius-card);
     background: var(--card);
     color: var(--foreground);
     text-align: left;
@@ -151,7 +151,7 @@
   /* The number the organizer gives the match: M1. */
   .adm-bracket-code {
     color: var(--foreground);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.02em;
   }
   .adm-bracket-card[data-weight="final"] .adm-bracket-code {

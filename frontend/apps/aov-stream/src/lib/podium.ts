@@ -35,7 +35,7 @@ function bracketPlaces(view: CompetitionView, won: Champion): PodiumPlace[] {
     const [id, after] = [order[index], order[index + 1]]
     const node = outIn(id)
     const team = id ? teams[id] : undefined
-    if (!id || !node || !team || (after && outIn(after)?.column === node.column)) break
+    if (!id || !node || !team || (after && outIn(after)?.played === node.played)) break
     places.push({ place: index + 1, team: { ...team, id }, out: node.entry })
   }
   return places

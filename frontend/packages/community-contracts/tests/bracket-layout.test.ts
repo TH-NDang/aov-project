@@ -28,7 +28,23 @@ test("the lower lane stands under the upper one and the grand final between them
     { key: "lower", row: 2 },
     { key: "final", row: 1.5 },
   ])
-  assert.deepEqual(places(doubleElimination).GF, ["final", 4, 1.5])
+  assert.deepEqual(places(doubleElimination).GF, ["final", 3, 1.5])
+})
+
+test("the lower lane starts in the first column, under the upper lane's first round, yet counts its rounds as played", () => {
+  const nodes = Object.fromEntries(grid(eightInTwoLanes).nodes.map((node) => [node.match.key, node]))
+
+  assert.deepEqual(
+    ["L1", "L3", "LS", "LF", "GF"].map((key) => [nodes[key]!.column, nodes[key]!.played]),
+    [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+    ],
+  )
+  assert.equal(grid(eightInTwoLanes).columns, 5)
 })
 
 test("only a winner's way is drawn, from each match to the next one in its lane", () => {

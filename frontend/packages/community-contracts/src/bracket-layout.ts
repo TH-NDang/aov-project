@@ -16,6 +16,11 @@ export type BracketNode<Entry> = {
   match: PlannedMatch
   lane: BracketLane
   column: number
+  /**
+   * The column of its round in the order the rounds are played. The lower lane is drawn from the first column, so a
+   * match there may stand a column before the one its round is played in; numbers and a team's way go by this one.
+   */
+  played: number
   /** Where the middle of the card stands, in cards from the top of the bracket. */
   row: number
   round: BracketRound
@@ -69,6 +74,19 @@ export function bracketGrid<Entry>(
     const [end] = laneEnds as [Item]
     for (const item of lower) columns.set(item, end.column - (end.round.order - item.round.order))
   }
+  const played = new Map(columns)
+  // A lower lane is fed by the losers of the upper lane's first round, so it would start a column after it and leave
+  // that column empty under the upper lane. It is drawn from the first column instead, and what it leads to follows.
+  const upperStart = Math.min(...matches.filter((item) => item.lane === "upper").map((item) => columns.get(item)!))
+  const lowerStart = Math.min(...lower.map((item) => columns.get(item)!))
+  if (lower.length && lowerStart > upperStart) {
+    for (const item of lower) columns.set(item, columns.get(item)! - (lowerStart - upperStart))
+    const finals = matches.filter((item) => item.lane === "final").sort((x, y) => played.get(x)! - played.get(y)!)
+    for (const item of finals) {
+      const before = feeders(item).map((feeder) => columns.get(feeder.item)!)
+      if (before.length) columns.set(item, Math.max(...before) + 1)
+    }
+  }
   const rows = new Map<Item, number>()
   const headings: BracketLayout<Entry>["lanes"] = []
   let next = 0
@@ -97,10 +115,12 @@ export function bracketGrid<Entry>(
     headings.push({ key: "final", row: rows.get(item)! })
   }
   const lastColumn = Math.max(0, ...columns.values())
+  const lastPlayed = Math.max(0, ...played.values())
   for (const item of matches.filter(({ lane }) => lane === "place")) {
     const above = matches.filter((other) => columns.get(other) === lastColumn && rows.has(other))
     const row = Math.max(-1, ...above.map((other) => rows.get(other)!)) + 1
     columns.set(item, lastColumn)
+    played.set(item, lastPlayed)
     rows.set(item, row)
     next = Math.max(next, row + 1)
   }
@@ -108,7 +128,8 @@ export function bracketGrid<Entry>(
   const nodeOf = new Map(
     matches.map((item): [Item, BracketNode<Entry>] => {
       const { entry, match, lane, round, winner } = item
-      return [item, { entry, match, lane, column: columns.get(item)!, row: rows.get(item)!, round, winner }]
+      const column = columns.get(item)!
+      return [item, { entry, match, lane, column, played: played.get(item)!, row: rows.get(item)!, round, winner }]
     }),
   )
   const links = matches.flatMap((item) =>
@@ -136,6 +157,7 @@ export function roundsGrid<Entry>(entries: Entry[], result: (entry: Entry) => Br
       winner,
       lane: "rounds",
       column,
+      played: column,
       row,
       // No round of it closes anything, so none is called or drawn as a semifinal or a final.
       round: { lane: "rounds", order: column + 1, left: Infinity, matches: own.length },
@@ -167,15 +189,15 @@ const startOf = ({ match }: { match: PlannedMatch }) => {
 }
 
 /**
- * The numbers organizers print on the matches of a bracket, M1 on: column by column, in each column in the order they
- * are played, and where that is not known the lower bracket's before the upper's, each lane top to bottom; the final
+ * The numbers organizers print on the matches of a bracket, M1 on: round by round as they are played, in each column
+ * in the order they are played, and where that is not known the lower bracket's before the upper's, each lane top to bottom; the final
  * last. A bracket of fewer than three matches has none.
  */
 export function matchNumbers<Entry>(layout: Pick<BracketLayout<Entry>, "nodes">): Map<string, number> {
   if (layout.nodes.length < 3) return new Map()
   const order = [...layout.nodes].sort(
     (x, y) =>
-      x.column - y.column || startOf(x) - startOf(y) || LANE_ORDER[x.lane] - LANE_ORDER[y.lane] || x.row - y.row,
+      x.played - y.played || startOf(x) - startOf(y) || LANE_ORDER[x.lane] - LANE_ORDER[y.lane] || x.row - y.row,
   )
   return new Map(order.map((node, index) => [node.match.key, index + 1]))
 }

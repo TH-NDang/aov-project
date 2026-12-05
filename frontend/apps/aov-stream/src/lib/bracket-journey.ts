@@ -43,13 +43,13 @@ export function teamJourney(layout: BracketLayout, teamId: string): JourneyStop[
         },
       ]
     })
-    .sort((x, y) => x.node.column - y.node.column || startOf(x.node.entry) - startOf(y.node.entry))
+    .sort((x, y) => x.node.played - y.node.played || startOf(x.node.entry) - startOf(y.node.entry))
 }
 
 /** The node that ends the bracket: the grand final, or the last match of a bracket of one lane. */
 function decider(layout: BracketLayout) {
   const ends = layout.nodes.filter(
-    (node) => node.lane !== "place" && !layout.links.some((link) => link.from === node) && node.column > 0,
+    (node) => node.lane !== "place" && !layout.links.some((link) => link.from === node) && node.played > 0,
   )
   return ends.find((node) => node.lane === "final") ?? (ends.length === 1 ? ends[0] : undefined)
 }
@@ -71,7 +71,7 @@ export function bracketTeams(layout: BracketLayout): string[] {
   const reach = [...ids].map((id) => {
     const stops = teamJourney(layout, id)
     const last = stops.at(-1)!
-    return { id, end: rank[journeyEnd(layout, stops)], column: last.node.column, at: startOf(last.node.entry) }
+    return { id, end: rank[journeyEnd(layout, stops)], column: last.node.played, at: startOf(last.node.entry) }
   })
   return reach.sort((x, y) => x.end - y.end || y.column - x.column || y.at - x.at).map(({ id }) => id)
 }

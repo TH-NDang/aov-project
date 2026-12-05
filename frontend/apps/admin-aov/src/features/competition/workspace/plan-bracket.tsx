@@ -273,7 +273,7 @@ function BracketCard({
         {team ? (
           <TeamLogo team={team} size={22} className={resultLogo(result)} />
         ) : (
-          <span className="size-[22px] rounded-[5px] border border-dashed" aria-hidden />
+          <span className="size-[22px] rounded-md border border-dashed" aria-hidden />
         )}
         <span
           className={cn("type-body min-w-0 truncate", resultName(result), !team && "text-muted-foreground")}
