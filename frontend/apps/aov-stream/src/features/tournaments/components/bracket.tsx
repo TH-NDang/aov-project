@@ -8,6 +8,8 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { bracketTeams, journeyEnd, teamJourney, type JourneyStop } from "../../../lib/bracket-journey"
 import {
   bracketRoundName,
+  laneName,
+  laneRoundName,
   roundWeight,
   type BracketLayout,
   type BracketLink,
@@ -40,9 +42,18 @@ const HEAD = 46
 const LANE = 34
 const GAP = 36
 
-/** The top edge of a card. A lane starts lower by the room its heading takes; the final stands between two lanes. */
-function topOf(node: BracketNode, laned: boolean) {
-  const lane = !laned ? 0 : node.lane === "lower" ? LANE + HEAD : node.lane === "final" ? (LANE + HEAD) / 2 : 0
+/**
+ * The top edge of a card. Where the bracket has two lanes each starts under its name, the lower one lower by the room
+ * the name and its headings take; the final stands between the two.
+ */
+function topOf(node: Pick<BracketNode, "lane" | "row">, laned: boolean) {
+  const lane = !laned
+    ? 0
+    : node.lane === "lower"
+      ? 2 * LANE + HEAD
+      : node.lane === "final"
+        ? LANE + (LANE + HEAD) / 2
+        : LANE
   return HEAD + node.row * ROW + lane + (node.lane === "place" ? HEAD : 0)
 }
 
@@ -77,10 +88,13 @@ function Connector({ link, laned }: { link: BracketLink; laned: boolean }) {
   const top = Math.min(from, to)
   const height = Math.abs(to - from)
   const turn = GAP / 2
+  // A match decided sends its winner on: that way is drawn in the colour of a win.
+  const won = link.from.winner != null || undefined
   return (
     <>
       {link.to.column - link.from.column > 1 && (
         <span
+          data-won={won}
           className="tn-link-run"
           style={{
             top: from,
@@ -91,6 +105,7 @@ function Connector({ link, laned }: { link: BracketLink; laned: boolean }) {
       )}
       <svg
         className="tn-link"
+        data-won={won}
         width={GAP}
         height={height + 2}
         style={{ top: top - 1, left: `calc(${left(link.to.column)} - ${GAP}px)` }}
@@ -175,6 +190,7 @@ export function Bracket({
   const follow = (target: EventTarget | null) =>
     setPointed(target instanceof Element ? (target.closest("[data-team]")?.getAttribute("data-team") ?? null) : null)
   const height = Math.max(...layout.nodes.map((node) => topOf(node, laned) + CARD))
+  const finalSide = layout.nodes.some((node) => node.lane === "final") ? `calc(var(--bracket-card) + ${GAP}px)` : 0
   const name = stageName(stage.name)
   return (
     <>
@@ -199,6 +215,18 @@ export function Bracket({
           onPointerOver={(event) => event.pointerType === "mouse" && follow(event.target)}
           onPointerLeave={() => setPointed(null)}
         >
+          {laned &&
+            layout.lanes.flatMap(({ key, row }) => {
+              const named = laneName(key, languageTag)
+              if (!named) return []
+              // The name runs to the column of the final, whose ways in stay clear of it.
+              const top = topOf({ lane: key, row }, laned) - HEAD - LANE
+              return [
+                <p key={key} className="tn-bracket-lane" style={{ top, right: finalSide }}>
+                  <span>{named}</span>
+                </p>,
+              ]
+            })}
           {heads.map(([key, { node, top, bestOf, days }]) => (
             <h3
               key={key}
@@ -210,7 +238,7 @@ export function Bracket({
             >
               <span>
                 {roundWeight(node.round) === "final" && <StreamIcon name="trophy" size={15} />}
-                {bracketRoundName(node.round, languageTag)}
+                {laned ? laneRoundName(node.round, languageTag) : bracketRoundName(node.round, languageTag)}
               </span>
               <small>
                 {[...bestOf]

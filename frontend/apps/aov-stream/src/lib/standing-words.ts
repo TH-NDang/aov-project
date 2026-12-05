@@ -1,6 +1,5 @@
 import type { CompetitionStanding } from "@aov/community-contracts"
 import { bracketRoundName, type BracketRound } from "./bracket-model.ts"
-import { capital } from "./capital.ts"
 import { stageName } from "./match-labels.ts"
 import { dayMonth } from "./match-time.ts"
 import type { PlaceWay, PlaceZone } from "./place-zones.ts"
@@ -79,28 +78,6 @@ export function stepWords(step: Step, underWay: boolean, text: Say, languageTag:
   return step.kind === "DAY" || step.kind === "MATCHDAY"
     ? text(`Hết ${name}`, `After ${name}`)
     : text(`Sau ${name}`, `After ${name}`)
-}
-
-/** The heading over the matches of a step. */
-export function stepMatchesWords(step: Step, text: Say, languageTag: string): string {
-  const name = stepName(step, text, languageTag)
-  return text(`Các trận ${name}`, `Matches of ${name}`)
-}
-
-/**
- * What a match under the heading of its step still says of its round: nothing of what that heading or the one of its
- * stage says already.
- */
-export function roundUnderStep(
-  round: string | null,
-  step: Step,
-  stage: string,
-  text: Say,
-  languageTag: string,
-): string | null {
-  const said = [stepName(step, text, languageTag), stageName(stage)].map((name) => name.toLocaleLowerCase(languageTag))
-  const rest = (round?.split(", ") ?? []).filter((part) => !said.includes(part.toLocaleLowerCase(languageTag)))
-  return rest.length ? capital(rest.join(", ")) : null
 }
 
 /** The days of a step: one, two, or the first and the last of more; nothing where the plan dates no match. */

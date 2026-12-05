@@ -38,10 +38,10 @@ function wayInto(entry: CompetitionMatch, stage: CompetitionStage): PlaceWay {
   return round ? { kind: "ROUND", stage, round } : { kind: "STAGE", stage }
 }
 
-/** The first match of a list, as the plan orders a bracket: by its column, then by the hour. */
+/** The first match of a list, as the plan orders a bracket: by the round it is played in, then by the hour. */
 function firstOf(entries: CompetitionMatch[], stage: CompetitionStage, view: CompetitionView) {
   const columns = isElimination(stage)
-    ? new Map(stageBracket(view, stage.code).nodes.map((node) => [node.entry.match.key, node.column]))
+    ? new Map(stageBracket(view, stage.code).nodes.map((node) => [node.entry.match.key, node.played]))
     : null
   const start = (entry: CompetitionMatch) => Date.parse(entry.match.scheduledAt || "") || Infinity
   return [...entries].sort(

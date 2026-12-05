@@ -9,11 +9,9 @@ import {
   movementWords,
   placeFigure,
   placesWords,
-  roundUnderStep,
   signed,
   stepDays,
   stepMark,
-  stepMatchesWords,
   stepWords,
   wayPredicate,
   wayWords,
@@ -86,29 +84,6 @@ test("a step is named by what the plan counts", () => {
 
 test("a step that is being played is not over", () => {
   assert.equal(stepWords(step("ROUND"), true, vi, "vi-VN"), "Đang đấu vòng 12")
-})
-
-test("the matches of a step stand under its name", () => {
-  assert.equal(stepMatchesWords(step("ROUND"), vi, "vi-VN"), "Các trận vòng 12")
-  assert.equal(stepMatchesWords(step("DAY"), vi, "vi-VN"), "Các trận ngày 20/09")
-})
-
-test("a match under the heading of its step leaves out what the headings say", () => {
-  const under = (round: string | null, of: ReturnType<typeof step>, stage = "Vòng bảng") =>
-    roundUnderStep(round, of, stage, vi, "vi-VN")
-  assert.equal(under("Vòng 12", step("ROUND")), null)
-  assert.equal(under("Tuần 3", step("WEEK", 3)), null)
-  assert.equal(under("Bảng A", step("DAY"), "Bảng A"), null)
-  assert.equal(roundUnderStep("Round 12", step("ROUND"), "Group stage", en, "en-US"), null)
-})
-
-test("what the headings do not say of a match stays on its row", () => {
-  const under = (round: string | null, of: ReturnType<typeof step>) =>
-    roundUnderStep(round, of, "Vòng bảng", vi, "vi-VN")
-  assert.equal(under("Vòng 12, trận 2", step("ROUND")), "Trận 2")
-  assert.equal(under("Vòng 11", step("ROUND")), "Vòng 11")
-  assert.equal(under("Bảng A", step("DAY")), "Bảng A")
-  assert.equal(under(null, step("ROUND")), null)
 })
 
 test("the days of a step are named, or the first and the last of many", () => {

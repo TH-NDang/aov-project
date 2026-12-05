@@ -32,6 +32,26 @@
   font-weight: 600;
   line-height: 16px;
 }
+/* A column is headed by its team's crest over its name, as a row is; a phone draws both smaller. */
+.tn-meet-table thead th {
+  --stream-image-size: 28px;
+  height: auto;
+  padding-block: 8px 6px;
+}
+.tn-meet-table thead th > span[aria-hidden="true"] {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 5px;
+}
+.tn-meet-table[data-names="phone"] thead th {
+  --stream-image-size: 20px;
+  padding-block: 6px 4px;
+  font-size: 10px;
+  line-height: 12px;
+}
+.tn-meet-table[data-names="phone"] thead th > span[aria-hidden="true"] {
+  margin-bottom: 3px;
+}
 /* A name a little wider than its column stands over both edges; a long one breaks. */
 .tn-meet-table thead th > span:last-child {
   display: block;
@@ -68,13 +88,14 @@
   font-size: 13px;
   line-height: 18px;
 }
-/* A phone names the teams alone. */
+/* A phone sets a team's crest over its name, both small, so the scores keep their room. */
 .tn-meet-table[data-names="phone"] .tn-meet-name {
-  font-size: 12px;
-  line-height: 16px;
-}
-.tn-meet-table[data-names="phone"] .tn-meet-name > span:first-child {
-  display: none;
+  --stream-image-size: 20px;
+  --stream-image-radius: 4px;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10px;
+  line-height: 12px;
 }
 .tn-meet-open {
   display: grid;
@@ -149,7 +170,6 @@
 }
 @media (max-width: 899.98px) {
   .tn-meet-table thead th {
-    height: 30px;
     font-size: 12px;
     line-height: 14px;
   }

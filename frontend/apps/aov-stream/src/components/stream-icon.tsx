@@ -2,6 +2,8 @@ const paths = {
   trophy: "M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v4a4 4 0 0 0 4 4m8-8h4v4a4 4 0 0 1-4 4m-4 1v6m-4 1h8",
   arrow: "M4 12h16m-6-6 6 6-6 6",
   clock: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
+  /** How long something lasted, such as a game, apart from the hour it began: a stopwatch. */
+  timer: "M10 2h4m-2 7v4l2.5 2.5M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0",
   play: "m8 5 11 7-11 7V5Z",
   users: "M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 9v-2a6 6 0 0 1 12 0v2m2-17a4 4 0 0 1 0 8m1 3a6 6 0 0 1 5 6",
   sword: "m4 3 14 14-2 2L2 5V3h2m11 12 5 5m-7-3 5 5m-2-2 3 3",

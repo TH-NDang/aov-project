@@ -1,10 +1,8 @@
-import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { tableRoom, type TableRoom } from "../../../lib/meetings-cells"
 import { isOverdue, mostGames, mostLegs, usualLegs } from "../../../lib/meetings-model"
 import { namesOf } from "../../../lib/question-words"
-import { statisticsQuery } from "../../../lib/tournament-api"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { useNow } from "../../../lib/use-now"
 import { useWidth } from "../../../lib/use-width"
@@ -23,47 +21,41 @@ const MODES: [MeetingsMode, readonly [string, string]][] = [
 /** How to read the table, in words that fit what its cells have room for. */
 function useNote(mode: MeetingsMode, room: TableRoom, legs: number, ahead: boolean) {
   const { text } = useStreamLocale()
-  const marks = room.kind === "marks"
   if (mode === "sum")
-    return marks
-      ? text(
-          "Ván thắng và thua của mọi trận, nhìn từ đội ở đầu hàng.",
-          "Games won and lost over all matches, seen from the team a row starts with.",
-        )
-      : text("Đọc theo hàng: ván thắng và thua cộng lại.", "Read along a row: games won and lost in all.")
-  if (marks)
     return text(
-      "Tỷ số từng trận, nhìn từ đội ở đầu hàng. Vạch cao là ván thắng.",
-      "Score by match, seen from the team a row starts with. A tall mark is a game won.",
+      "Đọc theo hàng: tổng ván thắng – thua của đội ở hàng. Ô xanh là thắng nhiều hơn.",
+      "Read along a row: games won – lost by the row's team in all. Green is more won.",
     )
   const read =
     legs === 2
-      ? text("Đọc theo hàng, mỗi ô lượt đi rồi lượt về.", "Read along a row, each cell the first leg then the second.")
+      ? text(
+          "Đọc theo hàng: mỗi ô là lượt đi rồi lượt về.",
+          "Read along a row: each cell the first leg, then the second.",
+        )
       : legs > 1
-        ? text(`Đọc theo hàng, mỗi ô ${legs} trận.`, `Read along a row, ${legs} matches a cell.`)
+        ? text(`Đọc theo hàng: mỗi ô ${legs} trận.`, `Read along a row: ${legs} matches a cell.`)
         : text("Đọc theo hàng.", "Read along a row.")
-  const bold =
+  const won =
     ahead && room.kind === "stack" && room.narrow
-      ? text("Đậm là trận thắng, vòng tròn là trận chưa đấu.", "Bold is a match won, a ring one to come.")
-      : text("Đậm là trận thắng.", "Bold is a match won.")
-  return `${read} ${bold}`
+      ? text("Xanh là trận thắng, vòng tròn là trận chưa đấu.", "Green is a match won, a ring one to come.")
+      : text("Xanh là trận thắng.", "Green is a match won.")
+  return `${read} ${won}`
 }
 
 /** Every pair of a group, match by match or added up. */
 export function MeetingsMatrix(shown: MeetingsView) {
-  const { view, teams, feed, meetings, part } = shown
+  const { view, teams, meetings, part } = shown
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
   const now = useNow()
   const [mode, setMode] = useEntryState<MeetingsMode>("meetings", "matches")
   const { ref, width } = useWidth<HTMLElement>()
-  const { data: statistics } = useQuery(statisticsQuery(view.id))
   const list = teams.flatMap((team) => meetings.get(team) ?? [])
   const legs = usualLegs(teams, meetings)
   const room = tableRoom(width, teams.map(namesOf(view, text).team), {
     compact,
-    // While the games load, the rows already have the height of the marks to come.
-    marked: feed ? list.some(({ marks }) => marks.length > 0) : (statistics?.games ?? 0) > 0,
+    // The marks of the games are left to the matches a cell opens: a table of them read as noise.
+    marked: false,
     sum: mode === "sum",
     legs,
     games: mostGames(teams, meetings),

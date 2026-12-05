@@ -170,3 +170,10 @@
     visibility: hidden;
   }
 }
+/* The cup beside the team that won the final. */
+.tn-node-crown {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: light-dark(color-mix(in srgb, var(--aov-game-gold) 65%, var(--hub-text)), var(--aov-medal-gold));
+}

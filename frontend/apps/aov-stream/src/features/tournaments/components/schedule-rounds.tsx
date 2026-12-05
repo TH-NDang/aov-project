@@ -112,6 +112,7 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: (entr
           <em>{text("Trực tiếp", "Live")}</em>
         ) : (
           <LocalTime
+            className="tn-roundbox-clock"
             value={match.scheduledAt}
             sourceTimeZone={competition.content.plan.timezone}
             format={clockTime}

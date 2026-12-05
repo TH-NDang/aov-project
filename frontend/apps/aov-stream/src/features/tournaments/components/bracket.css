@@ -62,6 +62,33 @@
   font-size: 14px;
   font-weight: 700;
 }
+/* The name of a lane over its rounds, the width of the bracket. */
+.tn-bracket-lane {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 20px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* On a narrow screen the name stays in sight while the rounds of its lane slide by. */
+.tn-bracket-lane > span {
+  position: sticky;
+  left: 0;
+}
+.tn-bracket-lane::after {
+  height: 1px;
+  flex: 1;
+  background: var(--hub-border);
+  content: "";
+}
 .tn-link,
 .tn-link-run {
   position: absolute;
@@ -79,6 +106,13 @@
   border-top: 1.5px solid var(--hub-border-strong);
   transform: translateY(-0.75px);
 }
+/* The way a winner went on. */
+.tn-link[data-won] {
+  stroke: color-mix(in srgb, var(--result-won) 75%, var(--hub-border-strong));
+}
+.tn-link-run[data-won] {
+  border-top-color: color-mix(in srgb, var(--result-won) 75%, var(--hub-border-strong));
+}
 /* Following one team: its way stays, the others step back. */
 .tn-bracket-plan[data-follow] > :is(.tn-link, .tn-link-run) {
   opacity: 0.35;
@@ -91,5 +125,16 @@
   }
   .tn-bracket-plan {
     --bracket-card: 188px;
+  }
+  /* A finger stops a round at the edge, as the boxes of the rounds do. */
+  .tn-bracket {
+    scroll-padding-inline: var(--hub-gutter);
+    scroll-snap-type: x proximity;
+  }
+  .tn-bracket-title {
+    scroll-snap-align: start;
+  }
+  .tn-bracket-lane > span {
+    left: var(--hub-gutter);
   }
 }

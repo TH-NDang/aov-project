@@ -24,7 +24,15 @@ export function MeetingsSection({
   const id = useId()
   const Heading = part ? "h4" : "h3"
   return (
-    <section ref={ref} className="tn-meet" data-part={part || undefined} aria-labelledby={id}>
+    <section
+      ref={ref}
+      className="tn-meet"
+      data-part={part || undefined}
+      aria-labelledby={id}
+      // One group's results among several stand under the group's name, which the list of the page leaves out.
+      data-toc={part ? undefined : title}
+      data-toc-level="2"
+    >
       <div className="tn-meet-head" style={{ maxWidth: width && Math.max(480, width) }}>
         <Heading id={id}>{title}</Heading>
         <p>{note}</p>

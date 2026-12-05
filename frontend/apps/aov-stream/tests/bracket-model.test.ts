@@ -49,9 +49,9 @@ test("a double elimination recorded without links splits into its lanes and its 
     s1: ["upper", 0, 0],
     s2: ["upper", 0, 1],
     "upper-final": ["upper", 1, 0.5],
-    "lower-1": ["lower", 1, 2],
-    "lower-final": ["lower", 2, 2],
-    "grand-final": ["final", 3, 1.25],
+    "lower-1": ["lower", 0, 2],
+    "lower-final": ["lower", 1, 2],
+    "grand-final": ["final", 2, 1.25],
   })
 })
 
@@ -73,14 +73,15 @@ test("a lower match the losers of an early round play stands in the column of it
   const { nodes } = layoutOf(playIns)
   const read = (key: string) => {
     const node = nodes.find((item) => item.entry.match.key === key)!
-    return [node.column, bracketRoundName(node.round)]
+    return [node.column, node.played, bracketRoundName(node.round)]
   }
 
+  // The lane is drawn from the first column; the round is still counted where it is played.
   assert.deepEqual(["lower-early", "lower-1", "lower-2", "lower-final"].map(read), [
-    [2, "Vòng 1 nhánh thua"],
-    [2, "Vòng 1 nhánh thua"],
-    [3, "Bán kết nhánh thua"],
-    [4, "Chung kết nhánh thua"],
+    [0, 2, "Vòng 1 nhánh thua"],
+    [0, 2, "Vòng 1 nhánh thua"],
+    [1, 3, "Bán kết nhánh thua"],
+    [2, 4, "Chung kết nhánh thua"],
   ])
 })
 
@@ -90,8 +91,8 @@ test("a final played once more stands beside the first", () => {
     { key: "final-again", a: "a", b: "b", score: [1, 3], scheduledAt: on(6) },
   ])
 
-  assert.deepEqual(first, ["final", 3, 1.25])
-  assert.deepEqual(again, ["final", 4, 1.25])
+  assert.deepEqual(first, ["final", 2, 1.25])
+  assert.deepEqual(again, ["final", 3, 1.25])
 })
 
 test("only the way of the winners is drawn", () => {

@@ -14,7 +14,6 @@ import { hasDraws, standingGroups, tableOver, type StandingGroup } from "../../.
 import { movement, type SteppedTable } from "../../../lib/standings-steps"
 import { stageAnchor } from "./standings-anchors"
 import { useShownStep, type ShownStep } from "./standings-address"
-import { StandingsMatches } from "./standings-matches"
 import { StandingsRace } from "./standings-race"
 import { StandingsReason } from "./standings-reason"
 import type { TableReading } from "./standings-row"
@@ -137,7 +136,6 @@ function Group({
         </div>
       </div>
       <StandingsReason view={view} stage={stage} rows={rows} zones={zones.zones} entries={counted} final={final} />
-      {stepped && step.named && <StandingsMatches stage={stage} step={stepped.steps[step.shown]!} entries={own} />}
       {rounds}
       <div className="tn-stand-meetings">
         <Meetings view={view} stage={stage} teams={teams} feed={feed} followed={followed} />
@@ -214,7 +212,7 @@ export function StandingsStage({
   const within = alone && raced[0]!
   const control = stepped ? { steps, step, live: !over } : null
   return (
-    <section className="tn-block tn-stand" id={stageAnchor(stage.code)} tabIndex={-1}>
+    <section className="tn-block tn-stand" id={stageAnchor(stage.code)} tabIndex={-1} data-toc={stageName(stage.name)}>
       <div className="tn-stand-head">
         <div className="tn-heading" data-flush="">
           <h2>
