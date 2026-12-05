@@ -170,6 +170,18 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
             "notes": notes, "frames": len(seen), "fetchSeconds": round(fetched, 1)}
 
 
+def read_before(game_id: str) -> bool:
+    """Whether a run before read this game without error."""
+    path = os.path.join(OUT, f"{game_id}.json")
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle).get("status") == "OK"
+    except ValueError:
+        return False
+
+
 def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None = None) -> None:
     os.makedirs(OUT, exist_ok=True)
     rows, duration = scan.readings(video, 60, 720)
@@ -179,6 +191,12 @@ def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None
     log(video, f"{len(found)} games found, {len(db)} in the database, {sum(1 for f, d in pairs if f and d)} matched")
     todo = [(f, d) for f, d in pairs if f and d and (not wanted or d["id"] in wanted)
             and (d["content"].get("sourceTimestampSeconds") is None or wanted)]
+    if not wanted and not parts:
+        # A video stopped part way (out of memory, YouTube refusing) is read again from the first game not read.
+        kept = [d["id"] for f, d in todo if read_before(d["id"])]
+        if kept:
+            log(video, f"{len(kept)} games read before, kept")
+            todo = [(f, d) for f, d in todo if d["id"] not in kept]
     if not todo:
         return
     c = todo[0][1]["content"]
