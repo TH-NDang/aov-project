@@ -15,6 +15,7 @@ const imageLabels = {
   circuit: "Logo hệ thống giải",
   organization: "Logo tổ chức",
   cover: "Ảnh bìa",
+  plate: "Logo vẽ lại cho khung",
 } as const
 
 /** Reuse Media ingestion; only the resulting immutable URL crosses the service boundary. */

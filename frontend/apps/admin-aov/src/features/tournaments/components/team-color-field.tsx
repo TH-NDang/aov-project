@@ -1,4 +1,5 @@
 import type { BrandLogo } from "@aov/community-contracts"
+import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { LoaderCircle, Sparkles, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -7,6 +8,7 @@ import { TeamPlate } from "@aov/ui/components/team-plate"
 import { cn } from "@aov/ui/lib/utils"
 import { Segmented } from "@/components/segmented"
 import { tournamentApi, tournamentKeys } from "../api/tournament-api"
+import { PlateLogoRedraw } from "./team-plate-logo"
 
 const LOGO_STYLES = [
   ["SOLID", "Một màu"],
@@ -20,7 +22,8 @@ const isLogo = (url?: string) => !!url && /^https?:\/\//i.test(url)
 /**
  * A team's colour and how its logo stands on it (ADR-050): two plates facing each other as Stream draws them, the colours
  * read from the logo with the suggested one first, a free colour and the way the logo is drawn. Clearing the colour
- * clears the way too, so Stream shows the usual logo again.
+ * clears the way too, so Stream shows the usual logo again. Below them the logo can be redrawn for the plate, keeping
+ * the letters and light details that one ink would otherwise flatten.
  */
 export function TeamColorField({
   name,
@@ -28,15 +31,22 @@ export function TeamColorField({
   logoDarkUrl,
   color,
   logo,
+  plateLogo,
   onChange,
+  onPlateLogoChange,
+  onBusyChange,
 }: {
   name: string
   logoUrl?: string
   logoDarkUrl?: string
   color: string
   logo: string
+  plateLogo: string
   onChange: (color: string, logo: string) => void
+  onPlateLogoChange: (url: string) => void
+  onBusyChange: (busy: boolean) => void
 }) {
+  const [draft, setDraft] = useState<string | null>(null)
   const light = isLogo(logoUrl) ? logoUrl! : ""
   const dark = isLogo(logoDarkUrl) ? logoDarkUrl! : ""
   const reading = useQuery({
@@ -50,7 +60,13 @@ export function TeamColorField({
   const swatches = (reading.data?.swatches ?? []).filter((swatch) => swatch.color !== suggestion?.color)
   const valid = HEX.test(color)
   const style = (valid && (logo as BrandLogo)) || "SOLID"
-  const team = { brandColor: valid ? color : null, brandLogo: style, logoUrl: light, logoDarkUrl: dark }
+  const team = {
+    brandColor: valid ? color : null,
+    brandLogo: style,
+    logoUrl: light,
+    logoDarkUrl: dark,
+    plateLogoUrl: draft ?? plateLogo,
+  }
   const pick = (next: string, nextLogo: string = style) => onChange(next.toLowerCase(), nextLogo)
 
   return (
@@ -147,6 +163,16 @@ export function TeamColorField({
           )}
         </div>
       </div>
+      <PlateLogoRedraw
+        name={name}
+        logoUrl={light}
+        logoDarkUrl={dark}
+        color={valid ? color : ""}
+        value={plateLogo}
+        onChange={onPlateLogoChange}
+        onDraftChange={setDraft}
+        onBusyChange={onBusyChange}
+      />
     </div>
   )
 }

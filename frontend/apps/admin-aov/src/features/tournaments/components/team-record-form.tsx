@@ -34,6 +34,7 @@ export const RECORD_FIELDS: Record<RecordKind, RecordField[]> = {
     { key: "logoDarkUrl", label: "Logo nền tối" },
     { key: "brandColor", label: "Màu đội" },
     { key: "brandLogo", label: "Logo trên nền màu" },
+    { key: "plateLogoUrl", label: "Logo vẽ lại cho khung" },
   ],
   players: [
     { key: "nickname", label: "Tên thi đấu", required: true },
@@ -56,7 +57,7 @@ export const RECORD_FIELDS: Record<RecordKind, RecordField[]> = {
 }
 
 /** Fields with an editor of their own above the plain ones. */
-const OWN_FIELDS = new Set(["logoUrl", "logoDarkUrl", "brandColor", "brandLogo"])
+const OWN_FIELDS = new Set(["logoUrl", "logoDarkUrl", "brandColor", "brandLogo", "plateLogoUrl"])
 
 /** One team or player record, edited on purpose: changes stay local until Save, and Cancel asks the sheet first. */
 export function TeamRecordForm({
@@ -150,7 +151,10 @@ export function TeamRecordForm({
               logoDarkUrl={values.logoDarkUrl}
               color={values.brandColor ?? ""}
               logo={values.brandLogo ?? ""}
+              plateLogo={values.plateLogoUrl ?? ""}
               onChange={(color, logo) => setValues((current) => ({ ...current, brandColor: color, brandLogo: logo }))}
+              onPlateLogoChange={(url) => set("plateLogoUrl", url)}
+              onBusyChange={setUploading}
             />
           </div>
         )}

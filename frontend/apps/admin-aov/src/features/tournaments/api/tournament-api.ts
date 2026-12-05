@@ -16,6 +16,7 @@ import type {
   RecordLifecycleState,
   SeriesContent,
   TeamColorReading,
+  TeamLogoPixels,
   TeamContent,
   TournamentContent,
   TournamentFacets,
@@ -394,6 +395,9 @@ export function createTournamentApi(request: Request = communityRequest) {
         body: JSON.stringify({ logoUrl: logos.logoUrl || null, logoDarkUrl: logos.logoDarkUrl || null }),
         signal,
       }),
+    /** A logo's pixels, at most 512 a side, read by the service because the image host sends no CORS headers. */
+    logoPixels: (url: string, signal?: AbortSignal) =>
+      request<TeamLogoPixels>("/admin/team-colors/pixels", { method: "POST", body: JSON.stringify({ url }), signal }),
     gamePatches: (tournamentId: string, signal?: AbortSignal) =>
       request<GamePatchScope[]>(`/admin/tournaments/${encodeURIComponent(tournamentId)}/game-patches`, { signal }),
     catalog: (
