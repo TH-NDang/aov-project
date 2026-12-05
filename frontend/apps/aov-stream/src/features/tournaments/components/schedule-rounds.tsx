@@ -6,7 +6,6 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayKeyInZone, formatCalendarDate, useUserTimeZone } from "@aov/ui/lib/time-zone"
-import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { bracketRoundName } from "../../../lib/bracket-model"
@@ -197,10 +196,10 @@ function Box({
 
 /**
  * A schedule read by rounds, as league sites lay it out: one small box for each round with its days, every match on
- * one line, the side that won tinted. The boxes stand in one row that slides sideways, two in view on a wide screen and
- * one on a phone, with no switch between parts: the legs of a league and the stages after it follow one another in the
- * row, each under its name, which stays in sight while its rounds pass. The row opens on the round of the match on now
- * or next; on a wide screen two buttons slide it a view at a time.
+ * one line, the side that won tinted. There is no switch between parts: the legs of a league and the stages after it
+ * follow one another, each under its name, which stays in sight while its rounds pass. On a wide screen the boxes fill
+ * the width in columns, in a frame of limited height that scrolls down; on a phone they stand in one row that a finger
+ * swipes, one in view with the edge of the next. Either opens on the round of the match on now or next.
  */
 export function ScheduleRounds({
   parts,
@@ -209,67 +208,36 @@ export function ScheduleRounds({
 }: {
   parts: RoundPart[]
   upcoming: (entry: CompetitionMatch) => boolean
-  /** What names the row, set at its start, the buttons that slide it at its end. */
+  /** What names the row, over it. */
   title?: ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
   const compact = usePageLayout() === "compact"
   const [peek, setPeek] = useState<CompetitionMatch | null>(null)
   const row = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ start: true, end: true })
   const opening = openingPart(parts, upcoming)
   const next = opening ? openingBox(opening, upcoming) : null
   const ahead = parts.some((part) => part.boxes.some((box) => box.entries.some(upcoming)))
-  /** Whether the row stands at its start or its end, so the button that would go further rests. */
-  const measure = () => {
-    const scroller = row.current
-    if (!scroller) return
-    const left = Math.abs(scroller.scrollLeft)
-    setEdges({ start: left < 4, end: left + scroller.clientWidth >= scroller.scrollWidth - 4 })
-  }
   // The row opens on the round of the match on now or next, and again when the rounds shown change.
   const opened = `${parts.map((part) => part.key).join(",")}:${next?.key ?? ""}`
   useEffect(() => {
     const scroller = row.current
     const box = next && scroller?.querySelector<HTMLElement>(`[data-box="${CSS.escape(next.key)}"]`)
-    if (scroller && box)
-      scroller.scrollTo({
-        left: box.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft,
-      })
-    measure()
+    if (!scroller || !box) return
+    const [from, at] = [scroller.getBoundingClientRect(), box.getBoundingClientRect()]
+    if (compact) scroller.scrollTo({ left: at.left - from.left + scroller.scrollLeft })
+    else {
+      // Down the frame the box stands under the name of its part, which stays over it.
+      const head = box.closest(".tn-rounds-part")?.querySelector<HTMLElement>(".tn-rounds-part-head")
+      scroller.scrollTo({ top: at.top - from.top + scroller.scrollTop - (head?.offsetHeight ?? 0) - 8 })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened, compact])
-  const slide = (way: 1 | -1) => row.current?.scrollBy({ left: way * row.current.clientWidth, behavior: "smooth" })
   const named = parts.length > 1 || parts.some((part) => part.leg != null)
-  const sliding = !compact && !(edges.start && edges.end)
   return (
     <div className="tn-rounds">
-      {(title || sliding) && (
-        <div className="tn-rounds-head">
-          {title}
-          {sliding && (
-            <div className="tn-rounds-slide" role="group" aria-label={text("Xem các vòng", "Browse the rounds")}>
-              <button
-                type="button"
-                aria-label={text("Các vòng trước", "Earlier rounds")}
-                disabled={edges.start}
-                onClick={() => slide(-1)}
-              >
-                <StreamIcon name="chevronLeft" size={16} />
-              </button>
-              <button
-                type="button"
-                aria-label={text("Các vòng sau", "Later rounds")}
-                disabled={edges.end}
-                onClick={() => slide(1)}
-              >
-                <StreamIcon name="chevronRight" size={16} />
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-      <div ref={row} className="tn-rounds-row" data-phone={compact || undefined} onScroll={measure}>
+      {title}
+      <div ref={row} className="tn-rounds-row" data-phone={compact || undefined}>
         {parts.map((part) => {
           const span = roundSpan(part, text)
           return (

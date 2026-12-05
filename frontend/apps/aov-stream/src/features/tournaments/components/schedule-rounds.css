@@ -1,79 +1,42 @@
-/* A schedule read by rounds: a small box for each round, all in one row that slides sideways. */
+/* A schedule read by rounds: a small box for each round, the parts one after another. */
 .tn-rounds {
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
-/* What names the row at its start, the buttons that slide it at its end. */
-.tn-rounds-head {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.tn-rounds-slide {
-  display: flex;
-  flex: none;
-  gap: 8px;
-  margin-left: auto;
-}
-.tn-rounds-slide > button {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--hub-text) 9%, transparent);
-  color: var(--hub-text);
-  place-items: center;
-  transition: background-color 120ms;
-}
-.tn-rounds-slide > button:hover:enabled {
-  background: color-mix(in srgb, var(--hub-text) 16%, transparent);
-}
-.tn-rounds-slide > button:disabled {
-  background: color-mix(in srgb, var(--hub-text) 5%, transparent);
-  color: var(--hub-muted);
-  cursor: default;
-}
 /*
- * The row: every part one after another, two boxes in view on a wide screen. Positioned, so what hides inside a box (a
- * name for screen readers) is clipped with the row and does not widen the page.
+ * On a wide screen a frame of limited height that scrolls down. Positioned, so what hides inside a box (a name for
+ * screen readers) is clipped with the frame and does not widen the page.
  */
 .tn-rounds-row {
   --rounds-gap: 12px;
   position: relative;
-  display: flex;
+  display: grid;
   min-width: 0;
-  align-items: start;
-  gap: var(--rounds-gap);
-  container-type: inline-size;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.tn-rounds-row::-webkit-scrollbar {
-  display: none;
+  max-height: min(640px, 72vh);
+  gap: 20px;
+  overflow-y: auto;
+  scrollbar-color: var(--hub-border-strong) transparent;
+  scrollbar-width: thin;
 }
 /* One part, a leg or a stage: its name over its boxes. */
 .tn-rounds-part {
   display: grid;
   min-width: 0;
-  flex: none;
   gap: 8px;
 }
-/* The name of a part stays at the start of the row while its rounds pass under it. */
+/* The name of a part stays over its rounds while they pass under it. */
 .tn-rounds-part-head {
   position: sticky;
-  left: 0;
+  z-index: 1;
+  top: 0;
   display: flex;
-  width: max-content;
-  max-width: 100cqi;
+  min-width: 0;
   align-items: baseline;
   gap: 8px;
-  padding-right: 8px;
+  padding: 2px 0 6px;
+  background: var(--hub-bg);
 }
 .tn-rounds-part-head b {
   color: var(--hub-accent-strong);
@@ -89,22 +52,48 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The boxes fill the width in columns of the same size. */
 .tn-rounds-boxes {
-  display: flex;
+  display: grid;
+  min-width: 0;
   align-items: start;
   gap: var(--rounds-gap);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
 }
-.tn-rounds-boxes > .tn-roundbox {
-  width: calc((100cqi - var(--rounds-gap)) / 2);
-  flex: none;
-  scroll-snap-align: start;
-}
-/* On a phone one box is in view, with the edge of the next showing. */
+/* On a phone one row that slides, one box in view with the edge of the next showing. */
 .tn-rounds-row[data-phone] {
   --rounds-gap: 10px;
+  display: flex;
+  max-height: none;
+  align-items: start;
+  gap: var(--rounds-gap);
+  container-type: inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.tn-rounds-row[data-phone]::-webkit-scrollbar {
+  display: none;
+}
+.tn-rounds-row[data-phone] > .tn-rounds-part {
+  flex: none;
+}
+.tn-rounds-row[data-phone] .tn-rounds-part-head {
+  left: 0;
+  width: max-content;
+  max-width: 100cqi;
+  padding: 0 8px 0 0;
+  background: none;
+}
+.tn-rounds-row[data-phone] .tn-rounds-boxes {
+  display: flex;
 }
 .tn-rounds-row[data-phone] .tn-rounds-boxes > .tn-roundbox {
   width: 86cqi;
+  flex: none;
+  scroll-snap-align: start;
 }
 /* Room after the last box, so it too can stand at the start of the row. */
 .tn-rounds-row[data-phone]::after {
