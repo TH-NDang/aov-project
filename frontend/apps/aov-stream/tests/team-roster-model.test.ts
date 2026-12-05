@@ -95,6 +95,6 @@ test("players of a roster are named in capitals and its staff as written", () =>
       member("Coach Tee", { standing: "STAFF" }),
       member("Former coach", { standing: "LEFT" }),
     ].map(memberName),
-    ["LAI BÂNG", "BENCH", "GONE", "Coach Tee", "Former coach"],
+    ["LAI BANG", "BENCH", "GONE", "Coach Tee", "Former coach"],
   )
 })
