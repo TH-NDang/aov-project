@@ -286,9 +286,24 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
  * The match at a glance in a card beside the match that was pointed at, with a small point on its edge towards it, so
  * the reader sees at once which match it tells of.
  */
-export function MatchPeekCard({ entry, offset = 12 }: { entry: CompetitionMatch; offset?: number }) {
+export function MatchPeekCard({
+  entry,
+  offset = 12,
+  below = false,
+}: {
+  entry: CompetitionMatch
+  offset?: number
+  /** Under a line that spans the page, centred on it, where its sides leave no room. */
+  below?: boolean
+}) {
   return (
-    <HoverCardContent side="right" align="start" sideOffset={offset} collisionPadding={12} className="tn-peek-card">
+    <HoverCardContent
+      side={below ? "bottom" : "right"}
+      align={below ? "center" : "start"}
+      sideOffset={offset}
+      collisionPadding={12}
+      className="tn-peek-card"
+    >
       <HoverCardArrow asChild width={20} height={10}>
         <svg className="tn-peek-arrow" viewBox="0 0 20 10" aria-hidden="true">
           <path d="M0 0 10 10 20 0" />

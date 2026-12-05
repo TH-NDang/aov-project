@@ -78,8 +78,8 @@
   background: var(--hub-hover);
 }
 .tn-today-card li[data-state="live"] > a {
-  border-color: color-mix(in srgb, var(--hub-red) 60%, transparent);
-  background: color-mix(in srgb, var(--hub-red) 8%, var(--hub-bg));
+  border-color: color-mix(in srgb, var(--hub-red) 38%, transparent);
+  background: color-mix(in srgb, var(--hub-red) 5%, var(--hub-bg));
 }
 .tn-today-side {
   --stream-image-size: 24px;

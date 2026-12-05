@@ -61,7 +61,7 @@
    * side that won in full, its name bold and its score green; the side that lost stepped back, grey, its logo faded.
    */
   --result-won: var(--aov-success);
-  --result-won-soft: color-mix(in srgb, var(--aov-success) 12%, transparent);
+  --result-won-soft: color-mix(in srgb, var(--aov-success) 8%, transparent);
   --result-lost: var(--aov-muted);
   --result-lost-logo: 0.42;
   --hub-shadow-lg: var(--aov-shadow-lg);

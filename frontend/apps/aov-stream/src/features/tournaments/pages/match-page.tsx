@@ -28,6 +28,7 @@ import { GameRow } from "../components/game-card"
 import { MatchCompare } from "../components/match-compare"
 import { MatchBar, MatchHead, SeriesTrack } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
+import { MatchGlances } from "../components/match-glances"
 import { PairGamesLink } from "../components/pair-games-link"
 import { ScheduleDays } from "../components/schedule-list"
 import { SeriesDraft } from "../components/series-draft"
@@ -232,93 +233,95 @@ export function MatchPage() {
   )
   return (
     <StreamShell>
-      <StreamHead
-        title={`${head ? `${head.teams[0].name} vs ${head.teams[1].name}` : text("Trận đấu", "Match")} — AOV Stream`}
-        description={
-          head
-            ? text(
-                `${head.teams[0].name} gặp ${head.teams[1].name}${competitionName ? ` tại ${competitionName}` : ""}: tỷ số, đội hình và từng ván đấu Liên Quân Mobile.`,
-                `${head.teams[0].name} against ${head.teams[1].name}${competitionName ? ` at ${competitionName}` : ""}: score, lineups and every Arena of Valor game.`,
-              )
-            : undefined
-        }
-      />
-      <div className="tn-match-page">
-        {match.loading ? (
-          <div
-            className="tn-duel-skeleton hub-skeleton"
-            role="status"
-            aria-label={text("Đang mở trận đấu", "Opening the match")}
-          />
-        ) : !head ? (
-          <div className="hub-state" role="alert">
-            <h1>{text("Chưa mở được trận đấu", "The match could not be opened")}</h1>
-            <p>
-              {text(
-                "Trận chưa được xuất bản hoặc liên kết không còn dùng được.",
-                "The match is not published, or the link no longer works.",
-              )}
-            </p>
-            <div className="hub-state-actions">
-              <button type="button" className="cp-button cp-primary" onClick={match.retry}>
-                {text("Thử lại", "Retry")}
-              </button>
-              <Link className="cp-button" to="/competitions?tab=schedule">
-                {text("Xem lịch và kết quả", "See schedule and results")}
-              </Link>
+      <MatchGlances>
+        <StreamHead
+          title={`${head ? `${head.teams[0].name} vs ${head.teams[1].name}` : text("Trận đấu", "Match")} — AOV Stream`}
+          description={
+            head
+              ? text(
+                  `${head.teams[0].name} gặp ${head.teams[1].name}${competitionName ? ` tại ${competitionName}` : ""}: tỷ số, đội hình và từng ván đấu Liên Quân Mobile.`,
+                  `${head.teams[0].name} against ${head.teams[1].name}${competitionName ? ` at ${competitionName}` : ""}: score, lineups and every Arena of Valor game.`,
+                )
+              : undefined
+          }
+        />
+        <div className="tn-match-page">
+          {match.loading ? (
+            <div
+              className="tn-duel-skeleton hub-skeleton"
+              role="status"
+              aria-label={text("Đang mở trận đấu", "Opening the match")}
+            />
+          ) : !head ? (
+            <div className="hub-state" role="alert">
+              <h1>{text("Chưa mở được trận đấu", "The match could not be opened")}</h1>
+              <p>
+                {text(
+                  "Trận chưa được xuất bản hoặc liên kết không còn dùng được.",
+                  "The match is not published, or the link no longer works.",
+                )}
+              </p>
+              <div className="hub-state-actions">
+                <button type="button" className="cp-button cp-primary" onClick={match.retry}>
+                  {text("Thử lại", "Retry")}
+                </button>
+                <Link className="cp-button" to="/competitions?tab=schedule">
+                  {text("Xem lịch và kết quả", "See schedule and results")}
+                </Link>
+              </div>
             </div>
-          </div>
-        ) : (
-          <>
-            <div className="tn-match-top">
-              {room && film && facts ? (
-                <>
-                  <div ref={place} className="tn-match-room" data-place-head="">
-                    <WatchRoom match={film} facts={facts} />
-                  </div>
-                  <MatchBar head={head} at={place} bar={{ places, steps }} told={told} />
-                </>
-              ) : (
-                <MatchHead
-                  head={head}
-                  trail={<PlaceTrail places={places} steps={steps} />}
-                  bar={{ places, steps }}
-                  center={entry && <MatchClock entry={entry} />}
-                  facts={
-                    scored &&
-                    scheduledAt && (
-                      <span>
-                        <StreamIcon name="calendar" size={15} />
-                        <LocalTime
-                          value={scheduledAt}
-                          sourceTimeZone={entry?.competition.content.plan.timezone}
-                          locale={languageTag}
-                        />
-                      </span>
-                    )
-                  }
-                  actions={
-                    (film || waiting) && (
-                      <WatchStart match={film} waiting={waiting} address={address} onOpened={onOpened} />
-                    )
-                  }
-                  more={scored && mvp && <MvpFact label={text("MVP trận", "Match MVP")} player={mvp} />}
-                  foot={list.length > 0 && <SeriesTrack games={list} overviewHref={overview} />}
-                />
+          ) : (
+            <>
+              <div className="tn-match-top">
+                {room && film && facts ? (
+                  <>
+                    <div ref={place} className="tn-match-room" data-place-head="">
+                      <WatchRoom match={film} facts={facts} />
+                    </div>
+                    <MatchBar head={head} at={place} bar={{ places, steps }} told={told} />
+                  </>
+                ) : (
+                  <MatchHead
+                    head={head}
+                    trail={<PlaceTrail places={places} steps={steps} />}
+                    bar={{ places, steps }}
+                    center={entry && <MatchClock entry={entry} />}
+                    facts={
+                      scored &&
+                      scheduledAt && (
+                        <span>
+                          <StreamIcon name="calendar" size={15} />
+                          <LocalTime
+                            value={scheduledAt}
+                            sourceTimeZone={entry?.competition.content.plan.timezone}
+                            locale={languageTag}
+                          />
+                        </span>
+                      )
+                    }
+                    actions={
+                      (film || waiting) && (
+                        <WatchStart match={film} waiting={waiting} address={address} onOpened={onOpened} />
+                      )
+                    }
+                    more={scored && mvp && <MvpFact label={text("MVP trận", "Match MVP")} player={mvp} />}
+                    foot={list.length > 0 && <SeriesTrack games={list} overviewHref={overview} />}
+                  />
+                )}
+              </div>
+              {/* Before a match, how the teams compare is what there is to read; after it, its games are. */}
+              {entry && !scored && <MatchCompare entry={entry} />}
+              <MatchGames match={match} film={film} />
+              {list.length > 1 && (
+                <SeriesDraft games={list} teamIds={[list[0]!.series.teamAId, list[0]!.series.teamBId]} />
               )}
-            </div>
-            {/* Before a match, how the teams compare is what there is to read; after it, its games are. */}
-            {entry && !scored && <MatchCompare entry={entry} />}
-            <MatchGames match={match} film={film} />
-            {list.length > 1 && (
-              <SeriesDraft games={list} teamIds={[list[0]!.series.teamAId, list[0]!.series.teamBId]} />
-            )}
-            {entry && scored && <MatchCompare entry={entry} />}
-            {entry && <MatchCrew crew={series?.broadcast} people={entry.competition.content.people} />}
-            {entry && <OtherMatches entry={entry} />}
-          </>
-        )}
-      </div>
+              {entry && scored && <MatchCompare entry={entry} />}
+              {entry && <MatchCrew crew={series?.broadcast} people={entry.competition.content.people} />}
+              {entry && <OtherMatches entry={entry} />}
+            </>
+          )}
+        </div>
+      </MatchGlances>
     </StreamShell>
   )
 }

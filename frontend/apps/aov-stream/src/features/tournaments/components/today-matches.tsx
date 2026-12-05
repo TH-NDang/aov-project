@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { Glanced } from "../../../components/match-glance"
 import { formatInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -31,21 +32,23 @@ function DayMatch({ entry, zone, now }: { entry: CompetitionMatch; zone: string;
   return (
     <li data-state={state}>
       <time dateTime={entry.match.scheduledAt ?? undefined}>{matchClock(at, zone, languageTag)}</time>
-      <Link to={competitionMatchHref(entry.competition.id, entry.match.key)}>
-        {matchSides(entry, languageTag).map((side) => (
-          <span
-            key={side.side}
-            className="tn-today-side"
-            data-won={side.won || undefined}
-            data-lost={side.lost || undefined}
-          >
-            <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
-            <span title={side.fullName}>{compact ? side.name : side.fullName}</span>
-            <b>{side.score}</b>
-          </span>
-        ))}
-        <MatchTag entry={entry} now={now} />
-      </Link>
+      <Glanced entry={entry}>
+        <Link to={competitionMatchHref(entry.competition.id, entry.match.key)}>
+          {matchSides(entry, languageTag).map((side) => (
+            <span
+              key={side.side}
+              className="tn-today-side"
+              data-won={side.won || undefined}
+              data-lost={side.lost || undefined}
+            >
+              <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
+              <span title={side.fullName}>{compact ? side.name : side.fullName}</span>
+              <b>{side.score}</b>
+            </span>
+          ))}
+          <MatchTag entry={entry} now={now} />
+        </Link>
+      </Glanced>
     </li>
   )
 }

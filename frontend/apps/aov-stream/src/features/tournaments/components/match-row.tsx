@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
+import { Glanced } from "../../../components/match-glance"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { StreamImage } from "../../../components/stream-image"
 import { RoundLabel } from "../../../components/round-label"
@@ -93,11 +94,14 @@ export function MatchRow({
   competition = false,
   round: said,
   bare = false,
+  glance = false,
 }: {
   entry: CompetitionMatch
   competition?: boolean
   round?: string | null
   bare?: boolean
+  /** Shows the match at a glance before its page, where the page offers that; a search's answers go straight. */
+  glance?: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const { match, competition: view } = entry
@@ -115,7 +119,7 @@ export function MatchRow({
       </span>
     ),
   ]
-  return (
+  const line = (
     <Link
       className="tn-fixture"
       to={competitionMatchHref(view.id, match.key)}
@@ -139,5 +143,12 @@ export function MatchRow({
         <BestOf games={match.bestOf} inside />
       </span>
     </Link>
+  )
+  return glance ? (
+    <Glanced entry={entry} place="below">
+      {line}
+    </Glanced>
+  ) : (
+    line
   )
 }
