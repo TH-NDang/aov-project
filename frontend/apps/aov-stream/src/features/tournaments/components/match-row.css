@@ -80,7 +80,7 @@
   font-weight: 700;
 }
 .tn-fixture-team:is([data-lost], [data-open]) {
-  color: var(--hub-muted);
+  color: var(--result-lost);
 }
 .tn-fixture-team:is([data-lost], [data-open]) > strong {
   font-weight: 500;
@@ -116,7 +116,7 @@
   font-weight: 600;
 }
 .tn-fixture-score > b[data-won] {
-  color: var(--hub-accent-strong);
+  color: var(--result-won);
   font-weight: 700;
 }
 .tn-fixture-score > i {

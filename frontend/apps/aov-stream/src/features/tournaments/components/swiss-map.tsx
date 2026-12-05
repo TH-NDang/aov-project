@@ -61,14 +61,20 @@ function Row({ entry, now, onPeek }: { entry: CompetitionMatch; now: number; onP
   const start = Date.parse(entry.match.scheduledAt ?? "")
   const scored = entry.result?.scoreA != null && entry.result.scoreB != null
   const state = scored ? "score" : live ? "live" : Number.isNaN(start) ? "open" : "time"
-  const middle = scored
-    ? `${entry.result!.scoreA}–${entry.result!.scoreB}`
-    : live
-      ? "LIVE"
-      : Number.isNaN(start)
-        ? "vs"
-        : matchClock(start, timeZone, languageTag)
   const [a, b] = matchSides(entry, languageTag)
+  // Each side's score on its own, so the one that won can show it.
+  const middle = scored ? (
+    <>
+      <b data-won={a.won || undefined}>{entry.result!.scoreA}</b>–
+      <b data-won={b.won || undefined}>{entry.result!.scoreB}</b>
+    </>
+  ) : live ? (
+    "LIVE"
+  ) : Number.isNaN(start) ? (
+    "vs"
+  ) : (
+    matchClock(start, timeZone, languageTag)
+  )
   const drawn = !!(a.teamId || b.teamId)
   const peek = (event: MouseEvent) => {
     if (!onPeek || event.metaKey || event.ctrlKey || event.shiftKey) return

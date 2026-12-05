@@ -251,16 +251,20 @@
   font-weight: 700;
   text-align: center;
 }
-/* The half of the side that won is tinted, its name and score in the accent; the other steps back. */
+/* The half of the side that won is tinted green, its name bold and its score green; the other steps back. */
 .tn-roundbox-side[data-won] {
-  background: color-mix(in srgb, var(--hub-accent) 13%, transparent);
+  background: var(--result-won-soft);
 }
-.tn-roundbox-side[data-won] > :is(b, .tn-roundbox-score) {
-  color: var(--hub-accent-strong);
+.tn-roundbox-side[data-won] > b {
+  color: var(--hub-text);
   font-weight: 700;
 }
+.tn-roundbox-side[data-won] > .tn-roundbox-score {
+  color: var(--result-won);
+  font-weight: 800;
+}
 .tn-roundbox-side:is([data-lost], [data-open]) {
-  color: var(--hub-muted);
+  color: var(--result-lost);
 }
 .tn-roundbox-side:is([data-lost], [data-open]) > b {
   font-weight: 500;

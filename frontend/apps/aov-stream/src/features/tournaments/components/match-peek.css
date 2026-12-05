@@ -71,7 +71,7 @@
   line-height: 32px;
 }
 .tn-peek-score > b[data-won] {
-  color: #fff;
+  color: var(--result-won);
 }
 /* Each game a bar that leans to the end of the team that took it. */
 .tn-peek-duel {

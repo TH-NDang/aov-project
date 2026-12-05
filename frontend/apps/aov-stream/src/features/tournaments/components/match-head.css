@@ -99,6 +99,10 @@
 .tn-duel-score > b:last-of-type {
   text-align: left;
 }
+/* Once a side has lost, the score of the side that won turns green. */
+.tn-duel-score:has(> b[data-lost]) > b:not([data-lost]) {
+  color: var(--result-won);
+}
 .tn-duel-score > b[data-lost] {
   color: rgb(255 255 255 / 62%);
   font-weight: 600;

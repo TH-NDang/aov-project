@@ -221,7 +221,10 @@
   white-space: nowrap;
 }
 .tn-swiss-side[data-lost] {
-  opacity: 0.55;
+  color: var(--result-lost);
+}
+.tn-swiss-side[data-lost] > b {
+  font-weight: 500;
 }
 .tn-swiss-blank {
   width: 32px;
@@ -240,6 +243,12 @@
 }
 .tn-swiss-score[data-state="score"] {
   color: var(--hub-text);
+}
+.tn-swiss-score > b {
+  font-weight: inherit;
+}
+.tn-swiss-score > b[data-won] {
+  color: var(--result-won);
 }
 .tn-swiss-score[data-state="time"] {
   color: var(--hub-text);
