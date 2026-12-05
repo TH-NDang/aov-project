@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { Side } from "@aov/community-contracts"
+import { Abbr } from "../../../components/abbr"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { Sides } from "../../../lib/facts-model"
 import { gamesText } from "../../../lib/feed-words"
@@ -12,20 +13,19 @@ import type { StatsData } from "./stats-data"
 import "./fact-sides.css"
 
 /**
- * What the two sides of the map won, as two parts of one bar. The sentence says whether the difference is one that
- * chance makes, or one that the teams on the sides explain.
+ * What the two sides of the map won, as two parts of one bar. A verdict beside the title says whether the difference is
+ * one that chance makes, or one that the teams on the sides explain; pointed at or tapped, it says so in a sentence.
  */
 export function FactSides({ data, sides }: { data: StatsData; sides: Sides }) {
   const { text, languageTag } = useStreamLocale()
-  const words = sidesWords(sides, text, languageTag)
+  const { verdict, sentence } = sidesWords(sides, text, languageTag)
   const parts: [Side, number, string][] = [
     ["BLUE", sides.blue, text("Bên xanh thắng", "Blue side won")],
     ["RED", sides.red, text("Bên đỏ thắng", "Red side won")],
   ]
   return (
-    <Section title={text("Bên xanh, bên đỏ", "Blue side, red side")}>
+    <Section title={text("Bên xanh, bên đỏ", "Blue side, red side")} note={<Abbr short={verdict} long={sentence} />}>
       <div className="tn-fact-sides">
-        {words && <p>{words}</p>}
         <span className="tn-fact-sides-bar" aria-hidden="true">
           {parts.map(([side, count]) =>
             count > 0 ? <i key={side} data-side={side} style={{ "--part": count } as CSSProperties} /> : null,

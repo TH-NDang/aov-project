@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router"
 import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { Abbr } from "../../../components/abbr"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { laneName, shownText } from "../../../lib/feed-words"
@@ -109,7 +110,7 @@ export function StatsHeroes({ data }: { data: StatsData }) {
           <FateLegend counted={counted} />
         </div>
         <FewGames games={ofShown ? counted.shown : games} only={ofShown ? shownText(counted, text) : ""} />
-        {lane && <p className="tn-quiet">{laneNote(inLane.length, lane, text)}</p>}
+        {lane && <LaneCount heroes={inLane.length} lane={lane} />}
         {!found.length ? (
           <p className="tn-heroes-none" role="status">
             {text(`Không có tướng nào tên “${search}”`, `No hero is called “${search}”`)}
@@ -170,6 +171,17 @@ function LaneTrack({ lanes, lane, href }: LaneChoice) {
         })),
       ]}
     />
+  )
+}
+
+/** How many heroes a lane holds; pointed at or tapped, which of them it holds and what their figures count. */
+function LaneCount({ heroes, lane }: { heroes: number; lane: Lane }) {
+  const { text } = useStreamLocale()
+  const { count, rule, figures } = laneNote(heroes, lane, text)
+  return (
+    <p className="tn-quiet">
+      <Abbr short={count} long={rule} more={figures} />
+    </p>
   )
 }
 

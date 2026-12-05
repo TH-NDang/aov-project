@@ -1,0 +1,183 @@
+/* A hero at a glance: its face and name, a bar of what became of it, three figures, then the ways on. */
+.tn-hero-peek {
+  display: grid;
+  min-width: 0;
+  border-radius: inherit;
+  background: radial-gradient(130% 80% at 0% 0%, var(--hub-accent-soft), transparent 60%);
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-hero-peek-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 12px;
+}
+.tn-hero-peek-art {
+  --portrait: 52px;
+  --portrait-radius: 10px;
+  display: flex;
+  flex: none;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px var(--hub-border-strong),
+    0 6px 16px rgb(0 0 0 / 22%);
+}
+.tn-hero-peek-name {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.tn-hero-peek-name > b {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The lanes it was played in, the usual one first: a mark and its games. */
+.tn-hero-peek-lanes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.tn-hero-peek-lanes > a {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  gap: 5px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-hero-peek-lanes > a > svg {
+  color: var(--hub-muted);
+}
+.tn-hero-peek-lanes > a:is(:hover, :focus-visible) {
+  color: var(--hub-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-hero-peek-fate {
+  --fate-height: 20px;
+  padding: 0 14px;
+}
+/* Three figures side by side, their labels above them. */
+.tn-hero-peek-figures {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px 14px;
+}
+.tn-hero-peek-figures > div {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+.tn-hero-peek-figures dt {
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-hero-peek-figures dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.tn-hero-peek-figures dd > small {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+.tn-hero-peek-figures a {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-color: var(--hub-border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+/* A figure is pressed on a height of 40px. */
+.tn-hero-peek-figures a::after {
+  content: "";
+  position: absolute;
+  inset: -9px -6px;
+}
+.tn-hero-peek-figures a:is(:hover, :focus-visible) {
+  color: var(--hub-accent-strong);
+  text-decoration-color: currentColor;
+}
+/* The ways on: the hero's page here, then the Wiki, along the foot of the card. */
+.tn-hero-peek-foot {
+  display: flex;
+  min-width: 0;
+  border-top: 1px solid var(--hub-border);
+  background: color-mix(in srgb, var(--hub-surface) 60%, transparent);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+.tn-hero-peek-foot > a {
+  display: flex;
+  min-width: 0;
+  min-height: 42px;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  color: var(--hub-accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  transition: background-color 120ms;
+  white-space: nowrap;
+}
+.tn-hero-peek-foot > a + a {
+  justify-content: flex-end;
+  border-left: 1px solid var(--hub-border);
+}
+.tn-hero-peek-foot > a > img {
+  flex: none;
+  border-radius: 5px;
+}
+.tn-hero-peek-foot > a:is(:hover, :focus-visible) {
+  background: var(--hub-accent-soft);
+}
+.tn-hero-peek-foot > a:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 899.98px) {
+  /* The sheet is wide: the face grows a little and the ways on are as tall as a finger. */
+  .tn-hero-peek {
+    background: none;
+  }
+  .tn-hero-peek-head {
+    padding: 4px 2px 12px;
+  }
+  .tn-hero-peek-art {
+    --portrait: 60px;
+  }
+  .tn-hero-peek-fate {
+    padding: 0 2px;
+  }
+  .tn-hero-peek-figures {
+    justify-content: flex-start;
+    gap: 28px;
+    padding: 14px 2px 16px;
+  }
+  .tn-hero-peek-foot {
+    border-radius: var(--hub-radius-sm);
+    border: 1px solid var(--hub-border);
+  }
+  .tn-hero-peek-foot > a {
+    min-height: 48px;
+    justify-content: center;
+  }
+  .tn-hero-peek-foot > a + a {
+    justify-content: center;
+  }
+}

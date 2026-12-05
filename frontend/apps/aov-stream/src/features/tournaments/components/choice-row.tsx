@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { Link, type To } from "react-router"
+import { Tip } from "../../../components/stream-tip"
 
 /** One of a few choices. With an address it is a link, and the address says which one is in use; else it is a button. */
 export type Choice<T extends string | null> = {
@@ -22,7 +23,10 @@ export type ChoiceProps<T extends string | null> = {
   replace?: boolean
 }
 
-/** A few choices side by side, one of them in use: links are a navigation, buttons a group. */
+/**
+ * A few choices side by side, one of them in use: links are a navigation, buttons a group. A choice that is a mark
+ * with no words is named by the site's own tip when pointed at or focused, rather than the browser's slow title.
+ */
 export function ChoiceRow<T extends string | null>({
   className,
   size,
@@ -39,15 +43,35 @@ export function ChoiceRow<T extends string | null>({
   return (
     <Row className={className} data-size={size} data-fill={fill} role={links ? undefined : "group"} aria-label={label}>
       {choices.map(({ key, name, to, label: said, title }) => {
-        const marks = { "aria-label": said, title, "data-mark": said ? "" : undefined }
-        return to == null ? (
-          <button key={key ?? ""} type="button" aria-pressed={key === value} onClick={() => onChoose?.(key)} {...marks}>
-            {name}
-          </button>
+        const marks = said ? { "aria-label": said, "data-mark": "" } : { title }
+        const choice =
+          to == null ? (
+            <button
+              key={key ?? ""}
+              type="button"
+              aria-pressed={key === value}
+              onClick={() => onChoose?.(key)}
+              {...marks}
+            >
+              {name}
+            </button>
+          ) : (
+            <Link
+              key={key ?? ""}
+              to={to}
+              replace={replace}
+              aria-current={key === value ? current : undefined}
+              {...marks}
+            >
+              {name}
+            </Link>
+          )
+        return said ? (
+          <Tip key={key ?? ""} label={title ?? said}>
+            {choice}
+          </Tip>
         ) : (
-          <Link key={key ?? ""} to={to} replace={replace} aria-current={key === value ? current : undefined} {...marks}>
-            {name}
-          </Link>
+          choice
         )
       })}
     </Row>

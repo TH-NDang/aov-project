@@ -136,11 +136,12 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* The bans under a line, their heading over them: ten in a row where they fit, else two rows of five. */
 .tn-lanes-bans {
-  display: flex;
+  display: grid;
   min-width: 0;
-  align-items: center;
-  gap: 24px;
+  container: tn-lanes-bans / inline-size;
+  gap: 10px;
   margin-top: 8px;
   padding-top: 16px;
   border-top: 1px solid rgb(255 255 255 / 14%);
@@ -152,9 +153,7 @@
 }
 .tn-lanes-bans > h3 {
   display: grid;
-  flex: none;
   gap: 2px;
-  white-space: nowrap;
 }
 .tn-lanes-bans > h3 > small {
   color: var(--hub-muted);
@@ -163,22 +162,24 @@
   line-height: 16px;
 }
 .tn-lanes-bans > ol {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex: 1;
-  justify-content: space-between;
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+@container tn-lanes-bans (min-width: 1000px) {
+  .tn-lanes-bans > ol {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
 .tn-lanes-bans a {
   --portrait: 36px;
   --portrait-radius: 8px;
-  display: flex;
+  min-width: 0;
   min-height: 40px;
-  align-items: center;
-  gap: 8px;
   color: #fff;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
@@ -193,9 +194,40 @@
 .tn-lanes-bans a:is(:hover, :focus-visible) {
   --aov-ban-filter: grayscale(0.2);
 }
-/* Who a struck face is: a wide stage tells it on pointing, a phone writes it under the face. */
+/* Who a struck face is, written beside it under its count, or under it on a phone. */
 .tn-lanes-ban-name {
-  display: none;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+}
+@media (min-width: 900px) {
+  .tn-lanes-bans a {
+    display: grid;
+    grid-template-columns: var(--portrait) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "face count"
+      "face name";
+    align-items: center;
+    column-gap: 8px;
+  }
+  .tn-lanes-bans a > :first-child {
+    grid-area: face;
+  }
+  .tn-lanes-bans a > b {
+    grid-area: count;
+    align-self: end;
+    line-height: 18px;
+  }
+  /* A long name stops short; the hero's card, pointed at, tells it in full. */
+  .tn-lanes-ban-name {
+    overflow: hidden;
+    max-width: 56px;
+    grid-area: name;
+    align-self: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 @media (max-width: 1199.98px) {
   .tn-lanes {
@@ -216,18 +248,9 @@
     line-height: 16px;
     white-space: nowrap;
   }
-  .tn-lanes-bans {
-    gap: 16px;
-  }
   .tn-lanes-bans a {
     --portrait: 32px;
-    gap: 6px;
-  }
-}
-@media (max-width: 1079.98px) {
-  .tn-lanes-bans {
-    display: grid;
-    gap: 8px;
+    column-gap: 6px;
   }
 }
 /*
@@ -324,24 +347,20 @@
     padding-top: 14px;
   }
   .tn-lanes-bans > ol {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
     gap: 8px 4px;
   }
   .tn-lanes-bans a {
     --portrait: 28px;
+    display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
+    align-items: center;
     justify-content: center;
     gap: 2px 5px;
   }
   /* A name of two words breaks between them; one long word may reach into the gap beside its cell. */
   .tn-lanes-ban-name {
-    display: block;
     flex: 0 0 100%;
-    color: var(--hub-text-soft);
-    font-size: 12px;
-    line-height: 16px;
     text-align: center;
     text-wrap: balance;
   }

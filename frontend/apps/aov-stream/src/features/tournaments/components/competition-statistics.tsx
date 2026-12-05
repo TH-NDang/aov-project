@@ -8,6 +8,7 @@ import { heroRecords } from "../../../lib/hero-model"
 import { statsPlace } from "../../../lib/statistics-routes"
 import { teamRecords, type TeamRecord } from "../../../lib/team-draft-model"
 import { lineupsQuery } from "../../../lib/tournament-api"
+import { HeroGlances } from "./hero-glances"
 import type { StatsData } from "./stats-data"
 import { StatsGames } from "./stats-games"
 import { StatsHero } from "./stats-hero"
@@ -63,25 +64,27 @@ export function CompetitionStatisticsTab({ view }: { view: CompetitionView }) {
   const record = hero && (data.records.get(hero.key) ?? { hero, picks: [], bans: [] })
   const team = place.team ? teamRecord(data, place.team) : undefined
   return (
-    <div className="tn-stats">
-      {record ? (
-        <StatsHero data={data} record={record} place={place} />
-      ) : team ? (
-        <StatsTeam data={data} record={team} place={place} />
-      ) : (
-        <>
-          <StatsParts data={data} place={place} />
-          {place.part === "teams" ? (
-            <StatsTeams data={data} />
-          ) : place.part === "highlights" ? (
-            <StatsHighlights data={data} />
-          ) : place.part === "games" ? (
-            <StatsGames data={data} />
-          ) : (
-            <StatsHeroes data={data} />
-          )}
-        </>
-      )}
-    </div>
+    <HeroGlances data={data}>
+      <div className="tn-stats">
+        {record ? (
+          <StatsHero data={data} record={record} place={place} />
+        ) : team ? (
+          <StatsTeam data={data} record={team} place={place} />
+        ) : (
+          <>
+            <StatsParts data={data} place={place} />
+            {place.part === "teams" ? (
+              <StatsTeams data={data} />
+            ) : place.part === "highlights" ? (
+              <StatsHighlights data={data} />
+            ) : place.part === "games" ? (
+              <StatsGames data={data} />
+            ) : (
+              <StatsHeroes data={data} />
+            )}
+          </>
+        )}
+      </div>
+    </HeroGlances>
   )
 }

@@ -1,12 +1,10 @@
 import { useMemo, type ReactNode } from "react"
 import { comebacks, pairRecords, sidesOf, teamHeroRecords, trends } from "../../../lib/facts-model"
-import { factRoom, isTelling, rarePicks, splitStacks, topMvps, type FactRoom } from "../../../lib/highlights"
-import { mvpRecords } from "../../../lib/team-draft-model"
+import { factRoom, isTelling, rarePicks, splitStacks, type FactRoom } from "../../../lib/highlights"
 import { useWidth } from "../../../lib/use-width"
-import { FactComebacks } from "./fact-comebacks"
+import { COMEBACKS, FactComebacks } from "./fact-comebacks"
 import { FewGames } from "./fact-few"
 import { FactLengths } from "./fact-lengths"
-import { FactMvps } from "./fact-mvps"
 import { FactOnce } from "./fact-once"
 import { FactRecords } from "./fact-records"
 import { FactSides } from "./fact-sides"
@@ -27,7 +25,7 @@ const sum = (counts: number[]) => counts.reduce((total, count) => total + count,
 
 /** What the games counted have evidence of, in the order it is read; some stand taller where the room is narrow. */
 function factsOf(data: StatsData, room: FactRoom): Fact[] {
-  const { feed, whole, period, records, view } = data
+  const { feed, whole, period, records } = data
   const games = feed.games.length
   const told = {
     teams: teamHeroRecords(feed, TEAM_RECORDS).filter(isTelling),
@@ -36,7 +34,6 @@ function factsOf(data: StatsData, room: FactRoom): Fact[] {
   }
   const groups = [told.teams, told.pairs, told.duels].map((group) => group.length).filter(Boolean)
   const sides = sidesOf(feed, whole)
-  const mvps = topMvps(mvpRecords(feed).filter(({ playerId }) => view.content.players[playerId]))
   const turned = comebacks(feed)
   // A part of the competition has no parts of its own to compare.
   const changes = period ? null : trends(whole)
@@ -53,15 +50,11 @@ function factsOf(data: StatsData, room: FactRoom): Fact[] {
       height: room === "wide" ? 467 : 666,
       node: <FactLengths data={data} />,
     },
-    sides.blue + sides.red > 0 && { key: "sides", height: 128, node: <FactSides data={data} sides={sides} /> },
-    mvps.rows.length > 0 && {
-      key: "mvps",
-      height: tall(mvps.rows.length, 57),
-      node: <FactMvps data={data} mvps={mvps} />,
-    },
+    sides.blue + sides.red > 0 && { key: "sides", height: 100, node: <FactSides data={data} sides={sides} /> },
     turned.length > 0 && {
       key: "comebacks",
-      height: tall(turned.length, 57),
+      // Folded to its first lines and the button, unless one more line is all it holds.
+      height: turned.length > COMEBACKS + 1 ? tall(COMEBACKS, 57) + 40 : tall(turned.length, 57),
       node: <FactComebacks data={data} comebacks={turned} />,
     },
     !!changes && {
