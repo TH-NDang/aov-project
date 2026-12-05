@@ -8,11 +8,24 @@
 export type LogoPixels = { width: number; height: number; data: ArrayLike<number> }
 
 export type RedrawOptions = {
-  /** How light a part must be to be left open, 0 to 1; 1 keeps every part as ink. */
+  /**
+   * Which parts become the ink. `COLOUR`: the coloured and dark parts, with light greyish parts drawn on them (letters
+   * in the blocks) left open. `LIGHT`: the light parts, with dark and coloured parts left open, inside a line around the
+   * whole logo; for a dark mascot, which then reads as a light one drawn with lines of the plate.
+   */
+  ink?: RedrawInk
+  /**
+   * How light a part must be to count as light, 0 to 1. `COLOUR` measures greyish parts by their darkest channel, and 1
+   * keeps every part as ink; `LIGHT` measures every part by its brightness, colours included.
+   */
   white?: number
+  /** With `LIGHT`: the width of the line around the logo, as a share of its long side. */
+  outline?: number
   /** How far apart, in logo pixels, the outline is smoothed; more rounds off small wobbles, too much softens corners. */
   smoothing?: number
 }
+
+export type RedrawInk = "COLOUR" | "LIGHT"
 
 export type Redraw = { width: number; height: number; d: string }
 
@@ -37,27 +50,64 @@ export function redrawSources(logoUrl: string, logoDarkUrl: string, ink: "white"
   return ink === "white" ? [...dark, ...light] : [...light, ...dark]
 }
 
-/** How much of each pixel is ink: opaque, and not a light, greyish part. */
-export function inkCoverage({ width, height, data }: LogoPixels, white = 0.72): Float32Array {
-  const ink = new Float32Array(width * height)
+/** How much of each pixel is ink, for the parts {@link RedrawOptions.ink} chooses. */
+export function inkCoverage(
+  { width, height, data }: LogoPixels,
+  { ink = "COLOUR", white = ink === "LIGHT" ? 0.08 : 0.72, outline = 0 }: Omit<RedrawOptions, "smoothing"> = {},
+): Float32Array {
+  const coverage = new Float32Array(width * height)
+  const alpha = new Float32Array(width * height)
   for (let index = 0; index < width * height; index++) {
     const r = data[index * 4] / 255
     const g = data[index * 4 + 1] / 255
     const b = data[index * 4 + 2] / 255
-    const alpha = data[index * 4 + 3] / 255
+    alpha[index] = data[index * 4 + 3] / 255
+    if (ink === "LIGHT") {
+      coverage[index] = alpha[index] * clamp((0.299 * r + 0.587 * g + 0.114 * b - white) / 0.08 + 0.5)
+      continue
+    }
     const low = Math.min(r, g, b)
     const saturation = Math.max(r, g, b) - low
-    const light = white >= 1 ? 0 : clamp((low - white) / 0.18) * clamp(1 - (saturation - 0.12) / 0.2)
-    ink[index] = alpha * (1 - light)
+    const light = white >= 1 ? 0 : clamp((low - white) / 0.1) * clamp(1 - (saturation - 0.12) / 0.2)
+    coverage[index] = alpha[index] * (1 - light)
   }
-  return ink
+  if (ink === "LIGHT" && outline > 0) {
+    const inner = erode(alpha, width, height, outline * Math.max(width, height))
+    for (let index = 0; index < coverage.length; index++)
+      coverage[index] = Math.max(coverage[index], alpha[index] - inner[index])
+  }
+  return coverage
+}
+
+/** The field shrunk by `radius` pixels: each pixel takes the least value within that distance. */
+function erode(field: Float32Array, width: number, height: number, radius: number) {
+  const reach = Math.ceil(radius)
+  const offsets: Point[] = []
+  for (let dy = -reach; dy <= reach; dy++)
+    for (let dx = -reach; dx <= reach; dx++) if (dx * dx + dy * dy <= radius * radius) offsets.push([dx, dy])
+  const out = new Float32Array(field.length)
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      let least = 1
+      for (const [dx, dy] of offsets) {
+        const sx = x + dx
+        const sy = y + dy
+        const value = sx < 0 || sy < 0 || sx >= width || sy >= height ? 0 : field[sy * width + sx]
+        if (value < least) {
+          least = value
+          if (least === 0) break
+        }
+      }
+      out[y * width + x] = least
+    }
+  return out
 }
 
 /** The outline of a logo's ink as SVG path data in the logo's own pixels, to fill with the even-odd rule. */
-export function redrawLogo(pixels: LogoPixels, { white = 0.72, smoothing = 0.9 }: RedrawOptions = {}): Redraw {
+export function redrawLogo(pixels: LogoPixels, { smoothing = 0.9, ...parts }: RedrawOptions = {}): Redraw {
   const { width, height } = pixels
   const scale = Math.max(2, Math.min(MAX_SCALE, Math.round(FINE / Math.max(width, height))))
-  const field = enlarge(inkCoverage(pixels, white), width, height, scale)
+  const field = enlarge(inkCoverage(pixels, parts), width, height, scale)
   const lines = isoLines(field.data, field.width, field.height, 0.5)
     .map((line) => line.map(([x, y]): Point => [(x - scale) / scale, (y - scale) / scale]))
     .filter((line) => Math.abs(area(line)) >= 0.5)

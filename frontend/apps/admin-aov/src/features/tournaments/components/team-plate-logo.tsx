@@ -18,10 +18,10 @@ import {
 } from "../model/logo-redraw"
 import { RegistryLogoUploadError, uploadRegistryLogo } from "../model/team-logo-upload"
 import { OwnerNameHints, OwnerNameInput } from "../../media/components/owner-name-field"
+import { RedrawControls, startingSettings } from "./team-plate-redraw-controls"
 
 /** The long side of the uploaded picture; the plate shows it far smaller, so it stays sharp on any screen. */
 const PNG_SIZE = 1024
-const OPEN_WHITE = 0.72
 /** The ground of the preview while the team has no colour yet, the same dark neutral the service suggests. */
 const NO_COLOR = "#202330"
 const SOURCE_LABELS = [
@@ -31,8 +31,9 @@ const SOURCE_LABELS = [
 
 /**
  * The logo redrawn for plates (ADR-050): one colour, with its light inner parts such as letters left open, so a logo
- * like FPT's keeps its letters on the plate. It is drawn in the browser from the logo's own pixels, previewed on the
- * plates above while the editor tunes it, and uploaded to Media as a white picture only when the editor says so.
+ * like FPT's keeps its letters on the plate, or a dark mascot such as BOOM's drawn as light lines. It is drawn in the
+ * browser from the logo's own pixels, previewed on the plates above while the editor tunes it, and uploaded to Media as
+ * a white picture only when the editor says so.
  */
 export function PlateLogoRedraw({
   name,
@@ -57,8 +58,7 @@ export function PlateLogoRedraw({
 }) {
   const canUpload = useSession().actor?.capabilities.includes("media:write") ?? false
   const [pixels, setPixels] = useState<{ source: RedrawSource; pixels: LogoPixels } | null>(null)
-  const [smoothing, setSmoothing] = useState(0.9)
-  const [open, setOpen] = useState(true)
+  const [settings, setSettings] = useState(() => startingSettings("COLOUR", false))
   const [reading, setReading] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState("")
@@ -68,10 +68,7 @@ export function PlateLogoRedraw({
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
 
-  const redraw = useMemo(
-    () => (pixels ? redrawLogo(pixels.pixels, { white: open ? OPEN_WHITE : 1, smoothing }) : null),
-    [pixels, open, smoothing],
-  )
+  const redraw = useMemo(() => (pixels ? redrawLogo(pixels.pixels, settings) : null), [pixels, settings])
   const empty = !!redraw && !redraw.d
   const draft = useMemo(
     () => (redraw && !empty ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(redrawSvg(redraw))}` : null),
@@ -106,7 +103,7 @@ export function PlateLogoRedraw({
     try {
       const read = await tournamentApi.logoPixels(source.url, run.signal)
       setPixels({ source, pixels: { ...read, data: Uint8Array.from(atob(read.data), (c) => c.charCodeAt(0)) } })
-      setOpen(!source.dark)
+      setSettings((current) => startingSettings(current.ink, source.dark, current.smoothing))
     } catch (cause) {
       if (!run.signal.aborted) setError(`Không đọc được logo: ${errorMessage(cause)}`)
     } finally {
@@ -186,31 +183,11 @@ export function PlateLogoRedraw({
                 onChange={(next) => void read(sources.find((source) => source.dark === (next === "dark")))}
               />
             )}
-            <label className="grid gap-1">
-              <span className="type-meta">Độ mượt nét: {smoothing.toFixed(1)}</span>
-              <input
-                type="range"
-                min={0.3}
-                max={1.6}
-                step={0.1}
-                value={smoothing}
-                disabled={busy}
-                onChange={(event) => setSmoothing(Number(event.target.value))}
-              />
-            </label>
-            <label className="flex items-center gap-2 type-meta">
-              <input
-                type="checkbox"
-                checked={open}
-                disabled={busy}
-                onChange={(event) => setOpen(event.target.checked)}
-              />
-              Để trống phần trắng (chữ, viền sáng)
-            </label>
+            <RedrawControls settings={settings} dark={pixels!.source.dark} disabled={busy} onChange={setSettings} />
           </div>
         </div>
       )}
-      {empty && <p className="type-meta">Logo không còn phần màu nào để vẽ. Thử bỏ chọn “Để trống phần trắng”.</p>}
+      {empty && <p className="type-meta">Không còn phần nào để vẽ. Thử đổi ngưỡng sáng hoặc cách vẽ.</p>}
       {redraw && canUpload && (
         <label className="grid gap-1.5 type-meta">
           Chủ sở hữu ảnh (bắt buộc khi tải lên)
@@ -266,7 +243,7 @@ function Tile({ label, color, children }: { label: string; color: string; childr
   return (
     <figure className="grid justify-items-center gap-1">
       <span
-        className="grid size-20 place-items-center rounded-md p-2 [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain"
+        className="flex size-20 items-center justify-center rounded-md p-2 [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain"
         style={{ background: color }}
       >
         {children}

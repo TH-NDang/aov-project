@@ -50,11 +50,31 @@ test("a coloured part is ink and a light part drawn on it is left open", () => {
   assert.equal(
     inkCoverage(
       logo(1, 1, () => WHITE),
-      1,
+      { white: 1 },
     )[0],
     1,
     "white 1 keeps every part as ink",
   )
+})
+
+test("drawn in light lines, a dark mascot keeps its grey and white parts and opens its black ones", () => {
+  const GREY: [number, number, number, number] = [36, 38, 44, 255]
+  const BLACK: [number, number, number, number] = [6, 6, 8, 255]
+  const ink = inkCoverage(
+    logo(4, 1, (x) => [GREY, BLACK, WHITE, CLEAR][x]),
+    { ink: "LIGHT" },
+  )
+  assert.deepEqual(
+    [...ink].map((value) => Math.round(value)),
+    [1, 0, 1, 0],
+  )
+})
+
+test("a line around the whole logo closes a mascot whose edge is black", () => {
+  const badge = logo(30, 30, (x, y) => (x >= 3 && x < 27 && y >= 3 && y < 27 ? [6, 6, 8, 255] : CLEAR))
+  assert.equal(redrawLogo(badge, { ink: "LIGHT" }).d, "", "black alone leaves nothing to draw")
+  const outlined = loops(redrawLogo(badge, { ink: "LIGHT", outline: 0.06 }).d)
+  assert.equal(outlined.length, 2, "a ring: the edge of the logo and the edge of its open inside")
 })
 
 test("a block with a letter-sized hole comes back as two closed outlines in the logo's own pixels", () => {
