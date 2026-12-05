@@ -1,0 +1,215 @@
+/* What a round of a Swiss sheet holds: the frame of each group, its tag, its days and the teams that wait to be
+   paired, and the frames of the records that end a stage. */
+/* A group sits in a frame of its own, its days and matches inside; the lines of the sheet meet it level with its tag. */
+.tn-swiss-record {
+  --tn-lean: var(--hub-border-strong);
+  display: grid;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+}
+.tn-swiss-record[data-lean="up"] {
+  --tn-lean: var(--hub-success);
+}
+.tn-swiss-record[data-lean="down"] {
+  --tn-lean: var(--hub-danger);
+}
+/*
+ * Following one team: the frames that hold it stay, the others step back to a fainter edge, and the frame where it
+ * stands now takes the accent's edge.
+ */
+.tn-swiss-record[data-follow="off"] {
+  border-color: color-mix(in srgb, var(--hub-border) 55%, transparent);
+}
+.tn-swiss-record[data-now] {
+  border-color: var(--hub-accent-border);
+  box-shadow: 0 0 0 1px var(--hub-accent-border);
+}
+.tn-swiss-sitting {
+  display: grid;
+  gap: 4px;
+}
+/* The group's tag heads its frame once, as the sheet's "GROUP 1-0": the record leans green or red, the best-of at its end. */
+.tn-swiss-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--tn-lean);
+  border-radius: 4px var(--hub-radius-sm) var(--hub-radius-sm) 4px;
+  background: var(--hub-raised);
+}
+.tn-swiss-tag > strong {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--tn-lean);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-swiss-record[data-lean="even"] .tn-swiss-tag > strong {
+  color: var(--hub-text);
+}
+.tn-swiss-tag > strong > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.tn-swiss-tag > span {
+  padding: 1px 7px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: 999px;
+  color: var(--hub-text-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+}
+/* Each day a group plays is a quiet line of its own under the tag, so the day never reads as part of the group. */
+.tn-swiss-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 2px 0;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.tn-swiss-day::after {
+  flex: 1;
+  height: 1px;
+  background: var(--hub-border);
+  content: "";
+}
+.tn-swiss-day > time {
+  display: inline-flex;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tn-swiss-day > time > span {
+  color: var(--hub-text-soft);
+}
+.tn-swiss-day > small {
+  order: 1;
+  font-size: 11px;
+}
+.tn-swiss-day[data-today],
+.tn-swiss-day[data-today] > time > span {
+  color: var(--hub-red);
+  font-weight: 700;
+}
+.tn-swiss-day[data-today]::after {
+  background: color-mix(in srgb, var(--hub-red) 45%, var(--hub-border));
+}
+.tn-swiss-sitting > ul,
+.tn-swiss-exit > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-swiss-sitting > ul {
+  display: grid;
+  gap: 4px;
+}
+.tn-swiss-waiting {
+  --stream-image-size: 20px;
+  --stream-image-radius: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.tn-swiss-waiting > span:first-child {
+  margin-right: 2px;
+}
+/* The team followed among those that wait, ringed. */
+.tn-swiss-waiting > span[data-on] {
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--hub-accent);
+}
+.tn-swiss-exit {
+  --tn-exit: var(--hub-success);
+  display: grid;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--tn-exit) 35%, var(--hub-border));
+  border-radius: var(--hub-radius-sm);
+  background: color-mix(in srgb, var(--tn-exit) 6%, var(--hub-surface));
+}
+.tn-swiss-exit[data-ends="OUT"] {
+  --tn-exit: var(--hub-danger);
+}
+.tn-swiss-exit[data-follow="off"] {
+  border-color: color-mix(in srgb, var(--tn-exit) 15%, transparent);
+}
+.tn-swiss-exit[data-now] {
+  border-color: var(--hub-accent-border);
+  box-shadow: 0 0 0 1px var(--hub-accent-border);
+}
+/* The record that ends a stage stands as a solid tag, the sheet's "3-0 Qualified". */
+.tn-swiss-exit > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--tn-exit);
+  border-radius: 4px var(--hub-radius-sm) var(--hub-radius-sm) 4px;
+  background: color-mix(in srgb, var(--tn-exit) 22%, var(--hub-surface));
+}
+.tn-swiss-exit > header > strong {
+  color: var(--tn-exit);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-swiss-exit > header > span {
+  color: var(--tn-exit);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+/* Its places in one line, as the sheet's "TBD | TBD": the teams that hold one, then an empty slot for each still open. */
+.tn-swiss-exit > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tn-swiss-exit > ul > li {
+  display: flex;
+  min-width: 0;
+  min-height: 24px;
+  align-items: center;
+}
+.tn-swiss-exit > ul > li[data-open] {
+  flex: 1 0 28px;
+  border: 1px dashed color-mix(in srgb, var(--tn-exit) 50%, transparent);
+  border-radius: 4px;
+}
+/* While a team is followed the other teams' names take the muted tone, which still reads at 4.5:1; its own is ringed. */
+.tn-swiss-exit[data-follow] > ul > li:not([data-on], [data-open]) {
+  --hub-text: var(--hub-muted);
+}
+.tn-swiss-exit > ul > li[data-on] {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--hub-accent);
+}

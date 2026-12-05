@@ -11,8 +11,9 @@ import "./schedule-head.css"
 
 /**
  * The top of the schedule: the month the competition plays, and beside it the draw that made its pairings. Either
- * one alone takes the whole width; on a phone the draw follows the month. Once the competition is over they tell what
- * was, so they fold into one line of when each stage played, which opens them in place.
+ * one alone takes the whole width; on a phone the draw follows the month. Before play they are the news, so they stand
+ * open; once play has begun the stages below are, so they fold into one line of when each stage plays, which opens
+ * them in place.
  */
 export function ScheduleHead({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
@@ -21,8 +22,9 @@ export function ScheduleHead({ view }: { view: CompetitionView }) {
   const month = matchCalendar(view) != null
   const draw = hasDraw(view)
   if (!month && !draw) return null
-  const over = competitionStatus(view.content, now) === "FINISHED"
-  const shown = !over || opened
+  const status = competitionStatus(view.content, now)
+  const begun = status === "ONGOING" || status === "FINISHED"
+  const shown = !begun || opened
   const name =
     month && draw
       ? text("Lịch tháng và bốc thăm", "Month and draw")
@@ -35,9 +37,11 @@ export function ScheduleHead({ view }: { view: CompetitionView }) {
       data-both={shown && month && draw ? "" : undefined}
       data-toc={month ? text("Lịch tháng", "Month") : text("Bốc thăm", "Draw")}
     >
-      {over && (
+      {begun && (
         <div className="tn-sched-brief">
-          <MonthBrief view={view} />
+          <div className="tn-sched-when">
+            <MonthBrief view={view} />
+          </div>
           <button type="button" className="tn-sched-fold" aria-expanded={opened} onClick={() => open(!opened)}>
             <StreamIcon name={month ? "calendar" : "shuffle"} size={16} />
             {opened ? text("Thu gọn", "Show less") : name}

@@ -12,13 +12,13 @@
   }
 }
 /*
- * A competition that is over folds its month and draw into one line: when each stage played, and the way to open them
- * in place, which stays over them once they are open.
+ * A competition under way or over folds its month and draw into one line: when each stage plays, and the way to open
+ * them in place, which stays over them once they are open.
  */
 .tn-sched-brief {
-  display: grid;
+  display: flex;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
   grid-column: 1 / -1;
@@ -27,10 +27,16 @@
   border-radius: var(--hub-radius);
   background: var(--hub-surface);
 }
+/* The stages take the room the button leaves; where that is less than a short line, the button goes under them. */
+.tn-sched-when {
+  min-width: 0;
+  flex: 1 1 180px;
+}
 .tn-sched-fold {
   display: inline-flex;
   flex: none;
   align-items: center;
+  margin-left: auto;
   gap: 6px;
   min-height: 32px;
   padding: 0 10px;

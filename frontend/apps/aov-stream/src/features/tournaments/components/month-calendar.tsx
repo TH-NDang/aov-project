@@ -1,13 +1,18 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
+import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { stageName } from "../../../lib/match-labels"
 import { matchCalendar, type CalendarRun } from "../../../lib/match-calendar"
-import { planZone } from "../../../lib/match-model"
+import { competitionMatches, planZone } from "../../../lib/match-model"
+import { matchesOnDay } from "../../../lib/schedule-days"
 import { useNow } from "../../../lib/use-now"
+import { calendarDayName, DayCard, DayMatches } from "./calendar-day"
 import "./month-calendar.css"
 
 const WEEKDAYS: [string, string][] = [
@@ -36,8 +41,8 @@ const toneOf = (view: CompetitionView, code: string) =>
   ) % 4
 
 /**
- * When each stage played, from its first day to its last, with the flags of where: the calendar of a competition that
- * is over, in one line. Nothing where no match has a day.
+ * When each stage plays, from its first day to its last, with the flags of where: the calendar of a competition under
+ * way or over, in one line. Nothing where no match has a day.
  */
 export function MonthBrief({ view }: { view: CompetitionView }) {
   const calendar = matchCalendar(view)
@@ -71,16 +76,22 @@ export function MonthBrief({ view }: { view: CompetitionView }) {
 /**
  * The competition's month as a wall calendar, like the organizer's schedule card: a band across the days each stage
  * plays, with the flag of where, and under it which stage plays when and where. A competition over several months shows
- * one at a time, the one of today or the nearest, with arrows to the others; the key under it covers them all.
+ * one at a time, the one of today or the nearest, with arrows to the others; the key under it covers them all. A day
+ * with matches shows them in place: in a card beside it on a wide screen, in a sheet on a phone.
  */
 export function MonthCalendar({ view }: { view: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
+  const compact = usePageLayout() === "compact"
   const calendar = matchCalendar(view)
-  const today = dayKeyInZone(now, planZone(view.content.plan))
+  const zone = planZone(view.content.plan)
+  const today = dayKeyInZone(now, zone)
+  const entries = useMemo(() => competitionMatches([view]), [view])
   const months = calendar?.months ?? []
   const nearest = Math.max(0, months.filter(({ month }) => month <= today.slice(0, 7)).length - 1)
   const [picked, pick] = useState<number | null>(null)
+  // The day whose matches stand open: in its card on a wide screen, in the sheet on a phone.
+  const [opened, open] = useState<string | null>(null)
   if (!calendar) return null
   const shown = Math.min(picked ?? nearest, months.length - 1)
   const { stages } = view.content.plan
@@ -135,22 +146,51 @@ export function MonthCalendar({ view }: { view: CompetitionView }) {
             {weeks.map((week) => (
               <div key={week.days[0]!.day} className="tn-cal-week">
                 <div className="tn-cal-row">
-                  {week.days.map(({ day, matches, run, inMonth }) => (
-                    <span
-                      key={day}
-                      className="tn-cal-day"
-                      data-out={!inMonth || undefined}
-                      data-today={day === today || undefined}
-                      data-tone={run != null && inMonth ? tone(run) : undefined}
-                      title={
-                        matches && inMonth
-                          ? text(`${short(day)}: ${matches} trận`, `${short(day)}: ${matches} matches`)
-                          : undefined
-                      }
-                    >
-                      {Number(day.slice(8))}
-                    </span>
-                  ))}
+                  {week.days.map(({ day, matches, run, inMonth }) => {
+                    const look = {
+                      className: "tn-cal-day",
+                      "data-out": !inMonth || undefined,
+                      "data-today": day === today || undefined,
+                      "data-tone": run != null && inMonth ? tone(run) : undefined,
+                    }
+                    if (!matches || !inMonth)
+                      return (
+                        <span key={day} {...look}>
+                          {Number(day.slice(8))}
+                        </span>
+                      )
+                    const said = text(
+                      `${short(day)}: ${matches} trận`,
+                      `${short(day)}: ${matches} ${matches === 1 ? "match" : "matches"}`,
+                    )
+                    const button = (
+                      <button
+                        key={day}
+                        type="button"
+                        {...look}
+                        aria-label={said}
+                        aria-haspopup={compact ? "dialog" : undefined}
+                        aria-expanded={opened === day}
+                        onClick={() => open(day)}
+                      >
+                        {Number(day.slice(8))}
+                      </button>
+                    )
+                    if (compact) return button
+                    // A press opens the card too, where nothing can point at the day.
+                    return (
+                      <HoverCard
+                        key={day}
+                        openDelay={280}
+                        closeDelay={120}
+                        open={opened === day}
+                        onOpenChange={(on) => open((last) => (on ? day : last === day ? null : last))}
+                      >
+                        <HoverCardTrigger asChild>{button}</HoverCardTrigger>
+                        <DayCard day={day} entries={matchesOnDay(entries, day, zone)} />
+                      </HoverCard>
+                    )
+                  })}
                 </div>
                 {week.bands.length > 0 && (
                   <div className="tn-cal-row">
@@ -192,6 +232,13 @@ export function MonthCalendar({ view }: { view: CompetitionView }) {
           )
         })}
       </ul>
+      {compact && (
+        <PublicDrawer open={opened != null} onOpenChange={(on) => !on && open(null)}>
+          <PublicDrawerContent title={opened ? calendarDayName(opened, languageTag) : undefined}>
+            {opened && <DayMatches entries={matchesOnDay(entries, opened, zone)} glance />}
+          </PublicDrawerContent>
+        </PublicDrawer>
+      )}
     </div>
   )
 }

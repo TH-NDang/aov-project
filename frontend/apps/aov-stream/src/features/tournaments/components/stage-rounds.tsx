@@ -6,6 +6,7 @@ import { competitionMatches, type CompetitionMatch } from "../../../lib/match-mo
 import { matchSides, scheduleParts } from "../../../lib/match-schedule"
 import { scheduleRounds } from "../../../lib/schedule-rounds"
 import { ScheduleRounds } from "./schedule-rounds"
+import { stageAnchor } from "./standings-anchors"
 import "./stage-rounds.css"
 
 /**
@@ -44,6 +45,9 @@ export function StageRounds({
   if (!parts.length) return null
   return (
     <div
+      // Standing alone it is the stage, named by it so the head's stage and the ways of the tables can open it.
+      id={title ? undefined : stageAnchor(stage.code)}
+      tabIndex={title ? undefined : -1}
       className="tn-stage-rounds"
       data-toc={title ? text("Lịch theo vòng", "Matches by round") : undefined}
       data-toc-level="2"
