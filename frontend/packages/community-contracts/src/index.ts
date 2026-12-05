@@ -189,6 +189,8 @@ export type TournamentContent = {
   logoUrl?: string
   /** The logo drawn for a dark background; without it logoUrl serves both themes. */
   logoDarkUrl?: string | null
+  /** The wide picture at the top of its page, such as the event's key art; without it the circuit's cover stands in. */
+  coverUrl?: string | null
   tier?: TournamentTier
   competitionType?: CompetitionType
   venueMode?: VenueMode

@@ -31,7 +31,8 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
     ],
     [
       text("Quỹ giải thưởng", "Prize pool"),
-      plan.prizePool && (
+      // The prize board above says it already where the organizer's lines are written out.
+      plan.prizePool && !(plan.prizes ?? []).length && (
         <LocalPrizeText
           text={plan.prizePool}
           currency={plan.currency}

@@ -15,11 +15,13 @@ import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competitio
 import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
 import { prizeMoney } from "./prize-board"
+import { RegionCircuit } from "./region-circuit"
 import "./competition-head.css"
 
 /**
- * The head of a competition: where it stands, its logo, what it is and when, and how far it has come. The champion
- * and the stages in full are the page's own: the overview leads with the one, the standings tab holds the other.
+ * The head of a competition: its cover, the circuit it is a season of, its logo, what it is and when, and how far it
+ * has come. The cover is the season's own picture, else its circuit's; without either the logo lights the stage. The
+ * champion and the stages in full are the page's own: the overview leads with the one, the schedule holds the other.
  */
 export function CompetitionHead({
   view,
@@ -37,7 +39,8 @@ export function CompetitionHead({
 }) {
   const { text, languageTag } = useStreamLocale()
   const compact = usePageLayout() === "compact"
-  const { tournament, plan } = view.content
+  const { tournament, plan, circuit } = view.content
+  const cover = tournament.coverUrl || circuit?.coverUrl
   const status = competitionStatus(view.content)
   const tier = codeName(TIER_NAMES, tournament.tier, text)
   // A phone has room for the short name, such as "AIC 2026", with the whole one under it, and Follow beside it.
@@ -51,6 +54,7 @@ export function CompetitionHead({
       <Stage
         tint={tournament.name}
         lights={[{ src: tournament.logoUrl, darkSrc: tournament.logoDarkUrl, at: "left" }]}
+        picture={cover}
         bleeds
         className="tn-head"
       >
@@ -66,6 +70,27 @@ export function CompetitionHead({
             />
           </span>
           <div className="tn-head-title">
+            {circuit && (
+              <p className="tn-head-circuit">
+                <span>{text("Thuộc hệ thống giải", "A season of")}</span>
+                {circuit.published ? (
+                  <RegionCircuit
+                    view={view}
+                    circuit={{
+                      id: circuit.id,
+                      kind: "CIRCUIT",
+                      name: circuit.name,
+                      path: `/pages/${circuit.code}`,
+                      shortName: circuit.shortName ?? undefined,
+                    }}
+                    label={circuit.shortName || circuit.name}
+                    small
+                  />
+                ) : (
+                  <b>{circuit.shortName || circuit.name}</b>
+                )}
+              </p>
+            )}
             <div className="tn-head-name">
               <h1>{brief ? short : tournament.name}</h1>
               {compact && actions}

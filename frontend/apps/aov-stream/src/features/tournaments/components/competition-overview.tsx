@@ -12,6 +12,7 @@ import { stagePhases, type StagePhase } from "../../../lib/stage-phases"
 import { useNow } from "../../../lib/use-now"
 import { Bracket } from "./bracket"
 import { CompetitionAwards } from "./competition-awards"
+import { CompetitionDossier, DossierMain, DossierSide } from "./competition-dossier"
 import { Podium } from "./podium"
 import { RecordBoard } from "./record-board"
 import { Section } from "./section"
@@ -101,7 +102,8 @@ function OnNow({ view, matches, open }: { view: CompetitionView; matches: Compet
     </>
   )
   const awards = <CompetitionAwards view={view} preview={3} />
-  // A phone reads down one column: the match to watch, the day's matches, then where the stage stands.
+  // A phone reads down one column: the match to watch, the day's matches, where the stage stands, then what the
+  // competition is.
   if (compact)
     return (
       <div className="tn-ongoing" data-column="">
@@ -110,6 +112,7 @@ function OnNow({ view, matches, open }: { view: CompetitionView; matches: Compet
         {stage}
         {wall}
         {awards}
+        <CompetitionDossier view={view} />
       </div>
     )
   return (
@@ -118,19 +121,21 @@ function OnNow({ view, matches, open }: { view: CompetitionView; matches: Compet
         {spotlight}
         {stage}
         {wall}
+        <DossierMain view={view} />
       </div>
       <aside className="tn-ongoing-side">
         {day}
         {awards}
+        <DossierSide view={view} />
       </aside>
     </div>
   )
 }
 
 /**
- * What a reader wants first, and only that: on a competition being played, the match to watch, the day's matches and
- * where the stage stands; on a finished one, its podium, how it got there and what it was played with. The other tabs
- * hold each of these in full; the facts of the competition have a tab of their own.
+ * What a reader wants first: on a competition being played, the match to watch, the day's matches and where the stage
+ * stands; on a finished one, its podium, how it got there and what it was played with. The other tabs hold each of
+ * these in full. Under it, what the competition is: its prize money, format, circuit, facts and crew.
  */
 export function CompetitionOverview({
   view,
@@ -159,6 +164,7 @@ export function CompetitionOverview({
           </p>
         </div>
         {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
+        <CompetitionDossier view={view} />
       </div>
     )
   return (
@@ -173,6 +179,7 @@ export function CompetitionOverview({
       )}
       {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
       {finished && <CompetitionAwards view={view} preview={3} wide />}
+      {finished && <CompetitionDossier view={view} />}
     </div>
   )
 }

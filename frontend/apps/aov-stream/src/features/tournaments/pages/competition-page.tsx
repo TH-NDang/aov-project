@@ -15,18 +15,11 @@ import { competitionMatches } from "../../../lib/match-model"
 import { seasonName } from "../../../lib/season-name"
 import { competitionQuery, statisticsQuery } from "../../../lib/tournament-api"
 import { AskedStage, showStage, stageAsk } from "../components/asked-stage"
-import { CompetitionAwards } from "../components/competition-awards"
-import { CompetitionAbout } from "../components/competition-about"
-import { CompetitionFacts } from "../components/competition-facts"
-import { CompetitionFormat } from "../components/competition-format"
 import { CompetitionHead } from "../components/competition-head"
 import { CompetitionOverview } from "../components/competition-overview"
-import { CompetitionCrew } from "../components/competition-people"
 import { boardShown, CompetitionSchedule } from "../components/competition-schedule"
 import { CompetitionTeams } from "../components/competition-teams"
-import { PrizeBoard } from "../components/prize-board"
 import { ScheduleHead } from "../components/schedule-head"
-import { Section } from "../components/section"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
 import { SeasonSwitch } from "../components/season-switch"
 import type { StageDoor } from "../components/phase-meter"
@@ -41,7 +34,6 @@ const TABS: readonly [CompetitionTab, TabName, StreamIconName, TabName?][] = [
   ["matches", ["Lịch thi đấu", "Schedule"], "bracket", ["Lịch", "Schedule"]],
   ["stats", ["Thống kê", "Stats"], "table"],
   ["teams", ["Đội", "Teams"], "shield"],
-  ["info", ["Thông tin", "Info"], "info"],
 ]
 
 /**
@@ -52,7 +44,8 @@ const TABS: readonly [CompetitionTab, TabName, StreamIconName, TabName?][] = [
 function useTabs() {
   const [params, setParams] = useSearchParams()
   const requested = params.get("tab")
-  // The standings and the bracket stand on the schedule's tab now, so their old addresses open it.
+  // The standings and the bracket stand on the schedule's tab now, so their old addresses open it; the facts of the
+  // old Info tab stand under the overview, which its address opens.
   const tab =
     requested === "bracket" || requested === "standings"
       ? "matches"
@@ -236,22 +229,6 @@ export function PublicCompetitionPage() {
             <TabSkeleton label={text("Đang tải thống kê…", "Loading statistics…")} />
           ))}
         {tab === "teams" && <CompetitionTeams view={view} />}
-        {tab === "info" && (
-          <div className="tn-stack">
-            <CompetitionFormat view={view} />
-            {(view.content.plan.prizes ?? []).length > 0 && (
-              <Section title={text("Tiền thưởng", "Prize money")}>
-                <PrizeBoard view={view} />
-              </Section>
-            )}
-            <div className="tn-info-cards">
-              <CompetitionAbout view={view} />
-              <CompetitionFacts view={view} />
-              <CompetitionCrew view={view} />
-            </div>
-            <CompetitionAwards view={view} preview={8} wide />
-          </div>
-        )}
       </div>
     </StreamShell>
   )

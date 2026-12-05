@@ -83,10 +83,13 @@ export function RegionCircuit({
   view,
   circuit,
   label,
+  small = false,
 }: {
   view: CompetitionView
   circuit: ReferenceName
   label: string
+  /** Set in a line of small words, such as the head's line naming the circuit of the season. */
+  small?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const pointer = useRef("")
@@ -103,6 +106,7 @@ export function RegionCircuit({
       <HoverCardTrigger asChild>
         <Link
           className="tn-region-link"
+          data-size={small ? "small" : undefined}
           to={circuit.path}
           onPointerDown={(event) => {
             pointer.current = event.pointerType

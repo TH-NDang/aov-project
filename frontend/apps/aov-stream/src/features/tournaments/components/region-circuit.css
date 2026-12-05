@@ -19,6 +19,15 @@
   flex: none;
   place-items: center;
 }
+.tn-region-link[data-size="small"] {
+  gap: 6px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.tn-region-link[data-size="small"] > .tn-region-mark {
+  width: 18px;
+  height: 18px;
+}
 .tn-region-mark > svg {
   width: 100%;
   height: 100%;
