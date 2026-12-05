@@ -154,6 +154,13 @@
     font-weight: 700;
     letter-spacing: 0.02em;
   }
+  /* A mark that explains itself: a dotted line under it says there is more to read. */
+  .adm-bracket-hint {
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, currentcolor 55%, transparent);
+    text-underline-offset: 3px;
+    cursor: help;
+  }
   .adm-bracket-card[data-weight="final"] .adm-bracket-code {
     color: var(--aov-medal-gold);
   }

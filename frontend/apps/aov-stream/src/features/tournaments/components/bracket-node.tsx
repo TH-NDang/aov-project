@@ -2,6 +2,7 @@ import type { CSSProperties, MouseEvent } from "react"
 import { Link } from "react-router"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { calendarDaysBetween, dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { Abbr } from "../../../components/abbr"
 import { MatchStatus } from "../../../components/match-card"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -84,9 +85,24 @@ function Team({
       <span title={team.fullName}>
         {place && (
           <small>
-            <span className="sr-only">{text("Hạng", "Place")} </span>
-            <span aria-hidden="true">{place.group ?? "#"}</span>
-            {place.place}{" "}
+            <Abbr
+              inside
+              short={
+                <>
+                  <span aria-hidden="true">{place.group ?? "#"}</span>
+                  {place.place}
+                </>
+              }
+              long={
+                place.group
+                  ? text(`Hạng ${place.place} bảng ${place.group}`, `Group ${place.group}, place ${place.place}`)
+                  : text(`Hạng ${place.place}`, `Place ${place.place}`)
+              }
+              more={text(
+                "Thứ hạng của đội ở giai đoạn trước, mang vào nhánh đấu.",
+                "Where the team finished in the stage before the bracket.",
+              )}
+            />{" "}
           </small>
         )}
         {(!team.known && label) || team.brief}
@@ -138,6 +154,7 @@ export function BracketMatch({
   const now = useNow()
   const { entry } = node
   const sides = matchSides(entry, languageTag)
+  const number = numbers.get(entry.match.key)
   const peek = (event: MouseEvent) => {
     if (!onPeek || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
@@ -158,9 +175,17 @@ export function BracketMatch({
         <span>
           <When entry={entry} oneDay={oneDay} />
         </span>
-        {numbers.has(entry.match.key) && (
+        {number != null && (
           <b className="tn-node-code">
-            <span className="sr-only">{text("Trận ", "Match ")}</span>M{numbers.get(entry.match.key)}
+            <Abbr
+              inside
+              short={`M${number}`}
+              long={text(`Trận ${number}`, `Match ${number}`)}
+              more={text(
+                `Các trận đánh số theo thứ tự đá. "Thắng M${number}" là đội thắng trận này.`,
+                `Matches are numbered in the order they are played. "Winner M${number}" is the team that wins it.`,
+              )}
+            />
           </b>
         )}
       </span>

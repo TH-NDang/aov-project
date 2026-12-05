@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react"
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
 import type { CompetitionStage, PlannedMatch } from "@aov/community-contracts"
 import {
   bracketGrid,
@@ -11,6 +11,7 @@ import {
 } from "@aov/community-contracts/bracket-layout"
 import { bracketLaneName, bracketRoundName, matchResult, roundInLane } from "@aov/community-contracts/bracket-results"
 import { Trophy } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { dayKeyInZone, formatInZone } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
@@ -209,6 +210,27 @@ export function PlanBracket({
   )
 }
 
+/**
+ * A short mark on a card, a match number or a seed, that says what it means when pointed at, as Stream's do. The card
+ * stays the control: a press goes on to it.
+ */
+function Hint({ children, long, more }: { children: ReactNode; long: string; more: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <abbr className="adm-bracket-hint">
+          {children}
+          <span className="sr-only"> ({long})</span>
+        </abbr>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={6} className="grid max-w-64 gap-0.5 text-left">
+        <b>{long}</b>
+        <span className="font-normal opacity-85">{more}</span>
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 /** An open side fed by another match, named by that match's number as the organizer's sheet does: the winner of M1. */
 function fedBy(match: PlannedMatch, which: "a" | "b", numbers: Map<string, number>) {
   const slot = match[which]
@@ -280,7 +302,11 @@ function BracketCard({
           title={team?.name}
         >
           {slot.type === "SEED" && slot.seed != null && (
-            <span className="type-meta mr-1 tabular-nums">#{slot.seed}</span>
+            <span className="type-meta mr-1 tabular-nums">
+              <Hint long={`Hạt giống ${slot.seed}`} more="Thứ hạng đội mang vào playoff, theo dải Hạt giống phía trên.">
+                #{slot.seed}
+              </Hint>
+            </span>
           )}
           {team?.shortName ?? fedBy(match, which, numbers) ?? slotText(slot, ws.plan, ws.teams)}
           {crowned && (
@@ -308,7 +334,12 @@ function BracketCard({
         <span className="truncate">{when}</span>
         {number != null && (
           <b className="adm-bracket-code">
-            <span className="sr-only">Trận </span>M{number}
+            <Hint
+              long={`Trận ${number}`}
+              more={`Các trận đánh số theo thứ tự đá. "Thắng M${number}" là đội thắng trận này.`}
+            >
+              M{number}
+            </Hint>
           </b>
         )}
       </span>
