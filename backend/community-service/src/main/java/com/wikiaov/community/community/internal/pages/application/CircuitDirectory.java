@@ -41,7 +41,8 @@ public class CircuitDirectory implements CompetitionCircuits {
         for (var row : pages.findAllById(pageIds)) {
             var content = row.getPublishedContent();
             if (row.getKind() == Kind.CIRCUIT && content != null) {
-                about.put(row.getId(), new About(content.shortName(), firstParagraph(content.biography())));
+                about.put(row.getId(),
+                        new About(content.shortName(), firstParagraph(content.biography()), content.coverUrl()));
             }
         }
 

@@ -1,0 +1,134 @@
+/* A region named after a circuit: its mark and short name, underlined with dots as a short form is. */
+.tn-region-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: underline dotted color-mix(in srgb, currentcolor 45%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.tn-region-link:is(:hover, :focus-visible, [data-state="open"]) {
+  color: var(--hub-accent-strong);
+  text-decoration-color: currentcolor;
+}
+.tn-region-mark {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+}
+.tn-region-link[data-size="small"] {
+  gap: 6px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.tn-region-link[data-size="small"] > .tn-region-mark {
+  width: 18px;
+  height: 18px;
+}
+.tn-region-mark > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* The circuit's newest season, under its card: its days, its name, then its first four. */
+.tn-circuit-season {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-text);
+  text-decoration: none;
+}
+.tn-circuit-season:is(:hover, :focus-visible) {
+  background: var(--hub-hover);
+}
+.tn-circuit-season-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tn-circuit-season-head > small {
+  color: var(--hub-accent-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-circuit-season-head > time {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+.tn-circuit-season > b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-circuit-season > b > svg {
+  flex: none;
+  color: var(--hub-accent-strong);
+}
+.tn-circuit-podium {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-circuit-podium > li {
+  --tn-place: var(--aov-medal-bronze);
+  --stream-image-size: 28px;
+  --stream-image-radius: 6px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-bg);
+  opacity: 0.62;
+}
+.tn-circuit-podium > li[data-here] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-place) 55%, transparent);
+  opacity: 1;
+}
+.tn-circuit-podium > li[data-place="1"] {
+  --tn-place: var(--aov-medal-gold);
+}
+.tn-circuit-podium > li[data-place="2"] {
+  --tn-place: var(--aov-medal-silver);
+}
+.tn-circuit-place {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tn-place);
+  color: var(--aov-on-medal);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.tn-circuit-podium > li > em {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

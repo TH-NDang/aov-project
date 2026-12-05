@@ -23,3 +23,12 @@
 .tn-tag > a:hover > span {
   color: var(--hub-accent);
 }
+.tn-tag[data-size="small"] {
+  --stream-image-size: 18px;
+  --stream-image-radius: 5px;
+}
+.tn-tag[data-size="small"] > a {
+  gap: 5px;
+  font-size: 12px;
+  line-height: 16px;
+}

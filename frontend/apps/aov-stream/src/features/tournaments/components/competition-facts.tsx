@@ -7,17 +7,42 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { codeName, COMPETITION_TYPE_NAMES, VENUE_MODE_NAMES } from "../../../lib/competition-model"
 import { stageName } from "../../../lib/match-labels"
+import { RegionCircuit } from "./region-circuit"
 
 /**
- * Who runs a competition, what it is worth, where it is played, and where its facts come from. `wide` sets the facts
- * side by side, where the card has a page's main column.
+ * The circuit a competition is a season of, who runs it, what it is worth, where it is played, and where its facts
+ * come from. The circuit reads as its name with its short name after it; pointing at it says more, pressing it opens its
+ * page. `wide` sets the facts side by side, where the card has a page's main column.
  */
 export function CompetitionFacts({ view, wide = false }: { view: CompetitionView; wide?: boolean }) {
   const { text, languageTag } = useStreamLocale()
-  const { tournament, plan, organizer } = view.content
+  const { tournament, plan, organizer, circuit } = view.content
+  const circuitName =
+    circuit &&
+    (circuit.shortName && circuit.shortName !== circuit.name ? `${circuit.name} (${circuit.shortName})` : circuit.name)
   const venues = plan.venues.filter((venue) => venue.name || venue.city)
   const stageOf = (code: string) => plan.stages.find((stage) => stage.code === code)?.name
   const rows: [string, ReactNode][] = [
+    [
+      text("Hệ thống giải", "Circuit"),
+      circuit &&
+        (circuit.published ? (
+          <RegionCircuit
+            view={view}
+            circuit={{
+              id: circuit.id,
+              kind: "CIRCUIT",
+              name: circuit.name,
+              path: `/pages/${circuit.code}`,
+              shortName: circuit.shortName ?? undefined,
+            }}
+            label={circuitName!}
+            small
+          />
+        ) : (
+          circuitName
+        )),
+    ],
     [
       text("Đơn vị tổ chức", "Organizer"),
       organizer ? (
@@ -31,7 +56,8 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
     ],
     [
       text("Quỹ giải thưởng", "Prize pool"),
-      plan.prizePool && (
+      // The prize board above says it already where the organizer's lines are written out.
+      plan.prizePool && !(plan.prizes ?? []).length && (
         <LocalPrizeText
           text={plan.prizePool}
           currency={plan.currency}

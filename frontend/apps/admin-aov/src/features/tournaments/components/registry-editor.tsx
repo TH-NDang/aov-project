@@ -68,6 +68,7 @@ function registryFields(kind: EditorKind): Field[] {
       { key: "sourceUrl", label: "Nguồn kiểm chứng", type: "url" },
       { key: "logoUrl", label: "Đường dẫn logo", type: "url" },
       { key: "logoDarkUrl", label: "Đường dẫn logo nền tối", type: "url" },
+      { key: "coverUrl", label: "Đường dẫn ảnh bìa", type: "url" },
       {
         key: "tier",
         label: "Phân hạng theo nguồn",
@@ -302,8 +303,21 @@ function RegistryForm({
             onBusyChange={setUploading}
           />
         )}
+        {kind === "tournaments" && (
+          <RegistryLogoField
+            kind={kind}
+            cover
+            value={values.coverUrl ?? ""}
+            name={values.name ?? ""}
+            onChange={(url) => setValues((current) => ({ ...current, coverUrl: url }))}
+            onBusyChange={setUploading}
+          />
+        )}
         {fields
-          .filter((field) => field.key !== "logoUrl" && field.key !== "logoDarkUrl" && !field.group)
+          .filter(
+            (field) =>
+              field.key !== "logoUrl" && field.key !== "logoDarkUrl" && field.key !== "coverUrl" && !field.group,
+          )
           .map(renderField)}
         {(kind === "tournaments" || kind === "series") && (
           <>

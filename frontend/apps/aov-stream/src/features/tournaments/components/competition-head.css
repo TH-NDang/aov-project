@@ -21,6 +21,26 @@
   min-width: 0;
   flex: 1;
 }
+/* A cover shows above the names; the names stand on its foot, where it has faded into the stage. */
+.tn-head[data-picture] > .tn-head-main {
+  padding-top: clamp(112px, 13vw, 196px);
+}
+/* The circuit the season belongs to, said in words over the name. */
+.tn-head-circuit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 6px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-head-circuit > :last-child {
+  color: #fff;
+  font-weight: 800;
+}
 .tn-head-name {
   display: flex;
   align-items: flex-start;
@@ -97,6 +117,13 @@
   }
   .tn-head-title {
     flex: 1 1 200px;
+  }
+  .tn-head[data-picture] > .tn-head-main {
+    padding-top: 104px;
+  }
+  .tn-head-circuit {
+    margin-bottom: 2px;
+    font-size: 12px;
   }
   .tn-head-name > h1 {
     margin: 2px 0 8px;

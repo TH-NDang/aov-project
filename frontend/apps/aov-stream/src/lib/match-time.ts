@@ -19,6 +19,19 @@ const NEAR = {
   "1": ["Ngày mai", "Tomorrow"],
 } as const
 
+/** How many days within which a day reads by its distance from today ("in 3 days") rather than by its weekday. */
+export const NEAR_DAYS = 6
+
+/** How far a day is from today in words: today, tomorrow, yesterday, "in 3 days", "3 days ago". */
+export function dayDistance(apart: number, locale = "vi-VN") {
+  const english = locale.startsWith("en")
+  const near = NEAR[String(apart) as keyof typeof NEAR]
+  if (near) return english ? near[1] : near[0]
+  const count = Math.abs(apart)
+  if (apart > 0) return english ? `In ${count} days` : `${count} ngày nữa`
+  return english ? `${count} days ago` : `${count} ngày trước`
+}
+
 /** The hour a match starts, for a list that already names the day. */
 export const matchClock = (at: number, timeZone: string, locale = "vi-VN") =>
   formatInZone(at, timeZone, { hour: "2-digit", minute: "2-digit" }, locale)
@@ -42,4 +55,26 @@ export function matchTimeText(at: number, timeZone: string, now: number, locale 
     locale,
   )
   return `${clock} ${day}`
+}
+
+/**
+ * Calendar days (yyyy-mm-dd) as runs of days in a row, such as "03–06/12, 09/12" in Vietnamese; a run that crosses a
+ * month, or any run in another language, writes both of its ends in full.
+ */
+export function dayRuns(days: readonly string[], locale = "vi-VN") {
+  const runs: [string, string][] = []
+  for (const day of [...new Set(days)].sort()) {
+    const last = runs.at(-1)
+    if (last && Date.parse(`${day}T00:00:00Z`) - Date.parse(`${last[1]}T00:00:00Z`) === 86_400_000) last[1] = day
+    else runs.push([day, day])
+  }
+  return runs
+    .map(([start, end]) =>
+      start === end
+        ? dayMonth(start, locale)
+        : locale.startsWith("vi") && start.slice(0, 7) === end.slice(0, 7)
+          ? `${start.slice(8)}–${dayMonth(end, locale)}`
+          : `${dayMonth(start, locale)}–${dayMonth(end, locale)}`,
+    )
+    .join(", ")
 }

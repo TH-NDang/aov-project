@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { useMemo, useRef, useState, type CSSProperties } from "react"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
+import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -12,14 +13,20 @@ import {
   type BracketLink,
   type BracketNode,
 } from "../../../lib/bracket-model"
+import { matchNumbers } from "../../../lib/bracket-numbers"
 import { stageDrawing } from "../../../lib/bracket-rounds"
 import { matchWinner } from "../../../lib/competition-model"
+import { playDay } from "../../../lib/match-days"
 import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { placesBefore, type TablePlace } from "../../../lib/place-zones"
 import { useEntryState } from "../../../lib/use-entry-state"
+import { useNow } from "../../../lib/use-now"
+import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { JourneyStrip, JourneyTrail, useCardWidth } from "./bracket-journey"
+import { BestOf } from "../../../components/abbr"
 import { BracketMatch } from "./bracket-node"
+import { DaysWhen } from "./day-when"
 import { MatchPeek } from "./match-peek"
 import { roundAnchor, stageAnchor } from "./standings-anchors"
 import { TeamFollow } from "./team-follow"
@@ -29,7 +36,7 @@ import "./bracket.css"
 const TOP = 24
 const CARD = 94
 const ROW = CARD + 18
-const HEAD = 28
+const HEAD = 46
 const LANE = 34
 const GAP = 36
 
@@ -41,17 +48,23 @@ function topOf(node: BracketNode, laned: boolean) {
 
 const left = (column: number) => `calc(${column} * (var(--bracket-card) + ${GAP}px))`
 
-/** One heading per round: over the first card of its column, or over the final wherever it stands. */
-function headings(layout: BracketLayout, laned: boolean) {
-  const found = new Map<string, { node: BracketNode; top: number }>()
+/**
+ * One heading per round: over the first card of its column, or over the final wherever it stands; with the best-of
+ * counts of its matches and the days they are played in the reader's zone, as the organizer's sheet heads a round.
+ */
+function headings(layout: BracketLayout, laned: boolean, timeZone: string) {
+  const found = new Map<string, { node: BracketNode; top: number; bestOf: Set<number>; days: Set<string> }>()
   for (const node of layout.nodes) {
     const key = `${node.lane}:${node.column}`
     const alone = node.lane === "final" || node.lane === "place"
     const start = layout.lanes.find((lane) => lane.key === node.lane)?.row ?? node.row
     const top = topOf(alone ? node : { ...node, row: start }, laned) - HEAD
-    const known = found.get(key)
-    if (!known) found.set(key, { node, top })
-    else known.top = Math.min(known.top, top)
+    const known = found.get(key) ?? { node, top, bestOf: new Set<number>(), days: new Set<string>() }
+    known.top = Math.min(known.top, top)
+    known.bestOf.add(node.entry.match.bestOf)
+    const day = playDay(node.entry, timeZone)
+    if (day) known.days.add(day)
+    found.set(key, known)
   }
   return [...found]
 }
@@ -88,6 +101,9 @@ function Connector({ link, laned }: { link: BracketLink; laned: boolean }) {
     </>
   )
 }
+
+/** Whether a bracket has a lower lane, which the headings and the cards make room for. */
+const laned_ = (layout: BracketLayout) => layout.lanes.some((lane) => lane.key === "lower")
 
 /** The first column with a match still to be decided; a bracket that is over starts at its first round. */
 function currentColumn(layout: BracketLayout) {
@@ -126,7 +142,11 @@ export function Bracket({
 }) {
   const { text, languageTag } = useStreamLocale()
   const layout = useMemo(() => stageDrawing(view, stage), [view, stage])
-  const laned = layout.lanes.some((lane) => lane.key === "lower")
+  const numbers = useMemo(() => matchNumbers(layout), [layout])
+  const timeZone = useUserTimeZone()
+  const today = dayKeyInZone(useNow(), timeZone)
+  const heads = headings(layout, laned_(layout), timeZone)
+  const laned = laned_(layout)
   const teams = useMemo(() => bracketTeams(layout), [layout])
   const first = useMemo(() => firstPlaces(layout, teams, placesBefore(view, stage.code)), [layout, teams, view, stage])
   const [pointed, setPointed] = useState<string | null>(null)
@@ -141,12 +161,17 @@ export function Bracket({
   const compact = usePageLayout() === "compact"
   const { plan, card } = useCardWidth(layout.columns, GAP)
   const scroller = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const row = scroller.current
-    const column = currentColumn(layout)
-    const inner = row?.firstElementChild
-    if (row && inner && column > 0) row.scrollLeft = (inner.scrollWidth / layout.columns) * column - 24
-  }, [layout])
+  // Back from a match the bracket stands where it was left; a first visit opens it at the round being played.
+  useSidewaysPlace(
+    scroller,
+    `bracket place:${stage.code}`,
+    (row) => {
+      const column = currentColumn(layout)
+      const inner = row.firstElementChild
+      return inner && column > 0 ? (inner.scrollWidth / layout.columns) * column - 24 : null
+    },
+    layout,
+  )
   const follow = (target: EventTarget | null) =>
     setPointed(target instanceof Element ? (target.closest("[data-team]")?.getAttribute("data-team") ?? null) : null)
   const height = Math.max(...layout.nodes.map((node) => topOf(node, laned) + CARD))
@@ -174,7 +199,7 @@ export function Bracket({
           onPointerOver={(event) => event.pointerType === "mouse" && follow(event.target)}
           onPointerLeave={() => setPointed(null)}
         >
-          {headings(layout, laned).map(([key, { node, top }]) => (
+          {heads.map(([key, { node, top, bestOf, days }]) => (
             <h3
               key={key}
               id={roundAnchor(stage.code, node.round)}
@@ -183,8 +208,22 @@ export function Bracket({
               data-weight={roundWeight(node.round) ?? undefined}
               style={{ left: left(node.column), top }}
             >
-              {roundWeight(node.round) === "final" && <StreamIcon name="trophy" size={15} />}
-              {bracketRoundName(node.round, languageTag)}
+              <span>
+                {roundWeight(node.round) === "final" && <StreamIcon name="trophy" size={15} />}
+                {bracketRoundName(node.round, languageTag)}
+              </span>
+              <small>
+                {[...bestOf]
+                  .sort((x, y) => x - y)
+                  .map((games) => (
+                    <BestOf key={games} games={games} />
+                  ))}
+                {days.size > 0 && (
+                  <span>
+                    <DaysWhen days={[...days]} today={today} />
+                  </span>
+                )}
+              </small>
             </h3>
           ))}
           {layout.links.map((link) => (
@@ -213,6 +252,8 @@ export function Bracket({
               stop={stopOf.get(node)}
               anchor={roundAnchor(stage.code, node.round)}
               places={first.get(node)}
+              numbers={numbers}
+              oneDay={(heads.find(([key]) => key === `${node.lane}:${node.column}`)?.[1].days.size ?? 0) <= 1}
               onPeek={compact ? setPeek : undefined}
             />
           ))}

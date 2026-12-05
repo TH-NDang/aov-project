@@ -16,11 +16,18 @@ public interface CompetitionCircuits {
      */
     Map<UUID, About> about(Collection<UUID> pageIds);
 
-    /** {@code introduction} is the first paragraph of the page's biography. */
+    /**
+     * {@code introduction} is the first paragraph of the page's biography; {@code coverUrl} is the page's cover, which
+     * a season without a cover of its own shows at the top of its page.
+     */
     record About(
             @Nullable String shortName,
-            @Nullable String introduction
+            @Nullable String introduction,
+            @Nullable String coverUrl
     ) {
+        public About(@Nullable String shortName, @Nullable String introduction) {
+            this(shortName, introduction, null);
+        }
     }
 
     record Circuit(
@@ -30,14 +37,21 @@ public interface CompetitionCircuits {
             String logoUrl,
             boolean published,
             @Nullable String shortName,
-            @Nullable String introduction
+            @Nullable String introduction,
+            @Nullable String coverUrl
     ) {
         public Circuit(UUID id, String code, String name, String logoUrl, boolean published) {
-            this(id, code, name, logoUrl, published, null, null);
+            this(id, code, name, logoUrl, published, null, null, null);
+        }
+
+        public Circuit(UUID id, String code, String name, String logoUrl, boolean published,
+                @Nullable String shortName, @Nullable String introduction) {
+            this(id, code, name, logoUrl, published, shortName, introduction, null);
         }
 
         public Circuit described(About about) {
-            return new Circuit(id, code, name, logoUrl, published, about.shortName(), about.introduction());
+            return new Circuit(id, code, name, logoUrl, published, about.shortName(), about.introduction(),
+                    about.coverUrl());
         }
     }
 }

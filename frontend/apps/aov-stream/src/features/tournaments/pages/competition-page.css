@@ -2,12 +2,6 @@
   --page-gap: 24px;
   gap: var(--page-gap);
 }
-.tn-info-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  align-items: start;
-  gap: 16px;
-}
 /* As tall as the window at least, so the footer waits under it rather than jumping away once the content is there. */
 .tn-comp-skeleton {
   display: grid;

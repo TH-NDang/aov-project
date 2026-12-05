@@ -1,0 +1,32 @@
+/* The competition's own facts under the overview: prize money and format wide, the circuit and the facts beside. */
+.tn-dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  align-items: start;
+  gap: 32px;
+}
+.tn-dossier-main {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 28px;
+}
+/* The cards of the narrow half follow one another with a rule between, in the dossier or in the overview's side. */
+.tn-dossier-side {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+}
+.tn-dossier-main:empty {
+  display: none;
+}
+.tn-dossier:has(> .tn-dossier-main:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A phone reads it down one column: the money first, then the circuit, the format and the facts. */
+@media (max-width: 899.98px) {
+  .tn-dossier {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
