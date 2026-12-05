@@ -2,6 +2,7 @@ import { useRef } from "react"
 import { Link } from "react-router"
 import type { VideoLink } from "@aov/community-contracts"
 import { LocalTime } from "@aov/ui/components/local-time"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
 import { MatchTime } from "../../../components/match-time"
 import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
@@ -150,6 +151,9 @@ function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) 
   const video = link && readVideoLink(link)?.providerVideoId
   const source = video && film?.story.videos.includes(video) ? null : link
   const others = otherMatchVideos(series, list)
+  // On a phone the board of the series under the games shows every pick, each under its player, so the games say only
+  // who won them.
+  const bare = usePageLayout() === "compact" && list.length > 1
   return (
     <section className="tn-match-games" aria-labelledby="match-games">
       <div className="tn-heading" data-flush="">
@@ -176,7 +180,7 @@ function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) 
       ) : list.length ? (
         <div className="tn-game-list">
           {list.map((game) => (
-            <GameRow key={game.id} game={game} />
+            <GameRow key={game.id} game={game} bare={bare} />
           ))}
         </div>
       ) : (
