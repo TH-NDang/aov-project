@@ -30,6 +30,11 @@ export type TeamContent = {
   brandColor?: string | null
   /** How the logo is drawn on that colour. */
   brandLogo?: BrandLogo | null
+  /**
+   * The logo redrawn in one colour for plates (white on transparent, its inner parts and letters left open); a plate
+   * draws it in its ink in place of recolouring logoUrl.
+   */
+  plateLogoUrl?: string | null
 }
 /**
  * `SOLID`: the logo in one ink, white or black by the colour's lightness. `CUTOUT`: the same ink with the parts of the
@@ -44,6 +49,8 @@ export type TeamColorReading = {
   swatches: TeamColorSwatch[]
   suggestion?: { color: string; logo: BrandLogo } | null
 }
+/** A logo's pixels for Admin to redraw it in one colour: straight RGBA bytes, row by row, in Base64 (ADR-050). */
+export type TeamLogoPixels = { width: number; height: number; data: string }
 export type CareerStatus = "ACTIVE" | "INACTIVE" | "RETIRED" | "UNKNOWN"
 export type PlayerContent = {
   code: string
