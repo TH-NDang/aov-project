@@ -24,6 +24,7 @@ import type {
   YouTubeChannel,
   YouTubeVideoPage,
 } from "@aov/community-contracts"
+import { competitionPagePlayerNames } from "./player-names"
 import { communityGetAll, communityRequest } from "./stream-api"
 import type { Query } from "./community-keys"
 
@@ -95,7 +96,9 @@ export const communityApi = {
   /** One published post with its page, if any. */
   post: (postId: string, personal: boolean) =>
     communityRequest<FeedPost>(`${personal ? "/me" : ""}/posts/${id(postId)}`),
-  competitions: (query: Query) => communityRequest<PageSlice<CompetitionView>>(list("/competitions", query)),
+  /** Player names come in capitals, as on every tournament screen. */
+  competitions: (query: Query) =>
+    communityRequest<PageSlice<CompetitionView>>(list("/competitions", query)).then(competitionPagePlayerNames),
   /** The YouTube channel behind one of the page's links, given exactly as the page lists it. */
   youtubeChannel: (pageId: string, url: string) =>
     communityRequest<YouTubeChannel>(list(`/pages/${id(pageId)}/youtube-channel`, { url })),

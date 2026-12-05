@@ -10,6 +10,7 @@ import {
   type EntityReference,
 } from "@aov/ui/lib/entity-rich-text"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
+import { playerName } from "@aov/ui/lib/player-name"
 import { previewKind } from "@aov/ui/lib/running-text-names"
 import { codeName, TIER_NAMES } from "../lib/competition-model"
 import { referenceNamesQuery, referencePreviewQuery } from "../lib/reference-api"
@@ -34,7 +35,8 @@ export function ReferenceCard(props: CardProps) {
 function RecordCard({ entity, label, to, kind }: CardProps & { kind: ReferenceKind }) {
   const { languageTag } = useStreamLocale()
   const { data, isPending } = useQuery(referencePreviewQuery(kind, entity.id))
-  const name = data?.name ?? referenceTranslation(entity, languageTag)?.name ?? label
+  const written = data?.name ?? referenceTranslation(entity, languageTag)?.name ?? label
+  const name = kind === "PLAYER" ? playerName(written) : written
   const person = kind === "PLAYER" || kind === "PERSON"
   // A competition shows the mark of its circuit, found through the list of names, which texts have read already.
   const names = useQuery({ ...referenceNamesQuery, enabled: kind === "COMPETITION" })

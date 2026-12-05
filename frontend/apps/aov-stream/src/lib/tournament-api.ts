@@ -9,6 +9,14 @@ import type {
   PublishedGame,
 } from "@aov/community-contracts"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
+import {
+  competitionPlayerNames,
+  competitionsPlayerNames,
+  gamePlayerNames,
+  gamesPlayerNames,
+  lineupsPlayerNames,
+  participantsPlayerNames,
+} from "./player-names"
 import { communityGetAll, communityRequest } from "./stream-api"
 
 /** Every query key of tournaments; reads and invalidation both use these. */
@@ -38,7 +46,8 @@ const readPages = <T>(path: string, signal: AbortSignal) => communityGetAll<T>(p
  */
 export const competitionCatalogQuery = queryOptions({
   queryKey: tournamentKeys.catalog,
-  queryFn: ({ signal }) => readPages<CompetitionView>("/competitions?detail=LIST", signal),
+  queryFn: ({ signal }) =>
+    readPages<CompetitionView>("/competitions?detail=LIST", signal).then(competitionsPlayerNames),
   staleTime: 60_000,
   retry: 1,
 })
@@ -46,7 +55,8 @@ export const competitionCatalogQuery = queryOptions({
 export const competitionQuery = (id: string) =>
   queryOptions({
     queryKey: tournamentKeys.competition(id),
-    queryFn: ({ signal }) => read<CompetitionView>(`/competitions/${encodeURIComponent(id)}`, signal),
+    queryFn: ({ signal }) =>
+      read<CompetitionView>(`/competitions/${encodeURIComponent(id)}`, signal).then(competitionPlayerNames),
     staleTime: 60_000,
     retry: 1,
   })
@@ -56,7 +66,9 @@ export const teamCompetitionsQuery = (id: string) =>
   queryOptions({
     queryKey: tournamentKeys.teamCompetitions(id),
     queryFn: ({ signal }) =>
-      readPages<CompetitionView>(`/competitions?detail=LIST&teamId=${encodeURIComponent(id)}`, signal),
+      readPages<CompetitionView>(`/competitions?detail=LIST&teamId=${encodeURIComponent(id)}`, signal).then(
+        competitionsPlayerNames,
+      ),
     staleTime: 60_000,
     retry: 1,
   })
@@ -66,7 +78,9 @@ export const circuitCompetitionsQuery = (id: string) =>
   queryOptions({
     queryKey: tournamentKeys.circuitCompetitions(id),
     queryFn: ({ signal }) =>
-      readPages<CompetitionView>(`/competitions?detail=LIST&circuitPageId=${encodeURIComponent(id)}`, signal),
+      readPages<CompetitionView>(`/competitions?detail=LIST&circuitPageId=${encodeURIComponent(id)}`, signal).then(
+        competitionsPlayerNames,
+      ),
     staleTime: 5 * 60_000,
     retry: 1,
   })
@@ -75,7 +89,10 @@ export const circuitCompetitionsQuery = (id: string) =>
 export const playerCompetitionsQuery = (id: string) =>
   queryOptions({
     queryKey: tournamentKeys.playerCompetitions(id),
-    queryFn: ({ signal }) => readPages<CompetitionView>(`/competitions?playerId=${encodeURIComponent(id)}`, signal),
+    queryFn: ({ signal }) =>
+      readPages<CompetitionView>(`/competitions?playerId=${encodeURIComponent(id)}`, signal).then(
+        competitionsPlayerNames,
+      ),
     staleTime: 60_000,
     retry: 1,
   })
@@ -85,7 +102,9 @@ export const personCompetitionsQuery = (pageId: string) =>
   queryOptions({
     queryKey: tournamentKeys.personCompetitions(pageId),
     queryFn: ({ signal }) =>
-      readPages<CompetitionView>(`/competitions?personPageId=${encodeURIComponent(pageId)}`, signal),
+      readPages<CompetitionView>(`/competitions?personPageId=${encodeURIComponent(pageId)}`, signal).then(
+        competitionsPlayerNames,
+      ),
     staleTime: 60_000,
     retry: 1,
   })
@@ -95,11 +114,11 @@ export const participantsQuery = (kind: CompetitionParticipant["kind"], q = "", 
   infiniteQueryOptions({
     queryKey: tournamentKeys.participants(kind, q, size),
     initialPageParam: 0,
-    queryFn: ({ signal, pageParam }) =>
+    queryFn: ({ signal, pageParam }): Promise<PageSlice<CompetitionParticipant>> =>
       read<PageSlice<CompetitionParticipant>>(
         `/competitions/participants?${new URLSearchParams({ kind, ...(q ? { q } : {}), page: String(pageParam), size: String(size) })}`,
         signal,
-      ),
+      ).then(participantsPlayerNames),
     getNextPageParam: nextPageOf,
     staleTime: 60_000,
     retry: 1,
@@ -108,7 +127,8 @@ export const participantsQuery = (kind: CompetitionParticipant["kind"], q = "", 
 export const matchGamesQuery = (seriesId?: string | null) =>
   queryOptions({
     queryKey: tournamentKeys.seriesGames(seriesId),
-    queryFn: ({ signal }) => readPages<PublishedGame>(`/games?seriesId=${encodeURIComponent(seriesId!)}`, signal),
+    queryFn: ({ signal }) =>
+      readPages<PublishedGame>(`/games?seriesId=${encodeURIComponent(seriesId!)}`, signal).then(gamesPlayerNames),
     enabled: !!seriesId,
     staleTime: 60_000,
     retry: 1,
@@ -126,7 +146,8 @@ export const statisticsQuery = (id: string) =>
 export const lineupsQuery = (id: string) =>
   queryOptions({
     queryKey: tournamentKeys.lineups(id),
-    queryFn: ({ signal }) => read<CompetitionLineups>(`/competitions/${encodeURIComponent(id)}/lineups`, signal),
+    queryFn: ({ signal }) =>
+      read<CompetitionLineups>(`/competitions/${encodeURIComponent(id)}/lineups`, signal).then(lineupsPlayerNames),
     staleTime: 5 * 60_000,
     retry: 1,
   })
@@ -144,7 +165,7 @@ export const heroBuildsQuery = (id: string, heroId: string) =>
 export const gameQuery = (id: string) =>
   queryOptions({
     queryKey: tournamentKeys.game(id),
-    queryFn: ({ signal }) => read<PublishedGame>(`/games/${encodeURIComponent(id)}`, signal),
+    queryFn: ({ signal }) => read<PublishedGame>(`/games/${encodeURIComponent(id)}`, signal).then(gamePlayerNames),
     staleTime: 60_000,
     retry: 1,
   })

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { ProfileMember } from "@aov/community-contracts"
-import { memberWords, rosterGroups } from "../src/features/community/model/team-roster-model.ts"
+import { memberName, memberWords, rosterGroups } from "../src/features/community/model/team-roster-model.ts"
 
 const member = (name: string, extra: Partial<ProfileMember> = {}): ProfileMember => ({ name, role: "", ...extra })
 
@@ -84,4 +84,17 @@ test("a captain is marked from the flag in the reader's language, never from the
   )
   assert.equal(memberWords(member("Jungler", { captain: true }), vietnamese).captain, "Đội trưởng")
   assert.equal(memberWords(member("Mid", { role: "Đường giữa · Đội trưởng" }), english).captain, "")
+})
+
+test("players of a roster are named in capitals and its staff as written", () => {
+  assert.deepEqual(
+    [
+      member("Lai Bâng", { standing: "ACTIVE" }),
+      member("Bench", { standing: "SUBSTITUTE" }),
+      member("Gone", { standing: "LEFT", lane: "MID" }),
+      member("Coach Tee", { standing: "STAFF" }),
+      member("Former coach", { standing: "LEFT" }),
+    ].map(memberName),
+    ["LAI BÂNG", "BENCH", "GONE", "Coach Tee", "Former coach"],
+  )
 })
