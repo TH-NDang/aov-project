@@ -140,6 +140,8 @@ export function registryFormIssue(kind: RegistryKind, values: Record<string, str
   }
   if (kind === "tournaments" && values.startsOn && values.endsOn && values.endsOn < values.startsOn)
     return "Ngày kết thúc phải từ ngày bắt đầu trở đi."
+  if (kind === "teams" && values.brandColor?.trim() && !/^#[0-9a-f]{6}$/i.test(values.brandColor.trim()))
+    return "Màu đội cần viết dạng #rrggbb, ví dụ #e3101a."
   if (kind === "teams" || kind === "players") {
     const aliases = parseTeamAliases(values.aliases ?? "")
     if (aliases.length > 20 || aliases.some((alias) => alias.length > 100))

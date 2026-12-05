@@ -7,6 +7,7 @@ import { Field } from "@/features/community/components/profile-form-primitives"
 import { tournamentApi, tournamentError, tournamentKeys } from "../api/tournament-api"
 import { editedRecordContent, initialRegistryValues, registryFormIssue } from "../model/registry-form-model"
 import { RegistryLogoField } from "./registry-logo"
+import { TeamColorField } from "./team-color-field"
 import { TEAM_REGIONS } from "./team-region"
 import { CAREER_STATUSES } from "./tournament-metadata"
 import { NativeSelect } from "@/components/native-select"
@@ -31,6 +32,8 @@ export const RECORD_FIELDS: Record<RecordKind, RecordField[]> = {
     { key: "country", label: "Quốc gia / khu vực", options: TEAM_REGIONS },
     { key: "logoUrl", label: "Logo" },
     { key: "logoDarkUrl", label: "Logo nền tối" },
+    { key: "brandColor", label: "Màu đội" },
+    { key: "brandLogo", label: "Logo trên nền màu" },
   ],
   players: [
     { key: "nickname", label: "Tên thi đấu", required: true },
@@ -51,6 +54,9 @@ export const RECORD_FIELDS: Record<RecordKind, RecordField[]> = {
     { key: "signatureHeroes", label: "Tướng tủ", placeholder: "Capheny, Violet, Elsu" },
   ],
 }
+
+/** Fields with an editor of their own above the plain ones. */
+const OWN_FIELDS = new Set(["logoUrl", "logoDarkUrl", "brandColor", "brandLogo"])
 
 /** One team or player record, edited on purpose: changes stay local until Save, and Cancel asks the sheet first. */
 export function TeamRecordForm({
@@ -136,8 +142,20 @@ export function TeamRecordForm({
             />
           </div>
         )}
+        {kind === "teams" && (
+          <div className="sm:col-span-2">
+            <TeamColorField
+              name={values.name ?? ""}
+              logoUrl={values.logoUrl}
+              logoDarkUrl={values.logoDarkUrl}
+              color={values.brandColor ?? ""}
+              logo={values.brandLogo ?? ""}
+              onChange={(color, logo) => setValues((current) => ({ ...current, brandColor: color, brandLogo: logo }))}
+            />
+          </div>
+        )}
         {fields
-          .filter((field) => field.key !== "logoUrl" && field.key !== "logoDarkUrl")
+          .filter((field) => !OWN_FIELDS.has(field.key))
           .map((field) =>
             field.options ? (
               <label key={field.key} className="grid min-w-0 gap-2">

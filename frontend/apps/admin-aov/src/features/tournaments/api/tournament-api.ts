@@ -15,6 +15,7 @@ import type {
   RecordDeletionImpact,
   RecordLifecycleState,
   SeriesContent,
+  TeamColorReading,
   TeamContent,
   TournamentContent,
   TournamentFacets,
@@ -167,6 +168,8 @@ export const tournamentKeys = {
    * the key stays outside `all`.
    */
   catalogContext: (region: string, locale: string) => ["tournament", "wiki-context", region, locale] as const,
+  /** The colours read from a team's logos. Outside `all`: an image never changes behind its address. */
+  teamColors: (logoUrl: string, logoDarkUrl: string) => ["tournament", "team-colors", logoUrl, logoDarkUrl] as const,
 }
 
 /** For an invalidation after a write: a deletion check is read afresh each time its question opens. */
@@ -384,6 +387,13 @@ export function createTournamentApi(request: Request = communityRequest) {
         }),
         { method: "POST", body: picture, headers: { "Content-Type": picture.type }, signal, timeoutMs: 150_000 },
       ),
+    /** The colours of a team's logo and the plate they suggest (ADR-050); a logo it cannot read gives none. */
+    teamColors: (logos: { logoUrl?: string | null; logoDarkUrl?: string | null }, signal?: AbortSignal) =>
+      request<TeamColorReading>("/admin/team-colors", {
+        method: "POST",
+        body: JSON.stringify({ logoUrl: logos.logoUrl || null, logoDarkUrl: logos.logoDarkUrl || null }),
+        signal,
+      }),
     gamePatches: (tournamentId: string, signal?: AbortSignal) =>
       request<GamePatchScope[]>(`/admin/tournaments/${encodeURIComponent(tournamentId)}/game-patches`, { signal }),
     catalog: (
