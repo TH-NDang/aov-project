@@ -99,3 +99,41 @@ test("a player's own page is named in capitals, a team's page as written", () =>
   assert.equal(playerPageName(page("PLAYER", "Lai Bâng")).content!.name, "LAI BÂNG")
   assert.equal(playerPageName(page("TEAM", "Saigon Phantom")).content!.name, "Saigon Phantom")
 })
+
+test("a team's short tag reads in capitals, its full name as written", () => {
+  const view = withPlayers()
+  view.content.teams.a = { ...view.content.teams.a!, name: "eArena", shortName: "eA" }
+
+  const team = competitionPlayerNames(view).content.teams.a!
+
+  assert.equal(team.shortName, "EA")
+  assert.equal(team.name, "eArena")
+  assert.equal(view.content.teams.a!.shortName, "eA")
+})
+
+test("a game, participants and a team's page show team tags in capitals", () => {
+  const game = {
+    id: "g1",
+    players: {},
+    teams: { a: { code: "earena", name: "eArena", shortName: "eA" } },
+    tournament: withPlayers().content.tournament,
+  }
+  assert.equal(gamePlayerNames(game as unknown as PublishedGame).teams.a!.shortName, "EA")
+
+  const page: PageSlice<CompetitionParticipant> = {
+    items: [
+      { kind: "TEAM", name: "eArena", shortName: "eA" } as CompetitionParticipant,
+      { kind: "PLAYER", name: "ProE", team: { id: "a", name: "eArena", shortName: "eA" } } as CompetitionParticipant,
+    ],
+    totalElements: 2,
+    page: 0,
+    size: 24,
+  }
+  const [team, player] = participantsPlayerNames(page).items
+  assert.equal(team!.shortName, "EA")
+  assert.equal(player!.team!.shortName, "EA")
+
+  const profile = { kind: "TEAM", content: { name: "eArena", shortName: "eA" } } as CommunityProfile
+  assert.equal(playerPageName(profile).content!.shortName, "EA")
+  assert.equal(playerPageName(profile).content!.name, "eArena")
+})
