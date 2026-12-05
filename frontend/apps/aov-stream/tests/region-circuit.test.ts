@@ -1,0 +1,42 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import type { CompetitionView, ReferenceName } from "@aov/community-contracts"
+import { circuitOfRegion, latestSeason } from "../src/lib/region-circuit.ts"
+
+const names: ReferenceName[] = [
+  { id: "aog", kind: "CIRCUIT", name: "Đấu Trường Danh Vọng", shortName: "AOG", path: "/pages/dau-truong-danh-vong" },
+  { id: "rpl", kind: "CIRCUIT", name: "RoV Pro League", shortName: "RPL", path: "/pages/rov-pro-league-2" },
+  { id: "team", kind: "TEAM", name: "GCS", path: "/teams/team" },
+  { id: "gcs", kind: "CIRCUIT", name: "Garena Challenger Series", aliases: ["GCS"], path: "/pages/gcs" },
+]
+
+test("a region is the circuit it is named after, by short name, name or other name", () => {
+  assert.equal(circuitOfRegion(names, "AOG")?.id, "aog")
+  assert.equal(circuitOfRegion(names, " rpl ")?.id, "rpl")
+  assert.equal(circuitOfRegion(names, "dau truong danh vong")?.id, "aog", "tone marks and case aside")
+  assert.equal(circuitOfRegion(names, "GCS")?.id, "gcs", "a team of that name is not a circuit")
+  assert.equal(circuitOfRegion(names, "Wildcard"), undefined)
+  assert.equal(circuitOfRegion(undefined, "AOG"), undefined)
+})
+
+const season = (id: string, startsOn: string, endsOn: string, extra: object = {}) =>
+  ({
+    id,
+    content: { tournament: { name: id, startsOn, endsOn, ...extra }, plan: { matches: [], stages: [] } },
+  }) as unknown as CompetitionView
+
+const NOW = Date.parse("2026-12-05T02:00:00Z")
+
+test("the latest season is the newest that has begun, never a qualifier or the competition being read", () => {
+  const seasons = [
+    season("spring", "2026-02-28", "2026-05-10"),
+    season("winter", "2026-08-29", "2026-11-07"),
+    season("next", "2027-02-27", "2027-05-09"),
+    season("winter-qualifier", "2026-09-01", "2026-09-05", { parentTournamentId: "winter" }),
+  ]
+
+  assert.equal(latestSeason(seasons, undefined, NOW)?.id, "winter")
+  assert.equal(latestSeason(seasons, "winter", NOW)?.id, "spring")
+  assert.equal(latestSeason([seasons[2]!, season("later", "2027-08-01", "2027-10-01")], undefined, NOW)?.id, "next")
+  assert.equal(latestSeason([], undefined, NOW), undefined)
+})

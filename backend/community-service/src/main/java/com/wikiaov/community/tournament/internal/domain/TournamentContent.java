@@ -177,6 +177,8 @@ public final class TournamentContent {
      * {@code parentTournamentId} makes this tournament a part of a main event: its qualifier, wildcard, weekly stop or
      * show match. A part keeps its own teams, format, schedule and final table; a main event names no parent.
      * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
+     * {@code coverUrl} is the wide picture at the top of its page, such as the event's key art; without it the page
+     * shows its circuit's cover, or none.
      */
     public record Tournament(
             String code,
@@ -200,7 +202,8 @@ public final class TournamentContent {
             UUID parentTournamentId,
             List<CrewMember> broadcast,
             List<StaffMember> staff,
-            String logoDarkUrl
+            String logoDarkUrl,
+            String coverUrl
     ) {
         public Tournament {
             tier = tier == null ? TournamentTier.UNKNOWN : tier;
@@ -212,6 +215,17 @@ public final class TournamentContent {
             links = links == null ? List.of() : List.copyOf(links);
             broadcast = broadcast == null ? List.of() : List.copyOf(broadcast);
             staff = staff == null ? List.of() : List.copyOf(staff);
+        }
+
+        public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,
+                LocalDate endsOn, String sourceUrl, String note, String logoUrl, TournamentTier tier,
+                CompetitionType competitionType, VenueMode venueMode, TournamentStatus status,
+                TournamentResult result, String localCurrency, List<TournamentPlacement> placements,
+                List<TournamentAward> awards, List<TournamentLink> links, UUID parentTournamentId,
+                List<CrewMember> broadcast, List<StaffMember> staff, String logoDarkUrl) {
+            this(code, name, region, year, startsOn, endsOn, sourceUrl, note, logoUrl, tier, competitionType,
+                    venueMode, status, result, localCurrency, placements, awards, links, parentTournamentId, broadcast,
+                    staff, logoDarkUrl, null);
         }
 
         public Tournament(String code, String name, String region, Integer year, LocalDate startsOn,

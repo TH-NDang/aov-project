@@ -9,10 +9,13 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionMatches, type CompetitionMatch } from "../../../lib/match-model"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamForm, teamRecord } from "../../../lib/standings-model"
+import { referenceNamesQuery } from "../../../lib/reference-api"
+import { circuitOfRegion } from "../../../lib/region-circuit"
 import { statisticsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { TeamStaff } from "./competition-people"
 import { FormMarks } from "./form-marks"
+import { RegionCircuit } from "./region-circuit"
 import { Section } from "./section"
 import "./competition-teams.css"
 
@@ -134,6 +137,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   const { plan, rosters } = view.content
   const statistics = useQuery(statisticsQuery(view.id))
+  const names = useQuery(referenceNamesQuery)
   const counted = (statistics.data?.games ?? 0) > 0
   if (!plan.entrants.length)
     return (
@@ -164,15 +168,24 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
         </p>
       )}
       {regions.size > 1 ? (
-        [...regions].map(([via, members]) => (
-          <Section key={via} title={via} note={text(`${members.length} đội`, `${members.length} teams`)}>
-            <div className="tn-squads">
-              {members.map((entrant) => (
-                <Squad key={entrant.teamId} view={view} teamId={entrant.teamId} entries={entries} counted={counted} />
-              ))}
-            </div>
-          </Section>
-        ))
+        [...regions].map(([via, members]) => {
+          // A region named after a circuit, such as AOG, opens it and says what the short name stands for.
+          const circuit = circuitOfRegion(names.data?.items, via)
+          const count = text(`${members.length} đội`, `${members.length} teams`)
+          return (
+            <Section
+              key={via}
+              title={circuit ? <RegionCircuit view={view} circuit={circuit} label={via} /> : via}
+              note={circuit && circuit.name !== via ? `${circuit.name} · ${count}` : count}
+            >
+              <div className="tn-squads">
+                {members.map((entrant) => (
+                  <Squad key={entrant.teamId} view={view} teamId={entrant.teamId} entries={entries} counted={counted} />
+                ))}
+              </div>
+            </Section>
+          )
+        })
       ) : (
         <div className="tn-squads">
           {ordered.map((entrant) => (

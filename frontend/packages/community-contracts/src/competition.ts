@@ -140,6 +140,8 @@ export type CompetitionCircuit = {
   published: boolean
   shortName?: string | null
   introduction?: string | null
+  /** The circuit page's cover, shown at the top of a season that has none of its own. */
+  coverUrl?: string | null
 }
 /**
  * A team, player or person of published competitions, named as the newest of them names it. A player carries the team

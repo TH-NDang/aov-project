@@ -31,6 +31,10 @@ public final class TournamentMetadataRules {
             errors.add("logoDarkUrl must be an absolute HTTP or HTTPS URL without embedded credentials.");
         }
 
+        if (!SourceUrls.valid(content.coverUrl())) {
+            errors.add("coverUrl must be an absolute HTTP or HTTPS URL without embedded credentials.");
+        }
+
         if (content.result() != null) {
             validateResult(content.result(), errors);
         }

@@ -164,7 +164,7 @@ function UndecidedStage({ entry, count, unpaired }: Undecided) {
   const { text } = useStreamLocale()
   const stage = entry.competition.content.plan.stages.find(({ code }) => code === entry.match.stageCode)
   return (
-    <Link className="tn-fixture-undecided" to="?tab=standings">
+    <Link className="tn-fixture-undecided" to="?tab=matches&view=board">
       <StreamIcon name="bracket" size={18} />
       <strong>{stage ? stageName(stage.name) : text("Trận chưa xếp", "Matches to come")}</strong>
       <span>{counted(count, text, unpaired)}</span>

@@ -1,20 +1,67 @@
 import type { CSSProperties, MouseEvent } from "react"
 import { Link } from "react-router"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { calendarDaysBetween, dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { MatchStatus } from "../../../components/match-card"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { roundWeight, type BracketNode } from "../../../lib/bracket-model"
 import { matchUnderway } from "../../../lib/competition-model"
-import { competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
+import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
+import { dayDistance, dayMonth, dayMonthInZone, matchClock, NEAR_DAYS } from "../../../lib/match-time"
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import type { TablePlace } from "../../../lib/place-zones"
 import { useNow } from "../../../lib/use-now"
 import { MatchPeek } from "./match-peek"
 import "./bracket-node.css"
-import { BestOf } from "../../../components/abbr"
 
-function Team({ team, active, place }: { team: MatchSide; active: boolean; place?: TablePlace }) {
+/**
+ * When a match is played, as a card under a heading that names its days says it: the hour alone where the heading has a
+ * single day, the hour and the day otherwise, the day alone before the hour is known.
+ */
+function When({ entry, oneDay }: { entry: CompetitionMatch; oneDay: boolean }) {
+  const { languageTag } = useStreamLocale()
+  const timeZone = useUserTimeZone()
+  const now = useNow()
+  const at = Date.parse(entry.match.scheduledAt ?? "")
+  const state = matchState(entry, now)
+  if (matchUnderway(entry, now) || state === "PENDING" || (Number.isNaN(at) && !entry.match.day))
+    return <MatchStatus entry={entry} />
+  // A day within a week reads by how far off it is ("tomorrow", "in 3 days"), a later one by its date.
+  const day = (apart: number, date: string) =>
+    Math.abs(apart) <= NEAR_DAYS ? dayDistance(apart, languageTag).toLocaleLowerCase(languageTag) : date
+  if (Number.isNaN(at)) {
+    const apart = calendarDaysBetween(dayKeyInZone(now, timeZone), entry.match.day!, "UTC")
+    const words = day(apart, dayMonth(entry.match.day!, languageTag))
+    return <>{words.charAt(0).toLocaleUpperCase(languageTag) + words.slice(1)}</>
+  }
+  if (oneDay) return <MatchStatus entry={entry} dayNamed />
+  const date = day(calendarDaysBetween(now, at, timeZone), dayMonthInZone(at, timeZone, languageTag))
+  return <>{`${matchClock(at, timeZone, languageTag)} · ${date}`}</>
+}
+
+/** An open side fed by another match, named by that match's number as the organizer's sheet does: "Winner M1". */
+function fedBy(entry: CompetitionMatch, side: "a" | "b", numbers: Map<string, number>, english: boolean) {
+  const slot = entry.match[side]
+  const number = slot.matchKey ? numbers.get(slot.matchKey) : undefined
+  if (number == null || (slot.type !== "WINNER" && slot.type !== "LOSER")) return undefined
+  return slot.type === "WINNER"
+    ? `${english ? "Winner" : "Thắng"} M${number}`
+    : `${english ? "Loser" : "Thua"} M${number}`
+}
+
+function Team({
+  team,
+  active,
+  place,
+  label,
+}: {
+  team: MatchSide
+  active: boolean
+  place?: TablePlace
+  /** What an open side is called in place of its own words. */
+  label?: string
+}) {
   const { text } = useStreamLocale()
   return (
     <span
@@ -38,7 +85,7 @@ function Team({ team, active, place }: { team: MatchSide; active: boolean; place
             {place.place}{" "}
           </small>
         )}
-        {team.brief}
+        {(!team.known && label) || team.brief}
       </span>
       {team.score != null && <b>{team.score}</b>}
     </span>
@@ -56,6 +103,8 @@ export function BracketMatch({
   stop,
   anchor,
   places,
+  numbers,
+  oneDay,
   onPeek,
 }: {
   node: BracketNode
@@ -69,9 +118,13 @@ export function BracketMatch({
   anchor: string
   /** The place in the table before of the teams that play their first match here. */
   places?: Map<string, TablePlace>
+  /** The numbers of the bracket's matches, which name this one and the matches that feed it. */
+  numbers: Map<string, number>
+  /** Whether the heading of its round names a single day, so the card gives the hour alone. */
+  oneDay: boolean
   onPeek?: (entry: CompetitionMatch) => void
 }) {
-  const { languageTag } = useStreamLocale()
+  const { text, languageTag } = useStreamLocale()
   const now = useNow()
   const { entry } = node
   const sides = matchSides(entry, languageTag)
@@ -92,10 +145,14 @@ export function BracketMatch({
       data-on={(team != null && sides.some((side) => side.teamId === team)) || undefined}
     >
       <span className="tn-node-head">
-        <MatchStatus entry={entry} />
         <span>
-          <BestOf games={entry.match.bestOf} inside />
+          <When entry={entry} oneDay={oneDay} />
         </span>
+        {numbers.has(entry.match.key) && (
+          <b className="tn-node-code">
+            <span className="sr-only">{text("Trận ", "Match ")}</span>M{numbers.get(entry.match.key)}
+          </b>
+        )}
       </span>
       {sides.map((side) => (
         <Team
@@ -103,6 +160,7 @@ export function BracketMatch({
           team={side}
           active={team != null && side.teamId === team}
           place={side.teamId ? places?.get(side.teamId) : undefined}
+          label={fedBy(entry, side.side, numbers, languageTag.startsWith("en"))}
         />
       ))}
       {stop != null && (

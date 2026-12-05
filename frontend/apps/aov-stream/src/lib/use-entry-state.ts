@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useState } from "react"
 import { entryMemory, type Choice } from "./entry-memory.ts"
 
 const STORED = "stream-choices"
@@ -45,4 +45,22 @@ export function useEntryState<T extends Choice>(name: string, first: T): [T, (ch
     if (choice !== first || memory.recall(key, name) !== undefined) memory.remember(key, name, choice)
   }, [key, name, choice, first])
   return [choice, (next) => setState({ key, name, choice: next })]
+}
+
+/**
+ * A place on a page that is no part of the address and needs no drawing anew, such as how far a strip is scrolled: read
+ * when the page is drawn, written as it changes. Going back to the page finds it as it was left.
+ */
+export function useEntryPlace(name: string) {
+  const { key } = useContext(EntryContext)
+  return useMemo(
+    () => ({
+      recall: () => {
+        const kept = memory.recall(key, name)
+        return typeof kept === "number" ? kept : undefined
+      },
+      remember: (place: number) => memory.remember(key, name, place),
+    }),
+    [key, name],
+  )
 }

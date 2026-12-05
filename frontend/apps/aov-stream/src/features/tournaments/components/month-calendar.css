@@ -12,6 +12,46 @@
   display: grid;
   gap: 8px;
 }
+.tn-cal > section > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tn-cal-turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.tn-cal-turn > small {
+  min-width: 32px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tn-cal-turn > button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--hub-border);
+  border-radius: 8px;
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  cursor: pointer;
+}
+.tn-cal-turn > button:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--hub-border-strong);
+  background: var(--hub-hover);
+}
+.tn-cal-turn > button:disabled {
+  color: var(--hub-muted);
+  cursor: default;
+  opacity: 0.45;
+}
 .tn-cal h3 {
   margin: 0;
   color: var(--hub-text);

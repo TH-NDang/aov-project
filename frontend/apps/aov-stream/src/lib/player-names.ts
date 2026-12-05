@@ -6,15 +6,28 @@ import type {
   PageSlice,
   PlayerContent,
   PublishedGame,
+  TeamContent,
   TournamentContent,
 } from "@aov/community-contracts"
 import { playerName } from "@aov/ui/lib/player-name"
 
 /*
- * Stream shows a player's tournament name in capitals (`playerName`). It never edits a player, so the tournament reads
- * write the names so once, as their answers arrive: every screen, title, colour and search of Stream then reads the
- * same name. Teams, staff and casters keep their names as written.
+ * Stream shows a player's tournament name in capitals (`playerName`), and a team's short tag too (`teamTag`: "eA" reads
+ * "EA", as a broadcast writes it). It never edits a player or a team, so the tournament reads write them so once, as
+ * their answers arrive: every screen, title, colour and search of Stream then reads the same name. A team's full name,
+ * staff and casters keep their names as written.
  */
+
+/** A team's short tag in capitals; scripts without capitals stay as they are. */
+export const teamTag = <T extends string | null | undefined>(tag: T): T =>
+  (tag ? tag.toLocaleUpperCase("en") : tag) as T
+
+function teamsOf(teams: Record<string, TeamContent> | undefined) {
+  if (!teams) return teams
+  return Object.fromEntries(
+    Object.entries(teams).map(([id, team]) => [id, { ...team, shortName: teamTag(team.shortName) }]),
+  )
+}
 
 function playersOf(players: Record<string, PlayerContent> | undefined) {
   if (!players) return players
@@ -38,7 +51,12 @@ export function competitionPlayerNames(view: CompetitionView): CompetitionView {
   if (!content) return view
   return {
     ...view,
-    content: { ...content, tournament: tournamentOf(content.tournament), players: playersOf(content.players)! },
+    content: {
+      ...content,
+      tournament: tournamentOf(content.tournament),
+      players: playersOf(content.players)!,
+      teams: teamsOf(content.teams)!,
+    },
   }
 }
 
@@ -52,6 +70,7 @@ export const competitionPagePlayerNames = (page: PageSlice<CompetitionView>): Pa
 export const gamePlayerNames = (game: PublishedGame): PublishedGame => ({
   ...game,
   players: playersOf(game.players)!,
+  teams: teamsOf(game.teams)!,
   tournament: tournamentOf(game.tournament),
 })
 
@@ -62,16 +81,26 @@ export const lineupsPlayerNames = (lineups: CompetitionLineups): CompetitionLine
   players: lineups.players.map((player) => ({ ...player, name: playerName(player.name) })),
 })
 
-/** Teams and staff of a page of participants keep their names; players are written in capitals. */
+/** Players of a page of participants are written in capitals, and every team's short tag; staff keep their names. */
 export const participantsPlayerNames = (
   page: PageSlice<CompetitionParticipant>,
 ): PageSlice<CompetitionParticipant> => ({
   ...page,
-  items: page.items.map((item) => (item.kind === "PLAYER" ? { ...item, name: playerName(item.name) } : item)),
+  items: page.items.map((item) => ({
+    ...item,
+    name: item.kind === "PLAYER" ? playerName(item.name) : item.name,
+    shortName: item.kind === "TEAM" ? teamTag(item.shortName) : item.shortName,
+    team: item.team ? { ...item.team, shortName: teamTag(item.team.shortName) } : item.team,
+  })),
 })
 
-/** A player's own page is named with their tournament name; the page of a team or a person keeps its name. */
+/**
+ * A player's own page is named with their tournament name, a team's page shows its short tag in capitals; the page of a
+ * person keeps its name.
+ */
 export const playerPageName = (profile: CommunityProfile): CommunityProfile =>
   profile.kind === "PLAYER" && profile.content
     ? { ...profile, content: { ...profile.content, name: playerName(profile.content.name) } }
-    : profile
+    : profile.kind === "TEAM" && profile.content
+      ? { ...profile, content: { ...profile.content, shortName: teamTag(profile.content.shortName) } }
+      : profile

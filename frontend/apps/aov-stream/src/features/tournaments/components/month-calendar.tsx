@@ -1,6 +1,8 @@
+import { useState } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { RegionMark } from "../../../components/region-mark"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { stageName } from "../../../lib/match-labels"
 import { matchCalendar, type CalendarRun } from "../../../lib/match-calendar"
@@ -22,15 +24,20 @@ const span = ({ start, end }: CalendarRun) => (start === end ? short(start) : `$
 
 /**
  * The competition's month as a wall calendar, like the organizer's schedule card: a band across the days each stage
- * plays, with the flag of where, and under it which stage plays when and where.
+ * plays, with the flag of where, and under it which stage plays when and where. A competition over several months shows
+ * one at a time, the one of today or the nearest, with arrows to the others; the key under it covers them all.
  */
 export function MonthCalendar({ view }: { view: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
   const calendar = matchCalendar(view)
-  if (!calendar) return null
-  const { stages } = view.content.plan
   const today = dayKeyInZone(now, planZone(view.content.plan))
+  const months = calendar?.months ?? []
+  const nearest = Math.max(0, months.filter(({ month }) => month <= today.slice(0, 7)).length - 1)
+  const [picked, pick] = useState<number | null>(null)
+  if (!calendar) return null
+  const shown = Math.min(picked ?? nearest, months.length - 1)
+  const { stages } = view.content.plan
   const tone = (run: number) =>
     Math.max(
       0,
@@ -45,13 +52,36 @@ export function MonthCalendar({ view }: { view: CompetitionView }) {
   }
   return (
     <div className="tn-cal">
-      {calendar.months.map(({ month, weeks }) => (
+      {months.slice(shown, shown + 1).map(({ month, weeks }) => (
         <section key={month} aria-label={month}>
-          <h3>
-            {new Intl.DateTimeFormat(languageTag, { month: "long", year: "numeric", timeZone: "UTC" }).format(
-              new Date(`${month}-01T00:00:00Z`),
+          <header>
+            <h3 aria-live="polite">
+              {new Intl.DateTimeFormat(languageTag, { month: "long", year: "numeric", timeZone: "UTC" }).format(
+                new Date(`${month}-01T00:00:00Z`),
+              )}
+            </h3>
+            {months.length > 1 && (
+              <span className="tn-cal-turn">
+                <button
+                  type="button"
+                  aria-label={text("Tháng trước", "Previous month")}
+                  disabled={shown === 0}
+                  onClick={() => pick(shown - 1)}
+                >
+                  <StreamIcon name="chevronLeft" size={16} />
+                </button>
+                <small>{`${shown + 1}/${months.length}`}</small>
+                <button
+                  type="button"
+                  aria-label={text("Tháng sau", "Next month")}
+                  disabled={shown === months.length - 1}
+                  onClick={() => pick(shown + 1)}
+                >
+                  <StreamIcon name="chevronRight" size={16} />
+                </button>
+              </span>
             )}
-          </h3>
+          </header>
           <div className="tn-cal-grid">
             <div className="tn-cal-row" aria-hidden="true">
               {WEEKDAYS.map(([vi, en]) => (

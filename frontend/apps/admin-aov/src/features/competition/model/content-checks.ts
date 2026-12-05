@@ -52,6 +52,7 @@ const INFO_FIELDS = [
   "note",
   "logoUrl",
   "logoDarkUrl",
+  "coverUrl",
   "tier",
   "competitionType",
   "venueMode",

@@ -76,6 +76,7 @@ export function RegistryLogoField({
   onBusyChange,
   kind,
   dark = false,
+  cover = false,
   usual,
 }: {
   value: string
@@ -85,11 +86,14 @@ export function RegistryLogoField({
   kind: "teams" | "tournaments" | "players"
   /** The version drawn for a dark background, previewed on one; Stream shows it in its dark theme. */
   dark?: boolean
+  /** The wide picture at the top of a tournament's page instead of a logo, previewed wide. */
+  cover?: boolean
   /** The record's usual logo, which the dark field can take over when it reads well on a dark background too. */
   usual?: string
 }) {
-  const what =
-    kind === "players"
+  const what = cover
+    ? "ảnh bìa giải đấu"
+    : kind === "players"
       ? "ảnh tuyển thủ"
       : `logo ${kind === "teams" ? "đội tuyển" : "giải đấu"}${dark ? " nền tối" : ""}`
   const canUpload = useSession().actor?.capabilities.includes("media:write") ?? false
@@ -120,7 +124,7 @@ export function RegistryLogoField({
         backendRequest,
         file,
         {
-          kind: kind === "teams" ? "team" : kind === "players" ? "player" : "tournament",
+          kind: cover ? "cover" : kind === "teams" ? "team" : kind === "players" ? "player" : "tournament",
           name,
           sourceUrl: value,
           ownerName: owner,
@@ -150,13 +154,19 @@ export function RegistryLogoField({
     <div className="tournament-logo-field">
       <span>{what.charAt(0).toUpperCase() + what.slice(1)}</span>
       <div className="tournament-logo-upload-row">
-        <RegistryLogo
-          url={dark ? undefined : value}
-          darkUrl={dark ? value : undefined}
-          surface={dark ? "dark" : "theme"}
-          name={name || (kind === "teams" ? "Đội tuyển" : kind === "players" ? "Tuyển thủ" : "Giải đấu")}
-          portrait={kind === "players"}
-        />
+        {cover ? (
+          <span className="tournament-cover-preview" role="img" aria-label={`Ảnh bìa ${name || "giải đấu"}`}>
+            {/^https?:\/\//i.test(value) && <img src={value} alt="" loading="lazy" />}
+          </span>
+        ) : (
+          <RegistryLogo
+            url={dark ? undefined : value}
+            darkUrl={dark ? value : undefined}
+            surface={dark ? "dark" : "theme"}
+            name={name || (kind === "teams" ? "Đội tuyển" : kind === "players" ? "Tuyển thủ" : "Giải đấu")}
+            portrait={kind === "players"}
+          />
+        )}
         <div>
           <input
             ref={input}
@@ -183,7 +193,7 @@ export function RegistryLogoField({
             }}
           >
             {busy ? <LoaderCircle size={15} className="animate-spin" /> : <Upload size={15} />}
-            {busy ? "Đang tải ảnh…" : kind === "players" ? "Tải ảnh lên" : "Tải logo lên"}
+            {busy ? "Đang tải ảnh…" : cover ? "Tải ảnh bìa lên" : kind === "players" ? "Tải ảnh lên" : "Tải logo lên"}
           </Button>
           {usual && (
             <Button
@@ -197,7 +207,13 @@ export function RegistryLogoField({
               {value === usual ? "Bỏ dùng chung" : "Dùng chung logo nền sáng"}
             </Button>
           )}
-          <small>{canUpload ? "PNG, JPEG, WebP · tối đa 25 MB" : "Cần quyền media:write để tải ảnh."}</small>
+          <small>
+            {canUpload
+              ? cover
+                ? "Ảnh ngang, nên từ 1600 × 600 · PNG, JPEG, WebP · tối đa 25 MB"
+                : "PNG, JPEG, WebP · tối đa 25 MB"
+              : "Cần quyền media:write để tải ảnh."}
+          </small>
         </div>
       </div>
       {canUpload && (
@@ -228,7 +244,13 @@ export function RegistryLogoField({
         </div>
       )}
       <label>
-        {kind === "players" ? "Đường dẫn ảnh" : dark ? "Đường dẫn logo nền tối" : "Đường dẫn logo"}
+        {cover
+          ? "Đường dẫn ảnh bìa"
+          : kind === "players"
+            ? "Đường dẫn ảnh"
+            : dark
+              ? "Đường dẫn logo nền tối"
+              : "Đường dẫn logo"}
         <Input
           type="url"
           value={value}

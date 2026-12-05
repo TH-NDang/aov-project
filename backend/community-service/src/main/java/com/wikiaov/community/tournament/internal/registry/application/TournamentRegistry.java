@@ -59,6 +59,7 @@ public class TournamentRegistry {
         archives.validateParents(content);
         media.requireAvailable(content.logoUrl());
         media.requireAvailable(content.logoDarkUrl());
+        media.requireAvailable(content.coverUrl());
 
         var row = repository.saveAndFlush(new TournamentRecord(UUID.randomUUID(), content, actor));
         return TournamentViews.view(row, row.getContent());
@@ -69,6 +70,7 @@ public class TournamentRegistry {
         validate(content);
         media.requireAvailable(content.logoUrl());
         media.requireAvailable(content.logoDarkUrl());
+        media.requireAvailable(content.coverUrl());
 
         var row = repository.findById(id).orElseThrow(TournamentErrors::missing);
         RegistryArchivePolicy.requireActive(row);
