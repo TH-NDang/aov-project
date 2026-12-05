@@ -45,9 +45,13 @@ vẽ chúng một màu hay khoét một màu mà không cần ảnh mới.
   `brandLogo`; ảnh lỗi thì quay về cách vẽ cũ. Admin vẽ lại trong trình duyệt: `POST /admin/team-colors/pixels` {url}
   trả điểm ảnh của logo (RGBA, Base64, thu nhỏ theo diện tích còn tối đa 512 mỗi cạnh; cùng giới hạn máy chủ ảnh như trên),
   Admin tính phần mực (độ trong × độ không sáng), phóng to mượt (bicubic), tìm đường biên ở mức một nửa, làm mượt đường
-  giữa các góc nhọn rồi xuất đường cong. Biên tập viên chỉnh độ mượt, chọn có để trống phần trắng không (mặc định có với
-  bản nền sáng, không với bản nền tối, vì bản nền tối viết chữ bằng màu trắng), xem trên khung, rồi bấm tải lên: ảnh PNG
-  1024 điểm ảnh đi qua kho ảnh như mọi logo, chủ sở hữu ảnh do người tải lên ghi. Không AI.
+  giữa các góc nhọn rồi xuất đường cong. Hai cách vẽ: "Khối màu" lấy phần màu và phần tối làm mực, phần xám sáng hơn
+  ngưỡng để trống (mặc định 0,72 theo kênh tối nhất với bản nền sáng; cả khối với bản nền tối, vì bản này viết chữ bằng
+  màu trắng); "Nét sáng" lấy phần sáng hơn ngưỡng (theo độ sáng, mặc định 0,08) làm mực, phần đen và màu đậm để trống,
+  có thể thêm một viền quanh cả logo, như ảnh ban tổ chức vẽ linh vật tối của BOOM thành nét trắng. Biên tập viên chọn
+  cách vẽ, chỉnh ngưỡng, viền và độ mượt, xem trên khung, rồi bấm tải lên: ảnh PNG 1024 điểm ảnh đi qua kho ảnh như mọi
+  logo, chủ sở hữu ảnh do người tải lên ghi. Không AI. Thử trên 16 logo AIC 2026 cạnh ảnh lịch của ban tổ chức: 10 đội
+  hợp "Khối màu", 6 đội (BME, KOG, HKA, eA, TEN, DCG) hợp "Nét sáng".
 
 ## Không chọn
 

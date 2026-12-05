@@ -859,7 +859,9 @@ viên; máy chủ chỉ gợi ý.
   `POST /admin/team-colors/pixels` trả điểm ảnh của một logo trên máy chủ ảnh của site cho Admin vẽ lại; ảnh không đọc
   được (WebP, không tìm thấy) trả 400.
 - Admin: dưới ô "Màu đội" có "Logo vẽ lại cho khung": "Vẽ lại từ logo" đọc bản logo mà khung đang dùng (bản nền tối khi
-  mực trắng), hiện logo gốc và bản vẽ lại trên màu đội, cho chỉnh "Độ mượt nét", "Để trống phần trắng" và đổi bản logo;
+  mực trắng), hiện logo gốc và bản vẽ lại trên màu đội, cho chọn "Khối màu" (chữ trắng trong khối để trống) hay "Nét
+  sáng" (phần sáng thành nét, phần đen để trống, thêm "Viền ngoài" nếu cần), chỉnh "Ngưỡng sáng", "Độ mượt nét" và đổi
+  bản logo;
   "Tải lên và dùng" tải ảnh PNG 1024 điểm ảnh qua kho ảnh (cần `media:write` và chủ sở hữu ảnh) rồi điền `plateLogoUrl`.
   "Bỏ" xóa trường; lưu hồ sơ như mọi thay đổi khác.
 
