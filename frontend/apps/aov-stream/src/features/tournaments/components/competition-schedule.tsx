@@ -6,7 +6,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { knownScheduleDay, matchSides, scheduleDay, scheduleParts } from "../../../lib/match-schedule"
-import { hasRounds, openingPart, scheduleRounds } from "../../../lib/schedule-rounds"
+import { hasRounds, scheduleRounds } from "../../../lib/schedule-rounds"
 import { DayStrip } from "./day-strip"
 import { FilterMenu, FilterTokens, type FilterGroup } from "./filter-menu"
 import { scheduleDayLabel, scheduleScope, ScheduleScopePills, type FilterOption } from "./schedule-controls"
@@ -80,8 +80,7 @@ function useScheduleFilters(entries: CompetitionMatch[], boarded: boolean) {
   const parts = view === "rounds" ? scheduleRounds(entries, timeZone, (entry) => kept.has(entry.match.key)) : []
   const ahead = new Set(whole.upcoming.map((entry) => entry.match.key))
   const upcoming = (entry: CompetitionMatch) => ahead.has(entry.match.key)
-  const part = parts.find((item) => item.key === params.get("part")) ?? openingPart(parts, upcoming)
-  const rounds = { roundable, view, parts, part, upcoming }
+  const rounds = { roundable, view, parts, upcoming }
   return { update, clear, stages, stage, teams, teamIds, team, day, switchable, scope, narrowed, shown, rounds }
 }
 
@@ -152,13 +151,8 @@ export function CompetitionSchedule({ entries, board }: { entries: CompetitionMa
       {onBoard ? (
         board
       ) : byRound ? (
-        rounds.part ? (
-          <ScheduleRounds
-            parts={rounds.parts}
-            part={rounds.part}
-            onPart={(key) => update("part", key)}
-            upcoming={rounds.upcoming}
-          />
+        rounds.parts.length ? (
+          <ScheduleRounds parts={rounds.parts} upcoming={rounds.upcoming} />
         ) : (
           <ScheduleEmpty filtered={active > 0} onClear={clear} />
         )

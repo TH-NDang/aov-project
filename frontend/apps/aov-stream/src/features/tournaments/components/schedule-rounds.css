@@ -1,59 +1,116 @@
-/* A schedule read by rounds: the parts to switch between, then a small box for each round. */
+/* A schedule read by rounds: a small box for each round, all in one row that slides sideways. */
 .tn-rounds {
   display: grid;
   min-width: 0;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
-/* The legs and the stages after them, each with its days, as cards side by side. */
-.tn-rounds-parts {
+/* What names the row at its start, the buttons that slide it at its end. */
+.tn-rounds-head {
   display: flex;
   min-width: 0;
-  gap: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.tn-rounds-parts > button {
-  display: grid;
-  min-width: 150px;
+.tn-rounds-slide {
+  display: flex;
   flex: none;
-  gap: 2px;
-  padding: 9px 14px;
-  border: 1px solid var(--hub-border);
-  border-radius: var(--hub-radius-sm);
-  background: var(--hub-surface);
-  color: var(--hub-text-soft);
-  text-align: left;
+  gap: 8px;
+  margin-left: auto;
 }
-.tn-rounds-parts > button:hover {
-  border-color: var(--hub-border-strong);
-  color: var(--hub-text);
-}
-.tn-rounds-parts > button[aria-pressed="true"] {
-  border-color: var(--hub-accent-border);
-  background: color-mix(in srgb, var(--hub-accent) 10%, var(--hub-surface));
-  color: var(--hub-text);
-}
-.tn-rounds-parts b {
-  font-size: 15px;
-  line-height: 20px;
-}
-.tn-rounds-parts button[aria-pressed="true"] b {
-  color: var(--hub-accent-strong);
-}
-.tn-rounds-parts small {
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-/* The boxes fill the width in columns of the same size. */
-.tn-rounds-boxes {
+.tn-rounds-slide > button {
   display: grid;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hub-text) 9%, transparent);
+  color: var(--hub-text);
+  place-items: center;
+  transition: background-color 120ms;
+}
+.tn-rounds-slide > button:hover:enabled {
+  background: color-mix(in srgb, var(--hub-text) 16%, transparent);
+}
+.tn-rounds-slide > button:disabled {
+  background: color-mix(in srgb, var(--hub-text) 5%, transparent);
+  color: var(--hub-muted);
+  cursor: default;
+}
+/*
+ * The row: every part one after another, two boxes in view on a wide screen. Positioned, so what hides inside a box (a
+ * name for screen readers) is clipped with the row and does not widen the page.
+ */
+.tn-rounds-row {
+  --rounds-gap: 12px;
+  position: relative;
+  display: flex;
   min-width: 0;
   align-items: start;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: var(--rounds-gap);
+  container-type: inline-size;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.tn-rounds-row::-webkit-scrollbar {
+  display: none;
+}
+/* One part, a leg or a stage: its name over its boxes. */
+.tn-rounds-part {
+  display: grid;
+  min-width: 0;
+  flex: none;
+  gap: 8px;
+}
+/* The name of a part stays at the start of the row while its rounds pass under it. */
+.tn-rounds-part-head {
+  position: sticky;
+  left: 0;
+  display: flex;
+  width: max-content;
+  max-width: 100cqi;
+  align-items: baseline;
+  gap: 8px;
+  padding-right: 8px;
+}
+.tn-rounds-part-head b {
+  color: var(--hub-accent-strong);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tn-rounds-part-head small {
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-rounds-boxes {
+  display: flex;
+  align-items: start;
+  gap: var(--rounds-gap);
+}
+.tn-rounds-boxes > .tn-roundbox {
+  width: calc((100cqi - var(--rounds-gap)) / 2);
+  flex: none;
+  scroll-snap-align: start;
+}
+/* On a phone one box is in view, with the edge of the next showing. */
+.tn-rounds-row[data-phone] {
+  --rounds-gap: 10px;
+}
+.tn-rounds-row[data-phone] .tn-rounds-boxes > .tn-roundbox {
+  width: 86cqi;
+}
+/* Room after the last box, so it too can stand at the start of the row. */
+.tn-rounds-row[data-phone]::after {
+  content: "";
+  width: calc(14cqi - var(--rounds-gap));
+  flex: none;
 }
 .tn-roundbox {
   min-width: 0;
@@ -199,67 +256,8 @@
 .tn-roundbox-side[data-open][data-side="b"] {
   grid-template-columns: 22px minmax(0, 1fr);
 }
-/* The numbers of the rounds on a phone, a row that slides. */
-.tn-rounds-jump {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.tn-rounds-jump > button {
-  min-width: 40px;
-  min-height: 36px;
-  flex: none;
-  padding: 0 10px;
-  border: 1px solid var(--hub-border);
-  border-radius: var(--hub-radius-sm);
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.tn-rounds-jump > button[aria-pressed="true"] {
-  border-color: var(--hub-accent-border);
-  background: color-mix(in srgb, var(--hub-accent) 14%, transparent);
-  color: var(--hub-accent-strong);
-}
-/* On a phone the boxes stand in a row, one in view with the edge of the next showing. */
-/* Positioned, so what hides inside a box (a name for screen readers) is clipped with the row and does not widen the page. */
-.tn-rounds-boxes[data-slide] {
-  position: relative;
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.tn-rounds-boxes[data-slide] > .tn-roundbox {
-  width: 86%;
-  flex: none;
-  scroll-snap-align: start;
-}
-/* Room after the last box, so it too can stand at the start of the row. */
-.tn-rounds-boxes[data-slide]::after {
-  content: "";
-  width: calc(14% - 10px);
-  flex: none;
-}
 @media (max-width: 899.98px) {
-  .tn-rounds-parts > button {
-    min-width: 0;
-    padding: 7px 14px;
-  }
-  .tn-rounds-parts b {
-    font-size: 14px;
-  }
   .tn-roundbox-match {
     min-height: 42px;
-  }
-}
-@media (max-width: 559.98px) {
-  /* The days of a part leave the cards on a phone, where only the names fit side by side. */
-  .tn-rounds-parts small {
-    display: none;
   }
 }

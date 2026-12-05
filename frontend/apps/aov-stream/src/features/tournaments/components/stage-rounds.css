@@ -8,7 +8,7 @@
   padding-top: 18px;
   border-top: 1px solid var(--hub-border);
 }
-.tn-stage-rounds > h3 {
+.tn-stage-rounds-title {
   margin: 0;
   color: var(--hub-muted);
   font-size: 13px;
