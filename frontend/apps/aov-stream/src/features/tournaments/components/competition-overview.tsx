@@ -51,7 +51,7 @@ function StageNow({
 }) {
   const { text } = useStreamLocale()
   const { stage, played } = phase
-  const more = { label: text("Bảng đấu", "Standings"), open: () => open("standings") }
+  const more = { label: text("Sơ đồ đầy đủ", "Full bracket"), open: () => open("matches") }
   if (board)
     return (
       <Section

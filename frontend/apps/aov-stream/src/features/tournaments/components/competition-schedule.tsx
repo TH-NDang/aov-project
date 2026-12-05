@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useSearchParams } from "react-router"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { StreamImage } from "../../../components/stream-image"
@@ -15,15 +16,33 @@ import { ScheduleRounds } from "./schedule-rounds"
 
 const FILTER_KEYS = ["scope", "stage", "team", "date"]
 
-/** The two ways to read a schedule, with their names in Vietnamese and in English. */
-type ScheduleView = "days" | "rounds"
+/** The ways to read a schedule, with their names in Vietnamese and in English. */
+type ScheduleView = "board" | "days" | "rounds"
 const VIEWS: [ScheduleView, readonly [string, string]][] = [
+  ["board", ["Sơ đồ", "Bracket"]],
   ["days", ["Theo ngày", "By day"]],
   ["rounds", ["Theo vòng", "By round"]],
 ]
 
+/** Whether the address leaves the schedule on its bracket, the way it opens where there is one. */
+export const boardShown = (params: URLSearchParams) => !["days", "rounds"].includes(params.get("view") ?? "")
+
+/**
+ * Whether a competition has a stage to draw: a bracket or a Swiss sheet, which any stage played but a round robin is,
+ * or the table of one.
+ */
+function drawable(entries: CompetitionMatch[]) {
+  const content = entries[0]?.competition.content
+  if (!content) return false
+  return content.plan.stages.some(
+    (stage) =>
+      content.standings.some((table) => table.stageCode === stage.code) ||
+      (stage.format !== "ROUND_ROBIN" && entries.some((entry) => entry.match.stageCode === stage.code)),
+  )
+}
+
 /** The filters of a competition's schedule, kept in the address. */
-function useScheduleFilters(entries: CompetitionMatch[]) {
+function useScheduleFilters(entries: CompetitionMatch[], boarded: boolean) {
   const timeZone = useUserTimeZone()
   const [params, setParams] = useSearchParams()
   const change = (edit: (next: URLSearchParams) => void) =>
@@ -60,10 +79,13 @@ function useScheduleFilters(entries: CompetitionMatch[]) {
   // Reading by rounds is offered where the rounds tell more than the days; it opens there once all is played.
   const roundable = hasRounds(scheduleRounds(entries, timeZone))
   const requestedView = params.get("view")
+  // The bracket opens first where there is one; the days or the rounds are asked for by name.
   const view: ScheduleView =
-    roundable && (requestedView === "rounds" || (requestedView !== "days" && !whole.upcoming.length))
-      ? "rounds"
-      : "days"
+    boarded && boardShown(params)
+      ? "board"
+      : roundable && (requestedView === "rounds" || (requestedView !== "days" && !whole.upcoming.length))
+        ? "rounds"
+        : "days"
   const kept = new Set(narrowed.map((entry) => entry.match.key))
   const parts = view === "rounds" ? scheduleRounds(entries, timeZone, (entry) => kept.has(entry.match.key)) : []
   const ahead = new Set(whole.upcoming.map((entry) => entry.match.key))
@@ -74,16 +96,21 @@ function useScheduleFilters(entries: CompetitionMatch[]) {
 }
 
 /**
- * The schedule of one competition: its days on a strip, then every match under its day, filtered by stage and by
- * team. A filter with a single value is not offered, and the quick switch only appears while the competition has both
- * matches ahead and matches played.
+ * The schedule of one competition. Where it has stages to draw it opens on them (`board`), each stage as its organizer's
+ * sheet with the days and hours of its matches; it also reads by day, every match under its day on a strip of days, and
+ * by round. Stage and team filter each way; on the bracket the team chosen is the one followed through it. A filter with
+ * a single value is not offered, and the quick switch only appears while the competition has both matches ahead and
+ * matches played.
  */
-export function CompetitionSchedule({ entries }: { entries: CompetitionMatch[] }) {
+export function CompetitionSchedule({ entries, board }: { entries: CompetitionMatch[]; board?: ReactNode }) {
   const { text, languageTag } = useStreamLocale()
-  const filters = useScheduleFilters(entries)
+  const boarded = board != null && drawable(entries)
+  const filters = useScheduleFilters(entries, boarded)
   const { update, clear, stages, stage, teams, teamIds, team, day, switchable, scope, narrowed, shown, rounds } =
     filters
   const byRound = rounds.view === "rounds"
+  const onBoard = rounds.view === "board"
+  const views = VIEWS.filter(([key]) => (key === "board" ? boarded : key === "rounds" ? rounds.roundable : true))
   const groups: FilterGroup[] = [
     {
       key: "stage",
@@ -111,19 +138,20 @@ export function CompetitionSchedule({ entries }: { entries: CompetitionMatch[] }
   const counted = total.toLocaleString(languageTag)
   return (
     <div className="tn-schedule-view">
-      {(rounds.roundable || switchable || stages.length > 1 || teamIds.length > 2) && (
+      {(views.length > 1 || switchable || stages.length > 1 || teamIds.length > 2) && (
         <div className="tn-schedule-bar">
-          {rounds.roundable && (
+          {views.length > 1 && (
             <ChoiceTrack
               label={text("Cách xem lịch", "How the schedule reads")}
               size="small"
               className="tn-schedule-scope"
               value={rounds.view}
-              choices={VIEWS.map(([key, name]) => ({ key, name: text(...name) }))}
-              onChoose={(value) => update("view", value === "rounds" ? "rounds" : "days")}
+              choices={views.map(([key, name]) => ({ key, name: text(...name) }))}
+              // The bracket is where the tab opens, so choosing it leaves the address without a way of its own.
+              onChoose={(value) => update("view", value === "board" ? "" : value)}
             />
           )}
-          {switchable && !byRound && (
+          {switchable && !byRound && !onBoard && (
             <ScheduleScopePills
               value={scope}
               onChange={(value) => update("scope", value)}
@@ -136,13 +164,15 @@ export function CompetitionSchedule({ entries }: { entries: CompetitionMatch[] }
             result={text(`${counted} trận`, `${counted} ${total === 1 ? "match" : "matches"}`)}
             onChange={update}
             onReset={clear}
-            className={switchable || rounds.roundable ? "tn-schedule-filter" : undefined}
-            align={switchable || rounds.roundable ? "end" : "start"}
+            className={switchable || views.length > 1 ? "tn-schedule-filter" : undefined}
+            align={switchable || views.length > 1 ? "end" : "start"}
           />
           <FilterTokens groups={groups} onChange={update} onReset={clear} />
         </div>
       )}
-      {byRound ? (
+      {onBoard ? (
+        board
+      ) : byRound ? (
         rounds.part ? (
           <ScheduleRounds
             parts={rounds.parts}

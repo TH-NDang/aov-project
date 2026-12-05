@@ -13,7 +13,7 @@ const standings: TabPart = onDemand(() => import("./competition-standings").then
 export const statistics: TabPart = onDemand(() =>
   import("./competition-statistics").then((file) => file.CompetitionStatisticsTab),
 )
-export const TAB_PARTS: Partial<Record<CompetitionTab, TabPart>> = { standings, stats: statistics }
+export const TAB_PARTS: Partial<Record<CompetitionTab, TabPart>> = { matches: standings, stats: statistics }
 
 /** Asks for the tab that is open at once, and for what may be opened next once the page offers it. */
 export function useTabsAhead(open: CompetitionTab, drawn: boolean, counted: boolean) {

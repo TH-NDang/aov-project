@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
+import { useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -16,7 +17,6 @@ import { useStandingsAddress } from "./standings-address"
 import { StandingsStage } from "./standings-stage"
 import { Section } from "./section"
 import { SwissMap } from "./swiss-map"
-import { TeamFollow } from "./team-follow"
 
 /**
  * A stage with no table: a stage played on records as its organizer's sheet of rounds and records, any other as its
@@ -26,27 +26,32 @@ function StagePath({
   view,
   stage,
   followed,
-  hinted,
 }: {
   view: CompetitionView
   stage: CompetitionStage
   followed: string | null
-  hinted: string | null
 }) {
   const map = useMemo(() => swissMap(view, stage), [view, stage])
   if (map) return <SwissMap view={view} map={map} />
-  return <Bracket view={view} stage={stage} followed={followed} hinted={hinted} />
+  return <Bracket view={view} stage={stage} followed={followed} hinted={null} />
 }
 
-/** Every stage with its table or its bracket. One team can be followed through them all, and the address says which. */
+/**
+ * Every stage with its table or its bracket, or the one the schedule's filter picks. One team can be followed through
+ * them all, as the schedule's filter of teams chooses it; the address says which.
+ */
 export function CompetitionStandings({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   const { team, follow } = useStandingsAddress()
+  const [params] = useSearchParams()
   const lineups = useQuery(lineupsQuery(view.id))
   const feed = useMemo(() => (lineups.data?.games.length ? gameFeed(view, lineups.data) : null), [view, lineups.data])
-  const shown = useMemo(() => shownStages(view), [view])
-  const teams = useMemo(() => teamOrder(view, shown), [view, shown])
-  const [hinted, setHinted] = useState<string | null>(null)
+  const every = useMemo(() => shownStages(view), [view])
+  const picked = params.get("stage")
+  const shown = every.some(({ stage }) => stage.code === picked)
+    ? every.filter(({ stage }) => stage.code === picked)
+    : every
+  const teams = useMemo(() => teamOrder(view, every), [view, every])
   const followed = team && teams.includes(team) ? team : null
   // The way of the team appears under the bracket, over the row that was pressed.
   const hold = useHeldPlace(followed)
@@ -70,9 +75,6 @@ export function CompetitionStandings({ view }: { view: CompetitionView }) {
   const first = shown.find(({ stepped }) => stepped)?.stage.code
   return (
     <div className="tn-stack">
-      {teams.length > 1 && (
-        <TeamFollow view={view} teams={teams} followed={followed} onFollow={follow} onPoint={setHinted} />
-      )}
       {shown.map(({ stage, table, stepped }) =>
         table ? (
           <StandingsStage
@@ -84,7 +86,7 @@ export function CompetitionStandings({ view }: { view: CompetitionView }) {
             first={stage.code === first}
             feed={feed}
             followed={followed}
-            hinted={hinted}
+            hinted={null}
             onFollow={toggle}
           />
         ) : (
@@ -93,7 +95,7 @@ export function CompetitionStandings({ view }: { view: CompetitionView }) {
             title={stageName(stage.name)}
             note={codeName(STAGE_FORMAT_NAMES, stage.format, text)}
           >
-            <StagePath view={view} stage={stage} followed={followed} hinted={hinted} />
+            <StagePath view={view} stage={stage} followed={followed} />
           </Section>
         ),
       )}

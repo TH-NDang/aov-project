@@ -16,17 +16,37 @@
   position: relative;
   width: calc(var(--bracket-columns) * (var(--bracket-card) + 36px) - 36px);
 }
+/* A round's heading: its name, then the best-of and the days of its matches, as the organizer heads a round. */
 .tn-bracket-title {
   position: absolute;
+  display: grid;
   width: var(--bracket-card);
   margin: 0;
-  overflow: hidden;
   color: var(--hub-muted);
   font-size: 13px;
   font-weight: 600;
   line-height: 20px;
+}
+.tn-bracket-title > span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.tn-bracket-title > small {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid color-mix(in srgb, currentcolor 40%, transparent);
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 /* The later the round, the stronger its name; the final is gold and wears a cup. */
 .tn-bracket-title[data-weight="semi"] {
@@ -37,9 +57,6 @@
   font-weight: 700;
 }
 .tn-bracket-title[data-weight="final"] {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   /* The gold of the medal on a dark ground; on a light one it is darkened with the ink to be read at 4.5:1. */
   color: light-dark(color-mix(in srgb, var(--aov-game-gold) 65%, var(--hub-text)), var(--aov-medal-gold));
   font-size: 14px;

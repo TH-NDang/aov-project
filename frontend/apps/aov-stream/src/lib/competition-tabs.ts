@@ -1,11 +1,11 @@
 import { STATS_KEYS } from "./statistics-routes.ts"
 
-export type CompetitionTab = "overview" | "matches" | "standings" | "stats" | "teams" | "info"
+export type CompetitionTab = "overview" | "matches" | "stats" | "teams" | "info"
 
 /** What else the address may hold, each belonging to one tab: the filters of the schedule and what is open inside. */
 const TAB_KEYS: Partial<Record<CompetitionTab, string[]>> = {
-  matches: ["scope", "stage", "team", "date"],
-  standings: ["team", "at"],
+  // The schedule and the bracket share one tab: its filters, how it reads, and the step a table is read at.
+  matches: ["scope", "stage", "team", "date", "view", "part", "at"],
   stats: STATS_KEYS,
 }
 

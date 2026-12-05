@@ -22,7 +22,7 @@ import { CompetitionFormat } from "../components/competition-format"
 import { CompetitionHead } from "../components/competition-head"
 import { CompetitionOverview } from "../components/competition-overview"
 import { CompetitionCrew } from "../components/competition-people"
-import { CompetitionSchedule } from "../components/competition-schedule"
+import { boardShown, CompetitionSchedule } from "../components/competition-schedule"
 import { CompetitionTeams } from "../components/competition-teams"
 import { PrizeBoard } from "../components/prize-board"
 import { ScheduleHead } from "../components/schedule-head"
@@ -38,8 +38,7 @@ type TabName = readonly [vi: string, en: string]
 /** The tabs of a competition, each named in Vietnamese and in English, with its icon and its name on a phone. */
 const TABS: readonly [CompetitionTab, TabName, StreamIconName, TabName?][] = [
   ["overview", ["Tổng quan", "Overview"], "home"],
-  ["matches", ["Lịch thi đấu", "Schedule"], "calendar", ["Lịch", "Schedule"]],
-  ["standings", ["Bảng đấu", "Standings"], "bracket"],
+  ["matches", ["Lịch thi đấu", "Schedule"], "bracket", ["Lịch", "Schedule"]],
   ["stats", ["Thống kê", "Stats"], "table"],
   ["teams", ["Đội", "Teams"], "shield"],
   ["info", ["Thông tin", "Info"], "info"],
@@ -47,13 +46,17 @@ const TABS: readonly [CompetitionTab, TabName, StreamIconName, TabName?][] = [
 
 /**
  * The tab in the address, and a way to open another one from the page, which then moves the focus to it. A stage of
- * the head opens on the standings, which bring it into view; where they are open already, it is only scrolled to.
+ * the head opens on the schedule's bracket, which brings it into view; where that is open already, it is only scrolled
+ * to.
  */
 function useTabs() {
   const [params, setParams] = useSearchParams()
   const requested = params.get("tab")
-  // The bracket stands on the standings tab, so `?tab=bracket` opens that tab.
-  const tab = requested === "bracket" ? "standings" : (TABS.find(([key]) => key === requested)?.[0] ?? "overview")
+  // The standings and the bracket stand on the schedule's tab now, so their old addresses open it.
+  const tab =
+    requested === "bracket" || requested === "standings"
+      ? "matches"
+      : (TABS.find(([key]) => key === requested)?.[0] ?? "overview")
   const focus = useRef<CompetitionTab | null>(null)
   const [asked] = useState(stageAsk)
   const setTab = (next: CompetitionTab) => {
@@ -64,11 +67,12 @@ function useTabs() {
     focus.current = next
     setTab(next)
   }
+  const board = tab === "matches" && boardShown(params)
   const stages: StageDoor = {
-    href: `?${freshTab(params, "standings")}`,
+    href: `?${freshTab(params, "matches")}`,
     open: (stage) => {
-      if (tab === "standings") return showStage(stage, true)
-      setTab("standings")
+      if (board) return showStage(stage, true)
+      setTab("matches")
       asked.ask(stage)
     },
   }
@@ -211,14 +215,11 @@ export function PublicCompetitionPage() {
           <CompetitionOverview view={view} matches={matches} statistics={counted} openTab={openTab} />
         )}
         {tab === "matches" && (
-          <div className="tn-stack">
-            <ScheduleHead view={view} />
-            <CompetitionSchedule entries={matches} />
-          </div>
-        )}
-        {tab === "standings" && (
           <AskedStage value={asked}>
-            <StandingsTab view={view} />
+            <div className="tn-stack">
+              <ScheduleHead view={view} />
+              <CompetitionSchedule entries={matches} board={<StandingsTab view={view} />} />
+            </div>
           </AskedStage>
         )}
         {tab === "stats" &&

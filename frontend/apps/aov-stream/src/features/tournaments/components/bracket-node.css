@@ -55,6 +55,16 @@
   line-height: 16px;
   white-space: nowrap;
 }
+/* The number the organizer gives the match, at the end of its head: M1. */
+.tn-node-code {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.tn-node[data-weight="final"] .tn-node-code {
+  color: light-dark(color-mix(in srgb, var(--aov-game-gold) 65%, var(--hub-text)), var(--aov-medal-gold));
+}
 .tn-node-team {
   --stream-image-size: 24px;
   --stream-image-radius: 5px;

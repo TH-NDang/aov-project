@@ -43,3 +43,25 @@ export function matchTimeText(at: number, timeZone: string, now: number, locale 
   )
   return `${clock} ${day}`
 }
+
+/**
+ * Calendar days (yyyy-mm-dd) as runs of days in a row, such as "03–06/12, 09/12" in Vietnamese; a run that crosses a
+ * month, or any run in another language, writes both of its ends in full.
+ */
+export function dayRuns(days: readonly string[], locale = "vi-VN") {
+  const runs: [string, string][] = []
+  for (const day of [...new Set(days)].sort()) {
+    const last = runs.at(-1)
+    if (last && Date.parse(`${day}T00:00:00Z`) - Date.parse(`${last[1]}T00:00:00Z`) === 86_400_000) last[1] = day
+    else runs.push([day, day])
+  }
+  return runs
+    .map(([start, end]) =>
+      start === end
+        ? dayMonth(start, locale)
+        : locale.startsWith("vi") && start.slice(0, 7) === end.slice(0, 7)
+          ? `${start.slice(8)}–${dayMonth(end, locale)}`
+          : `${dayMonth(start, locale)}–${dayMonth(end, locale)}`,
+    )
+    .join(", ")
+}
