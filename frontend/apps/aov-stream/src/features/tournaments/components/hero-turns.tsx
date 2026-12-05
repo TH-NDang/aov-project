@@ -120,9 +120,17 @@ export function HeroTurns({
   const taken = staff.filter((item) => item.games > 0)
   const stop = taken.find(({ turn }) => turn.turn === current) ?? taken[0]
   const most = Math.max(...taken.map((item) => item.games))
-  // Each side of the line is as tall as its own longest bar needs.
-  const reach = (side: Side) =>
-    Math.max(0, ...taken.filter(({ turn }) => turn.side === side).map((item) => item.games)) / most
+  // Each side of the line is as tall as its own longest bar needs, among the turns given or all of them.
+  const reach = (side: Side, within?: Set<number>) =>
+    Math.max(
+      0,
+      ...taken.filter(({ turn }) => turn.side === side && (!within || within.has(turn.turn))).map((item) => item.games),
+    ) / most
+  // On a phone two acts share a row, which is only as tall as the bars of those two need.
+  const rowReach = (index: number) => {
+    const turns = new Set([acts[index], acts[index ^ 1]].flatMap((act) => act?.turns.map(({ turn }) => turn) ?? []))
+    return { "--row-up": reach("BLUE", turns), "--row-down": reach("RED", turns) }
+  }
   const of = new Map(staff.map((item) => [item.turn.turn, item]))
   const actName = (kind: DraftKind, nth: number) =>
     acts.filter((act) => act.kind === kind).length > 1 ? `${text(...KINDS[kind])} ${nth}` : text(...KINDS[kind])
@@ -131,7 +139,7 @@ export function HeroTurns({
       `${SIDES[side][0]} ${kind === "BAN" ? "cấm" : "chọn"} ${hero.name}`,
       `${SIDES[side][1]} ${kind === "BAN" ? "bans" : "picks"} ${hero.name}`,
     )
-  // Two acts share a line on a phone.
+  // Two acts share a row on a phone.
   const columns = Math.max(...acts.map(({ turns }, index) => turns.length + (acts[index ^ 1]?.turns.length ?? 0)))
   const known = ordered.toLocaleString(languageTag)
   const all = games.length.toLocaleString(languageTag)
@@ -158,8 +166,12 @@ export function HeroTurns({
           style={{ "--up": reach("BLUE"), "--down": reach("RED"), "--columns": columns } as CSSProperties}
           onKeyDown={moveFocus}
         >
-          {acts.map(({ kind, nth, turns }) => (
-            <div className="tn-turns-act" key={`${kind}${nth}`} style={{ "--turns": turns.length } as CSSProperties}>
+          {acts.map(({ kind, nth, turns }, index) => (
+            <div
+              className="tn-turns-act"
+              key={`${kind}${nth}`}
+              style={{ "--turns": turns.length, ...rowReach(index) } as CSSProperties}
+            >
               <h3>{actName(kind, nth)}</h3>
               <ol>
                 {turns.map(({ turn }) => {

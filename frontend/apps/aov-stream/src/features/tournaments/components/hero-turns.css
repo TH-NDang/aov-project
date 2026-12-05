@@ -40,12 +40,12 @@
 .tn-turns-acts {
   --scale: 92px;
   --number: 20px;
-  --line: calc(var(--number) + var(--up) * var(--scale));
   display: flex;
   min-width: 0;
   gap: 16px;
 }
 .tn-turns-act {
+  --line: calc(var(--number) + var(--up) * var(--scale));
   min-width: 0;
   flex: var(--turns) 1 0;
 }
@@ -129,8 +129,14 @@
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     gap: 14px 0;
   }
+  /* Every row of two acts keeps only the room its own bars need, on the same scale as the others. */
   .tn-turns-act {
+    --up: var(--row-up);
+    --down: var(--row-down);
     grid-column: span var(--turns);
+  }
+  .tn-turns-act:nth-child(odd) {
+    grid-column: 1 / span var(--turns);
   }
 }
 @media (forced-colors: active) {
