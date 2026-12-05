@@ -1,0 +1,108 @@
+/*
+ * A team's logo on a plate of its own colour (ADR-050). The size comes from --aov-plate-size (the height); the tip and
+ * the slanted back scale with it. The ground is the team's colour lit from the top, with a hairline edge mixed toward
+ * the text colour so a pale plate on a light page and a dark plate on a dark page both keep their outline.
+ */
+.aov-plate {
+  --aov-plate-h: var(--aov-plate-size, 36px);
+  --aov-plate-tip: calc(var(--aov-plate-h) * 0.3);
+  --aov-plate-back: calc(var(--aov-plate-h) * 0.2);
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  box-sizing: border-box;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: calc(var(--aov-plate-h) * var(--aov-plate-ratio, 1.75));
+  height: var(--aov-plate-h);
+  padding-inline: calc(var(--aov-plate-back) + var(--aov-plate-h) * 0.06) calc(var(--aov-plate-tip) * 0.8);
+  background: color-mix(in oklab, var(--aov-plate) 58%, var(--aov-text));
+  clip-path: polygon(
+    var(--aov-plate-back) 0,
+    calc(100% - var(--aov-plate-tip)) 0,
+    100% 50%,
+    calc(100% - var(--aov-plate-tip)) 100%,
+    0 100%
+  );
+}
+.aov-plate[data-point="start"] {
+  padding-inline: calc(var(--aov-plate-tip) * 0.8) calc(var(--aov-plate-back) + var(--aov-plate-h) * 0.06);
+  clip-path: polygon(
+    var(--aov-plate-tip) 0,
+    calc(100% - var(--aov-plate-back)) 0,
+    100% 100%,
+    var(--aov-plate-tip) 100%,
+    0 50%
+  );
+}
+/* On its own a plate is a tile with two cut corners. */
+.aov-plate[data-point="none"] {
+  --aov-plate-cut: calc(var(--aov-plate-h) * 0.22);
+  width: calc(var(--aov-plate-h) * var(--aov-plate-ratio, 1.25));
+  padding-inline: calc(var(--aov-plate-h) * 0.14);
+  clip-path: polygon(
+    var(--aov-plate-cut) 0,
+    100% 0,
+    100% calc(100% - var(--aov-plate-cut)),
+    calc(100% - var(--aov-plate-cut)) 100%,
+    0 100%,
+    0 var(--aov-plate-cut)
+  );
+}
+.aov-plate-ground {
+  position: absolute;
+  inset: 1px;
+  background:
+    linear-gradient(
+      104deg,
+      transparent 0 56%,
+      rgb(255 255 255 / 0.13) 56% 61%,
+      transparent 61% 64%,
+      rgb(255 255 255 / 0.07) 64% 66%,
+      transparent 66%
+    ),
+    linear-gradient(
+      172deg,
+      color-mix(in oklab, var(--aov-plate) 78%, white) 0%,
+      var(--aov-plate) 46%,
+      color-mix(in oklab, var(--aov-plate) 74%, black) 100%
+    );
+  clip-path: inherit;
+}
+.aov-plate-logo,
+.aov-plate-initials {
+  position: relative;
+  min-width: 0;
+}
+.aov-plate-logo {
+  display: block;
+  width: 100%;
+  height: 72%;
+  object-fit: contain;
+}
+.aov-plate-logo[data-logo="SOLID"] {
+  filter: brightness(0) invert(1) drop-shadow(0 1px 1px rgb(0 0 0 / 0.28));
+}
+.aov-plate[data-ink="black"] > .aov-plate-logo[data-logo="SOLID"] {
+  filter: brightness(0);
+  opacity: 0.88;
+}
+.aov-plate-logo[data-logo="ORIGINAL"] {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.22));
+}
+.aov-plate-initials {
+  color: white;
+  font-size: calc(var(--aov-plate-h) * 0.36);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.aov-plate[data-ink="black"] > .aov-plate-initials {
+  color: rgb(0 0 0 / 0.86);
+}
+.aov-plate-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
