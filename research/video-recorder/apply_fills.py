@@ -4,6 +4,8 @@ Runs on the VPS next to /root/backfill-links/run_on_vps.py, wrapped by importer_
   check [tournament text]   read-only: what each game would get, and what it already has
   apply [tournament text]   writes; resumable through ledger.jsonl; stops at the first refusal
 A field the game already has (a build, fights, draft turns, a start, a player) is never changed. Nothing is published.
+A later round writes to its own ledger (FILLS_LEDGER) and names the earlier ones (FILLS_EARLIER): it fills only the
+parts an earlier round did not fill, in the games it wrote as well as in new ones.
 """
 import copy
 import json
@@ -13,7 +15,12 @@ import sys
 sys.path.insert(0, os.environ.get("BACKFILL_DIR", "/root/backfill-links"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LEDGER = os.path.join(HERE, "ledger.jsonl")
+LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
+# Ledgers of earlier rounds, separated by os.pathsep: a part that an earlier round filled in a game is not filled
+# again, so a part the owner cleared since stays clear.
+EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep) if path]
+PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "player": "players",
+                  "build": "builds"}
 # GameRules of community-service.
 MAX_BUILD_STEPS = 24
 INVENTORY_SLOTS = 6
@@ -147,6 +154,17 @@ def rows(only):
                 yield row
 
 
+def filled_before() -> dict[str, set[str]]:
+    """The parts of the fills that the earlier rounds wrote, by game."""
+    parts = {}
+    for path in EARLIER:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                row = json.loads(line)
+                parts.setdefault(row["id"], set()).update(PART_OF_FILLED[d] for d in row["filled"])
+    return parts
+
+
 def main(write, only):
     import run_on_vps
     api = run_on_vps.RenewingApi(run_on_vps.ORIGIN + "/api/community/v1")
@@ -154,18 +172,23 @@ def main(write, only):
     if os.path.exists(LEDGER):
         with open(LEDGER, encoding="utf-8") as handle:
             written = {json.loads(line)["id"] for line in handle}
+    before = filled_before()
     count = {"games": 0, "nothing": 0, "written": 0, "skippedDone": 0}
     filled = {}
     for row in rows(only):
         if row["id"] in written:
             count["skippedDone"] += 1
             continue
+        fills = {part: value for part, value in row["fills"].items() if part not in before.get(row["id"], ())}
+        if not fills:
+            count["nothing"] += 1
+            continue
         status, now = api.call("GET", "/admin/games/" + row["id"])
         if status != 200:
             print("GET", row["id"], status)
             continue
         count["games"] += 1
-        content, done = merged(now["content"], row["fills"])
+        content, done = merged(now["content"], fills)
         if not done:
             count["nothing"] += 1
             continue
