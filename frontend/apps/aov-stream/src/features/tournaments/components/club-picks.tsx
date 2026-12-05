@@ -1,11 +1,11 @@
-import type { CSSProperties } from "react"
+import { useRef, type CSSProperties } from "react"
 import { Link } from "react-router"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { lanePicks, type LaneHero, type LanePicks } from "../../../lib/club-model"
 import { ofMatches, recordText, score } from "../../../lib/feed-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamMatches, type TeamRecord } from "../../../lib/team-draft-model"
+import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { LaneHeading } from "./column-heading"
 import { cellUnit, GameCells } from "./game-marks"
 import { HeroPortrait } from "./hero-portrait"
@@ -13,8 +13,8 @@ import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./club-picks.css"
 
-/** Heroes of a lane, where the lanes stand side by side and where they stand one under another. */
-const SHOWN = { wide: 5, compact: 3 }
+/** Heroes of a lane. */
+const SHOWN = 5
 /** The width the cells of the longest line have. */
 const TRACK = 92
 
@@ -69,21 +69,23 @@ function Pick({
 
 /**
  * What a team picks for each lane, counted in matches since it takes a hero once in a match, with the games won and lost
- * as cells. A line leads to its games.
+ * as cells. A line leads to its games. On a phone the lanes slide sideways, and back from a line the row stands where
+ * it was left.
  */
 export function ClubPicks({ data, record }: { data: StatsData; record: TeamRecord }) {
   const { text } = useStreamLocale()
-  const shown = SHOWN[usePageLayout()]
-  const lanes = lanePicks(record).map(({ lane, heroes }) => ({ lane, heroes: heroes.slice(0, shown) }))
+  const row = useRef<HTMLDivElement>(null)
+  const lanes = lanePicks(record).map(({ lane, heroes }) => ({ lane, heroes: heroes.slice(0, SHOWN) }))
+  useSidewaysPlace(row, `club picks:${record.teamId}`, () => null, lanes.length)
   if (!lanes.length) return null
   const matches = teamMatches(record)
   const longest = Math.max(...lanes.flatMap(({ heroes }) => heroes.map(({ games }) => games.length)))
   return (
     <Section
       title={text("Hay chọn", "Usual picks")}
-      note={text("số trận có chọn, ván thắng–thua", "matches picked in, games won–lost")}
+      note={text("thắng–thua tính theo ván", "won–lost counted in games")}
     >
-      <div className="tn-club-picks" style={{ "--lanes": lanes.length } as CSSProperties}>
+      <div className="tn-club-picks" style={{ "--lanes": lanes.length } as CSSProperties} ref={row}>
         {lanes.map(({ lane, heroes }) => (
           <section key={lane ?? "unknown"}>
             <LaneHeading lane={lane} />

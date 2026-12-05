@@ -47,6 +47,7 @@ function Ban({
   return (
     <Link
       className="tn-club-ban"
+      data-whose={whose}
       data-counts={!shares || undefined}
       to={statsHref(data.view.id, {
         question: { team: record.teamId, [whose === "own" ? "banA" : "banB"]: [hero] },
@@ -85,11 +86,11 @@ function Bans({
   const shown = shownGames(record)
   const all = record.games.length
   const notes = [
-    shown < all && text(`${shown} trong ${all} ván có ghi lượt cấm`, `${shown} of ${all} games record their bans`),
+    shown < all && text(`có ghi lượt cấm ở ${shown}/${all} ván`, `${shown} of ${all} games record their bans`),
     bans.length > 0 &&
       (own
-        ? text("vạch đứng là mức của các đội khác", "the upright line is what the others ban")
-        : text("vạch đứng là mức khi gặp đội khác", "the upright line is what the others meet")),
+        ? text("vạch dọc là tỷ lệ của các đội khác", "the tick is the share of the other teams")
+        : text("vạch dọc là tỷ lệ khi gặp đội khác", "the tick is the share against other teams")),
   ]
   return (
     <Section

@@ -61,9 +61,19 @@
    * side that won in full, its name bold and its score green; the side that lost stepped back, grey, its logo faded.
    */
   --result-won: var(--aov-success);
-  --result-won-soft: color-mix(in srgb, var(--aov-success) 12%, transparent);
+  --result-won-soft: color-mix(in srgb, var(--aov-success) 8%, transparent);
   --result-lost: var(--aov-muted);
   --result-lost-logo: 0.42;
+  /*
+   * What became of a hero in the statistics. A pick wears the accent, solid where it won and paler where it lost; a ban
+   * has a colour of its own, the bronze of the ban line in a match card, so it never reads as an empty place. A ban
+   * others make against a team is a softer bronze: their doing, not the team's.
+   */
+  --draft-ban: light-dark(
+    color-mix(in oklab, var(--aov-medal-bronze) 82%, var(--aov-stream-ink)),
+    color-mix(in oklab, var(--aov-medal-bronze) 84%, var(--aov-stream-night))
+  );
+  --draft-ban-soft: color-mix(in oklab, var(--draft-ban) 55%, var(--aov-bg));
   --hub-shadow-lg: var(--aov-shadow-lg);
   /* The top bar and the footer: white over the light page, a step darker than the page in the dark theme. */
   --hub-bar: light-dark(#fff, var(--aov-stream-night));

@@ -424,6 +424,45 @@ function partCounts(builds: HeroBuild[], list: BuildPart[], held: (build: HeroBu
   return { of: showing.length, parts }
 }
 
+/** Builds a usual build is read from at the fewest, and the parts of one at the fewest and the most. */
+const USUAL_BUILDS = 3
+const USUAL_PARTS = { fewest: 3, most: 6 }
+
+/**
+ * The items a hero is usually built with, in the order they are usually bought: the finished items seen in a quarter of
+ * its builds or more, the most often seen first, leaving out any rarely built together with one already taken (such
+ * as a second pair of boots, a choice against the first), then put in the order of where they stand in the builds.
+ * None where too few builds, or too few such items, make a build worth telling.
+ */
+export function usualBuild({ builds, items }: Pick<HeroBuilds, "builds" | "items">, games: Iterable<string>) {
+  const counted = new Set(games)
+  const held = builds
+    .filter((build) => counted.has(build.gameId))
+    .map((build) => [...new Set(build.items)].filter((place) => items[place] && isFinished(items[place])))
+    .filter((places) => places.length > 0)
+  if (held.length < USUAL_BUILDS) return []
+  const seen = new Map<number, number>()
+  const where = new Map<number, number>()
+  for (const places of held)
+    places.forEach((place, index) => {
+      seen.set(place, (seen.get(place) ?? 0) + 1)
+      where.set(place, (where.get(place) ?? 0) + (index + 0.5) / places.length)
+    })
+  const together = (a: number, b: number) => held.filter((places) => places.includes(a) && places.includes(b)).length
+  const taken: number[] = []
+  const often = [...seen]
+    .filter(([, times]) => times >= Math.max(2, held.length / 4))
+    .sort((x, y) => y[1] - x[1] || items[x[0]]!.name.localeCompare(items[y[0]]!.name))
+  for (const [place, times] of often) {
+    if (taken.length === USUAL_PARTS.most) break
+    if (taken.some((other) => together(place, other) < Math.min(times, seen.get(other)!) / 4)) continue
+    taken.push(place)
+  }
+  if (taken.length < USUAL_PARTS.fewest) return []
+  const order = (place: number) => where.get(place)! / seen.get(place)!
+  return taken.sort((a, b) => order(a) - order(b)).map((place) => items[place]!)
+}
+
 /** What a hero was played with in some of its games. */
 export function buildCounts({ builds, items, spells, enchantments }: HeroBuilds, games: Iterable<string>): BuildCounts {
   const counted = new Set(games)

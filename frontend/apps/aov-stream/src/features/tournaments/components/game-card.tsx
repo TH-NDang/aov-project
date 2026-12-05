@@ -31,13 +31,14 @@ function PickStrip({ game, side, slot }: { game: PublishedGame; side: GameSide; 
 
 /**
  * One game of a match on a line: its number and length, both teams with the winner marked, and the five picks of
- * each. Teams keep the order of the series. The whole line opens the game.
+ * each. Teams keep the order of the series. The whole line opens the game. A `bare` line leaves the picks to a board
+ * of the series that shows them.
  */
-export function GameRow({ game }: { game: PublishedGame }) {
+export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: boolean }) {
   const { text } = useStreamLocale()
   const { number, durationSeconds, winner } = game.content
   return (
-    <Link className="tn-game" to={`/games/${game.id}`}>
+    <Link className="tn-game" data-bare={bare || undefined} to={`/games/${game.id}`}>
       <span className="tn-game-title">
         <b>{text(`Ván ${number}`, `Game ${number}`)}</b>
         <span>
@@ -67,7 +68,7 @@ export function GameRow({ game }: { game: PublishedGame }) {
                 </span>
               )}
             </span>
-            <PickStrip game={game} side={side} slot={slot} />
+            {!bare && <PickStrip game={game} side={side} slot={slot} />}
           </Fragment>
         )
       })}

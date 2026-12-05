@@ -164,4 +164,24 @@
   .tn-game > svg {
     display: none;
   }
+  /* Without its picks a game is one short line: its number and length, then each team, the loser dimmed. */
+  .tn-game[data-bare] {
+    --stream-image-size: 26px;
+    min-height: 54px;
+    grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "title a b";
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .tn-game[data-bare] > .tn-game-title {
+    display: grid;
+  }
+  .tn-game[data-bare] > .tn-game-team {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .tn-game[data-bare] > .tn-game-team[data-slot="a"] {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
 }

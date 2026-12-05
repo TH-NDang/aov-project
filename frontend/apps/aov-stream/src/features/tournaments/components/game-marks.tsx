@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react"
+import { useStreamLocale } from "../../../components/stream-locale"
 import "./game-marks.css"
 
 /** One game of a row of marks; `gap` starts another match. */
@@ -84,6 +85,23 @@ export function GameCells({
       {Array.from({ length: games }, (_, index) => (
         <i key={index} data-won={index < wins || undefined} />
       ))}
+    </span>
+  )
+}
+
+/** The words for the marks, once a list: a tall mark beside "won", a short one beside "lost". The marks say no more. */
+export function GameMarksLegend() {
+  const { text } = useStreamLocale()
+  return (
+    <span className="tn-marks-legend" aria-hidden="true">
+      <span>
+        <i data-won="" />
+        {text("thắng", "won")}
+      </span>
+      <span>
+        <i />
+        {text("thua", "lost")}
+      </span>
     </span>
   )
 }

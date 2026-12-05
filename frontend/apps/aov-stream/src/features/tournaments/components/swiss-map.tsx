@@ -1,244 +1,22 @@
-import { useRef, useState, type MouseEvent } from "react"
-import { Link } from "react-router"
+import { useEffect, useEffectEvent, useMemo, useRef } from "react"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { drawOfRound } from "@aov/community-contracts/draw-links"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useSwissTies } from "@aov/ui/hooks/use-swiss-ties"
-import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
-import { Abbr, BestOf } from "../../../components/abbr"
-import { StreamImage } from "../../../components/stream-image"
+import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { matchUnderway, matchWinner } from "../../../lib/competition-model"
-import { competitionMatchHref, planZone, type CompetitionMatch } from "../../../lib/match-model"
-import { matchSides, type MatchSide } from "../../../lib/match-schedule"
-import { dayMonth, matchClock } from "../../../lib/match-time"
-import type { SwissExit, SwissGroup, SwissMap as Map } from "../../../lib/swiss-map"
+import { matchWinner } from "../../../lib/competition-model"
+import { planZone, type CompetitionMatch } from "../../../lib/match-model"
+import { swissPlace, type SwissMap as Map } from "../../../lib/swiss-map"
+import { useGlanceSheet } from "../../../lib/use-glance-sheet"
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
-import { DayWhen } from "./day-when"
 import { DrawMark } from "./draw-player"
 import { MatchPeek } from "./match-peek"
-import { TeamTag } from "./team-tag"
+import { stageAnchor } from "./standings-anchors"
+import { SwissExitFrame, SwissGroupFrame, swissRecord as record } from "./swiss-frames"
 import "./swiss-map.css"
-
-const record = (won: number, lost: number) => `${won}-${lost}`
-
-type Peek = (entry: CompetitionMatch) => void
-
-/** A side of a match line: the team's logo and short name, or a blank while it is still to be drawn. */
-function Side({ side }: { side: MatchSide }) {
-  return (
-    <span
-      className="tn-swiss-side"
-      data-side={side.side}
-      data-won={side.won || undefined}
-      data-lost={side.lost || undefined}
-    >
-      {side.teamId ? (
-        <>
-          <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
-          <b title={side.fullName}>{side.name}</b>
-        </>
-      ) : (
-        <i className="tn-swiss-blank" aria-hidden="true" />
-      )}
-    </span>
-  )
-}
-
-/**
- * A match of a group as a line of the sheet: its two teams, or a blank for each side still to be drawn, and between them
- * the score once there is one, LIVE while it is on, else its hour where it has one. The whole line leads to the match;
- * pointing at it shows the match at a glance beside it, and on a phone a tap opens that in a sheet (`onPeek`).
- */
-function Row({ entry, now, onPeek }: { entry: CompetitionMatch; now: number; onPeek?: Peek }) {
-  const { text, languageTag } = useStreamLocale()
-  const timeZone = useUserTimeZone()
-  const won = matchWinner(entry)
-  const live = !won && matchUnderway(entry, now)
-  const start = Date.parse(entry.match.scheduledAt ?? "")
-  const scored = entry.result?.scoreA != null && entry.result.scoreB != null
-  const state = scored ? "score" : live ? "live" : Number.isNaN(start) ? "open" : "time"
-  const [a, b] = matchSides(entry, languageTag)
-  // Each side's score on its own, so the one that won can show it.
-  const middle = scored ? (
-    <>
-      <b data-won={a.won || undefined}>{entry.result!.scoreA}</b>–
-      <b data-won={b.won || undefined}>{entry.result!.scoreB}</b>
-    </>
-  ) : live ? (
-    "LIVE"
-  ) : Number.isNaN(start) ? (
-    "vs"
-  ) : (
-    matchClock(start, timeZone, languageTag)
-  )
-  const drawn = !!(a.teamId || b.teamId)
-  const peek = (event: MouseEvent) => {
-    if (!onPeek || event.metaKey || event.ctrlKey || event.shiftKey) return
-    event.preventDefault()
-    onPeek(entry)
-  }
-  const line = (
-    <Link
-      to={competitionMatchHref(entry.competition.id, entry.match.key)}
-      onClick={peek}
-      className="tn-swiss-match"
-      data-live={live || undefined}
-      data-open={!drawn || undefined}
-      aria-label={drawn ? undefined : text("Trận chưa bốc cặp", "Match not drawn yet")}
-    >
-      <Side side={a} />
-      <span className="tn-swiss-score" data-state={state}>
-        {middle}
-      </span>
-      <Side side={b} />
-    </Link>
-  )
-  if (onPeek) return <li>{line}</li>
-  return (
-    <li>
-      <HoverCard openDelay={280} closeDelay={120}>
-        <HoverCardTrigger asChild>{line}</HoverCardTrigger>
-        <HoverCardContent side="right" align="start" sideOffset={14} collisionPadding={12} className="tn-peek-card">
-          <MatchPeek entry={entry} />
-        </HoverCardContent>
-      </HoverCard>
-    </li>
-  )
-}
-
-/**
- * A group of a round in a frame of its own. The group's tag heads it once, with its record and best-of; under it every day
- * it plays has a quieter line of its own, the weekday and date, before a line for each of that day's matches, drawn or
- * not. The teams that wait to be drawn close it. The lines of the sheet meet the frame level with its tag.
- */
-function Group({
-  view,
-  group,
-  now,
-  today,
-  onPeek,
-}: {
-  view: CompetitionView
-  group: SwissGroup
-  now: number
-  today: string
-  onPeek?: Peek
-}) {
-  const { text, languageTag } = useStreamLocale()
-  const timeZone = useUserTimeZone()
-  const lean = group.won > group.lost ? "up" : group.won < group.lost ? "down" : "even"
-  const teams = view.content.teams
-  const sittings = group.sittings.length ? group.sittings : [{ day: null, bestOf: group.bestOf, matches: [] }]
-  const mixed = group.bestOf.length > 1
-  // How many matches a day holds and the hours they start, in the reader's zone, for the tip of its date.
-  const hoursOf = (matches: CompetitionMatch[]) => {
-    if (!matches.length) return undefined
-    const starts = matches
-      .map(({ match }) => Date.parse(match.scheduledAt ?? ""))
-      .filter((at) => !Number.isNaN(at))
-      .sort((a, b) => a - b)
-    const count = text(`${matches.length} trận`, `${matches.length} ${matches.length === 1 ? "match" : "matches"}`)
-    if (!starts.length) return text(`${count}, chưa có giờ`, `${count}, hours to come`)
-    const [first, last] = [starts[0], starts.at(-1)!].map((at) => matchClock(at, timeZone, languageTag))
-    const hours = first === last ? first : `${first}–${last}`
-    return text(`${count}, ${hours} theo giờ của bạn`, `${count}, ${hours} your time`)
-  }
-  return (
-    <div className="tn-swiss-record" data-lean={lean} data-record={record(group.won, group.lost)}>
-      <header className="tn-swiss-tag">
-        <strong>
-          <small>{text("Nhóm", "Group")}</small>
-          <Abbr
-            short={`${group.won}–${group.lost}`}
-            long={text(`Nhóm ${group.won} thắng, ${group.lost} thua`, `Group of ${group.won} won, ${group.lost} lost`)}
-          />
-        </strong>
-        {!mixed && group.bestOf[0] != null && (
-          <span>
-            <BestOf games={group.bestOf[0]} />
-          </span>
-        )}
-      </header>
-      {sittings.map((sitting, index) => (
-        <section key={sitting.day ?? "open"} className="tn-swiss-sitting" data-sitting="">
-          {(sitting.day || mixed) && (
-            <h4 className="tn-swiss-day" data-today={sitting.day === today || undefined}>
-              {sitting.day && (
-                <time dateTime={sitting.day}>
-                  <span>
-                    <DayWhen day={sitting.day} today={today} more={hoursOf(sitting.matches)} />
-                  </span>
-                  {dayMonth(sitting.day, languageTag)}
-                </time>
-              )}
-              {mixed &&
-                sitting.bestOf.map((games) => (
-                  <small key={games}>
-                    <BestOf games={games} />
-                  </small>
-                ))}
-            </h4>
-          )}
-          {sitting.matches.length > 0 && (
-            <ul>
-              {sitting.matches.map((entry) => (
-                <Row key={entry.match.key} entry={entry} now={now} onPeek={onPeek} />
-              ))}
-            </ul>
-          )}
-          {index === sittings.length - 1 && group.waiting.length > 0 && (
-            <p className="tn-swiss-waiting">
-              <span>{text("Chờ bốc cặp", "To be drawn")}</span>
-              {group.waiting.map((id) => {
-                const team = teams[id]
-                const name = team?.shortName || team?.name || id
-                return (
-                  <span key={id} title={team?.name ?? name}>
-                    <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-                    <span className="sr-only">{name}</span>
-                  </span>
-                )
-              })}
-            </p>
-          )}
-        </section>
-      ))}
-    </div>
-  )
-}
-
-/**
- * A record that ends a team's stage, as the sheet's "3-0 Qualified", in a frame of its own: a solid tag, then a line with
- * the teams that reached it and a slot for every place still open.
- */
-function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
-  const { text } = useStreamLocale()
-  const open = Math.max(0, exit.places - exit.teams.length)
-  return (
-    <section className="tn-swiss-exit" data-ends={exit.ends} data-record={record(exit.won, exit.lost)}>
-      <header>
-        <strong>{`${exit.won}–${exit.lost}`}</strong>
-        <span>{exit.ends === "ON" ? text("Đi tiếp", "Through") : text("Bị loại", "Out")}</span>
-      </header>
-      <ul>
-        {exit.teams.map((team) => (
-          <li key={team}>
-            <TeamTag view={view} id={team} small />
-          </li>
-        ))}
-        {Array.from({ length: open }, (_, index) => (
-          <li key={`open-${index}`} data-open="" title={text("Chờ đội", "To be decided")}>
-            <span className="sr-only">{text("Chờ đội", "To be decided")}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
 
 /** The draw of a round beside its name, when the organizer's draw of it is known. */
 function RoundDraw({ view, stage, round }: { view: CompetitionView; stage: CompetitionStage; round: number }) {
@@ -251,36 +29,86 @@ function RoundDraw({ view, stage, round }: { view: CompetitionView; stage: Compe
  * the teams that share a record spread down its height, each under its tag, a line for every day it plays and every match
  * with its hour or its score, the records that send teams on or out among them; between the columns the lines that lead
  * each round into the next. Pointing at a match shows it at a glance; on a phone a tap opens that in a sheet, and the
- * columns slide sideways. Back from a match the sheet stands where it was left.
+ * columns slide sideways. Back from a match the sheet stands where it was left. A team followed keeps its frames and
+ * matches lit while the rest steps back, the frame where it stands now marked and in sight.
  */
-export function SwissMap({ view, stage, map }: { view: CompetitionView; stage: CompetitionStage; map: Map }) {
+export function SwissMap({
+  view,
+  stage,
+  map,
+  followed = null,
+}: {
+  view: CompetitionView
+  stage: CompetitionStage
+  map: Map
+  followed?: string | null
+}) {
   const { text } = useStreamLocale()
   const now = useNow()
   const today = dayKeyInZone(now, planZone(view.content.plan))
   const compact = usePageLayout() === "compact"
-  const [peek, setPeek] = useState<CompetitionMatch | null>(null)
+  const glance = useGlanceSheet<CompetitionMatch>()
   const sheet = useRef<HTMLDivElement>(null)
   const ties = useSwissTies(sheet, map)
-  // A first visit opens at the round being played, the first with a match still to be won, when it is out of sight.
+  const place = useMemo(() => (followed ? swissPlace(map, followed) : null), [map, followed])
+  // The team the sheet last stood for; only a change of team moves the sheet, below.
+  const seen = useRef(followed)
+  // The round being played: the first with a match still to be won.
   const current = map.columns.findIndex((column) =>
     column.groups.some((group) =>
       group.sittings.some((sitting) => sitting.matches.some((entry) => !matchWinner(entry))),
     ),
   )
+  // A first visit opens where the team followed stands now, such as from a shared link, or else at the round being
+  // played, when that round is out of sight. A team picked anew glides there from where the sheet stands, below.
   useSidewaysPlace(
     sheet,
     `swiss place:${view.id}`,
     (box) => {
-      const column = box.querySelectorAll<HTMLElement>("[data-column]")[current]
-      if (!column || current < 1 || column.offsetLeft + column.offsetWidth <= box.clientWidth) return null
+      if (seen.current !== followed) return null
+      const at = place ? place.column : current
+      const column = box.querySelectorAll<HTMLElement>("[data-column]")[at]
+      if (!column || at < 1 || column.offsetLeft + column.offsetWidth <= box.clientWidth) return null
       return column.offsetLeft - parseFloat(getComputedStyle(box).paddingLeft || "0")
     },
     map,
   )
-  const onPeek = compact ? setPeek : undefined
+  // A team the sheet does not hold leaves it as it is.
+  const lit = place ? followed : null
+  const here = (column: number, won: number, lost: number) =>
+    place?.column === column && place.record === record(won, lost)
+  // A team followed anew brings the round where it stands into sight, where the sheet has slid away from it.
+  const bring = useEffectEvent(() => {
+    const box = sheet.current
+    const column = place && box?.querySelectorAll<HTMLElement>("[data-column]")[place.column]
+    if (!box || !column) return
+    const left = column.offsetLeft
+    if (left >= box.scrollLeft && left + column.offsetWidth <= box.scrollLeft + box.clientWidth) return
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    box.scrollTo({
+      left: left - parseFloat(getComputedStyle(box).paddingLeft || "0"),
+      behavior: calm ? "instant" : "smooth",
+    })
+  })
+  // Only a change of team moves the sheet: on the way back from a match it stands where it was left.
+  useEffect(() => {
+    if (seen.current === followed) return
+    seen.current = followed
+    if (followed) bring()
+  }, [followed])
+  const onPeek = compact ? glance.show : undefined
   return (
     <>
-      <div ref={sheet} className="tn-swiss" role="list" aria-label={text("Sơ đồ vòng Swiss", "Swiss stage map")}>
+      {/* Named by its stage, as a bracket is, so the head's stage and the ways of the tables can open it. */}
+      <div
+        ref={sheet}
+        id={stageAnchor(stage.code)}
+        tabIndex={-1}
+        className="tn-swiss"
+        role="list"
+        aria-label={text("Sơ đồ vòng Swiss", "Swiss stage map")}
+        data-follow={place ? "" : undefined}
+      >
         <svg className="tn-swiss-ties" width={ties.size[0]} height={ties.size[1]} aria-hidden="true">
           {ties.paths.map(({ ends, path }) => (
             <path key={path} d={path} data-ends={ends} />
@@ -296,29 +124,43 @@ export function SwissMap({ view, stage, map }: { view: CompetitionView; stage: C
             </h3>
             <div className="tn-swiss-body">
               {column.on.map((exit) => (
-                <Exit key={record(exit.won, exit.lost)} view={view} exit={exit} />
+                <SwissExitFrame
+                  key={record(exit.won, exit.lost)}
+                  view={view}
+                  exit={exit}
+                  followed={lit}
+                  here={here(index, exit.won, exit.lost)}
+                />
               ))}
               {column.groups.map((group) => (
-                <Group
+                <SwissGroupFrame
                   key={record(group.won, group.lost)}
                   view={view}
                   group={group}
                   now={now}
                   today={today}
                   onPeek={onPeek}
+                  followed={lit}
+                  here={here(index, group.won, group.lost)}
                 />
               ))}
               {column.out.map((exit) => (
-                <Exit key={record(exit.won, exit.lost)} view={view} exit={exit} />
+                <SwissExitFrame
+                  key={record(exit.won, exit.lost)}
+                  view={view}
+                  exit={exit}
+                  followed={lit}
+                  here={here(index, exit.won, exit.lost)}
+                />
               ))}
             </div>
           </div>
         ))}
       </div>
       {compact && (
-        <PublicDrawer open={peek != null} onOpenChange={(open) => !open && setPeek(null)}>
-          <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")}>
-            {peek && <MatchPeek entry={peek} />}
+        <PublicDrawer {...glance.root}>
+          <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")} {...glance.content}>
+            {glance.shown && <MatchPeek entry={glance.shown} />}
           </PublicDrawerContent>
         </PublicDrawer>
       )}

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { LeaderKind } from "../src/lib/facts-model.ts"
 import { tally, type HeroLine } from "../src/lib/hero-model.ts"
-import { leaderFact, leaderTitle, stressed } from "../src/lib/leader-words.ts"
+import { leaderBrief, leaderFact, leaderTitle, stressed } from "../src/lib/leader-words.ts"
 
 const vi = (text: string) => text
 const en = (_: string, text: string) => text
@@ -169,4 +169,23 @@ test("the bans of a hero and its picks are each told with the games they are out
     "banned in *16* of 20 games that record bans, picked in *4* of all 23",
   )
   assert.equal(partly({ bans: 20 }), "bị cấm ở cả *20* ván có ghi lượt cấm")
+})
+
+const brief = (kind: LeaderKind, own: Counts, games = 327, text = vi, shown = games) =>
+  leaderBrief({ kind, line: line(own) }, { games, shown }, text, "vi-VN")
+
+test("a leader in a narrow column is told by one figure of what it leads by", () => {
+  assert.equal(brief("PRESENT", { picks: 52, bans: 272, seen: 324 }), "*324*/327 ván")
+  assert.equal(brief("PICKED", { picks: 651, wins: 326 }), "*651* ván")
+  assert.equal(brief("BANNED", { picks: 4, bans: 533 }, 600, en), "*533* games")
+  assert.equal(brief("BANNED", { bans: 1 }, 10, en), "*1* game")
+})
+
+test("the hero seen most is counted in the games that show their bans", () => {
+  assert.equal(brief("PRESENT", { picks: 47, bans: 258, seen: 298 }, 327, en, 303), "*298*/303 games")
+})
+
+test("a win rate is a share from ten games on and a record below", () => {
+  assert.equal(brief("WINNING", { picks: 45, wins: 34 }), "*76%*")
+  assert.equal(brief("WINNING", { picks: 6, wins: 5 }, 40), "*5–1*")
 })

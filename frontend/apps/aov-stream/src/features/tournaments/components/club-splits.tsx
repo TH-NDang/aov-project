@@ -78,16 +78,20 @@ export function ClubSplits({ data, record }: { data: StatsData; record: TeamReco
     asked: { min, max },
   }))
   const [won, lost] = [averageLength(record, true), averageLength(record, false)]
+  // "On average" is said once, with the first length told.
   const average = [
-    won && text(`ván thắng trung bình ${clock(won)}`, `games won last ${clock(won)} on average`),
-    lost && text(`ván thua trung bình ${clock(lost)}`, `games lost ${clock(lost)}`),
+    won && text(`thắng trung bình ${clock(won)}`, `games won last ${clock(won)} on average`),
+    lost &&
+      (won
+        ? text(`thua ${clock(lost)}`, `games lost ${clock(lost)}`)
+        : text(`thua trung bình ${clock(lost)}`, `games lost last ${clock(lost)} on average`)),
   ].filter(Boolean)
   return (
     <div className="tn-club-split-lists">
       <Section
         title={text("Bên xanh, bên đỏ", "Blue side, red side")}
         note={text(
-          `${blue.games} trong ${games.length} ván ở bên xanh`,
+          `${blue.games}/${games.length} ván ở bên xanh`,
           `${blue.games} of ${games.length} games on the blue side`,
         )}
       >

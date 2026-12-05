@@ -27,7 +27,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Ba hạng đầu của một bảng dùng `RankBadge` (`@aov/ui/components/rank-badge`) với `--aov-medal-gold`,
   `--aov-medal-silver`, `--aov-medal-bronze` và số `--aov-on-medal`, cùng màu kim loại ở cả hai giao diện. Dòng của ba hạng
   đầu nằm trên dải màu huy chương nhạt dần; đội đứng đầu có dòng cao, logo và tên lớn hơn. Hạng chung như "3–4" và bảng
-  chưa đấu trận nào không có huy chương. Trên Stream hạng dừng bước cũng không có; ở tab BXH & nhánh đấu các hàng cao
+  chưa đấu trận nào không có huy chương. Trên Stream hạng dừng bước cũng không có; ở tab Lịch thi đấu các hàng cao
   bằng nhau để đường của cuộc đua chạy vào giữa hàng, không có dải màu, huy chương chỉ có khi giai đoạn đã xong, và khi
   ấy đường của hạng nhất cũng màu `--aov-medal-gold`, dày 3px (pha với màu mực ở giao diện sáng).
 - Hạng giải dùng `TierEmblem` (`@aov/ui/components/tier-emblem`) ở Stream và Admin: mỗi hạng một hình dáng (S đội vương
@@ -38,9 +38,15 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   sáng nó là `--aov-game-gold` pha 65% với màu chữ, để đọc được 4.5:1 (tên vòng, đội thắng chung kết tổng, "Vô địch"
   của hành trình, bảng vàng của hệ thống giải). Theo một đội trên nhánh đấu: đường liền là thắng đi tiếp, đường đứt màu
   đỏ là rơi xuống nhánh thua, đường vàng là hành trình của nhà vô địch; các trận không có đội đó lùi lại bằng chữ mờ
-  (`--hub-muted`), chỉ logo và viền nhạt đi, nên chữ vẫn đọc được. Ở tab BXH & nhánh đấu, đội được theo còn
+  (`--hub-muted`), chỉ logo và viền nhạt đi, nên chữ vẫn đọc được. Ở tab Lịch thi đấu, đội được theo còn
   có đường màu nhấn 4px trong cuộc đua với mỗi trận một chấm (thắng đặc, thua rỗng), các đường khác mờ đi; hàng của đội
   trong bảng, hàng và cột của đội trong Đối đầu có nền nhấn nhạt.
+- Trong thống kê của giải trên Stream, lượt cấm có màu riêng `--draft-ban`: đồng của `--aov-medal-bronze`, pha với màu
+  mực ở giao diện sáng và màu đêm ở giao diện tối, tô đặc ở mọi thanh, cột, viền và chú thích, để không bị đọc thành chỗ
+  trống. Cấm mà đội khác dành cho một đội là `--draft-ban-soft`, đồng nhạt hơn; số đặt trên màu đồng dùng chữ tối
+  `--aov-stream-dusk` như trên phần thắng (đạt 4.5:1 ở cả hai giao diện). Lượt chọn giữ màu nhấn (thắng đặc, thua nhạt);
+  xanh và đỏ để dành cho bên của bản đồ. Mặt tướng bị cấm vẫn là hình xám có huy hiệu đỏ (`BAN_FACE`, xem
+  `RESPONSIVE.md`).
 - Bộ màu Wiki "Đêm dịu": nền than chì gần như trung tính (không ánh xanh), thẻ sáng hơn nền một bậc, dấu nhấn vàng
   champagne dịu, luôn tối; màu mạnh để dành cho ảnh tướng và icon. `wiki.css` gán: nền trang `--aov-bg`, thẻ `--aov-surface`, rê chuột và điều khiển `--aov-raised`, ô chìm
   `--aov-sunken`, đường kẻ `--aov-line` và `--aov-line-strong`, chữ `--aov-text`, `--aov-text-soft`, `--aov-muted`, nhấn

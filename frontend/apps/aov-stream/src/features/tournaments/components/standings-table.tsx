@@ -75,6 +75,7 @@ export function StandingsRows({
   entries,
   zones,
   final,
+  medals = true,
   reading,
   draws = hasDraws(rows),
   caption,
@@ -88,6 +89,8 @@ export function StandingsRows({
   zones: PlaceZones
   /** Whether the table can no longer change, so places are won and ways are taken. */
   final: boolean
+  /** Whether its first places wear medals once it is final; not where a later stage decides them. */
+  medals?: boolean
   /** On the standings tab; elsewhere the table is a card with a wash of the medals. */
   reading?: TableReading
   /** Whether matches of the stage were drawn, also when none was at the step shown. */
@@ -130,7 +133,7 @@ export function StandingsRows({
                   view={view}
                   row={row}
                   entries={entries}
-                  medal={final || !reading}
+                  medal={(final && medals) || !reading}
                   draws={draws}
                   out={isOut(zone, row, final)}
                   note={way ? wayWords(way, true, text, languageTag) : null}

@@ -11,3 +11,50 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/*
+ * A competition under way or over folds its month and draw into one line: when each stage plays, and the way to open
+ * them in place, which stays over them once they are open.
+ */
+.tn-sched-brief {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  grid-column: 1 / -1;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+/* The stages take the room the button leaves; where that is less than a short line, the button goes under them. */
+.tn-sched-when {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.tn-sched-fold {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--hub-border);
+  border-radius: 8px;
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tn-sched-fold:is(:hover, :focus-visible) {
+  border-color: var(--hub-border-strong);
+  background: var(--hub-hover);
+}
+@media (max-width: 899.98px) {
+  .tn-sched-brief {
+    padding: 10px 10px 10px 12px;
+  }
+}

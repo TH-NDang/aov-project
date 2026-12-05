@@ -80,35 +80,51 @@
     align-content: center;
   }
 }
-/* Compact: the leaders stand under each other, with the sentence beside the portrait again. */
+/*
+ * Compact: the three leaders stay side by side, each standing in a column of its own: the face, what it leads by and
+ * its name, then one figure over its bar, which meets the others on one line at the foot.
+ */
 @media (max-width: 899.98px) {
   .tn-leaders {
-    --stage-light-left: 20%;
-    --stage-light-right: 80%;
-    grid-auto-flow: row;
+    --stage-light-left: 16%;
+    --stage-light-right: 84%;
   }
   .tn-leader {
-    --portrait: 76px;
+    --portrait: 52px;
+    --portrait-radius: 10px;
+    --fate-height: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
-      "face name"
-      "face fact";
-    row-gap: 0;
-    column-gap: 14px;
-    padding: 14px;
-  }
-  .tn-leader + .tn-leader {
-    border-top: 1px solid rgb(255 255 255 / 12%);
-    border-left: 0;
+      "face"
+      "name"
+      "fact";
+    justify-items: center;
+    row-gap: 8px;
+    padding: 12px;
+    text-align: center;
   }
   .tn-leader-name {
-    align-content: end;
+    align-content: start;
+    gap: 2px;
+    text-wrap: balance;
+  }
+  /* Three lines, so a win rate keeps the number of games it holds from. */
+  .tn-leader-name > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: 12px;
+    line-height: 16px;
   }
   .tn-leader-name > strong {
-    font-size: 18px;
-    line-height: 24px;
+    font-size: 16px;
+    line-height: 22px;
+    overflow-wrap: anywhere;
   }
-  /* Each leader has a row of its own, where the bar stays under its sentence. */
   .tn-leader-fact {
-    align-content: start;
+    width: 100%;
+    gap: 6px;
   }
 }

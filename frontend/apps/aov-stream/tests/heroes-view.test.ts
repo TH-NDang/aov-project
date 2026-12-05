@@ -314,19 +314,20 @@ test("picks are told by how they ended, once one of them has a result", () => {
   assert.equal(picksWords(tally([true, null, false, true]), vi, "vi-VN"), "thắng 2, thua 1")
 })
 
-test("the only hero of a lane is told of as one", () => {
-  assert.equal(
-    laneNote(1, "SUPPORT", vi),
-    "1 tướng chơi hỗ trợ từ 5 ván hoặc 20% lượt chọn. Số liệu tính cả các đường khác.",
-  )
-  assert.match(laneNote(1, "SUPPORT", en), /^1 hero with 5 games or 20% of its picks as support\./)
-  assert.match(laneNote(15, "SUPPORT", en), /^15 heroes with 5 games or 20% of their picks as support\./)
+test("a lane's heroes are counted, the only one as one", () => {
+  assert.deepEqual(laneNote(1, "SUPPORT", vi), {
+    count: "1 tướng",
+    rule: "Tướng chơi hỗ trợ từ 5 ván hoặc 20% lượt chọn",
+    figures: "Số liệu tính mọi đường.",
+  })
+  assert.equal(laneNote(1, "SUPPORT", en).count, "1 hero")
+  assert.equal(laneNote(15, "SUPPORT", en).count, "15 heroes")
 })
 
-test("the note names its lane as a sentence does, keeping the capital of a name", () => {
-  assert.match(laneNote(20, "JUNGLE", vi), /^20 tướng chơi đi rừng /)
-  assert.match(laneNote(9, "TOP", vi), /^9 tướng chơi đường Caesar /)
-  assert.match(laneNote(9, "TOP", en), / picks in the Dark Slayer lane\./)
+test("the rule of a lane names it as a sentence does, keeping the capital of a name", () => {
+  assert.match(laneNote(20, "JUNGLE", vi).rule, / chơi đi rừng /)
+  assert.match(laneNote(9, "TOP", vi).rule, / chơi đường Caesar /)
+  assert.match(laneNote(9, "TOP", en).rule, / picks in the Dark Slayer lane$/)
 })
 
 test("a face is read out as everything its bar shows", () => {

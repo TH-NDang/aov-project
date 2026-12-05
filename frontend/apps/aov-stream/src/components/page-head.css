@@ -19,6 +19,10 @@
   --stage-radius: 0;
   height: clamp(150px, 20vw, 240px);
 }
+/* Without a picture of its own the cover is only a band of the logo's light, so it stays low. */
+.ph:not([data-cover]) > .ph-cover {
+  height: clamp(84px, 7vw, 104px);
+}
 .ph-cover-image {
   position: absolute;
   inset: 0;
@@ -206,6 +210,9 @@
   }
   .ph-cover {
     height: 150px;
+  }
+  .ph:not([data-cover]) > .ph-cover {
+    height: 76px;
   }
   .ph-identity {
     grid-template-columns: auto minmax(0, 1fr);

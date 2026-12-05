@@ -100,7 +100,7 @@ function StaffTable({ staff, hero }: { staff: StaffTurn[]; hero: FeedHero }) {
 
 /**
  * When in a draft a hero is taken, as a staff of its turns: those of the blue side stand above the line, those of the
- * red side below it, bans hollow. Every bar opens the games it counts.
+ * red side below it, bans in bronze. Every bar opens the games it counts.
  */
 export function HeroTurns({
   data,
@@ -120,9 +120,17 @@ export function HeroTurns({
   const taken = staff.filter((item) => item.games > 0)
   const stop = taken.find(({ turn }) => turn.turn === current) ?? taken[0]
   const most = Math.max(...taken.map((item) => item.games))
-  // Each side of the line is as tall as its own longest bar needs.
-  const reach = (side: Side) =>
-    Math.max(0, ...taken.filter(({ turn }) => turn.side === side).map((item) => item.games)) / most
+  // Each side of the line is as tall as its own longest bar needs, among the turns given or all of them.
+  const reach = (side: Side, within?: Set<number>) =>
+    Math.max(
+      0,
+      ...taken.filter(({ turn }) => turn.side === side && (!within || within.has(turn.turn))).map((item) => item.games),
+    ) / most
+  // On a phone two acts share a row, which is only as tall as the bars of those two need.
+  const rowReach = (index: number) => {
+    const turns = new Set([acts[index], acts[index ^ 1]].flatMap((act) => act?.turns.map(({ turn }) => turn) ?? []))
+    return { "--row-up": reach("BLUE", turns), "--row-down": reach("RED", turns) }
+  }
   const of = new Map(staff.map((item) => [item.turn.turn, item]))
   const actName = (kind: DraftKind, nth: number) =>
     acts.filter((act) => act.kind === kind).length > 1 ? `${text(...KINDS[kind])} ${nth}` : text(...KINDS[kind])
@@ -131,20 +139,24 @@ export function HeroTurns({
       `${SIDES[side][0]} ${kind === "BAN" ? "cấm" : "chọn"} ${hero.name}`,
       `${SIDES[side][1]} ${kind === "BAN" ? "bans" : "picks"} ${hero.name}`,
     )
-  // Two acts share a line on a phone.
+  // Two acts share a row on a phone.
   const columns = Math.max(...acts.map(({ turns }, index) => turns.length + (acts[index ^ 1]?.turns.length ?? 0)))
   const known = ordered.toLocaleString(languageTag)
   const all = games.length.toLocaleString(languageTag)
   return (
     <Section
       id="hero-turns"
-      title={text("Lúc nào trong lượt cấm chọn", "When in the draft")}
-      note={text(`${known} trong ${all} ván có ghi thứ tự`, `${known} of ${all} games record the order`)}
+      title={text("Thứ tự cấm chọn", "Draft order")}
+      note={
+        ordered < games.length
+          ? text(`có thứ tự ở ${known}/${all} ván`, `order known in ${known} of ${all} games`)
+          : undefined
+      }
     >
       <div className="tn-turns">
         <ul className="tn-turns-legend">
-          <li data-side="BLUE">{text("bên xanh, trên vạch", "blue side, above the line")}</li>
-          <li data-side="RED">{text("bên đỏ, dưới vạch", "red side, below the line")}</li>
+          <li data-side="BLUE">{text("bên xanh ở trên", "blue side above")}</li>
+          <li data-side="RED">{text("bên đỏ ở dưới", "red side below")}</li>
           <li data-kind="BAN">{text("cấm", "bans")}</li>
         </ul>
         <div
@@ -154,8 +166,12 @@ export function HeroTurns({
           style={{ "--up": reach("BLUE"), "--down": reach("RED"), "--columns": columns } as CSSProperties}
           onKeyDown={moveFocus}
         >
-          {acts.map(({ kind, nth, turns }) => (
-            <div className="tn-turns-act" key={`${kind}${nth}`} style={{ "--turns": turns.length } as CSSProperties}>
+          {acts.map(({ kind, nth, turns }, index) => (
+            <div
+              className="tn-turns-act"
+              key={`${kind}${nth}`}
+              style={{ "--turns": turns.length, ...rowReach(index) } as CSSProperties}
+            >
               <h3>{actName(kind, nth)}</h3>
               <ol>
                 {turns.map(({ turn }) => {

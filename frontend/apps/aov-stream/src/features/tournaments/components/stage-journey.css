@@ -40,6 +40,34 @@
   font-weight: 700;
   line-height: 22px;
 }
+/* The name opens the stage's table or bracket on the schedule. */
+.tn-stageway h3 > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 4px;
+  color: inherit;
+}
+.tn-stageway h3 > a > svg {
+  color: var(--hub-muted);
+  transition: transform 120ms;
+}
+.tn-stageway h3 > a:hover {
+  color: var(--hub-accent-strong);
+}
+.tn-stageway h3 > a:hover > svg {
+  color: currentColor;
+  transform: translateX(2px);
+}
+.tn-stageway h3 > a:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-stageway h3 > a > svg {
+    transition: none;
+  }
+}
 .tn-stageway header > span {
   color: var(--hub-muted);
   font-size: 13px;

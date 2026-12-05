@@ -13,10 +13,7 @@ import {
   seatWords,
   sidesWords,
   splitStacks,
-  topMvps,
-  winsOf,
 } from "../src/lib/highlights.ts"
-import { mvpRecords, type MvpRecord } from "../src/lib/team-draft-model.ts"
 import { feedOf, five, type TestGame } from "./fixtures/lineups.ts"
 
 const vi = (text: string) => text
@@ -94,28 +91,37 @@ test("what the seats leave open is said under a record", () => {
   assert.equal(seatWords({ players: [], unknown: 9 }, null, nameOf, vi), null)
 })
 
-const words = (blue: number, red: number, verdict: "EVEN" | "TEAMS" | "SIDE") =>
-  sidesWords({ blue, red, verdict }, vi, "vi-VN")
+const words = (blue: number, red: number, verdict: "EVEN" | "TEAMS" | "SIDE", text = vi) =>
+  sidesWords({ blue, red, verdict }, text, "vi-VN")
 
 test("sides no further apart than chance makes them are nearly level, or too little played", () => {
-  assert.equal(words(174, 153, "EVEN"), "Gần như ngang nhau: hơn kém 21 trong 327 ván.")
-  assert.equal(words(14, 9, "EVEN"), "Hơn kém 5 trong 23 ván, còn quá ít ván để nói hai bên khác nhau.")
-  assert.equal(words(15, 15, "EVEN"), "Hai bên thắng số ván bằng nhau.")
+  assert.deepEqual(words(174, 153, "EVEN"), {
+    verdict: "gần ngang nhau",
+    sentence: "Gần như ngang nhau: hơn kém 21 trong 327 ván.",
+  })
+  assert.deepEqual(words(14, 9, "EVEN"), {
+    verdict: "chưa đủ ván",
+    sentence: "Hơn kém 5 trong 23 ván, còn quá ít ván để nói hai bên khác nhau.",
+  })
+  assert.deepEqual(words(15, 15, "EVEN"), { verdict: "gần ngang nhau", sentence: "Hai bên thắng số ván bằng nhau." })
 })
 
 test("a side ahead is told with what the teams on it explain", () => {
-  assert.equal(
-    words(60, 40, "TEAMS"),
-    "Bên xanh thắng nhiều hơn 20 ván, nhưng các đội hay thắng cũng ngồi bên đó nhiều hơn.",
-  )
-  assert.equal(
-    words(74, 98, "SIDE"),
-    "Bên đỏ thắng nhiều hơn 24 trong 172 ván, kể cả khi đã tính đội nào ngồi bên nào.",
-  )
+  assert.deepEqual(words(60, 40, "TEAMS"), {
+    verdict: "do đội mạnh hơn",
+    sentence: "Bên xanh thắng nhiều hơn 20 ván, nhưng các đội hay thắng cũng ngồi bên đó nhiều hơn.",
+  })
+  assert.deepEqual(words(74, 98, "SIDE", en), {
+    verdict: "a real edge",
+    sentence: "The red side won 24 more of 172 games, even counting which teams sat where.",
+  })
 })
 
-test("nothing is said of the sides of a few games", () => {
-  assert.equal(words(3, 1, "EVEN"), null)
+test("the sides of a few games are too few to compare", () => {
+  assert.deepEqual(words(3, 1, "EVEN"), {
+    verdict: "chưa đủ ván",
+    sentence: "Cần từ 10 ván có kết quả để so hai bên.",
+  })
 })
 
 test("a chart writes every fifth minute, and every tenth where they would crowd", () => {
@@ -138,36 +144,6 @@ test("the shortest and the longest games stand apart once there are enough of bo
   )
   const few = lengthExtremes(lengths(6))
   assert.deepEqual([few.short.length, few.long.length], [6, 0])
-})
-
-const mvps = (...counts: number[]): MvpRecord[] =>
-  counts.map((count, at) => ({ playerId: `p${at}`, teamId: "x", games: Array(count).fill({}) as MvpRecord["games"] }))
-const top = (...counts: number[]) => {
-  const { rows, level } = topMvps(mvps(...counts))
-  return [rows.map(({ games }) => games.length), level]
-}
-
-test("the list of MVPs ends where the next player has fewer", () => {
-  assert.deepEqual(top(17, 17, 17, 16, 16, 14), [[17, 17, 17, 16, 16], 0])
-})
-
-test("a cut through level players is made above them while three remain", () => {
-  assert.deepEqual(top(6, 5, 3, 3, 2, 2, 2), [[6, 5, 3, 3], 0])
-})
-
-test("where most players are level the list says how many more there are", () => {
-  assert.deepEqual(top(3, 2, 2, 2, 2, 2, 2), [[3, 2, 2, 2, 2], 2])
-})
-
-test("one MVP is no record", () => {
-  assert.deepEqual(top(1, 1, 1), [[], 0])
-})
-
-test("the games a team won are counted with those that name their MVP", () => {
-  const { games } = feedOf([game("BLUE", { mvp: "ann" }), game("BLUE"), game("RED", { mvp: "bob" })])
-  assert.deepEqual(winsOf(games, "x"), { won: 2, named: 1 })
-  assert.deepEqual(winsOf(games, "y"), { won: 1, named: 1 })
-  assert.equal(mvpRecords({ games }).length, 2)
 })
 
 test("heroes picked once are told while that is rare", () => {

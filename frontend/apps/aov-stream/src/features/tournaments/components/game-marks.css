@@ -2,9 +2,12 @@
  * One mark for each game. Height and fill say what became of it, so the colour never has to: a win is tall and solid, a
  * loss short and pale, a game without a result hollow.
  */
-.tn-marks {
+.tn-marks,
+.tn-marks-legend {
   --mark-won: var(--hub-accent);
   --mark-lost: color-mix(in srgb, var(--hub-accent) 54%, var(--mark-ground, var(--hub-bg)));
+}
+.tn-marks {
   display: inline-flex;
   max-width: 100%;
   height: var(--mark-height);
@@ -63,9 +66,31 @@
     var(--mark-lost) calc(var(--share) * 100% + 1px)
   );
 }
+/* The words for the marks, each after a mark of its own, standing on the line of the words. */
+.tn-marks-legend {
+  display: inline-flex;
+  gap: 12px;
+  white-space: nowrap;
+}
+.tn-marks-legend > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.tn-marks-legend i {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--mark-lost);
+}
+.tn-marks-legend i[data-won] {
+  height: 12px;
+  background: var(--mark-won);
+}
 @media (forced-colors: active) {
   .tn-marks > i,
-  .tn-marks-bar {
+  .tn-marks-bar,
+  .tn-marks-legend i {
     forced-color-adjust: none;
   }
 }

@@ -1,14 +1,18 @@
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
-import { dayKeyInZone } from "@aov/ui/lib/time-zone"
+import { dayKeyInZone, isCalendarDate } from "@aov/ui/lib/time-zone"
 import { competitionStatus, playedOrder } from "./competition-model.ts"
+import { playDay } from "./match-days.ts"
 import { competitionMatches, matchState, planZone, type CompetitionMatch } from "./match-model.ts"
 
 export type StagePhase = {
   stage: CompetitionStage
-  /** The first and the last day of its matches as yyyy-mm-dd, on the calendar where the event is played. */
+  /**
+   * The first and the last day of its matches as yyyy-mm-dd, on the calendar where the event is played; a match whose
+   * hour is not known yet counts on the day its plan gives.
+   */
   startsOn: string | null
   endsOn: string | null
-  /** Whether some of its matches have no day yet, so `endsOn` is only the last day known so far. */
+  /** Whether some of its matches have neither an hour nor a day yet, so `endsOn` is only the last day known so far. */
   undated: boolean
   matches: number
   played: number
@@ -30,9 +34,8 @@ export function stagePhases(view: CompetitionView, now = Date.now()): StagePhase
     const own = entries.filter((entry) => entry.match.stageCode === stage.code)
     if (!own.length) return []
     const days = own
-      .flatMap((entry) => entry.match.scheduledAt || [])
-      .map((at) => dayKeyInZone(at, zone))
-      .filter(Boolean)
+      .map((entry) => playDay(entry, zone))
+      .filter(isCalendarDate)
       .sort()
     const played = own.filter(decided).length
     const started = played > 0 || (!!days[0] && days[0] <= dayKeyInZone(now, zone))

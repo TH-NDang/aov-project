@@ -1,0 +1,25 @@
+/* A hero's card over its face on a wide screen. Its point stands outside its edge, so the card itself does not clip. */
+.tn-hero-glance {
+  width: 288px;
+  max-width: calc(100vw - 24px);
+  overflow: visible;
+  padding: 0;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  box-shadow: var(--hub-shadow-lg);
+}
+/* The point towards the face, on the card's own colour; it covers the card's edge where they meet. */
+.tn-hero-glance-arrow {
+  overflow: visible;
+  fill: var(--hub-surface);
+  stroke: var(--hub-border);
+  stroke-width: 1px;
+  transform: translateY(-1px);
+}
+/* In the phone's sheet the card spans the screen. */
+.tn-hero-glance-sheet {
+  display: grid;
+  min-width: 0;
+  padding-bottom: 8px;
+}

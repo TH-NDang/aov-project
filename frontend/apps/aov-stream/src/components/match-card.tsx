@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { Glanced } from "./match-glance"
 import { MatchTime } from "./match-time"
 import { RoundLabel } from "./round-label"
 import { StreamImage } from "./stream-image"
@@ -65,39 +66,41 @@ export function MatchCard({
   const round = matchRound(entry, languageTag)
   const stage = bracketRoundOf(entry)
   return (
-    <Link
-      className="tn-match"
-      to={competitionMatchHref(competition.id, match.key)}
-      data-live={matchUnderway(entry, now) || undefined}
-      data-weight={(stage && roundWeight(stage)) ?? undefined}
-    >
-      <span className="tn-match-head">
-        <MatchStatus entry={entry} dayNamed={dayNamed} />
-        <span>
-          <BestOf games={match.bestOf} inside />
-        </span>
-      </span>
-      {matchSides(entry, languageTag).map((team) => (
-        <MatchCardSide key={team.side} team={team} />
-      ))}
-      {context ? (
-        <span className="tn-match-foot" data-context="">
-          <CompetitionArt content={competition.content} />
+    <Glanced entry={entry}>
+      <Link
+        className="tn-match"
+        to={competitionMatchHref(competition.id, match.key)}
+        data-live={matchUnderway(entry, now) || undefined}
+        data-weight={(stage && roundWeight(stage)) ?? undefined}
+      >
+        <span className="tn-match-head">
+          <MatchStatus entry={entry} dayNamed={dayNamed} />
           <span>
-            <span className="tn-match-competition" title={tournament.name}>
-              {shortCompetitionName(competition)}
-            </span>
-            <RoundLabel entry={entry} label={round} />
+            <BestOf games={match.bestOf} inside />
           </span>
         </span>
-      ) : (
-        !brief &&
-        round && (
-          <span className="tn-match-foot">
-            <RoundLabel entry={entry} label={round} />
+        {matchSides(entry, languageTag).map((team) => (
+          <MatchCardSide key={team.side} team={team} />
+        ))}
+        {context ? (
+          <span className="tn-match-foot" data-context="">
+            <CompetitionArt content={competition.content} />
+            <span>
+              <span className="tn-match-competition" title={tournament.name}>
+                {shortCompetitionName(competition)}
+              </span>
+              <RoundLabel entry={entry} label={round} />
+            </span>
           </span>
-        )
-      )}
-    </Link>
+        ) : (
+          !brief &&
+          round && (
+            <span className="tn-match-foot">
+              <RoundLabel entry={entry} label={round} />
+            </span>
+          )
+        )}
+      </Link>
+    </Glanced>
   )
 }

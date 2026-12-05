@@ -56,15 +56,34 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* One part under another; the team and its opponents stand side by side. */
+/*
+ * On a phone the parts stand in a row that slides, a part in view and the edge of the next showing, as the lanes of a
+ * team's picks do; in each part the team and its opponents stand side by side.
+ */
 @media (max-width: 899.98px) {
+  /* Positioned, so what hides inside a part (a word for screen readers) is clipped with the row and does not widen the
+     page. */
   .tn-club-script {
-    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    grid-template-columns: none;
+    grid-auto-columns: min(88%, 360px);
+    grid-auto-flow: column;
     gap: 22px;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--hub-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .tn-club-script::-webkit-scrollbar {
+    display: none;
   }
   .tn-club-script > section {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 20px;
+    gap: 10px 18px;
+    scroll-snap-align: start;
   }
   .tn-club-script > section > :first-child {
     grid-column: 1 / -1;

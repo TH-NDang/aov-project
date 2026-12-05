@@ -37,13 +37,13 @@ function pinnedBottom() {
 }
 
 /**
- * Brings the table or the bracket of a stage under the pinned bars and gives it the focus. `glide` scrolls there, for a
- * reader who stays on the page; one who arrives is put there at once.
+ * Brings the table, the bracket, the Swiss sheet or the rounds of a stage under the pinned bars and gives it the focus.
+ * `glide` scrolls there, for a reader who stays on the page; one who arrives is put there at once.
  */
 export function showStage(code: string, glide: boolean) {
   const anchor = document.getElementById(stageAnchor(code))
   if (!anchor) return
-  // A bracket is named by its drawing, which stands under the heading of its section.
+  // A stage without a table is named by its drawing, which stands under the heading of its section.
   const box = anchor.closest("section") ?? anchor
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   window.scrollTo({
