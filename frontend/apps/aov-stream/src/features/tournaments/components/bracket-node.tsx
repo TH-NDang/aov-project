@@ -177,15 +177,7 @@ export function BracketMatch({
         </span>
         {number != null && (
           <b className="tn-node-code">
-            <Abbr
-              inside
-              short={`M${number}`}
-              long={text(`Trận ${number}`, `Match ${number}`)}
-              more={text(
-                `Các trận đánh số theo thứ tự đá. "Thắng M${number}" là đội thắng trận này.`,
-                `Matches are numbered in the order they are played. "Winner M${number}" is the team that wins it.`,
-              )}
-            />
+            <Abbr inside short={`M${number}`} long={text(`Trận số ${number}`, `Match ${number}`)} />
           </b>
         )}
       </span>

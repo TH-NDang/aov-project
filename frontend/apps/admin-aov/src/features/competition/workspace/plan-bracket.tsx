@@ -214,7 +214,7 @@ export function PlanBracket({
  * A short mark on a card, a match number or a seed, that says what it means when pointed at, as Stream's do. The card
  * stays the control: a press goes on to it.
  */
-function Hint({ children, long, more }: { children: ReactNode; long: string; more: string }) {
+function Hint({ children, long, more }: { children: ReactNode; long: string; more?: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -225,7 +225,7 @@ function Hint({ children, long, more }: { children: ReactNode; long: string; mor
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={6} className="grid max-w-64 gap-0.5 text-left">
         <b>{long}</b>
-        <span className="font-normal opacity-85">{more}</span>
+        {more && <span className="font-normal opacity-85">{more}</span>}
       </TooltipContent>
     </Tooltip>
   )
@@ -334,12 +334,7 @@ function BracketCard({
         <span className="truncate">{when}</span>
         {number != null && (
           <b className="adm-bracket-code">
-            <Hint
-              long={`Trận ${number}`}
-              more={`Các trận đánh số theo thứ tự đá. "Thắng M${number}" là đội thắng trận này.`}
-            >
-              M{number}
-            </Hint>
+            <Hint long={`Trận số ${number}`}>M{number}</Hint>
           </b>
         )}
       </span>
