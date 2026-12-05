@@ -16,16 +16,19 @@ import { ScheduleRounds } from "./schedule-rounds"
 
 const FILTER_KEYS = ["scope", "stage", "team", "date"]
 
-/** The ways to read a schedule, with their names in Vietnamese and in English. */
+/**
+ * The ways to read a schedule, with their names in Vietnamese and in English. The list by day is offered no more (the
+ * owner's choice): the sheet and the month calendar above it show the days. It stays only where there is neither a
+ * stage to draw nor rounds to read by.
+ */
 type ScheduleView = "board" | "days" | "rounds"
 const VIEWS: [ScheduleView, readonly [string, string]][] = [
   ["board", ["Sơ đồ", "Bracket"]],
-  ["days", ["Theo ngày", "By day"]],
   ["rounds", ["Theo vòng", "By round"]],
 ]
 
 /** Whether the address leaves the schedule on its bracket, the way it opens where there is one. */
-export const boardShown = (params: URLSearchParams) => !["days", "rounds"].includes(params.get("view") ?? "")
+export const boardShown = (params: URLSearchParams) => params.get("view") !== "rounds"
 
 /**
  * Whether a competition has a stage to draw: a bracket or a Swiss sheet, which any stage played but a round robin is,
@@ -76,16 +79,11 @@ function useScheduleFilters(entries: CompetitionMatch[], boarded: boolean) {
       (team === "all" || matchSides(entry).some((side) => side.teamId === team)),
   )
   const shown = scheduleParts(narrowed.filter((entry) => !day || scheduleDay(entry, timeZone) === day))
-  // Reading by rounds is offered where the rounds tell more than the days; it opens there once all is played.
+  // Reading by rounds is offered where the rounds tell more than the days, a league's weeks for one.
   const roundable = hasRounds(scheduleRounds(entries, timeZone))
-  const requestedView = params.get("view")
-  // The bracket opens first where there is one; the days or the rounds are asked for by name.
-  const view: ScheduleView =
-    boarded && boardShown(params)
-      ? "board"
-      : roundable && (requestedView === "rounds" || (requestedView !== "days" && !whole.upcoming.length))
-        ? "rounds"
-        : "days"
+  // The bracket opens first where there is one, the rounds where there is none; the list by day is left for a
+  // competition with neither.
+  const view: ScheduleView = boarded && (boardShown(params) || !roundable) ? "board" : roundable ? "rounds" : "days"
   const kept = new Set(narrowed.map((entry) => entry.match.key))
   const parts = view === "rounds" ? scheduleRounds(entries, timeZone, (entry) => kept.has(entry.match.key)) : []
   const ahead = new Set(whole.upcoming.map((entry) => entry.match.key))
@@ -97,8 +95,8 @@ function useScheduleFilters(entries: CompetitionMatch[], boarded: boolean) {
 
 /**
  * The schedule of one competition. Where it has stages to draw it opens on them (`board`), each stage as its organizer's
- * sheet with the days and hours of its matches; it also reads by day, every match under its day on a strip of days, and
- * by round. Stage and team filter each way; on the bracket the team chosen is the one followed through it. A filter with
+ * sheet with the days and hours of its matches; where its rounds tell more than its days, a league's weeks, it also
+ * reads by round. Only a competition with neither lists its matches under their days on a strip of days. Stage and team filter each way; on the bracket the team chosen is the one followed through it. A filter with
  * a single value is not offered, and the quick switch only appears while the competition has both matches ahead and
  * matches played.
  */
@@ -110,7 +108,7 @@ export function CompetitionSchedule({ entries, board }: { entries: CompetitionMa
     filters
   const byRound = rounds.view === "rounds"
   const onBoard = rounds.view === "board"
-  const views = VIEWS.filter(([key]) => (key === "board" ? boarded : key === "rounds" ? rounds.roundable : true))
+  const views = VIEWS.filter(([key]) => (key === "board" ? boarded : rounds.roundable))
   const groups: FilterGroup[] = [
     {
       key: "stage",
