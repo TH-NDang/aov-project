@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { codeName, STAGE_FORMAT_NAMES } from "../../../lib/competition-model"
+import { codeName, isElimination, STAGE_FORMAT_NAMES } from "../../../lib/competition-model"
 import { gameFeed } from "../../../lib/game-feed"
 import { stageName } from "../../../lib/match-labels"
 import { shownStages, teamOrder } from "../../../lib/standings-order"
@@ -16,11 +16,13 @@ import { FinalRanking } from "./final-ranking"
 import { useStandingsAddress } from "./standings-address"
 import { StandingsStage } from "./standings-stage"
 import { Section } from "./section"
+import { StageRounds } from "./stage-rounds"
 import { SwissMap } from "./swiss-map"
 
 /**
- * A stage with no table: a stage played on records as its organizer's sheet of rounds and records, any other as its
- * bracket.
+ * A stage with no table, drawn the way its format is read: a stage played on records as its organizer's sheet of
+ * rounds and records, a bracket as its bracket, anything else as its matches by round. The sheet and the bracket are
+ * read by round already, a column to each.
  */
 function StagePath({
   view,
@@ -33,11 +35,13 @@ function StagePath({
 }) {
   const map = useMemo(() => swissMap(view, stage), [view, stage])
   if (map) return <SwissMap view={view} stage={stage} map={map} />
+  if (!isElimination(stage)) return <StageRounds view={view} stage={stage} followed={followed} title={false} />
   return <Bracket view={view} stage={stage} followed={followed} hinted={null} />
 }
 
 /**
- * Every stage with its table or its bracket, or the one the schedule's filter picks. One team can be followed through
+ * Every stage the way its format is read, or the one the schedule's filter picks: a league or a group stage as its
+ * table with its matches by round under it, a Swiss stage as its sheet, a bracket as its bracket. One team can be followed through
  * them all, as the schedule's filter of teams chooses it; the address says which.
  */
 export function CompetitionStandings({ view }: { view: CompetitionView }) {
@@ -88,6 +92,7 @@ export function CompetitionStandings({ view }: { view: CompetitionView }) {
             followed={followed}
             hinted={null}
             onFollow={toggle}
+            after={<StageRounds view={view} stage={stage} followed={followed} />}
           />
         ) : (
           <Section

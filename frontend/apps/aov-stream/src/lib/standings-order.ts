@@ -8,7 +8,7 @@ import { steppedTable, type SteppedTable } from "./standings-steps.ts"
 
 type Table = CompetitionView["content"]["standings"][number]
 
-/** A stage as the standings show it: its table and the steps of it, or the bracket a stage without a table is. */
+/** A stage as the standings show it: its table and the steps of it, or none, drawn then as its format is read. */
 export type ShownStage = { stage: CompetitionStage; table: Table | null; stepped: SteppedTable | null }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -34,7 +34,7 @@ function besideEachOther(view: CompetitionView, stages: CompetitionStage[]): Com
 }
 
 /**
- * Every stage that has a table or a bracket, the one played last first, since it decides. Once a stage has results,
+ * Every stage that has matches, the one played last first, since it decides. Once a stage has results,
  * the stages nobody has played in yet follow those that have, in the order they come: a bracket still empty does not
  * stand over the stage being played.
  */
@@ -54,7 +54,8 @@ export function shownStages(view: CompetitionView): ShownStage[] {
   const ahead = blocks.filter((block) => !begun.includes(block)).reverse()
   return (begun.length ? [...begun, ...ahead] : blocks).flat().flatMap((stage): ShownStage[] => {
     const table = standings.find((item) => item.stageCode === stage.code)
-    if (!table) return stage.format === "ROUND_ROBIN" ? [] : [{ stage, table: null, stepped: null }]
+    // A round robin without its table yet still shows, by its rounds: the schedule has no other place for them.
+    if (!table) return [{ stage, table: null, stepped: null }]
     return [{ stage, table, stepped: steppedTable(view, table) }]
   })
 }

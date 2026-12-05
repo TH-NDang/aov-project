@@ -224,7 +224,9 @@
   color: var(--hub-accent-strong);
 }
 /* On a phone the boxes stand in a row, one in view with the edge of the next showing. */
+/* Positioned, so what hides inside a box (a name for screen readers) is clipped with the row and does not widen the page. */
 .tn-rounds-boxes[data-slide] {
+  position: relative;
   display: flex;
   gap: 10px;
   overflow-x: auto;
