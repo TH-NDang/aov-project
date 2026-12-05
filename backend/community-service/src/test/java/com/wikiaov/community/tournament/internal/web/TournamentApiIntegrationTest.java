@@ -810,19 +810,26 @@ class TournamentApiIntegrationTest {
     void aTeamKeepsItsColourAndHowItsLogoStandsOnIt() throws Exception {
         String key = UUID.randomUUID().toString();
         var team = create("teams", new Team("brand-" + key, "Brand " + key, null, null, null, List.of(), null,
-                "#E3101A", BrandLogo.CUTOUT));
+                "#E3101A", BrandLogo.CUTOUT, "https://img.example/assets/plate.png"));
         mvc.perform(authorized(get(ADMIN + "/teams/" + team.get("id"))))
                 .andExpect(jsonPath("$.content.brandColor").value("#e3101a"))
-                .andExpect(jsonPath("$.content.brandLogo").value("CUTOUT"));
-        for (var invalid : List.of(new Team("brand-red-" + key, "Red", null, null, null, List.of(), null, "red", null),
-                new Team("brand-short-" + key, "Short", null, null, null, List.of(), null, "#fff", null),
-                new Team("brand-alone-" + key, "Alone", null, null, null, List.of(), null, null, BrandLogo.SOLID))) {
+                .andExpect(jsonPath("$.content.brandLogo").value("CUTOUT"))
+                .andExpect(jsonPath("$.content.plateLogoUrl").value("https://img.example/assets/plate.png"));
+        for (var invalid : List.of(
+                new Team("brand-red-" + key, "Red", null, null, null, List.of(), null, "red", null, null),
+                new Team("brand-short-" + key, "Short", null, null, null, List.of(), null, "#fff", null, null),
+                new Team("brand-alone-" + key, "Alone", null, null, null, List.of(), null, null, BrandLogo.SOLID, null),
+                new Team("brand-plate-" + key, "Plate", null, null, null, List.of(), null, "#e3101a", null,
+                        "javascript:alert(1)"))) {
             mvc.perform(authorized(post(ADMIN + "/teams")).contentType(MediaType.APPLICATION_JSON)
                     .content(json.writeValueAsString(Map.of("content", invalid))))
                     .andExpect(status().isBadRequest());
         }
         mvc.perform(authorized(post(ADMIN + "/team-colors")).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("logoUrl", "https://example.com/logo.png"))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(authorized(post(ADMIN + "/team-colors/pixels")).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("url", "https://example.com/logo.png"))))
                 .andExpect(status().isBadRequest());
     }
 

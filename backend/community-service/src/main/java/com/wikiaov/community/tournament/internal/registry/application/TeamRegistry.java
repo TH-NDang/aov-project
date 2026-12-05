@@ -52,6 +52,7 @@ public class TeamRegistry {
         validate(content);
         media.requireAvailable(content.logoUrl());
         media.requireAvailable(content.logoDarkUrl());
+        media.requireAvailable(content.plateLogoUrl());
 
         var row = repository.saveAndFlush(new TeamRecord(UUID.randomUUID(), content, actor));
         return TournamentViews.view(row, row.getContent());
@@ -62,6 +63,7 @@ public class TeamRegistry {
         validate(content);
         media.requireAvailable(content.logoUrl());
         media.requireAvailable(content.logoDarkUrl());
+        media.requireAvailable(content.plateLogoUrl());
 
         var row = repository.findById(id).orElseThrow(TournamentErrors::missing);
         RegistryArchivePolicy.requireActive(row);
@@ -97,6 +99,10 @@ public class TeamRegistry {
         }
         if (content.brandLogo() != null && content.brandColor() == null) {
             throw TournamentErrors.invalid("brandLogo needs a brandColor to stand on.");
+        }
+        if (!SourceUrls.valid(content.plateLogoUrl())) {
+            throw TournamentErrors
+                    .invalid("plateLogoUrl must be an absolute HTTP or HTTPS URL without embedded credentials.");
         }
     }
 

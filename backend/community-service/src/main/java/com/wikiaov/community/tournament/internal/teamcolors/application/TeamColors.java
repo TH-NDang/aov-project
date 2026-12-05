@@ -4,6 +4,7 @@ import com.wikiaov.community.tournament.internal.application.TournamentErrors;
 import com.wikiaov.community.tournament.internal.teamcolors.application.port.LogoImages;
 import com.wikiaov.community.tournament.internal.teamcolors.domain.LogoPalette;
 import com.wikiaov.community.tournament.internal.teamcolors.domain.LogoPalette.Reading;
+import com.wikiaov.community.tournament.internal.teamcolors.domain.LogoRaster;
 import java.awt.image.BufferedImage;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,6 +29,12 @@ public class TeamColors {
     ) {
     }
 
+    /** One logo, by its address on the site's image host. */
+    public record Logo(
+            @Nullable String url
+    ) {
+    }
+
     /** The colours of the two versions of a logo; a logo that cannot be read gives no colours rather than an error. */
     @PreAuthorize("hasAuthority('tournament:write')")
     public Reading read(Logos logos) {
@@ -45,6 +52,23 @@ public class TeamColors {
         var light = load(logoUrl);
         var dark = logoDarkUrl != null && logoDarkUrl.equals(logoUrl) ? null : load(logoDarkUrl);
         return LogoPalette.read(light, dark);
+    }
+
+    /**
+     * A logo's pixels, shrunk to at most {@link LogoRaster#MAX_SIDE} a side, for Admin to redraw the logo in one colour
+     * in the browser; the browser cannot read them from the image host itself.
+     */
+    @PreAuthorize("hasAuthority('tournament:write')")
+    public LogoRaster pixels(Logo logo) {
+        String url = logo == null ? null : logo.url();
+        if (blank(url)) {
+            throw TournamentErrors.invalid("url is required.");
+        }
+        if (!images.allowed(url)) {
+            throw TournamentErrors.invalid("Logos are read from the site's own image host only.");
+        }
+        return images.load(url).map(LogoRaster::of)
+                .orElseThrow(() -> TournamentErrors.invalid("The logo could not be read; use a PNG or JPEG picture."));
     }
 
     private @Nullable BufferedImage load(@Nullable String url) {

@@ -56,6 +56,8 @@ public final class TournamentContent {
      * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
      * {@code brandColor} is the team's own colour ({@code #rrggbb}), the ground its logo stands on in a team plate, and
      * {@code brandLogo} says how the logo is drawn on that colour; without a colour readers show the logo as before.
+     * {@code plateLogoUrl} is the logo redrawn in one colour for plates (white on transparent, inner parts and letters
+     * left open); a plate draws it in its ink instead of recolouring {@code logoUrl}.
      */
     public record Team(
             String code,
@@ -66,7 +68,8 @@ public final class TournamentContent {
             List<String> aliases,
             String logoDarkUrl,
             @Nullable String brandColor,
-            @Nullable BrandLogo brandLogo
+            @Nullable BrandLogo brandLogo,
+            @Nullable String plateLogoUrl
     ) {
         public Team {
             aliases = aliases == null
@@ -88,7 +91,7 @@ public final class TournamentContent {
 
         public Team(String code, String name, String shortName, String country, String logoUrl,
                 List<String> aliases, String logoDarkUrl) {
-            this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, null, null);
+            this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, null, null, null);
         }
     }
 
