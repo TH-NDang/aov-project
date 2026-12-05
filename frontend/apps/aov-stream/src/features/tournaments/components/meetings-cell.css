@@ -57,8 +57,25 @@
   line-height: 1.3;
   white-space: nowrap;
 }
-:is(.tn-meet-leg, .tn-meet-sum)[data-outcome="won"] {
-  color: var(--hub-text);
+/* A score sits on a pill: a win is green on green, as results are everywhere on the site; a loss stays muted. */
+:is(.tn-meet-leg, .tn-meet-sum) > span:last-child,
+.tn-meet-sum {
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.tn-meet-sum {
+  padding-block: 2px;
+}
+/* Scores one under the other have only a narrow column: the pill hugs them and never breaks a score. */
+.tn-meet-legs[data-kind="stack"] > .tn-meet-leg > span:last-child {
+  padding-inline: 2px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.tn-meet-leg[data-outcome="won"] > span:last-child,
+.tn-meet-sum[data-outcome="won"] {
+  background: var(--result-won-soft);
+  color: var(--result-won);
   font-weight: 700;
 }
 :is(.tn-meet-leg, .tn-meet-sum)[data-outcome="level"] {

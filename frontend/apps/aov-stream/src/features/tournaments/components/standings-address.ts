@@ -20,8 +20,6 @@ export function useStandingsAddress() {
 export type ShownStep = {
   /** Which step is shown. */
   shown: number
-  /** Whether the address names it; without it a table is shown as it stands now. */
-  named: boolean
   /** Shows a step without writing it down, while the range is dragged. */
   move: (step: number) => void
   /** Shows a step and writes it into the address. */
@@ -40,7 +38,6 @@ export function useShownStep(steps: StandingStep[], stageCode: string, first: bo
   const move = (step: number) => setHeld({ at, step })
   return {
     shown: held && held.at === at && held.step < steps.length ? held.step : (named ?? steps.length - 1),
-    named: named != null,
     move,
     read: (step) => {
       move(step)
