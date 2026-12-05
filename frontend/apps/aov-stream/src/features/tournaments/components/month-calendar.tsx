@@ -1,8 +1,5 @@
 import { useMemo, useState } from "react"
 import type { CompetitionView } from "@aov/community-contracts"
-import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
-import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -12,7 +9,7 @@ import { matchCalendar, type CalendarRun } from "../../../lib/match-calendar"
 import { competitionMatches, planZone } from "../../../lib/match-model"
 import { matchesOnDay } from "../../../lib/schedule-days"
 import { useNow } from "../../../lib/use-now"
-import { calendarDayName, DayCard, DayMatches } from "./calendar-day"
+import { CalendarDay, type OpenDay } from "./calendar-day"
 import "./month-calendar.css"
 
 const WEEKDAYS: [string, string][] = [
@@ -77,12 +74,11 @@ export function MonthBrief({ view }: { view: CompetitionView }) {
  * The competition's month as a wall calendar, like the organizer's schedule card: a band across the days each stage
  * plays, with the flag of where, and under it which stage plays when and where. A competition over several months shows
  * one at a time, the one of today or the nearest, with arrows to the others; the key under it covers them all. A day
- * with matches shows them in place: in a card beside it on a wide screen, in a sheet on a phone.
+ * with matches shows them in place: in a card under it on a wide screen, in a sheet on a phone.
  */
 export function MonthCalendar({ view }: { view: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
-  const compact = usePageLayout() === "compact"
   const calendar = matchCalendar(view)
   const zone = planZone(view.content.plan)
   const today = dayKeyInZone(now, zone)
@@ -91,7 +87,7 @@ export function MonthCalendar({ view }: { view: CompetitionView }) {
   const nearest = Math.max(0, months.filter(({ month }) => month <= today.slice(0, 7)).length - 1)
   const [picked, pick] = useState<number | null>(null)
   // The day whose matches stand open: in its card on a wide screen, in the sheet on a phone.
-  const [opened, open] = useState<string | null>(null)
+  const [opened, open] = useState<OpenDay>(null)
   if (!calendar) return null
   const shown = Math.min(picked ?? nearest, months.length - 1)
   const { stages } = view.content.plan
@@ -163,32 +159,18 @@ export function MonthCalendar({ view }: { view: CompetitionView }) {
                       `${short(day)}: ${matches} trận`,
                       `${short(day)}: ${matches} ${matches === 1 ? "match" : "matches"}`,
                     )
-                    const button = (
-                      <button
+                    return (
+                      <CalendarDay
                         key={day}
-                        type="button"
+                        day={day}
+                        entries={matchesOnDay(entries, day, zone)}
+                        opened={opened}
+                        onOpened={open}
                         {...look}
                         aria-label={said}
-                        aria-haspopup={compact ? "dialog" : undefined}
-                        aria-expanded={opened === day}
-                        onClick={() => open(day)}
                       >
                         {Number(day.slice(8))}
-                      </button>
-                    )
-                    if (compact) return button
-                    // A press opens the card too, where nothing can point at the day.
-                    return (
-                      <HoverCard
-                        key={day}
-                        openDelay={280}
-                        closeDelay={120}
-                        open={opened === day}
-                        onOpenChange={(on) => open((last) => (on ? day : last === day ? null : last))}
-                      >
-                        <HoverCardTrigger asChild>{button}</HoverCardTrigger>
-                        <DayCard day={day} entries={matchesOnDay(entries, day, zone)} />
-                      </HoverCard>
+                      </CalendarDay>
                     )
                   })}
                 </div>
@@ -232,13 +214,6 @@ export function MonthCalendar({ view }: { view: CompetitionView }) {
           )
         })}
       </ul>
-      {compact && (
-        <PublicDrawer open={opened != null} onOpenChange={(on) => !on && open(null)}>
-          <PublicDrawerContent title={opened ? calendarDayName(opened, languageTag) : undefined}>
-            {opened && <DayMatches entries={matchesOnDay(entries, opened, zone)} glance />}
-          </PublicDrawerContent>
-        </PublicDrawer>
-      )}
     </div>
   )
 }

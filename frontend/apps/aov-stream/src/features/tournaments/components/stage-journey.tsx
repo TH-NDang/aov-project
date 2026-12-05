@@ -67,6 +67,12 @@ export function StageJourney({ view, door }: { view: CompetitionView; door: Stag
   const phases = stagePhases(view)
   if (phases.length < 2) return null
   const day = (value: string) => dayMonth(value, languageTag)
+  // When a stage was played, before its count of matches; one with a match that never got a day knows only its start.
+  const when = ({ startsOn, endsOn, undated }: StagePhase) => {
+    if (!startsOn || !endsOn) return null
+    if (undated) return text(`từ ${day(startsOn)} · `, `from ${day(startsOn)} · `)
+    return `${startsOn === endsOn ? day(startsOn) : `${day(startsOn)} – ${day(endsOn)}`} · `
+  }
   return (
     <Section title={text("Hành trình", "The way there")}>
       <ol className="tn-stageway">
@@ -87,7 +93,7 @@ export function StageJourney({ view, door }: { view: CompetitionView; door: Stag
                 </Link>
               </h3>
               <span>
-                {phase.startsOn && phase.endsOn && `${day(phase.startsOn)} – ${day(phase.endsOn)} · `}
+                {when(phase)}
                 {text(`${phase.matches} trận`, `${phase.matches} ${phase.matches === 1 ? "match" : "matches"}`)}
               </span>
             </header>

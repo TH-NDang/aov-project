@@ -36,21 +36,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
   padding: 6px 10px;
   border-left: 3px solid var(--tn-lean);
   border-radius: 4px var(--hub-radius-sm) var(--hub-radius-sm) 4px;
   background: var(--hub-raised);
 }
+/* The record never breaks after its dash ("0–" over "0") where the columns stand at their narrowest, and the tag, with
+   the longer English "GROUP", still fits inside its frame there. */
 .tn-swiss-tag > strong {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px;
   color: var(--tn-lean);
   font-size: 18px;
   font-weight: 700;
   line-height: 22px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .tn-swiss-record[data-lean="even"] .tn-swiss-tag > strong {
   color: var(--hub-text);
@@ -59,7 +62,7 @@
   color: var(--hub-muted);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   line-height: 16px;
   text-transform: uppercase;
 }

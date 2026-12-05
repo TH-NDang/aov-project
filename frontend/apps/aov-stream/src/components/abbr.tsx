@@ -6,26 +6,31 @@ import "./abbr.css"
 /**
  * A short form such as BO3 or T–B that says what it stands for when it is pointed at, focused or tapped, in the site's
  * own look. `long` is what it stands for and `more` one line on what that means. Inside a link or a button (`inside`) it
- * cannot be a control of its own, so there it only answers the pointer and the press goes on to the link.
+ * cannot be a control of its own, so there it only answers the pointer and the press goes on to the link. Words that
+ * are no short form, such as a verdict or a count (`plain`), look and answer the same, but are no `<abbr>`, and a
+ * screen reader reads them without their long form: the page says it nearby, or the open tip describes them.
  */
 export function Abbr({
   short,
   long,
   more,
   inside = false,
+  plain = false,
 }: {
   short: ReactNode
   long: string
   more?: string
   inside?: boolean
+  plain?: boolean
 }) {
   const [open, setOpen] = useState(false)
   // A press first closes an open tip, so whether it was open is read before that.
   const wasOpen = useRef(false)
+  const Mark = plain ? "span" : "abbr"
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger asChild>
-        <abbr
+        <Mark
           className="hub-abbr"
           tabIndex={inside ? undefined : 0}
           onPointerDown={() => (wasOpen.current = open)}
@@ -39,8 +44,8 @@ export function Abbr({
           }
         >
           {short}
-          <span className="sr-only"> ({long})</span>
-        </abbr>
+          {!plain && <span className="sr-only"> ({long})</span>}
+        </Mark>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={6} collisionPadding={8} className="hub-abbr-tip">
         <b>{long}</b>

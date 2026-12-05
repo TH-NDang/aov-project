@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import type { CompetitionLineups, CompetitionView, LineupHero, RosterMembershipContent } from "@aov/community-contracts"
+import type { CompetitionView, RosterMembershipContent } from "@aov/community-contracts"
 import { CaptainBadge } from "../../../components/captain-badge"
 import { regionName } from "../../../components/community-ui"
 import { PlayerMark } from "../../../components/player-mark"
@@ -8,38 +8,11 @@ import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { playerGames } from "../../../lib/player-games"
 import { lineupsQuery, statisticsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { HeroPortrait } from "./hero-portrait"
 import "./player-peek.css"
-
-/** What a player did in the published games of a competition: how many, how many won, MVPs, the heroes played most. */
-function playerGames({ players, heroes, games }: CompetitionLineups, playerId: string) {
-  const at = players.findIndex((player) => player.id === playerId)
-  const picked = new Map<number, number>()
-  let played = 0
-  let won = 0
-  let mvps = 0
-  for (const game of at < 0 ? [] : games)
-    for (const [side, team] of [
-      ["BLUE", game.blue],
-      ["RED", game.red],
-    ] as const) {
-      const pick = team?.picks.find((line) => line.player === at)
-      if (!pick) continue
-      played += 1
-      if (game.winner === side) won += 1
-      if (game.mvp === at) mvps += 1
-      picked.set(pick.hero, (picked.get(pick.hero) ?? 0) + 1)
-    }
-  const most = [...picked]
-    .sort((x, y) => y[1] - x[1])
-    .slice(0, 3)
-    .flatMap(([hero, count]): { hero: LineupHero; count: number }[] =>
-      heroes[hero] ? [{ hero: heroes[hero], count }] : [],
-    )
-  return { played, won, mvps, most }
-}
 
 /** A player's games at a competition, once published: how many and how many won, MVPs, the heroes played most. */
 function PlayerGames({ view, playerId }: { view: CompetitionView; playerId: string }) {

@@ -36,7 +36,7 @@ function MatchTag({ entry, now, row }: { entry: CompetitionMatch; now: number; r
 
 /**
  * One team of a match of the day: its logo, its name and its score. On a phone's one-line row the second team is
- * mirrored, its score first, so both scores meet in the middle.
+ * mirrored, its score first, so both scores meet in the middle. A slot still open says in full which match it waits for.
  */
 function DaySide({ side, row }: { side: MatchSide; row: boolean }) {
   const logo = <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
@@ -48,6 +48,7 @@ function DaySide({ side, row }: { side: MatchSide; row: boolean }) {
       data-side={side.side}
       data-won={side.won || undefined}
       data-lost={side.lost || undefined}
+      data-open={!side.known || undefined}
     >
       {row && side.side === "b" ? (
         <>
@@ -67,15 +68,17 @@ function DaySide({ side, row }: { side: MatchSide; row: boolean }) {
 }
 
 /**
- * One match of the day: its hour on the line of the day, its two teams and their scores. A phone gives each match one
- * row, the teams by their short names either side of the score.
+ * One match of the day: its hour on the line of the day, its two teams and their scores. A phone gives a match whose
+ * teams are known one row, the teams by their short names either side of the score. A match with a slot still open
+ * keeps a line for each side: the names of open slots are long and alike, such as the losers of two quarter-finals.
  */
 function DayMatch({ entry, zone, now }: { entry: CompetitionMatch; zone: string; now: number }) {
   const { languageTag } = useStreamLocale()
-  const row = usePageLayout() === "compact"
+  const compact = usePageLayout() === "compact"
   const at = Date.parse(entry.match.scheduledAt || "")
   const state = matchUnderway(entry, now) ? "live" : entry.result?.scoreA != null ? "done" : "ahead"
   const [a, b] = matchSides(entry, languageTag)
+  const row = compact && a.known && b.known
   return (
     <li data-state={state} data-row={row || undefined}>
       {/* A match set for the day before its hour is known has none to show. */}

@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WIKI_URL } from "../../../components/stream-shell"
@@ -22,10 +23,12 @@ const WIKI_MARK = new URL("images/mole-logo-v4.png", `${WIKI_URL.replace(/\/$/, 
 
 /**
  * A hero at a glance: its picture, name and lanes, what became of it as a bar, its presence, picks and bans, and the
- * ways on to its page here and on the Wiki. Every number opens the games it counts.
+ * ways on to its page here and on the Wiki. Every number opens the games it counts. A lane is its mark, its name told
+ * when pointed at; on a phone, where nothing is pointed at, the name stands beside the mark.
  */
 export function HeroPeek({ data, hero }: { data: StatsData; hero: FeedHero }) {
   const { text, languageTag } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
   const slugs = useQuery(wikiSlugsQuery)
   const { view, period, counted } = data
   const scope = period?.key
@@ -48,17 +51,27 @@ export function HeroPeek({ data, hero }: { data: StatsData; hero: FeedHero }) {
           <b>{hero.name}</b>
           {line.lanes.length > 0 && (
             <span className="tn-hero-peek-lanes">
-              {line.lanes.map(({ lane, games }) => (
-                <Tip key={lane} label={laneName(lane, text)}>
+              {line.lanes.map(({ lane, games }) => {
+                const name = laneName(lane, text)
+                const link = (
                   <Link
+                    key={lane}
                     to={statsHref(view.id, { question: { pick: [hero], lane }, scope })}
-                    aria-label={`${laneName(lane, text)}: ${gamesText(games, text, languageTag)}`}
+                    aria-label={`${name}: ${gamesText(games, text, languageTag)}`}
                   >
                     <HeroLaneIcon lane={lane} size={14} />
+                    {compact && <span>{name}</span>}
                     {number(games)}
                   </Link>
-                </Tip>
-              ))}
+                )
+                return compact ? (
+                  link
+                ) : (
+                  <Tip key={lane} label={name}>
+                    {link}
+                  </Tip>
+                )
+              })}
             </span>
           )}
         </span>

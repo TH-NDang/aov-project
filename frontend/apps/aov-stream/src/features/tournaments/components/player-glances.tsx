@@ -1,22 +1,12 @@
-import {
-  cloneElement,
-  createContext,
-  useCallback,
-  useContext,
-  useState,
-  type MouseEvent,
-  type ReactElement,
-  type ReactNode,
-} from "react"
+import { createContext, useCallback, useContext, type ReactElement, type ReactNode } from "react"
 import type { CompetitionView, RosterMembershipContent } from "@aov/community-contracts"
 import { HoverCard, HoverCardArrow, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { useGlanceSheet } from "../../../lib/use-glance-sheet"
 import { PlayerPeek } from "./player-peek"
 import "./player-glances.css"
 
-type Line = ReactElement<{ onClick?: (event: MouseEvent) => void }>
 /** The name that leads to a player, wrapped in whatever shows the player at a glance on this screen. */
 type PlayerGlance = (row: RosterMembershipContent, line: ReactElement) => ReactElement
 
@@ -43,45 +33,32 @@ function PlayerPeekCard({ view, row }: { view: CompetitionView; row: RosterMembe
  */
 export function PlayerGlances({ view, children }: { view: CompetitionView; children: ReactNode }) {
   const { text } = useStreamLocale()
-  const compact = usePageLayout() === "compact"
-  // The player stays in the sheet while it slides away.
-  const [shown, setShown] = useState<RosterMembershipContent | null>(null)
-  const [open, setOpen] = useState(false)
+  const sheet = useGlanceSheet<RosterMembershipContent>()
+  const { compact, opens } = sheet
   const glance = useCallback<PlayerGlance>(
-    (row, line) => {
-      if (compact) {
-        const own = (line as Line).props.onClick
-        return cloneElement(line as Line, {
-          onClick: (event: MouseEvent) => {
-            own?.(event)
-            if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
-            event.preventDefault()
-            setShown(row)
-            setOpen(true)
-          },
-        })
-      }
-      return (
+    (row, line) =>
+      compact ? (
+        opens(row, line)
+      ) : (
         <HoverCard openDelay={280} closeDelay={120}>
           <HoverCardTrigger asChild>{line}</HoverCardTrigger>
           <PlayerPeekCard view={view} row={row} />
         </HoverCard>
-      )
-    },
-    [compact, view],
+      ),
+    [compact, opens, view],
   )
   return (
     <Glance.Provider value={glance}>
       {children}
       {compact && (
-        <PublicDrawer open={open} onOpenChange={setOpen}>
-          <PublicDrawerContent title={text("Xem nhanh tuyển thủ", "Player at a glance")}>
+        <PublicDrawer {...sheet.root}>
+          <PublicDrawerContent title={text("Xem nhanh tuyển thủ", "Player at a glance")} {...sheet.content}>
             {/* A way out of the card leaves the page, so it closes the sheet first. */}
             <div
               className="tn-player-glance-sheet"
-              onClick={(event) => (event.target as Element).closest("a") && setOpen(false)}
+              onClick={(event) => (event.target as Element).closest("a") && sheet.close()}
             >
-              {shown && <PlayerPeek view={view} row={shown} />}
+              {sheet.shown && <PlayerPeek view={view} row={sheet.shown} />}
             </div>
           </PublicDrawerContent>
         </PublicDrawer>

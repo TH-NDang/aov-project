@@ -155,11 +155,34 @@
   .tn-hero-peek {
     background: none;
   }
+  /* The name stands level with the middle of the face (60px); lanes on more than one row hang from its top. */
   .tn-hero-peek-head {
+    align-items: flex-start;
     padding: 4px 2px 12px;
   }
   .tn-hero-peek-art {
     --portrait: 60px;
+  }
+  .tn-hero-peek-name {
+    min-height: 60px;
+    align-content: center;
+  }
+  /* A tap shows no tip, so each lane is its mark, its name and its games, as tall as a finger. */
+  .tn-hero-peek-lanes {
+    gap: 0 16px;
+  }
+  .tn-hero-peek-lanes > a {
+    min-height: 40px;
+    gap: 6px;
+    color: var(--hub-text);
+    font-size: 14px;
+  }
+  .tn-hero-peek-lanes > a > span {
+    color: var(--hub-text-soft);
+    font-weight: 500;
+  }
+  .tn-hero-peek-lanes > a:is(:hover, :focus-visible) > span {
+    color: inherit;
   }
   .tn-hero-peek-fate {
     padding: 0 2px;

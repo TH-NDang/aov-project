@@ -27,7 +27,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
 - Ba hạng đầu của một bảng dùng `RankBadge` (`@aov/ui/components/rank-badge`) với `--aov-medal-gold`,
   `--aov-medal-silver`, `--aov-medal-bronze` và số `--aov-on-medal`, cùng màu kim loại ở cả hai giao diện. Dòng của ba hạng
   đầu nằm trên dải màu huy chương nhạt dần; đội đứng đầu có dòng cao, logo và tên lớn hơn. Hạng chung như "3–4" và bảng
-  chưa đấu trận nào không có huy chương. Trên Stream hạng dừng bước cũng không có; ở tab BXH & nhánh đấu các hàng cao
+  chưa đấu trận nào không có huy chương. Trên Stream hạng dừng bước cũng không có; ở tab Lịch thi đấu các hàng cao
   bằng nhau để đường của cuộc đua chạy vào giữa hàng, không có dải màu, huy chương chỉ có khi giai đoạn đã xong, và khi
   ấy đường của hạng nhất cũng màu `--aov-medal-gold`, dày 3px (pha với màu mực ở giao diện sáng).
 - Hạng giải dùng `TierEmblem` (`@aov/ui/components/tier-emblem`) ở Stream và Admin: mỗi hạng một hình dáng (S đội vương
@@ -38,7 +38,7 @@ trắng của thẻ, menu Stream ở giao diện sáng, vì bộ màu chung chư
   sáng nó là `--aov-game-gold` pha 65% với màu chữ, để đọc được 4.5:1 (tên vòng, đội thắng chung kết tổng, "Vô địch"
   của hành trình, bảng vàng của hệ thống giải). Theo một đội trên nhánh đấu: đường liền là thắng đi tiếp, đường đứt màu
   đỏ là rơi xuống nhánh thua, đường vàng là hành trình của nhà vô địch; các trận không có đội đó lùi lại bằng chữ mờ
-  (`--hub-muted`), chỉ logo và viền nhạt đi, nên chữ vẫn đọc được. Ở tab BXH & nhánh đấu, đội được theo còn
+  (`--hub-muted`), chỉ logo và viền nhạt đi, nên chữ vẫn đọc được. Ở tab Lịch thi đấu, đội được theo còn
   có đường màu nhấn 4px trong cuộc đua với mỗi trận một chấm (thắng đặc, thua rỗng), các đường khác mờ đi; hàng của đội
   trong bảng, hàng và cột của đội trong Đối đầu có nền nhấn nhạt.
 - Bộ màu Wiki "Đêm dịu": nền than chì gần như trung tính (không ánh xanh), thẻ sáng hơn nền một bậc, dấu nhấn vàng

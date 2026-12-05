@@ -1,6 +1,7 @@
-/* The card of a day of the month calendar: the day in one line, then its matches, wide enough for a row each. */
+/* The card of a day of the month calendar: the day in one line, then its matches, wide enough for a row each with its
+   round beside the teams. */
 .tn-cal-card {
-  width: 680px;
+  width: 760px;
   max-width: calc(100vw - 24px);
   overflow: visible;
   padding: 0;
@@ -38,4 +39,30 @@
   max-height: min(480px, calc(100vh - 160px));
   overflow-y: auto;
   border-radius: 0 0 var(--hub-radius) var(--hub-radius);
+}
+/* The matches of a stage that wait for their pairings on the day, as one quiet line after the rows. */
+.tn-cal-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  padding: 14px 18px;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-cal-open:first-child {
+  border-top: 0;
+}
+.tn-cal-open > strong {
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (max-width: 899.98px) {
+  .tn-cal-open {
+    padding: 12px;
+  }
 }

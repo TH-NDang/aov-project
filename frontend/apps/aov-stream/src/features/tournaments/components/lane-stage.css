@@ -219,10 +219,9 @@
     align-self: end;
     line-height: 18px;
   }
-  /* A long name stops short; the hero's card, pointed at, tells it in full. */
+  /* A name takes the width of its cell; a longer one stops short, and the hero's card, pointed at, tells it in full. */
   .tn-lanes-ban-name {
     overflow: hidden;
-    max-width: 56px;
     grid-area: name;
     align-self: start;
     text-overflow: ellipsis;

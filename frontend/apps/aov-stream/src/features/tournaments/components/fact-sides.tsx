@@ -14,7 +14,8 @@ import "./fact-sides.css"
 
 /**
  * What the two sides of the map won, as two parts of one bar. A verdict beside the title says whether the difference is
- * one that chance makes, or one that the teams on the sides explain; pointed at or tapped, it says so in a sentence.
+ * one that chance makes, or one that the teams on the sides explain; pointed at or tapped, it says so in a sentence. A
+ * screen reader hears that sentence after the heading, which stays short in the list of headings.
  */
 export function FactSides({ data, sides }: { data: StatsData; sides: Sides }) {
   const { text, languageTag } = useStreamLocale()
@@ -24,7 +25,11 @@ export function FactSides({ data, sides }: { data: StatsData; sides: Sides }) {
     ["RED", sides.red, text("Bên đỏ thắng", "Red side won")],
   ]
   return (
-    <Section title={text("Bên xanh, bên đỏ", "Blue side, red side")} note={<Abbr short={verdict} long={sentence} />}>
+    <Section
+      title={text("Bên xanh, bên đỏ", "Blue side, red side")}
+      note={<Abbr plain short={verdict} long={sentence} />}
+    >
+      <p className="sr-only">{sentence}</p>
       <div className="tn-fact-sides">
         <span className="tn-fact-sides-bar" aria-hidden="true">
           {parts.map(([side, count]) =>

@@ -160,6 +160,11 @@
   .tn-squad-roster > li[data-staff]:nth-child(n + 3) {
     border-top-style: dashed;
   }
+  /* Two staff or more start a row of their own under the players; a lone coach keeps the cell beside the last one. */
+  .tn-squad-roster:has(> li[data-staff] ~ li[data-staff]) > li:not([data-staff]) + li[data-staff] {
+    grid-column-start: 1;
+    border-top: 1px dashed var(--hub-border);
+  }
   .tn-squad-roster > li > small {
     grid-column: 2;
   }

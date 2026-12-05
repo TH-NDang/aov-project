@@ -48,6 +48,14 @@
   color: var(--hub-red);
   font-weight: 700;
 }
+/* The reader's own day of a match under its hour, where the list stands under a day the hour is not on for them. */
+.tn-fixture-date {
+  display: block;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
 .tn-fixture-team {
   --stream-image-size: 36px;
   --stream-image-radius: var(--aov-radius-control);
@@ -140,6 +148,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Where rows have the height, a long round wraps: two finals cut to "Chung kết nhánh th…" could not be told apart. */
+.tn-fixture[data-long-round] > .tn-fixture-meta > * {
+  white-space: normal;
 }
 .tn-fixture-meta > em {
   color: var(--hub-text-soft);
@@ -237,6 +249,11 @@
   .tn-fixture-meta {
     padding-inline: 48px;
     text-align: center;
+  }
+  /* The reader's day stays under the hour here too, as beside it it would run into a long round label in the middle;
+     the round keeps clear of that wider corner. */
+  .tn-fixture[data-dated] > .tn-fixture-meta {
+    padding-inline: 56px;
   }
   .tn-fixture-meta > .tn-fixture-event {
     justify-content: center;

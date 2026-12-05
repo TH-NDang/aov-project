@@ -1,23 +1,13 @@
-import {
-  cloneElement,
-  createContext,
-  useCallback,
-  useContext,
-  useState,
-  type MouseEvent,
-  type ReactElement,
-  type ReactNode,
-} from "react"
+import { createContext, useCallback, useContext, type ReactElement, type ReactNode } from "react"
 import { HoverCard, HoverCardArrow, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { FeedHero } from "../../../lib/game-feed"
+import { useGlanceSheet } from "../../../lib/use-glance-sheet"
 import { HeroPeek } from "./hero-peek"
 import type { StatsData } from "./stats-data"
 import "./hero-glances.css"
 
-type Line = ReactElement<{ onClick?: (event: MouseEvent) => void }>
 /** The line that leads to a hero, wrapped in whatever shows the hero at a glance on this screen. */
 type HeroGlance = (hero: FeedHero, line: ReactElement) => ReactElement
 
@@ -38,51 +28,38 @@ function HeroPeekCard({ data, hero }: { data: StatsData; hero: FeedHero }) {
 }
 
 /**
- * Every face of the statistics that leads to a hero shows its numbers at a glance first: on a wide screen a card opens
- * over the face pointed at; on a phone a tap opens the card in a sheet, which holds the way on to the hero's page. A
- * click with a key held still opens the page.
+ * The faces of the hero wall, the lanes and the bans show their hero's numbers at a glance first: on a wide screen a
+ * card opens over the face pointed at; on a phone a tap opens the card in a sheet, which holds the way on to the hero's
+ * page. A click with a key held still opens the page.
  */
 export function HeroGlances({ data, children }: { data: StatsData; children: ReactNode }) {
   const { text } = useStreamLocale()
-  const compact = usePageLayout() === "compact"
-  // The hero stays in the sheet while it slides away.
-  const [shown, setShown] = useState<FeedHero | null>(null)
-  const [open, setOpen] = useState(false)
+  const sheet = useGlanceSheet<FeedHero>()
+  const { compact, opens } = sheet
   const glance = useCallback<HeroGlance>(
-    (hero, line) => {
-      if (compact) {
-        const own = (line as Line).props.onClick
-        return cloneElement(line as Line, {
-          onClick: (event: MouseEvent) => {
-            own?.(event)
-            if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
-            event.preventDefault()
-            setShown(hero)
-            setOpen(true)
-          },
-        })
-      }
-      return (
+    (hero, line) =>
+      compact ? (
+        opens(hero, line)
+      ) : (
         <HoverCard openDelay={280} closeDelay={120}>
           <HoverCardTrigger asChild>{line}</HoverCardTrigger>
           <HeroPeekCard data={data} hero={hero} />
         </HoverCard>
-      )
-    },
-    [compact, data],
+      ),
+    [compact, opens, data],
   )
   return (
     <Glance.Provider value={glance}>
       {children}
       {compact && (
-        <PublicDrawer open={open} onOpenChange={setOpen}>
-          <PublicDrawerContent title={text("Xem nhanh tướng", "Hero at a glance")}>
+        <PublicDrawer {...sheet.root}>
+          <PublicDrawerContent title={text("Xem nhanh tướng", "Hero at a glance")} {...sheet.content}>
             {/* The page stays under the sheet, so a way out of the card closes it. */}
             <div
               className="tn-hero-glance-sheet"
-              onClick={(event) => (event.target as Element).closest("a") && setOpen(false)}
+              onClick={(event) => (event.target as Element).closest("a") && sheet.close()}
             >
-              {shown && <HeroPeek data={data} hero={shown} />}
+              {sheet.shown && <HeroPeek data={data} hero={sheet.shown} />}
             </div>
           </PublicDrawerContent>
         </PublicDrawer>

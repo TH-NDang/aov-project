@@ -124,10 +124,17 @@
   font-weight: 600;
   line-height: 20px;
 }
+/* A long name takes a second line rather than lose its end. */
 .tn-today-side > span:not(.stream-image) {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+/* An open slot says in full which match it waits for, on as many lines as it takes. */
+.tn-today-side[data-open] > span:not(.stream-image) {
+  -webkit-line-clamp: none;
 }
 .tn-today-side > b {
   font-size: 15px;

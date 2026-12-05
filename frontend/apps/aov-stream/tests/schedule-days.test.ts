@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { matchesOnDay } from "../src/lib/schedule-days.ts"
+import { matchesOnDay, startsOnAnotherDay } from "../src/lib/schedule-days.ts"
 import { competition, matchesOf } from "./fixtures/competition.ts"
 
 const ZONE = "Asia/Ho_Chi_Minh"
@@ -28,4 +28,18 @@ test("a day of a month calendar is the organizer's, as the calendar counts it, w
     [keys(matchesOnDay(entries, "2026-12-05", ZONE)), keys(matchesOnDay(entries, "2026-12-06", ZONE))],
     [[], ["late"]],
   )
+})
+
+test("a match under a day of the organizer's calendar says when it starts on another day for the reader", () => {
+  const entries = matchesOf(
+    competition([
+      // 13:00 on the 5th in Vietnam, 22:00 on the 4th in Los Angeles.
+      { key: "early", a: "a", b: "b", scheduledAt: "2026-12-05T06:00:00Z" },
+      // 19:00 on the 5th in Vietnam, 04:00 on the 5th in Los Angeles.
+      { key: "late", a: "c", b: "d", scheduledAt: "2026-12-05T12:00:00Z" },
+      { key: "only-day", day: "2026-12-05" },
+    ]),
+  )
+  const another = (zone: string) => keys(entries.filter((entry) => startsOnAnotherDay(entry, "2026-12-05", zone)))
+  assert.deepEqual([another("America/Los_Angeles"), another(ZONE)], [["early"], []])
 })

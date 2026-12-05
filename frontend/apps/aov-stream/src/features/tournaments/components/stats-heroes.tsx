@@ -180,7 +180,7 @@ function LaneCount({ heroes, lane }: { heroes: number; lane: Lane }) {
   const { count, rule, figures } = laneNote(heroes, lane, text)
   return (
     <p className="tn-quiet">
-      <Abbr short={count} long={rule} more={figures} />
+      <Abbr plain short={count} long={rule} more={figures} />
     </p>
   )
 }

@@ -12,7 +12,8 @@ import { MatchPeekCard } from "./match-peek"
 import "./swiss-match.css"
 
 /** Opens a match at a glance in a sheet, on a phone. */
-export type SwissPeek = (entry: CompetitionMatch) => void
+/** Opens a match in the sheet; `from` is the line pressed, where the focus goes back once the sheet closes. */
+export type SwissPeek = (entry: CompetitionMatch, from: HTMLElement) => void
 
 /** A side of a match line: the team's logo and short name, or a blank while it is still to be drawn. */
 function Side({ side }: { side: MatchSide }) {
@@ -78,12 +79,13 @@ export function SwissMatch({
   const peek = (event: MouseEvent) => {
     if (!onPeek || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
-    onPeek(entry)
+    onPeek(entry, event.currentTarget as HTMLElement)
   }
   const line = (
     <Link
       to={competitionMatchHref(entry.competition.id, entry.match.key)}
       onClick={peek}
+      aria-haspopup={onPeek ? "dialog" : undefined}
       className="tn-swiss-match"
       data-live={live || undefined}
       data-open={!drawn || undefined}

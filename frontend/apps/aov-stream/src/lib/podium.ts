@@ -1,12 +1,15 @@
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { bracketTeams, journeyEnd, teamJourney } from "./bracket-journey.ts"
-import type { BracketLayout, BracketRound } from "./bracket-model.ts"
+import { bracketResult, type BracketLayout, type BracketRound } from "./bracket-model.ts"
 import { stageDrawing } from "./bracket-rounds.ts"
 import { competitionChampion, finalTable, type Champion, type ChampionTeam } from "./champion-model.ts"
 import { competitionStatus, isElimination, playedOrder } from "./competition-model.ts"
 import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
+import { placeZones } from "./place-zones.ts"
 import { recordBoard } from "./record-board.ts"
-import { standingGroups, teamRecord, type TeamRecord } from "./standings-model.ts"
+import { standingGroups, tableOver, teamRecord, type TeamRecord } from "./standings-model.ts"
+
+type Table = CompetitionView["content"]["standings"][number]
 
 /** A team on the podium under the champion: its place, and the match it went out in where the bracket shows it. */
 export type PodiumPlace = { place: number; team: ChampionTeam; out: CompetitionMatch | null }
@@ -19,9 +22,25 @@ function tablePlaces(view: CompetitionView): PodiumPlace[] {
 }
 
 /**
- * The third and the fourth place as the last bracket of a competition tells them: the teams that went out last, as
- * long as no other team went out in the same round, where nothing tells them apart. A bracket with a match for a
- * place leaves them to the final table.
+ * The third and the fourth place as a bracket's match for the third place tells them, once it is decided: its winner
+ * third, its loser fourth.
+ */
+function thirdPlaceMatch(view: CompetitionView, layout: BracketLayout): PodiumPlace[] {
+  const node = layout.nodes.find(({ lane, round }) => lane === "place" && round.left === 0)
+  if (!node) return []
+  const { winner, loser } = bracketResult(node.entry)
+  const [third, fourth] = [winner, loser].map((id) => (id ? view.content.teams[id] : undefined))
+  if (!winner || !loser || !third || !fourth) return []
+  return [
+    { place: 3, team: { ...third, id: winner }, out: null },
+    { place: 4, team: { ...fourth, id: loser }, out: node.entry },
+  ]
+}
+
+/**
+ * The third and the fourth place as the last bracket of a competition tells them: the two teams of its match for the
+ * third place, or else the teams that went out last, as long as no other team went out in the same round, where nothing
+ * tells them apart. Other matches for a place leave them to the final table.
  */
 function bracketPlaces(view: CompetitionView, won: Champion): PodiumPlace[] {
   const { plan, teams } = view.content
@@ -29,9 +48,9 @@ function bracketPlaces(view: CompetitionView, won: Champion): PodiumPlace[] {
   const last = playedOrder(played, plan.matches).at(-1)
   if (!last || last.format === "ROUND_ROBIN") return []
   const layout = stageDrawing(view, last)
-  if (layout.nodes.some(({ lane }) => lane === "place")) return []
   const order = bracketTeams(layout)
   if (order[0] !== won.winner.id || order[1] !== won.runnerUp?.id) return []
+  if (layout.nodes.some(({ lane }) => lane === "place")) return thirdPlaceMatch(view, layout)
   const outIn = (id: string | undefined) => (id ? teamJourney(layout, id).at(-1)?.node : undefined)
   const places: PodiumPlace[] = []
   for (const index of [2, 3]) {
@@ -108,11 +127,40 @@ export type TeamEnd = {
   rank: number | null
 }
 
+/** Out of a stage's table, at its place there. */
+const outOfTable = (stage: CompetitionStage, rank: number): TeamEnd => ({
+  stage,
+  ends: "out",
+  out: null,
+  round: null,
+  rank,
+})
+
+/**
+ * The teams a final table puts out while the competition runs: those whose place the table's own zones call out, as the
+ * table shows them. Places a later stage still waits for keep their teams, and while it has a side no seed speaks for,
+ * nobody is out.
+ */
+function outOfFinalTable(view: CompetitionView, stage: CompetitionStage, table: Table): Map<string, TeamEnd> {
+  const out = new Map<string, TeamEnd>()
+  if (!tableOver(view, table)) return out
+  const groups = standingGroups(view, table)
+  for (const { rows } of groups) {
+    const { zones, ways } = placeZones(view, stage, rows, true, groups.length === 1)
+    rows.forEach((row, index) => {
+      const way = ways.get(row.teamId) ?? zones.find(({ from, to }) => from <= index + 1 && index + 1 <= to)?.way
+      if (way?.kind === "OUT") out.set(row.teamId, outOfTable(stage, row.rank))
+    })
+  }
+  return out
+}
+
 /**
  * Where the stages of a competition have left each team so far, the latest stage that settled it winning: out of a
- * bracket in the match it lost last; through or out of a stage played on records, as a Swiss stage is; and, once the
- * competition is over, out of a table at its place there when it went on to no later stage. Teams no stage has settled
- * yet are left out, and so are the two finalists, whom the podium names.
+ * bracket in the match it lost last; through or out of a stage played on records, as a Swiss stage is; and out of a
+ * table at its place there: once the competition is over, when it went on to no later stage, and before that, once
+ * the table is final and its zones put the place out. Teams no stage has settled yet are left out, and so are the two
+ * finalists, whom the podium names.
  */
 export function teamEnds(view: CompetitionView, now = Date.now()): Map<string, TeamEnd> {
   const ends = new Map<string, TeamEnd>()
@@ -139,11 +187,14 @@ export function teamEnds(view: CompetitionView, now = Date.now()): Map<string, T
       return
     }
     const table = view.content.standings.find((item) => item.stageCode === stage.code)
-    if (!over || !table) return
+    if (!table) return
+    if (!over) {
+      for (const [id, end] of outOfFinalTable(view, stage, table)) ends.set(id, end)
+      return
+    }
     const later = new Set(stages.slice(index + 1).flatMap((next) => stageTeams(view, next)))
     for (const { rows } of standingGroups(view, table))
-      for (const row of rows)
-        if (!later.has(row.teamId)) ends.set(row.teamId, { stage, ends: "out", out: null, round: null, rank: row.rank })
+      for (const row of rows) if (!later.has(row.teamId)) ends.set(row.teamId, outOfTable(stage, row.rank))
   })
   return ends
 }

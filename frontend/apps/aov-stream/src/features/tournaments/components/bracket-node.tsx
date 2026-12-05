@@ -148,7 +148,8 @@ export function BracketMatch({
   numbers: Map<string, number>
   /** Whether the heading of its round names a single day, so the card gives the hour alone. */
   oneDay: boolean
-  onPeek?: (entry: CompetitionMatch) => void
+  /** Opens the match in the sheet; `from` is the card pressed, where the focus goes back. */
+  onPeek?: (entry: CompetitionMatch, from: HTMLElement) => void
 }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
@@ -158,11 +159,12 @@ export function BracketMatch({
   const peek = (event: MouseEvent) => {
     if (!onPeek || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
-    onPeek(entry)
+    onPeek(entry, event.currentTarget as HTMLElement)
   }
   const card = (
     <Link
       onClick={peek}
+      aria-haspopup={onPeek ? "dialog" : undefined}
       className="tn-node"
       to={competitionMatchHref(entry.competition.id, entry.match.key)}
       style={place}

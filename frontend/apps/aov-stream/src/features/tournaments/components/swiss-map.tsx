@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useMemo, useRef } from "react"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { drawOfRound } from "@aov/community-contracts/draw-links"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
@@ -9,6 +9,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { matchWinner } from "../../../lib/competition-model"
 import { planZone, type CompetitionMatch } from "../../../lib/match-model"
 import { swissPlace, type SwissMap as Map } from "../../../lib/swiss-map"
+import { useGlanceSheet } from "../../../lib/use-glance-sheet"
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { DrawMark } from "./draw-player"
@@ -29,7 +30,7 @@ function RoundDraw({ view, stage, round }: { view: CompetitionView; stage: Compe
  * with its hour or its score, the records that send teams on or out among them; between the columns the lines that lead
  * each round into the next. Pointing at a match shows it at a glance; on a phone a tap opens that in a sheet, and the
  * columns slide sideways. Back from a match the sheet stands where it was left. A team followed keeps its frames and
- * matches lit while the rest steps back, the frame where it stands now marked.
+ * matches lit while the rest steps back, the frame where it stands now marked and in sight.
  */
 export function SwissMap({
   view,
@@ -46,26 +47,32 @@ export function SwissMap({
   const now = useNow()
   const today = dayKeyInZone(now, planZone(view.content.plan))
   const compact = usePageLayout() === "compact"
-  const [peek, setPeek] = useState<CompetitionMatch | null>(null)
+  const glance = useGlanceSheet<CompetitionMatch>()
   const sheet = useRef<HTMLDivElement>(null)
   const ties = useSwissTies(sheet, map)
-  // A first visit opens at the round being played, the first with a match still to be won, when it is out of sight.
+  const place = useMemo(() => (followed ? swissPlace(map, followed) : null), [map, followed])
+  // The team the sheet last stood for; only a change of team moves the sheet, below.
+  const seen = useRef(followed)
+  // The round being played: the first with a match still to be won.
   const current = map.columns.findIndex((column) =>
     column.groups.some((group) =>
       group.sittings.some((sitting) => sitting.matches.some((entry) => !matchWinner(entry))),
     ),
   )
+  // A first visit opens where the team followed stands now, such as from a shared link, or else at the round being
+  // played, when that round is out of sight. A team picked anew glides there from where the sheet stands, below.
   useSidewaysPlace(
     sheet,
     `swiss place:${view.id}`,
     (box) => {
-      const column = box.querySelectorAll<HTMLElement>("[data-column]")[current]
-      if (!column || current < 1 || column.offsetLeft + column.offsetWidth <= box.clientWidth) return null
+      if (seen.current !== followed) return null
+      const at = place ? place.column : current
+      const column = box.querySelectorAll<HTMLElement>("[data-column]")[at]
+      if (!column || at < 1 || column.offsetLeft + column.offsetWidth <= box.clientWidth) return null
       return column.offsetLeft - parseFloat(getComputedStyle(box).paddingLeft || "0")
     },
     map,
   )
-  const place = useMemo(() => (followed ? swissPlace(map, followed) : null), [map, followed])
   // A team the sheet does not hold leaves it as it is.
   const lit = place ? followed : null
   const here = (column: number, won: number, lost: number) =>
@@ -84,13 +91,12 @@ export function SwissMap({
     })
   })
   // Only a change of team moves the sheet: on the way back from a match it stands where it was left.
-  const seen = useRef(followed)
   useEffect(() => {
     if (seen.current === followed) return
     seen.current = followed
     if (followed) bring()
   }, [followed])
-  const onPeek = compact ? setPeek : undefined
+  const onPeek = compact ? glance.show : undefined
   return (
     <>
       {/* Named by its stage, as a bracket is, so the head's stage and the ways of the tables can open it. */}
@@ -152,9 +158,9 @@ export function SwissMap({
         ))}
       </div>
       {compact && (
-        <PublicDrawer open={peek != null} onOpenChange={(open) => !open && setPeek(null)}>
-          <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")}>
-            {peek && <MatchPeek entry={peek} />}
+        <PublicDrawer {...glance.root}>
+          <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")} {...glance.content}>
+            {glance.shown && <MatchPeek entry={glance.shown} />}
           </PublicDrawerContent>
         </PublicDrawer>
       )}

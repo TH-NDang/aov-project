@@ -49,6 +49,16 @@ export function scheduleDayMarks(
 }
 
 /**
+ * Whether a match listed under a day of a calendar kept in another zone starts on another day for a reader in
+ * `timeZone`: 13:00 in Vietnam on the 5th is 22:00 on the 4th in Los Angeles. A match with only its day has that day
+ * everywhere.
+ */
+export function startsOnAnotherDay(entry: CompetitionMatch, day: string, timeZone: string) {
+  const own = dayKeyInZone(entry.match.scheduledAt, timeZone)
+  return own !== "" && own !== day
+}
+
+/**
  * The matches of one day of a calendar kept in `zone`, the day a month calendar counts them on: those with an hour
  * earliest first, then those that only have the day, in the order of the plan.
  */

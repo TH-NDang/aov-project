@@ -109,11 +109,12 @@
     gap: 2px;
     text-wrap: balance;
   }
+  /* Three lines, so a win rate keeps the number of games it holds from. */
   .tn-leader-name > span {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     font-size: 12px;
     line-height: 16px;
   }

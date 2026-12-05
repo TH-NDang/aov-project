@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -10,6 +10,7 @@ import { referenceNamesQuery } from "../../../lib/reference-api"
 import { circuitOfRegion } from "../../../lib/region-circuit"
 import { statisticsQuery } from "../../../lib/tournament-api"
 import { useNow } from "../../../lib/use-now"
+import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { PlayerGlances } from "./player-glances"
 import { RegionCircuit } from "./region-circuit"
 import { Section } from "./section"
@@ -21,15 +22,19 @@ type Entrant = CompetitionView["content"]["plan"]["entrants"][number]
 
 /**
  * The teams of one region under its heading. On a phone they stand in a row that slides, one card in view, and their
- * logos beside the heading bring each card into view.
+ * logos beside the heading bring each card into view. Back from a team, a coach or a player, the row stands where it
+ * was left; a first visit opens it at its first card.
  */
 function RegionRow({
+  id,
   title,
   note,
   toc,
   teams,
   children,
 }: {
+  /** The competition, whose rows each keep their own place. */
+  id: string
   title: ReactNode
   note: ReactNode
   toc: string
@@ -38,6 +43,7 @@ function RegionRow({
 }) {
   const compact = usePageLayout() === "compact"
   const row = useRef<HTMLDivElement>(null)
+  useSidewaysPlace(row, `teams row:${id}:${toc}`, () => null, teams.length)
   return (
     <Section title={title} note={note} toc={toc} control={compact && <SquadPicks row={row} teams={teams} />}>
       <div className="tn-squads" data-swipe="" ref={row}>
@@ -45,6 +51,20 @@ function RegionRow({
       </div>
     </Section>
   )
+}
+
+/** Whether a grid stands in one column, read again as its width changes. */
+function useOneColumn(grid: HTMLElement | null) {
+  const [one, setOne] = useState(false)
+  useLayoutEffect(() => {
+    if (!grid) return
+    const read = () => setOne(getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length === 1)
+    read()
+    const watch = new ResizeObserver(read)
+    watch.observe(grid)
+    return () => watch.disconnect()
+  }, [grid])
+  return one
 }
 
 /**
@@ -56,6 +76,9 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   const now = useNow()
   const compact = usePageLayout() === "compact"
+  // The cards of the one list are named in the list of the page's parts only while they stand one under another.
+  const [list, setList] = useState<HTMLDivElement | null>(null)
+  const oneColumn = useOneColumn(list)
   const { plan, rosters, teams } = view.content
   const statistics = useQuery(statisticsQuery(view.id))
   const names = useQuery(referenceNamesQuery)
@@ -128,6 +151,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
             return (
               <RegionRow
                 key={via}
+                id={view.id}
                 title={regionName(via)}
                 note={circuit && circuit.name !== via ? `${circuit.name} · ${count}` : count}
                 toc={via}
@@ -142,8 +166,8 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
             )
           })
         ) : (
-          <div className="tn-squads">
-            {ordered.map((entrant) => squad(entrant, { region: ownRegion(entrant), marked: compact }))}
+          <div className="tn-squads" ref={setList}>
+            {ordered.map((entrant) => squad(entrant, { region: ownRegion(entrant), marked: compact && oneColumn }))}
           </div>
         )}
       </div>

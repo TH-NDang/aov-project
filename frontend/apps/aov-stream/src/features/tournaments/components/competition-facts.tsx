@@ -7,8 +7,9 @@ import { GoLink } from "../../../components/go-link"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { codeName, COMPETITION_TYPE_NAMES, VENUE_MODE_NAMES } from "../../../lib/competition-model"
-import { stageName } from "../../../lib/match-labels"
+import { dayMoment } from "../../../lib/match-days"
 import { useNow } from "../../../lib/use-now"
+import { stageName } from "../../../lib/match-labels"
 import { RegionCircuit } from "./region-circuit"
 
 /**
@@ -25,8 +26,12 @@ export function CompetitionFacts({ view, wide = false }: { view: CompetitionView
     circuit &&
     (circuit.shortName && circuit.shortName !== circuit.name ? `${circuit.name} (${circuit.shortName})` : circuit.name)
   const venues = plan.venues.filter((venue) => venue.name || venue.city)
-  // Every time on the page is shown in the reader's zone; the schedule's own is worth a line only where it differs.
-  const on = tournament.startsOn ?? now
+  // Every time on the page is shown in the reader's zone; the schedule's own is worth a line only where it differs. Clocks
+  // that change with the season may agree on one day and not another, so both are read now while the event is played,
+  // at noon of its first day before it starts, and at noon of its last once it is over.
+  const first = tournament.startsOn && plan.timezone ? dayMoment(tournament.startsOn, plan.timezone) : Number.NaN
+  const last = tournament.endsOn && plan.timezone ? dayMoment(tournament.endsOn, plan.timezone) : first
+  const on = Number.isNaN(first) ? now : Math.min(Math.max(now, first), Number.isNaN(last) ? first : last)
   const scheduleZone =
     plan.timezone &&
     (!isValidTimeZone(plan.timezone) || utcOffsetLabel(plan.timezone, on) !== utcOffsetLabel(reader, on)) &&
