@@ -113,7 +113,8 @@ const present = (selection?: Selection | null): selection is Selection => !!(sel
 
 /**
  * One team in one game: its five heroes in lane order on the colour of the side of the map it played, the hero of the
- * game's MVP framed in gold, and under them the heroes it banned. The team that took the game wears the green of a win.
+ * game's MVP framed in gold, and under them the heroes it banned, each opening its card as a pick does. The team that
+ * took the game wears the green of a win.
  */
 function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; slot: "a" | "b"; won: boolean }) {
   const { text } = useStreamLocale()
@@ -148,7 +149,6 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
               catalog={game.catalog}
               kind="heroes"
               selection={ban}
-              peek={false}
               className={`tn-peek-ban ${BAN_FACE}`}
             />
           ))}
