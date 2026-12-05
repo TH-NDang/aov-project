@@ -31,6 +31,7 @@ export type HeadTeam = {
   /** The team's own colour and how its logo stands on it, for a team plate. */
   brandColor?: string | null
   brandLogo?: BrandLogo | null
+  plateLogoUrl?: string | null
   score: number | null
   won: boolean
   lost: boolean

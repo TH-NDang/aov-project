@@ -160,6 +160,7 @@ export type MatchSide = {
   /** The team's own colour and how its logo stands on it, for a team plate. */
   brandColor?: string | null
   brandLogo?: BrandLogo | null
+  plateLogoUrl?: string | null
   /** False while the slot waits for a seed or for the result of another match. */
   known: boolean
   score: number | null
@@ -239,6 +240,7 @@ export function matchSides(entry: CompetitionMatch, locale = "vi-VN"): [MatchSid
       logoDarkUrl: team?.logoDarkUrl,
       brandColor: team?.brandColor,
       brandLogo: team?.brandLogo,
+      plateLogoUrl: team?.plateLogoUrl,
       known: !!team,
       score: (key === "a" ? result?.scoreA : result?.scoreB) ?? null,
       won: winner === key,

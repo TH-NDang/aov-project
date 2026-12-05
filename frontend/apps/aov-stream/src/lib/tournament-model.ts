@@ -139,6 +139,7 @@ export type SeriesTeam = {
   /** The team's own colour and how its logo stands on it, for a team plate. */
   brandColor?: string | null
   brandLogo?: BrandLogo | null
+  plateLogoUrl?: string | null
   /** Games won in the series, once its result is recorded. */
   score: number | null
   won: boolean
@@ -167,6 +168,7 @@ export function seriesTeams(game: Pick<PublishedGame, "series" | "teams">, local
       logoDarkUrl: team?.logoDarkUrl,
       brandColor: team?.brandColor,
       brandLogo: team?.brandLogo,
+      plateLogoUrl: team?.plateLogoUrl,
       score,
       won: ahead,
       lost: decided && !ahead,
