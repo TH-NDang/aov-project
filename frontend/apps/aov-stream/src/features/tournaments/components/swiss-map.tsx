@@ -147,45 +147,52 @@ function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
 }
 
 /**
- * The lines of the sheet: from every day of a group to the two records its winners and its losers move on to, drawn the
- * way a bracket ties its matches, the days of one group meeting halfway. They are measured from the cards as they
- * stand, and again whenever the sheet changes size.
+ * The lines of the sheet, drawn the way the organizer draws them: from the middle of a round one line into the gap, where
+ * a bar runs the height of the next round and meets every record of it at its head. They are measured from the cards as
+ * they stand, and again whenever the sheet changes size.
  */
 function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
-  const [ties, setTies] = useState<{ size: [number, number]; paths: [string, "won" | "lost"][] }>({
-    size: [0, 0],
-    paths: [],
-  })
+  const [ties, setTies] = useState<{ size: [number, number]; paths: string[] }>({ size: [0, 0], paths: [] })
   useLayoutEffect(() => {
     const box = sheet.current
     if (!box) return
     const measure = () => {
       const origin = box.getBoundingClientRect()
-      const place = (card: Element) => {
-        const rect = card.getBoundingClientRect()
-        const left = rect.left - origin.left + box.scrollLeft
-        const top = rect.top - origin.top + box.scrollTop
-        return { left, right: left + rect.width, middle: top + rect.height / 2 }
-      }
-      const at = (key: string) => {
-        const card = box.querySelector(`[data-record="${key}"]`)
-        return card ? place(card) : null
-      }
-      const paths: [string, "won" | "lost"][] = []
-      for (const column of map.columns)
-        for (const group of column.groups) {
-          const days = box.querySelectorAll(`[data-record="${record(group.won, group.lost)}"] > [data-sitting]`)
-          for (const from of [...days].map(place))
-            for (const [next, way] of [
-              [record(group.won + 1, group.lost), "won"],
-              [record(group.won, group.lost + 1), "lost"],
-            ] as const) {
-              const to = at(next)
-              if (!to || to.left <= from.right) continue
-              const turn = from.right + (to.left - from.right) / 2
-              paths.push([`M${from.right} ${from.middle}H${turn}V${to.middle}H${to.left}`, way])
-            }
-        }
+      const x = (at: number) => Math.round(at - origin.left + box.scrollLeft)
+      const y = (at: number) => Math.round(at - origin.top + box.scrollTop)
+      const columns = [...box.querySelectorAll("[data-column]")].map((column) =>
+        [...column.querySelectorAll("[data-record]")].map((card) => {
+          const rect = card.getBoundingClientRect()
+          const head = (card.querySelector("header") ?? card).getBoundingClientRect()
+          return {
+            left: x(rect.left),
+            right: x(rect.right),
+            top: y(rect.top),
+            bottom: y(rect.bottom),
+            head: y(head.top + head.height / 2),
+          }
+        }),
+      )
+      const paths: string[] = []
+      columns.forEach((from, index) => {
+        const to = columns[index + 1]
+        if (!from.length || !to?.length) return
+        const start = Math.max(...from.map(({ right }) => right))
+        const end = Math.min(...to.map(({ left }) => left))
+        if (end <= start) return
+        const turn = Math.round(start + (end - start) / 2)
+        const middle = Math.round(
+          (Math.min(...from.map(({ top }) => top)) + Math.max(...from.map(({ bottom }) => bottom))) / 2,
+        )
+        const heads = to.map(({ head }) => head)
+        paths.push(
+          [
+            `M${start} ${middle}H${turn}`,
+            `M${turn} ${Math.min(middle, ...heads)}V${Math.max(middle, ...heads)}`,
+            ...to.map(({ left, head }) => `M${turn} ${head}H${left}`),
+          ].join(""),
+        )
+      })
       setTies({ size: [box.scrollWidth, box.scrollHeight], paths })
     }
     measure()
@@ -200,8 +207,8 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
 /**
  * A Swiss stage as its organizer's draw sheet lays it out: a column a round, all of one width, each with the groups of
  * the teams that share a record spread down its height, a box for every day a group plays and a line for every match
- * with its hour or its score; between the columns the lines that take winners up and losers down to the records that
- * send teams on or out. On a phone the columns slide sideways.
+ * with its hour or its score, the records that send teams on or out among them; between the columns the lines that lead
+ * each round into the next. On a phone the columns slide sideways.
  */
 export function SwissMap({ view, map }: { view: CompetitionView; map: Map }) {
   const { text } = useStreamLocale()
@@ -212,12 +219,12 @@ export function SwissMap({ view, map }: { view: CompetitionView; map: Map }) {
   return (
     <div ref={sheet} className="tn-swiss" role="list" aria-label={text("Sơ đồ vòng Swiss", "Swiss stage map")}>
       <svg className="tn-swiss-ties" width={ties.size[0]} height={ties.size[1]} aria-hidden="true">
-        {ties.paths.map(([path, way]) => (
-          <path key={path} d={path} data-way={way} />
+        {ties.paths.map((path) => (
+          <path key={path} d={path} />
         ))}
       </svg>
       {map.columns.map((column, index) => (
-        <div key={index} className="tn-swiss-column" role="listitem">
+        <div key={index} className="tn-swiss-column" role="listitem" data-column="">
           <h3>{column.round ? text(`Lượt ${column.round}`, `Round ${column.round}`) : text("Kết thúc", "End")}</h3>
           <div className="tn-swiss-body">
             {column.on.map((exit) => (

@@ -1,6 +1,6 @@
 /* The rounds of a Swiss stage side by side like the organizer's sheet: columns of one width, groups lean green or red
-   with their record and spread down the column's height, a box for each day a group plays, lines taking winners up and
-   losers down to the next round, and the records that end a stage as solid green and red tickets. */
+   with their record and spread down the column's height, a box for each day a group plays, a bracket line leading each
+   round into the next, and the records that end a stage as solid green and red tickets. */
 .tn-swiss {
   /* Positioned, so the lines and the hidden words of its abbreviations scroll with it instead of widening the page. */
   position: relative;
@@ -23,12 +23,6 @@
   fill: none;
   stroke: var(--hub-border-strong);
   stroke-width: 1.5;
-}
-.tn-swiss-ties > path[data-way="won"] {
-  stroke: color-mix(in srgb, var(--hub-success) 45%, var(--hub-border-strong));
-}
-.tn-swiss-ties > path[data-way="lost"] {
-  stroke: color-mix(in srgb, var(--hub-danger) 40%, var(--hub-border-strong));
 }
 .tn-swiss-column {
   display: flex;
