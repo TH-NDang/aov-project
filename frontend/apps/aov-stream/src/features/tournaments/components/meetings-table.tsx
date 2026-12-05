@@ -63,7 +63,7 @@ export function MeetingsTable({
             <td />
             {teams.map((team) => (
               <th key={team} scope="col" title={fullName(team)} data-followed={team === followed || undefined}>
-                {room.crests && <MeetingsCrest view={view} teamId={team} />}
+                <MeetingsCrest view={view} teamId={team} />
                 <span className={room.crests ? "sr-only" : undefined}>{names.team(team)}</span>
               </th>
             ))}
