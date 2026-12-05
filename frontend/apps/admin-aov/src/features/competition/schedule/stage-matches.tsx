@@ -4,7 +4,7 @@ import { Trophy } from "lucide-react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { cn } from "@aov/ui/lib/utils"
 import { Segmented } from "@/components/segmented"
-import { roundBoxes } from "../model/round-boxes"
+import { boxParts, roundBoxes } from "../model/round-boxes"
 import { swissSheet } from "../model/swiss-sheet"
 import type { MatchPanelMode } from "../workspace/match-panel"
 import { defaultGroupMode, groupMatches, hasScore, matchLabel, type GroupMode } from "../workspace/model"
@@ -36,9 +36,9 @@ type LeagueLayout = "boxes" | GroupMode
 export function LeagueMatches({ ws, stage, matches, shown, narrowed, focus, focusMode, teamIds }: StageProps) {
   const compact = usePageLayout() === "compact"
   const { timezone } = ws.plan
-  const boxes = useMemo(
-    () => roundBoxes(stage.code, matches, timezone, ws.resolved, new Set(shown.map((match) => match.key))),
-    [stage.code, matches, shown, timezone, ws.resolved],
+  const parts = useMemo(
+    () => boxParts(stage, matches, timezone, ws.resolved, new Set(shown.map((match) => match.key))),
+    [stage, matches, shown, timezone, ws.resolved],
   )
   // The boxes come first wherever the matches fall into rounds, weeks or days; else the list as before.
   const stepped = useMemo(
@@ -77,7 +77,7 @@ export function LeagueMatches({ ws, stage, matches, shown, narrowed, focus, focu
         </div>
         {layout === "boxes" ? (
           shown.length > 0 && (
-            <RoundBoxGrid key={stage.code} ws={ws} boxes={boxes} focus={focus} focusMode={focusMode} />
+            <RoundBoxGrid key={stage.code} ws={ws} parts={parts} focus={focus} focusMode={focusMode} />
           )
         ) : (
           <MatchGroups

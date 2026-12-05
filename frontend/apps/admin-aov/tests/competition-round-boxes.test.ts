@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionSlot, PlannedMatch, ResolvedMatch } from "@aov/community-contracts"
-import { legSummaries, pickedLeg, roundBoxes } from "../src/features/competition/model/round-boxes"
+import { boxParts, legSummaries, pickedLeg, roundBoxes } from "../src/features/competition/model/round-boxes"
 
 const ZONE = "Asia/Ho_Chi_Minh"
 const STAGE = { code: "RR", format: "ROUND_ROBIN", legs: 1 } as const
@@ -100,4 +100,28 @@ test("a league whose pairs meet twice offers both legs with their scores, days a
 test("no legs to pick for a league played once or a stage of another format", () => {
   assert.deepEqual(legSummaries(STAGE, league.slice(0, 3), ZONE, resolved), [])
   assert.deepEqual(legSummaries({ ...STAGE, format: "SWISS" }, league, ZONE, resolved), [])
+})
+
+test("a league played twice splits its boxes by leg, and a filter leaves out the leg it empties", () => {
+  const parts = boxParts(STAGE, league, ZONE, resolved)
+  assert.deepEqual(
+    parts.map((part) => [part.key, part.leg?.leg, part.boxes.map((box) => box.number)]),
+    [
+      ["leg-1", 1, [1, 2, 3]],
+      ["leg-2", 2, [4, 5, 6]],
+    ],
+  )
+  const narrowed = boxParts(STAGE, league, ZONE, resolved, new Set(["m5"]))
+  assert.deepEqual(
+    narrowed.map((part) => [part.key, part.leg?.total, part.boxes.map((box) => box.number)]),
+    [["leg-2", 3, [5]]],
+  )
+})
+
+test("a league played once is one part of every round, with no leg", () => {
+  const parts = boxParts(STAGE, league.slice(0, 3), ZONE, resolved)
+  assert.deepEqual(
+    parts.map((part) => [part.key, part.leg, part.boxes.length]),
+    [["all", undefined, 3]],
+  )
 })

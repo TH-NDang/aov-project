@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from "react"
 import { useNavigationType } from "react-router"
-import type { PlannedMatch } from "@aov/community-contracts"
-import { Check } from "lucide-react"
+import { legName, type PlannedMatch } from "@aov/community-contracts"
+import { Check, ChevronDown, ChevronUp } from "lucide-react"
+import { Button } from "@aov/ui/components/button"
+import { useFold } from "@aov/ui/hooks/use-fold"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayKeyInZone, formatInZone } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
 import { TeamLogo } from "@/features/esports/components/primitives"
-import type { RoundBox } from "../model/round-boxes"
+import type { BoxPart, RoundBox } from "../model/round-boxes"
 import type { MatchPanelMode } from "../workspace/match-panel"
 import { hasScore, slotText } from "../workspace/model"
 import { Chip, type Workspace } from "../workspace/parts"
+import { resultHalf, resultLogo, resultName, resultScore, sideResult } from "../workspace/result-marks"
 import { MatchSheet } from "./match-groups"
+import "./round-box-grid.css"
 
 const WEEKDAYS = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
 
@@ -37,155 +41,138 @@ export function boxTitle(box: RoundBox) {
   return "Tất cả trận"
 }
 
-/** The short name of a box on a phone's jump chips. */
-function boxChip(box: RoundBox) {
-  if (box.kind === "ROUND") return `V${box.number}`
-  if (box.kind === "WEEK") return `T${box.number}`
-  if (box.kind === "MATCHDAY") return `N${box.number}`
-  return box.days[0] ? shortDay(box.days[0]) : "–"
-}
-
 /** A match that should have been played by now and still has no score. */
 const overdue = (ws: Workspace, match: PlannedMatch, now: number) =>
   !hasScore(ws.resolved.get(match.key)) && !!match.scheduledAt && Date.parse(match.scheduledAt) < now
 
+/** Which rounds a part spans ("rounds 10–18" in Vietnamese), where its boxes are numbered alike. */
+function roundSpan(boxes: RoundBox[]) {
+  const [first, last] = [boxes[0]!, boxes.at(-1)!]
+  if (first.kind !== last.kind || !first.number || !last.number) return null
+  const span = first.number === last.number ? `${first.number}` : `${first.number}–${last.number}`
+  if (first.kind === "ROUND") return `vòng ${span}`
+  if (first.kind === "WEEK") return `tuần ${span}`
+  if (first.kind === "MATCHDAY") return `ngày ${span}`
+  return null
+}
+
+/** The box a schedule opens on: the round of the match a link asked for, else the first one still waiting for a score. */
+function openingBox(boxes: RoundBox[], asked?: string) {
+  const box = asked
+    ? boxes.find((entry) => entry.matches.some((match) => match.key === asked))
+    : boxes.find((entry) => entry.scored < entry.matches.length)
+  return box?.key ?? null
+}
+
 /**
- * A league's matches, a box to each round: the round's days, then each match on one line with the winner's half
- * tinted. A wide screen lays the boxes out in a grid; a phone puts them side by side to swipe through, with a chip for
- * each round above them. A line opens its match in a sheet, which holds every action the detailed list has.
+ * A league's matches as Stream lays them out, a box to each round: the round's days, then each match on one line with
+ * the winner's half tinted. The latest comes first: a league played twice shows its second leg, then its first, each
+ * under its name with how far its scores are, and in each its last round first. On a wide screen the boxes fill the
+ * width in columns, two rows of them shown and the rest folded under a fade until asked for; on a phone they stand in
+ * one row a finger swipes, one in view with the edge of the next. Either opens on the round of the match asked for, else
+ * the first one still waiting for a score. A line opens its match in a sheet, which holds every action the detailed
+ * list has.
  */
 export function RoundBoxGrid({
   ws,
-  boxes,
+  parts,
   focus,
   focusMode,
 }: {
   ws: Workspace
-  boxes: RoundBox[]
+  parts: BoxPart[]
   /** The open match, kept in the address. */
   focus?: string
   focusMode?: MatchPanelMode
 }) {
   const compact = usePageLayout() === "compact"
-  const track = useRef<HTMLDivElement>(null)
-  const chips = useRef<HTMLDivElement>(null)
+  const frame = useRef<HTMLDivElement>(null)
   const navigation = useNavigationType()
   // A link scrolls to the match it names once; Back leaves the scroll where it was.
   const [arrivedAt] = useState(() => (navigation === "POP" ? undefined : focus))
   const [now] = useState(() => Date.now())
+  const boxes = parts.flatMap((part) => part.boxes)
   const opened = focus ? boxes.flatMap((box) => box.matches).find((match) => match.key === focus) : undefined
-  // A phone opens on the round of the match asked for, else the first one still waiting for a score.
-  const start = Math.max(
-    0,
-    boxes.findIndex((box) =>
-      focus ? box.matches.some((match) => match.key === focus) : box.scored < box.matches.length,
-    ),
-  )
-  const [current, setCurrent] = useState(start)
-  const open = (key: string | null) => ws.keep({ key: key ?? undefined, match: undefined, open: undefined })
-
-  const jump = (index: number, smooth = true) => {
-    const list = track.current
-    const box = list?.children[index] as HTMLElement | undefined
-    if (!list || !box) return
-    list.scrollTo({
-      left: list.scrollLeft + box.getBoundingClientRect().left - list.getBoundingClientRect().left,
-      behavior: smooth ? "smooth" : "auto",
-    })
-    setCurrent(index)
-  }
+  // Where the rounds open is picked again only when other rounds show: a score entered or a match opened leaves the
+  // rounds where the reader has them.
+  const layout = boxes.map((box) => box.key).join(",")
+  const [opening, setOpening] = useState(() => ({ layout, key: openingBox(boxes, arrivedAt) }))
+  if (opening.layout !== layout) setOpening({ layout, key: openingBox(boxes) })
+  const { open, fold, folds, toggle } = useFold(frame, { enabled: !compact, start: opening.key, version: layout })
+  const close = (key: string | null) => ws.keep({ key: key ?? undefined, match: undefined, open: undefined })
   useEffect(() => {
-    if (compact) jump(start, false)
-    // Only where the list opens: later scores must not pull the reader back to another round.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compact])
-  // The chip of the round in view stays in sight, centred when the row has to move.
-  useEffect(() => {
-    const row = chips.current
-    const chip = row?.children[current] as HTMLElement | undefined
-    if (!row || !chip) return
-    const offset = chip.getBoundingClientRect().left - row.getBoundingClientRect().left
-    if (offset < 16 || offset + chip.offsetWidth > row.clientWidth - 16)
-      row.scrollBy({ left: offset - (row.clientWidth - chip.offsetWidth) / 2 })
-  }, [current])
-  const onScroll = () => {
-    const list = track.current
-    if (!list) return
-    const left = list.getBoundingClientRect().left
-    let nearest = 0
-    Array.from(list.children).forEach((child, index) => {
-      const distance = Math.abs(child.getBoundingClientRect().left - left)
-      const best = Math.abs(list.children[nearest]!.getBoundingClientRect().left - left)
-      if (distance < best) nearest = index
-    })
-    setCurrent(nearest)
-  }
+    const row = frame.current
+    if (!row || !compact) return
+    const box = opening.key && row.querySelector<HTMLElement>(`[data-box="${CSS.escape(opening.key)}"]`)
+    const left = box ? box.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft : 0
+    row.scrollTo({ left })
+  }, [compact, opening])
+  const named = parts.some((part) => part.leg)
 
   return (
-    <div className="space-y-2.5">
-      {compact && boxes.length > 1 && (
-        <div
-          ref={chips}
-          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden"
-          role="group"
-          aria-label="Đến vòng"
-        >
-          {boxes.map((box, index) => {
-            const late = box.matches.some((match) => overdue(ws, match, now))
-            const done = box.scored === box.matches.length
-            return (
-              <button
-                key={box.key}
-                type="button"
-                aria-pressed={index === current}
-                aria-label={boxTitle(box)}
-                onClick={() => jump(index)}
-                className={cn(
-                  "type-label relative inline-flex h-9 min-w-11 shrink-0 items-center justify-center rounded-md border px-2.5 tabular-nums",
-                  index === current
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "bg-card text-muted-foreground",
-                )}
-              >
-                {boxChip(box)}
-                {(done || late) && (
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full",
-                      late ? "bg-(--aov-warning)" : "bg-(--aov-success)",
-                      index === current && "bg-primary-foreground",
-                    )}
-                  />
-                )}
-              </button>
-            )
-          })}
-        </div>
-      )}
+    <div className="grid min-w-0 gap-2.5">
       <div
-        ref={track}
-        onScroll={compact ? onScroll : undefined}
-        className={cn(
-          compact
-            ? "-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [&::-webkit-scrollbar]:hidden [&>*]:w-[86%] [&>*]:shrink-0 [&>*]:snap-start"
-            : "grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] items-start gap-3",
-        )}
+        ref={frame}
+        className={cn("esp-rounds", compact && "-mx-4 scroll-px-4 px-4 pb-1")}
+        data-phone={compact || undefined}
+        data-folded={fold ? (fold.below ? "below" : "above") : undefined}
+        style={fold ? { maxHeight: fold.height } : undefined}
       >
-        {boxes.map((box) => (
-          <Box
-            key={box.key}
-            ws={ws}
-            box={box}
-            focus={focus}
-            arrivedAt={compact ? undefined : arrivedAt}
-            now={now}
-            onOpen={open}
-          />
-        ))}
+        {[...parts].reverse().map((part) => {
+          const span = roundSpan(part.boxes)
+          const leg = part.leg
+          return (
+            <section
+              key={part.key}
+              className="esp-rounds-part"
+              data-fold-part
+              aria-label={leg ? legName(leg.leg, leg.count, (vietnamese) => vietnamese) : undefined}
+            >
+              {named && leg && (
+                <header className="esp-rounds-head" data-fold-head>
+                  <span className="type-label whitespace-nowrap text-primary">
+                    {legName(leg.leg, leg.count, (vietnamese) => vietnamese)}
+                  </span>
+                  <span className="type-meta truncate">
+                    {[daySpan(leg.first, leg.last), span].filter(Boolean).join(" · ")}
+                  </span>
+                  <Chip tone={leg.scored === leg.total ? "ok" : "warn"}>
+                    {leg.scored}/{leg.total}
+                  </Chip>
+                </header>
+              )}
+              <div className="esp-rounds-boxes">
+                {[...part.boxes].reverse().map((box) => (
+                  <Box
+                    key={box.key}
+                    ws={ws}
+                    box={box}
+                    focus={focus}
+                    arrivedAt={compact ? undefined : arrivedAt}
+                    now={now}
+                    onOpen={close}
+                  />
+                ))}
+              </div>
+            </section>
+          )
+        })}
       </div>
+      {folds && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className={cn("relative z-[2] justify-self-center rounded-full", !open && "-mt-9")}
+          aria-expanded={open}
+          onClick={toggle}
+        >
+          {open ? "Thu gọn" : `Xem thêm ${fold?.hidden ?? ""} vòng`}
+          {open ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
+        </Button>
+      )}
       {compact && <p className="type-meta text-center">Vuốt ngang qua các vòng, chạm một trận để sửa.</p>}
-      {opened && <MatchSheet ws={ws} match={opened} mode={focusMode} onClose={() => open(null)} />}
+      {opened && <MatchSheet ws={ws} match={opened} mode={focusMode} onClose={() => close(null)} />}
     </div>
   )
 }
@@ -214,7 +201,7 @@ function Box({
     days.set(day, [...(days.get(day) ?? []), match])
   }
   return (
-    <section className="admin-panel min-w-0 overflow-hidden" aria-label={boxTitle(box)}>
+    <section className="admin-panel min-w-0 overflow-hidden" data-box={box.key} aria-label={boxTitle(box)}>
       <header className="flex min-h-11 items-center justify-between gap-2 border-b px-3 py-1.5">
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="type-section-title whitespace-nowrap">{boxTitle(box)}</span>
@@ -272,40 +259,34 @@ function BoxLine({
 }) {
   const line = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    if (arrived) line.current?.scrollIntoView?.({ block: "center" })
+    // Nearest, so a folded frame keeps its place and only the page moves.
+    if (arrived) line.current?.scrollIntoView?.({ block: "nearest" })
   }, [arrived])
   const row = ws.resolved.get(match.key)
   const scored = hasScore(row)
-  const won = (which: "a" | "b") =>
-    scored && (which === "a" ? row!.scoreA! > row!.scoreB! : row!.scoreB! > row!.scoreA!)
   const half = (which: "a" | "b") => {
     const id = which === "a" ? row?.teamAId : row?.teamBId
     const score = which === "a" ? row?.scoreA : row?.scoreB
     const name = id ? ws.team(id).shortName : slotText(match[which], ws.plan, ws.teams)
+    const result = sideResult(row, which)
     return (
       <span
         className={cn(
           "flex min-w-0 items-center gap-1.5 px-2",
           which === "a" && "flex-row-reverse",
-          won(which) && "bg-(--aov-success-soft)",
+          resultHalf(result),
         )}
       >
-        <span
-          className={cn(
-            "type-body w-4 shrink-0 text-center tabular-nums",
-            won(which) ? "font-semibold text-(--aov-success)" : "text-muted-foreground",
-          )}
-        >
+        <span className={cn("type-body w-4 shrink-0 text-center tabular-nums", resultScore(result))}>
           {scored ? score : ""}
         </span>
-        {id ? <TeamLogo team={ws.team(id)} size={20} /> : <span className="size-5 shrink-0 rounded bg-muted" />}
+        {id ? (
+          <TeamLogo team={ws.team(id)} size={20} className={resultLogo(result)} />
+        ) : (
+          <span className="size-5 shrink-0 rounded bg-muted" />
+        )}
         <span
-          className={cn(
-            "type-body min-w-0 truncate",
-            won(which) && "font-semibold",
-            scored && !won(which) && "text-muted-foreground",
-            !id && "text-muted-foreground",
-          )}
+          className={cn("type-body min-w-0 truncate", resultName(result), !id && "text-muted-foreground")}
           title={id ? ws.team(id).name : name}
         >
           {name}

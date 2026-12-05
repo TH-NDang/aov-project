@@ -2,17 +2,9 @@ import type { PlannedMatch } from "@aov/community-contracts"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { cn } from "@aov/ui/lib/utils"
 import { TeamLogo } from "@/features/esports/components/primitives"
-import {
-  BRACKET,
-  hasScore,
-  isThirdPlace,
-  layoutBracket,
-  matchLabel,
-  slotText,
-  type BracketLane,
-  type BracketNode,
-} from "./model"
+import { BRACKET, isThirdPlace, layoutBracket, matchLabel, slotText, type BracketLane, type BracketNode } from "./model"
 import type { Workspace } from "./parts"
+import { resultLogo, resultName, resultScore, sideResult } from "./result-marks"
 
 const LANE_NAMES = { upper: "Nhánh thắng", lower: "Nhánh thua", final: "Chung kết" } as const
 
@@ -99,21 +91,26 @@ function BracketCard({
 }) {
   const { match } = node
   const resolved = ws.resolved.get(match.key)
-  const scored = hasScore(resolved)
   const side = (which: "a" | "b") => {
     const id = which === "a" ? resolved?.teamAId : resolved?.teamBId
     const own = which === "a" ? resolved?.scoreA : resolved?.scoreB
-    const other = which === "a" ? resolved?.scoreB : resolved?.scoreA
-    const won = scored && own! > other!
+    const result = sideResult(resolved, which)
     return (
-      <span className={cn("flex h-8 items-center gap-2 px-2.5", scored && !won && "text-muted-foreground")}>
-        {id ? <TeamLogo team={ws.team(id)} size={20} /> : <span className="size-5 shrink-0 rounded bg-muted" />}
-        <span
-          className={cn("type-body min-w-0 flex-1 truncate", won && "font-semibold", !id && "text-muted-foreground")}
-        >
+      <span
+        className={cn(
+          "flex h-8 items-center gap-2 px-2.5",
+          result === "won" && "shadow-[inset_3px_0_0_var(--aov-success)]",
+        )}
+      >
+        {id ? (
+          <TeamLogo team={ws.team(id)} size={20} className={resultLogo(result)} />
+        ) : (
+          <span className="size-5 shrink-0 rounded bg-muted" />
+        )}
+        <span className={cn("type-body min-w-0 flex-1 truncate", resultName(result), !id && "text-muted-foreground")}>
           {id ? ws.team(id).name : slotText(match[which], ws.plan, ws.teams)}
         </span>
-        <span className={cn("type-body tabular-nums", won && "font-bold text-primary")}>{own ?? "–"}</span>
+        <span className={cn("type-body tabular-nums", resultScore(result))}>{own ?? "–"}</span>
       </span>
     )
   }

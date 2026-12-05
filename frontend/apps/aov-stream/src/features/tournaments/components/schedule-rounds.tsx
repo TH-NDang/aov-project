@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react"
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { Link } from "react-router"
 import { legName } from "@aov/community-contracts/stage-legs"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
+import { useFold } from "@aov/ui/hooks/use-fold"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayKeyInZone, formatCalendarDate, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -195,91 +196,6 @@ function Box({
   )
 }
 
-/** How many rows of boxes a wide screen shows before the rest folds away, and how much of the next row shows faded. */
-const SHOWN_ROWS = 2
-const PEEK = 76
-
-/** The part of a folded frame in view: from where, how tall, how many rounds stay out of it, and whether some below. */
-type Fold = { top: number; height: number; hidden: number; below: boolean }
-
-/**
- * Folds a wide screen's frame of boxes to two rows, the rows of the round given (the match on now or next) where it
- * lies further down, with the edge of the next row fading out under them. Opening it shows every round, the box at
- * the top of the fold kept where it stood on the page; folding it again brings the frame back into view.
- */
-function useFold(row: RefObject<HTMLDivElement | null>, enabled: boolean, start: string | null, version: string) {
-  const [open, setOpen] = useState(false)
-  const [fold, setFold] = useState<Fold | null>(null)
-  const kept = useRef<{ key: string; y: number } | null>(null)
-  useLayoutEffect(() => {
-    const frame = row.current
-    if (!frame || !enabled) return setFold(null)
-    if (open) return
-    const measure = () => {
-      const origin = frame.getBoundingClientRect().top - frame.scrollTop
-      const boxes = [...frame.querySelectorAll<HTMLElement>("[data-box]")].map((box) => ({
-        box,
-        top: Math.round(box.getBoundingClientRect().top - origin),
-      }))
-      const rows = [...new Set(boxes.map(({ top }) => top))].sort((x, y) => x - y)
-      if (rows.length <= SHOWN_ROWS) return setFold(null)
-      const asked = boxes.find(({ box }) => box.dataset.box === start)
-      const first = Math.min(Math.max(0, asked ? rows.indexOf(asked.top) : 0), rows.length - SHOWN_ROWS)
-      // A fold that starts further down keeps the name of its part over it.
-      const head = boxes
-        .find(({ top }) => top === rows[first])
-        ?.box.closest(".tn-rounds-part")
-        ?.querySelector<HTMLElement>(".tn-rounds-part-head")
-      const top = first === 0 ? 0 : rows[first]! - (head?.offsetHeight ?? 0) - 8
-      const after = rows[first + SHOWN_ROWS]
-      const bottom = after == null ? frame.scrollHeight : after + PEEK
-      const hidden = boxes.filter(({ top }) => top < rows[first]! || (after != null && top >= after)).length
-      setFold((now) =>
-        now && now.top === top && now.height === bottom - top && now.hidden === hidden
-          ? now
-          : { top, height: bottom - top, hidden, below: after != null },
-      )
-    }
-    measure()
-    if (typeof ResizeObserver === "undefined") return
-    const watch = new ResizeObserver(measure)
-    watch.observe(frame)
-    for (const part of frame.querySelectorAll(".tn-rounds-part")) watch.observe(part)
-    return () => watch.disconnect()
-  }, [row, enabled, start, version, open])
-  // The fold stands at its place in the frame, which does not scroll by itself.
-  useLayoutEffect(() => {
-    if (row.current && fold && !open) row.current.scrollTop = fold.top
-  }, [row, fold, open])
-  // Once opened or folded the page moves so that what was read stays in sight.
-  useLayoutEffect(() => {
-    const frame = row.current
-    const held = kept.current
-    kept.current = null
-    if (!frame) return
-    if (open && held) {
-      const box = frame.querySelector<HTMLElement>(`[data-box="${CSS.escape(held.key)}"]`)
-      if (box) window.scrollBy(0, box.getBoundingClientRect().top - held.y)
-    } else if (!open) {
-      const top = frame.getBoundingClientRect().top
-      if (top < 0) window.scrollBy(0, top - 120)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
-  const toggle = () => {
-    const frame = row.current
-    if (frame && !open) {
-      const edge = frame.getBoundingClientRect().top
-      const box = [...frame.querySelectorAll<HTMLElement>("[data-box]")].find(
-        (item) => item.getBoundingClientRect().bottom > edge + 1,
-      )
-      if (box?.dataset.box) kept.current = { key: box.dataset.box, y: box.getBoundingClientRect().top }
-    }
-    setOpen(!open)
-  }
-  return { open, fold: open ? null : fold, folds: fold != null, toggle }
-}
-
 /**
  * A schedule read by rounds, as league sites lay it out: one small box for each round with its days, every match on
  * one line, the side that won tinted. The latest comes first (the owner's choice): the last part, a league's second
@@ -318,7 +234,7 @@ export function ScheduleRounds({
     scroller.scrollTo({ left })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened, compact])
-  const { open, fold, folds, toggle } = useFold(row, !compact, next?.key ?? null, opened)
+  const { open, fold, folds, toggle } = useFold(row, { enabled: !compact, start: next?.key ?? null, version: opened })
   const named = parts.length > 1 || parts.some((part) => part.leg != null)
   return (
     <div className="tn-rounds">
@@ -333,9 +249,9 @@ export function ScheduleRounds({
         {[...parts].reverse().map((part) => {
           const span = roundSpan(part, text)
           return (
-            <section key={part.key} className="tn-rounds-part" aria-label={partName(part, parts, text)}>
+            <section key={part.key} className="tn-rounds-part" data-fold-part aria-label={partName(part, parts, text)}>
               {named && (
-                <header className="tn-rounds-part-head">
+                <header className="tn-rounds-part-head" data-fold-head>
                   <b>{partName(part, parts, text)}</b>
                   {part.days.length > 0 && (
                     <small>

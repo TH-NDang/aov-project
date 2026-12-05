@@ -27,7 +27,12 @@ import {
   type SwissSheet,
 } from "../model/swiss-sheet"
 import type { Workspace } from "../workspace/parts"
+import { resultHalf, resultLogo, resultName, resultScore, type SideResult } from "../workspace/result-marks"
 import { boxDay, daySpan } from "./round-box-grid"
+
+/** How one side of a line came out, from the winner the sheet worked out. */
+const sheetResult = (winner: SheetSide | null | undefined, side: SheetSide): SideResult =>
+  winner ? (winner === side ? "won" : "lost") : undefined
 
 /** The most draws a plan keeps, as the overview's list of them allows. */
 const MAX_DRAWS = 20
@@ -264,11 +269,16 @@ function Line({
 }) {
   const { match, scoreA, scoreB, winner } = entry
   const scored = scoreA != null && scoreB != null
-  const middle = scored
-    ? `${scoreA}–${scoreB}`
-    : match.scheduledAt
-      ? formatInZone(match.scheduledAt, ws.plan.timezone, { hour: "2-digit", minute: "2-digit" })
-      : "vs"
+  const middle = scored ? (
+    <>
+      <span className={resultScore(sheetResult(winner, "a"))}>{scoreA}</span>–
+      <span className={resultScore(sheetResult(winner, "b"))}>{scoreB}</span>
+    </>
+  ) : match.scheduledAt ? (
+    formatInZone(match.scheduledAt, ws.plan.timezone, { hour: "2-digit", minute: "2-digit" })
+  ) : (
+    "vs"
+  )
   const name = (side: SheetSide) => (entry[side] ? ws.team(entry[side]).name : "chờ xếp đội")
   return (
     <div
@@ -277,7 +287,7 @@ function Line({
         selected && "outline-2 -outline-offset-2 outline-primary",
       )}
     >
-      <Side ws={ws} sheet={sheet} round={round} group={group} entry={entry} side="a" won={winner === "a"} />
+      <Side ws={ws} sheet={sheet} round={round} group={group} entry={entry} side="a" />
       <button
         type="button"
         onClick={onSelect}
@@ -291,7 +301,7 @@ function Line({
       >
         {middle}
       </button>
-      <Side ws={ws} sheet={sheet} round={round} group={group} entry={entry} side="b" won={winner === "b"} />
+      <Side ws={ws} sheet={sheet} round={round} group={group} entry={entry} side="b" />
     </div>
   )
 }
@@ -307,7 +317,6 @@ function Side({
   group,
   entry,
   side,
-  won,
 }: {
   ws: Workspace
   sheet: SwissSheet
@@ -315,17 +324,14 @@ function Side({
   group: SheetGroup
   entry: SheetMatch
   side: SheetSide
-  won: boolean
 }) {
   const id = entry[side]
   const team = id ? ws.team(id) : null
-  const lost = !!entry.winner && !won
+  const result = sheetResult(entry.winner, side)
   const face = team ? (
     <>
-      <TeamLogo team={team} size={20} />
-      <span className={cn("type-body min-w-0 truncate", won && "font-semibold", lost && "text-muted-foreground")}>
-        {team.shortName}
-      </span>
+      <TeamLogo team={team} size={20} className={resultLogo(result)} />
+      <span className={cn("type-body min-w-0 truncate", resultName(result))}>{team.shortName}</span>
     </>
   ) : (
     <span
@@ -340,7 +346,7 @@ function Side({
   const look = cn(
     "group/side flex min-w-0 items-center gap-1.5 px-2",
     side === "a" && "flex-row-reverse",
-    won && "bg-(--aov-success-soft)",
+    resultHalf(result),
   )
   if (!ws.canEdit)
     return (

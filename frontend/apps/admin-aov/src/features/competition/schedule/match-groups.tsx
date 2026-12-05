@@ -18,6 +18,7 @@ import { TeamName } from "../peek/competitor-peek"
 import { MatchPanel, type MatchPanelMode } from "../workspace/match-panel"
 import { hasScore, matchLabel, restingTeams, slotText, type GroupMode, type MatchGroup } from "../workspace/model"
 import { Chip, type Workspace } from "../workspace/parts"
+import { resultLogo, resultName, resultScore, sideResult } from "../workspace/result-marks"
 
 const ROW = "@2xl:grid-cols-[88px_minmax(0,1fr)_72px_minmax(0,1fr)_minmax(0,auto)_20px]"
 
@@ -149,7 +150,6 @@ export function MatchSheet({
 
 function MatchSheetHead({ ws, match }: { ws: Workspace; match: PlannedMatch }) {
   const row = ws.resolved.get(match.key)
-  const scored = hasScore(row)
   return (
     <header className="space-y-2 border-b px-4 pt-1 pb-3">
       <p className="type-meta flex flex-wrap items-center gap-x-2">
@@ -167,14 +167,27 @@ function MatchSheetHead({ ws, match }: { ws: Workspace; match: PlannedMatch }) {
       {(["a", "b"] as const).map((which) => {
         const id = which === "a" ? row?.teamAId : row?.teamBId
         const score = which === "a" ? row?.scoreA : row?.scoreB
-        const won = scored && score! > (which === "a" ? row!.scoreB! : row!.scoreA!)
+        const result = sideResult(row, which)
         return (
           <div key={which} className="flex items-center gap-3">
-            {id ? <TeamLogo team={ws.team(id)} size={32} /> : <span className="size-8 shrink-0 rounded-md bg-muted" />}
-            <span className={cn("type-section-title min-w-0 flex-1 truncate", scored && !won && "opacity-70")}>
+            {id ? (
+              <TeamLogo team={ws.team(id)} size={32} className={resultLogo(result)} />
+            ) : (
+              <span className="size-8 shrink-0 rounded-md bg-muted" />
+            )}
+            <span
+              className={cn("type-section-title min-w-0 flex-1 truncate", result === "lost" && "text-muted-foreground")}
+            >
               <SideName ws={ws} match={match} which={which} />
             </span>
-            <span className={cn("type-section-title tabular-nums", won && "text-primary")}>{score ?? "–"}</span>
+            <span
+              className={cn(
+                "type-section-title tabular-nums",
+                result === "won" ? "text-(--aov-success)" : result === "lost" && "text-muted-foreground",
+              )}
+            >
+              {score ?? "–"}
+            </span>
           </div>
         )
       })}
@@ -344,20 +357,17 @@ function MatchLine({
   const unpublished = !!ws.published && (row?.scoreA ?? null) !== (live?.scoreA ?? null)
   const isToday = !!match.scheduledAt && dayKeyInZone(match.scheduledAt, ws.plan.timezone) === today
   const games = ws.games?.filter((entry) => entry.content.seriesId === match.seriesId).length
-  const won = (which: "a" | "b") =>
-    scored && (which === "a" ? row!.scoreA! > row!.scoreB! : row!.scoreB! > row!.scoreA!)
+  const result = (which: "a" | "b") => sideResult(row, which)
   const side = (which: "a" | "b", mirrored: boolean) => {
     const id = which === "a" ? row?.teamAId : row?.teamBId
     return (
-      <span
-        className={cn(
-          "flex min-w-0 items-center gap-2.5",
-          mirrored && "flex-row-reverse text-right",
-          scored && !won(which) && "text-muted-foreground",
+      <span className={cn("flex min-w-0 items-center gap-2.5", mirrored && "flex-row-reverse text-right")}>
+        {id ? (
+          <TeamLogo team={ws.team(id)} size={28} className={resultLogo(result(which))} />
+        ) : (
+          <span className="size-7 shrink-0 rounded-md bg-muted" />
         )}
-      >
-        {id ? <TeamLogo team={ws.team(id)} size={28} /> : <span className="size-7 shrink-0 rounded-md bg-muted" />}
-        <span className={cn("type-body truncate", won(which) && "font-semibold", !id && "text-muted-foreground")}>
+        <span className={cn("type-body truncate", resultName(result(which)), !id && "text-muted-foreground")}>
           {id ? ws.team(id).name : slotText(match[which], ws.plan, ws.teams)}
         </span>
       </span>
@@ -406,7 +416,14 @@ function MatchLine({
                 open && "border-primary",
               )}
             >
-              {scored ? `${row!.scoreA} : ${row!.scoreB}` : "VS"}
+              {scored ? (
+                <>
+                  <span className={resultScore(result("a"))}>{row!.scoreA}</span>&nbsp;:&nbsp;
+                  <span className={resultScore(result("b"))}>{row!.scoreB}</span>
+                </>
+              ) : (
+                "VS"
+              )}
             </span>
             {side("b", false)}
             <span className="flex items-center justify-end gap-1.5">{marks}</span>
@@ -421,7 +438,7 @@ function MatchLine({
             {(["a", "b"] as const).map((which) => (
               <span key={which} className="flex items-center justify-between gap-3">
                 {side(which, false)}
-                <span className={cn("type-body tabular-nums", won(which) && "font-bold text-primary")}>
+                <span className={cn("type-body tabular-nums", resultScore(result(which)))}>
                   {(which === "a" ? row?.scoreA : row?.scoreB) ?? "–"}
                 </span>
               </span>
