@@ -3,8 +3,8 @@ import { foldSearchText } from "@aov/ui/lib/search-text"
 import { competitionStatus } from "./competition-model.ts"
 
 /**
- * The circuit a region of entrants is named after, such as "AOG" for the teams that came through Đấu Trường Danh
- * Vọng: the one whose short name, name or other name the region is, letter case and tone marks aside.
+ * The circuit a region of entrants is named after, such as "AOG" for the teams that came through Arena of Glory: the
+ * one whose short name, name or other name the region is, letter case and tone marks aside.
  */
 export function circuitOfRegion(names: readonly ReferenceName[] | undefined, region: string) {
   const key = foldSearchText(region.trim())
