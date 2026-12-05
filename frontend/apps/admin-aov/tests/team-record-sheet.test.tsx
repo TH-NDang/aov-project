@@ -74,13 +74,13 @@ test("a team's record reads as it is until its pencil opens a form that saves th
   await rendered.unmount()
 })
 
-test("a player of the team is edited from its own pencil, with its photo shown in the list", async () => {
+test("a player of the team is listed in capitals and edited as written from its own pencil, with its photo shown", async () => {
   saved.length = 0
   const rendered = await sheet()
-  await waitFor(() => button("Sửa hồ sơ tuyển thủ Lai Bâng"))
-  assert.ok(document.querySelector('[aria-label="Ảnh Lai Bâng"]'))
+  await waitFor(() => button("Sửa hồ sơ tuyển thủ LAI BÂNG"))
+  assert.ok(document.querySelector('[aria-label="Ảnh LAI BÂNG"]'))
 
-  await click(button("Sửa hồ sơ tuyển thủ Lai Bâng"), "player pencil")
+  await click(button("Sửa hồ sơ tuyển thủ LAI BÂNG"), "player pencil")
   await type(await waitFor(() => field("Họ tên")), "Lai Bâng Thanh")
   await click(button("Lưu"), "save")
 
@@ -96,11 +96,11 @@ test("leaving a form with unsaved changes asks before they are discarded", async
   await click(await waitFor(() => button("Sửa hồ sơ đội Saigon Phantom")), "team pencil")
   await type(await waitFor(() => field("Tên viết tắt")), "SGPX")
 
-  await click(button("Sửa hồ sơ tuyển thủ Lai Bâng"), "player pencil")
+  await click(button("Sửa hồ sơ tuyển thủ LAI BÂNG"), "player pencil")
   await answerConfirm("Ở lại chỉnh sửa")
   assert.equal(field("Tên viết tắt")?.value, "SGPX")
 
-  await click(button("Sửa hồ sơ tuyển thủ Lai Bâng"), "player pencil")
+  await click(button("Sửa hồ sơ tuyển thủ LAI BÂNG"), "player pencil")
   await answerConfirm("Bỏ thay đổi")
   await waitFor(() => field("Họ tên"))
   assert.equal(saved.length, 0)

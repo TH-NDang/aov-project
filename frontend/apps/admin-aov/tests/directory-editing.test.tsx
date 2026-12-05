@@ -107,9 +107,9 @@ test("a team is edited in place and saved at the version that was read", async (
   await waitFor(() => !document.querySelector('[role="dialog"]'), "The sheet closes")
 })
 
-test("a player is folded into another profile from the list", async () => {
-  await open(<PlayerDirectory access={access(true)} />, "Fish")
-  await click(button("Gộp hồ sơ Fish"))
+test("a player is listed in capitals and folded into another profile from the list", async () => {
+  await open(<PlayerDirectory access={access(true)} />, "FISH")
+  await click(button("Gộp hồ sơ FISH"))
   const dialog = await waitFor(() => document.querySelector('[role="dialog"]'), "The merge sheet opens")
   assert.match(dialog.textContent ?? "", /Gộp vào hồ sơ khác/)
 })

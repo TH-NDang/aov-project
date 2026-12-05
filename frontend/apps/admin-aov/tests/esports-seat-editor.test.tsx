@@ -81,7 +81,7 @@ test("a press on a spell records it, says so and can be taken back", async () =>
   await click(button("Trừng trị", await spells()))
   assert.equal(top(kept).spell?.name, "Trừng trị")
   assert.equal(document.querySelector("[data-spell]"), null, "a pick closes the place")
-  assert.equal(said(kept), "Đã ghi phụ trợ của AZU Top: Trừng trị")
+  assert.equal(said(kept), "Đã ghi phụ trợ của AZU TOP: Trừng trị")
   await act(async () => kept.undo())
   assert.equal(top(kept).spell?.name, "Tốc biến")
 })
@@ -92,14 +92,14 @@ test("a spell takes no second of the video, and a pick drops the one an older ve
   await click(button("Trừng trị", await spells()))
   assert.equal(top(kept).spell?.name, "Trừng trị")
   assert.equal(top(kept).spellObservedAtSeconds, null)
-  assert.equal(said(kept), "Đã ghi phụ trợ của AZU Top: Trừng trị")
+  assert.equal(said(kept), "Đã ghi phụ trợ của AZU TOP: Trừng trị")
 })
 
 test("a press on the recorded spell takes it off", async () => {
   const kept = await editor()
   await click(button("Tốc biến", await spells()))
   assert.equal(top(kept).spell?.name, null)
-  assert.equal(said(kept), "Đã bỏ phụ trợ của AZU Top")
+  assert.equal(said(kept), "Đã bỏ phụ trợ của AZU TOP")
 })
 
 test("a spell the catalog does not have is written by its name and stands among the others", async () => {
@@ -121,7 +121,7 @@ test("another player keeps the part, so one part is recorded down a team", async
   await pick('[data-enchantment="abyss-3"]')
   const names = kept.content().sides[0]!.participants.map(({ enchantments }) => enchantments.entries[0]?.selection.name)
   assert.deepEqual(names.slice(0, 2), ["Thần quang", "Đấu khí"])
-  assert.equal(said(kept), "Đã ghi phù hiệu của AZU Jungle: Đấu khí")
+  assert.equal(said(kept), "Đã ghi phù hiệu của AZU JUNGLE: Đấu khí")
 })
 
 test("a place of the emblems offers only what fits it, and Escape closes it", async () => {
@@ -178,7 +178,7 @@ test("the second a part was seen is taken from the video, gone to and cleared", 
   const kept = await editor({ target: { seat: "BLUE:TOP", part: "arcana" } })
   await click(button("Lấy ▸1:09:18 làm lúc video hiện bảng ngọc"))
   assert.equal(top(kept).arcana.observedAtSeconds, 440)
-  assert.equal(said(kept), "Đã đặt mốc bảng ngọc của AZU Top lúc 7:20")
+  assert.equal(said(kept), "Đã đặt mốc bảng ngọc của AZU TOP lúc 7:20")
   await click(button("Tới lúc video hiện bảng ngọc, 7:20"))
   assert.deepEqual(kept.seeks, [4158])
   await click(button("Bỏ mốc bảng ngọc"))
@@ -246,7 +246,7 @@ test("a note is saved once, when its field is left", async () => {
   assert.equal(kept.changes.length, 0)
   await act(async () => field.blur())
   assert.equal(top(kept).note, "Đổi người ở phút 3")
-  assert.equal(said(kept), "Đã sửa ghi chú của AZU Top")
+  assert.equal(said(kept), "Đã sửa ghi chú của AZU TOP")
 })
 
 test("taking a change of one player back leaves the rest of the player alone", () => {

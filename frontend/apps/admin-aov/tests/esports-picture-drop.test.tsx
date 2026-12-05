@@ -132,7 +132,7 @@ test("an item goes to the items of the player open in the editor, and opens them
   assert.equal(place("equipment")?.getAttribute("aria-pressed"), "true")
 })
 
-/** A player of the fixture roster (`a-MID`, "AZU Mid") as a picture shows them, beside the mark of `seen`. */
+/** A player of the fixture roster (`a-MID`, "AZU MID") as a picture shows them, beside the mark of `seen`. */
 const member = (teamId: "a" | "b", lane: Lane, seen: Lane | null = lane): PictureThing => {
   const name = `${teamId === "a" ? "AZU" : "CRI"} ${lane.charAt(0)}${lane.slice(1).toLowerCase()}`
   return { ...thing("PLAYER", { id: `${teamId}-${lane}`, code: "", name }), lane: seen, teamId }
@@ -148,7 +148,7 @@ test("a player from the picture goes only to a seat of their own team", async ()
     })),
   }
   const kept = await withTray([member("a", "MID")], (desk) => <LineupTool desk={desk} target={null} />, { content })
-  await click(inTray("AZU Mid, Đường giữa"), "the player in the tray")
+  await click(inTray("AZU MID, Đường giữa"), "the player in the tray")
   assert.equal(document.querySelector('[data-seat="RED:MID"]')?.hasAttribute("data-picture-drop"), false)
   await click(document.querySelector('[data-seat="BLUE:MID"]'), "the blue mid seat")
   assert.equal(kept.content().sides[0]!.participants[2]!.playerId, "a-MID")

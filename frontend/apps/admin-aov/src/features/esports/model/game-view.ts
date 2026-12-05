@@ -11,6 +11,7 @@ import type {
   Side,
   TeamContent,
 } from "@aov/community-contracts"
+import { playerName } from "@aov/ui/lib/player-name"
 import { endSlots, itemIndex } from "./build"
 import { IMPORTED_HERO_CODES } from "./imported-hero-names"
 import { compactKey, nameKey } from "./name-key"
@@ -139,7 +140,7 @@ export function buildGameView(
         side: code,
         lane,
         playerId: participant?.playerId,
-        playerName: player?.content.nickname ?? "Chưa ghi tuyển thủ",
+        playerName: playerName(player?.content.nickname) ?? "Chưa ghi tuyển thủ",
         photoUrl: player?.content.photoUrl,
         hero: hero(participant?.hero),
         spell: spell(participant?.spell),

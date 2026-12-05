@@ -23,6 +23,7 @@ import { Button } from "@aov/ui/components/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
 import { cn } from "@aov/ui/lib/utils"
 import { creditHttpUrl, currentMediaSources, type MediaSourceInput } from "@aov/ui/lib/media-credit"
+import { playerName } from "@aov/ui/lib/player-name"
 import { backendRequest, communityRequest } from "@/app/auth/session"
 import { errorMessage } from "@/lib/api/errors"
 import { useRecords, useTournamentAccess } from "../../../esports/data/use-esports-data"
@@ -121,7 +122,7 @@ function useTournamentUses(assetId: string | null) {
         .filter((entry) => uses(entry.content.photoUrl))
         .map((entry) => ({
           id: entry.id,
-          label: `Ảnh tuyển thủ ${entry.content.nickname}`,
+          label: `Ảnh tuyển thủ ${playerName(entry.content.nickname)}`,
           to: "/tournaments/registry?tab=players",
         })),
       ...(tournaments.data ?? [])

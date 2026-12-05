@@ -5,6 +5,7 @@ import { Input } from "@aov/ui/components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { playerName } from "@aov/ui/lib/player-name"
 import { useDebounced } from "@/features/community/directory/directory-api"
 import { recordIcon, recordName, recordReason, type RecordKind } from "../model/record-reason"
 import { tournamentApi, tournamentError, tournamentKeys, type PickerContext } from "../api/tournament-api"
@@ -58,7 +59,9 @@ export function RecordPicker({
     staleTime: 60_000,
   })
   const entry = known ?? selected.data
-  const name = entry ? recordName(kind, entry.content) : value ? "Đang tải…" : placeholder
+  // A player is shown in capitals; the name handed to `onChange` stays as the record writes it.
+  const shown = (written: string) => (kind === "players" ? playerName(written) : written)
+  const name = entry ? shown(recordName(kind, entry.content)) : value ? "Đang tải…" : placeholder
   const iconUrl = entry ? recordIcon(kind, entry.content) : undefined
   const choose = (id: string, chosen: string) => {
     onChange(id, chosen)
@@ -113,7 +116,7 @@ export function RecordPicker({
                   {rowIcon ? <img src={rowIcon} alt="" loading="lazy" /> : <ImageOff size={16} />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate">{rowName}</span>
+                  <span className="block truncate">{shown(rowName)}</span>
                   <span className="type-meta block truncate">{recordReason(kind, row)}</span>
                 </span>
                 {row.id === value && <Check size={14} />}

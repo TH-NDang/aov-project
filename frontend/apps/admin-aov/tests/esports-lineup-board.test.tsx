@@ -100,7 +100,7 @@ test("kills, deaths and assists are those at the playhead", async () => {
 
 test("a press on a part opens its editor in the place of the board, and the way back is at the top", async () => {
   await tool({ content: seated("RED", 2, { spell: { id: null, name: null } }) })
-  await click(button("Ghi phụ trợ của CRI Mid"))
+  await click(button("Ghi phụ trợ của CRI MID"))
   assert.equal(document.querySelector("[data-seat]"), null)
   assert.equal(chosenFace(), "RED:MID", "the editor is on the seat that was pressed")
   assert.equal(openPart(), "Phụ trợ")
@@ -110,7 +110,7 @@ test("a press on a part opens its editor in the place of the board, and the way 
 
 test("the items of a seat open its equipment", async () => {
   await tool()
-  await click(button("Ghi trang bị của CRI Dragon"))
+  await click(button("Ghi trang bị của CRI DRAGON"))
   assert.deepEqual([chosenFace(), openPart()], ["RED:DRAGON", "Trang bị"])
 })
 
@@ -140,7 +140,7 @@ test("a lane seats blue before red, with what each took into the game", async ()
   )
   assert.deepEqual(lane, ["BLUE:MID", "RED:MID"])
   const row = seat("BLUE:MID")
-  assert.match(row.textContent ?? "", /AZU Mid/)
+  assert.match(row.textContent ?? "", /AZU MID/)
   assert.doesNotMatch(row.textContent ?? "", /Tulen/, "the hero is the face, not a second line of text")
   for (const label of ["Phụ trợ: Tốc biến", "Phù hiệu: 1 trên 5 ô", "Bảng ngọc: 10 trên 30 viên"])
     assert.ok(row.querySelector(`[aria-label="${label}"]`), label)
@@ -166,16 +166,16 @@ test("an empty seat asks for its player and takes one at once", async () => {
   const kept = await tool({ content: seated("BLUE", 2, { playerId: null }) })
   const select = player("Đường giữa", "Azure")
   assert.equal(select.selectedOptions[0]?.textContent, "Ghi tuyển thủ")
-  assert.equal(select.options[1]?.textContent, "AZU Mid", "the player of the lane comes first")
+  assert.equal(select.options[1]?.textContent, "AZU MID", "the player of the lane comes first")
   await choose(select, "a-MID")
   assert.equal(kept.content().sides[0]!.participants[2]!.playerId, "a-MID")
-  assert.equal(kept.changes.at(-1)?.text, "Đã ghi AZU Mid ở Đường giữa của AZU")
+  assert.equal(kept.changes.at(-1)?.text, "Đã ghi AZU MID ở Đường giữa của AZU")
 })
 
 test("a recorded player is replaced only after a question", async () => {
   const kept = await tool({ content: seated("BLUE", 3, { playerId: null }) })
   await choose(player("Đường giữa", "Azure"), "a-DRAGON")
-  assert.match(confirmDialog()?.textContent ?? "", /AZU Mid → AZU Dragon/)
+  assert.match(confirmDialog()?.textContent ?? "", /AZU MID → AZU DRAGON/)
   assert.equal(kept.content().sides[0]!.participants[2]!.playerId, "a-MID")
   await answerConfirm("Đổi tuyển thủ")
   assert.equal(kept.content().sides[0]!.participants[2]!.playerId, "a-DRAGON")
@@ -248,7 +248,7 @@ test("a team takes the players of the game before only after a question naming b
   const previous = { ...seated("BLUE", 2, { playerId: "a-TOP" }), number: 1 }
   const kept = await tool({ content: seated("BLUE", 0, { playerId: null }), previous })
   await teamAction("AZU", "Thay tuyển thủ bằng ván 1…")
-  assert.match(confirmDialog()?.textContent ?? "", /Đường giữa, tuyển thủ: AZU Mid → AZU Top/)
+  assert.match(confirmDialog()?.textContent ?? "", /Đường giữa, tuyển thủ: AZU MID → AZU TOP/)
   assert.equal(kept.changes.length, 0)
   await answerConfirm("Thay bằng ván trước")
   assert.equal(kept.content().sides[0]!.participants[2]!.playerId, "a-TOP")
@@ -257,7 +257,7 @@ test("a team takes the players of the game before only after a question naming b
 test("viewing, the board has no lists and nothing to press", async () => {
   await tool({ editable: false })
   assert.equal(document.querySelectorAll("select, button").length, 0)
-  assert.match(seat("BLUE:MID").textContent ?? "", /AZU Mid/)
+  assert.match(seat("BLUE:MID").textContent ?? "", /AZU MID/)
 })
 
 test("the line-ups stand while the catalog loads, and say so", async () => {

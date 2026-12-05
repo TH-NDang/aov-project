@@ -10,7 +10,8 @@
     "./match-steps": "./src/match-steps.ts",
     "./match-titles": "./src/match-titles.ts",
     "./stage-legs": "./src/stage-legs.ts",
-    "./prize-lines": "./src/prize-lines.ts"
+    "./prize-lines": "./src/prize-lines.ts",
+    "./roster-members": "./src/roster-members.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

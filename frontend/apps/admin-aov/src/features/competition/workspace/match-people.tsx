@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CrewMember, DocumentView, SeriesContent } from "@aov/community-contracts"
 import { Pencil } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { playerName } from "@aov/ui/lib/player-name"
 import { confirmAction } from "@/components/confirm-dialog"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { CrewEditor, CrewList } from "@/features/tournaments/components/crew-people"
@@ -82,13 +83,16 @@ function MatchPeopleForm({
       players: rosterOrder(ws.rosters.filter((row) => row.content.teamId === teamId).map((row) => row.content)).map(
         (row) => ({
           id: row.playerId,
-          name: known[row.playerId]?.nickname ?? "Tuyển thủ",
+          name: playerName(known[row.playerId]?.nickname) ?? "Tuyển thủ",
           photoUrl: known[row.playerId]?.photoUrl,
         }),
       ),
     })),
   )
-  const currentName = usePlayerName(current, (current && known[current]?.nickname) || candidateName(groups, current))
+  const currentName = usePlayerName(
+    current,
+    (current && playerName(known[current]?.nickname)) || candidateName(groups, current),
+  )
   const [mvp, setMvp] = useState<{ id: string | null; name: string }>({ id: current, name: "" })
   const [crew, setCrew] = useState<CrewMember[]>(record.content.broadcast ?? [])
   const save = useMutation({

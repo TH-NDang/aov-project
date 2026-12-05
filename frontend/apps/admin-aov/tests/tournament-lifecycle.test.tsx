@@ -242,7 +242,7 @@ test("trash restores the exact deleted version and explains blocked parents with
   }
 })
 
-test("trash keeps restore behind write permission and refreshes its list after recovery", async () => {
+test("trash names a player in capitals, keeps restore behind write permission and refreshes its list after recovery", async () => {
   const original = { list: tournamentApi.list, restore: tournamentApi.restore }
   let deleted = true
   const deletedPlayer = {
@@ -270,7 +270,7 @@ test("trash keeps restore behind write permission and refreshes its list after r
   try {
     const { RecordTrash } = await import("../src/features/tournaments/components/record-trash")
     await render(<RecordTrash initialKind="players" actorKey="actor" canWrite={false} />)
-    assert.match(document.body.textContent ?? "", /Old player/)
+    assert.match(document.body.textContent ?? "", /OLD PLAYER/)
     assert.equal(
       [...document.querySelectorAll("button")].some((button) => button.textContent?.includes("Khôi phục")),
       false,
@@ -279,7 +279,7 @@ test("trash keeps restore behind write permission and refreshes its list after r
     await pressed("Khôi phục")
     assert.equal(deleted, false)
     assert.match(document.body.textContent ?? "", /Thùng rác đang trống/)
-    assert.doesNotMatch(document.body.textContent ?? "", /Old player/)
+    assert.doesNotMatch(document.body.textContent ?? "", /OLD PLAYER/)
   } finally {
     tournamentApi.list = original.list
     tournamentApi.restore = original.restore

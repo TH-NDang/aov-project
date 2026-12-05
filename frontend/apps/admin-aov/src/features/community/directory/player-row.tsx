@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import { Merge, Trophy } from "lucide-react"
 import type { PlayerDirectoryEntry } from "@aov/community-contracts"
+import { playerName } from "@aov/ui/lib/player-name"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
 import { HeroIcon, LaneIcon, Monogram, PlayerPhoto } from "@/features/esports/components/primitives"
 import { initials } from "@/features/esports/model/game-view"
@@ -33,6 +34,7 @@ export function PlayerRow({
   onOpen?: () => void
   onSheet?: (sheet: "edit" | "merge") => void
 }) {
+  const name = playerName(player.nickname)
   const years = age(player.birthDate)
   const latest = player.latestTournament
   return (
@@ -49,10 +51,10 @@ export function PlayerRow({
             <p className="type-section-title flex items-center gap-2">
               {pageId ? (
                 <Link to={`/pages/${pageId}`} className="truncate" onClick={(event) => event.stopPropagation()}>
-                  {player.nickname}
+                  {name}
                 </Link>
               ) : (
-                <span className="truncate">{player.nickname}</span>
+                <span className="truncate">{name}</span>
               )}
               <PublishedMark published={published} />
             </p>
@@ -139,8 +141,8 @@ export function PlayerRow({
       </td>
       {onSheet && (
         <td className="sticky right-0 w-20 bg-card pr-2 text-right whitespace-nowrap">
-          <EntryAction label={`Gộp hồ sơ ${player.nickname}`} icon={Merge} onClick={() => onSheet("merge")} />
-          <EntryAction label={`Sửa hồ sơ ${player.nickname}`} onClick={() => onSheet("edit")} />
+          <EntryAction label={`Gộp hồ sơ ${name}`} icon={Merge} onClick={() => onSheet("merge")} />
+          <EntryAction label={`Sửa hồ sơ ${name}`} onClick={() => onSheet("edit")} />
         </td>
       )}
     </tr>

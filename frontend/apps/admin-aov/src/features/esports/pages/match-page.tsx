@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { DocumentView, SeriesContent } from "@aov/community-contracts"
 import { Swords } from "lucide-react"
 import { Skeleton } from "@aov/ui/components/skeleton"
+import { playerName } from "@aov/ui/lib/player-name"
 import { parseClock } from "@/lib/clock"
 import { initialGame } from "@/features/tournaments/model/tournament-model"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
@@ -128,7 +129,7 @@ function MatchView({ access }: { access: Access }) {
       const members = byTeam.get(content.teamId) ?? []
       members.push({
         id: content.playerId,
-        name: profiles.get(content.playerId)?.nickname ?? "Tuyển thủ",
+        name: playerName(profiles.get(content.playerId)?.nickname) ?? "Tuyển thủ",
         photoUrl: profiles.get(content.playerId)?.photoUrl,
         lane: content.lane,
         status: content.status,

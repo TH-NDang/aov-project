@@ -12,7 +12,7 @@ const member = (name: string, lane: ProfileMember["lane"], extra: Partial<Profil
   ...extra,
 })
 
-test("the starters of a roster stand lane by lane, with the captain marked and their pages linked", () => {
+test("the starters of a roster stand lane by lane, named in capitals, with the captain marked and their pages linked", () => {
   const seats = rosterLineup([
     member("Support", "SUPPORT"),
     member("Mid", "MID", { captain: true, pageId: "page-mid" }),
@@ -23,9 +23,9 @@ test("the starters of a roster stand lane by lane, with the captain marked and t
   assert.deepEqual(
     seats.map(({ name, captain, to }) => [name, captain, to]),
     [
-      ["Top", false, null],
-      ["Mid", true, "/pages/page-mid"],
-      ["Support", false, null],
+      ["TOP", false, null],
+      ["MID", true, "/pages/page-mid"],
+      ["SUPPORT", false, null],
     ],
   )
 })

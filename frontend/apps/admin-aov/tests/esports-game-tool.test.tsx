@@ -68,12 +68,12 @@ test("another winner than the recorded one is set only after a question with bot
 test("an MVP is chosen from the players seated, and replaced only after a question", async () => {
   const kept = await tool()
   await click(within("MVP", "Chọn"))
-  await click(within("MVP", "AZU Mid"))
+  await click(within("MVP", "AZU MID"))
   assert.equal(kept.content().mvpPlayerId, "a-MID")
-  assert.match(group("MVP").textContent ?? "", /AZU Mid/)
+  assert.match(group("MVP").textContent ?? "", /AZU MID/)
   await click(within("MVP", "Đổi"))
-  await click(within("MVP", "CRI Top"))
-  assert.match(confirmDialog()?.textContent ?? "", /AZU Mid → CRI Top/)
+  await click(within("MVP", "CRI TOP"))
+  assert.match(confirmDialog()?.textContent ?? "", /AZU MID → CRI TOP/)
   await answerConfirm("Đổi MVP")
   assert.equal(kept.content().mvpPlayerId, "b-TOP")
 })
@@ -288,7 +288,7 @@ test("viewing, everything is read and only the marks can be pressed", async () =
     "Tới lúc kết thúc, ▸1:15:20",
   ])
   const text = document.body.textContent ?? ""
-  for (const part of ["CRI", "CRI Mid", "13:22", "Ghi chú của ván", "Chưa xuất bản"])
+  for (const part of ["CRI", "CRI MID", "13:22", "Ghi chú của ván", "Chưa xuất bản"])
     assert.ok(text.includes(part), part)
 })
 

@@ -5,6 +5,7 @@
  */
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from "react"
 import type { Catalog, DocumentView, GameContent, Lane, Reference, Side } from "@aov/community-contracts"
+import { playerName } from "@aov/ui/lib/player-name"
 import type { MomentForm, RecordedChange } from "../../src/features/esports/model/desk"
 import type { FightStart } from "../../src/features/esports/model/fights"
 import { buildGameView } from "../../src/features/esports/model/game-view"
@@ -54,15 +55,17 @@ const teams = [
   view("a", { code: "azure", name: "Azure", shortName: "AZU" }),
   view("b", { code: "crimson", name: "Crimson", shortName: "CRI" }),
 ]
-/** One player a lane for each team, such as `a-TOP`, called "AZU Top". */
-const members = (teamId: string): RosterOption[] =>
+/** One player a lane for each team, such as `a-TOP`, recorded as "AZU Top". */
+const recorded = (teamId: string) =>
   LANES.map((lane) => ({
     id: `${teamId}-${lane}`,
-    name: `${teamId === "a" ? "AZU" : "CRI"} ${lane.charAt(0)}${lane.slice(1).toLowerCase()}`,
+    nickname: `${teamId === "a" ? "AZU" : "CRI"} ${lane.charAt(0)}${lane.slice(1).toLowerCase()}`,
     lane,
-    status: "ACTIVE",
   }))
-const players = ["a", "b"].flatMap(members).map(({ id, name }) => view(id, { code: id, nickname: name }))
+/** The roster as the match page offers it: names in capitals, "AZU TOP". */
+const members = (teamId: string): RosterOption[] =>
+  recorded(teamId).map(({ id, nickname, lane }) => ({ id, name: playerName(nickname), lane, status: "ACTIVE" }))
+const players = ["a", "b"].flatMap(recorded).map(({ id, nickname }) => view(id, { code: id, nickname }))
 
 /** An empty game 2 of the match, on the video of the match. */
 export const emptyGame = (change: Partial<GameContent> = {}): GameContent => ({
