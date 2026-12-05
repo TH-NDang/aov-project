@@ -114,7 +114,7 @@ export function MatchRow({
   glance?: boolean
   /** Adds the reader's day to the hour, under a day of another zone that the hour does not fall on for the reader. */
   dated?: boolean
-  /** Lets a long round ("Chung kết nhánh thua") take a second line rather than be cut, where rows have the height. */
+  /** Lets a long round, such as a lower bracket final, take a second line rather than be cut, where rows have room. */
   longRound?: boolean
 }) {
   const { text, languageTag } = useStreamLocale()

@@ -149,7 +149,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Where rows have the height, a long round wraps: two finals cut to "Chung kết nhánh th…" could not be told apart. */
+/* Where rows have the height, a long round wraps: the finals of two brackets cut to the same first words could not
+   be told apart. */
 .tn-fixture[data-long-round] > .tn-fixture-meta > * {
   white-space: normal;
 }

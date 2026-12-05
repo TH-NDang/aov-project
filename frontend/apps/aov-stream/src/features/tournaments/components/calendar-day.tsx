@@ -24,7 +24,7 @@ import "./calendar-day.css"
 const OPEN_DELAY = 280
 const CLOSE_DELAY = 250
 
-/** A day of the calendar in words: its weekday and its date, "Thứ Bảy 05/12". */
+/** A day of the calendar in words: its weekday and its date, such as "Saturday 05/12". */
 const calendarDayName = (day: string, languageTag: string) =>
   `${formatCalendarDate(day, { weekday: "long" }, languageTag)} ${dayMonth(day, languageTag)}`
 

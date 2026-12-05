@@ -70,8 +70,8 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
 }
 
 /**
- * The role of one of a team's staff, short: the title the record gives with its "huấn luyện viên" as HLV, which says
- * the whole title when pointed at; the name of the role where the record gives no title.
+ * The role of one of a team's staff, short: the title the record gives, its Vietnamese word for coach shortened to
+ * HLV, which says the whole title when pointed at; the name of the role where the record gives no title.
  */
 function StaffRole({ row }: { row: StaffEntry }) {
   const { text } = useStreamLocale()
