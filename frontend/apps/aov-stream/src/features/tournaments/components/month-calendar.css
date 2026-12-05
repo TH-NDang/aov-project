@@ -150,6 +150,11 @@
   border-top: 1px solid var(--hub-border);
   list-style: none;
 }
+/* The same key in one line of its own, without the calendar over it. */
+.tn-cal-key[data-brief] {
+  padding: 0;
+  border-top: 0;
+}
 .tn-cal-key > li {
   display: inline-flex;
   flex-wrap: wrap;

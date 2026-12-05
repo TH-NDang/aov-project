@@ -42,6 +42,12 @@
   align-items: center;
   gap: 4px 12px;
 }
+/* The place a team took, once the competition is over: its medal or its number, and the word for it. */
+.tn-squad-head > div > .tn-squad-place {
+  gap: 6px;
+  color: #fff;
+  font-weight: 700;
+}
 .tn-squad-head > div > small {
   color: rgb(255 255 255 / 72%);
   font-size: 12px;
@@ -106,7 +112,37 @@
     --stream-image-size: 60px;
     padding: 14px;
   }
+  /*
+   * On a phone the roster stands in two columns, each player by the mark of the lane, which says the lane without its
+   * word; only a player who does not start says why, under the name.
+   */
   .tn-squad-roster {
-    padding-inline: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    padding: 4px 14px 8px;
+  }
+  .tn-squad-roster > li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 0 8px;
+    min-height: 40px;
+    padding-block: 4px;
+  }
+  .tn-squad-roster > li + li {
+    border-top: 0;
+  }
+  .tn-squad-roster > li:nth-child(n + 3) {
+    border-top: 1px solid var(--hub-border);
+  }
+  .tn-squad-roster > li > small {
+    grid-column: 2;
+  }
+  .tn-squad-roster > li:not([data-bench]) > small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

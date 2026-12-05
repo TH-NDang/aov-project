@@ -53,3 +53,19 @@ export function competitionPodium(view: CompetitionView): { champion: Champion; 
   const second = champion.runnerUp ? [{ place: 2, team: champion.runnerUp, out: null }] : []
   return { champion, places: [...second, ...(second.length ? bracketPlaces(view, champion) : [])] }
 }
+
+/**
+ * The place each team of a finished competition took, where its final table or its podium tells it, as the table
+ * writes it, such as "5–6". Teams neither tells are left out.
+ */
+export function finishPlaces(view: CompetitionView): Map<string, string> {
+  const places = new Map<string, string>()
+  for (const { place, team } of finalTable(view))
+    if (team.id && !places.has(team.id) && Number.isFinite(Number.parseInt(place, 10))) places.set(team.id, place)
+  const podium = competitionPodium(view)
+  if (!podium) return places
+  const { champion, places: under } = podium
+  if (champion.winner.id && !places.has(champion.winner.id)) places.set(champion.winner.id, "1")
+  for (const { place, team } of under) if (team.id && !places.has(team.id)) places.set(team.id, String(place))
+  return places
+}

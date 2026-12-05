@@ -1,18 +1,22 @@
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView, Lane, RosterMembershipContent } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { CaptainBadge } from "../../../components/captain-badge"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
 import { Stage } from "../../../components/stage"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { competitionStatus } from "../../../lib/competition-model"
 import { competitionMatches, type CompetitionMatch } from "../../../lib/match-model"
+import { finishPlaces } from "../../../lib/podium"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamForm, teamRecord } from "../../../lib/standings-model"
 import { referenceNamesQuery } from "../../../lib/reference-api"
 import { circuitOfRegion } from "../../../lib/region-circuit"
 import { statisticsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
+import { useNow } from "../../../lib/use-now"
 import { TeamStaff } from "./competition-people"
 import { FormMarks } from "./form-marks"
 import { RegionCircuit } from "./region-circuit"
@@ -60,19 +64,22 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
 }
 
 /**
- * A team of a competition: its logo on a stage of its own light, how it is doing, its roster and its staff. Where the
- * competition counts published games, a team that has played leads to its own statistics.
+ * A team of a competition: its logo on a stage of its own light, the place it took once the competition is over, how
+ * it is doing, its roster and its staff. Where the competition counts published games, a team that has played leads to
+ * its own statistics.
  */
 function Squad({
   view,
   teamId,
   entries,
   counted,
+  place,
 }: {
   view: CompetitionView
   teamId: string
   entries: CompetitionMatch[]
   counted: boolean
+  place?: string
 }) {
   const { text } = useStreamLocale()
   const { tournament, plan, teams, rosters, people } = view.content
@@ -97,6 +104,16 @@ function Squad({
           <h2>
             <EntityPageLink kind="TEAM" id={teamId} name={name} />
           </h2>
+          {place && (
+            <span className="tn-squad-place">
+              {medalOf(place) && <RankBadge place={place} size={24} />}
+              {place === "1"
+                ? text("Vô địch", "Champion")
+                : place === "2"
+                  ? text("Á quân", "Runner-up")
+                  : text(`Hạng ${place}`, `Place ${place}`)}
+            </span>
+          )}
           {came && <small>{came}</small>}
           {withdrawn ? (
             <span>{text("Đã rút lui", "Withdrawn")}</span>
@@ -129,12 +146,13 @@ function Squad({
 }
 
 /**
- * The teams of a competition: the draw and its pots first where there was one, then the teams by the league or round
- * they came through, as the organizer presents them. Teams with a roster come first; one sentence says how many have
- * none.
+ * The teams of a competition by the league or round they came through, as the organizer presents them. Teams with a
+ * roster come first; one sentence says how many have none. Once the competition is over, its teams stand in the order
+ * they finished: the places its final table or podium gives, then the most matches won.
  */
 export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
+  const now = useNow()
   const { plan, rosters } = view.content
   const statistics = useQuery(statisticsQuery(view.id))
   const names = useQuery(referenceNamesQuery)
@@ -147,7 +165,18 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
     )
   const entries = competitionMatches([view])
   const listed = new Set(rosters.map((row) => row.teamId))
-  const ordered = [...plan.entrants].sort((a, b) => Number(listed.has(b.teamId)) - Number(listed.has(a.teamId)))
+  const places = competitionStatus(view.content, now) === "FINISHED" ? finishPlaces(view) : new Map<string, string>()
+  const records = new Map(plan.entrants.map(({ teamId }) => [teamId, teamRecord(entries, teamId)]))
+  const placeOf = (teamId: string) => Number.parseInt(places.get(teamId) ?? "", 10) || Infinity
+  const finished = (a: string, b: string) =>
+    places.size === 0
+      ? 0
+      : placeOf(a) - placeOf(b) ||
+        records.get(b)!.won - records.get(a)!.won ||
+        records.get(a)!.lost - records.get(b)!.lost
+  const ordered = [...plan.entrants].sort(
+    (a, b) => finished(a.teamId, b.teamId) || Number(listed.has(b.teamId)) - Number(listed.has(a.teamId)),
+  )
   const without = plan.entrants.filter((entrant) => !listed.has(entrant.teamId)).length
   // The teams by the league or round they came through, in the order the plan first names each.
   const regions = new Map<string, typeof ordered>()
@@ -180,7 +209,14 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
             >
               <div className="tn-squads">
                 {members.map((entrant) => (
-                  <Squad key={entrant.teamId} view={view} teamId={entrant.teamId} entries={entries} counted={counted} />
+                  <Squad
+                    key={entrant.teamId}
+                    view={view}
+                    teamId={entrant.teamId}
+                    entries={entries}
+                    counted={counted}
+                    place={places.get(entrant.teamId)}
+                  />
                 ))}
               </div>
             </Section>
@@ -189,7 +225,14 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
       ) : (
         <div className="tn-squads">
           {ordered.map((entrant) => (
-            <Squad key={entrant.teamId} view={view} teamId={entrant.teamId} entries={entries} counted={counted} />
+            <Squad
+              key={entrant.teamId}
+              view={view}
+              teamId={entrant.teamId}
+              entries={entries}
+              counted={counted}
+              place={places.get(entrant.teamId)}
+            />
           ))}
         </div>
       )}

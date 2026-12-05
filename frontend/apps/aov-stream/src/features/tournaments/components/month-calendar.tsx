@@ -20,7 +20,53 @@ const WEEKDAYS: [string, string][] = [
   ["CN", "Su"],
 ]
 const short = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`
-const span = ({ start, end }: CalendarRun) => (start === end ? short(start) : `${start.slice(8)}–${short(end)}`)
+/** Days from `start` to `end`, the month said once where both fall in it: "23–25/10", "30/11–02/12". */
+const span = ({ start, end }: { start: string; end: string }) =>
+  start === end
+    ? short(start)
+    : start.slice(0, 7) === end.slice(0, 7)
+      ? `${start.slice(8)}–${short(end)}`
+      : `${short(start)}–${short(end)}`
+
+/** The colour of a stage across the calendar: the order of the stage in the plan, four colours round. */
+const toneOf = (view: CompetitionView, code: string) =>
+  Math.max(
+    0,
+    view.content.plan.stages.findIndex((stage) => stage.code === code),
+  ) % 4
+
+/**
+ * When each stage played, from its first day to its last, with the flags of where: the calendar of a competition that
+ * is over, in one line. Nothing where no match has a day.
+ */
+export function MonthBrief({ view }: { view: CompetitionView }) {
+  const calendar = matchCalendar(view)
+  if (!calendar) return null
+  const { stages } = view.content.plan
+  const spans = new Map<string, { start: string; end: string; places: string[] }>()
+  for (const run of calendar.runs) {
+    const known = spans.get(run.stageCode)
+    const place = run.venue?.country
+    if (!known) spans.set(run.stageCode, { start: run.start, end: run.end, places: place ? [place] : [] })
+    else {
+      known.end = run.end
+      if (place && !known.places.includes(place)) known.places.push(place)
+    }
+  }
+  return (
+    <ul className="tn-cal-key" data-brief="">
+      {[...spans].map(([code, { start, end, places }]) => (
+        <li key={code} data-tone={toneOf(view, code)}>
+          <strong>{stageName(stages.find((stage) => stage.code === code)?.name ?? code)}</strong>
+          <span>{span({ start, end })}</span>
+          {places.map((place) => (
+            <RegionMark key={place} code={place} size={16} />
+          ))}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 /**
  * The competition's month as a wall calendar, like the organizer's schedule card: a band across the days each stage
@@ -38,11 +84,7 @@ export function MonthCalendar({ view }: { view: CompetitionView }) {
   if (!calendar) return null
   const shown = Math.min(picked ?? nearest, months.length - 1)
   const { stages } = view.content.plan
-  const tone = (run: number) =>
-    Math.max(
-      0,
-      stages.findIndex(({ code }) => code === calendar.runs[run]!.stageCode),
-    ) % 4
+  const tone = (run: number) => toneOf(view, calendar.runs[run]!.stageCode)
   const name = (code: string) => stageName(stages.find((stage) => stage.code === code)?.name ?? code)
   // Runs of one stage at one place read as one line of the key.
   const key = new Map<string, { code: string; runs: CalendarRun[] }>()
