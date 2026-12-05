@@ -1,0 +1,174 @@
+/* A team of a competition: its head on a stage of its own light, then its players and its staff. */
+.tn-squad {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-squad-head {
+  --stream-image-size: 76px;
+  --stream-image-plate: transparent;
+  --stream-image-ink: rgb(255 255 255 / 82%);
+  --stream-image-initials: 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 0;
+}
+.tn-squad-head > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: rgb(255 255 255 / 84%);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-squad-head > div > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+/* The place a team took, once the competition is over: its medal or its number, and the word for it. */
+.tn-squad-head > div > .tn-squad-place {
+  gap: 6px;
+  color: #fff;
+  font-weight: 700;
+}
+/* Where a stage left a team without a place says it more quietly; going on says it in the colour of a win. */
+.tn-squad-head > div > .tn-squad-place[data-end] {
+  color: rgb(255 255 255 / 76%);
+  font-weight: 500;
+}
+.tn-squad-head > div > .tn-squad-place[data-end="through"] {
+  color: var(--hub-success);
+  font-weight: 600;
+}
+.tn-squad-head > div > small {
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
+  line-height: 16px;
+  text-wrap: balance;
+}
+.tn-squad-head h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  text-wrap: balance;
+}
+.tn-squad a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-squad-roster {
+  margin: 0;
+  padding: 6px 18px 10px;
+  list-style: none;
+}
+.tn-squad-roster > li {
+  display: grid;
+  /* The name keeps its width; a long standing wraps at the end of the row instead of running over it. */
+  grid-template-columns: 24px minmax(min-content, 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tn-squad-roster > li + li {
+  border-top: 1px solid var(--hub-border);
+}
+/* The staff follow the players, set apart by a dashed line. */
+.tn-squad-roster > li[data-staff] {
+  border-top-style: dashed;
+}
+.tn-squad-name {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+}
+.tn-squad-roster small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.tn-squad-roster > li:is([data-bench], [data-staff]) {
+  color: var(--hub-text-soft);
+  font-weight: 500;
+}
+.tn-squad-lane {
+  display: grid;
+  place-items: center;
+  color: var(--hub-accent-strong);
+}
+.tn-squad-roster > li[data-bench] > .tn-squad-lane {
+  color: var(--hub-muted);
+}
+/*
+ * In a row of cards, every card takes two rows of the grid, so the heads of one row are as tall as the tallest of
+ * them and the rosters under them start on one line.
+ */
+@media (min-width: 900px) {
+  .tn-squad {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .tn-squad-head {
+    grid-row: 1;
+  }
+  .tn-squad-roster {
+    grid-row: 2;
+    align-self: start;
+  }
+}
+@media (max-width: 899.98px) {
+  .tn-squad-head {
+    --stream-image-size: 60px;
+    padding: 14px;
+  }
+  /*
+   * On a phone the roster stands in two columns, each player by the mark of the lane, which says the lane without its
+   * word; only a player who does not start, and the staff, say their standing, under the name.
+   */
+  .tn-squad-roster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    padding: 4px 14px 8px;
+  }
+  /* A row holds the words it hides, so a card slid out of view keeps them inside it. */
+  .tn-squad-roster > li {
+    position: relative;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 0 8px;
+    min-height: 40px;
+    padding-block: 4px;
+  }
+  .tn-squad-roster > li + li {
+    border-top: 0;
+  }
+  .tn-squad-roster > li:nth-child(n + 3) {
+    border-top: 1px solid var(--hub-border);
+  }
+  .tn-squad-roster > li[data-staff]:nth-child(n + 3) {
+    border-top-style: dashed;
+  }
+  .tn-squad-roster > li > small {
+    grid-column: 2;
+  }
+  .tn-squad-roster > li:not([data-bench], [data-staff]) > small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

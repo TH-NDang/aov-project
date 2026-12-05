@@ -1,9 +1,12 @@
-import type { CompetitionView } from "@aov/community-contracts"
-import { bracketTeams, teamJourney } from "./bracket-journey.ts"
+import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
+import { bracketTeams, journeyEnd, teamJourney } from "./bracket-journey.ts"
+import type { BracketLayout, BracketRound } from "./bracket-model.ts"
 import { stageDrawing } from "./bracket-rounds.ts"
 import { competitionChampion, finalTable, type Champion, type ChampionTeam } from "./champion-model.ts"
-import { playedOrder } from "./competition-model.ts"
-import type { CompetitionMatch } from "./match-model.ts"
+import { competitionStatus, isElimination, playedOrder } from "./competition-model.ts"
+import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
+import { recordBoard } from "./record-board.ts"
+import { standingGroups, teamRecord, type TeamRecord } from "./standings-model.ts"
 
 /** A team on the podium under the champion: its place, and the match it went out in where the bracket shows it. */
 export type PodiumPlace = { place: number; team: ChampionTeam; out: CompetitionMatch | null }
@@ -68,4 +71,123 @@ export function finishPlaces(view: CompetitionView): Map<string, string> {
   if (champion.winner.id && !places.has(champion.winner.id)) places.set(champion.winner.id, "1")
   for (const { place, team } of under) if (team.id && !places.has(team.id)) places.set(team.id, String(place))
   return places
+}
+
+/** The stages of a competition that have matches, in the order they are played. */
+function playedStages(view: CompetitionView): CompetitionStage[] {
+  const { plan } = view.content
+  const played = plan.stages.filter((stage) => plan.matches.some((match) => match.stageCode === stage.code))
+  return playedOrder(played, plan.matches)
+}
+
+/** Whether a stage is drawn as a bracket: an elimination, or a stage whose matches name the ones they come from. */
+const drawnAsBracket = (view: CompetitionView, stage: CompetitionStage) =>
+  isElimination(stage) ||
+  view.content.plan.matches.some(({ stageCode, a, b }) => stageCode === stage.code && (a.matchKey || b.matchKey))
+
+/** The teams with a match in a stage. */
+function stageTeams(view: CompetitionView, stage: CompetitionStage): string[] {
+  return competitionMatches([view])
+    .filter(({ match }) => match.stageCode === stage.code)
+    .flatMap(({ match, result }) => [result?.teamAId || match.a.teamId, result?.teamBId || match.b.teamId])
+    .filter((team) => team != null)
+}
+
+/**
+ * Where a stage left a team: sent on, or out of it with the bracket match it lost last, or with its place in the
+ * stage's table.
+ */
+export type TeamEnd = {
+  stage: CompetitionStage
+  ends: "through" | "out"
+  /** The bracket match it went out in. */
+  out: CompetitionMatch | null
+  /** The round of that match, where the bracket ties its matches into rounds. */
+  round: BracketRound | null
+  /** Its place in the stage's table, where it went out of a table. */
+  rank: number | null
+}
+
+/**
+ * Where the stages of a competition have left each team so far, the latest stage that settled it winning: out of a
+ * bracket in the match it lost last; through or out of a stage played on records, as a Swiss stage is; and, once the
+ * competition is over, out of a table at its place there when it went on to no later stage. Teams no stage has settled
+ * yet are left out, and so are the two finalists, whom the podium names.
+ */
+export function teamEnds(view: CompetitionView, now = Date.now()): Map<string, TeamEnd> {
+  const ends = new Map<string, TeamEnd>()
+  const stages = playedStages(view)
+  const over = competitionStatus(view.content, now) === "FINISHED"
+  stages.forEach((stage, index) => {
+    if (drawnAsBracket(view, stage)) {
+      const layout = stageDrawing(view, stage)
+      for (const id of bracketTeams(layout)) {
+        const stops = teamJourney(layout, id)
+        const end = journeyEnd(layout, stops)
+        const { entry, round } = stops.at(-1)!.node
+        if (end === "out")
+          ends.set(id, { stage, ends: "out", out: entry, round: layout.links.length ? round : null, rank: null })
+        else if (end !== "open") ends.delete(id)
+      }
+      return
+    }
+    const board = recordBoard(view, stage, now)
+    if (board) {
+      for (const lane of board.lanes)
+        for (const { id } of lane.ends ? lane.teams : [])
+          ends.set(id, { stage, ends: lane.ends === "ON" ? "through" : "out", out: null, round: null, rank: null })
+      return
+    }
+    const table = view.content.standings.find((item) => item.stageCode === stage.code)
+    if (!over || !table) return
+    const later = new Set(stages.slice(index + 1).flatMap((next) => stageTeams(view, next)))
+    for (const { rows } of standingGroups(view, table))
+      for (const row of rows)
+        if (!later.has(row.teamId)) ends.set(row.teamId, { stage, ends: "out", out: null, round: null, rank: row.rank })
+  })
+  return ends
+}
+
+/** How far each team of a bracket went, in tiers from the champion's, 0: teams out in the same round share one. */
+function bracketReach(layout: BracketLayout): Map<string, number> {
+  const reach = new Map<string, number>()
+  let tier = -1
+  let before = ""
+  for (const id of bracketTeams(layout)) {
+    const stops = teamJourney(layout, id)
+    const at = `${journeyEnd(layout, stops)}:${stops.at(-1)?.node.played}`
+    if (at !== before) tier += 1
+    before = at
+    reach.set(id, tier)
+  }
+  return reach
+}
+
+/**
+ * The order the teams of a finished competition finished in, to sort their ids with: the places its final table or
+ * podium gives first; then the teams that reached the last bracket, those that went out later first and, of those out
+ * in the same round, the one placed higher in the table before it; then the others by their place in the last table
+ * they played; then by the matches they won, and lost.
+ */
+export function finishOrder(view: CompetitionView, places = finishPlaces(view)): (a: string, b: string) => number {
+  const stages = playedStages(view)
+  const bracket = stages.filter((stage) => drawnAsBracket(view, stage)).at(-1)
+  const reach = bracket ? bracketReach(stageDrawing(view, bracket)) : new Map<string, number>()
+  const ranks = new Map<string, number>()
+  for (const stage of stages) {
+    const table = view.content.standings.find((item) => item.stageCode === stage.code)
+    for (const { rows } of table ? standingGroups(view, table) : [])
+      for (const row of rows) ranks.set(row.teamId, row.rank)
+  }
+  const entries = competitionMatches([view])
+  const records = new Map<string, TeamRecord>()
+  const record = (id: string) => records.get(id) ?? records.set(id, teamRecord(entries, id)).get(id)!
+  const placeOf = (id: string) => Number.parseInt(places.get(id) ?? "", 10) || Infinity
+  // Two teams neither of which has a key compare as NaN, which falls through to the next key.
+  return (a, b) =>
+    placeOf(a) - placeOf(b) ||
+    (reach.get(a) ?? Infinity) - (reach.get(b) ?? Infinity) ||
+    (ranks.get(a) ?? Infinity) - (ranks.get(b) ?? Infinity) ||
+    record(b).won - record(a).won ||
+    record(a).lost - record(b).lost
 }
