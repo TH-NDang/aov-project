@@ -102,8 +102,15 @@
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
+.tn-today-side[data-won] > b {
+  color: var(--result-won);
+  font-weight: 800;
+}
 .tn-today-side[data-lost] {
-  color: var(--hub-muted);
+  color: var(--result-lost);
+}
+.tn-today-side[data-lost] > :is(span, b) {
+  font-weight: 500;
 }
 .tn-today-card [data-tag] {
   color: var(--hub-muted);

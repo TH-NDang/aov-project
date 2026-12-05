@@ -24,6 +24,7 @@
 .tn-stand-groups {
   display: grid;
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 36px;
 }
 .tn-stand-groups[data-columns] {

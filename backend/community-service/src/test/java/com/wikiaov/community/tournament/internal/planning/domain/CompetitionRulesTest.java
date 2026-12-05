@@ -267,16 +267,20 @@ class CompetitionRulesTest {
         var prizes = List.of(new CompetitionPlan.Prize("1", null, 200_000, null),
                 new CompetitionPlan.Prize("9-16", null, 2_000, null),
                 new CompetitionPlan.Prize(null, "Best lineup", 3_000, CompetitionPlan.PrizeShare.ROLE));
-        CompetitionRules.validate(withExtras(teams, stage, List.of(draw), prizes));
+        var secondRound = new CompetitionPlan.Draw("https://www.youtube.com/watch?v=_8TXvigvw4o&t=32818s", "GROUP",
+                "Lượt 2", LocalDate.of(2026, 12, 4), 2);
+        CompetitionRules.validate(withExtras(teams, stage, List.of(draw, secondRound), prizes));
 
         var otherStage = new CompetitionPlan.Draw("https://example.com", "PLAYOFFS", null, null);
         var plainLink = new CompetitionPlan.Draw("http://example.com", null, null, null);
+        var noRound = new CompetitionPlan.Draw("https://example.com", "GROUP", null, null, 0);
         var both = new CompetitionPlan.Prize("1", "MVP", 1, null);
         var badRange = new CompetitionPlan.Prize("5 to 6", null, 1, null);
         var placeEach = new CompetitionPlan.Prize("2", null, 1, CompetitionPlan.PrizeShare.PLAYER);
         var noPool = List.of(new Entry(UUID.randomUUID(), null, null, "", 0, null));
         for (var plan : List.of(withExtras(teams, stage, List.of(otherStage), List.of()),
                 withExtras(teams, stage, List.of(plainLink), List.of()),
+                withExtras(teams, stage, List.of(noRound), List.of()),
                 withExtras(teams, stage, List.of(), List.of(both)),
                 withExtras(teams, stage, List.of(), List.of(badRange)),
                 withExtras(teams, stage, List.of(), List.of(placeEach)),

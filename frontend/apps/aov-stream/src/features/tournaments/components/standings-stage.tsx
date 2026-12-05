@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react"
+import { memo, useMemo, useState, type ReactNode } from "react"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -52,6 +52,8 @@ type GroupProps = Following & {
   onPoint: (team: string | null) => void
   /** The legs of a league among its steps. */
   legs: LegStop[]
+  /** The stage's matches by round, between the table and the meetings of a stage of one group. */
+  rounds?: ReactNode
 }
 
 /** One group of a stage: its race and its table, why its borders fell where they fell, its matches and its meetings. */
@@ -74,6 +76,7 @@ function Group({
   onFollow,
   onPoint,
   legs,
+  rounds,
 }: GroupProps) {
   const { text } = useStreamLocale()
   const compact = usePageLayout() === "compact"
@@ -135,6 +138,7 @@ function Group({
       </div>
       <StandingsReason view={view} stage={stage} rows={rows} zones={zones.zones} entries={counted} final={final} />
       {stepped && step.named && <StandingsMatches stage={stage} step={stepped.steps[step.shown]!} entries={own} />}
+      {rounds}
       <div className="tn-stand-meetings">
         <Meetings view={view} stage={stage} teams={teams} feed={feed} followed={followed} />
       </div>
@@ -166,6 +170,7 @@ export function StandingsStage({
   followed,
   hinted,
   onFollow,
+  after,
 }: Following & {
   view: CompetitionView
   stage: CompetitionStage
@@ -176,6 +181,11 @@ export function StandingsStage({
   feed: GameFeed | null
   /** The team whose crest is pointed at. */
   hinted: string | null
+  /**
+   * What follows the table inside the stage, such as its matches by round: under the table, before the meetings, when
+   * the stage is one group, after every group otherwise.
+   */
+  after?: ReactNode
 }) {
   const compact = usePageLayout() === "compact"
   const groups = useMemo(() => standingGroups(view, table), [view, table])
@@ -242,9 +252,11 @@ export function StandingsStage({
             onFollow={onFollow}
             onPoint={setPointed}
             legs={legs}
+            rounds={alone ? after : undefined}
           />
         ))}
       </div>
+      {!alone && after}
     </section>
   )
 }

@@ -107,10 +107,17 @@
   font-weight: 700;
 }
 .tn-node-team[data-won] > b {
-  color: var(--hub-accent-strong);
+  color: var(--result-won);
+}
+/* The row of the side that won wears a green edge, a final's a gold one. */
+.tn-node-team[data-won] {
+  box-shadow: inset 3px 0 0 var(--result-won);
+}
+.tn-node[data-weight="final"] .tn-node-team[data-won] {
+  box-shadow: inset 3px 0 0 var(--aov-medal-gold);
 }
 .tn-node-team:is([data-lost], [data-open]) {
-  color: var(--hub-muted);
+  color: var(--result-lost);
 }
 .tn-node-team:is([data-lost], [data-open]) > :is(span:nth-child(2), b) {
   font-weight: 500;

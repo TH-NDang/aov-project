@@ -122,8 +122,18 @@ export type CompetitionEntrant = {
   pool?: number | null
   via?: string | null
 }
-/** A draw the organizer held, live or recorded: its video or page, the stage it drew and the day (yyyy-mm-dd). */
-export type CompetitionDraw = { url: string; stageCode?: string | null; label?: string | null; heldOn?: string | null }
+/**
+ * A draw the organizer held, live or recorded: its video or page, the stage it drew, the round of that stage it paired
+ * (from 1; absent when it drew the whole stage or in plans saved before 05/12/2026) and the day (yyyy-mm-dd). A video's
+ * link may carry where the draw starts in it, as YouTube's `t` does.
+ */
+export type CompetitionDraw = {
+  url: string
+  stageCode?: string | null
+  label?: string | null
+  heldOn?: string | null
+  round?: number | null
+}
 export const PRIZE_SHARES = ["ROLE", "PLAYER"] as const
 export type PrizeShare = (typeof PRIZE_SHARES)[number]
 /**

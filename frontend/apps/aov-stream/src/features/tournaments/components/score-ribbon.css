@@ -106,8 +106,11 @@
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
+.tn-score-team[data-won] > b {
+  color: var(--result-won);
+}
 .tn-score-team:is([data-lost], [data-open]) {
-  color: var(--hub-muted);
+  color: var(--result-lost);
 }
 .tn-score-team:is([data-lost], [data-open]) > :is(strong, b) {
   font-weight: 500;

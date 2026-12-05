@@ -1,0 +1,88 @@
+/* A league's rounds (round-box-grid.tsx), laid out as Stream lays them. In the components layer so utilities win. */
+@layer components {
+  /*
+   * The parts one under another on a wide screen. Positioned, so what hides inside a box (a name for screen readers)
+   * is clipped with the frame and does not widen the page.
+   */
+  .esp-rounds {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+  }
+  /* One leg: its name over its boxes. */
+  .esp-rounds-part {
+    display: grid;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+  /* A leg folded to two rows, the edge of the next row fading out under them. */
+  .esp-rounds-part[data-folded] {
+    overflow: hidden;
+  }
+  .esp-rounds-part[data-folded="below"] {
+    mask-image: linear-gradient(to bottom, black calc(100% - 96px), transparent);
+  }
+  /* The name of a leg; in a fold that starts further down it stays over the rounds under it. */
+  .esp-rounds-head {
+    z-index: 1;
+    top: 0;
+    display: flex;
+    min-width: 0;
+    min-height: 1.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--background);
+  }
+  .esp-rounds-part[data-folded] .esp-rounds-head,
+  .esp-rounds[data-phone] .esp-rounds-head {
+    position: sticky;
+  }
+  /* The boxes fill the width in columns of the same size. */
+  .esp-rounds-boxes {
+    display: grid;
+    min-width: 0;
+    align-items: start;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  }
+  /* On a phone one row that slides, one box in view with the edge of the next showing. */
+  .esp-rounds[data-phone] {
+    display: flex;
+    align-items: start;
+    gap: 0.625rem;
+    container-type: inline-size;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .esp-rounds[data-phone]::-webkit-scrollbar {
+    display: none;
+  }
+  .esp-rounds[data-phone] > .esp-rounds-part {
+    flex: none;
+  }
+  .esp-rounds[data-phone] .esp-rounds-head {
+    left: 0;
+    width: max-content;
+    max-width: 100cqi;
+    background: none;
+  }
+  .esp-rounds[data-phone] .esp-rounds-boxes {
+    display: flex;
+    gap: 0.625rem;
+  }
+  .esp-rounds[data-phone] .esp-rounds-boxes > * {
+    width: 86cqi;
+    flex: none;
+    scroll-snap-align: start;
+  }
+  /* Room after the last box, so it too can stand at the start of the row. */
+  .esp-rounds[data-phone]::after {
+    content: "";
+    width: calc(14cqi - 0.625rem);
+    flex: none;
+  }
+}

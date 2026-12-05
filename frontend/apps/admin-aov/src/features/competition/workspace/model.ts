@@ -14,7 +14,7 @@ import {
   slotLabel,
 } from "@aov/community-contracts"
 import { localeText } from "@aov/ui/lib/locale-text"
-import { dayKeyInZone, toInstant } from "@aov/ui/lib/time-zone"
+import { toInstant } from "@aov/ui/lib/time-zone"
 import type { WorkspaceFocus } from "./parts"
 
 export const WORKSPACE_STEPS = ["overview", "teams", "format", "schedule", "final", "publish"] as const
@@ -97,13 +97,9 @@ export function zonedInputInstant(input: string, timeZone: string) {
   return new Date(guess).toISOString()
 }
 
-export type GroupMode = "round" | "day"
 export type MatchGroup = {
   key: string
-  /** Round number in round mode. */
   round?: number
-  /** `yyyy-mm-dd` in day mode; absent for matches without a time. */
-  day?: string
   matches: PlannedMatch[]
   scored: number
   firstAt: number
@@ -114,25 +110,18 @@ const matchTime = (match: PlannedMatch) =>
   match.scheduledAt ? new Date(match.scheduledAt).getTime() : Number.POSITIVE_INFINITY
 
 /**
- * Matches of one stage grouped by round or by day. While a stage still has matches without a score, the first group
- * that needs one comes first and the played groups follow, most recent first; a finished stage reads latest first.
+ * Matches of one stage grouped by round. While a stage still has matches without a score, the first round that needs
+ * one comes first and the played rounds follow, most recent first; a finished stage reads latest first.
  */
-export function groupMatches(
-  matches: PlannedMatch[],
-  mode: GroupMode,
-  timeZone: string,
-  resolved: Map<string, ResolvedMatch>,
-): MatchGroup[] {
+export function groupMatches(matches: PlannedMatch[], resolved: Map<string, ResolvedMatch>): MatchGroup[] {
   const groups = new Map<string, MatchGroup>()
   for (const match of [...matches].sort((a, b) => matchTime(a) - matchTime(b) || a.key.localeCompare(b.key))) {
-    const day = match.scheduledAt ? dayKeyInZone(match.scheduledAt, timeZone) : undefined
-    const key = mode === "round" ? `round-${match.round}` : (day ?? "unscheduled")
+    const key = `round-${match.round}`
     let group = groups.get(key)
     if (!group) {
       group = {
         key,
-        round: mode === "round" ? match.round : undefined,
-        day: mode === "day" ? day : undefined,
+        round: match.round,
         matches: [],
         scored: 0,
         firstAt: matchTime(match),
@@ -144,25 +133,9 @@ export function groupMatches(
     if (hasScore(resolved.get(match.key))) group.scored++
     if (match.scheduledAt) group.lastAt = Math.max(group.lastAt, matchTime(match))
   }
-  const ordered = [...groups.values()].sort((a, b) =>
-    mode === "round" ? (a.round ?? 0) - (b.round ?? 0) : a.firstAt - b.firstAt,
-  )
+  const ordered = [...groups.values()].sort((a, b) => (a.round ?? 0) - (b.round ?? 0))
   const open = ordered.findIndex((group) => group.scored < group.matches.length)
   return open < 0 ? ordered.reverse() : [...ordered.slice(open), ...ordered.slice(0, open).reverse()]
-}
-
-/** Rounds are worth showing only when the schedule really numbers them; imports often leave every match in round 1. */
-export const defaultGroupMode = (matches: PlannedMatch[]): GroupMode =>
-  new Set(matches.map((match) => match.round)).size > 1 ? "round" : "day"
-
-/** Teams that do not play in a round of a round-robin stage. */
-export function restingTeams(group: MatchGroup, teamIds: string[], resolved: Map<string, ResolvedMatch>) {
-  const playing = new Set<string>()
-  for (const match of group.matches) {
-    const row = resolved.get(match.key)
-    for (const id of [row?.teamAId ?? match.a.teamId, row?.teamBId ?? match.b.teamId]) if (id) playing.add(id)
-  }
-  return teamIds.filter((id) => !playing.has(id))
 }
 
 /** Admin reads Vietnamese. */

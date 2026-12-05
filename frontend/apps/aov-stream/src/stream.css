@@ -56,6 +56,14 @@
   --hub-success-soft: var(--aov-success-soft);
   --hub-danger: var(--aov-danger);
   --hub-danger-soft: var(--aov-danger-soft);
+  /*
+   * How a match shows its result, the same wherever it stands (rounds, brackets, lists, cards, the match itself): the
+   * side that won in full, its name bold and its score green; the side that lost stepped back, grey, its logo faded.
+   */
+  --result-won: var(--aov-success);
+  --result-won-soft: color-mix(in srgb, var(--aov-success) 12%, transparent);
+  --result-lost: var(--aov-muted);
+  --result-lost-logo: 0.42;
   --hub-shadow-lg: var(--aov-shadow-lg);
   /* The top bar and the footer: white over the light page, a step darker than the page in the dark theme. */
   --hub-bar: light-dark(#fff, var(--aov-stream-night));
@@ -983,4 +991,9 @@ html[data-room] .hub-topnav {
 }
 .hub-popover-footer:hover {
   background: var(--hub-hover);
+}
+/* The logo of a side that lost a match fades, wherever the match shows. */
+[data-lost] .stream-image[data-logo] {
+  filter: grayscale(0.7);
+  opacity: var(--result-lost-logo);
 }

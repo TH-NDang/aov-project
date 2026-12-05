@@ -17,7 +17,7 @@ import { competitionQuery, statisticsQuery } from "../../../lib/tournament-api"
 import { AskedStage, showStage, stageAsk } from "../components/asked-stage"
 import { CompetitionHead } from "../components/competition-head"
 import { CompetitionOverview } from "../components/competition-overview"
-import { boardShown, CompetitionSchedule } from "../components/competition-schedule"
+import { CompetitionSchedule } from "../components/competition-schedule"
 import { CompetitionTeams } from "../components/competition-teams"
 import { ScheduleHead } from "../components/schedule-head"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
@@ -60,7 +60,7 @@ function useTabs() {
     focus.current = next
     setTab(next)
   }
-  const board = tab === "matches" && boardShown(params)
+  const board = tab === "matches"
   const stages: StageDoor = {
     href: `?${freshTab(params, "matches")}`,
     open: (stage) => {

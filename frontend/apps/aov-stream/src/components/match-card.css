@@ -99,13 +99,13 @@ a.tn-match:hover .tn-match-team > strong {
   text-align: right;
 }
 .tn-match-team:is([data-lost], [data-open]) {
-  color: var(--hub-muted);
+  color: var(--result-lost);
 }
 .tn-match-team:is([data-lost], [data-open]) > :is(strong, b) {
   font-weight: 500;
 }
 .tn-match-team[data-won] > b {
-  color: var(--hub-accent-strong);
+  color: var(--result-won);
 }
 .tn-live {
   display: inline-flex;

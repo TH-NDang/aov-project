@@ -111,6 +111,7 @@ function Score({ entry }: { entry: CompetitionMatch }) {
         <span
           key={team.side}
           className="tn-score-team"
+          data-won={team.won || undefined}
           data-lost={team.lost || undefined}
           data-open={!team.known || undefined}
         >

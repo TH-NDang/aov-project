@@ -21,7 +21,7 @@ export type RoundBox = {
   scored: number
 }
 
-/** One leg of a league as the leg filter offers it. */
+/** One leg of a league as the name over its rounds tells it. */
 export type LegSummary = {
   leg: number
   count: number
@@ -31,9 +31,6 @@ export type LegSummary = {
   /** The first and last day it is played on, yyyy-mm-dd; absent while none of its matches has a time. */
   first?: string
   last?: string
-  /** How many boxes it fills, and what they count. */
-  boxes: number
-  kind: RoundBox["kind"]
 }
 
 const startOf = (match: PlannedMatch) => Date.parse(match.scheduledAt || "") || Infinity
@@ -95,13 +92,34 @@ export function legSummaries(
       scored: matchKeys.filter((key) => hasScore(resolved.get(key))).length,
       first: days[0],
       last: days.at(-1),
-      boxes: boxes.length,
-      kind: boxes[0]?.kind ?? "ALL",
     }
   })
 }
 
-/** The leg an address names, when the stage has it. */
-export function pickedLeg(legs: LegSummary[], value: string | undefined): LegSummary | undefined {
-  return legs.find((leg) => String(leg.leg) === value)
+/** One part of a league's schedule: a leg of a league played more than once, else every round of the stage. */
+export type BoxPart = { key: string; leg?: LegSummary; boxes: RoundBox[] }
+
+/**
+ * A league's boxes split by leg, the legs in playing order, so a league played twice reads as its first leg, then its
+ * second; one part of every box for a league played once. Only the matches `shown` names fill the boxes, and a part
+ * they leave empty is left out.
+ */
+export function boxParts(
+  stage: Pick<CompetitionStage, "code" | "format" | "legs">,
+  matches: PlannedMatch[],
+  timeZone: string,
+  resolved: Map<string, ResolvedMatch>,
+  shown?: Set<string>,
+): BoxPart[] {
+  const legs = legSummaries(stage, matches, timeZone, resolved)
+  const parts: BoxPart[] = legs.length
+    ? legs.map((leg) => ({
+        key: `leg-${leg.leg}`,
+        leg,
+        boxes: roundBoxes(stage.code, matches, timeZone, resolved, shown ? within(leg.keys, shown) : leg.keys),
+      }))
+    : [{ key: "all", boxes: roundBoxes(stage.code, matches, timeZone, resolved, shown) }]
+  return parts.filter((part) => part.boxes.length > 0)
 }
+
+const within = (keys: Set<string>, shown: Set<string>) => new Set([...keys].filter((key) => shown.has(key)))

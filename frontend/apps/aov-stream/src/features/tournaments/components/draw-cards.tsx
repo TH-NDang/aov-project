@@ -1,22 +1,26 @@
+import { useState } from "react"
 import type { CompetitionDraw, CompetitionView } from "@aov/community-contracts"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { stageName } from "../../../lib/match-labels"
 import { dayMonth } from "../../../lib/match-time"
 import { videoIdOf } from "../../../lib/music-links"
+import { drawTitle, DrawPlayer } from "./draw-player"
 import { hasPots, TeamPots } from "./team-pots"
 import "./draw-cards.css"
 
 const picture = (videoId: string) => `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`
 
-/** One draw: the video's picture with its day on it, what was drawn under it, the whole leading to the video. */
+/**
+ * One draw: the video's picture with its day on it and what was drawn under it. Pressing it plays the draw on the page;
+ * a draw that is a page rather than a video opens that page.
+ */
 function DrawVideo({ view, draw }: { view: CompetitionView; draw: CompetitionDraw }) {
   const { text, languageTag } = useStreamLocale()
+  const [open, setOpen] = useState(false)
   const video = videoIdOf(draw.url)
-  const stage = view.content.plan.stages.find(({ code }) => code === draw.stageCode)
-  const title = [stage && stageName(stage.name), draw.label].filter(Boolean).join(" · ")
-  return (
-    <a className="tn-draw" href={draw.url} target="_blank" rel="noreferrer">
+  const title = drawTitle(view, draw)
+  const body = (
+    <>
       <span className="tn-draw-shot">
         {video ? <img src={picture(video)} alt="" loading="lazy" /> : <StreamIcon name="shuffle" size={28} />}
         <span className="tn-draw-play">
@@ -27,11 +31,25 @@ function DrawVideo({ view, draw }: { view: CompetitionView; draw: CompetitionDra
       <span className="tn-draw-text">
         <strong>{title || text("Bốc thăm chia cặp", "Draw of the pairings")}</strong>
         <small>
-          {video ? text("Xem lại trên YouTube", "Watch on YouTube") : text("Mở trang", "Open the page")}
-          <StreamIcon name="external" size={13} />
+          {video ? text("Xem ngay tại đây", "Watch it here") : text("Mở trang", "Open the page")}
+          {!video && <StreamIcon name="external" size={13} />}
         </small>
       </span>
-    </a>
+    </>
+  )
+  if (!video)
+    return (
+      <a className="tn-draw" href={draw.url} target="_blank" rel="noreferrer">
+        {body}
+      </a>
+    )
+  return (
+    <>
+      <button type="button" className="tn-draw" onClick={() => setOpen(true)}>
+        {body}
+      </button>
+      <DrawPlayer view={view} draw={open ? draw : null} onClose={() => setOpen(false)} />
+    </>
   )
 }
 

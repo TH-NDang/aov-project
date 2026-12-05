@@ -1,0 +1,18 @@
+/* The rounds of a league under its table, set apart from the table by a quiet line. */
+.tn-stage-rounds {
+  display: grid;
+  min-width: 0;
+  /* One column no wider than the stage: the row of rounds slides inside it on a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hub-border);
+}
+.tn-stage-rounds-title {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

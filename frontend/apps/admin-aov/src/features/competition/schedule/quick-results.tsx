@@ -23,7 +23,7 @@ import {
   type MatchFacts,
   type QuickResult,
 } from "../model/schedule-model"
-import { Panel, type Workspace } from "../workspace/parts"
+import { CloseButton, Panel, type Workspace } from "../workspace/parts"
 import { sideName } from "./match-groups"
 
 type Row = MatchFacts & { series: NonNullable<MatchFacts["series"]> }
@@ -37,13 +37,18 @@ export function QuickResults({
   ws,
   rows: facts,
   waiting,
+  title = "Nhập kết quả",
   onDirtyChange,
+  onClose,
 }: {
   ws: Workspace
   rows: MatchFacts[]
   /** Matches with both teams known that have no series yet, so they take no result. */
   waiting: number
+  title?: string
   onDirtyChange: (dirty: boolean) => void
+  /** Closes the table, where it opens over the schedule. */
+  onClose?: () => void
 }) {
   const client = useQueryClient()
   const table = useRef<HTMLDivElement>(null)
@@ -181,7 +186,7 @@ export function QuickResults({
   const failures = Object.keys(problems).length
   return (
     <Panel
-      title="Nhập kết quả"
+      title={title}
       meta={`${rows.length} trận`}
       action={
         <div className="flex flex-wrap items-center gap-2">
@@ -205,6 +210,7 @@ export function QuickResults({
             <Save aria-hidden />
             {progress ? `Đang lưu ${progress.done + 1}/${progress.total}…` : `Lưu ${changed.length || ""} trận`}
           </Button>
+          {onClose && <CloseButton onClose={onClose} />}
         </div>
       }
     >

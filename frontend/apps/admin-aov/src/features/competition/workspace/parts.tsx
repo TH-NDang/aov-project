@@ -10,6 +10,8 @@ import type {
   SeriesContent,
   TeamContent,
 } from "@aov/community-contracts"
+import { X } from "lucide-react"
+import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
 import { initials, type TeamView } from "@/features/esports/model/game-view"
 import type { Access } from "@/features/esports/pages/esports-shell"
@@ -29,14 +31,12 @@ export type WorkspaceFocus = {
   show?: string
   /** What opens for writing at once: the roster of the team, the fields of the stage, the result of the match. */
   open?: string
-  /** How a stage is shown when not as usual: "list" or "bracket" for a bracket, "table" for a league's standings. */
+  /** How a bracket stage is shown when not as usual: "list", or the drawn "bracket" or "swiss" sheet. */
   view?: string
-  /** How a league's matches are laid out: "boxes", a compact box to each round, or a list grouped by "round" or "day". */
-  group?: string
-  /** The leg of a league played more than once whose matches are listed, from 1. */
-  leg?: string
+  /** The round of a league an open editor keeps to, by its box key. */
+  round?: string
 }
-export const FOCUS_KEYS = ["team", "stage", "match", "key", "show", "open", "view", "group", "leg"] as const
+export const FOCUS_KEYS = ["team", "stage", "match", "key", "show", "open", "view", "round"] as const
 
 export type WorkspaceAction = "save" | "publish" | "withdraw" | "materialize"
 
@@ -157,6 +157,15 @@ export function Panel({
       )}
       {children}
     </section>
+  )
+}
+
+/** Closes a table opened over the schedule. */
+export function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <Button type="button" variant="ghost" size="icon-sm" aria-label="Đóng" title="Đóng" onClick={onClose}>
+      <X aria-hidden />
+    </Button>
   )
 }
 

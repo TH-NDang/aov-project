@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { Link } from "react-router"
 import { legName } from "@aov/community-contracts/stage-legs"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
+import { useFold } from "@aov/ui/hooks/use-fold"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayKeyInZone, formatCalendarDate, useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { bracketRoundName } from "../../../lib/bracket-model"
@@ -14,7 +16,7 @@ import { stageName } from "../../../lib/match-labels"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { dayMonth } from "../../../lib/match-time"
-import { openingBox, type RoundBox, type RoundPart } from "../../../lib/schedule-rounds"
+import { openingBox, openingPart, type RoundBox, type RoundPart } from "../../../lib/schedule-rounds"
 import { useNow } from "../../../lib/use-now"
 import { MatchPeek } from "./match-peek"
 import "./schedule-rounds.css"
@@ -195,115 +197,130 @@ function Box({
 }
 
 /**
- * A schedule read by rounds, as league sites lay it out: a switch between the legs of a league and the stages after
- * it, then one small box for each round with its days, every match on one line, the side that won tinted. On a phone
- * the boxes stand in a row that slides, and the numbers of the rounds above it jump to one.
+ * One part of the rounds, a leg or a stage: its name over its boxes. On a wide screen it folds on its own to two rows of
+ * boxes, those of the round on now or next where that is further down, with a button for the rest under the fade.
+ */
+function FoldedPart({
+  name,
+  meta,
+  folding,
+  start,
+  version,
+  children,
+}: {
+  /** Absent where the schedule has one part, which needs no name. */
+  name?: string
+  /** Its days and the rounds it spans, under the name. */
+  meta: (string | null)[]
+  folding: boolean
+  start: string | null
+  version: string
+  children: ReactNode
+}) {
+  const { text } = useStreamLocale()
+  const frame = useRef<HTMLElement>(null)
+  const { open, fold, folds, toggle } = useFold(frame, { enabled: folding, start, version })
+  const label = open
+    ? text("Thu gọn", "Show less")
+    : text(`Xem thêm ${fold?.hidden ?? ""} vòng`, `Show ${fold?.hidden ?? ""} more rounds`)
+  const shown = meta.filter(Boolean).join(" · ")
+  return (
+    <>
+      <section
+        ref={frame}
+        className="tn-rounds-part"
+        data-fold-part
+        data-folded={fold ? (fold.below ? "below" : "above") : undefined}
+        style={fold ? { maxHeight: fold.height } : undefined}
+        aria-label={name}
+      >
+        {name && (
+          <header className="tn-rounds-part-head" data-fold-head>
+            <b>{name}</b>
+            {shown && <small>{shown}</small>}
+          </header>
+        )}
+        <div className="tn-rounds-boxes">{children}</div>
+      </section>
+      {folds && (
+        <button
+          type="button"
+          className="tn-rounds-more"
+          aria-expanded={open}
+          aria-label={name && `${label} · ${name}`}
+          data-over={fold?.below || undefined}
+          onClick={toggle}
+        >
+          {label}
+          <StreamIcon name={open ? "chevronUp" : "chevronDown"} size={14} />
+        </button>
+      )}
+    </>
+  )
+}
+
+/**
+ * A schedule read by rounds, as league sites lay it out: one small box for each round with its days, every match on
+ * one line, the side that won tinted. The latest comes first (the owner's choice): the last part, a league's second
+ * leg or the stage after it, then the one before, each under its name, which stays in sight while its rounds pass, and
+ * in each its last round first. There is no switch between parts. On a wide screen the boxes fill the width in columns,
+ * each part folded on its own to two rows with the rest under a fade until asked for; on a phone they stand in one row
+ * that a finger swipes, one in view with the edge of the next. Either opens on the round of the match on now or next, or at
+ * the latest round once every match is played.
  */
 export function ScheduleRounds({
   parts,
-  part,
-  onPart,
   upcoming,
+  title,
 }: {
   parts: RoundPart[]
-  part: RoundPart
-  onPart: (key: string) => void
   upcoming: (entry: CompetitionMatch) => boolean
+  /** What names the row, over it. */
+  title?: ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
   const compact = usePageLayout() === "compact"
   const [peek, setPeek] = useState<CompetitionMatch | null>(null)
   const row = useRef<HTMLDivElement>(null)
-  const chips = useRef<HTMLDivElement>(null)
-  const next = openingBox(part, upcoming)
-  const [shown, setShown] = useState(next?.key ?? null)
-  /** How far a box stands from the start of the row's content. */
-  const offset = (box: HTMLElement, scroller: HTMLElement) =>
-    box.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft
-  const jump = (key: string, smooth = true) => {
-    const scroller = row.current
-    const box = scroller?.querySelector<HTMLElement>(`[data-box="${CSS.escape(key)}"]`)
-    if (!box || !scroller) return
-    scroller.scrollTo({ left: offset(box, scroller), behavior: smooth ? "smooth" : "auto" })
-    setShown(key)
-  }
-  // A phone opens a part on the round of the match on now or next.
+  const ahead = parts.some((part) => part.boxes.some((box) => box.entries.some(upcoming)))
+  const opening = ahead ? openingPart(parts, upcoming) : null
+  const next = opening ? openingBox(opening, upcoming) : null
+  // A phone's row opens on the round of the match on now or next, and again when the rounds shown change.
+  const opened = `${parts.map((part) => part.key).join(",")}:${next?.key ?? ""}`
   useEffect(() => {
-    if (compact && next) jump(next.key, false)
+    const scroller = row.current
+    if (!scroller || !compact) return
+    const box = next && scroller.querySelector<HTMLElement>(`[data-box="${CSS.escape(next.key)}"]`)
+    const left = box
+      ? box.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft
+      : 0
+    scroller.scrollTo({ left })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compact, part.key])
-  // The number of the round in view stays in sight in its own row, without moving the page.
-  useEffect(() => {
-    const strip = chips.current
-    const chip = strip?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!strip || !chip) return
-    const left = offset(chip, strip)
-    if (left < strip.scrollLeft || left + chip.offsetWidth > strip.scrollLeft + strip.clientWidth)
-      strip.scrollTo({ left: left - 12, behavior: "smooth" })
-  }, [shown])
-  /** The round in view once the row has slid: the box that starts nearest the row's start. */
-  const slid = () => {
-    const scroller = row.current
-    if (!scroller) return
-    const away = (box: HTMLElement) => Math.abs(offset(box, scroller) - scroller.scrollLeft)
-    const boxes = [...scroller.querySelectorAll<HTMLElement>("[data-box]")]
-    const nearest = boxes.reduce<HTMLElement | null>(
-      (best, box) => (!best || away(box) < away(best) ? box : best),
-      null,
-    )
-    if (nearest?.dataset.box) setShown(nearest.dataset.box)
-  }
-  const numbered = part.boxes.every((box) => box.number > 0)
+  }, [opened, compact])
+  const named = parts.length > 1 || parts.some((part) => part.leg != null)
   return (
     <div className="tn-rounds">
-      {parts.length > 1 && (
-        <div className="tn-rounds-parts" role="group" aria-label={text("Phần của lịch", "Part of the schedule")}>
-          {parts.map((item) => {
-            const span = roundSpan(item, text)
-            return (
-              <button
-                key={item.key}
-                type="button"
-                aria-pressed={item.key === part.key}
-                onClick={() => onPart(item.key)}
-              >
-                <b>{partName(item, parts, text)}</b>
-                {item.days.length > 0 && (
-                  <small>
-                    {dayRange(item.days, languageTag)}
-                    {span && ` · ${span}`}
-                  </small>
-                )}
-              </button>
-            )
-          })}
-        </div>
-      )}
-      {compact && numbered && part.boxes.length > 1 && (
-        <div ref={chips} className="tn-rounds-jump" role="group" aria-label={text("Đến vòng", "Go to round")}>
-          {part.boxes.map((box) => (
-            <button key={box.key} type="button" aria-pressed={box.key === shown} onClick={() => jump(box.key)}>
-              {box.kind === "BRACKET" && box.round
-                ? bracketRoundName(box.round, languageTag)
-                : text(`V${box.number}`, `R${box.number}`)}
-            </button>
-          ))}
-        </div>
-      )}
-      <div
-        ref={row}
-        className="tn-rounds-boxes"
-        data-slide={compact || undefined}
-        onScroll={compact ? slid : undefined}
-      >
-        {part.boxes.map((box) => (
-          <Box
-            key={box.key}
-            box={box}
-            part={part}
-            next={box.key === next?.key && part.boxes.some((other) => other.entries.some(upcoming))}
-            onPeek={compact ? setPeek : undefined}
-          />
+      {title}
+      <div ref={row} className="tn-rounds-row" data-phone={compact || undefined}>
+        {[...parts].reverse().map((part) => (
+          <FoldedPart
+            key={part.key}
+            name={named ? partName(part, parts, text) : undefined}
+            meta={part.days.length > 0 ? [dayRange(part.days, languageTag), roundSpan(part, text)] : []}
+            folding={!compact}
+            start={next?.key ?? null}
+            version={opened}
+          >
+            {[...part.boxes].reverse().map((box) => (
+              <Box
+                key={box.key}
+                box={box}
+                part={part}
+                next={box.key === next?.key}
+                onPeek={compact ? setPeek : undefined}
+              />
+            ))}
+          </FoldedPart>
         ))}
       </div>
       {compact && (

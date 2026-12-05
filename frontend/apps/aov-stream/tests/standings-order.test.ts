@@ -18,10 +18,16 @@ test("the stage played last comes first, with the bracket or the table it is", (
   )
 })
 
-test("a round robin without a table is not shown", () => {
+test("a round robin without a table still shows, with no table", () => {
   const view = leagueView(leagueMatches, { stages: [stage("KO")], later: cup })
   view.content.standings = []
-  assert.deepEqual(codes(view), ["KO"])
+  assert.deepEqual(
+    shownStages(view).map(({ stage: { code }, table }) => [code, table]),
+    [
+      ["KO", null],
+      ["RR", null],
+    ],
+  )
 })
 
 const groups = (bStart: string) =>
