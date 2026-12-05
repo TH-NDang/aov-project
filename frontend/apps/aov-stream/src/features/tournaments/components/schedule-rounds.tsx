@@ -196,10 +196,12 @@ function Box({
 
 /**
  * A schedule read by rounds, as league sites lay it out: one small box for each round with its days, every match on
- * one line, the side that won tinted. There is no switch between parts: the legs of a league and the stages after it
- * follow one another, each under its name, which stays in sight while its rounds pass. On a wide screen the boxes fill
- * the width in columns, in a frame of limited height that scrolls down; on a phone they stand in one row that a finger
- * swipes, one in view with the edge of the next. Either opens on the round of the match on now or next.
+ * one line, the side that won tinted. The latest comes first (the owner's choice): the last part, a league's second
+ * leg or the stage after it, then the one before, each under its name, which stays in sight while its rounds pass, and
+ * in each its last round first. There is no switch between parts. On a wide screen the boxes fill the width in columns,
+ * in a frame of limited height that scrolls down; on a phone they stand in one row that a finger swipes, one in view
+ * with the edge of the next. Either opens on the round of the match on now or next, or at the latest round once every
+ * match is played.
  */
 export function ScheduleRounds({
   parts,
@@ -215,15 +217,19 @@ export function ScheduleRounds({
   const compact = usePageLayout() === "compact"
   const [peek, setPeek] = useState<CompetitionMatch | null>(null)
   const row = useRef<HTMLDivElement>(null)
-  const opening = openingPart(parts, upcoming)
-  const next = opening ? openingBox(opening, upcoming) : null
   const ahead = parts.some((part) => part.boxes.some((box) => box.entries.some(upcoming)))
+  const opening = ahead ? openingPart(parts, upcoming) : null
+  const next = opening ? openingBox(opening, upcoming) : null
   // The row opens on the round of the match on now or next, and again when the rounds shown change.
   const opened = `${parts.map((part) => part.key).join(",")}:${next?.key ?? ""}`
   useEffect(() => {
     const scroller = row.current
     const box = next && scroller?.querySelector<HTMLElement>(`[data-box="${CSS.escape(next.key)}"]`)
-    if (!scroller || !box) return
+    if (!scroller) return
+    if (!box) {
+      scroller.scrollTo({ left: 0, top: 0 })
+      return
+    }
     const [from, at] = [scroller.getBoundingClientRect(), box.getBoundingClientRect()]
     if (compact) scroller.scrollTo({ left: at.left - from.left + scroller.scrollLeft })
     else {
@@ -238,7 +244,7 @@ export function ScheduleRounds({
     <div className="tn-rounds">
       {title}
       <div ref={row} className="tn-rounds-row" data-phone={compact || undefined}>
-        {parts.map((part) => {
+        {[...parts].reverse().map((part) => {
           const span = roundSpan(part, text)
           return (
             <section key={part.key} className="tn-rounds-part" aria-label={partName(part, parts, text)}>
@@ -254,12 +260,12 @@ export function ScheduleRounds({
                 </header>
               )}
               <div className="tn-rounds-boxes">
-                {part.boxes.map((box) => (
+                {[...part.boxes].reverse().map((box) => (
                   <Box
                     key={box.key}
                     box={box}
                     part={part}
-                    next={ahead && box.key === next?.key}
+                    next={box.key === next?.key}
                     onPeek={compact ? setPeek : undefined}
                   />
                 ))}
