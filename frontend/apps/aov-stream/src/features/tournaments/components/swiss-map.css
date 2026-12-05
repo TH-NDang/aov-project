@@ -41,6 +41,11 @@
   scroll-snap-align: start;
 }
 .tn-swiss-column > h3 {
+  display: flex;
+  min-height: 25px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin: 0;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--hub-border);

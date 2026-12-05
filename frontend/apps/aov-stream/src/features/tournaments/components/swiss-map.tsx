@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent, type RefObject } from "react"
+import { useRef, useState, type MouseEvent } from "react"
 import { Link } from "react-router"
-import type { CompetitionView } from "@aov/community-contracts"
+import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
+import { drawOfRound } from "@aov/community-contracts/draw-links"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { useSwissTies } from "@aov/ui/hooks/use-swiss-ties"
 import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { Abbr, BestOf } from "../../../components/abbr"
 import { StreamImage } from "../../../components/stream-image"
@@ -16,6 +18,7 @@ import type { SwissExit, SwissGroup, SwissMap as Map } from "../../../lib/swiss-
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { DayWhen } from "./day-when"
+import { DrawMark } from "./draw-player"
 import { MatchPeek } from "./match-peek"
 import { TeamTag } from "./team-tag"
 import "./swiss-map.css"
@@ -231,90 +234,10 @@ function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
   )
 }
 
-/** How round the bends of the sheet's lines are, in pixels. */
-const BEND = 6
-
-type Tie = { ends: "won" | "lost" | "from"; path: string }
-
-/**
- * A line from the right edge of a group at `y1` to the left edge of a record at `y2`: across to its lane, up or down
- * it, and across again, both bends rounded. Heights a few pixels apart make one straight line.
- */
-function lane(x1: number, y1: number, turn: number, y2: number, x2: number) {
-  const fall = y2 - y1
-  if (Math.abs(fall) <= 4) return `M${x1} ${y1}H${x2}`
-  const bend = Math.min(BEND, Math.abs(fall) / 2, turn - x1, x2 - turn)
-  const down = Math.sign(fall)
-  return (
-    `M${x1} ${y1}H${turn - bend}Q${turn} ${y1} ${turn} ${y1 + down * bend}` +
-    `V${y2 - down * bend}Q${turn} ${y2} ${turn + bend} ${y2}H${x2}`
-  )
-}
-
-/**
- * The lines of the sheet, one for every way a team can go: from each group a line to the record its winners reach
- * and one to the record its losers fall to, so a 1-0 leads to 2-0 and 1-1 and never to 0-2. Lines meet each frame
- * level with its tag, the group's name, so a tall group of many matches does not pull them down into its matches.
- * Winners' lines turn in a lane of their own, nearer the round they leave, losers' in another, so two lines never run
- * on one upright and read as one. They are measured from the frames as they stand, and again whenever the sheet
- * changes size.
- */
-function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
-  const [ties, setTies] = useState<{ size: [number, number]; paths: Tie[] }>({ size: [0, 0], paths: [] })
-  useLayoutEffect(() => {
-    const box = sheet.current
-    if (!box) return
-    const measure = () => {
-      const origin = box.getBoundingClientRect()
-      const x = (at: number) => Math.round(at - origin.left + box.scrollLeft)
-      const y = (at: number) => Math.round(at - origin.top + box.scrollTop)
-      const frame = (element: Element) => {
-        const rect = element.getBoundingClientRect()
-        const tag = (element.querySelector(":scope > header") ?? element).getBoundingClientRect()
-        return {
-          record: element.getAttribute("data-record") ?? "",
-          left: x(rect.left),
-          right: x(rect.right),
-          level: y(tag.top + tag.height / 2),
-        }
-      }
-      const columns = [...box.querySelectorAll("[data-column]")].map((column) => ({
-        // Every record of the round, the ones that end a stage too.
-        heads: [...column.querySelectorAll("[data-record]")].map(frame),
-        // The groups of the round; the records that end a stage lead nowhere.
-        groups: [...column.querySelectorAll("[data-record]:not([data-ends])")].map(frame),
-      }))
-      const paths: Tie[] = []
-      columns.forEach(({ groups }, index) => {
-        const heads = columns[index + 1]?.heads ?? []
-        if (!groups.length || !heads.length) return
-        const start = Math.max(...groups.map(({ right }) => right))
-        const end = Math.min(...heads.map(({ left }) => left))
-        if (end - start < 12) return
-        const turn = { won: Math.round(start + (end - start) / 3), lost: Math.round(start + ((end - start) * 2) / 3) }
-        for (const group of groups) {
-          const [won, lost] = group.record.split("-").map(Number)
-          const goes = { won: record(won + 1, lost), lost: record(won, lost + 1) }
-          for (const ends of ["won", "lost"] as const) {
-            const head = heads.find((next) => next.record === goes[ends])
-            if (head) paths.push({ ends, path: lane(group.right, group.level, turn[ends], head.level, head.left) })
-          }
-          // The stretch both lines share leaves the frame plain, and they part in their colours.
-          paths.push({ ends: "from", path: `M${group.right} ${group.level}H${turn.won - BEND}` })
-        }
-      })
-      // Winners' lines over losers' where they share a stretch, the plain stretch over both.
-      const order = { lost: 0, won: 1, from: 2 }
-      paths.sort((a, b) => order[a.ends] - order[b.ends])
-      setTies({ size: [box.scrollWidth, box.scrollHeight], paths })
-    }
-    measure()
-    const watch = new ResizeObserver(measure)
-    watch.observe(box)
-    for (const card of box.querySelectorAll("[data-record]")) watch.observe(card)
-    return () => watch.disconnect()
-  }, [sheet, map])
-  return ties
+/** The draw of a round beside its name, when the organizer's draw of it is known. */
+function RoundDraw({ view, stage, round }: { view: CompetitionView; stage: CompetitionStage; round: number }) {
+  const draw = drawOfRound(view.content.plan.draws, stage.code, round)
+  return draw ? <DrawMark view={view} draw={draw} round={round} /> : null
 }
 
 /**
@@ -324,14 +247,14 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
  * each round into the next. Pointing at a match shows it at a glance; on a phone a tap opens that in a sheet, and the
  * columns slide sideways. Back from a match the sheet stands where it was left.
  */
-export function SwissMap({ view, map }: { view: CompetitionView; map: Map }) {
+export function SwissMap({ view, stage, map }: { view: CompetitionView; stage: CompetitionStage; map: Map }) {
   const { text } = useStreamLocale()
   const now = useNow()
   const today = dayKeyInZone(now, planZone(view.content.plan))
   const compact = usePageLayout() === "compact"
   const [peek, setPeek] = useState<CompetitionMatch | null>(null)
   const sheet = useRef<HTMLDivElement>(null)
-  const ties = useTies(sheet, map)
+  const ties = useSwissTies(sheet, map)
   // A first visit opens at the round being played, the first with a match still to be won, when it is out of sight.
   const current = map.columns.findIndex((column) =>
     column.groups.some((group) =>
@@ -359,7 +282,12 @@ export function SwissMap({ view, map }: { view: CompetitionView; map: Map }) {
         </svg>
         {map.columns.map((column, index) => (
           <div key={index} className="tn-swiss-column" role="listitem" data-column="">
-            <h3>{column.round ? text(`Lượt ${column.round}`, `Round ${column.round}`) : text("Kết thúc", "End")}</h3>
+            <h3>
+              <span>
+                {column.round ? text(`Lượt ${column.round}`, `Round ${column.round}`) : text("Kết thúc", "End")}
+              </span>
+              {column.round != null && <RoundDraw view={view} stage={stage} round={column.round} />}
+            </h3>
             <div className="tn-swiss-body">
               {column.on.map((exit) => (
                 <Exit key={record(exit.won, exit.lost)} view={view} exit={exit} />

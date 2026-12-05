@@ -79,14 +79,18 @@ public record CompetitionPlan(
 
     /**
      * A draw the organizer held, live or recorded, such as the draw of a stage's first round: its video or page, the
-     * stage it drew and the day it was held.
+     * stage it drew, the round of that stage it paired (from 1, absent for the whole stage) and the day it was held.
      */
     public record Draw(
             String url,
             @Nullable String stageCode,
             @Nullable String label,
-            @Nullable LocalDate heldOn
+            @Nullable LocalDate heldOn,
+            @Nullable Integer round
     ) {
+        public Draw(String url, @Nullable String stageCode, @Nullable String label, @Nullable LocalDate heldOn) {
+            this(url, stageCode, label, heldOn, null);
+        }
     }
 
     /**

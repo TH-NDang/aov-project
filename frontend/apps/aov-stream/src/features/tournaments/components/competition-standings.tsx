@@ -32,7 +32,7 @@ function StagePath({
   followed: string | null
 }) {
   const map = useMemo(() => swissMap(view, stage), [view, stage])
-  if (map) return <SwissMap view={view} map={map} />
+  if (map) return <SwissMap view={view} stage={stage} map={map} />
   return <Bracket view={view} stage={stage} followed={followed} hinted={null} />
 }
 

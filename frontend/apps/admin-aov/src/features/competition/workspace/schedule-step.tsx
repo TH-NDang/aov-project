@@ -9,6 +9,7 @@ import { Segmented } from "@/components/segmented"
 import { seriesLabel } from "@/features/esports/model/series-label"
 import { legSummaries, pickedLeg } from "../model/round-boxes"
 import { filterCounts, matchFilterOf, matchPasses, type MatchFacts, type MatchFilter } from "../model/schedule-model"
+import { playedOnRecords } from "../model/swiss-sheet"
 import { QuickResults } from "../schedule/quick-results"
 import { QuickTimes } from "../schedule/quick-times"
 import { LinkBracket, ScheduleSetup } from "../schedule/schedule-setup"
@@ -109,7 +110,12 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
   const bare = !matches.length
   const showSetup = ws.canEdit && (setup || bare)
   const waiting = own.filter((row) => matchPasses(row, "NOT_OPEN")).length
-  const loose = !league && matches.length > 2 && !layoutBracket(matches).linked
+  // A stage played on records has no bracket to link: each round is drawn from the records of the one before.
+  const loose =
+    !league &&
+    matches.length > 2 &&
+    !layoutBracket(matches).linked &&
+    !playedOnRecords(stage, plan.matches, ws.resolved)
   const focusMode = focus.open === "result" ? "result" : undefined
   const props = {
     ws,

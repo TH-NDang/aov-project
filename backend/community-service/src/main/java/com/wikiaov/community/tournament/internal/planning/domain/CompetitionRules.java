@@ -23,6 +23,8 @@ public final class CompetitionRules {
     public static final int MAX_VENUES = 30;
     /** Draws listed for one competition. */
     public static final int MAX_DRAWS = 20;
+    /** The highest round of a stage a draw may name. */
+    public static final int MAX_DRAW_ROUND = 64;
     /** Lines of the announced prize money. */
     public static final int MAX_PRIZES = 40;
     /** The highest draw pot a team can be put in. */
@@ -97,7 +99,7 @@ public final class CompetitionRules {
         });
     }
 
-    /** Each draw links its video or page and names a stage of the plan, if any. */
+    /** Each draw links its video or page and names a stage of the plan and a round of it, if any. */
     private static void draws(CompetitionPlan plan, Set<String> stages) {
         if (plan.draws().size() > MAX_DRAWS) {
             throw new IllegalArgumentException("Too many draws.");
@@ -109,6 +111,9 @@ public final class CompetitionRules {
             text(draw.label(), MAX_LABEL);
             if (!blank(draw.stageCode()) && !stages.contains(draw.stageCode())) {
                 throw new IllegalArgumentException("A draw may only name a stage of the plan.");
+            }
+            if (draw.round() != null && (draw.round() < 1 || draw.round() > MAX_DRAW_ROUND)) {
+                throw new IllegalArgumentException("A draw names a round from 1 to " + MAX_DRAW_ROUND + ".");
             }
         }
     }

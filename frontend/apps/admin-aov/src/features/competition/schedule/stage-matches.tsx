@@ -5,6 +5,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { cn } from "@aov/ui/lib/utils"
 import { Segmented } from "@/components/segmented"
 import { roundBoxes } from "../model/round-boxes"
+import { swissSheet } from "../model/swiss-sheet"
 import type { MatchPanelMode } from "../workspace/match-panel"
 import { defaultGroupMode, groupMatches, hasScore, matchLabel, type GroupMode } from "../workspace/model"
 import { Panel, type Workspace } from "../workspace/parts"
@@ -13,6 +14,7 @@ import { MatchDetail, MatchGroups, MatchSheet, ScoreChip, SideName } from "./mat
 import { RoundBoxGrid } from "./round-box-grid"
 import { SeedStrip } from "./seed-strip"
 import { StandingsPanel } from "./standings-panel"
+import { SwissSheetView } from "./swiss-sheet"
 
 type StageProps = {
   ws: Workspace
@@ -111,9 +113,12 @@ export function LeagueMatches({ ws, stage, matches, shown, narrowed, focus, focu
 
 export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, focusMode }: StageProps) {
   const compact = usePageLayout() === "compact"
+  // A stage played on records is drawn as the organizer's sheet, a phone too: its columns slide sideways.
+  const sheet = useMemo(() => swissSheet(ws.plan, stage, ws.resolved), [ws.plan, stage, ws.resolved])
   // A phone reads a bracket as a list by default: the drawn one is wider than the screen.
-  const usual = compact ? "list" : "bracket"
-  const view = ws.focus.view === "list" || ws.focus.view === "bracket" ? ws.focus.view : usual
+  const usual = sheet ? "swiss" : compact ? "list" : "bracket"
+  const drawing = sheet ? "swiss" : "bracket"
+  const view = ws.focus.view === "list" || ws.focus.view === drawing ? ws.focus.view : usual
   // A wide screen always shows one match under the bracket: the one asked for, else the next without a score. A phone
   // shows a match only when one is picked, in a sheet over the bracket.
   const selected =
@@ -121,7 +126,7 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
   const chosen = matches.find((match) => match.key === selected)
   const usesSeeds = matches.some((match) => match.a.type === "SEED" || match.b.type === "SEED")
   // A narrowed bracket would have holes, so a filter reads as a list.
-  const drawn = view === "bracket" && !narrowed
+  const drawn = view === drawing && !narrowed
   const select = (key: string | null) => ws.keep({ key: key ?? undefined, match: undefined, open: undefined })
   return (
     <div className="space-y-4">
@@ -136,7 +141,7 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
               label="Cách xem"
               value={view}
               options={[
-                ["bracket", compact ? "Nhánh" : "Sơ đồ nhánh"],
+                sheet ? ["swiss", compact ? "Sơ đồ" : "Sơ đồ Swiss"] : ["bracket", compact ? "Nhánh" : "Sơ đồ nhánh"],
                 ["list", "Danh sách"],
               ]}
               onChange={(next) => ws.keep({ view: next === usual ? undefined : next })}
@@ -144,7 +149,9 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
           )
         }
       >
-        {drawn ? (
+        {drawn && sheet ? (
+          <SwissSheetView ws={ws} stage={stage} sheet={sheet} selected={selected} onSelect={select} />
+        ) : drawn ? (
           <div className="p-4">
             {matches.length ? (
               <PlanBracket ws={ws} matches={matches} selected={selected} onSelect={select} />

@@ -19,10 +19,17 @@
 }
 .tn-draw {
   display: grid;
+  width: 100%;
   grid-template-columns: 136px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--hub-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
 }
 .tn-draw-shot {
   position: relative;
