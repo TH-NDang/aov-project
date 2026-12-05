@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { calendarDaysBetween, dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { MatchStatus } from "../../../components/match-card"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { roundWeight, type BracketNode } from "../../../lib/bracket-model"
@@ -55,12 +56,15 @@ function Team({
   active,
   place,
   label,
+  crowned,
 }: {
   team: MatchSide
   active: boolean
   place?: TablePlace
   /** What an open side is called in place of its own words. */
   label?: string
+  /** Whether it won the final, so the bracket's title. */
+  crowned?: boolean
 }) {
   const { text } = useStreamLocale()
   return (
@@ -86,6 +90,12 @@ function Team({
           </small>
         )}
         {(!team.known && label) || team.brief}
+        {crowned && (
+          <span className="tn-node-crown" title={text("Vô địch", "Champion")}>
+            <StreamIcon name="trophy" size={13} />
+            <span className="sr-only">{text("Vô địch", "Champion")}</span>
+          </span>
+        )}
       </span>
       {team.score != null && <b>{team.score}</b>}
     </span>
@@ -161,6 +171,7 @@ export function BracketMatch({
           active={team != null && side.teamId === team}
           place={side.teamId ? places?.get(side.teamId) : undefined}
           label={fedBy(entry, side.side, numbers, languageTag.startsWith("en"))}
+          crowned={side.won && roundWeight(node.round) === "final"}
         />
       ))}
       {stop != null && (

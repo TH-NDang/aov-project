@@ -1,0 +1,160 @@
+/* An elimination stage drawn as Stream draws it (plan-bracket.tsx). In the components layer so utilities win. */
+@layer components {
+  /* It scrolls sideways where the room runs out; a card is as wide as the room allows, within bounds. */
+  .adm-bracket {
+    margin: -6px;
+    padding: 6px 6px 12px;
+    overflow-x: auto;
+    container-type: inline-size;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .adm-bracket-plan {
+    --bracket-card: clamp(172px, calc((100cqw - 12px + 36px) / var(--bracket-columns) - 36px), 260px);
+    position: relative;
+    width: calc(var(--bracket-columns) * (var(--bracket-card) + 36px) - 36px);
+  }
+  /* The name of a lane over its rounds, the width of the bracket; it stays in sight while its rounds slide by. */
+  .adm-bracket-lane {
+    position: absolute;
+    left: 0;
+    display: flex;
+    height: 20px;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .adm-bracket-lane > span {
+    position: sticky;
+    left: 0;
+  }
+  .adm-bracket-lane::after {
+    height: 1px;
+    flex: 1;
+    background: var(--border);
+    content: "";
+  }
+  /* A round's heading: its name, then the best-of and the days of its matches. */
+  .adm-bracket-title {
+    position: absolute;
+    display: grid;
+    width: var(--bracket-card);
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+  .adm-bracket-title > span {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .adm-bracket-title > small {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid color-mix(in srgb, currentcolor 40%, transparent);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The later the round, the stronger its name; the final is gold. */
+  .adm-bracket-title[data-weight="semi"] {
+    color: var(--foreground);
+  }
+  .adm-bracket-title[data-weight="closing"] {
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .adm-bracket-title[data-weight="final"] {
+    color: var(--aov-medal-gold);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .adm-bracket-link,
+  .adm-bracket-run {
+    position: absolute;
+    pointer-events: none;
+  }
+  .adm-bracket-link {
+    overflow: visible;
+    fill: none;
+    stroke: var(--input);
+    stroke-width: 1.5;
+  }
+  .adm-bracket-run {
+    height: 0;
+    border-top: 1.5px solid var(--input);
+    transform: translateY(-0.75px);
+  }
+  /* The way a winner went on. */
+  .adm-bracket-link[data-won] {
+    stroke: color-mix(in srgb, var(--aov-success) 75%, var(--input));
+  }
+  .adm-bracket-run[data-won] {
+    border-top-color: color-mix(in srgb, var(--aov-success) 75%, var(--input));
+  }
+  /* A match as a card: its hour and number, then a line for each side. */
+  .adm-bracket-card {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    width: var(--bracket-card);
+    height: 94px;
+    grid-template-rows: 24px 1fr 1fr;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    color: var(--foreground);
+    text-align: left;
+    transition: border-color 160ms;
+  }
+  .adm-bracket-card:hover {
+    border-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+  }
+  .adm-bracket-card:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  /* A match without its series yet. */
+  .adm-bracket-card[data-open] {
+    border-style: dashed;
+  }
+  .adm-bracket-card[data-weight="semi"] {
+    border-color: var(--input);
+  }
+  .adm-bracket-card[data-weight="closing"] {
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  }
+  .adm-bracket-card[data-weight="final"] {
+    border-color: color-mix(in srgb, var(--aov-medal-gold) 72%, var(--border));
+    background:
+      linear-gradient(120deg, color-mix(in srgb, var(--aov-medal-gold) 18%, transparent), transparent 70%), var(--card);
+  }
+  .adm-bracket-card[aria-pressed="true"] {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+  /* The number the organizer gives the match: M1. */
+  .adm-bracket-code {
+    color: var(--foreground);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .adm-bracket-card[data-weight="final"] .adm-bracket-code {
+    color: var(--aov-medal-gold);
+  }
+}

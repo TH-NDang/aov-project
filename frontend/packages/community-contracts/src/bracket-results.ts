@@ -298,3 +298,23 @@ export function bracketRoundName({ lane, left, order, matches }: BracketRound, t
   if (left === 2 && matches === 4) return text("Tứ kết", "Quarterfinal")
   return text(`Vòng ${order}`, `Round ${order}`)
 }
+
+/** A lane of a bracket in the language `text` picks, where it has a name of its own. */
+export function bracketLaneName(lane: BracketLane, text: TitleText): string | null {
+  if (lane === "upper") return text("Nhánh thắng", "Upper bracket")
+  if (lane === "lower") return text("Nhánh thua", "Lower bracket")
+  return null
+}
+
+/**
+ * A round named under the name of its lane, which it then leaves out: a semifinal under the upper lane is a semifinal,
+ * not an upper bracket semifinal. A round of a lane without a name of its own is named in full.
+ */
+export function roundInLane(round: BracketRound, text: TitleText): string {
+  const { lane, left, order, matches } = round
+  if (lane === "upper") return bracketRoundName({ ...round, lane: "rounds" }, text)
+  if (lane !== "lower") return bracketRoundName(round, text)
+  if (left === 0 && matches === 1) return text("Chung kết", "Final")
+  if (left === 1 && matches === 1) return text("Bán kết", "Semifinal")
+  return text(`Vòng ${order}`, `Round ${order}`)
+}

@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./achievements": "./src/achievements.ts",
+    "./bracket-layout": "./src/bracket-layout.ts",
     "./bracket-results": "./src/bracket-results.ts",
     "./draw-links": "./src/draw-links.ts",
     "./match-steps": "./src/match-steps.ts",

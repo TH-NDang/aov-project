@@ -88,8 +88,8 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
   const compact = usePageLayout() === "compact"
   // A stage played on records is drawn as the organizer's sheet, a phone too: its columns slide sideways.
   const sheet = useMemo(() => swissSheet(ws.plan, stage, ws.resolved), [ws.plan, stage, ws.resolved])
-  // A phone reads a bracket as a list by default: the drawn one is wider than the screen.
-  const usual = sheet ? "swiss" : compact ? "list" : "bracket"
+  // A phone too opens on the drawing, as Stream's does: its rounds slide sideways.
+  const usual = sheet ? "swiss" : "bracket"
   const drawing = sheet ? "swiss" : "bracket"
   const view = ws.focus.view === "list" || ws.focus.view === drawing ? ws.focus.view : usual
   // A wide screen always shows one match under the bracket: the one asked for, else the next without a score. A phone
@@ -133,7 +133,7 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
         ) : drawn ? (
           <div className="p-4">
             {matches.length ? (
-              <PlanBracket ws={ws} matches={matches} selected={selected} onSelect={select} />
+              <PlanBracket ws={ws} stage={stage} matches={matches} selected={selected} onSelect={select} />
             ) : (
               <p className="type-body text-muted-foreground">Giai đoạn này chưa có trận.</p>
             )}
