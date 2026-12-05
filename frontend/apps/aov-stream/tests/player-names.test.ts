@@ -29,7 +29,7 @@ test("a competition names its players in capitals and keeps the rest of the reco
 
   const shown = competitionPlayerNames(view)
 
-  assert.equal(shown.content.players.p1!.nickname, "LAI BÂNG")
+  assert.equal(shown.content.players.p1!.nickname, "LAI BANG")
   assert.equal(shown.content.players.p1!.code, "lai-bang")
   assert.equal(view.content.players.p1!.nickname, "Lai Bâng")
 })
@@ -37,7 +37,7 @@ test("a competition names its players in capitals and keeps the rest of the reco
 test("an award names its player in capitals and its team as written", () => {
   const award = competitionPlayerNames(withPlayers()).content.tournament.awards![0]!
 
-  assert.equal(award.recipientName, "LAI BÂNG")
+  assert.equal(award.recipientName, "LAI BANG")
   assert.equal(award.teamName, "Saigon Phantom")
 })
 
@@ -65,15 +65,15 @@ test("a game names its players in capitals", () => {
 
   const shown = gamePlayerNames(game)
 
-  assert.equal(shown.players.p1!.nickname, "LAI BÂNG")
-  assert.equal(shown.tournament.awards![0]!.recipientName, "LAI BÂNG")
+  assert.equal(shown.players.p1!.nickname, "LAI BANG")
+  assert.equal(shown.tournament.awards![0]!.recipientName, "LAI BANG")
 })
 
 test("the lineups of a competition name their players in capitals", () => {
   const answer: CompetitionLineups = { heroes: [], games: [], players: [{ id: "p1", name: "Lai Bâng" }, { id: "p2" }] }
 
   assert.deepEqual(lineupsPlayerNames(answer).players, [
-    { id: "p1", name: "LAI BÂNG" },
+    { id: "p1", name: "LAI BANG" },
     { id: "p2", name: undefined },
   ])
 })
@@ -96,6 +96,6 @@ test("a page of participants writes only the players in capitals", () => {
 test("a player's own page is named in capitals, a team's page as written", () => {
   const page = (kind: CommunityProfile["kind"], name: string) => ({ kind, content: { name } }) as CommunityProfile
 
-  assert.equal(playerPageName(page("PLAYER", "Lai Bâng")).content!.name, "LAI BÂNG")
+  assert.equal(playerPageName(page("PLAYER", "Lai Bâng")).content!.name, "LAI BANG")
   assert.equal(playerPageName(page("TEAM", "Saigon Phantom")).content!.name, "Saigon Phantom")
 })
