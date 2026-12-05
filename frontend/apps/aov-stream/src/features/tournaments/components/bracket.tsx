@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type CSSProperties } from "react"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
-import { useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -17,15 +17,16 @@ import { matchNumbers } from "../../../lib/bracket-numbers"
 import { stageDrawing } from "../../../lib/bracket-rounds"
 import { matchWinner } from "../../../lib/competition-model"
 import { playDay } from "../../../lib/match-days"
-import { dayRuns } from "../../../lib/match-time"
 import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { placesBefore, type TablePlace } from "../../../lib/place-zones"
 import { useEntryState } from "../../../lib/use-entry-state"
+import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { JourneyStrip, JourneyTrail, useCardWidth } from "./bracket-journey"
 import { BestOf } from "../../../components/abbr"
 import { BracketMatch } from "./bracket-node"
+import { DaysWhen } from "./day-when"
 import { MatchPeek } from "./match-peek"
 import { roundAnchor, stageAnchor } from "./standings-anchors"
 import { TeamFollow } from "./team-follow"
@@ -143,6 +144,7 @@ export function Bracket({
   const layout = useMemo(() => stageDrawing(view, stage), [view, stage])
   const numbers = useMemo(() => matchNumbers(layout), [layout])
   const timeZone = useUserTimeZone()
+  const today = dayKeyInZone(useNow(), timeZone)
   const heads = headings(layout, laned_(layout), timeZone)
   const laned = laned_(layout)
   const teams = useMemo(() => bracketTeams(layout), [layout])
@@ -216,7 +218,11 @@ export function Bracket({
                   .map((games) => (
                     <BestOf key={games} games={games} />
                   ))}
-                {days.size > 0 && <span>{dayRuns([...days], languageTag)}</span>}
+                {days.size > 0 && (
+                  <span>
+                    <DaysWhen days={[...days]} today={today} />
+                  </span>
+                )}
               </small>
             </h3>
           ))}

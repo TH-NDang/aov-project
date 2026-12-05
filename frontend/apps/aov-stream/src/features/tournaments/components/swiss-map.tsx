@@ -4,7 +4,7 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { dayKeyInZone, formatCalendarDate, useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { Abbr, BestOf } from "../../../components/abbr"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -15,6 +15,7 @@ import { dayMonth, matchClock } from "../../../lib/match-time"
 import type { SwissExit, SwissGroup, SwissMap as Map } from "../../../lib/swiss-map"
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
+import { DayWhen } from "./day-when"
 import { MatchPeek } from "./match-peek"
 import { TeamTag } from "./team-tag"
 import "./swiss-map.css"
@@ -119,10 +120,24 @@ function Group({
   onPeek?: Peek
 }) {
   const { text, languageTag } = useStreamLocale()
+  const timeZone = useUserTimeZone()
   const lean = group.won > group.lost ? "up" : group.won < group.lost ? "down" : "even"
   const teams = view.content.teams
   const sittings = group.sittings.length ? group.sittings : [{ day: null, bestOf: group.bestOf, matches: [] }]
   const mixed = group.bestOf.length > 1
+  // How many matches a day holds and the hours they start, in the reader's zone, for the tip of its date.
+  const hoursOf = (matches: CompetitionMatch[]) => {
+    if (!matches.length) return undefined
+    const starts = matches
+      .map(({ match }) => Date.parse(match.scheduledAt ?? ""))
+      .filter((at) => !Number.isNaN(at))
+      .sort((a, b) => a - b)
+    const count = text(`${matches.length} trận`, `${matches.length} ${matches.length === 1 ? "match" : "matches"}`)
+    if (!starts.length) return text(`${count}, chưa có giờ`, `${count}, hours to come`)
+    const [first, last] = [starts[0], starts.at(-1)!].map((at) => matchClock(at, timeZone, languageTag))
+    const hours = first === last ? first : `${first}–${last}`
+    return text(`${count}, ${hours} theo giờ của bạn`, `${count}, ${hours} your time`)
+  }
   return (
     <div className="tn-swiss-record" data-lean={lean} data-record={record(group.won, group.lost)}>
       <header className="tn-swiss-tag">
@@ -146,9 +161,7 @@ function Group({
               {sitting.day && (
                 <time dateTime={sitting.day}>
                   <span>
-                    {sitting.day === today
-                      ? text("Hôm nay", "Today")
-                      : formatCalendarDate(sitting.day, { weekday: "long" }, languageTag)}
+                    <DayWhen day={sitting.day} today={today} more={hoursOf(sitting.matches)} />
                   </span>
                   {dayMonth(sitting.day, languageTag)}
                 </time>
@@ -221,41 +234,33 @@ function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
 /** How round the bends of the sheet's lines are, in pixels. */
 const BEND = 6
 
+type Tie = { ends: "won" | "lost" | "from"; path: string }
+
 /**
- * The lines across one gap of the sheet: a single upright line, the trunk, down the middle of the gap, from the highest
- * tag on either side to the lowest; a short line from every frame on the left (`from`) and on the right (`to`) meets it
- * level with the frame's tag. The two that reach the trunk's ends bend into it, rounded; the rest meet it square.
+ * A line from the right edge of a group at `y1` to the left edge of a record at `y2`: across to its lane, up or down
+ * it, and across again, both bends rounded. Heights a few pixels apart make one straight line.
  */
-function trunk(trunkAt: number, from: { edge: number; level: number }[], to: { edge: number; level: number }[]) {
-  // Tags a few pixels apart share one level, so their lines run straight on instead of stepping.
-  const snap = new Map<number, number>()
-  let shared = -Infinity
-  for (const level of [...new Set([...from, ...to].map(({ level }) => level))].sort((a, b) => a - b)) {
-    if (level - shared > 4) shared = level
-    snap.set(level, shared)
-  }
-  const ends = [...from, ...to].map(({ edge, level }) => ({ edge, level: snap.get(level) ?? level }))
-  const top = Math.min(...ends.map(({ level }) => level))
-  const bottom = Math.max(...ends.map(({ level }) => level))
-  const room = Math.min(...ends.map(({ edge }) => Math.abs(trunkAt - edge)))
-  const bend = Math.min(BEND, (bottom - top) / 2, room)
-  const reach = ({ edge, level }: { edge: number; level: number }) => {
-    const side = Math.sign(trunkAt - edge)
-    if (bend < 1 || (level !== top && level !== bottom)) return `M${edge} ${level}H${trunkAt}`
-    const toward = level === top ? 1 : -1
-    return `M${edge} ${level}H${trunkAt - side * bend}Q${trunkAt} ${level} ${trunkAt} ${level + toward * bend}`
-  }
-  return [...ends.map(reach), bottom - top > 2 * bend ? `M${trunkAt} ${top + bend}V${bottom - bend}` : ""].join("")
+function lane(x1: number, y1: number, turn: number, y2: number, x2: number) {
+  const fall = y2 - y1
+  if (Math.abs(fall) <= 4) return `M${x1} ${y1}H${x2}`
+  const bend = Math.min(BEND, Math.abs(fall) / 2, turn - x1, x2 - turn)
+  const down = Math.sign(fall)
+  return (
+    `M${x1} ${y1}H${turn - bend}Q${turn} ${y1} ${turn} ${y1 + down * bend}` +
+    `V${y2 - down * bend}Q${turn} ${y2} ${turn + bend} ${y2}H${x2}`
+  )
 }
 
 /**
- * The lines of the sheet: each group sits in a frame and the lines meet the frame level with its tag, the group's name,
- * so a tall group of many matches does not pull them down into its matches. In each gap one trunk joins every group of
- * a round to every record of the next, as the organizer's bar does. They are measured from the frames as they stand,
- * and again whenever the sheet changes size.
+ * The lines of the sheet, one for every way a team can go: from each group a line to the record its winners reach
+ * and one to the record its losers fall to, so a 1-0 leads to 2-0 and 1-1 and never to 0-2. Lines meet each frame
+ * level with its tag, the group's name, so a tall group of many matches does not pull them down into its matches.
+ * Winners' lines turn in a lane of their own, nearer the round they leave, losers' in another, so two lines never run
+ * on one upright and read as one. They are measured from the frames as they stand, and again whenever the sheet
+ * changes size.
  */
 function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
-  const [ties, setTies] = useState<{ size: [number, number]; paths: string[] }>({ size: [0, 0], paths: [] })
+  const [ties, setTies] = useState<{ size: [number, number]; paths: Tie[] }>({ size: [0, 0], paths: [] })
   useLayoutEffect(() => {
     const box = sheet.current
     if (!box) return
@@ -266,7 +271,12 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
       const frame = (element: Element) => {
         const rect = element.getBoundingClientRect()
         const tag = (element.querySelector(":scope > header") ?? element).getBoundingClientRect()
-        return { left: x(rect.left), right: x(rect.right), level: y(tag.top + tag.height / 2) }
+        return {
+          record: element.getAttribute("data-record") ?? "",
+          left: x(rect.left),
+          right: x(rect.right),
+          level: y(tag.top + tag.height / 2),
+        }
       }
       const columns = [...box.querySelectorAll("[data-column]")].map((column) => ({
         // Every record of the round, the ones that end a stage too.
@@ -274,21 +284,28 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
         // The groups of the round; the records that end a stage lead nowhere.
         groups: [...column.querySelectorAll("[data-record]:not([data-ends])")].map(frame),
       }))
-      const paths: string[] = []
+      const paths: Tie[] = []
       columns.forEach(({ groups }, index) => {
         const heads = columns[index + 1]?.heads ?? []
         if (!groups.length || !heads.length) return
         const start = Math.max(...groups.map(({ right }) => right))
         const end = Math.min(...heads.map(({ left }) => left))
         if (end - start < 12) return
-        paths.push(
-          trunk(
-            Math.round((start + end) / 2),
-            groups.map(({ right, level }) => ({ edge: right, level })),
-            heads.map(({ left, level }) => ({ edge: left, level })),
-          ),
-        )
+        const turn = { won: Math.round(start + (end - start) / 3), lost: Math.round(start + ((end - start) * 2) / 3) }
+        for (const group of groups) {
+          const [won, lost] = group.record.split("-").map(Number)
+          const goes = { won: record(won + 1, lost), lost: record(won, lost + 1) }
+          for (const ends of ["won", "lost"] as const) {
+            const head = heads.find((next) => next.record === goes[ends])
+            if (head) paths.push({ ends, path: lane(group.right, group.level, turn[ends], head.level, head.left) })
+          }
+          // The stretch both lines share leaves the frame plain, and they part in their colours.
+          paths.push({ ends: "from", path: `M${group.right} ${group.level}H${turn.won - BEND}` })
+        }
       })
+      // Winners' lines over losers' where they share a stretch, the plain stretch over both.
+      const order = { lost: 0, won: 1, from: 2 }
+      paths.sort((a, b) => order[a.ends] - order[b.ends])
       setTies({ size: [box.scrollWidth, box.scrollHeight], paths })
     }
     measure()
@@ -336,8 +353,8 @@ export function SwissMap({ view, map }: { view: CompetitionView; map: Map }) {
     <>
       <div ref={sheet} className="tn-swiss" role="list" aria-label={text("Sơ đồ vòng Swiss", "Swiss stage map")}>
         <svg className="tn-swiss-ties" width={ties.size[0]} height={ties.size[1]} aria-hidden="true">
-          {ties.paths.map((path) => (
-            <path key={path} d={path} />
+          {ties.paths.map(({ ends, path }) => (
+            <path key={path} d={path} data-ends={ends} />
           ))}
         </svg>
         {map.columns.map((column, index) => (

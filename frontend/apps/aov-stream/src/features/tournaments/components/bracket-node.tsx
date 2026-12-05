@@ -1,14 +1,14 @@
 import type { CSSProperties, MouseEvent } from "react"
 import { Link } from "react-router"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
-import { useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { calendarDaysBetween, dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { MatchStatus } from "../../../components/match-card"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { roundWeight, type BracketNode } from "../../../lib/bracket-model"
 import { matchUnderway } from "../../../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
-import { dayMonth, dayMonthInZone, matchClock } from "../../../lib/match-time"
+import { dayDistance, dayMonth, dayMonthInZone, matchClock, NEAR_DAYS } from "../../../lib/match-time"
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import type { TablePlace } from "../../../lib/place-zones"
 import { useNow } from "../../../lib/use-now"
@@ -27,9 +27,17 @@ function When({ entry, oneDay }: { entry: CompetitionMatch; oneDay: boolean }) {
   const state = matchState(entry, now)
   if (matchUnderway(entry, now) || state === "PENDING" || (Number.isNaN(at) && !entry.match.day))
     return <MatchStatus entry={entry} />
-  if (Number.isNaN(at)) return <>{dayMonth(entry.match.day!, languageTag)}</>
+  // A day within a week reads by how far off it is ("tomorrow", "in 3 days"), a later one by its date.
+  const day = (apart: number, date: string) =>
+    Math.abs(apart) <= NEAR_DAYS ? dayDistance(apart, languageTag).toLocaleLowerCase(languageTag) : date
+  if (Number.isNaN(at)) {
+    const apart = calendarDaysBetween(dayKeyInZone(now, timeZone), entry.match.day!, "UTC")
+    const words = day(apart, dayMonth(entry.match.day!, languageTag))
+    return <>{words.charAt(0).toLocaleUpperCase(languageTag) + words.slice(1)}</>
+  }
   if (oneDay) return <MatchStatus entry={entry} dayNamed />
-  return <>{`${matchClock(at, timeZone, languageTag)} · ${dayMonthInZone(at, timeZone, languageTag)}`}</>
+  const date = day(calendarDaysBetween(now, at, timeZone), dayMonthInZone(at, timeZone, languageTag))
+  return <>{`${matchClock(at, timeZone, languageTag)} · ${date}`}</>
 }
 
 /** An open side fed by another match, named by that match's number as the organizer's sheet does: "Winner M1". */

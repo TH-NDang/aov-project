@@ -19,6 +19,19 @@ const NEAR = {
   "1": ["Ngày mai", "Tomorrow"],
 } as const
 
+/** How many days within which a day reads by its distance from today ("in 3 days") rather than by its weekday. */
+export const NEAR_DAYS = 6
+
+/** How far a day is from today in words: today, tomorrow, yesterday, "in 3 days", "3 days ago". */
+export function dayDistance(apart: number, locale = "vi-VN") {
+  const english = locale.startsWith("en")
+  const near = NEAR[String(apart) as keyof typeof NEAR]
+  if (near) return english ? near[1] : near[0]
+  const count = Math.abs(apart)
+  if (apart > 0) return english ? `In ${count} days` : `${count} ngày nữa`
+  return english ? `${count} days ago` : `${count} ngày trước`
+}
+
 /** The hour a match starts, for a list that already names the day. */
 export const matchClock = (at: number, timeZone: string, locale = "vi-VN") =>
   formatInZone(at, timeZone, { hour: "2-digit", minute: "2-digit" }, locale)
