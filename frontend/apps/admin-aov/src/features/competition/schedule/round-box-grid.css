@@ -43,7 +43,7 @@
     min-width: 0;
     align-items: start;
     gap: 0.75rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   }
   /* On a phone one row that slides, one box in view with the edge of the next showing. */
   .esp-rounds[data-phone] {

@@ -16,7 +16,6 @@ export function StandingsPanel({ ws, stage }: { ws: Workspace; stage: Competitio
     <Panel
       title="Bảng xếp hạng"
       icon={ListOrdered}
-      className="xl:sticky xl:top-24"
       action={
         <Chip tone={table.complete ? "ok" : "warn"}>
           {table.complete ? `Đủ ${progress.total} trận` : `Tạm tính · ${progress.scored}/${progress.total}`}

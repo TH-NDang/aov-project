@@ -4,14 +4,11 @@ import { Button } from "@aov/ui/components/button"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmDiscard } from "@/components/confirm-dialog"
-import { NativeSelect } from "@/components/native-select"
-import { Segmented } from "@/components/segmented"
 import { seriesLabel } from "@/features/esports/model/series-label"
 import { legSummaries, pickedLeg } from "../model/round-boxes"
 import { filterCounts, matchFilterOf, matchPasses, type MatchFacts, type MatchFilter } from "../model/schedule-model"
 import { playedOnRecords } from "../model/swiss-sheet"
-import { QuickResults } from "../schedule/quick-results"
-import { QuickTimes } from "../schedule/quick-times"
+import { ScheduleEditor, type Editing, type StageEditing } from "../schedule/schedule-editor"
 import { LinkBracket, ScheduleSetup } from "../schedule/schedule-setup"
 import { LegFilter, NeedFilter, TeamFilter } from "../schedule/schedule-toolbar"
 import { BracketMatches, LeagueMatches } from "../schedule/stage-matches"
@@ -20,21 +17,15 @@ import { MatchPeople } from "./match-people"
 import { isLeagueStage, layoutBracket, stageProgress } from "./model"
 import { Chip, Notice, Panel, type Workspace } from "./parts"
 
-type Mode = "view" | "results" | "times"
-const MODES = [
-  ["view", "Xem lịch"],
-  ["results", "Nhập kết quả"],
-  ["times", "Xếp lịch"],
-] as const satisfies readonly (readonly [Mode, string])[]
-
 const byTime = (a: MatchFacts, b: MatchFacts) =>
   (a.match.scheduledAt ? Date.parse(a.match.scheduledAt) : Infinity) -
     (b.match.scheduledAt ? Date.parse(b.match.scheduledAt) : Infinity) || a.match.round - b.match.round
 
 /**
- * The schedule by stage, to read, to enter results of many matches, or to arrange many matches. A link names what to
- * open: `match` a series, `key` a planned match, `stage` a stage, `show` a list of matches with work left. What the
- * editor changes here (stage, filters, the open match, how a stage is shown) stays in the address without a new history
+ * The schedule by stage, on one page as Stream shows it, with the tables to enter results or arrange matches opening on
+ * the stage or the round they are for (`open` results or times, `round` a box key). A link names what to open: `match`
+ * a series, `key` a planned match, `stage` a stage, `show` a list of matches with work left. What the editor changes
+ * here (stage, filters, the open match or table, how a stage is shown) stays in the address without a new history
  * entry, so Back from a match's recording screen returns to the same screen and place.
  */
 export function ScheduleStep({ ws }: { ws: Workspace }) {
@@ -51,7 +42,10 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
     const progress = stageProgress(stage.code, plan, ws.resolved)
     return progress.scored < progress.total
   })
-  const mode: Mode = focus.open === "results" || focus.open === "times" ? focus.open : "view"
+  const editing: Editing | undefined =
+    ws.canEdit && (focus.open === "results" || focus.open === "times")
+      ? { mode: focus.open, round: focus.round }
+      : undefined
   const teamId = focus.team ?? ""
   const [setup, setSetup] = useState(false)
   const [unsaved, setUnsaved] = useState(false)
@@ -85,7 +79,8 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
       description: "Các tỷ số và link vừa nhập chưa được ghi.",
     }))
   const open = async (code: string) => {
-    if (await leaving()) ws.keep({ stage: code, key: undefined, match: undefined, view: undefined, leg: undefined })
+    if (await leaving())
+      ws.keep({ stage: code, key: undefined, match: undefined, view: undefined, leg: undefined, round: undefined })
   }
   const league = isLeagueStage(stage)
   const own = facts.filter((row) => row.match.stageCode === stage.code)
@@ -104,12 +99,29 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
     .map((entry) => entry.teamId)
     .filter((id) => !stage.teamIds?.length || stage.teamIds.includes(id))
   const setFilter = (next: MatchFilter) => ws.keep({ stage: stage.code, show: next === "ALL" ? undefined : next })
-  const setMode = (next: Mode) =>
-    void leaving().then((ok) => ok && ws.keep({ open: next === "view" ? undefined : next, key: undefined }))
+  const sorted = [...shown].sort(byTime)
+  // The editors open in place, over a stage or one of its rounds, rather than in place of the schedule.
+  const edit: StageEditing = {
+    editing,
+    onEdit: (next) =>
+      void leaving().then((ok) => ok && ws.keep({ open: next?.mode, round: next?.round, key: undefined })),
+    editor: (keys, title) =>
+      editing && (
+        <ScheduleEditor
+          key={`${editing.mode}-${stage.code}-${editing.round ?? "all"}-${filter}`}
+          ws={ws}
+          stage={stage}
+          mode={editing.mode}
+          rows={keys ? sorted.filter((row) => keys.has(row.match.key)) : sorted}
+          title={title}
+          onDirtyChange={setUnsaved}
+          onClose={() => edit.onEdit(null)}
+        />
+      ),
+  }
   // A stage without matches shows its tools for good: there is nothing else to show, so nothing to toggle.
   const bare = !matches.length
   const showSetup = ws.canEdit && (setup || bare)
-  const waiting = own.filter((row) => matchPasses(row, "NOT_OPEN")).length
   // A stage played on records has no bracket to link: each round is drawn from the records of the one before.
   const loose =
     !league &&
@@ -118,6 +130,7 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
     !playedOnRecords(stage, plan.matches, ws.resolved)
   const focusMode = focus.open === "result" ? "result" : undefined
   const props = {
+    edit,
     ws,
     stage,
     matches,
@@ -125,7 +138,6 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
     narrowed: filter !== "ALL" || !!teamId,
     focus: focused?.key,
     focusMode,
-    teamIds,
   } as const
 
   const stageTabs = (
@@ -185,7 +197,6 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
       <Wrench aria-hidden /> {!compact && "Công cụ lịch"}
     </Button>
   )
-  const working = ws.canEdit && matches.length > 0
   const teamFilter = (
     <TeamFilter ws={ws} teamIds={teamIds} teamId={teamId} onTeam={(id) => ws.keep({ team: id || undefined })} />
   )
@@ -211,8 +222,8 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
   return (
     <div className="space-y-4">
       {compact ? (
-        // A phone gets the stage, then one row for whose matches and what to do, then what is left: the matches
-        // start within the first screen.
+        // A phone gets the stage, then one row for whose matches and the tools, then what is left: the matches start
+        // within the first screen.
         <div className="space-y-2.5">
           {stageTabs}
           <div className="flex justify-end empty:hidden">
@@ -221,20 +232,6 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
           {matches.length > 0 && (
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">{teamFilter}</div>
-              {working && (
-                <NativeSelect
-                  aria-label="Cách làm việc với lịch"
-                  className="w-36"
-                  value={mode}
-                  onChange={(event) => setMode(event.target.value as Mode)}
-                >
-                  {MODES.map(([value, text]) => (
-                    <option key={value} value={value}>
-                      {text}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
               {setupButton}
             </div>
           )}
@@ -243,26 +240,24 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
         </div>
       ) : (
         <>
-          {/* The stage, its leg and the way of working on the first line, what is listed and the setup on the second. */}
+          {/* The stage, its leg and the setup on the first line, what is listed on the second. Entering results and
+              arranging matches open on the stage or round they are for, below. */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-3">
               {stageTabs}
               {legFilter}
             </div>
-            {working && <Segmented label="Cách làm việc với lịch" value={mode} options={MODES} onChange={setMode} />}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {matches.length > 0 && (
-              <>
-                <div className="w-48">{teamFilter}</div>
-                <div className="min-w-0 flex-1">{needFilter}</div>
-              </>
-            )}
             <div className="ml-auto flex items-center gap-2">
               <CheckMark ws={ws} part={`SCHEDULE:${stage.code}`} />
               {setupButton}
             </div>
           </div>
+          {matches.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="w-48">{teamFilter}</div>
+              <div className="min-w-0 flex-1">{needFilter}</div>
+            </div>
+          )}
         </>
       )}
       {outside && (
@@ -288,17 +283,7 @@ export function ScheduleStep({ ws }: { ws: Workspace }) {
           <LinkBracket ws={ws} stage={stage} />
         </div>
       )}
-      {mode === "results" ? (
-        <QuickResults
-          key={`results-${stage.code}-${filter}`}
-          ws={ws}
-          rows={[...shown].sort(byTime)}
-          waiting={waiting}
-          onDirtyChange={setUnsaved}
-        />
-      ) : mode === "times" ? (
-        <QuickTimes key={`times-${stage.code}`} ws={ws} stage={stage} shown={shown.map((row) => row.match)} />
-      ) : league ? (
+      {league ? (
         <LeagueMatches key={`league-${stage.code}`} {...props} />
       ) : (
         <BracketMatches key={`bracket-${stage.code}`} {...props} />

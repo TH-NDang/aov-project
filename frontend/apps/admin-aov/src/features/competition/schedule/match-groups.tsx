@@ -7,7 +7,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@aov/ui/c
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { LocalTime } from "@aov/ui/components/local-time"
-import { dayKeyInZone, formatCalendarDate, formatInZone } from "@aov/ui/lib/time-zone"
+import { dayKeyInZone, formatInZone } from "@aov/ui/lib/time-zone"
 import { cn } from "@aov/ui/lib/utils"
 import { MatchRecordingStrip } from "@/features/esports/components/match-recording-strip"
 import { TeamLogo } from "@/features/esports/components/primitives"
@@ -16,7 +16,7 @@ import { youtubeVideoId } from "@/features/esports/model/vod"
 import { matchPath } from "@/features/esports/pages/esports-shell"
 import { TeamName } from "../peek/competitor-peek"
 import { MatchPanel, type MatchPanelMode } from "../workspace/match-panel"
-import { hasScore, matchLabel, restingTeams, slotText, type GroupMode, type MatchGroup } from "../workspace/model"
+import { hasScore, matchLabel, slotText, type MatchGroup } from "../workspace/model"
 import { Chip, type Workspace } from "../workspace/parts"
 import { resultLogo, resultName, resultScore, sideResult } from "../workspace/result-marks"
 
@@ -79,19 +79,6 @@ export function MatchDetail({
       <MatchPanel key={mode} ws={ws} match={match} initialMode={mode} sheet={sheet} />
     </>
   )
-}
-
-function dayLabel(day: string | undefined, today: string) {
-  if (!day) return "Chưa có lịch"
-  const shift = (offset: number) => {
-    const date = new Date(`${today}T00:00:00Z`)
-    date.setUTCDate(date.getUTCDate() + offset)
-    return date.toISOString().slice(0, 10)
-  }
-  if (day === today) return "Hôm nay"
-  if (day === shift(1)) return "Ngày mai"
-  if (day === shift(-1)) return "Hôm qua"
-  return formatCalendarDate(day, { weekday: "long", day: "2-digit", month: "2-digit" })
 }
 
 const shortDay = (value: number, timeZone: string) =>
@@ -219,8 +206,6 @@ function useRememberedFolds(name: string) {
 export function MatchGroups({
   ws,
   groups,
-  mode,
-  restFrom,
   focus,
   focusMode,
   openAll,
@@ -228,9 +213,6 @@ export function MatchGroups({
 }: {
   ws: Workspace
   groups: MatchGroup[]
-  mode: GroupMode
-  /** Teams of the stage, to name who sits a round out; left out when the list is filtered. */
-  restFrom?: string[]
   /** The open match, kept in the address. */
   focus?: string
   /** What the focused match opens with. */
@@ -261,10 +243,6 @@ export function MatchGroups({
               ? `–${shortDay(group.lastAt, ws.plan.timezone)}`
               : "")
           : ""
-        const resting =
-          mode === "round" && restFrom
-            ? restingTeams(group, restFrom, ws.resolved).map((id) => ws.team(id).shortName)
-            : []
         return (
           <section key={group.key} className="admin-panel @container min-w-0 overflow-hidden">
             <button
@@ -275,18 +253,8 @@ export function MatchGroups({
             >
               {/* A narrow card puts the facts under the name, so the status stays beside it. */}
               <span className="flex min-w-0 flex-col gap-0.5 @2xl:flex-row @2xl:flex-wrap @2xl:items-baseline @2xl:gap-x-3">
-                <span className="type-section-title">
-                  {mode === "round" ? `Vòng ${group.round}` : dayLabel(group.day, today)}
-                </span>
-                <span className="type-meta">
-                  {[
-                    mode === "round" ? span : "",
-                    `${group.matches.length} trận`,
-                    resting.length ? `${resting.join(", ")} nghỉ` : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
+                <span className="type-section-title">Vòng {group.round}</span>
+                <span className="type-meta">{[span, `${group.matches.length} trận`].filter(Boolean).join(" · ")}</span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
                 <Chip tone={complete ? "ok" : "warn"}>

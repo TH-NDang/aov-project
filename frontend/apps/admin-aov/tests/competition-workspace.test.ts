@@ -9,7 +9,6 @@ import type {
   TeamContent,
 } from "@aov/community-contracts"
 import {
-  defaultGroupMode,
   extraMatch,
   groupMatches,
   layoutBracket,
@@ -116,28 +115,14 @@ test("a stage in progress shows the group that needs a score first, then played 
     match(`R${round}`, round, team("sgp"), team("fpl"), { stageCode: "GROUP", scheduledAt: at(round) }),
   )
   const resolved = resolvedIndex([row("R1", "sgp", "fpl", 3, 0), row("R2", "sgp", "fpl", 3, 1)])
-  assert.equal(defaultGroupMode(league), "round")
   assert.deepEqual(
-    groupMatches(league, "round", "Asia/Ho_Chi_Minh", resolved).map((group) => group.round),
+    groupMatches(league, resolved).map((group) => group.round),
     [3, 4, 2, 1],
   )
   const done = resolvedIndex(league.map((entry) => row(entry.key, "sgp", "fpl", 3, 0)))
   assert.deepEqual(
-    groupMatches(league, "round", "Asia/Ho_Chi_Minh", done).map((group) => group.round),
+    groupMatches(league, done).map((group) => group.round),
     [4, 3, 2, 1],
-  )
-})
-
-test("days follow the tournament's time zone and imports without rounds fall back to days", () => {
-  const sameRound = [
-    match("A", 1, team("sgp"), team("fpl"), { scheduledAt: "2026-10-17T12:30:00Z" }),
-    match("B", 1, team("bme"), team("fl"), { scheduledAt: "2026-10-17T18:30:00Z" }),
-  ]
-  assert.equal(defaultGroupMode(sameRound), "day")
-  // 18:30 UTC is already the 18th in Ho Chi Minh City.
-  assert.deepEqual(
-    groupMatches(sameRound, "day", "Asia/Ho_Chi_Minh", new Map()).map((group) => group.day),
-    ["2026-10-17", "2026-10-18"],
   )
 })
 

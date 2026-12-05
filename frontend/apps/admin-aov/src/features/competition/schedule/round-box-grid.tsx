@@ -14,6 +14,7 @@ import { hasScore, slotText } from "../workspace/model"
 import { Chip, type Workspace } from "../workspace/parts"
 import { resultHalf, resultLogo, resultName, resultScore, sideResult } from "../workspace/result-marks"
 import { MatchSheet } from "./match-groups"
+import { EditButtons, type StageEditing } from "./schedule-editor"
 import "./round-box-grid.css"
 
 const WEEKDAYS = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
@@ -78,12 +79,18 @@ export function RoundBoxGrid({
   parts,
   focus,
   focusMode,
+  edit,
+  editingRound,
 }: {
   ws: Workspace
   parts: BoxPart[]
   /** The open match, kept in the address. */
   focus?: string
   focusMode?: MatchPanelMode
+  /** The tables to enter a round's results or arrange its matches, for an editor. */
+  edit?: StageEditing
+  /** The round a table is open over, marked. */
+  editingRound?: string
 }) {
   const compact = usePageLayout() === "compact"
   const frame = useRef<HTMLDivElement>(null)
@@ -151,6 +158,8 @@ export function RoundBoxGrid({
                     arrivedAt={compact ? undefined : arrivedAt}
                     now={now}
                     onOpen={close}
+                    edit={edit}
+                    editing={box.key === editingRound}
                   />
                 ))}
               </div>
@@ -184,6 +193,8 @@ function Box({
   arrivedAt,
   now,
   onOpen,
+  edit,
+  editing,
 }: {
   ws: Workspace
   box: RoundBox
@@ -191,6 +202,8 @@ function Box({
   arrivedAt?: string
   now: number
   onOpen: (key: string) => void
+  edit?: StageEditing
+  editing: boolean
 }) {
   const complete = box.scored === box.matches.length
   // A box of one day is headed by it; any other box names the day over its matches.
@@ -201,9 +214,13 @@ function Box({
     days.set(day, [...(days.get(day) ?? []), match])
   }
   return (
-    <section className="admin-panel min-w-0 overflow-hidden" data-box={box.key} aria-label={boxTitle(box)}>
-      <header className="flex min-h-11 items-center justify-between gap-2 border-b px-3 py-1.5">
-        <span className="flex min-w-0 items-baseline gap-2">
+    <section
+      className={cn("admin-panel min-w-0 overflow-hidden", editing && "border-primary")}
+      data-box={box.key}
+      aria-label={boxTitle(box)}
+    >
+      <header className="flex min-h-11 items-center gap-2 border-b py-1.5 pr-1.5 pl-3">
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
           <span className="type-section-title whitespace-nowrap">{boxTitle(box)}</span>
           {byDay && <span className="type-meta truncate">{daySpan(box.days[0], box.days.at(-1))}</span>}
         </span>
@@ -216,6 +233,7 @@ function Box({
             {box.scored}/{box.matches.length}
           </Chip>
         )}
+        {edit && <EditButtons editing={edit.editing} onEdit={edit.onEdit} round={box.key} what={boxTitle(box)} menu />}
       </header>
       {[...days].map(([day, matches]) => (
         <div key={day || "none"}>
