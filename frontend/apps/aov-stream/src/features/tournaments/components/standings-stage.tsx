@@ -212,7 +212,7 @@ export function StandingsStage({
   const within = alone && raced[0]!
   const control = stepped ? { steps, step, live: !over } : null
   return (
-    <section className="tn-block tn-stand" id={stageAnchor(stage.code)} tabIndex={-1}>
+    <section className="tn-block tn-stand" id={stageAnchor(stage.code)} tabIndex={-1} data-toc={stageName(stage.name)}>
       <div className="tn-stand-head">
         <div className="tn-heading" data-flush="">
           <h2>

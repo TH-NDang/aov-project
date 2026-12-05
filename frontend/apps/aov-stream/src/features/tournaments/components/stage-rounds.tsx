@@ -43,7 +43,11 @@ export function StageRounds({
   )
   if (!parts.length) return null
   return (
-    <div className="tn-stage-rounds">
+    <div
+      className="tn-stage-rounds"
+      data-toc={title ? text("Lịch theo vòng", "Matches by round") : undefined}
+      data-toc-level="2"
+    >
       <ScheduleRounds
         parts={parts}
         upcoming={(entry) => ahead.has(entry.match.key)}

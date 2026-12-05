@@ -1,0 +1,152 @@
+/* Where the parts of a long page are (section-nav.tsx): a list beside the page, or a floating button that opens it. */
+
+/* A part the list leads to stops under the bars that stay at the top. */
+[data-toc] {
+  scroll-margin-top: calc(var(--hub-stack, 0px) + 16px);
+}
+
+.tn-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-toc-list button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 6px 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--hub-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-toc-list > li[data-level="2"] button {
+  padding-left: 24px;
+  font-size: 12px;
+}
+.tn-toc-list button:hover {
+  color: var(--hub-text);
+}
+.tn-toc-list button:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: -2px;
+}
+/* The part being read. */
+.tn-toc-list button[aria-current] {
+  border-left-color: var(--hub-accent);
+  color: var(--hub-text);
+  font-weight: 600;
+}
+
+/* Beside the page, in the room the window leaves on its right, half way down the window. */
+.tn-toc-rail {
+  display: none;
+}
+@media (min-width: 1760px) {
+  .tn-toc-rail {
+    position: fixed;
+    z-index: 25;
+    top: 50%;
+    left: calc(50% + var(--aov-page-max) / 2 + 28px);
+    display: block;
+    width: min(220px, calc(50vw - var(--aov-page-max) / 2 - 56px));
+    max-height: 70vh;
+    overflow-y: auto;
+    transform: translateY(-50%);
+    scrollbar-width: thin;
+  }
+  .tn-toc-rail > p {
+    margin: 0 0 8px 14px;
+    color: var(--hub-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 16px;
+    text-transform: uppercase;
+  }
+  .tn-toc-rail > .tn-toc-list {
+    border-left: 1px solid var(--hub-border);
+  }
+  .tn-toc-rail button {
+    margin-left: -1px;
+  }
+  .tn-toc-fab {
+    display: none;
+  }
+}
+
+/* The round button in the corner; while the page scrolls down it slips into the edge, a sliver of it still showing. */
+.tn-toc-fab {
+  position: fixed;
+  z-index: 43;
+  right: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom) + var(--toc-lift, 0px));
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-popover);
+  box-shadow: var(--hub-shadow-lg);
+  color: var(--hub-text);
+  cursor: pointer;
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 260ms;
+}
+.tn-toc-fab:hover {
+  border-color: var(--hub-accent);
+}
+.tn-toc-fab:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}
+.tn-toc-fab[data-tucked] {
+  opacity: 0.55;
+  transform: translateX(50px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-toc-fab {
+    transition: none;
+  }
+}
+
+/* The list the button opens: over the button on a wide screen, in the bottom sheet on a phone. */
+.tn-toc-sheet {
+  width: min(300px, calc(100vw - 24px));
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  padding: 8px 0;
+}
+@media (max-width: 899.98px) {
+  .tn-toc-fab {
+    right: 12px;
+    bottom: calc(16px + env(safe-area-inset-bottom) + var(--toc-lift, 0px));
+    width: 46px;
+    height: 46px;
+  }
+  .tn-toc-fab[data-tucked] {
+    transform: translateX(44px);
+  }
+  .tn-toc-sheet {
+    width: auto;
+    max-height: none;
+    padding: 0 0 8px;
+  }
+  .tn-toc-list button {
+    padding-block: 10px;
+    font-size: 14px;
+  }
+  .tn-toc-list > li[data-level="2"] button {
+    font-size: 13px;
+  }
+}

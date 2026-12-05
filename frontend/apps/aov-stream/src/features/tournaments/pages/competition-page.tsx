@@ -22,6 +22,7 @@ import { CompetitionTeams } from "../components/competition-teams"
 import { ScheduleHead } from "../components/schedule-head"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
 import { SeasonSwitch } from "../components/season-switch"
+import { SectionNav } from "../components/section-nav"
 import type { StageDoor } from "../components/phase-meter"
 import { StreamHead } from "../../../components/stream-head"
 import "./competition-page.css"
@@ -128,6 +129,7 @@ export function PublicCompetitionPage() {
   const { tournaments } = useSections()
   const compact = usePageLayout() === "compact"
   const head = useRef<HTMLDivElement>(null)
+  const page = useRef<HTMLDivElement>(null)
   useTabsAhead(requested, !!query.data, !!statistics.data?.games)
   if (!query.data)
     return (
@@ -177,7 +179,7 @@ export function PublicCompetitionPage() {
           `${tournament.name}: schedule, results, standings and teams of the Arena of Valor tournament.`,
         )}
       />
-      <div className="cp-container tn-comp">
+      <div ref={page} className="cp-container tn-comp">
         <CompetitionHead
           view={view}
           head={head}
@@ -229,6 +231,7 @@ export function PublicCompetitionPage() {
             <TabSkeleton label={text("Đang tải thống kê…", "Loading statistics…")} />
           ))}
         {tab === "teams" && <CompetitionTeams view={view} />}
+        <SectionNav root={page} />
       </div>
     </StreamShell>
   )
