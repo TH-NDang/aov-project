@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from "react"
 import { Link } from "react-router"
-import type { PublishedGame } from "@aov/community-contracts"
+import type { BrandLogo, PublishedGame } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { EntityPageLink } from "../../../components/go-link"
 import { PlaceBar, type Place } from "../../../components/place-trail"
@@ -8,6 +8,7 @@ import { Stage } from "../../../components/stage"
 import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
+import { TeamMark } from "../../../components/team-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
@@ -27,6 +28,9 @@ export type HeadTeam = {
   shortName?: string
   logoUrl?: string | null
   logoDarkUrl?: string | null
+  /** The team's own colour and how its logo stands on it, for a team plate. */
+  brandColor?: string | null
+  brandLogo?: BrandLogo | null
   score: number | null
   won: boolean
   lost: boolean
@@ -71,7 +75,7 @@ function DuelTeam({ team, side }: { team: HeadTeam; side: "a" | "b" }) {
       {open ? (
         <span className="tn-duel-blank" aria-hidden="true" />
       ) : (
-        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+        <TeamMark team={team} name={team.name} point={side === "a" ? "end" : "start"} />
       )}
       <span>
         {team.teamId && !open ? (

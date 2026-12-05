@@ -6,7 +6,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayKeyInZone, formatCalendarDate, useUserTimeZone } from "@aov/ui/lib/time-zone"
-import { StreamImage } from "../../../components/stream-image"
+import { TeamMark } from "../../../components/team-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { bracketRoundName } from "../../../lib/bracket-model"
 import { matchUnderway } from "../../../lib/competition-model"
@@ -71,7 +71,7 @@ function Side({ side }: { side: MatchSide }) {
       data-open={!side.known || undefined}
     >
       <b title={side.fullName}>{side.brief}</b>
-      {side.known && <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} />}
+      {side.known && <TeamMark team={side} name={side.name} point={side.side === "a" ? "end" : "start"} />}
       <span className="tn-roundbox-score">{side.score ?? "–"}</span>
     </span>
   )

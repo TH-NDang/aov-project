@@ -40,6 +40,7 @@
 }
 .tn-duel-team {
   --stream-image-size: 132px;
+  --aov-plate-size: 104px;
   --stream-image-plate: transparent;
   --stream-image-ink: rgb(255 255 255 / 82%);
   --stream-image-initials: 36px;
@@ -282,6 +283,7 @@
   }
   .tn-duel-team {
     --stream-image-size: 92px;
+    --aov-plate-size: 76px;
     gap: 16px;
   }
   .tn-duel-board {
@@ -317,6 +319,7 @@
   .tn-duel-team,
   .tn-duel-team[data-side="a"] {
     --stream-image-size: 76px;
+    --aov-plate-size: 60px;
     flex-direction: column;
     gap: 8px;
     text-align: center;
@@ -373,6 +376,7 @@
   .tn-duel-team,
   .tn-duel-team[data-side="a"] {
     --stream-image-size: 64px;
+    --aov-plate-size: 52px;
   }
   .tn-duel-board {
     font-size: 14px;

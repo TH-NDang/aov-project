@@ -1,4 +1,5 @@
 import type {
+  BrandLogo,
   Catalog,
   EquipmentSnapshot,
   GameSide,
@@ -135,6 +136,9 @@ export type SeriesTeam = {
   shortName: string
   logoUrl?: string
   logoDarkUrl?: string | null
+  /** The team's own colour and how its logo stands on it, for a team plate. */
+  brandColor?: string | null
+  brandLogo?: BrandLogo | null
   /** Games won in the series, once its result is recorded. */
   score: number | null
   won: boolean
@@ -161,6 +165,8 @@ export function seriesTeams(game: Pick<PublishedGame, "series" | "teams">, local
       shortName: team?.shortName || team?.name || (english ? "Team" : "Đội"),
       logoUrl: team?.logoUrl,
       logoDarkUrl: team?.logoDarkUrl,
+      brandColor: team?.brandColor,
+      brandLogo: team?.brandLogo,
       score,
       won: ahead,
       lost: decided && !ahead,

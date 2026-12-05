@@ -2,7 +2,7 @@ import { Link } from "react-router"
 import { formatInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
-import { StreamImage } from "../../../components/stream-image"
+import { TeamMark } from "../../../components/team-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { matchUnderway } from "../../../lib/competition-model"
 import { dayAround, type MatchDay } from "../../../lib/match-days"
@@ -39,7 +39,7 @@ function DayMatch({ entry, zone, now }: { entry: CompetitionMatch; zone: string;
             data-won={side.won || undefined}
             data-lost={side.lost || undefined}
           >
-            <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.fullName} />
+            <TeamMark team={side} name={side.fullName} />
             <span title={side.fullName}>{compact ? side.name : side.fullName}</span>
             <b>{side.score}</b>
           </span>

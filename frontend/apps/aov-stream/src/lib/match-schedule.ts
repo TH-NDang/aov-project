@@ -1,4 +1,4 @@
-import type { CompetitionSlot, PlannedMatch } from "@aov/community-contracts"
+import type { BrandLogo, CompetitionSlot, PlannedMatch } from "@aov/community-contracts"
 import { calendarDaysBetween, dayKeyInZone, formatInZone } from "@aov/ui/lib/time-zone"
 import { bracketRoundName, bracketRoundOf } from "./bracket-model.ts"
 import { matchRoundLabel, matchUnderway, matchWinner } from "./competition-model.ts"
@@ -157,6 +157,9 @@ export type MatchSide = {
   brief: string
   logoUrl?: string
   logoDarkUrl?: string | null
+  /** The team's own colour and how its logo stands on it, for a team plate. */
+  brandColor?: string | null
+  brandLogo?: BrandLogo | null
   /** False while the slot waits for a seed or for the result of another match. */
   known: boolean
   score: number | null
@@ -234,6 +237,8 @@ export function matchSides(entry: CompetitionMatch, locale = "vi-VN"): [MatchSid
       brief: waiting ?? name,
       logoUrl: team?.logoUrl,
       logoDarkUrl: team?.logoDarkUrl,
+      brandColor: team?.brandColor,
+      brandLogo: team?.brandLogo,
       known: !!team,
       score: (key === "a" ? result?.scoreA : result?.scoreB) ?? null,
       won: winner === key,

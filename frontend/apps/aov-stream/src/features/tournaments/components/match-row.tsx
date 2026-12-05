@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
-import { StreamImage } from "../../../components/stream-image"
+import { TeamMark } from "../../../components/team-mark"
 import { RoundLabel } from "../../../components/round-label"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionArt } from "../../../components/competition-art"
@@ -55,7 +55,7 @@ function RowTeam({ team }: { team: MatchSide }) {
       data-open={!team.known || undefined}
     >
       {team.known ? (
-        <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+        <TeamMark team={team} name={team.name} point={team.side === "a" ? "end" : "start"} />
       ) : (
         <span className="tn-fixture-blank" aria-hidden="true" />
       )}

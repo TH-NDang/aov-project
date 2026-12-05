@@ -83,6 +83,7 @@
 }
 .tn-today-side {
   --stream-image-size: 24px;
+  --aov-plate-size: 24px;
   --stream-image-radius: 6px;
   --stream-image-initials: 9px;
   display: grid;

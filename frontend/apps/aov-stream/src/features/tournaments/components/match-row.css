@@ -50,6 +50,7 @@
 }
 .tn-fixture-team {
   --stream-image-size: 36px;
+  --aov-plate-size: 36px;
   --stream-image-radius: var(--aov-radius-control);
   display: flex;
   min-width: 0;
@@ -247,6 +248,7 @@
   }
   .tn-fixture-team {
     --stream-image-size: 32px;
+    --aov-plate-size: 30px;
   }
   .tn-fixture-blank {
     width: 32px;
