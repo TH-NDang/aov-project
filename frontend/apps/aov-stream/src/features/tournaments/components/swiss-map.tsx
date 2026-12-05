@@ -101,9 +101,9 @@ function Row({ entry, now, onPeek }: { entry: CompetitionMatch; now: number; onP
 }
 
 /**
- * A group of a round, as the organizer's sheet draws it: a tag for each day it plays, the first naming the group by its
- * record, each with its best-of and its day, and under it a line for every match, drawn or not; the teams that wait to be
- * drawn close it.
+ * A group of a round in a frame of its own: a tag for each day it plays, the first naming the group by its record, each
+ * with its best-of and its day, and under it a line for every match, drawn or not; the teams that wait to be drawn close
+ * it. The lines of the sheet meet the frame at its middle.
  */
 function Group({
   view,
@@ -177,8 +177,8 @@ function Group({
 }
 
 /**
- * A record that ends a team's stage, as the sheet's "3-0 Qualified": a solid tag, then a line with the teams that reached
- * it and a slot for every place still open.
+ * A record that ends a team's stage, as the sheet's "3-0 Qualified", in a frame of its own: a solid tag, then a line with
+ * the teams that reached it and a slot for every place still open.
  */
 function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
   const { text } = useStreamLocale()
@@ -206,10 +206,10 @@ function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
 }
 
 /**
- * The lines of the sheet, drawn the way the organizer draws them and touching only the tags of groups, never a match: on
- * the right of a round a bar joins the tags of its groups' days, from its middle one line crosses the gap, and on the
- * left of the next round a bar meets every record of it at its tag. They are measured from the tags as they stand, and
- * again whenever the sheet changes size.
+ * The lines of the sheet, drawn the way the organizer draws them: each group sits in a frame and the lines meet the
+ * frames at their middle, never a match. On the right of a round a bar joins the middles of its groups, from its middle
+ * one line crosses the gap, and on the left of the next round a bar meets every record of it at its middle. They are
+ * measured from the frames as they stand, and again whenever the sheet changes size.
  */
 function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
   const [ties, setTies] = useState<{ size: [number, number]; paths: string[] }>({ size: [0, 0], paths: [] })
@@ -220,31 +220,31 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
       const origin = box.getBoundingClientRect()
       const x = (at: number) => Math.round(at - origin.left + box.scrollLeft)
       const y = (at: number) => Math.round(at - origin.top + box.scrollTop)
-      const tag = (element: Element) => {
+      const frame = (element: Element) => {
         const rect = element.getBoundingClientRect()
         return { left: x(rect.left), right: x(rect.right), middle: y(rect.top + rect.height / 2) }
       }
       const columns = [...box.querySelectorAll("[data-column]")].map((column) => ({
-        // Every record of the round, at the tag that names it.
-        heads: [...column.querySelectorAll("[data-record]")].map((card) => tag(card.querySelector("header") ?? card)),
-        // The tag of every day a group of the round plays; the records that end a stage lead nowhere.
-        days: [...column.querySelectorAll("[data-record]:not([data-ends]) [data-sitting] > header")].map(tag),
+        // Every record of the round, the ones that end a stage too.
+        heads: [...column.querySelectorAll("[data-record]")].map(frame),
+        // The groups of the round; the records that end a stage lead nowhere.
+        groups: [...column.querySelectorAll("[data-record]:not([data-ends])")].map(frame),
       }))
       const paths: string[] = []
-      columns.forEach(({ days }, index) => {
+      columns.forEach(({ groups }, index) => {
         const heads = columns[index + 1]?.heads ?? []
-        if (!days.length || !heads.length) return
-        const start = Math.max(...days.map(({ right }) => right))
+        if (!groups.length || !heads.length) return
+        const start = Math.max(...groups.map(({ right }) => right))
         const end = Math.min(...heads.map(({ left }) => left))
         if (end - start < 12) return
         const reach = Math.round((end - start) * 0.3)
         const [out, into] = [start + reach, end - reach]
-        const from = days.map(({ middle }) => middle)
+        const from = groups.map(({ middle }) => middle)
         const middle = Math.round((Math.min(...from) + Math.max(...from)) / 2)
         const to = heads.map(({ middle }) => middle)
         paths.push(
           [
-            ...days.map(({ right, middle }) => `M${right} ${middle}H${out}`),
+            ...groups.map(({ right, middle }) => `M${right} ${middle}H${out}`),
             `M${out} ${Math.min(...from)}V${Math.max(...from)}`,
             `M${out} ${middle}H${into}`,
             `M${into} ${Math.min(middle, ...to)}V${Math.max(middle, ...to)}`,
