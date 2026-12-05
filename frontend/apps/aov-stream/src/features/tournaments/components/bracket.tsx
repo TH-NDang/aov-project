@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { useMemo, useRef, useState, type CSSProperties } from "react"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
@@ -22,6 +22,7 @@ import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { placesBefore, type TablePlace } from "../../../lib/place-zones"
 import { useEntryState } from "../../../lib/use-entry-state"
+import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { JourneyStrip, JourneyTrail, useCardWidth } from "./bracket-journey"
 import { BestOf } from "../../../components/abbr"
 import { BracketMatch } from "./bracket-node"
@@ -158,12 +159,17 @@ export function Bracket({
   const compact = usePageLayout() === "compact"
   const { plan, card } = useCardWidth(layout.columns, GAP)
   const scroller = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const row = scroller.current
-    const column = currentColumn(layout)
-    const inner = row?.firstElementChild
-    if (row && inner && column > 0) row.scrollLeft = (inner.scrollWidth / layout.columns) * column - 24
-  }, [layout])
+  // Back from a match the bracket stands where it was left; a first visit opens it at the round being played.
+  useSidewaysPlace(
+    scroller,
+    `bracket place:${stage.code}`,
+    (row) => {
+      const column = currentColumn(layout)
+      const inner = row.firstElementChild
+      return inner && column > 0 ? (inner.scrollWidth / layout.columns) * column - 24 : null
+    },
+    layout,
+  )
   const follow = (target: EventTarget | null) =>
     setPointed(target instanceof Element ? (target.closest("[data-team]")?.getAttribute("data-team") ?? null) : null)
   const height = Math.max(...layout.nodes.map((node) => topOf(node, laned) + CARD))
