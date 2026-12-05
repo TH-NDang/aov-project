@@ -103,7 +103,7 @@ function Row({ entry, now, onPeek }: { entry: CompetitionMatch; now: number; onP
 /**
  * A group of a round in a frame of its own. The group's tag heads it once, with its record and best-of; under it every day
  * it plays has a quieter line of its own, the weekday and date, before a line for each of that day's matches, drawn or
- * not. The teams that wait to be drawn close it. The lines of the sheet meet the frame at its middle.
+ * not. The teams that wait to be drawn close it. The lines of the sheet meet the frame level with its tag.
  */
 function Group({
   view,
@@ -218,11 +218,41 @@ function Exit({ view, exit }: { view: CompetitionView; exit: SwissExit }) {
   )
 }
 
+/** How round the bends of the sheet's lines are, in pixels. */
+const BEND = 6
+
 /**
- * The lines of the sheet, drawn the way the organizer draws them: each group sits in a frame and the lines meet the
- * frames at their middle, never a match. On the right of a round a bar joins the middles of its groups, from its middle
- * one line crosses the gap, and on the left of the next round a bar meets every record of it at its middle. They are
- * measured from the frames as they stand, and again whenever the sheet changes size.
+ * The lines across one gap of the sheet: a single upright line, the trunk, down the middle of the gap, from the highest
+ * tag on either side to the lowest; a short line from every frame on the left (`from`) and on the right (`to`) meets it
+ * level with the frame's tag. The two that reach the trunk's ends bend into it, rounded; the rest meet it square.
+ */
+function trunk(trunkAt: number, from: { edge: number; level: number }[], to: { edge: number; level: number }[]) {
+  // Tags a few pixels apart share one level, so their lines run straight on instead of stepping.
+  const snap = new Map<number, number>()
+  let shared = -Infinity
+  for (const level of [...new Set([...from, ...to].map(({ level }) => level))].sort((a, b) => a - b)) {
+    if (level - shared > 4) shared = level
+    snap.set(level, shared)
+  }
+  const ends = [...from, ...to].map(({ edge, level }) => ({ edge, level: snap.get(level) ?? level }))
+  const top = Math.min(...ends.map(({ level }) => level))
+  const bottom = Math.max(...ends.map(({ level }) => level))
+  const room = Math.min(...ends.map(({ edge }) => Math.abs(trunkAt - edge)))
+  const bend = Math.min(BEND, (bottom - top) / 2, room)
+  const reach = ({ edge, level }: { edge: number; level: number }) => {
+    const side = Math.sign(trunkAt - edge)
+    if (bend < 1 || (level !== top && level !== bottom)) return `M${edge} ${level}H${trunkAt}`
+    const toward = level === top ? 1 : -1
+    return `M${edge} ${level}H${trunkAt - side * bend}Q${trunkAt} ${level} ${trunkAt} ${level + toward * bend}`
+  }
+  return [...ends.map(reach), bottom - top > 2 * bend ? `M${trunkAt} ${top + bend}V${bottom - bend}` : ""].join("")
+}
+
+/**
+ * The lines of the sheet: each group sits in a frame and the lines meet the frame level with its tag, the group's name,
+ * so a tall group of many matches does not pull them down into its matches. In each gap one trunk joins every group of
+ * a round to every record of the next, as the organizer's bar does. They are measured from the frames as they stand,
+ * and again whenever the sheet changes size.
  */
 function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
   const [ties, setTies] = useState<{ size: [number, number]; paths: string[] }>({ size: [0, 0], paths: [] })
@@ -235,7 +265,8 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
       const y = (at: number) => Math.round(at - origin.top + box.scrollTop)
       const frame = (element: Element) => {
         const rect = element.getBoundingClientRect()
-        return { left: x(rect.left), right: x(rect.right), middle: y(rect.top + rect.height / 2) }
+        const tag = (element.querySelector(":scope > header") ?? element).getBoundingClientRect()
+        return { left: x(rect.left), right: x(rect.right), level: y(tag.top + tag.height / 2) }
       }
       const columns = [...box.querySelectorAll("[data-column]")].map((column) => ({
         // Every record of the round, the ones that end a stage too.
@@ -250,19 +281,12 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
         const start = Math.max(...groups.map(({ right }) => right))
         const end = Math.min(...heads.map(({ left }) => left))
         if (end - start < 12) return
-        const reach = Math.round((end - start) * 0.3)
-        const [out, into] = [start + reach, end - reach]
-        const from = groups.map(({ middle }) => middle)
-        const middle = Math.round((Math.min(...from) + Math.max(...from)) / 2)
-        const to = heads.map(({ middle }) => middle)
         paths.push(
-          [
-            ...groups.map(({ right, middle }) => `M${right} ${middle}H${out}`),
-            `M${out} ${Math.min(...from)}V${Math.max(...from)}`,
-            `M${out} ${middle}H${into}`,
-            `M${into} ${Math.min(middle, ...to)}V${Math.max(middle, ...to)}`,
-            ...heads.map(({ left, middle }) => `M${into} ${middle}H${left}`),
-          ].join(""),
+          trunk(
+            Math.round((start + end) / 2),
+            groups.map(({ right, level }) => ({ edge: right, level })),
+            heads.map(({ left, level }) => ({ edge: left, level })),
+          ),
         )
       })
       setTies({ size: [box.scrollWidth, box.scrollHeight], paths })
@@ -278,7 +302,7 @@ function useTies(sheet: RefObject<HTMLDivElement | null>, map: Map) {
 
 /**
  * A Swiss stage as its organizer's draw sheet lays it out: a column a round, all of one width, each with the groups of
- * the teams that share a record spread down its height, a tag for every day a group plays and a line for every match
+ * the teams that share a record spread down its height, each under its tag, a line for every day it plays and every match
  * with its hour or its score, the records that send teams on or out among them; between the columns the lines that lead
  * each round into the next. Pointing at a match shows it at a glance; on a phone a tap opens that in a sheet, and the
  * columns slide sideways. Back from a match the sheet stands where it was left.

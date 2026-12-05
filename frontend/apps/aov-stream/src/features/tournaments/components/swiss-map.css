@@ -23,6 +23,8 @@
   fill: none;
   stroke: var(--hub-border-strong);
   stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .tn-swiss-column {
   display: flex;
@@ -50,7 +52,7 @@
   justify-content: space-around;
   gap: 16px;
 }
-/* A group sits in a frame of its own, its days and matches inside; the lines of the sheet meet it at its middle. */
+/* A group sits in a frame of its own, its days and matches inside; the lines of the sheet meet it level with its tag. */
 .tn-swiss-record {
   --tn-lean: var(--hub-border-strong);
   display: grid;
