@@ -14,6 +14,8 @@ export type PlateTeam = {
   brandLogo?: PlateLogo | null
   logoUrl?: string | null
   logoDarkUrl?: string | null
+  /** The logo redrawn for plates: one colour, its inner parts left open, drawn in the plate's ink. */
+  plateLogoUrl?: string | null
 }
 
 export type PlateLook = {
@@ -23,6 +25,8 @@ export type PlateLook = {
   logo: PlateLogo
   /** The version of the logo that suits a ground this light or dark, then the other one. */
   sources: string[]
+  /** The redrawn logo, shown first and always in the ink; the sources stand in when it cannot load. */
+  drawn: string | null
 }
 
 /** Above this relative luminance a plate takes black ink; the service decides its suggestions the same way. */
@@ -61,7 +65,10 @@ export function plateLook(team: PlateTeam | null | undefined): PlateLook | null 
   const ink = plateInk(color)
   const ordered = ink === "white" ? [team.logoDarkUrl, team.logoUrl] : [team.logoUrl, team.logoDarkUrl]
   const sources = [...new Set(ordered.filter((url): url is string => !!url && /^https?:\/\//i.test(url)))]
-  return { color, ink, logo: team.brandLogo ?? "SOLID", sources }
+  // A picture made in the browser (a redraw not uploaded yet) is previewed as a data or blob address.
+  const drawn =
+    team.plateLogoUrl && /^(https?:\/\/|data:image\/|blob:)/i.test(team.plateLogoUrl) ? team.plateLogoUrl : null
+  return { color, ink, logo: team.brandLogo ?? "SOLID", sources, drawn }
 }
 
 /** The ink as channels from 0 to 1; black ink is a near black, softer on a coloured ground. */

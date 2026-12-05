@@ -8,7 +8,8 @@ export type PlatePoint = "end" | "start" | "none"
 /**
  * A team's logo on a plate of the team's own colour (ADR-050). The plate takes its size from `--aov-plate-size` (its
  * height) set by the place around it; its tip points `end` (to the right) or `start`, toward the opponent. A team
- * without a colour of its own gets no plate: callers keep showing the usual logo then, so check `plateLook` first.
+ * without a colour of its own gets no plate: callers keep showing the usual logo then, so check `plateLook` first. A
+ * redrawn logo (`plateLogoUrl`) comes first and is always drawn in the ink.
  */
 export function TeamPlate({
   team,
@@ -25,8 +26,9 @@ export function TeamPlate({
   const [failed, setFailed] = useState<string[]>([])
   const filterId = `aov-plate-cut-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
   if (!look) return null
-  const source = look.sources.find((url) => !failed.includes(url))
-  const cutout = look.logo === "CUTOUT" && source
+  const source = [look.drawn, ...look.sources].find((url): url is string => !!url && !failed.includes(url))
+  const logo = source && source === look.drawn ? "SOLID" : look.logo
+  const cutout = logo === "CUTOUT" && source
   return (
     <span
       className={className ? `aov-plate ${className}` : "aov-plate"}
@@ -39,7 +41,7 @@ export function TeamPlate({
         <img
           key={source}
           className="aov-plate-logo"
-          data-logo={look.logo}
+          data-logo={logo}
           src={source}
           alt={name}
           loading="lazy"

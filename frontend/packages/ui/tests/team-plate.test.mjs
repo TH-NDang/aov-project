@@ -30,6 +30,20 @@ test("a plate without a way of drawing its logo draws it in one ink", () => {
   assert.equal(look.logo, "SOLID")
 })
 
+test("a redrawn logo comes first and only an address of a picture counts", () => {
+  const drawn = "https://img.athahub.com/assets/c/drawn.png"
+  assert.equal(plateLook({ brandColor: "#e3101a", logoUrl: LIGHT, plateLogoUrl: drawn }).drawn, drawn)
+  assert.equal(
+    plateLook({ brandColor: "#e3101a", logoUrl: LIGHT, plateLogoUrl: "data:image/svg+xml;base64,AA" }).drawn.slice(
+      0,
+      10,
+    ),
+    "data:image",
+  )
+  assert.equal(plateLook({ brandColor: "#e3101a", logoUrl: LIGHT, plateLogoUrl: "javascript:alert(1)" }).drawn, null)
+  assert.equal(plateLook({ brandColor: "#e3101a", logoUrl: LIGHT }).drawn, null)
+})
+
 test("a cut-out opens the plate's own colour and keeps the colour of the ink", () => {
   const values = cutoutMatrix("#e3101a").split(" ").map(Number)
   assert.equal(values.length, 20)
