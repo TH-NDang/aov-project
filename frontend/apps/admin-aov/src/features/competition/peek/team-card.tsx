@@ -1,5 +1,6 @@
 import { CalendarDays, ChevronRight, Crown, UserRoundPen, Users } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { playerName } from "@aov/ui/lib/player-name"
 import { LaneIcon, RegionFlag, TeamLogo } from "@/features/esports/components/primitives"
 import { useThemedLogo } from "@/lib/themed-logo"
 import { LANE_LABELS } from "@/lib/lanes"
@@ -36,7 +37,7 @@ export function TeamCard({ world, teamId, onOpen, onBack, onDone }: CardProps) {
   const rows = world.rosters.filter((row) => row.teamId === teamId)
   const board = rosterBoard(rows)
   const nameOf = (playerId: string) =>
-    world.players?.get(playerId)?.nickname ?? world.known[playerId]?.nickname ?? "Chưa rõ tên"
+    playerName(world.players?.get(playerId)?.nickname ?? world.known[playerId]?.nickname) ?? "Chưa rõ tên"
   const others = [...board.unplaced, ...board.bench, ...board.unknown]
   const act = (action?: (teamId: string) => void) => () => {
     onDone()

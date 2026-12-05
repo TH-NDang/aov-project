@@ -15,6 +15,7 @@ import {
   UsersRound,
 } from "lucide-react"
 import type { CommunityProfile, Lane, ProfileMember } from "@aov/community-contracts"
+import { playsInRoster } from "@aov/community-contracts/roster-members"
 import { Button } from "@aov/ui/components/button"
 import {
   DropdownMenu,
@@ -24,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@aov/ui/components/dropdown-menu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
+import { playerName } from "@aov/ui/lib/player-name"
 import { cn } from "@aov/ui/lib/utils"
 import { LaneIcon } from "@/features/esports/components/primitives"
 import { ProfileIconButton } from "./profile-form-primitives"
@@ -169,7 +171,8 @@ function Member({
   showStatus,
 }: LineupProps & { entry: RosterEntry; featured?: boolean; showStatus?: boolean }) {
   const profile = profiles.get(member.pageId || "")
-  const name = profile?.content?.name || member.name
+  const written = profile?.content?.name || member.name
+  const name = playsInRoster(member) ? playerName(written) : written
   const position = rosterPosition(member, profile)
   const roleLabel = position.lane ? rosterLaneLabels[position.lane] : member.role
   const nameLabel = (

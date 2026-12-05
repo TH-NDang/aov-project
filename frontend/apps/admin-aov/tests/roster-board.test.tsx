@@ -148,8 +148,8 @@ test("a lane and a standing change with one click each and are written together"
   batches.length = 0
   const rendered = await sheet()
 
-  await click(inGroup("Vị trí của Nolan", "Đi rừng"), "jungle")
-  await click(inGroup("Trạng thái của Fish", "Dự bị"), "bench")
+  await click(inGroup("Vị trí của NOLAN", "Đi rừng"), "jungle")
+  await click(inGroup("Trạng thái của FISH", "Dự bị"), "bench")
   await click(button("Lưu đội hình · 2"), "save")
   await waitFor(() => batches.length === 1)
 
@@ -167,7 +167,7 @@ test("taking someone off the roster asks first and can be taken back", async () 
   batches.length = 0
   const rendered = await sheet()
 
-  await click(button("Bỏ Fish khỏi đội hình"), "remove")
+  await click(button("Bỏ FISH khỏi đội hình"), "remove")
   await click(button("Lưu đội hình · 1"), "save")
   await waitFor(() => document.body.textContent?.includes("Bỏ 1 người khỏi đội hình?"))
   await answerConfirm("Hủy")
@@ -182,8 +182,8 @@ test("the crown moves with one click and is saved with the roster", async () => 
   batches.length = 0
   const rendered = await sheet()
 
-  await click(button("Fish là đội trưởng"), "captain")
-  assert.equal(button("Fish là đội trưởng")?.getAttribute("aria-pressed"), "true")
+  await click(button("FISH là đội trưởng"), "captain")
+  assert.equal(button("FISH là đội trưởng")?.getAttribute("aria-pressed"), "true")
   await click(button("Lưu đội hình · 1"), "save")
   await waitFor(() => batches.length === 1)
 

@@ -1,4 +1,5 @@
 import { LocalTime } from "@aov/ui/components/local-time"
+import { playerName } from "@aov/ui/lib/player-name"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { SearchField } from "@/components/search-field"
@@ -54,8 +55,11 @@ export function RecordTrash({
   function label(value: unknown) {
     const content = value as { playerId?: string }
     return kind === "roster-memberships"
-      ? players.data?.find((entry) => entry.id === content.playerId)?.content.nickname || "Thành viên đội hình"
-      : recordLabel(kind, value)
+      ? playerName(players.data?.find((entry) => entry.id === content.playerId)?.content.nickname) ||
+          "Thành viên đội hình"
+      : kind === "players"
+        ? playerName(recordLabel(kind, value))
+        : recordLabel(kind, value)
   }
   function detail(value: unknown) {
     const content = value as {

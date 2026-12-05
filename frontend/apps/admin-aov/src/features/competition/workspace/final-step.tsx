@@ -1,4 +1,5 @@
 import type { DocumentView, TournamentContent } from "@aov/community-contracts"
+import { playerName } from "@aov/ui/lib/player-name"
 import { TournamentAwards } from "@/features/esports/components/tournament-awards"
 import { CompetitionStatistics } from "../competition-statistics"
 import { FinalPlaces } from "./final-places"
@@ -31,7 +32,7 @@ export function FinalStep({
           team={(id) => ws.team(id)}
           player={(id) => {
             const known = entry.content.players[id]
-            return known && { name: known.nickname, photoUrl: known.photoUrl }
+            return known && { name: playerName(known.nickname), photoUrl: known.photoUrl }
           }}
         />
       </div>

@@ -1,6 +1,7 @@
 import type { TournamentContent } from "@aov/community-contracts"
 import { ExternalLink } from "lucide-react"
 import { LocalMoney } from "@aov/ui/components/local-money"
+import { playerName } from "@aov/ui/lib/player-name"
 import { ThemedLogoImg } from "@/components/themed-logo-img"
 import { awardGroups } from "../model/award-groups"
 import type { TeamView } from "../model/game-view"
@@ -42,7 +43,7 @@ export function TournamentAwards({
                       {award.playerId && (
                         <PlayerPhoto name={award.recipientName} url={recipient?.photoUrl ?? undefined} size={24} />
                       )}
-                      <span className="truncate">{award.recipientName}</span>
+                      <span className="truncate">{playerName(award.recipientName)}</span>
                       {award.teamName && (
                         <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
                           <ThemedLogoImg

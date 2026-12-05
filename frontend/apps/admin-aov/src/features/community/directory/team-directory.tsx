@@ -27,6 +27,7 @@ import { RecordEditSheet } from "./entry-edit-sheet"
 import { EntryAction, EntryPicture } from "./entry-parts"
 import { LocalMoney } from "@aov/ui/components/local-money"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
+import { playerName } from "@aov/ui/lib/player-name"
 
 const section = directorySections[0]
 const SORTS: Record<TeamSort, string> = {
@@ -208,12 +209,12 @@ function TeamCard({
               <li
                 key={member.playerId}
                 className="flex min-w-0 flex-col items-center gap-1 text-center"
-                title={member.name}
+                title={playerName(member.name)}
               >
                 <span className="grid size-6 place-items-center rounded-full bg-muted text-muted-foreground">
                   {member.lane ? <LaneIcon lane={member.lane} size={14} /> : <span aria-hidden="true">·</span>}
                 </span>
-                <span className="type-meta w-full truncate text-foreground">{member.name}</span>
+                <span className="type-meta w-full truncate text-foreground">{playerName(member.name)}</span>
               </li>
             ))}
           </ul>

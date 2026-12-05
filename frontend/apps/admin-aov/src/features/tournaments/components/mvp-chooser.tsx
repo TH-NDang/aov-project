@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Check, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { playerName } from "@aov/ui/lib/player-name"
 import { cn } from "@aov/ui/lib/utils"
 import { PlayerPhoto } from "@/features/esports/components/primitives"
 import { tournamentApi, tournamentKeys, type PickerContext } from "../api/tournament-api"
@@ -19,7 +20,7 @@ function useRecordedPlayer(id: string | null | undefined, known?: KnownPlayer) {
     staleTime: 60_000,
   })
   return {
-    name: known?.nickname ?? player.data?.content.nickname,
+    name: playerName(known?.nickname ?? player.data?.content.nickname),
     photoUrl: (known?.photoUrl ?? player.data?.content.photoUrl) || undefined,
     missing: player.isError,
   }
@@ -108,7 +109,7 @@ export function MvpChooser({
             value={listed ? "" : value}
             context={context}
             disabled={disabled}
-            onChange={(id, name) => onChange(id || null, name)}
+            onChange={(id, name) => onChange(id || null, playerName(name))}
           />
         </label>
         {value && (

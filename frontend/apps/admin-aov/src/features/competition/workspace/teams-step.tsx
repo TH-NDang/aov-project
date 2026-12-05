@@ -22,6 +22,7 @@ import {
   Users,
 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { playerName } from "@aov/ui/lib/player-name"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmAction } from "@/components/confirm-dialog"
 import { LaneIcon, PlayerPhoto, TeamLogo } from "@/features/esports/components/primitives"
@@ -47,7 +48,7 @@ import { LANE_LABELS } from "@/lib/lanes"
 type Names = { players?: Map<string, PlayerContent>; loading: boolean }
 
 const nicknameOf = (names: Names, playerId: string) =>
-  names.players?.get(playerId)?.nickname ?? (names.loading ? "…" : "Chưa rõ tên")
+  playerName(names.players?.get(playerId)?.nickname) ?? (names.loading ? "…" : "Chưa rõ tên")
 
 /** The crown after a captain's name. */
 const CaptainMark = ({ row }: { row: RosterMembershipContent }) =>

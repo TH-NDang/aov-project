@@ -283,7 +283,7 @@ test("an edit of a player is saved through the game, told in the foot and taken 
   await click(seat("BLUE:TOP")!.querySelector('[aria-label="Phụ trợ: Tốc biến"]'))
   await click(spellPlace())
   await click(button("Cấp cứu", spellChoices()))
-  await waitFor(() => /Đã ghi phụ trợ của AZT Rock: Cấp cứu/.test(said()), "The foot did not tell the spell")
+  await waitFor(() => /Đã ghi phụ trợ của AZT ROCK: Cấp cứu/.test(said()), "The foot did not tell the spell")
   const spell = () => saves.at(-1)!.sides[0]!.participants[0]!.spell?.name
   assert.equal(spell(), "Cấp cứu")
 

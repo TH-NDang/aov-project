@@ -10,6 +10,7 @@ import {
 } from "@aov/community-contracts"
 import { ShieldCheck } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { playerName } from "@aov/ui/lib/player-name"
 import { formatCalendarDate } from "@aov/ui/lib/time-zone"
 import { confirmAction } from "@/components/confirm-dialog"
 import { useGamePatches } from "@/features/esports/data/use-esports-data"
@@ -52,8 +53,8 @@ export function DataChecksPanel({ ws, record }: { ws: Workspace; record?: Docume
   extraTeams.forEach((query, index) => (teams[unknownTeams[index]!] = query.data?.content))
   const teamName = (id: string) => teams[id]?.name ?? "đội không rõ"
   const personName = (id: string) => ws.entry.content.people?.[id]?.name ?? "Người chưa rõ tên"
-  const nickname = (id: string) => players.data?.get(id)?.nickname ?? "Tuyển thủ chưa rõ tên"
-  const playerName = (row: DocumentView<RosterMembershipContent>) => nickname(row.content.playerId)
+  const nickname = (id: string) => playerName(players.data?.get(id)?.nickname) ?? "Tuyển thủ chưa rõ tên"
+  const rowPlayer = (row: DocumentView<RosterMembershipContent>) => nickname(row.content.playerId)
 
   const found = dataIssues({
     plan: ws.plan,
@@ -89,8 +90,8 @@ export function DataChecksPanel({ ws, record }: { ws: Workspace; record?: Docume
   const removeRow = (row: DocumentView<RosterMembershipContent>, other: DocumentView<RosterMembershipContent>) =>
     ask(
       {
-        title: `Bỏ dòng ${playerName(row)} khỏi đội hình?`,
-        description: `${playerName(row)} và ${playerName(other)} có vẻ là cùng một người ở ${teamName(row.content.teamId)}. Dòng của ${playerName(row)} vào thùng rác và khôi phục được; hồ sơ tuyển thủ giữ nguyên.`,
+        title: `Bỏ dòng ${rowPlayer(row)} khỏi đội hình?`,
+        description: `${rowPlayer(row)} và ${rowPlayer(other)} có vẻ là cùng một người ở ${teamName(row.content.teamId)}. Dòng của ${rowPlayer(row)} vào thùng rác và khôi phục được; hồ sơ tuyển thủ giữ nguyên.`,
         confirmLabel: "Bỏ dòng",
       },
       () => tournamentApi.remove("roster-memberships", row),
@@ -131,9 +132,9 @@ export function DataChecksPanel({ ws, record }: { ws: Workspace; record?: Docume
       case "ROSTER_SAME_PERSON":
         return {
           title: "Có thể là một người hai dòng",
-          detail: `${playerName(issue.rows[0])} và ${playerName(issue.rows[1])} ở ${teamName(issue.teamId)} có tên trùng nhau. Gộp hai hồ sơ ở bảng sửa tuyển thủ nếu đúng là một người.`,
+          detail: `${rowPlayer(issue.rows[0])} và ${rowPlayer(issue.rows[1])} ở ${teamName(issue.teamId)} có tên trùng nhau. Gộp hai hồ sơ ở bảng sửa tuyển thủ nếu đúng là một người.`,
           fixes: issue.rows.map((row, index) => ({
-            label: `Bỏ dòng ${playerName(row)}`,
+            label: `Bỏ dòng ${rowPlayer(row)}`,
             run: () => removeRow(row, issue.rows[1 - index]!),
           })),
           jumps: [{ label: "Mở hồ sơ", step: "teams", focus: { team: issue.teamId, open: "record" } }],

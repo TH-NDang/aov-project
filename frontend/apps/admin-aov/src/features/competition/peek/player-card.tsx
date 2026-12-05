@@ -1,5 +1,6 @@
 import { ChevronRight, Crown, UserRoundPen } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { playerName } from "@aov/ui/lib/player-name"
 import { LaneIcon, PlayerPhoto, RegionFlag, TeamLogo } from "@/features/esports/components/primitives"
 import { CAREER_STATUSES } from "@/features/tournaments/components/tournament-metadata"
 import { LANE_LABELS } from "@/lib/lanes"
@@ -25,7 +26,7 @@ export function PlayerCard({ world, playerId, onOpen, onBack, onDone }: CardProp
   const lines = linesOfPlayer(world.rosters, playerId)
   const line = lines[0]
   const lane = line?.lane ?? player?.lane ?? null
-  const name = player?.nickname ?? "Chưa rõ tên"
+  const name = playerName(player?.nickname) ?? "Chưa rõ tên"
   const born = birthYear(player?.birthDate)
   const facts = [
     player?.fullName,
