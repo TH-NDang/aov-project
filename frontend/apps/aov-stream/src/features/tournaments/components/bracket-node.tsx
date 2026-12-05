@@ -1,6 +1,6 @@
 import type { CSSProperties, MouseEvent } from "react"
 import { Link } from "react-router"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { calendarDaysBetween, dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { Abbr } from "../../../components/abbr"
 import { MatchStatus } from "../../../components/match-card"
@@ -14,7 +14,7 @@ import { dayDistance, dayMonth, dayMonthInZone, matchClock, NEAR_DAYS } from "..
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import type { TablePlace } from "../../../lib/place-zones"
 import { useNow } from "../../../lib/use-now"
-import { MatchPeek } from "./match-peek"
+import { MatchPeekCard } from "./match-peek"
 import "./bracket-node.css"
 
 /**
@@ -202,9 +202,7 @@ export function BracketMatch({
   return (
     <HoverCard openDelay={280} closeDelay={120}>
       <HoverCardTrigger asChild>{card}</HoverCardTrigger>
-      <HoverCardContent side="right" align="start" sideOffset={14} collisionPadding={12} className="tn-peek-card">
-        <MatchPeek entry={entry} />
-      </HoverCardContent>
+      <MatchPeekCard entry={entry} offset={14} />
     </HoverCard>
   )
 }

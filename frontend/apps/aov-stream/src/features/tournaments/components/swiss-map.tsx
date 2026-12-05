@@ -2,7 +2,7 @@ import { useRef, useState, type MouseEvent } from "react"
 import { Link } from "react-router"
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { drawOfRound } from "@aov/community-contracts/draw-links"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useSwissTies } from "@aov/ui/hooks/use-swiss-ties"
@@ -19,7 +19,7 @@ import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { DayWhen } from "./day-when"
 import { DrawMark } from "./draw-player"
-import { MatchPeek } from "./match-peek"
+import { MatchPeek, MatchPeekCard } from "./match-peek"
 import { TeamTag } from "./team-tag"
 import "./swiss-map.css"
 
@@ -102,9 +102,7 @@ function Row({ entry, now, onPeek }: { entry: CompetitionMatch; now: number; onP
     <li>
       <HoverCard openDelay={280} closeDelay={120}>
         <HoverCardTrigger asChild>{line}</HoverCardTrigger>
-        <HoverCardContent side="right" align="start" sideOffset={14} collisionPadding={12} className="tn-peek-card">
-          <MatchPeek entry={entry} />
-        </HoverCardContent>
+        <MatchPeekCard entry={entry} offset={14} />
       </HoverCard>
     </li>
   )

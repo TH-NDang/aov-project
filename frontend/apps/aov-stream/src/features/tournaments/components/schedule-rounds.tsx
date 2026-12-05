@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { Link } from "react-router"
 import { legName } from "@aov/community-contracts/stage-legs"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { useFold } from "@aov/ui/hooks/use-fold"
@@ -18,7 +18,7 @@ import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { dayMonth } from "../../../lib/match-time"
 import { openingBox, openingPart, type RoundBox, type RoundPart } from "../../../lib/schedule-rounds"
 import { useNow } from "../../../lib/use-now"
-import { MatchPeek } from "./match-peek"
+import { MatchPeek, MatchPeekCard } from "./match-peek"
 import "./schedule-rounds.css"
 
 type Say = (vi: string, en: string) => string
@@ -129,9 +129,7 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: (entr
   return (
     <HoverCard openDelay={280} closeDelay={120}>
       <HoverCardTrigger asChild>{row}</HoverCardTrigger>
-      <HoverCardContent side="right" align="start" sideOffset={10} collisionPadding={12} className="tn-peek-card">
-        <MatchPeek entry={entry} />
-      </HoverCardContent>
+      <MatchPeekCard entry={entry} offset={10} />
     </HoverCard>
   )
 }
