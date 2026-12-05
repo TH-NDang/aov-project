@@ -28,6 +28,7 @@ import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { competitionLineup, rosterLineup } from "../../../lib/lineup-model"
 import { playerProfile, playerStints, teamProfile, type PlayerProfile } from "../../../lib/participant-model"
+import { playerPageName } from "../../../lib/player-names"
 import { pageReferenceKey, plainReferences } from "../../../lib/reference-model"
 import { pageSummary } from "../../../lib/stream-head"
 import { useCommunitySession } from "../../../lib/stream-auth"
@@ -79,6 +80,7 @@ export function CommunityProfilePage() {
   const profile = useQuery({
     queryKey: communityKeys.publicPage(code),
     queryFn: () => communityApi.pageByAddress(code),
+    select: playerPageName,
   })
   // On a phone the page stands on its own: back, what kind of page it is, and its menu.
   const bar = (

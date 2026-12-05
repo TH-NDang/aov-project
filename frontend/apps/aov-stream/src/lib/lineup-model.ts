@@ -1,4 +1,5 @@
 import type { CompetitionView, Lane, ProfileMember } from "@aov/community-contracts"
+import { playerName } from "@aov/ui/lib/player-name"
 import { LANES } from "./tournament-model.ts"
 
 /** One player of a starting lineup, with the page or the player record the name opens. */
@@ -9,14 +10,14 @@ const inLaneOrder = (seats: LineupSeat[]) => seats.sort((a, b) => LANES.indexOf(
 /** A lineup is worth drawing from this many players on; fewer read better as rows. */
 const DRAWN = 3
 
-/** The starters of a team's own roster, lane by lane; null when too few of them have a lane. */
+/** The starters of a team's own roster, lane by lane, named in capitals; null when too few of them have a lane. */
 export function rosterLineup(roster: ProfileMember[]): LineupSeat[] | null {
   const seats = roster.flatMap((member, at): LineupSeat[] =>
     member.standing === "ACTIVE" && member.lane
       ? [
           {
             key: `${member.pageId ?? member.name}:${at}`,
-            name: member.name,
+            name: playerName(member.name),
             lane: member.lane,
             captain: !!member.captain,
             to: member.pageId ? `/pages/${member.pageId}` : null,

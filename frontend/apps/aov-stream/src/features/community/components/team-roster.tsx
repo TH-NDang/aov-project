@@ -6,7 +6,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { dayRange } from "../../../components/community-ui"
 import { LANE_NAMES } from "../../../lib/tournament-model"
-import { memberWords, STANDING_NAMES, type RosterGroup } from "../model/team-roster-model"
+import { memberName, memberWords, STANDING_NAMES, type RosterGroup } from "../model/team-roster-model"
 import "./team-roster.css"
 
 /**
@@ -52,7 +52,11 @@ export function TeamRoster({
                         )}
                       </span>
                       <span className="rs-name">
-                        {member.pageId ? <Link to={`/pages/${member.pageId}`}>{member.name}</Link> : member.name}
+                        {member.pageId ? (
+                          <Link to={`/pages/${member.pageId}`}>{memberName(member)}</Link>
+                        ) : (
+                          memberName(member)
+                        )}
                         {captain && <CaptainBadge />}
                         {detail && <small>{detail}</small>}
                       </span>

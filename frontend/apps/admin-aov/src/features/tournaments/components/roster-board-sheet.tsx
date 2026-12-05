@@ -4,6 +4,7 @@ import type { DocumentView, PlayerContent, RosterMembershipContent, TeamContent 
 import { ClipboardList, CircleAlert, CopyPlus, Save, UserRoundPlus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
+import { playerName } from "@aov/ui/lib/player-name"
 import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
 import { CreateProfileSheet } from "@/features/community/components/create-profile-sheet"
 import { copiedRoster, rosterContents } from "@/features/competition/model/copy-setup"
@@ -59,7 +60,7 @@ export function RosterBoardSheet({
   const [staffDirty, setStaffDirty] = useState(false)
   const [dialog, setDialog] = useState<"paste" | "create" | null>(null)
   const known = (id: string): Known | undefined => added[id] ?? players?.get(id)
-  const name = (id: string) => known(id)?.nickname ?? (players ? "Tuyển thủ chưa rõ tên" : "…")
+  const name = (id: string) => playerName(known(id)?.nickname) ?? (players ? "Tuyển thủ chưa rõ tên" : "…")
   const changes = lines.filter(lineChanged).length
   const warnings = rosterWarnings(lines, name)
   const blocked = warnings.some((warning) => warning.blocking)

@@ -5,6 +5,7 @@ import { Pencil } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@aov/ui/components/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@aov/ui/components/sheet"
+import { playerName } from "@aov/ui/lib/player-name"
 import { confirmDiscard } from "@/components/confirm-dialog"
 import { LaneIcon } from "@/features/esports/components/primitives"
 import { tournamentApi, tournamentError, tournamentKeys } from "../api/tournament-api"
@@ -210,7 +211,8 @@ function PlayerRow({
         {failed ? "Chưa tải được hồ sơ tuyển thủ." : "Đang tải hồ sơ tuyển thủ…"}
       </p>
     )
-  const { nickname, fullName, lane, photoUrl } = player.content
+  const { fullName, lane, photoUrl } = player.content
+  const nickname = playerName(player.content.nickname)
   return (
     <div className="flex items-center gap-3 rounded-lg border p-3">
       <RegistryLogo url={photoUrl} name={nickname} portrait />

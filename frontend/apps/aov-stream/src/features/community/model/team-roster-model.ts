@@ -1,4 +1,6 @@
 import type { ProfileMember, RosterStanding } from "@aov/community-contracts"
+import { playsInRoster } from "@aov/community-contracts/roster-members"
+import { playerName } from "@aov/ui/lib/player-name"
 import { LANE_NAMES } from "../../../lib/tournament-model.ts"
 
 /** The order a team's groups are shown in; members without a standing come last. */
@@ -61,3 +63,6 @@ export function memberWords(member: ProfileMember, text: (vi: string, en: string
     : notes.join(" · ")
   return { role, standing, captain: member.captain ? text(...CAPTAIN_WORDS) : "" }
 }
+
+/** A member's name as the roster shows it: a player's in capitals like their tournament name, anyone else's as written. */
+export const memberName = (member: ProfileMember) => (playsInRoster(member) ? playerName(member.name) : member.name)

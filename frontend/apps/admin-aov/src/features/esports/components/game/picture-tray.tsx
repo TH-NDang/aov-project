@@ -3,6 +3,7 @@ import type { PictureKind } from "@aov/community-contracts"
 import { Check, ChevronDown, Crop, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Spinner } from "@aov/ui/components/spinner"
+import { playerName } from "@aov/ui/lib/player-name"
 import { LANE_LABELS } from "@/lib/lanes"
 import { arcanaLabel } from "../../model/loadout"
 import { PICTURE_KINDS, foundWords, trayLines, type PictureThing } from "../../model/picture-reading"
@@ -13,12 +14,17 @@ import "./picture-tray.css"
 
 const ROUND: ReadonlySet<PictureKind> = new Set(["HERO", "SPELL", "ENCHANTMENT", "ARCANA"])
 
-const thingName = (thing: PictureThing) =>
-  `${thing.kind === "ARCANA" ? arcanaLabel(thing.reference.name) : thing.reference.name}${thing.count ? ` ×${thing.count}` : ""}`
+/** A player found in a picture is named in capitals, like everywhere else in the recorder. */
+const shownName = ({ kind, reference }: PictureThing) =>
+  kind === "ARCANA" ? arcanaLabel(reference.name) : kind === "PLAYER" ? playerName(reference.name) : reference.name
+
+const thingName = (thing: PictureThing) => `${shownName(thing)}${thing.count ? ` ×${thing.count}` : ""}`
 
 /** What a thing is called, with what it may be instead when the reader could not tell. */
 function thingTitle(thing: PictureThing) {
-  const others = thing.alternatives.map((other) => other.name).join(", ")
+  const others = thing.alternatives
+    .map((other) => (thing.kind === "PLAYER" ? playerName(other.name) : other.name))
+    .join(", ")
   return [
     thingName(thing),
     thing.lane && LANE_LABELS[thing.lane].name,
@@ -38,7 +44,7 @@ function ThingFace({ thing }: { thing: PictureThing }) {
     return (
       <>
         {thing.lane && <LaneIcon lane={thing.lane} size={16} />}
-        <span className="esp-tray-name">{reference.name}</span>
+        <span className="esp-tray-name">{playerName(reference.name)}</span>
       </>
     )
   return <ReferenceIcon reference={reference} name={reference.name} size={32} round={ROUND.has(thing.kind)} />

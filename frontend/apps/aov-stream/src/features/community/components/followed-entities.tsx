@@ -3,6 +3,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import type { FollowedEntity, FollowKind } from "@aov/community-contracts"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
+import { playerName } from "@aov/ui/lib/player-name"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -51,7 +52,8 @@ export function FollowedEntities() {
       </div>
       <ul className="ac-follows">
         {items.map((entity) => {
-          const name = entity.name ?? text("Không còn hiển thị", "No longer shown")
+          const known = entity.kind === "players" ? playerName(entity.name) : entity.name
+          const name = known ?? text("Không còn hiển thị", "No longer shown")
           return (
             <li key={`${entity.kind}:${entity.id}`} className="ac-follow">
               <StreamImage src={entity.imageUrl} logo name={name} className="ac-follow-image" />

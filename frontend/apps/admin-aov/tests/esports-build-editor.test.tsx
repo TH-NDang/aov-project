@@ -632,7 +632,7 @@ test("an item that is taken out comes back, with all that was recorded, when tha
   await openItem("holy")
   await inMenu("Bỏ Thánh kiếm")
   assert.deepEqual(top(kept).build, [build[0]])
-  assert.equal(kept.changes.at(-1)?.text, "Đã bỏ Thánh kiếm của AZU Top")
+  assert.equal(kept.changes.at(-1)?.text, "Đã bỏ Thánh kiếm của AZU TOP")
   await act(async () => kept.undo())
   assert.deepEqual(top(kept).build, build)
 })
