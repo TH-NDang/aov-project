@@ -2,7 +2,7 @@
 .tn-weeks {
   --weeks-won: var(--hub-accent);
   --weeks-lost: color-mix(in srgb, var(--hub-accent) 54%, var(--hub-bg));
-  --weeks-banned: color-mix(in srgb, var(--hub-muted) 78%, var(--hub-bg));
+  --weeks-banned: var(--draft-ban);
   display: grid;
   min-width: 0;
   gap: 12px;
@@ -63,7 +63,7 @@
   background: var(--weeks-lost);
 }
 .tn-weeks-stack > [data-part="banned"] {
-  border: 1.5px solid var(--weeks-banned);
+  background: var(--weeks-banned);
 }
 .tn-weeks-stack > [data-part="unknown"] {
   border: 1.5px dotted var(--hub-border-strong);
@@ -129,8 +129,7 @@
   background: var(--weeks-lost);
 }
 .tn-weeks-reading li[data-part="banned"]::before {
-  border: 1.5px solid var(--weeks-banned);
-  background: none;
+  background: var(--weeks-banned);
 }
 .tn-weeks-reading li[data-part="unknown"]::before {
   border: 1.5px dotted var(--hub-border-strong);

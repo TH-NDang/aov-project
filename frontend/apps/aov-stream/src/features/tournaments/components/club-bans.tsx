@@ -47,6 +47,7 @@ function Ban({
   return (
     <Link
       className="tn-club-ban"
+      data-whose={whose}
       data-counts={!shares || undefined}
       to={statsHref(data.view.id, {
         question: { team: record.teamId, [whose === "own" ? "banA" : "banB"]: [hero] },

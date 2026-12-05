@@ -18,8 +18,9 @@
   border-bottom: 1px solid var(--hub-border);
 }
 /*
- * The share of the team's games as a hollow bar, as a ban is drawn everywhere; the upright line is the others' share. The
- * figures take the same room in every line of both lists, so that all bars have one scale.
+ * The share of the team's games as a bronze bar, as a ban is drawn everywhere, softer for the bans others make against
+ * the team; the upright line is the others' share. The figures take the same room in every line of both lists, so
+ * that all bars have one scale.
  */
 .tn-club-ban {
   --portrait: 40px;
@@ -61,8 +62,11 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(var(--share) * 100%);
-  border: 1.5px solid color-mix(in srgb, var(--hub-muted) 78%, var(--hub-bg));
   border-radius: 2px;
+  background: var(--draft-ban);
+}
+.tn-club-ban[data-whose="against"] > i::before {
+  background: var(--draft-ban-soft);
 }
 .tn-club-ban > i::after {
   content: "";

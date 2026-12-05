@@ -100,7 +100,7 @@ function StaffTable({ staff, hero }: { staff: StaffTurn[]; hero: FeedHero }) {
 
 /**
  * When in a draft a hero is taken, as a staff of its turns: those of the blue side stand above the line, those of the
- * red side below it, bans hollow. Every bar opens the games it counts.
+ * red side below it, bans in bronze. Every bar opens the games it counts.
  */
 export function HeroTurns({
   data,

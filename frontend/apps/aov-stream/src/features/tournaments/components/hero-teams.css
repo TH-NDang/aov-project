@@ -82,7 +82,7 @@
   line-height: 22px;
   text-align: right;
 }
-/* The heads stand in the air over the first line, so the lines of the two lists stay level. */
+/* The heads stand in the air over the first line, so the lines of the two lists stay level; each wears its bronze. */
 .tn-hh-ban-heads {
   display: flex;
   justify-content: space-between;
@@ -90,6 +90,22 @@
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;
+}
+.tn-hh-ban-heads > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tn-hh-ban-heads > span::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--draft-ban);
+}
+.tn-hh-ban-heads > span + span::before {
+  background: var(--draft-ban-soft);
 }
 .tn-hh-ban {
   display: grid;
@@ -122,13 +138,13 @@
   height: 10px;
   border-radius: 3px;
 }
-/* A ban is hollow, as in the bar of the head; what others ban against the team is their doing, not the team's. */
+/* A ban is bronze, as in the bar of the head; what others ban against the team is their doing, so a softer bronze. */
 .tn-hh-ban > [data-half="own"] > i {
-  border: 1.5px solid color-mix(in srgb, var(--hub-muted) 78%, var(--hub-bg));
+  background: var(--draft-ban);
   justify-self: end;
 }
 .tn-hh-ban > [data-half="against"] > i {
-  background: color-mix(in srgb, var(--hub-muted) 78%, var(--hub-bg));
+  background: var(--draft-ban-soft);
   grid-column: 1;
   grid-row: 1;
 }
