@@ -4,14 +4,14 @@ import type { CompetitionView } from "@aov/community-contracts"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { dayKeyInZone, formatCalendarDate, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { Abbr, BestOf } from "../../../components/abbr"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { matchUnderway, matchWinner } from "../../../lib/competition-model"
 import { competitionMatchHref, planZone, type CompetitionMatch } from "../../../lib/match-model"
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
-import { dayRuns, matchClock } from "../../../lib/match-time"
+import { dayMonth, matchClock } from "../../../lib/match-time"
 import type { SwissExit, SwissGroup, SwissMap as Map } from "../../../lib/swiss-map"
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
@@ -101,9 +101,9 @@ function Row({ entry, now, onPeek }: { entry: CompetitionMatch; now: number; onP
 }
 
 /**
- * A group of a round in a frame of its own: a tag for each day it plays, the first naming the group by its record, each
- * with its best-of and its day, and under it a line for every match, drawn or not; the teams that wait to be drawn close
- * it. The lines of the sheet meet the frame at its middle.
+ * A group of a round in a frame of its own. The group's tag heads it once, with its record and best-of; under it every day
+ * it plays has a quieter line of its own, the weekday and date, before a line for each of that day's matches, drawn or
+ * not. The teams that wait to be drawn close it. The lines of the sheet meet the frame at its middle.
  */
 function Group({
   view,
@@ -122,32 +122,45 @@ function Group({
   const lean = group.won > group.lost ? "up" : group.won < group.lost ? "down" : "even"
   const teams = view.content.teams
   const sittings = group.sittings.length ? group.sittings : [{ day: null, bestOf: group.bestOf, matches: [] }]
+  const mixed = group.bestOf.length > 1
   return (
     <div className="tn-swiss-record" data-lean={lean} data-record={record(group.won, group.lost)}>
+      <header className="tn-swiss-tag">
+        <strong>
+          <small>{text("Nhóm", "Group")}</small>
+          <Abbr
+            short={`${group.won}–${group.lost}`}
+            long={text(`Nhóm ${group.won} thắng, ${group.lost} thua`, `Group of ${group.won} won, ${group.lost} lost`)}
+          />
+        </strong>
+        {!mixed && group.bestOf[0] != null && (
+          <span>
+            <BestOf games={group.bestOf[0]} />
+          </span>
+        )}
+      </header>
       {sittings.map((sitting, index) => (
         <section key={sitting.day ?? "open"} className="tn-swiss-sitting" data-sitting="">
-          <header className="tn-swiss-tag">
-            {index === 0 && (
-              <strong>
-                <small>{text("Nhóm", "Group")}</small>
-                <Abbr
-                  short={`${group.won}–${group.lost}`}
-                  long={text(
-                    `Nhóm ${group.won} thắng, ${group.lost} thua`,
-                    `Group of ${group.won} won, ${group.lost} lost`,
-                  )}
-                />
-              </strong>
-            )}
-            <span>
-              {sitting.bestOf.map((games) => (
-                <BestOf key={games} games={games} />
-              ))}
+          {(sitting.day || mixed) && (
+            <h4 className="tn-swiss-day" data-today={sitting.day === today || undefined}>
               {sitting.day && (
-                <small data-today={sitting.day === today || undefined}>{dayRuns([sitting.day], languageTag)}</small>
+                <time dateTime={sitting.day}>
+                  <span>
+                    {sitting.day === today
+                      ? text("Hôm nay", "Today")
+                      : formatCalendarDate(sitting.day, { weekday: "long" }, languageTag)}
+                  </span>
+                  {dayMonth(sitting.day, languageTag)}
+                </time>
               )}
-            </span>
-          </header>
+              {mixed &&
+                sitting.bestOf.map((games) => (
+                  <small key={games}>
+                    <BestOf games={games} />
+                  </small>
+                ))}
+            </h4>
+          )}
           {sitting.matches.length > 0 && (
             <ul>
               {sitting.matches.map((entry) => (

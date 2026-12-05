@@ -54,7 +54,7 @@
 .tn-swiss-record {
   --tn-lean: var(--hub-border-strong);
   display: grid;
-  gap: 10px;
+  gap: 6px;
   padding: 5px;
   border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius-sm);
@@ -70,10 +70,12 @@
   display: grid;
   gap: 4px;
 }
-/* The tag a group's day stands under, as the sheet's "GROUP 1-0 / BO3 · 05/12": the record leans green or red. */
+/* The group's tag heads its frame once, as the sheet's "GROUP 1-0": the record leans green or red, the best-of at its end. */
 .tn-swiss-tag {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 6px 10px;
   border-left: 3px solid var(--tn-lean);
   border-radius: 4px var(--hub-radius-sm) var(--hub-radius-sm) 4px;
@@ -101,23 +103,53 @@
   text-transform: uppercase;
 }
 .tn-swiss-tag > span {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 700;
+  padding: 1px 7px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: 999px;
+  color: var(--hub-text-soft);
+  font-size: 11px;
+  font-weight: 800;
   line-height: 16px;
 }
-.tn-swiss-tag small {
+/* Each day a group plays is a quiet line of its own under the tag, so the day never reads as part of the group. */
+.tn-swiss-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 2px 0;
   color: var(--hub-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+  text-transform: uppercase;
 }
-.tn-swiss-tag small[data-today] {
+.tn-swiss-day::after {
+  flex: 1;
+  height: 1px;
+  background: var(--hub-border);
+  content: "";
+}
+.tn-swiss-day > time {
+  display: inline-flex;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tn-swiss-day > time > span {
+  color: var(--hub-text-soft);
+}
+.tn-swiss-day > small {
+  order: 1;
+  font-size: 11px;
+}
+.tn-swiss-day[data-today],
+.tn-swiss-day[data-today] > time > span {
   color: var(--hub-red);
   font-weight: 800;
+}
+.tn-swiss-day[data-today]::after {
+  background: color-mix(in srgb, var(--hub-red) 45%, var(--hub-border));
 }
 .tn-swiss-sitting > ul,
 .tn-swiss-exit > ul {
