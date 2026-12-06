@@ -95,10 +95,29 @@
 .tn-cal-day[data-tone] {
   background: color-mix(in srgb, var(--tn-tone) 18%, transparent);
   color: var(--hub-text);
-  font-weight: 800;
+  font-weight: 700;
 }
 .tn-cal-day[data-today] {
   box-shadow: inset 0 0 0 2px var(--hub-text);
+}
+/* A day with matches is a button that shows them in place; it keeps the look of the other days, its ring and its tint. */
+button.tn-cal-day {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+button.tn-cal-day:is(:hover, [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--tn-tone) 34%, transparent);
+}
+/* The days stand close together, so the ring keeps near its own. */
+button.tn-cal-day:focus-visible {
+  outline-offset: 1px;
 }
 .tn-cal-band,
 .tn-cal-key > li {
@@ -133,7 +152,7 @@
   box-shadow: inset 0 0 0 1px var(--tn-tone);
   color: var(--hub-text);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 .tn-cal-band > span {
@@ -149,6 +168,11 @@
   padding: 10px 0 0;
   border-top: 1px solid var(--hub-border);
   list-style: none;
+}
+/* The same key in one line of its own, without the calendar over it. */
+.tn-cal-key[data-brief] {
+  padding: 0;
+  border-top: 0;
 }
 .tn-cal-key > li {
   display: inline-flex;

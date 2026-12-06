@@ -220,7 +220,7 @@ test("a recorded turn pressed on the board of full line-ups opens the picker to 
   assert.equal(search(), null)
 })
 
-test("the board mirrors the team on the right and gives a ban the shared look", async () => {
+test("the board mirrors the team on the right and gives a ban the shared look behind one sign", async () => {
   await tool({ content: started(turns("Aoi")) })
   const lines = [...document.querySelectorAll(".esp-draft-line")]
   assert.deepEqual(
@@ -233,7 +233,12 @@ test("the board mirrors the team on the right and gives a ban the shared look", 
     ],
   )
   assert.ok(lines.every((line) => line.classList.contains("aov-draft-row")))
-  assert.ok(slot(1).querySelector(".esp-draft-face.aov-ban"), "a recorded ban is grey under the sign")
+  assert.deepEqual(
+    lines.map((line) => line.querySelectorAll(".aov-ban-sign").length),
+    [1, 0, 1, 0],
+    "each row of bans carries the sign once, and no face wears one",
+  )
+  assert.ok(slot(1).querySelector(".esp-draft-face.aov-ban"), "a recorded ban is grey")
   assert.equal(slot(2).querySelector(".aov-ban"), null, "a ban still to come is an empty place")
 })
 

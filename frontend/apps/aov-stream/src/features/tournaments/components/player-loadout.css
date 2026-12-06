@@ -1,22 +1,23 @@
 /*
- * What a player brought and built, at a glance. The seat it stands in places the three parts and says how large their
- * tiles are (--seat-kit, --seat-item), how many of them make a row (--seat-row) and which end they keep to.
+ * What a player brought and built, at a glance. The seat it stands in places the parts and says how large their tiles
+ * are (--seat-kit for the spell, --emblem-mini for the small emblems, the main one twice as tall; --seat-item and
+ * --seat-gone for the items), how many items make a row (--seat-row) and which end they keep to.
  */
 .tn-loadout-kit {
-  --reference-size: var(--seat-kit);
-  --reference-radius: 50%;
   display: flex;
   min-width: 0;
-  flex-direction: var(--kit-flow);
-  align-self: var(--kit-align, center);
-  justify-content: var(--kit-pack, normal);
-  gap: 4px;
+  flex-flow: var(--kit-flow, row) wrap;
+  align-items: center;
+  align-self: var(--kit-align, start);
+  justify-content: var(--kit-pack, flex-start);
+  gap: 4px 8px;
   grid-area: kit;
   margin: var(--kit-apart, 0);
 }
-/* An enchantment is a figure cut out of its picture, so it stands on a plate of the spell's shape. */
-.tn-loadout-emblem {
-  background: color-mix(in srgb, var(--hub-text) 8%, transparent);
+.tn-loadout-spell {
+  --reference-size: var(--seat-kit);
+  --reference-radius: 50%;
+  flex: none;
 }
 .tn-loadout-none,
 .tn-build-place {
@@ -31,19 +32,33 @@
   aspect-ratio: 1;
 }
 .tn-build {
-  display: grid;
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  align-items: var(--build-pack);
+  align-self: var(--build-align, center);
+  gap: 6px;
   grid-area: items;
+  margin: var(--build-apart, 0);
+}
+.tn-build-end {
+  display: grid;
+  max-width: 100%;
   grid-template-columns: repeat(var(--seat-row), var(--seat-item));
-  align-content: start;
-  align-items: start;
   justify-content: var(--build-pack);
   gap: var(--seat-gap);
-  margin: var(--build-apart, 0);
+}
+/* What was built and given up on the way: smaller, faded, in the order it was bought. */
+.tn-build-gone {
+  --build-item: var(--seat-gone);
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: var(--build-pack);
+  gap: 3px;
 }
 .tn-build[data-blank] {
   align-self: center;
-  grid-template-columns: minmax(0, 1fr);
   color: var(--hub-muted);
   font-size: 13px;
   line-height: 18px;

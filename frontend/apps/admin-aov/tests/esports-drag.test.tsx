@@ -111,14 +111,7 @@ const drafted: GameChapter = {
   synced: true,
   live: true,
   ended: true,
-  draft: {
-    start: 1000,
-    locked: 1250,
-    turns: [
-      { order: 1, kind: "BAN", side: "BLUE", hero: { name: "A" }, atSecond: 1050 },
-      { order: 2, kind: "BAN", side: "RED", hero: { name: "B" }, atSecond: 1200 },
-    ],
-  },
+  draft: { start: 1000, locked: 1250 },
   sync: { url: "", startSecond: 1300, pauses: [] },
   winner: null,
   events: [],
@@ -130,7 +123,7 @@ test("the edges of a game and the loadout marks move only where the service acce
   assert.deepEqual(
     retimeRange(drafted, edge("draftStart"), 5000, { previousEnd: 900 }),
     { min: 901, max: 1250 },
-    "the phase starts after the previous game and before the lock, whatever seconds older turns hold",
+    "the phase starts after the previous game and before the lock",
   )
   assert.deepEqual(retimeRange(drafted, edge("draftStart"), 5000), { min: 0, max: 1250 })
   assert.deepEqual(retimeRange(drafted, edge("draftLock"), 5000), { min: 1000, max: 1300 }, "draft start to game start")
@@ -272,7 +265,7 @@ test("dragging an edge or a mark makes the video follow, and a cancelled drag pu
       synced: true,
       live: true,
       ended: true,
-      draft: { start: 100, locked: 250, turns: [] },
+      draft: { start: 100, locked: 250 },
       sync: { url: "", startSecond: 300, pauses: [] },
       winner: null,
       events: [],
@@ -425,7 +418,7 @@ test("the edges of a pause are dragged on the track, and its shade goes with the
       synced: true,
       live: true,
       ended: true,
-      draft: { start: 100, locked: 250, turns: [] },
+      draft: { start: 100, locked: 250 },
       sync: { url: "", startSecond: 300, pauses: [{ atSeconds: 60, durationSeconds: 40 }] },
       winner: null,
       events: [],
@@ -497,7 +490,7 @@ test("the track opens on a span that holds the phase on screen, whatever the len
     start,
     end: start + 697,
     duration: 697,
-    draft: { start: 27154, locked: 27500, turns: [] },
+    draft: { start: 27154, locked: 27500 },
     sync: { url: "", startSecond: start, pauses: [] },
   }
   const spanAt = (second: number, chapter = game) =>

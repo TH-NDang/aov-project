@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   countsAt,
-  draftAt,
+  picksAgain,
   placeAt,
   scoreAfter,
   scoreAt,
@@ -10,9 +10,10 @@ import {
   toStory,
   toVideo,
   usedBefore,
+  type UsedGame,
 } from "../src/lib/watch-place.ts"
 import { storyOf } from "../src/lib/watch-story.ts"
-import type { Story } from "../src/lib/watch-types.ts"
+import type { Story, WatchTeam } from "../src/lib/watch-types.ts"
 import { BRU_EA, FPL_1S, HKA_LIT, matchOf, SGP_BME, UNTIMED, watchGames, type TestGame } from "./fixtures/watch.ts"
 
 const of = (games: TestGame[], bestOf = 7, series: object = {}) => storyOf(watchGames(games, bestOf, series))
@@ -232,43 +233,6 @@ test("the story goes on from one video to the next", () => {
   assert.equal(toVideo(story, 1231)!.video, "IHQBJayxnLM")
 })
 
-test("a draft shows what has been made", () => {
-  const made = (second: number, index: number) =>
-    draftAt(sgp.chapters[index]!, second).filter((turn) => turn.made).length
-  assert.equal(made(660, 0), 0)
-  assert.equal(made(685, 0), 1)
-  assert.equal(made(3290, 1), 7)
-  assert.equal(made(5600, 2), 12)
-  assert.equal(made(975, 0), 18)
-})
-
-test("two turns of one team are open together", () => {
-  const open = (second: number, index: number) =>
-    draftAt(sgp.chapters[index]!, second)
-      .filter((turn) => turn.open)
-      .map(({ order, kind, team }) => `${order} ${kind} ${team}`)
-  assert.deepEqual(open(3290, 1), ["8 PICK A", "9 PICK A"])
-  assert.deepEqual(open(5600, 2), ["13 BAN A"])
-  assert.deepEqual(open(975, 0), [])
-})
-
-test("a ban and a pick of one team are not open together", () => {
-  const [chapter] = of([{ ...SGP_BME[0]!, turns: "BB685 BR700 PR720 PR720" }]).chapters
-  const open = draftAt(chapter!, 690).filter((turn) => turn.open)
-  assert.deepEqual(
-    open.map(({ order, kind }) => `${order} ${kind}`),
-    ["2 BAN"],
-  )
-})
-
-test("a turn without a second comes with the next", () => {
-  const turns = SGP_BME[1]!.turns!.replace("PB3309 PB3309", "PB PB")
-  const [chapter] = of([{ ...SGP_BME[1]!, turns }]).chapters
-  const made = (second: number) => draftAt(chapter!, second).filter((turn) => turn.made).length
-  assert.equal(made(3322), 7)
-  assert.equal(made(3323), 10)
-})
-
 test("counts hold what each team has taken up to a second", () => {
   const counts = (game: number, clock: number) => {
     const { A, B } = countsAt(sgp.chapters[game - 1]!, clock)
@@ -298,49 +262,76 @@ test("a game without moments has nothing to count", () => {
   assert.deepEqual(countsAt(chapter!, 500), { kinds: [], A: {}, B: {}, upTo: null })
 })
 
-test("used heroes are those of the earlier games, a team each", () => {
-  assert.equal(usedBefore(sgp, sgp.chapters[0]!).A.length, 0)
-  assert.equal(usedBefore(sgp, sgp.chapters[2]!).A.length, 10)
-  assert.equal(usedBefore(sgp, sgp.chapters[5]!).B.length, 25)
+const heroes = (games: UsedGame[], team: WatchTeam) => games.flatMap((game) => game[team]).filter((hero) => !!hero)
+
+test("used heroes are those of the earlier games, a row for each, a team each", () => {
+  assert.deepEqual(usedBefore(sgp, sgp.chapters[0]!), [])
+  assert.equal(heroes(usedBefore(sgp, sgp.chapters[2]!), "A").length, 10)
+  assert.equal(heroes(usedBefore(sgp, sgp.chapters[5]!), "B").length, 25)
+  assert.deepEqual(
+    usedBefore(sgp, sgp.chapters[3]!).map(({ game }) => game.content.number),
+    [1, 2, 3],
+  )
   // Team A played red in game 1.
-  const [first] = usedBefore(sgp, sgp.chapters[1]!).A
-  assert.equal(first!.hero.id, "g1t6")
+  const [first] = usedBefore(sgp, sgp.chapters[1]!)
   assert.equal(first!.game.content.number, 1)
+  assert.equal(first!.A[0]!.id, "g1t6")
+  assert.equal(first!.A.length, 5)
 })
 
-const NOBODY = { A: [], B: [] }
+test("the heroes a team played stand in lane order, with an empty place where nobody recorded one", () => {
+  const games = watchGames(SGP_BME, 7)
+  const side = games[0]!.content.sides[0]!
+  const ids = side.participants.map(({ hero }) => hero.id)
+  side.participants.reverse()
+  side.participants[0]!.hero = { id: null }
+  const story = storyOf(games)
+  const team = side.teamId === story.teams?.[0] ? "A" : "B"
+  const [first] = usedBefore(story, story.chapters[1]!)
+  assert.deepEqual(
+    first![team].map((hero) => hero?.id ?? null),
+    [...ids.slice(0, 4), null],
+  )
+})
 
-test("used heroes stop at the last possible game", () => {
+test("used heroes stop at the last possible game, which says so", () => {
   const seven = of([...SGP_BME, { ...SGP_BME[5]!, number: 7, zero: 14000, draft: [13500, 13900] }])
-  assert.deepEqual(usedBefore(seven, seven.chapters[6]!), NOBODY)
+  assert.deepEqual(usedBefore(seven, seven.chapters[6]!), [])
+  assert.equal(picksAgain(seven, seven.chapters[6]!), true)
+  assert.equal(picksAgain(seven, seven.chapters[5]!), false)
 })
 
 test("used heroes are told where nobody knows which game would be the last", () => {
   const open = of(SGP_BME, 0)
-  assert.equal(usedBefore(open, open.chapters[2]!).A.length, 10)
+  assert.equal(heroes(usedBefore(open, open.chapters[2]!), "A").length, 10)
+  assert.equal(picksAgain(open, open.chapters[5]!), false)
 })
 
-test("no hero is used where repeats are allowed", () => {
+test("no hero is used where repeats are allowed, not even in the last game", () => {
   const free = of(SGP_BME, 7, { repeatPicksAllowed: true })
-  assert.deepEqual(usedBefore(free, free.chapters[3]!), NOBODY)
+  assert.deepEqual(usedBefore(free, free.chapters[3]!), [])
+  const seven = of([...SGP_BME, { ...SGP_BME[5]!, number: 7, zero: 14000, draft: [13500, 13900] }], 7, {
+    repeatPicksAllowed: true,
+  })
+  assert.equal(picksAgain(seven, seven.chapters[6]!), false)
 })
 
 test("a seat whose hero nobody recorded is no used hero", () => {
   const games = watchGames(SGP_BME, 7)
   games[0]!.content.sides[0]!.participants[0]!.hero = { id: null }
   const story = storyOf(games)
-  assert.equal(usedBefore(story, story.chapters[1]!).B.length, 4)
+  assert.equal(heroes(usedBefore(story, story.chapters[1]!), "B").length, 4)
 })
 
 test("after a game that is not published no used heroes are told", () => {
   const late = of(SGP_BME.slice(1))
-  assert.deepEqual(usedBefore(late, late.chapters[2]!), NOBODY)
+  assert.deepEqual(usedBefore(late, late.chapters[2]!), [])
 })
 
 test("the used heroes of the games before one that is not published are still told", () => {
   const hole = of([SGP_BME[0]!, SGP_BME[1]!, SGP_BME[3]!])
-  assert.equal(usedBefore(hole, hole.chapters[1]!).A.length, 5)
-  assert.deepEqual(usedBefore(hole, hole.chapters[2]!), NOBODY)
+  assert.equal(heroes(usedBefore(hole, hole.chapters[1]!), "A").length, 5)
+  assert.deepEqual(usedBefore(hole, hole.chapters[2]!), [])
 })
 
 test("a result is told only when its end was reached", () => {

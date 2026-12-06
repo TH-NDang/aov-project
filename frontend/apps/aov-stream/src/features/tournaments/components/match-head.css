@@ -164,6 +164,21 @@
   align-items: center;
   gap: 7px;
 }
+/*
+ * On a game's page, who won it: its logo, its name and VICTORY, quieter than the score of the match above. The head
+ * stands on its dark picture in both themes, so the word keeps the bright gold of the dark page.
+ */
+.tn-duel-won {
+  --stream-image-size: 20px;
+  --stream-image-radius: 5px;
+  --result-victory-top: var(--aov-victory-shine);
+  --result-victory: var(--aov-medal-gold);
+  --victory-size: 13px;
+  color: #fff;
+}
+.tn-duel-won > b {
+  font-weight: 700;
+}
 .tn-duel-facts > a {
   min-height: 36px;
   color: #fff;

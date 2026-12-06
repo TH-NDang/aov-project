@@ -1,5 +1,5 @@
 import { toStory } from "./watch-place.ts"
-import { LEADS, rowsOf, turnStart } from "./watch-rows.ts"
+import { LEADS, rowsOf } from "./watch-rows.ts"
 import { lastOf, leadIn } from "./watch-story.ts"
 import {
   timed,
@@ -70,14 +70,9 @@ export type Stop = WatchTarget & { chapter: number }
 const APART = 3
 
 function clockStops(chapter: TimedChapter, length: WatchLength) {
-  const { draftStart, zero, end, turns } = chapter
+  const { draftStart, zero, end } = chapter
   const seconds: number[] = []
-  if (draftStart != null && length !== "games") {
-    seconds.push(leadIn(draftStart))
-    turns.forEach((turn, index) => {
-      if (turn.second != null && turn.second !== turns[index - 1]?.second) seconds.push(turnStart(chapter, turn)!)
-    })
-  }
+  if (draftStart != null && length !== "games") seconds.push(leadIn(draftStart))
   seconds.push(leadIn(zero))
   for (const { second } of rowsOf(chapter)) if (second != null) seconds.push(second)
   seconds.push(Math.max(zero, end - LEADS.END))

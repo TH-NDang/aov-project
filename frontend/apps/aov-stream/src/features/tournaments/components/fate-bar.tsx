@@ -19,7 +19,7 @@ export type FateLink = { to: string; label: string }
 
 /**
  * What became of a hero as one bar as long as all games counted, so the bars of a list compare: solid where it won,
- * paler where it lost, palest where nobody wrote down who won, hollow where it was banned, a thin line where nobody took
+ * paler where it lost, palest where nobody wrote down who won, bronze where it was banned, a thin line where nobody took
  * it, and a dotted one where nobody wrote down who was banned. `numbers` writes the counts into the parts that have
  * room, and `links` make parts of it lead to their games.
  */

@@ -37,7 +37,6 @@ export const StoryMarks = memo(function StoryMarks({
             height={height}
             rx={1}
             data-ahead={ahead || undefined}
-            data-ban={kind === "BAN" || undefined}
           />
         )
       })}

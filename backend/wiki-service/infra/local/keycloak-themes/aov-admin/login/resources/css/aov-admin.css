@@ -149,6 +149,10 @@
   --aov-medal-silver: #c2cad8;
   --aov-medal-bronze: #cf8f5f;
   --aov-on-medal: #241a06;
+  /* The word VICTORY of a game won, in the metal of the game's own banner: its shine, and two deep ambers for light pages. */
+  --aov-victory-shine: #f7dd94;
+  --aov-victory-deep: #8a5d06;
+  --aov-victory-deeper: #6e4903;
   /* Tournament tiers, the highest first; the letter on them takes the medals' ink. */
   --aov-tier-s: #f2b93b;
   --aov-tier-a: #c79bff;

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
+import { Glanced } from "../../../components/match-glance"
 import { LocalTime } from "@aov/ui/components/local-time"
+import { formatInZone } from "@aov/ui/lib/time-zone"
 import { StreamImage } from "../../../components/stream-image"
 import { RoundLabel } from "../../../components/round-label"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -8,12 +10,19 @@ import { CompetitionArt } from "../../../components/competition-art"
 import { matchUnderway } from "../../../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
+import { dayMonthInZone } from "../../../lib/match-time"
 import { unbroken } from "../../../lib/tournament-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import "./match-row.css"
 import { BestOf } from "../../../components/abbr"
 
 const clockTime: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" }
+
+/** A moment's weekday and date in a zone, short: "T6 04/12", "Fri 12/04". Intl writes T2…CN as narrow weekdays. */
+function shortDay(at: string, timeZone: string, locale: string) {
+  const weekday = formatInZone(at, timeZone, { weekday: locale.startsWith("vi") ? "narrow" : "short" }, locale)
+  return `${weekday} ${dayMonthInZone(Date.parse(at), timeZone, locale)}`
+}
 
 /** Full names up to this length fit a row on a wide screen; longer ones keep the short name everywhere. */
 const ROW_NAME = 24
@@ -93,11 +102,20 @@ export function MatchRow({
   competition = false,
   round: said,
   bare = false,
+  glance = false,
+  dated = false,
+  longRound = false,
 }: {
   entry: CompetitionMatch
   competition?: boolean
   round?: string | null
   bare?: boolean
+  /** Shows the match at a glance before its page, where the page offers that; a search's answers go straight. */
+  glance?: boolean
+  /** Adds the reader's day to the hour, under a day of another zone that the hour does not fall on for the reader. */
+  dated?: boolean
+  /** Lets a long round, such as a lower bracket final, take a second line rather than be cut, where rows have room. */
+  longRound?: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
   const { match, competition: view } = entry
@@ -105,6 +123,7 @@ export function MatchRow({
   const [a, b] = matchSides(entry, languageTag)
   const status = matchStatus(entry)
   const round = said === undefined ? matchRound(entry, languageTag) : said
+  const datedAt = dated ? match.scheduledAt : null
   const meta: ReactNode[] = [
     status === "PENDING" && <em key="state">{text(...matchStateLabels.PENDING)}</em>,
     round && <RoundLabel key="round" entry={entry} label={round} />,
@@ -115,12 +134,14 @@ export function MatchRow({
       </span>
     ),
   ]
-  return (
+  const line = (
     <Link
       className="tn-fixture"
       to={competitionMatchHref(view.id, match.key)}
       data-live={status === "LIVE" || undefined}
       data-bare={bare || undefined}
+      data-dated={dated || undefined}
+      data-long-round={longRound || undefined}
     >
       <span className="tn-fixture-time">
         <LocalTime
@@ -129,6 +150,16 @@ export function MatchRow({
           format={clockTime}
           locale={languageTag}
           fallback="–"
+          label={
+            datedAt
+              ? (timeZone) => (
+                  <>
+                    {formatInZone(datedAt, timeZone, clockTime, languageTag)}
+                    <small className="tn-fixture-date">{shortDay(datedAt, timeZone, languageTag)}</small>
+                  </>
+                )
+              : undefined
+          }
         />
       </span>
       <RowTeam team={a} />
@@ -139,5 +170,12 @@ export function MatchRow({
         <BestOf games={match.bestOf} inside />
       </span>
     </Link>
+  )
+  return glance ? (
+    <Glanced entry={entry} place="below">
+      {line}
+    </Glanced>
+  ) : (
+    line
   )
 }

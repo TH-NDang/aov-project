@@ -23,6 +23,15 @@
   color: var(--hub-muted);
   font-weight: 500;
 }
+/* A narrow side keeps the name of the team whole: the counts close up. */
+@container tn-room-side (max-width: 320px) {
+  .tn-room-counts {
+    gap: 9px;
+  }
+  .tn-room-counts > span {
+    gap: 3px;
+  }
+}
 /* The record stops before the video does, so there may be more. */
 .tn-room-counts[data-behind] > span {
   color: var(--hub-muted);

@@ -1,4 +1,5 @@
-import { DRAW_ORDER, FIGHT_PLACES, fightPlace } from "../../model/fight-places"
+import { FIGHT_PLACES, fightPlace } from "@aov/ui/lib/fight-places"
+import { DRAW_ORDER } from "../../model/fight-places"
 
 const RIVER = FIGHT_PLACES.find((place) => place.code === "song")!.shape
 const LANES = FIGHT_PLACES.filter((place) => place.kind === "lane")

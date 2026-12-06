@@ -1,9 +1,7 @@
+/* The heroes each team played in the games before: a row for each game, a column for each team. */
 .tn-room-used {
-  display: grid;
   flex: none;
-  grid-template-columns: fit-content(72px) minmax(0, 1fr);
-  gap: 6px 12px;
-  margin-top: 10px;
+  margin: 10px 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--room-line);
   color: var(--hub-muted);
@@ -11,33 +9,56 @@
   line-height: 18px;
 }
 .tn-room-used > h3 {
-  grid-column: 1 / -1;
-  margin: 0;
+  margin: 0 0 6px;
+  color: var(--hub-text);
   font-size: inherit;
+  font-weight: 600;
+}
+.tn-room-used > h3 > span {
+  color: var(--hub-muted);
   font-weight: 400;
 }
-/* Both teams share the column of their names. */
-.tn-room-used > p {
-  display: contents;
+.tn-room-used table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
-.tn-room-used b {
+/* The column of the games is as wide as its words; the teams share the rest. */
+.tn-room-used thead td {
+  width: 48px;
+  padding: 0;
+}
+.tn-room-used th {
   overflow: hidden;
+  padding: 2px 0;
   font-weight: 400;
-  line-height: 24px;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Two games stand in a row. */
-.tn-room-used > p > span {
+.tn-room-used thead th {
+  padding: 0 0 4px 8px;
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-room-used td {
+  padding: 2px 0 2px 8px;
+  vertical-align: middle;
+}
+/* The five heroes of a team in lane order, as small as the column needs. */
+.tn-room-used td > span {
   --reference-size: 100%;
   --reference-radius: 4px;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 24px));
-  align-content: start;
-  align-items: start;
-  gap: 3px;
+  grid-template-columns: repeat(5, minmax(0, 28px));
+  gap: 2px;
 }
-/* A low companion has no room for a row of each team. */
+.tn-room-used td > span > i {
+  aspect-ratio: 1;
+  border: 1px dashed var(--room-line);
+  border-radius: 4px;
+}
+/* A low companion has no room for a row of each game. */
 @container tn-room-side (max-height: 454.98px) {
   .tn-room:not([data-shape="stack"]) .tn-room-used {
     display: none;

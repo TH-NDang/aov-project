@@ -203,7 +203,6 @@ test("a game out of order loses its times", () => {
   assert.equal(lost.timing, "NONE")
   assert.deepEqual(lost.span, { from: 2444, to: null })
   assert.ok(lost.moments.every(({ second }) => second === null))
-  assert.ok(lost.turns.every(({ second, own }) => second === null && !own))
   assert.equal(timings(of([SGP_BME[0]!, { ...SGP_BME[1]!, zero: 1400, draft: [1300, 1350] }])), "CLOCK NONE")
 })
 
@@ -305,23 +304,14 @@ test("moments stand in the video behind the pauses before them", () => {
   )
 })
 
-test("a turn without a second comes with the next one, and the last with the lock", () => {
-  const blank = (places: number[]) =>
-    SGP_BME[1]!
-      .turns!.split(" ")
-      .map((turn, index) => (places.includes(index + 1) ? turn.slice(0, 2) : turn))
-      .join(" ")
-  const { turns } = of([{ ...SGP_BME[1]!, turns: blank([8, 9, 18]) }]).chapters[0]!
+test("the turns of a draft keep their order and team, and no second of the video an older game holds", () => {
+  const { turns } = of([SGP_BME[1]!]).chapters[0]!
+  assert.equal(turns.length, 18)
   assert.deepEqual(
-    [7, 8, 9, 10, 18].map((order) => [turns[order - 1]!.second, turns[order - 1]!.own]),
-    [
-      [3277, true],
-      [3323, false],
-      [3323, false],
-      [3323, true],
-      [3490, false],
-    ],
+    turns.slice(0, 5).map(({ order, kind, team }) => `${order} ${kind} ${team}`),
+    ["1 BAN A", "2 BAN B", "3 BAN A", "4 BAN B", "5 PICK A"],
   )
+  assert.ok(turns.every((turn) => !("second" in turn)))
 })
 
 const lead = (game: Partial<TestGame>, series: object = {}) =>

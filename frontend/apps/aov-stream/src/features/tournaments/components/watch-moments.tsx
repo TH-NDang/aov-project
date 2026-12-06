@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef } from "react"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
 import { clock } from "../../../lib/tournament-model"
-import { rowsOf } from "../../../lib/watch-rows"
+import { rowsOf, toldAt } from "../../../lib/watch-rows"
 import type { Chapter, MomentRow, WatchMatch } from "../../../lib/watch-types"
 import { rowWords, shortName } from "../../../lib/watch-words"
 import "./watch-moments.css"
@@ -40,7 +41,9 @@ function Row({ match, chapter, row, now }: { match: WatchMatch; chapter: Chapter
   const team = row.team ? shortName(match, row.team) : ""
   const own = !!team && words.startsWith(`${team} `)
   const at = clock(row.from)
-  const label = text(`Phát lại ${at}: ${words}`, `Replay ${at}: ${words}`)
+  const { fight } = row
+  const highlight = fight?.highlight ? text(", highlight", ", highlight") : ""
+  const label = text(`Phát lại ${at}: ${words}${highlight}`, `Replay ${at}: ${words}${highlight}`)
   const replay = () => {
     if (chapter.video && row.second != null) watch.go({ video: chapter.video, second: row.second })
   }
@@ -50,12 +53,15 @@ function Row({ match, chapter, row, now }: { match: WatchMatch; chapter: Chapter
         type="button"
         className="tn-room-moment"
         data-now={now || undefined}
+        data-fight={fight ? "" : undefined}
+        data-side={(fight?.team && chapter.sides[fight.team]) || undefined}
         title={label}
         aria-label={label}
         onClick={replay}
       >
         <time>{at}</time>
         <span>
+          {fight && <StreamIcon name="sword" size={14} />}
           {own ? (
             <>
               <b>{team}</b>
@@ -64,6 +70,7 @@ function Row({ match, chapter, row, now }: { match: WatchMatch; chapter: Chapter
           ) : (
             words
           )}
+          {fight?.highlight && <StreamIcon name="star" size={13} />}
         </span>
       </button>
     </li>
@@ -89,7 +96,7 @@ export function WatchMoments({
   const rows = useMemo(() => rowsOf(chapter), [chapter])
   const passed = useWatch((view) => {
     const at = view.place?.clock ?? 0
-    return again ? rows.length : rows.filter((row) => row.from <= at).length
+    return again ? rows.length : rows.filter((row) => toldAt(row) <= at).length
   })
   const list = useRef<HTMLOListElement | null>(null)
   const moved = useRef(-LEFT_ALONE)

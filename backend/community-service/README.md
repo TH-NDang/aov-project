@@ -82,7 +82,8 @@ GET công khai không cần đăng nhập. API quản trị chỉ chấp nhận 
   `sourceTimestampSeconds` (giây video lúc vào trận) và không được muộn hơn mốc vào trận khi đã biết.
 - `turns`: các lượt theo thứ tự `order` = 1, 2, 3…, tối đa 40. Mỗi lượt có `kind` (`BAN`/`PICK`), `side` và `hero`
   (bắt buộc với `PICK`, lượt cấm có thể bỏ trống khi đội bỏ lượt). Mỗi bên tối đa 4 lượt cấm và 5 lượt chọn; một
-  tướng chỉ xuất hiện một lần. `atSecond` tùy chọn, nằm trong giai đoạn cấm chọn và không giảm theo thứ tự lượt.
+  tướng chỉ xuất hiện một lần. `atSecond` tùy chọn, nằm trong giai đoạn cấm chọn và không giảm theo thứ tự lượt;
+  Admin không ghi và Stream, Admin không đọc trường này nữa (ván cũ có thể còn giữ, xem ADR-015).
 - Lượt chọn gắn với đội, không gắn với tuyển thủ. Khi đã có lượt, cấm cuối cùng trong `sides[].bans` phải nằm trong
   lượt cấm của đội đó và tướng của từng tuyển thủ phải nằm trong lượt chọn của đội (`notDrafted`). Khi xuất bản, tướng bị
   cấm ở một lượt cũng phải có trong `sides[].bans` của đội đó (`notBanned`). Đường và tuyển thủ được gán sau mốc chốt.

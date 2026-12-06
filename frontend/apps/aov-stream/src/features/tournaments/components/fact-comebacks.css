@@ -3,3 +3,11 @@
   margin: 0;
   padding: 0;
 }
+/* The result as everywhere: the side that lost steps back, the score of the side that won is green. */
+.tn-fact-comeback-loser {
+  color: var(--result-lost);
+}
+.tn-fact-comeback-score {
+  color: var(--result-won);
+  font-weight: 600;
+}

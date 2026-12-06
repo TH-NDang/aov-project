@@ -1,4 +1,5 @@
 import type {
+  ArcanaAllocation,
   BuildStep,
   Catalog,
   EnchantmentAllocation,
@@ -8,6 +9,7 @@ import type {
   PublishedGame,
   Selection,
 } from "@aov/community-contracts"
+import { ARCANA_WHEEL_COLORS, ARCANA_WHEEL_SLOTS, type ArcanaWheelColor } from "@aov/ui/lib/arcana-wheel"
 import { findReference, hasLoadout, present, snapshotAt } from "./tournament-model.ts"
 
 /** The slots of an inventory. */
@@ -178,9 +180,66 @@ export function enchantmentBranches(participant: Participant): EnchantmentBranch
   })
 }
 
-/** The enchantment a player's loadout is named by: the highest tier of the primary branch. */
-export const mainEnchantment = (participant: Participant): EnchantmentAllocation | null =>
-  enchantmentBranches(participant).find((branch) => branch.primary)?.entries[0] ?? null
+/**
+ * A player's emblems as the game lays them out: the main branch from its highest tier down, then the two secondary
+ * places in the order they open, from tier I up. `whole` where more than the main emblem is known; older games record
+ * only that one.
+ */
+export type EmblemSet = { main: EnchantmentAllocation[]; secondary: EnchantmentAllocation[]; whole: boolean }
+
+export function emblemSet(participant: Participant): EmblemSet | null {
+  const branches = enchantmentBranches(participant)
+  if (!branches.length) return null
+  const main = branches.find((branch) => branch.primary)?.entries ?? []
+  const secondary = [...(branches.find((branch) => !branch.primary)?.entries ?? [])].sort((a, b) => a.tier - b.tier)
+  return { main, secondary, whole: main.length > 1 || secondary.length > 0 }
+}
+
+/** The colour of a stone: as the record says, else as the catalogue knows the stone. */
+const stoneColor = (entry: ArcanaAllocation, catalog: Catalog): ArcanaWheelColor | undefined => {
+  const color = entry.color ?? findReference(catalog, "arcana", entry.selection)?.color
+  return ARCANA_WHEEL_COLORS.find((known) => known === color)
+}
+
+/**
+ * The stones of a player's arcana page, each once with how many of it the page holds: red, purple, then green, the most
+ * placed first within a colour, stones of no known colour last. None while nobody saw the page.
+ */
+export function arcanaStones(participant: Participant, catalog: Catalog): ArcanaAllocation[] {
+  if (!hasLoadout(participant, "arcana")) return []
+  const rank = (entry: ArcanaAllocation) => {
+    const color = stoneColor(entry, catalog)
+    return color ? ARCANA_WHEEL_COLORS.indexOf(color) : ARCANA_WHEEL_COLORS.length
+  }
+  return participant.arcana.entries
+    .filter((entry) => present(entry.selection) && entry.count > 0)
+    .map((entry) => ({ entry, rank: rank(entry) }))
+    .sort((a, b) => a.rank - b.rank || b.entry.count - a.entry.count)
+    .map(({ entry }) => entry)
+}
+
+/** One colour of an arcana page as its wheel holds it: the stone in each of its slots, none where nobody saw one. */
+export type WheelThird = { color: ArcanaWheelColor; slots: (Selection | null)[] }
+
+/**
+ * The stones of a page in the slots of the game's wheel, colour by colour: each stone in as many slots as the page
+ * holds of it, in the order of `stones`. A colour has its ten slots whatever was seen of it; a stone of no known colour
+ * has no slot.
+ */
+export function arcanaWheel(stones: ArcanaAllocation[], catalog: Catalog): WheelThird[] {
+  return ARCANA_WHEEL_COLORS.map((color) => {
+    const placed = stones
+      .filter((entry) => stoneColor(entry, catalog) === color)
+      .flatMap((entry) => Array.from({ length: entry.count }, () => entry.selection))
+    return {
+      color,
+      slots: Array.from({ length: ARCANA_WHEEL_SLOTS }, (_, index) => placed[index] ?? null),
+    }
+  })
+}
+
+/** The items of a path a player no longer held at the end: gone into a later item or sold, in the order bought. */
+export const goneSteps = (build: BuildView | null) => build?.path.filter((step) => step.fate !== "HELD") ?? []
 
 /** Whether anything but the hero is recorded of a player. */
 export const isRecorded = (participant: Participant, catalog: Catalog) =>

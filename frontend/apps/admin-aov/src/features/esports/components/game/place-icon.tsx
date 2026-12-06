@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react"
 import { Waves } from "lucide-react"
 import { MapGlyph } from "@aov/ui/components/battle-map-glyph"
-import type { FightPlace } from "../../model/fight-places"
+import type { FightPlace } from "@aov/ui/lib/fight-places"
 
 /**
  * The game's own icon of each fight place, by its code, as uploaded to the Wiki's battlefield map. The page supplies it;

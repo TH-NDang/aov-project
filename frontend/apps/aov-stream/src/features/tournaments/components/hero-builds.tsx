@@ -117,7 +117,7 @@ function Builds({ counts, games }: { counts: BuildCounts; games: number }) {
     <Section
       id="hero-builds"
       title={title}
-      note={text(`${known} trong ${picked} có ghi`, `recorded in ${known} of ${picked}`)}
+      note={text(`có ghi ở ${known}/${picked}`, `recorded in ${known} of ${picked}`)}
     >
       <div className="tn-hbuild">
         {parts(text("Trang bị chính", "Core items"), "items", ITEMS[layout])}

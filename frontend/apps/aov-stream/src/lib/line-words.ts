@@ -43,6 +43,9 @@ export function lineWords(view: CompetitionView, found: FoundGame, asked: Asked,
       list.map(({ hero }) => hero),
       text,
     )
+    const turn = list.length === 1 ? list[0]!.turn : null
+    if (names && turn)
+      return text(`${team(side)} cấm ${names} ở lượt ${turn}`, `${team(side)} banned ${names} at turn ${turn}`)
     return names && text(`${team(side)} cấm ${names}`, `${team(side)} banned ${names}`)
   }
   const blue = game.sides.find(({ side }) => side === "BLUE")

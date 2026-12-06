@@ -1,10 +1,10 @@
 .tn-fate,
 .tn-fate-legend {
   --fate-ground: var(--hub-bg);
-  --fate-won: var(--hub-accent);
-  --fate-lost: color-mix(in srgb, var(--hub-accent) 54%, var(--fate-ground));
+  --fate-won: var(--stat-won);
+  --fate-lost: var(--stat-lost);
   --fate-open: color-mix(in srgb, var(--hub-accent) 22%, var(--fate-ground));
-  --fate-banned: color-mix(in srgb, var(--hub-muted) 78%, var(--fate-ground));
+  --fate-banned: var(--draft-ban);
 }
 .tn-stage :is(.tn-fate, .tn-fate-legend) {
   --fate-ground: var(--aov-stream-dusk);
@@ -35,7 +35,7 @@
   background: var(--fate-open);
 }
 .tn-fate > [data-part="banned"] {
-  border: 1.5px solid var(--fate-banned);
+  background: var(--fate-banned);
 }
 .tn-fate > [data-part="left"] {
   height: 1px;
@@ -68,7 +68,10 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.tn-fate[data-numbers] > [data-part="won"] b {
+.tn-fate[data-numbers] > :is([data-part="won"], [data-part="lost"]) b {
+  color: var(--stat-on);
+}
+.tn-fate[data-numbers] > [data-part="banned"] b {
   color: var(--aov-stream-dusk);
 }
 /* A part that leads somewhere is pressed on a height of 40px, however low the bar is. */
@@ -116,7 +119,7 @@
   background: var(--fate-lost);
 }
 .tn-fate-legend > [data-part="banned"]::before {
-  border: 1.5px solid var(--fate-banned);
+  background: var(--fate-banned);
 }
 .tn-fate-legend > [data-part="left"]::before {
   width: 14px;

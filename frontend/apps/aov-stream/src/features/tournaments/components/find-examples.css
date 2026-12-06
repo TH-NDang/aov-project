@@ -51,6 +51,7 @@
 .tn-find-example-faces {
   display: flex;
   flex: none;
+  align-items: center;
   gap: 4px;
 }
 @media (max-width: 599.98px) {

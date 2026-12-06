@@ -137,3 +137,19 @@ export function leaderFact({ kind, line }: Leader, counted: Counted, text: Say, 
   if (kind === "WINNING") return winningFact(line, text, figure)
   return bannedFact(line, counted, text, figure)
 }
+
+/**
+ * What a hero leads by in one short figure, for a leader in a narrow column: the games it was seen in of those that
+ * show their bans, picked in or banned in, or the share of its games it won. Its number is stressed.
+ */
+export function leaderBrief({ kind, line }: Leader, { shown }: Counted, text: Say, languageTag: string): string {
+  const figure: Figure = (value) => value.toLocaleString(languageTag)
+  const games = (count: number) =>
+    text(`*${figure(count)}* ván`, `*${figure(count)}* ${count === 1 ? "game" : "games"}`)
+  if (kind === "PRESENT")
+    return text(`*${figure(line.seen)}*/${figure(shown)} ván`, `*${figure(line.seen)}*/${figure(shown)} games`)
+  if (kind === "PICKED") return games(line.picks)
+  if (kind === "BANNED") return games(line.bans)
+  // Too few games for a share are told as they ended.
+  return `*${wonShare(line) ?? `${figure(line.wins)}–${figure(line.losses)}`}*`
+}

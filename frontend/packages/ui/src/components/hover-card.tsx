@@ -39,4 +39,9 @@ function HoverCardContent({
   )
 }
 
-export { HoverCard, HoverCardTrigger, HoverCardContent }
+/** A small point on the edge of the card, towards what opened it; a card that scrolls keeps it outside the scrolling. */
+function HoverCardArrow({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Arrow>) {
+  return <HoverCardPrimitive.Arrow data-slot="hover-card-arrow" {...props} />
+}
+
+export { HoverCard, HoverCardTrigger, HoverCardContent, HoverCardArrow }

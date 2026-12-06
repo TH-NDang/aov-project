@@ -16,7 +16,7 @@ const second: GameChapter = {
   gameId: "g2",
   number: 2,
   from: 3154,
-  draft: { start: 3154, locked: 3490, turns: [] },
+  draft: { start: 3154, locked: 3490 },
 }
 const third: GameChapter = { ...chapter(5875, 6471), gameId: "g3", number: 3, from: 5363 }
 const CHAPTERS = [second, third]

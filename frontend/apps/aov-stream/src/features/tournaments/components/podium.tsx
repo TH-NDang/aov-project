@@ -63,7 +63,11 @@ export function Podium({ view, matches }: { view: CompetitionView; matches: Comp
   const { winner, runnerUp, score } = podium.champion
   const final = finalOf(matches, winner, runnerUp)
   return (
-    <section className="tn-podium" aria-label={text("Kết quả chung cuộc", "Final result")}>
+    <section
+      className="tn-podium"
+      aria-label={text("Kết quả chung cuộc", "Final result")}
+      data-toc={text("Kết quả", "Result")}
+    >
       <div className="tn-podium-champion">
         <span className="tn-podium-crest">
           <StreamImage src={winner.logoUrl} darkSrc={winner.logoDarkUrl} logo name={winner.name} />

@@ -1,6 +1,8 @@
-import type { ReactNode } from "react"
+import type { MouseEvent, ReactNode } from "react"
+import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { EntityPageLink } from "../../../components/go-link"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionChampion } from "../../../lib/champion-model"
@@ -8,8 +10,13 @@ import { stageName } from "../../../lib/match-labels"
 import { dayMonth } from "../../../lib/match-time"
 import { recordBoard } from "../../../lib/record-board"
 import { stagePhases, type StagePhase } from "../../../lib/stage-phases"
+import type { StageDoor } from "./phase-meter"
 import { Section } from "./section"
 import "./stage-journey.css"
+
+/** A press that asks for another tab or window is left to the browser. */
+const plain = (event: MouseEvent) =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
 /** A team as one line of a stage says it: its logo and its name, linked. */
 function Team({ view, id }: { view: CompetitionView; id: string }) {
@@ -51,21 +58,42 @@ function StageLine({ view, phase, last }: { view: CompetitionView; phase: StageP
   return null
 }
 
-/** The stages of a finished competition in the order they were played: when, how many matches, and what came of each. */
-export function StageJourney({ view }: { view: CompetitionView }) {
+/**
+ * The stages of a finished competition in the order they were played: when, how many matches, and what came of each.
+ * The name of a stage opens its table or bracket on the schedule.
+ */
+export function StageJourney({ view, door }: { view: CompetitionView; door: StageDoor }) {
   const { text, languageTag } = useStreamLocale()
   const phases = stagePhases(view)
   if (phases.length < 2) return null
   const day = (value: string) => dayMonth(value, languageTag)
+  // When a stage was played, before its count of matches; one with a match that never got a day knows only its start.
+  const when = ({ startsOn, endsOn, undated }: StagePhase) => {
+    if (!startsOn || !endsOn) return null
+    if (undated) return text(`từ ${day(startsOn)} · `, `from ${day(startsOn)} · `)
+    return `${startsOn === endsOn ? day(startsOn) : `${day(startsOn)} – ${day(endsOn)}`} · `
+  }
   return (
     <Section title={text("Hành trình", "The way there")}>
       <ol className="tn-stageway">
         {phases.map((phase, index) => (
           <li key={phase.stage.code}>
             <header>
-              <h3>{stageName(phase.stage.name)}</h3>
+              <h3>
+                <Link
+                  to={door.href}
+                  onClick={(event) => {
+                    if (!plain(event)) return
+                    event.preventDefault()
+                    door.open(phase.stage.code)
+                  }}
+                >
+                  {stageName(phase.stage.name)}
+                  <StreamIcon name="chevronRight" size={16} />
+                </Link>
+              </h3>
               <span>
-                {phase.startsOn && phase.endsOn && `${day(phase.startsOn)} – ${day(phase.endsOn)} · `}
+                {when(phase)}
                 {text(`${phase.matches} trận`, `${phase.matches} ${phase.matches === 1 ? "match" : "matches"}`)}
               </span>
             </header>

@@ -57,9 +57,10 @@
   min-height: 46px;
   margin-top: 4px;
 }
-/* Where the page scrolls there is room for the words of the buttons. */
+/* Where the page scrolls there is room for the words of the buttons; short of a line they go under the length. */
 .tn-room-tools[data-stacked] {
   min-height: 56px;
+  flex-wrap: wrap;
   padding: 8px 0 7px;
 }
 /* The video stays at the top of a narrow window, or comes back to it, and the panel opens under it. */

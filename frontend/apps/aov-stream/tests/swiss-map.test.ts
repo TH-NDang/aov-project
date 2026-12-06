@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionStage } from "@aov/community-contracts"
-import { swissMap } from "../src/lib/swiss-map.ts"
+import { groupHolds, swissMap, swissPlace } from "../src/lib/swiss-map.ts"
 import { competition, stage, type TestMatch } from "./fixtures/competition.ts"
 
 const teams = "abcdefghijklmnop".split("")
@@ -96,6 +96,38 @@ test("a paired match goes to the group of its teams' record, whatever its place 
     [
       ["a", "c", "e", "g", "i", "k", "m", "o"],
       ["f", "h", "j", "l", "n", "p"],
+    ],
+  )
+})
+
+test("a followed team stands in the last frame that holds it: where it plays, waits to be paired, or ended its stage", () => {
+  const opening = map(plan(round1(0)))
+  assert.deepEqual([swissPlace(opening, "a"), swissPlace(opening, "z")], [{ column: 0, record: "0-0" }, null])
+  assert.deepEqual(
+    [groupHolds(opening.columns[0]!.groups[0]!, "p"), groupHolds(opening.columns[0]!.groups[0]!, "z")],
+    [true, false],
+  )
+  // Every first match played: the winners wait in the group of 1-0, the losers in that of 0-1.
+  const waiting = map(plan(round1(8)))
+  assert.deepEqual(
+    [swissPlace(waiting, "a"), swissPlace(waiting, "b")],
+    [
+      { column: 1, record: "1-0" },
+      { column: 1, record: "0-1" },
+    ],
+  )
+  // A beats C and then E, who beat G: A ends its stage at 3-0, E waits among those of 2-1.
+  const matches = plan(round1(8))
+  matches[8] = { key: "r2-1", a: "a", b: "c", round: 2, bestOf: 3, day: "2026-12-05", score: [2, 0] }
+  matches[9] = { key: "r2-2", a: "e", b: "g", round: 2, bestOf: 3, day: "2026-12-05", score: [2, 1] }
+  matches[16] = { key: "r3-1", a: "a", b: "e", round: 3, bestOf: 5, day: "2026-12-09", score: [3, 1] }
+  const ended = map(matches)
+  assert.deepEqual(
+    [swissPlace(ended, "a"), swissPlace(ended, "e"), swissPlace(ended, "c")],
+    [
+      { column: 3, record: "3-0" },
+      { column: 3, record: "2-1" },
+      { column: 2, record: "1-1" },
     ],
   )
 })

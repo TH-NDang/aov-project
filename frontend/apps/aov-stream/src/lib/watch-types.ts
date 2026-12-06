@@ -16,15 +16,32 @@ export type WatchMoment = {
   count: number
   title: string | null
 }
+/**
+ * A teamfight of a game: the team that came out ahead (null for an even one), the lives each team took and the kills on
+ * the board when it ended, where those were read, and the objectives taken while it lasted. `second` and `until` are
+ * where it begins and ends in its video, where the clock is known.
+ */
+export type WatchFight = {
+  number: number
+  from: number
+  to: number
+  second: number | null
+  until: number | null
+  team: WatchTeam | null
+  trade: boolean
+  lives: Score | null
+  board: Score | null
+  place: string | null
+  highlight: boolean
+  taken: { kind: MomentKind; count: number; team: WatchTeam | null }[]
+}
+/** A turn of the draft. It holds no second of the video: only the start of a draft and its lock are timed. */
 export type WatchTurn = {
   order: number
   kind: DraftKind
   side: Side
   team: WatchTeam
   hero: Selection | null
-  /** Second of the video; `own` is false where it was taken from the next turn or the lock. */
-  second: number | null
-  own: boolean
 }
 /** A stretch of video that tells the match; `at` is where it begins in the story. */
 export type StoryPart = {
@@ -56,6 +73,8 @@ export type Chapter = {
   /** Where a game without a time stands in its video; open at the end without `to`. */
   span: { from: number; to: number | null } | null
   moments: WatchMoment[]
+  /** Its teamfights in the order they began; what each took is among the moments too. */
+  fights: WatchFight[]
   turns: WatchTurn[]
   sides: Record<WatchTeam, Side | null>
   winner: WatchTeam | null
@@ -136,6 +155,8 @@ export type MomentRow = {
   title: string | null
   taken: { kind: MomentKind; count: number }[]
   second: number | null
+  /** The fight the row tells, with what it took. */
+  fight?: WatchFight
 }
 export type BarCell = {
   chapter: Chapter
@@ -151,13 +172,14 @@ export type Bar = { cells: BarCell[]; width: number; unit: number; folded: boole
 export type BarMark = {
   x: number
   team: WatchTeam | null
-  kind: MomentKind | DraftKind
+  kind: MomentKind
   height: number
   at: number
   second: number
   ahead: boolean
-  turn?: WatchTurn
   moment?: WatchMoment
+  /** The fight a kill was taken in. */
+  fight?: WatchFight
 }
 export type BarRead = { cell: BarCell; part: StoryPart | null; second: number | null; mark: BarMark | null; x: number }
 

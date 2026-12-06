@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { capital } from "../../../lib/capital"
@@ -19,9 +20,13 @@ export const PART_NAMES: Record<StatsPart, readonly [string, string]> = {
   games: ["Tìm ván", "Find games"],
 }
 
-/** The parts of the statistics in one row; each keeps the period being counted. */
+/**
+ * The parts of the statistics in one row; each keeps the period being counted. A phone leaves out the count of the
+ * games while there is no period to choose, so the heroes come up sooner.
+ */
 export function StatsParts({ data, place }: { data: StatsData; place: StatsPlace }) {
   const { text } = useStreamLocale()
+  const compact = usePageLayout() === "compact"
   return (
     <div className="tn-stats-bar">
       <ChoiceTrack
@@ -36,7 +41,7 @@ export function StatsParts({ data, place }: { data: StatsData; place: StatsPlace
           to: statsHref(data.view.id, { part, scope: place.scope }),
         }))}
       />
-      <StatsScope data={data} />
+      {(!compact || data.whole.periods.length > 1) && <StatsScope data={data} />}
       <BansUnknown data={data} />
     </div>
   )

@@ -50,6 +50,24 @@
   color: var(--hub-text);
   font-weight: 600;
 }
+/* A fight: a sword in the colour of the side that came out ahead, grey where neither did; a star for a highlight. */
+.tn-room-moment > span > svg {
+  display: inline-block;
+  margin-right: 6px;
+  color: var(--hub-muted);
+  vertical-align: -2px;
+}
+.tn-room-moment[data-side="BLUE"] > span > svg:first-child {
+  color: var(--hub-blue);
+}
+.tn-room-moment[data-side="RED"] > span > svg:first-child {
+  color: var(--hub-red);
+}
+.tn-room-moment > span > svg:last-child:not(:first-child) {
+  margin: 0 0 0 6px;
+  color: var(--aov-medal-gold);
+  fill: currentColor;
+}
 /* What is pointed at plays. */
 .tn-room-moment::before {
   content: "";

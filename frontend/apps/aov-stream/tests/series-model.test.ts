@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { PublishedGame } from "@aov/community-contracts"
-import { draftPhases, draftRows, laneDuels, timelineRows, trackLanes } from "../src/lib/series-model.ts"
+import { draftRows, draftTurns, laneDuels, timelineRows, trackLanes } from "../src/lib/series-model.ts"
 
 const seat = (lane: string, playerId: string | null, hero: string) => ({
   lane,
@@ -76,20 +76,46 @@ test("lanes nobody is recorded in are left out of the duels", () => {
   )
 })
 
-test("a draft gathers neighbouring bans and picks in the order they were taken", () => {
-  const turn = (order: number, kind: string) => ({ order, kind, side: "BLUE" })
-  const phases = draftPhases(
-    game(1, "BLUE", [], { draft: { turns: [turn(3, "PICK"), turn(1, "BAN"), turn(2, "BAN"), turn(4, "BAN")] } }),
+test("each hero of a draft is told the turn it was banned or picked at, over the whole draft", () => {
+  const turn = (order: number, kind: string, side: string, hero?: { id: string | null; name?: string }) => ({
+    order,
+    kind,
+    side,
+    hero,
+  })
+  const turns = draftTurns(
+    game(1, "BLUE", [], {
+      draft: {
+        turns: [
+          turn(1, "BAN", "BLUE", { id: "h-ban" }),
+          turn(2, "BAN", "RED", { id: null }),
+          turn(3, "BAN", "BLUE", { id: null }),
+          turn(4, "BAN", "RED", { id: "h-red-ban" }),
+          turn(6, "PICK", "RED", { id: "h-red" }),
+          turn(5, "PICK", "BLUE", { id: null, name: "Murad" }),
+        ],
+      },
+    }),
   )
+  assert.equal(turns.known, true)
+  assert.equal(turns.pick("BLUE", { id: null, name: "Murad" }), 5)
+  assert.equal(turns.pick("RED", { id: "h-red" }), 6)
+  // A hero is looked for among the turns of its own side only.
+  assert.equal(turns.pick("BLUE", { id: "h-red" }), null)
+  assert.equal(turns.ban("BLUE", 0, { id: "h-ban" }), 1)
+  assert.equal(turns.ban("RED", 1, { id: "h-red-ban" }), 4)
+  // A ban nobody saw takes its place among the bans of its side.
+  assert.equal(turns.ban("BLUE", 1, null), 3)
+  assert.equal(turns.ban("RED", 0, { id: null }), 2)
+  // An empty ban never takes the turn of a ban that was seen.
+  assert.equal(turns.ban("BLUE", 0, null), null)
+})
 
-  assert.deepEqual(
-    phases.map((phase) => [phase.kind, phase.turns.map((item) => item.order)]),
-    [
-      ["BAN", [1, 2]],
-      ["PICK", [3]],
-      ["BAN", [4]],
-    ],
-  )
+test("a game whose draft order is not recorded tells no turn", () => {
+  const turns = draftTurns(game(1, "BLUE", []))
+  assert.equal(turns.known, false)
+  assert.equal(turns.pick("BLUE", { id: "h" }), null)
+  assert.equal(turns.ban("BLUE", 0, null), null)
 })
 
 test("moments come in time order with the kills up to each", () => {

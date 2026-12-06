@@ -46,7 +46,7 @@ function standing({ match, place }: WatchView) {
 
 /** Where the video is, or that it is on now. */
 function whereabouts(view: WatchView) {
-  return view.match?.live && !view.place ? streamText("Trực tiếp", "Live") : placeWords(view, streamText, false)
+  return view.match?.live && !view.place ? streamText("Trực tiếp", "Live") : placeWords(view, streamText)
 }
 
 /** The row of the small player: how the match stands, or what is about to be skipped, and the way back to the room. */

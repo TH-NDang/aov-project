@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Stage } from "../../../components/stage"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -118,6 +119,7 @@ function Seats({
       aria-label={name}
     >
       <span className="tn-find-label" aria-hidden="true">
+        {slot === "bans" && <BanSign size={12} />}
         {label}
       </span>
       <div>

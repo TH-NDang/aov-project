@@ -2,7 +2,6 @@ import type { CSSProperties, KeyboardEvent } from "react"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
-import { referenceName } from "../../../lib/tournament-model"
 import { toStory, toVideo } from "../../../lib/watch-place"
 import type { Bar, BarRead, WatchMatch } from "../../../lib/watch-types"
 import { placeWords, readWords, videoClock } from "../../../lib/watch-words"
@@ -70,9 +69,7 @@ function StoryRange({ match: { story } }: { match: WatchMatch }) {
 /** What stands at a point of the bar, in words over the point; on a phone they take the row over the bar whole. */
 function Reading({ match, bar, read, whole }: { match: WatchMatch; bar: Bar; read: BarRead; whole: boolean }) {
   const { text } = useStreamLocale()
-  const { game, time, what } = readWords(read, match, text, ({ game: { catalog } }, turn) =>
-    referenceName(catalog, "heroes", turn.hero, text("tướng chưa rõ", "an unknown hero")),
-  )
+  const { game, time, what } = readWords(read, match, text)
   return (
     <>
       <span className="tn-story-line" style={{ left: read.x }} aria-hidden="true" />

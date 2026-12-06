@@ -99,6 +99,7 @@ export function ScheduleDays({
               competition={competition}
               round={roundOf?.(entry)}
               bare={bare}
+              glance
             />
           ))}
           {undecided.map(({ entry, count }) =>

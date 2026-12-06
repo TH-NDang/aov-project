@@ -61,4 +61,8 @@
     gap: 10px;
     padding-block: 8px;
   }
+  /* One card alone takes the whole row, so its name is not cut beside an empty column. */
+  .pt-card:only-child {
+    grid-column: 1 / -1;
+  }
 }

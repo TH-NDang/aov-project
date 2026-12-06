@@ -108,7 +108,7 @@
 .tn-wings-side > .tn-wings-list {
   padding-left: 20px;
 }
-/* The left wing is the mirror of the right one; its cells hold no words, so they are turned as they are. */
+/* The left wing is the mirror of the right one; its bars still read like every other, the games won first. */
 .tn-wings-side[data-wing="with"] > .tn-wings-list {
   padding: 0 20px 0 0;
 }
@@ -117,9 +117,6 @@
 }
 .tn-wings-side[data-wing="with"] .tn-wings-row > strong {
   text-align: right;
-}
-.tn-wings-side[data-wing="with"] .tn-wings-marks {
-  transform: scaleX(-1);
 }
 .tn-wings-side[data-wing="with"] .tn-wings-record {
   flex-direction: row-reverse;

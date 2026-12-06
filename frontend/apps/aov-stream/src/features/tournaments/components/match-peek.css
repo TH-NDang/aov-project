@@ -1,80 +1,102 @@
-/* A match at a glance: in a card beside the bracket, or in the phone's bottom sheet. */
+/* A match at a glance, kept small: in a card beside the bracket or the schedule, or in the phone's bottom sheet. */
 .tn-peek {
-  --face: clamp(24px, 6.6vw, 32px);
+  --face: 24px;
+  --ban: 14px;
   min-width: 0;
   color: var(--hub-text);
 }
-/* The floating card around it on a wide screen. */
+/*
+ * The floating card around it on a wide screen. Its point stands outside its edge, so the card itself does not scroll;
+ * what it holds does.
+ */
 .tn-peek-card {
-  width: 500px;
+  width: 404px;
   max-width: calc(100vw - 24px);
-  max-height: min(640px, calc(100vh - 24px));
-  overflow-y: auto;
+  overflow: visible;
   border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius);
   background: var(--hub-surface);
   box-shadow: var(--hub-shadow-lg);
   padding: 0;
 }
-.tn-peek-stage {
-  border-radius: 0;
-  padding: 14px 18px 16px;
+.tn-peek-card > .tn-peek {
+  max-height: min(560px, calc(100vh - 24px));
+  overflow-y: auto;
+  border-radius: inherit;
 }
-/* Small words over the light of the logos: the softer text tone, as the muted one fades into a bright logo. */
-.tn-peek-round {
+/* The point towards the match it tells of, on the card's own colour; it covers the card's edge where they meet. */
+.tn-peek-arrow {
+  overflow: visible;
+  fill: var(--hub-surface);
+  stroke: var(--hub-border);
+  stroke-width: 1px;
+  transform: translateY(-1px);
+}
+/* The round and the hour, then the teams and the score, on the card itself. */
+.tn-peek-head {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px 10px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.tn-peek-line {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 2px 14px;
-  margin: 0 0 4px;
-  color: var(--hub-text-soft);
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
   font-size: 12px;
   line-height: 16px;
+}
+.tn-peek-round {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0;
+  color: var(--hub-muted);
 }
 /* The hour and the whole day of the match, plainly, with what is going on with it. */
 .tn-peek-when {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 4px 6px;
-  margin: 0 0 12px;
-  color: var(--hub-text);
-  font-size: 13px;
+  gap: 2px 5px;
+  margin: 0;
+  color: var(--hub-text-soft);
   font-weight: 600;
-  line-height: 18px;
 }
 .tn-peek-when > svg {
   color: var(--hub-muted);
 }
 .tn-peek-when > em {
-  padding: 1px 8px;
+  padding: 0 6px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 10%);
+  background: color-mix(in srgb, var(--hub-text) 8%, transparent);
   color: var(--hub-text-soft);
-  font-size: 12px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 600;
 }
 .tn-peek-when > em[data-state="live"] {
-  background: color-mix(in srgb, var(--hub-red) 18%, transparent);
-  color: var(--hub-red);
+  background: color-mix(in srgb, var(--hub-red) 14%, transparent);
+  color: color-mix(in srgb, var(--hub-red) 82%, var(--hub-text));
 }
 .tn-peek-teams {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 .tn-peek-team {
-  --stream-image-size: 40px;
-  --stream-image-radius: var(--aov-radius-control);
+  --stream-image-size: 28px;
+  --stream-image-radius: 6px;
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  line-height: 20px;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 18px;
 }
 .tn-peek-team[data-side="a"] {
   flex-direction: row-reverse;
@@ -92,106 +114,81 @@
 .tn-peek-score {
   display: inline-flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   color: var(--hub-muted);
-  font-size: 26px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  line-height: 32px;
+  line-height: 24px;
 }
 .tn-peek-score > b[data-won] {
   color: var(--result-won);
 }
-/* Who took each game: the winner's logo, game by game, on a thin line. */
-.tn-peek-run {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  margin: 12px 0 0;
-  padding: 0;
-  background: linear-gradient(rgb(255 255 255 / 18%), rgb(255 255 255 / 18%)) center / 100% 1px no-repeat;
-  list-style: none;
-}
-.tn-peek-run-mark {
-  --stream-image-size: 20px;
-  --stream-image-radius: 5px;
-  display: grid;
-  width: 26px;
-  height: 26px;
-  place-items: center;
-  border: 1px solid var(--hub-border);
-  border-radius: 7px;
-  background: var(--hub-surface);
-  color: var(--hub-muted);
-  font-size: 11px;
-  font-weight: 600;
-}
 .tn-peek-games {
+  display: grid;
+  gap: 4px;
   margin: 0;
   padding: 8px 10px;
   list-style: none;
-  display: grid;
-  gap: 6px;
 }
 /* A game: one team's heroes, the game itself in the middle, the other team's heroes mirrored. */
 .tn-peek-games > li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--peek-mid, 84px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--peek-mid, 76px) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
-/* One team in one game, on a wash of the side of the map it played, as the game's own draft screen paints it. */
+/* One team in one game, on a faint plate; the side of the map it played is a thin mark on the outer edge. */
 .tn-peek-side {
   --map: var(--hub-blue);
   position: relative;
   display: grid;
   min-width: 0;
   justify-items: end;
-  gap: 4px;
-  padding: 5px 8px 5px 9px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--map) 11%, transparent);
+  gap: 3px;
+  padding: 4px 6px 4px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--hub-text) 3%, transparent);
 }
 .tn-peek-side[data-map="RED"] {
   --map: var(--hub-red);
 }
 .tn-peek-side[data-slot="b"] {
   justify-items: start;
-  padding: 5px 9px 5px 8px;
+  padding: 4px 8px 4px 6px;
 }
-/* The side's colour, on the outer edge. */
 .tn-peek-map {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 5px;
+  bottom: 5px;
   left: 0;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--map);
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--map) 72%, transparent);
 }
 .tn-peek-side[data-slot="b"] > .tn-peek-map {
   right: 0;
   left: auto;
 }
-/* The team that took the game: a green edge beside the game, as a win is green across the site. */
+/* The team that took the game: a thin green edge beside the game, as a win is green across the site. */
 .tn-peek-side[data-won]::after {
   position: absolute;
-  top: 6px;
-  right: -5px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 2px;
+  top: 5px;
+  right: -4px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 1px;
   background: var(--result-won);
   content: "";
 }
 .tn-peek-side[data-slot="b"][data-won]::after {
   right: auto;
-  left: -5px;
+  left: -4px;
 }
 .tn-peek-faces {
   position: relative;
   display: flex;
-  gap: 3px;
+  gap: 2px;
 }
 .tn-peek-face {
   --reference-size: var(--face);
@@ -199,42 +196,45 @@
   flex: none;
 }
 .tn-peek-side[data-lost] .tn-peek-face {
-  filter: grayscale(0.75);
-  opacity: 0.55;
+  filter: grayscale(0.7);
+  opacity: 0.5;
 }
 /* The MVP of the game, whichever side it was on. */
 .tn-peek-side .tn-peek-face[data-mvp] {
-  border-radius: 6px;
-  outline: 2px solid var(--aov-medal-gold);
+  border-radius: 5px;
+  outline: 1.5px solid var(--aov-medal-gold);
   outline-offset: 1px;
   filter: none;
   opacity: 1;
 }
-/* What the team banned, small and grey under its picks, the first one nearest the game. */
+/* What the team banned, small and grey under its picks, the first one nearest the game and the "no" sign outside. */
 .tn-peek-bans {
-  --reference-size: 18px;
+  --reference-size: var(--ban);
+  --aov-ban-filter: grayscale(1) brightness(0.62);
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
   gap: 2px;
-  color: var(--hub-muted);
 }
 .tn-peek-side[data-slot="b"] > .tn-peek-bans {
   flex-direction: row;
+}
+.tn-peek-sign {
+  margin-inline: 2px;
 }
 /* The game: its number opens it, then how long it lasted, then its MVP. */
 .tn-peek-mid {
   display: grid;
   min-width: 0;
   justify-items: center;
-  gap: 3px;
-  font-size: 12px;
-  line-height: 16px;
+  gap: 1px;
+  font-size: 11px;
+  line-height: 15px;
   text-align: center;
 }
 .tn-peek-open {
   color: var(--hub-text);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 .tn-peek-open:is(:hover, :focus-visible) {
@@ -254,8 +254,7 @@
   max-width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
+  gap: 3px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -266,43 +265,44 @@
 }
 .tn-peek-empty {
   margin: 0;
-  padding: 22px 18px;
+  padding: 16px 14px;
   color: var(--hub-muted);
-  font-size: 14px;
+  font-size: 13px;
   text-align: center;
 }
+/* The match's MVP and casters, then the way to the match's page, all on one quiet line. */
 .tn-peek-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 16px;
-  padding: 10px 16px 12px;
+  gap: 4px 12px;
+  padding: 7px 14px 8px;
   border-top: 1px solid var(--hub-border);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 12px;
+  line-height: 16px;
 }
 .tn-peek-foot > p {
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 2px 12px;
   margin: 0;
   color: var(--hub-muted);
 }
 .tn-peek-foot > p > span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 .tn-peek-foot b {
   color: var(--hub-text);
 }
 .tn-peek-more {
   display: inline-flex;
-  min-height: 32px;
+  min-height: 24px;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   margin-left: auto;
   color: var(--hub-accent-strong);
   font-weight: 600;
@@ -313,35 +313,33 @@
   text-underline-offset: 3px;
 }
 @media (max-width: 899.98px) {
-  /* The phone's sheet is narrower than the card: smaller faces and bans, the game's column tighter. */
+  /* The phone's sheet spans the screen: faces grow with it a little, the game's column stays tight. */
   .tn-peek {
-    --face: clamp(22px, 6vw, 30px);
+    --face: clamp(18px, 5.6vw, 24px);
+  }
+  .tn-peek-head {
+    padding-inline: 2px;
   }
   .tn-peek-games {
     padding-inline: 0;
   }
-  .tn-peek-side {
-    padding-inline: 6px 7px;
-  }
-  .tn-peek-side[data-slot="b"] {
-    padding-inline: 7px 6px;
-  }
-  .tn-peek-bans {
-    --reference-size: 15px;
-  }
   .tn-peek-games > li {
-    --peek-mid: 64px;
-    gap: 6px;
+    --peek-mid: 70px;
   }
-  /* The MVP's name under the plate, whole. */
-  .tn-peek-mvp {
-    flex-direction: column;
-    gap: 1px;
+  /* The game's MVP by name alone, in the gold of the frame on their hero, so a long name keeps the room; the plate
+     stays for a screen reader. */
+  .tn-peek-mvp-plate {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .tn-peek-stage {
-    border-radius: var(--hub-radius-sm);
+  .tn-peek-mvp > span:last-child {
+    color: var(--aov-medal-gold);
   }
   .tn-peek-foot {
-    padding-inline: 4px;
+    padding-inline: 2px;
   }
 }

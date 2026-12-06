@@ -59,8 +59,8 @@ test("a game has its number", () => {
 test("the place of the video is told in one line", () => {
   const place = (second: number, match: WatchMatch = sgp) => both((text) => placeWords(viewAt(match, second), text))
   assert.deepEqual(place(300), ["Trước trận", "Before the match"])
-  assert.deepEqual(place(685), ["Ván 1, cấm chọn, lượt 2 trong 18", "Game 1, draft, turn 2 of 18"])
-  assert.deepEqual(place(5600), ["Ván 3, cấm chọn, lượt 13 trong 18", "Game 3, draft, turn 13 of 18"])
+  assert.deepEqual(place(685), ["Ván 1, cấm chọn", "Game 1, draft"])
+  assert.deepEqual(place(5600), ["Ván 3, cấm chọn", "Game 3, draft"])
   assert.deepEqual(place(1200), ["Ván 1, vào trận sau 5:46", "Game 1, starts in 5:46"])
   assert.deepEqual(place(6208), ["Ván 3, 5:33", "Game 3, 5:33"])
   assert.deepEqual(place(41850, bru), ["Ván 5, 12:01, tạm dừng", "Game 5, 12:01, paused"])
@@ -68,10 +68,6 @@ test("the place of the video is told in one line", () => {
   assert.deepEqual(place(12300), ["Hết trận", "End of the match"])
   assert.deepEqual(place(42800, bru), ["Ván 6", "Game 6"])
   assert.deepEqual(place(6400, hka), ["Ván 2", "Game 2"])
-})
-
-test("the short line of a draft leaves its turn out", () => {
-  assert.equal(placeWords(viewAt(sgp, 685), vi, false), "Ván 1, cấm chọn")
 })
 
 test("a draft whose turns nobody recorded is told without one", () => {
@@ -192,15 +188,14 @@ test("every kind has its words, for one and for several", () => {
 
 test("a point of the bar reads what was done, and only the kind of what is ahead", () => {
   const bar = barOf(sgp.story, 1300, 2)
-  const hero = (_: unknown, turn: { order: number }) => `hero ${turn.order}`
   const read = (x: number, text: Say) => {
-    const { game, time, what } = readWords(readAt(bar, x, 3259)!, sgp, text, hero)
+    const { game, time, what } = readWords(readAt(bar, x, 3259)!, sgp, text)
     return [game, time, what].join(" | ")
   }
   assert.equal(read(372, vi), "Ván 2 | 9:42 | BME phá trụ")
   assert.equal(read(372, en), "Game 2 | 9:42 | BME destroyed a tower")
-  assert.equal(read(455, vi), "Ván 3 | cấm chọn | SGP chọn hero 7")
-  assert.equal(read(455, en), "Game 3 | draft | SGP picked hero 7")
+  assert.equal(read(455, vi), "Ván 3 | cấm chọn | ")
+  assert.equal(read(455, en), "Game 3 | draft | ")
   assert.equal(read(1218, vi), "Ván 6 | 2:10 | Rồng")
   assert.equal(read(1218, en), "Game 6 | 2:10 | Abyssal Dragon")
   assert.equal(read(600, vi), "Ván 3 | 8:12 | Tà thần Caesar")
@@ -208,43 +203,31 @@ test("a point of the bar reads what was done, and only the kind of what is ahead
   assert.equal(read(1140, vi), "Ván 6 | cấm chọn | ")
 })
 
-test("a ban on the bar is told as one", () => {
-  const bar = barOf(sgp.story, 1300, 2)
-  const read = readAt(bar, 4, 3259)!
-  assert.equal(readWords(read, sgp, vi, () => "Tamyn").what, "BME cấm Tamyn")
-  assert.equal(readWords(read, sgp, en, () => "Tamyn").what, "BME banned Tamyn")
-})
-
 test("a game without a time reads that it has none", () => {
   const own = barOf(bru.story, 1300, 0)
   const blank = readAt(own, own.cells[5]!.left + 10, 0)!
-  assert.deepEqual(
-    readWords(blank, bru, vi, () => ""),
-    { game: "Ván 6", time: "", what: "chưa có mốc" },
-  )
+  assert.deepEqual(readWords(blank, bru, vi), { game: "Ván 6", time: "", what: "chưa có mốc" })
 })
 
 test("a game that is folded to its number reads its name alone", () => {
   const chip = readAt(barOf(sgp.story, 340, 2, { gap: 8, cut: 3 }), 10, 0)!
-  assert.deepEqual(
-    readWords(chip, sgp, vi, () => ""),
-    { game: "Ván 1", time: "", what: "" },
-  )
+  assert.deepEqual(readWords(chip, sgp, vi), { game: "Ván 1", time: "", what: "" })
 })
 
 test("a linked game reads the second of its video", () => {
   const linked = barOf(hka.story, 1300, 0)
   const { left, width } = linked.cells[1]!
-  assert.deepEqual(
-    readWords(readAt(linked, left + width / 2, 0)!, hka, vi, () => ""),
-    { game: "Ván 2", time: "1:48:24", what: "" },
-  )
+  assert.deepEqual(readWords(readAt(linked, left + width / 2, 0)!, hka, vi), {
+    game: "Ván 2",
+    time: "1:48:24",
+    what: "",
+  })
 })
 
 test("a point past the end of a game reads its length", () => {
   const bare = watchMatch([{ ...SGP_BME[1]!, moments: "" }], 7)
   const read = readAt(barOf(bare.story, 1300, 0), 1299, 0)!
-  assert.equal(readWords(read, bare, vi, () => "").time, "13:22")
+  assert.equal(readWords(read, bare, vi).time, "13:22")
 })
 
 const status = (before: WatchView, after: WatchView) => both((text) => statusWords(before, after, text))

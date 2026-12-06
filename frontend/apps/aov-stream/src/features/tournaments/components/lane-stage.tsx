@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { Link } from "react-router"
 import type { Lane } from "@aov/community-contracts"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Stage } from "../../../components/stage"
@@ -12,6 +13,7 @@ import { heroesHref, playsLane } from "../../../lib/heroes-view"
 import { statsHref } from "../../../lib/statistics-routes"
 import { LANES } from "../../../lib/tournament-model"
 import { cellUnit, GameCells } from "./game-marks"
+import { HeroGlanced } from "./hero-glances"
 import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
 import "./lane-stage.css"
@@ -29,7 +31,8 @@ const LIGHTS = [
 
 /**
  * The heroes played most in each of the five lanes, with what they won there, on a stage lit by their own pictures;
- * under a line the heroes banned most. A hero leads to its page, its number to the games the number counts.
+ * under a line the heroes banned most. A hero shows its card at a glance and leads to its page, its number to the games
+ * the number counts.
  */
 export function LaneStage({ data }: { data: StatsData }) {
   const { text } = useStreamLocale()
@@ -131,10 +134,12 @@ function LaneRow({
   const figures = [played, won].filter(Boolean).join(", ")
   return (
     <li data-lead={lead || undefined}>
-      <Link className="tn-lanes-hero" to={statsHref(data.view.id, { hero, scope })}>
-        <HeroPortrait hero={hero} />
-        <strong>{hero.name}</strong>
-      </Link>
+      <HeroGlanced hero={hero}>
+        <Link className="tn-lanes-hero" to={statsHref(data.view.id, { hero, scope })}>
+          <HeroPortrait hero={hero} />
+          <strong>{hero.name}</strong>
+        </Link>
+      </HeroGlanced>
       <Link
         className="tn-lanes-games"
         to={statsHref(data.view.id, { question: { pick: [hero], lane }, scope })}
@@ -164,7 +169,7 @@ function LaneRow({
   )
 }
 
-/** The heroes banned most; each leads to the games it was banned in. */
+/** The heroes banned most, each with its name; each shows its card at a glance and leads to the games it was banned in. */
 function Bans({ data, banned, alone }: { data: StatsData; banned: HeroLine[]; alone: boolean }) {
   const { text, languageTag } = useStreamLocale()
   const only = shownText(data.counted, text)
@@ -172,24 +177,28 @@ function Bans({ data, banned, alone }: { data: StatsData; banned: HeroLine[]; al
   return (
     <section className="tn-lanes-bans" data-alone={alone || undefined}>
       <h3>
-        {text("Bị cấm nhiều nhất", "Banned most")}
+        <span className="tn-lanes-ban-title">
+          <BanSign />
+          {text("Bị cấm nhiều nhất", "Banned most")}
+        </span>
         {only && <small>{text(`trong ${shown}${only}`, `in ${shown}${only}`)}</small>}
       </h3>
       <ol>
         {banned.map(({ hero, bans }) => (
           <li key={hero.key}>
-            <Link
-              to={statsHref(data.view.id, { hero, list: "bans", scope: data.period?.key })}
-              aria-label={text(
-                `${hero.name}: bị cấm ${gamesText(bans, text, languageTag)}`,
-                `${hero.name}: banned in ${gamesText(bans, text, languageTag)}`,
-              )}
-              title={hero.name}
-            >
-              <HeroPortrait hero={hero} banned />
-              <b>{bans.toLocaleString(languageTag)}</b>
-              <span className="tn-lanes-ban-name">{hero.name}</span>
-            </Link>
+            <HeroGlanced hero={hero}>
+              <Link
+                to={statsHref(data.view.id, { hero, list: "bans", scope: data.period?.key })}
+                aria-label={text(
+                  `${hero.name}: bị cấm ${gamesText(bans, text, languageTag)}`,
+                  `${hero.name}: banned in ${gamesText(bans, text, languageTag)}`,
+                )}
+              >
+                <HeroPortrait hero={hero} banned />
+                <b>{bans.toLocaleString(languageTag)}</b>
+                <span className="tn-lanes-ban-name">{hero.name}</span>
+              </Link>
+            </HeroGlanced>
           </li>
         ))}
       </ol>

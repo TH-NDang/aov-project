@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react"
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react"
 import { Link } from "react-router"
 import { legName } from "@aov/community-contracts/stage-legs"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { useFold } from "@aov/ui/hooks/use-fold"
@@ -17,8 +17,9 @@ import { competitionMatchHref, matchState, type CompetitionMatch } from "../../.
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { dayMonth } from "../../../lib/match-time"
 import { openingBox, openingPart, type RoundBox, type RoundPart } from "../../../lib/schedule-rounds"
+import { useGlanceSheet } from "../../../lib/use-glance-sheet"
 import { useNow } from "../../../lib/use-now"
-import { MatchPeek } from "./match-peek"
+import { MatchPeek, MatchPeekCard } from "./match-peek"
 import "./schedule-rounds.css"
 
 type Say = (vi: string, en: string) => string
@@ -79,11 +80,14 @@ function Side({ side }: { side: MatchSide }) {
   )
 }
 
+/** Opens a match in the sheet; `from` is the line pressed, where the focus goes back once the sheet closes. */
+type RoundPeek = (entry: CompetitionMatch, from: HTMLElement) => void
+
 /**
  * One match on a line of a round: its time, then both teams facing each other across their scores. Pointing at it
  * shows the match at a glance; on a phone a tap opens that in a sheet (`onPeek`), where the way on to its page is.
  */
-function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: (entry: CompetitionMatch) => void }) {
+function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: RoundPeek }) {
   const { text, languageTag } = useStreamLocale()
   const now = useNow()
   const { match, competition } = entry
@@ -92,7 +96,7 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: (entr
   const peek = (event: MouseEvent) => {
     if (!onPeek || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
-    onPeek(entry)
+    onPeek(entry, event.currentTarget as HTMLElement)
   }
   const said =
     a.score != null && b.score != null
@@ -103,6 +107,7 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: (entr
       className="tn-roundbox-match"
       to={competitionMatchHref(competition.id, match.key)}
       onClick={peek}
+      aria-haspopup={onPeek ? "dialog" : undefined}
       aria-label={said}
       data-live={live || undefined}
       data-pending={matchState(entry, now) === "PENDING" || undefined}
@@ -129,9 +134,7 @@ function RoundMatch({ entry, onPeek }: { entry: CompetitionMatch; onPeek?: (entr
   return (
     <HoverCard openDelay={280} closeDelay={120}>
       <HoverCardTrigger asChild>{row}</HoverCardTrigger>
-      <HoverCardContent side="right" align="start" sideOffset={10} collisionPadding={12} className="tn-peek-card">
-        <MatchPeek entry={entry} />
-      </HoverCardContent>
+      <MatchPeekCard entry={entry} offset={10} />
     </HoverCard>
   )
 }
@@ -149,17 +152,7 @@ function dayGroups(box: RoundBox, timeZone: string) {
   return groups
 }
 
-function Box({
-  box,
-  part,
-  next,
-  onPeek,
-}: {
-  box: RoundBox
-  part: RoundPart
-  next: boolean
-  onPeek?: (entry: CompetitionMatch) => void
-}) {
+function Box({ box, part, next, onPeek }: { box: RoundBox; part: RoundPart; next: boolean; onPeek?: RoundPeek }) {
   const { text, languageTag } = useStreamLocale()
   const timeZone = useUserTimeZone()
   const groups = dayGroups(box, timeZone)
@@ -281,7 +274,7 @@ export function ScheduleRounds({
 }) {
   const { text, languageTag } = useStreamLocale()
   const compact = usePageLayout() === "compact"
-  const [peek, setPeek] = useState<CompetitionMatch | null>(null)
+  const sheet = useGlanceSheet<CompetitionMatch>()
   const row = useRef<HTMLDivElement>(null)
   const ahead = parts.some((part) => part.boxes.some((box) => box.entries.some(upcoming)))
   const opening = ahead ? openingPart(parts, upcoming) : null
@@ -318,16 +311,16 @@ export function ScheduleRounds({
                 box={box}
                 part={part}
                 next={box.key === next?.key}
-                onPeek={compact ? setPeek : undefined}
+                onPeek={compact ? sheet.show : undefined}
               />
             ))}
           </FoldedPart>
         ))}
       </div>
       {compact && (
-        <PublicDrawer open={peek != null} onOpenChange={(open) => !open && setPeek(null)}>
-          <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")}>
-            {peek && <MatchPeek entry={peek} />}
+        <PublicDrawer {...sheet.root}>
+          <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")} {...sheet.content}>
+            {sheet.shown && <MatchPeek entry={sheet.shown} />}
           </PublicDrawerContent>
         </PublicDrawer>
       )}

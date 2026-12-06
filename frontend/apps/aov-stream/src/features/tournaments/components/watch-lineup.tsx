@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import type { GameSide, Lane } from "@aov/community-contracts"
+import type { Lane } from "@aov/community-contracts"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { ObjectiveMark } from "../../../components/objective-mark"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -12,13 +12,10 @@ import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { KIND_NAMES, shortName } from "../../../lib/watch-words"
 import { nicknameOf } from "./loadout-names"
 import { ReferenceArt } from "./reference-art"
-import { BanFace, banPlace, Board, SideHead, useHeroNames } from "./watch-board"
+import { BanFace, banPlace, BanRow, Board, SideHead, sideOf, useHeroNames } from "./watch-board"
 import "./watch-lineup.css"
 
 const LANES = Object.keys(LANE_NAMES) as Lane[]
-
-const sideOf = ({ game, sides }: Chapter, team: WatchTeam): GameSide | undefined =>
-  game.content.sides.find(({ side }) => side === sides[team])
 
 /** How far the counts of a game go, where its record stops before the video does. */
 export function useCountedTo({ upTo }: ReturnType<typeof countsAt>) {
@@ -56,15 +53,17 @@ function Bans({ chapter, team, name }: { chapter: Chapter; team: WatchTeam; name
   const bans = sideOf(chapter, team)?.bans ?? []
   if (!bans.length) return null
   return (
-    <ol className="tn-room-bans" aria-label={text(`${name} cấm`, `Bans of ${name}`)}>
-      {bans.map((hero, index) => (
-        <li key={index}>
-          <span {...banPlace(hero)} title={heroes.ban(hero)}>
-            <BanFace game={chapter.game} hero={hero} />
-          </span>
-        </li>
-      ))}
-    </ol>
+    <BanRow>
+      <ol className="tn-room-bans" aria-label={text(`${name} cấm`, `Bans of ${name}`)}>
+        {bans.map((hero, index) => (
+          <li key={index}>
+            <span {...banPlace(hero)} title={heroes.ban(hero)}>
+              <BanFace game={chapter.game} hero={hero} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </BanRow>
   )
 }
 
@@ -84,7 +83,11 @@ function Seats({ chapter, team, name, names }: { chapter: Chapter; team: WatchTe
               ) : (
                 <span className="tn-room-blank" data-unknown="" />
               )}
-              {names && <span data-hero={!nickname || undefined}>{nickname ?? (seat && heroes.pick(seat.hero))}</span>}
+              {names && (
+                <span data-hero={!nickname || undefined} title={nickname ?? undefined}>
+                  {nickname ?? (seat && heroes.pick(seat.hero))}
+                </span>
+              )}
             </span>
           </li>
         )
@@ -111,7 +114,7 @@ export function LineupBoard({
   const { text } = useStreamLocale()
   const at = useWatch((view) => Math.floor(view.place?.clock ?? 0))
   const counts = useMemo(
-    () => (counted && chapter.moments.length > 0 ? countsAt(chapter, at) : null),
+    () => (counted && (chapter.moments.length > 0 || chapter.fights.length > 0) ? countsAt(chapter, at) : null),
     [counted, chapter, at],
   )
   const head = (team: WatchTeam) => (

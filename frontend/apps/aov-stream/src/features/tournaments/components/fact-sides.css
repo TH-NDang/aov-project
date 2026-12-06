@@ -3,13 +3,6 @@
   min-width: 0;
   gap: 12px;
 }
-.tn-fact-sides > p {
-  margin: -8px 0 0;
-  color: var(--hub-text-soft);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  line-height: 20px;
-}
 /* Blue on the left and red on the right, as the words under them say. */
 .tn-fact-sides-bar {
   display: flex;

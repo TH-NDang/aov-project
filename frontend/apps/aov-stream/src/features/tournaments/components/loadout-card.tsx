@@ -1,14 +1,21 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router"
-import type { Catalog, GameSide, Loadout, Participant, PublishedGame, Selection } from "@aov/community-contracts"
+import type {
+  Catalog,
+  EnchantmentAllocation,
+  GameSide,
+  Loadout,
+  Participant,
+  PublishedGame,
+  Selection,
+} from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { enchantmentBranches, isRecorded, type BuildView, type BuiltItem } from "../../../lib/build-view"
+import { arcanaStones, emblemSet, isRecorded, type BuildView, type BuiltItem } from "../../../lib/build-view"
 import { laneName } from "../../../lib/feed-words"
 import {
   clock,
-  hasLoadout,
   OBSERVATION_NAMES,
   present,
   referenceName,
@@ -16,15 +23,14 @@ import {
   type CatalogKind,
 } from "../../../lib/tournament-model"
 import { BuildItem } from "./build-item"
-import { BuildPath, EndSlots } from "./build-path"
+import { BuildPath } from "./build-path"
 import { heroHref, nicknameOf, SeatNames } from "./loadout-names"
+import { EmblemCluster } from "./emblem-set"
 import { ReferenceArt } from "./reference-art"
 import "./loadout-card.css"
 
 type Say = (vi: string, en: string) => string
 type Named = { catalog: Catalog; kind: CatalogKind; selection: Selection }
-
-const TIERS = ["", "I", "II", "III"]
 
 /** One thing a player had: its picture, its name and a word beside it. */
 function Line({ note, ...named }: Named & { note?: ReactNode }) {
@@ -61,7 +67,7 @@ function Part({
   whole,
   children,
 }: {
-  label?: string
+  label: string
   note?: string | null
   caveat?: (string | false | null | undefined)[]
   /** The lines take the width of the card under their name. */
@@ -70,7 +76,7 @@ function Part({
 }) {
   const said = (caveat ?? []).filter(Boolean)
   return (
-    <div data-continued={!label || undefined} data-whole={whole || undefined}>
+    <div data-whole={whole || undefined}>
       <dt>
         {label}
         {note && <small>{note}</small>}
@@ -87,30 +93,46 @@ function Part({
 const caveatOf = ({ status, note }: Loadout<unknown>, text: Say) =>
   note?.trim() || (status === "PARTIAL" ? text(...OBSERVATION_NAMES.PARTIAL) : null)
 
+/**
+ * The emblems of a player as the lineup draws them, larger, and beside them their names: the main one first with the
+ * rest of its branch, then the secondary branch. A whole set takes the width of the card.
+ */
 function Enchantments({ catalog, seat }: { catalog: Catalog; seat: Participant }) {
   const { text } = useStreamLocale()
-  const branches = enchantmentBranches(seat)
+  const set = emblemSet(seat)
   const label = text("Phù hiệu", "Enchantments")
-  if (!branches.length)
+  if (!set)
     return (
       <Part label={label}>
         <p>{text("Chưa rõ", "Not known")}</p>
       </Part>
     )
-  return branches.map(({ primary, entries }, at) => (
-    <Part
-      key={String(primary)}
-      label={at === 0 ? label : undefined}
-      note={primary ? text("nhánh chính", "primary branch") : text("nhánh phụ", "secondary branch")}
-      caveat={at === branches.length - 1 ? [caveatOf(seat.enchantments, text)] : []}
-    >
-      <ul>
-        {entries.map(({ selection, tier }, index) => (
-          <Line key={index} catalog={catalog} kind="enchantments" selection={selection} note={TIERS[tier] ?? tier} />
-        ))}
-      </ul>
+  const names = (entries: EnchantmentAllocation[]) =>
+    entries.map((entry) => referenceName(catalog, "enchantments", entry.selection, text(...UNKNOWN_REFERENCE)))
+  const [main, ...rest] = names(set.main)
+  return (
+    <Part label={label} whole={set.whole} caveat={[caveatOf(seat.enchantments, text)]}>
+      <div className="tn-loadout-emblems" data-whole={set.whole || undefined}>
+        {/* The names beside the pictures say what they show. */}
+        <span aria-hidden="true">
+          <EmblemCluster catalog={catalog} set={set} />
+        </span>
+        <p>
+          {main && (
+            <span>
+              <b>{main}</b>
+              {rest.length > 0 && `, ${rest.join(", ")}`}
+            </span>
+          )}
+          {set.secondary.length > 0 && (
+            <span>
+              <small>{text("Nhánh phụ", "Secondary")}</small> {names(set.secondary).join(", ")}
+            </span>
+          )}
+        </p>
+      </div>
     </Part>
-  ))
+  )
 }
 
 /** When the source showed the inventory that stands in for the items nobody wrote down. */
@@ -120,8 +142,8 @@ function inventoryNote({ atSeconds }: BuildView, duration: number | null | undef
 }
 
 /**
- * The items of a player: the slots they ended with, then the path that led there. An inventory the source showed stands
- * in, with when it was shown, while nobody wrote the items down.
+ * The items of a player: the path of what was built, each item with what became of it. An inventory the source showed
+ * stands in, with when it was shown, while nobody wrote the items down.
  */
 function Items({ game, build, wide }: { game: PublishedGame; build: BuildView | null; wide: boolean }) {
   const { text } = useStreamLocale()
@@ -155,22 +177,9 @@ function Items({ game, build, wide }: { game: PublishedGame; build: BuildView | 
       </Part>
     )
   return (
-    <>
-      <Part label={text("Cuối ván", "End of game")}>
-        {end.length > 0 ? (
-          <EndSlots catalog={catalog} build={build} />
-        ) : (
-          <p>{text("Đã bán hết", "Everything was sold")}</p>
-        )}
-      </Part>
-      <Part
-        label={text("Lộ trình lên đồ", "Build path")}
-        note={text(`${path.length} món`, `${path.length} items`)}
-        whole
-      >
-        <BuildPath catalog={catalog} path={path} duration={content.durationSeconds} wide={wide} />
-      </Part>
-    </>
+    <Part label={text("Lộ trình lên đồ", "Build path")} note={text(`${path.length} món`, `${path.length} items`)} whole>
+      <BuildPath catalog={catalog} path={path} duration={content.durationSeconds} wide={wide} />
+    </Part>
   )
 }
 
@@ -198,8 +207,9 @@ function Doors({ game, seat, hero }: { game: PublishedGame; seat: Participant; h
 }
 
 /**
- * Everything recorded of one player of a game: the hero, the spell, the enchantments by branch, the arcana, and the
- * items they ended with and the path that led there. `build` are the items the lineup shows at the moment.
+ * Everything recorded of one player of a game: the hero, the spell, the enchantments by branch, the stones of the
+ * arcana page with how many of each, and the path of the items built. `build` are the items the lineup shows at the
+ * moment.
  */
 export function LoadoutCard({
   game,
@@ -216,6 +226,7 @@ export function LoadoutCard({
   const wide = usePageLayout() === "wide"
   const { catalog } = game
   const team = game.teams[side.teamId]
+  const stones = arcanaStones(seat, catalog)
   return (
     <div className="tn-loadout-card">
       <header>
@@ -237,11 +248,17 @@ export function LoadoutCard({
             )}
           </Part>
           <Enchantments catalog={catalog} seat={seat} />
-          {hasLoadout(seat, "arcana") && (
+          {stones.length > 0 && (
             <Part label={text("Bảng ngọc", "Arcana")} caveat={[caveatOf(seat.arcana, text)]}>
-              <ul>
-                {seat.arcana.entries.map(({ selection, count }, index) => (
-                  <Line key={index} catalog={catalog} kind="arcana" selection={selection} note={`×${count}`} />
+              <ul className="tn-loadout-stones">
+                {stones.map((stone, index) => (
+                  <Line
+                    key={index}
+                    catalog={catalog}
+                    kind="arcana"
+                    selection={stone.selection}
+                    note={<span className="tn-loadout-count">×{stone.count}</span>}
+                  />
                 ))}
               </ul>
             </Part>

@@ -1,6 +1,6 @@
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { matchUnderway } from "./competition-model.ts"
-import { dayMoment } from "./match-days.ts"
+import { dayMoment, playDay } from "./match-days.ts"
 import type { CompetitionMatch } from "./match-model.ts"
 import { plannedDay } from "./match-schedule.ts"
 
@@ -46,4 +46,25 @@ export function scheduleDayMarks(
   const ahead = marks.filter((mark) => mark.day >= today).length
   const last = marks.length - Math.max(0, ahead - (size - back))
   return marks.slice(Math.max(0, last - size), last)
+}
+
+/**
+ * Whether a match listed under a day of a calendar kept in another zone starts on another day for a reader in
+ * `timeZone`: 13:00 in Vietnam on the 5th is 22:00 on the 4th in Los Angeles. A match with only its day has that day
+ * everywhere.
+ */
+export function startsOnAnotherDay(entry: CompetitionMatch, day: string, timeZone: string) {
+  const own = dayKeyInZone(entry.match.scheduledAt, timeZone)
+  return own !== "" && own !== day
+}
+
+/**
+ * The matches of one day of a calendar kept in `zone`, the day a month calendar counts them on: those with an hour
+ * earliest first, then those that only have the day, in the order of the plan.
+ */
+export function matchesOnDay(entries: CompetitionMatch[], day: string, zone: string): CompetitionMatch[] {
+  const start = (entry: CompetitionMatch) => Date.parse(entry.match.scheduledAt || "")
+  const own = entries.filter((entry) => playDay(entry, zone) === day)
+  const timed = own.filter((entry) => !Number.isNaN(start(entry))).sort((x, y) => start(x) - start(y))
+  return [...timed, ...own.filter((entry) => Number.isNaN(start(entry)))]
 }

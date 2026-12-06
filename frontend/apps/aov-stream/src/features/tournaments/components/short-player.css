@@ -1,0 +1,67 @@
+/* A Short played on the page: a dialog around a tall player, what it shows above and a way to YouTube below. */
+.tn-shortplayer {
+  --public-bottom-body-padding: 0 16px 16px;
+}
+.tn-shortplayer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 12px;
+  color: var(--hub-text);
+}
+.tn-shortplayer-head > svg {
+  flex: none;
+  color: var(--aov-medal-gold);
+}
+.tn-shortplayer-head > h2 {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-shortplayer-frame {
+  overflow: hidden;
+  width: min(100%, calc((100dvh - 190px) * 9 / 16));
+  margin-inline: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--hub-radius-sm);
+  background: #000;
+}
+.tn-shortplayer-frame > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.tn-shortplayer-foot {
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-shortplayer-foot > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-text-soft);
+  text-decoration: none;
+}
+.tn-shortplayer-foot > a:hover {
+  color: var(--hub-accent);
+}
+@media (min-width: 900px) {
+  .tn-shortplayer {
+    display: grid;
+    width: min(420px, calc(100% - 48px));
+    max-width: none;
+    gap: 0;
+    padding: 16px 20px 18px;
+    border: 1px solid var(--hub-border);
+    border-radius: var(--hub-radius);
+    background: var(--hub-surface);
+    color: var(--hub-text);
+  }
+}

@@ -22,7 +22,7 @@ export function DossierMain({ view }: { view: CompetitionView }) {
   )
 }
 
-/** The narrow half: the circuit it is a season of, who runs it and where, and who brings it to the screen. */
+/** The narrow half: who runs it, how and where, and who brings it to the screen. */
 export function DossierSide({ view }: { view: CompetitionView }) {
   return (
     <div className="tn-dossier-side">
@@ -33,9 +33,9 @@ export function DossierSide({ view }: { view: CompetitionView }) {
 }
 
 /**
- * What a competition is, under what is on in it: the prize money and how it is played beside the circuit it is a
- * season of, who runs it and where, and who brings it to the screen. These had a tab of their own once. Where the
- * overview has two columns already, its halves join them instead.
+ * What a competition is, under what is on in it: the prize money and how it is played beside who runs it and where,
+ * and who brings it to the screen. These had a tab of their own once. Where the overview has two columns already, its
+ * halves join them instead.
  */
 export function CompetitionDossier({ view }: { view: CompetitionView }) {
   return (

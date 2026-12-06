@@ -9,14 +9,8 @@
 .tn-story-marks > rect {
   fill: var(--aov-stream-cream);
 }
-.tn-story-marks > rect[data-ban] {
-  opacity: 0.6;
-}
 .tn-story-marks > rect[data-ahead] {
   opacity: 0.46;
-}
-.tn-story-marks > rect[data-ahead][data-ban] {
-  opacity: 0.36;
 }
 @media (forced-colors: active) {
   .tn-story-marks > rect {

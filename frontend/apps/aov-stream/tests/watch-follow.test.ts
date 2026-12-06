@@ -165,10 +165,10 @@ test("nothing is counted in the short cut, nor in the whole video", () => {
   assert.equal(countAt(null, "all", video, 4530, 1, null), null)
 })
 
-test("the steps go through the turns and the rows of a match", () => {
+test("the steps go through the start of each draft and the rows of a match", () => {
   const stops = (length: WatchLength) => stopsOf(sgp, cuts, length)
-  assert.equal(stops("whole").length, 163)
-  assert.equal(stops("all").length, 163)
+  assert.equal(stops("whole").length, 75)
+  assert.equal(stops("all").length, 75)
   assert.equal(stops("games").length, 69)
   assert.equal(stops("quick").length, 22)
   for (const length of ["whole", "games", "quick"] as const)

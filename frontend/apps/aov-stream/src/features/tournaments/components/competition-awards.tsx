@@ -6,6 +6,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { awardTeam } from "../../../lib/crew-model"
 import { useEntryState } from "../../../lib/use-entry-state"
+import { Section } from "./section"
 import "./competition-awards.css"
 
 function Award({ view, award }: { view: CompetitionView; award: TournamentAward }) {
@@ -53,7 +54,8 @@ function Award({ view, award }: { view: CompetitionView; award: TournamentAward 
 
 /**
  * Awards grouped by title, since a weekly award names several players. The first `preview` titles show; the rest
- * unfold. `wide` sets the titles side by side, where the card has a page's full width.
+ * unfold. `wide` sets the titles side by side under a section's heading, where they have a page's full width; else
+ * they make a card of a side column.
  */
 export function CompetitionAwards({
   view,
@@ -73,13 +75,13 @@ export function CompetitionAwards({
   const all = [...groups]
   const shown = open ? all : all.slice(0, preview)
   const hidden = all.length - shown.length
-  return (
-    <section className="tn-side-card">
-      <h2>{text("Giải thưởng cá nhân", "Individual awards")}</h2>
+  const title = text("Giải thưởng cá nhân", "Individual awards")
+  const list = (
+    <>
       <dl className="tn-awards" data-wide={wide || undefined}>
-        {shown.map(([title, awards]) => (
-          <div key={title}>
-            <dt>{title}</dt>
+        {shown.map(([name, awards]) => (
+          <div key={name}>
+            <dt>{name}</dt>
             <dd>
               <ul>
                 {awards.map((award, index) => (
@@ -94,6 +96,13 @@ export function CompetitionAwards({
         fold={{ folds: all.length > preview, open, toggle: () => setOpen(!open) }}
         more={text(`Xem thêm ${hidden} giải thưởng`, `Show ${hidden} more ${hidden === 1 ? "award" : "awards"}`)}
       />
+    </>
+  )
+  if (wide) return <Section title={title}>{list}</Section>
+  return (
+    <section className="tn-side-card" data-toc={title}>
+      <h2>{title}</h2>
+      {list}
     </section>
   )
 }

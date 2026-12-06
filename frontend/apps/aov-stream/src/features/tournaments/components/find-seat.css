@@ -30,8 +30,9 @@
   outline-offset: 1px;
   animation: tn-find-placed calc(160ms * var(--entrance, 1)) ease-out;
 }
+/* A banned hero is ringed in the bronze every ban of the statistics wears. */
 .tn-find-seat[data-banned] {
-  outline-color: rgb(255 255 255 / 70%);
+  outline-color: var(--draft-ban);
 }
 .tn-find-seat[data-filled]:is(:hover, [aria-expanded="true"]) {
   outline-color: var(--hub-accent-strong);

@@ -15,7 +15,7 @@ import "./fact-records.css"
 
 export type Records = { teams: TeamHeroRecord[]; pairs: PairRecord[]; duels: PairRecord[] }
 
-/** The pixels the cells of the longest record may take, on the narrowest screen of each layout. */
+/** The pixels the bar of the longest record may take, on the narrowest screen of each layout. */
 const TRACK = { compact: 186, wide: 232 }
 
 type RecordRow = {
@@ -30,7 +30,7 @@ type RecordRow = {
 
 /**
  * The records a competition is remembered by: of one hero with a team, of two heroes side by side and of one against
- * another, each as its games. One cell is one game and has the same width in all of them, so they compare.
+ * another, each as a bar of its games. A game takes the same length of bar in all of them, so they compare.
  */
 export function FactRecords({ data, records: { teams, pairs, duels } }: { data: StatsData; records: Records }) {
   const { text } = useStreamLocale()
@@ -120,7 +120,7 @@ export function FactRecords({ data, records: { teams, pairs, duels } }: { data: 
                     <span>
                       <FactWords words={words} />
                     </span>
-                    <GameCells wins={wins} losses={losses} unit={unit} whole={longest} height={14} />
+                    <GameCells wins={wins} losses={losses} unit={unit} whole={longest} />
                     {note && <small>{note}</small>}
                   </FactRow>
                 ))}

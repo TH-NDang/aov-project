@@ -15,9 +15,9 @@ test("beside the video stands the companion, under both the bar", () => {
   assert.equal(room(1366, 768), "side 1046 × 588 320 76 short")
   assert.equal(room(1440, 789), "side 1120 × 630 320 76 roomy")
   assert.equal(room(1536, 730), "side 1163 × 654 373 76 roomy")
-  assert.equal(room(1920, 953), "side 1559 × 877 361 76 roomy")
-  assert.equal(room(1920, 1032), "side 1600 × 900 320 76 roomy")
-  assert.equal(room(2560, 1300), "side 2176 × 1224 384 76 roomy")
+  assert.equal(room(1920, 953), "side 1536 × 864 384 76 roomy")
+  assert.equal(room(1920, 1032), "side 1536 × 864 384 76 roomy")
+  assert.equal(room(2560, 1300), "side 2160 × 1215 400 76 roomy")
 })
 
 test("a smaller window beside the video is less dense in words", () => {
@@ -60,6 +60,12 @@ test("a window too small to have anything beside a video of 200 px stacks", () =
 test("from 1240 px on the companion has more room beside the video", () => {
   assert.equal(shapeOf(1239, 900, "STORY").companion, 296)
   assert.equal(shapeOf(1240, 900, "STORY").companion, 320)
+})
+
+test("on a large screen the companion grows with the window, a fifth of it up to 400", () => {
+  // Windows high enough that the video is as wide as the companion lets it be.
+  const least = (width: number) => shapeOf(width, Math.round(width / 1.2), "STORY").companion
+  assert.deepEqual([least(1600), least(1680), least(1920), least(2200)], [320, 336, 384, 400])
 })
 
 test("a very low window keeps a video of 210 px beside its companion", () => {

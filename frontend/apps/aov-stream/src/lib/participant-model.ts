@@ -6,8 +6,8 @@ import type {
   PlayerContent,
   TeamContent,
 } from "@aov/community-contracts"
-import { competitionChampion, finalTable } from "./champion-model.ts"
 import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
+import { finishPlaces } from "./podium.ts"
 import { teamRecord, type TeamRecord } from "./standings-model.ts"
 
 const startOf = (view: CompetitionView) =>
@@ -16,13 +16,12 @@ const startOf = (view: CompetitionView) =>
 /** Competitions by when they started, the newest first. */
 const newestFirst = (views: CompetitionView[]) => [...views].sort((a, b) => startOf(b) - startOf(a))
 
-/** The place a team took in a competition: a line of its final table, or the two sides of its final. */
-export function teamPlace(view: CompetitionView, teamId: string): string | null {
-  const line = finalTable(view).find((row) => row.team.id === teamId)
-  if (line) return line.place
-  const won = competitionChampion(view)
-  return won?.winner.id === teamId ? "1" : won?.runnerUp?.id === teamId ? "2" : null
-}
+/**
+ * The place a team took in a competition: its line of the final table, or where the podium puts it, so a team out in
+ * the last bracket's lower final is third here as it is on the competition's page.
+ */
+export const teamPlace = (view: CompetitionView, teamId: string): string | null =>
+  finishPlaces(view).get(teamId) ?? null
 
 /** The matches of a competition a team stands in. */
 export const teamMatches = (view: CompetitionView, teamId: string): CompetitionMatch[] =>

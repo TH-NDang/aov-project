@@ -14,16 +14,14 @@
 .tn-picks[data-lost] > * {
   opacity: 0.62;
 }
+/* The picks of a game the viewer has yet to watch: their places, empty. */
+.tn-picks[data-hidden] > i {
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-sunken);
+  aspect-ratio: 1;
+}
 .tn-win {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  color: var(--hub-accent-strong);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 16px;
-  white-space: nowrap;
+  --victory-size: 12px;
 }
 
 /*
@@ -100,8 +98,19 @@
 .tn-game-team[data-slot="b"] {
   grid-area: b;
 }
-.tn-game-team > strong {
+/* The name, then VICTORY for the team that won; where the row is narrow, the word stands under the name. */
+.tn-game-name {
+  display: flex;
   min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.tn-game-team[data-slot="a"] > .tn-game-name {
+  flex-direction: row-reverse;
+}
+.tn-game-name > strong {
+  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -110,7 +119,7 @@
 .tn-game-team[data-lost] {
   color: var(--hub-muted);
 }
-.tn-game-team[data-lost] > strong {
+.tn-game-team[data-lost] strong {
   font-weight: 500;
 }
 .tn-picks[data-slot="a"] {
@@ -124,15 +133,10 @@
   grid-area: go;
   color: var(--hub-muted);
 }
-/* Between the two layouts the picks take most of a row: the cup alone marks the winner. */
+/* Between the two layouts the picks take most of a row: the word of the winner is smaller. */
 @media (max-width: 1099.98px) {
-  .tn-win > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .tn-win {
+    --victory-size: 11px;
   }
 }
 /* Narrower than that, a winner's name would be cut: each team gets a row of its own. */
@@ -158,10 +162,39 @@
     flex-direction: row;
     text-align: left;
   }
+  .tn-game-team > .tn-game-name,
+  .tn-game-team[data-slot="a"] > .tn-game-name {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
   .tn-picks[data-slot="b"] {
     margin-left: 0;
   }
   .tn-game > svg {
     display: none;
+  }
+  /* Without its picks a game is one short line: its number and length, then each team, the loser dimmed. */
+  .tn-game[data-bare] {
+    --stream-image-size: 26px;
+    min-height: 54px;
+    grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "title a b";
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .tn-game[data-bare] > .tn-game-title {
+    display: grid;
+  }
+  .tn-game[data-bare] > .tn-game-team {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .tn-game[data-bare] > .tn-game-team[data-slot="a"] {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  .tn-game[data-bare] > .tn-game-team[data-slot="a"] > .tn-game-name {
+    align-items: flex-end;
   }
 }

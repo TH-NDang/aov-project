@@ -38,6 +38,14 @@ test("a line about a hero says who played it, and who banned what was asked abou
   assert.match(say(question), /26:21, ann chơi STAR, X cấm FEARED, Y cấm LOVED, X bên xanh/)
 })
 
+test("a line about one ban says the turn it was made at, where the draft's order is known", () => {
+  const drafted = feedOf([{ ...game, draft: ["BB", "RB", "BB"] }])
+  const found = findGames(drafted.games, { ...NOTHING_ASKED, banA: [heroByKey(drafted, "hated")!] })[0]!
+  const words = lineWords(drafted.view, found, { banA: [heroByKey(drafted, "hated")!] }, vi, "vi-VN")
+  assert.match(words, /X cấm HATED ở lượt 3/)
+  assert.match(say({ ban: [hero("feared"), hero("loved")] }), /X cấm FEARED, Y cấm LOVED/)
+})
+
 test("a game without a winner, a match or a length says what is known", () => {
   const bare = feedOf([{ ...game, winner: null, seconds: undefined, series: "elsewhere", mvp: undefined }])
   const [found] = findGames(bare.games, NOTHING_ASKED)

@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react"
 import type { GameContent, Reference, Side } from "@aov/community-contracts"
 import { X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { BAN_FACE } from "@aov/ui/components/draft-marks"
+import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
 import { confirmAction } from "@/components/confirm-dialog"
 import { DraftBoard, UsedHeroes, turnWords, type BoardSlot } from "../../components/game/draft-board"
 import { usePictureDrop } from "../../components/game/picture-drop"
@@ -291,17 +291,21 @@ function Collecting({
           {SIDES.map((side) => {
             const own = missing.filter((entry) => entry.side === side)
             if (!own.length) return null
+            const face = (entry: (typeof own)[number]) => (
+              <span
+                key={`${entry.kind}-${heroKeys(entry.hero)[0]}`}
+                className={entry.kind === "BAN" ? `inline-flex rounded-md ${BAN_FACE}` : "inline-flex rounded-md"}
+              >
+                <HeroIcon hero={icon(entry.hero)} size={22} title={heroWords(entry, desk)} className="rounded-md" />
+              </span>
+            )
+            const bans = own.filter((entry) => entry.kind === "BAN")
             return (
               <span key={side} className="inline-flex flex-wrap items-center gap-1">
                 <b className="font-semibold text-foreground">{desk.view.sides[side].team.shortName}</b>
-                {own.map((entry) => (
-                  <span
-                    key={`${entry.kind}-${heroKeys(entry.hero)[0]}`}
-                    className={entry.kind === "BAN" ? `inline-flex rounded-md ${BAN_FACE}` : "inline-flex rounded-md"}
-                  >
-                    <HeroIcon hero={icon(entry.hero)} size={22} title={heroWords(entry, desk)} className="rounded-md" />
-                  </span>
-                ))}
+                {own.filter((entry) => entry.kind !== "BAN").map(face)}
+                {bans.length > 0 && <BanSign className="ml-1" />}
+                {bans.map(face)}
               </span>
             )
           })}

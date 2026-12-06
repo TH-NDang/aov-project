@@ -63,13 +63,17 @@ export function playsLane({ lanes, picks }: Pick<HeroLine, "lanes" | "picks">, l
   return games >= 5 || (games > 0 && games >= picks / 5)
 }
 
-/** Which of the heroes the list holds, once it is narrowed to a lane, and what their figures count. */
+/**
+ * The heroes the list holds once it is narrowed to a lane: how many, which of them belong to the lane, and that their
+ * figures still count every lane.
+ */
 export function laneNote(heroes: number, lane: Lane, text: Say) {
   const where = text(...LANE_WORDS[lane])
-  return text(
-    `${heroes} tướng chơi ${where} từ 5 ván hoặc 20% lượt chọn. Số liệu tính cả các đường khác.`,
-    `${heroes === 1 ? "1 hero with 5 games or 20% of its" : `${heroes} heroes with 5 games or 20% of their`} picks ${where}. The figures count every lane.`,
-  )
+  return {
+    count: text(`${heroes} tướng`, `${heroes} ${heroes === 1 ? "hero" : "heroes"}`),
+    rule: text(`Tướng chơi ${where} từ 5 ván hoặc 20% lượt chọn`, `Heroes with 5 games or 20% of their picks ${where}`),
+    figures: text("Số liệu tính mọi đường.", "The figures count every lane."),
+  }
 }
 
 /** A name the way a reader types it: without tone marks, apostrophes or spaces. */

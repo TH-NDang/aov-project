@@ -43,18 +43,13 @@
 .tn-pool thead a:hover {
   color: var(--hub-accent-strong);
 }
-.tn-pool thead small {
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-}
-/* A game the team won, as the list of games above says it: the number in full text, the word in the accent. */
+/* A game the team won, as the list of games above says it: the number in full text, VICTORY under it. */
 .tn-pool thead th[data-won] a {
   color: var(--hub-text);
 }
-.tn-pool thead th[data-won] small {
-  color: var(--hub-accent-strong);
-  font-weight: 700;
+.tn-pool-won {
+  --victory-size: 10px;
+  margin-top: 3px;
 }
 .tn-pool tbody th {
   padding: 4px 12px 4px 0;
@@ -114,8 +109,13 @@
   .tn-pool td {
     padding: 3px 1px;
   }
-  .tn-pool thead small {
-    display: none;
+  /* Too narrow for the word, which is left to be read. */
+  .tn-pool-won {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .tn-pool-player {
     gap: 5px;

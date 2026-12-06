@@ -157,3 +157,26 @@ export function swissMap(view: CompetitionView, stage: CompetitionStage): SwissM
   }
   return { need, rounds, columns }
 }
+
+/** Whether a group holds a team: the team plays one of its matches, or waits in it to be paired. */
+export function groupHolds(group: SwissGroup, team: string) {
+  return (
+    group.waiting.includes(team) ||
+    group.matches.some((entry) => sideTeam(entry, "a") === team || sideTeam(entry, "b") === team)
+  )
+}
+
+/**
+ * Where a team stands on the sheet now: the last frame that holds it, the group of the round it plays or waits in, or
+ * the record that ended its stage. Null for a team the sheet does not hold.
+ */
+export function swissPlace(map: SwissMap, team: string): { column: number; record: string } | null {
+  for (let column = map.columns.length - 1; column >= 0; column--) {
+    const { on, groups, out } = map.columns[column]!
+    const exit = [...on, ...out].find(({ teams }) => teams.includes(team))
+    if (exit) return { column, record: key(exit.won, exit.lost) }
+    const group = groups.find((candidate) => groupHolds(candidate, team))
+    if (group) return { column, record: key(group.won, group.lost) }
+  }
+  return null
+}

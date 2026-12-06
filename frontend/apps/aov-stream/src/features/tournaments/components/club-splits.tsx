@@ -17,10 +17,10 @@ import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./club-splits.css"
 
-/** The cells stand in line with the name and the record, or on a line of their own under them. */
+/** The bar stands in line with the name and the record, or on a line of its own under them. */
 type Form = "line" | "block"
-/** How tall the cell of a game won is. */
-const HEIGHT: Record<Form, number> = { line: 16, block: 26 }
+/** How tall the bar is. */
+const HEIGHT: Record<Form, number> = { line: 12, block: 16 }
 
 type Split = { key: string; name: string; side?: Side; tally: Tally; asked: Partial<Question> }
 
@@ -78,16 +78,20 @@ export function ClubSplits({ data, record }: { data: StatsData; record: TeamReco
     asked: { min, max },
   }))
   const [won, lost] = [averageLength(record, true), averageLength(record, false)]
+  // "On average" is said once, with the first length told.
   const average = [
-    won && text(`ván thắng trung bình ${clock(won)}`, `games won last ${clock(won)} on average`),
-    lost && text(`ván thua trung bình ${clock(lost)}`, `games lost ${clock(lost)}`),
+    won && text(`thắng trung bình ${clock(won)}`, `games won last ${clock(won)} on average`),
+    lost &&
+      (won
+        ? text(`thua ${clock(lost)}`, `games lost ${clock(lost)}`)
+        : text(`thua trung bình ${clock(lost)}`, `games lost last ${clock(lost)} on average`)),
   ].filter(Boolean)
   return (
     <div className="tn-club-split-lists">
       <Section
         title={text("Bên xanh, bên đỏ", "Blue side, red side")}
         note={text(
-          `${blue.games} trong ${games.length} ván ở bên xanh`,
+          `${blue.games}/${games.length} ván ở bên xanh`,
           `${blue.games} of ${games.length} games on the blue side`,
         )}
       >

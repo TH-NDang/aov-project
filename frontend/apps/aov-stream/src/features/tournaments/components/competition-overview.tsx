@@ -2,7 +2,7 @@ import type { CompetitionStatistics, CompetitionView } from "@aov/community-cont
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MatchSpotlight } from "../../../components/match-spotlight"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { competitionStatus, isElimination, matchStrip } from "../../../lib/competition-model"
+import { competitionStatus, isElimination, matchStrip, matchUnderway } from "../../../lib/competition-model"
 import type { CompetitionTab } from "../../../lib/competition-tabs"
 import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
@@ -19,20 +19,25 @@ import { Section } from "./section"
 import { StageJourney } from "./stage-journey"
 import { StandingsTable } from "./standings-table"
 import { TeamWall } from "./team-wall"
-import { NextUp, TodayMatches } from "./today-matches"
+import type { StageDoor } from "./phase-meter"
+import { TodayMatches } from "./today-matches"
 import { TopHeroes } from "./top-heroes"
 import "./competition-overview.css"
 
 type Open = (tab: CompetitionTab) => void
 
-/** The match a reader came for: the one on now, or the next one whose teams are known. */
+/**
+ * The match a reader came for: the one on now, or the next one whose teams are known. Of two on now, the one that
+ * started last: an older one is often over already, its result not entered yet.
+ */
 function Spotlight({ matches }: { matches: CompetitionMatch[] }) {
   const { languageTag } = useStreamLocale()
   const now = useNow()
-  const ahead = matchStrip(matches, now, 4, 0).find(
+  const open = matchStrip(matches, now, 4, 0).filter(
     (entry) => entry.result?.scoreA == null && matchSides(entry, languageTag).every((side) => side.known),
   )
-  return ahead ? <MatchSpotlight entry={ahead} /> : null
+  const pick = open.filter((entry) => matchUnderway(entry, now)).at(-1) ?? open[0]
+  return pick ? <MatchSpotlight entry={pick} /> : null
 }
 
 /**
@@ -95,12 +100,7 @@ function OnNow({ view, matches, open }: { view: CompetitionView; matches: Compet
   const stage = phase && <StageNow view={view} phase={phase} board={board} open={open} />
   // Before anybody has played, the teams say more than a table of zeros.
   const wall = !begun && <TeamWall view={view} open={() => open("teams")} />
-  const day = (
-    <>
-      <TodayMatches matches={matches} open={() => open("matches")} />
-      <NextUp matches={matches} board={board} stage={phase?.stage.code} />
-    </>
-  )
+  const day = <TodayMatches matches={matches} board={board} stage={phase?.stage.code} open={() => open("matches")} />
   const awards = <CompetitionAwards view={view} preview={3} />
   // A phone reads down one column: the match to watch, the day's matches, where the stage stands, then what the
   // competition is.
@@ -142,11 +142,14 @@ export function CompetitionOverview({
   matches,
   statistics,
   openTab,
+  stages,
 }: {
   view: CompetitionView
   matches: CompetitionMatch[]
   statistics: CompetitionStatistics | null
   openTab: Open
+  /** Where a stage opens on the schedule. */
+  stages: StageDoor
 }) {
   const { text } = useStreamLocale()
   const { plan } = view.content
@@ -172,7 +175,7 @@ export function CompetitionOverview({
       {finished ? (
         <>
           <Podium view={view} matches={matches} />
-          <StageJourney view={view} />
+          <StageJourney view={view} door={stages} />
         </>
       ) : (
         <OnNow view={view} matches={matches} open={openTab} />

@@ -22,6 +22,7 @@ import { CompetitionTeams } from "../components/competition-teams"
 import { ScheduleHead } from "../components/schedule-head"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
 import { SeasonSwitch } from "../components/season-switch"
+import { MatchGlances } from "../components/match-glances"
 import { SectionNav } from "../components/section-nav"
 import type { StageDoor } from "../components/phase-meter"
 import { StreamHead } from "../../../components/stream-head"
@@ -179,60 +180,65 @@ export function PublicCompetitionPage() {
           `${tournament.name}: schedule, results, standings and teams of the Arena of Valor tournament.`,
         )}
       />
-      <div ref={page} className="cp-container tn-comp">
-        <CompetitionHead
-          view={view}
-          head={head}
-          trail={<PlaceTrail places={places} current={<SeasonSwitch view={view} />} />}
-          stages={stages}
-          actions={<EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />}
-        />
-        {compact ? (
-          <div className="tn-sticky-tabs">{tabRow}</div>
-        ) : (
-          <PlaceBar
+      <MatchGlances>
+        <div ref={page} className="cp-container tn-comp">
+          <CompetitionHead
+            view={view}
             head={head}
-            places={places}
-            name={circuit ? seasonName(tournament.name, circuit.name) : tournament.name}
-            mark={
-              <StreamImage
-                src={tournament.logoUrl}
-                darkSrc={tournament.logoDarkUrl}
-                logo
-                mark={circuitMarkOf(circuit?.code)}
-                name={tournament.name}
-              />
-            }
-            tabs={tabRow}
+            trail={<PlaceTrail places={places} current={<SeasonSwitch view={view} />} />}
+            stages={stages}
+            actions={<EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />}
           />
-        )}
-        {tab === "overview" && (
-          <CompetitionOverview view={view} matches={matches} statistics={counted} openTab={openTab} />
-        )}
-        {tab === "matches" && (
-          <AskedStage value={asked}>
-            <div className="tn-stack">
-              <ScheduleHead view={view} />
-              <CompetitionSchedule entries={matches} board={<StandingsTab view={view} />} />
-            </div>
-          </AskedStage>
-        )}
-        {tab === "stats" &&
-          (counted ? (
-            <StatisticsTab view={view} />
-          ) : statistics.isError && !statistics.isFetching ? (
-            <div className="hub-state" role="alert">
-              <h2>{text("Chưa tải được thống kê", "The statistics could not be loaded")}</h2>
-              <button type="button" className="cp-button" onClick={() => void statistics.refetch()}>
-                {text("Thử lại", "Retry")}
-              </button>
-            </div>
+          {compact ? (
+            <div className="tn-sticky-tabs">{tabRow}</div>
           ) : (
-            <TabSkeleton label={text("Đang tải thống kê…", "Loading statistics…")} />
-          ))}
-        {tab === "teams" && <CompetitionTeams view={view} />}
-        <SectionNav root={page} />
-      </div>
+            <PlaceBar
+              head={head}
+              places={places}
+              name={circuit ? seasonName(tournament.name, circuit.name) : tournament.name}
+              mark={
+                <StreamImage
+                  src={tournament.logoUrl}
+                  darkSrc={tournament.logoDarkUrl}
+                  logo
+                  mark={circuitMarkOf(circuit?.code)}
+                  name={tournament.name}
+                />
+              }
+              tabs={tabRow}
+            />
+          )}
+          {tab === "overview" && (
+            <CompetitionOverview view={view} matches={matches} statistics={counted} openTab={openTab} stages={stages} />
+          )}
+          {tab === "matches" && (
+            <AskedStage value={asked}>
+              <div className="tn-stack">
+                <CompetitionSchedule
+                  entries={matches}
+                  board={<StandingsTab view={view} />}
+                  head={(tools) => <ScheduleHead view={view} tools={tools} />}
+                />
+              </div>
+            </AskedStage>
+          )}
+          {tab === "stats" &&
+            (counted ? (
+              <StatisticsTab view={view} />
+            ) : statistics.isError && !statistics.isFetching ? (
+              <div className="hub-state" role="alert">
+                <h2>{text("Chưa tải được thống kê", "The statistics could not be loaded")}</h2>
+                <button type="button" className="cp-button" onClick={() => void statistics.refetch()}>
+                  {text("Thử lại", "Retry")}
+                </button>
+              </div>
+            ) : (
+              <TabSkeleton label={text("Đang tải thống kê…", "Loading statistics…")} />
+            ))}
+          {tab === "teams" && <CompetitionTeams view={view} />}
+          <SectionNav root={page} />
+        </div>
+      </MatchGlances>
     </StreamShell>
   )
 }

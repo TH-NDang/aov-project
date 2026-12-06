@@ -13,7 +13,7 @@ import { useFold } from "../../../lib/use-fold"
 import { useWidth } from "../../../lib/use-width"
 import { ChoiceTrack } from "./choice-track"
 import { ChoiceWords } from "./choice-words"
-import { cellUnit, GameCells } from "./game-marks"
+import { cellUnit, GameCells, GameTallyLegend } from "./game-marks"
 import { HeroPortrait } from "./hero-portrait"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
@@ -23,21 +23,21 @@ type Wing = "with" | "against"
 
 /** Heroes of a wing before the reader asks for all of them. */
 const SHOWN = 6
-/** Where the one list of a compact layout is narrower, the cells of a row stand under its name. */
+/** Where the one list of a compact layout is narrower, the bar of a row stands under its name. */
 const NARROW = 640
-/** What a row holds besides its cells: the portrait, the name, the record and the gaps; less where the name is above. */
+/** What a row holds besides its bar: the portrait, the name, the record and the gaps; less where the name is above. */
 const BESIDE = { wing: 320, line: 344, lines: 48 }
-/** A bar stands in for cells that would be too thin; longer ones would not compare any more. */
+/** The longest bar where a game would take less than three pixels; longer ones would not compare any more. */
 const LONGEST_BAR = 180
 
-/** The cells of a row, or a bar of the same length where a cell would be thinner than three pixels. */
+/** The bar of a row, as long as its games, or shared out over the track where a game would take less than three pixels. */
 function Marks({ mate: { wins, losses }, longest, track }: { mate: HeroMate; longest: number; track: number }) {
   const unit = cellUnit(longest, track)
   const games = wins + losses
   const width = Math.max(4, (Math.min(track, LONGEST_BAR) * games) / longest)
   return (
     <span className="tn-wings-marks" style={unit < 3 ? { width } : undefined}>
-      <GameCells wins={wins} losses={losses} unit={unit} whole={games} height={18} />
+      <GameCells wins={wins} losses={losses} unit={unit} whole={games} />
     </span>
   )
 }
@@ -187,7 +187,7 @@ export function HeroWings({ data, record }: { data: StatsData; record: HeroRecor
     <Section
       id="hero-wings"
       title={text("Đi cùng ai, gặp ai", "With whom, against whom")}
-      note={text(`vạch cao là ván ${hero.name} thắng`, `tall marks are games ${hero.name} won`)}
+      note={<GameTallyLegend who={hero.name} />}
       control={!compact && orders}
     >
       {compact ? (

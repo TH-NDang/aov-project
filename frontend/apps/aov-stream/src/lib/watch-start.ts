@@ -180,7 +180,7 @@ export function startWords(
     case "LIVE":
       return { title: text("Xem trực tiếp", "Watch live"), line: text("Đang diễn ra", "On now") }
     case "BACK": {
-      const words = placeWords(view, text, false)
+      const words = placeWords(view, text)
       const line = words.charAt(0).toLocaleLowerCase("vi-VN") + words.slice(1)
       return { title: text("Về phòng xem", "Back to the room"), line }
     }

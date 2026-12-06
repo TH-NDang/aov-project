@@ -46,16 +46,26 @@
   align-content: center;
   row-gap: 12px;
 }
-/* A side of the map has its own colour, won games solid and lost ones pale like everywhere else. */
-.tn-club-splits > li > [data-side="BLUE"] {
-  --hub-accent: var(--hub-blue);
-}
-.tn-club-splits > li > [data-side="RED"] {
-  --hub-accent: var(--hub-red);
-}
 .tn-club-splits strong {
   font-weight: 600;
   white-space: nowrap;
+}
+/* A side of the map is told by a swatch of its colour before its name; its bar is won and lost like every other. */
+.tn-club-splits > li > [data-side] > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tn-club-splits > li > [data-side] > strong::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--hub-blue);
+}
+.tn-club-splits > li > [data-side="RED"] > strong::before {
+  background: var(--hub-red);
 }
 .tn-club-split-cells {
   display: grid;
@@ -98,5 +108,10 @@
   .tn-club-splits[data-form="block"] > li > a {
     min-height: 88px;
     row-gap: 10px;
+  }
+}
+@media (forced-colors: active) {
+  .tn-club-splits > li > [data-side] > strong::before {
+    forced-color-adjust: none;
   }
 }

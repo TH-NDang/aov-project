@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { Fight, GameContent, YouTubeVideo } from "@aov/community-contracts"
 import { readFarEnough, shortChoices } from "../src/features/esports/model/channel-shorts"
-import { FIGHT_PLACES, PLACE_GROUPS, placeName } from "../src/features/esports/model/fight-places"
+import { FIGHT_PLACES, placeName } from "@aov/ui/lib/fight-places"
+import { PLACE_GROUPS } from "../src/features/esports/model/fight-places"
 import {
   fightRows,
   fightScore,
