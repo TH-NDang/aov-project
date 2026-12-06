@@ -53,11 +53,6 @@
 .tn-loadout-card [data-whole] > dt > small {
   margin: 0;
 }
-/* The second branch of the enchantments goes on from the first. */
-.tn-loadout-card > dl > [data-continued] {
-  padding-top: 0;
-  border-top: 0;
-}
 .tn-loadout-card dt {
   color: var(--hub-text-soft);
   font-size: 13px;
@@ -71,9 +66,6 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
-}
-.tn-loadout-card [data-continued] > dt > small {
-  margin-top: 8px;
 }
 .tn-loadout-card dd {
   min-width: 0;

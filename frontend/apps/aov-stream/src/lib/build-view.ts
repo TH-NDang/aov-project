@@ -1,4 +1,5 @@
 import type {
+  ArcanaAllocation,
   BuildStep,
   Catalog,
   EnchantmentAllocation,
@@ -178,9 +179,48 @@ export function enchantmentBranches(participant: Participant): EnchantmentBranch
   })
 }
 
-/** The enchantment a player's loadout is named by: the highest tier of the primary branch. */
-export const mainEnchantment = (participant: Participant): EnchantmentAllocation | null =>
-  enchantmentBranches(participant).find((branch) => branch.primary)?.entries[0] ?? null
+/**
+ * A player's emblems as the game lays them out: the main branch from its highest tier down, then the two secondary
+ * places in the order they open, from tier I up. `whole` where more than the main emblem is known; older games record
+ * only that one.
+ */
+export type EmblemSet = { main: EnchantmentAllocation[]; secondary: EnchantmentAllocation[]; whole: boolean }
+
+export function emblemSet(participant: Participant): EmblemSet | null {
+  const branches = enchantmentBranches(participant)
+  if (!branches.length) return null
+  const main = branches.find((branch) => branch.primary)?.entries ?? []
+  const secondary = [...(branches.find((branch) => !branch.primary)?.entries ?? [])].sort((a, b) => a.tier - b.tier)
+  return { main, secondary, whole: main.length + secondary.length > 1 }
+}
+
+export type ArcanaColor = NonNullable<ArcanaAllocation["color"]>
+
+/** The colours of an arcana page, in the order the game shows them. */
+export const ARCANA_COLORS: readonly ArcanaColor[] = ["RED", "PURPLE", "GREEN"]
+
+/** One colour of an arcana page: its stones, the most placed first, and how many places they fill. */
+export type ArcanaGroup = { color: ArcanaColor | null; stones: ArcanaAllocation[]; count: number }
+
+/**
+ * A player's arcana page by colour, red, purple then green; stones of no known colour come last. None while nobody saw
+ * the page.
+ */
+export function arcanaPage(participant: Participant, catalog: Catalog): ArcanaGroup[] {
+  if (!hasLoadout(participant, "arcana")) return []
+  const stones = participant.arcana.entries.filter((entry) => present(entry.selection) && entry.count > 0)
+  const colorOf = (entry: ArcanaAllocation) => {
+    const color = entry.color ?? findReference(catalog, "arcana", entry.selection)?.color
+    return ARCANA_COLORS.find((known) => known === color) ?? null
+  }
+  return [...ARCANA_COLORS, null].flatMap((color) => {
+    const own = stones.filter((entry) => colorOf(entry) === color).sort((a, b) => b.count - a.count)
+    return own.length ? [{ color, stones: own, count: own.reduce((sum, entry) => sum + entry.count, 0) }] : []
+  })
+}
+
+/** The items of a path a player no longer held at the end: gone into a later item or sold, in the order bought. */
+export const goneSteps = (build: BuildView | null) => build?.path.filter((step) => step.fate !== "HELD") ?? []
 
 /** Whether anything but the hero is recorded of a player. */
 export const isRecorded = (participant: Participant, catalog: Catalog) =>

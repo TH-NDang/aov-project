@@ -1,5 +1,13 @@
-import type { Catalog, Participant, Selection } from "@aov/community-contracts"
-import { mainEnchantment, type BuildView, type BuiltItem, type LineupRecord, type PathStep } from "./build-view.ts"
+import type { Catalog, EnchantmentAllocation, Participant, Selection } from "@aov/community-contracts"
+import {
+  emblemSet,
+  goneSteps,
+  type BuildView,
+  type BuiltItem,
+  type EmblemSet,
+  type LineupRecord,
+  type PathStep,
+} from "./build-view.ts"
 import { clock, findReference, present, referenceName, UNKNOWN_REFERENCE } from "./tournament-model.ts"
 
 type Say = (vi: string, en: string) => string
@@ -7,17 +15,30 @@ type Say = (vi: string, en: string) => string
 /** The highest tier of an item; one below it that was given up was held on the way to another. */
 const TOP_TIER = 3
 
-/** What a reader who cannot see the pictures of a seat hears: the spell, the main enchantment and the items. */
+/** A player's emblems in words: the main branch from its highest tier down, then the secondary places. */
+function emblemWords(set: EmblemSet | null, name: (selection: Selection) => string, text: Say) {
+  if (!set) return null
+  const list = (entries: EnchantmentAllocation[]) => entries.map((entry) => name(entry.selection)).join(", ")
+  const secondary = set.secondary.length > 0 ? list(set.secondary) : null
+  if (!set.main.length) return secondary && `${text("Phù hiệu nhánh phụ", "Secondary enchantments")}: ${secondary}`
+  const main = `${text("Phù hiệu", set.whole ? "Enchantments" : "Enchantment")}: ${list(set.main)}`
+  return secondary ? `${main}; ${text("nhánh phụ", "secondary branch")}: ${secondary}` : main
+}
+
+/**
+ * What a reader who cannot see the pictures of a seat hears: the spell, the emblems, the items the player ended with
+ * and those given up on the way.
+ */
 export function loadoutWords(seat: Participant, catalog: Catalog, build: BuildView | null, text: Say): string {
   const name = (kind: "spells" | "enchantments" | "items", selection: Selection) =>
     referenceName(catalog, kind, selection, text(...UNKNOWN_REFERENCE))
-  const items = (label: string, list: BuiltItem[] = []) =>
+  const items = (label: string, list: BuiltItem[]) =>
     list.length > 0 && `${label}: ${list.map((built) => name("items", built.item)).join(", ")}`
-  const main = mainEnchantment(seat)
   const end = build?.end ?? []
+  const gone = goneSteps(build)
   const said = [
     present(seat.spell) && `${text("Phụ trợ", "Spell")}: ${name("spells", seat.spell)}`,
-    main && `${text("Phù hiệu", "Enchantment")}: ${name("enchantments", main.selection)}`,
+    emblemWords(emblemSet(seat), (selection) => name("enchantments", selection), text),
     items(
       text("Trang bị", "Items"),
       end.filter((built) => !built.protective),
@@ -27,8 +48,12 @@ export function loadoutWords(seat: Participant, catalog: Catalog, build: BuildVi
       end.filter((built) => built.protective),
     ),
     items(
+      text("Đã lên món khác", "Built into others"),
+      gone.filter((step) => step.fate === "UPGRADED"),
+    ),
+    items(
       text("Đã bán", "Sold"),
-      build?.path.filter((step) => step.fate === "SOLD"),
+      gone.filter((step) => step.fate === "SOLD"),
     ),
   ].filter(Boolean)
   return said.length ? `${said.join(". ")}.` : ""

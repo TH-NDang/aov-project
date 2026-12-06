@@ -4,11 +4,10 @@ import type { Catalog, GameSide, Loadout, Participant, PublishedGame, Selection 
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { enchantmentBranches, isRecorded, type BuildView, type BuiltItem } from "../../../lib/build-view"
+import { arcanaPage, emblemSet, isRecorded, type BuildView, type BuiltItem } from "../../../lib/build-view"
 import { laneName } from "../../../lib/feed-words"
 import {
   clock,
-  hasLoadout,
   OBSERVATION_NAMES,
   present,
   referenceName,
@@ -18,13 +17,13 @@ import {
 import { BuildItem } from "./build-item"
 import { BuildPath, EndSlots } from "./build-path"
 import { heroHref, nicknameOf, SeatNames } from "./loadout-names"
+import { ArcanaPage } from "./arcana-page"
+import { EmblemSetList } from "./emblem-set"
 import { ReferenceArt } from "./reference-art"
 import "./loadout-card.css"
 
 type Say = (vi: string, en: string) => string
 type Named = { catalog: Catalog; kind: CatalogKind; selection: Selection }
-
-const TIERS = ["", "I", "II", "III"]
 
 /** One thing a player had: its picture, its name and a word beside it. */
 function Line({ note, ...named }: Named & { note?: ReactNode }) {
@@ -61,7 +60,7 @@ function Part({
   whole,
   children,
 }: {
-  label?: string
+  label: string
   note?: string | null
   caveat?: (string | false | null | undefined)[]
   /** The lines take the width of the card under their name. */
@@ -70,7 +69,7 @@ function Part({
 }) {
   const said = (caveat ?? []).filter(Boolean)
   return (
-    <div data-continued={!label || undefined} data-whole={whole || undefined}>
+    <div data-whole={whole || undefined}>
       <dt>
         {label}
         {note && <small>{note}</small>}
@@ -87,30 +86,22 @@ function Part({
 const caveatOf = ({ status, note }: Loadout<unknown>, text: Say) =>
   note?.trim() || (status === "PARTIAL" ? text(...OBSERVATION_NAMES.PARTIAL) : null)
 
+/** The emblems of a player; a whole set takes the width of the card, the main emblem alone a line. */
 function Enchantments({ catalog, seat }: { catalog: Catalog; seat: Participant }) {
   const { text } = useStreamLocale()
-  const branches = enchantmentBranches(seat)
+  const set = emblemSet(seat)
   const label = text("Phù hiệu", "Enchantments")
-  if (!branches.length)
+  if (!set)
     return (
       <Part label={label}>
         <p>{text("Chưa rõ", "Not known")}</p>
       </Part>
     )
-  return branches.map(({ primary, entries }, at) => (
-    <Part
-      key={String(primary)}
-      label={at === 0 ? label : undefined}
-      note={primary ? text("nhánh chính", "primary branch") : text("nhánh phụ", "secondary branch")}
-      caveat={at === branches.length - 1 ? [caveatOf(seat.enchantments, text)] : []}
-    >
-      <ul>
-        {entries.map(({ selection, tier }, index) => (
-          <Line key={index} catalog={catalog} kind="enchantments" selection={selection} note={TIERS[tier] ?? tier} />
-        ))}
-      </ul>
+  return (
+    <Part label={label} whole={set.whole} caveat={[caveatOf(seat.enchantments, text)]}>
+      <EmblemSetList catalog={catalog} set={set} />
     </Part>
-  ))
+  )
 }
 
 /** When the source showed the inventory that stands in for the items nobody wrote down. */
@@ -216,6 +207,7 @@ export function LoadoutCard({
   const wide = usePageLayout() === "wide"
   const { catalog } = game
   const team = game.teams[side.teamId]
+  const arcana = arcanaPage(seat, catalog)
   return (
     <div className="tn-loadout-card">
       <header>
@@ -237,13 +229,9 @@ export function LoadoutCard({
             )}
           </Part>
           <Enchantments catalog={catalog} seat={seat} />
-          {hasLoadout(seat, "arcana") && (
-            <Part label={text("Bảng ngọc", "Arcana")} caveat={[caveatOf(seat.arcana, text)]}>
-              <ul>
-                {seat.arcana.entries.map(({ selection, count }, index) => (
-                  <Line key={index} catalog={catalog} kind="arcana" selection={selection} note={`×${count}`} />
-                ))}
-              </ul>
+          {arcana.length > 0 && (
+            <Part label={text("Bảng ngọc", "Arcana")} caveat={[caveatOf(seat.arcana, text)]} whole>
+              <ArcanaPage catalog={catalog} groups={arcana} />
             </Part>
           )}
           <Items game={game} build={build} wide={wide} />

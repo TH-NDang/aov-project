@@ -1,0 +1,67 @@
+/*
+ * An arcana page: a row for each colour, its ten places as small tiles, and the names of its stones beside them where the
+ * card is wide enough, else under them.
+ */
+.tn-arcana-page {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  container-type: inline-size;
+  list-style: none;
+}
+/* The lines of the card are flex rows; these are grids. */
+ul.tn-arcana-page > li {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas:
+    "color places"
+    ".     names";
+  align-items: center;
+  gap: 4px 8px;
+}
+.tn-arcana-color {
+  grid-area: color;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-arcana-places {
+  --reference-size: 100%;
+  --reference-radius: 4px;
+  display: grid;
+  width: min(100%, 230px);
+  grid-area: places;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+}
+.tn-arcana-places > * {
+  aspect-ratio: 1;
+}
+.tn-arcana-empty {
+  border: 1px dashed var(--hub-border-strong);
+  border-radius: 4px;
+}
+.tn-arcana-names {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  grid-area: names;
+  gap: 0 12px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-arcana-names b {
+  color: var(--hub-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@container (min-width: 500px) {
+  ul.tn-arcana-page > li {
+    grid-template-columns: 40px 230px minmax(0, 1fr);
+    grid-template-areas: "color places names";
+    gap: 0 12px;
+  }
+}

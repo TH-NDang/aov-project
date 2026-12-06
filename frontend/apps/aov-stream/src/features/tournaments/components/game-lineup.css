@@ -116,11 +116,11 @@
   justify-items: center;
   gap: 1px;
 }
-/* The number answers to a pointer wider than its figures, for its words. */
+/* The number answers to a pointer wider than its figures, for its words; small, so in the softer ink of text. */
 .tn-ban-turn {
   margin: -2px -5px;
   padding: 2px 5px;
-  color: var(--hub-muted);
+  color: var(--hub-text-soft);
   font: 600 10px/12px var(--hub-font);
   font-variant-numeric: tabular-nums;
   cursor: default;

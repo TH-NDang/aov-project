@@ -1,0 +1,56 @@
+/* The emblems of a player in two columns, the main branch and the secondary one, each line a picture, a name, a tier. */
+.tn-emblem-set {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px 16px;
+}
+.tn-emblem-set > div > small {
+  display: block;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+.tn-emblem-set ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The lines of the card are flex rows; these are grids, so the tiers of a column line up. */
+.tn-emblem-set > div > ul > li {
+  --reference-size: 24px;
+  --reference-radius: 50%;
+  display: grid;
+  min-height: 32px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.tn-emblem-set > div > ul > li > :first-child {
+  justify-self: center;
+}
+.tn-emblem-set > div > ul > li[data-main] {
+  --reference-size: 32px;
+  min-height: 40px;
+}
+/* An enchantment is a figure cut out of its picture, so it stands on a plate of the spell's shape. */
+.tn-emblem-art {
+  background: color-mix(in srgb, var(--hub-text) 8%, transparent);
+}
+.tn-emblem-set > div > ul > li > b {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.tn-emblem-set > div > ul > li[data-main] > b {
+  font-weight: 700;
+}
+/* The tier stands at the end of the line, so the numerals of a column line up. */
+.tn-emblem-set > div > ul > li > small {
+  min-width: 22px;
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
