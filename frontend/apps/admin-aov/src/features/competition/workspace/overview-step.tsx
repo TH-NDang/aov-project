@@ -153,14 +153,12 @@ export function OverviewStep({
           disabled={!ws.canEdit}
           onChange={ws.change}
         />
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <CompetitionDrawsFields plan={plan} disabled={!ws.canEdit} onChange={(draws) => ws.change("draws", draws)} />
-          <CompetitionPrizesFields
-            plan={plan}
-            disabled={!ws.canEdit}
-            onChange={(prizes) => ws.change("prizes", prizes)}
-          />
-        </div>
+        <CompetitionDrawsFields plan={plan} disabled={!ws.canEdit} onChange={(draws) => ws.change("draws", draws)} />
+        <CompetitionPrizesFields
+          plan={plan}
+          disabled={!ws.canEdit}
+          onChange={(prizes) => ws.change("prizes", prizes)}
+        />
       </div>
 
       <aside className="order-first space-y-5 xl:order-none">
