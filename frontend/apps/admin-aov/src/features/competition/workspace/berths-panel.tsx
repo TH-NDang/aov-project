@@ -1,5 +1,5 @@
 import { useState } from "react"
-import type { CompetitionBerth, QualificationLinks } from "@aov/community-contracts"
+import type { CompetitionBerth, QualificationLinks, QualificationOnward } from "@aov/community-contracts"
 import { placeRange } from "@aov/community-contracts"
 import { useQueries } from "@tanstack/react-query"
 import { ArrowRight, ListPlus, Pencil, Ticket, Trash2, Waypoints } from "lucide-react"
@@ -214,7 +214,10 @@ export function BerthsPanel({ ws }: { ws: Workspace }) {
 
 /** The later competitions that take teams from this one's places, as the last read found them. */
 export function OnwardPanel({ ws }: { ws: Workspace }) {
-  const onward = ws.entry.qualification?.onward ?? []
+  // The best places first, as a "qualifies to" column reads, whatever the order the competitions are played in.
+  const first = (line: QualificationOnward) =>
+    Math.min(Infinity, ...line.berths.map((berth) => berth.place), ...line.teams.map((seat) => seat.place))
+  const onward = [...(ws.entry.qualification?.onward ?? [])].sort((a, b) => first(a) - first(b))
   if (!onward.length) return null
   return (
     <Panel title="Đi tiếp" icon={Waypoints} meta="Giải sau lấy đội theo thứ hạng của giải này">

@@ -10,6 +10,7 @@ import { RegistryLogoField } from "./registry-logo"
 import { TEAM_REGIONS } from "./team-region"
 import { COMPETITIVE_REGION_OPTIONS, competitiveRegionName } from "../model/competitive-regions"
 import { CAREER_STATUSES } from "./tournament-metadata"
+import { cn } from "@aov/ui/lib/utils"
 import { NativeSelect } from "@/components/native-select"
 import { LANE_LABELS, LANE_ORDER } from "@/lib/lanes"
 
@@ -144,7 +145,10 @@ export function TeamRecordForm({
           .filter((field) => field.key !== "logoUrl" && field.key !== "logoDarkUrl")
           .map((field) =>
             field.options ? (
-              <div key={field.key} className="grid min-w-0 content-start gap-2">
+              <div
+                key={field.key}
+                className={cn("grid min-w-0 content-start gap-2", field.key === "region" && "sm:col-span-2")}
+              >
                 <label className="grid min-w-0 gap-2">
                   <span className="type-label">{field.label}</span>
                   <NativeSelect
@@ -160,6 +164,11 @@ export function TeamRecordForm({
                     ))}
                   </NativeSelect>
                 </label>
+                {field.key === "region" && (
+                  <p className="type-meta">
+                    Khu vực của giải quốc nội đội đang đá; đội đại diện khu vực này ở giải quốc tế.
+                  </p>
+                )}
                 {field.key === "region" && suggestedRegion && (
                   <button
                     type="button"
