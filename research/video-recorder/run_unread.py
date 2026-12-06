@@ -28,6 +28,7 @@ import catalog  # noqa: E402
 import dash  # noqa: E402
 import draft  # noqa: E402
 import games  # noqa: E402
+import hero_names  # noqa: E402
 import run_build  # noqa: E402
 import scan  # noqa: E402
 import ytsource  # noqa: E402
@@ -56,6 +57,9 @@ OLD_BUILD_STEP = 30
 FULL_BUILD_FROM_YEAR = 2026
 BUILDS_FROM_YEAR = 2021
 
+# Pick cards whose hero the reader did not know, kept as pictures for the owner to name.
+FACES = os.path.join(paths.DATA, "faces", "unread")
+
 log = run_build.log
 
 
@@ -64,9 +68,11 @@ class DraftKit:
         self.kit = kit
         self.reader = Reader(IconStore(fetch=catalog.icon_fetch), None, threads=4)
         self.text = TextReader(threads=2)
+        self.names = hero_names.Names([t for t in kit.things if t["kind"] == "hero"])
 
     def matcher(self, hero_ids: set[str]) -> Matcher:
-        heroes = [{"kind": "hero", "id": t["id"], "name": t["name"], "icons": t["icons"][:1],
+        """The heroes' heads as they are now and as they once were (old looks), and their portraits."""
+        heroes = [{"kind": "hero", "id": t["id"], "name": t["name"], "icons": t["icons"][:1] + (t.get("old") or []),
                    "portrait": t.get("portrait") or ""} for t in self.kit.things
                   if t["kind"] == "hero" and t["id"] in hero_ids]
         templates, _ = self.reader._templates(heroes)
@@ -91,8 +97,31 @@ def last_run(hits: list[float], gap: float = 80) -> list[float]:
     return run
 
 
+def unseen_faces(game_id: str, frame, cards: list[dict], content: dict) -> None:
+    """Keeps the picture of each pick card the reader found no hero on, for the owner to name, and marks the card with
+    it ("face", under the data folder) and, when the team has one card left empty and one hero of its record left
+    over, with that hero ("guess")."""
+    for side in ("BLUE", "RED"):
+        mine = [c for c in cards if c["side"] == side]
+        empty = [c for c in mine if not c.get("hero")]
+        left = [h for h in draft.pool_of(content, "PICK", side) if h and h not in {c.get("hero") for c in mine}]
+        for c in empty:
+            x, y, w, h = c["box"]
+            pad = w // 6
+            crop = frame[max(0, y - pad):y + h + pad, max(0, x - pad):x + w + pad]
+            if crop.size == 0:
+                continue
+            path = os.path.join(FACES, game_id, f"{side.lower()}-{c['place']}.png")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            cv2.imwrite(path, crop)
+            c["face"] = os.path.relpath(path, paths.DATA).replace(os.sep, "/")
+            if len(empty) == 1 and len(left) == 1:
+                c["guess"] = left[0]
+
+
 def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, earliest: float = 0) -> dict:
-    content = game["content"]
+    # The record's heroes with ids where their names resolve (imported games name heroes without one).
+    content = dk.names.resolved(game["content"])
     matcher = dk.matcher(known_heroes(content))
     t0 = time.perf_counter()
     end = start - DRAFT_AFTER
@@ -166,6 +195,7 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     fetched = time.perf_counter() - t0
     people = games.roster(game["id"])
     cards = d.cards
+    lock = None
     if cards and d.lockedSecond is not None:
         lock = min(recent, key=lambda tf: abs(tf[0] - d.lockedSecond))
         if abs(lock[0] - d.lockedSecond) > FINE:
@@ -175,6 +205,8 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
         else:
             cards = draft.card_names(lock[1], cards, dk.text, people)
     notes = list(d.notes) + draft.agree(d.turns, content)
+    if lock is not None:
+        unseen_faces(game["id"], lock[1], cards, content)
     return {"startSecond": d.startSecond, "lockedSecond": d.lockedSecond, "turns": d.turns, "cards": cards,
             "notes": notes, "frames": len(seen), "fetchSeconds": round(fetched, 1)}
 

@@ -51,6 +51,17 @@ class MergedTest(unittest.TestCase):
         self.assertEqual(done, [])
         self.assertNotIn("playerId", content["sides"][0]["participants"][0])
 
+    def test_a_player_finds_a_seat_the_record_names_by_its_hero_name_alone(self):
+        recorded = game()
+        recorded["sides"][1]["participants"].append({"hero": {"id": None, "name": "The Joker"}})
+        joker = {"id": None, "name": "The Joker"}
+
+        content, done = merged(recorded, {"players": [{"side": "RED", "heroId": "s", "hero": joker,
+                                                       "playerId": "p7"}]})
+
+        self.assertEqual(done, ["player"])
+        self.assertEqual(content["sides"][1]["participants"][1]["playerId"], "p7")
+
 
 def step(item, at, replaces=None, parts=None):
     return {"item": {"id": item}, "atSeconds": at, "replaces": [{"id": r} for r in replaces or []],
