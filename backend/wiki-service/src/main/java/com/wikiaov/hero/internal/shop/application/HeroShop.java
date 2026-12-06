@@ -18,9 +18,11 @@ import com.wikiaov.hero.internal.shop.persistence.entity.SkinAcquisitionRow;
 import com.wikiaov.hero.internal.skins.persistence.SkinIdentityRepository;
 import com.wikiaov.hero.internal.skins.persistence.entity.SkinIdentityRow;
 import com.wikiaov.platform.ApiException;
+import com.wikiaov.platform.CatalogAggregates;
 import com.wikiaov.platform.EnumNames;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class HeroShop {
-    private static final String AGGREGATE = "HERO_SHOP";
+    private static final String AGGREGATE = CatalogAggregates.HERO_SHOP;
 
     private final HeroShopPriceRepository prices;
     private final SkinAcquisitionRepository acquisitions;
@@ -92,6 +94,33 @@ public class HeroShop {
                         row.getEventName(), row.getCapturedOn(), null, null))
                 .toList();
         return new HeroShopView(region, day, price, skinRows, null, null);
+    }
+
+    /**
+     * How each skin of these heroes is obtained in the market today, for the public skin library: the same reviewed
+     * steps {@link #published} reads, keyed by hero and then skin. A skin with no step is left out.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, Map<String, HeroShopView.SkinAcquisition>> publishedSkins(Collection<UUID> heroIds,
+            String region) {
+        if (heroIds.isEmpty()) {
+            return Map.of();
+        }
+
+        var day = today();
+        var rows = acquisitions
+                .findByHeroIdInAndRegionCodeAndNeedsReviewFalseOrderByHeroIdAscSkinKeyAscCapturedOnDesc(heroIds,
+                        region);
+        Map<UUID, Map<String, HeroShopView.SkinAcquisition>> result = new LinkedHashMap<>();
+        for (var row : rows) {
+            if (row.getCapturedOn().isAfter(day)) {
+                continue;
+            }
+            result.computeIfAbsent(row.getHeroId(), ignored -> new LinkedHashMap<>()).putIfAbsent(row.getSkinKey(),
+                    new HeroShopView.SkinAcquisition(row.getSkinKey(), row.getMethod(), row.getVoucherPrice(),
+                            row.getEventName(), row.getCapturedOn(), null, null));
+        }
+        return result;
     }
 
     @PreAuthorize("hasAuthority('hero:write')")

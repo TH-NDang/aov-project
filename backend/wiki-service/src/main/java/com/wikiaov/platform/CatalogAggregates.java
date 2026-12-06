@@ -23,12 +23,14 @@ public final class CatalogAggregates {
     public static final String ITEM_METADATA = "ITEM_METADATA";
     public static final String ENCHANTMENT_METADATA = "ENCHANTMENT_METADATA";
     public static final String HERO_STAT_RULE = "HERO_STAT_RULE";
+    /** How a hero is priced and its skins obtained; the skin library shows the latter. */
+    public static final String HERO_SHOP = "HERO_SHOP";
     /** A public slug written by any catalog: an editor's change or the rows one fill created (PublicSlugs). */
     public static final String PUBLIC_SLUG = "PUBLIC_SLUG";
 
     public static final Set<String> CACHED = Set.of(HERO, ITEM, ARCANA, SPELL, ENCHANTMENT, PATCH, REGION,
             RANKED_SEASON, REFERENCE_SETTINGS, MEDIA_ASSET, SKIN_BADGE, SKIN_BADGE_GROUP, ITEM_METADATA,
-            ENCHANTMENT_METADATA, HERO_STAT_RULE, PUBLIC_SLUG);
+            ENCHANTMENT_METADATA, HERO_STAT_RULE, HERO_SHOP, PUBLIC_SLUG);
 
     private CatalogAggregates() {
     }

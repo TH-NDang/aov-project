@@ -16,6 +16,18 @@ export interface SkinBadge {
   name: string
   actualLocale: string
   icon?: HeroMedia
+  /** The group the label is filed under: a rank ladder or a theme such as rank rewards. */
+  group?: string | null
+}
+
+/** How the shop gives a skin today, in the market being read. */
+export type SkinAcquisitionMethod = "VOUCHER" | "EVENT" | "NOT_OPEN" | "OTHER"
+
+/** A group of skin labels; the Wiki filters by the themes and reads ranks from the label codes. */
+export interface SkinGroup {
+  code: string
+  kind: "RANK" | "THEME"
+  name: string
 }
 
 export interface SkinEntry {
@@ -32,6 +44,7 @@ export interface SkinEntry {
   portrait?: HeroMedia
   head?: HeroMedia
   art?: HeroMedia
+  acquisition?: { method: SkinAcquisitionMethod; voucherPrice?: number | null } | null
 }
 
 export interface SkinFilterOption {
@@ -43,6 +56,7 @@ export interface SkinCatalog {
   page: { items: SkinEntry[]; page: number; size: number; totalElements: number }
   heroes: SkinFilterOption[]
   rarities: SkinFilterOption[]
+  groups?: SkinGroup[]
 }
 
 const SKIN_PAGE_SIZE = 60
@@ -62,21 +76,18 @@ export function skinCatalogQuery(scope: WikiCatalogScope) {
       const query = wikiCatalogParameters(scope)
       const { first, items } = await readSkinPages(query, signal)
       const heads = new Map<string, string>()
-      const badges = new Map<string, string>()
       for (const skin of items) {
         const head = skin.heroHead?.currentVersion?.url
-        const badge = skin.badge
         if (head) heads.set(skin.heroCode, head)
-        if (badge?.icon?.currentVersion?.url) badges.set(badge.code, badge.icon.currentVersion.url)
       }
       return {
         items,
         heroes: first.heroes.map((option) => ({ ...option, image: heads.get(option.code) })),
-        rarities: first.rarities.map((option) => ({ ...option, image: badges.get(option.code) })),
+        groups: first.groups ?? [],
       }
     },
     // The largest catalog of the wiki; IndexedDB keeps it whole for the next visit.
-    meta: { storedAnswer: "wiki-skins@1" },
+    meta: { storedAnswer: "wiki-skins@2" },
     staleTime: 60_000,
     retry: 1,
   })

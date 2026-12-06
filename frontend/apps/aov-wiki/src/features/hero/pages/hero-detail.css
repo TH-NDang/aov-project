@@ -1,8 +1,10 @@
+/* The artwork names its width, so what sits on it can move when the text beside it leaves no room. */
 .wiki-hero-profile {
   position: relative;
   isolation: isolate;
   min-height: clamp(230px, 24vw, 300px);
   overflow: hidden;
+  container: wiki-hero-art / inline-size;
 }
 .wiki-artwork-embers {
   position: absolute;
@@ -22,15 +24,6 @@
   background:
     linear-gradient(0deg, var(--aov-bg) 0%, transparent 70%),
     linear-gradient(90deg, color-mix(in srgb, var(--aov-bg) 72%, transparent), transparent 74%);
-}
-.wiki-hero-profile::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: clamp(140px, 23svh, 200px);
-  pointer-events: none;
-  background: linear-gradient(180deg, #080b12a6 0%, #080b124d 32%, #080b1214 68%, transparent);
 }
 .wiki-hero-profile-atmosphere {
   position: absolute;
@@ -59,9 +52,10 @@
   height: 100%;
   aspect-ratio: auto;
   object-position: 65% 20%;
+  /* The top fades in below the header, so the header sits on the page and never on a dark edge of the picture. */
   mask-image:
     linear-gradient(90deg, transparent, black 26%, black 88%, transparent),
-    linear-gradient(180deg, black 65%, transparent);
+    linear-gradient(180deg, transparent, black calc(var(--wiki-header-height) + 32px), black 65%, transparent);
   mask-composite: intersect;
 }
 .wiki-hero-profile-content {
@@ -180,7 +174,13 @@
     height: 100%;
     transform: none;
     object-position: 61% top;
-    mask-image: linear-gradient(180deg, black 65%, transparent);
+    mask-image: linear-gradient(
+      180deg,
+      transparent,
+      black calc(var(--wiki-header-height) + 32px),
+      black 65%,
+      transparent
+    );
   }
   .wiki-hero-profile::after {
     background: linear-gradient(
@@ -210,9 +210,12 @@
     gap: 10px;
   }
   .wiki-hero-profile-head {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     font-size: 19px;
+  }
+  .wiki-hero-epithet {
+    font: var(--wiki-type-meta);
   }
   .wiki-hero-profile-heading {
     gap: 8px;
@@ -235,18 +238,46 @@
   background: color-mix(in srgb, var(--aov-surface) 82%, transparent);
   color: var(--aov-text-soft);
 }
+/* The name with the epithet under it, both beside the hero's face. */
+.wiki-hero-profile-names {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
 .wiki-hero-epithet {
-  font: var(--wiki-type-subtitle);
-  color: var(--aov-text);
-  margin-top: 10px;
+  font: var(--wiki-type-body);
+  margin: 0;
+  color: var(--aov-text-soft);
+  text-shadow: 0 1px 8px #080b1299;
 }
 .wiki-hero-role-strip {
-  --wiki-hero-glyph-size: 17px;
+  --wiki-hero-glyph-size: 16px;
   --wiki-hero-glyph-color: var(--aov-accent);
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+/* The roles, or the lanes: each a mark and its word, no chip around them; a thin rule stands before the lanes. */
+.wiki-hero-class {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  color: var(--aov-text);
+  text-shadow: 0 1px 8px #080b1299;
+}
+.wiki-hero-class > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.wiki-hero-class + .wiki-hero-class {
+  padding-left: 16px;
+  border-left: 1px solid color-mix(in srgb, var(--aov-text) 24%, transparent);
 }
 .wiki-hero-role-extras {
   display: flex;
@@ -257,7 +288,6 @@
 .wiki-hero-role-extras:empty {
   display: none;
 }
-.wiki-hero-role-strip > span,
 .wiki-hero-role-extras > span {
   font: var(--wiki-type-meta);
   display: flex;
@@ -289,7 +319,6 @@
   .wiki-hero-role-extras {
     gap: 6px;
   }
-  .wiki-hero-role-strip > span,
   .wiki-hero-role-extras > span {
     gap: 5px;
     padding-inline: 7px;

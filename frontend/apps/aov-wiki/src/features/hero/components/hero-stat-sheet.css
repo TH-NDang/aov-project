@@ -1,0 +1,238 @@
+/* The comparison of a hero's stats with the other heroes: a floating sheet on wide screens, a bottom drawer on phones. */
+.wiki-stat-sheet[data-slot="dialog-content"] {
+  display: block;
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-media);
+  padding: 18px 24px 22px;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  box-shadow: var(--aov-shadow-lg);
+}
+.wiki-stat-sheet.public-bottom-drawer {
+  --public-bottom-body-padding: 0 16px max(16px, env(safe-area-inset-bottom));
+}
+.wiki-stat-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-right: -8px;
+}
+.wiki-stat-sheet-head [data-slot="dialog-title"] {
+  font: var(--wiki-type-section);
+  color: var(--aov-text);
+}
+.wiki-stat-sheet-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.wiki-stat-sheet-close:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-stat-sheet-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 10px 0 6px;
+}
+/* Two choices side by side: all heroes, or only those sharing a role. */
+.wiki-stat-peers {
+  display: inline-flex;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-pill);
+  padding: 2px;
+}
+.wiki-stat-peers button {
+  font: var(--wiki-type-meta);
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  padding: 5px 12px;
+  background: none;
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.wiki-stat-peers button[aria-pressed="true"] {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent);
+  font-weight: 600;
+}
+.wiki-stat-sheet-group {
+  margin-top: 14px;
+}
+.wiki-stat-sheet-group h3 {
+  font: var(--wiki-type-category);
+  margin-bottom: 2px;
+  color: var(--aov-text-soft);
+}
+/* One stat: its name and value on top, the line from the lowest hero to the highest under it, then the range. */
+.wiki-stat-row {
+  --stat-tone: var(--aov-text-soft);
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+  padding: 10px 0 11px;
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-stat-row:first-child {
+  border-top: 0;
+}
+.wiki-stat-row:is([data-standing="HIGH"], [data-standing="HIGHEST"]) {
+  --stat-tone: var(--aov-wiki-gold);
+}
+.wiki-stat-row:is([data-standing="LOW"], [data-standing="LOWEST"]) {
+  --stat-tone: var(--aov-wiki-info);
+}
+.wiki-stat-row-icon {
+  color: var(--aov-text-soft);
+}
+.wiki-stat-row-name {
+  font: var(--wiki-type-body);
+  min-width: 0;
+  color: var(--aov-text);
+}
+.wiki-stat-row-name a {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.wiki-stat-row-name a:hover {
+  color: var(--aov-accent);
+}
+.wiki-stat-row-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-self: end;
+  text-align: end;
+}
+.wiki-stat-row-value strong {
+  font: var(--wiki-type-entry);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-stat-row-value span {
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+  color: var(--stat-tone);
+}
+/* The line runs from the lowest hero to the highest; the filled part ends at this hero, a tick marks the middle hero. */
+.wiki-stat-row-bar {
+  position: relative;
+  grid-column: 2 / -1;
+  height: 6px;
+  border-radius: var(--aov-radius-pill);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--stat-tone) 55%, transparent) 0 var(--stat-at),
+    var(--aov-line) var(--stat-at)
+  );
+}
+.wiki-stat-row-bar::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: var(--stat-median);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--aov-muted);
+}
+.wiki-stat-row-bar i {
+  position: absolute;
+  top: 50%;
+  left: var(--stat-at);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--aov-popover);
+  border-radius: 50%;
+  background: var(--stat-tone);
+  transform: translate(-50%, -50%);
+}
+.wiki-stat-row-wait {
+  grid-column: 2 / -1;
+  height: 6px;
+  border-radius: var(--aov-radius-pill);
+}
+.wiki-stat-row-range,
+.wiki-stat-row-extra {
+  font: var(--wiki-type-meta);
+  grid-column: 2 / -1;
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-stat-row-range {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wiki-stat-row-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+/* Stats every hero shares: small tiles in one block, since there is nothing to compare. */
+.wiki-stat-same {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.wiki-stat-same li {
+  display: grid;
+  gap: 2px;
+  border-radius: var(--aov-radius-control);
+  padding: 8px 10px;
+  background: var(--aov-sunken);
+}
+.wiki-stat-same span,
+.wiki-stat-same small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-stat-same span a {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.wiki-stat-same strong {
+  font: var(--wiki-type-entry);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-stat-sheet-note {
+  font: var(--wiki-type-meta);
+  margin-top: 16px;
+  color: var(--aov-muted);
+}
+.wiki-stat-sheet-note button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--aov-accent);
+  cursor: pointer;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-stat-sheet-head {
+    margin-right: 0;
+  }
+  .wiki-stat-peers button {
+    min-height: 36px;
+  }
+  .wiki-stat-same {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

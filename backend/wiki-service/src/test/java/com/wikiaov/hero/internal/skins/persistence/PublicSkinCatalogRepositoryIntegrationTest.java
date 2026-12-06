@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.wikiaov.DockerBacked;
 import com.wikiaov.SeaweedFsTestConfiguration;
 import com.wikiaov.TestcontainersConfiguration;
+import com.wikiaov.hero.internal.badges.domain.SkinBadgeGroupKind;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -65,9 +66,16 @@ class PublicSkinCatalogRepositoryIntegrationTest {
                 """, section);
         write("insert into hero.hero_media_binding(media_binding_revision_id,media_role,asset_id) values(?,'HEAD',?)",
                 section, head);
+        var group = UUID.randomUUID();
+        write("insert into hero.skin_badge_group(id,code,kind,created_at,updated_at) values(?,?,'THEME',?,?)", group,
+                "theme-" + code, Timestamp.from(now), Timestamp.from(now));
+        write("insert into hero.skin_badge_group_translation(group_id,locale,display_name) values(?,'vi-VN','Nhóm thử')",
+                group);
         var badge = UUID.randomUUID();
-        write("insert into hero.skin_badge(id,code,kind,version,created_at,updated_at) values(?,?,'RARITY',1,?,?)",
-                badge, code, Timestamp.from(now), Timestamp.from(now));
+        write("""
+                insert into hero.skin_badge(id,code,kind,group_id,version,created_at,updated_at)
+                values(?,?,'RARITY',?,1,?,?)
+                """, badge, code, group, Timestamp.from(now), Timestamp.from(now));
         write("""
                 insert into hero.skin_badge_translation(badge_id,locale,display_name,icon_asset_id)
                 values(?,'vi-VN','Bậc thử',?)
@@ -90,8 +98,14 @@ class PublicSkinCatalogRepositoryIntegrationTest {
                 .satisfies(text -> assertThat(text.getName()).isEqualTo("Mặc định"));
         assertThat(repository.heads(List.of(section))).singleElement()
                 .satisfies(binding -> assertThat(binding.getAssetId()).isEqualTo(head));
-        assertThat(repository.badgeTexts(List.of(code))).singleElement()
-                .satisfies(text -> assertThat(text.getIconId()).isEqualTo(icon));
+        assertThat(repository.badgeTexts(List.of(code))).singleElement().satisfies(text -> {
+            assertThat(text.getIconId()).isEqualTo(icon);
+            assertThat(text.getGroupCode()).isEqualTo("theme-" + code);
+        });
+        assertThat(repository.groupTexts(List.of("theme-" + code))).singleElement().satisfies(text -> {
+            assertThat(text.getKind()).isEqualTo(SkinBadgeGroupKind.THEME);
+            assertThat(text.getName()).isEqualTo("Nhóm thử");
+        });
     }
 
     private void revision(UUID hero, UUID section, UUID ruleset, long number, String state, Instant publishedAt) {

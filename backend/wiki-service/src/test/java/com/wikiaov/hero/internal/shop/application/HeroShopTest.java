@@ -13,9 +13,11 @@ import com.wikiaov.access.CurrentActor;
 import com.wikiaov.hero.internal.application.HeroShopCommands.SavePrice;
 import com.wikiaov.hero.internal.authoring.persistence.HeroIdentityRepository;
 import com.wikiaov.hero.internal.authoring.persistence.entity.HeroIdentity;
+import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.shop.persistence.HeroShopPriceRepository;
 import com.wikiaov.hero.internal.shop.persistence.SkinAcquisitionRepository;
 import com.wikiaov.hero.internal.shop.persistence.entity.HeroShopPriceRow;
+import com.wikiaov.hero.internal.shop.persistence.entity.SkinAcquisitionRow;
 import com.wikiaov.hero.internal.skins.persistence.SkinIdentityRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -34,10 +36,11 @@ class HeroShopTest {
     private static final Actor EDITOR = new Actor("issuer", "editor", ActorType.HUMAN, null, Set.of("hero:write"));
 
     private final HeroShopPriceRepository prices = mock(HeroShopPriceRepository.class);
+    private final SkinAcquisitionRepository acquisitions = mock(SkinAcquisitionRepository.class);
     private final HeroIdentityRepository heroes = mock(HeroIdentityRepository.class);
     private final CurrentActor actors = mock(CurrentActor.class);
     private final List<AuditEntry> audited = new ArrayList<>();
-    private final HeroShop shop = new HeroShop(prices, mock(SkinAcquisitionRepository.class),
+    private final HeroShop shop = new HeroShop(prices, acquisitions,
             mock(SkinIdentityRepository.class), heroes, actors, audited::add,
             Clock.fixed(Instant.parse("2026-11-17T03:00:00Z"), ZoneOffset.UTC));
 
@@ -46,6 +49,23 @@ class HeroShopTest {
         when(heroes.lockById(HERO)).thenReturn(Optional.of(new HeroIdentity()));
         when(prices.findById(any())).thenReturn(Optional.empty());
         when(prices.save(any())).thenAnswer(call -> call.getArgument(0));
+    }
+
+    @Test
+    void theSkinLibraryReadsTodaysReviewedStepOfEachSkin() {
+        var later = step("airi-ninja-1", DAY.plusDays(1), SkinAcquisitionMethod.EVENT, null);
+        var today = step("airi-ninja-1", DAY, SkinAcquisitionMethod.VOUCHER, 199);
+        var earlier = step("airi-ninja-1", DAY.minusDays(9), SkinAcquisitionMethod.NOT_OPEN, null);
+        var other = step("airi-kiemono-1", DAY.minusDays(2), SkinAcquisitionMethod.EVENT, null);
+        when(acquisitions.findByHeroIdInAndRegionCodeAndNeedsReviewFalseOrderByHeroIdAscSkinKeyAscCapturedOnDesc(
+                List.of(HERO), "VN")).thenReturn(List.of(other, later, today, earlier));
+
+        var skins = shop.publishedSkins(List.of(HERO), "VN").get(HERO);
+
+        assertThat(skins).containsOnlyKeys("airi-ninja-1", "airi-kiemono-1");
+        assertThat(skins.get("airi-ninja-1").method()).isEqualTo(SkinAcquisitionMethod.VOUCHER);
+        assertThat(skins.get("airi-ninja-1").voucherPrice()).isEqualTo(199);
+        assertThat(skins.get("airi-kiemono-1").method()).isEqualTo(SkinAcquisitionMethod.EVENT);
     }
 
     @Test
@@ -75,5 +95,12 @@ class HeroShopTest {
         shop.deletePrice(HERO, "VN", DAY);
 
         assertThat(audited).extracting(AuditEntry::action).containsExactly("HERO_SHOP_PRICE_DELETED");
+    }
+
+    private static SkinAcquisitionRow step(String skinKey, LocalDate on, SkinAcquisitionMethod method, Integer price) {
+        var row = new SkinAcquisitionRow(HERO, skinKey, "VN", on);
+        row.setMethod(method);
+        row.setVoucherPrice(price);
+        return row;
     }
 }

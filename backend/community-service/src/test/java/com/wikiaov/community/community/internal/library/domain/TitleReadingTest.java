@@ -34,6 +34,10 @@ class TitleReadingTest {
                 .isEqualTo(LibraryCategory.ESPORTS);
         assertThat(TitleReading.category("Cập nhật phiên bản mới: cân bằng tướng")).isEqualTo(LibraryCategory.UPDATE);
         assertThat(TitleReading.category("Tướng mới Flowborn ra mắt")).isEqualTo(LibraryCategory.HERO);
+        assertThat(TitleReading.category("⚔️ TÂM ĐIỂM TƯỚNG | TAMYN - CHIẾN THẦN QUANG MINH"))
+                .isEqualTo(LibraryCategory.HERO);
+        assertThat(TitleReading.category("⚔️GIẢI THÍCH CHIÊU THỨC | TAMYN – CHIẾN THẦN QUANG MINH ⚔️"))
+                .isEqualTo(LibraryCategory.GUIDE);
         assertThat(TitleReading.category("Cốt truyện Liên Quân: hoạt hình mới")).isEqualTo(LibraryCategory.LORE);
         assertThat(TitleReading.category("Sự kiện sinh nhật 8 tuổi")).isEqualTo(LibraryCategory.EVENT);
         assertThat(TitleReading.category("Một ngày ở văn phòng")).isEqualTo(LibraryCategory.OTHER);
