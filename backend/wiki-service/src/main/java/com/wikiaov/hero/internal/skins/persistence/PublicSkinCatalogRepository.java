@@ -1,6 +1,7 @@
 package com.wikiaov.hero.internal.skins.persistence;
 
 import com.wikiaov.hero.internal.authoring.persistence.entity.HeroRevision;
+import com.wikiaov.hero.internal.badges.domain.SkinBadgeGroupKind;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -48,11 +49,21 @@ public interface PublicSkinCatalogRepository extends Repository<HeroRevision, UU
     List<Head> heads(Collection<UUID> ids);
 
     @Query("""
-            select b.code as code,t.locale as locale,t.displayName as name,t.iconAssetId as iconId
+            select b.code as code,g.code as groupCode,t.locale as locale,t.displayName as name,
+                t.iconAssetId as iconId
             from SkinBadge b join SkinBadgeTranslation t on t.badgeId=b.id
+                left join SkinBadgeGroup g on g.id=b.groupId
             where b.code in :codes
             """)
     List<BadgeText> badgeTexts(Collection<String> codes);
+
+    /** The groups of the badges in use, each with every name it has; a group without a name still comes once. */
+    @Query("""
+            select g.code as code,g.kind as kind,t.locale as locale,t.displayName as name
+            from SkinBadgeGroup g left join SkinBadgeGroupTranslation t on t.groupId=g.id
+            where g.code in :codes
+            """)
+    List<GroupText> groupTexts(Collection<String> codes);
 
     interface Candidate {
         UUID getHeroId();
@@ -113,10 +124,24 @@ public interface PublicSkinCatalogRepository extends Repository<HeroRevision, UU
     interface BadgeText {
         String getCode();
 
+        /** The group the badge is filed under, or null while it has none. */
+        String getGroupCode();
+
         String getLocale();
 
         String getName();
 
         UUID getIconId();
+    }
+
+    interface GroupText {
+        String getCode();
+
+        SkinBadgeGroupKind getKind();
+
+        /** Null for a group that has no name in any language. */
+        String getLocale();
+
+        String getName();
     }
 }

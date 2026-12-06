@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { statGrowthText } from "../src/features/hero/model/hero-stat-text.ts"
+import { statGrowthText } from "../src/features/hero/model/hero-stat-analysis.ts"
 import { HERO_STAT_TERMS, TERM_ITEM_FILTERS } from "../../../packages/ui/src/lib/hero-stat-terms.ts"
 import { ITEM_STAT_FILTERS } from "../../../packages/ui/src/lib/item-description.ts"
 

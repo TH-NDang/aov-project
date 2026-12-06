@@ -1,7 +1,9 @@
 package com.wikiaov.hero.internal.web;
 
 import com.wikiaov.hero.internal.application.response.HeroRankingViews;
+import com.wikiaov.hero.internal.application.response.HeroStatsView;
 import com.wikiaov.hero.internal.application.response.HeroTraitsView;
+import com.wikiaov.hero.internal.catalog.application.HeroStatIndex;
 import com.wikiaov.hero.internal.catalog.application.HeroTraitIndex;
 import com.wikiaov.hero.internal.ranking.application.PublishedHeroRankings;
 import com.wikiaov.platform.ApiPaths;
@@ -20,10 +22,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class HeroEvaluationPublicController implements HeroEvaluationPublicApi {
     private final PublishedHeroRankings rankings;
     private final HeroTraitIndex traits;
+    private final HeroStatIndex stats;
 
-    public HeroEvaluationPublicController(PublishedHeroRankings rankings, HeroTraitIndex traits) {
+    public HeroEvaluationPublicController(PublishedHeroRankings rankings, HeroTraitIndex traits,
+            HeroStatIndex stats) {
         this.rankings = rankings;
         this.traits = traits;
+        this.stats = stats;
     }
 
     @Override
@@ -48,5 +53,12 @@ public class HeroEvaluationPublicController implements HeroEvaluationPublicApi {
     public HeroTraitsView traits(@RequestParam(defaultValue = "VN") String region, HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of("region"));
         return traits.read(region);
+    }
+
+    @Override
+    @GetMapping(path = "/hero-stats", version = "1")
+    public HeroStatsView stats(@RequestParam(defaultValue = "VN") String region, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("region"));
+        return stats.read(region);
     }
 }

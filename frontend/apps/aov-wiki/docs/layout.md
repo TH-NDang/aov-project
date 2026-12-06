@@ -177,7 +177,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   Mỗi loại giữ một bản (đổi thị trường, ngôn ngữ hay phiên bản thì thay bản cũ), tổng tối đa khoảng 25MB, đầy thì bỏ
   bản cũ nhất. Lần mở sau, bản đã lưu hiện ngay trong lúc danh sách được đọc lại từ API. Dữ liệu của người đã đăng
   nhập không bao giờ được lưu. Trình duyệt không có hoặc từ chối IndexedDB thì chỉ mất phần hiện sẵn này.
-- Hai nhóm bộ lọc phân biệt rõ: **Vị trí** gồm Đường Caesar, Rừng, Đường giữa, Đường Rồng, Hỗ trợ; **Vai trò** gồm Đỡ
+- Hai nhóm bộ lọc phân biệt rõ: **Vị trí** gồm Đường Caesar, Đi rừng, Đường giữa, Đường Rồng, Hỗ trợ; **Vai trò** gồm Đỡ
   đòn, Đấu sĩ, Sát thủ, Pháp sư, Xạ thủ, Trợ thủ (`hero-classifications.ts`). Mỗi lựa chọn có icon và tên. Vai trò và vị
   trí lấy từ dữ liệu tướng đã xuất bản (`roles`, `positions`), không suy luận vị trí từ vai trò. Thêm **Độ khó**
   (Dễ, Trung bình, Khó; icon cột tăng dần) khi danh sách có độ khó, và **Phiên bản** với một lựa chọn "Đổi ở bản này"
@@ -454,7 +454,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 Dữ liệu từ `GET /videos`, xem ADR-019. Chỉ hiện khối khi mục có video, nên mục chưa có video không đổi giao diện.
 
-- Chi tiết Tướng: nút `Video · N` cạnh vai trò ở đầu trang đưa xuống khối `Video` trước lịch sử thay đổi, gồm cả video
+- Chi tiết Tướng: dòng `N video` dưới thẻ Tâm điểm tướng trên ảnh đầu trang đưa xuống khối `Video`, gồm cả video
   cốt truyện, có bộ lọc theo loại khi có từ hai loại trở lên. Thứ tự theo loại rồi theo thứ tự đặt trong admin. Khi chỉ
   một phần video là cốt truyện, Tổng quan có nút `Video cốt truyện` mở thẳng video đầu tiên của cốt truyện. `Video kỹ
 năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
@@ -505,14 +505,21 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   `frontend/docs/RESPONSIVE.md`.
 - Mã tướng trên URL được đối chiếu với danh sách đã xuất bản; chi tiết đọc từ `GET /api/wiki/v1/heroes/{id}?region=VN&locale=vi-VN`. URL ảnh dùng phiên bản Media mà backend trả về.
 - Màn đầu trên wide: ảnh tướng phủ khoảng hai phần ba bên phải, mờ dần vào nền ở mép trái và mép dưới; bên trái đặt thẳng
-  trên nền là liên kết "Thư viện Tướng" quay về danh sách (giữ bộ lọc), ảnh nhỏ và tên tướng, nút đổi tướng nhanh, nút
-  chuyển dạng khi tướng có nhiều dạng, danh hiệu, vai trò, vị trí, giá và nút Video; dưới đó là Tổng quan. Ảnh dọc
+  trên nền là liên kết "Thư viện Tướng" quay về danh sách (giữ bộ lọc), ảnh nhỏ của tướng (cũng là nút đổi tướng
+  nhanh), tên tướng với danh hiệu nhỏ ngay dưới, nút chuyển dạng khi tướng có nhiều dạng, một dòng vai trò và vị trí (dấu và
+  chữ, không khung, các nhóm ngăn bằng đường mảnh) và giá trên cùng dòng; dưới đó là Tổng quan. Trên ảnh, ở góc dưới
+  bên phải, là thẻ **Tâm điểm tướng** (chủ dự án chọn, 06/12/2026): ảnh của video Tâm điểm tướng mới nhất có dấu phát,
+  bấm là phát ngay tại trang; dưới ảnh là tên và dòng `N video` đưa xuống phần Video. Khi khung ảnh hẹp (600–960px) thẻ
+  lên góc trên bên phải, cạnh tên tướng, để không đè Tổng quan; trên compact thẻ nhỏ (136px) đứng bên phải ngay trên tên,
+  không có dòng số video. Tướng chưa có video Tâm điểm thì không có thẻ. Ảnh dọc
   `PORTRAIT` đứng ở mép phải cột trang thay vì bị kéo giãn. Trên compact ảnh nằm trên cùng dưới header trong suốt, cao
   khoảng 60% màn hình (380–520px) để thấy rõ tướng, tên và các chip ở chân ảnh, nút nguồn ảnh lên góc trên.
 - Hiển thị ảnh nền `SPLASH` độ phân giải cao; chỉ dùng `PORTRAIT` dự phòng nếu thiếu hoặc lỗi ảnh nền. Không có nút chuyển loại ảnh và không phóng `HEAD` thành ảnh lớn. Nếu cả hai ảnh lớn đều không dùng được, giao diện hiển thị trạng thái thiếu ảnh.
-- Ảnh nhỏ cạnh tên dùng `HEAD` (56px trên wide, 40px trên compact). Thiếu hoặc lỗi ảnh thì dùng chân dung dự phòng, sau
+- Ảnh nhỏ cạnh tên dùng `HEAD` (64px trên wide, 48px trên compact). Thiếu hoặc lỗi ảnh thì dùng chân dung dự phòng, sau
   đó là chữ cái đầu của tên. Tên dài được xuống dòng, không đẩy nút ra ngoài màn hình.
-- Nút tròn cạnh tên mở bảng **Đổi tướng nhanh** từ bên trái, rộng tối đa 760px; trên compact nút giữ vùng chạm 44px.
+- Bấm ảnh nhỏ cạnh tên mở bảng **Đổi tướng nhanh** từ bên trái, rộng tối đa 760px. Góc dưới ảnh có huy hiệu tròn viền
+  vàng mang hai mũi tên đặc ngược chiều (icon `swap`) để báo ảnh bấm được; rê chuột thì ảnh có vòng vàng (chủ dự án chọn
+  bấm vào ảnh tướng thay cho nút tròn cạnh tên, 06/12/2026).
   Bảng dùng chung cache danh sách tướng: tiêu đề và số tướng, ô tìm tên hoặc mã không phân biệt dấu, hàng Vị trí và hàng
   Vai trò (trên compact chỉ còn icon, chạm hiện tên; mỗi hàng cuộn ngang, kéo được bằng chuột mà không bấm nhầm chip).
   Bên dưới, khi chưa lọc, là **Xem gần đây**: tối đa 8 tướng người đọc vừa mở (lưu trong trình duyệt, `recent-heroes.ts`),
@@ -524,7 +531,7 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   viền vàng và dấu tích. Chọn một tướng thì bảng đóng và chuyển trang; chọn lại tướng đang xem chỉ đóng bảng. Gõ tên rồi
   Enter mở tướng đầu tiên khớp. Ô tìm chỉ nhận focus sẵn khi bảng mở bằng chuột hoặc bàn phím, để bàn phím cảm ứng không
   che danh sách. Đường dẫn bộ lọc của danh sách được giữ để quay về.
-- Khi tên tướng đã cuộn khuất dưới header, giữa header compact hiện một nút có ảnh nhỏ, tên tướng và dấu đổi tướng; bấm mở
+- Khi tên tướng đã cuộn khuất dưới header, giữa header compact hiện một nút có ảnh nhỏ, tên tướng và dấu mũi tên xuống; bấm mở
   cùng bảng Đổi tướng nhanh. Trên wide nút này đứng đầu cột "Trên trang này", dính theo khi cuộn.
 - `hero-appearance.ts` giữ màu riêng theo ảnh của từng tướng đang xuất bản; hiện chỉ màu điểm nhấn (`--hero-accent`) được
   dùng, cho nút đổi tướng nhanh. Tướng chưa có cấu hình dùng màu trung tính. Đây là lựa chọn biên tập tại frontend,
@@ -532,8 +539,9 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Khi thay ảnh gốc cần rà soát và cập nhật bảng màu tương ứng; về sau có thể chuyển các màu này thành metadata do backend cung cấp để đi cùng phiên bản ảnh.
 - Tổng quan gồm mẹo chơi, điểm đánh giá lấy từ `overviewRatings` theo thang của dữ liệu, chỉ số và cốt truyện (gấp
   lại). Câu giới thiệu của game là lời khuyên cách chơi, nên hiện dưới nhãn "Mẹo chơi" có icon bóng đèn, trong một ô nền
-  sáng hơn trang một bậc, không có vạch bên trái (chủ dự án, 29/11/2026). Mỗi điểm đánh giá là một ô nhỏ: tên và icon, điểm (ví dụ 3/5), rồi các vạch của game; Độ khó ghi thêm chữ (Rất
-  dễ, Dễ, Trung bình, Khó, Rất khó) vì điểm cao không có nghĩa là tốt hơn. Trên wide bốn ô nằm một hàng và tiêu đề Tổng
+  sáng hơn trang một bậc, không có vạch bên trái (chủ dự án, 29/11/2026). Bốn điểm đánh giá nằm chung một dải: mỗi ô ghi icon và tên, dưới là các vạch nghiêng của game, không ghi số (rê
+  chuột hiện điểm, ví dụ 3/5); Độ khó ghi thêm chữ (Rất dễ, Dễ, Trung bình, Khó, Rất khó) vì điểm cao không có nghĩa là
+  tốt hơn. Trên wide bốn ô nằm một hàng, ngăn bằng đường mảnh và tiêu đề Tổng
   quan chỉ còn cho trình đọc màn hình và mục lục, nút góp ý đứng ở góc phải mẹo chơi. Trên compact Tổng quan là một thẻ
   giữa phần thay đổi và Bộ kỹ năng, bốn ô chia hai hàng, giới thiệu dài được rút gọn.
 - Dưới màn đầu là phiên bản dữ liệu. Bản không thay đổi tướng ghi rõ điều đó ngay dưới và dẫn tới lần thay đổi gần nhất.

@@ -1,6 +1,7 @@
 package com.wikiaov.hero.internal.web;
 
 import com.wikiaov.hero.internal.application.response.HeroRankingViews;
+import com.wikiaov.hero.internal.application.response.HeroStatsView;
 import com.wikiaov.hero.internal.application.response.HeroTraitsView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,5 +30,11 @@ public interface HeroEvaluationPublicApi {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroTraitsView traits(@Parameter(description = "Market code, default VN.") String region,
+            @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "heroEvaluationPublicApi_stats", summary = "List every hero's combat stats", description = "The level 1 combat stats of every hero and form readers see in a market today, from the same published revisions the hero list shows, so a reader can see where one hero stands among the others: each stat as {statKey, baseValue, percentValue, growthPerLevel, unit}, as the hero detail gives them. Heroes that hold forms are not listed; their forms are. Not paged: one entry per hero of the game at most.", responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    HeroStatsView stats(@Parameter(description = "Market code, default VN.") String region,
             @Parameter(hidden = true) HttpServletRequest request);
 }

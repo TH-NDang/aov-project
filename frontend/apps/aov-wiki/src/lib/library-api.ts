@@ -55,16 +55,21 @@ export const libraryListQuery = (filter: LibraryFilter) =>
     retry: 1,
   })
 
-/** The newest Shorts and videos that name one hero, for the hero's page. */
+/**
+ * What the hero's page shows of the library for one hero: the newest Shorts and videos, and apart from them the
+ * channel's videos about the hero itself (spotlights, new hero videos) and its guides, which the newest ones can bury.
+ */
 export const libraryHeroQuery = (heroId: string) =>
   queryOptions({
     queryKey: libraryKeys.hero(heroId),
     queryFn: async ({ signal }) => {
-      const [shorts, videos] = await Promise.all([
+      const [shorts, videos, spotlights, guides] = await Promise.all([
         communityGet<LibraryPage>(listPath({ form: "SHORT", heroId }, 0, 12), signal),
         communityGet<LibraryPage>(listPath({ form: "VIDEO", heroId }, 0, 8), signal),
+        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "HERO", heroId }, 0, 4), signal),
+        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "GUIDE", heroId }, 0, 8), signal),
       ])
-      return { shorts, videos }
+      return { shorts, videos, spotlights, guides }
     },
     staleTime: 120_000,
     retry: 1,
