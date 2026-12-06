@@ -155,10 +155,20 @@ export type CompetitionDraw = {
 export const PRIZE_SHARES = ["ROLE", "PLAYER"] as const
 export type PrizeShare = (typeof PRIZE_SHARES)[number]
 /**
- * A line of the announced prize money: for a `place` or a range of places such as "5-6", or for an `award` such as the
- * final's MVP. The amount is in the plan's currency; `each` says it is paid to every role or player of the award.
+ * A line of the announced prize money: for a `place` or a range of places such as "5-6", for an `award` such as the
+ * final's MVP, or for a `score` a team ends a match of the stage `stageCode` with, such as "3-1" (games won, then lost),
+ * paid each time a match of the stage ends so, in its `leg` (from 1) or, without one, in every leg that has no lines of
+ * its own. The amount is in the plan's currency; `each` says an award is paid to every role or player it names.
  */
-export type PrizeLine = { place?: string | null; award?: string | null; amount: number; each?: PrizeShare | null }
+export type PrizeLine = {
+  place?: string | null
+  award?: string | null
+  amount: number
+  each?: PrizeShare | null
+  stageCode?: string | null
+  leg?: number | null
+  score?: string | null
+}
 /** The circuit of a competition; its short name and introduction are what its page says now. */
 export type CompetitionCircuit = {
   id: string

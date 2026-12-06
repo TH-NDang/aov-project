@@ -14,6 +14,7 @@
     "./match-titles": "./src/match-titles.ts",
     "./stage-legs": "./src/stage-legs.ts",
     "./prize-lines": "./src/prize-lines.ts",
+    "./prize-money": "./src/prize-money.ts",
     "./roster-members": "./src/roster-members.ts"
   },
   "scripts": {

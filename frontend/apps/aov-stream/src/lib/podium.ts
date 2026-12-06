@@ -243,3 +243,49 @@ export function finishOrder(view: CompetitionView, places = finishPlaces(view)):
     record(b).won - record(a).won ||
     record(a).lost - record(b).lost
 }
+
+/**
+ * The place every team of a finished competition took, as `finishPlaces` tells it, else as the results do: teams that
+ * went out of the last bracket in the same round share their places, as "5–6", and the others take the places their
+ * ranks in the last table they played give them, those that played a later stage first; teams of the same rank there,
+ * as in two groups, share theirs. Before the end, only the places told.
+ */
+export function finishRanges(view: CompetitionView, now = Date.now()): Map<string, string> {
+  const places = finishPlaces(view)
+  if (competitionStatus(view.content, now) !== "FINISHED") return places
+  const stages = playedStages(view)
+  const bracket = stages.filter((stage) => drawnAsBracket(view, stage)).at(-1)
+  const reach = bracket ? bracketReach(stageDrawing(view, bracket)) : new Map<string, number>()
+  // How many stages from the end a team played its last table in, and its rank there.
+  const last = new Map<string, { from: number; rank: number }>()
+  stages.forEach((stage, index) => {
+    const table = view.content.standings.find((item) => item.stageCode === stage.code)
+    for (const { rows } of table ? standingGroups(view, table) : [])
+      for (const row of rows) last.set(row.teamId, { from: stages.length - index, rank: row.rank })
+  })
+  // Teams that share a key share a place; a team neither a bracket nor a table placed has none.
+  const key = (id: string) =>
+    reach.has(id) ? `bracket:${reach.get(id)}` : last.has(id) ? `${last.get(id)!.from}:${last.get(id)!.rank}` : null
+  const placeOf = (id: string) => Number.parseInt(places.get(id) ?? "", 10) || Infinity
+  const order = finishOrder(view, places)
+  // Infinity less Infinity is NaN, which falls through to the next key.
+  const teams = [...new Set([...places.keys(), ...reach.keys(), ...last.keys()])].sort(
+    (a, b) =>
+      placeOf(a) - placeOf(b) ||
+      (reach.get(a) ?? Infinity) - (reach.get(b) ?? Infinity) ||
+      (last.get(a)?.from ?? Infinity) - (last.get(b)?.from ?? Infinity) ||
+      (last.get(a)?.rank ?? Infinity) - (last.get(b)?.rank ?? Infinity) ||
+      order(a, b),
+  )
+  let at = 1
+  for (let index = 0; index < teams.length;) {
+    const shared = key(teams[index]!)
+    let end = index + 1
+    while (shared != null && end < teams.length && key(teams[end]!) === shared) end += 1
+    for (const id of teams.slice(index, end))
+      if (!places.has(id)) places.set(id, end - index > 1 ? `${at}–${at + end - index - 1}` : String(at))
+    at += end - index
+    index = end
+  }
+  return places
+}

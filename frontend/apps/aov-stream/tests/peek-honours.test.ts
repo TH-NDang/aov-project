@@ -7,7 +7,7 @@ import type {
   SeriesContent,
   TournamentAward,
 } from "@aov/community-contracts"
-import { finalsMvp, honoursOf, namesFinalsMvp, placePrize, playerOfMatches } from "../src/lib/peek-honours.ts"
+import { competitionAwards, finalsMvp, honoursOf, namesFinalsMvp, playerOfMatches } from "../src/lib/peek-honours.ts"
 import { competition, on, type TestMatch } from "./fixtures/competition.ts"
 
 const bracket: TestMatch[] = [
@@ -67,22 +67,18 @@ test("the best player of the final is the Finals MVP, once the final names one",
   assert.equal(finalsMvp(cup({ best: { "m-final": "d1" }, type: "SHOWMATCH" })), null)
 })
 
-test("a place is paid by the prize line that covers the whole of it", () => {
-  const view = cup({
-    prizes: [
-      { place: "1", amount: 100 },
-      { place: "2", amount: 50 },
-      { place: "3-4", amount: 20 },
-      { award: "MVP", amount: 5 },
-    ],
-  })
-
-  assert.equal(placePrize(view, "1"), 100)
-  assert.equal(placePrize(view, "3–4"), 20)
-  assert.equal(placePrize(view, "4"), 20)
-  assert.equal(placePrize(view, "5-6"), null)
-  assert.equal(placePrize(view, null), null)
-  assert.equal(placePrize(cup({ prizes: [{ place: "3", amount: 25 }] }), "3-4"), null)
+test("the awards list the Finals MVP of the final first where no award is titled so", () => {
+  const listed = (view: CompetitionView) =>
+    competitionAwards(view, "Finals MVP").map((item) => [item.title, item.playerId ?? null, item.teamId ?? null])
+  assert.deepEqual(listed(cup({ best: { "m-final": "d1" }, awards: [award("Best Jungler", { playerId: "a1" })] })), [
+    ["Finals MVP", "d1", "d"],
+    ["Best Jungler", "a1", null],
+  ])
+  // An award titled so is the organizer's own, whoever it names.
+  assert.deepEqual(listed(cup({ best: { "m-final": "d1" }, awards: [award("MVP chung kết", { playerId: "a1" })] })), [
+    ["MVP chung kết", "a1", null],
+  ])
+  assert.deepEqual(listed(cup()), [])
 })
 
 test("a team's honours: its player who was Finals MVP with that award's money, then its awards in order", () => {

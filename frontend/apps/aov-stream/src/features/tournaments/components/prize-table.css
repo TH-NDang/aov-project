@@ -1,0 +1,307 @@
+/* The prize money team by team: the whole in gold, a bar of what it is made of with its key, then one row a team, its
+   own bar in the same colours. Money by place is gold, money by match is the accent; what is still to come is drawn
+   in their outlines and stripes, and the awards of players in grey stripes. The table lays itself out by its own width,
+   so a narrow column gets the layout of a phone. */
+.tn-prize {
+  --prize-place: var(--aov-chart);
+  --prize-match: color-mix(in oklab, var(--hub-accent) 70%, var(--aov-stream-periwinkle-deep));
+  --prize-other: var(--hub-border-strong);
+  --stream-image-size: 28px;
+  --stream-image-radius: 7px;
+  container: tn-prize / inline-size;
+  display: grid;
+  gap: 10px;
+}
+.tn-prize-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.tn-prize-head > strong {
+  color: light-dark(var(--aov-chart), var(--aov-medal-gold));
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize-head > small {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ---------- The whole, split ---------- */
+.tn-prize-split {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+.tn-prize-split > i,
+.tn-prize-legend i,
+.tn-prize-bar > i {
+  display: block;
+  box-sizing: border-box;
+  border-radius: 4px;
+}
+/* A part keeps enough width to show its stripes, however small its share. */
+.tn-prize-split > i {
+  flex: 1 1 0;
+  min-width: 12px;
+}
+.tn-prize [data-part="place"] {
+  background: var(--prize-place);
+}
+.tn-prize [data-part="paid"] {
+  background: var(--prize-match);
+}
+.tn-prize [data-part="left"] {
+  background: repeating-linear-gradient(135deg, var(--prize-match) 0 2px, transparent 2px 7px);
+}
+.tn-prize [data-part="later"] {
+  border: 1.5px dashed var(--prize-place);
+}
+.tn-prize [data-part="awards"] {
+  background: repeating-linear-gradient(45deg, var(--prize-other) 0 2px, transparent 2px 6px);
+}
+.tn-prize-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-prize-legend > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tn-prize-legend i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.tn-prize-legend b {
+  color: var(--hub-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- One row a team ---------- */
+/* The rows share their columns, so the bars of all teams start on one line whatever the length of a sum. The edge
+   columns size to their content, which takes in the padding of the rows. */
+.tn-prize-rows {
+  display: grid;
+  grid-template-columns: max-content minmax(140px, 1.1fr) minmax(0, 1.4fr) max-content minmax(max-content, 0.8fr);
+  column-gap: 14px;
+  margin: 2px 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  list-style: none;
+}
+.tn-prize-rows:not([data-tail]) {
+  grid-template-columns: max-content minmax(140px, 1.1fr) minmax(0, 1.4fr) max-content;
+}
+.tn-prize-rows > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-areas: "rank team how total later";
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 10px 14px;
+}
+.tn-prize-rows:not([data-tail]) > li {
+  grid-template-areas: "rank team how total";
+}
+.tn-prize-rows > li + li {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-prize-rows > .tn-prize-top {
+  padding-block: 7px;
+  background: var(--hub-raised);
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-prize-top > span:first-child {
+  text-align: center;
+}
+.tn-prize-top > span:nth-child(4) {
+  text-align: right;
+}
+.tn-prize-rows:not([data-tail]) .tn-prize-top > span:last-child,
+.tn-prize-rows:not([data-tail]) .tn-prize-later {
+  display: none;
+}
+.tn-prize-rank {
+  grid-area: rank;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize:not([data-over]) .tn-prize-rank {
+  border-radius: 50%;
+  background: var(--hub-raised);
+}
+.tn-prize-team {
+  grid-area: team;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.tn-prize-team > a {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-prize-team > a:hover {
+  color: var(--hub-accent);
+}
+.tn-prize-full,
+.tn-prize-short {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-prize-short {
+  display: none;
+}
+.tn-prize-team > small {
+  flex: none;
+  margin-left: auto;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize-how {
+  grid-area: how;
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.tn-prize-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+.tn-prize-bar > i {
+  width: calc(var(--part) * 100%);
+}
+.tn-prize-parts {
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 12.5px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize-total {
+  grid-area: total;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize-later {
+  grid-area: later;
+  color: var(--hub-muted);
+  font-size: 12.5px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.tn-prize-onward {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--hub-accent-border);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-accent);
+  font-weight: 600;
+}
+.tn-prize-onward::before {
+  content: "→";
+}
+
+/* ---------- The rules, folded under the rows ---------- */
+.tn-prize-fold {
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-prize-fold > summary {
+  min-height: 40px;
+  padding: 10px 14px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+}
+.tn-prize-fold > summary:focus-visible {
+  border-radius: var(--hub-radius);
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}
+.tn-prize-fold-body {
+  padding: 0 14px 14px;
+}
+
+/* A narrow table: rank, team and money on a line, what the money is made of under the name, then where it went on. */
+@container tn-prize (max-width: 599.98px) {
+  .tn-prize {
+    --stream-image-size: 24px;
+    --stream-image-radius: 6px;
+  }
+  .tn-prize-head > strong {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .tn-prize-rows {
+    display: block;
+  }
+  .tn-prize-rows > li,
+  .tn-prize-rows:not([data-tail]) > li {
+    grid-template-areas: "rank team total" ". how how" ". later later";
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding: 10px 12px;
+  }
+  .tn-prize-rows > .tn-prize-top {
+    display: none;
+  }
+  .tn-prize-full {
+    display: none;
+  }
+  .tn-prize-short {
+    display: inline;
+  }
+  .tn-prize-later:empty {
+    display: none;
+  }
+}

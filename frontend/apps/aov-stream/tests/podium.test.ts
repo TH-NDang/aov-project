@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionSlot, CompetitionView } from "@aov/community-contracts"
-import { competitionPodium, finishOrder, finishPlaces, teamEnds } from "../src/lib/podium.ts"
+import { competitionPodium, finishOrder, finishPlaces, finishRanges, teamEnds } from "../src/lib/podium.ts"
 import { competition, loserOf, on, stage, winnerOf, type TestMatch } from "./fixtures/competition.ts"
 
 /** A double elimination of four teams: A wins it, C is second, B goes out in the lower final, D first. */
@@ -156,6 +156,25 @@ test("teams stand in the order they finished: places, then how far they went, th
   assert.deepEqual(Object.fromEntries(finishPlaces(view)), { b: "1", c: "2", a: "3", f: "4" })
   // D and E went out in the same round, so D, fourth in the table, stands before E, fifth, though E went out last.
   assert.equal(["h", "e", "g", "d", "a", "f", "c", "b"].sort(finishOrder(view)).join(""), "bcafdegh")
+})
+
+test("every team of a finished competition takes a place, shared by teams out of the bracket in the same round", () => {
+  const view = tableThenBracket()
+  assert.deepEqual(Object.fromEntries(finishRanges(view, Date.parse(on(20)))), {
+    b: "1",
+    c: "2",
+    a: "3",
+    f: "4",
+    d: "5–6",
+    e: "5–6",
+    g: "7",
+    h: "8",
+  })
+})
+
+test("before a competition ends, a team has only the place told for it", () => {
+  const view = tableThenBracket({ status: "ONGOING", open: ["lf", "gf"] })
+  assert.deepEqual(finishRanges(view, Date.parse(on(13))), finishPlaces(view))
 })
 
 test("a team's end says the bracket match it went out in, or its place in the table it went no further than", () => {

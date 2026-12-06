@@ -289,6 +289,29 @@ class CompetitionRulesTest {
         }
     }
 
+    @Test
+    void aMatchScorePaysInAStageOfThePlanOrOneLegOfIt() {
+        var stage = groupOf(List.of());
+        var teams = List.of(new Entry(UUID.randomUUID(), null, EntryStatus.QUALIFIED, "", null, null));
+        var firstLeg = new CompetitionPlan.Prize(null, null, 50_000_000, null, "GROUP", 1, "3-0");
+        var wholeStage = new CompetitionPlan.Prize(null, null, 0, null, "GROUP", null, "0-3");
+        CompetitionRules.validate(withExtras(teams, stage, List.of(), List.of(firstLeg, wholeStage)));
+
+        var otherStage = new CompetitionPlan.Prize(null, null, 1, null, "PLAYOFFS", null, "3-0");
+        var noStage = new CompetitionPlan.Prize(null, null, 1, null, null, null, "3-0");
+        var noLeg = new CompetitionPlan.Prize(null, null, 1, null, "GROUP", 0, "3-0");
+        var nothingPlayed = new CompetitionPlan.Prize(null, null, 1, null, "GROUP", null, "0-0");
+        var notAScore = new CompetitionPlan.Prize(null, null, 1, null, "GROUP", null, "win");
+        var placeAndScore = new CompetitionPlan.Prize("1", null, 1, null, "GROUP", null, "3-0");
+        var scoreEach = new CompetitionPlan.Prize(null, null, 1, CompetitionPlan.PrizeShare.ROLE, "GROUP", null, "3-0");
+        var placeInStage = new CompetitionPlan.Prize("1", null, 1, null, "GROUP", null, null);
+        for (var prize : List.of(otherStage, noStage, noLeg, nothingPlayed, notAScore, placeAndScore, scoreEach,
+                placeInStage)) {
+            var plan = withExtras(teams, stage, List.of(), List.of(prize));
+            assertThatThrownBy(() -> CompetitionRules.validate(plan)).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
     private CompetitionPlan withExtras(List<Entry> teams, Stage stage, List<CompetitionPlan.Draw> draws,
             List<CompetitionPlan.Prize> prizes) {
         return new CompetitionPlan("", "", null, null, "", "USD", "", "", null, teams, List.of(stage), null, null,
