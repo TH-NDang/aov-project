@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { MvpBadge } from "../../../components/mvp-badge"
+import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { FoundGame } from "../../../lib/finder-model"
@@ -18,22 +19,15 @@ type Slot = "a" | "b"
 const SEATS = 5
 
 /**
- * The five picks of one side in lane order, on a faint plate: the side of the map it played is a thin mark on its outer
- * edge, and a thin green edge beside the game says it took the game. The heroes asked about stand out of them, and the
- * hero of the game's MVP wears gold.
+ * The five picks of one side in lane order, on a faint plate. The heroes asked about stand out of them, and the hero of
+ * the game's MVP wears its plate. Who won is told by the team, not here.
  */
 function Picks({ game, side, slot, marked }: { game: FeedGame; side: FeedSide; slot: Slot; marked: FeedHero[] }) {
+  const { text } = useStreamLocale()
   if (!side.picks.length) return null
   const blank = Math.max(0, SEATS - side.picks.length)
-  const won = wonBy(game, side)
   return (
-    <span
-      className="tn-line-picks"
-      data-slot={slot}
-      data-side={side.side}
-      data-won={won === true || undefined}
-      data-lost={won === false || undefined}
-    >
+    <span className="tn-line-picks" data-slot={slot}>
       {side.picks.map(({ hero, playerId }) => {
         const mvp = !!playerId && playerId === game.mvpId
         return (
@@ -41,9 +35,9 @@ function Picks({ game, side, slot, marked }: { game: FeedGame; side: FeedSide; s
             key={hero.key}
             title={mvp ? `${hero.name}, MVP` : hero.name}
             data-marked={marked.some(({ key }) => key === hero.key) || undefined}
-            data-mvp={mvp || undefined}
           >
             <HeroPortrait hero={hero} />
+            {mvp && <MvpBadge className="tn-line-mvp" label={text("MVP ván", "Game MVP")} />}
           </span>
         )
       })}
@@ -99,29 +93,26 @@ function Team({
     >
       <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
       <span className="tn-line-name">
-        <strong title={team?.name}>{unbroken(name)}</strong>
+        <span>
+          <strong title={team?.name}>{unbroken(name)}</strong>
+          {won && (
+            <span className="tn-line-win">
+              <StreamIcon name="trophy" size={14} />
+              <span>{text("Thắng", "Won")}</span>
+            </span>
+          )}
+        </span>
         {note && <small title={note}>{note}</small>}
       </span>
     </span>
   )
 }
 
-/** How the game went for side A, in a word after a small mark: above the line for a win, below it for a loss. */
-function Result({ won }: { won: boolean | null }) {
-  const { text } = useStreamLocale()
-  if (won == null) return null
-  return (
-    <b className="tn-line-result" data-won={won || undefined}>
-      <i aria-hidden="true" />
-      {won ? text("Thắng", "Won") : text("Thua", "Lost")}
-    </b>
-  )
-}
-
 /**
  * One game of a competition on a line, the side a list is about on the left: when it was played, both teams with their
- * picks, the game with its length and its MVP. Where the list speaks for side A (`sided`), how the game went for it
- * leads the line. The heroes of a question stand out and the line says who played the one asked about; one ban asked
+ * picks, the game with its length. The team that won says so beside its name, with the cup, and the other steps back;
+ * nothing else on the line tells the result. The heroes of a question stand out and the line says who played the one
+ * asked about; one ban asked
  * about is told under the team that made it, with its turn, and several are drawn at the sides that made them, so the
  * line says why it is here. The whole line opens the game. A line is as wide as the column it stands in: where both
  * teams do not fit side by side, each has a line of its own.
@@ -130,13 +121,11 @@ export function GameLine({
   view,
   found,
   asked = {},
-  sided = false,
   follows = false,
 }: {
   view: CompetitionView
   found: FoundGame
   asked?: Asked
-  sided?: boolean
   /** The line above is of the same match, so the round and the day stand there. */
   follows?: boolean
 }) {
@@ -144,7 +133,6 @@ export function GameLine({
   const { game, a, b } = found
   const { players } = view.content
   const round = game.entry ? matchRound(game.entry, languageTag) : null
-  const mvp = game.mvpId ? players[game.mvpId]?.nickname : undefined
   const seat = askedSeat(found, asked)
   // A list about one player names them once; a list about a hero says on each line who played it.
   const player = asked.pick?.length && seat?.playerId ? players[seat.playerId]?.nickname : undefined
@@ -160,7 +148,6 @@ export function GameLine({
     <Link className="tn-line" to={`/games/${game.id}`} aria-label={lineWords(view, found, asked, text, languageTag)}>
       <span className="tn-line-cols tn-line-row" data-follows={follows || undefined}>
         <span className="tn-line-when">
-          {sided && <Result won={found.won} />}
           {!follows && (
             <span className="tn-line-round">
               {round && <b>{round}</b>}
@@ -168,25 +155,13 @@ export function GameLine({
             </span>
           )}
         </span>
-        <Team
-          view={view}
-          game={game}
-          side={a}
-          slot="a"
-          note={player ? (seat?.playerId === game.mvpId ? `${player} · MVP` : player) : banned(bans.a)}
-        />
+        <Team view={view} game={game} side={a} slot="a" note={player ?? banned(bans.a)} />
         <Picks game={game} side={a} slot="a" marked={[...(asked.pick ?? []), ...(seat ? [seat.hero] : [])]} />
         <span className="tn-line-game">
           {!one && <Bans slot="a" bans={bans.a} />}
           <span className="tn-line-clock">
             <span>{text(`Ván ${game.number}`, `Game ${game.number}`)}</span>
             <b>{game.seconds ? clock(game.seconds) : "–"}</b>
-            {mvp && (
-              <span className="tn-line-mvp">
-                <MvpBadge label={text("MVP ván", "Game MVP")} />
-                <span title={mvp}>{mvp}</span>
-              </span>
-            )}
           </span>
           {!one && <Bans slot="b" bans={bans.b} />}
         </span>

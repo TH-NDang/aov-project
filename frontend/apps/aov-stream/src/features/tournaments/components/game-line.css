@@ -113,32 +113,6 @@
   font-weight: 600;
   text-wrap: balance;
 }
-/* How the game went for the side a list is about: the word in green or red, after a mark above or below a line. */
-.tn-line-result {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--stat-lost);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
-}
-.tn-line-result[data-won] {
-  color: var(--stat-won);
-}
-.tn-line-result > i {
-  width: 6px;
-  height: 13px;
-  flex: none;
-  background:
-    linear-gradient(var(--hub-border-strong), var(--hub-border-strong)) 0 6px / 100% 1px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 8px / 100% 5px no-repeat;
-}
-.tn-line-result[data-won] > i {
-  background:
-    linear-gradient(var(--hub-border-strong), var(--hub-border-strong)) 0 6px / 100% 1px no-repeat,
-    linear-gradient(currentColor, currentColor) 0 0 / 100% 5px no-repeat;
-}
 .tn-line-team {
   --stream-image-size: 32px;
   --stream-image-radius: var(--aov-radius-control);
@@ -160,6 +134,28 @@
 .tn-line-name {
   display: grid;
   min-width: 0;
+}
+/* The name, then the cup and the word for the team that won: the one mark of the result on the line. */
+.tn-line-name > span {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+.tn-line-team[data-slot="a"] .tn-line-name > span {
+  flex-direction: row-reverse;
+}
+.tn-line-win {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  color: var(--hub-accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
 }
 .tn-line-name strong {
   min-width: 0;
@@ -187,7 +183,6 @@
 }
 /* A team's heroes on a faint plate, which reaches into the gaps so the faces stand where the board's seats do. */
 .tn-line-picks {
-  --side: var(--hub-blue);
   --portrait: var(--pick);
   --portrait-radius: 6px;
   position: relative;
@@ -199,46 +194,14 @@
   border-radius: 8px;
   background: color-mix(in srgb, var(--hub-text) 3%, transparent);
 }
-.tn-line-picks[data-side="RED"] {
-  --side: var(--hub-red);
-}
 .tn-line-picks[data-slot="a"] {
   grid-area: picks-a;
 }
 .tn-line-picks[data-slot="b"] {
   grid-area: picks-b;
 }
-/* The side of the map the team played: a thin mark on the outer edge of its plate. */
-.tn-line-picks::before {
-  content: "";
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 0;
-  width: 2px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--side) 72%, transparent);
-}
-.tn-line-picks[data-slot="b"]::before {
-  right: 0;
-  left: auto;
-}
-/* The team that took the game: a thin green edge beside the game, as a win is green across the site. */
-.tn-line-picks[data-won]::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  right: -4px;
-  bottom: 6px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--result-won);
-}
-.tn-line-picks[data-slot="b"][data-won]::after {
-  right: auto;
-  left: -4px;
-}
 .tn-line-picks > span {
+  position: relative;
   border-radius: 6px;
 }
 /* A seat whose hero nobody recorded. */
@@ -247,25 +210,21 @@
   border-radius: 6px;
   background: var(--hub-sunken);
 }
-/* The side that lost steps back; in a list about some heroes the others do, whoever won. */
-.tn-line-picks[data-lost] > span {
-  filter: grayscale(0.6);
-  opacity: 0.55;
-}
-.tn-line:has([data-marked]) .tn-line-picks > span:not([data-marked]) {
+/* In a list about some heroes the others step back, whoever won; the plate of the MVP stays lit. */
+.tn-line:has([data-marked]) .tn-line-picks > span:not([data-marked]) > :first-child {
   filter: saturate(0.5);
   opacity: 0.45;
 }
-/* The hero of the game's MVP, whichever side it played on. */
-.tn-line-picks > span[data-mvp] {
-  outline: 1.5px solid var(--aov-medal-gold);
-  outline-offset: 1px;
-}
 .tn-line-picks > span[data-marked] {
-  filter: none;
-  opacity: 1;
   outline: 2px solid var(--hub-accent);
   outline-offset: 1px;
+}
+/* The MVP's plate on the face of the hero they played, whichever side it was. */
+.tn-line-mvp {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  translate: -50% 0;
 }
 .tn-line-game {
   display: grid;
@@ -275,7 +234,7 @@
   align-items: center;
   gap: 8px;
 }
-/* The game: its number, how long it lasted, then its MVP. */
+/* The game: its number, then how long it lasted. */
 .tn-line-clock {
   display: grid;
   min-width: 0;
@@ -291,23 +250,6 @@
   color: var(--hub-text);
   font-size: 14px;
   font-weight: 600;
-}
-.tn-line-mvp {
-  display: inline-flex;
-  max-width: 100%;
-  min-width: 0;
-  align-items: center;
-  gap: 4px;
-  margin-top: 2px;
-  color: var(--hub-text-soft);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-}
-.tn-line-mvp > span:last-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .tn-line-bans {
   --portrait: var(--ban, 32px);
@@ -336,12 +278,16 @@
 /* ---------- A line of its own for each team: crest and name, the bans asked about, the five picks ---------- */
 @container tn-line (max-width: 759.98px) {
   .tn-line-row {
-    --pick: clamp(30px, 9.2cqi, 40px);
+    --pick: clamp(30px, 8.8cqi, 40px);
     --pick-gap: 3px;
     --ban: 26px;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     padding: 12px;
+  }
+  /* The bans asked about stand between a team and its picks; without them the name has that room. */
+  .tn-line-row:has(.tn-line-bans) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
   .tn-line-when {
     display: flex;
@@ -361,10 +307,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .tn-line-result {
-    align-self: center;
-    font-size: 13px;
-  }
   .tn-line-game {
     display: contents;
   }
@@ -379,10 +321,6 @@
   .tn-line-clock > b {
     font-size: inherit;
   }
-  /* On a line this short the gold face says who was the MVP. */
-  .tn-line-mvp {
-    display: none;
-  }
   .tn-line-team {
     --stream-image-size: 28px;
     gap: 8px;
@@ -391,6 +329,9 @@
     flex-direction: row;
     grid-area: 2 / 1;
     text-align: left;
+  }
+  .tn-line-team[data-slot="a"] .tn-line-name > span {
+    flex-direction: row;
   }
   .tn-line-team[data-slot="b"] {
     grid-area: 3 / 1;
@@ -403,23 +344,15 @@
     justify-content: flex-end;
   }
   .tn-line-picks[data-slot="a"] {
-    grid-area: 2 / 3;
+    grid-area: 2 / -2;
   }
   .tn-line-picks[data-slot="b"] {
-    grid-area: 3 / 3;
+    grid-area: 3 / -2;
   }
-  /* The plates stand at the end of their lines: the side of the map marks the outer edge and a win the inner one. */
+  /* The plates stand at the end of their lines. */
   .tn-line-picks {
     margin-inline: 0;
     padding: 3px 5px;
-  }
-  .tn-line-picks::before {
-    right: 0;
-    left: auto;
-  }
-  .tn-line-picks[data-won]::after {
-    right: auto;
-    left: -4px;
   }
 }
 @container tn-line (max-width: 329.98px) {
@@ -480,10 +413,14 @@
     --ban-small: 18px;
   }
 }
-@media (forced-colors: active) {
-  .tn-line-result > i,
-  .tn-line-picks::before,
-  .tn-line-picks::after {
-    forced-color-adjust: none;
+/* Side by side, until the teams have room for it, the cup alone marks the winner and the word is left to be read. */
+@container tn-line (min-width: 760px) and (max-width: 1017.98px) {
+  .tn-line-win > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

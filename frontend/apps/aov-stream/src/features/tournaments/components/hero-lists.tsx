@@ -41,7 +41,6 @@ export function HeroLists({ data, record: { hero }, list }: { data: StatsData; r
         view={data.view}
         found={sortFound(found, order)}
         asked={asked}
-        sided
         name={[hero.key, list, order, data.period?.key].join(":")}
       />
     </section>
