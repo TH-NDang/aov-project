@@ -19,7 +19,7 @@ export function prizeMoney(amount: number, currency: string, locale: string) {
   return `${new Intl.NumberFormat(locale).format(amount)}${currency ? ` ${currency}` : ""}`
 }
 
-/** An amount in words of its size, such as "1,97 tỷ" or "310 million", for a part beside the whole that names the currency. */
+/** An amount in words of its size, such as "1.97 billion" or "310 million", for a part beside the whole that names the currency. */
 export const prizeShort = (amount: number, locale: string) =>
   new Intl.NumberFormat(locale, { notation: "compact", compactDisplay: "long", maximumFractionDigits: 2 }).format(
     amount,
@@ -70,7 +70,7 @@ export function teamPrize(view: CompetitionView, teamId: string, now = Date.now(
  */
 export function awardShare(view: CompetitionView, title: string): number | null {
   const awards = prizeOrder(view.content.plan.prizes ?? []).awards.filter((line) => !!line.award?.trim())
-  // The longest title first, so a line of "MVP chung kết" wins over one of "MVP".
+  // The longest title first, so a line of "Finals MVP" wins over one of "MVP".
   const fitting = awards
     .filter((line) => underTitle(title, line.award!))
     .sort((a, b) => b.award!.length - a.award!.length)

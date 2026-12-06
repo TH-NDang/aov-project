@@ -44,8 +44,8 @@ export type Honour = {
 }
 
 /**
- * Whether an award's title is the title of a prize line, or one part of it, as "Đội hình tiêu biểu · Đường giữa" is of
- * "Đội hình tiêu biểu": case and tone marks aside.
+ * Whether an award's title is the title of a prize line, or one part of it, as "Team of the season · Mid lane" is of
+ * "Team of the season": case and accents aside.
  */
 export function underTitle(title: string, line: string) {
   const [own, whole] = [fold(title.trim()), fold(line.trim())]
