@@ -77,9 +77,6 @@
   .tn-toc-rail button {
     margin-left: -1px;
   }
-  .tn-toc-fab {
-    display: none;
-  }
 }
 
 /* The round button in the corner; while the page scrolls down it slips into the edge, a sliver of it still showing. */
@@ -117,6 +114,13 @@
 @media (prefers-reduced-motion: reduce) {
   .tn-toc-fab {
     transition: none;
+  }
+}
+/* Where the list stands beside the page, the button is not needed. This comes after the button's own rule, which
+   would otherwise show it again. */
+@media (min-width: 1760px) {
+  .tn-toc-fab {
+    display: none;
   }
 }
 
