@@ -59,9 +59,17 @@ export function regionOfCountry(code: string | null | undefined): CompetitiveReg
   return (COMPETITIVE_REGIONS as readonly string[]).includes(key) ? (key as CompetitiveRegion) : null
 }
 
-/** A place or a range of places as digits, such as "1" or "5-6". */
-export function placeRange(place: number, placeTo?: number | null) {
-  return placeTo && placeTo !== place ? `${place}-${placeTo}` : String(place)
+/** A place as standings write it in English: 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st. */
+export function ordinalPlace(place: number) {
+  const tens = place % 100
+  const suffix =
+    tens >= 11 && tens <= 13 ? "th" : place % 10 === 1 ? "st" : place % 10 === 2 ? "nd" : place % 10 === 3 ? "rd" : "th"
+  return `${place}${suffix}`
+}
+
+/** A place or a range of places as ordinals, such as "1st" or "5th–6th". */
+export function placeOrdinals(place: number, placeTo?: number | null) {
+  return placeTo && placeTo !== place ? `${ordinalPlace(place)}–${ordinalPlace(placeTo)}` : ordinalPlace(place)
 }
 
 /** The last place a berth or a source covers. */

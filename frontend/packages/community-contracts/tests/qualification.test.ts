@@ -1,7 +1,14 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import type { QualificationLinks } from "../src/competition.ts"
-import { onwardFromPlace, onwardOfTeam, placeRange, regionOfCountry, representedRegion } from "../src/qualification.ts"
+import {
+  onwardFromPlace,
+  onwardOfTeam,
+  ordinalPlace,
+  placeOrdinals,
+  regionOfCountry,
+  representedRegion,
+} from "../src/qualification.ts"
 
 const aogWinter = "aog-winter"
 const wildcard = "aic-wildcard"
@@ -34,10 +41,27 @@ const links: QualificationLinks = {
   ],
 }
 
-test("a place reads as one place or a range", () => {
-  assert.equal(placeRange(1), "1")
-  assert.equal(placeRange(5, 6), "5-6")
-  assert.equal(placeRange(3, 3), "3")
+test("a place reads as an ordinal, the teens with th", () => {
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(ordinalPlace), [
+    "1st",
+    "2nd",
+    "3rd",
+    "4th",
+    "11th",
+    "12th",
+    "13th",
+    "21st",
+    "22nd",
+    "23rd",
+    "101st",
+    "111th",
+  ])
+})
+
+test("a range of places reads as two ordinals", () => {
+  assert.equal(placeOrdinals(1), "1st")
+  assert.equal(placeOrdinals(5, 6), "5th–6th")
+  assert.equal(placeOrdinals(3, 3), "3rd")
 })
 
 test("a country belongs to the region whose league it plays in", () => {
