@@ -44,15 +44,21 @@ export function FormatStep({ ws }: { ws: Workspace }) {
   }
   const remove = async () => {
     if (!stage) return
+    // Prize money by the score of its matches goes with the stage.
+    const prizes = plan.prizes ?? []
+    const paid = prizes.some((line) => line.stageCode === stage.code)
     const confirmed = await confirmAction({
       title: `Bỏ giai đoạn ${stage.name}?`,
-      description: "Giai đoạn chưa có trận nên chỉ thể thức của nó bị gỡ khi bạn lưu bản nháp.",
+      description: paid
+        ? "Giai đoạn chưa có trận nên chỉ thể thức và tiền thưởng theo kết quả trận của nó bị gỡ khi bạn lưu bản nháp."
+        : "Giai đoạn chưa có trận nên chỉ thể thức của nó bị gỡ khi bạn lưu bản nháp.",
       confirmLabel: "Bỏ giai đoạn",
     })
     if (!confirmed) return
     ws.changeAll({
       stages: plan.stages.filter((row) => row.code !== stage.code),
       venues: plan.venues.map((venue) => (venue.stageCode === stage.code ? { ...venue, stageCode: "" } : venue)),
+      ...(paid && { prizes: prizes.filter((line) => line.stageCode !== stage.code) }),
     })
     setEditing(false)
   }
