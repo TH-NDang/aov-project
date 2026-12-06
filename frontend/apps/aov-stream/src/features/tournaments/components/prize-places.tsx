@@ -10,7 +10,7 @@ import { FoldButton } from "../../../components/fold-button"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { prizeMoney, prizeShort, type PrizeBoard, type PrizePlace } from "../../../lib/prize-model"
+import { prizeMoney, prizeShort, tableName, type PrizeBoard, type PrizePlace } from "../../../lib/prize-model"
 import { useFold } from "../../../lib/use-fold"
 import { QualificationName } from "./qualification-links"
 import "./prize-places.css"
@@ -53,22 +53,35 @@ function PlaceMark({ place }: { place: PrizePlace }) {
   )
 }
 
-/** A team of a place: its name, its record while it holds no place, what its matches paid and its whole money. */
+/**
+ * A team of a place: its name, its record while it holds no place, what its matches paid and its whole money. Where
+ * more than one table pays by match, what each paid shows on hover.
+ */
 function Holder({
   view,
   team,
   record,
-  match,
+  tables,
 }: {
   view: CompetitionView
   team: TeamMoney
   record: boolean
-  match: boolean
+  /** The tables that pay by match; none where the rules pay by place alone. */
+  tables: PrizeBoard["ledger"]["tables"]
 }) {
   const { text, languageTag } = useStreamLocale()
   const content = view.content.teams[team.teamId]
   const name = content?.name ?? team.teamId
   const byMatch = team.byTable.reduce((sum, value) => sum + value, 0)
+  const from =
+    tables.length > 1
+      ? tables
+          .map(
+            (table, index) =>
+              `${tableName(table, view.content.plan, text)}: ${prizeShort(team.byTable[index] ?? 0, languageTag)}`,
+          )
+          .join("\n")
+      : undefined
   return (
     <li className="tn-prize-holder">
       <span className="tn-prize-who">
@@ -84,8 +97,8 @@ function Holder({
           </small>
         )}
       </span>
-      {match && (
-        <span className="tn-prize-match">
+      {tables.length > 0 && (
+        <span className="tn-prize-match" title={from}>
           <span className="tn-prize-cue">{text("Theo trận", "By match")} </span>
           {byMatch ? prizeShort(byMatch, languageTag) : "0"}
         </span>
@@ -178,7 +191,7 @@ export function PrizePlaces({ view, board }: { view: CompetitionView; board: Pri
               )}
               <ul className="tn-prize-holders">
                 {teams.map((team) => (
-                  <Holder key={team.teamId} view={view} team={team} record={!place} match={match} />
+                  <Holder key={team.teamId} view={view} team={team} record={!place} tables={board.ledger.tables} />
                 ))}
                 {open > 0 && (
                   <li className="tn-prize-open">
