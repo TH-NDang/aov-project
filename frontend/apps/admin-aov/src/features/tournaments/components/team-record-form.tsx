@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
-import type { DocumentView, PlayerContent, TeamContent } from "@aov/community-contracts"
+import { regionOfCountry, type DocumentView, type PlayerContent, type TeamContent } from "@aov/community-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Save } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -8,7 +8,9 @@ import { tournamentApi, tournamentError, tournamentKeys } from "../api/tournamen
 import { editedRecordContent, initialRegistryValues, registryFormIssue } from "../model/registry-form-model"
 import { RegistryLogoField } from "./registry-logo"
 import { TEAM_REGIONS } from "./team-region"
+import { COMPETITIVE_REGION_OPTIONS, competitiveRegionName } from "../model/competitive-regions"
 import { CAREER_STATUSES } from "./tournament-metadata"
+import { cn } from "@aov/ui/lib/utils"
 import { NativeSelect } from "@/components/native-select"
 import { LANE_LABELS, LANE_ORDER } from "@/lib/lanes"
 
@@ -29,6 +31,8 @@ export const RECORD_FIELDS: Record<RecordKind, RecordField[]> = {
     { key: "shortName", label: "Tên viết tắt" },
     { key: "aliases", label: "Tên khác", placeholder: "Flash Wolves, tên viết khác" },
     { key: "country", label: "Quốc gia / khu vực", options: TEAM_REGIONS },
+    // The league the team plays in now, which it represents at international events (ADR-051).
+    { key: "region", label: "Khu vực thi đấu", options: COMPETITIVE_REGION_OPTIONS },
     { key: "logoUrl", label: "Logo" },
     { key: "logoDarkUrl", label: "Logo nền tối" },
   ],
@@ -99,6 +103,7 @@ export function TeamRecordForm({
     return () => onBusyChange(false)
   }, [busy, onBusyChange])
   const set = (key: string, value: string) => setValues((current) => ({ ...current, [key]: value }))
+  const suggestedRegion = kind === "teams" && !values.region ? regionOfCountry(values.country) : null
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -140,21 +145,40 @@ export function TeamRecordForm({
           .filter((field) => field.key !== "logoUrl" && field.key !== "logoDarkUrl")
           .map((field) =>
             field.options ? (
-              <label key={field.key} className="grid min-w-0 gap-2">
-                <span className="type-label">{field.label}</span>
-                <NativeSelect
-                  className="w-full"
-                  value={values[field.key] ?? ""}
-                  onChange={(event) => set(field.key, event.target.value)}
-                >
-                  <option value="">Chưa chọn</option>
-                  {field.options.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
+              <div
+                key={field.key}
+                className={cn("grid min-w-0 content-start gap-2", field.key === "region" && "sm:col-span-2")}
+              >
+                <label className="grid min-w-0 gap-2">
+                  <span className="type-label">{field.label}</span>
+                  <NativeSelect
+                    className="w-full"
+                    value={values[field.key] ?? ""}
+                    onChange={(event) => set(field.key, event.target.value)}
+                  >
+                    <option value="">Chưa chọn</option>
+                    {field.options.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </label>
+                {field.key === "region" && (
+                  <p className="type-meta">
+                    Khu vực của giải quốc nội đội đang đá; đội đại diện khu vực này ở giải quốc tế.
+                  </p>
+                )}
+                {field.key === "region" && suggestedRegion && (
+                  <button
+                    type="button"
+                    className="type-meta justify-self-start underline-offset-2 hover:underline"
+                    onClick={() => set("region", suggestedRegion)}
+                  >
+                    Gợi ý theo quốc gia: {competitiveRegionName(suggestedRegion)}
+                  </button>
+                )}
+              </div>
             ) : (
               <Field
                 key={field.key}

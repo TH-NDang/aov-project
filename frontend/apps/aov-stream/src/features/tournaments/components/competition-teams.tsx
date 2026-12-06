@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { CompetitionView } from "@aov/community-contracts"
+import { entrantSource, type CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
@@ -12,6 +12,7 @@ import { statisticsQuery } from "../../../lib/tournament-api"
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { PlayerGlances } from "./player-glances"
+import { QualificationName } from "./qualification-links"
 import { RegionCircuit } from "./region-circuit"
 import { Section } from "./section"
 import { Squad } from "./squad-card"
@@ -51,6 +52,13 @@ function RegionRow({
       </div>
     </Section>
   )
+}
+
+/** The competition every one of the teams came through, when the plan names the same one for all of them. */
+function sharedSource(members: Entrant[], view: CompetitionView) {
+  const ids = new Set(members.map((entrant) => entrant.source?.tournamentId ?? ""))
+  const [id] = ids
+  return ids.size === 1 && id ? (view.qualification?.sources[id] ?? null) : null
 }
 
 /** Whether a grid stands in one column, read again as its width changes. */
@@ -102,7 +110,11 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   // The teams by the league or round they came through, in the order the plan first names each.
   const regions = new Map<string, Entrant[]>()
   for (const entrant of ordered) {
-    const via = entrant.via || text("Khác", "Other")
+    // A team that names its source without a word to group by stands with the league it came through, or with the
+    // round itself when that is no league of a region, such as the event's own Wildcard.
+    const source = entrantSource(entrant, view.qualification)
+    const league = source?.circuit?.region ? source.circuit.shortName || source.circuit.name : null
+    const via = entrant.via || league || source?.name || text("Khác", "Other")
     regions.set(via, [...(regions.get(via) ?? []), entrant])
   }
   // A region named after a circuit, such as AOG, opens it and says what the short name stands for.
@@ -110,7 +122,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
     const circuit = circuitOfRegion(names.data?.items, via)
     return circuit ? <RegionCircuit view={view} circuit={circuit} label={via} small={small} /> : via
   }
-  const squad = (entrant: Entrant, own: { region?: ReactNode; marked?: boolean } = {}) => {
+  const squad = (entrant: Entrant, own: { region?: ReactNode; marked?: boolean; sourceAbove?: boolean } = {}) => {
     const end = ends.get(entrant.teamId)
     return (
       <Squad
@@ -148,12 +160,23 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
           [...regions].map(([via, members]) => {
             const circuit = circuitOfRegion(names.data?.items, via)
             const count = text(`${members.length} đội`, `${members.length} teams`)
+            const source = sharedSource(members, view)
             return (
               <RegionRow
                 key={via}
                 id={view.id}
                 title={regionName(via)}
-                note={circuit && circuit.name !== via ? `${circuit.name} · ${count}` : count}
+                note={
+                  source ? (
+                    <>
+                      <QualificationName competition={source} /> · {count}
+                    </>
+                  ) : circuit && circuit.name !== via ? (
+                    `${circuit.name} · ${count}`
+                  ) : (
+                    count
+                  )
+                }
                 toc={via}
                 teams={members.map(({ teamId }) => ({
                   ...teams[teamId],
@@ -161,7 +184,7 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
                   id: teamId,
                 }))}
               >
-                {members.map((entrant) => squad(entrant))}
+                {members.map((entrant) => squad(entrant, { sourceAbove: source != null }))}
               </RegionRow>
             )
           })

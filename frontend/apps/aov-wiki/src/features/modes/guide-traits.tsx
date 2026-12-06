@@ -4,7 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiText } from "../../context/wiki-context"
 import { TRAIT_KIND_NAMES, type Trait } from "./auto-chess-model"
-import { GoldIcon } from "./gold-icon"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { ModeDialog, ModeHeading } from "./mode-ui"
 import {
   ChoiceSwitch,
@@ -172,7 +172,7 @@ function TraitDetail({ trait, index, onOpen }: { trait: Trait; index: GuideIndex
                 <UnitPortrait unit={member} index={index} size="md" />
                 <span>{member.name}</span>
                 <small className="wiki-guide-cost" aria-label={text(`${member.cost} vàng`, `${member.cost} gold`)}>
-                  <GoldIcon size={12} />
+                  <GameCurrencyIcon currency="gold" size={12} />
                   {member.cost}
                 </small>
               </button>

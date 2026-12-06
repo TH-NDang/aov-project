@@ -7,7 +7,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
 import { TRAIT_KIND_NAMES, type Trait, type Unit } from "./auto-chess-model"
-import { GoldIcon } from "./gold-icon"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { costStyle, GuideSearch, TraitIcon, type GuideIndex } from "./guide-ui"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import "./guide-filters.css"
@@ -92,7 +92,7 @@ function CostChips({ filter }: { filter: UnitFilter }) {
           title={text(`${cost} vàng`, `${cost} gold`)}
           onClick={() => filter.setCost(filter.cost === cost ? null : cost)}
         >
-          <GoldIcon size={16} />
+          <GameCurrencyIcon currency="gold" size={16} />
           <b>{cost}</b>
         </button>
       ))}

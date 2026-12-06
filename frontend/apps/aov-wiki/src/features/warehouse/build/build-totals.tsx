@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
-import { WikiIcon } from "../../../components/wiki-icon"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import type { BuildQuery } from "../../../lib/build-address"
 import { warehouseStatLabel, warehouseStatValue } from "../../../lib/warehouse-types"
@@ -41,7 +41,7 @@ export function BuildTotals({
       {gold > 0 && (
         <div className="wiki-build-total" data-kind="gold">
           <dt>
-            <WikiIcon name="coins" size={16} />
+            <GameCurrencyIcon currency="gold" size={18} />
             <span className="sr-only">{text("Giá", "Cost")}</span>
           </dt>
           <dd>{text(`${formatGameNumber(gold)} vàng`, `${formatGameNumber(gold)} gold`)}</dd>

@@ -106,14 +106,18 @@ const TONES: Record<Tone, string> = {
 export function Chip({
   tone = "neutral",
   className,
+  title,
   children,
 }: {
   tone?: Tone
   className?: string
+  /** What the chip says in full, shown when it is pointed at. */
+  title?: string
   children: ReactNode
 }) {
   return (
     <span
+      title={title}
       className={cn(
         "type-label inline-flex h-6 items-center gap-1.5 rounded-md px-2 whitespace-nowrap",
         TONES[tone],
