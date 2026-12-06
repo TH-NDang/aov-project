@@ -1,5 +1,9 @@
-/* A team at a glance: its stage, how it has done, its starters, the match it plays now or next, the way to its page. */
+/*
+ * A team at a glance: its stage, how it has done, what it took home, its starters, the match it plays now or next, and
+ * the way to its page.
+ */
 .tn-team-peek {
+  --peek-honours-margin: 10px 14px 0;
   display: grid;
   min-width: 0;
   overflow: hidden;
@@ -21,7 +25,7 @@
   gap: 12px;
   padding: 14px;
 }
-.tn-team-peek-head > span {
+.tn-team-peek-head > div {
   display: grid;
   min-width: 0;
   gap: 2px;
@@ -155,6 +159,9 @@
 }
 @media (max-width: 899.98px) {
   /* In the phone's sheet the stage keeps its rounded corners and the rest lines up with the sheet's edges. */
+  .tn-team-peek {
+    --peek-honours-margin: 10px 2px 0;
+  }
   .tn-team-peek-stage {
     --stage-radius: var(--hub-radius-sm);
   }

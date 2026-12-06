@@ -17,6 +17,8 @@ import { LANE_NAMES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
 import { FormMarks } from "./form-marks"
 import { GlanceMore } from "./glance-more"
+import { TeamHonours } from "./peek-honours"
+import { TeamOnward } from "./qualification-links"
 import { SquadPlace } from "./squad-card"
 import "./team-peek.css"
 
@@ -63,8 +65,9 @@ function NextMatch({ entry, live, teamId }: { entry: CompetitionMatch; live: boo
 
 /**
  * A team at a competition at a glance: its logo on a stage of its own light, its name, where it came from and the place
- * it took or where a stage left it; then how it has done, its starters by lane, the match it plays now or next, and
- * the way on to its page.
+ * it took or where a stage left it, and where that place sent it on; then how it has done, what it took home (its
+ * prize money, its Finals MVP, its awards), its starters by lane, the match it plays now or next, and the way on to
+ * its page.
  */
 export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: string }) {
   const { text } = useStreamLocale()
@@ -77,6 +80,7 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
   const ends = useMemo(() => teamEnds(view, now), [view, now])
   const end = ends.get(teamId)
   const record = teamRecord(entries, teamId)
+  const place = teamPlace(view, teamId) ?? undefined
   const entrant = plan.entrants.find((line) => line.teamId === teamId)
   const starters = rosters
     .filter((row) => row.teamId === teamId && row.status === "ACTIVE")
@@ -91,19 +95,20 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
       >
         <div className="tn-team-peek-head">
           <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
-          <span>
+          <div>
             <b>{name}</b>
             {(team?.shortName || entrant?.via) && (
               <small>{[team?.shortName, entrant?.via].filter(Boolean).join(" · ")}</small>
             )}
             <SquadPlace
-              place={teamPlace(view, teamId) ?? undefined}
+              place={place}
               // A finished competition says where a team ended, not that it once went on.
               end={finished && end?.ends === "through" ? undefined : end}
               finished={finished}
               of={view.content.tournament.name}
             />
-          </span>
+            {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
+          </div>
         </div>
       </Stage>
       {record.played > 0 && (
@@ -117,6 +122,7 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
           </span>
         </p>
       )}
+      <TeamHonours view={view} teamId={teamId} />
       {starters.length > 0 && (
         <ul className="tn-team-peek-roster" aria-label={text("Đội hình chính", "Starters")}>
           {starters.map((row) => {

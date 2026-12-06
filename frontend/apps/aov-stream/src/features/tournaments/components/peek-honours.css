@@ -1,0 +1,56 @@
+/*
+ * What a team or a player took from a competition, on a plate of the medals' gold: one line each, its mark, what it is
+ * and its money at the end. The marks share one column, as wide as the widest of them. The card that holds the plate
+ * sets the room around it with --peek-honours-margin.
+ */
+.tn-peek-honours {
+  /* The gold of the marks and the money, darker on a light page so that it reads. */
+  --peek-honours-gold: light-dark(color-mix(in srgb, var(--aov-game-gold) 65%, var(--hub-text)), var(--aov-medal-gold));
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  margin: var(--peek-honours-margin, 0);
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--aov-medal-gold) 24%, transparent);
+  border-radius: var(--hub-radius-sm);
+  background: color-mix(in srgb, var(--aov-medal-gold) 7%, transparent);
+  list-style: none;
+}
+.tn-peek-honours > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  min-width: 0;
+  min-height: 26px;
+  align-items: center;
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-peek-honours-mark {
+  display: inline-grid;
+  justify-self: center;
+  color: var(--peek-honours-gold);
+}
+/* A long award keeps its whole name over two lines rather than losing its winner. */
+.tn-peek-honours-what {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--hub-text-soft);
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tn-peek-honours-what > b {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-peek-honours > li[data-kind="FMVP"] .tn-peek-honours-what,
+.tn-peek-honours > li[data-kind="PLACE"] .tn-peek-honours-what {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-peek-honours-money {
+  color: var(--peek-honours-gold);
+  font-weight: 700;
+  white-space: nowrap;
+}

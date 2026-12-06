@@ -1,5 +1,9 @@
-/* A player at a glance: the photo or mark and the name, what they did in the games, then the way on to their page. */
+/*
+ * A player at a glance: the photo or mark and the name, what they took home, what they did in the games, then the way
+ * on to their page.
+ */
 .tn-player-peek {
+  --peek-honours-margin: 0 14px 12px;
   display: grid;
   min-width: 0;
   border-radius: inherit;
@@ -112,6 +116,7 @@
 @media (max-width: 899.98px) {
   /* The sheet is wide: the card loses its glow. */
   .tn-player-peek {
+    --peek-honours-margin: 0 2px 14px;
     background: none;
   }
   .tn-player-peek-head {
