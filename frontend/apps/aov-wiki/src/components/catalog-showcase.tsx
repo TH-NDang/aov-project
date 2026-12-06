@@ -35,11 +35,23 @@ export function CatalogShowcase({
   align = "middle",
   note,
   titleIsHeading = true,
-}: ShowcaseIntro & { scene?: ReactNode; align?: ShowcaseAlign; note?: ReactNode }) {
+  short = false,
+}: ShowcaseIntro & {
+  scene?: ReactNode
+  align?: ShowcaseAlign
+  note?: ReactNode
+  /** A lower banner on both layouts, for a page of tools that should be in view at once. */
+  short?: boolean
+}) {
   const counted = count && <span className="wiki-catalog-showcase-count">{count}</span>
   const Title = titleIsHeading ? "h1" : "p"
   return (
-    <section className="wiki-catalog-showcase" data-layout={wide ? "wide" : "compact"} data-align={align}>
+    <section
+      className="wiki-catalog-showcase"
+      data-layout={wide ? "wide" : "compact"}
+      data-align={align}
+      data-short={short || undefined}
+    >
       <div className="wiki-catalog-showcase-scene" aria-hidden="true">
         {scene}
       </div>

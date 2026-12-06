@@ -4,42 +4,6 @@
   --wiki-changes-bleed: var(--wiki-gutter);
 }
 
-/* The field that searches the heroes by name in the quick switch; the library itself uses HeroSearch. */
-.wiki-hero-search {
-  display: flex;
-  flex: 1;
-  max-width: 340px;
-  min-width: 0;
-  height: 36px;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-control);
-  padding-inline: 12px 10px;
-  color: var(--aov-muted);
-  background: var(--aov-surface);
-}
-.wiki-hero-search > svg {
-  flex: none;
-}
-.wiki-hero-search input {
-  font: var(--wiki-type-body);
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  outline: none;
-  color: var(--aov-text);
-}
-.wiki-hero-search input::placeholder {
-  color: var(--aov-muted);
-}
-.wiki-hero-search:focus-within {
-  border-color: var(--wiki-edge);
-  background: var(--aov-sunken);
-}
-
 /*
  * Wide layout: one finder heads the list it narrows. Its first line holds the list's name and count and, at the end,
  * the search; under a hairline the lanes and the roles follow as two groups of chips.

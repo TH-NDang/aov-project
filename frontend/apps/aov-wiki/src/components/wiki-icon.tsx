@@ -13,6 +13,7 @@ const SECTION_ICONS = {
   enchantments: "winged-emblem",
   arcana: "gem-pendant",
   spells: "magic-swirl",
+  builds: "anvil-impact",
   mode: "gamepad",
   map: "compass",
   updates: "tied-scroll",

@@ -1,0 +1,178 @@
+/*
+ * The loadout board: one dark bar split into the build's four parts, as the game's preparation screen lines them up.
+ * The open part lights gold and points down at its editor.
+ */
+.wiki-build-plate {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 30%, var(--aov-line));
+  border-radius: var(--aov-radius-card);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--aov-wiki-gold) 7%, transparent), transparent 70%),
+    var(--aov-wiki-bar);
+}
+.wiki-build-plate-part {
+  --wiki-warehouse-art-size: 100%;
+  --wiki-warehouse-art-radius: inherit;
+  --wiki-warehouse-art-ring: none;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--aov-wiki-line);
+  padding: 12px 16px 14px;
+  background: none;
+  color: var(--aov-text);
+  text-align: start;
+  cursor: pointer;
+}
+.wiki-build-plate-part:first-child {
+  border-inline-start: 0;
+}
+.wiki-build-plate-part:hover {
+  background: color-mix(in srgb, var(--aov-text) 4%, transparent);
+}
+.wiki-build-plate-part[aria-selected="true"] {
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aov-wiki-gold) 12%, transparent));
+}
+/* A gold rule under the open part, with a notch pointing down at the editor. */
+.wiki-build-plate-part[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--aov-wiki-gold);
+}
+.wiki-build-plate-part[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--aov-wiki-gold);
+  clip-path: polygon(0 100%, 50% 30%, 100% 100%);
+  translate: -50% 0;
+}
+.wiki-build-plate-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: var(--wiki-type-category);
+  color: var(--aov-text-soft);
+}
+.wiki-build-plate-part[aria-selected="true"] .wiki-build-plate-label {
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-build-plate-label > small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-build-plate-body {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.wiki-build-plate-slot {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--wiki-edge) 55%, transparent);
+  border-radius: 6px;
+  background: var(--aov-sunken);
+}
+.wiki-build-plate-slot[data-empty] {
+  border-style: dashed;
+  border-color: var(--aov-line-strong);
+  background: transparent;
+}
+.wiki-build-plate-part[data-part="enchantments"] .wiki-build-plate-slot,
+.wiki-build-plate-part[data-part="spell"] .wiki-build-plate-slot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+/* The primary branch's three, a gap, then the two secondaries. */
+.wiki-build-plate-part[data-part="enchantments"] .wiki-build-plate-slot:nth-child(3) {
+  margin-inline-end: 6px;
+}
+.wiki-build-plate-gem {
+  --wiki-warehouse-art-size: 22px;
+  --wiki-warehouse-art-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--wiki-type-entry);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-plate-gem + .wiki-build-plate-gem {
+  margin-inline-start: 6px;
+}
+.wiki-build-plate-spell {
+  overflow: hidden;
+  font: var(--wiki-type-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Phones: the items take the first row, the six slots across the screen; enchantments and arcana share the second;
+ * the talent closes the board on a row of its own.
+ */
+@media (max-width: 899.98px) {
+  .wiki-build-plate {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wiki-build-plate-part {
+    gap: 6px;
+    padding: 10px 12px 12px;
+  }
+  .wiki-build-plate-part:is([data-part="items"], [data-part="spell"]) {
+    grid-column: 1 / -1;
+  }
+  .wiki-build-plate-part:is([data-part="enchantments"], [data-part="spell"]) {
+    border-inline-start: 0;
+  }
+  .wiki-build-plate-part:not([data-part="items"]) {
+    border-top: 1px solid var(--aov-wiki-line);
+  }
+  .wiki-build-plate-part[data-part="items"] .wiki-build-plate-body {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .wiki-build-plate-part[data-part="items"] .wiki-build-plate-slot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .wiki-build-plate-part[data-part="enchantments"] .wiki-build-plate-body {
+    gap: 4px;
+  }
+  .wiki-build-plate-part[data-part="enchantments"] .wiki-build-plate-slot {
+    width: 24px;
+    height: 24px;
+  }
+  .wiki-build-plate-part[data-part="enchantments"] .wiki-build-plate-slot:nth-child(3) {
+    margin-inline-end: 4px;
+  }
+  .wiki-build-plate-gem {
+    --wiki-warehouse-art-size: 18px;
+  }
+  .wiki-build-plate-gem + .wiki-build-plate-gem {
+    margin-inline-start: 2px;
+  }
+  .wiki-build-plate-part[data-part="spell"] .wiki-build-plate-body {
+    gap: 8px;
+  }
+  .wiki-build-plate-part[data-part="spell"] .wiki-build-plate-slot {
+    width: 28px;
+    height: 28px;
+  }
+}

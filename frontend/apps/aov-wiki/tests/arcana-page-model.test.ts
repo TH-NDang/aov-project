@@ -7,12 +7,11 @@ import {
   colorCount,
   fillColor,
   pageTotals,
-  pastedArcanaPage,
   readArcanaPage,
   removePieces,
   writeArcanaPage,
   type PageArcana,
-} from "../src/features/warehouse/arcana-page-model.ts"
+} from "../src/features/warehouse/build/arcana-page-model.ts"
 
 const ARCANA: PageArcana[] = [
   { code: "red-attack", color: "RED", stats: [{ key: "physical-attack", value: 3.2, unit: null }] },
@@ -93,16 +92,4 @@ test("the summary lists the pieces red, purple, then green, whatever order they 
     byColor(page, ARCANA).map((piece) => piece.code),
     ["red-lifesteal", "red-attack", "purple-speed", "green-pierce"],
   )
-})
-
-test("a pasted link or its slots value opens that page, and a paste that names no arcana opens nothing", () => {
-  const link = "https://athahub.com/warehouse/arcana?view=page&slots=red-attack*9%2Cpurple-speed"
-
-  assert.deepEqual(pastedArcanaPage(link, ARCANA), [
-    { code: "red-attack", count: 9 },
-    { code: "purple-speed", count: 1 },
-  ])
-  assert.deepEqual(pastedArcanaPage(" green-pierce*3 ", ARCANA), [{ code: "green-pierce", count: 3 }])
-  assert.equal(pastedArcanaPage("https://athahub.com/warehouse/arcana", ARCANA), null)
-  assert.equal(pastedArcanaPage("hello", ARCANA), null)
 })

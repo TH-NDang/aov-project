@@ -1,6 +1,4 @@
 import type { CSSProperties } from "react"
-import { EnchantmentSetTools } from "./warehouse-enchantment-set-tools"
-import { ArcanaPageTools } from "./warehouse-arcana-page-tools"
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import type { ReactNode } from "react"
 import { ItemCategoryArtwork, itemCategoryTone } from "@aov/ui/components/item-category-icons"
@@ -388,48 +386,6 @@ function ArcanaControls({ search, onSearch, entries, allEntries, group, params, 
   }
   const options = ITEM_STAT_FILTERS.filter((filter) => counts[filter.key] || filters.stats.includes(filter.key))
   const found = entries.filter((entry) => entry.kind === "arcana").length
-  // The arcana as a list, or the game's arcana screen where a player fills one page.
-  const building = params.get("view") === "page"
-  const list = text("Danh sách", "List")
-  const builder = text("Lắp ngọc", "Build a page")
-  const viewSwitch = (
-    <div
-      className="wiki-warehouse-switch"
-      role="group"
-      aria-label={text("Kiểu xem", "View")}
-      data-labels={!compact || building || undefined}
-    >
-      <button
-        type="button"
-        aria-pressed={!building}
-        aria-label={list}
-        title={list}
-        onClick={() => onFilters({ view: null })}
-      >
-        <WikiIcon name="rows" size={18} />
-        <span>{list}</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={building}
-        aria-label={builder}
-        title={builder}
-        onClick={() => onFilters({ view: "page", q: null, color: null, group: null, tier: null, stats: null })}
-      >
-        <WikiIcon name="cards" size={18} />
-        <span>{builder}</span>
-      </button>
-    </div>
-  )
-  if (building)
-    return (
-      <div className="wiki-warehouse-controls">
-        <div className="wiki-warehouse-toolbar">
-          {viewSwitch}
-          <ArcanaPageTools entries={allEntries} onFilters={onFilters} />
-        </div>
-      </div>
-    )
   const searchField = (
     <SearchField
       value={search}
@@ -460,7 +416,6 @@ function ArcanaControls({ search, onSearch, entries, allEntries, group, params, 
     return (
       <div className="wiki-warehouse-controls">
         <div className="wiki-warehouse-toolbar">
-          {viewSwitch}
           {searchField}
           <PublicFilterSheet
             title={text("Lọc ngọc", "Filter arcana")}
@@ -495,7 +450,6 @@ function ArcanaControls({ search, onSearch, entries, allEntries, group, params, 
   return (
     <div className="wiki-warehouse-controls">
       <div className="wiki-warehouse-toolbar">
-        {viewSwitch}
         {searchField}
         {options.length > 0 && (
           <StatFilterButton
@@ -512,37 +466,9 @@ function ArcanaControls({ search, onSearch, entries, allEntries, group, params, 
 }
 
 /** The branches alone: a catalog of a few dozen, drawn branch by branch, needs no search. */
-function EnchantmentControls({ entries, groups, group, params, onFilters, loading }: ControlsProps) {
+function EnchantmentControls({ entries, groups, group, onFilters, loading }: ControlsProps) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  // The branches as trees, or the game's set screen where a player builds one set.
-  const building = params.get("view") === "set"
-  const trees = text("Cây hệ", "Branches")
-  const builder = text("Xếp bộ", "Build a set")
-  const viewSwitch = (
-    <div className="wiki-warehouse-switch" role="group" aria-label={text("Kiểu xem", "View")} data-labels>
-      <button
-        type="button"
-        aria-pressed={!building}
-        aria-label={trees}
-        title={trees}
-        onClick={() => onFilters({ view: null, set: null })}
-      >
-        <WikiIcon name="board" size={18} />
-        <span>{trees}</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={building}
-        aria-label={builder}
-        title={builder}
-        onClick={() => onFilters({ view: "set", group: null })}
-      >
-        <WikiIcon name="cards" size={18} />
-        <span>{builder}</span>
-      </button>
-    </div>
-  )
   const branches = groups.length > 0 && (
     <ChipGroup label={text("Hệ phù hiệu", "Enchantment branch")}>
       <Chip pressed={!group} onClick={() => onFilters({ group: null })}>
@@ -575,17 +501,7 @@ function EnchantmentControls({ entries, groups, group, params, onFilters, loadin
       })}
     </ChipGroup>
   )
-  // The view switch leads its own line, with the set tools at its end while building; the branch chips get the
-  // whole line below, so nothing covers them.
-  return (
-    <div className="wiki-warehouse-controls">
-      <div className="wiki-warehouse-toolbar">
-        {viewSwitch}
-        {building && <EnchantmentSetTools entries={entries} onFilters={onFilters} />}
-      </div>
-      {!building && branches}
-    </div>
-  )
+  return <div className="wiki-warehouse-controls">{branches}</div>
 }
 
 /** Search first, then the filters of the catalog on screen. */

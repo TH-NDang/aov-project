@@ -1,6 +1,7 @@
 import { formLabelRole, heroFormPath } from "../hero-forms.ts"
 import type { HeroRole } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
+import { buildPath } from "../build-address.ts"
 import { absoluteUrl, headTags } from "./head-tags.ts"
 import { localizedPageMeta } from "./localized-meta.ts"
 import {
@@ -437,6 +438,13 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
     })
     pages.push(...entries.map((entry) => warehouseEntryPage(tab, entry)))
   }
+  // The Build page is a tool; its page names the heroes it has recommended builds for.
+  pages.push(
+    sectionPage(
+      "builds",
+      list(catalog.heroes.filter((hero) => hero.builds?.length).map((hero) => link(buildPath(hero.code), hero.name))),
+    ),
+  )
 
   pages.push(
     sectionPage(

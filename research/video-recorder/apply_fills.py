@@ -2,25 +2,91 @@
 
 Runs on the VPS next to /root/backfill-links/run_on_vps.py, wrapped by importer_access.sh grant/revoke.
   check [tournament text]   read-only: what each game would get, and what it already has
-  apply [tournament text]   writes; resumable through ledger.jsonl; stops at the first refusal
+  apply [tournament text]   writes; resumable through ledger.jsonl; a game the API finds invalid is noted in
+                            ledger.refused.jsonl and left as it was, any other refusal stops the run
 A field the game already has (a build, fights, draft turns, a start, a player) is never changed. Nothing is published.
+A later round writes to its own ledger (FILLS_LEDGER) and names the earlier ones (FILLS_EARLIER): it fills only the
+parts an earlier round did not fill, in the games it wrote as well as in new ones.
 """
 import copy
 import json
 import os
 import sys
+import unicodedata
 
 sys.path.insert(0, os.environ.get("BACKFILL_DIR", "/root/backfill-links"))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LEDGER = os.path.join(HERE, "ledger.jsonl")
+LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
+# Ledgers of earlier rounds, separated by os.pathsep: a part that an earlier round filled in a game is not filled
+# again, so a part the owner cleared since stays clear.
+EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep) if path]
+PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "player": "players",
+                  "build": "builds"}
+# A refused game is noted here and the run goes on with the next one.
+REFUSED = os.path.splitext(LEDGER)[0] + ".refused.jsonl"
 # GameRules of community-service.
 MAX_BUILD_STEPS = 24
 INVENTORY_SLOTS = 6
+MAX_DRAFT_TURNS = 40
+MAX_VIDEO_SECOND = 172_800
 
 
 def _key(selection) -> str | None:
     return (selection or {}).get("id")
+
+
+def _identity(selection) -> str | None:
+    """A hero as GameRules tells heroes apart: by id, else by its name."""
+    if not selection:
+        return None
+    if selection.get("id"):
+        return selection["id"]
+    name = unicodedata.normalize("NFKC", (selection.get("name") or "").strip().lower())
+    return name or None
+
+
+def fit_draft(draft: dict, live: int | None, sides: list[dict]) -> dict | None:
+    """The draft as the API takes it: marks and seconds inside the draft span and before the game starts, seconds that
+    never go back (a second earlier than the turn before is cleared), a hero for every pick, no hero twice, and the
+    line-ups and bans of each side among the turns of that side. None when it cannot be made to fit."""
+    d = copy.deepcopy(draft)
+    turns = d.get("turns") or []
+    if not turns or len(turns) > MAX_DRAFT_TURNS or any(t.get("order") != i + 1 for i, t in enumerate(turns)):
+        return None
+
+    start, locked = d.get("startSecond"), d.get("lockedSecond")
+    if start is not None and not (0 <= start <= MAX_VIDEO_SECOND and (live is None or start <= live)):
+        start = None
+    if locked is not None and (start is None or not start <= locked <= MAX_VIDEO_SECOND
+                               or live is not None and locked > live):
+        locked = None
+    d["startSecond"], d["lockedSecond"] = start, locked
+    previous = -1
+    for t in turns:
+        at = t.get("atSecond")
+        if at is None:
+            continue
+        if (start is None or at < start or locked is not None and at > locked or live is not None and at > live
+                or at < previous):
+            t["atSecond"] = None
+        else:
+            previous = at
+
+    heroes = [_identity(t.get("hero")) for t in turns]
+    if any(t.get("kind") == "PICK" and not h for t, h in zip(turns, heroes)):
+        return None
+    if len([h for h in heroes if h]) != len({h for h in heroes if h}):
+        return None
+    for side in sides:
+        drafted = {kind: {h for t, h in zip(turns, heroes) if h and t.get("side") == side.get("side")
+                          and t.get("kind") == kind} for kind in ("BAN", "PICK")}
+        if any(_identity(b) and _identity(b) not in drafted["BAN"] for b in side.get("bans") or []):
+            return None
+        if any(_identity(p.get("hero")) and _identity(p.get("hero")) not in drafted["PICK"]
+               for p in side.get("participants") or []):
+            return None
+    return d
 
 
 def fit_build(steps: list[dict], duration: int | None) -> list[dict] | None:
@@ -115,8 +181,10 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
         timeline.setdefault("fights", [])
         c["timeline"] = timeline
     if fills.get("draft") and not ((c.get("draft") or {}).get("turns")):
-        c["draft"] = fills["draft"]
-        done.append("draft")
+        fitted = fit_draft(fills["draft"], c.get("sourceTimestampSeconds"), c.get("sides") or [])
+        if fitted:
+            c["draft"] = fitted
+            done.append("draft")
     seats = {}
     for side in c.get("sides") or []:
         for p in side.get("participants") or []:
@@ -147,6 +215,17 @@ def rows(only):
                 yield row
 
 
+def filled_before() -> dict[str, set[str]]:
+    """The parts of the fills that the earlier rounds wrote, by game."""
+    parts = {}
+    for path in EARLIER:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                row = json.loads(line)
+                parts.setdefault(row["id"], set()).update(PART_OF_FILLED[d] for d in row["filled"])
+    return parts
+
+
 def main(write, only):
     import run_on_vps
     api = run_on_vps.RenewingApi(run_on_vps.ORIGIN + "/api/community/v1")
@@ -154,18 +233,23 @@ def main(write, only):
     if os.path.exists(LEDGER):
         with open(LEDGER, encoding="utf-8") as handle:
             written = {json.loads(line)["id"] for line in handle}
-    count = {"games": 0, "nothing": 0, "written": 0, "skippedDone": 0}
+    before = filled_before()
+    count = {"games": 0, "nothing": 0, "written": 0, "refused": 0, "skippedDone": 0}
     filled = {}
     for row in rows(only):
         if row["id"] in written:
             count["skippedDone"] += 1
+            continue
+        fills = {part: value for part, value in row["fills"].items() if part not in before.get(row["id"], ())}
+        if not fills:
+            count["nothing"] += 1
             continue
         status, now = api.call("GET", "/admin/games/" + row["id"])
         if status != 200:
             print("GET", row["id"], status)
             continue
         count["games"] += 1
-        content, done = merged(now["content"], row["fills"])
+        content, done = merged(now["content"], fills)
         if not done:
             count["nothing"] += 1
             continue
@@ -174,6 +258,14 @@ def main(write, only):
         if not write:
             continue
         status, result = api.call("PUT", "/admin/games/" + row["id"], {"version": now["version"], "content": content})
+        if status == 400 and (result or {}).get("code") == "TOURNAMENT_INVALID_CONTENT":
+            # The game is left as it was; anything else (access, a version conflict, the server) stops the run.
+            print(row["id"], "refused:", result.get("missingFields"), flush=True)
+            with open(REFUSED, "a", encoding="utf-8") as handle:
+                handle.write(json.dumps({"id": row["id"], "filled": done, "fields": result.get("missingFields")})
+                             + "\n")
+            count["refused"] += 1
+            continue
         if status != 200:
             raise SystemExit(f"{row['id']} -> {status} {json.dumps(result, ensure_ascii=False)[:800]}")
         with open(LEDGER, "a", encoding="utf-8") as handle:

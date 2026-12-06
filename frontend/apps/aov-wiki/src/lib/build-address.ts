@@ -1,0 +1,81 @@
+import type { PublicBuild } from "./hero-api"
+
+/**
+ * A build of the armory's Build page, as its address keeps it: the hero in the path (`/warehouse/builds/<hero>`) and
+ * the parts in the query, so a link shares the whole build. Items are `items=` codes in buying order, an empty slot
+ * being an empty place between commas; enchantments `set=` five codes; arcana `slots=` as the arcana page writes it
+ * (`code*count`); the talent `spell=`. The hero page links its recommended builds here, so this lives outside the
+ * armory feature.
+ */
+export const BUILD_TAB = "builds"
+
+/** The query keys a build is kept in; anything else in the address is not part of the build. */
+export const BUILD_KEYS = ["items", "set", "slots", "spell"] as const
+export type BuildKey = (typeof BUILD_KEYS)[number]
+export type BuildQuery = Record<BuildKey, string | null>
+
+export const BUILD_ITEM_SLOTS = 6
+
+/** The internal path of the Build page, for a hero or none. */
+export const buildPath = (heroCode?: string | null) =>
+  `/warehouse/${BUILD_TAB}${heroCode ? `/${encodeURIComponent(heroCode)}` : ""}`
+
+/** The internal path and query of a build. */
+export function buildHref(heroCode: string | null | undefined, query: BuildQuery) {
+  const search = new URLSearchParams()
+  for (const key of BUILD_KEYS) if (query[key]) search.set(key, query[key])
+  return `${buildPath(heroCode)}${search.size ? `?${search}` : ""}`
+}
+
+export const readBuildQuery = (params: URLSearchParams): BuildQuery => ({
+  items: params.get("items") || null,
+  set: params.get("set") || null,
+  slots: params.get("slots") || null,
+  spell: params.get("spell") || null,
+})
+
+export const isEmptyBuild = (query: BuildQuery) => BUILD_KEYS.every((key) => !query[key])
+
+/** The item slots as the address keeps them; the empty slots at the end are left out, and a build without items is null. */
+export function writeBuildItems(items: readonly (string | null)[]) {
+  return (
+    items
+      .map((code) => code ?? "")
+      .join(",")
+      .replace(/,+$/, "") || null
+  )
+}
+
+/** A recommended build as the address keeps it. A part the catalog cannot name in full is left out. */
+export function buildQueryOf(build: PublicBuild): BuildQuery {
+  const items = [...build.items].sort((a, b) => a.slot - b.slot)
+  const set = [...build.enchantments].sort((a, b) => a.slot - b.slot).map((entry) => entry.code)
+  const slots = build.arcana.filter((entry) => entry.code && entry.quantity > 0)
+  return {
+    items: writeBuildItems(
+      Array.from({ length: BUILD_ITEM_SLOTS }, (_, at) => items.find((item) => item.slot === at + 1)?.code ?? null),
+    ),
+    set: set.length === 5 && set.every(Boolean) ? set.join(",") : null,
+    slots: slots.length
+      ? slots.map((entry) => (entry.quantity === 1 ? entry.code : `${entry.code}*${entry.quantity}`)).join(",")
+      : null,
+    spell: build.spellCode,
+  }
+}
+
+/**
+ * Where an address of the armory from before the Build page goes: the arcana tab's page builder (`view=page`) and the
+ * enchantment tab's set builder (`view=set`) are parts of the Build page now. Null for any other address.
+ */
+export function legacyBuildTarget(tab: string | undefined, search: string) {
+  const params = new URLSearchParams(search)
+  const view = params.get("view")
+  const arcana = tab === "arcana" && view === "page"
+  if (!arcana && !(tab === "enchantments" && view === "set")) return null
+  const kept = new URLSearchParams()
+  const key = arcana ? "slots" : "set"
+  const value = params.get(key)
+  if (value) kept.set(key, value)
+  kept.set("part", arcana ? "arcana" : "enchantments")
+  return `${buildPath()}?${kept}`
+}

@@ -1,0 +1,107 @@
+/*
+ * The Build page, top to bottom in the order a build is made: the hero and its recommended builds, the board of the
+ * build with its totals, then the editor of the part the board has open. The parts size themselves by this page's
+ * width, so the arcana and enchantment editors read the same wherever they are shown.
+ */
+.wiki-build-page {
+  container: wiki-build / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+/* Rows that slide sideways inside a part must not widen the page. */
+.wiki-build-page > *,
+.wiki-build-start > * {
+  min-width: 0;
+}
+.wiki-build-start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.wiki-build-start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wiki-build-start-hint {
+  margin: 0;
+  font: var(--wiki-type-body);
+  color: var(--aov-muted);
+}
+.wiki-build-board {
+  display: grid;
+  gap: 10px;
+}
+.wiki-build-panel {
+  min-width: 0;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 18px;
+  background: color-mix(in srgb, var(--aov-surface) 55%, transparent);
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+}
+/* The arcana and enchantment editors bring their own frames. */
+.wiki-build-panel:is([data-part="arcana"], [data-part="enchantments"]) {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.wiki-build-state {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  font: var(--wiki-type-body);
+  color: var(--aov-muted);
+}
+.wiki-build-state > p {
+  margin: 0;
+}
+.wiki-build-state > button {
+  height: 36px;
+  border: 1px solid var(--aov-line);
+  border-radius: 999px;
+  padding: 0 16px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-build-state-bar,
+.wiki-build-state-panel {
+  width: 100%;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-raised);
+  animation: wiki-build-state-pulse 1.2s ease-in-out infinite alternate;
+}
+.wiki-build-state-bar {
+  height: 92px;
+}
+.wiki-build-state-panel {
+  height: 320px;
+}
+@keyframes wiki-build-state-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .wiki-build-page {
+    gap: 14px;
+  }
+  .wiki-build-start-row {
+    flex-wrap: nowrap;
+  }
+  .wiki-build-panel {
+    padding: 14px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-build-state-bar,
+  .wiki-build-state-panel {
+    animation: none;
+  }
+}

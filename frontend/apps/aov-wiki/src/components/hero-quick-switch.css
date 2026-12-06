@@ -141,12 +141,68 @@
   color: var(--aov-text-soft);
   touch-action: manipulation;
 }
+.wiki-hero-switch-clear + .wiki-hero-switch-close {
+  margin-inline-start: 0;
+}
 .wiki-hero-switch-close:hover {
   background: var(--aov-raised);
   color: var(--aov-text);
 }
-.wiki-hero-switch-search.wiki-hero-search {
-  max-width: none;
+/* The field that searches the heroes by name. */
+.wiki-hero-switch-search {
+  display: flex;
+  min-width: 0;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding-inline: 12px 10px;
+  color: var(--aov-muted);
+  background: var(--aov-surface);
+}
+.wiki-hero-switch-search > svg {
+  flex: none;
+}
+.wiki-hero-switch-search input {
+  font: var(--wiki-type-body);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--aov-text);
+}
+.wiki-hero-switch-search input::placeholder {
+  color: var(--aov-muted);
+}
+.wiki-hero-switch-search:focus-within {
+  border-color: var(--wiki-edge);
+  background: var(--aov-sunken);
+}
+/* Leaving the hero out, on a page that stands without one: a quiet word beside the title. */
+.wiki-hero-switch-clear {
+  display: inline-flex;
+  min-height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  border-radius: var(--aov-radius-pill);
+  padding-inline: 10px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.wiki-hero-switch-clear:hover {
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-hero-switch-clear:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
 }
 /* Each group of chips keeps one line and scrolls sideways when the sheet is narrower than the group. */
 .wiki-hero-switch-filters {
@@ -243,11 +299,11 @@
     width: 40px;
     height: 40px;
   }
-  .wiki-hero-switch-search.wiki-hero-search {
+  .wiki-hero-switch-search {
     height: 40px;
   }
   /* 16px keeps iOS from zooming the page when the field gets focus. */
-  .wiki-hero-switch-search.wiki-hero-search input {
+  .wiki-hero-switch-search input {
     font-size: 16px;
   }
 }
