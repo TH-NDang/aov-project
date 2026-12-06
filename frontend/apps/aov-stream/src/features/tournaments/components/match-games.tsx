@@ -1,13 +1,10 @@
-import { useMemo, useState } from "react"
 import type { VideoLink } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { useWatch } from "../../../components/use-watch"
 import { otherMatchVideos } from "../../../lib/match-model"
 import { plainNote } from "../../../lib/tournament-model"
-import { told } from "../../../lib/watch-place"
 import type { WatchMatch } from "../../../lib/watch-types"
 import { GameRow } from "./game-card"
 import { matchStatus } from "./match-row"
@@ -58,41 +55,8 @@ function OtherVideos({ links }: { links: VideoLink[] }) {
   )
 }
 
-const NONE: ReadonlySet<string> = new Set()
-
-/**
- * The games whose end a viewer in the room has yet to come to, as the bar of the room keeps who won them: none out of
- * the room, once the match is watched, or once the viewer asks to see them all.
- */
-export function useUntold(film: WatchMatch | null, watching: boolean) {
-  const [shown, setShown] = useState(false)
-  const ids = useWatch((view) =>
-    film && watching && !shown
-      ? film.story.chapters
-          .filter((chapter) => !told(film.story, chapter, view.reached, view.done))
-          .map((chapter) => chapter.game.id)
-          .join(" ")
-      : "",
-  )
-  const untold = useMemo(() => (ids ? new Set(ids.split(" ")) : NONE), [ids])
-  return { untold, reveal: () => setShown(true) }
-}
-
-/**
- * The games of a match, or what to expect of them while none is recorded. Those in `untold` tell neither who won nor
- * who was picked, and one line says so, with a button that shows them.
- */
-export function MatchGames({
-  match,
-  film,
-  untold = NONE,
-  onReveal,
-}: {
-  match: Match
-  film: WatchMatch | null
-  untold?: ReadonlySet<string>
-  onReveal?: () => void
-}) {
+/** The games of a match, or what to expect of them while none is recorded. */
+export function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) {
   const { text } = useStreamLocale()
   const { entry, games, list, linkedSeriesId, series } = match
   const note = plainNote(series?.note || "")
@@ -104,26 +68,12 @@ export function MatchGames({
   // On a phone the board of the series under the games shows every pick, each under its player, so the games say only
   // who won them.
   const bare = usePageLayout() === "compact" && list.length > 1
-  const hiding = list.some((game) => untold.has(game.id))
   return (
     <section className="tn-match-games" aria-labelledby="match-games">
       <div className="tn-heading" data-flush="">
         <h2 id="match-games">{text("Các ván đấu", "Games")}</h2>
         {entry && <PairGamesLink entry={entry} shown={list.length} />}
       </div>
-      {hiding && (
-        <p className="tn-match-untold">
-          <StreamIcon name="eyeOff" size={16} />
-          <span>
-            {text("Ván bạn chưa xem tới đang ẩn kết quả.", "Games you have yet to watch hide their results.")}
-          </span>
-          {onReveal && (
-            <button type="button" onClick={onReveal}>
-              {text("Hiện kết quả", "Show results")}
-            </button>
-          )}
-        </p>
-      )}
       {linkedSeriesId && games.isPending ? (
         <div
           className="tn-game-list"
@@ -144,7 +94,7 @@ export function MatchGames({
       ) : list.length ? (
         <div className="tn-game-list">
           {list.map((game) => (
-            <GameRow key={game.id} game={game} bare={bare} hidden={untold.has(game.id)} />
+            <GameRow key={game.id} game={game} bare={bare} />
           ))}
         </div>
       ) : (

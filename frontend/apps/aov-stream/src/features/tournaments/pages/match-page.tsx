@@ -18,7 +18,7 @@ import { MatchCrew, MvpFact } from "../components/competition-people"
 import { MatchCompare } from "../components/match-compare"
 import { MatchBar, MatchHead, SeriesTrack } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
-import { MatchGames, useUntold } from "../components/match-games"
+import { MatchGames } from "../components/match-games"
 import { MatchGlances } from "../components/match-glances"
 import { ScheduleDays } from "../components/schedule-list"
 import { SeriesDraft } from "../components/series-draft"
@@ -107,8 +107,6 @@ export function MatchPage() {
   const places = [tournaments, up]
   const { film, waiting, facts, address } = useMatchWatch(match, { up, mvp })
   const { room, onOpened } = useRoom(film, address)
-  // While the room is open, the games below keep who won them until the viewer comes to their end, as its bar does.
-  const { untold, reveal } = useUntold(film, !!(room && facts))
   const told = useWatch((view) => view.done)
   const place = useRef<HTMLDivElement>(null)
   const step = (other: CompetitionMatch | null): Step | null => {
@@ -203,12 +201,9 @@ export function MatchPage() {
               </div>
               {/* Before a match, how the teams compare is what there is to read; after it, its games are. */}
               {entry && !scored && <MatchCompare entry={entry} />}
-              <MatchGames match={match} film={film} untold={untold} onReveal={reveal} />
+              <MatchGames match={match} film={film} />
               {list.length > 1 && (
-                <SeriesDraft
-                  games={list.filter((game) => !untold.has(game.id))}
-                  teamIds={[list[0]!.series.teamAId, list[0]!.series.teamBId]}
-                />
+                <SeriesDraft games={list} teamIds={[list[0]!.series.teamAId, list[0]!.series.teamBId]} />
               )}
               {entry && scored && <MatchCompare entry={entry} />}
               {entry && <MatchCrew crew={series?.broadcast} people={entry.competition.content.people} />}
