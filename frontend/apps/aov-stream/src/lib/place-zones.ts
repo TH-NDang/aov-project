@@ -1,5 +1,4 @@
 import type { CompetitionStage, CompetitionStanding, CompetitionView } from "@aov/community-contracts"
-import { playedOrder } from "@aov/community-contracts/match-honours"
 import { bracketRoundOf, stageBracket, type BracketRound } from "./bracket-model.ts"
 import { isElimination } from "./competition-model.ts"
 import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
@@ -172,30 +171,4 @@ export function placesBefore(view: CompetitionView, stageCode: string): Map<stri
           places.set(teamId, { place: rank, group: name && /^[A-Z]$/.test(name) ? name : null })
   }
   return places
-}
-
-/** The places of two teams in one table, once both have played in it; the groups of a stage are tables of their own. */
-function placesIn(view: CompetitionView, table: Table, a: string, b: string) {
-  for (const { rows } of standingGroups(view, table)) {
-    const [first, second] = [a, b].map((team) => rows.find(({ teamId, played }) => teamId === team && played > 0))
-    if (first && second) return { a: first.rank, b: second.rank }
-  }
-  return null
-}
-
-/**
- * The places by which two teams of a match compare. They are places of one table: that of the stage itself, else the one
- * the bracket of the stage takes its places from, else the last table played that holds both.
- */
-export function comparedPlaces(view: CompetitionView, stageCode: string, a: string, b: string) {
-  const { plan, standings } = view.content
-  const own = standings.find((table) => table.stageCode === stageCode)
-  const here = own && placesIn(view, own, a, b)
-  if (here) return here
-  const plays = ({ teamId, played }: CompetitionStanding) => played > 0 && (teamId === a || teamId === b)
-  const brought = tablesBefore(view, stageCode).find(({ rows }) => rows.some(plays))
-  if (brought) return placesIn(view, brought, a, b)
-  const order = playedOrder(plan.stages, plan.matches).map(({ code }) => code)
-  const latest = [...standings].sort((x, y) => order.indexOf(y.stageCode) - order.indexOf(x.stageCode))
-  return latest.map((table) => placesIn(view, table, a, b)).find((places) => places) ?? null
 }

@@ -1,0 +1,319 @@
+/*
+ * How two teams came into a match, facing each other as the heads of a lineup do. What each counts stands beside the
+ * name of what is counted, in the middle, with a bar of its share growing away from it, the team ahead in the accent.
+ * The latest matches of each follow, the scores turned to the middle so both runs read side by side.
+ */
+.tn-before {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-before-head {
+  --stream-image-size: 44px;
+  --stream-image-radius: var(--aov-radius-control);
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px 14px 28px;
+  border-bottom: 1px solid var(--hub-border);
+}
+.tn-before-head[data-slot="a"] {
+  flex-direction: row-reverse;
+  padding: 14px 28px 14px 20px;
+  text-align: right;
+}
+.tn-before-head > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.tn-before-head h3 {
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.tn-before-head p {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-before-head p[data-run="won"] {
+  color: var(--result-won);
+  font-weight: 600;
+}
+/* ---------- What each counts, by the name of it in the middle ---------- */
+.tn-before-tape {
+  grid-column: 1 / -1;
+  padding: 4px 20px 14px;
+}
+.tn-before-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(128px, 176px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+}
+.tn-before-row + .tn-before-row {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-before-label {
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.tn-before-value {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.tn-before-value[data-slot="a"] {
+  flex-direction: row-reverse;
+}
+/* Of one width for every line, so the bars of all lines start level. */
+.tn-before-value > strong {
+  min-width: 3.2em;
+  color: var(--hub-text-soft);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tn-before-value[data-slot="a"] > strong {
+  text-align: right;
+}
+.tn-before-value[data-ahead] > strong {
+  color: var(--hub-text);
+  font-weight: 700;
+}
+/* The share of what was played that was won, growing away from the middle. */
+.tn-before-bar {
+  position: relative;
+  flex: 1;
+  max-width: 180px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hub-sunken);
+}
+.tn-before-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--share);
+  border-radius: inherit;
+  background: var(--hub-muted);
+}
+.tn-before-value[data-slot="a"] > .tn-before-bar::after {
+  inset: 0 0 0 auto;
+}
+.tn-before-value[data-ahead] > .tn-before-bar::after {
+  background: var(--hub-accent);
+}
+/* Their meetings before, each leading to its match; or that this is the first. */
+.tn-before-met {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 8px;
+  margin: 10px 0 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-before-met > a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-sunken);
+  color: var(--hub-muted);
+  transition: background-color 160ms;
+}
+.tn-before-met > a:hover {
+  background: var(--hub-hover);
+}
+.tn-before-met strong {
+  color: var(--hub-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* ---------- The latest matches of each ---------- */
+.tn-before-caption {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 20px 2px;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.tn-before-caption::before,
+.tn-before-caption::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hub-border);
+}
+.tn-before-latest {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 6px 12px 12px;
+  list-style: none;
+}
+.tn-before-latest > li + li {
+  border-top: 1px solid var(--hub-border);
+}
+.tn-before-latest a {
+  --stream-image-size: 26px;
+  --stream-image-radius: 7px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text);
+  transition: background-color 160ms;
+}
+.tn-before-latest[data-slot="a"] a {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.tn-before-latest a:hover {
+  background: var(--hub-hover);
+}
+/* The score from the team's own side: green where it won, stepped back where it lost, as results show everywhere. */
+.tn-before-score {
+  flex: none;
+  min-width: 48px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  color: var(--result-lost);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tn-before-latest a[data-won] > .tn-before-score {
+  background: var(--result-won-soft);
+  color: var(--result-won);
+  font-weight: 700;
+}
+.tn-before-opponent {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The opponent that lost steps back as well. */
+.tn-before-latest a[data-won] > .tn-before-opponent {
+  color: var(--hub-text-soft);
+  font-weight: 500;
+}
+.tn-before-round {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-before-none {
+  margin: 0;
+  padding: 16px 20px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-before-none[data-slot="a"] {
+  text-align: right;
+}
+@media (max-width: 899.98px) {
+  .tn-before-head {
+    --stream-image-size: 32px;
+    gap: 10px;
+    padding: 12px;
+  }
+  .tn-before-head[data-slot="a"] {
+    padding: 12px;
+  }
+  .tn-before-head h3 {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .tn-before-head p {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .tn-before-tape {
+    padding: 2px 12px 12px;
+  }
+  .tn-before-row {
+    grid-template-columns: minmax(0, 1fr) minmax(84px, auto) minmax(0, 1fr);
+    gap: 10px;
+    min-height: 42px;
+  }
+  .tn-before-label {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .tn-before-value {
+    gap: 8px;
+  }
+  .tn-before-value > strong {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .tn-before-bar {
+    max-width: 56px;
+    height: 5px;
+  }
+  .tn-before-caption {
+    padding: 10px 12px 0;
+  }
+  .tn-before-latest {
+    padding: 4px 4px 8px;
+  }
+  .tn-before-latest a {
+    --stream-image-size: 22px;
+    gap: 8px;
+    padding: 0 6px;
+  }
+  .tn-before-score {
+    min-width: 42px;
+    padding: 2px 6px;
+    font-size: 14px;
+  }
+  .tn-before-opponent {
+    font-size: 13px;
+  }
+  /* A phone has room for the opponent, not for the round it was met in. */
+  .tn-before-round {
+    display: none;
+  }
+  .tn-before-none {
+    padding: 12px;
+  }
+}
