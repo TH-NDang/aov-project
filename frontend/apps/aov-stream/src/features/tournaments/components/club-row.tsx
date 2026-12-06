@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamImage } from "../../../components/stream-image"
@@ -157,6 +158,7 @@ export function ClubRow({
             ))}
           </span>
           <span className="tn-club-row-faces" data-kind="bans">
+            {bans.length > 0 && <BanSign className="tn-club-row-sign" />}
             {bans.map((ban) => (
               <span key={ban.hero.key} title={ban.hero.name}>
                 <HeroPortrait hero={ban.hero} banned />

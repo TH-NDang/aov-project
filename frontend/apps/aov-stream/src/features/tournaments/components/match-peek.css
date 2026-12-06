@@ -207,19 +207,10 @@
   filter: none;
   opacity: 1;
 }
-/*
- * What the team banned, small and grey under its picks, the first one nearest the game: struck through with one thin
- * brown line in place of the round sign, which would cover so small a face.
- */
+/* What the team banned, small and grey under its picks, the first one nearest the game and the "no" sign outside. */
 .tn-peek-bans {
   --reference-size: var(--ban);
   --aov-ban-filter: grayscale(1) brightness(0.62);
-  --aov-ban-mark: linear-gradient(
-    to top right,
-    transparent calc(50% - 0.5px),
-    color-mix(in srgb, var(--aov-medal-bronze) 78%, #000) calc(50% - 0.5px) calc(50% + 0.5px),
-    transparent calc(50% + 0.5px)
-  );
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
@@ -227,6 +218,9 @@
 }
 .tn-peek-side[data-slot="b"] > .tn-peek-bans {
   flex-direction: row;
+}
+.tn-peek-sign {
+  margin-inline: 2px;
 }
 /* The game: its number opens it, then how long it lasted, then its MVP. */
 .tn-peek-mid {

@@ -12,7 +12,7 @@ import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { KIND_NAMES, shortName } from "../../../lib/watch-words"
 import { nicknameOf } from "./loadout-names"
 import { ReferenceArt } from "./reference-art"
-import { BanFace, banPlace, Board, SideHead, sideOf, useHeroNames } from "./watch-board"
+import { BanFace, banPlace, BanRow, Board, SideHead, sideOf, useHeroNames } from "./watch-board"
 import "./watch-lineup.css"
 
 const LANES = Object.keys(LANE_NAMES) as Lane[]
@@ -53,15 +53,17 @@ function Bans({ chapter, team, name }: { chapter: Chapter; team: WatchTeam; name
   const bans = sideOf(chapter, team)?.bans ?? []
   if (!bans.length) return null
   return (
-    <ol className="tn-room-bans" aria-label={text(`${name} cấm`, `Bans of ${name}`)}>
-      {bans.map((hero, index) => (
-        <li key={index}>
-          <span {...banPlace(hero)} title={heroes.ban(hero)}>
-            <BanFace game={chapter.game} hero={hero} />
-          </span>
-        </li>
-      ))}
-    </ol>
+    <BanRow>
+      <ol className="tn-room-bans" aria-label={text(`${name} cấm`, `Bans of ${name}`)}>
+        {bans.map((hero, index) => (
+          <li key={index}>
+            <span {...banPlace(hero)} title={heroes.ban(hero)}>
+              <BanFace game={chapter.game} hero={hero} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </BanRow>
   )
 }
 

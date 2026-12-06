@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { Link } from "react-router"
 import type { Lane } from "@aov/community-contracts"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Stage } from "../../../components/stage"
@@ -176,7 +177,10 @@ function Bans({ data, banned, alone }: { data: StatsData; banned: HeroLine[]; al
   return (
     <section className="tn-lanes-bans" data-alone={alone || undefined}>
       <h3>
-        {text("Bị cấm nhiều nhất", "Banned most")}
+        <span className="tn-lanes-ban-title">
+          <BanSign />
+          {text("Bị cấm nhiều nhất", "Banned most")}
+        </span>
         {only && <small>{text(`trong ${shown}${only}`, `in ${shown}${only}`)}</small>}
       </h3>
       <ol>

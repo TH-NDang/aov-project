@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { broadcastRoles, type GameSide, type PublishedGame, type Selection } from "@aov/community-contracts"
-import { BAN_FACE } from "@aov/ui/components/draft-marks"
+import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
 import { HoverCardArrow, HoverCardContent } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { formatInZone } from "@aov/ui/lib/time-zone"
@@ -86,8 +86,8 @@ const present = (selection?: Selection | null): selection is Selection => !!(sel
 
 /**
  * One team in one game: its five heroes in lane order beside a thin mark of the side of the map it played, the hero of
- * the game's MVP framed in gold, and under them the heroes it banned, greyed and struck through, each opening its card
- * as a pick does. The team that took the game keeps its colours with a green edge; the other is dimmed.
+ * the game's MVP framed in gold, and under them the heroes it banned, greyed behind one "no" sign, each opening its
+ * card as a pick does. The team that took the game keeps its colours with a green edge; the other is dimmed.
  */
 function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; slot: "a" | "b"; won: boolean }) {
   const { text } = useStreamLocale()
@@ -125,6 +125,7 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
               className={`tn-peek-ban ${BAN_FACE}`}
             />
           ))}
+          <BanSign size={12} className="tn-peek-sign" />
         </span>
       )}
       <Tip label={map}>

@@ -1,10 +1,9 @@
 import { useState } from "react"
 import type { GameSide, PublishedGame } from "@aov/community-contracts"
-import { BAN_FACE, DRAFT_ROW } from "@aov/ui/components/draft-marks"
+import { BAN_FACE, BanSign, DRAFT_ROW } from "@aov/ui/components/draft-marks"
 import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { EntityPageLink } from "../../../components/go-link"
-import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -70,7 +69,7 @@ function Bans({
         aria-label={text("Cấm", "Bans")}
       >
         <span className="tn-bans-label" aria-hidden="true">
-          <StreamIcon name="ban" size={13} />
+          <BanSign size={13} />
           <span>{text("Cấm", "Bans")}</span>
         </span>
         {Array.from({ length: places }, (_, index) => {

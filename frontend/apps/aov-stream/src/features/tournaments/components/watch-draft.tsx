@@ -5,18 +5,20 @@ import { LANES } from "../../../lib/tournament-model"
 import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import { nicknameOf } from "./loadout-names"
-import { Board, SideHead, sideOf } from "./watch-board"
+import { BanRow, Board, SideHead, sideOf } from "./watch-board"
 
 /** Empty places, one for each ban a side has to make. */
 function Bans({ count }: { count: number }) {
   return (
-    <ol className="tn-room-bans" aria-hidden="true">
-      {Array.from({ length: count }, (_, index) => (
-        <li key={index}>
-          <span className="tn-room-blank" />
-        </li>
-      ))}
-    </ol>
+    <BanRow>
+      <ol className="tn-room-bans" aria-hidden="true">
+        {Array.from({ length: count }, (_, index) => (
+          <li key={index}>
+            <span className="tn-room-blank" />
+          </li>
+        ))}
+      </ol>
+    </BanRow>
   )
 }
 

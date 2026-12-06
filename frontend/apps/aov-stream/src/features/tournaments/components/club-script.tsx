@@ -1,5 +1,6 @@
 import { useRef } from "react"
 import { Link } from "react-router"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { useStreamLocale } from "../../../components/stream-locale"
 import {
   draftScript,
@@ -78,7 +79,10 @@ export function ClubScript({ data, record }: { data: StatsData; record: TeamReco
       <div className="tn-club-script" ref={row}>
         {script.acts.map(({ act, taken: [own, rival] }) => (
           <section key={`${act.kind}${act.nth}`}>
-            <ColumnHeading>{`${text(...ACTS[act.kind])} ${act.nth}`}</ColumnHeading>
+            <ColumnHeading>
+              {act.kind === "BAN" && <BanSign />}
+              {`${text(...ACTS[act.kind])} ${act.nth}`}
+            </ColumnHeading>
             <Taken data={data} act={act} heroes={own} name={text("Đội này", "This team")} />
             <Taken data={data} act={act} heroes={rival} name={text("Đối thủ", "Opponents")} />
           </section>

@@ -9,6 +9,12 @@
   grid-row: span 2;
   grid-template-rows: subgrid;
 }
+/* The title of a list of bans, behind the "no" sign its heroes leave to it. */
+.tn-club-ban-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .tn-club-bans {
   margin: 0;
   padding: 0;

@@ -52,6 +52,13 @@
   font-size: 14px;
   font-weight: 700;
 }
+/* The bans of a side, behind the one "no" sign that says what they are. */
+.tn-room-ban-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
 .tn-room-bans {
   display: flex;
   flex: none;
@@ -79,7 +86,7 @@
   flex: none;
   border-radius: var(--aov-radius-control);
 }
-/* A ban wears the shared look (BAN_FACE); one nobody saw or made is a plate under a faint sign. */
+/* A ban wears the shared look (BAN_FACE); one nobody saw or made is a plate in a dashed line. */
 .tn-room-ban > i {
   width: 100%;
   border-radius: inherit;

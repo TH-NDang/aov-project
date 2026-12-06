@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -48,7 +49,7 @@ function Picks({ game, side, slot, marked }: { game: FeedGame; side: FeedSide; s
   )
 }
 
-/** The bans asked about, at the side that made them. */
+/** The bans asked about, at the side that made them, behind one "no" sign. */
 function Bans({ bans, slot }: { bans: FeedBan[]; slot: Slot }) {
   if (!bans.length) return null
   return (
@@ -57,6 +58,7 @@ function Bans({ bans, slot }: { bans: FeedBan[]; slot: Slot }) {
       data-slot={slot}
       data-many={bans.length > 2 ? "more" : bans.length > 1 ? "two" : undefined}
     >
+      <BanSign className="tn-line-ban-sign" />
       {bans.map(({ hero }) => (
         <span key={hero.key} title={hero.name}>
           <HeroPortrait hero={hero} banned />

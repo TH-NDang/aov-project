@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clubBans } from "../../../lib/club-model"
 import { gamesText } from "../../../lib/feed-words"
@@ -92,9 +93,16 @@ function Bans({
         ? text("vạch dọc là tỷ lệ của các đội khác", "the tick is the share of the other teams")
         : text("vạch dọc là tỷ lệ khi gặp đội khác", "the tick is the share against other teams")),
   ]
+  const title = own ? text("Hay cấm", "Usual bans") : text("Bị cấm khi gặp đội này", "Banned against this team")
   return (
     <Section
-      title={own ? text("Hay cấm", "Usual bans") : text("Bị cấm khi gặp đội này", "Banned against this team")}
+      title={
+        <span className="tn-club-ban-title">
+          <BanSign size={18} />
+          {title}
+        </span>
+      }
+      toc={title}
       note={notes.filter(Boolean).join(", ")}
     >
       {bans.length ? (

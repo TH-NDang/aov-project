@@ -6,7 +6,7 @@ import "./hero-portrait.css"
 
 /**
  * A hero's picture beside its name, which says who it is; two letters of the name where there is no picture. A `banned`
- * hero wears the shared look of a ban: grey, under the "no" sign.
+ * hero wears the shared look of a ban: grey. The group it stands in carries the "no" sign (BanSign).
  */
 export function HeroPortrait({
   hero,

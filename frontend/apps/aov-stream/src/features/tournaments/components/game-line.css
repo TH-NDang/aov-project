@@ -266,6 +266,15 @@
   grid-column: 3;
   grid-row: 1;
 }
+/* The "no" sign stands outside the bans of a side, across all their rows. */
+.tn-line-ban-sign {
+  grid-row: 1 / -1;
+  align-self: center;
+  margin-inline: 2px;
+}
+.tn-line-bans[data-slot="b"] > .tn-line-ban-sign {
+  order: 1;
+}
 
 /* ---------- A line of its own for each team: crest and name, the bans asked about, the five picks ---------- */
 @container tn-line (max-width: 759.98px) {
@@ -334,6 +343,10 @@
   .tn-line-bans[data-slot="b"] {
     grid-area: 3 / 2;
     justify-content: flex-end;
+  }
+  /* Beside the name of its team, the sign comes first on both lines. */
+  .tn-line-bans[data-slot="b"] > .tn-line-ban-sign {
+    order: 0;
   }
   .tn-line-picks[data-slot="a"] {
     grid-area: 2 / -2;

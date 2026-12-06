@@ -9,7 +9,7 @@
   /* The first column holds the crest, and before it the place where the list knows places. */
   --club-crest: calc(var(--club-place, 0px) + var(--club-logo));
   display: grid;
-  grid-template-columns: var(--club-crest) minmax(var(--name, 208px), 1fr) minmax(0, var(--season, 560px)) 236px 120px;
+  grid-template-columns: var(--club-crest) minmax(var(--name, 208px), 1fr) minmax(0, var(--season, 560px)) 236px 144px;
   align-items: center;
   column-gap: var(--club-gap);
 }
@@ -159,6 +159,11 @@
   justify-items: center;
   gap: 2px;
 }
+/* The bans of a team stand behind one "no" sign, level with their faces. */
+.tn-club-row-sign {
+  align-self: flex-start;
+  margin-top: calc((var(--portrait) - 14px) / 2);
+}
 .tn-club-row-faces small {
   color: var(--hub-muted);
   font-size: 12px;
@@ -172,7 +177,7 @@
   }
   .tn-club-row,
   .tn-club-row-head {
-    grid-template-columns: var(--club-crest) minmax(0, 1fr) 236px 120px;
+    grid-template-columns: var(--club-crest) minmax(0, 1fr) 236px 144px;
   }
   .tn-club-row {
     grid-template-areas:
