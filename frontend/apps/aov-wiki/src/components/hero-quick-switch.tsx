@@ -1,6 +1,6 @@
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { localeText } from "@aov/ui/lib/locale-text"
-import { Fragment, useRef, useState, type RefObject } from "react"
+import { Fragment, useRef, useState, type ReactNode, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@aov/ui/components/sheet"
 import { WikiIcon } from "./wiki-icon"
@@ -303,10 +303,13 @@ function HeroPicker({
   )
 }
 
+/** How the button beside the hero's name looks: the hero's face with a badge, a chevron after the name, or a word. */
+export type HeroSwitchLook = "face" | "chevron" | "word"
+
 /**
- * Opens the hero list to switch to another hero. Beside the name it is a round mark; where the name is not on screen
- * (the phone header after scrolling, the side column) it carries the hero's picture and name, so the reader sees whose
- * page this is and what the button changes.
+ * Opens the hero list to switch to another hero. Beside the name it takes one of the looks above; where the name is not
+ * on screen (the phone header after scrolling, the side column) it carries the hero's picture and name with a chevron,
+ * as a picker does, so the reader sees whose page this is and what the button changes.
  */
 export function HeroQuickSwitch({
   currentHeroId,
@@ -315,6 +318,8 @@ export function HeroQuickSwitch({
   heroPath = heroPage,
   clearPath,
   label: ownLabel,
+  look = "chevron",
+  children,
 }: {
   /** The hero on screen; none on a page that can stand without one. */
   currentHeroId?: string
@@ -326,6 +331,10 @@ export function HeroQuickSwitch({
   /** Where leaving the hero out goes, on a page that stands without one. */
   clearPath?: string
   label?: string
+  /** The look beside the name, when the button is not named. */
+  look?: HeroSwitchLook
+  /** The hero's face, for the "face" look. */
+  children?: ReactNode
 }) {
   const { locale } = useWikiContext()
   const [open, setOpen] = useState(false)
@@ -352,11 +361,23 @@ export function HeroQuickSwitch({
                 )}
               </span>
               <span className="wiki-hero-switch-named-name">{named.name}</span>
-              <WikiIcon name="switch" size={16} />
+              <WikiIcon name="chevron" size={16} />
+            </button>
+          ) : look === "face" ? (
+            <button type="button" className="wiki-hero-switch-face" aria-label={label}>
+              {children}
+              <span className="wiki-hero-switch-face-badge" aria-hidden="true">
+                <WikiIcon name="cards" size={11} />
+              </span>
+            </button>
+          ) : look === "word" ? (
+            <button type="button" className="wiki-hero-switch-word">
+              <WikiIcon name="cards" size={13} />
+              {wikiText(locale, "Đổi tướng", "Switch")}
             </button>
           ) : (
             <button type="button" className="wiki-hero-switch-trigger" aria-label={label}>
-              <WikiIcon name="switch" />
+              <WikiIcon name="chevron" />
             </button>
           )}
         </SheetTrigger>
