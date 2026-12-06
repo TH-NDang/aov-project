@@ -1,11 +1,11 @@
 import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { memo, useState, type MouseEvent } from "react"
 import { Link } from "react-router"
-import { WikiIcon } from "../../../components/wiki-icon"
-import { WikiImage } from "../../../components/wiki-image"
-import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import { changeShortWord } from "../../../lib/change-short-word"
-import type { HeroListItem } from "../../../lib/hero-api"
+import { WikiIcon } from "./wiki-icon"
+import { WikiImage } from "./wiki-image"
+import { useWikiContext, wikiText } from "../context/wiki-context"
+import { changeShortWord } from "../lib/change-short-word"
+import type { HeroListItem } from "../lib/hero-api"
 import "./hero-switch-tile.css"
 
 /**
@@ -15,14 +15,17 @@ import "./hero-switch-tile.css"
  */
 export const HeroSwitchTile = memo(function HeroSwitchTile({
   hero,
+  to,
   from,
   current,
   kind,
   onPick,
 }: {
   hero: HeroListItem
+  /** The internal path the tile opens; the hero's own page unless given. */
+  to?: string
   /** The list the reader came from, kept for the way back from the hero's page. */
-  from: string
+  from?: string
   current: boolean
   /** What the update being read did to the hero, marked in the picture's corner. */
   kind?: string
@@ -47,8 +50,8 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   return (
     <Link
       className="wiki-hero-tile"
-      to={href(`/hero/${hero.code}`)}
-      state={{ from }}
+      to={href(to ?? `/hero/${hero.code}`)}
+      state={from ? { from } : undefined}
       aria-current={current ? "page" : undefined}
       aria-label={current ? wikiText(locale, `Đang xem: ${name}`, `Currently viewing: ${name}`) : name}
       onClick={pick}

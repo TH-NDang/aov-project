@@ -95,9 +95,6 @@
   .wiki-build-start-row {
     flex-wrap: nowrap;
   }
-  .wiki-build-start-row > :first-child {
-    flex: 1;
-  }
   .wiki-build-panel {
     padding: 14px 12px;
   }

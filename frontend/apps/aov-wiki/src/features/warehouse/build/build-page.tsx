@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
@@ -20,7 +21,6 @@ import { SECTION_NAMES } from "../../../lib/wiki-sections"
 import { BuildArcana } from "./build-arcana"
 import { BuildEnchantments } from "./build-enchantments"
 import { BuildHead } from "./build-head"
-import { BuildHeroPicker } from "./build-hero-picker"
 import { BuildItems } from "./build-items"
 import { isBuildPart, readBuildItems, type BuildPart } from "./build-model"
 import { BuildPicks } from "./build-picks"
@@ -90,9 +90,9 @@ export default function BuildPage() {
     if (!wide) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "start", behavior: "smooth" }))
   }
 
-  function chooseHero(code: string | null) {
-    void navigate({ pathname: buildPath(code), search: `?${params}` })
-  }
+  // Another hero keeps the build and the open part: only the path changes.
+  const search = params.size ? `?${params}` : ""
+  const heroHead = (hero?.head ?? hero?.portrait)?.currentVersion?.url
 
   const empty = isEmptyBuild(query)
   const share = scope.link(buildHref(hero?.code ?? heroCode, query))
@@ -108,7 +108,16 @@ export default function BuildPage() {
       <BuildHead intro={intro} hero={hero} items={items} catalog={catalog} />
       <section className="wiki-build-start" aria-label={text("Tướng và build đề cử", "Hero and recommended builds")}>
         <div className="wiki-build-start-row">
-          <BuildHeroPicker heroes={heroes.data?.items ?? []} hero={hero} onHero={chooseHero} />
+          {/* The same switch as the hero page, opening this page for the hero picked. */}
+          <HeroQuickSwitch
+            currentHeroId={hero?.id}
+            named={
+              hero ? { name: hero.name, head: heroHead } : { name: text("Chọn tướng", "Pick a hero"), blank: true }
+            }
+            label={text("Chọn tướng cho build", "Pick the build's hero")}
+            heroPath={(code) => `${buildPath(code)}${search}`}
+            clearPath={`${buildPath()}${search}`}
+          />
           <BuildTools
             link={new URL(share, window.location.origin).href}
             empty={empty}

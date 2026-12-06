@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactElement } from "react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@aov/ui/components/tooltip"
-import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import type { HeroFilterOption } from "../../../lib/hero-classifications"
-import { HeroGlyph } from "../../../components/hero-glyph"
+import { useWikiContext, wikiText } from "../context/wiki-context"
+import type { HeroFilterOption } from "../lib/hero-classifications"
+import { HeroGlyph } from "./hero-glyph"
 import "./hero-filter-chips.css"
 
 /**
