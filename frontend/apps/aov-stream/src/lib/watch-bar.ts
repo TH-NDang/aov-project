@@ -169,6 +169,8 @@ export function marksOf(cell: BarCell, reached: number): BarMark[] {
           if (lives[team]) add(until, { team, kind: "KILL", fight }, livesHeight(lives[team]))
       }
     }
+    // The fights come after the moments; spacing moves each mark on from the one before it, so they go in order.
+    marks.sort((a, b) => a.x - b.x)
     const lane = (team: WatchTeam | null) => marks.filter((mark) => !mark.ahead && mark.team === team)
     for (const own of [marks.filter(({ ahead }) => ahead), lane("A"), lane("B"), lane(null)])
       spaced(own, box, cell.mark)

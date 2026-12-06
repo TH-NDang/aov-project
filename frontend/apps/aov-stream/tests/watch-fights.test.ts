@@ -167,6 +167,14 @@ test("the lives a fight took stand on the bar where it ended, and play the fight
   const part = cell.parts.find(({ part: own }) => own.kind === "PLAY")!
   const target = pressAt({ cell, part: part.part, second: press!.second, mark: press!, x: press!.x })
   assert.deepEqual(target, { video: one.video, second: ZERO + 295 })
+  // A fight stands among the moments where it ended, not after the last of them.
+  const ahead = marksOf(cell, 0)
+  assert.deepEqual(
+    ahead.map(({ x }) => x),
+    ahead.map(({ x }) => x).toSorted((a, b) => a - b),
+  )
+  const [first] = ahead.filter((mark) => mark.fight)
+  assert.ok(first!.x < ahead.find((mark) => mark.second === ZERO + 400)!.x)
   // Ahead of the viewer a fight is one mark of all its lives: it tells that something happens, not whose it is.
   assert.deepEqual(
     marksOf(cell, 0)
