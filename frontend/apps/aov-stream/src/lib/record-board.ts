@@ -32,7 +32,7 @@ const stageMatches = (view: CompetitionView, stage: Pick<CompetitionStage, "code
 
 /**
  * The round of each match of a stage: the one its label names where every label names one, as imported plans keep it
- * ("Vòng 3 · FS vs ANK", every match numbered round 1), else the round of the plan.
+ * ("Round 3 · FS vs ANK" in its label, every match numbered round 1), else the round of the plan.
  */
 export function stageRounds(entries: CompetitionMatch[]): (entry: CompetitionMatch) => number {
   const named = entries.length > 0 && entries.every(({ match }) => labelStep(match.label)?.kind === "ROUND")

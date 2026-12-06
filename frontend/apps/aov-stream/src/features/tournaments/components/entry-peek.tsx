@@ -21,7 +21,7 @@ const KIND_NAMES: Record<CatalogKind, readonly [string, string]> = {
   arcana: ["Ngọc", "Arcana"],
 }
 
-/** A stone's colour, which names it in the game ("Ngọc đỏ"). */
+/** A stone's colour, which names it in the game, as in "Red arcana". */
 const STONE_NAMES: Record<string, readonly [string, string]> = {
   RED: ["Ngọc đỏ", "Red arcana"],
   PURPLE: ["Ngọc tím", "Purple arcana"],
@@ -30,7 +30,7 @@ const STONE_NAMES: Record<string, readonly [string, string]> = {
 
 /**
  * What the entry is, with its colour and its tier where it has them, the tier written as the build path writes it:
- * "Trang bị · Cấp 3", "Ngọc đỏ · Cấp 3".
+ * "Item · Tier 3", "Red arcana · Tier 3".
  */
 function kindLine(kind: CatalogKind, reference: Reference, text: (vi: string, en: string) => string) {
   const kindName = (kind === "arcana" && reference.color && STONE_NAMES[reference.color]) || KIND_NAMES[kind]
