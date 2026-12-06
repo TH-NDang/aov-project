@@ -20,7 +20,6 @@ import {
   seasonColumns,
   tellsDraft,
   tellsSeason,
-  usualBuild,
   verdict,
   type HeroFate,
 } from "../src/lib/hero-page-model.ts"
@@ -607,49 +606,6 @@ test("items bought for protection and items sold are counted apart, whatever the
 
   assert.deepEqual(named(protective), [1, [["Sách phép", 1]]])
   assert.deepEqual(named(sold), [1, [["Món lạ", 1]]])
-})
-
-/** Finished items by name, and builds of games g1, g2, … holding them in the order given. */
-const usual = (...held: string[][]) => {
-  const names = [...new Set(held.flat())]
-  return {
-    items: names.map((name) => ({ name, tier: name === "Sách phép" ? 1 : 3 })),
-    builds: held.map((items, index) => ({ gameId: `g${index + 1}`, items: items.map((name) => names.indexOf(name)) })),
-  }
-}
-const usualNames = (data: ReturnType<typeof usual>, games = data.builds.map(({ gameId }) => gameId)) =>
-  usualBuild(data, games).map(({ name }) => name)
-
-test("the usual build lists the items seen often, in the order they are usually bought", () => {
-  const data = usual(
-    ["Kiếm", "Giày", "Giáp", "Thương"],
-    ["Giày", "Kiếm", "Giáp", "Thương"],
-    ["Kiếm", "Giày", "Thương"],
-    ["Kiếm", "Giày", "Giáp", "Thương", "Chùy"],
-  )
-  // The fifth item, seen in one build of four, is not part of it.
-  assert.deepEqual(usualNames(data), ["Kiếm", "Giày", "Giáp", "Thương"])
-})
-
-test("two items rarely built together are a choice, and only the one seen more often is kept", () => {
-  const data = usual(
-    ["Kiếm", "Giày", "Giáp", "Thương"],
-    ["Kiếm", "Giày", "Giáp", "Thương"],
-    ["Kiếm", "Giày", "Giáp", "Thương"],
-    ["Kiếm", "Ủng", "Giáp", "Thương"],
-    ["Kiếm", "Ủng", "Giáp", "Thương"],
-  )
-  assert.deepEqual(usualNames(data), ["Kiếm", "Giày", "Giáp", "Thương"])
-})
-
-test("a usual build needs three builds, three items, and the games counted, the components left out", () => {
-  const two = usual(["Kiếm", "Giày", "Giáp"], ["Kiếm", "Giày", "Giáp"])
-  assert.deepEqual(usualNames(two), [])
-  const thin = usual(["Kiếm", "Sách phép", "Giày"], ["Kiếm", "Sách phép", "Giày"], ["Kiếm", "Sách phép", "Giày"])
-  assert.deepEqual(usualNames(thin), [])
-  const three = usual(["Kiếm", "Giày", "Giáp"], ["Kiếm", "Giày", "Giáp"], ["Kiếm", "Giày", "Giáp"])
-  assert.deepEqual(usualNames(three), ["Kiếm", "Giày", "Giáp"])
-  assert.deepEqual(usualNames(three, ["g1", "g2"]), [])
 })
 
 test("a hero's mates are the rows the wings are drawn from", () => {

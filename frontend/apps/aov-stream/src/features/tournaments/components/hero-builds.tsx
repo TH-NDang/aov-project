@@ -1,4 +1,4 @@
-import { useCallback, useId, useState, type CSSProperties } from "react"
+import { useCallback, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { BuildPart } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -8,7 +8,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { capital } from "../../../lib/capital"
 import { gamesText } from "../../../lib/feed-words"
 import type { HeroRecord } from "../../../lib/hero-model"
-import { buildCounts, usualBuild, type BuildCounts, type PartCounts } from "../../../lib/hero-page-model"
+import { buildCounts, type BuildCounts, type PartCounts } from "../../../lib/hero-page-model"
 import { ENOUGH_FOR_SHARE, shareText } from "../../../lib/shares"
 import { heroBuildsQuery } from "../../../lib/tournament-api"
 import { nameInitials } from "../../../lib/tournament-model"
@@ -93,28 +93,6 @@ function Parts({
   )
 }
 
-/** The usual build as a line of its items in the order they are bought, so that it reads at a glance. */
-function UsualBuild({ parts }: { parts: BuildPart[] }) {
-  const { text } = useStreamLocale()
-  const head = useId()
-  return (
-    <section className="tn-hbuild-usual" aria-labelledby={head}>
-      <h3 id={head}>
-        {text("Lên đồ hay gặp", "Usual build")}
-        <span>{text("theo thứ tự thường mua", "in the order usually bought")}</span>
-      </h3>
-      <ol>
-        {parts.map((part) => (
-          <li key={part.id ?? part.name}>
-            <PartArt part={part} />
-            <span>{part.name}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
 /** The kinds of parts that were recorded at all, as the title of the section names them. */
 function useTitle({ items, protective, sold, enchantments, spells }: BuildCounts) {
   const { text } = useStreamLocale()
@@ -126,7 +104,7 @@ function useTitle({ items, protective, sold, enchantments, spells }: BuildCounts
   return capital(kinds.join(", "))
 }
 
-function Builds({ counts, usual, games }: { counts: BuildCounts; usual: BuildPart[]; games: number }) {
+function Builds({ counts, games }: { counts: BuildCounts; games: number }) {
   const { text, languageTag } = useStreamLocale()
   const layout = usePageLayout()
   const title = useTitle(counts)
@@ -142,7 +120,6 @@ function Builds({ counts, usual, games }: { counts: BuildCounts; usual: BuildPar
       note={text(`có ghi ở ${known}/${picked}`, `recorded in ${known} of ${picked}`)}
     >
       <div className="tn-hbuild">
-        {usual.length > 0 && <UsualBuild parts={usual} />}
         {parts(text("Trang bị chính", "Core items"), "items", ITEMS[layout])}
         <div className="tn-hbuild-rest">
           {parts(text("Bảo hộ", "Protective items"), "protective")}
@@ -156,8 +133,8 @@ function Builds({ counts, usual, games }: { counts: BuildCounts; usual: BuildPar
 }
 
 /**
- * What a hero was played with: its usual build, then the items, the main enchantment and the spell of its builds, asked
- * for when the reader comes near. Nothing shows where the games record none of it.
+ * What a hero was played with: the items, the main enchantment and the spell of its builds, asked for when the reader
+ * comes near. Nothing shows where the games record none of it.
  */
 export function HeroBuildsPart({ data, record: { hero, picks } }: { data: StatsData; record: HeroRecord }) {
   const { text } = useStreamLocale()
@@ -187,5 +164,5 @@ export function HeroBuildsPart({ data, record: { hero, picks } }: { data: StatsD
     )
   const games = new Set(picks.map(({ game }) => game.id))
   const counts = buildCounts(query.data!, games)
-  return counts.games > 0 ? <Builds counts={counts} usual={usualBuild(query.data!, games)} games={games.size} /> : null
+  return counts.games > 0 ? <Builds counts={counts} games={games.size} /> : null
 }
