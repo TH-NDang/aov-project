@@ -18,7 +18,7 @@ import { openNumbers } from "../model/game-tabs"
 import type { buildGameView, TeamView } from "../model/game-view"
 import type { RosterOption } from "../model/line-up"
 import type { PicturePeople } from "../model/picture-reading"
-import { publishRows } from "../model/match-publishing"
+import { matchInPlay, publishRows } from "../model/match-publishing"
 import { markSeconds } from "../model/playback-place"
 import { openQuickNumbers, quickRows } from "../model/series-score"
 import { sourceOf } from "../model/series-vod"
@@ -76,7 +76,13 @@ function useStudio(props: MatchStudioProps) {
   const { series, games, editable, requestedGame, fromLink, openInfo, onConsumeLink, addGame } = props
   const compact = usePageLayout() === "compact"
   const settings = useVideoSettings()
-  const savers = useGameSavers()
+  // While the match is on, what is saved is published too, for those who follow its broadcast on the Stream.
+  const inPlay = props.access.canPublish && matchInPlay(series.content, Date.now())
+  const live = useRef(inPlay)
+  useEffect(() => {
+    live.current = inPlay
+  })
+  const savers = useGameSavers(() => live.current)
   useEffect(() => savers.seen(games), [savers, games])
   const typed = useTypedText()
   const words = useStudioWords()
@@ -190,6 +196,8 @@ function useStudio(props: MatchStudioProps) {
     missing: editable ? openNumbers(series.content, games, addGame.allowed) : [],
     waiting: publishRows(games).filter((row) => row.state === "ready").length,
     publishing: games.length > 0 && (props.access.canWrite || props.access.canPublish),
+    /** Every save is published as it is made, while the match is on. */
+    inPlay,
     tool: tools.tool,
     target: tools.target,
     panel,
@@ -300,6 +308,7 @@ export function MatchStudio(props: MatchStudioProps) {
                   studio.publishing
                     ? {
                         waiting,
+                        auto: studio.inPlay,
                         open: panel === "publish",
                         onOpen: () => studio.openPanel(panel === "publish" ? null : "publish"),
                       }

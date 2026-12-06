@@ -65,8 +65,11 @@ export function StudioHead({
   mode: Mode
   /** Absent for an account that may only read. */
   onMode?: (mode: Mode) => void
-  /** Absent without games, or for an account that can neither record nor publish. */
-  publish: { waiting: number; open: boolean; onOpen: () => void } | null
+  /**
+   * Absent without games, or for an account that can neither record nor publish. `auto` while the match is on, when
+   * every save is published as it is made.
+   */
+  publish: { waiting: number; auto: boolean; open: boolean; onOpen: () => void } | null
   /** While recording on a wide screen: takes the place where the desk tells what it did last, with its undo. */
   line?: (place: HTMLElement | null) => void
   menuOpen: boolean
@@ -119,9 +122,22 @@ export function StudioHead({
               variant="outline"
               className="px-3 aria-pressed:bg-accent"
               aria-pressed={publish.open}
+              title={publish.auto ? "Trận đang diễn ra: mỗi lần lưu được xuất bản sau vài giây" : undefined}
               onClick={publish.onOpen}
             >
-              Xuất bản {publish.waiting > 0 && <span className="esp-head-count esp-num">{publish.waiting}</span>}
+              Xuất bản
+              {publish.auto && (
+                <>
+                  {" "}
+                  <span className="esp-head-auto">tự động</span>
+                </>
+              )}
+              {publish.waiting > 0 && (
+                <>
+                  {" "}
+                  <span className="esp-head-count esp-num">{publish.waiting}</span>
+                </>
+              )}
             </Button>
           </span>
         )}

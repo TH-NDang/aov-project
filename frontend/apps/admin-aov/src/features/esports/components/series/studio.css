@@ -245,6 +245,16 @@
     color: var(--primary-foreground);
     background: var(--primary);
   }
+  /* While the match is on, a save publishes itself: the button says so. */
+  .esp-head-auto {
+    padding-inline: 6px;
+    border-radius: var(--aov-radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    color: var(--aov-live);
+    background: color-mix(in srgb, var(--aov-live) 12%, transparent);
+  }
   .esp-head-more {
     position: relative;
   }
