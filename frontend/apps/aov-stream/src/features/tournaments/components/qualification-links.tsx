@@ -14,40 +14,46 @@ import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { circuitShortName } from "../../../lib/season-name"
 import { Section } from "./section"
 import "./qualification-links.css"
 
-/** A competition a link names; readers open it only once it is published. */
-export function QualificationName({ competition }: { competition: QualificationCompetition }) {
+/**
+ * A competition a link names; readers open it only once it is published. `short` names it by its circuit's short name
+ * and the season ("AIC 2026 Wildcard"), `season` by the season alone where the circuit stands beside it; the whole name
+ * then shows when pointed at.
+ */
+export function QualificationName({
+  competition,
+  form = "full",
+}: {
+  competition: QualificationCompetition
+  form?: "full" | "short" | "season"
+}) {
+  const name =
+    form === "full" ? competition.name : circuitShortName(competition.name, competition.circuit, form === "season")
+  const whole = name === competition.name ? undefined : competition.name
   return competition.published ? (
-    <GoLink to={`/competitions/${competition.id}`}>{competition.name}</GoLink>
+    <GoLink to={`/competitions/${competition.id}`} title={whole}>
+      {name}
+    </GoLink>
   ) : (
-    <>{competition.name}</>
+    <span title={whole}>{name}</span>
   )
 }
 
 /**
  * A place or a range of places as standings write them ("1st", "5th–6th"), which says in full, when pointed at, which
- * places of which competition they are; `more` adds a line on what they lead to.
+ * places of which competition they are.
  */
-export function PlaceMark({
-  place,
-  placeTo,
-  of,
-  more,
-}: {
-  place: number
-  placeTo?: number | null
-  of?: string
-  more?: string
-}) {
+export function PlaceMark({ place, placeTo, of }: { place: number; placeTo?: number | null; of?: string }) {
   const { text } = useStreamLocale()
   const words =
     placeTo && placeTo !== place
       ? text(`Hạng ${place} đến hạng ${placeTo}`, `Places ${place} to ${placeTo}`)
       : text(`Hạng ${place}`, `Place ${place}`)
   const long = of ? text(`${words} ở ${of}`, `${words} of ${of}`) : words
-  return <Abbr plain short={placeOrdinals(place, placeTo)} long={long} more={more} />
+  return <Abbr plain short={placeOrdinals(place, placeTo)} long={long} />
 }
 
 /**
@@ -63,19 +69,12 @@ export function EntrySourceLine({
   teamId: string
   placeOnly?: boolean
 }) {
-  const { text } = useStreamLocale()
   const entrant = view.content.plan.entrants.find((line) => line.teamId === teamId)
   const source = entrant && entrantSource(entrant, view.qualification)
   if (!entrant?.source || !source) return null
-  const name = view.content.tournament.name
   return (
     <span className="tn-came-from">
-      <PlaceMark
-        place={entrant.source.place}
-        placeTo={entrant.source.placeTo}
-        of={source.name}
-        more={text(`Nhờ vậy được vào ${name}`, `Which earned its place in ${name}`)}
-      />
+      <PlaceMark place={entrant.source.place} placeTo={entrant.source.placeTo} of={source.name} />
       {!placeOnly && (
         <>
           {" · "}
@@ -105,7 +104,7 @@ export function TeamOnward({ view, teamId, place }: { view: CompetitionView; tea
         {targets.map((competition, index) => (
           <span key={competition.id}>
             {index > 0 && ", "}
-            <QualificationName competition={competition} />
+            <QualificationName competition={competition} form="short" />
           </span>
         ))}
       </span>
@@ -216,15 +215,14 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
                 return (
                   <Ticket
                     key={index}
-                    places={
-                      <PlaceMark
-                        place={berth.place}
-                        placeTo={berth.placeTo}
-                        of={source?.name}
-                        more={text(`Được vào ${tournament.name}`, `Qualify for ${tournament.name}`)}
-                      />
+                    places={<PlaceMark place={berth.place} placeTo={berth.placeTo} of={source?.name} />}
+                    title={
+                      source ? (
+                        <QualificationName competition={source} form={source.circuit?.region ? "season" : "short"} />
+                      ) : (
+                        text("Giải khác", "Another event")
+                      )
                     }
-                    title={source ? <QualificationName competition={source} /> : text("Giải khác", "Another event")}
                     league={source?.circuit}
                     stage={berth.label || (oneStage ? null : stageName(berth.stageCode))}
                     teams={came.map((entry) => team(entry.teamId))}
@@ -246,19 +244,17 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
                 const [first, last] = berth
                   ? [berth.place, lastPlace(berth)]
                   : [Math.min(...seats.map((seat) => seat.place)), Math.max(...seats.map((seat) => seat.place))]
-                const target = line.competition.name
                 return (
                   <Ticket
                     key={`${line.competition.id}:${index}`}
-                    places={
-                      <PlaceMark
-                        place={first}
-                        placeTo={last}
-                        of={tournament.name}
-                        more={text(`Được vào ${target}`, `Qualify for ${target}`)}
+                    places={<PlaceMark place={first} placeTo={last} of={tournament.name} />}
+                    title={
+                      <QualificationName
+                        competition={line.competition}
+                        form={line.competition.circuit?.region ? "season" : "short"}
                       />
                     }
-                    title={<QualificationName competition={line.competition} />}
+                    league={line.competition.circuit}
                     stage={berth && (berth.label || (berth.stageCode && line.stages[berth.stageCode]))}
                     teams={seats.map((seat) => team(seat.teamId))}
                     open={berth ? Math.max(0, lastPlace(berth) - berth.place + 1 - seats.length) : 0}
