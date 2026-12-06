@@ -1,7 +1,7 @@
 /*
  * What a player brought and built, at a glance. The seat it stands in places the parts and says how large their tiles
- * are (--seat-kit for the spell and the main emblem, --kit-mini for the rest of the emblems and the stones, --seat-item
- * and --seat-gone for the items), how many items make a row (--seat-row) and which end they keep to.
+ * are (--seat-kit for the spell, --emblem-mini for the small emblems, the main one twice as tall; --seat-item and
+ * --seat-gone for the items), how many items make a row (--seat-row) and which end they keep to.
  */
 .tn-loadout-kit {
   display: flex;
@@ -14,22 +14,10 @@
   grid-area: kit;
   margin: var(--kit-apart, 0);
 }
-/* The spell and the main emblem, the two a reader looks for first, then the rest of the emblems small. */
-.tn-kit-core {
+.tn-loadout-spell {
   --reference-size: var(--seat-kit);
   --reference-radius: 50%;
-  display: flex;
   flex: none;
-  flex-direction: var(--kit-core-flow, row);
-  align-items: center;
-  gap: 4px;
-}
-.tn-kit-mini {
-  --reference-size: var(--kit-mini);
-}
-/* An enchantment is a figure cut out of its picture, so it stands on a plate of the spell's shape. */
-.tn-loadout-emblem {
-  background: color-mix(in srgb, var(--hub-text) 8%, transparent);
 }
 .tn-loadout-none,
 .tn-build-place {

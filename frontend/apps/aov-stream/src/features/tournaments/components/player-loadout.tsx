@@ -1,50 +1,35 @@
-import type { Catalog, EnchantmentAllocation, Participant } from "@aov/community-contracts"
+import type { Catalog, Participant } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { emblemSet, goneSteps, type BuildView } from "../../../lib/build-view"
+import { arcanaStones, emblemSet, goneSteps, type BuildView } from "../../../lib/build-view"
 import { present } from "../../../lib/tournament-model"
+import { ArcanaPeek } from "./arcana-wheel"
 import { BuildItem } from "./build-item"
+import { EmblemCluster } from "./emblem-set"
 import { ReferenceArt } from "./reference-art"
 import "./player-loadout.css"
 
 /**
- * The spell of a player and the main enchantment, an empty place standing for the one nobody saw. Where the whole set of
- * emblems is known, the rest of the main branch follows small, and the two secondary emblems a step apart; the arcana
- * page waits in the player's card.
+ * The spell of a player and the emblems as the broadcast lays them out, the main one large in the middle; an empty
+ * place stands for what nobody saw. Where the arcana page is known, its wheel follows and names its stones when pointed
+ * at.
  */
 export function LoadoutKit({ catalog, seat }: { catalog: Catalog; seat: Participant }) {
   const { text } = useStreamLocale()
   const set = emblemSet(seat)
-  const main = set?.main[0] ?? null
-  const small = (entry: EnchantmentAllocation, index: number) => (
-    <ReferenceArt
-      key={index}
-      className="tn-loadout-emblem tn-kit-mini"
-      catalog={catalog}
-      kind="enchantments"
-      selection={entry.selection}
-    />
-  )
+  const stones = arcanaStones(seat, catalog)
   return (
     <span className="tn-loadout-kit">
-      <span className="tn-kit-core">
-        {present(seat.spell) ? (
-          <ReferenceArt catalog={catalog} kind="spells" selection={seat.spell} />
-        ) : (
-          <span className="tn-loadout-none" title={text("Chưa rõ phụ trợ", "Spell not known")} />
-        )}
-        {main ? (
-          <ReferenceArt
-            className="tn-loadout-emblem"
-            catalog={catalog}
-            kind="enchantments"
-            selection={main.selection}
-          />
-        ) : (
-          <span className="tn-loadout-none" title={text("Chưa rõ phù hiệu", "Enchantment not known")} />
-        )}
-        {set?.main.slice(1).map(small)}
-      </span>
-      {!!set?.secondary.length && <span className="tn-kit-core">{set.secondary.map(small)}</span>}
+      {present(seat.spell) ? (
+        <ReferenceArt className="tn-loadout-spell" catalog={catalog} kind="spells" selection={seat.spell} />
+      ) : (
+        <span className="tn-loadout-none" title={text("Chưa rõ phụ trợ", "Spell not known")} />
+      )}
+      {set ? (
+        <EmblemCluster catalog={catalog} set={set} />
+      ) : (
+        <span className="tn-loadout-none" title={text("Chưa rõ phù hiệu", "Enchantment not known")} />
+      )}
+      {stones.length > 0 && <ArcanaPeek catalog={catalog} stones={stones} />}
     </span>
   )
 }

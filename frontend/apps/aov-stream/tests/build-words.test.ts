@@ -80,6 +80,30 @@ test("a whole emblem set is told branch by branch, and items built into others b
   )
 })
 
+test("an arcana page is told stone by stone, how many of each first", () => {
+  const stones = catalogOf({
+    ...catalog,
+    arcana: [
+      { ...reference("ruin", 3, "Hủy Diệt"), color: "RED" },
+      { ...reference("gale", 3, "Tật Phong"), color: "PURPLE" },
+      { ...reference("ward", 3, "Thủ Hộ"), color: "GREEN" },
+    ],
+  })
+  const player = seat({
+    arcana: {
+      status: "KNOWN",
+      entries: [
+        { selection: { id: "ward" }, count: 10 },
+        { selection: { id: "ruin" }, count: 10 },
+        { selection: { id: "gale" }, count: 10 },
+      ],
+    },
+  })
+
+  assert.equal(loadoutWords(player, stones, null, vi), "Bảng ngọc: 10 Hủy Diệt, 10 Tật Phong, 10 Thủ Hộ.")
+  assert.equal(loadoutWords(player, stones, null, en), "Arcana: 10 Hủy Diệt, 10 Tật Phong, 10 Thủ Hộ.")
+})
+
 const path = (...build: BuildStep[]) => buildOf(seat({ build }), catalog)!.path
 
 test("a line of the path tells how long a lower item was held and what it went into", () => {

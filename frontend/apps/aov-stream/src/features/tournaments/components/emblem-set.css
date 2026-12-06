@@ -1,56 +1,61 @@
-/* The emblems of a player in two columns, the main branch and the secondary one, each line a picture, a name, a tier. */
-.tn-emblem-set {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 4px 16px;
+/*
+ * The emblems of a player as the broadcast lays them out: the main one large in the middle, two small ones on each side
+ * of it, the rest of the main branch above and the secondary ones below. Where it stands says how large the small ones
+ * are (--emblem-mini); the main one is as tall as both of a side and the gap between them.
+ */
+.tn-emblems {
+  --emblems-main: calc(var(--emblem-mini, 18px) * 2 + var(--emblems-gap, 4px));
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: var(--emblem-mini, 18px) var(--emblems-main) var(--emblem-mini, 18px);
+  grid-template-rows: var(--emblem-mini, 18px) var(--emblem-mini, 18px);
+  grid-template-areas:
+    "upper-start main upper-end"
+    "lower-start main lower-end";
+  gap: var(--emblems-gap, 4px) 3px;
+  place-items: center;
 }
-.tn-emblem-set > div > small {
-  display: block;
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 20px;
+.tn-emblems:not([data-whole]) {
+  grid-template-columns: var(--emblems-main);
+  grid-template-areas:
+    "main"
+    "main";
 }
-.tn-emblem-set ul {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* The lines of the card are flex rows; these are grids, so the tiers of a column line up. */
-.tn-emblem-set > div > ul > li {
-  --reference-size: 24px;
+.tn-emblems-at {
+  --reference-size: var(--emblem-mini, 18px);
   --reference-radius: 50%;
-  display: grid;
-  min-height: 32px;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
+  display: flex;
 }
-.tn-emblem-set > div > ul > li > :first-child {
-  justify-self: center;
+.tn-emblems-at[data-place="main"] {
+  --reference-size: var(--emblems-main);
+  grid-area: main;
 }
-.tn-emblem-set > div > ul > li[data-main] {
-  --reference-size: 32px;
-  min-height: 40px;
+.tn-emblems-at[data-place="upper-start"] {
+  grid-area: upper-start;
 }
-/* An enchantment is a figure cut out of its picture, so it stands on a plate of the spell's shape. */
-.tn-emblem-art {
+.tn-emblems-at[data-place="upper-end"] {
+  grid-area: upper-end;
+}
+.tn-emblems-at[data-place="lower-start"] {
+  grid-area: lower-start;
+}
+.tn-emblems-at[data-place="lower-end"] {
+  grid-area: lower-end;
+}
+/* An emblem is a figure cut out of its picture: the small ones stand on a ringed plate, the main one on a soft glow. */
+.tn-emblems-art {
   background: color-mix(in srgb, var(--hub-text) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hub-text) 14%, transparent);
 }
-.tn-emblem-set > div > ul > li > b {
-  min-width: 0;
-  font-weight: 500;
-  overflow-wrap: anywhere;
+[data-place="main"] > .tn-emblems-art {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hub-text) 16%, transparent), transparent);
+  box-shadow: none;
 }
-.tn-emblem-set > div > ul > li[data-main] > b {
-  font-weight: 700;
-}
-/* The tier stands at the end of the line, so the numerals of a column line up. */
-.tn-emblem-set > div > ul > li > small {
-  min-width: 22px;
-  margin: 0;
-  color: var(--hub-muted);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
+/* A place nobody saw. Drawn where the system replaces the colours of the page. */
+.tn-emblems-none {
+  width: var(--reference-size);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--hub-sunken);
+  aspect-ratio: 1;
 }

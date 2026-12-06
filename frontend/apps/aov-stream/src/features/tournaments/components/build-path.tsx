@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 import type { Catalog } from "@aov/community-contracts"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { pathChart, type BuildView, type PathChart, type PathStep } from "../../../lib/build-view"
+import { pathChart, type PathChart, type PathStep } from "../../../lib/build-view"
 import { pathNotes } from "../../../lib/build-words"
 import { clock, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
 import { BuildItem } from "./build-item"
@@ -11,20 +11,6 @@ import "./build-path.css"
 const LABEL_INSIDE = 0.8
 
 type Say = (vi: string, en: string) => string
-
-/** The slots a player ended with, the build itself first and what was bought for protection behind a line. */
-export function EndSlots({ catalog, build }: { catalog: Catalog; build: BuildView }) {
-  const apart = build.end.findIndex((built) => built.protective)
-  return (
-    <span className="tn-end-slots">
-      {build.end.map((built, index) => (
-        <span key={index} className="tn-end-slot" data-apart={(index > 0 && index === apart) || undefined}>
-          <BuildItem catalog={catalog} built={built} />
-        </span>
-      ))}
-    </span>
-  )
-}
 
 /** What a line says under the name of its item, the change it marks in its colour. */
 function Notes({ catalog, step, text }: { catalog: Catalog; step: PathStep; text: Say }) {

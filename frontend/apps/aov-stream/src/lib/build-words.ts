@@ -1,5 +1,6 @@
 import type { Catalog, EnchantmentAllocation, Participant, Selection } from "@aov/community-contracts"
 import {
+  arcanaStones,
   emblemSet,
   goneSteps,
   type BuildView,
@@ -26,12 +27,13 @@ function emblemWords(set: EmblemSet | null, name: (selection: Selection) => stri
 }
 
 /**
- * What a reader who cannot see the pictures of a seat hears: the spell, the emblems, the items the player ended with
- * and those given up on the way.
+ * What a reader who cannot see the pictures of a seat hears: the spell, the emblems, the stones of the arcana page with
+ * how many of each, the items the player ended with and those given up on the way.
  */
 export function loadoutWords(seat: Participant, catalog: Catalog, build: BuildView | null, text: Say): string {
-  const name = (kind: "spells" | "enchantments" | "items", selection: Selection) =>
+  const name = (kind: "spells" | "enchantments" | "arcana" | "items", selection: Selection) =>
     referenceName(catalog, kind, selection, text(...UNKNOWN_REFERENCE))
+  const stones = arcanaStones(seat, catalog)
   const items = (label: string, list: BuiltItem[]) =>
     list.length > 0 && `${label}: ${list.map((built) => name("items", built.item)).join(", ")}`
   const end = build?.end ?? []
@@ -39,6 +41,8 @@ export function loadoutWords(seat: Participant, catalog: Catalog, build: BuildVi
   const said = [
     present(seat.spell) && `${text("Phụ trợ", "Spell")}: ${name("spells", seat.spell)}`,
     emblemWords(emblemSet(seat), (selection) => name("enchantments", selection), text),
+    stones.length > 0 &&
+      `${text("Bảng ngọc", "Arcana")}: ${stones.map((stone) => `${stone.count} ${name("arcana", stone.selection)}`).join(", ")}`,
     items(
       text("Trang bị", "Items"),
       end.filter((built) => !built.protective),

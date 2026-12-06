@@ -9,7 +9,8 @@ import type {
   PublishedGame,
 } from "@aov/community-contracts"
 import {
-  arcanaPage,
+  arcanaStones,
+  arcanaWheel,
   banPlaces,
   buildOf,
   emblemSet,
@@ -289,6 +290,18 @@ test("a whole emblem set keeps the main branch from its highest tier down, the s
   )
 })
 
+test("a set of which only a secondary emblem is known is still drawn whole, its main place empty", () => {
+  const player = seat({
+    enchantments: { status: "PARTIAL", entries: [{ selection: { id: "keen" }, primary: false, tier: 1 }] },
+  })
+
+  assert.deepEqual(emblemSet(player), {
+    main: [],
+    secondary: [{ selection: { id: "keen" }, primary: false, tier: 1 }],
+    whole: true,
+  })
+})
+
 test("an older game that recorded the main emblem alone has no whole set, and a seat nobody saw has none", () => {
   const older = seat({ enchantments: { status: "KNOWN", entries: [enchantment("c", true, 3)] } })
 
@@ -297,7 +310,7 @@ test("an older game that recorded the main emblem alone has no whole set, and a 
   assert.equal(emblemSet(seat()), null)
 })
 
-test("an arcana page stands by colour, red, purple then green, the stone placed most first in each", () => {
+test("an arcana page lists each stone once, red, purple then green, the stone placed most first in each", () => {
   const stones = catalogOf({ arcana: [{ ...reference("blood", 3), color: "RED" }, reference("odd", 3)] })
   const player = seat({
     arcana: {
@@ -315,22 +328,45 @@ test("an arcana page stands by colour, red, purple then green, the stone placed 
   })
 
   assert.deepEqual(
-    arcanaPage(player, stones).map((group) => [group.color, group.stones.map((s) => s.selection.id), group.count]),
+    arcanaStones(player, stones).map((stone) => [stone.selection.id, stone.count]),
     [
-      ["RED", ["edge", "blood"], 10],
-      ["PURPLE", ["haste"], 10],
-      ["GREEN", ["shield"], 10],
-      [null, ["odd"], 2],
+      ["edge", 6],
+      ["blood", 4],
+      ["haste", 10],
+      ["shield", 10],
+      ["odd", 2],
     ],
   )
 })
 
-test("an arcana page nobody saw has no colours", () => {
+test("an arcana wheel holds each colour in ten slots, a stone in as many as the page holds of it", () => {
+  const stones = catalogOf({ arcana: [{ ...reference("blood", 3), color: "RED" }] })
+  const wheel = arcanaWheel(
+    [
+      { selection: { id: "edge" }, count: 6, color: "RED" },
+      { selection: { id: "blood" }, count: 3 },
+      { selection: { id: "haste" }, count: 10, color: "PURPLE" },
+      { selection: { id: "odd" }, count: 2 },
+    ],
+    stones,
+  )
+  const ids = (slots: ({ id?: string } | null)[]) => slots.map((slot) => slot?.id ?? null)
+
+  assert.deepEqual(
+    wheel.map((third) => third.color),
+    ["RED", "PURPLE", "GREEN"],
+  )
+  assert.deepEqual(ids(wheel[0].slots), [...Array(6).fill("edge"), ...Array(3).fill("blood"), null])
+  assert.deepEqual(ids(wheel[1].slots), Array(10).fill("haste"))
+  assert.deepEqual(ids(wheel[2].slots), Array(10).fill(null))
+})
+
+test("an arcana page nobody saw has no stones", () => {
   const unseen = seat({
     arcana: { status: "UNKNOWN", entries: [{ selection: { id: "edge" }, count: 10, color: "RED" }] },
   })
 
-  assert.deepEqual(arcanaPage(unseen, catalog), [])
+  assert.deepEqual(arcanaStones(unseen, catalog), [])
 })
 
 test("what a player gave up on the way is every step not held at the end, in the order bought", () => {

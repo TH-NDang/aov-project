@@ -1,13 +1,13 @@
 /*
  * One player of a lane. The parts of the loadout and the names stand on one grid: the parts are the face of a button as
- * large as the seat, the names lie on it. Beside the hero stand who played it and, under the names, the spell, the
- * emblems and the stones; the items keep to the outer edge. A seat at the left mirrors the one it faces, so both heroes
+ * large as the seat, the names lie on it. Beside the hero stand who played it and, under the name, the spell and the
+ * emblems; the items keep to the outer edge. A seat at the left mirrors the one it faces, so both heroes
  * meet at the lane. The lineup says how large its heroes are (--seat-art).
  */
 .tn-loadout-seat {
   --side: var(--hub-blue);
   --seat-kit: 28px;
-  --kit-mini: 20px;
+  --emblem-mini: 18px;
   --seat-item: clamp(34px, calc(7.5vw - 53px), 40px);
   --seat-gone: 24px;
   --seat-row: 6;
@@ -33,7 +33,6 @@
 }
 .tn-loadout-seat[data-slot="a"] {
   --kit-flow: row-reverse;
-  --kit-core-flow: row-reverse;
   grid-template-columns: var(--seat-items) minmax(0, 1fr) var(--seat-art);
   grid-template-areas:
     "items .   art"
@@ -144,7 +143,7 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 @media (max-width: 1159.98px) {
   .tn-loadout-seat {
     --seat-kit: 26px;
-    --kit-mini: 18px;
+    --emblem-mini: 17px;
     --seat-item: 36px;
     --seat-gone: 22px;
     --seat-row: 3;
@@ -160,9 +159,8 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   /* Without items the lanes stand side by side: the hero next to the lane, then who played it and with what. */
   .tn-loadout-seat[data-board] {
     --seat-kit: 36px;
-    --kit-mini: 24px;
+    --emblem-mini: 22px;
     --kit-flow: row;
-    --kit-core-flow: row;
     --kit-pack: center;
     --kit-align: auto;
     --names-even: 16px;
@@ -206,7 +204,7 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   /* Nothing beside the hero but its names; the spell and the enchantment are as wide under it as it is. */
   .tn-loadout-seat:not([data-shown="ITEMS"]) {
     --seat-kit: calc((var(--seat-art) - 4px) / 2);
-    --kit-mini: 18px;
+    --emblem-mini: 18px;
     --kit-apart: 6px 0 0;
     grid-template-columns: var(--seat-art) minmax(0, 1fr);
     grid-template-rows: auto auto;
@@ -229,7 +227,7 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 @media (max-width: 759.98px) {
   .tn-loadout-seat[data-shown="ITEMS"] {
     --seat-kit: 24px;
-    --kit-mini: 16px;
+    --emblem-mini: 15px;
     --kit-apart: 6px 0 0;
     --seat-item: minmax(0, 36px);
     --seat-gone: 18px;
@@ -256,6 +254,10 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   .tn-loadout-seat[data-shown="ITEMS"] > .tn-loadout-who {
     align-self: start;
     margin: 6px 0 0;
+  }
+  /* The spell, the emblems and the wheel of the arcana page keep to one line under the names. */
+  .tn-loadout-seat:not([data-shown="ITEMS"]) {
+    --emblem-mini: 15px;
   }
 }
 /* A game of which no spell and no enchantment is known keeps no place for them. */

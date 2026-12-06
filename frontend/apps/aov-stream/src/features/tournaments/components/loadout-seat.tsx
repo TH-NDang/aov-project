@@ -21,9 +21,10 @@ const ROOM = { top: 116, right: 16, bottom: 16, left: 16 }
 export type Shown = "ITEMS" | "KIT" | "HEROES"
 
 /**
- * One player of a lane: the hero, who played it, the spell, the main enchantment and the items. The seat opens all that
- * is recorded of the player; its names are links of their own where there is room to press them apart. `at` is the
- * second of the game whose inventory is shown instead of the build.
+ * One player of a lane: the hero, who played it, the spell, the emblems and the items. The hero is named by its picture
+ * when pointed at, and in the card the seat opens with all that is recorded of the player; the player's name is a link
+ * of its own where there is room to press it apart. `at` is the second of the game whose inventory is shown instead of
+ * the build.
  */
 export function LoadoutSeat({
   game,
@@ -128,7 +129,7 @@ export function LoadoutSeat({
       )}
       {/* The button has said the names already where they are no links. */}
       <div className="tn-loadout-who" aria-hidden={!wide || undefined}>
-        <SeatNames game={game} seat={seat} linked={wide} told={told} />
+        <SeatNames game={game} seat={seat} linked={wide} told={told} withHero={false} />
       </div>
     </div>
   )

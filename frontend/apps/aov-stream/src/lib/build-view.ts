@@ -9,6 +9,7 @@ import type {
   PublishedGame,
   Selection,
 } from "@aov/community-contracts"
+import { ARCANA_WHEEL_COLORS, ARCANA_WHEEL_SLOTS, type ArcanaWheelColor } from "@aov/ui/lib/arcana-wheel"
 import { findReference, hasLoadout, present, snapshotAt } from "./tournament-model.ts"
 
 /** The slots of an inventory. */
@@ -191,31 +192,49 @@ export function emblemSet(participant: Participant): EmblemSet | null {
   if (!branches.length) return null
   const main = branches.find((branch) => branch.primary)?.entries ?? []
   const secondary = [...(branches.find((branch) => !branch.primary)?.entries ?? [])].sort((a, b) => a.tier - b.tier)
-  return { main, secondary, whole: main.length + secondary.length > 1 }
+  return { main, secondary, whole: main.length > 1 || secondary.length > 0 }
 }
 
-export type ArcanaColor = NonNullable<ArcanaAllocation["color"]>
-
-/** The colours of an arcana page, in the order the game shows them. */
-export const ARCANA_COLORS: readonly ArcanaColor[] = ["RED", "PURPLE", "GREEN"]
-
-/** One colour of an arcana page: its stones, the most placed first, and how many places they fill. */
-export type ArcanaGroup = { color: ArcanaColor | null; stones: ArcanaAllocation[]; count: number }
+/** The colour of a stone: as the record says, else as the catalogue knows the stone. */
+const stoneColor = (entry: ArcanaAllocation, catalog: Catalog): ArcanaWheelColor | undefined => {
+  const color = entry.color ?? findReference(catalog, "arcana", entry.selection)?.color
+  return ARCANA_WHEEL_COLORS.find((known) => known === color)
+}
 
 /**
- * A player's arcana page by colour, red, purple then green; stones of no known colour come last. None while nobody saw
- * the page.
+ * The stones of a player's arcana page, each once with how many of it the page holds: red, purple, then green, the most
+ * placed first within a colour, stones of no known colour last. None while nobody saw the page.
  */
-export function arcanaPage(participant: Participant, catalog: Catalog): ArcanaGroup[] {
+export function arcanaStones(participant: Participant, catalog: Catalog): ArcanaAllocation[] {
   if (!hasLoadout(participant, "arcana")) return []
-  const stones = participant.arcana.entries.filter((entry) => present(entry.selection) && entry.count > 0)
-  const colorOf = (entry: ArcanaAllocation) => {
-    const color = entry.color ?? findReference(catalog, "arcana", entry.selection)?.color
-    return ARCANA_COLORS.find((known) => known === color) ?? null
+  const rank = (entry: ArcanaAllocation) => {
+    const color = stoneColor(entry, catalog)
+    return color ? ARCANA_WHEEL_COLORS.indexOf(color) : ARCANA_WHEEL_COLORS.length
   }
-  return [...ARCANA_COLORS, null].flatMap((color) => {
-    const own = stones.filter((entry) => colorOf(entry) === color).sort((a, b) => b.count - a.count)
-    return own.length ? [{ color, stones: own, count: own.reduce((sum, entry) => sum + entry.count, 0) }] : []
+  return participant.arcana.entries
+    .filter((entry) => present(entry.selection) && entry.count > 0)
+    .map((entry) => ({ entry, rank: rank(entry) }))
+    .sort((a, b) => a.rank - b.rank || b.entry.count - a.entry.count)
+    .map(({ entry }) => entry)
+}
+
+/** One colour of an arcana page as its wheel holds it: the stone in each of its slots, none where nobody saw one. */
+export type WheelThird = { color: ArcanaWheelColor; slots: (Selection | null)[] }
+
+/**
+ * The stones of a page in the slots of the game's wheel, colour by colour: each stone in as many slots as the page
+ * holds of it, in the order of `stones`. A colour has its ten slots whatever was seen of it; a stone of no known colour
+ * has no slot.
+ */
+export function arcanaWheel(stones: ArcanaAllocation[], catalog: Catalog): WheelThird[] {
+  return ARCANA_WHEEL_COLORS.map((color) => {
+    const placed = stones
+      .filter((entry) => stoneColor(entry, catalog) === color)
+      .flatMap((entry) => Array.from({ length: entry.count }, () => entry.selection))
+    return {
+      color,
+      slots: Array.from({ length: ARCANA_WHEEL_SLOTS }, (_, index) => placed[index] ?? null),
+    }
   })
 }
 
