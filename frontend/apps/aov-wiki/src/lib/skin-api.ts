@@ -93,14 +93,15 @@ export function skinCatalogQuery(scope: WikiCatalogScope) {
   })
 }
 
-/** One hero's skins, for showing them on the hero page without loading the whole collection. */
+/** One hero's skins, for showing them on the hero page without loading the whole collection, and the label groups. */
 export function heroSkinsQuery(scope: WikiCatalogScope, heroCode: string) {
   return queryOptions({
     queryKey: skinKeys.hero(heroCode, scope),
     queryFn: async ({ signal }) => {
       const query = wikiCatalogParameters(scope)
       query.set("hero", heroCode)
-      return (await readSkinPages(query, signal)).items
+      const { first, items } = await readSkinPages(query, signal)
+      return { items, groups: first.groups ?? [] }
     },
     staleTime: 60_000,
     retry: 1,

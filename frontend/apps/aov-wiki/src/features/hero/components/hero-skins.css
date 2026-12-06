@@ -92,6 +92,40 @@
   right: 10px;
 }
 
+/* The skin's video on its picture, in the lower corner beside the picture's credit, clear of the arrows. */
+.wiki-hero-skin-video {
+  position: absolute;
+  z-index: 4;
+  right: 54px;
+  bottom: 12px;
+  width: 176px;
+}
+/* A video playing in the picture's place, letterboxed, with a way back to the picture. */
+.wiki-hero-skin-player {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.wiki-hero-skin-player-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #0b1829bb;
+  color: #fff;
+}
+.wiki-hero-skin-player-close:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+
 /* One caption under the picture: the name, then the tier and how the skin is obtained. */
 .wiki-hero-skin-caption {
   display: grid;
@@ -137,6 +171,13 @@
   align-items: center;
   gap: 8px;
 }
+.wiki-hero-skin-guess {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--aov-muted);
+  cursor: help;
+}
 .wiki-hero-skin-tier .wiki-skin-badge {
   position: relative;
   inset: auto;
@@ -148,42 +189,6 @@
   width: min(100%, 240px);
   height: 44px;
   border-radius: var(--aov-radius-control);
-}
-
-/* The other skins: one row that scrolls sideways; the chosen one carries the accent outline. */
-.wiki-hero-skin-rail {
-  display: flex;
-  gap: 8px;
-  margin: -3px;
-  padding: 3px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.wiki-hero-skin-thumb {
-  position: relative;
-  display: block;
-  flex: 0 0 60px;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border-radius: var(--aov-radius-control);
-  background: var(--aov-surface);
-  opacity: 0.8;
-  transition: opacity 140ms ease-out;
-}
-.wiki-hero-skin-thumb > :is(.wiki-image, .wiki-skin-missing) {
-  position: absolute;
-  inset: 0;
-}
-.wiki-hero-skin-thumb:is(:hover, :focus-visible, [aria-current="true"]) {
-  opacity: 1;
-}
-.wiki-hero-skin-thumb[aria-current="true"] {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 1px;
-}
-.wiki-hero-skin-thumb:focus-visible {
-  outline: 2px solid var(--wiki-edge-bright);
-  outline-offset: 1px;
 }
 
 /*
@@ -208,13 +213,16 @@
   .wiki-hero-skin-caption {
     grid-area: caption;
   }
-  .wiki-hero-skin-rail {
-    display: grid;
+  .wiki-hero-skin-viewer-rail {
     grid-area: rail;
-    grid-template-columns: repeat(var(--skin-columns, 5), minmax(0, 1fr));
-    overflow: visible;
   }
-  .wiki-hero-skin-thumb {
-    width: 100%;
+}
+
+/* On a phone the skin's video is a small card that leaves most of the picture in view. */
+@media (max-width: 899.98px) {
+  .wiki-hero-skin-video {
+    right: 52px;
+    bottom: 8px;
+    width: 104px;
   }
 }
