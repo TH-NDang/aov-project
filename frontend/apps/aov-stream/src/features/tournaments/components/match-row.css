@@ -96,10 +96,6 @@
 .tn-fixture-team[data-open] > strong {
   font-size: 14px;
 }
-/* A name written twice: the longer form shows on a wide screen, the shorter one on a narrow screen. */
-.tn-name-compact {
-  display: none;
-}
 .tn-fixture-score {
   display: grid;
   grid-area: score;
@@ -212,12 +208,6 @@
   white-space: nowrap;
 }
 @media (max-width: 899.98px) {
-  .tn-name-wide {
-    display: none;
-  }
-  .tn-name-compact {
-    display: inline;
-  }
   /* Two lines: where and when the match is, then the pairing. */
   .tn-fixture,
   .tn-fixture[data-bare] {

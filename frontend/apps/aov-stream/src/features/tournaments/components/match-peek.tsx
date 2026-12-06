@@ -28,6 +28,7 @@ import { matchGamesQuery } from "../../../lib/tournament-api"
 import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
 import { ReferenceArt } from "./reference-art"
+import { VictoryMark } from "./victory-mark"
 import "./match-peek.css"
 
 /** The whole day a match is played on, with its weekday and year, so the card says it without the list around it. */
@@ -85,14 +86,15 @@ function When({ entry }: { entry: CompetitionMatch }) {
 const present = (selection?: Selection | null): selection is Selection => !!(selection?.id || selection?.name)
 
 /**
- * One team in one game: its five heroes in lane order beside a thin mark of the side of the map it played, the hero of
- * the game's MVP framed in gold, and under them the heroes it banned, greyed behind one "no" sign, each opening its
- * card as a pick does. The team that took the game keeps its colours with a green edge; the other is dimmed.
+ * One team in one game: its five heroes in lane order, underlined in the colour of the side of the map it played as on
+ * the game's page, the hero of the game's MVP framed in gold. Under them, VICTORY in the game's gold at the outer end for
+ * the team that took the game, and at the inner end the heroes it banned, greyed behind one "no" sign, each opening its
+ * card as a pick does. The team that lost the game steps back.
  */
 function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; slot: "a" | "b"; won: boolean }) {
   const { text } = useStreamLocale()
   const { mvpPlayerId, winner } = game.content
-  const map = side.side === "BLUE" ? text("Phe xanh", "Blue side") : text("Phe đỏ", "Red side")
+  const map = side.side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side")
   const team = game.teams[side.teamId]?.name ?? ""
   const bans = side.bans.filter(present)
   return (
@@ -114,23 +116,25 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
           )
         })}
       </span>
-      {bans.length > 0 && (
-        <span className="tn-peek-bans" role="group" aria-label={text(`${team} cấm`, `${team} banned`)}>
-          {bans.map((ban, index) => (
-            <ReferenceArt
-              key={index}
-              catalog={game.catalog}
-              kind="heroes"
-              selection={ban}
-              className={`tn-peek-ban ${BAN_FACE}`}
-            />
-          ))}
-          <BanSign size={12} className="tn-peek-sign" />
+      {(won || bans.length > 0) && (
+        <span className="tn-peek-under">
+          {won && <VictoryMark className="tn-peek-won" />}
+          {bans.length > 0 && (
+            <span className="tn-peek-bans" role="group" aria-label={text(`${team} cấm`, `${team} banned`)}>
+              {bans.map((ban, index) => (
+                <ReferenceArt
+                  key={index}
+                  catalog={game.catalog}
+                  kind="heroes"
+                  selection={ban}
+                  className={`tn-peek-ban ${BAN_FACE}`}
+                />
+              ))}
+              <BanSign size={12} className="tn-peek-sign" />
+            </span>
+          )}
         </span>
       )}
-      <Tip label={map}>
-        <span className="tn-peek-map" role="img" aria-label={map} />
-      </Tip>
     </div>
   )
 }

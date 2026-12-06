@@ -126,88 +126,82 @@
 }
 .tn-peek-games {
   display: grid;
-  gap: 4px;
+  gap: 8px;
   margin: 0;
-  padding: 8px 10px;
+  padding: 10px 10px 8px;
   list-style: none;
 }
-/* A game: one team's heroes, the game itself in the middle, the other team's heroes mirrored. */
+/*
+ * A game: one team's heroes, the game itself in the middle, the other team's heroes mirrored. A rule parts the games, as
+ * on the match's page.
+ */
 .tn-peek-games > li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--peek-mid, 76px) minmax(0, 1fr);
   align-items: center;
   gap: 6px;
 }
-/* One team in one game, on a faint plate; the side of the map it played is a thin mark on the outer edge. */
+.tn-peek-games > li + li {
+  padding-top: 8px;
+  border-top: 1px solid var(--hub-border);
+}
+/*
+ * One team in one game, as wide as its heroes: they stand on a line in the colour of the side of the map it played, as on
+ * the game's page; under them VICTORY at the outer end for the team that took it, its bans at the inner end.
+ */
 .tn-peek-side {
-  --map: var(--hub-blue);
-  position: relative;
+  --side: var(--hub-blue);
   display: grid;
   min-width: 0;
-  justify-items: end;
-  gap: 3px;
-  padding: 4px 6px 4px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--hub-text) 3%, transparent);
+  justify-content: end;
+  gap: 4px;
 }
 .tn-peek-side[data-map="RED"] {
-  --map: var(--hub-red);
+  --side: var(--hub-red);
 }
 .tn-peek-side[data-slot="b"] {
-  justify-items: start;
-  padding: 4px 8px 4px 6px;
+  justify-content: start;
 }
-.tn-peek-map {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 0;
-  width: 2px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--map) 72%, transparent);
-}
-.tn-peek-side[data-slot="b"] > .tn-peek-map {
-  right: 0;
-  left: auto;
-}
-/* The team that took the game: a thin green edge beside the game, as a win is green across the site. */
-.tn-peek-side[data-won]::after {
-  position: absolute;
-  top: 5px;
-  right: -4px;
-  bottom: 5px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--result-won);
-  content: "";
-}
-.tn-peek-side[data-slot="b"][data-won]::after {
-  right: auto;
-  left: -4px;
-}
+/* The line is as long as the heroes it stands under, VICTORY beside the bans may reach past it. */
 .tn-peek-faces {
-  position: relative;
   display: flex;
+  justify-self: end;
   gap: 2px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--side);
+}
+.tn-peek-side[data-slot="b"] > .tn-peek-faces {
+  justify-self: start;
 }
 .tn-peek-face {
   --reference-size: var(--face);
   position: relative;
   flex: none;
 }
+/* The team that lost the game steps back, as on the match's page. */
 .tn-peek-side[data-lost] .tn-peek-face {
-  filter: grayscale(0.7);
-  opacity: 0.5;
+  opacity: 0.62;
 }
 /* The MVP of the game, whichever side it was on. */
 .tn-peek-side .tn-peek-face[data-mvp] {
   border-radius: 5px;
   outline: 1.5px solid var(--aov-medal-gold);
   outline-offset: 1px;
-  filter: none;
   opacity: 1;
 }
-/* What the team banned, small and grey under its picks, the first one nearest the game and the "no" sign outside. */
+.tn-peek-under {
+  display: flex;
+  min-height: var(--ban);
+  align-items: center;
+  gap: 6px;
+}
+.tn-peek-side[data-slot="b"] > .tn-peek-under {
+  flex-direction: row-reverse;
+}
+.tn-peek-won {
+  --victory-size: 10px;
+}
+/* What the team banned, small and grey, the first one nearest the game and the "no" sign outside. */
 .tn-peek-bans {
   --reference-size: var(--ban);
   --aov-ban-filter: grayscale(1) brightness(0.62);
@@ -215,9 +209,12 @@
   flex-direction: row-reverse;
   align-items: center;
   gap: 2px;
+  margin-left: auto;
 }
-.tn-peek-side[data-slot="b"] > .tn-peek-bans {
+.tn-peek-side[data-slot="b"] .tn-peek-bans {
   flex-direction: row;
+  margin-right: auto;
+  margin-left: 0;
 }
 .tn-peek-sign {
   margin-inline: 2px;

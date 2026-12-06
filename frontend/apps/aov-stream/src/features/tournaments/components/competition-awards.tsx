@@ -2,6 +2,7 @@ import type { CompetitionView, TournamentAward } from "@aov/community-contracts"
 import { LocalMoney } from "@aov/ui/components/local-money"
 import { FoldButton } from "../../../components/fold-button"
 import { EntityPageLink } from "../../../components/go-link"
+import { TeamName } from "../../../components/team-name"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { awardTeam } from "../../../lib/crew-model"
@@ -35,7 +36,17 @@ function Award({ view, award }: { view: CompetitionView; award: TournamentAward 
             award.recipientName
           )}
         </strong>
-        {team && <span>{team.id ? <EntityPageLink kind="TEAM" id={team.id} name={team.name} /> : team.name}</span>}
+        {team && (
+          <span title={team.name}>
+            {team.id ? (
+              <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
+                <TeamName wide={team.name} compact={logo?.shortName || team.name} />
+              </EntityPageLink>
+            ) : (
+              team.name
+            )}
+          </span>
+        )}
       </span>
       {(award.prizeUsd != null || award.prizeLocal != null) && (
         <LocalMoney

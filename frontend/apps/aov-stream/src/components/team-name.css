@@ -1,0 +1,13 @@
+/* A name written twice: the longer form shows on a wide screen, the shorter one on a phone. The form hidden stays
+   hidden whatever a host's own rules for its spans say, so the two never show together; the one shown is laid out as
+   the host lays out its spans. */
+@media (min-width: 900px) {
+  .team-name-compact {
+    display: none !important;
+  }
+}
+@media (max-width: 899.98px) {
+  .team-name-wide {
+    display: none !important;
+  }
+}

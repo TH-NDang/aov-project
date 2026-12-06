@@ -1,4 +1,5 @@
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
+import { labelStep } from "@aov/community-contracts/match-steps"
 import { isElimination, matchUnderway, matchWinner } from "./competition-model.ts"
 import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
 
@@ -30,20 +31,72 @@ const stageMatches = (view: CompetitionView, stage: Pick<CompetitionStage, "code
   competitionMatches([view]).filter(({ match }) => match.stageCode === stage.code)
 
 /**
- * Whether a stage is played on records, as a Swiss stage is: it is no table and no bracket, no match of it names the
- * one it comes from, it has three rounds or more, and no team plays twice in one round. Who meets whom there follows
- * from the records, so the records are what a reader follows.
+ * The round of each match of a stage: the one its label names where every label names one, as imported plans keep it
+ * ("Vòng 3 · FS vs ANK", every match numbered round 1), else the round of the plan.
+ */
+export function stageRounds(entries: CompetitionMatch[]): (entry: CompetitionMatch) => number {
+  const named = entries.length > 0 && entries.every(({ match }) => labelStep(match.label)?.kind === "ROUND")
+  return named ? ({ match }) => labelStep(match.label)!.number : ({ match }) => match.round
+}
+
+/**
+ * Whether the pairings of a stage follow the records of its teams: not every two of them meet, and each round after the
+ * first pairs teams that came to it on one record, some of them having played already. A round with a match still open
+ * leaves the records after it unknown, so the rounds after it say nothing.
+ */
+function pairedOnRecords(entries: CompetitionMatch[], roundOf: (entry: CompetitionMatch) => number) {
+  const teams = new Set(entries.flatMap((entry) => [teamOf(entry, "a"), teamOf(entry, "b")]).filter(Boolean))
+  const pairs = new Set(
+    entries.flatMap((entry) => {
+      const [a, b] = [teamOf(entry, "a"), teamOf(entry, "b")]
+      return a && b ? [[a, b].sort().join(" ")] : []
+    }),
+  )
+  if (pairs.size >= (teams.size * (teams.size - 1)) / 2) return false
+  const records = new Map<string, string>()
+  const recordOf = (team: string) => records.get(team) ?? "0-0"
+  const order = [...new Set(entries.map(roundOf))].sort((x, y) => x - y)
+  let shown = false
+  for (const [index, round] of order.entries()) {
+    const matches = entries.filter((entry) => roundOf(entry) === round)
+    for (const entry of index ? matches : []) {
+      const [a, b] = [teamOf(entry, "a"), teamOf(entry, "b")]
+      if (!a || !b) continue
+      if (recordOf(a) !== recordOf(b)) return false
+      shown ||= recordOf(a) !== "0-0"
+    }
+    if (matches.some((entry) => matchWinner(entry) == null)) break
+    for (const entry of matches) {
+      const won = matchWinner(entry)!
+      for (const side of ["a", "b"] as const) {
+        const team = teamOf(entry, side)
+        if (!team) continue
+        const [wins, losses] = recordOf(team).split("-").map(Number) as [number, number]
+        records.set(team, side === won ? `${wins + 1}-${losses}` : `${wins}-${losses + 1}`)
+      }
+    }
+  }
+  return shown
+}
+
+/**
+ * Whether a stage is played on records, as a Swiss stage is: it is no bracket, no match of it names the one it comes
+ * from, it has three rounds or more, and no team plays twice in one round. Who meets whom there follows from the
+ * records, so the records are what a reader follows. A stage stored as a round robin counts only when its pairings
+ * show it, as an imported Swiss stage is stored.
  */
 export function playedOnRecords(view: CompetitionView, stage: CompetitionStage) {
-  if (stage.format === "ROUND_ROBIN" || isElimination(stage)) return false
+  if (isElimination(stage)) return false
   const entries = stageMatches(view, stage)
   if (entries.some(({ match }) => match.a.matchKey || match.b.matchKey)) return false
+  const roundOf = stageRounds(entries)
   const rounds = new Map<number, string[]>()
   for (const entry of entries) {
     const teams = [teamOf(entry, "a"), teamOf(entry, "b")].filter((team) => team != null)
-    rounds.set(entry.match.round, [...(rounds.get(entry.match.round) ?? []), ...teams])
+    rounds.set(roundOf(entry), [...(rounds.get(roundOf(entry)) ?? []), ...teams])
   }
-  return rounds.size >= 3 && [...rounds.values()].every((teams) => new Set(teams).size === teams.length)
+  if (rounds.size < 3 || [...rounds.values()].some((teams) => new Set(teams).size !== teams.length)) return false
+  return stage.format !== "ROUND_ROBIN" || pairedOnRecords(entries, roundOf)
 }
 
 /**
@@ -72,7 +125,8 @@ export function recordBoard(view: CompetitionView, stage: CompetitionStage, now 
       }
     }
   }
-  const rounds = Math.max(...entries.map(({ match }) => match.round))
+  const roundOf = stageRounds(entries)
+  const rounds = Math.max(...entries.map(roundOf))
   const need = Math.floor(rounds / 2) + 1
   const lanes = new Map<string, RecordLane>()
   for (const [id, { won, lost }] of records) {
@@ -83,7 +137,7 @@ export function recordBoard(view: CompetitionView, stage: CompetitionStage, now 
     lanes.set(key, lane)
   }
   const decided = (round: number) =>
-    entries.filter(({ match }) => match.round === round).every((entry) => matchWinner(entry) != null)
+    entries.filter((entry) => roundOf(entry) === round).every((entry) => matchWinner(entry) != null)
   let done = 0
   while (done < rounds && decided(done + 1)) done++
   return {

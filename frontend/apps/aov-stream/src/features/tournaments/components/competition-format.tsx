@@ -65,7 +65,8 @@ function Patch({ patch }: { patch: StagePatch }) {
 
 /** The rules of a stage as short lines, each said once; `board` where the stage is played on records. */
 function stageRules(stage: CompetitionStage, board: RecordBoard | null, text: (vi: string, en: string) => string) {
-  const roundRobin = stage.format === "ROUND_ROBIN"
+  // A Swiss stage stored as a round robin keeps none of a round robin's rules.
+  const roundRobin = stage.format === "ROUND_ROBIN" && !board
   return [
     board &&
       text(

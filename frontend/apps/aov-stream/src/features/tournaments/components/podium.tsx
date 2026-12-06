@@ -4,6 +4,7 @@ import { RankBadge } from "@aov/ui/components/rank-badge"
 import { EntityPageLink } from "../../../components/go-link"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
+import { TeamName } from "../../../components/team-name"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { ChampionTeam } from "../../../lib/champion-model"
 import { matchWinner } from "../../../lib/competition-model"
@@ -12,8 +13,17 @@ import { matchRound } from "../../../lib/match-schedule"
 import { competitionPodium, type PodiumPlace } from "../../../lib/podium"
 import "./podium.css"
 
-const named = (team: ChampionTeam) =>
-  team.id ? <EntityPageLink kind="TEAM" id={team.id} name={team.name} /> : team.name
+/** A team's name, linked to its page; in a list on a phone, its short name. */
+function named(team: ChampionTeam, listed = false) {
+  const name = listed && team.shortName ? <TeamName wide={team.name} compact={team.shortName} /> : team.name
+  return team.id ? (
+    <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
+      {name}
+    </EntityPageLink>
+  ) : (
+    name
+  )
+}
 
 /** The last match the champion won against the runner-up: the final, to watch again. */
 function finalOf(matches: CompetitionMatch[], winner: ChampionTeam, runnerUp: ChampionTeam | null) {
@@ -39,7 +49,7 @@ function Place({ line }: { line: PodiumPlace }) {
       <RankBadge place={line.place} size={30} />
       <StreamImage src={line.team.logoUrl} darkSrc={line.team.logoDarkUrl} logo name={line.team.name} />
       <span>
-        <strong>{named(line.team)}</strong>
+        <strong title={line.team.name}>{named(line.team, true)}</strong>
         <small>
           {line.place === 2
             ? text("Á quân", "Runner-up")

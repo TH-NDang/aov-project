@@ -63,3 +63,67 @@ test("a round robin, a bracket or a stage of fewer than three rounds is not read
   })
   assert.equal(playedOnRecords(twice, twice.content.plan.stages[0] as CompetitionStage), false)
 })
+
+/** Eight teams, three rounds: round 3 half played. */
+const eight: TestMatch[] = [
+  { key: "r1-1", a: "a", b: "b", round: 1, score: [2, 1] },
+  { key: "r1-2", a: "c", b: "d", round: 1, score: [0, 2] },
+  { key: "r1-3", a: "e", b: "f", round: 1, score: [2, 0] },
+  { key: "r1-4", a: "g", b: "h", round: 1, score: [2, 0] },
+  { key: "r2-1", a: "a", b: "d", round: 2, score: [2, 0] },
+  { key: "r2-2", a: "e", b: "g", round: 2, score: [1, 2] },
+  { key: "r2-3", a: "b", b: "c", round: 2, score: [2, 1] },
+  { key: "r2-4", a: "f", b: "h", round: 2, score: [0, 2] },
+  { key: "r3-1", a: "d", b: "e", round: 3, score: [2, 0] },
+  { key: "r3-2", a: "b", b: "h", round: 3 },
+]
+/** As an import stores a Swiss stage: every match round 1, its round named only in the label. */
+const imported = (matches: TestMatch[]): TestMatch[] =>
+  matches.map(({ round, a, b, ...match }) => ({
+    ...match,
+    a,
+    b,
+    round: 1,
+    bestOf: 3,
+    label: `Vòng ${round} · ${typeof a === "string" ? a.toUpperCase() : "TBD"} vs ${typeof b === "string" ? b.toUpperCase() : "TBD"}`,
+  }))
+
+test("a Swiss stage stored as a round robin with its rounds in the labels is read on records", () => {
+  const read = board(imported(eight), "ROUND_ROBIN")!
+  assert.deepEqual([read.rounds, read.need, read.done], [3, 2, 2])
+  assert.deepEqual(
+    read.lanes.map(({ won, lost, ends, teams }) => [`${won}-${lost}`, ends, teams.map(({ id }) => id)]),
+    [
+      ["2-0", "ON", ["a", "g"]],
+      ["2-1", "ON", ["d"]],
+      ["1-1", null, ["b", "h"]],
+      ["1-2", "OUT", ["e"]],
+      ["0-2", "OUT", ["c", "f"]],
+    ],
+  )
+  assert.deepEqual(board(imported(eight), "CUSTOM")?.rounds, 3)
+})
+
+test("a round robin whose rounds pair teams of different records, or where everyone meets, is not read on records", () => {
+  const league: TestMatch[] = [
+    { key: "1", a: "a", b: "b", round: 1, score: [2, 0] },
+    { key: "2", a: "c", b: "d", round: 1, score: [2, 0] },
+    { key: "3", a: "e", b: "f", round: 1, score: [2, 0] },
+    { key: "4", a: "a", b: "d", round: 2 },
+    { key: "5", a: "b", b: "e", round: 2 },
+    { key: "6", a: "c", b: "f", round: 2 },
+    { key: "7", a: "a", b: "f", round: 3 },
+    { key: "8", a: "b", b: "c", round: 3 },
+    { key: "9", a: "d", b: "e", round: 3 },
+  ]
+  assert.equal(board(imported(league), "ROUND_ROBIN"), null)
+  const everyone: TestMatch[] = [
+    { key: "1", a: "a", b: "b", round: 1 },
+    { key: "2", a: "c", b: "d", round: 1 },
+    { key: "3", a: "a", b: "c", round: 2 },
+    { key: "4", a: "b", b: "d", round: 2 },
+    { key: "5", a: "a", b: "d", round: 3 },
+    { key: "6", a: "b", b: "c", round: 3 },
+  ]
+  assert.equal(board(imported(everyone), "ROUND_ROBIN"), null)
+})

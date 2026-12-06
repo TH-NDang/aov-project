@@ -4,7 +4,7 @@ import { dayStart, type MatchDay } from "../../../lib/match-days"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { dayHeading, matchSides, unpairedOnDay } from "../../../lib/match-schedule"
 import { dayMonthInZone, matchClock } from "../../../lib/match-time"
-import type { RecordBoard } from "../../../lib/record-board"
+import { stageRounds, type RecordBoard } from "../../../lib/record-board"
 import { useNow } from "../../../lib/use-now"
 import "./next-up.css"
 
@@ -57,12 +57,13 @@ export function NextUp({
   if (!board || !stage) return null
   // The first round of the stage none of whose teams is known yet.
   const own = matches.filter(({ match }) => match.stageCode === stage)
+  const roundOf = stageRounds(own)
   const unpaired = (round: number) =>
     own
-      .filter(({ match }) => match.round === round)
+      .filter((entry) => roundOf(entry) === round)
       .every((entry) => matchSides(entry, languageTag).every((side) => !side.known))
-  const round = [...new Set(own.map(({ match }) => match.round))].sort((x, y) => x - y).find((item) => unpaired(item))
-  const open = own.filter(({ match }) => match.round === round)
+  const round = [...new Set(own.map(roundOf))].sort((x, y) => x - y).find((item) => unpaired(item))
+  const open = own.filter((entry) => roundOf(entry) === round)
   if (round == null || round < 2 || !open.length) return null
   return (
     <p className="tn-next">

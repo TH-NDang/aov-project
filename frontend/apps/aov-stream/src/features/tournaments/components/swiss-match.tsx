@@ -2,6 +2,7 @@ import type { MouseEvent } from "react"
 import { Link } from "react-router"
 import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { PeekCorner } from "../../../components/peek-corner"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { matchUnderway, matchWinner } from "../../../lib/competition-model"
@@ -11,7 +12,6 @@ import { matchClock } from "../../../lib/match-time"
 import { MatchPeekCard } from "./match-peek"
 import "./swiss-match.css"
 
-/** Opens a match at a glance in a sheet, on a phone. */
 /** Opens a match in the sheet; `from` is the line pressed, where the focus goes back once the sheet closes. */
 export type SwissPeek = (entry: CompetitionMatch, from: HTMLElement) => void
 
@@ -97,6 +97,7 @@ export function SwissMatch({
         {middle}
       </span>
       <Side side={b} />
+      <PeekCorner />
     </Link>
   )
   if (onPeek) return <li>{line}</li>

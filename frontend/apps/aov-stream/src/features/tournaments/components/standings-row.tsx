@@ -11,8 +11,7 @@ import { teamForm } from "../../../lib/standings-model"
 import { FormMarks } from "./form-marks"
 import "./standings-row.css"
 
-/** Names up to the first length fit a phone, and up to the second one every wider screen. */
-const PHONE_NAME = 16
+/** Names up to this length fit every wide screen; a phone reads the short name. */
 const LONG_NAME = 24
 
 /** What a table of the standings tab does beyond showing its figures. */
@@ -28,7 +27,7 @@ export type TableReading = {
 
 /** A team's name, or its short name where the whole one has no room. */
 function Name({ name, short }: { name: string; short: string }) {
-  if (name.length <= PHONE_NAME) return name
+  if (name === short) return name
   if (name.length > LONG_NAME) return short
   return (
     <>
