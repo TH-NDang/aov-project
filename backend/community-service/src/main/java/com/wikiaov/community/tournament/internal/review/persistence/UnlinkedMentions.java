@@ -16,6 +16,13 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class UnlinkedMentions {
+    /**
+     * What leads the name of a match's best player in a note: a line that starts with "MVP" and its Vietnamese word for
+     * the match, which may say in brackets that it is the final's, or Liquipedia's "Player of the Match: " anywhere in a
+     * line, as "Player of the Match - Finals MVP: " in a final. A line that lists the MVP of each game is none.
+     */
+    private static final String SERIES_MVP_LEAD = "(?:^|\\n)MVP(?: trận)?(?: \\([^)\\n]*\\))?|Player of the Match(?: - Finals? MVP)?";
+
     private static final String MENTIONS = """
         WITH match AS (
             SELECT s.id, s.content, s.tournament_id, ta.name || ' vs ' || tb.name AS label
@@ -31,9 +38,9 @@ public class UnlinkedMentions {
              WHERE g.deleted_at IS NULL AND g.content->>'mvpPlayerId' IS NULL AND g.content->>'note' ~ 'MVP: '
             UNION ALL
             SELECT 'SERIES_MVP', m.id, m.tournament_id, m.id, NULL, m.label,
-                   btrim(substring(m.content->>'note' from '(?:^|\\n)MVP(?: trận)?: ([^\\n(]*)'))
+                   btrim(substring(m.content->>'note' from '(?:%s): ([^\\n(]*)'))
               FROM match m
-             WHERE m.content->>'mvpPlayerId' IS NULL AND m.content->>'note' ~ '(^|\\n)MVP( trận)?: '
+             WHERE m.content->>'mvpPlayerId' IS NULL AND m.content->>'note' ~ '(?:%s): '
             UNION ALL
             SELECT 'SERIES_BROADCAST', m.id, m.tournament_id, m.id, NULL, m.label,
                    btrim(substring(m.content->>'note' from '(?:^|\\n)Bình luận: ([^\\n]*)'))
@@ -51,7 +58,7 @@ public class UnlinkedMentions {
              WHERE t.deleted_at IS NULL AND award->>'teamId' IS NULL
                AND coalesce(btrim(award->>'teamName'), '') <> ''
         )
-        """;
+        """.formatted(SERIES_MVP_LEAD, SERIES_MVP_LEAD);
 
     private static final String PAGE = MENTIONS + """
         SELECT mention.kind, mention.record_id, mention.tournament_id, t.name AS tournament_name, mention.series_id,
