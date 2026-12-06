@@ -14,12 +14,6 @@
 .tn-picks[data-lost] > * {
   opacity: 0.62;
 }
-/* The picks of a game the viewer has yet to watch: their places, empty. */
-.tn-picks[data-hidden] > i {
-  border-radius: var(--hub-radius-sm);
-  background: var(--hub-sunken);
-  aspect-ratio: 1;
-}
 .tn-win {
   --victory-size: 12px;
 }

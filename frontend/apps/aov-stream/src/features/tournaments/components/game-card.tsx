@@ -30,35 +30,14 @@ function PickStrip({ game, side, slot }: { game: PublishedGame; side: GameSide; 
   )
 }
 
-/** The places of the five picks of a side, while the game they were made in is not told yet. */
-function HiddenPicks({ side, slot }: { side: GameSide; slot: "a" | "b" }) {
-  return (
-    <span className="tn-picks" data-side={side.side} data-slot={slot} data-hidden="" aria-hidden="true">
-      {orderedParticipants(side.participants).map((participant) => (
-        <i key={participant.lane} />
-      ))}
-    </span>
-  )
-}
-
 /**
  * One game of a match on a line: its number and length, both teams with the winner marked, and the five picks of
  * each. Teams keep the order of the series. The whole line opens the game. A `bare` line leaves the picks to a board
- * of the series that shows them; a `hidden` one tells neither the winner nor the picks, for a viewer who has yet to
- * watch the game.
+ * of the series that shows them.
  */
-export function GameRow({
-  game,
-  bare = false,
-  hidden = false,
-}: {
-  game: PublishedGame
-  bare?: boolean
-  hidden?: boolean
-}) {
+export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: boolean }) {
   const { text } = useStreamLocale()
-  const { number, durationSeconds } = game.content
-  const winner = hidden ? null : game.content.winner
+  const { number, durationSeconds, winner } = game.content
   return (
     <Link className="tn-game" data-bare={bare || undefined} to={`/games/${game.id}`}>
       <span className="tn-game-title">
@@ -67,7 +46,6 @@ export function GameRow({
           <span className="sr-only">{text("Thời lượng", "Duration")} </span>
           {durationSeconds ? clock(durationSeconds) : "–"}
         </span>
-        {hidden && <span className="sr-only">{text("Kết quả đang ẩn", "Result hidden")}</span>}
       </span>
       {seriesSides(game).map((side, index) => {
         const team = game.teams[side.teamId]
@@ -88,8 +66,7 @@ export function GameRow({
                 {won && <VictoryMark className="tn-win" />}
               </span>
             </span>
-            {!bare &&
-              (hidden ? <HiddenPicks side={side} slot={slot} /> : <PickStrip game={game} side={side} slot={slot} />)}
+            {!bare && <PickStrip game={game} side={side} slot={slot} />}
           </Fragment>
         )
       })}
