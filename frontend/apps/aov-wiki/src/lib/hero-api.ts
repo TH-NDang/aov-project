@@ -14,6 +14,7 @@ export const heroKeys = {
   ranking: (heroId: string, region: string) => ["wiki", "hero-ranking", heroId, region] as const,
   rankings: (region: string) => ["wiki", "hero-rankings", region] as const,
   traits: (region: string) => ["wiki", "hero-traits", region] as const,
+  stats: (region: string) => ["wiki", "hero-stats", region] as const,
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   history: (heroId: string, locale: string) => ["wiki", "hero-history", heroId, locale] as const,
@@ -279,6 +280,31 @@ export function heroStatRulesQuery() {
   return queryOptions({
     queryKey: heroKeys.statRules,
     queryFn: ({ signal }) => wikiGet<HeroStatRule[]>("/hero-stat-rules", signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
+/** The level 1 stats of every hero and form of a market, so one hero's stats can be placed among the others. */
+export interface HeroStatIndex {
+  region: string
+  heroes: {
+    id: string
+    code: string
+    stats: {
+      statKey: string
+      baseValue: number | null
+      percentValue: number | null
+      growthPerLevel: number | null
+      unit: string
+    }[]
+  }[]
+}
+
+export function heroStatIndexQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.stats(region),
+    queryFn: ({ signal }) => wikiGet<HeroStatIndex>(`/hero-stats?region=${encodeURIComponent(region)}`, signal),
     staleTime: 300_000,
     retry: false,
   })

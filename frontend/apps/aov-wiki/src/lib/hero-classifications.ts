@@ -23,7 +23,7 @@ export const HERO_ROLES: readonly HeroFilterOption<HeroRole>[] = [
 
 export const HERO_POSITIONS: readonly HeroFilterOption<HeroPosition>[] = [
   { value: "TOP", label: "Đường Caesar", english: "Dark Slayer lane", glyph: "top" },
-  { value: "JUNGLE", label: "Rừng", english: "Jungle", glyph: "jungle" },
+  { value: "JUNGLE", label: "Đi rừng", english: "Jungle", glyph: "jungle" },
   { value: "MID", label: "Đường giữa", english: "Mid lane", glyph: "mid" },
   { value: "DRAGON", label: "Đường Rồng", english: "Abyssal Dragon lane", glyph: "dragon" },
   { value: "SUPPORT", label: "Hỗ trợ", english: "Support", glyph: "roam" },

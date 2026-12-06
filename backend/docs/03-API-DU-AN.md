@@ -567,14 +567,24 @@ Response có cấu trúc:
 {
   page: {items: [Entry], page, size, totalElements},
   heroes: [{code, name}],
-  rarities: [{code, name}]
+  rarities: [{code, name}],
+  groups: [{code, kind: RANK|THEME, name}]
 }
 
 Entry = {
   heroId, heroCode, heroName, heroHead?, skinKey, name, actualLocale?, rarityCode?,
-  badge?: {code, name, actualLocale, icon?}, portrait?, head?, art?
+  badge?: {code, name, actualLocale, icon?, group?}, portrait?, head?, art?,
+  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER, voucherPrice?}
 }
 ```
+
+`badge.group` là mã nhóm của nhãn (`SkinBadgeGroup.code`), null khi nhãn chưa vào nhóm. `groups` liệt kê các nhóm có nhãn
+đang dùng trong toàn bộ danh mục của context (không cắt theo trang hay bộ lọc), tên chọn locale như tên nhãn, thiếu tên
+thì dùng mã. Wiki lọc theo bậc đọc từ tiền tố mã nhãn (`a`, `s`, `s-plus`, … `sss-plus`) và theo nhóm `THEME`, nên nhãn vừa
+có bậc vừa có chủ đề (S+ AOV Day 2024, SS Giáp Thìn) được xếp vào nhóm chủ đề (V106). `acquisition` là bước cửa hàng
+đã duyệt mới nhất của trang phục ở thị trường `region` tính đến hôm nay, như trang tướng đọc (mục cửa hàng tướng); bước
+`UNKNOWN` hoặc chưa có bước nào trả null. Thời điểm danh mục chọn (mùa, variant) không đổi cách sở hữu. Sửa cửa hàng
+ghi audit `HERO_SHOP`, một loại aggregate làm mới cache danh mục.
 
 Các trường ảnh dùng `MediaAssetReference`; ảnh thiếu, chưa có phiên bản hoặc không còn dùng được trả
 `null`. Ảnh bậc được chọn từ đúng bản dịch của nhãn, không thay bằng icon của ngôn ngữ khác nếu nhãn
@@ -595,7 +605,8 @@ Danh sách sắp theo mã tướng, `displayOrder`, rồi `skinKey`; phân trang
 `rarities` là các lựa chọn của toàn bộ danh mục công khai trong context, không bị cắt theo trang
 hoặc điều kiện lọc hiện tại. Phần trang dùng `PageSlice`, client tính số trang từ `totalElements/size`.
 Các phép chiếu revision, tên và binding được đọc theo lô bằng JPA; chỉ đọc metadata Media cho trang
-đang trả, gộp ảnh trang phục, ảnh tướng và icon nhãn trong một lần `MediaAssets.findAll`.
+đang trả, gộp ảnh trang phục, ảnh tướng và icon nhãn trong một lần `MediaAssets.findAll`; cách sở hữu cũng chỉ đọc cho các
+tướng của trang đang trả.
 Response dùng chính sách cache public của mục 51 (`max-age=60`, ETag); URL byte ảnh vẫn là URL phiên bản Media bất biến.
 Đọc mặc định (danh mục hiện hành, không chọn mùa/variant) được giữ trong Redis vùng `PUBLIC_CATALOGS` (ADR-012) theo
 region, ruleset, variant hiện hành và toàn bộ tham số lọc/phân trang.
@@ -3187,6 +3198,11 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
   bản trả 409 `HERO_STAT_RULE_CONFLICT`. Thành công trả 200 với dòng mới và ghi audit `HERO_STAT_RULE_SET`.
 - `DELETE /admin/hero-stat-rules/{key}?expectedVersion=` cần `hero:write`: bỏ giá trị chung, tướng giữ giá trị riêng. Trả
   204, 404 `HERO_STAT_RULE_NOT_FOUND` hoặc 409; ghi audit `HERO_STAT_RULE_REMOVED`.
+- `GET /hero-stats?region=VN` công khai (06/12/2026): chỉ số cấp 1 của mọi tướng người đọc đang thấy ở thị trường, lấy từ
+  cùng revision đã xuất bản mà danh sách tướng dùng, để Wiki đặt chỉ số của một tướng giữa các tướng khác. Trả
+  `{region, heroes: [{id, code, stats: [{statKey, baseValue, percentValue, growthPerLevel, unit}]}]}`, mỗi tướng hay
+  dạng một dòng, không phân trang. Tướng có dạng không có dòng riêng, các dạng của nó có. Chỉ nhận `region`; tham số lạ
+  trả 400 `INVALID_QUERY_PARAMETER`.
 
 - `GET /admin/{heroes|items|enchantments|arcana|spells}` thêm `includeUnchanged=true` khi lọc `seasonId` / `patchVariantId`: kế thừa dữ liệu đã xuất bản đến mốc đích. Mặc định giữ chế độ chỉ thay đổi.
 - Với Trang bị và Phụ trợ, danh sách quản trị “Tất cả” có thể gửi thêm `includeUnscoped=true` cùng ruleset và mốc đang xem. Khi chưa có bản có ngày áp dụng phù hợp, danh sách trả bản đã xuất bản chưa rõ patch và giữ nguyên patch rỗng. Hồ sơ này không tạo thay đổi gameplay tại mốc đang xem.

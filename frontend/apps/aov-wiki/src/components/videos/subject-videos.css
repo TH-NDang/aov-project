@@ -320,8 +320,7 @@
 }
 .wiki-videos :is(button, a):focus-visible,
 .wiki-skin-videos :is(button, a):focus-visible,
-.wiki-video-theater :is(button, a, input):focus-visible,
-.wiki-hero-video-button:focus-visible {
+.wiki-video-theater :is(button, a, input):focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
@@ -392,27 +391,6 @@
   position: relative;
   max-height: 100%;
   border-radius: 0;
-}
-
-/* The shortcut beside the hero's roles that plays the hero's videos where the reader is. */
-.wiki-hero-video-button {
-  font: var(--wiki-type-meta);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 9px;
-  color: var(--aov-accent);
-  background: color-mix(in srgb, var(--aov-surface) 82%, transparent);
-  border: 0;
-  border-radius: var(--aov-radius-control);
-  cursor: pointer;
-}
-.wiki-hero-video-button:hover {
-  background: var(--aov-wiki-panel-high);
-  color: var(--aov-accent-strong);
-}
-.wiki-hero-video-button svg {
-  fill: currentColor;
 }
 
 /* The theater: the player at a useful size with the rest of its list beside it. */
@@ -556,9 +534,6 @@
   grid-template-columns: 112px minmax(0, 1fr);
 }
 @media (max-width: 899.98px) {
-  .wiki-hero-video-button {
-    min-height: 36px;
-  }
   .wiki-video-theater[data-slot="dialog-content"] {
     --theater-margin: 24px;
     overflow-y: auto;
@@ -603,14 +578,6 @@
   border-top: 1px solid var(--aov-line);
   border-left: 0;
   contain: none;
-}
-
-/* The narrowest phones: as tight as the hero banner's other chips, so the price and the videos still share a line. */
-@media (max-width: 359.98px) {
-  .wiki-hero-video-button {
-    gap: 5px;
-    padding-inline: 7px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

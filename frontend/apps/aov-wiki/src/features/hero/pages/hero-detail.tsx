@@ -24,7 +24,7 @@ import {
 } from "../../../lib/hero-forms"
 import { heroAppearance } from "../model/hero-appearance"
 import { HeroHandbook, HeroStage } from "../components/hero-handbook"
-import { HeroVideoButton } from "../../../components/videos/subject-videos"
+import { HeroSpotlight } from "../components/hero-video-hub"
 import { HeroPriceTag } from "../../../components/hero-shop"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroGlyph } from "../../../components/hero-glyph"
@@ -98,6 +98,32 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
     "--hero-accent": appearance.accent,
   } as CSSProperties
 
+  const roles = localizedHeroOptions(HERO_ROLES, locale)
+    .filter((role) => (page?.content.profile?.roles ?? gameplay.roles).includes(role.value))
+    // The form switch above already shows the role that names the form being read.
+    .filter((role) => role.value !== formRole)
+  const lanes = localizedHeroOptions(HERO_POSITIONS, locale).filter((position) =>
+    gameplay.positions?.includes(position.value),
+  )
+
+  const face = (
+    <span className="wiki-hero-profile-head" aria-hidden="true">
+      {identityImage ? (
+        <WikiImage
+          src={identityImage}
+          alt=""
+          width="52"
+          height="52"
+          loading="eager"
+          decoding="async"
+          onError={() => setFailedUrls((current) => [...current, identityImage])}
+        />
+      ) : (
+        <span>{hero.name.charAt(0)}</span>
+      )}
+    </span>
+  )
+
   const identity = (
     <>
       {/* A wide page shows where the hero sits in the Wiki; a compact one has its way back in the header. */}
@@ -112,54 +138,49 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         />
       )}
       <div className="wiki-hero-profile-identity">
-        <span className="wiki-hero-profile-head" aria-hidden="true">
-          {identityImage ? (
-            <WikiImage
-              src={identityImage}
-              alt=""
-              width="52"
-              height="52"
-              loading="eager"
-              decoding="async"
-              onError={() => setFailedUrls((current) => [...current, identityImage])}
-            />
-          ) : (
-            <span>{hero.name.charAt(0)}</span>
-          )}
-        </span>
-        <div className="wiki-hero-profile-heading">
-          <h1 id="hero-profile-title">{hero.name}</h1>
-          <HeroQuickSwitch currentHeroId={hero.id} returnTo={returnTo} />
+        {/* The hero's face opens the list of heroes to switch to. */}
+        <HeroQuickSwitch currentHeroId={hero.id} returnTo={returnTo}>
+          {face}
+        </HeroQuickSwitch>
+        {/* The epithet sits under the name, beside the hero's face, as the game's hero card writes it. */}
+        <div className="wiki-hero-profile-names">
+          <div className="wiki-hero-profile-heading">
+            <h1 id="hero-profile-title">{hero.name}</h1>
+          </div>
+          {detail?.content.profile?.title && <p className="wiki-hero-epithet">{detail.content.profile.title}</p>}
         </div>
       </div>
       <HeroFormSwitch hero={hero} current={form} />
       {(page?.unscopedBaseline ?? gameplay.unscopedBaseline) && (
         <span className="wiki-hero-baseline">{wikiText(locale, "Dữ liệu nền · Chưa rõ mốc", "Undated baseline")}</span>
       )}
-      {detail?.content.profile?.title && <p className="wiki-hero-epithet">{detail.content.profile.title}</p>}
+      {/*
+       * What the hero is and where it plays, written plainly with the game's marks rather than as chips: the roles,
+       * then the lanes after a thin rule.
+       */}
       <div className="wiki-hero-role-strip">
-        {localizedHeroOptions(HERO_ROLES, locale)
-          .filter((role) => (page?.content.profile?.roles ?? gameplay.roles).includes(role.value))
-          // The form switch above already shows the role that names the form being read.
-          .filter((role) => role.value !== formRole)
-          .map((role) => (
-            <span key={role.value}>
-              <HeroGlyph name={role.glyph} />
-              {role.label}
-            </span>
-          ))}
-        {localizedHeroOptions(HERO_POSITIONS, locale)
-          .filter((position) => gameplay.positions?.includes(position.value))
-          .map((position) => (
-            <span key={position.value}>
-              <HeroGlyph name={position.glyph} />
-              {position.label}
-            </span>
-          ))}
-        {/* The price and the videos wrap to the next line together, never one of them alone. */}
+        {roles.length > 0 && (
+          <span className="wiki-hero-class" role="group" aria-label={wikiText(locale, "Vai trò", "Roles")}>
+            {roles.map((role) => (
+              <span key={role.value} title={wikiText(locale, "Vai trò", "Role")}>
+                <HeroGlyph name={role.glyph} />
+                {role.label}
+              </span>
+            ))}
+          </span>
+        )}
+        {lanes.length > 0 && (
+          <span className="wiki-hero-class" role="group" aria-label={wikiText(locale, "Vị trí", "Lanes")}>
+            {lanes.map((position) => (
+              <span key={position.value} title={wikiText(locale, "Vị trí", "Lane")}>
+                <HeroGlyph name={position.glyph} />
+                {position.label}
+              </span>
+            ))}
+          </span>
+        )}
         <div className="wiki-hero-role-extras">
           <HeroPriceTag heroId={gameplay.id} fallbackHeroId={form ? hero.id : undefined} />
-          <HeroVideoButton heroId={hero.id} />
         </div>
       </div>
     </>
@@ -213,7 +234,15 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
       )}
 
       <PublicEmbers className="wiki-artwork-embers" count={layout === "compact" ? 14 : 28} />
-      {layout === "compact" && <div className="wiki-hero-profile-content">{identity}</div>}
+      {/* The spotlight on the hero sits on the artwork; on a phone, just above the name. */}
+      {layout === "compact" ? (
+        <div className="wiki-hero-profile-content">
+          <HeroSpotlight heroId={hero.id} />
+          {identity}
+        </div>
+      ) : (
+        <HeroSpotlight heroId={hero.id} />
+      )}
     </section>
   )
   const later = page?.laterObservation

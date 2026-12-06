@@ -1,104 +1,105 @@
 /*
- * The hero's kit traits by group. Wide screens lay the groups out as small panels with their colour along the top;
- * phones keep them in one framed list, a group under the other.
+ * The hero's kit traits: one line per group, the group's mark and name on the left in its colour, its traits as chips
+ * on the right. A short list the eye runs down, rather than a panel per group.
  */
 .wiki-trait-board {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  align-items: start;
-  gap: 10px;
+  min-width: 0;
+  gap: 12px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
 }
-.wiki-trait-group {
-  display: grid;
-  gap: 2px;
-  padding: 10px 10px 8px;
-  border: 1px solid var(--aov-line);
-  border-top: 2px solid var(--wiki-trait-colour);
-  border-radius: var(--aov-radius-card);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--wiki-trait-colour) 10%, transparent), transparent 56px),
-    var(--aov-surface);
+#wiki-hero-traits:focus {
+  outline: none;
 }
-.wiki-trait-group-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 2px;
-  padding-inline: 4px;
-  font: var(--wiki-type-meta);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--aov-muted);
-  text-transform: uppercase;
-}
-.wiki-trait-group-head > svg {
-  flex: none;
-  color: var(--wiki-trait-colour);
-}
-.wiki-trait-group > ul {
+.wiki-trait-lines {
   display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-/* A trait: its name and how many heroes share it, the abilities that give it on the right, a note of the kit under. */
-.wiki-trait-row {
+.wiki-trait-line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 8px;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px 14px;
+  padding: 8px 0;
 }
-.wiki-trait-row + .wiki-trait-row {
+.wiki-trait-line + .wiki-trait-line {
   border-top: 1px solid color-mix(in srgb, var(--aov-line) 70%, transparent);
 }
-.wiki-trait-row-open {
+.wiki-trait-line-head {
+  font: var(--wiki-type-meta);
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 8px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 6px 4px;
-  border: 0;
-  border-radius: var(--aov-radius-control);
-  background: none;
-  color: var(--aov-text);
-  text-align: left;
-  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-weight: 600;
+  color: var(--aov-text-soft);
 }
-.wiki-trait-row-open:hover .wiki-trait-row-name {
+.wiki-trait-line-head > svg {
+  flex: none;
   color: var(--wiki-trait-colour);
 }
-.wiki-trait-row-open:focus-visible {
+.wiki-trait-line > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A trait: a pill in the group's colour holding its name, how many heroes share it, then its abilities' pictures. */
+.wiki-trait-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 2px 4px 2px 2px;
+  border: 1px solid color-mix(in srgb, var(--wiki-trait-colour) 32%, var(--aov-line));
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--wiki-trait-colour) 8%, var(--aov-surface));
+}
+.wiki-trait-chip-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  background: none;
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-trait-chip-open:hover {
+  background: color-mix(in srgb, var(--wiki-trait-colour) 14%, transparent);
+}
+.wiki-trait-chip-open:focus-visible {
   outline: 2px solid var(--wiki-trait-colour);
   outline-offset: -2px;
 }
-.wiki-trait-row-name {
-  font: var(--wiki-type-entry);
+.wiki-trait-chip-name {
+  font: var(--wiki-type-category);
+  white-space: nowrap;
 }
-.wiki-trait-row-of {
+.wiki-trait-chip-of {
   font: var(--wiki-type-meta);
+  color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
-  color: var(--aov-muted);
 }
-.wiki-trait-row-note {
-  grid-column: 1 / -1;
-  margin: -6px 0 6px;
-  padding-inline: 4px;
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
+/* A dot says the trait carries a note, read in what the chip opens. */
+.wiki-trait-chip-noted {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wiki-trait-colour);
 }
-
-/* The abilities that give a trait. */
-.wiki-trait-skills {
-  display: inline-flex;
-  gap: 4px;
-}
-.wiki-trait-skills > button {
+.wiki-trait-chip-skill {
   display: grid;
-  width: 30px;
-  height: 30px;
+  flex: none;
+  width: 26px;
+  height: 26px;
   padding: 0;
   overflow: hidden;
   place-items: center;
@@ -107,37 +108,37 @@
   background: var(--aov-raised);
   cursor: pointer;
 }
-.wiki-trait-skills > button:hover {
+.wiki-trait-chip-skill:hover {
   border-color: var(--wiki-trait-colour);
 }
-.wiki-trait-skills > button:focus-visible {
+.wiki-trait-chip-skill:focus-visible {
   outline: 2px solid var(--wiki-trait-colour);
   outline-offset: 2px;
 }
-.wiki-trait-skills img {
+.wiki-trait-chip-skill img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/* A phone has no room for a column of group names: each group's name heads its chips, which take the full width. */
 @media (max-width: 899.98px) {
-  .wiki-trait-board {
+  .wiki-trait-line {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    border: 1px solid var(--aov-line);
-    border-radius: var(--aov-radius-card);
-    background: var(--aov-surface);
-    overflow: hidden;
+    gap: 6px;
+    padding: 10px 0;
   }
-  /* Each group gets a coloured edge on the left instead of its own frame. */
-  .wiki-trait-group {
-    padding: 8px 12px 4px;
-    border: 0;
-    border-left: 3px solid var(--wiki-trait-colour);
-    border-radius: 0;
-    background: none;
+  .wiki-trait-line-head {
+    min-height: 0;
   }
-  .wiki-trait-group + .wiki-trait-group {
-    border-top: 1px solid var(--aov-line);
+  .wiki-trait-chip {
+    min-height: 40px;
+  }
+  .wiki-trait-chip-open {
+    min-height: 34px;
+  }
+  .wiki-trait-chip-skill {
+    width: 30px;
+    height: 30px;
   }
 }
