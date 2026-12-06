@@ -54,7 +54,7 @@ export function HeroPriceTag({ heroId, fallbackHeroId }: { heroId: string; fallb
 
 /**
  * How a skin is obtained in the market being read, in the words a player would use. Nothing comes back while the
- * answer is loading or when it was never recorded. A price in vouchers comes with the number alone, for the quân huy
+ * answer is loading or when it was never recorded. A price in vouchers comes with the number alone, for the voucher
  * picture to stand beside it.
  */
 export function useSkinAcquisition(heroId: string, skinKey: string): SkinAcquisition | null {
@@ -89,11 +89,11 @@ export type SkinAcquisition = {
   label: string
   /** What a screen reader says instead, when the label is a bare number. */
   spoken?: string
-  /** The skin is bought with quân huy, so its picture goes before the label. */
+  /** The skin is bought with vouchers, so their picture goes before the label. */
   voucher: boolean
 }
 
-/** How a skin is obtained as a short run of text: the quân huy picture before a voucher price. */
+/** How a skin is obtained as a short run of text: the voucher picture before a voucher price. */
 export function SkinAcquisitionLabel({ acquisition, size = 15 }: { acquisition: SkinAcquisition; size?: number }) {
   return (
     <>

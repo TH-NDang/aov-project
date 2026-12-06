@@ -1,6 +1,6 @@
 import { useId, type CSSProperties } from "react"
 
-/** The two currencies of the game a reader sees on the Wiki: gold (vàng) and vouchers (quân huy). */
+/** The two currencies of the game a reader sees on the Wiki: gold and vouchers. */
 export type GameCurrency = "gold" | "voucher"
 
 type GameCurrencyIconProps = {
@@ -15,7 +15,7 @@ type GameCurrencyIconProps = {
 
 /**
  * The game's own pictures of its currencies, redrawn from the lobby top bar and fitted to a screenshot pixel by pixel:
- * the gold coin (silver ring, dark rim, cream face, four-point star) and the quân huy card (slanted pale blue card,
+ * the gold coin (silver ring, dark rim, cream face, four-point star) and the voucher card (slanted pale blue card,
  * dark rune). They keep the game's colours, so they read the same on light and dark pages.
  */
 export function GameCurrencyIcon({ currency, size = "1em", title, className, style }: GameCurrencyIconProps) {
