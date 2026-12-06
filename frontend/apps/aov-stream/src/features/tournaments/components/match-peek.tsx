@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { broadcastRoles, type GameSide, type PublishedGame, type Selection } from "@aov/community-contracts"
-import { BAN_FACE } from "@aov/ui/components/draft-marks"
+import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
+import { HoverCardArrow, HoverCardContent } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { formatInZone } from "@aov/ui/lib/time-zone"
 import { BestOf } from "../../../components/abbr"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { RoundLabel } from "../../../components/round-label"
-import { Stage } from "../../../components/stage"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -24,7 +24,6 @@ import {
 } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { matchClock } from "../../../lib/match-time"
-import { gameWinner } from "../../../lib/series-model"
 import { matchGamesQuery } from "../../../lib/tournament-api"
 import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
@@ -34,7 +33,7 @@ import "./match-peek.css"
 /** The whole day a match is played on, with its weekday and year, so the card says it without the list around it. */
 const FULL_DAY = { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" } as const
 
-/** A team over the score, its name opening its page. */
+/** A team beside the score, its name opening its page. */
 function Team({ side }: { side: MatchSide }) {
   return (
     <span className="tn-peek-team" data-side={side.side} data-lost={side.lost || undefined}>
@@ -64,7 +63,7 @@ function When({ entry }: { entry: CompetitionMatch }) {
   const live = matchUnderway(entry, now)
   return (
     <p className="tn-peek-when">
-      <StreamIcon name="clock" size={14} />
+      <StreamIcon name="clock" size={12} />
       {!Number.isNaN(at) ? (
         <LocalTime
           value={match.scheduledAt}
@@ -83,37 +82,12 @@ function When({ entry }: { entry: CompetitionMatch }) {
   )
 }
 
-/** Who took each game, in order: the logo of its winner, so the run of a match reads before its games are read. */
-function Run({ games, sides }: { games: PublishedGame[]; sides: [MatchSide, MatchSide] }) {
-  const { text } = useStreamLocale()
-  return (
-    <ol className="tn-peek-run" aria-label={text("Đội thắng từng ván", "Who took each game")}>
-      {games.map((game) => {
-        const { number } = game.content
-        const winner = gameWinner(game)
-        const side = sides.find((one) => one.teamId != null && one.teamId === winner)
-        const said = side
-          ? text(`Ván ${number}: ${side.fullName} thắng`, `Game ${number}: ${side.fullName} won`)
-          : text(`Ván ${number}: chưa có kết quả`, `Game ${number}: no result yet`)
-        return (
-          <li key={game.id} data-side={side?.side}>
-            <Tip label={said}>
-              <span className="tn-peek-run-mark" role="img" aria-label={said} tabIndex={0}>
-                {side ? <StreamImage src={side.logoUrl} darkSrc={side.logoDarkUrl} logo name={side.name} /> : number}
-              </span>
-            </Tip>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
 const present = (selection?: Selection | null): selection is Selection => !!(selection?.id || selection?.name)
 
 /**
- * One team in one game: its five heroes in lane order on the colour of the side of the map it played, the hero of the
- * game's MVP framed in gold, and under them the heroes it banned. The team that took the game wears the green of a win.
+ * One team in one game: its five heroes in lane order beside a thin mark of the side of the map it played, the hero of
+ * the game's MVP framed in gold, and under them the heroes it banned, greyed behind one "no" sign, each opening its
+ * card as a pick does. The team that took the game keeps its colours with a green edge; the other is dimmed.
  */
 function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; slot: "a" | "b"; won: boolean }) {
   const { text } = useStreamLocale()
@@ -148,10 +122,10 @@ function Side({ game, side, slot, won }: { game: PublishedGame; side: GameSide; 
               catalog={game.catalog}
               kind="heroes"
               selection={ban}
-              peek={false}
               className={`tn-peek-ban ${BAN_FACE}`}
             />
           ))}
+          <BanSign size={12} className="tn-peek-sign" />
         </span>
       )}
       <Tip label={map}>
@@ -197,7 +171,7 @@ function Game({ game }: { game: PublishedGame }) {
         <Length number={number} seconds={durationSeconds} />
         {mvp && (
           <span className="tn-peek-mvp">
-            <MvpBadge label={text(`MVP ván ${number}`, `MVP of game ${number}`)} />
+            <MvpBadge label={text(`MVP ván ${number}`, `MVP of game ${number}`)} className="tn-peek-mvp-plate" />
             <span title={mvp.name}>
               <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} plain />
             </span>
@@ -210,12 +184,13 @@ function Game({ game }: { game: PublishedGame }) {
 }
 
 /**
- * A match at a glance, without leaving the bracket or the schedule: both teams on their stage with the hour it is
- * played, who took each game, then every game's heroes and bans. Teams, MVPs and casters open their pages; the match's
- * page has the rest.
+ * A match at a glance, without leaving the bracket or the schedule, kept small: the round and the hour it is played over
+ * both teams and the score, then every game's heroes and bans, the team that took it lit and the other dimmed. Teams,
+ * MVPs and casters open their pages; the match's page has the rest.
  */
 export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
   const { text, languageTag } = useStreamLocale()
+  const now = useNow()
   const seriesId = matchSeriesId(entry)
   const query = useQuery(matchGamesQuery(seriesId))
   const games = seriesId ? orderedMatchGames(query.data ?? [], seriesId) : []
@@ -226,25 +201,19 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
   const casters = crewGroups(series?.broadcast, content.people, broadcastRoles)
     .filter((group) => group.role === "CASTER")
     .flatMap((group) => group.people)
+  const state = matchUnderway(entry, now) ? "LIVE" : matchState(entry, now)
   return (
     <div className="tn-peek">
-      <Stage
-        tint={a.fullName}
-        lights={[
-          { src: a.logoUrl, darkSrc: a.logoDarkUrl, at: "left" },
-          { src: b.logoUrl, darkSrc: b.logoDarkUrl, at: "right" },
-        ]}
-        // Small words stand all over this stage, where a pale logo would wash them out.
-        shaded
-        className="tn-peek-stage"
-      >
-        <p className="tn-peek-round">
-          <RoundLabel entry={entry} label={matchRound(entry, languageTag)} />
-          <span>
-            <BestOf games={entry.match.bestOf} />
-          </span>
-        </p>
-        <When entry={entry} />
+      <header className="tn-peek-head">
+        <div className="tn-peek-line">
+          <p className="tn-peek-round">
+            <RoundLabel entry={entry} label={matchRound(entry, languageTag)} />
+            <span>
+              <BestOf games={entry.match.bestOf} />
+            </span>
+          </p>
+          <When entry={entry} />
+        </div>
         <div className="tn-peek-teams">
           <Team side={a} />
           <span className="tn-peek-score">
@@ -260,8 +229,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
           </span>
           <Team side={b} />
         </div>
-        {games.length > 0 && <Run games={games} sides={[a, b]} />}
-      </Stage>
+      </header>
       {games.length > 0 ? (
         <ol className="tn-peek-games">
           {games.map((game) => (
@@ -274,7 +242,11 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
             ? text("Đang tải các ván…", "Loading games…")
             : a.score != null
               ? text("Chưa có dữ liệu từng ván.", "No game data yet.")
-              : text("Trận chưa diễn ra.", "This match has not been played.")}
+              : state === "LIVE"
+                ? text("Trận đang diễn ra, các ván sẽ có sau.", "Under way; its games come later.")
+                : state === "PENDING"
+                  ? text("Trận đã đấu, chờ kết quả.", "Played; the result is on its way.")
+                  : text("Trận chưa diễn ra.", "This match has not been played.")}
         </p>
       )}
       <div className="tn-peek-foot">
@@ -304,9 +276,41 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
         )}
         <Link className="tn-peek-more" to={competitionMatchHref(entry.competition.id, entry.match.key)}>
           {text("Mở trang trận", "Open the match")}
-          <StreamIcon name="arrow" size={16} />
+          <StreamIcon name="chevronRight" size={12} />
         </Link>
       </div>
     </div>
+  )
+}
+
+/**
+ * The match at a glance in a card beside the match that was pointed at, with a small point on its edge towards it, so
+ * the reader sees at once which match it tells of.
+ */
+export function MatchPeekCard({
+  entry,
+  offset = 12,
+  below = false,
+}: {
+  entry: CompetitionMatch
+  offset?: number
+  /** Under a line that spans the page, centred on it, where its sides leave no room. */
+  below?: boolean
+}) {
+  return (
+    <HoverCardContent
+      side={below ? "bottom" : "right"}
+      align={below ? "center" : "start"}
+      sideOffset={offset}
+      collisionPadding={12}
+      className="tn-peek-card"
+    >
+      <HoverCardArrow asChild width={20} height={10}>
+        <svg className="tn-peek-arrow" viewBox="0 0 20 10" aria-hidden="true">
+          <path d="M0 0 10 10 20 0" />
+        </svg>
+      </HoverCardArrow>
+      <MatchPeek entry={entry} />
+    </HoverCardContent>
   )
 }

@@ -1,0 +1,61 @@
+/*
+ * The emblems of a player as the broadcast lays them out: the main one large in the middle, two small ones on each side
+ * of it, the rest of the main branch above and the secondary ones below. Where it stands says how large the small ones
+ * are (--emblem-mini); the main one is as tall as both of a side and the gap between them.
+ */
+.tn-emblems {
+  --emblems-main: calc(var(--emblem-mini, 18px) * 2 + var(--emblems-gap, 4px));
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: var(--emblem-mini, 18px) var(--emblems-main) var(--emblem-mini, 18px);
+  grid-template-rows: var(--emblem-mini, 18px) var(--emblem-mini, 18px);
+  grid-template-areas:
+    "upper-start main upper-end"
+    "lower-start main lower-end";
+  gap: var(--emblems-gap, 4px) 3px;
+  place-items: center;
+}
+.tn-emblems:not([data-whole]) {
+  grid-template-columns: var(--emblems-main);
+  grid-template-areas:
+    "main"
+    "main";
+}
+.tn-emblems-at {
+  --reference-size: var(--emblem-mini, 18px);
+  --reference-radius: 50%;
+  display: flex;
+}
+.tn-emblems-at[data-place="main"] {
+  --reference-size: var(--emblems-main);
+  grid-area: main;
+}
+.tn-emblems-at[data-place="upper-start"] {
+  grid-area: upper-start;
+}
+.tn-emblems-at[data-place="upper-end"] {
+  grid-area: upper-end;
+}
+.tn-emblems-at[data-place="lower-start"] {
+  grid-area: lower-start;
+}
+.tn-emblems-at[data-place="lower-end"] {
+  grid-area: lower-end;
+}
+/* An emblem is a figure cut out of its picture: the small ones stand on a ringed plate, the main one on a soft glow. */
+.tn-emblems-art {
+  background: color-mix(in srgb, var(--hub-text) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hub-text) 14%, transparent);
+}
+[data-place="main"] > .tn-emblems-art {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hub-text) 16%, transparent), transparent);
+  box-shadow: none;
+}
+/* A place nobody saw. Drawn where the system replaces the colours of the page. */
+.tn-emblems-none {
+  width: var(--reference-size);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--hub-sunken);
+  aspect-ratio: 1;
+}

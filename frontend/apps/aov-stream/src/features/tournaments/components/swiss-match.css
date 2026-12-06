@@ -1,0 +1,109 @@
+/* A match is a line of its own, as on the sheet, and the whole line opens it. */
+.tn-swiss-match {
+  display: grid;
+  min-height: 34px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--hub-border);
+  border-radius: 6px;
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  text-decoration: none;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.tn-swiss-match:hover,
+.tn-swiss-match:focus-visible {
+  border-color: var(--hub-accent-border);
+  background: var(--hub-hover);
+}
+.tn-swiss-match[data-live] {
+  border-color: color-mix(in srgb, var(--hub-red) 60%, var(--hub-border));
+  box-shadow: inset 2px 0 0 var(--hub-red);
+}
+/*
+ * Following one team: its matches gain a line on their edge, the others step back. Their words turn to the muted tone,
+ * which still reads at 4.5:1, rather than fading, and a win loses its green; the logos stay as they are.
+ */
+.tn-swiss-match[data-follow="on"]:not([data-live]) {
+  box-shadow: inset 2px 0 0 var(--hub-accent);
+}
+.tn-swiss-match[data-follow="off"]:not(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--hub-border) 55%, transparent);
+}
+.tn-swiss-match[data-follow="off"] > :is(.tn-swiss-side, .tn-swiss-score) {
+  color: var(--hub-muted);
+}
+.tn-swiss-side {
+  --stream-image-size: 16px;
+  --stream-image-radius: 4px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-swiss-side[data-side="b"] {
+  flex-direction: row-reverse;
+}
+.tn-swiss-side > b {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-swiss-side[data-lost] {
+  color: var(--result-lost);
+}
+.tn-swiss-side[data-lost] > b {
+  font-weight: 500;
+}
+.tn-swiss-blank {
+  width: 32px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hub-border-strong);
+}
+.tn-swiss-score {
+  min-width: 32px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tn-swiss-score[data-state="score"] {
+  color: var(--hub-text);
+}
+.tn-swiss-score > b {
+  font-weight: inherit;
+}
+.tn-swiss-score > b[data-won] {
+  color: var(--result-won);
+}
+.tn-swiss-match[data-follow="off"] > .tn-swiss-score > b[data-won] {
+  color: inherit;
+}
+.tn-swiss-score[data-state="time"] {
+  color: var(--hub-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.tn-swiss-score[data-state="live"] {
+  color: var(--hub-red);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.tn-swiss-score[data-state="open"] {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.tn-swiss-match:hover > .tn-swiss-score {
+  color: var(--hub-accent);
+}

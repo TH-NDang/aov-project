@@ -2,6 +2,7 @@ import type { GameSide, Participant, PublishedGame } from "@aov/community-contra
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MvpBadge } from "../../../components/mvp-badge"
+import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { isRecorded, shownBuild } from "../../../lib/build-view"
 import { loadoutWords } from "../../../lib/build-words"
@@ -20,9 +21,10 @@ const ROOM = { top: 116, right: 16, bottom: 16, left: 16 }
 export type Shown = "ITEMS" | "KIT" | "HEROES"
 
 /**
- * One player of a lane: the hero, who played it, the spell, the main enchantment and the items. The seat opens all that
- * is recorded of the player; its names are links of their own where there is room to press them apart. `at` is the
- * second of the game whose inventory is shown instead of the build.
+ * One player of a lane: the hero, who played it, the spell, the emblems and the items. The hero is named by its picture
+ * when pointed at, and in the card the seat opens with all that is recorded of the player; the player's name is a link
+ * of its own where there is room to press it apart. `at` is the second of the game whose inventory is shown instead of
+ * the build.
  */
 export function LoadoutSeat({
   game,
@@ -34,6 +36,7 @@ export function LoadoutSeat({
   board,
   told,
   at,
+  turn = null,
 }: {
   game: PublishedGame
   side: GameSide
@@ -47,6 +50,8 @@ export function LoadoutSeat({
   /** The head of the side says that none of its players is known. */
   told: boolean
   at: number | null
+  /** The turn of the draft the hero was picked at, where the order is known. */
+  turn?: number | null
 }) {
   const { text } = useStreamLocale()
   const wide = usePageLayout() === "wide"
@@ -75,6 +80,13 @@ export function LoadoutSeat({
           <ReferenceArt catalog={catalog} kind="heroes" selection={seat.hero} />
         </span>
         {mvp && <MvpBadge className="tn-loadout-star" label={text("MVP ván", "Game MVP")} />}
+        {turn && (
+          <Tip label={text(`Chọn ở lượt ${turn}`, `Picked at turn ${turn}`)}>
+            <small className="tn-loadout-turn" aria-hidden="true">
+              {turn}
+            </small>
+          </Tip>
+        )}
       </span>
       {kit && <LoadoutKit catalog={catalog} seat={seat} />}
       {shown === "ITEMS" && <LoadoutItems catalog={catalog} build={build} />}
@@ -87,7 +99,13 @@ export function LoadoutSeat({
           <PopoverTrigger asChild>
             <button type="button" className="tn-loadout-open">
               <span className="sr-only">
-                {[mvp ? `${who}, MVP.` : `${who}.`, loadoutWords(seat, catalog, build, text)].join(" ")}
+                {[
+                  mvp ? `${who}, MVP.` : `${who}.`,
+                  turn ? text(`Chọn ở lượt ${turn}.`, `Picked at turn ${turn}.`) : "",
+                  loadoutWords(seat, catalog, build, text),
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
               </span>
               <span className="tn-loadout-parts" aria-hidden="true">
                 {face}
@@ -111,7 +129,7 @@ export function LoadoutSeat({
       )}
       {/* The button has said the names already where they are no links. */}
       <div className="tn-loadout-who" aria-hidden={!wide || undefined}>
-        <SeatNames game={game} seat={seat} linked={wide} told={told} />
+        <SeatNames game={game} seat={seat} linked={wide} told={told} withHero={false} />
       </div>
     </div>
   )

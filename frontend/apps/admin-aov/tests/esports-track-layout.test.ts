@@ -200,7 +200,7 @@ const played: GameChapter = {
   synced: true,
   live: true,
   ended: true,
-  draft: { start: 3154, locked: 3490, turns: [] },
+  draft: { start: 3154, locked: 3490 },
   sync: { url: "", startSecond: 3718, pauses: [] },
   winner: null,
   events: [],

@@ -7,6 +7,7 @@ import { firstOfWall, heroFigure, heroSummary, heroWall, shelfTitle, type HeroSh
 import { statsHref } from "../../../lib/statistics-routes"
 import { useKeptRows } from "../../../lib/use-kept-rows"
 import { FateBar } from "./fate-bar"
+import { HeroGlanced } from "./hero-glances"
 import { HeroPortrait } from "./hero-portrait"
 import type { StatsData } from "./stats-data"
 import "./hero-shelves.css"
@@ -84,19 +85,21 @@ function Face({ data, shelf, line, by }: { data: StatsData; shelf: HeroShelf; li
   const figure = heroFigure(line, shelf, by, counted, text, languageTag)
   return (
     <li>
-      <Link
-        to={statsHref(data.view.id, { hero, scope: data.period?.key })}
-        aria-label={heroSummary(line, counted, text, languageTag)}
-      >
-        <HeroPortrait hero={hero} />
-        {shelf.face >= BARRED && <FateBar fate={lineFate(line, counted)} />}
-        {figure && (
-          <span className="tn-shelf-figure" data-share={figure.share ? "" : undefined}>
-            <b>{figure.figure}</b> <span>{figure.unit ?? figure.share}</span>
-          </span>
-        )}
-        <span className="tn-shelf-name">{hero.name}</span>
-      </Link>
+      <HeroGlanced hero={hero}>
+        <Link
+          to={statsHref(data.view.id, { hero, scope: data.period?.key })}
+          aria-label={heroSummary(line, counted, text, languageTag)}
+        >
+          <HeroPortrait hero={hero} />
+          {shelf.face >= BARRED && <FateBar fate={lineFate(line, counted)} />}
+          {figure && (
+            <span className="tn-shelf-figure" data-share={figure.share ? "" : undefined}>
+              <b>{figure.figure}</b> <span>{figure.unit ?? figure.share}</span>
+            </span>
+          )}
+          <span className="tn-shelf-name">{hero.name}</span>
+        </Link>
+      </HeroGlanced>
     </li>
   )
 }

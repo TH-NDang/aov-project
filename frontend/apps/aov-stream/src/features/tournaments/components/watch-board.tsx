@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
-import type { PublishedGame, Selection } from "@aov/community-contracts"
-import { BAN_FACE } from "@aov/ui/components/draft-marks"
+import type { GameSide, PublishedGame, Selection } from "@aov/community-contracts"
+import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { present, referenceName } from "../../../lib/tournament-model"
 import type { Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
@@ -11,18 +11,20 @@ import "./watch-board.css"
 /** How many heroes a side plays with. */
 export const SEATS = 5
 
-/** The head of one side: its team, and the side of the map it plays, or what it is doing (`busy`). */
+/** The side a team played a game on, with its bans and its seats. */
+export const sideOf = ({ game, sides }: Chapter, team: WatchTeam): GameSide | undefined =>
+  game.content.sides.find(({ side }) => side === sides[team])
+
+/** The head of one side: its team, and the side of the map it plays. */
 export function SideHead({
   match,
   chapter,
   team,
-  busy,
   children,
 }: {
   match: WatchMatch
   chapter: Chapter
   team: WatchTeam
-  busy?: string | null
   children?: ReactNode
 }) {
   const { text } = useStreamLocale()
@@ -30,22 +32,32 @@ export function SideHead({
   const name = side && (side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side"))
   return (
     <div className="tn-room-head" data-side={side ?? undefined}>
-      <p data-busy={!!busy || undefined}>
+      <p>
         <b title={match.teams[team].name}>{shortName(match, team)}</b>
-        {busy ? <em>{busy}</em> : name && <span>{name}</span>}
+        {name && <span>{name}</span>}
       </p>
       {children}
     </div>
   )
 }
 
-/** The class and state of the place of a ban: the shared look of a ban, faint where nobody saw or made one. */
+/** The bans of a side behind one "no" sign: the sign says it for all of them. */
+export function BanRow({ children }: { children: ReactNode }) {
+  return (
+    <span className="tn-room-ban-row">
+      <BanSign size={13} />
+      {children}
+    </span>
+  )
+}
+
+/** The class and state of the place of a ban: the shared look of a ban, dashed where nobody saw or made one. */
 export const banPlace = (hero: Selection | null | undefined) => ({
   className: `tn-room-ban ${BAN_FACE}`,
   "data-empty": !present(hero) || undefined,
 })
 
-/** A banned hero, greyed under the "no" sign; a ban nobody saw or nobody made keeps its place and its sign. */
+/** A banned hero, greyed; a ban nobody saw or nobody made keeps its place. */
 export function BanFace({ game, hero }: { game: PublishedGame; hero: Selection | null | undefined }) {
   return present(hero) ? (
     <ReferenceArt catalog={game.catalog} kind="heroes" selection={hero} />

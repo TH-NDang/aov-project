@@ -42,3 +42,11 @@
     line-height: 16px;
   }
 }
+/* Where the names are links of their own, each is a line tall enough to press. */
+@media (min-width: 900px) {
+  .tn-loadout-names a {
+    display: inline-block;
+    min-width: 24px;
+    line-height: 24px;
+  }
+}

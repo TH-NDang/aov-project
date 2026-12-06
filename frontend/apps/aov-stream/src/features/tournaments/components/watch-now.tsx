@@ -54,8 +54,10 @@ function useNowWords(place: Place | null) {
   if (place?.state === "GAME") return place.over ? null : text("đang chiếu", "on now")
   if (place?.state !== "WAIT" && place?.state !== "PAUSE") return null
   if (count) return text(`bỏ qua sau ${count.seconds} giây`, `skipping in ${count.seconds} s`)
-  if (place.state === "PAUSE") return text(`tạm dừng ở ${clock(place.clock)}`, `paused at ${clock(place.clock)}`)
-  return text(`vào trận sau ${videoClock(place.left)}`, `starts in ${videoClock(place.left)}`)
+  // Short of room the clock wraps with the word before it.
+  if (place.state === "PAUSE")
+    return text(`tạm dừng ở\u00a0${clock(place.clock)}`, `paused at\u00a0${clock(place.clock)}`)
+  return text(`vào trận sau\u00a0${videoClock(place.left)}`, `starts in\u00a0${videoClock(place.left)}`)
 }
 
 /** What the browser asks for before the video may play with its sound. */

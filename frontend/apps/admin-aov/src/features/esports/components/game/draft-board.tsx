@@ -1,7 +1,7 @@
 import type { DraftKind, Side } from "@aov/community-contracts"
 import { ArrowLeftRight, ChevronRight, TriangleAlert } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { BAN_FACE, DRAFT_ROW } from "@aov/ui/components/draft-marks"
+import { BAN_FACE, BanSign, DRAFT_ROW } from "@aov/ui/components/draft-marks"
 import { cn } from "@aov/ui/lib/utils"
 import type { GameView, IconRef } from "../../model/game-view"
 import { heroKeys, type HeroLocks, type HeroUse } from "../../model/series-rules"
@@ -42,9 +42,9 @@ function slotLabel(slot: BoardSlot, team: string) {
 
 /**
  * The bans and picks of both teams where a broadcast shows them, under the names the line-ups give the teams: the team
- * on the left reads from left to right, the team on the right is mirrored, and a ban wears the look Stream gives it. The
- * sides are swapped between the bans. Recording, a recorded turn is pressed to change it and the next one is ringed;
- * viewing, the faces open the cards of their heroes.
+ * on the left reads from left to right, the team on the right is mirrored, and a ban wears the look Stream gives it:
+ * grey, its row behind one "no" sign at the outer edge. The sides are swapped between the bans. Recording, a recorded
+ * turn is pressed to change it and the next one is ringed; viewing, the faces open the cards of their heroes.
  */
 export function DraftBoard({
   game,
@@ -156,6 +156,7 @@ export function DraftBoard({
               data-kind={kind}
               data-mirrored={side === "RED" || undefined}
             >
+              {kind === "BAN" && <BanSign size={16} className="esp-draft-sign" />}
               {slots.filter((entry) => entry.side === side && entry.kind === kind).map(slot)}
             </div>
           ))}

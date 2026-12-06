@@ -473,7 +473,7 @@ test("the track shows the phase the video is in, and a span chosen by hand until
     const drafted: GameChapter = {
       ...chapter(3718, 4520),
       from: 3154,
-      draft: { start: 3154, locked: 3490, turns: [] },
+      draft: { start: 3154, locked: 3490 },
     }
     const playhead = createPlayhead(3200)
     const chapters = [drafted]
@@ -551,7 +551,7 @@ test("the spine says what was played, paused and drafted, what is only a guess a
       ...chapter(300, 1200),
       from: 100,
       ended: false,
-      draft: { start: 100, locked: 250, turns: [] },
+      draft: { start: 100, locked: 250 },
       sync: { url: "", startSecond: 300, pauses: [{ atSeconds: 60, durationSeconds: 40 }] },
     }
     const playhead = createPlayhead(700)

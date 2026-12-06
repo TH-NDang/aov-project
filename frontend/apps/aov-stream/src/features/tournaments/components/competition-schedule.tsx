@@ -11,6 +11,7 @@ import { DayStrip } from "./day-strip"
 import { FilterMenu, FilterTokens, type FilterGroup } from "./filter-menu"
 import { scheduleDayLabel, scheduleScope, ScheduleScopePills, type FilterOption } from "./schedule-controls"
 import { ScheduleEmpty, ScheduleList, ScheduleNote } from "./schedule-list"
+import type { ScheduleTools } from "./schedule-head"
 import { ScheduleRounds } from "./schedule-rounds"
 
 const FILTER_KEYS = ["scope", "stage", "team", "date"]
@@ -90,9 +91,18 @@ function useScheduleFilters(entries: CompetitionMatch[], boarded: boolean) {
  * reads by round where its rounds tell more than its days, else lists its matches under their days on a strip of days.
  * Stage and team filter each way; on the board the team chosen is the one followed through it. A filter with a single
  * value is not offered, and the quick switch only appears off the board, while the competition has both matches ahead
- * and matches played.
+ * and matches played. The `head` goes above it all; on the board, where the filters are all the controls there are,
+ * it holds them, so they take no line of their own.
  */
-export function CompetitionSchedule({ entries, board }: { entries: CompetitionMatch[]; board?: ReactNode }) {
+export function CompetitionSchedule({
+  entries,
+  board,
+  head,
+}: {
+  entries: CompetitionMatch[]
+  board?: ReactNode
+  head?: (tools?: ScheduleTools) => ReactNode
+}) {
   const { text, languageTag } = useStreamLocale()
   const boarded = board != null && drawable(entries)
   const filters = useScheduleFilters(entries, boarded)
@@ -125,52 +135,62 @@ export function CompetitionSchedule({ entries, board }: { entries: CompetitionMa
     ? narrowed.length
     : (scope === "results" ? 0 : shown.upcoming.length) + (scope === "upcoming" ? 0 : shown.results.length)
   const counted = total.toLocaleString(languageTag)
+  const controlled = (switchable && !onBoard) || stages.length > 1 || teamIds.length > 2
+  // On the board the filters are the only controls, so the head holds them on its line.
+  const held = onBoard && !!head
+  const menu = (className?: string, align?: "start" | "end") => (
+    <FilterMenu
+      title={text("Lọc trận đấu", "Filter matches")}
+      groups={groups}
+      result={text(`${counted} trận`, `${counted} ${total === 1 ? "match" : "matches"}`)}
+      onChange={update}
+      onReset={clear}
+      className={className}
+      align={align}
+    />
+  )
+  const tokens = <FilterTokens groups={groups} onChange={update} onReset={clear} />
   return (
-    <div className="tn-schedule-view">
-      {((switchable && !onBoard) || stages.length > 1 || teamIds.length > 2) && (
-        <div className="tn-schedule-bar">
-          {switchable && !byRound && !onBoard && (
-            <ScheduleScopePills
-              value={scope}
-              onChange={(value) => update("scope", value)}
-              className="tn-schedule-scope"
-            />
-          )}
-          <FilterMenu
-            title={text("Lọc trận đấu", "Filter matches")}
-            groups={groups}
-            result={text(`${counted} trận`, `${counted} ${total === 1 ? "match" : "matches"}`)}
-            onChange={update}
-            onReset={clear}
-            className={switchable || onBoard ? "tn-schedule-filter" : undefined}
-            align={switchable || onBoard ? "end" : "start"}
-          />
-          <FilterTokens groups={groups} onChange={update} onReset={clear} />
-        </div>
-      )}
-      {onBoard ? (
-        board
-      ) : byRound ? (
-        rounds.parts.length ? (
-          <ScheduleRounds parts={rounds.parts} upcoming={rounds.upcoming} />
+    <>
+      {head?.(held && controlled ? { filter: menu(undefined, "end"), tokens } : undefined)}
+      <div className="tn-schedule-view">
+        {controlled && !held && (
+          <div className="tn-schedule-bar">
+            {switchable && !byRound && !onBoard && (
+              <ScheduleScopePills
+                value={scope}
+                onChange={(value) => update("scope", value)}
+                className="tn-schedule-scope"
+              />
+            )}
+            {menu(switchable || onBoard ? "tn-schedule-filter" : undefined, switchable || onBoard ? "end" : "start")}
+            {tokens}
+          </div>
+        )}
+        {onBoard ? (
+          board
+        ) : byRound ? (
+          rounds.parts.length ? (
+            <ScheduleRounds parts={rounds.parts} upcoming={rounds.upcoming} />
+          ) : (
+            <ScheduleEmpty filtered={active > 0} onClear={clear} />
+          )
         ) : (
-          <ScheduleEmpty filtered={active > 0} onClear={clear} />
-        )
-      ) : (
-        <>
-          <DayStrip entries={narrowed} value={day} onChange={(value) => update("date", value)} />
-          <ScheduleNote day={day && scheduleDayLabel(day, languageTag)} onClear={() => update("date", "")} />
-          <ScheduleList
-            upcoming={shown.upcoming}
-            results={shown.results}
-            scope={scope}
-            listKey={`${stage}:${team}:${day}`}
-            empty={
-              <ScheduleEmpty filtered={active > 0 || !!day || scope !== "all"} onClear={day ? undefined : clear} />
-            }
-          />
-        </>
-      )}
-    </div>
+          <>
+            <DayStrip entries={narrowed} value={day} onChange={(value) => update("date", value)} />
+            <ScheduleNote day={day && scheduleDayLabel(day, languageTag)} onClear={() => update("date", "")} />
+            <ScheduleList
+              upcoming={shown.upcoming}
+              results={shown.results}
+              scope={scope}
+              listKey={`${stage}:${team}:${day}`}
+              empty={
+                <ScheduleEmpty filtered={active > 0 || !!day || scope !== "all"} onClear={day ? undefined : clear} />
+              }
+            />
+          </>
+        )}
+      </div>
+    </>
   )
 }

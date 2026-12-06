@@ -90,11 +90,32 @@ a.tn-club-pick:is(:hover, :focus-visible) > strong {
     display: none;
   }
 }
-/* One lane under another, as wide as the page: everything fits on a line again. */
-@media (max-width: 759.98px) {
+/*
+ * On a phone the lanes stand in a row that slides, a lane in view and the edge of the next showing, as the teams of a
+ * region do; in a lane as wide as that, everything fits on a line again.
+ */
+@media (max-width: 899.98px) {
+  /* Positioned, so what hides inside a part (a word for screen readers) is clipped with the row and does not widen the
+     page. */
   .tn-club-picks {
-    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    grid-template-columns: none;
+    grid-auto-columns: min(84%, 340px);
+    grid-auto-flow: column;
     gap: 22px;
+    margin-inline: calc(-1 * var(--hub-gutter));
+    padding-inline: var(--hub-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--hub-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .tn-club-picks::-webkit-scrollbar {
+    display: none;
+  }
+  .tn-club-picks > section {
+    scroll-snap-align: start;
   }
   .tn-club-pick {
     --portrait: 40px;

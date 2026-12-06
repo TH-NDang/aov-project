@@ -1,6 +1,7 @@
+import { fightPlace } from "@aov/ui/lib/fight-places"
 import { videoToGame } from "@aov/ui/lib/game-video"
 import { clock } from "./tournament-model.ts"
-import { draftAt, scoreAt } from "./watch-place.ts"
+import { scoreAt } from "./watch-place.ts"
 import type { WatchFailure, WatchView } from "./watch-store.ts"
 import { gameAlone } from "./watch-story.ts"
 import {
@@ -11,10 +12,10 @@ import {
   type MomentRow,
   type Place,
   type WatchCount,
+  type WatchFight,
   type WatchLength,
   type WatchMatch,
   type WatchTeam,
-  type WatchTurn,
 } from "./watch-types.ts"
 
 export type Say = (vi: string, en: string) => string
@@ -101,15 +102,38 @@ function doneWords(
   return team ? `${shortName(match, team)} ${what}` : what
 }
 
+/**
+ * What a fight came to, its team ahead first: "FL came out ahead 3–1 at Abyssal Dragon pit, took the Abyssal Dragon".
+ * What the other team took there is said with its name.
+ */
+export function fightWords(fight: WatchFight, match: WatchMatch, text: Say): string {
+  const { team, lives, trade } = fight
+  const other = (of: WatchTeam): WatchTeam => (of === "A" ? "B" : "A")
+  const count = lives && !trade && (team ? `${lives[team]}–${lives[other(team)]}` : `${lives.A}–${lives.B}`)
+  const outcome = trade
+    ? text("Trao đổi chiêu", "Skills traded")
+    : team
+      ? text(`${shortName(match, team)} có lợi`, `${shortName(match, team)} came out ahead`)
+      : text("Cân nhau", "Even")
+  const place = fightPlace(fight.place)
+  const where = place ? text(` ở ${place.name}`, ` at ${place.en}`) : ""
+  const took = fight.taken.map((item) => {
+    const what = takenWords(item, text)
+    return item.team && item.team !== team ? `${shortName(match, item.team)} ${what}` : what
+  })
+  return [`${outcome}${count ? text(` ${count} mạng`, ` ${count}`) : ""}${where}`, ...took].join(", ")
+}
+
 export function rowWords(row: MomentRow, match: WatchMatch, text: Say): string {
+  if (row.fight) return fightWords(row.fight, match, text)
   return doneWords(row.team, row.title, row.taken, match, text)
 }
 
 /**
- * The place of the video in one line, for the range and the small player; `full` adds the turn of a draft. Empty where
- * nobody knows which of its games a video is in: the one that is chosen only says whose line-ups are shown.
+ * The place of the video in one line, for the range and the small player. Empty where nobody knows which of its games
+ * a video is in: the one that is chosen only says whose line-ups are shown.
  */
-export function placeWords({ place, match, video, second }: WatchView, text: Say, full = true): string {
+export function placeWords({ place, match, video }: WatchView, text: Say): string {
   if (!place || place.state === "UNKNOWN") {
     const alone = match && !match.live && gameAlone(match.story.chapters, video)
     return alone ? gameWords(alone.number, text) : ""
@@ -120,13 +144,8 @@ export function placeWords({ place, match, video, second }: WatchView, text: Say
   }
   const game = gameWords(place.chapter.number, text)
   switch (place.state) {
-    case "DRAFT": {
-      const draft = text(`${game}, cấm chọn`, `${game}, draft`)
-      const turns = draftAt(place.chapter, second)
-      const turn = turns.filter(({ made }) => made).length + 1
-      if (!full || turn > turns.length) return draft
-      return text(`${draft}, lượt ${turn} trong ${turns.length}`, `${draft}, turn ${turn} of ${turns.length}`)
-    }
+    case "DRAFT":
+      return text(`${game}, cấm chọn`, `${game}, draft`)
     case "WAIT": {
       const left = videoClock(place.left)
       return text(`${game}, vào trận sau ${left}`, `${game}, starts in ${left}`)
@@ -160,12 +179,7 @@ export function countWords(place: Place, count: WatchCount, text: Say): string {
 }
 
 /** What a point of the bar reads: the game, the time or the phase there, and what happened. */
-export function readWords(
-  read: BarRead,
-  match: WatchMatch,
-  text: Say,
-  heroName: (chapter: Chapter, turn: WatchTurn) => string,
-): { game: string; time: string; what: string } {
+export function readWords(read: BarRead, match: WatchMatch, text: Say): { game: string; time: string; what: string } {
   const { chapter } = read.cell
   const { mark, part, second } = read
   const game = gameWords(chapter.number, text)
@@ -173,20 +187,13 @@ export function readWords(
   if (!part || second == null) return { game, time: "", what: "" }
   if (part.kind === "GAME" || !timed(chapter)) return { game, time: videoClock(second), what: "" }
 
-  if (part.kind === "DRAFT") {
-    const time = text("cấm chọn", "draft")
-    if (!mark?.turn || mark.ahead) return { game, time, what: "" }
-    const [team, hero] = [shortName(match, mark.turn.team), heroName(chapter, mark.turn)]
-    const what =
-      mark.turn.kind === "BAN"
-        ? text(`${team} cấm ${hero}`, `${team} banned ${hero}`)
-        : text(`${team} chọn ${hero}`, `${team} picked ${hero}`)
-    return { game, time, what }
-  }
+  if (part.kind === "DRAFT") return { game, time: text("cấm chọn", "draft"), what: "" }
 
-  const { moment } = mark ?? {}
-  const at = moment?.at ?? videoToGame(chapter.zero, chapter.pauses, second)
+  const { moment, fight } = mark ?? {}
+  const at = moment?.at ?? fight?.from ?? videoToGame(chapter.zero, chapter.pauses, second)
   const time = clock(Math.min(chapter.length, at))
+  if (mark && fight)
+    return { game, time, what: mark.ahead ? text("Giao tranh", "Fight") : fightWords(fight, match, text) }
   if (!mark || !moment) return { game, time, what: "" }
   const what = mark.ahead
     ? text(...KIND_NAMES[moment.kind])

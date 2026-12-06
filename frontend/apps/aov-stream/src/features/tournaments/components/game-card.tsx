@@ -6,6 +6,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clock, orderedParticipants, seriesSides, unbroken } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
+import { VictoryMark } from "./victory-mark"
 import "./game-card.css"
 
 /** The five picks of one side in lane order, underlined in the colour of the side it played on. */
@@ -31,13 +32,14 @@ function PickStrip({ game, side, slot }: { game: PublishedGame; side: GameSide; 
 
 /**
  * One game of a match on a line: its number and length, both teams with the winner marked, and the five picks of
- * each. Teams keep the order of the series. The whole line opens the game.
+ * each. Teams keep the order of the series. The whole line opens the game. A `bare` line leaves the picks to a board
+ * of the series that shows them.
  */
-export function GameRow({ game }: { game: PublishedGame }) {
+export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: boolean }) {
   const { text } = useStreamLocale()
   const { number, durationSeconds, winner } = game.content
   return (
-    <Link className="tn-game" to={`/games/${game.id}`}>
+    <Link className="tn-game" data-bare={bare || undefined} to={`/games/${game.id}`}>
       <span className="tn-game-title">
         <b>{text(`Ván ${number}`, `Game ${number}`)}</b>
         <span>
@@ -59,15 +61,12 @@ export function GameRow({ game }: { game: PublishedGame }) {
               data-lost={(winner && !won) || undefined}
             >
               <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-              <strong title={team?.name}>{unbroken(name)}</strong>
-              {won && (
-                <span className="tn-win">
-                  <StreamIcon name="trophy" size={14} />
-                  <span>{text("Thắng", "Won")}</span>
-                </span>
-              )}
+              <span className="tn-game-name">
+                <strong title={team?.name}>{unbroken(name)}</strong>
+                {won && <VictoryMark className="tn-win" />}
+              </span>
             </span>
-            <PickStrip game={game} side={side} slot={slot} />
+            {!bare && <PickStrip game={game} side={side} slot={slot} />}
           </Fragment>
         )
       })}

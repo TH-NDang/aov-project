@@ -151,9 +151,9 @@ export function turnUnavailable(
   return blocked
 }
 
-/** Earliest video second the game can go live: after the draft's last recorded mark. */
+/** Earliest video second the game can go live: after the start of the draft and its lock. */
 export function earliestLive(draft: GameDraft) {
-  const marks = [draft.startSecond, draft.lockedSecond, ...draft.turns.map((turn) => turn.atSecond)]
+  const marks = [draft.startSecond, draft.lockedSecond]
   return Math.max(0, ...marks.filter((value): value is number => value != null))
 }
 

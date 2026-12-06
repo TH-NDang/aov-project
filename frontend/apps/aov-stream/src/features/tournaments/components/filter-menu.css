@@ -78,6 +78,9 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* A team's token carries its logo at the size of the words, as the option in the menu does. */
 .tn-filter-tokens > button {
+  --stream-image-size: 18px;
+  --stream-image-radius: 4px;
   flex: none;
 }

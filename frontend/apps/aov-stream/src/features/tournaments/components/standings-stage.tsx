@@ -10,7 +10,7 @@ import { placeZones, type PlaceZones } from "../../../lib/place-zones"
 import { LEAST_RACE } from "../../../lib/race-model"
 import { legStops, type LegStop } from "../../../lib/leg-stops"
 import { groupWords } from "../../../lib/standing-words"
-import { hasDraws, standingGroups, tableOver, type StandingGroup } from "../../../lib/standings-model"
+import { hasDraws, laterStages, standingGroups, tableOver, type StandingGroup } from "../../../lib/standings-model"
 import { movement, type SteppedTable } from "../../../lib/standings-steps"
 import { stageAnchor } from "./standings-anchors"
 import { useShownStep, type ShownStep } from "./standings-address"
@@ -46,6 +46,8 @@ type GroupProps = Following & {
   zones: PlaceZones
   /** Whether the stage is over. */
   over: boolean
+  /** Whether no stage is played after it, so its first places are the competition's medals. */
+  ends: boolean
   feed: GameFeed | null
   lit: string | null
   onPoint: (team: string | null) => void
@@ -69,6 +71,7 @@ function Group({
   counted,
   zones,
   over,
+  ends,
   feed,
   lit,
   followed,
@@ -110,7 +113,7 @@ function Group({
             entries={own}
             zones={zones.zones}
             shown={step.shown}
-            gold={over}
+            gold={over && ends}
             lit={lit}
             legs={legs}
           />
@@ -130,6 +133,7 @@ function Group({
             // Where a team itself went is known once its table is as it stands now.
             zones={latest ? zones : { ...zones, ways: new Map() }}
             final={final}
+            medals={ends}
             reading={reading}
             draws={hasDraws(tables?.tables.at(-1) ?? rows)}
           />
@@ -200,6 +204,8 @@ export function StandingsStage({
   const raced = groups.map(({ rows }) => steps.length >= LEAST_RACE && rows.length >= LEAST_RACE)
   const [pointed, setPointed] = useState<string | null>(null)
   const over = tableOver(view, table)
+  // A stage that seeds a later one hands out no medals: its zones already say where its first places went.
+  const ends = useMemo(() => laterStages(view, stage.code).length === 0, [view, stage.code])
   const alone = groups.length === 1
   const zones = useMemo(
     () => groups.map(({ rows }) => placeZones(view, stage, rows, over, alone)),
@@ -244,6 +250,7 @@ export function StandingsStage({
             counted={counted}
             zones={zones[index]!}
             over={over}
+            ends={ends}
             feed={feed}
             lit={pointed ?? hinted ?? followed}
             followed={followed}

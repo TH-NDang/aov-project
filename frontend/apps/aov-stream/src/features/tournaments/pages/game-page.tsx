@@ -7,11 +7,13 @@ import { useAhead } from "../../../components/on-demand"
 import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
+import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WatchLink } from "../../../components/watch-link"
 import { mvpOf } from "../../../lib/crew-model"
 import { datedPatch, gamePatch, plannedPatch } from "../../../lib/game-patch"
 import { findSeriesMatch, orderedMatchGames } from "../../../lib/match-model"
+import { gameWinner } from "../../../lib/series-model"
 import { dayMonth } from "../../../lib/match-time"
 import { beside } from "../../../lib/neighbours"
 import { competitionQuery, gameQuery, matchGamesQuery } from "../../../lib/tournament-api"
@@ -19,13 +21,14 @@ import { clock, plainNote } from "../../../lib/tournament-model"
 import { gameWatch } from "../../../lib/watch-story"
 import { MvpFact } from "../components/competition-people"
 import { competitionMark } from "../components/competition-mark"
-import { DraftOrder } from "../components/draft-order"
 import { EquipmentEvents } from "../components/equipment-events"
 import { GameLineup } from "../components/game-lineup"
 import { PatchPeek } from "../components/patch-peek"
 import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
+import { TeamName } from "../components/match-row"
 import { roomInside } from "../components/room-inside"
+import { VictoryMark } from "../components/victory-mark"
 import { StreamHead } from "../../../components/stream-head"
 import "./match-page.css"
 
@@ -58,6 +61,22 @@ function PatchFact({ game }: { game: PublishedGame }) {
   )
 }
 
+/** Who won the game, beside its number: the score above it is the match's. */
+function WinnerFact({ game }: { game: PublishedGame }) {
+  const id = gameWinner(game)
+  const team = id ? game.teams[id] : undefined
+  if (!team) return null
+  return (
+    <span className="tn-duel-won">
+      <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+      <b>
+        <TeamName wide={team.name} compact={team.shortName || team.name} />
+      </b>
+      <VictoryMark />
+    </span>
+  )
+}
+
 /** The way into the video of the match: to this game where that is known, else to the video alone. */
 function WatchFact({ game, siblings }: { game: PublishedGame; siblings: PublishedGame[] }) {
   const { text } = useStreamLocale()
@@ -75,8 +94,8 @@ function WatchFact({ game, siblings }: { game: PublishedGame; siblings: Publishe
 }
 
 /**
- * One game under the head of its match: which game it is, its length and patch, the lineups with what the players
- * built, then how the draft and the game went. `siblings` are the games of the same match; `busy` marks a game still
+ * One game under the head of its match: which game it is, its length and patch, the lineups with the draft and what
+ * the players built, then how the game went. `siblings` are the games of the same match; `busy` marks a game still
  * shown while the next one loads.
  */
 function PublishedGameView({
@@ -142,6 +161,7 @@ function PublishedGameView({
             facts={
               <>
                 <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
+                <WinnerFact game={game} />
                 <span title={text("Thời lượng ván đấu", "Game length")}>
                   <StreamIcon name="clock" size={15} />
                   {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
@@ -161,7 +181,6 @@ function PublishedGameView({
           />
         </div>
         <GameLineup game={game} />
-        <DraftOrder game={game} />
         <GameTimeline game={game} />
         <EquipmentEvents game={game} />
         <details className="tn-notes">

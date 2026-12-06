@@ -5,9 +5,9 @@ const LEAST_HEIGHT = 200
 const LEAST_HEIGHT_BESIDE = 210
 /**
  * The least width of a companion beside the video: in a turned phone, where its five faces stand side by side, in a
- * window under 1240 px, and over it.
+ * window under 1240 px, and over it, where it grows with the window from 1600 px on, a fifth of it up to `large`.
  */
-const LEAST_COMPANION = { turned: 264, narrow: 296, wide: 320 }
+const LEAST_COMPANION = { turned: 264, narrow: 296, wide: 320, large: 400 }
 const WIDEST_COMPANION = 420
 
 const heightOf = (width: number) => Math.round((width * 9) / 16)
@@ -47,7 +47,8 @@ export function shapeOf(width: number, height: number, kind: RoomBar): RoomShape
     return { shape, phone, bar, video, companion: shape === "stack" ? width : 0, density: "roomy" }
   }
 
-  const least = turned ? LEAST_COMPANION.turned : width >= 1240 ? LEAST_COMPANION.wide : LEAST_COMPANION.narrow
+  const wide = Math.min(LEAST_COMPANION.large, Math.max(LEAST_COMPANION.wide, Math.round(width / 5)))
+  const least = turned ? LEAST_COMPANION.turned : width >= 1240 ? wide : LEAST_COMPANION.narrow
   const own = Math.round(Math.min(widthOf(Math.max(LEAST_HEIGHT_BESIDE, height - bar)), width - least))
   const video = { width: own, height: heightOf(own) }
   const companion = Math.min(WIDEST_COMPANION, width - own)

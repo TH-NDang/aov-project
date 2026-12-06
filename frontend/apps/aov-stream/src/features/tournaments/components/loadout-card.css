@@ -53,11 +53,6 @@
 .tn-loadout-card [data-whole] > dt > small {
   margin: 0;
 }
-/* The second branch of the enchantments goes on from the first. */
-.tn-loadout-card > dl > [data-continued] {
-  padding-top: 0;
-  border-top: 0;
-}
 .tn-loadout-card dt {
   color: var(--hub-text-soft);
   font-size: 13px;
@@ -71,9 +66,6 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
-}
-.tn-loadout-card [data-continued] > dt > small {
-  margin-top: 8px;
 }
 .tn-loadout-card dd {
   min-width: 0;
@@ -108,7 +100,7 @@
   align-items: center;
   gap: 10px;
 }
-.tn-loadout-card li:is([data-kind="spells"], [data-kind="enchantments"]) {
+.tn-loadout-card li:is([data-kind="spells"], [data-kind="enchantments"], [data-kind="arcana"]) {
   --reference-radius: 50%;
 }
 .tn-loadout-card li > span:nth-child(2) {
@@ -122,6 +114,52 @@
   margin-left: 6px;
   color: var(--hub-muted);
   font-size: 13px;
+}
+/* The emblems as the lineup draws them, larger, their names beside them; the main emblem alone keeps a line's size. */
+.tn-loadout-emblems {
+  --emblem-mini: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tn-loadout-emblems[data-whole] {
+  --emblem-mini: 24px;
+  gap: 14px;
+  padding: 4px 0 2px;
+}
+.tn-loadout-emblems > span {
+  display: flex;
+  flex: none;
+}
+.tn-loadout-emblems > p {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  gap: 2px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-loadout-emblems b {
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.tn-loadout-emblems small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+/* The stones of an arcana page, each once with its count, in columns where the card has room. */
+.tn-loadout-stones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  column-gap: 16px;
+}
+.tn-loadout-card li .tn-loadout-count {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .tn-loadout-card time {
   color: var(--hub-muted);

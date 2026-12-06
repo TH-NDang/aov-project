@@ -36,8 +36,11 @@
   min-width: 0;
   gap: 7px;
 }
-/* Full text, since a pale or bright logo lights the stage behind these small words. */
+/* Full text, since a pale or bright logo lights the stage behind these small words; the bans behind their sign. */
 .tn-find-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--hub-text);
   font-size: 12px;
   line-height: 16px;

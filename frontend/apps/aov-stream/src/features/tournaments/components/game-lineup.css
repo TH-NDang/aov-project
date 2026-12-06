@@ -75,13 +75,9 @@
   background: var(--side);
 }
 .tn-lineup-won {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--hub-accent-strong);
-  font-weight: 700;
+  --victory-size: 13px;
 }
-/* The bans of a side in a tray of their own, behind the "no" sign and the word. */
+/* The bans of a side in a tray of their own, behind the "no" sign and the word, said once for all its heroes. */
 .tn-bans {
   --reference-size: 32px;
   --reference-radius: 7px;
@@ -114,13 +110,24 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.tn-bans-label > svg {
-  color: var(--hub-red);
+/* A ban with the turn of the draft it was made at, under its picture. */
+.tn-ban-place {
+  display: inline-grid;
+  justify-items: center;
+  gap: 1px;
 }
-/* A ban wears the shared look (BAN_FACE); pointed at, its card opens. One nobody saw is an empty place, dashed. */
+/* The number answers to a pointer wider than its figures, for its words; small, so in the softer ink of text. */
+.tn-ban-turn {
+  margin: -2px -5px;
+  padding: 2px 5px;
+  color: var(--hub-text-soft);
+  font: 600 10px/12px var(--hub-font);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+/* A ban wears the shared look (BAN_FACE); pointed at, its card opens. One nobody saw keeps its place, dashed. */
 .tn-ban[data-empty] {
   width: var(--reference-size);
-  border: 1px dashed var(--hub-border-strong);
   border-radius: var(--reference-radius);
   aspect-ratio: 1;
 }
@@ -249,7 +256,11 @@
     padding: 3px;
     border-radius: 9px;
   }
+  /* The sign alone stands for the word. */
   .tn-bans-label {
+    padding: 0 1px 0 3px;
+  }
+  .tn-bans-label > span {
     display: none;
   }
   .tn-lane-duel {

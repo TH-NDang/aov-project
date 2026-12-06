@@ -87,8 +87,9 @@ export function phaseRange(
 }
 
 /**
- * Every second worth stopping at, in order: the timed turns, the four edges of each game and the moments, which carry
- * their id. Where a moment shares its second with a turn or an edge, the moment is the stop.
+ * Every second worth stopping at, in order: the four edges of each game (its draft starts and locks, the game starts
+ * and ends) and the moments, which carry their id. Where a moment shares its second with an edge, the moment is the
+ * stop.
  */
 export function markSeconds(
   chapters: GameChapter[],
@@ -99,7 +100,6 @@ export function markSeconds(
     if (!chapter.synced) continue
     const seconds = [
       chapter.draft?.start,
-      ...(chapter.draft?.turns ?? []).map((turn) => turn.atSecond),
       chapter.draft?.locked,
       chapter.live ? chapter.start : null,
       chapter.live && chapter.ended ? chapter.end : null,

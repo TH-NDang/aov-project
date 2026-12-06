@@ -1,16 +1,7 @@
 import { placeAt, toStory } from "./watch-place.ts"
-import { LEADS, leadOf } from "./watch-rows.ts"
-import type {
-  Bar,
-  BarCell,
-  BarMark,
-  BarRead,
-  Chapter,
-  MomentKind,
-  Story,
-  WatchTarget,
-  WatchTeam,
-} from "./watch-types.ts"
+import { leadOf } from "./watch-rows.ts"
+import { leadIn } from "./watch-story.ts"
+import type { Bar, BarCell, BarMark, BarRead, Chapter, Story, WatchTarget, WatchTeam } from "./watch-types.ts"
 
 type BarOptions = { gap?: number; cut?: number; least?: number; chip?: number; blank?: number }
 
@@ -106,8 +97,6 @@ export function xOf(story: Story, bar: Bar, video: string, second: number): { x:
 }
 
 const MARK_HEIGHTS: Record<BarMark["kind"], number> = {
-  BAN: 5,
-  PICK: 11,
   TURRET: 6,
   KILL: 4,
   NOTE: 6,
@@ -116,6 +105,9 @@ const MARK_HEIGHTS: Record<BarMark["kind"], number> = {
   DARK_SLAYER: 16,
   BASE: 16,
 }
+
+/** The height of the mark of the lives a team took in a fight: a kill's for one, never as high as a dragon's. */
+const livesHeight = (lives: number) => Math.min(MARK_HEIGHTS.ABYSSAL_DRAGON - 1, MARK_HEIGHTS.KILL + 2 * (lives - 1))
 
 /** Pixels between two marks of a lane where their part has room for them. */
 const FREE = 1
@@ -141,19 +133,44 @@ export function marksOf(cell: BarCell, reached: number): BarMark[] {
   return cell.parts.flatMap((box) => {
     const { part, left, width } = box
     const marks: BarMark[] = []
-    const add = (second: number | null, mark: Pick<BarMark, "team" | "kind" | "turn" | "moment">) => {
+    const add = (second: number | null, mark: Pick<BarMark, "team" | "kind" | "moment" | "fight">, height?: number) => {
       if (second == null || second < part.from || second > part.to) return
       const at = part.at + second - part.from
       const x = left + ((second - part.from) / part.seconds) * width
       const ahead = at > reached
-      marks.push({ ...mark, team: ahead ? null : mark.team, x, height: MARK_HEIGHTS[mark.kind], at, second, ahead })
+      marks.push({
+        ...mark,
+        team: ahead ? null : mark.team,
+        x,
+        height: height ?? MARK_HEIGHTS[mark.kind],
+        at,
+        second,
+        ahead,
+      })
     }
-    if (part.kind === "DRAFT")
-      for (const turn of chapter.turns) add(turn.second, { team: turn.team, kind: turn.kind, turn })
-    if (part.kind === "PLAY")
-      for (const moment of chapter.moments)
+    if (part.kind === "PLAY") {
+      const counted = chapter.fights.filter((fight) => fight.lives)
+      for (const moment of chapter.moments) {
+        // A kill inside a fight that counted its lives is one of them.
+        if (moment.kind === "KILL" && counted.some(({ from, to }) => moment.at >= from && moment.at <= to)) continue
         for (let one = 0; one < moment.count; one++)
           add(moment.second, { team: moment.team, kind: moment.kind, moment })
+      }
+      // A fight that took lives stands where it ended: one mark for each team, the taller the more lives it took.
+      // Ahead of the viewer it is one mark of them all.
+      for (const fight of chapter.fights) {
+        const { lives, until } = fight
+        if (!lives || until == null) continue
+        if (part.at + until - part.from > reached) {
+          if (lives.A + lives.B) add(until, { team: null, kind: "KILL", fight }, livesHeight(lives.A + lives.B))
+          continue
+        }
+        for (const team of ["A", "B"] as const)
+          if (lives[team]) add(until, { team, kind: "KILL", fight }, livesHeight(lives[team]))
+      }
+    }
+    // The fights come after the moments; spacing moves each mark on from the one before it, so they go in order.
+    marks.sort((a, b) => a.x - b.x)
     const lane = (team: WatchTeam | null) => marks.filter((mark) => !mark.ahead && mark.team === team)
     for (const own of [marks.filter(({ ahead }) => ahead), lane("A"), lane("B"), lane(null)])
       spaced(own, box, cell.mark)
@@ -182,14 +199,13 @@ export function readAt(bar: Bar, x: number, reached: number): BarRead | null {
   return { cell, part, second, mark, x: mark ? cell.left + mark.x : x }
 }
 
-const isMoment = (kind: BarMark["kind"]): kind is MomentKind => kind !== "BAN" && kind !== "PICK"
-
 /** Where a press on the bar plays from: a mark from a little before it, else exactly there. */
 export function pressAt(read: BarRead | null): WatchTarget | null {
   const video = read?.cell.chapter.video
   if (!read || !video || read.second == null) return null
   const { mark, part, second } = read
   if (!mark) return { video, second }
-  const lead = isMoment(mark.kind) ? leadOf(mark.kind) : LEADS.TURN
-  return { video, second: Math.max(part?.from ?? 0, mark.second - lead) }
+  // A kill of a fight plays the fight from its beginning.
+  const from = mark.fight?.second != null ? leadIn(mark.fight.second) : mark.second - leadOf(mark.kind)
+  return { video, second: Math.max(part?.from ?? 0, from) }
 }

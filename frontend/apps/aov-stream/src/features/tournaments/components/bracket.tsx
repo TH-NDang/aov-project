@@ -23,6 +23,7 @@ import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { placesBefore, type TablePlace } from "../../../lib/place-zones"
 import { useEntryState } from "../../../lib/use-entry-state"
+import { useGlanceSheet } from "../../../lib/use-glance-sheet"
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
 import { JourneyStrip, JourneyTrail, useCardWidth } from "./bracket-journey"
@@ -172,7 +173,7 @@ export function Bracket({
   const team = pointed ?? known(hinted) ?? chosen
   const stops = useMemo(() => (team ? teamJourney(layout, team) : []), [layout, team])
   const stopOf = new Map<BracketNode, number>(stops.map((stop, index) => [stop.node, index + 1]))
-  const [peek, setPeek] = useState<CompetitionMatch | null>(null)
+  const sheet = useGlanceSheet<CompetitionMatch>()
   const compact = usePageLayout() === "compact"
   const { plan, card } = useCardWidth(layout.columns, GAP)
   const scroller = useRef<HTMLDivElement>(null)
@@ -282,16 +283,16 @@ export function Bracket({
               places={first.get(node)}
               numbers={numbers}
               oneDay={(heads.find(([key]) => key === `${node.lane}:${node.column}`)?.[1].days.size ?? 0) <= 1}
-              onPeek={compact ? setPeek : undefined}
+              onPeek={compact ? sheet.show : undefined}
             />
           ))}
         </div>
       </div>
       {chosen && <JourneyStrip view={view} layout={layout} teamId={chosen} stops={teamJourney(layout, chosen)} />}
       {compact && (
-        <PublicDrawer open={peek != null} onOpenChange={(open) => !open && setPeek(null)}>
-          <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")}>
-            {peek && <MatchPeek entry={peek} />}
+        <PublicDrawer {...sheet.root}>
+          <PublicDrawerContent title={text("Xem nhanh trận đấu", "Match at a glance")} {...sheet.content}>
+            {sheet.shown && <MatchPeek entry={sheet.shown} />}
           </PublicDrawerContent>
         </PublicDrawer>
       )}

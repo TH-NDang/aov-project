@@ -1,13 +1,15 @@
 /*
  * One player of a lane. The parts of the loadout and the names stand on one grid: the parts are the face of a button as
- * large as the seat, the names lie on it. A seat at the left mirrors the one it faces, so both heroes meet at the lane.
- * The lineup says how large its heroes are (--seat-art).
+ * large as the seat, the names lie on it. Beside the hero stand who played it and, under the name, the spell and the
+ * emblems; the items keep to the outer edge. A seat at the left mirrors the one it faces, so both heroes
+ * meet at the lane. The lineup says how large its heroes are (--seat-art).
  */
 .tn-loadout-seat {
   --side: var(--hub-blue);
-  --seat-kit: 34px;
-  --kit-flow: column;
+  --seat-kit: 28px;
+  --emblem-mini: 18px;
   --seat-item: clamp(34px, calc(7.5vw - 53px), 40px);
+  --seat-gone: 24px;
   --seat-row: 6;
   --seat-gap: 4px;
   --build-pack: start;
@@ -16,24 +18,27 @@
   isolation: isolate;
   display: grid;
   min-width: 0;
-  grid-template-columns: var(--seat-art) var(--seat-kit) minmax(0, 1fr) var(--seat-items);
-  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: var(--seat-art) minmax(0, 1fr) var(--seat-items);
+  grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
   grid-template-areas:
-    "art kit who ."
-    "art kit who items"
-    "art kit who .";
-  column-gap: 8px;
+    "art .   items"
+    "art who items"
+    "art kit items"
+    "art .   items";
+  column-gap: 12px;
   padding: 12px 20px 12px 8px;
 }
 .tn-loadout-seat[data-side="RED"] {
   --side: var(--hub-red);
 }
 .tn-loadout-seat[data-slot="a"] {
-  grid-template-columns: var(--seat-items) minmax(0, 1fr) var(--seat-kit) var(--seat-art);
+  --kit-flow: row-reverse;
+  grid-template-columns: var(--seat-items) minmax(0, 1fr) var(--seat-art);
   grid-template-areas:
-    ".     who kit art"
-    "items who kit art"
-    ".     who kit art";
+    "items .   art"
+    "items who art"
+    "items kit art"
+    "items .   art";
   padding: 12px 8px 12px 20px;
   text-align: right;
 }
@@ -89,17 +94,36 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   left: 50%;
   translate: -50% 0;
 }
+/* The turn of the draft the hero was picked at, on the outer corner of its picture; pointed at, it says so in words. */
+.tn-loadout-turn {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  left: -8px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: 7px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font: 700 11px/1 var(--hub-font);
+  font-variant-numeric: tabular-nums;
+}
+.tn-loadout-seat[data-slot="b"]:not([data-board]) .tn-loadout-turn {
+  right: -8px;
+  left: auto;
+}
 /* The names lie on the button and let the pointer through to it, but for the links among them. */
 .tn-loadout-who {
   z-index: 1;
   min-width: 0;
   grid-area: who;
-  align-self: center;
-  margin-inline: 6px 8px;
+  align-self: end;
+  margin: 0 0 6px;
   pointer-events: none;
-}
-.tn-loadout-seat[data-slot="a"] > .tn-loadout-who {
-  margin-inline: 8px 6px;
 }
 .tn-loadout-who a {
   pointer-events: auto;
@@ -118,52 +142,54 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
 /* Six items in a row leave no room for a name: two rows of three. */
 @media (max-width: 1159.98px) {
   .tn-loadout-seat {
-    --seat-kit: 38px;
-    --seat-item: 38px;
+    --seat-kit: 26px;
+    --emblem-mini: 17px;
+    --seat-item: 36px;
+    --seat-gone: 22px;
     --seat-row: 3;
-    grid-template-areas:
-      "art kit .    ."
-      "art kit who  items"
-      "art kit .    .";
-  }
-  .tn-loadout-seat[data-slot="a"] {
-    grid-template-areas:
-      ".     .    kit art"
-      "items who  kit art"
-      ".     .    kit art";
   }
 }
 @media (max-width: 1039.98px) {
   .tn-loadout-seat {
-    --seat-kit: 34px;
-    --seat-item: 34px;
+    --seat-item: 32px;
+    --seat-gone: 20px;
   }
 }
 @media (min-width: 900px) {
-  /* Without items the lanes stand side by side: the names away from the lane, the heroes next to it. */
+  /* Without items the lanes stand side by side: the hero next to the lane, then who played it and with what. */
   .tn-loadout-seat[data-board] {
-    --seat-kit: 44px;
-    --kit-apart: 0 0 0 8px;
+    --seat-kit: 36px;
+    --emblem-mini: 22px;
+    --kit-flow: row;
+    --kit-pack: center;
+    --kit-align: auto;
     --names-even: 16px;
-    grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
     grid-template-areas:
-      ". art kit ."
-      "who who who who";
+      "art"
+      "who"
+      "kit";
+    justify-items: center;
     align-content: start;
-    gap: 12px 0;
+    gap: 10px 0;
     padding: 10px 8px 22px;
     text-align: center;
   }
   .tn-loadout-seat[data-board][data-slot="a"] {
     grid-template-areas:
-      "who who who who"
-      ". art kit .";
+      "kit"
+      "who"
+      "art";
     align-content: end;
     padding: 22px 8px 10px;
   }
-  .tn-loadout-seat[data-board] > .tn-loadout-who,
-  .tn-loadout-seat[data-board][data-slot="a"] > .tn-loadout-who {
+  /* The parts stand on the button's grid, so they keep to the middle of the column by its rule. */
+  .tn-loadout-seat[data-board] > .tn-loadout-open {
+    justify-items: center;
+  }
+  .tn-loadout-seat[data-board] > .tn-loadout-who {
+    align-self: auto;
     margin: 0;
   }
 }
@@ -178,7 +204,7 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   /* Nothing beside the hero but its names; the spell and the enchantment are as wide under it as it is. */
   .tn-loadout-seat:not([data-shown="ITEMS"]) {
     --seat-kit: calc((var(--seat-art) - 4px) / 2);
-    --kit-flow: row;
+    --emblem-mini: 18px;
     --kit-apart: 6px 0 0;
     grid-template-columns: var(--seat-art) minmax(0, 1fr);
     grid-template-rows: auto auto;
@@ -187,49 +213,51 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
       "kit kit";
   }
   .tn-loadout-seat:not([data-shown="ITEMS"])[data-slot="a"] {
-    --kit-pack: flex-end;
     grid-template-columns: minmax(0, 1fr) var(--seat-art);
     grid-template-areas:
       "who art"
       "kit kit";
   }
   .tn-loadout-seat:not([data-shown="ITEMS"]) > .tn-loadout-who {
+    align-self: center;
     margin: 0;
   }
 }
-/* On a phone the items stand beside the hero, and under both who played it and with what. */
+/* On a phone the items stand beside the hero; under both, who played it, and under the names what with. */
 @media (max-width: 759.98px) {
   .tn-loadout-seat[data-shown="ITEMS"] {
-    /* The longest nicknames need every pixel beside the spell and the enchantment of a narrow phone. */
-    --seat-kit: clamp(20px, 10vw - 15px, 24px);
-    --seat-foot: calc(2 * var(--seat-kit) + 4px);
-    --kit-flow: row;
-    --kit-align: start;
-    --kit-apart: 8px 0 0;
+    --seat-kit: 24px;
+    --emblem-mini: 15px;
+    --kit-apart: 6px 0 0;
     --seat-item: minmax(0, 36px);
+    --seat-gone: 18px;
     --seat-gap: 2px;
+    --build-align: start;
     --build-apart: 0 0 0 6px;
-    grid-template-columns: var(--seat-art) minmax(0, calc(118px - var(--seat-foot))) var(--seat-foot) minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    grid-template-columns: var(--seat-art) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
     grid-template-areas:
-      "art items items ."
-      "who who kit .";
+      "art items"
+      "who who"
+      "kit kit";
     column-gap: 0;
   }
   .tn-loadout-seat[data-shown="ITEMS"][data-slot="a"] {
     --build-pack: end;
     --build-apart: 0 6px 0 0;
-    grid-template-columns: minmax(0, 1fr) var(--seat-foot) minmax(0, calc(118px - var(--seat-foot))) var(--seat-art);
+    grid-template-columns: minmax(0, 1fr) var(--seat-art);
     grid-template-areas:
-      ". items items art"
-      ". kit who who";
+      "items art"
+      "who who"
+      "kit kit";
   }
   .tn-loadout-seat[data-shown="ITEMS"] > .tn-loadout-who {
     align-self: start;
-    margin: 6px 4px 0 0;
+    margin: 6px 0 0;
   }
-  .tn-loadout-seat[data-shown="ITEMS"][data-slot="a"] > .tn-loadout-who {
-    margin: 6px 0 0 4px;
+  /* The spell, the emblems and the wheel of the arcana page keep to one line under the names. */
+  .tn-loadout-seat:not([data-shown="ITEMS"]) {
+    --emblem-mini: 15px;
   }
 }
 /* A game of which no spell and no enchantment is known keeps no place for them. */

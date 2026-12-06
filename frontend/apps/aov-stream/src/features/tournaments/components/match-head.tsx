@@ -61,13 +61,19 @@ export function seriesHeadOf(game: PublishedGame, locale = "vi-VN"): Head {
   }
 }
 
-function DuelTeam({ team, side }: { team: HeadTeam; side: "a" | "b" }) {
+/** One side of the board; `fades` once it has lost, unless the page is about a game either side may have won. */
+function DuelTeam({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fades: boolean }) {
   const open = team.known === false
   const name = (
     <TeamName wide={team.name} compact={team.shortName && team.name.length > HEAD_NAME ? team.shortName : team.name} />
   )
   return (
-    <span className="tn-duel-team" data-side={side} data-lost={team.lost || undefined} data-open={open || undefined}>
+    <span
+      className="tn-duel-team"
+      data-side={side}
+      data-lost={(fades && team.lost) || undefined}
+      data-open={open || undefined}
+    >
       {open ? (
         <span className="tn-duel-blank" aria-hidden="true" />
       ) : (
@@ -154,7 +160,8 @@ function UnderBoard({ facts, actions, more }: { facts?: ReactNode; actions?: Rea
 /**
  * The head a match shares with each of its games: both teams large around the score, on a stage lit by both.
  * `trail` says where the match stands, `round` and `bestOf` say what the match is, `center` takes the place of the
- * score while there is none, `scoreNote` says what the score counts when the page is about one game. Under the board
+ * score while there is none, `scoreNote` says what the score counts when the page is about one game (there the side
+ * that lost the match keeps its colour, as it may have won this game). Under the board
  * stand `facts`, `actions` and `more`; `foot` closes it.
  */
 export function MatchHead({
@@ -203,7 +210,7 @@ export function MatchHead({
               </span>
             </p>
             <h1 className="tn-duel-board">
-              <DuelTeam team={a} side="a" />
+              <DuelTeam team={a} side="a" fades={!scoreNote} />
               <span className="tn-duel-score">
                 {scored ? (
                   <>
@@ -216,7 +223,7 @@ export function MatchHead({
                   (center ?? <i>vs</i>)
                 )}
               </span>
-              <DuelTeam team={b} side="b" />
+              <DuelTeam team={b} side="b" fades={!scoreNote} />
             </h1>
             <UnderBoard facts={facts} actions={actions} more={more} />
           </header>

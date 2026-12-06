@@ -1,4 +1,5 @@
 import { useMemo, type CSSProperties } from "react"
+import { arcanaSectorCenter, arcanaSlotPlace } from "@aov/ui/lib/arcana-wheel"
 import { useWikiContext } from "../../context/wiki-context"
 import {
   ARCANA_PAGE_SLOTS,
@@ -10,7 +11,14 @@ import {
   type PagePiece,
   type PageTotal,
 } from "./build/arcana-page-model"
-import { ARCANA_COLORS, ARCANA_FAMILIES, arcanaRows, type ArcanaFamily, type WarehouseArcana } from "./use-item-catalog"
+import {
+  ARCANA_COLORS,
+  ARCANA_FAMILIES,
+  arcanaRows,
+  type ArcanaColor,
+  type ArcanaFamily,
+  type WarehouseArcana,
+} from "./use-item-catalog"
 import { useShowcaseTurn } from "../../lib/use-showcase-turn"
 import { pageArcanaOf } from "./build/build-arcana"
 import { CatalogShowcase, type ShowcaseIntro } from "../../components/catalog-showcase"
@@ -19,7 +27,7 @@ import "./warehouse-showcase-arcana.css"
 
 /** One line of the page on show: its gem for the light behind it, and the picture in each of its ten slots. */
 interface SceneLine {
-  color: string
+  color: ArcanaColor
   glow: string | null
   slots: (string | null)[]
 }
@@ -50,31 +58,8 @@ function picturesOfScene(scene: ArcanaScene) {
   return [...new Set(scene.lines.flatMap((line) => line.slots.filter((url): url is string => !!url)))]
 }
 
-/**
- * Where the slots stand, as the game draws its arcana screen: two rings, each color a third of them, red at the top,
- * purple at the lower right and green at the lower left. A third holds six slots on the outer ring, then four on the
- * inner one, each run going clockwise. Angles are degrees from the right, clockwise; radii are shares of the circle.
- */
-const SECTOR_CENTERS: Record<string, number> = { RED: -90, PURPLE: 30, GREEN: 150 }
-const OUTER = { radius: 43, step: 20, count: 6 }
-const INNER = { radius: 28, step: 26, count: 4 }
-
-function slotPlace(color: string, index: number) {
-  const ring = index < OUTER.count ? OUTER : INNER
-  const at = index < OUTER.count ? index : index - OUTER.count
-  const angle = ((SECTOR_CENTERS[color] + (at - (ring.count - 1) / 2) * ring.step) * Math.PI) / 180
-  return { x: 50 + ring.radius * Math.cos(angle), y: 50 + ring.radius * Math.sin(angle) }
-}
-
 /** The three spokes between the thirds, turned from pointing down: towards the lower left, the top and the lower right. */
 const SPOKES = [0, 120, 240]
-
-/** The middle of a color's third, between its two rings, where its light shines from. */
-function sectorCenter(color: string) {
-  const angle = (SECTOR_CENTERS[color] * Math.PI) / 180
-  const radius = (OUTER.radius + INNER.radius) / 2
-  return { x: 50 + radius * Math.cos(angle), y: 50 + radius * Math.sin(angle) }
-}
 
 function ArcanaScene({ scene, leaving }: { scene: ArcanaScene; leaving: boolean }) {
   return (
@@ -85,7 +70,8 @@ function ArcanaScene({ scene, leaving }: { scene: ArcanaScene; leaving: boolean 
           <span key={angle} className="wiki-arcana-scene-spoke" style={{ "--spoke": `${angle}deg` } as CSSProperties} />
         ))}
         {scene.lines.map((line, row) => {
-          const center = sectorCenter(line.color)
+          // Each third's light shines from its middle, between its two rings.
+          const center = arcanaSectorCenter(line.color)
           return (
             line.glow && (
               <img
@@ -104,7 +90,7 @@ function ArcanaScene({ scene, leaving }: { scene: ArcanaScene; leaving: boolean 
         <span className="wiki-arcana-scene-core">{scene.level}</span>
         {scene.lines.flatMap((line, row) =>
           line.slots.map((url, index) => {
-            const place = slotPlace(line.color, index)
+            const place = arcanaSlotPlace(line.color, index)
             const style = {
               "--piece-x": `${place.x}%`,
               "--piece-y": `${place.y}%`,

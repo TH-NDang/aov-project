@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { Link } from "react-router"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -11,18 +12,22 @@ import type { Finder } from "./find-question"
 import { HeroPortrait } from "./hero-portrait"
 import "./find-examples.css"
 
-/** Whom a question is about, in pictures; a question without anyone wears a clock. */
+/** Whom a question is about, in pictures, the bans behind the "no" sign; a question without anyone wears a clock. */
 function Pictures({ finder, question }: { finder: Finder; question: Question }) {
   const { teams } = finder.data.view.content
   const { team, pick, vs, banA } = question
-  const heroes = [...pick, ...vs, ...banA]
+  const heroes = [...pick, ...vs]
   const mark = team ? teams[team] : undefined
-  if (!heroes.length && !mark) return <StreamIcon name="clock" size={20} />
+  if (!heroes.length && !banA.length && !mark) return <StreamIcon name="clock" size={20} />
   return (
     <span className="tn-find-example-faces" aria-hidden="true">
       {team && <StreamImage src={mark?.logoUrl} darkSrc={mark?.logoDarkUrl} logo name={finder.names.team(team)} />}
       {heroes.map((hero) => (
-        <HeroPortrait key={hero.key} hero={hero} banned={banA.includes(hero)} />
+        <HeroPortrait key={hero.key} hero={hero} />
+      ))}
+      {banA.length > 0 && <BanSign />}
+      {banA.map((hero) => (
+        <HeroPortrait key={hero.key} hero={hero} banned />
       ))}
     </span>
   )

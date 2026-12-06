@@ -27,6 +27,7 @@ import { LANE_NAMES, LANES } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
 import { TeamStaff } from "../components/competition-people"
 import { FormMarks } from "../components/form-marks"
+import { MatchGlances } from "../components/match-glances"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
 import "../../../components/participant-list.css"
@@ -53,47 +54,49 @@ export function TeamPage() {
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
     <StreamShell bar={<PageBar title={text("Đội tuyển", "Team")} />}>
-      <StreamHead
-        title={
-          profile
-            ? text(`${profile.team.name} — Đội tuyển · AOV Stream`, `${profile.team.name} — Team · AOV Stream`)
-            : text("Đội tuyển — AOV Stream", "Team — AOV Stream")
-        }
-        description={
-          profile
-            ? text(
-                `${profile.team.name}, đội tuyển Liên Quân Mobile: đội hình, lịch thi đấu và kết quả các giải.`,
-                `${profile.team.name}, Arena of Valor team: roster, schedule and tournament results.`,
-              )
-            : undefined
-        }
-        noindex={!profile && competitions.isSuccess && !page.isPending}
-      />
-      <div className="cp-container pt-page">
-        {competitions.isPending || page.isPending ? (
-          <div
-            className="hub-skeleton-rows"
-            role="status"
-            aria-label={text("Đang tải đội tuyển", "Loading the team")}
-          />
-        ) : competitions.isError ? (
-          <div className="hub-state" role="alert">
-            <h1>{text("Chưa tải được đội tuyển", "The team could not be loaded")}</h1>
-            <p>{competitions.error.message}</p>
-            <button type="button" className="cp-button" onClick={() => void competitions.refetch()}>
-              {text("Thử lại", "Retry")}
-            </button>
-          </div>
-        ) : profile ? (
-          <TeamContent id={id} profile={profile} />
-        ) : (
-          <ParticipantMissing
-            title={text("Đội tuyển chưa có giải được công bố", "The team has no published tournament yet")}
-            back={text("Xem các đội tuyển", "See teams")}
-            to="/explore?kind=TEAM"
-          />
-        )}
-      </div>
+      <MatchGlances>
+        <StreamHead
+          title={
+            profile
+              ? text(`${profile.team.name} — Đội tuyển · AOV Stream`, `${profile.team.name} — Team · AOV Stream`)
+              : text("Đội tuyển — AOV Stream", "Team — AOV Stream")
+          }
+          description={
+            profile
+              ? text(
+                  `${profile.team.name}, đội tuyển Liên Quân Mobile: đội hình, lịch thi đấu và kết quả các giải.`,
+                  `${profile.team.name}, Arena of Valor team: roster, schedule and tournament results.`,
+                )
+              : undefined
+          }
+          noindex={!profile && competitions.isSuccess && !page.isPending}
+        />
+        <div className="cp-container pt-page">
+          {competitions.isPending || page.isPending ? (
+            <div
+              className="hub-skeleton-rows"
+              role="status"
+              aria-label={text("Đang tải đội tuyển", "Loading the team")}
+            />
+          ) : competitions.isError ? (
+            <div className="hub-state" role="alert">
+              <h1>{text("Chưa tải được đội tuyển", "The team could not be loaded")}</h1>
+              <p>{competitions.error.message}</p>
+              <button type="button" className="cp-button" onClick={() => void competitions.refetch()}>
+                {text("Thử lại", "Retry")}
+              </button>
+            </div>
+          ) : profile ? (
+            <TeamContent id={id} profile={profile} />
+          ) : (
+            <ParticipantMissing
+              title={text("Đội tuyển chưa có giải được công bố", "The team has no published tournament yet")}
+              back={text("Xem các đội tuyển", "See teams")}
+              to="/explore?kind=TEAM"
+            />
+          )}
+        </div>
+      </MatchGlances>
     </StreamShell>
   )
 }

@@ -28,7 +28,7 @@ function game(
     synced: true,
     live,
     ended: length !== null,
-    draft: { start, locked, turns: [] },
+    draft: { start, locked },
     sync: { url: "", startSecond: from, pauses: [] },
     winner: null,
     events: [],
@@ -68,7 +68,7 @@ test("the place of the video is a phase of a game or the time between games", ()
 })
 
 test("a draft without a lock lasts to 0:00, and one without either to the next game", () => {
-  assert.equal(words(placeAt([{ ...second, draft: { start: 3154, locked: null, turns: [] } }], 3700)), "draft 2 0")
+  assert.equal(words(placeAt([{ ...second, draft: { start: 3154, locked: null } }], 3700)), "draft 2 0")
   const open = game(2, 3154, null, null, null)
   assert.equal(words(placeAt([first, open, third], 5000)), "draft 2 0")
   assert.equal(words(placeAt([first, open, third], 5363)), "draft 3 0")
@@ -143,27 +143,15 @@ test("the stretch between two games keeps its key until the video enters a game"
   assert.equal(phaseRange(placeAt([unplaced], 700), 700, VIDEO), null, "no game has a place in the video")
 })
 
-test("every turn, edge and moment is a stop, in order, and a moment is the stop of its second", () => {
-  const turned: GameChapter = {
-    ...second,
-    draft: {
-      start: 3154,
-      locked: 3490,
-      turns: [
-        { order: 1, kind: "BAN", side: "BLUE", hero: { name: "A" }, atSecond: 3166 },
-        { order: 2, kind: "BAN", side: "RED", hero: { name: "B" }, atSecond: null },
-      ],
-    },
-  }
+test("every edge and moment is a stop, in order, and a moment is the stop of its second", () => {
   const events: TimelineEvent[] = [
     { id: "g2|b", kind: "OBJECTIVE", at: 4520, side: "RED", objective: "TURRET" },
     { id: "g2|a", kind: "OBJECTIVE", at: 3851, side: "BLUE", objective: "ABYSSAL_DRAGON" },
   ]
   assert.deepEqual(
-    markSeconds([turned, unplaced], events).map(({ second: at, eventId }) => [at, eventId]),
+    markSeconds([second, unplaced], events).map(({ second: at, eventId }) => [at, eventId]),
     [
       [3154, null],
-      [3166, null],
       [3490, null],
       [3718, null],
       [3851, "g2|a"],

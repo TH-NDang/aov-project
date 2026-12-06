@@ -1,6 +1,8 @@
 /* The prize money: the sum large, the medals as cards in their metal, the other places as a ladder, the awards as
-   tickets. */
+   tickets. The board takes the width of its column and lays the medals out by its own width, so a long sum never
+   pushes it past the column. */
 .tn-prize {
+  container: tn-prize / inline-size;
   display: grid;
   gap: 12px;
 }
@@ -20,7 +22,7 @@
 .tn-prize > header > strong {
   color: var(--aov-medal-gold);
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 34px;
   font-variant-numeric: tabular-nums;
 }
@@ -38,6 +40,7 @@
   padding: 0;
   list-style: none;
 }
+/* Plain fr tracks: a card is never narrower than its sum, which does not wrap. */
 .tn-prize-medals {
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr;
@@ -73,7 +76,7 @@
 .tn-prize-medals strong {
   color: var(--hub-text);
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 28px;
   font-variant-numeric: tabular-nums;
 }
@@ -141,20 +144,28 @@
 .tn-prize-awards > li > strong {
   color: var(--hub-text);
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .tn-prize-awards > li > small {
   color: var(--hub-muted);
   font-size: 12px;
 }
-@media (max-width: 899.98px) {
+/* A board too narrow for three medals side by side, on a phone or in a narrow column, gives the champion a row of its
+   own and the other two the row below, halves of it; where their sums are too long for that, a row each. */
+@container tn-prize (max-width: 719.98px) {
   .tn-prize-medals {
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .tn-prize-medals > li {
+    flex: 1 1 0;
   }
   .tn-prize-medals > li[data-place="1"] {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
+}
+@media (max-width: 899.98px) {
   .tn-prize-medals > li {
     padding: 12px;
   }

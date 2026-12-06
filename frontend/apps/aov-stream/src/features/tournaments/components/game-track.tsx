@@ -4,6 +4,7 @@ import { ObjectiveMark } from "../../../components/objective-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WatchLink } from "../../../components/watch-link"
+import type { FightRow } from "../../../lib/fight-story"
 import { trackLanes, type TimelineRow } from "../../../lib/series-model"
 import { clock } from "../../../lib/tournament-model"
 import { momentAt } from "../../../lib/watch-rows"
@@ -17,25 +18,31 @@ export const OBJECTIVE_NAMES: Record<ObjectiveKind, readonly [string, string]> =
   OTHER: ["Chiếm mục tiêu", "Took an objective"],
 }
 
+/** A fight on the line of time: the half of the team that came out ahead, nothing for an even one, and its words. */
+export type TrackFight = { row: FightRow; slot: "a" | "b" | null; label: string }
+
 /**
  * The objectives of a game along the time it took, one team above the line and the other below it. `order` is the side
  * drawn above, then the one below. With `labelOf`, which says what watching a moment shows, each leads into the video.
+ * `fights` stand on the line itself, each leading to its card further down the page.
  */
 export function GameTrack({
   game,
   rows,
   order,
   labelOf,
+  fights = [],
 }: {
   game: PublishedGame
   rows: TimelineRow[]
   order: [Side, Side]
   labelOf: ((row: Pick<TimelineRow, "event" | "side">) => string) | null
+  fights?: TrackFight[]
 }) {
   const { text } = useStreamLocale()
   const { seriesId, number } = game.content
-  const last = rows.at(-1)!.event.atSeconds
-  const seconds = Math.max(game.content.durationSeconds ?? 0, last)
+  const last = Math.max(rows.at(-1)?.event.atSeconds ?? 0, fights.at(-1)?.row.fight.toSeconds ?? 0)
+  const seconds = Math.max(game.content.durationSeconds ?? 0, last, 1)
   const lanes = trackLanes(rows, seconds)
   const kinds = [...new Set(rows.map((row) => row.event.objective ?? "OTHER"))]
   // A mark every two minutes, or every five of a long game.
@@ -112,12 +119,40 @@ export function GameTrack({
           </section>
         )
       })}
-      <div className="tn-objectives-line" aria-hidden="true">
+      <div className="tn-objectives-line" data-fights={fights.length > 0 || undefined}>
+        {/* Where fights stand on the line, its minutes are notches: each fight and objective tells its own time. */}
         {marks.map((mark) => (
-          <span key={mark} style={{ "--at": mark / seconds } as CSSProperties}>
-            {mark / 60}′
+          <span key={mark} style={{ "--at": mark / seconds } as CSSProperties} aria-hidden="true">
+            {!fights.length && `${mark / 60}′`}
           </span>
         ))}
+        {fights.length > 0 && (
+          <ol aria-label={text("Giao tranh", "Fights")}>
+            {fights.map(({ row, slot, label }) => (
+              <li
+                key={row.fight.id}
+                style={
+                  {
+                    "--from": row.fight.fromSeconds / seconds,
+                    "--to": Math.min(1, row.fight.toSeconds / seconds),
+                  } as CSSProperties
+                }
+              >
+                <a
+                  href={`#${game.id}-fight-${row.number}`}
+                  className="tn-objectives-fight"
+                  data-slot={slot ?? undefined}
+                  data-side={row.ahead ?? undefined}
+                  data-highlight={row.fight.highlight || undefined}
+                  aria-label={label}
+                  title={label}
+                >
+                  {row.number}
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </div>
   )

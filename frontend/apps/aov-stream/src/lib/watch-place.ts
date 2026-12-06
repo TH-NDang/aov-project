@@ -1,6 +1,6 @@
 import type { PublishedGame, Selection } from "@aov/community-contracts"
 import { gameToVideo, videoToGame } from "@aov/ui/lib/game-video"
-import { present } from "./tournament-model.ts"
+import { orderedParticipants, present } from "./tournament-model.ts"
 import { lastOf, WATCH } from "./watch-story.ts"
 import {
   timed,
@@ -13,7 +13,6 @@ import {
   type TimedChapter,
   type WatchMatch,
   type WatchTeam,
-  type WatchTurn,
 } from "./watch-types.ts"
 
 /** The pause of the broadcast a second of the video lies in, as seconds of the video. */
@@ -134,27 +133,14 @@ export function scoreAt(match: Scored, place: Place | null): Score {
   return scoreAfter(match, endedAt(place))
 }
 
-/** The draft of a game at a second of its video: what has been made, and the turns being decided together. */
-export function draftAt(chapter: Chapter, second: number): (WatchTurn & { made: boolean; open: boolean })[] {
-  const turns = chapter.turns.map((turn) => ({
-    ...turn,
-    made: turn.second != null && turn.second <= second,
-    open: false,
-  }))
-  const first = turns.findIndex((turn) => !turn.made)
-  for (let index = first; index >= 0 && index < turns.length; index++) {
-    const turn = turns[index]
-    if (turn.kind !== turns[first].kind || turn.side !== turns[first].side) break
-    turn.open = true
-  }
-  return turns
-}
-
 const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"]
 /** Seconds after the last recorded moment from which the counts may be behind, unless the game ends within them. */
 export const SILENT = 90
 
-/** What each team has taken up to a second of the game. `upTo`: the second the records of the game end at. */
+/**
+ * What each team has taken up to a second of the game. Where its fights read the scoreboard, the kills are the board
+ * of the last fight that ended. `upTo`: the second the records of the game end at.
+ */
 export function countsAt(
   chapter: Chapter,
   clock: number,
@@ -164,38 +150,52 @@ export function countsAt(
   B: Partial<Record<MomentKind, number>>
   upTo: number | null
 } {
-  const last = chapter.moments.at(-1)?.at
-  const kinds = COUNTED.filter((kind) => chapter.moments.some((moment) => moment.kind === kind))
-  const taken = (team: WatchTeam): Partial<Record<MomentKind, number>> =>
-    Object.fromEntries(
-      kinds.map((kind) => [
-        kind,
-        chapter.moments
+  const ends = [...chapter.moments.map(({ at }) => at), ...chapter.fights.map(({ to }) => to)]
+  const last = ends.length ? Math.max(...ends) : undefined
+  const boards = chapter.fights.filter((fight) => fight.board)
+  const kinds = COUNTED.filter(
+    (kind) => chapter.moments.some((moment) => moment.kind === kind) || (kind === "KILL" && boards.length > 0),
+  )
+  const count = (team: WatchTeam, kind: MomentKind) =>
+    kind === "KILL" && boards.length
+      ? Math.max(0, ...boards.filter((fight) => fight.to <= clock).map((fight) => fight.board![team]))
+      : chapter.moments
           .filter((moment) => moment.team === team && moment.kind === kind && moment.at <= clock)
-          .reduce((sum, moment) => sum + moment.count, 0),
-      ]),
-    )
+          .reduce((sum, moment) => sum + moment.count, 0)
+  const taken = (team: WatchTeam): Partial<Record<MomentKind, number>> =>
+    Object.fromEntries(kinds.map((kind) => [kind, count(team, kind)]))
   const silent = last != null && clock > last + SILENT && chapter.length != null && chapter.length - last > SILENT
   return { kinds, A: taken("A"), B: taken("B"), upTo: silent ? last : null }
 }
 
+/** A game before the one being drafted, with the heroes each team played in it lane by lane; null where none is known. */
+export interface UsedGame {
+  game: PublishedGame
+  A: (Selection | null)[]
+  B: (Selection | null)[]
+}
+
+/** Whether a game is the last its series can have, in which each team may again pick the heroes it played before. */
+export function picksAgain(story: Story, chapter: Chapter): boolean {
+  return !chapter.game.series.repeatPicksAllowed && story.bestOf > 1 && chapter.number >= story.bestOf
+}
+
 /**
- * The heroes each team played in the earlier games, while it may not pick them again: not in the last possible game. Of
- * a game that is not published nobody can say whom it took, so after one there are none.
+ * The games before one, with the heroes each team played, while it may not pick them again: not where repeats are
+ * allowed, nor in the last possible game. Of a game that is not published nobody can say whom it took, so after one
+ * there are none.
  */
-export function usedBefore(
-  story: Story,
-  chapter: Chapter,
-): Record<WatchTeam, { hero: Selection; game: PublishedGame }[]> {
-  const used: ReturnType<typeof usedBefore> = { A: [], B: [] }
-  const free = chapter.game.series.repeatPicksAllowed || (story.bestOf > 1 && chapter.number >= story.bestOf)
-  if (free || chapter.index < chapter.number - 1) return used
-  for (const { game } of story.chapters.slice(0, chapter.index))
-    for (const side of game.content.sides) {
-      const heroes = used[side.teamId === story.teams?.[0] ? "A" : "B"]
-      for (const { hero } of side.participants) if (present(hero)) heroes.push({ hero, game })
-    }
-  return used
+export function usedBefore(story: Story, chapter: Chapter): UsedGame[] {
+  if (chapter.game.series.repeatPicksAllowed || picksAgain(story, chapter)) return []
+  if (chapter.index < chapter.number - 1) return []
+  return story.chapters.slice(0, chapter.index).map(({ game }) => {
+    const used: UsedGame = { game, A: [], B: [] }
+    for (const side of game.content.sides)
+      used[side.teamId === story.teams?.[0] ? "A" : "B"] = orderedParticipants(side.participants).map(({ hero }) =>
+        present(hero) ? hero : null,
+      )
+    return used
+  })
 }
 
 /** Whether the viewer has come far enough into the story to be told who won a game. */

@@ -22,7 +22,7 @@ function Mark({ kind }: { kind: keyof typeof MARKS }) {
 
 /**
  * An item a player had, with a bolt where it has an effect to set off and a shield where it was bought for protection.
- * One that went into another or was sold steps back; a sold one is crossed out as well.
+ * One that went into another or was sold steps back.
  */
 export function BuildItem({ catalog, built, fate = "HELD" }: { catalog: Catalog; built: BuiltItem; fate?: Fate }) {
   const active = !!findReference(catalog, "items", built.item)?.active

@@ -51,11 +51,6 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
-.tn-match-games {
-  display: grid;
-  min-width: 0;
-  gap: 12px;
-}
 @media (max-width: 899.98px) {
   .tn-match-page {
     gap: 24px;

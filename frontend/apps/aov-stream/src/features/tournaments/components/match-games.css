@@ -1,0 +1,5 @@
+.tn-match-games {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}

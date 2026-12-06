@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 import { Link } from "react-router"
+import { BanSign } from "@aov/ui/components/draft-marks"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clubBans } from "../../../lib/club-model"
 import { gamesText } from "../../../lib/feed-words"
@@ -47,6 +48,7 @@ function Ban({
   return (
     <Link
       className="tn-club-ban"
+      data-whose={whose}
       data-counts={!shares || undefined}
       to={statsHref(data.view.id, {
         question: { team: record.teamId, [whose === "own" ? "banA" : "banB"]: [hero] },
@@ -85,15 +87,22 @@ function Bans({
   const shown = shownGames(record)
   const all = record.games.length
   const notes = [
-    shown < all && text(`${shown} trong ${all} ván có ghi lượt cấm`, `${shown} of ${all} games record their bans`),
+    shown < all && text(`có ghi lượt cấm ở ${shown}/${all} ván`, `${shown} of ${all} games record their bans`),
     bans.length > 0 &&
       (own
-        ? text("vạch đứng là mức của các đội khác", "the upright line is what the others ban")
-        : text("vạch đứng là mức khi gặp đội khác", "the upright line is what the others meet")),
+        ? text("vạch dọc là tỷ lệ của các đội khác", "the tick is the share of the other teams")
+        : text("vạch dọc là tỷ lệ khi gặp đội khác", "the tick is the share against other teams")),
   ]
+  const title = own ? text("Hay cấm", "Usual bans") : text("Bị cấm khi gặp đội này", "Banned against this team")
   return (
     <Section
-      title={own ? text("Hay cấm", "Usual bans") : text("Bị cấm khi gặp đội này", "Banned against this team")}
+      title={
+        <span className="tn-club-ban-title">
+          <BanSign size={18} />
+          {title}
+        </span>
+      }
+      toc={title}
       note={notes.filter(Boolean).join(", ")}
     >
       {bans.length ? (

@@ -1,12 +1,15 @@
 import type { GameContent, PublishedGame, Side, TimelineEvent, VodPause } from "@aov/community-contracts"
 import { gameToVideo, orderedPauses } from "@aov/ui/lib/game-video"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
+import { fightStory } from "./fight-story.ts"
 import {
   timed,
   type Chapter,
   type MomentKind,
+  type Score,
   type Story,
   type TimedChapter,
+  type WatchFight,
   type WatchMoment,
   type WatchTeam,
   type WatchTurn,
@@ -72,23 +75,56 @@ function momentsOf(content: GameContent, teamOf: TeamOf): WatchMoment[] {
   return moments
 }
 
-/** A turn nobody timed is shown with the next one that is, or else as the draft is locked. */
+/** The teamfights of a game in the order they began, each with the objectives taken while it lasted. */
+function fightsOf(content: GameContent, teamOf: TeamOf): WatchFight[] {
+  const score = (of: Record<Side, number> | null): Score | null => {
+    if (!of) return null
+    const by: Score = { A: 0, B: 0 }
+    by[teamOf("BLUE")] = of.BLUE
+    by[teamOf("RED")] = of.RED
+    return by
+  }
+  return fightStory(content).rows.flatMap((row) => {
+    if (row.kind !== "FIGHT") return []
+    const taken: WatchFight["taken"] = []
+    for (const event of row.objectives) {
+      const kind = kindOf(event)
+      const team = event.side ? teamOf(event.side) : null
+      const same = taken.find((item) => item.kind === kind && item.team === team)
+      if (same) same.count += 1
+      else taken.push({ kind, count: 1, team })
+    }
+    const { fight } = row
+    return [
+      {
+        number: row.number,
+        from: fight.fromSeconds,
+        to: fight.toSeconds,
+        second: null,
+        until: null,
+        team: row.ahead && teamOf(row.ahead),
+        trade: row.trade,
+        lives: score(row.lives),
+        board: score(row.board),
+        place: fight.place ?? null,
+        highlight: fight.highlight,
+        taken,
+      },
+    ]
+  })
+}
+
+/** The turns of the draft in their order. A second of the video an older game still holds for a turn is not read. */
 function turnsOf(content: GameContent, teamOf: TeamOf): WatchTurn[] {
-  const turns = [...(content.draft?.turns ?? [])].sort((a, b) => a.order - b.order)
-  let next = content.draft?.lockedSecond ?? null
-  const seconds = [...turns]
-    .reverse()
-    .map((turn) => (next = turn.atSecond ?? next))
-    .reverse()
-  return turns.map((turn, index) => ({
-    order: turn.order,
-    kind: turn.kind,
-    side: turn.side,
-    team: teamOf(turn.side),
-    hero: turn.hero ?? null,
-    second: seconds[index],
-    own: turn.atSecond != null,
-  }))
+  return [...(content.draft?.turns ?? [])]
+    .sort((a, b) => a.order - b.order)
+    .map((turn) => ({
+      order: turn.order,
+      kind: turn.kind,
+      side: turn.side,
+      team: teamOf(turn.side),
+      hero: turn.hero ?? null,
+    }))
 }
 
 /** Pauses that hold the same second of the game are one. */
@@ -110,8 +146,9 @@ function chapterOf(game: PublishedGame, index: number, teams: Story["teams"], fa
   const link = linkOf(content.sourceUrl)
   const zero = link.video ? (content.sourceTimestampSeconds ?? null) : null
   const moments = momentsOf(content, teamOf)
-  const last = moments.at(-1)
-  const length = content.durationSeconds || (last ? last.at + 60 : null)
+  const fights = fightsOf(content, teamOf)
+  const ends = [...moments.map(({ at }) => at), ...fights.map(({ to }) => to)]
+  const length = content.durationSeconds || (ends.length ? Math.max(...ends) + 60 : null)
   const chapter: Chapter = {
     index,
     number: content.number,
@@ -131,6 +168,7 @@ function chapterOf(game: PublishedGame, index: number, teams: Story["teams"], fa
     seconds: 0,
     span: null,
     moments,
+    fights,
     turns: turnsOf(content, teamOf),
     sides: { A: sideOf(first), B: sideOf(second) },
     winner: content.winner ? teamOf(content.winner) : null,
@@ -159,6 +197,7 @@ function clockParts(chapter: Chapter, zero: number, length: number) {
   chapter.zero = zero
   chapter.end = second(length)
   for (const moment of chapter.moments) moment.second = second(moment.at)
+  for (const fight of chapter.fights) Object.assign(fight, { second: second(fight.from), until: second(fight.to) })
   if (start != null && start < zero && (lock == null || (lock > start && lock <= zero))) {
     chapter.draftStart = start
     chapter.lock = lock
@@ -181,7 +220,7 @@ function clockParts(chapter: Chapter, zero: number, length: number) {
 function loseTimes(chapter: Chapter) {
   Object.assign(chapter, { timing: "NONE", zero: null, end: null, draftStart: null, lock: null, parts: [] })
   for (const moment of chapter.moments) moment.second = null
-  for (const turn of chapter.turns) Object.assign(turn, { second: null, own: false })
+  for (const fight of chapter.fights) Object.assign(fight, { second: null, until: null })
 }
 
 /** No two games of a video overlap: the next one cuts the one before it, unless it would begin before that one did. */

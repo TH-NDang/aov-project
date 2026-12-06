@@ -78,8 +78,39 @@
   background: var(--hub-hover);
 }
 .tn-today-card li[data-state="live"] > a {
-  border-color: color-mix(in srgb, var(--hub-red) 60%, transparent);
-  background: color-mix(in srgb, var(--hub-red) 8%, var(--hub-bg));
+  border-color: color-mix(in srgb, var(--hub-red) 38%, transparent);
+  background: color-mix(in srgb, var(--hub-red) 5%, var(--hub-bg));
+}
+/* A match without its hour yet keeps the column of the hours empty. */
+.tn-today-card li > :is(a, .tn-today-open) {
+  grid-column: 2;
+}
+/* Without an hour to stand by, its dot stands by the middle of the slot; alone, it needs no line. */
+.tn-today-card li[data-state="open"]::after {
+  top: calc(50% - 6px);
+  border-color: var(--hub-border-strong);
+}
+.tn-today-card li[data-state="open"]:only-child::before {
+  display: none;
+}
+/* The matches of a round not paired yet, as one open slot. */
+.tn-today-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0 0 0 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--hub-border-strong);
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-today-open > strong {
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 600;
 }
 .tn-today-side {
   --stream-image-size: 24px;
@@ -93,10 +124,17 @@
   font-weight: 600;
   line-height: 20px;
 }
+/* A long name takes a second line rather than lose its end. */
 .tn-today-side > span:not(.stream-image) {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+/* An open slot says in full which match it waits for, on as many lines as it takes. */
+.tn-today-side[data-open] > span:not(.stream-image) {
+  -webkit-line-clamp: none;
 }
 .tn-today-side > b {
   font-size: 15px;
@@ -104,7 +142,7 @@
 }
 .tn-today-side[data-won] > b {
   color: var(--result-won);
-  font-weight: 800;
+  font-weight: 700;
 }
 .tn-today-side[data-lost] {
   color: var(--result-lost);
@@ -122,6 +160,39 @@
   color: var(--hub-red);
   font-weight: 700;
 }
+/* A phone's row: the first team, the score, the second team mirrored, so the scores meet in the middle. The hour and
+   its dot stand level with the row. */
+.tn-today-card li[data-row] > a {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  padding: 9px 10px;
+}
+.tn-today-card li[data-row] > time {
+  padding-top: 13px;
+}
+.tn-today-card li[data-row]::before {
+  top: 18px;
+}
+.tn-today-card li[data-row]::after {
+  top: 17px;
+}
+.tn-today-card li[data-row] .tn-today-side {
+  gap: 7px;
+}
+.tn-today-card li[data-row] .tn-today-side[data-side="b"] {
+  text-align: right;
+}
+.tn-today-vs {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+/* What still needs words, under the row. */
+.tn-today-card li[data-row] [data-tag] {
+  grid-column: 1 / -1;
+}
 .tn-today-card > footer {
   display: flex;
   align-items: center;
@@ -134,60 +205,34 @@
 }
 .tn-today-card > footer button {
   display: inline-flex;
+  min-height: 32px;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
   padding: 0;
   border: 0;
+  border-radius: 4px;
   background: none;
   color: var(--hub-accent);
+  cursor: pointer;
   font-size: 13px;
   font-weight: 600;
 }
-/* What comes next, as a ticket: the day on the stub, what is played on it beside. */
-.tn-next {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--hub-border);
-  border-radius: var(--hub-radius);
-  background: var(--hub-surface);
+.tn-today-card > footer button:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
 }
-.tn-next-day {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  padding: 12px 8px;
-  border-right: 2px dashed var(--hub-border);
-  background: color-mix(in srgb, var(--hub-accent) 10%, var(--hub-surface));
+/* The day before, or the way back to the day the card is read at: quiet, as the card's own business. */
+.tn-today-day {
+  margin-left: -3px;
 }
-.tn-next-day small {
-  color: var(--hub-accent);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-.tn-next-day b {
-  color: var(--hub-text);
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 30px;
-}
-.tn-next-what {
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  padding: 12px 16px;
+.tn-today-card > footer .tn-today-day {
   color: var(--hub-text-soft);
-  font-size: 13px;
-  line-height: 18px;
 }
-.tn-next-what strong {
+.tn-today-card > footer .tn-today-day:hover {
   color: var(--hub-text);
-  font-size: 15px;
-  font-weight: 700;
+}
+.tn-today-all {
+  margin-left: auto;
 }
 @media (max-width: 899.98px) {
   .tn-today-card > ol {

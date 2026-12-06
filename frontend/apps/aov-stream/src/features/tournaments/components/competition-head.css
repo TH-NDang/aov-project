@@ -25,6 +25,10 @@
 .tn-head[data-picture] > .tn-head-main {
   padding-top: clamp(112px, 13vw, 196px);
 }
+/* While it is played, a band of the cover is enough: the page starts with what is on now. */
+[data-status="ONGOING"] > .tn-head[data-picture] > .tn-head-main {
+  padding-top: clamp(56px, 6vw, 88px);
+}
 /* The circuit the season belongs to, said in words over the name. */
 .tn-head-circuit {
   display: flex;
@@ -39,7 +43,7 @@
 }
 .tn-head-circuit > :last-child {
   color: #fff;
-  font-weight: 800;
+  font-weight: 700;
 }
 .tn-head-name {
   display: flex;
@@ -121,6 +125,9 @@
   .tn-head[data-picture] > .tn-head-main {
     padding-top: 104px;
   }
+  [data-status="ONGOING"] > .tn-head[data-picture] > .tn-head-main {
+    padding-top: 48px;
+  }
   .tn-head-circuit {
     margin-bottom: 2px;
     font-size: 12px;
@@ -134,8 +141,8 @@
     margin: -6px 0 8px;
   }
   .tn-head-facts {
-    gap: 6px 14px;
-    font-size: 13px;
+    gap: 4px 12px;
+    font-size: 12px;
     line-height: 18px;
   }
   .tn-head-end {

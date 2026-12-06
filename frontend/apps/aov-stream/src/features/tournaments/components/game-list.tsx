@@ -10,7 +10,8 @@ const GAMES = 20
 
 /**
  * Games of a competition, one a line, more of them as the reader scrolls. `asked` are the heroes that stand out of their
- * lines; `name` tells one list of a page from another, so that a new list starts from its top.
+ * lines; `name` tells one list of a page from another, so that a new list starts from its top. The games of one match
+ * stand together.
  */
 export function GameList({
   view,
@@ -28,16 +29,14 @@ export function GameList({
   return (
     <>
       <ul className="tn-lines">
-        {rows.map((item, index) => (
-          <li key={item.game.id}>
-            <GameLine
-              view={view}
-              found={item}
-              asked={asked}
-              follows={rows[index - 1]?.game.seriesId === item.game.seriesId}
-            />
-          </li>
-        ))}
+        {rows.map((item, index) => {
+          const follows = rows[index - 1]?.game.seriesId === item.game.seriesId
+          return (
+            <li key={item.game.id} data-follows={follows || undefined}>
+              <GameLine view={view} found={item} asked={asked} follows={follows} />
+            </li>
+          )
+        })}
       </ul>
       <InfiniteScroll
         query={loader}

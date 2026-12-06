@@ -50,7 +50,7 @@ export function CompetitionHead({
   const prizes = prizeTotal(plan.prizes ?? [])
   const prizeSum = prizes.sum
   return (
-    <div ref={head} data-place-head="">
+    <div ref={head} data-place-head="" data-status={status ?? undefined}>
       <Stage
         tint={tournament.name}
         lights={[{ src: tournament.logoUrl, darkSrc: tournament.logoDarkUrl, at: "left" }]}

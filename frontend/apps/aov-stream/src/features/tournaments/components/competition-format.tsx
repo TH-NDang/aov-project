@@ -4,6 +4,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { codeName, playedOrder, STAGE_FORMAT_NAMES } from "../../../lib/competition-model"
 import { stageName } from "../../../lib/match-labels"
+import { recordBoard, type RecordBoard } from "../../../lib/record-board"
 import { stagePhases } from "../../../lib/stage-phases"
 import { PatchPeek } from "./patch-peek"
 import { Section } from "./section"
@@ -62,10 +63,15 @@ function Patch({ patch }: { patch: StagePatch }) {
   )
 }
 
-/** The rules of a stage as short lines, each said once. */
-function stageRules(stage: CompetitionStage, text: (vi: string, en: string) => string) {
+/** The rules of a stage as short lines, each said once; `board` where the stage is played on records. */
+function stageRules(stage: CompetitionStage, board: RecordBoard | null, text: (vi: string, en: string) => string) {
   const roundRobin = stage.format === "ROUND_ROBIN"
   return [
+    board &&
+      text(
+        `${board.need} thắng đi tiếp, ${board.need} thua bị loại`,
+        `${board.need} wins go through, ${board.need} losses are out`,
+      ),
     roundRobin && stage.legs > 1 && text(`Đấu ${stage.legs} lượt`, `${stage.legs} legs`),
     roundRobin &&
       stage.advance > 0 &&
@@ -89,27 +95,33 @@ function stageRules(stage: CompetitionStage, text: (vi: string, en: string) => s
   ].filter((rule): rule is string => !!rule)
 }
 
-/** How a competition is played: each stage in order with its dates, its rules and the game updates used in it. */
+/**
+ * How a competition is played: each stage in order as a card with its dates, its rules and the game updates used in
+ * it. A stage played on records says so with its rounds, as Swiss stages are often stored without a named format.
+ */
 export function CompetitionFormat({ view }: { view: CompetitionView }) {
   const { text, languageTag } = useStreamLocale()
   const { plan } = view.content
   if (!plan.stages.length) return null
   const phases = new Map(stagePhases(view).map((phase) => [phase.stage.code, phase]))
   const day = (value: string) => formatCalendarDate(value, undefined, languageTag)
+  const patched = plan.stages.some((stage) => !!stage.patches?.length)
   return (
-    <Section title={text("Thể thức và bản cập nhật", "Format and game updates")}>
+    <Section title={patched ? text("Thể thức và bản cập nhật", "Format and game updates") : text("Thể thức", "Format")}>
       <ol className="tn-format">
         {playedOrder(plan.stages, plan.matches).map((stage) => {
           const phase = phases.get(stage.code)
-          const rules = stageRules(stage, text)
+          const board = recordBoard(view, stage)
+          const rules = stageRules(stage, board, text)
+          const type = board
+            ? text(`Swiss · ${board.rounds} lượt`, `Swiss · ${board.rounds} rounds`)
+            : codeName(STAGE_FORMAT_NAMES, stage.format, text)
           return (
             <li key={stage.code}>
               <header>
                 <h3>{stageName(stage.name)}</h3>
                 <p>
-                  <span>
-                    {codeName(STAGE_FORMAT_NAMES, stage.format, text) ?? text("Lịch riêng", "Custom schedule")}
-                  </span>
+                  {type && <span>{type}</span>}
                   <span>
                     <BestOf games={stage.bestOf} />
                   </span>

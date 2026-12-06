@@ -1,4 +1,4 @@
-import type { DraftTurn, GameContent, Side } from "@aov/community-contracts"
+import type { GameContent, Side } from "@aov/community-contracts"
 import type { MarkPart } from "./observation-marks"
 import { pauseSpans } from "./pauses"
 import { chapterVideo, knownEnd, recordedUntil, type GameChapter } from "./series-vod"
@@ -138,12 +138,11 @@ export function retimeRange(
     return range(Math.min(first, chapter.end), Math.max(before, chapter.end))
   }
   const draft = chapter.draft
-  const timed = (turns: DraftTurn[]) => turns.flatMap((turn) => (turn.atSecond == null ? [] : [turn.atSecond]))
   const after = neighbours.previousEnd != null ? neighbours.previousEnd + 1 : 0
   if (target.kind === "gameStart") {
     if (!chapter.live) return null
     const length = knownEnd(chapter) - chapter.start
-    const min = draft ? Math.max(draft.start, draft.locked ?? 0, ...timed(draft.turns)) : Math.min(after, chapter.start)
+    const min = draft ? Math.max(draft.start, draft.locked ?? 0) : Math.min(after, chapter.start)
     // A game that already runs past the limit may still be pulled back.
     return range(min, Math.max(before - length, chapter.start))
   }
