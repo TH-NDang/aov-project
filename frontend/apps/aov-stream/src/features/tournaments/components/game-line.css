@@ -135,7 +135,7 @@
   display: grid;
   min-width: 0;
 }
-/* The name, then the cup and the word for the team that won: the one mark of the result on the line. */
+/* The name, then VICTORY for the team that won: the one mark of the result on the line, under the name if need be. */
 .tn-line-name > span {
   display: flex;
   min-width: 0;
@@ -147,15 +147,7 @@
   flex-direction: row-reverse;
 }
 .tn-line-win {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  color: var(--hub-accent-strong);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 16px;
-  white-space: nowrap;
+  --victory-size: 12px;
 }
 .tn-line-name strong {
   min-width: 0;
@@ -411,16 +403,5 @@
   }
   .tn-line-bans[data-many="more"] {
     --ban-small: 18px;
-  }
-}
-/* Side by side, until the teams have room for it, the cup alone marks the winner and the word is left to be read. */
-@container tn-line (min-width: 760px) and (max-width: 1017.98px) {
-  .tn-line-win > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }

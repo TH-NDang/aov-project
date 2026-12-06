@@ -18,20 +18,23 @@ import { nicknameOf } from "./loadout-names"
 import { LoadoutSeat, type Shown } from "./loadout-seat"
 import { TeamName } from "./match-row"
 import { ReferenceArt } from "./reference-art"
+import { VictoryMark } from "./victory-mark"
 import "./game-lineup.css"
 
 type Slot = "a" | "b"
 type DraftTurns = ReturnType<typeof draftTurns>
 
-/** The turn of the draft a hero was taken at, on the corner of its picture. */
-function TurnMark({ turn, className }: { turn: number | null; className: string }) {
+/** The turn of the draft a hero was banned at, under its picture; pointed at, it says so in words. */
+function BanTurn({ turn }: { turn: number | null }) {
   const { text } = useStreamLocale()
   if (!turn) return null
   return (
     <>
-      <small className={className} aria-hidden="true">
-        {turn}
-      </small>
+      <Tip label={text(`Cấm ở lượt ${turn}`, `Banned at turn ${turn}`)}>
+        <small className="tn-ban-turn" aria-hidden="true">
+          {turn}
+        </small>
+      </Tip>
       <span className="sr-only">{text(`lượt ${turn}`, `turn ${turn}`)}</span>
     </>
   )
@@ -81,7 +84,7 @@ function Bans({
                   <span className={`tn-ban ${BAN_FACE}`} data-empty="" role="img" aria-label={unseen} />
                 </Tip>
               )}
-              <TurnMark turn={turns.ban(side.side, index, ban)} className="tn-ban-turn" />
+              <BanTurn turn={turns.ban(side.side, index, ban)} />
             </span>
           )
         })}
@@ -137,12 +140,7 @@ function SideHead({
           <span className="tn-side">
             {side.side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side")}
           </span>
-          {winner === side.side && (
-            <span className="tn-lineup-won">
-              <StreamIcon name="trophy" size={14} />
-              {text("Thắng", "Won")}
-            </span>
-          )}
+          {winner === side.side && <VictoryMark className="tn-lineup-won" />}
           {told && <span>{text("Chưa rõ tuyển thủ", "Players not known")}</span>}
         </p>
       </div>

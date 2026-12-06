@@ -8,6 +8,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { draftRows, gameWinner, type DraftRow } from "../../../lib/series-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
+import { VictoryMark } from "./victory-mark"
 import "./series-draft.css"
 
 /** A row of a team; `named` tells that some rows of it name their player, so one that does not says so. */
@@ -91,7 +92,11 @@ export function SeriesDraft({ games, teamIds }: { games: PublishedGame[]; teamId
                           <Link to={`/games/${game.id}`}>
                             <span className="sr-only">{text("Ván", "Game")} </span>
                             {game.content.number}
-                            {winner && <small>{winner === teamId ? text("Thắng", "Won") : text("Thua", "Lost")}</small>}
+                            {winner === teamId ? (
+                              <VictoryMark className="tn-pool-won" />
+                            ) : (
+                              winner && <span className="sr-only">{text("Thua", "Lost")}</span>
+                            )}
                           </Link>
                         </th>
                       )

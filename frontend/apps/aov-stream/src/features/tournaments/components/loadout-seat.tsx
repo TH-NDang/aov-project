@@ -2,6 +2,7 @@ import type { GameSide, Participant, PublishedGame } from "@aov/community-contra
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MvpBadge } from "../../../components/mvp-badge"
+import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { isRecorded, shownBuild } from "../../../lib/build-view"
 import { loadoutWords } from "../../../lib/build-words"
@@ -79,9 +80,11 @@ export function LoadoutSeat({
         </span>
         {mvp && <MvpBadge className="tn-loadout-star" label={text("MVP ván", "Game MVP")} />}
         {turn && (
-          <small className="tn-loadout-turn" aria-hidden="true">
-            {turn}
-          </small>
+          <Tip label={text(`Chọn ở lượt ${turn}`, `Picked at turn ${turn}`)}>
+            <small className="tn-loadout-turn" aria-hidden="true">
+              {turn}
+            </small>
+          </Tip>
         )}
       </span>
       {kit && <LoadoutKit catalog={catalog} seat={seat} />}

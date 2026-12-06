@@ -6,6 +6,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clock, orderedParticipants, seriesSides, unbroken } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
+import { VictoryMark } from "./victory-mark"
 import "./game-card.css"
 
 /** The five picks of one side in lane order, underlined in the colour of the side it played on. */
@@ -82,13 +83,10 @@ export function GameRow({
               data-lost={(winner && !won) || undefined}
             >
               <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-              <strong title={team?.name}>{unbroken(name)}</strong>
-              {won && (
-                <span className="tn-win">
-                  <StreamIcon name="trophy" size={14} />
-                  <span>{text("Thắng", "Won")}</span>
-                </span>
-              )}
+              <span className="tn-game-name">
+                <strong title={team?.name}>{unbroken(name)}</strong>
+                {won && <VictoryMark className="tn-win" />}
+              </span>
             </span>
             {!bare &&
               (hidden ? <HiddenPicks side={side} slot={slot} /> : <PickStrip game={game} side={side} slot={slot} />)}

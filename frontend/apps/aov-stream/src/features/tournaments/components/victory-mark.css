@@ -1,0 +1,26 @@
+/*
+ * The word VICTORY beside the team that won a game: wide capitals in the gold of the game's banner, shining from the
+ * top. Where the system draws its own colours, the word takes them.
+ */
+.tn-victory {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  font: 800 var(--victory-size, 12px) / 1 var(--hub-font);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+.tn-victory > [aria-hidden] {
+  /* The spacing after the last letter would push the word off its centre. */
+  margin-inline-end: -0.14em;
+  padding-block: 0.12em;
+  background: linear-gradient(180deg, var(--result-victory-top) 20%, var(--result-victory) 80%);
+  background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .tn-victory > [aria-hidden] {
+    background: none;
+    color: CanvasText;
+  }
+}

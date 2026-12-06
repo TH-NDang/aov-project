@@ -28,6 +28,7 @@ import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
 import { TeamName } from "../components/match-row"
 import { roomInside } from "../components/room-inside"
+import { VictoryMark } from "../components/victory-mark"
 import { StreamHead } from "../../../components/stream-head"
 import "./match-page.css"
 
@@ -62,7 +63,6 @@ function PatchFact({ game }: { game: PublishedGame }) {
 
 /** Who won the game, beside its number: the score above it is the match's. */
 function WinnerFact({ game }: { game: PublishedGame }) {
-  const { text } = useStreamLocale()
   const id = gameWinner(game)
   const team = id ? game.teams[id] : undefined
   if (!team) return null
@@ -72,7 +72,7 @@ function WinnerFact({ game }: { game: PublishedGame }) {
       <b>
         <TeamName wide={team.name} compact={team.shortName || team.name} />
       </b>
-      {text("thắng", "won")}
+      <VictoryMark />
     </span>
   )
 }

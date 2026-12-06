@@ -89,7 +89,7 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   left: 50%;
   translate: -50% 0;
 }
-/* The turn of the draft the hero was picked at, on the outer corner of its picture. */
+/* The turn of the draft the hero was picked at, on the outer corner of its picture; pointed at, it says so in words. */
 .tn-loadout-turn {
   position: absolute;
   z-index: 1;
@@ -106,7 +106,6 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   color: var(--hub-text);
   font: 700 11px/1 var(--hub-font);
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
 .tn-loadout-seat[data-slot="b"]:not([data-board]) .tn-loadout-turn {
   right: -8px;

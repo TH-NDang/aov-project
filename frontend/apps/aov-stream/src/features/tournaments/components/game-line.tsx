@@ -1,7 +1,6 @@
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { MvpBadge } from "../../../components/mvp-badge"
-import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { FoundGame } from "../../../lib/finder-model"
@@ -11,6 +10,7 @@ import { matchRound } from "../../../lib/match-schedule"
 import { dayMonth } from "../../../lib/match-time"
 import { clock, unbroken } from "../../../lib/tournament-model"
 import { HeroPortrait } from "./hero-portrait"
+import { VictoryMark } from "./victory-mark"
 import "./game-line.css"
 
 type Slot = "a" | "b"
@@ -95,12 +95,7 @@ function Team({
       <span className="tn-line-name">
         <span>
           <strong title={team?.name}>{unbroken(name)}</strong>
-          {won && (
-            <span className="tn-line-win">
-              <StreamIcon name="trophy" size={14} />
-              <span>{text("Thắng", "Won")}</span>
-            </span>
-          )}
+          {won && <VictoryMark className="tn-line-win" />}
         </span>
         {note && <small title={note}>{note}</small>}
       </span>
