@@ -164,6 +164,15 @@
   align-items: center;
   gap: 7px;
 }
+/* On a game's page, who won it: its logo and name, quieter than the score of the match above. */
+.tn-duel-won {
+  --stream-image-size: 20px;
+  --stream-image-radius: 5px;
+  color: #fff;
+}
+.tn-duel-won > b {
+  font-weight: 700;
+}
 .tn-duel-facts > a {
   min-height: 36px;
   color: #fff;

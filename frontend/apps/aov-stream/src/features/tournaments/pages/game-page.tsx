@@ -7,11 +7,13 @@ import { useAhead } from "../../../components/on-demand"
 import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
+import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WatchLink } from "../../../components/watch-link"
 import { mvpOf } from "../../../lib/crew-model"
 import { datedPatch, gamePatch, plannedPatch } from "../../../lib/game-patch"
 import { findSeriesMatch, orderedMatchGames } from "../../../lib/match-model"
+import { gameWinner } from "../../../lib/series-model"
 import { dayMonth } from "../../../lib/match-time"
 import { beside } from "../../../lib/neighbours"
 import { competitionQuery, gameQuery, matchGamesQuery } from "../../../lib/tournament-api"
@@ -25,6 +27,7 @@ import { GameLineup } from "../components/game-lineup"
 import { PatchPeek } from "../components/patch-peek"
 import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
+import { TeamName } from "../components/match-row"
 import { roomInside } from "../components/room-inside"
 import { StreamHead } from "../../../components/stream-head"
 import "./match-page.css"
@@ -55,6 +58,23 @@ function PatchFact({ game }: { game: PublishedGame }) {
         {words}
       </button>
     </PatchPeek>
+  )
+}
+
+/** Who won the game, beside its number: the score above it is the match's. */
+function WinnerFact({ game }: { game: PublishedGame }) {
+  const { text } = useStreamLocale()
+  const id = gameWinner(game)
+  const team = id ? game.teams[id] : undefined
+  if (!team) return null
+  return (
+    <span className="tn-duel-won">
+      <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+      <b>
+        <TeamName wide={team.name} compact={team.shortName || team.name} />
+      </b>
+      {text("thắng", "won")}
+    </span>
   )
 }
 
@@ -142,6 +162,7 @@ function PublishedGameView({
             facts={
               <>
                 <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
+                <WinnerFact game={game} />
                 <span title={text("Thời lượng ván đấu", "Game length")}>
                   <StreamIcon name="clock" size={15} />
                   {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
