@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { CompetitionBerth, QualificationLinks, QualificationOnward } from "@aov/community-contracts"
-import { placeRange } from "@aov/community-contracts"
+import { placeOrdinals } from "@aov/community-contracts"
 import { useQueries } from "@tanstack/react-query"
 import { ArrowRight, ListPlus, Pencil, Ticket, Trash2, Waypoints } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -9,7 +9,7 @@ import { NativeSelect } from "@/components/native-select"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { RecordPicker } from "@/features/tournaments/components/record-picker"
 import { Chip, Panel, type Workspace } from "./parts"
-import { berthSources, berthsIssue, fillBerth } from "./qualification-model"
+import { berthSources, berthsIssue, fillBerth, placeWords } from "./qualification-model"
 
 /** The names of the competitions berths and entrants name: what the last read found, else each record itself. */
 export function useSourceNames(ids: readonly string[], links?: QualificationLinks | null): Record<string, string> {
@@ -162,7 +162,9 @@ export function BerthsPanel({ ws }: { ws: Workspace }) {
               </>
             ) : (
               <>
-                <Chip tone="gold">Hạng {placeRange(berth.place, berth.placeTo)}</Chip>
+                <Chip tone="gold" title={placeWords(berth.place, berth.placeTo, names[berth.tournamentId])}>
+                  {placeOrdinals(berth.place, berth.placeTo)}
+                </Chip>
                 <span className="type-body min-w-0">{names[berth.tournamentId]}</span>
                 <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
                 <span className="type-body">{stageName(berth.stageCode) ?? "Từ đầu giải"}</span>
@@ -225,8 +227,12 @@ export function OnwardPanel({ ws }: { ws: Workspace }) {
         {onward.map((line) => (
           <li key={line.competition.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
             {line.berths.map((berth, index) => (
-              <Chip key={index} tone="gold">
-                Hạng {placeRange(berth.place, berth.placeTo)}
+              <Chip
+                key={index}
+                tone="gold"
+                title={placeWords(berth.place, berth.placeTo, ws.entry.content.tournament.name)}
+              >
+                {placeOrdinals(berth.place, berth.placeTo)}
               </Chip>
             ))}
             <ArrowRight className="size-4 text-muted-foreground" aria-hidden />

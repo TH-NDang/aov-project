@@ -6,8 +6,9 @@ import type {
   QualificationCompetition,
   QualificationOnward,
 } from "@aov/community-contracts"
-import { entrantSource, lastPlace, onwardFromPlace, onwardOfTeam, placeRange } from "@aov/community-contracts"
+import { entrantSource, lastPlace, onwardFromPlace, onwardOfTeam, placeOrdinals } from "@aov/community-contracts"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
+import { Abbr } from "../../../components/abbr"
 import { GoLink } from "../../../components/go-link"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -23,6 +24,30 @@ export function QualificationName({ competition }: { competition: QualificationC
   ) : (
     <>{competition.name}</>
   )
+}
+
+/**
+ * A place or a range of places as standings write them ("1st", "5th–6th"), which says in full, when pointed at, which
+ * places of which competition they are; `more` adds a line on what they lead to.
+ */
+export function PlaceMark({
+  place,
+  placeTo,
+  of,
+  more,
+}: {
+  place: number
+  placeTo?: number | null
+  of?: string
+  more?: string
+}) {
+  const { text } = useStreamLocale()
+  const words =
+    placeTo && placeTo !== place
+      ? text(`Hạng ${place} đến hạng ${placeTo}`, `Places ${place} to ${placeTo}`)
+      : text(`Hạng ${place}`, `Place ${place}`)
+  const long = of ? text(`${words} ở ${of}`, `${words} of ${of}`) : words
+  return <Abbr plain short={placeOrdinals(place, placeTo)} long={long} more={more} />
 }
 
 /**
@@ -42,10 +67,15 @@ export function EntrySourceLine({
   const entrant = view.content.plan.entrants.find((line) => line.teamId === teamId)
   const source = entrant && entrantSource(entrant, view.qualification)
   if (!entrant?.source || !source) return null
-  const places = placeRange(entrant.source.place, entrant.source.placeTo)
+  const name = view.content.tournament.name
   return (
     <span className="tn-came-from">
-      {text(`Hạng ${places}`, `Place ${places}`)}
+      <PlaceMark
+        place={entrant.source.place}
+        placeTo={entrant.source.placeTo}
+        of={source.name}
+        more={text(`Nhờ vậy được vào ${name}`, `Which earned its place in ${name}`)}
+      />
       {!placeOnly && (
         <>
           {" · "}
@@ -92,7 +122,8 @@ function Ticket({
   teams,
   open,
 }: {
-  places: string
+  /** The places, as a `PlaceMark`. */
+  places: ReactNode
   title: ReactNode
   /** The domestic league the places are of, named by its short name beside the flag of its region. */
   league?: CompetitionCircuit | null
@@ -105,7 +136,6 @@ function Ticket({
   return (
     <li className="tn-ticket">
       <span className="tn-ticket-stub">
-        <small>{text("Hạng", "Place")}</small>
         <b>{places}</b>
       </span>
       <span className="tn-ticket-face">
@@ -151,7 +181,7 @@ function onwardTickets(onward: QualificationOnward[]) {
  */
 export function QualificationSection({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
-  const { plan, teams } = view.content
+  const { plan, teams, tournament } = view.content
   const links = view.qualification
   const berths = plan.berths ?? []
   const onward = links?.onward ?? []
@@ -186,7 +216,14 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
                 return (
                   <Ticket
                     key={index}
-                    places={placeRange(berth.place, berth.placeTo)}
+                    places={
+                      <PlaceMark
+                        place={berth.place}
+                        placeTo={berth.placeTo}
+                        of={source?.name}
+                        more={text(`Được vào ${tournament.name}`, `Qualify for ${tournament.name}`)}
+                      />
+                    }
                     title={source ? <QualificationName competition={source} /> : text("Giải khác", "Another event")}
                     league={source?.circuit}
                     stage={berth.label || (oneStage ? null : stageName(berth.stageCode))}
@@ -206,16 +243,21 @@ export function QualificationSection({ view }: { view: CompetitionView }) {
                 const seats = berth
                   ? line.teams.filter((seat) => seat.place >= berth.place && seat.place <= lastPlace(berth))
                   : line.teams
-                const places = berth
-                  ? placeRange(berth.place, berth.placeTo)
-                  : placeRange(
-                      Math.min(...seats.map((seat) => seat.place)),
-                      Math.max(...seats.map((seat) => seat.place)),
-                    )
+                const [first, last] = berth
+                  ? [berth.place, lastPlace(berth)]
+                  : [Math.min(...seats.map((seat) => seat.place)), Math.max(...seats.map((seat) => seat.place))]
+                const target = line.competition.name
                 return (
                   <Ticket
                     key={`${line.competition.id}:${index}`}
-                    places={places}
+                    places={
+                      <PlaceMark
+                        place={first}
+                        placeTo={last}
+                        of={tournament.name}
+                        more={text(`Được vào ${target}`, `Qualify for ${target}`)}
+                      />
+                    }
                     title={<QualificationName competition={line.competition} />}
                     stage={berth && (berth.label || (berth.stageCode && line.stages[berth.stageCode]))}
                     teams={seats.map((seat) => team(seat.teamId))}

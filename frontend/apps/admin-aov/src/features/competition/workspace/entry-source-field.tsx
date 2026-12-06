@@ -1,8 +1,9 @@
 import type { CompetitionEntrant, EntrySource, QualificationLinks } from "@aov/community-contracts"
-import { placeRange } from "@aov/community-contracts"
+import { placeOrdinals } from "@aov/community-contracts"
 import { Input } from "@aov/ui/components/input"
 import { NativeSelect } from "@/components/native-select"
 import { useSourceNames } from "./berths-panel"
+import { placeWords } from "./qualification-model"
 import { Chip } from "./parts"
 
 /** A name cut to fit the list's box on one line; the whole name stays in its title. */
@@ -34,8 +35,8 @@ export function EntrySourceField({
   const source = entry.source
   if (!editing)
     return source ? (
-      <Chip tone="info">
-        Hạng {placeRange(source.place, source.placeTo)} · {names[source.tournamentId]}
+      <Chip tone="info" title={placeWords(source.place, source.placeTo, names[source.tournamentId])}>
+        {placeOrdinals(source.place, source.placeTo)} · {names[source.tournamentId]}
       </Chip>
     ) : null
   if (!choices.length) return null

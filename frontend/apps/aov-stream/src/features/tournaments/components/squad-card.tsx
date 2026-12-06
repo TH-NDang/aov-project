@@ -27,7 +27,8 @@ import { teamForm, teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { FormMarks } from "./form-marks"
 import { PlayerGlanced } from "./player-glances"
-import { EntrySourceLine, TeamOnward } from "./qualification-links"
+import { placeSpan } from "@aov/community-contracts/prize-lines"
+import { EntrySourceLine, PlaceMark, TeamOnward } from "./qualification-links"
 import "./squad-card.css"
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
@@ -108,17 +109,33 @@ function Staff({ row }: { row: StaffEntry }) {
  * one says, more quietly, where a stage left it: through, out in a round of the bracket, out of a table at its place,
  * or out of a stage played on records.
  */
-function SquadPlace({ place, end, finished }: { place?: string; end?: TeamEnd; finished: boolean }) {
+function SquadPlace({
+  place,
+  end,
+  finished,
+  of,
+}: {
+  place?: string
+  end?: TeamEnd
+  finished: boolean
+  /** The competition's name, for what a place says when pointed at. */
+  of: string
+}) {
   const { text, languageTag } = useStreamLocale()
+  const span = placeSpan(place)
   if (place)
     return (
       <span className="tn-squad-place">
         {medalOf(place) && <RankBadge place={place} size={24} />}
-        {place === "1"
-          ? text("Vô địch", "Champion")
-          : place === "2"
-            ? text("Á quân", "Runner-up")
-            : text(`Hạng ${place}`, `Place ${place}`)}
+        {place === "1" ? (
+          text("Vô địch", "Champion")
+        ) : place === "2" ? (
+          text("Á quân", "Runner-up")
+        ) : span ? (
+          <PlaceMark place={span[0]} placeTo={span[1]} of={of} more={text("Thứ hạng chung cuộc", "Final standing")} />
+        ) : (
+          text(`Hạng ${place}`, `Place ${place}`)
+        )}
       </span>
     )
   if (!end) return null
@@ -201,7 +218,7 @@ export function Squad({
           <h2>
             <EntityPageLink kind="TEAM" id={teamId} name={name} />
           </h2>
-          <SquadPlace place={place} end={end} finished={finished} />
+          <SquadPlace place={place} end={end} finished={finished} of={tournament.name} />
           {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
           {(region || came) && (
             <small>

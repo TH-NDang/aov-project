@@ -56,15 +56,12 @@
 .tn-ticket-stub::after {
   bottom: -7px;
 }
-.tn-ticket-stub small {
-  font-size: 12px;
-  font-weight: 600;
-}
 .tn-ticket-stub b {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 26px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .tn-ticket-face {
   display: grid;

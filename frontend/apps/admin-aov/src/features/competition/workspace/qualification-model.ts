@@ -8,6 +8,12 @@ import { lastPlace } from "@aov/community-contracts"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
 
 /** The competitions the berths name, each once, in the order the berths name them. */
+/** A place or a range of places in Admin's words, with the competition they are of, for a chip's title. */
+export function placeWords(place: number, placeTo?: number | null, of?: string) {
+  const words = placeTo && placeTo !== place ? `Hạng ${place} đến hạng ${placeTo}` : `Hạng ${place}`
+  return of ? `${words} ở ${of}` : words
+}
+
 export function berthSources(berths: readonly CompetitionBerth[] | undefined) {
   return [...new Set((berths ?? []).map((berth) => berth.tournamentId).filter(Boolean))]
 }
