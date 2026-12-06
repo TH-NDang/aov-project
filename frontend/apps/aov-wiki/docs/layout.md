@@ -454,7 +454,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 Dữ liệu từ `GET /videos`, xem ADR-019. Chỉ hiện khối khi mục có video, nên mục chưa có video không đổi giao diện.
 
-- Chi tiết Tướng: nút `Video · N` cạnh vai trò ở đầu trang đưa xuống khối `Video` trước lịch sử thay đổi, gồm cả video
+- Chi tiết Tướng: dòng `N video` dưới thẻ Tâm điểm tướng trên ảnh đầu trang đưa xuống khối `Video`, gồm cả video
   cốt truyện, có bộ lọc theo loại khi có từ hai loại trở lên. Thứ tự theo loại rồi theo thứ tự đặt trong admin. Khi chỉ
   một phần video là cốt truyện, Tổng quan có nút `Video cốt truyện` mở thẳng video đầu tiên của cốt truyện. `Video kỹ
 năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
@@ -507,7 +507,11 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Màn đầu trên wide: ảnh tướng phủ khoảng hai phần ba bên phải, mờ dần vào nền ở mép trái và mép dưới; bên trái đặt thẳng
   trên nền là liên kết "Thư viện Tướng" quay về danh sách (giữ bộ lọc), ảnh nhỏ của tướng (cũng là nút đổi tướng
   nhanh), tên tướng với danh hiệu nhỏ ngay dưới, nút chuyển dạng khi tướng có nhiều dạng, một dòng vai trò và vị trí (dấu và
-  chữ, không khung, các nhóm ngăn bằng đường mảnh), giá và nút Video; dưới đó là Tổng quan. Ảnh dọc
+  chữ, không khung, các nhóm ngăn bằng đường mảnh) và giá trên cùng dòng; dưới đó là Tổng quan. Trên ảnh, ở góc dưới
+  bên phải, là thẻ **Tâm điểm tướng** (chủ dự án chọn, 06/12/2026): ảnh của video Tâm điểm tướng mới nhất có dấu phát,
+  bấm là phát ngay tại trang; dưới ảnh là tên và dòng `N video` đưa xuống phần Video. Khi khung ảnh hẹp (600–960px) thẻ
+  lên góc trên bên phải, cạnh tên tướng, để không đè Tổng quan; trên compact thẻ nhỏ (136px) đứng bên phải ngay trên tên,
+  không có dòng số video. Tướng chưa có video Tâm điểm thì không có thẻ. Ảnh dọc
   `PORTRAIT` đứng ở mép phải cột trang thay vì bị kéo giãn. Trên compact ảnh nằm trên cùng dưới header trong suốt, cao
   khoảng 60% màn hình (380–520px) để thấy rõ tướng, tên và các chip ở chân ảnh, nút nguồn ảnh lên góc trên.
 - Hiển thị ảnh nền `SPLASH` độ phân giải cao; chỉ dùng `PORTRAIT` dự phòng nếu thiếu hoặc lỗi ảnh nền. Không có nút chuyển loại ảnh và không phóng `HEAD` thành ảnh lớn. Nếu cả hai ảnh lớn đều không dùng được, giao diện hiển thị trạng thái thiếu ảnh.

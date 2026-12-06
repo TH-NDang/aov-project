@@ -1,8 +1,10 @@
+/* The artwork names its width, so what sits on it can move when the text beside it leaves no room. */
 .wiki-hero-profile {
   position: relative;
   isolation: isolate;
   min-height: clamp(230px, 24vw, 300px);
   overflow: hidden;
+  container: wiki-hero-art / inline-size;
 }
 .wiki-artwork-embers {
   position: absolute;

@@ -24,7 +24,7 @@ import {
 } from "../../../lib/hero-forms"
 import { heroAppearance } from "../model/hero-appearance"
 import { HeroHandbook, HeroStage } from "../components/hero-handbook"
-import { HeroVideoShortcuts } from "../components/hero-video-hub"
+import { HeroSpotlight } from "../components/hero-video-hub"
 import { HeroPriceTag } from "../../../components/hero-shop"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroGlyph } from "../../../components/hero-glyph"
@@ -179,10 +179,8 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
             ))}
           </span>
         )}
-        {/* The price and the videos wrap to the next line together, never one of them alone. */}
         <div className="wiki-hero-role-extras">
           <HeroPriceTag heroId={gameplay.id} fallbackHeroId={form ? hero.id : undefined} />
-          <HeroVideoShortcuts heroId={hero.id} />
         </div>
       </div>
     </>
@@ -236,7 +234,15 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
       )}
 
       <PublicEmbers className="wiki-artwork-embers" count={layout === "compact" ? 14 : 28} />
-      {layout === "compact" && <div className="wiki-hero-profile-content">{identity}</div>}
+      {/* The spotlight on the hero sits on the artwork; on a phone, just above the name. */}
+      {layout === "compact" ? (
+        <div className="wiki-hero-profile-content">
+          <HeroSpotlight heroId={hero.id} />
+          {identity}
+        </div>
+      ) : (
+        <HeroSpotlight heroId={hero.id} />
+      )}
     </section>
   )
   const later = page?.laterObservation

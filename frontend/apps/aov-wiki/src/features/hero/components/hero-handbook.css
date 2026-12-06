@@ -186,7 +186,7 @@
   max-width: 560px;
   pointer-events: auto;
 }
-/* Roles, lanes, price and videos usually fit one line when given a little more room than the text. */
+/* Roles, lanes and price usually fit one line when given a little more room than the text. */
 .wiki-hero-stage-info > .wiki-hero-role-strip {
   max-width: 680px;
 }

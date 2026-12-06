@@ -1,7 +1,7 @@
 import { useId, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import type { LibraryVideo } from "@aov/ui/lib/video-library"
+import { libraryThumbnail, type LibraryVideo } from "@aov/ui/lib/video-library"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { libraryHeroQuery } from "../../../lib/library-api"
@@ -209,42 +209,45 @@ export function HeroVideoHub({ heroId, heroName, handbook }: { heroId: string; h
   )
 }
 
+/** Brings the video section into view and gives it focus. */
+function goToVideos() {
+  const section = document.getElementById("hero-videos")
+  section?.scrollIntoView({ block: "start" })
+  section?.focus({ preventScroll: true })
+}
+
 /**
- * Shortcuts in the hero banner: the channel's spotlight on the hero plays where the reader is, and the count of every
- * video leads to the video section below.
+ * The channel's spotlight on the hero, on the hero's artwork (owner's choice, 06/12/2026): a framed still that plays it
+ * where the reader is, under it its name and the count of every video, which leads to the video section.
  */
-export function HeroVideoShortcuts({ heroId }: { heroId: string }) {
+export function HeroSpotlight({ heroId }: { heroId: string }) {
   const text = useWikiText()
   const { general } = useHeroVideos(heroId)
   const library = useHeroLibrary(heroId, general.length)
   const watch = useOpenedVideo("watch")
-  const { total } = library
-  if (!total) return null
+  const spotlight = library.spotlight
+  if (!spotlight) return null
+  const label = text("Tâm điểm tướng", "Hero spotlight")
   return (
-    <>
-      {library.spotlight && (
-        <button
-          type="button"
-          className="wiki-hero-video-shortcut"
-          data-kind="spotlight"
-          onClick={() => watch.open(library.spotlight!.id)}
-        >
-          <WikiIcon name="play" size={14} />
-          {text("Tâm điểm tướng", "Hero spotlight")}
-        </button>
-      )}
+    <div className="wiki-hero-spotlight">
       <button
         type="button"
-        className="wiki-hero-video-shortcut"
-        onClick={() => {
-          const section = document.getElementById("hero-videos")
-          section?.scrollIntoView({ block: "start" })
-          section?.focus({ preventScroll: true })
-        }}
+        className="wiki-hero-spotlight-still"
+        aria-label={`${label}: ${spotlight.title}`}
+        onClick={() => watch.open(spotlight.id)}
       >
-        <WikiIcon name="video" size={14} />
-        {text("Video", "Videos")} · {total}
+        <img src={libraryThumbnail(spotlight.id, "mq")} alt="" loading="lazy" decoding="async" />
+        <span className="wiki-hero-spotlight-play" aria-hidden="true">
+          <WikiIcon name="play" size={18} />
+        </span>
       </button>
-    </>
+      <span className="wiki-hero-spotlight-foot">
+        <span className="wiki-hero-spotlight-label">{label}</span>
+        <button type="button" className="wiki-hero-spotlight-all" onClick={goToVideos}>
+          {text(`${library.total} video`, `${library.total} videos`)}
+          <WikiIcon name="chevronRight" size={14} />
+        </button>
+      </span>
+    </div>
   )
 }
