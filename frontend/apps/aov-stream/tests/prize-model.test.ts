@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { awardShare, prizeBoard, teamPrize } from "../src/lib/prize-model.ts"
+import { awardShare, prizeBoard, teamPrize, type PrizeBoard } from "../src/lib/prize-model.ts"
 import { competition, on, stage, winnerOf, type TestMatch } from "./fixtures/competition.ts"
 
 /** A table of four played to two games won, its last match still to come, then a bracket no line pays for. */
@@ -18,15 +18,21 @@ const scores = [
   { stageCode: "RR", score: "0-2", amount: 0 },
 ]
 
-test("while it is on, teams stand by the money they have taken, and teams that have taken part in nothing paid are left out", () => {
+/** Each place of a board as [place, what it pays each team, its teams, the slots still open]. */
+const placesOf = (board: PrizeBoard) =>
+  board.places.map(({ place, pays, teams, open }) => [place, pays, teams.map((team) => team.teamId), open])
+
+test("while it is on, the places wait for their teams, and teams without one stand by the money they have taken", () => {
   const view = competition(table, {
     stages: [stage("RR", { format: "ROUND_ROBIN", bestOf: 3 }), stage("PO")],
     plan: { currency: "VND", prizes: [...scores, { place: "1", amount: 100 }] },
   })
   const board = prizeBoard(view, Date.parse(on(3)))
   assert.equal(board.over, false)
+  assert.deepEqual(placesOf(board), [["1", 100, [], 1]])
+  // E and F have played nothing the lines pay for, so they wait out of sight.
   assert.deepEqual(
-    board.rows.map((row) => [row.teamId, row.total, row.won, row.lost]),
+    board.unplaced.map((team) => [team.teamId, team.total, team.won, team.lost]),
     [
       ["a", 50, 2, 0],
       ["c", 30, 1, 1],
@@ -43,38 +49,41 @@ const bracket: TestMatch[] = [
   { key: "sf2", bestOf: 3, a: "c", b: "d", score: [2, 1], scheduledAt: on(1) },
   { key: "f", a: winnerOf("sf1"), b: winnerOf("sf2"), round: 2, score: [3, 1], scheduledAt: on(2) },
 ]
+const podium = [
+  { place: "1", amount: 100 },
+  { place: "2", amount: 50 },
+  { place: "3-4", amount: 20 },
+]
 
-test("once it is over, teams stand in the order they finished, sharing the places of the round they went out in", () => {
-  const view = competition(bracket, {
-    tournament: { status: "FINISHED" },
-    plan: {
-      currency: "VND",
-      prizes: [
-        { place: "1", amount: 100 },
-        { place: "2", amount: 50 },
-        { place: "3-4", amount: 20 },
-      ],
-    },
-  })
+test("once it is over, each place holds the teams that finished in it, and teams out in one round share theirs", () => {
+  const view = competition(bracket, { tournament: { status: "FINISHED" }, plan: { currency: "VND", prizes: podium } })
   const board = prizeBoard(view, Date.parse(on(3)))
   assert.equal(board.over, true)
-  assert.deepEqual(
-    board.rows.slice(0, 2).map((row) => [row.teamId, row.place, row.total]),
+  assert.deepEqual(placesOf(board), [
+    ["1", 100, ["a"], 0],
+    ["2", 50, ["c"], 0],
+    ["3–4", 20, ["b", "d"], 0],
+  ])
+  assert.deepEqual(board.unplaced, [])
+})
+
+test("a team out of the bracket takes its place, and the money of it, while the others still play", () => {
+  const view = competition(
     [
-      ["a", "1", 100],
-      ["c", "2", 50],
+      bracket[0]!,
+      { key: "sf2", bestOf: 3, a: "c", b: "d", scheduledAt: on(4) },
+      { key: "f", a: winnerOf("sf1"), b: winnerOf("sf2"), round: 2, scheduledAt: on(5) },
     ],
+    { plan: { currency: "VND", prizes: podium } },
   )
-  assert.deepEqual(
-    board.rows
-      .slice(2)
-      .map((row) => [row.teamId, row.place, row.total])
-      .sort(),
-    [
-      ["b", "3–4", 20],
-      ["d", "3–4", 20],
-    ],
-  )
+  const board = prizeBoard(view, Date.parse(on(2)))
+  assert.equal(board.over, false)
+  assert.deepEqual(placesOf(board), [
+    ["1", 100, [], 1],
+    ["2", 50, [], 1],
+    ["3–4", 20, ["b"], 1],
+  ])
+  assert.equal(board.ledger.teams.find((team) => team.teamId === "b")?.total, 20)
 })
 
 test("a team's prize is what its place and its matches paid it; none where nothing", () => {

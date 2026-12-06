@@ -1,0 +1,392 @@
+/* The prize money by place: one group a place, its mark and what it pays on the left, the teams that hold it on the
+   right, then where it leads to. The groups share the columns of the table; a column nobody fills takes no room, since
+   the cells keep their own space instead of gaps between columns. The first three places stand on a wash of their
+   metal, as the standings do. The table lays itself out by its own width, so a narrow column gets the layout of a phone. */
+.tn-prize-board {
+  --stream-image-size: 28px;
+  --stream-image-radius: 7px;
+  container: tn-prize-board / inline-size;
+  display: grid;
+  gap: 10px;
+}
+.tn-prize-places {
+  display: grid;
+  grid-template-columns:
+    7px [place] max-content [pays] max-content [team] minmax(0, 1fr) [match] max-content [total] max-content
+    [onward] max-content [end] 7px;
+  margin: 2px 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  list-style: none;
+}
+.tn-prize-places-top,
+.tn-prize-place {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.tn-prize-places-top {
+  align-items: center;
+  min-height: 32px;
+  background: var(--hub-raised);
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-prize-places-top > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 7px;
+  white-space: nowrap;
+}
+.tn-prize-places-top > [data-col="place"] {
+  grid-column: place;
+  justify-content: center;
+}
+.tn-prize-places-top > [data-col="pays"] {
+  grid-column: pays;
+}
+.tn-prize-places-top > [data-col="team"] {
+  grid-column: team;
+}
+.tn-prize-places-top > [data-col="match"] {
+  grid-column: match;
+  justify-content: flex-end;
+}
+.tn-prize-places-top > [data-col="total"] {
+  grid-column: total;
+  justify-content: flex-end;
+}
+.tn-prize-places-top > [data-col="onward"] {
+  grid-column: onward;
+}
+/* The key of the money a column holds, in the colours of the split above. */
+.tn-prize-places-top i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* ---------- A place ---------- */
+.tn-prize-place {
+  align-items: start;
+  border-top: 1px solid var(--hub-border);
+}
+.tn-prize-place[data-medal] {
+  --medal: var(--aov-medal-bronze);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--medal) 14%, transparent), transparent min(60%, 440px));
+  box-shadow: inset 3px 0 var(--medal);
+}
+.tn-prize-place[data-medal="silver"] {
+  --medal: var(--aov-medal-silver);
+}
+.tn-prize-place[data-medal="gold"] {
+  --medal: var(--aov-medal-gold);
+}
+/* The teams without a place yet come after a wider break, under their own name. */
+.tn-prize-place[data-unplaced] {
+  border-top: 6px solid var(--hub-raised);
+}
+.tn-prize-mark,
+.tn-prize-pays,
+.tn-prize-unplaced,
+.tn-prize-goes {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding-inline: 7px;
+}
+.tn-prize-mark {
+  grid-column: place;
+  justify-content: center;
+  min-width: 46px;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+/* A place shared by several teams: a pill, in its metal where it has one. */
+.tn-prize-span {
+  padding: 3px 8px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-raised);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tn-prize-span[data-medal] {
+  --medal: var(--aov-medal-bronze);
+  border-color: color-mix(in srgb, var(--medal) 60%, transparent);
+  background: color-mix(in srgb, var(--medal) 22%, transparent);
+  color: var(--hub-text);
+}
+.tn-prize-span[data-medal="silver"] {
+  --medal: var(--aov-medal-silver);
+}
+.tn-prize-span[data-medal="gold"] {
+  --medal: var(--aov-medal-gold);
+}
+.tn-prize-pays {
+  grid-column: pays;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-prize-pays > b {
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize-unplaced {
+  grid-column: place / team;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-prize-goes {
+  grid-column: onward;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tn-prize-goes > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--hub-accent-border);
+  border-radius: var(--aov-radius-pill);
+  color: var(--hub-accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.tn-prize-goes > span::before {
+  content: "→";
+}
+
+/* ---------- The teams of a place ---------- */
+.tn-prize-holders {
+  display: grid;
+  grid-column: team / onward;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-prize-holder {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 50px;
+}
+.tn-prize-holders > li + li {
+  border-top: 1px dashed var(--hub-border);
+}
+.tn-prize-who {
+  display: flex;
+  grid-column: team;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 7px;
+}
+.tn-prize-who > a {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-prize-who > a:hover {
+  color: var(--hub-accent);
+}
+.tn-prize-full,
+.tn-prize-short {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-prize-short {
+  display: none;
+}
+.tn-prize-who > small {
+  flex: none;
+  margin-left: auto;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tn-prize-match {
+  grid-column: match;
+  padding-inline: 7px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* The column's name, read out beside each amount; the head of the table shows it on wide screens. */
+.tn-prize-cue {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tn-prize-total {
+  grid-column: total;
+  padding-inline: 7px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* The seats of a place no team holds yet: a blank crest and a word, where the teams will come. */
+.tn-prize-open {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding-inline: 7px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-prize-open > i {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--stream-image-size);
+  height: var(--stream-image-size);
+  border: 1.5px dashed var(--hub-border-strong);
+  border-radius: var(--stream-image-radius);
+}
+.tn-prize-open small {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* A narrow table: each place's mark on the left, what it pays and where it leads on its first line, and its teams
+   under that, each with its money on the right and what its matches paid under its name. A place that pays nothing of
+   its own and leads nowhere sets its teams on its first line. */
+@container tn-prize-board (max-width: 599.98px) {
+  .tn-prize-places {
+    --stream-image-size: 24px;
+    --stream-image-radius: 6px;
+    display: block;
+  }
+  .tn-prize-places-top {
+    display: none;
+  }
+  .tn-prize-place {
+    grid-template-areas: "mark pays goes" "mark list list";
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    padding: 6px 12px 2px 8px;
+  }
+  .tn-prize-mark,
+  .tn-prize-pays,
+  .tn-prize-unplaced,
+  .tn-prize-goes {
+    min-height: 34px;
+    padding: 0;
+  }
+  .tn-prize-mark {
+    grid-area: mark;
+    align-self: start;
+    min-width: 0;
+  }
+  .tn-prize-pays {
+    grid-area: pays;
+    flex-flow: row wrap;
+    align-content: center;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0 6px;
+  }
+  .tn-prize-pays[data-none] {
+    display: none;
+  }
+  .tn-prize-unplaced {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .tn-prize-goes {
+    grid-area: goes;
+    justify-content: flex-end;
+  }
+  .tn-prize-holders {
+    display: block;
+    grid-area: list;
+  }
+  .tn-prize-holder {
+    grid-template-areas: "who total" "match match";
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 1px;
+    column-gap: 10px;
+    min-height: 0;
+    padding-block: 8px;
+  }
+  .tn-prize-who,
+  .tn-prize-total,
+  .tn-prize-open {
+    padding-inline: 0;
+  }
+  .tn-prize-who {
+    grid-area: who;
+  }
+  .tn-prize-total {
+    grid-area: total;
+  }
+  .tn-prize-match {
+    grid-area: match;
+    padding: 0 0 0 calc(var(--stream-image-size) + 10px);
+    color: var(--hub-muted);
+    font-size: 12px;
+    line-height: 16px;
+    text-align: left;
+  }
+  .tn-prize-cue {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .tn-prize-open {
+    min-height: 0;
+    padding-block: 8px;
+  }
+  .tn-prize-full {
+    display: none;
+  }
+  .tn-prize-short {
+    display: inline;
+  }
+}

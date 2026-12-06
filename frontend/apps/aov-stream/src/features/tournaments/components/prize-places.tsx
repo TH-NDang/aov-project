@@ -1,0 +1,210 @@
+import {
+  onwardFromPlace,
+  onwardOfTeam,
+  type CompetitionView,
+  type QualificationCompetition,
+} from "@aov/community-contracts"
+import type { TeamMoney } from "@aov/community-contracts/prize-money"
+import { medalOf, RankBadge } from "@aov/ui/components/rank-badge"
+import { FoldButton } from "../../../components/fold-button"
+import { EntityPageLink } from "../../../components/go-link"
+import { StreamImage } from "../../../components/stream-image"
+import { useStreamLocale } from "../../../components/stream-locale"
+import { prizeMoney, prizeShort, type PrizeBoard, type PrizePlace } from "../../../lib/prize-model"
+import { useFold } from "../../../lib/use-fold"
+import { QualificationName } from "./qualification-links"
+import "./prize-places.css"
+
+/** Teams shown before the rest unfold; the seats of places still to settle always show. */
+const TEAMS = 12
+
+/** A place and the teams that hold it, or, without a place, the teams that hold none yet. */
+type Group = { place: PrizePlace | null; teams: TeamMoney[]; open: number }
+
+/** A team of a group, by the group's index. */
+type Line = { group: number; team: TeamMoney }
+
+/** The later competitions a place leads to: those that took its teams, or, before they named any, those whose berths take it. */
+function onwardOf(view: CompetitionView, place: PrizePlace): QualificationCompetition[] {
+  const found = new Map<string, QualificationCompetition>()
+  for (const team of place.teams)
+    for (const { onward } of onwardOfTeam(view.qualification, team.teamId))
+      found.set(onward.competition.id, onward.competition)
+  if (!found.size)
+    for (const { onward } of onwardFromPlace(view.qualification, place.first))
+      found.set(onward.competition.id, onward.competition)
+  return [...found.values()]
+}
+
+/** A place: a medal for one of the first three, its number below them, and a pill in its metal for a shared one. */
+function PlaceMark({ place }: { place: PrizePlace }) {
+  const { text } = useStreamLocale()
+  return (
+    <span className="tn-prize-mark">
+      <span className="sr-only">{text("Hạng", "Place")} </span>
+      {place.place.includes("–") ? (
+        <span className="tn-prize-span" data-medal={medalOf(place.first) ?? undefined}>
+          {place.place}
+        </span>
+      ) : (
+        <RankBadge place={place.place} size={32} />
+      )}
+    </span>
+  )
+}
+
+/** A team of a place: its name, its record while it holds no place, what its matches paid and its whole money. */
+function Holder({
+  view,
+  team,
+  record,
+  match,
+}: {
+  view: CompetitionView
+  team: TeamMoney
+  record: boolean
+  match: boolean
+}) {
+  const { text, languageTag } = useStreamLocale()
+  const content = view.content.teams[team.teamId]
+  const name = content?.name ?? team.teamId
+  const byMatch = team.byTable.reduce((sum, value) => sum + value, 0)
+  return (
+    <li className="tn-prize-holder">
+      <span className="tn-prize-who">
+        <EntityPageLink kind="TEAM" id={team.teamId} name={name} plain>
+          <StreamImage src={content?.logoUrl} darkSrc={content?.logoDarkUrl} logo name={name} />
+          <span className="tn-prize-full">{name}</span>
+          <span className="tn-prize-short">{content?.shortName || name}</span>
+        </EntityPageLink>
+        {record && team.won + team.lost > 0 && (
+          <small>
+            <span className="sr-only">{text("thắng – thua", "won – lost")} </span>
+            {team.won}–{team.lost}
+          </small>
+        )}
+      </span>
+      {match && (
+        <span className="tn-prize-match">
+          <span className="tn-prize-cue">{text("Theo trận", "By match")} </span>
+          {byMatch ? prizeShort(byMatch, languageTag) : "0"}
+        </span>
+      )}
+      <b className="tn-prize-total">
+        <span className="sr-only">{text("Tổng", "Total")} </span>
+        {prizeMoney(team.total, view.content.plan.currency, languageTag)}
+      </b>
+    </li>
+  )
+}
+
+/**
+ * The prize money by place, as the rules pay it: each place with what it pays and the teams that hold it, filled in as
+ * soon as a team's place is settled, the seats still open marked as such; then, while it runs, the teams without a
+ * place yet by what their matches have paid them. The first three places stand on their metal.
+ */
+export function PrizePlaces({ view, board }: { view: CompetitionView; board: PrizeBoard }) {
+  const { text, languageTag } = useStreamLocale()
+  const groups: Group[] = [
+    ...board.places.map((place) => ({ place, teams: place.teams, open: place.open })),
+    ...(board.unplaced.length ? [{ place: null, teams: board.unplaced, open: 0 }] : []),
+  ]
+  const lines: Line[] = groups.flatMap((group, index) => group.teams.map((team) => ({ group: index, team })))
+  const fold = useFold(lines, TEAMS, "prizes")
+  // Folded, the table stops at the group of the last team shown, and that group at that team.
+  const cut = fold.whole ? null : fold.rows.at(-1)
+  const pays = board.places.some((place) => place.pays > 0)
+  const match = board.ledger.tables.length > 0
+  const onward = board.places.map((place) => onwardOf(view, place))
+  const goes = onward.some((targets) => targets.length > 0)
+  const swatch = (part: string) => <i data-part={part} />
+
+  return (
+    <div className="tn-prize-board">
+      <ol className="tn-prize-places" aria-label={text("Tiền thưởng theo hạng", "Prize money by place")}>
+        <li className="tn-prize-places-top" aria-hidden="true">
+          <span data-col="place">{text("Hạng", "Place")}</span>
+          {pays && (
+            <span data-col="pays">
+              {swatch("place")}
+              {text("Thưởng hạng", "Place prize")}
+            </span>
+          )}
+          <span data-col="team">{text("Đội", "Team")}</span>
+          {match && (
+            <span data-col="match">
+              {swatch("paid")}
+              {text("Theo trận", "By match")}
+            </span>
+          )}
+          <span data-col="total">{text("Tổng", "Total")}</span>
+          {goes && <span data-col="onward">{text("Đi tiếp", "Goes on to")}</span>}
+        </li>
+        {groups.map((group, index) => {
+          if (cut && index > cut.group) return null
+          const shown = cut?.group === index ? fold.rows.filter((line) => line.group === index) : null
+          const teams = shown ? shown.map((line) => line.team) : group.teams
+          const open = teams.length < group.teams.length ? 0 : group.open
+          const { place } = group
+          const targets = place ? onward[index]! : []
+          return (
+            <li
+              key={place?.place ?? "unplaced"}
+              className="tn-prize-place"
+              data-medal={(place && medalOf(place.first)) || undefined}
+              data-unplaced={place ? undefined : true}
+            >
+              {place ? (
+                <>
+                  <PlaceMark place={place} />
+                  {pays && (
+                    <span className="tn-prize-pays" data-none={place.pays > 0 ? undefined : true}>
+                      {place.pays > 0 ? (
+                        <>
+                          <b>{prizeShort(place.pays, languageTag)}</b>
+                          {place.teams.length + place.open > 1 && <small>{text("mỗi đội", "each")}</small>}
+                        </>
+                      ) : (
+                        <>
+                          <span aria-hidden="true">—</span>
+                          <span className="sr-only">{text("Không thưởng hạng", "No place prize")}</span>
+                        </>
+                      )}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="tn-prize-unplaced">{text("Chưa xếp hạng", "Not placed yet")}</span>
+              )}
+              <ul className="tn-prize-holders">
+                {teams.map((team) => (
+                  <Holder key={team.teamId} view={view} team={team} record={!place} match={match} />
+                ))}
+                {open > 0 && (
+                  <li className="tn-prize-open">
+                    <i aria-hidden="true" />
+                    <span>
+                      {text("Chờ xác định", "To be decided")}
+                      {open > 1 && <small> · {text(`${open} đội`, `${open} teams`)}</small>}
+                    </span>
+                  </li>
+                )}
+              </ul>
+              {targets.length > 0 && (
+                <span className="tn-prize-goes">
+                  <span className="sr-only">{text("Đi tiếp", "Goes on to")} </span>
+                  {targets.map((competition) => (
+                    <span key={competition.id}>
+                      <QualificationName competition={competition} form="short" />
+                    </span>
+                  ))}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      <FoldButton fold={fold} more={text(`Xem thêm ${fold.rest} đội`, `Show ${fold.rest} more teams`)} />
+    </div>
+  )
+}
