@@ -12,6 +12,7 @@ import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionRules;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionSnapshot;
 import com.wikiaov.community.tournament.internal.planning.domain.PlanRevisionAction;
+import com.wikiaov.community.tournament.internal.planning.domain.QualificationLinks;
 import com.wikiaov.community.tournament.internal.planning.persistence.CompetitionPlanRecord;
 import com.wikiaov.community.tournament.internal.planning.persistence.CompetitionPlanRepository;
 import com.wikiaov.community.tournament.internal.planning.persistence.PlanRevision;
@@ -34,12 +35,20 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class CompetitionPlanning {
+    /**
+     * A competition as a page reads it. {@code qualification} ties it to the competitions its teams came from and to
+     * those that take teams from its places; only the read of one competition carries it.
+     */
     public record View(
             UUID id,
             long version,
             Instant publishedAt,
-            CompetitionSnapshot content
+            CompetitionSnapshot content,
+            @Nullable QualificationLinks qualification
     ) {
+        public View(UUID id, long version, Instant publishedAt, CompetitionSnapshot content) {
+            this(id, version, publishedAt, content, null);
+        }
     }
 
     /**
@@ -117,15 +126,18 @@ public class CompetitionPlanning {
     private final CompetitionPlanRepository plans;
     private final PlanRevisionRepository revisions;
     private final CompetitionInputs inputs;
+    private final CompetitionQualifications qualifications;
     private final SeriesRegistry series;
     private final RegistryArchivePolicy archives;
     private final JsonMapper json;
 
     public CompetitionPlanning(CompetitionPlanRepository plans, PlanRevisionRepository revisions,
-            CompetitionInputs inputs, SeriesRegistry series, RegistryArchivePolicy archives, JsonMapper json) {
+            CompetitionInputs inputs, CompetitionQualifications qualifications, SeriesRegistry series,
+            RegistryArchivePolicy archives, JsonMapper json) {
         this.plans = plans;
         this.revisions = revisions;
         this.inputs = inputs;
+        this.qualifications = qualifications;
         this.series = series;
         this.archives = archives;
         this.json = json;
@@ -142,15 +154,21 @@ public class CompetitionPlanning {
     @Transactional(readOnly = true)
     public View read(UUID id) {
         var row = plans.findById(id).orElse(null);
-        return row == null ? new View(id, 0, null, inputs.snapshot(id, CompetitionPlan.empty())) : view(row);
+        if (row == null) {
+            var empty = CompetitionPlan.empty();
+            return new View(id, 0, null, inputs.snapshot(id, empty), qualifications.of(id, empty, false));
+        }
+
+        return view(row);
     }
 
     @Transactional(readOnly = true)
     public View published(UUID id) {
         var row = plans.findById(id).filter(value -> value.getPublishedAt() != null)
                 .orElseThrow(TournamentErrors::missing);
-        return new View(id, 0, row.getPublishedAt(),
-                inputs.described(List.of(row.getPublishedSnapshot())).getFirst());
+        var snapshot = row.getPublishedSnapshot();
+        return new View(id, 0, row.getPublishedAt(), inputs.described(List.of(snapshot)).getFirst(),
+                qualifications.of(id, snapshot.plan(), true));
     }
 
     @Transactional(readOnly = true)
@@ -205,6 +223,7 @@ public class CompetitionPlanning {
         var actor = CommunityActor.require();
         archives.lockWrites();
         validate(content);
+        qualifications.requireSources(id, content);
         var row = plans.lock(id).orElseGet(() -> new CompetitionPlanRecord(id));
         TournamentErrors.version(row.getVersion(), version);
         var snapshot = inputs.snapshot(id, content);
@@ -349,7 +368,8 @@ public class CompetitionPlanning {
 
     private View view(CompetitionPlanRecord row) {
         return new View(row.getId(), row.getVersion(), row.getPublishedAt(),
-                inputs.snapshot(row.getId(), row.getContent()));
+                inputs.snapshot(row.getId(), row.getContent()),
+                qualifications.of(row.getId(), row.getContent(), false));
     }
 
     private static void consistent(CompetitionSnapshot snapshot) {

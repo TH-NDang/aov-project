@@ -2,6 +2,7 @@ package com.wikiaov.community.tournament.internal.planning.domain;
 
 import com.wikiaov.community.tournament.internal.domain.MatchTitle;
 import com.wikiaov.community.tournament.internal.domain.MatchTitle.Kind;
+import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Berth;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Entry;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.FormatTemplateRef;
 import com.wikiaov.community.tournament.internal.planning.domain.CompetitionPlan.Match;
@@ -27,6 +28,10 @@ public final class CompetitionRules {
     public static final int MAX_DRAW_ROUND = 64;
     /** Lines of the announced prize money. */
     public static final int MAX_PRIZES = 40;
+    /** Berths other competitions' places fill. */
+    public static final int MAX_BERTHS = 40;
+    /** The lowest place of another competition a berth or an entrant's source may name. */
+    public static final int MAX_PLACE = 128;
     /** The highest draw pot a team can be put in. */
     public static final int MAX_POOL = 16;
     /** Highest seed an entrant or a seeded slot can hold. */
@@ -74,6 +79,40 @@ public final class CompetitionRules {
         matches(plan, teams, stages);
         draws(plan, stages);
         prizes(plan);
+        berths(plan, stages);
+    }
+
+    /**
+     * Each berth names a competition, a range of its places from 1 and the stage of the plan its teams start in, if
+     * any. Two berths of one competition may not share a place.
+     */
+    private static void berths(CompetitionPlan plan, Set<String> stages) {
+        if (plan.berths().size() > MAX_BERTHS) {
+            throw new IllegalArgumentException("Too many berths.");
+        }
+        var checked = new ArrayList<Berth>();
+        for (var berth : plan.berths()) {
+            if (berth == null || berth.tournamentId() == null) {
+                throw new IllegalArgumentException("A berth names the competition whose places fill it.");
+            }
+            places(berth.place(), berth.placeTo());
+            if (!blank(berth.stageCode()) && !stages.contains(berth.stageCode())) {
+                throw new IllegalArgumentException("A berth may only name a stage of the plan.");
+            }
+            text(berth.label(), MAX_LABEL);
+            if (checked.stream().anyMatch(other -> berth.tournamentId().equals(other.tournamentId())
+                    && other.place() <= berth.lastPlace() && berth.place() <= other.lastPlace())) {
+                throw new IllegalArgumentException("Two berths of one competition may not share a place.");
+            }
+            checked.add(berth);
+        }
+    }
+
+    /** A place from 1, or a range of places whose end comes after its start. */
+    private static void places(int place, @Nullable Integer placeTo) {
+        if (place < 1 || place > MAX_PLACE || placeTo != null && (placeTo <= place || placeTo > MAX_PLACE)) {
+            throw new IllegalArgumentException("Name places from 1 to " + MAX_PLACE + ", a range from its start.");
+        }
     }
 
     private static void planText(CompetitionPlan plan) {
@@ -159,6 +198,12 @@ public final class CompetitionRules {
                 throw new IllegalArgumentException("Invalid draw pool.");
             }
             text(entrant.via(), MAX_LABEL);
+            if (entrant.source() != null) {
+                if (entrant.source().tournamentId() == null) {
+                    throw new IllegalArgumentException("An entrant's source names a competition.");
+                }
+                places(entrant.source().place(), entrant.source().placeTo());
+            }
         }
         return teams;
     }

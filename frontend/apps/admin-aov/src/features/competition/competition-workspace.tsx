@@ -56,6 +56,7 @@ import {
   type WorkspaceAction,
   type WorkspaceFocus,
 } from "./workspace/parts"
+import { berthsIssue } from "./workspace/qualification-model"
 import { PublishStep } from "./workspace/publish-step"
 import { ScheduleStep } from "./workspace/schedule-step"
 import { TeamsStep } from "./workspace/teams-step"
@@ -245,6 +246,9 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
 
   const mutate = useMutation({
     mutationFn: async (action: WorkspaceAction) => {
+      // A berth half filled in would be refused by the service with a less helpful message.
+      const berthProblem = berthsIssue(plan.berths)
+      if (berthProblem) throw new Error(berthProblem)
       let current = { ...entry, version: draftVersion }
       if (dirty || action === "save") current = await competitionApi.save(current, plan)
       return action === "save" ? current : competitionApi.action(current, action)

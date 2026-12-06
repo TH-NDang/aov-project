@@ -10,6 +10,7 @@ import { confirmDiscard } from "@/components/confirm-dialog"
 import { LaneIcon } from "@/features/esports/components/primitives"
 import { tournamentApi, tournamentError, tournamentKeys } from "../api/tournament-api"
 import { RegistryLogo } from "./registry-logo"
+import { competitiveRegionName } from "../model/competitive-regions"
 import { TeamRecordForm } from "./team-record-form"
 import { TeamRegionBadge, teamRegionName } from "./team-region"
 import { LANE_LABELS } from "@/lib/lanes"
@@ -121,6 +122,10 @@ export function TeamRecordSheet({
                       {[
                         team.data.content.shortName,
                         teamRegionName(team.data.content.country),
+                        // The league it plays in, where that is not simply its country's.
+                        team.data.content.region && team.data.content.region !== team.data.content.country
+                          ? `Thi đấu ở ${competitiveRegionName(team.data.content.region)}`
+                          : null,
                         ...(team.data.content.aliases ?? []),
                       ]
                         .filter(Boolean)

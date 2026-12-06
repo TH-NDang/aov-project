@@ -32,7 +32,8 @@ export function initialRegistryValues(
   defaults?: Record<string, string>,
 ): Record<string, string> {
   const values: Record<string, string> = {
-    region: "VN",
+    // A tournament starts in the Vietnamese market; a team's region stays unset until someone says.
+    ...(kind === "tournaments" ? { region: "VN" } : undefined),
     bestOf: "3",
     tournamentId: tournamentId ?? "",
     ...(entry ? undefined : defaults),

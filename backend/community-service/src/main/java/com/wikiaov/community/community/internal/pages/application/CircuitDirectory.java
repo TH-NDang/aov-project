@@ -3,6 +3,7 @@ package com.wikiaov.community.community.internal.pages.application;
 import com.wikiaov.community.community.internal.domain.PageContent.Kind;
 import com.wikiaov.community.community.internal.pages.persistence.PageRepository;
 import com.wikiaov.community.tournament.CompetitionCircuits;
+import com.wikiaov.community.tournament.CompetitiveRegion;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,7 +29,7 @@ public class CircuitDirectory implements CompetitionCircuits {
         }
 
         return new Circuit(row.getId(), row.getCode(), content.name(), content.avatarUrl(),
-                row.getPublishedContent() != null);
+                row.getPublishedContent() != null, null, null, null, CompetitiveRegion.ofCountry(content.country()));
     }
 
     @Override
@@ -41,12 +42,30 @@ public class CircuitDirectory implements CompetitionCircuits {
         for (var row : pages.findAllById(pageIds)) {
             var content = row.getPublishedContent();
             if (row.getKind() == Kind.CIRCUIT && content != null) {
-                about.put(row.getId(),
-                        new About(content.shortName(), firstParagraph(content.biography()), content.coverUrl()));
+                about.put(row.getId(), new About(content.shortName(), firstParagraph(content.biography()),
+                        content.coverUrl(), CompetitiveRegion.ofCountry(content.country())));
             }
         }
 
         return about;
+    }
+
+    @Override
+    public Map<UUID, Circuit> published(Collection<UUID> pageIds) {
+        if (pageIds.isEmpty()) {
+            return Map.of();
+        }
+
+        var circuits = new HashMap<UUID, Circuit>();
+        for (var row : pages.findAllById(pageIds)) {
+            var content = row.getPublishedContent();
+            if (row.getKind() == Kind.CIRCUIT && content != null) {
+                circuits.put(row.getId(), new Circuit(row.getId(), row.getCode(), content.name(), content.avatarUrl(),
+                        true, content.shortName(), null, null, CompetitiveRegion.ofCountry(content.country())));
+            }
+        }
+
+        return circuits;
     }
 
     private static @Nullable String firstParagraph(@Nullable String text) {

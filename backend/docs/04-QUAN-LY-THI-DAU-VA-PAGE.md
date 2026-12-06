@@ -1524,6 +1524,39 @@ Giải đang đấu tự nhận cặp đấu, giờ và video từ kênh YouTube
   video nhắc giải, tên giải trong tiêu đề (thêm, bỏ), công tắc "Tự đọc" và nút "Đọc ngay". "Đọc ngay" cần lưu bản nháp
   trước.
 
+## Khu vực đội và suất dự giải quốc tế (06/12/2026, ADR-051)
+
+Giải quốc tế (AIC, APL, AWC) lấy đội theo thứ hạng của các mùa giải nội địa trước đó. Chủ dự án chọn (06/12/2026) ghi cả
+luật suất của giải lẫn nguồn của từng đội. Nghiên cứu lịch và nguồn suất 2017–2026: báo cáo "Khu vực đội và suất dự giải
+quốc tế".
+
+- **Khu vực của đội** (`team.region`): khu vực có giải quốc nội mà đội đang đá, cũng là khu vực đội đại diện ở giải quốc
+  tế. Mã: `VN`, `TH`, `TW` (Đài Loan / Hồng Kông / Ma Cao), `ID`, `MSP` (Malaysia / Singapore / Philippines), `JP`, `KR`,
+  `CN`, `SAS` (Nam Á), `EU`, `NA`, `LATAM`, `TR`, `MENA`. `country` vẫn là nơi đội đến từ. Bỏ trống khi chưa ai ghi.
+- **Khu vực của hệ thống giải** đọc từ quốc gia của hồ sơ hệ thống giải (HK, MO thành `TW`; MY, SG, PH thành `MSP`).
+  Hồ sơ không có quốc gia, hay ghi `GLOBAL`, là hệ thống giải quốc tế. Bản công bố của giải đọc lại khu vực này mỗi lần
+  đọc, như tên ngắn.
+- **Suất tham dự** (`plan.berths`) nằm ở giải nhận đội: mỗi suất là một dải hạng của một giải khác
+  `{tournamentId, place, placeTo, stageCode, label}`, như hạng 1–4 AOG Mùa Đông 2026 vào vòng Thụy Sĩ của AIC 2026, hay
+  hạng 5–6 vào AIC Wildcard. `placeTo` bỏ trống khi chỉ một hạng; `stageCode` là giai đoạn đội bắt đầu, bỏ trống khi từ
+  đầu. Hạng từ 1 đến 128; hai suất của cùng một giải không được trùng hạng; giai đoạn phải có trong kế hoạch.
+- **Nguồn của từng đội** (`entrant.source`): `{tournamentId, place, placeTo}`, như hạng 1 AOG Mùa Đông 2026; `placeTo`
+  cho hạng đồng hạng như "5-6". `via` vẫn là chữ ngắn để nhóm đội (AOG, Wildcard), `note` vẫn là ghi chú tự do.
+- **Khi lưu**: giải được nêu ở suất hay nguồn phải có thật, không nằm trong thùng rác và không phải chính giải đang lưu.
+  Giải nguồn không cần đã công bố. Giải đang được nêu không xóa được (đếm như mọi tham chiếu trong kế hoạch).
+- **Khi đọc một giải** (`GET /competitions/{id}`, `GET /admin/competitions/{id}`), câu trả lời có thêm `qualification`:
+  - `sources`: các giải mà suất và nguồn nêu, theo id: tên, ngày, đã công bố chưa (chưa thì Stream không mở link) và hệ
+    thống giải khi hồ sơ đã công bố (mã, tên, tên ngắn, logo, khu vực).
+  - `onward`: các giải lấy đội từ thứ hạng của giải này, sớm trước: giải đó, các suất của nó cho giải này, tên giai đoạn
+    các suất nêu, các đội nó đã nhận kèm hạng. Người đọc chỉ thấy giải đã công bố; Admin thấy cả bản nháp.
+  - Danh sách giải không có `qualification`. Phần này tính lúc đọc, nên đổi tên giải nguồn hay công bố giải sau không cần
+    công bố lại giải này.
+- **Stream**: giải quốc tế ghi bên mỗi đội "Hạng 1 · AOG Mùa Đông 2026" dẫn tới giải đó, nhóm đội theo khu vực đại diện
+  (khu vực hệ thống giải của nguồn; nguồn quốc tế như Wildcard thì theo khu vực của đội). Giải nội địa đã xong ghi cạnh
+  thứ hạng "Đi tiếp → AIC 2026" như cột "Qualifies To" của Liquipedia.
+- **Admin**: ô "Khu vực" của đội (gợi ý từ giải nội địa gần nhất), khối "Suất tham dự" trong bước đội của giải, ô "Vào
+  giải nhờ" (giải và hạng) cho từng đội, nút điền đội theo thứ hạng đã có của giải nguồn.
+
 ## Cơ sở dữ liệu
 
 V006 tạo schema community và các bảng page, page_audit, page_member, page_claim, page_invitation,
@@ -1656,6 +1689,11 @@ bật và tự hiện, nối với page Stream của kênh khi có.
 "Liên kết giữa các bản ghi thi đấu" (19/11/2026) không thêm migration: các trường mới nằm trong tài liệu jsonb, và dữ liệu
 cũ được điền bằng script chạy tay thay vì migration (ADR-032).
 
+V049 phục vụ "Khu vực đội và suất dự giải quốc tế" (ADR-051): hai cột sinh ra của `tournament.competition_plan`,
+`source_ids` (bản nháp) và `published_source_ids` (bản công bố), kiểu uuid[], là các giải mà `berths` và
+`entrants[].source` nêu; mỗi cột có index GIN. Câu đọc `onward` tìm giải nhận đội qua hai cột này thay vì mở mọi kế
+hoạch. `team.region`, `plan.berths` và `entrant.source` nằm trong tài liệu jsonb, không cần cột.
+
 V048 phục vụ "Tự cập nhật giải đang diễn ra" (ADR-049): `tournament.broadcast_follow` (tournament_id PK/FK
 tournament.tournament ON DELETE CASCADE, version, enabled mặc định true, tags jsonb mặc định [], checked_at, changed_at,
 report jsonb, updated_at). Giải chưa có dòng thì vẫn được đọc; `report` giữ kênh đã đọc, thay đổi của 80 lần gần nhất và
@@ -1766,7 +1804,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /me/notifications/unread; POST /me/notifications/read-all | {unread} số chưa đọc / đánh dấu tất cả đã đọc |
 | GET /competitions?teamId=&playerId=&personPageId=&organizerPageId=&detail=&page=&size= | Snapshot công bố với bộ lọc tham gia/tổ chức. `detail=LIST` để trống `series`, `rosters`, `players`, `people` cho trang danh sách; mặc định FULL. Cache: xem "Cache đọc công khai" |
 | GET /competitions/participants?kind=&q=&country=&page=&size= | Đội (`kind=TEAM`), tuyển thủ (`PLAYER`) hoặc nhân sự (`PERSON`) của các giải đã công bố: [{id,kind,name,shortName,country,imageUrl,imageDarkUrl,competitions,competitionId,competitionName,team,roles}] |
-| GET /competitions/{id} | Snapshot giải |
+| GET /competitions/{id} | Snapshot giải, cộng `qualification` {sources,onward} (xem "Khu vực đội và suất dự giải quốc tế") |
 | GET /competitions/{id}/statistics | {games,decided,blueWins,withBans,averageSeconds?,longest?,shortest?,heroes:[{id?,code?,name,iconUrl?,picks,wins,bans,bluePicks}],mvps:[{playerId,games}]} đếm trên ván đã công bố (xem "Thống kê tướng của giải") |
 | GET /competitions/{id}/lineups | {heroes:[{id?,code?,name,iconUrl?}],players:[{id,name?}],games:[{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}]}: cấm chọn của mọi ván đã công bố (xem "Đội hình của mọi ván") |
 | GET /competitions/{id}/heroes/{heroId}/builds | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải") |
@@ -1774,8 +1812,8 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /references, /references/people | {items:[{id,kind,name,shortName?,aliases?,path,circuitId?,teamIds?}]}: mọi tên văn bản có thể nhắc, không phân trang (xem "Tham chiếu trong văn bản") |
 | GET /references/{kind}/{id} | Thẻ xem trước. `kind`: CIRCUIT, ORGANIZATION, COMPETITION, TEAM, PLAYER, PERSON |
 | GET /exchange-rates?on= | Công khai. `on` là các ngày yyyy-mm-dd, tối đa 60; bỏ trống là hôm nay. Trả {base:"USD",days:[{on,rates:[{currency,unitsPerUsd,rateDate}]}]}: tỷ giá mới nhất vào hoặc trước từng ngày. Ngày cũ hơn lịch sử có rates rỗng. Ngày sai dạng hoặc quá 60 ngày trả 400 INVALID_QUERY_PARAMETER |
-| GET /admin/competitions?organizerPageId=&page=&size=, /admin/competitions/{id} | Tóm tắt kế hoạch (kèm tournament và lọc tổ chức theo bản nháp, theo thứ tự danh sách giải) / kế hoạch cùng dữ liệu giải quyết |
-| PUT /admin/competitions/{id} | {version,content:CompetitionPlan} |
+| GET /admin/competitions?organizerPageId=&page=&size=, /admin/competitions/{id} | Tóm tắt kế hoạch (kèm tournament và lọc tổ chức theo bản nháp, theo thứ tự danh sách giải) / kế hoạch cùng dữ liệu giải quyết và `qualification`, `onward` gồm cả bản nháp |
+| PUT /admin/competitions/{id} | {version,content:CompetitionPlan}. Giải mà `berths` hay `entrants[].source` nêu phải có thật, ngoài thùng rác và khác giải này, sai trả 400 |
 | POST /admin/competitions/preview | {content,stageCode,opponent,teams?,thirdPlace?}; lịch xem trước, không ghi DB (xem "Mẫu nhánh") |
 | GET /admin/competitions/{id}/revisions?page=&size=, /admin/competitions/{id}/revisions/{revisionId} | Lịch sử kế hoạch mới nhất trước: [{id,action,createdAt,entrants,stages,matches}] / kế hoạch của một bản |
 | POST /admin/roster-memberships/batch | {create,update:[{id,version,content}],remove:[{id,version}]}, tối đa 500 dòng, ghi tất cả hoặc không dòng nào |
