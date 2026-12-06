@@ -1,5 +1,5 @@
 import type { TimelineEvent } from "@aov/community-contracts"
-import { kindOf } from "./watch-story.ts"
+import { kindOf, leadIn } from "./watch-story.ts"
 import type { Chapter, MomentKind, MomentRow } from "./watch-types.ts"
 
 /**
@@ -24,13 +24,22 @@ export function leadOf(kind: MomentKind): number {
 /** Moments of one team this many seconds apart are one row. */
 export const ROW_GAP = 25
 
-/** The moments of a game as rows: what one team did in a row. */
+/** The second of its game a row is known at: a fight once it has ended, anything else once it has happened. */
+export const toldAt = (row: MomentRow) => row.fight?.to ?? row.from
+
+/**
+ * The moments of a game as rows, in the order they are known: what one team did in a row, and each fight with what it
+ * took, played from just before it began. A note keeps a row of its own, even inside a fight.
+ */
 export function rowsOf(chapter: Chapter): MomentRow[] {
+  const { fights } = chapter
   const rows: MomentRow[] = []
   for (const { at, second, team, kind, count, title } of chapter.moments) {
+    if (kind !== "NOTE" && fights.some(({ from, to }) => at >= from && at <= to)) continue
     const row = rows.at(-1)
     const note = kind === "NOTE" || row?.taken[0].kind === "NOTE"
-    if (row && team && row.team === team && !note && at - row.to <= ROW_GAP) {
+    const apart = !!row && fights.some(({ from }) => from > row.to && from < at)
+    if (row && team && row.team === team && !note && !apart && at - row.to <= ROW_GAP) {
       row.to = at
       const same = row.taken.find((item) => item.kind === kind)
       if (same) same.count += count
@@ -46,7 +55,17 @@ export function rowsOf(chapter: Chapter): MomentRow[] {
       second: second == null ? null : Math.max(chapter.zero ?? 0, second - leadOf(kind)),
     })
   }
-  return rows
+  const told: MomentRow[] = fights.map((fight) => ({
+    from: fight.from,
+    to: fight.to,
+    team: fight.team,
+    title: null,
+    taken: fight.taken.map(({ kind, count }) => ({ kind, count })),
+    second: fight.second == null ? null : Math.max(chapter.zero ?? 0, leadIn(fight.second)),
+    fight,
+  }))
+  // At the same second a fight is told first.
+  return [...told, ...rows].sort((a, b) => toldAt(a) - toldAt(b))
 }
 
 /** The second of its game a moment is watched from. */

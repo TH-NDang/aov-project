@@ -137,7 +137,10 @@ const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"
 /** Seconds after the last recorded moment from which the counts may be behind, unless the game ends within them. */
 export const SILENT = 90
 
-/** What each team has taken up to a second of the game. `upTo`: the second the records of the game end at. */
+/**
+ * What each team has taken up to a second of the game. Where its fights read the scoreboard, the kills are the board
+ * of the last fight that ended. `upTo`: the second the records of the game end at.
+ */
 export function countsAt(
   chapter: Chapter,
   clock: number,
@@ -147,17 +150,20 @@ export function countsAt(
   B: Partial<Record<MomentKind, number>>
   upTo: number | null
 } {
-  const last = chapter.moments.at(-1)?.at
-  const kinds = COUNTED.filter((kind) => chapter.moments.some((moment) => moment.kind === kind))
-  const taken = (team: WatchTeam): Partial<Record<MomentKind, number>> =>
-    Object.fromEntries(
-      kinds.map((kind) => [
-        kind,
-        chapter.moments
+  const ends = [...chapter.moments.map(({ at }) => at), ...chapter.fights.map(({ to }) => to)]
+  const last = ends.length ? Math.max(...ends) : undefined
+  const boards = chapter.fights.filter((fight) => fight.board)
+  const kinds = COUNTED.filter(
+    (kind) => chapter.moments.some((moment) => moment.kind === kind) || (kind === "KILL" && boards.length > 0),
+  )
+  const count = (team: WatchTeam, kind: MomentKind) =>
+    kind === "KILL" && boards.length
+      ? Math.max(0, ...boards.filter((fight) => fight.to <= clock).map((fight) => fight.board![team]))
+      : chapter.moments
           .filter((moment) => moment.team === team && moment.kind === kind && moment.at <= clock)
-          .reduce((sum, moment) => sum + moment.count, 0),
-      ]),
-    )
+          .reduce((sum, moment) => sum + moment.count, 0)
+  const taken = (team: WatchTeam): Partial<Record<MomentKind, number>> =>
+    Object.fromEntries(kinds.map((kind) => [kind, count(team, kind)]))
   const silent = last != null && clock > last + SILENT && chapter.length != null && chapter.length - last > SILENT
   return { kinds, A: taken("A"), B: taken("B"), upTo: silent ? last : null }
 }

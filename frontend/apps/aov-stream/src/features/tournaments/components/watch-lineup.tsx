@@ -84,7 +84,11 @@ function Seats({ chapter, team, name, names }: { chapter: Chapter; team: WatchTe
               ) : (
                 <span className="tn-room-blank" data-unknown="" />
               )}
-              {names && <span data-hero={!nickname || undefined}>{nickname ?? (seat && heroes.pick(seat.hero))}</span>}
+              {names && (
+                <span data-hero={!nickname || undefined} title={nickname ?? undefined}>
+                  {nickname ?? (seat && heroes.pick(seat.hero))}
+                </span>
+              )}
             </span>
           </li>
         )
@@ -111,7 +115,7 @@ export function LineupBoard({
   const { text } = useStreamLocale()
   const at = useWatch((view) => Math.floor(view.place?.clock ?? 0))
   const counts = useMemo(
-    () => (counted && chapter.moments.length > 0 ? countsAt(chapter, at) : null),
+    () => (counted && (chapter.moments.length > 0 || chapter.fights.length > 0) ? countsAt(chapter, at) : null),
     [counted, chapter, at],
   )
   const head = (team: WatchTeam) => (

@@ -1,3 +1,4 @@
+import { fightPlace } from "@aov/ui/lib/fight-places"
 import { videoToGame } from "@aov/ui/lib/game-video"
 import { clock } from "./tournament-model.ts"
 import { scoreAt } from "./watch-place.ts"
@@ -11,6 +12,7 @@ import {
   type MomentRow,
   type Place,
   type WatchCount,
+  type WatchFight,
   type WatchLength,
   type WatchMatch,
   type WatchTeam,
@@ -100,7 +102,30 @@ function doneWords(
   return team ? `${shortName(match, team)} ${what}` : what
 }
 
+/**
+ * What a fight came to, its team ahead first: "FL came out ahead 3–1 at Abyssal Dragon pit, took the Abyssal Dragon".
+ * What the other team took there is said with its name.
+ */
+export function fightWords(fight: WatchFight, match: WatchMatch, text: Say): string {
+  const { team, lives, trade } = fight
+  const other = (of: WatchTeam): WatchTeam => (of === "A" ? "B" : "A")
+  const count = lives && !trade && (team ? `${lives[team]}–${lives[other(team)]}` : `${lives.A}–${lives.B}`)
+  const outcome = trade
+    ? text("Trao đổi chiêu", "Skills traded")
+    : team
+      ? text(`${shortName(match, team)} có lợi`, `${shortName(match, team)} came out ahead`)
+      : text("Cân nhau", "Even")
+  const place = fightPlace(fight.place)
+  const where = place ? text(` ở ${place.name}`, ` at ${place.en}`) : ""
+  const took = fight.taken.map((item) => {
+    const what = takenWords(item, text)
+    return item.team && item.team !== team ? `${shortName(match, item.team)} ${what}` : what
+  })
+  return [`${outcome}${count ? text(` ${count} mạng`, ` ${count}`) : ""}${where}`, ...took].join(", ")
+}
+
 export function rowWords(row: MomentRow, match: WatchMatch, text: Say): string {
+  if (row.fight) return fightWords(row.fight, match, text)
   return doneWords(row.team, row.title, row.taken, match, text)
 }
 
@@ -164,9 +189,11 @@ export function readWords(read: BarRead, match: WatchMatch, text: Say): { game: 
 
   if (part.kind === "DRAFT") return { game, time: text("cấm chọn", "draft"), what: "" }
 
-  const { moment } = mark ?? {}
-  const at = moment?.at ?? videoToGame(chapter.zero, chapter.pauses, second)
+  const { moment, fight } = mark ?? {}
+  const at = moment?.at ?? fight?.from ?? videoToGame(chapter.zero, chapter.pauses, second)
   const time = clock(Math.min(chapter.length, at))
+  if (mark && fight)
+    return { game, time, what: mark.ahead ? text("Giao tranh", "Fight") : fightWords(fight, match, text) }
   if (!mark || !moment) return { game, time, what: "" }
   const what = mark.ahead
     ? text(...KIND_NAMES[moment.kind])
