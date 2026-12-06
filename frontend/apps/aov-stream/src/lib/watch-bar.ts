@@ -1,16 +1,6 @@
 import { placeAt, toStory } from "./watch-place.ts"
-import { LEADS, leadOf } from "./watch-rows.ts"
-import type {
-  Bar,
-  BarCell,
-  BarMark,
-  BarRead,
-  Chapter,
-  MomentKind,
-  Story,
-  WatchTarget,
-  WatchTeam,
-} from "./watch-types.ts"
+import { leadOf } from "./watch-rows.ts"
+import type { Bar, BarCell, BarMark, BarRead, Chapter, Story, WatchTarget, WatchTeam } from "./watch-types.ts"
 
 type BarOptions = { gap?: number; cut?: number; least?: number; chip?: number; blank?: number }
 
@@ -106,8 +96,6 @@ export function xOf(story: Story, bar: Bar, video: string, second: number): { x:
 }
 
 const MARK_HEIGHTS: Record<BarMark["kind"], number> = {
-  BAN: 5,
-  PICK: 11,
   TURRET: 6,
   KILL: 4,
   NOTE: 6,
@@ -141,15 +129,13 @@ export function marksOf(cell: BarCell, reached: number): BarMark[] {
   return cell.parts.flatMap((box) => {
     const { part, left, width } = box
     const marks: BarMark[] = []
-    const add = (second: number | null, mark: Pick<BarMark, "team" | "kind" | "turn" | "moment">) => {
+    const add = (second: number | null, mark: Pick<BarMark, "team" | "kind" | "moment">) => {
       if (second == null || second < part.from || second > part.to) return
       const at = part.at + second - part.from
       const x = left + ((second - part.from) / part.seconds) * width
       const ahead = at > reached
       marks.push({ ...mark, team: ahead ? null : mark.team, x, height: MARK_HEIGHTS[mark.kind], at, second, ahead })
     }
-    if (part.kind === "DRAFT")
-      for (const turn of chapter.turns) add(turn.second, { team: turn.team, kind: turn.kind, turn })
     if (part.kind === "PLAY")
       for (const moment of chapter.moments)
         for (let one = 0; one < moment.count; one++)
@@ -182,14 +168,11 @@ export function readAt(bar: Bar, x: number, reached: number): BarRead | null {
   return { cell, part, second, mark, x: mark ? cell.left + mark.x : x }
 }
 
-const isMoment = (kind: BarMark["kind"]): kind is MomentKind => kind !== "BAN" && kind !== "PICK"
-
 /** Where a press on the bar plays from: a mark from a little before it, else exactly there. */
 export function pressAt(read: BarRead | null): WatchTarget | null {
   const video = read?.cell.chapter.video
   if (!read || !video || read.second == null) return null
   const { mark, part, second } = read
   if (!mark) return { video, second }
-  const lead = isMoment(mark.kind) ? leadOf(mark.kind) : LEADS.TURN
-  return { video, second: Math.max(part?.from ?? 0, mark.second - lead) }
+  return { video, second: Math.max(part?.from ?? 0, mark.second - leadOf(mark.kind)) }
 }

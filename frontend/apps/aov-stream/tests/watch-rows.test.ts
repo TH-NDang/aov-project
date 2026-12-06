@@ -1,9 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { TimelineEvent } from "@aov/community-contracts"
-import { draftAt } from "../src/lib/watch-place.ts"
-import { leadOf, momentAt, rowsOf, turnAt, turnStart } from "../src/lib/watch-rows.ts"
-import { storyOf, timedGame } from "../src/lib/watch-story.ts"
+import { leadOf, momentAt, rowsOf } from "../src/lib/watch-rows.ts"
+import { storyOf } from "../src/lib/watch-story.ts"
 import { clock } from "../src/lib/tournament-model.ts"
 import { SGP_BME, UNTIMED, watchGames, type TestGame } from "./fixtures/watch.ts"
 
@@ -103,34 +102,6 @@ test("a tower plays from longer before than a dragon or a kill", () => {
   assert.equal(leadOf("NOTE"), 10)
 })
 
-test("a turn plays from 5 s before it, the first one no earlier than the draft", () => {
-  const { chapters } = sgp
-  assert.equal(turnStart(chapters[1]!, chapters[1]!.turns[7]!), 3304)
-  assert.equal(turnStart(chapters[0]!, chapters[0]!.turns[0]!), 680)
-  const early = of([{ ...SGP_BME[0]!, turns: SGP_BME[0]!.turns!.replace("BB685", "BB663") }]).chapters[0]!
-  assert.equal(turnStart(early, early.turns[0]!), 662)
-})
-
-test("a turn nobody timed plays from the one before it that is", () => {
-  const turns = SGP_BME[1]!.turns!.replace("PB3309 PB3309", "PB PB").replace("BB3166", "BB")
-  const [chapter] = of([{ ...SGP_BME[1]!, turns }]).chapters
-  assert.equal(turnStart(chapter!, chapter!.turns[7]!), 3277)
-  assert.equal(turnStart(chapter!, chapter!.turns[8]!), 3277)
-  assert.equal(turnStart(chapter!, chapter!.turns[0]!), 3154)
-})
-
-test("a turn of the draft as it is shown plays from the same second", () => {
-  const turns = SGP_BME[1]!.turns!.replace("PB3309 PB3309", "PB PB")
-  const [chapter] = of([{ ...SGP_BME[1]!, turns }]).chapters
-  const shown = draftAt(chapter!, 3400)
-  assert.equal(turnStart(chapter!, shown[7]!), 3277)
-})
-
-test("a turn of a draft without a start cannot be played", () => {
-  const [chapter] = of([{ ...SGP_BME[1]!, draft: null }]).chapters
-  assert.equal(turnStart(chapter!, chapter!.turns[0]!), null)
-})
-
 test("a moment on the page of a game is watched from before it", () => {
   assert.equal(momentAt({ kind: "OBJECTIVE", objective: "TURRET", atSeconds: 333 }), 308)
   assert.equal(momentAt({ kind: "OBJECTIVE", objective: "ABYSSAL_DRAGON", atSeconds: 333 }), 321)
@@ -139,17 +110,4 @@ test("a moment on the page of a game is watched from before it", () => {
 
 test("a moment on the page of a game is never watched from before the game", () => {
   assert.equal(momentAt({ kind: "OBJECTIVE", objective: "TURRET", atSeconds: 10 }), 0)
-})
-
-test("a turn on the page of a game is watched from 5 s before it, counted back from 0:00", () => {
-  const chapter = timedGame(watchGames([SGP_BME[1]!], 7)[0]!)!
-  assert.equal(turnAt(chapter, 8), 3304 - 3718)
-})
-
-test("a turn nobody timed, or timed after 0:00, is not watched from the page of a game", () => {
-  const turns = SGP_BME[1]!.turns!.replace("BB3166", "BB").replace("PR3430", "PR3800")
-  const chapter = timedGame(watchGames([{ ...SGP_BME[1]!, turns }], 7)[0]!)!
-  assert.equal(turnAt(chapter, 1), null)
-  assert.equal(turnAt(chapter, 18), null)
-  assert.equal(turnAt(chapter, 19), null)
 })

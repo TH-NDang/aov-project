@@ -72,23 +72,17 @@ function momentsOf(content: GameContent, teamOf: TeamOf): WatchMoment[] {
   return moments
 }
 
-/** A turn nobody timed is shown with the next one that is, or else as the draft is locked. */
+/** The turns of the draft in their order. A second of the video an older game still holds for a turn is not read. */
 function turnsOf(content: GameContent, teamOf: TeamOf): WatchTurn[] {
-  const turns = [...(content.draft?.turns ?? [])].sort((a, b) => a.order - b.order)
-  let next = content.draft?.lockedSecond ?? null
-  const seconds = [...turns]
-    .reverse()
-    .map((turn) => (next = turn.atSecond ?? next))
-    .reverse()
-  return turns.map((turn, index) => ({
-    order: turn.order,
-    kind: turn.kind,
-    side: turn.side,
-    team: teamOf(turn.side),
-    hero: turn.hero ?? null,
-    second: seconds[index],
-    own: turn.atSecond != null,
-  }))
+  return [...(content.draft?.turns ?? [])]
+    .sort((a, b) => a.order - b.order)
+    .map((turn) => ({
+      order: turn.order,
+      kind: turn.kind,
+      side: turn.side,
+      team: teamOf(turn.side),
+      hero: turn.hero ?? null,
+    }))
 }
 
 /** Pauses that hold the same second of the game are one. */
@@ -181,7 +175,6 @@ function clockParts(chapter: Chapter, zero: number, length: number) {
 function loseTimes(chapter: Chapter) {
   Object.assign(chapter, { timing: "NONE", zero: null, end: null, draftStart: null, lock: null, parts: [] })
   for (const moment of chapter.moments) moment.second = null
-  for (const turn of chapter.turns) Object.assign(turn, { second: null, own: false })
 }
 
 /** No two games of a video overlap: the next one cuts the one before it, unless it would begin before that one did. */

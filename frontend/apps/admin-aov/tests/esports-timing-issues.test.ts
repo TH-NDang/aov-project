@@ -20,7 +20,7 @@ const game = (
   synced: true,
   live: true,
   ended: true,
-  draft: { start, locked: null, turns: [] },
+  draft: { start, locked: null },
   sync: { url: "", startSecond: zero, pauses: [] },
   winner: null,
   events: [],

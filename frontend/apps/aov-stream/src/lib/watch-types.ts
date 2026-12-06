@@ -16,15 +16,13 @@ export type WatchMoment = {
   count: number
   title: string | null
 }
+/** A turn of the draft. It holds no second of the video: only the start of a draft and its lock are timed. */
 export type WatchTurn = {
   order: number
   kind: DraftKind
   side: Side
   team: WatchTeam
   hero: Selection | null
-  /** Second of the video; `own` is false where it was taken from the next turn or the lock. */
-  second: number | null
-  own: boolean
 }
 /** A stretch of video that tells the match; `at` is where it begins in the story. */
 export type StoryPart = {
@@ -151,12 +149,11 @@ export type Bar = { cells: BarCell[]; width: number; unit: number; folded: boole
 export type BarMark = {
   x: number
   team: WatchTeam | null
-  kind: MomentKind | DraftKind
+  kind: MomentKind
   height: number
   at: number
   second: number
   ahead: boolean
-  turn?: WatchTurn
   moment?: WatchMoment
 }
 export type BarRead = { cell: BarCell; part: StoryPart | null; second: number | null; mark: BarMark | null; x: number }

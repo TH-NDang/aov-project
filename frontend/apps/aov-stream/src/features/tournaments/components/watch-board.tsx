@@ -11,18 +11,16 @@ import "./watch-board.css"
 /** How many heroes a side plays with. */
 export const SEATS = 5
 
-/** The head of one side: its team, and the side of the map it plays, or what it is doing (`busy`). */
+/** The head of one side: its team, and the side of the map it plays. */
 export function SideHead({
   match,
   chapter,
   team,
-  busy,
   children,
 }: {
   match: WatchMatch
   chapter: Chapter
   team: WatchTeam
-  busy?: string | null
   children?: ReactNode
 }) {
   const { text } = useStreamLocale()
@@ -30,9 +28,9 @@ export function SideHead({
   const name = side && (side === "BLUE" ? text("Bên xanh", "Blue side") : text("Bên đỏ", "Red side"))
   return (
     <div className="tn-room-head" data-side={side ?? undefined}>
-      <p data-busy={!!busy || undefined}>
+      <p>
         <b title={match.teams[team].name}>{shortName(match, team)}</b>
-        {busy ? <em>{busy}</em> : name && <span>{name}</span>}
+        {name && <span>{name}</span>}
       </p>
       {children}
     </div>

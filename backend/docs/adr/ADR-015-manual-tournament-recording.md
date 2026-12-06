@@ -142,6 +142,13 @@ nằm giữa lượt cuối và cờ vào trận" không còn áp dụng cho Adm
 mốc chốt chỉ cần sau mốc bắt đầu và trước cờ vào trận. Stream coi lượt không có giây như diễn ra ở mốc chốt và không
 gắn link tua cho lượt đó.
 
+Bổ sung 2026-12-06, theo yêu cầu của người dùng (bỏ hẳn để không hiện sai): Stream và Admin không đọc `atSecond` của
+lượt nữa, kể cả ở ván cũ còn giữ. Phòng xem của Stream lúc cấm chọn chỉ hiện chỗ trống cho các lượt cấm và đội hình,
+không đoán video đang ở lượt nào; thanh kể trận không còn vạch cấm/chọn; dòng chữ vị trí chỉ nói "Ván N, cấm chọn";
+bước tới/lui không dừng ở từng lượt; Thứ tự cấm chọn ở trang một ván không còn link vào video. Ở Admin, thanh thời
+gian, mốc sớm nhất có thể vào trận và các điểm dừng khi tua chỉ tính mốc bắt đầu và mốc chốt. Trường vẫn ở trong API
+(tùy chọn) vì ván cũ còn giữ; không cần migration, giây cũ mất dần khi Admin lưu lại `draft` của ván đó.
+
 ## Thao tác ngay trên thanh thời gian khi ghi
 
 Bổ sung 2026-11-12, theo góp ý của người dùng khi ghi Đấu Trường Danh Vọng Mùa Đông 2026: màn ghi khó biết bấm vào

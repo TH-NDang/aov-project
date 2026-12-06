@@ -1,12 +1,12 @@
-import type { DocumentView, DraftTurn, GameContent, SeriesContent, Side } from "@aov/community-contracts"
+import type { DocumentView, GameContent, SeriesContent, Side } from "@aov/community-contracts"
 import { lastRecorded } from "./game-times"
 import { observationMarks, type ObservationMark } from "./observation-marks"
 import { readTimeline } from "./timeline-io"
 import type { TimelineEvent } from "./timeline"
 import { gameToVideo, videoToGame, youtubeVideoId, type VodSync } from "./vod"
 
-/** The ban/pick phase of a game in the video: its start, the lock after hero swaps and the turns in order. */
-export type ChapterDraft = { start: number; locked: number | null; turns: DraftTurn[] }
+/** The ban/pick phase of a game in the video: its start and the lock after hero swaps. */
+export type ChapterDraft = { start: number; locked: number | null }
 
 /**
  * One game of the match on the video on screen, in video seconds. `synced` says it has a place there: it points to that
@@ -74,15 +74,12 @@ export function layoutChapters(games: DocumentView<GameContent>[], videoId: stri
       const sameVideo = !!videoId && ownVideo === videoId
       const live = sameVideo && content.sourceTimestampSeconds != null
       const draftStart = sameVideo ? (content.draft?.startSecond ?? null) : null
-      const draft =
-        draftStart == null
-          ? null
-          : { start: draftStart, locked: content.draft?.lockedSecond ?? null, turns: content.draft?.turns ?? [] }
+      const draft = draftStart == null ? null : { start: draftStart, locked: content.draft?.lockedSecond ?? null }
       const synced = live || !!draft
       const start = live
         ? content.sourceTimestampSeconds!
         : draft
-          ? Math.max(draft.start + DRAFT_ESTIMATE, draft.locked ?? 0, ...draft.turns.map((turn) => turn.atSecond ?? 0))
+          ? Math.max(draft.start + DRAFT_ESTIMATE, draft.locked ?? 0)
           : 0
       const sync: VodSync = { url: content.sourceUrl ?? "", startSecond: synced ? start : null, pauses }
       // A game without its end may show loadouts at any second to come.
@@ -145,7 +142,7 @@ export function knownEnd(chapter: GameChapter) {
   if (chapter.live) return chapter.ended ? chapter.end : chapterVideo(chapter, recordedUntil(chapter))
   const draft = chapter.draft
   if (!draft) return chapter.from
-  return Math.max(draft.start, draft.locked ?? 0, ...draft.turns.map((turn) => turn.atSecond ?? 0))
+  return Math.max(draft.start, draft.locked ?? 0)
 }
 
 /** Length of the whole axis: the real video when known, otherwise just past the last game. */

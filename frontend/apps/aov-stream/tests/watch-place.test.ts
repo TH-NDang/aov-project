@@ -1,16 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import {
-  countsAt,
-  draftAt,
-  placeAt,
-  scoreAfter,
-  scoreAt,
-  told,
-  toStory,
-  toVideo,
-  usedBefore,
-} from "../src/lib/watch-place.ts"
+import { countsAt, placeAt, scoreAfter, scoreAt, told, toStory, toVideo, usedBefore } from "../src/lib/watch-place.ts"
 import { storyOf } from "../src/lib/watch-story.ts"
 import type { Story } from "../src/lib/watch-types.ts"
 import { BRU_EA, FPL_1S, HKA_LIT, matchOf, SGP_BME, UNTIMED, watchGames, type TestGame } from "./fixtures/watch.ts"
@@ -230,43 +220,6 @@ test("the story goes on from one video to the next", () => {
   assert.equal(toStory(story, "IHQBJayxnLM", 3149).at, 1231)
   assert.equal(toStory(story, "j8AvYygkzm4", 9999).at, 1231)
   assert.equal(toVideo(story, 1231)!.video, "IHQBJayxnLM")
-})
-
-test("a draft shows what has been made", () => {
-  const made = (second: number, index: number) =>
-    draftAt(sgp.chapters[index]!, second).filter((turn) => turn.made).length
-  assert.equal(made(660, 0), 0)
-  assert.equal(made(685, 0), 1)
-  assert.equal(made(3290, 1), 7)
-  assert.equal(made(5600, 2), 12)
-  assert.equal(made(975, 0), 18)
-})
-
-test("two turns of one team are open together", () => {
-  const open = (second: number, index: number) =>
-    draftAt(sgp.chapters[index]!, second)
-      .filter((turn) => turn.open)
-      .map(({ order, kind, team }) => `${order} ${kind} ${team}`)
-  assert.deepEqual(open(3290, 1), ["8 PICK A", "9 PICK A"])
-  assert.deepEqual(open(5600, 2), ["13 BAN A"])
-  assert.deepEqual(open(975, 0), [])
-})
-
-test("a ban and a pick of one team are not open together", () => {
-  const [chapter] = of([{ ...SGP_BME[0]!, turns: "BB685 BR700 PR720 PR720" }]).chapters
-  const open = draftAt(chapter!, 690).filter((turn) => turn.open)
-  assert.deepEqual(
-    open.map(({ order, kind }) => `${order} ${kind}`),
-    ["2 BAN"],
-  )
-})
-
-test("a turn without a second comes with the next", () => {
-  const turns = SGP_BME[1]!.turns!.replace("PB3309 PB3309", "PB PB")
-  const [chapter] = of([{ ...SGP_BME[1]!, turns }]).chapters
-  const made = (second: number) => draftAt(chapter!, second).filter((turn) => turn.made).length
-  assert.equal(made(3322), 7)
-  assert.equal(made(3323), 10)
 })
 
 test("counts hold what each team has taken up to a second", () => {

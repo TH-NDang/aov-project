@@ -13,7 +13,6 @@ import {
   type TimedChapter,
   type WatchMatch,
   type WatchTeam,
-  type WatchTurn,
 } from "./watch-types.ts"
 
 /** The pause of the broadcast a second of the video lies in, as seconds of the video. */
@@ -132,22 +131,6 @@ export function scoreAfter({ story, before }: Scored, games: number): Score {
 /** How both teams stand at a place: the games that have ended before it. */
 export function scoreAt(match: Scored, place: Place | null): Score {
   return scoreAfter(match, endedAt(place))
-}
-
-/** The draft of a game at a second of its video: what has been made, and the turns being decided together. */
-export function draftAt(chapter: Chapter, second: number): (WatchTurn & { made: boolean; open: boolean })[] {
-  const turns = chapter.turns.map((turn) => ({
-    ...turn,
-    made: turn.second != null && turn.second <= second,
-    open: false,
-  }))
-  const first = turns.findIndex((turn) => !turn.made)
-  for (let index = first; index >= 0 && index < turns.length; index++) {
-    const turn = turns[index]
-    if (turn.kind !== turns[first].kind || turn.side !== turns[first].side) break
-    turn.open = true
-  }
-  return turns
 }
 
 const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"]

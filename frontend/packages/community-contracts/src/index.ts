@@ -417,7 +417,10 @@ export type Fight = {
 }
 export type GameTimeline = { pauses: VodPause[]; events: TimelineEvent[]; fights?: Fight[] }
 export type DraftKind = "BAN" | "PICK"
-/** One ban/pick turn in the order it was taken; `atSecond` is a position in the game video. */
+/**
+ * One ban/pick turn in the order it was taken. `atSecond`, a position in the game video, is no longer written or read:
+ * only the start of a draft and its lock are marked on the video. Older games may still hold it.
+ */
 export type DraftTurn = {
   order: number
   kind: DraftKind
@@ -427,7 +430,7 @@ export type DraftTurn = {
 }
 /**
  * Ban/pick phase in the game video: its start, the turns in order and the lock after teammates swap heroes.
- * Times are video seconds of `sourceUrl`, like `sourceTimestampSeconds`.
+ * Times are video seconds of `sourceUrl`, like `sourceTimestampSeconds`; the turns themselves are not timed.
  */
 export type GameDraft = { startSecond?: number | null; lockedSecond?: number | null; turns: DraftTurn[] }
 export type GameContent = {
