@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useScrolled } from "@aov/ui/hooks/use-scrolled"
 import { publicSiteUrl } from "@aov/ui/lib/public-site-url"
+import { BackStep } from "./back-step"
 import { StreamBrand } from "./stream-brand"
 import { StreamAppSwitcher } from "./stream-app-switcher"
 import { StreamFooter } from "./stream-footer"
@@ -122,9 +123,11 @@ export function StreamShell({
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
-  // On phones the tabs are a row of their own under the brand row, so they come last in the bar.
+  // On phones the tabs are a row of their own under the brand row, so they come last in the bar. The way back to the
+  // page before leads them, so it is in reach wherever the reader is on the page.
   const topnav = (
     <nav ref={tabRow} className="hub-topnav" aria-label={text("Điều hướng chính", "Main navigation")}>
+      <BackStep />
       {destinations.map((item) => (
         <Link key={item.to} to={item.to} aria-current={item.active(pathname) ? "page" : undefined}>
           <GameIcon name={item.icon} size={18} />

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { useLocation, useNavigationType, type Location } from "react-router"
+import { entryIndex } from "../lib/page-history"
 import { entryKey, landsAtTop, opensPart, placeMemory, searchesAnew, wayOf, type Step, type Way } from "../lib/travel"
 import { EntryContext, keepChoices, type Entry } from "../lib/use-entry-state"
 import "./travel.css"
@@ -15,8 +16,6 @@ const MARKS = ".pm, .tn-logo, .tn-shield, .jersey, .stream-image, .pl-mark"
 /** The boxes a link may stand in, so the one the reader comes back to can be shown. */
 const BOXES = "li, .ps-head, .tn-card, .pg-card, .lv-card, .tn-match"
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "")
-
-const historyIndex = () => (window.history.state as { idx?: number } | null)?.idx ?? 0
 
 /** The places of this tab; a browser that keeps nothing starts each visit without them. */
 function storedPlaces() {
@@ -151,12 +150,13 @@ export function Travel({ children }: { children: (location: Location) => ReactNo
     back: false,
   })
   const memory = useRef(placeMemory(storedPlaces()))
-  const index = useRef(historyIndex())
+  const index = useRef(entryIndex())
   const pressed = useRef<HTMLAnchorElement | null>(null)
   const here = useRef(location)
   const redirected = useRef(new Map<string, string>())
-  // A link leads to an entry as it was opened; a step that only replaces it later, such as another order, changes that not.
-  const openedWith = useRef(new Map<number, string>([[historyIndex(), location.search]]))
+  // A link leads to an entry as it was opened; a step that only takes its place later, such as another tab or order,
+  // changes that not (lib/page-history.ts).
+  const openedWith = useRef(new Map<number, string>([[entryIndex(), location.search]]))
   const released = useRef<(() => void) | null>(null)
 
   /** The link that led to a page, also when its address has since given way to another. */
@@ -201,11 +201,11 @@ export function Travel({ children }: { children: (location: Location) => ReactNo
   useLayoutEffect(() => {
     const from = here.current
     if (location === from) return
-    const at = historyIndex()
+    const at = entryIndex()
     const left = index.current
     const step: Step = { action, delta: at - left, from: from.pathname, to: location.pathname }
     index.current = at
-    if (action === "PUSH") openedWith.current.set(at, location.search)
+    if (action === "PUSH" && at !== left) openedWith.current.set(at, location.search)
     const places = memory.current
     places.remember(entryKey(from), window.scrollY)
     released.current?.()

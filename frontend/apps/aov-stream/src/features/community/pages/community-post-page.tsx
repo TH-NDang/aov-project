@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useLocation, useNavigate, useParams } from "react-router"
+import { useNavigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamHead } from "../../../components/stream-head"
@@ -8,6 +8,7 @@ import { StreamShell } from "../../../components/stream-shell"
 import { ApiError } from "../../../lib/api-client"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { hasPageBefore } from "../../../lib/page-history"
 import { useFollowedIds } from "../../../lib/community-queries"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { PostCard } from "../components/community-post"
@@ -28,7 +29,6 @@ export function CommunityPostPage() {
   const signedIn = session.status === "authenticated"
   const compact = usePageLayout() === "compact"
   const navigate = useNavigate()
-  const location = useLocation()
   const followedIds = useFollowedIds()
   const [reporting, setReporting] = useState<{ commentId: string; at: number } | null>(null)
   const item = useQuery({
@@ -36,7 +36,7 @@ export function CommunityPostPage() {
     queryFn: () => communityApi.post(id, signedIn),
     retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 2,
   })
-  const back = () => (location.key !== "default" ? navigate(-1) : navigate("/"))
+  const back = () => (hasPageBefore() ? navigate(-1) : navigate("/"))
   const title = item.data?.post.title || item.data?.post.authorName
   return (
     <StreamShell>

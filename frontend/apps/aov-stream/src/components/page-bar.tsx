@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import { useLocation, useNavigate } from "react-router"
+import { useNavigate } from "react-router"
+import { hasPageBefore } from "../lib/page-history"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import "./page-bar.css"
@@ -12,7 +13,6 @@ import "./page-bar.css"
 export function PageBar({ title, menu }: { title: string; menu?: ReactNode }) {
   const { text } = useStreamLocale()
   const navigate = useNavigate()
-  const location = useLocation()
   return (
     <header className="page-bar">
       <button
@@ -20,7 +20,7 @@ export function PageBar({ title, menu }: { title: string; menu?: ReactNode }) {
         className="page-bar-back"
         aria-label={text("Trở lại", "Back")}
         title={text("Trở lại", "Back")}
-        onClick={() => (location.key !== "default" ? navigate(-1) : navigate("/"))}
+        onClick={() => (hasPageBefore() ? navigate(-1) : navigate("/"))}
       >
         <StreamIcon name="chevronLeft" size={24} />
       </button>

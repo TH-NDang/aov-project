@@ -8,6 +8,7 @@ import { StreamNotFound } from "./components/stream-not-found"
 import { Travel } from "./components/travel"
 import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
+import { useNamedPages } from "./lib/use-back-page"
 import { VideoFrame } from "./components/video-frame"
 import "./features/community/components/community.css"
 import "./features/tournaments/tournaments.css"
@@ -42,6 +43,9 @@ const PersonPage = named(() => import("./features/tournaments/pages/person-page"
 const CreditsPage = named(() => import("./features/tournaments/pages/credits-page"), "CreditsPage")
 
 export default function App() {
+  const { text } = useStreamLocale()
+  // Each page is written down by name as it is read, for the way back to it (components/back-step.tsx).
+  useNamedPages(text("Bảng tin", "Feed"))
   return (
     <>
       <Travel>{(location) => <Pages location={location} />}</Travel>
