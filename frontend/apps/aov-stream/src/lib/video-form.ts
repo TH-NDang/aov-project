@@ -46,9 +46,12 @@ export function videoForm({
   return playing || before !== "none" ? "mini" : "none"
 }
 
-/** How much of the window's top the video covers, under which what is scrolled to has to stand. */
-export function coverOf(form: VideoForm, away: boolean, height: number): number {
-  return form === "pinned" && !away ? height : 0
+/**
+ * How much of the window's top the video covers, under which what is scrolled to has to stand. A pinned video stays
+ * there, played or paused, however far the page is read.
+ */
+export function coverOf(form: VideoForm, height: number): number {
+  return form === "pinned" ? height : 0
 }
 
 /** The states in which a video is heard, or is about to be. */
