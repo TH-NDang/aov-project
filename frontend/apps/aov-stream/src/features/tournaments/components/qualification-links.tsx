@@ -1,0 +1,183 @@
+import type { ReactNode } from "react"
+import type { CompetitionBerth, CompetitionView, QualificationCompetition } from "@aov/community-contracts"
+import { entrantSource, lastPlace, onwardFromPlace, onwardOfTeam, placeRange } from "@aov/community-contracts"
+import { placeSpan } from "@aov/community-contracts/prize-lines"
+import { GoLink } from "../../../components/go-link"
+import { StreamIcon } from "../../../components/stream-icon"
+import { StreamImage } from "../../../components/stream-image"
+import { useStreamLocale } from "../../../components/stream-locale"
+import { Section } from "./section"
+import "./qualification-links.css"
+
+/** A competition a link names; readers open it only once it is published. */
+export function QualificationName({ competition }: { competition: QualificationCompetition }) {
+  return competition.published ? (
+    <GoLink to={`/competitions/${competition.id}`}>{competition.name}</GoLink>
+  ) : (
+    <>{competition.name}</>
+  )
+}
+
+/** Where a team earned its entry: its place and the competition, which the line opens. */
+export function EntrySourceLine({ view, teamId }: { view: CompetitionView; teamId: string }) {
+  const { text } = useStreamLocale()
+  const entrant = view.content.plan.entrants.find((line) => line.teamId === teamId)
+  const source = entrant && entrantSource(entrant, view.qualification)
+  if (!entrant?.source || !source) return null
+  const places = placeRange(entrant.source.place, entrant.source.placeTo)
+  return (
+    <span className="tn-came-from">
+      {text(`Hạng ${places}`, `Place ${places}`)} · <QualificationName competition={source} />
+    </span>
+  )
+}
+
+/**
+ * Where a team went on from the places of this competition: the later competitions that took it, or, before they
+ * named their teams, those whose berths take the place it finished in.
+ */
+export function TeamOnward({ view, teamId, place }: { view: CompetitionView; teamId: string; place?: string }) {
+  const { text } = useStreamLocale()
+  const taken = onwardOfTeam(view.qualification, teamId).map(({ onward }) => onward.competition)
+  const span = placeSpan(place)
+  const berthed = span ? onwardFromPlace(view.qualification, span[0]).map(({ onward }) => onward.competition) : []
+  const targets = taken.length ? taken : berthed
+  if (!targets.length) return null
+  return (
+    <span className="tn-went-on">
+      <StreamIcon name="arrow" size={12} />
+      {text("Đi tiếp", "Qualified for")}{" "}
+      {targets.map((competition, index) => (
+        <span key={competition.id}>
+          {index > 0 && ", "}
+          <QualificationName competition={competition} />
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** One berth as a ticket: the places on its stub, the competition and stage on its face, the teams it took. */
+function Ticket({
+  places,
+  title,
+  stage,
+  teams,
+  open,
+}: {
+  places: string
+  title: ReactNode
+  stage?: string | null
+  teams: { id: string; name: string; logoUrl?: string | null; logoDarkUrl?: string | null }[]
+  /** How many places the berth holds, to say how many are still open. */
+  open: number
+}) {
+  const { text } = useStreamLocale()
+  return (
+    <li className="tn-ticket">
+      <span className="tn-ticket-stub">
+        <small>{text("Hạng", "Place")}</small>
+        <b>{places}</b>
+      </span>
+      <span className="tn-ticket-face">
+        <strong>{title}</strong>
+        {stage && <small>{stage}</small>}
+        {(teams.length > 0 || open > 0) && (
+          <span className="tn-ticket-teams">
+            {teams.map((team) => (
+              <span key={team.id} title={team.name}>
+                <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
+              </span>
+            ))}
+            {open > 0 && <em>{text(`${open} suất chờ đội`, `${open} ${open === 1 ? "berth" : "berths"} to fill`)}</em>}
+          </span>
+        )}
+      </span>
+    </li>
+  )
+}
+
+/**
+ * How places tie this competition to others (ADR-051): the berths it fills from the places of earlier competitions,
+ * and the later competitions its own places send teams to, each as a ticket. Absent when neither is recorded.
+ */
+export function QualificationSection({ view }: { view: CompetitionView }) {
+  const { text } = useStreamLocale()
+  const { plan, teams } = view.content
+  const links = view.qualification
+  const berths = plan.berths ?? []
+  const onward = links?.onward ?? []
+  if (!berths.length && !onward.length) return null
+  const team = (id: string) => ({
+    id,
+    name: teams[id]?.shortName || teams[id]?.name || "",
+    logoUrl: teams[id]?.logoUrl,
+    logoDarkUrl: teams[id]?.logoDarkUrl,
+  })
+  const stageName = (code?: string | null) => plan.stages.find((stage) => stage.code === code)?.name
+  const cameThrough = (berth: CompetitionBerth) =>
+    plan.entrants.filter(
+      (entry) =>
+        entry.status !== "WITHDRAWN" &&
+        entry.source?.tournamentId === berth.tournamentId &&
+        entry.source.place >= berth.place &&
+        entry.source.place <= lastPlace(berth),
+    )
+  return (
+    <Section title={text("Suất dự giải", "Qualification")} toc={text("Suất dự giải", "Qualification")}>
+      <div className="tn-tickets">
+        {berths.length > 0 && (
+          <div>
+            <h3>{text("Vào giải từ", "Teams come from")}</h3>
+            <ul>
+              {berths.map((berth, index) => {
+                const source = links?.sources[berth.tournamentId]
+                const came = cameThrough(berth)
+                return (
+                  <Ticket
+                    key={index}
+                    places={placeRange(berth.place, berth.placeTo)}
+                    title={source ? <QualificationName competition={source} /> : text("Giải khác", "Another event")}
+                    stage={berth.label || stageName(berth.stageCode)}
+                    teams={came.map((entry) => team(entry.teamId))}
+                    open={Math.max(0, lastPlace(berth) - berth.place + 1 - came.length)}
+                  />
+                )
+              })}
+            </ul>
+          </div>
+        )}
+        {onward.length > 0 && (
+          <div>
+            <h3>{text("Đi tiếp", "Qualifies to")}</h3>
+            <ul>
+              {onward.flatMap((line) =>
+                (line.berths.length ? line.berths : [null]).map((berth, index) => {
+                  const seats = berth
+                    ? line.teams.filter((seat) => seat.place >= berth.place && seat.place <= lastPlace(berth))
+                    : line.teams
+                  const places = berth
+                    ? placeRange(berth.place, berth.placeTo)
+                    : placeRange(
+                        Math.min(...seats.map((seat) => seat.place)),
+                        Math.max(...seats.map((seat) => seat.place)),
+                      )
+                  return (
+                    <Ticket
+                      key={`${line.competition.id}:${index}`}
+                      places={places}
+                      title={<QualificationName competition={line.competition} />}
+                      stage={berth && (berth.label || (berth.stageCode && line.stages[berth.stageCode]))}
+                      teams={seats.map((seat) => team(seat.teamId))}
+                      open={berth ? Math.max(0, lastPlace(berth) - berth.place + 1 - seats.length) : 0}
+                    />
+                  )
+                }),
+              )}
+            </ul>
+          </div>
+        )}
+      </div>
+    </Section>
+  )
+}

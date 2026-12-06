@@ -14,6 +14,7 @@ import { Bracket } from "./bracket"
 import { CompetitionAwards } from "./competition-awards"
 import { CompetitionDossier, DossierMain, DossierSide } from "./competition-dossier"
 import { Podium } from "./podium"
+import { QualificationSection } from "./qualification-links"
 import { RecordBoard } from "./record-board"
 import { Section } from "./section"
 import { StageJourney } from "./stage-journey"
@@ -167,6 +168,7 @@ export function CompetitionOverview({
           </p>
         </div>
         {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
+        <QualificationSection view={view} />
         <CompetitionDossier view={view} />
       </div>
     )
@@ -180,6 +182,7 @@ export function CompetitionOverview({
       ) : (
         <OnNow view={view} matches={matches} open={openTab} />
       )}
+      <QualificationSection view={view} />
       {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
       {finished && <CompetitionAwards view={view} preview={3} wide />}
       {finished && <CompetitionDossier view={view} />}

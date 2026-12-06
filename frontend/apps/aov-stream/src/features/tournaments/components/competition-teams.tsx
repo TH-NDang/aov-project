@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { CompetitionView } from "@aov/community-contracts"
+import { entrantSource, type CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus } from "../../../lib/competition-model"
@@ -102,7 +102,8 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   // The teams by the league or round they came through, in the order the plan first names each.
   const regions = new Map<string, Entrant[]>()
   for (const entrant of ordered) {
-    const via = entrant.via || text("Khác", "Other")
+    // A team that names its source without a word to group by stands with the league it came through.
+    const via = entrant.via || entrantSource(entrant, view.qualification)?.circuit?.shortName || text("Khác", "Other")
     regions.set(via, [...(regions.get(via) ?? []), entrant])
   }
   // A region named after a circuit, such as AOG, opens it and says what the short name stands for.

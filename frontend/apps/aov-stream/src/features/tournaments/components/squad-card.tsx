@@ -27,6 +27,7 @@ import { teamForm, teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { FormMarks } from "./form-marks"
 import { PlayerGlanced } from "./player-glances"
+import { EntrySourceLine, TeamOnward } from "./qualification-links"
 import "./squad-card.css"
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
@@ -175,7 +176,13 @@ export function Squad({
   const record = teamRecord(entries, teamId)
   const entrant = plan.entrants.find((line) => line.teamId === teamId)
   const withdrawn = entrant?.status === "WITHDRAWN"
-  const came = entrant?.note
+  // A recorded source says where the team came from and opens it; the editor's note stands in for one otherwise.
+  const came =
+    entrant?.source && view.qualification?.sources[entrant.source.tournamentId] ? (
+      <EntrySourceLine view={view} teamId={teamId} />
+    ) : (
+      entrant?.note
+    )
   // The pot a team was drawn from belongs to the draw, on the schedule; pointing at the line still says it.
   const pool =
     entrant?.pool != null ? text(`Nhóm ${entrant.pool} khi bốc thăm`, `Pool ${entrant.pool} in the draw`) : undefined
@@ -192,6 +199,7 @@ export function Squad({
             <EntityPageLink kind="TEAM" id={teamId} name={name} />
           </h2>
           <SquadPlace place={place} end={end} finished={finished} />
+          {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
           {(region || came) && (
             <small>
               {region}

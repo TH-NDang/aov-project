@@ -1,0 +1,120 @@
+/* Berths as tickets: the places on a stub torn off by a dashed line, the competition and its teams on the face. */
+.tn-tickets {
+  display: grid;
+  gap: 16px;
+}
+.tn-tickets h3 {
+  margin: 0 0 8px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tn-tickets ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-ticket {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-ticket-stub {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 68px;
+  padding: 10px 12px;
+  border-right: 1px dashed var(--hub-border-strong);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
+}
+/* The notches where the stub tears off. */
+.tn-ticket-stub::before,
+.tn-ticket-stub::after {
+  position: absolute;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: 50%;
+  background: var(--hub-bg);
+  content: "";
+}
+.tn-ticket-stub::before {
+  top: -7px;
+}
+.tn-ticket-stub::after {
+  bottom: -7px;
+}
+.tn-ticket-stub small {
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-ticket-stub b {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-ticket-face {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 14px;
+}
+.tn-ticket-face strong {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-ticket-face > small {
+  color: var(--hub-text-soft);
+  font-size: 13px;
+}
+.tn-ticket-teams {
+  --stream-image-size: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.tn-ticket-teams em {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-style: normal;
+}
+
+/* Where a team came from or went on, on its card: a quiet line that opens the other competition. */
+.tn-came-from,
+.tn-went-on {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.tn-went-on {
+  color: var(--hub-accent-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 899.98px) {
+  .tn-tickets ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
