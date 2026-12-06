@@ -1,0 +1,89 @@
+/*
+ * The Build page's scene: six item slots on a gilded rack across the right of the banner, a slot raised and the next
+ * lowered as the loadout screen staggers them, and the hero's portrait fading in from the right edge.
+ */
+.wiki-build-head-hero {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+}
+.wiki-build-head-rack {
+  --slot: calc(50px * var(--scene-scale, 1));
+  position: absolute;
+  inset: 0 6% 0 38%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--slot) * 0.22);
+}
+.wiki-build-head-rack[data-hero] {
+  inset-inline-end: 20%;
+}
+.wiki-build-head-rack::before {
+  content: "";
+  position: absolute;
+  inset: 50% 4% auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent) 20% 80%,
+    transparent
+  );
+}
+.wiki-build-head-slot {
+  --wiki-warehouse-art-size: 100%;
+  --wiki-warehouse-art-radius: 6px;
+  --wiki-warehouse-art-ring: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--slot);
+  height: var(--slot);
+  border: 2px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  border-radius: 9px;
+  padding: 2px;
+  background: var(--aov-sunken);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--aov-wiki-bar) 85%, transparent),
+    0 12px 22px -12px var(--aov-wiki-bar);
+  translate: 0 calc(var(--slot) * -0.18);
+  animation: wiki-build-head-in 480ms ease-out backwards;
+  animation-delay: calc(var(--i) * 50ms);
+}
+.wiki-build-head-slot:nth-child(even) {
+  translate: 0 calc(var(--slot) * 0.18);
+}
+.wiki-build-head-slot[data-empty] {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--aov-sunken) 60%, transparent);
+}
+/* Items the shop shows before the reader chooses any stand dim, as a sample of the rack. */
+.wiki-build-head-rack[data-sample] .wiki-build-head-slot {
+  filter: saturate(0.7) brightness(0.75);
+}
+@keyframes wiki-build-head-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+/* Phones: the rack across the banner under the bar, clear of the line at its foot. */
+.wiki-catalog-showcase[data-layout="compact"] .wiki-build-head-rack {
+  --slot: 40px;
+  inset: calc(var(--wiki-header-height) + 12px) 16px 48px;
+}
+.wiki-catalog-showcase[data-layout="compact"] .wiki-build-head-hero {
+  width: 70%;
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-build-head-slot {
+    animation: none;
+  }
+}

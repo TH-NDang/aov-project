@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { arcanaGroupLabel } from "@aov/ui/components/warehouse/arcana-cards"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
-import { WikiIcon } from "../../components/wiki-icon"
-import { useWikiContext, wikiText } from "../../context/wiki-context"
+import { WikiIcon } from "../../../components/wiki-icon"
+import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
   ARCANA_PAGE_SLOTS,
   addPieces,
@@ -17,12 +17,12 @@ import {
   type PageArcana,
   type PagePiece,
 } from "./arcana-page-model"
-import { ARCANA_COLORS, ARCANA_FAMILIES, arcanaRows, type ArcanaColor, type WarehouseArcana } from "./use-item-catalog"
-import { arcanaFamilyName, arcanaStatName, ArcanaStatLines } from "./warehouse-arcana"
-import { WarehouseArtwork } from "./warehouse-artwork"
-import { ArcanaColorArt, arcanaColorName } from "./warehouse-parts"
-import { warehouseStatLabel, warehouseStatValue, type PublishedWarehouseRecord } from "../../lib/warehouse-types"
-import "./warehouse-arcana-page.css"
+import { ARCANA_COLORS, ARCANA_FAMILIES, arcanaRows, type ArcanaColor, type WarehouseArcana } from "../use-item-catalog"
+import { arcanaFamilyName, arcanaStatName, ArcanaStatLines } from "../warehouse-arcana"
+import { WarehouseArtwork } from "../warehouse-artwork"
+import { ArcanaColorArt, arcanaColorName } from "../warehouse-parts"
+import { warehouseStatLabel, warehouseStatValue, type PublishedWarehouseRecord } from "../../../lib/warehouse-types"
+import "./build-arcana.css"
 
 /** The arcana a page is built from: the top tier alone, as lower tiers only stand in until a player owns it. */
 export function pageArcanaOf(entries: PublishedWarehouseRecord[]) {
@@ -38,22 +38,22 @@ export function pageArcanaOf(entries: PublishedWarehouseRecord[]) {
 }
 
 /**
- * The arcana page as the game's arcana screen: ten slots of each color, filled from the top tier, with the stats of the
- * whole page added up beside it. The page lives in the address (`slots=`), so a link shares it.
+ * The arcana page of a build as the game's arcana screen: ten slots of each color, filled from the top tier, with the
+ * stats of the whole page added up beside it. `value` is the page as the address writes it (`slots=`).
  */
-export function ArcanaPageView({
+export function BuildArcana({
   entries,
-  params,
-  onFilters,
+  value,
+  onChange,
 }: {
   entries: PublishedWarehouseRecord[]
-  params: URLSearchParams
-  onFilters: (filters: Record<string, string | null>) => void
+  value: string | null
+  onChange: (slots: string | null) => void
 }) {
   const { locale } = useWikiContext()
   const text = (vi: string, en: string) => wikiText(locale, vi, en)
   const { tier, pool, arcana } = useMemo(() => pageArcanaOf(entries), [entries])
-  const page = readArcanaPage(params.get("slots"), arcana)
+  const page = readArcanaPage(value, arcana)
   const open = (from: PagePiece[]) => ARCANA_COLORS.find((key) => colorCount(from, arcana, key) < ARCANA_PAGE_SLOTS)
   const [chosen, setChosen] = useState<ArcanaColor>()
   const color = chosen ?? open(page) ?? "RED"
@@ -67,7 +67,7 @@ export function ArcanaPageView({
 
   /** Writes the page; a color that just filled up hands the picker to the next color with room. */
   const write = (next: PagePiece[]) => {
-    onFilters({ slots: writeArcanaPage(next) || null })
+    onChange(writeArcanaPage(next) || null)
     if (colorCount(next, arcana, color) === ARCANA_PAGE_SLOTS && colorCount(page, arcana, color) < ARCANA_PAGE_SLOTS)
       setChosen(open(next) ?? color)
   }

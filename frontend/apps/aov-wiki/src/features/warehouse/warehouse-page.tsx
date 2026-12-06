@@ -241,7 +241,7 @@ export default function WarehousePage() {
             ) : kind === "items" ? (
               <ItemShowcase intro={intro} entries={entries} />
             ) : kind === "arcana" ? (
-              <ArcanaShowcase intro={intro} entries={entries} params={params} />
+              <ArcanaShowcase intro={intro} entries={entries} />
             ) : (
               <SpellShowcase intro={intro} entries={entries} />
             )

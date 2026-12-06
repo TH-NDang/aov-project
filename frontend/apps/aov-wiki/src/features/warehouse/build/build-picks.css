@@ -1,0 +1,128 @@
+/*
+ * The hero's recommended builds as cards in a row: a card per build, the six items large, enchantments and talent
+ * small under them. The build on the board lights its card. Phones slide them sideways, a card and a part of the next.
+ */
+.wiki-build-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-pick {
+  --wiki-warehouse-art-size: 34px;
+  --wiki-warehouse-art-radius: 5px;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 10px 12px 12px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--aov-wiki-gold) 6%, transparent), transparent 55%),
+    var(--aov-surface);
+  color: var(--aov-text);
+  text-align: start;
+  cursor: pointer;
+}
+.wiki-build-pick:hover {
+  border-color: var(--aov-line-strong);
+}
+.wiki-build-pick[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--aov-wiki-gold) 16%, transparent), transparent 60%),
+    var(--aov-surface);
+}
+.wiki-build-pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: var(--wiki-type-category);
+}
+.wiki-build-pick-state {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-accent);
+}
+.wiki-build-pick-state[data-on] {
+  color: var(--aov-wiki-success);
+}
+.wiki-build-pick-items {
+  display: flex;
+  gap: 5px;
+}
+.wiki-build-pick-rest {
+  --wiki-warehouse-art-size: 22px;
+  --wiki-warehouse-art-radius: 50%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+/* The talent stands apart from the enchantments, named beside its picture. */
+.wiki-build-pick-spell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow: hidden;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}
+.wiki-build-pick-gap {
+  display: block;
+  width: var(--wiki-warehouse-art-size);
+  height: var(--wiki-warehouse-art-size);
+  border: 1px dashed var(--aov-line-strong);
+  border-radius: var(--wiki-warehouse-art-radius);
+}
+.wiki-build-pick-loading {
+  height: 104px;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-raised);
+  animation: wiki-build-pick-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes wiki-build-pick-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+.wiki-build-picks-none {
+  margin: 0;
+  font: var(--wiki-type-body);
+  color: var(--aov-muted);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-build-picks {
+    grid-auto-columns: min(82%, 300px);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin: 0 calc(-1 * var(--wiki-gutter));
+    overflow-x: auto;
+    padding: 0 var(--wiki-gutter) 4px;
+    scroll-padding-inline: var(--wiki-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .wiki-build-picks > * {
+    scroll-snap-align: start;
+  }
+  .wiki-build-pick {
+    --wiki-warehouse-art-size: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-build-pick-loading {
+    animation: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react"
+import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { EntityReferenceIcon, EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -14,6 +15,7 @@ import { useWikiContext, wikiText, useWikiText } from "../../../context/wiki-con
 import { wikiReferencesQuery } from "../../../lib/wiki-references"
 import { PatchName } from "../../../components/hero-patch-name"
 import { heroBuildsQuery, type BuildSource, type PublicBuild } from "../../../lib/hero-api"
+import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { BUILD_PART_NAMES, buildsHaveArcana, chosenTogether, enchantmentBranches } from "@aov/ui/lib/hero-builds"
 import "./hero-builds.css"
@@ -74,12 +76,14 @@ function useBuildLabels() {
 }
 
 function BuildRow({
+  heroCode,
   build,
   number,
   withArcana,
   entities,
   index,
 }: {
+  heroCode: string
   build: PublicBuild
   /** The build's place in the list; a list of one names none. */
   number?: number
@@ -88,7 +92,7 @@ function BuildRow({
   entities: Entities
   index: EntityIndex
 }) {
-  const { locale } = useWikiContext()
+  const { locale, href } = useWikiContext()
   const text = useWikiText()
   const labels = useBuildLabels()
   const spell = build.spellId ? entities.get(`spell:${build.spellId}`) : undefined
@@ -103,6 +107,11 @@ function BuildRow({
       <div className="wiki-build-name">
         {number != null && <h3>{text(`Bộ ${number}`, `Build ${number}`)}</h3>}
         {build.positions.length > 1 && <span>{text(...chosenTogether(build.positions.length))}</span>}
+        {/* The armory's Build page takes the build as it is, to change an item or two. */}
+        <Link className="wiki-build-open" to={href(buildHref(heroCode, buildQueryOf(build)))}>
+          <WikiIcon name="share" size={14} />
+          {text("Mở trong Build", "Open in Build")}
+        </Link>
       </div>
       <dl>
         <div data-part="items">
@@ -149,11 +158,13 @@ function BuildRow({
 
 /** The builds of one tab of the game's recommendations, with where and when they were read. */
 function BuildSourceBlock({
+  heroCode,
   source,
   regionCode,
   entities,
   index,
 }: {
+  heroCode: string
   source: BuildSource
   regionCode: string
   entities: Entities
@@ -200,6 +211,7 @@ function BuildSourceBlock({
         {shown.map((build, position) => (
           <BuildRow
             key={build.contentKey}
+            heroCode={heroCode}
             build={build}
             number={source.builds.length > 1 ? position + 1 : undefined}
             withArcana={withArcana}
@@ -255,6 +267,7 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
       {sources.map((source) => (
         <BuildSourceBlock
           key={source.captureId}
+          heroCode={builds.data!.heroCode}
           source={source}
           regionCode={builds.data!.regionCode}
           entities={entities}

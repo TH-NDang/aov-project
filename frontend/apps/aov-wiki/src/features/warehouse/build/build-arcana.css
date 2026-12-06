@@ -12,7 +12,7 @@
   min-width: 0;
   gap: 20px;
 }
-@container wiki-warehouse (max-width: 759.98px) {
+@container wiki-build (max-width: 759.98px) {
   .wiki-arcana-builder {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -240,7 +240,7 @@
  * A narrow board puts the color's name above its slots, and each group on a line of its own: a group as wide as its
  * pieces would leave no room for the arcana's name, which is what tells two groups apart.
  */
-@container wiki-warehouse (max-width: 559.98px) {
+@container wiki-build (max-width: 559.98px) {
   .wiki-arcana-board-line {
     grid-template-columns: minmax(0, 1fr);
     padding: 6px 8px 10px;
@@ -386,7 +386,7 @@
   }
 }
 /* A phone keeps the stats readable: the picture goes, the board already shows it. */
-@container wiki-warehouse (max-width: 559.98px) {
+@container wiki-build (max-width: 559.98px) {
   .wiki-arcana-pick-main > :first-child {
     display: none;
   }
@@ -404,7 +404,7 @@
   padding: 16px;
   background: var(--aov-surface);
 }
-@container wiki-warehouse (max-width: 759.98px) {
+@container wiki-build (max-width: 759.98px) {
   .wiki-arcana-summary {
     position: static;
   }
@@ -493,82 +493,6 @@
   .wiki-arcana-summary-clear:hover {
     border-color: var(--wiki-edge);
     color: var(--aov-accent-strong);
-  }
-}
-
-/* The view's tool: a link to the page being built. */
-.wiki-arcana-page-tools {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.wiki-arcana-page-tools > button {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-pill);
-  padding: 0 14px;
-  color: var(--aov-text-soft);
-}
-@media (hover: hover) {
-  .wiki-arcana-page-tools > button:hover {
-    border-color: var(--wiki-edge);
-    color: var(--aov-accent-strong);
-  }
-}
-.wiki-arcana-page-notice {
-  margin-right: auto;
-  color: var(--aov-text-soft);
-  font: var(--wiki-type-meta);
-}
-.wiki-arcana-page-paste {
-  display: flex;
-  min-width: min(100%, 320px);
-  flex: 1;
-  gap: 6px;
-}
-.wiki-arcana-page-paste input {
-  font: var(--wiki-type-body);
-  min-width: 0;
-  min-height: 36px;
-  flex: 1;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-control);
-  padding: 0 12px;
-  background: var(--aov-surface);
-  color: var(--aov-text);
-}
-.wiki-arcana-page-paste button {
-  font: var(--wiki-type-meta);
-  min-height: 36px;
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-pill);
-  padding: 0 14px;
-  color: var(--aov-text-soft);
-}
-/* On a phone the two tools are their icons alone, so they share the line with the view switch. */
-@media (max-width: 899.98px) {
-  .wiki-arcana-page-tools > button {
-    width: 36px;
-    justify-content: center;
-    padding: 0;
-  }
-  .wiki-arcana-page-tools > button > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .wiki-arcana-page-paste input {
-    font-size: 16px;
   }
 }
 

@@ -6,14 +6,13 @@ import {
   byColor,
   fillColor,
   pageTotals,
-  readArcanaPage,
   type PageArcana,
   type PagePiece,
   type PageTotal,
-} from "./arcana-page-model"
+} from "./build/arcana-page-model"
 import { ARCANA_COLORS, ARCANA_FAMILIES, arcanaRows, type ArcanaFamily, type WarehouseArcana } from "./use-item-catalog"
 import { useShowcaseTurn } from "../../lib/use-showcase-turn"
-import { pageArcanaOf } from "./warehouse-arcana-page"
+import { pageArcanaOf } from "./build/build-arcana"
 import { CatalogShowcase, type ShowcaseIntro } from "../../components/catalog-showcase"
 import { warehouseImage, type PublishedWarehouseRecord } from "../../lib/warehouse-types"
 import "./warehouse-showcase-arcana.css"
@@ -27,8 +26,8 @@ interface SceneLine {
 
 interface ArcanaScene {
   key: string
-  /** The family a sample page serves, or null for the page the reader is building. */
-  family: ArcanaFamily | null
+  /** The family the sample page serves. */
+  family: ArcanaFamily
   lines: SceneLine[]
   totals: PageTotal[]
   /** The page's level, as the core of the game's wheel shows it: the tiers of its pieces added up, 90 for a full tier III page. */
@@ -36,27 +35,14 @@ interface ArcanaScene {
 }
 
 /**
- * The arcana's head: an arcana page set out on a stand, three lines of ten slots filled with the game's gems. On the
- * list it shows a sample page for each stat family in turn; while the reader builds a page, it shows that page.
+ * The arcana's head: an arcana page set out on a stand, three lines of ten slots filled with the game's gems. It shows a
+ * sample page for each stat family in turn.
  */
-export function ArcanaShowcase({
-  intro,
-  entries,
-  params,
-}: {
-  intro: ShowcaseIntro
-  entries: PublishedWarehouseRecord[]
-  params: URLSearchParams
-}) {
+export function ArcanaShowcase({ intro, entries }: { intro: ShowcaseIntro; entries: PublishedWarehouseRecord[] }) {
   const { locale } = useWikiContext()
   const { tier, pool, arcana } = useMemo(() => pageArcanaOf(entries), [entries])
   const samples = useMemo(() => samplePages(pool, arcana, tier, locale), [pool, arcana, tier, locale])
-  const slots = params.get("view") === "page" ? params.get("slots") : null
-  const own = useMemo(() => {
-    const page = readArcanaPage(slots, arcana)
-    return page.length ? sceneOf("own", null, page, pool, arcana) : null
-  }, [slots, pool, arcana])
-  const { scene, leaving } = useShowcaseTurn(own ? [own] : samples, picturesOfScene)
+  const { scene, leaving } = useShowcaseTurn(samples, picturesOfScene)
   return <CatalogShowcase {...intro} scene={scene && <ArcanaScene scene={scene} leaving={leaving} />} />
 }
 
@@ -146,7 +132,7 @@ function ArcanaScene({ scene, leaving }: { scene: ArcanaScene; leaving: boolean 
 /** A page drawn as the scene shows it: each color's pieces in place, the free slots left empty. */
 function sceneOf(
   key: string,
-  family: ArcanaFamily | null,
+  family: ArcanaFamily,
   page: PagePiece[],
   pool: WarehouseArcana[],
   arcana: PageArcana[],

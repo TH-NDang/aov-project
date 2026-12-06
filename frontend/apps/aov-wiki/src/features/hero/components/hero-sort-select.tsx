@@ -6,7 +6,7 @@ import {
 } from "@aov/ui/components/public-overlay"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import type { HeroSort } from "../model/hero-order"
+import type { HeroSort } from "../../../lib/hero-order"
 import "./hero-sort-select.css"
 
 const SORT_LABELS: Record<HeroSort, readonly [string, string]> = {

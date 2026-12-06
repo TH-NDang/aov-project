@@ -53,6 +53,19 @@
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
+/* The way to the armory's Build page, at the end of the build's name line. */
+.wiki-build-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  font: var(--wiki-type-meta);
+  color: var(--aov-accent);
+  text-decoration: none;
+}
+.wiki-build-open:hover {
+  text-decoration: underline;
+}
 .wiki-build dl {
   display: flex;
   flex-wrap: wrap;

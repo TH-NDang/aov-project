@@ -3,17 +3,17 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { Fragment, useRef, useState, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@aov/ui/components/sheet"
-import { WikiIcon } from "../../../components/wiki-icon"
-import { WikiImage } from "../../../components/wiki-image"
-import { WikiTip } from "../../../components/wiki-tip"
-import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import { heroCatalogQuery } from "../../../lib/hero-api"
+import { WikiIcon } from "./wiki-icon"
+import { WikiImage } from "./wiki-image"
+import { WikiTip } from "./wiki-tip"
+import { useWikiContext, wikiText } from "../context/wiki-context"
+import { heroCatalogQuery } from "../lib/hero-api"
 import { HeroSwitchLetterTile, HeroSwitchTile, HeroSwitchTileSkeleton } from "./hero-switch-tile"
-import { heroRuns } from "../model/hero-order"
-import { readRecentHeroes } from "../../../lib/recent-heroes"
-import { usePublishedChanges } from "../../../lib/wiki-patch-changes"
-import { PatchName } from "../../../components/hero-patch-name"
-import { useNavigate } from "react-router"
+import { heroRuns } from "../lib/hero-order"
+import { readRecentHeroes } from "../lib/recent-heroes"
+import { usePublishedChanges } from "../lib/wiki-patch-changes"
+import { PatchName } from "./hero-patch-name"
+import { Link, useNavigate } from "react-router"
 import {
   HERO_POSITIONS,
   HERO_ROLES,
@@ -21,22 +21,29 @@ import {
   normalizedHeroSearch,
   type HeroPosition,
   type HeroRole,
-} from "../../../lib/hero-classifications"
+} from "../lib/hero-classifications"
 import { HeroFilterChips } from "./hero-filter-chips"
-import { useDragScroll } from "../../../lib/use-drag-scroll"
+import { useDragScroll } from "../lib/use-drag-scroll"
 import "./hero-quick-switch.css"
 
 /** Two rows of recent heroes on a phone, one on a wide panel. */
 const RECENT_SHOWN = 8
 
+/** The hero's own page, where a picked hero goes unless the switch is told otherwise. */
+const heroPage = (code: string) => `/hero/${code}`
+
 function HeroPicker({
   currentHeroId,
   returnTo,
+  heroPath,
+  clearPath,
   onPick,
   searchRef,
 }: {
-  currentHeroId: string
-  returnTo: string
+  currentHeroId?: string
+  returnTo?: string
+  heroPath: (code: string) => string
+  clearPath?: string
   onPick: () => void
   searchRef: RefObject<HTMLInputElement | null>
 }) {
@@ -109,6 +116,7 @@ function HeroPicker({
     <HeroSwitchTile
       key={hero.id}
       hero={hero}
+      to={heroPath(hero.code)}
       from={returnTo}
       current={hero.id === currentHeroId}
       kind={kindOf(hero)}
@@ -145,6 +153,13 @@ function HeroPicker({
               "Find and switch to a published hero.",
             )}
           </SheetDescription>
+          {/* A page that stands without a hero, such as a build, offers to leave the hero out. */}
+          {clearPath && currentHeroId && (
+            <Link className="wiki-hero-switch-clear" to={scope.href(clearPath)} onClick={onPick}>
+              <WikiIcon name="close" size={14} />
+              {wikiText(locale, "Bỏ chọn tướng", "No hero")}
+            </Link>
+          )}
           {/* On a phone the sheet rises from the bottom and closes by a tap above it or a pull down: no X. */}
           {wide && (
             <SheetClose
@@ -156,7 +171,7 @@ function HeroPicker({
             </SheetClose>
           )}
         </div>
-        <label className="wiki-hero-search wiki-hero-switch-search">
+        <label className="wiki-hero-switch-search">
           <WikiIcon name="search" size={18} />
           <span className="sr-only">{wikiText(locale, "Tìm tên hoặc mã tướng", "Search hero name or code")}</span>
           <input
@@ -170,7 +185,7 @@ function HeroPicker({
               event.preventDefault()
               onPick()
               if (first.id !== currentHeroId)
-                void navigate(scope.href(`/hero/${first.code}`), { state: { from: returnTo } })
+                void navigate(scope.href(heroPath(first.code)), { state: returnTo ? { from: returnTo } : undefined })
             }}
             placeholder={wikiText(locale, "Tìm tên tướng…", "Search hero names…")}
             maxLength={120}
@@ -228,6 +243,7 @@ function HeroPicker({
                     <HeroSwitchTile
                       key={hero.id}
                       hero={hero}
+                      to={heroPath(hero.code)}
                       from={returnTo}
                       current={false}
                       kind={kindOf(hero)}
@@ -255,6 +271,7 @@ function HeroPicker({
                     <HeroSwitchTile
                       key={hero.id}
                       hero={hero}
+                      to={heroPath(hero.code)}
                       from={returnTo}
                       current={hero.id === currentHeroId}
                       kind={kindOf(hero)}
@@ -295,25 +312,41 @@ export function HeroQuickSwitch({
   currentHeroId,
   returnTo,
   named,
+  heroPath = heroPage,
+  clearPath,
+  label: ownLabel,
 }: {
-  currentHeroId: string
-  returnTo: string
-  named?: { name: string; head?: string }
+  /** The hero on screen; none on a page that can stand without one. */
+  currentHeroId?: string
+  returnTo?: string
+  /** `blank` names the button for a page with no hero yet: a hero mark stands for the picture. */
+  named?: { name: string; head?: string; blank?: boolean }
+  /** The internal path a picked hero opens, such as the same page for that hero. */
+  heroPath?: (code: string) => string
+  /** Where leaving the hero out goes, on a page that stands without one. */
+  clearPath?: string
+  label?: string
 }) {
   const { locale } = useWikiContext()
   const [open, setOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
-  const label = wikiText(locale, "Đổi tướng nhanh", "Switch hero")
+  const label = ownLabel ?? wikiText(locale, "Đổi tướng nhanh", "Switch hero")
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <WikiTip title={label}>
         <SheetTrigger asChild>
           {named ? (
-            <button type="button" className="wiki-hero-switch-named" aria-label={`${named.name}. ${label}`}>
+            <button
+              type="button"
+              className="wiki-hero-switch-named"
+              aria-label={named.blank ? label : `${named.name}. ${label}`}
+            >
               <span className="wiki-hero-switch-named-head" aria-hidden="true">
                 {named.head ? (
                   <WikiImage src={named.head} frameWidth={64} alt="" width="28" height="28" decoding="async" />
+                ) : named.blank ? (
+                  <WikiIcon name="hero" size={16} />
                 ) : (
                   named.name.charAt(0)
                 )}
@@ -342,6 +375,8 @@ export function HeroQuickSwitch({
         <HeroPicker
           currentHeroId={currentHeroId}
           returnTo={returnTo}
+          heroPath={heroPath}
+          clearPath={clearPath}
           searchRef={searchRef}
           onPick={() => setOpen(false)}
         />

@@ -36,6 +36,12 @@ export const wikiSections = [
     group: "warehouse",
   },
   {
+    key: "builds",
+    icon: "builds",
+    path: "/warehouse/builds",
+    group: "warehouse",
+  },
+  {
     key: "modes",
     icon: "mode",
     path: "/modes",
@@ -79,6 +85,7 @@ export const SECTION_NAMES: Record<string, readonly [string, string]> = {
   enchantments: ["Phù hiệu", "Enchantments"],
   arcana: ["Bảng ngọc", "Arcana"],
   spells: ["Phụ trợ", "Talents"],
+  builds: ["Build", "Builds"],
   news: ["Tham khảo", "Reference"],
   updates: ["Ghi chú cập nhật", "Patch notes"],
   updatesShort: ["Cập nhật", "Updates"],

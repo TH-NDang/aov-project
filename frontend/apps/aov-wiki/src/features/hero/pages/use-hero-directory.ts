@@ -15,7 +15,7 @@ import {
 import { heroSearchTexts } from "../../../lib/hero-forms"
 import { usePublishedChanges } from "../../../lib/wiki-patch-changes"
 import { DIFFICULTY_BAND_WORDS } from "@aov/ui/lib/hero-difficulty"
-import { heroDifficultyBand, heroRuns, heroSortOf, type HeroSort, type HeroStanding } from "../model/hero-order"
+import { heroDifficultyBand, heroRuns, heroSortOf, type HeroSort, type HeroStanding } from "../../../lib/hero-order"
 import { heroSearchRank } from "../model/hero-search-rank"
 
 /** The difficulty ratings of the hero profile are on the game's ten-point scale. */

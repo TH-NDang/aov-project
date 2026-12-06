@@ -5,7 +5,7 @@ import { WikiIcon } from "../../../components/wiki-icon"
 import { heroCatalogQuery, type HeroDetail } from "../../../lib/hero-api"
 import { HERO_POSITIONS, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { relatedHeroes } from "../model/hero-related"
-import { HeroSwitchTile } from "./hero-switch-tile"
+import { HeroSwitchTile } from "../../../components/hero-switch-tile"
 import "./hero-related.css"
 
 /** One row of small tiles on a wide page; a phone scrolls the same tiles sideways. */

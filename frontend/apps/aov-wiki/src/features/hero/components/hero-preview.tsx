@@ -5,7 +5,7 @@ import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { HERO_DIFFICULTIES, HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { DIFFICULTY_WORDS, difficultyBand, difficultyLevel } from "@aov/ui/lib/hero-difficulty"
-import type { HeroStanding } from "../model/hero-order"
+import type { HeroStanding } from "../../../lib/hero-order"
 import "./hero-preview.css"
 
 /** Ratings of the hero profile are on the game's ten-point scale. */

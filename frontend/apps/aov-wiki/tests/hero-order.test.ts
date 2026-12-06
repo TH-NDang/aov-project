@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { heroRuns, heroSortOf, type HeroStanding } from "../src/features/hero/model/hero-order.ts"
+import { heroRuns, heroSortOf, type HeroStanding } from "../src/lib/hero-order.ts"
 
 const hero = (code: string, difficulty?: number, name = code) => ({ id: code, code, name, difficulty })
 const options = (standings: Record<string, Partial<HeroStanding>> = {}) => ({

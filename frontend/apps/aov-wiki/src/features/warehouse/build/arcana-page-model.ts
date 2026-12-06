@@ -84,21 +84,6 @@ export function readArcanaPage(value: string | null, arcana: PageArcana[]): Page
   return page
 }
 
-/**
- * The page a reader pastes: a link to a page (its `slots=` value) or that value itself. Null when it names no arcana of
- * the page, so a stray paste never empties the page on screen.
- */
-export function pastedArcanaPage(pasted: string, arcana: PageArcana[]) {
-  let value = pasted.trim()
-  try {
-    value = new URL(value).searchParams.get("slots") ?? ""
-  } catch {
-    // Not a link: the text is the page itself.
-  }
-  const page = readArcanaPage(value, arcana)
-  return page.length ? page : null
-}
-
 const STAT_ORDER = ITEM_STATS.map((stat) => stat.code)
 
 /** The page's stats added up, one line per stat and unit, in the order the shared stat list gives them. */
