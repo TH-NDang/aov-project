@@ -101,16 +101,12 @@ test("a narrow window has no small player", () => {
   assert.equal(compact({ here: false, shape: null, seen: 0 }), "none")
 })
 
-test("a video that sticks to the top of the window covers as much of it", () => {
-  assert.equal(coverOf("pinned", false, 461), 461)
-})
-
-test("a pinned video that has slid away covers nothing", () => {
-  assert.equal(coverOf("pinned", true, 461), 0)
+test("a video that sticks to the top of the window covers as much of it, played or paused", () => {
+  assert.equal(coverOf("pinned", 461), 461)
 })
 
 test("a video that scrolls with the page, stands in a corner or is parked covers nothing", () => {
-  for (const form of ["room", "mini", "none"] as const) assert.equal(coverOf(form, false, 461), 0)
+  for (const form of ["room", "mini", "none"] as const) assert.equal(coverOf(form, 461), 0)
 })
 
 const STATES: WatchPlayerState[] = ["CLOSED", "OPENING", "PLAYING", "PAUSED", "WAITING", "ENDED"]

@@ -10,33 +10,33 @@ function room(width: number, height: number, kind: RoomBar = "STORY") {
 }
 
 test("beside the video stands the companion, under both the bar", () => {
-  assert.equal(room(1280, 593), "side 919 × 517 361 76 short")
-  assert.equal(room(1366, 633), "side 990 × 557 376 76 short")
-  assert.equal(room(1366, 768), "side 1046 × 588 320 76 short")
-  assert.equal(room(1440, 789), "side 1120 × 630 320 76 roomy")
-  assert.equal(room(1536, 730), "side 1163 × 654 373 76 roomy")
-  assert.equal(room(1920, 953), "side 1536 × 864 384 76 roomy")
-  assert.equal(room(1920, 1032), "side 1536 × 864 384 76 roomy")
-  assert.equal(room(2560, 1300), "side 2160 × 1215 400 76 roomy")
+  assert.equal(room(1280, 593), "side 812 × 457 420 136 mid")
+  assert.equal(room(1366, 633), "side 884 × 497 420 136 mid")
+  assert.equal(room(1366, 768), "side 1046 × 588 320 136 short")
+  assert.equal(room(1440, 789), "side 1120 × 630 320 136 roomy")
+  assert.equal(room(1536, 730), "side 1056 × 594 420 136 short")
+  assert.equal(room(1920, 953), "side 1452 × 817 420 136 roomy")
+  assert.equal(room(1920, 1032), "side 1536 × 864 384 136 roomy")
+  assert.equal(room(2560, 1300), "side 2069 × 1164 420 136 roomy")
 })
 
 test("a smaller window beside the video is less dense in words", () => {
-  assert.equal(room(1180, 820), "side 884 × 497 296 76 mid")
-  assert.equal(room(1024, 690), "side 728 × 410 296 76 mid")
-  assert.equal(room(900, 640), "side 604 × 340 296 76 tight")
-  assert.equal(room(932, 380), "side 569 × 320 363 60 tight")
+  assert.equal(room(1180, 820), "side 884 × 497 296 136 mid")
+  assert.equal(room(1024, 690), "side 728 × 410 296 136 mid")
+  assert.equal(room(900, 640), "side 604 × 340 296 136 tight")
+  assert.equal(room(932, 380), "side 434 × 244 420 136 tight")
 })
 
 test("a window too tall for the companion beside it stacks", () => {
-  assert.equal(room(960, 950), "stack 960 × 540 960 76 roomy")
-  assert.equal(room(820, 1080), "stack 820 × 461 820 76 roomy")
-  assert.equal(room(600, 900), "stack 600 × 338 600 76 roomy")
+  assert.equal(room(960, 950), "stack 960 × 540 960 136 roomy")
+  assert.equal(room(820, 1080), "stack 820 × 461 820 136 roomy")
+  assert.equal(room(600, 900), "stack 600 × 338 600 136 roomy")
 })
 
 test("a phone stacks under its bar of tabs and one staff", () => {
-  assert.equal(room(390, 664), "stack, phone 390 × 219 390 98 roomy")
-  assert.equal(room(360, 640), "stack, phone 360 × 203 360 98 roomy")
-  assert.equal(room(320, 568), "stack, phone 320 × 200 320 98 roomy")
+  assert.equal(room(390, 664), "stack, phone 390 × 219 390 146 roomy")
+  assert.equal(room(360, 640), "stack, phone 360 × 203 360 146 roomy")
+  assert.equal(room(320, 568), "stack, phone 320 × 200 320 146 roomy")
 })
 
 test("a turned phone has the companion beside the video", () => {
@@ -53,8 +53,8 @@ test("a small phone that is turned keeps the width five faces need beside the vi
 
 test("a window too small to have anything beside a video of 200 px stacks", () => {
   assert.equal(room(618, 320).split(" ")[0], "stack")
-  assert.equal(room(568, 320), "stack, phone 568 × 320 568 98 roomy")
-  assert.equal(room(480, 300), "stack, phone 480 × 270 480 98 roomy")
+  assert.equal(room(568, 320), "stack, phone 568 × 320 568 146 roomy")
+  assert.equal(room(480, 300), "stack, phone 480 × 270 480 146 roomy")
 })
 
 test("from 1240 px on the companion has more room beside the video", () => {
@@ -69,17 +69,17 @@ test("on a large screen the companion grows with the window, a fifth of it up to
 })
 
 test("a very low window keeps a video of 210 px beside its companion", () => {
-  assert.equal(room(1000, 220), "side 373 × 210 420 60 tight")
+  assert.equal(room(1000, 220), "side 373 × 210 420 136 tight")
 })
 
 test("the parts of the companion grow with the height of the video", () => {
   const density = (width: number, height: number) => shapeOf(width, height, "STORY").density
-  assert.deepEqual([shapeOf(1200, 576, "STORY").video.height, density(1200, 576)], [500, "short"])
-  assert.deepEqual([shapeOf(932, 410, "STORY").video.height, density(932, 410)], [350, "tight"])
+  assert.deepEqual([shapeOf(1200, 636, "STORY").video.height, density(1200, 636)], [500, "short"])
+  assert.deepEqual([shapeOf(932, 486, "STORY").video.height, density(932, 486)], [350, "tight"])
 })
 
 test("a stacked room that is no phone has the whole bar, however low its window", () => {
-  assert.equal(shapeOf(620, 540, "STORY").bar, 76)
+  assert.equal(shapeOf(620, 540, "STORY").bar, 136)
 })
 
 test("the companion is never wider than 420", () => {

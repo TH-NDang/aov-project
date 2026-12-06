@@ -15,12 +15,13 @@ import "./story-bar.css"
 
 /**
  * The pixels of the bar by its size: over the labels, their row, the space under them, the lane of a team and what is
- * left under the games; and at both ends.
+ * left under the games; and at both ends. A strip over the staff of the game being watched has no marks of its own.
  */
 const SIZES = {
   wide: { top: 8, label: 24, space: 4, lane: 16, foot: 6, side: 20 },
   low: { top: 4, label: 20, space: 2, lane: 14, foot: 4, side: 20 },
   turned: { top: 4, label: 16, space: 6, lane: 10, foot: 4, side: 14 },
+  strip: { top: 6, label: 22, space: 3, lane: 3, foot: 4, side: 20 },
 } as const
 
 /** Pixels left of the games, where the logos say whose lane is whose. */
@@ -74,6 +75,7 @@ export function StoryTrack({
   placeOf,
   lane,
   label,
+  marks: drawn = true,
 }: {
   match: WatchMatch
   bar: Bar
@@ -81,6 +83,8 @@ export function StoryTrack({
   lane: number
   /** Whether the name over a game is pressed or only read; null where the names stand elsewhere. */
   label: "PRESSED" | "READ" | null
+  /** Whether what happened is drawn on the games. */
+  marks?: boolean
 }): ReactNode {
   const { story } = match
   const track = useRef<HTMLDivElement>(null)
@@ -117,6 +121,7 @@ export function StoryTrack({
           length={length}
           label={label}
           crossed={crossed}
+          marks={drawn}
         />
       ))}
       <span className="tn-story-head" aria-hidden="true" />
@@ -133,16 +138,19 @@ export function StoryBar({
   match,
   width,
   size,
+  indent = 0,
 }: {
   match: WatchMatch
   width: number
-  size: "wide" | "low" | "turned"
+  size: keyof typeof SIZES
+  /** Pixels before the games of a strip, which then begin where the line of the staff under it begins. */
+  indent?: number
 }): ReactNode {
   const { text } = useStreamLocale()
   const { story } = match
   const sizes = SIZES[size]
-  const lanes = size !== "turned"
-  const track = Math.max(0, width - sizes.side * 2 - (lanes ? LANES : 0))
+  const lanes = size !== "turned" && size !== "strip"
+  const track = Math.max(0, width - sizes.side * 2 - (lanes ? LANES : indent))
   const current = useWatch(currentGame)
   const bar = useMemo(() => barOf(story, track, current, track < ROOMY ? NARROW : {}), [story, track, current])
   const placeOf = useMemo(
@@ -157,7 +165,8 @@ export function StoryBar({
       className="tn-story"
       role="group"
       aria-label={text("Các ván trong video", "The games in the video")}
-      style={{ ...storyStyle(sizes), paddingInline: sizes.side }}
+      data-size={size}
+      style={{ ...storyStyle(sizes), paddingInline: lanes ? sizes.side : `${sizes.side + indent}px ${sizes.side}px` }}
     >
       {lanes && <StoryLanes match={match} />}
       <StoryTrack
@@ -166,6 +175,7 @@ export function StoryBar({
         placeOf={placeOf}
         lane={sizes.lane}
         label={size === "turned" ? "READ" : "PRESSED"}
+        marks={size !== "strip"}
       />
     </div>
   )

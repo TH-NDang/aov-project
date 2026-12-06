@@ -1,9 +1,10 @@
-/* The story of a match on a phone: the games as tabs over the line of the one being watched. */
+/* The story of a match on a phone: the games as tabs over the staff of the one being watched. */
 .tn-story-games {
   display: grid;
-  height: 98px;
+  height: 146px;
+  align-content: start;
   gap: 6px;
-  padding: 8px 12px 10px;
+  padding-top: 8px;
   color: var(--hub-text);
 }
 .tn-story-list {
@@ -13,12 +14,7 @@
   min-width: 0;
   height: 40px;
   gap: 4px;
-  margin-left: 26px;
-  transition: opacity 120ms 60ms;
-}
-.tn-story-games:has(.tn-story-readout) > .tn-story-list {
-  opacity: 0;
-  transition-delay: 0s;
+  margin-inline: 38px 12px;
 }
 .tn-story-list > * {
   display: inline-flex;
@@ -43,10 +39,6 @@
   background: color-mix(in srgb, var(--aov-stream-lavender) 24%, var(--aov-stream-night));
   color: var(--hub-text);
   font-weight: 700;
-}
-.tn-story-staff {
-  display: flex;
-  min-width: 0;
 }
 @media (forced-colors: active) {
   .tn-story-list > * {

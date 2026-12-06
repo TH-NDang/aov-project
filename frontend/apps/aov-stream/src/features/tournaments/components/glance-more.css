@@ -1,0 +1,36 @@
+/* The way from a team's or a player's card at a glance to their page (glance-more.tsx): the whole foot of the card. */
+.tn-glance-more {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-top: 1px solid var(--hub-border);
+  color: var(--hub-accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  transition: background-color 120ms;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+.tn-glance-more:is(:hover, :focus-visible) {
+  background: var(--hub-accent-soft);
+}
+.tn-glance-more:focus-visible {
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-glance-more {
+    transition: none;
+  }
+}
+/* In the phone's sheet the way on is a button as tall as a finger. */
+@media (max-width: 899.98px) {
+  .tn-glance-more {
+    min-height: 48px;
+    justify-content: center;
+    border: 1px solid var(--hub-border);
+    border-radius: var(--hub-radius-sm);
+  }
+}

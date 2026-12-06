@@ -206,7 +206,7 @@ export function PatchPeek({
         align="start"
         sideOffset={8}
         collisionPadding={12}
-        className="hub-popover tn-entry-popup tn-patch-popup"
+        className="tn-entry-popup tn-patch-popup"
         onClick={(event) => event.stopPropagation()}
       >
         <PatchCard patchKey={patchKey} known={known} />

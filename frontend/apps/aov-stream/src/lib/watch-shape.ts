@@ -13,12 +13,15 @@ const WIDEST_COMPANION = 420
 const heightOf = (width: number) => Math.round((width * 9) / 16)
 const widthOf = (height: number) => (height * 16) / 9
 
-function barHeight(kind: RoomBar, shape: RoomShape["shape"], phone: boolean, height: number) {
+/**
+ * The height of what stands under the video. The story of a match is a strip of its games over the staff of the one
+ * being watched, which on a phone has its games as tabs; a phone turned on its side keeps the strip alone.
+ */
+function barHeight(kind: RoomBar, shape: RoomShape["shape"], phone: boolean) {
   if (kind === "NONE" || kind === "CHAT") return 56
   if (kind === "TABS") return phone || shape === "turned" ? 56 : 60
   if (shape === "turned") return 52
-  if (phone) return 98
-  return shape === "side" && height < 560 ? 60 : 76
+  return phone ? 146 : 136
 }
 
 const densityOf = (height: number): RoomShape["density"] =>
@@ -39,7 +42,7 @@ export function shapeOf(width: number, height: number, kind: RoomBar): RoomShape
   const side = !compact && width / height >= 1.15
   const shape = kind === "NONE" ? "bare" : turned ? "turned" : side ? "side" : "stack"
   const phone = width < 600 && (shape === "bare" || shape === "stack")
-  const bar = barHeight(kind, shape, phone, height)
+  const bar = barHeight(kind, shape, phone)
 
   if (shape === "bare" || shape === "stack") {
     const own = shape === "stack" ? width : Math.round(Math.min(widthOf(height - bar), width))

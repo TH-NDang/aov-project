@@ -231,16 +231,14 @@ export function MatchHead({
 }
 
 /**
- * The games of a match as the foot of its head: who won each and how long it took, after the match itself. Each opens
- * its game; the row scrolls sideways and keeps the page being read in view.
+ * The games of a match as the foot of its head: who won each and how long it took. Each opens its game; the row
+ * scrolls sideways and keeps the game being read in view.
  */
 export function SeriesTrack({
   games,
-  overviewHref,
   active,
 }: {
   games: PublishedGame[]
-  overviewHref: string
   /** The game being read; absent on the page of the match. */
   active?: string
 }) {
@@ -253,10 +251,6 @@ export function SeriesTrack({
   }, [active, games.length])
   return (
     <nav ref={strip} className="tn-track" aria-label={text("Các ván trong trận", "Games in this match")}>
-      <Link to={overviewHref} aria-current={!active ? "page" : undefined} data-overview="">
-        <StreamIcon name="list" size={18} />
-        <strong>{text("Cả trận", "Match")}</strong>
-      </Link>
       {games.map((game) => {
         const { number, durationSeconds } = game.content
         const winner = gameWinner(game)

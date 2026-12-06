@@ -2,13 +2,7 @@ import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useParams } from "react-router"
 import { useStreamLocale } from "../../../components/stream-locale"
-import {
-  competitionMatches,
-  competitionMatchHref,
-  findSeriesMatch,
-  matchSeriesId,
-  orderedMatchGames,
-} from "../../../lib/match-model"
+import { competitionMatches, findSeriesMatch, matchSeriesId, orderedMatchGames } from "../../../lib/match-model"
 import { matchNeighbours } from "../../../lib/neighbours"
 import { competitionQuery, matchGamesQuery } from "../../../lib/tournament-api"
 import { useNow } from "../../../lib/use-now"
@@ -63,9 +57,6 @@ export function useMatch() {
     competitionName: entry?.competition.content.tournament.name || first?.tournament.name,
     head: entry ? matchHeadOf(entry, languageTag) : first ? seriesHeadOf(first, languageTag) : null,
     scheduledAt: entry ? entry.match.scheduledAt : first?.series.scheduledAt,
-    overview: entry
-      ? competitionMatchHref(entry.competition.id, entry.match.key)
-      : `/matches/${encodeURIComponent(linkedSeriesId || "")}`,
   }
 }
 

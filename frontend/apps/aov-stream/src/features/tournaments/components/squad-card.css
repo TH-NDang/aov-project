@@ -30,18 +30,22 @@
   align-items: center;
   gap: 4px 12px;
 }
-/* The place a team took, once the competition is over: its medal or its number, and the word for it. */
-.tn-squad-head > div > .tn-squad-place {
+/* The place a team took, once the competition is over: its medal or its number, and the word for it. A team's card at
+   a glance (team-peek.tsx) says it the same way, on a stage of its own. */
+.tn-squad-head > div > .tn-squad-place,
+.tn-team-peek-head .tn-squad-place {
   gap: 6px;
   color: #fff;
   font-weight: 700;
 }
 /* Where a stage left a team without a place says it more quietly; going on says it in the colour of a win. */
-.tn-squad-head > div > .tn-squad-place[data-end] {
+.tn-squad-head > div > .tn-squad-place[data-end],
+.tn-team-peek-head .tn-squad-place[data-end] {
   color: rgb(255 255 255 / 76%);
   font-weight: 500;
 }
-.tn-squad-head > div > .tn-squad-place[data-end="through"] {
+.tn-squad-head > div > .tn-squad-place[data-end="through"],
+.tn-team-peek-head .tn-squad-place[data-end="through"] {
   color: var(--hub-success);
   font-weight: 600;
 }

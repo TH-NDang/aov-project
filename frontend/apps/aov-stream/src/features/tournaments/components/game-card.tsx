@@ -39,38 +39,40 @@ export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: bo
   const { text } = useStreamLocale()
   const { number, durationSeconds, winner } = game.content
   return (
-    <Link className="tn-game" data-bare={bare || undefined} to={`/games/${game.id}`}>
-      <span className="tn-game-title">
-        <b>{text(`Ván ${number}`, `Game ${number}`)}</b>
-        <span>
-          <span className="sr-only">{text("Thời lượng", "Duration")} </span>
-          {durationSeconds ? clock(durationSeconds) : "–"}
+    <div className="tn-game-line">
+      <Link className="tn-game" data-bare={bare || undefined} to={`/games/${game.id}`}>
+        <span className="tn-game-title">
+          <b>{text(`Ván ${number}`, `Game ${number}`)}</b>
+          <span>
+            <span className="sr-only">{text("Thời lượng", "Duration")} </span>
+            {durationSeconds ? clock(durationSeconds) : "–"}
+          </span>
         </span>
-      </span>
-      {seriesSides(game).map((side, index) => {
-        const team = game.teams[side.teamId]
-        const name = team?.shortName || team?.name || text("Đội", "Team")
-        const slot = index === 0 ? "a" : "b"
-        const won = winner === side.side
-        return (
-          <Fragment key={side.side}>
-            <span
-              className="tn-game-team"
-              data-slot={slot}
-              data-won={won || undefined}
-              data-lost={(winner && !won) || undefined}
-            >
-              <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-              <span className="tn-game-name">
-                <strong title={team?.name}>{unbroken(name)}</strong>
-                {won && <VictoryMark className="tn-win" />}
+        {seriesSides(game).map((side, index) => {
+          const team = game.teams[side.teamId]
+          const name = team?.shortName || team?.name || text("Đội", "Team")
+          const slot = index === 0 ? "a" : "b"
+          const won = winner === side.side
+          return (
+            <Fragment key={side.side}>
+              <span
+                className="tn-game-team"
+                data-slot={slot}
+                data-won={won || undefined}
+                data-lost={(winner && !won) || undefined}
+              >
+                <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
+                <span className="tn-game-name">
+                  <strong title={team?.name}>{unbroken(name)}</strong>
+                  {won && <VictoryMark className="tn-win" />}
+                </span>
               </span>
-            </span>
-            {!bare && <PickStrip game={game} side={side} slot={slot} />}
-          </Fragment>
-        )
-      })}
-      <StreamIcon name="chevronRight" size={16} />
-    </Link>
+              {!bare && <PickStrip game={game} side={side} slot={slot} />}
+            </Fragment>
+          )
+        })}
+        <StreamIcon name="chevronRight" size={16} />
+      </Link>
+    </div>
   )
 }

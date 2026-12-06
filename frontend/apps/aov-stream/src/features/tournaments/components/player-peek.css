@@ -1,5 +1,9 @@
-/* A player at a glance: the photo or mark and the name, what they did in the games, then the way on to their page. */
+/*
+ * A player at a glance: the photo or mark and the name, what they took home, what they did in the games, then the way
+ * on to their page.
+ */
 .tn-player-peek {
+  --peek-honours-margin: 0 14px 12px;
   display: grid;
   min-width: 0;
   border-radius: inherit;
@@ -109,36 +113,10 @@
   border-radius: var(--aov-radius-pill);
   background: var(--hub-raised);
 }
-/* The way to the player's page: the whole foot of the card. */
-.tn-player-peek-more {
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 7px;
-  padding: 0 14px;
-  border-top: 1px solid var(--hub-border);
-  color: var(--hub-accent-strong);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  transition: background-color 120ms;
-  border-end-start-radius: inherit;
-  border-end-end-radius: inherit;
-}
-.tn-player-peek-more:is(:hover, :focus-visible) {
-  background: var(--hub-accent-soft);
-}
-.tn-player-peek-more:focus-visible {
-  outline-offset: -2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tn-player-peek-more {
-    transition: none;
-  }
-}
 @media (max-width: 899.98px) {
-  /* The sheet is wide: the card loses its glow and the way on is as tall as a finger. */
+  /* The sheet is wide: the card loses its glow. */
   .tn-player-peek {
+    --peek-honours-margin: 0 2px 14px;
     background: none;
   }
   .tn-player-peek-head {
@@ -149,11 +127,5 @@
   }
   .tn-player-peek-wait {
     margin-inline: 2px;
-  }
-  .tn-player-peek-more {
-    min-height: 48px;
-    justify-content: center;
-    border: 1px solid var(--hub-border);
-    border-radius: var(--hub-radius-sm);
   }
 }

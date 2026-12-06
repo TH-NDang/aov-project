@@ -65,10 +65,24 @@ export function barOf(
   return { cells, width, unit, folded }
 }
 
-/** The staff of one game alone, across the whole width of a phone. */
+/** The staff of one game alone, across the whole width of the bar. */
 export function staffOf(chapter: Chapter, width: number, cut = 3): BarCell {
   const parts = spread(chapter, width, cut)
   return { chapter, left: 0, width, mark: markWidth(width), parts, chip: false, blank: isBlank(chapter) }
+}
+
+/** Pixels past either end of a staff, where the games stand that it does not show. */
+const AWAY = 10_000
+
+/** The staff of one game as the bar that is drawn, and with the other games off its ends for the place of the video. */
+export function staffBars(story: Story, current: number, width: number): { shown: Bar; all: Bar } {
+  const cells = story.chapters.map((chapter) =>
+    chapter.index === current
+      ? staffOf(chapter, width)
+      : { ...staffOf(chapter, 0), left: chapter.index < current ? -AWAY : AWAY },
+  )
+  const all = { cells, width, unit: 0, folded: false }
+  return { shown: { ...all, cells: cells.filter(({ chapter }) => chapter.index === current) }, all }
 }
 
 /** Where a place of the video stands along the bar; `gap` where it is in a stretch that has no room on it. */

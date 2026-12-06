@@ -195,6 +195,10 @@
   font-size: 13px;
   line-height: 20px;
 }
+/* A footnote whose one link turns out to have nothing to count says nothing. */
+.tn-footnote:empty {
+  display: none;
+}
 .tn-footnote > p {
   margin: 0;
   overflow-wrap: anywhere;

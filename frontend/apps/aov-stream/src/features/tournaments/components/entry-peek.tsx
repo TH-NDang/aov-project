@@ -10,6 +10,7 @@ import { WIKI_URL } from "../../../components/stream-shell"
 import { wikiCatalogQuery, wikiSlugsQuery } from "../../../lib/reference-api"
 import type { CatalogKind } from "../../../lib/tournament-model"
 import { describeEntry, wikiEntryUrl, wikiKind } from "../../../lib/wiki-links"
+import { CardArrow } from "./card-arrow"
 import "./entry-peek.css"
 
 const KIND_NAMES: Record<CatalogKind, readonly [string, string]> = {
@@ -20,9 +21,30 @@ const KIND_NAMES: Record<CatalogKind, readonly [string, string]> = {
   arcana: ["Ngọc", "Arcana"],
 }
 
+/** A stone's colour, which names it in the game, as in "Red arcana". */
+const STONE_NAMES: Record<string, readonly [string, string]> = {
+  RED: ["Ngọc đỏ", "Red arcana"],
+  PURPLE: ["Ngọc tím", "Purple arcana"],
+  GREEN: ["Ngọc xanh", "Green arcana"],
+}
+
+/**
+ * What the entry is, with its colour and its tier where it has them, the tier written as the build path writes it:
+ * "Item · Tier 3", "Red arcana · Tier 3".
+ */
+function kindLine(kind: CatalogKind, reference: Reference, text: (vi: string, en: string) => string) {
+  const kindName = (kind === "arcana" && reference.color && STONE_NAMES[reference.color]) || KIND_NAMES[kind]
+  const tiered = kind === "items" || kind === "enchantments" || kind === "arcana"
+  const tier = tiered && reference.tier ? reference.tier : null
+  return [text(...kindName), tier && text(`Cấp ${tier}`, `Tier ${tier}`)].filter(Boolean).join(" · ")
+}
+
 const WIKI_MARK = new URL("images/mole-logo-v4.png", `${WIKI_URL.replace(/\/$/, "")}/`).href
 
-/** What the card says of an entry: its picture, kind and name, what the Wiki writes of it, and the way to its page. */
+/**
+ * What the card says of an entry: its picture, kind and name, how long it waits between uses, the stats it gives, what
+ * the Wiki writes of it, and the way to its page there.
+ */
 function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Reference }) {
   const { text, languageTag } = useStreamLocale()
   const wiki = useQuery(wikiCatalogQuery(languageTag))
@@ -30,7 +52,7 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
   const entity = wiki.data?.find((entry) => entry.kind === wikiKind(kind) && entry.id === reference.id)
   const translation = entity && referenceTranslation(entity, languageTag)
   const name = translation?.name || reference.name
-  const { stats, text: paragraphs } = describeEntry(translation?.description)
+  const { stats, cooldown, text: paragraphs } = describeEntry(translation?.description)
   return (
     <div className="tn-entry" data-kind={kind}>
       <div className="tn-entry-head">
@@ -38,14 +60,24 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
           <StreamImage src={reference.iconUrl} name={name} />
         </span>
         <span className="tn-entry-words">
-          <small>{text(...KIND_NAMES[kind])}</small>
+          <small>{kindLine(kind, reference, text)}</small>
           <b>{name}</b>
+          {cooldown && (
+            <span className="tn-entry-wait-time">
+              <StreamIcon name="timer" size={13} />
+              <span className="sr-only">{text("Hồi chiêu: ", "Cooldown: ")}</span>
+              {cooldown}
+            </span>
+          )}
         </span>
       </div>
       {stats.length > 0 && (
-        <ul className="tn-entry-stats">
-          {stats.map((stat) => (
-            <li key={stat}>{stat}</li>
+        <ul className="tn-entry-stats" aria-label={text("Chỉ số", "Stats")}>
+          {stats.map(({ amount, name: stat }, index) => (
+            <li key={index}>
+              <b>{amount}</b>
+              <span>{stat}</span>
+            </li>
           ))}
         </ul>
       )}
@@ -83,8 +115,9 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
 
 /**
  * A hero, an item, an enchantment or a spell that shows its card when pointed at, with the way to its page on the
- * Wiki. Pressing the picture never leaves the page: a finger, which cannot point, opens the card with a tap, unless the
- * picture lies on a button or a link of its own, which keeps the tap.
+ * Wiki. The card opens over the picture with its point towards it, and the picture is ringed while the card stands, so
+ * a row of pictures says which one it tells of. Pressing the picture never leaves the page: a finger, which cannot
+ * point, opens the card with a tap, unless the picture lies on a button or a link of its own, which keeps the tap.
  */
 export function EntryPeek({
   kind,
@@ -101,6 +134,7 @@ export function EntryPeek({
     <HoverCard open={open} onOpenChange={setOpen} openDelay={320} closeDelay={140}>
       <HoverCardTrigger
         asChild
+        className="tn-entry-anchor"
         onPointerDown={(event) => {
           finger.current = event.pointerType !== "mouse"
         }}
@@ -114,12 +148,14 @@ export function EntryPeek({
       {/* The card is drawn elsewhere on the page but belongs to what holds the picture: a press on it is no press on
           the row or the seat around the picture. */}
       <HoverCardContent
+        side="top"
         align="center"
-        sideOffset={8}
+        sideOffset={10}
         collisionPadding={12}
-        className="hub-popover tn-entry-popup"
+        className="tn-entry-popup"
         onClick={(event) => event.stopPropagation()}
       >
+        <CardArrow />
         <EntryCard kind={kind} reference={reference} />
       </HoverCardContent>
     </HoverCard>

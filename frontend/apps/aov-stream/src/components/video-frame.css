@@ -62,11 +62,7 @@ html {
   top: 0;
   height: var(--video-h);
   pointer-events: auto;
-  transition: transform 200ms;
   view-transition-name: stream-video;
-}
-.hub-video[data-away] > .hub-video-box {
-  transform: translateY(-100%);
 }
 
 /* Small in the corner, with a row of its own under the picture. */

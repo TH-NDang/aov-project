@@ -82,9 +82,38 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Under a video on the page: the same lines, closer together. */
+.tn-compare[data-small] {
+  padding: 4px 16px 10px;
+}
+.tn-compare[data-small] .tn-compare-teams {
+  --stream-image-size: 28px;
+  min-height: 48px;
+}
+.tn-compare[data-small] .tn-compare-teams > span {
+  gap: 8px;
+  font-size: 14px;
+}
+.tn-compare[data-small] dl > div {
+  min-height: 36px;
+}
+.tn-compare[data-small] dt {
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-compare[data-small] dd {
+  font-size: 15px;
+  line-height: 20px;
+}
+.tn-compare[data-small] .tn-compare-met {
+  padding-top: 6px;
+}
 @media (max-width: 899.98px) {
   .tn-compare {
     padding-inline: 14px;
+  }
+  .tn-compare[data-small] {
+    padding-inline: 12px;
   }
   .tn-compare-teams {
     grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);

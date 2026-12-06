@@ -5,6 +5,7 @@ import { arcanaSlotPlace } from "@aov/ui/lib/arcana-wheel"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { arcanaWheel } from "../../../lib/build-view"
 import { findReference, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
+import { CardArrow } from "./card-arrow"
 import { ReferenceArt } from "./reference-art"
 import "./arcana-wheel.css"
 
@@ -46,7 +47,8 @@ function Wheel({ catalog, stones }: { catalog: Catalog; stones: ArcanaAllocation
 
 /**
  * A player's arcana page at a glance: a small wheel that, pointed at, shows the page large with each stone once and
- * how many of it there are. A finger presses through it to the seat that holds it, whose card lists the stones too.
+ * how many of it there are, the card's point towards the wheel, which is ringed while the card stands. A finger presses
+ * through it to the seat that holds it, whose card lists the stones too.
  */
 export function ArcanaPeek({ catalog, stones }: { catalog: Catalog; stones: ArcanaAllocation[] }) {
   const { text } = useStreamLocale()
@@ -59,12 +61,14 @@ export function ArcanaPeek({ catalog, stones }: { catalog: Catalog; stones: Arca
       </HoverCardTrigger>
       {/* Drawn elsewhere on the page, the card still belongs to the seat: a press on it is no press on the seat. */}
       <HoverCardContent
+        side="top"
         align="center"
-        sideOffset={8}
+        sideOffset={10}
         collisionPadding={12}
         className="hub-popover tn-arcana-popup"
         onClick={(event) => event.stopPropagation()}
       >
+        <CardArrow />
         <Wheel catalog={catalog} stones={stones} />
         <div>
           <small>{text("Bảng ngọc", "Arcana")}</small>

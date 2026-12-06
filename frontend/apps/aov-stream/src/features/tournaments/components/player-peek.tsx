@@ -1,17 +1,17 @@
-import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import type { CompetitionView, RosterMembershipContent } from "@aov/community-contracts"
 import { CaptainBadge } from "../../../components/captain-badge"
 import { regionName } from "../../../components/community-ui"
 import { PlayerMark } from "../../../components/player-mark"
 import { RegionMark } from "../../../components/region-mark"
-import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { playerGames } from "../../../lib/player-games"
 import { lineupsQuery, statisticsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
+import { GlanceMore } from "./glance-more"
 import { HeroPortrait } from "./hero-portrait"
+import { PlayerHonours } from "./peek-honours"
 import "./player-peek.css"
 
 /** A player's games at a competition, once published: how many and how many won, MVPs, the heroes played most. */
@@ -59,7 +59,8 @@ function PlayerGames({ view, playerId }: { view: CompetitionView; playerId: stri
 
 /**
  * A player of a team at a competition at a glance: the photo or mark, the name, the team, lane and standing, where they
- * come from, what they did in its published games, and the way on to their page.
+ * come from, what they took home (Finals MVP, the matches they were best in, their team's place, their awards), what
+ * they did in its published games, and the way on to their page.
  */
 export function PlayerPeek({ view, row }: { view: CompetitionView; row: RosterMembershipContent }) {
   const { text, languageTag } = useStreamLocale()
@@ -101,11 +102,9 @@ export function PlayerPeek({ view, row }: { view: CompetitionView; row: RosterMe
           )}
         </span>
       </div>
+      <PlayerHonours view={view} row={row} />
       {(statistics.data?.games ?? 0) > 0 && <PlayerGames view={view} playerId={row.playerId} />}
-      <Link className="tn-player-peek-more" to={`/players/${row.playerId}`}>
-        {text("Mở trang tuyển thủ", "Open the player's page")}
-        <StreamIcon name="arrow" size={14} />
-      </Link>
+      <GlanceMore to={`/players/${row.playerId}`}>{text("Mở trang tuyển thủ", "Open the player's page")}</GlanceMore>
     </div>
   )
 }

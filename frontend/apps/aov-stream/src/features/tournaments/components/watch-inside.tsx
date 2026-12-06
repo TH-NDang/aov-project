@@ -8,13 +8,14 @@ import type { Chapter, Place, RoomBar, RoomShape, WatchMatch } from "../../../li
 import { StoryBar } from "./story-bar"
 import { StoryGames } from "./story-games"
 import { StoryTabs } from "./story-tabs"
+import { STAFF_HEAD, WatchStaff } from "./watch-staff"
 import { WatchAfter } from "./watch-after"
 import { DraftBoard } from "./watch-draft"
 import type { RoomFacts } from "./watch-facts"
 import { RoomClose, RoomShrink } from "./watch-icon"
 import { WatchLine } from "./watch-line"
 import { LineupBoard, useCountedTo } from "./watch-lineup"
-import { useEdges, WatchMoments } from "./watch-moments"
+import { useEdges } from "./use-edges"
 import { WatchBefore, WatchBreak } from "./watch-next"
 import { spanGames, WatchNow } from "./watch-now"
 import { WatchScore } from "./watch-score"
@@ -54,7 +55,10 @@ function useFact(state: Place["state"], chapter: Chapter | null, several: boolea
       )
 }
 
-/** What the companion shows of where the video is: the two teams, what has happened, or what comes next. */
+/**
+ * What the companion shows of where the video is: the two teams and what they have done so far, or what comes next.
+ * What happened in the game stands on its staff under the video.
+ */
 function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; shape: RoomShape }) {
   const state = useWatch(stateOf)
   const at = useWatch((view) => view.place?.chapter ?? null)
@@ -65,7 +69,6 @@ function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; sh
   const several = state === "SPAN" && !!chapter && spanGames(story, chapter).length > 1
   const fact = useFact(state, chapter, several)
   const names = shape.density !== "tight"
-  const scrolls = shape.shape !== "stack"
 
   const inside = (): ReactNode => {
     if (state === "BEFORE") return <WatchBefore />
@@ -84,20 +87,13 @@ function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; sh
         return (
           <>
             <LineupBoard {...own} counted names={names} />
-            <WatchMoments key={chapter.index} {...own} scrolls={scrolls} />
             <CountedTo chapter={chapter} />
           </>
         )
       case "BREAK":
+        return <WatchBreak chapter={chapter} />
       case "AFTER":
-        return (
-          <>
-            {state === "BREAK" ? <WatchBreak chapter={chapter} /> : <WatchAfter {...own} facts={facts} />}
-            {(state === "BREAK" || !match.finished) && (
-              <WatchMoments key={`again-${chapter.index}`} {...own} again scrolls={scrolls} />
-            )}
-          </>
-        )
+        return <WatchAfter {...own} facts={facts} />
       default:
         return (
           <>
@@ -178,12 +174,13 @@ export function WatchInside({
         <StoryTabs match={match} phone={shape.phone || shape.shape === "turned"} />
       ) : shape.phone ? (
         <StoryGames match={match} width={barWidth} />
+      ) : shape.shape === "turned" ? (
+        <StoryBar match={match} width={barWidth} size="turned" />
       ) : (
-        <StoryBar
-          match={match}
-          width={barWidth}
-          size={shape.shape === "turned" ? "turned" : shape.bar < 76 ? "low" : "wide"}
-        />
+        <>
+          <StoryBar match={match} width={barWidth} size="strip" indent={STAFF_HEAD} />
+          <WatchStaff match={match} width={barWidth} size="wide" />
+        </>
       )}
     </div>
   )

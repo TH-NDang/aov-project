@@ -20,32 +20,12 @@ import { enterRoom, onPlace, placeNow, type VideoSpot } from "./video-place"
 import { watch } from "./watch-session"
 import "./video-frame.css"
 
-/** How far the page is scrolled before a paused video that is pinned slides out of the way, or comes back. */
-const TURN = 24
 /** The bar of the app with its line; a room that ends above it has given way to the bar of its page. */
 const BAR = 57
 
 /** The share of a box that stands in the window. */
 function seenOf({ top, bottom, height }: DOMRect) {
   return height ? Math.max(0, Math.min(bottom, window.innerHeight) - Math.max(top, 0)) / height : 0
-}
-
-/** Whether a paused video is out of the way: scrolled down it leaves, scrolled up it comes back. */
-function slideAway() {
-  let turn = window.scrollY
-  let away = false
-  return (free: boolean) => {
-    const top = window.scrollY
-    if (!free) {
-      away = false
-      turn = top
-    } else if (away ? top > turn : top < turn) turn = top
-    else if (Math.abs(top - turn) >= TURN) {
-      away = !away
-      turn = top
-    }
-    return away
-  }
 }
 
 /**
@@ -61,7 +41,6 @@ function useVideoForm(frame: RefObject<HTMLDivElement | null>, wide: boolean, sp
   useLayoutEffect(() => {
     const element = frame.current!
     const root = document.documentElement
-    const slide = slideAway()
     const measure = ({ style }: HTMLElement, name: string, value: number) => {
       const length = `${value}px`
       if (style.getPropertyValue(name) !== length) style.setProperty(name, length)
@@ -88,9 +67,7 @@ function useVideoForm(frame: RefObject<HTMLDivElement | null>, wide: boolean, sp
         measure(element, "--video-h", box.height)
       }
       if (next !== before) element.dataset.form = next
-      const away = slide(next === "pinned" && !playing && !!box && box.top < 0)
-      element.toggleAttribute("data-away", away)
-      measure(root, "--video-cover", coverOf(next, away, box?.height ?? 0))
+      measure(root, "--video-cover", coverOf(next, box?.height ?? 0))
       // Also while the room says why its video does not play.
       root.toggleAttribute("data-room", next === "pinned" || (next !== "mini" && !!room && room.bottom > BAR))
       setForm(next)

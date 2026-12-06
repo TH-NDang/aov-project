@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, type ReactElement, type ReactNode } from "react"
-import { HoverCard, HoverCardArrow, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { FeedHero } from "../../../lib/game-feed"
 import { useGlanceSheet } from "../../../lib/use-glance-sheet"
+import { CardArrow } from "./card-arrow"
 import { HeroPeek } from "./hero-peek"
 import type { StatsData } from "./stats-data"
 import "./hero-glances.css"
@@ -17,11 +18,7 @@ const Glance = createContext<HeroGlance | null>(null)
 function HeroPeekCard({ data, hero }: { data: StatsData; hero: FeedHero }) {
   return (
     <HoverCardContent side="top" align="center" sideOffset={10} collisionPadding={12} className="tn-hero-glance">
-      <HoverCardArrow asChild width={20} height={10}>
-        <svg className="tn-hero-glance-arrow" viewBox="0 0 20 10" aria-hidden="true">
-          <path d="M0 0 10 10 20 0" />
-        </svg>
-      </HoverCardArrow>
+      <CardArrow />
       <HeroPeek data={data} hero={hero} />
     </HoverCardContent>
   )

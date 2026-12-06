@@ -15,7 +15,7 @@
   height: 86%;
   object-fit: contain;
 }
-/* A jungle or a base, ringed in the colour of the side it belongs to. */
+/* A jungle or a base, ringed in the colour of the side it belongs to; an objective, in that of the side that took it. */
 .hub-objective[data-side="BLUE"] {
   box-shadow: 0 0 0 1.5px var(--hub-blue);
 }

@@ -1,6 +1,7 @@
 export type YouTubeState = "OPENING" | "PLAYING" | "PAUSED" | "WAITING" | "ENDED"
 export type YouTubeFailure = "FORBIDDEN" | "GONE" | "BLOCKED" | "FAILED"
 export type YouTubePlayer = {
+  /** Goes into another video, or to another second, which plays on; one that waits for a press goes on waiting. */
   load(videoId: string, second: number): void
   seek(second: number): void
   play(): void
@@ -20,6 +21,8 @@ export type YouTubeOptions = {
   /** What the frame is called for a screen reader. */
   title: string
   language?: string
+  /** False to wait at its second for a press on its own button, rather than begin by itself. */
+  play?: boolean
   onState(state: YouTubeState): void
   onFailure(failure: YouTubeFailure): void
   onAutoplayBlocked(): void
@@ -28,6 +31,7 @@ export type YouTubeOptions = {
 /** What is used of a player of YouTube's IFrame API. */
 type ApiPlayer = {
   loadVideoById(video: { videoId: string; startSeconds?: number }): void
+  cueVideoById(video: { videoId: string; startSeconds?: number }): void
   seekTo(seconds: number, allowSeekAhead: boolean): void
   playVideo(): void
   pauseVideo(): void
@@ -118,13 +122,17 @@ export function openYouTube(host: HTMLElement, options: YouTubeOptions): YouTube
   let quiet: boolean | null = null
   let loudness: number | null = null
   let videoId = options.videoId
+  /** Until it has played, a video that waits for a press says it is paused rather than opening. */
+  let waits = options.play === false
   let discard = () => {}
 
   const mount = document.createElement("div")
   host.replaceChildren(mount)
 
   const tell = (state: YouTubeState | undefined) => {
-    if (state && !gone) options.onState(state)
+    if (!state || gone) return
+    if (state === "PLAYING" || state === "WAITING") waits = false
+    options.onState(waits && state === "OPENING" ? "PAUSED" : state)
   }
   const fail = (failure: YouTubeFailure) => {
     window.clearTimeout(timer)
@@ -135,9 +143,15 @@ export function openYouTube(host: HTMLElement, options: YouTubeOptions): YouTube
     forgetApi()
   }, READY)
 
+  /** A video that has not played yet is only cued at a second: a seek would play it. */
+  function goTo(ready: ApiPlayer, id: string, second: number, load: boolean) {
+    if (waits) ready.cueVideoById(second >= 1 ? { videoId: id, startSeconds: second } : { videoId: id })
+    else if (load) loadInto(ready, id, second)
+    else ready.seekTo(second, true)
+  }
+
   function catchUp(ready: ApiPlayer) {
-    if (place?.load) loadInto(ready, place.videoId, place.second)
-    else if (place) ready.seekTo(place.second, true)
+    if (place) goTo(ready, place.videoId, place.second, place.load)
     if (quiet != null) setQuiet(ready, quiet)
     if (loudness != null) ready.setVolume(loudness)
     if (playing === true) ready.playVideo()
@@ -152,7 +166,7 @@ export function openYouTube(host: HTMLElement, options: YouTubeOptions): YouTube
       width: "100%",
       height: "100%",
       playerVars: {
-        autoplay: 1,
+        autoplay: options.play === false ? 0 : 1,
         controls: 1,
         rel: 0,
         playsinline: 1,
@@ -189,11 +203,11 @@ export function openYouTube(host: HTMLElement, options: YouTubeOptions): YouTube
   return {
     load(id, second) {
       videoId = id
-      if (player) loadInto(player, id, second)
+      if (player) goTo(player, id, second, true)
       else place = { videoId: id, second, load: true }
     },
     seek(second) {
-      if (player) player.seekTo(second, true)
+      if (player) goTo(player, videoId, second, false)
       else place = { videoId, second, load: !!place?.load }
     },
     play() {

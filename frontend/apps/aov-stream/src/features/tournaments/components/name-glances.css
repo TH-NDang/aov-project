@@ -1,0 +1,22 @@
+/* A team's or a player's card over the name on a wide screen. Its point stands outside its edge, so the card itself
+   does not clip; what it holds keeps to its rounded corners. */
+.tn-name-glance {
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  overflow: visible;
+  padding: 0;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+  box-shadow: var(--hub-shadow-lg);
+}
+/* A team's card opens on its dark stage: where the card stands under the name, its point stands on the stage. */
+.tn-name-glance[data-side="bottom"]:has(.tn-team-peek) {
+  --card-arrow-fill: var(--aov-stream-dusk);
+}
+/* In the phone's sheet the card spans the screen. */
+.tn-name-glance-sheet {
+  display: grid;
+  min-width: 0;
+  padding-bottom: 8px;
+}

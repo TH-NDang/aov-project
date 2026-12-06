@@ -1,0 +1,179 @@
+/*
+ * A team at a glance: its stage, how it has done, what it took home, its starters, the match it plays now or next, and
+ * the way to its page.
+ */
+.tn-team-peek {
+  --peek-honours-margin: 10px 14px 0;
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--hub-text);
+  font-variant-numeric: tabular-nums;
+}
+.tn-team-peek-stage {
+  --stage-radius: 0;
+}
+.tn-team-peek-head {
+  --stream-image-size: 52px;
+  --stream-image-plate: transparent;
+  --stream-image-ink: rgb(255 255 255 / 82%);
+  --stream-image-initials: 16px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+}
+.tn-team-peek-head > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-team-peek-head b {
+  overflow: hidden;
+  color: var(--hub-text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-team-peek-head small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tn-team-peek-head .tn-squad-place {
+  display: flex;
+  align-items: center;
+}
+/* Matches won and lost, the games beside them, and the last results at the end of the line. */
+.tn-team-peek-record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 12px 14px 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-team-peek-record > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+.tn-team-peek-form {
+  display: flex;
+  margin-left: auto;
+}
+/* The starters by lane, two to a line. */
+.tn-team-peek-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  margin: 0;
+  padding: 10px 14px 12px;
+  list-style: none;
+}
+.tn-team-peek-roster > li {
+  display: flex;
+  min-width: 0;
+  min-height: 24px;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-team-peek-roster > li > :first-child {
+  flex: none;
+  width: 18px;
+  color: var(--hub-muted);
+}
+.tn-team-peek-roster > li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The match it plays now or next, which opens that match: what it is and when, then whom against on a line of its own. */
+.tn-team-peek-next {
+  --stream-image-size: 22px;
+  display: grid;
+  grid-template-areas:
+    "what when"
+    "who who";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 14px 12px;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text);
+  font-size: 13px;
+  line-height: 18px;
+  transition: border-color 120ms;
+}
+.tn-team-peek-next:is(:hover, :focus-visible) {
+  border-color: var(--hub-accent);
+}
+.tn-team-peek-next > small {
+  grid-area: what;
+  color: var(--hub-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+.tn-team-peek-next > small[data-live] {
+  color: color-mix(in srgb, var(--hub-red) 82%, var(--hub-text));
+}
+.tn-team-peek-next > span {
+  display: flex;
+  grid-area: who;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.tn-team-peek-next b {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-team-peek-when {
+  grid-area: when;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-team-peek-next {
+    transition: none;
+  }
+}
+@media (max-width: 899.98px) {
+  /* In the phone's sheet the stage keeps its rounded corners and the rest lines up with the sheet's edges. */
+  .tn-team-peek {
+    --peek-honours-margin: 10px 2px 0;
+  }
+  .tn-team-peek-stage {
+    --stage-radius: var(--hub-radius-sm);
+  }
+  .tn-team-peek-record,
+  .tn-team-peek-roster {
+    padding-inline: 2px;
+  }
+  .tn-team-peek-next {
+    margin-inline: 0;
+    padding-block: 10px;
+  }
+  .tn-team-peek-roster {
+    padding-bottom: 14px;
+  }
+}
