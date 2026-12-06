@@ -2,7 +2,6 @@ import type { ReactNode } from "react"
 import { LiveChat } from "../../../components/live-chat"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
-import { scoreAfter } from "../../../lib/watch-place"
 import type { WatchView } from "../../../lib/watch-store"
 import type { Chapter, Place, RoomBar, RoomShape, WatchMatch } from "../../../lib/watch-types"
 import { StoryBar } from "./story-bar"
@@ -11,13 +10,12 @@ import { StoryTabs } from "./story-tabs"
 import { STAFF_HEAD, WatchStaff } from "./watch-staff"
 import { WatchAfter } from "./watch-after"
 import type { RoomFacts } from "./watch-facts"
-import { WatchLine } from "./watch-line"
+import { RoomEnds } from "./watch-icon"
 import { useEdges } from "./use-edges"
 import { WatchBreak } from "./watch-next"
 import { ResultBoard } from "./watch-result"
 import { spanGames, WatchNow } from "./watch-now"
-import { WatchScore } from "./watch-score"
-import { WatchTools } from "./watch-tools"
+import { CopyLink, WatchTools } from "./watch-tools"
 import { WatchTop } from "./watch-top"
 import { WatchUsed } from "./watch-used"
 import "./watch-inside.css"
@@ -43,10 +41,10 @@ function useFact(state: Place["state"], chapter: Chapter | null, several: boolea
 }
 
 /**
- * What the companion shows of the game the video is in, or of the one that comes: how it ended, whatever the video has
- * told of it, as the bar under the video shows every mark at once. Under it, what the moment asks for: the heroes
- * each team may no longer pick while it is drafted, the way on to the next game in a break, the whole match after
- * the last.
+ * What the companion shows of the game the video is in, or of the one that comes: its draft and lineups and how it
+ * ended, whatever the video has told of it, as the bar under the video shows every mark at once. Under it, what the
+ * moment asks for: the heroes each team may no longer pick while it is drafted, the way on to the next game in a
+ * break, the whole match after the last.
  */
 function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; shape: RoomShape }) {
   const state = useWatch(stateOf)
@@ -57,11 +55,10 @@ function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; sh
   const chapter = state === "UNKNOWN" ? (story.chapters[chosen] ?? null) : at
   const several = state === "SPAN" && !!chapter && spanGames(story, chapter).length > 1
   const fact = useFact(state, chapter, several)
-  const names = shape.density !== "tight"
   return (
     <div ref={edges} className="tn-room-body">
-      {chapter && !several && <ResultBoard match={match} chapter={chapter} names={names} />}
-      {chapter && state === "DRAFT" && names && <WatchUsed match={match} chapter={chapter} />}
+      {chapter && !several && <ResultBoard match={match} chapter={chapter} />}
+      {chapter && state === "DRAFT" && shape.density !== "tight" && <WatchUsed match={match} chapter={chapter} />}
       {chapter && state === "BREAK" && <WatchBreak chapter={chapter} />}
       {state === "AFTER" && <WatchAfter match={match} facts={facts} />}
       {fact && <p className="tn-room-fact">{fact}</p>}
@@ -69,18 +66,13 @@ function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; sh
   )
 }
 
-/** Beside or under the video: what match it is, how it ended, what is on, and how the game on it ended. */
+/** Beside or under the video: what is on, and the draft, the lineups and the end of the game on it. */
 function Companion({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; shape: RoomShape }) {
   const turned = shape.shape === "turned"
   const stacked = shape.shape === "stack"
-  // A short window has no line of its own for the way up and out: what is needed of it ends another line.
-  const top = !shape.phone && (stacked || (!turned && (shape.density === "roomy" || shape.density === "short")))
-  const score = facts.score ?? scoreAfter(match, match.story.chapters.length)
   return (
     <>
-      {top && <WatchTop facts={facts} />}
-      {!shape.phone && <WatchScore match={match} score={score} />}
-      <WatchNow match={match} score={score} phone={shape.phone} />
+      <WatchNow match={match} />
       <Body match={match} facts={facts} shape={shape} />
       <WatchTools match={match} stacked={stacked} bare={turned || shape.density === "tight"} />
     </>
@@ -88,8 +80,9 @@ function Companion({ match, facts, shape }: { match: WatchMatch; facts: RoomFact
 }
 
 /**
- * What the room holds beside its video: what is happening, and the story of the match. It comes with a file of its own,
- * which the video does not wait for.
+ * What the room holds around its video: the line over it that says what match it is, what is happening beside it and
+ * the story of the match under it. It comes with a file of its own, which the video does not wait for. Where the room
+ * has nothing under the video, the line over it ends with the link to the moment.
  */
 export function WatchInside({
   match,
@@ -107,21 +100,31 @@ export function WatchInside({
 }): ReactNode {
   const { text } = useStreamLocale()
   const video = useWatch((view) => view.video)
-  if (kind === "NONE") return <WatchLine match={match} facts={facts} />
-  const beside = shape.shape === "side" || shape.shape === "turned"
-  if (kind === "CHAT") {
-    const chat = (
+  const lone = kind === "NONE" || kind === "CHAT"
+  const over = (
+    <div key="over" className="tn-room-over">
+      <WatchTop
+        match={match}
+        facts={facts}
+        ends={
+          lone && (
+            <RoomEnds>
+              <CopyLink match={match} />
+            </RoomEnds>
+          )
+        }
+      />
+    </div>
+  )
+  if (kind === "NONE") return over
+  if (kind === "CHAT")
+    return [
+      over,
       <aside key="chat" className="tn-room-side">
         {video && <LiveChat key={video} video={video} />}
-      </aside>
-    )
-    const line = (
-      <div key="bar" className="tn-room-bar">
-        <WatchLine match={match} facts={facts} />
-      </div>
-    )
-    return beside ? [chat, line] : [line, chat]
-  }
+      </aside>,
+    ]
+  const beside = shape.shape === "side" || shape.shape === "turned"
   const barWidth = beside ? shape.video.width + shape.companion : width
   const companion = (
     <aside key="companion" className="tn-room-side" aria-label={text("Theo dõi trận", "Following the match")}>
@@ -144,5 +147,5 @@ export function WatchInside({
       )}
     </div>
   )
-  return beside ? [companion, bar] : [bar, companion]
+  return beside ? [over, companion, bar] : [over, bar, companion]
 }

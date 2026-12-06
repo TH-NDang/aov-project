@@ -31,7 +31,7 @@ const sizesOf = (width: number, shape: RoomShape) =>
     "--room-video-w": `${shape.video.width}px`,
     "--room-video-h": `${shape.video.height}px`,
     "--room-side-w": `${shape.companion}px`,
-    "--room-bar-h": `${shape.bar}px`,
+    "--room-top-h": `${shape.top}px`,
   }) as CSSProperties
 
 /** A phone turned sideways while its video plays shows the room from its top. */

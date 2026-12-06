@@ -33,13 +33,12 @@
 .tn-room[data-shape="stack"] .tn-room-lost {
   min-height: 140px;
 }
-/* Under a video without a companion all of it is one line. */
+/* Over a video without a companion all of it is one line. */
 .tn-room[data-shape="bare"] > .tn-room-stand-in {
-  width: var(--room-video-w);
-  height: 56px;
-  flex-direction: row;
+  display: flex;
   align-items: center;
   gap: 12px;
+  padding-inline: var(--room-pad);
 }
 .tn-room[data-shape="bare"] :is(.tn-room-wait, .tn-room-lost) {
   margin: 0;

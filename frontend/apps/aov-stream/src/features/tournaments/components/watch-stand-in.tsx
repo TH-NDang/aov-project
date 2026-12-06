@@ -5,7 +5,7 @@ import { RoomPress } from "./watch-icon"
 import "./watch-stand-in.css"
 
 /**
- * In the place of what the room holds beside its video: while that is on its way, or with `again` where it could not be
+ * In the place of what the room holds around its video: while that is on its way, or with `again` where it could not be
  * loaded. The video plays meanwhile.
  */
 export function WatchStandIn({ shape: { shape, bar }, again }: { shape: RoomShape; again?: () => void }): ReactNode {
@@ -22,12 +22,15 @@ export function WatchStandIn({ shape: { shape, bar }, again }: { shape: RoomShap
       aria-label={text("Đang tải phần theo dõi trận…", "Loading the match panel…")}
     />
   )
+  // A video without a companion has the line over it alone, which waits in its place.
+  if (shape === "bare") return <div className="tn-room-over tn-room-stand-in">{state}</div>
+  const over = <div key="over" className="tn-room-over" />
   const companion = (
     <div key="companion" className="tn-room-side tn-room-stand-in">
       {state}
     </div>
   )
-  if (again || shape === "bare") return companion
+  if (again || !bar) return [over, companion]
   const line = <div key="bar" className="tn-room-bar" style={{ height: bar }} />
-  return shape === "stack" ? [line, companion] : [companion, line]
+  return shape === "stack" ? [over, line, companion] : [over, companion, line]
 }

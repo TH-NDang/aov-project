@@ -1,23 +1,32 @@
 /*
  * The room runs from one edge of the window to the other and is dark in both themes. Its shape follows the window
- * (watch-shape.ts) and the sizes of its parts follow the height of its video (data-density).
+ * (watch-shape.ts) and the sizes of its parts follow the height of its video (data-density). Over the video stands the
+ * line that says what match it is; beside it, or under it, the companion; under both, the bar.
  */
 .tn-room {
   --room-line: rgb(255 255 255 / 12%);
   --room-fill: rgb(255 255 255 / 6%);
   --room-pad: 20px;
   --room-pad-end: var(--room-pad);
-  --room-gap: 8px;
-  --room-head: 30px;
-  --room-face: 60px;
-  --room-name-gap: 4px;
-  --room-axis: 18px;
-  --room-ban: 30px;
+  --room-gap: 6px;
+  --room-head: 26px;
+  --room-seat: 34px;
+  --room-seat-pad: 2px;
+  --room-kit: 16px;
+  --room-name: 13px;
+  --room-name-line: 16px;
+  --room-ban: 28px;
   --room-fade: 22px;
   --room-row: 36px;
   --room-target: 36px;
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "over"
+    "screen"
+    "bar"
+    "side";
   margin: calc(-1 * var(--hub-layout-gap)) calc((100% - var(--room-w)) / 2) 0;
   background: var(--aov-stream-night);
   color: var(--hub-text);
@@ -32,25 +41,52 @@
   outline: none;
 }
 .tn-room[data-density="short"] {
-  --room-face: 50px;
+  --room-gap: 4px;
+  --room-head: 22px;
+  --room-seat: 30px;
+  --room-seat-pad: 1px;
+  --room-kit: 14px;
+  --room-name: 12px;
+  --room-name-line: 15px;
+  --room-ban: 26px;
 }
 .tn-room[data-density="mid"] {
-  --room-gap: 5px;
-  --room-head: 26px;
-  --room-face: 44px;
-  --room-name-gap: 2px;
-  --room-axis: 14px;
+  --room-gap: 4px;
+  --room-head: 22px;
+  --room-seat: 24px;
+  --room-seat-pad: 1px;
+  --room-kit: 13px;
+  --room-name: 12px;
+  --room-name-line: 14px;
+  --room-ban: 24px;
 }
 .tn-room[data-density="tight"] {
   --room-gap: 4px;
-  --room-head: 24px;
-  --room-face: 40px;
+  --room-head: 22px;
+  --room-seat: 22px;
+  --room-seat-pad: 1px;
+  --room-kit: 12px;
+  --room-name: 12px;
+  --room-name-line: 14px;
   --room-ban: 22px;
   --room-fade: 10px;
 }
+/* Beside the video the companion runs from the top of the line over it; in a turned phone it is under that line. */
 .tn-room:is([data-shape="side"], [data-shape="turned"]) {
   grid-template-columns: var(--room-video-w) var(--room-side-w);
+  grid-template-rows: var(--room-top-h) var(--room-video-h) auto;
+  grid-template-areas:
+    "over side"
+    "screen side"
+    "bar bar";
   justify-content: center;
+}
+.tn-room[data-shape="turned"] {
+  grid-template-rows: var(--room-top-h) calc(var(--room-video-h) - var(--room-top-h)) auto;
+  grid-template-areas:
+    "screen over"
+    "screen side"
+    "bar bar";
 }
 /* A narrow companion gives some of its margin to the names of the players; it ends where the bar under it ends. */
 .tn-room[data-shape="side"] {
@@ -62,14 +98,19 @@
 }
 .tn-room[data-shape="stack"] {
   --room-row: 40px;
-  display: block;
 }
 .tn-room[data-shape="bare"] {
+  grid-template-areas:
+    "over"
+    "screen";
   justify-items: center;
 }
 .tn-room[data-phone] {
   --room-pad: 12px;
-  --room-face: 56px;
+  --room-seat: 40px;
+  --room-kit: 18px;
+  --room-name: 14px;
+  --room-name-line: 18px;
   --room-target: 40px;
 }
 @media (hover: none) {
@@ -78,42 +119,50 @@
     --room-target: 40px;
   }
 }
+.tn-room-over {
+  min-width: 0;
+  height: var(--room-top-h);
+  container: tn-room-over / inline-size;
+  grid-area: over;
+}
+.tn-room[data-shape="bare"] > .tn-room-over {
+  width: var(--room-video-w);
+}
 .tn-room-side {
   position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   container: tn-room-side / inline-size;
+  grid-area: side;
   padding-inline: var(--room-pad) var(--room-pad-end);
 }
-.tn-room:is([data-shape="side"], [data-shape="turned"]) > .tn-room-side {
+.tn-room[data-shape="side"] > .tn-room-side {
   container-type: size;
-  height: var(--room-video-h);
+  height: calc(var(--room-top-h) + var(--room-video-h));
+  overflow: clip;
+}
+.tn-room[data-shape="turned"] > .tn-room-side {
+  container-type: size;
+  height: calc(var(--room-video-h) - var(--room-top-h));
   overflow: clip;
 }
 .tn-room[data-shape="stack"] > .tn-room-side {
   padding-bottom: 8px;
 }
 /*
- * The chat of a live broadcast runs down beside the video and the line under it; on a phone it follows the line and
- * takes what is left of the screen, within bounds, so the page under it can still be reached.
+ * The chat of a live broadcast runs down beside the video; on a phone it follows the video and takes what is left of
+ * the screen, within bounds, so the page under it can still be reached.
  */
-.tn-room[data-chat]:is([data-shape="side"], [data-shape="turned"]) > .tn-room-side {
-  grid-row: span 2;
-  height: calc(var(--room-video-h) + var(--room-bar-h));
-}
-.tn-room[data-chat]:is([data-shape="side"], [data-shape="turned"]) > .tn-room-bar {
-  grid-column: 1;
-}
 .tn-room[data-chat][data-shape="stack"] > .tn-room-side {
-  height: clamp(320px, 100dvh - var(--hub-topbar) - var(--room-video-h) - var(--room-bar-h), 640px);
+  height: clamp(320px, 100dvh - var(--hub-topbar) - var(--room-video-h), 640px);
   padding-bottom: 0;
 }
 .tn-room-bar {
   min-width: 0;
-  grid-column: 1 / -1;
+  grid-area: bar;
 }
-.tn-room[data-entering] > :is(.tn-room-side, .tn-room-bar) {
+.tn-room[data-entering] > :is(.tn-room-over, .tn-room-side, .tn-room-bar) {
   animation: tn-room-in calc(220ms * var(--entrance, 1)) ease-out;
 }
 @keyframes tn-room-in {
@@ -147,5 +196,5 @@
   white-space: nowrap;
 }
 .tn-room:is([data-shape="stack"], [data-shape="bare"]) > .tn-room-stop {
-  top: calc(var(--room-video-h) + 2px);
+  top: calc(var(--room-top-h) + var(--room-video-h) + 2px);
 }

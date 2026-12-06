@@ -33,15 +33,3 @@
 .tn-room:is([data-density="mid"], [data-density="tight"]) .tn-room-fact {
   padding: 4px 0 2px;
 }
-/* On a tablet the board stands beside what the moment asks for. */
-@container tn-room-side (min-width: 700px) {
-  .tn-room[data-shape="stack"] .tn-room-body {
-    display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
-    align-items: start;
-    gap: 0 40px;
-  }
-  .tn-room[data-shape="stack"] .tn-room-fact {
-    margin: 0;
-  }
-}

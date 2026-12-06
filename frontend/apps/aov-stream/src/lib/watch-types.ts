@@ -183,14 +183,16 @@ export type BarMark = {
 export type BarRead = { cell: BarCell; part: StoryPart | null; second: number | null; mark: BarMark | null; x: number }
 
 /**
- * What stands under the video: the story of the match, its games as tabs, or a line with the score. CHAT is that line
- * with the chat of the live broadcast where the companion stands (ADR-046).
+ * What stands under the video: the story of the match, its games as tabs, or nothing (NONE). CHAT has nothing under the
+ * video either, and the chat of the live broadcast where the companion stands (ADR-046).
  */
 export type RoomBar = "STORY" | "TABS" | "NONE" | "CHAT"
 export type RoomShape = {
   shape: "side" | "turned" | "stack" | "bare"
   phone: boolean
   bar: number
+  /** The height of the line that says what match it is. */
+  top: number
   video: { width: number; height: number }
   companion: number
   density: "roomy" | "short" | "mid" | "tight"

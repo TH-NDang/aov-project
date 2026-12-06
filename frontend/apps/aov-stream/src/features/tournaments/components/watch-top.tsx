@@ -1,21 +1,40 @@
-import { Link } from "react-router"
-import type { RoomFacts } from "./watch-facts"
-import "./watch-top.css"
+import type { ReactNode } from "react"
 import { BestOf } from "../../../components/abbr"
+import { UpLink } from "../../../components/place-trail"
+import { StreamIcon } from "../../../components/stream-icon"
+import { useStreamLocale } from "../../../components/stream-locale"
+import { scoreAfter } from "../../../lib/watch-place"
+import type { WatchMatch } from "../../../lib/watch-types"
+import type { RoomFacts } from "./watch-facts"
+import { WatchScore } from "./watch-score"
+import "./watch-top.css"
 
-/** The way up from the room, and what match it is. */
-export function WatchTop({ facts: { up, round, bestOf } }: { facts: RoomFacts }) {
+/**
+ * Over the video, what match it is: the way back up to its competition, both teams around the score as it is recorded,
+ * then its round and how many games it is; a broadcast that is on says so. `ends` closes the line.
+ */
+export function WatchTop({ match, facts, ends }: { match: WatchMatch; facts: RoomFacts; ends?: ReactNode }) {
+  const { text } = useStreamLocale()
+  const { up, round, bestOf } = facts
+  const score = facts.score ?? scoreAfter(match, match.story.chapters.length)
   return (
     <div className="tn-room-top">
-      <p>
-        <Link to={up.to} title={up.name}>
-          {up.mark}
-          <span>{round ?? up.short ?? up.name}</span>
-        </Link>
-        <span>
-          <BestOf games={bestOf} />
-        </span>
-      </p>
+      <UpLink className="tn-room-up" to={up.to} title={up.name}>
+        <StreamIcon name="chevronLeft" size={20} />
+        {up.mark && <span className="tn-room-mark">{up.mark}</span>}
+        <span>{up.short || up.name}</span>
+      </UpLink>
+      <WatchScore match={match} score={score} />
+      <div className="tn-room-what">
+        {match.live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
+        <p>
+          {round && <span>{round}</span>}
+          <span>
+            <BestOf games={bestOf} />
+          </span>
+        </p>
+        {ends}
+      </div>
     </div>
   )
 }

@@ -15,7 +15,6 @@ import { matchSides } from "../../../lib/match-schedule"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { useNow } from "../../../lib/use-now"
 import { MatchCrew, MvpFact } from "../components/competition-people"
-import { GameFocus } from "../components/game-focus"
 import { MatchBar, MatchHead, SeriesTrack } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
 import { MatchGames, MatchNotes } from "../components/match-games"
@@ -168,16 +167,13 @@ export function MatchPage() {
                   )}
                 </div>
                 {shown ? (
-                  // Under the video, the game it is in.
-                  <>
-                    <GameFocus film={shown} address={address} />
-                    <MatchNotes
-                      match={match}
-                      film={shown}
-                      pair
-                      best={scored && mvp && <MvpFact honour={honour} player={mvp} lead />}
-                    />
-                  </>
+                  // Beside the video stands the game it is in; under it, what is said of the whole match.
+                  <MatchNotes
+                    match={match}
+                    film={shown}
+                    pair
+                    best={scored && mvp && <MvpFact honour={honour} player={mvp} lead />}
+                  />
                 ) : (
                   !coming && (
                     <>

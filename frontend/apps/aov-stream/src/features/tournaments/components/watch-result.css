@@ -1,11 +1,24 @@
 /*
- * How a game ended, beside its video: the blue side on top and the red one under it, each with its head, a row of
- * what it banned and took, and five seats; the lanes stand between the two.
+ * A game beside its video: the blue side on top and the red one under it, each with its head, a row of what it banned
+ * and took, and its players lane by lane, one row each (watch-seat.css).
  */
 .tn-room-board {
   display: grid;
   min-width: 0;
   flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+/* Under the video of a tablet the two sides stand side by side, the blue one on the left. */
+@container tn-room-side (min-width: 700px) {
+  .tn-room[data-shape="stack"] .tn-room-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+}
+.tn-room-team {
+  display: grid;
+  min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--room-gap);
 }
@@ -64,7 +77,6 @@
 /* The bans keep to the margin, what the team took to the other one, or to a line of its own where both do not fit. */
 .tn-room-tally {
   display: flex;
-  min-height: var(--room-ban);
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
@@ -72,7 +84,7 @@
 .tn-room-tally > .tn-room-counts {
   margin-left: auto;
 }
-/* The bans of a side, behind the one "no" sign that says what they are. */
+/* The bans of a side, behind the one "no" sign that says what they are, each over the turn it was made at. */
 .tn-room-ban-row {
   display: flex;
   flex: none;
@@ -88,7 +100,16 @@
   list-style: none;
 }
 .tn-room-bans > li {
-  display: flex;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+}
+.tn-room-bans > li > small {
+  color: var(--hub-text-soft);
+  font: 600 10px/12px var(--hub-font);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
 }
 .tn-room-ban {
   --reference-size: 100%;
@@ -162,85 +183,21 @@
     color: CanvasText;
   }
 }
-/* The faces stand on both margins; a long name may hang over its face, but never onto the next one. */
 .tn-room-seats {
-  --between: max(8px, (100cqi - 5 * var(--room-face)) / 4);
-  --over: min(12px, (var(--between) - 3px) / 2);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, var(--room-face)));
-  justify-content: space-between;
-  gap: 8px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.tn-room-seat {
-  --reference-size: 100%;
-  --reference-radius: var(--hub-radius-sm);
-  display: grid;
-  width: 100%;
+.tn-room-seats > li {
+  display: flex;
   min-width: 0;
-  justify-items: center;
-  gap: var(--room-name-gap);
-  color: var(--hub-text-soft);
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
 }
-.tn-room-face {
-  position: relative;
-  display: grid;
-  width: 100%;
-}
-/* The MVP of the game wears the plate across the foot of the hero it played. */
-.tn-room-mvp {
-  position: absolute;
-  bottom: -5px;
-  left: 50%;
-  translate: -50% 0;
-}
-/* A seat whose hero nobody recorded. */
+/* A lane nobody recorded keeps its row. */
 .tn-room-blank {
   width: 100%;
+  height: calc(var(--room-seat) + 4px);
   border-radius: var(--hub-radius-sm);
-  background: var(--hub-sunken);
-  aspect-ratio: 1;
-}
-.tn-room-seat > span:nth-child(2) {
-  --start: var(--over);
-  --end: var(--over);
-  width: calc(100% + var(--start) + var(--end));
-  height: 16px;
-  margin-inline: calc(-1 * var(--start)) calc(-1 * var(--end));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Beside the first and the last face there are only the margins. */
-li:first-child > .tn-room-seat > span:nth-child(2) {
-  --start: min(12px, var(--room-pad));
-}
-li:last-child > .tn-room-seat > span:nth-child(2) {
-  --end: min(12px, var(--room-pad-end));
-}
-@container tn-room-side (max-width: 300px) {
-  .tn-room-seat {
-    letter-spacing: -0.03em;
-  }
-}
-.tn-room-seat > span[data-hero] {
-  color: var(--hub-muted);
-}
-.tn-room-lanes {
-  display: grid;
-  height: var(--room-axis);
-  grid-template-columns: repeat(5, minmax(0, var(--room-face)));
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--hub-muted);
-}
-.tn-room-lanes > span {
-  display: grid;
-  place-items: center;
+  background: var(--room-fill);
 }

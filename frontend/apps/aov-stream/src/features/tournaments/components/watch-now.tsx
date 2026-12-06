@@ -4,7 +4,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
 import { scoreAt } from "../../../lib/watch-place"
-import type { Chapter, Place, Score, Story, WatchMatch } from "../../../lib/watch-types"
+import type { Chapter, Place, Story, WatchMatch } from "../../../lib/watch-types"
 import { gameWords, shortName, videoClock, type Say } from "../../../lib/watch-words"
 import { RoomIcon, RoomPress } from "./watch-icon"
 import "./watch-now.css"
@@ -122,8 +122,8 @@ function useAhead(place: Place | null): ReactNode {
   return null
 }
 
-/** Which game the video is in, what of it is on, and the way ahead. On a phone it carries the score too. */
-export function WatchNow({ match, score, phone }: { match: WatchMatch; score: Score; phone: boolean }) {
+/** Which game the video is in, what of it is on, and the way ahead. */
+export function WatchNow({ match }: { match: WatchMatch }) {
   const { text } = useStreamLocale()
   const now = useWatch((view) => (view.failure ? null : view.place))
   const chosen = useWatch((view) => view.chosen)
@@ -139,13 +139,8 @@ export function WatchNow({ match, score, phone }: { match: WatchMatch; score: Sc
         <h2>
           <NowName match={match} place={place} chapter={chapter} />
         </h2>
-        {phone && (
-          <small data-asked={tap || undefined}>
-            {asked ?? `${shortName(match, "A")} ${score.A}–${score.B} ${shortName(match, "B")}`}
-          </small>
-        )}
       </div>
-      {asked && !phone ? (
+      {asked ? (
         <p data-asked="">{asked}</p>
       ) : (
         words && <p data-spare={place?.state === "DRAFT" || undefined}>{words}</p>

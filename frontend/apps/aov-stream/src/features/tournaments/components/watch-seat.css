@@ -1,0 +1,168 @@
+/*
+ * One player beside the video, on one row: the hero, then who played it over the spell and the main emblem, then the
+ * items; a wide companion has the spell and the emblem beside the name. The room says how large the parts are by the
+ * height of its video (--room-seat, --room-seat-pad, --room-kit, --room-name); the items grow with the width of the
+ * companion, within bounds, and are never higher than the hero. The whole row is the button that opens the card.
+ */
+.tn-seat {
+  --side: var(--hub-blue);
+  --seat-face: var(--room-seat);
+  --seat-kit: var(--room-kit);
+  --seat-item: min(var(--seat-face), clamp(18px, 4px + 6cqi, 26px));
+  display: grid;
+  width: calc(100% + 8px);
+  min-width: 0;
+  grid-template-columns: var(--seat-face) minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "face name items"
+    "face kit items";
+  align-content: center;
+  align-items: center;
+  gap: var(--room-seat-pad) 8px;
+  margin-inline: -4px;
+  padding: var(--room-seat-pad) 4px;
+  border-radius: var(--hub-radius-sm);
+  color: var(--hub-text);
+  text-align: left;
+  transition: background-color 120ms;
+}
+.tn-seat[data-side="RED"] {
+  --side: var(--hub-red);
+}
+.tn-seat[data-kitless] {
+  grid-template-rows: auto;
+  grid-template-areas: "face name items";
+}
+.tn-seat:is(:hover, [data-state="open"]) {
+  background: var(--room-fill);
+}
+.tn-seat:focus-visible {
+  outline-offset: -2px;
+}
+.tn-seat-parts {
+  display: contents;
+}
+/* The hero in the ring of its side, the turn it was picked at on its outer corner. */
+.tn-seat-face {
+  --reference-size: var(--seat-face);
+  --reference-radius: 6px;
+  position: relative;
+  display: flex;
+  grid-area: face;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1.5px var(--side);
+}
+.tn-seat-turn {
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  left: -5px;
+  display: grid;
+  min-width: 16px;
+  height: 16px;
+  place-items: center;
+  padding: 0 3px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: 5px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font: 700 10px/1 var(--hub-font);
+  font-variant-numeric: tabular-nums;
+}
+/* Who played it; where nothing stands under the name, the plate of the MVP follows it and is never cut. */
+.tn-seat-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  grid-area: name;
+  font-size: var(--room-name);
+  font-weight: 700;
+  line-height: var(--room-name-line);
+}
+.tn-seat-name > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-seat:not([data-kitless]) .tn-seat-name {
+  align-self: end;
+}
+/* A hero whose player nobody named. */
+.tn-seat-name[data-hero] {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+.tn-seat-kit {
+  --reference-size: var(--seat-kit);
+  --reference-radius: 50%;
+  display: flex;
+  align-self: start;
+  align-items: center;
+  gap: 4px;
+  grid-area: kit;
+}
+.tn-seat-mvp {
+  margin-left: 2px;
+}
+.tn-seat-items {
+  --reference-size: var(--seat-item);
+  --reference-radius: 4px;
+  display: grid;
+  grid-template-columns: repeat(6, var(--seat-item));
+  gap: 2px;
+  grid-area: items;
+}
+/* A place nobody read. Drawn where the system replaces the colours of the page. */
+.tn-seat-kit > i,
+.tn-seat-items > i {
+  border: 1px solid transparent;
+  background: var(--hub-sunken);
+  aspect-ratio: 1;
+}
+.tn-seat-kit > i {
+  width: var(--seat-kit);
+  border-radius: 50%;
+}
+.tn-seat-items > i {
+  width: var(--seat-item);
+  border-radius: 4px;
+}
+/*
+ * A wide companion has the spell, the emblem and the plate of the MVP on the line of the name, which is cut before they
+ * are; on a phone the face is as high as both lines.
+ */
+@container tn-room-side (min-width: 360px) {
+  .tn-room:not([data-phone]) .tn-seat:not([data-kitless]) {
+    grid-template-columns: var(--seat-face) minmax(0, auto) minmax(min-content, 1fr) auto;
+    grid-template-rows: auto;
+    grid-template-areas: "face name kit items";
+  }
+  .tn-room:not([data-phone]) .tn-seat:not([data-kitless]) :is(.tn-seat-name, .tn-seat-kit) {
+    align-self: center;
+  }
+}
+/* A companion as tall as a large screen allows has room for larger rows. */
+@container tn-room-side (min-height: 740px) {
+  .tn-seat {
+    --seat-face: 40px;
+    --seat-kit: 18px;
+  }
+  .tn-seat-name {
+    font-size: 14px;
+    line-height: 18px;
+  }
+}
+/* The card a row opens: as the lineup of a game opens it, wider where it draws the way the items were bought. */
+.tn-seat-card {
+  width: 392px;
+  max-width: calc(100vw - 32px);
+  max-height: min(720px, var(--radix-popover-content-available-height));
+  padding: 0;
+  overflow-y: auto;
+}
+.tn-seat-card:has(.tn-path-chart) {
+  width: 600px;
+}

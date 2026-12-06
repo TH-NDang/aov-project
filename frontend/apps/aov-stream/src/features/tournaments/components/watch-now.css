@@ -4,6 +4,9 @@
   flex: none;
   align-items: center;
   gap: 12px;
+}
+/* Under the bar, a rule parts it from that. */
+.tn-room[data-shape="stack"] .tn-room-now {
   border-top: 1px solid var(--room-line);
 }
 .tn-room-game {
@@ -28,22 +31,6 @@
 }
 .tn-room-game > h2 > a:focus-visible {
   outline-offset: -2px;
-}
-.tn-room-game > small {
-  overflow: hidden;
-  color: var(--hub-text-soft);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tn-room-game > small[data-asked] {
-  color: var(--hub-accent-strong);
-  font-weight: 600;
-  text-wrap: balance;
-  white-space: normal;
 }
 /* Short of room the words wrap before the name of the game is cut. */
 .tn-room-now > p {
@@ -113,4 +100,8 @@
 }
 .tn-room[data-phone] .tn-room-steps {
   gap: 0;
+}
+/* Beside the video it is as high as the line over it, at any size. */
+.tn-room[data-shape="side"] .tn-room-now {
+  min-height: var(--room-top-h);
 }

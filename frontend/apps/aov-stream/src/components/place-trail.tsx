@@ -32,7 +32,7 @@ export function useSections() {
  * as they left it, scrolled where they were; otherwise it opens the page anew. A click that asks for another tab or
  * window opens it as any link does.
  */
-function UpLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { to: string }) {
+export function UpLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { to: string }) {
   const wayUp = useWayUp()
   return (
     <Link

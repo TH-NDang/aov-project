@@ -1,4 +1,5 @@
 import { StreamImage } from "../../../components/stream-image"
+import { TeamName } from "../../../components/team-name"
 import type { Score, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import "./watch-score.css"
@@ -7,9 +8,11 @@ function Team({ match, team, won, need }: { match: WatchMatch; team: WatchTeam; 
   const { name, logoUrl, logoDarkUrl } = match.teams[team]
   return (
     <span className="tn-room-club" data-team={team}>
-      <StreamImage src={logoUrl} darkSrc={logoDarkUrl} logo name={name} />
+      <StreamImage className="tn-room-logo" src={logoUrl} darkSrc={logoDarkUrl} logo name={name} />
       <span>
-        <b title={name}>{shortName(match, team)}</b>
+        <b title={name}>
+          <TeamName wide={name} compact={shortName(match, team)} />
+        </b>
         {need > 1 && (
           <span className="tn-room-pips" aria-hidden="true">
             {Array.from({ length: need }, (_, index) => (
