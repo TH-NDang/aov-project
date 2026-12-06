@@ -294,4 +294,67 @@ class CompetitionRulesTest {
         return new CompetitionPlan("", "", null, null, "", "USD", "", "", null, teams, List.of(stage), null, null,
                 null, null, draws, prizes);
     }
+
+    private CompetitionPlan withBerths(List<Entry> entrants, List<CompetitionPlan.Berth> berths) {
+        return new CompetitionPlan("", "", null, null, "", "", "https://example.com", "", null, entrants,
+                List.of(group(1, List.of())), null, List.of(), null, null, null, null, berths);
+    }
+
+    @Test
+    void aBerthTakesARangeOfPlacesOfAnotherCompetitionIntoAStageOfThePlan() {
+        var league = UUID.randomUUID();
+        var wildcard = UUID.randomUUID();
+        var berths = List.of(new CompetitionPlan.Berth(league, 1, 4, "GROUP", null),
+                new CompetitionPlan.Berth(league, 5, 6, null, "Wildcard"),
+                new CompetitionPlan.Berth(wildcard, 1, null, null, null));
+
+        CompetitionRules.validate(withBerths(entrants(2), berths));
+    }
+
+    @Test
+    void aBerthNamesPlacesFromOneEndingAfterTheyStart() {
+        var league = UUID.randomUUID();
+
+        for (var berth : List.of(new CompetitionPlan.Berth(league, 0, null, null, null),
+                new CompetitionPlan.Berth(league, 3, 3, null, null),
+                new CompetitionPlan.Berth(league, 4, 2, null, null),
+                new CompetitionPlan.Berth(league, 1, CompetitionRules.MAX_PLACE + 1, null, null),
+                new CompetitionPlan.Berth(null, 1, null, null, null))) {
+            assertThatThrownBy(() -> CompetitionRules.validate(withBerths(entrants(2), List.of(berth))))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
+    void aBerthMayOnlyNameAStageOfThePlan() {
+        var berth = new CompetitionPlan.Berth(UUID.randomUUID(), 1, 4, "PLAYOFFS", null);
+
+        assertThatThrownBy(() -> CompetitionRules.validate(withBerths(entrants(2), List.of(berth))))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void twoBerthsOfOneCompetitionMayNotShareAPlace() {
+        var league = UUID.randomUUID();
+        var berths = List.of(new CompetitionPlan.Berth(league, 1, 4, null, null),
+                new CompetitionPlan.Berth(league, 4, 6, null, null));
+
+        assertThatThrownBy(() -> CompetitionRules.validate(withBerths(entrants(2), berths)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void anEntrantsSourceNamesACompetitionAndAPlaceOrASharedPlace() {
+        var league = UUID.randomUUID();
+        var first = new Entry(UUID.randomUUID(), 1, EntryStatus.QUALIFIED, "", null, "AOG",
+                new CompetitionPlan.EntrySource(league, 1, null));
+        var shared = new Entry(UUID.randomUUID(), 2, EntryStatus.QUALIFIED, "", null, "AOG",
+                new CompetitionPlan.EntrySource(league, 5, 6));
+        var nowhere = new Entry(UUID.randomUUID(), 3, EntryStatus.QUALIFIED, "", null, null,
+                new CompetitionPlan.EntrySource(league, 0, null));
+
+        CompetitionRules.validate(withBerths(List.of(first, shared), List.of()));
+        assertThatThrownBy(() -> CompetitionRules.validate(withBerths(List.of(first, nowhere), List.of())))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
