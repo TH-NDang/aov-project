@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionSlot, CompetitionView } from "@aov/community-contracts"
-import { comparedPlaces, isOut, placesBefore, placeZones } from "../src/lib/place-zones.ts"
+import { isOut, placesBefore, placeZones } from "../src/lib/place-zones.ts"
 import { on, stage, winnerOf, type TestMatch } from "./fixtures/competition.ts"
 import { leagueMatches, leagueView } from "./fixtures/league.ts"
 
@@ -222,49 +222,6 @@ test("a team brings no place of a table it did not play in", () => {
   assert.equal(placesBefore(view, "KO").get("c")!.place, 1)
 })
 
-test("two teams of a match compare by the table of its own stage", () => {
-  const view = twoTables()
-  assert.deepEqual(comparedPlaces(view, "RR", "a", "c"), { a: 3, b: 1 })
-  assert.deepEqual(comparedPlaces(view, "RR2", "a", "c"), { a: 1, b: 2 })
-})
-
-test("two teams of a bracket compare by the places it says they bring", () => {
-  const view = twoTables()
-  const brought = placesBefore(view, "KO")
-  assert.deepEqual(comparedPlaces(view, "KO", "c", "a"), { a: brought.get("c")!.place, b: brought.get("a")!.place })
-  assert.deepEqual(comparedPlaces(view, "KO", "c", "a"), { a: 2, b: 1 })
-})
-
-/** The same competition before anybody has played in its second table. */
-const secondUnplayed = () => {
-  const view = twoTables()
-  const second = view.content.standings[1]!
-  second.rows = second.rows.map((row) => ({ ...row, played: 0 }))
-  return view
-}
-
-test("while nobody has played in the table of its stage a match is compared by the table before", () => {
-  assert.deepEqual(comparedPlaces(secondUnplayed(), "RR2", "a", "c"), { a: 3, b: 1 })
-})
-
-test("teams that bring places of two tables do not compare by them", () => {
-  const view = twoTables()
-  const second = view.content.standings[1]!
-  second.rows = second.rows.map((row) => (row.teamId === "c" ? { ...row, played: 0 } : row))
-  assert.equal(comparedPlaces(view, "KO", "a", "c"), null)
-})
-
-test("while no table before a bracket is final its teams compare by the table as it stands", () => {
-  const open = leagueMatches.map((match, index) => (index < 5 ? match : { ...match, score: undefined }))
-  const view = leagueView(open, {
-    complete: false,
-    stages: [stage("KO")],
-    later: [{ key: "k1", stageCode: "KO", a: "d", b: "c", scheduledAt: on(9) }],
-  })
-  const rankOf = (team: string) => view.content.standings[0]!.rows.find(({ teamId }) => teamId === team)!.rank
-  assert.deepEqual(comparedPlaces(view, "KO", "d", "c"), { a: rankOf("d"), b: rankOf("c") })
-})
-
 /** Two groups of three in one stage, and a bracket in which their first teams meet. */
 const twoGroups = (label: (group: string) => string) => {
   const groups = ["abc", "def"].flatMap((teams, index): TestMatch[] => {
@@ -281,12 +238,6 @@ const twoGroups = (label: (group: string) => string) => {
     later: [{ key: "k1", stageCode: "KO", a: "a", b: "d", scheduledAt: on(9) }],
   })
 }
-
-test("teams of two groups do not compare by their places in them", () => {
-  const view = twoGroups((group) => `Group ${group} Matches`)
-  assert.equal(comparedPlaces(view, "KO", "a", "d"), null)
-  assert.deepEqual(comparedPlaces(view, "RR", "a", "b"), { a: 1, b: 2 })
-})
 
 test("a place in a group carries the letter of the group, and nothing where groups have numbers", () => {
   const groupsOf = (label: (group: string) => string) => [...placesBefore(twoGroups(label), "KO").values()]

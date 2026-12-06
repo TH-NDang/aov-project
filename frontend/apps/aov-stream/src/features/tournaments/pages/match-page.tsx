@@ -11,63 +11,25 @@ import { useWatch } from "../../../components/use-watch"
 import { seriesHonour } from "../../../lib/champion-model"
 import { timeUntil } from "../../../lib/countdown"
 import { mvpOf } from "../../../lib/crew-model"
-import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
-import { matchSides, scheduleParts } from "../../../lib/match-schedule"
+import { competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
+import { matchSides } from "../../../lib/match-schedule"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { useNow } from "../../../lib/use-now"
 import { MatchCrew, MvpFact } from "../components/competition-people"
-import { MatchCompare } from "../components/match-compare"
 import { GameFocus } from "../components/game-focus"
 import { MatchBar, MatchHead, SeriesTrack } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
 import { MatchGames, MatchNotes } from "../components/match-games"
 import { MatchGlances } from "../components/match-glances"
 import { NameGlances } from "../components/name-glances"
-import { ScheduleDays } from "../components/schedule-list"
 import { SeriesDraft } from "../components/series-draft"
+import { TeamsBefore } from "../components/teams-before"
 import { useMatch } from "../components/use-match"
 import { useMatchWatch, useRoom } from "../components/use-match-watch"
 import { WatchRoom } from "../components/watch-room"
 import { WatchStart } from "../components/watch-start"
 import { StreamHead } from "../../../components/stream-head"
 import "./match-page.css"
-
-/**
- * Other matches shown under a match: enough to see how both teams are doing without becoming a schedule, and fewer
- * under a video that stands on the page.
- */
-const OTHERS = { page: 6, video: 4 }
-
-/**
- * The other matches of both teams in the same competition: the next ones first, then their latest results. It gives
- * a match without recorded games somewhere to go on from.
- */
-function OtherMatches({ entry, count }: { entry: CompetitionMatch; count: number }) {
-  const { text } = useStreamLocale()
-  const teams = matchSides(entry).flatMap((side) => side.teamId ?? [])
-  const { upcoming, results } = scheduleParts(
-    competitionMatches([entry.competition]).filter(
-      (other) =>
-        other.match.key !== entry.match.key &&
-        matchSides(other).some((side) => side.teamId != null && teams.includes(side.teamId)),
-    ),
-  )
-  const ahead = upcoming.slice(0, count / 2)
-  const played = results.slice(0, count - ahead.length)
-  if (!ahead.length && !played.length) return null
-  return (
-    <section className="tn-schedule-part" aria-labelledby="match-others">
-      <div className="tn-heading" data-flush="">
-        <h2 id="match-others">
-          {text("Trận khác của hai đội", "Other matches of the two teams")}{" "}
-          <small>{text("trong giải này", "in this tournament")}</small>
-        </h2>
-      </div>
-      <ScheduleDays entries={ahead} part="upcoming" />
-      <ScheduleDays entries={played} part="results" />
-    </section>
-  )
-}
 
 /** What stands in place of the score: on now, or how long until the match starts. */
 function MatchClock({ entry }: { entry: CompetitionMatch }) {
@@ -212,21 +174,20 @@ export function MatchPage() {
                   <>
                     <GameFocus film={film} address={address} />
                     <MatchNotes match={match} film={film} pair />
-                    {entry && <MatchCompare entry={entry} small />}
+                    {entry && <TeamsBefore entry={entry} small />}
                   </>
                 ) : (
                   <>
-                    {/* Before a match, how the teams compare is what there is to read; after it, its games are. */}
-                    {entry && !scored && <MatchCompare entry={entry} />}
+                    {/* Before a match, how the teams came into it is what there is to read; after it, its games are. */}
+                    {entry && !scored && <TeamsBefore entry={entry} />}
                     <MatchGames match={match} />
                     {list.length > 1 && (
                       <SeriesDraft games={list} teamIds={[list[0]!.series.teamAId, list[0]!.series.teamBId]} />
                     )}
-                    {entry && scored && <MatchCompare entry={entry} />}
+                    {entry && scored && <TeamsBefore entry={entry} />}
                   </>
                 )}
                 {entry && <MatchCrew crew={series?.broadcast} people={entry.competition.content.people} />}
-                {entry && <OtherMatches entry={entry} count={film ? OTHERS.video : OTHERS.page} />}
               </>
             )}
           </div>
