@@ -1,0 +1,52 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import type { LibraryVideo } from "../../../packages/ui/src/lib/video-library.ts"
+import { filledShelves, heroShelves } from "../src/features/hero/model/hero-video-shelves.ts"
+
+const video = (id: string, category: LibraryVideo["category"] = "HIGHLIGHT") => ({ id, category }) as LibraryVideo
+const list = (items: LibraryVideo[], totalElements = items.length) => ({ items, totalElements })
+
+test("spotlights lead the guides, and a video shows on one shelf only", () => {
+  const shelves = heroShelves(
+    {
+      shorts: list([video("s1")]),
+      videos: list([video("new"), video("g1", "GUIDE"), video("h1", "HERO")]),
+      spotlights: list([video("h1", "HERO")]),
+      guides: list([video("g1", "GUIDE"), video("g2", "GUIDE")]),
+    },
+    0,
+  )
+  assert.deepEqual(
+    shelves.guides.map((row) => row.id),
+    ["h1", "g1", "g2"],
+  )
+  assert.deepEqual(
+    shelves.more.map((row) => row.id),
+    ["new"],
+  )
+  assert.equal(shelves.spotlight?.id, "h1")
+})
+
+test("a shelf counts every video of its kind, not only the newest it shows", () => {
+  const shelves = heroShelves(
+    {
+      shorts: list([video("s1"), video("s2")], 30),
+      videos: list([video("v1"), video("h1", "HERO")], 15),
+      spotlights: list([video("h1", "HERO")], 2),
+      guides: list([], 0),
+    },
+    3,
+  )
+  assert.deepEqual(shelves.counts, { GUIDES: 2, SHORTS: 30, MORE: 13, WIKI: 3 })
+  assert.equal(shelves.total, 48)
+})
+
+test("nothing read yet counts nothing", () => {
+  const shelves = heroShelves(undefined, 2)
+  assert.deepEqual(shelves.counts, { GUIDES: 0, SHORTS: 0, MORE: 0, WIKI: 2 })
+  assert.equal(shelves.spotlight, null)
+})
+
+test("the section opens on the first shelf that holds something", () => {
+  assert.deepEqual(filledShelves({ GUIDES: 0, SHORTS: 4, MORE: 0, WIKI: 2 }), ["SHORTS", "WIKI"])
+})

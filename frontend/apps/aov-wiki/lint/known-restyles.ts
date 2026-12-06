@@ -14,7 +14,6 @@ export const knownRestyles = [
   "features/hero/components/hero-handbook.css .wiki-hero-profile-identity",
   "features/hero/components/hero-handbook.css .wiki-hero-role-extras",
   "features/hero/components/hero-handbook.css .wiki-hero-role-strip",
-  "features/hero/components/hero-handbook.css .wiki-hero-video-button",
   "features/hero/components/hero-skins.css .wiki-image",
   "features/hero/components/hero-skins.css .wiki-skin-badge",
   "features/hero/components/hero-skins.css .wiki-skin-missing",

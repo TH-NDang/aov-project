@@ -1,0 +1,196 @@
+/*
+ * Every video of the hero in one section: a row of tabs, then the shelf it names as a row of cards that scrolls
+ * sideways (the Wiki's own picks keep their grid).
+ */
+.wiki-hero-vh {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+}
+.wiki-hero-vh:focus {
+  outline: none;
+}
+.wiki-hero-vh-all {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--aov-accent);
+  text-decoration: none;
+}
+.wiki-hero-vh-all:hover {
+  color: var(--aov-accent-strong);
+}
+/* The tabs: plain words with a count, the chosen one underlined in gold like the game's tabs. */
+.wiki-hero-vh-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--aov-line);
+}
+.wiki-hero-vh-tabs > button {
+  font: var(--wiki-type-category);
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--aov-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-hero-vh-tabs > button > span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-vh-tabs > button:hover {
+  color: var(--aov-text);
+}
+.wiki-hero-vh-tabs > button[aria-selected="true"] {
+  color: var(--aov-text);
+}
+.wiki-hero-vh-tabs > button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--aov-wiki-gold);
+}
+.wiki-hero-vh-tabs > button:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: -2px;
+}
+.wiki-hero-vh-panel {
+  min-width: 0;
+}
+.wiki-hero-vh-rail {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  list-style: none;
+}
+.wiki-hero-vh-rail > li {
+  scroll-snap-align: start;
+}
+.wiki-hero-vh-rail[data-shape="tall"] {
+  grid-auto-columns: 148px;
+}
+.wiki-hero-vh-rail[data-shape="wide"] {
+  grid-auto-columns: 260px;
+}
+
+/* The rail's last tile when the channels hold more: how many more, in gold, and the way to the library. */
+.wiki-hero-vh-rest > a {
+  display: grid;
+  height: 100%;
+  min-height: 120px;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px;
+  border: 1px dashed var(--aov-line-strong);
+  border-radius: var(--aov-radius-card);
+  color: var(--aov-muted);
+  text-align: center;
+  text-decoration: none;
+}
+.wiki-hero-vh-rest strong {
+  font: var(--wiki-type-section);
+  color: var(--aov-wiki-gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-vh-rest span {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.wiki-hero-vh-rest > a:hover {
+  border-color: var(--aov-wiki-gold);
+  color: var(--aov-text);
+}
+.wiki-hero-vh-rest > a:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: 2px;
+}
+.wiki-hero-vh-rail[data-shape="wide"] .wiki-hero-vh-rest > a {
+  max-height: 146px;
+}
+
+/* The shortcuts beside the hero's roles in the banner: the spotlight plays at once, the count leads to the section. */
+.wiki-hero-video-shortcut {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--aov-surface) 86%, transparent);
+  color: var(--aov-accent);
+  cursor: pointer;
+}
+.wiki-hero-video-shortcut[data-kind="spotlight"] {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, color-mix(in srgb, var(--aov-surface) 86%, transparent));
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-hero-video-shortcut:hover {
+  background: var(--aov-wiki-panel-high);
+  color: var(--aov-accent-strong);
+}
+.wiki-hero-video-shortcut:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: 2px;
+}
+.wiki-hero-video-shortcut[data-kind="spotlight"] svg {
+  fill: currentColor;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-hero-vh-tabs {
+    margin: 0 calc(var(--wiki-gutter) * -1);
+    padding: 0 var(--wiki-gutter);
+  }
+  .wiki-hero-vh-tabs > button {
+    padding: 0 10px;
+  }
+  .wiki-hero-vh-rail {
+    margin: 0 calc(var(--wiki-gutter) * -1);
+    padding: 0 var(--wiki-gutter) 6px;
+    scroll-padding-inline: var(--wiki-gutter);
+  }
+  .wiki-hero-vh-rail[data-shape="tall"] {
+    grid-auto-columns: 38vw;
+  }
+  .wiki-hero-vh-rail[data-shape="wide"] {
+    grid-auto-columns: 74vw;
+  }
+  .wiki-hero-video-shortcut {
+    min-height: 36px;
+  }
+}
+/* The narrowest phones: as tight as the banner's other chips, so the price and the videos still share a line. */
+@media (max-width: 359.98px) {
+  .wiki-hero-video-shortcut {
+    gap: 5px;
+    padding-inline: 7px;
+  }
+}

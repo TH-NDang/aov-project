@@ -1,0 +1,120 @@
+/* The hero's main stats as the game's attribute screen lists them: three to a row, the name small over the value, a
+   thin rule between rows. The comparison with other heroes opens from the link under them. */
+.wiki-stat-panel {
+  margin-block: 16px 4px;
+}
+/* On the overview board the stats sit on a panel of their own, like the board's other cards. */
+.wiki-stat-panel[data-framed] {
+  margin: 0;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 14px 16px 12px;
+  background: color-mix(in srgb, var(--aov-surface) 82%, transparent);
+}
+.wiki-stat-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.wiki-stat-panel-head h3 {
+  font: var(--wiki-type-category);
+  color: var(--aov-text-soft);
+}
+.wiki-stat-panel-head > span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--aov-line);
+}
+.wiki-stat-grid > div {
+  min-width: 0;
+  padding: 8px 0 9px;
+  border-top: 1px solid var(--aov-line);
+}
+.wiki-stat-grid dt {
+  font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--aov-muted);
+}
+/* A stat's name opens its glossary term; it reads as a label until hovered. */
+.wiki-stat-grid dt a {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.wiki-stat-grid dt a:hover {
+  color: var(--aov-accent);
+}
+.wiki-stat-icon {
+  flex: none;
+  color: var(--aov-text-soft);
+}
+.wiki-stat-grid dd {
+  font: var(--wiki-type-entry);
+  margin-top: 2px;
+  padding-inline-start: 22px;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-stat-grid dd small {
+  font: var(--wiki-type-meta);
+  margin-inline-start: 6px;
+  color: var(--aov-muted);
+}
+/* The way to the comparison reads as a link under the numbers, so the overview keeps the numbers first. */
+.wiki-stat-open {
+  font: var(--wiki-type-body);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  border: 0;
+  padding: 2px 0;
+  background: none;
+  color: var(--aov-accent);
+  cursor: pointer;
+}
+.wiki-stat-open:hover {
+  color: var(--aov-accent-strong);
+}
+.wiki-stat-level {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--aov-muted);
+}
+.wiki-stat-level strong {
+  font-weight: 600;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-stat-level input {
+  width: 132px;
+  accent-color: var(--aov-accent);
+}
+
+@media (max-width: 899.98px) {
+  .wiki-stat-grid > div {
+    padding-block: 7px 8px;
+  }
+  .wiki-stat-grid dd {
+    padding-inline-start: 0;
+  }
+  .wiki-stat-grid dd small {
+    display: block;
+    margin-inline-start: 0;
+  }
+  .wiki-stat-open {
+    min-height: 44px;
+    margin-top: 2px;
+  }
+}

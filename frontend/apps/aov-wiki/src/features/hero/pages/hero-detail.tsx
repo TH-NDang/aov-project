@@ -24,7 +24,7 @@ import {
 } from "../../../lib/hero-forms"
 import { heroAppearance } from "../model/hero-appearance"
 import { HeroHandbook, HeroStage } from "../components/hero-handbook"
-import { HeroVideoButton } from "../../../components/videos/subject-videos"
+import { HeroVideoShortcuts } from "../components/hero-video-hub"
 import { HeroPriceTag } from "../../../components/hero-shop"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroGlyph } from "../../../components/hero-glyph"
@@ -159,7 +159,7 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         {/* The price and the videos wrap to the next line together, never one of them alone. */}
         <div className="wiki-hero-role-extras">
           <HeroPriceTag heroId={gameplay.id} fallbackHeroId={form ? hero.id : undefined} />
-          <HeroVideoButton heroId={hero.id} />
+          <HeroVideoShortcuts heroId={hero.id} />
         </div>
       </div>
     </>

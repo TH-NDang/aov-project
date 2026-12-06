@@ -23,15 +23,6 @@
     linear-gradient(0deg, var(--aov-bg) 0%, transparent 70%),
     linear-gradient(90deg, color-mix(in srgb, var(--aov-bg) 72%, transparent), transparent 74%);
 }
-.wiki-hero-profile::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: clamp(140px, 23svh, 200px);
-  pointer-events: none;
-  background: linear-gradient(180deg, #080b12a6 0%, #080b124d 32%, #080b1214 68%, transparent);
-}
 .wiki-hero-profile-atmosphere {
   position: absolute;
   z-index: -3;
@@ -59,9 +50,10 @@
   height: 100%;
   aspect-ratio: auto;
   object-position: 65% 20%;
+  /* The top fades in below the header, so the header sits on the page and never on a dark edge of the picture. */
   mask-image:
     linear-gradient(90deg, transparent, black 26%, black 88%, transparent),
-    linear-gradient(180deg, black 65%, transparent);
+    linear-gradient(180deg, transparent, black calc(var(--wiki-header-height) + 32px), black 65%, transparent);
   mask-composite: intersect;
 }
 .wiki-hero-profile-content {
@@ -180,7 +172,13 @@
     height: 100%;
     transform: none;
     object-position: 61% top;
-    mask-image: linear-gradient(180deg, black 65%, transparent);
+    mask-image: linear-gradient(
+      180deg,
+      transparent,
+      black calc(var(--wiki-header-height) + 32px),
+      black 65%,
+      transparent
+    );
   }
   .wiki-hero-profile::after {
     background: linear-gradient(
