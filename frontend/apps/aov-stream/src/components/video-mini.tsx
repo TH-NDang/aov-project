@@ -1,4 +1,3 @@
-import { flushSync } from "react-dom"
 import { Link, useLocation, useNavigate } from "react-router"
 import { countWords, placeWords, scoreWords, shortName } from "../lib/watch-words"
 import type { WatchView } from "../lib/watch-store"
@@ -15,25 +14,18 @@ const TO_ROOM = { room: true }
 /** The way from the small player back to the room: on the page of the match itself, or by going there. */
 export function useWayBack() {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
   return () => {
     const { match } = watch.view()
     if (!match) return
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (placeNow()?.seriesId === match.seriesId) enterRoom(calm ? "instant" : "smooth")
-    else if (pathname === match.href) watch.expand()
     else void navigate(match.href, { state: TO_ROOM })
   }
 }
 
-const headFoot = () => document.querySelector("[data-place-head]")?.getBoundingClientRect().bottom
-
-/** Ends the video. What is read stays in its place when the room far above it gives way to the head of the match. */
+/** Ends the video. On the page of its match it goes back into its room there, to wait for a press. */
 function end() {
-  const before = headFoot()
-  flushSync(() => watch.close())
-  const after = headFoot()
-  if (before != null && after != null && before < 0) window.scrollBy(0, after - before)
+  watch.close()
   document.getElementById("main")?.focus({ preventScroll: true })
 }
 

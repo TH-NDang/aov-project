@@ -51,14 +51,6 @@ test("opening the match that is open goes to the place", () => {
   assert.equal(s.last(), "seek 9270")
 })
 
-test("opening the match that is open brings its room back", () => {
-  const s = stand()
-  s.open(sgp, 1600)
-  s.watch.shrink()
-  s.watch.open(sgp, { video, second: 9270 }, "whole")
-  assert.equal(s.view().shrunk, false)
-})
-
 test("a video opened to wait for a press stands paused at its place", () => {
   const s = stand()
   s.watch.open(sgp, first(sgp, "whole"), "whole", false)
@@ -728,22 +720,6 @@ test("a chosen length closes its panel", () => {
   s.watch.show("LENGTH")
   s.watch.setLength("all")
   assert.equal(s.view().panel, null)
-})
-
-test("the room is left for the small player, with the panel that was open in it", () => {
-  const s = stand()
-  s.open(sgp, 2000)
-  s.watch.show("KEYS")
-  s.watch.shrink()
-  assert.deepEqual([s.view().shrunk, s.view().panel], [true, null])
-})
-
-test("the room is come back to from the small player", () => {
-  const s = stand()
-  s.open(sgp, 2000)
-  s.watch.shrink()
-  s.watch.expand()
-  assert.equal(s.view().shrunk, false)
 })
 
 test("nothing happens while no video is open", () => {

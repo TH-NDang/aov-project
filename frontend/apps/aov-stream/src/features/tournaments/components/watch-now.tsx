@@ -3,12 +3,10 @@ import { GoLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
-import { clock } from "../../../lib/tournament-model"
 import { scoreAt } from "../../../lib/watch-place"
-import type { Chapter, Place, Story, WatchMatch } from "../../../lib/watch-types"
+import type { Chapter, Place, Score, Story, WatchMatch } from "../../../lib/watch-types"
 import { gameWords, shortName, videoClock, type Say } from "../../../lib/watch-words"
 import { RoomIcon, RoomPress } from "./watch-icon"
-import { useScore } from "./watch-score"
 import "./watch-now.css"
 
 /** The games without a time that stand in one stretch of the video. */
@@ -46,17 +44,23 @@ function NowName({ match, place, chapter }: { match: WatchMatch; place: Place | 
   return <GoLink to={`/games/${chapter.game.id}`}>{gameWords(chapter.number, text)}</GoLink>
 }
 
-/** What of it, in words; the clock of a game says it by itself. */
+/** What of it, in words. The clock of a game is left to the video. */
 function useNowWords(place: Place | null) {
   const { text } = useStreamLocale()
   const count = useWatch((view) => view.count)
+  if (place?.state === "BEFORE") {
+    if (!place.next) return null
+    const left = videoClock(Math.ceil(place.left))
+    return place.next.draftStart == null
+      ? text(`vào trận sau\u00a0${left}`, `starts in\u00a0${left}`)
+      : text(`cấm chọn sau\u00a0${left}`, `draft in\u00a0${left}`)
+  }
   if (place?.state === "DRAFT") return text("cấm chọn", "draft")
   if (place?.state === "GAME") return place.over ? null : text("đang chiếu", "on now")
   if (place?.state !== "WAIT" && place?.state !== "PAUSE") return null
   if (count) return text(`bỏ qua sau ${count.seconds} giây`, `skipping in ${count.seconds} s`)
-  // Short of room the clock wraps with the word before it.
-  if (place.state === "PAUSE")
-    return text(`tạm dừng ở\u00a0${clock(place.clock)}`, `paused at\u00a0${clock(place.clock)}`)
+  if (place.state === "PAUSE") return text("tạm dừng", "paused")
+  // Short of room the time wraps with the words before it.
   return text(`vào trận sau\u00a0${videoClock(place.left)}`, `starts in\u00a0${videoClock(place.left)}`)
 }
 
@@ -66,8 +70,8 @@ const askedWords = (text: Say) =>
     ? text("Chạm vào video để phát", "Tap the video to play")
     : text("Bấm vào video để phát", "Click the video to play")
 
-/** From mark to mark, or from piece to piece of the short cut, around the clock of the game. */
-function Steps({ at, quick }: { at: number | null; quick: boolean }) {
+/** From mark to mark, or from piece to piece of the short cut. */
+function Steps({ quick }: { quick: boolean }) {
   const { text } = useStreamLocale()
   return (
     <span className="tn-room-steps">
@@ -78,7 +82,6 @@ function Steps({ at, quick }: { at: number | null; quick: boolean }) {
         shortcut="["
         onClick={() => watch.step(-1)}
       />
-      {at != null && <time>{clock(at)}</time>}
       <RoomIcon
         icon="skip"
         data-solid=""
@@ -90,8 +93,8 @@ function Steps({ at, quick }: { at: number | null; quick: boolean }) {
   )
 }
 
-/** The way ahead from where the video is, or how long the game took that is told. */
-function useAhead(match: WatchMatch, place: Place | null, chapter: Chapter | null): ReactNode {
+/** The way ahead from where the video is. */
+function useAhead(place: Place | null): ReactNode {
   const { text } = useStreamLocale()
   const quick = useWatch((view) => view.length === "quick")
   const counting = useWatch((view) => view.count != null)
@@ -100,8 +103,10 @@ function useAhead(match: WatchMatch, place: Place | null, chapter: Chapter | nul
       {words}
     </RoomPress>
   )
-  if (place?.state === "PLAY") return <Steps at={place.clock} quick={quick} />
-  if (place?.state === "DRAFT" && quick) return <Steps at={null} quick />
+  if (place?.state === "BEFORE")
+    return place.next && skip(text(`Tới ván ${place.next.number}`, `To game ${place.next.number}`))
+  if (place?.state === "PLAY") return <Steps quick={quick} />
+  if (place?.state === "DRAFT" && quick) return <Steps quick />
   if (counting && (place?.state === "WAIT" || place?.state === "PAUSE"))
     return (
       <RoomPress kind="stay" onClick={() => watch.stay()}>
@@ -114,25 +119,20 @@ function useAhead(match: WatchMatch, place: Place | null, chapter: Chapter | nul
     const next = place.state === "SPAN" || place.over ? place.next : null
     return next && skip(text(`Tới ván ${next.number}`, `To game ${next.number}`))
   }
-  if (place?.state === "AFTER" && match.finished) return null
-  return chapter?.length ? <span className="tn-room-took">{clock(chapter.length)}</span> : null
+  return null
 }
 
-/**
- * Which game the video is in, what of it is on, and the way ahead. On a phone it carries the score too, and `end` closes
- * the line.
- */
-export function WatchNow({ match, phone, end }: { match: WatchMatch; phone: boolean; end?: ReactNode }) {
+/** Which game the video is in, what of it is on, and the way ahead. On a phone it carries the score too. */
+export function WatchNow({ match, score, phone }: { match: WatchMatch; score: Score; phone: boolean }) {
   const { text } = useStreamLocale()
   const now = useWatch((view) => (view.failure ? null : view.place))
   const chosen = useWatch((view) => view.chosen)
   const tap = useWatch((view) => view.tapNeeded)
-  const { A, B } = useScore(match)
   const place = now?.state === "UNKNOWN" ? null : now
   const chapter = place ? place.chapter : (match.story.chapters[chosen] ?? null)
   const words = useNowWords(place)
   const asked = tap ? askedWords(text) : null
-  const ahead = useAhead(match, place, chapter)
+  const ahead = useAhead(place)
   return (
     <div className="tn-room-now">
       <div className="tn-room-game">
@@ -141,7 +141,7 @@ export function WatchNow({ match, phone, end }: { match: WatchMatch; phone: bool
         </h2>
         {phone && (
           <small data-asked={tap || undefined}>
-            {asked ?? `${shortName(match, "A")} ${A}–${B} ${shortName(match, "B")}`}
+            {asked ?? `${shortName(match, "A")} ${score.A}–${score.B} ${shortName(match, "B")}`}
           </small>
         )}
       </div>
@@ -151,7 +151,6 @@ export function WatchNow({ match, phone, end }: { match: WatchMatch; phone: bool
         words && <p data-spare={place?.state === "DRAFT" || undefined}>{words}</p>
       )}
       {ahead && <div className="tn-room-ahead">{ahead}</div>}
-      {end && <div className="tn-room-leave">{end}</div>}
     </div>
   )
 }

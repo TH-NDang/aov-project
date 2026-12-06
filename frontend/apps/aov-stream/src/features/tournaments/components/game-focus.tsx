@@ -1,5 +1,4 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react"
-import type { PublishedGame } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -8,7 +7,6 @@ import { watch } from "../../../components/watch-session"
 import { mvpOf } from "../../../lib/crew-model"
 import { clock } from "../../../lib/tournament-model"
 import { startOf } from "../../../lib/watch-follow"
-import { told } from "../../../lib/watch-place"
 import { targetOf } from "../../../lib/watch-routes"
 import { timed, type Chapter, type WatchMatch, type WatchTarget } from "../../../lib/watch-types"
 import { gameWords, shortName } from "../../../lib/watch-words"
@@ -21,12 +19,6 @@ import { currentGame } from "./story-bar"
 import { StoryWinner } from "./story-cell"
 import { playGame } from "./use-story-pointer"
 import "./game-focus.css"
-
-/** The game as one who has not seen its end knows it: nobody has won it yet, and nobody was its MVP. */
-const untold = (game: PublishedGame): PublishedGame => ({
-  ...game,
-  content: { ...game.content, winner: null, mvpPlayerId: null },
-})
 
 /** Plays a game from its beginning: in the video of its match where that is open, else opening it there. */
 function watchGame(film: WatchMatch, chapter: Chapter) {
@@ -46,11 +38,10 @@ function tabBy(key: string, at: number, count: number) {
 
 /**
  * The game of a match that its page is about while its video is on the page: the one the video is in, or one picked
- * here until the video goes into another. What it shows is that game's alone: its draft, what was built and bought.
- * While the video is open, who won a game and who was its MVP wait until the video has shown its end, as a game whose
- * time in the video is not known waits until the video has gone past it. A game picked here that the video is not in
- * can be watched from its beginning. On a phone the tabs under the video are the page's too, and it shows the game the
- * video is in. `address` names the game the page was opened at.
+ * here until the video goes into another. What it shows is that game's alone, as it ended: who won, its MVP, its draft,
+ * what was built and bought. A game picked here that the video is not in can be watched from its beginning. On a phone
+ * the tabs under the video are the page's too, and it shows the game the video is in. `address` names the game the page
+ * was opened at.
  */
 export function GameFocus({ film, address }: { film: WatchMatch; address: WatchTarget | null }): ReactNode {
   const { text } = useStreamLocale()
@@ -61,8 +52,6 @@ export function GameFocus({ film, address }: { film: WatchMatch; address: WatchT
   const inVideo = useWatch((view) =>
     view.match?.seriesId === seriesId && view.player !== "CLOSED" ? currentGame(view) : null,
   )
-  const reached = useWatch((view) => view.reached)
-  const done = useWatch((view) => view.done)
   const length = useWatch((view) => view.length)
   const first = Math.max(
     0,
@@ -76,10 +65,7 @@ export function GameFocus({ film, address }: { film: WatchMatch; address: WatchT
   const chapter = chapters[shown]
   if (!chapter) return null
   const { game } = chapter
-  const known = (other: Chapter) =>
-    inVideo == null || told(story, other, reached, done) || (!timed(other) && other.index < inVideo)
-  const result = known(chapter)
-  const mvp = result ? mvpOf(game.content.mvpPlayerId, game.players) : null
+  const mvp = mvpOf(game.content.mvpPlayerId, game.players)
   const pick = (index: number) => setPicked({ index, with: inVideo })
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
     const to = tabBy(event.key, shown, chapters.length)
@@ -102,7 +88,7 @@ export function GameFocus({ film, address }: { film: WatchMatch; address: WatchT
           >
             {chapters.map((other) => {
               const { index, number, winner } = other
-              const won = winner && known(other) ? shortName(film, winner) : null
+              const won = winner ? shortName(film, winner) : null
               return (
                 <button
                   key={index}
@@ -155,9 +141,9 @@ export function GameFocus({ film, address }: { film: WatchMatch; address: WatchT
         role={tabbed ? "tabpanel" : undefined}
         aria-labelledby={tabbed ? `${base}-${shown}` : undefined}
       >
-        <GameLineup key={game.id} game={result ? game : untold(game)} />
+        <GameLineup key={game.id} game={game} />
         {/* A game the video has no times for shows how it went here, as its marks have no place under the video. */}
-        {!timed(chapter) && result && <GameTimeline game={game} />}
+        {!timed(chapter) && <GameTimeline game={game} />}
         <EquipmentEvents game={game} />
       </div>
     </div>

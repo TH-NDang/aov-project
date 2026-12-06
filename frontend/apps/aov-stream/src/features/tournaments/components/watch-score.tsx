@@ -1,18 +1,7 @@
-import type { ReactNode } from "react"
 import { StreamImage } from "../../../components/stream-image"
-import { useWatch } from "../../../components/use-watch"
-import { scoreAfter, scoreAt } from "../../../lib/watch-place"
 import type { Score, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
-import { RoomEnds } from "./watch-icon"
 import "./watch-score.css"
-
-/** How the match stands where the video is; without a clock, as it stood before the game that was chosen. */
-export function useScore(match: WatchMatch): Score {
-  const place = useWatch((view) => (view.failure ? null : view.place))
-  const chosen = useWatch((view) => view.chosen)
-  return place && place.state !== "UNKNOWN" ? scoreAt(match, place) : scoreAfter(match, chosen)
-}
 
 function Team({ match, team, won, need }: { match: WatchMatch; team: WatchTeam; won: number; need: number }) {
   const { name, logoUrl, logoDarkUrl } = match.teams[team]
@@ -33,12 +22,11 @@ function Team({ match, team, won, need }: { match: WatchMatch; team: WatchTeam; 
   )
 }
 
-/** Both teams around the games each has won so far, and how many more each needs. */
-export function WatchScore({ match, children }: { match: WatchMatch; children?: ReactNode }) {
-  const score = useScore(match)
+/** Both teams around the games each has won, and how many each needed: the result, whatever the video has told. */
+export function WatchScore({ match, score }: { match: WatchMatch; score: Score }) {
   const need = Math.floor(match.story.bestOf / 2) + 1
   return (
-    <div className="tn-room-score" data-ended={!!children || undefined}>
+    <div className="tn-room-score">
       <Team match={match} team="A" won={score.A} need={need} />
       <span className="tn-room-points">
         <b>{score.A}</b>
@@ -46,7 +34,6 @@ export function WatchScore({ match, children }: { match: WatchMatch; children?: 
         <b>{score.B}</b>
       </span>
       <Team match={match} team="B" won={score.B} need={need} />
-      {children && <RoomEnds>{children}</RoomEnds>}
     </div>
   )
 }

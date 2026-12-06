@@ -33,13 +33,7 @@
 .tn-room:is([data-density="mid"], [data-density="tight"]) .tn-room-fact {
   padding: 4px 0 2px;
 }
-/* Where it is low the row of what happened last is kept instead; the counts say it when they are pointed at. */
-@container tn-room-side (max-height: 454.98px) {
-  .tn-room:not([data-shape="stack"]) .tn-room-fact[data-counts] {
-    display: none;
-  }
-}
-/* On a tablet the board stands beside what has happened. */
+/* On a tablet the board stands beside what the moment asks for. */
 @container tn-room-side (min-width: 700px) {
   .tn-room[data-shape="stack"] .tn-room-body {
     display: grid;

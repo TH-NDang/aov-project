@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { LiveChat } from "../../../components/live-chat"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
-import { countsAt } from "../../../lib/watch-place"
+import { scoreAfter } from "../../../lib/watch-place"
 import type { WatchView } from "../../../lib/watch-store"
 import type { Chapter, Place, RoomBar, RoomShape, WatchMatch } from "../../../lib/watch-types"
 import { StoryBar } from "./story-bar"
@@ -10,13 +10,11 @@ import { StoryGames } from "./story-games"
 import { StoryTabs } from "./story-tabs"
 import { STAFF_HEAD, WatchStaff } from "./watch-staff"
 import { WatchAfter } from "./watch-after"
-import { DraftBoard } from "./watch-draft"
 import type { RoomFacts } from "./watch-facts"
-import { RoomClose, RoomShrink } from "./watch-icon"
 import { WatchLine } from "./watch-line"
-import { LineupBoard, useCountedTo } from "./watch-lineup"
 import { useEdges } from "./use-edges"
-import { WatchBefore, WatchBreak } from "./watch-next"
+import { WatchBreak } from "./watch-next"
+import { ResultBoard } from "./watch-result"
 import { spanGames, WatchNow } from "./watch-now"
 import { WatchScore } from "./watch-score"
 import { WatchTools } from "./watch-tools"
@@ -26,17 +24,6 @@ import "./watch-inside.css"
 
 /** Where the video is, or that nobody knows. */
 const stateOf = ({ failure, place }: WatchView): Place["state"] => (failure || !place ? "UNKNOWN" : place.state)
-
-function CountedTo({ chapter }: { chapter: Chapter }) {
-  const at = useWatch((view) => Math.floor(view.place?.clock ?? 0))
-  const words = useCountedTo(countsAt(chapter, at))
-  if (!words) return null
-  return (
-    <p className="tn-room-fact" data-counts="">
-      {words}
-    </p>
-  )
-}
 
 /** What is not known of the games the video is in; null where they are timed. */
 function useFact(state: Place["state"], chapter: Chapter | null, several: boolean) {
@@ -56,12 +43,14 @@ function useFact(state: Place["state"], chapter: Chapter | null, several: boolea
 }
 
 /**
- * What the companion shows of where the video is: the two teams and what they have done so far, or what comes next.
- * What happened in the game stands on its staff under the video.
+ * What the companion shows of the game the video is in, or of the one that comes: how it ended, whatever the video has
+ * told of it, as the bar under the video shows every mark at once. Under it, what the moment asks for: the heroes
+ * each team may no longer pick while it is drafted, the way on to the next game in a break, the whole match after
+ * the last.
  */
 function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; shape: RoomShape }) {
   const state = useWatch(stateOf)
-  const at = useWatch((view) => view.place?.chapter ?? null)
+  const at = useWatch((view) => view.place?.chapter ?? view.place?.next ?? null)
   const chosen = useWatch((view) => view.chosen)
   const edges = useEdges<HTMLDivElement>()
   const { story } = match
@@ -69,58 +58,29 @@ function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; sh
   const several = state === "SPAN" && !!chapter && spanGames(story, chapter).length > 1
   const fact = useFact(state, chapter, several)
   const names = shape.density !== "tight"
-
-  const inside = (): ReactNode => {
-    if (state === "BEFORE") return <WatchBefore />
-    if (!chapter) return null
-    const own = { match, chapter }
-    switch (state) {
-      case "DRAFT":
-        return (
-          <>
-            <DraftBoard {...own} names={names} />
-            {names && <WatchUsed {...own} />}
-          </>
-        )
-      case "PLAY":
-      case "PAUSE":
-        return (
-          <>
-            <LineupBoard {...own} counted names={names} />
-            <CountedTo chapter={chapter} />
-          </>
-        )
-      case "BREAK":
-        return <WatchBreak chapter={chapter} />
-      case "AFTER":
-        return <WatchAfter {...own} facts={facts} />
-      default:
-        return (
-          <>
-            {!several && <LineupBoard {...own} names={names} />}
-            {fact && <p className="tn-room-fact">{fact}</p>}
-          </>
-        )
-    }
-  }
   return (
     <div ref={edges} className="tn-room-body">
-      {inside()}
+      {chapter && !several && <ResultBoard match={match} chapter={chapter} names={names} />}
+      {chapter && state === "DRAFT" && names && <WatchUsed match={match} chapter={chapter} />}
+      {chapter && state === "BREAK" && <WatchBreak chapter={chapter} />}
+      {state === "AFTER" && <WatchAfter match={match} facts={facts} />}
+      {fact && <p className="tn-room-fact">{fact}</p>}
     </div>
   )
 }
 
-/** Beside or under the video: what match it is, how it stands, and what is happening. */
+/** Beside or under the video: what match it is, how it ended, what is on, and how the game on it ended. */
 function Companion({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; shape: RoomShape }) {
   const turned = shape.shape === "turned"
   const stacked = shape.shape === "stack"
   // A short window has no line of its own for the way up and out: what is needed of it ends another line.
   const top = !shape.phone && (stacked || (!turned && (shape.density === "roomy" || shape.density === "short")))
+  const score = facts.score ?? scoreAfter(match, match.story.chapters.length)
   return (
     <>
       {top && <WatchTop facts={facts} />}
-      {!shape.phone && <WatchScore match={match}>{turned ? <RoomClose /> : !top && <RoomShrink />}</WatchScore>}
-      <WatchNow match={match} phone={shape.phone} end={shape.phone && <RoomClose />} />
+      {!shape.phone && <WatchScore match={match} score={score} />}
+      <WatchNow match={match} score={score} phone={shape.phone} />
       <Body match={match} facts={facts} shape={shape} />
       <WatchTools match={match} stacked={stacked} bare={turned || shape.density === "tight"} />
     </>

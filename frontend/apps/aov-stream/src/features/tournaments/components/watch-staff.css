@@ -1,6 +1,6 @@
 /*
- * The game the video is in, along its own line: the lane of one team over the line, the other's under it, the minutes
- * below. What sizes it (--staff-*) is set by the staff itself.
+ * The game the video is in, along its own line: the lane of the team on the blue side over the line, the red side's
+ * under it, the minutes below. What sizes it (--staff-*) is set by the staff itself.
  */
 .tn-watch-staff {
   --stream-image-size: 18px;
@@ -193,7 +193,7 @@
   width: 18px;
   height: 18px;
 }
-.tn-watch-staff-mark[data-kind="OBJECTIVE"][data-team="B"] {
+.tn-watch-staff-mark[data-kind="OBJECTIVE"][data-lane="down"] {
   margin-top: calc(var(--staff-lane) + var(--staff-line));
 }
 .tn-watch-staff-mark[data-kind="OBJECTIVE"] > small {
@@ -232,7 +232,7 @@
   width: 8px;
   height: 8px;
 }
-.tn-watch-staff-mark[data-kind="KILL"][data-team="B"] {
+.tn-watch-staff-mark[data-kind="KILL"][data-lane="down"] {
   top: calc(var(--staff-lane) + var(--staff-line) + 1px);
 }
 .tn-watch-staff-mark[data-kind="KILL"]::before {
@@ -253,15 +253,6 @@
   height: 7px;
   background: var(--aov-stream-cream);
   transform: rotate(45deg);
-}
-/* Something happens there, and the viewer has yet to see what. */
-.tn-watch-staff-mark[data-kind="AHEAD"] {
-  top: calc(var(--staff-lane) + var(--staff-line) / 2 - 2.5px);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 34%);
-  pointer-events: none;
 }
 .tn-watch-staff-mark:is(:hover, :focus-visible) {
   z-index: 1;

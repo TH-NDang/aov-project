@@ -164,38 +164,35 @@ test("after the game of a chip the place is a ring in its middle", () => {
 })
 
 test("a mark is a moment, as high as it matters", () => {
-  const marks = marksOf(bar.cells[0]!, 1e9)
+  const marks = marksOf(bar.cells[0]!)
   assert.equal(marks.length, 21)
   const heights = (kind: BarMark["kind"]) => [
     ...new Set(marks.filter((mark) => mark.kind === kind).map((m) => m.height)),
   ]
   assert.deepEqual((["TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"] as const).flatMap(heights), [6, 11, 16])
   assert.deepEqual(
-    bar.cells.map((cell) => marksOf(cell, 0).length),
+    bar.cells.map((cell) => marksOf(cell).length),
     [21, 16, 13, 15, 15, 14],
   )
 })
 
 test("a moment of two is two marks", () => {
-  const two = marksOf(bar.cells[0]!, 1e9).filter(({ moment }) => moment?.at === 503)
+  const two = marksOf(bar.cells[0]!).filter(({ moment }) => moment?.at === 503)
   assert.equal(two.length, 2)
   assert.ok(two[1]!.x - two[0]!.x >= 3)
 })
 
 test("marks keep 3 px and their cell", () => {
-  for (const reached of [0, 800, 1e9])
-    for (const cell of [...bar.cells, ...sgp.chapters.map((chapter) => staffOf(chapter, 340))]) {
-      const marks = marksOf(cell, reached)
-      const lanes = [
-        marks.filter(({ ahead }) => ahead),
-        ...(["A", "B"] as const).map((team) => marks.filter((mark) => mark.team === team)),
-      ]
-      for (const lane of lanes)
-        lane.forEach((mark, index) => {
-          assert.ok(mark.x >= 0 && mark.x <= cell.width - 2, `${mark.x} of ${cell.width}`)
-          assert.ok(!index || mark.x - lane[index - 1]!.x >= 3 - 1e-9)
-        })
+  for (const cell of [...bar.cells, ...sgp.chapters.map((chapter) => staffOf(chapter, 340))]) {
+    const marks = marksOf(cell)
+    for (const team of ["A", "B"] as const) {
+      const lane = marks.filter((mark) => mark.team === team)
+      lane.forEach((mark, index) => {
+        assert.ok(mark.x >= 0 && mark.x <= cell.width - 2, `${mark.x} of ${cell.width}`)
+        assert.ok(!index || mark.x - lane[index - 1]!.x >= 3 - 1e-9)
+      })
     }
+  }
 })
 
 test("a mark is 2 px wide, and 3 from 1600 px of the track on", () => {
@@ -205,24 +202,23 @@ test("a mark is 2 px wide, and 3 from 1600 px of the track on", () => {
 })
 
 test("wide marks keep a pixel free between them, and their cell", () => {
-  for (const reached of [0, 1e9])
-    for (const cell of barOf(sgp, 1854, 0).cells) {
-      const marks = marksOf(cell, reached)
-      for (const team of ["A", "B", null] as const) {
-        const lane = marks.filter((mark) => mark.team === team)
-        lane.forEach((mark, index) => {
-          assert.ok(mark.x >= 0 && mark.x <= cell.width - 3, `${mark.x} of ${cell.width}`)
-          assert.ok(!index || mark.x - lane[index - 1]!.x >= 4 - 1e-9)
-        })
-      }
+  for (const cell of barOf(sgp, 1854, 0).cells) {
+    const marks = marksOf(cell)
+    for (const team of ["A", "B", null] as const) {
+      const lane = marks.filter((mark) => mark.team === team)
+      lane.forEach((mark, index) => {
+        assert.ok(mark.x >= 0 && mark.x <= cell.width - 3, `${mark.x} of ${cell.width}`)
+        assert.ok(!index || mark.x - lane[index - 1]!.x >= 4 - 1e-9)
+      })
     }
+  }
 })
 
 test("a wide mark at the end of its part stays in it", () => {
   // The part runs on for 15 s after the game ends at 596; a mark at its very end is drawn inside it all the same.
   const moments = `${SGP_BME[2]!.moments} 611Rt`
   const { cells } = barOf(of([SGP_BME[0]!, SGP_BME[1]!, { ...SGP_BME[2]!, moments }]), 1854, 0)
-  const last = marksOf(cells[2]!, 1e9).find(({ second }) => second === 6486)!
+  const last = marksOf(cells[2]!).find(({ second }) => second === 6486)!
   const { left, width } = cells[2]!.parts[1]!
   assert.equal(last.x, left + width - 3)
 })
@@ -231,46 +227,31 @@ test("marks of nobody stand apart as well", () => {
   const [game] = watchGames([SGP_BME[0]!], 7)
   const note = (id: string) => ({ id, kind: "NOTE" as const, atSeconds: 300, title: id })
   game!.content.timeline!.events = [note("one"), note("two")]
-  const [one, two] = marksOf(staffOf(storyOf([game!]).chapters[0]!, 900), 1e9).filter(({ kind }) => kind === "NOTE")
+  const [one, two] = marksOf(staffOf(storyOf([game!]).chapters[0]!, 900)).filter(({ kind }) => kind === "NOTE")
   assert.deepEqual([one!.team, two!.team], [null, null])
   assert.ok(two!.x - one!.x >= 3)
 })
 
 test("no turn of the draft is a mark, also where an older game holds its second", () => {
   const [chapter] = of([{ ...SGP_BME[0]!, moments: "" }]).chapters
-  assert.equal(marksOf(staffOf(chapter!, 900), 1e9).length, 0)
+  assert.equal(marksOf(staffOf(chapter!, 900)).length, 0)
 })
 
 test("marks stay in a cell that has no room for all of them", () => {
   const cell = { ...staffOf(sgp.chapters[0]!, 72), left: 0 }
-  for (const { x: at } of marksOf(cell, 0)) assert.ok(at >= 0 && at <= 70)
+  for (const { x: at } of marksOf(cell)) assert.ok(at >= 0 && at <= 70)
 })
 
 test("marks stay in their part of the game, also where it is too narrow for all of them", () => {
   for (const cell of barOf(sgp, 840, 0, { gap: 8, cut: 3 }).cells)
-    for (const { x: at, kind } of marksOf(cell, 0)) {
+    for (const { x: at, kind } of marksOf(cell)) {
       const { left, width } = cell.parts[1]!
       assert.ok(at >= left && at <= left + width - 2 + 1e-9, `${kind} at ${at} of ${left}–${left + width}`)
     }
 })
 
-test("what is ahead has no lane", () => {
-  const marks = marksOf(bar.cells[0]!, 700)
-  assert.ok(marks.some(({ ahead }) => ahead) && marks.some(({ ahead }) => !ahead))
-  for (const { ahead, at, team } of marks) {
-    assert.equal(ahead, at > 700)
-    assert.equal(team === null, ahead)
-  }
-})
-
-test("a mark that has just been reached is no longer ahead", () => {
-  const [first] = marksOf(bar.cells[0]!, 1e9)
-  assert.equal(marksOf(bar.cells[0]!, first!.at)[0]!.ahead, false)
-  assert.equal(marksOf(bar.cells[0]!, first!.at - 0.1)[0]!.ahead, true)
-})
-
 test("a mark belongs to its team, whatever side that plays", () => {
-  const [first, second] = [marksOf(bar.cells[0]!, 1e9)[0]!, marksOf(bar.cells[1]!, 1e9)[0]!]
+  const [first, second] = [marksOf(bar.cells[0]!)[0]!, marksOf(bar.cells[1]!)[0]!]
   assert.equal(first.moment!.side, "BLUE")
   assert.equal(first.team, "B")
   assert.equal(second.moment!.side, "BLUE")
@@ -278,64 +259,64 @@ test("a mark belongs to its team, whatever side that plays", () => {
 })
 
 test("a point of the bar reads the game, the second and the mark near it", () => {
-  const tower = readAt(bar, 372, 3259)!
+  const tower = readAt(bar, 372)!
   assert.equal(tower.cell.chapter.number, 2)
   assert.equal(tower.part!.kind, "PLAY")
   assert.equal(tower.mark!.kind, "TURRET")
   assert.equal(tower.mark!.team, "B")
-  const draft = readAt(bar, 455, 3259)!
+  const draft = readAt(bar, 455)!
   assert.deepEqual([draft.cell.chapter.number, draft.part!.kind, draft.mark], [3, "DRAFT", null])
-  const ahead = readAt(bar, 1218, 3259)!
-  assert.deepEqual([ahead.mark!.kind, ahead.mark!.ahead], ["ABYSSAL_DRAGON", true])
+  const later = readAt(bar, 1218)!
+  assert.deepEqual([later.mark!.kind, later.mark!.team], ["ABYSSAL_DRAGON", "A"])
 })
 
 test("a mark is meant from 6 px on either side of it", () => {
   const cells = [staffOf(of([{ ...SGP_BME[0]!, turns: "", moments: "400Bt" }]).chapters[0]!, 900)]
   const own: Bar = { cells, width: 900, unit: 1, folded: false }
-  const [{ x: at }] = marksOf(cells[0]!, 1e9) as [BarMark]
-  const meant = (away: number) => readAt(own, at + away, 1e9)!.mark !== null
+  const [{ x: at }] = marksOf(cells[0]!) as [BarMark]
+  const meant = (away: number) => readAt(own, at + away)!.mark !== null
   assert.deepEqual([-8, -5, 0, 5, 8].map(meant), [false, true, true, true, false])
 })
 
 test("what is read of a mark stands at the mark, and what is read beside one where it is pointed at", () => {
-  const read = readAt(bar, 372, 3259)!
+  const read = readAt(bar, 372)!
   assert.equal(read.x, read.cell.left + read.mark!.x)
-  assert.equal(readAt(bar, 285, 3259)!.x, 285)
+  assert.equal(readAt(bar, 285)!.x, 285)
 })
 
 test("a point between two chapters reads nothing", () => {
-  assert.equal(readAt(bar, 210, 3259), null)
+  assert.equal(readAt(bar, 210), null)
   assert.equal(pressAt(null), null)
 })
 
 test("a chip reads its game alone, and nothing is played from it", () => {
-  const folded = readAt(barOf(sgp, 340, 2, { gap: 8, cut: 3 }), 10, 0)!
+  const folded = readAt(barOf(sgp, 340, 2, { gap: 8, cut: 3 }), 10)!
   assert.deepEqual([folded.cell.chapter.number, folded.part, folded.second, folded.x], [1, null, null, 20])
   assert.equal(pressAt(folded), null)
 })
 
 test("a blank cell reads its game alone, and nothing is played from it", () => {
   const own = barOf(bru, 1300, 0)
-  const blank = readAt(own, own.cells[5]!.left + 10, 0)!
+  const blank = readAt(own, own.cells[5]!.left + 10)!
   assert.deepEqual([blank.cell.chapter.number, blank.part, blank.mark], [6, null, null])
   assert.equal(pressAt(blank), null)
 })
 
 test("a press on a mark plays from a little before it", () => {
-  assert.deepEqual(pressAt(readAt(bar, 372, 3259)), { video, second: 4275 })
-  assert.deepEqual(pressAt(readAt(bar, 1218, 3259)), { video, second: 11735 })
+  assert.deepEqual(pressAt(readAt(bar, 372)), { video, second: 4275 })
+  assert.deepEqual(pressAt(readAt(bar, 1218)), { video, second: 11735 })
 })
 
 test("a press on a mark never plays from before its part", () => {
   const [chapter] = of([{ ...SGP_BME[0]!, moments: "4Bt" }]).chapters
   const cells = [staffOf(chapter!, 900)]
   const own: Bar = { cells, width: 900, unit: 1, folded: false }
-  const mark = marksOf(cells[0]!, 1e9).find(({ kind }) => kind === "TURRET")!
-  assert.deepEqual(pressAt(readAt(own, mark.x, 1e9)), { video, second: 1541 })
+  const mark = marksOf(cells[0]!).find(({ kind }) => kind === "TURRET")!
+  assert.deepEqual(pressAt(readAt(own, mark.x)), { video, second: 1541 })
 })
 
 test("a press beside a mark plays that second", () => {
-  const read = readAt(bar, 285, 3259)!
+  const read = readAt(bar, 285)!
   assert.equal(read.mark, null)
   assert.deepEqual(pressAt(read), { video, second: read.second })
   assert.equal(Math.round(read.second!), 3741)
@@ -345,7 +326,7 @@ test("a linked game is read and pressed by the second of its video", () => {
   const story = of(HKA_LIT, 5)
   const own = barOf(story, 1300, 0)
   const { left, width } = own.cells[1]!
-  const read = readAt(own, left + width / 2, 0)!
+  const read = readAt(own, left + width / 2)!
   assert.equal(read.part!.kind, "GAME")
   assert.equal(Math.round(read.second!), 6504)
   assert.deepEqual(pressAt(read), { video: story.videos[0], second: read.second })

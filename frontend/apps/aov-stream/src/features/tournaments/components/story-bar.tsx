@@ -3,8 +3,8 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
-import { barOf, marksOf, xOf } from "../../../lib/watch-bar"
-import { told, toStory } from "../../../lib/watch-place"
+import { barOf, xOf } from "../../../lib/watch-bar"
+import { toStory } from "../../../lib/watch-place"
 import type { WatchView } from "../../../lib/watch-store"
 import type { Bar, WatchMatch } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
@@ -89,12 +89,8 @@ export function StoryTrack({
   const { story } = match
   const track = useRef<HTMLDivElement>(null)
   const current = useWatch(currentGame)
-  const reached = useWatch((view) => view.reached)
-  const done = useWatch((view) => view.done)
   const length = useWatch((view) => view.length)
   const crossed = useWatch((view) => view.place?.state === "SPAN")
-  // What is drawn of the marks of a game changes as the viewer comes to the next of them, not with every second.
-  const marks = useMemo(() => bar.cells.map((cell) => marksOf(cell, Infinity).map(({ at }) => at)), [bar])
   useLayoutEffect(() => {
     const write = (second: number) => {
       const { video } = watch.view()
@@ -109,14 +105,12 @@ export function StoryTrack({
   }, [story, placeOf])
   return (
     <div ref={track} className="tn-story-track" data-length={length}>
-      {bar.cells.map((cell, index) => (
+      {bar.cells.map((cell) => (
         <StoryCell
           key={cell.chapter.index}
           match={match}
           cell={cell}
           current={cell.chapter.index === current}
-          told={told(story, cell.chapter, reached, done)}
-          limit={Math.max(-1, ...marks[index]!.filter((at) => at <= reached))}
           lane={lane}
           length={length}
           label={label}

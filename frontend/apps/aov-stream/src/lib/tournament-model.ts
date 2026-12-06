@@ -117,6 +117,21 @@ export function plainNote(note: string) {
 }
 
 /**
+ * What leads the name of the best player of a match in a note, as the backend reads it to link the player: a line that
+ * starts with "MVP", its Vietnamese word for the match and what it says in brackets, or Liquipedia's "Player of the
+ * Match" or "Finals MVP" anywhere in a line. Its name and the rest of the line follow.
+ */
+const MVP_LEAD = /(?:^MVP(?: trận)?(?: \([^)]*\))?|Player of the Match(?: - Finals? MVP)?|Finals? MVP): .*$/
+
+/** The lines of a plain note without what they say of the best player of the match, where a plate shows them. */
+export const withoutMvp = (note: string) =>
+  note
+    .split("\n")
+    .map((line) => line.replace(MVP_LEAD, "").trim())
+    .filter(Boolean)
+    .join("\n")
+
+/**
  * A series name without the pairing ("Round 18 · FPL vs SGP" reads "Round 18"): the teams stand beside it. A series
  * without a name reads its title in `locale`.
  */

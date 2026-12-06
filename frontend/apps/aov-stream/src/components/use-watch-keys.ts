@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent } from "react"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import type { VideoForm } from "../lib/video-form"
 import { watchCommand, type WatchCommand } from "../lib/watch-keys"
 import { useWatch } from "./use-watch"
@@ -26,7 +25,6 @@ const HELD: readonly WatchCommand[] = ["BACK_10", "ON_10", "BACK_5", "ON_5"]
 
 /** The shortcuts of the video where it is seen: in the room of its match, and beside its small player. */
 export function useWatchKeys(form: VideoForm) {
-  const wide = usePageLayout() === "wide"
   const wanted = useWatch((view) => view.keys)
   const on = wanted && form !== "none"
   const back = useWayBack()
@@ -43,7 +41,7 @@ export function useWatchKeys(form: VideoForm) {
     GAME_ON: () => watch.game(1),
     SKIP: () => watch.skip(),
     MUTE: () => watch.mute(),
-    SIZE: () => (form === "mini" ? back() : watch.shrink()),
+    TO_ROOM: back,
     HELP: () => watch.show("KEYS"),
   }
   const press = useEffectEvent((event: KeyboardEvent) => {
@@ -58,8 +56,8 @@ export function useWatchKeys(form: VideoForm) {
       here: place?.seriesId === match?.seriesId,
       bare: place?.room.dataset.shape === "bare",
     })
-    // A narrow window has no small player, so there is nothing to change the size to.
-    if (!command || (command === "SIZE" && !wide)) return
+    // The way back to the room is from the small player, which a narrow window does not have.
+    if (!command || (command === "TO_ROOM" && form !== "mini")) return
     event.preventDefault()
     if (!event.repeat || HELD.includes(command)) run[command]()
   })

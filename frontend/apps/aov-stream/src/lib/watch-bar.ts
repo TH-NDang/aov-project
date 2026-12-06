@@ -138,11 +138,8 @@ function spaced(marks: BarMark[], { left, width }: BarCell["parts"][number], lon
   })
 }
 
-/**
- * The marks of a cell: where each stands, how high it is, and whose. What the viewer has yet to come to tells that
- * something happens, not who did it.
- */
-export function marksOf(cell: BarCell, reached: number): BarMark[] {
+/** The marks of a cell: where each stands, how high it is, and whose. */
+export function marksOf(cell: BarCell): BarMark[] {
   const { chapter } = cell
   return cell.parts.flatMap((box) => {
     const { part, left, width } = box
@@ -151,16 +148,7 @@ export function marksOf(cell: BarCell, reached: number): BarMark[] {
       if (second == null || second < part.from || second > part.to) return
       const at = part.at + second - part.from
       const x = left + ((second - part.from) / part.seconds) * width
-      const ahead = at > reached
-      marks.push({
-        ...mark,
-        team: ahead ? null : mark.team,
-        x,
-        height: height ?? MARK_HEIGHTS[mark.kind],
-        at,
-        second,
-        ahead,
-      })
+      marks.push({ ...mark, x, height: height ?? MARK_HEIGHTS[mark.kind], at, second })
     }
     if (part.kind === "PLAY") {
       const counted = chapter.fights.filter((fight) => fight.lives)
@@ -171,23 +159,17 @@ export function marksOf(cell: BarCell, reached: number): BarMark[] {
           add(moment.second, { team: moment.team, kind: moment.kind, moment })
       }
       // A fight that took lives stands where it ended: one mark for each team, the taller the more lives it took.
-      // Ahead of the viewer it is one mark of them all.
       for (const fight of chapter.fights) {
         const { lives, until } = fight
         if (!lives || until == null) continue
-        if (part.at + until - part.from > reached) {
-          if (lives.A + lives.B) add(until, { team: null, kind: "KILL", fight }, livesHeight(lives.A + lives.B))
-          continue
-        }
         for (const team of ["A", "B"] as const)
           if (lives[team]) add(until, { team, kind: "KILL", fight }, livesHeight(lives[team]))
       }
     }
     // The fights come after the moments; spacing moves each mark on from the one before it, so they go in order.
     marks.sort((a, b) => a.x - b.x)
-    const lane = (team: WatchTeam | null) => marks.filter((mark) => !mark.ahead && mark.team === team)
-    for (const own of [marks.filter(({ ahead }) => ahead), lane("A"), lane("B"), lane(null)])
-      spaced(own, box, cell.mark)
+    const lane = (team: WatchTeam | null) => marks.filter((mark) => mark.team === team)
+    for (const own of [lane("A"), lane("B"), lane(null)]) spaced(own, box, cell.mark)
     return marks
   })
 }
@@ -196,7 +178,7 @@ export function marksOf(cell: BarCell, reached: number): BarMark[] {
 const NEAR = 6
 
 /** What stands under a point of the bar: a cell, its part, the second there, and the mark near it. */
-export function readAt(bar: Bar, x: number, reached: number): BarRead | null {
+export function readAt(bar: Bar, x: number): BarRead | null {
   const cell = bar.cells.find(({ left, width }) => x >= left && x <= left + width)
   if (!cell) return null
   if (cell.chip) return { cell, part: null, second: null, mark: null, x: cell.left + cell.width / 2 }
@@ -205,7 +187,7 @@ export function readAt(bar: Bar, x: number, reached: number): BarRead | null {
   if (!at) return { cell, part: null, second: null, mark: null, x }
   const { part, left, width } = at
   let mark: BarMark | null = null
-  for (const other of marksOf(cell, reached)) {
+  for (const other of marksOf(cell)) {
     const away = Math.abs(other.x - inner)
     if (away <= NEAR && (!mark || away < Math.abs(mark.x - inner))) mark = other
   }

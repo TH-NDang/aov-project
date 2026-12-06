@@ -14,9 +14,8 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
 import { pressAt, staffBars, xOf } from "../../../lib/watch-bar"
-import { toStory } from "../../../lib/watch-place"
-import { staffMarks, staffRead, staffTicks, staffTimes, type StaffMark } from "../../../lib/watch-staff"
-import { lastOf } from "../../../lib/watch-story"
+import { teamsDown, toStory } from "../../../lib/watch-place"
+import { staffMarks, staffRead, staffTicks, type StaffMark } from "../../../lib/watch-staff"
 import type { BarCell, BarRead, Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { readWords, shortName, type Say } from "../../../lib/watch-words"
 import { currentGame } from "./story-bar"
@@ -48,7 +47,11 @@ function play(read: BarRead | null) {
 /** The side of the map a team played a game on, which colours its lane. */
 const sideOf = (chapter: Chapter, team: WatchTeam | null) => (team && chapter.sides[team]) || undefined
 
-/** One mark: a button where it can be watched from, a dot on the line where the viewer has yet to come to it. */
+/** The lane of a team: the one on the blue side has the lane over the line. */
+const laneOf = (chapter: Chapter, team: WatchTeam | null) =>
+  team ? (teamsDown(chapter)[0] === team ? "up" : "down") : undefined
+
+/** One mark: a button that plays the video from a little before it. */
 function StaffMarkView({
   cell,
   mark,
@@ -68,8 +71,6 @@ function StaffMarkView({
 }) {
   const { chapter } = cell
   const style = { "--x": `${mark.x}px` } as CSSProperties
-  if (mark.kind === "AHEAD")
-    return <span className="tn-watch-staff-mark" data-kind="AHEAD" style={style} aria-hidden="true" />
   const team = mark.kind === "OBJECTIVE" || mark.kind === "KILL" ? mark.team : mark.mark.team
   return (
     <button
@@ -77,7 +78,7 @@ function StaffMarkView({
       type="button"
       className="tn-watch-staff-mark"
       data-kind={mark.kind}
-      data-team={team ?? undefined}
+      data-lane={laneOf(chapter, team)}
       data-side={sideOf(chapter, team)}
       data-highlight={(mark.kind === "FIGHT" && mark.fight.highlight) || undefined}
       style={style}
@@ -104,11 +105,11 @@ function markLabel(read: BarRead, match: WatchMatch, text: Say) {
   return [text(`Xem từ ${time}`, `Watch from ${time}`), what].filter(Boolean).join(": ")
 }
 
-/** The heads of the two lanes: whose lane is above the line and whose below it. */
+/** The heads of the two lanes: whose lane is above the line, the blue side's, and whose below it. */
 function StaffHeads({ match, chapter, names }: { match: WatchMatch; chapter: Chapter; names: boolean }) {
   return (
     <span className="tn-watch-staff-heads" aria-hidden="true">
-      {(["A", "B"] as const).map((team) => {
+      {teamsDown(chapter).map((team) => {
         const { logoUrl, logoDarkUrl } = match.teams[team]
         const name = shortName(match, team)
         return (
@@ -141,16 +142,12 @@ export function WatchStaff({
   const sizes = SIZES[size]
   const track = Math.max(0, width - sizes.side * 2 - sizes.head)
   const current = useWatch(currentGame)
-  const reached = useWatch((view) => view.reached)
   const chapter = story.chapters[current]
   const { shown, all } = useMemo(() => staffBars(story, current, track), [story, current, track])
   const cell = shown.cells[0]
-  const times = useMemo(() => (cell ? staffTimes(cell) : []), [cell])
-  // What is drawn changes as the viewer comes to the next mark, not with every second.
-  const limit = lastOf(times, (time) => time <= reached) ?? -1
-  const marks = useMemo(() => (cell ? staffMarks(cell, limit) : []), [cell, limit])
+  const marks = useMemo(() => (cell ? staffMarks(cell) : []), [cell])
   const ticks = useMemo(() => (cell ? staffTicks(cell) : []), [cell])
-  const pressed = useMemo(() => marks.filter(({ kind }) => kind !== "AHEAD").sort((a, b) => a.x - b.x), [marks])
+  const pressed = useMemo(() => [...marks].sort((a, b) => a.x - b.x), [marks])
   const [stop, setStop] = useState(0)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const [read, setRead] = useState<BarRead | null>(null)

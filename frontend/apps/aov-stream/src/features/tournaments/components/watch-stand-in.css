@@ -1,10 +1,4 @@
 /* In the place of the companion while that is on its way, or where it could not be loaded. */
-.tn-room-way-out {
-  display: flex;
-  min-height: 40px;
-  flex: none;
-  align-items: center;
-}
 .tn-room-wait {
   min-height: 24px;
   flex: 1;

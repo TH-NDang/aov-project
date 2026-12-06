@@ -186,26 +186,26 @@ test("every kind has its words, for one and for several", () => {
   assert.equal(rowWords(row("NOTE", 1), sgp, vi), "Diễn biến")
 })
 
-test("a point of the bar reads what was done, and only the kind of what is ahead", () => {
+test("a point of the bar reads what was done there, also ahead of the video", () => {
   const bar = barOf(sgp.story, 1300, 2)
   const read = (x: number, text: Say) => {
-    const { game, time, what } = readWords(readAt(bar, x, 3259)!, sgp, text)
+    const { game, time, what } = readWords(readAt(bar, x)!, sgp, text)
     return [game, time, what].join(" | ")
   }
   assert.equal(read(372, vi), "Ván 2 | 9:42 | BME phá trụ")
   assert.equal(read(372, en), "Game 2 | 9:42 | BME destroyed a tower")
   assert.equal(read(455, vi), "Ván 3 | cấm chọn | ")
   assert.equal(read(455, en), "Game 3 | draft | ")
-  assert.equal(read(1218, vi), "Ván 6 | 2:10 | Rồng")
-  assert.equal(read(1218, en), "Game 6 | 2:10 | Abyssal Dragon")
-  assert.equal(read(600, vi), "Ván 3 | 8:12 | Tà thần Caesar")
+  assert.equal(read(1218, vi), "Ván 6 | 2:10 | SGP hạ Rồng")
+  assert.equal(read(1218, en), "Game 6 | 2:10 | SGP took the Abyssal Dragon")
+  assert.equal(read(600, vi), "Ván 3 | 8:12 | SGP hạ 2 tà thần Caesar")
   assert.equal(read(285, vi), "Ván 2 | 0:23 | ")
   assert.equal(read(1140, vi), "Ván 6 | cấm chọn | ")
 })
 
 test("a game without a time reads that it has none", () => {
   const own = barOf(bru.story, 1300, 0)
-  const blank = readAt(own, own.cells[5]!.left + 10, 0)!
+  const blank = readAt(own, own.cells[5]!.left + 10)!
   assert.deepEqual(readWords(blank, bru, vi), { game: "Ván 6", time: "", what: "chưa có mốc" })
 })
 

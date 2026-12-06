@@ -59,7 +59,8 @@
   color: var(--hub-accent-strong);
   font-weight: 600;
 }
-/* What the board says too is left out first, and whole: short of room it wraps under the one line that is seen. */
+/* What the bar under the video says too is left out first, and whole: short of room it wraps under the one line that is
+   seen. */
 .tn-room-now > p[data-spare] {
   display: flex;
   flex-wrap: wrap;
@@ -83,34 +84,10 @@
   flex: none;
   margin: 0 -9px 0 auto;
 }
-.tn-room-leave {
-  display: flex;
-  flex: none;
-  margin: 0 -8px 0 auto;
-}
-.tn-room-ahead + .tn-room-leave {
-  margin-left: 0;
-}
 .tn-room-steps {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-.tn-room-steps > time {
-  min-width: 62px;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 34px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  text-align: center;
-}
-.tn-room-took {
-  margin-right: 9px;
-  color: var(--hub-text-soft);
-  font-size: 14px;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
 }
 .tn-room[data-density="mid"] .tn-room-now {
   min-height: 42px;
@@ -133,9 +110,6 @@
 }
 .tn-room[data-phone] .tn-room-ahead {
   margin-right: 0;
-}
-.tn-room[data-phone] .tn-room-took {
-  margin-right: 4px;
 }
 .tn-room[data-phone] .tn-room-steps {
   gap: 0;

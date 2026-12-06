@@ -31,9 +31,9 @@ function playWords(chapter: Chapter, length: WatchLength, text: Say) {
 }
 
 /** The button of a game, for who cannot see its winner's logo. */
-export function pressWords(match: WatchMatch, chapter: Chapter, length: WatchLength, told: boolean, text: Say) {
+export function pressWords(match: WatchMatch, chapter: Chapter, length: WatchLength, text: Say) {
   const play = playWords(chapter, length, text)
-  const winner = told && chapter.winner ? shortName(match, chapter.winner) : null
+  const winner = chapter.winner ? shortName(match, chapter.winner) : null
   return winner ? text(`${play}, ${winner} thắng`, `${play}, won by ${winner}`) : play
 }
 
@@ -49,14 +49,12 @@ function StoryLabel({
   match,
   cell: { chapter, chip, blank, width },
   current,
-  told,
   length,
   pressed,
 }: {
   match: WatchMatch
   cell: BarCell
   current: boolean
-  told: boolean
   length: WatchLength
   pressed: boolean
 }) {
@@ -64,7 +62,7 @@ function StoryLabel({
   const words = (
     <>
       {chip ? chapter.number : gameWords(chapter.number, text)}
-      {told && <StoryWinner match={match} chapter={chapter} />}
+      <StoryWinner match={match} chapter={chapter} />
       {!chip && !blank && chapter.length != null && width > LABEL_LENGTH && <small>{clock(chapter.length)}</small>}
     </>
   )
@@ -79,7 +77,7 @@ function StoryLabel({
       type="button"
       className="tn-story-label"
       aria-current={current || undefined}
-      aria-label={pressWords(match, chapter, length, told, text)}
+      aria-label={pressWords(match, chapter, length, text)}
       title={playWords(chapter, length, text)}
       data-chip={chip || undefined}
       onClick={() => playGame(chapter, match.cuts)}
@@ -119,15 +117,14 @@ function pieceStyles({ cuts }: WatchMatch, { index }: Chapter, { from, to, secon
 }
 
 /**
- * A game of the story: its name, its draft and its play with a line through the middle, and the marks of both teams.
- * How much of it the video has passed is drawn from `--story-at`, which follows the video without a render.
+ * A game of the story: its name with its winner, its draft and its play with a line through the middle, and the marks
+ * of both teams. How much of it the video has passed is drawn from `--story-at`, which follows the video without a
+ * render.
  */
 export const StoryCell = memo(function StoryCell({
   match,
   cell,
   current,
-  told,
-  limit,
   lane,
   length,
   label,
@@ -137,8 +134,6 @@ export const StoryCell = memo(function StoryCell({
   match: WatchMatch
   cell: BarCell
   current: boolean
-  told: boolean
-  limit: number
   lane: number
   length: WatchLength
   label: "PRESSED" | "READ" | null
@@ -152,14 +147,7 @@ export const StoryCell = memo(function StoryCell({
   return (
     <div className="tn-story-cell" style={{ left, width }}>
       {label && (
-        <StoryLabel
-          match={match}
-          cell={cell}
-          current={current}
-          told={told}
-          length={length}
-          pressed={label === "PRESSED"}
-        />
+        <StoryLabel match={match} cell={cell} current={current} length={length} pressed={label === "PRESSED"} />
       )}
       <span className="tn-story-parts" aria-hidden="true">
         {chip && <Stretch kind="PLAY" at={chapter.parts[0]!.at} seconds={chapter.seconds} left={0} width={width} />}
@@ -177,7 +165,7 @@ export const StoryCell = memo(function StoryCell({
           {!crossed && width >= BLANK_WORDS && text("chưa có mốc", "not timed yet")}
         </span>
       )}
-      {marks && <StoryMarks cell={cell} limit={limit} lane={lane} />}
+      {marks && <StoryMarks cell={cell} lane={lane} />}
     </div>
   )
 })

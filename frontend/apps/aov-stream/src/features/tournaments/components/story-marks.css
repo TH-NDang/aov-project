@@ -1,4 +1,4 @@
-/* What happened in a game, one mark each; those still ahead stand on the line of both teams and are paler. */
+/* What happened in a game, one mark each, in the lane of the team it belongs to; a note stands on the line. */
 .tn-story-marks {
   position: absolute;
   top: var(--story-staff);
@@ -8,9 +8,6 @@
 }
 .tn-story-marks > rect {
   fill: var(--aov-stream-cream);
-}
-.tn-story-marks > rect[data-ahead] {
-  opacity: 0.46;
 }
 @media (forced-colors: active) {
   .tn-story-marks > rect {

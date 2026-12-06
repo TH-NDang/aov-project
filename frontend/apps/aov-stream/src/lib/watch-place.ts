@@ -133,6 +133,13 @@ export function scoreAt(match: Scored, place: Place | null): Score {
   return scoreAfter(match, endedAt(place))
 }
 
+/**
+ * The teams of a game from top to bottom: the one on the blue side first, as the recorder of the Admin draws them, so
+ * they change places from game to game. Where nobody recorded the sides the first team of the match is on top.
+ */
+export const teamsDown = ({ sides }: Pick<Chapter, "sides">): [WatchTeam, WatchTeam] =>
+  sides.B === "BLUE" || sides.A === "RED" ? ["B", "A"] : ["A", "B"]
+
 const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"]
 /** Seconds after the last recorded moment from which the counts may be behind, unless the game ends within them. */
 export const SILENT = 90
@@ -196,13 +203,4 @@ export function usedBefore(story: Story, chapter: Chapter): UsedGame[] {
       )
     return used
   })
-}
-
-/** Whether the viewer has come far enough into the story to be told who won a game. */
-export function told(story: Story, chapter: Chapter, reached: number, done: boolean): boolean {
-  if (done) return true
-  const part = chapter.parts.at(-1)
-  if (part && timed(chapter)) return reached >= part.at + chapter.end + WATCH.tell - part.from
-  const next = story.chapters.slice(chapter.index + 1).find((later) => later.parts.length > 0)
-  return !!next && reached > next.parts[0].at
 }

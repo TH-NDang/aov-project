@@ -1,4 +1,7 @@
-/* Both teams of a game: heads, bans and five seats each, while it is drafted and while it is played. */
+/*
+ * How a game ended, beside its video: the blue side on top and the red one under it, each with its head, a row of
+ * what it banned and took, and five seats; the lanes stand between the two.
+ */
 .tn-room-board {
   display: grid;
   min-width: 0;
@@ -52,6 +55,23 @@
   font-size: 14px;
   font-weight: 700;
 }
+.tn-room-won {
+  --victory-size: 13px;
+}
+.tn-room[data-density="tight"] .tn-room-won {
+  --victory-size: 11px;
+}
+/* The bans keep to the margin, what the team took to the other one, or to a line of its own where both do not fit. */
+.tn-room-tally {
+  display: flex;
+  min-height: var(--room-ban);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.tn-room-tally > .tn-room-counts {
+  margin-left: auto;
+}
 /* The bans of a side, behind the one "no" sign that says what they are. */
 .tn-room-ban-row {
   display: flex;
@@ -70,16 +90,9 @@
 .tn-room-bans > li {
   display: flex;
 }
-@container tn-room-side (max-width: 270px) {
-  .tn-room:not([data-density="tight"]) .tn-room-bans {
-    --room-ban: 28px;
-    gap: 4px;
-  }
-}
 .tn-room-ban {
   --reference-size: 100%;
   --reference-radius: var(--aov-radius-control);
-  position: relative;
   display: flex;
   width: var(--room-ban);
   height: var(--room-ban);
@@ -92,39 +105,62 @@
   border-radius: inherit;
   background: var(--hub-plate);
 }
-/* Drawn small, pressed at the size of every button. */
-button.tn-room-ban::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: calc((var(--room-ban) - var(--room-target)) / 2) -2.5px;
+/* What a team took over the game, from the other margin. */
+.tn-room-counts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
-button.tn-room-ban:is(:hover, :focus-visible) {
-  outline: 2px solid var(--hub-accent);
-  outline-offset: 1px;
+.tn-room-counts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
-/* What is still to be decided: a quiet plate, with the lane it is for where it is a seat. */
-.tn-room-blank {
-  display: grid;
-  width: 100%;
-  place-items: center;
-  border: 1px solid var(--room-line);
-  border-radius: var(--hub-radius-sm);
-  background: var(--room-fill);
+.tn-room-counts > span > svg {
+  flex: none;
+  color: var(--hub-text-soft);
+}
+.tn-room-counts > span[data-none] {
   color: var(--hub-muted);
-  aspect-ratio: 1;
+  font-weight: 500;
 }
-.tn-room-blank > svg {
-  opacity: 0.72;
+/* A narrow side keeps both on one line: smaller bans, closer counts. */
+@container tn-room-side (max-width: 340px) {
+  .tn-room-tally {
+    --room-ban: 22px;
+    column-gap: 8px;
+  }
+  .tn-room-ban-row {
+    gap: 4px;
+  }
+  .tn-room-bans {
+    gap: 3px;
+  }
+  .tn-room-counts {
+    gap: 7px;
+  }
+  .tn-room-counts > span {
+    gap: 2px;
+  }
+  .tn-room-counts > span > svg {
+    width: 15px;
+    height: 15px;
+  }
 }
-.tn-room-bans .tn-room-blank {
-  width: var(--room-ban);
-  border-radius: var(--aov-radius-control);
+/* The record stops before the game does, so there may be more. */
+.tn-room-counts[data-behind] > span {
+  color: var(--hub-muted);
 }
-/* A seat of a game that has begun, whose hero nobody recorded. */
-.tn-room-blank[data-unknown] {
-  border-color: transparent;
-  background: var(--hub-sunken);
+@media (forced-colors: active) {
+  .tn-room-counts > span > svg {
+    color: CanvasText;
+  }
 }
 /* The faces stand on both margins; a long name may hang over its face, but never onto the next one. */
 .tn-room-seats {
@@ -146,11 +182,29 @@ button.tn-room-ban:is(:hover, :focus-visible) {
   min-width: 0;
   justify-items: center;
   gap: var(--room-name-gap);
-  border-radius: var(--hub-radius-sm);
   color: var(--hub-text-soft);
   font-size: 12px;
   line-height: 16px;
   text-align: center;
+}
+.tn-room-face {
+  position: relative;
+  display: grid;
+  width: 100%;
+}
+/* The MVP of the game wears the plate across the foot of the hero it played. */
+.tn-room-mvp {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  translate: -50% 0;
+}
+/* A seat whose hero nobody recorded. */
+.tn-room-blank {
+  width: 100%;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-sunken);
+  aspect-ratio: 1;
 }
 .tn-room-seat > span:nth-child(2) {
   --start: var(--over);
@@ -176,36 +230,6 @@ li:last-child > .tn-room-seat > span:nth-child(2) {
 }
 .tn-room-seat > span[data-hero] {
   color: var(--hub-muted);
-}
-button.tn-room-seat:is(:hover, :focus-visible) {
-  outline: none;
-  color: var(--hub-text);
-}
-button.tn-room-seat:is(:hover, :focus-visible) > :first-child {
-  outline: 2px solid var(--hub-accent);
-  outline-offset: 1px;
-}
-.tn-room-turn {
-  display: flex;
-  height: var(--room-axis);
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--hub-muted);
-  font-size: 12px;
-  line-height: 14px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.tn-room-turn:empty {
-  gap: 0;
-}
-.tn-room-turn::before,
-.tn-room-turn::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: var(--room-line);
 }
 .tn-room-lanes {
   display: grid;

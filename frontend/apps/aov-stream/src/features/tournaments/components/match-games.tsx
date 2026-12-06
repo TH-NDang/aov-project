@@ -1,10 +1,11 @@
 import type { VideoLink } from "@aov/community-contracts"
+import type { ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { otherMatchVideos } from "../../../lib/match-model"
-import { plainNote } from "../../../lib/tournament-model"
+import { plainNote, withoutMvp } from "../../../lib/tournament-model"
 import type { WatchMatch } from "../../../lib/watch-types"
 import { GameRow } from "./game-card"
 import { matchStatus } from "./match-row"
@@ -59,18 +60,32 @@ function OtherVideos({ links }: { links: VideoLink[] }) {
  * What is said of a match beside its games: its note, where it comes from unless that is the video on the page,
  * re-streams to watch elsewhere, and with `pair` the way to every game of its two teams against each other.
  */
-export function MatchNotes({ match, film, pair = false }: { match: Match; film: WatchMatch | null; pair?: boolean }) {
+export function MatchNotes({
+  match,
+  film,
+  pair = false,
+  best,
+}: {
+  match: Match
+  film: WatchMatch | null
+  pair?: boolean
+  /** The plate of the best player of the match, where the page shows it nowhere else. */
+  best?: ReactNode
+}) {
   const { text } = useStreamLocale()
   const { entry, list, series } = match
-  const note = plainNote(series?.note || "")
+  // A recorded best player is shown on a plate, in the head of the match or here, so the note no longer names them.
+  const said = plainNote(series?.note || "")
+  const note = series?.mvpPlayerId ? withoutMvp(said) : said
   const link = series?.sourceUrl || entry?.competition.content.plan.sourceUrl
   // A video that can be watched here is what the head leads to.
   const video = link && readVideoLink(link)?.providerVideoId
   const source = video && film?.story.videos.includes(video) ? null : link
   const others = otherMatchVideos(series, list)
-  if (!note && !source && !others.length && !(pair && entry)) return null
+  if (!best && !note && !source && !others.length && !(pair && entry)) return null
   return (
     <footer className="tn-footnote">
+      {best}
       {note && <p>{note}</p>}
       {pair && entry && <PairGamesLink entry={entry} shown={list.length} />}
       {source && (

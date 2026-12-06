@@ -14,8 +14,8 @@ type Slot = "a" | "b"
 type Text = (vi: string, en: string) => string
 type Line = { label: string; a: string; b: string; shares?: [number, number]; ahead: Slot | null }
 
-/** How many of each team's latest matches stand under a video on the page, and on a page without one. */
-const LATEST = { video: 3, page: 5 }
+/** How many of each team's latest matches stand under its name. */
+const LATEST = 5
 
 const rate = (won: number, lost: number) => (won + lost ? won / (won + lost) : 0)
 const ahead = (a: number, b: number): Slot | null => (a === b ? null : a > b ? "a" : "b")
@@ -109,16 +109,14 @@ function Latest({ marks, team, slot }: { marks: FormMark[]; team: MatchSide; slo
 
 /**
  * How the two teams came into the match, facing each other as their lineups do: their records, their meetings and
- * their latest matches, all from what was played before it, so the section tells nothing a video still has to show.
- * Under a video that stands on the page it is `small`, with fewer of the latest matches.
+ * their latest matches, all from what was played before it.
  */
-export function TeamsBefore({ entry, small = false }: { entry: CompetitionMatch; small?: boolean }) {
+export function TeamsBefore({ entry }: { entry: CompetitionMatch }) {
   const { text, languageTag } = useStreamLocale()
   const [a, b] = matchSides(entry, languageTag)
   if (!a.teamId || !b.teamId || !a.known || !b.known) return null
   const before = matchesBefore(entry, competitionMatches([entry.competition]))
-  const size = small ? LATEST.video : LATEST.page
-  const [one, two] = [sideBefore(before, a.teamId, size), sideBefore(before, b.teamId, size)]
+  const [one, two] = [sideBefore(before, a.teamId, LATEST), sideBefore(before, b.teamId, LATEST)]
   if (!one.record.played && !two.record.played) return null
   const both = one.record.played > 0 && two.record.played > 0
   const met = both ? meetingsBefore(before, a.teamId, b.teamId) : []
@@ -158,7 +156,7 @@ export function TeamsBefore({ entry, small = false }: { entry: CompetitionMatch;
           <small>{text("trong giải này", "in this tournament")}</small>
         </h2>
       </div>
-      <div className="tn-before" data-small={small || undefined}>
+      <div className="tn-before">
         <Head team={a} side={one} slot="a" />
         <Head team={b} side={two} slot="b" />
         {both && (

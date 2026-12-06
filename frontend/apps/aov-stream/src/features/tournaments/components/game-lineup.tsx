@@ -8,7 +8,6 @@ import { StreamImage } from "../../../components/stream-image"
 import { Tip } from "../../../components/stream-tip"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { banPlaces, inventoryTimes, lineupRecord } from "../../../lib/build-view"
-import { recordWords } from "../../../lib/build-words"
 import { laneName } from "../../../lib/feed-words"
 import { draftTurns, laneDuels } from "../../../lib/series-model"
 import { present, seriesSides } from "../../../lib/tournament-model"
@@ -168,15 +167,14 @@ export function GameLineup({ game }: { game: PublishedGame }) {
   const board = wide && shown !== "ITEMS"
   const places = banPlaces(sides)
   const turns = draftTurns(game)
-  // A game that names nobody says so under the lineup, with what else it lacks.
+  // A side whose players nobody named says so once, in its head, and its seats need not.
   const unnamed = (side: GameSide) =>
-    record.players > 0 && side.participants.length > 0 && side.participants.every((seat) => !nicknameOf(game, seat))
-  const told = { a: !record.players || unnamed(a), b: !record.players || unnamed(b) }
-  const words = recordWords(at == null ? record : lineupRecord(game, at), text, at)
+    side.participants.length > 0 && side.participants.every((seat) => !nicknameOf(game, seat))
+  const told = { a: unnamed(a), b: unnamed(b) }
   const head = { game, places, facing: !board, turns }
   const heads = {
-    a: <SideHead {...head} side={a} slot="a" told={unnamed(a)} />,
-    b: <SideHead {...head} side={b} slot="b" told={unnamed(b)} />,
+    a: <SideHead {...head} side={a} slot="a" told={told.a} />,
+    b: <SideHead {...head} side={b} slot="b" told={told.b} />,
   }
   return (
     <section className="tn-block" aria-labelledby="game-lineup">
@@ -217,7 +215,6 @@ export function GameLineup({ game }: { game: PublishedGame }) {
         })}
         {board && heads.b}
       </div>
-      {words.length > 0 && <p className="tn-lineup-note">{words.join(" ")}</p>}
     </section>
   )
 }

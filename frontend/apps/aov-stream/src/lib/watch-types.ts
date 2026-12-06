@@ -176,7 +176,6 @@ export type BarMark = {
   height: number
   at: number
   second: number
-  ahead: boolean
   moment?: WatchMoment
   /** The fight a kill was taken in. */
   fight?: WatchFight

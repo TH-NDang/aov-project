@@ -4,14 +4,13 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
-import { mvpOf } from "../../../lib/crew-model"
 import { dayMonthInZone, matchClock } from "../../../lib/match-time"
 import { firstOf } from "../../../lib/watch-follow"
 import type { RoomNext, RoomSide } from "../../../lib/watch-match"
-import type { Chapter, WatchMatch } from "../../../lib/watch-types"
+import type { WatchMatch } from "../../../lib/watch-types"
 import type { RoomFacts } from "./watch-facts"
 import { RoomGo, RoomPress } from "./watch-icon"
-import { RoomMvp } from "./watch-next"
+import { MvpFact } from "./competition-people"
 import "./watch-after.css"
 import { BestOf } from "../../../components/abbr"
 
@@ -64,17 +63,17 @@ function NextMatch({ next }: { next: RoomNext }) {
 }
 
 /**
- * After the last game that is recorded: who played best, the match from its start again, and the one after it. While
- * the result is not final there may be games still to be timed.
+ * After the last game that is recorded, under how it ended: who played best in the whole match on the plate of their
+ * honour, the match from its start again, and the one after it. While the result is not final there may be games
+ * still to be timed.
  */
-export function WatchAfter({ match, facts, chapter }: { match: WatchMatch; facts: RoomFacts; chapter: Chapter }) {
+export function WatchAfter({ match, facts }: { match: WatchMatch; facts: RoomFacts }) {
   const { text } = useStreamLocale()
   const length = useWatch((view) => view.length)
-  const mvp = match.finished ? facts.mvp : mvpOf(chapter.game.content.mvpPlayerId, chapter.game.players)
   const first = firstOf(match.story, match.cuts, length)
   return (
     <div className="tn-room-after">
-      {mvp && <RoomMvp player={mvp} chapter={match.finished ? undefined : chapter} honour={facts.honour} />}
+      {match.finished && facts.mvp && <MvpFact honour={facts.honour} player={facts.mvp} />}
       {!match.finished && (
         <p className="tn-room-note">
           {text("Các ván sau chưa có mốc trên video.", "The later games are not timed on the video yet.")}

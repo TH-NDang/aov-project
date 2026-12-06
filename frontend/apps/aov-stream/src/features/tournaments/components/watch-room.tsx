@@ -6,7 +6,7 @@ import { showRoom } from "../../../components/video-place"
 import { watch } from "../../../components/watch-session"
 import { chatMissing, chatVideo, useChatRoom } from "../../../lib/use-live-chat"
 import { turnedOver } from "../../../lib/watch-shape"
-import type { RoomBar, WatchMatch } from "../../../lib/watch-types"
+import type { RoomBar, RoomShape, WatchMatch } from "../../../lib/watch-types"
 import { roomInside } from "./room-inside"
 import { useRoomShape } from "./use-room-shape"
 import type { RoomFacts } from "./watch-facts"
@@ -23,6 +23,16 @@ function barKind({ story, live }: WatchMatch, failed: boolean, chat: boolean): R
   if (!story.chapters.length || (live && story.level !== "TIMED")) return "NONE"
   return failed || story.level === "PLAIN" ? "TABS" : "STORY"
 }
+
+/** The sizes the room takes, which its parts read. */
+const sizesOf = (width: number, shape: RoomShape) =>
+  ({
+    "--room-w": `${width}px`,
+    "--room-video-w": `${shape.video.width}px`,
+    "--room-video-h": `${shape.video.height}px`,
+    "--room-side-w": `${shape.companion}px`,
+    "--room-bar-h": `${shape.bar}px`,
+  }) as CSSProperties
 
 /** A phone turned sideways while its video plays shows the room from its top. */
 function useTurned(room: RefObject<HTMLElement | null>, width: number, height: number) {
@@ -69,15 +79,7 @@ export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFact
       onAnimationEnd={() => setEntering(false)}
       tabIndex={-1}
       aria-label={text("Phòng xem", "Watch room")}
-      style={
-        {
-          "--room-w": `${width}px`,
-          "--room-video-w": `${shape.video.width}px`,
-          "--room-video-h": `${shape.video.height}px`,
-          "--room-side-w": `${shape.companion}px`,
-          "--room-bar-h": `${shape.bar}px`,
-        } as CSSProperties
-      }
+      style={sizesOf(width, shape)}
     >
       <h1 className="sr-only">{text(`${A.name} gặp ${B.name}`, `${A.name} vs ${B.name}`)}</h1>
       <button type="button" className="tn-room-stop" onClick={() => watch.focus()}>
@@ -91,6 +93,31 @@ export function WatchRoom({ match, facts }: { match: WatchMatch; facts: RoomFact
       >
         {(Inside) => <Inside match={match} facts={facts} kind={kind} shape={shape} width={width} />}
       </OnDemandPart>
+    </section>
+  )
+}
+
+/**
+ * In the place of the room while its video is on its way: as large as the room will be, so that the page under it stands
+ * still. Before the games of the match are known, the room of one that has been played.
+ */
+export function RoomStandIn({ match }: { match: WatchMatch | null }): ReactNode {
+  const { text } = useStreamLocale()
+  const kind = match ? barKind(match, false, match.live) : "STORY"
+  const { width, shape } = useRoomShape(kind)
+  return (
+    <section
+      className="tn-room tn-night"
+      data-shape={shape.shape}
+      data-density={shape.density}
+      data-phone={shape.phone || undefined}
+      data-chat={kind === "CHAT" || undefined}
+      aria-busy="true"
+      aria-label={text("Phòng xem", "Watch room")}
+      style={sizesOf(width, shape)}
+    >
+      <div className="tn-room-screen" />
+      <WatchStandIn shape={shape} />
     </section>
   )
 }

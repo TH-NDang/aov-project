@@ -3,7 +3,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import type { Score, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
 import type { RoomFacts } from "./watch-facts"
-import { RoomClose, RoomEnds, RoomShrink } from "./watch-icon"
+import { RoomEnds } from "./watch-icon"
 import { CopyLink } from "./watch-tools"
 import "./watch-line.css"
 import { BestOf } from "../../../components/abbr"
@@ -54,8 +54,6 @@ export function WatchLine({ match, facts }: { match: WatchMatch; facts: RoomFact
       </span>
       <RoomEnds>
         <CopyLink match={match} />
-        <RoomShrink />
-        <RoomClose />
       </RoomEnds>
     </div>
   )

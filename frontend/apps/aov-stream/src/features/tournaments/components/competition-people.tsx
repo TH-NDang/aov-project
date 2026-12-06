@@ -127,11 +127,16 @@ export function TeamStaff({ staff, teamId, people }: { staff?: StaffMember[] | n
 
 /**
  * The best player of a match or a game among the facts of its head, linked to the player's page once it is published:
- * a whole match's by its `honour`, a game's MVP by the `label` of its plate.
+ * a whole match's by its `honour`, a game's MVP by the `label` of its plate. `lead` sets it in the page's own words
+ * where it opens a quieter note.
  */
-export function MvpFact({ player, ...mark }: { player: NamedPlayer } & ({ honour: MatchHonour } | { label: string })) {
+export function MvpFact({
+  player,
+  lead = false,
+  ...mark
+}: { player: NamedPlayer; lead?: boolean } & ({ honour: MatchHonour } | { label: string })) {
   return (
-    <span className="tn-mvp">
+    <span className="tn-mvp" data-lead={lead || undefined}>
       {"honour" in mark ? <HonourBadge honour={mark.honour} /> : <MvpBadge label={mark.label} />}
       <b>
         <EntityPageLink kind="PLAYER" id={player.id} name={player.name} />

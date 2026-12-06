@@ -416,37 +416,7 @@ test("a game counts the seats each thing is recorded for", () => {
     ]),
   )
 
-  assert.deepEqual(record, {
-    seats: 3,
-    players: 1,
-    spells: 1,
-    enchantments: 1,
-    arcana: 0,
-    items: 2,
-    built: 1,
-    mainOnly: true,
-    atEnd: true,
-    unread: true,
-  })
-})
-
-test("an inventory seen before the end is not the one a game ended with", () => {
-  assert.equal(lineupRecord(game([seat({ equipmentSnapshots: [inventory(500, "boots")] })])).atEnd, false)
-})
-
-test("at a second of the game only the inventories seen by then count", () => {
-  const early = seat({ build: [step("spear")], equipmentSnapshots: [inventory(300, "boots")] })
-  const late = seat({ equipmentSnapshots: [inventory(700, "boots")] })
-  const record = lineupRecord(game([early, late]), 400)
-
-  assert.deepEqual([record.items, record.built], [1, 0])
-})
-
-test("more than one enchantment of a player is more than the main one", () => {
-  const both = [enchantment("a", true, 3), enchantment("b", false, 2)]
-  const record = lineupRecord(game([seat({ enchantments: { status: "KNOWN", entries: both } })]))
-
-  assert.equal(record.mainOnly, false)
+  assert.deepEqual(record, { spells: 1, enchantments: 1, items: 2 })
 })
 
 const bans = (...counts: number[]) =>

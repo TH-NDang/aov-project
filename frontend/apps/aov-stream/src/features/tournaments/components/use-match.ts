@@ -9,8 +9,11 @@ import { useNow } from "../../../lib/use-now"
 import { matchHeadOf, seriesHeadOf } from "./match-head"
 import { matchStatus } from "./match-row"
 
-/** How often the games of a match that is on now are read again. */
-const LIVE = 60_000
+/**
+ * How often the games of a match that is on now are read again: what is recorded of its broadcast is published within
+ * seconds of being saved, and shows here as soon after.
+ */
+const LIVE = 15_000
 
 /** A match read from its competition's plan, or from its games when it is opened by its series alone. */
 export function useMatch() {

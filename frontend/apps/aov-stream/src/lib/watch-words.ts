@@ -47,7 +47,7 @@ export function gameWords(number: number, text: Say): string {
   return text(`Ván ${number}`, `Game ${number}`)
 }
 
-/** The name of a kind, for a count and for a mark still ahead. */
+/** The name of a kind, for a count. */
 export const KIND_NAMES: Record<MomentKind, readonly [string, string]> = {
   KILL: ["Hạ gục", "Kills"],
   TURRET: ["Trụ", "Tower"],
@@ -192,13 +192,13 @@ export function readWords(read: BarRead, match: WatchMatch, text: Say): { game: 
   const { moment, fight } = mark ?? {}
   const at = moment?.at ?? fight?.from ?? videoToGame(chapter.zero, chapter.pauses, second)
   const time = clock(Math.min(chapter.length, at))
-  if (mark && fight)
-    return { game, time, what: mark.ahead ? text("Giao tranh", "Fight") : fightWords(fight, match, text) }
+  if (mark && fight) return { game, time, what: fightWords(fight, match, text) }
   if (!mark || !moment) return { game, time, what: "" }
-  const what = mark.ahead
-    ? text(...KIND_NAMES[moment.kind])
-    : doneWords(moment.team, moment.title, [{ kind: moment.kind, count: moment.count }], match, text)
-  return { game, time, what }
+  return {
+    game,
+    time,
+    what: doneWords(moment.team, moment.title, [{ kind: moment.kind, count: moment.count }], match, text),
+  }
 }
 
 /** The end of a game or of the match, with the score it leaves. */

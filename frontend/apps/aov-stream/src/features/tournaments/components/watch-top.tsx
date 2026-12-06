@@ -1,10 +1,9 @@
 import { Link } from "react-router"
 import type { RoomFacts } from "./watch-facts"
-import { RoomClose, RoomEnds, RoomShrink } from "./watch-icon"
 import "./watch-top.css"
 import { BestOf } from "../../../components/abbr"
 
-/** The way up from the room, what match it is, and out of it. */
+/** The way up from the room, and what match it is. */
 export function WatchTop({ facts: { up, round, bestOf } }: { facts: RoomFacts }) {
   return (
     <div className="tn-room-top">
@@ -17,10 +16,6 @@ export function WatchTop({ facts: { up, round, bestOf } }: { facts: RoomFacts })
           <BestOf games={bestOf} />
         </span>
       </p>
-      <RoomEnds>
-        <RoomShrink />
-        <RoomClose />
-      </RoomEnds>
     </div>
   )
 }
