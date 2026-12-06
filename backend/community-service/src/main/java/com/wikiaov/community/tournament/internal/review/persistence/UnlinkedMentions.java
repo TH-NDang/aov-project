@@ -19,9 +19,10 @@ public class UnlinkedMentions {
     /**
      * What leads the name of a match's best player in a note: a line that starts with "MVP" and its Vietnamese word for
      * the match, which may say in brackets that it is the final's, or Liquipedia's "Player of the Match: " anywhere in a
-     * line, as "Player of the Match - Finals MVP: " in a final. A line that lists the MVP of each game is none.
+     * line, as "Player of the Match - Finals MVP: " or a bare "Finals MVP: " in a final. A line that lists the MVP of
+     * each game is none.
      */
-    private static final String SERIES_MVP_LEAD = "(?:^|\\n)MVP(?: trận)?(?: \\([^)\\n]*\\))?|Player of the Match(?: - Finals? MVP)?";
+    private static final String SERIES_MVP_LEAD = "(?:^|\\n)MVP(?: trận)?(?: \\([^)\\n]*\\))?|Player of the Match(?: - Finals? MVP)?|Finals? MVP";
 
     private static final String MENTIONS = """
         WITH match AS (

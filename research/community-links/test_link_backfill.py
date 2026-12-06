@@ -73,6 +73,7 @@ class NoteTest(unittest.TestCase):
     def test_the_finals_mvp_of_a_final_is_its_player_of_the_match(self):
         self.assertEqual(backfill.series_mvp_name("Player of the Match - Finals MVP: Xcen\nMVP: WeiZ, WeiZ"), "Xcen")
         self.assertEqual(backfill.series_mvp_name("Video\nMVP trận (MVP chung kết): Vịt (5.0/5)"), "Vịt")
+        self.assertEqual(backfill.series_mvp_name("Finals MVP: ShankDes\nSatoshi x iBitzz: ChweG thay TRNP"), "ShankDes")
 
     def test_a_line_of_game_mvps_names_no_series_mvp(self):
         self.assertIsNone(backfill.series_mvp_name("MVP từng ván: Wuliu, Bridget"))
