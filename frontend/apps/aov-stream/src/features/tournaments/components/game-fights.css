@@ -1,0 +1,277 @@
+/*
+ * How a game went, by its fights: the times run down a spine in the middle, each fight on the half of the team that came
+ * out ahead, an even one across the middle under its time. On a phone the spine is the left edge.
+ */
+.tn-fights {
+  --spine: 76px;
+  margin-top: 12px;
+  padding: 12px 16px 16px;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-surface);
+}
+.tn-fights-teams {
+  --stream-image-size: 24px;
+  --stream-image-radius: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--spine) minmax(0, 1fr);
+  margin: 0 0 10px;
+  color: var(--hub-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.tn-fights-teams > span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.tn-fights-teams > [data-slot="a"] {
+  grid-column: 1;
+  grid-row: 1;
+  justify-content: flex-end;
+}
+.tn-fights-teams > [data-slot="b"] {
+  grid-column: 3;
+  grid-row: 1;
+}
+/* Over the spine: what the numbers under each fight's time are. */
+.tn-fights-teams > small {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+.tn-fights > ol {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The spine: a thin line the times stand on. */
+.tn-fights > ol::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 1px;
+  background: var(--hub-border);
+}
+.tn-fights > ol > li {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) var(--spine) minmax(0, 1fr);
+  align-items: start;
+}
+.tn-fights > ol > li > :not(.tn-fights-spine) {
+  grid-row: 1;
+}
+.tn-fights > ol > li[data-slot="a"] > :not(.tn-fights-spine) {
+  grid-column: 1;
+}
+.tn-fights > ol > li[data-slot="b"] > :not(.tn-fights-spine) {
+  grid-column: 3;
+}
+/* An even fight belongs to neither half: it stands across the middle, under its time. */
+.tn-fights > ol > li[data-slot="even"] > :not(.tn-fights-spine) {
+  width: min(100%, 560px);
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  margin-top: 4px;
+}
+/* A fight is tied to its time by a short line to the spine. */
+.tn-fights > ol > li[data-kind="fight"]:is([data-slot="a"], [data-slot="b"])::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  width: calc(var(--spine) / 2 - 12px);
+  height: 1px;
+  background: var(--hub-border-strong);
+}
+.tn-fights > ol > li[data-kind="fight"][data-slot="a"]::after {
+  right: 50%;
+  margin-right: 11px;
+}
+.tn-fights > ol > li[data-kind="fight"][data-slot="b"]::after {
+  left: 50%;
+  margin-left: 11px;
+}
+.tn-fights-spine {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-column: 2;
+  grid-row: 1;
+  justify-items: center;
+  gap: 3px;
+  padding-top: 7px;
+}
+.tn-fights-number {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1.5px solid var(--hub-border-strong);
+  border-radius: 50%;
+  background: var(--hub-surface);
+  color: var(--hub-text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+.tn-fights-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 18px;
+  text-decoration: none;
+}
+/* A time that can be watched reads as the link to the video. */
+a.tn-fights-time {
+  color: var(--hub-accent-strong);
+}
+a.tn-fights-time > svg {
+  fill: currentColor;
+}
+a.tn-fights-time:is(:hover, :focus-visible) {
+  background: var(--hub-accent-soft);
+}
+.tn-fights-spine > small {
+  padding: 0 4px;
+  background: var(--hub-surface);
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+/* A moment no fight took, such as a tower: small, beside the spine on its team's half. */
+.tn-fights > ol > li[data-kind="moment"] .tn-fights-spine {
+  padding-top: 3px;
+}
+.tn-fights-moment {
+  --reference-size: 24px;
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding-top: 3px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+.tn-fights > ol > li[data-kind="moment"][data-slot="a"] > .tn-fights-moment {
+  justify-self: end;
+}
+.tn-fights-moment > b {
+  font-weight: 600;
+}
+.tn-fights-moment > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+/* All the fights, or only the highlights. */
+.tn-fights-only {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--aov-radius-pill);
+  background: var(--hub-surface);
+}
+.tn-fights-only > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--aov-radius-pill);
+  background: transparent;
+  color: var(--hub-text-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-fights-only > button > svg {
+  color: var(--aov-medal-gold);
+}
+.tn-fights-only > button[aria-pressed="true"] {
+  background: var(--hub-bg);
+  color: var(--hub-text);
+  box-shadow: 0 0 0 1px var(--hub-border);
+}
+.tn-fights-only > button[aria-pressed="true"] > svg {
+  fill: currentColor;
+}
+@media (max-width: 899.98px) {
+  .tn-fights {
+    --spine: 50px;
+    padding: 10px 10px 12px;
+  }
+  /* Under the title: whose kills the numbers under each time count, in their order. */
+  .tn-fights-teams {
+    --stream-image-size: 16px;
+    --stream-image-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    color: var(--hub-text-soft);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+  }
+  .tn-fights-teams > span {
+    gap: 5px;
+  }
+  .tn-fights-teams > [data-slot="b"]::before {
+    content: "–";
+    color: var(--hub-muted);
+  }
+  .tn-fights > ol::before {
+    left: calc(var(--spine) / 2);
+  }
+  .tn-fights > ol > li {
+    grid-template-columns: var(--spine) minmax(0, 1fr);
+  }
+  .tn-fights-spine {
+    grid-column: 1;
+  }
+  .tn-fights > ol > li:is([data-slot="a"], [data-slot="b"], [data-slot="even"]) > :not(.tn-fights-spine) {
+    width: auto;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: stretch;
+    margin-top: 0;
+  }
+  .tn-fights > ol > li[data-kind="moment"][data-slot="a"] > .tn-fights-moment {
+    justify-self: start;
+  }
+  .tn-fights > ol > li[data-kind="fight"]:is([data-slot="a"], [data-slot="b"])::after {
+    display: none;
+  }
+  .tn-fights-time {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .tn-fights-time > svg {
+    display: none;
+  }
+}

@@ -142,3 +142,55 @@ a.tn-objectives-mark:is(:hover, :focus-visible) > time {
   line-height: 22px;
   transform: translateX(-50%);
 }
+/* Fights stand on the line itself, over its minutes: a pill as long as the fight, in the colour of the side ahead. */
+.tn-objectives-line[data-fights] {
+  height: 28px;
+}
+.tn-objectives-line[data-fights] > span {
+  bottom: 0;
+  width: 1px;
+  height: 5px;
+  top: auto;
+  background: var(--hub-border-strong);
+}
+.tn-objectives-line > ol {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-objectives-line > ol > li {
+  position: absolute;
+  top: 50%;
+  left: min(calc(var(--from) * 100%), calc(100% - 22px));
+  width: max(22px, calc((var(--to) - var(--from)) * 100%));
+  transform: translateY(-50%);
+}
+.tn-objectives-fight {
+  --side: var(--hub-border-strong);
+  display: grid;
+  height: 20px;
+  place-items: center;
+  border: 1px solid var(--side);
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--side) 28%, var(--hub-surface));
+  color: var(--hub-text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 18px;
+  text-decoration: none;
+}
+.tn-objectives-fight[data-side="BLUE"] {
+  --side: color-mix(in srgb, var(--hub-blue) 72%, transparent);
+}
+.tn-objectives-fight[data-side="RED"] {
+  --side: color-mix(in srgb, var(--hub-red) 72%, transparent);
+}
+.tn-objectives-fight[data-highlight] {
+  box-shadow: 0 0 0 1.5px var(--aov-medal-gold);
+}
+.tn-objectives-fight:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--side) 52%, var(--hub-surface));
+}

@@ -1,7 +1,12 @@
-/* The draft as two lines, one per team, that scroll sideways together; bans are drawn smaller and without colour. */
+/*
+ * The draft as two lines, one per team, each turn a step to the right of the one before; bans are drawn smaller and
+ * without colour. On a phone the second half of the draft takes two lines of its own, under the first.
+ */
 .tn-order {
+  --pick: 42px;
+  --ban: 32px;
   display: flex;
-  gap: 20px;
+  gap: 18px;
   padding: 14px 20px 18px;
   overflow-x: auto;
   border-radius: var(--hub-radius-sm);
@@ -13,12 +18,12 @@
   z-index: 1;
   left: -20px;
   display: grid;
-  grid-template-rows: 48px 48px;
+  grid-template-rows: var(--pick) var(--pick);
   flex: none;
   align-items: center;
   gap: 6px;
   margin-left: -20px;
-  padding: 26px 12px 0 20px;
+  padding: 26px 4px 0 20px;
   background: var(--hub-surface);
   font-size: 14px;
   font-weight: 700;
@@ -40,25 +45,29 @@
   font-weight: 600;
   line-height: 18px;
 }
+/* The teams again at the head of the second half, where it has a line of its own. */
+.tn-order-teams[data-second] {
+  display: none;
+}
 .tn-order-phase > ol {
   display: grid;
-  grid-template-rows: 48px 48px;
-  gap: 6px;
+  grid-template-rows: var(--pick) var(--pick);
+  gap: 6px 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .tn-order-turn {
-  --reference-size: 48px;
+  --reference-size: var(--pick);
   --reference-radius: var(--hub-radius-sm);
   position: relative;
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: var(--reference-size);
+  height: var(--pick);
   place-items: center;
 }
 .tn-order-phase[data-kind="BAN"] .tn-order-turn {
-  --reference-size: 38px;
+  --reference-size: var(--ban);
 }
 /* A ban wears the shared look (BAN_FACE). One nobody saw or nobody made is the place and a faint sign, no hero. */
 .tn-order-open {
@@ -79,13 +88,37 @@ a.tn-order-turn:is(:hover, :focus-visible) > :first-child {
   outline-offset: 2px;
 }
 @media (max-width: 899.98px) {
+  /* Two phases a line, the teams at the head of each: bans and picks of a half under each other. */
   .tn-order {
-    gap: 16px;
+    --pick: 28px;
+    --ban: 22px;
+    display: grid;
+    grid-template-columns: 40px auto auto;
+    justify-content: start;
+    gap: 14px 8px;
     padding: 12px 12px 14px;
   }
-  .tn-order-teams {
-    left: -12px;
-    margin-left: -12px;
-    padding-left: 12px;
+  .tn-order-teams,
+  .tn-order-teams[data-second] {
+    position: static;
+    display: grid;
+    margin-left: 0;
+    padding: 22px 0 0;
+    font-size: 12px;
+  }
+  .tn-order-teams > span {
+    overflow: hidden;
+    padding-left: 5px;
+    border-left-width: 2px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tn-order-phase > ol {
+    gap: 4px 3px;
+  }
+  .tn-order-phase > h3 {
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 16px;
   }
 }

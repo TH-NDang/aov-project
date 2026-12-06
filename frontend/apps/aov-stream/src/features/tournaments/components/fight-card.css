@@ -1,0 +1,167 @@
+/*
+ * One teamfight: who came out ahead and by how many lives, where it happened, what it took, a note, and a highlight's
+ * Short at its end. The side ahead is a thin mark on the edge facing the times; a highlight wears a gold hairline.
+ */
+.tn-fight {
+  --side: transparent;
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-areas:
+    "head short"
+    "chips short"
+    "note short";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 6px 12px;
+  padding: 10px 12px 11px 14px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-bg);
+}
+.tn-fight[data-side="BLUE"] {
+  --side: color-mix(in srgb, var(--hub-blue) 72%, transparent);
+}
+.tn-fight[data-side="RED"] {
+  --side: color-mix(in srgb, var(--hub-red) 72%, transparent);
+}
+.tn-fight::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: -1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--side);
+}
+.tn-fight[data-highlight] {
+  border-color: color-mix(in srgb, var(--aov-medal-gold) 50%, var(--hub-border));
+}
+.tn-fight-head {
+  --stream-image-size: 22px;
+  --stream-image-radius: 6px;
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  grid-area: head;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  color: var(--hub-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+.tn-fight-head > b {
+  font-weight: 700;
+}
+.tn-fight-head > small {
+  color: var(--hub-muted);
+  font-size: 13px;
+}
+.tn-fight-lives {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.tn-fight-lives > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.tn-fight-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-fight-star > svg {
+  color: var(--aov-medal-gold);
+  fill: currentColor;
+}
+.tn-fight-chips {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  grid-area: chips;
+  gap: 6px;
+  margin: 0;
+}
+.tn-fight-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 10px 2px 3px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-text) 6%, transparent);
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-fight-chip > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+.tn-fight-note {
+  grid-area: note;
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* A highlight's Short: a tall picture of it with a play mark, pressed to play it on the page. */
+.tn-fight-short {
+  display: grid;
+  width: 46px;
+  min-height: 64px;
+  grid-area: short;
+  align-content: center;
+  justify-items: center;
+  align-self: stretch;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aov-radius-control);
+  background:
+    linear-gradient(rgb(0 0 0 / 28%), rgb(0 0 0 / 58%)),
+    var(--shot) center / cover no-repeat,
+    linear-gradient(160deg, color-mix(in srgb, var(--aov-medal-gold) 40%, var(--hub-surface)), var(--hub-surface));
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+}
+.tn-fight-short > svg {
+  fill: currentColor;
+}
+.tn-fight-short:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--aov-medal-gold);
+}
+@media (min-width: 900px) {
+  /* On the first team's half the mark faces the times on its right, and the Short stands at the outer end. */
+  .tn-fight[data-slot="a"] {
+    grid-template-areas:
+      "short head"
+      "short chips"
+      "short note";
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 10px 14px 11px 12px;
+  }
+  .tn-fight[data-slot="a"]::before {
+    right: -1px;
+    left: auto;
+  }
+}
+@media (forced-colors: active) {
+  .tn-fight::before {
+    forced-color-adjust: none;
+  }
+}

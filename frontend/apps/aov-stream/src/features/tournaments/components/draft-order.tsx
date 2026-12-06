@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import type { DraftTurn, PublishedGame, Side } from "@aov/community-contracts"
 import { BAN_FACE } from "@aov/ui/components/draft-marks"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -45,38 +46,45 @@ export function DraftOrder({ game }: { game: PublishedGame }) {
   if (!phases.length || sides.length < 2) return null
   const rounds = { BAN: 0, PICK: 0 }
   const lineOf = (side: Side) => sides.findIndex((item) => item.side === side) + 2
+  // The teams stand at the head of each line; on a phone the second half of the draft takes a line of its own.
+  const teams = (second: boolean) => (
+    <div className="tn-order-teams" data-second={second || undefined} aria-hidden="true">
+      {sides.map((side) => (
+        <span key={side.side} data-side={side.side}>
+          {game.teams[side.teamId]?.shortName || game.teams[side.teamId]?.name}
+        </span>
+      ))}
+    </div>
+  )
   return (
     <section className="tn-block" aria-labelledby="game-draft">
       <div className="tn-heading">
         <h2 id="game-draft">{text("Thứ tự cấm chọn", "Draft order")}</h2>
       </div>
       <div className="tn-order" tabIndex={0} role="group" aria-labelledby="game-draft">
-        <div className="tn-order-teams" aria-hidden="true">
-          {sides.map((side) => (
-            <span key={side.side} data-side={side.side}>
-              {game.teams[side.teamId]?.shortName || game.teams[side.teamId]?.name}
-            </span>
-          ))}
-        </div>
-        {phases.map(({ kind, turns }) => {
+        {teams(false)}
+        {phases.map(({ kind, turns }, index) => {
           rounds[kind] += 1
           return (
-            <div className="tn-order-phase" key={turns[0]!.order} data-kind={kind}>
-              <h3>
-                {text(PHASES[kind][0], PHASES[kind][1])} {rounds[kind]}
-              </h3>
-              <ol>
-                {turns.map((turn, index) => {
-                  const team = sides.find((side) => side.side === turn.side)
-                  const name = team && (game.teams[team.teamId]?.shortName || game.teams[team.teamId]?.name)
-                  return (
-                    <li key={turn.order} style={{ gridColumn: index + 1, gridRow: lineOf(turn.side) - 1 }}>
-                      <Turn game={game} turn={turn} name={name || ""} />
-                    </li>
-                  )
-                })}
-              </ol>
-            </div>
+            <Fragment key={turns[0]!.order}>
+              {index === 2 && teams(true)}
+              <div className="tn-order-phase" data-kind={kind} data-half={index >= 2 ? "second" : "first"}>
+                <h3>
+                  {text(PHASES[kind][0], PHASES[kind][1])} {rounds[kind]}
+                </h3>
+                <ol>
+                  {turns.map((turn, index) => {
+                    const team = sides.find((side) => side.side === turn.side)
+                    const name = team && (game.teams[team.teamId]?.shortName || game.teams[team.teamId]?.name)
+                    return (
+                      <li key={turn.order} style={{ gridColumn: index + 1, gridRow: lineOf(turn.side) - 1 }}>
+                        <Turn game={game} turn={turn} name={name || ""} />
+                      </li>
+                    )
+                  })}
+                </ol>
+              </div>
+            </Fragment>
           )
         })}
       </div>

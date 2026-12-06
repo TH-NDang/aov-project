@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
-import { objectiveIcons, type MapContent, type MapObjective } from "@aov/ui/lib/battle-map"
+import { objectiveIcons, type MapObjective } from "@aov/ui/lib/battle-map"
+import { placeIcons } from "@aov/ui/lib/fight-places"
 import { gameModeApi, gameModeKeys } from "@/features/game-modes/game-mode-api"
-import { FIGHT_PLACES } from "../model/fight-places"
 
 /** The mode whose battlefield map holds the game icons of the objectives and fight places a match records. */
 const OBJECTIVE_MODE = "5v5"
@@ -10,22 +10,6 @@ const OBJECTIVE_MODE = "5v5"
 export type MapArt = {
   objectives: Partial<Record<MapObjective, string>>
   places: Partial<Record<string, string>>
-}
-
-/** The icon of the map object that stands for each fight place, where the map has one. */
-export function placeIcons(
-  content: Pick<MapContent, "objects">,
-  images: Readonly<Record<string, { url: string } | undefined>>,
-): Partial<Record<string, string>> {
-  const icons: Partial<Record<string, string>> = {}
-  for (const place of FIGHT_PLACES) {
-    if (place.icon === "river") continue
-    const { object } = place.icon
-    const asset = content.objects.find((entry) => entry.code === object)?.iconAssetId
-    const url = asset ? images[asset]?.url : undefined
-    if (url) icons[place.code] = url
-  }
-  return icons
 }
 
 /**
