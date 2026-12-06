@@ -765,7 +765,7 @@ trong bản ghi và giải không ở thùng rác. `GET /admin/link-review/facet
 | kind | Dòng được liệt kê | `text` |
 |---|---|---|
 | GAME_MVP | Ghi chú ván có "MVP: " và ván chưa có `mvpPlayerId` | Phần ghi chú từ sau "MVP: " tới hết dòng |
-| SERIES_MVP | Ghi chú trận có dòng bắt đầu "MVP: " hoặc "MVP trận: " (có thể kèm ngoặc, như "MVP trận (MVP chung kết): "), hoặc có "Player of the Match: " / "Player of the Match - Finals MVP: " ở bất kỳ đâu trong dòng (từ 06/12/2026), và trận chưa có `mvpPlayerId`. Dòng "MVP từng ván: " không tính | Tên trước dấu "(" |
+| SERIES_MVP | Ghi chú trận có dòng bắt đầu "MVP: " hoặc "MVP trận: " (có thể kèm ngoặc, như "MVP trận (MVP chung kết): "), hoặc có "Player of the Match: " / "Player of the Match - Finals MVP: " / "Finals MVP: " ở bất kỳ đâu trong dòng (từ 06/12/2026), và trận chưa có `mvpPlayerId`. Dòng "MVP từng ván: " không tính | Tên trước dấu "(" |
 | SERIES_BROADCAST | Ghi chú trận có dòng bắt đầu "Bình luận: " và trận chưa có `broadcast` | Các tên sau "Bình luận: " |
 | AWARD_PLAYER | Giải thưởng chưa có `playerId` | `recipientName` |
 | AWARD_TEAM | Giải thưởng có `teamName` nhưng chưa có `teamId` | `teamName` |
