@@ -132,10 +132,9 @@
   padding: 8px 0;
 }
 @media (max-width: 899.98px) {
-  /* Over the small video too, which stands across the foot of a narrow window above the music. */
   .tn-toc-fab {
     right: 12px;
-    bottom: calc(16px + env(safe-area-inset-bottom) + var(--toc-lift, 0px) + var(--video-foot, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom) + var(--toc-lift, 0px));
     width: 46px;
     height: 46px;
   }

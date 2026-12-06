@@ -59,19 +59,34 @@ test("opening the match that is open brings its room back", () => {
   assert.equal(s.view().shrunk, false)
 })
 
-test("a video opened over the page that is read is small from the start", () => {
+test("a video opened to wait for a press stands paused at its place", () => {
   const s = stand()
-  s.watch.open(sgp, first(sgp, "whole"), "whole", true)
-  assert.equal(s.view().shrunk, true)
-  assert.equal(s.view().player, "OPENING")
+  s.watch.open(sgp, first(sgp, "whole"), "whole", false)
+  assert.deepEqual([s.view().player, s.view().cued, s.player.options!.play], ["PAUSED", true, false])
+  assert.deepEqual(s.log, [`open ${video} 662`])
 })
 
-test("a small video that is tried again stays small", () => {
+test("a video that waits for a press is remembered only once it plays", () => {
   const s = stand()
-  s.watch.open(sgp, first(sgp, "whole"), "whole", true)
-  s.fails("FAILED")
-  s.watch.retry()
-  assert.equal(s.view().shrunk, true)
+  s.watch.open(sgp, first(sgp, "whole"), "whole", false)
+  s.watch.keep()
+  assert.deepEqual(s.wrote, [])
+  s.reports("PLAYING")
+  s.watch.keep()
+  assert.equal(s.view().cued, false)
+  assert.deepEqual(
+    s.saved().matches.map(([id]: [string]) => id),
+    ["sgp"],
+  )
+})
+
+test("a video that waits for a press is not loaded into the player of another match", () => {
+  const s = stand()
+  s.open(hka, 2800)
+  s.watch.open(sgp, first(sgp, "whole"), "whole", false)
+  assert.equal(s.player.made, 2)
+  assert.deepEqual(s.log.slice(-2), ["destroy", `open ${video} 662`])
+  assert.equal(s.view().cued, true)
 })
 
 test("opening the match that is open keeps what was reached of it", () => {

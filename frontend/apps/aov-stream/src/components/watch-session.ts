@@ -11,11 +11,12 @@ const frameTitle = ({ teams: { A, B } }: WatchMatch) =>
 let frameHost: HTMLElement | null = null
 
 const browser: WatchPorts = {
-  open(host, { match, video, second, onState, onFailure, onAutoplayBlocked }) {
+  open(host, { match, video, second, play, onState, onFailure, onAutoplayBlocked }) {
     frameHost = host
     return openYouTube(host, {
       videoId: video,
       second,
+      play,
       title: frameTitle(match),
       language: streamLocale(),
       onState,

@@ -132,6 +132,7 @@ export const StoryCell = memo(function StoryCell({
   length,
   label,
   crossed,
+  marks,
 }: {
   match: WatchMatch
   cell: BarCell
@@ -143,6 +144,8 @@ export const StoryCell = memo(function StoryCell({
   label: "PRESSED" | "READ" | null
   /** The video is in a stretch without times, where its place stands on the untimed games. */
   crossed: boolean
+  /** Whether what happened is drawn on it. */
+  marks: boolean
 }) {
   const { text } = useStreamLocale()
   const { chapter, left, width, parts, chip, blank } = cell
@@ -174,7 +177,7 @@ export const StoryCell = memo(function StoryCell({
           {!crossed && width >= BLANK_WORDS && text("chưa có mốc", "not timed yet")}
         </span>
       )}
-      <StoryMarks cell={cell} limit={limit} lane={lane} />
+      {marks && <StoryMarks cell={cell} limit={limit} lane={lane} />}
     </div>
   )
 })

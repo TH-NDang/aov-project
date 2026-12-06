@@ -5,8 +5,18 @@ import type { RoomBar, RoomShape } from "../../../lib/watch-types"
 /** On a touch screen a height that changes by less is the address bar folding away, not another window. */
 const FOLD = 120
 
-/** Without the scrollbar, which the window's own width counts in. */
-const measure = () => ({ width: document.documentElement.clientWidth, height: window.innerHeight })
+/** The bar of the app with its line, which a wide window keeps over the room; a narrow one scrolls it away. */
+function barOver(width: number) {
+  if (width < 900) return 0
+  const bar = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hub-topbar"))
+  return (bar || 56) + 1
+}
+
+/** Without the scrollbar, which the window's own width counts in, and under the bar of the app. */
+function measure() {
+  const width = document.documentElement.clientWidth
+  return { width, height: window.innerHeight - barOver(width) }
+}
 
 /**
  * The shape the room takes in the window, and the window it was taken for. Both are read while rendering, so the room

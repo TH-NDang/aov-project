@@ -10,7 +10,6 @@ const wide = (now: Partial<Now> = {}) =>
     open: true,
     wide: true,
     here: true,
-    shrunk: false,
     shape: "side",
     seen: 1,
     takes: 0.9,
@@ -23,7 +22,6 @@ const compact = (now: Partial<Now> = {}) =>
     open: true,
     wide: false,
     here: true,
-    shrunk: false,
     shape: "stack",
     seen: 1,
     takes: 0.33,
@@ -99,15 +97,8 @@ test("a video that would take nearly all of a low window scrolls away too", () =
   assert.equal(compact({ shape: "stack", takes: 506 / 700 }), "pinned")
 })
 
-test("a narrow window has no small player the reader did not ask for", () => {
+test("a narrow window has no small player", () => {
   assert.equal(compact({ here: false, shape: null, seen: 0 }), "none")
-})
-
-test("a video opened small over a page is small at once, before it plays and in a narrow window too", () => {
-  const away = { here: false, shrunk: true, shape: null, seen: 0, playing: false, before: "none" } as const
-  assert.equal(wide(away), "mini")
-  assert.equal(compact(away), "mini")
-  assert.equal(compact({ ...away, playing: true, before: "mini" }), "mini")
 })
 
 test("a video that sticks to the top of the window covers as much of it", () => {
@@ -123,8 +114,7 @@ test("a video that scrolls with the page, stands in a corner or is parked covers
 })
 
 const STATES: WatchPlayerState[] = ["CLOSED", "OPENING", "PLAYING", "PAUSED", "WAITING", "ENDED"]
-const unseen = (now: { wide: boolean; here: boolean; shrunk?: boolean }) =>
-  STATES.filter((player) => playsUnseen({ shrunk: false, ...now, player }))
+const unseen = (now: { wide: boolean; here: boolean }) => STATES.filter((player) => playsUnseen({ ...now, player }))
 
 test("out of sight in a narrow window nothing plays, also what is only about to", () => {
   assert.deepEqual(unseen({ wide: false, here: false }), ["OPENING", "PLAYING", "WAITING"])
@@ -136,8 +126,4 @@ test("on the page of its match a video may play", () => {
 
 test("in a wide window a video may play beside every page", () => {
   assert.deepEqual(unseen({ wide: true, here: false }), [])
-})
-
-test("a video the reader asked for small may play in a narrow window without its place", () => {
-  assert.deepEqual(unseen({ wide: false, here: false, shrunk: true }), [])
 })

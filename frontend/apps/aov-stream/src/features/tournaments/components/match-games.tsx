@@ -1,14 +1,10 @@
-import { useMemo } from "react"
 import type { VideoLink } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { useWatch } from "../../../components/use-watch"
 import { otherMatchVideos } from "../../../lib/match-model"
 import { plainNote } from "../../../lib/tournament-model"
-import type { WatchView } from "../../../lib/watch-store"
-import { gameWatch } from "../../../lib/watch-story"
 import type { WatchMatch } from "../../../lib/watch-types"
 import { GameRow } from "./game-card"
 import { matchStatus } from "./match-row"
@@ -59,28 +55,38 @@ function OtherVideos({ links }: { links: VideoLink[] }) {
   )
 }
 
-/** The number of the game of a match that its video shows now, or null where that video is not open. */
-function gameOnScreen({ match, place, player, chosen }: WatchView, seriesId: string | undefined) {
-  if (!seriesId || match?.seriesId !== seriesId || player === "CLOSED") return null
-  return (place?.chapter ?? match.story.chapters[chosen])?.number ?? null
-}
-
-/** The games of a match, or what to expect of them while none is recorded. */
-export function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) {
+/**
+ * What is said of a match beside its games: its note, where it comes from unless that is the video on the page,
+ * re-streams to watch elsewhere, and with `pair` the way to every game of its two teams against each other.
+ */
+export function MatchNotes({ match, film, pair = false }: { match: Match; film: WatchMatch | null; pair?: boolean }) {
   const { text } = useStreamLocale()
-  const { entry, games, list, linkedSeriesId, series } = match
-  // A game whose place in the video is known plays from its line, on this page.
-  const playable = useMemo(
-    () => (film ? new Set(list.filter((game) => gameWatch(game, list) === "GAME").map(({ id }) => id)) : null),
-    [film, list],
-  )
-  const onScreen = useWatch((view) => gameOnScreen(view, film?.seriesId))
+  const { entry, list, series } = match
   const note = plainNote(series?.note || "")
   const link = series?.sourceUrl || entry?.competition.content.plan.sourceUrl
   // A video that can be watched here is what the head leads to.
   const video = link && readVideoLink(link)?.providerVideoId
   const source = video && film?.story.videos.includes(video) ? null : link
   const others = otherMatchVideos(series, list)
+  if (!note && !source && !others.length && !(pair && entry)) return null
+  return (
+    <footer className="tn-footnote">
+      {note && <p>{note}</p>}
+      {pair && entry && <PairGamesLink entry={entry} shown={list.length} />}
+      {source && (
+        <a href={source} target="_blank" rel="noreferrer noopener">
+          {text("Nguồn trận đấu", "Match source")} <StreamIcon name="external" size={13} />
+        </a>
+      )}
+      {others.length > 0 && <OtherVideos links={others} />}
+    </footer>
+  )
+}
+
+/** The games of a match without a video on its page, or what to expect of them while none is recorded. */
+export function MatchGames({ match }: { match: Match }) {
+  const { text } = useStreamLocale()
+  const { entry, games, list, linkedSeriesId } = match
   // On a phone the board of the series under the games shows every pick, each under its player, so the games say only
   // who won them.
   const bare = usePageLayout() === "compact" && list.length > 1
@@ -110,29 +116,13 @@ export function MatchGames({ match, film }: { match: Match; film: WatchMatch | n
       ) : list.length ? (
         <div className="tn-game-list">
           {list.map((game) => (
-            <GameRow
-              key={game.id}
-              game={game}
-              bare={bare}
-              play={playable?.size ? playable.has(game.id) : null}
-              on={onScreen === game.content.number}
-            />
+            <GameRow key={game.id} game={game} bare={bare} />
           ))}
         </div>
       ) : (
         <p className="tn-quiet">{text(...NO_GAMES[entry ? matchStatus(entry) : "FINISHED"]!)}</p>
       )}
-      {(note || source || others.length > 0) && (
-        <footer className="tn-footnote">
-          {note && <p>{note}</p>}
-          {source && (
-            <a href={source} target="_blank" rel="noreferrer noopener">
-              {text("Nguồn trận đấu", "Match source")} <StreamIcon name="external" size={13} />
-            </a>
-          )}
-          {others.length > 0 && <OtherVideos links={others} />}
-        </footer>
-      )}
+      <MatchNotes match={match} film={null} />
     </section>
   )
 }

@@ -36,16 +36,10 @@
 .tn-game-list > .tn-game-skeleton + .tn-game-skeleton {
   margin-top: 1px;
 }
-/*
- * A line holds the game's link, and before it, where the list plays games on the page, a round button that plays this
- * one (an empty place where its video does not show it). The game the video shows has the button lit and a bar of the
- * accent on the line's edge.
- */
+/* A line holds the game's link. */
 .tn-game-line {
   display: grid;
   min-width: 0;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
   transition: background-color 120ms;
 }
 .tn-game-line + .tn-game-line {
@@ -54,35 +48,6 @@
 .tn-game-line:hover,
 .tn-game-line:has(> .tn-game:focus-visible) {
   background: var(--hub-hover);
-}
-.tn-game-line[data-on] {
-  box-shadow: inset 3px 0 var(--hub-accent);
-}
-.tn-game-play {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  margin-left: 18px;
-  border-radius: 50%;
-  background: var(--hub-accent-soft);
-  color: var(--hub-accent-strong);
-  transition:
-    background-color 120ms,
-    color 120ms;
-}
-.tn-game-play:empty {
-  background: none;
-}
-/* The weight of a triangle lies left of its middle. */
-.tn-game-play > svg {
-  margin-left: 2px;
-  fill: currentColor;
-}
-.tn-game-play:is(:hover, :focus-visible),
-.tn-game-line[data-on] > .tn-game-play {
-  background: var(--hub-accent);
-  color: var(--hub-on-accent);
 }
 .tn-game {
   --pick: clamp(36px, 3.6vw, 50px);
@@ -95,9 +60,6 @@
   gap: 14px;
   padding: 10px 18px;
   color: var(--hub-text);
-}
-.tn-game-play + .tn-game {
-  padding-left: 14px;
 }
 .tn-game:focus-visible {
   outline-offset: -2px;
@@ -178,12 +140,6 @@
 }
 /* Narrower than that, a winner's name would be cut: each team gets a row of its own. */
 @container (max-width: 795.98px) {
-  .tn-game-play {
-    margin-left: 12px;
-  }
-  .tn-game-play + .tn-game {
-    padding-left: 10px;
-  }
   .tn-game {
     --pick: clamp(30px, 9.2vw, 40px);
     grid-template-columns: minmax(0, 1fr) auto;

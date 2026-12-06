@@ -25,6 +25,8 @@ export type WatchView = {
   reached: number
   done: boolean
   shrunk: boolean
+  /** Opened to wait for a press, and not played since: nothing of it is remembered, and it goes with its page. */
+  cued: boolean
   /** Index of the chapter whose line-ups stand in the companion while there is no place. */
   chosen: number
   panel: WatchPanel | null
@@ -40,10 +42,13 @@ export type Watch = {
   kept(): KeptLength
   /** The element the frame is made in. */
   attach(host: HTMLElement): void
-  /** Opens the video of a match at a place: in its room, or `small` over the page that is read. */
-  open(match: WatchMatch, target: WatchTarget, length: WatchLength, small?: boolean): void
+  /** Opens the video of a match at a place in its room; with `play` false it waits there for a press. */
+  open(match: WatchMatch, target: WatchTarget, length: WatchLength, play?: boolean): void
   update(match: WatchMatch): void
+  /** Plays from a place of the open match. */
   go(target: WatchTarget): void
+  /** Takes the open match to a place, where it plays on, stays paused, or waits for a press as it did. */
+  move(target: WatchTarget): void
   step(way: 1 | -1): void
   game(way: 1 | -1): void
   skip(): void
@@ -70,6 +75,8 @@ export type WatchPorts = {
       match: WatchMatch
       video: string
       second: number
+      /** False to wait for a press on the video rather than begin. */
+      play: boolean
       onState(state: YouTubeState): void
       onFailure(failure: WatchFailure): void
       onAutoplayBlocked(): void
@@ -111,6 +118,7 @@ export const CLOSED: WatchView = {
   reached: 0,
   done: false,
   shrunk: false,
+  cued: false,
   chosen: 0,
   panel: null,
   keys: true,
@@ -228,7 +236,7 @@ export function createWatch(ports: WatchPorts): Watch {
 
   function keep() {
     const { match, video, second, length, reached } = view
-    if (!match || !video || view.player === "CLOSED") return
+    if (!match || !video || view.player === "CLOSED" || view.cued) return
     // What is on now has no place to come back to.
     if (match.live && !hasPlaces(match)) return
     save(remember(recall(), match.seriesId, { video, second, length, reached, done: ended }))
@@ -350,7 +358,9 @@ export function createWatch(ports: WatchPorts): Watch {
   function onState(state: YouTubeState) {
     // The time a player may take to start is counted from where it is ready, not from a slow script.
     if (state === "OPENING") readyAt = ports.now()
-    set(state === "PLAYING" ? { player: state, tapNeeded: false } : { player: state })
+    set(
+      state === "PLAYING" || state === "WAITING" ? { player: state, tapNeeded: false, cued: false } : { player: state },
+    )
     if (state === "PAUSED") keep()
     if (state !== "ENDED") return
     // An end without having come near the aim: an address named a second the video does not have.
@@ -381,7 +391,7 @@ export function createWatch(ports: WatchPorts): Watch {
     set({ failure, player: "CLOSED", tapNeeded: false, count: null, chosen: game?.index ?? chosen })
   }
 
-  function start(match: WatchMatch, { video, second }: WatchTarget, into: HTMLElement) {
+  function start(match: WatchMatch, { video, second }: WatchTarget, into: HTMLElement, play: boolean) {
     discard()
     const own = made
     const heard = <Args extends unknown[]>(hear: (...args: Args) => void) =>
@@ -393,6 +403,7 @@ export function createWatch(ports: WatchPorts): Watch {
       match,
       video,
       second,
+      play,
       onState: heard(onState),
       onFailure: heard(onFailure),
       onAutoplayBlocked: heard(() => set({ tapNeeded: true })),
@@ -402,9 +413,9 @@ export function createWatch(ports: WatchPorts): Watch {
     stopTimer = ports.every(READING, command(tick))
   }
 
-  function open(match: WatchMatch, target: WatchTarget, length: WatchLength, small = false) {
+  function open(match: WatchMatch, target: WatchTarget, length: WatchLength, play = true) {
     if (!host) {
-      asked = () => open(match, target, length, small)
+      asked = () => open(match, target, length, play)
       return
     }
     const same = view.match?.seriesId === match.seriesId
@@ -420,14 +431,15 @@ export function createWatch(ports: WatchPorts): Watch {
       tapNeeded: false,
       reached: same ? view.reached : (stop?.reached ?? 0),
       done: same ? view.done : (stop?.done ?? false),
-      shrunk: small,
+      shrunk: false,
       chosen: chapterAt(match, target),
       panel: null,
     })
-    if (player) return to(target)
-    set({ player: "OPENING", video: target.video })
+    // A player of another match would begin the video it loads; one that is to wait is made anew.
+    if (player && (play || same)) return to(target, play)
+    set({ player: play ? "OPENING" : "PAUSED", video: target.video, cued: !play })
     showSecond(target.second)
-    start(match, target, host)
+    start(match, target, host, play)
   }
 
   function close() {
@@ -528,7 +540,7 @@ export function createWatch(ports: WatchPorts): Watch {
     if (!video || video === view.video) return
     const target = { video, second: startOf(chapter, match.cuts, length) ?? link, game: number }
     if (player) to(target)
-    else open(match, target, length, view.shrunk)
+    else open(match, target, length)
   }
 
   return {
@@ -555,6 +567,7 @@ export function createWatch(ports: WatchPorts): Watch {
     open: command(open),
     update: command(update),
     go: command((target: WatchTarget) => to(target)),
+    move: command((target: WatchTarget) => to(target, false)),
     step: command(step),
     game: command(game),
     skip: command(skip),
@@ -584,8 +597,7 @@ export function createWatch(ports: WatchPorts): Watch {
     }),
     close: command(close),
     retry: command(() => {
-      if (view.match && view.video)
-        open(view.match, { video: view.video, second: view.second }, view.length, view.shrunk)
+      if (view.match && view.video) open(view.match, { video: view.video, second: view.second }, view.length)
     }),
     keep,
     focus: () => player?.focus(),

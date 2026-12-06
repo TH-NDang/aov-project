@@ -16,9 +16,10 @@ const better = (a: number, b: number) => (a === b ? null : a > b ? "a" : "b")
 
 /**
  * How two teams compare over the rest of the competition: their place, their record, their form and their meetings.
- * Nothing shows until both have played something besides this match.
+ * Nothing shows until both have played something besides this match. Under a video that stands on the page it is
+ * `small`, as the games are what the page is read for then.
  */
-export function MatchCompare({ entry }: { entry: CompetitionMatch }) {
+export function MatchCompare({ entry, small = false }: { entry: CompetitionMatch; small?: boolean }) {
   const { text, languageTag } = useStreamLocale()
   const [a, b] = matchSides(entry, languageTag)
   if (!a.teamId || !b.teamId || !a.known || !b.known) return null
@@ -66,7 +67,7 @@ export function MatchCompare({ entry }: { entry: CompetitionMatch }) {
           <small>{text("các trận khác trong giải", "other matches of the tournament")}</small>
         </h2>
       </div>
-      <div className="tn-compare">
+      <div className="tn-compare" data-small={small || undefined}>
         <div className="tn-compare-teams">
           {[a, b].map((team) => (
             <span key={team.side} data-side={team.side}>

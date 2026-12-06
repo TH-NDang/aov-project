@@ -5,7 +5,7 @@ import type { PublishedGame } from "@aov/community-contracts"
 import { useAhead } from "../../../components/on-demand"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
-import { enterRoom } from "../../../components/video-place"
+import { enterRoom, placeNow } from "../../../components/video-place"
 import { watch } from "../../../components/watch-session"
 import { matchSeriesId, orderedMatchGames, type CompetitionMatch } from "../../../lib/match-model"
 import { matchSides, type MatchSide } from "../../../lib/match-schedule"
@@ -51,40 +51,6 @@ function nearsEnd({ place }: WatchView, { chapters }: Story) {
   return !!chapter && chapter.index === chapters.length - 1
 }
 
-/** What a match is read from, by the page of the match or by the page of one of its games. */
-type Read = Pick<Match, "entry" | "live" | "series" | "list" | "head"> & {
-  seriesId: string | undefined
-  /** The page of the match, which holds its room. */
-  href: string
-  /** Whether its games are read. */
-  loaded: boolean
-}
-
-/**
- * A match as it can be watched: null while its games load, and for a match that has no video or has not begun. The
- * score it shows before the first game is the one that its recorded games leave unexplained.
- */
-export function useFilm({ seriesId, href, entry, live, series, list, head, loaded }: Read): WatchMatch | null {
-  const { languageTag } = useStreamLocale()
-  const now = useNow()
-  const source = series?.sourceUrl
-  const watchable = loaded && matchBegun(entry, list, now)
-  const finished = matchOver(entry, series)
-  const story = useMemo(() => storyOf(list, source), [list, source])
-  const cuts = useMemo(() => cutsOf(story), [story])
-  const teams = useMemo(() => teamsOf(list, entry, languageTag), [list, entry, languageTag])
-  const score = head && recordedScore(head.teams, teams?.A.id)
-  const { A, B } = scoreBefore(story, score)
-  const before = useMemo(() => ({ A, B }), [A, B])
-  return useMemo<WatchMatch | null>(
-    () =>
-      seriesId && watchable && teams && story.level !== "NONE"
-        ? { seriesId, href, teams, story, cuts, before, live, finished }
-        : null,
-    [seriesId, watchable, href, teams, story, cuts, before, live, finished],
-  )
-}
-
 /**
  * The match as it can be watched, and what its room says of it. `film` is null while its games load, and for a match
  * that has no video or has not begun; `address` is the place in it that the address of the page names.
@@ -94,16 +60,22 @@ export function useMatchWatch(match: Match, { up, mvp }: Pick<RoomFacts, "up" | 
   const { pathname, search } = useLocation()
   const now = useNow()
   const { entry, live, beside, series, games, list, linkedSeriesId, head } = match
-  const film = useFilm({
-    seriesId: linkedSeriesId,
-    href: pathname,
-    entry,
-    live,
-    series,
-    list,
-    head,
-    loaded: !!games.data,
-  })
+  const source = series?.sourceUrl
+  const watchable = !!games.data && matchBegun(entry, list, now)
+  const finished = matchOver(entry, series)
+  const story = useMemo(() => storyOf(list, source), [list, source])
+  const cuts = useMemo(() => cutsOf(story), [story])
+  const teams = useMemo(() => teamsOf(list, entry, languageTag), [list, entry, languageTag])
+  const score = head && recordedScore(head.teams, teams?.A.id)
+  const { A, B } = scoreBefore(story, score)
+  const before = useMemo(() => ({ A, B }), [A, B])
+  const film = useMemo<WatchMatch | null>(
+    () =>
+      linkedSeriesId && watchable && teams && story.level !== "NONE"
+        ? { seriesId: linkedSeriesId, href: pathname, teams, story, cuts, before, live, finished }
+        : null,
+    [linkedSeriesId, watchable, pathname, teams, story, cuts, before, live, finished],
+  )
   // Before anything is drawn, as the room reads this match beside the place of the one the player has.
   useLayoutEffect(() => {
     if (film) watch.update(film)
@@ -111,7 +83,7 @@ export function useMatchWatch(match: Match, { up, mvp }: Pick<RoomFacts, "up" | 
 
   const after = beside?.after
   const afterId = after ? matchSeriesId(after) : undefined
-  const ending = useWatch((view) => !!film && view.match?.seriesId === film.seriesId && nearsEnd(view, film.story))
+  const ending = useWatch((view) => !!film && view.match?.seriesId === film.seriesId && nearsEnd(view, story))
   const ahead = useQuery({ ...matchGamesQuery(afterId), enabled: !!afterId && ending })
   const nextWatchable = useMemo(() => {
     if (!after || !afterId || !ahead.data) return false
@@ -120,7 +92,6 @@ export function useMatchWatch(match: Match, { up, mvp }: Pick<RoomFacts, "up" | 
     return matchBegun(after, list, now) && storyOf(list, link).level !== "NONE"
   }, [after, afterId, ahead.data, now])
 
-  const score = head && recordedScore(head.teams, film?.teams.A.id)
   const played = live || !!head?.teams.every((team) => team.score != null)
   const address = useMemo(() => film && targetOf(film, readWatch(search), watch.kept()), [film, search])
   const facts: RoomFacts | null = head && {
@@ -144,6 +115,28 @@ function play(film: WatchMatch, address: WatchTarget | null, asked: WatchLength 
   if (opening) watch.open(film, opening.target, opening.length)
 }
 
+/** Whether the reader has another video going, or about to: one that only waits for a press is not. */
+const going = ({ player, cued }: WatchView) =>
+  !cued && (player === "OPENING" || player === "WAITING" || player === "PLAYING")
+
+/**
+ * Shows the video of a match on its page as the page opens, where it would begin, waiting for a press. A video of the
+ * match that is open comes back into its room; one of another match that plays goes on, and the head then offers this
+ * one. Says whether the room comes.
+ */
+function show(film: WatchMatch, address: WatchTarget | null) {
+  const view = watch.view()
+  if (view.match?.seriesId === film.seriesId && view.player !== "CLOSED") {
+    if (view.shrunk) watch.expand()
+    return true
+  }
+  if (view.match && going(view)) return false
+  const stop = watch.remembered(film.seriesId)
+  const opening = openingOf(film, { view, stop, address, asked: undefined, kept: watch.kept() })
+  if (opening) watch.open(film, opening.target, opening.length, false)
+  return !!opening
+}
+
 /** Whether the reader has come back to this page, which then stands as they left it. */
 const returning = () => document.documentElement.hasAttribute("data-returning")
 
@@ -165,8 +158,9 @@ function showHead() {
 }
 
 /**
- * Whether the room of a match stands in place of its head, and what goes with that: a link that was pressed to watch
- * opens it, the window and the focus go to it and come back, and the address then names no place any more.
+ * Whether the room of a match stands in place of its head, and what goes with that: it is there as the page opens, a
+ * link that was pressed to watch plays it, the window and the focus go to it when it is opened by a press and come back
+ * when it goes, and the address then names no place any more.
  */
 export function useRoom(film: WatchMatch | null, address: WatchTarget | null) {
   const { pathname, search, hash, state } = useLocation()
@@ -201,36 +195,53 @@ export function useRoom(film: WatchMatch | null, address: WatchTarget | null) {
     if (seriesId && asked) answer(asked)
   }, [seriesId, asked])
 
+  /** The room came by itself, and the window stays where it is. */
+  const quiet = useRef(false)
+  const arrive = useEffectEvent(() => {
+    if (!film || !show(film, address)) return
+    quiet.current = true
+    if (readWatch(search)) toPlainAddress()
+  })
+  useEffect(() => {
+    if (seriesId) arrive()
+  }, [seriesId])
+
   const was = useRef<{ seriesId: string; room: boolean } | null>(null)
   const turn = useEffectEvent((id: string, now: boolean) => {
     const before = was.current?.seriesId === id ? was.current.room : null
     was.current = { seriesId: id, room: now }
-    if (now && (before === false || (before === null && !returning()))) enterRoom()
+    if (now && quiet.current) quiet.current = false
+    else if (now && (before === false || (before === null && !returning()))) enterRoom()
     if (!now && before) leaveRoom(shrunk)
   })
   useEffect(() => {
     if (seriesId) turn(seriesId, room)
   }, [seriesId, room])
 
-  const arrive = useEffectEvent(() => {
+  const settle = useEffectEvent(() => {
     if (!room) showHead()
   })
   useEffect(() => {
     if (!seriesId) return
     // The page grows back to where it was left within the next frame.
     let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(arrive)
+      frame = requestAnimationFrame(settle)
     })
     return () => cancelAnimationFrame(frame)
   }, [seriesId])
 
-  // A video that could not be played is let go of with its page, as there is nothing to go on with elsewhere.
-  useEffect(
-    () => () => {
-      if (watch.view().failure) watch.close()
-    },
-    [seriesId],
-  )
+  // A video that could not be played is let go of with its page, as there is nothing to go on with elsewhere. One that
+  // was never played goes too, once the next page stands: unless that page shows the same match.
+  useEffect(() => {
+    if (!seriesId) return
+    return () => {
+      if (watch.view().failure) return watch.close()
+      setTimeout(() => {
+        const { match, cued } = watch.view()
+        if (cued && match?.seriesId === seriesId && placeNow()?.seriesId !== seriesId) watch.close()
+      })
+    }
+  }, [seriesId])
 
   return {
     room,

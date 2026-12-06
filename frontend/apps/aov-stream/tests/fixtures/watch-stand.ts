@@ -71,7 +71,7 @@ export function stand({ kept = { text: null } as Kept, attached = true } = {}) {
       player.made += 1
       player.options = options
       player.second = options.second
-      player.playing = true
+      player.playing = options.play
       log.push(`open ${options.video} ${options.second}`)
       if (player.fails) options.onFailure(player.fails)
       return {
