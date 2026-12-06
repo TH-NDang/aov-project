@@ -98,6 +98,14 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
     "--hero-accent": appearance.accent,
   } as CSSProperties
 
+  const roles = localizedHeroOptions(HERO_ROLES, locale)
+    .filter((role) => (page?.content.profile?.roles ?? gameplay.roles).includes(role.value))
+    // The form switch above already shows the role that names the form being read.
+    .filter((role) => role.value !== formRole)
+  const lanes = localizedHeroOptions(HERO_POSITIONS, locale).filter((position) =>
+    gameplay.positions?.includes(position.value),
+  )
+
   const identity = (
     <>
       {/* A wide page shows where the hero sits in the Wiki; a compact one has its way back in the header. */}
@@ -127,35 +135,44 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
             <span>{hero.name.charAt(0)}</span>
           )}
         </span>
-        <div className="wiki-hero-profile-heading">
-          <h1 id="hero-profile-title">{hero.name}</h1>
-          <HeroQuickSwitch currentHeroId={hero.id} returnTo={returnTo} />
+        {/* The epithet sits under the name, beside the hero's face, as the game's hero card writes it. */}
+        <div className="wiki-hero-profile-names">
+          <div className="wiki-hero-profile-heading">
+            <h1 id="hero-profile-title">{hero.name}</h1>
+            <HeroQuickSwitch currentHeroId={hero.id} returnTo={returnTo} />
+          </div>
+          {detail?.content.profile?.title && <p className="wiki-hero-epithet">{detail.content.profile.title}</p>}
         </div>
       </div>
       <HeroFormSwitch hero={hero} current={form} />
       {(page?.unscopedBaseline ?? gameplay.unscopedBaseline) && (
         <span className="wiki-hero-baseline">{wikiText(locale, "Dữ liệu nền · Chưa rõ mốc", "Undated baseline")}</span>
       )}
-      {detail?.content.profile?.title && <p className="wiki-hero-epithet">{detail.content.profile.title}</p>}
+      {/*
+       * What the hero is and where it plays, written plainly with the game's marks rather than as chips: the roles,
+       * then the lanes after a thin rule.
+       */}
       <div className="wiki-hero-role-strip">
-        {localizedHeroOptions(HERO_ROLES, locale)
-          .filter((role) => (page?.content.profile?.roles ?? gameplay.roles).includes(role.value))
-          // The form switch above already shows the role that names the form being read.
-          .filter((role) => role.value !== formRole)
-          .map((role) => (
-            <span key={role.value}>
-              <HeroGlyph name={role.glyph} />
-              {role.label}
-            </span>
-          ))}
-        {localizedHeroOptions(HERO_POSITIONS, locale)
-          .filter((position) => gameplay.positions?.includes(position.value))
-          .map((position) => (
-            <span key={position.value}>
-              <HeroGlyph name={position.glyph} />
-              {position.label}
-            </span>
-          ))}
+        {roles.length > 0 && (
+          <span className="wiki-hero-class" role="group" aria-label={wikiText(locale, "Vai trò", "Roles")}>
+            {roles.map((role) => (
+              <span key={role.value} title={wikiText(locale, "Vai trò", "Role")}>
+                <HeroGlyph name={role.glyph} />
+                {role.label}
+              </span>
+            ))}
+          </span>
+        )}
+        {lanes.length > 0 && (
+          <span className="wiki-hero-class" role="group" aria-label={wikiText(locale, "Vị trí", "Lanes")}>
+            {lanes.map((position) => (
+              <span key={position.value} title={wikiText(locale, "Vị trí", "Lane")}>
+                <HeroGlyph name={position.glyph} />
+                {position.label}
+              </span>
+            ))}
+          </span>
+        )}
         {/* The price and the videos wrap to the next line together, never one of them alone. */}
         <div className="wiki-hero-role-extras">
           <HeroPriceTag heroId={gameplay.id} fallbackHeroId={form ? hero.id : undefined} />
