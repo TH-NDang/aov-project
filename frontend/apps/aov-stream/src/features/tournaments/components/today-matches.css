@@ -93,6 +93,10 @@
 .tn-today-card li[data-state="open"]:only-child::before {
   display: none;
 }
+/* On top of the day, its line starts at its dot. */
+.tn-today-card li[data-state="open"]:first-child::before {
+  top: 50%;
+}
 /* The matches of a round not paired yet, as one open slot. */
 .tn-today-open {
   display: flex;
