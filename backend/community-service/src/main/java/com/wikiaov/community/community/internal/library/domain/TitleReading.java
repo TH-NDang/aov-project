@@ -35,7 +35,7 @@ public final class TitleReading {
             // The update word keeps its accents: without them it also matches the Vietnamese for "the most skilful".
             Map.entry(LibraryCategory.UPDATE, List.of("cập nhật", "phien ban", "can bang", "patch", "update",
                     "dieu chinh", "q&a", "may chu thu nghiem")),
-            // "Tâm điểm tướng" is the official channel's spotlight series on one hero.
+            // The official channel's hero spotlight series ("tam diem tuong") files with the heroes.
             Map.entry(LibraryCategory.HERO, List.of("tuong moi", "gioi thieu tuong", "ra mat tuong", "new hero",
                     "hero moi", "thong tin tuong", "tam diem tuong")),
             Map.entry(LibraryCategory.HIGHLIGHT, List.of("highlight", "highlights", "top play", "top plays",
