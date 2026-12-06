@@ -54,6 +54,7 @@ const WAREHOUSE_WORDS = {
   enchantments: words("phu-hieu", "enchantments"),
   arcana: words("ngoc", "arcana"),
   spells: words("phu-tro", "spells"),
+  builds: words("build", "builds"),
 } as const
 
 type Section = keyof typeof SECTION_WORDS
@@ -67,6 +68,8 @@ const WAREHOUSE_KINDS: Record<WarehouseTab, WikiSlugKind> = {
   enchantments: "enchantment",
   arcana: "arcana",
   spells: "spell",
+  // The Build page names the hero it builds for.
+  builds: "hero",
 }
 
 /** Which kind the entry segment of each section names; patches keep their date code in every language. */

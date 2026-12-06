@@ -201,3 +201,18 @@ test("any address of an entry names it, with the index entry when the index is k
   assert.deepEqual(wikiAddressSubject("/vi/kho/trang-bi/x"), { kind: "item", code: "x", entry: undefined })
   assert.equal(wikiAddressSubject("/vi/kho/trang-bi"), undefined)
 })
+
+test("the armory's Build page names its hero by the hero's slug in each language", () => {
+  assert.equal(
+    localizeWikiPath("/warehouse/builds/wukong?items=a,b", "vi-VN", lookup),
+    "/vi/kho/build/ngo-khong?items=a,b",
+  )
+  assert.equal(localizeWikiPath("/warehouse/builds", "en-US", lookup), "/en/armory/builds")
+  assert.deepEqual(readWikiAddress("/en/armory/builds/ngo-khong", lookup), {
+    kind: "page",
+    locale: "en-US",
+    internalPath: "/warehouse/builds/wukong",
+    canonical: "/en/armory/builds/wukong",
+  })
+  assert.deepEqual(wikiPathSubject("/warehouse/builds/wukong"), { kind: "hero", code: "wukong" })
+})
