@@ -1,0 +1,98 @@
+import type { CompetitionView, Lane, TournamentAward } from "@aov/community-contracts"
+import { foldSearchText } from "@aov/ui/lib/search-text"
+import { namesFinalsMvp, sameName } from "./peek-honours.ts"
+import { LANE_NAMES, LANES } from "./tournament-model.ts"
+
+/** The words a title may name a lane by, folded: its names in both languages and the short forms casters use. */
+const LANE_WORDS = Object.fromEntries(
+  LANES.map((lane) => [
+    lane,
+    new Set(
+      [
+        ...LANE_NAMES[lane],
+        // vi-only: words matched in the titles organizers write, never shown.
+        ...{
+          TOP: ["Caesar", "Đường Tà Thần", "Đường trên", "Dark Slayer", "Slayer lane", "Top", "Top lane", "DSL"],
+          JUNGLE: ["Rừng", "Jungler", "JG"],
+          MID: ["Giữa", "Mid", "Middle"],
+          DRAGON: [
+            "Rồng",
+            "Đường dưới",
+            "Abyssal Dragon",
+            "Dragon lane",
+            "AD",
+            "ADC",
+            "AD carry",
+            "Farm",
+            "Bot",
+            "Bot lane",
+          ],
+          SUPPORT: ["SP", "Roam", "Roamer"],
+        }[lane],
+      ].map(foldSearchText),
+    ),
+  ]),
+) as Record<Lane, Set<string>>
+
+/**
+ * The award a title is one part of, and the lane it names, as "All-Star Team · Mid" is the mid lane of "All-Star
+ * Team"; null where the title names no lane after it.
+ */
+export function titleLane(title: string): { base: string; lane: Lane } | null {
+  const found = title.match(/^(.*\S)\s*[·:|–—-]\s*([^·:|–—-]+?)\s*$/) ?? title.match(/^(.*\S)\s*\(([^()]+)\)\s*$/)
+  if (!found) return null
+  const word = foldSearchText(found[2]!)
+  const lane = LANES.find((key) => LANE_WORDS[key].has(word))
+  return lane ? { base: found[1]!.trim(), lane } : null
+}
+
+/**
+ * The lane the roster of a competition gives the player an award names: by the player it links, else by the name it
+ * was given, in the team it names where it names one; null where the roster gives none, or more than one.
+ */
+function rosterLane(view: CompetitionView, award: TournamentAward): Lane | null {
+  const { rosters, players } = view.content
+  const own = rosters.filter(
+    (row) =>
+      (award.playerId
+        ? row.playerId === award.playerId
+        : sameName(award.recipientName, players[row.playerId]?.nickname)) &&
+      (!award.teamId || row.teamId === award.teamId),
+  )
+  const lanes = new Set(own.map((row) => row.lane).filter((lane) => lane != null))
+  return lanes.size === 1 ? [...lanes][0]! : null
+}
+
+export type AwardPlace = { award: TournamentAward; lane: Lane | null }
+
+/**
+ * The awards of one title. `finals` marks the Finals MVP, which a plate names; a `lineup` names a player a lane, as a
+ * best line-up does, and holds its players in lane order.
+ */
+export type AwardGroup = { title: string; finals: boolean; lineup: boolean; awards: AwardPlace[] }
+
+/**
+ * The awards of a competition by their title, in the order the titles first come. The parts of a line-up titled each
+ * by its lane ("All-Star Team · Jungle") come together under the title they share. A title becomes a line-up
+ * where its parts name their lanes, or where it names several players the roster gives each a lane of their own.
+ */
+export function awardGroups(view: CompetitionView, awards: readonly TournamentAward[]): AwardGroup[] {
+  const groups = new Map<string, AwardGroup & { told: boolean }>()
+  for (const award of awards) {
+    const named = titleLane(award.title)
+    const title = named?.base ?? award.title
+    const key = foldSearchText(title.trim())
+    let group = groups.get(key)
+    if (!group)
+      groups.set(key, (group = { title, finals: namesFinalsMvp(title), lineup: false, told: false, awards: [] }))
+    group.told ||= !!named
+    group.awards.push({ award, lane: named?.lane ?? rosterLane(view, award) })
+  }
+  return [...groups.values()].map(({ told, ...group }) => {
+    const lanes = group.awards.map(({ lane }) => lane).filter((lane) => lane != null)
+    const lineup = group.awards.length > 1 && (told || (lanes.length > 1 && new Set(lanes).size === lanes.length))
+    if (!lineup) return group
+    const order = (lane: Lane | null) => (lane ? LANES.indexOf(lane) : LANES.length)
+    return { ...group, lineup, awards: [...group.awards].sort((a, b) => order(a.lane) - order(b.lane)) }
+  })
+}
