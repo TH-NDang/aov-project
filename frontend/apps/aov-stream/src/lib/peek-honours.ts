@@ -1,5 +1,4 @@
 import type { CompetitionView, TournamentAward } from "@aov/community-contracts"
-import { placeSpan } from "@aov/community-contracts/prize-lines"
 import { competitionFinalKey, seriesHonour } from "./champion-model.ts"
 import { competitionMatches, matchSeriesId } from "./match-model.ts"
 
@@ -19,15 +18,17 @@ export function finalsMvp(view: CompetitionView): string | null {
   return (seriesId && view.content.series[seriesId]?.mvpPlayerId) || null
 }
 
-/** The money the announced prize lines pay a team for its place; null where no line covers the whole of it. */
-export function placePrize(view: CompetitionView, place: string | null | undefined): number | null {
-  const span = placeSpan(place)
-  if (!span) return null
-  const line = (view.content.plan.prizes ?? []).find((item) => {
-    const covers = placeSpan(item.place)
-    return !!covers && covers[0] <= span[0] && covers[1] >= span[1]
-  })
-  return line ? line.amount : null
+/**
+ * The awards of a competition as its organizer listed them, after the Finals MVP its final named where no award is
+ * titled so; `title` names that one in the reader's language.
+ */
+export function competitionAwards(view: CompetitionView, title: string): TournamentAward[] {
+  const { tournament, rosters, players } = view.content
+  const awards = tournament.awards ?? []
+  const best = finalsMvp(view)
+  if (!best || awards.some((award) => namesFinalsMvp(award.title))) return awards
+  const teamId = rosters.find((row) => row.playerId === best)?.teamId ?? null
+  return [{ title, playerId: best, recipientName: players[best]?.nickname || best, teamId }, ...awards]
 }
 
 /**
@@ -40,6 +41,15 @@ export type Honour = {
   playerId: string | null
   name: string
   award: TournamentAward | null
+}
+
+/**
+ * Whether an award's title is the title of a prize line, or one part of it, as "Đội hình tiêu biểu · Đường giữa" is of
+ * "Đội hình tiêu biểu": case and tone marks aside.
+ */
+export function underTitle(title: string, line: string) {
+  const [own, whole] = [fold(title.trim()), fold(line.trim())]
+  return !!whole && (own === whole || (own.startsWith(whole) && /^\s*[·:|(\-–—]/.test(own.slice(whole.length))))
 }
 
 /** Whether two names, as people typed them, are the same: case, tone marks and spaces at the ends aside. */

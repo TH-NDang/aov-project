@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { prizeBoard } from "../src/lib/prize-model.ts"
+import { awardShare, prizeBoard, teamPrize } from "../src/lib/prize-model.ts"
 import { competition, on, stage, winnerOf, type TestMatch } from "./fixtures/competition.ts"
 
 /** A table of four played to two games won, its last match still to come, then a bracket no line pays for. */
@@ -75,4 +75,50 @@ test("once it is over, teams stand in the order they finished, sharing the place
       ["d", "3–4", 20],
     ],
   )
+})
+
+test("a team's prize is what its place and its matches paid it; none where nothing", () => {
+  const view = competition(bracket, {
+    tournament: { status: "FINISHED" },
+    plan: {
+      currency: "VND",
+      prizes: [
+        { place: "1", amount: 100 },
+        { place: "3-4", amount: 20 },
+      ],
+    },
+  })
+  assert.equal(teamPrize(view, "a", Date.parse(on(3))), 100)
+  assert.equal(teamPrize(view, "d", Date.parse(on(3))), 20)
+  assert.equal(teamPrize(view, "c", Date.parse(on(3))), null)
+})
+
+test("an award recorded without money takes its line: the whole to each where it says so, else shared", () => {
+  const view = competition(bracket, {
+    tournament: {
+      status: "FINISHED",
+      awards: [
+        { title: "Đội hình tiêu biểu · Đường giữa", recipientName: "A1" },
+        { title: "Đội hình tiêu biểu · Rừng", recipientName: "B1" },
+        { title: "Fair play", recipientName: "A" },
+        { title: "Fair play", recipientName: "C" },
+      ],
+    },
+    plan: {
+      currency: "VND",
+      prizes: [
+        { award: "Đội hình tiêu biểu", amount: 10, each: "ROLE" },
+        { award: "Fair play", amount: 30 },
+        { award: "MVP", amount: 7 },
+        { award: "MVP chung kết", amount: 50 },
+      ],
+    },
+  })
+  assert.equal(awardShare(view, "Đội hình tiêu biểu · Đường giữa"), 10)
+  assert.equal(awardShare(view, "fair play"), 15)
+  // The Finals MVP reads alike in either language.
+  assert.equal(awardShare(view, "Finals MVP"), 50)
+  assert.equal(awardShare(view, "MVP chung kết"), 50)
+  assert.equal(awardShare(view, "MVP"), 7)
+  assert.equal(awardShare(view, "Best Jungler"), null)
 })

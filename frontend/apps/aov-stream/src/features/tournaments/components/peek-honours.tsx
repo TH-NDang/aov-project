@@ -8,7 +8,8 @@ import { HonourBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { teamPlace } from "../../../lib/participant-model"
-import { honoursOf, placePrize, playerOfMatches, sameName, type Honour } from "../../../lib/peek-honours"
+import { honoursOf, playerOfMatches, sameName, type Honour } from "../../../lib/peek-honours"
+import { awardShare, teamPrize } from "../../../lib/prize-model"
 import "./peek-honours.css"
 
 /** An amount of a competition's money, in the reader's currency where a rate is known, as its awards show money. */
@@ -26,18 +27,25 @@ function Money({ view, amounts }: { view: CompetitionView; amounts: MoneyInput[]
   )
 }
 
-/** The money an award was recorded with, in dollars and in the competition's own currency. */
+/**
+ * The money of an honour: as its award was recorded, in dollars and in the competition's own currency, else as the
+ * announced lines pay an award of its title.
+ */
 function AwardMoney({ view, honour }: { view: CompetitionView; honour: Honour }) {
   const { award } = honour
-  if (!award) return null
-  return (
-    <Money
-      view={view}
-      amounts={[
-        { amount: award.prizeUsd, currency: "USD" },
-        { amount: award.prizeLocal, currency: view.content.tournament.localCurrency },
-      ]}
-    />
+  if (award && (award.prizeUsd != null || award.prizeLocal != null))
+    return (
+      <Money
+        view={view}
+        amounts={[
+          { amount: award.prizeUsd, currency: "USD" },
+          { amount: award.prizeLocal, currency: view.content.tournament.localCurrency },
+        ]}
+      />
+    )
+  const share = awardShare(view, honour.kind === "FMVP" ? "FMVP" : honour.title)
+  return share == null ? null : (
+    <Money view={view} amounts={[{ amount: share, currency: view.content.plan.currency }]} />
   )
 }
 
@@ -72,12 +80,12 @@ function Line({
 }
 
 /**
- * What a team took from a competition: the money of its place once it has one, its player who was the final's best,
- * and the awards that went to it or to its players, each with its money where the organizer gave some.
+ * What a team took from a competition: its prize money by its place and its matches, its player who was the final's
+ * best, and the awards that went to it or to its players, each with its money where the organizer gave some.
  */
 export function TeamHonours({ view, teamId }: { view: CompetitionView; teamId: string }) {
   const { text } = useStreamLocale()
-  const prize = placePrize(view, teamPlace(view, teamId))
+  const prize = teamPrize(view, teamId)
   const honours = honoursOf(view, { teamId })
   if (prize == null && !honours.length) return null
   const team = view.content.teams[teamId]

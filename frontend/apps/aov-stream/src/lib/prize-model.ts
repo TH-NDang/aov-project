@@ -1,9 +1,11 @@
 import type { CompetitionPlan, CompetitionView } from "@aov/community-contracts"
+import { prizeOrder } from "@aov/community-contracts/prize-lines"
 import { prizeLedger, type PaidTable, type PrizeLedger, type TeamMoney } from "@aov/community-contracts/prize-money"
 import type { TitleText } from "@aov/community-contracts/match-titles"
 import { legName, stageLegs } from "@aov/community-contracts/stage-legs"
 import { competitionStatus } from "./competition-model.ts"
 import { stageName } from "./match-labels.ts"
+import { namesFinalsMvp, underTitle } from "./peek-honours.ts"
 import { finishOrder, finishRanges } from "./podium.ts"
 
 /** An amount in the competition's currency, as the reader writes money; a code Intl does not know follows the number. */
@@ -53,6 +55,30 @@ export function prizeBoard(view: CompetitionView, now = Date.now()): PrizeBoard 
   const matches = ledger.tables.reduce((sum, table) => sum + table.matches, 0)
   const ended = ledger.tables.reduce((sum, table) => sum + table.ended, 0)
   return { ledger, over, rows, matches, ended }
+}
+
+/** What a team has taken from a competition so far, by its place and its matches; null where nothing. */
+export function teamPrize(view: CompetitionView, teamId: string, now = Date.now()): number | null {
+  const total = prizeBoard(view, now).ledger.teams.find((team) => team.teamId === teamId)?.total ?? 0
+  return total > 0 ? total : null
+}
+
+/**
+ * What an award recorded without money pays each of its recipients by the announced lines: the line it is titled by,
+ * as a whole or as one part of it, or the Finals MVP's line for an award that names the Finals MVP; paid to each where
+ * the line says so, else shared by the awards under the line. Null where no line pays it.
+ */
+export function awardShare(view: CompetitionView, title: string): number | null {
+  const awards = prizeOrder(view.content.plan.prizes ?? []).awards.filter((line) => !!line.award?.trim())
+  // The longest title first, so a line of "MVP chung kết" wins over one of "MVP".
+  const fitting = awards
+    .filter((line) => underTitle(title, line.award!))
+    .sort((a, b) => b.award!.length - a.award!.length)
+  const line = fitting[0] ?? (namesFinalsMvp(title) ? awards.find((item) => namesFinalsMvp(item.award!)) : undefined)
+  if (!line?.amount) return null
+  if (line.each) return line.amount
+  const count = (view.content.tournament.awards ?? []).filter((award) => underTitle(award.title, line.award!)).length
+  return line.amount / Math.max(1, count)
 }
 
 /**
