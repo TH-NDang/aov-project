@@ -5,6 +5,7 @@ import { LibraryNavigation } from "../components/library-navigation"
 import { WikiHeader } from "../components/wiki-header"
 import { warehouseKind } from "../lib/warehouse-types"
 import { SECTION_NAMES } from "../lib/wiki-sections"
+import { buildPath } from "../lib/build-address"
 import "./wiki-library-layout.css"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { libraryPageMeta, type PageMeta } from "../lib/seo/page-meta"
@@ -28,7 +29,9 @@ export function WikiLibraryLayout() {
   const isVideos = useMatch("/videos")
   const isModeDetail = useMatch("/modes/:code/*")
   const isPatchDetail = useMatch("/updates/:patchCode")
-  const isWarehouseEntry = useMatch("/warehouse/:tab/:entryCode")
+  const isBuild = useMatch(`${buildPath()}/*`)
+  // The Build page names its hero in the path, but the page is still the Build page.
+  const isWarehouseEntry = useMatch("/warehouse/:tab/:entryCode") && !isBuild
   const active = isVideos
     ? "videos"
     : isMap
@@ -39,11 +42,13 @@ export function WikiLibraryLayout() {
           ? "terms"
           : isUpdates
             ? "updates"
-            : isWarehouse
-              ? warehouseKind(pathname.split("/")[2] ?? null)
-              : isSkins
-                ? "skins"
-                : "heroes"
+            : isBuild
+              ? "builds"
+              : isWarehouse
+                ? warehouseKind(pathname.split("/")[2] ?? null)
+                : isSkins
+                  ? "skins"
+                  : "heroes"
   const pageTitle = t(...SECTION_NAMES[active])
   usePageHead(libraryPageMeta(pathname, locale))
   // On phones one mode or one update is a page of its own, with a way back to its section. An armory entry keeps the

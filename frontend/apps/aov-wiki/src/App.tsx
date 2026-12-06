@@ -13,6 +13,7 @@ import { WikiFooter } from "./components/wiki-footer"
 import { NotFoundPage } from "./features/not-found/not-found-page"
 import { legacyWarehouseTarget, WAREHOUSE_TABS, wikiScrollKey } from "./lib/wiki-catalog"
 import { homeMeta } from "./lib/seo/page-meta"
+import { buildPath, legacyBuildTarget } from "./lib/build-address"
 import { usePageHead } from "./lib/seo/use-page-head"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { useScrollMemory } from "./lib/use-scroll-memory"
@@ -34,6 +35,7 @@ const SkinDirectory = lazy(() =>
   import("./features/skins/skin-directory").then((module) => ({ default: module.SkinDirectory })),
 )
 const WarehousePage = lazy(() => import("./features/warehouse/warehouse-page"))
+const BuildPage = lazy(() => import("./features/warehouse/build/build-page"))
 const ModesPage = lazy(() => import("./features/modes/modes-page").then((module) => ({ default: module.ModesPage })))
 const MapPage = lazy(() => import("./features/modes/map/map-page").then((module) => ({ default: module.MapPage })))
 const ModeDetailPage = lazy(() =>
@@ -59,6 +61,9 @@ function WarehouseRoute() {
   const { tab } = useParams()
   const { search } = useLocation()
   if (!WAREHOUSE_TABS.some((known) => known === tab)) return <Navigate to={legacyWarehouseTarget(search)} replace />
+  // The arcana page and enchantment set builders of these tabs are parts of the Build page now.
+  const build = legacyBuildTarget(tab, search)
+  if (build) return <Navigate to={build} replace />
   return (
     <Suspense fallback={<WarehouseRouteLoading />}>
       <WarehousePage />
@@ -146,6 +151,14 @@ export default function App() {
               }
             />
             <Route path="/warehouse" element={<LegacyWarehouseRedirect />} />
+            <Route
+              path={`${buildPath()}/:heroCode?`}
+              element={
+                <Suspense fallback={<WarehouseRouteLoading />}>
+                  <BuildPage />
+                </Suspense>
+              }
+            />
             <Route path="/warehouse/:tab/:entryCode?" element={<WarehouseRoute />} />
             {["/terms", "/terms/:termId"].map((path) => (
               <Route

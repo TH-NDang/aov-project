@@ -1,0 +1,68 @@
+/*
+ * A build without enchantments starts at its primary branch: the four branches as tall banners in their own colours,
+ * the emblem on top, as the game offers them before a set is built.
+ */
+.wiki-build-branches {
+  display: grid;
+  gap: 12px;
+}
+.wiki-build-branches > p {
+  margin: 0;
+  font: var(--wiki-type-body);
+  color: var(--aov-muted);
+}
+.wiki-build-branches > ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-branches button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--branch) 35%, var(--aov-line));
+  border-radius: var(--aov-radius-card);
+  padding: 18px 12px 16px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--branch) 22%, transparent), transparent 75%), var(--aov-surface);
+  color: var(--aov-text);
+  text-align: center;
+  cursor: pointer;
+}
+.wiki-build-branches button:hover {
+  border-color: color-mix(in srgb, var(--branch) 75%, transparent);
+}
+.wiki-build-branch-art {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+.wiki-build-branch-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--branch) 45%, transparent));
+}
+.wiki-build-branches strong {
+  font: var(--wiki-type-entry);
+}
+.wiki-build-branches button > span:last-child:not(.wiki-build-branch-art) {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+@media (max-width: 899.98px) {
+  .wiki-build-branches > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wiki-build-branch-art {
+    width: 52px;
+    height: 52px;
+  }
+}

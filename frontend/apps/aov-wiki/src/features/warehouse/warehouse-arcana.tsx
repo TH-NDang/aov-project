@@ -23,6 +23,8 @@ import {
   type PublishedWarehouseRecord,
   type WarehouseEntry,
 } from "../../lib/warehouse-types"
+// The arcana rows are drawn by the catalog's sheet, also where the Build page shows them without the catalog.
+import "./warehouse-catalogs.css"
 
 const FAMILY_NAMES: Record<ArcanaFamily, [string, string]> = {
   physical: ["Công vật lý", "Physical"],

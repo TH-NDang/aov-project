@@ -1,0 +1,260 @@
+/*
+ * The item editor: six big numbered slots in a row, the open one ringed in gold; a line about the item in it; then the
+ * shop by group, each item a tile with its picture, name and price.
+ */
+.wiki-build-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.wiki-build-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 72px));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-slot {
+  --wiki-warehouse-art-size: 100%;
+  --wiki-warehouse-art-radius: 8px;
+  --wiki-warehouse-art-ring: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid color-mix(in srgb, var(--wiki-edge) 50%, transparent);
+  border-radius: 10px;
+  padding: 2px;
+  background: var(--aov-sunken);
+  color: var(--aov-muted);
+  cursor: pointer;
+}
+.wiki-build-slot[data-empty] {
+  border-style: dashed;
+  border-color: var(--aov-line-strong);
+}
+.wiki-build-slot:hover {
+  border-color: var(--wiki-edge);
+}
+.wiki-build-slot[aria-pressed="true"] {
+  border: 2px solid var(--aov-wiki-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aov-wiki-gold) 25%, transparent);
+  color: var(--aov-wiki-gold);
+}
+.wiki-build-slot-number {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  left: -7px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  padding: 0 5px;
+  background: var(--aov-wiki-bar);
+  box-shadow: 0 0 0 1px var(--aov-line-strong);
+  color: var(--aov-text-soft);
+  font: 600 0.75rem/1 var(--wiki-font-reading);
+}
+.wiki-build-slot[aria-pressed="true"] .wiki-build-slot-number {
+  background: var(--aov-wiki-gold);
+  box-shadow: none;
+  color: var(--aov-wiki-bar);
+}
+
+.wiki-build-slot-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 36px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-build-slot-line > strong {
+  font: var(--wiki-type-entry);
+  color: var(--aov-text);
+}
+.wiki-build-slot-line > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  border: 1px solid var(--aov-line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: none;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  cursor: pointer;
+}
+.wiki-build-slot-line > button:hover {
+  border-color: var(--aov-line-strong);
+  color: var(--aov-text);
+}
+
+.wiki-build-shop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 14px;
+}
+.wiki-build-shop-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wiki-build-shop-groups > button {
+  height: 34px;
+  border: 1px solid var(--aov-line);
+  border-radius: 999px;
+  padding: 0 14px;
+  background: none;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-category);
+  cursor: pointer;
+}
+.wiki-build-shop-groups > button:hover {
+  border-color: var(--aov-line-strong);
+  color: var(--aov-text);
+}
+.wiki-build-shop-groups > button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent);
+  background: var(--aov-accent-soft);
+  color: var(--aov-text);
+}
+.wiki-build-shop-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(240px, 100%);
+  border: 1px solid var(--aov-line);
+  border-radius: 999px;
+  padding: 0 12px;
+  background: var(--aov-sunken);
+  color: var(--aov-muted);
+}
+.wiki-build-shop-search:focus-within {
+  border-color: var(--aov-accent);
+}
+.wiki-build-shop-search > input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--aov-text);
+  font: var(--wiki-type-body);
+  outline: none;
+}
+
+.wiki-build-shop {
+  display: grid;
+  gap: 8px;
+}
+.wiki-build-shop > h3 {
+  margin: 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wiki-build-shop > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-build-ware {
+  --wiki-warehouse-art-size: 52px;
+  --wiki-warehouse-art-radius: 8px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--aov-radius-control);
+  padding: 8px 4px;
+  background: var(--aov-surface);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+.wiki-build-ware:hover {
+  border-color: var(--aov-line-strong);
+}
+.wiki-build-ware[data-in] {
+  border-color: color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+}
+.wiki-build-ware-count {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: var(--aov-wiki-gold);
+  color: var(--aov-wiki-bar);
+  font: 600 0.75rem/1.2 var(--wiki-font-reading);
+}
+.wiki-build-ware-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--wiki-type-meta);
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wiki-build-ware-price {
+  font: var(--wiki-type-meta);
+  color: var(--aov-wiki-gold);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-build-shop-none {
+  margin: 0;
+  font: var(--wiki-type-body);
+  color: var(--aov-muted);
+}
+
+/* Phones: the slots fill the width, the groups slide sideways and the search takes its own line. */
+@media (max-width: 899.98px) {
+  .wiki-build-slots {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .wiki-build-slot-line > button {
+    margin-inline-start: 0;
+  }
+  .wiki-build-shop-groups {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    min-width: 0;
+    /* To the edges of the editor's frame, whose padding is 12px on phones. */
+    margin: 0 -12px;
+    overflow-x: auto;
+    padding: 0 12px;
+    scrollbar-width: none;
+  }
+  .wiki-build-shop-groups > button {
+    flex-shrink: 0;
+  }
+  .wiki-build-shop-search {
+    width: 100%;
+  }
+  .wiki-build-shop > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .wiki-build-ware {
+    --wiki-warehouse-art-size: 46px;
+  }
+}

@@ -1,0 +1,114 @@
+/* Copy, paste and start over: quiet buttons beside the hero, as the armory's other tools are. */
+.wiki-build-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wiki-build-tools > button,
+.wiki-build-tools-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  border: 1px solid var(--aov-line);
+  border-radius: 999px;
+  padding: 0 14px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  cursor: pointer;
+}
+.wiki-build-tools > button:hover:not(:disabled),
+.wiki-build-tools-trigger:hover,
+.wiki-build-tools-trigger[data-state="open"] {
+  border-color: var(--aov-line-strong);
+  color: var(--aov-text);
+}
+.wiki-build-tools > button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.wiki-build-paste[data-slot="popover-content"] {
+  width: min(360px, calc(100vw - 24px));
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 12px;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  box-shadow: var(--aov-shadow-lg);
+}
+.wiki-build-paste-form {
+  display: grid;
+  gap: 10px;
+}
+.wiki-build-paste-form label {
+  display: grid;
+  gap: 6px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-build-paste-form input {
+  height: 40px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px;
+  background: var(--aov-sunken);
+  color: var(--aov-text);
+  font: var(--wiki-type-body);
+}
+.wiki-build-paste-form input:focus {
+  border-color: var(--aov-accent);
+  outline: none;
+}
+.wiki-build-paste-form input[aria-invalid] {
+  border-color: var(--aov-wiki-danger);
+}
+.wiki-build-paste-form p {
+  margin: 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-wiki-danger);
+}
+.wiki-build-paste-form button {
+  justify-self: end;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 16px;
+  background: var(--aov-accent);
+  color: var(--aov-on-accent);
+  font: var(--wiki-type-category);
+  cursor: pointer;
+}
+.wiki-build-paste-form button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+@media (max-width: 899.98px) {
+  .wiki-build-tools {
+    flex-wrap: nowrap;
+  }
+  .wiki-build-tools > button,
+  .wiki-build-tools-trigger {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+  /* Phones keep the three as round icons beside the hero; each still names itself to assistive technology. */
+  .wiki-build-tools-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wiki-build-paste-form {
+    padding: 0 4px 12px;
+  }
+  .wiki-build-paste-form button {
+    justify-self: stretch;
+    height: 44px;
+  }
+}

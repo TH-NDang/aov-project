@@ -9,8 +9,6 @@ import type { ItemCatalogView, WarehouseItem } from "./use-item-catalog"
 import { ArcanaCatalog } from "./warehouse-arcana"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { EnchantmentCatalog } from "./warehouse-enchantments"
-import { EnchantmentSetView } from "./warehouse-enchantment-set"
-import { ArcanaPageView } from "./warehouse-arcana-page"
 import { warehouseItemLayout } from "@aov/ui/lib/item-layout"
 import { EmptyGroup, GroupHeading, romanTier } from "./warehouse-parts"
 import { SpellCatalog } from "./warehouse-spells"
@@ -38,7 +36,7 @@ interface CatalogProps {
   onSelect: (entry: WarehouseEntry, button?: HTMLElement) => void
   onClear: () => void
   onGroupChange: (group: string) => void
-  /** Changes values kept in the address, such as the enchantment set being built. */
+  /** Changes values kept in the address, such as the arcana filters. */
   onFilters: (changes: Record<string, string | null>) => void
   itemView: ItemCatalogView
 }
@@ -245,8 +243,6 @@ export function WarehouseCatalog(props: CatalogProps) {
         onSelect={onSelect}
       />
     )
-  if (kind === "arcana" && params.get("view") === "page")
-    return <ArcanaPageView entries={allEntries} params={params} onFilters={props.onFilters} />
   if (kind === "arcana")
     return (
       <ArcanaCatalog
@@ -261,8 +257,6 @@ export function WarehouseCatalog(props: CatalogProps) {
         onFilters={props.onFilters}
       />
     )
-  if (kind === "enchantments" && params.get("view") === "set")
-    return <EnchantmentSetView entries={allEntries} groups={groups} params={params} onFilters={props.onFilters} />
   if (kind === "enchantments")
     return (
       <EnchantmentCatalog entries={entries} groups={groups} group={group} selectedId={selectedId} onSelect={onSelect} />

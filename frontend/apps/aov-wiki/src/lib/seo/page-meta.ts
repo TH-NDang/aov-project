@@ -1,6 +1,7 @@
 import { localeText } from "@aov/ui/lib/locale-text"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
+import { BUILD_TAB, buildPath } from "../build-address.ts"
 import { warehouseText } from "@aov/ui/lib/warehouse-content"
 
 export const SITE_NAME = "AOV WiKi"
@@ -96,7 +97,7 @@ export interface PatchLike {
 }
 
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
-export type SectionKey = "heroes" | "skins" | WarehouseTab | "updates" | "terms" | "modes" | "map" | "videos"
+export type SectionKey = "heroes" | "skins" | WarehouseTab | "builds" | "updates" | "terms" | "modes" | "map" | "videos"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
@@ -200,6 +201,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
     description: [
       "Phép bổ trợ Liên Quân Mobile: tác dụng và thời gian hồi chiêu.",
       "Arena of Valor talents: effects and cooldowns.",
+    ],
+  },
+  builds: {
+    path: buildPath(),
+    name: ["Build", "Builds"],
+    description: [
+      "Tự lên build Liên Quân Mobile: 6 món đồ, phù hiệu, bảng ngọc và phụ trợ, hoặc lấy build đề cử của từng tướng.",
+      "Make an Arena of Valor build: six items, enchantments, an arcana page and a talent, or start from a hero's recommended builds.",
     ],
   },
   updates: {
@@ -331,6 +340,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
   if (root === "videos") return sectionMeta("videos", locale)
+  if (root === "warehouse" && tab === BUILD_TAB) return entry ? null : sectionMeta("builds", locale)
   if (root === "warehouse" && !entry) {
     const section = WAREHOUSE_TABS.find((candidate) => candidate === tab) ?? "items"
     return sectionMeta(section, locale)
@@ -412,6 +422,29 @@ export function warehouseEntryMeta(tab: WarehouseTab, entry: WarehouseEntryLike,
     type: "article",
     image: pageImage(icon, name) ?? defaultImage(locale),
     breadcrumbs: crumbs(locale, sectionCrumb(tab, locale), { name, path }),
+  }
+}
+
+/**
+ * The Build page made for one hero. It repeats the hero's recommended builds with tools around them, so it stays out of
+ * search results: the hero's own page is the one to find.
+ */
+export function buildMeta(hero: { code: string; name: string }, locale: string): PageMeta {
+  const heading = pick(locale, `Build ${hero.name}`, `${hero.name} build`)
+  const path = buildPath(hero.code)
+  return {
+    title: titled(pick(locale, `${heading} — ${GAME.full[0]}`, `${heading} — ${GAME.full[1]}`)),
+    heading,
+    description: pick(
+      locale,
+      `Lên build ${hero.name}: 6 món đồ, phù hiệu, bảng ngọc và phụ trợ, bắt đầu từ build đề cử.`,
+      `Build ${hero.name}: six items, enchantments, an arcana page and a talent, starting from the recommended builds.`,
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    noindex: true,
+    breadcrumbs: crumbs(locale, sectionCrumb("builds", locale), { name: hero.name, path }),
   }
 }
 
