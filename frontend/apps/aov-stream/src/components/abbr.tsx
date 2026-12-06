@@ -8,7 +8,8 @@ import "./abbr.css"
  * own look. `long` is what it stands for and `more` one line on what that means. Inside a link or a button (`inside`) it
  * cannot be a control of its own, so there it only answers the pointer and the press goes on to the link. Words that
  * are no short form, such as a verdict or a count (`plain`), look and answer the same, but are no `<abbr>`, and a
- * screen reader reads them without their long form: the page says it nearby, or the open tip describes them.
+ * screen reader reads them without their long form: the page says it nearby, or the open tip describes them. A short
+ * form drawn as a mark of its own, such as a plate, sets its own `className` in place of the dotted line.
  */
 export function Abbr({
   short,
@@ -16,12 +17,14 @@ export function Abbr({
   more,
   inside = false,
   plain = false,
+  className = "hub-abbr",
 }: {
   short: ReactNode
   long: string
   more?: string
   inside?: boolean
   plain?: boolean
+  className?: string
 }) {
   const [open, setOpen] = useState(false)
   // A press first closes an open tip, so whether it was open is read before that.
@@ -31,7 +34,7 @@ export function Abbr({
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger asChild>
         <Mark
-          className="hub-abbr"
+          className={className}
           tabIndex={inside ? undefined : 0}
           onPointerDown={() => (wasOpen.current = open)}
           onClick={

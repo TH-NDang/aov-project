@@ -8,7 +8,7 @@ import { GoLink } from "../../../components/go-link"
 import { Jersey } from "../../../components/jersey"
 import { useSections } from "../../../components/place-trail"
 import { PageHead } from "../../../components/page-head"
-import { MvpBadge } from "../../../components/mvp-badge"
+import { HonourBadge } from "../../../components/mvp-badge"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
@@ -109,7 +109,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const figures = [
     { value: titles, label: text("lần vô địch", titles === 1 ? "title" : "titles"), title: true },
     { value: seasons.length, label: text("giải đã tham gia", "tournaments played") },
-    { value: mvps, label: text("MVP trận", "match MVPs") },
+    { value: mvps, label: text("lần Player of the Match", "Player of the Match awards") },
     { value: awards, label: text("giải cá nhân", "awards") },
     { value: followers.data?.followers ?? 0, label: text("người theo dõi", "followers") },
   ].flatMap(({ value, ...figure }) => (value ? [{ ...figure, value: value.toLocaleString(languageTag) }] : []))
@@ -213,7 +213,7 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
               ))}
               {best > 0 && (
                 <span className="pt-award">
-                  <MvpBadge label={text(`${best} lần MVP`, `MVP ${best} ${best === 1 ? "time" : "times"}`)} />
+                  <HonourBadge honour="POM" />
                   {`×${best}`}
                 </span>
               )}

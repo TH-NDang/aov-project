@@ -9,7 +9,7 @@ import type {
   StagePatch,
 } from "@aov/community-contracts"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
-import { playedOrder } from "./competition-model.ts"
+import { playedOrder } from "@aov/community-contracts/match-honours"
 import { competitionMatches, matchSeriesId, planZone, type CompetitionMatch } from "./match-model.ts"
 import { labelWeeks, playWeeks } from "./play-weeks.ts"
 

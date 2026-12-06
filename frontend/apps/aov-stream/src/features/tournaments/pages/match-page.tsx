@@ -8,6 +8,7 @@ import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
+import { seriesHonour } from "../../../lib/champion-model"
 import { timeUntil } from "../../../lib/countdown"
 import { mvpOf } from "../../../lib/crew-model"
 import { competitionMatches, competitionMatchHref, type CompetitionMatch } from "../../../lib/match-model"
@@ -93,6 +94,7 @@ export function MatchPage() {
   const { entry, head, beside, list, series, scheduledAt, tournamentId, competitionName, overview } = match
   // The competition names the MVP of each match; a match opened without it finds the player among its games.
   const mvp = mvpOf(series?.mvpPlayerId, entry?.competition.content.players, ...list.map((game) => game.players))
+  const honour = entry ? seriesHonour(entry) : "POM"
   const scored = head?.teams.every((team) => team.score != null)
   const { tournaments } = useSections()
   const competition = entry?.competition
@@ -105,7 +107,7 @@ export function MatchPage() {
       }
     : { to: "/competitions?tab=schedule", name: text("Lịch & kết quả", "Schedule & results") }
   const places = [tournaments, up]
-  const { film, waiting, facts, address } = useMatchWatch(match, { up, mvp })
+  const { film, waiting, facts, address } = useMatchWatch(match, { up, mvp, honour })
   const { room, onOpened } = useRoom(film, address)
   const told = useWatch((view) => view.done)
   const place = useRef<HTMLDivElement>(null)
@@ -194,7 +196,7 @@ export function MatchPage() {
                         <WatchStart match={film} waiting={waiting} address={address} onOpened={onOpened} />
                       )
                     }
-                    more={scored && mvp && <MvpFact label={text("MVP trận", "Match MVP")} player={mvp} />}
+                    more={scored && mvp && <MvpFact honour={honour} player={mvp} />}
                     foot={list.length > 0 && <SeriesTrack games={list} overviewHref={overview} />}
                   />
                 )}
