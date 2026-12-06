@@ -47,7 +47,7 @@
 /* A part keeps enough width to show its stripes, however small its share. */
 .tn-prize-split > i {
   flex: 1 1 0;
-  min-width: 8px;
+  min-width: 12px;
 }
 .tn-prize [data-part="place"] {
   background: var(--prize-place);
