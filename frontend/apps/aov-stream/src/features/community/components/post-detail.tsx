@@ -1,9 +1,10 @@
 import { useEffect, useRef, type ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { useLocation, useNavigate, useSearchParams } from "react-router"
+import { useNavigate, useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { hasPageBefore } from "../../../lib/page-history"
 import "./post-detail.css"
 
 /**
@@ -13,7 +14,6 @@ import "./post-detail.css"
 export function usePostDetail() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const location = useLocation()
   const compact = usePageLayout() === "compact"
   const open = (postId: string) =>
     setParams((current) => {
@@ -22,7 +22,7 @@ export function usePostDetail() {
       return next
     })
   const back = () => {
-    if (location.key !== "default") return void navigate(-1)
+    if (hasPageBefore()) return void navigate(-1)
     setParams(
       (current) => {
         const next = new URLSearchParams(current)

@@ -1,12 +1,13 @@
 import { StrictMode, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { relaySilentLogin } from "@aov/ui/lib/public-auth"
-import { BrowserRouter } from "react-router"
+import { unstable_HistoryRouter as HistoryRouter } from "react-router"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { connectStoredAnswers } from "@aov/ui/lib/stored-answers"
 import { LocaleProvider } from "@aov/ui/hooks/use-locale-text"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { useStreamLocale } from "./components/stream-locale"
+import { pageHistory } from "./lib/page-history"
 import "./stream.css"
 import App from "./App"
 
@@ -20,9 +21,11 @@ function StreamLocale({ children }: { children: ReactNode }) {
   return <LocaleProvider locale={useStreamLocale().languageTag}>{children}</LocaleProvider>
 }
 if (!relaySilentLogin(import.meta.env.BASE_URL)) {
+  // One entry of the history for each page read, so Back leaves a page in one step (lib/page-history.ts).
+  const history = pageHistory()
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
-      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
+      <HistoryRouter history={history} basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
         <QueryClientProvider client={queryClient}>
           <StreamLocale>
             {/* Tooltips of the page share one wait: after the first, the next one shows at once. */}
@@ -31,7 +34,7 @@ if (!relaySilentLogin(import.meta.env.BASE_URL)) {
             </TooltipProvider>
           </StreamLocale>
         </QueryClientProvider>
-      </BrowserRouter>
+      </HistoryRouter>
     </StrictMode>,
   )
 }
