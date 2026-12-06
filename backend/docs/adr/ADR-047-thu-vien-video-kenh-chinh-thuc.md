@@ -51,7 +51,7 @@ YouTube trên Stream (ADR-034) đã có khóa Data API, ngân sách lượt gọ
   video vào một mục "Video" chia tab: "Tâm điểm & hướng dẫn" (video loại Tướng mới rồi Hướng dẫn gắn tướng đó), Shorts,
   "Video khác" (video dài loại khác) và "Wiki chọn lọc" (video biên tập viên gắn trên wiki-service). Mỗi tab đếm mọi video
   cùng loại theo `totalElements`; dải video chỉ hiện vài video mới nhất, ô cuối "+N" dẫn sang mục "Video" lọc theo tướng.
-  Dải đầu trang có nút "Tâm điểm tướng" mở ngay video loại Tướng mới mới nhất (06/12/2026). Wiki chỉ nhận video
+  Trên ảnh tướng ở đầu trang có thẻ "Tâm điểm tướng" mở ngay video loại Tướng mới mới nhất (06/12/2026). Wiki chỉ nhận video
   `PUBLISHED`, chưa `gone_at`.
 - **Admin:** trang "Kênh chính thức" (Quản lý game, `tournament:read`): thẻ kênh với số video đang hiện, ẩn, nháp, tiến độ
   lấy video cũ, lần đọc và lỗi cuối, công tắc "Đọc kênh" và "Tự hiện", nút "Lấy ngay", thêm kênh bằng link. Danh sách lọc
