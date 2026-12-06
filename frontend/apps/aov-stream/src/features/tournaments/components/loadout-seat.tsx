@@ -34,6 +34,7 @@ export function LoadoutSeat({
   board,
   told,
   at,
+  turn = null,
 }: {
   game: PublishedGame
   side: GameSide
@@ -47,6 +48,8 @@ export function LoadoutSeat({
   /** The head of the side says that none of its players is known. */
   told: boolean
   at: number | null
+  /** The turn of the draft the hero was picked at, where the order is known. */
+  turn?: number | null
 }) {
   const { text } = useStreamLocale()
   const wide = usePageLayout() === "wide"
@@ -75,6 +78,11 @@ export function LoadoutSeat({
           <ReferenceArt catalog={catalog} kind="heroes" selection={seat.hero} />
         </span>
         {mvp && <MvpBadge className="tn-loadout-star" label={text("MVP ván", "Game MVP")} />}
+        {turn && (
+          <small className="tn-loadout-turn" aria-hidden="true">
+            {turn}
+          </small>
+        )}
       </span>
       {kit && <LoadoutKit catalog={catalog} seat={seat} />}
       {shown === "ITEMS" && <LoadoutItems catalog={catalog} build={build} />}
@@ -87,7 +95,13 @@ export function LoadoutSeat({
           <PopoverTrigger asChild>
             <button type="button" className="tn-loadout-open">
               <span className="sr-only">
-                {[mvp ? `${who}, MVP.` : `${who}.`, loadoutWords(seat, catalog, build, text)].join(" ")}
+                {[
+                  mvp ? `${who}, MVP.` : `${who}.`,
+                  turn ? text(`Chọn ở lượt ${turn}.`, `Picked at turn ${turn}.`) : "",
+                  loadoutWords(seat, catalog, build, text),
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
               </span>
               <span className="tn-loadout-parts" aria-hidden="true">
                 {face}

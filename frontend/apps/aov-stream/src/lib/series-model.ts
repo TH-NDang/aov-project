@@ -1,5 +1,5 @@
 import type { GameSide, Lane, PublishedGame, Selection, Side, TimelineEvent } from "@aov/community-contracts"
-import { LANES } from "./tournament-model.ts"
+import { LANES, present } from "./tournament-model.ts"
 
 /** The team that won a game, or null while its winner is not recorded. */
 export function gameWinner(game: Pick<PublishedGame, "content">): string | null {
@@ -58,17 +58,31 @@ export function laneDuels([a, b]: [GameSide, GameSide]) {
   })
 }
 
-export type DraftPhase = { kind: "BAN" | "PICK"; turns: NonNullable<PublishedGame["content"]["draft"]>["turns"] }
+type Turn = NonNullable<PublishedGame["content"]["draft"]>["turns"][number]
 
-/** The turns of a draft in order, neighbouring bans and neighbouring picks gathered into phases. */
-export function draftPhases(game: Pick<PublishedGame, "content">): DraftPhase[] {
-  const phases: DraftPhase[] = []
-  for (const turn of [...(game.content.draft?.turns ?? [])].sort((x, y) => x.order - y.order)) {
-    const last = phases.at(-1)
-    if (last?.kind === turn.kind) last.turns.push(turn)
-    else phases.push({ kind: turn.kind, turns: [turn] })
+const sameHero = (turn: Turn, hero: Selection) =>
+  !!turn.hero && (turn.hero.id && hero.id ? turn.hero.id === hero.id : !!hero.name && turn.hero.name === hero.name)
+
+/**
+ * The turn of the draft each hero of a game was banned or picked at, counted over the whole draft as the record keeps
+ * it. A hero is found among the turns of its side; a ban nobody made or saw takes the place of its side's turns it has
+ * among the side's bans. Null where the order is not recorded.
+ */
+export function draftTurns(game: Pick<PublishedGame, "content">) {
+  const turns = game.content.draft?.turns ?? []
+  const of = (side: Side, kind: Turn["kind"]) =>
+    turns.filter((turn) => turn.side === side && turn.kind === kind).sort((x, y) => x.order - y.order)
+  return {
+    known: turns.length > 0,
+    pick: (side: Side, hero: Selection | null | undefined): number | null =>
+      (present(hero) && of(side, "PICK").find((turn) => sameHero(turn, hero))?.order) || null,
+    ban: (side: Side, index: number, hero: Selection | null | undefined): number | null => {
+      const bans = of(side, "BAN")
+      if (present(hero)) return bans.find((turn) => sameHero(turn, hero))?.order ?? null
+      const turn = bans[index]
+      return turn && !present(turn.hero) ? turn.order : null
+    },
   }
-  return phases
 }
 
 export type TimelineRow = { event: TimelineEvent; side: Side | null; kills: Record<Side, number> }

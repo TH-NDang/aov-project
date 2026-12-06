@@ -117,6 +117,17 @@
 .tn-bans-label > svg {
   color: var(--hub-red);
 }
+/* A ban with the turn of the draft it was made at, under its picture. */
+.tn-ban-place {
+  display: inline-grid;
+  justify-items: center;
+  gap: 1px;
+}
+.tn-ban-turn {
+  color: var(--hub-muted);
+  font: 600 10px/12px var(--hub-font);
+  font-variant-numeric: tabular-nums;
+}
 /* A ban wears the shared look (BAN_FACE); pointed at, its card opens. One nobody saw is an empty place, dashed. */
 .tn-ban[data-empty] {
   width: var(--reference-size);

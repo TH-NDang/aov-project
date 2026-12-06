@@ -89,6 +89,29 @@ button.tn-loadout-open:is(:hover, [data-state="open"])::before {
   left: 50%;
   translate: -50% 0;
 }
+/* The turn of the draft the hero was picked at, on the outer corner of its picture. */
+.tn-loadout-turn {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  left: -8px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: 7px;
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font: 700 11px/1 var(--hub-font);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.tn-loadout-seat[data-slot="b"]:not([data-board]) .tn-loadout-turn {
+  right: -8px;
+  left: auto;
+}
 /* The names lie on the button and let the pointer through to it, but for the links among them. */
 .tn-loadout-who {
   z-index: 1;

@@ -21,7 +21,6 @@ import { clock, plainNote } from "../../../lib/tournament-model"
 import { gameWatch } from "../../../lib/watch-story"
 import { MvpFact } from "../components/competition-people"
 import { competitionMark } from "../components/competition-mark"
-import { DraftOrder } from "../components/draft-order"
 import { EquipmentEvents } from "../components/equipment-events"
 import { GameLineup } from "../components/game-lineup"
 import { PatchPeek } from "../components/patch-peek"
@@ -95,8 +94,8 @@ function WatchFact({ game, siblings }: { game: PublishedGame; siblings: Publishe
 }
 
 /**
- * One game under the head of its match: which game it is, its length and patch, the lineups with what the players
- * built, then how the draft and the game went. `siblings` are the games of the same match; `busy` marks a game still
+ * One game under the head of its match: which game it is, its length and patch, the lineups with the draft and what
+ * the players built, then how the game went. `siblings` are the games of the same match; `busy` marks a game still
  * shown while the next one loads.
  */
 function PublishedGameView({
@@ -182,7 +181,6 @@ function PublishedGameView({
           />
         </div>
         <GameLineup game={game} />
-        <DraftOrder game={game} />
         <GameTimeline game={game} />
         <EquipmentEvents game={game} />
         <details className="tn-notes">
