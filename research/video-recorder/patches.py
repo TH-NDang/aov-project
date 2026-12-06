@@ -28,7 +28,9 @@ import paths  # noqa: E402
 OUT = paths.OUT
 WIKI = paths.WIKI
 # Games of earlier years keep only the tier 3 items of their builds; from this year on tier 2 items are steps too.
+# Games before BUILDS_FROM_YEAR get no build.
 FULL_BUILD_FROM_YEAR = 2026
+BUILDS_FROM_YEAR = 2021
 
 
 def selection(by_id: dict, item_id: str) -> dict:
@@ -48,9 +50,10 @@ def build_steps(steps: list[dict], by_id: dict) -> list[dict]:
     return out
 
 
-def builds_of(result: dict, by_id: dict, min_tier: int = 2) -> list[dict]:
-    """The build of each row, with the steps of items of min_tier and up; a row left with none has no build."""
-    if result.get("status") != "OK":
+def builds_of(result: dict, by_id: dict, min_tier: int | None = 2) -> list[dict]:
+    """The build of each row, with the steps of items of min_tier and up; a row left with none has no build, and so
+    has every row when min_tier is None."""
+    if result.get("status") != "OK" or min_tier is None:
         return []
     out = []
     for r in result.get("rows") or []:
@@ -73,9 +76,12 @@ def tournament_years() -> dict[str, int]:
     return {t["name"]: t["year"] for t in map(json.loads, rows) if t.get("name") and t.get("year")}
 
 
-def min_tier_of(tournament: str | None, years: dict[str, int]) -> int:
+def min_tier_of(tournament: str | None, years: dict[str, int]) -> int | None:
+    """The lowest tier of the items kept in builds of the tournament's games, None when they keep no build."""
     year = years.get(tournament or "")
-    return 3 if year is not None and year < FULL_BUILD_FROM_YEAR else 2
+    if year is None or year >= FULL_BUILD_FROM_YEAR:
+        return 2
+    return 3 if year >= BUILDS_FROM_YEAR else None
 
 
 def records(ids: list[str]) -> dict[str, dict]:

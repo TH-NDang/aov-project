@@ -26,6 +26,9 @@ class BuildsOfTest(unittest.TestCase):
     def test_a_row_with_no_tier_3_item_has_no_build_before_2026(self):
         self.assertEqual(builds_of(result("boots", "cloak"), BY_ID, 3), [])
 
+    def test_a_game_before_2021_has_no_build(self):
+        self.assertEqual(builds_of(result("boots", "blade"), BY_ID, min_tier_of("Older Cup", {"Older Cup": 2020})), [])
+
     def test_a_tournament_of_unknown_year_keeps_tier_2_items(self):
         self.assertEqual(min_tier_of("Unknown", {}), 2)
         self.assertEqual(min_tier_of("New Cup", {"New Cup": 2026}), 2)

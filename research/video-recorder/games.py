@@ -24,12 +24,13 @@ def _from_file() -> list[dict]:
 
 def in_video(video: str) -> list[dict]:
     """Games whose source is the video, in the order they were played (series time, then game number); each
-    {id, version, content, scheduledAt, tournament}."""
+    {id, version, content, scheduledAt, tournament, year}."""
     if GAMES_FILE:
         out = [g for g in _from_file() if video in (g["content"].get("sourceUrl") or "")]
     else:
         out = [json.loads(r) for r in _query(f"""select json_build_object('id', g.id, 'version', g.version,
-                'content', g.content, 'scheduledAt', s.content->>'scheduledAt', 'tournament', t.content->>'name')::text
+                'content', g.content, 'scheduledAt', s.content->>'scheduledAt', 'tournament', t.content->>'name',
+                'year', coalesce(t.season_year, extract(year from t.starts_on)::int))::text
             from tournament.game g join tournament.series s on s.id::text = g.content->>'seriesId'
             join tournament.tournament t on t.id::text = s.content->>'tournamentId'
             where g.deleted_at is null and g.content->>'sourceUrl' like '%{video}%'""")]

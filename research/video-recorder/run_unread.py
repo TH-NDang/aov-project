@@ -49,10 +49,12 @@ FINE = 4
 LEAD = 120
 TAIL = 30
 # The item board every BUILD_STEP seconds. Games before FULL_BUILD_FROM_YEAR keep only their tier 3 items, which take
-# minutes to build, so their board is read half as often.
+# minutes to build, so their board is read half as often; games before BUILDS_FROM_YEAR get no build at all, only their
+# draft and player names.
 BUILD_STEP = 15
 OLD_BUILD_STEP = 30
 FULL_BUILD_FROM_YEAR = 2026
+BUILDS_FROM_YEAR = 2021
 
 log = run_build.log
 
@@ -178,7 +180,9 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
 
 
 def year_of(game: dict) -> int | None:
-    """The year the game's series was scheduled, from its time in seconds or milliseconds."""
+    """The year of the game's tournament, else the year its series was scheduled (in seconds or milliseconds)."""
+    if game.get("year"):
+        return int(game["year"])
     try:
         at = float(game.get("scheduledAt"))
     except (TypeError, ValueError):
@@ -186,9 +190,12 @@ def year_of(game: dict) -> int | None:
     return datetime.datetime.fromtimestamp(at / 1000 if at > 1e11 else at, datetime.timezone.utc).year
 
 
-def build_step(game: dict) -> int:
+def build_step(game: dict) -> int | None:
+    """Seconds between two looks at the item board, None for a game whose build is not read."""
     year = year_of(game)
-    return OLD_BUILD_STEP if year is not None and year < FULL_BUILD_FROM_YEAR else BUILD_STEP
+    if year is None or year >= FULL_BUILD_FROM_YEAR:
+        return BUILD_STEP
+    return OLD_BUILD_STEP if year >= BUILDS_FROM_YEAR else None
 
 
 def read_before(game_id: str) -> bool:
@@ -252,7 +259,7 @@ def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None
             if not content.get("durationSeconds"):
                 timed["content"]["durationSeconds"] = f["lastClock"] + 30
             timed["_lattice"] = previous
-            if "build" in parts:
+            if "build" in parts and build_step(game):
                 result["build"] = run_build.read_game(kit, source, timed, build_step(game), False)
                 previous = timed.get("_lattice") or previous
             result["status"] = "OK"
