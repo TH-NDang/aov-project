@@ -1497,7 +1497,8 @@ eSports-Garena". Chủ dự án chọn video mới lên Wiki ngay; Admin ẩn, �
 - Loại (Highlight, Hướng dẫn, Tướng mới, Trang phục, Cập nhật, Giải đấu, Cốt truyện, Sự kiện, Khác) và tướng đọc từ tiêu đề
   theo từ khóa và tên tướng của Wiki. Thứ biên tập viên sửa được giữ khi đọc lại.
 - Kênh tắt "Tự hiện" thì video mới của nó thành nháp; kênh tắt "Đọc kênh" thì không đọc nữa, video đã có vẫn hiện.
-- Wiki: mục "Video" (Tin tức), trình xem Shorts dọc, mục "Kênh chính thức" trên trang tướng.
+- Wiki: mục "Video" (Tin tức), trình xem Shorts dọc; trang tướng gom video của kênh và của Wiki vào một mục "Video" chia tab,
+  mỗi tab đếm mọi video cùng loại (06/12/2026).
 - Admin: trang "Kênh chính thức" trong Quản lý game.
 
 ## Tự cập nhật giải đang diễn ra (04/12/2026, ADR-049)

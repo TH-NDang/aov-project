@@ -3187,6 +3187,11 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
   bản trả 409 `HERO_STAT_RULE_CONFLICT`. Thành công trả 200 với dòng mới và ghi audit `HERO_STAT_RULE_SET`.
 - `DELETE /admin/hero-stat-rules/{key}?expectedVersion=` cần `hero:write`: bỏ giá trị chung, tướng giữ giá trị riêng. Trả
   204, 404 `HERO_STAT_RULE_NOT_FOUND` hoặc 409; ghi audit `HERO_STAT_RULE_REMOVED`.
+- `GET /hero-stats?region=VN` công khai (06/12/2026): chỉ số cấp 1 của mọi tướng người đọc đang thấy ở thị trường, lấy từ
+  cùng revision đã xuất bản mà danh sách tướng dùng, để Wiki đặt chỉ số của một tướng giữa các tướng khác. Trả
+  `{region, heroes: [{id, code, stats: [{statKey, baseValue, percentValue, growthPerLevel, unit}]}]}`, mỗi tướng hay
+  dạng một dòng, không phân trang. Tướng có dạng không có dòng riêng, các dạng của nó có. Chỉ nhận `region`; tham số lạ
+  trả 400 `INVALID_QUERY_PARAMETER`.
 
 - `GET /admin/{heroes|items|enchantments|arcana|spells}` thêm `includeUnchanged=true` khi lọc `seasonId` / `patchVariantId`: kế thừa dữ liệu đã xuất bản đến mốc đích. Mặc định giữ chế độ chỉ thay đổi.
 - Với Trang bị và Phụ trợ, danh sách quản trị “Tất cả” có thể gửi thêm `includeUnscoped=true` cùng ruleset và mốc đang xem. Khi chưa có bản có ngày áp dụng phù hợp, danh sách trả bản đã xuất bản chưa rõ patch và giữ nguyên patch rỗng. Hồ sơ này không tạo thay đổi gameplay tại mốc đang xem.
