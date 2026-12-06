@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { CompetitionView } from "@aov/community-contracts"
 import { personProfile, playerProfile, playerStints, teamPlace, teamProfile } from "../src/lib/participant-model.ts"
-import { competition, on } from "./fixtures/competition.ts"
+import { competition, loserOf, on, stage, winnerOf } from "./fixtures/competition.ts"
 
 const season = (id: string, year: number, tournament: object = {}) =>
   competition(
@@ -27,6 +27,25 @@ test("a team's place is its line of the final table", () => {
   const view = season("s", 2026, { placements: [{ place: "3-4", teamId: "a", teamName: "Đội A" }] })
 
   assert.equal(teamPlace(view, "a"), "3-4")
+})
+
+test("a team out in the lower final of the last bracket is third, as the competition's podium says", () => {
+  const view = competition(
+    [
+      { key: "usf1", a: "a", b: "b", score: [3, 1], scheduledAt: on(1) },
+      { key: "usf2", a: "c", b: "d", score: [3, 2], scheduledAt: on(1) },
+      { key: "uf", a: winnerOf("usf1"), b: winnerOf("usf2"), round: 2, score: [3, 0], scheduledAt: on(2) },
+      { key: "lr1", a: loserOf("usf1"), b: loserOf("usf2"), round: 2, score: [3, 1], scheduledAt: on(2) },
+      { key: "lf", a: loserOf("uf"), b: winnerOf("lr1"), round: 3, score: [3, 2], scheduledAt: on(3) },
+      { key: "gf", a: winnerOf("uf"), b: winnerOf("lf"), round: 4, score: [4, 2], scheduledAt: on(4) },
+    ],
+    { stages: [stage("PO", { format: "DOUBLE_ELIMINATION" })], tournament: { status: "FINISHED" } },
+  )
+
+  assert.deepEqual(
+    ["a", "c", "b", "d", "e"].map((team) => teamPlace(view, team)),
+    ["1", "2", "3", "4", null],
+  )
 })
 
 test("a team's seasons come newest first with its matches and record", () => {
