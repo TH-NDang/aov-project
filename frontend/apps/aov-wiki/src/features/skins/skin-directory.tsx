@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -10,10 +10,12 @@ import { normalizedHeroSearch } from "../../lib/hero-classifications"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
-import { groupSkins, orderTierOptions } from "../../lib/skin-groups"
+import { groupSkins } from "../../lib/skin-groups"
+import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
 import { SkinPreview } from "../../components/skin-preview"
 import { SkinResults } from "./skin-results"
-import { SkinFilterStatus, SkinToolbar } from "./skin-toolbar"
+import { SkinFilterStatus } from "./skin-filter-status"
+import { SkinToolbar } from "./skin-toolbar"
 import { useSkinFilters } from "./use-skin-filters"
 import "./skin-directory.css"
 
@@ -26,7 +28,7 @@ export function SkinDirectory() {
   const layout = usePageLayout()
   const columns = useSkinColumns()
   const filters = useSkinFilters()
-  const { search, hero, rarity, heroSort, skinSort, hasFilters } = filters
+  const { search, hero, tier, obtain, legacyLabel, heroSort, skinSort, hasFilters } = filters
   const query = useQuery(skinCatalogQuery(scope))
   const [selected, setSelected] = useState<SkinEntry | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -36,16 +38,27 @@ export function SkinDirectory() {
   const groups = useMemo(() => {
     const terms = normalizedHeroSearch(search).split(/\s+/).filter(Boolean)
     const matches = (query.data?.items ?? []).filter((skin) => {
-      if ((hero && skin.heroCode !== hero) || (rarity && skin.rarityCode !== rarity)) return false
+      if (hero && skin.heroCode !== hero) return false
+      if (!matchesTier(skin, tier) || (obtain && !obtainWays(skin).includes(obtain))) return false
       if (!terms.length) return true
       const names = normalizedHeroSearch(`${skin.heroName} ${skin.heroCode} ${skin.name} ${skin.skinKey}`)
       return terms.every((term) => names.includes(term))
     })
     return groupSkins(matches, heroSort, skinSort, scope.locale)
-  }, [query.data, search, hero, rarity, heroSort, skinSort, scope.locale])
-  const rarities = useMemo(() => orderTierOptions(query.data?.rarities ?? [], scope.locale), [query.data, scope.locale])
-  // A search or a tier picks a few skins from many heroes: one grid of them reads better than a row for each hero.
-  const mixed = (!!search || !!rarity) && groups.length > 1
+  }, [query.data, search, hero, tier, obtain, heroSort, skinSort, scope.locale])
+  const tiers = useMemo(
+    () => tierOptions(query.data?.items ?? [], query.data?.groups ?? [], scope.locale),
+    [query.data, scope.locale],
+  )
+  const ways = useMemo(() => obtainOptions(query.data?.items ?? []), [query.data])
+  // A search, a tier or a way picks a few skins from many heroes: one grid of them reads better than a row per hero.
+  const mixed = (!!search || !!tier || !!obtain) && groups.length > 1
+
+  // An address made before labels were grouped names one label; once the collection is in, it names its tier.
+  const { replaceLegacyLabel } = filters
+  useEffect(() => {
+    if (legacyLabel && query.data) replaceLegacyLabel(tierForLabel(legacyLabel, query.data.items, query.data.groups))
+  }, [legacyLabel, query.data, replaceLegacyLabel])
   const skins = useMemo(() => groups.flat(), [groups])
   const steps = useMemo(() => (mixed ? [skins] : groups), [mixed, skins, groups])
 
@@ -54,7 +67,8 @@ export function SkinDirectory() {
     mixed,
     search,
     hero,
-    rarity,
+    tier,
+    obtain,
     heroSort,
     skinSort,
     scope.region,
@@ -139,7 +153,8 @@ export function SkinDirectory() {
         layout={layout}
         filters={filters}
         heroes={heroes}
-        rarities={rarities}
+        tiers={tiers}
+        ways={ways}
         skinCount={skins.length}
         onFiltersCleared={focusFilters}
       />
@@ -154,7 +169,7 @@ export function SkinDirectory() {
         <SkinFilterStatus
           filters={filters}
           heroes={heroes}
-          rarities={rarities}
+          tiers={tiers}
           summary={summary}
           ready={!!query.data}
           onFiltersCleared={focusFilters}

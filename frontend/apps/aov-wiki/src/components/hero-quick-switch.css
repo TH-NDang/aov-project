@@ -1,35 +1,4 @@
 /* The round button beside a hero's name; on compact screens it stands on the artwork. */
-.wiki-hero-switch-trigger {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  width: 36px;
-  height: 36px;
-  margin: -4px;
-  flex-shrink: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--hero-accent, var(--aov-accent));
-}
-.wiki-hero-switch-trigger::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 35%, transparent);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--aov-sunken) 40%, transparent);
-  transition:
-    background 160ms,
-    border-color 160ms;
-}
-/* Under the pointer the disc lights up and its ring brightens. */
-.wiki-hero-switch-trigger:hover::before {
-  border-color: color-mix(in srgb, var(--wiki-edge) 75%, transparent);
-  background: color-mix(in srgb, var(--aov-text) 14%, transparent);
-}
 /* The trigger where the name is not on screen: the hero's picture and name, then the switch mark. */
 .wiki-hero-switch-named {
   display: inline-flex;
@@ -82,14 +51,56 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-hero-switch-trigger > svg {
-  width: 16px;
-  height: 16px;
+/* Beside the name the hero's own face is the button, a gold badge at its foot says it opens the hero list. */
+.wiki-hero-switch-face {
+  position: relative;
+  display: grid;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
 }
-.wiki-hero-switch-trigger:hover::before,
-.wiki-hero-switch-trigger[data-state="open"]::before {
-  border-color: var(--wiki-edge);
-  background: color-mix(in srgb, var(--aov-sunken) 70%, transparent);
+.wiki-hero-switch-face::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--aov-wiki-gold);
+  opacity: 0;
+  transition: opacity 160ms;
+}
+.wiki-hero-switch-face:hover::after,
+.wiki-hero-switch-face[data-state="open"]::after {
+  opacity: 1;
+}
+.wiki-hero-switch-face:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 4px;
+}
+.wiki-hero-switch-face-badge {
+  position: absolute;
+  z-index: 1;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 75%, transparent);
+  border-radius: 50%;
+  background: var(--aov-surface);
+  color: var(--aov-wiki-gold-bright);
+  box-shadow: 0 2px 6px #0009;
+  transition:
+    background 160ms,
+    transform 160ms;
+}
+.wiki-hero-switch-face:hover .wiki-hero-switch-face-badge,
+.wiki-hero-switch-face[data-state="open"] .wiki-hero-switch-face-badge {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 24%, var(--aov-surface));
+  transform: scale(1.08);
 }
 
 /* The list of heroes: a sheet from the left with the search and the filters above a grid of hero cards. */
@@ -286,14 +297,16 @@
 
 @media (max-width: 899.98px) {
   /* A larger target around the same small disc. */
-  .wiki-hero-switch-trigger {
-    width: 44px;
-    height: 44px;
-    margin-inline: -6px;
+  .wiki-hero-switch-face {
     touch-action: manipulation;
   }
-  .wiki-hero-switch-trigger::before {
-    inset: 8px;
+  .wiki-hero-switch-face-badge {
+    width: 20px;
+    height: 20px;
+  }
+  .wiki-hero-switch-face-badge svg {
+    width: 12px;
+    height: 12px;
   }
   .wiki-hero-switch-close {
     width: 40px;

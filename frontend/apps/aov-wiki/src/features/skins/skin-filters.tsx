@@ -6,18 +6,15 @@ import type { SkinFilterOption } from "../../lib/skin-api"
 import { PageSearch } from "../../components/page-search"
 import { SkinIcon } from "../../components/skin-icon"
 
-export type FilterKind = "hero" | "badge"
 export type FilterOption = SkinFilterOption & { image?: string }
 
 const ALL = "__all"
-/** The marks the Wiki and Admin already use: the Heroes section's helmet, and the rank chevrons of a skin tier. */
-const filterIcon = (kind: FilterKind) => (kind === "hero" ? "hero" : "skinTier")
 
-/** The picture of a choice: the hero's face or the tier's label, with a plain icon while there is none. */
-export function FilterArt({ kind, image }: { kind: FilterKind; image?: string }) {
+/** A hero's face as the picture of a choice, with the Heroes section's helmet while there is none. */
+export function FilterArt({ image }: { image?: string }) {
   const [failed, setFailed] = useState<string>()
   return (
-    <span className={`wiki-skin-filter-art wiki-skin-filter-art-${kind}`} aria-hidden="true">
+    <span className="wiki-skin-filter-art" aria-hidden="true">
       {image && image !== failed ? (
         <WikiImage
           className="wiki-skin-filter-image"
@@ -27,7 +24,7 @@ export function FilterArt({ kind, image }: { kind: FilterKind; image?: string })
           onError={() => setFailed(image)}
         />
       ) : (
-        <SkinIcon name={filterIcon(kind)} size={16} />
+        <SkinIcon name="hero" size={16} />
       )}
     </span>
   )
@@ -42,12 +39,14 @@ function restoreSheet(from: HTMLElement | null) {
   if (sheet) sheet.style.transform = "translate3d(0, 0, 0)"
 }
 
-/** One filter: what it is set to, the list to choose from and, once set, a way to clear it without opening the list. */
+/**
+ * The hero filter: what it is set to, the list to choose from and, once set, a way to clear it without opening the
+ * list.
+ */
 export function FilterSelect({
   label,
   allLabel,
   named = false,
-  kind,
   value,
   options,
   onChange,
@@ -56,7 +55,6 @@ export function FilterSelect({
   allLabel: string
   /** Under a label of its own the control says "all" while unset; alone in a row it carries its own name. */
   named?: boolean
-  kind: FilterKind
   value: string
   options: FilterOption[]
   onChange: (value: string) => void
@@ -65,15 +63,6 @@ export function FilterSelect({
   const text = useWikiText()
   const root = useRef<HTMLDivElement>(null)
   const chosen = options.find((option) => option.code === value)
-  const counts = new Map<string, number>()
-  const occurrences = new Map<string, number>()
-  options.forEach((option) => counts.set(option.name, (counts.get(option.name) || 0) + 1))
-  // Labels that share a name are numbered, as only their pictures tell them apart.
-  const choices = options.map((option) => {
-    const occurrence = (occurrences.get(option.name) || 0) + 1
-    occurrences.set(option.name, occurrence)
-    return { ...option, variant: counts.get(option.name)! > 1 ? occurrence : null }
-  })
   const name = label.toLocaleLowerCase(locale)
   return (
     <div ref={root} className="wiki-skin-filter" data-active={!!value || undefined}>
@@ -89,24 +78,17 @@ export function FilterSelect({
           aria-label={`${text("Lọc theo", "Filter by")} ${name}${value ? `: ${chosen?.name ?? value}` : ""}`}
           size="sm"
         >
-          {!chosen && <SkinIcon name={filterIcon(kind)} size={16} />}
+          {!chosen && <SkinIcon name="hero" size={16} />}
           <SelectValue placeholder={label}>{value ? undefined : named ? allLabel : label}</SelectValue>
         </SelectTrigger>
         <SelectContent drawerTitle={label} className="wiki-skin-select-menu" position="popper" align="start">
           <SelectItem value={ALL}>{allLabel}</SelectItem>
           {!!value && !chosen && <SelectItem value={value}>{value}</SelectItem>}
-          {choices.map((option) => (
+          {options.map((option) => (
             <SelectItem value={option.code} key={option.code} textValue={option.name}>
               <span className="wiki-skin-filter-choice">
-                <FilterArt kind={kind} image={option.image} />
-                <span className="wiki-skin-filter-name">
-                  {option.name}
-                  {option.variant && (
-                    <span className="wiki-skin-select-variant">
-                      {text("Mẫu", "Variant")} {option.variant}
-                    </span>
-                  )}
-                </span>
+                <FilterArt image={option.image} />
+                <span className="wiki-skin-filter-name">{option.name}</span>
               </span>
             </SelectItem>
           ))}

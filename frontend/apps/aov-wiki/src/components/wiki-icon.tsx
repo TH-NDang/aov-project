@@ -112,6 +112,16 @@ const PATHS = {
     </>
   ),
   switch: <path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4" />,
+  /** Two arrows with solid heads, one each way: switch to another hero. The solid heads still read at 12px. */
+  swap: (
+    <>
+      <path d="M4.5 8.5h10.5M19.5 15.5H9" />
+      <g fill="currentColor" stroke="none">
+        <path d="M14 4.6 20.2 8.5 14 12.4Z" />
+        <path d="M10 11.6 3.8 15.5 10 19.4Z" />
+      </g>
+    </>
+  ),
   globe: (
     <>
       <circle cx="12" cy="12" r="9" />

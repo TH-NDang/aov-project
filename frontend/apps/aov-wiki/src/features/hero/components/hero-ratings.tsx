@@ -4,8 +4,9 @@ import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroDetail } from "../../../lib/hero-api"
 
 /**
- * The summary ratings from the hero profile, one tile each: the label, the score (difficulty also as a word), then the
- * game's segments. They describe the hero in general and are not raw combat stats.
+ * The summary ratings from the hero profile in one strip: each its label over the game's segments, difficulty with its
+ * word beside the label. The score itself is the meter's and the cell's title. They describe the hero in general and
+ * are not raw combat stats.
  */
 export function HeroRatings({ ratings }: { ratings: NonNullable<HeroDetail["content"]["overviewRatings"]> }) {
   const { locale } = useWikiContext()
@@ -22,16 +23,13 @@ export function HeroRatings({ ratings }: { ratings: NonNullable<HeroDetail["cont
       aria-label={wikiText(locale, `Đánh giá trên thang ${maximum}`, `Rated out of ${maximum}`)}
     >
       {rows.map((row) => (
-        <div key={row.key} data-rating={row.key}>
+        <div key={row.key} data-rating={row.key} title={`${row.label}: ${row.value.toLocaleString(locale)}/${maximum}`}>
           <dt>
-            <row.Icon size={16} />
+            <row.Icon size={15} />
             {row.label}
           </dt>
           <dd>
-            <span className="wiki-hero-rating-value">
-              {row.word && <span className="wiki-hero-rating-word">{wikiText(locale, row.word[0], row.word[1])}</span>}
-              <strong>{row.value.toLocaleString(locale)}</strong>/{maximum}
-            </span>
+            {row.word && <span className="wiki-hero-rating-word">{wikiText(locale, row.word[0], row.word[1])}</span>}
             <span
               role="meter"
               aria-label={row.label}

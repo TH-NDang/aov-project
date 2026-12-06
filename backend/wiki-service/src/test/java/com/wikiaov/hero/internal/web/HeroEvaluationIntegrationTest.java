@@ -222,6 +222,23 @@ class HeroEvaluationIntegrationTest {
     }
 
     @Test
+    void statIndexListsThePublishedHeroesWithTheirLevelOneStats() throws Exception {
+        publish(draft("murad", "Murad"));
+        publish(draft("toro", "Toro"));
+        draft("violet", "Violet");
+
+        var heroes = (List<Map<String, Object>>) send(get(ROOT + "/hero-stats"), null, 200).get("heroes");
+        assertThat(heroes).extracting(hero -> hero.get("code")).containsExactlyInAnyOrder("murad", "toro");
+        assertThat((List<Map<String, Object>>) heroes.getFirst().get("stats")).singleElement()
+                .satisfies(stat -> {
+                    assertThat(stat).containsEntry("statKey", "HP").containsEntry("unit", "POINT")
+                            .containsEntry("growthPerLevel", null);
+                    assertThat(((Number) stat.get("baseValue")).intValue()).isEqualTo(3535);
+                });
+        send(get(ROOT + "/hero-stats").param("unknown", "1"), null, 400);
+    }
+
+    @Test
     void readersSeeOnlyTheLatestConfirmedRankingSnapshotWithRanks() throws Exception {
         UUID toro = rankedHero("toro");
         UUID gildur = rankedHero("gildur");

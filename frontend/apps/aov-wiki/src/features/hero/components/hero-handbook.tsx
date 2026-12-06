@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { Link, useLocation, useSearchParams } from "react-router"
-import { useQuery } from "@tanstack/react-query"
+import { useLocation, useSearchParams } from "react-router"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
-import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { createEntityIndex } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, wikiText, useWikiText } from "../../../context/wiki-context"
@@ -12,32 +10,23 @@ import { HeroVersionChanges, HeroVersionUnchanged } from "./hero-version-notes"
 import { ChangeTag } from "../../../components/change-tag"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { changeSetKind } from "../../../lib/wiki-change-format"
-import { statGrowthText, statText } from "../model/hero-stat-text"
-import { heroStatTerm } from "@aov/ui/lib/hero-stat-terms"
 import { HeroRatings } from "./hero-ratings"
-import { useHeroVideos, useVideoParam, VideoGallery } from "../../../components/videos/subject-videos"
+import { HeroStatPanel } from "./hero-stat-panel"
+import { useHeroVideos, useVideoParam } from "../../../components/videos/subject-videos"
 import { useWikiReferences } from "../../../lib/use-wiki-references"
-import { heroStatRulesQuery, type HeroDetail } from "../../../lib/hero-api"
+import type { HeroDetail } from "../../../lib/hero-api"
 import "./hero-handbook.css"
 import { HeroSkins } from "./hero-skins"
 import { HeroHistory } from "./hero-history"
 import { HeroBuilds } from "./hero-builds"
 import { HeroEvaluation } from "./hero-evaluation"
+import { HeroTraitBoard } from "./hero-trait-board"
 import { HeroSectionNav } from "./hero-section-nav"
 import { AbilityPanel } from "./ability-panel"
 import { HeroRelated } from "./hero-related"
-import { HeroOfficialVideos } from "../../../components/official-videos/hero-official-videos"
+import { HeroVideoHub } from "./hero-video-hub"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
-
-const baseStats = [
-  ["HP", "Máu", "HP", gameplayIcons.heart],
-  ["ATTACK_DAMAGE", "Công vật lý", "Attack Damage", gameplayIcons.sword],
-  ["ABILITY_POWER", "Công phép", "Ability Power", gameplayIcons.orb],
-  ["ARMOR", "Giáp", "Armor", gameplayIcons.shield],
-  ["MAGIC_DEFENSE", "Giáp phép", "Magic Defense", gameplayIcons.runeShield],
-  ["MOVEMENT_SPEED", "Tốc chạy", "Movement Speed", gameplayIcons.boot],
-] as const
 
 function scrollToAbilities() {
   const title = document.getElementById("wiki-kit-title")
@@ -114,29 +103,6 @@ function useHandbook(hero: HeroDetail) {
     )
   }
   const profile = hero.content.profile
-  // A stat the hero has no value of its own for shows the value every hero shares, whatever the patch.
-  const statRules = useQuery(heroStatRulesQuery())
-  const facts = baseStats.flatMap(([key, vi, en, Icon]) => {
-    const roles = profile?.roles ?? []
-    if (key === "ATTACK_DAMAGE" && roles.includes("MAGE") && !roles.includes("MARKSMAN")) return []
-    if (key === "ABILITY_POWER" && !roles.includes("MAGE") && roles.includes("MARKSMAN")) return []
-    const own = hero.content.combatStats?.values?.find((value) => value.statKey === key)
-    const shared = statRules.data?.find((rule) => rule.statKey === key)
-    const stat = own?.baseValue != null ? own : shared?.baseValue != null ? shared : undefined
-    if (!stat) return []
-    // A damage stat at nothing says nothing about the hero, so the hero with no ability power shows none.
-    if ((key === "ATTACK_DAMAGE" || key === "ABILITY_POWER") && Number(stat.baseValue) === 0) return []
-    const term = heroStatTerm(key)
-    return [
-      {
-        label: text(vi, en),
-        Icon,
-        value: statText(stat),
-        growth: statGrowthText(own?.growthPerLevel ?? shared?.growthPerLevel, text("cấp", "level")),
-        term: term && scope.href(`/terms/${encodeURIComponent(term)}`),
-      },
-    ]
-  })
   return {
     scope,
     locale,
@@ -149,7 +115,6 @@ function useHandbook(hero: HeroDetail) {
     selectSkill,
     rich,
     profile,
-    facts,
   }
 }
 
@@ -157,7 +122,7 @@ export type Handbook = ReturnType<typeof useHandbook>
 
 /** Who the hero is. */
 function OverviewPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handbook }) {
-  const { text, rich, profile, facts, videos, videoParam } = handbook
+  const { text, rich, profile, videos, videoParam } = handbook
   return (
     <>
       <div className="wiki-edit-heading wiki-hero-overview-heading" id="wiki-hero-overview" tabIndex={-1}>
@@ -184,22 +149,7 @@ function OverviewPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handboo
         </div>
       )}
       {hero.content.overviewRatings && <HeroRatings ratings={hero.content.overviewRatings} />}
-      {!!facts.length && (
-        <dl className="wiki-facts" id="wiki-hero-stats" tabIndex={-1}>
-          {facts.map((fact) => (
-            <div key={fact.label}>
-              <dt>
-                <fact.Icon size={18} className="wiki-fact-icon" />
-                {fact.term ? <Link to={fact.term}>{fact.label}</Link> : fact.label}
-              </dt>
-              <dd>
-                {fact.value}
-                {fact.growth && <small className="wiki-fact-growth">{fact.growth}</small>}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <HeroStatPanel hero={hero} />
       {profile?.lore && (
         <details id="wiki-hero-lore" tabIndex={-1}>
           <summary>{text("Cốt truyện", "Lore")}</summary>
@@ -245,18 +195,6 @@ function useAbilityJump({ active, version, selectSkill }: Handbook) {
     jumpPending.current = true
     selectSkill(skillKey)
   }
-}
-
-function HeroVideos({ handbook }: { handbook: Handbook }) {
-  const { text, videos } = handbook
-  return (
-    <VideoGallery
-      id="hero-videos"
-      videos={videos.general}
-      heading={text("Video", "Videos")}
-      patchName={videos.patchName}
-    />
-  )
 }
 
 /**
@@ -324,12 +262,12 @@ function HandbookParts({
   return (
     <>
       <AbilitiesSection hero={hero} handbook={handbook} />
-      <HeroEvaluation hero={hero} onOpenSkill={onOpenSkill} />
+      <HeroTraitBoard hero={hero} onOpenSkill={onOpenSkill} />
+      <HeroEvaluation hero={hero} />
       <HeroBuilds heroCode={hero.code} />
       <HeroSkins key={hero.id} hero={hero} owner={skinOwner} />
       <HeroHistory hero={hero} version={handbook.version} />
-      <HeroVideos handbook={handbook} />
-      <HeroOfficialVideos heroId={hero.id} heroName={hero.content.profile?.name ?? hero.code} />
+      <HeroVideoHub heroId={hero.id} heroName={hero.content.profile?.name ?? hero.code} handbook={handbook} />
       <HeroRelated hero={hero} />
     </>
   )
