@@ -109,7 +109,7 @@ export function TierChoices({
               showLabel={false}
               onPress={() => pick(option)}
             >
-              <TierMark option={option} size={layout === "compact" ? 28 : 26} />
+              <TierMark option={option} size={28} />
             </Choice>
           ))}
         </div>

@@ -38,7 +38,7 @@
 }
 
 .wiki-tier-panel[data-slot="popover-content"] {
-  width: min(432px, calc(100vw - 32px));
+  width: min(468px, calc(100vw - 32px));
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 12px;
@@ -115,10 +115,13 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.wiki-tier-choice:hover {
-  border-color: var(--wiki-edge);
-  background: var(--aov-raised);
-  color: var(--aov-text);
+/* Only where a pointer hovers: on a touch screen the hover look would stay on the last choice tapped. */
+@media (hover: hover) {
+  .wiki-tier-choice:hover {
+    border-color: var(--wiki-edge);
+    background: var(--aov-raised);
+    color: var(--aov-text);
+  }
 }
 .wiki-tier-choice:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
