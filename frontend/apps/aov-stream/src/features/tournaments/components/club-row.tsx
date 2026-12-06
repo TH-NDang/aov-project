@@ -1,10 +1,12 @@
 import { Link } from "react-router"
+import type { CompetitionView } from "@aov/community-contracts"
 import { RankBadge, medalOf } from "@aov/ui/components/rank-badge"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { clubBans, clubHeroes, seasonMarks } from "../../../lib/club-model"
+import { clubBans, clubHeroes, seasonMarks, seasonStages } from "../../../lib/club-model"
 import { gamesText, ofMatches, recordText, score } from "../../../lib/feed-words"
+import { stageName } from "../../../lib/match-labels"
 import { ENOUGH_FOR_SHARE, shareWords } from "../../../lib/shares"
 import { statsHref } from "../../../lib/statistics-routes"
 import { teamMatches, teamTally, type TeamRecord } from "../../../lib/team-draft-model"
@@ -46,16 +48,34 @@ export function ClubRowHead({ heroes, room }: { heroes: boolean; room?: PlaceRoo
   )
 }
 
+/** The stages of a season under its marks, each named from where its first game stands. */
+function Stages({ view, record }: { view: CompetitionView; record: TeamRecord }) {
+  return (
+    <span className="tn-club-row-stages" aria-hidden="true">
+      {seasonStages(record).map(({ code, games }, index) => {
+        const stage = view.content.plan.stages.find((item) => item.code === code)
+        return (
+          <span key={index} style={{ flexBasis: `${(games / record.games.length) * 100}%` }}>
+            {stage && stageName(stage.name)}
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
 /**
  * One team of the list on a line: the place it finished in, its record, every game it played in order, the heroes it
  * picks in most of its matches and those it bans more than the others do. The marks are as long as the team's share of
- * the longest season, so that the seasons compare. The whole line opens the team.
+ * the longest season, so that the seasons compare, and where the list runs through stages each is named under them.
+ * The whole line opens the team.
  */
 export function ClubRow({
   data: { view, feed, period },
   record,
   most,
   heroes,
+  staged,
   place,
   room,
 }: {
@@ -65,6 +85,8 @@ export function ClubRow({
   most: number
   /** Whether the games of the competition name their heroes. */
   heroes: boolean
+  /** Whether the games of the list run through more than one stage. */
+  staged: boolean
   /** The place the team finished in, as the table writes it, such as "5–6". */
   place?: string
   /** The room of the places, while the list knows any; a line without a place of its own keeps it empty. */
@@ -119,6 +141,7 @@ export function ClubRow({
       <span className="tn-club-row-season">
         <span style={{ width: `${(marks.length / most) * 100}%` }}>
           <GameMarks marks={marks} height={height} fill />
+          {staged && <Stages view={view} record={record} />}
         </span>
       </span>
       {heroes && (

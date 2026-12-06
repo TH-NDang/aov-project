@@ -115,6 +115,28 @@
   min-width: 0;
   grid-area: season;
 }
+/* A tick where a stage begins, its name beside it. A name longer than its stage stops short, but the last one may run on. */
+.tn-club-row-stages {
+  display: flex;
+  margin-top: 4px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-club-row-stages > span {
+  min-width: 0;
+  flex-grow: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  padding-left: 5px;
+  border-left: 1px solid var(--hub-border-strong);
+  text-overflow: ellipsis;
+}
+.tn-club-row-stages > :last-child {
+  flex-shrink: 0;
+  overflow: visible;
+}
 /* The numbers under both kinds of faces stand on one line, though the banned ones are smaller. */
 .tn-club-row-faces {
   --portrait: 40px;

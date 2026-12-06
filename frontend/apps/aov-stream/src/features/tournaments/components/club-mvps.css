@@ -1,5 +1,6 @@
-/* Two columns that read side by side, the first pair first. */
+/* Two columns that read side by side, the first pair first. A bar counts games a player was named in, won or not. */
 .tn-club-mvps {
+  --stat-won: var(--hub-accent);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 56px;

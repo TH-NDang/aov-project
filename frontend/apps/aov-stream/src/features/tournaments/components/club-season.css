@@ -1,10 +1,12 @@
 /*
- * A season in bars, on a stage. Every bar is as wide as the others and stands after the steps of space before it, so the
+ * A season in bars, on a stage, the first game on the left. A game won stands above the line and one lost hangs below
+ * it, as in the list of teams. Every bar is as wide as the others and stands after the steps of space before it, so the
  * frame of the chosen game finds its bar at any width.
  */
 .tn-club-season {
-  --season-won: var(--hub-accent);
-  --season-lost: color-mix(in srgb, var(--hub-accent) 54%, var(--aov-stream-dusk));
+  --season-won: var(--stat-won);
+  --season-lost: var(--stat-lost);
+  --season-half: 20px;
   --spaces: calc(var(--steps) * var(--step));
   display: grid;
   min-width: 0;
@@ -13,7 +15,7 @@
 .tn-club-season-track {
   position: relative;
   width: min(100%, calc(var(--games) * 16px + var(--spaces)));
-  height: 44px;
+  height: calc(var(--season-half) * 2 + 3px);
 }
 .tn-club-season-bars,
 .tn-club-season-at,
@@ -23,22 +25,28 @@
 .tn-club-season-bars {
   position: absolute;
   inset: 0;
+  background: linear-gradient(var(--hub-border-strong), var(--hub-border-strong)) 0 calc(var(--season-half) + 1px) /
+    100% 1px no-repeat;
 }
 .tn-club-season-bars > i {
   position: absolute;
-  bottom: 0;
+  top: calc(var(--season-half) + 3px);
   left: calc(var(--bar) * var(--bars) + var(--gaps) * var(--step));
   width: calc(var(--bar) - 1px);
-  height: 42%;
-  border-radius: 1px;
+  height: var(--season-half);
+  border-radius: 0 0 2px 2px;
   background: var(--season-lost);
 }
 .tn-club-season-bars > i[data-won] {
-  height: 100%;
+  top: 0;
+  border-radius: 2px 2px 0 0;
   background: var(--season-won);
 }
 .tn-club-season-bars > i[data-open] {
-  border: 1px solid var(--season-lost);
+  top: calc(var(--season-half) / 2 + 2px);
+  height: calc(var(--season-half) - 1px);
+  border: 1px solid var(--hub-muted);
+  border-radius: 2px;
   background: none;
 }
 /* The frame around the game the line under the bars names. */
@@ -114,6 +122,7 @@
   }
 }
 @media (forced-colors: active) {
+  .tn-club-season-bars,
   .tn-club-season-bars > i {
     forced-color-adjust: none;
   }

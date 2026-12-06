@@ -51,7 +51,7 @@ function Mvp({
         {team && <small>{team.shortName || team.name}</small>}
       </span>
       <span className="tn-club-mvp-cells" ref={track}>
-        <GameCells wins={games} losses={0} unit={unit} whole={longest} height={14} />
+        <GameCells wins={games} losses={0} unit={unit} whole={longest} />
       </span>
       {known ? (
         <Link
@@ -68,7 +68,7 @@ function Mvp({
   )
 }
 
-/** Who was named the best of a game most often, one cell a game. Nothing shows while no game names anyone. */
+/** Who was named the best of a game most often, each with a bar as long as those games. Nothing shows while no game names anyone. */
 export function ClubMvps({ data }: { data: StatsData }) {
   const { text } = useStreamLocale()
   const { ref, width } = useWidth<HTMLSpanElement>(120)

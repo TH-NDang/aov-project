@@ -65,10 +65,15 @@
   --result-lost: var(--aov-muted);
   --result-lost-logo: 0.42;
   /*
-   * What became of a hero in the statistics. A pick wears the accent, solid where it won and paler where it lost; a ban
-   * has a colour of its own, the bronze of the ban line in a match card, so it never reads as an empty place. A ban
-   * others make against a team is a softer bronze: their doing, not the team's.
+   * What became of a hero or a team in the statistics. A game won is green and a game lost red, as the state colours
+   * say everywhere; since some readers cannot tell the two apart, a mark of a game won also stands above the line and
+   * one lost below it, and the counts are written beside. A number on either colour is dark on the dark page and light
+   * on the light one. A ban has a colour of its own, the bronze of the ban line in a match card, so it never reads as
+   * an empty place. A ban others make against a team is a softer bronze: their doing, not the team's.
    */
+  --stat-won: var(--aov-success);
+  --stat-lost: var(--aov-danger);
+  --stat-on: light-dark(var(--aov-stream-cream), var(--aov-stream-night));
   --draft-ban: light-dark(
     color-mix(in oklab, var(--aov-medal-bronze) 82%, var(--aov-stream-ink)),
     color-mix(in oklab, var(--aov-medal-bronze) 84%, var(--aov-stream-night))

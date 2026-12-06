@@ -43,7 +43,7 @@ function Pick({
       <strong>{hero.name}</strong>
       <b>{score({ wins, losses })}</b>
       <span className="tn-club-pick-cells">
-        <GameCells wins={wins} losses={losses} unit={cellUnit(longest, TRACK)} whole={longest} height={13} />
+        <GameCells wins={wins} losses={losses} unit={cellUnit(longest, TRACK)} whole={longest} />
       </span>
       <small>
         {pick.matches}/{matches}

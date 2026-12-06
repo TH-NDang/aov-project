@@ -1,7 +1,7 @@
 /* A column for every week; the whole of it is all games of the week, filled from the ground. */
 .tn-weeks {
-  --weeks-won: var(--hub-accent);
-  --weeks-lost: color-mix(in srgb, var(--hub-accent) 54%, var(--hub-bg));
+  --weeks-won: var(--stat-won);
+  --weeks-lost: var(--stat-lost);
   --weeks-banned: var(--draft-ban);
   display: grid;
   min-width: 0;

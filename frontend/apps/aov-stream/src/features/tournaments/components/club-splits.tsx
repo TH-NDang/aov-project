@@ -17,10 +17,10 @@ import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./club-splits.css"
 
-/** The cells stand in line with the name and the record, or on a line of their own under them. */
+/** The bar stands in line with the name and the record, or on a line of its own under them. */
 type Form = "line" | "block"
-/** How tall the cell of a game won is. */
-const HEIGHT: Record<Form, number> = { line: 16, block: 26 }
+/** How tall the bar is. */
+const HEIGHT: Record<Form, number> = { line: 12, block: 16 }
 
 type Split = { key: string; name: string; side?: Side; tally: Tally; asked: Partial<Question> }
 

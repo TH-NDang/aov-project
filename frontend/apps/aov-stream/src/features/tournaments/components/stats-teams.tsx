@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from "react"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { clubOrder } from "../../../lib/club-model"
+import { clubOrder, seasonStages } from "../../../lib/club-model"
 import { finishPlaces } from "../../../lib/podium"
 import { teamMatches, teamRecords } from "../../../lib/team-draft-model"
 import { ClubMvps } from "./club-mvps"
@@ -12,8 +12,9 @@ import "./stats-teams.css"
 
 /**
  * Every team of the games counted, in the order the competition left them, with the place each finished in where the
- * competition tells it and all of its games side by side: one mark a game, one cluster a match. Below it those named
- * the best of a game most often.
+ * competition tells it and all of its games side by side: one mark a game, above the line where it was won and below
+ * it where it was lost, one cluster a match, the stages named under them. Below it those named the best of a game most
+ * often.
  */
 export function StatsTeams({ data }: { data: StatsData }) {
   const { text } = useStreamLocale()
@@ -25,6 +26,7 @@ export function StatsTeams({ data }: { data: StatsData }) {
   const most = Math.max(1, ...records.map(({ games }) => games.length))
   const matches = Math.max(1, ...records.map(teamMatches))
   const heroes = feed.games.some(({ sides }) => sides.some(({ picks }) => picks.length > 0))
+  const staged = records.some((record) => seasonStages(record).length > 1)
   if (!records.length)
     return (
       <div className="hub-state">
@@ -50,6 +52,7 @@ export function StatsTeams({ data }: { data: StatsData }) {
                   record={record}
                   most={most}
                   heroes={heroes}
+                  staged={staged}
                   place={places.get(record.teamId)}
                   room={room}
                 />

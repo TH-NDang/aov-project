@@ -1,8 +1,8 @@
 .tn-fate,
 .tn-fate-legend {
   --fate-ground: var(--hub-bg);
-  --fate-won: var(--hub-accent);
-  --fate-lost: color-mix(in srgb, var(--hub-accent) 54%, var(--fate-ground));
+  --fate-won: var(--stat-won);
+  --fate-lost: var(--stat-lost);
   --fate-open: color-mix(in srgb, var(--hub-accent) 22%, var(--fate-ground));
   --fate-banned: var(--draft-ban);
 }
@@ -68,7 +68,10 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.tn-fate[data-numbers] > :is([data-part="won"], [data-part="banned"]) b {
+.tn-fate[data-numbers] > :is([data-part="won"], [data-part="lost"]) b {
+  color: var(--stat-on);
+}
+.tn-fate[data-numbers] > [data-part="banned"] b {
   color: var(--aov-stream-dusk);
 }
 /* A part that leads somewhere is pressed on a height of 40px, however low the bar is. */

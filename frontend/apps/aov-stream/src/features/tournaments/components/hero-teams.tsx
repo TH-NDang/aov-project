@@ -12,7 +12,7 @@ import { namesOf } from "../../../lib/question-words"
 import { statsHref } from "../../../lib/statistics-routes"
 import { useFold } from "../../../lib/use-fold"
 import { useWidth } from "../../../lib/use-width"
-import { cellUnit, GameCells } from "./game-marks"
+import { cellUnit, GameCells, GameTallyLegend } from "./game-marks"
 import { Section } from "./section"
 import type { StatsData } from "./stats-data"
 import "./hero-teams.css"
@@ -204,10 +204,7 @@ export function HeroTeams({ data, record }: Props) {
   return (
     <div className="tn-hh-sides" data-alone={!playing.length || !banning.length || undefined}>
       {playing.length > 0 && (
-        <Section
-          title={text("Đội nào chơi", "Who plays it")}
-          note={text("mỗi vạch là một ván, vạch cao là ván thắng", "a mark per game, tall marks were won")}
-        >
+        <Section title={text("Đội nào chơi", "Who plays it")} note={<GameTallyLegend />}>
           <PlayList data={data} hero={record.hero} teams={playing} />
         </Section>
       )}

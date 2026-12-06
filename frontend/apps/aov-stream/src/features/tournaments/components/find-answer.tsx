@@ -14,7 +14,7 @@ import "./find-answer.css"
 /** Under this many games a score is told with a word of caution. */
 const FEW = 5
 
-/** What side A won and lost of the games found, with a cell for each. */
+/** What side A won and lost of the games found, in words and as a bar of two parts. */
 function Score({ finder }: { finder: Finder }) {
   const { text, languageTag } = useStreamLocale()
   const compact = usePageLayout() === "compact"
@@ -33,7 +33,7 @@ function Score({ finder }: { finder: Finder }) {
         </span>
         {wins + losses > 0 && (
           <span className="tn-find-cells">
-            <GameCells wins={wins} losses={losses} unit={unit} whole={wins + losses} height={18} />
+            <GameCells wins={wins} losses={losses} unit={unit} whole={wins + losses} height={14} />
           </span>
         )}
       </p>
