@@ -159,20 +159,3 @@ export function bySoonest(a: CompetitionView, b: CompetitionView) {
   const date = (view: CompetitionView) => view.content.tournament.startsOn || view.content.tournament.endsOn || "9999"
   return date(a).localeCompare(date(b))
 }
-
-/**
- * Stages in the order they are played: by the earliest dated match of each, since imported plans do not store them in
- * that order. Stages without a dated match follow, in the plan's order.
- */
-export function playedOrder<T extends Pick<CompetitionStage, "code">>(stages: T[], matches: PlannedMatch[]): T[] {
-  const first = new Map<string, number>()
-  for (const match of matches) {
-    const at = match.scheduledAt ? Date.parse(match.scheduledAt) : NaN
-    if (Number.isNaN(at)) continue
-    first.set(match.stageCode, Math.min(first.get(match.stageCode) ?? Infinity, at))
-  }
-  return stages
-    .map((stage, index) => ({ stage, index, at: first.get(stage.code) ?? Infinity }))
-    .sort((a, b) => a.at - b.at || a.index - b.index)
-    .map(({ stage }) => stage)
-}

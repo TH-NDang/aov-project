@@ -1,6 +1,7 @@
 import type { CompetitionStage, CompetitionView } from "@aov/community-contracts"
 import { dayKeyInZone, isCalendarDate } from "@aov/ui/lib/time-zone"
-import { competitionStatus, playedOrder } from "./competition-model.ts"
+import { playedOrder } from "@aov/community-contracts/match-honours"
+import { competitionStatus } from "./competition-model.ts"
 import { playDay } from "./match-days.ts"
 import { competitionMatches, matchState, planZone, type CompetitionMatch } from "./match-model.ts"
 

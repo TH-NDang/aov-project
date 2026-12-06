@@ -39,7 +39,10 @@ import { PlayerName, TeamName } from "../peek/competitor-peek"
 import { ENTRY_STATUS_LABELS } from "../peek/peek-model"
 import { rosterBoard, rosterOrder } from "./model"
 import { CheckMark } from "./content-check"
+import { BerthsPanel, OnwardPanel } from "./berths-panel"
 import { EntryDrawFields } from "./entry-draw-fields"
+import { EntrySourceField } from "./entry-source-field"
+import { berthSources } from "./qualification-model"
 import { Chip, Panel, type Workspace } from "./parts"
 import { useRosterPlayers } from "./use-roster-players"
 import { NativeSelect } from "@/components/native-select"
@@ -175,6 +178,7 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
   const shown = ws.plan.entrants.filter((entry) => !missingOnly || !rostersOf(entry.teamId).length)
   const setEntrants = (value: typeof ws.plan.entrants) => ws.change("entrants", value)
   const vias = [...new Set(ws.plan.entrants.flatMap((entry) => (entry.via ? [entry.via] : [])))]
+  const sources = berthSources(ws.plan.berths)
   const missingIds = ws.plan.entrants
     .filter((entry) => entry.status !== "WITHDRAWN" && !rostersOf(entry.teamId).length)
     .map((entry) => entry.teamId)
@@ -219,6 +223,8 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
           {ws.canEdit && missingIds.length > 0 && <FillMissingRosters ws={ws} teamIds={missingIds} />}
         </div>
       )}
+      <BerthsPanel ws={ws} />
+      <OnwardPanel ws={ws} />
       <Panel
         title={`Đội tham dự · ${ws.plan.entrants.length}`}
         icon={Users}
@@ -340,6 +346,16 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
                     setEntrants(
                       ws.plan.entrants.map((row) => (row.teamId === entry.teamId ? { ...row, ...patch } : row)),
                     )
+                  }
+                />
+                <EntrySourceField
+                  entry={entry}
+                  name={view.name}
+                  editing={editing && ws.canEdit}
+                  sources={sources}
+                  links={ws.entry.qualification}
+                  onChange={(source) =>
+                    setEntrants(ws.plan.entrants.map((row) => (row.teamId === entry.teamId ? { ...row, source } : row)))
                   }
                 />
                 {rows.length ? (

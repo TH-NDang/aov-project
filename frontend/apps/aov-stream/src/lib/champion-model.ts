@@ -1,7 +1,8 @@
 import type { CompetitionView, TeamContent, TournamentPlacement } from "@aov/community-contracts"
-import { stageBracket } from "./bracket-model.ts"
-import { champion, competitionStatus, matchWinner, playedOrder } from "./competition-model.ts"
-import type { CompetitionMatch } from "./match-model.ts"
+import { finalMatchKey, matchHonour, type MatchHonour } from "@aov/community-contracts/match-honours"
+import { bracketResult } from "./bracket-model.ts"
+import { champion, competitionStatus, matchWinner } from "./competition-model.ts"
+import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
 
 export type ChampionTeam = Pick<TeamContent, "name" | "shortName" | "logoUrl" | "logoDarkUrl"> & { id: string | null }
 export type Champion = { winner: ChampionTeam; runnerUp: ChampionTeam | null; score: string | null }
@@ -17,20 +18,33 @@ function teamById(view: CompetitionView, id: string | null | undefined): Champio
   return team ? { ...team, id: id! } : null
 }
 
+const finals = new WeakMap<CompetitionView["content"], string | null>()
+
 /**
- * The match that ends the bracket of a competition, when one match does: its last stage played is a bracket with a
- * single match nobody goes on from.
+ * The key of a competition's final, the one match that ends the bracket of its last stage, worked out once for each
+ * published version of it.
  */
+export function competitionFinalKey(view: CompetitionView): string | null {
+  const known = finals.get(view.content)
+  if (known !== undefined) return known
+  const entries = new Map(competitionMatches([view]).map((entry) => [entry.match.key, entry]))
+  const key = finalMatchKey(view.content.plan, (match) => bracketResult(entries.get(match.key)!))
+  finals.set(view.content, key)
+  return key
+}
+
+/** What the best player of a whole match is called: Finals MVP in the competition's final, else Player of the Match. */
+export const seriesHonour = ({ competition, match }: CompetitionMatch): MatchHonour =>
+  matchHonour(match.key, competitionFinalKey(competition), competition.content.tournament.competitionType)
+
+/** The final of a competition once every match of its stage is decided. */
 function decidingMatch(view: CompetitionView): CompetitionMatch | null {
-  const { plan } = view.content
-  const played = plan.stages.filter((stage) => plan.matches.some((match) => match.stageCode === stage.code))
-  const last = playedOrder(played, plan.matches).at(-1)
-  if (!last || last.format === "ROUND_ROBIN") return null
-  const { nodes, links } = stageBracket(view, last.code)
-  if (nodes.length > 1 && !links.length) return null
-  if (nodes.some((node) => matchWinner(node.entry) == null)) return null
-  const ends = nodes.filter((node) => node.lane !== "place" && !links.some((link) => link.from === node))
-  return ends.length === 1 ? ends[0]!.entry : null
+  const key = competitionFinalKey(view)
+  const entries = competitionMatches([view])
+  const final = entries.find((entry) => entry.match.key === key)
+  if (!final) return null
+  const stage = entries.filter((entry) => entry.match.stageCode === final.match.stageCode)
+  return stage.every((entry) => matchWinner(entry) != null) ? final : null
 }
 
 /**

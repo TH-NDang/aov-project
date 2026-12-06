@@ -124,6 +124,14 @@
   margin-inline: 8px;
   color: var(--aov-muted);
 }
+.wiki-hero-skin-acquisition {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.wiki-hero-skin-acquisition > svg {
+  flex: none;
+}
 .wiki-hero-skin-tier {
   display: inline-flex;
   align-items: center;

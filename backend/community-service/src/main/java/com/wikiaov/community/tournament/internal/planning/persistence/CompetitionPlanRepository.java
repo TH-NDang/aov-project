@@ -41,6 +41,27 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
         String getSnapshot();
     }
 
+    /** A competition whose places fill berths of another: whether readers see it and its circuit's page. */
+    interface SourceRow {
+        UUID getId();
+
+        @Nullable
+        Instant getPublishedAt();
+
+        @Nullable
+        String getCircuitPageId();
+    }
+
+    /** A competition that takes teams from the places of another: its berths, entrants, stages and circuit page. */
+    interface OnwardRow {
+        UUID getId();
+
+        @Nullable
+        Instant getPublishedAt();
+
+        String getPlan();
+    }
+
     /** A team, player or person of published competitions, as the newest of them names it. */
     interface ParticipantRow {
         UUID getId();
@@ -230,6 +251,42 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
                   AND CAST(r.content AS text) LIKE concat('%', :id, '%'))
         """, nativeQuery = true)
     long countReferences(String kind, String id, Collection<String> publicActions, boolean includeTrash);
+
+    /**
+     * The competitions among {@code ids} that are not in the trash, with the circuit page of the copy readers see
+     * when {@code published} asks for it and the competition has one, of the draft otherwise. Native: reads the circuit
+     * page id from the jsonb documents.
+     */
+    @Query(value = """
+        SELECT p.id AS id, p.published_at AS publishedAt,
+               CASE WHEN :published AND p.published_snapshot IS NOT NULL
+                    THEN p.published_snapshot #>> '{plan,circuitPageId}'
+                    ELSE p.content ->> 'circuitPageId' END AS circuitPageId
+          FROM tournament.competition_plan p
+          JOIN tournament.tournament t ON t.id = p.id
+         WHERE t.deleted_at IS NULL AND p.id IN (:ids)
+        """, nativeQuery = true)
+    List<SourceRow> sources(Collection<UUID> ids, boolean published);
+
+    /**
+     * The competitions whose berths or entrants name competition {@code id} as their source: as readers see them when
+     * {@code published} asks for it, so only published ones, as editors see them otherwise. Competitions in the trash
+     * are left out. The source columns of V049 find them; only the parts of their plans a link needs are read. Native:
+     * reads the generated array columns and cuts the jsonb plans.
+     */
+    @Query(value = """
+        SELECT p.id AS id, p.published_at AS publishedAt,
+               CAST(jsonb_build_object('berths', d.plan -> 'berths', 'entrants', d.plan -> 'entrants',
+                    'stages', d.plan -> 'stages', 'circuitPageId', d.plan -> 'circuitPageId') AS text) AS plan
+          FROM tournament.competition_plan p
+          JOIN tournament.tournament t ON t.id = p.id
+          CROSS JOIN LATERAL (SELECT CASE WHEN :published THEN p.published_snapshot -> 'plan'
+                                          ELSE p.content END AS plan) d
+         WHERE t.deleted_at IS NULL AND p.id <> :id
+           AND CASE WHEN :published THEN p.published_source_ids @> ARRAY[CAST(:id AS uuid)]
+                    ELSE p.source_ids @> ARRAY[CAST(:id AS uuid)] END
+        """, nativeQuery = true)
+    List<OnwardRow> onward(UUID id, boolean published);
 
     /** Native: looks for the image path in the text of the jsonb documents. */
     @Query(value = "select (select count(*) from tournament.competition_plan where cast(published_snapshot as text) like concat('%/', :id, '/%')) + (select count(*) from tournament.plan_revision where cast(content as text) like concat('%/', :id, '/%'))", nativeQuery = true)

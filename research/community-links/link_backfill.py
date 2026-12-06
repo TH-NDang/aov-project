@@ -25,7 +25,11 @@ COMBINING = re.compile("[̀-ͯ]")
 SPACES = re.compile(r"\s+")
 PUNCTUATION = re.compile(r"[,.;:!?()\[\]|\"'“”]")
 GAME_MVP = re.compile(r"MVP: ([^\n]*)")
-SERIES_MVP = re.compile(r"^MVP(?: trận)?: ([^\n(]*)", re.MULTILINE)
+# A line "MVP: " or its Vietnamese form for the match, which may name the final in brackets, or Liquipedia's "Player of
+# the Match: " anywhere in a line ("Player of the Match - Finals MVP: " or a bare "Finals MVP: " in a final); the same
+# leads as the Admin links to review read.
+SERIES_MVP = re.compile(
+    r"(?:^MVP(?: trận)?(?: \([^)\n]*\))?|Player of the Match(?: - Finals? MVP)?|Finals? MVP): ([^\n(]*)", re.MULTILINE)
 SERIES_CASTERS = re.compile(r"^Bình luận: ([^\n]*)", re.MULTILINE)
 CASTER_SEPARATOR = re.compile(r"\s*(?:,|&|/|\bvà\b|\band\b)\s*")
 MVP_CONTINUATION = re.compile(r"\s+(?:Tuyển thủ theo vị trí|Liquipedia |Video ván|Tên tướng|Thời lượng)", re.IGNORECASE)
