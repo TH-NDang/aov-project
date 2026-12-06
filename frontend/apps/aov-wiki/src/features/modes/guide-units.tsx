@@ -4,7 +4,7 @@ import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { encodeLineup, TRAIT_KIND_NAMES, type LabelNames, type Unit } from "./auto-chess-model"
-import { GoldIcon } from "./gold-icon"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { StarLevel } from "./star-level"
 import { FilterSummary, UnitFilters, useUnitFilter } from "./guide-filters"
 import {
@@ -147,7 +147,7 @@ export function UnitsTab({ index, onOpen }: { index: GuideIndex; onOpen: (code: 
             <section key={group.cost} className="wiki-guide-unit-rank" style={costStyle(group.cost)}>
               <h2 className="wiki-guide-unit-rank-label">
                 <span className="wiki-guide-cost">
-                  <GoldIcon size={18} />
+                  <GameCurrencyIcon currency="gold" size={18} />
                   {group.cost}
                   <span className="sr-only">{text(" vàng", " gold")}</span>
                 </span>
@@ -324,7 +324,7 @@ export function UnitDetail({
         <div>
           <h2>{unit.name}</h2>
           <span className="wiki-guide-cost">
-            <GoldIcon />
+            <GameCurrencyIcon currency="gold" size={14} />
             {text(`${unit.cost} vàng`, `${unit.cost} gold`)}
           </span>
           <UnitTraits unit={unit} index={index} as="tags" />

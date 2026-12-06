@@ -32,3 +32,11 @@
     border: 1px solid CanvasText;
   }
 }
+/* A match's honour explains its short form, as other short forms do: a help pointer, and a ring when focused. */
+.hub-honour {
+  cursor: help;
+}
+.hub-honour:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}

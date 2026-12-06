@@ -9,6 +9,7 @@
     "./bracket-layout": "./src/bracket-layout.ts",
     "./bracket-results": "./src/bracket-results.ts",
     "./draw-links": "./src/draw-links.ts",
+    "./match-honours": "./src/match-honours.ts",
     "./match-steps": "./src/match-steps.ts",
     "./match-titles": "./src/match-titles.ts",
     "./stage-legs": "./src/stage-legs.ts",

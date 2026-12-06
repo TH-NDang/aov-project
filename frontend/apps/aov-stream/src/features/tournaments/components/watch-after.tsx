@@ -74,7 +74,7 @@ export function WatchAfter({ match, facts, chapter }: { match: WatchMatch; facts
   const first = firstOf(match.story, match.cuts, length)
   return (
     <div className="tn-room-after">
-      {mvp && <RoomMvp player={mvp} chapter={match.finished ? undefined : chapter} />}
+      {mvp && <RoomMvp player={mvp} chapter={match.finished ? undefined : chapter} honour={facts.honour} />}
       {!match.finished && (
         <p className="tn-room-note">
           {text("Các ván sau chưa có mốc trên video.", "The later games are not timed on the video yet.")}

@@ -57,13 +57,13 @@ public interface CompetitionPlanningApi {
     PageSlice<CompetitionPlanning.Summary> summaries(@Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size,
             UUID organizerPageId, UUID circuitPageId, @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "competitionPlanningApi_published", summary = "Read a published competition")
+    @Operation(operationId = "competitionPlanningApi_published", summary = "Read a published competition", description = "`qualification.sources` names, by id, the competitions whose places the berths and entrants' sources name; `qualification.onward` lists the published competitions that take teams from this one's places, the earliest first. Lists of competitions carry no `qualification`.")
     View published(UUID id, @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "competitionPlanningApi_read", summary = "Read a competition plan draft")
+    @Operation(operationId = "competitionPlanningApi_read", summary = "Read a competition plan draft", description = "`qualification.onward` also lists drafts that take teams from this competition's places.")
     View read(UUID id, @Parameter(hidden = true) HttpServletRequest request);
 
-    @Operation(operationId = "competitionPlanningApi_save", summary = "Save a competition plan draft")
+    @Operation(operationId = "competitionPlanningApi_save", summary = "Save a competition plan draft", description = "A berth or an entrant's source names a tournament that exists, is not in the trash and is not this competition; otherwise `TOURNAMENT_INVALID_CONTENT`.")
     View save(UUID id, Save body);
 
     @Operation(operationId = "competitionPlanningApi_preview", summary = "Preview generated matches of a stage")

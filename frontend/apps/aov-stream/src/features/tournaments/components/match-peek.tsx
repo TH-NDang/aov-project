@@ -7,13 +7,14 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { formatInZone } from "@aov/ui/lib/time-zone"
 import { BestOf } from "../../../components/abbr"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
-import { MvpBadge } from "../../../components/mvp-badge"
+import { HonourBadge, MvpBadge } from "../../../components/mvp-badge"
 import { NameGlanceProvider } from "../../../components/name-glance"
 import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
+import { seriesHonour } from "../../../lib/champion-model"
 import { matchUnderway } from "../../../lib/competition-model"
 import { crewGroups, mvpOf } from "../../../lib/crew-model"
 import {
@@ -191,8 +192,9 @@ function Game({ game }: { game: PublishedGame }) {
 
 /**
  * A match at a glance, without leaving the bracket or the schedule, kept small: the round and the hour it is played over
- * both teams and the score, then every game's heroes and bans, the team that took it lit and the other dimmed. Teams,
- * MVPs and casters open their pages; the match's page has the rest.
+ * both teams and the score, then every game's heroes and bans, the team that took it lit and the other dimmed, and the
+ * Player of the Match (the Finals MVP in the competition's final). Teams, players and casters open their pages; the
+ * match's page has the rest.
  */
 export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
   const { text, languageTag } = useStreamLocale()
@@ -262,7 +264,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
             <p>
               {mvp && (
                 <span>
-                  <MvpBadge label={text("MVP trận", "Match MVP")} />
+                  <HonourBadge honour={seriesHonour(entry)} />
                   <b>
                     <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} />
                   </b>

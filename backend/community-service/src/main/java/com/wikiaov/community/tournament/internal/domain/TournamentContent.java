@@ -1,6 +1,7 @@
 package com.wikiaov.community.tournament.internal.domain;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.wikiaov.community.tournament.CompetitiveRegion;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -51,7 +52,11 @@ public final class TournamentContent {
         SWAP
     }
 
-    /** {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes. */
+    /**
+     * {@code logoDarkUrl} is the logo drawn on a dark background; without it {@code logoUrl} serves both themes.
+     * {@code country} is where the team comes from; {@code region} is the league it plays in now, which it represents at
+     * international events. Absent while no one has said.
+     */
     public record Team(
             String code,
             String name,
@@ -59,7 +64,8 @@ public final class TournamentContent {
             String country,
             String logoUrl,
             List<String> aliases,
-            String logoDarkUrl
+            String logoDarkUrl,
+            @Nullable CompetitiveRegion region
     ) {
         public Team {
             aliases = aliases == null
@@ -74,6 +80,11 @@ public final class TournamentContent {
         public Team(String code, String name, String shortName, String country, String logoUrl,
                 List<String> aliases) {
             this(code, name, shortName, country, logoUrl, aliases, null);
+        }
+
+        public Team(String code, String name, String shortName, String country, String logoUrl,
+                List<String> aliases, String logoDarkUrl) {
+            this(code, name, shortName, country, logoUrl, aliases, logoDarkUrl, null);
         }
     }
 

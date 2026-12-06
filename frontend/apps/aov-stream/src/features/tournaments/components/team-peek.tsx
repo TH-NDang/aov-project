@@ -101,6 +101,7 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
               // A finished competition says where a team ended, not that it once went on.
               end={finished && end?.ends === "through" ? undefined : end}
               finished={finished}
+              of={view.content.tournament.name}
             />
           </span>
         </div>
