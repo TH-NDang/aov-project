@@ -2,6 +2,7 @@ import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { calendarDaysBetween, useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { EntityPageLink } from "../../../components/go-link"
 import { Glanced } from "../../../components/match-glance"
 import { PeekCorner, PeekHint } from "../../../components/peek-corner"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -219,7 +220,9 @@ export function SwissTable({
                     <span className="tn-swt-who">
                       <MeetingsCrest view={view} teamId={row.team} />
                       <span>
-                        <TeamName wide={name} compact={names.team(row.team)} />
+                        <EntityPageLink kind="TEAM" id={row.team} name={name} plain>
+                          <TeamName wide={name} compact={names.team(row.team)} />
+                        </EntityPageLink>
                       </span>
                       {row.playing && <i className="tn-swt-live" title={text("Đang đấu", "Playing now")} />}
                     </span>

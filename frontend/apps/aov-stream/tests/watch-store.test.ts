@@ -59,6 +59,21 @@ test("opening the match that is open brings its room back", () => {
   assert.equal(s.view().shrunk, false)
 })
 
+test("a video opened over the page that is read is small from the start", () => {
+  const s = stand()
+  s.watch.open(sgp, first(sgp, "whole"), "whole", true)
+  assert.equal(s.view().shrunk, true)
+  assert.equal(s.view().player, "OPENING")
+})
+
+test("a small video that is tried again stays small", () => {
+  const s = stand()
+  s.watch.open(sgp, first(sgp, "whole"), "whole", true)
+  s.fails("FAILED")
+  s.watch.retry()
+  assert.equal(s.view().shrunk, true)
+})
+
 test("opening the match that is open keeps what was reached of it", () => {
   const s = stand()
   s.open(sgp, 1600)

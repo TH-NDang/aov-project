@@ -24,14 +24,6 @@
   overflow-y: auto;
   border-radius: inherit;
 }
-/* The point towards the match it tells of, on the card's own colour; it covers the card's edge where they meet. */
-.tn-peek-arrow {
-  overflow: visible;
-  fill: var(--hub-surface);
-  stroke: var(--hub-border);
-  stroke-width: 1px;
-  transform: translateY(-1px);
-}
 /* The round and the hour, then the teams and the score, on the card itself. */
 .tn-peek-head {
   display: grid;

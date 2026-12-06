@@ -40,7 +40,8 @@ export type Watch = {
   kept(): KeptLength
   /** The element the frame is made in. */
   attach(host: HTMLElement): void
-  open(match: WatchMatch, target: WatchTarget, length: WatchLength): void
+  /** Opens the video of a match at a place: in its room, or `small` over the page that is read. */
+  open(match: WatchMatch, target: WatchTarget, length: WatchLength, small?: boolean): void
   update(match: WatchMatch): void
   go(target: WatchTarget): void
   step(way: 1 | -1): void
@@ -401,9 +402,9 @@ export function createWatch(ports: WatchPorts): Watch {
     stopTimer = ports.every(READING, command(tick))
   }
 
-  function open(match: WatchMatch, target: WatchTarget, length: WatchLength) {
+  function open(match: WatchMatch, target: WatchTarget, length: WatchLength, small = false) {
     if (!host) {
-      asked = () => open(match, target, length)
+      asked = () => open(match, target, length, small)
       return
     }
     const same = view.match?.seriesId === match.seriesId
@@ -419,7 +420,7 @@ export function createWatch(ports: WatchPorts): Watch {
       tapNeeded: false,
       reached: same ? view.reached : (stop?.reached ?? 0),
       done: same ? view.done : (stop?.done ?? false),
-      shrunk: false,
+      shrunk: small,
       chosen: chapterAt(match, target),
       panel: null,
     })
@@ -527,7 +528,7 @@ export function createWatch(ports: WatchPorts): Watch {
     if (!video || video === view.video) return
     const target = { video, second: startOf(chapter, match.cuts, length) ?? link, game: number }
     if (player) to(target)
-    else open(match, target, length)
+    else open(match, target, length, view.shrunk)
   }
 
   return {
@@ -583,7 +584,8 @@ export function createWatch(ports: WatchPorts): Watch {
     }),
     close: command(close),
     retry: command(() => {
-      if (view.match && view.video) open(view.match, { video: view.video, second: view.second }, view.length)
+      if (view.match && view.video)
+        open(view.match, { video: view.video, second: view.second }, view.length, view.shrunk)
     }),
     keep,
     focus: () => player?.focus(),

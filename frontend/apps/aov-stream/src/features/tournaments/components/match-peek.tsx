@@ -2,12 +2,13 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { broadcastRoles, type GameSide, type PublishedGame, type Selection } from "@aov/community-contracts"
 import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
-import { HoverCardArrow, HoverCardContent } from "@aov/ui/components/hover-card"
+import { HoverCardContent } from "@aov/ui/components/hover-card"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { formatInZone } from "@aov/ui/lib/time-zone"
 import { BestOf } from "../../../components/abbr"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
 import { MvpBadge } from "../../../components/mvp-badge"
+import { NameGlanceProvider } from "../../../components/name-glance"
 import { RoundLabel } from "../../../components/round-label"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -27,6 +28,7 @@ import { matchClock } from "../../../lib/match-time"
 import { matchGamesQuery } from "../../../lib/tournament-api"
 import { clock, orderedParticipants, seriesSides } from "../../../lib/tournament-model"
 import { useNow } from "../../../lib/use-now"
+import { CardArrow } from "./card-arrow"
 import { ReferenceArt } from "./reference-art"
 import { VictoryMark } from "./victory-mark"
 import "./match-peek.css"
@@ -207,83 +209,86 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
     .flatMap((group) => group.people)
   const state = matchUnderway(entry, now) ? "LIVE" : matchState(entry, now)
   return (
-    <div className="tn-peek">
-      <header className="tn-peek-head">
-        <div className="tn-peek-line">
-          <p className="tn-peek-round">
-            <RoundLabel entry={entry} label={matchRound(entry, languageTag)} />
-            <span>
-              <BestOf games={entry.match.bestOf} />
+    // The card is a glance itself: the names in it only open their pages.
+    <NameGlanceProvider value={null}>
+      <div className="tn-peek">
+        <header className="tn-peek-head">
+          <div className="tn-peek-line">
+            <p className="tn-peek-round">
+              <RoundLabel entry={entry} label={matchRound(entry, languageTag)} />
+              <span>
+                <BestOf games={entry.match.bestOf} />
+              </span>
+            </p>
+            <When entry={entry} />
+          </div>
+          <div className="tn-peek-teams">
+            <Team side={a} />
+            <span className="tn-peek-score">
+              {a.score != null && b.score != null ? (
+                <>
+                  <b data-won={a.won || undefined}>{a.score}</b>
+                  <span>–</span>
+                  <b data-won={b.won || undefined}>{b.score}</b>
+                </>
+              ) : (
+                "vs"
+              )}
             </span>
-          </p>
-          <When entry={entry} />
-        </div>
-        <div className="tn-peek-teams">
-          <Team side={a} />
-          <span className="tn-peek-score">
-            {a.score != null && b.score != null ? (
-              <>
-                <b data-won={a.won || undefined}>{a.score}</b>
-                <span>–</span>
-                <b data-won={b.won || undefined}>{b.score}</b>
-              </>
-            ) : (
-              "vs"
-            )}
-          </span>
-          <Team side={b} />
-        </div>
-      </header>
-      {games.length > 0 ? (
-        <ol className="tn-peek-games">
-          {games.map((game) => (
-            <Game key={game.id} game={game} />
-          ))}
-        </ol>
-      ) : (
-        <p className="tn-peek-empty" role="status">
-          {query.isLoading
-            ? text("Đang tải các ván…", "Loading games…")
-            : a.score != null
-              ? text("Chưa có dữ liệu từng ván.", "No game data yet.")
-              : state === "LIVE"
-                ? text("Trận đang diễn ra, các ván sẽ có sau.", "Under way; its games come later.")
-                : state === "PENDING"
-                  ? text("Trận đã đấu, chờ kết quả.", "Played; the result is on its way.")
-                  : text("Trận chưa diễn ra.", "This match has not been played.")}
-        </p>
-      )}
-      <div className="tn-peek-foot">
-        {(mvp || casters.length > 0) && (
-          <p>
-            {mvp && (
-              <span>
-                <MvpBadge label={text("MVP trận", "Match MVP")} />
-                <b>
-                  <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} />
-                </b>
-              </span>
-            )}
-            {casters.length > 0 && (
-              <span>
-                <StreamIcon name="message" size={14} />
-                <span className="sr-only">{text("Bình luận viên:", "Casters:")}</span>
-                {casters.map((person, index) => (
-                  <span key={person.pageId}>
-                    <GoLink to={person.href}>{person.name}</GoLink>
-                    {index < casters.length - 1 && ","}
-                  </span>
-                ))}
-              </span>
-            )}
+            <Team side={b} />
+          </div>
+        </header>
+        {games.length > 0 ? (
+          <ol className="tn-peek-games">
+            {games.map((game) => (
+              <Game key={game.id} game={game} />
+            ))}
+          </ol>
+        ) : (
+          <p className="tn-peek-empty" role="status">
+            {query.isLoading
+              ? text("Đang tải các ván…", "Loading games…")
+              : a.score != null
+                ? text("Chưa có dữ liệu từng ván.", "No game data yet.")
+                : state === "LIVE"
+                  ? text("Trận đang diễn ra, các ván sẽ có sau.", "Under way; its games come later.")
+                  : state === "PENDING"
+                    ? text("Trận đã đấu, chờ kết quả.", "Played; the result is on its way.")
+                    : text("Trận chưa diễn ra.", "This match has not been played.")}
           </p>
         )}
-        <Link className="tn-peek-more" to={competitionMatchHref(entry.competition.id, entry.match.key)}>
-          {text("Mở trang trận", "Open the match")}
-          <StreamIcon name="chevronRight" size={12} />
-        </Link>
+        <div className="tn-peek-foot">
+          {(mvp || casters.length > 0) && (
+            <p>
+              {mvp && (
+                <span>
+                  <MvpBadge label={text("MVP trận", "Match MVP")} />
+                  <b>
+                    <EntityPageLink kind="PLAYER" id={mvp.id} name={mvp.name} />
+                  </b>
+                </span>
+              )}
+              {casters.length > 0 && (
+                <span>
+                  <StreamIcon name="message" size={14} />
+                  <span className="sr-only">{text("Bình luận viên:", "Casters:")}</span>
+                  {casters.map((person, index) => (
+                    <span key={person.pageId}>
+                      <GoLink to={person.href}>{person.name}</GoLink>
+                      {index < casters.length - 1 && ","}
+                    </span>
+                  ))}
+                </span>
+              )}
+            </p>
+          )}
+          <Link className="tn-peek-more" to={competitionMatchHref(entry.competition.id, entry.match.key)}>
+            {text("Mở trang trận", "Open the match")}
+            <StreamIcon name="chevronRight" size={12} />
+          </Link>
+        </div>
       </div>
-    </div>
+    </NameGlanceProvider>
   )
 }
 
@@ -309,11 +314,7 @@ export function MatchPeekCard({
       collisionPadding={12}
       className="tn-peek-card"
     >
-      <HoverCardArrow asChild width={20} height={10}>
-        <svg className="tn-peek-arrow" viewBox="0 0 20 10" aria-hidden="true">
-          <path d="M0 0 10 10 20 0" />
-        </svg>
-      </HoverCardArrow>
+      <CardArrow />
       <MatchPeek entry={entry} />
     </HoverCardContent>
   )

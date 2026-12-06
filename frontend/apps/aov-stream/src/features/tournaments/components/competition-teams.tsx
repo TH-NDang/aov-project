@@ -11,7 +11,6 @@ import { circuitOfRegion } from "../../../lib/region-circuit"
 import { statisticsQuery } from "../../../lib/tournament-api"
 import { useNow } from "../../../lib/use-now"
 import { useSidewaysPlace } from "../../../lib/use-sideways-place"
-import { PlayerGlances } from "./player-glances"
 import { RegionCircuit } from "./region-circuit"
 import { Section } from "./section"
 import { Squad } from "./squad-card"
@@ -132,45 +131,43 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
   const ownRegion = (entrant: Entrant) =>
     regions.size > 1 && entrant.via && !entrant.note?.includes(entrant.via) ? regionName(entrant.via, true) : undefined
   return (
-    <PlayerGlances view={view}>
-      <div className="tn-stack">
-        {without > 0 && (
-          <p className="tn-quiet">
-            {without === plan.entrants.length
-              ? text("Đội hình của các đội chưa được công bố.", "The teams' rosters have not been published yet.")
-              : text(
-                  `${without} trong ${plan.entrants.length} đội chưa công bố đội hình.`,
-                  `${without} of ${plan.entrants.length} teams have not published a roster yet.`,
-                )}
-          </p>
-        )}
-        {regions.size > 1 && !ranked ? (
-          [...regions].map(([via, members]) => {
-            const circuit = circuitOfRegion(names.data?.items, via)
-            const count = text(`${members.length} đội`, `${members.length} teams`)
-            return (
-              <RegionRow
-                key={via}
-                id={view.id}
-                title={regionName(via)}
-                note={circuit && circuit.name !== via ? `${circuit.name} · ${count}` : count}
-                toc={via}
-                teams={members.map(({ teamId }) => ({
-                  ...teams[teamId],
-                  name: teams[teamId]?.name || text("Đội chưa có thông tin", "No team information yet"),
-                  id: teamId,
-                }))}
-              >
-                {members.map((entrant) => squad(entrant))}
-              </RegionRow>
-            )
-          })
-        ) : (
-          <div className="tn-squads" ref={setList}>
-            {ordered.map((entrant) => squad(entrant, { region: ownRegion(entrant), marked: compact && oneColumn }))}
-          </div>
-        )}
-      </div>
-    </PlayerGlances>
+    <div className="tn-stack">
+      {without > 0 && (
+        <p className="tn-quiet">
+          {without === plan.entrants.length
+            ? text("Đội hình của các đội chưa được công bố.", "The teams' rosters have not been published yet.")
+            : text(
+                `${without} trong ${plan.entrants.length} đội chưa công bố đội hình.`,
+                `${without} of ${plan.entrants.length} teams have not published a roster yet.`,
+              )}
+        </p>
+      )}
+      {regions.size > 1 && !ranked ? (
+        [...regions].map(([via, members]) => {
+          const circuit = circuitOfRegion(names.data?.items, via)
+          const count = text(`${members.length} đội`, `${members.length} teams`)
+          return (
+            <RegionRow
+              key={via}
+              id={view.id}
+              title={regionName(via)}
+              note={circuit && circuit.name !== via ? `${circuit.name} · ${count}` : count}
+              toc={via}
+              teams={members.map(({ teamId }) => ({
+                ...teams[teamId],
+                name: teams[teamId]?.name || text("Đội chưa có thông tin", "No team information yet"),
+                id: teamId,
+              }))}
+            >
+              {members.map((entrant) => squad(entrant))}
+            </RegionRow>
+          )
+        })
+      ) : (
+        <div className="tn-squads" ref={setList}>
+          {ordered.map((entrant) => squad(entrant, { region: ownRegion(entrant), marked: compact && oneColumn }))}
+        </div>
+      )}
+    </div>
   )
 }

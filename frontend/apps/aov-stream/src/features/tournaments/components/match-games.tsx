@@ -1,10 +1,14 @@
+import { useMemo } from "react"
 import type { VideoLink } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { useWatch } from "../../../components/use-watch"
 import { otherMatchVideos } from "../../../lib/match-model"
 import { plainNote } from "../../../lib/tournament-model"
+import type { WatchView } from "../../../lib/watch-store"
+import { gameWatch } from "../../../lib/watch-story"
 import type { WatchMatch } from "../../../lib/watch-types"
 import { GameRow } from "./game-card"
 import { matchStatus } from "./match-row"
@@ -55,10 +59,22 @@ function OtherVideos({ links }: { links: VideoLink[] }) {
   )
 }
 
+/** The number of the game of a match that its video shows now, or null where that video is not open. */
+function gameOnScreen({ match, place, player, chosen }: WatchView, seriesId: string | undefined) {
+  if (!seriesId || match?.seriesId !== seriesId || player === "CLOSED") return null
+  return (place?.chapter ?? match.story.chapters[chosen])?.number ?? null
+}
+
 /** The games of a match, or what to expect of them while none is recorded. */
 export function MatchGames({ match, film }: { match: Match; film: WatchMatch | null }) {
   const { text } = useStreamLocale()
   const { entry, games, list, linkedSeriesId, series } = match
+  // A game whose place in the video is known plays from its line, on this page.
+  const playable = useMemo(
+    () => (film ? new Set(list.filter((game) => gameWatch(game, list) === "GAME").map(({ id }) => id)) : null),
+    [film, list],
+  )
+  const onScreen = useWatch((view) => gameOnScreen(view, film?.seriesId))
   const note = plainNote(series?.note || "")
   const link = series?.sourceUrl || entry?.competition.content.plan.sourceUrl
   // A video that can be watched here is what the head leads to.
@@ -94,7 +110,13 @@ export function MatchGames({ match, film }: { match: Match; film: WatchMatch | n
       ) : list.length ? (
         <div className="tn-game-list">
           {list.map((game) => (
-            <GameRow key={game.id} game={game} bare={bare} />
+            <GameRow
+              key={game.id}
+              game={game}
+              bare={bare}
+              play={playable?.size ? playable.has(game.id) : null}
+              on={onScreen === game.content.number}
+            />
           ))}
         </div>
       ) : (

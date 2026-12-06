@@ -51,6 +51,40 @@ function nearsEnd({ place }: WatchView, { chapters }: Story) {
   return !!chapter && chapter.index === chapters.length - 1
 }
 
+/** What a match is read from, by the page of the match or by the page of one of its games. */
+type Read = Pick<Match, "entry" | "live" | "series" | "list" | "head"> & {
+  seriesId: string | undefined
+  /** The page of the match, which holds its room. */
+  href: string
+  /** Whether its games are read. */
+  loaded: boolean
+}
+
+/**
+ * A match as it can be watched: null while its games load, and for a match that has no video or has not begun. The
+ * score it shows before the first game is the one that its recorded games leave unexplained.
+ */
+export function useFilm({ seriesId, href, entry, live, series, list, head, loaded }: Read): WatchMatch | null {
+  const { languageTag } = useStreamLocale()
+  const now = useNow()
+  const source = series?.sourceUrl
+  const watchable = loaded && matchBegun(entry, list, now)
+  const finished = matchOver(entry, series)
+  const story = useMemo(() => storyOf(list, source), [list, source])
+  const cuts = useMemo(() => cutsOf(story), [story])
+  const teams = useMemo(() => teamsOf(list, entry, languageTag), [list, entry, languageTag])
+  const score = head && recordedScore(head.teams, teams?.A.id)
+  const { A, B } = scoreBefore(story, score)
+  const before = useMemo(() => ({ A, B }), [A, B])
+  return useMemo<WatchMatch | null>(
+    () =>
+      seriesId && watchable && teams && story.level !== "NONE"
+        ? { seriesId, href, teams, story, cuts, before, live, finished }
+        : null,
+    [seriesId, watchable, href, teams, story, cuts, before, live, finished],
+  )
+}
+
 /**
  * The match as it can be watched, and what its room says of it. `film` is null while its games load, and for a match
  * that has no video or has not begun; `address` is the place in it that the address of the page names.
@@ -60,22 +94,16 @@ export function useMatchWatch(match: Match, { up, mvp }: Pick<RoomFacts, "up" | 
   const { pathname, search } = useLocation()
   const now = useNow()
   const { entry, live, beside, series, games, list, linkedSeriesId, head } = match
-  const source = series?.sourceUrl
-  const watchable = !!games.data && matchBegun(entry, list, now)
-  const finished = matchOver(entry, series)
-  const story = useMemo(() => storyOf(list, source), [list, source])
-  const cuts = useMemo(() => cutsOf(story), [story])
-  const teams = useMemo(() => teamsOf(list, entry, languageTag), [list, entry, languageTag])
-  const score = head && recordedScore(head.teams, teams?.A.id)
-  const { A, B } = scoreBefore(story, score)
-  const before = useMemo(() => ({ A, B }), [A, B])
-  const film = useMemo<WatchMatch | null>(
-    () =>
-      linkedSeriesId && watchable && teams && story.level !== "NONE"
-        ? { seriesId: linkedSeriesId, href: pathname, teams, story, cuts, before, live, finished }
-        : null,
-    [linkedSeriesId, watchable, pathname, teams, story, cuts, before, live, finished],
-  )
+  const film = useFilm({
+    seriesId: linkedSeriesId,
+    href: pathname,
+    entry,
+    live,
+    series,
+    list,
+    head,
+    loaded: !!games.data,
+  })
   // Before anything is drawn, as the room reads this match beside the place of the one the player has.
   useLayoutEffect(() => {
     if (film) watch.update(film)
@@ -83,7 +111,7 @@ export function useMatchWatch(match: Match, { up, mvp }: Pick<RoomFacts, "up" | 
 
   const after = beside?.after
   const afterId = after ? matchSeriesId(after) : undefined
-  const ending = useWatch((view) => !!film && view.match?.seriesId === film.seriesId && nearsEnd(view, story))
+  const ending = useWatch((view) => !!film && view.match?.seriesId === film.seriesId && nearsEnd(view, film.story))
   const ahead = useQuery({ ...matchGamesQuery(afterId), enabled: !!afterId && ending })
   const nextWatchable = useMemo(() => {
     if (!after || !afterId || !ahead.data) return false
@@ -92,6 +120,7 @@ export function useMatchWatch(match: Match, { up, mvp }: Pick<RoomFacts, "up" | 
     return matchBegun(after, list, now) && storyOf(list, link).level !== "NONE"
   }, [after, afterId, ahead.data, now])
 
+  const score = head && recordedScore(head.teams, film?.teams.A.id)
   const played = live || !!head?.teams.every((team) => team.score != null)
   const address = useMemo(() => film && targetOf(film, readWatch(search), watch.kept()), [film, search])
   const facts: RoomFacts | null = head && {

@@ -20,6 +20,10 @@ import { enterRoom, onPlace, placeNow, type VideoSpot } from "./video-place"
 import { watch } from "./watch-session"
 import "./video-frame.css"
 
+/** Where the small player stands in the window, or null while the video is not small. */
+export const smallPlayerBox = () =>
+  document.querySelector<HTMLElement>(".hub-video[data-form='mini']")?.getBoundingClientRect() ?? null
+
 /** How far the page is scrolled before a paused video that is pinned slides out of the way, or comes back. */
 const TURN = 24
 /** The bar of the app with its line; a room that ends above it has given way to the bar of its page. */
@@ -56,6 +60,7 @@ function useVideoForm(frame: RefObject<HTMLDivElement | null>, wide: boolean, sp
   const [form, setForm] = useState<VideoForm>("none")
   const seriesId = useWatch((view) => view.match?.seriesId)
   const player = useWatch((view) => view.player)
+  const shrunk = useWatch((view) => view.shrunk)
   const lay = useRef(() => {})
 
   useLayoutEffect(() => {
@@ -67,7 +72,7 @@ function useVideoForm(frame: RefObject<HTMLDivElement | null>, wide: boolean, sp
       if (style.getPropertyValue(name) !== length) style.setProperty(name, length)
     }
     lay.current = () => {
-      const { match, player } = watch.view()
+      const { match, player, shrunk } = watch.view()
       const open = player !== "CLOSED"
       const before = element.dataset.form as VideoForm
       if (!match && before === "none" && !root.hasAttribute("data-room")) return
@@ -79,7 +84,7 @@ function useVideoForm(frame: RefObject<HTMLDivElement | null>, wide: boolean, sp
       const shape = here?.room.dataset.shape as RoomShape["shape"] | undefined
       const seen = box ? seenOf(box) : 0
       const takes = (box?.height ?? 0) / window.innerHeight
-      const next = videoForm({ open, wide, here: !!here, shape: shape ?? null, seen, takes, playing, before })
+      const next = videoForm({ open, wide, here: !!here, shrunk, shape: shape ?? null, seen, takes, playing, before })
       const origin = element.parentElement?.getBoundingClientRect()
       if (box && origin && (next === "room" || next === "pinned")) {
         measure(element, "--video-x", box.left - origin.left)
@@ -91,6 +96,8 @@ function useVideoForm(frame: RefObject<HTMLDivElement | null>, wide: boolean, sp
       const away = slide(next === "pinned" && !playing && !!box && box.top < 0)
       element.toggleAttribute("data-away", away)
       measure(root, "--video-cover", coverOf(next, away, box?.height ?? 0))
+      // Across the foot of a narrow window the small player covers the end of the page, which grows by as much.
+      measure(root, "--video-foot", next === "mini" && !wide ? Math.ceil(element.getBoundingClientRect().height) : 0)
       // Also while the room says why its video does not play.
       root.toggleAttribute("data-room", next === "pinned" || (next !== "mini" && !!room && room.bottom > BAR))
       setForm(next)
@@ -101,6 +108,8 @@ function useVideoForm(frame: RefObject<HTMLDivElement | null>, wide: boolean, sp
       sizes.disconnect()
       const place = placeNow()
       if (place) for (const part of [place.box, document.body]) sizes.observe(part)
+      // The small player grows by its row once that is drawn.
+      sizes.observe(element)
       update()
     }
     settle()
@@ -114,11 +123,12 @@ function useVideoForm(frame: RefObject<HTMLDivElement | null>, wide: boolean, sp
       window.removeEventListener("resize", update)
       root.removeAttribute("data-room")
       root.style.removeProperty("--video-cover")
+      root.style.removeProperty("--video-foot")
     }
   }, [frame, wide])
 
   // Also once the page that brought the place has scrolled to where it opens, which comes after its parts have settled.
-  useLayoutEffect(() => lay.current(), [spot, seriesId, player])
+  useLayoutEffect(() => lay.current(), [spot, seriesId, player, shrunk])
 
   return form
 }
@@ -148,7 +158,7 @@ function VideoStatus() {
 /**
  * The video of the match that is open, beside every page. Its player is made once in the host, which React leaves
  * alone, and goes on while the pages change: over its place in the room, stuck to the top of a narrow window, small in
- * a corner, or parked out of sight.
+ * a corner of a wide one or across the foot of a narrow one, or parked out of sight.
  */
 export function VideoFrame(): ReactNode {
   const { text } = useStreamLocale()
@@ -163,11 +173,12 @@ export function VideoFrame(): ReactNode {
 
   const seriesId = useWatch((view) => view.match?.seriesId)
   const player = useWatch((view) => view.player)
+  const shrunk = useWatch((view) => view.shrunk)
   // With every step the player takes, as one that is paused before it has begun may begin all the same. A page that
   // takes the place of another has its own place by now.
   useEffect(() => {
-    if (playsUnseen({ wide, here: placeNow()?.seriesId === seriesId, player })) watch.pause()
-  }, [wide, player, seriesId, spot])
+    if (playsUnseen({ wide, here: placeNow()?.seriesId === seriesId, shrunk, player })) watch.pause()
+  }, [wide, player, seriesId, shrunk, spot])
 
   const mini = form === "mini"
   return (
@@ -190,6 +201,7 @@ export function VideoFrame(): ReactNode {
           </button>
         )}
       </div>
+      <div className="hub-video-foot" aria-hidden="true" />
       <VideoStatus />
     </>
   )

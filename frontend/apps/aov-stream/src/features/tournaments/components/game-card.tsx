@@ -4,6 +4,7 @@ import type { GameSide, PublishedGame } from "@aov/community-contracts"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { WatchLink } from "../../../components/watch-link"
 import { clock, orderedParticipants, seriesSides, unbroken } from "../../../lib/tournament-model"
 import { ReferenceArt } from "./reference-art"
 import { VictoryMark } from "./victory-mark"
@@ -33,44 +34,69 @@ function PickStrip({ game, side, slot }: { game: PublishedGame; side: GameSide; 
 /**
  * One game of a match on a line: its number and length, both teams with the winner marked, and the five picks of
  * each. Teams keep the order of the series. The whole line opens the game. A `bare` line leaves the picks to a board
- * of the series that shows them.
+ * of the series that shows them. Where its list can play games, `play` says whether this one can: it then plays on the
+ * page from a button before the line, which stays lit while the video shows the game (`on`).
  */
-export function GameRow({ game, bare = false }: { game: PublishedGame; bare?: boolean }) {
+export function GameRow({
+  game,
+  bare = false,
+  play = null,
+  on = false,
+}: {
+  game: PublishedGame
+  bare?: boolean
+  play?: boolean | null
+  on?: boolean
+}) {
   const { text } = useStreamLocale()
-  const { number, durationSeconds, winner } = game.content
+  const { number, durationSeconds, winner, seriesId } = game.content
   return (
-    <Link className="tn-game" data-bare={bare || undefined} to={`/games/${game.id}`}>
-      <span className="tn-game-title">
-        <b>{text(`Ván ${number}`, `Game ${number}`)}</b>
-        <span>
-          <span className="sr-only">{text("Thời lượng", "Duration")} </span>
-          {durationSeconds ? clock(durationSeconds) : "–"}
+    <div className="tn-game-line" data-on={on || undefined}>
+      {play ? (
+        <WatchLink
+          seriesId={seriesId}
+          game={number}
+          label={text(`Xem ván ${number}`, `Watch game ${number}`)}
+          className="tn-game-play"
+        >
+          <StreamIcon name="play" size={16} />
+        </WatchLink>
+      ) : (
+        play === false && <span className="tn-game-play" />
+      )}
+      <Link className="tn-game" data-bare={bare || undefined} to={`/games/${game.id}`}>
+        <span className="tn-game-title">
+          <b>{text(`Ván ${number}`, `Game ${number}`)}</b>
+          <span>
+            <span className="sr-only">{text("Thời lượng", "Duration")} </span>
+            {durationSeconds ? clock(durationSeconds) : "–"}
+          </span>
         </span>
-      </span>
-      {seriesSides(game).map((side, index) => {
-        const team = game.teams[side.teamId]
-        const name = team?.shortName || team?.name || text("Đội", "Team")
-        const slot = index === 0 ? "a" : "b"
-        const won = winner === side.side
-        return (
-          <Fragment key={side.side}>
-            <span
-              className="tn-game-team"
-              data-slot={slot}
-              data-won={won || undefined}
-              data-lost={(winner && !won) || undefined}
-            >
-              <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
-              <span className="tn-game-name">
-                <strong title={team?.name}>{unbroken(name)}</strong>
-                {won && <VictoryMark className="tn-win" />}
+        {seriesSides(game).map((side, index) => {
+          const team = game.teams[side.teamId]
+          const name = team?.shortName || team?.name || text("Đội", "Team")
+          const slot = index === 0 ? "a" : "b"
+          const won = winner === side.side
+          return (
+            <Fragment key={side.side}>
+              <span
+                className="tn-game-team"
+                data-slot={slot}
+                data-won={won || undefined}
+                data-lost={(winner && !won) || undefined}
+              >
+                <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={name} />
+                <span className="tn-game-name">
+                  <strong title={team?.name}>{unbroken(name)}</strong>
+                  {won && <VictoryMark className="tn-win" />}
+                </span>
               </span>
-            </span>
-            {!bare && <PickStrip game={game} side={side} slot={slot} />}
-          </Fragment>
-        )
-      })}
-      <StreamIcon name="chevronRight" size={16} />
-    </Link>
+              {!bare && <PickStrip game={game} side={side} slot={slot} />}
+            </Fragment>
+          )
+        })}
+        <StreamIcon name="chevronRight" size={16} />
+      </Link>
+    </div>
   )
 }

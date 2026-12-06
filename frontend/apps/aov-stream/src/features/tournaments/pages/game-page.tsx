@@ -9,7 +9,7 @@ import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { WatchLink } from "../../../components/watch-link"
+import { WatchHereProvider, WatchLink } from "../../../components/watch-link"
 import { mvpOf } from "../../../lib/crew-model"
 import { datedPatch, gamePatch, plannedPatch } from "../../../lib/game-patch"
 import { findSeriesMatch, orderedMatchGames } from "../../../lib/match-model"
@@ -17,7 +17,9 @@ import { gameWinner } from "../../../lib/series-model"
 import { dayMonth } from "../../../lib/match-time"
 import { beside } from "../../../lib/neighbours"
 import { competitionQuery, gameQuery, matchGamesQuery } from "../../../lib/tournament-api"
-import { clock, plainNote } from "../../../lib/tournament-model"
+import { clock } from "../../../lib/tournament-model"
+import { useNow } from "../../../lib/use-now"
+import { watchHref } from "../../../lib/watch-routes"
 import { gameWatch } from "../../../lib/watch-story"
 import { MvpFact } from "../components/competition-people"
 import { competitionMark } from "../components/competition-mark"
@@ -26,9 +28,12 @@ import { GameLineup } from "../components/game-lineup"
 import { PatchPeek } from "../components/patch-peek"
 import { GameTimeline } from "../components/game-timeline"
 import { MatchHead, SeriesTrack, matchHeadOf, seriesHeadOf } from "../components/match-head"
+import { matchStatus } from "../components/match-row"
+import { useFilm } from "../components/use-match-watch"
 import { TeamName } from "../../../components/team-name"
 import { roomInside } from "../components/room-inside"
 import { VictoryMark } from "../components/victory-mark"
+import { NameGlances } from "../components/name-glances"
 import { StreamHead } from "../../../components/stream-head"
 import "./match-page.css"
 
@@ -108,7 +113,7 @@ function PublishedGameView({
   busy: boolean
 }) {
   const { text, languageTag } = useStreamLocale()
-  const { number, durationSeconds, seriesId, note } = game.content
+  const { number, durationSeconds, seriesId } = game.content
   const competition = useQuery(competitionQuery(game.series.tournamentId))
   const planned = useMemo(
     () => competition.data && findSeriesMatch(competition.data, seriesId),
@@ -117,6 +122,18 @@ function PublishedGameView({
   const series = seriesHeadOf(game, languageTag)
   // The round as its match names it, with its weight, once the plan is read; the sides keep the order of the series.
   const head = planned ? { ...series, round: matchHeadOf(planned, languageTag).round } : series
+  const now = useNow()
+  // Its video plays on this page, small over it, as the room of the match is on the page of the match.
+  const film = useFilm({
+    seriesId,
+    href: watchHref(seriesId),
+    entry: planned,
+    live: !!planned && matchStatus(planned, now) === "LIVE",
+    series: planned ? planned.competition.content.series[seriesId] : game.series,
+    list: siblings,
+    head,
+    loaded: siblings.length > 0,
+  })
   const { tournaments } = useSections()
   const [a, b] = head.teams
   const places: Place[] = [
@@ -151,57 +168,43 @@ function PublishedGameView({
           `Game ${number} between ${head.teams[0].name} and ${head.teams[1].name} at ${game.tournament.name}: heroes, items and every player's statistics.`,
         )}
       />
-      <div className="tn-match-page" aria-busy={busy || undefined}>
-        <div className="tn-match-top">
-          <MatchHead
-            head={head}
-            trail={<PlaceTrail places={places} steps={steps} />}
-            bar={{ places, steps }}
-            scoreNote={text("Tỷ số trận", "Match score")}
-            facts={
-              <>
-                <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
-                <WinnerFact game={game} />
-                <span title={text("Thời lượng ván đấu", "Game length")}>
-                  <StreamIcon name="clock" size={15} />
-                  {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
-                </span>
-                {mvp && <MvpFact label={text("MVP ván", "Game MVP")} player={mvp} />}
-                <PatchFact game={game} />
-                <WatchFact game={game} siblings={siblings} />
-              </>
-            }
-            foot={
-              <SeriesTrack
-                games={siblings.length ? siblings : [game]}
-                overviewHref={`/matches/${encodeURIComponent(seriesId)}`}
-                active={game.id}
+      <NameGlances view={competition.data}>
+        <WatchHereProvider value={film}>
+          <div className="tn-match-page" aria-busy={busy || undefined}>
+            <div className="tn-match-top">
+              <MatchHead
+                head={head}
+                trail={<PlaceTrail places={places} steps={steps} />}
+                bar={{ places, steps }}
+                scoreNote={text("Tỷ số trận", "Match score")}
+                facts={
+                  <>
+                    <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
+                    <WinnerFact game={game} />
+                    <span title={text("Thời lượng ván đấu", "Game length")}>
+                      <StreamIcon name="clock" size={15} />
+                      {durationSeconds ? clock(durationSeconds) : text("Chưa rõ thời lượng", "Unknown duration")}
+                    </span>
+                    {mvp && <MvpFact label={text("MVP ván", "Game MVP")} player={mvp} />}
+                    <PatchFact game={game} />
+                    <WatchFact game={game} siblings={siblings} />
+                  </>
+                }
+                foot={
+                  <SeriesTrack
+                    games={siblings.length ? siblings : [game]}
+                    overviewHref={`/matches/${encodeURIComponent(seriesId)}`}
+                    active={game.id}
+                  />
+                }
               />
-            }
-          />
-        </div>
-        <GameLineup game={game} />
-        <GameTimeline game={game} />
-        <EquipmentEvents game={game} />
-        <details className="tn-notes">
-          <summary>
-            {text("Ghi chú và nguồn dữ liệu", "Notes and data sources")}
-            <StreamIcon name="chevronDown" size={14} />
-          </summary>
-          {note && <p>{plainNote(note)}</p>}
-          <p>
-            {text(
-              "Tên và ảnh giữ theo dữ liệu đã xuất bản cho ván này.",
-              "Names and pictures stay as published for this game.",
-            )}
-            {game.resolvedContext?.includeUnscoped &&
-              text(
-                " Một số mục được đối chiếu từ dữ liệu nền chưa xác định ngày áp dụng.",
-                " Some entries were matched against baseline data with no known effective date.",
-              )}
-          </p>
-        </details>
-      </div>
+            </div>
+            <GameLineup game={game} />
+            <GameTimeline game={game} />
+            <EquipmentEvents game={game} />
+          </div>
+        </WatchHereProvider>
+      </NameGlances>
     </StreamShell>
   )
 }

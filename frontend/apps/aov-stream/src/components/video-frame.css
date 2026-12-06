@@ -88,6 +88,30 @@ html {
 .hub-video[data-form="mini"] > .hub-video-box {
   height: 200px;
 }
+/*
+ * A narrow window has it across its foot, above the music where that is there too: as wide as the window while that
+ * is upright, in the corner of one turned on its side, its picture never under 200 pixels each way as YouTube asks.
+ */
+@media (max-width: 899.98px) {
+  .hub-video[data-form="mini"] {
+    right: 0;
+    bottom: var(--music-cover, 0px);
+    left: auto;
+    width: min(100%, calc(max(200px, 50dvh) * 16 / 9));
+    height: auto;
+    padding-bottom: max(0px, env(safe-area-inset-bottom) - var(--music-cover, 0px));
+    border-radius: 16px 16px 0 0;
+  }
+  .hub-video[data-form="mini"] > .hub-video-box {
+    height: auto;
+    min-height: 200px;
+    aspect-ratio: 16 / 9;
+  }
+}
+/* After every page, as high as the small player across the foot of a narrow window, so the end can be read above it. */
+.hub-video-foot {
+  height: var(--video-foot, 0px);
+}
 
 /* The way out of the frame for the keyboard: seen while it has the focus, under the video and never over it. */
 .hub-video-back {

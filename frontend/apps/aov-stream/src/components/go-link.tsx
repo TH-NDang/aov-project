@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react"
 import { Link } from "react-router"
+import { useNameGlance } from "./name-glance"
 import { StreamIcon } from "./stream-icon"
 import "./go-link.css"
 
@@ -40,24 +41,29 @@ export function GoLink({ to, plain = false, prose = false, className, children, 
 /**
  * A team's or a player's name, linked to its page. Every team and player of a published competition has one; that
  * page gives way to the one their owners run, once it is published. `children` replace the plain name where the
- * name is drawn in more than one form.
+ * name is drawn in more than one form. Where the page offers it, the name shows its team or player at a glance first;
+ * `still` keeps it to the link where what stands around the name already shows them.
  */
 export function EntityPageLink({
   kind,
   id,
   name,
   plain,
+  still = false,
   children,
 }: {
   kind: "TEAM" | "PLAYER"
   id: string
   name: string
   plain?: boolean
+  still?: boolean
   children?: ReactNode
 }) {
-  return (
+  const glance = useNameGlance()
+  const link = (
     <GoLink to={`/${kind === "TEAM" ? "teams" : "players"}/${id}`} plain={plain}>
       {children ?? name}
     </GoLink>
   )
+  return glance && !still ? glance(kind, id, link) : link
 }

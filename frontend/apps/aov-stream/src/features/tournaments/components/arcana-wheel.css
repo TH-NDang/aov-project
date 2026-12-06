@@ -45,9 +45,16 @@
 .tn-arcana-peek {
   display: flex;
   flex: none;
+  border-radius: 50%;
+}
+/* The wheel the card tells of, ringed while the card stands over it. */
+.tn-arcana-peek[data-state="open"] {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 1px;
 }
 /* Pointed at, the page large, beside it each stone once with how many of it the page holds. */
 .tn-arcana-popup {
+  --card-arrow-fill: var(--aov-popover);
   display: grid;
   width: 304px;
   max-width: calc(100vw - 24px);

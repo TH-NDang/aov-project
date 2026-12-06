@@ -26,7 +26,6 @@ import { statsHref } from "../../../lib/statistics-routes"
 import { teamForm, teamRecord } from "../../../lib/standings-model"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { FormMarks } from "./form-marks"
-import { PlayerGlanced } from "./player-glances"
 import "./squad-card.css"
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
@@ -57,11 +56,11 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
         {row.lane ? <HeroLaneIcon lane={row.lane} size={20} label={lane!} /> : "?"}
       </span>
       <span className="tn-squad-name">
-        <PlayerGlanced row={row}>
-          <GoLink to={`/players/${row.playerId}`}>
-            {view.content.players[row.playerId]?.nickname || text("Tuyển thủ", "Player")}
-          </GoLink>
-        </PlayerGlanced>
+        <EntityPageLink
+          kind="PLAYER"
+          id={row.playerId}
+          name={view.content.players[row.playerId]?.nickname || text("Tuyển thủ", "Player")}
+        />
         {row.captain && <CaptainBadge />}
       </span>
       <small>{standing}</small>
@@ -107,7 +106,7 @@ function Staff({ row }: { row: StaffEntry }) {
  * one says, more quietly, where a stage left it: through, out in a round of the bracket, out of a table at its place,
  * or out of a stage played on records.
  */
-function SquadPlace({ place, end, finished }: { place?: string; end?: TeamEnd; finished: boolean }) {
+export function SquadPlace({ place, end, finished }: { place?: string; end?: TeamEnd; finished: boolean }) {
   const { text, languageTag } = useStreamLocale()
   if (place)
     return (
@@ -189,7 +188,8 @@ export function Squad({
         <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={team?.shortName || name} />
         <div>
           <h2>
-            <EntityPageLink kind="TEAM" id={teamId} name={name} />
+            {/* The card is the team's own: a glance at it would show what the card shows. */}
+            <EntityPageLink kind="TEAM" id={teamId} name={name} still />
           </h2>
           <SquadPlace place={place} end={end} finished={finished} />
           {(region || came) && (

@@ -1,0 +1,9 @@
+/* The point of a floating card (card-arrow.tsx), on the card's own colour (--card-arrow-fill where the card has its own);
+   it covers the card's edge where they meet. The card around it stands outside its own clipping, so the point shows. */
+.tn-card-arrow {
+  overflow: visible;
+  fill: var(--card-arrow-fill, var(--hub-surface));
+  stroke: var(--hub-border);
+  stroke-width: 1px;
+  transform: translateY(-1px);
+}

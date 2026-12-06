@@ -26,31 +26,6 @@
 .tn-match-page:has(> .tn-duel-skeleton) {
   min-height: 100svh;
 }
-/* Where a game's record comes from: there for who asks, out of the way of who reads. */
-.tn-notes {
-  max-width: 72ch;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 20px;
-}
-/* Laid out as a line, the summary has no marker; its chevron says that it opens, and turns once it is open. */
-.tn-notes > summary {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 6px;
-  color: var(--hub-text-soft);
-  font-weight: 600;
-  cursor: pointer;
-}
-.tn-notes[open] > summary > svg {
-  transform: rotate(180deg);
-}
-.tn-notes > p {
-  margin: 0 0 4px;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
 @media (max-width: 899.98px) {
   .tn-match-page {
     gap: 24px;
