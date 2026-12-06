@@ -153,6 +153,7 @@ export function Squad({
   place,
   end,
   region,
+  sourceAbove = false,
   marked = false,
 }: {
   view: CompetitionView
@@ -164,6 +165,8 @@ export function Squad({
   end?: TeamEnd
   /** The region it came through, put first on the line of where it came from, where that line does not name it. */
   region?: ReactNode
+  /** The heading above the card names the competition it came through, so the card says its place only. */
+  sourceAbove?: boolean
   /** Named in the list of the page's parts, where the cards stand one under another. */
   marked?: boolean
 }) {
@@ -179,7 +182,7 @@ export function Squad({
   // A recorded source says where the team came from and opens it; the editor's note stands in for one otherwise.
   const came =
     entrant?.source && view.qualification?.sources[entrant.source.tournamentId] ? (
-      <EntrySourceLine view={view} teamId={teamId} />
+      <EntrySourceLine view={view} teamId={teamId} placeOnly={sourceAbove} />
     ) : (
       entrant?.note
     )

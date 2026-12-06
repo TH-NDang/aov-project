@@ -73,20 +73,33 @@
   min-width: 0;
   padding: 10px 14px;
 }
+/* A long name takes a second line rather than losing its season at the end. */
 .tn-ticket-face strong {
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--hub-text);
   font-size: 15px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 20px;
+  text-wrap: balance;
+}
+.tn-ticket-league {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 .tn-ticket-face > small {
   color: var(--hub-text-soft);
   font-size: 13px;
 }
 .tn-ticket-teams {
-  --stream-image-size: 24px;
+  --stream-image-size: 28px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -99,18 +112,31 @@
   font-style: normal;
 }
 
-/* Where a team came from or went on, on its card: a quiet line that opens the other competition. */
-.tn-came-from,
-.tn-went-on {
+/* Where a team came from, on its card: a quiet line that opens the other competition. */
+.tn-came-from {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
+/* Where it went on, on the dark head of its card: a pill that opens the later competition. */
 .tn-went-on {
-  color: var(--hub-accent-strong);
-  font-size: 13px;
-  font-weight: 500;
+  display: inline-flex;
+  align-items: baseline;
+  justify-self: start;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.tn-went-on svg {
+  align-self: center;
+  flex: none;
 }
 
 @media (max-width: 899.98px) {
