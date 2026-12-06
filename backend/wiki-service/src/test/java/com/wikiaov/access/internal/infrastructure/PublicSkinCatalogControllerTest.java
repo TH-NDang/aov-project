@@ -51,7 +51,8 @@ class PublicSkinCatalogControllerTest {
     @Test
     void servesPublishedSkinsPubliclyWithDefaultsAndRevalidation() throws Exception {
         when(catalog.read("VN", "vi-VN", "", null, null, 0, 24))
-                .thenReturn(new PublicSkinCatalogView(new PageSlice<>(List.of(), 0, 24, 0), List.of(), List.of()));
+                .thenReturn(new PublicSkinCatalogView(new PageSlice<>(List.of(), 0, 24, 0), List.of(), List.of(),
+                        List.of()));
 
         mvc.perform(get("/api/wiki/v1/skins")).andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "max-age=60, must-revalidate, public"))
@@ -70,7 +71,8 @@ class PublicSkinCatalogControllerTest {
     @Test
     void passesExplicitFiltersAndRejectsUnsupportedVersions() throws Exception {
         when(catalog.read("TW", "en-US", "queen", "diao-chan", "ss-vn-1", 1, 12))
-                .thenReturn(new PublicSkinCatalogView(new PageSlice<>(List.of(), 1, 12, 0), List.of(), List.of()));
+                .thenReturn(new PublicSkinCatalogView(new PageSlice<>(List.of(), 1, 12, 0), List.of(), List.of(),
+                        List.of()));
 
         mvc.perform(
                 get("/api/wiki/v1/skins?region=TW&locale=en-US&q=queen&hero=diao-chan&rarity=ss-vn-1&page=1&size=12"))
