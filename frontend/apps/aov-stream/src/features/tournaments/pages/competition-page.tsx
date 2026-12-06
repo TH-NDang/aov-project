@@ -214,8 +214,11 @@ export function PublicCompetitionPage() {
           {tab === "matches" && (
             <AskedStage value={asked}>
               <div className="tn-stack">
-                <ScheduleHead view={view} />
-                <CompetitionSchedule entries={matches} board={<StandingsTab view={view} />} />
+                <CompetitionSchedule
+                  entries={matches}
+                  board={<StandingsTab view={view} />}
+                  head={(tools) => <ScheduleHead view={view} tools={tools} />}
+                />
               </div>
             </AskedStage>
           )}
