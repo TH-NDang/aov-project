@@ -4,6 +4,7 @@ import { HoverCard, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { calendarDaysBetween, dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { Abbr } from "../../../components/abbr"
 import { MatchStatus } from "../../../components/match-card"
+import { PeekCorner } from "../../../components/peek-corner"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -198,6 +199,7 @@ export function BracketMatch({
           {stop}
         </span>
       )}
+      <PeekCorner />
     </Link>
   )
   if (onPeek) return card

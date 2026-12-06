@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from "react"
 import { Link } from "react-router"
 import type { CompetitionView } from "@aov/community-contracts"
 import { EntityPageLink } from "../../../components/go-link"
+import { TeamName } from "../../../components/team-name"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -25,8 +26,10 @@ function Team({ view, id }: { view: CompetitionView; id: string }) {
   return (
     <>
       <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.name} />
-      <strong>
-        <EntityPageLink kind="TEAM" id={id} name={team.name} />
+      <strong title={team.name}>
+        <EntityPageLink kind="TEAM" id={id} name={team.name}>
+          <TeamName wide={team.name} compact={team.shortName || team.name} />
+        </EntityPageLink>
       </strong>
     </>
   )

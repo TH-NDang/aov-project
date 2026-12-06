@@ -114,8 +114,9 @@ type DayPick = "shown" | "previous" | "next"
 
 /**
  * The matches of the day a competition is read at: today's, or else the next day's, each on a line of the day by its
- * hour, the one on now lit. The day before and the day after show in its place on a press, and Back finds the day the
- * reader left. Under it the way to the whole schedule, and the ticket of the day after.
+ * hour, the latest on top, so what is to come and what is on now stand over what is over; the one on now lit. The day
+ * before and the day after show in its place on a press, and Back finds the day the reader left. Under it the way to the
+ * whole schedule, and the ticket of the day after.
  */
 export function TodayMatches({
   matches,
@@ -164,11 +165,11 @@ export function TodayMatches({
         </div>
         <div className="tn-today-card">
           <ol>
-            {rest.map((entry) => (
-              <DayMatch key={entry.match.key} entry={entry} zone={zone} now={now} />
-            ))}
             {undecided.map(({ entry, count }) => (
               <Unpaired key={entry.match.stageCode} entry={entry} count={count} />
+            ))}
+            {[...rest].reverse().map((entry) => (
+              <DayMatch key={entry.match.key} entry={entry} zone={zone} now={now} />
             ))}
           </ol>
           <footer>

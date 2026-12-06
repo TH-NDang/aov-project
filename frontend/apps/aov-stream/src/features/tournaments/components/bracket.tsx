@@ -3,6 +3,7 @@ import type { CompetitionStage, CompetitionView } from "@aov/community-contracts
 import { PublicDrawer, PublicDrawerContent } from "@aov/ui/components/public-overlay"
 import { dayKeyInZone, useUserTimeZone } from "@aov/ui/lib/time-zone"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { PeekHint } from "../../../components/peek-corner"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { bracketTeams, journeyEnd, teamJourney, type JourneyStop } from "../../../lib/bracket-journey"
@@ -288,6 +289,7 @@ export function Bracket({
           ))}
         </div>
       </div>
+      <PeekHint alone />
       {chosen && <JourneyStrip view={view} layout={layout} teamId={chosen} stops={teamJourney(layout, chosen)} />}
       {compact && (
         <PublicDrawer {...sheet.root}>

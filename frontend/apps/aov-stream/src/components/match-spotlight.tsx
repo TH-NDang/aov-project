@@ -2,6 +2,7 @@ import { Link } from "react-router"
 import { MatchTime } from "./match-time"
 import { Stage } from "./stage"
 import { StreamImage } from "./stream-image"
+import { TeamName } from "./team-name"
 import { useStreamLocale } from "./stream-locale"
 import { matchUnderway } from "../lib/competition-model"
 import { timeUntil } from "../lib/countdown"
@@ -19,7 +20,9 @@ function Side({ team }: { team: MatchSide }) {
       ) : (
         <span className="tn-spot-blank" aria-hidden="true" />
       )}
-      <strong title={team.fullName}>{team.known ? team.fullName : team.brief}</strong>
+      <strong title={team.fullName}>
+        {team.known ? <TeamName wide={team.fullName} compact={team.brief} /> : team.brief}
+      </strong>
     </span>
   )
 }

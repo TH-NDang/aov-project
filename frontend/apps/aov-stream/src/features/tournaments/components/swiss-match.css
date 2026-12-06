@@ -1,5 +1,12 @@
-/* A match is a line of its own, as on the sheet, and the whole line opens it. */
+/*
+ * A match is a line of its own, as on the sheet, and the whole line opens it. Its folded corner stands on the frame, a
+ * size smaller than elsewhere, as the line is dense: it stays clear of the logo at its end.
+ */
 .tn-swiss-match {
+  --peek-page: var(--hub-surface);
+  --peek-rest: 8px;
+  --peek-lift: 11px;
+  position: relative;
   display: grid;
   min-height: 34px;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

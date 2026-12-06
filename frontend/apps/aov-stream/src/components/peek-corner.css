@@ -1,0 +1,88 @@
+/*
+ * A corner turned down over the top right of a box that opens a quick look: where the corner has lifted, the page behind
+ * it (`--peek-page`, the page's own colour unless the box stands on another); below that, the back of the corner in the
+ * accent, its shadow on the box. Pointed at or focused, the box lifts it further. The box is positioned; a dense one
+ * sets a smaller corner at rest and lifted (`--peek-rest`, `--peek-lift`).
+ */
+.peek-corner {
+  --peek-size: var(--peek-rest, 10px);
+  position: absolute;
+  z-index: 1;
+  top: var(--peek-inset, 0px);
+  right: var(--peek-inset, 0px);
+  width: var(--peek-size);
+  height: var(--peek-size);
+  border-bottom-left-radius: 3px;
+  background: linear-gradient(
+    225deg,
+    var(--peek-page, var(--hub-bg)) 0 50%,
+    color-mix(in srgb, var(--hub-accent) var(--peek-strength, 64%), var(--hub-raised)) 50%
+  );
+  box-shadow: -1px 1px 2px rgb(0 0 0 / 24%);
+  pointer-events: none;
+  transition:
+    width 160ms ease,
+    height 160ms ease;
+}
+:is(:hover, :focus-visible) > .peek-corner {
+  --peek-size: var(--peek-lift, 14px);
+  --peek-strength: 100%;
+}
+/* A finger has no pointer to lift the corner with, so on a phone it stands a little larger from the start. */
+@media (max-width: 899.98px) {
+  .peek-corner {
+    --peek-size: var(--peek-rest, 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek-corner {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .peek-corner {
+    forced-color-adjust: none;
+    background: linear-gradient(225deg, Canvas 0 50%, LinkText 50%);
+    box-shadow: none;
+  }
+}
+
+/* The legend's corner: a small box with its corner turned down, then what it means. */
+.peek-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.peek-hint[data-alone] {
+  display: flex;
+  margin: 12px 0 0;
+}
+.peek-hint-mark {
+  position: relative;
+  width: 20px;
+  height: 15px;
+  flex: none;
+  border-radius: 4px;
+  background: var(--hub-raised);
+  box-shadow: inset 0 0 0 1px var(--hub-border-strong);
+}
+.peek-hint-mark::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-bottom-left-radius: 2px;
+  background: linear-gradient(225deg, var(--hub-bg) 0 50%, var(--hub-accent) 50%);
+  box-shadow: -1px 1px 1px rgb(0 0 0 / 24%);
+}
+@media (forced-colors: active) {
+  .peek-hint-mark::after {
+    forced-color-adjust: none;
+    background: linear-gradient(225deg, Canvas 0 50%, LinkText 50%);
+  }
+}

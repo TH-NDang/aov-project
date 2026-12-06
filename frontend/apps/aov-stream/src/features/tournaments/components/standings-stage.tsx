@@ -5,7 +5,6 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import type { GameFeed } from "../../../lib/game-feed"
 import { stageName } from "../../../lib/match-labels"
 import { competitionMatches, type CompetitionMatch } from "../../../lib/match-model"
-import { dayMonth } from "../../../lib/match-time"
 import { placeZones, type PlaceZones } from "../../../lib/place-zones"
 import { LEAST_RACE } from "../../../lib/race-model"
 import { legStops, type LegStop } from "../../../lib/leg-stops"
@@ -148,16 +147,6 @@ function Group({
   )
 }
 
-/** The state of a table in a word: how it stands now, or up to which day it was read. */
-function useTableState(table: Table, over: boolean, day: string | null | undefined) {
-  const { text, languageTag } = useStreamLocale()
-  if (day) return text(`Đến hết ${dayMonth(day, languageTag)}`, `Up to ${dayMonth(day, languageTag)}`)
-  if (over) return text("Đã hoàn tất", "Final")
-  return table.rows.some((row) => row.played > 0)
-    ? text("Tạm tính", "Provisional")
-    : text("Chưa thi đấu", "Not started")
-}
-
 /**
  * A stage whose teams stand in a table. Where the table can be worked out again after every step of the stage, one
  * control steps through it: the rows, the race that runs into them and the reason under them are those of that step.
@@ -213,7 +202,6 @@ export function StandingsStage({
   )
   const played = new Set(steps.slice(0, step.shown + 1).flatMap(({ matches }) => matches))
   const counted = stepped ? entries.filter(({ match }) => played.has(match.key)) : entries
-  const state = useTableState(table, over, step.shown < steps.length - 1 ? steps[step.shown]?.days.at(-1) : null)
   // One race has its control to itself: the range over its lines, and on a phone the buttons under them.
   const within = alone && raced[0]!
   const control = stepped ? { steps, step, live: !over } : null
@@ -221,9 +209,7 @@ export function StandingsStage({
     <section className="tn-block tn-stand" id={stageAnchor(stage.code)} tabIndex={-1} data-toc={stageName(stage.name)}>
       <div className="tn-stand-head">
         <div className="tn-heading" data-flush="">
-          <h2>
-            {stageName(stage.name)} <small>{state}</small>
-          </h2>
+          <h2>{stageName(stage.name)}</h2>
         </div>
         {control && (legs.length > 0 || !(compact && within)) && (
           <div className="tn-stand-control">

@@ -30,11 +30,12 @@ test("a round robin without a table still shows, with no table", () => {
   )
 })
 
+// Stage A is over and B is not: a stage of its own, B comes first as the one in play; beside A, the two stay together.
 const groups = (bStart: string) =>
   competition(
     [
-      { key: "a1", stageCode: "A", a: "a", b: "b", scheduledAt: "2026-11-01T05:00:00Z" },
-      { key: "a2", stageCode: "A", a: "a", b: "c", scheduledAt: "2026-11-02T05:00:00Z" },
+      { key: "a1", stageCode: "A", a: "a", b: "b", score: [3, 0], scheduledAt: "2026-11-01T05:00:00Z" },
+      { key: "a2", stageCode: "A", a: "a", b: "c", score: [3, 1], scheduledAt: "2026-11-02T05:00:00Z" },
       { key: "b1", stageCode: "B", a: "d", b: "e", scheduledAt: bStart },
     ],
     { stages: [stage("A"), stage("B")] },
@@ -51,13 +52,56 @@ test("a stage that begins when the one before it is over comes first", () => {
 test("a stage that begins days into the one before it is no stage beside it", () => {
   const view = competition(
     [
-      { key: "a1", stageCode: "A", a: "a", b: "b", scheduledAt: on(1) },
-      { key: "a2", stageCode: "A", a: "a", b: "c", scheduledAt: on(9) },
+      { key: "a1", stageCode: "A", a: "a", b: "b", score: [3, 0], scheduledAt: on(1) },
+      { key: "a2", stageCode: "A", a: "a", b: "c", score: [3, 2], scheduledAt: on(9) },
       { key: "b1", stageCode: "B", a: "d", b: "e", scheduledAt: on(5) },
     ],
     { stages: [stage("A"), stage("B")] },
   )
   assert.deepEqual(codes(view), ["B", "A"])
+})
+
+const swissThenPlayoffs = (swiss: TestMatch[], playoffs: TestMatch[] = [{ key: "p1", stageCode: "PO" }]) =>
+  competition(
+    [
+      ...swiss.map((match, index) => ({ stageCode: "SW", scheduledAt: on(1 + index), ...match })),
+      ...playoffs.map((match) => ({ stageCode: "PO", scheduledAt: on(9), ...match })),
+    ],
+    { stages: [stage("SW", { format: "CUSTOM" }), stage("PO", { format: "DOUBLE_ELIMINATION" })] },
+  )
+
+test("before anyone has played, the first stage comes first", () => {
+  assert.deepEqual(codes(swissThenPlayoffs([{ key: "s1", a: "a", b: "b" }])), ["SW", "PO"])
+})
+
+test("once a stage is over, the next one comes first before anyone has played in it", () => {
+  const view = swissThenPlayoffs([
+    { key: "s1", a: "a", b: "b", score: [3, 0] },
+    { key: "s2", a: "c", b: "d", score: [1, 3] },
+  ])
+  assert.deepEqual(codes(view), ["PO", "SW"])
+})
+
+test("a match that ends level once all its games are played leaves its stage over", () => {
+  const view = swissThenPlayoffs([
+    { key: "s1", a: "a", b: "b", bestOf: 2, score: [2, 0] },
+    { key: "s2", a: "c", b: "d", bestOf: 2, score: [1, 1] },
+  ])
+  assert.deepEqual(codes(view), ["PO", "SW"])
+})
+
+test("a stage with a match never scored counts as over once a later stage has a result", () => {
+  const view = swissThenPlayoffs(
+    [
+      { key: "s1", a: "a", b: "b", score: [3, 0] },
+      { key: "s2", a: "c", b: "d" },
+    ],
+    [
+      { key: "p1", a: "a", b: "c", score: [3, 2] },
+      { key: "p2", a: "b", b: "d" },
+    ],
+  )
+  assert.deepEqual(codes(view), ["PO", "SW"])
 })
 
 test("a stage nobody has played in yet follows the one being played", () => {

@@ -1,0 +1,414 @@
+/*
+ * A Swiss stage as a table: a row a team, a column a round. The place and the name stay in place where the rounds
+ * scroll sideways. Positioned so the hidden words of the cells stay inside it: they would otherwise widen the page on
+ * phones.
+ */
+.tn-swt {
+  display: grid;
+  gap: 12px;
+  outline: none;
+  scroll-margin-top: calc(var(--hub-stack, 0px) + 12px);
+}
+.tn-swt-wrap {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.tn-swt-table {
+  --swt-place: 52px;
+  --swt-team: 236px;
+  --swt-row: var(--hub-bg);
+  width: 100%;
+  min-width: calc(436px + var(--swt-rounds) * 132px);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.tn-swt-table :is(th, td) {
+  padding: 0;
+  border-bottom: 1px solid var(--hub-border);
+  background: var(--swt-row);
+  text-align: left;
+  vertical-align: middle;
+}
+.tn-swt-table thead th {
+  height: 34px;
+  padding: 0 8px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tn-swt-table th.tn-swt-place,
+.tn-swt-table td.tn-swt-place {
+  position: sticky;
+  z-index: 2;
+  left: 0;
+  width: var(--swt-place);
+  padding: 0;
+  text-align: center;
+}
+.tn-swt-table .tn-swt-team {
+  position: sticky;
+  z-index: 2;
+  left: var(--swt-place);
+  width: var(--swt-team);
+}
+.tn-swt-table .tn-swt-record {
+  width: 64px;
+  text-align: center;
+}
+.tn-swt-table .tn-swt-games {
+  width: 84px;
+}
+/* Teams on one record share their places; a line a little stronger opens each record. */
+.tn-swt-table tr[data-first] > * {
+  box-shadow: inset 0 1px 0 var(--hub-border-strong);
+}
+.tn-swt-table tbody tr[data-followed] {
+  --swt-row: color-mix(in srgb, var(--hub-accent) 14%, var(--hub-bg));
+}
+td.tn-swt-place {
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* A record that took its team on lights the edge of the row; one that put it out steps the row back. */
+tr[data-ends="ON"] > td.tn-swt-place {
+  box-shadow: inset 3px 0 0 var(--result-won);
+}
+tr[data-ends="ON"][data-first] > td.tn-swt-place {
+  box-shadow:
+    inset 3px 0 0 var(--result-won),
+    inset 0 1px 0 var(--hub-border-strong);
+}
+.tn-swt-who {
+  --stream-image-size: 26px;
+  --stream-image-radius: 6px;
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 4px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tn-swt-who > span:nth-child(2) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+tr[data-ends="OUT"] .tn-swt-who {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+tr[data-ends="OUT"] .tn-swt-who > span:first-child {
+  opacity: var(--result-lost-logo);
+}
+.tn-swt-live {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--hub-red);
+}
+.tn-swt-record b {
+  display: inline-flex;
+  min-width: 42px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+tr[data-ends="ON"] .tn-swt-record b {
+  background: var(--stat-won);
+  color: var(--stat-on);
+}
+tr[data-ends="OUT"] .tn-swt-record b {
+  box-shadow: inset 0 0 0 1px var(--hub-border-strong);
+  color: var(--hub-text-soft);
+}
+td.tn-swt-games {
+  padding: 0 8px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+td.tn-swt-games small {
+  margin-left: 6px;
+  color: var(--hub-muted);
+  font-size: 12px;
+}
+.tn-swt-table tbody td:not(.tn-swt-place, .tn-swt-record, .tn-swt-games) {
+  padding: 4px;
+}
+
+/* A match of a round: the score, whom it met; a tile with its corner turned down, as it opens at a glance. */
+.tn-swt-match,
+.tn-swt-next {
+  --stream-image-size: 20px;
+  --stream-image-radius: 4px;
+  --peek-page: var(--swt-row);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--hub-text) 5%, var(--swt-row));
+  color: var(--hub-text);
+  font-size: 13px;
+  line-height: 18px;
+  /* Clear of what is pinned above the page, and of the names that stay in place. */
+  scroll-margin: calc(var(--hub-stack, 0px) + 8px) 0 8px calc(var(--swt-place) + var(--swt-team) + 4px);
+  transition: background-color 120ms;
+}
+.tn-swt-match:is(:hover, :focus-visible),
+.tn-swt-next:is(:hover, :focus-visible) {
+  background: var(--hub-hover);
+}
+:is(.tn-swt-match, .tn-swt-next):focus-visible {
+  outline-offset: -2px;
+}
+.tn-swt-score,
+.tn-swt-key {
+  display: inline-flex;
+  min-width: 38px;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+}
+/* Won is a filled mark and lost an outlined one, so the two differ by more than their colours. */
+:is(.tn-swt-match, .tn-swt-key)[data-outcome="won"] > .tn-swt-score,
+.tn-swt-key[data-outcome="won"] {
+  background: var(--stat-won);
+  color: var(--stat-on);
+}
+:is(.tn-swt-match, .tn-swt-key)[data-outcome="lost"] > .tn-swt-score,
+.tn-swt-key[data-outcome="lost"] {
+  box-shadow: inset 0 0 0 1.5px var(--stat-lost);
+  color: var(--hub-text-soft);
+}
+.tn-swt-match[data-outcome="level"] > .tn-swt-score {
+  box-shadow: inset 0 0 0 1px var(--hub-border-strong);
+}
+.tn-swt-match:not([data-outcome]) > .tn-swt-score {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-swt-match[data-live] > .tn-swt-score {
+  background: var(--hub-red);
+  color: var(--stat-on);
+}
+.tn-swt-rival {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-swt-match[data-met] > .tn-swt-rival {
+  color: var(--hub-accent-strong);
+  font-weight: 700;
+}
+
+/* The rounds after a team's stage ended: where it went, and its first match there. */
+.tn-swt-end {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 10px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tn-swt-end[data-ends="ON"] {
+  color: var(--result-won);
+}
+.tn-swt-end > svg {
+  flex: none;
+}
+.tn-swt-next {
+  margin-left: auto;
+  color: var(--hub-text);
+}
+/* One round of room holds the mark of the end and the first match after it; the words stay for those who do not see
+   them. */
+.tn-swt-said {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+td[data-span="1"] .tn-swt-end[data-next] .tn-swt-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tn-swt-versus {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+/* A round still to be paired keeps its place, faint. */
+td.tn-swt-ahead::before {
+  content: "";
+  display: block;
+  height: 38px;
+  border: 1px dashed var(--hub-border);
+  border-radius: 8px;
+}
+
+.tn-swt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-swt-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 899.98px) {
+  .tn-swt-table {
+    --swt-place: 32px;
+    --swt-team: 78px;
+    min-width: calc(154px + var(--swt-rounds) * 52px);
+  }
+  .tn-swt-table thead th {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .tn-swt-table .tn-swt-record {
+    width: 44px;
+  }
+  .tn-swt-table .tn-swt-games {
+    display: none;
+  }
+  td.tn-swt-place {
+    font-size: 11px;
+  }
+  .tn-swt-who {
+    --stream-image-size: 20px;
+    --stream-image-radius: 5px;
+    gap: 6px;
+    padding: 0 4px 0 2px;
+    font-size: 13px;
+  }
+  .tn-swt-record b {
+    min-width: 34px;
+    height: 22px;
+    font-size: 13px;
+  }
+  .tn-swt-table tbody td:not(.tn-swt-place, .tn-swt-record, .tn-swt-games) {
+    padding: 3px 2px;
+  }
+  /*
+   * A round shows the crest of whom it met over its score, clear of the turned-down corner; the name is on the crest's
+   * card.
+   */
+  .tn-swt-match {
+    --stream-image-size: 18px;
+    min-height: 46px;
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 2px;
+  }
+  .tn-swt-score {
+    min-width: 34px;
+    height: 20px;
+    font-size: 12px;
+  }
+  .tn-swt-match > .tn-swt-rival,
+  .tn-swt-next > :is(.tn-swt-rival, .tn-swt-versus) {
+    display: none;
+  }
+  /* On air, the word has no room: a dot pulses in its place, as live marks do elsewhere, and the cell's name says it. */
+  .tn-swt-match[data-live] > .tn-swt-score::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: tn-swt-air 1.8s ease-out infinite;
+  }
+  .tn-swt-air {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tn-swt-end {
+    min-height: 46px;
+    gap: 6px;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  /* The mark of the end stands alone beside the first match after it, or in one round of room. */
+  td[data-span="1"] .tn-swt-said,
+  .tn-swt-end[data-next] .tn-swt-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Beside the mark of the end, where a page that scrolls the rounds still shows it. */
+  .tn-swt-next {
+    min-height: 40px;
+    margin-left: 0;
+    padding: 4px 6px;
+  }
+  td.tn-swt-ahead::before {
+    height: 44px;
+  }
+}
+
+@keyframes tn-swt-air {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-swt-match[data-live] > .tn-swt-score::before {
+    animation: none;
+  }
+}

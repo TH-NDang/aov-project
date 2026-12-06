@@ -43,13 +43,14 @@
 .tn-node[data-weight="final"] .tn-node-team[data-won] > :is(span:nth-child(2), b) {
   color: light-dark(color-mix(in srgb, var(--aov-game-gold) 65%, var(--hub-text)), var(--aov-medal-gold));
 }
+/* The head ends clear of the folded corner, lifted or not. */
 .tn-node-head {
   display: flex;
   min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 2px 12px 0;
+  padding: 2px 16px 0 12px;
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
@@ -164,7 +165,7 @@
 /* Where a card is narrower than its date and format together, the number takes the place of the format. */
 @media (max-width: 1159.98px) {
   .tn-node-stop {
-    right: 10px;
+    right: 18px;
   }
   .tn-node:has(.tn-node-stop) .tn-node-head > :last-child {
     visibility: hidden;

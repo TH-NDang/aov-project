@@ -4,6 +4,7 @@ import { Glanced } from "../../../components/match-glance"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { formatInZone } from "@aov/ui/lib/time-zone"
 import { StreamImage } from "../../../components/stream-image"
+import { TeamName } from "../../../components/team-name"
 import { RoundLabel } from "../../../components/round-label"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionArt } from "../../../components/competition-art"
@@ -11,7 +12,6 @@ import { matchUnderway } from "../../../lib/competition-model"
 import { competitionMatchHref, matchState, type CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { dayMonthInZone } from "../../../lib/match-time"
-import { unbroken } from "../../../lib/tournament-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import "./match-row.css"
 import { BestOf } from "../../../components/abbr"
@@ -40,17 +40,6 @@ export const matchStateLabels = {
 /** Where a match stands in one word: on now, done, ahead, or waiting for its result or its date. */
 export function matchStatus(entry: CompetitionMatch, now = Date.now()) {
   return matchUnderway(entry, now) ? "LIVE" : matchState(entry, now)
-}
-
-/** A name with a longer form for wide screens and a shorter one for narrow screens, when the two differ. */
-export function TeamName({ wide, compact }: { wide: string; compact: string }) {
-  if (wide === compact) return <>{unbroken(wide)}</>
-  return (
-    <>
-      <span className="tn-name-wide">{unbroken(wide)}</span>
-      <span className="tn-name-compact">{unbroken(compact)}</span>
-    </>
-  )
 }
 
 function RowTeam({ team }: { team: MatchSide }) {

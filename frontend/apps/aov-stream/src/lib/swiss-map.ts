@@ -2,7 +2,7 @@ import type { CompetitionStage, CompetitionView } from "@aov/community-contracts
 import { matchWinner } from "./competition-model.ts"
 import { playDay } from "./match-days.ts"
 import { competitionMatches, planZone, type CompetitionMatch } from "./match-model.ts"
-import { playedOnRecords, recordBoard } from "./record-board.ts"
+import { playedOnRecords, recordBoard, stageRounds } from "./record-board.ts"
 
 /** The matches of a group played on one day, as the organizer's sheet sets each day of a group apart. */
 export type SwissSitting = {
@@ -48,6 +48,7 @@ export function swissMap(view: CompetitionView, stage: CompetitionStage): SwissM
   const { need, rounds } = board
   const zone = planZone(view.content.plan)
   const entries = competitionMatches([view]).filter(({ match }) => match.stageCode === stage.code)
+  const roundOf = stageRounds(entries)
   const everyone = board.lanes.flatMap((lane) => lane.teams.map(({ id }) => id))
   const teams = everyone.length
 
@@ -68,7 +69,7 @@ export function swissMap(view: CompetitionView, stage: CompetitionStage): SwissM
   const before = new Map<number, Map<string, string>>()
   for (let round = 1; round <= rounds; round++) {
     before.set(round, new Map([...records].map(([team, { won, lost }]) => [team, key(won, lost)])))
-    for (const entry of entries.filter(({ match }) => match.round === round)) {
+    for (const entry of entries.filter((entry) => roundOf(entry) === round)) {
       const won = matchWinner(entry)
       if (!won) continue
       const winner = sideTeam(entry, won)
@@ -110,7 +111,7 @@ export function swissMap(view: CompetitionView, stage: CompetitionStage): SwissM
       const capacity = (group: SwissGroup) => Math.floor((reach.get(key(group.won, group.lost)) ?? 0) / 2)
       const known = before.get(round)!
       const open: CompetitionMatch[] = []
-      for (const entry of entries.filter(({ match }) => match.round === round)) {
+      for (const entry of entries.filter((entry) => roundOf(entry) === round)) {
         const [a, b] = [sideTeam(entry, "a"), sideTeam(entry, "b")]
         const record =
           a && b && (known.get(a) ?? key(0, 0)) === (known.get(b) ?? key(0, 0)) && (known.get(a) ?? key(0, 0))
@@ -124,7 +125,7 @@ export function swissMap(view: CompetitionView, stage: CompetitionStage): SwissM
       }
       const paired = new Set(
         entries
-          .filter(({ match }) => match.round === round)
+          .filter((entry) => roundOf(entry) === round)
           .flatMap((entry) => [sideTeam(entry, "a"), sideTeam(entry, "b")])
           .filter((team) => team != null),
       )

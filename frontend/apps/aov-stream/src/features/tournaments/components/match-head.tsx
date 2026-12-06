@@ -13,12 +13,9 @@ import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
 import { gameWinner } from "../../../lib/series-model"
 import { clock, seriesRound, seriesTeams } from "../../../lib/tournament-model"
-import { TeamName } from "./match-row"
+import { TeamName } from "../../../components/team-name"
 import "./match-head.css"
 import { BestOf } from "../../../components/abbr"
-
-/** Full names longer than this give way to the short name under a logo on a narrow screen. */
-const HEAD_NAME = 20
 
 export type HeadTeam = {
   /** The registry team, whose page the name opens once it is published. */
@@ -64,9 +61,7 @@ export function seriesHeadOf(game: PublishedGame, locale = "vi-VN"): Head {
 /** One side of the board; `fades` once it has lost, unless the page is about a game either side may have won. */
 function DuelTeam({ team, side, fades }: { team: HeadTeam; side: "a" | "b"; fades: boolean }) {
   const open = team.known === false
-  const name = (
-    <TeamName wide={team.name} compact={team.shortName && team.name.length > HEAD_NAME ? team.shortName : team.name} />
-  )
+  const name = <TeamName wide={team.name} compact={team.shortName || team.name} />
   return (
     <span
       className="tn-duel-team"
