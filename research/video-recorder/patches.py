@@ -27,6 +27,8 @@ import paths  # noqa: E402
 
 OUT = paths.OUT
 WIKI = paths.WIKI
+# Games of earlier years keep only the tier 3 items of their builds; from this year on tier 2 items are steps too.
+FULL_BUILD_FROM_YEAR = 2026
 
 
 def selection(by_id: dict, item_id: str) -> dict:
@@ -46,11 +48,34 @@ def build_steps(steps: list[dict], by_id: dict) -> list[dict]:
     return out
 
 
-def builds_of(result: dict, by_id: dict) -> list[dict]:
+def builds_of(result: dict, by_id: dict, min_tier: int = 2) -> list[dict]:
+    """The build of each row, with the steps of items of min_tier and up; a row left with none has no build."""
     if result.get("status") != "OK":
         return []
-    return [{"side": r["side"], "heroId": r["heroId"], "steps": build_steps(r["steps"], by_id)}
-            for r in result.get("rows") or [] if r.get("heroId") and r.get("steps")]
+    out = []
+    for r in result.get("rows") or []:
+        steps = [s for s in r.get("steps") or [] if (by_id.get(s["item"]) or {}).get("tier", 3) >= min_tier]
+        if r.get("heroId") and steps:
+            out.append({"side": r["side"], "heroId": r["heroId"], "steps": build_steps(steps, by_id)})
+    return out
+
+
+def tournament_years() -> dict[str, int]:
+    """The year of each tournament by name, from the laptop database; none when it cannot be reached."""
+    try:
+        import games
+        rows = games._query("select json_build_object('name', name, 'year', coalesce(season_year,"
+                            " extract(year from starts_on)::int))::text from tournament.tournament"
+                            " where deleted_at is null")
+    except Exception as error:  # every build keeps its tier 2 items
+        print("tournament years not read:", repr(error)[:200])
+        return {}
+    return {t["name"]: t["year"] for t in map(json.loads, rows) if t.get("name") and t.get("year")}
+
+
+def min_tier_of(tournament: str | None, years: dict[str, int]) -> int:
+    year = years.get(tournament or "")
+    return 3 if year is not None and year < FULL_BUILD_FROM_YEAR else 2
 
 
 def records(ids: list[str]) -> dict[str, dict]:
@@ -73,9 +98,10 @@ def main():
     by_id = {t["id"]: t for t in things}
     fills: dict[str, dict] = {}
     tournaments: dict[str, str] = {}
+    years = tournament_years()
     for f in glob.glob(os.path.join(OUT, "builds", "*.json")):
         r = json.load(open(f, encoding="utf-8"))
-        b = builds_of(r, by_id)
+        b = builds_of(r, by_id, min_tier_of(r.get("tournament"), years))
         if b:
             fills.setdefault(r["gameId"], {})["builds"] = b
             tournaments[r["gameId"]] = r.get("tournament") or ""
@@ -111,7 +137,7 @@ def main():
                    for c in d.get("cards") or [] if c.get("hero") and c.get("playerId")]
         if players:
             g["players"] = players
-        b = builds_of(r.get("build") or {}, by_id)
+        b = builds_of(r.get("build") or {}, by_id, min_tier_of(r.get("tournament"), years))
         if b:
             g["builds"] = b
     with open(os.path.join(OUT, "patches.jsonl"), "w", encoding="utf-8") as handle:
