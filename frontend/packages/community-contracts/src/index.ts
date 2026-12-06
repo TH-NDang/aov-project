@@ -1,9 +1,11 @@
 import type { MatchTitle } from "./match-titles"
 import type { PersonRole } from "./pages"
+import type { CompetitiveRegion } from "./qualification"
 
 export * from "./pages"
 export * from "./channels"
 export * from "./competition"
+export * from "./qualification"
 export * from "./match-titles"
 export * from "./stage-legs"
 export * from "./match-steps"
@@ -26,6 +28,8 @@ export type TeamContent = {
   /** The logo drawn for a dark background; without it logoUrl serves both themes. */
   logoDarkUrl?: string | null
   aliases?: string[]
+  /** The region whose league the team plays in now, which it represents at international events (ADR-051). */
+  region?: CompetitiveRegion | null
 }
 export type CareerStatus = "ACTIVE" | "INACTIVE" | "RETIRED" | "UNKNOWN"
 export type PlayerContent = {

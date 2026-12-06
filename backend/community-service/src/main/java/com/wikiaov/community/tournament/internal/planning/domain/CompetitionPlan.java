@@ -26,7 +26,8 @@ public record CompetitionPlan(
         UUID circuitPageId,
         @Nullable FormatTemplateRef formatTemplate,
         List<Draw> draws,
-        List<Prize> prizes
+        List<Prize> prizes,
+        List<Berth> berths
 ) {
     public CompetitionPlan {
         timezone = timezone == null || timezone.isBlank() ? "Asia/Ho_Chi_Minh" : timezone;
@@ -37,6 +38,7 @@ public record CompetitionPlan(
         matches = matches == null ? List.of() : List.copyOf(matches);
         draws = draws == null ? List.of() : List.copyOf(draws);
         prizes = prizes == null ? List.of() : List.copyOf(prizes);
+        berths = berths == null ? List.of() : List.copyOf(berths);
     }
 
     /** A plan without draws or prize lines, as plans were before they had them. */
@@ -45,7 +47,16 @@ public record CompetitionPlan(
             List<Stage> stages, Map<Integer, UUID> playoffSeeds, List<Match> matches, UUID circuitPageId,
             @Nullable FormatTemplateRef formatTemplate) {
         this(circuit, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl, notes, venues, entrants,
-                stages, playoffSeeds, matches, circuitPageId, formatTemplate, null, null);
+                stages, playoffSeeds, matches, circuitPageId, formatTemplate, null, null, null);
+    }
+
+    /** A plan that takes no team by the places of other competitions, as plans were before berths. */
+    public CompetitionPlan(String circuit, String organizer, UUID organizerPageId, String timezone, String prizePool,
+            String currency, String sourceUrl, String notes, List<Venue> venues, List<Entry> entrants,
+            List<Stage> stages, Map<Integer, UUID> playoffSeeds, List<Match> matches, UUID circuitPageId,
+            @Nullable FormatTemplateRef formatTemplate, List<Draw> draws, List<Prize> prizes) {
+        this(circuit, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl, notes, venues, entrants,
+                stages, playoffSeeds, matches, circuitPageId, formatTemplate, draws, prizes, null);
     }
 
     /**
@@ -121,8 +132,39 @@ public record CompetitionPlan(
     }
 
     /**
+     * Places of another competition that send their teams to this one, such as places 1 to 4 of a domestic league's
+     * season going to an international event. {@code placeTo} ends the range and is absent for a single place;
+     * {@code stageCode} is the stage of this competition the teams start in, absent when they start at the beginning.
+     * {@code label} is an editor's word for the berth, such as "Seed 1".
+     */
+    public record Berth(
+            UUID tournamentId,
+            int place,
+            @Nullable Integer placeTo,
+            @Nullable String stageCode,
+            @Nullable String label
+    ) {
+        /** The last place the berth covers. */
+        public int lastPlace() {
+            return placeTo == null ? place : placeTo;
+        }
+    }
+
+    /**
+     * The competition and place a team earned its entry with, such as first place of a domestic league's season.
+     * {@code placeTo} ends a shared place such as "5-6" and is absent for a single place.
+     */
+    public record EntrySource(
+            UUID tournamentId,
+            int place,
+            @Nullable Integer placeTo
+    ) {
+    }
+
+    /**
      * A team of the competition. {@code pool} is the draw pot it was put in, such as 1 for the stronger teams;
-     * {@code via} is the league or round it came through, such as AOG or Wildcard.
+     * {@code via} is the league or round it came through, such as AOG or Wildcard, as a short word readers can group
+     * by; {@code source} names the competition and place it came through, when that competition is recorded.
      */
     public record Entry(
             UUID teamId,
@@ -130,10 +172,16 @@ public record CompetitionPlan(
             @Nullable EntryStatus status,
             String note,
             @Nullable Integer pool,
-            @Nullable String via
+            @Nullable String via,
+            @Nullable EntrySource source
     ) {
         public Entry(UUID teamId, Integer seed, @Nullable EntryStatus status, String note) {
-            this(teamId, seed, status, note, null, null);
+            this(teamId, seed, status, note, null, null, null);
+        }
+
+        public Entry(UUID teamId, Integer seed, @Nullable EntryStatus status, String note, @Nullable Integer pool,
+                @Nullable String via) {
+            this(teamId, seed, status, note, pool, via, null);
         }
 
         /** A team that withdrew keeps its entry but plays no match. */
@@ -254,17 +302,20 @@ public record CompetitionPlan(
 
     public CompetitionPlan schedule(List<Match> value) {
         return new CompetitionPlan(circuit, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, value, circuitPageId, formatTemplate, draws, prizes);
+                notes, venues, entrants, stages, playoffSeeds, value, circuitPageId, formatTemplate, draws, prizes,
+                berths);
     }
 
     public CompetitionPlan organizedBy(String name) {
         return new CompetitionPlan(circuit, name, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate, draws, prizes);
+                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate, draws, prizes,
+                berths);
     }
 
     public CompetitionPlan inCircuit(String name) {
         return new CompetitionPlan(name, organizer, organizerPageId, timezone, prizePool, currency, sourceUrl,
-                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate, draws, prizes);
+                notes, venues, entrants, stages, playoffSeeds, matches, circuitPageId, formatTemplate, draws, prizes,
+                berths);
     }
 
     /** The entrants that play a stage, in entry order. */

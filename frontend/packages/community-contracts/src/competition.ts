@@ -9,6 +9,7 @@ import type {
   TournamentContent,
 } from "./index"
 import type { PersonRole } from "./pages"
+import type { CompetitiveRegion } from "./qualification.ts"
 import { matchName, type MatchTitle, type TitleText } from "./match-titles.ts"
 
 export type CompetitionSlot = {
@@ -97,7 +98,22 @@ export type CompetitionPlan = {
   draws?: CompetitionDraw[]
   /** The prize money as the organizer announced it; absent in plans saved before 05/12/2026. */
   prizes?: PrizeLine[]
+  /** Places of other competitions that send teams here (ADR-051); absent in plans saved before 06/12/2026. */
+  berths?: CompetitionBerth[]
 }
+/**
+ * Places `place` to `placeTo` of another competition, whose teams start this one in stage `stageCode` (from the
+ * beginning when absent). `placeTo` is absent for a single place; `label` is an editor's word for the berth.
+ */
+export type CompetitionBerth = {
+  tournamentId: string
+  place: number
+  placeTo?: number | null
+  stageCode?: string | null
+  label?: string | null
+}
+/** The competition and place a team earned its entry with; `placeTo` ends a shared place such as 5-6. */
+export type EntrySource = { tournamentId: string; place: number; placeTo?: number | null }
 /**
  * Where matches are played: a stage's, or the days from `startsOn` to `endsOn` when a stage moves between cities.
  * `country` is the country's two-letter code, such as VN or TH.
@@ -112,7 +128,8 @@ export type CompetitionVenue = {
 }
 /**
  * A team of the competition. `pool` is the draw pot it was put in, such as 1 for the stronger teams; `via` is the
- * league or round it came through, such as AOG or Wildcard.
+ * league or round it came through, such as AOG or Wildcard, as a short word to group by; `source` names the
+ * competition and place it came through when that competition is recorded.
  */
 export type CompetitionEntrant = {
   teamId: string
@@ -121,6 +138,7 @@ export type CompetitionEntrant = {
   note: string
   pool?: number | null
   via?: string | null
+  source?: EntrySource | null
 }
 /**
  * A draw the organizer held, live or recorded: its video or page, the stage it drew, the round of that stage it paired
@@ -152,6 +170,8 @@ export type CompetitionCircuit = {
   introduction?: string | null
   /** The circuit page's cover, shown at the top of a season that has none of its own. */
   coverUrl?: string | null
+  /** The region whose league the circuit is, from its page's country; absent for an international circuit. */
+  region?: CompetitiveRegion | null
 }
 /**
  * A team, player or person of published competitions, named as the newest of them names it. A player carries the team
@@ -225,7 +245,43 @@ export type CompetitionSnapshot = {
   /** Absent in snapshots taken before ADR-032. */
   people?: Record<string, CompetitionPerson>
 }
-export type CompetitionView = { id: string; version: number; publishedAt?: string | null; content: CompetitionSnapshot }
+/**
+ * A competition a qualification link names. Readers link to it only when it is `published`; `circuit` is there while
+ * its circuit page is published.
+ */
+export type QualificationCompetition = {
+  id: string
+  name: string
+  startsOn?: string | null
+  endsOn?: string | null
+  published: boolean
+  circuit?: CompetitionCircuit | null
+}
+/** A team a later competition took, and the place of this one it came with. */
+export type QualificationSeat = { teamId: string; place: number; placeTo?: number | null }
+/**
+ * A later competition that takes teams from this one's places: its berths for them, the names of its stages they
+ * start in by code, and the teams it took.
+ */
+export type QualificationOnward = {
+  competition: QualificationCompetition
+  berths: CompetitionBerth[]
+  stages: Record<string, string>
+  teams: QualificationSeat[]
+}
+/**
+ * How a competition is tied to others by places, read with the competition: `sources` by id are the competitions its
+ * berths and entrants came from; `onward` the competitions that take teams from its places, the earliest first.
+ */
+export type QualificationLinks = { sources: Record<string, QualificationCompetition>; onward: QualificationOnward[] }
+/** `qualification` comes with the read of one competition, never in lists. */
+export type CompetitionView = {
+  id: string
+  version: number
+  publishedAt?: string | null
+  content: CompetitionSnapshot
+  qualification?: QualificationLinks | null
+}
 /**
  * A hero over the published games of a competition; one without an id was recorded by its name only. `wins` are the
  * picks of the side that won.
