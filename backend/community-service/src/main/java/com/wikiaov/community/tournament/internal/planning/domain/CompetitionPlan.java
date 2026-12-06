@@ -105,16 +105,24 @@ public record CompetitionPlan(
     }
 
     /**
-     * A line of the prize money the organizer announced: for a place or a range of places such as "5-6", or for an
-     * award such as the final's MVP. The amount is in the plan's currency; {@code each} says it is paid to every role
-     * or player the award names.
+     * A line of the prize money the organizer announced: for a place or a range of places such as "5-6", for an award
+     * such as the final's MVP, or for a {@code score} a team ends a match of a stage with, such as "3-1" (games won,
+     * then lost), paid for every such match of the stage or of one {@code leg} of it. The amount is in the plan's
+     * currency; {@code each} says an award is paid to every role or player it names.
      */
     public record Prize(
             @Nullable String place,
             @Nullable String award,
             long amount,
-            @Nullable PrizeShare each
+            @Nullable PrizeShare each,
+            @Nullable String stageCode,
+            @Nullable Integer leg,
+            @Nullable String score
     ) {
+        /** A line for a place or an award, as lines were before a match's score paid. */
+        public Prize(@Nullable String place, @Nullable String award, long amount, @Nullable PrizeShare each) {
+            this(place, award, amount, each, null, null, null);
+        }
     }
 
     /** Whom an award's amount is paid to, each. */

@@ -26,8 +26,8 @@ public final class CompetitionRules {
     public static final int MAX_DRAWS = 20;
     /** The highest round of a stage a draw may name. */
     public static final int MAX_DRAW_ROUND = 64;
-    /** Lines of the announced prize money. */
-    public static final int MAX_PRIZES = 40;
+    /** Lines of the announced prize money: places, awards and the scores of matches. */
+    public static final int MAX_PRIZES = 80;
     /** Berths other competitions' places fill. */
     public static final int MAX_BERTHS = 40;
     /** The lowest place of another competition a berth or an entrant's source may name. */
@@ -78,7 +78,7 @@ public final class CompetitionRules {
         seeds(plan, teams);
         matches(plan, teams, stages);
         draws(plan, stages);
-        prizes(plan);
+        prizes(plan, stages);
         berths(plan, stages);
     }
 
@@ -157,21 +157,45 @@ public final class CompetitionRules {
         }
     }
 
-    /** Each prize line is for a place, such as "1" or "5-6", or for an award, and pays a whole amount. */
-    private static void prizes(CompetitionPlan plan) {
+    /**
+     * Each prize line is for a place, such as "1" or "5-6", for an award, or for the score a team ends a match of a
+     * stage of the plan with, such as "3-1", in one leg of it or in all; it pays a whole amount.
+     */
+    private static void prizes(CompetitionPlan plan, Set<String> stages) {
         if (plan.prizes().size() > MAX_PRIZES) {
             throw new IllegalArgumentException("Too many prize lines.");
         }
         for (var prize : plan.prizes()) {
             boolean place = !blank(prize.place());
-            if (place == !blank(prize.award()) || prize.amount() < 0
+            boolean award = !blank(prize.award());
+            boolean score = !blank(prize.score());
+            if ((place ? 1 : 0) + (award ? 1 : 0) + (score ? 1 : 0) != 1 || prize.amount() < 0
                     || place && !prize.place().matches("[1-9][0-9]{0,2}(-[1-9][0-9]{0,2})?")) {
-                throw new IllegalArgumentException("A prize line is for one place or range, or for one award.");
+                throw new IllegalArgumentException(
+                        "A prize line is for one place or range, one award, or one score of a match.");
             }
             text(prize.award(), MAX_LABEL);
-            if (place && prize.each() != null) {
+            if (!award && prize.each() != null) {
                 throw new IllegalArgumentException("Only an award is paid to each of its roles or players.");
             }
+            if (score) {
+                scoreLine(prize, stages);
+            } else if (!blank(prize.stageCode()) || prize.leg() != null) {
+                throw new IllegalArgumentException("Only a score of a match names a stage or a leg.");
+            }
+        }
+    }
+
+    /** A score line names a stage of the plan, a leg of it from 1 if any, and the games won then lost, as "3-1". */
+    private static void scoreLine(CompetitionPlan.Prize prize, Set<String> stages) {
+        if (blank(prize.stageCode()) || !stages.contains(prize.stageCode())) {
+            throw new IllegalArgumentException("A score of a match is paid in a stage of the plan.");
+        }
+        if (prize.leg() != null && (prize.leg() < 1 || prize.leg() > MAX_LEGS)) {
+            throw new IllegalArgumentException("A score of a match is paid in a leg from 1 to " + MAX_LEGS + ".");
+        }
+        if (!prize.score().matches("[0-9]-[0-9]") || "0-0".equals(prize.score())) {
+            throw new IllegalArgumentException("A score of a match is the games won, then lost, such as 3-1.");
         }
     }
 
