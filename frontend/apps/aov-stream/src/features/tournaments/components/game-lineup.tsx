@@ -38,9 +38,9 @@ function TurnMark({ turn, className }: { turn: number | null; className: string 
 }
 
 /**
- * The heroes a side banned, in the order the record lists them, in a tray of their own; a ban nobody saw leaves its
- * place empty. Each ban wears the turn it was made at, where the draft's order is known, and shows its card when
- * pointed at. The tray of the side on the right is `mirrored`.
+ * The heroes a side banned, in the order the record lists them, in a tray of their own that carries the "no" sign once
+ * for all of them; a ban nobody saw leaves its place empty. Each ban wears the turn it was made at, where the draft's
+ * order is known, and shows its card when pointed at. The tray of the side on the right is `mirrored`.
  */
 function Bans({
   game,

@@ -81,7 +81,10 @@
   color: var(--hub-accent-strong);
   font-weight: 700;
 }
-/* The bans of a side in a tray of their own, behind the "no" sign and the word. */
+/*
+ * The bans of a side in a tray of their own, behind the "no" sign and the word. The tray says it once, so its heroes
+ * keep only the grey of a ban, without a sign of their own.
+ */
 .tn-bans {
   --reference-size: 32px;
   --reference-radius: 7px;
@@ -95,6 +98,7 @@
   margin: 0 auto 0 0;
 }
 .tn-bans-tray {
+  --aov-ban-mark: none;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -260,7 +264,11 @@
     padding: 3px;
     border-radius: 9px;
   }
+  /* The sign alone stands for the word. */
   .tn-bans-label {
+    padding: 0 1px 0 3px;
+  }
+  .tn-bans-label > span {
     display: none;
   }
   .tn-lane-duel {
