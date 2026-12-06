@@ -1,3 +1,4 @@
+import type { MatchHonour } from "@aov/community-contracts/match-honours"
 import {
   broadcastRoles,
   personRoleLabels,
@@ -7,7 +8,7 @@ import {
   type CrewMember,
   type StaffMember,
 } from "@aov/community-contracts"
-import { MvpBadge } from "../../../components/mvp-badge"
+import { HonourBadge, MvpBadge } from "../../../components/mvp-badge"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { personRoleEnglish } from "../../../components/community-ui"
 import { EntityPageLink, GoLink } from "../../../components/go-link"
@@ -124,11 +125,14 @@ export function TeamStaff({ staff, teamId, people }: { staff?: StaffMember[] | n
   )
 }
 
-/** The MVP of a match or a game among the facts of its head, linked to the player's page once it is published. */
-export function MvpFact({ label, player }: { label: string; player: NamedPlayer }) {
+/**
+ * The best player of a match or a game among the facts of its head, linked to the player's page once it is published:
+ * a whole match's by its `honour`, a game's MVP by the `label` of its plate.
+ */
+export function MvpFact({ player, ...mark }: { player: NamedPlayer } & ({ honour: MatchHonour } | { label: string })) {
   return (
     <span className="tn-mvp">
-      <MvpBadge label={label} />
+      {"honour" in mark ? <HonourBadge honour={mark.honour} /> : <MvpBadge label={mark.label} />}
       <b>
         <EntityPageLink kind="PLAYER" id={player.id} name={player.name} />
       </b>

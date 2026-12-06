@@ -1,10 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { AlertTriangle, ChevronDown, ChevronRight, Gem, Pencil, Trash2 } from "lucide-react"
+import { AlertTriangle, ChevronDown, ChevronRight, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
-import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
 import { confirmAction } from "@/components/confirm-dialog"
@@ -133,7 +133,6 @@ export function HeroShopPanel({
     event.preventDefault()
     save.mutate()
   }
-  const Gold = gameplayIcons.coin
   const actions = (
     <span className="inline-flex shrink-0 items-center">
       <PatchCaptureLink groupKey={captureGroupKeys.shopPrice} name="giá tướng" />
@@ -248,7 +247,7 @@ export function HeroShopPanel({
               <dl className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <div className="flex items-center gap-1.5" title="Giá vàng">
                   <dt>
-                    <Gold className="size-4 text-primary" aria-hidden="true" />
+                    <GameCurrencyIcon currency="gold" className="size-4" />
                     <span className="sr-only">Giá vàng</span>
                   </dt>
                   <dd className="type-body tabular-nums">
@@ -257,7 +256,7 @@ export function HeroShopPanel({
                 </div>
                 <div className="flex items-center gap-1.5" title="Quân huy">
                   <dt>
-                    <Gem className="size-4 text-primary" aria-hidden="true" />
+                    <GameCurrencyIcon currency="voucher" className="size-4" />
                     <span className="sr-only">Quân huy</span>
                   </dt>
                   <dd className="type-body tabular-nums">

@@ -78,6 +78,11 @@
   font: var(--wiki-type-entry);
   color: var(--aov-text);
 }
+.wiki-build-slot-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .wiki-build-slot-line > button {
   display: inline-flex;
   align-items: center;

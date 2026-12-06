@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { competitionChampion, finalTable, mostTitles } from "../src/lib/champion-model.ts"
-import { competition, loserOf, on, type TestMatch } from "./fixtures/competition.ts"
+import { competitionChampion, finalTable, mostTitles, seriesHonour } from "../src/lib/champion-model.ts"
+import { competition, loserOf, matchesOf, on, type TestMatch } from "./fixtures/competition.ts"
 
 const final: TestMatch[] = [
   { key: "s1", a: "a", b: "b", score: [3, 1], scheduledAt: on(1) },
@@ -9,6 +9,16 @@ const final: TestMatch[] = [
   { key: "final", a: "a", b: "d", score: [2, 3], scheduledAt: on(3) },
 ]
 const finished = { status: "FINISHED" }
+
+test("the best player of the final is its Finals MVP, of the matches before it the Player of the Match", () => {
+  const honours = matchesOf(competition(final)).map((entry) => [entry.match.key, seriesHonour(entry)])
+
+  assert.deepEqual(honours, [
+    ["s1", "POM"],
+    ["s2", "POM"],
+    ["final", "FMVP"],
+  ])
+})
 
 test("a finished event without a recorded champion is won by the winner of its final", () => {
   const won = competitionChampion(competition(final, { tournament: finished }))!

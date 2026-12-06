@@ -132,7 +132,7 @@ function SquadPlace({
         ) : place === "2" ? (
           text("Á quân", "Runner-up")
         ) : span ? (
-          <PlaceMark place={span[0]} placeTo={span[1]} of={of} more={text("Thứ hạng chung cuộc", "Final standing")} />
+          <PlaceMark place={span[0]} placeTo={span[1]} of={of} />
         ) : (
           text(`Hạng ${place}`, `Place ${place}`)
         )}

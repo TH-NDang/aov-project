@@ -214,6 +214,32 @@ class EntityLinksIntegrationTest {
     }
 
     @Test
+    void linkReviewReadsTheNameAfterLiquipediasPlayerOfTheMatchAnywhereInAMatchNote() throws Exception {
+        var content = tournament("Far future final");
+        content.put("startsOn", "2999-12-31");
+        String tournamentId = record("tournaments", content);
+        var held = series(tournamentId);
+        held.put("note", "Match was held in Kaohsiung. Player of the Match: Wanyi (42.2%)");
+        var finals = series(tournamentId);
+        finals.put("note", "Video\nPlayer of the Match - Finals MVP: Xcen\nMVP: WeiZ, WeiZ, WeiZ");
+        var bare = series(tournamentId);
+        bare.put("note", "Finals MVP: ShankDes\nSatoshi x iBitzz: ChweG thay TRNP");
+        var games = series(tournamentId);
+        games.put("note", "MVP từng ván: Wuliu, Bridget");
+        String heldId = record("series", held);
+        String finalsId = record("series", finals);
+        String bareId = record("series", bare);
+        String gamesId = record("series", games);
+
+        var listed = editor(get(ADMIN + "/link-review").param("kind", "SERIES_MVP").param("size", "100"), null, 200);
+
+        assertThat(find(listed.path("items"), heldId).path("text").asString()).isEqualTo("Wanyi");
+        assertThat(find(listed.path("items"), finalsId).path("text").asString()).isEqualTo("Xcen");
+        assertThat(find(listed.path("items"), bareId).path("text").asString()).isEqualTo("ShankDes");
+        assertThat(find(listed.path("items"), gamesId)).isNull();
+    }
+
+    @Test
     void aProfileHistoryEntryMustNameAnExistingTournamentAndPage() throws Exception {
         String tournament = record("tournaments", tournament("Career stop"));
         var unknownTournament = Map.of("name", "Player", "history",

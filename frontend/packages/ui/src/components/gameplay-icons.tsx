@@ -1,4 +1,6 @@
+import type { SVGProps } from "react"
 import { createArtworkIcon } from "./artwork-icon"
+import { GameCurrencyIcon } from "./game-currency-icon"
 import { gameIcon } from "./game-icons"
 
 const artwork = new URL("../assets/gameplay-art.svg?no-inline", import.meta.url).href
@@ -26,7 +28,7 @@ export const gameplayIcons = {
   rune: createArtworkIcon(artwork, "rune"),
   table: createArtworkIcon(artwork, "table"),
   flame: createArtworkIcon(artwork, "flame"),
-  coin: createArtworkIcon(artwork, "coin"),
+  coin: GoldGlyph,
   mana: createArtworkIcon(artwork, "mana"),
   vamp: createArtworkIcon(artwork, "vamp"),
   range: createArtworkIcon(artwork, "range"),
@@ -34,6 +36,14 @@ export const gameplayIcons = {
 }
 
 export type GameplayIconName = keyof typeof gameplayIcons
+
+/**
+ * Gold is the one glyph drawn in colour: it is the game's own coin (GameCurrencyIcon), so a term that chose it looks
+ * like every price on the site.
+ */
+function GoldGlyph({ size = 24, className, style }: SVGProps<SVGSVGElement> & { size?: number | string }) {
+  return <GameCurrencyIcon currency="gold" size={size} className={className} style={style} />
+}
 
 const termArtwork: Record<string, GameplayIconName> = {
   "sat-thuong-vat-ly": "sword",
