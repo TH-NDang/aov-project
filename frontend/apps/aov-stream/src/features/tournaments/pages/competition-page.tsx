@@ -12,7 +12,6 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { freshTab, type CompetitionTab } from "../../../lib/competition-tabs"
 import { competitionMatches } from "../../../lib/match-model"
-import { seasonName } from "../../../lib/season-name"
 import { competitionQuery, statisticsQuery } from "../../../lib/tournament-api"
 import { AskedStage, showStage, stageAsk } from "../components/asked-stage"
 import { CompetitionHead } from "../components/competition-head"
@@ -161,10 +160,8 @@ export function PublicCompetitionPage() {
     )
   const view = query.data
   const { tournament, circuit } = view.content
-  const places: Place[] = [
-    tournaments,
-    ...(circuit ? [{ to: `/pages/${circuit.code}`, name: circuit.name, short: circuit.shortName }] : []),
-  ]
+  // The circuit of a season is told in its head, so the way up goes straight to the tournaments.
+  const places: Place[] = [tournaments]
   const matches = competitionMatches([view])
   // Statistics count published games; a competition without any has no such tab. One that cannot tell yet keeps it.
   const counted = statistics.data && statistics.data.games > 0 ? statistics.data : null
@@ -197,7 +194,7 @@ export function PublicCompetitionPage() {
               <PlaceBar
                 head={head}
                 places={places}
-                name={circuit ? seasonName(tournament.name, circuit.name) : tournament.name}
+                name={tournament.name}
                 mark={
                   <StreamImage
                     src={tournament.logoUrl}

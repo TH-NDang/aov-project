@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode, type RefObject } from "react"
-import { Link } from "react-router"
+import { Link, type LinkProps } from "react-router"
 import { GameIcon } from "@aov/ui/components/game-icons"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { useWayUp } from "../lib/use-way-up"
 import { StreamIcon } from "./stream-icon"
 import { useStreamLocale } from "./stream-locale"
 import "./place-trail.css"
@@ -27,8 +28,31 @@ export function useSections() {
 }
 
 /**
- * Where a page stands: the pages above it, each of which it leads to, then the page itself when its head does not name
- * it or another one can be chosen in its place. `steps` lead to the pages beside it.
+ * A link up to a page above: where the reader came down from it, a step back through the history, so that it stands
+ * as they left it, scrolled where they were; otherwise it opens the page anew. A click that asks for another tab or
+ * window opens it as any link does.
+ */
+function UpLink({ to, ...props }: Omit<LinkProps, "to" | "onClick"> & { to: string }) {
+  const wayUp = useWayUp()
+  return (
+    <Link
+      {...props}
+      to={to}
+      onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        const back = wayUp(to.split(/[?#]/)[0]!)
+        if (!back) return
+        event.preventDefault()
+        back()
+      }}
+    />
+  )
+}
+
+/**
+ * Where a page stands: the pages above it, each of which it leads to, back to where the reader left it if they came
+ * from it, then the page itself when its head does not name it or another one can be chosen in its place. `steps` lead
+ * to the pages beside it.
  */
 export function PlaceTrail({ places, current, steps }: { places: Place[]; current?: ReactNode; steps?: ReactNode }) {
   const { text } = useStreamLocale()
@@ -41,10 +65,10 @@ export function PlaceTrail({ places, current, steps }: { places: Place[]; curren
           const sign = compact && !!place.mark && (at === 0 || at < places.length - 1)
           return (
             <li key={at} data-sign={sign || undefined}>
-              <Link to={place.to} aria-label={sign ? place.name : undefined}>
+              <UpLink to={place.to} aria-label={sign ? place.name : undefined}>
                 {place.mark}
                 {!sign && <span>{(compact && place.short) || place.name}</span>}
-              </Link>
+              </UpLink>
             </li>
           )
         })}
@@ -147,9 +171,9 @@ export function PlaceBar({
       <div className="wy-bar-inner">
         <div className="wy-bar-place" inert={!passed}>
           {up && (
-            <Link className="wy-bar-up" to={up.to} aria-label={up.name} title={up.name}>
+            <UpLink className="wy-bar-up" to={up.to} aria-label={up.name} title={up.name}>
               {up.mark ?? (up.short || up.name)}
-            </Link>
+            </UpLink>
           )}
           <button
             type="button"

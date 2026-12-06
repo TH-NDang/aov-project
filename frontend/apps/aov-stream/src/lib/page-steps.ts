@@ -1,6 +1,6 @@
 /**
  * The history of a visit as the reader moves through it: one entry for each page read, whatever was done on it, and
- * the name each entry was read under, for the way back to it.
+ * the page each entry holds, for the way back to it.
  */
 
 /** Where an address leads: its path, which a step within the page may leave out, and its query. */
@@ -20,27 +20,16 @@ export function addsEntry(from: Address, to: Address): boolean {
   return OPENS.some((key) => after.has(key) && after.get(key) !== before.get(key))
 }
 
-/** The end every title of Stream shares, and the start of the feed's own. */
-const SITE = "AOV Stream"
-
-/** The name of a page as its title gives it: what stands before the name of the site, or `home` for the feed. */
-export function pageName(title: string, home: string): string | null {
-  const parts = title.split(" — ").map((part) => part.trim())
-  if (parts[0] === SITE) return home
-  const name = parts.at(-1) === SITE ? parts.slice(0, -1).join(" — ") : title.trim()
-  return name || null
-}
-
-/** Entries whose names are kept; the oldest give way. */
+/** Entries whose pages are kept; the oldest give way. */
 const KEPT = 80
 
-/** The name of each entry of this visit's history, by its place in it, the entry named last at the end. */
-export function nameMemory(saved?: string | null) {
-  let names: [number, string][] = []
+/** The page of each entry of this visit's history, by its place in it: its path, without the part of it open. */
+export function trailMemory(saved?: string | null) {
+  let entries: [number, string][] = []
   try {
     const read: unknown = JSON.parse(saved || "[]")
     if (Array.isArray(read))
-      names = read.filter(
+      entries = read.filter(
         (entry): entry is [number, string] =>
           Array.isArray(entry) && typeof entry[0] === "number" && typeof entry[1] === "string",
       )
@@ -48,10 +37,19 @@ export function nameMemory(saved?: string | null) {
     // What another version of the app saved is not worth keeping.
   }
   return {
-    recall: (index: number) => names.find(([at]) => at === index)?.[1] ?? null,
-    remember: (index: number, name: string) => {
-      names = [...names.filter(([at]) => at !== index), [index, name] as [number, string]].slice(-KEPT)
+    /**
+     * Writes down the page at `index`. A page `opened` there by a link ends the history: the entries after it, which
+     * the browser has let go, go too.
+     */
+    visit(index: number, pathname: string, opened: boolean) {
+      const kept = entries.filter(([at]) => at !== index && !(opened && at > index))
+      entries = [...kept, [index, pathname] as [number, string]].sort(([a], [b]) => a - b).slice(-KEPT)
     },
-    save: () => JSON.stringify(names),
+    /** How far back from `index` the history last holds `pathname` (a negative step), or null where it does not. */
+    back(index: number, pathname: string): number | null {
+      const at = entries.filter(([place, path]) => place < index && path === pathname).at(-1)?.[0]
+      return at == null ? null : at - index
+    },
+    save: () => JSON.stringify(entries),
   }
 }
