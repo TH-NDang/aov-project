@@ -156,16 +156,10 @@ test("the lives a fight took stand on the bar where it ended, and play the fight
   const cell = staffOf(one, 1000)
   const reached = 10_000
   const kills = marksOf(cell, reached).filter((mark) => mark.fight)
+  // One mark for each team that took lives, the taller the more it took; a fight nobody died in has none.
   assert.deepEqual(
-    kills.map((mark) => `${mark.fight!.number} ${mark.team} ${mark.second}`),
-    [
-      `1 A ${ZERO + 112}`,
-      `1 B ${ZERO + 112}`,
-      `2 A ${ZERO + 320}`,
-      `2 A ${ZERO + 320}`,
-      `2 A ${ZERO + 320}`,
-      `2 B ${ZERO + 320}`,
-    ],
+    kills.map((mark) => `${mark.fight!.number} ${mark.team} ${mark.second} ${mark.height}`),
+    [`1 A ${ZERO + 112} 4`, `1 B ${ZERO + 112} 4`, `2 A ${ZERO + 320} 8`, `2 B ${ZERO + 320} 4`],
   )
   // A kill written down inside a fight that counted its lives is not drawn a second time.
   assert.equal(marksOf(cell, reached).filter((mark) => mark.kind === "KILL" && !mark.fight).length, 0)
@@ -173,10 +167,11 @@ test("the lives a fight took stand on the bar where it ended, and play the fight
   const part = cell.parts.find(({ part: own }) => own.kind === "PLAY")!
   const target = pressAt({ cell, part: part.part, second: press!.second, mark: press!, x: press!.x })
   assert.deepEqual(target, { video: one.video, second: ZERO + 295 })
-  // Ahead of the viewer a kill tells that something happens, not whose it is.
-  assert.ok(
+  // Ahead of the viewer a fight is one mark of all its lives: it tells that something happens, not whose it is.
+  assert.deepEqual(
     marksOf(cell, 0)
       .filter((mark) => mark.fight)
-      .every((mark) => mark.team === null && mark.ahead),
+      .map((mark) => `${mark.fight!.number} ${mark.team} ${mark.ahead} ${mark.height}`),
+    ["1 null true 6", "2 null true 10"],
   )
 })

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import type { PublishedGame, Selection } from "@aov/community-contracts"
+import type { GameSide, PublishedGame, Selection } from "@aov/community-contracts"
 import { BAN_FACE } from "@aov/ui/components/draft-marks"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { present, referenceName } from "../../../lib/tournament-model"
@@ -10,6 +10,10 @@ import "./watch-board.css"
 
 /** How many heroes a side plays with. */
 export const SEATS = 5
+
+/** The side a team played a game on, with its bans and its seats. */
+export const sideOf = ({ game, sides }: Chapter, team: WatchTeam): GameSide | undefined =>
+  game.content.sides.find(({ side }) => side === sides[team])
 
 /** The head of one side: its team, and the side of the map it plays. */
 export function SideHead({
