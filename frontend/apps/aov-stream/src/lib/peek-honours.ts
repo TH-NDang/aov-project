@@ -5,7 +5,10 @@ import { competitionMatches, matchSeriesId } from "./match-model.ts"
 /** Lower case without tone marks, so an award's title reads alike in either language. */
 const fold = (value: string) => value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d")
 
-/** Whether an award, as the organizer titled it, is the Finals MVP: "FMVP", "Finals MVP", "MVP chung kết". */
+/**
+ * Whether an award, as the organizer titled it, is the Finals MVP: "FMVP", "Finals MVP", or "MVP chung ket" with or
+ * without its tone marks.
+ */
 export const namesFinalsMvp = (title: string) =>
   /\bfmvp\b|\bfinals? mvp\b|\bmvp (?:tran )?chung ket\b/.test(fold(title))
 
