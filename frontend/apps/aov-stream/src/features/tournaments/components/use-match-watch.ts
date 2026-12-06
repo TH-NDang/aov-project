@@ -55,7 +55,7 @@ function nearsEnd({ place }: WatchView, { chapters }: Story) {
  * The match as it can be watched, and what its room says of it. `film` is null while its games load, and for a match
  * that has no video or has not begun; `address` is the place in it that the address of the page names.
  */
-export function useMatchWatch(match: Match, { up, mvp }: Pick<RoomFacts, "up" | "mvp">) {
+export function useMatchWatch(match: Match, { up, mvp, honour }: Pick<RoomFacts, "up" | "mvp" | "honour">) {
   const { languageTag } = useStreamLocale()
   const { pathname, search } = useLocation()
   const now = useNow()
@@ -100,6 +100,7 @@ export function useMatchWatch(match: Match, { up, mvp }: Pick<RoomFacts, "up" | 
     bestOf: head.bestOf,
     score,
     mvp,
+    honour,
     next: entry && after ? roomNext(entry, after, nextWatchable, languageTag) : null,
   }
   return { film, waiting: !!linkedSeriesId && games.isPending && played, facts, address }

@@ -14,7 +14,6 @@ import {
   isElimination,
   matchRoundLabel,
   matchStrip,
-  playedOrder,
 } from "../src/lib/competition-model.ts"
 
 /** 01:00 on 17 November in Hanoi, still 16 November in UTC. */
@@ -211,27 +210,6 @@ test("a champion outside the team list keeps its recorded name, and a missing sc
   assert.deepEqual(won?.winner, { code: "", name: "Team Flash" })
   assert.equal(won?.runnerUp, null)
   assert.equal(won?.score, null)
-})
-
-test("stages follow their earliest dated match, and stages without dates keep the plan's order after them", () => {
-  const stages = [
-    { code: "playoffs" },
-    { code: "round-4" },
-    { code: "later" },
-    { code: "rounds-1-3" },
-    { code: "draft" },
-  ]
-  const order = playedOrder(stages, [
-    planned("p1", { stageCode: "playoffs", scheduledAt: "2026-11-08T10:00:00+07:00" }),
-    planned("r4", { stageCode: "round-4", scheduledAt: "2026-10-19T10:00:00+07:00" }),
-    planned("r1", { stageCode: "rounds-1-3", scheduledAt: "2026-09-28T10:00:00+07:00" }),
-    planned("r1b", { stageCode: "rounds-1-3", scheduledAt: "2026-10-05T10:00:00+07:00" }),
-    planned("x", { stageCode: "later" }),
-  ])
-  assert.deepEqual(
-    order.map((stage) => stage.code),
-    ["rounds-1-3", "round-4", "playoffs", "later", "draft"],
-  )
 })
 
 test("coming competitions sort soonest first, with undated ones last", () => {

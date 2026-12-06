@@ -1,6 +1,7 @@
 import type { CompetitionStage, CompetitionStanding, CompetitionView } from "@aov/community-contracts"
+import { playedOrder } from "@aov/community-contracts/match-honours"
 import { bracketRoundOf, stageBracket, type BracketRound } from "./bracket-model.ts"
-import { isElimination, playedOrder } from "./competition-model.ts"
+import { isElimination } from "./competition-model.ts"
 import { competitionMatches, type CompetitionMatch } from "./match-model.ts"
 import { laterStages, standingGroups, tableOver } from "./standings-model.ts"
 

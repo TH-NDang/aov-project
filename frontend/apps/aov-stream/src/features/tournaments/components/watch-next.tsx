@@ -1,3 +1,5 @@
+import { honourWords, type MatchHonour } from "@aov/community-contracts/match-honours"
+import { Abbr } from "../../../components/abbr"
 import { GoLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
@@ -9,8 +11,19 @@ import { gameWords, videoClock } from "../../../lib/watch-words"
 import { RoomGo, RoomPress } from "./watch-icon"
 import "./watch-next.css"
 
-/** Who played best in the match, or in one game of it (`chapter`), with the hero they played. */
-export function RoomMvp({ player, chapter }: { player: NamedPlayer; chapter?: Chapter }) {
+/**
+ * Who played best in one game (`chapter`), with the hero they played, or in the whole match, by the short form of its
+ * `honour`, which says what it stands for when pointed at.
+ */
+export function RoomMvp({
+  player,
+  chapter,
+  honour = "POM",
+}: {
+  player: NamedPlayer
+  chapter?: Chapter
+  honour?: MatchHonour
+}) {
   const { text } = useStreamLocale()
   const seat = chapter?.game.content.sides
     .flatMap((side) => side.participants)
@@ -18,7 +31,7 @@ export function RoomMvp({ player, chapter }: { player: NamedPlayer; chapter?: Ch
   const hero = seat && referenceName(chapter!.game.catalog, "heroes", seat.hero, text(...UNKNOWN_REFERENCE))
   return (
     <p className="tn-room-note">
-      {chapter ? "MVP" : text("MVP trận", "Match MVP")}{" "}
+      {chapter ? "MVP" : <Abbr short={honour} {...honourWords(honour, text)} />}{" "}
       <GoLink to={`/players/${player.id}`} prose>
         {player.name}
       </GoLink>

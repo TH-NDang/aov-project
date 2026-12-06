@@ -1,6 +1,7 @@
 import type { BuildPart, CompetitionStage, HeroBuild, HeroBuilds } from "@aov/community-contracts"
+import { playedOrder } from "@aov/community-contracts/match-honours"
 import { capital } from "./capital.ts"
-import { isElimination, playedOrder } from "./competition-model.ts"
+import { isElimination } from "./competition-model.ts"
 import { heroTurns, type DraftShape, type ShapeTurn } from "./draft-shape.ts"
 import { shownText } from "./feed-words.ts"
 import type { Question } from "./finder-model.ts"
