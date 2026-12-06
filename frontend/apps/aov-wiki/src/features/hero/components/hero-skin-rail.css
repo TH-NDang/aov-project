@@ -1,0 +1,98 @@
+/* The hero's skins as a rail of thumbnails beside or under the chosen picture. */
+/*
+ * The other skins, finest first: one row that scrolls sideways, cut into shelves of one rank, each headed by its plate
+ * and set off from the last by a thin rule. The chosen one carries the accent outline.
+ */
+.wiki-hero-skin-rail {
+  display: flex;
+  gap: 12px;
+  margin: -3px;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.wiki-hero-skin-shelf {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+.wiki-hero-skin-shelf + .wiki-hero-skin-shelf {
+  padding-left: 12px;
+  border-left: 1px solid var(--wiki-edge);
+}
+.wiki-hero-skin-shelf-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  white-space: nowrap;
+}
+.wiki-hero-skin-shelf-head > svg {
+  flex: none;
+}
+.wiki-hero-skin-shelf-thumbs {
+  display: flex;
+  gap: 8px;
+}
+.wiki-hero-skin-thumb {
+  position: relative;
+  display: block;
+  flex: 0 0 60px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-surface);
+  opacity: 0.8;
+  transition: opacity 140ms ease-out;
+}
+/* A skin placed by its theme's estimate wears the theme's medal in a corner. */
+.wiki-hero-skin-thumb-theme {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: flex;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7));
+}
+.wiki-hero-skin-thumb:is(:hover, :focus-visible, [aria-current="true"]) {
+  opacity: 1;
+}
+.wiki-hero-skin-thumb[aria-current="true"] {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+.wiki-hero-skin-thumb:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+
+/*
+ * Beside the picture (the skins section from 760px wide) the shelves stack, each a grid whose columns end the rail
+ * with the picture, and each head draws a rule to the rail's edge.
+ */
+@container hero-skins (min-width: 760px) {
+  .wiki-hero-skin-rail {
+    flex-direction: column;
+    gap: 10px;
+    overflow: visible;
+  }
+  .wiki-hero-skin-shelf + .wiki-hero-skin-shelf {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .wiki-hero-skin-shelf-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--wiki-edge);
+  }
+  .wiki-hero-skin-shelf-thumbs {
+    display: grid;
+    grid-template-columns: repeat(var(--skin-columns, 5), minmax(0, 1fr));
+  }
+  .wiki-hero-skin-thumb {
+    width: 100%;
+  }
+}

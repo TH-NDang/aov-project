@@ -6,16 +6,23 @@
 const PICTURE_HEIGHT = (1.7 * 852) / 1386
 const RAIL_GAP = 0.022
 
+/** A shelf's head over its thumbnails, with the gap under it, in widths of the rail. */
+const SHELF_HEAD = 0.075
+
 /**
  * How many thumbnails share a row of the rail beside the picture: the largest thumbnails whose rows still end with the
- * picture, and never a single one alone in the last row.
+ * picture, and never a single one alone in the last row. A rail cut into headed shelves passes their sizes; each shelf
+ * starts a row of its own.
  */
-export function skinRailColumns(count: number) {
+export function skinRailColumns(count: number, shelves?: readonly number[]) {
+  const sizes = shelves ?? [count]
+  const heads = shelves?.length ?? 0
   for (let columns = 3; columns < 8; columns++) {
-    if (count > columns && count % columns === 1) continue
-    const rows = Math.ceil(count / columns)
+    if (!shelves && count > columns && count % columns === 1) continue
+    const rows = sizes.reduce((sum, size) => sum + Math.ceil(size / columns), 0)
     const thumb = ((1 - RAIL_GAP * (columns - 1)) / columns) * (4 / 3)
-    if (rows * thumb + RAIL_GAP * (rows - 1) <= PICTURE_HEIGHT) return columns
+    const gaps = RAIL_GAP * (rows - heads) + (SHELF_HEAD + RAIL_GAP) * heads
+    if (rows * thumb + gaps <= PICTURE_HEIGHT) return columns
   }
   return 8
 }

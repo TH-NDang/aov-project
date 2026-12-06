@@ -1,0 +1,91 @@
+/* A video on a picture: the still framed in gold with a play mark, its name and a link to more under it. */
+.wiki-art-video {
+  display: grid;
+  gap: 6px;
+}
+.wiki-art-video-still {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-wiki-panel-high);
+  box-shadow:
+    inset 0 0 0 1px #0008,
+    0 10px 28px #000a;
+  cursor: pointer;
+}
+.wiki-art-video-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.wiki-art-video-still:hover img {
+  transform: scale(1.04);
+}
+.wiki-art-video-still:focus-visible,
+.wiki-art-video-more:focus-visible {
+  outline: 2px solid var(--aov-accent);
+  outline-offset: 2px;
+}
+/* The play mark: a dark disc in a gold ring. */
+.wiki-art-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1.5px solid var(--aov-wiki-gold-bright);
+  border-radius: 50%;
+  background: rgb(10 12 18 / 0.62);
+  color: var(--aov-wiki-gold-bright);
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(2px);
+}
+.wiki-art-video-play svg {
+  margin-left: 3px;
+  fill: currentColor;
+}
+.wiki-art-video-foot {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-shadow: 0 1px 3px #000;
+}
+.wiki-art-video-label {
+  font: var(--wiki-type-category);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-art-video-more {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--aov-text);
+  text-shadow: inherit;
+  cursor: pointer;
+}
+.wiki-art-video-more:hover {
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-art-video[data-size="small"] {
+  gap: 4px;
+}
+.wiki-art-video[data-size="small"] .wiki-art-video-play {
+  width: 34px;
+  height: 34px;
+}
+.wiki-art-video[data-size="small"] .wiki-art-video-label {
+  font: var(--wiki-type-meta);
+}

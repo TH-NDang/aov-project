@@ -135,95 +135,13 @@
   max-height: 146px;
 }
 
-/*
- * The spotlight on the hero's artwork, low at its right where the art is least busy: a framed still with a play mark,
- * its name and the count of every video under it.
- */
+/* The spotlight on the hero's artwork, low at its right where the art is least busy. */
 .wiki-hero-spotlight {
   position: absolute;
   z-index: 2;
   right: 28px;
   bottom: 72px;
-  display: grid;
   width: 208px;
-  gap: 6px;
-}
-.wiki-hero-spotlight-still {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
-  border-radius: var(--aov-radius-control);
-  background: var(--aov-wiki-panel-high);
-  box-shadow:
-    inset 0 0 0 1px #0008,
-    0 10px 28px #000a;
-  cursor: pointer;
-}
-.wiki-hero-spotlight-still img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-.wiki-hero-spotlight-still:hover img {
-  transform: scale(1.04);
-}
-.wiki-hero-spotlight-still:focus-visible,
-.wiki-hero-spotlight-all:focus-visible {
-  outline: 2px solid var(--aov-accent);
-  outline-offset: 2px;
-}
-/* The play mark: a dark disc in a gold ring. */
-.wiki-hero-spotlight-play {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  width: 46px;
-  height: 46px;
-  place-items: center;
-  border: 1.5px solid var(--aov-wiki-gold-bright);
-  border-radius: 50%;
-  background: rgb(10 12 18 / 0.62);
-  color: var(--aov-wiki-gold-bright);
-  transform: translate(-50%, -50%);
-  backdrop-filter: blur(2px);
-}
-.wiki-hero-spotlight-play svg {
-  margin-left: 3px;
-  fill: currentColor;
-}
-/* Under the still: what it is, and how many videos the section below holds. */
-.wiki-hero-spotlight-foot {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  text-shadow: 0 1px 3px #000;
-}
-.wiki-hero-spotlight-foot .wiki-hero-spotlight-label {
-  font: var(--wiki-type-category);
-  color: var(--aov-wiki-gold-bright);
-}
-.wiki-hero-spotlight-all {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--aov-text);
-  text-shadow: 0 1px 3px #000;
-  cursor: pointer;
-}
-.wiki-hero-spotlight-all:hover {
-  color: var(--aov-wiki-gold-bright);
 }
 /* A narrow stage has the overview right up to its edge, so the spotlight goes up beside the hero's name. */
 @container wiki-hero-art (min-width: 600px) and (max-width: 959.98px) {
@@ -258,18 +176,7 @@
     right: auto;
     bottom: auto;
     width: 136px;
-    gap: 4px;
     align-self: flex-end;
     margin-bottom: 4px;
-  }
-  .wiki-hero-spotlight-all {
-    display: none;
-  }
-  .wiki-hero-spotlight-foot .wiki-hero-spotlight-label {
-    font: var(--wiki-type-meta);
-  }
-  .wiki-hero-spotlight-play {
-    width: 36px;
-    height: 36px;
   }
 }

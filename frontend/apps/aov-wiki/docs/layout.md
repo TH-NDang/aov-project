@@ -584,12 +584,25 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
   (`WikiTip`, `src/components/wiki-tip.tsx`) thay cho tooltip mặc định của trình duyệt; App bọc mọi trang trong một
   `TooltipProvider` chờ 0,12 giây.
 - Mục Trang phục nằm dưới bộ kỹ năng, lấy từ `GET /api/wiki/v1/skins?hero=<mã tướng>` theo đúng mốc dữ liệu đang xem, kèm
-  liên kết sang thư viện Trang phục. Ảnh lớn giữ tỉ lệ ảnh trang phục trong game, bên dưới ghi tên, bậc và cách nhận. Khi
-  đủ chỗ, các trang phục khác xếp lưới bên cạnh ảnh, số cột chọn để lưới kết thúc cùng ảnh và hàng cuối không còn một ảnh
-  lẻ; hẹp hơn thì thành một hàng cuộn ngang dưới ảnh. Đổi ảnh bằng nút trái/phải hoặc chọn trong lưới. Bấm ảnh lớn mở
-  trình xem dùng chung với thư viện Trang phục, không có liên kết Xem tướng vì người đọc đang ở chính trang đó. Tướng chưa
-  có trang phục thì mục này và dòng tương ứng trong mục lục đều ẩn. Dạng của một tướng hiện trang phục chung của tướng và
-  trang phục riêng của dạng đó (ADR-024).
+  liên kết sang thư viện Trang phục. Ảnh lớn giữ tỉ lệ ảnh trang phục trong game, bên dưới ghi tên, bậc và cách nhận.
+- Trang phục xếp xịn trước (chủ dự án chọn, 06/12/2026): theo bậc nhãn ghi từ SSS+ xuống A. Nhãn chủ đề không ghi bậc
+  thì xếp vào bậc ước lượng của nhóm chủ đề (`skinPlace` trong `src/lib/skin-groups.ts`): Hợp tác ngang SS; Giải đấu,
+  Sổ sứ mệnh, AOV Day, Tân xuân, Sinh nhật, Series ngang S+; Lễ hội ngang S; Thưởng hạng ngang A. Trong một bậc, trang
+  phục có bậc thật đứng trước, rồi theo thứ tự các nhóm vừa kể; nhãn thuộc nhóm chưa có trong bảng hoặc không thuộc
+  nhóm nào đứng cuối, dưới đầu "Chưa rõ bậc". Thư viện Trang phục sắp theo bậc (`skinSort=tier`) cũng theo thứ tự này.
+- Dải trang phục chia thành từng đoạn một bậc, đầu đoạn là tấm bậc (SS, S+, A…) để người đọc thấy ngay thứ tự. Hẹp thì
+  là một hàng cuộn ngang dưới ảnh, các đoạn ngăn bằng vạch đứng; khi khung mục rộng từ 760px thì lưới đứng cạnh ảnh, mỗi
+  đoạn bắt đầu hàng mới với tấm bậc và một vạch kéo tới mép, số cột chọn để lưới kết thúc cùng ảnh, có tính cả đầu đoạn
+  (`skinRailColumns` trong `@aov/ui/lib/skin-rail`). Trang phục xếp theo bậc ước lượng mang huy hiệu nhóm chủ đề ở góc
+  ảnh nhỏ, rê chuột ghi "Hợp tác · ước lượng ngang SS"; dưới tên ảnh lớn, sau nhãn là dấu "≈" và tấm bậc ước lượng.
+- Trang phục có video thì trên ảnh lớn, góc dưới bên phải cạnh nút nguồn ảnh, có thẻ **Video trang phục** giống thẻ Tâm
+  điểm tướng (component chung `ArtVideoCard` trong `src/components/videos/art-video-card.tsx`): ảnh video có dấu phát,
+  bấm là video phát ngay trong khung ảnh, nút X đưa về ảnh; nhiều video thì có dòng `N video` mở trình xem đầy đủ. Trên
+  compact thẻ nhỏ (104px), nhãn chỉ ghi "Video", không có dòng số video. Đổi trang phục khác thì video dừng.
+- Đổi ảnh bằng nút trái/phải, vuốt, phím mũi tên hoặc chọn trong dải. Bấm ảnh lớn mở trình xem dùng chung với thư viện
+  Trang phục, không có liên kết Xem tướng vì người đọc đang ở chính trang đó. Tướng chưa có trang phục thì mục này và
+  dòng tương ứng trong mục lục đều ẩn. Dạng của một tướng hiện trang phục chung của tướng và trang phục riêng của dạng
+  đó (ADR-024).
 - Mục lục trang tướng ("Trên trang này") liệt kê các phần thực sự có: Tổng quan, Chỉ số, Cốt truyện, Thay đổi,
   Bộ kỹ năng, Đánh giá, Build đề cử, Trang phục, Video, Tướng cùng vị trí. Các dòng không có icon; bên trái là đường đọc
   với một chấm cho mỗi phần, các phần đã qua có chấm và đường xám sáng hơn, phần đang đọc có chấm trắng với quầng nhạt và chữ trắng đậm, không dùng màu vàng, như mục lục bên phải của HoYoLAB Wiki (chủ dự án, 29/11/2026). Từ
