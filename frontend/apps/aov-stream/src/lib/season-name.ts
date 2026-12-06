@@ -30,3 +30,19 @@ export function shortCompetitionName(view: CompetitionView) {
   const season = seasonName(tournament.name, circuit?.name)
   return circuit?.shortName && season !== tournament.name ? `${circuit.shortName} ${season}` : tournament.name
 }
+
+/**
+ * A competition's name in short, from its circuit's short name and the season ("AIC 2026 Wildcard"), or the season alone
+ * ("Mùa Đông 2026") where the circuit is named beside it already. A name that does not start with its circuit's, or
+ * whose circuit has no short name, stays whole.
+ */
+export function circuitShortName(
+  name: string,
+  circuit: { name: string; shortName?: string | null } | null | undefined,
+  seasonOnly = false,
+) {
+  const season = seasonName(name, circuit?.name)
+  if (!circuit?.shortName || season === name) return name
+  const tidy = season.replace(/\s+[-–—]\s+/g, " ")
+  return seasonOnly ? tidy : `${circuit.shortName} ${tidy}`
+}
