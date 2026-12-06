@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemMatchesCategory } from "@aov/ui/lib/item-layout"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import {
@@ -104,7 +105,8 @@ export function BuildItems({
           <>
             <strong>{warehouseName(chosen, locale)}</strong>
             {chosen.content.price != null && (
-              <span>
+              <span className="wiki-build-slot-price">
+                <GameCurrencyIcon currency="gold" size={16} />
                 {text(
                   `${formatGameNumber(chosen.content.price)} vàng`,
                   `${formatGameNumber(chosen.content.price)} gold`,

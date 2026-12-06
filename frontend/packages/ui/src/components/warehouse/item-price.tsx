@@ -1,4 +1,4 @@
-import { Coins } from "lucide-react"
+import { GameCurrencyIcon } from "../game-currency-icon"
 import { useWarehouseText } from "./warehouse-view"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 
@@ -31,7 +31,7 @@ export function ItemPrice({
   if (number == null) return null
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap">
-      <Coins aria-hidden="true" className="size-3.5 shrink-0 text-(--aov-game-gold)" />
+      <GameCurrencyIcon currency="gold" className="size-4 shrink-0" />
       <span className="item-price-text">{label}</span>
     </span>
   )
