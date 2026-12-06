@@ -11,7 +11,7 @@ export const LINK_MENTION_KINDS: LinkMentionKind[] = [
 
 export const LINK_MENTION_LABELS: Record<LinkMentionKind, string> = {
   GAME_MVP: "MVP ván",
-  SERIES_MVP: "MVP trận",
+  SERIES_MVP: "POM / FMVP của trận",
   SERIES_BROADCAST: "Bình luận viên",
   AWARD_PLAYER: "Người nhận giải",
   AWARD_TEAM: "Đội nhận giải",
