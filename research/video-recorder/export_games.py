@@ -20,6 +20,7 @@ def export(names: list[str]) -> list[dict]:
     quoted = ",".join("'" + n.replace("'", "''") + "'" for n in names)
     rows = games._query(f"""select json_build_object('id', g.id, 'version', g.version, 'content', g.content,
             'scheduledAt', s.content->>'scheduledAt', 'tournament', t.content->>'name',
+            'year', coalesce(t.season_year, extract(year from t.starts_on)::int),
             'roster', (select coalesce(json_agg(json_build_object('id', p.id, 'name', p.name,
                                'aliases', p.content->'aliases', 'team', r.team_id, 'lane', r.lane)), '[]')
                        from tournament.roster_membership r
