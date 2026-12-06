@@ -1,7 +1,7 @@
 import { resizedImageUrl } from "../../../lib/sized-image"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { useEffect, useState, type CSSProperties } from "react"
-import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router"
+import { Link, Navigate, useLocation, useParams } from "react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { HeroDetailLayout } from "../../../layout/wiki-library-layout"
 import { prerenderedHeroId } from "../../../lib/prerendered-page"
@@ -28,7 +28,7 @@ import { HeroVideoShortcuts } from "../components/hero-video-hub"
 import { HeroPriceTag } from "../../../components/hero-shop"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroGlyph } from "../../../components/hero-glyph"
-import { HeroQuickSwitch, type HeroSwitchLook } from "../../../components/hero-quick-switch"
+import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { HeroDetailLoading } from "../components/hero-loading"
 import { HeroLaterObservationNote } from "../components/hero-later-observation"
 import { HeroSkillTextNote } from "../components/hero-skill-text-note"
@@ -52,8 +52,6 @@ function heroMetaForm(form: HeroListForm, forms: readonly HeroListForm[], locale
   }
 }
 
-const SWITCH_LOOKS: Record<string, HeroSwitchLook> = { mat: "face", "mui-ten": "chevron", chu: "word" }
-
 function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: HeroListForm; returnTo: string }) {
   const scope = useWikiContext()
   const { locale } = scope
@@ -76,7 +74,6 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
   const gameplay = form ?? hero
   const formRole = form && hero.forms ? formLabelRole(form, hero.forms) : undefined
   const layout = usePageLayout()
-  const [searchParams] = useSearchParams()
   const [failedUrls, setFailedUrls] = useState<string[]>([])
   const portrait = media.PORTRAIT?.currentVersion?.url
   const splash = media.SPLASH?.currentVersion?.url
@@ -101,8 +98,6 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
     "--hero-accent": appearance.accent,
   } as CSSProperties
 
-  // For review only: ?doi-tuong=mat|mui-ten|chu shows each look of the hero switch beside the name.
-  const switchLook = SWITCH_LOOKS[searchParams.get("doi-tuong") ?? ""] ?? "face"
   const roles = localizedHeroOptions(HERO_ROLES, locale)
     .filter((role) => (page?.content.profile?.roles ?? gameplay.roles).includes(role.value))
     // The form switch above already shows the role that names the form being read.
@@ -143,18 +138,14 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         />
       )}
       <div className="wiki-hero-profile-identity">
-        {switchLook === "face" ? (
-          <HeroQuickSwitch currentHeroId={hero.id} returnTo={returnTo} look="face">
-            {face}
-          </HeroQuickSwitch>
-        ) : (
-          face
-        )}
+        {/* The hero's face opens the list of heroes to switch to. */}
+        <HeroQuickSwitch currentHeroId={hero.id} returnTo={returnTo}>
+          {face}
+        </HeroQuickSwitch>
         {/* The epithet sits under the name, beside the hero's face, as the game's hero card writes it. */}
         <div className="wiki-hero-profile-names">
           <div className="wiki-hero-profile-heading">
             <h1 id="hero-profile-title">{hero.name}</h1>
-            {switchLook !== "face" && <HeroQuickSwitch currentHeroId={hero.id} returnTo={returnTo} look={switchLook} />}
           </div>
           {detail?.content.profile?.title && <p className="wiki-hero-epithet">{detail.content.profile.title}</p>}
         </div>

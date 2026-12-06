@@ -303,13 +303,11 @@ function HeroPicker({
   )
 }
 
-/** How the button beside the hero's name looks: the hero's face with a badge, a chevron after the name, or a word. */
-export type HeroSwitchLook = "face" | "chevron" | "word"
-
 /**
- * Opens the hero list to switch to another hero. Beside the name it takes one of the looks above; where the name is not
- * on screen (the phone header after scrolling, the side column) it carries the hero's picture and name with a chevron,
- * as a picker does, so the reader sees whose page this is and what the button changes.
+ * Opens the hero list to switch to another hero. Beside the name the hero's own face is the button, a small gold badge
+ * at its foot saying it opens the list (owner's choice, 06/12/2026); where the name is not on screen (the phone header
+ * after scrolling, the side column) it carries the hero's picture and name with a chevron, as a picker does, so the
+ * reader sees whose page this is and what the button changes.
  */
 export function HeroQuickSwitch({
   currentHeroId,
@@ -318,7 +316,6 @@ export function HeroQuickSwitch({
   heroPath = heroPage,
   clearPath,
   label: ownLabel,
-  look = "chevron",
   children,
 }: {
   /** The hero on screen; none on a page that can stand without one. */
@@ -331,9 +328,7 @@ export function HeroQuickSwitch({
   /** Where leaving the hero out goes, on a page that stands without one. */
   clearPath?: string
   label?: string
-  /** The look beside the name, when the button is not named. */
-  look?: HeroSwitchLook
-  /** The hero's face, for the "face" look. */
+  /** The hero's face, which is the button when it is not named. */
   children?: ReactNode
 }) {
   const { locale } = useWikiContext()
@@ -363,21 +358,12 @@ export function HeroQuickSwitch({
               <span className="wiki-hero-switch-named-name">{named.name}</span>
               <WikiIcon name="chevron" size={16} />
             </button>
-          ) : look === "face" ? (
+          ) : (
             <button type="button" className="wiki-hero-switch-face" aria-label={label}>
               {children}
               <span className="wiki-hero-switch-face-badge" aria-hidden="true">
-                <WikiIcon name="cards" size={11} />
+                <WikiIcon name="swap" size={13} weight="bold" />
               </span>
-            </button>
-          ) : look === "word" ? (
-            <button type="button" className="wiki-hero-switch-word">
-              <WikiIcon name="cards" size={13} />
-              {wikiText(locale, "Đổi tướng", "Switch")}
-            </button>
-          ) : (
-            <button type="button" className="wiki-hero-switch-trigger" aria-label={label}>
-              <WikiIcon name="chevron" />
             </button>
           )}
         </SheetTrigger>
