@@ -1,6 +1,6 @@
 import type { PublishedGame, Selection } from "@aov/community-contracts"
 import { gameToVideo, videoToGame } from "@aov/ui/lib/game-video"
-import { present } from "./tournament-model.ts"
+import { orderedParticipants, present } from "./tournament-model.ts"
 import { lastOf, WATCH } from "./watch-story.ts"
 import {
   timed,
@@ -168,23 +168,34 @@ export function countsAt(
   return { kinds, A: taken("A"), B: taken("B"), upTo: silent ? last : null }
 }
 
+/** A game before the one being drafted, with the heroes each team played in it lane by lane; null where none is known. */
+export interface UsedGame {
+  game: PublishedGame
+  A: (Selection | null)[]
+  B: (Selection | null)[]
+}
+
+/** Whether a game is the last its series can have, in which each team may again pick the heroes it played before. */
+export function picksAgain(story: Story, chapter: Chapter): boolean {
+  return !chapter.game.series.repeatPicksAllowed && story.bestOf > 1 && chapter.number >= story.bestOf
+}
+
 /**
- * The heroes each team played in the earlier games, while it may not pick them again: not in the last possible game. Of
- * a game that is not published nobody can say whom it took, so after one there are none.
+ * The games before one, with the heroes each team played, while it may not pick them again: not where repeats are
+ * allowed, nor in the last possible game. Of a game that is not published nobody can say whom it took, so after one
+ * there are none.
  */
-export function usedBefore(
-  story: Story,
-  chapter: Chapter,
-): Record<WatchTeam, { hero: Selection; game: PublishedGame }[]> {
-  const used: ReturnType<typeof usedBefore> = { A: [], B: [] }
-  const free = chapter.game.series.repeatPicksAllowed || (story.bestOf > 1 && chapter.number >= story.bestOf)
-  if (free || chapter.index < chapter.number - 1) return used
-  for (const { game } of story.chapters.slice(0, chapter.index))
-    for (const side of game.content.sides) {
-      const heroes = used[side.teamId === story.teams?.[0] ? "A" : "B"]
-      for (const { hero } of side.participants) if (present(hero)) heroes.push({ hero, game })
-    }
-  return used
+export function usedBefore(story: Story, chapter: Chapter): UsedGame[] {
+  if (chapter.game.series.repeatPicksAllowed || picksAgain(story, chapter)) return []
+  if (chapter.index < chapter.number - 1) return []
+  return story.chapters.slice(0, chapter.index).map(({ game }) => {
+    const used: UsedGame = { game, A: [], B: [] }
+    for (const side of game.content.sides)
+      used[side.teamId === story.teams?.[0] ? "A" : "B"] = orderedParticipants(side.participants).map(({ hero }) =>
+        present(hero) ? hero : null,
+      )
+    return used
+  })
 }
 
 /** Whether the viewer has come far enough into the story to be told who won a game. */
