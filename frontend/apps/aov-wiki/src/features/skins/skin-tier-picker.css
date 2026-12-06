@@ -1,0 +1,141 @@
+/* Filters whose choices are pictures: the tiers (rank plates and theme medals) and the ways to obtain a skin. */
+
+/* The wide toolbar's button: what is chosen, or the filter's name, then a chevron. */
+.wiki-tier-trigger {
+  display: flex;
+  min-width: 0;
+  max-width: 260px;
+  height: 100%;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  border-radius: inherit;
+  padding: 0 8px 0 10px;
+  color: inherit;
+  font: 400 0.875rem/1.25rem var(--wiki-font-reading);
+  white-space: nowrap;
+}
+.wiki-tier-trigger:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-tier-trigger > svg {
+  flex: none;
+}
+.wiki-tier-trigger > span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.wiki-tier-trigger-chevron {
+  margin-inline-start: auto;
+  opacity: 0.7;
+}
+.wiki-tier-trigger[data-state="open"] .wiki-tier-trigger-chevron {
+  transform: rotate(180deg);
+}
+
+.wiki-tier-panel[data-slot="popover-content"] {
+  width: min(432px, calc(100vw - 32px));
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-card);
+  padding: 12px;
+  background: var(--aov-popover);
+  box-shadow: var(--aov-shadow-lg);
+  color: var(--aov-text);
+}
+
+.wiki-tier-choices {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+/* The ranks as one ladder, highest first: seven plates in a row on wide screens, four to a row on phones. */
+.wiki-tier-ranks {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.wiki-tier-choices[data-layout="compact"] .wiki-tier-ranks {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+/* The themes under the ranks, set apart by a rule; their names are short enough for three across a wide panel. */
+.wiki-tier-themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.wiki-tier-ranks + .wiki-tier-themes {
+  border-top: 1px solid var(--aov-line);
+  padding-top: 10px;
+}
+.wiki-tier-choices[data-layout="compact"] .wiki-tier-themes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 520px) {
+  .wiki-tier-choices[data-layout="compact"] .wiki-tier-themes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.wiki-tier-choice {
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-control);
+  padding: 4px 8px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  font: 400 0.8125rem/1.125rem var(--wiki-font-reading);
+  text-align: left;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.wiki-tier-choices[data-layout="compact"] .wiki-tier-choice {
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.wiki-tier-ranks .wiki-tier-choice {
+  justify-content: center;
+  padding: 4px;
+}
+.wiki-tier-choice > svg {
+  flex: none;
+}
+.wiki-tier-choice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wiki-tier-choice:hover {
+  border-color: var(--wiki-edge);
+  background: var(--aov-raised);
+  color: var(--aov-text);
+}
+.wiki-tier-choice:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+/* The chosen one glows in the accent, as a picked tab does in the game's shop. */
+.wiki-tier-choice[aria-pressed="true"] {
+  border-color: var(--wiki-edge-bright);
+  background: var(--aov-accent-soft);
+  box-shadow:
+    inset 0 0 0 1px var(--wiki-edge),
+    0 0 12px color-mix(in srgb, var(--aov-accent) 28%, transparent);
+  color: var(--aov-accent-strong);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-tier-choice {
+    transition: none;
+  }
+}

@@ -3,9 +3,20 @@ import { PublicFilterSheet } from "@aov/ui/components/public-filter-sheet"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import type { PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { SkinIcon } from "../../components/skin-icon"
+import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { FilterArt, FilterSelect, SkinSearch, type FilterKind, type FilterOption } from "./skin-filters"
-import type { FilterKey, SkinFilters } from "./use-skin-filters"
+import type { ObtainWay, TierOption } from "../../lib/skin-tiers"
+import { FilterSelect, SkinSearch, type FilterOption } from "./skin-filters"
+import {
+  ObtainChoices,
+  ObtainMark,
+  PictureFilter,
+  TierChoices,
+  TierMark,
+  obtainName,
+  tierName,
+} from "./skin-tier-picker"
+import type { SkinFilters } from "./use-skin-filters"
 
 /**
  * Marks a pinned bar once the page has scrolled under it, so the bar gets a backing only while it covers content.
@@ -35,21 +46,23 @@ function usePinnedBar(layout: PageLayout) {
 }
 
 /**
- * The filters, pinned under the header: on wide screens the search, the hero and tier lists, the orders and a way to
- * clear them all; on phones the search and one sheet holding the rest.
+ * The filters, pinned under the header: on wide screens the search, the hero list, the tier and way-to-obtain
+ * pickers, the orders and a way to clear them all; on phones the search and one sheet holding the rest.
  */
 export function SkinToolbar({
   layout,
   filters,
   heroes,
-  rarities,
+  tiers,
+  ways,
   skinCount,
   onFiltersCleared,
 }: {
   layout: PageLayout
   filters: SkinFilters
   heroes: FilterOption[]
-  rarities: FilterOption[]
+  tiers: TierOption[]
+  ways: ObtainWay[]
   /** How many skins the filters leave. */
   skinCount: number
   /** Before a control that removes itself is pressed, so the focus has somewhere to go. */
@@ -58,7 +71,7 @@ export function SkinToolbar({
   const text = useWikiText()
   const { locale } = useWikiContext()
   const pinned = usePinnedBar(layout)
-  const { search, hero, rarity, heroSort, skinSort, activeFilters, update, clear } = filters
+  const { search, hero, tier, obtain, heroSort, skinSort, activeFilters, update, clear } = filters
   const heroSorts = [
     ["most", text("Nhiều trang phục nhất", "Most skins")],
     ["fewest", text("Ít trang phục nhất", "Fewest skins")],
@@ -76,28 +89,18 @@ export function SkinToolbar({
   const searchField = <SkinSearch value={search} onChange={(value) => update("q", value)} />
   const heroLabel = text("Tướng", "Hero")
   const tierLabel = text("Bậc", "Tier")
+  const obtainLabel = text("Cách sở hữu", "How to get")
   const heroFilter = (named: boolean) => (
     <FilterSelect
       label={heroLabel}
       allLabel={text("Tất cả tướng", "All heroes")}
       named={named}
-      kind="hero"
       value={hero}
       options={heroes}
       onChange={(value) => update("hero", value)}
     />
   )
-  const tierFilter = (named: boolean) => (
-    <FilterSelect
-      label={tierLabel}
-      allLabel={text("Tất cả bậc", "All tiers")}
-      named={named}
-      kind="badge"
-      value={rarity}
-      options={rarities}
-      onChange={(value) => update("rarity", value)}
-    />
-  )
+  const chosenTier = tiers.find((option) => option.value === tier)
 
   return (
     <>
@@ -114,7 +117,7 @@ export function SkinToolbar({
             triggerLabel={text("Lọc", "Filter")}
             count={activeFilters}
             resetLabel={text("Xóa lọc", "Clear")}
-            onReset={() => clear(["hero", "rarity"])}
+            onReset={() => clear(["hero", "tier", "obtain"])}
             resultLabel={text(
               `Xem ${skinCount.toLocaleString(locale)} trang phục`,
               `Show ${skinCount.toLocaleString(locale)} ${skinCount === 1 ? "skin" : "skins"}`,
@@ -125,10 +128,28 @@ export function SkinToolbar({
                 <span>{heroLabel}</span>
                 {heroFilter(true)}
               </div>
-              <div className="wiki-skin-sheet-field">
-                <span>{tierLabel}</span>
-                {tierFilter(true)}
-              </div>
+              {!!tiers.length && (
+                <div className="wiki-skin-sheet-field">
+                  <span>{tierLabel}</span>
+                  <TierChoices
+                    options={tiers}
+                    value={tier}
+                    onChange={(value) => update("tier", value)}
+                    layout="compact"
+                  />
+                </div>
+              )}
+              {!!ways.length && (
+                <div className="wiki-skin-sheet-field">
+                  <span>{obtainLabel}</span>
+                  <ObtainChoices
+                    options={ways}
+                    value={obtain}
+                    onChange={(value) => update("obtain", value)}
+                    layout="compact"
+                  />
+                </div>
+              )}
               <div className="wiki-skin-sheet-field" role="group" aria-labelledby="skin-sheet-hero-sort">
                 <span id="skin-sheet-hero-sort">{heroSortLabel}</span>
                 <div className="wiki-skin-sheet-choices" data-count={heroSorts.length}>
@@ -166,7 +187,36 @@ export function SkinToolbar({
         <section ref={pinned.bar} className="wiki-skin-toolbar" aria-label={text("Bộ lọc trang phục", "Skin filters")}>
           {searchField}
           {heroFilter(false)}
-          {tierFilter(false)}
+          {!!tiers.length && (
+            <PictureFilter
+              label={tierLabel}
+              icon={<SkinIcon name="skinTier" size={16} />}
+              chosen={
+                chosenTier && {
+                  mark: <TierMark option={chosenTier} size={22} />,
+                  name: tierName(chosenTier, text),
+                  markOnly: chosenTier.kind === "rank",
+                }
+              }
+              value={tier}
+              onChange={(value) => update("tier", value)}
+            >
+              {(pick) => <TierChoices options={tiers} value={tier} onChange={pick} layout="wide" />}
+            </PictureFilter>
+          )}
+          {!!ways.length && (
+            <PictureFilter
+              label={obtainLabel}
+              icon={<WikiIcon name="coins" size={16} />}
+              chosen={
+                obtain ? { mark: <ObtainMark way={obtain} size={22} />, name: obtainName(obtain, text) } : undefined
+              }
+              value={obtain}
+              onChange={(value) => update("obtain", value)}
+            >
+              {(pick) => <ObtainChoices options={ways} value={obtain} onChange={pick} layout="wide" />}
+            </PictureFilter>
+          )}
           <Popover>
             <PopoverTrigger asChild>
               <button
@@ -230,65 +280,5 @@ export function SkinToolbar({
         </section>
       )}
     </>
-  )
-}
-
-/**
- * Under the compact bar, once a filter is chosen: what the sheet's filters are set to, each a chip that clears it, with
- * how much they leave. The whole library needs no count here.
- */
-export function SkinFilterStatus({
-  filters,
-  heroes,
-  rarities,
-  summary,
-  ready,
-  onFiltersCleared,
-}: {
-  filters: SkinFilters
-  heroes: FilterOption[]
-  rarities: FilterOption[]
-  summary: string
-  /** The collection has loaded, so the count means something. */
-  ready: boolean
-  onFiltersCleared: () => void
-}) {
-  const text = useWikiText()
-  const { hero, rarity, hasFilters, update } = filters
-  const chips: { key: FilterKey; kind: FilterKind; option?: FilterOption; value: string }[] = []
-  if (hero) chips.push({ key: "hero", kind: "hero", option: heroes.find((entry) => entry.code === hero), value: hero })
-  if (rarity) {
-    const option = rarities.find((entry) => entry.code === rarity)
-    chips.push({ key: "rarity", kind: "badge", option, value: rarity })
-  }
-  // Nothing to say until a filter is chosen; the version is in the head of the page.
-  if (!hasFilters || !ready) return null
-  return (
-    <div className="wiki-skin-status">
-      <div className="wiki-skin-result">
-        {chips.map((chip) => {
-          const name = chip.option?.name ?? chip.value
-          return (
-            <button
-              key={chip.key}
-              type="button"
-              className="wiki-skin-chip"
-              aria-label={`${text("Bỏ lọc", "Clear the filter")}: ${name}`}
-              onClick={() => {
-                onFiltersCleared()
-                update(chip.key, "")
-              }}
-            >
-              <FilterArt kind={chip.kind} image={chip.option?.image} />
-              <span>{name}</span>
-              <SkinIcon name="close" size={14} />
-            </button>
-          )
-        })}
-        <span role="status" aria-live="polite">
-          {summary}
-        </span>
-      </div>
-    </div>
   )
 }
