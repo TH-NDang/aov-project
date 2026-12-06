@@ -11,12 +11,17 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import com.wikiaov.hero.internal.application.response.HeroShopView;
+import com.wikiaov.hero.internal.badges.domain.SkinBadgeGroupKind;
 import com.wikiaov.hero.internal.catalog.application.HeroReadMoments;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchHistory;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
+import com.wikiaov.hero.internal.shop.application.HeroShop;
+import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.BadgeText;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.Candidate;
+import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.GroupText;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.Head;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.ProfileText;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.Skin;
@@ -49,8 +54,9 @@ class PublicSkinCatalogTest {
             "aov-standard", UUID.randomUUID(), "2026-10-15", UUID.randomUUID(), 2, now);
     private final HeroForms forms = mock(HeroForms.class);
     private final HeroPatchHistory history = mock(HeroPatchHistory.class);
+    private final HeroShop shop = mock(HeroShop.class);
     private final PublicSkinCatalog catalog = new PublicSkinCatalog(repository, media, Clock.fixed(now, ZoneOffset.UTC),
-            forms, new HeroReadMoments(contexts, history));
+            forms, new HeroReadMoments(contexts, history), shop);
 
     @BeforeEach
     void resolveContext() {
@@ -105,6 +111,39 @@ class PublicSkinCatalogTest {
         verify(repository).skins(List.of(current));
         verify(media).findAll(ids);
         verifyNoMoreInteractions(media);
+    }
+
+    @Test
+    void namesTheGroupsOfTheBadgesInUseAndTellsHowEachSkinIsObtainedToday() {
+        var hero = candidate("airi", UUID.randomUUID(), null, 1);
+        when(repository.candidates(context.rulesetId(), now)).thenReturn(List.of(hero));
+        UUID skinsId = hero.getSkinsId();
+        var reward = skin(skinsId, "airi-quang-vinh-1", 1, "s17-thuong-hang-vn-1");
+        var shopSkin = skin(skinsId, "airi-ninja-1", 2, "a-vn-2");
+        var unknown = skin(skinsId, "airi-moi-1", 3, null);
+        when(repository.skins(List.of(skinsId))).thenReturn(List.of(reward, shopSkin, unknown));
+        when(repository.badgeTexts(List.of("s17-thuong-hang-vn-1", "a-vn-2"))).thenReturn(List.of(
+                badge("s17-thuong-hang-vn-1", "theme-thuong-hang", "vi-VN", "S17 Thưởng hạng"),
+                badge("a-vn-2", "rank-a", "vi-VN", "Bậc A")));
+        when(repository.groupTexts(List.of("theme-thuong-hang", "rank-a"))).thenReturn(List.of(
+                new GroupValue("theme-thuong-hang", SkinBadgeGroupKind.THEME, "vi-VN", "Thưởng hạng"),
+                new GroupValue("theme-thuong-hang", SkinBadgeGroupKind.THEME, "en-US", "Rank Rewards"),
+                new GroupValue("rank-a", SkinBadgeGroupKind.RANK, null, null)));
+        when(shop.publishedSkins(List.of(hero.getHeroId()), "VN")).thenReturn(Map.of(hero.getHeroId(), Map.of(
+                shopSkin.getSkinKey(), step(shopSkin.getSkinKey(), SkinAcquisitionMethod.VOUCHER, 39),
+                unknown.getSkinKey(), step(unknown.getSkinKey(), SkinAcquisitionMethod.UNKNOWN, null))));
+        when(media.findAll(anySet())).thenReturn(Map.of());
+
+        var result = catalog.read("VN", "en-US", "", null, null, 0, 24);
+
+        assertThat(result.groups()).extracting(group -> group.code() + "|" + group.kind() + "|" + group.name())
+                .containsExactly("rank-a|RANK|rank-a", "theme-thuong-hang|THEME|Rank Rewards");
+        assertThat(result.page().items()).extracting(entry -> entry.badge() == null ? null : entry.badge().group())
+                .containsExactly("theme-thuong-hang", "rank-a", null);
+        assertThat(result.page().items().get(0).acquisition()).isNull();
+        assertThat(result.page().items().get(1).acquisition().method()).isEqualTo(SkinAcquisitionMethod.VOUCHER);
+        assertThat(result.page().items().get(1).acquisition().voucherPrice()).isEqualTo(39);
+        assertThat(result.page().items().get(2).acquisition()).isNull();
     }
 
     @Test
@@ -279,7 +318,15 @@ class PublicSkinCatalogTest {
     }
 
     private BadgeText badge(String code, String locale, String name) {
-        return new BadgeValue(code, locale, name, UUID.randomUUID());
+        return badge(code, null, locale, name);
+    }
+
+    private BadgeText badge(String code, String group, String locale, String name) {
+        return new BadgeValue(code, group, locale, name, UUID.randomUUID());
+    }
+
+    private static HeroShopView.SkinAcquisition step(String skinKey, SkinAcquisitionMethod method, Integer price) {
+        return new HeroShopView.SkinAcquisition(skinKey, method, price, null, null, null, null);
     }
 
     private Head head(UUID bindingsId, UUID id) {
@@ -331,10 +378,19 @@ class PublicSkinCatalogTest {
 
     private record BadgeValue(
             String getCode,
+            String getGroupCode,
             String getLocale,
             String getName,
             UUID getIconId
     ) implements BadgeText {
+    }
+
+    private record GroupValue(
+            String getCode,
+            SkinBadgeGroupKind getKind,
+            String getLocale,
+            String getName
+    ) implements GroupText {
     }
 
     private record HeadValue(

@@ -156,6 +156,8 @@ function useWikiState() {
         "role",
         "position",
         "rarity",
+        "tier",
+        "obtain",
         "skill",
       ])
         next.delete(key)
