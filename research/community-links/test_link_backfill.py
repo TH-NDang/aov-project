@@ -66,6 +66,17 @@ class NoteTest(unittest.TestCase):
     def test_a_series_mvp_line_leaves_out_the_rating(self):
         self.assertEqual(backfill.series_mvp_name("Video\nMVP trận: Stark (66.67%) postponed"), "Stark")
 
+    def test_a_player_of_the_match_is_read_anywhere_in_a_line(self):
+        self.assertEqual(backfill.series_mvp_name("Match was held in Kaohsiung. Player of the Match: Wanyi (42.2%)"),
+                         "Wanyi")
+
+    def test_the_finals_mvp_of_a_final_is_its_player_of_the_match(self):
+        self.assertEqual(backfill.series_mvp_name("Player of the Match - Finals MVP: Xcen\nMVP: WeiZ, WeiZ"), "Xcen")
+        self.assertEqual(backfill.series_mvp_name("Video\nMVP trận (MVP chung kết): Vịt (5.0/5)"), "Vịt")
+
+    def test_a_line_of_game_mvps_names_no_series_mvp(self):
+        self.assertIsNone(backfill.series_mvp_name("MVP từng ván: Wuliu, Bridget"))
+
     def test_casters_are_split_on_commas_and_the_word_va(self):
         self.assertEqual(backfill.series_caster_names("Bình luận: Hoàng Sơn, Trần Nam và JEX"),
                          ["Hoàng Sơn", "Trần Nam", "JEX"])
