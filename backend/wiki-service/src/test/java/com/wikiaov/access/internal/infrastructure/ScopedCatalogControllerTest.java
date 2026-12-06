@@ -90,7 +90,8 @@ class ScopedCatalogControllerTest {
         when(heroes.detail(hero, "VN", "en-US", true, season, patch, false))
                 .thenReturn(Map.of("id", hero));
         when(skins.read("VN", "en-US", "", null, null, 0, 24, season, patch, false))
-                .thenReturn(new PublicSkinCatalogView(new PageSlice<>(List.of(), 0, 24, 0), List.of(), List.of()));
+                .thenReturn(new PublicSkinCatalogView(new PageSlice<>(List.of(), 0, 24, 0), List.of(), List.of(),
+                        List.of()));
         when(references.read("VN", "en-US", season, patch, false))
                 .thenReturn(new ReferenceSettingsView(1, new ReferenceSettings(1, true, "vi-VN", List.of())));
 

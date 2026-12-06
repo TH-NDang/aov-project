@@ -14,8 +14,8 @@ import org.springframework.http.ResponseEntity;
 
 @Tag(name = "hero")
 public interface PublicSkinCatalogApi {
-    @Operation(operationId = "publicSkinCatalogApi_list", summary = "Browse published hero skins", description = "Reads skins from the currently effective published hero snapshots for a market. Hero and rarity filters describe the same visible catalog. Image metadata is batched for the selected page only. Unrecognized query parameters are rejected.", responses = {
-            @ApiResponse(responseCode = "200", description = "Localized page and available hero/rarity filters.", useReturnTypeSchema = true)
+    @Operation(operationId = "publicSkinCatalogApi_list", summary = "Browse published hero skins", description = "Reads skins from the currently effective published hero snapshots for a market. Hero and rarity filters describe the same visible catalog; groups name the badge groups in use. Each entry carries its badge group and how it is obtained in the market today. Image metadata and acquisitions are batched for the selected page only. Unrecognized query parameters are rejected.", responses = {
+            @ApiResponse(responseCode = "200", description = "Localized page, available hero/rarity filters and badge groups.", useReturnTypeSchema = true)
     })
     ResponseEntity<PublicSkinCatalogView> list(
             @Parameter(description = "Market code, default VN.") String region,

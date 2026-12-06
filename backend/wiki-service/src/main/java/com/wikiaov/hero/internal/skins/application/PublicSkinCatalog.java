@@ -1,15 +1,21 @@
 package com.wikiaov.hero.internal.skins.application;
 
+import com.wikiaov.hero.internal.application.response.HeroShopView;
 import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView;
+import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView.Acquisition;
 import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView.Badge;
 import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView.Entry;
 import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView.Filter;
+import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView.Group;
 import com.wikiaov.hero.internal.authoring.application.HeroValidation;
 import com.wikiaov.hero.internal.catalog.application.HeroReadMoments;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
+import com.wikiaov.hero.internal.shop.application.HeroShop;
+import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.BadgeText;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.Candidate;
+import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.GroupText;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.ProfileText;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.Skin;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository.SkinText;
@@ -47,14 +53,16 @@ public class PublicSkinCatalog {
     private final Clock clock;
     private final HeroForms forms;
     private final HeroReadMoments moments;
+    private final HeroShop shop;
 
     public PublicSkinCatalog(PublicSkinCatalogRepository repository, MediaAssets media, Clock clock, HeroForms forms,
-            HeroReadMoments moments) {
+            HeroReadMoments moments, HeroShop shop) {
         this.repository = repository;
         this.media = media;
         this.clock = clock;
         this.forms = forms;
         this.moments = moments;
+        this.shop = shop;
     }
 
     public PublicSkinCatalogView read(String region, String locale, String q, String hero, String rarity, int page,
@@ -69,7 +77,8 @@ public class PublicSkinCatalog {
         var moment = moments.resolve(region, at, seasonId, patchVariantId, includeUnscoped);
         var selected = selectCurrent(repository.candidates(moment.context().rulesetId(), at), moment);
         if (selected.isEmpty()) {
-            return new PublicSkinCatalogView(new PageSlice<>(List.of(), page, size, 0), List.of(), List.of());
+            return new PublicSkinCatalogView(new PageSlice<>(List.of(), page, size, 0), List.of(), List.of(),
+                    List.of());
         }
 
         var catalog = localize(selected, locale);
@@ -80,6 +89,7 @@ public class PublicSkinCatalog {
                         ? row.skin().getRarityCode()
                         : row.badge().getName()))
                 .distinct().sorted(Comparator.comparing(Filter::code)).toList();
+        var groups = groups(catalog, locale);
         String[] search = normalized(q).split("\\s+");
         // A hero that holds forms covers its shared skins and the skins of every form (ADR-024).
         var heroCodes = hero == null ? null : forms.codesFor(hero);
@@ -95,8 +105,9 @@ public class PublicSkinCatalog {
         // Paged in memory: each hero's skins come from the revision the read moment chooses and the search reads
         // localized names, so the page is cut after both; only the page is hydrated.
         var slice = PageSlice.of(matching, page, size).items();
-        var items = hydrate(slice);
-        return new PublicSkinCatalogView(new PageSlice<>(items, page, size, matching.size()), heroes, rarities);
+        var items = hydrate(slice, region);
+        return new PublicSkinCatalogView(new PageSlice<>(items, page, size, matching.size()), heroes, rarities,
+                groups);
     }
 
     /** Each hero's skins come from the revision the hero catalog shows at the same moment (ADR-016). */
@@ -153,12 +164,29 @@ public class PublicSkinCatalog {
         return result;
     }
 
+    /** The groups the catalog's badges are filed under, named in the reader's language as badges are. */
+    private List<Group> groups(List<Localized> catalog, String locale) {
+        var codes = catalog.stream().map(Localized::badge).filter(Objects::nonNull).map(BadgeText::getGroupCode)
+                .filter(Objects::nonNull).distinct().toList();
+        if (codes.isEmpty()) {
+            return List.of();
+        }
+
+        var texts = repository.groupTexts(codes).stream().collect(Collectors.groupingBy(GroupText::getCode));
+        return texts.values().stream().map(rows -> {
+            var named = rows.stream().filter(row -> row.getLocale() != null).toList();
+            var text = translation(named, locale, GroupText::getLocale);
+            var first = rows.getFirst();
+            return new Group(first.getCode(), first.getKind(), text == null ? first.getCode() : text.getName());
+        }).sorted(Comparator.comparing(Group::code)).toList();
+    }
+
     private static boolean isBaseAppearance(String heroCode, String skinKey) {
         return skinKey.equals(heroCode + "-mac-dinh-1") || skinKey.equals(heroCode + "-heroskin-1")
                 || skinKey.equals(heroCode + "-default-1") || skinKey.equals("default");
     }
 
-    private List<Entry> hydrate(List<Localized> rows) {
+    private List<Entry> hydrate(List<Localized> rows, String region) {
         if (rows.isEmpty()) {
             return List.of();
         }
@@ -177,18 +205,30 @@ public class PublicSkinCatalog {
         }
 
         var assets = media.findAll(assetIds);
+        // The shop is read for today whatever moment the catalog shows, as on the hero page.
+        var acquisitions = shop.publishedSkins(
+                rows.stream().map(row -> row.hero().getHeroId()).distinct().toList(), region);
         return rows.stream().map(row -> new Entry(row.hero().getHeroId(), row.hero().getHeroCode(), row.heroName(),
                 usable(assets, heads.get(row.hero().getBindingsId())), row.skin().getSkinKey(), row.skinName(),
                 row.actualLocale(), row.skin().getRarityCode(), badge(row.badge(), assets),
                 usable(assets, row.skin().getPortraitId()), usable(assets, row.skin().getHeadId()),
-                usable(assets, row.skin().getArtId()), row.hero().getVariantId() == null)).toList();
+                usable(assets, row.skin().getArtId()), row.hero().getVariantId() == null,
+                acquisition(acquisitions.getOrDefault(row.hero().getHeroId(), Map.of())
+                        .get(row.skin().getSkinKey()))))
+                .toList();
+    }
+
+    private static @Nullable Acquisition acquisition(HeroShopView.@Nullable SkinAcquisition step) {
+        return step == null || step.method() == SkinAcquisitionMethod.UNKNOWN
+                ? null
+                : new Acquisition(step.method(), step.voucherPrice());
     }
 
     private static Badge badge(BadgeText text, Map<UUID, MediaAssetReference> assets) {
         return text == null
                 ? null
                 : new Badge(text.getCode(), text.getName(), text.getLocale(),
-                        usable(assets, text.getIconId()));
+                        usable(assets, text.getIconId()), text.getGroupCode());
     }
 
     private static MediaAssetReference usable(Map<UUID, MediaAssetReference> assets, UUID id) {

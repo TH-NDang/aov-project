@@ -14,12 +14,12 @@ const SECTIONS = [
   // Shorter than the section's own title, so the entry keeps to one line in the side column.
   { id: "wiki-version-changes", vi: "Thay đổi", en: "Changes" },
   { id: "wiki-kit-title", vi: "Bộ kỹ năng", en: "Abilities" },
+  { id: "wiki-hero-traits", vi: "Đặc tính", en: "Traits" },
   { id: "wiki-hero-evaluation", vi: "Đánh giá", en: "Assessment" },
   { id: "wiki-hero-builds", vi: "Build đề cử", en: "Recommended builds" },
   { id: "wiki-hero-skins", vi: "Trang phục", en: "Skins" },
   { id: "wiki-hero-history", vi: "Lịch sử", en: "History" },
   { id: "hero-videos", vi: "Video", en: "Videos" },
-  { id: "hero-channel-videos", vi: "Kênh chính thức", en: "Official channels" },
   { id: "wiki-hero-related-title", vi: "Tướng cùng vị trí", en: "Same lane" },
 ]
 

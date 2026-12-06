@@ -1,25 +1,13 @@
 import type { SkinEntry } from "./skin-api"
+import { SKIN_RANKS, skinRankOf } from "./skin-tiers.ts"
 
 export type HeroSort = "most" | "fewest" | "name"
 export type SkinSort = "tier" | "name"
 
-const tiers = ["a", "s", "s-plus", "ss", "ss-plus", "sss", "sss-plus"]
-
 /** Where a label sits among the game's ranks, lowest first; -1 for a label that is not a rank, such as an event. */
 export function skinTierRank(code: string | undefined) {
-  const rank = /^(?:bac-)?(sss|ss|s|a)(-plus)?(?:-|$)/.exec(code ?? "")
-  return rank ? tiers.indexOf(rank[1] + (rank[2] ?? "")) : -1
-}
-
-/** The tier filter's choices: ranks from the highest down, then every other label by name. */
-export function orderTierOptions<Option extends { code: string; name: string }>(
-  options: readonly Option[],
-  locale: string,
-) {
-  const { compare } = new Intl.Collator(locale, { numeric: true, sensitivity: "base" })
-  return [...options].sort(
-    (a, b) => skinTierRank(b.code) - skinTierRank(a.code) || compare(a.name, b.name) || compare(a.code, b.code),
-  )
+  const rank = skinRankOf(code)
+  return rank ? SKIN_RANKS.length - 1 - SKIN_RANKS.indexOf(rank) : -1
 }
 
 export function groupSkins(skins: SkinEntry[], heroSort: HeroSort, skinSort: SkinSort, locale: string) {

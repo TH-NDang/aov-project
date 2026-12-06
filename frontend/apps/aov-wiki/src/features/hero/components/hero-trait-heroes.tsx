@@ -95,11 +95,14 @@ export function TraitHeroes({
   code,
   heroId,
   of,
+  note,
   children,
 }: {
   code: string
   heroId: string
   of: number
+  /** What the editor noted about the trait on this hero, written over the list. */
+  note?: string | null
   /** The trigger, a button. */
   children: ReactNode
 }) {
@@ -125,6 +128,7 @@ export function TraitHeroes({
           <strong>{name}</strong>
           <span>{text(`${of} tướng`, `${of} heroes`)}</span>
         </header>
+        {note && <p className="wiki-trait-heroes-note">{note}</p>}
         {open && <TraitHeroList code={code} heroId={heroId} />}
       </PopoverContent>
     </Popover>

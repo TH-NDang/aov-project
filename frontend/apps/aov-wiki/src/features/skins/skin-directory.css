@@ -107,26 +107,21 @@
   gap: 8px;
   text-align: left;
 }
+/* A hero's face, round. */
 .wiki-skin-filter-art {
   display: grid;
+  width: 24px;
   height: 24px;
   flex: none;
   place-items: center;
-  color: var(--aov-muted);
-}
-.wiki-skin-filter-art-hero {
-  width: 24px;
   overflow: hidden;
   border-radius: 50%;
-  object-fit: cover;
+  color: var(--aov-muted);
 }
-.wiki-skin-filter-art-badge {
-  width: 42px;
-  object-fit: contain;
-}
-/* The picture takes the fit its kind sets above. */
 .wiki-skin-filter-art > .wiki-skin-filter-image {
-  object-fit: inherit;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .wiki-skin-filter-name {
   min-width: 0;
@@ -135,14 +130,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.wiki-skin-select-variant {
-  margin-inline-start: 6px;
-  color: var(--aov-muted);
-  font: var(--wiki-type-meta);
-}
-.wiki-skin-select .wiki-skin-select-variant {
-  color: inherit;
 }
 .wiki-skin-select-menu[data-slot="select-content"] {
   max-height: min(360px, var(--radix-select-content-available-height));
@@ -295,8 +282,8 @@
 .wiki-skin-chip .wiki-skin-filter-art {
   color: inherit;
 }
-.wiki-skin-chip .wiki-skin-filter-art-badge {
-  margin-left: 4px;
+.wiki-skin-chip > svg {
+  flex: none;
 }
 .wiki-skin-sheet {
   display: grid;
