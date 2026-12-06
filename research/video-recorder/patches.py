@@ -1,11 +1,13 @@
 """What the readings add to each game, as fills that a writer applies only where the game has nothing yet.
 
 One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} where fills may hold
-  "builds":  [{"side", "heroId", "steps": [BuildStep JSON]}]   for participants whose build is empty
+  "builds":  [{"side", "heroId", "hero", "steps": [...]}]     for participants whose build is empty
   "fights":  [Fight JSON]                                     when the timeline has no fight
   "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn
   "start":   {"sourceTimestampSeconds", "pauses"}             when the game has no start in its video
-  "players": [{"side", "heroId", "playerId"}]                 for participants without a player
+  "players": [{"side", "heroId", "hero", "playerId"}]         for participants without a player
+A read hero ("hero" of a turn, build or player) is written as the game's record names it, by its name alone where the
+record has no id (games imported from Liquipedia), so that the writer finds its seat.
 Fills are built from the laptop copy only to say what there is; the writer checks every one against the live game.
 
 Usage: python patches.py
@@ -23,6 +25,7 @@ sys.path.insert(0, HERE)
 
 import catalog  # noqa: E402
 import draft  # noqa: E402
+import hero_names  # noqa: E402
 import paths  # noqa: E402
 
 OUT = paths.OUT
@@ -99,9 +102,17 @@ def records(ids: list[str]) -> dict[str, dict]:
     return {g["id"]: g["content"] for g in map(json.loads, rows)}
 
 
+def as_recorded(names: hero_names.Names, record: dict | None, side: str, hero_id: str, by_id: dict) -> dict:
+    """A read hero as the game's record names it on that side (by its name alone where the record has no id), else
+    as the catalogue does."""
+    return (names.selection_in(record, side, hero_id) if record else None) or {"id": hero_id,
+                                                                                 "name": by_id[hero_id]["name"]}
+
+
 def main():
     things = catalog.things(WIKI, "VN", "vi-VN")
     by_id = {t["id"]: t for t in things}
+    names = hero_names.Names([t for t in things if t["kind"] == "hero"])
     fills: dict[str, dict] = {}
     tournaments: dict[str, str] = {}
     years = tournament_years()
@@ -130,20 +141,24 @@ def main():
         # Results read before the reader cleared seconds out of turn order and held turns to the game's record.
         raw = [dict(t) for t in d["turns"]]
         draft.drop_out_of_order(raw)
-        if by_game.get(r["gameId"]) is not None:
-            draft.agree(raw, by_game[r["gameId"]])
+        record = by_game.get(r["gameId"])
+        if record is not None:
+            draft.agree(raw, names.resolved(record))
         turns = [{"order": t["order"], "kind": t["kind"], "side": t["side"],
-                  "hero": {"id": t["hero"], "name": by_id[t["hero"]]["name"]} if t.get("hero") else None,
+                  "hero": as_recorded(names, record, t["side"], t["hero"], by_id) if t.get("hero") else None,
                   "atSecond": t.get("atSecond")} for t in raw]
         if all(t["hero"] for t in turns):
             g["draft"] = {"startSecond": round(d["startSecond"]) if d.get("startSecond") is not None else None,
                           "lockedSecond": round(d["lockedSecond"]) if d.get("lockedSecond") is not None else None,
                           "turns": turns}
-        players = [{"side": c["side"], "heroId": c["hero"], "playerId": c["playerId"]}
+        players = [{"side": c["side"], "heroId": c["hero"], "playerId": c["playerId"],
+                    "hero": as_recorded(names, record, c["side"], c["hero"], by_id)}
                    for c in d.get("cards") or [] if c.get("hero") and c.get("playerId")]
         if players:
             g["players"] = players
         b = builds_of(r.get("build") or {}, by_id, min_tier_of(r.get("tournament"), years))
+        for row in b:
+            row["hero"] = as_recorded(names, record, row["side"], row["heroId"], by_id)
         if b:
             g["builds"] = b
     with open(os.path.join(OUT, "patches.jsonl"), "w", encoding="utf-8") as handle:

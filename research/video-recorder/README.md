@@ -24,6 +24,7 @@ Biến môi trường:
 | `RECORDER_READER` | Thư mục bộ đọc ảnh | `infra/image-reader` trong repo |
 | `YOUTUBE_COOKIES` | Mẫu đường dẫn tới các file cookie YouTube (định dạng Netscape), dùng lần lượt | không dùng cookie |
 | `AOV_WIKI` | Gốc API Wiki công khai để lấy danh mục tướng, trang bị | `http://localhost:8080` |
+| `AOV_WIKI_HISTORY` | Gốc API Wiki để đọc lịch sử tướng (tên cũ, ảnh cũ), khi Wiki của danh mục không có, như bản sao trên laptop (`https://athahub.com`) | như `AOV_WIKI` |
 | `AOV_DB_CONTAINER` | Container PostgreSQL của bản sao dữ liệu trên laptop | `wiki-service-postgres-1` |
 | `RECORDER_GAMES` | File JSON các ván do `export_games.py` xuất trên laptop, cho máy không có cơ sở dữ liệu như VPS (`scan.py`, `run_many.py`, `run_unread.py` đều đọc) | đọc từ cơ sở dữ liệu |
 | `YOUTUBE_COOKIES_KEEP` | Đặt trên VPS (file cookie là bản sao riêng, gắn đọc-ghi): sau mỗi lần gọi thành công, cookie YouTube vừa làm mới được ghi đè lại vào file, mỗi lần một tiến trình | không ghi lại |
@@ -46,6 +47,9 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền |
 | `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp. Phần điền được nắn theo quy tắc của máy chủ: mỗi món chỉ một lần trong lối lên đồ (lần mua lại bị bỏ), tối đa 6 món giữ cuối trận, giao tranh và tạm dừng nằm trong thời lượng ván, giây của lượt cấm chọn không lùi và nằm trước giờ bắt đầu, tướng của đội hình phải có trong lượt chọn của đội. Ván máy chủ vẫn từ chối vì nội dung được ghi vào `ledger.refused.jsonl` và giữ nguyên; lỗi khác (quyền, xung đột phiên bản) dừng lần chạy. Lần ghi sau dùng sổ riêng (`FILLS_LEDGER`) và chỉ ra sổ các lần trước (`FILLS_EARLIER`, cách nhau bằng `:`): phần nào lần trước đã điền vào một ván thì không điền lại, để phần người quản trị đã xoá vẫn trống |
 | `python show_build.py <đầu mã ván>` | In lối đi trang bị đã đọc, kèm tên trang bị |
+| `python side_check.py` | Trên laptop: liệt kê vào `out/side_check.jsonl` các ván mà tên tuyển thủ đọc trên thẻ phần lớn thuộc đội ghi ở bên kia (có thể ghi đảo bên), để người quản trị xem; không sửa gì |
+| `python faces.py sheet` | Gom ảnh thẻ chọn mà bộ đọc không nhận ra tướng thành các tấm `out/faces_sheet_<k>.png`, mỗi ảnh một số, kèm ảnh tướng mà dữ liệu ván để lại cho thẻ đó nếu chỉ còn một |
+| `python faces.py name <số> <mã tướng>` / `faces.py guesses <số> ...` | Giữ ảnh đó làm ngoại hình cũ của tướng được đặt tên (hoặc tướng đoán bên cạnh), trong `faces/known/<id tướng>/`; bộ đọc so cả ảnh này từ lần sau |
 | `python grab.py <videoId> <giây> [đầu:cuối:bước]` | Lưu khung hình để soi bằng mắt |
 
 ## Cách đọc
@@ -65,7 +69,14 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   thẻ; cách đọc giống hệt, chỉ khác chỗ đặt thẻ (`CAM_LAYOUTS` trong `draft.py`), và tên dọc được đọc để ghi tuyển thủ.
   Vì thẻ không có biểu tượng tướng, cấm chọn kiểu này chỉ được nhận ra nhờ hàng cấm: nếu khung đầu tiên đã có tướng bị
   cấm, bộ đọc lùi thêm từng 2 phút (tối đa ba lần) để không mất các lượt đầu.
-- **Trang bị**: đọc 6 ô của mỗi hàng trên bảng tuyển thủ mỗi 15 giây. Một món mới cấp 2 hoặc 3 là một bước, ghi các món
+- **Tướng ghi bằng tên, ngoại hình cũ**: ván nhập từ Liquipedia (phần lớn 2017–2019, và The Joker, Batman, Payna đến
+  2023) ghi tướng bằng tên, không có mã. Bộ đọc đổi tên ra tướng trong danh mục (bỏ dấu, hoa thường, kiểu dấu nháy,
+  dấu cách; bảng tên nhập của Admin; tên cũ trong lịch sử tướng như The Joker là Stuart, Batman là Kaine) để so, và khi
+  ghi thì dùng đúng cách ván đó gọi tướng. Ngoài ảnh hiện tại, bộ đọc so cả ảnh đại diện cũ trong lịch sử tướng và ảnh
+  người quản trị đã đặt tên (`faces/known/`). Thẻ chọn không nhận ra tướng được lưu ảnh vào `faces/unread/<ván>/`
+  để người quản trị đặt tên (`faces.py`).
+- **Trang bị**: theo năm của giải: từ 2026 giữ món cấp 2 và cấp 3; 2021–2025 chỉ giữ món cấp 3, đọc bảng mỗi 30 giây;
+  trước 2021 không đọc trang bị, chỉ cấm chọn và tên tuyển thủ. Đọc 6 ô của mỗi hàng trên bảng tuyển thủ mỗi 15 giây. Một món mới cấp 2 hoặc 3 là một bước, ghi các món
   thành phần vừa mất, món bị thay hoặc bán, và món mua lại sau một quãng (đổi giày giữa trận là thật, đã đối chiếu khung
   hình). Bảng kết thúc ván bổ sung món mua sau lần đọc cuối. Ngoài bảng chuẩn W26, bộ đọc biết bảng chỉ số các vòng
   đầu W26 (tỉ số, vàng và trang bị hai đội ở giữa); ảnh tướng trên bảng này quá nhỏ cho bộ tìm biểu tượng nên được so

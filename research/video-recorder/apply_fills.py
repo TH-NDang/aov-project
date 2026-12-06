@@ -185,21 +185,23 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
         if fitted:
             c["draft"] = fitted
             done.append("draft")
+    # A seat by its hero as the record tells heroes apart: by id, else by name (imported games). A fill names the hero
+    # as the record does ("hero"); fills of earlier rounds give its id only.
     seats = {}
     for side in c.get("sides") or []:
         for p in side.get("participants") or []:
-            hid = (p.get("hero") or {}).get("id")
-            if hid:
-                seats[(side["side"], hid)] = p
+            hero = _identity(p.get("hero"))
+            if hero:
+                seats[(side["side"], hero)] = p
     taken = {p.get("playerId") for p in seats.values() if p.get("playerId")}
     for f in fills.get("players") or []:
-        p = seats.get((f["side"], f["heroId"]))
+        p = seats.get((f["side"], _identity(f.get("hero")) or f["heroId"]))
         if p is not None and not p.get("playerId") and f["playerId"] not in taken:
             p["playerId"] = f["playerId"]
             taken.add(f["playerId"])
             done.append("player")
     for f in fills.get("builds") or []:
-        p = seats.get((f["side"], f["heroId"]))
+        p = seats.get((f["side"], _identity(f.get("hero")) or f["heroId"]))
         fitted = fit_build(f["steps"], c.get("durationSeconds"))
         if p is not None and not p.get("build") and fitted:
             p["build"] = fitted
