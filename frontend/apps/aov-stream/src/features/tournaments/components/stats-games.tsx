@@ -43,6 +43,7 @@ export function StatsGames({ data }: { data: StatsData }) {
             view={data.view}
             found={listed}
             asked={question}
+            sided={asksSides(question)}
             name={[data.period?.key, order, ...writeQuestion(question).flat()].join("|")}
           />
         </>

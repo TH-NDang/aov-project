@@ -72,6 +72,7 @@ export function ClubGames({ data, teamId }: { data: StatsData; teamId: string })
       <GameList
         view={view}
         found={sortFound(of(result), order)}
+        sided
         name={[teamId, result, order, period?.key].join(":")}
       />
     </section>

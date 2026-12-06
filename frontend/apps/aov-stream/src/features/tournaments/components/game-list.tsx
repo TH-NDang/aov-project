@@ -10,17 +10,20 @@ const GAMES = 20
 
 /**
  * Games of a competition, one a line, more of them as the reader scrolls. `asked` are the heroes that stand out of their
- * lines; `name` tells one list of a page from another, so that a new list starts from its top.
+ * lines; a list that speaks for side A (`sided`) says on each line how the game went for it; `name` tells one list of a
+ * page from another, so that a new list starts from its top. The games of one match stand together.
  */
 export function GameList({
   view,
   found,
   asked,
+  sided = false,
   name,
 }: {
   view: CompetitionView
   found: FoundGame[]
   asked?: Partial<Question>
+  sided?: boolean
   name: string
 }) {
   const { text } = useStreamLocale()
@@ -28,16 +31,14 @@ export function GameList({
   return (
     <>
       <ul className="tn-lines">
-        {rows.map((item, index) => (
-          <li key={item.game.id}>
-            <GameLine
-              view={view}
-              found={item}
-              asked={asked}
-              follows={rows[index - 1]?.game.seriesId === item.game.seriesId}
-            />
-          </li>
-        ))}
+        {rows.map((item, index) => {
+          const follows = rows[index - 1]?.game.seriesId === item.game.seriesId
+          return (
+            <li key={item.game.id} data-follows={follows || undefined}>
+              <GameLine view={view} found={item} asked={asked} sided={sided} follows={follows} />
+            </li>
+          )
+        })}
       </ul>
       <InfiniteScroll
         query={loader}
