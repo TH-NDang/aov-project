@@ -3,18 +3,18 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionFacts } from "./competition-facts"
 import { CompetitionFormat } from "./competition-format"
 import { CompetitionCrew } from "./competition-people"
-import { PrizeBoard } from "./prize-board"
+import { PrizeTable } from "./prize-table"
 import { Section } from "./section"
 import "./competition-dossier.css"
 
-/** The wide half of what a competition is: its prize money as the organizer announced it, and how it is played. */
+/** The wide half of what a competition is: its prize money team by team, and how it is played. */
 export function DossierMain({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
   return (
     <>
       {(view.content.plan.prizes ?? []).length > 0 && (
         <Section title={text("Tiền thưởng", "Prize money")}>
-          <PrizeBoard view={view} />
+          <PrizeTable view={view} />
         </Section>
       )}
       <CompetitionFormat view={view} />

@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from "react"
 import { TierEmblem } from "@aov/ui/components/tier-emblem"
 import type { CompetitionView } from "@aov/community-contracts"
-import { prizeTotal } from "@aov/community-contracts/prize-lines"
+import { prizeLedger } from "@aov/community-contracts/prize-money"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { dayRange } from "../../../components/community-ui"
@@ -12,9 +12,9 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionRegionName } from "../../../lib/competition-filters"
 import { codeName, competitionStatus, TIER_NAMES } from "../../../lib/competition-model"
+import { prizeMoney } from "../../../lib/prize-model"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { PhaseMeter, type StageDoor } from "./phase-meter"
-import { prizeMoney } from "./prize-board"
 import { RegionCircuit } from "./region-circuit"
 import "./competition-head.css"
 
@@ -46,9 +46,10 @@ export function CompetitionHead({
   // A phone has room for the short name, such as "AIC 2026", with the whole one under it, and Follow beside it.
   const short = shortCompetitionName(view)
   const brief = compact && short !== tournament.name
-  // Without a pool written out, the prize lines tell it; one paid to each player leaves the sum short, so it says so.
-  const prizes = prizeTotal(plan.prizes ?? [])
-  const prizeSum = prizes.sum
+  // Without a pool written out, the prize lines tell it, the scores of matches counted by the matches of the plan. A sum
+  // that is not settled yet, or leaves out an award paid to each player, says so.
+  const prizes = prizeLedger(plan, view.content.resolved).total
+  const prizeSum = prizes.least
   return (
     <div ref={head} data-place-head="" data-status={status ?? undefined}>
       <Stage

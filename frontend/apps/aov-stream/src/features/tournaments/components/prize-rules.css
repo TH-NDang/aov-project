@@ -1,0 +1,55 @@
+/* The rules as rows of chips under small headings: a place or a score with its amount, the unit after it. */
+.tn-prize-rules {
+  display: grid;
+  gap: 14px;
+}
+.tn-prize-rules h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0 0 8px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.tn-prize-rules h3 > small {
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tn-prize-rules ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-prize-rules li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+  color: var(--hub-text);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tn-prize-rules li > b {
+  color: var(--hub-text-soft);
+  font-weight: 700;
+}
+/* A win's score in the colour of the money a match pays; a loss stays plain. */
+.tn-prize-rules li[data-won] > b {
+  color: var(--hub-accent);
+}
+.tn-prize-rules li small {
+  color: var(--hub-muted);
+  font-size: 12px;
+}
