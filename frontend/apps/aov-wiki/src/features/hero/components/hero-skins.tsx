@@ -10,7 +10,7 @@ import { groupSkins } from "../../../lib/skin-groups"
 import { previewSource, SkinArtwork, SkinBadgeImage, SkinPreview, skinId } from "../../../components/skin-preview"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
-import { useSkinAcquisition } from "../../../components/hero-shop"
+import { SkinAcquisitionLabel, useSkinAcquisition } from "../../../components/hero-shop"
 import { useDragScroll } from "../../../lib/use-drag-scroll"
 import { skinRailColumns } from "@aov/ui/lib/skin-rail"
 import "./hero-skins.css"
@@ -58,7 +58,11 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
               {skin.badge.name}
             </span>
           )}
-          {acquisition && <span>{acquisition}</span>}
+          {acquisition && (
+            <span className="wiki-hero-skin-acquisition">
+              <SkinAcquisitionLabel acquisition={acquisition} />
+            </span>
+          )}
         </p>
       )}
     </div>

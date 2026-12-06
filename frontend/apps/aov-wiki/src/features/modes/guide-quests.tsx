@@ -1,5 +1,5 @@
 import { useWikiText } from "../../context/wiki-context"
-import { GoldIcon } from "./gold-icon"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { ModeHeading } from "./mode-ui"
 import type { GuideIndex } from "./guide-ui"
 import "./guide-quests.css"
@@ -18,7 +18,7 @@ function Reward({ text: reward }: { text?: string | null }) {
     <span className="wiki-guide-quest-reward">
       {gold ? (
         <>
-          <GoldIcon size={16} />
+          <GameCurrencyIcon currency="gold" size={16} />
           {text(`${gold[1]} vàng`, `${gold[1]} gold`)}
         </>
       ) : (

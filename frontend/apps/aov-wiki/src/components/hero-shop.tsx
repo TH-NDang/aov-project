@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { heroShopQuery } from "../lib/hero-api"
@@ -18,47 +18,96 @@ export function HeroPriceTag({ heroId, fallbackHeroId }: { heroId: string; fallb
   })
   const price = data?.price ?? (fallbackHeroId ? fallback.data?.price : undefined)
   if (!price) return null
-  const Coin = gameplayIcons.coin
+  if (price.availability === "NOT_OPEN" || price.availability === "COMING_SOON") {
+    return (
+      <span>
+        <GameCurrencyIcon currency="gold" size={17} />
+        {price.availability === "NOT_OPEN" ? text("Chưa mở bán", "Not on sale") : text("Sắp ra mắt", "Coming soon")}
+      </span>
+    )
+  }
+  // Each currency is its picture from the game and the amount, as the game's shop writes a price.
   const amounts = [
-    price.goldPrice != null && `${formatGameNumber(price.goldPrice)} ${text("vàng", "gold")}`,
-    price.voucherPrice != null && `${formatGameNumber(price.voucherPrice)} ${text("quân huy", "vouchers")}`,
-  ].filter(Boolean)
-  const label =
-    price.availability === "NOT_OPEN"
-      ? text("Chưa mở bán", "Not on sale")
-      : price.availability === "COMING_SOON"
-        ? text("Sắp ra mắt", "Coming soon")
-        : amounts.join(" · ")
-  if (!label) return null
+    price.goldPrice != null && { currency: "gold" as const, amount: price.goldPrice, word: text("vàng", "gold") },
+    price.voucherPrice != null && {
+      currency: "voucher" as const,
+      amount: price.voucherPrice,
+      word: text("quân huy", "vouchers"),
+    },
+  ].filter((entry) => !!entry)
+  if (!amounts.length) return null
   return (
-    <span>
-      <Coin size={17} />
-      {label}
+    <span
+      className="wiki-hero-price"
+      title={amounts.map((entry) => `${formatGameNumber(entry.amount)} ${entry.word}`).join(" · ")}
+    >
+      {amounts.map((entry) => (
+        <span key={entry.currency} className="wiki-hero-price-amount">
+          <GameCurrencyIcon currency={entry.currency} size={17} />
+          {formatGameNumber(entry.amount)}
+          <span className="sr-only"> {entry.word}</span>
+        </span>
+      ))}
     </span>
   )
 }
 
 /**
  * How a skin is obtained in the market being read, in the words a player would use. Nothing comes back while the
- * answer is loading or when it was never recorded.
+ * answer is loading or when it was never recorded. A price in vouchers comes with the number alone, for the voucher
+ * picture to stand beside it.
  */
-export function useSkinAcquisition(heroId: string, skinKey: string) {
+export function useSkinAcquisition(heroId: string, skinKey: string): SkinAcquisition | null {
   const { region } = useWikiContext()
   const text = useWikiText()
   const { data } = useQuery(heroShopQuery(heroId, region))
   const row = data?.skins.find((entry) => entry.skinKey === skinKey)
   if (!row || row.method === "UNKNOWN") return null
-  return row.method === "VOUCHER"
-    ? row.voucherPrice == null
-      ? text("Mua bằng quân huy", "Bought with vouchers")
-      : `${formatGameNumber(row.voucherPrice)} ${text("quân huy", "vouchers")}`
-    : row.method === "EVENT"
-      ? row.eventName
-        ? `${text("Sự kiện", "Event")}: ${row.eventName}`
-        : text("Nhận từ sự kiện", "From an event")
-      : row.method === "NOT_OPEN"
-        ? text("Hiện chưa mở", "Not available now")
-        : text("Cách nhận khác", "Obtained another way")
+  if (row.method === "VOUCHER")
+    return row.voucherPrice == null
+      ? { label: text("Mua bằng quân huy", "Bought with vouchers"), voucher: true }
+      : {
+          label: formatGameNumber(row.voucherPrice),
+          spoken: `${formatGameNumber(row.voucherPrice)} ${text("quân huy", "vouchers")}`,
+          voucher: true,
+        }
+  return {
+    voucher: false,
+    label:
+      row.method === "EVENT"
+        ? row.eventName
+          ? `${text("Sự kiện", "Event")}: ${row.eventName}`
+          : text("Nhận từ sự kiện", "From an event")
+        : row.method === "NOT_OPEN"
+          ? text("Hiện chưa mở", "Not available now")
+          : text("Cách nhận khác", "Obtained another way"),
+  }
+}
+
+export type SkinAcquisition = {
+  /** What is written. */
+  label: string
+  /** What a screen reader says instead, when the label is a bare number. */
+  spoken?: string
+  /** The skin is bought with vouchers, so their picture goes before the label. */
+  voucher: boolean
+}
+
+/** How a skin is obtained as a short run of text: the voucher picture before a voucher price. */
+export function SkinAcquisitionLabel({ acquisition, size = 15 }: { acquisition: SkinAcquisition; size?: number }) {
+  return (
+    <>
+      {acquisition.voucher && <GameCurrencyIcon currency="voucher" size={size} />}
+      {acquisition.spoken ? (
+        <>
+          <span aria-hidden="true">{acquisition.label}</span>
+          <span className="sr-only">{acquisition.spoken}</span>
+        </>
+      ) : (
+        acquisition.label
+      )}
+    </>
+  )
 }
 
 /** The same answer as a line of its own, for the skin viewer. */
@@ -71,13 +120,11 @@ export function SkinAcquisitionText({
   skinKey: string
   className?: string
 }) {
-  const label = useSkinAcquisition(heroId, skinKey)
-  if (!label) return null
-  const Coin = gameplayIcons.coin
+  const acquisition = useSkinAcquisition(heroId, skinKey)
+  if (!acquisition) return null
   return (
     <p className={className}>
-      <Coin size={15} />
-      {label}
+      <SkinAcquisitionLabel acquisition={acquisition} />
     </p>
   )
 }

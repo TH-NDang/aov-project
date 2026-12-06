@@ -271,6 +271,18 @@
   flex: none;
   color: var(--aov-accent);
 }
+.wiki-hero-role-extras > .wiki-hero-price {
+  gap: 10px;
+}
+.wiki-hero-price-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-price-amount > svg {
+  flex: none;
+}
 /* The narrowest phones: tighter chips, so the price and the videos still share a line. */
 @media (max-width: 359.98px) {
   .wiki-hero-role-strip,
