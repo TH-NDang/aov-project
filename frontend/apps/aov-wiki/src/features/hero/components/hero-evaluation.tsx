@@ -14,12 +14,10 @@ import {
   rankingFigures,
   rankingPercent,
 } from "@aov/ui/lib/hero-ranking"
-import { HeroTraitBoard } from "./hero-trait-board"
 import { useHeroLinks, type HeroLink } from "./hero-trait-heroes"
-import { useHeroTraits } from "./use-hero-traits"
 import "./hero-evaluation.css"
 
-/** The parts of a published hero this section reads: the profile's notes and the skills' traits (ADR-029). */
+/** The parts of a published hero this section reads: the profile's notes (ADR-029). */
 type EvaluatedContent = HeroDetail["content"] & {
   profile?: { strengths?: string | null; weaknesses?: string | null; counterTips?: string | null }
 }
@@ -120,24 +118,16 @@ function RankingCard({ reading, links }: { reading: HeroRankingReading; links: M
 }
 
 /**
- * How the hero fares (ADR-029): the game's ranked figures with their source and day, the traits an editor confirmed
- * from the skill kit, and the editor's own strengths, weaknesses and counter tips. Each part shows only when it has
- * something to say, and the whole section stays away when none does.
+ * How the hero fares (ADR-029): the game's ranked figures with their source and day, and the editor's own strengths,
+ * weaknesses and counter tips. Each part shows only when it has something to say, and the whole section stays away
+ * when none does. The kit traits have a section of their own beside the abilities.
  */
-export function HeroEvaluation({
-  hero,
-  onOpenSkill,
-}: {
-  hero: HeroDetail
-  /** Shows a skill in the abilities above and scrolls to it. */
-  onOpenSkill: (skillKey: string) => void
-}) {
+export function HeroEvaluation({ hero }: { hero: HeroDetail }) {
   const { region } = useWikiContext()
   const text = useWikiText()
   const ranking = useQuery(heroRankingQuery(hero.id, region))
   const links = useHeroLinks()
   const content = hero.content as EvaluatedContent
-  const traits = useHeroTraits(hero)
   const profile = content.profile
   const notes = HERO_NOTES.map(([key, vi, en]) => ({
     key,
@@ -145,7 +135,7 @@ export function HeroEvaluation({
     points: heroNotePoints(profile?.[key]),
   })).filter((note) => note.points.length)
   const rankingShown = !!ranking.data?.snapshot && !!ranking.data.entry
-  if (!rankingShown && !traits.length && !notes.length) return null
+  if (!rankingShown && !notes.length) return null
 
   return (
     <section className="wiki-evaluation" aria-labelledby="wiki-hero-evaluation">
@@ -154,7 +144,6 @@ export function HeroEvaluation({
           {text("Đánh giá", "Assessment")}
         </h2>
       </header>
-      <HeroTraitBoard hero={hero} traits={traits} onOpenSkill={onOpenSkill} />
       {rankingShown && <RankingCard reading={ranking.data!} links={links} />}
       {!!notes.length && (
         <div className="wiki-evaluation-notes">

@@ -1,6 +1,6 @@
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { localeText } from "@aov/ui/lib/locale-text"
-import { Fragment, useRef, useState, type RefObject } from "react"
+import { Fragment, useRef, useState, type ReactNode, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@aov/ui/components/sheet"
 import { WikiIcon } from "./wiki-icon"
@@ -304,9 +304,10 @@ function HeroPicker({
 }
 
 /**
- * Opens the hero list to switch to another hero. Beside the name it is a round mark; where the name is not on screen
- * (the phone header after scrolling, the side column) it carries the hero's picture and name, so the reader sees whose
- * page this is and what the button changes.
+ * Opens the hero list to switch to another hero. Beside the name the hero's own face is the button, a small gold badge
+ * at its foot saying it opens the list (owner's choice, 06/12/2026); where the name is not on screen (the phone header
+ * after scrolling, the side column) it carries the hero's picture and name with a chevron, as a picker does, so the
+ * reader sees whose page this is and what the button changes.
  */
 export function HeroQuickSwitch({
   currentHeroId,
@@ -315,6 +316,7 @@ export function HeroQuickSwitch({
   heroPath = heroPage,
   clearPath,
   label: ownLabel,
+  children,
 }: {
   /** The hero on screen; none on a page that can stand without one. */
   currentHeroId?: string
@@ -326,6 +328,8 @@ export function HeroQuickSwitch({
   /** Where leaving the hero out goes, on a page that stands without one. */
   clearPath?: string
   label?: string
+  /** The hero's face, which is the button when it is not named. */
+  children?: ReactNode
 }) {
   const { locale } = useWikiContext()
   const [open, setOpen] = useState(false)
@@ -352,11 +356,14 @@ export function HeroQuickSwitch({
                 )}
               </span>
               <span className="wiki-hero-switch-named-name">{named.name}</span>
-              <WikiIcon name="switch" size={16} />
+              <WikiIcon name="chevron" size={16} />
             </button>
           ) : (
-            <button type="button" className="wiki-hero-switch-trigger" aria-label={label}>
-              <WikiIcon name="switch" />
+            <button type="button" className="wiki-hero-switch-face" aria-label={label}>
+              {children}
+              <span className="wiki-hero-switch-face-badge" aria-hidden="true">
+                <WikiIcon name="swap" size={13} weight="bold" />
+              </span>
             </button>
           )}
         </SheetTrigger>

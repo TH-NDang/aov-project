@@ -45,8 +45,18 @@
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
+/* The editor's note about the trait on this hero, such as what it spends instead of mana. */
+.wiki-trait-heroes-note {
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--aov-line);
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
 .wiki-trait-hero-list {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   align-content: start;
   margin: 0;
@@ -102,8 +112,8 @@ li[aria-current] .wiki-trait-hero-name {
 }
 @media (min-width: 900px) {
   .wiki-trait-heroes {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     width: 320px;
     max-height: min(440px, var(--radix-popover-content-available-height, 440px));
     padding: 0;
@@ -118,6 +128,9 @@ li[aria-current] .wiki-trait-hero-name {
   }
   .wiki-trait-heroes-head > strong {
     display: none;
+  }
+  .wiki-trait-heroes-note {
+    padding-inline: 6px;
   }
   .wiki-trait-hero-list {
     max-height: 64dvh;

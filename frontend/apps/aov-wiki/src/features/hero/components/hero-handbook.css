@@ -129,9 +129,6 @@
   overflow: visible;
   background: none;
 }
-.wiki-hero-stage .wiki-hero-profile::before {
-  content: none;
-}
 .wiki-hero-stage .wiki-hero-profile::after {
   background:
     linear-gradient(
@@ -150,7 +147,17 @@
   aspect-ratio: auto;
   object-fit: cover;
   object-position: 50% 18%;
-  mask-image: none;
+  /*
+   * The picture fades in below the header and is gone a fifth above its foot, so the dark band some artwork carries
+   * at its top or bottom edge never shows: the header sits on the page, and the page runs on under the picture.
+   */
+  mask-image: linear-gradient(
+    180deg,
+    transparent,
+    black calc(var(--wiki-header-height) + 48px),
+    black 56%,
+    transparent 80%
+  );
 }
 /* A portrait is narrow: it stands at the right of the content column instead of being stretched. */
 .wiki-hero-stage .wiki-hero-profile[data-artwork="PORTRAIT"] .wiki-hero-profile-art {
@@ -179,7 +186,7 @@
   max-width: 560px;
   pointer-events: auto;
 }
-/* Roles, lanes, price and videos usually fit one line when given a little more room than the text. */
+/* Roles, lanes and price usually fit one line when given a little more room than the text. */
 .wiki-hero-stage-info > .wiki-hero-role-strip {
   max-width: 680px;
 }
@@ -189,27 +196,16 @@
   gap: 14px;
 }
 .wiki-hero-stage-info .wiki-hero-profile-head {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
 }
 .wiki-hero-stage-info .wiki-hero-profile-heading h1 {
   font: 700 2.5rem/2.75rem var(--wiki-font-display);
   letter-spacing: -0.02em;
 }
-.wiki-hero-stage-info .wiki-hero-epithet {
-  color: var(--aov-text-soft);
-}
-.wiki-hero-stage-info :is(.wiki-hero-role-strip, .wiki-hero-role-extras) > span,
-.wiki-hero-stage-info .wiki-hero-video-button {
+.wiki-hero-stage-info .wiki-hero-role-extras > span {
   background: color-mix(in srgb, var(--aov-surface) 88%, transparent);
   color: var(--aov-text);
-}
-.wiki-hero-stage-info .wiki-hero-video-button {
-  color: var(--aov-accent);
-}
-.wiki-hero-stage-info .wiki-hero-video-button:hover {
-  background: var(--aov-wiki-panel-high);
-  color: var(--aov-accent-strong);
 }
 .wiki-hero-stage-info > .wiki-handbook-profile {
   max-width: 680px;
@@ -237,6 +233,14 @@
   top: -4px;
   left: min(568px, 100% - 32px);
 }
+/*
+ * A hero without a tip has the ratings first: the button stands in the gap above them, at their right edge, instead
+ * of over their last card.
+ */
+.wiki-hero-stage-info .wiki-hero-overview-heading:not(:has(+ .wiki-hero-tip)) > :not(h2) {
+  top: -22px;
+  left: calc(100% - 36px);
+}
 .wiki-hero-stage-info .wiki-hero-summary:not([data-open]) {
   display: -webkit-box;
   overflow: hidden;
@@ -253,18 +257,17 @@
 .wiki-hero-stage-info .wiki-hero-ratings {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.wiki-hero-stage-info .wiki-hero-ratings > div:nth-child(n) {
+  border-top: 0;
+  border-left: 1px solid var(--aov-line);
+}
+.wiki-hero-stage-info .wiki-hero-ratings > div:first-child {
+  border-left: 0;
+}
 .wiki-hero-stage-info .wiki-hero-rating-track > span {
   background: color-mix(in srgb, var(--aov-raised) 80%, transparent);
 }
 /* Facts as two columns of label and value. */
-.wiki-hero-stage-info .wiki-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 28px;
-}
-.wiki-hero-stage-info .wiki-facts dd {
-  font-weight: 600;
-}
 .wiki-handbook-profile details {
   padding: 14px 0;
   border-top: 1px solid var(--aov-line);
@@ -288,48 +291,6 @@
 }
 .wiki-skill-read .wiki-skill-prose {
   margin-top: 12px;
-}
-.wiki-facts {
-  margin-block: 14px;
-}
-.wiki-facts > div {
-  font: var(--wiki-type-body);
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--aov-line);
-}
-.wiki-facts dt {
-  color: var(--aov-muted);
-}
-.wiki-facts dd {
-  font-variant-numeric: tabular-nums;
-}
-/* The rise per level sits under the level 1 value, quieter, as the game's attribute screen keeps it apart. */
-.wiki-fact-growth {
-  display: block;
-  font: var(--wiki-type-meta);
-  font-weight: 400;
-  color: var(--aov-muted);
-  text-align: end;
-}
-/* A stat's name opens its glossary term; it reads as a label until hovered. */
-.wiki-facts dt a {
-  color: inherit;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-}
-.wiki-facts dt a:hover {
-  color: var(--aov-accent);
-}
-.wiki-facts dt,
-.wiki-hero-ratings dt {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.wiki-fact-icon {
-  flex: none;
 }
 /* The game's advice on playing the hero: a small gold label over the text, held by a thin grey rule. */
 /* The game's advice: a soft panel a step lighter than the page, without a line on its side, the label in gold. */
@@ -420,7 +381,7 @@ button.wiki-handbook-action svg:first-child {
   display: inline-flex;
   min-height: 36px;
 }
-.wiki-handbook-compact .wiki-hero-ratings > div {
+.wiki-handbook-compact .wiki-hero-ratings {
   background: color-mix(in srgb, var(--aov-bg) 70%, transparent);
 }
 /* On the narrowest phones a label keeps to one line by giving up its mark. */
@@ -428,25 +389,6 @@ button.wiki-handbook-action svg:first-child {
   .wiki-handbook-compact .wiki-hero-ratings dt > svg {
     display: none;
   }
-}
-/* Facts as two columns of label and value, parted by thin rules like the wide layout. */
-.wiki-handbook-compact .wiki-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
-}
-.wiki-handbook-compact .wiki-facts > div {
-  font: var(--wiki-type-meta);
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 0;
-}
-.wiki-handbook-compact .wiki-facts dd {
-  color: var(--aov-text);
-  font-weight: 600;
-}
-.wiki-handbook-compact .wiki-fact-icon {
-  display: none;
 }
 
 /*
@@ -503,25 +445,39 @@ button.wiki-handbook-action svg:first-child {
  * The ratings as small tiles: the label on top, the score under it (difficulty also as a word), then the game's
  * segments across the tile.
  */
+/*
+ * The four ratings as one strip: a cell each, its label over the game's five segments, slanted like the game's bars.
+ * Two cells a row by default, the four in one row on the wide first screen.
+ */
 .wiki-hero-ratings {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-block: 16px 4px;
-}
-.wiki-hero-ratings > div {
-  display: grid;
-  min-width: 0;
-  align-content: start;
-  gap: 6px;
-  padding: 10px 12px 12px;
+  margin-block: 14px 4px;
+  overflow: hidden;
   border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--aov-surface) 86%, transparent);
 }
+.wiki-hero-ratings > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  align-items: center;
+  gap: 7px 8px;
+  padding: 9px 12px 11px;
+}
+.wiki-hero-ratings > div:nth-child(even) {
+  border-left: 1px solid var(--aov-line);
+}
+.wiki-hero-ratings > div:nth-child(n + 3) {
+  border-top: 1px solid var(--aov-line);
+}
 .wiki-hero-ratings dt {
   font: var(--wiki-type-meta);
+  display: inline-flex;
   min-width: 0;
-  color: var(--aov-muted);
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-text-soft);
   white-space: nowrap;
 }
 .wiki-hero-ratings dt > svg {
@@ -531,17 +487,27 @@ button.wiki-handbook-action svg:first-child {
 .wiki-hero-ratings dd {
   display: contents;
 }
+.wiki-hero-rating-word {
+  font: var(--wiki-type-meta);
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--aov-accent);
+  font-weight: 600;
+}
 .wiki-hero-rating-track {
   display: flex;
-  height: 6px;
+  grid-column: 1 / -1;
+  height: 5px;
   gap: 3px;
+  padding-inline: 2px;
 }
 .wiki-hero-rating-track > span {
   display: block;
   flex: 1;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 1px;
   background: var(--aov-raised);
+  transform: skewX(-24deg);
 }
 .wiki-handbook-compact .wiki-hero-rating-track > span {
   background: var(--aov-raised);
@@ -550,24 +516,6 @@ button.wiki-handbook-action svg:first-child {
   display: block;
   height: 100%;
   background: var(--aov-accent);
-}
-.wiki-hero-rating-value {
-  font: var(--wiki-type-meta);
-  display: flex;
-  align-items: baseline;
-  gap: 1px;
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-hero-rating-value strong {
-  font: var(--wiki-type-category);
-  color: var(--aov-text);
-}
-.wiki-hero-rating-word {
-  margin-right: auto;
-  padding-right: 8px;
-  color: var(--aov-accent);
-  font-weight: 600;
 }
 
 /*

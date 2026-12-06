@@ -31,12 +31,13 @@ public final class TitleReading {
                     "skin", "long tieng", "so su menh")),
             Map.entry(LibraryCategory.GUIDE, List.of("huong dan", "cach choi", "meo choi", "bi kip", "bi quyet",
                     "tips", "combo", "len do", "cach len", "bang ngoc", "phu hieu", "hoc vien", "tutorial", "guide",
-                    "kinh nghiem", "cam nang")),
+                    "kinh nghiem", "cam nang", "giai thich chieu thuc", "giai thich ky nang")),
             // The update word keeps its accents: without them it also matches the Vietnamese for "the most skilful".
             Map.entry(LibraryCategory.UPDATE, List.of("cập nhật", "phien ban", "can bang", "patch", "update",
                     "dieu chinh", "q&a", "may chu thu nghiem")),
+            // The official channel's hero spotlight series ("tam diem tuong") files with the heroes.
             Map.entry(LibraryCategory.HERO, List.of("tuong moi", "gioi thieu tuong", "ra mat tuong", "new hero",
-                    "hero moi", "thong tin tuong")),
+                    "hero moi", "thong tin tuong", "tam diem tuong")),
             Map.entry(LibraryCategory.HIGHLIGHT, List.of("highlight", "highlights", "top play", "top plays",
                     "top 3", "top 5", "top 10", "pentakill", "penta kill", "quadra kill", "khoanh khac",
                     "goc nhin tuyen thu", "pha xu ly", "best play", "best plays")),

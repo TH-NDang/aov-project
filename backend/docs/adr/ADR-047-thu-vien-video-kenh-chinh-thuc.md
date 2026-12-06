@@ -40,13 +40,19 @@ YouTube trên Stream (ADR-034) đã có khóa Data API, ngân sách lượt gọ
   theo tên và tên gọi khác của danh mục tham chiếu công khai của wiki-service (giữ dấu, nguyên từ, tên dài thắng tên ngắn
   nằm trong nó, viết liền dấu nháy như `Tel'Annas`/`TelAnnas`). Loại hay tướng biên tập viên đã sửa được giữ khi đọc lại;
   "Theo tiêu đề" trả cả hai về cách đọc tự động. Từ "cập nhật" giữ dấu khi so, vì bỏ dấu thì "đẳng cấp nhất" cũng khớp.
+  Loạt "Tâm điểm tướng" của kênh Garena Liên Quân Mobile vào loại Tướng mới, "Giải thích chiêu thức" vào Hướng dẫn
+  (06/12/2026).
   Sau mỗi lần khởi động, lần đọc nền đầu tiên đọc lại tiêu đề đã lưu (như nút "Đọc lại tiêu đề" của Admin), nên luật đọc
   mới và tướng mới của Wiki tự áp cho video cũ.
 - **Wiki:** mục "Video" (`/vi/video`, `/en/videos`) nhóm Tin tức: hàng Shorts, rồi từng loại; lọc Shorts, loại, theo tướng;
   trình xem Shorts dọc vuốt lên xuống (cả màn hình trên điện thoại, khung 9:16 trên máy tính), video dài mở trong trình phát
   của Wiki. Phần mô tả và nút tiếng của Wiki không nằm đè lên khung YouTube, để thanh thời gian và các nút của YouTube
-  luôn dùng được: trên máy tính chúng ở hai bên khung, trên điện thoại ở thanh trên và dưới khung. Trang tướng có mục "Kênh chính thức" với Shorts và video gắn tướng đó. Wiki chỉ nhận video `PUBLISHED`, chưa
-  `gone_at`.
+  luôn dùng được: trên máy tính chúng ở hai bên khung, trên điện thoại ở thanh trên và dưới khung. Trang tướng gom mọi
+  video vào một mục "Video" chia tab: "Tâm điểm & hướng dẫn" (video loại Tướng mới rồi Hướng dẫn gắn tướng đó), Shorts,
+  "Video khác" (video dài loại khác) và "Wiki chọn lọc" (video biên tập viên gắn trên wiki-service). Mỗi tab đếm mọi video
+  cùng loại theo `totalElements`; dải video chỉ hiện vài video mới nhất, ô cuối "+N" dẫn sang mục "Video" lọc theo tướng.
+  Trên ảnh tướng ở đầu trang có thẻ "Tâm điểm tướng" mở ngay video loại Tướng mới mới nhất (06/12/2026). Wiki chỉ nhận video
+  `PUBLISHED`, chưa `gone_at`.
 - **Admin:** trang "Kênh chính thức" (Quản lý game, `tournament:read`): thẻ kênh với số video đang hiện, ẩn, nháp, tiến độ
   lấy video cũ, lần đọc và lỗi cuối, công tắc "Đọc kênh" và "Tự hiện", nút "Lấy ngay", thêm kênh bằng link. Danh sách lọc
   theo dạng, trạng thái, loại, tướng, kênh, chưa gắn tướng, tìm theo tiêu đề; mỗi dòng đổi loại, gắn hoặc bỏ tướng, ẩn hoặc

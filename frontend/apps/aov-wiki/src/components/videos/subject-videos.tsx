@@ -159,6 +159,7 @@ export function VideoGallery({
   limit: wideLimit = 6,
   filters = true,
   headingLevel = 2,
+  headless = false,
   id,
 }: {
   videos: readonly PublicVideo[]
@@ -167,6 +168,8 @@ export function VideoGallery({
   limit?: number
   filters?: boolean
   headingLevel?: 2 | 3
+  /** Leaves the heading out where something around the gallery names it already, such as a tab. */
+  headless?: boolean
   id?: string
 }) {
   const { locale } = useWikiContext()
@@ -194,12 +197,14 @@ export function VideoGallery({
 
   return (
     <section className="wiki-videos" id={id} aria-label={heading}>
-      <div className="wiki-videos-heading">
-        <Heading>
-          {heading}
-          <small>{videos.length}</small>
-        </Heading>
-      </div>
+      {!headless && (
+        <div className="wiki-videos-heading">
+          <Heading>
+            {heading}
+            <small>{videos.length}</small>
+          </Heading>
+        </div>
+      )}
       {filters && purposes.length > 1 && (
         <div className="wiki-videos-filters" role="group" aria-label={text("Lọc video", "Filter videos")}>
           <button type="button" aria-pressed={!active} onClick={() => setPurpose(null)}>
@@ -260,30 +265,6 @@ export function useHeroVideos(heroId: string, selectedId?: string | null) {
       patchName: versioned.patchName,
     }
   }, [versioned])
-}
-
-/**
- * A shortcut in the hero banner: it plays the hero's videos where the reader is, because the gallery sits below the
- * skills. The gallery is the place to go only when none of them can play here.
- */
-export function HeroVideoButton({ heroId }: { heroId: string }) {
-  const { locale } = useWikiContext()
-  const { general, firstVideo } = useHeroVideos(heroId)
-  const videoParam = useVideoParam()
-  if (!general.length) return null
-  return (
-    <button
-      type="button"
-      className="wiki-hero-video-button"
-      onClick={() => {
-        if (firstVideo) videoParam.open(firstVideo, "ALL")
-        else document.getElementById("hero-videos")?.scrollIntoView({ block: "start" })
-      }}
-    >
-      <WikiIcon name="play" size={14} />
-      {wikiText(locale, "Video", "Videos")} · {general.length}
-    </button>
-  )
 }
 
 /** The block for one catalog entry; it renders nothing while the entry has no video. */
