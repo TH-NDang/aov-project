@@ -2,10 +2,12 @@ import type { GameSide, Participant, PublishedGame } from "@aov/community-contra
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { emblemSet, shownBuild } from "../../../lib/build-view"
+import { arcanaStones, emblemSet, shownBuild } from "../../../lib/build-view"
 import { loadoutWords } from "../../../lib/build-words"
 import { laneName } from "../../../lib/feed-words"
 import { present, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
+import { ArcanaPeek } from "./arcana-wheel"
+import { EmblemPeek } from "./emblem-set"
 import { LoadoutCard } from "./loadout-card"
 import { isMvp, nicknameOf } from "./loadout-names"
 import { ReferenceArt } from "./reference-art"
@@ -15,12 +17,13 @@ import "./watch-seat.css"
 const ROOM = { top: 72, right: 12, bottom: 12, left: 12 }
 
 /** What a game recorded of its players, so that every row keeps a place for it, and none where nothing was. */
-export type SeatParts = { kit: boolean; items: boolean }
+export type SeatParts = { kit: boolean; arcana: boolean; items: boolean }
 
 /**
  * One player of a side beside the video, on one row: the hero, with the turn of the draft it was picked at, who played
- * it, the spell, the main emblem and the plate of the game's MVP, and the items the player ended with, a faint place for
- * each slot nobody read. Pressed, it opens all that is recorded of the player.
+ * it, the spell, the main emblem, the arcana page and the plate of the game's MVP, and the items the player ended with,
+ * a faint place for each slot nobody read. Pointed at, the emblem shows the whole set where more of it is known, and
+ * the arcana page its stones. Pressed, the row opens all that is recorded of the player.
  */
 export function WatchSeat({
   game,
@@ -41,7 +44,9 @@ export function WatchSeat({
   const hero = referenceName(catalog, "heroes", seat.hero, text(...UNKNOWN_REFERENCE))
   const nickname = nicknameOf(game, seat)
   const mvp = isMvp(game, seat)
-  const main = emblemSet(seat)?.main[0]
+  const set = emblemSet(seat)
+  const main = set?.main[0]
+  const stones = arcanaStones(seat, catalog)
   const lane = laneName(seat.lane, text)
   const team = game.teams[side.teamId]
   const who = nickname ? text(`${nickname} chơi ${hero}`, `${nickname} playing ${hero}`) : hero
@@ -74,10 +79,17 @@ export function WatchSeat({
                 ) : (
                   <i title={text("Chưa rõ phụ trợ", "Spell not known")} />
                 )}
-                {main ? (
+                {set?.whole ? (
+                  <EmblemPeek catalog={catalog} set={set} />
+                ) : main ? (
                   <ReferenceArt catalog={catalog} kind="enchantments" selection={main.selection} />
                 ) : (
                   <i title={text("Chưa rõ phù hiệu", "Enchantment not known")} />
+                )}
+                {stones.length > 0 ? (
+                  <ArcanaPeek catalog={catalog} stones={stones} />
+                ) : (
+                  parts.arcana && <i data-arcana="" title={text("Chưa rõ bảng ngọc", "Arcana not known")} />
                 )}
                 {mvp && plate}
               </span>

@@ -6,6 +6,8 @@ import { watch } from "../../../components/watch-session"
 import { scoreAt } from "../../../lib/watch-place"
 import type { Chapter, Place, Story, WatchMatch } from "../../../lib/watch-types"
 import { gameWords, shortName, videoClock, type Say } from "../../../lib/watch-words"
+import { currentGame } from "./story-bar"
+import { GameTabs } from "./story-games"
 import { RoomIcon, RoomPress } from "./watch-icon"
 import "./watch-now.css"
 
@@ -44,10 +46,14 @@ function NowName({ match, place, chapter }: { match: WatchMatch; place: Place | 
   return <GoLink to={`/games/${chapter.game.id}`}>{gameWords(chapter.number, text)}</GoLink>
 }
 
-/** What of it, in words. The clock of a game is left to the video. */
-function useNowWords(place: Place | null) {
+/**
+ * What of it, in words. The clock of a game is left to the video; under the tabs of the games, so are the draft, which
+ * the bar under the video names, and a game without times, which the companion says is one.
+ */
+function useNowWords(place: Place | null, tabs: boolean) {
   const { text } = useStreamLocale()
   const count = useWatch((view) => view.count)
+  if (tabs && (place?.state === "DRAFT" || place?.state === "GAME")) return null
   if (place?.state === "BEFORE") {
     if (!place.next) return null
     const left = videoClock(Math.ceil(place.left))
@@ -122,17 +128,42 @@ function useAhead(place: Place | null): ReactNode {
   return null
 }
 
-/** Which game the video is in, what of it is on, and the way ahead. */
-export function WatchNow({ match }: { match: WatchMatch }) {
+/**
+ * Which game the video is in, what of it is on, and the way ahead. Beside or under a video told as a story the games
+ * stand as tabs, which say who won each and play it; the words and the way ahead follow them, under them short of room.
+ */
+export function WatchNow({ match, tabs }: { match: WatchMatch; tabs: boolean }) {
   const { text } = useStreamLocale()
   const now = useWatch((view) => (view.failure ? null : view.place))
   const chosen = useWatch((view) => view.chosen)
   const tap = useWatch((view) => view.tapNeeded)
   const place = now?.state === "UNKNOWN" ? null : now
   const chapter = place ? place.chapter : (match.story.chapters[chosen] ?? null)
-  const words = useNowWords(place)
+  const words = useNowWords(place, tabs)
   const asked = tap ? askedWords(text) : null
   const ahead = useAhead(place)
+  const marked = useWatch(currentGame)
+  const said = asked ? (
+    <p data-asked="">{asked}</p>
+  ) : (
+    words && <p data-spare={place?.state === "DRAFT" || undefined}>{words}</p>
+  )
+  if (tabs)
+    return (
+      <div className="tn-room-now" data-tabs="">
+        {/* The tabs say which game the companion tells of; a reader hears it as its heading. */}
+        <h2 className="sr-only">{gameWords(match.story.chapters[marked]?.number ?? 1, text)}</h2>
+        <div className="tn-room-tabs">
+          <GameTabs match={match} />
+        </div>
+        {(said || ahead) && (
+          <div className="tn-room-way">
+            {said}
+            {ahead && <div className="tn-room-ahead">{ahead}</div>}
+          </div>
+        )}
+      </div>
+    )
   return (
     <div className="tn-room-now">
       <div className="tn-room-game">
@@ -140,11 +171,7 @@ export function WatchNow({ match }: { match: WatchMatch }) {
           <NowName match={match} place={place} chapter={chapter} />
         </h2>
       </div>
-      {asked ? (
-        <p data-asked="">{asked}</p>
-      ) : (
-        words && <p data-spare={place?.state === "DRAFT" || undefined}>{words}</p>
-      )}
+      {said}
       {ahead && <div className="tn-room-ahead">{ahead}</div>}
     </div>
   )

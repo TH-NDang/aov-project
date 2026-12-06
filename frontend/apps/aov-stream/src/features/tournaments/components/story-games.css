@@ -1,5 +1,6 @@
 /* The story of a match on a phone: the games as tabs over the staff of the one being watched. */
 .tn-story-games {
+  --tabs-indent: 38px 12px;
   display: grid;
   height: 146px;
   align-content: start;
@@ -7,22 +8,36 @@
   padding-top: 8px;
   color: var(--hub-text);
 }
+/*
+ * The games as tabs. What holds them says how high they are (--tabs-height), how large the logos of the winners
+ * (--tabs-logo), how far in they stand (--tabs-indent), the room inside a tab (--tabs-pad, --tabs-pad-own for the
+ * game the video is in), how wide one may grow (--tabs-most) and how narrow it may shrink (--tabs-least): a tab that
+ * may not shrink past its words makes a row too long for its place scroll. Tabs are as wide as each other unless
+ * --tabs-basis is auto, which grows each from its words, so that the row asks no more room than they take; --tabs-word
+ * none leaves the game the video is in its number alone.
+ */
 .tn-story-list {
-  --stream-image-size: 16px;
+  --stream-image-size: var(--tabs-logo, 16px);
   --stream-image-radius: 4px;
+  position: relative;
   display: flex;
   min-width: 0;
-  height: 40px;
-  gap: 4px;
-  margin-inline: 38px 12px;
+  flex: 1 1 auto;
+  height: var(--tabs-height, 40px);
+  gap: var(--tabs-gap, 4px);
+  margin-inline: var(--tabs-indent, 0);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .tn-story-list > * {
   display: inline-flex;
-  min-width: 0;
-  flex: 1 1 0;
+  min-width: var(--tabs-least, 0);
+  max-width: var(--tabs-most, none);
+  flex: 1 1 var(--tabs-basis, 0);
   align-items: center;
   justify-content: center;
   gap: 4px;
+  padding-inline: var(--tabs-pad, 0);
   border-radius: 8px;
   background: rgb(255 255 255 / 6%);
   color: var(--hub-text-soft);
@@ -30,15 +45,29 @@
   font-weight: 600;
   line-height: 18px;
   white-space: nowrap;
+  transition: background-color 120ms;
+}
+.tn-story-list > button:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 11%);
+  color: var(--hub-text);
+}
+.tn-story-list > button:focus-visible {
+  outline-offset: -2px;
 }
 .tn-story-list > [aria-current] {
   min-width: max-content;
   flex-grow: 1.7;
   gap: 6px;
-  padding-inline: 6px;
+  padding-inline: var(--tabs-pad-own, 6px);
   background: color-mix(in srgb, var(--aov-stream-lavender) 24%, var(--aov-stream-night));
   color: var(--hub-text);
   font-weight: 700;
+}
+.tn-story-word {
+  display: var(--tabs-word, inline);
+}
+.tn-story-list > button[aria-current]:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--aov-stream-lavender) 30%, var(--aov-stream-night));
 }
 @media (forced-colors: active) {
   .tn-story-list > * {

@@ -51,7 +51,7 @@ const sideOf = (chapter: Chapter, team: WatchTeam | null) => (team && chapter.si
 const laneOf = (chapter: Chapter, team: WatchTeam | null) =>
   team ? (teamsDown(chapter)[0] === team ? "up" : "down") : undefined
 
-/** One mark: a button that plays the video from a little before it. */
+/** One mark: a button that plays the video from a little before it, or a fight from its beginning. */
 function StaffMarkView({
   cell,
   mark,
@@ -70,8 +70,14 @@ function StaffMarkView({
   refer(element: HTMLButtonElement | null): void
 }) {
   const { chapter } = cell
-  const style = { "--x": `${mark.x}px` } as CSSProperties
-  const team = mark.kind === "OBJECTIVE" || mark.kind === "KILL" ? mark.team : mark.mark.team
+  const style = { "--x": `${mark.x}px`, "--long": mark.kind === "FIGHT" ? `${mark.end - mark.x}px` : undefined }
+  // A trade of skills went to neither side, whoever lost more lives in it.
+  const team =
+    mark.kind === "OBJECTIVE" || mark.kind === "KILL"
+      ? mark.team
+      : mark.kind === "FIGHT" && mark.fight.trade
+        ? null
+        : mark.mark.team
   return (
     <button
       ref={refer}
@@ -81,7 +87,7 @@ function StaffMarkView({
       data-lane={laneOf(chapter, team)}
       data-side={sideOf(chapter, team)}
       data-highlight={(mark.kind === "FIGHT" && mark.fight.highlight) || undefined}
-      style={style}
+      style={style as CSSProperties}
       tabIndex={stop ? 0 : -1}
       aria-label={label}
       title={label}
@@ -94,7 +100,6 @@ function StaffMarkView({
           {mark.count > 1 && <small>{mark.count}</small>}
         </>
       )}
-      {mark.kind === "FIGHT" && mark.fight.number}
     </button>
   )
 }
@@ -125,8 +130,9 @@ function StaffHeads({ match, chapter, names }: { match: WatchMatch; chapter: Cha
 
 /**
  * The game the video is in, along its own line as the recorder of the Admin shows it: what each team took in its lane,
- * the fights on the line between them, the minutes under it, and the place of the video. A press plays from there:
- * a mark from a little before it. The marks take the keys, one stop for them all, moved along by the arrows.
+ * each fight as the stretch of the play it took, under what was taken in it, the minutes under the line, and the place
+ * of the video. A press plays from there: a mark from a little before it, a fight from its beginning. The marks take
+ * the keys, one stop for them all, moved along by the arrows.
  */
 export function WatchStaff({
   match,
@@ -170,6 +176,11 @@ export function WatchStaff({
 
   if (!chapter || !cell) return null
   const at = (event: MouseEvent<HTMLElement>) => event.clientX - event.currentTarget.getBoundingClientRect().left
+  // Whether the pointer is on the line between the lanes, where the fights are read before the marks near them.
+  const online = (event: MouseEvent<HTMLElement>) => {
+    const y = event.clientY - event.currentTarget.getBoundingClientRect().top
+    return y >= sizes.lane && y <= sizes.lane + sizes.line
+  }
   const move = (way: number, event: KeyboardEvent) => {
     event.preventDefault()
     const next = Math.min(pressed.length - 1, Math.max(0, way))
@@ -204,11 +215,12 @@ export function WatchStaff({
         ref={plane}
         className="tn-watch-staff-plane"
         onPointerMove={(event) => {
-          if (event.pointerType === "mouse") setRead(staffRead(cell, marks, at(event), NEAR))
+          if (event.pointerType === "mouse") setRead(staffRead(cell, marks, at(event), NEAR, online(event)))
         }}
         onPointerLeave={() => setRead(null)}
         onClick={(event) => {
-          if (!(event.target as HTMLElement).closest("button")) play(staffRead(cell, marks, at(event), NEAR))
+          if (!(event.target as HTMLElement).closest("button"))
+            play(staffRead(cell, marks, at(event), NEAR, online(event)))
         }}
       >
         {cell.parts.map(({ part, left, width: long }) => (

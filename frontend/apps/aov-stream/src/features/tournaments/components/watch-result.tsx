@@ -4,7 +4,7 @@ import { BAN_FACE, BanSign } from "@aov/ui/components/draft-marks"
 import { ObjectiveMark } from "../../../components/objective-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { lineupRecord } from "../../../lib/build-view"
+import { arcanaStones, lineupRecord } from "../../../lib/build-view"
 import { draftTurns } from "../../../lib/series-model"
 import { clock, LANES, present, referenceName } from "../../../lib/tournament-model"
 import { countsAt, teamsDown } from "../../../lib/watch-place"
@@ -178,7 +178,9 @@ export function ResultBoard({ match, chapter }: { match: WatchMatch; chapter: Ch
   const turns = useMemo(() => draftTurns(game), [game])
   const parts = useMemo(() => {
     const record = lineupRecord(game)
-    return { kit: record.spells + record.enchantments > 0, items: record.items > 0 }
+    const seats = game.content.sides.flatMap((side) => side.participants)
+    const arcana = seats.some((seat) => arcanaStones(seat, game.catalog).length > 0)
+    return { kit: record.spells + record.enchantments > 0 || arcana, arcana, items: record.items > 0 }
   }, [game])
   const team = (key: WatchTeam) => (
     <section className="tn-room-team" aria-label={shortName(match, key)}>

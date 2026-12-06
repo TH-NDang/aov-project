@@ -1,9 +1,11 @@
-/* Both teams around the score, in the middle of the line over the video; each with how many games it has won. */
+/*
+ * Both teams around the score, in the middle of the line over the video. Once the match is decided it shows as a result
+ * shows everywhere: the score of the winner green, the loser grey with its logo faded.
+ */
 .tn-room-score {
   --stream-image-size: 30px;
   --stream-image-radius: 7px;
   --stream-image-plate: transparent;
-  --pip: 12px;
   --points: 26px;
   display: flex;
   min-width: 0;
@@ -25,43 +27,20 @@
   flex-direction: row-reverse;
   text-align: right;
 }
-.tn-room-club > span:last-child {
-  display: grid;
+.tn-room-club > b {
   min-width: 0;
-  gap: 4px;
-}
-.tn-room-club b {
   max-width: 18ch;
   overflow: hidden;
   font-weight: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* How many games decide the match, and how many of them a team has. */
-.tn-room-pips {
-  display: flex;
-  gap: 3px;
+.tn-room-club[data-lost] {
+  color: var(--result-lost);
+  font-weight: 600;
 }
-.tn-room-club[data-team="B"] .tn-room-pips {
-  justify-content: flex-end;
-}
-.tn-room-pips > i {
-  width: var(--pip);
-  height: 3px;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 30%);
-}
-.tn-room-pips > i[data-won] {
-  background: var(--hub-accent);
-}
-@media (forced-colors: active) {
-  .tn-room-pips > i {
-    border: 1px solid;
-  }
-  .tn-room-pips > i[data-won] {
-    background: CanvasText;
-    forced-color-adjust: none;
-  }
+.tn-room-club[data-lost] > .tn-room-logo {
+  opacity: var(--result-lost-logo);
 }
 .tn-room-points {
   display: flex;
@@ -81,10 +60,16 @@
   font-style: normal;
   font-weight: 400;
 }
+.tn-room-points > b[data-won] {
+  color: var(--result-won);
+}
+.tn-room-points > b[data-lost] {
+  color: var(--result-lost);
+  font-weight: 600;
+}
 @container tn-room-over (max-width: 640px) {
   .tn-room-score {
     --stream-image-size: 26px;
-    --pip: 9px;
     --points: 22px;
     gap: 10px;
   }
@@ -96,7 +81,6 @@
 @container tn-room-over (max-width: 340px) {
   .tn-room-score {
     --stream-image-size: 22px;
-    --pip: 7px;
     --points: 20px;
     gap: 8px;
   }

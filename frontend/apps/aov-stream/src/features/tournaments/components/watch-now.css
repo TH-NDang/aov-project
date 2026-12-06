@@ -33,7 +33,7 @@
   outline-offset: -2px;
 }
 /* Short of room the words wrap before the name of the game is cut. */
-.tn-room-now > p {
+:is(.tn-room-now, .tn-room-way) > p {
   min-width: 50px;
   flex: 0 100000 auto;
   margin: 0;
@@ -42,7 +42,7 @@
   line-height: 20px;
   font-variant-numeric: tabular-nums;
 }
-.tn-room-now > p[data-asked] {
+:is(.tn-room-now, .tn-room-way) > p[data-asked] {
   color: var(--hub-accent-strong);
   font-weight: 600;
 }
@@ -83,7 +83,7 @@
   min-height: 38px;
   gap: 8px;
 }
-.tn-room[data-density="tight"] .tn-room-now > p {
+.tn-room[data-density="tight"] :is(.tn-room-now, .tn-room-way) > p {
   font-size: 13px;
   line-height: 16px;
 }
@@ -104,4 +104,56 @@
 /* Beside the video it is as high as the line over it, at any size. */
 .tn-room[data-shape="side"] .tn-room-now {
   min-height: var(--room-top-h);
+}
+/*
+ * The games as tabs, then the words and the way ahead, which keep to the end of the line; where they do not fit after
+ * the tabs, they take the line under them, the words at its start. The tabs fill what the line leaves.
+ */
+.tn-room-now[data-tabs] {
+  --tabs-height: 36px;
+  --tabs-logo: 22px;
+  --tabs-most: 120px;
+  --tabs-least: max-content;
+  --tabs-basis: auto;
+  --tabs-pad: 6px;
+  --tabs-pad-own: 10px;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 4px 12px;
+  padding-block: 8px;
+}
+.tn-room-tabs {
+  display: flex;
+  min-width: 0;
+  flex: 1000 1 auto;
+}
+.tn-room-way {
+  display: flex;
+  min-width: 0;
+  min-height: var(--room-target);
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.tn-room-way > p {
+  flex: 0 1 auto;
+  margin-right: auto;
+}
+/* Beside a narrow video, or under a turned phone's line, the tabs are smaller and the game on is its number alone. */
+@container tn-room-side (max-width: 300px) {
+  .tn-room-now[data-tabs] {
+    --tabs-height: 32px;
+    --tabs-logo: 18px;
+    --tabs-pad: 3px;
+    --tabs-pad-own: 6px;
+    --tabs-gap: 3px;
+    --tabs-word: none;
+    column-gap: 8px;
+  }
+}
+/* Under the line of a turned phone the way ahead takes the line under the tabs, as close to them as it can. */
+.tn-room[data-shape="turned"] .tn-room-now[data-tabs] {
+  gap: 2px 8px;
+  padding-block: 4px;
 }

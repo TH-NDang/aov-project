@@ -1,6 +1,6 @@
 /*
- * One player beside the video, on one row: the hero, then who played it over the spell and the main emblem, then the
- * items; a wide companion has the spell and the emblem beside the name. The room says how large the parts are by the
+ * One player beside the video, on one row: the hero, then who played it over the spell, the main emblem and the arcana
+ * wheel, then the items; a wide companion has them beside the name. The room says how large the parts are by the
  * height of its video (--room-seat, --room-seat-pad, --room-kit, --room-name); the items grow with the width of the
  * companion, within bounds, and are never higher than the hero. The whole row is the button that opens the card.
  */
@@ -98,6 +98,7 @@
 .tn-seat-kit {
   --reference-size: var(--seat-kit);
   --reference-radius: 50%;
+  --wheel: calc(var(--seat-kit) + 4px);
   display: flex;
   align-self: start;
   align-items: center;
@@ -125,6 +126,9 @@
 .tn-seat-kit > i {
   width: var(--seat-kit);
   border-radius: 50%;
+}
+.tn-seat-kit > i[data-arcana] {
+  width: var(--wheel);
 }
 .tn-seat-items > i {
   width: var(--seat-item);

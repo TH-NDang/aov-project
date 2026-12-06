@@ -66,13 +66,26 @@ function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; sh
   )
 }
 
-/** Beside or under the video: what is on, and the draft, the lineups and the end of the game on it. */
-function Companion({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; shape: RoomShape }) {
+/**
+ * Beside or under the video: what is on, and the draft, the lineups and the end of the game on it. Where the story of
+ * the match runs under the video the games head it as tabs, but on a phone, whose bar has them already.
+ */
+function Companion({
+  match,
+  facts,
+  shape,
+  kind,
+}: {
+  match: WatchMatch
+  facts: RoomFacts
+  shape: RoomShape
+  kind: RoomBar
+}) {
   const turned = shape.shape === "turned"
   const stacked = shape.shape === "stack"
   return (
     <>
-      <WatchNow match={match} />
+      <WatchNow match={match} tabs={kind === "STORY" && !shape.phone} />
       <Body match={match} facts={facts} shape={shape} />
       <WatchTools match={match} stacked={stacked} bare={turned || shape.density === "tight"} />
     </>
@@ -128,7 +141,7 @@ export function WatchInside({
   const barWidth = beside ? shape.video.width + shape.companion : width
   const companion = (
     <aside key="companion" className="tn-room-side" aria-label={text("Theo dõi trận", "Following the match")}>
-      <Companion match={match} facts={facts} shape={shape} />
+      <Companion match={match} facts={facts} shape={shape} kind={kind} />
     </aside>
   )
   const bar = (

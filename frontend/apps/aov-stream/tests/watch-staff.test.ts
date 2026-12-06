@@ -1,8 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { staffBars } from "../src/lib/watch-bar.ts"
-import { ICON, staffMarks, staffRead, staffTicks, type StaffMark } from "../src/lib/watch-staff.ts"
-import { storyOf } from "../src/lib/watch-story.ts"
+import type { Fight } from "@aov/community-contracts"
+import { pressAt, staffBars } from "../src/lib/watch-bar.ts"
+import { ICON, LEAST_FIGHT, staffMarks, staffRead, staffTicks, type StaffMark } from "../src/lib/watch-staff.ts"
+import { leadIn, storyOf } from "../src/lib/watch-story.ts"
 import type { WatchTeam } from "../src/lib/watch-types.ts"
 import { SGP_BME, watchGames } from "./fixtures/watch.ts"
 
@@ -65,4 +66,47 @@ test("a press near a mark plays from the mark, and elsewhere from its own place"
   assert.equal(Math.round(draft.second), 3155)
   // Between the draft and the play there is nothing to press.
   assert.equal(staffRead(cell, marks, 302.5, 10), null)
+})
+
+test("a fight is the stretch of the play it took, drawn under what was taken in it and read from its beginning", () => {
+  const [game] = watchGames([SGP_BME[0]!], 7)
+  const fight = (id: string, from: number, to: number, known: Partial<Fight> = {}): Fight => ({
+    id,
+    fromSeconds: from,
+    toSeconds: to,
+    highlight: false,
+    ...known,
+  })
+  game!.content.timeline = {
+    pauses: [],
+    events: [
+      { id: "e1", kind: "OBJECTIVE", objective: "TURRET", atSeconds: 400, side: "RED" },
+      { id: "e2", kind: "OBJECTIVE", objective: "ABYSSAL_DRAGON", atSeconds: 330, side: "RED" },
+    ],
+    fights: [fight("long", 300, 360, { favoured: "RED", redKills: 3, blueKills: 1 }), fight("short", 100, 101)],
+  }
+  const fought = storyOf([game!])
+  const one = staffBars(fought, 0, 1000).shown.cells[0]!
+  const marks = staffMarks(one)
+  const zones = marks.flatMap((mark) => (mark.kind === "FIGHT" ? [mark] : []))
+  assert.deepEqual(
+    marks.map(({ kind }) => kind),
+    ["FIGHT", "FIGHT", "OBJECTIVE", "OBJECTIVE"],
+  )
+  const [short, long] = zones
+  // A long fight keeps its place, from its first blow to its last; a short one is never too narrow to be seen.
+  const play = one.parts.find(({ part }) => part.kind === "PLAY")!
+  const at = (second: number) => play.left + ((second - play.part.from) / play.part.seconds) * play.width
+  assert.ok(Math.abs(long!.x - at(long!.fight.second!)) < 1e-6)
+  assert.ok(Math.abs(long!.end - at(long!.fight.until!)) < 1e-6)
+  assert.ok(Math.abs(short!.end - short!.x - LEAST_FIGHT) < 1e-6)
+  // Inside it, a fight is what the staff reads but for the icons over it in the lanes, and it plays from its beginning.
+  const dragon = marks.find((mark) => mark.kind === "OBJECTIVE" && mark.objective === "ABYSSAL_DRAGON")!
+  assert.ok(dragon.x > long!.x && dragon.x < long!.end)
+  assert.equal(staffRead(one, marks, dragon.x + 2, 10)!.mark, dragon.mark)
+  const read = staffRead(one, marks, dragon.x + 2, 10, true)!
+  assert.equal(read.mark, long!.mark)
+  assert.equal(read.x, long!.x)
+  assert.equal(pressAt(read)!.second, leadIn(long!.fight.second!))
+  assert.equal(staffRead(one, marks, (long!.x + long!.end) / 2 + 20, 10)!.mark, long!.mark)
 })

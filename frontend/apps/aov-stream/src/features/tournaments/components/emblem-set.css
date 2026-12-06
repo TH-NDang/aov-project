@@ -59,3 +59,62 @@
   background: var(--hub-sunken);
   aspect-ratio: 1;
 }
+/* The main emblem of a seat, which shows the whole set when pointed at; ringed while the card stands over it. */
+.tn-emblem-peek {
+  display: flex;
+  flex: none;
+  border-radius: 50%;
+}
+.tn-emblem-peek[data-state="open"] {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 1px;
+}
+/* Pointed at, the set large, beside it each emblem with its name: the main branch first, the main one bright. */
+.tn-emblem-popup {
+  --card-arrow-fill: var(--aov-popover);
+  --emblem-mini: 24px;
+  display: grid;
+  width: 304px;
+  max-width: calc(100vw - 24px);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+}
+.tn-emblem-popup small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--hub-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.tn-emblem-popup ul + small {
+  margin-top: 8px;
+}
+.tn-emblem-popup ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 2px;
+  list-style: none;
+}
+.tn-emblem-popup li {
+  --reference-size: 22px;
+  --reference-radius: 50%;
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  gap: 8px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-emblem-popup li[data-main] {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+.tn-emblem-popup li > span + span {
+  min-width: 0;
+  flex: 1;
+}
