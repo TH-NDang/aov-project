@@ -164,13 +164,21 @@ public final class CompetitionFixture {
 
         /** Records the draft: the bans of both sides in turn from the blue one, then their picks the same way. */
         public Game drafted() {
+            return draftedUntil((BANS + LANES.size()) * 2);
+        }
+
+        /** Records the first turns of the draft, as while it is under way: the later bans and picks are still open. */
+        public Game draftedUntil(int count) {
             var turns = new ArrayList<Map<String, Object>>();
-            for (var kind : Map.of("BAN", bans, "PICK", picks).entrySet().stream().sorted(Map.Entry.comparingByKey())
-                    .toList()) {
+            for (var kind : List.of(Map.entry("BAN", bans), Map.entry("PICK", picks))) {
                 for (int place = 0; place < kind.getValue().get("BLUE").size(); place++) {
                     for (var side : List.of("BLUE", "RED")) {
-                        turns.add(Map.of("order", turns.size() + 1, "kind", kind.getKey(), "side", side, "hero",
-                                kind.getValue().get(side).get(place)));
+                        if (turns.size() < count) {
+                            turns.add(Map.of("order", turns.size() + 1, "kind", kind.getKey(), "side", side, "hero",
+                                    kind.getValue().get(side).get(place)));
+                        } else {
+                            kind.getValue().get(side).set(place, Map.of());
+                        }
                     }
                 }
             }

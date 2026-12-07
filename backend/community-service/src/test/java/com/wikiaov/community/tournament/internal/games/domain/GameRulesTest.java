@@ -61,6 +61,17 @@ class GameRulesTest {
     }
 
     @Test
+    void onlyAHeroOfTheLineUpsIsAnOpenPick() {
+        assertThat(GameRules.openPick("sides[1].participants[4].hero")).isTrue();
+
+        assertThat(GameRules.openPick("sides[1].participants[4].hero.unavailableInPatch")).isFalse();
+        assertThat(GameRules.openPick("sides[1].participants[4].lane")).isFalse();
+        assertThat(GameRules.openPick("sides[0].participants.five")).isFalse();
+        assertThat(GameRules.openPick("sides[0].teamId")).isFalse();
+        assertThat(GameRules.openPick("draft.turns[3].hero")).isFalse();
+    }
+
+    @Test
     void aGameNamesALocaleTheCatalogCanAnswerOrNoneYet() {
         for (String supported : List.of("vi-VN", "en-US")) {
             assertThat(GameRules.violations(withLocale(supported), false, null)).isEmpty();
