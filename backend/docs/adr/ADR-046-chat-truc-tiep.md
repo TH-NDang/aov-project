@@ -37,8 +37,9 @@ trong 1 phút (429 `LIVE_CHAT_TOO_FAST` kèm `retryAfterSeconds`). Người vi�
   cho một phòng. Hết quota, hoặc YouTube trả lỗi quota, thì chat YouTube tạm dừng (`PAUSED`) tới ngày sau, chat của site
   vẫn chạy.
 - Tối đa 3 phòng đọc YouTube cùng lúc; phòng thứ tư thấy `PAUSED`.
-- Khóa riêng `YOUTUBE_CHAT_API_KEY` (một project Google khác) thì chat có quota 10.000 của riêng nó; trống thì dùng
-  `YOUTUBE_API_KEY`. Khóa đi trong header `X-Goog-Api-Key`.
+- `YOUTUBE_CHAT_API_KEY` là khóa riêng của chat nếu muốn; trống thì dùng `YOUTUBE_API_KEY`. Hai khóa phải cùng một
+  project Google và chung quota của project đó: chính sách YouTube (Developer Policies III.D.1) cho mỗi ứng dụng đúng một
+  project, nên tạo project thứ hai không phải cách thêm quota. Khóa đi trong header `X-Goog-Api-Key`.
 - Giữ tin có chữ (tin thường, Super Chat, Super Sticker, thành viên mới, mốc thành viên, tặng thành viên); tin bị YouTube
   xóa thì gỡ khỏi người xem; `chatEndedEvent` hay `offlineAt` thì chat YouTube thành `ENDED`.
 
@@ -58,8 +59,9 @@ gửi model. Người vào sau nhận ngay các bản dịch đã có.
 
 - Tin YouTube không lưu, nên khởi động lại service thì phòng chỉ còn tin của site; tin YouTube đọc lại từ trang hiện tại
   của YouTube.
-- Quota mặc định chỉ đủ khoảng 2 giờ chat YouTube một ngày. Muốn cả ngày thì đặt `YOUTUBE_CHAT_API_KEY` của project khác
-  và nâng `COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS` (khoảng 9500).
+- Quota mặc định chỉ đủ khoảng 2 giờ chat YouTube một ngày. Muốn nhiều hơn thì nâng `COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS`
+  trong 10.000 đơn vị của project, đọc thưa hơn (`COMMUNITY_LIVE_CHAT_YOUTUBE_INTERVAL`), hoặc xin YouTube thêm quota qua
+  mẫu kiểm tra tuân thủ (miễn phí; quota YouTube không tính tiền và không mua thêm được).
 - Phòng nằm trong bộ nhớ của một tiến trình. Hai tiến trình cùng chạy vẫn đúng tin của site (đọc lại DB), nhưng mỗi tiến
   trình đọc YouTube riêng.
 - Dịch tốn theo lượng tin chứ không theo số người xem; phòng rất đông có thể chạm giới hạn giờ, khi đó tin mới hiện bản
