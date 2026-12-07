@@ -1,5 +1,5 @@
 import type { CSSProperties, FocusEvent, ReactNode } from "react"
-import { ObjectiveMark } from "../../../components/objective-mark"
+import { ObjectiveMark, useGrown } from "../../../components/objective-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { watch } from "../../../components/watch-session"
 import { pressAt } from "../../../lib/watch-bar"
@@ -10,7 +10,7 @@ import { readWords } from "../../../lib/watch-words"
 import "./watch-staff-mark.css"
 
 /** What a press on a mark plays, and what it says. */
-function readOf(cell: BarCell, { mark, x }: StaffMark): BarRead {
+export function markRead(cell: BarCell, { mark, x }: StaffMark): BarRead {
   const part = cell.parts.find(({ part }) => mark.second >= part.from && mark.second <= part.to)?.part ?? null
   return { cell, part, second: mark.second, mark, x }
 }
@@ -50,18 +50,14 @@ export function StaffMarkView({
   refer(element: HTMLButtonElement | null): void
 }): ReactNode {
   const { text } = useStreamLocale()
+  const grown = useGrown()
   const { chapter } = cell
-  const read = readOf(cell, mark)
-  const { time, what } = readWords(read, match, text)
+  const read = markRead(cell, mark)
+  const { time, what } = readWords(read, match, text, grown)
   const label = [text(`Xem từ ${time}`, `Watch from ${time}`), what].filter(Boolean).join(": ")
   const style = { "--x": `${mark.x}px`, "--long": mark.kind === "FIGHT" ? `${mark.end - mark.x}px` : undefined }
   // A trade of skills went to neither side, whoever lost more lives in it.
-  const team =
-    mark.kind === "OBJECTIVE" || mark.kind === "KILL"
-      ? mark.team
-      : mark.kind === "FIGHT" && mark.fight.trade
-        ? null
-        : mark.mark.team
+  const team = mark.kind === "OBJECTIVE" ? mark.team : mark.kind === "FIGHT" && mark.fight.trade ? null : mark.mark.team
   return (
     <button
       ref={refer}
@@ -74,13 +70,17 @@ export function StaffMarkView({
       style={style as CSSProperties}
       tabIndex={stop ? 0 : -1}
       aria-label={label}
-      title={label}
       onFocus={onFocus}
       onClick={() => playRead(read)}
     >
       {mark.kind === "OBJECTIVE" && (
         <>
-          <ObjectiveMark objective={mark.objective} size={icon} side={sideOf(chapter, team)} />
+          <ObjectiveMark
+            objective={mark.objective}
+            size={icon}
+            side={sideOf(chapter, team)}
+            at={mark.mark.moment?.at}
+          />
           {mark.count > 1 && <small>{mark.count}</small>}
         </>
       )}

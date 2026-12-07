@@ -74,7 +74,7 @@ test("an even fight where nobody died and nothing was taken is a trade of skills
   assert.equal(fights[2]!.lives, null, "lives nobody counted stay unknown")
 })
 
-test("a game recorded before fights keeps its kills and notes, each with the kills up to it", () => {
+test("a game recorded before fights tells its objectives and notes, and none of the kills written down one by one", () => {
   const { rows, fights } = fightStory({
     timeline: {
       pauses: [],
@@ -85,6 +85,15 @@ test("a game recorded before fights keeps its kills and notes, each with the kil
           kind: "KILL",
           killer: { side: "RED", lane: "MID" },
           victim: { side: "BLUE", lane: "TOP" },
+          assists: [{ side: "RED", lane: "JUNGLE" }],
+        },
+        {
+          id: "t",
+          atSeconds: 180,
+          kind: "OBJECTIVE",
+          objective: "TURRET",
+          side: "RED",
+          by: { side: "RED", lane: "MID" },
         },
         { id: "k1", atSeconds: 100, kind: "KILL", killer: { side: "BLUE", lane: "JUNGLE" } },
         { id: "n", atSeconds: 150, kind: "NOTE", title: "Đổi đường" },
@@ -93,11 +102,10 @@ test("a game recorded before fights keeps its kills and notes, each with the kil
   })
   assert.equal(fights, 0)
   assert.deepEqual(
-    (rows as MomentRow[]).map((row) => [row.event.id, row.side, row.kills.BLUE, row.kills.RED]),
+    (rows as MomentRow[]).map((row) => [row.event.id, row.side]),
     [
-      ["k1", "BLUE", 1, 0],
-      ["n", null, 1, 0],
-      ["k2", "RED", 1, 1],
+      ["n", null],
+      ["t", "RED"],
     ],
   )
 })

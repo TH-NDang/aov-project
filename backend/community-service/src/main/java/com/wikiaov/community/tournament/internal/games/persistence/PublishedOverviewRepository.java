@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
+/** Counts the published games; one whose draft is under way waits until every hero is picked. */
 public interface PublishedOverviewRepository extends Repository<GameRecord, UUID> {
     interface SummaryRow {
         UUID getId();
@@ -24,12 +25,14 @@ public interface PublishedOverviewRepository extends Repository<GameRecord, UUID
                    ROW_NUMBER() OVER (PARTITION BY published_snapshot->'series'->>'tournamentId'
                                       ORDER BY published_at DESC,id DESC) AS position
               FROM tournament.game WHERE published_at IS NOT NULL AND published_snapshot IS NOT NULL
+               AND (published_snapshot->>'drafting') IS DISTINCT FROM 'true'
         )
         SELECT CAST(group_id AS uuid) AS id, CAST(content AS text) AS "contentJson", game_count AS "gameCount"
           FROM observations WHERE position=1 ORDER BY published_at DESC,group_id
         """, countQuery = """
         SELECT COUNT(DISTINCT published_snapshot->'series'->>'tournamentId')
           FROM tournament.game WHERE published_at IS NOT NULL AND published_snapshot IS NOT NULL
+           AND (published_snapshot->>'drafting') IS DISTINCT FROM 'true'
         """, nativeQuery = true)
     Page<SummaryRow> tournaments(Pageable page);
 
@@ -42,6 +45,7 @@ public interface PublishedOverviewRepository extends Repository<GameRecord, UUID
                    ROW_NUMBER() OVER (PARTITION BY published_snapshot->'content'->>'seriesId'
                                       ORDER BY published_at DESC,id DESC) AS position
               FROM tournament.game WHERE published_at IS NOT NULL AND published_snapshot IS NOT NULL
+               AND (published_snapshot->>'drafting') IS DISTINCT FROM 'true'
                AND (CAST(:tournamentId AS text) IS NULL
                     OR published_snapshot->'series'->>'tournamentId'=CAST(:tournamentId AS text))
         )
@@ -50,6 +54,7 @@ public interface PublishedOverviewRepository extends Repository<GameRecord, UUID
         """, countQuery = """
         SELECT COUNT(DISTINCT published_snapshot->'content'->>'seriesId')
           FROM tournament.game WHERE published_at IS NOT NULL AND published_snapshot IS NOT NULL
+           AND (published_snapshot->>'drafting') IS DISTINCT FROM 'true'
            AND (CAST(:tournamentId AS text) IS NULL
                 OR published_snapshot->'series'->>'tournamentId'=CAST(:tournamentId AS text))
         """, nativeQuery = true)

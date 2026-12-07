@@ -1,6 +1,7 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react"
 import { Link } from "react-router"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
+import { Tip } from "../../../components/stream-tip"
 import { useWatch } from "../../../components/use-watch"
 import "./watch-icon.css"
 
@@ -20,13 +21,12 @@ export function RoomIcon({
   ...button
 }: Press & { icon: StreamIconName; label: string; size?: number; shortcut?: string; words?: boolean }) {
   const keys = useWatch((view) => view.keys)
-  const title = shortcut && keys ? `${label} (${shortcut})` : label
-  return (
+  const said = shortcut && keys ? `${label} (${shortcut})` : label
+  const press = (
     <button
       type="button"
       {...button}
       className={["tn-room-icon", className].filter(Boolean).join(" ")}
-      title={words ? undefined : title}
       aria-label={words ? undefined : label}
       data-words={words || undefined}
     >
@@ -34,6 +34,7 @@ export function RoomIcon({
       {words && <span>{label}</span>}
     </button>
   )
+  return words ? press : <Tip label={said}>{press}</Tip>
 }
 
 /** The round buttons at the end of a line, whose signs keep to the margin. */

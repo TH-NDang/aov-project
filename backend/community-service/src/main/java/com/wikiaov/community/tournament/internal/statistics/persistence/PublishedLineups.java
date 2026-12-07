@@ -10,9 +10,9 @@ import tools.jackson.databind.ObjectReader;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The published games, cut down to their bans, picks, builds and results. Native SQL because it takes parts of the
- * jsonb snapshots: {@code jsonb_to_record} unpacks each snapshot once, where one {@code ->} per part would unpack it
- * again every time.
+ * The published games whose draft is done, cut down to their bans, picks, builds and results. Native SQL because it
+ * takes parts of the jsonb snapshots: {@code jsonb_to_record} unpacks each snapshot once, where one {@code ->} per part
+ * would unpack it again every time.
  */
 @Repository
 public class PublishedLineups {
@@ -49,10 +49,11 @@ public class PublishedLineups {
                                                  AS k(id text, code text, name text, "iconUrl" text, tier integer)
                                            GROUP BY kind) AS kinds)) AS text)
           FROM tournament.game g
-         CROSS JOIN LATERAL jsonb_to_record(g.published_snapshot) AS part(content jsonb, catalog jsonb, players jsonb)
+         CROSS JOIN LATERAL jsonb_to_record(g.published_snapshot)
+               AS part(content jsonb, catalog jsonb, players jsonb, drafting boolean)
          CROSS JOIN LATERAL jsonb_to_record(part.content) AS content("seriesId" text, number integer, winner text,
                       "durationSeconds" integer, "mvpPlayerId" text, draft jsonb, sides jsonb)
-         WHERE g.published_at IS NOT NULL
+         WHERE g.published_at IS NOT NULL AND part.drafting IS NOT TRUE
            AND g.published_snapshot->'series'->>'tournamentId' = CAST(:tournamentId AS text)
          ORDER BY g.published_at DESC, g.id
         """;

@@ -154,13 +154,9 @@ export function marksOf(cell: BarCell): BarMark[] {
       marks.push({ ...mark, x, height: height ?? MARK_HEIGHTS[mark.kind], at, second })
     }
     if (part.kind === "PLAY") {
-      const counted = chapter.fights.filter((fight) => fight.lives)
-      for (const moment of chapter.moments) {
-        // A kill inside a fight that counted its lives is one of them.
-        if (moment.kind === "KILL" && counted.some(({ from, to }) => moment.at >= from && moment.at <= to)) continue
+      for (const moment of chapter.moments)
         for (let one = 0; one < moment.count; one++)
           add(moment.second, { team: moment.team, kind: moment.kind, moment })
-      }
       // A fight that took lives stands where it ended: one mark for each team, the taller the more lives it took.
       for (const fight of chapter.fights) {
         const { lives, until } = fight
@@ -180,8 +176,11 @@ export function marksOf(cell: BarCell): BarMark[] {
 /** How near a point of the bar a mark has to be to be meant by it. */
 const NEAR = 6
 
-/** What stands under a point of the bar: a cell, its part, the second there, and the mark near it. */
-export function readAt(bar: Bar, x: number): BarRead | null {
+/**
+ * What stands under a point of the bar: a cell, its part, the second there, and the mark near it; where the bar draws
+ * no `marks`, none is near.
+ */
+export function readAt(bar: Bar, x: number, marks = true): BarRead | null {
   const cell = bar.cells.find(({ left, width }) => x >= left && x <= left + width)
   if (!cell) return null
   if (cell.chip) return { cell, part: null, second: null, mark: null, x: cell.left + cell.width / 2 }
@@ -190,7 +189,7 @@ export function readAt(bar: Bar, x: number): BarRead | null {
   if (!at) return { cell, part: null, second: null, mark: null, x }
   const { part, left, width } = at
   let mark: BarMark | null = null
-  for (const other of marksOf(cell)) {
+  for (const other of marks ? marksOf(cell) : []) {
     const away = Math.abs(other.x - inner)
     if (away <= NEAR && (!mark || away < Math.abs(mark.x - inner))) mark = other
   }
@@ -204,7 +203,7 @@ export function pressAt(read: BarRead | null): WatchTarget | null {
   if (!read || !video || read.second == null) return null
   const { mark, part, second } = read
   if (!mark) return { video, second }
-  // A kill of a fight plays the fight from its beginning.
+  // The mark of a fight plays the fight from its beginning.
   const from = mark.fight?.second != null ? leadIn(mark.fight.second) : mark.second - leadOf(mark.kind)
   return { video, second: Math.max(part?.from ?? 0, from) }
 }

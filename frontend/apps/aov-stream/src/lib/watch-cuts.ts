@@ -10,6 +10,7 @@ import {
   type Piece,
   type Story,
   type TimedChapter,
+  type WatchFight,
   type WatchMoment,
 } from "./watch-types.ts"
 
@@ -19,8 +20,8 @@ export const QUICK = {
   board: { before: 8, after: 4 },
   /** Towers of one side at most `gap` apart are a push. */
   push: { gap: 30, before: 30, after: 3, most: 60 },
-  /** So many kills at most `gap` apart are a fight. */
-  fight: { kills: 3, gap: 12, before: 8, after: 5 },
+  /** A recorded fight is shown where it took so many lives, or where it is a highlight. */
+  fight: { lives: 3, before: 8, after: 5 },
   note: { before: 10, after: 12 },
   /** Dragons, Slayers and the base from this second of the game on. */
   late: { from: 840, around: 15 },
@@ -60,15 +61,11 @@ export function pushesOf(moments: WatchMoment[]): Push[] {
   return pushes.sort((a, b) => a.from - b.from)
 }
 
-/** Kills soon after one another, enough of them to be a fight, in seconds of the game. */
-function fightsOf(moments: WatchMoment[]): Stretch[] {
-  const kills = moments.filter(({ kind }) => kind === "KILL").map(({ at }) => at)
-  const fights: Stretch[] = []
-  for (let first = 0, last = 0; first < kills.length; first = last = last + 1) {
-    while (last + 1 < kills.length && kills[last + 1] - kills[last] <= QUICK.fight.gap) last++
-    if (last - first + 1 >= QUICK.fight.kills) fights.push([kills[first], kills[last]])
-  }
+/** The recorded fights worth showing, in seconds of the game: the highlights, and those that took enough lives. */
+function fightsOf(fights: WatchFight[]): Stretch[] {
   return fights
+    .filter(({ highlight, lives }) => highlight || (!!lives && lives.A + lives.B >= QUICK.fight.lives))
+    .map(({ from, to }): Stretch => [from, to])
 }
 
 function joined(pieces: Stretch[]): Stretch[] {
@@ -111,7 +108,7 @@ export function quickOf(chapter: TimedChapter): Stretch[] {
     const from = second(push.from) - QUICK.push.before
     return within(from, Math.min(second(push.to) + QUICK.push.after, from + QUICK.push.most))
   }
-  const fights = fightsOf(moments)
+  const fights = fightsOf(chapter.fights)
   const pushes = pushesOf(moments)
   const middle = fights.length
     ? fights.map(([from, to]) => within(second(from) - QUICK.fight.before, second(to) + QUICK.fight.after))

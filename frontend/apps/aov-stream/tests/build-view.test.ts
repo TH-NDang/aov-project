@@ -21,8 +21,10 @@ import {
   isRecorded,
   lineupRecord,
   pathChart,
+  seatBuild,
   shownBuild,
   type BuiltItem,
+  type OtherItem,
 } from "../src/lib/build-view.ts"
 import { catalogOf, inventory, participant as seat, reference } from "./fixtures/loadout.ts"
 
@@ -40,6 +42,7 @@ const catalog = catalogOf({
 
 const step = (id: string, extra: Partial<BuildStep> = {}): BuildStep => ({ item: { id }, role: "CORE", ...extra })
 const ids = (items: BuiltItem[]) => items.map((built) => built.item.id)
+const fates = (items: OtherItem[]) => items.map((other) => [other.item.id, other.fate])
 const pathOf = (...steps: BuildStep[]) => buildOf(seat({ build: steps }), catalog)!
 
 test("items written down keep their order, and the end holds the build before what was bought for protection", () => {
@@ -385,6 +388,44 @@ test("what a player gave up on the way is every step not held at the end, in the
     ],
   )
   assert.deepEqual(goneSteps(null), [])
+})
+
+test("a row beside the video holds six items of the build, and what it held besides them comes first among the others", () => {
+  const build = pathOf(
+    ...["i1", "i2", "i3", "i4", "i5", "i6", "i7"].map((id) => step(id)),
+    step("revive", { role: "PROTECTIVE" }),
+  )
+  const { held, others } = seatBuild(build)
+
+  assert.deepEqual(ids(held), ["i1", "i2", "i3", "i4", "i5", "i6"])
+  assert.deepEqual(fates(others), [
+    ["i7", "HELD"],
+    ["revive", "HELD"],
+  ])
+})
+
+test("the other items of a row end with what the player gave up, in the order bought", () => {
+  const build = pathOf(
+    step("sword"),
+    step("boots", { sold: true }),
+    step("spear", { from: [{ id: "sword" }] }),
+    step("armor", { role: "PROTECTIVE" }),
+  )
+  const { held, others } = seatBuild(build)
+
+  assert.deepEqual(ids(held), ["spear"])
+  assert.deepEqual(fates(others), [
+    ["armor", "HELD"],
+    ["sword", "UPGRADED"],
+    ["boots", "SOLD"],
+  ])
+})
+
+test("a row read from an inventory, or with nothing recorded, has no other items", () => {
+  const read = buildOf(seat({ equipmentSnapshots: [inventory(800, "boots", "spear")] }), catalog)
+
+  assert.deepEqual(seatBuild(read).others, [])
+  assert.deepEqual(seatBuild(null), { held: [], others: [] })
 })
 
 test("a seat is recorded once anything beside its hero is", () => {

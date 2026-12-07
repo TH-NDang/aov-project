@@ -232,8 +232,8 @@ export function SeriesTrack({
         const { number, durationSeconds } = game.content
         const winner = gameWinner(game)
         const team = winner ? game.teams[winner] : undefined
-        return (
-          <Link key={game.id} to={`/games/${game.id}`} aria-current={active === game.id ? "page" : undefined}>
+        const parts = (
+          <>
             {team ? (
               <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
             ) : (
@@ -243,9 +243,19 @@ export function SeriesTrack({
               <strong>{text(`Ván ${number}`, `Game ${number}`)}</strong>
               <small>
                 {team && <span className="sr-only">{text(`${team.name} thắng, `, `${team.name} won, `)}</span>}
-                {durationSeconds ? clock(durationSeconds) : "–"}
+                {game.drafting ? text("Cấm chọn", "Draft") : durationSeconds ? clock(durationSeconds) : "–"}
               </small>
             </span>
+          </>
+        )
+        // A game being drafted has no page yet; the list of the match's games shows what is picked of it.
+        return game.drafting ? (
+          <span key={game.id} data-drafting="">
+            {parts}
+          </span>
+        ) : (
+          <Link key={game.id} to={`/games/${game.id}`} aria-current={active === game.id ? "page" : undefined}>
+            {parts}
           </Link>
         )
       })}

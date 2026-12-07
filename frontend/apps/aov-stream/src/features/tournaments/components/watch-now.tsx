@@ -3,17 +3,13 @@ import { GoLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
-import { scoreAt } from "../../../lib/watch-place"
-import type { Chapter, Place, Story, WatchMatch } from "../../../lib/watch-types"
+import { draftNow, scoreAt, spanGames } from "../../../lib/watch-place"
+import type { Chapter, Place, WatchMatch } from "../../../lib/watch-types"
 import { gameWords, shortName, videoClock, type Say } from "../../../lib/watch-words"
 import { currentGame } from "./story-bar"
 import { GameTabs } from "./story-games"
 import { RoomIcon, RoomPress } from "./watch-icon"
 import "./watch-now.css"
-
-/** The games without a time that stand in one stretch of the video. */
-export const spanGames = (story: Story, { span, video }: Chapter) =>
-  story.chapters.filter((other) => other.video === video && other.span?.from === span?.from)
 
 /** Who won a game or the match, where the video has told it. */
 function resultWords(match: WatchMatch, place: Place & { state: "BREAK" | "AFTER" }, text: Say) {
@@ -29,9 +25,20 @@ function resultWords(match: WatchMatch, place: Place & { state: "BREAK" | "AFTER
   return text(`${name} thắng ván ${number}`, `${name} win game ${number}`)
 }
 
-/** What is on: a game, which leads to its page, or what stands between two of them. */
-function NowName({ match, place, chapter }: { match: WatchMatch; place: Place | null; chapter: Chapter | null }) {
+/** What is on: a game, which leads to its page, or what stands between two of them; a game being drafted has no page yet. */
+function NowName({
+  match,
+  place,
+  chapter,
+  drafted,
+}: {
+  match: WatchMatch
+  place: Place | null
+  chapter: Chapter | null
+  drafted: Chapter | null
+}) {
   const { text } = useStreamLocale()
+  if (drafted) return gameWords(drafted.number, text)
   if (place?.state === "BEFORE") {
     const number = place.next?.number ?? 1
     return number > 1 ? text(`Trước ván ${number}`, `Before game ${number}`) : text("Trước trận", "Before the match")
@@ -50,9 +57,11 @@ function NowName({ match, place, chapter }: { match: WatchMatch; place: Place | 
  * What of it, in words. The clock of a game is left to the video; under the tabs of the games, so are the draft, which
  * the bar under the video names, and a game without times, which the companion says is one.
  */
-function useNowWords(place: Place | null, tabs: boolean) {
+function useNowWords(place: Place | null, tabs: boolean, drafting: boolean) {
   const { text } = useStreamLocale()
   const count = useWatch((view) => view.count)
+  // The bar under the video has no time for a game being drafted, so its draft is named here.
+  if (drafting) return text("đang cấm chọn", "being drafted")
   if (tabs && (place?.state === "DRAFT" || place?.state === "GAME")) return null
   if (place?.state === "BEFORE") {
     if (!place.next) return null
@@ -135,11 +144,12 @@ function useAhead(place: Place | null): ReactNode {
 export function WatchNow({ match, tabs }: { match: WatchMatch; tabs: boolean }) {
   const { text } = useStreamLocale()
   const now = useWatch((view) => (view.failure ? null : view.place))
+  const drafted = useWatch((view) => (view.failure ? null : draftNow(match.story, view.place)))
   const chosen = useWatch((view) => view.chosen)
   const tap = useWatch((view) => view.tapNeeded)
   const place = now?.state === "UNKNOWN" ? null : now
   const chapter = place ? place.chapter : (match.story.chapters[chosen] ?? null)
-  const words = useNowWords(place, tabs)
+  const words = useNowWords(place, tabs, !!drafted)
   const asked = tap ? askedWords(text) : null
   const ahead = useAhead(place)
   const marked = useWatch(currentGame)
@@ -168,7 +178,7 @@ export function WatchNow({ match, tabs }: { match: WatchMatch; tabs: boolean }) 
     <div className="tn-room-now">
       <div className="tn-room-game">
         <h2>
-          <NowName match={match} place={place} chapter={chapter} />
+          <NowName match={match} place={place} chapter={chapter} drafted={drafted} />
         </h2>
       </div>
       {said}

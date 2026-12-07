@@ -14,6 +14,13 @@
 .tn-picks[data-lost] > * {
   opacity: 0.62;
 }
+/* A hero not picked yet while the game is being drafted: its place is open, in a dashed line. */
+.tn-pick-open {
+  border-radius: 6px;
+  outline: 1px dashed var(--hub-border-strong);
+  outline-offset: -1px;
+  aspect-ratio: 1;
+}
 .tn-win {
   --victory-size: 12px;
 }
@@ -45,7 +52,7 @@
 .tn-game-line + .tn-game-line {
   border-top: 1px solid var(--hub-border);
 }
-.tn-game-line:hover,
+.tn-game-line:not([data-drafting]):hover,
 .tn-game-line:has(> .tn-game:focus-visible) {
   background: var(--hub-hover);
 }
@@ -78,6 +85,11 @@
   font-size: 15px;
   font-weight: 700;
   line-height: 20px;
+}
+/* A game being drafted says so where its length will stand. */
+.tn-game-drafting {
+  color: var(--hub-accent-strong);
+  font-weight: 600;
 }
 .tn-game-team {
   --stream-image-size: 32px;

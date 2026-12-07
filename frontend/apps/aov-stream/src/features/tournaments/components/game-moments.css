@@ -23,7 +23,6 @@
   --side: var(--hub-red);
 }
 .tn-moment {
-  --reference-size: 34px;
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
@@ -61,14 +60,6 @@
   font-size: 12px;
   line-height: 16px;
 }
-.tn-moment-assists {
-  --reference-size: 22px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--hub-muted);
-  font-size: 12px;
-}
 .tn-moment-time {
   display: grid;
   grid-column: 2;
@@ -87,10 +78,6 @@
   color: var(--hub-text);
   font-weight: 600;
   text-align: center;
-}
-.tn-moment-time > small {
-  font-size: 12px;
-  line-height: 16px;
 }
 /* A moment that can be watched: its time reads as the link. */
 a.tn-moment-row {
@@ -117,7 +104,6 @@ a.tn-moment-row:focus-visible {
     grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr);
   }
   .tn-moment {
-    --reference-size: 28px;
     font-size: 13px;
     line-height: 18px;
   }
@@ -130,9 +116,6 @@ a.tn-moment-row:focus-visible {
   .tn-moment-time > time {
     min-width: 50px;
     padding-inline: 6px;
-  }
-  .tn-moment-assists {
-    display: none;
   }
 }
 @media (max-width: 379.98px) {

@@ -1,6 +1,6 @@
 /*
- * A mark of the staff: what a team took, in its lane, a kill at the edge of it, a note on the line, a fight as the
- * stretch of the play it took. The staff places each at --x and sizes it by its --staff-* sizes.
+ * A mark of the staff: what a team took, in its lane, a note on the line, a fight as the stretch of the play it took.
+ * The staff places each at --x and sizes it by its --staff-* sizes.
  */
 .tn-watch-staff-mark {
   --side: var(--hub-border-strong);
@@ -81,22 +81,7 @@
   background: color-mix(in srgb, var(--side) 24%, transparent);
   filter: none;
 }
-/* A kill is a dot at the edge of its team's lane; a note a diamond on the line. */
-.tn-watch-staff-mark[data-kind="KILL"] {
-  top: calc(var(--staff-lane) - 9px);
-  width: 8px;
-  height: 8px;
-}
-.tn-watch-staff-mark[data-kind="KILL"][data-lane="down"] {
-  top: calc(var(--staff-lane) + var(--staff-line) + 1px);
-}
-.tn-watch-staff-mark[data-kind="KILL"]::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--side);
-}
+/* A note is a diamond on the line. */
 .tn-watch-staff-mark[data-kind="NOTE"] {
   top: calc(var(--staff-lane) + (var(--staff-line) - 12px) / 2);
   width: 12px;

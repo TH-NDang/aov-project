@@ -1127,6 +1127,22 @@ của năm 2026 không lên được trang công khai. Người dùng muốn cô
   thiếu để bổ sung rồi xuất bản lại.
 - **Stream:** phần thiếu hiện là chưa rõ, không suy ra.
 
+## Ván đang cấm chọn của trận đang đấu (07/12/2026)
+
+Người xem muốn thấy từng lượt cấm chọn ngay khi Admin ghi, không phải chờ cả mười tướng. Từ nay:
+
+- **Công bố được khi còn cấm chọn:** trận đang đấu (`MatchPlay.inPlay`: từ 1 giờ trước giờ đấu tới 12 giờ sau, khi tỷ số
+  chưa chốt BO; cùng khung với `@aov/ui/lib/match-in-play` của Admin và Stream) và ván đã ghi ít nhất một lượt thì tướng
+  còn trống của đội hình (`GameRules.openPick`) không chặn công bố. Mọi lỗi khác vẫn chặn như trước: mỗi bên vẫn phải có
+  năm người, mỗi người một đường.
+- **Đánh dấu:** snapshot của lần công bố đó có `drafting: true`. Lần công bố sau khi đủ mười tướng là ván thường
+  (`drafting` false). Trận đã chốt tỷ số hoặc ngoài khung giờ thì luật cũ: thiếu tướng là chặn.
+- **Ai thấy:** chỉ `GET /games?seriesId=` (trang trận) trả ván đang cấm chọn. Danh sách ván không có `seriesId`, tổng quan
+  giải và trận (`PublishedOverviewRepository`), `GET /competitions/{id}/statistics` và `/lineups` bỏ qua nó, nên thống kê
+  chỉ đếm ván khi đủ mười tướng, và chỉ đếm thắng thua khi ván đã có bên thắng.
+- **Stream:** trang trận hiện các lượt đã ghi; lượt cấm chưa tới là ô trống "Chưa tới lượt cấm". Admin tự công bố lần lưu
+  sau 3 giây khi trận đang đấu, Stream đọc lại mỗi 5 giây.
+
 ## Tuyển thủ trùng tên và gộp hồ sơ (20/11/2026)
 
 Lần nhập Liquipedia ngày 05/11 tạo một hồ sơ cho mỗi cách viết tên mà trang giải dùng: "Kiral" và "KiraL", "Anh Duy"
@@ -1817,7 +1833,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | GET /competitions/{id}/statistics | {games,decided,blueWins,withBans,averageSeconds?,longest?,shortest?,heroes:[{id?,code?,name,iconUrl?,picks,wins,bans,bluePicks}],mvps:[{playerId,games}]} đếm trên ván đã công bố (xem "Thống kê tướng của giải") |
 | GET /competitions/{id}/lineups | {heroes:[{id?,code?,name,iconUrl?}],players:[{id,name?}],games:[{id,seriesId,number,winner?,seconds?,mvp?,blue?,red?}]}: cấm chọn của mọi ván đã công bố (xem "Đội hình của mọi ván") |
 | GET /competitions/{id}/heroes/{heroId}/builds | {spells,enchantments,items,builds:[{gameId,spell?,enchantment?,items,protective?,sold?}]} (xem "Bộ trang bị của một tướng trong giải") |
-| GET /games?tournamentId=&seriesId=&heroId=&page=&size= | Ván đã công bố, trận diễn ra sau đứng trước. `heroId` chỉ giữ ván có người chọn tướng đó |
+| GET /games?tournamentId=&seriesId=&heroId=&page=&size= | Ván đã công bố, trận diễn ra sau đứng trước. `heroId` chỉ giữ ván có người chọn tướng đó. Ván đang cấm chọn (`drafting`) chỉ có khi hỏi theo `seriesId` (xem "Ván đang cấm chọn của trận đang đấu") |
 | GET /references, /references/people | {items:[{id,kind,name,shortName?,aliases?,path,circuitId?,teamIds?}]}: mọi tên văn bản có thể nhắc, không phân trang (xem "Tham chiếu trong văn bản") |
 | GET /references/{kind}/{id} | Thẻ xem trước. `kind`: CIRCUIT, ORGANIZATION, COMPETITION, TEAM, PLAYER, PERSON |
 | GET /exchange-rates?on= | Công khai. `on` là các ngày yyyy-mm-dd, tối đa 60; bỏ trống là hôm nay. Trả {base:"USD",days:[{on,rates:[{currency,unitsPerUsd,rateDate}]}]}: tỷ giá mới nhất vào hoặc trước từng ngày. Ngày cũ hơn lịch sử có rates rỗng. Ngày sai dạng hoặc quá 60 ngày trả 400 INVALID_QUERY_PARAMETER |

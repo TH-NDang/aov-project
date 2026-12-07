@@ -10,7 +10,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WatchLink } from "../../../components/watch-link"
 import { mvpOf } from "../../../lib/crew-model"
-import { findSeriesMatch, orderedMatchGames } from "../../../lib/match-model"
+import { findSeriesMatch, orderedMatchGames, pickedGames } from "../../../lib/match-model"
 import { gameWinner } from "../../../lib/series-model"
 import { beside } from "../../../lib/neighbours"
 import { competitionQuery, gameQuery, matchGamesQuery } from "../../../lib/tournament-api"
@@ -161,9 +161,11 @@ export function GamePage() {
   const query = useQuery({ ...gameQuery(id), placeholderData: keepPreviousData })
   const seriesId = query.data?.content.seriesId
   const series = useQuery(matchGamesQuery(seriesId))
-  const siblings = seriesId ? orderedMatchGames(series.data || [], seriesId) : []
+  const siblings = seriesId ? pickedGames(orderedMatchGames(series.data || [], seriesId)) : []
   // A game of the match already in memory opens at once; otherwise the one being read stays until the next arrives.
   const game = siblings.find((item) => item.id === id) ?? query.data
+  // A game being drafted while its match is played shows on the match's page alone, until every hero is picked.
+  if (game?.drafting) return <Navigate to={watchHref(game.content.seriesId)} replace />
   // A game whose place in the video of its match is known is shown under that video, which the match's page holds:
   // whether it is, the other games of the match tell.
   const sorted = !seriesId || !series.isPending

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { ObjectiveKind, Side } from "@aov/community-contracts"
 import { MapGlyph } from "@aov/ui/components/battle-map-glyph"
-import { OBJECTIVE_GLYPHS, objectiveIcons } from "@aov/ui/lib/battle-map"
+import { grownAt, OBJECTIVE_GLYPHS, objectiveIcons } from "@aov/ui/lib/battle-map"
 import { placeIcons, type FightPlace } from "@aov/ui/lib/fight-places"
 import { battleMapQuery, TOURNAMENT_MODE } from "../lib/battle-map-api"
 import { StreamIcon } from "./stream-icon"
@@ -12,30 +12,65 @@ import "./objective-mark.css"
  * The sign of an objective taken in a game: the game's own icon of Caesar, the dragon, a tower or the base, as uploaded
  * to the Wiki's battlefield map, on a dark disc because game icons are light. Until the map is read, or where it has no
  * icon, the Wiki's drawn symbol stands on the same disc. Any other objective is a flag. Given the `side` of the team
- * that took it, the disc is ringed in that side's colour.
+ * that took it, the disc is ringed in that side's colour. Given the second of the game it was taken `at`, Caesar or the
+ * dragon taken once it has grown (from the 8th minute, as the map says) has a gold rim inside the disc.
  */
 export function ObjectiveMark({
   objective,
   size,
   side,
+  at,
 }: {
   objective: ObjectiveKind
   size: number
   side?: Side | null
+  at?: number | null
 }) {
   const map = useQuery(battleMapQuery(TOURNAMENT_MODE))
+  const grown = useGrown()
   if (objective === "OTHER") return <StreamIcon name="flag" size={size} />
   const icon = map.data ? objectiveIcons(map.data.content, map.data.images)[objective] : undefined
   return (
     <span
       className="hub-objective"
       data-side={side ?? undefined}
+      data-grown={grown(objective, at) || undefined}
       style={{ "--size": `${size + 4}px` } as CSSProperties}
       aria-hidden="true"
     >
       {icon ? <img src={icon} alt="" /> : <MapGlyph glyph={OBJECTIVE_GLYPHS[objective]} size={size - 2} />}
     </span>
   )
+}
+
+/** Whether Caesar or the dragon taken at a second of its game had grown, from when the map says it grows. */
+export function useGrown() {
+  const map = useQuery(battleMapQuery(TOURNAMENT_MODE))
+  const content = map.data?.content
+  return (objective: string, at: number | null | undefined) => {
+    const from = grownAt(objective, content)
+    return at != null && from != null && at >= from
+  }
+}
+
+/** What an objective is called, as a chip names it. */
+const NOUNS: Record<ObjectiveKind, readonly [string, string]> = {
+  DARK_SLAYER: ["Caesar", "Dark Slayer"],
+  ABYSSAL_DRAGON: ["Rồng", "Abyssal Dragon"],
+  TURRET: ["Trụ", "Tower"],
+  BASE: ["Nhà chính", "Base"],
+  OTHER: ["Mục tiêu", "Objective"],
+}
+/** The same of Caesar and the dragon once grown, whichever later form it was. */
+const GROWN_NOUNS: Partial<Record<ObjectiveKind, readonly [string, string]>> = {
+  DARK_SLAYER: ["Caesar tiến hóa", "Evolved Dark Slayer"],
+  ABYSSAL_DRAGON: ["Rồng tiến hóa", "Evolved Abyssal Dragon"],
+}
+
+/** What an objective taken at a second of its game is called, as a chip names it. */
+export function useObjectiveNoun() {
+  const grown = useGrown()
+  return (kind: ObjectiveKind, at?: number | null) => (grown(kind, at) && GROWN_NOUNS[kind]) || NOUNS[kind]
 }
 
 /**

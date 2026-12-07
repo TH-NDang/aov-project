@@ -1,10 +1,26 @@
 import type { GameSide, Lane, PublishedGame, Selection, Side, TimelineEvent } from "@aov/community-contracts"
+import { settlesBestOf } from "@aov/ui/lib/match-in-play"
+import { toldEvents } from "./fight-story.ts"
 import { LANES, present } from "./tournament-model.ts"
 
 /** The team that won a game, or null while its winner is not recorded. */
 export function gameWinner(game: Pick<PublishedGame, "content">): string | null {
   const { winner, sides } = game.content
   return sides.find((side) => side.side === winner)?.teamId ?? null
+}
+
+/**
+ * When the games of a match were last published, once their winners settle it; null while the match may still take
+ * another game. A page reading a match being played stops some minutes after this, when nothing else came.
+ */
+export function settledGamesAt(games: readonly Pick<PublishedGame, "content" | "publishedAt">[], bestOf: number) {
+  const wins = new Map<string, number>()
+  for (const game of games) {
+    const team = gameWinner(game)
+    if (team) wins.set(team, (wins.get(team) ?? 0) + 1)
+  }
+  const [a = 0, b = 0] = wins.values()
+  return settlesBestOf(bestOf, a, b) ? Math.max(...games.map((game) => Date.parse(game.publishedAt))) : null
 }
 
 export type DraftCell = { game: PublishedGame; hero: Selection; won: boolean | null; mvp: boolean } | null
@@ -19,7 +35,8 @@ export type DraftRow = {
 
 /**
  * The heroes a team picked over the games of a match: one row per player and lane, in lane order, and one cell per
- * game. A player who was substituted or changed lanes gets a row of their own, so every cell says who played it.
+ * game. A player who was substituted or changed lanes gets a row of their own, so every cell says who played it. A
+ * hero not picked yet while its game is being drafted leaves its cell empty.
  */
 export function draftRows(games: PublishedGame[], teamId: string): DraftRow[] {
   const rows = new Map<string, DraftRow>()
@@ -27,6 +44,7 @@ export function draftRows(games: PublishedGame[], teamId: string): DraftRow[] {
     const side = game.content.sides.find((item) => item.teamId === teamId)
     const winner = gameWinner(game)
     for (const seat of side?.participants ?? []) {
+      if (game.drafting && !present(seat.hero)) continue
       const key = `${seat.lane}:${seat.playerId ?? ""}`
       const row = rows.get(key) ?? {
         key,
@@ -85,18 +103,11 @@ export function draftTurns(game: Pick<PublishedGame, "content">) {
   }
 }
 
-export type TimelineRow = { event: TimelineEvent; side: Side | null; kills: Record<Side, number> }
+export type TimelineRow = { event: TimelineEvent; side: Side | null }
 
-/** The moments of a game in order, each with the side it belongs to and the kills of both sides up to then. */
+/** The moments of a game that are told, in order, each with the side it belongs to. */
 export function timelineRows(game: Pick<PublishedGame, "content">): TimelineRow[] {
-  const kills: Record<Side, number> = { BLUE: 0, RED: 0 }
-  return [...(game.content.timeline?.events ?? [])]
-    .sort((x, y) => x.atSeconds - y.atSeconds)
-    .map((event) => {
-      const side = event.side ?? event.killer?.side ?? event.by?.side ?? null
-      if (event.kind === "KILL" && event.killer) kills[event.killer.side] += 1
-      return { event, side, kills: { ...kills } }
-    })
+  return toldEvents(game.content).map((event) => ({ event, side: event.side ?? null }))
 }
 
 /** The room a mark of the track takes, as a share of the game's length. */

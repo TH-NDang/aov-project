@@ -10,6 +10,7 @@ import {
 } from "@/features/tournaments/api/tournament-api"
 import { gameFieldWords } from "@/features/tournaments/model/game-field-words"
 import type { ContentChange } from "../model/desk"
+import { publishableInPlay } from "../model/match-publishing"
 
 /** What the line under a game says of its writes. */
 export type SaverState = {
@@ -42,8 +43,11 @@ export type GameSaver = {
 }
 
 const GAMES = { queryKey: tournamentKeys.kind("games") }
-/** While a match is on, the saves of a game are published together this long after the first of them. */
-export const LIVE_PUBLISH_MS = 10_000
+/**
+ * While a match is on, the saves of a game are published together this long after the first of them: a few seconds,
+ * so the Stream, which reads a match that is on every few seconds, shows a save soon after it is made.
+ */
+export const LIVE_PUBLISH_MS = 3_000
 
 /**
  * A cached list of games with a written game in place of its older copy. Other views are kept under "games" too, such
@@ -76,7 +80,7 @@ const isConflict = (error: unknown) =>
 
 /**
  * `live` says whether the match is being played now: a save that leaves the game fit to be published then publishes it
- * too, once for the saves of a few seconds.
+ * too, once for the saves of a few seconds, also while its draft is under way.
  */
 function gameSaver(
   client: QueryClient,
@@ -181,7 +185,7 @@ function gameSaver(
             })
             return false
           }
-          if (live() && saved.missingFields.length === 0) publishSoon()
+          if (live() && publishableInPlay(saved)) publishSoon()
           return true
         } catch (error) {
           const fields = fieldsOf(error, next)

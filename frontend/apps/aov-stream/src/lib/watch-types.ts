@@ -4,6 +4,7 @@ import type { DraftKind, ObjectiveKind, PublishedGame, Selection, Side, VodPause
 export type WatchTeam = "A" | "B"
 export type WatchLength = "quick" | "games" | "whole" | "all"
 export type KeptLength = Exclude<WatchLength, "quick">
+/** What a moment or a count is: an objective, a note, or the lives the fights of a game took (KILL). */
 export type MomentKind = ObjectiveKind | "KILL" | "NOTE"
 
 export type WatchMoment = {
@@ -33,7 +34,8 @@ export type WatchFight = {
   board: Score | null
   place: string | null
   highlight: boolean
-  taken: { kind: MomentKind; count: number; team: WatchTeam | null }[]
+  /** What was taken while it lasted, by kind and team, with the second of the game the first of each was taken at. */
+  taken: { kind: MomentKind; count: number; team: WatchTeam | null; at: number }[]
 }
 /** A turn of the draft. It holds no second of the video: only the start of a draft and its lock are timed. */
 export type WatchTurn = {
@@ -177,7 +179,7 @@ export type BarMark = {
   at: number
   second: number
   moment?: WatchMoment
-  /** The fight a kill was taken in. */
+  /** The fight the mark stands for. */
   fight?: WatchFight
 }
 export type BarRead = { cell: BarCell; part: StoryPart | null; second: number | null; mark: BarMark | null; x: number }

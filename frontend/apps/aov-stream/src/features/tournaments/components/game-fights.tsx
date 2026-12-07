@@ -5,6 +5,7 @@ import { FoldButton } from "../../../components/fold-button"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { WatchLink } from "../../../components/watch-link"
 import { fightAt, type FightRow, type FightStory, type StoryRow } from "../../../lib/fight-story"
 import { timelineRows } from "../../../lib/series-model"
@@ -65,14 +66,16 @@ function Spine({
         <span className="tn-fights-time">{time}</span>
       )}
       {fight?.board && (
-        <small
-          title={text(
+        <Tip
+          label={text(
             `Tỉ số mạng sau giao tranh: ${sides.name[first]} ${fight.board[first]}, ${sides.name[second]} ${fight.board[second]}`,
             `Kills after the fight: ${sides.name[first]} ${fight.board[first]}, ${sides.name[second]} ${fight.board[second]}`,
           )}
         >
-          {fight.board[first]}–{fight.board[second]}
-        </small>
+          <small>
+            {fight.board[first]}–{fight.board[second]}
+          </small>
+        </Tip>
       )}
     </span>
   )
@@ -173,7 +176,7 @@ export function GameFights({ game, story }: { game: PublishedGame; story: FightS
                   <FightCard game={game} row={row} sides={sides} slot={slot} onShort={setShort} />
                 ) : (
                   <span className="tn-fights-moment" data-side={row.side ?? undefined}>
-                    <Moment game={game} event={row.event} />
+                    <Moment event={row.event} />
                     {row.side && row.event.kind === "OBJECTIVE" && <small>{sides.name[row.side]}</small>}
                   </span>
                 )}

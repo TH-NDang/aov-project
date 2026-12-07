@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 public final class GameRules {
@@ -79,8 +80,14 @@ public final class GameRules {
     /** Items sold for one item: an inventory that is full gives one up, rarely two. */
     public static final int MAX_BUILD_REPLACED = 2;
     public static final int MIN_BUILD_TIER = 2;
+    private static final Pattern OPEN_PICK = Pattern.compile("sides\\[\\d+]\\.participants\\[\\d+]\\.hero");
 
     private GameRules() {
+    }
+
+    /** A missing field that names a hero of the line-ups the draft has not picked yet. */
+    public static boolean openPick(String field) {
+        return OPEN_PICK.matcher(field).matches();
     }
 
     /**

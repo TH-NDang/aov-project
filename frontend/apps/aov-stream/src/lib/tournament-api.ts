@@ -38,7 +38,8 @@ export const tournamentKeys = {
 const read = <T>(path: string, signal: AbortSignal) => communityRequest<T>(path, { signal })
 
 /** Read every public page so filtering and match grouping never silently omit later pages. */
-const readPages = <T>(path: string, signal: AbortSignal) => communityGetAll<T>(path, { signal })
+const readPages = <T>(path: string, signal: AbortSignal, cache?: RequestCache) =>
+  communityGetAll<T>(path, { signal, cache })
 
 /**
  * Every competition as the lists show it. Series, rosters, players and people are left out of it, which is two thirds
@@ -124,11 +125,16 @@ export const participantsQuery = (kind: CompetitionParticipant["kind"], q = "", 
     retry: 1,
   })
 
-export const matchGamesQuery = (seriesId?: string | null) =>
+/** The published games of a match; `inPlay` asks the service past the browser's cache, for a match being played. */
+export const matchGamesQuery = (seriesId?: string | null, inPlay = false) =>
   queryOptions({
     queryKey: tournamentKeys.seriesGames(seriesId),
     queryFn: ({ signal }) =>
-      readPages<PublishedGame>(`/games?seriesId=${encodeURIComponent(seriesId!)}`, signal).then(gamesPlayerNames),
+      readPages<PublishedGame>(
+        `/games?seriesId=${encodeURIComponent(seriesId!)}`,
+        signal,
+        inPlay ? "no-cache" : undefined,
+      ).then(gamesPlayerNames),
     enabled: !!seriesId,
     staleTime: 60_000,
     retry: 1,
