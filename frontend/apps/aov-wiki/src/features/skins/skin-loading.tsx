@@ -41,14 +41,16 @@ export function SkinDirectoryLoading() {
       <SkinShowcase />
       <p className="sr-only">{message}</p>
       <div className={compact ? "wiki-skin-toolbar wiki-skin-toolbar-compact" : "wiki-skin-toolbar"} aria-hidden="true">
-        <span className="wiki-skin-search wiki-skeleton" />
-        <span className="wiki-skin-filter wiki-skeleton" />
-        {!compact && (
-          <>
-            <span className="wiki-skin-filter wiki-skeleton" />
-            <span className="wiki-skin-filter wiki-skeleton" />
-          </>
-        )}
+        <div className="wiki-skin-toolbar-row">
+          <span className="wiki-skin-search wiki-skeleton" />
+          <span className="wiki-skin-filter wiki-skeleton" />
+          {!compact && (
+            <>
+              <span className="wiki-skin-filter wiki-skeleton" />
+              <span className="wiki-skin-filter wiki-skeleton" />
+            </>
+          )}
+        </div>
       </div>
       {compact && <div className="wiki-skin-status" aria-hidden="true" />}
       <SkinGridSkeleton />
