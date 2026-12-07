@@ -1,0 +1,54 @@
+/* The heads of the lanes of a staff, as high as the lanes and the line between them (--staff-* of the staff). */
+.tn-watch-staff-heads {
+  display: grid;
+  width: var(--staff-head);
+  flex: none;
+  grid-template-rows: var(--staff-lane) var(--staff-line) var(--staff-lane);
+}
+.tn-watch-staff-heads > span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.tn-watch-staff-heads > span:last-child {
+  grid-row: 3;
+}
+.tn-watch-staff-heads b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-watch-staff-heads > [data-side="BLUE"] > b {
+  color: color-mix(in srgb, var(--hub-blue) 70%, var(--hub-text));
+}
+.tn-watch-staff-heads > [data-side="RED"] > b {
+  color: color-mix(in srgb, var(--hub-red) 70%, var(--hub-text));
+}
+/* A logo alone says its side by a ring in the colour of it. */
+.tn-watch-staff-badge {
+  --ring: transparent;
+  display: grid;
+  flex: none;
+  border-radius: 5px;
+}
+[data-side="BLUE"] > .tn-watch-staff-badge {
+  --ring: var(--hub-blue);
+}
+[data-side="RED"] > .tn-watch-staff-badge {
+  --ring: var(--hub-red);
+}
+.tn-watch-staff-heads:not([data-names]) .tn-watch-staff-badge {
+  --stream-image-size: 16px;
+  --stream-image-radius: 3px;
+  padding: 1px;
+  box-shadow: 0 0 0 1.5px var(--ring);
+}
+@media (forced-colors: active) {
+  .tn-watch-staff-heads:not([data-names]) .tn-watch-staff-badge {
+    outline: 1.5px solid CanvasText;
+  }
+}

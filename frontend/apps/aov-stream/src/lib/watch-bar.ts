@@ -65,8 +65,11 @@ export function barOf(
   return { cells, width, unit, folded }
 }
 
+/** Pixels between two parts of a game on its staff. */
+export const STAFF_CUT = 3
+
 /** The staff of one game alone, across the whole width of the bar. */
-export function staffOf(chapter: Chapter, width: number, cut = 3): BarCell {
+export function staffOf(chapter: Chapter, width: number, cut = STAFF_CUT): BarCell {
   const parts = spread(chapter, width, cut)
   return { chapter, left: 0, width, mark: markWidth(width), parts, chip: false, blank: isBlank(chapter) }
 }

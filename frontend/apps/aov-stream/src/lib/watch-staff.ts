@@ -85,14 +85,36 @@ export function staffMarks(cell: BarCell): StaffMark[] {
   return [...zones, ...icons.A, ...icons.B, ...rest]
 }
 
+/** A key for each mark that it keeps as the staff zooms: what it is, when, whose, and how many such came before it. */
+export function markKeys(marks: StaffMark[]): string[] {
+  const seen = new Map<string, number>()
+  return marks.map((mark) => {
+    const what =
+      mark.kind === "FIGHT" ? `FIGHT:${mark.fight.number}` : `${mark.mark.kind}:${mark.mark.second}:${mark.mark.team}`
+    const count = seen.get(what) ?? 0
+    seen.set(what, count + 1)
+    return `${what}:${count}`
+  })
+}
+
 /** A minute of a game on its staff. */
 export type StaffTick = { x: number; minute: number }
 
-/** The minutes of a game along its staff: every two of a short game, every five of a long one, never the first. */
+/** Minutes between two marked minutes, the fewest whose numbers stand `TICK_ROOM` pixels apart. */
+const TICK_STEPS = [1, 2, 5, 10]
+/** Pixels between two marked minutes at least. */
+const TICK_ROOM = 64
+
+/**
+ * The minutes of a game along its staff, never the first: every one where the staff is wide enough for their numbers,
+ * else every two, five or ten.
+ */
 export function staffTicks(cell: BarCell): StaffTick[] {
   const { chapter } = cell
-  if (!timed(chapter)) return []
-  const step = chapter.length > 20 * 60 ? 5 : 2
+  const play = cell.parts.find(({ part }) => part.kind === "PLAY")
+  if (!timed(chapter) || !play?.part.seconds) return []
+  const perMinute = (play.width / play.part.seconds) * 60
+  const step = TICK_STEPS.find((minutes) => minutes * perMinute >= TICK_ROOM) ?? TICK_STEPS.at(-1)!
   const ticks: StaffTick[] = []
   for (let minute = step; minute * 60 < chapter.length; minute += step) {
     const place = placeIn(cell, gameToVideo(chapter.zero, chapter.pauses, minute * 60))

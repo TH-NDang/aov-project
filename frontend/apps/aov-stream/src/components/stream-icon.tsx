@@ -80,6 +80,9 @@ const paths = {
   volume: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Zm11.5-1a4.5 4.5 0 0 1 0 7M18 6a8 8 0 0 1 0 12",
   volumeOff: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Zm11.5.5 5 5m0-5-5 5",
   chevronUp: "m5 15 7-7 7 7",
+  /** A closer look along a line, and a wider one: a magnifier with a plus, and with a minus. */
+  zoomIn: "M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-1.8 4.7L20 20M10.5 8v5M8 10.5h5",
+  zoomOut: "M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-1.8 4.7L20 20M8 10.5h5",
   /** Money shown in the reader's currency: a stack of coins. */
   coins:
     "M4 7.5C4 5.6 7.6 4 12 4s8 1.6 8 3.5S16.4 11 12 11 4 9.4 4 7.5Zm0 0V12c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5V7.5M4 12v4.5C4 18.4 7.6 20 12 20s8-1.6 8-3.5V12",

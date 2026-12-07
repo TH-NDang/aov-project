@@ -2,7 +2,15 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { Fight } from "@aov/community-contracts"
 import { pressAt, staffBars } from "../src/lib/watch-bar.ts"
-import { ICON, LEAST_FIGHT, staffMarks, staffRead, staffTicks, type StaffMark } from "../src/lib/watch-staff.ts"
+import {
+  ICON,
+  LEAST_FIGHT,
+  markKeys,
+  staffMarks,
+  staffRead,
+  staffTicks,
+  type StaffMark,
+} from "../src/lib/watch-staff.ts"
 import { leadIn, storyOf } from "../src/lib/watch-story.ts"
 import type { WatchTeam } from "../src/lib/watch-types.ts"
 import { SGP_BME, watchGames } from "./fixtures/watch.ts"
@@ -44,14 +52,20 @@ test("the marks of a lane stand apart and inside the staff", () => {
   }
 })
 
-test("a staff marks every two minutes of a game of twenty or less, inside its play", () => {
-  const ticks = staffTicks(cell)
+test("a staff marks its minutes as close as their numbers stand apart, inside its play", () => {
+  const minutes = (width: number) => staffTicks(staffBars(story, 1, width).shown.cells[0]!).map(({ minute }) => minute)
+  assert.deepEqual(minutes(1000), [2, 4, 6, 8, 10, 12])
+  assert.deepEqual(minutes(3000), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+  assert.deepEqual(minutes(400), [5, 10])
   const play = cell.parts.find(({ part }) => part.kind === "PLAY")!
-  assert.deepEqual(
-    ticks.map(({ minute }) => minute),
-    [2, 4, 6, 8, 10, 12],
-  )
-  assert.ok(ticks.every(({ x }) => x > play.left && x < play.left + play.width))
+  assert.ok(staffTicks(cell).every(({ x }) => x > play.left && x < play.left + play.width))
+})
+
+test("each mark keeps its key as the staff zooms, and no two share one", () => {
+  const keys = (width: number) => markKeys(staffMarks(staffBars(story, 1, width).shown.cells[0]!))
+  const close = keys(4000)
+  assert.deepEqual(keys(1000), close)
+  assert.equal(new Set(close).size, close.length)
 })
 
 test("a press near a mark plays from the mark, and elsewhere from its own place", () => {

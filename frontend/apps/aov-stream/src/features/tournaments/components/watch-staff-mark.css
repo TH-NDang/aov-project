@@ -1,0 +1,124 @@
+/*
+ * A mark of the staff: what a team took, in its lane, a kill at the edge of it, a note on the line, a fight as the
+ * stretch of the play it took. The staff places each at --x and sizes it by its --staff-* sizes.
+ */
+.tn-watch-staff-mark {
+  --side: var(--hub-border-strong);
+  position: absolute;
+  left: var(--x);
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  place-items: center;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.tn-watch-staff-mark[data-side="BLUE"] {
+  --side: var(--hub-blue);
+}
+.tn-watch-staff-mark[data-side="RED"] {
+  --side: var(--hub-red);
+}
+/* An objective in the lane of the team that took it, ringed in the colour of its side. */
+.tn-watch-staff-mark[data-kind="OBJECTIVE"] {
+  top: calc((var(--staff-lane) - 20px) / 2);
+  width: 20px;
+  height: 20px;
+}
+.tn-watch-staff[data-size="phone"] .tn-watch-staff-mark[data-kind="OBJECTIVE"] {
+  top: calc((var(--staff-lane) - 18px) / 2);
+  width: 18px;
+  height: 18px;
+}
+.tn-watch-staff-mark[data-kind="OBJECTIVE"][data-lane="down"] {
+  margin-top: calc(var(--staff-lane) + var(--staff-line));
+}
+.tn-watch-staff-mark[data-kind="OBJECTIVE"] > small {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  min-width: 12px;
+  padding: 0 2px;
+  border-radius: 6px;
+  background: var(--aov-stream-night);
+  color: var(--hub-text);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+}
+/*
+ * A fight is the stretch of the play it took, from its first blow to its last, a zone of the play as the draft is a zone
+ * of the game: the height of the lanes in the colour of the side that came out ahead, stronger on the line, an even one
+ * or a trade in the colour of neither. What was taken in it stands over it in the lanes; a highlight has a gold edge.
+ */
+.tn-watch-staff-mark[data-kind="FIGHT"] {
+  top: 2px;
+  width: var(--long);
+  height: calc(var(--staff-lane) * 2 + var(--staff-line) - 4px);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--side) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--side) 42%, transparent);
+  transform: none;
+}
+.tn-watch-staff-mark[data-kind="FIGHT"]::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--staff-lane) - 2px);
+  right: 0;
+  left: 0;
+  height: var(--staff-line);
+  background: color-mix(in srgb, var(--side) 46%, transparent);
+}
+.tn-watch-staff-mark[data-kind="FIGHT"][data-highlight] {
+  box-shadow: inset 0 0 0 1.5px var(--aov-medal-gold);
+}
+/* Pointed at, a fight grows brighter under what stands over it. */
+.tn-watch-staff-mark[data-kind="FIGHT"]:is(:hover, :focus-visible) {
+  z-index: auto;
+  background: color-mix(in srgb, var(--side) 24%, transparent);
+  filter: none;
+}
+/* A kill is a dot at the edge of its team's lane; a note a diamond on the line. */
+.tn-watch-staff-mark[data-kind="KILL"] {
+  top: calc(var(--staff-lane) - 9px);
+  width: 8px;
+  height: 8px;
+}
+.tn-watch-staff-mark[data-kind="KILL"][data-lane="down"] {
+  top: calc(var(--staff-lane) + var(--staff-line) + 1px);
+}
+.tn-watch-staff-mark[data-kind="KILL"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--side);
+}
+.tn-watch-staff-mark[data-kind="NOTE"] {
+  top: calc(var(--staff-lane) + (var(--staff-line) - 12px) / 2);
+  width: 12px;
+  height: 12px;
+}
+.tn-watch-staff-mark[data-kind="NOTE"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--aov-stream-cream);
+  transform: rotate(45deg);
+}
+.tn-watch-staff-mark:is(:hover, :focus-visible) {
+  z-index: 1;
+  filter: brightness(1.25);
+}
+.tn-watch-staff-mark:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .tn-watch-staff-mark[data-kind="FIGHT"] {
+    border: 1px solid CanvasText;
+  }
+}
