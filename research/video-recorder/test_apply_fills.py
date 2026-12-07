@@ -62,6 +62,34 @@ class MergedTest(unittest.TestCase):
         self.assertEqual(done, ["player"])
         self.assertEqual(content["sides"][1]["participants"][1]["playerId"], "p7")
 
+    def test_a_spell_and_a_main_emblem_fill_a_seat_without_them(self):
+        fills = {"spells": [{"side": "BLUE", "heroId": "h1", "spell": {"id": "s", "name": "Flicker"}}],
+                 "enchantments": [{"side": "BLUE", "heroId": "h1", "enchantment": {"id": "e", "name": "Ember"},
+                                   "branchCode": "fire"}]}
+
+        content, done = merged(game(), fills)
+
+        seat = content["sides"][0]["participants"][0]
+        self.assertEqual(done, ["spell", "enchantment"])
+        self.assertEqual(seat["spell"], {"id": "s", "name": "Flicker"})
+        self.assertEqual(seat["enchantments"]["status"], "PARTIAL")
+        self.assertEqual(seat["enchantments"]["entries"], [{"tier": 3, "primary": True,
+                                                            "selection": {"id": "e", "name": "Ember"},
+                                                            "branchCode": "fire"}])
+
+    def test_a_recorded_spell_and_recorded_emblems_stay(self):
+        recorded = game()
+        seat = recorded["sides"][0]["participants"][0]
+        seat["spell"] = {"id": "mine"}
+        seat["enchantments"] = {"status": "COMPLETE", "entries": [{"tier": 3, "selection": {"id": "x"}}]}
+        fills = {"spells": [{"side": "BLUE", "heroId": "h1", "spell": {"id": "s"}}],
+                 "enchantments": [{"side": "BLUE", "heroId": "h1", "enchantment": {"id": "e"}, "branchCode": "b"}]}
+
+        content, done = merged(recorded, fills)
+
+        self.assertEqual(done, [])
+        self.assertEqual(content, recorded)
+
 
 def step(item, at, replaces=None, parts=None):
     return {"item": {"id": item}, "atSeconds": at, "replaces": [{"id": r} for r in replaces or []],

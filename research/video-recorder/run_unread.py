@@ -1,11 +1,12 @@
 """Reads games of a video that were never recorded from it: where they start and pause (from the game clock), their
-draft in turn order with the names on the pick cards, and the build path of every player.
+draft in turn order with the names on the pick cards, the build path of every player, and from the game's observer
+panel who played which hero, with each hero's spell and main emblem.
 
 The heroes and bans of these games are known (Liquipedia), so the draft is read with those 18 heroes only, which is
 fast and leaves little to mistake; the reading gives their order, seconds and the players on the cards.
 
 Writes out/unread/<gameId>.json per game. Usage: python run_unread.py <videoId> [--games=id,id] [--keep]
-[--parts=draft|build] (one part again, keeping the other from the earlier result)
+[--parts=draft,build,panel] (those parts again, keeping the others from the earlier result)
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ import dash  # noqa: E402
 import draft  # noqa: E402
 import games  # noqa: E402
 import hero_names  # noqa: E402
+import observer_panel  # noqa: E402
 import run_build  # noqa: E402
 import scan  # noqa: E402
 import ytsource  # noqa: E402
@@ -56,6 +58,12 @@ BUILD_STEP = 15
 OLD_BUILD_STEP = 30
 FULL_BUILD_FROM_YEAR = 2026
 BUILDS_FROM_YEAR = 2021
+# The observer panel down the screen's edges is read on PANEL_FRAMES moments of play spread over the game, for the
+# players of games from PANEL_FROM_YEAR on (broadcasts before show no panel) and, from BUILDS_FROM_YEAR on, for spells
+# and main emblems as well.
+PANEL_FRAMES = 10
+PANEL_FROM_YEAR = 2020
+PARTS = {"draft", "build", "panel"}
 
 # Pick cards whose hero the reader did not know, kept as pictures for the owner to name.
 FACES = os.path.join(paths.DATA, "faces", "unread")
@@ -69,6 +77,13 @@ class DraftKit:
         self.reader = Reader(IconStore(fetch=catalog.icon_fetch), None, threads=4)
         self.text = TextReader(threads=2)
         self.names = hero_names.Names([t for t in kit.things if t["kind"] == "hero"])
+        self._panel = None
+
+    @property
+    def panel(self) -> observer_panel.PanelKit:
+        if self._panel is None:
+            self._panel = observer_panel.PanelKit(self.kit.things)
+        return self._panel
 
     def matcher(self, hero_ids: set[str]) -> Matcher:
         """The heroes' heads as they are now and as they once were (old looks), and their portraits."""
@@ -222,6 +237,25 @@ def year_of(game: dict) -> int | None:
     return datetime.datetime.fromtimestamp(at / 1000 if at > 1e11 else at, datetime.timezone.utc).year
 
 
+def read_panel(dk: DraftKit, source: dash.DashSource, game: dict, found: dict) -> dict:
+    """Who played each hero of the game, read on the observer panel, with spells and main emblems for the years whose
+    builds are read."""
+    content = dk.names.resolved(game["content"])
+    sides = {s["side"]: [p["hero"]["id"] for p in s.get("participants") or [] if (p.get("hero") or {}).get("id")]
+             for s in content.get("sides") or []}
+    team = {s["side"]: s.get("teamId") for s in content.get("sides") or []}
+    roster = games.roster(game["id"])
+    people = {side: [p for p in roster if p["team"] == team[side]] for side in sides}
+    year = year_of(game)
+    frames = source.keyframes(observer_panel.play_seconds(found, PANEL_FRAMES), 1920, 1080)
+    return observer_panel.read(frames, sides, people, dk.panel, dk.text, year is not None and year >= BUILDS_FROM_YEAR)
+
+
+def reads_panel(game: dict) -> bool:
+    year = year_of(game)
+    return year is None or year >= PANEL_FROM_YEAR
+
+
 def build_step(game: dict) -> int | None:
     """Seconds between two looks at the item board, None for a game whose build is not read."""
     year = year_of(game)
@@ -267,17 +301,17 @@ def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None
     source = dash.DashSource(fmt["url"], {"User-Agent": fmt.get("http_headers", {}).get("User-Agent", "Mozilla/5.0")},
                              refresh=lambda: ytsource.video_format(ytsource.info(video, fresh=0))["url"]).open()
     previous = None
-    parts = parts or {"draft", "build"}
+    parts = parts or PARTS
     for f, game in todo:
         began, before = time.perf_counter(), source.bytes
         content = game["content"]
         path = os.path.join(OUT, f"{game['id']}.json")
         result = {"gameId": game["id"], "version": game["version"], "tournament": game.get("tournament"),
                   "video": video, "found": f, "storedStart": content.get("sourceTimestampSeconds")}
-        if parts != {"draft", "build"} and os.path.exists(path):
+        if parts != PARTS and os.path.exists(path):
             with open(path, encoding="utf-8") as handle:
                 kept = json.load(handle)
-            result.update({k: kept[k] for k in ("draft", "build") if k in kept and k not in parts})
+            result.update({k: kept[k] for k in PARTS if k in kept and k not in parts})
         before_it = [g for g in found if g["start"] < f["start"]]
         earliest = before_it[-1]["end"] + 60 if before_it else 0
         try:
@@ -294,6 +328,8 @@ def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None
             if "build" in parts and build_step(game):
                 result["build"] = run_build.read_game(kit, source, timed, build_step(game), False)
                 previous = timed.get("_lattice") or previous
+            if "panel" in parts and reads_panel(game):
+                result["panel"] = read_panel(dk, source, game, f)
             result["status"] = "OK"
         except dash.Blocked:
             raise
@@ -306,8 +342,10 @@ def run_video(video: str, wanted: set[str] | None = None, parts: set[str] | None
             json.dump(result, handle, ensure_ascii=False, indent=1)
         d = result.get("draft") or {}
         read_turns = sum(1 for t in d.get("turns") or [] if t.get("hero") and not t.get("filled"))
+        panel = result.get("panel") or {}
         log(video, content.get("number"), game["id"][:8], result["status"], f"start {f['start']}",
-            f"draft {read_turns}/18", f"{result['bytes'] / 1e6:.1f} MB {result['seconds']}s",
+            f"draft {read_turns}/18", f"panel {len(panel.get('players') or [])}/10",
+            f"{result['bytes'] / 1e6:.1f} MB {result['seconds']}s",
             "; ".join(d.get("notes") or [])[:160], result.get("error", ""))
 
 

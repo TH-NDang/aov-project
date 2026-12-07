@@ -1,7 +1,8 @@
 # Ghi trận từ video
 
 Đọc ván đấu từ video phát sóng trên YouTube: thứ tự cấm chọn, giờ bắt đầu và tạm dừng của ván trong video, lối đi
-trang bị của từng tuyển thủ theo thời gian, tên tuyển thủ trên thẻ chọn tướng và các pha giao tranh. Kết quả chỉ điền
+trang bị của từng tuyển thủ theo thời gian, tên tuyển thủ trên thẻ chọn tướng và trên bảng người chơi trong trận
+(kèm phép bổ trợ và phù hiệu chính), và các pha giao tranh. Kết quả chỉ điền
 vào ô còn trống của ván, ở dạng bản nháp; không đổi gì đã có và không xuất bản.
 
 Công cụ chỉ tải khung hình khoá (keyframe) đầu mỗi đoạn DASH bằng yêu cầu theo khoảng byte, khoảng 250 KB một khung ở
@@ -40,11 +41,12 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python scan.py <videoId>` | Đọc đồng hồ trận mỗi 60 giây video, tìm các ván, giờ bắt đầu (đồng hồ 0:00) và tạm dừng, ghép với ván trong cơ sở dữ liệu theo thời lượng |
 | `python run_build.py <videoId> [--games=id,...]` | Đọc lối đi trang bị của các ván đã có giờ bắt đầu |
 | `python run_many.py "<tên giải>" ... [--rest=20]` | Như trên cho mọi ván có giờ bắt đầu của các giải; chạy lại thì bỏ qua ván đã đọc |
-| `python run_unread.py <videoId> [--games=id,...] [--parts=draft\|build]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cấm chọn có thứ tự, tên tuyển thủ trên thẻ và lối đi trang bị; `--parts` đọc lại một phần, giữ phần kia của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
+| `python run_unread.py <videoId> [--games=id,...] [--parts=draft,build,panel]` | Ván chưa ghi: tìm giờ bắt đầu, đọc cấm chọn có thứ tự, tên tuyển thủ trên thẻ, lối đi trang bị và bảng người chơi trong trận; `--parts` chỉ đọc lại các phần đó, giữ các phần khác của lần trước. Chạy lại một video dừng giữa chừng (hết bộ nhớ, YouTube từ chối) thì bỏ qua các ván đã đọc xong |
+| `python run_panel.py "<tên giải>" ... [--rest=20] [--limit=N]` | Ván đã có giờ bắt đầu và thời lượng (ghi tay hay lần đọc trước): chỉ đọc bảng người chơi trong trận, ra `out/panel/<ván>.json`; chạy lại thì bỏ qua ván đã đọc |
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
-| `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền |
+| `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa |
 | `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp. Phần điền được nắn theo quy tắc của máy chủ: mỗi món chỉ một lần trong lối lên đồ (lần mua lại bị bỏ), tối đa 6 món giữ cuối trận, giao tranh và tạm dừng nằm trong thời lượng ván, giây của lượt cấm chọn không lùi và nằm trước giờ bắt đầu, tướng của đội hình phải có trong lượt chọn của đội. Ván máy chủ vẫn từ chối vì nội dung được ghi vào `ledger.refused.jsonl` và giữ nguyên; lỗi khác (quyền, xung đột phiên bản) dừng lần chạy. Lần ghi sau dùng sổ riêng (`FILLS_LEDGER`) và chỉ ra sổ các lần trước (`FILLS_EARLIER`, cách nhau bằng `:`): phần nào lần trước đã điền vào một ván thì không điền lại, để phần người quản trị đã xoá vẫn trống |
 | `python show_build.py <đầu mã ván>` | In lối đi trang bị đã đọc, kèm tên trang bị |
 | `python side_check.py` | Trên laptop: liệt kê vào `out/side_check.jsonl` các ván mà tên tuyển thủ đọc trên thẻ phần lớn thuộc đội ghi ở bên kia (có thể ghi đảo bên), để người quản trị xem; không sửa gì |
@@ -83,6 +85,18 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   thẳng với 10 tướng của ván tại chỗ cố định.
 - **Giao tranh**: các mạng cách nhau không quá 20 giây là một pha, cần ít nhất 2 mạng; rồng hay Caesar lấy ngay sau đặt
   pha ở hang tương ứng.
+- **Bảng người chơi trong trận** (`observer_panel.py`): từ 2020, phát sóng hiện bảng của trò chơi dọc hai mép hình, đội
+  xanh bên trái, đội đỏ bên phải; mỗi người một dòng tên (thường có tên đội phía trước, như "SGP Jiro") trên một hàng
+  gồm ảnh tướng ở mép ngoài, phù hiệu chính cấp 3 và phép bổ trợ. Bộ đọc lấy 10 khung trải đều trong ván (bỏ phút đầu
+  và nửa phút cuối, cộng thêm các lần tạm dừng), đọc chữ trên cả dải bảng một lượt (cắt riêng từng tên thì quá nhỏ),
+  rồi so ảnh dưới mỗi tên với 5 tướng của đội đó. Tướng mặc trang phục có thể không khớp ảnh nào: khi bốn tướng kia của
+  đội đã rõ và chỉ còn một dòng tên là tuyển thủ của đội, tướng còn lại thuộc dòng đó. Tên được so với danh sách tuyển
+  thủ của đội trong giải, bỏ tên đội phía trước, và thử lại khi bộ đọc chữ lẫn số với chữ ("NT22" là NTzz). Phù hiệu và
+  phép bổ trợ được so qua phần trong suốt của biểu tượng (phù hiệu là hình vẽ trên nền bảng, phép bổ trợ hình tròn).
+  Mỗi khung bỏ một phiếu; cần ít nhất 2 khung và 60% số phiếu của tướng đó đồng ý. Một tuyển thủ đọc được trên hai
+  tướng cùng đội thì bỏ cả hai. Tuyển thủ chỉ điền vào ô chưa có ai (ô đã có người khác được liệt kê để xem); phép bổ
+  trợ và phù hiệu chính chỉ từ 2021, điền vào ô còn trống, phù hiệu ghi là một phần của bộ (`PARTIAL`) với ghi chú
+  "Phát sóng chỉ hiện phù hiệu chính cấp 3.".
 
 ## Kiểm thử
 
