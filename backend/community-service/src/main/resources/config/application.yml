@@ -69,12 +69,12 @@ community:
     input-usd-per-million: 0.10
     output-usd-per-million: 0.50
   live-chat:
-    # The site's own chat beside a live broadcast, with the broadcast's YouTube chat (ADR-046). A key of a Google project
-    # of its own gives the chat a whole quota of its own; without one the channel viewer's key is shared.
+    # The site's own chat beside a live broadcast, with the broadcast's YouTube chat (ADR-046). Without a key of its own
+    # the channel viewer's is used; either way it draws on the site's one Google project, as YouTube allows one per app.
     youtube-api-key: ${YOUTUBE_CHAT_API_KEY:${YOUTUBE_API_KEY:}}
     youtube-api-url: ${COMMUNITY_YOUTUBE_API_URL:https://www.googleapis.com/youtube/v3}
-    # Reading a chat costs 5 units: 3000 units read it every 12 seconds for 2 hours a day. With a key of its own,
-    # raise it toward Google's 10,000.
+    # Reading a chat costs 5 units: 3000 units read it every 12 seconds for 2 hours a day. For more, raise this share of
+    # the project's 10,000, read less often, or ask YouTube for a quota extension (a free compliance audit).
     youtube-daily-units: ${COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS:3000}
     youtube-interval: ${COMMUNITY_LIVE_CHAT_YOUTUBE_INTERVAL:PT12S}
     recent: 60

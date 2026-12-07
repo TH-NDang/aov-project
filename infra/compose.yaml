@@ -463,9 +463,12 @@ services:
       COMMUNITY_VIDEO_LIBRARY_ENABLED: ${COMMUNITY_VIDEO_LIBRARY_ENABLED:-true}
       # Running tournaments follow their broadcasters' uploads (ADR-049); reads nothing without the key above.
       COMMUNITY_TOURNAMENT_UPDATES_ENABLED: ${COMMUNITY_TOURNAMENT_UPDATES_ENABLED:-true}
-      # The live chat's YouTube key and daily units (ADR-046); an empty key shares YOUTUBE_API_KEY.
+      # The live chat's YouTube key, daily units and time between readings (ADR-046); an empty key shares
+      # YOUTUBE_API_KEY. The server takes 8000 of the project's 10,000 a day (the rest of the site spends a few hundred)
+      # and reads every 20 seconds: about 9 hours of one broadcast a day. Local runs keep 3000 every 12 seconds.
       YOUTUBE_CHAT_API_KEY: ${YOUTUBE_CHAT_API_KEY:-}
-      COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS: ${COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS:-3000}
+      COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS: ${COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS:-8000}
+      COMMUNITY_LIVE_CHAT_YOUTUBE_INTERVAL: ${COMMUNITY_LIVE_CHAT_YOUTUBE_INTERVAL:-PT20S}
       # Claude API key that translates Stream posts (ADR-037); empty hides the Translate button.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD: ${COMMUNITY_TRANSLATION_MONTHLY_BUDGET_USD:-5}

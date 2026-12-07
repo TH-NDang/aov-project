@@ -8,9 +8,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * How the chat beside a live broadcast runs (ADR-046).
  *
  * @param youtubeApiKey
- *            the YouTube Data API key that reads the broadcasts' own chats; a key of a Google project of its own gives
- *            the chat a whole quota, else the channel viewer's key is shared. Without one the YouTube chat is off and a
- *            room opens while the site shows its broadcast.
+ *            the YouTube Data API key that reads the broadcasts' own chats, else the channel viewer's key; either way
+ *            it draws on the site's one Google project, as YouTube allows one project per app. Without one the YouTube
+ *            chat is off and a room opens while the site shows its broadcast.
  * @param youtubeApiUrl
  *            base URL of the Data API
  * @param youtubeDailyUnits
