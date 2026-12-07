@@ -241,6 +241,25 @@ export function arcanaWheel(stones: ArcanaAllocation[], catalog: Catalog): Wheel
 /** The items of a path a player no longer held at the end: gone into a later item or sold, in the order bought. */
 export const goneSteps = (build: BuildView | null) => build?.path.filter((step) => step.fate !== "HELD") ?? []
 
+/** An item recorded of a player besides the build itself, with what became of it. */
+export type OtherItem = BuiltItem & { fate: Fate }
+
+/**
+ * What a row of a lineup beside a video holds of a build: the items the build itself ended with, no more than an
+ * inventory has slots, and every other item recorded of it, for a row of their own. Those are what it held beyond the
+ * slots and what was bought for protection, then the items that went into a later one or were sold, in the order
+ * bought. An inventory has no others.
+ */
+export function seatBuild(build: BuildView | null): { held: BuiltItem[]; others: OtherItem[] } {
+  const end = build?.end ?? []
+  const core = end.filter((built) => !built.protective)
+  const kept = [...core.slice(SLOTS), ...end.filter((built) => built.protective)]
+  return {
+    held: core.slice(0, SLOTS),
+    others: [...kept.map((built): OtherItem => ({ ...built, fate: "HELD" })), ...goneSteps(build)],
+  }
+}
+
 /** Whether anything but the hero is recorded of a player. */
 export const isRecorded = (participant: Participant, catalog: Catalog) =>
   present(participant.spell) ||

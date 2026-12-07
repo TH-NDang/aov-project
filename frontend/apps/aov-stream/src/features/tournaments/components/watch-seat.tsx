@@ -1,9 +1,9 @@
-import type { GameSide, Participant, PublishedGame } from "@aov/community-contracts"
+import type { Catalog, GameSide, Participant, PublishedGame } from "@aov/community-contracts"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { Tip } from "../../../components/stream-tip"
-import { arcanaStones, emblemSet, shownBuild } from "../../../lib/build-view"
+import { arcanaStones, emblemSet, seatBuild, shownBuild, type OtherItem } from "../../../lib/build-view"
 import { loadoutWords } from "../../../lib/build-words"
 import { laneName } from "../../../lib/feed-words"
 import { present, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
@@ -19,6 +19,34 @@ const ROOM = { top: 72, right: 12, bottom: 12, left: 12 }
 
 /** What a game recorded of its players, so that every row keeps a place for it, and none where nothing was. */
 export type SeatParts = { kit: boolean; arcana: boolean; items: boolean }
+
+/** Places in the row of a player's other items; where more were recorded, the last one counts the rest. */
+const OTHER_PLACES = 10
+
+/**
+ * Every other item recorded of a player, in a row under the items they ended with, smaller and faded: what was bought
+ * for protection, then, greyed, what went into a later item or was sold. What does not fit is counted at its end. The
+ * row belongs to the row of the player, whose card shows all of it.
+ */
+function OtherItems({ catalog, items }: { catalog: Catalog; items: OtherItem[] }) {
+  const { text } = useStreamLocale()
+  const shown = items.length > OTHER_PLACES ? items.slice(0, OTHER_PLACES - 1) : items
+  const rest = items.length - shown.length
+  return (
+    <span className="tn-seat-others">
+      {shown.map((built, index) => (
+        <span key={index} data-gone={built.fate === "HELD" ? undefined : ""}>
+          <ReferenceArt catalog={catalog} kind="items" selection={built.item} />
+        </span>
+      ))}
+      {rest > 0 && (
+        <Tip label={text(`Còn ${rest} món đã ghi, bấm để xem`, `${rest} more recorded items, press to see them`)}>
+          <small>+{rest}</small>
+        </Tip>
+      )}
+    </span>
+  )
+}
 
 /**
  * A player whose hero is not picked yet while the game is being drafted: the row keeps its places, the face open and
@@ -64,9 +92,11 @@ function OpenSeat({
         )}
         {parts.items && (
           <span className="tn-seat-items">
-            {Array.from({ length: 6 }, (_, index) => (
-              <i key={index} />
-            ))}
+            <span className="tn-seat-held">
+              {Array.from({ length: 6 }, (_, index) => (
+                <i key={index} />
+              ))}
+            </span>
           </span>
         )}
       </span>
@@ -75,10 +105,11 @@ function OpenSeat({
 }
 
 /**
- * One player of a side beside the video, on one row: the hero, with the turn of the draft it was picked at, who played
- * it, the spell, the main emblem, the arcana page and the plate of the game's MVP, and the items the player ended with,
- * a faint place for each slot nobody read. Pointed at, the emblem shows the whole set where more of it is known, and
- * the arcana page its stones. Pressed, the row opens all that is recorded of the player.
+ * One player of a side beside the video, on one row: the hero, with the turn of the draft it was picked at on its
+ * corner and the small plate of the game's MVP under its middle; who played it, the spell, the main emblem and the
+ * arcana page; the items the build ended with, a faint place for each slot nobody read, and under them every other
+ * item recorded. Pointed at, the emblem shows the whole set where more of it is known, and the arcana page its stones.
+ * Pressed, the row opens all that is recorded of the player.
  */
 export function WatchSeat({
   game,
@@ -101,6 +132,7 @@ export function WatchSeat({
   if (game.drafting && !present(seat.hero))
     return <OpenSeat game={game} side={side} seat={seat} parts={parts} mirrored={mirrored} />
   const build = shownBuild(seat, catalog, null)
+  const { held, others } = seatBuild(build)
   const hero = referenceName(catalog, "heroes", seat.hero, text(...UNKNOWN_REFERENCE))
   const nickname = nicknameOf(game, seat)
   const mvp = isMvp(game, seat)
@@ -110,8 +142,6 @@ export function WatchSeat({
   const lane = laneName(seat.lane, text)
   const team = game.teams[side.teamId]
   const who = nickname ? text(`${nickname} chơi ${hero}`, `${nickname} playing ${hero}`) : hero
-  // The plate of the MVP follows the spell and the emblem, or the name where the game recorded neither.
-  const plate = <MvpBadge className="tn-seat-mvp" label={text("MVP ván", "Game MVP")} />
   const words = [
     `${lane}: ${who}.`,
     mvp ? "MVP." : "",
@@ -138,10 +168,10 @@ export function WatchSeat({
                   <small className="tn-seat-turn">{turn}</small>
                 </Tip>
               )}
+              {mvp && <MvpBadge className="tn-seat-mvp" label={text("MVP ván", "Game MVP")} />}
             </span>
             <span className="tn-seat-name" data-hero={!nickname || undefined}>
               <span>{nickname ?? hero}</span>
-              {mvp && !parts.kit && plate}
             </span>
             {parts.kit && (
               <span className="tn-seat-kit">
@@ -170,17 +200,19 @@ export function WatchSeat({
                     </Tip>
                   )
                 )}
-                {mvp && plate}
               </span>
             )}
             {parts.items && (
               <span className="tn-seat-items">
-                {build?.end.map((built, index) => (
-                  <ReferenceArt key={index} catalog={catalog} kind="items" selection={built.item} />
-                ))}
-                {Array.from({ length: build ? build.unread : 6 }, (_, index) => (
-                  <i key={`unread-${index}`} />
-                ))}
+                <span className="tn-seat-held">
+                  {held.map((built, index) => (
+                    <ReferenceArt key={index} catalog={catalog} kind="items" selection={built.item} />
+                  ))}
+                  {Array.from({ length: build ? build.unread : 6 }, (_, index) => (
+                    <i key={`unread-${index}`} />
+                  ))}
+                </span>
+                {others.length > 0 && <OtherItems catalog={catalog} items={others} />}
               </span>
             )}
           </span>

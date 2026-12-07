@@ -1,9 +1,10 @@
 /*
- * One player beside the video, in the column of its side: the hero, beside it who played it over the spell, the main
- * emblem and the arcana wheel, and under them the items; a wide column has the items beside the name. The column on the
- * right is mirrored, its hero at the outer edge. The room says how large the parts are by the height of its video
- * (--room-seat, --room-seat-pad, --room-kit, --room-name); the items share the width of the column, within bounds. The
- * whole row is the button that opens the card.
+ * One player beside the video, in the column of its side: the hero, the MVP's plate under its middle, beside it who
+ * played it over the spell, the main emblem and the arcana wheel, and under them the items, with every other item
+ * recorded in a smaller, faded row below; a wide column has the items beside the name. The column on the right is
+ * mirrored, its hero at the outer edge. The room says how large the parts are by the height of its video (--room-seat,
+ * --room-seat-pad, --room-kit, --room-name); the items share the width of the column, within bounds. The whole row is
+ * the button that opens the card. A row taller than its neighbour of the other side keeps its hero level with it.
  */
 .tn-seat {
   --side: var(--hub-blue);
@@ -18,7 +19,7 @@
     "face name"
     "face kit"
     "items items";
-  align-content: center;
+  align-content: start;
   align-items: center;
   gap: var(--room-seat-pad) 8px;
   margin-inline: -4px;
@@ -115,7 +116,20 @@
   right: -5px;
   left: auto;
 }
-/* Who played it; where nothing stands under the name, the plate of the MVP follows it and is never cut. */
+/* The plate of the game's MVP: small, under the middle of the hero, over the lower edge of its ring, by its size. */
+.tn-seat .tn-seat-mvp {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(-1 * var(--room-seat-pad));
+  left: 50%;
+  height: clamp(9px, var(--seat-face) * 0.32, 12px);
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: clamp(7px, var(--seat-face) * 0.235, 9px);
+  letter-spacing: 0.04em;
+  translate: -50% 0;
+}
+/* Who played it. */
 .tn-seat-name {
   display: flex;
   min-width: 0;
@@ -153,23 +167,67 @@
   gap: 4px;
   grid-area: kit;
 }
-.tn-seat-mvp {
-  margin-left: 2px;
-}
 .tn-seat-items {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 2px;
+  grid-area: items;
+}
+/* The column on the right fills its items from its hero outwards, as it does its kit. */
+.tn-seat[data-mirrored] .tn-seat-items {
+  justify-items: end;
+}
+.tn-seat[data-mirrored] :is(.tn-seat-held, .tn-seat-others) {
+  direction: rtl;
+}
+.tn-seat-held {
   --reference-size: var(--seat-item);
   --reference-radius: 4px;
   display: grid;
   grid-template-columns: repeat(6, var(--seat-item));
   gap: 2px;
-  grid-area: items;
 }
-.tn-seat[data-mirrored] .tn-seat-items {
-  justify-content: end;
+/*
+ * The other items: ten to the width of six, faded; what went into another item or was sold also greyed. Pointed at or
+ * opened, the row of the player brings them forward. Where more were recorded, the last place counts the rest.
+ */
+.tn-seat-others {
+  --seat-other: calc(var(--seat-item) * 0.6 - 0.8px);
+  --reference-size: var(--seat-other);
+  --reference-radius: 3px;
+  display: grid;
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+  gap: 2px;
+}
+.tn-seat-others > span {
+  display: flex;
+  opacity: 0.5;
+  transition: opacity 120ms;
+}
+.tn-seat-others > span[data-gone] {
+  filter: grayscale(0.7);
+}
+.tn-seat:is(:hover, [data-state="open"]) .tn-seat-others > span {
+  opacity: 0.85;
+}
+.tn-seat-others > small {
+  display: grid;
+  min-width: var(--seat-other);
+  height: var(--seat-other);
+  place-items: center;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--room-fill);
+  color: var(--hub-text-soft);
+  font: 700 9px/1 var(--hub-font);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
 }
 /* A place nobody read. Drawn where the system replaces the colours of the page. */
 .tn-seat-kit > i,
-.tn-seat-items > i {
+.tn-seat-held > i {
   border: 1px solid transparent;
   background: var(--hub-sunken);
   aspect-ratio: 1;
@@ -181,7 +239,7 @@
 .tn-seat-kit > i[data-arcana] {
   width: var(--wheel);
 }
-.tn-seat-items > i {
+.tn-seat-held > i {
   width: var(--seat-item);
   border-radius: 4px;
 }
@@ -209,6 +267,50 @@
   .tn-seat[data-mirrored][data-kitless],
   .tn-seat[data-mirrored][data-kitless][data-itemless] {
     grid-template-areas: "items name face";
+  }
+}
+/*
+ * Beside a short video, five rows with the items under the hero would not fit the height of the companion. Where the
+ * column is wide enough, the name and the kit share one line, the items stand under them and the hero is as high as
+ * both, the other items under the items; a row without items keeps its usual shape.
+ */
+@container tn-room-side (max-height: 671px) {
+  @container tn-room-seat (min-width: 170px) and (max-width: 289.98px) {
+    .tn-seat:not([data-itemless]) {
+      --seat-line: max(var(--room-name-line), var(--seat-kit) + 4px);
+      --seat-item: min(26px, (100cqi - var(--seat-line) - var(--room-seat-pad) - 16px) / 7);
+      --seat-face: calc(var(--seat-line) + var(--room-seat-pad) + var(--seat-item));
+      grid-template-columns: var(--seat-face) minmax(0, 1fr) auto;
+      grid-template-areas:
+        "face name kit"
+        "face items items";
+      column-gap: 6px;
+    }
+    .tn-seat[data-kitless]:not([data-itemless]) {
+      grid-template-areas:
+        "face name name"
+        "face items items";
+    }
+    .tn-seat[data-mirrored]:not([data-itemless]) {
+      grid-template-columns: auto minmax(0, 1fr) var(--seat-face);
+      grid-template-areas:
+        "kit name face"
+        "items items face";
+    }
+    .tn-seat[data-mirrored][data-kitless]:not([data-itemless]) {
+      grid-template-areas:
+        "name name face"
+        "items items face";
+    }
+    .tn-seat:not([data-itemless]) :is(.tn-seat-face, .tn-seat-name, .tn-seat-kit) {
+      align-self: start;
+    }
+    .tn-seat:not([data-itemless]) :is(.tn-seat-name, .tn-seat-kit) {
+      height: var(--seat-line);
+    }
+    .tn-seat:not([data-itemless]) .tn-seat-kit {
+      gap: 3px;
+    }
   }
 }
 /* A companion as tall as a large screen allows has room for larger rows. */
