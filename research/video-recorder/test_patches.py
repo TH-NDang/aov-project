@@ -1,6 +1,6 @@
 import unittest
 
-from patches import builds_of, min_tier_of, panel_parts, seat_conflicts
+from patches import builds_of, min_tier_of, panel_parts, seat_conflicts, wrong_record
 
 BY_ID = {"boots": {"name": "Boots", "tier": 2}, "blade": {"name": "Blade", "tier": 3},
          "cloak": {"name": "Cloak", "tier": 2}, "flicker": {"name": "Flicker"},
@@ -66,6 +66,31 @@ class SeatConflictsTest(unittest.TestCase):
 
         self.assertEqual(seat_conflicts(record, read), [{"side": "RED", "heroId": "h1", "recorded": "p9",
                                                          "read": "p1"}])
+
+
+def picked(*heroes):
+    half = len(heroes) // 2
+    return {"sides": [{"side": "BLUE", "participants": [{"hero": {"id": h}} for h in heroes[:half]]},
+                      {"side": "RED", "participants": [{"hero": {"id": h}} for h in heroes[half:]]}]}
+
+
+def cards(*heroes):
+    return [{"side": "BLUE", "hero": h} for h in heroes]
+
+
+class WrongRecordTest(unittest.TestCase):
+    def test_cards_showing_mostly_heroes_the_record_does_not_pick_mean_another_game(self):
+        record = picked("a", "b", "c", "d", "e", "f", "g", "h", "i", "j")
+
+        self.assertEqual(wrong_record(cards("a", "b", "c", "x", "y", "z", "w", "v"), record), (True, 8, 3))
+
+    def test_the_record_s_heroes_on_the_other_side_still_count(self):
+        record = picked("a", "b", "c", "d", "e", "f", "g", "h", "i", "j")
+
+        self.assertFalse(wrong_record(cards("f", "g", "h", "i", "j", "a"), record)[0])
+
+    def test_a_few_heroes_read_say_nothing(self):
+        self.assertFalse(wrong_record(cards("x", "y", "z"), picked("a", "b"))[0])
 
 
 if __name__ == "__main__":
