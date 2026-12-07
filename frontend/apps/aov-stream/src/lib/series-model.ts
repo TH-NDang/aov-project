@@ -34,7 +34,8 @@ export type DraftRow = {
 
 /**
  * The heroes a team picked over the games of a match: one row per player and lane, in lane order, and one cell per
- * game. A player who was substituted or changed lanes gets a row of their own, so every cell says who played it.
+ * game. A player who was substituted or changed lanes gets a row of their own, so every cell says who played it. A
+ * hero not picked yet while its game is being drafted leaves its cell empty.
  */
 export function draftRows(games: PublishedGame[], teamId: string): DraftRow[] {
   const rows = new Map<string, DraftRow>()
@@ -42,6 +43,7 @@ export function draftRows(games: PublishedGame[], teamId: string): DraftRow[] {
     const side = game.content.sides.find((item) => item.teamId === teamId)
     const winner = gameWinner(game)
     for (const seat of side?.participants ?? []) {
+      if (game.drafting && !present(seat.hero)) continue
       const key = `${seat.lane}:${seat.playerId ?? ""}`
       const row = rows.get(key) ?? {
         key,

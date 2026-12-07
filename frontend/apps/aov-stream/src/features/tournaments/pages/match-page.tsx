@@ -168,12 +168,7 @@ export function MatchPage() {
                 </div>
                 {shown ? (
                   // Beside the video stands the game it is in; under it, what is said of the whole match.
-                  <MatchNotes
-                    match={match}
-                    film={shown}
-                    pair
-                    best={scored && mvp && <MvpFact honour={honour} player={mvp} lead />}
-                  />
+                  <MatchNotes match={match} film={shown} pair />
                 ) : (
                   !coming && (
                     <>

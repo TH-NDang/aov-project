@@ -1,6 +1,7 @@
 import { memo, type CSSProperties, type ReactNode } from "react"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { clock } from "../../../lib/tournament-model"
 import { startOf } from "../../../lib/watch-follow"
 import {
@@ -73,17 +74,18 @@ function StoryLabel({
       </span>
     )
   return (
-    <button
-      type="button"
-      className="tn-story-label"
-      aria-current={current || undefined}
-      aria-label={pressWords(match, chapter, length, text)}
-      title={playWords(chapter, length, text)}
-      data-chip={chip || undefined}
-      onClick={() => playGame(chapter, match.cuts)}
-    >
-      {words}
-    </button>
+    <Tip label={playWords(chapter, length, text)}>
+      <button
+        type="button"
+        className="tn-story-label"
+        aria-current={current || undefined}
+        aria-label={pressWords(match, chapter, length, text)}
+        data-chip={chip || undefined}
+        onClick={() => playGame(chapter, match.cuts)}
+      >
+        {words}
+      </button>
+    </Tip>
   )
 }
 
@@ -161,8 +163,10 @@ export const StoryCell = memo(function StoryCell({
         ))}
       </span>
       {blank && (
-        <span className="tn-story-blank">
-          {!crossed && width >= BLANK_WORDS && text("chưa có mốc", "not timed yet")}
+        <span className="tn-story-blank" data-drafting={chapter.game.drafting || undefined}>
+          {!crossed &&
+            width >= BLANK_WORDS &&
+            (chapter.game.drafting ? text("đang cấm chọn", "being drafted") : text("chưa có mốc", "not timed yet"))}
         </span>
       )}
       {marks && <StoryMarks cell={cell} lane={lane} />}

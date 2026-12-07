@@ -73,6 +73,22 @@ export function placeAt(story: Story, video: string | null, second: number): Pla
   return { state: "GAME", chapter, next, clock: null, left, over: second >= end }
 }
 
+/** The games without a time that stand in one stretch of the video. */
+export const spanGames = (story: Story, { span, video }: Chapter) =>
+  story.chapters.filter((other) => other.video === video && other.span?.from === span?.from)
+
+/**
+ * The game being drafted while its match is played, where the video has gone past every game it has a time for, in the
+ * break after the last of them or in the stretch the untimed games lie in: what is drafted of it is told turn by turn
+ * as it is recorded, though the video has no time for it yet.
+ */
+export function draftNow(story: Story, place: Place | null): Chapter | null {
+  if (place?.state === "SPAN") return spanGames(story, place.chapter).find((chapter) => chapter.game.drafting) ?? null
+  if (place?.state !== "BREAK") return null
+  const after = story.chapters.slice(place.chapter.index + 1)
+  return after.find((chapter) => chapter.game.drafting && !chapter.parts.length) ?? null
+}
+
 /** The second of the story for a second of a video; between two parts it stands at the end of the earlier one. */
 export function toStory(
   story: Story,

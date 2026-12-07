@@ -16,12 +16,12 @@ import { staffBars, xOf } from "../../../lib/watch-bar"
 import { toStory } from "../../../lib/watch-place"
 import { markKeys, staffMarks, staffRead, staffTicks } from "../../../lib/watch-staff"
 import type { BarRead, Chapter, WatchMatch } from "../../../lib/watch-types"
-import { readWords } from "../../../lib/watch-words"
 import { StaffZoom } from "./staff-zoom"
 import { currentGame } from "./story-bar"
 import { useStaffView } from "./use-staff-view"
+import { StaffCard } from "./watch-staff-card"
 import { StaffHeads } from "./watch-staff-heads"
-import { playRead, StaffMarkView } from "./watch-staff-mark"
+import { markRead, playRead, StaffMarkView } from "./watch-staff-mark"
 import "./watch-staff.css"
 
 /** Pixels of the staff by its size: at both ends, the heads of the lanes, a lane, the line, the minutes, an icon. */
@@ -112,13 +112,15 @@ function StaffView({
   const [stop, setStop] = useState<string | null>(null)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
 
+  // A game with no time has no place for the video on its staff.
+  const timed = cell.parts.length > 0
   useLayoutEffect(() => {
     const write = (second: number) => {
       const element = view.plane()
       const { video } = watch.view()
       if (!element || !video) return
       const { x } = xOf(story, all, video, second)
-      const inside = x >= -EDGE && x <= long + EDGE
+      const inside = timed && x >= -EDGE && x <= long + EDGE
       const head = Math.min(long, Math.max(0, x))
       element.style.setProperty("--staff-x", `${head.toFixed(1)}px`)
       element.style.setProperty("--story-at", toStory(story, video, second).at.toFixed(1))
@@ -127,7 +129,7 @@ function StaffView({
     }
     write(watch.view().second)
     return watch.onTime(write)
-  }, [story, all, long, view])
+  }, [story, all, long, view, timed])
 
   const at = (event: MouseEvent<HTMLElement>) => event.clientX - event.currentTarget.getBoundingClientRect().left
   // Whether the pointer is on the line between the lanes, where the fights are read before the marks near them.
@@ -161,10 +163,7 @@ function StaffView({
       view.zoomTo(1)
     }
   }
-  const words = read && readWords(read, match, text)
   const timedPlay = cell.parts.some(({ part }) => part.kind === "PLAY")
-  // The words of what the pointer reads stand over the window, beside it; the plane under them may be panned.
-  const shift = read ? read.x - view.pan() : 0
   return (
     <>
       <div
@@ -214,7 +213,9 @@ function StaffView({
           ))}
           {!timedPlay && (
             <span className="tn-watch-staff-blank">
-              {text("Ván này chưa có mốc thời gian", "This game is not timed yet")}
+              {chapter.game.drafting
+                ? text("Ván này đang cấm chọn", "This game is being drafted")
+                : text("Ván này chưa có mốc thời gian", "This game is not timed yet")}
             </span>
           )}
           {ticks.map(({ x, minute }) => (
@@ -233,6 +234,9 @@ function StaffView({
             role="group"
             aria-label={text(`Diễn biến ván ${chapter.number}`, `Game ${chapter.number} as it went`)}
             onKeyDown={keys}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setRead(null)
+            }}
           >
             {marks.map((mark) => {
               const index = pressed.indexOf(mark)
@@ -246,7 +250,9 @@ function StaffView({
                   stop={index === own}
                   onFocus={(event) => {
                     setStop(named.get(mark) ?? null)
-                    if (event.currentTarget.matches(":focus-visible")) view.reveal(mark.x)
+                    if (!event.currentTarget.matches(":focus-visible")) return
+                    view.reveal(mark.x)
+                    setRead(markRead(cell, mark))
                   }}
                   refer={(element) => {
                     buttons.current[index] = element
@@ -257,17 +263,8 @@ function StaffView({
           </div>
           {read && <span className="tn-watch-staff-hair" style={{ left: read.x }} aria-hidden="true" />}
         </div>
-        {read && words && (
-          <p
-            className="tn-watch-staff-readout"
-            data-end={shift > track / 2 || undefined}
-            style={{ "--x": `${shift}px` } as CSSProperties}
-            aria-hidden="true"
-          >
-            {words.time && <b>{words.time}</b>}
-            {words.what && <span>{words.what}</span>}
-          </p>
-        )}
+        {/* What the pointer reads stands over the window; the plane under it may be panned. */}
+        {read && <StaffCard read={read} match={match} x={read.x - view.pan()} room={track} />}
         {zoom > 1.001 && (
           <span className="tn-watch-staff-rail" aria-hidden="true">
             <i />

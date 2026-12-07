@@ -14,12 +14,12 @@ export function playGame(chapter: Chapter, cuts: Cuts) {
 }
 
 /** What stands at a point of the bar; the line between two parts of a game belongs to the later one. */
-function readNear(bar: Bar, x: number) {
-  const read = readAt(bar, x)
+function readNear(bar: Bar, x: number, marks: boolean) {
+  const read = readAt(bar, x, marks)
   if (!read || read.part) return read
   const { cell } = read
   const later = cell.parts.find(({ left }) => cell.left + left >= x)
-  return later ? readAt(bar, cell.left + later.left) : read
+  return later ? readAt(bar, cell.left + later.left, marks) : read
 }
 
 /** Plays what a point of the bar stands for. A game without points on it begins, unless the video is in it. */
@@ -32,9 +32,10 @@ function playRead(read: BarRead | null, cuts: Cuts) {
 
 /**
  * What a pointer reads on the bar: the mouse wherever it is over it, a finger while it drags along it. What stands
- * there as the pointer is let go is played, so that a drag moves the video once.
+ * there as the pointer is let go is played, so that a drag moves the video once. A bar that draws no `marks` reads
+ * the game and the time at the point alone.
  */
-export function useStoryPointer(bar: Bar, cuts: Cuts) {
+export function useStoryPointer(bar: Bar, cuts: Cuts, marks: boolean) {
   const [x, setX] = useState<number | null>(null)
   const press = useRef<{ id: number; from: number } | null>(null)
   const at = ({ currentTarget, clientX }: PointerEvent<HTMLElement>) => {
@@ -47,7 +48,7 @@ export function useStoryPointer(bar: Bar, cuts: Cuts) {
   }
   return {
     /** What is read; null while nothing is, and between two games. */
-    read: x == null ? null : readNear(bar, x),
+    read: x == null ? null : readNear(bar, x, marks),
     handlers: {
       onPointerDown(event: PointerEvent<HTMLElement>) {
         if (!event.isPrimary || event.button !== 0) return
@@ -66,7 +67,7 @@ export function useStoryPointer(bar: Bar, cuts: Cuts) {
         if (press.current?.id !== event.pointerId) return
         press.current = null
         if (event.pointerType !== "mouse") setX(null)
-        playRead(readNear(bar, at(event)), cuts)
+        playRead(readNear(bar, at(event), marks), cuts)
       },
       onPointerLeave() {
         if (!press.current) leave()

@@ -66,6 +66,20 @@
 .tn-story-word {
   display: var(--tabs-word, inline);
 }
+/* A row too long for its place (GameTabs) first leaves the game on its number alone, then grows tighter. */
+.tn-story-list[data-fit="1"] {
+  --tabs-word: none;
+  --tabs-pad: 3px;
+  --tabs-pad-own: 6px;
+  --tabs-gap: 3px;
+}
+.tn-story-list[data-fit="2"] {
+  --tabs-word: none;
+  --tabs-logo: 16px;
+  --tabs-pad: 2px;
+  --tabs-pad-own: 4px;
+  --tabs-gap: 2px;
+}
 .tn-story-list > button[aria-current]:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--aov-stream-lavender) 30%, var(--aov-stream-night));
 }

@@ -2,6 +2,7 @@ import type { GameSide, Participant, PublishedGame } from "@aov/community-contra
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import { MvpBadge } from "../../../components/mvp-badge"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { arcanaStones, emblemSet, shownBuild } from "../../../lib/build-view"
 import { loadoutWords } from "../../../lib/build-words"
 import { laneName } from "../../../lib/feed-words"
@@ -20,6 +21,60 @@ const ROOM = { top: 72, right: 12, bottom: 12, left: 12 }
 export type SeatParts = { kit: boolean; arcana: boolean; items: boolean }
 
 /**
+ * A player whose hero is not picked yet while the game is being drafted: the row keeps its places, the face open and
+ * the name of who will play it, and opens nothing.
+ */
+function OpenSeat({
+  game,
+  side,
+  seat,
+  parts,
+  mirrored,
+}: {
+  game: PublishedGame
+  side: GameSide
+  seat: Participant
+  parts: SeatParts
+  mirrored: boolean
+}) {
+  const { text } = useStreamLocale()
+  const nickname = nicknameOf(game, seat)
+  const waiting = text("Chưa chọn tướng", "No hero picked yet")
+  return (
+    <span
+      className="tn-seat"
+      data-side={side.side}
+      data-kitless={!parts.kit || undefined}
+      data-itemless={!parts.items || undefined}
+      data-mirrored={mirrored || undefined}
+      data-open=""
+    >
+      <span className="sr-only">{`${laneName(seat.lane, text)}: ${nickname ? `${nickname}, ` : ""}${waiting}.`}</span>
+      <span className="tn-seat-parts" aria-hidden="true">
+        <span className="tn-seat-face" />
+        <span className="tn-seat-name" data-hero={!nickname || undefined}>
+          <span>{nickname ?? waiting}</span>
+        </span>
+        {parts.kit && (
+          <span className="tn-seat-kit">
+            <i />
+            <i />
+            {parts.arcana && <i data-arcana="" />}
+          </span>
+        )}
+        {parts.items && (
+          <span className="tn-seat-items">
+            {Array.from({ length: 6 }, (_, index) => (
+              <i key={index} />
+            ))}
+          </span>
+        )}
+      </span>
+    </span>
+  )
+}
+
+/**
  * One player of a side beside the video, on one row: the hero, with the turn of the draft it was picked at, who played
  * it, the spell, the main emblem, the arcana page and the plate of the game's MVP, and the items the player ended with,
  * a faint place for each slot nobody read. Pointed at, the emblem shows the whole set where more of it is known, and
@@ -31,15 +86,20 @@ export function WatchSeat({
   seat,
   turn,
   parts,
+  mirrored,
 }: {
   game: PublishedGame
   side: GameSide
   seat: Participant
   turn: number | null
   parts: SeatParts
+  /** Whether it stands in the column on the right, which faces the one on the left. */
+  mirrored: boolean
 }) {
   const { text } = useStreamLocale()
   const { catalog } = game
+  if (game.drafting && !present(seat.hero))
+    return <OpenSeat game={game} side={side} seat={seat} parts={parts} mirrored={mirrored} />
   const build = shownBuild(seat, catalog, null)
   const hero = referenceName(catalog, "heroes", seat.hero, text(...UNKNOWN_REFERENCE))
   const nickname = nicknameOf(game, seat)
@@ -61,12 +121,23 @@ export function WatchSeat({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" className="tn-seat" data-side={side.side} data-kitless={!parts.kit || undefined}>
+        <button
+          type="button"
+          className="tn-seat"
+          data-side={side.side}
+          data-kitless={!parts.kit || undefined}
+          data-itemless={!parts.items || undefined}
+          data-mirrored={mirrored || undefined}
+        >
           <span className="sr-only">{words.filter(Boolean).join(" ")}</span>
           <span className="tn-seat-parts" aria-hidden="true">
             <span className="tn-seat-face">
               <ReferenceArt catalog={catalog} kind="heroes" selection={seat.hero} />
-              {turn && <small className="tn-seat-turn">{turn}</small>}
+              {turn && (
+                <Tip label={text(`Chọn ở lượt ${turn}`, `Picked at turn ${turn}`)}>
+                  <small className="tn-seat-turn">{turn}</small>
+                </Tip>
+              )}
             </span>
             <span className="tn-seat-name" data-hero={!nickname || undefined}>
               <span>{nickname ?? hero}</span>
@@ -77,19 +148,27 @@ export function WatchSeat({
                 {present(seat.spell) ? (
                   <ReferenceArt catalog={catalog} kind="spells" selection={seat.spell} />
                 ) : (
-                  <i title={text("Chưa rõ phụ trợ", "Spell not known")} />
+                  <Tip label={text("Chưa rõ phụ trợ", "Spell not known")}>
+                    <i />
+                  </Tip>
                 )}
                 {set?.whole ? (
                   <EmblemPeek catalog={catalog} set={set} />
                 ) : main ? (
                   <ReferenceArt catalog={catalog} kind="enchantments" selection={main.selection} />
                 ) : (
-                  <i title={text("Chưa rõ phù hiệu", "Enchantment not known")} />
+                  <Tip label={text("Chưa rõ phù hiệu", "Enchantment not known")}>
+                    <i />
+                  </Tip>
                 )}
                 {stones.length > 0 ? (
                   <ArcanaPeek catalog={catalog} stones={stones} />
                 ) : (
-                  parts.arcana && <i data-arcana="" title={text("Chưa rõ bảng ngọc", "Arcana not known")} />
+                  parts.arcana && (
+                    <Tip label={text("Chưa rõ bảng ngọc", "Arcana not known")}>
+                      <i data-arcana="" />
+                    </Tip>
+                  )
                 )}
                 {mvp && plate}
               </span>

@@ -22,6 +22,7 @@ import {
   matchSeriesId,
   matchState,
   orderedMatchGames,
+  pickedGames,
   type CompetitionMatch,
 } from "../../../lib/match-model"
 import { matchRound, matchSides, type MatchSide } from "../../../lib/match-schedule"
@@ -201,7 +202,7 @@ export function MatchPeek({ entry }: { entry: CompetitionMatch }) {
   const now = useNow()
   const seriesId = matchSeriesId(entry)
   const query = useQuery(matchGamesQuery(seriesId))
-  const games = seriesId ? orderedMatchGames(query.data ?? [], seriesId) : []
+  const games = seriesId ? pickedGames(orderedMatchGames(query.data ?? [], seriesId)) : []
   const [a, b] = matchSides(entry, languageTag)
   const { content } = entry.competition
   const series = seriesId ? content.series[seriesId] : undefined

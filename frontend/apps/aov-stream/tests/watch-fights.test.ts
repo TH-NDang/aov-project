@@ -76,8 +76,8 @@ test("the fights of a game are read in the order they began, by team, with what 
         board: { A: 4, B: 2 },
         place: "hang-rong",
         taken: [
-          { kind: "ABYSSAL_DRAGON", count: 1, team: "A" },
-          { kind: "TURRET", count: 1, team: "B" },
+          { kind: "ABYSSAL_DRAGON", count: 1, team: "A", at: 318 },
+          { kind: "TURRET", count: 1, team: "B", at: 320 },
         ],
         second: ZERO + 300,
         until: ZERO + 320,
@@ -148,6 +148,18 @@ test("a fight is a row of its own, told once it has ended; what it took is not t
   assert.equal(
     fightWords(rows[2]!.fight!, match, en),
     "SGP came out ahead 3–1 at Abyssal Dragon pit, took the Abyssal Dragon, BME destroyed a tower",
+  )
+})
+
+test("a fight that took the dragon once it had grown calls it by its grown name", () => {
+  const { chapter: one } = chapter()
+  const fight = rowsOf(one)[2]!.fight!
+  const match = matchOf(chapter().story)
+  const grown = (kind: string, at: number) => kind === "ABYSSAL_DRAGON" && at >= 300
+  assert.equal(fightWords(fight, match, vi, grown), "SGP có lợi 3–1 mạng ở Hang Rồng, hạ Rồng tiến hóa, BME phá trụ")
+  assert.equal(
+    fightWords(fight, match, en, grown),
+    "SGP came out ahead 3–1 at Abyssal Dragon pit, took an evolved Abyssal Dragon, BME destroyed a tower",
   )
 })
 

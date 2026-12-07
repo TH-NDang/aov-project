@@ -180,8 +180,11 @@ export function marksOf(cell: BarCell): BarMark[] {
 /** How near a point of the bar a mark has to be to be meant by it. */
 const NEAR = 6
 
-/** What stands under a point of the bar: a cell, its part, the second there, and the mark near it. */
-export function readAt(bar: Bar, x: number): BarRead | null {
+/**
+ * What stands under a point of the bar: a cell, its part, the second there, and the mark near it; where the bar draws
+ * no `marks`, none is near.
+ */
+export function readAt(bar: Bar, x: number, marks = true): BarRead | null {
   const cell = bar.cells.find(({ left, width }) => x >= left && x <= left + width)
   if (!cell) return null
   if (cell.chip) return { cell, part: null, second: null, mark: null, x: cell.left + cell.width / 2 }
@@ -190,7 +193,7 @@ export function readAt(bar: Bar, x: number): BarRead | null {
   if (!at) return { cell, part: null, second: null, mark: null, x }
   const { part, left, width } = at
   let mark: BarMark | null = null
-  for (const other of marksOf(cell)) {
+  for (const other of marks ? marksOf(cell) : []) {
     const away = Math.abs(other.x - inner)
     if (away <= NEAR && (!mark || away < Math.abs(mark.x - inner))) mark = other
   }

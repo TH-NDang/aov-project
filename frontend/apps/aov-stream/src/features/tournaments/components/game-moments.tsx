@@ -11,7 +11,7 @@ import { clock, referenceName } from "../../../lib/tournament-model"
 import { useFold } from "../../../lib/use-fold"
 import { momentAt } from "../../../lib/watch-rows"
 import { timedGame } from "../../../lib/watch-story"
-import { GameTrack, OBJECTIVE_NAMES } from "./game-track"
+import { GameTrack, useTakenName } from "./game-track"
 import { ReferenceArt } from "./reference-art"
 import "./game-moments.css"
 
@@ -30,6 +30,7 @@ function SeatArt({ game, seat }: { game: PublishedGame; seat?: Seat | null }) {
 /** What happened in a moment, with the team it belongs to, as it reads inside a sentence. */
 export function useMomentWords(game: PublishedGame) {
   const { text } = useStreamLocale()
+  const takenName = useTakenName()
   const heroOf = (seat?: Seat | null) =>
     referenceName(game.catalog, "heroes", seated(game, seat)?.hero, text("một tướng", "a hero"))
   const teamOf = (side: Side | null) => {
@@ -43,7 +44,7 @@ export function useMomentWords(game: PublishedGame) {
         `${heroOf(event.killer)} killed ${heroOf(event.victim)}`,
       )
     if (event.kind === "NOTE") return event.title || text("diễn biến", "a moment")
-    const taken = text(...OBJECTIVE_NAMES[event.objective ?? "OTHER"])
+    const taken = text(...takenName(event.objective ?? "OTHER", event.atSeconds))
     return [teamOf(side), taken.charAt(0).toLocaleLowerCase("vi-VN") + taken.slice(1)].filter(Boolean).join(" ")
   }
 }
@@ -51,6 +52,7 @@ export function useMomentWords(game: PublishedGame) {
 /** What happened in a moment: who killed whom, the objective taken, or the title of a note. */
 export function Moment({ game, event }: { game: PublishedGame; event: TimelineEvent }) {
   const { text } = useStreamLocale()
+  const takenName = useTakenName()
   if (event.kind === "KILL")
     return (
       <>
@@ -73,8 +75,8 @@ export function Moment({ game, event }: { game: PublishedGame; event: TimelineEv
       <>
         <SeatArt game={game} seat={event.by} />
         <b className="tn-moment-taken">
-          <ObjectiveMark objective={event.objective ?? "OTHER"} size={16} />
-          {text(...OBJECTIVE_NAMES[event.objective ?? "OTHER"])}
+          <ObjectiveMark objective={event.objective ?? "OTHER"} size={16} at={event.atSeconds} />
+          {text(...takenName(event.objective ?? "OTHER", event.atSeconds))}
         </b>
       </>
     )

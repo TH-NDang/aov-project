@@ -4,7 +4,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
 import { barOf, xOf } from "../../../lib/watch-bar"
-import { toStory } from "../../../lib/watch-place"
+import { draftNow, toStory } from "../../../lib/watch-place"
 import type { WatchView } from "../../../lib/watch-store"
 import type { Bar, WatchMatch } from "../../../lib/watch-types"
 import { shortName } from "../../../lib/watch-words"
@@ -32,8 +32,9 @@ const BEFORE = -6
 const ROOMY = 1174
 const NARROW = { gap: 8, cut: 3, blank: 64 }
 
-/** The game the video is in, or the one that comes. */
-export const currentGame = ({ place, chosen }: WatchView) => (place?.chapter ?? place?.next)?.index ?? chosen
+/** The game the video is in, or the one that comes: past every game with a time, the one being drafted. */
+export const currentGame = ({ place, chosen, match }: WatchView) =>
+  (match && draftNow(match.story, place))?.index ?? (place?.chapter ?? place?.next)?.index ?? chosen
 
 /** What the parts of a bar are sized by. */
 export const storyStyle = ({
@@ -119,7 +120,7 @@ export function StoryTrack({
         />
       ))}
       <span className="tn-story-head" aria-hidden="true" />
-      <StoryReadout match={match} bar={bar} whole={label === null} />
+      <StoryReadout match={match} bar={bar} whole={label === null} marks={drawn} />
     </div>
   )
 }

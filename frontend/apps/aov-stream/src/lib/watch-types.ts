@@ -1,4 +1,4 @@
-import type { DraftKind, ObjectiveKind, PublishedGame, Selection, Side, VodPause } from "@aov/community-contracts"
+import type { DraftKind, ObjectiveKind, PublishedGame, Seat, Selection, Side, VodPause } from "@aov/community-contracts"
 
 /** The first and the second team of a series, whatever side of the map they play. */
 export type WatchTeam = "A" | "B"
@@ -15,6 +15,9 @@ export type WatchMoment = {
   kind: MomentKind
   count: number
   title: string | null
+  /** The seat that took the objective or the life, and the seat killed, where the record names them. */
+  by: Seat | null
+  victim: Seat | null
 }
 /**
  * A teamfight of a game: the team that came out ahead (null for an even one), the lives each team took and the kills on
@@ -33,7 +36,8 @@ export type WatchFight = {
   board: Score | null
   place: string | null
   highlight: boolean
-  taken: { kind: MomentKind; count: number; team: WatchTeam | null }[]
+  /** What was taken while it lasted, by kind and team, with the second of the game the first of each was taken at. */
+  taken: { kind: MomentKind; count: number; team: WatchTeam | null; at: number }[]
 }
 /** A turn of the draft. It holds no second of the video: only the start of a draft and its lock are timed. */
 export type WatchTurn = {

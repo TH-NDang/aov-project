@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { LiveChat } from "../../../components/live-chat"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
+import { draftNow, spanGames } from "../../../lib/watch-place"
 import type { WatchView } from "../../../lib/watch-store"
 import type { Chapter, Place, RoomBar, RoomShape, WatchMatch } from "../../../lib/watch-types"
 import { StoryBar } from "./story-bar"
@@ -14,7 +15,7 @@ import { RoomEnds } from "./watch-icon"
 import { useEdges } from "./use-edges"
 import { WatchBreak } from "./watch-next"
 import { ResultBoard } from "./watch-result"
-import { spanGames, WatchNow } from "./watch-now"
+import { WatchNow } from "./watch-now"
 import { CopyLink, WatchTools } from "./watch-tools"
 import { WatchTop } from "./watch-top"
 import { WatchUsed } from "./watch-used"
@@ -23,10 +24,11 @@ import "./watch-inside.css"
 /** Where the video is, or that nobody knows. */
 const stateOf = ({ failure, place }: WatchView): Place["state"] => (failure || !place ? "UNKNOWN" : place.state)
 
-/** What is not known of the games the video is in; null where they are timed. */
+/** What is not known of the games the video is in; null where they are timed, or one is being drafted. */
 function useFact(state: Place["state"], chapter: Chapter | null, several: boolean) {
   const { text } = useStreamLocale()
   const failed = useWatch((view) => view.failure != null)
+  if (chapter?.game.drafting) return null
   if (state === "GAME")
     return text("Video này chỉ có mốc bắt đầu của từng ván.", "This video only has the start of each game.")
   if (state === "UNKNOWN")
@@ -42,24 +44,26 @@ function useFact(state: Place["state"], chapter: Chapter | null, several: boolea
 
 /**
  * What the companion shows of the game the video is in, or of the one that comes: its draft and lineups and how it
- * ended, whatever the video has told of it, as the bar under the video shows every mark at once. Under it, what the
- * moment asks for: the heroes each team may no longer pick while it is drafted, the way on to the next game in a
- * break, the whole match after the last.
+ * ended, whatever the video has told of it, as the bar under the video shows every mark at once. Past every game with
+ * a time, a game being drafted while the match is played shows its draft as it is recorded. Under it, the heroes each
+ * team played in the games before, which it may not pick again, then what the moment asks for: the way on to the next
+ * game in a break, the whole match after the last.
  */
 function Body({ match, facts, shape }: { match: WatchMatch; facts: RoomFacts; shape: RoomShape }) {
   const state = useWatch(stateOf)
   const at = useWatch((view) => view.place?.chapter ?? view.place?.next ?? null)
+  const drafted = useWatch((view) => (view.failure ? null : draftNow(match.story, view.place)))
   const chosen = useWatch((view) => view.chosen)
   const edges = useEdges<HTMLDivElement>()
   const { story } = match
-  const chapter = state === "UNKNOWN" ? (story.chapters[chosen] ?? null) : at
-  const several = state === "SPAN" && !!chapter && spanGames(story, chapter).length > 1
+  const chapter = drafted ?? (state === "UNKNOWN" ? (story.chapters[chosen] ?? null) : at)
+  const several = !drafted && state === "SPAN" && !!chapter && spanGames(story, chapter).length > 1
   const fact = useFact(state, chapter, several)
   return (
     <div ref={edges} className="tn-room-body">
       {chapter && !several && <ResultBoard match={match} chapter={chapter} />}
-      {chapter && state === "DRAFT" && shape.density !== "tight" && <WatchUsed match={match} chapter={chapter} />}
-      {chapter && state === "BREAK" && <WatchBreak chapter={chapter} />}
+      {chapter && !several && shape.density !== "tight" && <WatchUsed match={match} chapter={chapter} />}
+      {chapter && state === "BREAK" && !drafted && <WatchBreak chapter={chapter} />}
       {state === "AFTER" && <WatchAfter match={match} facts={facts} />}
       {fact && <p className="tn-room-fact">{fact}</p>}
     </div>

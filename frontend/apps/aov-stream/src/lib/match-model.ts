@@ -55,6 +55,9 @@ export function orderedMatchGames(games: PublishedGame[], seriesId: string) {
   return games.filter((game) => game.content.seriesId === seriesId).sort((a, b) => a.content.number - b.content.number)
 }
 
+/** The games whose every hero is picked; one being drafted while its match is played shows on its match's page alone. */
+export const pickedGames = (games: PublishedGame[]) => games.filter((game) => !game.drafting)
+
 /** One video, whatever form its link takes: the YouTube video it plays, else the link itself. */
 const videoKey = (url?: string | null) => {
   const text = (url ?? "").trim()

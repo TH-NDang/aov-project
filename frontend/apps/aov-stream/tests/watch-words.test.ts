@@ -19,6 +19,7 @@ import {
   shortName,
   statusWords,
   videoClock,
+  type Grown,
   type Say,
 } from "../src/lib/watch-words.ts"
 import { BRU_EA, en, HKA_LIT, SGP_BME, UNTIMED, UNTIMED_MIDDLE, vi, viewAt, watchMatch } from "./fixtures/watch.ts"
@@ -201,6 +202,15 @@ test("a point of the bar reads what was done there, also ahead of the video", ()
   assert.equal(read(600, vi), "Ván 3 | 8:12 | SGP hạ 2 tà thần Caesar")
   assert.equal(read(285, vi), "Ván 2 | 0:23 | ")
   assert.equal(read(1140, vi), "Ván 6 | cấm chọn | ")
+})
+
+test("a point of the bar calls Caesar or the dragon taken once grown by its grown name", () => {
+  const bar = barOf(sgp.story, 1300, 2)
+  const grown: Grown = (kind, at) => kind !== "TURRET" && at >= 480
+  const what = (x: number, text: Say) => readWords(readAt(bar, x)!, sgp, text, grown).what
+  assert.equal(what(600, vi), "SGP hạ 2 Caesar tiến hóa")
+  assert.equal(what(600, en), "SGP took 2 evolved Dark Slayers")
+  assert.equal(what(1218, vi), "SGP hạ Rồng")
 })
 
 test("a game without a time reads that it has none", () => {

@@ -70,7 +70,17 @@ function momentsOf(content: GameContent, teamOf: TeamOf): WatchMoment[] {
       moments.find((other) => other.at === at && other.side === side && other.kind === kind)
     if (same) same.count += 1
     else
-      moments.push({ at, second: null, side, team: side && teamOf(side), kind, count: 1, title: event.title ?? null })
+      moments.push({
+        at,
+        second: null,
+        side,
+        team: side && teamOf(side),
+        kind,
+        count: 1,
+        title: event.title ?? null,
+        by: event.by ?? event.killer ?? null,
+        victim: event.victim ?? null,
+      })
   }
   return moments
 }
@@ -92,7 +102,7 @@ function fightsOf(content: GameContent, teamOf: TeamOf): WatchFight[] {
       const team = event.side ? teamOf(event.side) : null
       const same = taken.find((item) => item.kind === kind && item.team === team)
       if (same) same.count += 1
-      else taken.push({ kind, count: 1, team })
+      else taken.push({ kind, count: 1, team, at: event.atSeconds })
     }
     const { fight } = row
     return [

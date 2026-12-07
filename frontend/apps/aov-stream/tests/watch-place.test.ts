@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   countsAt,
+  draftNow,
   picksAgain,
   placeAt,
   scoreAfter,
@@ -100,6 +101,32 @@ test("a stretch with an untimed game counts to the game after it", () => {
   assert.deepEqual(read(fpl, 2378), ["DRAFT", 2, null, 614, 3])
   assert.deepEqual(read(bru, 42800), ["SPAN", 6, null, null, null])
   assert.deepEqual(read(bru, 60000), ["SPAN", 6, null, null, null])
+})
+
+/** The BRU match whose last game, which has no time on the video yet, is being drafted. */
+const drafting = () => {
+  const games = watchGames(BRU_EA, 7)
+  games[5]!.drafting = true
+  return storyOf(games)
+}
+
+test("in the break after the last timed game, the game being drafted is told", () => {
+  const story = drafting()
+  assert.equal(draftNow(story, at(story, 42731))?.number, 6)
+})
+
+test("in the stretch of untimed games, the one being drafted is told", () => {
+  const story = drafting()
+  assert.equal(draftNow(story, at(story, 42800))?.number, 6)
+})
+
+test("while a game plays, no draft is told", () => {
+  const story = drafting()
+  assert.equal(draftNow(story, at(story, 42000)), null)
+})
+
+test("a break tells no draft where no game is being drafted", () => {
+  assert.equal(draftNow(bru, at(bru, 42731)), null)
 })
 
 test("a linked game lasts until the next begins", () => {

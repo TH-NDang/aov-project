@@ -201,7 +201,7 @@
 .tn-track::-webkit-scrollbar {
   display: none;
 }
-.tn-track > a {
+.tn-track > :is(a, [data-drafting]) {
   --stream-image-size: 36px;
   --stream-image-plate: transparent;
   --stream-image-ink: rgb(255 255 255 / 82%);
@@ -218,7 +218,7 @@
   text-align: left;
   transition: background-color 120ms;
 }
-.tn-track > a + a {
+.tn-track > * + * {
   border-left: 1px solid rgb(255 255 255 / 12%);
 }
 .tn-track > a:hover {
@@ -227,7 +227,7 @@
 .tn-track > a:focus-visible {
   outline-offset: -3px;
 }
-.tn-track > a > span:last-child {
+.tn-track > * > span:last-child {
   display: grid;
 }
 .tn-track strong {
@@ -240,6 +240,11 @@
   font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
+}
+/* A game being drafted says so where its length will stand. */
+.tn-track > [data-drafting] small {
+  color: var(--hub-accent);
+  font-weight: 600;
 }
 .tn-track > a[aria-current] {
   background: rgb(255 255 255 / 10%);
@@ -338,7 +343,7 @@
     font-size: 13px;
     line-height: 18px;
   }
-  .tn-track > a {
+  .tn-track > :is(a, [data-drafting]) {
     --stream-image-size: 28px;
     min-width: 108px;
     min-height: 56px;

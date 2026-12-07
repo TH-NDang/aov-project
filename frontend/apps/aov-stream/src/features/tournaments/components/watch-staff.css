@@ -186,7 +186,7 @@
   inset: 0 0 var(--staff-ruler);
   pointer-events: none;
 }
-/* What the pointer reads: a line down the plane over what is marked, and its words over the window, beside the line. */
+/* What the pointer reads: a line down the plane over what is marked; its card stands over the window (watch-staff-card). */
 .tn-watch-staff-hair {
   position: absolute;
   z-index: 5;
@@ -195,39 +195,6 @@
   height: calc(var(--staff-lane) * 2 + var(--staff-line));
   background: rgb(255 255 255 / 50%);
   pointer-events: none;
-}
-.tn-watch-staff-readout {
-  position: absolute;
-  z-index: 6;
-  bottom: calc(100% + 4px);
-  left: max(0px, var(--x) - 10px);
-  display: flex;
-  max-width: min(420px, 100%);
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 4px 10px;
-  border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 8px;
-  background: var(--aov-stream-night);
-  color: var(--hub-text);
-  font-size: 13px;
-  line-height: 18px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.tn-watch-staff-readout[data-end] {
-  right: max(0px, 100% - var(--x) - 10px);
-  left: auto;
-}
-.tn-watch-staff-readout > b {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-.tn-watch-staff-readout > span {
-  overflow: hidden;
-  color: var(--hub-text-soft);
-  text-overflow: ellipsis;
 }
 @media (forced-colors: active) {
   .tn-watch-staff-band {

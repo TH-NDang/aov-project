@@ -1,0 +1,166 @@
+/*
+ * What a point of the staff reads: a card over the staff with its tip at the point. The card sets where it stands in the
+ * window (--card-left) and where its tip is from its left (--card-tip); --x is the point. A point with nothing marked
+ * has its time alone, on a small pill.
+ */
+.tn-watch-staff-card {
+  --stream-image-size: 16px;
+  --stream-image-radius: 3px;
+  --stream-image-initials: 0px;
+  --card-ground: var(--aov-stream-night);
+  --card-edge: rgb(255 255 255 / 14%);
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + 8px);
+  left: var(--card-left, max(0px, var(--x) - 12px));
+  display: grid;
+  width: max-content;
+  max-width: min(320px, 100%);
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--card-edge);
+  border-radius: 10px;
+  background: var(--card-ground);
+  box-shadow: var(--hub-shadow-lg);
+  color: var(--hub-text);
+  font-size: 13px;
+  line-height: 18px;
+  pointer-events: none;
+}
+.tn-watch-staff-card[data-plain] {
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+/* The tip, a square turned on its corner half out of the card's lower edge. */
+.tn-watch-staff-card::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: var(--card-tip, 12px);
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-right: 1px solid var(--card-edge);
+  border-bottom: 1px solid var(--card-edge);
+  background: var(--card-ground);
+  transform: rotate(45deg);
+}
+.tn-watch-staff-card > p {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+.tn-watch-staff-card [data-side="BLUE"] {
+  --side: var(--hub-blue);
+}
+.tn-watch-staff-card [data-side="RED"] {
+  --side: var(--hub-red);
+}
+/* When, and whose: the time, or the fight and its minutes, then the team in its side's colour. */
+.tn-watch-staff-card-head > b {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.tn-watch-staff-card-head > span {
+  overflow: hidden;
+  color: var(--hub-text-soft);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+.tn-watch-staff-card-team {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--side, var(--hub-text));
+  font-weight: 600;
+}
+.tn-watch-staff-card-head > .tn-watch-staff-card-team {
+  margin-left: auto;
+  padding-left: 8px;
+}
+/* What was taken: its sign, its name, how many. A grown Caesar or dragon says so in its name and its gold rim. */
+.tn-watch-staff-card-objective {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.tn-watch-staff-card-objective > small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+/* Who: the face of the hero, the player over the hero's name. */
+.tn-watch-staff-card-who {
+  --reference-size: 24px;
+  --reference-radius: 6px;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.tn-watch-staff-card-face {
+  box-shadow: 0 0 0 1.5px var(--side, var(--hub-border-strong));
+}
+.tn-watch-staff-card-who > span {
+  display: grid;
+  min-width: 0;
+  line-height: 15px;
+}
+.tn-watch-staff-card-who b,
+.tn-watch-staff-card-who small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tn-watch-staff-card-who small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+}
+.tn-watch-staff-card-kill {
+  gap: 8px;
+}
+.tn-watch-staff-card-kill > svg {
+  flex: none;
+  color: var(--hub-muted);
+}
+.tn-watch-staff-card-note {
+  color: var(--hub-text-soft);
+  white-space: normal;
+}
+/* How a fight went, the team ahead in its side's colour, and the lives taken. */
+.tn-watch-staff-card-outcome > b {
+  font-weight: 600;
+}
+.tn-watch-staff-card-outcome > span {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--hub-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.tn-watch-staff-card-place {
+  color: var(--hub-text-soft);
+}
+.tn-watch-staff-card-taken {
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.tn-watch-staff-card-taken > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tn-watch-staff-card-taken > span > small {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+}
+@media (forced-colors: active) {
+  .tn-watch-staff-card,
+  .tn-watch-staff-card::after {
+    border-color: CanvasText;
+  }
+}
