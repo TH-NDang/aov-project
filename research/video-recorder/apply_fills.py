@@ -22,8 +22,8 @@ LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
 # Ledgers of earlier rounds, separated by os.pathsep: a part that an earlier round filled in a game is not filled
 # again, so a part the owner cleared since stays clear.
 EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep) if path]
-PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "player": "players",
-                  "build": "builds", "spell": "spells", "enchantment": "enchantments"}
+PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "bans": "draft",
+                  "player": "players", "build": "builds", "spell": "spells", "enchantment": "enchantments"}
 # Broadcasts show the main tier-3 emblem only: the emblems read are a part of the loadout, with this note (the one the
 # screenshot imports use).
 PANEL_EMBLEM_NOTE = "Phát sóng chỉ hiện phù hiệu chính cấp 3."
@@ -189,6 +189,14 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
         if fitted:
             c["draft"] = fitted
             done.append("draft")
+            # A published game lists every hero banned in a turn among its side's bans: a side the record keeps no
+            # ban for (games before 2021) takes those of the draft.
+            for side in c.get("sides") or []:
+                banned = [t["hero"] for t in fitted["turns"]
+                          if t.get("kind") == "BAN" and t.get("side") == side.get("side") and _identity(t.get("hero"))]
+                if banned and not any(_identity(b) for b in side.get("bans") or []):
+                    side["bans"] = banned
+                    done.append("bans")
     # A seat by its hero as the record tells heroes apart: by id, else by name (imported games). A fill names the hero
     # as the record does ("hero"); fills of earlier rounds give its id only.
     seats = {}

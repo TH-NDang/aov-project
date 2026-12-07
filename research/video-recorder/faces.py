@@ -1,5 +1,6 @@
-"""Pictures of pick cards the reader found no hero on (run_unread keeps them under faces/unread), shown to the owner to
-name. A named picture becomes an old look of its hero (faces/known/<hero id>/), which the reader compares from then on.
+"""Pictures of pick cards and ban circles the reader found no hero on (run_unread keeps them under faces/unread), shown
+to the owner to name. A named picture becomes an old look of its hero (faces/known/<hero id>/), which the reader
+compares from then on.
 
   faces.py sheet                 out/faces_sheet_<k>.png, a number on each picture, the hero the game's record leaves
                                  for it beside it when there is one; out/faces_sheet.json keeps what each number is
@@ -35,10 +36,16 @@ def faces() -> list[dict]:
             continue
         with open(os.path.join(root, name), encoding="utf-8") as handle:
             r = json.load(handle)
-        for c in (r.get("draft") or {}).get("cards") or []:
+        d = r.get("draft") or {}
+        for c in d.get("cards") or []:
             if c.get("face") and os.path.exists(os.path.join(paths.DATA, c["face"])):
                 out.append({"face": c["face"], "guess": c.get("guess"), "gameId": r["gameId"], "video": r.get("video"),
-                            "side": c["side"], "place": c["place"]})
+                            "side": c["side"], "seat": f"{c['side'][0]}{c['place'] + 1}"})
+        # Ban circles of a draft drawn in two columns: "B ban 2.1" is the first circle of blue's second ban line.
+        for b in d.get("banFaces") or []:
+            if os.path.exists(os.path.join(paths.DATA, b["face"])):
+                out.append({"face": b["face"], "guess": None, "gameId": r["gameId"], "video": r.get("video"),
+                            "side": b["side"], "seat": f"{b['side'][0]} ban {b['phase'] + 1}.{b['slot'] + 1}"})
     return sorted(out, key=lambda f: (f["guess"] is None, f["guess"] or "", f["face"]))
 
 
@@ -67,7 +74,7 @@ def sheet():
                 canvas[y + 8:y + 108, x + 124:x + 224] = _picture(catalog.icon_fetch(hero["icons"][0]), 100)
             label = f"#{n}" + (f" = {hero['code']}?" if hero else "  ?")
             cv2.putText(canvas, label, (x + 8, y + 128), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 1, cv2.LINE_AA)
-            cv2.putText(canvas, f"{f['video']} {f['side'][0]}{f['place'] + 1}", (x + 8, y + 144),
+            cv2.putText(canvas, f"{f['video']} {f['seat']}", (x + 8, y + 144),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.4, (90, 90, 90), 1, cv2.LINE_AA)
             index.append(dict(f, number=n, guessCode=hero["code"] if hero else None))
         path = os.path.join(paths.OUT, f"faces_sheet_{k // PER_SHEET + 1}.png")
@@ -83,7 +90,8 @@ def keep(number: int, hero_id: str):
         f = next(x for x in json.load(handle) if x["number"] == number)
     folder = os.path.join(catalog.FACES, hero_id)
     os.makedirs(folder, exist_ok=True)
-    target = os.path.join(folder, f"{f['gameId'][:8]}-{f['side'].lower()}-{f['place']}.png")
+    seat = f.get("seat") or f"{f['side'][0]}{f['place'] + 1}"  # sheets made before ban circles say "place"
+    target = os.path.join(folder, f"{f['gameId'][:8]}-{seat.lower().replace(' ', '-')}.png")
     shutil.copyfile(os.path.join(paths.DATA, f["face"]), target)
     print(number, "->", target)
 

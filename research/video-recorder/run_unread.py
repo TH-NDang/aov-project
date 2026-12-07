@@ -26,6 +26,7 @@ import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
 import catalog  # noqa: E402
+import column_draft  # noqa: E402
 import dash  # noqa: E402
 import draft  # noqa: E402
 import games  # noqa: E402
@@ -64,6 +65,11 @@ BUILDS_FROM_YEAR = 2021
 PANEL_FRAMES = 10
 PANEL_FROM_YEAR = 2020
 PARTS = {"draft", "build", "panel"}
+# Broadcasts up to this year draw the draft in two columns down the picture's edges and write the names
+# (column_draft.py): when the heroes' icons find no draft, the columns' text is read on the frames of the coarse look,
+# then on one every COLUMN_FINE seconds around those showing it.
+COLUMNS_UNTIL_YEAR = 2021
+COLUMN_FINE = 5
 
 # Pick cards whose hero the reader did not know, kept as pictures for the owner to name.
 FACES = os.path.join(paths.DATA, "faces", "unread")
@@ -78,12 +84,22 @@ class DraftKit:
         self.text = TextReader(threads=2)
         self.names = hero_names.Names([t for t in kit.things if t["kind"] == "hero"])
         self._panel = None
+        self._columns = None
 
     @property
     def panel(self) -> observer_panel.PanelKit:
         if self._panel is None:
             self._panel = observer_panel.PanelKit(self.kit.things)
         return self._panel
+
+    @property
+    def columns(self) -> tuple[column_draft.Heroes, column_draft.BanHeads, list[str]]:
+        """What the reader of drafts in two columns needs: the heroes' names, their heads and every hero's id."""
+        if self._columns is None:
+            heroes = [t for t in self.kit.things if t["kind"] == "hero"]
+            self._columns = (column_draft.Heroes(self.names, heroes), column_draft.BanHeads(self.panel.heads),
+                             [h["id"] for h in heroes])
+        return self._columns
 
     def matcher(self, hero_ids: set[str]) -> Matcher:
         """The heroes' heads as they are now and as they once were (old looks), and their portraits."""
@@ -138,6 +154,10 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     # The record's heroes with ids where their names resolve (imported games name heroes without one).
     content = dk.names.resolved(game["content"])
     matcher = dk.matcher(known_heroes(content))
+    year = year_of(game)
+    columns = year is not None and year <= COLUMNS_UNTIL_YEAR
+    people = games.roster(game["id"])
+    column_hits: list[float] = []
     t0 = time.perf_counter()
     end = start - DRAFT_AFTER
     lo = max(start - DRAFT_EARLIEST, earliest)
@@ -153,7 +173,12 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
                     yield t, f
 
     def heroes_on(seconds):
-        return [(t, len(draft.finds(matcher, f))) for t, f in frames_of(seconds)]
+        out = []
+        for t, f in frames_of(seconds):
+            out.append((t, len(draft.finds(matcher, f))))
+            if columns and column_draft.is_draft(column_draft.lines_of(f, dk.text), dk.columns[0], people):
+                column_hits.append(t)
+        return out
 
     # Where the draft is: a coarse look over the usual window, and further back when the heroes reach its edge or do
     # not show at all (some broadcasts show the players for minutes between the draft and the game). The last run of
@@ -206,9 +231,17 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
                 d, layout = cam, lay
                 d.notes.insert(0, f"picks read from the card art of the draft over the player cameras ({lay.name})")
                 d.notes += cam_notes
+    if columns and column_hits and worth(d) < (len(draft.TURNS), 10):
+        col, faces, looked = read_columns(dk, frames_of, game, content, people, sorted(column_hits), lo, end)
+        if read_count(col.turns, content) > read_count(d.turns, content):
+            notes.append("draft read from the names in two columns")
+            return {"startSecond": col.startSecond, "lockedSecond": col.lockedSecond, "turns": col.turns,
+                    "cards": col.cards, "notes": notes + col.notes + draft.agree(col.turns, content),
+                    "frames": len(seen) + looked, "fetchSeconds": round(time.perf_counter() - t0, 1),
+                    "layout": "columns", "banFaces": faces}
+        notes.append(f"the draft in two columns read {read_count(col.turns, content)} turns, fewer")
     d.notes = notes + d.notes
     fetched = time.perf_counter() - t0
-    people = games.roster(game["id"])
     cards = d.cards
     lock = None
     if cards and d.lockedSecond is not None:
@@ -224,6 +257,42 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
         unseen_faces(game["id"], lock[1], cards, content)
     return {"startSecond": d.startSecond, "lockedSecond": d.lockedSecond, "turns": d.turns, "cards": cards,
             "notes": notes, "frames": len(seen), "fetchSeconds": round(fetched, 1)}
+
+
+def read_count(turns: list[dict], content: dict) -> int:
+    """Turns with a hero once held to the game's record."""
+    held = [dict(t) for t in turns]
+    draft.agree(held, content)
+    return sum(1 for t in held if t.get("hero"))
+
+
+def read_columns(dk: DraftKit, frames_of, game: dict, content: dict, roster: list[dict], hits: list[float],
+                 lo: float, end: float):
+    """The draft drawn in two columns (column_draft), read on a frame every COLUMN_FINE seconds around the frames of
+    the coarse look that showed it. The ban circles no hero was sure for are kept as pictures for the owner to name.
+    Returns the reading, those pictures and how many frames were looked at."""
+    heroes, heads, every_hero = dk.columns
+    run = last_run(hits)
+    span = (max(lo, run[0] - LEAD), min(end, run[-1] + COARSE + TAIL))
+    kept, looked = [], 0
+    for t, f in frames_of(np.arange(span[0], span[1], COLUMN_FINE)):
+        looked += 1
+        lines = column_draft.lines_of(f, dk.text)
+        if column_draft.has_ban_labels(lines):
+            kept.append(column_draft.Frame(t, lines, column_draft.ban_lines(f, lines),
+                                           column_draft.is_draft(lines, heroes, roster)))
+    team = {s["side"]: s.get("teamId") for s in content.get("sides") or []}
+    people = {side: [p for p in roster if p["team"] == t] for side, t in team.items()}
+    r = column_draft.read(column_draft.draft_run(kept, 3 * COLUMN_FINE), heroes, heads, content, people, 1080,
+                          every_hero)
+    faces = []
+    for u in r.unclear:
+        path = os.path.join(FACES, game["id"], f"ban-{u['side'].lower()}-{u['phase'] + 1}-{u['slot'] + 1}.png")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        cv2.imwrite(path, u["picture"])
+        faces.append({"face": os.path.relpath(path, paths.DATA).replace(os.sep, "/"), "side": u["side"],
+                      "phase": u["phase"], "slot": u["slot"]})
+    return r, faces, looked
 
 
 def year_of(game: dict) -> int | None:
