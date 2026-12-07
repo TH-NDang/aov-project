@@ -1,11 +1,20 @@
 """What the readings add to each game, as fills that a writer applies only where the game has nothing yet.
 
 One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} where fills may hold
-  "builds":  [{"side", "heroId", "steps": [BuildStep JSON]}]   for participants whose build is empty
+  "builds":  [{"side", "heroId", "hero", "steps": [...]}]     for participants whose build is empty
   "fights":  [Fight JSON]                                     when the timeline has no fight
   "draft":   {startSecond, lockedSecond, turns}               when the draft has no turn
   "start":   {"sourceTimestampSeconds", "pauses"}             when the game has no start in its video
-  "players": [{"side", "heroId", "playerId"}]                 for participants without a player
+  "players": [{"side", "heroId", "hero", "playerId"}]         for participants without a player
+  "spells":  [{"side", "heroId", "hero", "spell"}]            for participants without a spell (2021 on)
+  "enchantments": [{"side", "heroId", "hero", "enchantment", "branchCode"}]
+                                                              main tier-3 emblem, where none is recorded (2021 on)
+Players come from the pick cards, else from the observer panel during play (read with the draft by run_unread.py,
+or alone for timed games by run_panel.py); spells and emblems from the panel. A seat
+the record gives to another player than the video shows is not changed: it is listed in out/seat_conflicts.jsonl
+for the owner to look at.
+A read hero ("hero" of a turn, build or player) is written as the game's record names it, by its name alone where the
+record has no id (games imported from Liquipedia), so that the writer finds its seat.
 Fills are built from the laptop copy only to say what there is; the writer checks every one against the live game.
 
 Usage: python patches.py
@@ -23,10 +32,15 @@ sys.path.insert(0, HERE)
 
 import catalog  # noqa: E402
 import draft  # noqa: E402
+import hero_names  # noqa: E402
 import paths  # noqa: E402
 
 OUT = paths.OUT
 WIKI = paths.WIKI
+# Games of earlier years keep only the tier 3 items of their builds; from this year on tier 2 items are steps too.
+# Games before BUILDS_FROM_YEAR get no build.
+FULL_BUILD_FROM_YEAR = 2026
+BUILDS_FROM_YEAR = 2021
 
 
 def selection(by_id: dict, item_id: str) -> dict:
@@ -46,11 +60,38 @@ def build_steps(steps: list[dict], by_id: dict) -> list[dict]:
     return out
 
 
-def builds_of(result: dict, by_id: dict) -> list[dict]:
-    if result.get("status") != "OK":
+def builds_of(result: dict, by_id: dict, min_tier: int | None = 2) -> list[dict]:
+    """The build of each row, with the steps of items of min_tier and up; a row left with none has no build, and so
+    has every row when min_tier is None."""
+    if result.get("status") != "OK" or min_tier is None:
         return []
-    return [{"side": r["side"], "heroId": r["heroId"], "steps": build_steps(r["steps"], by_id)}
-            for r in result.get("rows") or [] if r.get("heroId") and r.get("steps")]
+    out = []
+    for r in result.get("rows") or []:
+        steps = [s for s in r.get("steps") or [] if (by_id.get(s["item"]) or {}).get("tier", 3) >= min_tier]
+        if r.get("heroId") and steps:
+            out.append({"side": r["side"], "heroId": r["heroId"], "steps": build_steps(steps, by_id)})
+    return out
+
+
+def tournament_years() -> dict[str, int]:
+    """The year of each tournament by name, from the laptop database; none when it cannot be reached."""
+    try:
+        import games
+        rows = games._query("select json_build_object('name', name, 'year', coalesce(season_year,"
+                            " extract(year from starts_on)::int))::text from tournament.tournament"
+                            " where deleted_at is null")
+    except Exception as error:  # every build keeps its tier 2 items
+        print("tournament years not read:", repr(error)[:200])
+        return {}
+    return {t["name"]: t["year"] for t in map(json.loads, rows) if t.get("name") and t.get("year")}
+
+
+def min_tier_of(tournament: str | None, years: dict[str, int]) -> int | None:
+    """The lowest tier of the items kept in builds of the tournament's games, None when they keep no build."""
+    year = years.get(tournament or "")
+    if year is None or year >= FULL_BUILD_FROM_YEAR:
+        return 2
+    return 3 if year >= BUILDS_FROM_YEAR else None
 
 
 def records(ids: list[str]) -> dict[str, dict]:
@@ -68,14 +109,51 @@ def records(ids: list[str]) -> dict[str, dict]:
     return {g["id"]: g["content"] for g in map(json.loads, rows)}
 
 
+def panel_parts(panel: dict, with_icons: bool, recorded, by_id: dict, seated: set) -> dict:
+    """The players, spells and main emblems the observer panel read, as fills; players only for heroes the pick cards
+    did not seat (seated: (side, heroId)), spells and emblems only with_icons. recorded(side, heroId) names the hero as
+    the game's record does."""
+    out = {"players": [{"side": p["side"], "heroId": p["heroId"], "playerId": p["playerId"],
+                        "hero": recorded(p["side"], p["heroId"])}
+                       for p in panel.get("players") or [] if (p["side"], p["heroId"]) not in seated]}
+    if with_icons:
+        out["spells"] = [{"side": s["side"], "heroId": s["heroId"], "hero": recorded(s["side"], s["heroId"]),
+                          "spell": selection(by_id, s["id"])} for s in panel.get("spells") or [] if s["id"] in by_id]
+        out["enchantments"] = [{"side": e["side"], "heroId": e["heroId"], "hero": recorded(e["side"], e["heroId"]),
+                                "enchantment": selection(by_id, e["id"]), "branchCode": by_id[e["id"]].get("branch")}
+                               for e in panel.get("emblems") or []
+                               if e["id"] in by_id and by_id[e["id"]].get("branch")]
+    return {k: v for k, v in out.items() if v}
+
+
+def seat_conflicts(resolved: dict | None, players: list[dict]) -> list[dict]:
+    """The read players whose hero the record already gives to another player: {side, heroId, recorded, read}."""
+    if not resolved:
+        return []
+    seats = {(side["side"], (p.get("hero") or {}).get("id")): p.get("playerId")
+             for side in resolved.get("sides") or [] for p in side.get("participants") or []}
+    return [{"side": f["side"], "heroId": f["heroId"], "recorded": seats[(f["side"], f["heroId"])],
+             "read": f["playerId"]}
+            for f in players if seats.get((f["side"], f["heroId"])) not in (None, f["playerId"])]
+
+
+def as_recorded(names: hero_names.Names, record: dict | None, side: str, hero_id: str, by_id: dict) -> dict:
+    """A read hero as the game's record names it on that side (by its name alone where the record has no id), else
+    as the catalogue does."""
+    return (names.selection_in(record, side, hero_id) if record else None) or {"id": hero_id,
+                                                                                 "name": by_id[hero_id]["name"]}
+
+
 def main():
     things = catalog.things(WIKI, "VN", "vi-VN")
     by_id = {t["id"]: t for t in things}
+    names = hero_names.Names([t for t in things if t["kind"] == "hero"])
     fills: dict[str, dict] = {}
     tournaments: dict[str, str] = {}
+    years = tournament_years()
     for f in glob.glob(os.path.join(OUT, "builds", "*.json")):
         r = json.load(open(f, encoding="utf-8"))
-        b = builds_of(r, by_id)
+        b = builds_of(r, by_id, min_tier_of(r.get("tournament"), years))
         if b:
             fills.setdefault(r["gameId"], {})["builds"] = b
             tournaments[r["gameId"]] = r.get("tournament") or ""
@@ -84,7 +162,29 @@ def main():
         if r["fights"]:
             fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
     unread = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "unread", "*.json"))]
-    by_game = records([r["gameId"] for r in unread if r.get("status") == "OK"])
+    panels = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "panel", "*.json"))]
+    by_game = records(sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"}))
+    conflicts = []
+
+    def add_panel(r: dict, cards: list[dict], card_conflicts: bool) -> None:
+        """Adds to the game's fills the players the cards read and, after them, the panel's players, spells and
+        emblems; lists the seats the record gives to someone else."""
+        record = by_game.get(r["gameId"])
+        g = fills.setdefault(r["gameId"], {})
+        tournaments[r["gameId"]] = r.get("tournament") or ""
+        panel = panel_parts(r.get("panel") or {}, min_tier_of(r.get("tournament"), years) is not None,
+                            lambda side, hero: as_recorded(names, record, side, hero, by_id), by_id,
+                            {(p["side"], p["heroId"]) for p in cards})
+        resolved = names.resolved(record) if record is not None else None
+        for source, read in (("card", cards if card_conflicts else []), ("panel", panel.get("players") or [])):
+            conflicts.extend(dict(c, id=r["gameId"], tournament=r.get("tournament") or "", source=source)
+                             for c in seat_conflicts(resolved, read))
+        players = cards + panel.pop("players", [])
+        if players:
+            g["players"] = players
+        for part, value in panel.items():
+            g.setdefault(part, value)
+
     for r in unread:
         if r.get("status") != "OK":
             continue
@@ -94,35 +194,45 @@ def main():
         g["start"] = {"sourceTimestampSeconds": found["start"],
                       "pauses": [{"atSeconds": p["atSeconds"], "durationSeconds": p["durationSeconds"]}
                                  for p in found["pauses"]]}
-        d = r["draft"]
+        d = r.get("draft") or {"turns": []}
         # Results read before the reader cleared seconds out of turn order and held turns to the game's record.
         raw = [dict(t) for t in d["turns"]]
         draft.drop_out_of_order(raw)
-        if by_game.get(r["gameId"]) is not None:
-            draft.agree(raw, by_game[r["gameId"]])
+        record = by_game.get(r["gameId"])
+        if record is not None:
+            draft.agree(raw, names.resolved(record))
         turns = [{"order": t["order"], "kind": t["kind"], "side": t["side"],
-                  "hero": {"id": t["hero"], "name": by_id[t["hero"]]["name"]} if t.get("hero") else None,
+                  "hero": as_recorded(names, record, t["side"], t["hero"], by_id) if t.get("hero") else None,
                   "atSecond": t.get("atSecond")} for t in raw]
-        if all(t["hero"] for t in turns):
+        if turns and all(t["hero"] for t in turns):
             g["draft"] = {"startSecond": round(d["startSecond"]) if d.get("startSecond") is not None else None,
                           "lockedSecond": round(d["lockedSecond"]) if d.get("lockedSecond") is not None else None,
                           "turns": turns}
-        players = [{"side": c["side"], "heroId": c["hero"], "playerId": c["playerId"]}
+        players = [{"side": c["side"], "heroId": c["hero"], "playerId": c["playerId"],
+                    "hero": as_recorded(names, record, c["side"], c["hero"], by_id)}
                    for c in d.get("cards") or [] if c.get("hero") and c.get("playerId")]
-        if players:
-            g["players"] = players
-        b = builds_of(r.get("build") or {}, by_id)
+        add_panel(r, players, True)
+        b = builds_of(r.get("build") or {}, by_id, min_tier_of(r.get("tournament"), years))
+        for row in b:
+            row["hero"] = as_recorded(names, record, row["side"], row["heroId"], by_id)
         if b:
             g["builds"] = b
+    # Timed games whose panel was read alone (run_panel.py).
+    for r in panels:
+        if r.get("status") == "OK":
+            add_panel(r, (fills.get(r["gameId"]) or {}).get("players") or [], False)
     with open(os.path.join(OUT, "patches.jsonl"), "w", encoding="utf-8") as handle:
         for gid, g in sorted(fills.items()):
             handle.write(json.dumps({"id": gid, "tournament": tournaments.get(gid, ""), "fills": g},
                                     ensure_ascii=False) + "\n")
+    with open(os.path.join(OUT, "seat_conflicts.jsonl"), "w", encoding="utf-8") as handle:
+        for c in conflicts:
+            handle.write(json.dumps(c, ensure_ascii=False) + "\n")
     kinds = {}
     for g in fills.values():
         for k in g:
             kinds[k] = kinds.get(k, 0) + 1
-    print(len(fills), "games", kinds)
+    print(len(fills), "games", kinds, len(conflicts), "seats read as another player than recorded")
 
 
 if __name__ == "__main__":

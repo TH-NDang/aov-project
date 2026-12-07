@@ -11,6 +11,8 @@ import { OfficialVideoTheater } from "../../../components/official-videos/offici
 import { ShortsPlayer } from "../../../components/official-videos/shorts-player"
 import { facesOf, useHeroFaces, type HeroFace } from "../../../components/official-videos/use-hero-faces"
 import { useOpenedVideo } from "../../../components/official-videos/use-opened-video"
+import { ArtVideoCard } from "../../../components/videos/art-video-card"
+import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { filledShelves, heroShelves, SHELF_NAMES, type VideoShelf } from "../model/hero-video-shelves"
 import type { Handbook } from "./hero-handbook"
 import "./hero-video-hub.css"
@@ -222,32 +224,24 @@ function goToVideos() {
  */
 export function HeroSpotlight({ heroId }: { heroId: string }) {
   const text = useWikiText()
+  const compact = usePageLayout() === "compact"
   const { general } = useHeroVideos(heroId)
   const library = useHeroLibrary(heroId, general.length)
   const watch = useOpenedVideo("watch")
   const spotlight = library.spotlight
   if (!spotlight) return null
-  const label = text("Tâm điểm tướng", "Hero spotlight")
   return (
-    <div className="wiki-hero-spotlight">
-      <button
-        type="button"
-        className="wiki-hero-spotlight-still"
-        aria-label={`${label}: ${spotlight.title}`}
-        onClick={() => watch.open(spotlight.id)}
-      >
-        <img src={libraryThumbnail(spotlight.id, "mq")} alt="" loading="lazy" decoding="async" />
-        <span className="wiki-hero-spotlight-play" aria-hidden="true">
-          <WikiIcon name="play" size={18} />
-        </span>
-      </button>
-      <span className="wiki-hero-spotlight-foot">
-        <span className="wiki-hero-spotlight-label">{label}</span>
-        <button type="button" className="wiki-hero-spotlight-all" onClick={goToVideos}>
-          {text(`${library.total} video`, `${library.total} videos`)}
-          <WikiIcon name="chevronRight" size={14} />
-        </button>
-      </span>
-    </div>
+    <ArtVideoCard
+      className="wiki-hero-spotlight"
+      still={libraryThumbnail(spotlight.id, "mq")}
+      label={text("Tâm điểm tướng", "Hero spotlight")}
+      title={spotlight.title}
+      onPlay={() => watch.open(spotlight.id)}
+      // A phone shows the card small just above the name, with no room for the count.
+      more={
+        compact ? undefined : { label: text(`${library.total} video`, `${library.total} videos`), onClick: goToVideos }
+      }
+      small={compact}
+    />
   )
 }

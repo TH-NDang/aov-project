@@ -4,7 +4,8 @@ Runs on the VPS next to /root/backfill-links/run_on_vps.py, wrapped by importer_
   check [tournament text]   read-only: what each game would get, and what it already has
   apply [tournament text]   writes; resumable through ledger.jsonl; a game the API finds invalid is noted in
                             ledger.refused.jsonl and left as it was, any other refusal stops the run
-A field the game already has (a build, fights, draft turns, a start, a player) is never changed. Nothing is published.
+A field the game already has (a build, fights, draft turns, a start, a player, a spell, emblems) is never changed.
+Nothing is published.
 A later round writes to its own ledger (FILLS_LEDGER) and names the earlier ones (FILLS_EARLIER): it fills only the
 parts an earlier round did not fill, in the games it wrote as well as in new ones.
 """
@@ -22,7 +23,10 @@ LEDGER = os.environ.get("FILLS_LEDGER") or os.path.join(HERE, "ledger.jsonl")
 # again, so a part the owner cleared since stays clear.
 EARLIER = [path for path in os.environ.get("FILLS_EARLIER", "").split(os.pathsep) if path]
 PART_OF_FILLED = {"start": "start", "pauses": "start", "fights": "fights", "draft": "draft", "player": "players",
-                  "build": "builds"}
+                  "build": "builds", "spell": "spells", "enchantment": "enchantments"}
+# Broadcasts show the main tier-3 emblem only: the emblems read are a part of the loadout, with this note (the one the
+# screenshot imports use).
+PANEL_EMBLEM_NOTE = "Phát sóng chỉ hiện phù hiệu chính cấp 3."
 # A refused game is noted here and the run goes on with the next one.
 REFUSED = os.path.splitext(LEDGER)[0] + ".refused.jsonl"
 # GameRules of community-service.
@@ -185,25 +189,41 @@ def merged(content: dict, fills: dict) -> tuple[dict, list[str]]:
         if fitted:
             c["draft"] = fitted
             done.append("draft")
+    # A seat by its hero as the record tells heroes apart: by id, else by name (imported games). A fill names the hero
+    # as the record does ("hero"); fills of earlier rounds give its id only.
     seats = {}
     for side in c.get("sides") or []:
         for p in side.get("participants") or []:
-            hid = (p.get("hero") or {}).get("id")
-            if hid:
-                seats[(side["side"], hid)] = p
+            hero = _identity(p.get("hero"))
+            if hero:
+                seats[(side["side"], hero)] = p
     taken = {p.get("playerId") for p in seats.values() if p.get("playerId")}
     for f in fills.get("players") or []:
-        p = seats.get((f["side"], f["heroId"]))
+        p = seats.get((f["side"], _identity(f.get("hero")) or f["heroId"]))
         if p is not None and not p.get("playerId") and f["playerId"] not in taken:
             p["playerId"] = f["playerId"]
             taken.add(f["playerId"])
             done.append("player")
     for f in fills.get("builds") or []:
-        p = seats.get((f["side"], f["heroId"]))
+        p = seats.get((f["side"], _identity(f.get("hero")) or f["heroId"]))
         fitted = fit_build(f["steps"], c.get("durationSeconds"))
         if p is not None and not p.get("build") and fitted:
             p["build"] = fitted
             done.append("build")
+    for f in fills.get("spells") or []:
+        p = seats.get((f["side"], _identity(f.get("hero")) or f["heroId"]))
+        if p is not None and not p.get("spell"):
+            p["spell"] = f["spell"]
+            done.append("spell")
+    for f in fills.get("enchantments") or []:
+        p = seats.get((f["side"], _identity(f.get("hero")) or f["heroId"]))
+        now = (p or {}).get("enchantments") or {}
+        if p is not None and not now.get("entries") and now.get("status", "UNKNOWN") == "UNKNOWN":
+            p["enchantments"] = {"note": PANEL_EMBLEM_NOTE, "status": "PARTIAL",
+                                 "entries": [{"tier": 3, "primary": True, "selection": f["enchantment"],
+                                              "branchCode": f["branchCode"]}],
+                                 "observedAtSeconds": now.get("observedAtSeconds")}
+            done.append("enchantment")
     return c, done
 
 

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -13,12 +15,18 @@ import paths
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = paths.CACHE
 PAGE = 100
+# Where the heroes' history is read (their former names and old pictures), when the catalogue's own Wiki has none of
+# it, as the laptop's copy: the public site.
+HISTORY = os.environ.get("AOV_WIKI_HISTORY")
+# Pictures of heroes kept beside the catalogue, one folder a hero id: old looks the owner named from draft screens.
+FACES = os.path.join(paths.DATA, "faces", "known")
 
 
-def _get(base: str, path: str, params: dict) -> dict | list:
+def _get(base: str, path: str, params: dict, tag: str = "") -> dict | list:
+    """A JSON answer, kept on disk; a tag in the cache key (such as the day) reads it again once the tag changes."""
     query = urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
     url = f"{base}{path}?{query}"
-    key = hashlib.sha1(url.encode()).hexdigest()
+    key = hashlib.sha1((url + tag).encode()).hexdigest()
     file = os.path.join(CACHE, "api", key + ".json")
     if os.path.exists(file):
         with open(file, encoding="utf-8") as handle:
@@ -59,6 +67,38 @@ def _name(row):
     return text[0]["name"] if text and text[0].get("name") else row.get("code")
 
 
+def history(base: str, hero_id: str, locale: str) -> list[dict]:
+    """The published moments of a hero's history, read again each day; none for a hero not published or when the
+    Wiki cannot be reached."""
+    try:
+        return _get(HISTORY or base, f"/api/wiki/v1/heroes/{hero_id}/history", {"locale": locale},
+                    datetime.date.today().isoformat())["items"]
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            print("hero history not read:", hero_id, error.code)
+        return []
+    except (urllib.error.URLError, OSError) as error:
+        print("hero history not read:", hero_id, repr(error)[:120])
+        return []
+
+
+def old_looks(base: str, hero_id: str, locale: str) -> tuple[list[str], list[str]]:
+    """A hero's former names (renamed, or the hero it replaced) and the addresses of its old heads: the pictures of
+    its history, and those named by the owner in FACES."""
+    former, heads = [], []
+    for entry in history(base, hero_id, locale):
+        if entry.get("kind") in ("RENAMED", "REPLACED") and entry.get("formerName"):
+            former.append(entry["formerName"])
+        for image in entry.get("images") or []:
+            asset = image.get("asset") or {}
+            if asset.get("semanticType") == "HERO_HEAD" and _asset_url(asset):
+                heads.append(_asset_url(asset))
+    folder = os.path.join(FACES, hero_id)
+    if os.path.isdir(folder):
+        heads += [os.path.join(folder, n) for n in sorted(os.listdir(folder)) if n.lower().endswith(".png")]
+    return former, heads
+
+
 def things(base: str, region: str, locale: str, season=None, patch=None, unscoped=True) -> list[dict]:
     """Everything of the catalogue the image reader looks for, as the community service builds it."""
     scope = {"region": region, "locale": locale, "seasonId": season, "patchVariantId": patch}
@@ -81,8 +121,9 @@ def things(base: str, region: str, locale: str, season=None, patch=None, unscope
         icons = [icon, *dict.fromkeys(hero_skins.get(h["id"], []))] if icon else []
         if not icons and not portrait:
             continue
+        former, old = old_looks(base, h["id"], locale)
         out.append({"kind": "hero", "id": h["id"], "name": _name(h), "code": h["code"], "icons": icons,
-                    "portrait": portrait})
+                    "portrait": portrait, "former": former, "old": old})
     for kind, plural in (("item", "items"), ("enchantment", "enchantments"), ("spell", "spells"), ("arcana", "arcana")):
         for row in _rows(base, plural, scope):
             content = row.get("content") or {}
@@ -99,7 +140,11 @@ def things(base: str, region: str, locale: str, season=None, patch=None, unscope
 
 
 def icon_fetch(url: str) -> bytes:
-    """Icons by address, kept on disk: Wiki assets never change behind their address."""
+    """Icons by address, kept on disk: Wiki assets never change behind their address. A path on disk is read as it
+    is."""
+    if os.path.isabs(url) and os.path.exists(url):
+        with open(url, "rb") as handle:
+            return handle.read()
     key = hashlib.sha1(url.encode()).hexdigest()
     file = os.path.join(CACHE, "icons", key)
     if os.path.exists(file):
