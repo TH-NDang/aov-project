@@ -1219,7 +1219,8 @@ khác ngôn ngữ giao diện hiện bản dịch, theo thiết lập "Tự dị
 - Một phòng là một video YouTube, dùng chung cho mọi chỗ chiếu video đó. Chỉ video của page đang phát trực tiếp hoặc video
   mà giải đã công bố có liên kết mới có phòng.
 - Tin của site lưu trong DB; tin của YouTube chỉ đọc khi có người xem, một lần cho mọi người, không lưu. Quota chat YouTube
-  riêng (mặc định 3000 đơn vị một ngày, khoảng 2 giờ), hết thì chat YouTube tạm dừng, chat của site vẫn chạy.
+  riêng: máy chủ 8000 đơn vị một ngày, đọc 20 giây một lần, khoảng 9 giờ một buổi phát (chạy ở máy cá nhân mặc định 3000,
+  12 giây một lần, khoảng 2 giờ); hết thì chat YouTube tạm dừng, chat của site vẫn chạy.
 - Giới hạn gõ: 200 ký tự, cách nhau 2 giây, 12 tin một phút, không lặp lại cùng tin trong 1 phút.
 - Người viết gỡ được tin của mình. Người có `tournament:publish` ẩn tin và cấm một tài khoản gõ trong một số giờ.
 - Admin có trang "Chat trực tiếp" (nhóm Trực tiếp): chọn phòng đang có người xem hoặc dán link video, xem tin của site

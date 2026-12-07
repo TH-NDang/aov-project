@@ -32,10 +32,12 @@ trong 1 phút (429 `LIVE_CHAT_TOO_FAST` kèm `retryAfterSeconds`). Người vi�
 **Tin của YouTube.** Không lưu. `community-service` đọc chat của buổi phát **một lần cho mọi người xem**, chỉ khi có người
 đang theo dõi phòng:
 
-- Mỗi lần đọc chờ ít nhất 12 giây, hoặc lâu hơn nếu YouTube bảo (`pollingIntervalMillis`).
+- Mỗi lần đọc chờ ít nhất 12 giây (`COMMUNITY_LIVE_CHAT_YOUTUBE_INTERVAL`), hoặc lâu hơn nếu YouTube bảo
+  (`pollingIntervalMillis`).
 - Quota riêng cho chat, mặc định 3000 đơn vị một ngày (`COMMUNITY_LIVE_CHAT_YOUTUBE_UNITS`), tức khoảng 2 giờ đọc liên tục
-  cho một phòng. Hết quota, hoặc YouTube trả lỗi quota, thì chat YouTube tạm dừng (`PAUSED`) tới ngày sau, chat của site
-  vẫn chạy.
+  cho một phòng. Máy chủ (07/12/2026, chủ dự án chọn) lấy 8000 trong 10.000 của project và đọc 20 giây một lần, khoảng 9
+  giờ một buổi phát mỗi ngày; phần còn lại của site chỉ dùng vài trăm. Hết quota, hoặc YouTube trả lỗi quota, thì chat
+  YouTube tạm dừng (`PAUSED`) tới ngày sau (15:00 giờ Việt Nam), chat của site vẫn chạy.
 - Tối đa 3 phòng đọc YouTube cùng lúc; phòng thứ tư thấy `PAUSED`.
 - `YOUTUBE_CHAT_API_KEY` là khóa riêng của chat nếu muốn; trống thì dùng `YOUTUBE_API_KEY`. Hai khóa phải cùng một
   project Google và chung quota của project đó: chính sách YouTube (Developer Policies III.D.1) cho mỗi ứng dụng đúng một
