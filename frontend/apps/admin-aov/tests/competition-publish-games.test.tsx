@@ -34,7 +34,7 @@ const games = [completeGame(1, "a"), withoutSpells(2), withoutSpells(3), game(4)
 /** The step of a tournament of its own, so that the runs of one test are not those of another. */
 const step = (tournamentId: string, shown = games) => {
   const ws = {
-    entry: { id: tournamentId },
+    entry: { id: tournamentId, content: { tournament: {} } },
     access: { canPublish: true },
     games: shown,
     series: [match()],

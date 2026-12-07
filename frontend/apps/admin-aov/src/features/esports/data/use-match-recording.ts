@@ -316,8 +316,11 @@ export function useMatchViews({
   teams,
   players,
   recording,
+  year,
 }: {
   tournamentId: string
+  /** The year whose rules the games follow, see `recordingYear`. */
+  year: number | null
   games: DocumentView<GameContent>[]
   teams: Parameters<typeof buildGameView>[1]
   players: Parameters<typeof buildGameView>[2]
@@ -335,7 +338,10 @@ export function useMatchViews({
     [games, teams, players, catalog.data],
   )
   const events = useMemo(() => broadcastEvents(chapters, isMajorMoment(lookups)), [chapters, lookups])
-  const progressOf = useMemo(() => Object.fromEntries(games.map((game) => [game.id, recordingProgress(game)])), [games])
+  const progressOf = useMemo(
+    () => Object.fromEntries(games.map((game) => [game.id, recordingProgress(game, year)])),
+    [games, year],
+  )
   const issues = useMemo(() => timingIssues(chapters, videoDuration), [chapters, videoDuration])
   return {
     catalog: catalog.data,

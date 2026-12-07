@@ -37,9 +37,12 @@ export function MatchPublishPanel({
   team,
   canPublish,
   beforePublish,
+  year,
   onOpenStep,
 }: {
   games: DocumentView<GameContent>[]
+  /** The year whose rules the games follow, see `recordingYear`. */
+  year: number | null
   team: (id: string) => TeamView
   canPublish: boolean
   /** Waits for edits of the open game that are still being saved, so the published copy has them. */
@@ -47,7 +50,7 @@ export function MatchPublishPanel({
   onOpenStep: (gameId: string, step: ProgressStep) => void
 }) {
   const client = useQueryClient()
-  const rows = publishRows(games)
+  const rows = publishRows(games, year)
   const ready = rows.filter((row) => row.state === "ready")
   const partial = rows.filter((row) => row.state === "partial")
   const [results, setResults] = useState<Record<number, PublishResult>>({})

@@ -1,4 +1,5 @@
 import type { DocumentView, GameContent, SeriesContent } from "@aov/community-contracts"
+import { recordingYear } from "./recording-eras"
 import { recordingProgress, type RecordingProgress } from "./recording-progress"
 import { youtubeVideoId } from "./vod"
 
@@ -17,18 +18,22 @@ export type MatchRecording = {
   gaps: MatchGap[]
 }
 
-/** What one match still needs before its record is complete, in the order an admin would fix it. */
+/**
+ * What one match still needs before its record is complete, in the order an admin would fix it. Its games follow the
+ * rules of `year`, the year of its tournament where the caller knows it, else the year the match was played.
+ */
 export function matchRecording(
   series: SeriesContent,
   games: DocumentView<GameContent>[],
   now = Date.now(),
+  year = recordingYear(null, series),
 ): MatchRecording {
   const result = series.result
   const expected = result ? (result.scoreA ?? 0) + (result.scoreB ?? 0) : null
   const started = !!result || (!!series.scheduledAt && Date.parse(series.scheduledAt) <= now)
   const rows = [...games]
     .sort((a, b) => a.content.number - b.content.number)
-    .map((entry) => ({ id: entry.id, number: entry.content.number, progress: recordingProgress(entry) }))
+    .map((entry) => ({ id: entry.id, number: entry.content.number, progress: recordingProgress(entry, year) }))
   const confirmed = rows.filter((row) => row.progress.state === "confirmed").length
   if (!started && !rows.length) return { state: "upcoming", expected, games: rows, confirmed, gaps: [] }
 
