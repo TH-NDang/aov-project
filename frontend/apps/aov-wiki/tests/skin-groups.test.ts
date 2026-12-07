@@ -16,7 +16,7 @@ test("a hero appears once even when its skins arrive on different pages; explici
     skin("Yena", "Season", "s18-thuong-hang-vn-1"),
     skin("Yena", "Limited", "bac-s-plus-mau-01"),
   ]
-  const rows = groupSkins(skins, "most", "tier", "vi-VN")
+  const rows = groupSkins(skins, "vi-VN")
   assert.deepEqual(
     rows.map((row) => row[0].heroCode),
     ["Yena", "Airi"],
@@ -28,23 +28,19 @@ test("a hero appears once even when its skins arrive on different pages; explici
   assert.equal(skins[0].name, "SS")
 })
 
-test("hero and skin sorts are independent; filtered counts and ties use the displayed rows", () => {
+test("heroes with the most skins come first, ties A–Z, counted on the skins the filters leave", () => {
   const skins = [skin("Yena", "B", "sss-vn-1"), skin("Yena", "A", "a-vn-1"), skin("Aya", "C"), skin("Airi", "D")]
-  const fewest = groupSkins(skins, "fewest", "name", "vi-VN")
+  const rows = groupSkins(skins, "vi-VN")
   assert.deepEqual(
-    fewest.map((row) => row[0].heroCode),
-    ["Airi", "Aya", "Yena"],
+    rows.map((row) => row[0].heroCode),
+    ["Yena", "Airi", "Aya"],
   )
   assert.deepEqual(
-    fewest[2].map((entry) => entry.name),
-    ["A", "B"],
-  )
-  assert.deepEqual(
-    groupSkins(skins, "name", "tier", "vi-VN")[2].map((entry) => entry.name),
+    rows[0].map((entry) => entry.name),
     ["B", "A"],
   )
   assert.deepEqual(
-    groupSkins(skins.slice(1), "most", "tier", "vi-VN").map((row) => row[0].heroCode),
+    groupSkins(skins.slice(1), "vi-VN").map((row) => row[0].heroCode),
     ["Airi", "Aya", "Yena"],
   )
 })
@@ -66,7 +62,7 @@ test("the tier sort goes from the finest rank down, themes at their estimated ra
     themed("Later", "new-theme-vn-1", "theme-new", "New"),
     themed("Unfiled", "mystery-vn-1", undefined, "Mystery"),
   ]
-  const [row] = groupSkins(skins, "most", "tier", "vi-VN")
+  const [row] = groupSkins(skins, "vi-VN")
   assert.deepEqual(
     row.map((entry) => entry.name),
     ["Mikasa", "Festival", "Ocean", "Gold", "Champion", "Pass", "Plain A", "Reward", "Later", "Unfiled"],

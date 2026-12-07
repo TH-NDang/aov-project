@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import { PublicFilterSheet } from "@aov/ui/components/public-filter-sheet"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/public-overlay"
 import type { PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { SkinIcon } from "../../components/skin-icon"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import type { SkinView } from "../../lib/skin-sections"
 import type { ObtainWay, TierOption } from "../../lib/skin-tiers"
 import { FilterSelect, SkinSearch, type FilterOption } from "./skin-filters"
 import {
@@ -45,9 +46,36 @@ function usePinnedBar(layout: PageLayout) {
   return { bar, marker }
 }
 
+/** The ways to lay the collection out, with a line on what each puts first. */
+function skinViews(text: ReturnType<typeof useWikiText>): { value: SkinView; label: string; hint: string }[] {
+  return [
+    {
+      value: "hero",
+      label: text("Theo tướng", "By hero"),
+      hint: text("Tướng nhiều trang phục trước", "Heroes with most skins first"),
+    },
+    {
+      value: "hero-name",
+      label: text("Tên tướng A–Z", "Hero name A–Z"),
+      hint: text("Tướng theo chữ cái", "Heroes by letter"),
+    },
+    {
+      value: "tier",
+      label: text("Theo bậc", "By tier"),
+      hint: text("Mọi trang phục, bậc cao trước", "Every skin, finest first"),
+    },
+    {
+      value: "name",
+      label: text("Tên trang phục A–Z", "Skin name A–Z"),
+      hint: text("Mọi trang phục theo chữ cái", "Every skin by letter"),
+    },
+  ]
+}
+
 /**
  * The filters, pinned under the header: on wide screens the search, the hero list, the tier and way-to-obtain
- * pickers, the orders and a way to clear them all; on phones the search and one sheet holding the rest.
+ * pickers, the view and a way to clear them all; on phones the search and one sheet holding the rest. A view in
+ * sections adds a row of its letters or ranks under them.
  */
 export function SkinToolbar({
   layout,
@@ -56,6 +84,7 @@ export function SkinToolbar({
   tiers,
   ways,
   skinCount,
+  strip,
   onFiltersCleared,
 }: {
   layout: PageLayout
@@ -65,26 +94,18 @@ export function SkinToolbar({
   ways: ObtainWay[]
   /** How many skins the filters leave. */
   skinCount: number
+  /** The row of letters or ranks of a view in sections, pinned with the filters. */
+  strip?: ReactNode
   /** Before a control that removes itself is pressed, so the focus has somewhere to go. */
   onFiltersCleared: () => void
 }) {
   const text = useWikiText()
   const { locale } = useWikiContext()
   const pinned = usePinnedBar(layout)
-  const { search, hero, tier, obtain, heroSort, skinSort, activeFilters, update, clear } = filters
-  const heroSorts = [
-    ["most", text("Nhiều trang phục nhất", "Most skins")],
-    ["fewest", text("Ít trang phục nhất", "Fewest skins")],
-    ["name", text("Tên tướng A–Z", "Hero name A–Z")],
-  ] as const
-  const skinSorts = [
-    ["tier", text("Bậc cao nhất trước", "Highest tier first")],
-    ["name", text("Tên trang phục A–Z", "Skin name A–Z")],
-  ] as const
-  const heroSortLabel = text("Thứ tự tướng", "Hero order")
-  const skinSortLabel = text("Trang phục của mỗi tướng", "Each hero's skins")
-  const sortHeroes = (value: (typeof heroSorts)[number][0]) => update("heroSort", value === "most" ? "" : value)
-  const sortSkins = (value: (typeof skinSorts)[number][0]) => update("skinSort", value === "tier" ? "" : value)
+  const { search, hero, tier, obtain, view, activeFilters, update, setView, clear } = filters
+  const views = skinViews(text)
+  const viewLabel = text("Xếp theo", "Arrange by")
+  const current = views.find((option) => option.value === view) ?? views[0]
 
   const searchField = <SkinSearch value={search} onChange={(value) => update("q", value)} />
   const heroLabel = text("Tướng", "Hero")
@@ -111,172 +132,148 @@ export function SkinToolbar({
           className="wiki-skin-toolbar wiki-skin-toolbar-compact"
           aria-label={text("Bộ lọc trang phục", "Skin filters")}
         >
-          {searchField}
-          <PublicFilterSheet
-            title={text("Lọc và sắp xếp", "Filter and sort")}
-            triggerLabel={text("Lọc", "Filter")}
-            count={activeFilters}
-            resetLabel={text("Xóa lọc", "Clear")}
-            onReset={() => clear(["hero", "tier", "obtain"])}
-            resultLabel={text(
-              `Xem ${skinCount.toLocaleString(locale)} trang phục`,
-              `Show ${skinCount.toLocaleString(locale)} ${skinCount === 1 ? "skin" : "skins"}`,
-            )}
-          >
-            <div className="wiki-skin-sheet">
-              <div className="wiki-skin-sheet-field">
-                <span>{heroLabel}</span>
-                {heroFilter(true)}
-              </div>
-              {!!tiers.length && (
-                <div className="wiki-skin-sheet-field">
-                  <span>{tierLabel}</span>
-                  <TierChoices
-                    options={tiers}
-                    value={tier}
-                    onChange={(value) => update("tier", value)}
-                    layout="compact"
-                  />
-                </div>
+          <div className="wiki-skin-toolbar-row">
+            {searchField}
+            <PublicFilterSheet
+              title={text("Lọc và sắp xếp", "Filter and sort")}
+              triggerLabel={text("Lọc", "Filter")}
+              count={activeFilters}
+              resetLabel={text("Xóa lọc", "Clear")}
+              onReset={() => clear(["hero", "tier", "obtain"])}
+              resultLabel={text(
+                `Xem ${skinCount.toLocaleString(locale)} trang phục`,
+                `Show ${skinCount.toLocaleString(locale)} ${skinCount === 1 ? "skin" : "skins"}`,
               )}
-              {!!ways.length && (
+            >
+              <div className="wiki-skin-sheet">
                 <div className="wiki-skin-sheet-field">
-                  <span>{obtainLabel}</span>
-                  <ObtainChoices
-                    options={ways}
-                    value={obtain}
-                    onChange={(value) => update("obtain", value)}
-                    layout="compact"
-                  />
+                  <span>{heroLabel}</span>
+                  {heroFilter(true)}
                 </div>
-              )}
-              <div className="wiki-skin-sheet-field" role="group" aria-labelledby="skin-sheet-hero-sort">
-                <span id="skin-sheet-hero-sort">{heroSortLabel}</span>
-                <div className="wiki-skin-sheet-choices" data-count={heroSorts.length}>
-                  {heroSorts.map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={heroSort === value}
-                      onClick={() => sortHeroes(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
+                {!!tiers.length && (
+                  <div className="wiki-skin-sheet-field">
+                    <span>{tierLabel}</span>
+                    <TierChoices
+                      options={tiers}
+                      value={tier}
+                      onChange={(value) => update("tier", value)}
+                      layout="compact"
+                    />
+                  </div>
+                )}
+                {!!ways.length && (
+                  <div className="wiki-skin-sheet-field">
+                    <span>{obtainLabel}</span>
+                    <ObtainChoices
+                      options={ways}
+                      value={obtain}
+                      onChange={(value) => update("obtain", value)}
+                      layout="compact"
+                    />
+                  </div>
+                )}
+                <div className="wiki-skin-sheet-field" role="group" aria-labelledby="skin-sheet-view">
+                  <span id="skin-sheet-view">{viewLabel}</span>
+                  <div className="wiki-skin-sheet-choices" data-count={views.length}>
+                    {views.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={view === option.value}
+                        onClick={() => setView(option.value)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-              <div className="wiki-skin-sheet-field" role="group" aria-labelledby="skin-sheet-skin-sort">
-                <span id="skin-sheet-skin-sort">{skinSortLabel}</span>
-                <div className="wiki-skin-sheet-choices" data-count={skinSorts.length}>
-                  {skinSorts.map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={skinSort === value}
-                      onClick={() => sortSkins(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </PublicFilterSheet>
+            </PublicFilterSheet>
+          </div>
+          {strip}
         </section>
       ) : (
         <section ref={pinned.bar} className="wiki-skin-toolbar" aria-label={text("Bộ lọc trang phục", "Skin filters")}>
-          {searchField}
-          {heroFilter(false)}
-          {!!tiers.length && (
-            <PictureFilter
-              label={tierLabel}
-              icon={<SkinIcon name="skinTier" size={16} />}
-              chosen={
-                chosenTier && {
-                  mark: <TierMark option={chosenTier} size={22} />,
-                  name: tierName(chosenTier, text),
-                  markOnly: chosenTier.kind === "rank",
+          <div className="wiki-skin-toolbar-row">
+            {searchField}
+            {heroFilter(false)}
+            {!!tiers.length && (
+              <PictureFilter
+                label={tierLabel}
+                icon={<SkinIcon name="skinTier" size={16} />}
+                chosen={
+                  chosenTier && {
+                    mark: <TierMark option={chosenTier} size={22} />,
+                    name: tierName(chosenTier, text),
+                    markOnly: chosenTier.kind === "rank",
+                  }
                 }
-              }
-              value={tier}
-              onChange={(value) => update("tier", value)}
-            >
-              {(pick) => <TierChoices options={tiers} value={tier} onChange={pick} layout="wide" />}
-            </PictureFilter>
-          )}
-          {!!ways.length && (
-            <PictureFilter
-              label={obtainLabel}
-              icon={<WikiIcon name="coins" size={16} />}
-              chosen={
-                obtain ? { mark: <ObtainMark way={obtain} size={22} />, name: obtainName(obtain, text) } : undefined
-              }
-              value={obtain}
-              onChange={(value) => update("obtain", value)}
-            >
-              {(pick) => <ObtainChoices options={ways} value={obtain} onChange={pick} layout="wide" />}
-            </PictureFilter>
-          )}
-          <Popover>
-            <PopoverTrigger asChild>
+                value={tier}
+                onChange={(value) => update("tier", value)}
+              >
+                {(pick) => <TierChoices options={tiers} value={tier} onChange={pick} layout="wide" />}
+              </PictureFilter>
+            )}
+            {!!ways.length && (
+              <PictureFilter
+                label={obtainLabel}
+                icon={<WikiIcon name="coins" size={16} />}
+                chosen={
+                  obtain ? { mark: <ObtainMark way={obtain} size={22} />, name: obtainName(obtain, text) } : undefined
+                }
+                value={obtain}
+                onChange={(value) => update("obtain", value)}
+              >
+                {(pick) => <ObtainChoices options={ways} value={obtain} onChange={pick} layout="wide" />}
+              </PictureFilter>
+            )}
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className="wiki-skin-sort"
+                  data-active={view !== "hero" || undefined}
+                  aria-label={`${viewLabel}: ${current.label}`}
+                >
+                  <SkinIcon name="sort" size={16} />
+                  {current.label}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" drawerTitle={viewLabel} className="wiki-skin-sort-menu">
+                <div role="radiogroup" aria-labelledby="skin-sort-view">
+                  <p id="skin-sort-view">{viewLabel}</p>
+                  {views.map((option) => (
+                    <label key={option.value}>
+                      <input
+                        type="radio"
+                        name="skin-view"
+                        checked={view === option.value}
+                        onChange={() => setView(option.value)}
+                      />
+                      <span>
+                        {option.label}
+                        <small>{option.hint}</small>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
+            {activeFilters + (search ? 1 : 0) > 1 && (
               <button
                 type="button"
-                className="wiki-skin-sort"
-                data-active={heroSort !== "most" || skinSort !== "tier" || undefined}
-                aria-label={text("Sắp xếp trang phục", "Sort skins")}
+                className="wiki-skin-clear"
+                onClick={() => {
+                  onFiltersCleared()
+                  clear()
+                }}
               >
-                <SkinIcon name="sort" size={16} />
-                {text("Sắp xếp", "Sort")}
+                <SkinIcon name="close" size={14} />
+                {text("Xóa lọc", "Clear filters")}
               </button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              drawerTitle={text("Sắp xếp trang phục", "Sort skins")}
-              className="wiki-skin-sort-menu"
-            >
-              <div role="radiogroup" aria-labelledby="skin-sort-heroes">
-                <p id="skin-sort-heroes">{heroSortLabel}</p>
-                {heroSorts.map(([value, label]) => (
-                  <label key={value}>
-                    <input
-                      type="radio"
-                      name="hero-sort"
-                      checked={heroSort === value}
-                      onChange={() => sortHeroes(value)}
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-              <div role="radiogroup" aria-labelledby="skin-sort-skins">
-                <p id="skin-sort-skins">{skinSortLabel}</p>
-                {skinSorts.map(([value, label]) => (
-                  <label key={value}>
-                    <input
-                      type="radio"
-                      name="skin-sort"
-                      checked={skinSort === value}
-                      onChange={() => sortSkins(value)}
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
-          {activeFilters + (search ? 1 : 0) > 1 && (
-            <button
-              type="button"
-              className="wiki-skin-clear"
-              onClick={() => {
-                onFiltersCleared()
-                clear()
-              }}
-            >
-              <SkinIcon name="close" size={14} />
-              {text("Xóa lọc", "Clear filters")}
-            </button>
-          )}
+            )}
+          </div>
+          {strip}
         </section>
       )}
     </>

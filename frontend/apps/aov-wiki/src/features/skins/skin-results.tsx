@@ -2,24 +2,31 @@ import type { RefObject } from "react"
 import type { PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { skinId } from "../../components/skin-preview"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
-import type { SkinEntry } from "../../lib/skin-api"
-import type { SkinSort } from "../../lib/skin-groups"
-import { HeroSkinGroup, SkinCard } from "./skin-cards"
+import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
+import { revealedSections, type SkinSection } from "../../lib/skin-sections"
+import { HeroSkinGroup, SkinCard, skinEstimate } from "./skin-cards"
+import { SkinSectionHead } from "./skin-jump"
 import { SkinGridSkeleton } from "./skin-loading"
 
 /**
- * What the filters leave: one grid of skins for a search or a tier across heroes, otherwise a row for each hero that
- * folds after its first line; or why there is nothing to show.
+ * How the skins the filters leave are laid out: a row for each hero, one grid across heroes, every skin in sections
+ * of one rank or one letter, or the hero rows in sections of one letter.
  */
+export type SkinListing =
+  | { kind: "rows"; groups: SkinEntry[][] }
+  | { kind: "grid"; skins: SkinEntry[] }
+  | { kind: "skin-sections"; tiers: boolean; sections: SkinSection<SkinEntry>[] }
+  | { kind: "hero-sections"; sections: SkinSection<SkinEntry[]>[] }
+
+/** What the filters leave, laid out as the reader chose; or why there is nothing to show. */
 export function SkinResults({
   state,
-  groups,
-  skins,
-  mixed,
+  listing,
+  empty,
+  themes,
   revealed,
   layout,
   columns,
-  skinSort,
   hasFilters,
   expanded,
   focusNext,
@@ -30,14 +37,14 @@ export function SkinResults({
   onOpen,
 }: {
   state: "loading" | "error" | "ready"
-  groups: SkinEntry[][]
-  skins: SkinEntry[]
-  mixed: boolean
-  /** How many skins (in one grid) or heroes (in rows) are drawn so far. */
+  listing: SkinListing
+  empty: boolean
+  /** The theme groups, to name the theme of a skin placed at its estimated rank. */
+  themes: readonly SkinGroup[]
+  /** How many skins (in a grid or sections of skins) or heroes (in rows) are drawn so far. */
   revealed: number
   layout: PageLayout
   columns: number
-  skinSort: SkinSort
   hasFilters: boolean
   expanded: ReadonlySet<string>
   /** The control to focus once the press that removed the last one has been drawn. */
@@ -61,7 +68,7 @@ export function SkinResults({
         </button>
       </div>
     )
-  if (!groups.length)
+  if (empty)
     return (
       <div className="wiki-skin-state wiki-mascot-state" role="status">
         <h2>
@@ -81,40 +88,96 @@ export function SkinResults({
         )}
       </div>
     )
-  if (mixed)
+
+  function heroRow(group: SkinEntry[], only: boolean, nested = false) {
+    const heroId = group[0].heroId
+    const rowId = CSS.escape(`skin-row-${heroId}`)
     return (
-      <section className="wiki-skin-grid" aria-label={text("Trang phục phù hợp", "Matching skins")}>
-        {skins.slice(0, revealed).map((skin) => (
-          <SkinCard key={skinId(skin)} skin={skin} showHero onOpen={onOpen} />
-        ))}
-      </section>
+      <HeroSkinGroup
+        key={heroId}
+        skins={group}
+        layout={layout}
+        columns={columns}
+        whole={only}
+        counted={!only || (layout === "compact" && !hasFilters)}
+        nested={nested}
+        themes={themes}
+        expanded={expanded.has(heroId)}
+        onExpand={() => {
+          focusNext.current = `[data-skin-card="${CSS.escape(skinId(group[columns - 1]))}"]`
+          onFold(heroId, false)
+        }}
+        onCollapse={() => {
+          focusNext.current = `#${rowId} > .wiki-skin-more`
+          onFold(heroId, true)
+        }}
+        onOpen={onOpen}
+      />
     )
-  return (
-    <div className="wiki-skin-groups">
-      {groups.slice(0, revealed).map((group) => {
-        const heroId = group[0].heroId
-        const rowId = CSS.escape(`skin-row-${heroId}`)
-        return (
-          <HeroSkinGroup
-            key={`${heroId}:${skinSort}`}
-            skins={group}
-            layout={layout}
-            columns={columns}
-            whole={groups.length === 1}
-            counted={groups.length > 1 || (layout === "compact" && !hasFilters)}
-            expanded={expanded.has(heroId)}
-            onExpand={() => {
-              focusNext.current = `[data-skin-card="${CSS.escape(skinId(group[columns - 1]))}"]`
-              onFold(heroId, false)
-            }}
-            onCollapse={() => {
-              focusNext.current = `#${rowId} > .wiki-skin-more`
-              onFold(heroId, true)
-            }}
-            onOpen={onOpen}
-          />
-        )
-      })}
-    </div>
-  )
+  }
+
+  switch (listing.kind) {
+    case "grid":
+      return (
+        <section className="wiki-skin-grid" aria-label={text("Trang phục phù hợp", "Matching skins")}>
+          {listing.skins.slice(0, revealed).map((skin) => (
+            <SkinCard key={skinId(skin)} skin={skin} showHero onOpen={onOpen} />
+          ))}
+        </section>
+      )
+    case "rows":
+      return (
+        <div className="wiki-skin-groups">
+          {listing.groups.slice(0, revealed).map((group) => heroRow(group, listing.groups.length === 1))}
+        </div>
+      )
+    case "skin-sections": {
+      const whole = new Map(listing.sections.map((section) => [section.key, section.items.length]))
+      return (
+        <div className="wiki-skin-sections">
+          {revealedSections(listing.sections, revealed).map((section) => (
+            <section key={section.key} className="wiki-skin-section" aria-labelledby={`skin-section-${section.key}`}>
+              <SkinSectionHead
+                id={`skin-section-${section.key}`}
+                sectionKey={section.key}
+                rank={listing.tiers ? (section.rank ?? null) : undefined}
+                count={whole.get(section.key) ?? section.items.length}
+                unit="skins"
+              />
+              <div className="wiki-skin-grid">
+                {section.items.map((skin) => (
+                  <SkinCard
+                    key={skinId(skin)}
+                    skin={skin}
+                    showHero
+                    estimate={listing.tiers ? skinEstimate(skin, themes, text) : undefined}
+                    onOpen={onOpen}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )
+    }
+    case "hero-sections": {
+      const whole = new Map(listing.sections.map((section) => [section.key, section.items.length]))
+      const only = listing.sections.length === 1 && listing.sections[0].items.length === 1
+      return (
+        <div className="wiki-skin-sections">
+          {revealedSections(listing.sections, revealed).map((section) => (
+            <section key={section.key} className="wiki-skin-section" aria-labelledby={`skin-section-${section.key}`}>
+              <SkinSectionHead
+                id={`skin-section-${section.key}`}
+                sectionKey={section.key}
+                count={whole.get(section.key) ?? section.items.length}
+                unit="heroes"
+              />
+              <div className="wiki-skin-groups">{section.items.map((group) => heroRow(group, only, true))}</div>
+            </section>
+          ))}
+        </div>
+      )
+    }
+  }
 }

@@ -21,7 +21,10 @@ export function SkinGridSkeleton() {
           </div>
           <div className={strip ? "wiki-skin-strip" : "wiki-skin-grid"}>
             {Array.from({ length: strip ? columns + 1 : columns }, (_, index) => (
-              <span className="wiki-skin-card wiki-skeleton" key={index} />
+              <span className="wiki-skin-slot" key={index}>
+                <span className="wiki-skin-rail" />
+                <span className="wiki-skin-card wiki-skeleton" />
+              </span>
             ))}
           </div>
         </div>
@@ -41,14 +44,16 @@ export function SkinDirectoryLoading() {
       <SkinShowcase />
       <p className="sr-only">{message}</p>
       <div className={compact ? "wiki-skin-toolbar wiki-skin-toolbar-compact" : "wiki-skin-toolbar"} aria-hidden="true">
-        <span className="wiki-skin-search wiki-skeleton" />
-        <span className="wiki-skin-filter wiki-skeleton" />
-        {!compact && (
-          <>
-            <span className="wiki-skin-filter wiki-skeleton" />
-            <span className="wiki-skin-filter wiki-skeleton" />
-          </>
-        )}
+        <div className="wiki-skin-toolbar-row">
+          <span className="wiki-skin-search wiki-skeleton" />
+          <span className="wiki-skin-filter wiki-skeleton" />
+          {!compact && (
+            <>
+              <span className="wiki-skin-filter wiki-skeleton" />
+              <span className="wiki-skin-filter wiki-skeleton" />
+            </>
+          )}
+        </div>
       </div>
       {compact && <div className="wiki-skin-status" aria-hidden="true" />}
       <SkinGridSkeleton />

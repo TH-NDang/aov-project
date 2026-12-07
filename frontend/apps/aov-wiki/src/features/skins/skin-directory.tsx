@@ -11,9 +11,11 @@ import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
+import { heroesByName, sectionStarts, skinsByName, skinsByTier } from "../../lib/skin-sections"
 import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
 import { SkinPreview } from "../../components/skin-preview"
-import { SkinResults } from "./skin-results"
+import { SkinResults, type SkinListing } from "./skin-results"
+import { scrollToSection, SkinJumpStrip, useActiveSection } from "./skin-jump"
 import { SkinFilterStatus } from "./skin-filter-status"
 import { SkinToolbar } from "./skin-toolbar"
 import { useSkinFilters } from "./use-skin-filters"
@@ -28,24 +30,26 @@ export function SkinDirectory() {
   const layout = usePageLayout()
   const columns = useSkinColumns()
   const filters = useSkinFilters()
-  const { search, hero, tier, obtain, legacyLabel, heroSort, skinSort, hasFilters } = filters
+  const { search, hero, tier, obtain, legacyLabel, view, hasFilters } = filters
   const query = useQuery(skinCatalogQuery(scope))
   const [selected, setSelected] = useState<SkinEntry | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const focusNext = useRef<string | null>(null)
+  const pendingJump = useRef<string | null>(null)
 
-  const groups = useMemo(() => {
+  const matches = useMemo(() => {
     const terms = normalizedHeroSearch(search).split(/\s+/).filter(Boolean)
-    const matches = (query.data?.items ?? []).filter((skin) => {
+    return (query.data?.items ?? []).filter((skin) => {
       if (hero && skin.heroCode !== hero) return false
       if (!matchesTier(skin, tier) || (obtain && !obtainWays(skin).includes(obtain))) return false
       if (!terms.length) return true
       const names = normalizedHeroSearch(`${skin.heroName} ${skin.heroCode} ${skin.name} ${skin.skinKey}`)
       return terms.every((term) => names.includes(term))
     })
-    return groupSkins(matches, heroSort, skinSort, scope.locale)
-  }, [query.data, search, hero, tier, obtain, heroSort, skinSort, scope.locale])
+  }, [query.data, search, hero, tier, obtain])
+  // Each hero's skins finest first; the heroes with the most skins first.
+  const groups = useMemo(() => groupSkins(matches, scope.locale), [matches, scope.locale])
   const tiers = useMemo(
     () => tierOptions(query.data?.items ?? [], query.data?.groups ?? [], scope.locale),
     [query.data, scope.locale],
@@ -54,31 +58,83 @@ export function SkinDirectory() {
   // A search, a tier or a way picks a few skins from many heroes: one grid of them reads better than a row per hero.
   const mixed = (!!search || !!tier || !!obtain) && groups.length > 1
 
+  /**
+   * The views by tier and by skin name lay every skin out in sections of one rank or one letter; heroes A–Z puts the
+   * hero rows under their letters. One hero, or a few skins picked from many, keep the plain rows or the one grid.
+   */
+  const listing = useMemo<SkinListing>(() => {
+    if (view === "tier") return { kind: "skin-sections", tiers: true, sections: skinsByTier(matches, scope.locale) }
+    if (view === "name") return { kind: "skin-sections", tiers: false, sections: skinsByName(matches, scope.locale) }
+    if (mixed) return { kind: "grid", skins: groups.flat() }
+    if (view === "hero-name" && groups.length > 1)
+      return { kind: "hero-sections", sections: heroesByName(groups, scope.locale) }
+    return { kind: "rows", groups }
+  }, [view, matches, mixed, groups, scope.locale])
+  const sections = listing.kind === "skin-sections" || listing.kind === "hero-sections" ? listing.sections : null
+  /** The heroes in the order drawn, each with its skins; one list of every skin where the page mixes heroes. */
+  const heroRows = useMemo(
+    () =>
+      listing.kind === "rows"
+        ? listing.groups
+        : listing.kind === "hero-sections"
+          ? listing.sections.flatMap((section) => section.items)
+          : null,
+    [listing],
+  )
+
   // An address made before labels were grouped names one label; once the collection is in, it names its tier.
   const { replaceLegacyLabel } = filters
   useEffect(() => {
     if (legacyLabel && query.data) replaceLegacyLabel(tierForLabel(legacyLabel, query.data.items, query.data.groups))
   }, [legacyLabel, query.data, replaceLegacyLabel])
-  const skins = useMemo(() => groups.flat(), [groups])
-  const steps = useMemo(() => (mixed ? [skins] : groups), [mixed, skins, groups])
+  const skins = useMemo(
+    () =>
+      listing.kind === "grid"
+        ? listing.skins
+        : listing.kind === "skin-sections"
+          ? listing.sections.flatMap((section) => section.items)
+          : (heroRows ?? []).flat(),
+    [listing, heroRows],
+  )
+  const steps = useMemo(() => heroRows ?? [skins], [heroRows, skins])
 
   // A new filter, order or version starts the list again from its first rows.
   const listKey = [
-    mixed,
+    listing.kind,
     search,
     hero,
     tier,
     obtain,
-    heroSort,
-    skinSort,
+    view,
     scope.region,
     scope.locale,
     scope.seasonId,
     scope.patchVariantId,
   ].join("|")
   const [viewed, setViewed] = useState({ list: listKey, count: 0 })
-  const reveal = useRevealedCount(listKey, mixed ? columns * 6 : GROUP_STEP, viewed.list === listKey ? viewed.count : 0)
-  const loader = reveal.loader(mixed ? skins.length : groups.length)
+  const step = heroRows ? GROUP_STEP : columns * 6
+  const reveal = useRevealedCount(listKey, step, viewed.list === listKey ? viewed.count : 0)
+  const loader = reveal.loader(heroRows ? heroRows.length : skins.length)
+
+  // The jump strip: the sections the list holds, the one on screen, and a jump that first draws the rows before it.
+  const counts = useMemo(
+    () => new Map(sections?.map((section) => [section.key, section.items.length] as const) ?? []),
+    [sections],
+  )
+  const sectionKeys = useMemo(() => [...counts.keys()], [counts])
+  const active = useActiveSection(sectionKeys)
+  function jump(key: string) {
+    const start = sections ? sectionStarts<unknown>(sections).get(key) : undefined
+    if (start === undefined) return
+    if (start + step > reveal.count) setViewed({ list: listKey, count: start + step })
+    pendingJump.current = key
+    if (scrollToSection(key)) pendingJump.current = null
+  }
+  // A section that was not drawn yet is scrolled to once it is.
+  useLayoutEffect(() => {
+    const key = pendingJump.current
+    if (key && scrollToSection(key)) pendingJump.current = null
+  })
 
   // Moves the focus to what replaced the control that was just pressed.
   useLayoutEffect(() => {
@@ -126,11 +182,13 @@ export function SkinDirectory() {
   /** Keeps the card of the skin on show in the page, so closing the viewer can return to it. */
   function show(entry: SkinEntry) {
     setSelected(entry)
-    if (mixed) {
+    if (!heroRows) {
       const index = skins.indexOf(entry)
       if (index >= reveal.count) setViewed({ list: listKey, count: index + 1 })
     } else if (!expanded.has(entry.heroId)) {
-      const group = groups.find((candidate) => candidate[0].heroId === entry.heroId)
+      const index = heroRows.findIndex((candidate) => candidate[0].heroId === entry.heroId)
+      const group = heroRows[index]
+      if (index >= reveal.count) setViewed({ list: listKey, count: index + 1 })
       if (group && group.length > columns && group.indexOf(entry) >= columns - 1) setFolded(entry.heroId, false)
     }
   }
@@ -156,6 +214,9 @@ export function SkinDirectory() {
         tiers={tiers}
         ways={ways}
         skinCount={skins.length}
+        strip={
+          sections && sections.length > 1 && <SkinJumpStrip view={view} counts={counts} active={active} onJump={jump} />
+        }
         onFiltersCleared={focusFilters}
       />
       {/* The count under the search was dropped (owner, 29/11/2026): the scene above already says how many skins there
@@ -186,13 +247,12 @@ export function SkinDirectory() {
       )}
       <SkinResults
         state={query.isPending ? "loading" : query.isError && !query.data ? "error" : "ready"}
-        groups={groups}
-        skins={skins}
-        mixed={mixed}
+        listing={listing}
+        empty={!skins.length}
+        themes={query.data?.groups ?? []}
         revealed={reveal.count}
         layout={layout}
         columns={columns}
-        skinSort={skinSort}
         hasFilters={hasFilters}
         expanded={expanded}
         focusNext={focusNext}
@@ -205,7 +265,7 @@ export function SkinDirectory() {
         onFold={setFolded}
         onOpen={open}
       />
-      {!query.isPending && groups.length > 0 && (
+      {!query.isPending && skins.length > 0 && (
         <InfiniteScroll query={loader} label={text("Đang tải thêm trang phục…", "Loading more skins…")} />
       )}
       <SkinPreview

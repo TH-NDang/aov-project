@@ -2,9 +2,6 @@ import type { SkinRankKey } from "@aov/ui/components/skin-tier-marks"
 import type { SkinEntry } from "./skin-api"
 import { SKIN_RANKS, skinRankOf } from "./skin-tiers.ts"
 
-export type HeroSort = "most" | "fewest" | "name"
-export type SkinSort = "tier" | "name"
-
 /** Where a label sits among the game's ranks, lowest first; -1 for a label that is not a rank, such as an event. */
 export function skinTierRank(code: string | undefined) {
   const rank = skinRankOf(code)
@@ -72,7 +69,8 @@ export function skinShelves(skins: readonly SkinEntry[]): SkinShelf[] {
   return shelves
 }
 
-export function groupSkins(skins: SkinEntry[], heroSort: HeroSort, skinSort: SkinSort, locale: string) {
+/** The skins by hero, each hero's finest first; the heroes with the most skins first, then A–Z. */
+export function groupSkins(skins: readonly SkinEntry[], locale: string) {
   const byHero = new Map<string, SkinEntry[]>()
   for (const skin of skins) {
     const group = byHero.get(skin.heroId)
@@ -84,13 +82,9 @@ export function groupSkins(skins: SkinEntry[], heroSort: HeroSort, skinSort: Ski
   const tier = (a: SkinEntry, b: SkinEntry) =>
     skinStanding(a) - skinStanding(b) || compare(a.badge?.name ?? labelOf(a) ?? "", b.badge?.name ?? labelOf(b) ?? "")
   const groups = [...byHero.values()]
-  for (const group of groups) {
-    group.sort(
-      (a, b) => (skinSort === "tier" ? tier(a, b) : 0) || compare(a.name, b.name) || compare(a.skinKey, b.skinKey),
-    )
-  }
-  return groups.sort((a, b) => {
-    const count = heroSort === "most" ? b.length - a.length : heroSort === "fewest" ? a.length - b.length : 0
-    return count || compare(a[0].heroName, b[0].heroName) || compare(a[0].heroCode, b[0].heroCode)
-  })
+  for (const group of groups)
+    group.sort((a, b) => tier(a, b) || compare(a.name, b.name) || compare(a.skinKey, b.skinKey))
+  return groups.sort(
+    (a, b) => b.length - a.length || compare(a[0].heroName, b[0].heroName) || compare(a[0].heroCode, b[0].heroCode),
+  )
 }
