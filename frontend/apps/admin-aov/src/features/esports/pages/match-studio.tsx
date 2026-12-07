@@ -19,6 +19,7 @@ import type { buildGameView, TeamView } from "../model/game-view"
 import type { RosterOption } from "../model/line-up"
 import type { PicturePeople } from "../model/picture-reading"
 import { matchInPlay, publishRows } from "../model/match-publishing"
+import { recordingYear } from "../model/recording-eras"
 import { markSeconds } from "../model/playback-place"
 import { openQuickNumbers, quickRows } from "../model/series-score"
 import { sourceOf } from "../model/series-vod"
@@ -109,8 +110,10 @@ function useStudio(props: MatchStudioProps) {
   })
   const { chapters, focused, playhead, seek } = recording
   const gameId = focused?.gameId ?? null
+  const year = recordingYear(props.tournament.content, series.content)
   const content = useMatchViews({
     tournamentId: series.content.tournamentId,
+    year,
     games,
     teams: props.teams,
     players: props.players,
@@ -194,7 +197,9 @@ function useStudio(props: MatchStudioProps) {
     compact,
     savers,
     missing: editable ? openNumbers(series.content, games, addGame.allowed) : [],
-    waiting: publishRows(games).filter((row) => row.state === "ready").length,
+    waiting: publishRows(games, year).filter((row) => row.state === "ready").length,
+    /** The year whose rules the games follow. */
+    year,
     publishing: games.length > 0 && (props.access.canWrite || props.access.canPublish),
     /** Every save is published as it is made, while the match is on. */
     inPlay,

@@ -23,7 +23,7 @@ function PublishSummary({ progress, game }: { progress: RecordingProgress; game:
       <dt className="text-muted-foreground">Thời lượng</dt>
       <dd className="esp-num">{game.durationSeconds != null ? formatClock(game.durationSeconds) : "Chưa rõ"}</dd>
       {progress.steps
-        .filter((step) => step.id !== "checks" && step.id !== "result")
+        .filter((step) => step.id !== "checks" && step.id !== "result" && !step.skipped)
         .map((step) => (
           <div key={step.id} className="contents">
             <dt className="text-muted-foreground">{step.label}</dt>
@@ -130,7 +130,7 @@ export function ProgressPanel({
                   )}
                   aria-label={{ done: "Đã xong", partial: "Một phần", todo: "Chưa ghi" }[step.status]}
                 />
-                <span className="min-w-0 flex-1">
+                <span className={cn("min-w-0 flex-1", step.skipped && "text-muted-foreground")}>
                   <span className="flex items-center gap-1.5 font-medium">
                     {step.label}
                     {step.blocks && step.status !== "done" && (
@@ -143,8 +143,12 @@ export function ProgressPanel({
                         nên có
                       </span>
                     )}
-                    {!step.required && (
-                      <span className="rounded bg-muted px-1 text-xs text-muted-foreground">tùy nguồn</span>
+                    {step.skipped ? (
+                      <span className="rounded bg-muted px-1 text-xs text-muted-foreground">không cần</span>
+                    ) : (
+                      !step.required && (
+                        <span className="rounded bg-muted px-1 text-xs text-muted-foreground">tùy nguồn</span>
+                      )
                     )}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">{step.detail}</span>

@@ -136,6 +136,7 @@ const publishPanel = (games: DocumentView<GameContent>[], opened: string[] = [])
   render(
     <MatchPublishPanel
       games={games}
+      year={null}
       team={team}
       canPublish
       beforePublish={async () => {}}

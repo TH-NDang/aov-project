@@ -6,6 +6,8 @@ import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { publishGames } from "@/features/esports/data/match-publishing"
 import { commonBlocks, commonGaps, publishRows, type PublishRow } from "@/features/esports/model/match-publishing"
+import { RecordingEraNote } from "@/features/esports/components/recording-guide"
+import { recordingYear } from "@/features/esports/model/recording-eras"
 import { seriesLabel } from "@/features/esports/model/series-label"
 import { matchPath } from "@/features/esports/pages/esports-shell"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
@@ -46,7 +48,8 @@ export function PublishGames({ ws }: { ws: Workspace }) {
   const tournamentId = ws.entry.id
   const run = usePublishRun(tournamentId)
   const games = ws.games
-  const rows = games ? publishRows(games) : []
+  const year = recordingYear(ws.entry.content.tournament)
+  const rows = games ? publishRows(games, year) : []
   const ready = rows.filter((row) => row.state === "ready")
   const partial = rows.filter((row) => row.state === "partial")
   const blocked = rows.filter((row) => row.state === "blocked")
@@ -114,6 +117,7 @@ export function PublishGames({ ws }: { ws: Workspace }) {
   return (
     <Panel title="Ván đấu" meta="Xuất bản riêng từng ván">
       <div className="space-y-4 p-4">
+        <RecordingEraNote year={year} />
         {!games ? (
           <p className="type-meta">Đang đếm các ván đã ghi…</p>
         ) : (

@@ -46,11 +46,16 @@ export function toolMarks(
   options: { recording: boolean; followed: boolean },
 ): Record<DeskTool, ToolMark> {
   const done = (id: string) => progress.steps.find((step) => step.id === id)?.status === "done"
+  // A step the period of the game does not record is not lacking.
+  const lacks = (id: string) => {
+    const step = progress.steps.find((own) => own.id === id)
+    return !!step && !step.skipped && step.status !== "done"
+  }
   const draft = readDraft(content)
   const turns = draft.turns.length
   const counted = turns > 0 || (options.recording && draft.startSecond != null)
   const drafted = chapter.live || draft.lockedSecond != null || done("heroes")
-  const open = [!done("players") && "tuyển thủ", !done("spells") && "phụ trợ"].filter(Boolean)
+  const open = [lacks("players") && "tuyển thủ", lacks("spells") && "phụ trợ"].filter(Boolean)
   // Another game after it says this one is over, also where nobody recorded its end.
   const over = content.winner != null || chapter.ended || (chapter.live && options.followed)
   const result = [!content.winner && "đội thắng", !chapter.ended && "thời lượng"].filter(Boolean)

@@ -12,6 +12,7 @@ import { cn } from "@aov/ui/lib/utils"
 import { MatchRecordingStrip } from "@/features/esports/components/match-recording-strip"
 import { TeamLogo } from "@/features/esports/components/primitives"
 import { matchRecording } from "@/features/esports/model/match-recording"
+import { recordingYear } from "@/features/esports/model/recording-eras"
 import { youtubeVideoId } from "@/features/esports/model/vod"
 import { matchPath } from "@/features/esports/pages/esports-shell"
 import { TeamName } from "../peek/competitor-peek"
@@ -68,7 +69,12 @@ export function MatchDetail({
     <>
       {record && games && (
         <MatchRecordingStrip
-          recording={matchRecording(record.content, games)}
+          recording={matchRecording(
+            record.content,
+            games,
+            undefined,
+            recordingYear(ws.entry.content.tournament, record.content),
+          )}
           onOpen={(gameId) =>
             navigate(`${matchPath(ws.entry.id, record.id)}?edit=1${gameId ? `&game=${gameId}` : ""}`, {
               state: FROM_SCHEDULE,
