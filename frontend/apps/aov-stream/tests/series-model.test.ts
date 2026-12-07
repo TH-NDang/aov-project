@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { PublishedGame } from "@aov/community-contracts"
-import { draftRows, draftTurns, laneDuels, timelineRows, trackLanes } from "../src/lib/series-model.ts"
+import { draftRows, draftTurns, laneDuels, settledGamesAt, timelineRows, trackLanes } from "../src/lib/series-model.ts"
 
 const seat = (lane: string, playerId: string | null, hero: string) => ({
   lane,
@@ -142,4 +142,20 @@ test("moments come in time order with the kills up to each", () => {
       ["k200", "RED", 1, 1],
     ],
   )
+})
+
+test("games settle a match once their winners decide it, and say when they were last published", () => {
+  const played = (number: number, winner: "BLUE" | "RED" | null, publishedAt: string) =>
+    ({
+      ...game(number, "BLUE", []),
+      content: { ...game(number, "BLUE", []).content, winner },
+      publishedAt,
+    }) as PublishedGame
+  const first = played(1, "BLUE", "2026-12-07T10:20:00Z")
+  const second = played(2, "BLUE", "2026-12-07T10:55:00Z")
+  assert.equal(settledGamesAt([first], 3), null)
+  assert.equal(settledGamesAt([first, second], 3), Date.parse("2026-12-07T10:55:00Z"))
+  assert.equal(settledGamesAt([first, played(2, null, "2026-12-07T10:55:00Z")], 3), null)
+  assert.equal(settledGamesAt([first, played(2, "RED", "2026-12-07T10:55:00Z")], 2), Date.parse("2026-12-07T10:55:00Z"))
+  assert.equal(settledGamesAt([], 1), null)
 })

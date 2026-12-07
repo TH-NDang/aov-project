@@ -1,4 +1,5 @@
 import type { DocumentView, GameContent, SeriesContent } from "@aov/community-contracts"
+import { matchInPlay as inPlay } from "@aov/ui/lib/match-in-play"
 import { recordingProgress, type ProgressStep, type RecordingProgress } from "./recording-progress"
 
 /**
@@ -66,17 +67,9 @@ export function publishRows(games: readonly DocumentView<GameContent>[]): Publis
     })
 }
 
-const HOUR = 3_600_000
-/** How long after its hour a match without a result is taken to be still on. */
-const IN_PLAY_HOURS = 12
-
 /**
- * Whether a match is being played now: its hour has come, at most an hour early for a draft that begins sooner, and it
- * has no result yet. While it is, every save of a game that can be published is published, so a broadcast followed on
- * the Stream shows what is recorded as it is saved.
+ * Whether a match is being played now (`@aov/ui/lib/match-in-play`): while it is, every save of a game is published,
+ * so a broadcast followed on the Stream shows what is recorded as it is saved.
  */
-export function matchInPlay(series: Pick<SeriesContent, "result" | "scheduledAt">, now: number): boolean {
-  if (series.result) return false
-  const start = Date.parse(series.scheduledAt ?? "")
-  return Number.isFinite(start) && now >= start - HOUR && now - start <= IN_PLAY_HOURS * HOUR
-}
+export const matchInPlay = (series: Pick<SeriesContent, "result" | "scheduledAt" | "bestOf">, now: number) =>
+  inPlay({ ...series, scoreA: series.result?.scoreA, scoreB: series.result?.scoreB }, now)

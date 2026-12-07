@@ -1,10 +1,25 @@
 import type { GameSide, Lane, PublishedGame, Selection, Side, TimelineEvent } from "@aov/community-contracts"
+import { settlesBestOf } from "@aov/ui/lib/match-in-play"
 import { LANES, present } from "./tournament-model.ts"
 
 /** The team that won a game, or null while its winner is not recorded. */
 export function gameWinner(game: Pick<PublishedGame, "content">): string | null {
   const { winner, sides } = game.content
   return sides.find((side) => side.side === winner)?.teamId ?? null
+}
+
+/**
+ * When the games of a match were last published, once their winners settle it; null while the match may still take
+ * another game. A page reading a match being played stops some minutes after this, when nothing else came.
+ */
+export function settledGamesAt(games: readonly Pick<PublishedGame, "content" | "publishedAt">[], bestOf: number) {
+  const wins = new Map<string, number>()
+  for (const game of games) {
+    const team = gameWinner(game)
+    if (team) wins.set(team, (wins.get(team) ?? 0) + 1)
+  }
+  const [a = 0, b = 0] = wins.values()
+  return settlesBestOf(bestOf, a, b) ? Math.max(...games.map((game) => Date.parse(game.publishedAt))) : null
 }
 
 export type DraftCell = { game: PublishedGame; hero: Selection; won: boolean | null; mvp: boolean } | null

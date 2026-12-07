@@ -34,6 +34,11 @@ export interface ApiRequest {
   signal?: AbortSignal
   /** How long to wait for the answer, for the few calls that take longer than most. */
   timeoutMs?: number
+  /**
+   * How the browser's cache answers a public read. A match being played asks with `no-cache`: the service is asked
+   * again every time and answers 304 while nothing changed, where its minute of caching would show a save late.
+   */
+  cache?: RequestCache
 }
 
 export interface ApiClient {
@@ -47,7 +52,10 @@ export interface ApiClient {
 }
 
 export function createApiRequest({ root, token, describe, fetcher }: ApiClient) {
-  return async function request<T>(path: string, { method, body, signal, timeoutMs }: ApiRequest = {}): Promise<T> {
+  return async function request<T>(
+    path: string,
+    { method, body, signal, timeoutMs, cache }: ApiRequest = {},
+  ): Promise<T> {
     const timeout = AbortSignal.timeout(timeoutMs ?? TIMEOUT_MS)
     const bearer = await token(path)
     const headers: Record<string, string> = {}
@@ -58,7 +66,7 @@ export function createApiRequest({ root, token, describe, fetcher }: ApiClient) 
       headers,
       credentials: "omit",
       // A reader's own data is never served from the browser cache.
-      ...(bearer ? { cache: "no-store" as const } : {}),
+      ...(bearer ? { cache: "no-store" as const } : cache ? { cache } : {}),
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
@@ -78,11 +86,11 @@ export function createApiRequest({ root, token, describe, fetcher }: ApiClient) 
 export async function readAllPages<T>(
   read: (path: string, request?: ApiRequest) => Promise<PageSlice<T>>,
   path: string,
-  { signal, size = 50 }: { signal?: AbortSignal; size?: number } = {},
+  { signal, size = 50, cache }: { signal?: AbortSignal; size?: number; cache?: RequestCache } = {},
 ) {
   const items: T[] = []
   for (let page = 0; ; page += 1) {
-    const result = await read(`${path}${path.includes("?") ? "&" : "?"}page=${page}&size=${size}`, { signal })
+    const result = await read(`${path}${path.includes("?") ? "&" : "?"}page=${page}&size=${size}`, { signal, cache })
     items.push(...result.items)
     if (!result.items.length || (result.page + 1) * result.size >= result.totalElements) return items
   }

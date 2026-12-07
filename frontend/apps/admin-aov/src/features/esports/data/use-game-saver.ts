@@ -42,8 +42,11 @@ export type GameSaver = {
 }
 
 const GAMES = { queryKey: tournamentKeys.kind("games") }
-/** While a match is on, the saves of a game are published together this long after the first of them. */
-export const LIVE_PUBLISH_MS = 10_000
+/**
+ * While a match is on, the saves of a game are published together this long after the first of them: a few seconds,
+ * so the Stream, which reads a match that is on every few seconds, shows a save soon after it is made.
+ */
+export const LIVE_PUBLISH_MS = 3_000
 
 /**
  * A cached list of games with a written game in place of its older copy. Other views are kept under "games" too, such
