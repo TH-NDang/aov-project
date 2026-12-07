@@ -1008,7 +1008,8 @@ public final class TournamentContent {
 
     /**
      * A game as readers see it. {@code drafting} marks one published while its match was being played and its draft
-     * was still under way: only its match shows it, and lists and statistics wait until every hero is picked.
+     * was still under way: only its match shows it, and lists and statistics wait until every hero is picked. Snapshots
+     * published before the flag existed have no such field and read as not drafting.
      */
     public record PublishedGame(
             UUID id,
@@ -1020,10 +1021,11 @@ public final class TournamentContent {
             Series series,
             Tournament tournament,
             ResolvedContext resolvedContext,
-            boolean drafting
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean drafting
     ) {
         public PublishedGame {
             players = Player.published(players);
+            drafting = Boolean.TRUE.equals(drafting);
         }
     }
 }
