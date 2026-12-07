@@ -248,44 +248,15 @@ export const isRecorded = (participant: Participant, catalog: Catalog) =>
   hasLoadout(participant, "arcana") ||
   buildOf(participant, catalog) != null
 
-/** How much of a game is recorded, counted in seats. */
-export type LineupRecord = {
-  seats: number
-  players: number
-  spells: number
-  enchantments: number
-  arcana: number
-  items: number
-  /** Seats whose items were written down rather than read from an inventory. */
-  built: number
-  /** No enchantment beside the main one of each player is known. */
-  mainOnly: boolean
-  /** Every inventory read is the one the player ended the game with. */
-  atEnd: boolean
-  /** Some slot of an inventory read is not known. */
-  unread: boolean
-}
+/** How much of a game is recorded, counted in seats: what the lineup shows of each player follows from it. */
+export type LineupRecord = { spells: number; enchantments: number; items: number }
 
-/** `at` is the second of the game whose inventories are counted instead of what was built. */
-export function lineupRecord(
-  { content, catalog, players }: Pick<PublishedGame, "content" | "catalog" | "players">,
-  at: number | null = null,
-): LineupRecord {
+export function lineupRecord({ content, catalog }: Pick<PublishedGame, "content" | "catalog">): LineupRecord {
   const seats = content.sides.flatMap((side) => side.participants)
-  const builds = seats.flatMap((seat) => shownBuild(seat, catalog, at) ?? [])
-  const inventories = builds.filter((build) => build.source === "INVENTORY")
-  const branches = seats.map(enchantmentBranches).filter((own) => own.length > 0)
   return {
-    seats: seats.length,
-    players: seats.filter((seat) => seat.playerId && players[seat.playerId]?.nickname).length,
     spells: seats.filter((seat) => present(seat.spell)).length,
-    enchantments: branches.length,
-    arcana: seats.filter((seat) => hasLoadout(seat, "arcana")).length,
-    items: builds.length,
-    built: builds.length - inventories.length,
-    mainOnly: branches.every((own) => own.length === 1 && own[0]!.primary && own[0]!.entries.length === 1),
-    atEnd: inventories.every((build) => build.atSeconds === content.durationSeconds),
-    unread: inventories.some((build) => build.unread > 0),
+    enchantments: seats.filter((seat) => enchantmentBranches(seat).length > 0).length,
+    items: seats.filter((seat) => shownBuild(seat, catalog, null)).length,
   }
 }
 

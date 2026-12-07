@@ -92,20 +92,15 @@ type HeadBar = { places: Place[]; steps?: ReactNode }
 
 const isScored = ([a, b]: [HeadTeam, HeadTeam]) => a.score != null && b.score != null
 
-/**
- * The bar that stands in for what is at `at`, the head of a match or the room in its place, once it is scrolled away.
- * `told` is false while the video in the room has yet to tell the result.
- */
+/** The bar that stands in for what is at `at`, the head of a match or the room in its place, once it is scrolled away. */
 export function MatchBar({
   head: { teams },
   at,
   bar,
-  told = true,
 }: {
   head: Head
   at: RefObject<HTMLElement | null>
   bar: HeadBar
-  told?: boolean
 }): ReactNode | null {
   const wide = usePageLayout() === "wide"
   if (!wide) return null
@@ -114,7 +109,7 @@ export function MatchBar({
     <PlaceBar
       head={at}
       {...bar}
-      name={`${a.name} ${told && isScored(teams) ? `${a.score}–${b.score}` : "vs"} ${b.name}`}
+      name={`${a.name} ${isScored(teams) ? `${a.score}–${b.score}` : "vs"} ${b.name}`}
       mark={
         <>
           <StreamImage src={a.logoUrl} darkSrc={a.logoDarkUrl} logo name={a.name} />
@@ -125,30 +120,14 @@ export function MatchBar({
   )
 }
 
-/**
- * What stands under the board. With `actions` a wide head puts them in the middle between the facts and `more`; a
- * narrow one puts them first, in a row of their own.
- */
-function UnderBoard({ facts, actions, more }: { facts?: ReactNode; actions?: ReactNode; more?: ReactNode }) {
-  const wide = usePageLayout() === "wide"
-  if (wide && actions)
-    return (
-      <div className="tn-duel-row">
-        <div className="tn-duel-facts">{facts}</div>
-        <div className="tn-duel-actions">{actions}</div>
-        <div className="tn-duel-facts">{more}</div>
-      </div>
-    )
+/** What stands under the board: facts of the match, then what else there is. */
+function UnderBoard({ facts, more }: { facts?: ReactNode; more?: ReactNode }) {
+  if (!facts && !more) return null
   return (
-    <>
-      {actions && <div className="tn-duel-actions">{actions}</div>}
-      {(facts || more) && (
-        <div className="tn-duel-facts">
-          {facts}
-          {more}
-        </div>
-      )}
-    </>
+    <div className="tn-duel-facts">
+      {facts}
+      {more}
+    </div>
   )
 }
 
@@ -157,7 +136,7 @@ function UnderBoard({ facts, actions, more }: { facts?: ReactNode; actions?: Rea
  * `trail` says where the match stands, `round` and `bestOf` say what the match is, `center` takes the place of the
  * score while there is none, `scoreNote` says what the score counts when the page is about one game (there the side
  * that lost the match keeps its colour, as it may have won this game). Under the board
- * stand `facts`, `actions` and `more`; `foot` closes it.
+ * stand `facts` and `more`; `foot` closes it.
  */
 export function MatchHead({
   head,
@@ -166,7 +145,6 @@ export function MatchHead({
   center,
   scoreNote,
   facts,
-  actions,
   more,
   foot,
 }: {
@@ -176,7 +154,6 @@ export function MatchHead({
   center?: ReactNode
   scoreNote?: string
   facts?: ReactNode
-  actions?: ReactNode
   more?: ReactNode
   foot?: ReactNode
 }) {
@@ -220,7 +197,7 @@ export function MatchHead({
               </span>
               <DuelTeam team={b} side="b" fades={!scoreNote} />
             </h1>
-            <UnderBoard facts={facts} actions={actions} more={more} />
+            <UnderBoard facts={facts} more={more} />
           </header>
           {foot}
         </Stage>

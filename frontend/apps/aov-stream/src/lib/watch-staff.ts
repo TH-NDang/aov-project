@@ -4,22 +4,21 @@ import { timed, type BarCell, type BarMark, type WatchFight, type WatchMoment, t
 
 /**
  * What the staff of one game shows, as the recorder of the Admin does: each objective as its icon in the lane of the
- * team that took it, each fight as its number on the line between them, a kill as a dot in its lane, a note on the
- * line. What the viewer has yet to come to is a dot on the line, which says that something happens and not what.
- * `mark` is what the bar says of the same thing, which the words and the place a press plays from are read from.
+ * team that took it, a kill as a dot in its lane, a note on the line, and each fight as the stretch of the play it took,
+ * from `x` to `end`, under what was taken in it. Everything recorded shows at once, also what the video has yet to come
+ * to. `mark` is what the bar says of the same thing, which the words and the place a press plays from are read from.
  */
 export type StaffMark = { x: number; mark: BarMark } & (
   | { kind: "OBJECTIVE"; team: WatchTeam; objective: ObjectiveKind; count: number }
-  | { kind: "FIGHT"; fight: WatchFight }
+  | { kind: "FIGHT"; fight: WatchFight; end: number }
   | { kind: "KILL"; team: WatchTeam }
   | { kind: "NOTE" }
-  | { kind: "AHEAD" }
 )
 
-/** Pixels an icon or the number of a fight takes along the staff. */
+/** Pixels an icon takes along the staff. */
 export const ICON = 20
-/** Pixels within which marks still ahead are one dot. */
-const AHEAD_APART = 6
+/** Pixels a fight takes along the staff at least, however short it was. */
+export const LEAST_FIGHT = 6
 
 const OBJECTIVES: readonly string[] = ["TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER", "BASE", "OTHER"]
 const isObjective = (kind: string): kind is ObjectiveKind => OBJECTIVES.includes(kind)
@@ -52,33 +51,21 @@ const inFight = ({ at, kind }: WatchMoment, fights: WatchFight[]) =>
   kind === "KILL" && fights.some(({ from, to, lives }) => !!lives && at >= from && at <= to)
 
 /**
- * The marks of the staff of a game; `reached` is the second of the story the viewer has seen up to, after which a mark
- * only says that something happens.
+ * The marks of the staff of a game, each where it happened: the fights first, as the stretches of play the others stand
+ * over. A fight keeps its place; the icons of a lane move apart where they would cover each other.
  */
-export function staffMarks(cell: BarCell, reached: number): StaffMark[] {
+export function staffMarks(cell: BarCell): StaffMark[] {
   const { moments, fights } = cell.chapter
   const icons: Record<WatchTeam, StaffMark[]> = { A: [], B: [] }
-  const chips: StaffMark[] = []
+  const zones: StaffMark[] = []
   const rest: StaffMark[] = []
-  const ahead: StaffMark[] = []
   for (const moment of moments) {
     const place = placeIn(cell, moment.second)
     if (!place || moment.second == null || inFight(moment, fights)) continue
     const { x, at } = place
-    const told = at <= reached
-    const mark: BarMark = {
-      x,
-      team: told ? moment.team : null,
-      kind: moment.kind,
-      height: 0,
-      at,
-      second: moment.second,
-      ahead: !told,
-      moment,
-    }
     const { team, kind } = moment
-    if (!told) ahead.push({ kind: "AHEAD", x, mark })
-    else if (isObjective(kind) && team)
+    const mark: BarMark = { x, team, kind, height: 0, at, second: moment.second, moment }
+    if (isObjective(kind) && team)
       icons[team].push({ kind: "OBJECTIVE", x, mark, team, objective: kind, count: moment.count })
     else if (kind === "KILL" && team) rest.push({ kind: "KILL", x, mark, team })
     else rest.push({ kind: "NOTE", x, mark })
@@ -87,44 +74,47 @@ export function staffMarks(cell: BarCell, reached: number): StaffMark[] {
     const begins = placeIn(cell, fight.second)
     const ends = placeIn(cell, fight.until) ?? begins
     if (!begins || !ends || fight.second == null) continue
-    const told = ends.at <= reached
-    const mark: BarMark = {
-      x: begins.x,
-      team: told ? fight.team : null,
-      kind: "KILL",
-      height: 0,
-      at: ends.at,
-      second: fight.until ?? fight.second,
-      ahead: !told,
-      fight,
-    }
-    if (told) chips.push({ kind: "FIGHT", x: begins.x, mark, fight })
-    else ahead.push({ kind: "AHEAD", x: begins.x, mark })
+    const second = fight.until ?? fight.second
+    const mark: BarMark = { x: begins.x, team: fight.team, kind: "KILL", height: 0, at: ends.at, second, fight }
+    // A fight too short to be seen grows around its middle, inside the staff.
+    const long = Math.min(cell.width, Math.max(LEAST_FIGHT, ends.x - begins.x))
+    const x = Math.min(cell.width - long, Math.max(0, Math.min(begins.x, (begins.x + ends.x - long) / 2)))
+    zones.push({ kind: "FIGHT", x, end: x + long, mark, fight })
   }
-  for (const lane of [icons.A, icons.B, chips]) apart(lane, cell.width)
-  ahead.sort((a, b) => a.x - b.x)
-  const dots = ahead.filter((mark, index) => !index || mark.x - ahead[index - 1]!.x >= AHEAD_APART)
-  return [...icons.A, ...icons.B, ...chips, ...rest, ...dots]
+  for (const lane of [icons.A, icons.B]) apart(lane, cell.width)
+  return [...zones, ...icons.A, ...icons.B, ...rest]
 }
 
-/** The seconds of the story at which the staff of a game changes as the viewer comes to them. */
-export function staffTimes({ chapter, parts }: BarCell): number[] {
-  const at = (second: number | null) => placeIn({ chapter, parts } as BarCell, second)?.at
-  const times = [
-    ...chapter.moments.map(({ second }) => at(second)),
-    ...chapter.fights.map(({ until, second }) => at(until) ?? at(second)),
-  ]
-  return times.filter((time): time is number => time != null).sort((a, b) => a - b)
+/** A key for each mark that it keeps as the staff zooms: what it is, when, whose, and how many such came before it. */
+export function markKeys(marks: StaffMark[]): string[] {
+  const seen = new Map<string, number>()
+  return marks.map((mark) => {
+    const what =
+      mark.kind === "FIGHT" ? `FIGHT:${mark.fight.number}` : `${mark.mark.kind}:${mark.mark.second}:${mark.mark.team}`
+    const count = seen.get(what) ?? 0
+    seen.set(what, count + 1)
+    return `${what}:${count}`
+  })
 }
 
 /** A minute of a game on its staff. */
 export type StaffTick = { x: number; minute: number }
 
-/** The minutes of a game along its staff: every two of a short game, every five of a long one, never the first. */
+/** Minutes between two marked minutes, the fewest whose numbers stand `TICK_ROOM` pixels apart. */
+const TICK_STEPS = [1, 2, 5, 10]
+/** Pixels between two marked minutes at least. */
+const TICK_ROOM = 64
+
+/**
+ * The minutes of a game along its staff, never the first: every one where the staff is wide enough for their numbers,
+ * else every two, five or ten.
+ */
 export function staffTicks(cell: BarCell): StaffTick[] {
   const { chapter } = cell
-  if (!timed(chapter)) return []
-  const step = chapter.length > 20 * 60 ? 5 : 2
+  const play = cell.parts.find(({ part }) => part.kind === "PLAY")
+  if (!timed(chapter) || !play?.part.seconds) return []
+  const perMinute = (play.width / play.part.seconds) * 60
+  const step = TICK_STEPS.find((minutes) => minutes * perMinute >= TICK_ROOM) ?? TICK_STEPS.at(-1)!
   const ticks: StaffTick[] = []
   for (let minute = step; minute * 60 < chapter.length; minute += step) {
     const place = placeIn(cell, gameToVideo(chapter.zero, chapter.pauses, minute * 60))
@@ -133,16 +123,22 @@ export function staffTicks(cell: BarCell): StaffTick[] {
   return ticks
 }
 
-/** Where a point of the staff stands in the video: its part, the second there, and the mark nearest to it. */
-export function staffRead(cell: BarCell, marks: StaffMark[], x: number, near: number) {
+/**
+ * Where a point of the staff stands in the video: its part, the second there, and what is marked there, a fight being
+ * read from its beginning. On the line between the lanes that is the fight the point is in, else the mark nearest to
+ * it; in a lane the other way round.
+ */
+export function staffRead(cell: BarCell, marks: StaffMark[], x: number, near: number, line = false) {
   const box = cell.parts.find(({ left, width }) => x >= left && x <= left + width)
   if (!box) return null
   const { part, left, width } = box
-  let found: StaffMark | null = null
-  for (const mark of marks) {
+  const fight = marks.find((mark) => mark.kind === "FIGHT" && x >= mark.x && x <= mark.end) ?? null
+  let found: StaffMark | null = line ? fight : null
+  for (const mark of found ? [] : marks) {
     const away = Math.abs(mark.x - x)
-    if (away <= near && (!found || away < Math.abs(found.x - x))) found = mark
+    if (mark.kind !== "FIGHT" && away <= near && (!found || away < Math.abs(found.x - x))) found = mark
   }
+  found ??= fight
   const second = part.from + (width ? (x - left) / width : 0) * part.seconds
   return { cell, part, second, mark: found?.mark ?? null, x: found ? found.x : x }
 }

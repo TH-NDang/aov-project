@@ -19,8 +19,8 @@ import { seasonName } from "../../../lib/season-name"
 import { competitionCatalogQuery } from "../../../lib/tournament-api"
 
 /**
- * The season being read, which opens the list of its circuit's seasons. Choosing one keeps the part of the page that is
- * open. A competition outside any circuit has nothing to choose, so it shows nothing: its head names it.
+ * The name of the competition being read, which opens the list of its circuit's seasons. Choosing one keeps the part of
+ * the page that is open. A competition outside any circuit has nothing to choose: its name stands alone.
  */
 export function SeasonSwitch({ view }: { view: CompetitionView }) {
   const { text } = useStreamLocale()
@@ -30,8 +30,8 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
   // The seasons are read when they are asked for.
   const catalog = useQuery({ ...competitionCatalogQuery, enabled: open })
   const circuit = circuitIdOf(view)
-  if (!circuit) return null
   const { tournament } = view.content
+  if (!circuit) return <span>{tournament.name}</span>
   const name = view.content.circuit?.name
   const rows = seasonRows((catalog.data ?? []).filter((item) => circuitIdOf(item) === circuit))
   const tab = params.get("tab")
@@ -41,12 +41,9 @@ export function SeasonSwitch({ view }: { view: CompetitionView }) {
         <button
           type="button"
           className="wy-switch"
-          aria-label={text(
-            `${seasonName(tournament.name, name)}, chọn mùa khác`,
-            `${seasonName(tournament.name, name)}, choose another season`,
-          )}
+          aria-label={text(`${tournament.name}, chọn mùa khác`, `${tournament.name}, choose another season`)}
         >
-          <span>{seasonName(tournament.name, name)}</span>
+          <span>{tournament.name}</span>
           <StreamIcon name="chevronRight" size={14} />
         </button>
       </DropdownMenuTrigger>

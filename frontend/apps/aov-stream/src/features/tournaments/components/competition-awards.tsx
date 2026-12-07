@@ -1,19 +1,36 @@
-import type { CompetitionView, TournamentAward } from "@aov/community-contracts"
+import type { CompetitionView, Lane, TournamentAward } from "@aov/community-contracts"
+import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { LocalMoney } from "@aov/ui/components/local-money"
 import { FoldButton } from "../../../components/fold-button"
 import { EntityPageLink } from "../../../components/go-link"
+import { HonourBadge } from "../../../components/mvp-badge"
 import { TeamName } from "../../../components/team-name"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { awardGroups } from "../../../lib/award-board"
 import { awardTeam } from "../../../lib/crew-model"
+import { laneName } from "../../../lib/feed-words"
 import { competitionAwards } from "../../../lib/peek-honours"
 import { awardShare } from "../../../lib/prize-model"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { Section } from "./section"
 import "./competition-awards.css"
 
-function Award({ view, award }: { view: CompetitionView; award: TournamentAward }) {
-  const { languageTag } = useStreamLocale()
+/**
+ * One award: the player's photo or the team's logo, the name and the team, and the money. In a line-up, the lane the
+ * player stood in leads the row and is named before the team.
+ */
+function Award({
+  view,
+  award,
+  lane,
+}: {
+  view: CompetitionView
+  award: TournamentAward
+  /** The player's lane, where the award is one place of a line-up; null where that place is not known. */
+  lane?: Lane | null
+}) {
+  const { text, languageTag } = useStreamLocale()
   const { tournament, teams, players } = view.content
   const team = awardTeam(award, teams)
   const logo = team?.id ? teams[team.id] : Object.values(teams).find((item) => item.name === team?.name)
@@ -23,6 +40,15 @@ function Award({ view, award }: { view: CompetitionView; award: TournamentAward 
   const share = recorded ? null : awardShare(view, award.title)
   return (
     <li className="tn-award">
+      {lane !== undefined && (
+        <span className="tn-award-lane" data-blank={!lane || undefined}>
+          {lane ? (
+            <HeroLaneIcon lane={lane} size={16} />
+          ) : (
+            <span className="sr-only">{text("Chưa rõ vị trí", "Lane not known")}</span>
+          )}
+        </span>
+      )}
       {photo ? (
         <StreamImage src={photo} name={award.recipientName} />
       ) : (
@@ -33,7 +59,7 @@ function Award({ view, award }: { view: CompetitionView; award: TournamentAward 
           name={award.recipientName}
         />
       )}
-      <span>
+      <span className="tn-award-text">
         <strong>
           {award.playerId ? (
             <EntityPageLink kind="PLAYER" id={award.playerId} name={award.recipientName} />
@@ -41,15 +67,18 @@ function Award({ view, award }: { view: CompetitionView; award: TournamentAward 
             award.recipientName
           )}
         </strong>
-        {team && (
-          <span title={team.name}>
-            {team.id ? (
-              <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
-                <TeamName wide={team.name} compact={logo?.shortName || team.name} />
-              </EntityPageLink>
-            ) : (
-              team.name
-            )}
+        {(team || lane) && (
+          <span title={team?.name}>
+            {lane && <span className="tn-award-at">{laneName(lane, text)}</span>}
+            {team &&
+              (team.id ? (
+                <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
+                  {/* Beside the lane of a line-up, the team goes by its short name, as the logo beside it does. */}
+                  <TeamName wide={(lane && logo?.shortName) || team.name} compact={logo?.shortName || team.name} />
+                </EntityPageLink>
+              ) : (
+                team.name
+              ))}
           </span>
         )}
       </span>
@@ -74,9 +103,9 @@ function Award({ view, award }: { view: CompetitionView; award: TournamentAward 
 
 /**
  * Awards grouped by title, since a weekly award names several players, the Finals MVP of the final first where no award
- * names one; each with its money as recorded, else as the announced lines pay it. The first `preview` titles show; the rest
- * unfold. `wide` sets the titles side by side under a section's heading, where they have a page's full width; else
- * they make a card of a side column.
+ * names one, under its FMVP plate; each with its money as recorded, else as the announced lines pay it. A line-up shows
+ * each player at their lane, in lane order. The first `preview` titles show; the rest unfold. `wide` sets the titles
+ * side by side under a section's heading, where they have a page's full width; else they make a card of a side column.
  */
 export function CompetitionAwards({
   view,
@@ -89,24 +118,21 @@ export function CompetitionAwards({
 }) {
   const { text } = useStreamLocale()
   const [open, setOpen] = useEntryState<boolean>("awards", false)
-  const groups = new Map<string, TournamentAward[]>()
-  for (const award of competitionAwards(view, text("MVP chung kết", "Finals MVP")))
-    groups.set(award.title, [...(groups.get(award.title) ?? []), award])
-  if (!groups.size) return null
-  const all = [...groups]
+  const all = awardGroups(view, competitionAwards(view, text("MVP chung kết", "Finals MVP")))
+  if (!all.length) return null
   const shown = open ? all : all.slice(0, preview)
   const hidden = all.length - shown.length
   const title = text("Giải thưởng cá nhân", "Individual awards")
   const list = (
     <>
       <dl className="tn-awards" data-wide={wide || undefined}>
-        {shown.map(([name, awards]) => (
-          <div key={name}>
-            <dt>{name}</dt>
+        {shown.map((group) => (
+          <div key={group.title} data-lineup={group.lineup || undefined}>
+            <dt>{group.finals ? <HonourBadge honour="FMVP" /> : group.title}</dt>
             <dd>
               <ul>
-                {awards.map((award, index) => (
-                  <Award key={index} view={view} award={award} />
+                {group.awards.map(({ award, lane }, index) => (
+                  <Award key={index} view={view} award={award} lane={group.lineup ? lane : undefined} />
                 ))}
               </ul>
             </dd>

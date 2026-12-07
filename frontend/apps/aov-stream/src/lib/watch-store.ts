@@ -24,7 +24,6 @@ export type WatchView = {
   count: WatchCount | null
   reached: number
   done: boolean
-  shrunk: boolean
   /** Opened to wait for a press, and not played since: nothing of it is remembered, and it goes with its page. */
   cued: boolean
   /** Index of the chapter whose line-ups stand in the companion while there is no place. */
@@ -60,8 +59,6 @@ export type Watch = {
   choose(index: number): void
   show(panel: WatchPanel | null): void
   setKeys(on: boolean): void
-  shrink(): void
-  expand(): void
   pause(): void
   close(): void
   retry(): void
@@ -117,7 +114,6 @@ export const CLOSED: WatchView = {
   count: null,
   reached: 0,
   done: false,
-  shrunk: false,
   cued: false,
   chosen: 0,
   panel: null,
@@ -431,7 +427,6 @@ export function createWatch(ports: WatchPorts): Watch {
       tapNeeded: false,
       reached: same ? view.reached : (stop?.reached ?? 0),
       done: same ? view.done : (stop?.done ?? false),
-      shrunk: false,
       chosen: chapterAt(match, target),
       panel: null,
     })
@@ -588,8 +583,6 @@ export function createWatch(ports: WatchPorts): Watch {
       save({ ...recall(), keys })
       set({ keys })
     }),
-    shrink: command(() => set({ shrunk: true, panel: null })),
-    expand: command(() => set({ shrunk: false })),
     pause: command(() => {
       if (!player) return
       player.pause()

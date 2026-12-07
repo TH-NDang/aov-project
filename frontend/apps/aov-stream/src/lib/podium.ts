@@ -94,14 +94,14 @@ export function finishPlaces(view: CompetitionView): Map<string, string> {
 }
 
 /** The stages of a competition that have matches, in the order they are played. */
-function playedStages(view: CompetitionView): CompetitionStage[] {
+export function playedStages(view: CompetitionView): CompetitionStage[] {
   const { plan } = view.content
   const played = plan.stages.filter((stage) => plan.matches.some((match) => match.stageCode === stage.code))
   return playedOrder(played, plan.matches)
 }
 
 /** Whether a stage is drawn as a bracket: an elimination, or a stage whose matches name the ones they come from. */
-const drawnAsBracket = (view: CompetitionView, stage: CompetitionStage) =>
+export const drawnAsBracket = (view: CompetitionView, stage: CompetitionStage) =>
   isElimination(stage) ||
   view.content.plan.matches.some(({ stageCode, a, b }) => stageCode === stage.code && (a.matchKey || b.matchKey))
 

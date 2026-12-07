@@ -12,6 +12,7 @@ import {
   seriesSides,
   seriesTeams,
   snapshotAt,
+  withoutMvp,
 } from "../src/lib/tournament-model.ts"
 import type { EquipmentSnapshot, GameSide, PublishedGame } from "@aov/community-contracts"
 import { catalogOf, participant as player, reference } from "./fixtures/loadout.ts"
@@ -96,6 +97,18 @@ test("a series made from a generated match reads its title in the reader's langu
 
   assert.equal(seriesRound(series, "vi-VN"), "Vòng 1 nhánh thua, trận 2")
   assert.equal(seriesRound(series, "en-US"), "Lower bracket round 1, match 2")
+})
+
+test("where a plate names the best player of a match, the note no longer says it", () => {
+  assert.equal(withoutMvp("MVP trận (MVP chung kết): Vit (5.0/5)\nBình luận: Huy Popper"), "Bình luận: Huy Popper")
+  assert.equal(withoutMvp("MVP trận: Anne (4.8/5)"), "")
+  assert.equal(
+    withoutMvp("Match was held in Kaohsiung. Player of the Match: Wanyi (42.2%)"),
+    "Match was held in Kaohsiung.",
+  )
+  assert.equal(withoutMvp("Video\nPlayer of the Match - Finals MVP: Xcen"), "Video")
+  assert.equal(withoutMvp("Finals MVP: Xcen"), "")
+  assert.equal(withoutMvp("Đội MVP được đổi sân: không"), "Đội MVP được đổi sân: không")
 })
 
 test("a note imported from a wiki is shown without its markup", () => {

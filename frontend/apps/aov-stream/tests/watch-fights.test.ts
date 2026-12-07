@@ -154,32 +154,24 @@ test("a fight is a row of its own, told once it has ended; what it took is not t
 test("the lives a fight took stand on the bar where it ended, and play the fight from its beginning", () => {
   const { chapter: one } = chapter()
   const cell = staffOf(one, 1000)
-  const reached = 10_000
-  const kills = marksOf(cell, reached).filter((mark) => mark.fight)
+  const kills = marksOf(cell).filter((mark) => mark.fight)
   // One mark for each team that took lives, the taller the more it took; a fight nobody died in has none.
   assert.deepEqual(
     kills.map((mark) => `${mark.fight!.number} ${mark.team} ${mark.second} ${mark.height}`),
     [`1 A ${ZERO + 112} 4`, `1 B ${ZERO + 112} 4`, `2 A ${ZERO + 320} 8`, `2 B ${ZERO + 320} 4`],
   )
   // A kill written down inside a fight that counted its lives is not drawn a second time.
-  assert.equal(marksOf(cell, reached).filter((mark) => mark.kind === "KILL" && !mark.fight).length, 0)
+  assert.equal(marksOf(cell).filter((mark) => mark.kind === "KILL" && !mark.fight).length, 0)
   const [, , press] = kills
   const part = cell.parts.find(({ part: own }) => own.kind === "PLAY")!
   const target = pressAt({ cell, part: part.part, second: press!.second, mark: press!, x: press!.x })
   assert.deepEqual(target, { video: one.video, second: ZERO + 295 })
   // A fight stands among the moments where it ended, not after the last of them.
-  const ahead = marksOf(cell, 0)
+  const marks = marksOf(cell)
   assert.deepEqual(
-    ahead.map(({ x }) => x),
-    ahead.map(({ x }) => x).toSorted((a, b) => a - b),
+    marks.map(({ x }) => x),
+    marks.map(({ x }) => x).toSorted((a, b) => a - b),
   )
-  const [first] = ahead.filter((mark) => mark.fight)
-  assert.ok(first!.x < ahead.find((mark) => mark.second === ZERO + 400)!.x)
-  // Ahead of the viewer a fight is one mark of all its lives: it tells that something happens, not whose it is.
-  assert.deepEqual(
-    marksOf(cell, 0)
-      .filter((mark) => mark.fight)
-      .map((mark) => `${mark.fight!.number} ${mark.team} ${mark.ahead} ${mark.height}`),
-    ["1 null true 6", "2 null true 10"],
-  )
+  const [first] = marks.filter((mark) => mark.fight)
+  assert.ok(first!.x < marks.find((mark) => mark.second === ZERO + 400)!.x)
 })

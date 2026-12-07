@@ -90,8 +90,7 @@ function Reading({ match, bar, read, whole }: { match: WatchMatch; bar: Bar; rea
 
 /** What lies over the games of a bar: the slider, and what a pointer reads there. */
 export function StoryReadout({ match, bar, whole }: { match: WatchMatch; bar: Bar; whole: boolean }) {
-  const reached = useWatch((view) => view.reached)
-  const { read, handlers } = useStoryPointer(bar, reached, match.cuts)
+  const { read, handlers } = useStoryPointer(bar, match.cuts)
   return (
     <>
       <div className="tn-story-press" {...handlers}>

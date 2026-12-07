@@ -29,7 +29,7 @@ test("every shortcut of the room has its command", () => {
     n: "GAME_ON",
     s: "SKIP",
     m: "MUTE",
-    t: "SIZE",
+    t: "TO_ROOM",
     "?": "HELP",
   }
   for (const [key, command] of Object.entries(table)) assert.equal(watchCommand(press(key), ROOM), command, key)
@@ -83,7 +83,7 @@ test("the arrows are left to a range, a tab and a radio", () => {
     assert.equal(watchCommand(press(key), { ...ROOM, slider: true }), null, key)
 })
 
-test("on other pages only play, skip, sound and size answer", () => {
+test("on other pages only play, skip, sound and the way back to the room answer", () => {
   const answered = [" ", "k", "j", "l", "ArrowLeft", "ArrowRight", "[", "]", "p", "n", "s", "m", "t", "?"].filter(
     (key) => watchCommand(press(key), ELSEWHERE),
   )

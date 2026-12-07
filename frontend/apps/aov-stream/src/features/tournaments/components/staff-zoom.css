@@ -1,0 +1,47 @@
+/*
+ * The zoom of a staff, over the heads of its lanes where the bar over the staff has nothing: two buttons on a wide staff,
+ * one on a phone's, as high as the tabs of the games beside it. The staff places it.
+ */
+.tn-staff-zoom {
+  position: absolute;
+  z-index: 7;
+  bottom: calc(100% + 9px);
+  left: var(--staff-side);
+  display: flex;
+  gap: 2px;
+}
+.tn-staff-zoom > button {
+  display: grid;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 6%);
+  color: var(--hub-text-soft);
+  cursor: pointer;
+  place-items: center;
+  transition: background-color 120ms;
+}
+.tn-staff-zoom > button:not([aria-disabled]):is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 12%);
+  color: var(--hub-text);
+}
+.tn-staff-zoom > button[aria-disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.tn-staff-zoom[data-size="phone"] {
+  bottom: calc(100% + 6px);
+  left: 2px;
+}
+.tn-staff-zoom[data-size="phone"] > button {
+  width: 32px;
+  height: 40px;
+  border-radius: 8px;
+}
+@media (forced-colors: active) {
+  .tn-staff-zoom > button {
+    border: 1px solid ButtonText;
+  }
+}

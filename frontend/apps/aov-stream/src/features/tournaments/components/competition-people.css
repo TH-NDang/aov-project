@@ -104,6 +104,12 @@
   align-items: center;
   gap: 7px;
 }
+/* Opening a muted note, it reads as plainly as the page. */
+.tn-mvp[data-lead] {
+  min-height: 32px;
+  color: var(--hub-text);
+  font-size: 14px;
+}
 .tn-mvp > b {
   font-weight: 700;
 }

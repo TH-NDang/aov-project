@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { addsEntry, nameMemory, pageName } from "../src/lib/page-steps.ts"
+import { addsEntry, trailMemory } from "../src/lib/page-steps.ts"
 
 const page = (pathname: string, search = "") => ({ pathname, search })
 
@@ -31,46 +31,32 @@ test("a post opened over the page adds an entry, so Back closes it", () => {
   assert.equal(addsEntry(page("/", "?post=p1"), page("/")), false)
 })
 
-test("a page is named by what stands before the name of the site", () => {
-  assert.equal(pageName("Giải đấu — AOV Stream", "Bảng tin"), "Giải đấu")
-  assert.equal(pageName("SGP 4–2 BOX — AOG — AOV Stream", "Bảng tin"), "SGP 4–2 BOX — AOG")
-  assert.equal(pageName("A page of its own", "Bảng tin"), "A page of its own")
+test("the way back to a page goes to the last entry that holds it, however many pages were read since", () => {
+  const trail = trailMemory()
+  trail.visit(0, "/competitions", true)
+  trail.visit(1, "/competitions/aog", true)
+  trail.visit(2, "/teams/fl", true)
+  trail.visit(3, "/competitions/aog/matches/m1", true)
+  assert.equal(trail.back(3, "/competitions/aog"), -2)
+  assert.equal(trail.back(3, "/competitions"), -3)
+  assert.equal(trail.back(3, "/explore"), null)
 })
 
-test("the feed, whose title is the site's own, takes the name it is given", () => {
-  assert.equal(pageName("AOV Stream", "Feed"), "Feed")
-  assert.equal(pageName("AOV Stream — Tin mới về Liên Quân", "Bảng tin"), "Bảng tin")
+test("a page opened after going back drops the entries the browser let go; going back keeps them", () => {
+  const trail = trailMemory()
+  trail.visit(0, "/competitions", true)
+  trail.visit(1, "/competitions/aog", true)
+  trail.visit(2, "/competitions/aog/matches/m1", true)
+  trail.visit(1, "/competitions/aog", false)
+  assert.equal(trail.back(3, "/competitions/aog/matches/m1"), -1)
+  trail.visit(2, "/teams/fl", true)
+  assert.equal(trail.back(3, "/competitions/aog/matches/m1"), null)
+  assert.equal(trail.back(2, "/competitions/aog"), -1)
 })
 
-test("a page with no title has no name", () => {
-  assert.equal(pageName("", "Bảng tin"), null)
-  assert.equal(pageName("   ", "Bảng tin"), null)
-})
-
-test("names are kept by the place of their entry, the last name written winning", () => {
-  const memory = nameMemory()
-  memory.remember(0, "Bảng tin")
-  memory.remember(1, "Giải đấu")
-  memory.remember(1, "AOG Mùa Đông 2026")
-  assert.equal(memory.recall(0), "Bảng tin")
-  assert.equal(memory.recall(1), "AOG Mùa Đông 2026")
-  assert.equal(memory.recall(2), null)
-})
-
-test("names come back from what was saved, and what cannot be read is left out", () => {
-  const first = nameMemory()
-  first.remember(3, "Giải đấu")
-  assert.equal(nameMemory(first.save()).recall(3), "Giải đấu")
-  assert.equal(nameMemory("not json").recall(3), null)
-  assert.equal(nameMemory('{"3":"Giải đấu"}').recall(3), null)
-  assert.equal(nameMemory('[[3,"Giải đấu"],["4",5]]').recall(3), "Giải đấu")
-  assert.equal(nameMemory(null).recall(0), null)
-})
-
-test("only the names of the last eighty entries are kept", () => {
-  const memory = nameMemory()
-  for (let index = 0; index < 90; index++) memory.remember(index, `Page ${index}`)
-  assert.equal(memory.recall(9), null)
-  assert.equal(memory.recall(10), "Page 10")
-  assert.equal(memory.recall(89), "Page 89")
+test("the pages of a visit outlast a reload, and what does not read is forgotten", () => {
+  const trail = trailMemory()
+  trail.visit(0, "/competitions/aog", true)
+  assert.equal(trailMemory(trail.save()).back(1, "/competitions/aog"), -1)
+  assert.equal(trailMemory("not json").back(1, "/competitions/aog"), null)
 })

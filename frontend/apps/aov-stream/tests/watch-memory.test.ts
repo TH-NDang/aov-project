@@ -9,7 +9,6 @@ import {
   type WatchMemory,
   type WatchStop,
 } from "../src/lib/watch-memory.ts"
-import { told } from "../src/lib/watch-place.ts"
 import type { WatchMatch } from "../src/lib/watch-types.ts"
 import { BRU_EA, FPL_1S, HKA_LIT, SGP_BME, UNTIMED, watchMatch } from "./fixtures/watch.ts"
 
@@ -145,10 +144,8 @@ test("a video without times that has hardly begun starts afresh", () => {
   assert.equal(resume(20, { reached: 20 }, plain), null)
 })
 
-test("a match whose games were timed after it was watched is gone on with, and tells none of them", () => {
-  const stop = stopAt(4030, { length: "all", reached: BEGUN })
-  assert.equal(resumeOf(sgp, stop)!.second, 4030)
-  for (const chapter of sgp.story.chapters) assert.equal(told(sgp.story, chapter, stop.reached, stop.done), false)
+test("a match whose games were timed after it was watched is gone on with", () => {
+  assert.equal(resumeOf(sgp, stopAt(4030, { length: "all", reached: BEGUN }))!.second, 4030)
 })
 
 test("a linked match is gone on with by the second of its video", () => {

@@ -6,7 +6,7 @@ import {
   placeAt,
   scoreAfter,
   scoreAt,
-  told,
+  teamsDown,
   toStory,
   toVideo,
   usedBefore,
@@ -233,6 +233,17 @@ test("the story goes on from one video to the next", () => {
   assert.equal(toVideo(story, 1231)!.video, "IHQBJayxnLM")
 })
 
+test("the team on the blue side stands on top, so the teams change places from game to game", () => {
+  assert.deepEqual(
+    sgp.chapters.map((chapter) => teamsDown(chapter).join("")),
+    SGP_BME.map((game) => (game.blue === "a" ? "AB" : "BA")),
+  )
+  assert.deepEqual(teamsDown(sgp.chapters[0]!), ["B", "A"])
+  assert.deepEqual(teamsDown({ sides: { A: null, B: "RED" } }), ["A", "B"])
+  assert.deepEqual(teamsDown({ sides: { A: "RED", B: null } }), ["B", "A"])
+  assert.deepEqual(teamsDown({ sides: { A: null, B: null } }), ["A", "B"])
+})
+
 test("counts hold what each team has taken up to a second", () => {
   const counts = (game: number, clock: number) => {
     const { A, B } = countsAt(sgp.chapters[game - 1]!, clock)
@@ -332,31 +343,4 @@ test("the used heroes of the games before one that is not published are still to
   const hole = of([SGP_BME[0]!, SGP_BME[1]!, SGP_BME[3]!])
   assert.equal(heroes(usedBefore(hole, hole.chapters[1]!), "A").length, 5)
   assert.deepEqual(usedBefore(hole, hole.chapters[2]!), [])
-})
-
-test("a result is told only when its end was reached", () => {
-  const ends = [1219, 2397, 3525, 4671, 6380, 7395]
-  sgp.chapters.forEach((chapter, index) => {
-    assert.equal(told(sgp, chapter, ends[index]! - 1, false), false)
-    assert.equal(told(sgp, chapter, ends[index]!, false), true)
-  })
-})
-
-test("every result is told once the end of the match was seen", () => {
-  for (const chapter of sgp.chapters) assert.equal(told(sgp, chapter, 0, true), true)
-})
-
-test("the result of a linked game is told once the next is on", () => {
-  assert.equal(told(hka, hka.chapters[0]!, 1373, false), false)
-  assert.equal(told(hka, hka.chapters[0]!, 1374, false), true)
-})
-
-test("the result of an untimed game is told once the next is on", () => {
-  assert.equal(told(fpl, fpl.chapters[0]!, 0, false), false)
-  assert.equal(told(fpl, fpl.chapters[0]!, 1, false), true)
-})
-
-test("the result of a last game without a clock is told by the end of the match alone", () => {
-  assert.equal(told(hka, hka.chapters[4]!, 5194, false), false)
-  assert.equal(told(bru, bru.chapters[5]!, 9999, false), false)
 })

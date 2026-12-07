@@ -10,7 +10,7 @@ export type WatchCommand =
   | "GAME_ON"
   | "SKIP"
   | "MUTE"
-  | "SIZE"
+  | "TO_ROOM"
   | "HELP"
 
 const SIGNS: Record<string, WatchCommand> = {
@@ -23,13 +23,13 @@ const SIGNS: Record<string, WatchCommand> = {
   n: "GAME_ON",
   s: "SKIP",
   m: "MUTE",
-  t: "SIZE",
+  t: "TO_ROOM",
   "?": "HELP",
 }
 const BRACKETS: Record<string, string> = { BracketLeft: "[", BracketRight: "]" }
 
 /** What still answers beside the small player, where a page of its own is being read. */
-const ELSEWHERE: readonly WatchCommand[] = ["TOGGLE", "SKIP", "MUTE", "SIZE"]
+const ELSEWHERE: readonly WatchCommand[] = ["TOGGLE", "SKIP", "MUTE", "TO_ROOM"]
 
 /** The sign a key types, or on a keyboard of other letters the one that stands in its place. */
 function signOf({ key, code }: { key: string; code: string }) {

@@ -16,7 +16,7 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ["P", "N"], what: ["Ván trước, ván sau", "Previous, next game"] },
   { keys: ["S"], what: ["Bỏ qua phần nghỉ, phần cấm chọn", "Skip the break or the draft"], timed: true },
   { keys: ["M"], what: ["Tắt, bật tiếng", "Mute"] },
-  { keys: ["T"], what: ["Thu nhỏ, phóng to", "Shrink, back"] },
+  { keys: ["T"], what: ["Từ video nhỏ về phòng xem", "From the small player back to the room"] },
   { keys: ["?"], what: ["Phím tắt", "Shortcuts"] },
 ]
 

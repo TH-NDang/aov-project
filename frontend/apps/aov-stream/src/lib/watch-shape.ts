@@ -15,14 +15,18 @@ const widthOf = (height: number) => (height * 16) / 9
 
 /**
  * The height of what stands under the video. The story of a match is a strip of its games over the staff of the one
- * being watched, which on a phone has its games as tabs; a phone turned on its side keeps the strip alone.
+ * being watched, which on a phone has its games as tabs; a phone turned on its side keeps the strip alone. A video of
+ * which no game is known, and a broadcast that is on, have nothing under them.
  */
 function barHeight(kind: RoomBar, shape: RoomShape["shape"], phone: boolean) {
-  if (kind === "NONE" || kind === "CHAT") return 56
+  if (kind === "NONE" || kind === "CHAT") return 0
   if (kind === "TABS") return phone || shape === "turned" ? 56 : 60
   if (shape === "turned") return 52
   return phone ? 146 : 136
 }
+
+/** The height of the line that says what match it is, over the video; in a turned phone it heads the companion. */
+const topHeight = (shape: RoomShape["shape"], phone: boolean) => (shape === "turned" ? 44 : phone ? 48 : 52)
 
 const densityOf = (height: number): RoomShape["density"] =>
   height >= 620 ? "roomy" : height >= 500 ? "short" : height >= 360 ? "mid" : "tight"
@@ -43,17 +47,20 @@ export function shapeOf(width: number, height: number, kind: RoomBar): RoomShape
   const shape = kind === "NONE" ? "bare" : turned ? "turned" : side ? "side" : "stack"
   const phone = width < 600 && (shape === "bare" || shape === "stack")
   const bar = barHeight(kind, shape, phone)
+  const top = topHeight(shape, phone)
 
   if (shape === "bare" || shape === "stack") {
-    const own = shape === "stack" ? width : Math.round(Math.min(widthOf(height - bar), width))
+    const own = shape === "stack" ? width : Math.round(Math.min(widthOf(height - bar - top), width))
     const video = { width: own, height: Math.max(LEAST_HEIGHT, heightOf(own)) }
-    return { shape, phone, bar, video, companion: shape === "stack" ? width : 0, density: "roomy" }
+    return { shape, phone, bar, top, video, companion: shape === "stack" ? width : 0, density: "roomy" }
   }
 
   const wide = Math.min(LEAST_COMPANION.large, Math.max(LEAST_COMPANION.wide, Math.round(width / 5)))
   const least = turned ? LEAST_COMPANION.turned : width >= 1240 ? wide : LEAST_COMPANION.narrow
-  const own = Math.round(Math.min(widthOf(Math.max(LEAST_HEIGHT_BESIDE, height - bar)), width - least))
+  // The line over the video takes from its height, but in a turned phone, where it heads the companion.
+  const over = turned ? 0 : top
+  const own = Math.round(Math.min(widthOf(Math.max(LEAST_HEIGHT_BESIDE, height - bar - over)), width - least))
   const video = { width: own, height: heightOf(own) }
   const companion = Math.min(WIDEST_COMPANION, width - own)
-  return { shape, phone, bar, video, companion, density: densityOf(video.height) }
+  return { shape, phone, bar, top, video, companion, density: densityOf(video.height) }
 }

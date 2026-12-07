@@ -8,6 +8,9 @@
   gap: 20px 28px;
 }
 .tn-awards dt {
+  display: flex;
+  min-height: 18px;
+  align-items: center;
   margin-bottom: 6px;
   color: var(--hub-muted);
   font-size: 13px;
@@ -31,7 +34,7 @@
   color: var(--hub-text-soft);
   font-size: 13px;
 }
-.tn-award > span:nth-child(2) {
+.tn-award-text {
   display: grid;
   min-width: 0;
   flex: 1;
@@ -43,9 +46,36 @@
   line-height: 18px;
 }
 .tn-award strong + span {
+  overflow: hidden;
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A place of a line-up: its lane leads the row on a small tile, and is named before the team. */
+.tn-award-lane {
+  display: grid;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: var(--hub-radius-sm);
+  background: var(--hub-raised);
+  color: var(--hub-text-soft);
+}
+.tn-award-lane[data-blank] {
+  border: 1px dashed var(--hub-border-strong);
+  background: none;
+}
+.tn-award-at {
+  color: var(--hub-text-soft);
+  font-weight: 600;
+}
+.tn-award-at:not(:last-child)::after {
+  content: " · ";
+  color: var(--hub-muted);
+  font-weight: 400;
 }
 .tn-award a:hover {
   color: var(--hub-accent-strong);

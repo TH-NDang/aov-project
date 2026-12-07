@@ -1,10 +1,7 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react"
 import { Link } from "react-router"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
-import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
-import { watch } from "../../../components/watch-session"
 import "./watch-icon.css"
 
 type Press = Omit<ComponentProps<"button">, "children" | "type" | "title" | "aria-label">
@@ -37,25 +34,6 @@ export function RoomIcon({
       {words && <span>{label}</span>}
     </button>
   )
-}
-
-/** The video into the corner of the window, where there is room for it beside a page. */
-export function RoomShrink() {
-  const { text } = useStreamLocale()
-  if (usePageLayout() !== "wide") return null
-  return (
-    <RoomIcon
-      icon="shrink"
-      label={text("Thu nhỏ video", "Shrink the video")}
-      shortcut="T"
-      onClick={() => watch.shrink()}
-    />
-  )
-}
-
-export function RoomClose() {
-  const { text } = useStreamLocale()
-  return <RoomIcon icon="close" size={20} label={text("Đóng video", "Close the video")} onClick={() => watch.close()} />
 }
 
 /** The round buttons at the end of a line, whose signs keep to the margin. */

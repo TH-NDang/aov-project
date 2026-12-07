@@ -42,6 +42,8 @@ export type GameSaver = {
 }
 
 const GAMES = { queryKey: tournamentKeys.kind("games") }
+/** While a match is on, the saves of a game are published together this long after the first of them. */
+export const LIVE_PUBLISH_MS = 10_000
 
 /**
  * A cached list of games with a written game in place of its older copy. Other views are kept under "games" too, such
@@ -72,10 +74,20 @@ const fieldsOf = (error: unknown, content: GameContent) =>
 const isConflict = (error: unknown) =>
   isApiError(error, "TOURNAMENT_VERSION_CONFLICT") || isApiError(error, "VERSION_CONFLICT")
 
-function gameSaver(client: QueryClient, entry: DocumentView<GameContent>, onChange: () => void): GameSaver {
+/**
+ * `live` says whether the match is being played now: a save that leaves the game fit to be published then publishes it
+ * too, once for the saves of a few seconds.
+ */
+function gameSaver(
+  client: QueryClient,
+  entry: DocumentView<GameContent>,
+  onChange: () => void,
+  live: () => boolean,
+): GameSaver {
   let latest = entry
   let queue: Promise<unknown> = Promise.resolve()
   let waiting = 0
+  let publishing: ReturnType<typeof setTimeout> | null = null
   let state: SaverState = { saving: false, error: null, away: null, stale: false, savedAt: null }
   const listeners = new Set<() => void>()
 
@@ -110,6 +122,26 @@ function gameSaver(client: QueryClient, entry: DocumentView<GameContent>, onChan
     latest = next
     await showSaved(client, next)
     set({ savedAt: new Date() })
+  }
+
+  const publish = () =>
+    queued(async () => {
+      try {
+        await answered(await tournamentApi.publish(latest))
+        return true
+      } catch (error) {
+        const fields = fieldsOf(error, latest.content)
+        refuse("xuất bản", null, fields.length ? fields.join("; ") : tournamentError(error), error)
+        return false
+      }
+    })
+  /** Publishes the saves of the next few seconds together, while the match is on. */
+  const publishSoon = () => {
+    if (publishing) return
+    publishing = setTimeout(() => {
+      publishing = null
+      if (live()) void publish()
+    }, LIVE_PUBLISH_MS)
   }
 
   return {
@@ -149,6 +181,7 @@ function gameSaver(client: QueryClient, entry: DocumentView<GameContent>, onChan
             })
             return false
           }
+          if (live() && saved.missingFields.length === 0) publishSoon()
           return true
         } catch (error) {
           const fields = fieldsOf(error, next)
@@ -157,17 +190,7 @@ function gameSaver(client: QueryClient, entry: DocumentView<GameContent>, onChan
           return false
         }
       }),
-    publish: () =>
-      queued(async () => {
-        try {
-          await answered(await tournamentApi.publish(latest))
-          return true
-        } catch (error) {
-          const fields = fieldsOf(error, latest.content)
-          refuse("xuất bản", null, fields.length ? fields.join("; ") : tournamentError(error), error)
-          return false
-        }
-      }),
+    publish,
     withdraw: () =>
       queued(async () => {
         try {
@@ -203,7 +226,7 @@ export type Refusal = { gameId: string; text: string }
  * The savers of the games of one match, kept while the match is open: a write outlives the desk it was made on, so its
  * answer is still told, and a game that comes back to the desk goes on from the version its last write left.
  */
-function gameSavers(client: QueryClient) {
+function gameSavers(client: QueryClient, live: () => boolean) {
   const savers = new Map<string, GameSaver>()
   const listeners = new Set<() => void>()
   let refused: Refusal[] = []
@@ -221,7 +244,7 @@ function gameSavers(client: QueryClient) {
     of(entry: DocumentView<GameContent>) {
       let saver = savers.get(entry.id)
       if (!saver) {
-        saver = gameSaver(client, entry, changed)
+        saver = gameSaver(client, entry, changed, live)
         savers.set(entry.id, saver)
       }
       return saver
@@ -244,9 +267,10 @@ function gameSavers(client: QueryClient) {
 
 export type GameSavers = ReturnType<typeof gameSavers>
 
-export function useGameSavers() {
+/** `live` is asked at each save whether the match is being played now, which publishes what is saved. */
+export function useGameSavers(live: () => boolean) {
   const client = useQueryClient()
-  const [savers] = useState(() => gameSavers(client))
+  const [savers] = useState(() => gameSavers(client, live))
   return savers
 }
 

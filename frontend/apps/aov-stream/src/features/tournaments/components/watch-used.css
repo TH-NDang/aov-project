@@ -64,11 +64,3 @@
     display: none;
   }
 }
-/* Beside the board there is no line above it to end. */
-@container tn-room-side (min-width: 700px) {
-  .tn-room[data-shape="stack"] .tn-room-used {
-    margin-top: 0;
-    padding-top: 6px;
-    border-top: 0;
-  }
-}

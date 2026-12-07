@@ -1,53 +1,69 @@
 /*
- * The game the video is in, along its own line: the lane of one team over the line, the other's under it, the minutes
- * below. What sizes it (--staff-*) is set by the staff itself.
+ * The game the video is in, along its own line: the lane of the team on the blue side over the line, the red side's
+ * under it, the minutes below. What sizes it (--staff-*) is set by the staff itself; its zoom stands over the heads.
  */
 .tn-watch-staff {
   --stream-image-size: 18px;
   --stream-image-radius: 4px;
   --stream-image-initials: 0px;
+  position: relative;
   display: flex;
   min-width: 0;
   padding: 2px var(--staff-side) 4px;
   color: var(--hub-text);
 }
-.tn-watch-staff-heads {
-  display: grid;
-  width: var(--staff-head);
-  flex: none;
-  grid-template-rows: var(--staff-lane) var(--staff-line) var(--staff-lane);
-}
-.tn-watch-staff-heads > span {
-  display: flex;
+/*
+ * The window on the game: as wide as the staff leaves it, it shows the plane the game is drawn on, which a zoom widens
+ * and a pan moves along under it (its transform, set by the staff). What the pointer reads stands over it, the share
+ * of the game in sight under it. A finger moving sideways drags it; one moving up and down scrolls the page.
+ */
+.tn-watch-staff-view {
+  position: relative;
   min-width: 0;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
+  flex: 1;
+  overflow-x: clip;
+  touch-action: pan-y;
+  user-select: none;
 }
-.tn-watch-staff-heads > span:last-child {
-  grid-row: 3;
-}
-.tn-watch-staff-heads b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tn-watch-staff-heads > [data-side="BLUE"] > b {
-  color: color-mix(in srgb, var(--hub-blue) 70%, var(--hub-text));
-}
-.tn-watch-staff-heads > [data-side="RED"] > b {
-  color: color-mix(in srgb, var(--hub-red) 70%, var(--hub-text));
+.tn-watch-staff-view[data-drag] {
+  cursor: grabbing;
 }
 .tn-watch-staff-plane {
   position: relative;
-  min-width: 0;
   height: calc(var(--staff-lane) * 2 + var(--staff-line) + var(--staff-ruler));
-  flex: 1;
   cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
+}
+.tn-watch-staff-view[data-drag] > .tn-watch-staff-plane {
+  cursor: inherit;
+}
+/* Following the video, the plane glides to its place; dragged or zoomed, it moves at once. */
+.tn-watch-staff-plane[data-glide] {
+  transition: transform 260ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-watch-staff-plane[data-glide] {
+    transition: none;
+  }
+}
+/* The share of the game in sight, under the minutes. */
+.tn-watch-staff-rail {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 8%);
+  pointer-events: none;
+}
+.tn-watch-staff-rail > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--rail-from, 0);
+  width: var(--rail-size, 100%);
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--aov-stream-lavender) 55%, transparent);
 }
 /* A stretch of the game: its draft, or its play between two pauses. */
 .tn-watch-staff-band {
@@ -83,18 +99,26 @@
   width: calc(clamp(0, (var(--story-at, 0) - var(--from)) / var(--long), 1) * 100%);
   background: color-mix(in srgb, var(--aov-stream-lavender) 26%, transparent);
 }
+/* The name of the draft, in the middle of the share of it in sight (--pan and --track of the plane), if it fits there. */
 .tn-watch-staff-band > small {
   position: absolute;
   z-index: 2;
   top: var(--staff-lane);
-  right: 0;
-  left: 0;
+  right: clamp(0px, var(--band-end) - var(--pan, 0px) - var(--track, 100vw), 100%);
+  left: clamp(0px, var(--pan, 0px) - var(--band-left), 100%);
   height: var(--staff-line);
+  overflow: hidden;
+  container-type: inline-size;
   color: var(--hub-muted);
   font-size: 11px;
   line-height: var(--staff-line);
   text-align: center;
   white-space: nowrap;
+}
+@container (max-width: 63.98px) {
+  .tn-watch-staff-band > small > span {
+    display: none;
+  }
 }
 .tn-watch-staff-blank {
   position: absolute;
@@ -129,10 +153,10 @@
   height: 6px;
   background: rgb(255 255 255 / 22%);
 }
-/* The place of the video, while it is in this game. */
+/* The place of the video, while it is in this game, over everything marked along it. */
 .tn-watch-staff-head {
   position: absolute;
-  z-index: 3;
+  z-index: 5;
   top: -2px;
   left: var(--staff-x, 0);
   display: none;
@@ -162,119 +186,10 @@
   inset: 0 0 var(--staff-ruler);
   pointer-events: none;
 }
-.tn-watch-staff-mark {
-  --side: var(--hub-border-strong);
-  position: absolute;
-  left: var(--x);
-  display: grid;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  place-items: center;
-  transform: translateX(-50%);
-  pointer-events: auto;
-}
-.tn-watch-staff-mark[data-side="BLUE"] {
-  --side: var(--hub-blue);
-}
-.tn-watch-staff-mark[data-side="RED"] {
-  --side: var(--hub-red);
-}
-/* An objective in the lane of the team that took it, ringed in the colour of its side. */
-.tn-watch-staff-mark[data-kind="OBJECTIVE"] {
-  top: calc((var(--staff-lane) - 20px) / 2);
-  width: 20px;
-  height: 20px;
-}
-.tn-watch-staff[data-size="phone"] .tn-watch-staff-mark[data-kind="OBJECTIVE"] {
-  top: calc((var(--staff-lane) - 18px) / 2);
-  width: 18px;
-  height: 18px;
-}
-.tn-watch-staff-mark[data-kind="OBJECTIVE"][data-team="B"] {
-  margin-top: calc(var(--staff-lane) + var(--staff-line));
-}
-.tn-watch-staff-mark[data-kind="OBJECTIVE"] > small {
-  position: absolute;
-  right: -6px;
-  bottom: -4px;
-  min-width: 12px;
-  padding: 0 2px;
-  border-radius: 6px;
-  background: var(--aov-stream-night);
-  color: var(--hub-text);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 12px;
-}
-/* A fight on the line, in the colour of the side that came out ahead. */
-.tn-watch-staff-mark[data-kind="FIGHT"] {
-  top: calc(var(--staff-lane) + (var(--staff-line) - 18px) / 2);
-  min-width: 18px;
-  height: 18px;
-  padding-inline: 3px;
-  border: 1px solid var(--side);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--side) 30%, var(--aov-stream-night));
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 16px;
-}
-.tn-watch-staff-mark[data-kind="FIGHT"][data-highlight] {
-  box-shadow: 0 0 0 1.5px var(--aov-medal-gold);
-}
-/* A kill is a dot at the edge of its team's lane; a note a diamond on the line. */
-.tn-watch-staff-mark[data-kind="KILL"] {
-  top: calc(var(--staff-lane) - 9px);
-  width: 8px;
-  height: 8px;
-}
-.tn-watch-staff-mark[data-kind="KILL"][data-team="B"] {
-  top: calc(var(--staff-lane) + var(--staff-line) + 1px);
-}
-.tn-watch-staff-mark[data-kind="KILL"]::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--side);
-}
-.tn-watch-staff-mark[data-kind="NOTE"] {
-  top: calc(var(--staff-lane) + (var(--staff-line) - 12px) / 2);
-  width: 12px;
-  height: 12px;
-}
-.tn-watch-staff-mark[data-kind="NOTE"]::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  background: var(--aov-stream-cream);
-  transform: rotate(45deg);
-}
-/* Something happens there, and the viewer has yet to see what. */
-.tn-watch-staff-mark[data-kind="AHEAD"] {
-  top: calc(var(--staff-lane) + var(--staff-line) / 2 - 2.5px);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 34%);
-  pointer-events: none;
-}
-.tn-watch-staff-mark:is(:hover, :focus-visible) {
-  z-index: 1;
-  filter: brightness(1.25);
-}
-.tn-watch-staff-mark:focus-visible {
-  outline: 2px solid var(--hub-accent);
-  outline-offset: 2px;
-}
-/* What the pointer reads: a line down the staff, and its words over the staff, beside the line. */
+/* What the pointer reads: a line down the plane over what is marked, and its words over the window, beside the line. */
 .tn-watch-staff-hair {
   position: absolute;
-  z-index: 2;
+  z-index: 5;
   top: 0;
   width: 1px;
   height: calc(var(--staff-lane) * 2 + var(--staff-line));
@@ -283,7 +198,7 @@
 }
 .tn-watch-staff-readout {
   position: absolute;
-  z-index: 5;
+  z-index: 6;
   bottom: calc(100% + 4px);
   left: max(0px, var(--x) - 10px);
   display: flex;
@@ -322,8 +237,5 @@
   .tn-watch-staff-head::before {
     background: Highlight;
     forced-color-adjust: none;
-  }
-  .tn-watch-staff-mark[data-kind="FIGHT"] {
-    border-color: CanvasText;
   }
 }

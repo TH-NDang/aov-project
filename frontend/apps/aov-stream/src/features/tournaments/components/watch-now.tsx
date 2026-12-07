@@ -3,12 +3,12 @@ import { GoLink } from "../../../components/go-link"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
-import { clock } from "../../../lib/tournament-model"
 import { scoreAt } from "../../../lib/watch-place"
 import type { Chapter, Place, Story, WatchMatch } from "../../../lib/watch-types"
 import { gameWords, shortName, videoClock, type Say } from "../../../lib/watch-words"
+import { currentGame } from "./story-bar"
+import { GameTabs } from "./story-games"
 import { RoomIcon, RoomPress } from "./watch-icon"
-import { useScore } from "./watch-score"
 import "./watch-now.css"
 
 /** The games without a time that stand in one stretch of the video. */
@@ -46,17 +46,27 @@ function NowName({ match, place, chapter }: { match: WatchMatch; place: Place | 
   return <GoLink to={`/games/${chapter.game.id}`}>{gameWords(chapter.number, text)}</GoLink>
 }
 
-/** What of it, in words; the clock of a game says it by itself. */
-function useNowWords(place: Place | null) {
+/**
+ * What of it, in words. The clock of a game is left to the video; under the tabs of the games, so are the draft, which
+ * the bar under the video names, and a game without times, which the companion says is one.
+ */
+function useNowWords(place: Place | null, tabs: boolean) {
   const { text } = useStreamLocale()
   const count = useWatch((view) => view.count)
+  if (tabs && (place?.state === "DRAFT" || place?.state === "GAME")) return null
+  if (place?.state === "BEFORE") {
+    if (!place.next) return null
+    const left = videoClock(Math.ceil(place.left))
+    return place.next.draftStart == null
+      ? text(`vào trận sau\u00a0${left}`, `starts in\u00a0${left}`)
+      : text(`cấm chọn sau\u00a0${left}`, `draft in\u00a0${left}`)
+  }
   if (place?.state === "DRAFT") return text("cấm chọn", "draft")
   if (place?.state === "GAME") return place.over ? null : text("đang chiếu", "on now")
   if (place?.state !== "WAIT" && place?.state !== "PAUSE") return null
   if (count) return text(`bỏ qua sau ${count.seconds} giây`, `skipping in ${count.seconds} s`)
-  // Short of room the clock wraps with the word before it.
-  if (place.state === "PAUSE")
-    return text(`tạm dừng ở\u00a0${clock(place.clock)}`, `paused at\u00a0${clock(place.clock)}`)
+  if (place.state === "PAUSE") return text("tạm dừng", "paused")
+  // Short of room the time wraps with the words before it.
   return text(`vào trận sau\u00a0${videoClock(place.left)}`, `starts in\u00a0${videoClock(place.left)}`)
 }
 
@@ -66,8 +76,8 @@ const askedWords = (text: Say) =>
     ? text("Chạm vào video để phát", "Tap the video to play")
     : text("Bấm vào video để phát", "Click the video to play")
 
-/** From mark to mark, or from piece to piece of the short cut, around the clock of the game. */
-function Steps({ at, quick }: { at: number | null; quick: boolean }) {
+/** From mark to mark, or from piece to piece of the short cut. */
+function Steps({ quick }: { quick: boolean }) {
   const { text } = useStreamLocale()
   return (
     <span className="tn-room-steps">
@@ -78,7 +88,6 @@ function Steps({ at, quick }: { at: number | null; quick: boolean }) {
         shortcut="["
         onClick={() => watch.step(-1)}
       />
-      {at != null && <time>{clock(at)}</time>}
       <RoomIcon
         icon="skip"
         data-solid=""
@@ -90,8 +99,8 @@ function Steps({ at, quick }: { at: number | null; quick: boolean }) {
   )
 }
 
-/** The way ahead from where the video is, or how long the game took that is told. */
-function useAhead(match: WatchMatch, place: Place | null, chapter: Chapter | null): ReactNode {
+/** The way ahead from where the video is. */
+function useAhead(place: Place | null): ReactNode {
   const { text } = useStreamLocale()
   const quick = useWatch((view) => view.length === "quick")
   const counting = useWatch((view) => view.count != null)
@@ -100,8 +109,10 @@ function useAhead(match: WatchMatch, place: Place | null, chapter: Chapter | nul
       {words}
     </RoomPress>
   )
-  if (place?.state === "PLAY") return <Steps at={place.clock} quick={quick} />
-  if (place?.state === "DRAFT" && quick) return <Steps at={null} quick />
+  if (place?.state === "BEFORE")
+    return place.next && skip(text(`Tới ván ${place.next.number}`, `To game ${place.next.number}`))
+  if (place?.state === "PLAY") return <Steps quick={quick} />
+  if (place?.state === "DRAFT" && quick) return <Steps quick />
   if (counting && (place?.state === "WAIT" || place?.state === "PAUSE"))
     return (
       <RoomPress kind="stay" onClick={() => watch.stay()}>
@@ -114,44 +125,54 @@ function useAhead(match: WatchMatch, place: Place | null, chapter: Chapter | nul
     const next = place.state === "SPAN" || place.over ? place.next : null
     return next && skip(text(`Tới ván ${next.number}`, `To game ${next.number}`))
   }
-  if (place?.state === "AFTER" && match.finished) return null
-  return chapter?.length ? <span className="tn-room-took">{clock(chapter.length)}</span> : null
+  return null
 }
 
 /**
- * Which game the video is in, what of it is on, and the way ahead. On a phone it carries the score too, and `end` closes
- * the line.
+ * Which game the video is in, what of it is on, and the way ahead. Beside or under a video told as a story the games
+ * stand as tabs, which say who won each and play it; the words and the way ahead follow them, under them short of room.
  */
-export function WatchNow({ match, phone, end }: { match: WatchMatch; phone: boolean; end?: ReactNode }) {
+export function WatchNow({ match, tabs }: { match: WatchMatch; tabs: boolean }) {
   const { text } = useStreamLocale()
   const now = useWatch((view) => (view.failure ? null : view.place))
   const chosen = useWatch((view) => view.chosen)
   const tap = useWatch((view) => view.tapNeeded)
-  const { A, B } = useScore(match)
   const place = now?.state === "UNKNOWN" ? null : now
   const chapter = place ? place.chapter : (match.story.chapters[chosen] ?? null)
-  const words = useNowWords(place)
+  const words = useNowWords(place, tabs)
   const asked = tap ? askedWords(text) : null
-  const ahead = useAhead(match, place, chapter)
+  const ahead = useAhead(place)
+  const marked = useWatch(currentGame)
+  const said = asked ? (
+    <p data-asked="">{asked}</p>
+  ) : (
+    words && <p data-spare={place?.state === "DRAFT" || undefined}>{words}</p>
+  )
+  if (tabs)
+    return (
+      <div className="tn-room-now" data-tabs="">
+        {/* The tabs say which game the companion tells of; a reader hears it as its heading. */}
+        <h2 className="sr-only">{gameWords(match.story.chapters[marked]?.number ?? 1, text)}</h2>
+        <div className="tn-room-tabs">
+          <GameTabs match={match} />
+        </div>
+        {(said || ahead) && (
+          <div className="tn-room-way">
+            {said}
+            {ahead && <div className="tn-room-ahead">{ahead}</div>}
+          </div>
+        )}
+      </div>
+    )
   return (
     <div className="tn-room-now">
       <div className="tn-room-game">
         <h2>
           <NowName match={match} place={place} chapter={chapter} />
         </h2>
-        {phone && (
-          <small data-asked={tap || undefined}>
-            {asked ?? `${shortName(match, "A")} ${A}–${B} ${shortName(match, "B")}`}
-          </small>
-        )}
       </div>
-      {asked && !phone ? (
-        <p data-asked="">{asked}</p>
-      ) : (
-        words && <p data-spare={place?.state === "DRAFT" || undefined}>{words}</p>
-      )}
+      {said}
       {ahead && <div className="tn-room-ahead">{ahead}</div>}
-      {end && <div className="tn-room-leave">{end}</div>}
     </div>
   )
 }

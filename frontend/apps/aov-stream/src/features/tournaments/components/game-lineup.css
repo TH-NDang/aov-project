@@ -151,12 +151,6 @@
   place-items: center;
 }
 /* How complete the record is, once for the whole game. */
-.tn-lineup-note {
-  margin: 10px 0 0;
-  color: var(--hub-muted);
-  font-size: 13px;
-  line-height: 18px;
-}
 @media (max-width: 1159.98px) {
   .tn-lineup {
     --seat-art: 80px;

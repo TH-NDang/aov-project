@@ -1,8 +1,17 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { staffBars } from "../src/lib/watch-bar.ts"
-import { ICON, staffMarks, staffRead, staffTicks, staffTimes, type StaffMark } from "../src/lib/watch-staff.ts"
-import { storyOf } from "../src/lib/watch-story.ts"
+import type { Fight } from "@aov/community-contracts"
+import { pressAt, staffBars } from "../src/lib/watch-bar.ts"
+import {
+  ICON,
+  LEAST_FIGHT,
+  markKeys,
+  staffMarks,
+  staffRead,
+  staffTicks,
+  type StaffMark,
+} from "../src/lib/watch-staff.ts"
+import { leadIn, storyOf } from "../src/lib/watch-story.ts"
 import type { WatchTeam } from "../src/lib/watch-types.ts"
 import { SGP_BME, watchGames } from "./fixtures/watch.ts"
 
@@ -10,7 +19,6 @@ const story = storyOf(watchGames(SGP_BME, 7))
 // The second game of the match, the one the video is in, across a staff of 1000 px.
 const { shown, all } = staffBars(story, 1, 1000)
 const cell = shown.cells[0]!
-const times = staffTimes(cell)
 const lane = (marks: StaffMark[], team: WatchTeam) =>
   marks.flatMap((mark) => (mark.kind === "OBJECTIVE" && mark.team === team ? [mark.x] : []))
 
@@ -27,14 +35,14 @@ test("a staff draws the game the video is in, with the others off its ends", () 
   )
 })
 
-test("what the viewer has seen stands in the lane of the team that took it", () => {
-  const marks = staffMarks(cell, Infinity)
+test("everything recorded stands in the lane of the team that took it, also what the video has yet to show", () => {
+  const marks = staffMarks(cell)
   assert.ok(marks.every(({ kind }) => kind === "OBJECTIVE"))
   assert.deepEqual([lane(marks, "A").length, lane(marks, "B").length], [4, 12])
 })
 
 test("the marks of a lane stand apart and inside the staff", () => {
-  const marks = staffMarks(cell, Infinity)
+  const marks = staffMarks(cell)
   for (const team of ["A", "B"] as const) {
     const xs = lane(marks, team)
     xs.forEach((x, index) => {
@@ -44,37 +52,24 @@ test("the marks of a lane stand apart and inside the staff", () => {
   }
 })
 
-test("what the viewer has yet to come to is a dot that says neither who nor what", () => {
-  const marks = staffMarks(cell, -1)
-  assert.ok(marks.every(({ kind, mark }) => kind === "AHEAD" && mark.team === null && mark.ahead))
-  // Sixteen moments, two of them at once in both lanes, which are one dot.
-  assert.equal(marks.length, 15)
-  marks.forEach((mark, index) => index && assert.ok(mark.x - marks[index - 1]!.x >= 6))
-})
-
-test("a staff changes only as the viewer comes to the next of its marks", () => {
-  assert.equal(times.length, 16)
-  assert.deepEqual(
-    [...times].sort((a, b) => a - b),
-    times,
-  )
-  const seen = (reached: number) => staffMarks(cell, reached).filter(({ kind }) => kind !== "AHEAD").length
-  assert.equal(seen(times[5]!), 6)
-  assert.equal(seen(times[5]! - 1), 5)
-})
-
-test("a staff marks every two minutes of a game of twenty or less, inside its play", () => {
-  const ticks = staffTicks(cell)
+test("a staff marks its minutes as close as their numbers stand apart, inside its play", () => {
+  const minutes = (width: number) => staffTicks(staffBars(story, 1, width).shown.cells[0]!).map(({ minute }) => minute)
+  assert.deepEqual(minutes(1000), [2, 4, 6, 8, 10, 12])
+  assert.deepEqual(minutes(3000), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+  assert.deepEqual(minutes(400), [5, 10])
   const play = cell.parts.find(({ part }) => part.kind === "PLAY")!
-  assert.deepEqual(
-    ticks.map(({ minute }) => minute),
-    [2, 4, 6, 8, 10, 12],
-  )
-  assert.ok(ticks.every(({ x }) => x > play.left && x < play.left + play.width))
+  assert.ok(staffTicks(cell).every(({ x }) => x > play.left && x < play.left + play.width))
+})
+
+test("each mark keeps its key as the staff zooms, and no two share one", () => {
+  const keys = (width: number) => markKeys(staffMarks(staffBars(story, 1, width).shown.cells[0]!))
+  const close = keys(4000)
+  assert.deepEqual(keys(1000), close)
+  assert.equal(new Set(close).size, close.length)
 })
 
 test("a press near a mark plays from the mark, and elsewhere from its own place", () => {
-  const marks = staffMarks(cell, Infinity)
+  const marks = staffMarks(cell)
   const first = marks.find(({ kind }) => kind === "OBJECTIVE")!
   const near = staffRead(cell, marks, first.x + 3, 10)!
   assert.equal(near.mark, first.mark)
@@ -85,4 +80,47 @@ test("a press near a mark plays from the mark, and elsewhere from its own place"
   assert.equal(Math.round(draft.second), 3155)
   // Between the draft and the play there is nothing to press.
   assert.equal(staffRead(cell, marks, 302.5, 10), null)
+})
+
+test("a fight is the stretch of the play it took, drawn under what was taken in it and read from its beginning", () => {
+  const [game] = watchGames([SGP_BME[0]!], 7)
+  const fight = (id: string, from: number, to: number, known: Partial<Fight> = {}): Fight => ({
+    id,
+    fromSeconds: from,
+    toSeconds: to,
+    highlight: false,
+    ...known,
+  })
+  game!.content.timeline = {
+    pauses: [],
+    events: [
+      { id: "e1", kind: "OBJECTIVE", objective: "TURRET", atSeconds: 400, side: "RED" },
+      { id: "e2", kind: "OBJECTIVE", objective: "ABYSSAL_DRAGON", atSeconds: 330, side: "RED" },
+    ],
+    fights: [fight("long", 300, 360, { favoured: "RED", redKills: 3, blueKills: 1 }), fight("short", 100, 101)],
+  }
+  const fought = storyOf([game!])
+  const one = staffBars(fought, 0, 1000).shown.cells[0]!
+  const marks = staffMarks(one)
+  const zones = marks.flatMap((mark) => (mark.kind === "FIGHT" ? [mark] : []))
+  assert.deepEqual(
+    marks.map(({ kind }) => kind),
+    ["FIGHT", "FIGHT", "OBJECTIVE", "OBJECTIVE"],
+  )
+  const [short, long] = zones
+  // A long fight keeps its place, from its first blow to its last; a short one is never too narrow to be seen.
+  const play = one.parts.find(({ part }) => part.kind === "PLAY")!
+  const at = (second: number) => play.left + ((second - play.part.from) / play.part.seconds) * play.width
+  assert.ok(Math.abs(long!.x - at(long!.fight.second!)) < 1e-6)
+  assert.ok(Math.abs(long!.end - at(long!.fight.until!)) < 1e-6)
+  assert.ok(Math.abs(short!.end - short!.x - LEAST_FIGHT) < 1e-6)
+  // Inside it, a fight is what the staff reads but for the icons over it in the lanes, and it plays from its beginning.
+  const dragon = marks.find((mark) => mark.kind === "OBJECTIVE" && mark.objective === "ABYSSAL_DRAGON")!
+  assert.ok(dragon.x > long!.x && dragon.x < long!.end)
+  assert.equal(staffRead(one, marks, dragon.x + 2, 10)!.mark, dragon.mark)
+  const read = staffRead(one, marks, dragon.x + 2, 10, true)!
+  assert.equal(read.mark, long!.mark)
+  assert.equal(read.x, long!.x)
+  assert.equal(pressAt(read)!.second, leadIn(long!.fight.second!))
+  assert.equal(staffRead(one, marks, (long!.x + long!.end) / 2 + 20, 10)!.mark, long!.mark)
 })

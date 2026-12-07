@@ -8,18 +8,20 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react"
-import { ObjectiveMark } from "../../../components/objective-mark"
-import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
-import { pressAt, staffBars, xOf } from "../../../lib/watch-bar"
+import { ZOOM_STEP } from "../../../lib/staff-view"
+import { staffBars, xOf } from "../../../lib/watch-bar"
 import { toStory } from "../../../lib/watch-place"
-import { staffMarks, staffRead, staffTicks, staffTimes, type StaffMark } from "../../../lib/watch-staff"
-import { lastOf } from "../../../lib/watch-story"
-import type { BarCell, BarRead, Chapter, WatchMatch, WatchTeam } from "../../../lib/watch-types"
-import { readWords, shortName, type Say } from "../../../lib/watch-words"
+import { markKeys, staffMarks, staffRead, staffTicks } from "../../../lib/watch-staff"
+import type { BarRead, Chapter, WatchMatch } from "../../../lib/watch-types"
+import { readWords } from "../../../lib/watch-words"
+import { StaffZoom } from "./staff-zoom"
 import { currentGame } from "./story-bar"
+import { useStaffView } from "./use-staff-view"
+import { StaffHeads } from "./watch-staff-heads"
+import { playRead, StaffMarkView } from "./watch-staff-mark"
 import "./watch-staff.css"
 
 /** Pixels of the staff by its size: at both ends, the heads of the lanes, a lane, the line, the minutes, an icon. */
@@ -34,98 +36,11 @@ const NEAR = 10
 /** Pixels past the ends of the staff that still count as its game; the place of the video beyond is another game. */
 const EDGE = 24
 
-/** What a press on a mark plays, and what it says. */
-function readOf(cell: BarCell, { mark, x }: StaffMark): BarRead {
-  const part = cell.parts.find(({ part }) => mark.second >= part.from && mark.second <= part.to)?.part ?? null
-  return { cell, part, second: mark.second, mark, x }
-}
-
-function play(read: BarRead | null) {
-  const target = pressAt(read)
-  if (target) watch.go(target)
-}
-
-/** The side of the map a team played a game on, which colours its lane. */
-const sideOf = (chapter: Chapter, team: WatchTeam | null) => (team && chapter.sides[team]) || undefined
-
-/** One mark: a button where it can be watched from, a dot on the line where the viewer has yet to come to it. */
-function StaffMarkView({
-  cell,
-  mark,
-  icon,
-  stop,
-  label,
-  onFocus,
-  refer,
-}: {
-  cell: BarCell
-  mark: StaffMark
-  icon: number
-  stop: boolean
-  label: string
-  onFocus(): void
-  refer(element: HTMLButtonElement | null): void
-}) {
-  const { chapter } = cell
-  const style = { "--x": `${mark.x}px` } as CSSProperties
-  if (mark.kind === "AHEAD")
-    return <span className="tn-watch-staff-mark" data-kind="AHEAD" style={style} aria-hidden="true" />
-  const team = mark.kind === "OBJECTIVE" || mark.kind === "KILL" ? mark.team : mark.mark.team
-  return (
-    <button
-      ref={refer}
-      type="button"
-      className="tn-watch-staff-mark"
-      data-kind={mark.kind}
-      data-team={team ?? undefined}
-      data-side={sideOf(chapter, team)}
-      data-highlight={(mark.kind === "FIGHT" && mark.fight.highlight) || undefined}
-      style={style}
-      tabIndex={stop ? 0 : -1}
-      aria-label={label}
-      title={label}
-      onFocus={onFocus}
-      onClick={() => play(readOf(cell, mark))}
-    >
-      {mark.kind === "OBJECTIVE" && (
-        <>
-          <ObjectiveMark objective={mark.objective} size={icon} side={sideOf(chapter, team)} />
-          {mark.count > 1 && <small>{mark.count}</small>}
-        </>
-      )}
-      {mark.kind === "FIGHT" && mark.fight.number}
-    </button>
-  )
-}
-
-/** What a mark says, as a press on it: from when it plays, and what happened. */
-function markLabel(read: BarRead, match: WatchMatch, text: Say) {
-  const { time, what } = readWords(read, match, text)
-  return [text(`Xem từ ${time}`, `Watch from ${time}`), what].filter(Boolean).join(": ")
-}
-
-/** The heads of the two lanes: whose lane is above the line and whose below it. */
-function StaffHeads({ match, chapter, names }: { match: WatchMatch; chapter: Chapter; names: boolean }) {
-  return (
-    <span className="tn-watch-staff-heads" aria-hidden="true">
-      {(["A", "B"] as const).map((team) => {
-        const { logoUrl, logoDarkUrl } = match.teams[team]
-        const name = shortName(match, team)
-        return (
-          <span key={team} data-side={sideOf(chapter, team)}>
-            <StreamImage src={logoUrl} darkSrc={logoDarkUrl} logo name={name} />
-            {names && <b>{name}</b>}
-          </span>
-        )
-      })}
-    </span>
-  )
-}
-
 /**
  * The game the video is in, along its own line as the recorder of the Admin shows it: what each team took in its lane,
- * the fights on the line between them, the minutes under it, and the place of the video. A press plays from there:
- * a mark from a little before it. The marks take the keys, one stop for them all, moved along by the arrows.
+ * each fight as the stretch of the play it took, under what was taken in it, the minutes under the line, and the place
+ * of the video. A press plays from there: a mark from a little before it, a fight from its beginning. The marks take
+ * the keys, one stop for them all, moved along by the arrows; the plus and minus keys zoom, 0 shows the whole game.
  */
 export function WatchStaff({
   match,
@@ -136,58 +51,10 @@ export function WatchStaff({
   width: number
   size: "wide" | "phone"
 }): ReactNode {
-  const { text } = useStreamLocale()
-  const { story } = match
   const sizes = SIZES[size]
-  const track = Math.max(0, width - sizes.side * 2 - sizes.head)
   const current = useWatch(currentGame)
-  const reached = useWatch((view) => view.reached)
-  const chapter = story.chapters[current]
-  const { shown, all } = useMemo(() => staffBars(story, current, track), [story, current, track])
-  const cell = shown.cells[0]
-  const times = useMemo(() => (cell ? staffTimes(cell) : []), [cell])
-  // What is drawn changes as the viewer comes to the next mark, not with every second.
-  const limit = lastOf(times, (time) => time <= reached) ?? -1
-  const marks = useMemo(() => (cell ? staffMarks(cell, limit) : []), [cell, limit])
-  const ticks = useMemo(() => (cell ? staffTicks(cell) : []), [cell])
-  const pressed = useMemo(() => marks.filter(({ kind }) => kind !== "AHEAD").sort((a, b) => a.x - b.x), [marks])
-  const [stop, setStop] = useState(0)
-  const buttons = useRef<(HTMLButtonElement | null)[]>([])
-  const [read, setRead] = useState<BarRead | null>(null)
-  const plane = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    const write = (second: number) => {
-      const element = plane.current
-      const { video } = watch.view()
-      if (!element || !video) return
-      const { x } = xOf(story, all, video, second)
-      const inside = x >= -EDGE && x <= track + EDGE
-      element.style.setProperty("--staff-x", `${Math.min(track, Math.max(0, x)).toFixed(1)}px`)
-      element.style.setProperty("--story-at", toStory(story, video, second).at.toFixed(1))
-      element.toggleAttribute("data-head", inside)
-    }
-    write(watch.view().second)
-    return watch.onTime(write)
-  }, [story, all, track])
-
-  if (!chapter || !cell) return null
-  const at = (event: MouseEvent<HTMLElement>) => event.clientX - event.currentTarget.getBoundingClientRect().left
-  const move = (way: number, event: KeyboardEvent) => {
-    event.preventDefault()
-    const next = Math.min(pressed.length - 1, Math.max(0, way))
-    setStop(next)
-    buttons.current[next]?.focus()
-  }
-  const keys = (event: KeyboardEvent) => {
-    const own = Math.min(stop, pressed.length - 1)
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") move(own + 1, event)
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") move(own - 1, event)
-    if (event.key === "Home") move(0, event)
-    if (event.key === "End") move(pressed.length - 1, event)
-  }
-  const words = read && readWords(read, match, text)
-  const timedPlay = cell.parts.some(({ part }) => part.kind === "PLAY")
+  const chapter = match.story.chapters[current]
+  if (!chapter) return null
   return (
     <div
       className="tn-watch-staff"
@@ -203,84 +70,211 @@ export function WatchStaff({
       }
     >
       <StaffHeads match={match} chapter={chapter} names={size === "wide"} />
+      <StaffView
+        key={chapter.index}
+        match={match}
+        chapter={chapter}
+        track={Math.max(0, width - sizes.side * 2 - sizes.head)}
+        size={size}
+      />
+    </div>
+  )
+}
+
+/** The line of one game in a window as wide as `track`, zoomed and panned (`useStaffView`), with the zoom by it. */
+function StaffView({
+  match,
+  chapter,
+  track,
+  size,
+}: {
+  match: WatchMatch
+  chapter: Chapter
+  track: number
+  size: "wide" | "phone"
+}) {
+  const { text } = useStreamLocale()
+  const { story } = match
+  const sizes = SIZES[size]
+  const [read, setRead] = useState<BarRead | null>(null)
+  const { view, zoom, first, most } = useStaffView(chapter, track, size, () => setRead(null))
+  const long = track * zoom
+  const { shown, all } = useMemo(() => staffBars(story, chapter.index, long), [story, chapter.index, long])
+  const cell = shown.cells[0]!
+  const marks = useMemo(() => staffMarks(cell), [cell])
+  const ticks = useMemo(() => staffTicks(cell), [cell])
+  // A mark keeps its key as the staff zooms, and the keys their stop on it, wherever the zoom moves it among the others.
+  const named = useMemo(() => {
+    const keys = markKeys(marks)
+    return new Map(marks.map((mark, index) => [mark, keys[index]!]))
+  }, [marks])
+  const pressed = useMemo(() => [...marks].sort((a, b) => a.x - b.x), [marks])
+  const [stop, setStop] = useState<string | null>(null)
+  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+
+  useLayoutEffect(() => {
+    const write = (second: number) => {
+      const element = view.plane()
+      const { video } = watch.view()
+      if (!element || !video) return
+      const { x } = xOf(story, all, video, second)
+      const inside = x >= -EDGE && x <= long + EDGE
+      const head = Math.min(long, Math.max(0, x))
+      element.style.setProperty("--staff-x", `${head.toFixed(1)}px`)
+      element.style.setProperty("--story-at", toStory(story, video, second).at.toFixed(1))
+      element.toggleAttribute("data-head", inside)
+      view.follow(inside ? head : null)
+    }
+    write(watch.view().second)
+    return watch.onTime(write)
+  }, [story, all, long, view])
+
+  const at = (event: MouseEvent<HTMLElement>) => event.clientX - event.currentTarget.getBoundingClientRect().left
+  // Whether the pointer is on the line between the lanes, where the fights are read before the marks near them.
+  const online = (event: MouseEvent<HTMLElement>) => {
+    const y = event.clientY - event.currentTarget.getBoundingClientRect().top
+    return y >= sizes.lane && y <= sizes.lane + sizes.line
+  }
+  const own = Math.max(
+    0,
+    pressed.findIndex((mark) => named.get(mark) === stop),
+  )
+  const move = (way: number, event: KeyboardEvent) => {
+    event.preventDefault()
+    const next = Math.min(pressed.length - 1, Math.max(0, way))
+    setStop(named.get(pressed[next]!) ?? null)
+    buttons.current[next]?.focus()
+  }
+  const keys = (event: KeyboardEvent) => {
+    const zoomBy = (factor: number) => {
+      event.preventDefault()
+      view.zoomBy(factor, pressed[own]?.x)
+    }
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") move(own + 1, event)
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") move(own - 1, event)
+    if (event.key === "Home") move(0, event)
+    if (event.key === "End") move(pressed.length - 1, event)
+    if (event.key === "+" || event.key === "=") zoomBy(ZOOM_STEP)
+    if (event.key === "-" || event.key === "_") zoomBy(1 / ZOOM_STEP)
+    if (event.key === "0") {
+      event.preventDefault()
+      view.zoomTo(1)
+    }
+  }
+  const words = read && readWords(read, match, text)
+  const timedPlay = cell.parts.some(({ part }) => part.kind === "PLAY")
+  // The words of what the pointer reads stand over the window, beside it; the plane under them may be panned.
+  const shift = read ? read.x - view.pan() : 0
+  return (
+    <>
       <div
-        ref={plane}
-        className="tn-watch-staff-plane"
-        onPointerMove={(event) => {
-          if (event.pointerType === "mouse") setRead(staffRead(cell, marks, at(event), NEAR))
-        }}
-        onPointerLeave={() => setRead(null)}
-        onClick={(event) => {
-          if (!(event.target as HTMLElement).closest("button")) play(staffRead(cell, marks, at(event), NEAR))
-        }}
+        ref={view.viewRef}
+        className="tn-watch-staff-view"
+        data-zoomed={zoom > 1.001 || undefined}
+        {...view.handlers}
       >
-        {cell.parts.map(({ part, left, width: long }) => (
-          <span
-            key={part.from}
-            className="tn-watch-staff-band"
-            data-kind={part.kind}
-            style={{ left, width: long, "--from": part.at, "--long": part.seconds } as CSSProperties}
-            aria-hidden="true"
-          >
-            <i />
-            {part.kind === "DRAFT" && long >= 64 && <small>{text("Cấm chọn", "Draft")}</small>}
-          </span>
-        ))}
-        {!timedPlay && (
-          <span className="tn-watch-staff-blank">
-            {text("Ván này chưa có mốc thời gian", "This game is not timed yet")}
-          </span>
-        )}
-        {ticks.map(({ x, minute }) => (
-          <span
-            key={minute}
-            className="tn-watch-staff-tick"
-            style={{ "--x": `${x}px` } as CSSProperties}
-            aria-hidden="true"
-          >
-            {minute}′
-          </span>
-        ))}
-        <span className="tn-watch-staff-head" aria-hidden="true" />
         <div
-          className="tn-watch-staff-marks"
-          role="group"
-          aria-label={text(`Diễn biến ván ${chapter.number}`, `Game ${chapter.number} as it went`)}
-          onKeyDown={keys}
+          ref={view.planeRef}
+          className="tn-watch-staff-plane"
+          style={{ width: long }}
+          onPointerMove={(event) => {
+            if (event.pointerType === "mouse" && !view.dragging())
+              setRead(staffRead(cell, marks, at(event), NEAR, online(event)))
+          }}
+          onPointerLeave={() => setRead(null)}
+          onClick={(event) => {
+            if (!(event.target as HTMLElement).closest("button"))
+              playRead(staffRead(cell, marks, at(event), NEAR, online(event)))
+          }}
         >
-          {marks.map((mark) => {
-            const index = pressed.indexOf(mark)
-            return (
-              <StaffMarkView
-                key={`${mark.kind}:${mark.mark.second}:${mark.mark.team}:${mark.x.toFixed(0)}`}
-                cell={cell}
-                mark={mark}
-                icon={sizes.icon}
-                stop={index === Math.min(stop, pressed.length - 1)}
-                label={markLabel(readOf(cell, mark), match, text)}
-                onFocus={() => setStop(index)}
-                refer={(element) => {
-                  buttons.current[index] = element
-                }}
-              />
-            )
-          })}
-        </div>
-        {read && words && (
-          <>
-            <span className="tn-watch-staff-hair" style={{ left: read.x }} aria-hidden="true" />
-            <p
-              className="tn-watch-staff-readout"
-              data-end={read.x > track / 2 || undefined}
-              style={{ "--x": `${read.x}px` } as CSSProperties}
+          {cell.parts.map(({ part, left, width: span }) => (
+            <span
+              key={part.from}
+              className="tn-watch-staff-band"
+              data-kind={part.kind}
+              style={
+                {
+                  left,
+                  width: span,
+                  "--from": part.at,
+                  "--long": part.seconds,
+                  "--band-left": `${left}px`,
+                  "--band-end": `${left + span}px`,
+                } as CSSProperties
+              }
               aria-hidden="true"
             >
-              {words.time && <b>{words.time}</b>}
-              {words.what && <span>{words.what}</span>}
-            </p>
-          </>
+              <i />
+              {part.kind === "DRAFT" && (
+                <small>
+                  <span>{text("Cấm chọn", "Draft")}</span>
+                </small>
+              )}
+            </span>
+          ))}
+          {!timedPlay && (
+            <span className="tn-watch-staff-blank">
+              {text("Ván này chưa có mốc thời gian", "This game is not timed yet")}
+            </span>
+          )}
+          {ticks.map(({ x, minute }) => (
+            <span
+              key={minute}
+              className="tn-watch-staff-tick"
+              style={{ "--x": `${x}px` } as CSSProperties}
+              aria-hidden="true"
+            >
+              {minute}′
+            </span>
+          ))}
+          <span className="tn-watch-staff-head" aria-hidden="true" />
+          <div
+            className="tn-watch-staff-marks"
+            role="group"
+            aria-label={text(`Diễn biến ván ${chapter.number}`, `Game ${chapter.number} as it went`)}
+            onKeyDown={keys}
+          >
+            {marks.map((mark) => {
+              const index = pressed.indexOf(mark)
+              return (
+                <StaffMarkView
+                  key={named.get(mark)}
+                  match={match}
+                  cell={cell}
+                  mark={mark}
+                  icon={sizes.icon}
+                  stop={index === own}
+                  onFocus={(event) => {
+                    setStop(named.get(mark) ?? null)
+                    if (event.currentTarget.matches(":focus-visible")) view.reveal(mark.x)
+                  }}
+                  refer={(element) => {
+                    buttons.current[index] = element
+                  }}
+                />
+              )
+            })}
+          </div>
+          {read && <span className="tn-watch-staff-hair" style={{ left: read.x }} aria-hidden="true" />}
+        </div>
+        {read && words && (
+          <p
+            className="tn-watch-staff-readout"
+            data-end={shift > track / 2 || undefined}
+            style={{ "--x": `${shift}px` } as CSSProperties}
+            aria-hidden="true"
+          >
+            {words.time && <b>{words.time}</b>}
+            {words.what && <span>{words.what}</span>}
+          </p>
+        )}
+        {zoom > 1.001 && (
+          <span className="tn-watch-staff-rail" aria-hidden="true">
+            <i />
+          </span>
         )}
       </div>
-    </div>
+      <StaffZoom size={size} zoom={zoom} first={first} most={most} onZoom={(to) => view.zoomTo(to)} />
+    </>
   )
 }

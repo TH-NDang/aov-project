@@ -1,0 +1,203 @@
+/*
+ * A game beside its video: the blue side on top and the red one under it, each with its head, a row of what it banned
+ * and took, and its players lane by lane, one row each (watch-seat.css).
+ */
+.tn-room-board {
+  display: grid;
+  min-width: 0;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+/* Under the video of a tablet the two sides stand side by side, the blue one on the left. */
+@container tn-room-side (min-width: 700px) {
+  .tn-room[data-shape="stack"] .tn-room-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+}
+.tn-room-team {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--room-gap);
+}
+.tn-room-head {
+  --side: var(--hub-blue);
+  display: flex;
+  min-height: var(--room-head);
+  align-items: center;
+  gap: 8px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.tn-room-head[data-side="RED"] {
+  --side: var(--hub-red);
+}
+.tn-room-head[data-side]::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--side);
+  forced-color-adjust: none;
+}
+/* The side of the map gives way whole: what does not fit wraps under the one line that is seen. */
+.tn-room-head > p {
+  display: flex;
+  min-width: 0;
+  height: 20px;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  overflow: hidden;
+  margin: 0;
+}
+.tn-room-head > p > * {
+  max-width: 100%;
+  overflow: hidden;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tn-room-head > p > b {
+  color: var(--hub-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.tn-room-won {
+  --victory-size: 13px;
+}
+.tn-room[data-density="tight"] .tn-room-won {
+  --victory-size: 11px;
+}
+/* The bans keep to the margin, what the team took to the other one, or to a line of its own where both do not fit. */
+.tn-room-tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.tn-room-tally > .tn-room-counts {
+  margin-left: auto;
+}
+/* The bans of a side, behind the one "no" sign that says what they are, each over the turn it was made at. */
+.tn-room-ban-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.tn-room-bans {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-room-bans > li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+}
+.tn-room-bans > li > small {
+  color: var(--hub-text-soft);
+  font: 600 10px/12px var(--hub-font);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.tn-room-ban {
+  --reference-size: 100%;
+  --reference-radius: var(--aov-radius-control);
+  display: flex;
+  width: var(--room-ban);
+  height: var(--room-ban);
+  flex: none;
+  border-radius: var(--aov-radius-control);
+}
+/* A ban wears the shared look (BAN_FACE); one nobody saw or made is a plate in a dashed line. */
+.tn-room-ban > i {
+  width: 100%;
+  border-radius: inherit;
+  background: var(--hub-plate);
+}
+/* What a team took over the game, from the other margin. */
+.tn-room-counts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  color: var(--hub-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.tn-room-counts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tn-room-counts > span > svg {
+  flex: none;
+  color: var(--hub-text-soft);
+}
+.tn-room-counts > span[data-none] {
+  color: var(--hub-muted);
+  font-weight: 500;
+}
+/* A narrow side keeps both on one line: smaller bans, closer counts. */
+@container tn-room-side (max-width: 340px) {
+  .tn-room-tally {
+    --room-ban: 22px;
+    column-gap: 8px;
+  }
+  .tn-room-ban-row {
+    gap: 4px;
+  }
+  .tn-room-bans {
+    gap: 3px;
+  }
+  .tn-room-counts {
+    gap: 7px;
+  }
+  .tn-room-counts > span {
+    gap: 2px;
+  }
+  .tn-room-counts > span > svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+/* The record stops before the game does, so there may be more. */
+.tn-room-counts[data-behind] > span {
+  color: var(--hub-muted);
+}
+@media (forced-colors: active) {
+  .tn-room-counts > span > svg {
+    color: CanvasText;
+  }
+}
+.tn-room-seats {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-room-seats > li {
+  display: flex;
+  min-width: 0;
+}
+/* A lane nobody recorded keeps its row. */
+.tn-room-blank {
+  width: 100%;
+  height: calc(var(--room-seat) + 4px);
+  border-radius: var(--hub-radius-sm);
+  background: var(--room-fill);
+}

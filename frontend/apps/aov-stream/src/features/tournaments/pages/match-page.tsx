@@ -7,7 +7,6 @@ import { competitionMark } from "../components/competition-mark"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { useWatch } from "../../../components/use-watch"
 import { seriesHonour } from "../../../lib/champion-model"
 import { timeUntil } from "../../../lib/countdown"
 import { mvpOf } from "../../../lib/crew-model"
@@ -16,7 +15,6 @@ import { matchSides } from "../../../lib/match-schedule"
 import { shortCompetitionName } from "../../../lib/season-name"
 import { useNow } from "../../../lib/use-now"
 import { MatchCrew, MvpFact } from "../components/competition-people"
-import { GameFocus } from "../components/game-focus"
 import { MatchBar, MatchHead, SeriesTrack } from "../components/match-head"
 import { matchStateLabels, matchStatus } from "../components/match-row"
 import { MatchGames, MatchNotes } from "../components/match-games"
@@ -26,8 +24,7 @@ import { SeriesDraft } from "../components/series-draft"
 import { TeamsBefore } from "../components/teams-before"
 import { useMatch } from "../components/use-match"
 import { useMatchWatch, useRoom } from "../components/use-match-watch"
-import { WatchRoom } from "../components/watch-room"
-import { WatchStart } from "../components/watch-start"
+import { RoomStandIn, WatchRoom } from "../components/watch-room"
 import { StreamHead } from "../../../components/stream-head"
 import "./match-page.css"
 
@@ -74,9 +71,10 @@ export function MatchPage() {
       }
     : { to: "/competitions?tab=schedule", name: text("Lịch & kết quả", "Schedule & results") }
   const places = [tournaments, up]
-  const { film, waiting, facts, address } = useMatchWatch(match, { up, mvp, honour })
-  const { room, onOpened } = useRoom(film, address)
-  const told = useWatch((view) => view.done)
+  const { film, coming, facts, address } = useMatchWatch(match, { up, mvp, honour })
+  const { room, none } = useRoom(film, address)
+  // A match with a video is watched in its room, which stands in place of its head.
+  const shown = facts && !none ? film : null
   const place = useRef<HTMLDivElement>(null)
   const step = (other: CompetitionMatch | null): Step | null => {
     if (!other) return null
@@ -133,12 +131,16 @@ export function MatchPage() {
             ) : (
               <>
                 <div className="tn-match-top">
-                  {room && film && facts ? (
+                  {shown || coming ? (
                     <>
                       <div ref={place} className="tn-match-room" data-place-head="">
-                        <WatchRoom match={film} facts={facts} />
+                        {room && shown && facts ? (
+                          <WatchRoom match={shown} facts={facts} />
+                        ) : (
+                          <RoomStandIn match={shown} />
+                        )}
                       </div>
-                      <MatchBar head={head} at={place} bar={{ places, steps }} told={told} />
+                      <MatchBar head={head} at={place} bar={{ places, steps }} />
                     </>
                   ) : (
                     <MatchHead
@@ -159,33 +161,31 @@ export function MatchPage() {
                           </span>
                         )
                       }
-                      actions={
-                        (film || waiting) && (
-                          <WatchStart match={film} waiting={waiting} address={address} onOpened={onOpened} />
-                        )
-                      }
                       more={scored && mvp && <MvpFact honour={honour} player={mvp} />}
-                      foot={!film && list.length > 0 && <SeriesTrack games={list} />}
+                      foot={list.length > 0 && <SeriesTrack games={list} />}
                     />
                   )}
                 </div>
-                {film ? (
-                  // The video stands on the page, and under it the game it is in.
-                  <>
-                    <GameFocus film={film} address={address} />
-                    <MatchNotes match={match} film={film} pair />
-                    {entry && <TeamsBefore entry={entry} small />}
-                  </>
+                {shown ? (
+                  // Beside the video stands the game it is in; under it, what is said of the whole match.
+                  <MatchNotes
+                    match={match}
+                    film={shown}
+                    pair
+                    best={scored && mvp && <MvpFact honour={honour} player={mvp} lead />}
+                  />
                 ) : (
-                  <>
-                    {/* Before a match, how the teams came into it is what there is to read; after it, its games are. */}
-                    {entry && !scored && <TeamsBefore entry={entry} />}
-                    <MatchGames match={match} />
-                    {list.length > 1 && (
-                      <SeriesDraft games={list} teamIds={[list[0]!.series.teamAId, list[0]!.series.teamBId]} />
-                    )}
-                    {entry && scored && <TeamsBefore entry={entry} />}
-                  </>
+                  !coming && (
+                    <>
+                      {/* Before a match, how the teams came into it is what there is to read; after it, its games are. */}
+                      {entry && !scored && <TeamsBefore entry={entry} />}
+                      <MatchGames match={match} />
+                      {list.length > 1 && (
+                        <SeriesDraft games={list} teamIds={[list[0]!.series.teamAId, list[0]!.series.teamBId]} />
+                      )}
+                      {entry && scored && <TeamsBefore entry={entry} />}
+                    </>
+                  )
                 )}
                 {entry && <MatchCrew crew={series?.broadcast} people={entry.competition.content.people} />}
               </>
