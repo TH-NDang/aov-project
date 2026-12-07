@@ -2,6 +2,7 @@ import type { DocumentView, GameContent } from "@aov/community-contracts"
 import { ChevronRight } from "lucide-react"
 import type { TeamView } from "../../model/game-view"
 import type { ProgressStep } from "../../model/recording-progress"
+import { RecordingEraNote } from "../../components/recording-guide"
 import type { GameDesk } from "../game-desk"
 import { MatchPublishPanel } from "../match-publish-panel"
 import { ProgressPanel } from "../progress-panel"
@@ -13,6 +14,7 @@ export function PublishTool({
   canPublish,
   beforePublish,
   desk,
+  year,
   onOpenStep,
 }: {
   games: DocumentView<GameContent>[]
@@ -22,15 +24,19 @@ export function PublishTool({
   beforePublish: () => Promise<void>
   /** The game on screen; null while none is. */
   desk: GameDesk | null
+  /** The year whose rules the games follow, see `recordingYear`. */
+  year: number | null
   onOpenStep: (gameId: string, step: ProgressStep) => void
 }) {
   return (
     <>
+      <RecordingEraNote year={year} className="mx-3 mt-3" />
       <MatchPublishPanel
         games={games}
         team={team}
         canPublish={canPublish}
         beforePublish={beforePublish}
+        year={year}
         onOpenStep={onOpenStep}
       />
       {desk && (

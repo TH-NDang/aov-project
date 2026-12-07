@@ -42,12 +42,15 @@ export const commonBlocks = (rows: readonly PublishRow[], issueLabel: (field: st
     return steps.length ? steps : row.issues.map((field) => issueLabel(field, row.entry.content))
   })
 
-/** Every game of a match in order, with what still keeps it from being published. */
-export function publishRows(games: readonly DocumentView<GameContent>[]): PublishRow[] {
+/**
+ * Every game of a match in order, with what still keeps it from being published. `year` is the year whose rules the
+ * games follow (see `recordingYear`): games before 2021 do not ask for spells.
+ */
+export function publishRows(games: readonly DocumentView<GameContent>[], year?: number | null): PublishRow[] {
   return [...games]
     .sort((a, b) => a.content.number - b.content.number)
     .map((entry) => {
-      const progress = recordingProgress(entry)
+      const progress = recordingProgress(entry, year)
       const complete = progress.done === progress.total
       return {
         entry,

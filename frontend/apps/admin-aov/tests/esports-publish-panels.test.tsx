@@ -144,7 +144,14 @@ test("the spinner stands on the action of the group being published", async () =
   tournamentApi.read = (async (_kind: string, id: string) => games.find((entry) => entry.id === id)) as typeof read
   tournamentApi.publish = (entry) => new Promise((resolve) => (release = () => resolve(entry)))
   await render(
-    <MatchPublishPanel games={games} team={team} canPublish beforePublish={async () => {}} onOpenStep={() => {}} />,
+    <MatchPublishPanel
+      games={games}
+      year={null}
+      team={team}
+      canPublish
+      beforePublish={async () => {}}
+      onOpenStep={() => {}}
+    />,
   )
   await click(button("Xuất bản 1 ván còn thiếu"))
   await answerConfirm("Xuất bản 1 ván")

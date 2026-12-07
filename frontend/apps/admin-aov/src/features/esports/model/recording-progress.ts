@@ -1,5 +1,6 @@
 import type { DocumentView, GameContent, Loadout, Participant, Selection } from "@aov/community-contracts"
 import { buildOf } from "./build"
+import { eraOf } from "./recording-eras"
 import { DRAFT_ORDER, readDraft } from "./draft"
 import { atVideo } from "./game-times"
 import { readTimeline } from "./timeline-io"
@@ -20,6 +21,8 @@ export type ProgressStep = {
   required: boolean
   /** The game cannot be published before this is done. */
   blocks?: boolean
+  /** Not recorded for games of the tournament's period (spells before 2021): it counts for nothing. */
+  skipped?: boolean
   target: ProgressTarget
 }
 /** `confirmed`: published and unchanged since; `changed`: published, then edited in the draft. */
@@ -90,9 +93,10 @@ function itemsStep(participants: Participant[], duration: number | null | undefi
  * What has been recorded for one game and what is still missing. Bans, picks, players, spells, the result and the
  * service's publication checks make a complete record, but only the picks, the winner and those checks hold a
  * publication back: what a broadcast did not show stays unknown. The video, ban/pick turns, emblems, arcana, items and
- * moments are tracked and optional.
+ * moments are tracked and optional, and so is the MVP, which not every tournament names. A game of a tournament played
+ * before 2021 records neither spells, emblems, arcana, items nor moments: given its `year`, those steps are skipped.
  */
-export function recordingProgress(entry: DocumentView<GameContent>): RecordingProgress {
+export function recordingProgress(entry: DocumentView<GameContent>, year?: number | null): RecordingProgress {
   const content = entry.content
   const participants = content.sides.flatMap((side) => side.participants)
   const draft = readDraft(content)
@@ -108,7 +112,7 @@ export function recordingProgress(entry: DocumentView<GameContent>): RecordingPr
   const objectives = events.filter((event) => event.kind === "OBJECTIVE").length
   const turns = draft.turns.length
 
-  const steps: ProgressStep[] = [
+  const listed: ProgressStep[] = [
     {
       id: "video",
       label: "Video và vào trận",
@@ -183,6 +187,14 @@ export function recordingProgress(entry: DocumentView<GameContent>): RecordingPr
       target: "composer",
     },
     {
+      id: "mvp",
+      label: "MVP",
+      detail: content.mvpPlayerId ? "Đã chọn" : "Chưa chọn",
+      status: content.mvpPlayerId ? "done" : "todo",
+      required: false,
+      target: "result",
+    },
+    {
       id: "result",
       label: "Kết quả",
       gap: content.winner ? "Thời lượng" : undefined,
@@ -212,6 +224,10 @@ export function recordingProgress(entry: DocumentView<GameContent>): RecordingPr
       target: "data",
     },
   ]
+  const skipped = new Set(year == null ? [] : eraOf(year).skippedSteps)
+  const steps = listed.map((step) =>
+    skipped.has(step.id) ? { ...step, required: false, blocks: false, skipped: true } : step,
+  )
 
   const required = steps.filter((step) => step.required)
   const done = required.filter((step) => step.status === "done").length
