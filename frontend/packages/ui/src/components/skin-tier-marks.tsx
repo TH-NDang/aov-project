@@ -35,6 +35,11 @@ const RANKS: Record<SkinRankKey, { fill: string[]; ink: string; metal: "silver" 
     "sss-plus": { fill: ["#ff92e2", "#a95dff", "#4c3bff"], ink: "#260b63", metal: "gold", crown: true, gem: true },
   }
 
+/** The colour a rank's plate is filled with at its top, for a line or a glow that goes with the plate. */
+export function skinRankTone(rank: SkinRankKey) {
+  return RANKS[rank].fill[0]!
+}
+
 const METALS = {
   silver: ["#ffffff", "#b9c3d2", "#5f6b7d"],
   gold: ["#fff3bf", "#e2ad4a", "#8a5612"],

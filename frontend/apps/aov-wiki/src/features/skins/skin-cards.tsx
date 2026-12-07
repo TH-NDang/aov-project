@@ -1,28 +1,94 @@
+import type { CSSProperties } from "react"
 import { Link } from "react-router"
+import {
+  SKIN_RANK_LETTERS,
+  SkinRankPlate,
+  SkinThemeMedal,
+  skinRankTone,
+  type SkinRankKey,
+} from "@aov/ui/components/skin-tier-marks"
 import type { PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
 import { useDragScroll } from "../../lib/use-drag-scroll"
-import type { SkinEntry } from "../../lib/skin-api"
+import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
+import { skinPlace } from "../../lib/skin-groups"
 import { SkinIcon } from "../../components/skin-icon"
+import { WikiTip } from "../../components/wiki-tip"
 import { HeroHead, SkinArtwork, SkinBadgeImage, skinId } from "../../components/skin-preview"
+
+type Text = ReturnType<typeof useWikiText>
+
+/**
+ * For a skin placed at its theme's estimated rank, the theme's medal and the line it says on hover; nothing for a
+ * skin whose label names its rank.
+ */
+export function skinEstimate(skin: SkinEntry, themes: readonly SkinGroup[], text: Text) {
+  const { rank, guessed } = skinPlace(skin)
+  if (!guessed || !rank) return undefined
+  const theme = skin.badge?.group ?? ""
+  const name = themes.find((group) => group.code === theme)?.name ?? skin.badge?.name ?? ""
+  const letters = SKIN_RANK_LETTERS[rank]
+  return { theme, line: text(`${name} · ước lượng ngang ${letters}`, `${name} · about ${letters}`) }
+}
+
+/**
+ * The rail over one card of a hero's row: a line in the colour of the card's rank, broken between ranks, and the
+ * rank's plate where its run (or a line of the grid) begins, so the finest skins read first and each rank apart.
+ */
+function RankRail({
+  rank,
+  head,
+  tail,
+  count,
+}: {
+  rank: SkinRankKey | null
+  head: boolean
+  tail: boolean
+  count: number
+}) {
+  const text = useWikiText()
+  const name = rank
+    ? text(`Bậc ${SKIN_RANK_LETTERS[rank]}`, `${SKIN_RANK_LETTERS[rank]} tier`)
+    : text("Chưa rõ bậc", "No rank")
+  return (
+    <span
+      className="wiki-skin-rail"
+      data-head={head || undefined}
+      data-tail={tail || undefined}
+      style={rank ? ({ "--skin-rank-tone": skinRankTone(rank) } as CSSProperties) : undefined}
+      title={
+        head ? `${name} · ${text(`${count} trang phục`, `${count} ${count === 1 ? "skin" : "skins"}`)}` : undefined
+      }
+      aria-hidden="true"
+    >
+      {head && (rank ? <SkinRankPlate rank={rank} size={22} /> : <span className="wiki-skin-rail-none">{name}</span>)}
+    </span>
+  )
+}
 
 export function SkinCard({
   skin,
   showHero = false,
+  estimate,
   onOpen,
 }: {
   skin: SkinEntry
   /** In a list that mixes heroes, each card names its own. */
   showHero?: boolean
+  /**
+   * Set where the card stands at its theme's estimated rank: it wears the theme's medal in a corner and says so on
+   * hover, as the hero page does.
+   */
+  estimate?: { theme: string; line: string }
   onOpen: (skin: SkinEntry) => void
 }) {
   const { locale } = useWikiContext()
-  return (
+  const card = (
     <button
       type="button"
       className="wiki-skin-card"
       data-skin-card={skinId(skin)}
-      aria-label={[`${wikiText(locale, "Xem", "View")} ${skin.name}`, skin.heroName, skin.badge?.name]
+      aria-label={[`${wikiText(locale, "Xem", "View")} ${skin.name}`, skin.heroName, skin.badge?.name, estimate?.line]
         .filter(Boolean)
         .join(" — ")}
       onClick={() => onOpen(skin)}
@@ -34,7 +100,19 @@ export function SkinCard({
         <span className="wiki-skin-card-name">{skin.name}</span>
         {skin.unscopedBaseline && <small>{wikiText(locale, "Chưa rõ mốc", "Undated baseline")}</small>}
       </span>
+      {estimate && (
+        <span className="wiki-skin-card-estimate" aria-hidden="true">
+          <SkinThemeMedal theme={estimate.theme} size={20} />
+        </span>
+      )}
     </button>
+  )
+  return estimate ? (
+    <WikiTip title={skin.name} line={estimate.line}>
+      {card}
+    </WikiTip>
+  ) : (
+    card
   )
 }
 
@@ -45,6 +123,8 @@ export function HeroSkinGroup({
   columns,
   whole,
   counted,
+  nested = false,
+  themes,
   expanded,
   onExpand,
   onCollapse,
@@ -53,6 +133,10 @@ export function HeroSkinGroup({
   skins: SkinEntry[]
   layout: PageLayout
   columns: number
+  /** Under a letter's heading, the hero's name is a heading one level down. */
+  nested?: boolean
+  /** The theme groups, to name the theme of a skin placed at its estimated rank. */
+  themes: readonly SkinGroup[]
   /** The only hero on the page shows every skin at once. */
   whole: boolean
   /** Off where the page already gives this very count. */
@@ -73,12 +157,20 @@ export function HeroSkinGroup({
   const foldable = !strip && !whole && skins.length > columns
   const shown = foldable && !expanded ? skins.slice(0, columns - 1) : skins
   const hidden = skins.length - shown.length
+  const Heading = nested ? "h3" : "h2"
+  // The skins come finest first; each rank's run is marked over its cards and counted on the whole row.
+  const ranks = shown.map((skin) => skinPlace(skin).rank)
+  const counts = new Map<SkinRankKey | null, number>()
+  for (const skin of skins) {
+    const rank = skinPlace(skin).rank
+    counts.set(rank, (counts.get(rank) ?? 0) + 1)
+  }
 
   return (
     <section className="wiki-skin-group" aria-labelledby={titleId}>
       <div className="wiki-skin-group-heading">
         <HeroHead skin={hero} />
-        <h2 id={titleId}>{hero.heroName}</h2>
+        <Heading id={titleId}>{hero.heroName}</Heading>
         {counted && (
           <span className="wiki-skin-group-count">
             {skins.length} {text("trang phục", skins.length === 1 ? "skin" : "skins")}
@@ -118,9 +210,17 @@ export function HeroSkinGroup({
         ref={strip ? scroll.ref : undefined}
         {...(strip ? scroll.handlers : undefined)}
       >
-        {shown.map((skin) => (
-          <SkinCard key={skin.skinKey} skin={skin} onOpen={onOpen} />
-        ))}
+        {shown.map((skin, index) => {
+          const rank = ranks[index]
+          const head = index === 0 || ranks[index - 1] !== rank || (!strip && index % columns === 0)
+          const tail = index === shown.length - 1 || ranks[index + 1] !== rank
+          return (
+            <div key={skin.skinKey} className="wiki-skin-slot">
+              <RankRail rank={rank} head={head} tail={tail} count={counts.get(rank) ?? 0} />
+              <SkinCard skin={skin} estimate={skinEstimate(skin, themes, text)} onOpen={onOpen} />
+            </div>
+          )
+        })}
         {hidden > 0 && (
           <button
             type="button"

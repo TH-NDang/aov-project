@@ -14,11 +14,18 @@
   position: sticky;
   z-index: 15;
   top: var(--wiki-header-height);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
   margin: -8px calc(-1 * var(--wiki-gutter)) 12px;
   padding: 8px var(--wiki-gutter);
+}
+/* The search and the filters on one row; a view in sections adds its letters or ranks as a second. */
+.wiki-skin-toolbar-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
 }
 .wiki-skin-toolbar[data-stuck] {
   /* The same glass as the bar above it, so the two read as one frosted band over the list. */
@@ -173,7 +180,7 @@
   color: var(--aov-accent-strong);
 }
 .wiki-skin-sort-menu[data-slot="popover-content"] {
-  width: 264px;
+  width: 280px;
   border: 1px solid var(--aov-line);
   border-radius: var(--aov-radius-card);
   padding: 12px;
@@ -186,11 +193,6 @@
   min-width: 0;
   gap: 2px;
 }
-.wiki-skin-sort-menu [role="radiogroup"] + [role="radiogroup"] {
-  margin-top: 10px;
-  border-top: 1px solid var(--aov-line);
-  padding-top: 10px;
-}
 .wiki-skin-sort-menu p {
   margin-bottom: 4px;
   color: var(--aov-muted);
@@ -198,11 +200,25 @@
 }
 .wiki-skin-sort-menu label {
   display: flex;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
+  border-radius: var(--aov-radius-control);
+  padding: 4px 6px;
   cursor: pointer;
   font: 400 0.875rem/1.25rem var(--wiki-font-reading);
+}
+.wiki-skin-sort-menu label:has(:checked) {
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+}
+.wiki-skin-sort-menu label > span {
+  display: grid;
+  min-width: 0;
+}
+.wiki-skin-sort-menu small {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
 }
 .wiki-skin-sort-menu input {
   accent-color: var(--aov-accent);
@@ -349,7 +365,7 @@
   gap: 10px;
   margin-bottom: 10px;
 }
-.wiki-skin-group-heading h2 {
+.wiki-skin-group-heading :is(h2, h3) {
   min-width: 0;
   color: var(--aov-text);
   font: var(--wiki-type-section);
@@ -391,12 +407,12 @@
   gap: var(--skin-gap);
 }
 /*
- * A phone swipes a hero's skins sideways. One card fewer than a grid row is whole and the next is cut near its
- * middle by the edge of the screen, at every width, so the row always shows there is more.
+ * A phone swipes a hero's skins sideways. A grid row's cards are whole and a third of the next shows at the edge of
+ * the screen, at every width, so the row always shows there is more and a hero takes less of the screen.
  */
 .wiki-skin-strip {
   display: grid;
-  grid-auto-columns: calc((100% - (var(--skin-columns) - 1) * var(--skin-gap)) / (var(--skin-columns) - 0.55));
+  grid-auto-columns: calc((100% - var(--skin-columns) * var(--skin-gap)) / (var(--skin-columns) + 0.35));
   grid-auto-flow: column;
   gap: var(--skin-gap);
   margin-right: calc(-1 * var(--wiki-gutter));
@@ -412,6 +428,51 @@
 }
 .wiki-skin-strip[data-dragging] {
   cursor: grabbing;
+}
+/* One card of a hero's row, under its stretch of the rank rail. */
+.wiki-skin-slot {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 24px auto;
+  gap: 6px;
+}
+/*
+ * The rank rail: a line in the colour of the rank's plate (lighter on a dark page, deeper on a light one) that runs
+ * over the cards of one rank, reaches over the gap between them and fades out where the rank ends; the plate stands
+ * where the rank (or a line of the grid) begins.
+ */
+.wiki-skin-rail {
+  --skin-rank-line: color-mix(in srgb, var(--skin-rank-tone, var(--aov-muted)) 78%, var(--aov-text));
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.wiki-skin-rail::after {
+  content: "";
+  height: 2px;
+  min-width: 0;
+  flex: 1;
+  margin-left: calc(-1 * var(--skin-gap));
+  background: var(--skin-rank-line);
+  opacity: 0.85;
+}
+.wiki-skin-rail[data-head]::after {
+  margin-left: 0;
+}
+.wiki-skin-rail[data-tail]::after {
+  margin-right: 10px;
+  background: linear-gradient(90deg, var(--skin-rank-line) 40%, transparent);
+}
+.wiki-skin-rail > svg {
+  flex: none;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
+}
+.wiki-skin-rail-none {
+  flex: none;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
 }
 .wiki-skin-card {
   position: relative;
@@ -465,14 +526,26 @@
   /* Lines filled from the start, so a name that fits in two lines is not cut by evening them out. */
   text-wrap: pretty;
 }
+/* The medal of the theme whose estimate placed the skin at its rank, in the corner across from the game's label. */
+.wiki-skin-card-estimate {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 70%));
+  pointer-events: none;
+}
 .wiki-skin-card-hero,
 .wiki-skin-card-caption > small {
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
 }
+/* It stands level with the cards, under the rail's height. */
 .wiki-skin-more {
   display: grid;
   min-width: 0;
+  align-self: end;
   aspect-ratio: 7 / 11;
   place-content: center;
   justify-items: center;

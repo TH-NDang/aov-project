@@ -1,0 +1,169 @@
+/*
+ * The skin library laid out as one list in sections (by rank, or by letter): each section's heading, and the strip of
+ * every rank or letter pinned under the filters that takes the reader to a section.
+ */
+
+/* ---------- Sections ---------- */
+.wiki-skin-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.wiki-skin-section {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+/* A mark, the name, how much the section holds, then a gold rule fading to the edge. */
+.wiki-skin-section-head {
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+}
+.wiki-skin-section-head::after {
+  content: "";
+  height: 1px;
+  min-width: 24px;
+  flex: 1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent),
+    color-mix(in srgb, var(--wiki-edge) 30%, transparent) 40%,
+    transparent
+  );
+}
+.wiki-skin-section-head > svg {
+  flex: none;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 45%));
+}
+/* A letter in a hexagonal socket, in the gold of the game's own lettering. */
+.wiki-skin-section-socket {
+  --socket-size: 38px;
+  font: 700 1.125rem/1 var(--wiki-font-display);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+}
+.wiki-skin-section-name {
+  min-width: 0;
+  color: var(--aov-text);
+  font: var(--wiki-type-section);
+  white-space: nowrap;
+}
+.wiki-skin-section-count {
+  flex: none;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Jump strip ---------- */
+/* The second row of the pinned toolbar, under the search and the filters, reaching both edges of the page. */
+.wiki-skin-jump {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--wiki-gutter));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px var(--wiki-gutter);
+  scrollbar-width: none;
+}
+.wiki-skin-jump::-webkit-scrollbar {
+  display: none;
+}
+.wiki-skin-jump-key {
+  position: relative;
+  display: grid;
+  min-width: 28px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--aov-radius-control);
+  padding: 0 4px;
+  color: var(--aov-text-soft);
+  font: 600 0.8125rem/1 var(--wiki-font-reading);
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out;
+}
+.wiki-skin-jump[data-view="tier"] {
+  gap: 4px;
+}
+.wiki-skin-jump[data-view="tier"] .wiki-skin-jump-key {
+  grid-auto-flow: column;
+  gap: 6px;
+  padding: 0 8px 0 6px;
+}
+/* How many skins a rank holds, beside its plate. */
+.wiki-skin-jump-count {
+  color: var(--aov-muted);
+  font: 600 0.75rem/1 var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-skin-jump-key[aria-current="true"] > .wiki-skin-jump-count {
+  color: inherit;
+}
+.wiki-skin-jump-key:disabled {
+  color: var(--aov-muted);
+  opacity: 0.35;
+  cursor: default;
+}
+.wiki-skin-jump-key:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 1px;
+}
+/* The section on screen: lit gold, as the game lights the tab it is on. */
+.wiki-skin-jump-key[aria-current="true"] {
+  border-color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--aov-wiki-gold) 26%, transparent),
+    color-mix(in srgb, var(--aov-wiki-gold) 8%, transparent)
+  );
+  box-shadow: 0 0 10px color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent);
+  color: var(--aov-wiki-gold-bright);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wiki-skin-jump-key:not(:disabled, [aria-current="true"]):hover {
+    background: var(--aov-raised);
+    color: var(--aov-text);
+  }
+}
+
+@media (min-width: 900px) {
+  /* Every letter fits one row on a wide screen, so the strip spreads them over it. */
+  .wiki-skin-jump:not([data-view="tier"]) {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .wiki-skin-sections {
+    gap: 22px;
+  }
+  .wiki-skin-section {
+    gap: 8px;
+  }
+  .wiki-skin-section-head {
+    min-height: 36px;
+    gap: 8px;
+  }
+  .wiki-skin-section-socket {
+    --socket-size: 34px;
+    font-size: 1rem;
+  }
+  .wiki-skin-jump-key {
+    min-width: 32px;
+    height: 32px;
+  }
+  /* The key is 32px high and its touch target 40px. */
+  .wiki-skin-jump-key::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+}

@@ -1,10 +1,16 @@
 import { useSearchParams } from "react-router"
-import type { HeroSort, SkinSort } from "../../lib/skin-groups"
+import { isSkinView, type SkinView } from "../../lib/skin-sections"
 import { isObtainWay, type ObtainWay } from "../../lib/skin-tiers"
 
-export type FilterKey = "q" | "hero" | "tier" | "obtain" | "heroSort" | "skinSort"
+export type FilterKey = "q" | "hero" | "tier" | "obtain"
 
-/** The search, the filters and the two orders of the collection, kept in the address so a view can be shared. */
+/** The view of an address made before the views: heroes A–Z, or each hero's skins A–Z, now the whole list A–Z. */
+function legacyView(parameters: URLSearchParams): SkinView {
+  if (parameters.get("skinSort") === "name") return "name"
+  return parameters.get("heroSort") === "name" ? "hero-name" : "hero"
+}
+
+/** The search, the filters and the view of the collection, kept in the address so a view can be shared. */
 export function useSkinFilters() {
   const [parameters, setParameters] = useSearchParams()
   const search = (parameters.get("q") || "").slice(0, 120)
@@ -14,9 +20,8 @@ export function useSkinFilters() {
   const obtain: ObtainWay | "" = isObtainWay(way) ? way : ""
   /** An exact label from an address made before labels were grouped; the page swaps it for its tier once loaded. */
   const legacyLabel = parameters.get("rarity") || ""
-  const heroOrder = parameters.get("heroSort")
-  const heroSort: HeroSort = heroOrder === "fewest" || heroOrder === "name" ? heroOrder : "most"
-  const skinSort: SkinSort = parameters.get("skinSort") === "name" ? "name" : "tier"
+  const asked = parameters.get("sort") || ""
+  const view: SkinView = isSkinView(asked) ? asked : legacyView(parameters)
   const activeFilters = (hero ? 1 : 0) + (tier ? 1 : 0) + (obtain ? 1 : 0)
 
   function update(key: FilterKey, value: string) {
@@ -24,6 +29,16 @@ export function useSkinFilters() {
     if (value) next.set(key, value)
     else next.delete(key)
     setParameters(next, { replace: key === "q" })
+  }
+
+  /** Lays the collection out another way; the default view leaves the address without one. */
+  function setView(value: SkinView) {
+    const next = new URLSearchParams(parameters)
+    next.delete("heroSort")
+    next.delete("skinSort")
+    if (value === "hero") next.delete("sort")
+    else next.set("sort", value)
+    setParameters(next)
   }
 
   function clear(keys: FilterKey[] = ["q", "hero", "tier", "obtain"]) {
@@ -46,12 +61,12 @@ export function useSkinFilters() {
     tier,
     obtain,
     legacyLabel,
-    heroSort,
-    skinSort,
+    view,
     /** How many of the hero, tier and way filters are set; the search is counted apart. */
     activeFilters,
     hasFilters: !!search || activeFilters > 0,
     update,
+    setView,
     clear,
     replaceLegacyLabel,
   }

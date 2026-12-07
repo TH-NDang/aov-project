@@ -96,8 +96,6 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
     () =>
       groupSkins(
         (query.data?.items ?? []).filter((skin) => !owner || skin.heroCode === owner || skin.heroCode === hero.code),
-        "most",
-        "tier",
         scope.locale,
       )[0] ?? [],
     [query.data, scope.locale, owner, hero.code],
