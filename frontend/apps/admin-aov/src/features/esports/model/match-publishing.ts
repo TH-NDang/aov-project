@@ -73,3 +73,13 @@ export function publishRows(games: readonly DocumentView<GameContent>[]): Publis
  */
 export const matchInPlay = (series: Pick<SeriesContent, "result" | "scheduledAt" | "bestOf">, now: number) =>
   inPlay({ ...series, scoreA: series.result?.scoreA, scoreB: series.result?.scoreB }, now)
+
+/** A missing field that names a hero of the line-ups the draft has not picked yet. */
+export const openPick = (field: string) => /^sides\[\d+\]\.participants\[\d+\]\.hero$/.test(field)
+
+/**
+ * Whether a saved game of a match being played can be published: once complete, or while its draft is under way with
+ * only the heroes still to be picked missing, which the service then publishes for the match page alone.
+ */
+export const publishableInPlay = (saved: Pick<DocumentView<GameContent>, "content" | "missingFields">) =>
+  saved.missingFields.length === 0 || (!!saved.content.draft?.turns.length && saved.missingFields.every(openPick))

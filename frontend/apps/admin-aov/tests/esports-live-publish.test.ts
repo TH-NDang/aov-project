@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { matchInPlay } from "../src/features/esports/model/match-publishing"
+import { matchInPlay, publishableInPlay } from "../src/features/esports/model/match-publishing"
+import { game } from "./fixtures/match-records"
 
 const HOUR = 3_600_000
 const start = Date.parse("2026-12-06T11:00:00Z")
@@ -22,4 +23,19 @@ test("a score short of a win keeps the match on; a settling score or no hour doe
   assert.equal(matchInPlay(scored(1, 0), start + HOUR), true)
   assert.equal(matchInPlay(scored(3, 1), start + HOUR), false)
   assert.equal(matchInPlay({ bestOf: 5, result: null }, start), false)
+})
+
+const OPEN = ["sides[0].participants[3].hero", "sides[1].participants[4].hero"]
+const drafting = game(1, null, { draft: { turns: [{ order: 1, kind: "BAN", side: "BLUE", hero: { id: "aya" } }] } })
+
+test("a game whose draft is under way is published with only the heroes still to pick missing", () => {
+  assert.equal(publishableInPlay({ ...drafting, missingFields: OPEN }), true)
+})
+
+test("a game with no recorded turn waits for its heroes", () => {
+  assert.equal(publishableInPlay({ ...game(1), missingFields: OPEN }), false)
+})
+
+test("a game missing more than the heroes still to pick waits", () => {
+  assert.equal(publishableInPlay({ ...drafting, missingFields: [...OPEN, "sides[0].participants[3].lane"] }), false)
 })

@@ -10,6 +10,7 @@ import {
 } from "@/features/tournaments/api/tournament-api"
 import { gameFieldWords } from "@/features/tournaments/model/game-field-words"
 import type { ContentChange } from "../model/desk"
+import { publishableInPlay } from "../model/match-publishing"
 
 /** What the line under a game says of its writes. */
 export type SaverState = {
@@ -79,7 +80,7 @@ const isConflict = (error: unknown) =>
 
 /**
  * `live` says whether the match is being played now: a save that leaves the game fit to be published then publishes it
- * too, once for the saves of a few seconds.
+ * too, once for the saves of a few seconds, also while its draft is under way.
  */
 function gameSaver(
   client: QueryClient,
@@ -184,7 +185,7 @@ function gameSaver(
             })
             return false
           }
-          if (live() && saved.missingFields.length === 0) publishSoon()
+          if (live() && publishableInPlay(saved)) publishSoon()
           return true
         } catch (error) {
           const fields = fieldsOf(error, next)
