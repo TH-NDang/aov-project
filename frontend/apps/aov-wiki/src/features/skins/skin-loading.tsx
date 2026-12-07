@@ -21,7 +21,10 @@ export function SkinGridSkeleton() {
           </div>
           <div className={strip ? "wiki-skin-strip" : "wiki-skin-grid"}>
             {Array.from({ length: strip ? columns + 1 : columns }, (_, index) => (
-              <span className="wiki-skin-card wiki-skeleton" key={index} />
+              <span className="wiki-skin-slot" key={index}>
+                <span className="wiki-skin-rail" />
+                <span className="wiki-skin-card wiki-skeleton" />
+              </span>
             ))}
           </div>
         </div>

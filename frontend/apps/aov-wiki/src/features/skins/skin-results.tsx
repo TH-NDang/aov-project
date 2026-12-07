@@ -1,12 +1,10 @@
 import type { RefObject } from "react"
-import { SKIN_RANK_LETTERS } from "@aov/ui/components/skin-tier-marks"
 import type { PageLayout } from "@aov/ui/hooks/use-page-layout"
 import { skinId } from "../../components/skin-preview"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
-import { skinPlace } from "../../lib/skin-groups"
 import { revealedSections, type SkinSection } from "../../lib/skin-sections"
-import { HeroSkinGroup, SkinCard } from "./skin-cards"
+import { HeroSkinGroup, SkinCard, skinEstimate } from "./skin-cards"
 import { SkinSectionHead } from "./skin-jump"
 import { SkinGridSkeleton } from "./skin-loading"
 
@@ -91,16 +89,6 @@ export function SkinResults({
       </div>
     )
 
-  /** The line a skin placed by its theme's estimate says on hover. */
-  function estimateOf(skin: SkinEntry) {
-    const { rank, guessed } = skinPlace(skin)
-    if (!guessed || !rank) return undefined
-    const theme = skin.badge?.group ?? ""
-    const name = themes.find((group) => group.code === theme)?.name ?? skin.badge?.name ?? ""
-    const letters = SKIN_RANK_LETTERS[rank]
-    return { theme, line: text(`${name} · ước lượng ngang ${letters}`, `${name} · about ${letters}`) }
-  }
-
   function heroRow(group: SkinEntry[], only: boolean, nested = false) {
     const heroId = group[0].heroId
     const rowId = CSS.escape(`skin-row-${heroId}`)
@@ -113,6 +101,7 @@ export function SkinResults({
         whole={only}
         counted={!only || (layout === "compact" && !hasFilters)}
         nested={nested}
+        themes={themes}
         expanded={expanded.has(heroId)}
         onExpand={() => {
           focusNext.current = `[data-skin-card="${CSS.escape(skinId(group[columns - 1]))}"]`
@@ -161,7 +150,7 @@ export function SkinResults({
                     key={skinId(skin)}
                     skin={skin}
                     showHero
-                    estimate={listing.tiers ? estimateOf(skin) : undefined}
+                    estimate={listing.tiers ? skinEstimate(skin, themes, text) : undefined}
                     onOpen={onOpen}
                   />
                 ))}

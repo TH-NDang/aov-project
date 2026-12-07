@@ -429,6 +429,51 @@
 .wiki-skin-strip[data-dragging] {
   cursor: grabbing;
 }
+/* One card of a hero's row, under its stretch of the rank rail. */
+.wiki-skin-slot {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 24px auto;
+  gap: 6px;
+}
+/*
+ * The rank rail: a line in the colour of the rank's plate (lighter on a dark page, deeper on a light one) that runs
+ * over the cards of one rank, reaches over the gap between them and fades out where the rank ends; the plate stands
+ * where the rank (or a line of the grid) begins.
+ */
+.wiki-skin-rail {
+  --skin-rank-line: color-mix(in srgb, var(--skin-rank-tone, var(--aov-muted)) 78%, var(--aov-text));
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.wiki-skin-rail::after {
+  content: "";
+  height: 2px;
+  min-width: 0;
+  flex: 1;
+  margin-left: calc(-1 * var(--skin-gap));
+  background: var(--skin-rank-line);
+  opacity: 0.85;
+}
+.wiki-skin-rail[data-head]::after {
+  margin-left: 0;
+}
+.wiki-skin-rail[data-tail]::after {
+  margin-right: 10px;
+  background: linear-gradient(90deg, var(--skin-rank-line) 40%, transparent);
+}
+.wiki-skin-rail > svg {
+  flex: none;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
+}
+.wiki-skin-rail-none {
+  flex: none;
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+  white-space: nowrap;
+}
 .wiki-skin-card {
   position: relative;
   isolation: isolate;
@@ -496,9 +541,11 @@
   color: var(--aov-text-soft);
   font: var(--wiki-type-meta);
 }
+/* It stands level with the cards, under the rail's height. */
 .wiki-skin-more {
   display: grid;
   min-width: 0;
+  align-self: end;
   aspect-ratio: 7 / 11;
   place-content: center;
   justify-items: center;
