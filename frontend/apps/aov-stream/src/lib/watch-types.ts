@@ -1,9 +1,10 @@
-import type { DraftKind, ObjectiveKind, PublishedGame, Seat, Selection, Side, VodPause } from "@aov/community-contracts"
+import type { DraftKind, ObjectiveKind, PublishedGame, Selection, Side, VodPause } from "@aov/community-contracts"
 
 /** The first and the second team of a series, whatever side of the map they play. */
 export type WatchTeam = "A" | "B"
 export type WatchLength = "quick" | "games" | "whole" | "all"
 export type KeptLength = Exclude<WatchLength, "quick">
+/** What a moment or a count is: an objective, a note, or the lives the fights of a game took (KILL). */
 export type MomentKind = ObjectiveKind | "KILL" | "NOTE"
 
 export type WatchMoment = {
@@ -15,9 +16,6 @@ export type WatchMoment = {
   kind: MomentKind
   count: number
   title: string | null
-  /** The seat that took the objective or the life, and the seat killed, where the record names them. */
-  by: Seat | null
-  victim: Seat | null
 }
 /**
  * A teamfight of a game: the team that came out ahead (null for an even one), the lives each team took and the kills on
@@ -181,7 +179,7 @@ export type BarMark = {
   at: number
   second: number
   moment?: WatchMoment
-  /** The fight a kill was taken in. */
+  /** The fight the mark stands for. */
   fight?: WatchFight
 }
 export type BarRead = { cell: BarCell; part: StoryPart | null; second: number | null; mark: BarMark | null; x: number }

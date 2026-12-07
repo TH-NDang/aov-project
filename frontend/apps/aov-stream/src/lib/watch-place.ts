@@ -161,8 +161,8 @@ const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"
 export const SILENT = 90
 
 /**
- * What each team has taken up to a second of the game. Where its fights read the scoreboard, the kills are the board
- * of the last fight that ended. `upTo`: the second the records of the game end at.
+ * What each team has taken up to a second of the game: the kills the scoreboard showed when the last fight that read it
+ * ended, none where no fight read it, and the objectives. `upTo`: the second the records of the game end at.
  */
 export function countsAt(
   chapter: Chapter,
@@ -176,11 +176,11 @@ export function countsAt(
   const ends = [...chapter.moments.map(({ at }) => at), ...chapter.fights.map(({ to }) => to)]
   const last = ends.length ? Math.max(...ends) : undefined
   const boards = chapter.fights.filter((fight) => fight.board)
-  const kinds = COUNTED.filter(
-    (kind) => chapter.moments.some((moment) => moment.kind === kind) || (kind === "KILL" && boards.length > 0),
+  const kinds = COUNTED.filter((kind) =>
+    kind === "KILL" ? boards.length > 0 : chapter.moments.some((moment) => moment.kind === kind),
   )
   const count = (team: WatchTeam, kind: MomentKind) =>
-    kind === "KILL" && boards.length
+    kind === "KILL"
       ? Math.max(0, ...boards.filter((fight) => fight.to <= clock).map((fight) => fight.board![team]))
       : chapter.moments
           .filter((moment) => moment.team === team && moment.kind === kind && moment.at <= clock)

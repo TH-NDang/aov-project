@@ -57,12 +57,7 @@ export function StaffMarkView({
   const label = [text(`Xem từ ${time}`, `Watch from ${time}`), what].filter(Boolean).join(": ")
   const style = { "--x": `${mark.x}px`, "--long": mark.kind === "FIGHT" ? `${mark.end - mark.x}px` : undefined }
   // A trade of skills went to neither side, whoever lost more lives in it.
-  const team =
-    mark.kind === "OBJECTIVE" || mark.kind === "KILL"
-      ? mark.team
-      : mark.kind === "FIGHT" && mark.fight.trade
-        ? null
-        : mark.mark.team
+  const team = mark.kind === "OBJECTIVE" ? mark.team : mark.kind === "FIGHT" && mark.fight.trade ? null : mark.mark.team
   return (
     <button
       ref={refer}

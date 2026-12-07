@@ -1,24 +1,21 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react"
-import type { ObjectiveKind, PublishedGame, Seat } from "@aov/community-contracts"
-import { GameIcon } from "@aov/ui/components/game-icons"
+import type { ObjectiveKind } from "@aov/community-contracts"
 import { fightPlace } from "@aov/ui/lib/fight-places"
 import { ObjectiveMark, PlaceMark, useGrown, useObjectiveNoun } from "../../../components/objective-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { clock, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
+import { clock } from "../../../lib/tournament-model"
 import type { BarRead, Chapter, MomentKind, WatchFight, WatchMatch, WatchTeam } from "../../../lib/watch-types"
 import { fightOutcome, readWords, shortName } from "../../../lib/watch-words"
-import { nicknameOf } from "./loadout-names"
-import { ReferenceArt } from "./reference-art"
 import "./watch-staff-card.css"
 
 const isObjective = (kind: MomentKind): kind is ObjectiveKind => kind !== "KILL" && kind !== "NOTE"
 
 /**
  * What a point of the staff reads, on a card over it whose tip points at the point: when, whose, and what happened. An
- * objective says which it was, Caesar or the dragon once grown by its grown name, and who took it; a kill who killed
- * whom; a fight how it went, where, and what it took; a note its title. A point with nothing marked only says its time.
- * `x` is the point in the window of the staff, `room` the width of the window, which the card stays inside.
+ * objective says which it was, Caesar or the dragon once grown by its grown name; a fight how it went, where, and what
+ * it took; a note its title. A point with nothing marked only says its time. `x` is the point in the window of the
+ * staff, `room` the width of the window, which the card stays inside.
  */
 export function StaffCard({ read, match, x, room }: { read: BarRead; match: WatchMatch; x: number; room: number }) {
   const { text } = useStreamLocale()
@@ -47,21 +44,7 @@ export function StaffCard({ read, match, x, room }: { read: BarRead; match: Watc
           {team && <TeamName match={match} chapter={chapter} team={team} />}
         </p>
         {isObjective(kind) ? (
-          <>
-            <ObjectiveLine chapter={chapter} kind={kind} at={moment.at} team={team} count={moment.count} />
-            {moment.by && <Who game={chapter.game} seat={moment.by} />}
-          </>
-        ) : kind === "KILL" ? (
-          <p className="tn-watch-staff-card-kill">
-            {moment.by ? <Who game={chapter.game} seat={moment.by} inline /> : <span>{what}</span>}
-            {moment.victim && (
-              <>
-                <GameIcon name="crossed-swords" size={14} />
-                <span className="sr-only">{text("hạ gục", "killed")}</span>
-                <Who game={chapter.game} seat={moment.victim} inline />
-              </>
-            )}
-          </p>
+          <ObjectiveLine chapter={chapter} kind={kind} at={moment.at} team={team} count={moment.count} />
         ) : (
           <p className="tn-watch-staff-card-note">{what}</p>
         )}
@@ -120,33 +103,6 @@ function ObjectiveLine({
       {text(...noun(kind, at))}
       {count > 1 && <small>×{count}</small>}
     </span>
-  )
-}
-
-/** The player in a seat over the hero they played; the hero alone while the game names nobody there. */
-function Who({ game, seat, inline = false }: { game: PublishedGame; seat: Seat; inline?: boolean }) {
-  const { text } = useStreamLocale()
-  const participant = game.content.sides
-    .find((item) => item.side === seat.side)
-    ?.participants.find((item) => item.lane === seat.lane)
-  if (!participant) return null
-  const hero = referenceName(game.catalog, "heroes", participant.hero, text(...UNKNOWN_REFERENCE))
-  const nickname = nicknameOf(game, participant)
-  const Box = inline ? "span" : "p"
-  return (
-    <Box className="tn-watch-staff-card-who" data-side={seat.side}>
-      <ReferenceArt
-        className="tn-watch-staff-card-face"
-        catalog={game.catalog}
-        kind="heroes"
-        selection={participant.hero}
-        peek={false}
-      />
-      <span>
-        <b>{nickname ?? hero}</b>
-        {nickname && <small>{hero}</small>}
-      </span>
-    </Box>
   )
 }
 

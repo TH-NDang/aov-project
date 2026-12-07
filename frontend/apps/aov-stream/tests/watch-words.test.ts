@@ -175,8 +175,6 @@ test("every kind has its words, for one and for several", () => {
   })
   const words = (kind: MomentRow["taken"][number]["kind"], count: number) =>
     both((text) => rowWords(row(kind, count), sgp, text))
-  assert.deepEqual(words("KILL", 1), ["SGP hạ gục 1 tướng", "SGP killed a hero"])
-  assert.deepEqual(words("KILL", 3), ["SGP hạ gục 3 tướng", "SGP killed 3 heroes"])
   assert.deepEqual(words("TURRET", 2), ["SGP phá 2 trụ", "SGP destroyed 2 towers"])
   assert.deepEqual(words("ABYSSAL_DRAGON", 2), ["SGP hạ 2 Rồng", "SGP took 2 Abyssal Dragons"])
   assert.deepEqual(words("BASE", 1), ["SGP phá nhà chính", "SGP destroyed the base"])
@@ -373,13 +371,13 @@ test("a failure says its title and what can be done", () => {
 test("the lengths of a match say what each leaves out", () => {
   const rows = (text: Say) => lengthRows(sgp, text).map(({ name, what, seconds }) => [name, what, seconds])
   assert.deepEqual(rows(vi), [
-    ["Xem nhanh", "Chốt đội hình, các đợt phá trụ, đoạn kết", 951],
+    ["Xem nhanh", "Chốt đội hình, giao tranh lớn hay phá trụ, đoạn kết", 951],
     ["Chỉ ván đấu", "Bỏ cấm chọn và giờ nghỉ", 4890],
     ["Cả trận", "Cấm chọn và các ván, bỏ giờ nghỉ", 7407],
     ["Nguyên video", "Cả giờ nghỉ, không bỏ đoạn nào", null],
   ])
   assert.deepEqual(rows(en), [
-    ["Quick watch", "The locked line-ups, the pushes, the endings", 951],
+    ["Quick watch", "The locked line-ups, the big fights or pushes, the endings", 951],
     ["Games only", "Without drafts and breaks", 4890],
     ["The match", "Drafts and games, without breaks", 7407],
     ["The full video", "Breaks too, nothing is skipped", null],

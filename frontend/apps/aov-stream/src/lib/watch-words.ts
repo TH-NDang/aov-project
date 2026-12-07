@@ -74,8 +74,6 @@ function takenWords({ kind, count, grown }: Taken, text: Say): string {
       ? text(`hạ ${count} Caesar tiến hóa`, `took ${count} evolved Dark Slayers`)
       : text("hạ Caesar tiến hóa", "took an evolved Dark Slayer")
   switch (kind) {
-    case "KILL":
-      return several ? text(`hạ gục ${count} tướng`, `killed ${count} heroes`) : text("hạ gục 1 tướng", "killed a hero")
     case "TURRET":
       return several ? text(`phá ${count} trụ`, `destroyed ${count} towers`) : text("phá trụ", "destroyed a tower")
     case "ABYSSAL_DRAGON":
@@ -92,6 +90,8 @@ function takenWords({ kind, count, grown }: Taken, text: Say): string {
       return several
         ? text(`chiếm ${count} mục tiêu`, `took ${count} objectives`)
         : text("chiếm mục tiêu", "took an objective")
+    // A kill is never told on its own: the fight it was taken in says how many fell.
+    case "KILL":
     case "NOTE":
       return ""
   }
@@ -312,7 +312,10 @@ export function lengthRows(
     rows.push({
       length: "quick",
       name: text("Xem nhanh", "Quick watch"),
-      what: text("Chốt đội hình, các đợt phá trụ, đoạn kết", "The locked line-ups, the pushes, the endings"),
+      what: text(
+        "Chốt đội hình, giao tranh lớn hay phá trụ, đoạn kết",
+        "The locked line-ups, the big fights or pushes, the endings",
+      ),
       seconds: quick.seconds,
     })
   if (games.offered)

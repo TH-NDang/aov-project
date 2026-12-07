@@ -1,7 +1,7 @@
 import type { GameContent, PublishedGame, Side, TimelineEvent, VodPause } from "@aov/community-contracts"
 import { gameToVideo, orderedPauses } from "@aov/ui/lib/game-video"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
-import { fightStory } from "./fight-story.ts"
+import { fightStory, toldEvents } from "./fight-story.ts"
 import {
   timed,
   type Chapter,
@@ -59,28 +59,19 @@ function linkOf(url?: string | null) {
 export const kindOf = (event: Pick<TimelineEvent, "kind" | "objective">): MomentKind =>
   event.kind === "OBJECTIVE" ? (event.objective ?? "OTHER") : event.kind
 
+/** The moments of a game that are told, in time order; objectives of a kind a team took at one second are one. */
 function momentsOf(content: GameContent, teamOf: TeamOf): WatchMoment[] {
   const moments: WatchMoment[] = []
-  for (const event of [...(content.timeline?.events ?? [])].sort((a, b) => a.atSeconds - b.atSeconds)) {
+  for (const event of toldEvents(content)) {
     const at = event.atSeconds
-    const side = event.side ?? event.killer?.side ?? event.by?.side ?? null
+    const side = event.side ?? null
     const kind = kindOf(event)
     const same =
       event.kind === "OBJECTIVE" &&
       moments.find((other) => other.at === at && other.side === side && other.kind === kind)
     if (same) same.count += 1
     else
-      moments.push({
-        at,
-        second: null,
-        side,
-        team: side && teamOf(side),
-        kind,
-        count: 1,
-        title: event.title ?? null,
-        by: event.by ?? event.killer ?? null,
-        victim: event.victim ?? null,
-      })
+      moments.push({ at, second: null, side, team: side && teamOf(side), kind, count: 1, title: event.title ?? null })
   }
   return moments
 }

@@ -165,7 +165,6 @@ a.tn-fights-time:is(:hover, :focus-visible) {
   padding-top: 3px;
 }
 .tn-fights-moment {
-  --reference-size: 24px;
   display: inline-flex;
   min-width: 0;
   flex-wrap: wrap;

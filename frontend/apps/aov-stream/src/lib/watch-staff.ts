@@ -1,17 +1,16 @@
 import type { ObjectiveKind } from "@aov/community-contracts"
 import { gameToVideo } from "@aov/ui/lib/game-video"
-import { timed, type BarCell, type BarMark, type WatchFight, type WatchMoment, type WatchTeam } from "./watch-types.ts"
+import { timed, type BarCell, type BarMark, type WatchFight, type WatchTeam } from "./watch-types.ts"
 
 /**
  * What the staff of one game shows, as the recorder of the Admin does: each objective as its icon in the lane of the
- * team that took it, a kill as a dot in its lane, a note on the line, and each fight as the stretch of the play it took,
- * from `x` to `end`, under what was taken in it. Everything recorded shows at once, also what the video has yet to come
- * to. `mark` is what the bar says of the same thing, which the words and the place a press plays from are read from.
+ * team that took it, a note on the line, and each fight as the stretch of the play it took, from `x` to `end`, under
+ * what was taken in it. Everything recorded shows at once, also what the video has yet to come to. `mark` is what the
+ * bar says of the same thing, which the words and the place a press plays from are read from.
  */
 export type StaffMark = { x: number; mark: BarMark } & (
   | { kind: "OBJECTIVE"; team: WatchTeam; objective: ObjectiveKind; count: number }
   | { kind: "FIGHT"; fight: WatchFight; end: number }
-  | { kind: "KILL"; team: WatchTeam }
   | { kind: "NOTE" }
 )
 
@@ -46,10 +45,6 @@ function apart(marks: StaffMark[], width: number) {
   }
 }
 
-/** Whether a moment is one of the kills a fight counts. */
-const inFight = ({ at, kind }: WatchMoment, fights: WatchFight[]) =>
-  kind === "KILL" && fights.some(({ from, to, lives }) => !!lives && at >= from && at <= to)
-
 /**
  * The marks of the staff of a game, each where it happened: the fights first, as the stretches of play the others stand
  * over. A fight keeps its place; the icons of a lane move apart where they would cover each other.
@@ -61,13 +56,12 @@ export function staffMarks(cell: BarCell): StaffMark[] {
   const rest: StaffMark[] = []
   for (const moment of moments) {
     const place = placeIn(cell, moment.second)
-    if (!place || moment.second == null || inFight(moment, fights)) continue
+    if (!place || moment.second == null) continue
     const { x, at } = place
     const { team, kind } = moment
     const mark: BarMark = { x, team, kind, height: 0, at, second: moment.second, moment }
     if (isObjective(kind) && team)
       icons[team].push({ kind: "OBJECTIVE", x, mark, team, objective: kind, count: moment.count })
-    else if (kind === "KILL" && team) rest.push({ kind: "KILL", x, mark, team })
     else rest.push({ kind: "NOTE", x, mark })
   }
   for (const fight of fights) {

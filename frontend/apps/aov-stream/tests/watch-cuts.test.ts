@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { TimelineEvent } from "@aov/community-contracts"
+import type { Fight, TimelineEvent } from "@aov/community-contracts"
 import { cutsOf, leftOf, nextPiece, pushesOf, quickOf } from "../src/lib/watch-cuts.ts"
 import { storyOf } from "../src/lib/watch-story.ts"
 import type { Cut, Story, TimedChapter } from "../src/lib/watch-types.ts"
@@ -17,12 +17,22 @@ const quick = (story: Story) =>
   quickOf(story.chapters[0] as TimedChapter)
     .map(([from, to]) => `${from}–${to}`)
     .join(", ")
-const withEvents = (game: Partial<TestGame>, events: Omit<TimelineEvent, "id">[]) => {
+const withEvents = (game: Partial<TestGame>, events: Omit<TimelineEvent, "id">[], fights: Fight[] = []) => {
   const [published] = watchGames([{ ...SGP_BME[2]!, number: 1, ...game }], 7)
   published!.content.timeline!.events = events.map((event, index) => ({ ...event, id: `e${index}` }))
+  published!.content.timeline!.fights = fights
   return storyOf([published!])
 }
-const kill = (atSeconds: number) => ({ kind: "KILL", atSeconds, killer: { side: "RED", lane: "MID" } }) as const
+/** A fight the red side came out of ahead, with the lives it took. */
+const fight = (from: number, to: number, lives: number | null, known: Partial<Fight> = {}): Fight => ({
+  id: `f${from}`,
+  fromSeconds: from,
+  toSeconds: to,
+  favoured: "RED",
+  ...(lives == null ? {} : { redKills: lives, blueKills: 0 }),
+  highlight: false,
+  ...known,
+})
 
 test("the match is its drafts and games without breaks", () => {
   assert.equal(
@@ -139,14 +149,19 @@ test("towers that fall together count to their push", () => {
   assert.deepEqual(pushesOf(chapter!.moments), [{ side: "BLUE", from: 300, to: 310, count: 3 }])
 })
 
-test("recorded fights take the place of the pushes", () => {
+test("recorded fights that took three lives take the place of the pushes", () => {
   const towers = [100, 110, 200, 205].map(
     (atSeconds) => ({ kind: "OBJECTIVE", objective: "TURRET", side: "RED", atSeconds }) as const,
   )
-  const fights = [kill(300), kill(310), kill(322), kill(400), kill(405)]
-  // 5875 is 0:00, the game ends at 6471; the two kills at 400 are no fight.
+  const fights = [fight(300, 322, 3), fight(400, 405, 2)]
+  // 5875 is 0:00, the game ends at 6471; the fight at 400 took two lives and is not shown.
   assert.equal(quick(withEvents({}, towers)), "5803–5815, 5945–5988, 6045–6083, 6425–6477")
-  assert.equal(quick(withEvents({}, [...towers, ...fights])), "5803–5815, 6167–6202, 6425–6477")
+  assert.equal(quick(withEvents({}, towers, fights)), "5803–5815, 6167–6202, 6425–6477")
+})
+
+test("a highlight is shown whatever it took, and a fight whose lives nobody counted is not", () => {
+  const fights = [fight(300, 310, 0, { favoured: null, highlight: true }), fight(400, 420, null)]
+  assert.equal(quick(withEvents({}, [], fights)), "5803–5815, 6167–6190, 6425–6477")
 })
 
 test("what is taken from 14:00 on is shown, and what comes before it is not", () => {
@@ -219,8 +234,7 @@ test("what a pause leaves of a piece is dropped where it is no more than 4 s", (
 })
 
 test("a piece is never longer than 90 s", () => {
-  const kills = Array.from({ length: 13 }, (_, index) => kill(300 + index * 10))
-  assert.equal(quick(withEvents({ draft: null }, kills)), "6210–6300, 6425–6477")
+  assert.equal(quick(withEvents({ draft: null }, [], [fight(300, 420, 13)])), "6210–6300, 6425–6477")
 })
 
 test("a piece is never shorter than 12 s", () => {

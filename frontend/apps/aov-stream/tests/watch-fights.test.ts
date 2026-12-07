@@ -27,7 +27,7 @@ const EVENTS: Omit<TimelineEvent, "id">[] = [
   { kind: "OBJECTIVE", objective: "TURRET", atSeconds: 320, side: "BLUE" },
   { kind: "NOTE", atSeconds: 310, title: "Murad vòng ra sau" },
   { kind: "OBJECTIVE", objective: "TURRET", atSeconds: 400, side: "RED" },
-  // A kill written down one by one inside a fight that counted its lives.
+  // A kill written down one by one, as games were recorded before fights: never told.
   { kind: "KILL", atSeconds: 305, killer: { side: "RED", lane: "MID" } },
 ]
 
@@ -172,7 +172,7 @@ test("the lives a fight took stand on the bar where it ended, and play the fight
     kills.map((mark) => `${mark.fight!.number} ${mark.team} ${mark.second} ${mark.height}`),
     [`1 A ${ZERO + 112} 4`, `1 B ${ZERO + 112} 4`, `2 A ${ZERO + 320} 8`, `2 B ${ZERO + 320} 4`],
   )
-  // A kill written down inside a fight that counted its lives is not drawn a second time.
+  // A kill written down one by one is not drawn.
   assert.equal(marksOf(cell).filter((mark) => mark.kind === "KILL" && !mark.fight).length, 0)
   const [, , press] = kills
   const part = cell.parts.find(({ part: own }) => own.kind === "PLAY")!

@@ -95,39 +95,6 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-/* Who: the face of the hero, the player over the hero's name. */
-.tn-watch-staff-card-who {
-  --reference-size: 24px;
-  --reference-radius: 6px;
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 6px;
-}
-.tn-watch-staff-card-face {
-  box-shadow: 0 0 0 1.5px var(--side, var(--hub-border-strong));
-}
-.tn-watch-staff-card-who > span {
-  display: grid;
-  min-width: 0;
-  line-height: 15px;
-}
-.tn-watch-staff-card-who b,
-.tn-watch-staff-card-who small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tn-watch-staff-card-who small {
-  color: var(--hub-text-soft);
-  font-size: 12px;
-}
-.tn-watch-staff-card-kill {
-  gap: 8px;
-}
-.tn-watch-staff-card-kill > svg {
-  flex: none;
-  color: var(--hub-muted);
-}
 .tn-watch-staff-card-note {
   color: var(--hub-text-soft);
   white-space: normal;

@@ -118,7 +118,7 @@ test("a game whose draft order is not recorded tells no turn", () => {
   assert.equal(turns.ban("BLUE", 0, null), null)
 })
 
-test("moments come in time order with the kills up to each", () => {
+test("moments come in time order, each with its side, without the kills written down one by one", () => {
   const kill = (atSeconds: number, side: string) => ({
     id: `k${atSeconds}`,
     atSeconds,
@@ -129,17 +129,21 @@ test("moments come in time order with the kills up to each", () => {
     game(1, "BLUE", [], {
       timeline: {
         pauses: [],
-        events: [kill(200, "RED"), kill(90, "BLUE"), { id: "o", atSeconds: 150, kind: "OBJECTIVE", side: "RED" }],
+        events: [
+          kill(200, "RED"),
+          { id: "n", atSeconds: 220, kind: "NOTE", title: "Đổi đường" },
+          kill(90, "BLUE"),
+          { id: "o", atSeconds: 150, kind: "OBJECTIVE", side: "RED" },
+        ],
       },
     }),
   )
 
   assert.deepEqual(
-    rows.map(({ event: moment, side, kills }) => [moment.id, side, kills.BLUE, kills.RED]),
+    rows.map(({ event: moment, side }) => [moment.id, side]),
     [
-      ["k90", "BLUE", 1, 0],
-      ["o", "RED", 1, 0],
-      ["k200", "RED", 1, 1],
+      ["o", "RED"],
+      ["n", null],
     ],
   )
 })

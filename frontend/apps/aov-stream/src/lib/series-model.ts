@@ -1,5 +1,6 @@
 import type { GameSide, Lane, PublishedGame, Selection, Side, TimelineEvent } from "@aov/community-contracts"
 import { settlesBestOf } from "@aov/ui/lib/match-in-play"
+import { toldEvents } from "./fight-story.ts"
 import { LANES, present } from "./tournament-model.ts"
 
 /** The team that won a game, or null while its winner is not recorded. */
@@ -102,18 +103,11 @@ export function draftTurns(game: Pick<PublishedGame, "content">) {
   }
 }
 
-export type TimelineRow = { event: TimelineEvent; side: Side | null; kills: Record<Side, number> }
+export type TimelineRow = { event: TimelineEvent; side: Side | null }
 
-/** The moments of a game in order, each with the side it belongs to and the kills of both sides up to then. */
+/** The moments of a game that are told, in order, each with the side it belongs to. */
 export function timelineRows(game: Pick<PublishedGame, "content">): TimelineRow[] {
-  const kills: Record<Side, number> = { BLUE: 0, RED: 0 }
-  return [...(game.content.timeline?.events ?? [])]
-    .sort((x, y) => x.atSeconds - y.atSeconds)
-    .map((event) => {
-      const side = event.side ?? event.killer?.side ?? event.by?.side ?? null
-      if (event.kind === "KILL" && event.killer) kills[event.killer.side] += 1
-      return { event, side, kills: { ...kills } }
-    })
+  return toldEvents(game.content).map((event) => ({ event, side: event.side ?? null }))
 }
 
 /** The room a mark of the track takes, as a share of the game's length. */
