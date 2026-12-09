@@ -56,10 +56,10 @@ function OtherVideos({ links }: { links: VideoLink[] }) {
 }
 
 /**
- * What is said of a match beside its games: its note, where it comes from unless that is the video on the page,
- * re-streams to watch elsewhere, and with `pair` the way to every game of its two teams against each other.
+ * What is said of a match beside its games: its note, where it comes from unless that is the video on the page, and
+ * re-streams to watch elsewhere.
  */
-export function MatchNotes({ match, film, pair = false }: { match: Match; film: WatchMatch | null; pair?: boolean }) {
+export function MatchNotes({ match, film }: { match: Match; film: WatchMatch | null }) {
   const { text } = useStreamLocale()
   const { entry, list, series } = match
   // A recorded best player is shown on a plate, in the head of the match or over its video, so the note no longer names
@@ -71,11 +71,10 @@ export function MatchNotes({ match, film, pair = false }: { match: Match; film: 
   const video = link && readVideoLink(link)?.providerVideoId
   const source = video && film?.story.videos.includes(video) ? null : link
   const others = otherMatchVideos(series, list)
-  if (!note && !source && !others.length && !(pair && entry)) return null
+  if (!note && !source && !others.length) return null
   return (
     <footer className="tn-footnote">
       {note && <p>{note}</p>}
-      {pair && entry && <PairGamesLink entry={entry} shown={pickedGames(list).length} />}
       {source && (
         <a href={source} target="_blank" rel="noreferrer noopener">
           {text("Nguồn trận đấu", "Match source")} <StreamIcon name="external" size={13} />
