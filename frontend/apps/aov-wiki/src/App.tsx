@@ -44,6 +44,9 @@ const ModeDetailPage = lazy(() =>
 const VideosPage = lazy(() =>
   import("./features/videos/videos-page").then((module) => ({ default: module.VideosPage })),
 )
+const BattlePassPage = lazy(() =>
+  import("./features/battle-pass/battle-pass-page").then((module) => ({ default: module.BattlePassPage })),
+)
 const AccountSettingsPage = lazy(() =>
   import("./features/account/account-settings-page").then((module) => ({ default: module.AccountSettingsPage })),
 )
@@ -150,6 +153,17 @@ export default function App() {
                 </Suspense>
               }
             />
+            {["/battle-pass", "/battle-pass/:pass"].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <Suspense fallback={null}>
+                    <BattlePassPage />
+                  </Suspense>
+                }
+              />
+            ))}
             <Route path="/warehouse" element={<LegacyWarehouseRedirect />} />
             <Route
               path={`${buildPath()}/:heroCode?`}

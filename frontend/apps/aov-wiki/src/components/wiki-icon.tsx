@@ -9,6 +9,7 @@ const SECTION_ICONS = {
   home: "family-house",
   hero: "samurai-helmet",
   skin: "robe",
+  battlePass: "book-cover",
   items: "battle-gear",
   enchantments: "winged-emblem",
   arcana: "gem-pendant",

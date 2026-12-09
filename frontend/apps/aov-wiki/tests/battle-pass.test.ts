@@ -1,0 +1,165 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import type { LibraryVideo } from "@aov/ui/lib/video-library"
+import {
+  passNameOf,
+  passNumberOf,
+  passVideoKind,
+  readBattlePasses,
+  titleCase,
+  type PassSkin,
+} from "../src/lib/battle-pass.ts"
+
+const CHANNEL = { id: "c", title: "Garena Liên Quân Mobile", handle: null, avatarUrl: null, pageCode: null, url: "" }
+
+function video(id: string, title: string, publishedAt: string, extra: Partial<LibraryVideo> = {}): LibraryVideo {
+  return {
+    id,
+    form: "VIDEO",
+    category: "SKIN",
+    title,
+    publishedAt,
+    durationSeconds: 60,
+    viewCount: null,
+    heroIds: [],
+    channel: CHANNEL,
+    ...extra,
+  }
+}
+
+const skin = (heroId: string, name: string, badge?: string): PassSkin => ({
+  heroId,
+  skinKey: `${heroId}-${name}`,
+  name,
+  badge: badge ? { code: badge } : null,
+})
+
+test("a title names its pass by number, by season, in roman numerals or as SSM", () => {
+  assert.equal(passNumberOf("👑 TỔNG HỢP QUÀ | SỔ SỨ MỆNH 95: KHẾ ƯỚC HOÀNG GIA 👑"), 95)
+  assert.equal(passNumberOf("Phim Kỹ Xảo | Sổ Sứ Mệnh mùa 40 - Đại Tiệc Bãi Biển"), 40)
+  assert.equal(passNumberOf("Nhận Maloch Đại Tướng Robot siêu dễ với Sổ Sứ Mệnh mùa III"), 3)
+  assert.equal(passNumberOf("🔴 HIỆU ỨNG CHIÊU THỨC: RAZ | SSM 91 - APL 2026"), 91)
+  assert.equal(passNumberOf("Phận làm trai, vợ nói thì phải nghe ngay biết chưa! #RevSSM62Camp"), 62)
+  assert.equal(passNumberOf("Sổ Sứ Mệnh Trăng Khuyết Mùa 23 Có Gì ? - Garena Liên Quân Mobile"), 23)
+})
+
+test("a level of the pass or a title without a number names no pass", () => {
+  assert.equal(passNumberOf("[Trailer] Lindis nữ vương pháo hoa - Sổ sứ mệnh cấp 60 - Garena Liên Quân Mobile"), null)
+  assert.equal(passNumberOf("Bạn có biết - SỔ SỨ MỆNH Liên Quân là gì?"), null)
+})
+
+test("the pass's name is the phrase after its number, up to the next part of the title", () => {
+  assert.equal(passNameOf("👑 TỔNG HỢP QUÀ | SỔ SỨ MỆNH 95: KHẾ ƯỚC HOÀNG GIA 👑"), "KHẾ ƯỚC HOÀNG GIA")
+  assert.equal(
+    passNameOf("🔥 HIỆU ỨNG CHIÊU THỨC | SỔ SỨ MỆNH 96: AIC 2026 - STUART ĐẠI CHIẾN ĐỈNH CAO 🔥"),
+    "AIC 2026",
+  )
+  assert.equal(passNameOf("🩸 GRAPHIC TRAILER - SỔ SỨ MỆNH 96 - AIC 2026 CÓ GÌ?🩸"), "AIC 2026")
+  assert.equal(
+    passNameOf("Sổ sứ mệnh 61: Tiệc trà trong mơ - Prologue video - Garena Liên Quân Mobile"),
+    "Tiệc trà trong mơ",
+  )
+  assert.equal(passNameOf("Phim kỹ xảo |  LAM HẢI GIAI NHÂN - Sổ Sứ Mệnh 47"), "LAM HẢI GIAI NHÂN")
+})
+
+test("questions, episodes and calls to buy are not names", () => {
+  assert.equal(passNameOf("🩸 GRAPHIC TRAILER - SỔ SỨ MỆNH 94 CÓ GÌ? 🩸"), null)
+  assert.equal(passNameOf("🎧 TRUYỆN AUDIO | SỔ SỨ MỆNH 94 - TẬP 3: ĐÊM TRĂNG RẰM 🌕"), null)
+  assert.equal(passNameOf("SỔ SỨ MỆNH 15 | NHẬN NGAY BỘ ĐÔI ĐẶC VỤ SIÊU NGẦU - Garena Liên Quân Mobile"), null)
+})
+
+test("a name in capitals is set in title case and keeps its acronyms", () => {
+  assert.equal(titleCase("KHẾ ƯỚC HOÀNG GIA"), "Khế Ước Hoàng Gia")
+  assert.equal(titleCase("AIC 2026"), "AIC 2026")
+  assert.equal(titleCase("Tiệc trà trong mơ"), "Tiệc trà trong mơ")
+})
+
+test("a title says what its video shows", () => {
+  assert.equal(passVideoKind("🩸 PHIM KỸ XẢO | SỔ SỨ MỆNH 94: OÁN NỮ TAI ƯƠNG 🩸"), "film")
+  assert.equal(passVideoKind("⚔️ PHIM KĨ XẢO | SỔ SỨ MỆNH 81 - CHIẾN VỆ CẨM Y ⚔️"), "film")
+  assert.equal(passVideoKind("👑 INGAME TRAILER | SỔ SỨ MỆNH 95: KHẾ ƯỚC HOÀNG GIA ⚔️"), "trailer")
+  assert.equal(passVideoKind("⚔️ HIỆU ỨNG CHIÊU THỨC | SỔ SỨ MỆNH 94 - TACHI ĐAO KHÁCH TRỪ YÊU ⚔️"), "effects")
+  assert.equal(passVideoKind("👑 TỔNG HỢP QUÀ | SỔ SỨ MỆNH 95: KHẾ ƯỚC HOÀNG GIA 👑"), "rewards")
+  assert.equal(passVideoKind("🎧 TRUYỆN AUDIO | SỔ SỨ MỆNH 94 - TẬP 2: KẺ BỊ NHẮM TỚI 🩸"), "story")
+  assert.equal(passVideoKind("Sổ Sứ Mệnh 62 có gì?"), "trailer")
+})
+
+test("passes come newest first, each named by what its film and trailers agree on, with the film leading", () => {
+  const book = readBattlePasses(
+    [
+      video("a", "🎧 TRUYỆN AUDIO | SỔ SỨ MỆNH 94 - TẬP 3: ĐÊM TRĂNG RẰM 🌕", "2026-09-26T10:00:00Z"),
+      video("b", "🩸 INGAME TRAILER | SỔ SỨ MỆNH 94 - OÁN NỮ TAI ƯƠNG 🩸", "2026-09-25T10:00:00Z"),
+      video("c", "🩸 PHIM KỸ XẢO | SỔ SỨ MỆNH 94: OÁN NỮ TAI ƯƠNG 🩸", "2026-09-21T10:00:00Z"),
+      video("d", "♨️ HIỆU ỨNG CHIÊU THỨC | SỔ SỨ MỆNH 92 - TAARA HUYẾT NỘ CẤM VỆ ♨️", "2026-07-25T10:00:00Z"),
+      video("e", "Chaugnar trước Sổ Sứ Mệnh 85", "2025-12-26T10:00:00Z", { form: "SHORT" }),
+    ],
+    [],
+  )
+  assert.deepEqual(
+    book.passes.map((pass) => pass.number),
+    [94, 92, 85],
+  )
+  const [latest, middle] = book.passes
+  assert.equal(latest!.name, "Oán Nữ Tai Ương")
+  assert.equal(latest!.firstAt, "2026-09-21T10:00:00Z")
+  assert.deepEqual(
+    latest!.videos.map((row) => row.video.id),
+    ["c", "b", "a"],
+  )
+  // One skin video alone does not name its pass: its title names the skin.
+  assert.equal(middle!.name, null)
+  assert.deepEqual(
+    book.passes[2]!.shorts.map((row) => row.id),
+    ["e"],
+  )
+})
+
+test("a title that names a pass by its name alone files with that pass; one about passes in general stays apart", () => {
+  const book = readBattlePasses(
+    [
+      video("a", "⚔️ PHIM KỸ XẢO | SỔ SỨ MỆNH 91 - APL 2026 ⚔️", "2026-06-20T10:00:00Z"),
+      video("b", 'SỔ SỨ MỆNH "APL 2026" - TIẾP SỨC CHO NHÀ ĐKVĐ APL | OFFICIAL TRAILER #2', "2026-06-23T10:00:00Z"),
+      video("c", "Bạn có biết - SỔ SỨ MỆNH Liên Quân là gì?", "2021-11-23T10:00:00Z"),
+      video("d", "Được chia doanh thu SSM APL 2026 tuyển thủ sẽ làm gì?", "2026-06-24T10:00:00Z"),
+    ],
+    [],
+  )
+  assert.deepEqual(book.passes[0]!.videos.map((row) => row.video.id).sort(), ["a", "b", "d"])
+  assert.deepEqual(
+    book.about.map((row) => row.id),
+    ["c"],
+  )
+})
+
+test("a pass's skins are the ones its label names, else the ones its titles name beside their hero", () => {
+  const skins = [
+    skin("astrid", "Nữ Hoàng Bất Bại", "so-su-menh-95-vn-1"),
+    skin("ming", "Đại học giả", "so-su-menh-95-vn-1"),
+    skin("veera", "Đánh cắp trái tim", "s-plus-vn-2"),
+    skin("arum", "Bạn muốn hẹn hò?", "s-plus-huu-han-vn-3"),
+    skin("arum", "Thần phong Thống lĩnh", "so-su-menh-69-vn-1"),
+  ]
+  const book = readBattlePasses(
+    [
+      video("a", "👑 INGAME TRAILER | SỔ SỨ MỆNH 95: KHẾ ƯỚC HOÀNG GIA ⚔️", "2026-10-27T10:00:00Z"),
+      video("b", "HIỆU ỨNG CHIÊU THỨC VEERA ĐÁNH CẮP TRÁI TIM | SỔ SỨ MỆNH 50", "2023-01-25T10:00:00Z", {
+        heroIds: ["veera"],
+      }),
+      video("c", "HIỆU ỨNG CHIÊU THỨC ARUM BẠN MUỐN HẸN HÒ? | SỔ SỨ MỆNH 50", "2023-01-25T11:00:00Z", {
+        heroIds: ["arum"],
+      }),
+    ],
+    skins,
+  )
+  const [p95, p69, p50] = book.passes
+  assert.equal(p95!.skinsFrom, "label")
+  assert.deepEqual(
+    p95!.skins.map((row) => row.name),
+    ["Nữ Hoàng Bất Bại", "Đại học giả"],
+  )
+  // A pass known only from a label still has its page.
+  assert.equal(p69!.number, 69)
+  assert.equal(p69!.firstAt, null)
+  assert.equal(p50!.skinsFrom, "titles")
+  assert.deepEqual(p50!.skins.map((row) => row.name).sort(), ["Bạn muốn hẹn hò?", "Đánh cắp trái tim"])
+})

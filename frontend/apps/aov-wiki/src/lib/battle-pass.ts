@@ -1,0 +1,367 @@
+import type { LibraryVideo } from "@aov/ui/lib/video-library"
+
+/**
+ * The battle passes (so su menh) of Lien Quan Mobile, read from what the Wiki already has: the official channels'
+ * videos, whose titles name a pass by its number ("SO SU MENH 95: <theme>", "SSM 91 - APL 2026"), and the skins,
+ * whose game label names the pass that gave them (badge so-su-menh-95-vn-1). No list of passes is kept anywhere: a new
+ * pass appears once the channel posts its first video.
+ */
+
+/** What a video of a pass shows, as the official channel's titles say it. */
+export type PassVideoKind = "film" | "trailer" | "effects" | "rewards" | "story" | "music" | "other"
+
+/** The order a pass's videos are watched in: the story film first, then what the pass holds. */
+export const PASS_VIDEO_KINDS: readonly PassVideoKind[] = [
+  "film",
+  "trailer",
+  "effects",
+  "rewards",
+  "story",
+  "music",
+  "other",
+]
+
+const KIND_NAMES: Record<PassVideoKind, readonly [string, string]> = {
+  film: ["Phim kỹ xảo", "Cinematic"],
+  trailer: ["Trailer", "Trailer"],
+  effects: ["Hiệu ứng chiêu thức", "Skill effects"],
+  rewards: ["Phần quà", "Rewards"],
+  story: ["Truyện", "Story"],
+  music: ["Âm nhạc", "Music"],
+  other: ["Khác", "Other"],
+}
+
+export const passVideoKindName = (kind: PassVideoKind, locale: string) => KIND_NAMES[kind][locale === "en-US" ? 1 : 0]
+
+/**
+ * The month a pass's first video went up, in the reader's zone: "11/2026", or "Nov 2026" in English. The channel posts
+ * the pass's film a few days before it opens, so the month is when the pass came, not a date the game gave.
+ */
+export function passMonth(firstAt: string, locale: string) {
+  const day = new Date(firstAt)
+  if (locale === "en-US") return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(day)
+  return `${String(day.getMonth() + 1).padStart(2, "0")}/${day.getFullYear()}`
+}
+
+/** The year a pass belongs to in lists, in the reader's zone; null for a pass known only from labels. */
+export const passYear = (firstAt: string | null) => (firstAt ? new Date(firstAt).getFullYear() : null)
+
+/** The skin fields a pass needs: which hero, its name and the label the game gives it. */
+export interface PassSkin {
+  heroId: string
+  skinKey: string
+  name: string
+  badge?: { code: string } | null
+}
+
+export interface BattlePass<Skin extends PassSkin = PassSkin> {
+  number: number
+  /** The pass's theme as its titles name it, such as "Khe Uoc Hoang Gia"; null when no title names it clearly. */
+  name: string | null
+  /** When the first of its videos went up; null for a pass known only from skin labels. */
+  firstAt: string | null
+  /** Long videos, in the order of {@link PASS_VIDEO_KINDS}, then oldest first. */
+  videos: PassVideo[]
+  shorts: LibraryVideo[]
+  skins: Skin[]
+  /** Where the skins come from: their game label, or the names in the pass's video titles; null without skins. */
+  skinsFrom: "label" | "titles" | null
+}
+
+export interface PassVideo {
+  video: LibraryVideo
+  kind: PassVideoKind
+}
+
+export interface BattlePassBook<Skin extends PassSkin = PassSkin> {
+  /** Newest first. */
+  passes: BattlePass<Skin>[]
+  /** Official videos about the battle pass itself that name no pass, newest first. */
+  about: LibraryVideo[]
+}
+
+/** Lower case without accents, d-stroke as d and one kind of apostrophe, for comparing titles and names. */
+export function foldTitle(text: string) {
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/đ/g, "d")
+    .normalize("NFD")
+    .replace(/\p{M}+/gu, "")
+    .replace(/[’‘`´]/g, "'")
+}
+
+const ROMAN: Record<string, number> = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 }
+
+/** "so su menh" folded, with any spacing between its words. */
+const WORDS = String.raw`so\s*su\s*menh`
+
+const NUMBERED = [
+  // so su menh 95, so su menh mua 40
+  new RegExp(String.raw`\b${WORDS}\s*(?:mua\s*)?(\d{1,3})(?!\d)`),
+  // so su menh mua III
+  new RegExp(String.raw`\b${WORDS}\s*mua\s+(x|ix|viii|vii|vi|v|iv|iii|ii|i)\b`),
+  // SSM 96, #SSM85, #RevSSM62Camp
+  /ssm\s*(\d{1,3})(?!\d)/,
+  // so su menh trang khuyet mua 23: a few words between, never past a "|"
+  new RegExp(String.raw`\b${WORDS}\s+[^|\d]{1,30}?\bmua\s+(\d{1,3})(?!\d)`),
+]
+
+/** The number of the pass a title names, or null. "so su menh cap 60" is a level, not a pass. */
+export function passNumberOf(title: string): number | null {
+  const folded = foldTitle(title)
+  for (const pattern of NUMBERED) {
+    const found = pattern.exec(folded)
+    if (!found) continue
+    const value = ROMAN[found[1]!] ?? Number(found[1])
+    if (value > 0) return value
+  }
+  return null
+}
+
+const KIND_WORDS: readonly [PassVideoKind, RegExp][] = [
+  ["film", /phim ki?y? xao|cinematic|animated trailer|prologue/],
+  ["story", /truyen tranh|truyen audio|\bcomic\b|cot truyen|\btap \d/],
+  ["effects", /hieu ung|skill effect/],
+  ["rewards", /tong hop (phan )?qua|phan qua/],
+  ["music", /\bmv\b|\bmini ep\b|\bdance\b|\bfeat\b|ban nhac|\bmusic\b/],
+  ["trailer", /trailer|trailler|co gi/],
+]
+
+/** What a title says its video shows. */
+export function passVideoKind(title: string): PassVideoKind {
+  const folded = foldTitle(title)
+  return KIND_WORDS.find(([, words]) => words.test(folded))?.[0] ?? "other"
+}
+
+/** Weight of a title's name for a pass: the film, trailers and reward reels name the pass, skin videos the skin. */
+const NAME_WEIGHT: Record<PassVideoKind, number> = {
+  film: 2,
+  trailer: 2,
+  rewards: 2,
+  effects: 1,
+  story: 1,
+  music: 1,
+  other: 1,
+}
+
+/** A name needs this much weight: one film or trailer, or two other videos that agree. */
+const NAME_NEEDS = 2
+
+/** Words that start a phrase which is no name: an episode, a question, a call to buy. */
+const NOT_A_NAME =
+  /^(tap \d|co gi|nhan |lien quan|garena|ingame|in-game|trailer|hieu ung|official|da ra mat|ra mat|dat truoc|mo ban)/
+
+/** Words that say what a video is, never what the pass is called. */
+const KIND_OF_VIDEO = /trailer|phim k[iy] xao|hieu ung|tong hop|truyen tranh|truyen audio|garena|lien quan mobile/
+
+const NAME_END = /\s*(?:\||[-–—]\s|\s[-–—]|#|\(|\p{Extended_Pictographic}|\s+l\s)/u
+const QUESTION = /\s*(?:co gi(?: hot| hap dan(?: den vay)?)?)\s*\??\s*$/
+
+/** Words kept in capitals when a title written in capitals is set in title case. */
+// vi-only: short names of game titles read from video titles
+const ACRONYMS = new Set(["AIC", "APL", "AOG", "AWC", "SEA", "MC", "AI", "VN", "ĐTDV"])
+
+/**
+ * The title folded letter by letter, each letter where it was: a position in one is the same in the other. A mark
+ * that folds to nothing, such as the variation selector after an emoji, becomes a space.
+ */
+function foldInPlace(text: string) {
+  let folded = ""
+  for (const letter of text) {
+    if (letter.length > 1) {
+      folded += letter
+      continue
+    }
+    const one = foldTitle(letter)
+    folded += one.length === 1 ? one : one.length ? letter.toLowerCase().slice(0, 1) : " "
+  }
+  return folded
+}
+
+/** The phrase a title gives the pass, around where it names the pass; null when there is none. */
+export function passNameOf(title: string): string | null {
+  const text = title.normalize("NFC")
+  const folded = foldInPlace(text)
+  let at: { start: number; end: number } | null = null
+  for (const pattern of NUMBERED) {
+    const found = pattern.exec(folded)
+    if (found) {
+      at = { start: found.index, end: found.index + found[0].length }
+      break
+    }
+  }
+  if (!at) return null
+  const after = text.slice(at.end)
+  const lead = /^\s*(?:[:\-–—]\s*)?/.exec(after)![0]
+  let phrase = after.slice(lead.length)
+  if (/^[|l]\s/.test(phrase) || phrase.startsWith("|")) phrase = ""
+  const end = NAME_END.exec(phrase)
+  if (end) phrase = phrase.slice(0, end.index)
+  phrase = phrase.replace(/["“”]/g, "").trim()
+  const question = QUESTION.exec(foldInPlace(phrase))
+  if (question) phrase = phrase.slice(0, question.index).trim()
+  phrase = phrase.replace(/[\s:,.!?-]+$/, "").trim()
+  if (!phrase && !question) {
+    // "LAM HAI GIAI NHAN - SO SU MENH 47": the name right before, after the last "|".
+    const before = /(?:^|\|)\s*([^|]{3,40}?)\s+[-–—:]\s*$/.exec(text.slice(0, at.start))
+    phrase = before ? before[1]!.replace(/\p{Extended_Pictographic}/gu, "").trim() : ""
+  }
+  const check = foldTitle(phrase)
+  if (phrase.length < 3 || phrase.length > 40 || NOT_A_NAME.test(check) || KIND_OF_VIDEO.test(check)) return null
+  return phrase
+}
+
+/** A name written in capitals set in title case, as the channel writes it in its other titles; acronyms stay. */
+export function titleCase(name: string) {
+  if (name !== name.toUpperCase()) return name
+  return name
+    .split(/(\s+)/)
+    .map((word) =>
+      ACRONYMS.has(word) || /\d/.test(word) || !/\p{L}/u.test(word)
+        ? word
+        : word.charAt(0) + word.slice(1).toLocaleLowerCase("vi"),
+    )
+    .join("")
+}
+
+/** The name most of a pass's titles give it, by weight; spellings that fold alike count as one. */
+function chooseName(titles: readonly { title: string; kind: PassVideoKind }[]) {
+  const tally = new Map<string, { weight: number; spellings: string[] }>()
+  for (const { title, kind } of titles) {
+    const name = passNameOf(title)
+    if (!name) continue
+    const key = foldTitle(name)
+    const row = tally.get(key) ?? { weight: 0, spellings: [] }
+    row.weight += NAME_WEIGHT[kind]
+    row.spellings.push(name)
+    tally.set(key, row)
+  }
+  const best = [...tally.values()].sort((a, b) => b.weight - a.weight)[0]
+  if (!best || best.weight < NAME_NEEDS) return null
+  // A spelling in mixed case is how the channel writes the name; capitals only when no title has another.
+  const mixed = best.spellings.find((spelling) => spelling !== spelling.toUpperCase())
+  return titleCase(mixed ?? best.spellings[0]!)
+}
+
+const LABEL = /^so-su-menh-(\d+)(?:-|$)/
+
+/** The pass a skin's game label names, or null. */
+export function labelledPass(skin: PassSkin): number | null {
+  const found = LABEL.exec(skin.badge?.code ?? "")
+  return found ? Number(found[1]) : null
+}
+
+/** Whether a folded title holds a folded name as whole words. */
+function holds(title: string, name: string) {
+  let from = 0
+  for (;;) {
+    const at = title.indexOf(name, from)
+    if (at < 0) return false
+    const before = at === 0 || !/[\p{L}\p{N}]/u.test(title[at - 1]!)
+    const end = at + name.length
+    const after = end >= title.length || !/[\p{L}\p{N}]/u.test(title[end]!)
+    if (before && after) return true
+    from = at + 1
+  }
+}
+
+/** Skin names shorter than this are words a title can hold by chance. */
+const SHORTEST_SKIN_NAME = 4
+
+/**
+ * Every pass the videos and skin labels know, newest first. A pass's skins are the ones its game label names; a pass
+ * from before the labels gets the skins its video titles name together with the skin's hero. A title that names no
+ * number but the name of a pass (SO SU MENH "APL 2026") files with that pass.
+ */
+export function readBattlePasses<Skin extends PassSkin>(
+  videos: readonly LibraryVideo[],
+  skins: readonly Skin[],
+): BattlePassBook<Skin> {
+  const unique = [...new Map(videos.map((video) => [video.id, video])).values()]
+  const numbered = new Map<number, LibraryVideo[]>()
+  const unnumbered: LibraryVideo[] = []
+  for (const video of unique) {
+    const number = passNumberOf(video.title)
+    if (number === null) unnumbered.push(video)
+    else numbered.set(number, [...(numbered.get(number) ?? []), video])
+  }
+
+  const names = new Map<number, string | null>()
+  for (const [number, list] of numbered) {
+    names.set(number, chooseName(list.map((video) => ({ title: video.title, kind: passVideoKind(video.title) }))))
+  }
+  // A pass named by its name alone: the longest known name a title holds.
+  const byName = [...names]
+    .flatMap(([number, name]) => (name && name.length >= 5 ? [{ number, name: foldTitle(name) }] : []))
+    .sort((a, b) => b.name.length - a.name.length)
+  const about: LibraryVideo[] = []
+  for (const video of unnumbered) {
+    const title = foldTitle(video.title)
+    const named = /\bso\s*su\s*menh\b|ssm/.test(title) ? byName.find((row) => holds(title, row.name)) : undefined
+    if (named) numbered.set(named.number, [...numbered.get(named.number)!, video])
+    else if (/\bso\s*su\s*menh\b/.test(title)) about.push(video)
+  }
+
+  const labelled = new Map<number, Skin[]>()
+  const anyLabel = new Set<string>()
+  for (const skin of skins) {
+    const number = labelledPass(skin)
+    if (number === null) continue
+    labelled.set(number, [...(labelled.get(number) ?? []), skin])
+    anyLabel.add(skin.skinKey)
+  }
+  const byHero = new Map<string, Skin[]>()
+  for (const skin of skins) byHero.set(skin.heroId, [...(byHero.get(skin.heroId) ?? []), skin])
+
+  const numbers = new Set([...numbered.keys(), ...labelled.keys()])
+  const passes = [...numbers].map((number): BattlePass<Skin> => {
+    const list = numbered.get(number) ?? []
+    const long = list.filter((video) => video.form !== "SHORT")
+    const shorts = list.filter((video) => video.form === "SHORT").sort(byTime)
+    const passVideos = long
+      .map((video) => ({ video, kind: passVideoKind(video.title) }))
+      .sort((a, b) => PASS_VIDEO_KINDS.indexOf(a.kind) - PASS_VIDEO_KINDS.indexOf(b.kind) || byTime(a.video, b.video))
+    const first = [...list].sort(byTime)[0]
+    let passSkins = labelled.get(number) ?? []
+    let skinsFrom: BattlePass["skinsFrom"] = passSkins.length ? "label" : null
+    if (!passSkins.length) {
+      passSkins = titledSkins(list, byHero, anyLabel)
+      if (passSkins.length) skinsFrom = "titles"
+    }
+    return {
+      number,
+      name: names.get(number) ?? null,
+      firstAt: first?.publishedAt ?? null,
+      videos: passVideos,
+      shorts,
+      skins: passSkins,
+      skinsFrom,
+    }
+  })
+  passes.sort((a, b) => b.number - a.number)
+  about.sort((a, b) => byTime(b, a))
+  return { passes, about }
+}
+
+const byTime = (a: LibraryVideo, b: LibraryVideo) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt)
+
+/** The skins a pass's titles name beside the skin's hero, leaving out skins whose label gives them to a pass. */
+function titledSkins<Skin extends PassSkin>(
+  videos: readonly LibraryVideo[],
+  byHero: Map<string, Skin[]>,
+  labelled: Set<string>,
+) {
+  const found = new Map<string, Skin>()
+  for (const video of videos) {
+    const title = foldTitle(video.title)
+    for (const heroId of video.heroIds) {
+      for (const skin of byHero.get(heroId) ?? []) {
+        const name = foldTitle(skin.name).replace(/["“”]/g, "").trim()
+        if (name.length < SHORTEST_SKIN_NAME || labelled.has(skin.skinKey)) continue
+        if (holds(title, name)) found.set(skin.skinKey, skin)
+      }
+    }
+  }
+  return [...found.values()]
+}

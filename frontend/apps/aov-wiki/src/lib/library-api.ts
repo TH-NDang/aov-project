@@ -23,6 +23,7 @@ export const libraryKeys = {
     [...libraryKeys.all, "list", filter.form ?? "", filter.category ?? "", filter.heroId ?? ""] as const,
   hero: (heroId: string) => [...libraryKeys.all, "hero", heroId] as const,
   one: (youtubeId: string) => [...libraryKeys.all, "one", youtubeId] as const,
+  battlePasses: () => [...libraryKeys.all, "battle-passes"] as const,
 }
 
 const PAGE_SIZE = 24
@@ -84,4 +85,34 @@ export const libraryVideoQuery = (youtubeId: string | null) =>
     enabled: !!youtubeId,
     staleTime: 120_000,
     retry: false,
+  })
+
+/** The words the official channels write a battle pass with in titles: in full, and as its short form. */
+// vi-only: words matched in Vietnamese video titles
+const BATTLE_PASS_WORDS = ["sổ sứ mệnh", "ssm"]
+
+/** The most the library gives per page. */
+const SEARCH_PAGE_SIZE = 48
+
+/**
+ * Every published video and Short whose title names the battle pass, for the battle pass page to sort by pass. The
+ * channels post a few a month, so the whole list is a few pages.
+ */
+export const battlePassVideosQuery = () =>
+  queryOptions({
+    queryKey: libraryKeys.battlePasses(),
+    queryFn: async ({ signal }) => {
+      const videos: LibraryVideo[] = []
+      for (const words of BATTLE_PASS_WORDS) {
+        for (let page = 0; ; page++) {
+          const query = new URLSearchParams({ q: words, page: String(page), size: String(SEARCH_PAGE_SIZE) })
+          const slice = await communityGet<LibraryPage>(`/videos?${query}`, signal)
+          videos.push(...slice.items)
+          if (nextPageOf(slice) === undefined) break
+        }
+      }
+      return videos
+    },
+    staleTime: 120_000,
+    retry: 1,
   })

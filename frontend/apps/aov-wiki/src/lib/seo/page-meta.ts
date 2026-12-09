@@ -97,7 +97,8 @@ export interface PatchLike {
 }
 
 export type WarehouseTab = (typeof WAREHOUSE_TABS)[number]
-export type SectionKey = "heroes" | "skins" | WarehouseTab | "builds" | "updates" | "terms" | "modes" | "map" | "videos"
+export type SectionKey =
+  "heroes" | "skins" | WarehouseTab | "builds" | "updates" | "terms" | "modes" | "map" | "videos" | "battlePass"
 
 const pick = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
 
@@ -235,6 +236,14 @@ export const SECTIONS: Record<SectionKey, { path: string; name: [string, string]
       "Highlights, hero guides and Shorts from the official Arena of Valor channels.",
     ],
   },
+  battlePass: {
+    path: "/battle-pass",
+    name: ["Sổ sứ mệnh", "Battle Pass"],
+    description: [
+      "Các mùa Sổ sứ mệnh của Liên Quân Mobile: trang phục từng mùa, phim kỹ xảo và trailer từ kênh chính thức.",
+      "Every Arena of Valor battle pass: its skins, cinematics and trailers from the official channels.",
+    ],
+  },
 }
 
 /** Game text carries display markup such as <color=#fff>; worked examples only make sense as tables on the page. */
@@ -340,6 +349,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
   if (root === "videos") return sectionMeta("videos", locale)
+  if (root === "battle-pass") return sectionMeta("battlePass", locale)
   if (root === "warehouse" && tab === BUILD_TAB) return entry ? null : sectionMeta("builds", locale)
   if (root === "warehouse" && !entry) {
     const section = WAREHOUSE_TABS.find((candidate) => candidate === tab) ?? "items"

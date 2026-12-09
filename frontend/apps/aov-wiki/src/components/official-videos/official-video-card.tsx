@@ -36,12 +36,15 @@ export function OfficialVideoCard({
   video,
   faces,
   showCategory,
+  label,
   large,
   onOpen,
 }: {
   video: LibraryVideo
   faces: HeroFace[]
   showCategory?: boolean
+  /** A label of the list's own on the still, such as what a battle pass video shows; it replaces the category. */
+  label?: string
   /** The card that leads a shelf, its title larger. */
   large?: boolean
   onOpen: (video: LibraryVideo) => void
@@ -59,7 +62,9 @@ export function OfficialVideoCard({
     >
       <span className="wiki-ov-card-still">
         <img src={libraryThumbnail(video.id, "mq")} alt="" loading="lazy" decoding="async" />
-        {showCategory && <span className="wiki-ov-card-kind">{libraryCategoryName(video.category, locale)}</span>}
+        {(label || showCategory) && (
+          <span className="wiki-ov-card-kind">{label ?? libraryCategoryName(video.category, locale)}</span>
+        )}
         {length && <span className="wiki-ov-card-length">{length}</span>}
         <Faces faces={faces} />
         <span className="wiki-ov-card-play" aria-hidden="true">

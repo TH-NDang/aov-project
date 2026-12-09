@@ -1,0 +1,351 @@
+/*
+ * The pass on the stage: a dark panel over the pass's own splash art, faded to the left where the plate and the title
+ * stand. Its head holds the number plate, the theme, the month and the steps to the passes beside it; its body the
+ * reward skins and the lead video side by side; then rows of the other videos and the Shorts.
+ */
+.wiki-pass-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 20px;
+  overflow: hidden;
+  padding: 22px 24px 24px;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-wiki-panel-deep);
+  box-shadow: inset 0 0 0 1px var(--wiki-edge-dark);
+  scroll-margin-top: calc(var(--wiki-header-height) + 12px);
+}
+.wiki-pass-stage-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.wiki-pass-stage-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 22%;
+  opacity: 0.55;
+}
+/* An overlay on artwork: dark where the text stands, the art clear on the upper right. */
+.wiki-pass-stage-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      var(--aov-wiki-panel-deep) 8%,
+      color-mix(in srgb, var(--aov-wiki-panel-deep) 30%, transparent) 62%
+    ),
+    linear-gradient(180deg, transparent 20%, var(--aov-wiki-panel-deep) 78%);
+}
+
+.wiki-pass-stage-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+/* The number on a gold shield, as the game draws a pass's season. */
+.wiki-pass-plate {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 88px;
+  height: 96px;
+  place-content: center;
+  justify-items: center;
+  gap: 0;
+  clip-path: polygon(50% 0, 100% 16%, 100% 80%, 50% 100%, 0 80%, 0 16%);
+  background: linear-gradient(160deg, var(--aov-wiki-gold-bright), var(--aov-wiki-gold) 45%, var(--aov-wiki-bronze));
+}
+.wiki-pass-plate::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  clip-path: inherit;
+  background:
+    radial-gradient(80% 60% at 50% 30%, color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent), transparent 70%),
+    var(--aov-wiki-night);
+}
+.wiki-pass-plate small {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}
+.wiki-pass-plate strong {
+  font: 700 2.25rem/2.5rem var(--wiki-font-display, var(--wiki-font-reading));
+  color: var(--aov-wiki-gold-bright);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.wiki-pass-stage-title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.wiki-pass-stage-title h2 {
+  font: var(--wiki-type-page);
+  margin: 0;
+  color: var(--aov-text);
+  text-shadow: 0 1px 14px var(--aov-bg);
+}
+/* Short facts as pairs, a small label over its value with a thin rule between (no dots between them). */
+.wiki-pass-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  margin: 2px 0 0;
+}
+.wiki-pass-facts > div {
+  display: grid;
+  gap: 1px;
+  padding-inline: 14px;
+  border-inline-start: 1px solid var(--aov-wiki-line);
+}
+.wiki-pass-facts > div:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+.wiki-pass-facts dt {
+  font: 600 0.6875rem/0.875rem var(--wiki-font-reading);
+  color: var(--aov-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.wiki-pass-facts dd {
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+  margin: 0;
+  color: var(--aov-text);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-pass-month {
+  font-weight: 600;
+  color: var(--aov-wiki-gold-bright);
+  cursor: help;
+}
+.wiki-pass-steps {
+  display: flex;
+  gap: 6px;
+  align-self: start;
+}
+.wiki-pass-step {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--wiki-edge-dark);
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--aov-bg) 70%, transparent);
+  color: var(--aov-text);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-pass-step:is(a):hover {
+  border-color: var(--wiki-edge-bright);
+}
+span.wiki-pass-step {
+  padding: 0;
+  color: var(--aov-muted);
+  opacity: 0.45;
+}
+.wiki-pass-steps .wiki-pass-step:last-child {
+  padding: 0 6px 0 10px;
+  flex-direction: row-reverse;
+}
+.wiki-pass-steps span.wiki-pass-step:last-child {
+  padding: 0;
+}
+
+.wiki-pass-stage-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.wiki-pass-stage-body[data-lead] {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: end;
+}
+.wiki-pass-reward-row {
+  display: grid;
+  grid-auto-columns: minmax(118px, 168px);
+  grid-auto-flow: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.wiki-pass-reward-row li {
+  scroll-snap-align: start;
+}
+.wiki-pass-reward {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--aov-sunken);
+  color: var(--aov-text);
+  text-align: left;
+  cursor: pointer;
+  /* An overlay on artwork: a gold inner rim, lit on hover. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+}
+.wiki-pass-reward:hover,
+.wiki-pass-reward:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--aov-wiki-gold-bright),
+    0 0 18px color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent);
+}
+.wiki-pass-reward-art {
+  display: block;
+  aspect-ratio: 278 / 436;
+}
+.wiki-pass-reward-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-pass-reward-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 36px 8px 8px;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 82%) 60%);
+}
+.wiki-pass-reward-caption > span {
+  display: grid;
+  min-width: 0;
+}
+.wiki-pass-reward-caption strong {
+  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  overflow-wrap: anywhere;
+}
+.wiki-pass-reward-caption small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-pass-reward-face {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--aov-wiki-gold);
+}
+.wiki-pass-none {
+  font: var(--wiki-type-body);
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--wiki-edge-dark);
+  border-radius: var(--aov-radius-control);
+  color: var(--aov-text-soft);
+}
+
+.wiki-pass-shelf {
+  display: grid;
+  gap: 10px;
+}
+.wiki-pass-shelf h3 {
+  font: var(--wiki-type-entry);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-pass-shelf h3 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-pass-video-row,
+.wiki-pass-short-row {
+  display: grid;
+  grid-auto-columns: 232px;
+  grid-auto-flow: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.wiki-pass-short-row {
+  grid-auto-columns: 148px;
+}
+.wiki-pass-video-row li,
+.wiki-pass-short-row li {
+  scroll-snap-align: start;
+}
+
+/* Phones: the stage runs edge to edge; the plate shrinks beside the title, rows swipe from edge to edge. */
+@media (max-width: 899.98px) {
+  .wiki-pass-stage {
+    gap: 16px;
+    margin: 0 calc(var(--wiki-gutter) * -1);
+    padding: 18px var(--wiki-gutter) 20px;
+    border-radius: 0;
+    box-shadow:
+      inset 0 1px 0 var(--wiki-edge-dark),
+      inset 0 -1px 0 var(--wiki-edge-dark);
+  }
+  .wiki-pass-stage-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 14px;
+  }
+  .wiki-pass-plate {
+    width: 64px;
+    height: 70px;
+  }
+  .wiki-pass-plate small {
+    display: none;
+  }
+  .wiki-pass-plate strong {
+    font-size: 1.75rem;
+    line-height: 2rem;
+  }
+  .wiki-pass-steps {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .wiki-pass-step {
+    flex: 1;
+  }
+  .wiki-pass-stage-body[data-lead] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wiki-pass-reward-row,
+  .wiki-pass-video-row,
+  .wiki-pass-short-row {
+    margin: 0 calc(var(--wiki-gutter) * -1);
+    padding: 0 var(--wiki-gutter) 4px;
+    scroll-padding: 0 var(--wiki-gutter);
+    scrollbar-width: none;
+  }
+  /* Three whole cards and a peek of the next. */
+  .wiki-pass-reward-row {
+    grid-auto-columns: calc((100vw - 2 * var(--wiki-gutter) - 24px) / 3.25);
+    gap: 8px;
+  }
+  .wiki-pass-video-row {
+    grid-auto-columns: 72%;
+  }
+  .wiki-pass-short-row {
+    grid-auto-columns: 38%;
+    gap: 8px;
+  }
+}

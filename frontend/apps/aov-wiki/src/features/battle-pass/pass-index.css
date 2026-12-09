@@ -1,0 +1,154 @@
+/* Every pass by year: the heading with the year chips, then each year's tickets. */
+.wiki-pass-index {
+  display: grid;
+  gap: 18px;
+}
+.wiki-pass-index-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.wiki-pass-index-head h2 {
+  font: var(--wiki-type-section);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-pass-index-head h2 small,
+.wiki-pass-year h3 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-pass-years {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wiki-pass-years button {
+  font: var(--wiki-type-category);
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--wiki-edge-dark);
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.wiki-pass-years button:hover {
+  border-color: var(--wiki-edge-bright);
+  color: var(--aov-text);
+}
+
+.wiki-pass-year {
+  display: grid;
+  gap: 10px;
+}
+.wiki-pass-year h3 {
+  font: var(--wiki-type-entry);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--aov-wiki-gold-bright);
+  font-variant-numeric: tabular-nums;
+  scroll-margin-top: calc(var(--wiki-header-height) + 16px);
+}
+/* A rule from the year to the edge. */
+.wiki-pass-year h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--wiki-edge-dark), transparent);
+}
+.wiki-pass-year ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A ticket: the number in a socket, the theme and month, the heroes' faces and the number of videos. */
+.wiki-pass-ticket {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 10px;
+  background: var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-dark) 60%, transparent);
+  color: var(--aov-text);
+  text-decoration: none;
+}
+.wiki-pass-ticket:hover {
+  background: var(--aov-raised);
+  box-shadow: inset 0 0 0 1px var(--wiki-edge);
+}
+.wiki-pass-ticket[aria-current] {
+  background: var(--aov-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--aov-wiki-gold);
+}
+.wiki-pass-ticket-number {
+  --socket-size: 44px;
+  font: 700 0.9375rem/1 var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-pass-ticket-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.wiki-pass-ticket-text strong {
+  font: var(--wiki-type-category);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-pass-ticket-text small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-pass-ticket-faces {
+  display: flex;
+}
+.wiki-pass-ticket-faces img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--aov-surface);
+}
+.wiki-pass-ticket-faces img + img {
+  margin-left: -8px;
+}
+.wiki-pass-ticket-count {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 899.98px) {
+  .wiki-pass-year ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .wiki-pass-years {
+    flex: 1 1 100%;
+    margin: 0 calc(var(--wiki-gutter) * -1);
+    padding: 0 var(--wiki-gutter);
+  }
+}
