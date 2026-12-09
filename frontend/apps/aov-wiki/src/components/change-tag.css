@@ -13,6 +13,11 @@
   letter-spacing: 0.02em;
   text-shadow: 0 0 8px color-mix(in srgb, var(--change-tone) 45%, transparent);
 }
+/* After the word of a number's move, what it did to the hero, in plain type. */
+.wiki-change-tag-result {
+  font: var(--wiki-type-meta);
+  color: color-mix(in srgb, var(--change-tone) 75%, var(--aov-text));
+}
 /* The mark of a kind: a glyph in a soft disc of the kind's colour; the glyph sets its own whole-pixel size. */
 .wiki-change-mark {
   --change-tone: var(--aov-info);

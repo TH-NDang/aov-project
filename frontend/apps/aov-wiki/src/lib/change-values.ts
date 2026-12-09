@@ -7,7 +7,14 @@ import {
   type RankPart,
   type RankSkill,
 } from "@aov/ui/lib/skill-rank-values"
-import { formatChangeValue, type HeroChangeItem } from "./wiki-change-format"
+import {
+  directionEffect,
+  rankCellEffects,
+  valueDirection,
+  type ChangeEffect,
+  type FieldPolarity,
+} from "@aov/ui/lib/change-direction"
+import { formatChangeValue, type HeroChangeItem } from "./wiki-change-format.ts"
 
 /** A level's value this short is a plain number, so a row of levels fits a phone as a table. */
 const PLAIN_CELL = 8
@@ -82,6 +89,8 @@ export interface LevelRows {
   before: string[]
   after: string[]
   changed: boolean[]
+  /** What each level's new number did to the hero, where the field says which side helps. */
+  effects: (ChangeEffect | null)[]
 }
 
 /** What a formula adds on top of its base: the share of one stat, the same at every skill level. */
@@ -90,6 +99,7 @@ export interface ShareLine {
   name: string
   before: string
   after: string
+  effect: ChangeEffect | null
 }
 
 export interface LevelTable {
@@ -107,12 +117,16 @@ export type ChangeValues =
 
 const worded = (cells: (string | null)[], locale: string) => cells.map((cell) => rankText(cell, locale))
 
-/** Reads the before and after of a change of one field. `label` is the field's name as the reader sees it. */
+/**
+ * Reads the before and after of a change of one field. `label` is the field's name as the reader sees it; `polarity`
+ * says whether a smaller or a bigger number helps, so each changed level can say what it did to the hero.
+ */
 export function readChangeValues(
   change: Pick<HeroChangeItem, "oldValue" | "newValue">,
   skill: RankSkill | undefined,
   label: string,
   locale: string,
+  polarity: FieldPolarity | null = null,
 ): ChangeValues {
   const ranks = compareSkillRanks(change.oldValue, change.newValue, skill, skill)
   const split = splitSkillRanks(change.oldValue, change.newValue, skill, skill)
@@ -121,6 +135,7 @@ export function readChangeValues(
     before: worded(source.before, locale),
     after: worded(source.after, locale),
     changed: source.changed,
+    effects: rankCellEffects(source.before, source.after, polarity),
   })
   const plain = (source: { before: (string | null)[]; after: (string | null)[] }) =>
     [...source.before, ...source.after].every((cell) => (cell ?? "").length <= PLAIN_CELL)
@@ -151,6 +166,7 @@ export function readChangeValues(
         name: rankText(part.key === "heroLevel" ? rankPartLabel(part.key, label) : `+ ${statName(part.key)}`, locale),
         before: rankText(part.before[0] ?? null, locale),
         after: rankText(part.after[0] ?? null, locale),
+        effect: directionEffect(valueDirection(part.before[0] ?? null, part.after[0] ?? null, 1), polarity),
       })),
     },
   }

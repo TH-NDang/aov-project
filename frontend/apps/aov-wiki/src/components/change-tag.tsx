@@ -1,5 +1,6 @@
 import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
-import { changeKindIcon, changeKindIcons } from "@aov/ui/components/change-kind-icons"
+import { changeKindIcon, changeKindIcons, valueDirectionIcons } from "@aov/ui/components/change-kind-icons"
+import { changeEffectLabel, valueDirectionLabel, type ValueDirection } from "@aov/ui/lib/change-direction"
 import { changeShortWord } from "../lib/change-short-word"
 import { useWikiContext } from "../context/wiki-context"
 import "./change-tag.css"
@@ -15,6 +16,34 @@ export function ChangeTag({ kind }: { kind?: string | null }) {
     <span className="wiki-change-tag" data-tone={tone}>
       <ChangeKindMark kind={kind} size={16} />
       <span className="wiki-change-tag-word">{changeShortWord(kind, tone)}</span>
+    </span>
+  )
+}
+
+/**
+ * A change whose numbers can be read: a plain arrow and the word for which way the number went ("lower"), in the
+ * colour of what that did to the hero, then that in words ("stronger"). A shorter cooldown so reads as a fall that
+ * helps, never as a rise.
+ */
+export function ValueDirectionTag({
+  direction,
+  verdict,
+}: {
+  direction: Exclude<ValueDirection, "same">
+  /** What the move did to the hero; null for one stronger in one part and weaker in another. */
+  verdict: "BUFF" | "NERF" | null
+}) {
+  const { locale } = useWikiContext()
+  const tone = changeKindTone(verdict ?? "ADJUSTMENT")
+  const Icon = valueDirectionIcons[direction]
+  const result = direction !== "mixed" && verdict ? changeEffectLabel(verdict, locale) : null
+  return (
+    <span className="wiki-change-tag" data-tone={tone} data-direction={direction}>
+      <span className="wiki-change-mark" data-tone={tone} style={{ width: 16, height: 16 }} aria-hidden="true">
+        <Icon size={11} strokeWidth={2.75} />
+      </span>
+      <span className="wiki-change-tag-word">{valueDirectionLabel(direction, locale)}</span>
+      {result && <span className="wiki-change-tag-result">· {result}</span>}
     </span>
   )
 }
