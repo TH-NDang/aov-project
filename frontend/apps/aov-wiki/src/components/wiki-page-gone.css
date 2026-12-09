@@ -1,0 +1,26 @@
+/* A page whose code did not load: what happened and the way on, in a narrow centred block. */
+.wiki-page-gone {
+  display: grid;
+  width: min(100%, 520px);
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  margin-inline: auto;
+  padding: 48px var(--wiki-gutter);
+  outline: none;
+  text-align: center;
+}
+.wiki-page-gone h1 {
+  font: var(--wiki-type-page);
+  color: var(--aov-text);
+}
+.wiki-page-gone p {
+  font: var(--wiki-type-body);
+  color: var(--aov-muted);
+}
+.wiki-page-gone-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
