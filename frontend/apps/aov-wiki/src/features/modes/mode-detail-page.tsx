@@ -19,6 +19,7 @@ import { guideQuery, modeCardsQuery, modeQuery, type ModeContent } from "./mode-
 import { ModeCards } from "./mode-cards"
 import { modeMissingParts, type ModeMissingPart } from "@aov/ui/lib/game-mode"
 import { isOpen, ModeHeading, RuleList } from "./mode-ui"
+import { ModeSpotlight, ModeVideos, useModeVideos } from "./mode-videos"
 import "./modes.css"
 import "./mode-pages.css"
 
@@ -36,6 +37,7 @@ export function ModeDetailPage() {
   const mode = useQuery(modeQuery(code))
   const hasGuide = !!mode.data?.hasGuide
   const guide = useQuery({ ...guideQuery(code), enabled: hasGuide })
+  const videos = useModeVideos(mode.data?.id)
   // Every tab shares the mode's address as canonical: only the mode page itself is prerendered.
   const headArt = mode.data?.content.artAssetId ? mode.data.images[mode.data.content.artAssetId] : null
   usePageHead(
@@ -104,7 +106,13 @@ export function ModeDetailPage() {
           ]}
         />
       )}
-      <ModeBanner content={content} art={art} wide={layout === "wide"} short={activeTab !== "overview"} />
+      <ModeBanner
+        content={content}
+        art={art}
+        wide={layout === "wide"}
+        short={activeTab !== "overview"}
+        spotlight={activeTab === "overview" && <ModeSpotlight videos={videos} />}
+      />
       {hasGuide && <GuideTabs code={code} active={activeTab} />}
 
       {activeTab === "overview" ? (
@@ -131,6 +139,7 @@ export function ModeDetailPage() {
             </Link>
           )}
 
+          {!hasGuide && <ModeVideos videos={videos} />}
           {guide.data && <AutoChessOverview guide={guide.data} code={code} />}
           {guide.isError && (
             <div className="wiki-mode-notice" role="alert">
@@ -141,6 +150,7 @@ export function ModeDetailPage() {
             </div>
           )}
 
+          {hasGuide && <ModeVideos videos={videos} />}
           {rules.length > 0 &&
             (hasGuide ? (
               <details className="wiki-mode-fold">

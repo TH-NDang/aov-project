@@ -299,6 +299,53 @@ class VideoIntegrationTest {
     }
 
     @Test
+    void aGameModeTakesVideosFromItsEditorsAndIsNamedByItsNewestRevision() throws Exception {
+        UUID mode = UUID.randomUUID();
+        jdbc.sql("""
+                insert into gamemode.game_mode(id,code,created_at,created_by_issuer,created_by_subject)
+                values(?,?,now(),'fixture','editor')
+                """).params(mode, "video-mode-" + mode).update();
+        String revision = """
+                insert into gamemode.game_mode_revision(id,mode_id,revision_no,state,version,content,published_at,
+                    created_at,created_by_issuer,created_by_subject,updated_at,updated_by_issuer,updated_by_subject)
+                values(?,?,?,?,1,cast(? as jsonb),?,now(),'fixture','editor',now(),'fixture','editor')
+                """;
+        jdbc.sql(revision)
+                .params(UUID.randomUUID(), mode, 1, "PUBLISHED", "{\"name\":\"Đấu móc\",\"group\":\"ENTERTAINMENT\"}",
+                        Timestamp.from(Instant.now()))
+                .update();
+        jdbc.sql(revision)
+                .params(UUID.randomUUID(), mode, 2, "DRAFT", "{\"name\":\"Đấu móc câu\",\"group\":\"ENTERTAINMENT\"}",
+                        null)
+                .update();
+        String video = """
+                {"subjectKind":"GAME_MODE","subjectId":"%s","purpose":"INTRO","title":"Giới thiệu chế độ",
+                 "url":"https://youtu.be/mmmmmmmmmmm","channelName":"Garena Liên Quân Mobile","status":"PUBLISHED"}"""
+                .formatted(mode);
+
+        send(post(ADMIN), video, editor()).andExpect(status().isForbidden());
+        send(post(ADMIN), video, actor("catalog:read", "gamemode:write")).andExpect(status().isForbidden());
+        RequestPostProcessor modeEditor = actor("catalog:read", "gamemode:write", "gamemode:publish");
+        create(video, modeEditor);
+        send(post(ADMIN), video.replace(mode.toString(), UUID.randomUUID().toString()), modeEditor)
+                .andExpect(status().isUnprocessableEntity());
+        send(post(ADMIN), video.replace("INTRO", "SKIN_SHOWCASE"), modeEditor)
+                .andExpect(status().isUnprocessableEntity());
+
+        mvc.perform(get(PUBLIC).param("subjectKind", "GAME_MODE").param("subjectId", mode.toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].purpose").value("INTRO"));
+        JsonNode subjects = json.readTree(mvc.perform(get(ADMIN + "/subjects").with(editor()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("items");
+        assertThat(StreamSupport.stream(subjects.spliterator(), false)
+                .filter(row -> row.get("id").asText().equals(mode.toString())).toList()).singleElement()
+                .satisfies(row -> {
+                    assertThat(row.get("kind").asText()).isEqualTo("GAME_MODE");
+                    assertThat(row.get("name").asText()).isEqualTo("Đấu móc câu");
+                });
+    }
+
+    @Test
     void listsSubjectsForPickersAndMatching() throws Exception {
         JsonNode subjects = json.readTree(mvc.perform(get(ADMIN + "/subjects").with(editor()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("items");

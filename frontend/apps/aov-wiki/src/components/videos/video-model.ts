@@ -5,7 +5,7 @@ export {
   videoWatchUrl,
 } from "@aov/ui/lib/video-playback"
 
-export type VideoSubjectKind = "HERO" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL" | "PATCH"
+export type VideoSubjectKind = "HERO" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL" | "PATCH" | "GAME_MODE"
 export type VideoPurpose =
   | "INTRO"
   | "GUIDE_BASIC"

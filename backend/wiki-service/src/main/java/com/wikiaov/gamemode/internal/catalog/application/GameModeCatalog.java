@@ -261,7 +261,7 @@ public class GameModeCatalog {
         var content = revision.getContent();
         boolean guide = !guideRevisions.publishedModeIds(List.of(mode.getId())).isEmpty();
         boolean map = !mapRevisions.publishedModeIds(List.of(mode.getId())).isEmpty();
-        return new PublicMode(mode.getCode(), GameModeViews.CONTENT_LOCALE,
+        return new PublicMode(mode.getId(), mode.getCode(), GameModeViews.CONTENT_LOCALE,
                 revision.getPublishedAt(), hasGuide(content, guide), map, content,
                 images.hydrate(GameModeContentRules.assets(content)));
     }

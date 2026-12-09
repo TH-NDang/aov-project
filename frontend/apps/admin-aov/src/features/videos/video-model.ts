@@ -7,7 +7,7 @@ import {
 } from "@aov/ui/lib/video-playback"
 import { matchesQuery } from "@/lib/text"
 
-export type VideoSubjectKind = "HERO" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL" | "PATCH"
+export type VideoSubjectKind = "HERO" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL" | "PATCH" | "GAME_MODE"
 export type VideoPurpose =
   | "INTRO"
   | "GUIDE_BASIC"
@@ -114,6 +114,7 @@ export const KIND_LABELS: Record<VideoSubjectKind, string> = {
   ARCANA: "Bảng ngọc",
   SPELL: "Phụ trợ",
   PATCH: "Bản cập nhật",
+  GAME_MODE: "Chế độ chơi",
 }
 
 /** The purposes an editor is most likely to want, in the order they are offered for each kind of subject. */
@@ -125,6 +126,7 @@ const PURPOSES_BY_KIND: Record<VideoSubjectKind, readonly VideoPurpose[]> = {
   ARCANA: ["GUIDE_BASIC", "GUIDE_ADVANCED", "PATCH_CHANGE", "OTHER"],
   SPELL: ["GUIDE_BASIC", "GUIDE_ADVANCED", "PATCH_CHANGE", "OTHER"],
   PATCH: ["PATCH_PREVIEW", "PATCH_OVERVIEW", "PATCH_REVIEW", "OTHER"],
+  GAME_MODE: ["INTRO", "GUIDE_BASIC", "GUIDE_ADVANCED", "OTHER"],
 }
 
 /** Keeps a purpose set on another kind of subject selectable when the video is moved or opened for editing. */
@@ -145,7 +147,9 @@ export function capabilityFor(kind: VideoSubjectKind, action: "write" | "publish
             ? "arcana"
             : kind === "PATCH"
               ? "patch"
-              : "spell"
+              : kind === "GAME_MODE"
+                ? "gamemode"
+                : "spell"
   return `${domain}:${action}`
 }
 
