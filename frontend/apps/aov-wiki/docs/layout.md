@@ -161,13 +161,19 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   điện thoại là drawer "Xếp theo"), cách đang dùng có dấu tích, không dùng ô chọn mặc định của trình duyệt. Menu chỉ hiện
   những cách xếp có dữ liệu: Tên A–Z (mặc định), Độ khó (nhóm
   Dễ/Trung bình/Khó theo `difficulty` của danh sách, thang 10), Bậc và Tỉ lệ thắng (từ `GET /hero-rankings`, chỉ khi có
-  bảng xếp hạng đã xác nhận; tướng có hình thái lấy dòng của hình thái mặc định). Tướng chưa có dữ liệu xếp cuối, trong
-  ô "Chưa có". Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
+  bảng xếp hạng đã xác nhận; tướng có hình thái lấy dòng của hình thái mặc định), Giá vàng và Giá quân huy (từ
+  `GET /hero-prices`, giá hôm nay của thị trường). Tướng chưa có dữ liệu xếp cuối, trong ô "Chưa có".
+- Xếp theo giá (`sort=gold`, `sort=voucher`): rẻ trước, mỗi mức giá mở bằng một ô mục lục có hình đồng vàng hay thẻ quân
+  huy của game (`GameCurrencyIcon`) trên số tiền; cùng mức thì xếp theo tiền còn lại rồi theo tên. Sau đó là ô "Chưa mở
+  bán", "Sắp ra mắt" và cuối cùng "Chưa có giá". Trong lúc xếp theo giá, dòng vai trò của thẻ tướng thành dòng giá
+  (tiền đang xếp đứng trước), vì điện thoại không có khung xem nhanh; thẻ hẹp chỉ còn tên và giá, hai số tự xuống dòng
+  khi thẻ quá hẹp. Nút "Xếp theo" chỉ ghi hình tiền + "Giá" để vừa một hàng với tiêu đề trên điện thoại; menu ghi đủ. Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
   chọn, nên Triệu Vân nằm ở T.
 - Trên compact, khi xếp theo tên và không lọc, một cột chữ cái nằm ở mép phải lúc lưới đang trên màn hình: chạm hoặc
   vuốt dọc cột để nhảy tới chữ đó, chữ đang chọn hiện lớn bên cạnh ngón tay.
-- Trên desktop có chuột, rê lên thẻ khoảng 0,35 giây mở khung xem nhanh bên phải thẻ: vai trò, vị trí, độ khó và, khi có
-  bảng xếp hạng, bậc cùng tỉ lệ thắng, chọn, cấm.
+- Trên desktop có chuột, rê lên thẻ khoảng 0,35 giây mở khung xem nhanh bên phải thẻ: vai trò, vị trí, độ khó, giá
+  (hình đồng vàng + số, hình quân huy + số; "Chưa mở bán"/"Sắp ra mắt" khi cửa hàng chưa bán; không có dòng khi chưa có
+  giá) và, khi có bảng xếp hạng, bậc cùng tỉ lệ thắng, chọn, cấm.
 - Danh sách lấy các tướng đã xuất bản từ API public `GET /api/wiki/v1/heroes?region=VN&locale=vi-VN&size=100&page=0`. Nếu có nhiều trang, chương trình đọc tiếp trước khi lọc; số lượng kết quả được tính từ dữ liệu thực tế, không cố định theo một bộ mẫu. Mỗi mục có thể kèm trường `portrait` để dùng ảnh `PORTRAIT` ngay từ API danh sách, không cần tải chi tiết từng tướng chỉ để lấy ảnh.
 - TanStack Query giữ dữ liệu danh sách và chi tiết ở trạng thái mới trong 60 giây, dùng chung danh sách khi chuyển giữa thư viện và chi tiết. Khi lỗi có nút thử lại; khi chưa có dữ liệu hoặc không khớp bộ lọc có trạng thái riêng, không thay bằng tướng mẫu.
 - Danh sách gọi trang 1 và trang 2 cùng lúc (`ahead` của `wikiGetPages`), vì số tướng vượt một trang 100.
