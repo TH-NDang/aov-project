@@ -15,7 +15,9 @@ import { useHeroFaces } from "../../components/official-videos/use-hero-faces"
 import { useOpenedVideo } from "../../components/official-videos/use-opened-video"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { libraryListQuery, libraryOverviewQuery, libraryVideoQuery } from "../../lib/library-api"
+import { freshShelves, freshShorts } from "./fresh-shelves"
 import { HeroFilter } from "./hero-filter"
+import { KindChips } from "./kind-chips"
 import { VideosLead } from "./videos-lead"
 import { ShortsShelf, VideoGrid, VideoShelf } from "./video-shelves"
 import "./videos-page.css"
@@ -33,9 +35,10 @@ function readShow(value: string | null): Show {
 }
 
 /**
- * Videos and Shorts of the official channels (ADR-047). It opens on shelves: the newest Shorts, then the newest videos
- * of each category. A chip lists the Shorts or one category in full, and a hero narrows everything to the videos that
- * name the hero. Shorts play one screen each; long videos play in the Wiki's theater.
+ * Videos and Shorts of the official channels (ADR-047). It opens on shelves: the Shorts of the last month, then the
+ * videos of each category that are still news for it (`LIBRARY_FRESH_DAYS`). A chip lists the Shorts or one category in
+ * full, and a hero narrows everything to the videos that name the hero. Shorts play one screen each; long videos play
+ * in the Wiki's theater.
  */
 export function VideosPage() {
   const { locale } = useWikiContext()
@@ -76,11 +79,14 @@ export function VideosPage() {
     [shortMissing, lonelyShort.data, shortList],
   )
   const rows = overview.data?.categories ?? NO_ROWS
+  const shelves = useMemo(() => freshShelves(rows), [rows])
+  const shelfShorts = useMemo(() => (heroId ? shortList : freshShorts(shortList)).slice(0, 16), [heroId, shortList])
   const theaterList = useMemo(() => {
     if (!watch.id) return NO_VIDEOS
     if (videoList.some((video) => video.id === watch.id)) return videoList
-    return rows.find((row) => row.videos.some((video) => video.id === watch.id))?.videos ?? NO_VIDEOS
-  }, [watch.id, videoList, rows])
+    const shelf = shelves.find((row) => row.videos.some((video) => video.id === watch.id))
+    return (shelf ?? rows.find((row) => row.videos.some((video) => video.id === watch.id)))?.videos ?? NO_VIDEOS
+  }, [watch.id, videoList, shelves, rows])
   const lonelyVideo = useQuery(
     libraryVideoQuery(watch.id && overview.isSuccess && !theaterList.length ? watch.id : null),
   )
@@ -91,35 +97,27 @@ export function VideosPage() {
   }, [shorts])
   const openShort = (video: LibraryVideo) => short.open(video.id)
   const openVideo = (video: LibraryVideo) => watch.open(video.id)
-  const counts = new Map(rows.map((row) => [row.category, row.total]))
-  const chips: { key: Show; label: string; total?: number }[] = [
+  const withVideos = new Set(rows.map((row) => row.category))
+  const chips: { key: Show; label: string }[] = [
     { key: "all", label: text("Tất cả", "All") },
-    { key: "shorts", label: "Shorts", total: overview.data?.shortCount },
-    ...LIBRARY_CATEGORIES.filter((category) => counts.has(category)).map((category) => ({
+    { key: "shorts", label: "Shorts" },
+    ...LIBRARY_CATEGORIES.filter((category) => withVideos.has(category)).map((category) => ({
       key: category,
       label: libraryCategoryName(category, locale),
-      total: counts.get(category),
     })),
   ]
   const heroName = heroId ? faces.get(heroId)?.name : undefined
+  const listTotal = show === "shorts" ? overview.data?.shortCount : rows.find((row) => row.category === show)?.total
 
   return (
     <div className="wiki-vids">
       <VideosLead channels={overview.data?.channels ?? []} />
       <div className="wiki-vids-bar">
-        <div className="wiki-vids-chips" role="group" aria-label={text("Loại video", "Kind of video")}>
-          {chips.map((chip) => (
-            <button
-              key={chip.key}
-              type="button"
-              aria-pressed={show === chip.key}
-              onClick={() => change("show", chip.key === "all" ? null : chip.key.toLowerCase())}
-            >
-              {chip.label}
-              {chip.total !== undefined && !heroId && <small>{chip.total}</small>}
-            </button>
-          ))}
-        </div>
+        <KindChips
+          chips={chips}
+          chosen={show}
+          onChoose={(key) => change("show", key === "all" ? null : key.toLowerCase())}
+        />
         <HeroFilter faces={faces} chosen={heroId} onChoose={(id) => change("hero", id)} />
       </div>
 
@@ -127,7 +125,7 @@ export function VideosPage() {
         <ShortsShelf
           title={heroName ? `Shorts · ${heroName}` : "Shorts"}
           total={heroId ? undefined : overview.data?.shortCount}
-          shorts={shortList.slice(0, 16)}
+          shorts={shelfShorts}
           faces={faces}
           onAll={() => change("show", "shorts")}
           onOpen={openShort}
@@ -135,7 +133,7 @@ export function VideosPage() {
       )}
       {show === "all" &&
         !heroId &&
-        rows.map((row, index) => (
+        shelves.map((row, index) => (
           <VideoShelf
             key={row.category}
             title={libraryCategoryName(row.category, locale)}
@@ -147,8 +145,17 @@ export function VideosPage() {
             onOpen={openVideo}
           />
         ))}
-      {show === "all" && !heroId && overview.isSuccess && !rows.length && !shortList.length && (
-        <p className="wiki-vids-empty">{text("Chưa có video.", "No videos yet.")}</p>
+      {show === "all" &&
+        !heroId &&
+        overview.isSuccess &&
+        shorts.isSuccess &&
+        !shelves.length &&
+        !shelfShorts.length && <p className="wiki-vids-empty">{text("Chưa có video mới.", "No new videos.")}</p>}
+      {show !== "all" && (
+        <h2 className="wiki-vids-grid-title">
+          {show === "shorts" ? "Shorts" : libraryCategoryName(show, locale)}
+          {!heroId && listTotal !== undefined && <small>{listTotal}</small>}
+        </h2>
       )}
       {show === "shorts" && (
         <VideoGrid
