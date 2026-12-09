@@ -17,10 +17,11 @@ import {
   type PageArcana,
   type PagePiece,
 } from "./arcana-page-model"
-import { ARCANA_COLORS, ARCANA_FAMILIES, arcanaRows, type ArcanaColor, type WarehouseArcana } from "../use-item-catalog"
-import { arcanaFamilyName, arcanaStatName, ArcanaStatLines } from "../warehouse-arcana"
+import { ARCANA_SYMBOLS } from "@aov/ui/lib/arcana-symbols"
+import { ARCANA_COLORS, arcanaRows, type ArcanaColor, type WarehouseArcana } from "../use-item-catalog"
+import { arcanaStatName, ArcanaStatLines } from "../warehouse-arcana"
 import { WarehouseArtwork } from "../warehouse-artwork"
-import { ArcanaColorArt, arcanaColorName } from "../warehouse-parts"
+import { ArcanaColorArt, arcanaColorName, ArcanaSymbolArt, arcanaSymbolName } from "../warehouse-parts"
 import { warehouseStatLabel, warehouseStatValue, type PublishedWarehouseRecord } from "../../../lib/warehouse-types"
 import "./build-arcana.css"
 
@@ -86,7 +87,9 @@ export function BuildArcana({
           onChange={write}
         />
         <ArcanaPicker
+          color={color}
           rows={arcanaRows(pool, { color, tier: String(tier), stats: [] }, locale)}
+          entries={entries}
           title={arcanaGroupLabel(color, tier, locale)}
           page={page}
           arcana={arcana}
@@ -223,9 +226,11 @@ function ArcanaBoard({
   )
 }
 
-/** The top-tier arcana of one color, each with how many of it the page holds. */
+/** The top-tier arcana of one color by the symbol of their picture, each with how many of it the page holds. */
 function ArcanaPicker({
+  color,
   rows,
+  entries,
   title,
   page,
   arcana,
@@ -233,7 +238,10 @@ function ArcanaPicker({
   focused,
   onChange,
 }: {
+  color: ArcanaColor
   rows: ReturnType<typeof arcanaRows>
+  /** Every arcana of the catalog, for the picture of each symbol. */
+  entries: PublishedWarehouseRecord[]
   title: string
   page: PagePiece[]
   arcana: PageArcana[]
@@ -257,12 +265,15 @@ function ArcanaPicker({
         {title}
         <small>{free ? text(`còn ${free} ô`, `${free} slots free`) : text("đã đủ 10 viên", "all 10 filled")}</small>
       </h3>
-      {ARCANA_FAMILIES.map((family) => {
-        const members = rows.filter((row) => row.family === family)
+      {ARCANA_SYMBOLS[color].map((symbol) => {
+        const members = rows.filter((row) => row.symbol === symbol)
         if (!members.length) return null
         return (
-          <div key={family} className="wiki-arcana-picker-group">
-            <h4>{arcanaFamilyName(family, locale)}</h4>
+          <div key={symbol} className="wiki-arcana-picker-group">
+            <h4>
+              <ArcanaSymbolArt color={color} symbol={symbol} entries={entries} />
+              {arcanaSymbolName(symbol, locale)}
+            </h4>
             {members.map(({ entry }) => {
               const count = page.find((piece) => piece.code === entry.code)?.count ?? 0
               const name = arcanaStatName(entry, locale)

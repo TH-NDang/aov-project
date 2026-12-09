@@ -587,12 +587,24 @@
   display: grid;
   gap: 6px;
 }
+/* A group is the arcana that share the symbol of their picture: the heading shows that picture once, then a rule. */
 .wiki-arcana-group > h4 {
+  --wiki-warehouse-art-size: 22px;
+  --wiki-warehouse-art-radius: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   color: var(--aov-muted);
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+.wiki-arcana-group > h4::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--wiki-entry-line);
 }
 .wiki-arcana-group + .wiki-arcana-group > h4 {
   margin-top: 6px;

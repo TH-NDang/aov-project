@@ -1,20 +1,28 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { arcanaGroupLabel, compactArcanaName } from "@aov/ui/components/warehouse/arcana-cards"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
+import { ARCANA_SYMBOLS } from "@aov/ui/lib/arcana-symbols"
 import {
   ARCANA_COLORS,
-  ARCANA_FAMILIES,
   arcanaChosenCodes,
   arcanaFilters,
   arcanaRows,
   type ArcanaColor,
-  type ArcanaFamily,
   type WarehouseArcana,
 } from "./use-item-catalog"
 import { WarehouseArtwork } from "./warehouse-artwork"
 import { WarehouseEntryLink } from "./warehouse-entry-link"
 import { fillStyle } from "@aov/ui/lib/fill-grid"
-import { ArcanaColorArt, arcanaColorName, EmptyGroup, FoldedGroup, GroupHeading, romanTier } from "./warehouse-parts"
+import {
+  ArcanaColorArt,
+  arcanaColorName,
+  ArcanaSymbolArt,
+  arcanaSymbolName,
+  EmptyGroup,
+  FoldedGroup,
+  GroupHeading,
+  romanTier,
+} from "./warehouse-parts"
 import {
   warehouseName,
   warehouseStatLabel,
@@ -25,12 +33,6 @@ import {
 } from "../../lib/warehouse-types"
 // The arcana rows are drawn by the catalog's sheet, also where the Build page shows them without the catalog.
 import "./warehouse-catalogs.css"
-
-const FAMILY_NAMES: Record<ArcanaFamily, [string, string]> = {
-  physical: ["Công vật lý", "Physical"],
-  magic: ["Phép", "Magic"],
-  neutral: ["Trung tính", "Neutral"],
-}
 
 /** An arcana page holds ten of each color, so ten pieces is what one arcana gives when it fills its color. */
 const PIECES_PER_COLOR = 10
@@ -47,7 +49,7 @@ export function arcanaTitle(entry: WarehouseArcana, locale: string) {
     .join(" / ")
 }
 
-type Row = { entry: WarehouseArcana; family: ArcanaFamily }
+type Row = ReturnType<typeof arcanaRows>[number]
 
 const NONE: ReadonlySet<string> = new Set()
 
@@ -120,12 +122,9 @@ export function arcanaStatName(entry: WarehouseArcana, locale: string) {
   return names.length ? names.join(" / ") : arcanaTitle(entry, locale)
 }
 
-export function arcanaFamilyName(family: ArcanaFamily, locale: string) {
-  return wikiText(locale, ...FAMILY_NAMES[family])
-}
-
 /**
- * One tier as columns of rows: a column for each color, or for each stat family once a single color is chosen. A column
+ * One tier as columns of rows: a column for each color, or for each symbol of the color once a single color is chosen.
+ * Within a color the arcana go by the symbol of their picture, so the ones that look alike stand together. A column
  * lists its arcana one to a line, so no row of a grid is ever left half empty.
  */
 function ArcanaTier({
@@ -149,31 +148,35 @@ function ArcanaTier({
   onOpen: (entry: WarehouseEntry, element: HTMLElement) => void
 }) {
   const { locale } = useWikiContext()
-  const family = (key: ArcanaFamily) => wikiText(locale, ...FAMILY_NAMES[key])
+  const chosenColor = ARCANA_COLORS.find((key) => key === color)
+  const symbolGroups = (key: ArcanaColor, members: Row[]) =>
+    ARCANA_SYMBOLS[key].map((symbol) => ({
+      key: symbol,
+      label: arcanaSymbolName(symbol, locale),
+      art: <ArcanaSymbolArt color={key} symbol={symbol} entries={allEntries} />,
+      rows: members.filter((row) => row.symbol === symbol),
+    }))
   const columns: {
     key: string
     title: string
     art?: ReactNode
-    groups: { key: string; label: string; rows: Row[] }[]
-  }[] = color
-    ? ARCANA_FAMILIES.map((key) => ({
+    groups: { key: string; label: string; art?: ReactNode; rows: Row[] }[]
+  }[] = chosenColor
+    ? symbolGroups(chosenColor, rows).map(({ key, label, art, rows: members }) => ({
         key,
-        title: family(key),
-        groups: [{ key, label: "", rows: rows.filter((row) => row.family === key) }],
+        title: label,
+        art,
+        groups: [{ key, label: "", rows: members }],
       }))
-    : ARCANA_COLORS.map((key: ArcanaColor) => {
-        const members = rows.filter((row) => row.entry.content.color === key)
-        return {
+    : ARCANA_COLORS.map((key: ArcanaColor) => ({
+        key,
+        title: wikiText(locale, `Ngọc ${arcanaColorName(key, locale)}`, `${arcanaColorName(key, locale)} arcana`),
+        art: <ArcanaColorArt color={key} entries={allEntries} />,
+        groups: symbolGroups(
           key,
-          title: wikiText(locale, `Ngọc ${arcanaColorName(key, locale)}`, `${arcanaColorName(key, locale)} arcana`),
-          art: <ArcanaColorArt color={key} entries={allEntries} />,
-          groups: ARCANA_FAMILIES.map((member) => ({
-            key: member,
-            label: family(member),
-            rows: members.filter((row) => row.family === member),
-          })),
-        }
-      })
+          rows.filter((row) => row.entry.content.color === key),
+        ),
+      }))
   const shown = columns
     .map((column) => ({ ...column, groups: column.groups.filter((group) => group.rows.length) }))
     .filter((column) => column.groups.length)
@@ -188,7 +191,12 @@ function ArcanaTier({
           </h3>
           {column.groups.map((group) => (
             <div key={group.key} className="wiki-arcana-group">
-              {group.label && column.groups.length > 1 && <h4>{group.label}</h4>}
+              {group.label && column.groups.length > 1 && (
+                <h4>
+                  {group.art}
+                  {group.label}
+                </h4>
+              )}
               <div
                 className="wiki-arcana-rows"
                 // A column on its own has the whole width, so its rows spread over several columns.

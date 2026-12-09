@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { arcanaSymbol, type ArcanaSymbol } from "@aov/ui/lib/arcana-symbols"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import type { ArcanaColor, WarehouseArcana } from "./use-item-catalog"
@@ -24,6 +25,43 @@ export function ArcanaColorArt({ color, entries }: { color: ArcanaColor; entries
   const sample = entries
     .filter((entry): entry is WarehouseArcana => entry.kind === "arcana" && entry.content.color === color)
     .sort((a, b) => b.content.tier - a.content.tier || a.code.localeCompare(b.code))[0]
+  return sample ? <WarehouseArtwork entry={sample} kind="arcana" className="wiki-warehouse-chip-art" /> : null
+}
+
+const ARCANA_SYMBOL_NAMES: Record<ArcanaSymbol, [string, string]> = {
+  crown: ["Vương miện", "Crown"],
+  sigil: ["Ấn phép", "Sigil"],
+  feather: ["Lông vũ", "Feather"],
+  sword: ["Kiếm", "Sword"],
+  drop: ["Giọt máu", "Blood drop"],
+  heart: ["Trái tim", "Heart"],
+  bolt: ["Tia chớp", "Lightning"],
+}
+
+/** The symbol at the heart of an arcana's picture, by its name. */
+export function arcanaSymbolName(symbol: ArcanaSymbol, locale: string) {
+  return wikiText(locale, ...ARCANA_SYMBOL_NAMES[symbol])
+}
+
+/**
+ * The picture a symbol of one color stands for. It is the tier I one: the symbol is the same in every tier, and the
+ * lowest tier is the one every kind of arcana has.
+ */
+export function ArcanaSymbolArt({
+  color,
+  symbol,
+  entries,
+}: {
+  color: ArcanaColor
+  symbol: ArcanaSymbol
+  entries: PublishedWarehouseRecord[]
+}) {
+  const sample = entries
+    .filter(
+      (entry): entry is WarehouseArcana =>
+        entry.kind === "arcana" && entry.content.color === color && arcanaSymbol(entry.content) === symbol,
+    )
+    .sort((a, b) => a.content.tier - b.content.tier || a.code.localeCompare(b.code))[0]
   return sample ? <WarehouseArtwork entry={sample} kind="arcana" className="wiki-warehouse-chip-art" /> : null
 }
 
