@@ -574,7 +574,8 @@ Response có cấu trúc:
 Entry = {
   heroId, heroCode, heroName, heroHead?, skinKey, name, actualLocale?, rarityCode?,
   badge?: {code, name, actualLocale, icon?, group?}, portrait?, head?, art?,
-  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER, voucherPrice?}
+  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER, voucherPrice?},
+  release?: {releasedOn, datePrecision: DAY|MONTH|YEAR, sourceUrl?}
 }
 ```
 
@@ -584,7 +585,10 @@ thì dùng mã. Wiki lọc theo bậc đọc từ tiền tố mã nhãn (`a`, `s
 có bậc vừa có chủ đề (S+ AOV Day 2024, SS Giáp Thìn) được xếp vào nhóm chủ đề (V106). `acquisition` là bước cửa hàng
 đã duyệt mới nhất của trang phục ở thị trường `region` tính đến hôm nay, như trang tướng đọc (mục cửa hàng tướng); bước
 `UNKNOWN` hoặc chưa có bước nào trả null. Thời điểm danh mục chọn (mùa, variant) không đổi cách sở hữu. Sửa cửa hàng
-ghi audit `HERO_SHOP`, một loại aggregate làm mới cache danh mục.
+ghi audit `HERO_SHOP`, một loại aggregate làm mới cache danh mục. `release` là ngày trang phục ra mắt ở thị trường
+`region` ([ADR-052](adr/ADR-052-ngay-ra-mat-tuong-va-trang-phuc.md)); `releasedOn` là ngày 1 của tháng hoặc năm khi
+`datePrecision` là `MONTH` hoặc `YEAR`; chưa ghi thì không có trường này. Wiki xếp thư viện theo tháng ra mắt và đưa các
+trang phục mới ra mắt lên ảnh bìa từ trường này.
 
 Các trường ảnh dùng `MediaAssetReference`; ảnh thiếu, chưa có phiên bản hoặc không còn dùng được trả
 `null`. Ảnh bậc được chọn từ đúng bản dịch của nhãn, không thay bằng icon của ngôn ngữ khác nếu nhãn
@@ -2037,6 +2041,49 @@ Công khai. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; `locale` sai
 `{id, kind, happenedOn, datePrecision, patchVariantId?, formerName?, sourceUrl?, locale, title, body, images}` với lời
 theo `locale` và ngôn ngữ dự phòng thường dùng (`locale` là ngôn ngữ thật của lời); ảnh không còn dùng được bị bỏ qua.
 Wiki gộp các mục này với lần ra mắt và các đợt làm lại đọc từ `GET /heroes/{heroId}/changes`.
+
+Tham số `region` (mặc định `VN`) chọn thị trường của `release`: ngày tướng ra mắt ở thị trường đó
+`{releasedOn, datePrecision, sourceUrl?}`, không có khi chưa ghi (mục 39e). Response là `{items, release?}`.
+
+### 39e. Ngày ra mắt của tướng và trang phục
+
+[ADR-052](adr/ADR-052-ngay-ra-mat-tuong-va-trang-phuc.md).
+
+```http
+GET /api/wiki/v1/admin/heroes/{heroId}/releases?region=VN
+```
+
+Quyền `catalog:read`. Trả `{region, hero?, skins: [Item]}`, `hero` là ngày của chính tướng (null khi chưa ghi), `skins`
+theo `skinKey`. `Item = {skinKey?, releasedOn, datePrecision, sourceUrl?, note?, version, updatedAt}`.
+
+```http
+PUT    /api/wiki/v1/admin/heroes/{heroId}/releases/hero?region=VN
+PUT    /api/wiki/v1/admin/heroes/{heroId}/releases/skins/{skinKey}?region=VN
+DELETE /api/wiki/v1/admin/heroes/{heroId}/releases/hero?region=VN&expectedVersion=N
+DELETE /api/wiki/v1/admin/heroes/{heroId}/releases/skins/{skinKey}?region=VN&expectedVersion=N
+```
+
+Quyền `hero:write`, có hiệu lực ngay, không cần xuất bản lại tướng. PUT nhận
+`{releasedOn, datePrecision?, sourceUrl?, note?, expectedVersion?}` và trả `Item`: lần ghi đầu không gửi
+`expectedVersion`, lần sửa gửi đúng `version` đã đọc. DELETE trả 204.
+
+- `datePrecision` mặc định `DAY`; `MONTH` và `YEAR` lưu `releasedOn` về ngày 1 của tháng hoặc năm.
+- `sourceUrl` (tối đa 2048 ký tự) phải là link http(s); `note` tối đa 500 ký tự. `region` phải là 2–16 chữ in hoa. Sai
+  trả 422 `HERO_INVALID_CONTENT`.
+- Đã có ngày mà không gửi hoặc gửi sai `expectedVersion` trả 409 `HERO_RELEASE_CONFLICT`; chưa có ngày mà gửi
+  `expectedVersion`, hoặc DELETE ngày chưa có, trả 404 `HERO_RELEASE_NOT_FOUND`. Tướng không tồn tại trả 404
+  `HERO_NOT_FOUND`; trang phục không thuộc tướng trả 404 `HERO_SKIN_NOT_FOUND`.
+- Mỗi lần ghi, xóa có audit `HERO_RELEASE_SAVED`, `HERO_RELEASE_REMOVED` (aggregate `HERO_RELEASE`).
+
+```http
+POST /api/wiki/v1/admin/hero-releases/import?region=VN
+```
+
+Quyền `hero:write`. Nhận `{replace, releases: [{heroId, skinKey?, releasedOn, datePrecision?, sourceUrl?, note?}]}`, 1–500
+dòng của một thị trường, ghi trong một transaction. Dòng chưa có thì tạo; dòng đã ghi giống hệt tính là không đổi; dòng
+đã ghi khác chỉ được sửa khi `replace` là `true`, nếu không thì bỏ qua. Trả `{created, updated, unchanged, skipped}`.
+Một tướng hoặc trang phục xuất hiện hai lần trả 422 `HERO_INVALID_CONTENT`; tướng hay trang phục không có thật trả 404
+như trên và không ghi gì. Mỗi tướng có dòng được ghi có một audit `HERO_RELEASES_IMPORTED` `{region, releases}`.
 
 ---
 

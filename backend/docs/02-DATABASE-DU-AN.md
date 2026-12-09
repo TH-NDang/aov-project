@@ -798,6 +798,29 @@ tối đa 2000 ký tự. `hero.hero_history_image`: ảnh của dấu ấn theo 
 `media.media_asset`, không trùng trong một dấu ấn) và `label` tối đa 80 ký tự. Hai bảng xóa theo dấu ấn
 (`ON DELETE CASCADE`).
 
+### Ngày ra mắt của tướng và trang phục
+
+`hero.hero_release` (migration `V107`, [ADR-052](adr/ADR-052-ngay-ra-mat-tuong-va-trang-phuc.md)): tướng và từng trang
+phục ra mắt khi nào ở một thị trường. Đây là dữ liệu biên tập như cửa hàng: sửa là có hiệu lực ngay, không đi theo patch.
+
+| Column | Type |
+|---|---|
+| id | UUID PK |
+| hero_id | UUID NOT NULL, FK → `hero.hero(id)` |
+| skin_key | VARCHAR(64) NULL — null là ngày ra mắt của chính tướng; có giá trị thì FK `(hero_id, skin_key)` → `hero.hero_skin` |
+| region_code | VARCHAR(16) NOT NULL — mã thị trường (`VN`, `TW`…), chữ in hoa |
+| released_on | DATE NOT NULL — ngày 1 của tháng hoặc năm khi chỉ biết tới tháng, năm (CHECK) |
+| date_precision | VARCHAR(8): `DAY`, `MONTH`, `YEAR` |
+| source_url | TEXT NULL, tối đa 2048 ký tự — nơi đọc được ngày |
+| note | VARCHAR(500) NULL — ghi chú nội bộ, không ra API công khai |
+| lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
+| created_at, updated_at | TIMESTAMPTZ |
+| updated_by_issuer, updated_by_subject | TEXT |
+
+Mỗi tướng, trang phục và thị trường có một dòng (`UNIQUE NULLS NOT DISTINCT (hero_id, skin_key, region_code)`), nên
+dòng của chính tướng (`skin_key` null) cũng chỉ có một. Index `(region_code, hero_id)` phục vụ danh mục trang phục đọc
+một thị trường. Sửa ghi audit `HERO_RELEASE` (một aggregate làm mới cache danh mục).
+
 `UNIQUE(hero_id, asset_id)`. Sửa và xóa được; xóa chỉ bỏ liên kết, ảnh vẫn ở media.
 
 ---
