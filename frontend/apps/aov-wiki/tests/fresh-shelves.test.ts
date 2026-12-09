@@ -43,6 +43,21 @@ test("shelves follow the order of the category chips, not the order they came in
   )
 })
 
+test("shelves with a video this month lead the quieter ones", () => {
+  const shelves = freshShelves(
+    [
+      row("GUIDE", [video("guide", "GUIDE", 70)]),
+      row("HIGHLIGHT", [video("play", "HIGHLIGHT", 50)]),
+      row("ESPORTS", [video("match", "ESPORTS", 2)]),
+    ],
+    now,
+  )
+  assert.deepEqual(
+    shelves.map((shelf) => shelf.category),
+    ["ESPORTS", "HIGHLIGHT", "GUIDE"],
+  )
+})
+
 test("the start of the library shows the Shorts of the last month", () => {
   assert.deepEqual(
     freshShorts([video("new", "OTHER", 2), video("old", "OTHER", 45)], now).map((item) => item.id),
