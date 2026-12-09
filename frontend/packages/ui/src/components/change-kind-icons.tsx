@@ -1,5 +1,8 @@
 import type { ComponentType } from "react"
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   BugOff,
   Database,
   Hammer,
@@ -38,6 +41,16 @@ export const changeKindIcons = {
 
 // A hero joining the game wears the same mark as a new item.
 const ALIASES: Record<string, keyof typeof changeKindIcons> = { ADJUST: "ADJUSTMENT", BUG_FIX: "FIX", RELEASE: "ADDED" }
+
+/**
+ * The mark of which way a value's number moved: a plain arrow, so it is never read as the rising or falling line of a
+ * buff or a nerf. Whether the move helped the hero is the colour it is drawn in.
+ */
+export const valueDirectionIcons = {
+  up: ArrowUp,
+  down: ArrowDown,
+  mixed: ArrowUpDown,
+} satisfies Record<string, ChangeKindIcon>
 
 /** The mark for a change kind, or undefined for a kind that has none. */
 export function changeKindIcon(kind: string): ChangeKindIcon | undefined {
