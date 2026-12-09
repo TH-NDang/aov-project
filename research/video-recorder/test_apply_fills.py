@@ -90,6 +90,17 @@ class MergedTest(unittest.TestCase):
         self.assertEqual(done, [])
         self.assertEqual(content, recorded)
 
+    def test_a_side_without_bans_takes_the_bans_of_the_filled_draft(self):
+        d = draft(110, 120, 130)
+        d["turns"] = [{"order": 1, "kind": "BAN", "side": "RED", "hero": {"id": "b1", "name": "Keera"},
+                       "atSecond": 105}] + [dict(t, order=t["order"] + 1) for t in d["turns"]]
+
+        content, done = merged(game(), {"draft": d})
+
+        self.assertEqual(done, ["draft", "bans"])
+        self.assertEqual(content["sides"][1]["bans"], [{"id": "b1", "name": "Keera"}])
+        self.assertNotIn("bans", content["sides"][0])
+
 
 def step(item, at, replaces=None, parts=None):
     return {"item": {"id": item}, "atSeconds": at, "replaces": [{"id": r} for r in replaces or []],

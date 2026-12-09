@@ -12,7 +12,9 @@ One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} whe
 Players come from the pick cards, else from the observer panel during play (read with the draft by run_unread.py,
 or alone for timed games by run_panel.py); spells and emblems from the panel. A seat
 the record gives to another player than the video shows is not changed: it is listed in out/seat_conflicts.jsonl
-for the owner to look at.
+for the owner to look at. A game found in the video can be paired with the wrong record (games are paired by how long
+they last): when most heroes its draft cards show are none of the record's picks, nothing of it is filled and it is
+listed in out/wrong_records.jsonl.
 A read hero ("hero" of a turn, build or player) is written as the game's record names it, by its name alone where the
 record has no id (games imported from Liquipedia), so that the writer finds its seat.
 Fills are built from the laptop copy only to say what there is; the writer checks every one against the live game.
@@ -144,6 +146,16 @@ def as_recorded(names: hero_names.Names, record: dict | None, side: str, hero_id
                                                                                  "name": by_id[hero_id]["name"]}
 
 
+def wrong_record(cards: list[dict], resolved: dict, least: int = 6) -> tuple[bool, int, int]:
+    """Whether a found game was paired with another game's record: at least `least` heroes on its draft cards and
+    fewer than half of them among the record's picks (either side: some records do not know the sides). Returns that,
+    how many heroes the cards show and how many of them the record picks."""
+    shown = {c["hero"] for c in cards if c.get("hero")}
+    picks = set(draft.pool_of(resolved, "PICK", "BLUE")) | set(draft.pool_of(resolved, "PICK", "RED"))
+    inside = len(shown & picks)
+    return len(shown) >= least and 2 * inside < len(shown), len(shown), inside
+
+
 def main():
     things = catalog.things(WIKI, "VN", "vi-VN")
     by_id = {t["id"]: t for t in things}
@@ -165,6 +177,7 @@ def main():
     panels = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "panel", "*.json"))]
     by_game = records(sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"}))
     conflicts = []
+    wrong = []
 
     def add_panel(r: dict, cards: list[dict], card_conflicts: bool) -> None:
         """Adds to the game's fills the players the cards read and, after them, the panel's players, spells and
@@ -188,6 +201,13 @@ def main():
     for r in unread:
         if r.get("status") != "OK":
             continue
+        record = by_game.get(r["gameId"])
+        if record is not None:
+            is_wrong, shown, inside = wrong_record((r.get("draft") or {}).get("cards") or [], names.resolved(record))
+            if is_wrong:
+                wrong.append({"id": r["gameId"], "tournament": r.get("tournament") or "", "video": r.get("video"),
+                              "start": r["found"]["start"], "heroesShown": shown, "inRecord": inside})
+                continue
         g = fills.setdefault(r["gameId"], {})
         tournaments[r["gameId"]] = r.get("tournament") or ""
         found = r["found"]
@@ -198,7 +218,6 @@ def main():
         # Results read before the reader cleared seconds out of turn order and held turns to the game's record.
         raw = [dict(t) for t in d["turns"]]
         draft.drop_out_of_order(raw)
-        record = by_game.get(r["gameId"])
         if record is not None:
             draft.agree(raw, names.resolved(record))
         turns = [{"order": t["order"], "kind": t["kind"], "side": t["side"],
@@ -228,11 +247,15 @@ def main():
     with open(os.path.join(OUT, "seat_conflicts.jsonl"), "w", encoding="utf-8") as handle:
         for c in conflicts:
             handle.write(json.dumps(c, ensure_ascii=False) + "\n")
+    with open(os.path.join(OUT, "wrong_records.jsonl"), "w", encoding="utf-8") as handle:
+        for w in wrong:
+            handle.write(json.dumps(w, ensure_ascii=False) + "\n")
     kinds = {}
     for g in fills.values():
         for k in g:
             kinds[k] = kinds.get(k, 0) + 1
-    print(len(fills), "games", kinds, len(conflicts), "seats read as another player than recorded")
+    print(len(fills), "games", kinds, len(conflicts), "seats read as another player than recorded,", len(wrong),
+          "games paired with another game's record")
 
 
 if __name__ == "__main__":
