@@ -1,15 +1,22 @@
 import { changeKindTone } from "@aov/ui/lib/change-kinds"
 import { useQueries } from "@tanstack/react-query"
 import type { CSSProperties } from "react"
+import { useSearchParams } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { CatalogShowcase } from "../../components/catalog-showcase"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-context"
 import { changeSetKind } from "../../lib/wiki-change-format"
-import { patchChangesQuery, releaseDateValue, type PatchChangeRow, type PatchRelease } from "../../lib/updates-api"
+import { patchChangesQuery, releaseDateValue, type PatchRelease } from "../../lib/updates-api"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { patchDayLabel } from "../../lib/patch-day-label"
+import { UpdatesPulse } from "./updates-showcase-pulse"
+import { UpdatesRoad } from "./updates-showcase-road"
+import { UpdatesSpotlight } from "./updates-showcase-spotlight"
+import { useShowcaseStops, type HeroFace, type HeroRow } from "./updates-showcase-stops"
 import "./updates-showcase.css"
+
+export type { HeroFace, HeroRow } from "./updates-showcase-stops"
 
 /** How many of the latest updates stand on the timeline. */
 const STOPS = 5
@@ -17,13 +24,66 @@ const STOPS = 5
 /** How many faces stand over a stop before the rest are counted. */
 const FACES = 4
 
-export interface HeroFace {
-  name: string
-  image?: string
+/** How many of the latest updates the road and the pulse show. */
+const ROAD = 7
+const PULSE = 6
+
+/**
+ * The head of the patch notes, in one of the looks offered for review (`?show=a` spotlight, `b` road, `c` pulse); the
+ * current timeline otherwise.
+ */
+export function UpdatesShowcase(props: {
+  /** Newest first, as the list below shows them. */
+  releases: readonly PatchRelease[]
+  variants: ReadonlyMap<string, WikiPatch>
+  faces: ReadonlyMap<string, HeroFace>
+}) {
+  const [params] = useSearchParams()
+  const look = params.get("show")
+  if (look === "a") return <SpotlightHead {...props} />
+  if (look === "b") return <ListHead {...props} size={ROAD} Look={UpdatesRoad} />
+  if (look === "c") return <ListHead {...props} size={PULSE} Look={UpdatesPulse} />
+  return <UpdatesLine {...props} />
 }
 
-/** A hero that is a form of another hero names its holder, whose picture stands in when the form has none listed. */
-export type HeroRow = PatchChangeRow & { holderId?: string }
+function useHeadText(count: number) {
+  const text = useWikiText()
+  return {
+    title: text("Ghi chú cập nhật", "Patch notes"),
+    count: count ? text(`${count} bản cập nhật`, count === 1 ? "1 update" : `${count} updates`) : undefined,
+  }
+}
+
+function SpotlightHead({
+  releases,
+  variants,
+  faces,
+}: {
+  releases: readonly PatchRelease[]
+  variants: ReadonlyMap<string, WikiPatch>
+  faces: ReadonlyMap<string, HeroFace>
+}) {
+  const current = releases.find((release) => variants.get(release.variantId)?.isCurrent) ?? releases[0]
+  const [stop] = useShowcaseStops(current ? [current] : [], variants, faces)
+  return <UpdatesSpotlight stop={stop} {...useHeadText(releases.length)} />
+}
+
+function ListHead({
+  releases,
+  variants,
+  faces,
+  size,
+  Look,
+}: {
+  releases: readonly PatchRelease[]
+  variants: ReadonlyMap<string, WikiPatch>
+  faces: ReadonlyMap<string, HeroFace>
+  size: number
+  Look: typeof UpdatesRoad
+}) {
+  const stops = useShowcaseStops(releases.slice(0, size).reverse(), variants, faces)
+  return <Look stops={stops} {...useHeadText(releases.length)} />
+}
 
 /**
  * The head of the patch notes: the title and the number of updates in the top left corner, and under them a timeline
@@ -31,7 +91,7 @@ export type HeroRow = PatchChangeRow & { holderId?: string }
  * day under it and over it the faces of a few heroes it changed, each ringed in the colour of its change. The update
  * in force glows. While the list loads the head has its text only.
  */
-export function UpdatesShowcase({
+function UpdatesLine({
   releases,
   variants,
   faces,
