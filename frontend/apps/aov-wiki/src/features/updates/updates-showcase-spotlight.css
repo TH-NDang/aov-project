@@ -100,12 +100,15 @@
   background: currentColor;
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 25%, transparent);
 }
+/* The season, a small plate beside the state rather than joined to it. */
 .wiki-updates-spot-season {
-  color: var(--aov-muted);
-}
-.wiki-updates-spot-season::before {
-  content: "·";
-  margin-right: 6px;
+  margin-left: 4px;
+  padding: 0 8px;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  background: color-mix(in srgb, var(--aov-text) 9%, transparent);
+  color: var(--aov-text-soft);
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 .wiki-updates-spot-name {
   font: 700 1.375rem/1.75rem var(--wiki-font-display);
