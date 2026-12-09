@@ -26,7 +26,7 @@ const FACES = 4
 
 /** How many of the latest updates the road and the pulse show. */
 const ROAD = 7
-const PULSE = 6
+const PULSE = { wide: 6, compact: 5 }
 
 /**
  * The head of the patch notes, in one of the looks offered for review (`?show=a` spotlight, `b` road, `c` pulse); the
@@ -42,7 +42,7 @@ export function UpdatesShowcase(props: {
   const look = params.get("show")
   if (look === "a") return <SpotlightHead {...props} />
   if (look === "b") return <ListHead {...props} size={ROAD} Look={UpdatesRoad} />
-  if (look === "c") return <ListHead {...props} size={PULSE} Look={UpdatesPulse} />
+  if (look === "c") return <PulseHead {...props} />
   return <UpdatesLine {...props} />
 }
 
@@ -66,6 +66,14 @@ function SpotlightHead({
   const current = releases.find((release) => variants.get(release.variantId)?.isCurrent) ?? releases[0]
   const [stop] = useShowcaseStops(current ? [current] : [], variants, faces)
   return <UpdatesSpotlight stop={stop} {...useHeadText(releases.length)} />
+}
+
+function PulseHead(props: {
+  releases: readonly PatchRelease[]
+  variants: ReadonlyMap<string, WikiPatch>
+  faces: ReadonlyMap<string, HeroFace>
+}) {
+  return <ListHead {...props} size={PULSE[usePageLayout()]} Look={UpdatesPulse} />
 }
 
 function ListHead({

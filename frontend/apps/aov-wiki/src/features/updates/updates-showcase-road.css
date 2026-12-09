@@ -147,22 +147,20 @@
 .wiki-updates-road-gate::before {
   content: "";
   position: absolute;
-  top: calc(var(--kinds) + 4px);
-  height: calc(var(--medal-box) + 4px);
+  top: -24px;
+  height: calc(var(--kinds) + var(--medal-box) + 34px);
   border-left: 1px dashed color-mix(in srgb, var(--wiki-edge) 70%, transparent);
 }
 .wiki-updates-road-gate span {
   font: 600 0.75rem/1.25rem var(--wiki-font-reading);
   position: absolute;
-  top: -6px;
+  top: -26px;
   left: 0;
-  padding: 0 8px;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
-  border-radius: var(--aov-radius-pill);
-  background: var(--aov-wiki-bar);
+  padding: 0 10px 0 7px;
+  border-radius: 0 var(--aov-radius-pill) var(--aov-radius-pill) 0;
+  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--aov-wiki-bar));
   color: var(--aov-wiki-gold);
   white-space: nowrap;
-  transform: translateX(-50%);
 }
 
 /* Phones: the road runs under the count, a fixed width for each stop, swiping sideways and stopping on a stop. */
@@ -170,8 +168,8 @@
   --medal: 46px;
   --medal-box: 56px;
   width: calc(100% + 2 * var(--wiki-gutter));
-  margin: 18px calc(-1 * var(--wiki-gutter)) 0;
-  padding: 14px var(--wiki-gutter) 2px;
+  margin: 10px calc(-1 * var(--wiki-gutter)) 0;
+  padding: 30px var(--wiki-gutter) 2px;
   overflow-x: auto;
   scroll-padding: 0 var(--wiki-gutter);
   scroll-snap-type: x mandatory;
@@ -183,9 +181,6 @@
 .wiki-catalog-showcase[data-layout="compact"] .wiki-updates-road-stop {
   flex: 0 0 96px;
   scroll-snap-align: end;
-}
-.wiki-catalog-showcase[data-layout="compact"] .wiki-updates-road-gate span {
-  top: -14px;
 }
 .wiki-catalog-showcase[data-layout="compact"] .wiki-updates-road-kinds {
   gap: 6px;

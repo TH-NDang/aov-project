@@ -11,8 +11,8 @@ import { patchDayLabel } from "../../lib/patch-day-label"
 import type { ShowcaseStop, StopHero } from "./updates-showcase-stops"
 import "./updates-showcase-pulse.css"
 
-/** How many faces a side of a column stacks before it counts the rest. */
-const STACK = { wide: 4, compact: 3 }
+/** How many faces a side of a column holds before it counts the rest: two rows of three, or one file of three. */
+const STACK = { wide: 6, compact: 3 }
 
 /** The kinds that stand over the line and under it; every other kind is counted at the column's foot. */
 const ABOVE = "BUFF"
@@ -23,7 +23,8 @@ const BELOW = "NERF"
  * oldest on the left, its day on the line. The heroes it made stronger stack up over the line and the heroes it made
  * weaker hang under it, so a season's swings read at a glance; the other kinds (reworks, new heroes, fixes) are a mark
  * and a number at the column's foot. The update in force stands in a faint light. Each column opens its update. On
- * phones the columns fill the width under the count, with smaller faces.
+ * wide screens the columns run under the title across the whole banner, the faces three abreast; on phones they fill
+ * the width under the count, one face abreast.
  */
 export function UpdatesPulse({ stops, title, count }: { stops: ShowcaseStop[]; title: string; count?: string }) {
   const layout = usePageLayout()

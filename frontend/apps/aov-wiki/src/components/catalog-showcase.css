@@ -66,7 +66,9 @@
     linear-gradient(90deg, color-mix(in srgb, var(--aov-bg) 55%, transparent), transparent 55%);
 }
 .wiki-catalog-showcase[data-layout="compact"] .wiki-catalog-showcase-text {
+  min-width: 0;
   max-width: none;
+  flex: 1 1 auto;
 }
 
 /* Wide screens: a framed banner, its text placed where the page's scene leaves room for it. */
