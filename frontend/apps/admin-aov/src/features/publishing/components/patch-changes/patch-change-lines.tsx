@@ -6,7 +6,8 @@ import { backendRequest } from "@/app/auth/session"
 import { confirmAction } from "@/components/confirm-dialog"
 import { errorMessage } from "@/lib/api/errors"
 import { control } from "../editing/fields"
-import { ChangeKindBadge } from "./hero-change-badges"
+import { ChangeKindBadge, KindMismatchNote, ValueChangeBadge } from "./hero-change-badges"
+import { changeMovement, fieldPolarity, skillRankCountOfKey } from "@aov/ui/lib/change-direction"
 import { cn } from "@aov/ui/lib/utils"
 import { AdminEntityText } from "../../../terminology/catalog"
 import { selectSkillTranslation } from "../../model/skills/hero-skills"
@@ -15,7 +16,7 @@ import { SOURCE_LABELS, UNIT_LABELS, isHttpUrl, statLabel } from "../../model/pa
 import { skillFieldLabel } from "@/features/publishing/model/skills/skill-field-labels"
 import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import { SkillChangeList } from "../skills/skill-change-list"
-import { compareSkillRanks, mechanicSkillKey, splitSkillRanks } from "@aov/ui/lib/skill-rank-values"
+import { compareSkillRanks, mechanicSkillKey, skillRankCount, splitSkillRanks } from "@aov/ui/lib/skill-rank-values"
 import { SkillRankComparison, SkillRankPartsComparison } from "../skills/skill-rank-table"
 import { ROLES, type ChangeSource, type Content, type Role, type Skill } from "@/lib/hero-types"
 import { publishingKeys } from "@/lib/api/publishing-api"
@@ -49,6 +50,33 @@ export interface RecordedChangeSet {
 
 export function KindBadge({ kind, className }: { kind: string; className?: string }) {
   return <ChangeKindBadge kind={kind} className={className} />
+}
+
+/**
+ * The mark of one change line. When its numbers can be read it says which way they went, coloured by what that did to
+ * the hero, and notes a label that says the opposite; otherwise it shows the line's own label.
+ */
+function LineMark({ change, skill, subject }: { change: RecordedChange; skill?: Skill; subject: string }) {
+  const line = {
+    changeKind: change.changeKind,
+    skillKey: typeof change.skillKey === "string" ? change.skillKey : null,
+    fieldKey: typeof change.fieldKey === "string" ? change.fieldKey : null,
+    statKey: typeof change.statKey === "string" ? change.statKey : null,
+    oldValue: change.oldValue,
+    newValue: change.newValue,
+  }
+  const ranks = change.type === "HERO_SKILL_CHANGE" ? (skillRankCount(skill) ?? skillRankCountOfKey(line.skillKey)) : 1
+  const movement = changeMovement(line, ranks)
+  if (!movement) return <KindBadge kind={change.changeKind} />
+  const effect = movement.effect
+  const opposite =
+    (change.changeKind === "BUFF" && effect === "NERF") || (change.changeKind === "NERF" && effect === "BUFF")
+  return (
+    <>
+      <ValueChangeBadge movement={movement} storedKind={change.changeKind} subject={subject} />
+      {opposite && <KindMismatchNote storedKind={change.changeKind} effect={effect} />}
+    </>
+  )
 }
 
 /** How a change was recorded. Patch notes cite the links of their patch, so a hero's change carries none of its own. */
@@ -165,7 +193,7 @@ export function ChangeLines({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="font-medium">{subject}</span>
-                <KindBadge kind={change.changeKind} />
+                <LineMark change={change} skill={skill} subject={subject} />
               </div>
               {detail && <span className="block whitespace-pre-wrap text-muted-foreground">{detail}</span>}
               {change.type === "HERO_MECHANIC_CHANGE" && (
@@ -181,11 +209,17 @@ export function ChangeLines({
                     data={parts}
                     label={skillFieldLabel(String(change.fieldKey))}
                     locale={locale}
+                    polarity={fieldPolarity(String(change.fieldKey))}
                   />
                 </div>
               ) : ranks ? (
                 <div className="mt-2">
-                  <SkillRankComparison data={ranks} label={skillFieldLabel(String(change.fieldKey))} locale={locale} />
+                  <SkillRankComparison
+                    data={ranks}
+                    label={skillFieldLabel(String(change.fieldKey))}
+                    locale={locale}
+                    polarity={fieldPolarity(String(change.fieldKey))}
+                  />
                 </div>
               ) : (
                 (before !== undefined || after !== undefined) &&

@@ -1,6 +1,14 @@
 import { useState, type ComponentType } from "react"
 import { ArrowUpRight, ChevronDown, Ellipsis, GitCompareArrows } from "lucide-react"
-import { changeKindIcons } from "@aov/ui/components/change-kind-icons"
+import { changeKindIcons, valueDirectionIcons } from "@aov/ui/components/change-kind-icons"
+import {
+  changeEffectLabel,
+  movementTone,
+  movementVerdict,
+  valueDirectionLabel,
+  type ChangeEffect,
+  type ValueDirection,
+} from "@aov/ui/lib/change-direction"
 import { Button } from "@aov/ui/components/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@aov/ui/components/tooltip"
@@ -64,6 +72,57 @@ export function ChangeKindBadge({
     >
       <Icon className="size-4 shrink-0" aria-hidden />
       <span className={compact ? "sr-only" : ""}>{label}</span>
+    </span>
+  )
+}
+
+/**
+ * A change line whose numbers can be read: which way the number went (an arrow and the word for higher or lower), in
+ * the colour of what that did to the hero, so a shorter cooldown reads "lower, stronger" and never as a rising cooldown.
+ */
+export function ValueChangeBadge({
+  movement,
+  storedKind,
+  subject,
+}: {
+  movement: { direction: Exclude<ValueDirection, "same">; effect: ChangeEffect | null }
+  /** The editor's own label of the line, which colours a change the numbers alone cannot rate. */
+  storedKind?: string | null
+  /** What changed, such as the cooldown, for the tooltip. */
+  subject: string
+}) {
+  const { colors } = useChangeColors()
+  const tone = movementTone(movement, storedKind)
+  const Icon = valueDirectionIcons[movement.direction]
+  const word = valueDirectionLabel(movement.direction, "vi-VN")
+  const effect = movementVerdict(movement, storedKind)
+  const result = movement.direction !== "mixed" && effect ? changeEffectLabel(effect, "vi-VN") : null
+  return (
+    <span
+      data-value-direction={movement.direction}
+      data-change-kind={tone}
+      title={[`${subject}: ${word.toLocaleLowerCase("vi-VN")}`, effect && changeEffectLabel(effect, "vi-VN")]
+        .filter(Boolean)
+        .join(" · ")}
+      className={`type-label inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 ${changeTone(tone, colors)}`}
+    >
+      <Icon className="size-4 shrink-0" aria-hidden />
+      {word}
+      {result && <span className="font-normal opacity-80">· {result}</span>}
+    </span>
+  )
+}
+
+/** A line labelled the opposite of what its numbers did, so an editor can correct the label. */
+export function KindMismatchNote({ storedKind, effect }: { storedKind: string; effect: "BUFF" | "NERF" }) {
+  const stored = kindStyles[normalizeChangeKind(storedKind)].label
+  return (
+    <span
+      role="note"
+      className="type-meta inline-flex items-center gap-1 text-(--aov-warning)"
+      title={`Nhãn đang ghi "${stored}" nhưng số liệu cho thấy tướng ${changeEffectLabel(effect, "vi-VN")}.`}
+    >
+      Nhãn ghi "{stored}", số liệu ngược lại
     </span>
   )
 }
