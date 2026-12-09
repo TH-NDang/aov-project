@@ -16,6 +16,9 @@ import com.wikiaov.hero.internal.badges.domain.SkinBadgeGroupKind;
 import com.wikiaov.hero.internal.catalog.application.HeroReadMoments;
 import com.wikiaov.hero.internal.change.persistence.HeroPatchHistory;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
+import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
+import com.wikiaov.hero.internal.release.application.HeroReleaseView;
+import com.wikiaov.hero.internal.release.application.HeroReleases;
 import com.wikiaov.hero.internal.shop.application.HeroShop;
 import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository;
@@ -37,6 +40,7 @@ import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.PlatformErrorCode;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
@@ -55,8 +59,9 @@ class PublicSkinCatalogTest {
     private final HeroForms forms = mock(HeroForms.class);
     private final HeroPatchHistory history = mock(HeroPatchHistory.class);
     private final HeroShop shop = mock(HeroShop.class);
+    private final HeroReleases releases = mock(HeroReleases.class);
     private final PublicSkinCatalog catalog = new PublicSkinCatalog(repository, media, Clock.fixed(now, ZoneOffset.UTC),
-            forms, new HeroReadMoments(contexts, history), shop);
+            forms, new HeroReadMoments(contexts, history), shop, releases);
 
     @BeforeEach
     void resolveContext() {
@@ -144,6 +149,25 @@ class PublicSkinCatalogTest {
         assertThat(result.page().items().get(1).acquisition().method()).isEqualTo(SkinAcquisitionMethod.VOUCHER);
         assertThat(result.page().items().get(1).acquisition().voucherPrice()).isEqualTo(39);
         assertThat(result.page().items().get(2).acquisition()).isNull();
+    }
+
+    @Test
+    void tellsWhenEachSkinCameOutInTheMarketRead() {
+        var hero = candidate("airi", UUID.randomUUID(), null, 1);
+        when(repository.candidates(context.rulesetId(), now)).thenReturn(List.of(hero));
+        UUID skinsId = hero.getSkinsId();
+        var dated = skin(skinsId, "airi-moi-1", 1, null);
+        var undated = skin(skinsId, "airi-cu-1", 2, null);
+        when(repository.skins(List.of(skinsId))).thenReturn(List.of(dated, undated));
+        var release = new HeroReleaseView.Public(LocalDate.parse("2026-11-01"), HeroHistoryDatePrecision.MONTH,
+                "https://www.youtube.com/watch?v=e5jwgbTtEXw");
+        when(releases.publishedSkins(List.of(hero.getHeroId()), "VN"))
+                .thenReturn(Map.of(hero.getHeroId(), Map.of(dated.getSkinKey(), release)));
+        when(media.findAll(anySet())).thenReturn(Map.of());
+
+        var result = catalog.read("VN", "vi-VN", "", null, null, 0, 24);
+
+        assertThat(result.page().items()).extracting(entry -> entry.release()).containsExactly(release, null);
     }
 
     @Test

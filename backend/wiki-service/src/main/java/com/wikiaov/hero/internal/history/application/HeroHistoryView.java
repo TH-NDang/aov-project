@@ -3,6 +3,7 @@ package com.wikiaov.hero.internal.history.application;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
 import com.wikiaov.hero.internal.history.domain.HeroHistoryKind;
+import com.wikiaov.hero.internal.release.application.HeroReleaseView;
 import com.wikiaov.media.MediaAssetReference;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -47,9 +48,16 @@ public final class HeroHistoryView {
     ) {
     }
 
-    /** The published moments of a hero in the reader's language, oldest first. */
+    /**
+     * The published moments of a hero in the reader's language, oldest first.
+     *
+     * @param release when the hero came out in the market read, absent until recorded (ADR-052); the Wiki shows it as
+     *                the release when no recorded patch introduced the hero
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Public(
-            List<PublicEntry> items
+            List<PublicEntry> items,
+            HeroReleaseView.@Nullable Public release
     ) {
     }
 
