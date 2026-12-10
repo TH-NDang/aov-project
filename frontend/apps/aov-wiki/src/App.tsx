@@ -26,6 +26,9 @@ const UpdatesPage = lazy(() =>
 const PatchDetailPage = lazy(() =>
   import("./features/updates/patch-detail-page").then((module) => ({ default: module.PatchDetailPage })),
 )
+const TestServerPage = lazy(() =>
+  import("./features/updates/test-server-page").then((module) => ({ default: module.TestServerPage })),
+)
 const HeroDirectory = lazy(() =>
   import("./features/hero/pages/hero-directory").then((module) => ({ default: module.HeroDirectory })),
 )
@@ -208,6 +211,14 @@ export default function App() {
                 element={
                   <Suspense fallback={null}>
                     <UpdatesPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/updates/test-server"
+                element={
+                  <Suspense fallback={null}>
+                    <TestServerPage />
                   </Suspense>
                 }
               />

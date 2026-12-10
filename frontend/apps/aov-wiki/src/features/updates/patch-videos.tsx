@@ -25,10 +25,13 @@ export function PatchVideoTimeline({
   variantId,
   release,
   heroName,
+  heading: title,
 }: {
   variantId: string
   release: PatchMarketRelease | undefined
   heroName: (heroId: string) => string | undefined
+  /** The track's name, when it is not the videos of a released update. */
+  heading?: string
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
@@ -38,7 +41,7 @@ export function PatchVideoTimeline({
   const { ordered, firstAfter } = useMemo(() => splitAtRelease(query.data ?? [], releaseAt), [query.data, releaseAt])
   const playable = useMemo(() => ordered.filter(canPlayHere), [ordered])
   const playing = playable.find((video) => video.id === videoParam.id) ?? null
-  const heading = text("Video về bản cập nhật", "Videos about this update")
+  const heading = title ?? text("Video về bản cập nhật", "Videos about this update")
   if (!ordered.length) return null
 
   const day = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" })
@@ -46,9 +49,15 @@ export function PatchVideoTimeline({
     video.subjectKind === "HERO"
       ? (heroName(video.subjectId) ?? purposeLabel(video.purpose, locale))
       : purposeLabel(video.purpose, locale)
+  // A release still to come is the day the market expects it.
+  const coming = releaseAt !== null && releaseAt > Date.now()
   const gate = releaseAt !== null && (
-    <li className="wiki-patch-video-gate" aria-label={text("Phát hành", "Release")}>
-      <span>{text("Phát hành", "Release")}</span>
+    <li
+      className="wiki-patch-video-gate"
+      data-coming={coming || undefined}
+      aria-label={coming ? text("Dự kiến phát hành", "Expected release") : text("Phát hành", "Release")}
+    >
+      <span>{coming ? text("Dự kiến", "Expected") : text("Phát hành", "Release")}</span>
       <time dateTime={new Date(releaseAt).toISOString()}>{day.format(releaseAt)}</time>
     </li>
   )

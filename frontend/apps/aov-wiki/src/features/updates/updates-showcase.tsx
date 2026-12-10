@@ -6,7 +6,15 @@ import { CatalogShowcase } from "../../components/catalog-showcase"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-context"
 import { changeSetKind } from "../../lib/wiki-change-format"
-import { patchChangesQuery, releaseDateValue, type PatchChangeRow, type PatchRelease } from "../../lib/updates-api"
+import {
+  patchChangesQuery,
+  releaseDateValue,
+  testServerChangesQuery,
+  type PatchChangeRow,
+  type PatchRelease,
+} from "../../lib/updates-api"
+import { Link } from "react-router"
+import { WikiIcon } from "../../components/wiki-icon"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import "./updates-showcase.css"
@@ -29,26 +37,39 @@ export type HeroRow = PatchChangeRow & { holderId?: string }
  * The head of the patch notes: the title and the number of updates in the top left corner, and under them a timeline
  * of the latest updates across the whole banner. Each update is a stop on a gold line, oldest on the left, with its
  * day under it and over it the faces of a few heroes it changed, each ringed in the colour of its change. The update
- * in force glows. While the list loads the head has its text only.
+ * in force glows. A patch on the game's test server stands past it on a dashed stretch of the line, and leads to the
+ * test server page (ADR-052). While the list loads the head has its text only.
  */
 export function UpdatesShowcase({
   releases,
   variants,
   faces,
+  testServer,
 }: {
   /** Newest first, as the list below shows them. */
   releases: readonly PatchRelease[]
   variants: ReadonlyMap<string, WikiPatch>
   faces: ReadonlyMap<string, HeroFace>
+  /** The newest patch on the test server, if any. */
+  testServer?: PatchRelease
 }) {
   const text = useWikiText()
   const scope = useWikiContext()
   const zone = scope.regions.find((market) => market.code === scope.region)?.timeZone
   const wide = usePageLayout() === "wide"
-  const latest = releases.slice(0, STOPS).reverse()
+  // The test server takes the place of the oldest stop, so the line keeps its length.
+  const latest = releases.slice(0, testServer ? STOPS - 1 : STOPS).reverse()
+  const stops = testServer ? [...latest, testServer] : latest
   // The same notes each row of the list reads, so the timeline costs no request of its own.
-  const changes = useQueries({ queries: latest.map((release) => patchChangesQuery(scope, release, "HERO")) })
+  const changes = useQueries({
+    queries: stops.map((release) =>
+      release === testServer
+        ? testServerChangesQuery(scope, release, "HERO")
+        : patchChangesQuery(scope, release, "HERO"),
+    ),
+  })
   const count = releases.length
+  const at = (index: number) => (stops.length === 1 ? "50%" : `${13 + (index * 74) / (stops.length - 1)}%`)
   return (
     <CatalogShowcase
       title={text("Ghi chú cập nhật", "Patch notes")}
@@ -56,12 +77,23 @@ export function UpdatesShowcase({
       wide={wide}
       align="top"
       scene={
-        latest.length > 0 && (
+        stops.length > 0 && (
           <div className="wiki-updates-line">
-            <span className="wiki-updates-line-track" />
-            {latest.map((release, index) => {
+            <span
+              className="wiki-updates-line-track"
+              style={testServer && latest.length ? ({ "--end": at(latest.length - 1) } as CSSProperties) : undefined}
+              data-ahead={testServer ? "" : undefined}
+            />
+            {testServer && latest.length > 0 && (
+              <span
+                className="wiki-updates-line-ahead"
+                style={{ "--from": at(latest.length - 1), "--to": at(latest.length) } as CSSProperties}
+              />
+            )}
+            {stops.map((release, index) => {
+              const test = release === testServer
               const variant = variants.get(release.variantId)
-              const day = releaseDateValue(variant?.regionalDate, release.effectiveAt)
+              const day = test ? null : releaseDateValue(variant?.regionalDate, release.effectiveAt)
               const rows: HeroRow[] = changes[index]?.data ?? []
               const shown = rows.flatMap((row) => {
                 const face = faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? "")
@@ -70,17 +102,39 @@ export function UpdatesShowcase({
                   ? [{ image: face.image, tone: changeKindTone(kind), key: row.heroId ?? face.name }]
                   : []
               })
+              const style = { "--at": at(index), "--order": index } as CSSProperties
+              if (test)
+                return (
+                  <Link
+                    key={release.variantId}
+                    to={scope.href("/updates/test-server")}
+                    className="wiki-updates-stop"
+                    data-test=""
+                    style={style}
+                    aria-label={`${text("Máy chủ thử nghiệm", "Test server")}: ${release.title || release.code}`}
+                  >
+                    <span className="wiki-updates-stop-faces">
+                      {shown.slice(0, FACES).map((face) => (
+                        <span key={face.key} className="wiki-updates-stop-face" data-tone={face.tone}>
+                          <WikiImage frameWidth={48} src={face.image} alt="" />
+                        </span>
+                      ))}
+                      {rows.length > FACES && shown.length >= FACES && (
+                        <span className="wiki-updates-stop-more">+{rows.length - FACES}</span>
+                      )}
+                    </span>
+                    <span className="wiki-updates-stop-dot">
+                      <WikiIcon name="flask" size={12} />
+                    </span>
+                    <span className="wiki-updates-stop-date">{text("Thử nghiệm", "Test")}</span>
+                  </Link>
+                )
               return (
                 <div
                   key={release.id}
                   className="wiki-updates-stop"
                   data-current={variant?.isCurrent || undefined}
-                  style={
-                    {
-                      "--at": latest.length === 1 ? "50%" : `${13 + (index * 74) / (latest.length - 1)}%`,
-                      "--order": index,
-                    } as CSSProperties
-                  }
+                  style={style}
                 >
                   <span className="wiki-updates-stop-faces">
                     {shown.slice(0, FACES).map((face) => (

@@ -33,9 +33,11 @@ import {
   patchChangesQuery,
   patchReleasesQuery,
   releaseDateValue,
+  testServerChangesQuery,
   type PatchChangeRow,
   type PatchRelease,
 } from "../../lib/updates-api"
+import { TestServerLead, TestServerNote } from "./test-server-lead"
 import "./updates.css"
 
 const DOMAINS: { domain: ChangeDomain; title: [string, string]; tab?: WarehouseKind }[] = [
@@ -378,7 +380,11 @@ function CatalogNotes({ entry, row, tab }: { entry: IndexEntry; row: PatchChange
   )
 }
 
-function PatchContent({ release }: { release: PatchRelease }) {
+/**
+ * The notes of one patch. A patch on the game's test server (ADR-052) reads the same way: its changes come from the
+ * test server's notes, and its heroes and armory are drawn as they are now, since the patch has not come out yet.
+ */
+export function PatchContent({ release, testServer = false }: { release: PatchRelease; testServer?: boolean }) {
   const scope = useWikiContext()
   const { locale, href } = scope
   const t = localeText(locale)
@@ -386,10 +392,15 @@ function PatchContent({ release }: { release: PatchRelease }) {
   const { hash } = useLocation()
   const text = (vi: string, en: string) => wikiText(locale, vi, en)
   const results = useQueries({
-    queries: DOMAINS.map(({ domain }) => patchChangesQuery(scope, release, domain)),
+    queries: DOMAINS.map(({ domain }) =>
+      testServer ? testServerChangesQuery(scope, release, domain) : patchChangesQuery(scope, release, domain),
+    ),
   })
-  const variant = scope.options?.patches.find((patch) => patch.id === release.variantId)
+  const variant = testServer ? undefined : scope.options?.patches.find((patch) => patch.id === release.variantId)
   const season = scope.options?.seasons.find((item) => item.id === variant?.seasonId)
+  // A released patch draws its heroes and armory as they were then; a patch still on test, as they are today.
+  const drawn = testServer || !!variant
+  const asOf = testServer ? {} : { seasonId: variant?.seasonId, patchVariantId: release.variantId }
   // Fixes are read apart from the balance changes: `rows` holds what the section shows, `fixes` what moves to the end.
   const sections = DOMAINS.map((domain, index) => {
     const all = results[index].data ?? []
@@ -404,18 +415,13 @@ function PatchContent({ release }: { release: PatchRelease }) {
   const failed = results.some((result) => result.isError)
 
   // The armory as of this update gives each entry its picture; read only for the kinds the update changed.
-  const catalogScope = {
-    region: scope.region,
-    locale: scope.locale,
-    seasonId: variant?.seasonId,
-    patchVariantId: release.variantId,
-  }
+  const catalogScope = { region: scope.region, locale: scope.locale, ...asOf }
   const catalogs = useQueries({
     queries: sections.map((section) => ({
       ...warehouseCatalogQuery(section.tab ?? "items", catalogScope),
       // The browser keeps one copy of each armory: the version the reader picked, not this one.
       meta: undefined,
-      enabled: !!section.tab && !!variant && section.all.length > 0,
+      enabled: !!section.tab && drawn && section.all.length > 0,
     })),
   })
   const pictureOf = (index: number, row: PatchChangeRow) => {
@@ -433,11 +439,10 @@ function PatchContent({ release }: { release: PatchRelease }) {
       ...heroDetailQuery(row.heroId ?? "", {
         region: scope.region,
         locale: scope.locale,
-        seasonId: variant?.seasonId,
-        patchVariantId: release.variantId,
+        ...asOf,
         includeUnscoped: false,
       }),
-      enabled: !!row.heroId && !!variant,
+      enabled: !!row.heroId && drawn,
     })),
   })
   const taken = new Set<string>()
@@ -572,7 +577,9 @@ function PatchContent({ release }: { release: PatchRelease }) {
   }, [ready, hash])
 
   const title = release.title || release.code
-  const meta = (
+  const meta = testServer ? (
+    <TestServerLead release={release} />
+  ) : (
     <span className="wiki-patch-meta">
       {season?.displayName && <span>{season.displayName}</span>}
       {season?.displayName && releaseDateValue(variant?.regionalDate, release.effectiveAt) && (
@@ -626,7 +633,7 @@ function PatchContent({ release }: { release: PatchRelease }) {
             trail={[
               { label: t("Trang chủ", "Home"), to: href("/") },
               { label: t("Ghi chú cập nhật", "Patch notes"), to: href("/updates") },
-              { label: title },
+              ...(testServer ? [{ label: t("Máy chủ thử nghiệm", "Test server") }] : [{ label: title }]),
             ]}
             lead={meta}
             action={sourceLink}
@@ -637,6 +644,7 @@ function PatchContent({ release }: { release: PatchRelease }) {
 
       <div className="wiki-patch-layout" data-rail={layout === "wide" && indexed ? "" : undefined}>
         <div className="wiki-patch-main">
+          {testServer && <TestServerNote />}
           {summary.text && (
             <p className="wiki-patch-summary" lang={release.actualLocale ?? undefined}>
               {summary.text}
@@ -647,6 +655,7 @@ function PatchContent({ release }: { release: PatchRelease }) {
             variantId={release.variantId}
             release={videoMarket}
             heroName={(heroId) => heroNames.get(heroId)}
+            heading={testServer ? text("Video trải nghiệm", "Test server videos") : undefined}
           />
 
           {filled.map((section) => (
@@ -758,10 +767,12 @@ function PatchContent({ release }: { release: PatchRelease }) {
           )}
           {!pending && !failed && !groups.length && (
             <p role="status" className="wiki-updates-state wiki-mascot-state">
-              {text(
-                "Bản cập nhật này chưa có ghi chú gameplay được công bố.",
-                "This update has no published gameplay notes yet.",
-              )}
+              {testServer
+                ? text("Chưa có thay đổi nào được ghi.", "No changes recorded yet.")
+                : text(
+                    "Bản cập nhật này chưa có ghi chú gameplay được công bố.",
+                    "This update has no published gameplay notes yet.",
+                  )}
             </p>
           )}
         </div>

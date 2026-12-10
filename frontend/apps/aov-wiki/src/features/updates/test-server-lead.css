@@ -1,0 +1,46 @@
+/*
+ * The game's test server (ADR-052): a patch that has not come out yet. Its marks wear the warning tone and a dashed
+ * edge, the look of something still being tried, so they never read as a released update.
+ */
+.wiki-test-lead {
+  gap: 4px 12px;
+}
+.wiki-test-tag {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 6px;
+  border: 1px dashed color-mix(in srgb, var(--aov-warning) 70%, transparent);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 10px;
+  background: color-mix(in srgb, var(--aov-warning) 12%, transparent);
+  color: var(--aov-warning);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wiki-test-lead time {
+  color: var(--aov-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+/* One line that the notes may still change, on a ground of faint stripes. */
+.wiki-test-note {
+  font: var(--wiki-type-body);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-left: 3px solid var(--aov-warning);
+  border-radius: var(--aov-radius-control);
+  padding: 10px 14px;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--aov-warning) 9%, transparent) 0 10px,
+    color-mix(in srgb, var(--aov-warning) 4%, transparent) 10px 20px
+  );
+  color: var(--aov-text-soft);
+}
+.wiki-test-note svg {
+  flex: none;
+  color: var(--aov-warning);
+}

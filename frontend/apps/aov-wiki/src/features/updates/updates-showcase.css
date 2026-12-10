@@ -26,6 +26,27 @@
   transform-origin: left center;
   animation: wiki-updates-line-draw 900ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
 }
+/* With a patch on the test server the solid line stops at the patch in force, and a dashed stretch leads on to it. */
+.wiki-updates-line-track[data-ahead] {
+  right: calc(100% - var(--end));
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--wiki-edge) 55%, transparent) 18%,
+    var(--wiki-edge)
+  );
+}
+.wiki-updates-line-ahead {
+  position: absolute;
+  top: var(--line-at);
+  left: var(--from);
+  width: calc(var(--to) - var(--from));
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--aov-warning) 0 6px, transparent 6px 12px);
+  opacity: 0.8;
+  animation: wiki-updates-stop-rise 560ms ease-out backwards;
+  animation-delay: 1.2s;
+}
 /* A stop: no size of its own, a point on the line that its faces, dot and day are set around. */
 .wiki-updates-stop {
   position: absolute;
@@ -55,6 +76,33 @@
   background: var(--aov-wiki-gold);
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--wiki-edge) 50%, transparent);
   animation: wiki-updates-stop-pulse 2.4s ease-out 1.6s infinite;
+}
+/* The test server's stop: a dashed ring holding a flask, its label in the warning tone; the whole stop is a link. */
+.wiki-updates-stop[data-test] {
+  color: inherit;
+  text-decoration: none;
+}
+.wiki-updates-stop[data-test] .wiki-updates-stop-dot {
+  top: -11px;
+  left: -11px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 2px dashed var(--aov-warning);
+  color: var(--aov-warning);
+}
+.wiki-updates-stop[data-test] .wiki-updates-stop-date {
+  top: 16px;
+  color: var(--aov-warning);
+  font-weight: 600;
+}
+.wiki-updates-stop[data-test] .wiki-updates-stop-face {
+  border-style: dashed;
+}
+.wiki-updates-stop[data-test]:focus-visible .wiki-updates-stop-dot,
+.wiki-updates-stop[data-test]:hover .wiki-updates-stop-dot {
+  background: color-mix(in srgb, var(--aov-warning) 18%, var(--aov-bg));
 }
 /* The faces stand over the dot, overlapping like a small crowd, each in a grey ring. */
 .wiki-updates-stop-faces {
@@ -145,6 +193,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .wiki-updates-line-track,
+  .wiki-updates-line-ahead,
   .wiki-updates-stop,
   .wiki-updates-stop[data-current] .wiki-updates-stop-dot {
     animation: none;
