@@ -70,6 +70,7 @@
 .wiki-patch-overview-kinds {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 10px;
   margin: 0;
   padding: 0;

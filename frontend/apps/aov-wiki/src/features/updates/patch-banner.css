@@ -54,8 +54,8 @@
   gap: 8px;
 }
 .wiki-patch-banner-text h1 {
-  font: var(--wiki-type-hero);
-  max-width: 22ch;
+  /* A step under the hero type, so a short patch name stays on one line beside the cards. */
+  font: 700 clamp(1.75rem, 1.25rem + 1.2vw, 2.5rem) / 1.15 var(--wiki-font-display);
   color: var(--aov-text);
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -66,7 +66,11 @@
   align-items: center;
   gap: 8px 14px;
 }
-/* The heroes: tall cards side by side, the strongest changes first. */
+/* The heroes: tall cards side by side, the strongest changes first, as tall as the banner lets them. */
+.wiki-patch-banner-cast {
+  align-self: stretch;
+  display: flex;
+}
 .wiki-patch-banner-cast ul {
   display: flex;
   gap: 8px;
@@ -74,11 +78,14 @@
   padding: 0;
   list-style: none;
 }
+.wiki-patch-banner-cast li {
+  display: flex;
+}
 .wiki-patch-banner-card {
   position: relative;
   display: grid;
   width: 80px;
-  height: 232px;
+  min-height: 232px;
   overflow: hidden;
   border-radius: var(--aov-radius-control);
   background: var(--aov-raised);
@@ -195,6 +202,7 @@
   }
   .wiki-patch-banner-card {
     width: 68px;
+    min-height: 0;
     height: 176px;
   }
   .wiki-patch-banner-name {

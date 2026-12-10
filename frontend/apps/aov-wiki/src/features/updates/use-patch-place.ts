@@ -20,7 +20,7 @@ export function useJump() {
   }
 }
 
-/** The place being read: the last one, going down the page, whose start has passed under the header. */
+/** The place being read: the lowest one on the page whose start has passed under the header. */
 export function useReadingPlace(ids: readonly string[]) {
   const [active, setActive] = useState<string>()
   const list = ids.join(" ")
@@ -32,6 +32,8 @@ export function useReadingPlace(ids: readonly string[]) {
         const box = id ? document.getElementById(id)?.getBoundingClientRect() : undefined
         return box ? [{ id, top: box.top }] : []
       })
+      // In the order the page shows them, whatever order the caller lists them in.
+      positions.sort((a, b) => a.top - b.top)
       const page = document.documentElement
       const atEnd =
         page.scrollHeight > window.innerHeight && window.scrollY + window.innerHeight >= page.scrollHeight - 2

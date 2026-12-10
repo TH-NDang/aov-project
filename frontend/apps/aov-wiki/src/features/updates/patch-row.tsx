@@ -8,6 +8,7 @@ import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
+import { faceShares } from "../../lib/face-shares"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { releaseSummary } from "../../lib/patch-summary"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
@@ -47,11 +48,14 @@ function KindClusters({ heroes, room }: { heroes: ClusterHero[]; room: number })
   const kinds = new Map<string, ClusterHero[]>()
   for (const entry of heroes) kinds.set(entry.kind, [...(kinds.get(entry.kind) ?? []), entry])
   const ordered = [...kinds].sort(([a], [b]) => changeKindRank(a) - changeKindRank(b))
+  const shares = faceShares(
+    ordered.map(([, entries]) => entries.length),
+    room,
+  )
   return (
     <span className="wiki-updates-clusters">
-      {ordered.map(([kind, entries]) => {
-        const share = Math.max(1, Math.floor((room * entries.length) / heroes.length))
-        const shown = entries.slice(0, share)
+      {ordered.map(([kind, entries], at) => {
+        const shown = entries.slice(0, shares[at])
         return (
           <span key={kind} className="wiki-updates-cluster" data-kind={kind}>
             <WikiTip title={changeKindLabel(kind, locale)} line={String(entries.length)}>
