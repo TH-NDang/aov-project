@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Reads what a title of an official channel is about: its category from the words those channels use, and the heroes it
@@ -20,15 +21,31 @@ public final class TitleReading {
     private static final Pattern APOSTROPHES = Pattern.compile("[’‘`´]");
     private static final int SHORTEST_NAME = 2;
 
+    private static final List<String> HIGHLIGHT_WORDS = List.of("highlight", "highlights", "top play", "top plays",
+            "top 3", "top 5", "top 10", "pentakill", "penta kill", "quadra kill", "khoanh khac", "goc nhin tuyen thu",
+            "pha xu ly", "best play", "best plays");
+
+    /** Words naming a tournament or a stage of one, which a broadcast of a match carries beside its two teams. */
+    private static final List<String> TOURNAMENT_WORDS = List.of("aic", "apl", "awc", "dtdv", "dau truong danh vong",
+            "aog", "rpl", "gcs", "qog", "queens of glory", "sea games", "swiss stage", "vong bang", "playoff",
+            "playoffs", "tu ket", "ban ket", "chung ket", "wildcard");
+
     /**
-     * The first category whose words a title holds wins, so the order matters: a skin's effects video of an esports
-     * battle pass is a skin video, a top-five of a final is a highlight.
+     * Read before a match: a skin's effects video of an esports battle pass is a skin video, a story film of one a story,
+     * and the festival of the game's birthday is an event even where it names its moments.
+     */
+    private static final List<Map.Entry<LibraryCategory, List<String>>> BEFORE_MATCHES = List.of(
+            Map.entry(LibraryCategory.LORE, List.of("cot truyen", "comic", "animation", "hoat hinh", "truyen tranh",
+                    "phim ky xao", "phim ki xao", "cinematic", "lore")),
+            Map.entry(LibraryCategory.SKIN, List.of("hieu ung chieu thuc", "hieu ung trang phuc", "trang phuc",
+                    "skin", "long tieng", "so su menh", "man hinh chon tuong")),
+            Map.entry(LibraryCategory.EVENT, List.of("10fest", "10 fest")));
+
+    /**
+     * The first category whose words a title holds wins, so the order matters: a top-five of a final is a highlight, a
+     * guide's word in a title without a match is a guide.
      */
     private static final List<Map.Entry<LibraryCategory, List<String>>> RULES = List.of(
-            Map.entry(LibraryCategory.LORE, List.of("cot truyen", "comic", "animation", "hoat hinh", "truyen tranh",
-                    "phim ky xao", "cinematic", "lore")),
-            Map.entry(LibraryCategory.SKIN, List.of("hieu ung chieu thuc", "hieu ung trang phuc", "trang phuc",
-                    "skin", "long tieng", "so su menh")),
             Map.entry(LibraryCategory.GUIDE, List.of("huong dan", "cach choi", "meo choi", "bi kip", "bi quyet",
                     "tips", "combo", "len do", "cach len", "bang ngoc", "phu hieu", "hoc vien", "tutorial", "guide",
                     "kinh nghiem", "cam nang", "giai thich chieu thuc", "giai thich ky nang")),
@@ -38,15 +55,14 @@ public final class TitleReading {
             // The official channel's hero spotlight series ("tam diem tuong") files with the heroes.
             Map.entry(LibraryCategory.HERO, List.of("tuong moi", "gioi thieu tuong", "ra mat tuong", "new hero",
                     "hero moi", "thong tin tuong", "tam diem tuong")),
-            Map.entry(LibraryCategory.HIGHLIGHT, List.of("highlight", "highlights", "top play", "top plays",
-                    "top 3", "top 5", "top 10", "pentakill", "penta kill", "quadra kill", "khoanh khac",
-                    "goc nhin tuyen thu", "pha xu ly", "best play", "best plays")),
+            Map.entry(LibraryCategory.HIGHLIGHT, HIGHLIGHT_WORDS),
             Map.entry(LibraryCategory.ESPORTS, List.of("vs", "aic", "apl", "awc", "dtdv", "dau truong danh vong", "aog",
                     "swiss stage", "playoff", "playoffs", "chung ket", "vong bang", "mic check", "miccheck",
                     "phong van", "drawshow", "boc tham", "opening ceremony", "wildcard", "sea games",
                     "dai hoi the thao", "queens of glory", "qog", "rpl", "gcs", "tu phuong dai chien", "highschool",
-                    "showmatch", "tuyen thu", "doi tuyen", "esports", "giai dau", "valor awards")),
-            Map.entry(LibraryCategory.EVENT, List.of("10fest", "10 fest", "su kien", "concert", "live at", "mo ban",
+                    "showmatch", "tuyen thu", "doi tuyen", "esports", "giai dau", "valor awards", "tu ket", "ban ket",
+                    "dau xong thay sao", "tam diem tuan dau")),
+            Map.entry(LibraryCategory.EVENT, List.of("su kien", "concert", "live at", "mo ban",
                     "the bai", "qua tang", "giftcode", "ngay hoi", "sinh nhat", "recap", "vlog", "phim tai lieu",
                     "teaser", "trailer")));
 
@@ -99,12 +115,34 @@ public final class TitleReading {
     public static LibraryCategory category(String title) {
         var lowered = lower(title);
         var folded = fold(title);
-        for (var rule : RULES) {
+        var early = firstMatch(BEFORE_MATCHES, lowered, folded);
+        if (early != null) {
+            return early;
+        }
+        if (isMatch(folded)) {
+            return LibraryCategory.ESPORTS;
+        }
+        var late = firstMatch(RULES, lowered, folded);
+        return late == null ? LibraryCategory.OTHER : late;
+    }
+
+    /**
+     * A broadcast of a match names two sides and the tournament. A team whose name holds a guide's word ("All Combo")
+     * must not make it a guide; a highlight of a match stays a highlight.
+     */
+    private static boolean isMatch(String folded) {
+        return contains(folded, "vs") && TOURNAMENT_WORDS.stream().anyMatch(word -> contains(folded, word))
+                && HIGHLIGHT_WORDS.stream().noneMatch(word -> contains(folded, word));
+    }
+
+    private static @Nullable LibraryCategory firstMatch(List<Map.Entry<LibraryCategory, List<String>>> rules,
+            String lowered, String folded) {
+        for (var rule : rules) {
             if (rule.getValue().stream().anyMatch(word -> contains(isPlain(word) ? folded : lowered, word))) {
                 return rule.getKey();
             }
         }
-        return LibraryCategory.OTHER;
+        return null;
     }
 
     /** The heroes a title names, in the order they first appear; each once. */
