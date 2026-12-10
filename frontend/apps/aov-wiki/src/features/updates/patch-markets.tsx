@@ -57,14 +57,18 @@ function dayOf(release: PatchMarketRelease) {
 /**
  * When each market got the patch and where it published its notes (ADR-038), as one row of chips in the page's head:
  * a market's flag, name and day, the reader's own market first, a market that came earlier or later saying by how many
- * days, and its pages as small links inside its chip. Pages of no market follow as chips of their own.
+ * days, and its pages as small links inside its chip. Pages of no market follow as chips of their own. When the head
+ * already states the reader's day, a market that got the patch that same day leaves its day out (its hour stays).
  */
 export function PatchMarketChips({
   markets,
   sources,
+  headDay = false,
 }: {
   markets: readonly PatchMarketRelease[]
   sources: readonly PatchSourceLink[]
+  /** The page's head says the day the reader's market got the patch. */
+  headDay?: boolean
 }) {
   const { locale, region } = useWikiContext()
   const text = useWikiText()
@@ -119,7 +123,13 @@ export function PatchMarketChips({
           <li key={code} className="wiki-patch-market" data-own={code === own || undefined}>
             {flag ? <img src={flag} alt="" /> : <WikiIcon name="globe" size={14} />}
             <span className="wiki-patch-market-name">{marketName(code, locale)}</span>
-            {parts ? (
+            {parts && headDay && lead === 0 && day !== null && day === anchorDay ? (
+              parts.time && (
+                <span className="wiki-patch-market-when">
+                  <b>{parts.time}</b>
+                </span>
+              )
+            ) : parts ? (
               <span className="wiki-patch-market-when">
                 <time dateTime={release?.effectiveAt ?? release?.effectiveOn ?? undefined}>{parts.day}</time>
                 {parts.time && <b>{parts.time}</b>}

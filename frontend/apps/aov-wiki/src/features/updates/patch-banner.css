@@ -61,6 +61,8 @@
   text-wrap: balance;
 }
 .wiki-patch-banner-facts {
+  /* The full column: fitted to its content, the pairs' pulled-in start makes it one pair too narrow and they stack. */
+  justify-self: stretch;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

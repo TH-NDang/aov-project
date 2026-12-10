@@ -62,8 +62,10 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
 
   // The armory as of this update gives each entry its picture and shop group; read only for the kinds it changed.
   const catalogScope = { region: scope.region, locale: scope.locale, ...asOf }
+  // One read per armory kind: the hero section has none, and two entries of one key would read it twice.
+  const shelved = sections.filter((section) => section.tab)
   const catalogs = useQueries({
-    queries: sections.map((section) => ({
+    queries: shelved.map((section) => ({
       ...warehouseCatalogQuery(section.tab ?? "items", catalogScope),
       // The browser keeps one copy of each armory: the version the reader picked, not this one.
       meta: undefined,
@@ -72,24 +74,26 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   })
   const itemSection = sections.find((section) => section.domain === "ITEM")
   const shopGroups = useQuery({ ...warehouseGroupsQuery("items", scope.locale), enabled: !!itemSection?.rows.length })
-  const catalogEntry = (index: number, row: PatchChangeRow) => {
+  const catalogEntry = (domain: ChangeDomain, row: PatchChangeRow) => {
     const id = row.subject?.id ?? row.spellId
-    return id ? catalogs[index]?.data?.find((item) => item.id === id) : undefined
+    const index = shelved.findIndex((section) => section.domain === domain)
+    return id && index >= 0 ? catalogs[index]?.data?.find((item) => item.id === id) : undefined
   }
 
   const heroSection = sections.find((section) => section.domain === "HERO")
   const heroRows = heroSection?.all ?? []
   // The hero as of this update gives its name and pictures, names its skills and tells how many levels each has.
   // Each is read straight from the row's hero, without waiting for the whole hero list.
+  const heroIds = [...new Set(heroRows.flatMap((row) => (row.heroId ? [row.heroId] : [])))]
   const details = useQueries({
-    queries: heroRows.map((row) => ({
-      ...heroDetailQuery(row.heroId ?? "", {
+    queries: heroIds.map((heroId) => ({
+      ...heroDetailQuery(heroId, {
         region: scope.region,
         locale: scope.locale,
         ...asOf,
         includeUnscoped: false,
       }),
-      enabled: !!row.heroId && drawn,
+      enabled: drawn,
     })),
   })
   const taken = new Set<string>()
@@ -100,7 +104,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     taken.add(id)
     return id
   }
-  const detailOf = new Map(heroRows.map((row, index) => [row.heroId, details[index]]))
+  const detailOf = new Map(heroIds.map((heroId, index) => [heroId, details[index]]))
   const heroLook = (row: PatchChangeRow) => {
     const read = row.heroId ? detailOf.get(row.heroId) : undefined
     const hero = read?.data
@@ -126,12 +130,11 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
     heroes.length > 1 && heroes.every((entry) => entry.summary === heroes[0].summary) ? heroes[0].summary : ""
 
   const armory = sections
-    .map((section, at) => ({ section, at }))
-    .filter(({ section }) => section.domain !== "HERO" && section.rows.length)
-    .map(({ section, at }) => ({
+    .filter((section) => section.domain !== "HERO" && section.rows.length)
+    .map((section) => ({
       ...section,
       entries: section.rows.map((row, index): ArmoryEntry => {
-        const entry = catalogEntry(at, row)
+        const entry = catalogEntry(section.domain, row)
         const target = row.subject?.id ?? row.spellId
         return {
           id: place(`${section.id}-${row.subject?.code ?? row.code ?? index}`),
@@ -145,7 +148,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       }),
     }))
 
-  const fixes = sections.flatMap((section, at) =>
+  const fixes = sections.flatMap((section) =>
     section.fixes.map((row, index): FixEntry => {
       if (section.domain === "HERO") {
         const look = heroLook(row)
@@ -158,7 +161,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
         }
       }
       const target = row.subject?.id ?? row.spellId
-      const entry = catalogEntry(at, row)
+      const entry = catalogEntry(section.domain, row)
       return {
         id: place(`patch-fix-${row.subject?.code ?? row.code ?? index}`),
         name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",

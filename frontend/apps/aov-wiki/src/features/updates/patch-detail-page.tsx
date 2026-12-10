@@ -68,7 +68,11 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
   const links = patchSourceLinks(release.sources, notes.recordedSource ?? summary.source)
   const markets =
     (release.markets?.length ?? 0) > 0 || links.length > 0 ? (
-      <PatchMarketChips markets={release.markets ?? []} sources={links} />
+      <PatchMarketChips
+        markets={release.markets ?? []}
+        sources={links}
+        headDay={!testServer && !!releaseDateValue(variant?.regionalDate, release.effectiveAt)}
+      />
     ) : null
   const facts = testServer ? (
     <TestServerLead release={release} tag={false} />
@@ -154,11 +158,14 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
       },
     ] as (OverviewTile | false)[]
   ).filter((tile): tile is OverviewTile => tile !== false)
-  const bar: BarSection[] = tiles.map((tile) => ({
-    id: tile.target,
-    label: tile.key === "fixes" ? text("Sửa lỗi", "Fixes") : tile.label,
-    count: tile.count,
-  }))
+  // The bar stands under the videos and leads to the notes below it, so it has no tab for them.
+  const bar: BarSection[] = tiles
+    .filter((tile) => tile.key !== "videos")
+    .map((tile) => ({
+      id: tile.target,
+      label: tile.key === "fixes" ? text("Sửa lỗi", "Fixes") : tile.label,
+      count: tile.count,
+    }))
   const heroNames = new Map(heroes.map((entry) => [entry.row.heroId ?? entry.hero?.id ?? "", entry.name]))
   const videoMarket =
     release.markets?.find((market) => market.region === "VN") ??

@@ -34,13 +34,11 @@ export function PatchSectionBar({
   const jump = useJump()
   const active = useReadingPlace(sections.map((section) => section.id))
   const reading = useReadingPlace(wide ? heroes.map((hero) => hero.id) : [])
-  const order = (id: string) => (id === "wiki-patch-videos" ? 1 : 0)
-  const tabs = [...sections].sort((a, b) => order(a.id) - order(b.id))
-  if (tabs.length < 2 && heroes.length < 2) return null
+  if (sections.length < 2 && heroes.length < 2) return null
   return (
     <nav className="wiki-patch-bar" aria-label={text("Trong bản cập nhật này", "In this update")}>
       <ul className="wiki-patch-bar-tabs">
-        {tabs.map((section) => (
+        {sections.map((section) => (
           <li key={section.id}>
             <a
               href={`#${section.id}`}
