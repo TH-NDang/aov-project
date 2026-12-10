@@ -1,3 +1,4 @@
+import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { ITEM_STATS } from "@aov/ui/lib/item-description"
 
 /** An arcana page holds ten pieces of each color. */
@@ -40,7 +41,10 @@ export function removePieces(page: PagePiece[], code: string, amount = 1): PageP
     .filter((piece) => piece.count > 0)
 }
 
-/** The pieces in the game's color order, red, purple then green, each color in the order its pieces were placed. */
+/**
+ * The pieces in the game's color order, red, purple then green; within a color, arcana that look alike together in the
+ * game's order of their pictures, then in the order their pieces were placed.
+ */
 export function byColor(
   page: PagePiece[],
   arcana: PageArcana[],
@@ -50,9 +54,16 @@ export function byColor(
     const index = colors.indexOf(colorOf(arcana, piece.code) ?? "")
     return index < 0 ? colors.length : index
   }
+  const look = (piece: PagePiece) => {
+    const entry = arcana.find((candidate) => candidate.code === piece.code)
+    return arcanaSymbolRank(
+      entry?.color,
+      entry?.stats.map((stat) => stat.key),
+    )
+  }
   return page
-    .map((piece, order) => ({ piece, order }))
-    .sort((a, b) => rank(a.piece) - rank(b.piece) || a.order - b.order)
+    .map((piece, order) => ({ piece, order, rank: rank(piece), look: look(piece) }))
+    .sort((a, b) => a.rank - b.rank || a.look - b.look || a.order - b.order)
     .map(({ piece }) => piece)
 }
 

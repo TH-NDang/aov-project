@@ -132,7 +132,6 @@ function ArcanaTier({
   pieces,
   chosen,
   matches,
-  allEntries,
   selectedId,
   onOpen,
 }: {
@@ -142,7 +141,6 @@ function ArcanaTier({
   chosen: ReadonlySet<string>
   /** The arcana a search or stat filter matches; the others are dimmed. Null when nothing narrows the list. */
   matches: ReadonlySet<string> | null
-  allEntries: PublishedWarehouseRecord[]
   selectedId: string | null
   onOpen: (entry: WarehouseEntry, element: HTMLElement) => void
 }) {
@@ -152,7 +150,7 @@ function ArcanaTier({
     ARCANA_SYMBOLS[key].map((symbol) => ({
       key: symbol,
       label: arcanaSymbolLabel(key, symbol, locale),
-      art: <ArcanaSymbolArt color={key} symbol={symbol} entries={allEntries} />,
+      art: <ArcanaSymbolArt color={key} symbol={symbol} />,
       rows: members.filter((row) => row.symbol === symbol),
     }))
   const columns: {
@@ -170,7 +168,7 @@ function ArcanaTier({
     : ARCANA_COLORS.map((key: ArcanaColor) => ({
         key,
         title: wikiText(locale, `Ngọc ${arcanaColorName(key, locale)}`, `${arcanaColorName(key, locale)} arcana`),
-        art: <ArcanaColorArt color={key} entries={allEntries} />,
+        art: <ArcanaColorArt color={key} />,
         groups: symbolGroups(
           key,
           rows.filter((row) => row.entry.content.color === key),
@@ -293,7 +291,6 @@ export function ArcanaCatalog({
       pieces={pieces}
       chosen={chosen}
       matches={matches}
-      allEntries={allEntries}
       selectedId={selectedId}
       onOpen={onSelect}
     />

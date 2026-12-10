@@ -119,7 +119,7 @@ export function BuildPlate({
             data-color={color}
             aria-label={`${arcanaColorName(color, locale)} ${colorCount(page, catalog.arcana.arcana, color)}`}
           >
-            <ArcanaColorArt color={color} entries={catalog.arcana.pool} />
+            <ArcanaColorArt color={color} />
             {colorCount(page, catalog.arcana.arcana, color)}
           </span>
         )),

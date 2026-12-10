@@ -23,7 +23,9 @@ const ARCANA: PageArcana[] = [
       { key: "physical-lifesteal", value: 0.5, unit: "%" },
     ],
   },
+  { code: "red-critical", color: "RED", stats: [{ key: "critical-chance", value: 1.6, unit: "%" }] },
   { code: "purple-speed", color: "PURPLE", stats: [{ key: "movement-speed", value: 1, unit: "%" }] },
+  { code: "purple-health", color: "PURPLE", stats: [{ key: "max-health", value: 75, unit: null }] },
   { code: "green-pierce", color: "GREEN", stats: [{ key: "armor-penetration", value: 6.4, unit: null }] },
 ]
 
@@ -91,5 +93,17 @@ test("the summary lists the pieces red, purple, then green, whatever order they 
   assert.deepEqual(
     byColor(page, ARCANA).map((piece) => piece.code),
     ["red-lifesteal", "red-attack", "purple-speed", "green-pierce"],
+  )
+})
+
+test("within a color, arcana that look alike sit together in the game's order, whatever order they were placed in", () => {
+  const page = ["red-attack", "purple-speed", "red-critical", "purple-health", "red-lifesteal"].reduce(
+    (built, code) => addPieces(built, ARCANA, code, 2),
+    [] as ReturnType<typeof addPieces>,
+  )
+
+  assert.deepEqual(
+    byColor(page, ARCANA).map((piece) => piece.code),
+    ["red-critical", "red-attack", "red-lifesteal", "purple-health", "purple-speed"],
   )
 })

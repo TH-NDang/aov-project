@@ -1,10 +1,9 @@
 import type { ReactNode } from "react"
-import { arcanaSymbol, type ArcanaSymbol } from "@aov/ui/lib/arcana-symbols"
+import { ArcanaMark } from "@aov/ui/components/arcana-mark"
+import type { ArcanaSymbol } from "@aov/ui/lib/arcana-symbols"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import type { ArcanaColor, WarehouseArcana } from "./use-item-catalog"
-import { WarehouseArtwork } from "./warehouse-artwork"
-import type { PublishedWarehouseRecord } from "../../lib/warehouse-types"
+import type { ArcanaColor } from "./use-item-catalog"
 
 const ROMAN_TIERS = ["I", "II", "III"]
 /** A tier as the game writes it. */
@@ -20,34 +19,14 @@ export function arcanaColorName(color: ArcanaColor, locale: string) {
   return wikiText(locale, ...ARCANA_COLOR_NAMES[color])
 }
 
-/** The game's own gem stands for its color, so the page needs no color of its own for it. */
-export function ArcanaColorArt({ color, entries }: { color: ArcanaColor; entries: PublishedWarehouseRecord[] }) {
-  const sample = entries
-    .filter((entry): entry is WarehouseArcana => entry.kind === "arcana" && entry.content.color === color)
-    .sort((a, b) => b.content.tier - a.content.tier || a.code.localeCompare(b.code))[0]
-  return sample ? <WarehouseArtwork entry={sample} kind="arcana" className="wiki-warehouse-chip-art" /> : null
+/** A color's mark: the game's gem drawn on the game's arcana disc, so the page needs no color of its own for it. */
+export function ArcanaColorArt({ color }: { color: ArcanaColor }) {
+  return <ArcanaMark color={color} className="wiki-warehouse-chip-art" />
 }
 
-/**
- * The picture a symbol of one color stands for. It is the tier I one: the symbol is the same in every tier, and the
- * lowest tier is the one every kind of arcana has.
- */
-export function ArcanaSymbolArt({
-  color,
-  symbol,
-  entries,
-}: {
-  color: ArcanaColor
-  symbol: ArcanaSymbol
-  entries: PublishedWarehouseRecord[]
-}) {
-  const sample = entries
-    .filter(
-      (entry): entry is WarehouseArcana =>
-        entry.kind === "arcana" && entry.content.color === color && arcanaSymbol(entry.content) === symbol,
-    )
-    .sort((a, b) => a.content.tier - b.content.tier || a.code.localeCompare(b.code))[0]
-  return sample ? <WarehouseArtwork entry={sample} kind="arcana" className="wiki-warehouse-chip-art" /> : null
+/** The mark of the arcana of one color that look alike: their shared symbol and line pattern, drawn as the game does. */
+export function ArcanaSymbolArt({ color, symbol }: { color: ArcanaColor; symbol: ArcanaSymbol }) {
+  return <ArcanaMark color={color} symbol={symbol} className="wiki-warehouse-chip-art" />
 }
 
 /** The heading of one group of a catalog: its name, how many entries it holds and a control for the group, if any. */

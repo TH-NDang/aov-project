@@ -491,6 +491,27 @@ test("a lower-tier stone recorded earlier stays listed and can be removed, thoug
   })
 })
 
+test("recorded stones are listed as the picker groups them, whatever order they were recorded in", async () => {
+  await withDom(async ({ document, render }) => {
+    const { kept, Host } = await loadoutOf(
+      participant("MID", {
+        arcana: {
+          status: "PARTIAL",
+          entries: [
+            { selection: { id: "r-ad", name: stones.attack.name }, color: "RED", count: 5 },
+            { selection: { id: "r-crit", name: stones.crit.name }, color: "RED", count: 5 },
+          ],
+        },
+      }),
+    )
+    await render(<Host />)
+    const lines = [...document.querySelectorAll('[data-arcana="RED"] li [title]')].map((line) => line.textContent)
+    assert.deepEqual(lines, ["Tỉ lệ chí mạng", "Công vật lý/Xuyên giáp"])
+    assert.deepEqual(ids(kept.latest.arcana.entries), ["r-ad", "r-crit"], "the record keeps its own order")
+    assert.ok(document.querySelector('[data-arcana="RED"] [data-arcana-mark="RED"]'), "the colour shows its mark")
+  })
+})
+
 const lanes = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"] as const
 const gameContent = (first: Partial<Participant> = {}): GameContent =>
   ({

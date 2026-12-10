@@ -56,7 +56,7 @@
   background: color-mix(in srgb, var(--aov-accent) 7%, transparent);
 }
 /*
- * Each line is lit by its own gem, so the color comes from the game's picture rather than from a palette: blurred into
+ * Each line is lit by its own color mark, drawn in the game's tones rather than from a palette: blurred into
  * a glow behind the name, and faint and tilted at the far end. The line the picker shows glows the most.
  */
 .wiki-arcana-board-backdrop {

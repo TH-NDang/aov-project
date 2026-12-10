@@ -1,3 +1,5 @@
+import { ArcanaMark } from "@aov/ui/components/arcana-mark"
+import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { cn } from "@aov/ui/lib/utils"
 import type { GameSeat } from "../../model/game-view"
 import { ARCANA_COLORS, STONES_PER_COLOR, TIER_NUMERALS, arcanaLabel, type ArcanaColor } from "../../model/loadout"
@@ -134,11 +136,14 @@ export function ArcanaCard({ loadout }: { loadout: GameSeat["arcana"] }) {
       </p>
       <ul className="space-y-1.5">
         {ARCANA_COLORS.map((color) => {
-          const entries = loadout.entries.filter((entry) => entry.color === color.code)
+          // Stones that look alike sit together, as everywhere else arcana are listed.
+          const entries = loadout.entries
+            .filter((entry) => entry.color === color.code)
+            .sort((a, b) => arcanaSymbolRank(color.code, a.statKeys) - arcanaSymbolRank(color.code, b.statKeys))
           return (
             <li key={color.code} data-arcana={color.code} className="space-y-1">
               <p className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-[var(--arcana)]" aria-hidden="true" />
+                <ArcanaMark color={color.code} className="size-4 shrink-0" />
                 <span className="font-medium">{color.label}</span>
                 <span className="esp-num text-muted-foreground">
                   {counts[color.code]}/{STONES_PER_COLOR}
@@ -146,14 +151,14 @@ export function ArcanaCard({ loadout }: { loadout: GameSeat["arcana"] }) {
               </p>
               {entries.length ? (
                 entries.map((entry, index) => (
-                  <p key={index} className="flex items-center gap-2 pl-3.5">
+                  <p key={index} className="flex items-center gap-2 pl-5.5">
                     <HeroIcon hero={entry} size={20} title="" className="rounded-md" />
                     <span className="esp-num w-6 text-muted-foreground">×{entry.count}</span>
                     <span>{arcanaLabel(entry.name)}</span>
                   </p>
                 ))
               ) : (
-                <p className="flex items-center gap-2 pl-3.5 text-muted-foreground">
+                <p className="flex items-center gap-2 pl-5.5 text-muted-foreground">
                   <EmptySlot size={20} /> Chưa ghi
                 </p>
               )}

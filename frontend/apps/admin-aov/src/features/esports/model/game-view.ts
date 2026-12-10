@@ -38,7 +38,11 @@ export type GameSeat = {
   spell: IconRef | null
   /** `UNKNOWN`/`NOT_SHOWN` keep their meaning: an empty list is never read as "used nothing". */
   enchantments: { status: ObservationStatus; entries: (IconRef & { primary: boolean; level: number })[] }
-  arcana: { status: ObservationStatus; entries: (IconRef & { count: number; color?: string })[] }
+  /** `statKeys` are what the catalogue says the stone gives, so stones that look alike can be shown together. */
+  arcana: {
+    status: ObservationStatus
+    entries: (IconRef & { count: number; color?: string; statKeys?: string[] })[]
+  }
 }
 export type GameSideView = { side: Side; team: TeamView; bans: (IconRef | null)[]; seats: GameSeat[] }
 /** An item a player still held when the game ended, with the second they had it where that is known. */
@@ -115,6 +119,9 @@ export function buildGameView(
   const spell = referenceIndex(catalog?.spells)
   const enchantment = referenceIndex(catalog?.enchantments)
   const arcanum = referenceIndex(catalog?.arcana)
+  const arcanaStats = new Map(
+    (catalog?.arcana ?? []).flatMap((stone) => (stone.statKeys ? [[stone.id, stone.statKeys]] : [])),
+  )
   const item = referenceIndex(catalog?.items)
   const items = itemIndex(catalog?.items)
   const snapshots: GameView["snapshots"] = {}
@@ -155,7 +162,8 @@ export function buildGameView(
           status: participant?.arcana.status ?? "UNKNOWN",
           entries: (participant?.arcana.entries ?? []).flatMap((entry) => {
             const ref = arcanum(entry.selection)
-            return ref ? [{ ...ref, count: entry.count, color: entry.color }] : []
+            const statKeys = arcanaStats.get(entry.selection.id ?? "")
+            return ref ? [{ ...ref, count: entry.count, color: entry.color, ...(statKeys ? { statKeys } : {}) }] : []
           }),
         },
       }

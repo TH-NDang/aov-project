@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { arcanaGroupLabel } from "@aov/ui/components/warehouse/arcana-cards"
+import { ArcanaMark } from "@aov/ui/components/arcana-mark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
@@ -89,7 +90,6 @@ export function BuildArcana({
         <ArcanaPicker
           color={color}
           rows={arcanaRows(pool, { color, tier: String(tier), stats: [] }, locale)}
-          entries={entries}
           title={arcanaGroupLabel(color, tier, locale)}
           page={page}
           arcana={arcana}
@@ -129,21 +129,19 @@ function ArcanaBoard({
         const placed = colorCount(page, arcana, key)
         const name = arcanaColorName(key, locale)
         // One group per arcana, as wide as its pieces: ten identical pictures would not say which arcana they are.
-        const groups = page.flatMap((piece) => {
+        // Arcana that look alike sit side by side, as everywhere else.
+        const groups = byColor(page, arcana).flatMap((piece) => {
           const entry = pool.find((candidate) => candidate.code === piece.code)
           return entry?.content.color === key ? [{ entry, count: piece.count }] : []
         })
         const free = ARCANA_PAGE_SLOTS - placed
-        // The color's own gem lights its line: blurred into a glow on the left, faint and tilted on the right.
-        const gem = pool.find((entry) => entry.content.color === key)
         return (
           <section key={key} className="wiki-arcana-board-line" data-active={key === color || undefined}>
-            {gem && (
-              <span className="wiki-arcana-board-backdrop" aria-hidden="true">
-                <WarehouseArtwork entry={gem} kind="arcana" className="wiki-arcana-board-glow" />
-                <WarehouseArtwork entry={gem} kind="arcana" className="wiki-arcana-board-mark" />
-              </span>
-            )}
+            {/* The color's own mark lights its line: blurred into a glow on the left, faint and tilted on the right. */}
+            <span className="wiki-arcana-board-backdrop" aria-hidden="true">
+              <ArcanaMark color={key} className="wiki-warehouse-art wiki-arcana-board-glow" />
+              <ArcanaMark color={key} className="wiki-warehouse-art wiki-arcana-board-mark" />
+            </span>
             <div className="wiki-arcana-board-head">
               <button
                 type="button"
@@ -151,7 +149,7 @@ function ArcanaBoard({
                 onClick={() => onColor(key)}
                 aria-label={text(`Chọn ngọc ${name}`, `Pick ${name.toLowerCase()} arcana`)}
               >
-                <ArcanaColorArt color={key} entries={pool} />
+                <ArcanaColorArt color={key} />
                 {name}
                 <small>
                   {placed}/{ARCANA_PAGE_SLOTS}
@@ -230,7 +228,6 @@ function ArcanaBoard({
 function ArcanaPicker({
   color,
   rows,
-  entries,
   title,
   page,
   arcana,
@@ -240,8 +237,6 @@ function ArcanaPicker({
 }: {
   color: ArcanaColor
   rows: ReturnType<typeof arcanaRows>
-  /** Every arcana of the catalog, for the picture of each symbol. */
-  entries: PublishedWarehouseRecord[]
   title: string
   page: PagePiece[]
   arcana: PageArcana[]
@@ -271,7 +266,7 @@ function ArcanaPicker({
         return (
           <div key={symbol} className="wiki-arcana-picker-group">
             <h4>
-              <ArcanaSymbolArt color={color} symbol={symbol} entries={entries} />
+              <ArcanaSymbolArt color={color} symbol={symbol} />
               {arcanaSymbolLabel(color, symbol, locale)}
             </h4>
             {members.map(({ entry }) => {
