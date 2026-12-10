@@ -70,7 +70,7 @@ export function HeroReviewNotice({
                   skill.formKey || skillVariantLabel(skill, skills),
                 ]
                   .filter(Boolean)
-                  .join(" · ")
+                  .join(": ")
               : item.section === "COMBAT_STATS"
                 ? "Thuộc tính chiến đấu"
                 : SECTIONS.find(([key]) => key === item.section)?.[2]
@@ -89,7 +89,7 @@ export function HeroReviewNotice({
                     Đến {label} <ArrowRight className="size-3.5 shrink-0" />
                   </button>
                 ) : (
-                  <p className="type-meta">Ghi chú chung · Nguồn chưa chỉ rõ mục liên quan.</p>
+                  <p className="type-meta">Ghi chú chung: nguồn chưa chỉ rõ mục liên quan.</p>
                 )}
               </li>
             )

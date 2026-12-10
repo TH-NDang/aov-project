@@ -55,7 +55,7 @@ export function captureDataset(value: unknown): SourceDataset | null {
     const provenance = isRecord(record.sources) ? record.sources : {}
     const sourceImages = records(provenance.images)
     const source: Source = {
-      label: `Dữ liệu ảnh chụp · ${text(hero.name) || code}`,
+      label: `Dữ liệu ảnh chụp: ${text(hero.name) || code}`,
       sourceUrl: sourceHttpUrl(provenance.folder_url),
       observedAt: null,
       verificationState: "UNVERIFIED",

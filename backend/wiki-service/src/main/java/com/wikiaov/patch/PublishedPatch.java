@@ -2,6 +2,7 @@ package com.wikiaov.patch;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -15,6 +16,8 @@ import org.jspecify.annotations.Nullable;
  * @param sources the links to the official notes of the variant, in the order editors gave them
  * @param markets when each market gets this variant, ordered like the markets; a market without a known release is
  *                left out
+ * @param testOpenedOn the day the game's test server opened this patch, or {@code null} when it was not shown there
+ *                     (ADR-052)
  */
 public record PublishedPatch(
         UUID id,
@@ -27,7 +30,8 @@ public record PublishedPatch(
         UUID rulesetId,
         @Nullable Instant effectiveAt,
         List<PatchSource> sources,
-        List<PatchMarketRelease> markets
+        List<PatchMarketRelease> markets,
+        @Nullable LocalDate testOpenedOn
 ) {
 
     /** The title and notes of a patch in the picked locale, and whether that locale replaced the requested one. */

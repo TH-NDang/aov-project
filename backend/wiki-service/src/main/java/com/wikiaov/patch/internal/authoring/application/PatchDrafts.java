@@ -20,8 +20,11 @@ import com.wikiaov.patch.internal.ruleset.persistence.GameplayRulesetRepository;
 import com.wikiaov.platform.ApiException;
 import com.wikiaov.platform.CatalogAggregates;
 import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
@@ -137,6 +140,20 @@ public class PatchDrafts {
         variant.setSeasonId(seasonId);
         record("PATCH_VARIANT_SEASON_ASSIGNED", variantId);
         return true;
+    }
+
+    /**
+     * Records the day the game's test server opened the patch, or clears it (ADR-052). The day may move while the patch
+     * waits; the Wiki lists the patch on its test server page until the market reaches it.
+     */
+    public void testServer(UUID variantId, @Nullable LocalDate openedOn) {
+        var variant = variants.lockById(variantId).orElseThrow(PatchDrafts::notFound);
+        if (Objects.equals(variant.getTestOpenedOn(), openedOn)) {
+            return;
+        }
+
+        variant.setTestOpenedOn(openedOn);
+        record(openedOn == null ? "PATCH_VARIANT_TEST_SERVER_CLEARED" : "PATCH_VARIANT_TEST_SERVER_SET", variantId);
     }
 
     public void publish(UUID variantId) {

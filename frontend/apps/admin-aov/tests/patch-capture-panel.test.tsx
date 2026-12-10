@@ -123,7 +123,7 @@ test("a game screen opens on the part worth reading, and its ratings, skill icon
     "Only the slots the draft has get an icon",
   )
   const one = overview.find((region) => region.key === "skill-1")!
-  assert.equal(one.label, "Chiêu 1 · Lôi đình")
+  assert.equal(one.label, "Chiêu 1: Lôi đình")
   assert.deepEqual(one.target, { tab: "skills", skill: "skill-1-1", group: "skill:skill-1-1" })
   assert.deepEqual(overview[0]!.target, { tab: "overview", section: "OVERVIEW_RATINGS", group: "overview" })
   const sheet = captureRegions(capture("attributes", "ATTRIBUTES"), skills, "vi-VN", screen)
@@ -205,7 +205,7 @@ test("every draft skill gets a group, and a rejected image never joins the skill
     ],
   )
   const second = groups.find((group) => group.key === captureGroupKeys.skill("skill-2-1"))!
-  assert.equal(second.title, "Chiêu 2 · Phong thần")
+  assert.equal(second.title, "Chiêu 2: Phong thần")
   assert.match(second.empty!, /bị loại khi rà soát/)
   assert.match(groups.find((group) => group.key === "skins")!.empty!, /không chụp trang phục/)
 })
@@ -225,7 +225,7 @@ test("sections without captures say so, and images for a skill the draft lacks s
   )
   const group = extra.find((item) => item.key === captureGroupKeys.skill("skill-3-2"))!
   assert.equal(group.images.length, 1)
-  assert.match(group.title, /Chiêu 3 · Tên ảnh · chưa có trong bản đang xem/)
+  assert.match(group.title, /Chiêu 3: Tên ảnh \(chưa có trong bản đang xem\)/)
 
   const none = groupsFor("overview", [], skills)
   assert.deepEqual(
@@ -241,7 +241,7 @@ test("variants of one slot are told apart in the chip label", () => {
     groupsFor("overview", [], forms)
       .filter((group) => group.key.startsWith("skill:"))
       .map((group) => group.label),
-    ["Chiêu 1 · 1", "Chiêu 1 · 2"],
+    ["Chiêu 1 (1)", "Chiêu 1 (2)"],
   )
 })
 
@@ -294,7 +294,7 @@ test("shop images take the skins group's place and sit beside the stats, even wi
   const skins = merged.find((group) => group.key === captureGroupKeys.skins)!
   assert.equal(skins.images.length, 2)
   assert.equal(skins.shop, true)
-  assert.equal(captureImageTitle(skins, skins.images[0]!), "Trang phục · a")
+  assert.equal(captureImageTitle(skins, skins.images[0]!), "Trang phục: a")
   assert.deepEqual(
     withShopGroups([], shop).map((group) => group.key),
     ["shop-price", "skins"],
@@ -666,7 +666,7 @@ test("a shop card opens from its own button, marked on the screenshot, with what
     await ui.click(ui.byLabel("Xem 1 ảnh gốc của Trang phục B"))
     const aside = ui.document.querySelector("aside")!
     assert.match(aside.querySelector("h2")!.textContent!, /cửa hàng 16\/09\/2026/)
-    assert.equal(aside.querySelector("h3")!.textContent, "Trang phục · skin-b")
+    assert.equal(aside.querySelector("h3")!.textContent, "Trang phục: skin-b")
     assert.match(aside.textContent!, /Đọc từ thẻ số 1: 28\.888 vàng/)
     assert.match(aside.textContent!, /chưa ai xác nhận lại trong game/)
     await ui.showing(SHOP_SCREENSHOT)
@@ -704,7 +704,7 @@ test("a rejected image names the file's claimed skill without saying it shows th
   await withPanel(async (ui) => {
     await ui.render(ready)
     await ui.click(ui.chip("Không nhập"))
-    assert.equal(ui.document.querySelector("aside h3")?.textContent, "Ảnh đã loại khi rà soát · tệp mang tên Chiêu 2")
+    assert.equal(ui.document.querySelector("aside h3")?.textContent, "Ảnh đã loại khi rà soát: tệp mang tên Chiêu 2")
   })
 })
 

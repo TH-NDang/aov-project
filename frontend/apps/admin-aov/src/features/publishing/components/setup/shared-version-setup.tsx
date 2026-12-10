@@ -497,7 +497,7 @@ function ScheduleDateField({
     <fieldset className="grid gap-2" disabled={disabled}>
       <legend className="mb-2 text-sm font-medium">
         {label}
-        {optional && <span className="font-normal text-muted-foreground"> · Tùy chọn</span>}
+        {optional && <span className="font-normal text-muted-foreground"> (tùy chọn)</span>}
       </legend>
       <input type="hidden" name={name} value={value} />
       <div className="flex gap-2">

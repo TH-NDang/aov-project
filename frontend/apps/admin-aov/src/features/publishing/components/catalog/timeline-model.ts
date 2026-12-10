@@ -106,7 +106,7 @@ export function countText({ counts, loading = false, showCounts = true }: Timeli
   if (!count) return "Chưa tải thống kê"
   const parts = [count.changes > 0 ? `${count.changes} mục thay đổi` : "Chưa ghi nhận thay đổi"]
   if (count.baseline > 0) parts.push(`${count.baseline} mục nhập dữ liệu`)
-  return parts.join(" · ")
+  return parts.join(", ")
 }
 
 export function releaseText(data: PublicationOverview, variant: Variant) {
@@ -116,5 +116,5 @@ export function releaseText(data: PublicationOverview, variant: Variant) {
     .filter((date): date is string => !!date)
     .sort()
   if (!dates.length) return "Chưa có lịch thị trường"
-  return `Áp dụng ${dateLabel(dates[0], "vi-VN")}${new Set(dates).size > 1 ? " · theo thị trường" : ""}`
+  return `Áp dụng ${dateLabel(dates[0], "vi-VN")}${new Set(dates).size > 1 ? " (theo thị trường)" : ""}`
 }

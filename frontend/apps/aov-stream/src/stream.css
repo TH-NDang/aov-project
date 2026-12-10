@@ -46,6 +46,9 @@
   --hub-accent-soft: var(--aov-accent-soft);
   --hub-accent-border: color-mix(in srgb, var(--aov-accent) 42%, var(--aov-line));
   --hub-on-accent: var(--aov-on-accent);
+  /* Short facts in a row (MetaFacts of @aov/ui): lavender pictures, round plates. */
+  --aov-facts-icon: var(--aov-accent);
+  --aov-facts-chip-radius: var(--aov-radius-pill);
   /* Small capitals and labels written on artwork, which stays dark in both themes. */
   --hub-art-accent: var(--aov-stream-tan);
   --hub-indigo: var(--aov-info);
@@ -677,10 +680,16 @@ html[data-room] .hub-topnav {
   flex: none;
   padding: 0 8px;
 }
+/* A place on its way: a raised block a light passes over, so it reads as coming rather than as empty. */
 .hub-skeleton-rows,
 .hub-skeleton {
   border-radius: var(--hub-radius-sm);
-  background: linear-gradient(100deg, var(--hub-raised) 30%, var(--hub-hover) 48%, var(--hub-raised) 70%);
+  background: linear-gradient(
+    100deg,
+    var(--hub-raised) 30%,
+    color-mix(in srgb, var(--hub-text) 7%, var(--hub-raised)) 48%,
+    var(--hub-raised) 70%
+  );
   background-size: 250% 100%;
   animation: stream-shimmer 1.4s infinite;
 }

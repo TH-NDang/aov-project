@@ -9,6 +9,7 @@ import { STANDING_NAMES, formatStanding } from "../model/format-templates"
 import { Chip, type Tone, type Workspace } from "../workspace/parts"
 import { FormatEditorSheet, type FormatDraft } from "./format-editor-sheet"
 import { FormatPickSheet } from "./format-pick-sheet"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 const TONES: Record<keyof typeof STANDING_NAMES, Tone> = {
   same: "ok",
@@ -63,8 +64,8 @@ export function FormatTemplateBar({ ws }: { ws: Workspace }) {
       )}
       {standing && "differences" in standing && (
         <span className="type-meta min-w-0 basis-full sm:basis-auto">
-          {standing.differences.slice(0, 2).join(" · ")}
-          {standing.differences.length > 2 && ` · +${standing.differences.length - 2}`}
+          {standing.differences.slice(0, 2).join(", ")}
+          {standing.differences.length > 2 && <MetaCount value={`+${standing.differences.length - 2}`} />}
         </span>
       )}
       <span className="flex-1" />

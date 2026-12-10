@@ -949,6 +949,20 @@ chỉ tải `/patches/{id}/changes` của bản đang xem (hoặc của các b�
 vì tải mọi bản rồi lọc. Kết quả nằm trong Redis vùng `PUBLIC_CATALOGS` (ADR-012) theo region, domain, ruleset và
 variant hiện hành; HTTP như mục 51.
 
+### 11.2 Máy chủ thử nghiệm (10/12/2026, ADR-052)
+
+```http
+GET /api/wiki/v1/patches/test-server?region=VN&locale=vi-VN&page=0&size=20
+GET /api/wiki/v1/patches/test-server/{variantId}/changes?region=VN&locale=vi-VN&domain=HERO&page=0&size=50
+```
+
+Danh sách là `PageSlice` các patch cùng dạng mục 9, mới nhất trước: variant của ruleset đang áp dụng ở thị trường, mới
+hơn variant hiện hành, có `testOpenedOn` không sau hôm nay theo múi giờ của thị trường, patch không `ARCHIVED`; variant
+có thể còn `DRAFT`. Mỗi patch có `testOpenedOn` (ngày, `yyyy-mm-dd`) và `effectiveAt` khi lịch của thị trường đã có
+thời điểm. Trang thay đổi cùng dạng mục 11; variant không ở máy chủ thử nghiệm của thị trường trả 404
+`PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
+(null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt.
+
 ---
 
 # PHẦN C — PUBLIC CATALOG PATTERN
@@ -2864,6 +2878,7 @@ Không truyền bộ lọc thì giữ hành vi cũ.
 
 ```http
 GET /api/wiki/v1/heroes/{heroId}/shop?region=VN&at=2026-09-20
+GET /api/wiki/v1/hero-prices?region=VN
 GET /api/wiki/v1/admin/heroes/{heroId}/shop?region=VN
 PUT /api/wiki/v1/admin/heroes/{heroId}/shop?region=VN
 PUT /api/wiki/v1/admin/heroes/{heroId}/shop/skins/{skinKey}?region=VN
@@ -2881,6 +2896,11 @@ DELETE /api/wiki/v1/admin/heroes/{heroId}/shop/skins/{skinKey}/{capturedOn}?regi
   "skins": [{ "skinKey": "airi-kiemono", "method": "VOUCHER", "voucherPrice": 799, "eventName": null, "capturedOn": "2026-09-16", "needsReview": false, "note": null }]
 }
 ```
+
+`GET /hero-prices?region=VN` công khai (10/12/2026): giá hôm nay của mọi tướng trong thị trường, cùng mốc mà bản đọc
+một tướng trả, để thư viện tướng hiện giá trong khung xem nhanh và xếp theo giá vàng hay quân huy. Trả `{region, at,
+prices: [{heroId, availability, goldPrice, voucherPrice, capturedOn}]}`, mỗi tướng một dòng, không phân trang. Mốc còn
+chờ xem lại không tính; tướng chưa có mốc đã xác nhận không có dòng. Chỉ nhận `region`; tham số lạ trả 400.
 
 `price` là `null` khi chưa có thông tin. PUT giá nhận `availability` (bắt buộc), `goldPrice`, `voucherPrice`, `capturedOn` (mặc định hôm nay), `needsReview`, `note`. PUT trang phục nhận `method` (bắt buộc), `voucherPrice` (chỉ giữ khi `VOUCHER`), `eventName` (chỉ giữ khi `EVENT`), `capturedOn`, `needsReview`, `note`. Giá trị lạ trả 422, tướng hoặc trang phục không tồn tại trả 404.
 
@@ -3207,6 +3227,10 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
 - `GET /admin/{heroes|items|enchantments|arcana|spells}` thêm `includeUnchanged=true` khi lọc `seasonId` / `patchVariantId`: kế thừa dữ liệu đã xuất bản đến mốc đích. Mặc định giữ chế độ chỉ thay đổi.
 - Với Trang bị và Phụ trợ, danh sách quản trị “Tất cả” có thể gửi thêm `includeUnscoped=true` cùng ruleset và mốc đang xem. Khi chưa có bản có ngày áp dụng phù hợp, danh sách trả bản đã xuất bản chưa rõ patch và giữ nguyên patch rỗng. Hồ sơ này không tạo thay đổi gameplay tại mốc đang xem.
 - `PUT /admin/patch-variants/{id}/data-review`: quyền `patch:write`, body `{ state: "COMPLETE" | "IN_PROGRESS", expectedVersion: number }`. Mốc phải đã xuất bản; phiên bản ban đầu 0, trả 409 nếu bị thay đổi đồng thời.
+- `PUT /admin/patch-variants/{id}/test-server` (10/12/2026, ADR-052): quyền `patch:publish`, body `{ openedOn: "yyyy-mm-dd" | null }`.
+  Đặt, đổi hoặc bỏ ngày máy chủ thử nghiệm mở variant; trả 204, variant không có trả 404. Ghi nhật ký
+  `PATCH_VARIANT_TEST_SERVER_SET` hoặc `PATCH_VARIANT_TEST_SERVER_CLEARED`; gửi lại cùng ngày không ghi gì.
+  `GET /admin/publication-overview` trả `testOpenedOn` trong mỗi variant.
 - Publication overview bổ sung `dataReviewState`, `dataReviewVersion`, `dataReviewedAt` trên variant. Trạng thái này tách khỏi trạng thái xuất bản và trạng thái đang áp dụng của thị trường.
 
 

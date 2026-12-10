@@ -14,6 +14,7 @@ import { prizeMoney, prizeShort, tableName, type PrizeBoard, type PrizePlace } f
 import { useFold } from "../../../lib/use-fold"
 import { QualificationName } from "./qualification-links"
 import "./prize-places.css"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 /** Teams shown before the rest unfold; the seats of places still to settle always show. */
 const TEAMS = 12
@@ -198,7 +199,7 @@ export function PrizePlaces({ view, board }: { view: CompetitionView; board: Pri
                     <i aria-hidden="true" />
                     <span>
                       {text("Chờ xác định", "To be decided")}
-                      {open > 1 && <small> · {text(`${open} đội`, `${open} teams`)}</small>}
+                      {open > 1 && <MetaCount value={text(`${open} đội`, `${open} teams`)} />}
                     </span>
                   </li>
                 )}

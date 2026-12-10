@@ -7,17 +7,16 @@
   gap: 14px;
   color: var(--aov-wiki-text-soft);
 }
+/* The frame keeps the picture's shape while it loads, so the text below does not jump. */
 .wiki-map-details-picture {
   position: relative;
   margin: 0;
   overflow: hidden;
   border-radius: 4px;
-}
-.wiki-map-details-picture img {
-  display: block;
-  width: 100%;
-  height: auto;
   aspect-ratio: 16 / 9;
+  background: var(--aov-wiki-panel-deep);
+}
+.wiki-map-details-art {
   object-fit: cover;
 }
 .wiki-map-details-credit {

@@ -72,7 +72,7 @@ export function ImportEntryCard({
             <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
               {entry.relatedImages.map((image) => (
                 <li key={`${image.section}-${image.index}-${image.field}`} className="break-all">
-                  {image.section} · {image.field}: {image.source}
+                  {image.section} › {image.field}: {image.source}
                 </li>
               ))}
             </ul>

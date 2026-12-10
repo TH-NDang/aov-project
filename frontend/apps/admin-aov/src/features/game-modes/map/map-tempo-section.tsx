@@ -54,7 +54,7 @@ export function MapTempoSection({
             key: `${entry.seconds}-${index}`,
             index,
             title: `${clock(entry.seconds)}${entry.phase ? ` · ${entry.phase}` : ""}`,
-            meta: entry.callouts.map((row) => row.label).join(" · ") || undefined,
+            meta: entry.callouts.map((row) => row.label).join(", ") || undefined,
             warn: entry.steps.length === 0,
           })),
         },

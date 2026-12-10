@@ -117,7 +117,11 @@ export function GameFights({ game, story }: { game: PublishedGame; story: FightS
           {text("Diễn biến", "Timeline")}
           <small>
             {text(`${story.fights} giao tranh`, `${story.fights} ${story.fights === 1 ? "fight" : "fights"}`)}
-            {story.highlights > 0 && ` · ${story.highlights} highlight`}
+            {story.highlights > 0 &&
+              text(
+                `, ${story.highlights} highlight`,
+                `, ${story.highlights} ${story.highlights === 1 ? "highlight" : "highlights"}`,
+              )}
           </small>
         </h2>
         {story.highlights > 0 && (

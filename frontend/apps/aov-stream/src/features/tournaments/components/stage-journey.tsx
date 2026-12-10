@@ -14,6 +14,7 @@ import { stagePhases, type StagePhase } from "../../../lib/stage-phases"
 import type { StageDoor } from "./phase-meter"
 import { Section } from "./section"
 import "./stage-journey.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** A press that asks for another tab or window is left to the browser. */
 const plain = (event: MouseEvent) =>
@@ -73,8 +74,8 @@ export function StageJourney({ view, door }: { view: CompetitionView; door: Stag
   // When a stage was played, before its count of matches; one with a match that never got a day knows only its start.
   const when = ({ startsOn, endsOn, undated }: StagePhase) => {
     if (!startsOn || !endsOn) return null
-    if (undated) return text(`từ ${day(startsOn)} · `, `from ${day(startsOn)} · `)
-    return `${startsOn === endsOn ? day(startsOn) : `${day(startsOn)} – ${day(endsOn)}`} · `
+    if (undated) return text(`từ ${day(startsOn)}`, `from ${day(startsOn)}`)
+    return startsOn === endsOn ? day(startsOn) : `${day(startsOn)} – ${day(endsOn)}`
   }
   return (
     <Section title={text("Hành trình", "The way there")}>
@@ -95,10 +96,19 @@ export function StageJourney({ view, door }: { view: CompetitionView; door: Stag
                   <StreamIcon name="chevronRight" size={16} />
                 </Link>
               </h3>
-              <span>
-                {when(phase)}
-                {text(`${phase.matches} trận`, `${phase.matches} ${phase.matches === 1 ? "match" : "matches"}`)}
-              </span>
+              <MetaFacts
+                facts={[
+                  { key: "when", icon: <StreamIcon name="calendar" size={14} />, value: when(phase) },
+                  {
+                    key: "matches",
+                    icon: <StreamIcon name="list" size={14} />,
+                    value: text(
+                      `${phase.matches} trận`,
+                      `${phase.matches} ${phase.matches === 1 ? "match" : "matches"}`,
+                    ),
+                  },
+                ]}
+              />
             </header>
             <StageLine view={view} phase={phase} last={index === phases.length - 1} />
           </li>

@@ -110,7 +110,7 @@ export function MapTerrainSection({ content, setContent, image }: Omit<MapSectio
               title: terrainName(content, index),
               meta:
                 entry.outline.length >= 3
-                  ? `${entry.outline.length} điểm · quanh ${Math.round(middle.x)}, ${Math.round(middle.y)}`
+                  ? `${entry.outline.length} điểm (quanh ${Math.round(middle.x)}, ${Math.round(middle.y)})`
                   : `${entry.outline.length} điểm`,
               warn: entry.outline.length < 3,
             }
@@ -192,7 +192,7 @@ export function MapTerrainSection({ content, setContent, image }: Omit<MapSectio
                   {corner != null && shape.outline[corner] && (
                     <>
                       {" "}
-                      · điểm {corner + 1} ở {percent(shape.outline[corner]!.x)}, {percent(shape.outline[corner]!.y)}
+                      (điểm {corner + 1} ở {percent(shape.outline[corner]!.x)}, {percent(shape.outline[corner]!.y)})
                     </>
                   )}
                 </p>

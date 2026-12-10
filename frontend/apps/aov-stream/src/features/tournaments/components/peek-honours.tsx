@@ -112,7 +112,7 @@ export function TeamHonours({ view, teamId }: { view: CompetitionView; teamId: s
             money={<AwardMoney view={view} honour={honour} />}
           >
             {honour.kind === "AWARD" && honour.title}
-            {honour.kind === "AWARD" && who && " · "}
+            {honour.kind === "AWARD" && who && ": "}
             {who && <b>{who}</b>}
           </Line>
         )

@@ -72,11 +72,6 @@
   color: var(--hub-text-soft);
   font-weight: 600;
 }
-.tn-award-at:not(:last-child)::after {
-  content: " · ";
-  color: var(--hub-muted);
-  font-weight: 400;
-}
 .tn-award a:hover {
   color: var(--hub-accent-strong);
 }

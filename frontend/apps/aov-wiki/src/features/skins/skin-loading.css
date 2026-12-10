@@ -1,0 +1,7 @@
+/* The rows on their way at the end of the list stand one gap under the last row, as the next row would. */
+.wiki-skin-more-rows {
+  margin-top: 28px;
+}
+.wiki-skin-more-cards {
+  margin-top: var(--skin-gap);
+}

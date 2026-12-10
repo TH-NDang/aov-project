@@ -68,7 +68,7 @@ export function TeamStaffSection({
   const remove = async (line: StaffMember, name: string) => {
     const confirmed = await confirmAction({
       title: `Gỡ ${name} khỏi ban huấn luyện?`,
-      description: `${name} · ${line.title || personRoleLabels[line.role]} → không còn trong ban huấn luyện khi bạn bấm Lưu.`,
+      description: `${name} (${line.title || personRoleLabels[line.role]}) → không còn trong ban huấn luyện khi bạn bấm Lưu.`,
       confirmLabel: "Gỡ khỏi ban huấn luyện",
     })
     if (confirmed && draft) setDraft(withoutStaffMember(draft, line))

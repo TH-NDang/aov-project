@@ -30,7 +30,7 @@ export function SourceCard({
         <span className="pw-source-region">{REGION_CODES[source.region]}</span>
         <div className="min-w-0 flex-1">
           <p className="type-label truncate">{name}</p>
-          <p className="type-meta truncate">{source.channels.map((channel) => CHANNEL_LABELS[channel]).join(" · ")}</p>
+          <p className="type-meta truncate">{source.channels.map((channel) => CHANNEL_LABELS[channel]).join(", ")}</p>
         </div>
         <Button asChild size="icon-sm" variant="ghost">
           <a href={source.pageUrl} target="_blank" rel="noreferrer" aria-label={`Mở trang ${name}`} title="Trang nguồn">

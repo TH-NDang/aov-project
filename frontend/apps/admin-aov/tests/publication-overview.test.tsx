@@ -202,7 +202,7 @@ test("publication overview shows flags and hero heads, and only tabs with change
     // The schedule already names the patch's markets, videos sit beside it, and shared hero defaults live with the hero stats.
     assert.deepEqual(
       [...document.querySelectorAll('[aria-label="Thiết lập patch"] button')].map((b) => b.getAttribute("aria-label")),
-      ["Lịch phát hành", "Video", "Kiểm tra dữ liệu"],
+      ["Lịch phát hành", "Máy chủ thử nghiệm", "Video", "Kiểm tra dữ liệu"],
     )
     assert.doesNotMatch(document.body.textContent ?? "", /Thị trường của patch/)
     assert.equal(document.querySelector('[aria-label="Gán mùa cho Việt Nam"]'), null)
@@ -298,7 +298,7 @@ test("publication overview shows flags and hero heads, and only tabs with change
     assert.ok(seasonPatch)
     assert.match(
       document.querySelector('[aria-label="Thị trường trong mùa"]')?.textContent ?? "",
-      /Thái Lan.*Có lịch patch · Chưa ghi lịch mùa/,
+      /Thái Lan.*Có lịch patch, chưa ghi lịch mùa/,
     )
     assert.match(seasonPatch.textContent ?? "", /TH.*Đã ghi ngày phát hành/)
     await act(async () => seasonPatch.click())

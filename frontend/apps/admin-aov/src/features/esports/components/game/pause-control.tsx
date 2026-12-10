@@ -46,7 +46,7 @@ export function PauseControl({
           <b className="block">Đang dừng{clock !== null && ` ở ${formatClock(clock)}`}</b>
           <span className="esp-num type-meta">
             từ ▸{formatClock(started)}
-            {now >= started && ` · được ${formatClock(now - started)}`}
+            {now >= started && `, được ${formatClock(now - started)}`}
           </span>
         </span>
         <Button

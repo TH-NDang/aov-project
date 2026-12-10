@@ -9,12 +9,12 @@ import {
 } from "../src/features/media/api/character-image-api"
 import { fixtureContent, fixtureRevision } from "./fixtures/hero-workspace-data"
 
-test("hero mutations invalidate every cached media role and badge locale without unrelated queries", async () => {
+test("hero mutations invalidate every cached hero image list and badge locale without unrelated queries", async () => {
   const cache = new QueryClient()
   const keys = [
     ["publishing-heroes", "infinite"],
-    characterImageKeys.list("rule", "HEAD", "vi-VN", ""),
-    characterImageKeys.list("rule", "PORTRAIT", "en-US", "airi"),
+    characterImageKeys.heroRows("rule", "vi-VN", ""),
+    characterImageKeys.heroRows("rule", "en-US", "airi"),
     characterImageKeys.badgeList("rule", "en-US", ""),
     characterImageKeys.badgeSkins("badge", "rule", "vi-VN"),
     ["skin-badges", "selected", "en-US", "ss"],
@@ -133,8 +133,8 @@ test("media APIs scope search and page server-side, and badge writes send full t
   })
   assert.equal(calls[0].init?.signal, abort.signal)
   assert.notDeepEqual(
-    characterImageKeys.list("rule", "HEAD", "vi-VN", ""),
-    characterImageKeys.list("rule", "PORTRAIT", "vi-VN", ""),
+    characterImageKeys.heroRows("rule", "en-US", ""),
+    characterImageKeys.heroRows("rule", "vi-VN", ""),
   )
   assert.notDeepEqual(
     characterImageKeys.badgeList("rule", "en-US", ""),
@@ -147,4 +147,27 @@ test("media APIs scope search and page server-side, and badge writes send full t
   await api.saveBadge({ kind: "EVENT", translations }, { id: "badge", version: 7 } as never)
   assert.equal(calls[1].path, "/admin/skin-badges/badge")
   assert.deepEqual(JSON.parse(String(calls[1].init?.body)), { expectedVersion: 7, kind: "EVENT", translations })
+})
+
+test("a page of hero images asks the three image roles for the same heroes and joins them", async () => {
+  const roles: string[] = []
+  const api = createCharacterImageApi(async <T>(path: string) => {
+    const query = new URL(path, "http://fixture").searchParams
+    roles.push(`${query.get("role")}:${query.get("page")}:${query.get("q")}`)
+    const entry = { ownerType: "HERO", skinKey: null, name: "Airi", assetId: `airi-${query.get("role")}` }
+    const group = { heroId: "airi", code: "airi", name: "Airi", revision: fixtureRevision }
+    return {
+      items: [{ ...group, entries: [{ ...entry, label: null, main: true, rarityCode: null }] }],
+      page: 1,
+      size: 20,
+      totalElements: 21,
+    } as T
+  })
+  const answer = await api.heroRows("rule", "vi-VN", "airi", 1)
+  assert.deepEqual(roles.sort(), ["HEAD:1:airi", "PORTRAIT:1:airi", "SPLASH:1:airi"])
+  assert.equal(answer.totalElements, 21)
+  assert.deepEqual(
+    (["HEAD", "PORTRAIT", "SPLASH"] as const).map((role) => answer.items[0]!.hero.slots[role]!.main.assetId),
+    ["airi-HEAD", "airi-PORTRAIT", "airi-SPLASH"],
+  )
 })

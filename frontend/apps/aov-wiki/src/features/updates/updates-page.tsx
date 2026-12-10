@@ -12,9 +12,16 @@ import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, wikiText, type WikiPatch, useWikiText } from "../../context/wiki-context"
 import { changeSetKind } from "../../lib/wiki-change-format"
 import { heroCatalogQuery } from "../../lib/hero-api"
-import { patchChangesQuery, patchReleasesQuery, releaseDateValue, type PatchRelease } from "../../lib/updates-api"
+import {
+  patchChangesQuery,
+  patchReleasesQuery,
+  releaseDateValue,
+  testServerQuery,
+  type PatchRelease,
+} from "../../lib/updates-api"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { UpdatesShowcase, type HeroFace, type HeroRow } from "./updates-showcase"
+import { TestServerRow } from "./test-server-row"
 import "./updates.css"
 
 /** How many portraits a row shows before it counts the rest: what fits beside the text, or across a small phone. */
@@ -121,7 +128,7 @@ function PatchRow({
                   title={
                     <>
                       <ChangeKindMark kind={kind} size={16} />
-                      {changeKindLabel(kind, locale)} ·{" "}
+                      {changeKindLabel(kind, locale)}:{" "}
                       {text(`${count} tướng`, count === 1 ? "1 hero" : `${count} heroes`)}
                     </>
                   }
@@ -165,6 +172,8 @@ export function UpdatesPage() {
   const { locale } = scope
   const t = localeText(locale)
   const releases = useQuery(patchReleasesQuery(scope))
+  // The newest patch on the game's test server leads the list, ahead of what has come out (ADR-052).
+  const testServer = useQuery(testServerQuery(scope)).data?.[0]
   // Names and portraits come from the hero list the home page and the hero library already keep.
   const catalog = useQuery(heroCatalogQuery(scope))
   const seasons = scope.options?.seasons ?? []
@@ -173,12 +182,14 @@ export function UpdatesPage() {
 
   const faces = new Map<string, HeroFace>()
   for (const hero of catalog.data?.items ?? []) {
-    const image = hero.head?.currentVersion?.url ?? hero.portrait?.currentVersion?.url
-    faces.set(hero.id, { name: hero.name, image })
+    const portrait = hero.portrait?.currentVersion?.url
+    const image = hero.head?.currentVersion?.url ?? portrait
+    faces.set(hero.id, { name: hero.name, image, portrait })
     for (const form of hero.forms ?? [])
       faces.set(form.id, {
         name: form.name,
         image: form.head?.currentVersion?.url ?? form.portrait?.currentVersion?.url ?? image,
+        portrait: form.portrait?.currentVersion?.url ?? portrait,
       })
   }
 
@@ -203,7 +214,8 @@ export function UpdatesPage() {
 
   return (
     <>
-      <UpdatesShowcase releases={ordered} variants={variants} faces={faces} />
+      <UpdatesShowcase releases={ordered} variants={variants} faces={faces} testServer={testServer} />
+      {testServer && <TestServerRow release={testServer} faces={faces} />}
       {releases.isPending ? (
         <div className="wiki-updates-skeleton" role="status">
           <span className="sr-only">{t("Đang tải…", "Loading…")}</span>

@@ -12,7 +12,8 @@ import { usePageHead } from "../../../lib/seo/use-page-head"
 import { mapQuery, modeCardsQuery, type PublicMap } from "../mode-api"
 import { MapBoard } from "./map-board"
 import { MapDetails } from "./map-details"
-import { MapIndex, MapLayers, LaneChooser, MapReminder, MapTabs } from "./map-parts"
+import { MapCodex } from "./map-codex"
+import { MapLayers, LaneChooser, MapReminder, MapTabs } from "./map-parts"
 import {
   CATEGORIES,
   clock,
@@ -101,6 +102,8 @@ function MapScreen({ code, map }: { code: string; map: PublicMap }) {
   const [showAreas, setShowAreas] = useState(false)
   const [autoShow, setAutoShow] = useState(readAutoShow)
   const [reminder, setReminder] = useState<TempoMoment | null>(null)
+  // The object the codex points at, lit on the board.
+  const [glow, setGlow] = useState<string | null>(null)
   const end = timelineEnd(content.tempo)
 
   const update = (changes: Record<string, string | null>) =>
@@ -176,6 +179,7 @@ function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       laneMarks={lanesTab}
       callouts={tempoTab ? (chosenMoment?.callouts ?? []) : []}
       dimmed={dimmed}
+      glow={tab === "map" ? glow : null}
     >
       {reminder && (
         <MapReminder
@@ -280,7 +284,7 @@ function MapScreen({ code, map }: { code: string; map: PublicMap }) {
                   {details}
                 </>
               ) : (
-                <MapIndex content={content} images={images} shown={shown} onPick={pick} />
+                <MapCodex content={content} images={images} shown={shown} onPick={pick} onHover={setGlow} />
               )}
             </div>
           </GameFrame>
@@ -299,7 +303,7 @@ function MapScreen({ code, map }: { code: string; map: PublicMap }) {
       ) : lanesTab ? (
         <div className="wiki-map-compact-panel">{lanePanel}</div>
       ) : (
-        <MapIndex content={content} images={images} shown={shown} onPick={pick} />
+        <MapCodex content={content} images={images} shown={shown} onPick={pick} onHover={setGlow} />
       )}
       <PublicDrawer open={!!details} onOpenChange={(open) => !open && update({ at: null })}>
         <PublicDrawerContent aria-describedby={undefined} title={chosenTitle(chosen)}>

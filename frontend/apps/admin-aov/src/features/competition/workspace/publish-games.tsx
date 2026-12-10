@@ -61,7 +61,7 @@ export function PublishGames({ ws }: { ws: Workspace }) {
   const seriesOf = (game: DocumentView<GameContent>) => ws.series.find((row) => row.id === game.content.seriesId)
   const placeOf = (game: DocumentView<GameContent>) => {
     const series = seriesOf(game)
-    return `${series ? seriesLabel(series.content) || `${ws.team(series.content.teamAId).name} gặp ${ws.team(series.content.teamBId).name}` : "Trận"} · Ván ${game.content.number}`
+    return `${series ? seriesLabel(series.content) || `${ws.team(series.content.teamAId).name} gặp ${ws.team(series.content.teamBId).name}` : "Trận"}, Ván ${game.content.number}`
   }
   const publish = useMutation({
     mutationFn: async ({ owner, batch, entries }: PublishOrder) => {

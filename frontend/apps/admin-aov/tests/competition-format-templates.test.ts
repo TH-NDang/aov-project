@@ -41,8 +41,8 @@ const plan = (stages: CompetitionStage[], version = 0) => ({
 })
 
 test("a stage reads as its format and series length, with the legs of a league", () => {
-  assert.equal(formatStageLabel(league), "Vòng tròn 2 lượt · BO5")
-  assert.equal(formatStageLabel({ format: "DOUBLE_ELIMINATION", legs: 1, bestOf: 7 }), "Nhánh thắng / thua · BO7")
+  assert.equal(formatStageLabel(league), "Vòng tròn 2 lượt, BO5")
+  assert.equal(formatStageLabel({ format: "DOUBLE_ELIMINATION", legs: 1, bestOf: 7 }), "Nhánh thắng / thua, BO7")
 })
 
 test("a plan with the format's rules is the same whatever its stage names", () => {

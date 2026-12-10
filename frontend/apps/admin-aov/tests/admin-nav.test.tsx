@@ -40,14 +40,15 @@ test("every page of the navigation belongs to exactly one area", () => {
   assert.equal(new Set(listed).size, listed.length)
   assert.deepEqual(
     NAV_ITEMS.map((item) => item.to).filter((to) => !listed.includes(to)),
-    ["/profile"],
-    "Only the profile lives outside the areas, in the account menu",
+    ["/account"],
+    "Only the account page lives outside the areas, in the account menu",
   )
-  assert.equal(activeNavArea("/hero/media")?.key, "wiki")
+  assert.equal(activeNavArea("/hero/airi")?.key, "wiki")
+  assert.equal(activeNavArea("/files")?.key, "system")
   assert.equal(activeNavArea("/teams")?.key, "competition")
   assert.equal(activeNavArea("/patch-watch")?.key, "game")
   assert.equal(activeNavArea("/")?.key, "home")
-  assert.equal(activeNavArea("/profile"), undefined)
+  assert.equal(activeNavArea("/account"), undefined)
 })
 
 test("a reader sees only the pages they may open, and no area left empty", () => {

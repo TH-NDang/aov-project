@@ -16,6 +16,7 @@ import { choosePosition } from "../model/profile-roster-model"
 import { ProfileRosterLineup, RosterAvatar as PersonAvatar } from "./profile-roster-lineup"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 export function ProfileRoster({
   value,
@@ -242,7 +243,7 @@ function MemberSheet({
                 <details className="rounded-lg border p-3">
                   <summary className="type-body cursor-pointer">
                     <CalendarDays className="mr-2 inline size-4" />
-                    Thời gian & nguồn{draft.startsOn || draft.endsOn || draft.sourceUrl ? " · Đã bổ sung" : ""}
+                    Thời gian & nguồn{draft.startsOn || draft.endsOn || draft.sourceUrl ? " (đã bổ sung)" : ""}
                   </summary>
                   <div className="mt-4 space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -346,11 +347,16 @@ function PersonResults({
               <span className="type-meta block">
                 {profile.kind === "PLAYER"
                   ? "Tuyển thủ"
-                  : profile.content?.personRoles?.map((role) => personRoleLabels[role]).join(" · ")}
+                  : profile.content?.personRoles?.map((role) => personRoleLabels[role]).join(", ")}
               </span>
               <span className="type-meta block">
-                {profile.related && "Từng ở đội này · "}
-                {activityLabel(profile.lastActiveOn)}
+                <MetaFacts
+                  look="chips"
+                  facts={[
+                    profile.related && { key: "related", value: "Từng ở đội này", tone: "accent" },
+                    { key: "active", value: activityLabel(profile.lastActiveOn) },
+                  ]}
+                />
               </span>
             </span>
           </button>

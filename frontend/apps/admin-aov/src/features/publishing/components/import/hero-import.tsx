@@ -383,7 +383,7 @@ export function HeroImport({
           selected.map(({ input, imageUrls, relatedImages }) => ({ input, imageUrls, relatedImages })),
           files,
           base,
-          `${fileName} · ${context?.seasonName} / ${context?.patchCode}`,
+          `${fileName} (${context?.seasonName} / ${context?.patchCode})`,
         )
       }
       await resumeUploadSession(request, submission.current, files, (completed, total, description) => {
@@ -403,7 +403,7 @@ export function HeroImport({
       submission.current = null
       setActivity({
         status: "completed",
-        description: "Đã gửi đến máy chủ · xem tiến trình bên dưới",
+        description: "Đã gửi đến máy chủ, xem tiến trình bên dưới",
         completed: total,
         total,
       })
@@ -464,7 +464,7 @@ export function HeroImport({
           <h2 className="flex items-center gap-2 type-section-title">
             <Upload className="size-4" /> Nhập dữ liệu tướng
           </h2>
-          <span className="text-xs text-muted-foreground">JSON / CSV · Tối đa 5 MB / 200 tướng</span>
+          <span className="text-xs text-muted-foreground">JSON / CSV, tối đa 5 MB / 200 tướng</span>
         </div>
         <ol className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Tiến trình nhập">
           {["Chọn dữ liệu", "Ánh xạ trường", "Duyệt & lưu"].map((label, i) => (
@@ -520,7 +520,7 @@ export function HeroImport({
           <strong>
             {context.seasonName} / {context.patchCode}
           </strong>
-          <span className="ml-2 text-muted-foreground">· {locale}</span>
+          <span className="ml-2 text-muted-foreground">({locale})</span>
         </div>
       )}
       {capture && (
@@ -556,11 +556,11 @@ export function HeroImport({
                   }}
                 >
                   <option value="">Chọn dạng Flowborn phù hợp</option>
-                  <option value="flowborn-ad">Flowborn · Xạ thủ</option>
-                  <option value="flowborn-mid">Flowborn · Pháp sư</option>
+                  <option value="flowborn-ad">Flowborn (Xạ thủ)</option>
+                  <option value="flowborn-mid">Flowborn (Pháp sư)</option>
                 </NativeSelect>
                 <span className="text-xs text-muted-foreground">
-                  {((row.skills as Record<string, unknown>[]) ?? []).map((skill) => String(skill.name)).join(" · ")}
+                  {((row.skills as Record<string, unknown>[]) ?? []).map((skill) => String(skill.name)).join(", ")}
                 </span>
               </label>
             ))}
@@ -619,7 +619,7 @@ export function HeroImport({
                 </p>
                 <p className="mt-1 truncate text-xs text-muted-foreground" title={sourceName || fileName}>
                   {sourceName || fileName || "Chọn dữ liệu để bắt đầu"}
-                  {files.size ? ` · ${files.size} file` : ""}
+                  {files.size ? ` (${files.size} file)` : ""}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -694,9 +694,7 @@ export function HeroImport({
                   </NativeSelect>
                 </label>
                 <details className="text-sm">
-                  <summary className="cursor-pointer text-muted-foreground">
-                    Đường dẫn ảnh · {base || "Gốc gói"}
-                  </summary>
+                  <summary className="cursor-pointer text-muted-foreground">Đường dẫn ảnh: {base || "Gốc gói"}</summary>
                   <label className="mt-3 block text-sm">
                     Thư mục gốc của đường dẫn ảnh
                     <NativeSelect
@@ -830,7 +828,7 @@ export function HeroImport({
               <div>
                 <h3 className="font-semibold">Duyệt kết quả trước khi lưu</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {fileName} · {modes.find((m) => m.key === mode)?.title}. Chỉ lưu nháp, chưa xuất bản.
+                  {fileName} ({modes.find((m) => m.key === mode)?.title}). Chỉ lưu nháp, chưa xuất bản.
                 </p>
               </div>
               <Button
@@ -898,7 +896,7 @@ export function HeroImport({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <p className="text-sm text-muted-foreground">
-                Đã chọn {selectedCount}/{entries.length} · {entries.filter((e) => e.result).length} đã gửi
+                Đã chọn {selectedCount}/{entries.length}, {entries.filter((e) => e.result).length} đã gửi
               </p>
               <Button type="button" disabled={!selectedCount} onClick={() => void apply()}>
                 Lưu {selectedCount} bản nháp

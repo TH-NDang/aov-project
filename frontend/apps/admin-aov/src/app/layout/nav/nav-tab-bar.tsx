@@ -1,6 +1,6 @@
 import type { RefObject } from "react"
 import { Link, useLocation } from "react-router"
-import { LogOut } from "lucide-react"
+import { ChevronRight, LogOut } from "lucide-react"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@aov/ui/components/drawer"
 import { AovNavIcon } from "@/app/aov-nav-icon"
 import { activeNavItem, type NavArea, type NavItem } from "@/app/nav"
@@ -47,9 +47,13 @@ function AccountTiles({ onNavigate }: { onNavigate: () => void }) {
   return (
     <section className="adm-sheet-group" aria-label="Tài khoản">
       <h3 className="adm-nav-heading">Tài khoản</h3>
-      <Link to="/profile" className="adm-sheet-account" onClick={onNavigate}>
+      <Link to="/account" className="adm-sheet-account" onClick={onNavigate}>
         <AccountAvatar className="size-10" />
-        <span className="min-w-0 flex-1 truncate">{displayName}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate">{displayName}</span>
+          <span className="adm-sheet-account-note">Hồ sơ và cài đặt</span>
+        </span>
+        <ChevronRight aria-hidden="true" className="adm-sheet-account-go" />
       </Link>
       <div className="adm-theme-switch" role="radiogroup" aria-label="Giao diện">
         {THEME_CHOICES.map(({ value, label, Icon }) => (
@@ -59,15 +63,10 @@ function AccountTiles({ onNavigate }: { onNavigate: () => void }) {
           </button>
         ))}
       </div>
-      <div className="adm-sheet-actions">
-        <Link to="/settings" className="adm-sheet-action" onClick={onNavigate}>
-          Cài đặt
-        </Link>
-        <button type="button" className="adm-sheet-action" onClick={() => void logout()}>
-          <LogOut aria-hidden="true" />
-          Đăng xuất
-        </button>
-      </div>
+      <button type="button" className="adm-sheet-action" onClick={() => void logout()}>
+        <LogOut aria-hidden="true" />
+        Đăng xuất
+      </button>
       <IconCredit className="mt-3" />
     </section>
   )

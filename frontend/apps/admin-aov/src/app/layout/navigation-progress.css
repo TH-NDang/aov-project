@@ -1,0 +1,36 @@
+/* The bar runs most of the way while the page is on its way, and fades once it is there. */
+.adm-nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.adm-nav-progress > span {
+  display: block;
+  width: 85%;
+  height: 100%;
+  background: var(--aov-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.adm-nav-progress[data-shown] {
+  opacity: 1;
+  transition: none;
+}
+.adm-nav-progress[data-shown] > span {
+  animation: adm-nav-progress 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes adm-nav-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-nav-progress[data-shown] > span {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

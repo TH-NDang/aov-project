@@ -346,6 +346,7 @@ export function libraryPageMeta(pathname: string, locale: string): PageMeta | nu
   if (root === "hero" && !tab) return sectionMeta("heroes", locale)
   if (root === "skins") return sectionMeta("skins", locale)
   if (root === "updates" && !tab) return sectionMeta("updates", locale)
+  if (root === "updates" && tab === TEST_SERVER_PAGE) return testServerMeta(locale)
   if (root === "terms" && !tab) return sectionMeta("terms", locale)
   if (root === "modes" && !tab) return sectionMeta("modes", locale)
   if (root === "videos") return sectionMeta("videos", locale)
@@ -552,6 +553,27 @@ export function mapMeta(map: MapMetaSource, locale: string): PageMeta {
       { name: map.modeName, path: `/modes/${encodeURIComponent(map.code)}` },
       { name: section, path },
     ),
+  }
+}
+
+/** The page of the patches on the game's test server, under the patch notes (ADR-052). */
+export const TEST_SERVER_PAGE = "test-server"
+
+export function testServerMeta(locale: string): PageMeta {
+  const heading = pick(locale, "Máy chủ thử nghiệm", "Test server")
+  const path = `/updates/${TEST_SERVER_PAGE}`
+  return {
+    title: titled(`${heading} ${pick(locale, ...GAME.full)}`),
+    heading,
+    description: pick(
+      locale,
+      "Thay đổi đang thử nghiệm của Liên Quân Mobile trước khi ra mắt: tướng, trang bị và video trải nghiệm.",
+      "What the Arena of Valor test server is trying before release: heroes, equipment and gameplay videos.",
+    ),
+    path,
+    locale,
+    image: defaultImage(locale),
+    breadcrumbs: crumbs(locale, sectionCrumb("updates", locale), { name: heading, path }),
   }
 }
 

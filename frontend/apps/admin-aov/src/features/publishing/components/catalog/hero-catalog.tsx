@@ -175,7 +175,7 @@ export function HeroCatalog({
                   title={row.original.code}
                 >
                   {row.original.code}
-                  {heroFormNote(row.original) && ` · ${heroFormNote(row.original)}`}
+                  {heroFormNote(row.original) && ` (${heroFormNote(row.original)})`}
                 </span>
               </div>
               <ChevronRight
@@ -249,7 +249,7 @@ export function HeroCatalog({
                 onClick={() => openHero({ ...row.original, selectedRevision: draft }, true)}
               >
                 <FilePenLine aria-hidden className="size-3.5 shrink-0" />
-                <span className="truncate">{draft.id === r?.id ? "Mở bản nháp" : `Mở nháp · ${draftContext}`}</span>
+                <span className="truncate">{draft.id === r?.id ? "Mở bản nháp" : `Mở nháp: ${draftContext}`}</span>
               </Button>
             )
             const v = overview?.variants.find((v) => v.id === r?.effectiveFromPatchVariantId)
@@ -283,7 +283,7 @@ export function HeroCatalog({
                       key={market.id}
                       code={market.code}
                       name={market.displayName}
-                      detail={`Đang áp dụng ${variant.patchCode} · ${dateLabel(release.effectiveOn ?? release.effectiveAt, locale)}`}
+                      detail={`Đang áp dụng ${variant.patchCode} từ ${dateLabel(release.effectiveOn ?? release.effectiveAt, locale)}`}
                     />
                   ))}
                 </div>

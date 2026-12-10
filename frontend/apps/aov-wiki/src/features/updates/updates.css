@@ -228,12 +228,13 @@
   color: var(--aov-muted);
 }
 /* ---------- One patch: the head ---------- */
+/* Season and date as labelled values; the current mark sits on the line of the values. */
 .wiki-patch-meta {
   font: var(--wiki-type-meta);
   display: inline-flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 8px;
+  align-items: flex-end;
+  gap: 6px 16px;
   color: var(--aov-muted);
 }
 .wiki-patch-source {
@@ -716,11 +717,20 @@
   .wiki-updates-brief {
     font: var(--wiki-type-meta);
   }
+  /* Smaller faces, so six of them and the count fit a 360px phone; a narrower one takes the count to a second line. */
   .wiki-updates-faces {
     grid-column: 2;
+    flex-wrap: wrap;
     width: auto;
     margin-top: 4px;
-    gap: 8px;
+    gap: 8px 6px;
+  }
+  .wiki-updates-face {
+    width: 30px;
+    height: 30px;
+  }
+  .wiki-updates-more {
+    margin-left: 2px;
   }
   /* A little closer, so the counts of a busy patch still share one line on a 320px phone. */
   .wiki-updates-summary {

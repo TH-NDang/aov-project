@@ -4,6 +4,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@aov/ui/components/public-overlay"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroSort } from "../../../lib/hero-order"
@@ -14,6 +15,29 @@ const SORT_LABELS: Record<HeroSort, readonly [string, string]> = {
   difficulty: ["Độ khó", "Difficulty"],
   tier: ["Bậc", "Tier"],
   winRate: ["Tỉ lệ thắng", "Win rate"],
+  gold: ["Giá vàng", "Gold price"],
+  voucher: ["Giá quân huy", "Voucher price"],
+}
+
+/**
+ * The name of an order, after the picture of its currency when it orders by a price. On the pill the picture names the
+ * currency, so the word "price" alone follows it and the pill stays beside the title on a phone.
+ */
+function SortName({ sort, locale, short = false }: { sort: HeroSort; locale: string; short?: boolean }) {
+  const priced = sort === "gold" || sort === "voucher"
+  return (
+    <>
+      {priced && <GameCurrencyIcon currency={sort} size={18} />}
+      {priced && short ? (
+        <>
+          <span aria-hidden="true">{wikiText(locale, "Giá", "Price")}</span>
+          <span className="sr-only">{wikiText(locale, ...SORT_LABELS[sort])}</span>
+        </>
+      ) : (
+        wikiText(locale, ...SORT_LABELS[sort])
+      )}
+    </>
+  )
 }
 
 /**
@@ -37,13 +61,17 @@ export function HeroSortSelect({
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger className="wiki-hero-sort">
         <span className="wiki-hero-sort-label">{title}</span>
-        <span className="wiki-hero-sort-value">{wikiText(locale, ...SORT_LABELS[sort])}</span>
+        <span className="wiki-hero-sort-value">
+          <SortName sort={sort} locale={locale} short />
+        </span>
         <WikiIcon name="chevron" size={16} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={6} className="wiki-hero-sort-menu" drawerTitle={title}>
         {sorts.map((value) => (
           <DropdownMenuItem key={value} className="wiki-hero-sort-option" onSelect={() => onChange(value)}>
-            <span className="wiki-hero-sort-option-name">{wikiText(locale, ...SORT_LABELS[value])}</span>
+            <span className="wiki-hero-sort-option-name">
+              <SortName sort={value} locale={locale} />
+            </span>
             {value === sort && (
               <span className="wiki-hero-sort-check">
                 <WikiIcon name="check" size={18} />

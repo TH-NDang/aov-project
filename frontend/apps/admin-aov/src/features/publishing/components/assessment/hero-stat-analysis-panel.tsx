@@ -112,8 +112,8 @@ export function HeroStatAnalysisPanel({
         </div>
       ) : (
         <p className="type-meta">
-          Patch {patchCode} · {peers.length} tướng khác
-          {sameRole ? ` có chung ít nhất một vai trò (${roles.map((r) => ROLES[r]).join(", ")})` : ""} ·{" "}
+          Patch {patchCode}: {peers.length} tướng khác
+          {sameRole ? ` có chung ít nhất một vai trò (${roles.map((r) => ROLES[r]).join(", ")})` : ""},{" "}
           {peers.filter((p) => p.draft).length} bản nháp. Mỗi tướng được tính một lần.
         </p>
       )}
@@ -126,7 +126,7 @@ export function HeroStatAnalysisPanel({
           return (
             <details key={row.key} className="py-1">
               <summary className="type-body cursor-pointer rounded px-1 py-1.5">
-                <span className="font-medium">{row.label}</span> · <span className="tabular-nums">{row.value}</span>
+                <span className="font-medium">{row.label}</span>: <span className="tabular-nums">{row.value}</span>
                 <span className="ml-2 inline-flex flex-wrap items-center gap-1">
                   {rule && <span className="type-label rounded bg-secondary px-1.5 py-0.5">{defaultText}</span>}
                   {score && (
@@ -138,7 +138,7 @@ export function HeroStatAnalysisPanel({
                           : "text-muted-foreground",
                       )}
                     >
-                      {score.label} · {score.total} mẫu
+                      {score.label} ({score.total} mẫu)
                     </span>
                   )}
                 </span>
@@ -146,13 +146,13 @@ export function HeroStatAnalysisPanel({
               <div className="space-y-1.5 pb-2 pl-4">
                 <p className="type-meta">
                   {defaultText}
-                  {rule && <> · Mặc định chung {rule}</>}
-                  {row.cap && <> · {row.cap}</>}
+                  {rule && <>, mặc định chung {rule}</>}
+                  {row.cap && <>, {row.cap}</>}
                 </p>
                 {row.reading ? (
                   <p className="type-meta">
                     {ATTRIBUTE_SOURCE_LABELS[row.kind]}
-                    {row.kind === "CAPTURED" && (level === null ? " · Chưa xác định cấp tướng" : ` · Cấp ${level}`)}
+                    {row.kind === "CAPTURED" && (level === null ? ", chưa xác định cấp tướng" : `, cấp ${level}`)}
                   </p>
                 ) : (
                   <p className="type-meta">Chưa có số liệu riêng của tướng để xếp mức.</p>
@@ -160,7 +160,7 @@ export function HeroStatAnalysisPanel({
                 {row.reading && analysis?.primary && <Distribution result={analysis.primary} unit={row.reading.unit} />}
                 {analysis?.secondary && (
                   <div className="space-y-0.5">
-                    <p className="type-label">Tỷ lệ đi kèm · {analysis.secondary.label}</p>
+                    <p className="type-label">Tỷ lệ đi kèm: {analysis.secondary.label}</p>
                     <Distribution result={analysis.secondary} unit="PERCENT" />
                   </div>
                 )}

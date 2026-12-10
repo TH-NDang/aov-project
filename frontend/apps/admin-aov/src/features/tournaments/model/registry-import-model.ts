@@ -287,7 +287,7 @@ export function parseRegistryImport(text: string): RegistryImport {
   let skipped = 0
   const eventCode = source.scope ? object(source.scope, "scope").eventCode : undefined
   const append = (kind: ImportKind, raw: unknown, index: number) => {
-    const label = `${RECORD_KIND_LABELS[kind]} · dòng ${index + 1}`
+    const label = `${RECORD_KIND_LABELS[kind]}, dòng ${index + 1}`
     const row = object(raw, label)
     if (row.importReady === false) {
       skipped++
@@ -319,7 +319,7 @@ export function parseRegistryImport(text: string): RegistryImport {
       kind,
       key,
       label:
-        kind === "roster-memberships" ? `${references.playerCode} · ${references.teamCode}` : recordLabel(kind, data),
+        kind === "roster-memberships" ? `${references.playerCode} (${references.teamCode})` : recordLabel(kind, data),
       matchCode: row.existingCode == null ? undefined : code(row.existingCode, `${label}.existingCode`),
       content: data,
       references,
@@ -346,7 +346,7 @@ export function parseRegistryImport(text: string): RegistryImport {
       const team =
         rows.find((entry) => entry.kind === "teams" && entry.key === row.references.teamCode)?.label ||
         row.references.teamCode
-      row.label = `${player} · ${team}`
+      row.label = `${player} (${team})`
     }
   }
   return { rows, skipped, asOf: typeof source.asOf === "string" ? source.asOf : undefined }
