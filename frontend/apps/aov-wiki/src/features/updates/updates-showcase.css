@@ -4,8 +4,8 @@
  * update and opens it.
  */
 /*
- * Wide screens: the cards start clear of the title and the card under it; a full banner holds seven, a laptop's six
- * and a tablet's five, so none grows thinner than a face.
+ * Wide screens: the cards start clear of the title and the card under it; a full banner holds six, a tablet's five and
+ * a narrow window's four, so none grows thinner than a face.
  */
 .wiki-updates-spot-cast {
   --card: calc(84px * var(--scene-scale, 1));
@@ -21,13 +21,13 @@
   container-type: inline-size;
   mask-image: linear-gradient(90deg, rgb(0 0 0 / 35%), #000 9%);
 }
-@container (max-width: 600px) {
-  .wiki-updates-spot-card:nth-child(n + 7) {
+@container (max-width: 470px) {
+  .wiki-updates-spot-card:nth-child(n + 6) {
     display: none;
   }
 }
-@container (max-width: 470px) {
-  .wiki-updates-spot-card:nth-child(n + 6) {
+@container (max-width: 400px) {
+  .wiki-updates-spot-card:nth-child(n + 5) {
     display: none;
   }
 }
@@ -61,7 +61,8 @@
 }
 .wiki-updates-spot-card-mark {
   position: absolute;
-  bottom: 30%;
+  /* Above the shade the banner lays over its lower part. */
+  bottom: 40%;
   left: 50%;
   display: grid;
   padding: 3px;

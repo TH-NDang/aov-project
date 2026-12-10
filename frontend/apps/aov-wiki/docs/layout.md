@@ -350,9 +350,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 - `/updates` mở bằng phần trưng bày (`UpdatesShowcase` trong `src/features/updates/updates-showcase.tsx`), một tâm điểm
   về bản đang áp dụng (bản mới nhất khi chưa bản nào được đánh dấu; chủ dự án chọn hướng A ngày 10/12/2026): các tướng
-  bản đó thay đổi đứng thành thẻ ảnh dọc ở phần banner không có chữ (bảy khi banner đủ rộng, sáu trên máy tính
-  xách tay 1366px, năm trên máy tính bảng và compact, thay đổi mạnh nhất trước),
-  so le chiều cao, mờ dần như sương ở chân, mỗi thẻ có dấu loại thay đổi trên nền tối có viền xám; dưới tiêu đề và số bản
+  bản đó thay đổi đứng thành thẻ ảnh dọc ở phần banner không có chữ (sáu trên wide, năm trên máy tính bảng và
+  compact, bốn khi cửa sổ chỉ rộng khoảng 900px, thay đổi mạnh nhất trước),
+  so le chiều cao, mờ dần như sương ở chân, mỗi thẻ có dấu loại thay đổi trên nền tối có viền xám (trên wide đặt cao hơn lớp tối ở
+  chân banner); dưới tiêu đề và số bản
   cập nhật là một thẻ khung góc vát (viền xám chạy cả qua hai góc vát) ghi trạng thái (Đang áp dụng / Mới nhất) cạnh nhãn mùa, tên bản, ngày, số tướng và mỗi loại thay đổi thành một
   dấu kèm số, và "Xem chi tiết"; bấm thẻ mở bản đó. Trên điện thoại các thẻ ảnh chiếm phần trên banner sau header trong
   suốt (tối bớt chỗ chữ của header) và dừng trên số bản cập nhật, thẻ khung rộng hết bề ngang bên dưới. Ghi chú dùng đúng truy vấn của hàng bản đó bên dưới nên không tốn

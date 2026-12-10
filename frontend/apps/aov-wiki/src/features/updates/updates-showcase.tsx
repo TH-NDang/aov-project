@@ -15,7 +15,7 @@ import { changeSetKind } from "../../lib/wiki-change-format"
 import "./updates-showcase.css"
 
 /** How many heroes of the update stand in the scene. */
-const CAST = { wide: 7, compact: 5 }
+const CAST = { wide: 6, compact: 5 }
 
 /** Where each card starts below the banner's top, in a pattern that repeats along the row. */
 const DROPS = [18, 0, 30, 8, 24, 2, 14]
