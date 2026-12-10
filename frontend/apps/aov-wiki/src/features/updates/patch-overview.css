@@ -152,6 +152,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+  /* Three, five or six plates go three to a row, so none is left alone on the last one. */
+  .wiki-patch-overview-tiles:is([data-count="3"], [data-count="5"], [data-count="6"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .wiki-patch-overview-tiles:is([data-count="3"], [data-count="5"], [data-count="6"]) .wiki-patch-overview-detail {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
   .wiki-patch-overview-tile {
     min-height: 84px;
     padding: 10px 12px 12px;

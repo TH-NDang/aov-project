@@ -142,9 +142,12 @@ export function PatchMarketChips({
                 )}
               </span>
             ) : (
-              <span className="wiki-patch-market-when" data-unknown="">
-                {text("Chưa rõ ngày", "Date unknown")}
-              </span>
+              // A patch with no release anywhere yet (one still on test) names no day for any market.
+              markets.length > 0 && (
+                <span className="wiki-patch-market-when" data-unknown="">
+                  {text("Chưa rõ ngày", "Date unknown")}
+                </span>
+              )
             )}
             {links.map((link) => pageLink(link, links.length > 1))}
           </li>

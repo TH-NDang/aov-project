@@ -34,7 +34,7 @@ export function PatchOverview({ tiles, kinds }: { tiles: OverviewTile[]; kinds: 
   if (!tiles.length) return null
   return (
     <section className="wiki-patch-overview" aria-label={text("Tổng quan", "Overview")}>
-      <ul className="wiki-patch-overview-tiles">
+      <ul className="wiki-patch-overview-tiles" data-count={tiles.length}>
         {tiles.map((tile) => (
           <li key={tile.key}>
             <a
