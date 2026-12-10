@@ -19,12 +19,12 @@ export function arcanaColorName(color: ArcanaColor, locale: string) {
   return wikiText(locale, ...ARCANA_COLOR_NAMES[color])
 }
 
-/** A color's mark: the game's gem drawn on the game's arcana disc, so the page needs no color of its own for it. */
+/** A color's mark: the game's arcana disc in that color, so the page needs no color of its own for it. */
 export function ArcanaColorArt({ color }: { color: ArcanaColor }) {
   return <ArcanaMark color={color} className="wiki-warehouse-chip-art" />
 }
 
-/** The mark of the arcana of one color that look alike: their shared symbol and line pattern, drawn as the game does. */
+/** The mark of the arcana of one color that look alike: the symbol they share, drawn as the game does. */
 export function ArcanaSymbolArt({ color, symbol }: { color: ArcanaColor; symbol: ArcanaSymbol }) {
   return <ArcanaMark color={color} symbol={symbol} className="wiki-warehouse-chip-art" />
 }
