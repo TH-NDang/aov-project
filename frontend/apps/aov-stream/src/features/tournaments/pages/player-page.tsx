@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, Navigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
@@ -13,11 +14,11 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TitleShelf } from "../../../components/title-shelf"
-import { communityApi } from "../../../lib/community-api"
-import { communityKeys } from "../../../lib/community-keys"
+import { entityPageQuery } from "../../../lib/community-queries"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
 import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
@@ -35,13 +36,11 @@ const SEASONS = 12
 export function PlayerPage() {
   const { id = "" } = useParams()
   const { text } = useStreamLocale()
-  const page = useQuery({
-    queryKey: communityKeys.entityPage("PLAYER", id),
-    queryFn: () => communityApi.pageByEntity("PLAYER", id),
-    retry: false,
-    staleTime: 60_000,
-  })
+  const page = useQuery(entityPageQuery("PLAYER", id))
   const competitions = useQuery(playerCompetitionsQuery(id))
+  const waiting = competitions.isPending || page.isPending
+  // What replaces the skeleton fades in rather than jumping into place.
+  const arrived = useArrived(waiting)
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
@@ -65,13 +64,9 @@ export function PlayerPage() {
         }
         noindex={!profile && competitions.isSuccess && !page.isPending}
       />
-      <div className="cp-container pt-page">
-        {competitions.isPending || page.isPending ? (
-          <div
-            className="hub-skeleton-rows"
-            role="status"
-            aria-label={text("Đang tải tuyển thủ", "Loading the player")}
-          />
+      <div className="cp-container pt-page" data-arrived={arrived || undefined}>
+        {waiting ? (
+          <PageSkeleton shape="profile" label={text("Đang tải tuyển thủ", "Loading the player")} />
         ) : competitions.isError ? (
           <div className="hub-state" role="alert">
             <h1>{text("Chưa tải được tuyển thủ", "The player could not be loaded")}</h1>

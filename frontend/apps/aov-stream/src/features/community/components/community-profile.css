@@ -533,40 +533,6 @@
   color: var(--hub-muted);
 }
 
-/* ---------- While the page loads: the head, the tabs and the first block ---------- */
-.pf-skeleton-head {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.pf-skeleton-head > span {
-  width: 80px;
-  height: 80px;
-  flex: none;
-  border-radius: var(--hub-radius);
-}
-.pf-skeleton-head > div {
-  display: grid;
-  flex: 1;
-  gap: 8px;
-}
-.pf-skeleton-head > div > span {
-  width: min(100%, 320px);
-  height: 16px;
-}
-.pf-skeleton-head > div > span:first-child {
-  width: 140px;
-  height: 12px;
-}
-.pf-skeleton-head > div > span:nth-child(2) {
-  width: min(100%, 260px);
-  height: 32px;
-}
-.pf-skeleton-tabs {
-  height: 41px;
-  border-bottom: 1px solid var(--hub-border);
-}
-
 @media (max-width: 1079.98px) {
   .pf-layout {
     grid-template-columns: minmax(0, 1fr) 288px;
@@ -608,11 +574,6 @@
   }
   .pf-row-source {
     grid-row: 1;
-  }
-  .pf-skeleton-head > span {
-    width: 56px;
-    height: 56px;
-    border-radius: var(--hub-radius);
   }
 }
 @media (prefers-reduced-motion: reduce) {

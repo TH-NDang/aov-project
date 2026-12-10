@@ -18,14 +18,6 @@
 .tn-match-page[aria-busy="true"] > :not(.tn-match-top) {
   opacity: 0.5;
 }
-.tn-duel-skeleton {
-  height: 260px;
-  border-radius: var(--hub-radius);
-}
-/* While the match is on its way the page is as tall as the window, so the footer waits under it and does not jump. */
-.tn-match-page:has(> .tn-duel-skeleton) {
-  min-height: 100svh;
-}
 @media (max-width: 899.98px) {
   .tn-match-page {
     gap: 24px;
