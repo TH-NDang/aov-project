@@ -3,6 +3,7 @@ package com.wikiaov.arcana.internal.domain;
 import com.wikiaov.platform.CatalogText;
 import com.wikiaov.platform.CatalogText.Stat;
 import com.wikiaov.platform.CatalogText.Translation;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -47,18 +48,35 @@ public record ArcanaContent(
             return null;
         }
         Set<String> keys = stats.stream().map(Stat::key).collect(Collectors.toSet());
-        return switch (color) {
-            case "RED" -> keys.contains("magic-attack") ? 1
-                    : keys.contains("physical-attack") ? 3
-                    : keys.contains("attack-speed") ? 2
-                    : 0;
-            case "PURPLE" -> keys.contains("physical-lifesteal") || keys.contains("magic-lifesteal") ? 0
-                    : keys.contains("max-health") ? 1
-                    : 2;
-            case "GREEN" -> keys.contains("cooldown-reduction") ? 1
-                    : keys.contains("armor") || keys.contains("armor-penetration") ? 2
-                    : 0;
-            default -> null;
-        };
+        switch (color) {
+            case "RED" -> {
+                if (has(keys, "magic-attack")) {
+                    return 1;
+                }
+                if (has(keys, "physical-attack")) {
+                    return 3;
+                }
+                return has(keys, "attack-speed") ? 2 : 0;
+            }
+            case "PURPLE" -> {
+                if (has(keys, "physical-lifesteal", "magic-lifesteal")) {
+                    return 0;
+                }
+                return has(keys, "max-health") ? 1 : 2;
+            }
+            case "GREEN" -> {
+                if (has(keys, "cooldown-reduction")) {
+                    return 1;
+                }
+                return has(keys, "armor", "armor-penetration") ? 2 : 0;
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    private static boolean has(Set<String> keys, String... codes) {
+        return Arrays.stream(codes).anyMatch(keys::contains);
     }
 }
