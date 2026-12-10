@@ -148,7 +148,8 @@ public record MapGuideContent(
     /**
      * A lane or role of the lanes tab.
      *
-     * @param glyph     {@code LANE}, {@code JUNGLE}, {@code MID} or {@code SUPPORT}
+     * @param glyph     {@code TOP}, {@code JUNGLE}, {@code MID}, {@code DRAGON} or {@code SUPPORT}, the hero lane whose
+     *                  mark it wears; the older {@code LANE} is a side lane told apart by where it runs
      * @param heroCodes heroes the editors suggest for the role, linking to the hero catalog
      * @param positions where the role marker stands on the reader's side
      * @param path      the lane's route on the reader's side, empty for roaming roles
