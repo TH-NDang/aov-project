@@ -16,16 +16,17 @@ test("every group of arcana that look alike has a symbol of its own", () => {
 test("each symbol is plain path data that its square box holds with room for its line, inside the game's disc", () => {
   const [left, top, width] = ARCANA_DISC_BOX
   for (const [color, shapes] of Object.entries(ARCANA_MARK_SYMBOLS)) {
-    for (const [symbol, { box, path, holes = "" }] of Object.entries(shapes)) {
+    for (const [symbol, { box, path, holes = "", line = "" }] of Object.entries(shapes)) {
       const name = `${color} ${symbol}`
-      for (const part of [path, holes].filter(Boolean)) {
+      for (const part of [path, holes, line].filter(Boolean)) {
         assert.match(part, /^M[-\d. MLCZ]+Z$/, `${name}: only absolute moves, lines, curves and closes`)
       }
       const [x0, y0, side, sideAgain] = box
       assert.equal(side, sideAgain, `${name}: the box is square`)
-      const reach = (ARCANA_SYMBOL_LINE.gap + ARCANA_SYMBOL_LINE.width) * side
+      // A traced line is drawn as it is; the plain one needs room around the outline.
+      const reach = line ? 0 : (ARCANA_SYMBOL_LINE.gap + ARCANA_SYMBOL_LINE.width) * side
       assert.ok(x0 >= left && y0 >= top && x0 + side <= left + width && y0 + side <= top + width, name)
-      const values = numbers(path)
+      const values = numbers(path + line)
       assert.equal(values.length % 2, 0, name)
       for (let index = 0; index < values.length; index += 2) {
         const [x, y] = [values[index], values[index + 1]]
@@ -34,6 +35,15 @@ test("each symbol is plain path data that its square box holds with room for its
         assert.ok(Math.hypot(x - 64, y - 64) <= 47, `${name}: ${x},${y} outside the disc`)
       }
     }
+  }
+})
+
+test("the blades keep the guard and grip the game draws around them", () => {
+  for (const color of ["RED", "GREEN"]) {
+    const { path, line } = ARCANA_MARK_SYMBOLS[color].feather
+    assert.ok(line, color)
+    const lowest = (data) => Math.max(...numbers(data).filter((_, index) => index % 2 === 1))
+    assert.ok(lowest(line) > lowest(path) + 8, `${color}: the grip reaches well below the blade`)
   }
 })
 

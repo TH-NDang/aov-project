@@ -51,39 +51,45 @@ export function ArcanaMark({ color, symbol, size = "1em", title, className, styl
               <stop offset="0" stopColor={tone.top} />
               <stop offset="1" stopColor={tone.bottom} />
             </linearGradient>
-            {/* The line is the outline grown by the gap and the width, less the outline grown by the gap alone. */}
-            <mask
-              id={`${id}-line`}
-              maskUnits="userSpaceOnUse"
+            {/* The plain line is the outline grown by the gap and the width, less the outline grown by the gap. */}
+            {!shape.line && (
+              <mask
+                id={`${id}-line`}
+                maskUnits="userSpaceOnUse"
+                x={shape.box[0]}
+                y={shape.box[1]}
+                width={shape.box[2]}
+                height={shape.box[3]}
+              >
+                <path
+                  d={shape.path}
+                  fill="#fff"
+                  stroke="#fff"
+                  strokeWidth={2 * (line.gap + line.width) * shape.box[2]}
+                  strokeLinejoin="round"
+                />
+                <path
+                  d={shape.path}
+                  fill="#000"
+                  stroke="#000"
+                  strokeWidth={2 * line.gap * shape.box[2]}
+                  strokeLinejoin="round"
+                />
+              </mask>
+            )}
+          </defs>
+          {shape.line ? (
+            <path d={shape.line} fill={tone.line} fillRule="evenodd" />
+          ) : (
+            <rect
               x={shape.box[0]}
               y={shape.box[1]}
               width={shape.box[2]}
               height={shape.box[3]}
-            >
-              <path
-                d={shape.path}
-                fill="#fff"
-                stroke="#fff"
-                strokeWidth={2 * (line.gap + line.width) * shape.box[2]}
-                strokeLinejoin="round"
-              />
-              <path
-                d={shape.path}
-                fill="#000"
-                stroke="#000"
-                strokeWidth={2 * line.gap * shape.box[2]}
-                strokeLinejoin="round"
-              />
-            </mask>
-          </defs>
-          <rect
-            x={shape.box[0]}
-            y={shape.box[1]}
-            width={shape.box[2]}
-            height={shape.box[3]}
-            fill={tone.line}
-            mask={`url(#${id}-line)`}
-          />
+              fill={tone.line}
+              mask={`url(#${id}-line)`}
+            />
+          )}
           <path d={shape.path + (shape.holes ?? "")} fill={`url(#${id}-symbol)`} fillRule="evenodd" />
         </>
       ) : (
