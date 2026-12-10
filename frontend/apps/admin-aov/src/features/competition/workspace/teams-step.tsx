@@ -47,6 +47,7 @@ import { Chip, Panel, type Workspace } from "./parts"
 import { useRosterPlayers } from "./use-roster-players"
 import { NativeSelect } from "@/components/native-select"
 import { LANE_LABELS } from "@/lib/lanes"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 type Names = { players?: Map<string, PlayerContent>; loading: boolean }
 
@@ -226,7 +227,12 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
       <BerthsPanel ws={ws} />
       <OnwardPanel ws={ws} />
       <Panel
-        title={`Đội tham dự · ${ws.plan.entrants.length}`}
+        title={
+          <>
+            Đội tham dự
+            <MetaCount value={ws.plan.entrants.length} />
+          </>
+        }
         icon={Users}
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -237,7 +243,8 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
                 aria-pressed={missingOnly}
                 onClick={() => setMissingOnly(!missingOnly)}
               >
-                Chưa có đội hình · {missing}
+                Chưa có đội hình
+                <MetaCount value={missing} />
               </Button>
             )}
             {ws.canEdit && !ws.plan.entrants.length && (

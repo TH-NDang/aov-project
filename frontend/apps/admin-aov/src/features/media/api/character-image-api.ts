@@ -1,6 +1,8 @@
 import { createPublishingApi, type Request } from "@/lib/api/publishing-api"
 import type { Bindings, ImageOption, MediaRole, PageSlice, Preview, Revision, Skins } from "@/lib/hero-types"
 import type { components } from "../../publishing/generated/hero-api"
+import { heroImageRows, type HeroImageRow } from "../model/hero-image-rows"
+import { imageRoles } from "../model/character-image-viewer-data"
 
 type Schemas = components["schemas"]
 export type CharacterImageEntry = Schemas["HeroMediaEntry"]
@@ -19,8 +21,8 @@ export interface BadgeInput {
 }
 export const characterImageKeys = {
   all: ["character-images"] as const,
-  list: (rulesetId: string, role: MediaRole, locale: string, q: string) =>
-    ["character-images", rulesetId, role, locale, q.trim()] as const,
+  heroRows: (rulesetId: string, locale: string, q: string) =>
+    ["character-images", "hero-rows", rulesetId, locale, q.trim()] as const,
   badges: ["skin-badges"] as const,
   badgeList: (rulesetId: string, locale: string, q: string) =>
     ["skin-badges", "list", rulesetId, locale, q.trim()] as const,
@@ -36,12 +38,31 @@ export function createCharacterImageApi(request: Request) {
     for (const [key, value] of Object.entries(values)) if (String(value).trim()) query.set(key, String(value).trim())
     return query
   }
+  const groups = (rulesetId: string, role: MediaRole, locale: string, q: string, page = 0, signal?: AbortSignal) =>
+    request<PageSlice<CharacterImageGroup>>(
+      `/admin/hero-media?${params({ rulesetId, role, locale, q, page, size: 20 })}`,
+      {
+        signal,
+      },
+    )
   return {
-    groups: (rulesetId: string, role: MediaRole, locale: string, q: string, page = 0, signal?: AbortSignal) =>
-      request<PageSlice<CharacterImageGroup>>(
-        `/admin/hero-media?${params({ rulesetId, role, locale, q, page, size: 20 })}`,
-        { signal },
-      ),
+    groups,
+    /** One page of heroes with all three image roles, asked for together and joined by hero. */
+    heroRows: async (
+      rulesetId: string,
+      locale: string,
+      q: string,
+      page = 0,
+      signal?: AbortSignal,
+    ): Promise<PageSlice<HeroImageRow>> => {
+      const [head, portrait, splash] = await Promise.all(
+        imageRoles.map((role) => groups(rulesetId, role, locale, q, page, signal)),
+      )
+      return {
+        ...portrait!,
+        items: heroImageRows({ HEAD: head!.items, PORTRAIT: portrait!.items, SPLASH: splash!.items }),
+      }
+    },
     badges: (rulesetId: string, locale: string, q: string, page = 0, signal?: AbortSignal) =>
       request<PageSlice<SkinBadgeRecord>>(`/admin/skin-badges?${params({ rulesetId, locale, q, page, size: 20 })}`, {
         signal,

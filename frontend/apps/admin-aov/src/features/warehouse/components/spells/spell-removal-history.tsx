@@ -98,7 +98,7 @@ export function SpellRemovalHistory({
         const patch = overview.data?.variants.find((entry) => entry.id === event.patchVariantId)
         return (
           <article key={event.id} className="space-y-2 rounded-xl border p-4">
-            <p className="text-sm font-medium">Đã loại bỏ · {patch?.patchCode ?? "Patch đã xác nhận"}</p>
+            <p className="text-sm font-medium">Đã loại bỏ: {patch?.patchCode ?? "Patch đã xác nhận"}</p>
             <a
               className="inline-flex max-w-full items-start gap-2 text-sm text-primary underline-offset-4 hover:underline"
               href={event.sourceUrl}

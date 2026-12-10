@@ -52,8 +52,8 @@ function ObservationNote({ observation }: { observation: ReturnType<typeof obser
   if (!observation) return null
   return (
     <p className="type-meta break-words">
-      Ghi nhận từ ảnh{observation.patchCode && ` · ${observation.patchCode}`} ·{" "}
-      {observation.level == null ? "Chưa xác định cấp tướng" : `Cấp ${observation.level}`}
+      Ghi nhận từ ảnh{observation.patchCode && ` ở patch ${observation.patchCode}`},{" "}
+      {observation.level == null ? "chưa xác định cấp tướng" : `cấp ${observation.level}`}
       {observation.image && <span className="block">{observation.image}</span>}
     </p>
   )
@@ -180,7 +180,7 @@ export function HeroCombatAttributes({
           {sameSource && (
             <p className="type-meta">
               {ATTRIBUTE_SOURCE_LABELS[summary[0].kind]}
-              {summary[0].kind === "CAPTURED" && observation?.level == null && " · Chưa xác định cấp tướng"}
+              {summary[0].kind === "CAPTURED" && observation?.level == null && ", chưa xác định cấp tướng"}
             </p>
           )}
         </div>

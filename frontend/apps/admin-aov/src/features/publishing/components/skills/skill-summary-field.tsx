@@ -44,7 +44,7 @@ export function SkillSummaryField({
           className={cn("type-meta tabular-nums", long && "text-(--aov-warning)")}
           aria-label={`${value.length} trên ${SKILL_SUMMARY_TARGET} ký tự nên dùng`}
         >
-          {long && "Nên rút gọn · "}
+          {long && "Nên rút gọn: "}
           {value.length}/{SKILL_SUMMARY_TARGET}
         </span>
       </div>

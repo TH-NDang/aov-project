@@ -39,7 +39,7 @@ import {
   useReadNotifications,
   useUnreadCount,
 } from "../../../lib/community-queries"
-import { followersLabel, profileKindEnglish, TimeAgo } from "../../../components/community-ui"
+import { ProfileFacts, profileKindEnglish, TimeAgo } from "../../../components/community-ui"
 import { ProfileMark } from "../../../components/page-mark"
 import { AuthorMark } from "../components/post-comments"
 import { notificationText } from "../../../lib/notification-text"
@@ -48,6 +48,7 @@ import { StreamHead } from "../../../components/stream-head"
 import { AccountCard } from "../components/account-card"
 import owlMark from "../../../assets/stream-owl.svg"
 import "./community-account.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const roleLabels: Record<PageManager["role"], readonly [string, string]> = {
   OWNER: ["Quản trị chính", "Owner"],
@@ -222,13 +223,7 @@ function FollowedPages() {
                   {name}
                 </Link>
                 <small className="ac-follow-meta">
-                  {profile.live ? (
-                    <span className="ac-follow-live">{text("Đang phát", "Live")}</span>
-                  ) : (
-                    text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind])
-                  )}
-                  {" · "}
-                  {followersLabel(profile.followers)}
+                  <ProfileFacts profile={profile} live={!!profile.live} zero />
                 </small>
                 <button
                   type="button"
@@ -387,8 +382,7 @@ function ManagedPages() {
                   <span className="ac-page-words">
                     <strong>{profile.content?.name || profile.code}</strong>
                     <small>
-                      {text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind])} ·{" "}
-                      {followersLabel(profile.followers)}
+                      <ProfileFacts profile={profile} zero />
                     </small>
                   </span>
                   <span className="ac-page-ways">
@@ -601,8 +595,16 @@ function Manager({ profile, viewer }: { profile: CommunityProfile; viewer: PageV
           <div>
             <h1>{name}</h1>
             <p>
-              {text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind])} · {text("bạn là", "your role:")}{" "}
-              {viewer.role ? text(...roleLabels[viewer.role]).toLowerCase() : ""}
+              <MetaFacts
+                facts={[
+                  { key: "kind", value: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]) },
+                  viewer.role && {
+                    key: "role",
+                    icon: <StreamIcon name="user" size={13} />,
+                    value: `${text("Bạn là", "Your role:")} ${text(...roleLabels[viewer.role]).toLowerCase()}`,
+                  },
+                ]}
+              />
             </p>
           </div>
         </div>

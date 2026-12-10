@@ -61,9 +61,13 @@ export function modeDurationText(duration?: Duration | null, locale = "vi-VN") {
   return localeText(locale)(`${minutes} phút`, `${minutes} min`)
 }
 
-/** What a reader decides a mode by at a glance: its length and its players. */
-export function modeMetaText(mode: { duration?: Duration | null; playersLabel?: string | null }, locale: string) {
-  return [modeDurationText(mode.duration, locale), mode.playersLabel].filter(Boolean).join(" · ")
+/** What a reader decides a mode by at a glance, its length and its players, as the facts of one short row. */
+export function modeMetaFacts(mode: { duration?: Duration | null; playersLabel?: string | null }, locale: string) {
+  const duration = modeDurationText(mode.duration, locale)
+  return [
+    ...(duration ? [{ key: "duration" as const, value: duration }] : []),
+    ...(mode.playersLabel ? [{ key: "players" as const, value: mode.playersLabel }] : []),
+  ]
 }
 
 /** Splits a rule body into paragraphs and bullet lists ("- " lines). */

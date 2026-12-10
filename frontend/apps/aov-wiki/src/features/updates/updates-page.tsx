@@ -121,7 +121,7 @@ function PatchRow({
                   title={
                     <>
                       <ChangeKindMark kind={kind} size={16} />
-                      {changeKindLabel(kind, locale)} ·{" "}
+                      {changeKindLabel(kind, locale)}:{" "}
                       {text(`${count} tướng`, count === 1 ? "1 hero" : `${count} heroes`)}
                     </>
                   }
@@ -173,12 +173,14 @@ export function UpdatesPage() {
 
   const faces = new Map<string, HeroFace>()
   for (const hero of catalog.data?.items ?? []) {
-    const image = hero.head?.currentVersion?.url ?? hero.portrait?.currentVersion?.url
-    faces.set(hero.id, { name: hero.name, image })
+    const portrait = hero.portrait?.currentVersion?.url
+    const image = hero.head?.currentVersion?.url ?? portrait
+    faces.set(hero.id, { name: hero.name, image, portrait })
     for (const form of hero.forms ?? [])
       faces.set(form.id, {
         name: form.name,
         image: form.head?.currentVersion?.url ?? form.portrait?.currentVersion?.url ?? image,
+        portrait: form.portrait?.currentVersion?.url ?? portrait,
       })
   }
 

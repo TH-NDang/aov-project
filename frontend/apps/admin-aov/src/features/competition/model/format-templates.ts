@@ -13,7 +13,7 @@ import { DRAFT_RULE_NAMES, SIDE_SELECTION_NAMES } from "../workspace/stage-rules
 export function formatStageLabel(stage: Pick<FormatStage, "format" | "legs" | "bestOf">): string {
   const format =
     stage.format === "ROUND_ROBIN" && stage.legs > 1 ? `Vòng tròn ${stage.legs} lượt` : FORMAT_NAMES[stage.format]
-  return `${format ?? stage.format} · BO${stage.bestOf}`
+  return `${format ?? stage.format}, BO${stage.bestOf}`
 }
 
 const ruleText: Record<Exclude<FormatDifference["key"], "stages">, (value: unknown) => string> = {

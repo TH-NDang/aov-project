@@ -70,7 +70,7 @@ test("structured comparison fields use readable labels without rewriting descrip
     "Chỉ số: Công vật lý\nGiá trị ghi nhận: 173\nĐơn vị: Điểm",
   )
   assert.equal(comparisonValue("UNKNOWN", "unit"), "Chưa xác định")
-  assert.equal(comparisonValue(["WARRIOR", "ASSASSIN"], "roles"), "Đấu sĩ · Sát thủ")
+  assert.equal(comparisonValue(["WARRIOR", "ASSASSIN"], "roles"), "Đấu sĩ / Sát thủ")
   assert.equal(comparisonValue("PASSIVE", "kind"), "Nội tại")
   assert.equal(comparisonValue("PASSIVE"), "PASSIVE")
   assert.equal(comparisonValue({ futureField: "Nội dung" }), "Thông tin khác: Nội dung")
@@ -112,7 +112,7 @@ test("comparison paths identify skills by name and retain removed and unknown id
   )
   assert.equal(
     comparisonValue({ label: "Sát thương", display_values: ["325", "390"] }),
-    "Tên chỉ số: Sát thương\nGiá trị: 325 · 390",
+    "Tên chỉ số: Sát thương\nGiá trị: 325 / 390",
   )
 })
 

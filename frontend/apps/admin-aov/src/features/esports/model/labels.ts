@@ -27,7 +27,7 @@ export function stageInfo(stage?: string | null): StageInfo {
     const leg = { FIRST: "Lượt đi", SECOND: "Lượt về", THIRD: "Lượt 3" }[regular[1] ?? ""]
     return {
       code,
-      label: leg ? `Vòng bảng · ${leg}` : "Vòng bảng",
+      label: leg ? `Vòng bảng, ${leg.toLowerCase()}` : "Vòng bảng",
       phase: "GROUP",
       order: { FIRST: 1, SECOND: 2, THIRD: 3 }[regular[1] ?? ""] ?? 0,
     }

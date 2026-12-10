@@ -66,6 +66,19 @@
   color: var(--aov-wiki-gold);
 }
 
+/* The price reads as the game's shop writes it: the currency's picture, then the amount in figures. */
+.wiki-hero-preview-facts .wiki-hero-preview-price {
+  gap: 4px 12px;
+  font: 600 0.875rem/1.25rem var(--wiki-font-display);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-preview-facts .wiki-hero-preview-price > span {
+  gap: 3px;
+}
+.wiki-hero-preview-price-state {
+  color: var(--aov-text-soft);
+}
+
 .wiki-hero-preview-rates {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -13,7 +13,7 @@ import {
   CommandSeparator,
 } from "@aov/ui/components/command"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@aov/ui/components/dialog"
-import { MEDIA_NAV, NAV_ITEMS } from "@/app/nav"
+import { FILE_NAV, NAV_ITEMS } from "@/app/nav"
 import { NavIcon } from "@/app/nav-icon"
 import { backendRequest } from "@/app/auth/session"
 import { useSession } from "@/app/auth/auth-gate"
@@ -77,7 +77,7 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
           <CommandList>
             <CommandEmpty>Không tìm thấy kết quả.</CommandEmpty>
             <CommandGroup heading="Trang">
-              {[...NAV_ITEMS, ...MEDIA_NAV]
+              {[...NAV_ITEMS, ...FILE_NAV]
                 .filter((item) => !item.capability || actor?.capabilities.includes(item.capability))
                 .map((item) => (
                   <CommandItem
@@ -102,13 +102,17 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
                     Tìm tướng “{search.trim()}”
                   </CommandItem>
                 )}
-                <CommandItem
-                  value={`tim portrait ${search}`}
-                  onSelect={() => run(() => void navigate(`/hero/media?q=${encodeURIComponent(search.trim())}`))}
-                >
-                  <Search />
-                  Tìm portrait “{search.trim()}”
-                </CommandItem>
+                {canReadCatalog && (
+                  <CommandItem
+                    value={`tim anh tuong portrait ${search}`}
+                    onSelect={() =>
+                      run(() => void navigate(`/files?tab=heroes&q=${encodeURIComponent(search.trim())}`))
+                    }
+                  >
+                    <Search />
+                    Tìm ảnh tướng “{search.trim()}”
+                  </CommandItem>
+                )}
               </CommandGroup>
             )}
             <CommandSeparator />

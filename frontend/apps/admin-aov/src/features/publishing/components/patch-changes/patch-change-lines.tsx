@@ -250,7 +250,7 @@ function SkillDescriptionChange({
     return (
       <div className="space-y-1 border-t py-2.5">
         <p className="type-label">
-          Trong mô tả <span className="type-meta">· số cũ → số mới</span>
+          Trong mô tả <span className="type-meta">(số cũ → số mới)</span>
         </p>
         <p className="type-body whitespace-pre-wrap break-words leading-7 [overflow-wrap:anywhere]">
           <AdminEntityText text={marked.text} />

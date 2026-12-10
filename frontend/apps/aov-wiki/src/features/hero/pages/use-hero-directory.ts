@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import { heroCatalogQuery, heroRankingBoardQuery, type HeroListItem } from "../../../lib/hero-api"
+import { heroCatalogQuery, heroPricesQuery, heroRankingBoardQuery, type HeroListItem } from "../../../lib/hero-api"
 import {
   HERO_CHANGE,
   HERO_DIFFICULTIES,
@@ -15,7 +15,16 @@ import {
 import { heroSearchTexts } from "../../../lib/hero-forms"
 import { usePublishedChanges } from "../../../lib/wiki-patch-changes"
 import { DIFFICULTY_BAND_WORDS } from "@aov/ui/lib/hero-difficulty"
-import { heroDifficultyBand, heroRuns, heroSortOf, type HeroSort, type HeroStanding } from "../../../lib/hero-order"
+import { formatGameNumber } from "@aov/ui/lib/game-number"
+import {
+  heroDifficultyBand,
+  heroPriceIn,
+  heroRuns,
+  heroSortOf,
+  type HeroPrice,
+  type HeroSort,
+  type HeroStanding,
+} from "../../../lib/hero-order"
 import { heroSearchRank } from "../model/hero-search-rank"
 
 /** The difficulty ratings of the hero profile are on the game's ten-point scale. */
@@ -40,6 +49,7 @@ export function useHeroDirectory() {
   const { locale } = scope
   const query = useQuery(heroCatalogQuery(scope))
   const board = useQuery(heroRankingBoardQuery(scope.region))
+  const shop = useQuery(heroPricesQuery(scope.region))
   const changes = usePublishedChanges("HERO")
   const [searchParams, setSearchParams] = useSearchParams()
   const heroes = useMemo(() => query.data?.items ?? [], [query.data])
@@ -123,13 +133,24 @@ export function useHeroDirectory() {
     }
     return ranked
   }, [board.data, heroes])
+  const prices = useMemo(() => {
+    const priced = new Map<string, HeroPrice>((shop.data?.prices ?? []).map((entry) => [entry.heroId, entry]))
+    // A hero that holds forms is sold as one; should only its default form carry a price, the card shows that one.
+    for (const hero of heroes) {
+      const form = (hero.forms ?? []).find((candidate) => priced.has(candidate.id))
+      if (!priced.has(hero.id) && form) priced.set(hero.id, priced.get(form.id)!)
+    }
+    return priced
+  }, [shop.data, heroes])
   const sorts = useMemo(() => {
     const list: HeroSort[] = ["name"]
     if (heroes.some((hero) => typeof hero.difficulty === "number")) list.push("difficulty")
     if ([...standings.values()].some((standing) => standing.tier)) list.push("tier")
     if ([...standings.values()].some((standing) => typeof standing.winRate === "number")) list.push("winRate")
+    for (const currency of ["gold", "voucher"] as const)
+      if (heroes.some((hero) => heroPriceIn(prices.get(hero.id), currency) !== null)) list.push(currency)
     return list
-  }, [heroes, standings])
+  }, [heroes, standings, prices])
   const requested = heroSortOf(searchParams.get("sort"))
   const sort = sorts.includes(requested) ? requested : "name"
   const runs = useMemo(
@@ -140,8 +161,15 @@ export function useHeroDirectory() {
         bandLabel: (band) => wikiText(locale, ...DIFFICULTY_BAND_WORDS[band]),
         unplaced: wikiText(locale, "Chưa có", "Not rated"),
         locale,
+        prices,
+        priceWords: {
+          NOT_OPEN: wikiText(locale, "Chưa mở bán", "Not on sale"),
+          COMING_SOON: wikiText(locale, "Sắp ra mắt", "Coming soon"),
+          unpriced: wikiText(locale, "Chưa có giá", "No price"),
+        },
+        formatAmount: formatGameNumber,
       }),
-    [heroes, sort, standings, locale],
+    [heroes, sort, standings, prices, locale],
   )
 
   const roleKey = searchParams.get("role") ?? ""
@@ -229,6 +257,7 @@ export function useHeroDirectory() {
     setSort,
     runs,
     standings,
+    prices,
     visibleHeroes,
     toggleFilter,
     clearFilters,

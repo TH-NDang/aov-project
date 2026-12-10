@@ -3,6 +3,12 @@ import { Button } from "@aov/ui/components/button"
 import { type PublicationOverview } from "../../api/publication-overview"
 import { NativeSelect } from "@/components/native-select"
 import type { CatalogFilter } from "@/lib/catalog-scope"
+
+/** What an option adds after its name, in brackets: "2026-11-17 (S4 2026, draft)". */
+const aside = (parts: (string | null | undefined)[]) => {
+  const shown = parts.filter(Boolean)
+  return shown.length ? ` (${shown.join(", ")})` : ""
+}
 export function CatalogContext({
   data,
   value,
@@ -65,11 +71,13 @@ export function CatalogContext({
             .map((v) => (
               <option key={v.id} value={v.id}>
                 {v.patchCode}
-                {!value.seasonId && v.seasonId
-                  ? ` · ${data.seasons.find((season) => season.id === v.seasonId)?.displayName ?? ""}`
-                  : ""}
-                {data.rulesets.length > 1 ? ` · ${data.rulesets.find((r) => r.id === v.rulesetId)?.code ?? ""}` : ""}
-                {v.status === "DRAFT" ? " · Bản nháp" : ""}
+                {aside([
+                  !value.seasonId && v.seasonId
+                    ? data.seasons.find((season) => season.id === v.seasonId)?.displayName
+                    : null,
+                  data.rulesets.length > 1 ? data.rulesets.find((r) => r.id === v.rulesetId)?.code : null,
+                  v.status === "DRAFT" ? "bản nháp" : null,
+                ])}
               </option>
             ))}
         </NativeSelect>

@@ -5,12 +5,14 @@ import type { CommunityProfile, CompetitionView } from "@aov/community-contracts
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useStreamLocale } from "./stream-locale"
+import { StreamIcon } from "./stream-icon"
 import { CompetitionCard } from "./competition-card"
 import { FoldButton } from "./fold-button"
 import { matchWinner } from "../lib/competition-model"
 import { MatchCard } from "./match-card"
 import { competitionMatches, type CompetitionMatch } from "../lib/match-model"
 import { competitionsFeedQuery, dayRange, profileCompetitionFilter } from "./community-ui"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** The published competitions of an organizer, loading as the reader scrolls. */
 export function CompetitionList({ profile }: { profile: CommunityProfile }) {
@@ -188,8 +190,16 @@ function CompetitionMatches({
         <h2>
           <Link to={`/competitions/${view.id}`}>{tournament.name}</Link>{" "}
           <small>
-            {dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}
-            {record && ` · ${record}`}
+            <MetaFacts
+              facts={[
+                {
+                  key: "days",
+                  icon: <StreamIcon name="calendar" size={13} />,
+                  value: dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled")),
+                },
+                record && { key: "record", icon: <StreamIcon name="trophy" size={13} />, value: record },
+              ]}
+            />
           </small>
         </h2>
       </div>

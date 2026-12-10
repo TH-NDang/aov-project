@@ -11,6 +11,7 @@ import { inferredLinks, linkedMatches } from "../model/schedule-model"
 import { isLeagueStage, matchLabel, slotText } from "../workspace/model"
 import { Panel, type Workspace } from "../workspace/parts"
 import { sideName } from "./match-groups"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 const GENERATED = new Set(["ROUND_ROBIN", "SINGLE_ELIMINATION", "DOUBLE_ELIMINATION"])
 const DOUBLE_SIZES = [4, 6, 8, 16, 32]
@@ -63,7 +64,7 @@ export function ScheduleSetup({
 
   return (
     <Panel
-      title={`Công cụ lịch · ${stage.name}`}
+      title={`Công cụ lịch: ${stage.name}`}
       icon={Wrench}
       action={
         onClose && (
@@ -100,13 +101,13 @@ export function ScheduleSetup({
                 {preview && (
                   <div className="space-y-3 rounded-lg border p-3">
                     <p className="type-label">
-                      Xem trước · {preview.length} trận
-                      {matches.length ? ` · thay ${matches.length} trận nháp của giai đoạn` : ""}
+                      Xem trước: {preview.length} trận
+                      {matches.length ? `, thay ${matches.length} trận nháp của giai đoạn` : ""}
                     </p>
                     <ol className="grid max-h-72 gap-x-6 gap-y-1 overflow-auto sm:grid-cols-2">
                       {preview.map((match) => (
                         <li className="type-body" key={match.key}>
-                          <span className="text-muted-foreground">{matchLabel(match)}</span> ·{" "}
+                          <span className="text-muted-foreground">{matchLabel(match)}:</span>{" "}
                           {slotText(match.a, { ...ws.plan, matches: preview }, ws.teams)} –{" "}
                           {slotText(match.b, { ...ws.plan, matches: preview }, ws.teams)}
                         </li>
@@ -140,7 +141,7 @@ export function ScheduleSetup({
                 <NativeSelect value={teams} onChange={(event) => setSeeds(Number(event.target.value))}>
                   {sizes.map((size) => (
                     <option key={size} value={size}>
-                      {size === 6 ? "6 · mẫu AOG" : size}
+                      {size === 6 ? "6 (mẫu AOG)" : size}
                     </option>
                   ))}
                 </NativeSelect>
@@ -300,7 +301,8 @@ export function LinkBracket({ ws, stage }: { ws: Workspace; stage: CompetitionSt
   if (!linker?.count) return null
   return (
     <Button type="button" variant="outline" onClick={() => void linker.apply()}>
-      <GitBranch aria-hidden /> Nối nhánh theo kết quả · {linker.count} suất
+      <GitBranch aria-hidden /> Nối nhánh theo kết quả
+      <MetaCount value={`${linker.count} suất`} />
     </Button>
   )
 }

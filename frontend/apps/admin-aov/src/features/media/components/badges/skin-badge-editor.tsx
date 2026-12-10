@@ -149,7 +149,7 @@ export function SkinBadgeEditor({
                 {regions.data?.map((region) => (
                   <option key={region.id} value={region.code.toLowerCase()} disabled={!region.available}>
                     {region.displayName}
-                    {!region.available ? " · Chưa hỗ trợ" : ""}
+                    {!region.available ? " (chưa hỗ trợ)" : ""}
                   </option>
                 ))}
               </NativeSelect>
@@ -200,7 +200,7 @@ export function SkinBadgeEditor({
                 {languages.map((value) => (
                   <option key={value} value={value}>
                     {languageOptions.find((option) => option.value === value)?.label ?? value}
-                    {translations.some((text) => text.locale === value) ? " · Đã có" : " · Chưa có"}
+                    {translations.some((text) => text.locale === value) ? " (đã có)" : " (chưa có)"}
                   </option>
                 ))}
               </NativeSelect>
@@ -215,7 +215,7 @@ export function SkinBadgeEditor({
                   maxLength={200}
                 />
                 <div className="space-y-2">
-                  <p className="text-sm">Biểu tượng · {language}</p>
+                  <p className="text-sm">Biểu tượng ({language})</p>
                   <AssetPicker
                     key={language}
                     semanticType="SKIN_BADGE"

@@ -1,0 +1,157 @@
+/*
+ * Short facts in a row, told apart by space, plates or labels instead of a middle dot (meta-facts.tsx).
+ * The text keeps the font of the line it sits in; colours come from the app's tokens. An app may set at its root:
+ *   --aov-facts-icon         colour of the small pictures (muted by default);
+ *   --aov-facts-chip-radius  corners of a plate (4px by default, a pill on Stream);
+ *   --aov-facts-chip-clip    a clip-path for the plate (the Wiki cuts its corners like the game's frames).
+ */
+.aov-facts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+}
+.aov-fact {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* A long value wraps inside its fact rather than being cut short; only a plate keeps one line. */
+.aov-fact-value {
+  min-width: 0;
+}
+.aov-fact-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--aov-facts-icon, var(--aov-muted));
+}
+.aov-fact-icon > svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* A row of a fixed height keeps one line; the values that do not fit are cut short. */
+.aov-facts[data-one-line] {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.aov-facts[data-one-line] > .aov-fact {
+  flex: 0 1 auto;
+}
+.aov-facts[data-one-line] .aov-fact-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pictures before the values, the values apart by space alone. */
+.aov-facts[data-look="icons"] {
+  gap: 2px 14px;
+}
+.aov-facts[data-look="icons"] > .aov-fact {
+  gap: 5px;
+}
+
+/* Each value on a small plate. */
+.aov-facts[data-look="chips"] {
+  gap: 6px;
+}
+.aov-facts[data-look="chips"] > .aov-fact {
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-facts-chip-radius, 4px);
+  clip-path: var(--aov-facts-chip-clip, none);
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+.aov-facts[data-look="chips"] .aov-fact-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A small capital label over each value, a thin rule between them. The row is drawn 13px to the left of its box and
+   clipped there, so the rule before the first value of every line, wrapped ones too, falls outside. */
+.aov-facts[data-look="pairs"] {
+  align-items: stretch;
+  row-gap: 8px;
+  margin-inline-start: -13px;
+  clip-path: inset(-4px -4px -4px 13px);
+}
+.aov-facts[data-look="pairs"] > .aov-fact {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding-inline: 12px;
+  border-inline-start: 1px solid var(--aov-line-strong);
+}
+.aov-facts[data-look="pairs"] .aov-fact-label {
+  color: var(--aov-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.aov-facts[data-look="pairs"] .aov-fact-value {
+  max-width: 100%;
+  color: var(--aov-text);
+  font-weight: 500;
+}
+
+/* Colours that carry meaning. On plates they tint the plate too. */
+.aov-fact[data-tone="accent"] {
+  --aov-fact-tone: var(--aov-accent-strong);
+  --aov-fact-tone-soft: var(--aov-accent-soft);
+}
+.aov-fact[data-tone="good"] {
+  --aov-fact-tone: var(--aov-success);
+  --aov-fact-tone-soft: var(--aov-success-soft);
+}
+.aov-fact[data-tone="warn"] {
+  --aov-fact-tone: var(--aov-warning);
+  --aov-fact-tone-soft: var(--aov-warning-soft);
+}
+.aov-fact[data-tone="bad"] {
+  --aov-fact-tone: var(--aov-danger);
+  --aov-fact-tone-soft: var(--aov-danger-soft);
+}
+.aov-fact[data-tone] {
+  color: var(--aov-fact-tone);
+}
+.aov-fact[data-tone] > .aov-fact-icon,
+.aov-facts[data-look="pairs"] > .aov-fact[data-tone] > .aov-fact-value {
+  color: var(--aov-fact-tone);
+}
+.aov-facts[data-look="chips"] > .aov-fact[data-tone] {
+  border-color: color-mix(in srgb, var(--aov-fact-tone) 32%, transparent);
+  background: var(--aov-fact-tone-soft);
+}
+
+/* A count beside a word: a small plate of its own, so the number is seen apart from the word. */
+.aov-count {
+  display: inline-grid;
+  min-width: 20px;
+  height: 18px;
+  flex: none;
+  place-items: center;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: var(--aov-facts-chip-radius, 4px);
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1rem;
+  vertical-align: middle;
+}

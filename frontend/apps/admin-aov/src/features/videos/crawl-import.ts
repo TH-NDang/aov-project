@@ -240,7 +240,7 @@ export function planCrawlImport(
     if (!match) {
       unmatched.push({
         kind: "SKIN",
-        source: `${skin.hero ?? skin.hero_id ?? "Chưa rõ tướng"} · ${skin.name}`,
+        source: `${skin.hero ?? skin.hero_id ?? "Chưa rõ tướng"} › ${skin.name}`,
         videos: wanted.length,
       })
       continue

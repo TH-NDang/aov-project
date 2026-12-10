@@ -625,14 +625,21 @@
     box-shadow: var(--aov-shadow);
     color: var(--aov-text);
   }
-  .adm-sheet-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 8px;
+  .adm-sheet-account-note {
+    display: block;
+    color: var(--aov-muted);
+    font: 400 12px/16px var(--aov-font-sans);
+  }
+  .adm-sheet-account-go {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--aov-muted);
   }
   .adm-sheet-action {
     display: flex;
+    width: 100%;
+    margin-top: 8px;
     align-items: center;
     justify-content: center;
     gap: 6px;

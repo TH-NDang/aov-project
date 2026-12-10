@@ -178,7 +178,7 @@ function GroupHeading({ group, lead, menu }: { group: FoldedGroup; lead: number;
               {group.region && <TeamRegionBadge code={group.region} />}
               <span>
                 {group.total} {group.circuit ? "mùa" : "giải"}
-                {group.years && ` · ${group.years}`}
+                {group.years && ` (${group.years})`}
               </span>
             </span>
           </div>

@@ -5,6 +5,10 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { memberWords } from "../model/team-roster-model"
+import type { ProfileMember } from "@aov/community-contracts"
+import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { StreamIcon } from "../../../components/stream-icon"
 
 /**
  * The teams whose published squads list this person, each with the role and standing recorded there. It reads as a
@@ -35,9 +39,26 @@ export function ProfileTeams({ pageId, fallback }: { pageId: string; fallback?: 
             {team.teamAvatarUrl && <img src={team.teamAvatarUrl} alt="" />}
             {team.teamName}
           </Link>
-          <span>{Object.values(memberWords(team.member, text)).filter(Boolean).join(" · ")}</span>
+          <span>
+            <MemberFacts member={team.member} />
+          </span>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** A member's role (with the lane's mark when it is coded), standing and captaincy, each apart from the next. */
+function MemberFacts({ member }: { member: ProfileMember }) {
+  const { text } = useStreamLocale()
+  const { role, standing, captain } = memberWords(member, text)
+  return (
+    <MetaFacts
+      facts={[
+        role && { key: "role", icon: member.lane ? <HeroLaneIcon lane={member.lane} /> : undefined, value: role },
+        standing && { key: "standing", value: standing },
+        captain && { key: "captain", icon: <StreamIcon name="flag" size={12} />, tone: "accent", value: captain },
+      ]}
+    />
   )
 }

@@ -105,7 +105,7 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         lights={team?.team ? [{ src: team.team.logoUrl, darkSrc: team.team.logoDarkUrl, at: "left" }] : []}
         places={[explore, { to: "/explore?kind=PERSON", name: text("Nhân sự", "Staff") }]}
         mark={<PlayerMark name={name} size={layout === "compact" ? 76 : 104} round />}
-        kicker={roles.map(roleName).join(" · ")}
+        kicker={roles.map(roleName).join(", ")}
         name={name}
         title={name}
         smallMark={<PlayerMark name={name} size={28} round />}

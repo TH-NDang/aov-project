@@ -106,7 +106,7 @@ export function ChannelCard({
           ) : (
             "Chưa đọc lần nào."
           )}
-          {counts.lives > 0 && ` · ${formatNumber(counts.lives)} buổi phát trực tiếp`}
+          {counts.lives > 0 && `, ${formatNumber(counts.lives)} buổi phát trực tiếp`}
         </p>
         <p>
           {backlog

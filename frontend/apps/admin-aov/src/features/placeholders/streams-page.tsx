@@ -7,7 +7,7 @@ export function StreamsPage() {
       icon={Radio}
       title="Livestream"
       description="Danh sách kênh, trạng thái đang phát trực tiếp và trình phát nhúng của từng nền tảng."
-      service="community-service · module livestream"
+      service="community-service (module livestream)"
       modules={[
         {
           title: "Kênh",

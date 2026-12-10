@@ -318,7 +318,7 @@ export function TraitPicker({
         return (
           <div key={kind} className="grid gap-1">
             <span className="type-meta">
-              {kind === "FACTION" ? "Phe" : "Nghề"} ·{" "}
+              {kind === "FACTION" ? "Phe" : "Nghề"}:{" "}
               {picked.length ? picked.map((trait) => trait.name).join(", ") : "chưa chọn"}
             </span>
             <ClampedChips>

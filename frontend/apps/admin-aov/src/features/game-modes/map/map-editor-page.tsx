@@ -141,7 +141,7 @@ export function MapEditorPage() {
               {draft ? `Nháp v${data.revision.version}` : "Đã xuất bản"}
             </Badge>
             <span>
-              {content.objects.length} đối tượng · {content.areas.length} khu vực · {content.lanes.length} đường ·{" "}
+              {content.objects.length} đối tượng, {content.areas.length} khu vực, {content.lanes.length} đường,{" "}
               {content.tempo.length} mốc
             </span>
           </span>

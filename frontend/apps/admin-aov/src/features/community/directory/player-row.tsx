@@ -61,7 +61,7 @@ export function PlayerRow({
             <p className="type-meta flex items-center gap-1.5">
               <ProfileCountry country={player.country} />
               <span className="max-w-48 truncate">{player.fullName || "Chưa có tên thật"}</span>
-              {years !== null && <span className="shrink-0">· {years} tuổi</span>}
+              {years !== null && <span className="ms-1.5 shrink-0">{years} tuổi</span>}
             </p>
             {player.latestTeam && <p className="type-meta truncate @2xl:hidden">{player.latestTeam.name}</p>}
             <p className="type-meta truncate @4xl:hidden">{activityLabel(player.lastActiveOn)}</p>
@@ -131,7 +131,7 @@ export function PlayerRow({
             onClick={(event) => event.stopPropagation()}
           >
             {latest.name}
-            {!/\b20\d\d\b/.test(latest.name) && latest.year ? ` · ${yearRange(latest.year, latest.year)}` : ""}
+            {!/\b20\d\d\b/.test(latest.name) && latest.year ? ` (${yearRange(latest.year, latest.year)})` : ""}
           </Link>
         )}
         <span className="block truncate">{activityLabel(player.lastActiveOn)}</span>

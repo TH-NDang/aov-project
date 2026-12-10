@@ -13,6 +13,7 @@ import { competitionStatus } from "../lib/competition-model"
 import { markMatch } from "../lib/search-model"
 import type { Suggestion, SuggestionGroup, useSearchSuggestions } from "../lib/use-search-suggestions"
 import "./stream-search-matches.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const GROUP_NAMES: Record<SuggestionGroup["key"], readonly [string, string]> = {
   TEAM: ["Đội tuyển", "Teams"],
@@ -82,10 +83,17 @@ function SuggestionMeta({ suggestion }: { suggestion: Suggestion }) {
       const { kind, content } = suggestion.profile
       const region = content?.country ? regionName(content.country, languageTag) : null
       return (
-        <>
-          {region && <RegionMark code={regionKey(content?.country)} size={14} />}
-          <span>{[text(profileKindLabels[kind], profileKindEnglish[kind]), region].filter(Boolean).join(" · ")}</span>
-        </>
+        <MetaFacts
+          oneLine
+          facts={[
+            { key: "kind", value: text(profileKindLabels[kind], profileKindEnglish[kind]) },
+            region && {
+              key: "region",
+              icon: <RegionMark code={regionKey(content?.country)} size={14} />,
+              value: region,
+            },
+          ]}
+        />
       )
     }
     default: {
@@ -100,10 +108,20 @@ function SuggestionMeta({ suggestion }: { suggestion: Suggestion }) {
                 `${item.competitions} giải`,
                 `${item.competitions} ${item.competitions === 1 ? "tournament" : "tournaments"}`,
               )
+      if (item.kind === "TEAM")
+        return (
+          <MetaFacts
+            oneLine
+            facts={[
+              { key: "competitions", icon: <StreamIcon name="trophy" size={14} />, value: detail },
+              item.country && { key: "region", icon: <RegionMark code={item.country} size={14} />, value: region },
+            ]}
+          />
+        )
       return (
         <>
           {item.country && <RegionMark code={item.country} size={14} />}
-          <span>{[detail, item.kind === "TEAM" ? region : null].filter(Boolean).join(" · ")}</span>
+          <span>{detail}</span>
         </>
       )
     }

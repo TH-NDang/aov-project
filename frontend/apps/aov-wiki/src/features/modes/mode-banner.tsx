@@ -4,7 +4,8 @@ import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { ModeImage } from "./auto-chess-model"
 import type { ModeContent } from "./mode-api"
-import { modeMetaText } from "./mode-cards"
+import { ModeMeta } from "./mode-cards"
+import { modeMetaFacts } from "@aov/ui/lib/game-mode"
 import { AvailabilityState, GROUP_NAMES } from "./mode-ui"
 import "./mode-banner.css"
 
@@ -30,7 +31,7 @@ export function ModeBanner({
 }) {
   const { locale } = useWikiContext()
   const text = useWikiText()
-  const meta = modeMetaText(content, locale)
+  const meta = modeMetaFacts(content, locale).length > 0
   return (
     <section
       className="wiki-mode-banner"
@@ -63,7 +64,7 @@ export function ModeBanner({
         <h1 id="wiki-mode-name">{content.name}</h1>
         {(meta || content.availability) && (
           <p className="wiki-mode-banner-meta">
-            {meta && <span>{meta}</span>}
+            {meta && <ModeMeta mode={content} />}
             <AvailabilityState availability={content.availability} quiet />
           </p>
         )}

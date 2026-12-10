@@ -189,7 +189,7 @@ export function MapReminder({
     <div className="wiki-map-reminder" role="status">
       <button type="button" className="wiki-map-reminder-body" onClick={onOpen}>
         <strong>{clock(moment.seconds)}</strong>
-        <span>{labels.length ? labels.join(" · ") : (moment.phase ?? text("Mốc mới", "New mark"))}</span>
+        <span>{labels.length ? labels.join(", ") : (moment.phase ?? text("Mốc mới", "New mark"))}</span>
       </button>
       <button
         type="button"

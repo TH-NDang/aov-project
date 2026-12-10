@@ -145,7 +145,7 @@ function MissingRow({
       <CoverageSocket icon={kind.icon} small />
       <div className="trans-entry-title">
         <p className="trans-entry-name">{entry.name}</p>
-        <p className="type-meta">{context ? `${kind.label} · ${context}` : kind.label}</p>
+        <p className="type-meta">{context ? `${kind.label}: ${context}` : kind.label}</p>
       </div>
       <ul className="trans-entry-fields" aria-label="Phần còn thiếu">
         {fields.map((field) => (
@@ -155,7 +155,7 @@ function MissingRow({
             title={field.copied ? "Đang chép nguyên tiếng Việt" : undefined}
           >
             {fieldLabel(field.key)}
-            {field.copied && <span className="trans-entry-copied"> · chép</span>}
+            {field.copied && <span className="trans-entry-copied"> (chép)</span>}
           </li>
         ))}
       </ul>

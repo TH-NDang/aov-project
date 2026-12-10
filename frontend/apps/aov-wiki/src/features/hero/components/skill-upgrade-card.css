@@ -34,6 +34,12 @@
   gap: 4px;
   min-width: 0;
 }
+.wiki-skill-upgrade-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
 .wiki-skill-upgrade-head strong {
   font: var(--wiki-type-category);
   overflow-wrap: anywhere;
