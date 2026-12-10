@@ -10,6 +10,7 @@ import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
 import { VideoFrame } from "./components/video-frame"
+import { StreamPageFiles } from "./components/stream-page-gone"
 import "./features/community/components/community.css"
 import "./features/tournaments/tournaments.css"
 import "./features/tournaments/components/schedule.css"
@@ -68,9 +69,11 @@ function PageLoading() {
 
 function Pages({ location }: { location: Location }) {
   return (
-    <Suspense fallback={<PageLoading />}>
-      <PageRoutes location={location} />
-    </Suspense>
+    <StreamPageFiles place={location.pathname} waiting={<PageLoading />}>
+      <Suspense fallback={<PageLoading />}>
+        <PageRoutes location={location} />
+      </Suspense>
+    </StreamPageFiles>
   )
 }
 
