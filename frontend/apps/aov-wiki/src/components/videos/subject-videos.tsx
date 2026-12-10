@@ -160,6 +160,7 @@ export function VideoGallery({
   filters = true,
   headingLevel = 2,
   headless = false,
+  order,
   id,
 }: {
   videos: readonly PublicVideo[]
@@ -170,6 +171,8 @@ export function VideoGallery({
   headingLevel?: 2 | 3
   /** Leaves the heading out where something around the gallery names it already, such as a tab. */
   headless?: boolean
+  /** Order of the purposes, for the filters, the cards and the theater; guides first when left out. */
+  order?: readonly VideoPurpose[]
   id?: string
 }) {
   const { locale } = useWikiContext()
@@ -181,19 +184,19 @@ export function VideoGallery({
   const videoParam = useVideoParam()
   const Heading = headingLevel === 2 ? "h2" : "h3"
 
-  const purposes = purposesIn(videos)
+  const purposes = purposesIn(videos, order)
   const active = purpose && purposes.includes(purpose) ? purpose : null
-  const matching = byPurpose(active ? videos.filter((video) => video.purpose === active) : videos)
+  const matching = byPurpose(active ? videos.filter((video) => video.purpose === active) : videos, order)
   const shown = expanded ? matching : matching.slice(0, limit)
   if (!videos.length) return null
 
   const playing = videos.find((video) => video.id === videoParam.id && canPlayHere(video)) ?? null
   // A card plays what the filter shows, and a shortcut on the page plays the list it names.
   const listed = videoParam.playlist ? (videoParam.playlist === "ALL" ? null : videoParam.playlist) : active
-  const inList = byPurpose(listed ? videos.filter((video) => video.purpose === listed) : videos)
+  const inList = byPurpose(listed ? videos.filter((video) => video.purpose === listed) : videos, order)
   // A shared link can name a video the list leaves out, and then the whole list plays.
   const filtered = !playing || inList.some((video) => video.id === playing.id)
-  const playlist = (filtered ? inList : byPurpose(videos)).filter(canPlayHere)
+  const playlist = (filtered ? inList : byPurpose(videos, order)).filter(canPlayHere)
 
   return (
     <section className="wiki-videos" id={id} aria-label={heading}>

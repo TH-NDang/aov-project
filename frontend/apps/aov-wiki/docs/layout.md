@@ -431,7 +431,8 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu chữ mờ trên đường kẻ xám, gấp theo nhóm trên điện
   thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Rồi tướng, vật phẩm riêng khi có.
   Khối `Video` (`ModeVideos`) đứng ngay sau giới thiệu và lối vào bản đồ; chế độ có cẩm nang đặt nó sau phần tổng quan
-  cẩm nang, trước luật chơi. Chế độ ít dữ
+  cẩm nang, trước luật chơi. Khối này xếp video giới thiệu trước rồi đến cách chơi (khác trang tướng), nên thẻ trên banner
+  luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,

@@ -114,6 +114,9 @@ const PURPOSE_ORDER: readonly VideoPurpose[] = [
   "OTHER",
 ]
 
+/** A game mode is met by its introduction first, then by how it plays. */
+export const INTRO_FIRST: readonly VideoPurpose[] = ["INTRO", ...PURPOSE_ORDER.filter((purpose) => purpose !== "INTRO")]
+
 /** The videos on either side of one in a list. */
 export function neighbours<T extends { id: string }>(playlist: readonly T[], id: string | null | undefined) {
   const index = playlist.findIndex((video) => video.id === id)
@@ -137,14 +140,14 @@ export function isVideoEndedMessage(data: unknown) {
 }
 
 /** Purposes present, so filters only offer what would show something. */
-export function purposesIn(videos: readonly Pick<PublicVideo, "purpose">[]) {
+export function purposesIn(videos: readonly Pick<PublicVideo, "purpose">[], order = PURPOSE_ORDER) {
   const present = new Set(videos.map((video) => video.purpose))
-  return PURPOSE_ORDER.filter((purpose) => present.has(purpose))
+  return order.filter((purpose) => present.has(purpose))
 }
 
 /** Groups videos by purpose and keeps the editor's order within each group. */
-export function byPurpose<T extends Pick<PublicVideo, "purpose">>(videos: readonly T[]) {
-  const rank = (video: T) => PURPOSE_ORDER.indexOf(video.purpose)
+export function byPurpose<T extends Pick<PublicVideo, "purpose">>(videos: readonly T[], order = PURPOSE_ORDER) {
+  const rank = (video: T) => order.indexOf(video.purpose)
   return videos
     .map((video, index) => ({ video, index }))
     .sort((a, b) => rank(a.video) - rank(b.video) || a.index - b.index)

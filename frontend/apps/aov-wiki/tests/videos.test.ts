@@ -4,6 +4,7 @@ import { readVideoLink, videoCanSeek } from "@aov/ui/lib/video-playback"
 import {
   byPurpose,
   formatDuration,
+  INTRO_FIRST,
   isVideoEndedMessage,
   neighbours,
   purposeLabel,
@@ -212,6 +213,19 @@ test("grouping by purpose keeps the editor's order within a purpose", () => {
     ordered.map((row) => row.id),
     ["guide-1", "guide-2", "lore-1", "lore-2"],
   )
+})
+
+test("a game mode lists its introduction first, then how it plays", () => {
+  const videos = [
+    video({ id: "guide", subjectKind: "GAME_MODE" }),
+    video({ id: "other", subjectKind: "GAME_MODE", purpose: "OTHER" }),
+    video({ id: "intro", subjectKind: "GAME_MODE", purpose: "INTRO" }),
+  ]
+  assert.deepEqual(
+    byPurpose(videos, INTRO_FIRST).map((row) => row.id),
+    ["intro", "guide", "other"],
+  )
+  assert.deepEqual(purposesIn(videos, INTRO_FIRST), ["INTRO", "GUIDE_BASIC", "OTHER"])
 })
 
 test("labels follow the locale and durations read as a clock", () => {

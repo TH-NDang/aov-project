@@ -5,7 +5,7 @@ import { ArtVideoCard } from "../../components/videos/art-video-card"
 import { useVideoParam, VideoGallery } from "../../components/videos/subject-videos"
 import { subjectVideosQuery } from "../../components/videos/video-api"
 import { canPlayHere } from "../../components/videos/video-player"
-import { videoThumbnail, type PublicVideo } from "../../components/videos/video-model"
+import { byPurpose, INTRO_FIRST, videoThumbnail, type PublicVideo } from "../../components/videos/video-model"
 import { ModeHeading } from "./mode-ui"
 
 const NO_VIDEOS: PublicVideo[] = []
@@ -17,10 +17,18 @@ export function useModeVideos(modeId: string | undefined) {
   return query.data ?? NO_VIDEOS
 }
 
-/** The video that shows the mode best: the first introduction, else the first video that plays on the page. */
+/**
+ * The video that shows the mode best: the first one of the section that plays on the page, so an introduction when
+ * there is one and the theater opens it as the first of the list.
+ */
 export function featuredModeVideo(videos: readonly PublicVideo[]) {
-  const playable = videos.filter(canPlayHere)
-  return playable.find((video) => video.purpose === "INTRO") ?? playable[0] ?? null
+  return byPurpose(videos, INTRO_FIRST).find(canPlayHere) ?? null
+}
+
+function spotlightLabel(video: PublicVideo, text: (vi: string, en: string) => string) {
+  if (video.purpose === "INTRO") return text("Giới thiệu", "Introduction")
+  if (video.purpose === "GUIDE_BASIC" || video.purpose === "GUIDE_ADVANCED") return text("Cách chơi", "How it plays")
+  return text("Video", "Video")
 }
 
 function goToVideos() {
@@ -43,7 +51,7 @@ export function ModeSpotlight({ videos }: { videos: readonly PublicVideo[] }) {
     <ArtVideoCard
       className="wiki-mode-spotlight"
       still={videoThumbnail(featured, "mq")}
-      label={featured.purpose === "INTRO" ? text("Giới thiệu", "Introduction") : text("Cách chơi", "How it plays")}
+      label={spotlightLabel(featured, text)}
       title={featured.title}
       onPlay={() => videoParam.open(featured, "ALL")}
       more={
@@ -68,7 +76,7 @@ export function ModeVideos({ videos }: { videos: readonly PublicVideo[] }) {
       tabIndex={-1}
     >
       <ModeHeading id="mode-videos-title" title={text("Video", "Videos")} count={videos.length} />
-      <VideoGallery videos={videos} heading={text("Video", "Videos")} headless limit={6} />
+      <VideoGallery videos={videos} heading={text("Video", "Videos")} headless limit={6} order={INTRO_FIRST} />
     </section>
   )
 }
