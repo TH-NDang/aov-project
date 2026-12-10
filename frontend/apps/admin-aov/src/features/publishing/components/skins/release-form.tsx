@@ -52,7 +52,7 @@ export function ReleaseForm({
   skinKey: string | null
   /** The release recorded now; none for a first date. */
   value?: ReleaseDate | null
-  /** What the date belongs to, as said in messages: "tướng", "trang phục" or a name. */
+  /** What the date belongs to, as messages name it: the word for a hero or a skin, or the entry's own name. */
   subject: string
   onClose: () => void
   className?: string

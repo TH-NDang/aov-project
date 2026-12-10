@@ -22,8 +22,8 @@ import "./release-dates-page.css"
 
 /**
  * When each hero and skin came out in Vietnam (ADR-053), for checking: dates collected from patch notes and official
- * videos wait under "Chờ duyệt" until an editor opens their sources and marks them; "Chưa có ngày" lists what is still
- * unknown. Each row is edited in place, and the same date shows on the hero's own page.
+ * videos wait for review until an editor opens their sources and marks them, and a third tab lists what is still
+ * undated. Each row is edited in place, and the same date shows on the hero's own page.
  */
 export function ReleaseDatesPage() {
   const canWrite = useSession().actor?.capabilities.includes("hero:write") ?? false
