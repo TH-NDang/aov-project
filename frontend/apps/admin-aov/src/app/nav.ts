@@ -321,10 +321,10 @@ export const MEDIA_NAV: NavItem[] = [
 export const NAV_ITEMS: NavItem[] = [
   ...NAV_AREAS.flatMap((area) => area.groups.flatMap((group) => group.items)),
   {
-    title: "Hồ sơ của tôi",
+    title: "Tài khoản",
     icon: "profile",
-    to: "/profile",
-    description: "Tên hiển thị, ảnh đại diện và thông tin cá nhân",
+    to: "/account",
+    description: "Hồ sơ, ảnh đại diện và cài đặt",
   },
 ]
 

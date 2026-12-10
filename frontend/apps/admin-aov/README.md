@@ -233,11 +233,14 @@ Admin hiện chỉ có adapter dữ liệu VN; bật region trong database chưa
 Global là mục chờ xác định dữ liệu quốc tế, không tự trộn dữ liệu các thị trường.
 Chọn thị trường không đổi locale/múi giờ hồ sơ. Chưa triển khai bộ chọn trên Wiki.
 
-### Hồ sơ
+### Tài khoản
 
-- Menu **Hồ sơ của tôi** (`/profile`): avatar và tên hiển thị trên nền cover, dùng biểu tượng bút để sửa.
-  Hướng dẫn định dạng ảnh chỉ hiện trong phần sửa avatar. Giới thiệu nằm dưới tên;
-  ngôn ngữ và múi giờ có danh sách tìm kiếm riêng, mở lại luôn hiện đầy đủ lựa chọn. Bấm **Lưu thay đổi** để áp dụng.
+- Trang **Tài khoản** (`/account`) gộp hồ sơ và cài đặt; mở từ avatar ở chân thanh bên (điện thoại: khu Hệ thống).
+  `/profile` và `/settings` cũ chuyển về đây (`/settings` tới thẻ Cài đặt, `#cai-dat`).
+- Hồ sơ: avatar và tên hiển thị trên nền cover, dùng biểu tượng bút để sửa. Hướng dẫn định dạng ảnh chỉ hiện trong phần
+  sửa avatar. Giới thiệu nằm dưới tên. Bấm **Lưu thay đổi** để áp dụng.
+- Thẻ **Cài đặt** (máy tính: cột phải nổi trên mép cover; điện thoại: dưới hồ sơ): ngôn ngữ, múi giờ, định dạng ngày,
+  tiền tệ lưu ngay khi chọn, mỗi mục có danh sách tìm kiếm riêng. Giao diện Sáng/Tối/Tự động lưu trong trình duyệt.
 - Hồ sơ chưa lưu được gợi ý ngôn ngữ và múi giờ độc lập từ trình duyệt. Hồ sơ đã lưu giữ nguyên lựa chọn;
   Đây là thông tin hồ sơ, chưa tự đổi ngôn ngữ toàn bộ giao diện admin.
   Backend dùng `USER_DEFAULT_LOCALE` (mặc định `vi-VN`) và `USER_DEFAULT_TIME_ZONE`

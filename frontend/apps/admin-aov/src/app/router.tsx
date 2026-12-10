@@ -46,15 +46,13 @@ const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import("@/features/patch-watch/patch-watch-page")).PatchWatchPage }),
       },
       {
-        path: "profile",
-        handle: title("Hồ sơ của tôi"),
-        lazy: async () => ({ Component: (await import("@/features/users/users-page")).ProfilePage }),
+        path: "account",
+        handle: title("Tài khoản"),
+        lazy: async () => ({ Component: (await import("@/features/users/account-page")).AccountPage }),
       },
-      {
-        path: "settings",
-        handle: title("Cài đặt"),
-        lazy: async () => ({ Component: (await import("@/features/users/settings-page")).SettingsPage }),
-      },
+      // The profile and the settings were two pages until they became the account page.
+      { path: "profile", element: <MovedRedirect to="/account" /> },
+      { path: "settings", element: <MovedRedirect to="/account" hash="#cai-dat" /> },
       {
         path: "users",
         handle: title("Người dùng"),
