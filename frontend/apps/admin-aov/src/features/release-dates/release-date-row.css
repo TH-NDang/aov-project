@@ -10,15 +10,6 @@
   background: var(--card);
 }
 
-/* The left edge tells the state at a glance while scrolling a long list. */
-.rel-row[data-state="pending"] {
-  box-shadow: inset 3px 0 0 var(--aov-warning);
-}
-
-.rel-row[data-state="reviewed"] {
-  box-shadow: inset 3px 0 0 var(--aov-success);
-}
-
 .rel-row-face {
   width: 3rem;
   height: 3rem;

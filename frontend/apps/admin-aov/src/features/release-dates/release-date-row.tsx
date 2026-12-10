@@ -23,7 +23,7 @@ export function ReleaseDateRow({ row, canWrite }: { row: ReleaseRow; canWrite: b
   const release = row.release
 
   return (
-    <li className="rel-row" data-state={!release ? "missing" : release.reviewedAt ? "reviewed" : "pending"}>
+    <li className="rel-row">
       <MediaImage path={row.face} alt="" className="rel-row-face" />
       <div className="rel-row-main">
         <p className="rel-row-title">
@@ -36,7 +36,7 @@ export function ReleaseDateRow({ row, canWrite }: { row: ReleaseRow; canWrite: b
             <p className="rel-row-date">
               <strong>{releaseText(release)}</strong>
               <span className="type-meta">{precisionLabels[release.datePrecision]}</span>
-              {/* The tab and the coloured edge already say a row waits; only a done review shows its day. */}
+              {/* The tab already says a row waits; only a done review shows its day. */}
               {release.reviewedAt && <ReleaseReviewMark value={release} />}
             </p>
             <ReleaseSourceLinks sources={release.sources} />
