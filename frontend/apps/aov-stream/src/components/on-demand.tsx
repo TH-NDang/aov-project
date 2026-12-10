@@ -10,11 +10,11 @@ import {
   type LazyExoticComponent,
   type ReactNode,
 } from "react"
-import { asksForNewPage, noteRelease } from "../lib/gone-file"
+import { noteLoadingAnew } from "@aov/ui/lib/new-release"
+import { asksForNewPage, STREAM_RELEASES } from "../lib/gone-file"
 import { partSheets } from "../lib/part-sheets"
 import { watch } from "./watch-session"
 
-const STORED = "stream-releases"
 /** The longest a browser may put off what it does when idle, and the time one that cannot say so is given to draw. */
 const LATEST = 5000
 const DRAWN = 2000
@@ -34,24 +34,13 @@ const waiters = new Set<{ again: boolean }>()
 /** Whether the page is about to give way to a new one. */
 let leaving = false
 
-/** Notes that the page is loaded anew, and says whether it is the first time for this release of the app. */
-function firstTime() {
-  try {
-    const kept = noteRelease(sessionStorage.getItem(STORED), import.meta.url)
-    if (kept) sessionStorage.setItem(STORED, kept)
-    return kept != null
-  } catch {
-    // A browser that keeps nothing cannot tell.
-    return false
-  }
-}
-
 /** Loads the page anew for a file that could not be had, where that may bring it. */
 function onLost() {
   const again = [...waiters].some((waiter) => waiter.again)
   const watched = watch.view().player !== "CLOSED"
   if (!asksForNewPage({ waited: waiters.size > 0, again, watched, online: navigator.onLine })) return
-  const first = firstTime()
+  // Whether it is the first time for this release of the app.
+  const first = noteLoadingAnew(STREAM_RELEASES)
   if (!first && !again) return
   leaving = true
   location.reload()
