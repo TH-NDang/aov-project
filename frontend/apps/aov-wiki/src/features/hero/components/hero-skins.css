@@ -150,13 +150,9 @@
   flex-wrap: wrap;
   grid-column: 1 / -1;
   align-items: center;
-  gap: 2px 0;
+  /* Each fact leads with its own picture (the tier badge, the way to get it), so space alone parts them. */
+  gap: 2px 14px;
   color: var(--aov-text-soft);
-}
-.wiki-hero-skin-facts > span + span::before {
-  content: "·";
-  margin-inline: 8px;
-  color: var(--aov-muted);
 }
 .wiki-hero-skin-acquisition {
   display: inline-flex;

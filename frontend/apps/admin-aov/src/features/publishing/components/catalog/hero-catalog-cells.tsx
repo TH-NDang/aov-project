@@ -230,7 +230,7 @@ export function HeroText({ hero, locale, fallbackName }: { hero: CatalogRow; loc
   if (query.error)
     return (
       <span className="text-xs text-destructive" title={errorMessage(query.error)}>
-        {hero.code} · Chưa tải được tên
+        {hero.code}: chưa tải được tên
       </span>
     )
   return (
@@ -265,7 +265,7 @@ export function HeroTranslations({ hero }: { hero: CatalogRow }) {
   const complete = coverage.filter((c) => c.complete).length
   const partial = coverage.filter((c) => !c.complete && c.completed > 0).length
   const present = complete + partial
-  const detail = `${present} ngôn ngữ có nội dung · ${complete} đầy đủ · ${partial} đang dịch`
+  const detail = `${present} ngôn ngữ có nội dung: ${complete} đầy đủ, ${partial} đang dịch`
   const target = coverage.find((item) => !item.completed)?.locale ?? "en-US"
   return (
     <TooltipProvider>

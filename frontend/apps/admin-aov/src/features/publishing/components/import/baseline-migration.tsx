@@ -70,7 +70,7 @@ export function BaselineMigration({
     let completed = 0
     try {
       for (const [index, { hero, revision }] of rows.entries()) {
-        setProgress(`Đang chuyển ${hero.code} · ${index + 1}/${rows.length}`)
+        setProgress(`Đang chuyển ${hero.code} (${index + 1}/${rows.length})`)
         try {
           const moved = await api.send<Revision>(
             `/admin/heroes/${hero.id}/drafts/${revision.id}/baseline-context`,

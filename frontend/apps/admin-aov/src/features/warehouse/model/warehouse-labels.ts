@@ -23,6 +23,6 @@ const fieldLabels: Record<string, string> = {
 
 export function warehouseMissingFieldLabel(path: string): string {
   const translation = /^translations\.([^.]+)\.(.+)$/.exec(path)
-  if (translation) return `${fieldLabels[translation[2]] ?? translation[2]} · ${translation[1]}`
+  if (translation) return `${fieldLabels[translation[2]] ?? translation[2]} (${translation[1]})`
   return fieldLabels[path] ?? path
 }

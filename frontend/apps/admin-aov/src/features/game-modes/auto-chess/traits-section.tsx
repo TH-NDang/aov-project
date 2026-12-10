@@ -45,7 +45,7 @@ export function TraitsSection({ content, saved, setContent, image, upload }: Sec
             index,
             title: item.name,
             icon: <Thumb src={image(item.iconAssetId)} round />,
-            meta: `${members.get(item.code)?.length ?? 0} quân · mốc ${item.tiers.map((tier) => tier.count).join("/") || "–"}`,
+            meta: `${members.get(item.code)?.length ?? 0} quân, mốc ${item.tiers.map((tier) => tier.count).join("/") || "–"}`,
             warn: !item.tiers.length,
           })),
       }))}

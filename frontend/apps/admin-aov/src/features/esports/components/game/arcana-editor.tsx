@@ -301,7 +301,7 @@ function ArcanaSuggestions({
             title={`Cả bảng: ${page.entries.map((entry) => `${arcanaLabel(entry.selection.name)} ×${entry.count}`).join(", ")}`}
             onClick={() => void takePage(page.entries)}
           >
-            {taken ? "Đã ghi cả bảng" : `Cả bảng · ${takenTimes(page.combo.games)}`}
+            {taken ? "Đã ghi cả bảng" : `Cả bảng (${takenTimes(page.combo.games)})`}
           </Button>
         )
       }

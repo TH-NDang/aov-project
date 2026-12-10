@@ -76,10 +76,10 @@ test("clicking shows the item's original time in its own zone, and clicking agai
 
   await fire(shown(), "click")
   assert.equal(shown().getAttribute("aria-expanded"), "true")
-  assert.match(text(), /Giờ gốc · Thái Lan \(UTC\+7\)01:30 07\/11\/2026/)
+  assert.match(text(), /Giờ gốc ở Thái Lan \(UTC\+7\)01:30 07\/11\/2026/)
 
   await act(async () => chooseTimeZone("America/New_York"))
-  assert.match(text(), /Giờ của bạn · New York \(UTC-5\)13:30 06\/11\/2026/)
+  assert.match(text(), /Giờ của bạn ở New York \(UTC-5\)13:30 06\/11\/2026/)
 
   await fire(shown(), "click")
   assert.equal(popup(), null)

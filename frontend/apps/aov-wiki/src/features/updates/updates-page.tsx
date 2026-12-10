@@ -128,7 +128,7 @@ function PatchRow({
                   title={
                     <>
                       <ChangeKindMark kind={kind} size={16} />
-                      {changeKindLabel(kind, locale)} ·{" "}
+                      {changeKindLabel(kind, locale)}:{" "}
                       {text(`${count} tướng`, count === 1 ? "1 hero" : `${count} heroes`)}
                     </>
                   }

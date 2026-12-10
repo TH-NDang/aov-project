@@ -1,11 +1,11 @@
 import type { ReactNode } from "react"
-import { Gamepad2 } from "lucide-react"
+import { Clock3, Gamepad2, Users } from "lucide-react"
 import { LocalTime } from "@aov/ui/components/local-time"
 import {
   groupedRules,
   MODE_GROUP_NAMES,
   modeAvailability,
-  modeMetaText,
+  modeMetaFacts,
   modeMissingParts,
   ruleBlocks,
   type ModeMissingPart,
@@ -13,6 +13,7 @@ import {
 import { cn } from "@aov/ui/lib/utils"
 import { headsByCode, usePublicHeroes } from "@/lib/public-heroes"
 import type { AdminImage, ModeContent, RuleSection } from "./game-mode-api"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const MISSING_WORDS: Record<ModeMissingPart, string> = {
   duration: "thời lượng trận",
@@ -113,7 +114,7 @@ function listText(parts: string[]) {
 
 /** The art as the scene, darkest where the text stands; without art, the mode emblem on the Wiki's dark gold. */
 function ModeBanner({ content, art }: { content: ModeContent; art?: AdminImage }) {
-  const meta = modeMetaText(content, "vi-VN")
+  const meta = modeMetaFacts(content, "vi-VN")
   const availability = content.availability ? modeAvailability(content.availability) : null
   const shownAvailability = availability && availability.tone !== "unknown"
   return (
@@ -146,9 +147,14 @@ function ModeBanner({ content, art }: { content: ModeContent; art?: AdminImage }
           </span>
         )}
         <h2 className="text-2xl leading-8 font-bold break-words">{content.name || "Chưa có tên"}</h2>
-        {(meta || shownAvailability) && (
-          <p className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm font-semibold text-white/85">
-            {meta && <span>{meta}</span>}
+        {(meta.length > 0 || shownAvailability) && (
+          <p className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm font-semibold text-white/85 [--aov-facts-icon:var(--aov-game-gold)]">
+            <MetaFacts
+              facts={meta.map((fact) => ({
+                ...fact,
+                icon: fact.key === "duration" ? <Clock3 className="size-3.5" /> : <Users className="size-3.5" />,
+              }))}
+            />
             {shownAvailability && (
               <span
                 title={content.availability?.gameLabel ? availability.label : undefined}

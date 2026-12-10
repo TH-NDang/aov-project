@@ -3,6 +3,7 @@ import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
 import { TeamLogo } from "@/features/esports/components/primitives"
 import type { Workspace } from "./parts"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 /** Who plays a stage, such as the teams of one group. Nobody marked means every entrant. */
 export function StageTeams({
@@ -26,7 +27,8 @@ export function StageTeams({
   return (
     <fieldset className="space-y-3">
       <legend className="type-label text-muted-foreground">
-        Đội của giai đoạn · {chosen.size || `cả ${entrants.length}`}
+        Đội của giai đoạn
+        <MetaCount value={chosen.size || `cả ${entrants.length}`} />
       </legend>
       <div className="flex flex-wrap gap-2">
         {entrants.map((entry) => {

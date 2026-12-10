@@ -27,7 +27,7 @@ export type StageEditing = {
 }
 
 export const editTitle = (mode: EditMode, what?: string) =>
-  `${mode === "results" ? "Nhập kết quả" : "Xếp lịch"}${what ? ` · ${what}` : ""}`
+  `${mode === "results" ? "Nhập kết quả" : "Xếp lịch"}${what ? `: ${what}` : ""}`
 
 /**
  * The editor of results or of the schedule, over the matches it is given and in place where it was asked for: above

@@ -23,7 +23,7 @@ const WEEKDAYS = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "
 export function boxDay(day: string) {
   const [year, month, date] = day.split("-").map(Number)
   const weekday = WEEKDAYS[new Date(Date.UTC(year!, month! - 1, date!)).getUTCDay()]
-  return `${weekday} · ${shortDay(day)}`
+  return `${weekday}, ${shortDay(day)}`
 }
 
 const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`
@@ -181,7 +181,7 @@ function FoldedPart({
           <header className="esp-rounds-head" data-fold-head>
             <span className="type-label whitespace-nowrap text-primary">{name}</span>
             <span className="type-meta truncate">
-              {[daySpan(leg.first, leg.last), span].filter(Boolean).join(" · ")}
+              {[daySpan(leg.first, leg.last), span].filter(Boolean).join(", ")}
             </span>
             <Chip tone={leg.scored === leg.total ? "ok" : "warn"}>
               {leg.scored}/{leg.total}

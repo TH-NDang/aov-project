@@ -201,7 +201,7 @@ function Taken({
             <span key={event.id} className="esp-fight-won" data-side={event.side}>
               <ObjectiveIcon objective={event.objective} size={18} />
               <span className="esp-num type-meta">{formatClock(event.at)}</span>
-              {OBJECTIVE_NAMES[event.objective]} · {team(event.side).shortName}
+              {OBJECTIVE_NAMES[event.objective]} <b>{team(event.side).shortName}</b>
               {onRemove && (
                 <button
                   type="button"
@@ -433,7 +433,7 @@ export function FightForm({
         <h3>Giao tranh {number}</h3>
         {span && (
           <span className="esp-num type-meta">
-            {formatClock(span.fromSeconds)} – {formatClock(span.toSeconds)} · {span.toSeconds - span.fromSeconds} giây
+            {formatClock(span.fromSeconds)} – {formatClock(span.toSeconds)} ({span.toSeconds - span.fromSeconds} giây)
           </span>
         )}
       </div>
@@ -466,7 +466,7 @@ export function FightForm({
         </span>
       </div>
 
-      <Field label="Số mạng · theo tỉ số trên màn hình">
+      <Field label="Số mạng (theo tỉ số trên màn hình)">
         <div className="esp-fight-board">
           <span />
           <TeamLogo team={team("BLUE")} size={20} />
@@ -557,7 +557,7 @@ export function FightForm({
       <label className="esp-fight-highlight">
         <Star aria-hidden className="size-4" />
         <span className="min-w-0 flex-1">
-          <b>Highlight</b> <span className="type-meta">· pha đáng xem lại</span>
+          <b>Highlight</b> <span className="type-meta">(pha đáng xem lại)</span>
         </span>
         <Switch checked={draft.highlight} onCheckedChange={(highlight) => set({ highlight })} />
       </label>

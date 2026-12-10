@@ -1370,13 +1370,13 @@ export function PublishingWorkspace({
                     <section className="space-y-4 rounded-xl border bg-muted/20 p-4" aria-label="Phiên bản đang mở">
                       <h2 className="type-section-title">Phiên bản đang mở</h2>
                       <VersionFacts
-                        version={`Bản ${revision.revisionNo} · ${STATES[revision.state]}`}
+                        version={`Bản ${revision.revisionNo}, ${STATES[revision.state]}`}
                         cause={revision.cause}
                         patch={
                           publicationPatch
                             ? [publicationPatch.patchTitle, publicationPatch.patchCode]
                                 .filter((part, index, parts) => part && parts.indexOf(part) === index)
-                                .join(" · ")
+                                .join(", ")
                             : "Chưa rõ patch"
                         }
                       />

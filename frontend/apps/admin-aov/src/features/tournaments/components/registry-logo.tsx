@@ -210,8 +210,8 @@ export function RegistryLogoField({
           <small>
             {canUpload
               ? cover
-                ? "Ảnh ngang, nên từ 1600 × 600 · PNG, JPEG, WebP · tối đa 25 MB"
-                : "PNG, JPEG, WebP · tối đa 25 MB"
+                ? "Ảnh ngang, nên từ 1600 × 600; PNG, JPEG, WebP; tối đa 25 MB"
+                : "PNG, JPEG, WebP, tối đa 25 MB"
               : "Cần quyền media:write để tải ảnh."}
           </small>
         </div>

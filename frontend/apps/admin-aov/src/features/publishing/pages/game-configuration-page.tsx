@@ -60,6 +60,7 @@ import {
   type Variant,
   type Season,
 } from "../api/publication-overview"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 const api = createPublishingApi(backendRequest)
 
 export function GameConfigurationPage() {
@@ -541,9 +542,14 @@ function PatchDetail({ variant, data, locale }: { variant: Variant; data: Public
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="type-meta">
-            {[season?.displayName ?? "Chưa gắn mùa", rule && rule.code, variant.patchTitle && variant.patchCode]
-              .filter(Boolean)
-              .join(" · ")}
+            <MetaFacts
+              look="chips"
+              facts={[
+                { key: "season", value: season?.displayName ?? "Chưa gắn mùa" },
+                rule && { key: "rule", value: rule.code },
+                variant.patchTitle && { key: "patch", value: variant.patchCode },
+              ]}
+            />
           </p>
           <PatchTitle variant={variant} />
         </div>
@@ -603,7 +609,7 @@ function PatchDetail({ variant, data, locale }: { variant: Variant; data: Public
                   <open.icon aria-hidden className="size-4" /> {open.label}
                 </SheetTitle>
                 <SheetDescription>
-                  {variant.patchCode} · {open.description}
+                  {variant.patchCode}: {open.description}
                 </SheetDescription>
               </SheetHeader>
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pt-3 pb-6">

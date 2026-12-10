@@ -7,6 +7,7 @@ import type { HeroPrice, HeroPriceCurrency, HeroRun, HeroStanding } from "../../
 import { HeroCard, HeroSearchHighlight } from "./hero-card"
 import { HeroPreview } from "./hero-preview"
 import "./hero-library-grid.css"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 /** The id of a run's index card, which the letter rail scrolls to. */
 export function heroRunAnchor(key: string) {
@@ -99,7 +100,8 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
         {filtering && leftOut > 0 && (
           <header className="wiki-hero-rest-head" style={line}>
             <span>
-              {wikiText(locale, "Không khớp", "Left out")} · {leftOut}
+              {wikiText(locale, "Không khớp", "Left out")}
+              <MetaCount value={leftOut} />
             </span>
             <button type="button" aria-expanded={restShown} onClick={() => setRestShown(!restShown)}>
               {restShown ? wikiText(locale, "Thu gọn", "Fold away") : wikiText(locale, "Hiện", "Show")}

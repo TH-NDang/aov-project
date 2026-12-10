@@ -90,10 +90,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-ov-card-reach > span + span::before {
-  content: "·";
-  margin: 0 6px;
-}
 
 /* The heroes a video names, as small round faces over the bottom corner of its picture. */
 .wiki-ov-faces {

@@ -74,7 +74,7 @@ export function PrizeScoreTable({
               value={item.code}
               disabled={item.code !== table.stageCode && taken({ stageCode: item.code, leg: null })}
             >
-              {item.name || item.code} · {playedTo(stageBestOfs(plan, item.code))}
+              {item.name || item.code} ({playedTo(stageBestOfs(plan, item.code))})
             </option>
           ))}
         </NativeSelect>
@@ -159,7 +159,7 @@ export function PrizeScoreTable({
       )}
       <p className="type-meta">
         {paid?.matches
-          ? `${paid.matches} trận trong lịch · cả bảng ${sum}`
+          ? `${paid.matches} trận trong lịch, cả bảng ${sum}`
           : `Lịch chưa có trận nào của ${stage?.name || table.stageCode}, ${where}.`}
       </p>
     </div>

@@ -39,7 +39,7 @@ test("a draft lists each language it touches once, the reading language first, w
     changes.map((change) => [change.locale, change.kind, change.fields.map((field) => field.label)]),
     [
       ["vi-VN", "changed", ["Mô tả"]],
-      ["en-US", "added", ["Tên", "Mô tả", "Dạng · Trừng trị thường · Tên"]],
+      ["en-US", "added", ["Tên", "Mô tả", "Dạng › Trừng trị thường › Tên"]],
       ["th-TH", "added", ["Tên"]],
     ],
   )

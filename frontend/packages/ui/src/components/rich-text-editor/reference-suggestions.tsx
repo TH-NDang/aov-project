@@ -5,6 +5,7 @@ import { entityKindLabel, type EntityReference, type EntityTranslation } from ".
 import type { EntityReferenceInputHandle } from "../entity-reference-input"
 import { EntityReferenceArtwork, skillReferenceContext, type EntityIconResolver } from "../entity-rich-text"
 import { Button } from "../button"
+import { MetaFacts } from "../meta-facts"
 
 // Entities and the lists that hold them never pass through the props of the list itself: React's development build
 // compares changed props deeply, which would read every translation of the entities on each keystroke.
@@ -77,8 +78,8 @@ export function ReferenceOptionRow({
   locale: string
   fallbackLocale: string
   resolveIcon?: EntityIconResolver
-  /** The words under the name, in place of its kind and language. */
-  detail?: string
+  /** The facts under the name, each on a plate, in place of its kind and language. */
+  detail?: readonly (string | null | undefined)[]
   onChoose: (index: number) => void
 }) {
   const skill = skillReferenceContext(entity, locale, fallbackLocale)
@@ -107,17 +108,20 @@ export function ReferenceOptionRow({
         {skill && (
           <span className="block text-xs text-muted-foreground">
             {skill.ownerName}
-            {skill.detail ? ` · ${skill.detail}` : ""}
+            {skill.detail ? `, ${skill.detail}` : ""}
           </span>
         )}
         <span className="block break-words font-medium">{translation.name}</span>
-        <span className="text-xs text-muted-foreground">
-          {detail ?? (
-            <>
-              {entityKindLabel(entity.kind)} · {translation.locale}
-              {translation.locale !== locale ? " (dự phòng)" : ""}
-            </>
-          )}
+        <span className="mt-0.5 block">
+          <MetaFacts
+            look="chips"
+            facts={(
+              detail ?? [
+                entityKindLabel(entity.kind),
+                translation.locale + (translation.locale !== locale ? " (dự phòng)" : ""),
+              ]
+            ).map((value, at) => value && { key: String(at), value })}
+          />
         </span>
       </span>
       <span className="ml-auto text-xs text-muted-foreground" aria-hidden="true">
@@ -252,8 +256,8 @@ export function ReferenceSuggestions({
             <p className="shrink-0 px-1 text-xs text-muted-foreground" role="status">
               {count
                 ? text(
-                    `${count} kết quả · ↑↓ chọn · Enter chèn`,
-                    `${count} ${count === 1 ? "result" : "results"} · ↑↓ choose · Enter insert`,
+                    `${count} kết quả, ↑↓ để chọn, Enter để chèn`,
+                    `${count} ${count === 1 ? "result" : "results"}, ↑↓ to choose, Enter to insert`,
                   )
                 : loading
                   ? text("Đang tìm tham chiếu…", "Looking for references…")

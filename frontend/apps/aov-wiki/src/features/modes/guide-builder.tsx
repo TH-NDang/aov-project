@@ -417,8 +417,8 @@ function BuilderSlots({ builder, index, compact, onOpen }: BuilderViewProps) {
         <p className="wiki-mode-meta">
           <b>{text("Ô thêm", "Extra slot")}</b>
           {text(
-            ` · cho quân thứ ${BOARD_SLOTS + 1} khi có trang bị mở thêm ô.`,
-            ` · for unit number ${BOARD_SLOTS + 1}, when an item opens one more slot.`,
+            `: cho quân thứ ${BOARD_SLOTS + 1} khi có trang bị mở thêm ô.`,
+            `: for unit number ${BOARD_SLOTS + 1}, when an item opens one more slot.`,
           )}
         </p>
       </div>

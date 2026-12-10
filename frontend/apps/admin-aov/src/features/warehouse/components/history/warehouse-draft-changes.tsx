@@ -114,7 +114,7 @@ export function WarehouseDraftChanges({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="@container w-full gap-0 sm:max-w-2xl">
         <SheetHeader className="shrink-0 border-b pr-12">
-          <SheetTitle>Thay đổi trong nháp · {name}</SheetTitle>
+          <SheetTitle>Thay đổi trong nháp: {name}</SheetTitle>
           <SheetDescription>
             {sourceRevisionId && source.data
               ? `Bản #${revisionNo} so với bản #${source.data.revision.revisionNo}, bản dùng để tạo bản nháp này.`
@@ -188,7 +188,7 @@ function LanguageTabs({ changes }: { changes: LanguageChange[] }) {
             <TabsTrigger key={change.locale} value={change.locale} className="flex-none gap-1.5">
               {languageName(change.locale)}
               <span className="type-meta">
-                · {change.kind === "changed" ? `${change.fields.length} thay đổi` : KIND_NAMES[change.kind]}
+                ({change.kind === "changed" ? `${change.fields.length} thay đổi` : KIND_NAMES[change.kind]})
               </span>
             </TabsTrigger>
           ))}

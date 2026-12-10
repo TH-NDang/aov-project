@@ -298,7 +298,7 @@ test("publication overview shows flags and hero heads, and only tabs with change
     assert.ok(seasonPatch)
     assert.match(
       document.querySelector('[aria-label="Thị trường trong mùa"]')?.textContent ?? "",
-      /Thái Lan.*Có lịch patch · Chưa ghi lịch mùa/,
+      /Thái Lan.*Có lịch patch, chưa ghi lịch mùa/,
     )
     assert.match(seasonPatch.textContent ?? "", /TH.*Đã ghi ngày phát hành/)
     await act(async () => seasonPatch.click())

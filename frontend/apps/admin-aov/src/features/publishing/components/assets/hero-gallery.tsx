@@ -424,7 +424,7 @@ function imageParts(image: GalleryImage, name: string) {
 function imageTitle(image: GalleryImage, name: string) {
   if (image.attachment?.caption) return image.attachment.caption
   const { who, what } = imageParts(image, name)
-  return `${who} · ${what}`
+  return `${who}: ${what}`
 }
 
 /** Where the image stands for readers, in plain words, with a color: shown now, waiting in a draft, or from before. */
@@ -620,7 +620,7 @@ function AttachmentForm({
     value.kind === "SKILL"
       ? (content.SKILLS?.skills ?? []).map((skill) => ({
           key: skill.skillKey,
-          label: [skillLabel(skill), selectSkillTranslation(skill, locale)?.name].filter(Boolean).join(" · "),
+          label: [skillLabel(skill), selectSkillTranslation(skill, locale)?.name].filter(Boolean).join(": "),
         }))
       : value.kind === "SKIN"
         ? (content.SKINS?.skins ?? []).map((skin) => ({

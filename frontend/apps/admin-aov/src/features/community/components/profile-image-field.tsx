@@ -159,7 +159,7 @@ export function ProfileImageField({
             </Button>
           )}
           <span className="type-meta">
-            {canUpload ? "PNG, JPEG, WebP · tối đa 25 MB" : "Cần quyền media:write để tải ảnh."}
+            {canUpload ? "PNG, JPEG, WebP, tối đa 25 MB" : "Cần quyền media:write để tải ảnh."}
           </span>
         </div>
       </div>

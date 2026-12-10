@@ -68,7 +68,7 @@ export function PatchSourceStrip({ variantId, canEdit }: { variantId: string; ca
               </span>
             )}
             {source.label}
-            {language && language !== source.label && <span className="text-muted-foreground">· {language}</span>}
+            {language && language !== source.label && <span className="text-muted-foreground">({language})</span>}
             <ExternalLink aria-hidden className="size-3.5 text-muted-foreground" />
           </a>
         )

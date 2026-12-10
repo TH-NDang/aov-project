@@ -64,7 +64,7 @@ export function HeroReviewEditor({
               <li key={JSON.stringify([item.note, item.section, item.skillKey])} className="space-y-2 border-t pt-3">
                 {skill && (
                   <p className="type-label">
-                    {skillLabel(skill)} · {selectSkillTranslation(skill, locale)?.name || skill.skillKey}
+                    {skillLabel(skill)}: {selectSkillTranslation(skill, locale)?.name || skill.skillKey}
                   </p>
                 )}
                 <p className="type-body">{item.note}</p>

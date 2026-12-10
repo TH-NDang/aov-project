@@ -75,7 +75,7 @@ test("an editor gives a patch two labelled links and they are kept in the order 
     assert.deepEqual(
       links.map((link) => [link.textContent, link.href]),
       [
-        ["THThái Lan· ภาษาไทย", "https://rov.in.th/news/patch"],
+        ["THThái Lan(ภาษาไทย)", "https://rov.in.th/news/patch"],
         ["Tiếng Việt", "https://lienquan.garena.vn/patch"],
       ],
     )

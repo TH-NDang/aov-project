@@ -268,7 +268,7 @@ export function RosterBoardSheet({
               Hủy
             </Button>
             <Button type="button" disabled={busy || blocked || !dirty} onClick={() => void submit()}>
-              <Save aria-hidden /> {save.isPending ? "Đang lưu…" : `Lưu đội hình${dirty ? ` · ${changes}` : ""}`}
+              <Save aria-hidden /> {save.isPending ? "Đang lưu…" : `Lưu đội hình${dirty ? ` (${changes})` : ""}`}
             </Button>
           </footer>
         )}

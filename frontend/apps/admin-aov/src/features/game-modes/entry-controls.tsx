@@ -291,7 +291,7 @@ export function HeroCodePicker({
                 )}
                 <span className={`truncate ${selected || value ? "" : "text-muted-foreground"}`}>
                   {selected
-                    ? `${selected.name} · ${selected.code}`
+                    ? `${selected.name} (${selected.code})`
                     : value
                       ? `${value} (chưa có trên Wiki)`
                       : "Chọn tướng…"}

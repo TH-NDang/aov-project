@@ -23,7 +23,7 @@ export function ContactImage({ assetId, versionId }: { assetId: string; versionI
   const version = asset.data?.versions.find((entry) => entry.id === versionId)
   return (
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer text-sm">Ảnh liên quan · phiên bản {versionId}</summary>
+      <summary className="cursor-pointer text-sm">Ảnh liên quan (phiên bản {versionId})</summary>
       {open && (
         <div className="mt-3 space-y-3">
           {asset.isPending && <p role="status">Đang tải ảnh liên quan…</p>}

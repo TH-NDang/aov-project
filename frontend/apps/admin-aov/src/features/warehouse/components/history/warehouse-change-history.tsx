@@ -175,7 +175,7 @@ export function WarehouseChangeHistory({
       {patchContext && targets.length < 2 ? (
         targetRevision && (
           <p className="type-meta">
-            Bản ở patch này · v{targetRevision.revisionNo} · {revisionLabels[targetRevision.cause]}
+            Bản ở patch này: v{targetRevision.revisionNo} ({revisionLabels[targetRevision.cause]})
           </p>
         )
       ) : (
@@ -194,8 +194,8 @@ export function WarehouseChangeHistory({
             <option value="">Chọn bản dữ liệu</option>
             {targets.map((r) => (
               <option key={r.id} value={r.id}>
-                v{r.revisionNo} · {revisionLabels[r.cause]} ·{" "}
-                {variants.find((v) => v.id === r.effectiveFromPatchVariantId)?.patchCode ?? "Chưa rõ patch"}
+                v{r.revisionNo}: {revisionLabels[r.cause]} (
+                {variants.find((v) => v.id === r.effectiveFromPatchVariantId)?.patchCode ?? "Chưa rõ patch"})
               </option>
             ))}
           </NativeSelect>
@@ -207,7 +207,7 @@ export function WarehouseChangeHistory({
           {!patchContext && classField}
           {patchContext && needsComparison && comparisonRevisions.length === 1 && (
             <p className="type-meta">
-              Bản trước · v{comparisonRevisions[0].revisionNo} ·{" "}
+              Bản trước: v{comparisonRevisions[0].revisionNo},{" "}
               {variants.find((v) => v.id === comparisonRevisions[0].effectiveFromPatchVariantId)?.patchCode ??
                 "Nhập dữ liệu, chưa rõ patch"}
             </p>
@@ -224,7 +224,7 @@ export function WarehouseChangeHistory({
                 <option value="">{needsComparison ? "Chọn bản trước" : "Chưa có / không áp dụng"}</option>
                 {comparisonRevisions.map((r) => (
                   <option key={r.id} value={r.id}>
-                    v{r.revisionNo} ·{" "}
+                    v{r.revisionNo}:{" "}
                     {r.effectiveFromPatchVariantId
                       ? variants.find((v) => v.id === r.effectiveFromPatchVariantId)?.patchCode
                       : "Nhập dữ liệu, chưa rõ patch"}
@@ -234,7 +234,7 @@ export function WarehouseChangeHistory({
             </label>
           )}
           <label className="grid gap-1.5 text-sm">
-            Tóm tắt · {locale}
+            Tóm tắt ({locale})
             <textarea
               aria-label="Tóm tắt thay đổi"
               className={control}
@@ -349,9 +349,14 @@ export function WarehouseChangeHistory({
                   {node.revisions.map((revision) => {
                     const label = (
                       <>
-                        Bản {revision.revisionNo} · {revisionLabels[revision.cause]}
-                        {revision.state === "DRAFT" ? " · nháp" : ""}
-                        {revision.id === currentRevisionId ? " · đang mở" : ""}
+                        Bản {revision.revisionNo}: {revisionLabels[revision.cause]}
+                        {revision.state === "DRAFT" && revision.id === currentRevisionId
+                          ? " (nháp, đang mở)"
+                          : revision.state === "DRAFT"
+                            ? " (nháp)"
+                            : revision.id === currentRevisionId
+                              ? " (đang mở)"
+                              : ""}
                       </>
                     )
                     const chip = `type-meta rounded-md border px-2 py-0.5 ${revision.id === currentRevisionId ? "border-primary text-primary" : ""}`

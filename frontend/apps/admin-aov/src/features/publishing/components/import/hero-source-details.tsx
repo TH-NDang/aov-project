@@ -240,7 +240,7 @@ export function SkillSourceDetails({
             ) : (
               <ExternalLink className="size-3.5" />
             )}
-            Nguồn & đối chiếu{notes.length > 0 ? ` · ${notes.length} ghi chú` : ""}
+            Nguồn & đối chiếu{notes.length > 0 ? ` (${notes.length} ghi chú)` : ""}
             <ChevronDown className="ml-auto size-3.5 transition-transform group-open/source:rotate-180" />
           </summary>
           <div className="mt-3 space-y-3">{provenance}</div>

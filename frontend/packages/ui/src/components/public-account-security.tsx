@@ -1,15 +1,17 @@
+import { useCallback, useEffect, useMemo, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react"
-import { KeyRound, Laptop, LogOut, MonitorSmartphone, RefreshCw, ShieldCheck, Smartphone } from "lucide-react"
+  AppWindow,
+  Clock3,
+  Globe,
+  KeyRound,
+  Laptop,
+  LogIn,
+  LogOut,
+  MonitorSmartphone,
+  RefreshCw,
+  ShieldCheck,
+  Smartphone,
+} from "lucide-react"
 import type { AccountAction, AccountActionResult, SignInOptions } from "../lib/public-auth"
 import {
   AccountSecurityError,
@@ -24,6 +26,7 @@ import {
 import { LocalTime } from "./local-time"
 import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
 import "./public-account-security.css"
+import { MetaFacts } from "./meta-facts"
 
 type Text = (vi: string, en: string) => string
 type Notice = { tone: "success" | "info" | "error"; message: string } | null
@@ -180,14 +183,6 @@ function Section({ icon, title, children }: { icon: ReactNode; title: string; ch
       {children}
     </section>
   )
-}
-
-/** The parts of one line of facts, with a dot between the ones that are there. */
-function factLine(parts: ReactNode[]) {
-  return parts
-    .filter(Boolean)
-    .flatMap((part, at) => (at === 0 ? [part] : [" · ", part]))
-    .map((part, at) => <Fragment key={at}>{part}</Fragment>)
 }
 
 function relative(value: string | null, locale: string) {
@@ -634,29 +629,34 @@ function SessionRow({
           {name}
           {session.current && <span className="pas-badge pas-badge-ok">{text("Thiết bị này", "This device")}</span>}
         </strong>
-        <span>
-          {[
-            session.ipAddress && `IP ${session.ipAddress}`,
-            session.lastAccessAt &&
-              text(
+        <MetaFacts
+          facts={[
+            session.ipAddress && { key: "ip", icon: <Globe size={14} />, value: `IP ${session.ipAddress}` },
+            session.lastAccessAt && {
+              key: "active",
+              icon: <Clock3 size={14} />,
+              value: text(
                 `Hoạt động ${relative(session.lastAccessAt, locale)}`,
                 `Active ${relative(session.lastAccessAt, locale)}`,
               ),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
-        <span>
-          {factLine([
-            session.startedAt && (
-              <>
-                {text("Đăng nhập ", "Signed in ")}
-                <LocalTime value={session.startedAt} locale={locale} />
-              </>
-            ),
-            apps,
-          ])}
-        </span>
+            },
+          ]}
+        />
+        <MetaFacts
+          facts={[
+            session.startedAt && {
+              key: "started",
+              icon: <LogIn size={14} />,
+              value: (
+                <>
+                  {text("Đăng nhập ", "Signed in ")}
+                  <LocalTime value={session.startedAt} locale={locale} />
+                </>
+              ),
+            },
+            apps && { key: "apps", icon: <AppWindow size={14} />, value: apps },
+          ]}
+        />
       </div>
       {!session.current &&
         (confirming ? (
@@ -738,15 +738,25 @@ function TwoFactorSection({
             )}
           </p>
           <p className="pas-muted">
-            {factLine([
-              factor.label && text(`Thiết bị: ${factor.label}`, `Device: ${factor.label}`),
-              factor.createdAt && (
-                <>
-                  {text("Bật từ ", "On since ")}
-                  <LocalTime value={factor.createdAt} locale={locale} />
-                </>
-              ),
-            ])}
+            <MetaFacts
+              facts={[
+                factor.label && {
+                  key: "device",
+                  icon: <Smartphone size={14} />,
+                  value: text(`Thiết bị: ${factor.label}`, `Device: ${factor.label}`),
+                },
+                factor.createdAt && {
+                  key: "since",
+                  icon: <Clock3 size={14} />,
+                  value: (
+                    <>
+                      {text("Bật từ ", "On since ")}
+                      <LocalTime value={factor.createdAt} locale={locale} />
+                    </>
+                  ),
+                },
+              ]}
+            />
           </p>
           <p className="pas-muted">
             {codes

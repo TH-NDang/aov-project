@@ -59,7 +59,7 @@ export function PatchDataReview({ variant }: { variant: Variant }) {
             ẩn mốc không có thay đổi.
           </p>
           <Button type="button" size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
-            Đã rà soát đủ · Hoàn tất
+            Đã rà soát đủ, hoàn tất
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={() => setConfirm(false)}>
             Hủy

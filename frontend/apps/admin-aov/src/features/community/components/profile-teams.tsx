@@ -7,6 +7,7 @@ import { ThemedLogoImg } from "@/components/themed-logo-img"
 import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
 import { pageApi, pageKeys } from "../api/page-api"
 import { Section } from "./profile-form-primitives"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 export function ProfileTeams({ pageId }: { pageId: string }) {
   const access = useTournamentAccess()
@@ -49,7 +50,14 @@ export function ProfileTeams({ pageId }: { pageId: string }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="type-body">{team.teamName}</p>
-                <p className="type-meta">{[team.member.role, team.member.status].filter(Boolean).join(" · ")}</p>
+                <p className="type-meta">
+                  <MetaFacts
+                    look="chips"
+                    facts={[team.member.role, ...(team.member.status ?? "").split(" · ")].map(
+                      (value, at) => !!value && { key: `${at}`, value },
+                    )}
+                  />
+                </p>
                 {(team.member.startsOn || team.member.endsOn) && (
                   <p className="type-meta">
                     {team.member.startsOn || "Chưa rõ ngày"} → {team.member.endsOn || "Chưa ghi nhận kết thúc"}

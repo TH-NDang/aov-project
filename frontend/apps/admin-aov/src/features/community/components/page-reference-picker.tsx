@@ -72,7 +72,7 @@ export function PageReferencePicker({
         </p>
       )}
       {selected.data && !selected.data.published && (
-        <p className="type-meta">Hồ sơ nháp · chỉ hiển thị công khai sau khi được xuất bản.</p>
+        <p className="type-meta">Hồ sơ nháp: chỉ hiển thị công khai sau khi được xuất bản.</p>
       )}
       <PageSearchDialog
         open={open && canWrite}

@@ -144,7 +144,7 @@ export function ItemOverview<E extends WarehouseEntry<ItemContent>>({
                       position.variant && (text?.variantLabels?.[position.variant] || position.variant),
                     ]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(", ")}
                   </span>
                 </li>
               )
