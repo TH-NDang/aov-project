@@ -1,4 +1,4 @@
--- The day a hero, or one of its skins, came out in a market (ADR-052). Like the shop, this follows the game's calendar
+-- The day a hero, or one of its skins, came out in a market (ADR-053). Like the shop, this follows the game's calendar
 -- rather than a patch, so it sits beside the versioned hero content and changes without a draft. A row without a skin
 -- key is the hero's own release. When only the month or the year is known, the date is the first day of it and the
 -- precision says so.

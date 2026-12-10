@@ -46,7 +46,7 @@ export interface SkinEntry {
   head?: HeroMedia
   art?: HeroMedia
   acquisition?: { method: SkinAcquisitionMethod; voucherPrice?: number | null } | null
-  /** When the skin came out in the market being read; absent until recorded (ADR-052). */
+  /** When the skin came out in the market being read; absent until recorded (ADR-053). */
   release?: Release | null
 }
 

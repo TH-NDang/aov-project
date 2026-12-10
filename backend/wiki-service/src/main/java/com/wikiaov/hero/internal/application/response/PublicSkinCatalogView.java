@@ -44,7 +44,7 @@ public record PublicSkinCatalogView(
     ) {
     }
 
-    /** @param release when the skin came out in the market read; absent until recorded (ADR-052) */
+    /** @param release when the skin came out in the market read; absent until recorded (ADR-053) */
     public record Entry(
             UUID heroId,
             String heroCode,

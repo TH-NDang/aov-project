@@ -16,7 +16,7 @@ import java.util.UUID;
 /** HTTP API documentation contract. Runtime mappings, binding and logic remain on the controller; validation is inherited from this interface. */
 @Tag(name = "hero admin")
 public interface HeroReleaseApi {
-    @Operation(operationId = "heroReleaseApi_read", summary = "Read a hero's release dates", description = "When the hero and each of its skins came out in a market, with how much of each date is known and where it was read (ADR-052). Requires catalog:read. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+    @Operation(operationId = "heroReleaseApi_read", summary = "Read a hero's release dates", description = "When the hero and each of its skins came out in a market, with how much of each date is known and where it was read (ADR-053). Requires catalog:read. Unrecognized query parameters are rejected.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
     })
     HeroReleaseView.Admin read(@Parameter(description = "Hero identifier.") UUID heroId,

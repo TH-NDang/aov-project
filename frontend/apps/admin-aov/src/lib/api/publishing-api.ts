@@ -162,7 +162,7 @@ export const publishingKeys = {
   shopCaptures: (heroCode: Maybe) => ["shop-captures", heroCode] as const,
   captureSets: ["patch-capture-sets"] as const,
   shop: (heroId: string, region: string) => ["hero-shop", heroId, region] as const,
-  /** When the hero and each of its skins came out in a market (ADR-052). */
+  /** When the hero and each of its skins came out in a market (ADR-053). */
   releases: (heroId: string, region: string) => ["hero-releases", heroId, region] as const,
   additionalNotes: (variantId: string, locale: string) => ["patch-additional-notes", variantId, locale] as const,
   patchSources: (variantId: string) => ["patch-sources", variantId] as const,
@@ -217,7 +217,7 @@ export interface HeroShop {
   skinHistory: SkinAcquisition[]
 }
 
-/** How much of a release date is known; a month or a year is stored as its first day (ADR-052). */
+/** How much of a release date is known; a month or a year is stored as its first day (ADR-053). */
 export type ReleasePrecision = "DAY" | "MONTH" | "YEAR"
 /** When the hero (no skin key) or one of its skins came out in a market. */
 export interface ReleaseDate {

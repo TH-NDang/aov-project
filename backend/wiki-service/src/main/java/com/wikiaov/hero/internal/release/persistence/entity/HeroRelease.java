@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Persistable;
 
 /**
- * The day a hero, or one of its skins, came out in a market (ADR-052). It follows the game's calendar rather than a
+ * The day a hero, or one of its skins, came out in a market (ADR-053). It follows the game's calendar rather than a
  * patch, so editors change it at once, without publishing the hero again. A release without a skin key is the hero's.
  */
 @Entity

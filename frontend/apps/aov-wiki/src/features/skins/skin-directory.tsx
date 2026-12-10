@@ -31,7 +31,7 @@ export function SkinDirectory() {
   const columns = useSkinColumns()
   const filters = useSkinFilters()
   const { search, hero, tier, obtain, legacyLabel, view, hasFilters } = filters
-  // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-052).
+  // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-053).
   const query = useQuery(skinCatalogQuery({ region: scope.region, locale: scope.locale }))
   const [selected, setSelected] = useState<SkinEntry | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)

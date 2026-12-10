@@ -410,7 +410,7 @@ export interface HeroHistoryEntry {
   images: { label?: string | null; asset: HeroMedia }[]
 }
 
-/** The hero's written moments, and when it came out in the market read (ADR-044, ADR-052). */
+/** The hero's written moments, and when it came out in the market read (ADR-044, ADR-053). */
 export interface HeroHistoryReading {
   items: HeroHistoryEntry[]
   release?: Release | null

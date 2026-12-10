@@ -42,7 +42,7 @@ function patchDay(patch: WikiPatch | undefined, row: PatchChangeRow) {
 
 /**
  * The release from the patch changes, dated by the recorded release of the market where there is one (the day a patch
- * came out can be another market's), or a release stop of its own where no patch change tells it (ADR-052).
+ * came out can be another market's), or a release stop of its own where no patch change tells it (ADR-053).
  */
 function withRelease(recorded: Moment[], release: Release | null | undefined): Moment[] {
   if (!release) return recorded

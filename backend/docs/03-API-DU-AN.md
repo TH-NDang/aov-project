@@ -586,7 +586,7 @@ có bậc vừa có chủ đề (S+ AOV Day 2024, SS Giáp Thìn) được xếp
 đã duyệt mới nhất của trang phục ở thị trường `region` tính đến hôm nay, như trang tướng đọc (mục cửa hàng tướng); bước
 `UNKNOWN` hoặc chưa có bước nào trả null. Thời điểm danh mục chọn (mùa, variant) không đổi cách sở hữu. Sửa cửa hàng
 ghi audit `HERO_SHOP`, một loại aggregate làm mới cache danh mục. `release` là ngày trang phục ra mắt ở thị trường
-`region` ([ADR-052](adr/ADR-052-ngay-ra-mat-tuong-va-trang-phuc.md)); `releasedOn` là ngày 1 của tháng hoặc năm khi
+`region` ([ADR-053](adr/ADR-053-ngay-ra-mat-tuong-va-trang-phuc.md)); `releasedOn` là ngày 1 của tháng hoặc năm khi
 `datePrecision` là `MONTH` hoặc `YEAR`; chưa ghi thì không có trường này. Wiki xếp thư viện theo tháng ra mắt và đưa các
 trang phục mới ra mắt lên ảnh bìa từ trường này.
 
@@ -2047,7 +2047,7 @@ Tham số `region` (mặc định `VN`) chọn thị trường của `release`: 
 
 ### 39e. Ngày ra mắt của tướng và trang phục
 
-[ADR-052](adr/ADR-052-ngay-ra-mat-tuong-va-trang-phuc.md).
+[ADR-053](adr/ADR-053-ngay-ra-mat-tuong-va-trang-phuc.md).
 
 ```http
 GET /api/wiki/v1/admin/heroes/{heroId}/releases?region=VN

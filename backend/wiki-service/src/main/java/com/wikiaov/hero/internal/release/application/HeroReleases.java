@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * When a hero and each of its skins came out in a market (ADR-052). Like the shop, it follows the game's calendar
+ * When a hero and each of its skins came out in a market (ADR-053). Like the shop, it follows the game's calendar
  * rather than a patch, so a change applies at once without a draft. The skin library groups skins by these dates and the
  * hero's history shows the hero's own release when no recorded patch holds it.
  */

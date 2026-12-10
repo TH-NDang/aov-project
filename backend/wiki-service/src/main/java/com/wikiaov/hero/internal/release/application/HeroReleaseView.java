@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/** When a hero and its skins came out in a market (ADR-052), as Admin and the Wiki read it. */
+/** When a hero and its skins came out in a market (ADR-053), as Admin and the Wiki read it. */
 public final class HeroReleaseView {
     private HeroReleaseView() {
     }

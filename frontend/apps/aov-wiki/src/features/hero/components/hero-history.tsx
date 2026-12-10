@@ -115,7 +115,7 @@ function HistoryViewer({
 }
 
 /**
- * The hero's story as a timeline (ADR-044): when it came out in the market read (ADR-052), the hero it replaced or its
+ * The hero's story as a timeline (ADR-044): when it came out in the market read (ADR-053), the hero it replaced or its
  * former name, old looks, reworks and other moments worth remembering, oldest first. Hidden while the hero has none.
  */
 export function HeroHistory({ hero, version }: { hero: HeroDetail; version: HeroVersion }) {

@@ -1,4 +1,4 @@
-# ADR-052 — Ngày ra mắt của tướng và trang phục
+# ADR-053 — Ngày ra mắt của tướng và trang phục
 
 **Trạng thái:** Chấp nhận  
 **Ngày:** 2026-12-09
@@ -53,6 +53,6 @@ Dữ liệu hiện có không trả lời được câu "ra mắt khi nào":
 - Thư viện có thể xem theo tháng, năm ngay cả khi danh mục chỉ có một bản gốc không ngày.
 - Độ phủ phụ thuộc nguồn: video chính thức Việt Nam phủ khoảng một nửa số trang phục; trang phục bậc A, thưởng hạng và
   sổ sứ mệnh cũ thường thiếu nguồn và nằm ở "Chưa rõ ngày" cho tới khi được bổ sung.
-- Thêm migration `V107`, API Admin `admin/heroes/{heroId}/releases`, `admin/hero-releases/import`, mã lỗi
+- Thêm migration `V110`, API Admin `admin/heroes/{heroId}/releases`, `admin/hero-releases/import`, mã lỗi
   `HERO_RELEASE_NOT_FOUND`, `HERO_RELEASE_CONFLICT`.
 - Bộ chọn patch vẫn có ở trang tướng và kho trang bị; chỉ thư viện Trang phục thôi đọc theo patch.

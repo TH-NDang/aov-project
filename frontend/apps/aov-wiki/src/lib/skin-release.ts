@@ -1,7 +1,7 @@
 import type { SkinEntry } from "./skin-api"
 import { skinStanding } from "./skin-groups.ts"
 
-/** How much of a release date is known: the day, only the month, or only the year (ADR-052). */
+/** How much of a release date is known: the day, only the month, or only the year (ADR-053). */
 export type ReleasePrecision = "DAY" | "MONTH" | "YEAR"
 
 /** When a hero or a skin came out in the market being read; the day is the first of the month or year when unknown. */

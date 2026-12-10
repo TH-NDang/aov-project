@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/** What editors send to record when a hero or a skin came out (ADR-052). */
+/** What editors send to record when a hero or a skin came out (ADR-053). */
 public final class HeroReleaseCommands {
     private HeroReleaseCommands() {
     }

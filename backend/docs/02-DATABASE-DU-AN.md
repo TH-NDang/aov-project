@@ -800,7 +800,7 @@ tối đa 2000 ký tự. `hero.hero_history_image`: ảnh của dấu ấn theo 
 
 ### Ngày ra mắt của tướng và trang phục
 
-`hero.hero_release` (migration `V107`, [ADR-052](adr/ADR-052-ngay-ra-mat-tuong-va-trang-phuc.md)): tướng và từng trang
+`hero.hero_release` (migration `V110`, [ADR-053](adr/ADR-053-ngay-ra-mat-tuong-va-trang-phuc.md)): tướng và từng trang
 phục ra mắt khi nào ở một thị trường. Đây là dữ liệu biên tập như cửa hàng: sửa là có hiệu lực ngay, không đi theo patch.
 
 | Column | Type |

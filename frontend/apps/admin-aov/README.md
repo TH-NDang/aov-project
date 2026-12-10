@@ -180,7 +180,7 @@ bằng `publish-captures` hiện ra mà không cần tải lại trang.
 
 ### Ngày ra mắt
 
-Dưới giá tướng ở tab Tổng quan và dưới bậc của từng trang phục ở tab Trang phục có dòng **Ra mắt ở Việt Nam** (ADR-052):
+Dưới giá tướng ở tab Tổng quan và dưới bậc của từng trang phục ở tab Trang phục có dòng **Ra mắt ở Việt Nam** (ADR-053):
 ngày, tháng hoặc năm tướng hay trang phục ra mắt ở thị trường Việt Nam, kèm link nguồn. Bút chì mở một form nhỏ: độ chính
 xác (biết ngày, chỉ biết tháng, chỉ biết năm), ngày, nguồn và ghi chú nội bộ. Lưu là có hiệu lực ngay trên Wiki, không cần
 bản nháp; Wiki xếp thư viện Trang phục theo tháng và đưa trang phục mới nhất lên ảnh bìa từ dữ liệu này. Nhập hàng loạt dùng

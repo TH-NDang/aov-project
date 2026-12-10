@@ -51,7 +51,7 @@ public final class HeroHistoryView {
     /**
      * The published moments of a hero in the reader's language, oldest first.
      *
-     * @param release when the hero came out in the market read, absent until recorded (ADR-052); the Wiki shows it as
+     * @param release when the hero came out in the market read, absent until recorded (ADR-053); the Wiki shows it as
      *                the release when no recorded patch introduced the hero
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)

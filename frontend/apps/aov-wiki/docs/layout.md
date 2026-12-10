@@ -211,7 +211,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 - `/skins` mở bằng phần trưng bày (`SkinShowcase` trong `src/features/skins/skin-showcase.tsx`) gọn như thư viện tướng:
   tiêu đề và tổng số trang phục, không có viên chọn phiên bản: thư viện luôn đọc danh mục hiện tại và xếp theo ngày ra
-  mắt thay vì theo patch (chủ dự án 09/12/2026, ADR-052). Cảnh dựng như bìa tạp chí: ảnh `art` (splash ngang) của trang
+  mắt thay vì theo patch (chủ dự án 09/12/2026, ADR-053). Cảnh dựng như bìa tạp chí: ảnh `art` (splash ngang) của trang
   phục mới ra mắt nhất phủ banner, nhân vật bên phải, tiến lại rất chậm; chữ ở góc dưới trái. Trên wide thêm bốn thẻ
   `portrait` của bốn trang phục mới tiếp theo ở bên phải và một dòng kính mờ ở chân banner "Mới ra mắt · Tháng 11/2026 ·
   tên · tướng", bấm mở xem trước trang phục đó (`newestSkins` trong `src/lib/skin-release.ts`: tháng mới trước, trong
