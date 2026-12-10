@@ -18,7 +18,7 @@ export function StandingsPanel({ ws, stage }: { ws: Workspace; stage: Competitio
       icon={ListOrdered}
       action={
         <Chip tone={table.complete ? "ok" : "warn"}>
-          {table.complete ? `Đủ ${progress.total} trận` : `Tạm tính · ${progress.scored}/${progress.total}`}
+          {table.complete ? `Đủ ${progress.total} trận` : `Tạm tính ${progress.scored}/${progress.total}`}
         </Chip>
       }
     >

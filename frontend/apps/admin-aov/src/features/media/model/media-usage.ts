@@ -137,19 +137,19 @@ function describe(item: MediaUsageItem) {
   if (item.ownerType === "HERO") {
     if (kind === "SKILL_ICON" || kind === "SKILL_STATE")
       return {
-        title: `${item.ownerName ?? "Tướng"} · ${item.partName ?? key}`,
-        detail: kind === "SKILL_STATE" ? "Kỹ năng · Ảnh theo trạng thái" : "Kỹ năng · Biểu tượng",
+        title: `${item.ownerName ?? "Tướng"} › ${item.partName ?? key}`,
+        detail: kind === "SKILL_STATE" ? "Kỹ năng › Ảnh theo trạng thái" : "Kỹ năng › Biểu tượng",
         href: `${heroPath}tab=skills&skill=${encodeURIComponent(key ?? "")}`,
       }
     if (kind.startsWith("SKIN_"))
       return {
-        title: `${item.ownerName ?? "Tướng"} · ${item.partName ?? key}`,
-        detail: `Trang phục · ${roleLabels[kind] ?? kind}`,
+        title: `${item.ownerName ?? "Tướng"} › ${item.partName ?? key}`,
+        detail: `Trang phục › ${roleLabels[kind] ?? kind}`,
         href: `${heroPath}tab=skins&skin=${encodeURIComponent(key ?? "")}`,
       }
     return {
       title: item.ownerName ?? "Tướng",
-      detail: `Ảnh tướng · ${roleLabels[kind] ?? kind}`,
+      detail: `Ảnh tướng › ${roleLabels[kind] ?? kind}`,
       href: `${heroPath}tab=media`,
     }
   }
@@ -168,8 +168,8 @@ function describe(item: MediaUsageItem) {
       href: null,
     }
   return {
-    title: item.ownerName ? `${owner} · ${item.ownerName}` : owner,
-    detail: kind === "BADGE_ICON" ? `Icon · ${key}` : (roleLabels[kind] ?? kind),
+    title: item.ownerName ? `${owner} › ${item.ownerName}` : owner,
+    detail: kind === "BADGE_ICON" ? `Icon ${key}` : (roleLabels[kind] ?? kind),
     href: catalogPages[item.ownerType]
       ? `${catalogPages[item.ownerType]}?item=${item.ownerId}`
       : (sharedPages[item.ownerType] ?? null),

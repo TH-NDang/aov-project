@@ -38,6 +38,7 @@ import {
 } from "../../../components/community-ui"
 import "./community.css"
 import "./community-directory.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 export const profileKinds = Object.keys(profileKindLabels) as ProfileKind[]
 
@@ -353,13 +354,16 @@ export function ProfileCard({
         </strong>
         {(what || where) && (
           <span className="pg-card-meta">
-            {what}
-            {what && where && " · "}
-            {where && (
-              <>
-                <RegionMark code={regionKey(profile.content?.country)} size={16} /> {where}
-              </>
-            )}
+            <MetaFacts
+              facts={[
+                what && { key: "what", value: what },
+                where && {
+                  key: "where",
+                  icon: <RegionMark code={regionKey(profile.content?.country)} size={16} />,
+                  value: where,
+                },
+              ]}
+            />
           </span>
         )}
         {community && profile.followers > 0 && (

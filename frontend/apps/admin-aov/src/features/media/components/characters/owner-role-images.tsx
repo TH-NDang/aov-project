@@ -4,6 +4,7 @@ import type { MediaRole } from "@/lib/hero-types"
 import type { CharacterMediaOwner } from "../../model/character-image-viewer-data"
 import { CharacterMediaImage } from "./character-media-image"
 import { imageRoleLabels } from "./character-image-detail"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 /** Every image an owner keeps for one role, the main one first, as `{ assetId, label, main }`. */
 export function ownerRoleImages(owner: CharacterMediaOwner, role: MediaRole) {
@@ -37,8 +38,9 @@ export function OwnerRoleImages({
   if (!images.length || (images.length === 1 && images[0]!.main)) return null
   return (
     <section className="space-y-2" aria-label={`Các ảnh ${imageRoleLabels[role]} của ${owner.name}`}>
-      <h3 className="type-label text-muted-foreground">
-        {imageRoleLabels[role]} của {owner.name} · {images.length}
+      <h3 className="type-label flex items-center gap-1.5 text-muted-foreground">
+        {imageRoleLabels[role]} của {owner.name}
+        <MetaCount value={images.length} />
       </h3>
       <div className="flex gap-2 overflow-x-auto pb-2" tabIndex={0}>
         {images.map((image) => (

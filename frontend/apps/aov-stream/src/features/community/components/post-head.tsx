@@ -14,6 +14,7 @@ import { useFollowedIds, useFollowPage } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
 import { AuthorMark } from "./post-comments"
 import "./post-head.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * The top of a post: the writer's mark, then their name with its marks after it (the verified tick, a player's team
@@ -101,18 +102,18 @@ export function PostHead({
             </span>
           )}
         </strong>
-        <span className="ps-head-meta">
-          <TimeAgo value={post.createdAt} />
-          {post.pinned && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="ps-head-pinned">
-                <StreamIcon name="pin" size={13} />
-                {text("Đã ghim", "Pinned")}
-              </span>
-            </>
-          )}
-        </span>
+        <MetaFacts
+          className="ps-head-meta"
+          facts={[
+            { key: "when", value: <TimeAgo value={post.createdAt} /> },
+            post.pinned && {
+              key: "pinned",
+              icon: <StreamIcon name="pin" size={13} />,
+              tone: "accent",
+              value: text("Đã ghim", "Pinned"),
+            },
+          ]}
+        />
       </div>
       {byPage && detail && (
         <FollowMark

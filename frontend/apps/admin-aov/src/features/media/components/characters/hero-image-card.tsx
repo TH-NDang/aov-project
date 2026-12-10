@@ -130,7 +130,7 @@ export function HeroImageCard({
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 type-meta">
             <MediaCode value={group.code} label="Mã tướng" plain />
             <span>
-              Bản {group.revision.revisionNo} · {group.revision.state === "DRAFT" ? "Nháp" : "Đã xuất bản"}
+              Bản {group.revision.revisionNo} ({group.revision.state === "DRAFT" ? "nháp" : "đã xuất bản"})
             </span>
           </div>
           <GapMark missing={row.missing} />

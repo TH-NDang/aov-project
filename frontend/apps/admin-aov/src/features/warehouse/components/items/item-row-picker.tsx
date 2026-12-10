@@ -187,7 +187,7 @@ export function ItemRowPicker({
           <DialogHeader className="pr-6">
             <DialogTitle>Điều chỉnh hàng trang bị</DialogTitle>
             <p className="text-sm font-medium">
-              {contextLabel} · Cột {(position.column ?? 0) + 1}
+              {contextLabel}, cột {(position.column ?? 0) + 1}
             </p>
             <DialogDescription>
               Kéo tay nắm của trang bị đến hàng muốn đặt, hoặc chọn trực tiếp một hàng. Các trang bị khác giữ nguyên vị

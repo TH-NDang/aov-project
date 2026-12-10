@@ -239,9 +239,12 @@ export function EnchantmentBranches<E extends WarehouseEntry<EnchantmentContent>
                                 <span className="mt-1 flex flex-wrap items-center justify-center gap-1 @min-[500px]/enchantments:justify-start">
                                   {entry.revision.state === "DRAFT" && (
                                     <Badge variant="outline" className="px-1.5 py-0 text-xs leading-4">
-                                      {entry.revision.effectiveFromPatchVariantId
-                                        ? t("Nháp", "Draft")
-                                        : t("Nháp · Chưa gắn patch", "Draft · No patch yet")}
+                                      {t("Nháp", "Draft")}
+                                    </Badge>
+                                  )}
+                                  {entry.revision.state === "DRAFT" && !entry.revision.effectiveFromPatchVariantId && (
+                                    <Badge variant="outline" className="px-1.5 py-0 text-xs leading-4">
+                                      {t("Chưa gắn patch", "No patch yet")}
                                     </Badge>
                                   )}
                                   <CatalogChangeBadges kinds={changeKinds} compact />

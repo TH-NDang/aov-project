@@ -62,7 +62,7 @@ test("the summary box counts against the length the writing rule asks for and st
   assert.equal(short.getElementById(box.getAttribute("aria-describedby")!)?.textContent, `${summary.length}/200`)
 
   const long = render("a".repeat(201))
-  assert.equal(long.querySelector("[id$='-count']")?.textContent, "Nên rút gọn · 201/200")
+  assert.equal(long.querySelector("[id$='-count']")?.textContent, "Nên rút gọn: 201/200")
   const text = parseHtml(renderToStaticMarkup(<SkillSummaryText text={summary} />))
   assert.match(text.body.textContent ?? "", /^Tóm tắt/)
   assert.ok(text.body.textContent?.includes(summary))
@@ -183,7 +183,7 @@ test("comparing versions shows a summary change on its own row, apart from the d
 test("the unsaved changes of a skill name its summary as a summary", () => {
   const rows = changedRows({ skills: [skill(null)] }, { skills: [skill(summary)] }, "vi-VN", { summary: "Tóm tắt" })
   assert.deepEqual(rows, [
-    { label: "Kỹ năng · Bồi thẩm đoàn · Bản dịch · vi-VN · Tóm tắt", field: "summary", before: null, after: summary },
+    { label: "Kỹ năng › Bồi thẩm đoàn › Bản dịch › vi-VN › Tóm tắt", field: "summary", before: null, after: summary },
   ])
   const profile = changedRows(
     { translations: [{ locale: "vi-VN", name: "Airi", summary: null }] },

@@ -14,6 +14,7 @@ import { TeamLogo } from "@/features/esports/components/primitives"
 import { dateRange } from "@/features/esports/model/labels"
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { TOURNAMENT_STATUSES } from "@/features/tournaments/components/tournament-metadata"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 type Line = { tournamentId: string; teamId: string; lines: RosterMembershipContent[] }
 
@@ -127,18 +128,24 @@ export function RecordTournaments({
                   <div className="min-w-0 flex-1 space-y-1">
                     <h3 className="type-section-title break-words">{tournament?.name ?? "Đang tải giải…"}</h3>
                     <p className="type-meta">
-                      {dateRange(tournament?.startsOn, tournament?.endsOn)}
-                      {tournament?.status && tournament.status !== "UNKNOWN"
-                        ? ` · ${TOURNAMENT_STATUSES[tournament.status]}`
-                        : ""}
+                      <MetaFacts
+                        look="chips"
+                        facts={[
+                          { key: "days", value: dateRange(tournament?.startsOn, tournament?.endsOn) },
+                          tournament?.status &&
+                            tournament.status !== "UNKNOWN" && {
+                              key: "status",
+                              value: TOURNAMENT_STATUSES[tournament.status],
+                            },
+                        ]}
+                      />
                     </p>
                     <p className="type-meta flex min-w-0 items-center gap-1.5">
                       {kind === "PLAYER" ? (
                         <>
                           <TeamLogo team={teamViewOf(teamId, team)} size={18} />
                           <span className="truncate">{team?.name ?? "Đội"}</span>
-                          <span aria-hidden>·</span>
-                          {LINE_STATUS_LABELS[status]}
+                          <MetaFacts look="chips" facts={[{ key: "status", value: LINE_STATUS_LABELS[status] }]} />
                         </>
                       ) : (
                         `${own.length} tuyển thủ`

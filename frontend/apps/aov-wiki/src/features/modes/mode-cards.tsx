@@ -3,7 +3,9 @@ import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import type { ModeCard } from "./mode-api"
-import { modeMetaText } from "@aov/ui/lib/game-mode"
+import { modeMetaFacts } from "@aov/ui/lib/game-mode"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { WikiIcon } from "../../components/wiki-icon"
 import { AvailabilityState, isClosed, isOpen, ModeArt } from "./mode-ui"
 
 /**
@@ -27,8 +29,20 @@ function gridColumns(count: number) {
   } as CSSProperties
 }
 
-/** The match length in `locale` and the team size, the two facts a reader compares modes by. */
-export { modeMetaText } from "@aov/ui/lib/game-mode"
+const MODE_FACT_ICONS = { duration: "clock", players: "user" } as const
+
+/** The match length and the team size, the two facts a reader compares modes by, each after its small picture. */
+export function ModeMeta({ mode }: { mode: Parameters<typeof modeMetaFacts>[0] }) {
+  const { locale } = useWikiContext()
+  return (
+    <MetaFacts
+      facts={modeMetaFacts(mode, locale).map((fact) => ({
+        ...fact,
+        icon: <WikiIcon name={MODE_FACT_ICONS[fact.key]} size={14} />,
+      }))}
+    />
+  )
+}
 
 function ModeTags({ mode }: { mode: ModeCard }) {
   const { locale } = useWikiContext()
@@ -46,7 +60,7 @@ function ModeTags({ mode }: { mode: ModeCard }) {
  */
 function ModeTile({ mode, to }: { mode: ModeCard; to: string }) {
   const { locale } = useWikiContext()
-  const meta = modeMetaText(mode, locale)
+  const meta = modeMetaFacts(mode, locale).length > 0
   return (
     <Link className="wiki-mode-card" to={to} data-closed={isClosed(mode.availability) || undefined}>
       <ModeArt className="wiki-mode-card-art" image={mode.art} name={mode.name} inCard>
@@ -56,7 +70,11 @@ function ModeTile({ mode, to }: { mode: ModeCard; to: string }) {
       </ModeArt>
       <div className="wiki-mode-card-body">
         <h3>{mode.name}</h3>
-        {meta && <p>{meta}</p>}
+        {meta && (
+          <p>
+            <ModeMeta mode={mode} />
+          </p>
+        )}
       </div>
     </Link>
   )
@@ -68,7 +86,7 @@ function ModeTile({ mode, to }: { mode: ModeCard; to: string }) {
  */
 function ModeRow({ mode, to }: { mode: ModeCard; to: string }) {
   const { locale } = useWikiContext()
-  const meta = modeMetaText(mode, locale)
+  const meta = modeMetaFacts(mode, locale).length > 0
   return (
     <Link
       className="wiki-mode-row"
@@ -79,7 +97,11 @@ function ModeRow({ mode, to }: { mode: ModeCard; to: string }) {
       <ModeArt className="wiki-mode-row-art" image={mode.art} name={mode.name} inCard />
       <div className="wiki-mode-row-body">
         <h3>{mode.name}</h3>
-        {meta && <p>{meta}</p>}
+        {meta && (
+          <p>
+            <ModeMeta mode={mode} />
+          </p>
+        )}
         <p className="wiki-mode-row-tags">
           <ModeTags mode={mode} />
         </p>

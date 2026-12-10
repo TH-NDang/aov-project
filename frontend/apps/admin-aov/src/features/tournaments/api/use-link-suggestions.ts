@@ -44,7 +44,7 @@ const namedPlayer = (player: DocumentView<PlayerContent>, detail: string): Named
   detail,
 })
 
-const elsewhere = (country?: string | null) => (country ? `Ngoài đội hình · ${regionName(country)}` : "Ngoài đội hình")
+const elsewhere = (country?: string | null) => (country ? `Ngoài đội hình (${regionName(country)})` : "Ngoài đội hình")
 
 const namedTeam = (team: DocumentView<TeamContent>, detail: string): Named => ({
   id: team.id,

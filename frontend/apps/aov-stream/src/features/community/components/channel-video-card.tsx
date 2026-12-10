@@ -5,6 +5,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { compactCount, videoLength, videoPicture } from "../model/channel-model"
 import "./channel-video-card.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 type CardProps = { video: YouTubeVideo; playing: boolean; onPlay: (video: YouTubeVideo) => void }
 
@@ -47,7 +48,13 @@ export function ChannelVideoCard({ video, playing, onPlay, feature = false }: Ca
       </span>
       <span className="pf-video-text">
         <span className="pf-video-title">{video.title}</span>
-        <span className="pf-video-meta">{[when, views].filter(Boolean).join(" · ")}</span>
+        <MetaFacts
+          className="pf-video-meta"
+          facts={[
+            when && { key: "when", icon: <StreamIcon name="clock" size={13} />, value: when },
+            views && { key: "views", icon: <StreamIcon name="eye" size={13} />, value: views },
+          ]}
+        />
       </span>
     </button>
   )

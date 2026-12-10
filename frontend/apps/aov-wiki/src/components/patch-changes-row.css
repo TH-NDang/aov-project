@@ -119,6 +119,14 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* How many changes the row left out, on a plate of its own before the words of the link. */
+.wiki-changes-notes > [data-rest] {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--aov-raised);
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
 .wiki-changes-notes > [data-rest="spare"] {
   position: absolute;
   visibility: hidden;

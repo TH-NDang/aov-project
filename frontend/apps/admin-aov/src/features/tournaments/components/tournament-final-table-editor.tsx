@@ -60,7 +60,7 @@ const shownText = (...parts: (string | null | undefined)[]) =>
   parts
     .map((part) => part?.trim())
     .filter(Boolean)
-    .join(" · ")
+    .join(", ")
 
 /**
  * Teams and recipients are picked from the records, so the table links them; a name with no record is written as

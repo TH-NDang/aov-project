@@ -1,4 +1,4 @@
-import { Check, ExternalLink, RotateCcw, X } from "lucide-react"
+import { CalendarDays, Check, ExternalLink, Newspaper, RotateCcw, X } from "lucide-react"
 import type { ComponentType } from "react"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
@@ -15,6 +15,7 @@ import {
   type PatchNotePostState,
 } from "./patch-watch-model"
 import "./post-row.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const DAY: Intl.DateTimeFormatOptions = { dateStyle: "short" }
 
@@ -49,15 +50,22 @@ export function PostRow({
           {title}
         </a>
         <p className="type-meta mt-0.5 flex flex-wrap items-center gap-x-1.5">
-          <span>{SOURCE_NAMES[post.source]}</span>
-          <span aria-hidden>·</span>
-          {post.publishedAt ? (
-            <LocalTime value={post.publishedAt} format={DAY} />
-          ) : (
-            <span>
-              Thấy <LocalTime value={post.firstSeenAt} format={DAY} />
-            </span>
-          )}
+          <MetaFacts
+            facts={[
+              { key: "source", icon: <Newspaper aria-hidden />, value: SOURCE_NAMES[post.source] },
+              {
+                key: "at",
+                icon: <CalendarDays aria-hidden />,
+                value: post.publishedAt ? (
+                  <LocalTime value={post.publishedAt} format={DAY} />
+                ) : (
+                  <>
+                    Thấy <LocalTime value={post.firstSeenAt} format={DAY} />
+                  </>
+                ),
+              },
+            ]}
+          />
           {post.state !== "NEW" && (
             <Badge variant="outline" className="ml-1">
               {STATE_LABELS[post.state]}

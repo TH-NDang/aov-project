@@ -672,8 +672,8 @@ export function PatchCapturePanel({ captures }: { captures: PatchCaptureWorkspac
         <div className="min-w-0 flex-1">
           <h2 className="type-label truncate">
             {group?.shop
-              ? `Ảnh gốc · cửa hàng${image?.capturedOn ? ` ${formatCalendarDate(image.capturedOn)}` : ""}`
-              : `Ảnh gốc · patch ${patchCode ?? "chưa rõ"}`}
+              ? `Ảnh gốc: cửa hàng${image?.capturedOn ? ` ${formatCalendarDate(image.capturedOn)}` : ""}`
+              : `Ảnh gốc: patch ${patchCode ?? "chưa rõ"}`}
           </h2>
           {groups.length > 0 && (
             <p className="type-meta truncate">
@@ -831,7 +831,7 @@ export function PatchCapturePanel({ captures }: { captures: PatchCaptureWorkspac
                   <Maximize />
                 </Button>
                 <span className="type-meta ml-auto hidden @5xl/hero-split:inline">
-                  <Kbd>←</Kbd> <Kbd>→</Kbd> chuyển ảnh · lăn chuột phóng to, kéo để di chuyển
+                  <Kbd>←</Kbd> <Kbd>→</Kbd> chuyển ảnh, lăn chuột phóng to, kéo để di chuyển
                 </span>
               </div>
               {group.images.length > 1 && (

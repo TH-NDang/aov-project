@@ -160,8 +160,8 @@ test("unknown meaningful source fields and structured effects remain readable wi
   after.effects.push({ effectType: "SLOW", metadata: { duration: 2, strength: [25, 35] } })
   const group = buildSkillComparison(compare([before], [after]), "vi-VN").skills[0]
   assert.equal(group.rows.length, 3)
-  assert.ok(group.rows.some((row) => row.label === "Thông số khác · Tầm tác động" && row.after === 6))
-  assert.ok(group.rows.some((row) => row.label === "Làm chậm · Thời gian tác dụng" && row.after === 2))
+  assert.ok(group.rows.some((row) => row.label === "Thông số khác › Tầm tác động" && row.after === 6))
+  assert.ok(group.rows.some((row) => row.label === "Làm chậm › Thời gian tác dụng" && row.after === 2))
   assert.ok(group.rows.some((row) => Array.isArray(row.after) && row.after.join("/") === "25/35"))
   assert.ok(group.rows.every((row) => typeof row.after !== "object" || Array.isArray(row.after)))
 })

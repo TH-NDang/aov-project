@@ -77,7 +77,7 @@ const sourceTarget = (row: Row): MediaSourceTarget => ({
   assetId: row.id,
   versionId: row.currentVersionId!,
   previewUrl: row.currentUrl,
-  label: `${row.sources?.[0]?.label || types[row.semanticType] || row.semanticType} · ${row.id.slice(0, 8)}`,
+  label: `${row.sources?.[0]?.label || types[row.semanticType] || row.semanticType} (${row.id.slice(0, 8)})`,
 })
 
 type ImageFilters = { type?: string; needsCredit?: boolean; usage?: MediaUsageState | "" }

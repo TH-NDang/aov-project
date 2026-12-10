@@ -17,7 +17,7 @@ test("a watched post becomes a link named by its market, and a test server says 
   })
   assert.deepEqual(sourceFromPost({ url: "https://aov.id/a", region: "ID", channel: "EXPERIMENTAL" }), {
     url: "https://aov.id/a",
-    label: "Indonesia · Thử nghiệm",
+    label: "Indonesia (Thử nghiệm)",
     locale: null,
     region: "ID",
   })

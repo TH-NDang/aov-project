@@ -260,10 +260,10 @@ export function CharacterMediaViewer({
       >
         <SheetHeader className="pr-8">
           <SheetTitle>
-            {entry.name} · {imageRoleLabels[role]}
+            {entry.name}: {imageRoleLabels[role]}
           </SheetTitle>
           <SheetDescription>
-            {displayHeroName} / {entry.ownerType === "HERO" ? "Ảnh tướng" : "Trang phục"} · Bản{" "}
+            {displayHeroName} / {entry.ownerType === "HERO" ? "Ảnh tướng" : "Trang phục"}, bản{" "}
             {preview.data?.revision.revisionNo ?? initialRevisionNo ?? "…"}
           </SheetDescription>
         </SheetHeader>
@@ -365,7 +365,7 @@ export function CharacterMediaViewer({
           {!!owners.length && (
             <section className="space-y-2" aria-label="Tướng và trang phục liên quan">
               <h3 className="text-xs font-medium text-muted-foreground">
-                Tướng & trang phục · Ảnh chính {imageRoleLabels[role]}
+                Tướng & trang phục: ảnh chính {imageRoleLabels[role]}
               </h3>
               <div className="flex gap-2 overflow-x-auto pb-2" tabIndex={0}>
                 {owners
@@ -389,7 +389,7 @@ export function CharacterMediaViewer({
                         />
                       </span>
                       <span className="truncate" title={candidate.name}>
-                        {candidate.ownerType === "HERO" ? `${candidate.name} · Tướng` : candidate.name}
+                        {candidate.ownerType === "HERO" ? `${candidate.name} (tướng)` : candidate.name}
                       </span>
                     </button>
                   ))}

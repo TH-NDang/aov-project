@@ -95,12 +95,12 @@ function ConvertedTime({
       popup={
         <>
           <div className="local-time-popup-row">
-            <span>{`${originalTitle} · ${sourceName}`}</span>
+            <span>{english ? `Original time in ${sourceName}` : `Giờ gốc ở ${sourceName}`}</span>
             <strong>{original}</strong>
           </div>
           {shown !== original && (
             <div className="local-time-popup-row">
-              <span>{`${english ? "Your time" : "Giờ của bạn"} · ${shownTimeZoneLabel(date, locale)}`}</span>
+              <span>{`${english ? "Your time in" : "Giờ của bạn ở"} ${shownTimeZoneLabel(date, locale)}`}</span>
               <strong>{shown}</strong>
             </div>
           )}

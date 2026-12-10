@@ -86,7 +86,7 @@ export function sharedRuleSummary(rule: StatRule) {
     statCapText(rule),
   ]
     .filter(Boolean)
-    .join(" · ")
+    .join(", ")
 }
 
 /**

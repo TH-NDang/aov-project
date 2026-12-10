@@ -55,7 +55,7 @@ export function ObjectiveCall(): ReactNode {
       </span>
       <span className="hub-call-words">
         <b>{clock(call.seconds)}</b>
-        <span>{call.labels.join(" · ")}</span>
+        <span>{call.labels.join(", ")}</span>
       </span>
       <a className="hub-call-map" href={href} target="_blank" rel="noopener">
         {text("Bản đồ", "Map")}

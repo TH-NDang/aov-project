@@ -66,11 +66,11 @@ export function SourceFileSheet({
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
           <dt className="type-label">Đang dùng</dt>
           <dd>
-            {details.path} · {formatStorage(details.sizeBytes)}
+            {details.path} ({formatStorage(details.sizeBytes)})
           </dd>
           <dt className="type-label">Thay bằng</dt>
           <dd>
-            {picked.name} · {formatStorage(picked.size)}
+            {picked.name} ({formatStorage(picked.size)})
           </dd>
         </dl>
       ),
@@ -111,7 +111,7 @@ export function SourceFileSheet({
         <SheetHeader>
           <SheetTitle className="pr-8 break-all">{details?.path.split("/").pop() ?? "Tệp nguồn"}</SheetTitle>
           <SheetDescription>
-            {details ? `${CATEGORY_LABELS[details.collection.category]} · ${details.collection.label}` : "Đang tải…"}
+            {details ? `${CATEGORY_LABELS[details.collection.category]}: ${details.collection.label}` : "Đang tải…"}
           </SheetDescription>
         </SheetHeader>
         {file.isLoadingError && (

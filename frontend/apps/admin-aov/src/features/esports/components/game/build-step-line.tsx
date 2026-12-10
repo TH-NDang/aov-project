@@ -3,6 +3,7 @@ import type { BuildRole, BuildStep, Selection } from "@aov/community-contracts"
 import { ArrowRight, Shield } from "lucide-react"
 import { cn } from "@aov/ui/lib/utils"
 import { buildRole, itemKey, itemName, successor, type Fate, type ItemIndex } from "../../model/build"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** What became of an item, as the catalogue marks one that is listed already. */
 export const FATE_WORDS: Record<Fate, string> = { HELD: "Đang giữ", UPGRADED: "Đã lên", SOLD: "Đã bán" }
@@ -77,8 +78,8 @@ export function StepNotes({
     )
   if (!notes.length) return null
   return (
-    <span className="type-meta flex flex-wrap items-center gap-x-1">
-      {notes.flatMap((note, position) => (position ? [<span key={`dot-${position}`}>·</span>, note] : [note]))}
+    <span className="type-meta">
+      <MetaFacts facts={notes.map((note, position) => ({ key: `${position}`, value: note }))} />
     </span>
   )
 }

@@ -6,6 +6,8 @@ import type { BuildHero, CaptureDetail } from "./builds-api"
 import { BuildParts } from "./build-parts"
 import type { BuildReferences } from "./build-references"
 import { draftOf, wikiBuilds } from "./builds-model"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { CalendarDays, Camera, GitCommitHorizontal, Globe } from "lucide-react"
 
 const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
 
@@ -32,14 +34,26 @@ export function BuildWikiPreview({
         <span className="type-meta tabular-nums">{builds.length}</span>
       </h3>
       <p className="type-meta">
-        {capture.sourceLabel} · {marketName(capture.regionCode, "vi-VN")} ·{" "}
-        <LocalTime value={capture.capturedAt} sourceTimeZone={capture.sourceTimeZone} format={DAY} />
-        {capture.patchCode && (
-          <>
-            {" · bản "}
-            <LocalTime value={capture.patchCode} format={DAY} fallback={capture.patchCode} />
-          </>
-        )}
+        <MetaFacts
+          facts={[
+            { key: "source", icon: <Camera aria-hidden />, value: capture.sourceLabel },
+            { key: "market", icon: <Globe aria-hidden />, value: marketName(capture.regionCode, "vi-VN") },
+            {
+              key: "day",
+              icon: <CalendarDays aria-hidden />,
+              value: <LocalTime value={capture.capturedAt} sourceTimeZone={capture.sourceTimeZone} format={DAY} />,
+            },
+            capture.patchCode && {
+              key: "patch",
+              icon: <GitCommitHorizontal aria-hidden />,
+              value: (
+                <>
+                  Bản <LocalTime value={capture.patchCode} format={DAY} fallback={capture.patchCode} />
+                </>
+              ),
+            },
+          ]}
+        />
       </p>
       {builds.length ? (
         <ol className="divide-y">

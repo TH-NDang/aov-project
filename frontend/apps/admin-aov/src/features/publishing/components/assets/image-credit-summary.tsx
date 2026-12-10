@@ -43,7 +43,7 @@ export function ImageCreditSummary({
       className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-muted/40 px-3 py-2 text-sm", className)}
     >
       <span className="type-meta">
-        Bản quyền {label} · {loaded.length} ảnh
+        Bản quyền {label} ({loaded.length} ảnh)
       </span>
       {ranked.slice(0, shownOwners).map(([owner, count]) => (
         <span key={owner} className="inline-flex min-w-0 items-center gap-1.5">

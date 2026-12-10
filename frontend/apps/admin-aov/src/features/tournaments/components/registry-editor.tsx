@@ -221,7 +221,7 @@ function RegistryForm({
         <span>
           {field.label}
           {field.required && <b aria-hidden="true"> *</b>}
-          {mainEvent && ownPartCount > 0 && ` · giải này đang có ${ownPartCount} phần nên không thuộc giải khác`}
+          {mainEvent && ownPartCount > 0 && ` (giải này đang có ${ownPartCount} phần nên không thuộc giải khác)`}
         </span>
         {field.picker ? (
           <RecordPicker
@@ -254,7 +254,7 @@ function RegistryForm({
               </option>
             ))}
             {values[field.key] && !field.options.some((option) => option.id === values[field.key]) && (
-              <option value={values[field.key]}>{values[field.key]} · giá trị hiện có</option>
+              <option value={values[field.key]}>{values[field.key]} (giá trị hiện có)</option>
             )}
           </NativeSelect>
         ) : field.key === "note" ? (

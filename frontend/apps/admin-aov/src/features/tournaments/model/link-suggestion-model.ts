@@ -174,7 +174,7 @@ export function pageCandidates(written: WrittenName, pages: readonly CommunityPr
     name: page.content?.name ?? page.code,
     imageUrl: page.content?.avatarUrl,
     // Namesakes are told apart by the code in their address.
-    detail: people.length > 1 ? `${profileKindLabels[page.kind]} · ${page.code}` : profileKindLabels[page.kind],
+    detail: people.length > 1 ? `${profileKindLabels[page.kind]} (${page.code})` : profileKindLabels[page.kind],
     exact: true,
     inside: page.kind === "PERSON",
   }))

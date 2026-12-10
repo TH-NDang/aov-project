@@ -319,7 +319,7 @@ export function ArcanaCatalog({
         <FoldedGroup
           title={
             wikiText(locale, `Ngọc bậc ${lowerNames.join(" và ")}`, `Tier ${lowerNames.join(" and ")} arcana`) +
-            (lowerMatches ? wikiText(locale, ` · ${lowerMatches} khớp`, ` · ${lowerMatches} match`) : "")
+            (lowerMatches ? wikiText(locale, ` (${lowerMatches} khớp)`, ` (${lowerMatches} match)`) : "")
           }
           count={lower.reduce((total, tier) => total + inTier(tier).length, 0)}
           open={lowerOpen}

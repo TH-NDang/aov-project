@@ -8,6 +8,7 @@ import {
   Check,
   CircleAlert,
   CircleCheck,
+  Clock3,
   Copy,
   ExternalLink,
   ImagePlus,
@@ -53,6 +54,7 @@ import {
   sourceOrigin,
   visibleSources,
 } from "../../model/media-source-gaps"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** Lifecycle of the image record; whether anything shows the image is the separate usage count. */
 export const imageStates: Record<string, string> = {
@@ -585,8 +587,8 @@ export function ImageDetailSheet({
                           <span className="block font-medium break-words">{place.title}</span>
                           <span className="type-meta block">
                             {place.detail}
-                            {!!place.draft && ` · ${place.draft} bản nháp`}
-                            {!!place.historical && ` · ${place.historical} bản cũ`}
+                            {!!place.draft && `, ${place.draft} bản nháp`}
+                            {!!place.historical && `, ${place.historical} bản cũ`}
                           </span>
                           {place.note && <span className="type-meta block">{place.note}</span>}
                         </span>
@@ -657,8 +659,17 @@ export function ImageDetailSheet({
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium">Phiên bản {version.versionNo}</span>
                         <span className="type-meta block">
-                          {version.width} × {version.height} · {(version.sizeBytes / 1024).toFixed(1)} KB ·{" "}
-                          <LocalTime value={version.createdAt} />
+                          <MetaFacts
+                            facts={[
+                              { key: "size", value: `${version.width} × ${version.height}` },
+                              { key: "bytes", value: `${(version.sizeBytes / 1024).toFixed(1)} KB` },
+                              {
+                                key: "at",
+                                icon: <Clock3 aria-hidden />,
+                                value: <LocalTime value={version.createdAt} />,
+                              },
+                            ]}
+                          />
                         </span>
                       </span>
                       {version.current && <Badge variant="secondary">Đang hiển thị</Badge>}
@@ -673,7 +684,7 @@ export function ImageDetailSheet({
                   ))}
                 </ul>
                 <p className="type-meta">
-                  Tạo lúc <LocalTime value={data.createdAt} /> · Cập nhật <LocalTime value={data.updatedAt} />
+                  Tạo lúc <LocalTime value={data.createdAt} />, cập nhật <LocalTime value={data.updatedAt} />
                 </p>
               </Section>
             </>

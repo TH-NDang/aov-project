@@ -21,6 +21,7 @@ import { useGlanceSheet } from "../../../lib/use-glance-sheet"
 import { useNow } from "../../../lib/use-now"
 import { MatchPeek, MatchPeekCard } from "./match-peek"
 import "./schedule-rounds.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 type Say = (vi: string, en: string) => string
 
@@ -39,7 +40,7 @@ export function partName(part: RoundPart, parts: RoundPart[], text: Say) {
   if (part.leg == null) return stage
   const leg = legName(part.leg, part.legs, text)
   const legged = new Set(parts.filter((other) => other.leg != null).map((other) => other.stage.code))
-  return legged.size > 1 ? `${stage} · ${leg}` : leg
+  return legged.size > 1 ? `${stage}, ${leg}` : leg
 }
 
 /** What a box is called: its round, week or match day, its round of the bracket, its day, or its stage. */
@@ -57,9 +58,9 @@ function roundSpan(part: RoundPart, text: Say) {
   const [first, last] = [part.boxes[0]!, part.boxes.at(-1)!]
   if (first.kind !== last.kind || !first.number || !last.number) return null
   const span = first.number === last.number ? `${first.number}` : `${first.number}–${last.number}`
-  if (first.kind === "ROUND") return text(`vòng ${span}`, `rounds ${span}`)
-  if (first.kind === "WEEK") return text(`tuần ${span}`, `weeks ${span}`)
-  if (first.kind === "MATCHDAY") return text(`ngày ${span}`, `matchdays ${span}`)
+  if (first.kind === "ROUND") return text(`Vòng ${span}`, `Rounds ${span}`)
+  if (first.kind === "WEEK") return text(`Tuần ${span}`, `Weeks ${span}`)
+  if (first.kind === "MATCHDAY") return text(`Ngày ${span}`, `Matchdays ${span}`)
   return null
 }
 
@@ -173,7 +174,7 @@ function Box({ box, part, next, onPeek }: { box: RoundBox; part: RoundPart; next
           {titled && (
             <p>
               {group.day
-                ? `${formatCalendarDate(group.day, { weekday: "long" }, languageTag)} · ${dayMonth(group.day, languageTag)}`
+                ? `${formatCalendarDate(group.day, { weekday: "long" }, languageTag)}, ${dayMonth(group.day, languageTag)}`
                 : text("Chờ xếp lịch", "To be scheduled")}
             </p>
           )}
@@ -204,8 +205,8 @@ function FoldedPart({
 }: {
   /** Absent where the schedule has one part, which needs no name. */
   name?: string
-  /** Its days and the rounds it spans, under the name. */
-  meta: (string | null)[]
+  /** Its days and the rounds it spans, beside the name. */
+  meta: [days: string, rounds: string | null] | []
   folding: boolean
   start: string | null
   version: string
@@ -217,7 +218,7 @@ function FoldedPart({
   const label = open
     ? text("Thu gọn", "Show less")
     : text(`Xem thêm ${fold?.hidden ?? ""} vòng`, `Show ${fold?.hidden ?? ""} more rounds`)
-  const shown = meta.filter(Boolean).join(" · ")
+  const [days, rounds] = meta
   return (
     <>
       <section
@@ -231,7 +232,17 @@ function FoldedPart({
         {name && (
           <header className="tn-rounds-part-head" data-fold-head>
             <b>{name}</b>
-            {shown && <small>{shown}</small>}
+            {days && (
+              <small>
+                <MetaFacts
+                  oneLine
+                  facts={[
+                    { key: "days", icon: <StreamIcon name="calendar" size={13} />, value: days },
+                    rounds && { key: "rounds", icon: <StreamIcon name="list" size={13} />, value: rounds },
+                  ]}
+                />
+              </small>
+            )}
           </header>
         )}
         <div className="tn-rounds-boxes">{children}</div>

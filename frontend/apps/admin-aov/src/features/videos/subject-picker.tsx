@@ -12,9 +12,9 @@ const MAX_ROWS_PER_GROUP = 60
 
 /** Names a skin with its hero when the picker spans several heroes. */
 function rowLabel(subject: VideoSubject, heroNames: Map<string, string>, showHero: boolean) {
-  if (subject.kind === "HERO") return showHero ? subject.name : `Cả tướng · ${subject.name}`
+  if (subject.kind === "HERO") return showHero ? subject.name : `Cả tướng: ${subject.name}`
   if (!subject.key || !showHero) return subject.name
-  return `${heroNames.get(subject.id) ?? subject.code} · ${subject.name}`
+  return `${heroNames.get(subject.id) ?? subject.code} › ${subject.name}`
 }
 
 /** Chooses what a video is attached to from existing subjects, so nobody has to type an identifier. */

@@ -11,6 +11,8 @@ import type { PageSlice } from "@/lib/hero-types"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
 import { mediaKeys } from "../api/media-cache"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { Clock3, Mail } from "lucide-react"
 
 interface Contact {
   id: string
@@ -71,17 +73,22 @@ export function MediaContactPage() {
               <article key={entry.id} className="space-y-3 rounded-xl border p-4">
                 <div className="flex flex-wrap justify-between gap-2">
                   <h2 className="type-section-title">
-                    {entry.name} ·{" "}
+                    {entry.name}:{" "}
                     {entry.topic === "SOURCE"
-                      ? "Nguồn / ghi công"
+                      ? "nguồn / ghi công"
                       : entry.topic === "RIGHTS"
-                        ? "Quyền sử dụng"
-                        : "Liên hệ"}
+                        ? "quyền sử dụng"
+                        : "liên hệ"}
                   </h2>
                   <span className="text-sm">{entry.status === "OPEN" ? "Chờ xử lý" : "Đã xử lý"}</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {entry.email} · <LocalTime value={entry.createdAt} />
+                  <MetaFacts
+                    facts={[
+                      { key: "email", icon: <Mail aria-hidden />, value: entry.email },
+                      { key: "at", icon: <Clock3 aria-hidden />, value: <LocalTime value={entry.createdAt} /> },
+                    ]}
+                  />
                 </p>
                 <p className="whitespace-pre-wrap break-words text-sm">{entry.message}</p>
                 {entry.assetId && entry.versionId && (

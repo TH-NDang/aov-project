@@ -67,7 +67,7 @@ test("the tools follow the stage and close from their own header", async () => {
   await click(tab("Vòng bảng"), "league tab")
   assert.deepEqual(
     setups().map((title) => title.textContent),
-    ["Công cụ lịch · Vòng bảng"],
+    ["Công cụ lịch: Vòng bảng"],
   )
   await click(tab("Playoffs"), "playoffs tab")
   await click(button("Đóng công cụ lịch"), "close button")

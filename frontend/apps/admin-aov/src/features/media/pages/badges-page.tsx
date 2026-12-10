@@ -544,7 +544,7 @@ function BadgeSkins({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{skin.skinName}</span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {skin.heroName} · {skin.heroCode}
+                  {skin.heroName} ({skin.heroCode})
                 </span>
               </span>
             </button>

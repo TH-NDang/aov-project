@@ -176,8 +176,8 @@ test("the settings list holds the common currencies, each with a readable name",
     COMMON_CURRENCIES.map((currency) => currency.code),
     ["VND", "USD", "THB", "TWD", "IDR"],
   )
-  assert.equal(currencyLabel("VND"), "VND · Việt Nam")
-  assert.equal(currencyLabel("VND", "en-US"), "VND · Vietnam")
+  assert.equal(currencyLabel("VND"), "VND (Việt Nam)")
+  assert.equal(currencyLabel("VND", "en-US"), "VND (Vietnam)")
   assert.equal(currencyLabel("EUR"), "EUR")
   assert.equal(isCommonCurrency("idr"), true)
   assert.equal(isCommonCurrency("EUR"), false)

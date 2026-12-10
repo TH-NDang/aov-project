@@ -10,6 +10,7 @@ import { useIsWide } from "@/hooks/use-media-query"
 import { useDeleteOrphan, useSourceOrphans, type SourceOrphan } from "./files-api"
 import { fileKind, formatCount, formatStorage } from "./files-format"
 import { ErrorState } from "@/components/query-state"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * Bytes that no collection places and no record uses. Removing a file never deletes bytes; this is the one place that
@@ -66,9 +67,22 @@ export function OrphansSheet({ open, writable, onClose }: { open: boolean; writa
                 <span className="grid min-w-0 gap-0.5">
                   <span className="truncate type-body">{orphan.firstPath}</span>
                   <span className="type-meta">
-                    {fileKind(orphan.contentType)} · {formatStorage(orphan.sizeBytes)} · lưu{" "}
-                    <LocalTime value={orphan.createdAt} />
-                    {orphan.state === "DELETING" && " · đang xóa dở"}
+                    <MetaFacts
+                      look="chips"
+                      facts={[
+                        { key: "kind", value: fileKind(orphan.contentType) },
+                        { key: "size", value: formatStorage(orphan.sizeBytes) },
+                        {
+                          key: "at",
+                          value: (
+                            <>
+                              Lưu <LocalTime value={orphan.createdAt} />
+                            </>
+                          ),
+                        },
+                        orphan.state === "DELETING" && { key: "state", value: "Đang xóa dở", tone: "warn" },
+                      ]}
+                    />
                   </span>
                 </span>
                 {writable && (

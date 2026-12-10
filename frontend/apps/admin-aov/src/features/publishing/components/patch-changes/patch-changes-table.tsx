@@ -172,7 +172,7 @@ function HeroMarketsCell() {
             key={r.id}
             code={m.code}
             name={m.displayName}
-            detail={`${phaseLabels[r.phase]} · ${dateLabel(r.effectiveOn ?? r.effectiveAt, locale)}`}
+            detail={`${phaseLabels[r.phase]}, ${dateLabel(r.effectiveOn ?? r.effectiveAt, locale)}`}
           />
         )
       })}
