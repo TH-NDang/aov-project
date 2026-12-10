@@ -31,8 +31,8 @@ export function ShopLegend({
             className="flex items-center gap-2 rounded-lg border border-primary/30 bg-card/95 px-2.5 py-1.5 text-xs text-primary shadow-sm backdrop-blur"
           >
             <Link2 className="size-3.5 shrink-0" />
-            {t("Đang nối", "Linking")} {linkingFrom}{" "}
-            {t("· chọn chấm ở phía đối diện. Esc để hủy.", "· pick a dot on the opposite side. Press Esc to cancel.")}
+            {t("Đang nối", "Linking")} {linkingFrom}
+            {t(": chọn chấm ở phía đối diện. Esc để hủy.", ": pick a dot on the opposite side. Press Esc to cancel.")}
           </p>
         )}
         {selectedId && (

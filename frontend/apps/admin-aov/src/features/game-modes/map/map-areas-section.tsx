@@ -143,7 +143,7 @@ export function MapAreasSection({ content, saved, setContent, image }: Omit<MapS
                   {corner != null && area.outline[corner] && (
                     <>
                       {" "}
-                      · góc {corner + 1} ở {percent(area.outline[corner]!.x)}, {percent(area.outline[corner]!.y)}
+                      (góc {corner + 1} ở {percent(area.outline[corner]!.x)}, {percent(area.outline[corner]!.y)})
                     </>
                   )}
                 </p>

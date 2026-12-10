@@ -50,7 +50,7 @@ export function HeroTranslationNotice({
         >
           <Languages className="size-3.5" />
           <span className="type-label">
-            <span className="hidden sm:inline">Chưa dịch · </span>
+            <span className="hidden sm:inline">Chưa dịch </span>
             {missing.length}
           </span>
         </Button>

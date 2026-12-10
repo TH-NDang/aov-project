@@ -5,6 +5,7 @@ import { publicSite } from "@/features/community/api/page-api"
 import { STEP_LABELS, type PendingChange, type WorkspaceCheck } from "./model"
 import { Chip, Panel, type Workspace } from "./parts"
 import { PublishGames } from "./publish-games"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 function CheckRow({ check, onOpen }: { check: WorkspaceCheck; onOpen: () => void }) {
   return (
@@ -23,7 +24,7 @@ function CheckRow({ check, onOpen }: { check: WorkspaceCheck; onOpen: () => void
         )}
         <span className="type-body">{check.label}</span>
         <span className="type-meta">
-          {check.state === "ok" ? check.detail : `${check.detail} · ${STEP_LABELS[check.step]}`}
+          {check.state === "ok" ? check.detail : `${check.detail} (${STEP_LABELS[check.step]})`}
         </span>
         <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
       </button>
@@ -111,7 +112,10 @@ export function PublishStep({
             </div>
             {published && (
               <div>
-                <p className="type-label mb-2 text-muted-foreground">Thay đổi chưa công bố · {pending.length}</p>
+                <p className="type-label mb-2 text-muted-foreground">
+                  Thay đổi chưa công bố
+                  <MetaCount value={pending.length} />
+                </p>
                 {pending.length ? (
                   <ul className="space-y-1">
                     {pending.slice(0, 8).map((change, index) => (

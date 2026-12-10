@@ -31,7 +31,7 @@ export function sameDayWikiPatch(line: StagePatch, patches: readonly WikiPatch[]
 /** How a Wiki patch reads in a list: its release day, then its title when it has one. */
 export function wikiPatchLabel(patch: WikiPatch) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(patch.code) ? formatCalendarDate(patch.code) : patch.code
-  return patch.title ? `${day} · ${patch.title}` : day
+  return patch.title ? `${day}, ${patch.title}` : day
 }
 
 /** The title of a line: its update name, else the day it was released, else the Wiki patch or its source. */

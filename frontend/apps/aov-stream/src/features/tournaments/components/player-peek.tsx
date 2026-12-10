@@ -5,6 +5,7 @@ import { regionName } from "../../../components/community-ui"
 import { PlayerMark } from "../../../components/player-mark"
 import { RegionMark } from "../../../components/region-mark"
 import { StreamImage } from "../../../components/stream-image"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { playerGames } from "../../../lib/player-games"
 import { lineupsQuery, statisticsQuery } from "../../../lib/tournament-api"
@@ -13,6 +14,8 @@ import { GlanceMore } from "./glance-more"
 import { HeroPortrait } from "./hero-portrait"
 import { PlayerHonours } from "./peek-honours"
 import "./player-peek.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 
 /** A player's games at a competition, once published: how many and how many won, MVPs, the heroes played most. */
 function PlayerGames({ view, playerId }: { view: CompetitionView; playerId: string }) {
@@ -28,11 +31,7 @@ function PlayerGames({ view, playerId }: { view: CompetitionView; playerId: stri
         <div>
           <dt>{text("Ván", "Games")}</dt>
           <dd>
-            {number(played)}
-            <small>
-              {" · "}
-              {text(`thắng ${number(won)}`, `won ${number(won)}`)}
-            </small>
+            {number(played)} <small>{text(`(thắng ${number(won)})`, `(won ${number(won)})`)}</small>
           </dd>
         </div>
         <div>
@@ -93,7 +92,19 @@ export function PlayerPeek({ view, row }: { view: CompetitionView; row: RosterMe
             <span>{name}</span>
             {row.captain && <CaptainBadge />}
           </b>
-          <small>{[team?.shortName || team?.name, lane, standing].filter(Boolean).join(" · ")}</small>
+          <small>
+            <MetaFacts
+              facts={[
+                (team?.shortName || team?.name) && {
+                  key: "team",
+                  icon: <StreamIcon name="shield" size={13} />,
+                  value: team?.shortName || team?.name,
+                },
+                lane && row.lane && { key: "lane", icon: <HeroLaneIcon lane={row.lane} />, value: lane },
+                standing && { key: "standing", value: standing },
+              ]}
+            />
+          </small>
           {country && (
             <small>
               <RegionMark code={player?.country} size={14} />

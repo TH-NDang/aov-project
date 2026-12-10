@@ -27,7 +27,7 @@ export const isCommonCurrency = (value: unknown) =>
 /** The code with its market, short enough for a settings row, or the code alone outside the common list. */
 export function currencyLabel(code: string, locale = "vi-VN") {
   const known = COMMON_CURRENCIES.find((currency) => currency.code === code)
-  return known ? `${code} · ${locale.startsWith("en") ? known.en : known.vi}` : code
+  return known ? `${code} (${locale.startsWith("en") ? known.en : known.vi})` : code
 }
 
 let deviceChoice: string | undefined

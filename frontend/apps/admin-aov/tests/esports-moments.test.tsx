@@ -246,7 +246,7 @@ test("newest first, the objectives taken outside a fight stand between the fight
   assert.deepEqual(order(), ["b", "f1", "a"], "the dragon taken during the fight is what the fight won")
   const card = document.querySelector<HTMLElement>('[data-fight="f1"]')!
   assert.match(card.textContent!, /CRI lợi2–0 mạng/)
-  assert.match(card.textContent!, /Rồng · CRI/)
+  assert.match(card.textContent!, /Rồng CRI/)
   assert.equal(card.dataset.current, "true", "7:20 of the video is inside the fight")
   await act(async () => kept.play(4800))
   assert.equal(card.dataset.current, undefined, "outside the game no fight is going on")
@@ -378,7 +378,7 @@ test("the scoreboard a fight began from is read in the bar while it goes on, and
     ["4", "6"],
     "the bar starts from the scoreboard the fight before ended with",
   )
-  assert.match(bar().textContent!, /theo giao tranh 1 · sửa nếu khác/)
+  assert.match(bar().textContent!, /theo giao tranh 1, sửa nếu khác/)
   await type(board("AZU lúc bắt đầu"), "5")
   await type(board("CRI lúc bắt đầu"), "7x")
   assert.equal(board("CRI lúc bắt đầu").value, "7", "a box of the scoreboard keeps digits alone")
@@ -405,10 +405,10 @@ test("the bar shows the objectives taken since the fight began", async () => {
   const kept = await tool({ at: 4158.6 })
   await click(document.querySelector(".esp-fight-start"))
   const taken = () => document.querySelector<HTMLElement>('.esp-fight-bar [aria-label="Mục tiêu trong giao tranh"]')!
-  assert.match(taken().textContent!, /chưa có · ghi ở bảng trên/)
+  assert.match(taken().textContent!, /chưa có, ghi ở bảng trên/)
   await act(async () => kept.play(4158.6 + 10))
   await click(key("TURRET", "BLUE"))
-  assert.match(taken().textContent!, /Trụ · AZU/)
+  assert.match(taken().textContent!, /Trụ AZU/)
   assert.doesNotMatch(taken().textContent!, /chưa có/)
 })
 

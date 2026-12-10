@@ -14,6 +14,7 @@ import { StageFields, TIE_BREAK_PRESETS } from "./plan-fields"
 import { StageCard } from "./stage-card"
 import { StageRulesView } from "./stage-rules-view"
 import { StageTeams } from "./stage-teams"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 /** One card per stage in playing order; a stage opens for editing only when asked. */
 export function FormatStep({ ws }: { ws: Workspace }) {
@@ -69,7 +70,10 @@ export function FormatStep({ ws }: { ws: Workspace }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="type-section-title">Các giai đoạn · {plan.stages.length}</h2>
+          <h2 className="type-section-title">
+            Các giai đoạn
+            <MetaCount value={plan.stages.length} />
+          </h2>
           <CheckMark ws={ws} part="FORMAT" />
         </div>
         {ws.canEdit && (
@@ -164,12 +168,12 @@ export function FormatStep({ ws }: { ws: Workspace }) {
               <dl className="grid gap-x-6 gap-y-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Fact label="Cách đấu">
                   {FORMAT_NAMES[stage.format] ?? stage.format}
-                  {isLeagueStage(stage) ? ` · ${stage.legs} lượt` : ""} · BO{stage.bestOf}
+                  {isLeagueStage(stage) ? `, ${stage.legs} lượt` : ""}, BO{stage.bestOf}
                 </Fact>
                 {isLeagueStage(stage) && (
                   <>
                     <Fact label="Điểm">
-                      Thắng {stage.winPoints} · Thua {stage.lossPoints}
+                      Thắng {stage.winPoints}, thua {stage.lossPoints}
                     </Fact>
                     <Fact label="Đi tiếp">{stage.advance ? `${stage.advance} đội` : "Không xét"}</Fact>
                     <Fact label="Khi bằng điểm">
@@ -188,7 +192,7 @@ export function FormatStep({ ws }: { ws: Workspace }) {
                 </Fact>
                 {!!stage.teamIds?.length && (
                   <div className="sm:col-span-2 lg:col-span-4">
-                    <Fact label={`Đội của giai đoạn · ${stage.teamIds.length}`}>
+                    <Fact label={`Đội của giai đoạn (${stage.teamIds.length})`}>
                       <span className="flex flex-wrap gap-2">
                         {stage.teamIds.map((id) => (
                           <Chip key={id} className="h-8 gap-2">

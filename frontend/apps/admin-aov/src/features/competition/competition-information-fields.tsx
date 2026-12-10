@@ -1,5 +1,16 @@
 import { useState, type ReactNode } from "react"
-import { Banknote, Clock3, Link2, MapPin, Pencil, Plus, Trash2, Trophy, type LucideIcon } from "lucide-react"
+import {
+  Banknote,
+  CalendarDays,
+  Clock3,
+  Link2,
+  MapPin,
+  Pencil,
+  Plus,
+  Trash2,
+  Trophy,
+  type LucideIcon,
+} from "lucide-react"
 import type { CompetitionPlan } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { LocalPrizeText } from "@aov/ui/components/local-money"
@@ -19,6 +30,7 @@ import {
 import { NativeSelect } from "@/components/native-select"
 import { Input } from "@aov/ui/components/input"
 import { regionName } from "@/features/esports/model/labels"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const VENUE_COUNTRIES = ["VN", "TH", "TW", "HK", "ID", "MY", "PH", "SG", "KR", "CN", "JP"]
 const shortDay = (day?: string | null) => (day ? day.split("-").reverse().slice(0, 2).join("/") : "")
@@ -178,11 +190,22 @@ export function CompetitionInformationFields({
               <div className="min-w-0 flex-1">
                 <p className="type-body break-words">{venue.name || "Chưa đặt tên địa điểm"}</p>
                 <p className="type-meta mt-1">
-                  {[venue.city || "Chưa chọn thành phố", venue.country && regionName(venue.country)]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  {(venue.startsOn || venue.endsOn) &&
-                    ` · ${[shortDay(venue.startsOn), shortDay(venue.endsOn)].filter(Boolean).join("–")}`}
+                  <MetaFacts
+                    facts={[
+                      {
+                        key: "place",
+                        icon: <MapPin aria-hidden />,
+                        value: [venue.city || "Chưa chọn thành phố", venue.country && regionName(venue.country)]
+                          .filter(Boolean)
+                          .join(", "),
+                      },
+                      (venue.startsOn || venue.endsOn) && {
+                        key: "days",
+                        icon: <CalendarDays aria-hidden />,
+                        value: [shortDay(venue.startsOn), shortDay(venue.endsOn)].filter(Boolean).join("–"),
+                      },
+                    ]}
+                  />
                 </p>
                 <span className="type-meta mt-2 inline-flex rounded-md bg-muted px-2 py-1">
                   {plan.stages.find((stage) => stage.code === venue.stageCode)?.name ||

@@ -243,7 +243,7 @@ function CollectionRow({
           <code className="truncate">{collection.code}</code>
           {collection.capturedOn && <span>Chụp {formatCalendarDate(collection.capturedOn)}</span>}
           <span className="tabular-nums">
-            {formatCount(collection.fileCount)} tệp · {formatStorage(collection.totalBytes)}
+            {formatCount(collection.fileCount)} tệp, {formatStorage(collection.totalBytes)}
           </span>
         </span>
       </span>
@@ -356,7 +356,7 @@ function CollectionDetail({
         </div>
         <p className="type-meta">{current.note ?? CATEGORY_HINTS[current.category]}</p>
         <p className="type-body tabular-nums">
-          {formatCount(current.fileCount)} tệp · {formatStorage(current.totalBytes)} · cập nhật{" "}
+          {formatCount(current.fileCount)} tệp, {formatStorage(current.totalBytes)}, cập nhật{" "}
           <LocalTime value={current.updatedAt} />
         </p>
         {writable && (

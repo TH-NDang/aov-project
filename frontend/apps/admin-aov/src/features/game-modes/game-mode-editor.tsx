@@ -19,6 +19,7 @@ import { ModePreview } from "./mode-preview"
 import { ViewSwitch, type ViewOption } from "@/components/view-switch"
 import { RulesEditor } from "./rules-editor"
 import { NativeSelect } from "@/components/native-select"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** Discarding a draft drops every change saved in it, so it asks first. */
 export const confirmDraftDiscard = () =>
@@ -392,8 +393,15 @@ export function GameModeEditorPage() {
               <ul className="type-meta grid gap-1">
                 {history.data?.map((revision) => (
                   <li key={revision.id}>
-                    #{revision.revisionNo} · {revision.state} · <LocalTime value={revision.updatedAt} />
-                    {revision.changeNote && ` · ${revision.changeNote}`}
+                    <MetaFacts
+                      look="chips"
+                      facts={[
+                        { key: "no", value: `#${revision.revisionNo}` },
+                        { key: "state", value: revision.state },
+                        { key: "at", value: <LocalTime value={revision.updatedAt} /> },
+                      ]}
+                    />
+                    {revision.changeNote && <span className="ms-2">{revision.changeNote}</span>}
                   </li>
                 ))}
               </ul>

@@ -66,7 +66,7 @@ export function visibleSources<T extends MediaCredit>(sources: readonly T[]): T[
 export function creditSummary(sources: readonly MediaCredit[]) {
   const gap = sourceGap(sources)
   const source = primarySource(visibleSources(sources))
-  if (gap === "none" && source) return `© ${source.ownerName!.trim()} · Nguồn: ${source.label}`
-  if (gap === "missing-owner" && source) return `Chưa ghi chủ sở hữu · Nguồn: ${source.label}`
+  if (gap === "none" && source) return `© ${source.ownerName!.trim()} (nguồn: ${source.label})`
+  if (gap === "missing-owner" && source) return `Chưa ghi chủ sở hữu (nguồn: ${source.label})`
   return sourceGapLabels[gap]
 }

@@ -46,6 +46,9 @@
   --hub-accent-soft: var(--aov-accent-soft);
   --hub-accent-border: color-mix(in srgb, var(--aov-accent) 42%, var(--aov-line));
   --hub-on-accent: var(--aov-on-accent);
+  /* Short facts in a row (MetaFacts of @aov/ui): lavender pictures, round plates. */
+  --aov-facts-icon: var(--aov-accent);
+  --aov-facts-chip-radius: var(--aov-radius-pill);
   /* Small capitals and labels written on artwork, which stays dark in both themes. */
   --hub-art-accent: var(--aov-stream-tan);
   --hub-indigo: var(--aov-info);

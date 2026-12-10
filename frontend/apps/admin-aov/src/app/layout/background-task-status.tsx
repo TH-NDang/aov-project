@@ -72,7 +72,7 @@ function TaskStatus({ storageKey, variant = "list", onNavigate }: StatusProps & 
           : job.status === "COMPLETED" && job.results.every((row) => row.succeeded)
             ? "completed"
             : "error",
-      description: jobs.error ? "Mất kết nối · đang thử tải lại tiến trình" : jobDescription(job),
+      description: jobs.error ? "Mất kết nối, đang thử tải lại tiến trình" : jobDescription(job),
       completed: job.completed,
       total: job.total,
     }))
@@ -91,7 +91,7 @@ function TaskStatus({ storageKey, variant = "list", onNavigate }: StatusProps & 
     finished.length - failed && `${finished.length - failed} xong`,
   ]
     .filter(Boolean)
-    .join(" · ")
+    .join(", ")
   const dismissFinished = () => {
     dismissLocal(finished.filter((task) => !task.serverJob))
     for (const task of finished.filter((task) => task.serverJob)) dismissal.mutate(task.id)
@@ -132,7 +132,7 @@ function TaskStatus({ storageKey, variant = "list", onNavigate }: StatusProps & 
     <div className="grid gap-1 border-t border-sidebar-border p-2">
       <div className="flex items-center justify-between gap-2 px-2">
         <p className="type-label truncate text-muted-foreground">
-          Tác vụ dữ liệu <span className="font-normal">· {summary}</span>
+          Tác vụ dữ liệu: <span className="font-normal">{summary}</span>
         </p>
         {finished.length > 1 && (
           <button
@@ -191,7 +191,7 @@ function TaskStatus({ storageKey, variant = "list", onNavigate }: StatusProps & 
                   <span className="truncate text-xs">
                     <span className="font-medium">{task.title}</span>
                     {/* A running task shows its count at the end of the row instead. */}
-                    {!active && <span className="text-muted-foreground"> · {task.description}</span>}
+                    {!active && <span className="text-muted-foreground">: {task.description}</span>}
                   </span>
                   {active && (
                     <span

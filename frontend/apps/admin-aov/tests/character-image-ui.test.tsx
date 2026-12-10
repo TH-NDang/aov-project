@@ -9,8 +9,8 @@ import type { Request } from "@/lib/api/publishing-api"
 import type { CharacterImageGroup, SkinBadgeRecord } from "../src/features/media/api/character-image-api"
 import { createWindow, flush, installWindow, waitFor } from "./fixtures/dom"
 
-test("backend media groups retain missing main rows, select alternatives with expected version and protect published bindings", async () => {
-  const dom = createWindow("http://localhost/portraits")
+test("hero images keep missing main images, make an extra image the main one with the draft version and protect published bindings", async () => {
+  const dom = createWindow("http://localhost/files?tab=heroes")
   Object.defineProperty(dom.window, "matchMedia", {
     value: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
   })
@@ -71,7 +71,17 @@ test("backend media groups retain missing main rows, select alternatives with ex
   const request: Request = async <T,>(path: string, init?: RequestInit) => {
     if (path === "/admin/rulesets")
       return [{ id: fixtureRevision.rulesetId, code: "aov-standard", description: "" }] as T
-    if (path.startsWith("/admin/hero-media?")) return { items: [group], page: 0, size: 20, totalElements: 1 } as T
+    if (path.startsWith("/admin/hero-media?")) {
+      // Each role answers on its own: the head is chosen, portrait and cover of hero and skin are not.
+      const role = new URL(path, "http://fixture").searchParams.get("role")
+      const entries =
+        role === "PORTRAIT"
+          ? group.entries
+          : role === "HEAD"
+            ? [{ ...group.entries[0]!, assetId: "other-role" }]
+            : group.entries.filter((entry) => entry.main)
+      return { items: [{ ...group, entries }], page: 0, size: 20, totalElements: 1 } as T
+    }
     if (path === `/admin/heroes/${group.heroId}/revisions/${group.revision.id}`)
       return { revision: { ...group.revision, state: published ? "PUBLISHED" : "DRAFT" }, content } as T
     if (init?.method === "PUT") {
@@ -148,7 +158,7 @@ test("backend media groups retain missing main rows, select alternatives with ex
     fetch: fetcher,
   })
   const { verifySession, logout } = await import("../src/app/auth/session")
-  const { CharacterImagesPage } = await import("../src/features/media/pages/character-images-page")
+  const { HeroImagesPage } = await import("../src/features/media/pages/hero-images-page")
   const { BadgesPage } = await import("../src/features/media/pages/badges-page")
   const { SkinBadgeEditor } = await import("../src/features/media/components/badges/skin-badge-editor")
   const { createRoot } = await import("react-dom/client")
@@ -175,27 +185,30 @@ test("backend media groups retain missing main rows, select alternatives with ex
     )
   try {
     await verifySession()
-    await render(<CharacterImagesPage role="PORTRAIT" request={request} />)
-    await waitFor(() => !!document.querySelector('[aria-label="Mở nhóm ảnh Airi"]'))
+    await render(<HeroImagesPage request={request} />)
+    await waitFor(() => !!document.querySelector('[aria-label="Mở trang phục của Airi"]'))
     assert.equal(document.querySelectorAll('a[href^="/hero/"]').length, 0)
     assert.equal(document.querySelector('[aria-label="Mở trang tướng"]'), null)
-    assert.equal(document.querySelector('table[aria-label="Nhóm tướng · Portrait"]'), null)
-    assert.ok(document.querySelector('section[aria-label="Nhóm ảnh Airi"]'))
-    assert.equal(document.querySelector('table[aria-label="Ảnh trang phục Airi"]'), null)
-    assert.match(document.body.textContent!, /Chưa chọn ảnh chính/)
-    assert.doesNotMatch(document.body.textContent!, /airi-portrait-2\.png/)
-    await click(document.querySelector('[aria-label="Mở nhóm ảnh Airi"]'))
-    assert.match(document.body.textContent!, /airi-portrait-2\.png/)
-    assert.match(document.body.textContent!, /Mặc định/)
-    await click(document.querySelector('[aria-label="Xem Portrait Airi"]'))
+    assert.match(document.body.textContent!, /Thiếu 4 ảnh/, "Portrait and cover of the hero and of its skin")
+    assert.ok(document.querySelector('[aria-label="Portrait Airi · chưa có · 1 ảnh bổ sung"]'))
+    assert.equal(document.querySelector('[aria-label="Trang phục của Airi"]'), null)
+    await click(document.querySelector('[aria-label="Mở trang phục của Airi"]'))
+    assert.match(document.querySelector('[aria-label="Trang phục của Airi"]')!.textContent!, /Mặc định/)
+    await click(document.querySelector('[aria-label="Portrait Airi · chưa có · 1 ảnh bổ sung"]'))
+    await waitFor(() => !!document.querySelector('[aria-label="Xem ảnh bổ sung airi-portrait-2.png"]'))
+    assert.equal(button("Dùng ảnh này làm ảnh chính"), undefined, "The empty main image has nothing to promote")
+    await click(document.querySelector('[aria-label="Xem ảnh bổ sung airi-portrait-2.png"]'))
     await waitFor(() => !!button("Dùng ảnh này làm ảnh chính"))
+    assert.match(document.querySelector('[role="dialog"]')!.textContent!, /airi-portrait-2\.png/)
+    assert.ok(document.querySelector('[role="dialog"] a[href="/files?asset=alt"]'))
     await click(button("Dùng ảnh này làm ảnh chính"))
     await waitFor(() => saves.length === 1)
     assert.equal(saves[0].expectedDraftVersion, 5)
     assert.deepEqual(saves[0].bindings, { HEAD: "other-role", PORTRAIT: "alt" })
     assert.deepEqual(saves[0].images, { PORTRAIT: [{ assetId: "alt", label: "airi-portrait-2.png" }] })
     published = true
-    await click(document.querySelector('[aria-label="Xem Portrait Airi"]'))
+    await waitFor(() => document.querySelector('[role="dialog"]') === null)
+    await click(document.querySelector('[aria-label="Portrait Airi · chưa có · 1 ảnh bổ sung"]'))
     await waitFor(() => document.body.textContent?.includes("Bản đã xuất bản được giữ nguyên") ?? false)
     assert.equal(button("Dùng ảnh này làm ảnh chính"), undefined)
     assert.equal(button("Lưu vào bản nháp"), undefined)

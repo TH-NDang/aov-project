@@ -92,7 +92,7 @@ export function CaptureImportDialog<S extends CaptureSetRow>({
                   <div className="min-w-0 flex-1">
                     <p className="type-body">{name}</p>
                     <p className="type-meta">
-                      <LocalTime value={set.capturedAt} sourceTimeZone={set.sourceTimeZone ?? undefined} /> · {counts}
+                      <LocalTime value={set.capturedAt} sourceTimeZone={set.sourceTimeZone ?? undefined} />: {counts}
                     </p>
                   </div>
                   {imported.has(set.code) ? (

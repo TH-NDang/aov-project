@@ -294,7 +294,7 @@ export function placeOptions(content: MapContent): PlaceOption[] {
       .filter((spot) => spot.key)
       .map((spot) => ({
         value: `${object.code}.${spot.key}`,
-        label: `${object.name} · ${spot.label || spot.key}`,
+        label: `${object.name}: ${spot.label || spot.key}`,
         objectCode: object.code,
         spotKey: spot.key!,
         point: { x: spot.x, y: spot.y },

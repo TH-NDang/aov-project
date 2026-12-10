@@ -223,7 +223,7 @@ test("the seasons of a circuit stand together and the older ones wait to be show
     seasons.map((id) => ({ id, entrants: 8, matches: 4, circuit: "Premier League", circuitPageId: "pl" }))
   await openHub()
   const heading = [...document.querySelectorAll("h2")].find((item) => item.textContent === "Premier League")!
-  assert.match(heading.closest("tr")!.textContent ?? "", /5 mùa · 2022–2026/)
+  assert.match(heading.closest("tr")!.textContent ?? "", /5 mùa \(2022–2026\)/)
   assert.equal(opener("Premier League 2024")?.querySelector("strong")?.textContent, "2024")
   assert.equal(opener("Premier League 2023"), null, "older seasons are folded away")
   await click(button("Xem thêm 2 mùa của Premier League"))
@@ -328,7 +328,7 @@ test("a bulk status change lists old and new values, then keeps the failed ones 
   await answerConfirm("Đổi trạng thái")
 
   const report = await waitFor(() => document.querySelector('[role="alert"]'), "The report shows")
-  assert.match(report.textContent ?? "", /Đã đổi trạng thái 2 giải.*Cup C · Dữ liệu đã thay đổi/)
+  assert.match(report.textContent ?? "", /Đã đổi trạng thái 2 giải.*Cup C: Dữ liệu đã thay đổi/)
   await waitFor(() => ticked().length === 1, "Only the failed one stays ticked")
   assert.deepEqual(ticked(), ["Cup C"])
 })

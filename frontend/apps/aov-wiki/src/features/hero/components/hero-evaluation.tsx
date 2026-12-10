@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiImage } from "../../../components/wiki-image"
+import { WikiIcon } from "../../../components/wiki-icon"
 import { heroRankingQuery, type HeroDetail, type HeroRankingReading } from "../../../lib/hero-api"
 import { marketName } from "@aov/ui/lib/locale-text"
 import {
@@ -16,6 +17,7 @@ import {
 } from "@aov/ui/lib/hero-ranking"
 import { useHeroLinks, type HeroLink } from "./hero-trait-heroes"
 import "./hero-evaluation.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** The parts of a published hero this section reads: the profile's notes (ADR-029). */
 type EvaluatedContent = HeroDetail["content"] & {
@@ -101,17 +103,35 @@ function RankingCard({ reading, links }: { reading: HeroRankingReading; links: M
         </div>
       )}
       <p className="wiki-evaluation-origin">
-        {text(
-          `Bảng xếp hạng trong game · ${snapshot.modeLabel} · máy chủ ${market[0]} · chụp ngày `,
-          `In-game ranking boards · ${snapshot.modeLabel} · ${market[1]} server · captured `,
-        )}
-        <LocalTime
-          value={snapshot.capturedAt}
-          sourceTimeZone={snapshot.sourceTimeZone}
-          format={RANKING_CAPTURE_DAY}
-          locale={locale}
+        <MetaFacts
+          label={text("Nguồn số liệu", "Where the figures come from")}
+          facts={[
+            {
+              key: "board",
+              icon: <WikiIcon name="stats" size={14} />,
+              value: text(`Bảng xếp hạng ${snapshot.modeLabel}`, `${snapshot.modeLabel} ranking boards`),
+            },
+            {
+              key: "server",
+              icon: <WikiIcon name="globe" size={14} />,
+              value: text(`Máy chủ ${market[0]}`, `${market[1]} server`),
+            },
+            {
+              key: "captured",
+              icon: <WikiIcon name="season" size={14} />,
+              label: text("Chụp ngày", "Captured"),
+              value: (
+                <LocalTime
+                  value={snapshot.capturedAt}
+                  sourceTimeZone={snapshot.sourceTimeZone}
+                  format={RANKING_CAPTURE_DAY}
+                  locale={locale}
+                />
+              ),
+            },
+            snapshot.periodLabel && { key: "period", value: snapshot.periodLabel },
+          ]}
         />
-        {snapshot.periodLabel && ` · ${snapshot.periodLabel}`}
       </p>
     </article>
   )

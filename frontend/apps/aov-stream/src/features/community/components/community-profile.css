@@ -357,11 +357,6 @@
   line-height: 20px;
   overflow-wrap: anywhere;
 }
-.pf-row-text > strong > i {
-  color: var(--hub-muted);
-  font-style: normal;
-  font-weight: 400;
-}
 .pf-row-text > span {
   color: var(--hub-text-soft);
   font-size: 13px;

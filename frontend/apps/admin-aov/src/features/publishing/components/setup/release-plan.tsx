@@ -219,8 +219,8 @@ function PlanMarket({
         {shown ? (
           <>
             {shownDay(shown)}
-            {shown.time && ` · ${shown.time}`}
-            <span className="type-meta"> {shown.time ? utcOffsetLabel(row.timeZone) : "· chỉ có ngày"}</span>
+            {shown.time && `, ${shown.time}`}
+            <span className="type-meta"> {shown.time ? utcOffsetLabel(row.timeZone) : "(chỉ có ngày)"}</span>
             {offset !== null && offset !== 0 && (
               <span className="type-meta ml-2 rounded-full border px-2 py-0.5">
                 {offset < 0 ? `Sớm ${-offset} ngày` : `Trễ ${offset} ngày`}

@@ -40,7 +40,7 @@ function When({ entry, oneDay }: { entry: CompetitionMatch; oneDay: boolean }) {
   }
   if (oneDay) return <MatchStatus entry={entry} dayNamed />
   const date = day(calendarDaysBetween(now, at, timeZone), dayMonthInZone(at, timeZone, languageTag))
-  return <>{`${matchClock(at, timeZone, languageTag)} · ${date}`}</>
+  return <>{`${matchClock(at, timeZone, languageTag)}, ${date}`}</>
 }
 
 /** An open side fed by another match, named by that match's number as the organizer's sheet does: "Winner M1". */

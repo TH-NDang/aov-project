@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Eye, EyeOff, Play, Plus, RotateCcw, X } from "lucide-react"
+import { CalendarDays, Eye, EyeOff, Play, Plus, RotateCcw, Tv, X } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
 import { Checkbox } from "@aov/ui/components/checkbox"
@@ -19,6 +19,7 @@ import type { ChannelVideo, ChannelVideoEdit } from "./channel-videos-api"
 import { FORM_NAMES, STATUS_NAMES } from "./channel-videos-model"
 import { HeroFace, HeroPicker } from "./hero-picker"
 import "./channel-video-row.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const DAY: Intl.DateTimeFormatOptions = { dateStyle: "short" }
 /** The server keeps at most this many heroes on one video. */
@@ -105,16 +106,22 @@ export function ChannelVideoRow({
         >
           {video.title}
         </a>
-        <p className="type-meta flex flex-wrap items-center gap-x-1.5">
-          <span className="truncate">{video.channelTitle}</span>
-          <span aria-hidden>·</span>
-          <LocalTime value={video.publishedAt} format={DAY} />
-          {video.viewCount != null && (
-            <>
-              <span aria-hidden>·</span>
-              <span>{formatNumber(video.viewCount, { notation: "compact", maximumFractionDigits: 1 })} lượt xem</span>
-            </>
-          )}
+        <p className="type-meta">
+          <MetaFacts
+            facts={[
+              { key: "channel", icon: <Tv aria-hidden />, value: video.channelTitle },
+              {
+                key: "at",
+                icon: <CalendarDays aria-hidden />,
+                value: <LocalTime value={video.publishedAt} format={DAY} />,
+              },
+              video.viewCount != null && {
+                key: "views",
+                icon: <Eye aria-hidden />,
+                value: `${formatNumber(video.viewCount, { notation: "compact", maximumFractionDigits: 1 })} lượt xem`,
+              },
+            ]}
+          />
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
           {!shown && <Badge variant="outline">{STATUS_NAMES[video.status]}</Badge>}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { heroRuns, heroSortOf, type HeroStanding } from "../src/lib/hero-order.ts"
+import { heroRuns, heroSortOf, type HeroPrice, type HeroStanding } from "../src/lib/hero-order.ts"
 
 const hero = (code: string, difficulty?: number, name = code) => ({ id: code, code, name, difficulty })
 const options = (standings: Record<string, Partial<HeroStanding>> = {}) => ({
@@ -83,5 +83,58 @@ test("by win rate, the ranked heroes need no index card and the others close the
   assert.deepEqual(shape(runs), [
     [null, ["b", "a"]],
     ["none", ["c"]],
+  ])
+})
+
+const prices = (entries: Record<string, Partial<HeroPrice>>) =>
+  new Map(
+    Object.entries(entries).map(([id, price]) => [
+      id,
+      { availability: "ON_SALE" as const, goldPrice: null, voucherPrice: null, ...price },
+    ]),
+  )
+const priceWords = { NOT_OPEN: "closed", COMING_SOON: "soon", unpriced: "no price" }
+
+test("by gold, the cheapest heroes come first, a run for each amount, and the unsold and unpriced close the list", () => {
+  const runs = heroRuns([hero("a"), hero("b"), hero("c"), hero("d"), hero("e")], "gold", {
+    ...options(),
+    prices: prices({
+      a: { goldPrice: 18888, voucherPrice: 539 },
+      b: { goldPrice: 13888, voucherPrice: 359 },
+      c: { goldPrice: 18888, voucherPrice: 539 },
+      d: { availability: "NOT_OPEN" },
+    }),
+    priceWords,
+  })
+  assert.deepEqual(shape(runs), [
+    ["13888", ["b"]],
+    ["18888", ["a", "c"]],
+    ["closed", ["d"]],
+    ["no price", ["e"]],
+  ])
+  assert.deepEqual(
+    runs.map((run) => [run.labelKind, run.currency]),
+    [
+      ["price", "gold"],
+      ["price", "gold"],
+      ["word", undefined],
+      ["word", undefined],
+    ],
+  )
+})
+
+test("by vouchers, heroes of one amount follow their gold price, and a hero sold only for gold has no voucher price", () => {
+  const runs = heroRuns([hero("a"), hero("b"), hero("c")], "voucher", {
+    ...options(),
+    prices: prices({
+      a: { goldPrice: 28888, voucherPrice: 599 },
+      b: { goldPrice: 25888, voucherPrice: 599 },
+      c: { goldPrice: 13888 },
+    }),
+    priceWords,
+  })
+  assert.deepEqual(shape(runs), [
+    ["599", ["b", "a"]],
+    ["no price", ["c"]],
   ])
 })

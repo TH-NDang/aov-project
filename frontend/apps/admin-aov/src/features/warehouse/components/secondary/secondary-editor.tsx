@@ -285,7 +285,7 @@ export function SecondaryEditor({
   ]
   const partTitle = (part: (typeof parts)[number]) =>
     part === "stats" ? "Chỉ số" : part === "states" ? "Trạng thái phụ trợ" : mechanicsTitle
-  const overviewTitle = editing("translations") ? `Tên và mô tả · ${languageName(language)}` : "Mô tả"
+  const overviewTitle = editing("translations") ? `Tên và mô tả (${languageName(language)})` : "Mô tả"
   const sectionLabels: Record<SecondarySectionKey, string> = {
     overview: overviewTitle,
     mechanics: mechanicsTitle,
@@ -526,7 +526,7 @@ export function SecondaryEditor({
                             onChange={(iconAssetId) => update({ iconAssetId })}
                             onBusyChange={setUploading}
                           />
-                          <p className="type-meta">PNG, JPEG hoặc WebP · tối đa 25 MB.</p>
+                          <p className="type-meta">PNG, JPEG hoặc WebP, tối đa 25 MB.</p>
                         </fieldset>
                       )}
                       {isNew && (
@@ -613,7 +613,7 @@ export function SecondaryEditor({
                         enchantmentOrderControl={
                           <WarehouseOrderPicker
                             label="Thứ tự trong cấp"
-                            contextLabel={`${warehouseText(branch?.translations ?? [], locale)?.name ?? content.branchCode ?? ""} · Cấp ${["I", "II", "III"][(content.tier ?? 1) - 1]}`}
+                            contextLabel={`${warehouseText(branch?.translations ?? [], locale)?.name ?? content.branchCode ?? ""}, cấp ${["I", "II", "III"][(content.tier ?? 1) - 1]}`}
                             items={orderPeers.map((entry) => ({
                               id: entry.id,
                               name: warehouseText(entry.content.translations, locale)?.name ?? entry.code,

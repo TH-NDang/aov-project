@@ -295,8 +295,8 @@ function DamageSection() {
           <div className="wiki-mode-overview-field">
             <span className="wiki-mode-overview-label">
               {text(
-                "Sát thương người chơi · tăng dần theo giai đoạn trận",
-                "Player damage · rises with each stage of the match",
+                "Sát thương người chơi, tăng dần theo giai đoạn trận",
+                "Player damage, rising with each stage of the match",
               )}
             </span>
             <div className="wiki-mode-overview-stepper">

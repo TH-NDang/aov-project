@@ -18,6 +18,7 @@ import { SkillArtwork } from "./skill-artwork"
 import { SkillSummaryText } from "./skill-summary-field"
 import { SkillTraitTags } from "./skill-trait-tags"
 import { VariantCondition, VariantKindTag, variantKindColor, variantKindName } from "./skill-variant-kind"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** Admin reads in Vietnamese, rank rows as written. */
 const wording = { say: (vi: string) => vi }
@@ -56,10 +57,9 @@ export function SkillUpgradeCard({
   const baseText = translatedText(base.translations, locale, sectionTextFields.SKILLS)
   // Without a name of its own, a variant is told apart by its number in the slot.
   const form = skill.formKey?.trim() || skillVariantLabel(skill, kit) || ""
-  const title = [
-    form.toLocaleLowerCase("vi") !== variantKindName(kind).toLocaleLowerCase("vi") && form,
-    text?.name && text.name !== baseText?.name && text.name,
-  ].filter((part): part is string => !!part)
+  const formPart = form.toLocaleLowerCase("vi") !== variantKindName(kind).toLocaleLowerCase("vi") ? form : ""
+  const namePart = text?.name && text.name !== baseText?.name ? text.name : ""
+  const title = [formPart, namePart].filter(Boolean)
   const description = text?.description ?? ""
   const marked = description && baseText?.description ? markChangedWords(description, baseText.description) : null
   return (
@@ -76,10 +76,11 @@ export function SkillUpgradeCard({
       <header className="flex items-center gap-3">
         <SkillArtwork skill={skill} heroId={heroId} className="size-10" preview />
         <div className="grid min-w-0 flex-1 justify-items-start gap-1">
-          <VariantKindTag kind={kind} guessed={guessed} />
-          {title.length > 0 && (
-            <strong className="text-sm leading-5 font-semibold break-words">{title.join(" · ")}</strong>
-          )}
+          <span className="flex flex-wrap items-center gap-1.5">
+            <VariantKindTag kind={kind} guessed={guessed} />
+            {formPart && <MetaFacts look="chips" facts={[{ key: "form", value: formPart }]} />}
+          </span>
+          {namePart && <strong className="text-sm leading-5 font-semibold break-words">{namePart}</strong>}
         </div>
         <HeroTranslationNotice
           rows={skill.translations}

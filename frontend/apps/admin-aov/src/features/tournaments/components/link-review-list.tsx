@@ -276,7 +276,7 @@ function CertainList({ jobs }: { jobs: LinkJob[] }) {
               {mentionText(job.mention.text)} → <b>{choiceNames(job)}</b>
             </span>
             <span className="type-meta block truncate">
-              {job.mention.tournamentName} · {mentionPlace(job.mention)}
+              {job.mention.tournamentName}, {mentionPlace(job.mention)}
             </span>
           </span>
         </li>

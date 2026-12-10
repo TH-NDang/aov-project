@@ -89,7 +89,7 @@ export function PlanHistorySheet({
                       <LocalTime className="type-body" value={row.createdAt} />
                     </span>
                     <span className="type-meta block">
-                      {row.entrants} đội · {row.stages} giai đoạn · {row.matches} trận
+                      {row.entrants} đội, {row.stages} giai đoạn, {row.matches} trận
                     </span>
                   </span>
                   {ws.canEdit && (

@@ -67,5 +67,5 @@ export function mentionsByTournament(mentions: readonly LinkMention[]) {
 /** What the row is about: the match and game number, the match, or the award. */
 export function mentionPlace(mention: LinkMention) {
   const label = mention.label?.trim() || (mention.kind.startsWith("AWARD") ? "Giải thưởng" : "Trận")
-  return mention.kind === "GAME_MVP" && mention.gameNumber != null ? `${label} · Ván ${mention.gameNumber}` : label
+  return mention.kind === "GAME_MVP" && mention.gameNumber != null ? `${label}, ván ${mention.gameNumber}` : label
 }

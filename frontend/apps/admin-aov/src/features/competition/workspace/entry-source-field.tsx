@@ -36,7 +36,7 @@ export function EntrySourceField({
   if (!editing)
     return source ? (
       <Chip tone="info" title={placeWords(source.place, source.placeTo, names[source.tournamentId])}>
-        {placeOrdinals(source.place, source.placeTo)} · {names[source.tournamentId]}
+        {placeOrdinals(source.place, source.placeTo)} tại {names[source.tournamentId]}
       </Chip>
     ) : null
   if (!choices.length) return null

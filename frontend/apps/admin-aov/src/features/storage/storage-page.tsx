@@ -228,7 +228,7 @@ export function StoragePage() {
               ?.filter((item) => archived || !item.archived)
               .map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name} · {item.rowCount} dòng{item.archived ? " (đã ẩn)" : ""}
+                  {item.name} ({item.rowCount} dòng{item.archived ? ", đã ẩn" : ""})
                 </option>
               ))}
           </NativeSelect>
@@ -262,7 +262,7 @@ export function StoragePage() {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="type-section-title mr-2">{table.name}</h2>
               <Badge variant="outline">
-                {table.rows.length} dòng · {table.columns.length} cột
+                {table.rows.length} dòng, {table.columns.length} cột
               </Badge>
               <Button
                 variant="ghost"

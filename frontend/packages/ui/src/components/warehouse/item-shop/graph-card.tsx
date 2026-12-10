@@ -196,10 +196,11 @@ export function GraphCard({
                 className="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300"
                 title={t("Bản nháp chưa xuất bản", "Unpublished draft")}
               >
-                {item.revision.effectiveFromPatchVariantId
-                  ? t("Nháp", "Draft")
-                  : t("Nháp · Chưa gắn patch", "Draft · No patch yet")}
+                {t("Nháp", "Draft")}
               </span>
+            )}
+            {!locked && !item.revision.effectiveFromPatchVariantId && (
+              <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t("Chưa gắn patch", "No patch yet")}</span>
             )}
             {item.revision.state === "PUBLISHED" && !item.revision.effectiveFromPatchVariantId && (
               <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t("Chưa rõ patch", "Patch unknown")}</span>

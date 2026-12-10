@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate, useNavigationType } from "react-router"
 import type { PlannedMatch } from "@aov/community-contracts"
-import { ChevronDown, ChevronRight, Pencil, PlayCircle, Swords } from "lucide-react"
+import { ChevronDown, ChevronRight, Clock3, Pencil, PlayCircle, Swords } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@aov/ui/components/drawer"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
@@ -20,6 +20,7 @@ import { MatchPanel, type MatchPanelMode } from "../workspace/match-panel"
 import { hasScore, matchLabel, slotText, type MatchGroup } from "../workspace/model"
 import { Chip, type Workspace } from "../workspace/parts"
 import { resultLogo, resultName, resultScore, sideResult } from "../workspace/result-marks"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const ROW = "@2xl:grid-cols-[88px_minmax(0,1fr)_72px_minmax(0,1fr)_minmax(0,auto)_20px]"
 
@@ -145,17 +146,25 @@ function MatchSheetHead({ ws, match }: { ws: Workspace; match: PlannedMatch }) {
   const row = ws.resolved.get(match.key)
   return (
     <header className="space-y-2 border-b px-4 pt-1 pb-3">
-      <p className="type-meta flex flex-wrap items-center gap-x-2">
-        <span>{matchLabel(match)}</span>
-        <span aria-hidden>·</span>
-        <LocalTime
-          value={match.scheduledAt}
-          sourceTimeZone={ws.plan.timezone}
-          format={{ day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }}
-          fallback="Chưa có giờ"
+      <p className="type-meta">
+        <MetaFacts
+          facts={[
+            { key: "label", value: matchLabel(match) },
+            {
+              key: "at",
+              icon: <Clock3 aria-hidden />,
+              value: (
+                <LocalTime
+                  value={match.scheduledAt}
+                  sourceTimeZone={ws.plan.timezone}
+                  format={{ day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }}
+                  fallback="Chưa có giờ"
+                />
+              ),
+            },
+            { key: "bo", value: `BO${match.bestOf}` },
+          ]}
         />
-        <span aria-hidden>·</span>
-        <span>BO{match.bestOf}</span>
       </p>
       {(["a", "b"] as const).map((which) => {
         const id = which === "a" ? row?.teamAId : row?.teamBId
@@ -260,7 +269,7 @@ export function MatchGroups({
               {/* A narrow card puts the facts under the name, so the status stays beside it. */}
               <span className="flex min-w-0 flex-col gap-0.5 @2xl:flex-row @2xl:flex-wrap @2xl:items-baseline @2xl:gap-x-3">
                 <span className="type-section-title">Vòng {group.round}</span>
-                <span className="type-meta">{[span, `${group.matches.length} trận`].filter(Boolean).join(" · ")}</span>
+                <span className="type-meta">{[span, `${group.matches.length} trận`].filter(Boolean).join(", ")}</span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
                 <Chip tone={complete ? "ok" : "warn"}>

@@ -426,7 +426,7 @@ function TeamPicker({
       pools.get(team) ? `Pool ${pools.get(team)}` : null,
     ]
       .filter(Boolean)
-      .join(" · ")
+      .join(", ")
   const pick = (team: string | null) => {
     ws.change("matches", withSideTeam(ws.plan.matches, entry.match.key, side, team))
     setOpen(false)
@@ -461,7 +461,7 @@ function TeamPicker({
           <CommandList className="max-h-72 overscroll-contain">
             <CommandEmpty>Không còn đội nào trống ở lượt này.</CommandEmpty>
             {suggested.length > 0 && (
-              <CommandGroup heading={`Gợi ý · nhóm ${record.replace("-", "–")}`}>
+              <CommandGroup heading={`Gợi ý: nhóm ${record.replace("-", "–")}`}>
                 {suggested.map((team) => item(team, true))}
               </CommandGroup>
             )}
@@ -621,7 +621,7 @@ function DrawForm({
         save()
       }}
     >
-      <p className="type-label">Video bốc thăm · Lượt {round}</p>
+      <p className="type-label">Video bốc thăm, lượt {round}</p>
       <label className="grid gap-1.5">
         <span className="type-meta">Link video</span>
         <Input

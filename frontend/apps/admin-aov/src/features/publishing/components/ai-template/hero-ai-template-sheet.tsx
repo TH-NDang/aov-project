@@ -186,7 +186,7 @@ export function HeroAiTemplateSheet({
                           <p className="type-body flex flex-wrap items-baseline gap-x-2">
                             <span className="font-semibold">{field.label}</span>
                             <code className="type-meta">{field.path}</code>
-                            <span className="type-meta">· {field.type}</span>
+                            <span className="type-meta">({field.type})</span>
                           </p>
                           <p className="type-meta">{field.note}</p>
                         </div>

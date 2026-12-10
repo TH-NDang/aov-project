@@ -111,7 +111,7 @@ function ShortPicker({ source, onPick }: { source: ShortSource; onPick: (videoId
     <div className="esp-short-pick">
       <p className="type-meta truncate">
         <b className="text-foreground">{channel.name}</b>
-        {source.day !== null && ` · quanh ${DAY.format(source.day)}`}
+        {source.day !== null && `, quanh ${DAY.format(source.day)}`}
       </p>
       {choices.length ? (
         <ul className="esp-shorts" aria-label={`Short của ${channel.name}`}>

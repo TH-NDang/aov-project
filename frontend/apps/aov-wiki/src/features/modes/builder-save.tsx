@@ -6,6 +6,7 @@ import { signIn, useWikiSession } from "../../lib/wiki-auth"
 import { encodeLineup, type BuilderUnit } from "./auto-chess-model"
 import type { GuideIndex } from "./guide-ui"
 import { deleteLineup, lineupErrorMessage, modeKeys, myStateQuery, saveLineup } from "./mode-api"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** Name and note for the lineup, then the reader's own lineups; a signed-out reader is asked to sign in first. */
 export function SaveLineup({
@@ -124,8 +125,12 @@ export function SaveLineup({
                   {lineup.name}
                 </Link>
                 <span className="wiki-mode-meta">
-                  ♥ {lineup.likes}
-                  {lineup.status === "HIDDEN" && text(" · đã bị ẩn", " · hidden")}
+                  <MetaFacts
+                    facts={[
+                      { key: "likes", icon: "♥", label: text("Lượt thích", "Likes"), value: lineup.likes },
+                      lineup.status === "HIDDEN" && { key: "hidden", tone: "warn", value: text("Đã bị ẩn", "Hidden") },
+                    ]}
+                  />
                 </span>
                 <button
                   type="button"

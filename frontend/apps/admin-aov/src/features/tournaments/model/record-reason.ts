@@ -28,10 +28,10 @@ export function recordReason(kind: RecordKind, row: DocumentView<RecordContent>)
   if (kind === "tournaments") {
     const content = row.content as TournamentContent
     const dates = dateRange(content.startsOn ?? undefined, content.endsOn ?? undefined)
-    return context ? `${context} · ${dates}` : dates
+    return context ? `${context}, ${dates}` : dates
   }
   const active = activityLabel(row.lastActiveOn)
-  return context ? `${context} · ${active}` : active
+  return context ? `${context}, ${active.charAt(0).toLocaleLowerCase("vi-VN")}${active.slice(1)}` : active
 }
 
 export const activityLabel = (lastActiveOn?: string | null) =>

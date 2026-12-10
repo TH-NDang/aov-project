@@ -6,6 +6,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { pinnedSummary } from "../model/post-form"
 import { PostCard } from "./community-post"
 import "./pinned-post.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * The pinned post at the head of a page's journal, folded to one line with its picture and headline, so the newest
@@ -46,14 +47,27 @@ export function PinnedPost({
           <span className="ps-pin-words">
             <strong>{headline}</strong>
             <small>
-              <span className="ps-pin-label">
-                <StreamIcon name="pin" size={13} />
-                {text("Đã ghim", "Pinned")}
-              </span>
-              {" · "}
-              {formatInZone(post.createdAt, zone, { day: "numeric", month: "numeric", year: "numeric" }, languageTag)}
-              {" · "}
-              {text("Xem bài", "Read the post")}
+              <MetaFacts
+                facts={[
+                  {
+                    key: "pinned",
+                    icon: <StreamIcon name="pin" size={13} />,
+                    tone: "accent",
+                    value: text("Đã ghim", "Pinned"),
+                  },
+                  {
+                    key: "day",
+                    icon: <StreamIcon name="calendar" size={13} />,
+                    value: formatInZone(
+                      post.createdAt,
+                      zone,
+                      { day: "numeric", month: "numeric", year: "numeric" },
+                      languageTag,
+                    ),
+                  },
+                  { key: "read", value: text("Xem bài", "Read the post") },
+                ]}
+              />
             </small>
           </span>
           <StreamIcon name="chevronDown" size={18} />

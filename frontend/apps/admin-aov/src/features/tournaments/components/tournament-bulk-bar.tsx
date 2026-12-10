@@ -46,7 +46,7 @@ export function TournamentBulkBar({
             <ul className="mt-1 max-h-40 overflow-y-auto">
               {report.failures.map((row) => (
                 <li key={row.id} className="type-meta">
-                  <span className="text-foreground">{row.name}</span> · {row.reason}
+                  <span className="text-foreground">{row.name}</span>: {row.reason}
                 </li>
               ))}
             </ul>
@@ -60,7 +60,7 @@ export function TournamentBulkBar({
         <div role="status" className="grid min-w-64 gap-2 py-1">
           <p className="type-body flex items-center gap-2">
             <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-            {progress.label} · {progress.done}/{progress.total}
+            {progress.label} ({progress.done}/{progress.total})
           </p>
           <Progress aria-label={progress.label} value={(progress.done / progress.total) * 100} />
         </div>

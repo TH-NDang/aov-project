@@ -55,7 +55,7 @@ export function useImportJobs() {
 export function jobDescription(job: ImportJob) {
   if (job.status === "RUNNING") return `Đang xử lý ${job.completed}/${job.total} tướng`
   const failures = job.results.filter((row) => !row.succeeded).length
-  return failures ? `Đã lưu ${job.total - failures}/${job.total} · ${failures} lỗi` : `Đã lưu ${job.total} bản nháp`
+  return failures ? `Đã lưu ${job.total - failures}/${job.total}, ${failures} lỗi` : `Đã lưu ${job.total} bản nháp`
 }
 export function ImportJobHistory() {
   const jobs = useImportJobs()
