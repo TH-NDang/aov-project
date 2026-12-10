@@ -50,3 +50,54 @@ export function partTitle(part: CompetitionView, main: CompetitionView) {
   const year = tournament.year || Number(tournament.startsOn?.slice(0, 4)) || 0
   return partName(part.content.tournament.name, tournament.name, circuit?.name || plan.circuit || null, year)
 }
+
+/** A main event and its parts as a page of either shows them. */
+export type EventParts = {
+  mainId: string
+  /** The main event, once readers can open it. */
+  main: CompetitionView | null
+  /** Its published parts, the earliest first. */
+  parts: CompetitionView[]
+}
+
+/** The id of the main event a competition belongs to: its own for a main event. */
+export function mainEventOf(view: CompetitionView) {
+  const parent = view.content.tournament.parentTournamentId
+  return parent && parent !== view.id ? parent : view.id
+}
+
+/**
+ * The family of the competition being read, from the main event and the parts the list holds. The page's own copy
+ * stands in for its entry in the list, being whole. Null when the event has no part readers can open.
+ */
+export function eventParts(view: CompetitionView, family: readonly CompetitionView[]): EventParts | null {
+  const mainId = mainEventOf(view)
+  const known = new Map(family.map((item) => [item.id, item]))
+  known.set(view.id, view)
+  const parts = [...known.values()]
+    .filter((item) => item.id !== mainId && item.content.tournament.parentTournamentId === mainId)
+    .sort(
+      (a, b) =>
+        startOf(a).localeCompare(startOf(b)) || a.content.tournament.name.localeCompare(b.content.tournament.name),
+    )
+  return parts.length ? { mainId, main: known.get(mainId) ?? null, parts } : null
+}
+
+/** A part's name under its main event, or its own name where the main event is not known. */
+export function partLabel(part: CompetitionView, main: CompetitionView | null) {
+  return main ? partTitle(part, main) : part.content.tournament.name
+}
+
+/** A team a part sends on to its main event, with the place it earned that with. */
+export type PartFeeder = { teamId: string; place: number; placeTo: number | null }
+
+/** The teams a part, such as a wildcard, sends on to its main event, best place first. */
+export function partFeeders(part: CompetitionView, main: CompetitionView): PartFeeder[] {
+  return main.content.plan.entrants
+    .flatMap((entrant) =>
+      entrant.source?.tournamentId === part.id
+        ? [{ teamId: entrant.teamId, place: entrant.source.place, placeTo: entrant.source.placeTo ?? null }]
+        : [],
+    )
+    .sort((a, b) => a.place - b.place)
+}

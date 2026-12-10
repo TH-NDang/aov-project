@@ -22,6 +22,7 @@ import "./competition-head.css"
  * The head of a competition: its cover, the circuit it is a season of, its logo, what it is and when, and how far it
  * has come. The cover is the season's own picture, else its circuit's; without either the logo lights the stage. The
  * champion and the stages in full are the page's own: the overview leads with the one, the schedule holds the other.
+ * An event with parts, such as a wildcard, names them in one row under its facts, and so does each part.
  */
 export function CompetitionHead({
   view,
@@ -29,6 +30,7 @@ export function CompetitionHead({
   head,
   stages,
   actions,
+  parts,
 }: {
   view: CompetitionView
   trail: ReactNode
@@ -36,6 +38,8 @@ export function CompetitionHead({
   stages: StageDoor
   /** The competition's buttons, such as Follow. */
   actions?: ReactNode
+  /** The row of the main event and its parts, for one that has parts. */
+  parts?: ReactNode
 }) {
   const { text, languageTag } = useStreamLocale()
   const compact = usePageLayout() === "compact"
@@ -144,6 +148,7 @@ export function CompetitionHead({
                 )
               )}
             </div>
+            {parts}
           </div>
           <div className="tn-head-end">
             <PhaseMeter view={view} door={stages} />

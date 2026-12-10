@@ -1,9 +1,11 @@
+import type { ReactNode } from "react"
 import type { CompetitionStatistics, CompetitionView } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { MatchSpotlight } from "../../../components/match-spotlight"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { competitionStatus, isElimination, matchStrip, matchUnderway } from "../../../lib/competition-model"
 import type { CompetitionTab } from "../../../lib/competition-tabs"
+import type { EventParts } from "../../../lib/event-families"
 import { stageName } from "../../../lib/match-labels"
 import type { CompetitionMatch } from "../../../lib/match-model"
 import { matchSides } from "../../../lib/match-schedule"
@@ -13,6 +15,7 @@ import { useNow } from "../../../lib/use-now"
 import { Bracket } from "./bracket"
 import { CompetitionAwards } from "./competition-awards"
 import { CompetitionDossier, DossierMain, DossierSide } from "./competition-dossier"
+import { EventPartsSection } from "./event-parts"
 import { Podium } from "./podium"
 import { QualificationSection } from "./qualification-links"
 import { RecordBoard } from "./record-board"
@@ -90,7 +93,18 @@ function StageNow({
 }
 
 /** A competition on now or still to come: the match to watch, the day's matches, and where the stage on now stands. */
-function OnNow({ view, matches, open }: { view: CompetitionView; matches: CompetitionMatch[]; open: Open }) {
+function OnNow({
+  view,
+  matches,
+  open,
+  parts,
+}: {
+  view: CompetitionView
+  matches: CompetitionMatch[]
+  open: Open
+  /** The section of the event's parts. */
+  parts: ReactNode
+}) {
   const now = useNow()
   const phases = stagePhases(view, now)
   const phase = phases.find(({ state }) => state === "NOW") ?? phases.find(({ state }) => state === "NEXT")
@@ -103,14 +117,15 @@ function OnNow({ view, matches, open }: { view: CompetitionView; matches: Compet
   const wall = !begun && <TeamWall view={view} open={() => open("teams")} />
   const day = <TodayMatches matches={matches} board={board} stage={phase?.stage.code} open={() => open("matches")} />
   const awards = <CompetitionAwards view={view} preview={3} />
-  // A phone reads down one column: the match to watch, the day's matches, where the stage stands, then what the
-  // competition is.
+  // A phone reads down one column: the match to watch, the day's matches, where the stage stands, the event's parts,
+  // then what the competition is.
   if (compact)
     return (
       <div className="tn-ongoing" data-column="">
         {spotlight}
         {day}
         {stage}
+        {parts}
         {wall}
         {awards}
         <CompetitionDossier view={view} />
@@ -126,6 +141,7 @@ function OnNow({ view, matches, open }: { view: CompetitionView; matches: Compet
       </div>
       <aside className="tn-ongoing-side">
         {day}
+        {parts}
         {awards}
         <DossierSide view={view} />
       </aside>
@@ -136,7 +152,8 @@ function OnNow({ view, matches, open }: { view: CompetitionView; matches: Compet
 /**
  * What a reader wants first: on a competition being played, the match to watch, the day's matches and where the stage
  * stands; on a finished one, its podium, how it got there and what it was played with. The other tabs hold each of
- * these in full. Under it, what the competition is: its prize money, format, circuit, facts and crew.
+ * these in full. A main event lists its parts, such as its wildcard, beside them. Under it, what the competition is:
+ * its prize money, format, circuit, facts and crew.
  */
 export function CompetitionOverview({
   view,
@@ -144,6 +161,7 @@ export function CompetitionOverview({
   statistics,
   openTab,
   stages,
+  family,
 }: {
   view: CompetitionView
   matches: CompetitionMatch[]
@@ -151,9 +169,12 @@ export function CompetitionOverview({
   openTab: Open
   /** Where a stage opens on the schedule. */
   stages: StageDoor
+  /** The main event and its parts, which the main event's overview lists. */
+  family: EventParts | null
 }) {
   const { text } = useStreamLocale()
   const { plan } = view.content
+  const parts = <EventPartsSection view={view} family={family} />
   const finished = competitionStatus(view.content) === "FINISHED"
   if (!matches.length)
     return (
@@ -168,6 +189,7 @@ export function CompetitionOverview({
           </p>
         </div>
         {plan.entrants.length > 0 && <TeamWall view={view} open={() => openTab("teams")} />}
+        {parts}
         <QualificationSection view={view} />
         <CompetitionDossier view={view} />
       </div>
@@ -178,9 +200,10 @@ export function CompetitionOverview({
         <>
           <Podium view={view} matches={matches} />
           <StageJourney view={view} door={stages} />
+          {parts}
         </>
       ) : (
-        <OnNow view={view} matches={matches} open={openTab} />
+        <OnNow view={view} matches={matches} open={openTab} parts={parts} />
       )}
       <QualificationSection view={view} />
       {statistics && <TopHeroes view={view} statistics={statistics} open={() => openTab("stats")} />}
