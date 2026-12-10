@@ -57,8 +57,8 @@ export function SpellPicker({
 }
 
 /**
- * The spell of a player in its one place: the spell recorded, under what the hero is likely to take. The place opens
- * every spell, so their pictures are only laid out once asked for.
+ * The spell of a player under what the hero is likely to take: every spell laid out, so one press records it. On a
+ * compact screen the spell recorded stands alone and opens the others as a sheet.
  */
 export function SpellPart({
   who,
@@ -73,10 +73,29 @@ export function SpellPart({
   spells: Reference[]
   /** The spells suggested, above the place. */
   suggestions?: ReactNode
+  /** The spells open as a sheet over the lower screen. */
   inline: boolean
   onPick: (spell: Selection) => void
 }) {
   const [open, setOpen] = useState(false)
+  const choices = (done?: () => void) => (
+    <SpellPicker
+      label={`Phụ trợ của ${who}`}
+      value={value}
+      spells={spells}
+      onPick={(spell) => {
+        onPick(spell)
+        done?.()
+      }}
+    />
+  )
+  if (!inline)
+    return (
+      <section data-part="spell" aria-label="Phụ trợ" className="space-y-2">
+        {suggestions}
+        {choices()}
+      </section>
+    )
   const own = new Set(heroKeys(value))
   const reference = spells.find((spell) => heroKeys(spell).some((key) => own.has(key)))
   const name = own.size ? value?.name || reference?.name || "Chưa rõ tên" : null
@@ -108,16 +127,8 @@ export function SpellPart({
   return (
     <section data-part="spell" aria-label="Phụ trợ" className="space-y-2">
       {suggestions}
-      <SlotPicker label="Phụ trợ" hint={who} inline={inline} open={open} onClose={() => setOpen(false)} anchor={anchor}>
-        <SpellPicker
-          label={`Phụ trợ của ${who}`}
-          value={value}
-          spells={spells}
-          onPick={(spell) => {
-            onPick(spell)
-            setOpen(false)
-          }}
-        />
+      <SlotPicker label="Phụ trợ" hint={who} inline open={open} onClose={() => setOpen(false)} anchor={anchor}>
+        {choices(() => setOpen(false))}
       </SlotPicker>
     </section>
   )

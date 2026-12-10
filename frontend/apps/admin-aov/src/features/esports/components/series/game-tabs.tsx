@@ -1,10 +1,11 @@
-import { TriangleAlert, VideoOff } from "lucide-react"
+import { PencilLine, TriangleAlert, VideoOff } from "lucide-react"
 import type { GameMark, GameTab } from "../../model/game-tabs"
 import { TeamLogo } from "../primitives"
 
 function Mark({ mark }: { mark: GameMark }) {
   if (mark === "attention") return <TriangleAlert size={10} className="esp-tab-icon" data-mark={mark} aria-hidden />
   if (mark === "unplaced") return <VideoOff size={12} className="esp-tab-icon" data-mark={mark} aria-hidden />
+  if (mark === "changed") return <PencilLine size={12} className="esp-tab-icon" data-mark={mark} aria-hidden />
   return <span className="esp-tab-mark" data-mark={mark} aria-hidden />
 }
 

@@ -27,7 +27,6 @@ export const MATCH_FILTERS = [
   "NO_TIME",
   "NO_VIDEO",
   "GAMES_MISSING",
-  "PLAYERS_MISSING",
   "SCORE_DIFFERS",
   "NOT_OPEN",
   "MISMATCH",
@@ -41,7 +40,6 @@ export const MATCH_FILTER_LABELS: Record<MatchFilter, string> = {
   NO_TIME: "Chưa có giờ",
   NO_VIDEO: "Chưa có video",
   GAMES_MISSING: "Thiếu ván",
-  PLAYERS_MISSING: "Ván thiếu tuyển thủ",
   SCORE_DIFFERS: "Tỷ số lệch ván",
   NOT_OPEN: "Chờ mở nhập",
   MISMATCH: "Lệch suất",
@@ -79,9 +77,6 @@ export function scoreFromGames(series: SeriesContent, games: readonly DocumentVi
 export const decidesSeries = (bestOf: number, score: { a: number; b: number }) =>
   resultProblem(bestOf, score.a, score.b, "https://example.org") === null
 
-const everySeatNamed = (side: GameContent["sides"][number]) =>
-  side.participants.length === 5 && side.participants.every((participant) => participant.playerId)
-
 export function matchPasses(facts: MatchFacts, filter: MatchFilter): boolean {
   const { match, row, series, games } = facts
   const scored = hasScore(row)
@@ -96,8 +91,6 @@ export function matchPasses(facts: MatchFacts, filter: MatchFilter): boolean {
       return !!series && !youtubeVideoId(series.content.sourceUrl)
     case "GAMES_MISSING":
       return facts.gamesKnown && scored && games.length < row!.scoreA! + row!.scoreB!
-    case "PLAYERS_MISSING":
-      return games.some(({ content }) => !content.sides.every(everySeatNamed))
     case "SCORE_DIFFERS": {
       if (!series || !scored) return false
       const score = scoreFromGames(series.content, games)

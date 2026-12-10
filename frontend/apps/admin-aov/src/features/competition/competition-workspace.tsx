@@ -9,6 +9,7 @@ import {
   GitBranch,
   LayoutDashboard,
   Send,
+  Table2,
   Trophy,
   Users,
 } from "lucide-react"
@@ -26,6 +27,8 @@ import {
   tournamentPath,
   type Access,
 } from "@/features/esports/pages/esports-shell"
+import { boardTotals, recordingBoard } from "@/features/esports/model/recording-board"
+import { recordingYear } from "@/features/esports/model/recording-eras"
 import { RegistryEditor } from "@/features/tournaments/components/registry-editor"
 import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { partDefaults, partLabel, type EventFamily } from "@/features/tournaments/model/tournament-parts"
@@ -58,6 +61,7 @@ import {
 } from "./workspace/parts"
 import { berthsIssue } from "./workspace/qualification-model"
 import { PublishStep } from "./workspace/publish-step"
+import { RecordStep } from "./workspace/record-step"
 import { ScheduleStep } from "./workspace/schedule-step"
 import { TeamsStep } from "./workspace/teams-step"
 import { useContentChecks } from "./workspace/use-content-checks"
@@ -76,6 +80,7 @@ const STEP_ICONS: Record<WorkspaceStep, ComponentType<{ className?: string }>> =
   teams: Users,
   format: GitBranch,
   schedule: CalendarDays,
+  record: Table2,
   final: Trophy,
   publish: Send,
 }
@@ -315,6 +320,20 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     [entry.content, published.data],
   )
   const totals = useMemo(() => (games.data ? recordingTotals(games.data) : undefined), [games.data])
+  const recorded = useMemo(
+    () =>
+      games.data && series.data
+        ? boardTotals(
+            recordingBoard({
+              series: series.data,
+              games: games.data,
+              year: recordingYear(entry.content.tournament),
+              now: Date.now(),
+            }),
+          )
+        : undefined,
+    [games.data, series.data, entry.content.tournament],
+  )
   const check = (id: string) => checks.find((row) => row.id === id)
   const scored = plan.matches.filter((match) => hasScore(resolved.get(match.key))).length
   const blocked = checks.some((row) => row.required && row.state !== "ok")
@@ -420,8 +439,12 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     },
     format: { detail: `${plan.stages.length} giai đoạn`, tone: plan.stages.length ? "ok" : "todo" },
     schedule: {
-      detail: plan.matches.length ? `${scored}/${plan.matches.length} trận có tỷ số` : "Chưa có lịch",
+      detail: plan.matches.length ? `${scored}/${plan.matches.length} có tỷ số` : "Chưa có lịch",
       tone: plan.matches.length ? CHECK_TONES[check("results")?.state ?? "todo"] : "todo",
+    },
+    record: {
+      detail: recorded ? `${recorded.complete}/${recorded.games + recorded.absent} ván đủ` : "Đang đếm ván…",
+      tone: !recorded || !recorded.games ? "neutral" : recorded.filters.MISSING ? "todo" : "ok",
     },
     final: {
       detail: finalStateText(final.state),
@@ -490,7 +513,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
       <nav
         ref={stepNavigation}
         data-stuck={stepsStuck || undefined}
-        className="group/steps sticky top-0 z-20 flex overflow-x-auto overflow-y-hidden overscroll-x-contain border-b bg-background/95 backdrop-blur-sm max-md:data-stuck:mb-4 [&::-webkit-scrollbar]:hidden"
+        className="group/steps sticky top-0 z-20 flex overflow-x-auto overflow-y-hidden overscroll-x-contain border-b bg-background/95 backdrop-blur-sm [scrollbar-width:none] max-md:data-stuck:mb-4"
         aria-label="Các bước của giải"
       >
         {WORKSPACE_STEPS.map((id, index) => {
@@ -507,7 +530,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
               title={`Alt+${index + 1}`}
               className={cn(
                 // On a phone a step is as wide as its words and the row scrolls; stuck, it keeps one line.
-                "-mb-px flex flex-none items-center gap-2 border-b-2 px-3 pt-2.5 pb-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:group-data-stuck/steps:py-1.5 md:min-w-44 md:flex-1 md:items-start md:gap-2.5",
+                "-mb-px flex flex-none items-center gap-2 border-b-2 px-3 pt-2.5 pb-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:group-data-stuck/steps:py-1.5 md:flex-auto md:items-start md:px-2",
                 active ? "border-primary" : "border-transparent hover:bg-muted/50",
               )}
             >
@@ -558,6 +581,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
           {step === "teams" && <TeamsStep key={`${focus.team}-${focus.open}`} ws={ws} tournament={tournament.data} />}
           {step === "format" && <FormatStep key={`${focus.stage}-${focus.open}`} ws={ws} />}
           {step === "schedule" && <ScheduleStep ws={ws} />}
+          {step === "record" && <RecordStep ws={ws} />}
           {step === "final" && <FinalStep ws={ws} tournament={tournament.data} outcome={final} />}
           {step === "publish" && (
             <PublishStep

@@ -1,0 +1,202 @@
+/* The recording board of a tournament: games down, parts across. In the components layer so utilities still win. */
+@layer components {
+  .rec-board {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .rec-col-match {
+    width: 24%;
+  }
+  .rec-col-game {
+    width: 60px;
+  }
+  .rec-col-state {
+    width: 126px;
+  }
+
+  /* The parts stay in sight under the steps of the workspace while the games scroll. */
+  .rec-board > thead th {
+    position: sticky;
+    z-index: 10;
+    top: var(--rec-top, 62px);
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    text-align: left;
+    vertical-align: bottom;
+    background: var(--background);
+  }
+  .rec-board > thead > tr > th.rec-part {
+    padding: 4px 2px;
+  }
+  .rec-part > button {
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+    width: 100%;
+    padding: 4px 2px;
+    border-radius: var(--aov-radius-control);
+    text-align: center;
+  }
+  .rec-part > button:hover {
+    color: var(--foreground);
+    background: var(--muted);
+  }
+  .rec-part > button[aria-pressed="true"] {
+    color: var(--primary-foreground);
+    background: var(--primary);
+  }
+  .rec-part > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .rec-part-count {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-part-bar {
+    width: 100%;
+    max-width: 48px;
+    height: 4px;
+    overflow: hidden;
+    border-radius: var(--aov-radius-pill);
+    background: var(--muted);
+  }
+  .rec-part-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+  }
+  .rec-part > button[data-full] > .rec-part-bar > span {
+    background: var(--aov-success);
+  }
+  .rec-part > button[aria-pressed="true"] > .rec-part-bar {
+    background: color-mix(in oklch, var(--primary-foreground) 25%, transparent);
+  }
+  .rec-part > button[aria-pressed="true"] > .rec-part-bar > span {
+    background: var(--primary-foreground);
+  }
+
+  .rec-board > tbody > tr > :is(td, th) {
+    padding: 1px 2px;
+  }
+  .rec-board > tbody > tr:first-child > :is(td, th) {
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .rec-board > tbody > tr:last-child > td {
+    padding-bottom: 6px;
+  }
+  .rec-board > tbody:first-of-type > tr:first-child > :is(td, th) {
+    border-top: 0;
+  }
+  .rec-board > tbody > tr > .rec-match {
+    padding: 8px 12px 8px 0;
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+  }
+  .rec-match-link {
+    display: block;
+    border-radius: var(--aov-radius-control);
+  }
+  .rec-match-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--muted-foreground);
+    text-underline-offset: 4px;
+  }
+  .rec-game > a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding-inline: 8px;
+    border-radius: var(--aov-radius-control);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-game > a:hover {
+    background: var(--muted);
+  }
+
+  /* Filled is recorded, amber is begun, a hole is nothing yet: the holes are what to look for. */
+  .rec-cell {
+    display: grid;
+    place-items: center;
+    height: 32px;
+    border: 1px dashed color-mix(in oklch, var(--foreground) 22%, transparent);
+    border-radius: var(--aov-radius-control);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 14px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-cell[data-status="done"] {
+    border-color: transparent;
+    color: var(--aov-success);
+    background: var(--aov-success-soft);
+  }
+  .rec-cell[data-status="partial"] {
+    border-color: transparent;
+    color: var(--aov-warning);
+    background: var(--aov-warning-soft);
+  }
+  a.rec-cell:hover {
+    border: 1px solid var(--foreground);
+  }
+  .rec-cell:focus-visible,
+  .rec-game > a:focus-visible,
+  .rec-match-link:focus-visible,
+  .rec-absent:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .rec-cell-key {
+    width: 20px;
+    height: 16px;
+  }
+  .rec-absent {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding-inline: 10px;
+    border: 1px dashed color-mix(in oklch, var(--foreground) 22%, transparent);
+    border-radius: var(--aov-radius-control);
+    color: var(--muted-foreground);
+  }
+  .rec-absent:hover {
+    border-style: solid;
+    color: var(--foreground);
+  }
+
+  .rec-board > tbody > tr > .rec-state-cell {
+    padding-left: 10px;
+  }
+  .rec-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .rec-state[data-state="ready"] {
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .rec-state[data-state="confirmed"] {
+    color: var(--aov-success);
+  }
+  .rec-state[data-state="changed"] {
+    color: var(--aov-warning);
+  }
+}

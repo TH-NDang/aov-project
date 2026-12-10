@@ -17,6 +17,8 @@ export type ProgressStep = {
   gap?: string
   detail: string
   status: StepStatus
+  /** How much of it there is, for a step that is counted. */
+  count?: { value: number; total: number }
   /** Part of a complete record. A game may be published without it unless the step also `blocks`. */
   required: boolean
   /** The game cannot be published before this is done. */
@@ -24,6 +26,22 @@ export type ProgressStep = {
   /** Not recorded for games of the tournament's period (spells before 2021): it counts for nothing. */
   skipped?: boolean
   target: ProgressTarget
+}
+/** What each step is about, for a link that names the step before its game is read. */
+export const STEP_TARGETS: Readonly<Record<string, ProgressTarget>> = {
+  video: "sync",
+  draft: "draft",
+  bans: "draft",
+  heroes: "draft",
+  players: "loadout",
+  spells: "loadout",
+  enchantments: "loadout",
+  arcana: "loadout",
+  items: "equipment",
+  moments: "composer",
+  mvp: "result",
+  result: "result",
+  checks: "data",
 }
 /** `confirmed`: published and unchanged since; `changed`: published, then edited in the draft. */
 export type RecordingState = "recording" | "ready" | "confirmed" | "changed"
@@ -69,6 +87,7 @@ function loadoutStep(
     id,
     label,
     detail: parts.join(", ") || "Chưa ghi",
+    count: { value: SEATS - Math.max(0, missing), total: SEATS },
     status: missing <= 0 ? "done" : missing < SEATS ? "partial" : "todo",
     required: false,
     target: "loadout",
@@ -83,6 +102,7 @@ function itemsStep(participants: Participant[], duration: number | null | undefi
     id: "items",
     label: "Trang bị",
     detail: `${recorded}/${SEATS}`,
+    count: { value: recorded, total: SEATS },
     status: status(recorded, SEATS),
     required: false,
     target: "equipment",
@@ -133,6 +153,7 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
         draft.startSecond == null && !turns
           ? "Chưa ghi theo lượt"
           : `${turns}/${DRAFT_ORDER.length} lượt, ${draft.lockedSecond != null ? `chốt ${atVideo(draft.lockedSecond)}` : "chưa chốt"}`,
+      count: { value: turns, total: DRAFT_ORDER.length },
       status:
         turns >= DRAFT_ORDER.length && draft.lockedSecond != null
           ? "done"
@@ -146,6 +167,7 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
       id: "bans",
       label: "Cấm",
       detail: `${bans}/${BANS}`,
+      count: { value: bans, total: BANS },
       status: status(bans, BANS),
       required: true,
       target: "draft",
@@ -154,6 +176,7 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
       id: "heroes",
       label: "Tướng",
       detail: `${heroes}/${SEATS}`,
+      count: { value: heroes, total: SEATS },
       status: status(heroes, SEATS),
       required: true,
       blocks: true,
@@ -163,6 +186,7 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
       id: "players",
       label: "Tuyển thủ",
       detail: `${players}/${SEATS}`,
+      count: { value: players, total: SEATS },
       status: status(players, SEATS),
       required: true,
       target: "loadout",
@@ -171,6 +195,7 @@ export function recordingProgress(entry: DocumentView<GameContent>, year?: numbe
       id: "spells",
       label: "Phụ trợ",
       detail: `${spells}/${SEATS}`,
+      count: { value: spells, total: SEATS },
       status: status(spells, SEATS),
       required: true,
       target: "loadout",

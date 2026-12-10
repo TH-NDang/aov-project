@@ -17,7 +17,7 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { toInstant } from "@aov/ui/lib/time-zone"
 import type { WorkspaceFocus } from "./parts"
 
-export const WORKSPACE_STEPS = ["overview", "teams", "format", "schedule", "final", "publish"] as const
+export const WORKSPACE_STEPS = ["overview", "teams", "format", "schedule", "record", "final", "publish"] as const
 export type WorkspaceStep = (typeof WORKSPACE_STEPS)[number]
 
 export const STEP_LABELS: Record<WorkspaceStep, string> = {
@@ -25,6 +25,7 @@ export const STEP_LABELS: Record<WorkspaceStep, string> = {
   teams: "Đội & đội hình",
   format: "Thể thức",
   schedule: "Lịch & kết quả",
+  record: "Ghi ván",
   final: "Chung cuộc",
   publish: "Công bố",
 }

@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
 import type { Selection } from "@aov/community-contracts"
-import { TriangleAlert } from "lucide-react"
+import { Hexagon, Sparkle, TriangleAlert } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { Popover, PopoverAnchor, PopoverContent } from "@aov/ui/components/popover"
 import { cn } from "@aov/ui/lib/utils"
@@ -242,9 +242,11 @@ function SeatLoadout({ seat, onPart }: { seat: GameSeat; onPart?: (part: Loadout
     <>
       <Openable kind="spell" entity={seat.spell} label={`Ghi phụ trợ của ${seat.playerName}`} onOpen={open("spell")}>
         {seat.spell ? (
-          <HeroIcon hero={seat.spell} size={22} title="" className="rounded-md" />
+          <HeroIcon hero={seat.spell} size={22} title="" className="esp-seat-mini rounded-md" />
         ) : (
-          <span className="esp-seat-empty" role="img" aria-label="Phụ trợ: chưa ghi" />
+          <span className="esp-seat-empty" role="img" aria-label="Phụ trợ: chưa ghi">
+            <Sparkle size={12} aria-hidden />
+          </span>
         )}
       </Openable>
       <Peek
@@ -257,9 +259,11 @@ function SeatLoadout({ seat, onPart }: { seat: GameSeat; onPart?: (part: Loadout
         onOpen={open("enchantments")}
       >
         {emblem ? (
-          <HeroIcon hero={emblem} size={22} title="" className="rounded-full" />
+          <HeroIcon hero={emblem} size={22} title="" className="esp-seat-mini rounded-full" />
         ) : (
-          <span className="esp-seat-empty" data-round />
+          <span className="esp-seat-empty" data-round>
+            <Hexagon size={12} aria-hidden />
+          </span>
         )}
       </Peek>
       <Peek
@@ -321,6 +325,7 @@ function SeatItem({
 /** One player of the game: who, on which hero, with what they took into it and the items held at the second on screen. */
 export function LineupSeat({
   seat,
+  chosen,
   team,
   slots,
   before,
@@ -335,6 +340,8 @@ export function LineupSeat({
   drop,
 }: {
   seat: GameSeat
+  /** It is worked on beside the board. */
+  chosen?: boolean
   team: string
   slots: SlotState[]
   /** The slots a little earlier; what differs was just bought. */
@@ -354,7 +361,14 @@ export function LineupSeat({
   drop?: DropZone
 }) {
   return (
-    <div className="esp-seat" data-side={seat.side} data-seat={seat.key} {...drop}>
+    <div
+      className="esp-seat"
+      data-side={seat.side}
+      data-seat={seat.key}
+      data-chosen={chosen || undefined}
+      aria-current={chosen || undefined}
+      {...drop}
+    >
       <SeatFace seat={seat} picks={picks} warning={warning} onSwap={onSwap} />
       <div className="esp-seat-who">
         <SeatPlayer seat={seat} team={team} members={members} onPlayer={onPlayer} />
