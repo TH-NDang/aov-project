@@ -1,0 +1,194 @@
+import { useQueries, useQuery } from "@tanstack/react-query"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { heroDetailQuery } from "../../lib/hero-api"
+import { FIX_KIND, isCatalogFix, splitHeroFixes } from "../../lib/patch-fixes"
+import { changeKind } from "../../lib/published-change-subjects"
+import {
+  patchChangesQuery,
+  testServerChangesQuery,
+  type PatchChangeRow,
+  type PatchRelease,
+} from "../../lib/updates-api"
+import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
+import { warehouseImage, type WarehouseKind } from "../../lib/warehouse-types"
+import { warehousePath } from "../../lib/wiki-catalog"
+import { changeSetKind, parseChangeSummary } from "../../lib/wiki-change-format"
+import type { ChangeDomain } from "../../lib/wiki-patch-changes"
+import type { ArmoryEntry } from "./patch-armory"
+import type { FixEntry } from "./patch-fixes"
+import type { HeroEntry } from "./patch-hero-notes"
+
+export const DOMAINS: { domain: ChangeDomain; title: [string, string]; tab?: WarehouseKind }[] = [
+  { domain: "HERO", title: ["Tướng", "Heroes"] },
+  { domain: "ITEM", title: ["Trang bị", "Equipment"], tab: "items" },
+  { domain: "ENCHANTMENT", title: ["Phù hiệu", "Enchantments"], tab: "enchantments" },
+  { domain: "ARCANA", title: ["Bảng ngọc", "Arcana"], tab: "arcana" },
+  { domain: "SPELL", title: ["Phụ trợ", "Talents"], tab: "spells" },
+]
+
+const titleCase = (code: string) => code.charAt(0).toUpperCase() + code.slice(1)
+
+/** The shop group an item is sold under: its own, else the group of its first place in the shop. */
+const shopGroupOf = (content: { categoryCode?: string | null; shopPositions?: { categoryCode: string }[] }) =>
+  content.categoryCode ?? content.shopPositions?.[0]?.categoryCode ?? null
+
+/**
+ * Everything the notes of one patch show, read from the patch's changes in each domain: its heroes as they were then
+ * (as they are now for a patch still on test, ADR-052), its armory entries with their pictures, pages and shop groups,
+ * and what it fixed. Each entry gets a place on the page of its own.
+ */
+export function usePatchNotes(release: PatchRelease, testServer: boolean) {
+  const scope = useWikiContext()
+  const { href } = scope
+  const text = useWikiText()
+  const results = useQueries({
+    queries: DOMAINS.map(({ domain }) =>
+      testServer ? testServerChangesQuery(scope, release, domain) : patchChangesQuery(scope, release, domain),
+    ),
+  })
+  const variant = testServer ? undefined : scope.options?.patches.find((patch) => patch.id === release.variantId)
+  // A released patch draws its heroes and armory as they were then; a patch still on test, as they are today.
+  const drawn = testServer || !!variant
+  const asOf = testServer ? {} : { seasonId: variant?.seasonId, patchVariantId: release.variantId }
+  // Fixes are read apart from the balance changes: `rows` holds what the section shows, `fixes` what moves to the end.
+  const sections = DOMAINS.map((domain, index) => {
+    const all = results[index].data ?? []
+    const split =
+      domain.domain === "HERO"
+        ? splitHeroFixes(all)
+        : { main: all.filter((row) => !isCatalogFix(row)), fixes: all.filter(isCatalogFix) }
+    return { ...domain, id: `patch-${domain.domain.toLowerCase()}`, all, rows: split.main, fixes: split.fixes }
+  })
+
+  // The armory as of this update gives each entry its picture and shop group; read only for the kinds it changed.
+  const catalogScope = { region: scope.region, locale: scope.locale, ...asOf }
+  const catalogs = useQueries({
+    queries: sections.map((section) => ({
+      ...warehouseCatalogQuery(section.tab ?? "items", catalogScope),
+      // The browser keeps one copy of each armory: the version the reader picked, not this one.
+      meta: undefined,
+      enabled: !!section.tab && drawn && section.all.length > 0,
+    })),
+  })
+  const itemSection = sections.find((section) => section.domain === "ITEM")
+  const shopGroups = useQuery({ ...warehouseGroupsQuery("items", scope.locale), enabled: !!itemSection?.rows.length })
+  const catalogEntry = (index: number, row: PatchChangeRow) => {
+    const id = row.subject?.id ?? row.spellId
+    return id ? catalogs[index]?.data?.find((item) => item.id === id) : undefined
+  }
+
+  const heroSection = sections.find((section) => section.domain === "HERO")
+  const heroRows = heroSection?.all ?? []
+  // The hero as of this update gives its name and pictures, names its skills and tells how many levels each has.
+  // Each is read straight from the row's hero, without waiting for the whole hero list.
+  const details = useQueries({
+    queries: heroRows.map((row) => ({
+      ...heroDetailQuery(row.heroId ?? "", {
+        region: scope.region,
+        locale: scope.locale,
+        ...asOf,
+        includeUnscoped: false,
+      }),
+      enabled: !!row.heroId && drawn,
+    })),
+  })
+  const taken = new Set<string>()
+  // A place on the page for each entry; a hero listed twice in one update still gets a place of its own.
+  const place = (wanted: string) => {
+    let id = wanted
+    for (let copy = 2; taken.has(id); copy++) id = `${wanted}-${copy}`
+    taken.add(id)
+    return id
+  }
+  const detailOf = new Map(heroRows.map((row, index) => [row.heroId, details[index]]))
+  const heroLook = (row: PatchChangeRow) => {
+    const read = row.heroId ? detailOf.get(row.heroId) : undefined
+    const hero = read?.data
+    return {
+      hero,
+      settled: !read || !read.isPending,
+      name: hero?.content.profile?.name ?? titleCase(row.heroCode ?? ""),
+      image: hero?.media.HEAD?.currentVersion?.url ?? hero?.media.PORTRAIT?.currentVersion?.url,
+      portrait: hero?.media.PORTRAIT?.currentVersion?.url,
+      splash: hero?.media.SPLASH?.currentVersion?.url,
+    }
+  }
+  const heroes: (HeroEntry & { settled: boolean })[] = (heroSection?.rows ?? []).map((row, index) => ({
+    ...heroLook(row),
+    key: String(row.id ?? index),
+    id: place(`patch-hero-${row.heroCode ?? index}`),
+    row,
+    kind: changeSetKind(row),
+    summary: parseChangeSummary(row.summary).text,
+  }))
+  // Imported notes can carry one sentence for every hero; said once, it does not have to be read eight times.
+  const sharedSummary =
+    heroes.length > 1 && heroes.every((entry) => entry.summary === heroes[0].summary) ? heroes[0].summary : ""
+
+  const armory = sections
+    .map((section, at) => ({ section, at }))
+    .filter(({ section }) => section.domain !== "HERO" && section.rows.length)
+    .map(({ section, at }) => ({
+      ...section,
+      entries: section.rows.map((row, index): ArmoryEntry => {
+        const entry = catalogEntry(at, row)
+        const target = row.subject?.id ?? row.spellId
+        return {
+          id: place(`${section.id}-${row.subject?.code ?? row.code ?? index}`),
+          name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
+          kind: changeKind(row),
+          image: entry && warehouseImage(entry),
+          page: target && section.tab ? href(warehousePath(section.tab, target)) : null,
+          category: entry?.kind === "items" ? shopGroupOf(entry.content) : null,
+          row,
+        }
+      }),
+    }))
+
+  const fixes = sections.flatMap((section, at) =>
+    section.fixes.map((row, index): FixEntry => {
+      if (section.domain === "HERO") {
+        const look = heroLook(row)
+        return {
+          ...look,
+          id: place(`patch-fix-${row.heroCode ?? index}`),
+          kind: FIX_KIND,
+          page: look.hero ? href(`/hero/${look.hero.code}`) : null,
+          row,
+        }
+      }
+      const target = row.subject?.id ?? row.spellId
+      const entry = catalogEntry(at, row)
+      return {
+        id: place(`patch-fix-${row.subject?.code ?? row.code ?? index}`),
+        name: row.subject?.displayName ?? row.name ?? row.subject?.code ?? row.code ?? "",
+        kind: FIX_KIND,
+        image: entry && warehouseImage(entry),
+        page: target && section.tab ? href(warehousePath(section.tab, target)) : null,
+        domainLabel: text(...section.title),
+        row,
+      }
+    }),
+  )
+
+  // Armory records still keep a link each; a hero's change cites the patch's links and has none of its own.
+  const recordedSource = sections
+    .filter((section) => section.domain !== "HERO")
+    .flatMap((section) => section.all)
+    .map((row) => row.sourceUrl)
+    .find((url) => url && /^https:\/\//i.test(url))
+
+  return {
+    variant,
+    heroSection,
+    heroes,
+    sharedSummary,
+    armory,
+    shopGroups: shopGroups.data ?? [],
+    fixes,
+    recordedSource,
+    pending: results.some((result) => result.isPending),
+    failed: results.some((result) => result.isError),
+    retry: () => results.forEach((result) => result.isError && void result.refetch()),
+  }
+}

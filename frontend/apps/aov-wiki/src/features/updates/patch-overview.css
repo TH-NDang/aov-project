@@ -1,0 +1,165 @@
+/*
+ * A patch at a glance: four counts on plates with the cut corners of the game's frames, then a block per kind of change
+ * with its heroes as small face chips. A block takes room by how many heroes it holds; its kind shows in its mark, its
+ * word and a faint wash of its colour, never in an edge.
+ */
+.wiki-patch-overview {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 26px;
+}
+.wiki-patch-overview-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-overview-tile {
+  display: grid;
+  min-height: 96px;
+  align-content: start;
+  gap: 2px;
+  height: 100%;
+  padding: 12px 16px 14px;
+  background:
+    radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--aov-accent) 7%, transparent), transparent 70%),
+    var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 22%, transparent);
+  clip-path: polygon(
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
+  color: var(--aov-text);
+  text-decoration: none;
+  transition: background 150ms;
+}
+.wiki-patch-overview-tile:hover {
+  background:
+    radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--aov-accent) 12%, transparent), transparent 70%),
+    var(--aov-wiki-panel-high);
+}
+.wiki-patch-overview-tile:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -3px;
+}
+.wiki-patch-overview-tile > b {
+  font: 700 1.75rem/2.125rem var(--wiki-font-display);
+  color: var(--aov-accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-patch-overview-label {
+  font: var(--wiki-type-entry);
+}
+.wiki-patch-overview-detail {
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--aov-muted);
+}
+/* The kinds: blocks that share each row by how many heroes they hold. */
+.wiki-patch-overview-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-overview-kind {
+  --kind-color: var(--aov-info);
+  flex: var(--heroes) 1 180px;
+  min-width: 0;
+  border-radius: var(--aov-radius-card);
+  padding: 12px 14px 14px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--kind-color) 10%, var(--aov-surface)),
+    var(--aov-surface) 60%
+  );
+}
+.wiki-patch-overview-kind[data-tone="up"] {
+  --kind-color: var(--aov-danger);
+}
+.wiki-patch-overview-kind[data-tone="down"] {
+  --kind-color: var(--aov-success);
+}
+.wiki-patch-overview-kind[data-tone="rework"] {
+  --kind-color: var(--aov-warning);
+}
+.wiki-patch-overview-kind[data-tone="new"] {
+  --kind-color: var(--aov-accent);
+}
+.wiki-patch-overview-kind h3 {
+  font: var(--wiki-type-category);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--kind-color);
+}
+.wiki-patch-overview-kind h3 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-patch-overview-kind ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-overview-kind a {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wiki-patch-overview-kind a:hover {
+  color: var(--aov-accent-strong);
+}
+.wiki-patch-overview-face {
+  font: var(--wiki-type-meta);
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  color: var(--aov-muted);
+  object-fit: cover;
+}
+@media (max-width: 899.98px) {
+  .wiki-patch-overview-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .wiki-patch-overview-tile {
+    min-height: 84px;
+    padding: 10px 12px 12px;
+  }
+  .wiki-patch-overview-tile > b {
+    font-size: 1.5rem;
+    line-height: 1.875rem;
+  }
+  .wiki-patch-overview-kind {
+    flex-basis: 100%;
+  }
+}

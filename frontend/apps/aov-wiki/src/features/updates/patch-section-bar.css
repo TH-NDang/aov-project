@@ -1,0 +1,113 @@
+/*
+ * The bar of a patch's sections: it stays under the header while the notes scroll. Tabs on the left with their counts,
+ * the section being read lit like a chosen frame; the heroes' faces on the right, scrolling sideways when they are many.
+ */
+.wiki-patch-bar {
+  position: sticky;
+  top: var(--wiki-header-height);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 18px;
+  border-radius: var(--aov-radius-card);
+  padding: 6px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 92%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 20%, transparent),
+    0 8px 18px -12px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(10px);
+}
+.wiki-patch-bar-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-bar-tabs a {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 14px;
+  color: var(--aov-text-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 140ms ease-out,
+    color 140ms ease-out;
+}
+.wiki-patch-bar-tabs a:hover {
+  background: color-mix(in srgb, var(--aov-text) 6%, transparent);
+  color: var(--aov-text);
+}
+.wiki-patch-bar-tabs a[aria-current] {
+  background:
+    radial-gradient(100% 100% at 50% 0%, color-mix(in srgb, var(--aov-accent) 18%, transparent), transparent 75%),
+    var(--aov-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 55%, transparent);
+  color: var(--aov-text);
+}
+.wiki-patch-bar-tabs a:focus-visible,
+.wiki-patch-bar-faces a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -2px;
+}
+.wiki-patch-bar-tabs small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-patch-bar-faces {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 0;
+  padding: 3px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.wiki-patch-bar-faces a {
+  font: var(--wiki-type-meta);
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  color: var(--aov-muted);
+  object-fit: cover;
+  opacity: 0.72;
+  transition:
+    opacity 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+.wiki-patch-bar-faces a:hover,
+.wiki-patch-bar-faces a[aria-current] {
+  opacity: 1;
+}
+.wiki-patch-bar-faces a[aria-current] {
+  box-shadow: 0 0 0 2px var(--wiki-edge-bright);
+}
+@media (max-width: 899.98px) {
+  .wiki-patch-bar {
+    margin-inline: calc(var(--wiki-gutter) * -1);
+    border-radius: 0;
+    padding: 6px var(--wiki-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .wiki-patch-bar-tabs a {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+}

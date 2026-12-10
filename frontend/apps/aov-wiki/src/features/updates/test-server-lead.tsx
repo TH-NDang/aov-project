@@ -17,7 +17,16 @@ export function expectedRelease(release: PatchRelease, region: string) {
  * The facts of a test server patch (ADR-052): the day it opened there and the day the market expects it, when one is
  * known, then the test server mark. A page head shows them as label pairs; a card, as icons with the label on hover.
  */
-export function TestServerLead({ release, look = "pairs" }: { release: PatchRelease; look?: "pairs" | "icons" }) {
+export function TestServerLead({
+  release,
+  look = "pairs",
+  tag = true,
+}: {
+  release: PatchRelease
+  look?: "pairs" | "icons"
+  /** False when the test server mark stands elsewhere, such as above a page's title. */
+  tag?: boolean
+}) {
   const { locale, region, regions } = useWikiContext()
   const text = useWikiText()
   const zone = regions.find((market) => market.code === region)?.timeZone
@@ -45,10 +54,18 @@ export function TestServerLead({ release, look = "pairs" }: { release: PatchRele
           },
         ]}
       />
-      <span className="wiki-test-tag">
-        <WikiIcon name="flask" size={14} />
-        {text("Máy chủ thử nghiệm", "Test server")}
-      </span>
+      {tag && <TestServerTag />}
+    </span>
+  )
+}
+
+/** The test server mark: a dashed pill with the flask. */
+export function TestServerTag() {
+  const text = useWikiText()
+  return (
+    <span className="wiki-test-tag">
+      <WikiIcon name="flask" size={14} />
+      {text("Máy chủ thử nghiệm", "Test server")}
     </span>
   )
 }

@@ -1,0 +1,214 @@
+/*
+ * The head of a patch page, in the Wiki's game frame (.wiki-frame of game-frame.css): a wash of the first hero's splash
+ * art behind everything, darkened on the left where the text stands; the text column on the left; the patch's heroes as
+ * tall cards on the right, each named on a shade at its foot with its kind's mark under it.
+ */
+.wiki-patch-banner {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) auto;
+  align-items: center;
+  gap: 20px 28px;
+  min-height: 300px;
+  margin: 4px 0 18px;
+  container: patch-banner / inline-size;
+  padding: 22px 24px 22px 28px;
+}
+.wiki-patch-banner-wash {
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  overflow: hidden;
+  clip-path: var(--frame-shape);
+}
+.wiki-patch-banner-art {
+  object-fit: cover;
+  object-position: 70% 22%;
+  filter: blur(5px) saturate(1.15);
+  opacity: 0.5;
+  transform: scale(1.06);
+}
+.wiki-patch-banner-wash::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--aov-wiki-panel-deep) 18%,
+    color-mix(in srgb, var(--aov-wiki-panel-deep) 72%, transparent) 46%,
+    color-mix(in srgb, var(--aov-wiki-panel-deep) 30%, transparent)
+  );
+  content: "";
+}
+.wiki-patch-banner-text {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 10px;
+}
+.wiki-patch-banner-trail {
+  margin: 0 0 2px -4px;
+}
+.wiki-patch-banner-tag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.wiki-patch-banner-text h1 {
+  font: var(--wiki-type-hero);
+  max-width: 22ch;
+  color: var(--aov-text);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.wiki-patch-banner-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+/* The heroes: tall cards side by side, the strongest changes first. */
+.wiki-patch-banner-cast ul {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-patch-banner-card {
+  position: relative;
+  display: grid;
+  width: 80px;
+  height: 232px;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+  color: var(--aov-text);
+  text-decoration: none;
+  transition:
+    transform 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+.wiki-patch-banner-card:hover {
+  box-shadow: inset 0 0 0 1px var(--wiki-edge);
+  transform: translateY(-3px);
+}
+.wiki-patch-banner-card:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-patch-banner-portrait {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+/* A hero still without art: a dashed frame with a large question mark. */
+.wiki-patch-banner-card[data-blank] {
+  background:
+    radial-gradient(80% 50% at 50% 35%, color-mix(in srgb, var(--aov-accent) 16%, transparent), transparent 70%),
+    var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 45%, transparent);
+}
+.wiki-patch-banner-unknown {
+  font: 700 3rem/1 var(--wiki-font-display);
+  position: absolute;
+  inset: 0 0 56px;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+}
+.wiki-patch-banner-name {
+  font: var(--wiki-type-meta);
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  min-height: 70px;
+  align-content: end;
+  justify-items: center;
+  padding: 0 4px 34px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--aov-wiki-night) 92%, transparent) 62%);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.wiki-patch-banner-mark {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.wiki-patch-banner-all {
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 64px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 80%, transparent);
+  text-align: center;
+}
+.wiki-patch-banner-all b {
+  font: var(--wiki-type-section);
+}
+.wiki-patch-banner-all span {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+/* A narrower banner keeps fewer cards beside its text (cards are 88px with their gap), and the last still counts all. */
+@container patch-banner (max-width: 987.98px) {
+  .wiki-patch-banner[data-layout="wide"] .wiki-patch-banner-cast li:nth-child(n + 6):not([data-all]) {
+    display: none;
+  }
+}
+@container patch-banner (max-width: 899.98px) {
+  .wiki-patch-banner[data-layout="wide"] .wiki-patch-banner-cast li:nth-child(n + 5):not([data-all]) {
+    display: none;
+  }
+}
+@container patch-banner (max-width: 811.98px) {
+  .wiki-patch-banner[data-layout="wide"] .wiki-patch-banner-cast li:nth-child(n + 4):not([data-all]) {
+    display: none;
+  }
+}
+@container patch-banner (max-width: 723.98px) {
+  .wiki-patch-banner[data-layout="wide"] .wiki-patch-banner-cast li:nth-child(n + 3):not([data-all]) {
+    display: none;
+  }
+}
+/* Phones: the cards on top as a row that scrolls sideways, the text under them. */
+@media (max-width: 899.98px) {
+  .wiki-patch-banner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    margin: 0 calc(var(--wiki-gutter) * -1) 16px;
+    padding: 14px var(--wiki-gutter) 18px;
+  }
+  /* Edge to edge, so square corners. */
+  .wiki-patch-banner[data-layout="compact"] {
+    --frame-cut: 0px;
+  }
+  .wiki-patch-banner-cast {
+    order: -1;
+    margin-inline: calc(var(--wiki-gutter) * -1);
+    padding-inline: var(--wiki-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .wiki-patch-banner-card {
+    width: 68px;
+    height: 176px;
+  }
+  .wiki-patch-banner-name {
+    padding-bottom: 30px;
+  }
+  .wiki-patch-banner-text h1 {
+    font: var(--wiki-type-page);
+  }
+  .wiki-patch-banner-text {
+    min-width: 0;
+    justify-items: stretch;
+  }
+  .wiki-patch-banner-tag,
+  .wiki-patch-banner-facts {
+    justify-content: flex-start;
+  }
+}

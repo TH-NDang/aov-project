@@ -1,0 +1,311 @@
+/*
+ * What a patch changed in the armory. New entries stand as framed cards with a gold "New" tab, removed ones as dim
+ * dashed tiles with their names struck, the changed ones as cards in two columns grouped as the shop groups them. A
+ * stat is a chip: its label muted, the old value struck, the new one in the colour of what it does (a buff reads red and
+ * a nerf green, as players here read rises and falls).
+ */
+.wiki-armory-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+.wiki-armory-filter > button {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-pill);
+  padding: 4px 12px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  transition:
+    border-color 140ms ease-out,
+    background 140ms ease-out;
+}
+.wiki-armory-filter > button:hover {
+  border-color: var(--aov-line-strong);
+}
+.wiki-armory-filter > button[aria-pressed="true"] {
+  border-color: var(--wiki-edge);
+  background: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-surface));
+  color: var(--aov-text);
+}
+.wiki-armory-filter > button > b {
+  color: var(--aov-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-armory-shelf + .wiki-armory-shelf {
+  margin-top: 22px;
+}
+/* A shelf's name: small capitals on a rule that runs to the right edge. */
+.wiki-armory-shelf > h3 {
+  font: var(--wiki-type-category);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--aov-text-soft);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wiki-armory-shelf > h3::after {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 30%, transparent), transparent);
+  content: "";
+}
+.wiki-armory-shelf > h3 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* An entry's picture: a square socket; an entry without one yet shows a question mark in a dashed socket. */
+.wiki-armory-art {
+  font: 700 1.25rem/1 var(--wiki-font-display);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 30%, transparent);
+  color: color-mix(in srgb, var(--aov-accent) 70%, transparent);
+  object-fit: cover;
+  text-decoration: none;
+}
+.wiki-armory-art[data-blank] {
+  background: color-mix(in srgb, var(--aov-accent) 6%, var(--aov-surface));
+  box-shadow: none;
+  outline: 1px dashed color-mix(in srgb, var(--aov-accent) 50%, transparent);
+  outline-offset: -1px;
+}
+/* New entries: framed cards in a row, cut corners, a gold tab on the top right. */
+.wiki-armory-new {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-armory-new > li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-height: 132px;
+  padding: 18px 10px 14px;
+  background:
+    radial-gradient(90% 60% at 50% 0%, color-mix(in srgb, var(--aov-accent) 14%, transparent), transparent 70%),
+    var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-accent) 35%, transparent);
+  clip-path: polygon(
+    10px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
+  text-align: center;
+  scroll-margin-top: calc(var(--wiki-header-height) + 68px);
+}
+.wiki-armory-new .wiki-armory-art {
+  width: 52px;
+  height: 52px;
+}
+.wiki-armory-new-name {
+  font: var(--wiki-type-category);
+  color: var(--aov-text);
+}
+.wiki-armory-new-name a,
+.wiki-armory-removed a,
+.wiki-armory-card h4 a {
+  color: inherit;
+  text-decoration: none;
+}
+.wiki-armory-new-name a:hover,
+.wiki-armory-removed a:hover,
+.wiki-armory-card h4 a:hover {
+  color: var(--aov-accent-strong);
+}
+.wiki-armory-new-group {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-armory-new-tag {
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border-radius: 3px;
+  padding: 1px 6px;
+  background: var(--aov-accent);
+  color: var(--aov-on-accent);
+}
+/* Removed entries: dim dashed tiles with the name struck. */
+.wiki-armory-removed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-armory-removed > li {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  border: 1px dashed var(--aov-line-strong);
+  border-radius: var(--aov-radius-control);
+  padding: 4px 14px 4px 6px;
+  color: var(--aov-muted);
+  scroll-margin-top: calc(var(--wiki-header-height) + 68px);
+}
+.wiki-armory-removed .wiki-armory-art {
+  width: 32px;
+  height: 32px;
+  opacity: 0.55;
+  filter: grayscale(0.8);
+}
+.wiki-armory-removed s {
+  text-decoration-color: color-mix(in srgb, var(--aov-danger) 70%, transparent);
+}
+/* Changed entries: cards in two columns. */
+.wiki-armory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 10px;
+}
+.wiki-armory-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  border-radius: var(--aov-radius-card);
+  padding: 14px 14px 14px 12px;
+  background: var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 10%, transparent);
+  scroll-margin-top: calc(var(--wiki-header-height) + 68px);
+}
+.wiki-armory-card:focus,
+.wiki-armory-new > li:focus,
+.wiki-armory-removed > li:focus {
+  outline: none;
+}
+.wiki-armory-card-body {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.wiki-armory-card h4 {
+  font: var(--wiki-type-entry);
+  min-height: 22px;
+  padding-right: 26px;
+  color: var(--aov-text);
+}
+.wiki-armory-kind {
+  position: absolute;
+  top: 1px;
+  right: 0;
+}
+.wiki-armory-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wiki-armory-chip {
+  --effect: var(--aov-text);
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 26px;
+  align-items: baseline;
+  gap: 5px;
+  border-radius: var(--aov-radius-control);
+  padding: 4px 8px;
+  background: color-mix(in srgb, var(--effect) 9%, var(--aov-raised));
+  color: var(--aov-muted);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-armory-chip[data-effect="up"] {
+  --effect: var(--aov-danger);
+}
+.wiki-armory-chip[data-effect="down"] {
+  --effect: var(--aov-success);
+}
+.wiki-armory-chip > span:first-child {
+  color: var(--aov-text-soft);
+}
+.wiki-armory-chip s {
+  text-decoration-color: color-mix(in srgb, var(--aov-muted) 70%, transparent);
+}
+.wiki-armory-chip b {
+  color: var(--effect);
+  font-weight: 700;
+}
+.wiki-armory-card-body > p {
+  font: var(--wiki-type-meta);
+  max-width: 72ch;
+  color: var(--aov-text-soft);
+}
+.wiki-armory-passive > span,
+.wiki-armory-recipe > span {
+  margin-right: 6px;
+  color: var(--aov-muted);
+  font-weight: 600;
+}
+.wiki-armory-passive[data-change="removed"] {
+  color: var(--aov-muted);
+}
+.wiki-armory-passive b {
+  color: var(--aov-text);
+  font-weight: 600;
+}
+.wiki-armory-card-body > .wiki-armory-recipe {
+  color: var(--aov-muted);
+}
+@media (max-width: 899.98px) {
+  .wiki-armory-filter {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--wiki-gutter) * -1);
+    padding-inline: var(--wiki-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .wiki-armory-filter > button {
+    flex: none;
+  }
+  /* New entries as a row that scrolls sideways. */
+  .wiki-armory-new {
+    display: flex;
+    margin-inline: calc(var(--wiki-gutter) * -1);
+    padding-inline: var(--wiki-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .wiki-armory-new > li {
+    width: 112px;
+    flex: none;
+  }
+  .wiki-armory-card {
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: 12px;
+  }
+  .wiki-armory-card .wiki-armory-art {
+    width: 40px;
+    height: 40px;
+  }
+}

@@ -1,0 +1,213 @@
+/*
+ * The heroes of a patch: a card per hero on the page's surface, its splash art washed across its head and fading into
+ * the card from the left, so the face, the name and the kind stand on a quiet ground. The kind shows in its tag; the
+ * card has no coloured edge.
+ */
+.wiki-patch-heroes {
+  display: grid;
+  gap: 12px;
+}
+.wiki-patch-hero {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: var(--aov-radius-card);
+  padding: 0 0 18px;
+  background: var(--aov-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 12%, transparent);
+  scroll-margin-top: calc(var(--wiki-header-height) + 68px);
+}
+.wiki-patch-hero:focus {
+  outline: none;
+}
+.wiki-patch-hero[hidden] {
+  display: none;
+}
+.wiki-patch-hero-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 88px;
+  padding: 16px 20px 10px;
+}
+.wiki-patch-hero-splash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent 22%, #000 70%);
+}
+.wiki-patch-hero-splash-art {
+  object-fit: cover;
+  object-position: 62% 24%;
+  opacity: 0.5;
+}
+.wiki-patch-hero-splash::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, var(--aov-surface));
+  content: "";
+}
+.wiki-patch-hero-face {
+  font: var(--wiki-type-entry);
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-raised);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 35%, transparent);
+  color: var(--aov-muted);
+  object-fit: cover;
+}
+.wiki-patch-hero-head h3 {
+  font: var(--wiki-type-section);
+  color: var(--aov-text);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+}
+/* The name leads to the hero: its target is taller than its line without moving anything. */
+.wiki-patch-hero-head h3 a {
+  display: inline-block;
+  margin-block: -8px;
+  padding-block: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.wiki-patch-hero-head h3 a:hover {
+  color: var(--aov-accent-strong);
+}
+.wiki-patch-hero-meta {
+  font: var(--wiki-type-meta);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--aov-text-soft);
+}
+.wiki-patch-hero-page {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 70%, transparent);
+  color: var(--aov-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wiki-patch-hero-page:hover {
+  color: var(--aov-accent-strong);
+}
+.wiki-patch-hero-body {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  padding: 0 20px;
+}
+.wiki-patch-hero-body > p {
+  font: var(--wiki-type-body);
+  max-width: 72ch;
+  color: var(--aov-text-soft);
+}
+.wiki-patch-expand {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 24px;
+  flex: none;
+  align-items: center;
+  color: var(--aov-accent);
+  white-space: nowrap;
+}
+.wiki-patch-expand:hover {
+  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The kinds of change among the heroes, each a chip that shows only those heroes; "All" brings them back. */
+.wiki-patch-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+.wiki-patch-filter > button {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--aov-line);
+  border-radius: var(--aov-radius-pill);
+  padding: 4px 12px 4px 8px;
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+  transition:
+    border-color 140ms ease-out,
+    background 140ms ease-out;
+}
+.wiki-patch-filter > button:first-child {
+  padding-left: 12px;
+}
+.wiki-patch-filter > button:hover {
+  border-color: var(--aov-line-strong);
+}
+.wiki-patch-filter > button[aria-pressed="true"] {
+  border-color: var(--wiki-edge);
+  background: color-mix(in srgb, var(--aov-accent) 12%, var(--aov-surface));
+  color: var(--aov-text);
+}
+.wiki-patch-filter > button > b {
+  color: var(--aov-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 899.98px) {
+  .wiki-patch-hero {
+    padding-bottom: 16px;
+  }
+  .wiki-patch-hero-head {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+    min-height: 76px;
+    padding: 14px 14px 8px;
+  }
+  .wiki-patch-hero-face {
+    width: 44px;
+    height: 44px;
+  }
+  .wiki-patch-hero-body {
+    padding: 0 14px;
+  }
+  .wiki-patch-expand {
+    min-height: 36px;
+    margin-block: -6px;
+  }
+  /* One row of chips that scrolls sideways to the screen's edges, so the heroes start right under it. */
+  .wiki-patch-filter {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--wiki-gutter) * -1);
+    padding-inline: var(--wiki-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .wiki-patch-filter > button {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wiki-patch-hero {
+      animation: public-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 26%;
+    }
+  }
+}
