@@ -83,7 +83,9 @@ export function PatchTestServer({ variant, data }: { variant: Variant; data: Pub
         <p className="type-meta">
           {shipped(variant, data)
             ? "Bản đã ra mắt nên Wiki không còn hiện ở trang thử nghiệm."
-            : "Wiki hiện thay đổi đã ghi và video của bản này tới ngày bản ra mắt."}
+            : opened
+              ? "Wiki hiện thay đổi đã ghi và video của bản này tới ngày bản ra mắt."
+              : "Chọn ngày mở để Wiki hiện thay đổi đã ghi và video của bản này tới ngày ra mắt."}
         </p>
       </div>
       {canPublish ? (
