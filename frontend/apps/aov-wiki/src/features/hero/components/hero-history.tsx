@@ -115,17 +115,17 @@ function HistoryViewer({
 }
 
 /**
- * The hero's story as a timeline (ADR-044): when it came out, the hero it replaced or its former name, old looks,
- * reworks and other moments worth remembering, oldest first. Hidden while the hero has none.
+ * The hero's story as a timeline (ADR-044): when it came out in the market read (ADR-052), the hero it replaced or its
+ * former name, old looks, reworks and other moments worth remembering, oldest first. Hidden while the hero has none.
  */
 export function HeroHistory({ hero, version }: { hero: HeroDetail; version: HeroVersion }) {
   const scope = useWikiContext()
   const text = useWikiText()
   const openPatch = usePatchOpener()
-  const history = useQuery(heroHistoryQuery(hero.id, scope.locale))
+  const history = useQuery(heroHistoryQuery(hero.id, scope.locale, scope.region))
   const patches = useMemo(() => scope.options?.patches ?? [], [scope.options])
   const moments = useMemo(
-    () => heroTimeline(version.rows, history.data ?? [], patches),
+    () => heroTimeline(version.rows, history.data?.items ?? [], patches, history.data?.release),
     [version.rows, history.data, patches],
   )
   const [viewing, setViewing] = useState<{ key: string; index: number } | null>(null)

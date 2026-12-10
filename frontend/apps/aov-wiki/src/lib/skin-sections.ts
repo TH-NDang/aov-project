@@ -5,9 +5,9 @@ import { SKIN_RANKS } from "./skin-tiers.ts"
 
 /**
  * How the skin library is laid out: a row for each hero (most skins first, or heroes A–Z), or every skin at once in
- * sections of one rank or one letter.
+ * sections of one month of release, one rank or one letter.
  */
-export const SKIN_VIEWS = ["hero", "hero-name", "tier", "name"] as const
+export const SKIN_VIEWS = ["hero", "release", "hero-name", "tier", "name"] as const
 export type SkinView = (typeof SKIN_VIEWS)[number]
 
 export function isSkinView(value: string): value is SkinView {

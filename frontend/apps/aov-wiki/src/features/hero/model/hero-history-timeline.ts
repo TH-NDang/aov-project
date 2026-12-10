@@ -7,6 +7,7 @@ import {
 } from "@aov/ui/lib/hero-history"
 import type { WikiPatch } from "../../../context/wiki-context"
 import type { HeroHistoryEntry, HeroMedia } from "../../../lib/hero-api"
+import type { Release } from "../../../lib/skin-release"
 import type { PatchChangeRow } from "../../../lib/updates-api"
 
 export type MomentKind = HeroHistoryKind
@@ -40,10 +41,34 @@ function patchDay(patch: WikiPatch | undefined, row: PatchChangeRow) {
 }
 
 /**
- * Releases and reworks come from the recorded patch changes; the editors' moments add the hero it replaced, a former
- * name, an old look and other moments (the shared rule decides which recorded stop an editor's moment replaces).
+ * The release from the patch changes, dated by the recorded release of the market where there is one (the day a patch
+ * came out can be another market's), or a release stop of its own where no patch change tells it (ADR-052).
  */
-export function heroTimeline(rows: PatchChangeRow[], entries: HeroHistoryEntry[], patches: WikiPatch[]) {
+function withRelease(recorded: Moment[], release: Release | null | undefined): Moment[] {
+  if (!release) return recorded
+  const dated = { date: release.releasedOn, precision: release.datePrecision }
+  const index = recorded.findIndex((moment) => moment.kind === "RELEASE")
+  if (index < 0)
+    return [
+      ...recorded,
+      { key: "release", kind: "RELEASE", ...dated, title: "", images: [], sourceUrl: release.sourceUrl ?? undefined },
+    ]
+  return recorded.map((moment, at) =>
+    at === index ? { ...moment, ...dated, sourceUrl: moment.sourceUrl ?? release.sourceUrl ?? undefined } : moment,
+  )
+}
+
+/**
+ * Releases and reworks come from the recorded patch changes, the release dated by the market's recorded release; the
+ * editors' moments add the hero it replaced, a former name, an old look and other moments (the shared rule decides
+ * which recorded stop an editor's moment replaces).
+ */
+export function heroTimeline(
+  rows: PatchChangeRow[],
+  entries: HeroHistoryEntry[],
+  patches: WikiPatch[],
+  release?: Release | null,
+) {
   const patchOf = (id: string | null | undefined) => (id ? patches.find((patch) => patch.id === id) : undefined)
   const recorded: Moment[] = rows.flatMap((row) => {
     const kind = recordedHistoryKind(row)
@@ -76,7 +101,7 @@ export function heroTimeline(rows: PatchChangeRow[], entries: HeroHistoryEntry[]
     patch: patchOf(entry.patchVariantId),
     sourceUrl: entry.sourceUrl,
   }))
-  return mergeHeroHistory(recorded, written)
+  return mergeHeroHistory(withRelease(recorded, release), written)
 }
 
 /** Wide art keeps its shape in the strip; icons and heads stay square. */

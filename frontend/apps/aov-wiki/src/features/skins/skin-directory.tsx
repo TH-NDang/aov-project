@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useRevealedCount } from "@aov/ui/hooks/use-revealed-rows"
-import { WikiVersionPicker } from "../../components/wiki-version-picker"
 import { SkinReleases } from "./skin-releases"
 import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-context"
 import { normalizedHeroSearch } from "../../lib/hero-classifications"
@@ -12,6 +11,7 @@ import { SkinShowcase } from "./skin-showcase"
 import { useSkinColumns } from "./skin-columns"
 import { groupSkins } from "../../lib/skin-groups"
 import { heroesByName, sectionStarts, skinsByName, skinsByTier } from "../../lib/skin-sections"
+import { skinsByRelease } from "../../lib/skin-release"
 import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
 import { SkinPreview } from "../../components/skin-preview"
 import { SkinResults, type SkinListing } from "./skin-results"
@@ -31,7 +31,8 @@ export function SkinDirectory() {
   const columns = useSkinColumns()
   const filters = useSkinFilters()
   const { search, hero, tier, obtain, legacyLabel, view, hasFilters } = filters
-  const query = useQuery(skinCatalogQuery(scope))
+  // The collection is read as it is today, not as of a patch: the library is arranged by when skins came out (ADR-052).
+  const query = useQuery(skinCatalogQuery({ region: scope.region, locale: scope.locale }))
   const [selected, setSelected] = useState<SkinEntry | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
@@ -59,12 +60,14 @@ export function SkinDirectory() {
   const mixed = (!!search || !!tier || !!obtain) && groups.length > 1
 
   /**
-   * The views by tier and by skin name lay every skin out in sections of one rank or one letter; heroes A–Z puts the
-   * hero rows under their letters. One hero, or a few skins picked from many, keep the plain rows or the one grid.
+   * The views by release, by tier and by skin name lay every skin out in sections of one month, one rank or one
+   * letter; heroes A–Z puts the hero rows under their letters. One hero, or a few skins picked from many, keep the plain rows or the one grid.
    */
   const listing = useMemo<SkinListing>(() => {
-    if (view === "tier") return { kind: "skin-sections", tiers: true, sections: skinsByTier(matches, scope.locale) }
-    if (view === "name") return { kind: "skin-sections", tiers: false, sections: skinsByName(matches, scope.locale) }
+    if (view === "release")
+      return { kind: "skin-sections", mode: "release", sections: skinsByRelease(matches, scope.locale) }
+    if (view === "tier") return { kind: "skin-sections", mode: "tier", sections: skinsByTier(matches, scope.locale) }
+    if (view === "name") return { kind: "skin-sections", mode: "letter", sections: skinsByName(matches, scope.locale) }
     if (mixed) return { kind: "grid", skins: groups.flat() }
     if (view === "hero-name" && groups.length > 1)
       return { kind: "hero-sections", sections: heroesByName(groups, scope.locale) }
@@ -98,19 +101,8 @@ export function SkinDirectory() {
   )
   const steps = useMemo(() => heroRows ?? [skins], [heroRows, skins])
 
-  // A new filter, order or version starts the list again from its first rows.
-  const listKey = [
-    listing.kind,
-    search,
-    hero,
-    tier,
-    obtain,
-    view,
-    scope.region,
-    scope.locale,
-    scope.seasonId,
-    scope.patchVariantId,
-  ].join("|")
+  // A new filter, order or market starts the list again from its first rows.
+  const listKey = [listing.kind, search, hero, tier, obtain, view, scope.region, scope.locale].join("|")
   const [viewed, setViewed] = useState({ list: listKey, count: 0 })
   const step = heroRows ? GROUP_STEP : columns * 6
   const reveal = useRevealedCount(listKey, step, viewed.list === listKey ? viewed.count : 0)
@@ -200,13 +192,12 @@ export function SkinDirectory() {
       style={{ "--skin-columns": columns } as CSSProperties}
       aria-busy={query.isPending}
     >
-      <SkinShowcase
-        skins={query.data?.items}
-        count={query.data?.items.length}
-        version={<WikiVersionPicker appearance="pill" />}
+      <SkinShowcase skins={query.data?.items} count={query.data?.items.length} onOpen={open} />
+      <SkinReleases
+        skins={query.data?.items ?? []}
         onOpen={open}
+        onShowMonths={view === "release" ? undefined : () => filters.setView("release")}
       />
-      <SkinReleases current={query.data?.items ?? []} onOpen={open} />
       <SkinToolbar
         layout={layout}
         filters={filters}

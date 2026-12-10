@@ -14,6 +14,7 @@ import { SkinVideoList, useSkinVideos } from "./videos/subject-videos"
 import { VideoPlayer } from "./videos/video-player"
 import type { SkinBadge, SkinEntry } from "../lib/skin-api"
 import { SkinIcon } from "./skin-icon"
+import { releaseDateName } from "./release-names"
 import "./skin-preview.css"
 
 export const skinId = (skin: SkinEntry) => `${skin.heroId}:${skin.skinKey}`
@@ -410,6 +411,12 @@ export function SkinPreview({
                       <SkinBadgeImage key={skin.badge.icon?.currentVersion?.url} badge={skin.badge} />
                       <span>{skin.badge.name}</span>
                     </dd>
+                  </div>
+                )}
+                {skin.release && (
+                  <div>
+                    <dt>{text("Ra mắt", "Released")}</dt>
+                    <dd>{releaseDateName(skin.release, text, scope.locale)}</dd>
                   </div>
                 )}
                 {/* The row hides itself while no way to obtain the skin is recorded. */}

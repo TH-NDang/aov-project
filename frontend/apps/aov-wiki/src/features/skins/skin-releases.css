@@ -1,10 +1,17 @@
-/* The skins a version brought: a heading with the version and a row of portraits that scrolls sideways. */
+/* The skins of the latest months: a heading, a way to the month view, and a row of portraits that scrolls sideways. */
 .wiki-skin-releases {
   display: grid;
   min-width: 0;
   gap: 10px;
 }
-.wiki-skin-releases > h2 {
+.wiki-skin-releases-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wiki-skin-releases-head > h2 {
   font: var(--wiki-type-section);
   display: flex;
   align-items: baseline;
@@ -12,7 +19,7 @@
   margin: 0;
   color: var(--aov-text);
 }
-.wiki-skin-releases > h2 > small {
+.wiki-skin-releases-head > h2 > small {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
@@ -30,14 +37,32 @@
 .wiki-skin-releases li {
   flex: 0 0 120px;
 }
-.wiki-skin-releases button {
+.wiki-skin-releases li > button {
   display: grid;
   width: 100%;
   gap: 2px;
   color: var(--aov-text);
   text-align: left;
 }
+.wiki-skin-releases-more {
+  display: inline-flex;
+  min-height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--aov-accent);
+  font: var(--wiki-type-meta);
+  font-weight: 600;
+}
+.wiki-skin-releases-more:hover {
+  color: var(--aov-accent-strong);
+}
+.wiki-skin-releases-more:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
 .wiki-skin-release-art {
+  position: relative;
   display: block;
   margin-bottom: 6px;
   aspect-ratio: 3 / 4;
@@ -52,21 +77,34 @@
   object-fit: cover;
   object-position: center 15%;
 }
-.wiki-skin-releases button > strong {
+/* The month the skin came out, on a dark chip at the foot of its portrait. */
+.wiki-skin-release-month {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  border-radius: var(--aov-radius-pill);
+  padding: 2px 7px;
+  background: rgb(8 10 16 / 72%);
+  color: var(--aov-wiki-gold);
+  font: 600 0.75rem/1rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(4px);
+}
+.wiki-skin-releases li > button > strong {
   font: var(--wiki-type-meta);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-skin-releases button > small {
+.wiki-skin-releases li > button > small {
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-.wiki-skin-releases button:hover > strong {
+.wiki-skin-releases li > button:hover > strong {
   color: var(--aov-accent);
 }
-.wiki-skin-releases button:focus-visible {
+.wiki-skin-releases li > button:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
