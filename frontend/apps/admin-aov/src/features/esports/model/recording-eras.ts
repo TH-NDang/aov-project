@@ -116,15 +116,24 @@ export const READER_STATUS: readonly ReaderRow[] = [
   {
     part: "Cấm chọn theo lượt",
     cells: {
-      "before-2021": { state: "todo", note: "2017–2019 xếp thẻ thành cột dọc, chưa đọc được" },
-      "2021-2025": { state: "partial", note: "Đọc được phần lớn lượt; vài kiểu phát sóng còn sót" },
+      "before-2021": {
+        state: "partial",
+        note: "2020 đọc được từ màn cấm chọn hai cột (tên tướng, ảnh tròn tướng cấm); 2017–2019 chưa đọc được",
+      },
+      "2021-2025": {
+        state: "partial",
+        note: "Đọc được phần lớn lượt, cả màn hai cột của 2021; vài kiểu phát sóng còn sót",
+      },
       "from-2026": { state: "done" },
     },
   },
   {
     part: "Tuyển thủ của từng tướng",
     cells: {
-      "before-2021": { state: "partial", note: "2020 đọc được một phần từ bảng người chơi; 2017–2019 chưa" },
+      "before-2021": {
+        state: "partial",
+        note: "2020 đọc được từ tên dưới tướng trên màn cấm chọn và từ bảng người chơi; 2017–2019 chưa",
+      },
       "2021-2025": {
         state: "partial",
         note: "Từ bảng người chơi hai mép hình; tên trong trận khác tên trên trang giải thì chưa khớp",

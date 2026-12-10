@@ -91,10 +91,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-ov-card-reach > span + span::before {
-  content: "·";
-  margin: 0 6px;
-}
 
 /* A line of a list on a phone: the still on the left, title and where it is from beside it. */
 .wiki-ov-card[data-layout="row"] {

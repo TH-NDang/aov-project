@@ -297,7 +297,7 @@ test("arcana filters follow the loaded patch and distinguish missing changes fro
     })
     await flush()
     assert.deepEqual(shown(), ["Xem red-magic"])
-    assert.match(document.body.textContent!, /Nháp · Chưa gắn patch/)
+    assert.match(document.body.textContent!, /Nháp.*Chưa gắn patch/)
     assert.ok(document.querySelector('[aria-label="Mở danh sách bản nháp (2)"]'))
     assert.equal(document.querySelector('[data-catalog-change="INHERITED"]'), null)
     await act(async () => setFilters("patch=patch-fixture&show=changes&color=RED"))

@@ -54,7 +54,7 @@ export function PrizeRules({ view, tables }: { view: CompetitionView; tables: Pa
         return (
           <div key={`${table.stageCode}:${table.leg ?? ""}`}>
             <h3>
-              {text("Theo kết quả trận", "By match result")} · {tableName(table, plan, text)}
+              {text("Theo kết quả trận", "By match result")}: {tableName(table, plan, text)}
               <small>{text(`mỗi trận chia ${split}`, `${split} a match`)}</small>
             </h3>
             <ul>

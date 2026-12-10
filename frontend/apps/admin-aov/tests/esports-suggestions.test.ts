@@ -28,7 +28,7 @@ test("the source of a suggestion says whose games it reads", () => {
     "Tướng giống: Violet, Yorn +1",
   )
   assert.equal(suggestionSource(part({ basis: "RELATED", heroes: ["gone"] }), valhein, HEROES), "Tướng giống")
-  assert.equal(suggestionSource(part({ basis: "NATURE" }), valhein, HEROES), "Theo vai trò: Xạ thủ · Đường Rồng")
+  assert.equal(suggestionSource(part({ basis: "NATURE" }), valhein, HEROES), "Theo vai trò: Xạ thủ, Đường Rồng")
   assert.equal(suggestionSource(part({ basis: "NATURE" }), { name: "?", roles: [] }, HEROES), "Theo vai trò")
 })
 

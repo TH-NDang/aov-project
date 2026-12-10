@@ -51,12 +51,12 @@ export function LocalMoney({
   const english = isEnglishLocale(locale)
   const write = compact ? formatCompactMoney : formatMoney
   const resolved = resolveMoney(originals, target, rates)
-  const original = originals.map((money) => formatMoney(money.amount, money.currency, locale)).join(" · ")
+  const original = originals.map((money) => formatMoney(money.amount, money.currency, locale)).join(" / ")
 
   if (resolved.kind === "original" || (resolved.kind === "same" && originals.length === 1))
     return (
       <span className={className}>
-        {originals.map((money) => write(money.amount, money.currency, locale)).join(" · ")}
+        {originals.map((money) => write(money.amount, money.currency, locale)).join(" / ")}
       </span>
     )
 
@@ -113,7 +113,7 @@ function writtenPrize(text: string, currency: string | null | undefined, locale:
 }
 
 type LocalPrizeTextProps = Omit<LocalMoneyProps, "amounts" | "fallback"> & {
-  /** Free text such as "6,650,000,000 vnd" or "948 USD · 22,000,000 vnd". */
+  /** Free text such as "6,650,000,000 vnd" or "948 USD · 22,000,000 vnd" (one prize recorded in two units). */
   text: string
   /** The unit of a part that does not name its own. */
   currency?: string | null

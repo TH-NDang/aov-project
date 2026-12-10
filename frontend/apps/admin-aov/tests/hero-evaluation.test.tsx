@@ -403,7 +403,7 @@ test("the evaluation shows saved traits and written notes, and its pencils wait 
     const text = view.document.body.textContent ?? ""
     assert.match(text, /Di chuyển/)
     assert.match(text, /Có kỹ năng lướt/)
-    assert.match(text, /· Xung phong/, "The skills that give the trait are named")
+    assert.match(text, /: Xung phong/, "The skills that give the trait are named")
     const items = [...view.document.querySelectorAll("li")].map((item) => item.textContent)
     assert.ok(items.includes("Gây nhiều sát thương."), "Each line of a note reads as one point")
     assert.match(text, /Chưa viết: Điểm yếu, Cách khắc chế\./, "Notes not written yet are named under the cards")
@@ -448,7 +448,7 @@ test("the evaluation shows the ranked figures as the Wiki's card, with the heroe
     assert.equal(zuka.textContent, "ZZuka", "A hero with no face shows its initial")
     assert.equal(card.querySelector("a[href$='nobody']"), null, "A hero the board could not match is not a link")
     assert.match(card.textContent ?? "", /nobody/)
-    assert.match(card.textContent ?? "", /Đấu hạng Tinh anh · máy chủ Việt Nam · chụp ngày 11\/11\/2026/)
+    assert.match(card.textContent ?? "", /Đấu hạng Tinh anh.*Máy chủ Việt Nam.*Chụp ngày 11\/11\/2026/)
   } finally {
     await view.close()
   }

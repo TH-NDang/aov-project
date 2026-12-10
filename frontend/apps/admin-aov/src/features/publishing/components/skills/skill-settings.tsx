@@ -129,7 +129,7 @@ function VariantKindField({
           onChange({ ...draft, variantKind: (event.target.value || null) as Settings["variantKind"] })
         }
       >
-        <option value="">Tự đoán · {guess ? variantKindLabels[guess] : "chưa rõ"}</option>
+        <option value="">Tự đoán: {guess ? variantKindLabels[guess] : "chưa rõ"}</option>
         {Object.entries(variantKindLabels).map(([kind, label]) => (
           <option key={kind} value={kind}>
             {label}
@@ -172,7 +172,7 @@ export function SkillSettings({
   return (
     <EditorToolSheet
       title="Thiết lập kỹ năng"
-      description={[skillLabel(skill), name].filter(Boolean).join(" · ")}
+      description={[skillLabel(skill), name].filter(Boolean).join(": ")}
       value={{
         skillKey: skill.skillKey,
         kind: skill.kind,

@@ -89,7 +89,7 @@ export function WikiPreferenceControls() {
             {regions.map((market) => (
               <SelectItem key={market.code} value={market.code} disabled={!market.available}>
                 {marketName(market.code, english ? "en-US" : "vi-VN", market.displayName)}
-                {!market.available ? ` · ${t("Chưa hỗ trợ", "Unavailable")}` : ""}
+                {!market.available ? ` (${t("chưa hỗ trợ", "unavailable")})` : ""}
               </SelectItem>
             ))}
           </SelectContent>

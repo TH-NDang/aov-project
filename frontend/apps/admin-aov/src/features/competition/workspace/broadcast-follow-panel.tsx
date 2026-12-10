@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { BroadcastFollow } from "@aov/community-contracts"
-import { Plus, RadioTower, RefreshCw, X } from "lucide-react"
+import { Clock3, Plus, RadioTower, RefreshCw, SquarePlay, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -18,6 +18,7 @@ import {
   validTag,
 } from "../model/broadcast-follow"
 import { Chip, Notice, Panel, type Workspace } from "./parts"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const MOMENT = { dateStyle: "short", timeStyle: "short" } as const
 const SHORT_DAY = { day: "2-digit", month: "2-digit" } as const
@@ -154,15 +155,21 @@ function FollowBody({
                   {pair(line.teamA, line.teamB)}
                 </button>
                 <span className="type-meta block">
-                  {line.changes.join(", ")} · <LocalTime value={line.at} format={MOMENT} />
-                  {line.url && (
-                    <>
-                      {" · "}
-                      <a href={line.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
-                        video
-                      </a>
-                    </>
-                  )}
+                  <MetaFacts
+                    facts={[
+                      { key: "changes", value: line.changes.join(", ") },
+                      { key: "at", icon: <Clock3 aria-hidden />, value: <LocalTime value={line.at} format={MOMENT} /> },
+                      line.url && {
+                        key: "video",
+                        icon: <SquarePlay aria-hidden />,
+                        value: (
+                          <a href={line.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                            video
+                          </a>
+                        ),
+                      },
+                    ]}
+                  />
                 </span>
               </li>
             ))}
@@ -185,27 +192,31 @@ function FollowBody({
                       ? pair(row.teamA, row.teamB)
                       : "Bản nháp"}
                   {row.day && (
-                    <span className="type-meta">
-                      {" · "}
+                    <span className="type-meta ms-2">
                       <LocalTime value={row.day} format={SHORT_DAY} />
                     </span>
                   )}
                 </span>
                 <span className="type-meta block">
-                  {pendingWords(row.reason)}
-                  {row.videoId && (
-                    <>
-                      {" · "}
-                      <a
-                        href={`https://www.youtube.com/watch?v=${row.videoId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline underline-offset-2"
-                      >
-                        video
-                      </a>
-                    </>
-                  )}
+                  <MetaFacts
+                    facts={[
+                      { key: "reason", value: pendingWords(row.reason) },
+                      row.videoId && {
+                        key: "video",
+                        icon: <SquarePlay aria-hidden />,
+                        value: (
+                          <a
+                            href={`https://www.youtube.com/watch?v=${row.videoId}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline underline-offset-2"
+                          >
+                            video
+                          </a>
+                        ),
+                      },
+                    ]}
+                  />
                 </span>
               </li>
             ))}

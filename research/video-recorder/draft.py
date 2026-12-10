@@ -492,10 +492,12 @@ def agreeing(turns: list[dict], content: dict) -> int:
 def agree(turns: list[dict], content: dict) -> list[str]:
     """Holds the turns to the game's record (heroes and bans known from Liquipedia): a hero the record does not have
     for that team and kind is a misreading and the turn is left empty; a team with one turn of a kind left empty and
-    one hero of that kind left over gets it, with no second. Returns notes."""
+    one hero of that kind left over gets it, with no second. A team whose record has none of a kind (games before 2021
+    often keep no bans) keeps what was read. Returns notes."""
     notes = []
     for t in turns:
-        if t.get("hero") and t["hero"] not in pool_of(content, t["kind"], t["side"]):
+        pool = [h for h in pool_of(content, t["kind"], t["side"]) if h]
+        if t.get("hero") and pool and t["hero"] not in pool:
             notes.append(f"turn {t['order']}: hero not among the {t['kind'].lower()}s of {t['side']} in the record,"
                          f" left empty")
             t["hero"] = None

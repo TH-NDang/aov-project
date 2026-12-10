@@ -40,6 +40,18 @@
   --warehouse-edge: var(--wiki-edge);
   --public-edge: var(--wiki-edge);
   --public-edge-bright: var(--wiki-edge-bright);
+  /* Short facts in a row (MetaFacts of @aov/ui): gold pictures, plates with the cut corners of the game's frames. */
+  --aov-facts-icon: var(--aov-accent);
+  --aov-facts-chip-clip: polygon(
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px),
+    0 5px
+  );
   /*
    * The kinds of a skill's variants, in words and marks only: a form is blue, an enhanced version amber, a recast green.
    * Words one variant changes against the skill it varies take the gold highlight.

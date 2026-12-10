@@ -126,5 +126,5 @@ export function tableName(
   const name = stage ? stageName(stage.name) : table.stageCode
   const count = stage ? stageLegs(stage, plan.matches).count : 1
   if (table.leg == null || count < 2) return name
-  return `${name} · ${legName(table.leg, count, text)}`
+  return `${name}, ${legName(table.leg, count, text)}`
 }

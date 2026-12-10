@@ -107,7 +107,7 @@ export function ImportUploadRecovery({
         status: "error",
         completed: 0,
         total: 1,
-        description: "Tải lên tạm dừng · có thể tiếp tục",
+        description: "Tải lên tạm dừng, có thể tiếp tục",
       })
     } finally {
       setBusy(false)

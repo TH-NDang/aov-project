@@ -103,7 +103,8 @@ Không chặn `/api/`, vì Google cần gọi API để render trang.
   này chỉ áp cho bản đang chạy; một bản mới vẫn được đưa ra khi prerender lỗi, chỉ không có trang riêng: xem bổ sung 19/11/2026.*
 - File mới được chép trước, file cũ xóa sau, và mỗi file thay bằng thao tác đổi tên, nên trong lúc thay, trang nào người đọc nhận được
   cũng còn đủ bundle nó trỏ tới. *Từ 18/11/2026, bundle của bản đang chạy được giữ thêm một lần phát hành cho tab đang mở, và Stream,
-  Admin cũng được đưa ra theo cách này: xem ADR-021, bổ sung 18/11/2026.*
+  Admin cũng được đưa ra theo cách này: xem ADR-021, bổ sung 18/11/2026. Từ 09/12/2026, bundle cũ được giữ 7 ngày và trang
+  HTML được chép sau cùng: xem ADR-021, bổ sung 09/12/2026.*
 - Hệ thống mới chưa xuất bản tướng nào, hoặc chưa có patch nên API trả `PATCH_CONTEXT_UNAVAILABLE`: job vẫn đưa bundle hiện tại ra và
   thoát thành công để `up --wait` qua. Site đã có trang tướng mà API trả về như vậy thì bị coi là lỗi, trang cũ được giữ.
 

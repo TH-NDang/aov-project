@@ -18,6 +18,7 @@ import {
 } from "react"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/components/sheet"
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
+import { MetaFacts, type MetaFact } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { WarehouseUpdates } from "./warehouse-updates"
@@ -60,19 +61,26 @@ function entryTitle(entry: PublishedWarehouseRecord, locale: string) {
   return entry.kind === "arcana" ? arcanaTitle(entry, locale) : warehouseName(entry, locale)
 }
 
-/** Where the entry belongs, in one line. */
-function eyebrow(entry: PublishedWarehouseRecord, groups: WarehouseGroup[], locale: string, kindName: string) {
+/** Where the entry belongs: its group and tier, each on a plate. */
+function eyebrow(
+  entry: PublishedWarehouseRecord,
+  groups: WarehouseGroup[],
+  locale: string,
+  kindName: string,
+): MetaFact[] {
   const groupName = (code?: string | null) => {
     const group = groups.find((candidate) => candidate.code === code)
     return group && warehouseText(group.translations, locale)?.name
   }
-  const tier = (value?: number | null) => value && `${wikiText(locale, "Cấp", "Tier")} ${romanTier(value)}`
-  if (entry.kind === "arcana") return arcanaGroupLabel(entry.content.color, entry.content.tier, locale)
+  const tier = (value?: number | null) =>
+    value ? [{ key: "tier", value: `${wikiText(locale, "Cấp", "Tier")} ${romanTier(value)}` }] : []
+  if (entry.kind === "arcana")
+    return [{ key: "group", value: arcanaGroupLabel(entry.content.color, entry.content.tier, locale) }]
   if (entry.kind === "items")
-    return [groupName(entry.content.categoryCode) ?? kindName, tier(entry.content.tier)].filter(Boolean).join(" · ")
+    return [{ key: "group", value: groupName(entry.content.categoryCode) ?? kindName }, ...tier(entry.content.tier)]
   if (entry.kind === "enchantments")
-    return [groupName(entry.content.branchCode) ?? kindName, tier(entry.content.tier)].filter(Boolean).join(" · ")
-  return kindName
+    return [{ key: "group", value: groupName(entry.content.branchCode) ?? kindName }, ...tier(entry.content.tier)]
+  return [{ key: "group", value: kindName }]
 }
 
 const VIDEO_KINDS = { items: "ITEM", enchantments: "ENCHANTMENT", arcana: "ARCANA", spells: "SPELL" } as const
@@ -222,7 +230,12 @@ function DetailContent({
   return (
     <>
       <div className="wiki-warehouse-detail-bar" data-branch={branchTone ? "" : undefined} style={toneStyle}>
-        <span>{eyebrow(entry, groups, scope.locale, wikiText(scope.locale, ...SECTION_NAMES[kind]))}</span>
+        <span>
+          <MetaFacts
+            look="chips"
+            facts={eyebrow(entry, groups, scope.locale, wikiText(scope.locale, ...SECTION_NAMES[kind]))}
+          />
+        </span>
         {/* Where the picture comes from sits with the other tools, so nothing covers the picture itself. */}
         {artwork?.currentVersion && (
           <WikiImageCredit
@@ -263,7 +276,11 @@ function DetailContent({
               setEditing(false)
               requestAnimationFrame(() => pencil.current?.focus())
             }}
-            target={`${wikiText(scope.locale, ...SECTION_NAMES[kind])} · ${warehouseName(entry, scope.locale)}${state && kind === "spells" ? " · " + (text?.name || state.key) : ""}`}
+            target={[
+              wikiText(scope.locale, ...SECTION_NAMES[kind]),
+              warehouseName(entry, scope.locale),
+              state && kind === "spells" && (text?.name || state.key),
+            ]}
             identity={`${kind}/${entry.code}${state && kind === "spells" ? "/" + state.key : ""}`}
             revision={entry.revision.id}
             fields={[

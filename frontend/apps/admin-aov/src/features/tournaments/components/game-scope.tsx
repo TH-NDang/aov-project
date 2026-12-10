@@ -101,7 +101,7 @@ export function GameScope({
           <option value="">{fromStage ? "Theo giai đoạn" : "Chưa xác định patch"}</option>
           {patches.map((patch) => (
             <option key={patch.id} value={patch.id}>
-              {patch.code} · {patch.title}
+              {patch.code}: {patch.title}
             </option>
           ))}
           {content.patchVariantId && !patches.some((patch) => patch.id === content.patchVariantId) && (
@@ -154,9 +154,9 @@ function StageScopeNote({ scope, own }: { scope?: GamePatchScope; own: boolean }
   return (
     <p className="tournament-scope-note">
       <strong>Theo giai đoạn:</strong>{" "}
-      {[scope.lineLabel, scope.lineName].filter(Boolean).join(" · ") || "dòng phiên bản"}
+      {[scope.lineLabel, scope.lineName].filter(Boolean).join(": ") || "dòng phiên bản"}
       {scope.lineReleasedOn && <> (từ {formatCalendarDate(scope.lineReleasedOn)})</>}
-      {!scope.patchId && " · dòng chưa gắn patch Wiki"}
+      {!scope.patchId && ", dòng chưa gắn patch Wiki"}
     </p>
   )
 }

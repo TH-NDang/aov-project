@@ -52,7 +52,7 @@ export function suggestionSource(
         ...hero.roles.map((role) => ROLE_LABELS[role] ?? role),
         ...(hero.lane ? [LANE_LABELS[hero.lane].name] : []),
       ]
-      return nature.length ? `Theo vai trò: ${nature.join(" · ")}` : "Theo vai trò"
+      return nature.length ? `Theo vai trò: ${nature.join(", ")}` : "Theo vai trò"
     }
     case "NONE":
       return null

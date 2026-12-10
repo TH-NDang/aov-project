@@ -98,7 +98,7 @@ export function FightList({
       <div className="esp-fights-head">
         <p className="min-w-0 truncate">
           <b>{fights.length} giao tranh</b>
-          {highlights > 0 && <span className="type-meta"> · {highlights} highlight</span>}
+          {highlights > 0 && <span className="type-meta">, {highlights} highlight</span>}
         </p>
         {highlights > 0 && (
           <div className="flex gap-1" role="group" aria-label="Lọc giao tranh">
@@ -201,7 +201,7 @@ function FightCard({
           <span className="esp-num">
             {formatClock(fight.fromSeconds)} – {formatClock(fight.toSeconds)}
           </span>
-          <span className="type-meta">· {length} giây</span>
+          <span className="type-meta">({length} giây)</span>
           {fight.highlight && (
             <span className="esp-fight-star">
               <Star aria-hidden className="size-3" fill="currentColor" /> Highlight
@@ -220,7 +220,7 @@ function FightCard({
           )}
           {board && (
             <span className="type-meta esp-num whitespace-nowrap" title="Tỉ số trên màn hình lúc kết thúc">
-              · tỉ số {board.blue}–{board.red}
+              (tỉ số {board.blue}–{board.red})
             </span>
           )}
         </span>
@@ -233,8 +233,8 @@ function FightCard({
             )}
             {objectives.map((event) => (
               <span key={event.id} className="esp-fight-chip" data-side={event.side}>
-                <ObjectiveIcon objective={event.objective} size={16} /> {OBJECTIVE_NAMES[event.objective]} ·{" "}
-                {team(event.side).shortName}
+                <ObjectiveIcon objective={event.objective} size={16} /> {OBJECTIVE_NAMES[event.objective]}{" "}
+                <b>{team(event.side).shortName}</b>
               </span>
             ))}
           </span>
@@ -281,7 +281,7 @@ function FightCard({
                 <ObjectiveIcon objective={event.objective} size={16} />
                 <span className="esp-num type-meta">{formatClock(event.at)}</span>
                 <span className="min-w-0 flex-1 truncate">
-                  {OBJECTIVE_NAMES[event.objective]} · {team(event.side).shortName}
+                  {OBJECTIVE_NAMES[event.objective]} <b>{team(event.side).shortName}</b>
                 </span>
                 {onEditObjective && (
                   <Button type="button" size="xs" variant="ghost" onClick={() => onEditObjective(event)}>
@@ -323,7 +323,7 @@ function ObjectiveLine({
         <span className="esp-num">{formatClock(event.at)}</span>
         <ObjectiveIcon objective={event.objective} size={18} />
         <span>
-          {OBJECTIVE_NAMES[event.objective]} · <b>{game.sides[event.side].team.shortName}</b>
+          {OBJECTIVE_NAMES[event.objective]} <b>{game.sides[event.side].team.shortName}</b>
         </span>
       </button>
       {active && (

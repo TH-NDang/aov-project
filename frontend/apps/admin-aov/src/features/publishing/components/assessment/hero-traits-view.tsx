@@ -122,7 +122,7 @@ function TraitRow({
                 <SkillArtwork skill={skill} heroId={heroId} className="size-5" />
                 <span className="font-medium text-foreground">
                   {skillLabel(skill)}
-                  <span className="sr-only"> · {name}</span>
+                  <span className="sr-only">: {name}</span>
                 </span>
                 {note && <span className="min-w-0 truncate">{note}</span>}
               </>

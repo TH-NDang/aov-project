@@ -1,7 +1,7 @@
 import { useWarehouseText } from "./warehouse-view"
 import { cardChangeKinds, WarehouseBadges as CatalogChangeBadges } from "./warehouse-view"
 import { useEffect, useState, type CSSProperties } from "react"
-import { ChevronDown, Clock3 } from "lucide-react"
+import { ChevronDown, Clock3, Layers } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@aov/ui/components/collapsible"
 import { cn } from "@aov/ui/lib/utils"
@@ -125,10 +125,10 @@ function SpellCard({
     entry.revision.state === "PUBLISHED" &&
       !entry.revision.effectiveFromPatchVariantId &&
       t("Chưa rõ patch", "Patch unknown"),
+    entry.revision.state === "DRAFT" && t("Nháp", "Draft"),
     entry.revision.state === "DRAFT" &&
-      (entry.revision.effectiveFromPatchVariantId
-        ? t("Nháp", "Draft")
-        : t("Nháp · Chưa gắn patch", "Draft · No patch yet")),
+      !entry.revision.effectiveFromPatchVariantId &&
+      t("Chưa gắn patch", "No patch yet"),
   ].filter((mark): mark is string => !!mark)
   return (
     <div
@@ -164,8 +164,8 @@ function SpellCard({
             {spellKeepsCharges(content) && t(" giữa hai lần dùng", " between casts")}
           </span>
           {content.states.length > 1 && (
-            <span>
-              <span aria-hidden>· </span>
+            <span className="inline-flex items-center gap-1">
+              <Layers aria-hidden className="size-3.5 shrink-0" />
               {t(`${content.states.length} dạng`, `${content.states.length} forms`)}
             </span>
           )}

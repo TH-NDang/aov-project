@@ -163,7 +163,7 @@ test("a prize recorded in two units reads in the one the reader uses and reveals
   )
   assert.match(spaced(shown()?.textContent), /^22\.000\.000 VND/)
   await fire(shown()!, "click")
-  assert.match(spaced(popup()?.textContent), /Số tiền gốc948 USD · 22\.000\.000 VND/)
+  assert.match(spaced(popup()?.textContent), /Số tiền gốc948 USD \/ 22\.000\.000 VND/)
   assert.doesNotMatch(spaced(popup()?.textContent), /Tỷ giá/, "nothing was converted")
   assert.deepEqual(requests, [])
 })
@@ -250,7 +250,7 @@ test("a final table reads each prize at the rate of the day the tournament ended
   )
   assert.match(
     first!,
-    /Đội A.*10\.000\.000 VND \(Số tiền gốc: 425,19 USD · 10\.000\.000 VND\)/,
+    /Đội A.*10\.000\.000 VND \(Số tiền gốc: 425,19 USD \/ 10\.000\.000 VND\)/,
     "the recorded amount, not a conversion",
   )
   assert.match(second!, /Đội B.*3\.948\.577 VND \(Số tiền gốc: 170,08 USD, Tỷ giá ngày 02\/03\/2020\)/)

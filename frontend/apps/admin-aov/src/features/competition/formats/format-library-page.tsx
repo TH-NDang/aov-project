@@ -23,6 +23,7 @@ import { STAGE_TEMPLATES, STAGE_TEMPLATE_LABELS, templateStages } from "../model
 import { Chip, Notice, Panel, type Tone } from "../workspace/parts"
 import { FormatEditorSheet, type FormatDraft } from "./format-editor-sheet"
 import { FormatFlow, FormatSequence } from "./format-flow"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 const STANDING_TONES: Record<ReturnType<typeof standingOfUse>, Tone> = { same: "ok", differs: "warn", changed: "info" }
 
@@ -171,7 +172,7 @@ function FormatDetail({
   return (
     <Panel
       title={format.name}
-      meta={`Sửa ${dateLabel(format.updatedAt)}${format.editedByName ? ` · ${format.editedByName}` : ""}`}
+      meta={`Sửa ${dateLabel(format.updatedAt)}${format.editedByName ? ` bởi ${format.editedByName}` : ""}`}
       action={
         access.canWrite && (
           <div className="flex flex-wrap gap-2">
@@ -200,7 +201,10 @@ function FormatDetail({
         {format.note && <p className="type-body">{format.note}</p>}
         <FormatFlow stages={format.stages} />
         <section className="grid gap-2" aria-label="Dùng ở">
-          <h3 className="type-label text-muted-foreground">Dùng ở · {format.uses.length}</h3>
+          <h3 className="type-label text-muted-foreground">
+            Dùng ở
+            <MetaCount value={format.uses.length} />
+          </h3>
           {format.uses.length ? (
             <ul className="divide-y rounded-lg border">
               {format.uses.map((use) => {

@@ -159,7 +159,7 @@ export function MatchPanel({
             </a>
           ) : record?.content.sourceUrl ? (
             <a className="underline" href={record.content.sourceUrl} target="_blank" rel="noreferrer">
-              Chưa có video · {hostOf(record.content.sourceUrl)}
+              Chưa có video ({hostOf(record.content.sourceUrl)})
             </a>
           ) : (
             "Chưa gắn video"
@@ -395,7 +395,7 @@ function ResultForm({
     >
       <div className="grid gap-4 md:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid gap-2">
-          <span className="type-label">Tỷ số · BO{match.bestOf}</span>
+          <span className="type-label">Tỷ số (BO{match.bestOf})</span>
           <div className="flex items-center gap-2">
             <Input
               aria-label={`Số ván thắng của ${names[0]}`}

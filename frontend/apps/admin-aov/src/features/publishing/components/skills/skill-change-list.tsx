@@ -69,7 +69,8 @@ export function SkillChangeList<T>({
                   <Swords aria-hidden className="size-5 shrink-0 text-muted-foreground" />
                 )}
                 <h4 id={titleId} className="type-section-title min-w-0 break-words">
-                  {[slot, name, form].filter(Boolean).join(" · ")}
+                  {[slot, name].filter(Boolean).join(": ")}
+                  {form && ` (${form})`}
                 </h4>
               </header>
               <ul className="mx-3 divide-y">{group.entries.map((entry) => renderRow(entry, skill))}</ul>

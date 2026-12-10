@@ -2295,6 +2295,7 @@ Portrait, Head và Cover được quản lý trên backend, nhóm theo tướng 
 Mỗi chủ thể/vai trò có một ảnh chính và nhiều ảnh ứng viên; giữ nguyên mọi file khác tên, gồm
 `-1`, `-2`, không tự bỏ ảnh vì bytes giống nhau. Chọn ảnh chính không làm mất ảnh cũ. Danh sách
 hiển thị cả trường hợp chưa có ảnh để biên tập viên bổ sung; nguồn và ghi chú đọc từ Media.
+Admin đặt phần này trong Quản lý tệp, tab Ảnh tướng (`/files?tab=heroes`): mỗi tướng một thẻ, trang phục mở ngay trong thẻ.
 
 Ảnh theo section revision của tướng, cùng quy tắc bản nháp/xuất bản hiện có. Chỉnh ảnh của snapshot
 đã xuất bản phải tạo bản nháp cập nhật hình ảnh, không sửa lịch sử. Thư viện chọn snapshot chưa hủy

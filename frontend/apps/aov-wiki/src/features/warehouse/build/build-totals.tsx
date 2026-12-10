@@ -57,8 +57,8 @@ export function BuildTotals({
               {both && (
                 <small>
                   {text(
-                    `đồ ${value(total.items, total.unit)} · ngọc ${value(total.arcana, total.unit)}`,
-                    `items ${value(total.items, total.unit)} · arcana ${value(total.arcana, total.unit)}`,
+                    `đồ ${value(total.items, total.unit)} + ngọc ${value(total.arcana, total.unit)}`,
+                    `items ${value(total.items, total.unit)} + arcana ${value(total.arcana, total.unit)}`,
                   )}
                 </small>
               )}

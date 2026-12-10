@@ -121,7 +121,7 @@ export function BuildPicks({
           <PickCard
             key={`${source.captureId}:${build.contentKey}`}
             build={build}
-            label={source.builds.length > 1 ? `${source.sourceLabel} · ${at + 1}` : source.sourceLabel}
+            label={source.builds.length > 1 ? `${source.sourceLabel} #${at + 1}` : source.sourceLabel}
             current={sameBuild(buildQueryOf(build), current)}
             catalog={catalog}
             onApply={onApply}

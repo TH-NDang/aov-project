@@ -46,11 +46,11 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
 | `python export_games.py <file> "<tên giải>" ...` | Trên laptop: xuất các ván của các giải, kèm giờ loạt trận và đội hình hai đội, cho `RECORDER_GAMES` |
 | `python derive.py <file kết quả> ...` | Tính lại lối đi từ dữ liệu thô đã lưu, không tải lại video |
 | `python fights_all.py <thư mục kết quả cũ>` | Giao tranh từ các lần tỉ số mạng tăng trong kết quả đọc trước đây |
-| `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa |
+| `python patches.py` | Gom mọi kết quả thành `out/patches.jsonl`: mỗi ván một dòng các phần có thể điền. Ô tuyển thủ mà dữ liệu ván ghi cho người khác với video được liệt kê vào `out/seat_conflicts.jsonl` (kèm nguồn: thẻ chọn hay bảng trong trận) để người quản trị xem, không sửa. Ván tìm thấy trong video được ghép với ván trong dữ liệu theo thời lượng nên có thể ghép nhầm: khi phần lớn tướng đọc được trên thẻ chọn (ít nhất 6) không có trong lượt chọn của ván ghi, ván đó không được điền gì và được liệt kê vào `out/wrong_records.jsonl` |
 | `python apply_fills.py check\|apply [giải]` | Trên VPS: điền phần còn trống vào ván thật, có sổ ghi để chạy tiếp. Phần điền được nắn theo quy tắc của máy chủ: mỗi món chỉ một lần trong lối lên đồ (lần mua lại bị bỏ), tối đa 6 món giữ cuối trận, giao tranh và tạm dừng nằm trong thời lượng ván, giây của lượt cấm chọn không lùi và nằm trước giờ bắt đầu, tướng của đội hình phải có trong lượt chọn của đội. Ván máy chủ vẫn từ chối vì nội dung được ghi vào `ledger.refused.jsonl` và giữ nguyên; lỗi khác (quyền, xung đột phiên bản) dừng lần chạy. Lần ghi sau dùng sổ riêng (`FILLS_LEDGER`) và chỉ ra sổ các lần trước (`FILLS_EARLIER`, cách nhau bằng `:`): phần nào lần trước đã điền vào một ván thì không điền lại, để phần người quản trị đã xoá vẫn trống |
 | `python show_build.py <đầu mã ván>` | In lối đi trang bị đã đọc, kèm tên trang bị |
 | `python side_check.py` | Trên laptop: liệt kê vào `out/side_check.jsonl` các ván mà tên tuyển thủ đọc trên thẻ phần lớn thuộc đội ghi ở bên kia (có thể ghi đảo bên), để người quản trị xem; không sửa gì |
-| `python faces.py sheet` | Gom ảnh thẻ chọn mà bộ đọc không nhận ra tướng thành các tấm `out/faces_sheet_<k>.png`, mỗi ảnh một số, kèm ảnh tướng mà dữ liệu ván để lại cho thẻ đó nếu chỉ còn một |
+| `python faces.py sheet` | Gom ảnh thẻ chọn và ảnh tròn tướng cấm mà bộ đọc không nhận ra tướng thành các tấm `out/faces_sheet_<k>.png`, mỗi ảnh một số, kèm ảnh tướng mà dữ liệu ván để lại cho thẻ đó nếu chỉ còn một |
 | `python faces.py name <số> <mã tướng>` / `faces.py guesses <số> ...` | Giữ ảnh đó làm ngoại hình cũ của tướng được đặt tên (hoặc tướng đoán bên cạnh), trong `faces/known/<id tướng>/`; bộ đọc so cả ảnh này từ lần sau |
 | `python grab.py <videoId> <giây> [đầu:cuối:bước]` | Lưu khung hình để soi bằng mắt |
 
@@ -71,6 +71,18 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   thẻ; cách đọc giống hệt, chỉ khác chỗ đặt thẻ (`CAM_LAYOUTS` trong `draft.py`), và tên dọc được đọc để ghi tuyển thủ.
   Vì thẻ không có biểu tượng tướng, cấm chọn kiểu này chỉ được nhận ra nhờ hàng cấm: nếu khung đầu tiên đã có tướng bị
   cấm, bộ đọc lùi thêm từng 2 phút (tối đa ba lần) để không mất các lượt đầu.
+- **Cấm chọn hai cột (2020–2021)**: phát sóng ĐTDV 2020 và RPL 2021 vẽ cấm chọn thành hai cột dọc hai mép hình, đội
+  xanh bên trái. Mỗi cột có năm hàng chọn, lấp từ trên xuống theo thứ tự chọn: trước lượt là tên tuyển thủ, sau lượt là
+  ảnh tướng ở mép ngoài và tên tướng viết trên tên tuyển thủ. Tướng cấm là ảnh tròn cạnh nhãn "BAN" (giai đoạn 1 ở
+  trên, giai đoạn 2 giữa hàng 3 và 4), về phía giữa hình (VN) hay về phía mép (Thái Lan). Với giải đến 2021, khi biểu
+  tượng tướng không tìm ra cấm chọn, bộ đọc đọc chữ của hai cột (`column_draft.py`) trên các khung của lượt nhìn thô,
+  rồi một khung mỗi 5 giây quanh các khung có cấm chọn. Lượt của một tướng chọn là khung đầu tiên tên nó hiện trong
+  hàng; tướng hiện rồi bị thay ở cùng hàng là rê chuột. Sau lượt cuối, đội đổi tướng giữa các tuyển thủ: tướng giữ
+  lượt của nó, còn tuyển thủ lấy theo hàng mới. Ảnh tròn được so với ảnh tướng (cả ảnh cũ), có màu, ở vài mức phóng
+  to, trên khung cuối, rồi tính giây trên các khung trước; ảnh không chắc được lưu vào `faces/unread/<ván>/ban-…png`
+  để người quản trị đặt tên. Ván trước 2021 thường không ghi tướng cấm: lượt cấm đọc được vẫn giữ, và khi điền cấm
+  chọn, đội chưa có danh sách cấm lấy các tướng cấm trong lượt của đội (khi công bố, máy chủ đòi mọi tướng cấm trong
+  lượt có trong danh sách cấm của đội).
 - **Tướng ghi bằng tên, ngoại hình cũ**: ván nhập từ Liquipedia (phần lớn 2017–2019, và The Joker, Batman, Payna đến
   2023) ghi tướng bằng tên, không có mã. Bộ đọc đổi tên ra tướng trong danh mục (bỏ dấu, hoa thường, kiểu dấu nháy,
   dấu cách; bảng tên nhập của Admin; tên cũ trong lịch sử tướng như The Joker là Stuart, Batman là Kaine) để so, và khi

@@ -160,8 +160,8 @@ export function ItemRecipeView<E extends Item>({
                   {t("Nguyên liệu", "Ingredients")} {gold(total)}
                   {fee !== null && (
                     <>
-                      {" · "}
-                      {t("Phí ghép", "Build fee")} {gold(fee)}
+                      {" + "}
+                      {t("phí ghép", "build fee")} {gold(fee)}
                     </>
                   )}
                 </p>

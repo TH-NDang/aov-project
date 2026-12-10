@@ -69,7 +69,7 @@ export function StageEditor({
           onChange={setStage}
           options={(["EARLY", "MID"] as const).map((value) => ({
             value,
-            label: `${STAGE_LABEL[value]} · ${stages.find((entry) => entry.stage === value)?.unitCodes.length ?? 0}`,
+            label: `${STAGE_LABEL[value]} (${stages.find((entry) => entry.stage === value)?.unitCodes.length ?? 0})`,
           }))}
         />
         <Button

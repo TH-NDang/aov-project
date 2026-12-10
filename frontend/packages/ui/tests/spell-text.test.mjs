@@ -20,7 +20,7 @@ test("only a talent with more than one charge tells how many it keeps and how of
   assert.equal(spellChargesText({ maxCharges: null, chargeRechargeSeconds: null }, "vi-VN"), null)
   assert.equal(
     spellChargesText({ maxCharges: 2, chargeRechargeSeconds: 45 }, "vi-VN"),
-    "Tích trữ 2 lần · mỗi lần hồi 45 giây",
+    "Tích trữ 2 lần, mỗi lần hồi 45 giây",
   )
   assert.equal(spellChargesText({ maxCharges: 2, chargeRechargeSeconds: null }, "en-US"), "Holds 2 charges")
 })

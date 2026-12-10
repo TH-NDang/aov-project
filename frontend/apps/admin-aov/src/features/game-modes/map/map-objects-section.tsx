@@ -93,7 +93,7 @@ export function MapObjectsSection({ content, saved, setContent, image, upload }:
             icon: <ObjectThumb object={entry} src={image(entry.iconAssetId)} />,
             meta: entry.family
               ? `Dạng của ${content.objects.find((head) => head.code === entry.family)?.name ?? entry.family}`
-              : `${entry.positions.length} vị trí${entry.iconAssetId ? "" : " · chưa có biểu tượng"}`,
+              : `${entry.positions.length} vị trí${entry.iconAssetId ? "" : ", chưa có biểu tượng"}`,
             warn: !entry.family && entry.positions.length === 0,
           })),
       }))}

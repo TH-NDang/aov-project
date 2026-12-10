@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { WikiIcon } from "../../../components/wiki-icon"
+import { HeroGlyph } from "../../../components/hero-glyph"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { heroCatalogQuery, type HeroDetail } from "../../../lib/hero-api"
 import { HERO_POSITIONS, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { relatedHeroes } from "../model/hero-related"
@@ -40,7 +42,17 @@ export function HeroRelated({ hero }: { hero: HeroDetail }) {
           {lanes.length
             ? text("Tướng cùng vị trí", "Heroes in the same lane")
             : text("Tướng tương tự", "Similar heroes")}
-          {lanes.length > 0 && <small>{lanes.map((lane) => lane.label).join(" · ")}</small>}
+          {lanes.length > 0 && (
+            <small>
+              <MetaFacts
+                facts={lanes.map((lane) => ({
+                  key: lane.value,
+                  value: lane.label,
+                  icon: <HeroGlyph name={lane.glyph} />,
+                }))}
+              />
+            </small>
+          )}
         </h2>
         <Link className="wiki-hero-section-more" to={scope.href(library)}>
           {text("Xem tất cả", "See all")}

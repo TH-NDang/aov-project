@@ -231,7 +231,7 @@ export function TranslationEditor({
                   <WithReference<TextRow> read={(other) => other?.[field]}>
                     {section === "SKILLS" && field === "summary" ? (
                       <SkillSummaryField
-                        label={`${translationFieldLabel(section, field)} · ${translationLanguageLabel(targetLocale)}`}
+                        label={`${translationFieldLabel(section, field)} bằng ${translationLanguageLabel(targetLocale)}`}
                         value={target?.summary ?? ""}
                         onChange={(text) =>
                           onChange(updateTranslation(section, value, group.key, targetLocale, field, text))
@@ -239,7 +239,7 @@ export function TranslationEditor({
                       />
                     ) : (
                       <Field
-                        label={`${translationFieldLabel(section, field)} · ${translationLanguageLabel(targetLocale)}`}
+                        label={`${translationFieldLabel(section, field)} bằng ${translationLanguageLabel(targetLocale)}`}
                         value={target?.[field] ?? ""}
                         required={field === "name" && !!target}
                         multiline={field !== "name" && field !== "title" && field !== "condition"}

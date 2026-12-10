@@ -24,6 +24,7 @@ import { ItemPicker, type ItemMark } from "./item-picker"
 import type { ShopTab } from "../../model/item-shop"
 import { takenTimes, type Suggested } from "../../model/suggestions"
 import { SuggestionStrip, SuggestionTile } from "./suggestion-strip"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 /** What can be open in the path: the catalogue, or the menu of an item. */
 export type OpenPart = "catalogue" | `item:${string}`
@@ -200,7 +201,7 @@ export function BuildPath({
       className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
     >
       <Plus size={16} aria-hidden="true" /> Thêm món
-      {now != null && <span className="esp-num">· {formatClock(now)}</span>}
+      {now != null && <MetaCount value={formatClock(now)} />}
     </button>
   )
   const chooser = pending && (

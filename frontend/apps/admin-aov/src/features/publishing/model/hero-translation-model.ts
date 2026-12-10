@@ -113,5 +113,5 @@ export function translationStatus(content: Content, locale: string) {
 export function translationStatusLabel(progress: ReturnType<typeof translationStatus>) {
   if (!progress.totalFields) return "Chưa có nội dung nguồn"
   if (!progress.missing.length) return "Đủ nội dung"
-  return progress.exists ? `Đã dịch một phần · còn ${progress.missing.length} mục` : "Chưa có bản dịch"
+  return progress.exists ? `Đã dịch một phần, còn ${progress.missing.length} mục` : "Chưa có bản dịch"
 }

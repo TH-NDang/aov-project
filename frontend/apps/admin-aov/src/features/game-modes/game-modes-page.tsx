@@ -135,7 +135,7 @@ export function GameModesPage() {
 
 /** The single state an editor acts on: what readers see now, and whether a draft is waiting. */
 function modeState(mode: AdminSummary): { label: string; tone: "live" | "draft" | "none" } {
-  if (mode.published && mode.draft) return { label: "Đã xuất bản · có nháp mới", tone: "draft" }
+  if (mode.published && mode.draft) return { label: "Đã xuất bản, có nháp mới", tone: "draft" }
   if (mode.published) return { label: "Đã xuất bản", tone: "live" }
   if (mode.draft) return { label: "Nháp, chưa xuất bản", tone: "draft" }
   return { label: "Chưa có nội dung", tone: "none" }
@@ -168,7 +168,7 @@ function ModeRow({ mode }: { mode: AdminSummary }) {
         <strong className="type-body truncate">{mode.name}</strong>
         <span className="type-meta truncate">
           {mode.code}
-          {mode.order != null && ` · thứ tự ${mode.order}`}
+          {mode.order != null && `, thứ tự ${mode.order}`}
         </span>
         <span className="flex flex-wrap items-center gap-1.5">
           <span className={`type-meta rounded-full px-2 py-0.5 ${TONE_CLASS[state.tone]}`}>{state.label}</span>

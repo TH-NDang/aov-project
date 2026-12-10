@@ -233,5 +233,5 @@ export function subjectLabel(subjects: readonly VideoSubject[] | undefined, vide
   const own = subjects?.find((subject) => subjectId(subject) === wanted)
   if (video.subjectKind !== "SKIN") return own?.name ?? video.subjectId
   const hero = subjects?.find((subject) => subject.kind === "HERO" && subject.id === video.subjectId)
-  return `${hero?.name ?? "Tướng chưa rõ"} · ${own?.name ?? video.subjectKey}`
+  return `${hero?.name ?? "Tướng chưa rõ"} › ${own?.name ?? video.subjectKey}`
 }

@@ -207,7 +207,7 @@ export function ItemRecipe({
         <p className="type-meta">
           {total === null
             ? "Chưa đủ giá nguyên liệu để tính tổng."
-            : `Tổng giá nguyên liệu · ${total.toLocaleString(locale)} vàng`}
+            : `Tổng giá nguyên liệu: ${total.toLocaleString(locale)} vàng`}
         </p>
       )}
     </section>

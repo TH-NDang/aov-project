@@ -209,7 +209,7 @@ test("spell cards expose both state icons, open details and collapse legacy entr
     assert.doesNotMatch(card.textContent!, /Xem chi tiết/)
     assert.equal(card.textContent!.match(/Trừng trị/g)?.length, 1)
     // As on the Wiki: the clock line reads the seconds, the word for them is only spoken, and the forms are counted.
-    assert.match(card.textContent!, /Hồi chiêu10 giây· 2 dạng/)
+    assert.match(card.textContent!, /Hồi chiêu10 giây2 dạng/)
     assert.equal(card.querySelector(".sr-only")?.textContent, "Hồi chiêu")
     assert.doesNotMatch(card.textContent!, /Lv 1|Đang có/)
     assert.deepEqual(
@@ -307,7 +307,7 @@ test("archived spells stay separate, gameplay revisions require a patch, and lat
     }
     await render(<SecondaryEditor {...props} />)
     await tab("Lịch sử")
-    assert.match(document.body.textContent ?? "", /Chưa rõ patch · hồ sơ lưu trữ/)
+    assert.match(document.body.textContent ?? "", /Chưa rõ patch, hồ sơ lưu trữ/)
     await click("Xuất bản")
     assert.equal(published, 1)
     await render(
@@ -346,7 +346,7 @@ test("archived spells stay separate, gameplay revisions require a patch, and lat
     })
     assert.equal(recordButton.disabled, false)
     await click("Ghi nhận lịch sử")
-    await waitFor(() => document.body.textContent?.includes("Đã loại bỏ · 2026-10-15"), "The removal is recorded")
+    await waitFor(() => document.body.textContent?.includes("Đã loại bỏ: 2026-10-15"), "The removal is recorded")
     assert.equal(document.querySelector('a[href="https://example.com/evidence"]')?.getAttribute("rel"), "noreferrer")
   })
 })
@@ -381,7 +381,7 @@ test("baseline spell publication needs no invented patch and corrections retain 
     }
     await render(<SecondaryEditor {...props} missingFields={["effectiveFromPatchVariantId"]} allowPatchChange />)
     await tab("Lịch sử")
-    assert.match(document.querySelector('[role="status"]')?.textContent ?? "", /Chưa rõ patch · bản nhập dữ liệu/)
+    assert.match(document.querySelector('[role="status"]')?.textContent ?? "", /Chưa rõ patch, bản nhập dữ liệu/)
     await click("Sửa phụ trợ")
     assert.match(document.body.textContent ?? "", /không phải xác nhận mục được thêm ở mùa hiện tại/)
     await click("Xuất bản")
@@ -482,7 +482,7 @@ test("patch history can compare published unscoped baselines without offering dr
       )
       assert.match(
         options().find((option) => option.value === "baseline")?.textContent ?? "",
-        /v1 · Nhập dữ liệu, chưa rõ patch/,
+        /v1: Nhập dữ liệu, chưa rõ patch/,
       )
 
       await choose("Bản dữ liệu đã xuất bản", "baseline")
