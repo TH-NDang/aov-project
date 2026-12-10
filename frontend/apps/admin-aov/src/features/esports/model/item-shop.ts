@@ -1,4 +1,5 @@
 import type { BuildStep, ItemCategory, Lane, Reference } from "@aov/community-contracts"
+import { ONE_PER_BUILD_GROUPS } from "@aov/ui/lib/build-items"
 import { MIN_TIER, type ItemGroup, type ItemIndex } from "./build"
 
 /** A group of the game's shop a picker browses by, as a tab; the items no group holds have one of their own. */
@@ -7,8 +8,11 @@ export type ShopTab = { code: string; name: string; iconUrl?: string | null }
 /** The tab of the items the shop of the wiki puts in no group. */
 export const OTHER_TAB = ":other"
 
-/** Groups whose items come along with any build, so they say nothing of the kind of build a player goes for. */
-const ALONGSIDE = new Set(["toc-chay", "di-rung", "phu-tro"])
+/**
+ * Groups whose items come along with any build, so they say nothing of the kind of build a player goes for: the groups
+ * a build holds one item of (boots, the jungle item, the support item).
+ */
+const ALONGSIDE = new Set<string>(ONE_PER_BUILD_GROUPS)
 
 /** The group a lane starts on, while a player has nothing recorded yet. */
 const LANE_START: Partial<Record<Lane, string>> = { JUNGLE: "di-rung", SUPPORT: "phu-tro", MID: "phep" }

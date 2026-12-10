@@ -1,0 +1,54 @@
+# Luật chọn build: trang bị, phù hiệu, bảng ngọc
+
+Mọi chỗ cho chọn một phần của build (trang Build của Wiki, "Bộ đề cử" trong Admin, phần ghi trận) đọc luật từ một chỗ chung trong `packages/ui/src/lib`. Đổi luật ở đó thì mọi nơi đổi theo. Chỗ chọn mới sau này cũng phải gọi các hàm này, không tự viết lại.
+
+Nguyên tắc chung: **bộ chọn chỉ đưa ra thứ còn lắp được**. Thứ không lắp được thì không hiện, để mắt người dùng đi thẳng vào chỗ còn trống. Cái đã lắp vẫn hiện để gỡ ra được.
+
+## Bảng ngọc: `@aov/ui/lib/arcana-page`
+
+- Mỗi màu (đỏ, tím, xanh) có **10 ô**: `ARCANA_PAGE_SLOTS`. Bảng chỉ dùng ngọc cấp III: `ARCANA_PAGE_TIER`.
+- Màu còn chỗ: bộ chọn đưa ra mọi ngọc của màu đó.
+- Màu đã đủ 10: bộ chọn **không đưa ra ngọc mới** của màu đó, chỉ còn các ngọc đang lắp để bớt hoặc gỡ. Muốn đổi loại thì bớt một viên trước.
+- Thêm ngọc thì chỉ lấp phần còn trống, không vượt 10 (`addArcana`, `fillArcana`).
+- Bảng đọc từ nơi khác (đường dẫn, bộ đã lưu) được cắt về đúng luật (`fitArcanaPage`).
+
+Hàm chính: `arcanaChoices` (bộ chọn đưa ra gì), `arcanaPlaced`, `arcanaRoom`, `openArcanaColor` (màu tiếp theo còn chỗ).
+
+## Trang bị: `@aov/ui/lib/build-items`
+
+- Một tướng giữ **6 món**: `BUILD_ITEM_SLOTS`.
+- Ba nhóm cửa hàng chỉ được giữ **một món**: giày (`toc-chay`), đồ đi rừng (`di-rung`), đồ phụ trợ (`phu-tro`). Danh sách ở `ONE_PER_BUILD_GROUPS`.
+- Các món khác được giữ hai món giống nhau, như bộ đề cử trong game vẫn làm.
+- Khi build đã có giày ở ô khác, bộ chọn không đưa ra đôi giày nào nữa, và tab nhóm giày cũng ẩn. Chọn lại chính ô đang giữ giày thì đổi được giày.
+- Trong phần ghi trận, thứ được tính là món đang giữ lúc mua: món đã bán không tính, món ghép từ món cũ thì món cũ không tính. Muốn đổi giày thì đánh dấu bán đôi cũ trước.
+
+Hàm chính: `itemFits`, `itemChoices`, `fitBuildSlots`.
+
+Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ngày 10/12/2026) có giày ở 151 bộ, đồ đi rừng ở 28 bộ, đồ phụ trợ ở 40 bộ, và không bộ nào có hai món cùng một trong ba nhóm này.
+
+## Phù hiệu: `@aov/ui/lib/enchantment-set`
+
+- 5 ô: ba ô đầu là cấp I, II, III của nhánh chính.
+- Hai ô phụ lấy từ nhánh khác nhánh chính. Ô phụ đầu là cấp I. Ô phụ thứ hai là cấp II **cùng nhánh** với ô đầu, hoặc cấp I của **nhánh khác**.
+- Ô phụ thứ hai chỉ mở khi ô đầu đã có phù hiệu.
+
+Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
+
+## Nơi dùng
+
+| Nơi | Ngọc | Trang bị | Phù hiệu |
+|---|---|---|---|
+| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) |
+| Admin, "Bộ đề cử" | `build-arcana-page.tsx` | `build-card.tsx` | `EnchantmentSetBuilder` (dùng chung) |
+| Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` |
+| Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | |
+
+## Kiểm tra tự động
+
+Lint "a build limit is declared once, in the shared build rules" (`packages/ui/lint/build-limits.ts`) chạy trong `lint` của cả bốn gói. Nó báo lỗi khi một file khác ba file trên khai báo lại một giới hạn:
+
+- hằng số dạng số mang tên có `STONE`, `ARCANA`, `SLOT` hoặc `HELD`;
+- một danh sách có từ hai mã nhóm `toc-chay`, `di-rung`, `phu-tro` trở lên;
+- một hàm `pairsWith` khác.
+
+Gặp lỗi này thì import giới hạn từ file chung thay vì khai báo lại.

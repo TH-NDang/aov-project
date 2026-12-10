@@ -1,16 +1,8 @@
 import { useMemo, type CSSProperties } from "react"
 import { arcanaSectorCenter, arcanaSlotPlace } from "@aov/ui/lib/arcana-wheel"
 import { useWikiContext } from "../../context/wiki-context"
-import {
-  ARCANA_PAGE_SLOTS,
-  addPieces,
-  byColor,
-  fillColor,
-  pageTotals,
-  type PageArcana,
-  type PagePiece,
-  type PageTotal,
-} from "./build/arcana-page-model"
+import { ARCANA_PAGE_SLOTS, addArcana, fillArcana, type ArcanaPiece } from "@aov/ui/lib/arcana-page"
+import { byColor, colorsOf, pageTotals, type PageArcana, type PageTotal } from "./build/arcana-page-model"
 import {
   ARCANA_COLORS,
   ARCANA_FAMILIES,
@@ -119,14 +111,14 @@ function ArcanaScene({ scene, leaving }: { scene: ArcanaScene; leaving: boolean 
 function sceneOf(
   key: string,
   family: ArcanaFamily,
-  page: PagePiece[],
+  page: ArcanaPiece[],
   pool: WarehouseArcana[],
   arcana: PageArcana[],
 ): ArcanaScene {
   const ordered = byColor(page, arcana)
   const lines = ARCANA_COLORS.map((color) => {
     const pictures = ordered.flatMap((piece) => {
-      const entry = pool.find((candidate) => candidate.code === piece.code)
+      const entry = pool.find((candidate) => candidate.code === piece.id)
       return entry?.content.color === color
         ? Array.from({ length: piece.count }, () => warehouseImage(entry) ?? null)
         : []
@@ -139,7 +131,7 @@ function sceneOf(
     }
   })
   const level = page.reduce(
-    (total, piece) => total + piece.count * (pool.find((entry) => entry.code === piece.code)?.content.tier ?? 0),
+    (total, piece) => total + piece.count * (pool.find((entry) => entry.code === piece.id)?.content.tier ?? 0),
     0,
   )
   return { key, family, lines, totals: pageTotals(page, arcana), level }
@@ -151,15 +143,16 @@ function sceneOf(
  */
 function samplePages(pool: WarehouseArcana[], arcana: PageArcana[], tier: number, locale: string) {
   const rows = arcanaRows(pool, { color: "", tier: String(tier), stats: [] }, locale)
+  const colorOf = colorsOf(arcana)
   return ARCANA_FAMILIES.flatMap((family) => {
-    let page: PagePiece[] = []
+    let page: ArcanaPiece[] = []
     for (const color of ARCANA_COLORS) {
       const inColor = rows.filter(({ entry }) => entry.content.color === color)
       const own = inColor.filter((row) => row.family === family)
       const picks = (own.length ? own : inColor).map(({ entry }) => entry)
       if (picks.length > 1 && own.length > 1)
-        page = addPieces(addPieces(page, arcana, picks[0].code, 7), arcana, picks[1].code, 3)
-      else if (picks[0]) page = fillColor(page, arcana, picks[0].code)
+        page = addArcana(addArcana(page, colorOf, picks[0].code, 7), colorOf, picks[1].code, 3)
+      else if (picks[0]) page = fillArcana(page, colorOf, picks[0].code)
     }
     const scene = sceneOf(family, family, page, pool, arcana)
     return scene.lines.every((line) => line.slots.every(Boolean)) ? [scene] : []

@@ -6,7 +6,8 @@ import { warehouseName, type WarehouseEntry, type WarehouseKind } from "../../..
 import { ARCANA_COLORS } from "../use-item-catalog"
 import { WarehouseArtwork } from "../warehouse-artwork"
 import { ArcanaColorArt, arcanaColorName } from "../warehouse-parts"
-import { ARCANA_PAGE_SLOTS, colorCount, readArcanaPage } from "./arcana-page-model"
+import { ARCANA_PAGE_SLOTS, arcanaPlaced } from "@aov/ui/lib/arcana-page"
+import { colorsOf, readArcanaPage } from "./arcana-page-model"
 import { BUILD_PARTS, type BuildPart } from "./build-model"
 import type { BuildCatalog } from "./use-build-catalog"
 import "./build-plate.css"
@@ -53,6 +54,7 @@ export function BuildPlate({
   const set = (query.set ?? "").split(",").map((code) => catalog.enchantment.get(code))
   const hasSet = set.length === 5 && set.every(Boolean)
   const page = readArcanaPage(query.slots, catalog.arcana.arcana)
+  const colorOf = colorsOf(catalog.arcana.arcana)
   const spell = query.spell ? catalog.spell.get(query.spell) : undefined
   const filled = items.filter(Boolean).length
   const placed = page.reduce((total, piece) => total + piece.count, 0)
@@ -117,10 +119,10 @@ export function BuildPlate({
             key={color}
             className="wiki-build-plate-gem"
             data-color={color}
-            aria-label={`${arcanaColorName(color, locale)} ${colorCount(page, catalog.arcana.arcana, color)}`}
+            aria-label={`${arcanaColorName(color, locale)} ${arcanaPlaced(page, colorOf, color)}`}
           >
             <ArcanaColorArt color={color} />
-            {colorCount(page, catalog.arcana.arcana, color)}
+            {arcanaPlaced(page, colorOf, color)}
           </span>
         )),
       )}

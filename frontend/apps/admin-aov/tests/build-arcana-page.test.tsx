@@ -1,0 +1,74 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import type { EntityReference } from "@aov/ui/lib/entity-rich-text"
+import type { BuildReferences } from "../src/features/builds/build-references"
+import type { BuildDraft } from "../src/features/builds/builds-model"
+import { button, click, render, waitFor, withDom } from "./fixtures/dom"
+
+withDom()
+
+const { BuildArcanaPage } = await import("../src/features/builds/build-arcana-page")
+
+const arcana = (id: string, name: string, color: string, statKeys: string[]) => ({
+  entity: {
+    id,
+    kind: "arcana",
+    translations: [{ locale: "vi-VN", name, aliases: [], description: "" }],
+  } as EntityReference,
+  color,
+  statKeys,
+})
+const ARCANA = [
+  arcana("r-ad", "Đỏ III Công vật lý", "RED", ["physical-attack"]),
+  arcana("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED", ["critical-chance"]),
+  arcana("p-hp", "Tím III Máu tối đa", "PURPLE", ["max-health"]),
+]
+const references: BuildReferences = {
+  lookup: (kind, id) => ARCANA.find((entry) => kind === "arcana" && entry.entity.id === id)?.entity,
+  options: { item: [], enchantment: [], arcana: ARCANA.map((entry) => entry.entity), spell: [] },
+  onArcanaPage: () => true,
+  arcana: (id) => ARCANA.find((entry) => entry.entity.id === id),
+  arcanaLoaded: true,
+  itemGroup: () => null,
+}
+
+/** The page drawn with the arcana given, and every page it was changed to since. */
+async function pageOf(value: BuildDraft["arcana"]) {
+  const changes: BuildDraft["arcana"][] = []
+  const view = await render(
+    <BuildArcanaPage value={value} references={references} onChange={(next) => changes.push(next)} />,
+  )
+  return { view, changes }
+}
+
+test("a full color has no way to add another arcana, and a color with room does", async () => {
+  const { view } = await pageOf([{ arcanaId: "r-ad", quantity: 10 }])
+  const red = view.container.querySelector('[data-arcana="RED"]')!
+  const purple = view.container.querySelector('[data-arcana="PURPLE"]')!
+  assert.equal(button("Thêm ngọc Đỏ", red), undefined)
+  assert.ok(button("Thêm ngọc Tím", purple))
+  assert.match(red.textContent ?? "", /10\/10/)
+})
+
+test("an arcana added to a color takes its free slots and never more than ten", async () => {
+  const { view, changes } = await pageOf([{ arcanaId: "r-ad", quantity: 6 }])
+  const red = view.container.querySelector('[data-arcana="RED"]')!
+  await click(button("Thêm ngọc Đỏ", red), "add button")
+  await click(await waitFor(() => button("Đỏ III Tỉ lệ chí mạng")), "arcana choice")
+  assert.deepEqual(changes.at(-1), [
+    { arcanaId: "r-ad", quantity: 6 },
+    { arcanaId: "r-crit", quantity: 4 },
+  ])
+})
+
+test("a piece taken off a color leaves the rest of the page as it was", async () => {
+  const { view, changes } = await pageOf([
+    { arcanaId: "r-ad", quantity: 10 },
+    { arcanaId: "p-hp", quantity: 10 },
+  ])
+  await click(button("Bớt một viên Đỏ III Công vật lý", view.container), "step down")
+  assert.deepEqual(changes.at(-1), [
+    { arcanaId: "r-ad", quantity: 9 },
+    { arcanaId: "p-hp", quantity: 10 },
+  ])
+})

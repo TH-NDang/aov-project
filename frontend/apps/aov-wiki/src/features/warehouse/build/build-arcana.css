@@ -278,6 +278,12 @@
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
+/* A full color offers nothing new; one line says how to change it. */
+.wiki-arcana-picker-full {
+  margin: 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
 .wiki-arcana-picker-group {
   display: grid;
   gap: 6px;

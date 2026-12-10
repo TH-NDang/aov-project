@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { itemFits } from "@aov/ui/lib/build-items"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { itemMatchesCategory } from "@aov/ui/lib/item-layout"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
@@ -23,7 +24,8 @@ const byPrice = (a: WarehouseItem, b: WarehouseItem) =>
 /**
  * The six item slots and the shop beside them, as the game's own item screen: pick a slot, then an item of a shop
  * group puts it there and moves on to the next empty slot. Finished items come first; the parts they are made of
- * follow, since a build may hold one, such as a jungle item.
+ * follow, since a build may hold one, such as a jungle item. The shop offers only what fits beside the other slots
+ * (`itemFits`): with boots in another slot no boots are shown, and a group with nothing left to offer hides its tab.
  */
 export function BuildItems({
   items,
@@ -42,18 +44,29 @@ export function BuildItems({
     [catalog.itemGroups],
   )
   const chosen = items[slot] ? catalog.item.get(items[slot]!) : undefined
+  // What the other slots hold: an item fits the chosen slot only beside them.
+  const held = items.map((code, at) =>
+    code && at !== slot ? { group: catalog.item.get(code)?.content.categoryCode } : null,
+  )
+  const fits = (entry: WarehouseItem) => itemFits(held, { group: entry.content.categoryCode })
+  const offered = groups.filter((group) =>
+    catalog.items.some((entry) => itemMatchesCategory(entry, group.code) && fits(entry)),
+  )
   const [category, setCategory] = useState<string | null>(null)
-  const shown = category ?? chosen?.content.categoryCode ?? groups[0]?.code ?? ""
+  const wanted = category ?? chosen?.content.categoryCode
+  const shown = offered.find((group) => group.code === wanted)?.code ?? offered[0]?.code ?? ""
   const [search, setSearch] = useState("")
   const parts = useMemo(
     () => new Set(catalog.items.flatMap((entry) => entry.content.components.map((part) => part.itemId))),
     [catalog.items],
   )
-  const pool = catalog.items
-    .filter((entry) =>
-      search.trim() ? matchesWarehouseSearch(entry, search, locale) : itemMatchesCategory(entry, shown),
-    )
-    .sort(byPrice)
+  const found = catalog.items.filter((entry) =>
+    search.trim() ? matchesWarehouseSearch(entry, search, locale) : itemMatchesCategory(entry, shown),
+  )
+  const pool = found.filter(fits).sort(byPrice)
+  // A search that only found what the build holds elsewhere says where that is, rather than that nothing matched.
+  const heldAt =
+    found.length && !pool.length ? held.findIndex((other) => other?.group === found[0]!.content.categoryCode) : -1
   const sections = [
     { key: "finished", title: text("Đồ hoàn chỉnh", "Finished items"), entries: pool.filter((e) => !parts.has(e.id)) },
     { key: "parts", title: text("Đồ thành phần", "Components"), entries: pool.filter((e) => parts.has(e.id)) },
@@ -132,7 +145,7 @@ export function BuildItems({
       </div>
       <div className="wiki-build-shop-bar">
         <div className="wiki-build-shop-groups" role="group" aria-label={text("Nhóm cửa hàng", "Shop groups")}>
-          {groups.map((group) => (
+          {offered.map((group) => (
             <button
               key={group.code}
               type="button"
@@ -193,7 +206,12 @@ export function BuildItems({
       ))}
       {!sections.length && (
         <p className="wiki-build-shop-none" role="status">
-          {text("Không có món nào khớp.", "No item matches.")}
+          {heldAt >= 0
+            ? text(
+                `Ô ${heldAt + 1} đã giữ món cùng nhóm, mỗi bộ chỉ một. Chọn ô đó để đổi.`,
+                `Slot ${heldAt + 1} holds an item of this group, one per build. Pick that slot to change it.`,
+              )
+            : text("Không có món nào khớp.", "No item matches.")}
         </p>
       )}
     </div>

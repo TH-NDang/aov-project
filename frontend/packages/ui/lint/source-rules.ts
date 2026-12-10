@@ -7,6 +7,7 @@ import { loginStylesheets, loginTokenOffenders } from "./login-theme-tokens.ts"
 import { newRestyles, RESTYLE_HINT } from "./stylesheet-owners.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
 import { newUntranslated, UNTRANSLATED_HINT } from "./ui-text.ts"
+import { BUILD_LIMIT_HINT, BUILD_LIMIT_HOMES, buildLimitOffenders } from "./build-limits.ts"
 
 const library = join(import.meta.dirname, "..")
 const source = join(library, "src")
@@ -30,6 +31,14 @@ function pixels(value: number, unit: string) {
 const minimumPx = 12
 
 const rules: Rule[] = [
+  {
+    name: "a build limit is declared once, in the shared build rules",
+    hint: BUILD_LIMIT_HINT,
+    files: files(source, /\.tsx?$/).filter(
+      (path) => !BUILD_LIMIT_HOMES.some((home) => path.endsWith(join("lib", home))),
+    ),
+    offenders: buildLimitOffenders,
+  },
   {
     name: "shared text is never smaller than 12px",
     hint: "Use text-xs (12px) or a type-* style.",

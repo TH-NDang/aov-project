@@ -1,6 +1,7 @@
 import type { GameplayIconName } from "../components/gameplay-icons"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { foldSearchText } from "@aov/ui/lib/search-text"
+import { ROLE_ITEM_GROUPS } from "@aov/ui/lib/build-items"
 
 /**
  * Item entries keep their stats and effects as free text in the description: a "+60 <stat>" line for each stat, then
@@ -880,8 +881,7 @@ export interface ItemSimilarity<T> {
 const SIMILAR_MINIMUM_SCORE = 4
 const MISMATCH_PENALTY = 4
 /** Only one item of these can be carried, by the role that needs it, so they rarely replace an ordinary item. */
-const ROLE_LIMITED_CATEGORIES = new Set(["phu-tro", "di-rung"])
-const isRoleLimited = (profile: ItemProfile) => ROLE_LIMITED_CATEGORIES.has(profile.category ?? "")
+const isRoleLimited = (profile: ItemProfile) => ROLE_ITEM_GROUPS.some((group) => group === profile.category)
 
 /**
  * Items of the same tier that play alike, the alternatives a reader weighs against the one they are looking at.

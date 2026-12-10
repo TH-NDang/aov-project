@@ -3,18 +3,17 @@ import type { ArcanaAllocation, Catalog, Loadout, Reference } from "@aov/communi
 import { ChevronRight, Minus, Plus, X } from "lucide-react"
 import { ArcanaMark } from "@aov/ui/components/arcana-mark"
 import { Button } from "@aov/ui/components/button"
+import { ARCANA_PAGE_SLOTS, ARCANA_PAGE_TIER } from "@aov/ui/lib/arcana-page"
 import { arcanaSymbolGroups, arcanaSymbolLabel, arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmAction } from "@/components/confirm-dialog"
 import {
   ARCANA_COLORS,
-  ARCANA_PAGE_TIER,
-  STONES_PER_COLOR,
   TIER_NUMERALS,
-  arcanaColorLocked,
   arcanaLabel,
   arcanaStatus,
   isArcanaColor,
+  offeredStones,
   pickArcana,
   stepArcana,
   stonesOf,
@@ -97,7 +96,8 @@ function StoneSteps({
 
 /**
  * One colour of the page: how many of its ten stones are recorded and which, each with its count. The colour itself
- * opens the stones of tier III it may hold, so their pictures are only laid out once asked for.
+ * opens the stones of tier III it may hold, so their pictures are only laid out once asked for. A full colour offers
+ * nothing new (`offeredStones`): it opens nothing, and its stones are stepped down or taken off where they are listed.
  */
 function ColorRow({
   color,
@@ -124,7 +124,7 @@ function ColorRow({
 }) {
   const total = stonesOf(value.entries, color)
   const chosen = value.entries.filter((entry) => entry.color === color)
-  const locked = arcanaColorLocked(value.entries, color)
+  const full = total >= ARCANA_PAGE_SLOTS
   // Stones of a lower tier recorded before tier III became the only choice, or typed by hand, are not among the
   // choices; they stay listed apart so they can still be seen and removed.
   // Stones that look alike sit together, as in the picker.
@@ -151,7 +151,7 @@ function ColorRow({
         <StoneSteps
           name={name}
           entry={entry}
-          full={total >= STONES_PER_COLOR}
+          full={full}
           onStep={(delta) =>
             onChange((loadout) =>
               withEntries(loadout, stepArcana(loadout.entries, indexOfEntry(loadout.entries, entry, sameColor), delta)),
@@ -167,36 +167,41 @@ function ColorRow({
     )
   }
 
+  const meter = (
+    <>
+      <ArcanaMark color={color} className="size-5 shrink-0" />
+      <span className="type-label">{label}</span>
+      <span
+        className="h-1 min-w-0 flex-1 rounded-full bg-muted"
+        style={{
+          backgroundImage: `linear-gradient(90deg, var(--arcana) ${(total / ARCANA_PAGE_SLOTS) * 100}%, transparent 0)`,
+        }}
+        aria-hidden="true"
+      />
+      <span className={cn("esp-num", full ? "font-semibold" : "text-muted-foreground")}>
+        {total}/{ARCANA_PAGE_SLOTS}
+      </span>
+    </>
+  )
   const anchor = (
     <button
       type="button"
       data-color={color}
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-label={`${label}: ${total} trên ${STONES_PER_COLOR} viên`}
+      aria-label={`${label}: ${total} trên ${ARCANA_PAGE_SLOTS} viên`}
       onClick={onOpen}
       className={cn(
         "flex h-9 w-full items-center gap-2 rounded-md px-1.5 text-left text-xs focus-visible:outline-2 focus-visible:outline-ring",
         open ? chosenTile : "hover:bg-muted",
       )}
     >
-      <ArcanaMark color={color} className="size-5 shrink-0" />
-      <span className="type-label">{label}</span>
-      <span
-        className="h-1 min-w-0 flex-1 rounded-full bg-muted"
-        style={{
-          backgroundImage: `linear-gradient(90deg, var(--arcana) ${(total / STONES_PER_COLOR) * 100}%, transparent 0)`,
-        }}
-        aria-hidden="true"
-      />
-      <span className={cn("esp-num", total === STONES_PER_COLOR ? "font-semibold" : "text-muted-foreground")}>
-        {total}/{STONES_PER_COLOR}
-      </span>
+      {meter}
       <ChevronRight size={14} className="shrink-0 text-muted-foreground" aria-hidden />
     </button>
   )
 
-  const groups = arcanaSymbolGroups(color, options, (stone) => stone.statKeys)
+  const groups = arcanaSymbolGroups(color, offeredStones(value.entries, color, options), (stone) => stone.statKeys)
   const tile = (stone: Reference) => {
     const entry = chosen.find((candidate) => candidate.selection.id === stone.id)
     const name = arcanaLabel(stone.name)
@@ -206,15 +211,14 @@ function ColorRow({
         type="button"
         data-stone={stone.code}
         aria-pressed={!!entry}
-        disabled={!entry && locked}
         title={entry ? stone.name : `${stone.name}: lấy hết số viên còn trống của màu này`}
         onClick={() => {
           onChange((loadout) => withEntries(loadout, pickArcana(loadout.entries, stone)))
           onClose()
         }}
         className={cn(
-          "flex min-h-11 min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-xs leading-4 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40",
-          entry ? chosenTile : "hover:bg-muted disabled:hover:bg-transparent",
+          "flex min-h-11 min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-xs leading-4 focus-visible:outline-2 focus-visible:outline-ring",
+          entry ? chosenTile : "hover:bg-muted",
         )}
       >
         <ReferenceIcon reference={stone} name={name} size={28} />
@@ -225,38 +229,42 @@ function ColorRow({
   }
 
   return (
-    <li data-arcana={color} className="min-w-0 rounded-lg border p-1">
-      <SlotPicker
-        label={`Ngọc ${label}`}
-        hint={`${total}/${STONES_PER_COLOR} viên, ngọc cấp III`}
-        inline={inline}
-        open={open}
-        onClose={onClose}
-        anchor={anchor}
-      >
-        {/* Stones that look alike sit together, under the stats they share, once the catalogue says what each gives. */}
-        <div className="grid gap-1.5" role="group" aria-label={`Chọn ngọc ${label}`}>
-          {groups.map((group) => (
-            <div key={group.symbol ?? "other"} className="grid gap-1">
-              {groups.length > 1 && (
-                <p className="flex items-center gap-1.5 px-1.5 pt-0.5 text-xs leading-4 font-medium text-muted-foreground">
-                  {group.symbol && <ArcanaMark color={color} symbol={group.symbol} className="size-4 shrink-0" />}
-                  {group.symbol ? arcanaSymbolLabel(color, group.symbol, "vi") : "Chưa rõ chỉ số"}
-                </p>
-              )}
-              <div className="grid grid-cols-2 gap-1">{group.entries.map(tile)}</div>
-            </div>
-          ))}
-        </div>
-        {!options.length && (
-          <p className="px-1.5 py-2 text-xs text-muted-foreground">Danh mục chưa có ngọc cấp III màu này.</p>
-        )}
-        {locked && (
-          <p className="px-1.5 pt-1 text-xs text-muted-foreground">
-            Đã đủ {STONES_PER_COLOR} viên chia nhiều loại. Bớt một loại để thêm loại khác.
-          </p>
-        )}
-      </SlotPicker>
+    <li data-arcana={color} data-full={full || undefined} className="min-w-0 rounded-lg border p-1">
+      {full ? (
+        <p
+          className="flex h-9 w-full items-center gap-2 px-1.5 text-xs"
+          aria-label={`${label}: đủ ${ARCANA_PAGE_SLOTS} viên`}
+        >
+          {meter}
+        </p>
+      ) : (
+        <SlotPicker
+          label={`Ngọc ${label}`}
+          hint={`${total}/${ARCANA_PAGE_SLOTS} viên, ngọc cấp III`}
+          inline={inline}
+          open={open}
+          onClose={onClose}
+          anchor={anchor}
+        >
+          {/* Stones that look alike sit together, under the stats they share, once the catalogue says what each gives. */}
+          <div className="grid gap-1.5" role="group" aria-label={`Chọn ngọc ${label}`}>
+            {groups.map((group) => (
+              <div key={group.symbol ?? "other"} className="grid gap-1">
+                {groups.length > 1 && (
+                  <p className="flex items-center gap-1.5 px-1.5 pt-0.5 text-xs leading-4 font-medium text-muted-foreground">
+                    {group.symbol && <ArcanaMark color={color} symbol={group.symbol} className="size-4 shrink-0" />}
+                    {group.symbol ? arcanaSymbolLabel(color, group.symbol, "vi") : "Chưa rõ chỉ số"}
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-1">{group.entries.map(tile)}</div>
+              </div>
+            ))}
+          </div>
+          {!options.length && (
+            <p className="px-1.5 py-2 text-xs text-muted-foreground">Danh mục chưa có ngọc cấp III màu này.</p>
+          )}
+        </SlotPicker>
+      )}
       {offered.length > 0 && <ul className="space-y-0.5">{offered.map((entry, at) => line(entry, at, false))}</ul>}
       {elsewhere.length > 0 && (
         <ul className="space-y-0.5" aria-label={`Ngọc ${label} đã ghi ngoài cấp III`}>
@@ -288,9 +296,13 @@ function ArcanaSuggestions({
 }) {
   const stones = useMemo(() => catalog.arcana.filter((stone) => stone.tier === ARCANA_PAGE_TIER), [catalog.arcana])
   const found = suggested(suggestions.part, stones, stones.length)
-  const picks = ARCANA_COLORS.flatMap((color) =>
-    found.filter(({ reference }) => reference.color === color.code).slice(0, SUGGESTED_PER_COLOR),
-  )
+  // A full colour offers nothing new, here as in its picker.
+  const picks = ARCANA_COLORS.flatMap((color) => {
+    const offered = new Set(offeredStones(value.entries, color.code, stones).map((stone) => stone.id))
+    return found
+      .filter(({ reference }) => reference.color === color.code && offered.has(reference.id))
+      .slice(0, SUGGESTED_PER_COLOR)
+  })
   const page = firstCombo(suggestions.part, (combo) => arcanaPage(combo, stones))
   if (!picks.length && !page) return null
   const stone = (entry: ArcanaAllocation) => `${entry.selection.id}:${entry.count}`
@@ -383,7 +395,7 @@ export function ArcanaEditor({
   return (
     <section data-part="arcana" className="space-y-2" aria-label="Bảng ngọc">
       <header className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1">
-        <LoadoutStatus status={status} progress={`${total}/${STONES_PER_COLOR * ARCANA_COLORS.length}`} />
+        <LoadoutStatus status={status} progress={`${total}/${ARCANA_PAGE_SLOTS * ARCANA_COLORS.length}`} />
         <span className="ml-auto">
           <HiddenToggle hidden={hidden} label="bảng ngọc" onToggle={() => void toggleHidden()} />
         </span>
