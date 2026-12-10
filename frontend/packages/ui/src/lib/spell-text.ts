@@ -45,6 +45,6 @@ export function spellChargesText(content: SpellCharges, locale: string) {
   const holds = say(`Tích trữ ${content.maxCharges} lần`, `Holds ${content.maxCharges} charges`)
   const recharge = content.chargeRechargeSeconds
   return recharge
-    ? `${holds} · ${say(`mỗi lần hồi ${formatGameNumber(recharge)} giây`, `one back every ${formatGameNumber(recharge)} s`)}`
+    ? `${holds}, ${say(`mỗi lần hồi ${formatGameNumber(recharge)} giây`, `one back every ${formatGameNumber(recharge)} s`)}`
     : holds
 }

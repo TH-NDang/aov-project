@@ -124,11 +124,11 @@ export function applicationName(clientId: string) {
   }
 }
 
-/** "Chrome/130.0" + "Windows" "10" → "Chrome 130 · Windows 10"; null when Keycloak gave no device details. */
+/** "Chrome/130.0" + "Windows" "10" → "Chrome 130, Windows 10"; null when Keycloak gave no device details. */
 export function deviceName(device: AccountSession["device"]) {
   if (!device) return null
   // Keycloak reports "Chrome/152.0.7977"; the major version is enough to recognise a browser.
   const browser = device.browser?.replace(/^([^/]+)\/(\d+).*$/, "$1 $2") ?? null
   const os = [device.os, device.osVersion].filter((part) => part && part !== "Other" && part !== "Unknown").join(" ")
-  return [browser, os].filter(Boolean).join(" · ") || null
+  return [browser, os].filter(Boolean).join(", ") || null
 }
