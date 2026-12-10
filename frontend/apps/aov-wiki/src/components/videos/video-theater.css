@@ -553,6 +553,11 @@
   grid-template-columns: 22px 112px minmax(0, 1fr);
   gap: 10px;
   min-height: 72px;
+  /* The row brought into view on each step stops under the pinned head and player, not behind them. */
+  scroll-margin-top: calc(48px + min(100vw * 9 / 16, 45dvh) + 8px);
+}
+.wiki-video-theater.public-bottom-drawer:has(.wiki-video-theater-stage[data-portrait]) .wiki-video-theater-row {
+  scroll-margin-top: calc(48px + 62dvh + 8px);
 }
 
 @media (prefers-reduced-motion: reduce) {
