@@ -2933,6 +2933,7 @@ Không truyền bộ lọc thì giữ hành vi cũ.
 ```http
 GET /api/wiki/v1/heroes/{heroId}/shop?region=VN&at=2026-09-20
 GET /api/wiki/v1/hero-prices?region=VN
+GET /api/wiki/v1/hero-releases?region=VN
 GET /api/wiki/v1/admin/heroes/{heroId}/shop?region=VN
 PUT /api/wiki/v1/admin/heroes/{heroId}/shop?region=VN
 PUT /api/wiki/v1/admin/heroes/{heroId}/shop/skins/{skinKey}?region=VN
@@ -2955,6 +2956,12 @@ DELETE /api/wiki/v1/admin/heroes/{heroId}/shop/skins/{skinKey}/{capturedOn}?regi
 một tướng trả, để thư viện tướng hiện giá trong khung xem nhanh và xếp theo giá vàng hay quân huy. Trả `{region, at,
 prices: [{heroId, availability, goldPrice, voucherPrice, capturedOn}]}`, mỗi tướng một dòng, không phân trang. Mốc còn
 chờ xem lại không tính; tướng chưa có mốc đã xác nhận không có dòng. Chỉ nhận `region`; tham số lạ trả 400.
+
+`GET /hero-releases?region=VN` công khai (10/12/2026, ADR-053): ngày ra mắt của mọi tướng trong thị trường cho thư
+viện tướng, `{region, releases: [{heroId, releasedOn, datePrecision, sourceUrl}]}`, xếp theo `heroId`, không phân
+trang. Tướng nhiều dạng có một dòng cho mỗi dạng, theo id của dạng; tướng chưa ghi ngày không có dòng. `sourceUrl` là
+nguồn đầu tiên mà ngày dựa vào, không bao giờ là nguồn đối chiếu, và bị bỏ khi không có. Chỉ nhận `region`; tham số lạ
+hay mã thị trường sai trả 400.
 
 `price` là `null` khi chưa có thông tin. PUT giá nhận `availability` (bắt buộc), `goldPrice`, `voucherPrice`, `capturedOn` (mặc định hôm nay), `needsReview`, `note`. PUT trang phục nhận `method` (bắt buộc), `voucherPrice` (chỉ giữ khi `VOUCHER`), `eventName` (chỉ giữ khi `EVENT`), `capturedOn`, `needsReview`, `note`. Giá trị lạ trả 422, tướng hoặc trang phục không tồn tại trả 404.
 

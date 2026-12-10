@@ -256,6 +256,17 @@ public class HeroReleases {
         return releases.findHeroRelease(heroId, region).map(HeroReleases::published).orElse(null);
     }
 
+    /** Every hero's own release in a market, for the hero library; a hero with none recorded has no entry. */
+    public HeroReleaseView.Heroes publishedHeroes(String region) {
+        requireRegion(region);
+
+        var entries = releases.findByRegionCodeAndSkinKeyIsNullOrderByHeroId(region).stream()
+                .map(row -> new HeroReleaseView.HeroEntry(row.getHeroId(), row.getReleasedOn(),
+                        row.getDatePrecision(), row.mainSourceUrl()))
+                .toList();
+        return new HeroReleaseView.Heroes(region, entries);
+    }
+
     /** The recorded release of each skin of these heroes in a market, keyed by hero and then skin. */
     public Map<UUID, Map<String, HeroReleaseView.Public>> publishedSkins(Collection<UUID> heroIds, String region) {
         if (heroIds.isEmpty() || !region.matches(MARKET)) {

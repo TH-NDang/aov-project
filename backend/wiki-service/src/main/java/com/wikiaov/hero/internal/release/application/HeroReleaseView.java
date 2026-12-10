@@ -55,6 +55,23 @@ public final class HeroReleaseView {
     ) {
     }
 
+    /** Every hero's own release in a market, for the hero library to show and order. */
+    public record Heroes(
+            String region,
+            List<HeroEntry> releases
+    ) {
+    }
+
+    /** One hero's release as readers see it; a hero with forms has one per form, keyed by the form's id. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record HeroEntry(
+            UUID heroId,
+            LocalDate releasedOn,
+            HeroHistoryDatePrecision datePrecision,
+            @Nullable String sourceUrl
+    ) {
+    }
+
     /** What readers see: the date, as much of it as is known, and the source it rests on. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Public(

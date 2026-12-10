@@ -39,14 +39,18 @@ Dữ liệu hiện có không trả lời được câu "ra mắt khi nào":
 - Nhập hàng loạt qua `POST admin/hero-releases/import`: tối đa 500 dòng một lần trong một transaction, dòng đã ghi chỉ
   bị sửa khi `replace` là `true`, nên chạy lại một lần nhập không ghi đè chỗ biên tập viên đã sửa tay.
 - API công khai: danh mục trang phục thêm `release` cho mỗi trang phục; lịch sử tướng thêm `release` của tướng theo
-  tham số `region`. Ghi chú nội bộ không ra ngoài.
+  tham số `region`; `GET /hero-releases?region=` trả ngày ra mắt của mọi tướng (mỗi dạng một dòng) cho thư viện tướng.
+  Ghi chú nội bộ không ra ngoài.
 - Wiki:
   - Thư viện Trang phục bỏ bộ chọn patch và hàng "Trang phục mới ở bản X", luôn đọc danh mục hiện tại.
   - Thêm cách xếp **Ngày ra mắt** (`?sort=release`): mỗi tháng một mục, mới nhất trước, thanh nhảy theo năm, trang phục
     chưa rõ ngày ở cuối.
   - Ảnh bìa giới thiệu trang phục ra mắt gần nhất; hàng "Mới ra mắt" dưới ảnh bìa thay hàng theo patch. Khi chưa có ngày
     nào, ảnh bìa giữ cách chọn theo ngày như trước.
-  - Xem trang phục hiện tháng ra mắt.
+  - Xem trang phục hiện tháng ra mắt và liên kết "Nguồn".
+  - Thư viện tướng thêm cách xếp **Ngày ra mắt** (`?sort=release`): mới nhất trước, mỗi năm một thẻ mở đầu, thẻ tướng
+    hiện ngày thay dòng vai trò, tướng chưa rõ ngày ở cuối. Tướng nhiều dạng lấy ngày của dạng ra sớm nhất. Khung xem
+    nhanh có dòng "Ra mắt"; đầu trang tướng có "Ra mắt" cạnh giá, kèm liên kết nguồn, theo dạng đang xem.
   - Lịch sử tướng (ADR-044) dùng ngày ra mắt đã ghi cho mốc ra mắt: thay ngày tính từ patch nếu có, thêm mốc ra mắt nếu
     chưa có. Dấu ấn biên tập `RELEASE` hoặc `REPLACED` vẫn đứng trên cùng.
 - Mỗi ngày ghi **nhiều nguồn** theo loại (bài cập nhật, bài viết chính thức, video kênh chính thức, đối chiếu, khác),

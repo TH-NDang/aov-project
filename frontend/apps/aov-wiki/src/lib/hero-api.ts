@@ -19,6 +19,7 @@ export const heroKeys = {
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
+  releases: (region: string) => ["wiki", "hero-releases", region] as const,
   history: (heroId: string, locale: string, region: string) =>
     ["wiki", "hero-history", heroId, locale, region] as const,
   statRules: ["wiki", "hero-stat-rules"] as const,
@@ -402,6 +403,21 @@ export interface HeroPriceIndex {
     voucherPrice: number | null
     capturedOn: string
   }[]
+}
+
+/** When each hero came out in a market (ADR-053); a hero with forms has one entry per form, by the form's id. */
+export interface HeroReleaseIndex {
+  region: string
+  releases: (Release & { heroId: string })[]
+}
+
+export function heroReleasesQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.releases(region),
+    queryFn: ({ signal }) => wikiGet<HeroReleaseIndex>(`/hero-releases?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
 }
 
 export function heroPricesQuery(region: string) {

@@ -38,6 +38,11 @@ function newerFirst(a: string, b: string) {
   return b.localeCompare(a)
 }
 
+/** Two releases newer first: by section (a year-only date after its year's months), then by day within a month. */
+export function newerRelease(a: Release, b: Release) {
+  return newerFirst(releaseSection(a), releaseSection(b)) || b.releasedOn.localeCompare(a.releasedOn)
+}
+
 /** Skins newest first by month; within a month the finest rank first, then heroes A–Z. */
 export function byRelease(skins: readonly SkinEntry[], locale: string) {
   const { compare } = new Intl.Collator(locale, { numeric: true, sensitivity: "base" })

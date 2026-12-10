@@ -192,6 +192,28 @@ class HeroReleasesTest {
     }
 
     @Test
+    void theHeroLibraryReadsEachHerosDateWithTheSourceItRestsOn() {
+        var hero = HeroRelease.record(HERO, null, "VN", new HeroRelease.Details(LocalDate.parse("2026-04-08"),
+                HeroHistoryDatePrecision.DAY,
+                List.of(source(HeroReleaseSourceKind.CROSS_CHECK, "https://fandom.example"),
+                        source(HeroReleaseSourceKind.PATCH_NOTE, "https://lienquan.example/patch")),
+                null), "issuer", "editor", NOW);
+        when(releases.findByRegionCodeAndSkinKeyIsNullOrderByHeroId("VN")).thenReturn(List.of(hero));
+
+        var read = service.publishedHeroes("VN");
+
+        assertThat(read.region()).isEqualTo("VN");
+        assertThat(read.releases()).containsExactly(new HeroReleaseView.HeroEntry(HERO, LocalDate.parse("2026-04-08"),
+                HeroHistoryDatePrecision.DAY, "https://lienquan.example/patch"));
+    }
+
+    @Test
+    void theHeroLibraryRefusesAMarketThatCannotExist() {
+        assertThatThrownBy(() -> service.publishedHeroes("vn; drop")).isInstanceOf(ApiException.class);
+        verify(releases, never()).findByRegionCodeAndSkinKeyIsNullOrderByHeroId(any());
+    }
+
+    @Test
     void anImportedCorrectionSendsAReviewedReleaseBackToReview() {
         var recorded = release(SKIN, "2026-11-27", HeroHistoryDatePrecision.DAY);
         recorded.review(true, "issuer", "owner", NOW);

@@ -2,7 +2,14 @@ import { useQuery } from "@tanstack/react-query"
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
-import { heroCatalogQuery, heroPricesQuery, heroRankingBoardQuery, type HeroListItem } from "../../../lib/hero-api"
+import {
+  heroCatalogQuery,
+  heroPricesQuery,
+  heroRankingBoardQuery,
+  heroReleasesQuery,
+  type HeroListItem,
+} from "../../../lib/hero-api"
+import type { Release } from "../../../lib/skin-release"
 import {
   HERO_CHANGE,
   HERO_DIFFICULTIES,
@@ -50,6 +57,7 @@ export function useHeroDirectory() {
   const query = useQuery(heroCatalogQuery(scope))
   const board = useQuery(heroRankingBoardQuery(scope.region))
   const shop = useQuery(heroPricesQuery(scope.region))
+  const dated = useQuery(heroReleasesQuery(scope.region))
   const changes = usePublishedChanges("HERO")
   const [searchParams, setSearchParams] = useSearchParams()
   const heroes = useMemo(() => query.data?.items ?? [], [query.data])
@@ -142,6 +150,18 @@ export function useHeroDirectory() {
     }
     return priced
   }, [shop.data, heroes])
+  const releases = useMemo(() => {
+    const known = new Map<string, Release>((dated.data?.releases ?? []).map((entry) => [entry.heroId, entry]))
+    // A hero that holds forms came out with its first form; each form keeps its own day (ADR-053).
+    for (const hero of heroes) {
+      const first = (hero.forms ?? [])
+        .map((form) => known.get(form.id))
+        .filter((release): release is Release => !!release)
+        .sort((a, b) => a.releasedOn.localeCompare(b.releasedOn))[0]
+      if (!known.has(hero.id) && first) known.set(hero.id, first)
+    }
+    return known
+  }, [dated.data, heroes])
   const sorts = useMemo(() => {
     const list: HeroSort[] = ["name"]
     if (heroes.some((hero) => typeof hero.difficulty === "number")) list.push("difficulty")
@@ -149,8 +169,9 @@ export function useHeroDirectory() {
     if ([...standings.values()].some((standing) => typeof standing.winRate === "number")) list.push("winRate")
     for (const currency of ["gold", "voucher"] as const)
       if (heroes.some((hero) => heroPriceIn(prices.get(hero.id), currency) !== null)) list.push(currency)
+    if (heroes.some((hero) => releases.has(hero.id))) list.push("release")
     return list
-  }, [heroes, standings, prices])
+  }, [heroes, standings, prices, releases])
   const requested = heroSortOf(searchParams.get("sort"))
   const sort = sorts.includes(requested) ? requested : "name"
   const runs = useMemo(
@@ -168,8 +189,10 @@ export function useHeroDirectory() {
           unpriced: wikiText(locale, "Chưa có giá", "No price"),
         },
         formatAmount: formatGameNumber,
+        releases,
+        undated: wikiText(locale, "Chưa rõ ngày", "No date yet"),
       }),
-    [heroes, sort, standings, prices, locale],
+    [heroes, sort, standings, prices, releases, locale],
   )
 
   const roleKey = searchParams.get("role") ?? ""
@@ -258,6 +281,7 @@ export function useHeroDirectory() {
     runs,
     standings,
     prices,
+    releases,
     visibleHeroes,
     toggleFilter,
     clearFilters,
