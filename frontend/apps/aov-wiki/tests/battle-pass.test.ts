@@ -12,7 +12,12 @@ import {
   titleCase,
   type PassSkin,
 } from "../src/lib/battle-pass.ts"
-import type { PassSeasonRow } from "../src/lib/battle-pass-seasons.ts"
+import {
+  PASS_SEASONS,
+  RETIRED_PASS_SKINS,
+  retiredPassSkin,
+  type PassSeasonRow,
+} from "../src/lib/battle-pass-seasons.ts"
 
 const CHANNEL = { id: "c", title: "Garena Liên Quân Mobile", handle: null, avatarUrl: null, pageCode: null, url: "" }
 
@@ -272,4 +277,21 @@ test("a pass's days read as the lists write them, with the year once unless it c
   assert.equal(passDays("2026-12-01", "2027-01-13", "en-US"), "Dec 1, 2026 – Jan 13, 2027")
   assert.equal(passOpenMonth("2026-01-01", "vi-VN"), "01/2026")
   assert.equal(passOpenMonth("2026-01-01", "en-US"), "Jan 2026")
+})
+
+test("each skin of a hero that left the game is a prize of some pass, and is found by the prize's hero and name", () => {
+  const references = new Set(
+    PASS_SEASONS.flatMap((row) => [
+      ...row.rewards.map(([, reference]) => reference),
+      ...row.picks.flatMap(([, references]) => references),
+      ...row.wheel,
+    ]),
+  )
+  for (const [reference, skin] of Object.entries(RETIRED_PASS_SKINS)) {
+    assert.ok(references.has(reference), reference)
+    const bar = reference.indexOf("|")
+    assert.equal(retiredPassSkin(reference.slice(0, bar), reference.slice(bar + 1)), skin)
+    assert.notEqual(skin.successor, reference.slice(0, bar))
+  }
+  assert.equal(retiredPassSkin("xeniel", "Đại chiến đỉnh cao"), undefined)
 })

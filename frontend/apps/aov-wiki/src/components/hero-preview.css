@@ -89,3 +89,9 @@
 .wiki-hero-preview-rates dd {
   font: 700 0.875rem/1.25rem var(--wiki-font-display);
 }
+
+.wiki-hero-preview-action {
+  display: flex;
+  border-top: 1px solid var(--aov-line);
+  padding-top: 10px;
+}

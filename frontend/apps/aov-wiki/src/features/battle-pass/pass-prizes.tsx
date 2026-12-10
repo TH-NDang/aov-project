@@ -4,7 +4,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { PassPrize, PassSeason } from "../../lib/battle-pass"
-import { PASS_SEASONS_SOURCE } from "../../lib/battle-pass-seasons"
+import { PASS_SEASONS_SOURCE, retiredPassSkin } from "../../lib/battle-pass-seasons"
 import type { SkinEntry } from "../../lib/skin-api"
 import { HeroPeek, MissingPeek, SkinPeek, type PeekHero } from "./prize-peek"
 import "./pass-prizes.css"
@@ -27,7 +27,8 @@ export const prizeSkins = (prizes: readonly PassPrize<SkinEntry>[]) =>
 
 /**
  * One prize as a small row: a square picture and its name. A skin opens the skin viewer, a hero its page; a skin the
- * Wiki does not have yet shows its hero's face in a dashed frame. Each shows a short look at it on hover.
+ * Wiki does not have yet shows its hero's face in a dashed frame, and one of a hero that left the game its own face.
+ * Each shows a short look at it on hover.
  */
 function PrizeChip({
   prize,
@@ -83,13 +84,26 @@ function PrizeChip({
         </Link>
       </HeroPeek>
     )
+  const retired = retiredPassSkin(prize.heroCode, prize.name)
   return (
-    <MissingPeek name={prize.name} heroCode={prize.heroCode} hero={hero}>
-      <span className="wiki-pass-prize" data-kind="missing">
-        {face}
+    <MissingPeek
+      name={prize.name}
+      heroCode={prize.heroCode}
+      hero={hero}
+      retired={retired}
+      successor={retired && heroes.get(retired.successor)}
+    >
+      <span className="wiki-pass-prize" data-kind={retired ? "retired" : "missing"}>
+        {retired ? (
+          <span className="wiki-pass-prize-picture">
+            <WikiImage frameWidth={48} src={retired.head} alt="" loading="lazy" decoding="async" />
+          </span>
+        ) : (
+          face
+        )}
         <span className="wiki-pass-prize-words">
           <strong>{prize.name}</strong>
-          <small>{hero?.name ?? prize.heroCode}</small>
+          <small>{retired?.heroName ?? hero?.name ?? prize.heroCode}</small>
         </span>
       </span>
     </MissingPeek>

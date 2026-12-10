@@ -8,6 +8,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { passDays, passMonth, type BattlePass } from "../../lib/battle-pass"
+import type { RetiredPassSkin } from "../../lib/battle-pass-seasons"
 import { heroCatalogQuery, heroPricesQuery, type HeroListItem } from "../../lib/hero-api"
 import type { HeroPrice } from "../../lib/hero-order"
 import type { SkinEntry } from "../../lib/skin-api"
@@ -40,31 +41,38 @@ export function usePeekHeroes() {
   }, [heroes.data, shop.data])
 }
 
-/** A hero prize: the hero library's preview on hover; the prize itself stays the link to the hero's page. */
-export function HeroPeek({ peek, children }: { peek?: PeekHero; children: ReactNode }) {
-  if (!peek) return children
-  return (
-    <HeroPreview hero={peek.hero} price={peek.price}>
-      {children}
-    </HeroPreview>
-  )
-}
-
-/** The way to a skin on its hero's page, which opens with the skin chosen in its skins section. */
-function HeroPageLink({ heroCode, skinKey }: { heroCode: string; skinKey?: string }) {
+/**
+ * The way on from a look: to a hero's page, or to a skin there, which the page opens with the skin chosen in its skins
+ * section (a skin has no page of its own on the Wiki).
+ */
+function PeekLink({ heroCode, skinKey, children }: { heroCode: string; skinKey?: string; children: ReactNode }) {
   const { href } = useWikiContext()
-  const text = useWikiText()
   return (
     <Link className="wiki-pass-peek-go" to={href(`/hero/${heroCode}`)} state={skinKey ? { skin: skinKey } : undefined}>
-      {text("Đến trang tướng", "Go to hero")}
+      {children}
       <WikiIcon name="arrow" size={14} />
     </Link>
   )
 }
 
+/** A hero prize: the hero library's preview on hover, with the way to the hero's page at its foot. */
+export function HeroPeek({ peek, children }: { peek?: PeekHero; children: ReactNode }) {
+  const text = useWikiText()
+  if (!peek) return children
+  return (
+    <HeroPreview
+      hero={peek.hero}
+      price={peek.price}
+      action={<PeekLink heroCode={peek.hero.code}>{text("Đến trang tướng", "Go to hero")}</PeekLink>}
+    >
+      {children}
+    </HeroPreview>
+  )
+}
+
 /**
  * A skin prize on hover: its wide artwork, name, hero and tier label, a button that opens it large in the viewer (as a
- * press on the prize does) and the way to its hero's page.
+ * press on the prize does) and the way to the skin on its hero's page.
  */
 export function SkinPeek({ skin, onOpen, children }: { skin: SkinEntry; onOpen: () => void; children: ReactNode }) {
   const text = useWikiText()
@@ -91,7 +99,9 @@ export function SkinPeek({ skin, onOpen, children }: { skin: SkinEntry; onOpen: 
               <WikiIcon name="expand" size={14} />
               {text("Xem lớn", "View large")}
             </button>
-            <HeroPageLink heroCode={skin.heroCode} skinKey={skin.skinKey} />
+            <PeekLink heroCode={skin.heroCode} skinKey={skin.skinKey}>
+              {text("Đến trang phục", "Go to skin")}
+            </PeekLink>
           </div>
         </div>
       </HoverCardContent>
@@ -99,19 +109,66 @@ export function SkinPeek({ skin, onOpen, children }: { skin: SkinEntry; onOpen: 
   )
 }
 
-/** A skin the Wiki lacks, on hover: its name, its hero, a word that it is not here yet, and the way to the hero. */
+/**
+ * A skin the Wiki lacks, on hover: its name, its hero, a word that it is not here yet, and the way to the hero. A skin
+ * of a hero that left the game shows its artwork with where it was found, names the hero that took its place, and
+ * leads to that hero instead.
+ */
 export function MissingPeek({
   name,
   heroCode,
   hero,
+  retired,
+  successor,
   children,
 }: {
   name: string
   heroCode: string
   hero?: HeroFace
+  retired?: RetiredPassSkin
+  /** The hero that replaced a retired skin's hero. */
+  successor?: HeroFace
   children: ReactNode
 }) {
   const text = useWikiText()
+  if (retired) {
+    const heir = successor?.name ?? retired.successor
+    return (
+      <HoverCard openDelay={OPEN_DELAY} closeDelay={CLOSE_DELAY}>
+        <HoverCardTrigger asChild>{children}</HoverCardTrigger>
+        <HoverCardContent side="top" sideOffset={8} className="wiki-pass-peek" data-kind="retired">
+          <span className="wiki-pass-peek-art">
+            <WikiImage frameWidth={320} src={retired.art} alt="" loading="lazy" decoding="async" />
+          </span>
+          <div className="wiki-pass-peek-body">
+            <p className="wiki-pass-peek-name">{name}</p>
+            <p className="wiki-pass-peek-hero">
+              <WikiImage
+                className="wiki-pass-peek-face"
+                frameWidth={24}
+                src={retired.head}
+                alt=""
+                placeholder={false}
+              />
+              {retired.heroName}
+            </p>
+            <p className="wiki-pass-peek-gap">
+              {text(`${retired.heroName} đã được thay bằng ${heir}.`, `${heir} replaced ${retired.heroName}.`)}
+            </p>
+            <p className="wiki-pass-peek-credit">
+              {text("Ảnh:", "Picture:")}{" "}
+              <a href={retired.source.url} target="_blank" rel="noreferrer">
+                {retired.source.label}
+              </a>
+            </p>
+            <div className="wiki-pass-peek-actions">
+              <PeekLink heroCode={retired.successor}>{text(`Đến trang ${heir}`, `Go to ${heir}`)}</PeekLink>
+            </div>
+          </div>
+        </HoverCardContent>
+      </HoverCard>
+    )
+  }
   return (
     <HoverCard openDelay={OPEN_DELAY} closeDelay={CLOSE_DELAY}>
       <HoverCardTrigger asChild>{children}</HoverCardTrigger>
@@ -126,7 +183,7 @@ export function MissingPeek({
             {text("Trang phục này chưa có trên Wiki.", "This skin is not on the Wiki yet.")}
           </p>
           <div className="wiki-pass-peek-actions">
-            <HeroPageLink heroCode={heroCode} />
+            <PeekLink heroCode={heroCode}>{text("Đến trang tướng", "Go to hero")}</PeekLink>
           </div>
         </div>
       </HoverCardContent>

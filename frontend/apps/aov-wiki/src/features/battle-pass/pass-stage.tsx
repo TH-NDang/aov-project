@@ -9,7 +9,7 @@ import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { passDays, passMonth, passVideoKindName, type BattlePass, type PassPrize } from "../../lib/battle-pass"
-import { PASS_NAMES, PASS_NOTES } from "../../lib/battle-pass-seasons"
+import { PASS_NAMES, PASS_NOTES, retiredPassSkin } from "../../lib/battle-pass-seasons"
 import type { SkinEntry } from "../../lib/skin-api"
 import { useDragScroll } from "../../lib/use-drag-scroll"
 import { LevelTag, PassPrizes } from "./pass-prizes"
@@ -41,7 +41,7 @@ function rewardsOf(pass: BattlePass<SkinEntry>): Reward[] {
 /**
  * One reward of a pass as a tall card: a skin's portrait with its name over its foot and the hero under it, opening the
  * skin viewer. A hero given as a reward links to its page; a skin the Wiki does not have yet shows its hero's face in a
- * dashed frame. The level that gives it sits on the card's corner, and a short look at the prize shows on hover.
+ * dashed frame, and one of a hero that left the game its own artwork. The level that gives it sits on the card's corner, and a short look at the prize shows on hover.
  */
 function RewardCard({
   reward,
@@ -88,18 +88,27 @@ function RewardCard({
     )
   }
   const hero = heroes.get(prize.heroCode)
+  const retired = prize.kind === "missing" ? retiredPassSkin(prize.heroCode, prize.name) : undefined
   const body = (
     <>
-      <span className="wiki-pass-reward-art" data-face>
-        {hero?.head && <img src={hero.head} alt="" loading="lazy" decoding="async" />}
-        {prize.kind === "missing" && (
-          <small className="wiki-pass-reward-gap">{text("Chưa có trên Wiki", "Not on the Wiki yet")}</small>
-        )}
-      </span>
+      {retired ? (
+        <span className="wiki-pass-reward-art">
+          <WikiImage frameWidth={180} src={retired.art} alt="" loading="lazy" decoding="async" />
+        </span>
+      ) : (
+        <span className="wiki-pass-reward-art" data-face>
+          {hero?.head && <img src={hero.head} alt="" loading="lazy" decoding="async" />}
+          {prize.kind === "missing" && (
+            <small className="wiki-pass-reward-gap">{text("Chưa có trên Wiki", "Not on the Wiki yet")}</small>
+          )}
+        </span>
+      )}
       {tag}
       <span className="wiki-pass-reward-caption">
         <strong>{prize.kind === "hero" ? (hero?.name ?? prize.heroCode) : prize.name}</strong>
-        <small>{prize.kind === "hero" ? text("Tướng", "Hero") : (hero?.name ?? prize.heroCode)}</small>
+        <small>
+          {prize.kind === "hero" ? text("Tướng", "Hero") : (retired?.heroName ?? hero?.name ?? prize.heroCode)}
+        </small>
       </span>
     </>
   )
@@ -110,8 +119,14 @@ function RewardCard({
       </Link>
     </HeroPeek>
   ) : (
-    <MissingPeek name={prize.name} heroCode={prize.heroCode} hero={hero}>
-      <div className="wiki-pass-reward" data-kind="missing">
+    <MissingPeek
+      name={prize.name}
+      heroCode={prize.heroCode}
+      hero={hero}
+      retired={retired}
+      successor={retired && heroes.get(retired.successor)}
+    >
+      <div className="wiki-pass-reward" data-kind={retired ? "retired" : "missing"}>
         {body}
       </div>
     </MissingPeek>

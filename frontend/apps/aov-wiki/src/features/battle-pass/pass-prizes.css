@@ -169,6 +169,10 @@
   opacity: 0.6;
   filter: grayscale(0.6);
 }
+/* A skin of a hero that left the game: drawn like a skin, but it opens nothing. */
+.wiki-pass-prize[data-kind="retired"] {
+  cursor: default;
+}
 
 .wiki-pass-source {
   font: var(--wiki-type-meta);

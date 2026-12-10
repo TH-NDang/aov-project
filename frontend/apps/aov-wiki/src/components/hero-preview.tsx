@@ -16,18 +16,22 @@ const DIFFICULTY_MAXIMUM = 10
 /**
  * A short look at a hero while the pointer rests on its card: roles, lanes, how hard it is, what it costs in gold and
  * vouchers and, when a confirmed ranking holds it, its tier and rates. It only helps a mouse, so the library offers it
- * on wide screens alone, and a card stays the way to the hero's page.
+ * on wide screens alone, and a card stays the way to the hero's page. A page that wants a way on from the look itself
+ * passes it as `action`, drawn at its foot.
  */
 export function HeroPreview({
   hero,
   standing,
   price,
+  action,
   children,
 }: {
   hero: HeroListItem
   standing?: HeroStanding
   /** What the hero costs today in the market being read. */
   price?: HeroPrice
+  /** A way on from the look, such as a link to the hero's page. */
+  action?: ReactNode
   children: ReactNode
 }) {
   const { locale } = useWikiContext()
@@ -106,6 +110,7 @@ export function HeroPreview({
             </div>
           </dl>
         )}
+        {action && <div className="wiki-hero-preview-action">{action}</div>}
       </HoverCardContent>
     </HoverCard>
   )

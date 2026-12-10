@@ -6,7 +6,8 @@
  * A reward is named by a reference:
  * - a Wiki skin key (`astrid-nu-hoang-bat-bai-1`);
  * - `hero:<hero code>` for a hero given as a reward or offered in a pick;
- * - `<hero code>|<skin name>` for a skin the Wiki does not have yet, named as the VN server names it.
+ * - `<hero code>|<skin name>` for a skin the Wiki does not have yet, named as the VN server names it; a skin of a hero
+ *   that left the game also has a row in `RETIRED_PASS_SKINS`.
  *
  * A new pass is one more row at the end: its first and last day, then its rewards by level.
  */
@@ -75,6 +76,35 @@ export const PASS_NAMES: Readonly<Record<number, readonly [string, string]>> = {
   86: ["Hồi Ức 2025", "Memories 2025"],
 }
 
+/** A skin of a hero that left the game. The Wiki keeps no page for that hero, so the pass page draws it from here. */
+export interface RetiredPassSkin {
+  /** The hero's name while it was in the game. */
+  heroName: string
+  /** The code of the hero that took its place, whose page the skin's look leads to. */
+  successor: string
+  /** Its wide artwork and a square crop of its face, in the Wiki's media library. */
+  art: string
+  head: string
+  /** Where the artwork was found, credited on its look. */
+  source: { label: string; url: string }
+}
+
+/** Skins of heroes that left the game, by the reference the season lists give them. */
+export const RETIRED_PASS_SKINS: Readonly<Record<string, RetiredPassSkin>> = {
+  // vi-only: the VN server's name for Payna Verdant, a pick of pass 2; Helen replaced Payna.
+  "payna|Cảnh vệ rừng": {
+    heroName: "Payna",
+    successor: "helen",
+    art: "https://img.athahub.com/assets/9fdad3dc-7a7e-4781-908f-afbed7d6a018/2fbb873a-9ff1-4d00-b08e-12c479eac988.jpg",
+    head: "https://img.athahub.com/assets/a7f2286a-a739-4405-84f0-c7be38beef15/95612efa-12dd-4cc5-8b7b-f5a4bf02d101.jpg",
+    source: { label: "Liquipedia", url: "https://liquipedia.net/honorofkings/File:Payna_Verdant.jpg" },
+  },
+}
+
+/** The skin of a hero that left the game that a missing prize names, if it is one. */
+export const retiredPassSkin = (heroCode: string, name: string): RetiredPassSkin | undefined =>
+  RETIRED_PASS_SKINS[`${heroCode}|${name}`]
+
 // vi-only: skin names of the VN server for skins the Wiki does not have yet
 export const PASS_SEASONS: readonly PassSeasonRow[] = [
   {
@@ -103,7 +133,7 @@ export const PASS_SEASONS: readonly PassSeasonRow[] = [
     ],
     picks: [
       [null, ["hero:wisp", "hero:ignis", "hero:arum"]],
-      [null, ["xeniel-thien-su-huy-diet-1", "tulen-nha-tham-hiem-1", "helen|Cảnh vệ rừng"]],
+      [null, ["xeniel-thien-su-huy-diet-1", "tulen-nha-tham-hiem-1", "payna|Cảnh vệ rừng"]],
       [null, ["omen-si-quan-vien-chinh-1", "violet-phi-cong-tre-1", "kriknak-yeu-trung-co-mo-1"]],
       [null, ["grakk-thuyen-truong-rau-do-1", "zuka-gau-nhoi-bong-1", "airi-cam-ve-nguyet-toc-1"]],
     ],
