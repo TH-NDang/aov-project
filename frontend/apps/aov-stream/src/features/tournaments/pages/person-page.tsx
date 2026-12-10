@@ -16,6 +16,7 @@ import { EntityFollowButton, useEntityFollow } from "../../../components/entity-
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { eventFamilies } from "../../../lib/event-families"
 import { personProfile, type PersonProfile } from "../../../lib/participant-model"
 import { personCompetitionsQuery } from "../../../lib/tournament-api"
 import { ParticipantMissing, Part, SeasonLine } from "../components/participant-parts"
@@ -97,7 +98,9 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
   const followers = useEntityFollow("people", id)
   const roleName = (role: PersonRole) => text(personRoleLabels[role], personRoleEnglish[role])
   const team = seasons.find((season) => season.team)
-  const shown = open ? seasons : seasons.slice(0, SEASONS)
+  // A wildcard or a show match counts and stands with its main event.
+  const events = eventFamilies(seasons, (season) => season.view)
+  const shown = open ? events : events.slice(0, SEASONS)
   return (
     <>
       <PageHead
@@ -126,8 +129,8 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         }
         figures={[
           {
-            value: seasons.length.toLocaleString(languageTag),
-            label: text("giải đã tham gia", seasons.length === 1 ? "tournament" : "tournaments"),
+            value: events.length.toLocaleString(languageTag),
+            label: text("giải đã tham gia", events.length === 1 ? "tournament" : "tournaments"),
           },
           ...(followers.data?.followers
             ? [
@@ -140,35 +143,37 @@ function PersonBody({ profile }: { profile: PersonProfile }) {
         ]}
         actions={<EntityFollowButton kind="people" id={id} name={name} />}
       />
-      <Part title={text("Giải đã tham gia", "Tournaments")} note={seasons.length.toLocaleString(languageTag)}>
+      <Part title={text("Giải đã tham gia", "Tournaments")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
-          {shown.map((season) => (
-            <SeasonLine key={season.view.id} view={season.view}>
-              {season.roles.map(({ role, title }) => (
-                <span key={role}>{title || roleName(role)}</span>
-              ))}
-              {season.matches > 0 && (
-                <span>
-                  {text(`${season.matches} trận`, `${season.matches} ${season.matches === 1 ? "match" : "matches"}`)}
-                </span>
-              )}
-              {season.team && season.teamId && (
-                <GoLink plain to={`/teams/${season.teamId}`}>
-                  <StreamImage
-                    src={season.team.logoUrl}
-                    darkSrc={season.team.logoDarkUrl}
-                    logo
-                    name={season.team.shortName || season.team.name}
-                  />
-                  {season.team.shortName || season.team.name}
-                </GoLink>
-              )}
-            </SeasonLine>
-          ))}
+          {shown.flatMap(({ head, parts }) =>
+            [head, ...parts].map((season) => (
+              <SeasonLine key={season.view.id} view={season.view} main={season === head ? undefined : head.view}>
+                {season.roles.map(({ role, title }) => (
+                  <span key={role}>{title || roleName(role)}</span>
+                ))}
+                {season.matches > 0 && (
+                  <span>
+                    {text(`${season.matches} trận`, `${season.matches} ${season.matches === 1 ? "match" : "matches"}`)}
+                  </span>
+                )}
+                {season.team && season.teamId && (
+                  <GoLink plain to={`/teams/${season.teamId}`}>
+                    <StreamImage
+                      src={season.team.logoUrl}
+                      darkSrc={season.team.logoDarkUrl}
+                      logo
+                      name={season.team.shortName || season.team.name}
+                    />
+                    {season.team.shortName || season.team.name}
+                  </GoLink>
+                )}
+              </SeasonLine>
+            )),
+          )}
         </ul>
         <FoldButton
-          fold={{ folds: seasons.length > SEASONS, open, toggle: () => setOpen(!open) }}
-          more={text(`Xem thêm ${seasons.length - SEASONS} giải`, `Show ${seasons.length - SEASONS} more`)}
+          fold={{ folds: events.length > SEASONS, open, toggle: () => setOpen(!open) }}
+          more={text(`Xem thêm ${events.length - SEASONS} giải`, `Show ${events.length - SEASONS} more`)}
         />
       </Part>
     </>

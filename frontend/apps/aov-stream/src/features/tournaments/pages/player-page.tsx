@@ -18,6 +18,7 @@ import { useStreamLocale } from "../../../components/stream-locale"
 import { TitleShelf } from "../../../components/title-shelf"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { eventFamilies } from "../../../lib/event-families"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
 import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
@@ -106,10 +107,12 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const region = regionName(player.country, languageTag)
   const stints = playerStints(seasons)
   const now = stints[0]
-  const shown = open ? seasons : seasons.slice(0, SEASONS)
+  // A wildcard or a show match counts and stands with its main event.
+  const events = eventFamilies(seasons, (season) => season.view)
+  const shown = open ? events : events.slice(0, SEASONS)
   const figures = [
     { value: titles, label: text("lần vô địch", titles === 1 ? "title" : "titles"), title: true },
-    { value: seasons.length, label: text("giải đã tham gia", "tournaments played") },
+    { value: events.length, label: text("giải đã tham gia", "tournaments played") },
     { value: mvps, label: text("lần Player of the Match", "Player of the Match awards") },
     { value: awards, label: text("giải cá nhân", "awards") },
     { value: followers.data?.followers ?? 0, label: text("người theo dõi", "followers") },
@@ -210,34 +213,41 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           </ul>
         </Part>
       )}
-      <Part title={text("Giải đã tham dự", "Tournaments played")} note={seasons.length.toLocaleString(languageTag)}>
+      <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
-          {shown.map(({ view, place, team, teamId, awards: won, mvps: best }) => (
-            <SeasonLine key={view.id} view={view} place={place}>
-              {won.map((title) => (
-                <span key={title} className="pt-award">
-                  <StreamIcon name="trophy" size={13} />
-                  {title}
-                </span>
-              ))}
-              {best > 0 && (
-                <span className="pt-award">
-                  <HonourBadge honour="POM" />
-                  {`×${best}`}
-                </span>
-              )}
-              {team && teamId && (
-                <GoLink plain to={`/teams/${teamId}`}>
-                  <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
-                  {team.shortName || team.name}
-                </GoLink>
-              )}
-            </SeasonLine>
-          ))}
+          {shown.flatMap(({ head, parts }) =>
+            [head, ...parts].map(({ view, place, team, teamId, awards: won, mvps: best }) => (
+              <SeasonLine key={view.id} view={view} place={place} main={view === head.view ? undefined : head.view}>
+                {won.map((title) => (
+                  <span key={title} className="pt-award">
+                    <StreamIcon name="trophy" size={13} />
+                    {title}
+                  </span>
+                ))}
+                {best > 0 && (
+                  <span className="pt-award">
+                    <HonourBadge honour="POM" />
+                    {`×${best}`}
+                  </span>
+                )}
+                {team && teamId && (
+                  <GoLink plain to={`/teams/${teamId}`}>
+                    <StreamImage
+                      src={team.logoUrl}
+                      darkSrc={team.logoDarkUrl}
+                      logo
+                      name={team.shortName || team.name}
+                    />
+                    {team.shortName || team.name}
+                  </GoLink>
+                )}
+              </SeasonLine>
+            )),
+          )}
         </ul>
         <FoldButton
-          fold={{ folds: seasons.length > SEASONS, open, toggle: () => setOpen(!open) }}
-          more={text(`Xem thêm ${seasons.length - SEASONS} giải`, `Show ${seasons.length - SEASONS} more`)}
+          fold={{ folds: events.length > SEASONS, open, toggle: () => setOpen(!open) }}
+          more={text(`Xem thêm ${events.length - SEASONS} giải`, `Show ${events.length - SEASONS} more`)}
         />
       </Part>
       <p className="tn-quiet">

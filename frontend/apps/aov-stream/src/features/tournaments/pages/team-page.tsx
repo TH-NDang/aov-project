@@ -20,6 +20,7 @@ import { TitleShelf } from "../../../components/title-shelf"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
 import { matchStrip } from "../../../lib/competition-model"
+import { eventFamilies } from "../../../lib/event-families"
 import { competitionLineup } from "../../../lib/lineup-model"
 import { isTitleSeason, teamProfile, type TeamProfile } from "../../../lib/participant-model"
 import { competitionQuery, teamCompetitionsQuery } from "../../../lib/tournament-api"
@@ -112,12 +113,14 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const followers = useEntityFollow("teams", id)
   const entries = seasons.flatMap((season) => season.entries)
   const strip = matchStrip(entries, now, 4, layout === "compact" ? 4 : 8).slice(0, layout === "compact" ? 4 : 8)
-  const shown = open ? seasons : seasons.slice(0, SEASONS)
+  // A wildcard or a show match counts and stands with its main event.
+  const events = eventFamilies(seasons, (season) => season.view)
+  const shown = open ? events : events.slice(0, SEASONS)
   const figures: HeadFigure[] = [
     ...(titles
       ? [{ value: String(titles), label: text("lần vô địch", titles === 1 ? "title" : "titles"), title: true }]
       : []),
-    { value: String(seasons.length), label: text("giải đã tham gia", "tournaments played") },
+    { value: String(events.length), label: text("giải đã tham gia", "tournaments played") },
     ...(won + lost ? [{ value: `${won}–${lost}`, label: text("thắng – thua", "won – lost") }] : []),
     ...(followers.data?.followers
       ? [
@@ -179,18 +182,20 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           </div>
         </Part>
       )}
-      <Part title={text("Giải đã tham dự", "Tournaments played")} note={seasons.length.toLocaleString(languageTag)}>
+      <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
-          {shown.map(({ view, place, record }) => (
-            <SeasonLine key={view.id} view={view} place={place}>
-              {record.played > 0 &&
-                text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
-            </SeasonLine>
-          ))}
+          {shown.flatMap(({ head, parts }) =>
+            [head, ...parts].map(({ view, place, record }) => (
+              <SeasonLine key={view.id} view={view} place={place} main={view === head.view ? undefined : head.view}>
+                {record.played > 0 &&
+                  text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
+              </SeasonLine>
+            )),
+          )}
         </ul>
         <FoldButton
-          fold={{ folds: seasons.length > SEASONS, open, toggle: () => setOpen(!open) }}
-          more={text(`Xem thêm ${seasons.length - SEASONS} giải`, `Show ${seasons.length - SEASONS} more`)}
+          fold={{ folds: events.length > SEASONS, open, toggle: () => setOpen(!open) }}
+          more={text(`Xem thêm ${events.length - SEASONS} giải`, `Show ${events.length - SEASONS} more`)}
         />
       </Part>
     </>

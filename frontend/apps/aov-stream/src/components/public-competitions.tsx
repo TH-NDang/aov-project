@@ -9,10 +9,12 @@ import { StreamIcon } from "./stream-icon"
 import { CompetitionCard } from "./competition-card"
 import { FoldButton } from "./fold-button"
 import { matchWinner } from "../lib/competition-model"
+import { eventFamilies, partTitle } from "../lib/event-families"
 import { MatchCard } from "./match-card"
 import { competitionMatches, type CompetitionMatch } from "../lib/match-model"
 import { competitionsFeedQuery, dayRange, profileCompetitionFilter } from "./community-ui"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import "./public-competitions.css"
 
 /** The published competitions of an organizer, loading as the reader scrolls. */
 export function CompetitionList({ profile }: { profile: CommunityProfile }) {
@@ -86,21 +88,28 @@ export function profileMatches(profile: CommunityProfile, views: CompetitionView
 
 const startOf = (entry: CompetitionMatch) => Date.parse(entry.match.scheduledAt || "") || 0
 
+type Block = { view: CompetitionView; entries: CompetitionMatch[] }
+
 /**
- * A team's or a player's matches, one block per competition with the newest first. Competitions the page is
- * registered in without a match of its own close the list as cards.
+ * A team's or a player's matches, one block per event with the newest first: a main event's wildcard, qualifiers or
+ * show matches sit in its block under their own short names. Events the page is registered in without a match of its
+ * own close the list as cards.
  */
 export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfile }) {
   const { text } = useStreamLocale()
   const filter = profileCompetitionFilter(profile)
   const query = useInfiniteQuery({ ...competitionsFeedQuery(filter || {}), enabled: !!filter })
   const views = query.data?.pages.flatMap((page) => page.items) ?? []
-  const blocks = views.map((view) => ({
+  const blocks: Block[] = views.map((view) => ({
     view,
     entries: profileMatches(profile, [view]).sort((a, b) => startOf(b) - startOf(a)),
   }))
-  const played = blocks.filter((block) => block.entries.length)
-  const idle = blocks.filter((block) => !block.entries.length)
+  const families = eventFamilies(blocks, (block) => block.view).map(({ head, parts }) => ({
+    head,
+    parts: parts.filter((part) => part.entries.length),
+  }))
+  const played = families.filter((family) => family.head.entries.length || family.parts.length)
+  const idle = families.filter((family) => !played.includes(family))
   if (query.isPending)
     return (
       <div
@@ -121,6 +130,7 @@ export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfi
     )
   if (!views.length)
     return <p className="pf-note">{text("Trang này chưa có giải đấu nào.", "This page has no tournaments yet.")}</p>
+  const team = profile.kind === "TEAM" ? profile.entityId : null
   return (
     <>
       {profile.kind === "PLAYER" && (
@@ -131,13 +141,19 @@ export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfi
           )}
         </p>
       )}
-      {played.map(({ view, entries }) => (
-        <CompetitionMatches
-          key={view.id}
-          view={view}
-          entries={entries}
-          team={profile.kind === "TEAM" ? profile.entityId : null}
-        />
+      {played.map(({ head, parts }) => (
+        <section key={head.view.id}>
+          <CompetitionMatches view={head.view} entries={head.entries} team={team} />
+          {parts.map((part) => (
+            <CompetitionMatches
+              key={part.view.id}
+              view={part.view}
+              entries={part.entries}
+              team={team}
+              main={head.view}
+            />
+          ))}
+        </section>
       ))}
       {idle.length > 0 && (
         <section aria-labelledby="profile-idle">
@@ -150,8 +166,8 @@ export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfi
             </h2>
           </div>
           <div className="tn-card-grid">
-            {idle.map(({ view }) => (
-              <CompetitionCard key={view.id} entry={view} />
+            {idle.map(({ head }) => (
+              <CompetitionCard key={head.view.id} entry={head.view} />
             ))}
           </div>
         </section>
@@ -167,16 +183,19 @@ export function ProfileCompetitionSummary({ profile }: { profile: CommunityProfi
 
 /**
  * One competition's matches of a page, newest first: the latest fill a row (two on a compact layout, where a match
- * takes a row of its own) and the rest unfold. `team` adds that team's record to the heading.
+ * takes a row of its own) and the rest unfold. `team` adds that team's record to the heading. A part of `main` is
+ * headed by its short name, a step under the main event's heading.
  */
 function CompetitionMatches({
   view,
   entries,
   team,
+  main,
 }: {
   view: CompetitionView
   entries: CompetitionMatch[]
   team?: string | null
+  main?: CompetitionView
 }) {
   const { text } = useStreamLocale()
   const [open, setOpen] = useState(false)
@@ -184,30 +203,41 @@ function CompetitionMatches({
   const { tournament } = view.content
   const record = team ? matchRecord(entries, team) : null
   const shown = open ? entries : entries.slice(0, preview)
+  const facts = (
+    <MetaFacts
+      facts={[
+        {
+          key: "days",
+          icon: <StreamIcon name="calendar" size={13} />,
+          value: dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled")),
+        },
+        record && { key: "record", icon: <StreamIcon name="trophy" size={13} />, value: record },
+      ]}
+    />
+  )
   return (
-    <section>
-      <div className="tn-heading">
-        <h2>
-          <Link to={`/competitions/${view.id}`}>{tournament.name}</Link>{" "}
-          <small>
-            <MetaFacts
-              facts={[
-                {
-                  key: "days",
-                  icon: <StreamIcon name="calendar" size={13} />,
-                  value: dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled")),
-                },
-                record && { key: "record", icon: <StreamIcon name="trophy" size={13} />, value: record },
-              ]}
-            />
-          </small>
-        </h2>
-      </div>
-      <div className="tn-match-grid">
-        {shown.map((entry) => (
-          <MatchCard key={entry.match.key} entry={entry} brief />
-        ))}
-      </div>
+    <div className={main ? "cp-event-part" : undefined}>
+      {main ? (
+        <h3 className="cp-event-part-head">
+          <Link to={`/competitions/${view.id}`} title={tournament.name}>
+            {partTitle(view, main)}
+          </Link>{" "}
+          <small>{facts}</small>
+        </h3>
+      ) : (
+        <div className="tn-heading">
+          <h2>
+            <Link to={`/competitions/${view.id}`}>{tournament.name}</Link> <small>{facts}</small>
+          </h2>
+        </div>
+      )}
+      {entries.length > 0 && (
+        <div className="tn-match-grid">
+          {shown.map((entry) => (
+            <MatchCard key={entry.match.key} entry={entry} brief />
+          ))}
+        </div>
+      )}
       <FoldButton
         fold={{ folds: entries.length > preview, open, toggle: () => setOpen(!open) }}
         more={text(
@@ -215,7 +245,7 @@ function CompetitionMatches({
           `Show ${entries.length - preview} more ${entries.length - preview === 1 ? "match" : "matches"}`,
         )}
       />
-    </section>
+    </div>
   )
 }
 
