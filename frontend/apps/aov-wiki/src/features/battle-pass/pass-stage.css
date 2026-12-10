@@ -1,7 +1,8 @@
 /*
  * The pass on the stage: a dark panel over the pass's own splash art, faded to the left where the plate and the title
- * stand. Its head holds the number plate, the theme, the month and the steps to the passes beside it; its body the
- * reward skins and the lead video side by side; then rows of the other videos and the Shorts.
+ * stand. Its head holds the number plate, the theme, the days, a note and the steps to the passes beside it; its body
+ * the rewards with their levels and the lead video side by side; then the picks and the wheel (pass-prizes.css), then
+ * rows of the other videos and the Shorts.
  */
 .wiki-pass-stage {
   position: relative;
@@ -96,6 +97,13 @@
 .wiki-pass-facts {
   margin-top: 2px;
 }
+/* A word on what set the pass apart. */
+.wiki-pass-note {
+  font: var(--wiki-type-meta);
+  max-width: 60ch;
+  margin: 0;
+  color: var(--aov-text-soft);
+}
 .wiki-pass-month {
   font-weight: 600;
   color: var(--aov-wiki-gold-bright);
@@ -177,8 +185,16 @@ span.wiki-pass-step {
   /* An overlay on artwork: a gold inner rim, lit on hover. */
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
 }
-.wiki-pass-reward:hover,
-.wiki-pass-reward:focus-visible {
+a.wiki-pass-reward,
+div.wiki-pass-reward {
+  text-decoration: none;
+  cursor: default;
+}
+a.wiki-pass-reward {
+  cursor: pointer;
+}
+.wiki-pass-reward:is(button, a):hover,
+.wiki-pass-reward:is(button, a):focus-visible {
   box-shadow:
     inset 0 0 0 1px var(--aov-wiki-gold-bright),
     0 0 18px color-mix(in srgb, var(--aov-wiki-gold) 28%, transparent);
@@ -191,6 +207,45 @@ span.wiki-pass-step {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* A hero, or a skin the Wiki lacks: the hero's face in the middle of a dark card. */
+.wiki-pass-reward-art[data-face] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26% 8px 0;
+  background:
+    radial-gradient(60% 40% at 50% 38%, color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent), transparent 70%),
+    var(--aov-wiki-night);
+}
+.wiki-pass-reward-art[data-face] img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--aov-wiki-gold);
+}
+.wiki-pass-reward[data-kind="missing"] {
+  box-shadow: none;
+  outline: 1px dashed color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  outline-offset: -1px;
+}
+.wiki-pass-reward[data-kind="missing"] .wiki-pass-reward-art img {
+  opacity: 0.6;
+  filter: grayscale(0.6);
+}
+/* The level that gives the reward, on the card's upper corner. */
+.wiki-pass-reward-level {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 38px;
+  min-height: 38px;
+}
+.wiki-pass-reward-gap {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+  text-align: center;
 }
 .wiki-pass-reward-caption {
   position: absolute;

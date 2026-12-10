@@ -1,10 +1,12 @@
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
+import type { PassSeasonRow } from "./battle-pass-seasons"
 
 /**
  * The battle passes (so su menh) of Lien Quan Mobile, read from what the Wiki already has: the official channels'
- * videos, whose titles name a pass by its number ("SO SU MENH 95: <theme>", "SSM 91 - APL 2026"), and the skins,
- * whose game label names the pass that gave them (badge so-su-menh-95-vn-1). No list of passes is kept anywhere: a new
- * pass appears once the channel posts its first video.
+ * videos, whose titles name a pass by its number ("SO SU MENH 95: <theme>", "SSM 91 - APL 2026"), the skins, whose
+ * game label names the pass that gave them (badge so-su-menh-95-vn-1), and the season lists (`battle-pass-seasons.ts`)
+ * that give each pass's days and rewards by level. A pass the lists do not have yet appears once the channel posts its
+ * first video.
  */
 
 /** What a video of a pass shows, as the official channel's titles say it. */
@@ -43,8 +45,43 @@ export function passMonth(firstAt: string, locale: string) {
   return `${String(day.getMonth() + 1).padStart(2, "0")}/${day.getFullYear()}`
 }
 
-/** The year a pass belongs to in lists, in the reader's zone; null for a pass known only from labels. */
-export const passYear = (firstAt: string | null) => (firstAt ? new Date(firstAt).getFullYear() : null)
+/** The year a pass belongs to in lists: the year it opened, else the year of its first video in the reader's zone. */
+export function passYear(pass: Pick<BattlePass, "season" | "firstAt">) {
+  if (pass.season) return Number(pass.season.from.slice(0, 4))
+  return pass.firstAt ? new Date(pass.firstAt).getFullYear() : null
+}
+
+/** A day of the season lists (yyyy-mm-dd) as its parts, read as written: the game's days are VN days. */
+const dayParts = (day: string) => day.split("-").map(Number) as [number, number, number]
+
+/** The month a pass opened, as `passMonth` writes it, from its first day as the lists give it. */
+export function passOpenMonth(from: string, locale: string) {
+  const [year, month] = dayParts(from)
+  if (locale === "en-US")
+    return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(
+      Date.UTC(year, month - 1, 1),
+    )
+  return `${String(month).padStart(2, "0")}/${year}`
+}
+
+/** A pass's days: "01/11 – 30/11/2026", "01/12/2026 – 13/01/2027"; "Nov 1 – Nov 30, 2026" in English. */
+export function passDays(from: string, to: string, locale: string) {
+  const [fromYear, fromMonth, fromDay] = dayParts(from)
+  const [toYear, toMonth, toDay] = dayParts(to)
+  if (locale === "en-US") {
+    const day = (year: number, month: number, date: number, withYear: boolean) =>
+      new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        ...(withYear ? { year: "numeric" } : {}),
+        timeZone: "UTC",
+      }).format(Date.UTC(year, month - 1, date))
+    return `${day(fromYear, fromMonth, fromDay, fromYear !== toYear)} – ${day(toYear, toMonth, toDay, true)}`
+  }
+  const two = (value: number) => String(value).padStart(2, "0")
+  const start = `${two(fromDay)}/${two(fromMonth)}${fromYear !== toYear ? `/${fromYear}` : ""}`
+  return `${start} – ${two(toDay)}/${two(toMonth)}/${toYear}`
+}
 
 /** The skin fields a pass needs: which hero, its name and the label the game gives it. */
 export interface PassSkin {
@@ -52,6 +89,27 @@ export interface PassSkin {
   skinKey: string
   name: string
   badge?: { code: string } | null
+}
+
+/**
+ * A prize of a pass as the season lists name it: a Wiki skin, a hero, or a skin the Wiki does not have yet, named as
+ * the VN server names it.
+ */
+export type PassPrize<Skin extends PassSkin = PassSkin> =
+  | { kind: "skin"; skin: Skin }
+  | { kind: "hero"; heroCode: string }
+  | { kind: "missing"; heroCode: string; name: string }
+
+/** What a pass held, from the season lists. */
+export interface PassSeason<Skin extends PassSkin = PassSkin> {
+  /** First and last day, yyyy-mm-dd, VN days. */
+  from: string
+  to: string
+  /** What its levels gave, lowest level first. */
+  rewards: { level: number; prize: PassPrize<Skin> }[]
+  /** One prize to pick at a level, in level order. */
+  picks: { level: number | null; prizes: PassPrize<Skin>[] }[]
+  wheel: PassPrize<Skin>[]
 }
 
 export interface BattlePass<Skin extends PassSkin = PassSkin> {
@@ -63,9 +121,15 @@ export interface BattlePass<Skin extends PassSkin = PassSkin> {
   /** Long videos, in the order of {@link PASS_VIDEO_KINDS}, then oldest first. */
   videos: PassVideo[]
   shorts: LibraryVideo[]
+  /** Its reward skins the Wiki has, lowest level first where the season lists give levels. */
   skins: Skin[]
-  /** Where the skins come from: their game label, or the names in the pass's video titles; null without skins. */
-  skinsFrom: "label" | "titles" | null
+  /**
+   * Where the skins come from: the season lists, their game label, or the names in the pass's video titles; null
+   * without skins.
+   */
+  skinsFrom: "season" | "label" | "titles" | null
+  /** Its days and rewards by level; null for a pass the season lists do not have yet. */
+  season: PassSeason<Skin> | null
 }
 
 export interface PassVideo {
@@ -304,14 +368,48 @@ function withoutTwins(videos: readonly LibraryVideo[]) {
   return [...kept.values()]
 }
 
+const HERO_PRIZE = "hero:"
+
+/** A reference of the season lists (see `battle-pass-seasons.ts`) as a prize; null for a skin key the Wiki lacks. */
+export function passPrize<Skin extends PassSkin>(reference: string, byKey: Map<string, Skin>): PassPrize<Skin> | null {
+  if (reference.startsWith(HERO_PRIZE)) return { kind: "hero", heroCode: reference.slice(HERO_PRIZE.length) }
+  const bar = reference.indexOf("|")
+  if (bar > 0) return { kind: "missing", heroCode: reference.slice(0, bar), name: reference.slice(bar + 1) }
+  const skin = byKey.get(reference)
+  return skin ? { kind: "skin", skin } : null
+}
+
+function readSeason<Skin extends PassSkin>(row: PassSeasonRow, byKey: Map<string, Skin>): PassSeason<Skin> {
+  const prizes = (references: readonly string[]) => references.flatMap((reference) => passPrize(reference, byKey) ?? [])
+  return {
+    from: row.from,
+    to: row.to,
+    rewards: row.rewards
+      .flatMap(([level, reference]) => {
+        const prize = passPrize(reference, byKey)
+        return prize ? [{ level, prize }] : []
+      })
+      .sort((a, b) => a.level - b.level),
+    picks: row.picks.map(([level, references]) => ({ level, prizes: prizes(references) })),
+    wheel: prizes(row.wheel),
+  }
+}
+
+/** The Wiki skins among a season's rewards, in level order. */
+const seasonSkins = <Skin extends PassSkin>(season: PassSeason<Skin>) =>
+  season.rewards.flatMap(({ prize }) => (prize.kind === "skin" ? [prize.skin] : []))
+
 /**
- * Every pass the videos and skin labels know, newest first. A pass's skins are the ones its game label names; a pass
- * from before the labels gets the skins its video titles name together with the skin's hero. A title that names no
- * number but the name of a pass (SO SU MENH "APL 2026") files with that pass.
+ * Every pass the season lists (`PASS_SEASONS`, passed in by the page so that the skin viewer, which reads labels here,
+ * does not load them), the videos and the skin labels know, newest first. A pass's skins are its rewards in the
+ * season lists, then any other skin its game label names; a pass the lists lack gets its labelled skins, or before the
+ * labels the skins its video titles name together with the skin's hero. A title that names no number but the name of
+ * a pass (SO SU MENH "APL 2026") files with that pass.
  */
 export function readBattlePasses<Skin extends PassSkin>(
   videos: readonly LibraryVideo[],
   skins: readonly Skin[],
+  seasons: readonly PassSeasonRow[] = [],
 ): BattlePassBook<Skin> {
   const unique = withoutTwins([...new Map(videos.map((video) => [video.id, video])).values()])
   const numbered = new Map<number, LibraryVideo[]>()
@@ -349,7 +447,10 @@ export function readBattlePasses<Skin extends PassSkin>(
   const byHero = new Map<string, Skin[]>()
   for (const skin of skins) byHero.set(skin.heroId, [...(byHero.get(skin.heroId) ?? []), skin])
 
-  const numbers = new Set([...numbered.keys(), ...labelled.keys()])
+  const byKey = new Map(skins.map((skin) => [skin.skinKey, skin]))
+  const seasonRows = new Map(seasons.map((row) => [row.number, row]))
+
+  const numbers = new Set([...numbered.keys(), ...labelled.keys(), ...seasonRows.keys()])
   const passes = [...numbers].map((number): BattlePass<Skin> => {
     const list = numbered.get(number) ?? []
     const long = list.filter((video) => video.form !== "SHORT")
@@ -358,9 +459,13 @@ export function readBattlePasses<Skin extends PassSkin>(
       .map((video) => ({ video, kind: passVideoKind(video.title) }))
       .sort((a, b) => PASS_VIDEO_KINDS.indexOf(a.kind) - PASS_VIDEO_KINDS.indexOf(b.kind) || byTime(a.video, b.video))
     const first = [...list].sort(byTime)[0]
-    let passSkins = labelled.get(number) ?? []
-    let skinsFrom: BattlePass["skinsFrom"] = passSkins.length ? "label" : null
-    if (!passSkins.length) {
+    const row = seasonRows.get(number)
+    const season = row ? readSeason(row, byKey) : null
+    const rewarded = season ? seasonSkins(season) : []
+    const others = (labelled.get(number) ?? []).filter((skin) => !rewarded.includes(skin))
+    let passSkins = [...rewarded, ...others]
+    let skinsFrom: BattlePass["skinsFrom"] = rewarded.length ? "season" : passSkins.length ? "label" : null
+    if (!passSkins.length && !season?.rewards.length) {
       passSkins = titledSkins(list, byHero, anyLabel)
       if (passSkins.length) skinsFrom = "titles"
     }
@@ -372,6 +477,7 @@ export function readBattlePasses<Skin extends PassSkin>(
       shorts,
       skins: passSkins,
       skinsFrom,
+      season,
     }
   })
   passes.sort((a, b) => b.number - a.number)

@@ -5,7 +5,14 @@ import { libraryThumbnail } from "@aov/ui/lib/video-library"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { PASS_VIDEO_KINDS, passMonth, passVideoKindName, passYear, type BattlePass } from "../../lib/battle-pass"
+import {
+  PASS_VIDEO_KINDS,
+  passMonth,
+  passOpenMonth,
+  passVideoKindName,
+  passYear,
+  type BattlePass,
+} from "../../lib/battle-pass"
 import type { SkinEntry } from "../../lib/skin-api"
 import { passTitle } from "./pass-stage"
 import "./pass-index.css"
@@ -23,7 +30,7 @@ interface YearRow {
 function byYear(passes: readonly BattlePass<SkinEntry>[]): YearRow[] {
   const rows = new Map<string, YearRow>()
   for (const pass of passes) {
-    const year = passYear(pass.firstAt)
+    const year = passYear(pass)
     const key = year === null ? "none" : String(year)
     const row = rows.get(key) ?? { key, year, passes: [] }
     row.passes.push(pass)
@@ -38,8 +45,8 @@ const headingOf = (key: string) => document.getElementById(`wiki-pass-year-${key
 /**
  * One pass as a card that shows what is inside before it is opened: its reward skins side by side as the cover (or,
  * for a pass whose skins the Wiki lacks, the still of its lead video), the number in a socket on the cover's edge, the
- * theme, the skins by name (or the kinds of its videos), then its month and number of videos. The pass on the stage is
- * lit.
+ * theme, its reward skins by name (or the kinds of its videos), then the month it opened and its number of videos. The
+ * pass on the stage is lit.
  */
 function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boolean; onPick: () => void }) {
   const { locale, href } = useWikiContext()
@@ -55,7 +62,16 @@ function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boo
   const kinds = PASS_VIDEO_KINDS.filter((kind) => kind !== "other" && pass.videos.some((row) => row.kind === kind)).map(
     (kind) => passVideoKindName(kind, locale),
   )
-  const inside = pass.skins.length ? pass.skins.map((skin) => skin.name).join(", ") : kinds.join(", ")
+  const rewardNames = (pass.season?.rewards ?? []).flatMap(({ prize }) =>
+    prize.kind === "skin" ? [prize.skin.name] : prize.kind === "missing" ? [prize.name] : [],
+  )
+  const names = rewardNames.length ? rewardNames : pass.skins.map((skin) => skin.name)
+  const inside = names.length ? names.join(", ") : kinds.join(", ")
+  const month = pass.season
+    ? passOpenMonth(pass.season.from, locale)
+    : pass.firstAt
+      ? passMonth(pass.firstAt, locale)
+      : text("Chưa rõ", "Unknown")
   return (
     <Link
       className="wiki-pass-card"
@@ -98,7 +114,7 @@ function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boo
               key: "month",
               label: text("Tháng", "Month"),
               icon: <WikiIcon name="season" size={13} />,
-              value: pass.firstAt ? passMonth(pass.firstAt, locale) : text("Chưa rõ", "Unknown"),
+              value: month,
             },
             count > 0 && {
               key: "videos",

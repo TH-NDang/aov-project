@@ -10,6 +10,7 @@ import { useOpenedVideo } from "../../components/official-videos/use-opened-vide
 import { SkinPreview } from "../../components/skin-preview"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { readBattlePasses } from "../../lib/battle-pass"
+import { PASS_SEASONS } from "../../lib/battle-pass-seasons"
 import { battlePassVideosQuery } from "../../lib/library-api"
 import { skinCatalogQuery, type SkinEntry } from "../../lib/skin-api"
 import { PassIndex } from "./pass-index"
@@ -19,6 +20,7 @@ import "./battle-pass-page.css"
 
 const NO_VIDEOS: LibraryVideo[] = []
 const NO_SKINS: SkinEntry[] = []
+const NO_GROUPS: SkinEntry[][] = []
 
 /** Puts the stage at the top of the screen, under the header, after a ticket below put a pass on it. */
 function showStage() {
@@ -31,10 +33,11 @@ function showStage() {
 }
 
 /**
- * Every battle pass (so su menh) the official channels and the skin labels know (see `lib/battle-pass.ts`): one pass
- * on the stage, the newest unless the address names another (`/battle-pass/95`), then every pass by year, then the
- * channels' videos about the battle pass itself. Videos play in the Wiki's theater, Shorts in the Shorts player, and a
- * skin opens the skin viewer with its own videos.
+ * Every battle pass (so su menh) the season lists, the official channels and the skin labels know (see
+ * `lib/battle-pass.ts`): one pass on the stage, the newest unless the address names another (`/battle-pass/95`), then
+ * every pass by year, then the channels' videos about the battle pass itself. Videos play in the Wiki's theater,
+ * Shorts in the Shorts player, and a skin opens the skin viewer with its own videos; the viewer steps through the row
+ * the skin was opened from.
  */
 export function BattlePassPage() {
   const scope = useWikiContext()
@@ -46,10 +49,12 @@ export function BattlePassPage() {
   const videos = useQuery(battlePassVideosQuery())
   const skins = useQuery(skinCatalogQuery(scope))
   const [skin, setSkin] = useState<SkinEntry | null>(null)
+  const [skinRow, setSkinRow] = useState<SkinEntry[]>(NO_SKINS)
+  const skinGroups = useMemo(() => (skinRow.length ? [skinRow] : NO_GROUPS), [skinRow])
   const [skinOpen, setSkinOpen] = useState(false)
 
   const book = useMemo(
-    () => readBattlePasses(videos.data ?? NO_VIDEOS, skins.data?.items ?? NO_SKINS),
+    () => readBattlePasses(videos.data ?? NO_VIDEOS, skins.data?.items ?? NO_SKINS, PASS_SEASONS),
     [videos.data, skins.data],
   )
   const ready = videos.isSuccess && !skins.isPending
@@ -77,8 +82,9 @@ export function BattlePassPage() {
     return book.passes.find((row) => row.shorts.some((video) => video.id === short.id))?.shorts ?? NO_VIDEOS
   }, [short.id, pass, book])
 
-  function openSkin(entry: SkinEntry) {
+  function openSkin(entry: SkinEntry, row: readonly SkinEntry[]) {
     setSkin(entry)
+    setSkinRow([...row])
     setSkinOpen(true)
   }
 
@@ -134,7 +140,7 @@ export function BattlePassPage() {
 
       <SkinPreview
         skin={skin}
-        groups={pass ? [pass.skins] : []}
+        groups={skinGroups}
         open={skinOpen}
         onClose={() => setSkinOpen(false)}
         onMove={setSkin}

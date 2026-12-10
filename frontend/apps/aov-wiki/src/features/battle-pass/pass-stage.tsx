@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useMemo, type ReactNode } from "react"
 import { Link } from "react-router"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
 import { OfficialShortCard, OfficialVideoCard } from "../../components/official-videos/official-video-card"
@@ -8,41 +8,104 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import { passMonth, passVideoKindName, type BattlePass } from "../../lib/battle-pass"
+import { passDays, passMonth, passVideoKindName, type BattlePass, type PassPrize } from "../../lib/battle-pass"
+import { PASS_NAMES, PASS_NOTES } from "../../lib/battle-pass-seasons"
 import type { SkinEntry } from "../../lib/skin-api"
 import { useDragScroll } from "../../lib/use-drag-scroll"
+import { LevelTag, PassPrizes } from "./pass-prizes"
 import "./pass-stage.css"
 
-/** The name a pass goes by: its theme when its titles name one, else its number. */
+/** The name a pass goes by: its theme when its titles name one, a name the season lists give, else its number. */
 export function passTitle(pass: BattlePass<SkinEntry>, text: ReturnType<typeof useWikiText>) {
-  return pass.name ?? text(`Sổ sứ mệnh ${pass.number}`, `Battle Pass ${pass.number}`)
+  const named = PASS_NAMES[pass.number]
+  return (
+    pass.name ?? (named ? text(named[0], named[1]) : text(`Sổ sứ mệnh ${pass.number}`, `Battle Pass ${pass.number}`))
+  )
 }
 
-/** One reward skin of a pass: its tall portrait, the skin's name over its foot and the hero's face and name under it. */
-function RewardCard({ skin, onOpen }: { skin: SkinEntry; onOpen: (skin: SkinEntry) => void }) {
+/** A reward of the pass on the stage: what it is and the level that gives it, when the season lists say. */
+interface Reward {
+  level: number | null
+  prize: PassPrize<SkinEntry>
+}
+
+/** The pass's rewards: its season's rewards by level, then any labelled skin the lists leave out. */
+function rewardsOf(pass: BattlePass<SkinEntry>): Reward[] {
+  const season = pass.season?.rewards ?? []
+  const listed = new Set(season.flatMap(({ prize }) => (prize.kind === "skin" ? [prize.skin] : [])))
+  const others = pass.skins.filter((skin) => !listed.has(skin))
+  return [...season, ...others.map((skin) => ({ level: null, prize: { kind: "skin" as const, skin } }))]
+}
+
+/**
+ * One reward of a pass as a tall card: a skin's portrait with its name over its foot and the hero under it, opening the
+ * skin viewer. A hero given as a reward links to its page; a skin the Wiki does not have yet shows its hero's face in a
+ * dashed frame. The level that gives it sits on the card's corner.
+ */
+function RewardCard({
+  reward,
+  heroes,
+  onOpen,
+}: {
+  reward: Reward
+  heroes: Map<string, HeroFace>
+  onOpen: (skin: SkinEntry) => void
+}) {
+  const { href } = useWikiContext()
   const text = useWikiText()
-  const picture = skin.portrait?.currentVersion?.url ?? skin.head?.currentVersion?.url
-  const face = skin.heroHead?.currentVersion?.url
-  return (
-    <button
-      type="button"
-      className="wiki-pass-reward"
-      aria-label={`${text("Xem", "View")} ${skin.name} — ${skin.heroName}`}
-      onClick={() => onOpen(skin)}
-    >
-      <span className="wiki-pass-reward-art">
-        {picture && <WikiImage frameWidth={180} src={picture} alt="" loading="lazy" decoding="async" />}
+  const { level, prize } = reward
+  const tag = level !== null && <LevelTag className="wiki-pass-reward-level" level={level} />
+  if (prize.kind === "skin") {
+    const { skin } = prize
+    const picture = skin.portrait?.currentVersion?.url ?? skin.head?.currentVersion?.url
+    const face = skin.heroHead?.currentVersion?.url
+    return (
+      <button
+        type="button"
+        className="wiki-pass-reward"
+        aria-label={`${text("Xem", "View")} ${skin.name} — ${skin.heroName}`}
+        onClick={() => onOpen(skin)}
+      >
+        <span className="wiki-pass-reward-art">
+          {picture && <WikiImage frameWidth={180} src={picture} alt="" loading="lazy" decoding="async" />}
+        </span>
+        {tag}
+        <span className="wiki-pass-reward-caption">
+          <strong>{skin.name}</strong>
+          <small>
+            {face && (
+              <WikiImage className="wiki-pass-reward-face" frameWidth={24} src={face} alt="" placeholder={false} />
+            )}
+            {skin.heroName}
+          </small>
+        </span>
+      </button>
+    )
+  }
+  const hero = heroes.get(prize.heroCode)
+  const body = (
+    <>
+      <span className="wiki-pass-reward-art" data-face>
+        {hero?.head && <img src={hero.head} alt="" loading="lazy" decoding="async" />}
+        {prize.kind === "missing" && (
+          <small className="wiki-pass-reward-gap">{text("Chưa có trên Wiki", "Not on the Wiki yet")}</small>
+        )}
       </span>
+      {tag}
       <span className="wiki-pass-reward-caption">
-        <strong>{skin.name}</strong>
-        <small>
-          {face && (
-            <WikiImage className="wiki-pass-reward-face" frameWidth={24} src={face} alt="" placeholder={false} />
-          )}
-          {skin.heroName}
-        </small>
+        <strong>{prize.kind === "hero" ? (hero?.name ?? prize.heroCode) : prize.name}</strong>
+        <small>{prize.kind === "hero" ? text("Tướng", "Hero") : (hero?.name ?? prize.heroCode)}</small>
       </span>
-    </button>
+    </>
+  )
+  return prize.kind === "hero" ? (
+    <Link className="wiki-pass-reward" data-kind="hero" to={href(`/hero/${prize.heroCode}`)}>
+      {body}
+    </Link>
+  ) : (
+    <div className="wiki-pass-reward" data-kind="missing">
+      {body}
+    </div>
   )
 }
 
@@ -57,9 +120,10 @@ function Rail({ className, children }: { className: string; children: ReactNode 
 }
 
 /**
- * The pass being read, as a stage over its own artwork: its number on a plate with its theme and month, the steps to
- * the passes before and after, its reward skins, its film or trailer large beside them, then its other videos and its
- * Shorts as rows.
+ * The pass being read, as a stage over its own artwork: its number on a plate with its theme, its days (or the month
+ * of its first video) and a word on what set it apart, the steps to the passes before and after, its rewards by level,
+ * its film or trailer large beside them, the picks and wheel of its levels, then its other videos and its Shorts as
+ * rows.
  */
 export function PassStage({
   pass,
@@ -74,12 +138,15 @@ export function PassStage({
   older?: number
   newer?: number
   faces: Map<string, HeroFace>
-  onOpenSkin: (skin: SkinEntry) => void
+  onOpenSkin: (skin: SkinEntry, row: readonly SkinEntry[]) => void
   onOpenVideo: (video: LibraryVideo) => void
   onOpenShort: (video: LibraryVideo) => void
 }) {
   const { locale, href } = useWikiContext()
   const text = useWikiText()
+  const heroes = useMemo(() => new Map([...faces.values()].map((face) => [face.code, face])), [faces])
+  const rewards = rewardsOf(pass)
+  const note = PASS_NOTES[pass.number]
   const [lead, ...rest] = pass.videos
   const backdrop = pass.skins.find((skin) => skin.art?.currentVersion?.url)?.art?.currentVersion?.url
   const count = pass.videos.length + pass.shorts.length
@@ -119,25 +186,32 @@ export function PassStage({
             className="wiki-pass-facts"
             look="pairs"
             facts={[
-              pass.firstAt && {
-                key: "month",
-                label: text("Tháng", "Month"),
-                value: (
-                  <WikiTip
-                    title={passMonth(pass.firstAt, locale)}
-                    line={text("Tháng có video đầu tiên trên kênh chính thức", "Month of the first official video")}
-                  >
-                    <span className="wiki-pass-month" tabIndex={0}>
-                      {passMonth(pass.firstAt, locale)}
-                    </span>
-                  </WikiTip>
-                ),
+              pass.season && {
+                key: "days",
+                label: text("Thời gian", "Dates"),
+                value: passDays(pass.season.from, pass.season.to, locale),
               },
+              !pass.season &&
+                pass.firstAt && {
+                  key: "month",
+                  label: text("Tháng", "Month"),
+                  value: (
+                    <WikiTip
+                      title={passMonth(pass.firstAt, locale)}
+                      line={text("Tháng có video đầu tiên trên kênh chính thức", "Month of the first official video")}
+                    >
+                      <span className="wiki-pass-month" tabIndex={0}>
+                        {passMonth(pass.firstAt, locale)}
+                      </span>
+                    </WikiTip>
+                  ),
+                },
               count > 0 && { key: "videos", label: text("Video", "Videos"), value: count },
               pass.skins.length > 0 && { key: "skins", label: text("Trang phục", "Skins"), value: pass.skins.length },
             ]}
           />
-          {!pass.skins.length && (
+          {note && <p className="wiki-pass-note">{text(note[0], note[1])}</p>}
+          {!rewards.length && (
             <p className="wiki-pass-none">
               {text("Trang phục của mùa này chưa có trên Wiki.", "This pass's skins are not on the Wiki yet.")}
             </p>
@@ -149,13 +223,13 @@ export function PassStage({
         </nav>
       </header>
 
-      <div className="wiki-pass-stage-body" data-lead={lead && pass.skins.length ? "video" : undefined}>
-        {pass.skins.length > 0 && (
+      <div className="wiki-pass-stage-body" data-lead={lead && rewards.length ? "video" : undefined}>
+        {rewards.length > 0 && (
           <div className="wiki-pass-rewards">
             <Rail className="wiki-pass-reward-row">
-              {pass.skins.map((skin) => (
-                <li key={skin.skinKey}>
-                  <RewardCard skin={skin} onOpen={onOpenSkin} />
+              {rewards.map((reward, index) => (
+                <li key={index}>
+                  <RewardCard reward={reward} heroes={heroes} onOpen={(skin) => onOpenSkin(skin, pass.skins)} />
                 </li>
               ))}
             </Rail>
@@ -173,6 +247,8 @@ export function PassStage({
           </div>
         )}
       </div>
+
+      {pass.season && <PassPrizes season={pass.season} heroes={heroes} onOpenSkin={onOpenSkin} />}
 
       {rest.length > 0 && (
         <div className="wiki-pass-shelf">

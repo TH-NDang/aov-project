@@ -1,0 +1,202 @@
+/*
+ * What a pass held beyond its reward skins: the picks of its levels as a ladder of level tags, the skins of its wheel
+ * as a grid of small rows, and the line that credits the season lists.
+ */
+.wiki-pass-prizes {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 16px 28px;
+  align-items: start;
+}
+.wiki-pass-prizes h3 {
+  font: var(--wiki-type-entry);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--aov-text);
+}
+.wiki-pass-prizes h3 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-pass-picks:only-of-type,
+.wiki-pass-wheel:only-of-type {
+  grid-column: 1 / -1;
+}
+
+/* A level on a small gold tag with cut corners: the word above, the number below. */
+.wiki-pass-level {
+  display: inline-grid;
+  width: 44px;
+  min-height: 44px;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--aov-wiki-gold) 30%, transparent), transparent 70%),
+    var(--aov-wiki-night);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-pass-level small {
+  font: 600 0.75rem/0.875rem var(--wiki-font-reading);
+  color: var(--aov-text-soft);
+}
+.wiki-pass-level strong {
+  font: 700 1.125rem/1.25rem var(--wiki-font-display, var(--wiki-font-reading));
+  font-variant-numeric: tabular-nums;
+}
+
+/* The picks: one rung per level, a thin rail joining the tags; the first passes gave no levels, so no rail. */
+.wiki-pass-picks ol {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-pass-picks ol[data-levels]::before {
+  content: "";
+  position: absolute;
+  inset: 22px auto 22px 21px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--aov-wiki-gold), color-mix(in srgb, var(--aov-wiki-gold) 20%, transparent));
+}
+.wiki-pass-picks ol > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.wiki-pass-picks ol[data-levels] > li {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.wiki-pass-pick {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.wiki-pass-pick-label {
+  font: var(--wiki-type-meta);
+  color: var(--aov-text-soft);
+}
+.wiki-pass-prize-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-pass-prize-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One prize: a square picture, its name and under it the hero. */
+.wiki-pass-prize {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--wiki-edge-dark);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--aov-bg) 72%, transparent);
+  color: var(--aov-text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.wiki-pass-prize-list .wiki-pass-prize {
+  width: auto;
+}
+.wiki-pass-prize:is(button, a):hover,
+.wiki-pass-prize:is(button, a):focus-visible {
+  border-color: color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent);
+}
+.wiki-pass-prize-picture {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--aov-sunken);
+}
+.wiki-pass-prize-picture[data-face] {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--aov-wiki-gold);
+}
+.wiki-pass-prize-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wiki-pass-prize-words {
+  display: grid;
+  min-width: 0;
+}
+.wiki-pass-prize-words strong {
+  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wiki-pass-prize-words small {
+  font: var(--wiki-type-meta);
+  overflow: hidden;
+  color: var(--aov-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A skin the Wiki does not have yet: a dashed frame, its hero's face dimmed. */
+.wiki-pass-prize[data-kind="missing"] {
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
+.wiki-pass-prize[data-kind="missing"] .wiki-pass-prize-picture {
+  opacity: 0.6;
+  filter: grayscale(0.6);
+}
+
+.wiki-pass-source {
+  font: var(--wiki-type-meta);
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--aov-muted);
+}
+.wiki-pass-source a {
+  color: var(--aov-text-soft);
+}
+.wiki-pass-source a:hover {
+  color: var(--aov-wiki-gold-bright);
+}
+
+/* Phones: picks above the wheel; the wheel in two columns of rows. */
+@media (max-width: 899.98px) {
+  .wiki-pass-prizes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .wiki-pass-prize-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wiki-pass-prize {
+    gap: 6px;
+    padding-right: 8px;
+  }
+}

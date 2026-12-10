@@ -2,13 +2,17 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
 import {
+  passDays,
   passNameOf,
   passNumberOf,
+  passOpenMonth,
   passVideoKind,
+  passYear,
   readBattlePasses,
   titleCase,
   type PassSkin,
 } from "../src/lib/battle-pass.ts"
+import type { PassSeasonRow } from "../src/lib/battle-pass-seasons.ts"
 
 const CHANNEL = { id: "c", title: "Garena Liên Quân Mobile", handle: null, avatarUrl: null, pageCode: null, url: "" }
 
@@ -187,4 +191,85 @@ test("the film's name wins over a trailer's, and a video both channels posted sh
     pass!.videos.map((row) => row.video.id),
     ["c", "b"],
   )
+})
+
+const season = (number: number, extra: Partial<PassSeasonRow> = {}): PassSeasonRow => ({
+  number,
+  from: "2026-11-01",
+  to: "2026-11-30",
+  rewards: [],
+  picks: [],
+  wheel: [],
+  ...extra,
+})
+
+test("a pass's rewards come from its season by level, then any labelled skin the season leaves out", () => {
+  const astrid = skin("astrid", "Nu Hoang Bat Bai", "so-su-menh-95-vn-1")
+  const ming = skin("ming", "Dai hoc gia", "so-su-menh-95-vn-1")
+  const extra = skin("qi", "Extra", "so-su-menh-95-vn-1")
+  const book = readBattlePasses(
+    [video("a", "PHIM KỸ XẢO | SỔ SỨ MỆNH 95: KHẾ ƯỚC HOÀNG GIA", "2026-10-28T12:00:00Z")],
+    [astrid, extra, ming],
+    [
+      season(95, {
+        rewards: [
+          [60, astrid.skinKey],
+          [1, ming.skinKey],
+        ],
+      }),
+    ],
+  )
+  const pass = book.passes[0]!
+  assert.deepEqual(
+    pass.season?.rewards.map((row) => row.level),
+    [1, 60],
+  )
+  assert.deepEqual(
+    pass.skins.map((row) => row.name),
+    ["Dai hoc gia", "Nu Hoang Bat Bai", "Extra"],
+  )
+  assert.equal(pass.skinsFrom, "season")
+})
+
+test("a season reference names a hero, a skin the Wiki lacks, or a Wiki skin; an unknown key is left out", () => {
+  const wisp = skin("wisp", "Tieu Ronin")
+  const book = readBattlePasses(
+    [],
+    [wisp],
+    [
+      season(96, {
+        from: "2026-12-01",
+        to: "2027-01-13",
+        rewards: [[1, "xeniel|Đại chiến đỉnh cao"]],
+        picks: [[10, ["hero:toro", "hero:d-arcy"]]],
+        wheel: [wisp.skinKey, "gone-skin-1"],
+      }),
+    ],
+  )
+  const pass = book.passes[0]!
+  assert.deepEqual(pass.season?.rewards[0]?.prize, { kind: "missing", heroCode: "xeniel", name: "Đại chiến đỉnh cao" })
+  assert.deepEqual(pass.season?.picks[0]?.prizes, [
+    { kind: "hero", heroCode: "toro" },
+    { kind: "hero", heroCode: "d-arcy" },
+  ])
+  assert.deepEqual(pass.season?.wheel, [{ kind: "skin", skin: wisp }])
+  assert.deepEqual(pass.skins, [])
+})
+
+test("a pass the season lists have but no video names still appears, filed under the year it opened", () => {
+  const book = readBattlePasses([], [], [season(1, { from: "2018-09-03", to: "2018-10-28" })])
+  assert.deepEqual(
+    book.passes.map((pass) => pass.number),
+    [1],
+  )
+  assert.equal(passYear(book.passes[0]!), 2018)
+})
+
+test("a pass's days read as the lists write them, with the year once unless it changes", () => {
+  assert.equal(passDays("2026-11-01", "2026-11-30", "vi-VN"), "01/11 – 30/11/2026")
+  assert.equal(passDays("2026-12-01", "2027-01-13", "vi-VN"), "01/12/2026 – 13/01/2027")
+  assert.equal(passDays("2026-11-01", "2026-11-30", "en-US"), "Nov 1 – Nov 30, 2026")
+  assert.equal(passDays("2026-12-01", "2027-01-13", "en-US"), "Dec 1, 2026 – Jan 13, 2027")
+  assert.equal(passOpenMonth("2026-01-01", "vi-VN"), "01/2026")
+  assert.equal(passOpenMonth("2026-01-01", "en-US"), "Jan 2026")
 })
