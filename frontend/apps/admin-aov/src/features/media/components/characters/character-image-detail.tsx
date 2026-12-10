@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "react-router"
-import { ArrowUpRight, Check, ImageMinus, ImagePlus, LoaderCircle, ShieldAlert } from "lucide-react"
+import { ArrowUpRight, Check, FileImage, ImageMinus, ImagePlus, LoaderCircle, ShieldAlert } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Badge } from "@aov/ui/components/badge"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@aov/ui/components/sheet"
@@ -31,6 +31,7 @@ import {
   type CharacterImageGroup,
 } from "../../api/character-image-api"
 import { FocalPointEditor } from "../library/focal-point-editor"
+import { OwnerRoleImages } from "./owner-role-images"
 import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
 
 export const imageRoleLabels: Record<MediaRole, string> = { HEAD: "Head", PORTRAIT: "Portrait", SPLASH: "Cover" }
@@ -159,7 +160,11 @@ export function CharacterMediaViewer({
     )
       onClose()
   }
-  async function switchImage(nextOwner: CharacterMediaOwner, nextRole: MediaRole) {
+  async function switchImage(
+    nextOwner: CharacterMediaOwner,
+    nextRole: MediaRole,
+    clicked: CharacterImageEntry | null = null,
+  ) {
     if (busy) return
     if (
       dirty &&
@@ -171,7 +176,7 @@ export function CharacterMediaViewer({
     )
       return
 
-    setSelection({ ownerType: nextOwner.ownerType, skinKey: nextOwner.skinKey, role: nextRole, clicked: null })
+    setSelection({ ownerType: nextOwner.ownerType, skinKey: nextOwner.skinKey, role: nextRole, clicked })
     setAssetId(null)
     setLabel("")
     setMain(false)
@@ -313,6 +318,23 @@ export function CharacterMediaViewer({
             <FocalPointEditor key={entry.assetId} assetId={entry.assetId} writable={canWrite} />
           )}
           {owner && (
+            <OwnerRoleImages
+              owner={owner}
+              role={role}
+              current={entry.assetId}
+              disabled={busy}
+              onPick={(image) =>
+                void switchImage(owner, role, {
+                  ownerType: owner.ownerType,
+                  skinKey: owner.skinKey,
+                  name: owner.name,
+                  rarityCode: owner.rarityCode,
+                  ...image,
+                })
+              }
+            />
+          )}
+          {owner && (
             <section className="space-y-2" aria-label="Loại ảnh chính của đối tượng đang xem">
               <h3 className="text-xs font-medium text-muted-foreground">Ảnh chính của {entry.name}</h3>
               <div className={`grid gap-2 ${owner.ownerType === "SKIN" ? "grid-cols-2" : "grid-cols-3"}`}>
@@ -375,7 +397,20 @@ export function CharacterMediaViewer({
             </section>
           )}
           <div className="space-y-2 text-sm">
-            <p className="break-all font-mono text-xs text-muted-foreground">{entry.label || "Chưa có tên tệp"}</p>
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <p className="min-w-0 break-all font-mono text-xs text-muted-foreground">
+                {entry.label || "Chưa có tên tệp"}
+              </p>
+              {entry.assetId && (
+                <Button variant="ghost" size="sm" className="shrink-0" asChild>
+                  {/* Where the file's sources, usage and deletion live. */}
+                  <Link to={`/files?asset=${encodeURIComponent(entry.assetId)}`}>
+                    <FileImage className="size-4" />
+                    Tệp ảnh
+                  </Link>
+                </Button>
+              )}
+            </div>
             <HeroImageSource assetId={entry.assetId} />
           </div>
           {preview.isPending && (

@@ -22,3 +22,21 @@ test("an old address keeps its query and hash when it sends the reader to the mo
   assert.equal(router.state.location.hash, "#credit")
   assert.equal(router.state.historyAction, "REPLACE", "Back does not return to the old address")
 })
+
+test("an old page that became part of another lands on that part", async () => {
+  const { createMemoryRouter, RouterProvider } = await import("react-router")
+  const { MovedRedirect } = await import("../src/app/moved-redirect")
+  const router = createMemoryRouter(
+    [
+      { path: "/settings", element: <MovedRedirect to="/account" hash="#cai-dat" /> },
+      { path: "/account", element: <h1>Tài khoản</h1> },
+    ],
+    { initialEntries: ["/settings"] },
+  )
+
+  await render(<RouterProvider router={router} />)
+
+  await waitFor(() => router.state.location.pathname === "/account")
+  assert.equal(router.state.location.hash, "#cai-dat")
+  assert.equal(router.state.historyAction, "REPLACE", "Back does not return to the old address")
+})

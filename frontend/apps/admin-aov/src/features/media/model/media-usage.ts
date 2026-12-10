@@ -109,7 +109,7 @@ const catalogPages: Record<string, string> = {
 const sharedPages: Record<string, string> = {
   ITEM_METADATA: "/items",
   ENCHANTMENT_METADATA: "/enchantments",
-  SKIN_BADGE: "/hero/media?tab=badges",
+  SKIN_BADGE: "/files?tab=badges",
 }
 
 const scopeRank: Record<MediaUsageScope, number> = { CURRENT: 0, DRAFT: 1, HISTORICAL: 2 }

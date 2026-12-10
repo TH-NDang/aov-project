@@ -136,7 +136,7 @@ export function DashboardPage() {
             value: badges.data?.totalElements,
             hint: "Tên và biểu tượng",
             icon: NAV_ICONS.badges,
-            to: "/hero/media?tab=badges",
+            to: "/files?tab=badges",
           },
         ]
       : []),
