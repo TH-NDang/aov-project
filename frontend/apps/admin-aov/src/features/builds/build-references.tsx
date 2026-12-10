@@ -148,6 +148,7 @@ export function ReferencePicker({
   filter,
   round = false,
   trigger,
+  order,
 }: {
   kind: BuildKind
   value: string | null
@@ -158,15 +159,18 @@ export function ReferencePicker({
   round?: boolean
   /** What the button shows in place of the chosen reference's icon, such as an "add" sign. */
   trigger?: ReactNode
+  /** The order of the list, where it is not by name, such as arcana that look alike side by side. */
+  order?: (a: EntityReference, b: EntityReference) => number
 }) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
   const query = foldEntitySearch(search.trim())
-  const shown = references.options[kind].filter(
+  const found = references.options[kind].filter(
     (entity) =>
       (!filter || filter(entity) || entity.id === value) &&
       (!query || foldEntitySearch(`${referenceName(entity)} ${entity.id}`).includes(query)),
   )
+  const shown = order ? [...found].sort(order) : found
   const selected = references.lookup(kind, value)
   return (
     <Popover

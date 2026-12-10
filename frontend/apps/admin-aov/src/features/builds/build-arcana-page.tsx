@@ -110,6 +110,7 @@ export function BuildArcanaPage({
                 label={`Thêm ngọc ${name}`}
                 round
                 filter={(entity) => offered.has(entity.id)}
+                order={(a, b) => look(a.id) - look(b.id)}
                 trigger={
                   <span className="inline-flex h-8 items-center gap-1 rounded-md border border-dashed px-2 type-meta">
                     <Plus className="size-3.5" aria-hidden="true" />
