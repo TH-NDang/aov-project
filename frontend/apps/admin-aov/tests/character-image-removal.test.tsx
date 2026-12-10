@@ -140,7 +140,9 @@ test("an alternate image can be taken off the draft after a question, a main ima
     assert.equal(button("Gỡ ảnh này"), undefined, "A main image is replaced, never removed")
 
     await render(skinEntry("skin-copy", false))
-    await waitFor(() => currentImage() === "/skin-copy.webp" && !!button("Gỡ ảnh này"))
+    // The draft is read again when another image opens, and the button waits for that read.
+    const removable = () => button("Gỡ ảnh này")?.disabled === false
+    await waitFor(() => currentImage() === "/skin-copy.webp" && removable())
     const question = () => document.querySelector('[role="alertdialog"]')
     await click(button("Gỡ ảnh này"))
     await waitFor(() => question() !== null)
@@ -148,6 +150,7 @@ test("an alternate image can be taken off the draft after a question, a main ima
     await waitFor(() => question() === null)
     assert.equal(writes.length, 0, "Cancelling the question removes nothing")
 
+    await waitFor(removable)
     await click(button("Gỡ ảnh này"))
     await waitFor(() => question() !== null)
     await click(Array.from(question()!.querySelectorAll("button")).find((element) => element.textContent === "Gỡ ảnh"))
