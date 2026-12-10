@@ -39,12 +39,13 @@ public class CompetitionPlanningController implements CompetitionPlanningApi {
             @RequestParam(required = false) UUID teamId,
             @RequestParam(required = false) UUID playerId, @RequestParam(required = false) UUID personPageId,
             @RequestParam(required = false) UUID organizerPageId, @RequestParam(required = false) UUID circuitPageId,
+            @RequestParam(required = false) UUID mainEventId,
             @RequestParam(defaultValue = "FULL") CompetitionPlanning.Detail detail, HttpServletRequest request) {
         QueryParameters.requireOnly(request,
                 Set.of("page", "size", "teamId", "playerId", "personPageId", "organizerPageId", "circuitPageId",
-                        "detail"));
+                        "mainEventId", "detail"));
         var filter = new CompetitionPlanning.PublishedFilter(teamId, playerId, personPageId, organizerPageId,
-                circuitPageId);
+                circuitPageId, mainEventId);
         return planning.published(filter, detail, page, size);
     }
 
