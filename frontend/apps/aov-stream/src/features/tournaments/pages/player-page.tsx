@@ -24,6 +24,7 @@ import { LANE_NAMES } from "../../../lib/tournament-model"
 import { ParticipantMissing, Part, SeasonLine, ShelfPart } from "../components/participant-parts"
 import { StreamHead } from "../../../components/stream-head"
 import "../../../components/participant-list.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** Seasons shown before the rest unfold. */
 const SEASONS = 12
@@ -185,15 +186,23 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
                 <span className="pt-card-text">
                   <Link to={`/teams/${stint.teamId}`}>{stint.team.name}</Link>
                   <small>
-                    {[
-                      stint.from && (stint.from === stint.to ? stint.from : `${stint.from}–${stint.to}`),
-                      text(
-                        `${stint.seasons} giải`,
-                        `${stint.seasons} ${stint.seasons === 1 ? "tournament" : "tournaments"}`,
-                      ),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    <MetaFacts
+                      facts={[
+                        stint.from && {
+                          key: "years",
+                          icon: <StreamIcon name="calendar" size={13} />,
+                          value: stint.from === stint.to ? stint.from : `${stint.from}–${stint.to}`,
+                        },
+                        {
+                          key: "seasons",
+                          icon: <StreamIcon name="trophy" size={13} />,
+                          value: text(
+                            `${stint.seasons} giải`,
+                            `${stint.seasons} ${stint.seasons === 1 ? "tournament" : "tournaments"}`,
+                          ),
+                        },
+                      ]}
+                    />
                   </small>
                 </span>
               </li>

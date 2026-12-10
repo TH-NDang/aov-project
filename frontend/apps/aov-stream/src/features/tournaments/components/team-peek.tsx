@@ -21,6 +21,7 @@ import { TeamHonours } from "./peek-honours"
 import { TeamOnward } from "./qualification-links"
 import { SquadPlace } from "./squad-card"
 import "./team-peek.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 const laneOrder = (row: RosterMembershipContent) => (row.lane ? LANE_ORDER.indexOf(row.lane) : LANE_ORDER.length)
@@ -98,7 +99,13 @@ export function TeamPeek({ view, teamId }: { view: CompetitionView; teamId: stri
           <div>
             <b>{name}</b>
             {(team?.shortName || entrant?.via) && (
-              <small>{[team?.shortName, entrant?.via].filter(Boolean).join(" · ")}</small>
+              <MetaFacts
+                look="chips"
+                facts={[
+                  team?.shortName && { key: "short", tone: "accent", value: team.shortName },
+                  entrant?.via && { key: "via", value: entrant.via },
+                ]}
+              />
             )}
             <SquadPlace
               place={place}

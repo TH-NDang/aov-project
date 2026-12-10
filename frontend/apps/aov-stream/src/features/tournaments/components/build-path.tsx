@@ -6,6 +6,7 @@ import { pathNotes } from "../../../lib/build-words"
 import { clock, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
 import { BuildItem } from "./build-item"
 import "./build-path.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** A bar that ends past this share of the game says where it went inside itself. */
 const LABEL_INSIDE = 0.8
@@ -18,9 +19,13 @@ function Notes({ catalog, step, text }: { catalog: Catalog; step: PathStep; text
   if (!tier && !fate && !lineage) return null
   return (
     <small>
-      {tier && <span>{tier}</span>}
-      {fate && <span data-tone={step.fate.toLowerCase()}>{fate}</span>}
-      {lineage && <span>{lineage}</span>}
+      <MetaFacts
+        facts={[
+          tier && { key: "tier", value: tier },
+          fate && { key: "fate", value: <span data-tone={step.fate.toLowerCase()}>{fate}</span> },
+          lineage && { key: "lineage", value: lineage },
+        ]}
+      />
     </small>
   )
 }

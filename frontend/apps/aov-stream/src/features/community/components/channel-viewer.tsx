@@ -16,6 +16,7 @@ import { communityKeys } from "../../../lib/community-keys"
 import { channelVideos, compactCount, playerUrl, splitShorts, subscribeUrl, watchUrl } from "../model/channel-model"
 import { ChannelVideoCard, ShortCard } from "./channel-video-card"
 import "./channel-viewer.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * A page's YouTube channel inside the site: a panel from the right on wide screens, a screen of its own on phones. It
@@ -225,7 +226,11 @@ function ChannelHead({
             <span>{title}</span>
             {link.official && <OfficialBadge label={text("Kênh chính thức", "Official channel")} />}
           </SheetTitle>
-          {figures.length > 0 && <p className="pf-channel-figures">{figures.join(" · ")}</p>}
+          {figures.length > 0 && (
+            <p className="pf-channel-figures">
+              <MetaFacts facts={figures.map((value, at) => ({ key: String(at), value }))} />
+            </p>
+          )}
         </div>
       </div>
       {channel?.description && <p className="pf-channel-about">{channel.description}</p>}

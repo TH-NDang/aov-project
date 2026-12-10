@@ -159,13 +159,12 @@ export function HistoryRows({
                       about={about}
                     />
                   )}
-                  {party && (
-                    <>
-                      <i> · </i>
-                      <StepWords to={related} words={party} about={about} />
-                    </>
-                  )}
                 </strong>
+                {party && (
+                  <span>
+                    <StepWords to={related} words={party} about={about} />
+                  </span>
+                )}
                 {item.role && (
                   <span>
                     <StepWords to={party ? null : related} words={item.role} about={about} />

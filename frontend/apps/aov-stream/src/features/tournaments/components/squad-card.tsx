@@ -29,6 +29,8 @@ import { FormMarks } from "./form-marks"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
 import { EntrySourceLine, PlaceMark, TeamOnward } from "./qualification-links"
 import "./squad-card.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { StreamIcon } from "../../../components/stream-icon"
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 const ROSTER_ORDER = ["ACTIVE", "SUBSTITUTE", "UNKNOWN", "INACTIVE"]
@@ -147,7 +149,7 @@ export function SquadPlace({
         : round
           ? text(`Dừng ở ${round}`, `Out in ${round}`)
           : end.rank != null
-            ? text(`${stage} · hạng ${end.rank}`, `${stage} · place ${end.rank}`)
+            ? text(`Hạng ${end.rank} ở ${stage}`, `Place ${end.rank} in ${stage}`)
             : finished
               ? text(`Dừng ở ${stage}`, `Out in ${stage}`)
               : text("Bị loại", "Out")}
@@ -222,9 +224,16 @@ export function Squad({
           {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
           {(region || came) && (
             <small>
-              {region}
-              {region && came && " · "}
-              {came && <span title={pool}>{came}</span>}
+              <MetaFacts
+                facts={[
+                  !!region && { key: "region", icon: <StreamIcon name="globe" size={13} />, value: region },
+                  !!came && {
+                    key: "came",
+                    icon: <StreamIcon name="flag" size={13} />,
+                    value: <span title={pool}>{came}</span>,
+                  },
+                ]}
+              />
             </small>
           )}
           {withdrawn ? (

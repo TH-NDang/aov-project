@@ -27,9 +27,9 @@ export type RosterRow = { member: ProfileMember; note: string; bench: boolean }
 export type RosterGroup = { standing: RosterStanding | null; rows: RosterRow[] }
 
 /**
- * A team's members grouped by their standing code. A status reads "standing · note · season" and a role "lane · note":
- * for a member with a code, the first part is that code's wording, which the reader's language replaces; a season every
- * member shares is returned once instead of on each row.
+ * A team's members grouped by their standing code. A status is stored as "standing · note · season" and a role as
+ * "lane · note", and the notes are shown joined by commas. For a member with a code, the first part is that code's
+ * wording, which the reader's language replaces; a season every member shares is returned once instead of on each row.
  */
 export function rosterGroups(roster: ProfileMember[]): { season: string | null; groups: RosterGroup[] } {
   const parts = roster.map((member) => (member.status || "").split(" · ").filter(Boolean))
@@ -37,7 +37,7 @@ export function rosterGroups(roster: ProfileMember[]): { season: string | null; 
   const season = last && parts.every((entry) => entry.length > 1 && entry.at(-1) === last) ? last : null
   const rows = roster.map((member, index): RosterRow => {
     const own = season ? parts[index]!.slice(0, -1) : parts[index]!
-    const note = (member.standing ? own.slice(1) : own).join(" · ")
+    const note = (member.standing ? own.slice(1) : own).join(", ")
     return { member, note, bench: member.standing === "SUBSTITUTE" || member.standing === "LEFT" }
   })
   const groups = STANDING_ORDER.map((standing) => ({
@@ -59,8 +59,8 @@ export function memberWords(member: ProfileMember, text: (vi: string, en: string
   const role = member.lane ? text(LANE_NAMES[member.lane][0], LANE_NAMES[member.lane][1]) : member.role
   const notes = (member.status || "").split(" · ").filter(Boolean)
   const standing = member.standing
-    ? [text(...STANDING_WORDS[member.standing]), ...notes.slice(1)].join(" · ")
-    : notes.join(" · ")
+    ? [text(...STANDING_WORDS[member.standing]), ...notes.slice(1)].join(", ")
+    : notes.join(", ")
   return { role, standing, captain: member.captain ? text(...CAPTAIN_WORDS) : "" }
 }
 

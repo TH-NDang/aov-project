@@ -1,5 +1,7 @@
 import { infiniteQueryOptions, useQuery } from "@tanstack/react-query"
-import type { CommunityProfile, PersonRole, ProfileKind } from "@aov/community-contracts"
+import { profileKindLabels, type CommunityProfile, type PersonRole, type ProfileKind } from "@aov/community-contracts"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { StreamIcon } from "./stream-icon"
 import { streamLanguageTag, streamText, useStreamLocale } from "./stream-locale"
 import type { CompetitionStatus } from "../lib/competition-model"
 import { communityApi } from "../lib/community-api"
@@ -143,6 +145,36 @@ export const useFeaturedCompetitions = () => useQuery(competitionsQuery({}, 0))
 export function followersLabel(count: number) {
   const value = count.toLocaleString(streamLanguageTag())
   return streamText(`${value} người theo dõi`, `${value} ${count === 1 ? "follower" : "followers"}`)
+}
+
+/**
+ * The line under a page's name in a list: its kind (or that it is streaming now) and its followers, each apart from the
+ * next. `zero` keeps a count of none, for the pages a reader runs.
+ */
+export function ProfileFacts({
+  profile,
+  live,
+  zero,
+}: {
+  profile: Pick<CommunityProfile, "kind" | "followers">
+  live?: boolean
+  zero?: boolean
+}) {
+  const { text } = useStreamLocale()
+  return (
+    <MetaFacts
+      facts={[
+        live
+          ? { key: "live", tone: "bad", value: text("Đang phát", "Live") }
+          : { key: "kind", value: text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind]) },
+        (zero || profile.followers > 0) && {
+          key: "followers",
+          icon: <StreamIcon name="users" size={13} />,
+          value: followersLabel(profile.followers),
+        },
+      ]}
+    />
+  )
 }
 
 const relativeTimes = new Map<string, Intl.RelativeTimeFormat>()

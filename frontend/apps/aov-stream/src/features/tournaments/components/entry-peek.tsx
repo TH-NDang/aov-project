@@ -12,6 +12,7 @@ import type { CatalogKind } from "../../../lib/tournament-model"
 import { describeEntry, wikiEntryUrl, wikiKind } from "../../../lib/wiki-links"
 import { CardArrow } from "./card-arrow"
 import "./entry-peek.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const KIND_NAMES: Record<CatalogKind, readonly [string, string]> = {
   heroes: ["Tướng", "Hero"],
@@ -29,14 +30,17 @@ const STONE_NAMES: Record<string, readonly [string, string]> = {
 }
 
 /**
- * What the entry is, with its colour and its tier where it has them, the tier written as the build path writes it:
- * "Item · Tier 3", "Red arcana · Tier 3".
+ * What the entry is, with its colour and its tier where it has them, each on a plate, the tier written as the build
+ * path writes it: "Item" "Tier 3", "Red arcana" "Tier 3".
  */
 function kindLine(kind: CatalogKind, reference: Reference, text: (vi: string, en: string) => string) {
   const kindName = (kind === "arcana" && reference.color && STONE_NAMES[reference.color]) || KIND_NAMES[kind]
   const tiered = kind === "items" || kind === "enchantments" || kind === "arcana"
   const tier = tiered && reference.tier ? reference.tier : null
-  return [text(...kindName), tier && text(`Cấp ${tier}`, `Tier ${tier}`)].filter(Boolean).join(" · ")
+  return [
+    { key: "kind", value: text(...kindName) },
+    tier && { key: "tier", value: text(`Cấp ${tier}`, `Tier ${tier}`) },
+  ]
 }
 
 const WIKI_MARK = new URL("images/mole-logo-v4.png", `${WIKI_URL.replace(/\/$/, "")}/`).href
@@ -60,7 +64,7 @@ function EntryCard({ kind, reference }: { kind: CatalogKind; reference: Referenc
           <StreamImage src={reference.iconUrl} name={name} />
         </span>
         <span className="tn-entry-words">
-          <small>{kindLine(kind, reference, text)}</small>
+          <MetaFacts look="chips" facts={kindLine(kind, reference, text)} />
           <b>{name}</b>
           {cooldown && (
             <span className="tn-entry-wait-time">
