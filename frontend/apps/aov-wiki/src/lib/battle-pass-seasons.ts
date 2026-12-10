@@ -259,7 +259,7 @@ export const PASS_SEASONS: readonly PassSeasonRow[] = [
     from: "2019-11-29",
     to: "2019-12-29",
     rewards: [
-      [1, "quillen|Soái ca học đường"],
+      [1, "quillen-sao-do-hoc-duong-1"],
       [20, "lauriel-hoa-khoi-giang-sinh-1"],
       [60, "yorn-nam-than-giang-sinh-1"],
     ],
@@ -2039,9 +2039,9 @@ export const PASS_SEASONS: readonly PassSeasonRow[] = [
     from: "2026-12-01",
     to: "2027-01-13",
     rewards: [
-      [1, "xeniel|Đại chiến đỉnh cao"],
-      [20, "aoi|Đại chiến đỉnh cao"],
-      [60, "stuart|Đại chiến đỉnh cao"],
+      [1, "xeniel-dai-chien-dinh-cao-1"],
+      [20, "aoi-dai-chien-dinh-cao-1"],
+      [60, "stuart-dai-chien-dinh-cao-1"],
     ],
     picks: [
       [10, ["hero:kil-groth", "hero:d-arcy", "hero:toro"]],
