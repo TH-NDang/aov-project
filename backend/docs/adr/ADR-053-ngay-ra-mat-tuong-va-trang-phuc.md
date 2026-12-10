@@ -23,6 +23,9 @@ Dữ liệu hiện có không trả lời được câu "ra mắt khi nào":
 - Thêm bảng `hero.hero_release`: một dòng cho mỗi tướng (`skin_key` null) hoặc trang phục, mỗi thị trường
   (`region_code`), gồm ngày, độ chính xác của ngày (`DAY`, `MONTH`, `YEAR`, dùng lại `HeroHistoryDatePrecision`), liên kết
   nguồn và ghi chú nội bộ. Ngày theo tháng hoặc năm lưu ngày 1 của tháng hoặc năm.
+- Tướng nhiều dạng (ADR-024, Flowborn) ghi ngày ra mắt **cho từng dạng**, vì mỗi dạng ra một lúc (Flowborn Xạ thủ
+  08/04/2026, Pháp sư 23/04/2026 ở Việt Nam). Mỗi dạng là một tướng riêng nên dòng dùng `hero_id` của dạng; tướng chứa
+  các dạng không có dòng riêng. Trang tướng Wiki và Admin mở từng dạng nên đọc và sửa đúng ngày của dạng đang xem.
 - Ngày là dữ liệu biên tập theo thị trường như giá cửa hàng (ADR-016 không đổi): sửa có hiệu lực ngay, không cần bản
   nháp, có `expectedVersion` và audit `HERO_RELEASE_SAVED`, `HERO_RELEASE_REMOVED`, `HERO_RELEASES_IMPORTED`. Aggregate
   `HERO_RELEASE` làm mới cache danh mục.
