@@ -6,6 +6,7 @@ import {
   formatDuration,
   INTRO_FIRST,
   isVideoEndedMessage,
+  kindRuns,
   neighbours,
   purposeLabel,
   purposesIn,
@@ -253,4 +254,22 @@ test("the end of a YouTube video is read from its status messages", () => {
   assert.equal(isVideoEndedMessage(JSON.stringify({ event: "initialDelivery", info: { playerState: 0 } })), false)
   assert.equal(isVideoEndedMessage("not json"), false)
   assert.equal(isVideoEndedMessage({ event: "onStateChange", info: 0 }), false)
+})
+
+test("a playlist splits into runs of one kind that keep each video's place", () => {
+  const list = [
+    video({ id: "a", purpose: "INTRO" }),
+    video({ id: "b", purpose: "INTRO" }),
+    video({ id: "c", purpose: "GUIDE_BASIC" }),
+    video({ id: "d", purpose: "INTRO" }),
+  ]
+  const runs = kindRuns(list, (row) => row.purpose)
+  assert.deepEqual(
+    runs.map((run) => [run.kind, run.videos.map(({ video: row, at }) => `${row.id}${at}`)]),
+    [
+      ["INTRO", ["a0", "b1"]],
+      ["GUIDE_BASIC", ["c2"]],
+      ["INTRO", ["d3"]],
+    ],
+  )
 })

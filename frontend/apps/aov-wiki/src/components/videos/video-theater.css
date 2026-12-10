@@ -1,0 +1,557 @@
+/*
+ * The video theater: a steel frame with cut corners, like the Wiki's framed panels (styles/game-frame.css), the player in
+ * a dark socket, what is playing under it and the list beside it, grouped by kind. On a phone it is a drawer.
+ */
+.wiki-video-theater[data-slot="dialog-content"] {
+  --theater-margin: 40px;
+  --theater-list: 344px;
+  --theater-head: 56px;
+  /* Room the title block under the player takes; the player gets the rest of the height. */
+  --theater-under: 148px;
+  --theater-cut: 14px;
+  --theater-shape: polygon(
+    var(--theater-cut) 0,
+    calc(100% - var(--theater-cut)) 0,
+    100% var(--theater-cut),
+    100% calc(100% - var(--theater-cut)),
+    calc(100% - var(--theater-cut)) 100%,
+    var(--theater-cut) 100%,
+    0 calc(100% - var(--theater-cut)),
+    0 var(--theater-cut)
+  );
+  /* As wide as a player that fits the height without bars, plus the list. */
+  width: min(
+    1320px,
+    calc(100vw - var(--theater-margin)),
+    calc(
+      (100dvh - var(--theater-margin) - var(--theater-head) - var(--theater-under)) * 16 / 9 + var(--theater-list) +
+        32px
+    )
+  );
+  max-width: none;
+  max-height: calc(100dvh - var(--theater-margin));
+  display: grid;
+  grid-template:
+    "head head" auto
+    "stage list" auto
+    "now list" auto / minmax(0, 1fr) var(--theater-list);
+  gap: 0 14px;
+  padding: 0 16px 16px;
+  isolation: isolate;
+  color: var(--aov-wiki-text);
+  border: 0;
+  border-radius: 0;
+  background: var(--wiki-frame-rim);
+  box-shadow: none;
+  clip-path: var(--theater-shape);
+}
+/* The dark metal panel 1px inside the rim, and a second line that breaks at the corners. */
+.wiki-video-theater[data-slot="dialog-content"]::before,
+.wiki-video-theater[data-slot="dialog-content"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: var(--theater-shape);
+}
+.wiki-video-theater[data-slot="dialog-content"]::before {
+  inset: 1px;
+  background: var(--wiki-frame-panel);
+}
+.wiki-video-theater[data-slot="dialog-content"]::after {
+  inset: 5px;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wiki-edge) 40%, transparent),
+    color-mix(in srgb, var(--wiki-edge) 6%, transparent) 40% 60%,
+    color-mix(in srgb, var(--wiki-edge) 26%, transparent)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.wiki-video-theater[data-slot="dialog-content"][data-single] {
+  width: min(
+    1000px,
+    calc(100vw - var(--theater-margin)),
+    calc((100dvh - var(--theater-margin) - var(--theater-head) - var(--theater-under)) * 16 / 9 + 32px)
+  );
+  grid-template:
+    "head" auto
+    "stage" auto
+    "now" auto / minmax(0, 1fr);
+}
+.wiki-video-theater :is(button, a):focus-visible,
+.wiki-video-theater-switch input:focus-visible + .wiki-video-theater-switch-track {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+
+/* ---------- Head: the heading on a plate, the steps between videos, close ---------- */
+.wiki-video-theater-head {
+  grid-area: head;
+  display: flex;
+  min-width: 0;
+  min-height: var(--theater-head, 40px);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 8px 4px;
+}
+.wiki-video-theater-heading {
+  --plate-cut: 12px;
+  --plate-shape: polygon(
+    var(--plate-cut) 0,
+    calc(100% - var(--plate-cut)) 0,
+    100% 50%,
+    calc(100% - var(--plate-cut)) 100%,
+    var(--plate-cut) 100%,
+    0 50%
+  );
+  font: var(--wiki-type-category);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px calc(var(--plate-cut) + 10px);
+  overflow: hidden;
+  color: var(--aov-wiki-gold-bright);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--wiki-frame-rim);
+  clip-path: var(--plate-shape);
+}
+.wiki-video-theater-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
+  clip-path: var(--plate-shape);
+}
+.wiki-video-theater-steps {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.wiki-video-theater-step,
+.wiki-video-theater-count {
+  height: 30px;
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 40%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 70%, transparent);
+}
+.wiki-video-theater-step {
+  display: grid;
+  width: 30px;
+  place-items: center;
+  padding: 0;
+  color: var(--aov-wiki-gold-bright);
+  cursor: pointer;
+}
+.wiki-video-theater-step:hover:not(:disabled) {
+  border-color: var(--aov-wiki-gold);
+  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--aov-wiki-bar));
+}
+.wiki-video-theater-step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.wiki-video-theater-count {
+  display: inline-grid;
+  min-width: 52px;
+  place-items: center;
+  padding: 0 8px;
+  color: var(--aov-wiki-text-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-video-theater-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  margin-left: auto;
+  color: var(--aov-wiki-text);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.wiki-video-theater-steps + .wiki-video-theater-close {
+  margin-left: 6px;
+}
+.wiki-video-theater-close:hover {
+  background: color-mix(in srgb, var(--aov-wiki-text) 12%, transparent);
+}
+
+/* ---------- The player, in a dark socket with a thin gold line ---------- */
+.wiki-video-theater-stage {
+  --stage-cut: 8px;
+  grid-area: stage;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 35%, transparent);
+  clip-path: polygon(
+    var(--stage-cut) 0,
+    calc(100% - var(--stage-cut)) 0,
+    100% var(--stage-cut),
+    100% calc(100% - var(--stage-cut)),
+    calc(100% - var(--stage-cut)) 100%,
+    var(--stage-cut) 100%,
+    0 calc(100% - var(--stage-cut)),
+    0 var(--stage-cut)
+  );
+}
+
+/* ---------- What is playing ---------- */
+.wiki-video-theater-now {
+  grid-area: now;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px 4px 0;
+}
+.wiki-video-theater-kind {
+  padding: 2px 8px;
+  color: var(--aov-wiki-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 40%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--aov-wiki-gold) 8%, transparent);
+}
+.wiki-video-theater-title {
+  margin: 0;
+  color: var(--aov-wiki-text);
+  font: 600 1.25rem/1.75rem var(--wiki-font-reading);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.wiki-video-theater-facts {
+  --aov-facts-icon: var(--aov-wiki-gold);
+  font: var(--wiki-type-meta);
+  color: var(--aov-wiki-text-soft);
+}
+.wiki-video-theater-note {
+  font: var(--wiki-type-meta);
+  margin: 0;
+  color: var(--aov-wiki-text-muted);
+}
+.wiki-video-theater-open {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 0 14px;
+  color: var(--aov-wiki-gold-bright);
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--aov-wiki-gold) 6%, transparent);
+}
+.wiki-video-theater-open:hover {
+  border-color: var(--aov-wiki-gold);
+  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
+}
+
+/* ---------- The list: a recessed panel, numbered rows under a small heading per kind ---------- */
+.wiki-video-theater-list {
+  grid-area: list;
+  display: grid;
+  min-width: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge-dark) 70%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--aov-wiki-bar) 72%, transparent);
+  /* The player sets the dialog's height; a long list scrolls inside it instead of stretching it. */
+  contain: size;
+}
+.wiki-video-theater-list-head {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--aov-wiki-line);
+}
+.wiki-video-theater-list-head > span {
+  color: var(--aov-wiki-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wiki-video-theater-groups {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 8px 6px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aov-wiki-line-strong) transparent;
+}
+.wiki-video-theater-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 6px 6px;
+  color: var(--aov-wiki-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wiki-video-theater-group h3::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--aov-wiki-line-strong), transparent);
+}
+.wiki-video-theater-group ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wiki-video-theater-row {
+  --wiki-video-thumb-radius: 2px;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 22px 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 4px;
+  color: inherit;
+  text-align: left;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+.wiki-video-theater-row:hover {
+  background: color-mix(in srgb, var(--aov-wiki-text) 6%, transparent);
+}
+.wiki-video-theater-row[aria-current="true"] {
+  --wiki-video-thumb-ring: 0 0 0 1px var(--aov-wiki-gold);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent), transparent 85%);
+  box-shadow: inset 2px 0 0 var(--aov-wiki-gold-bright);
+}
+.wiki-video-theater-number {
+  display: grid;
+  place-items: center;
+  color: var(--aov-wiki-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-video-theater-row-text {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.wiki-video-theater-row-title {
+  font: var(--wiki-type-meta);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.wiki-video-theater-row-meta {
+  color: var(--aov-wiki-text-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-video-theater-row[aria-current="true"] .wiki-video-theater-row-title {
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-video-theater-row[aria-current="true"] .wiki-video-theater-row-meta {
+  color: var(--aov-wiki-gold);
+}
+
+/* The autoplay switch: a short track whose knob slides right and lights in gold when on. */
+.wiki-video-theater-switch {
+  font: var(--wiki-type-meta);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-wiki-text-soft);
+  cursor: pointer;
+  user-select: none;
+}
+.wiki-video-theater-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.wiki-video-theater-switch-track {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--aov-wiki-line-strong);
+  transition: background 160ms;
+}
+.wiki-video-theater-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--aov-wiki-text-muted);
+  transition:
+    translate 160ms,
+    background 160ms;
+}
+.wiki-video-theater-switch input:checked + .wiki-video-theater-switch-track {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 38%, var(--aov-wiki-bar));
+}
+.wiki-video-theater-switch input:checked + .wiki-video-theater-switch-track::after {
+  translate: 14px 0;
+  background: var(--aov-wiki-gold-bright);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--aov-wiki-gold) 80%, transparent);
+}
+
+/* "Playing": three bars that rise and fall in place of the row's number. */
+.wiki-video-theater-playing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-video-theater-eq {
+  display: inline-flex;
+  height: 11px;
+  align-items: flex-end;
+  gap: 2px;
+}
+.wiki-video-theater-eq i {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: wiki-video-theater-eq 820ms ease-in-out infinite alternate;
+}
+.wiki-video-theater-eq i:nth-child(2) {
+  animation-delay: -540ms;
+}
+.wiki-video-theater-eq i:nth-child(3) {
+  animation-delay: -270ms;
+}
+@keyframes wiki-video-theater-eq {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .wiki-video-theater[data-slot="dialog-content"] {
+    --theater-margin: 24px;
+  }
+}
+
+/* ---------- Phone: a drawer, the player held at the top while the rest scrolls under it ---------- */
+.wiki-video-theater.public-bottom-drawer[data-vaul-drawer] {
+  --public-bottom-body-padding: 0 0 env(safe-area-inset-bottom);
+  --public-bottom-body-surface: var(--aov-wiki-panel-deep);
+  height: calc(100dvh - 40px);
+  background: var(--aov-wiki-panel-deep);
+}
+/* The sheet closes by a tap above it or a drag down, like every other sheet, so it shows no close button. */
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-close {
+  display: none;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-head {
+  min-height: 40px;
+  padding: 0 12px 8px 16px;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-step,
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-count {
+  height: 36px;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-step {
+  width: 36px;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-stage {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  max-height: 45dvh;
+  clip-path: none;
+  box-shadow: none;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-stage[data-portrait] {
+  height: 62dvh;
+  max-height: 62dvh;
+  aspect-ratio: auto;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-now {
+  padding: 14px 16px 16px;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-title {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-list {
+  display: block;
+  margin: 4px 12px 16px;
+  contain: none;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-groups {
+  overflow: visible;
+}
+.wiki-video-theater.public-bottom-drawer .wiki-video-theater-row {
+  grid-template-columns: 22px 112px minmax(0, 1fr);
+  gap: 10px;
+  min-height: 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-video-theater-eq i {
+    animation: none;
+  }
+  .wiki-video-theater-eq i:nth-child(1) {
+    transform: scaleY(0.5);
+  }
+  .wiki-video-theater-eq i:nth-child(3) {
+    transform: scaleY(0.75);
+  }
+  .wiki-video-theater-switch-track,
+  .wiki-video-theater-switch-track::after {
+    transition: none;
+  }
+}

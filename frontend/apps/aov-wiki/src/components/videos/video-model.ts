@@ -127,6 +127,21 @@ export function neighbours<T extends { id: string }>(playlist: readonly T[], id:
   }
 }
 
+/**
+ * Splits a playlist into runs of neighbouring videos of one kind, keeping each video's place in the list, so a list
+ * shown under kind headings still steps through the videos in the order it plays them.
+ */
+export function kindRuns<T>(playlist: readonly T[], kind: (video: T) => string) {
+  const runs: { kind: string; videos: { video: T; at: number }[] }[] = []
+  playlist.forEach((video, at) => {
+    const name = kind(video)
+    const last = runs.at(-1)
+    if (last && last.kind === name) last.videos.push({ video, at })
+    else runs.push({ kind: name, videos: [{ video, at }] })
+  })
+  return runs
+}
+
 /** Reads the status messages the YouTube player posts to the page; state 0 means the video has finished. */
 export function isVideoEndedMessage(data: unknown) {
   if (typeof data !== "string") return false
