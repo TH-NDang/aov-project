@@ -489,11 +489,14 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Bấm một thẻ mở trình xem lớn phủ lên trang, trong khung thép cắt góc như các bảng khác của Wiki (`VideoTheater`). Đầu
   khung: tên khối trên tấm biển hai đầu vát, nút ‹ › với số thứ tự video (`3/10`) và nút đóng. Player nằm trong ổ tối viền
   vàng mảnh; dưới player là loại video, tên, kênh, ngày đăng, thời lượng (`MetaFacts` dạng biểu tượng) và nút `Mở trên
-  YouTube`. Cột phải là danh sách phát gồm các video đang lọc, đánh số, chia nhóm theo loại nhưng giữ đúng thứ tự phát;
-  video đang phát sáng viền vàng, thay số bằng ba vạch nhảy. Phím ← → cũng chuyển video. Trang bên dưới không xê dịch.
-  Trên điện thoại là drawer với player giữ ở trên cùng, danh sách nằm dưới phần thông tin. Khi YouTube hoặc tệp video
-  phát hết thì tự sang video kế; công tắc `Tự phát tiếp` ở đầu danh sách phát, được nhớ trên trình duyệt. Trình xem
-  trang phục vẫn phát ở khu vực ảnh và sang video kế tương tự.
+  YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom theo loại (loại gặp trước đứng trước) và đánh số;
+  nút ‹ ›, phím ← → và tự phát đều đi theo đúng thứ tự đó. Video đang phát sáng viền vàng, thay số bằng ba vạch nhảy;
+  tên dài hiện tối đa ba dòng. Danh sách từ ba video trở xuống chỉ cao bằng các dòng của nó. Đóng trình xem thì con trỏ
+  bàn phím về lại thẻ của video vừa xem (hoặc nút đã mở nó); trang chỉ cuộn khi thẻ đó là thẻ khác và nằm ngoài màn
+  hình. Trang bên dưới không xê dịch. Trên điện thoại là drawer: đầu khung (tên, nút ‹ ›) và player giữ ở trên cùng,
+  danh sách nằm dưới phần thông tin. Tấm biển ở trang chế độ chơi ghi tên chế độ. Khi YouTube hoặc tệp video phát hết
+  thì tự sang video kế; công tắc `Tự phát tiếp` ở đầu danh sách phát, được nhớ trên trình duyệt. Trình xem trang phục
+  vẫn phát ở khu vực ảnh và sang video kế tương tự.
 - Video đang mở nằm trong địa chỉ dạng `?video=<id>`, nên chia sẻ được liên kết và nút Back đóng trình xem.
 - Thẻ video chỉ tải ảnh xem trước; player được tạo khi bấm phát. Phát được YouTube,
   Facebook, TikTok, Twitch và tệp video (xem `@aov/ui/lib/video-playback`). Video dọc như TikTok, reel hiển thị theo
