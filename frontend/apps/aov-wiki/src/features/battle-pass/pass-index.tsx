@@ -65,7 +65,8 @@ function PassCard({ pass, lit, onPick }: { pass: BattlePass<SkinEntry>; lit: boo
   const rewardNames = (pass.season?.rewards ?? []).flatMap(({ prize }) =>
     prize.kind === "skin" ? [prize.skin.name] : prize.kind === "missing" ? [prize.name] : [],
   )
-  const names = rewardNames.length ? rewardNames : pass.skins.map((skin) => skin.name)
+  // Skins of one theme share a name (the three rewards of pass 96): each name once.
+  const names = [...new Set(rewardNames.length ? rewardNames : pass.skins.map((skin) => skin.name))]
   const inside = names.length ? names.join(", ") : kinds.join(", ")
   const month = pass.season
     ? passOpenMonth(pass.season.from, locale)

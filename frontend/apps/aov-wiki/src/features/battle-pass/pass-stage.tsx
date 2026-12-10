@@ -103,7 +103,7 @@ function RewardCard({
       {body}
     </Link>
   ) : (
-    <div className="wiki-pass-reward" data-kind="missing">
+    <div className="wiki-pass-reward" data-kind="missing" title={text("Chưa có trên Wiki", "Not on the Wiki yet")}>
       {body}
     </div>
   )

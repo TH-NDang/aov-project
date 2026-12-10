@@ -370,6 +370,18 @@ a.wiki-pass-reward {
     grid-auto-columns: calc((100vw - 2 * var(--wiki-gutter) - 24px) / 3.25);
     gap: 8px;
   }
+  /* A narrow card has no room for the words under the face: the face sits below the level tag, the dashed frame says
+     the skin is missing. */
+  .wiki-pass-reward-art[data-face] {
+    padding-top: 48px;
+  }
+  .wiki-pass-reward-art[data-face] img {
+    width: 44px;
+    height: 44px;
+  }
+  .wiki-pass-reward-gap {
+    display: none;
+  }
   .wiki-pass-video-row {
     grid-auto-columns: 72%;
   }
