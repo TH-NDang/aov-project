@@ -31,6 +31,22 @@
   -webkit-text-stroke-width: 1.5px;
   text-align: center;
 }
+/*
+ * A price opens its run as the game's shop shows one: the currency's picture large over the amount, which is set in the
+ * outlined figures of the other cards but slanted less, so the digits stay easy to read.
+ */
+.wiki-hero-letter-currency {
+  width: clamp(2rem, 4.5vw, 2.75rem);
+  height: auto;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--aov-bg) 70%, transparent));
+}
+.wiki-hero-letter[data-label="price"] > span {
+  font-size: clamp(1.5rem, 3.4vw, 2.125rem);
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke-width: 1.5px;
+  transform: rotate(-3deg);
+}
 .wiki-hero-letter > small {
   color: var(--aov-muted);
   font: var(--wiki-type-meta);

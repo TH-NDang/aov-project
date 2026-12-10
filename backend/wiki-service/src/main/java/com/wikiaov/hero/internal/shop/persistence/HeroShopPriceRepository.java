@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface HeroShopPriceRepository extends JpaRepository<HeroShopPriceRow, HeroShopPriceRow.Key> {
     List<HeroShopPriceRow> findByHeroIdAndRegionCodeOrderByCapturedOnDesc(UUID heroId, String regionCode);
+
+    List<HeroShopPriceRow> findByRegionCodeAndNeedsReviewFalseOrderByHeroIdAscCapturedOnDesc(String regionCode);
 }
