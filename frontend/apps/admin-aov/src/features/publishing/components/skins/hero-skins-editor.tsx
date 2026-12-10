@@ -114,7 +114,7 @@ export function HeroSkinsEditor({
       <div className="flex flex-wrap items-center gap-2">
         {showAll ? (
           <p className="type-meta">
-            {value.skins.length ? `${value.skins.length} trang phục · bấm một dòng để mở` : "Chưa có trang phục."}
+            {value.skins.length ? `${value.skins.length} trang phục, bấm một dòng để mở` : "Chưa có trang phục."}
           </p>
         ) : (
           <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll(true)}>

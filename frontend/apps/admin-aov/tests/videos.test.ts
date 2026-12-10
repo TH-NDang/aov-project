@@ -282,9 +282,9 @@ test("purposes offered depend on the subject but keep the current value", () => 
 })
 
 test("a subject is named with its hero", () => {
-  assert.equal(subjectLabel(subjects, video("a", 0)), "Allain · Lân Sư Vũ Thần")
+  assert.equal(subjectLabel(subjects, video("a", 0)), "Allain › Lân Sư Vũ Thần")
   assert.equal(subjectLabel(subjects, { ...video("a", 0), subjectKind: "HERO", subjectKey: null }), "Allain")
-  assert.equal(subjectLabel([], video("a", 0)), "Tướng chưa rõ · lan-su")
+  assert.equal(subjectLabel([], video("a", 0)), "Tướng chưa rõ › lan-su")
 })
 
 test("a subject is found by its name typed without accents, đ included", () => {

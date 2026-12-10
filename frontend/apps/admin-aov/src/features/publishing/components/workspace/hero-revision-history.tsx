@@ -19,6 +19,7 @@ import { useHeroLocation } from "./use-hero-location"
 import { heroLocationId } from "../../model/hero-location"
 import { CAUSE_NAMES } from "@/lib/version-causes"
 import { NativeSelect } from "@/components/native-select"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const api = createPublishingApi(backendRequest)
 const causeNames: Record<string, string> = CAUSE_NAMES
@@ -110,7 +111,7 @@ function RevisionHistoryContent({
   const patchName = (item: Revision) =>
     overview.data?.variants.find((variant) => variant.id === item.effectiveFromPatchVariantId)?.patchCode ??
     "Chưa gắn patch"
-  const revisionName = (item: Revision) => `${patchName(item)} · #${item.revisionNo} · ${stateNames[item.state]}`
+  const revisionName = (item: Revision) => `${patchName(item)} #${item.revisionNo} (${stateNames[item.state]})`
   const sections = [
     ...new Set([...(grouped.skills.length ? ["skills"] : []), ...grouped.otherChanges.map((change) => change.section)]),
   ]
@@ -267,10 +268,16 @@ function RevisionHistoryContent({
               <li key={item.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium">
-                    {patchName(item)} <span className="text-muted-foreground">· #{item.revisionNo}</span>
+                    {patchName(item)} <span className="text-muted-foreground">#{item.revisionNo}</span>
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {causeNames[item.cause] ?? item.cause} · {stateNames[item.state]}
+                    <MetaFacts
+                      look="chips"
+                      facts={[
+                        { key: "cause", value: causeNames[item.cause] ?? item.cause },
+                        { key: "state", value: stateNames[item.state] },
+                      ]}
+                    />
                   </p>
                 </div>
                 {item.id === revision.id ? (

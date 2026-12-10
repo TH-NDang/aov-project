@@ -197,7 +197,7 @@ export function RankingTable({
             </th>
             <th className="border-l px-2 pt-2 text-left">Thắng nhiều khi gặp</th>
             <th colSpan={5} className="border-l px-2 pt-2 text-left">
-              Bảng Chỉ số · trung bình mỗi trận
+              Bảng Chỉ số (trung bình mỗi trận)
             </th>
           </tr>
           <tr className="[&>th]:border-b">
@@ -208,7 +208,7 @@ export function RankingTable({
               align="left"
               className="sticky left-0 z-30 bg-background px-2"
             >
-              Tướng · thứ tự trên game
+              Tướng (thứ tự trên game)
             </SortHeader>
             <SortHeader sortKey="TIER" view={view} onSort={onSort} align="center">
               Tier
@@ -244,7 +244,7 @@ export function RankingTable({
                       <div className="truncate text-sm font-medium">{hero.nameOnScreen}</div>
                       <div className="type-meta text-muted-foreground">
                         {ROLE_LABELS[hero.roleOnScreen]}
-                        {comparing && !row.previous && <span className="ml-1 text-[var(--aov-info)]">· mới</span>}
+                        {comparing && !row.previous && <span className="ml-1 text-[var(--aov-info)]">(mới)</span>}
                       </div>
                     </div>
                   </div>

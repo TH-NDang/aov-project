@@ -31,6 +31,7 @@ import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import type { DraftChange } from "../model/plan-draft"
 import { STEP_LABELS, type WorkspaceStep } from "./model"
 import { Chip, type Workspace } from "./parts"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 export type HeaderActions = {
   save: () => void
@@ -141,7 +142,7 @@ export function WorkspaceHeader({
         )}
         {access.canPublish && entry.publishedAt && (pending > 0 || dirty) && (
           <Button type="button" disabled={busy || blocked} onClick={actions.publish}>
-            <Send aria-hidden /> Cập nhật bản công bố{pending ? ` · ${pending}` : ""}
+            <Send aria-hidden /> Cập nhật bản công bố{pending ? <MetaCount value={pending} /> : null}
           </Button>
         )}
         <DropdownMenu>

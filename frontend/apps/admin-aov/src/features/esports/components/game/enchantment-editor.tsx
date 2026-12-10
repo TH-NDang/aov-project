@@ -307,7 +307,7 @@ function EmblemSuggestions({
             title={`Cả bộ: ${set.entries.map((entry) => entry.selection.name).join(", ")}`}
             onClick={() => onSet(set.entries)}
           >
-            {taken ? "Đã ghi cả bộ" : `Cả bộ · ${takenTimes(set.combo.games)}`}
+            {taken ? "Đã ghi cả bộ" : `Cả bộ (${takenTimes(set.combo.games)})`}
           </Button>
         )
       }
@@ -487,7 +487,7 @@ function Places({
     .filter((entry) => !placed.has(entry))
     .map((entry, at) => ({
       key: `extra-${at}`,
-      label: `${slotName(entry.primary, entry.tier)} · sai luật`,
+      label: `${slotName(entry.primary, entry.tier)} (sai luật)`,
       primary: entry.primary,
       tier: entry.tier,
       entry,
@@ -626,7 +626,7 @@ function Places({
   return (
     <div className="@container grid gap-2 @sm:grid-cols-2" role="group" aria-label="Phù hiệu đã ghi">
       <div className="min-w-0 rounded-lg border p-1.5">
-        <p className="type-meta truncate px-1 pb-0.5">Nhánh chính{main ? ` · ${branchLabel(main)}` : ""}</p>
+        <p className="type-meta truncate px-1 pb-0.5">Nhánh chính{main ? `: ${branchLabel(main)}` : ""}</p>
         <ul>{mains.map((place) => row(place, true))}</ul>
       </div>
       <div className="min-w-0 rounded-lg border p-1.5">
@@ -697,7 +697,7 @@ function SecondaryEmblems({
       {groups.map(({ branch, tier }) => (
         <div key={`${branch}-${tier}`} data-secondary-branch={branch} data-tier={tier}>
           <p className="type-meta px-1">
-            {branchLabel(branch)} · Cấp {TIER_NUMERALS[tier - 1]}
+            {branchLabel(branch)}, cấp {TIER_NUMERALS[tier - 1]}
           </p>
           <div className="grid grid-cols-3 gap-1">
             {emblemsOf(catalog, branch, tier).map((emblem) => (

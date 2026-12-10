@@ -43,18 +43,18 @@ function languageFields(content: Content, locale: string, formNames: Map<string,
     put("Tên", own.name)
     put("Tóm tắt", own.summary)
     put("Mô tả", own.description)
-    for (const [code, label] of Object.entries(own.statLabels ?? {})) put(`Tên chỉ số · ${statName(code)}`, label)
-    for (const [key, label] of Object.entries(own.variantLabels ?? {})) put(`Tên biến thể · ${key}`, label)
+    for (const [code, label] of Object.entries(own.statLabels ?? {})) put(`Tên chỉ số › ${statName(code)}`, label)
+    for (const [key, label] of Object.entries(own.variantLabels ?? {})) put(`Tên biến thể › ${key}`, label)
     for (const effect of own.effects ?? []) {
-      put(`Hiệu ứng · ${effect.key} · Tên`, effect.name)
-      put(`Hiệu ứng · ${effect.key} · Mô tả`, effect.description)
+      put(`Hiệu ứng › ${effect.key} › Tên`, effect.name)
+      put(`Hiệu ứng › ${effect.key} › Mô tả`, effect.description)
     }
   }
   for (const form of content.states ?? []) {
     const text = form.translations?.find((translation) => translation.locale === locale)
     const formName = formNames.get(form.key) ?? form.key
-    put(`Dạng · ${formName} · Tên`, text?.name)
-    put(`Dạng · ${formName} · Mô tả`, text?.description)
+    put(`Dạng › ${formName} › Tên`, text?.name)
+    put(`Dạng › ${formName} › Mô tả`, text?.description)
   }
   return fields
 }

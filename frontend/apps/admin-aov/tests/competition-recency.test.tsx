@@ -33,15 +33,15 @@ test("a row says why it sits where it does", () => {
     ({ content: { code: "a", name: "A" }, ...extra }) as DocumentView<TeamContent>
   assert.equal(activityLabel(null), "Chưa ghi nhận trận nào")
   assert.match(activityLabel("2019-02-24"), /^Hoạt động 24\/02\/2019$/)
-  assert.match(recordReason("teams", row({ lastActiveOn: "2026-10-25", context: "TOURNAMENT" })), /^Trong giải này · /)
-  assert.match(recordReason("players", row({ lastActiveOn: "2026-10-25", context: "TEAM" })), /^Từng ở đội này · /)
+  assert.match(recordReason("teams", row({ lastActiveOn: "2026-10-25", context: "TOURNAMENT" })), /^Trong giải này, /)
+  assert.match(recordReason("players", row({ lastActiveOn: "2026-10-25", context: "TEAM" })), /^Từng ở đội này, /)
   assert.equal(recordReason("players", row({})), "Chưa ghi nhận trận nào")
   assert.match(
     recordReason("tournaments", {
       ...row({ context: "PARTICIPANT" }),
       content: { code: "t", name: "T", region: "VN", startsOn: "2026-10-19", endsOn: "2026-11-01" },
     } as never),
-    /^Đã tham gia · 19\/10\/2026 – 01\/11\/2026$/,
+    /^Đã tham gia, 19\/10\/2026 – 01\/11\/2026$/,
   )
 })
 

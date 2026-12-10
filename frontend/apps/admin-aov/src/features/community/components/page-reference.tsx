@@ -10,6 +10,7 @@ import { PageAvatarContent } from "@/components/circuit-mark-tile"
 import { useTournamentAccess } from "@/features/esports/data/use-esports-data"
 import { pageApi, pageKeys, publicSite } from "../api/page-api"
 import { ProfileTypeIcon } from "./profile-icons"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** Unpublished reference details are only available to editors. */
 export function PageReference({ id, label = "Xem hồ sơ" }: { id: string; label?: string }) {
@@ -57,8 +58,13 @@ export function PageReference({ id, label = "Xem hồ sơ" }: { id: string; labe
               <div className="min-w-0">
                 <p className="type-section-title break-words">{profile.content.name}</p>
                 <p className="type-meta">
-                  {profileKindLabels[profile.kind]}
-                  {!profile.published && " · Bản nháp"}
+                  <MetaFacts
+                    look="chips"
+                    facts={[
+                      { key: "kind", value: profileKindLabels[profile.kind] },
+                      !profile.published && { key: "draft", value: "Bản nháp", tone: "warn" },
+                    ]}
+                  />
                 </p>
               </div>
             </div>

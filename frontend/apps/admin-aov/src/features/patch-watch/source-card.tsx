@@ -4,6 +4,7 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import type { PatchNoteSource } from "./patch-watch-api"
 import { CHANNEL_LABELS, failureText, REGION_CODES, scheduleText, SOURCE_NAMES, timeOfDay } from "./patch-watch-model"
 import "./source-card.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const SHORT: Intl.DateTimeFormatOptions = { dateStyle: "short", timeStyle: "short" }
 
@@ -30,7 +31,13 @@ export function SourceCard({
         <span className="pw-source-region">{REGION_CODES[source.region]}</span>
         <div className="min-w-0 flex-1">
           <p className="type-label truncate">{name}</p>
-          <p className="type-meta truncate">{source.channels.map((channel) => CHANNEL_LABELS[channel]).join(" · ")}</p>
+          <p className="type-meta truncate">
+            <MetaFacts
+              look="chips"
+              oneLine
+              facts={source.channels.map((channel) => ({ key: channel, value: CHANNEL_LABELS[channel] }))}
+            />
+          </p>
         </div>
         <Button asChild size="icon-sm" variant="ghost">
           <a href={source.pageUrl} target="_blank" rel="noreferrer" aria-label={`Mở trang ${name}`} title="Trang nguồn">

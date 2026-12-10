@@ -108,7 +108,7 @@ test("a tournament is checked part by part, in the order of the steps", () => {
       ["TEAM:sgp", "Saigon Phantom", "teams"],
       ["TEAM:tdt", "Team Flash", "teams"],
       ["FORMAT", "Thể thức", "format"],
-      ["SCHEDULE:GROUPS", "Lịch & kết quả · Vòng bảng", "schedule"],
+      ["SCHEDULE:GROUPS", "Lịch & kết quả: Vòng bảng", "schedule"],
     ],
   )
   assert.deepEqual(parts.find((row) => row.part === "SCHEDULE:GROUPS")?.focus, { stage: "GROUPS" })

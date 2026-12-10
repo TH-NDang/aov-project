@@ -82,7 +82,7 @@ export function OrganizationCompetitions({
                     {entry.tournament.endsOn || "Chưa có ngày kết thúc"}
                   </p>
                   <p className="type-meta">
-                    {entry.entrants} đội · {entry.matches} trận
+                    {entry.entrants} đội, {entry.matches} trận
                   </p>
                 </div>
                 <span className="type-label rounded-md bg-muted px-2 py-1">

@@ -126,9 +126,9 @@ test("hero analysis opens on demand and excludes the selected hero from both rol
     const trigger = Array.from(document.querySelectorAll("button")).find((b) => b.textContent?.trim() === "So sánh")!
     await click(trigger)
     assert.ok(document.querySelector('[role="dialog"]'), "The comparison opens in a window of its own")
-    await waitFor(() => document.body.textContent!.includes("Đồng mức · 6 mẫu"))
+    await waitFor(() => document.body.textContent!.includes("Đồng mức (6 mẫu)"))
     await click(Array.from(document.querySelectorAll("button")).find((b) => b.textContent === "Cùng vai trò")!)
-    assert.match(document.body.textContent!, /Đồng mức · 5 mẫu/)
+    assert.match(document.body.textContent!, /Đồng mức \(5 mẫu\)/)
     assert.match(document.body.textContent!, /Mỗi tướng một giá trị/)
   })
 })

@@ -60,7 +60,7 @@ export function RosterBoardRow({
           <span className={cn("type-body block truncate", line.removed && "line-through")}>{name}</span>
           <span className="type-meta block">
             {line.removed ? "Sẽ bỏ khỏi đội hình" : !line.stored ? "Mới thêm" : ROSTER_STATUSES[status]}
-            {captain && !line.removed && " · Đội trưởng"}
+            {captain && !line.removed && " (đội trưởng)"}
           </span>
         </span>
         {!line.removed && (

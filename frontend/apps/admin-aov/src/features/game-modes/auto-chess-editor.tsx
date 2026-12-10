@@ -158,8 +158,8 @@ export function AutoChessEditorPage() {
               {draft ? `Nháp v${data.revision.version}` : "Đã xuất bản"}
             </Badge>
             <span>
-              {content.units.length} quân cờ · {content.traits.length} Phe/Nghề · {content.items.length} trang bị ·{" "}
-              {content.blessings.length} chúc phúc · {content.lineups.length} đội hình
+              {content.units.length} quân cờ, {content.traits.length} Phe/Nghề, {content.items.length} trang bị,{" "}
+              {content.blessings.length} chúc phúc, {content.lineups.length} đội hình
             </span>
           </span>
         }
@@ -463,7 +463,7 @@ export function CommunityModeration({
                     {lineup.status === "VISIBLE" ? "Đang hiện" : "Đã ẩn"}
                   </Badge>
                   <span className="type-meta">
-                    ♥ {lineup.likes} · người đăng {lineup.authorSubject.slice(0, 8)}…
+                    ♥ {lineup.likes}, người đăng {lineup.authorSubject.slice(0, 8)}…
                   </span>
                   {lineup.status === "VISIBLE" && (
                     <Input

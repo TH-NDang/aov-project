@@ -45,9 +45,9 @@ export function draftStatusSummary(
               ? "Nháp trên thiết bị"
               : "Nháp trong phiên này"
   const description = sections
-    ? `${label} · ${sections} phần chưa lưu`
+    ? `${label}, ${sections} phần chưa lưu`
     : changed
-      ? `${label} · ${changed} phần đã đổi`
+      ? `${label}, ${changed} phần đã đổi`
       : label
   return {
     hidden: idle && !alwaysShown,

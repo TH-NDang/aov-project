@@ -31,7 +31,7 @@ export function SetupCopyReport({ outcomes }: { outcomes: PartOutcome[] }) {
             <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${className}`} />
             <span className="min-w-0 flex-1">
               <span className="type-body block">{COPY_PART_LABELS[row.part]}</span>
-              <span className="type-meta block">{[label, count].filter(Boolean).join(" · ")}</span>
+              <span className="type-meta block">{[label, count].filter(Boolean).join(", ")}</span>
               {row.state === "failed" && (
                 <span className="type-meta block text-destructive">{tournamentError(row.error)}</span>
               )}

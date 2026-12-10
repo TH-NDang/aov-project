@@ -24,6 +24,7 @@ import { useBuildReferences } from "./build-references"
 import { ImportDialog } from "./import-dialog"
 import { useBuildCapture, useBuildCaptures, useCaptureActions } from "./use-builds"
 import { headsByCode, usePublicHeroes } from "@/lib/public-heroes"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const captureLabel = (capture: CaptureSummary) => (
   <>
@@ -31,8 +32,8 @@ const captureLabel = (capture: CaptureSummary) => (
       value={capture.capturedAt}
       sourceTimeZone={capture.sourceTimeZone}
       format={{ dateStyle: "short", timeStyle: "short" }}
-    />{" "}
-    · {capture.sourceLabel} · {capture.regionCode}
+    />
+    , {capture.sourceLabel} ({capture.regionCode})
   </>
 )
 
@@ -231,7 +232,7 @@ export function BuildsPage() {
               <Meta label="Máy chủ">{detail.data.regionCode === "VN" ? "Việt Nam" : detail.data.regionCode}</Meta>
               <Meta label="Bản cập nhật">{detail.data.patchCode ?? "Chưa biết"}</Meta>
               <Meta label="Số lượng">
-                {detail.data.heroCount} tướng · {detail.data.buildCount} bộ
+                {detail.data.heroCount} tướng, {detail.data.buildCount} bộ
               </Meta>
               {detail.data.sourceNote && <p className="col-span-full type-meta">{detail.data.sourceNote}</p>}
             </dl>
@@ -304,7 +305,7 @@ export function BuildsPage() {
                       {rows.map((entry) => (
                         <SelectItem key={entry.heroId} value={entry.heroId}>
                           {entry.nameOnScreen}
-                          {openBuilds(entry) ? ` · ${openBuilds(entry)} chờ duyệt` : ""}
+                          {openBuilds(entry) ? ` (${openBuilds(entry)} chờ duyệt)` : ""}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -320,7 +321,14 @@ export function BuildsPage() {
                           {hero.nameOnScreen}
                         </h2>
                         <p className="type-meta">
-                          {RESULT_LABELS[hero.result]} · {hero.builds.length} bộ · thứ tự chụp {hero.captureOrder}
+                          <MetaFacts
+                            look="chips"
+                            facts={[
+                              { key: "result", value: RESULT_LABELS[hero.result] },
+                              { key: "builds", value: `${hero.builds.length} bộ` },
+                              { key: "order", value: `Thứ tự chụp ${hero.captureOrder}` },
+                            ]}
+                          />
                         </p>
                       </div>
                       <div className="ml-auto flex flex-wrap items-center gap-2">

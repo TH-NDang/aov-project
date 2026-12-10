@@ -190,7 +190,7 @@ export function ProfileForm({
                 </PopoverTrigger>
                 <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] space-y-3">
                   <p className="text-sm font-medium">Ảnh đại diện</p>
-                  <p className="text-xs text-muted-foreground">PNG, JPEG, WebP · tối đa 25 MB. Nên chọn ảnh vuông.</p>
+                  <p className="text-xs text-muted-foreground">PNG, JPEG, WebP, tối đa 25 MB. Nên chọn ảnh vuông.</p>
                   <label
                     className={`flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-ring ${locked ? "pointer-events-none opacity-50" : "hover:bg-accent"}`}
                   >

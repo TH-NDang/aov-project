@@ -219,7 +219,7 @@ function skillGap(item: SkillItem, label: string, input: SourceGapInput): Source
           : "UNCHECKED"
   // A placeholder name that only repeats the slot label adds nothing.
   const named = item.name && !label.startsWith(item.name) ? item.name : null
-  const title = known ? (named ? `${label} · ${named}` : label) : "Ảnh chưa rõ kỹ năng"
+  const title = known ? (named ? `${label}: ${named}` : label) : "Ảnh chưa rõ kỹ năng"
   const screen = `Mở trang tướng, chạm biểu tượng ${label} → Chi tiết; chụp tên, toàn văn mô tả và bảng cấp, cuộn nếu dài.`
   const problem = {
     NO_IMAGE: "Chưa có ảnh Chi tiết của kỹ năng này.",
@@ -309,7 +309,7 @@ function skillGaps(input: SourceGapInput): SourceGap[] {
       const [, slot, variant] = SKILL_KEY.exec(item.skillKey) ?? []
       const base = slot === undefined ? item.skillKey : slot === "0" ? "Nội tại" : `Chiêu ${slot}`
       const shared = slot !== undefined && slots.filter((other) => other === slot).length > 1
-      return skillGap(item, shared ? `${base} · ${variant}` : base, input)
+      return skillGap(item, shared ? `${base} (${variant})` : base, input)
     })
     .filter((gap): gap is SourceGap => !!gap)
 }

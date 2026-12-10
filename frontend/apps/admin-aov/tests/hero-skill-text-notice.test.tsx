@@ -158,7 +158,7 @@ test("the notice offers a draft at the newest patch on the revision readers see,
     await waitFor(() => !!document.querySelector('section[aria-label="Số liệu kỹ năng của bản nháp"]'))
     const drafted = document.querySelector("section")!
     assert.match(drafted.textContent!, /Nháp theo bản 17\/11/)
-    assert.match(drafted.textContent!, /Đã thay 1 số · còn 1 chỗ viết tay/)
+    assert.match(drafted.textContent!, /Đã thay 1 số.*Còn 1 chỗ viết tay/)
     assert.doesNotMatch(drafted.textContent!, /làm chậm/)
     assert.equal(drafted.querySelector("details")!.open, true)
     assert.equal(drafted.querySelector("button"), null, "a draft offers no second draft")

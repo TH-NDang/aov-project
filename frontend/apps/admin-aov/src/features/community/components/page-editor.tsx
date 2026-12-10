@@ -67,6 +67,7 @@ import { toast } from "sonner"
 import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
 import { MergePlayerSheet } from "./merge-player-sheet"
 import { leavingPage, useLeaveGuard } from "@/hooks/use-leave-guard"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 export function PageEditor() {
   return <AccessGate>{(access) => <EditorLoader access={access} />}</AccessGate>
@@ -238,7 +239,7 @@ function Editor({
             {back
               ? back.label
               : entry.kind === "PERSON"
-                ? content.personRoles?.map((role) => personRoleLabels[role]).join(" · ") || "Nhân sự"
+                ? content.personRoles?.map((role) => personRoleLabels[role]).join(", ") || "Nhân sự"
                 : profileKindLabels[entry.kind]}
           </span>
         </Link>
@@ -644,7 +645,7 @@ function LiveSection({ entry }: { entry: CommunityProfile }) {
     >
       {entry.live && (
         <p className="type-body">
-          Đang phát: <strong>{entry.live.title}</strong> · từ{" "}
+          Đang phát: <strong>{entry.live.title}</strong>, từ{" "}
           <LocalTime value={entry.live.startedAt} format={{ dateStyle: "short", timeStyle: "short" }} />
         </p>
       )}
@@ -731,12 +732,21 @@ function Representatives({ entry }: { entry: CommunityProfile }) {
           members.data.map((member) => (
             <div key={member.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-4">
               <span className="type-body flex-1">
-                {member.name} ·{" "}
-                {member.role === "OWNER"
-                  ? "Quản trị chính"
-                  : member.role === "EDITOR"
-                    ? "Biên tập viên"
-                    : "Kiểm duyệt viên"}
+                {member.name}{" "}
+                <MetaFacts
+                  look="chips"
+                  facts={[
+                    {
+                      key: "role",
+                      value:
+                        member.role === "OWNER"
+                          ? "Quản trị chính"
+                          : member.role === "EDITOR"
+                            ? "Biên tập viên"
+                            : "Kiểm duyệt viên",
+                    },
+                  ]}
+                />
               </span>
               {confirm === member.id ? (
                 <>
@@ -808,7 +818,7 @@ function Handover({ entry }: { entry: CommunityProfile }) {
         <p className="type-body text-muted-foreground">Xuất bản hồ sơ trước khi bàn giao.</p>
       ) : link ? (
         <div className="grid gap-2 rounded-lg border border-primary/30 bg-primary/5 p-4">
-          <span className="type-label">Liên kết bàn giao · dùng một lần, hết hạn sau 7 ngày</span>
+          <span className="type-label">Liên kết bàn giao (dùng một lần, hết hạn sau 7 ngày)</span>
           <div className="flex gap-2">
             <Input readOnly value={link} aria-label="Liên kết bàn giao" onFocus={(event) => event.target.select()} />
             <Button

@@ -334,8 +334,8 @@ export function CharacterImagesPage({
                 <div id={`hero-images-${role}-${row.group.heroId}`} className="min-w-0 space-y-2 bg-muted/10">
                   <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-2 text-xs text-muted-foreground">
                     <span>
-                      Bản {row.group.revision.revisionNo} ·{" "}
-                      {row.group.revision.state === "DRAFT" ? "Bản nháp" : "Đã xuất bản"}
+                      Bản {row.group.revision.revisionNo} (
+                      {row.group.revision.state === "DRAFT" ? "bản nháp" : "đã xuất bản"})
                     </span>
                     <div className="sm:hidden">
                       <MediaCode value={row.group.code} label="Mã tướng" plain />
