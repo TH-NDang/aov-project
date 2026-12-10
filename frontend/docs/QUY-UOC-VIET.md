@@ -101,7 +101,7 @@ tóm tắt.
 
 Từ tiếng Anh được giữ vì người chơi Việt dùng hằng ngày hoặc chưa có từ Việt gọn hơn: patch (chỉ trong Admin), build,
 video, logo, tab, menu, email, stream, livestream, meta, BO3/BO5, tên định dạng tệp (JSON, CSV, ZIP, PNG), URL khi nói
-về định dạng địa chỉ. Ba loại ảnh Portrait, Head và Cover trong "Không gian ảnh" của Admin là tên kỹ thuật của dự án.
+về định dạng địa chỉ. Ba loại ảnh Portrait, Head và Cover trong phần "Ảnh tướng" của Quản lý tệp (Admin) là tên kỹ thuật của dự án.
 
 Ngày 15/11/2026 chọn "xuất bản" cho việc đưa nội dung lên trang. Admin đã đổi ở phần hồ sơ cộng đồng và video; phần giải
 đấu của Admin, Wiki và Stream còn "công bố" theo nghĩa này, danh sách chỗ cần đổi nằm trong ghi chú bàn giao.
