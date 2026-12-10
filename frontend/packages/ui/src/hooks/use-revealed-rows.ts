@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { startTransition, useCallback, useState } from "react"
 
 /**
  * Counts how many rows of an in-memory list are on screen, for lists whose total is only known later. A new `scope`
@@ -9,8 +9,12 @@ export function useRevealedCount(scope: string, step = 25, minimum = 0) {
   if (state.scope !== scope) setState({ scope, count: step })
   const count = Math.max(state.scope === scope ? state.count : step, minimum)
 
-  // Changes with the count on purpose: InfiniteScroll observes again, so a tall screen keeps filling up.
-  const fetchNextPage = useCallback(async () => setState({ scope, count: count + step }), [scope, count, step])
+  // Changes with the count on purpose: InfiniteScroll observes again, so a tall screen keeps filling up. The rows are
+  // drawn as a transition, which React may pause for the reader's scrolling and taps.
+  const fetchNextPage = useCallback(
+    async () => startTransition(() => setState({ scope, count: count + step })),
+    [scope, count, step],
+  )
 
   return {
     count,
