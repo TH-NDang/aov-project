@@ -512,6 +512,25 @@ test("recorded stones are listed as the picker groups them, whatever order they 
   })
 })
 
+test("a full colour lays out no other stone, and stepping one down offers them again", async () => {
+  await withDom(async ({ document, render, click }) => {
+    const { Host } = await loadoutOf(
+      participant("MID", {
+        arcana: {
+          status: "PARTIAL",
+          entries: [{ selection: { id: "r-ad", name: stones.attack.name }, color: "RED", count: 10 }],
+        },
+      }),
+    )
+    await render(<Host />)
+    assert.equal(document.querySelector('[data-color="RED"]'), null, "a full colour opens nothing")
+    assert.ok(document.querySelector('[data-arcana="RED"][data-full]'))
+    await click('[aria-label="Bớt một viên Công vật lý/Xuyên giáp"]')
+    await click('[data-color="RED"]')
+    assert.ok(document.querySelector('[data-stone="r-crit"]'), "with a slot free the other stones are offered")
+  })
+})
+
 const lanes = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"] as const
 const gameContent = (first: Partial<Participant> = {}): GameContent =>
   ({

@@ -1,4 +1,5 @@
 import type { PublicBuild } from "./hero-api"
+import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
 
 /**
  * A build of the armory's Build page, as its address keeps it: the hero in the path (`/warehouse/builds/<hero>`) and
@@ -13,8 +14,6 @@ export const BUILD_TAB = "builds"
 export const BUILD_KEYS = ["items", "set", "slots", "spell"] as const
 export type BuildKey = (typeof BUILD_KEYS)[number]
 export type BuildQuery = Record<BuildKey, string | null>
-
-export const BUILD_ITEM_SLOTS = 6
 
 /** The internal path of the Build page, for a hero or none. */
 export const buildPath = (heroCode?: string | null) =>

@@ -1,7 +1,8 @@
 import type { ObservationStatus, Participant } from "@aov/community-contracts"
 import { buildOf, type Build, type ItemIndex } from "./build"
-import { ARCANA_COLORS, STONES_PER_COLOR, type LoadoutPart } from "./loadout"
+import { ARCANA_COLORS, type LoadoutPart } from "./loadout"
 import { heroKeys } from "./series-rules"
+import { ARCANA_PAGE_SLOTS } from "@aov/ui/lib/arcana-page"
 
 /** How far one part of a player is recorded; `hidden` says the source never showed it. */
 export type PartState = "done" | "partial" | "hidden" | "todo"
@@ -52,7 +53,7 @@ export function partCount(
     }
     case "arcana": {
       const stones = participant.arcana.entries.reduce((total, entry) => total + entry.count, 0)
-      return stones ? `${stones}/${STONES_PER_COLOR * ARCANA_COLORS.length}` : null
+      return stones ? `${stones}/${ARCANA_PAGE_SLOTS * ARCANA_COLORS.length}` : null
     }
     case "equipment": {
       const { length } = buildOf(participant, duration, index).steps

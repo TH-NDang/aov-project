@@ -11,7 +11,6 @@ import type {
 import { BUILD_REFUSALS, addItem, editBuild, itemName, refused, type ItemIndex } from "./build"
 import {
   MAIN_EMBLEM_TIER,
-  STONES_PER_COLOR,
   arcanaColorLocked,
   arcanaLabel,
   arcanaStatus,
@@ -27,6 +26,7 @@ import {
 } from "./loadout"
 import { seatWords } from "./seat-changes"
 import { seatKey, type SeatKey } from "./timeline"
+import { ARCANA_PAGE_SLOTS } from "@aov/ui/lib/arcana-page"
 
 /** A thing taken from a picture to record: what it is and, for arcana, how many stones the picture said. */
 export type Dropped = { kind: PictureKind; reference: Reference; count: number | null }
@@ -126,13 +126,13 @@ export function placeArcana(entries: ArcanaAllocation[], stone: Reference, count
   const at = entries.findIndex((entry) => entry.selection.id === stone.id)
   if (at >= 0) {
     const entry = entries[at]!
-    const room = STONES_PER_COLOR - (stonesOf(entries, color) - entry.count)
+    const room = ARCANA_PAGE_SLOTS - (stonesOf(entries, color) - entry.count)
     const wanted = Math.min(room, count)
     return wanted === entry.count
       ? entries
       : entries.map((value, position) => (position === at ? { ...value, count: wanted } : value))
   }
-  const free = STONES_PER_COLOR - stonesOf(entries, color)
+  const free = ARCANA_PAGE_SLOTS - stonesOf(entries, color)
   const pick = (stones: number): ArcanaAllocation => ({ selection: named(stone), color, count: stones })
   if (free > 0) return [...entries, pick(Math.min(free, count))]
   if (arcanaColorLocked(entries, color)) return entries
@@ -148,7 +148,7 @@ function arcanaDrop(participant: Participant, stone: Reference, count: number | 
     return {
       refusal: recorded
         ? `${who} đã có ${arcanaLabel(stone.name)}.`
-        : `Màu này của ${who} đã đủ ${STONES_PER_COLOR} viên. Bớt một ngọc trong Ngọc trước.`,
+        : `Màu này của ${who} đã đủ ${ARCANA_PAGE_SLOTS} viên. Bớt một ngọc trong Ngọc trước.`,
     }
   }
   const change = (value: Participant): Participant => {
