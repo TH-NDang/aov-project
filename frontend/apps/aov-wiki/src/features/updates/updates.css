@@ -238,6 +238,8 @@
     margin-inline: calc(var(--wiki-gutter) * -1);
     padding-inline: var(--wiki-gutter);
     overflow-x: auto;
+    /* Holds its screen-reader words (absolutely placed), or they widen the page past the row's clip. */
+    position: relative;
     scrollbar-width: none;
   }
   .wiki-updates-seasons button {
