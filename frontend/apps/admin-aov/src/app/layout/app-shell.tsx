@@ -14,6 +14,8 @@ import { CompactNavigation, SideNavigation } from "./nav/navigation"
 import "./nav/admin-nav.css"
 import { AdminBreadcrumb } from "./admin-breadcrumb"
 import { CommandSearchProvider } from "./command-search"
+import { NavigationProgress } from "./navigation-progress"
+import { usePagesAhead } from "./pages-ahead"
 
 /** Lives in the shell because the account menu is not mounted on phones until its sheet opens. */
 function AccountPreferences() {
@@ -35,11 +37,13 @@ export function AppShell() {
   const importing = useLocation().pathname === "/hero/import"
   const content = useRef<HTMLDivElement>(null)
   useContentScrollMemory(content)
+  usePagesAhead()
   return (
     <BackgroundTasksProvider>
       <AccountPreferences />
       <CommandSearchProvider>
         <AdminNavProvider>
+          <NavigationProgress />
           <div className="adm-shell">
             <SideNavigation />
             <main className="adm-main">

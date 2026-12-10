@@ -5,6 +5,7 @@ import type { PublishedGame } from "@aov/community-contracts"
 import { useAhead } from "../../../components/on-demand"
 import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
@@ -176,11 +177,7 @@ export function GamePage() {
     <StreamShell>
       <div className="tn-match-page">
         {query.isPending || game ? (
-          <div
-            className="tn-duel-skeleton hub-skeleton"
-            role="status"
-            aria-label={text("Đang mở ván đấu", "Opening the game")}
-          />
+          <PageSkeleton shape="match" label={text("Đang mở ván đấu", "Opening the game")} />
         ) : (
           <div className="hub-state" role="alert">
             <h1>{text("Chưa mở được ván đấu", "The game could not be opened")}</h1>

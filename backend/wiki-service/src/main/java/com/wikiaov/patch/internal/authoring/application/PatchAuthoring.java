@@ -7,6 +7,7 @@ import com.wikiaov.patch.internal.application.PatchCommands.Release;
 import com.wikiaov.patch.internal.application.PatchCommands.ReleasePlan;
 import com.wikiaov.patch.internal.application.PatchCommands.Ruleset;
 import com.wikiaov.patch.internal.application.PatchCommands.SeasonPatch;
+import com.wikiaov.patch.internal.application.PatchCommands.TestServer;
 import com.wikiaov.patch.internal.application.PatchCommands.Title;
 import com.wikiaov.patch.internal.application.PatchCommands.Variant;
 import com.wikiaov.patch.internal.application.PatchCommands.VariantSeason;
@@ -78,6 +79,12 @@ public class PatchAuthoring {
         if (drafts.assignSeason(variantId, input.seasonId())) {
             releases.adoptSeason(variantId, input.seasonId());
         }
+    }
+
+    /** Showing a patch on the Wiki's test server page publishes what was recorded for it, so it takes patch:publish. */
+    @PreAuthorize("hasAuthority('patch:publish')")
+    public void testServer(UUID variantId, TestServer input) {
+        drafts.testServer(variantId, input.openedOn());
     }
 
     @PreAuthorize("hasAuthority('patch:publish')")

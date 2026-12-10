@@ -112,6 +112,12 @@
   background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aov-accent) 14%, transparent), transparent);
   color: var(--aov-accent-strong);
 }
+/* A release still to come: a dashed gate, the way ahead not yet open. */
+.wiki-patch-video-gate[data-coming] {
+  border-inline-style: dashed;
+  background: none;
+  color: var(--aov-muted);
+}
 .wiki-patch-video-gate span {
   font: var(--wiki-type-meta);
   writing-mode: vertical-rl;

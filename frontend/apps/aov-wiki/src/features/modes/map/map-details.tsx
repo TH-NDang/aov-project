@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import { WikiImage } from "../../../components/wiki-image"
 import { WikiImageCredit } from "../../../components/wiki-image-credit"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
@@ -109,7 +110,7 @@ function ObjectDetails({
     <article className="wiki-map-details" aria-labelledby="wiki-map-details-name">
       {picture && (
         <figure className="wiki-map-details-picture">
-          <img src={picture.url} alt="" width={picture.width} height={picture.height} loading="lazy" />
+          <WikiImage className="wiki-map-details-art" src={picture.url} alt="" frameWidth={400} />
           <WikiImageCredit sources={picture.credits} className="wiki-map-details-credit" />
         </figure>
       )}

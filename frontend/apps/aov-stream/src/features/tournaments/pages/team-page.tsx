@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, Navigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import { useArrived } from "@aov/ui/hooks/use-arrived"
 import type { RosterMembershipContent } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
@@ -13,12 +14,12 @@ import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
-import { communityApi } from "../../../lib/community-api"
-import { communityKeys } from "../../../lib/community-keys"
+import { entityPageQuery } from "../../../lib/community-queries"
 import { matchStrip } from "../../../lib/competition-model"
 import { eventFamilies } from "../../../lib/event-families"
 import { competitionLineup } from "../../../lib/lineup-model"
@@ -44,13 +45,11 @@ const SEASONS = 12
 export function TeamPage() {
   const { id = "" } = useParams()
   const { text } = useStreamLocale()
-  const page = useQuery({
-    queryKey: communityKeys.entityPage("TEAM", id),
-    queryFn: () => communityApi.pageByEntity("TEAM", id),
-    retry: false,
-    staleTime: 60_000,
-  })
+  const page = useQuery(entityPageQuery("TEAM", id))
   const competitions = useQuery(teamCompetitionsQuery(id))
+  const waiting = competitions.isPending || page.isPending
+  // What replaces the skeleton fades in rather than jumping into place.
+  const arrived = useArrived(waiting)
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
@@ -72,13 +71,9 @@ export function TeamPage() {
           }
           noindex={!profile && competitions.isSuccess && !page.isPending}
         />
-        <div className="cp-container pt-page">
-          {competitions.isPending || page.isPending ? (
-            <div
-              className="hub-skeleton-rows"
-              role="status"
-              aria-label={text("Đang tải đội tuyển", "Loading the team")}
-            />
+        <div className="cp-container pt-page" data-arrived={arrived || undefined}>
+          {waiting ? (
+            <PageSkeleton shape="profile" label={text("Đang tải đội tuyển", "Loading the team")} />
           ) : competitions.isError ? (
             <div className="hub-state" role="alert">
               <h1>{text("Chưa tải được đội tuyển", "The team could not be loaded")}</h1>

@@ -9,7 +9,9 @@ export function useRevealedCount(scope: string, step = 25, minimum = 0) {
   if (state.scope !== scope) setState({ scope, count: step })
   const count = Math.max(state.scope === scope ? state.count : step, minimum)
 
-  // Changes with the count on purpose: InfiniteScroll observes again, so a tall screen keeps filling up.
+  // Changes with the count on purpose: InfiniteScroll observes again, so a tall screen keeps filling up. The rows are
+  // drawn at once, not as a transition: a transition that scrolling keeps interrupting fell behind the reader on a slow
+  // phone, who then looked at rows on their way instead of rows.
   const fetchNextPage = useCallback(async () => setState({ scope, count: count + step }), [scope, count, step])
 
   return {

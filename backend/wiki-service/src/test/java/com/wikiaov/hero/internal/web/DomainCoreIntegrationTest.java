@@ -1265,6 +1265,77 @@ class DomainCoreIntegrationTest {
                 .query((row, number) -> row.getObject(1, UUID.class)).list().getFirst();
     }
 
+    @Test
+    void aPatchOnTheTestServerShowsItsRecordedChangesUntilTheMarketReachesIt() throws Exception {
+        var baseline = create();
+        UUID hero = uuid(baseline, "heroId"), baselineId = id(baseline);
+        baseline = complete(hero, baselineId, baseline);
+        send(post(path(hero, baselineId) + "/publish"), Map.of("expectedVersion", baseline.get("version")), 200);
+        UUID next = id(send(post(ROOT + "/admin/patches"), Map.of("code", "next-test", "translations",
+                List.of(Map.of("locale", "vi-VN", "title", "Next", "summary", "Coming"))), 201));
+        UUID nextVariant = id(send(post(ROOT + "/admin/patches/" + next + "/variants"),
+                Map.of("rulesetId", ruleset, "variantCode", "NEXT", "rulesetOrdinal", 2), 201));
+        shareSource(nextVariant);
+        send(post(ROOT + "/admin/patch-variants/" + nextVariant + "/hero-changes"),
+                notes(hero, List.of(Map.of("type", "STAT", "changeKind", "BUFF", "statKey", "HP", "oldValue", 3500,
+                        "newValue", 3600, "unit", "POINT"))),
+                201);
+        String testServer = ROOT + "/admin/patch-variants/" + nextVariant + "/test-server";
+        String list = ROOT + "/patches/test-server";
+        String changes = list + "/" + nextVariant + "/changes";
+        assertThat(read(list).path("items").isEmpty()).isTrue();
+        mvc.perform(get(changes)).andExpect(status().isNotFound());
+
+        // Showing a patch on the Wiki publishes what was recorded for it.
+        mvc.perform(put(testServer).with(jwt().authorities(new SimpleGrantedAuthority("catalog:read"),
+                new SimpleGrantedAuthority("patch:write"))).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"openedOn\":\"2026-10-14\"}")).andExpect(status().isForbidden());
+        send(put(testServer), Map.of("openedOn", "2026-10-16"), 204);
+        assertThat(read(list).path("items").isEmpty()).as("the day has not come in Vietnam").isTrue();
+        send(put(testServer), Map.of("openedOn", "2026-10-14"), 204);
+        send(put(testServer), Map.of("openedOn", "2026-10-14"), 204);
+
+        var listed = read(list);
+        assertThat(listed.path("totalElements").asLong()).isEqualTo(1);
+        var item = listed.path("items").get(0);
+        assertThat(item.path("variantId").asString()).isEqualTo(nextVariant.toString());
+        assertThat(item.path("title").asString()).isEqualTo("Next");
+        assertThat(item.path("testOpenedOn").asString()).isEqualTo("2026-10-14");
+        assertThat(item.path("sources").get(0).path("url").asString()).isEqualTo("https://example.org/official");
+        var page = read(changes);
+        assertThat(page.path("patch").path("code").asString()).isEqualTo("next-test");
+        assertThat(page.path("items").get(0).path("heroId").asString()).isEqualTo(hero.toString());
+        assertThat(page.path("items").get(0).path("changes").get(0).path("newValue").asInt()).isEqualTo(3600);
+        mvc.perform(get(list + "/" + variant + "/changes")).andExpect(status().isNotFound());
+        mvc.perform(get(changes + "?patchVariantId=" + nextVariant)).andExpect(status().isBadRequest());
+        // The hero's own history and the patch list keep only what came out in the market.
+        assertThat(read(ROOT + "/heroes/" + hero + "/changes").path("items").isEmpty()).isTrue();
+        mvc.perform(get(ROOT + "/patches/" + next)).andExpect(status().isNotFound());
+        var overview = send(get(ROOT + "/admin/publication-overview"), null, 200);
+        assertThat(((List<Map<String, Object>>) overview.get("variants")).stream()
+                .filter(row -> nextVariant.toString().equals(row.get("id"))).findFirst().orElseThrow())
+                .containsEntry("testOpenedOn", "2026-10-14");
+
+        send(post(ROOT + "/admin/patch-variants/" + nextVariant + "/publish"), null, 204);
+        release(nextVariant, VN, "2026-10-20T00:00:00Z", 201);
+        assertThat(read(list).path("items").get(0).path("effectiveAt").asString())
+                .isEqualTo("2026-10-20T00:00:00Z");
+        clock.set(Instant.parse("2026-10-20T00:00:01Z"));
+        assertThat(read(list).path("items").isEmpty()).as("out in Vietnam").isTrue();
+        mvc.perform(get(changes)).andExpect(status().isNotFound());
+        assertThat(read(ROOT + "/patches/" + next).path("testOpenedOn").asString()).isEqualTo("2026-10-14");
+        assertThat(read(ROOT + "/heroes/" + hero + "/changes").path("items").size()).isEqualTo(1);
+
+        var cleared = new HashMap<String, Object>();
+        cleared.put("openedOn", null);
+        send(put(testServer), cleared, 204);
+        assertThat(read(ROOT + "/patches/" + next).path("testOpenedOn").isNull()).isTrue();
+        assertThat(jdbc.sql("SELECT action FROM access.audit_event WHERE aggregate_id=? AND action LIKE "
+                + "'PATCH_VARIANT_TEST_SERVER%' ORDER BY occurred_at,action").param(nextVariant).query(String.class)
+                .list()).containsExactly("PATCH_VARIANT_TEST_SERVER_SET", "PATCH_VARIANT_TEST_SERVER_SET",
+                        "PATCH_VARIANT_TEST_SERVER_CLEARED");
+    }
+
     private Map<String, Object> notes(UUID hero, List<Map<String, Object>> changes) {
         return Map.of("heroId", hero, "sourceKind", "PATCH_NOTES",
                 "summaryTranslations", List.of(Map.of("locale", "vi-VN", "summary", "Theo ghi chú cập nhật")),
@@ -1526,7 +1597,7 @@ class DomainCoreIntegrationTest {
                 List.of("id", "changeKind", "sortOrder", "type", "description"));
         var patchFields = List.of("id", "code", "sequence", "locale", "title", "summary", "description",
                 "actualLocale", "fallbackApplied", "region", "requestedLocale", "variantId", "rulesetId",
-                "effectiveAt", "sources", "markets");
+                "effectiveAt", "sources", "markets", "testOpenedOn");
         assertThat(names(entry.path("patch"))).containsExactlyElementsOf(patchFields);
         assertThat(names(read(ROOT + "/patches/" + patch2))).containsExactlyElementsOf(patchFields);
         assertThat(names(read(ROOT + "/patches").path("items").get(0))).containsExactlyElementsOf(patchFields);

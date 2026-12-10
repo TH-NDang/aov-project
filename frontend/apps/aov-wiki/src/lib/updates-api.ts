@@ -13,6 +13,9 @@ export const updateKeys = {
     ["wiki", "patch-page-changes", scope.region, scope.locale, release.id, release.variantId, domain] as const,
   heroHistory: (scope: WikiCatalogScope, heroId: string) =>
     ["wiki", "hero-change-history", scope.region, scope.locale, heroId] as const,
+  testServer: (scope: WikiCatalogScope) => ["wiki", "patch-test-server", scope.region, scope.locale] as const,
+  testServerChanges: (scope: WikiCatalogScope, variantId: string, domain: ChangeDomain) =>
+    ["wiki", "patch-test-server-changes", scope.region, scope.locale, variantId, domain] as const,
 }
 
 export interface PatchRelease {
@@ -29,6 +32,8 @@ export interface PatchRelease {
   sources?: PatchSourceLink[]
   /** When each market gets the patch, ordered like the markets; older answers leave it out (ADR-038). */
   markets?: PatchMarketRelease[]
+  /** The day the game's test server opened the patch, a calendar day; null when it was not there (ADR-052). */
+  testOpenedOn?: string | null
 }
 
 /** A market's release: an exact moment when the hour is known, else the day on the market's calendar. */
@@ -66,6 +71,32 @@ export const patchChangesQuery = (scope: WikiCatalogScope, release: PatchRelease
       params.set("domain", domain)
       params.set("patchVariantId", release.variantId)
       return readAll<PatchChangeRow>(`/patches/${release.id}/changes`, params, signal)
+    },
+    staleTime: 60_000,
+    retry: 1,
+  })
+
+/** The patches on the game's test server that the market has not reached yet, newest first (ADR-052). */
+export const testServerQuery = (scope: WikiCatalogScope) =>
+  queryOptions({
+    queryKey: updateKeys.testServer(scope),
+    queryFn: ({ signal }) => readAll<PatchRelease>("/patches/test-server", wikiCatalogParameters(scope, false), signal),
+    staleTime: 60_000,
+    retry: 1,
+  })
+
+/** What a patch on the test server changes in one domain, read like a released patch's notes. */
+export const testServerChangesQuery = (scope: WikiCatalogScope, release: PatchRelease, domain: ChangeDomain) =>
+  queryOptions({
+    queryKey: updateKeys.testServerChanges(scope, release.variantId, domain),
+    queryFn: ({ signal }) => {
+      const params = wikiCatalogParameters(scope, false)
+      params.set("domain", domain)
+      return readAll<PatchChangeRow>(
+        `/patches/test-server/${encodeURIComponent(release.variantId)}/changes`,
+        params,
+        signal,
+      )
     },
     staleTime: 60_000,
     retry: 1,
