@@ -15,7 +15,6 @@ import {
 } from "@aov/ui/lib/item-description"
 import { ItemStatIcon } from "./item-stat-icons"
 import { useWarehouseText } from "./warehouse-view"
-import { MetaFacts } from "../meta-facts"
 
 function StatArt({ stat, size }: { stat: Pick<ItemTextStat, "key">; size: number }) {
   return <ItemStatIcon group={statFilterKey(stat)} size={size} className="shrink-0" />
@@ -96,7 +95,8 @@ export function ItemGrantedStatList({ granted, locale }: { granted: ItemGrantedS
         {granted.map((grant, index) => {
           const amount = formatItemGrantAmount(grant)
           const scalings = itemGrantScalings(grant)
-          const meta = [grant.effect, ...itemGrantConditions(grant, locale)].filter(Boolean)
+          // The effect and its conditions read as one phrase ("magic shield, for 5 seconds"); plates would crowd the column.
+          const meta = [grant.effect, ...itemGrantConditions(grant, locale)].filter(Boolean).join(", ")
           return (
             <div key={index} className="flex min-w-0 items-center gap-2 border-b border-dashed py-1.5">
               <StatArt stat={grant} size={22} />
@@ -106,11 +106,7 @@ export function ItemGrantedStatList({ granted, locale }: { granted: ItemGrantedS
                   {grant.active && <PassiveTag strong>{t("Kích hoạt", "Active")}</PassiveTag>}
                   {grant.unique && <UniqueTag />}
                 </span>
-                {meta.length > 0 && (
-                  <span className="mt-1 block">
-                    <MetaFacts look="chips" facts={meta.map((value, at) => ({ key: String(at), value }))} />
-                  </span>
-                )}
+                {meta && <span className="type-meta block">{meta}</span>}
               </dt>
               <dd className="shrink-0 text-right text-sm whitespace-nowrap tabular-nums">
                 {amount && <span className="block font-semibold">{amount}</span>}

@@ -134,7 +134,7 @@ export function HistoryRows({
       <ol className="pf-rows">
         {revealed.rows.map((item, index) => {
           const [event = item.title, ...rest] = item.title.split(" · ")
-          const party = rest.join(" · ")
+          const party = rest.join(", ")
           const related = item.relatedPageId ? `/pages/${item.relatedPageId}` : null
           // A competition among the page's own published ones needs no read of its own.
           const known = item.tournamentId && links?.name(item.tournamentId) ? item.tournamentId : undefined
@@ -167,7 +167,7 @@ export function HistoryRows({
                 )}
                 {item.role && (
                   <span>
-                    <StepWords to={party ? null : related} words={item.role} about={about} />
+                    <StepWords to={party ? null : related} words={item.role.split(" · ").join(", ")} about={about} />
                   </span>
                 )}
               </div>

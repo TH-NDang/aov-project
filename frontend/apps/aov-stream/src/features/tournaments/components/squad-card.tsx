@@ -73,15 +73,17 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
 }
 
 /**
- * The role of one of a team's staff, short: the title the record gives, its Vietnamese word for coach shortened to
- * HLV, which says the whole title when pointed at; the name of the role where the record gives no title.
+ * The role of one of a team's staff, short: the first part of the title the record gives (a stored title may add its
+ * group after a middle dot), its Vietnamese word for coach shortened to HLV, which says the whole title when pointed
+ * at; the name of the role where the record gives no title.
  */
 function StaffRole({ row }: { row: StaffEntry }) {
   const { text } = useStreamLocale()
+  const parts = row.title?.split(" · ").filter(Boolean) ?? []
   // vi-only: staff titles are written in Vietnamese in the records, where a coach is shortened to HLV.
-  const short = row.title?.replace(/huấn luyện viên/iu, "HLV")
-  const [shown, long] = row.title
-    ? [short!, row.title]
+  const short = parts[0]?.replace(/huấn luyện viên/iu, "HLV")
+  const [shown, long] = parts.length
+    ? [short!, parts.join(", ")]
     : row.role === "COACH"
       ? [text("HLV", "Coach"), text("Huấn luyện viên", "Coach")]
       : [text(personRoleLabels[row.role], personRoleEnglish[row.role]), ""]
