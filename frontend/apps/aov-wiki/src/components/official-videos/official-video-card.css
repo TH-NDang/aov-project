@@ -85,8 +85,7 @@
   display: grid;
   color: var(--aov-muted);
 }
-.wiki-ov-card-channel,
-.wiki-ov-card-reach {
+.wiki-ov-card-channel {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
