@@ -15,7 +15,7 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
 
 ## Quyết định
 
-- **Bản thử nghiệm là chính patch sắp tới**, không phải một hệ thống riêng. V109 thêm cột `patch.patch_variant.test_opened_on`
+- **Bản thử nghiệm là chính patch sắp tới**, không phải một hệ thống riêng. V107 thêm cột `patch.patch_variant.test_opened_on`
   (`DATE NULL`): ngày máy chủ thử nghiệm mở bản này. Thay đổi được ghi như mọi patch (change set tướng, mảng kho, link
   ghi chú, video `PATCH`); khi bản ra mắt thì những gì đã ghi chính là thay đổi chính thức, sửa tại chỗ nếu khác lúc thử
   nghiệm (như quyết định sửa đè của ADR-016).

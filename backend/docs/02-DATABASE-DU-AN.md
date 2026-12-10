@@ -1167,7 +1167,7 @@ UNIQUE(ruleset_id, ruleset_ordinal)
 
 Nếu một patch family có nhiều variant cho cùng ruleset vì use case đặc biệt, thay unique bằng `(patch_id,ruleset_id,variant_code)`; mặc định một variant/ruleset là đủ.
 
-V109 (10/12/2026, ADR-052) thêm `test_opened_on DATE NULL`: ngày máy chủ thử nghiệm của game mở bản này, null khi bản
+V107 (10/12/2026, ADR-052) thêm `test_opened_on DATE NULL`: ngày máy chủ thử nghiệm của game mở bản này, null khi bản
 không lên máy chủ thử nghiệm. Từ ngày đó (theo múi giờ của thị trường) tới khi thị trường lên bản, Wiki hiện variant ở
 trang Máy chủ thử nghiệm, kể cả khi variant còn `DRAFT`.
 
