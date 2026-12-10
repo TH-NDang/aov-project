@@ -136,7 +136,7 @@ test("the picker shows the server's rows with their reasons, leaves out what is 
       const buttons = options()
       const text = buttons.map((button) => button.textContent)
       assert.equal(buttons.length, 2, "the row already taken is left out")
-      assert.match(text[0]!, /^Đội của giải\s*Trong giải này · Hoạt động 25\/10\/2026$/)
+      assert.match(text[0]!, /^Đội của giải\s*Trong giải này, hoạt động 25\/10\/2026$/)
       assert.match(text[1]!, /^Đội cũ\s*Chưa ghi nhận trận nào$/)
 
       await act(async () => buttons[0].dispatchEvent(new window.MouseEvent("click", { bubbles: true })))

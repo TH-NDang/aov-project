@@ -124,8 +124,8 @@ test("the notice offers a draft at the newest patch on the revision readers see,
     await waitFor(() => !!document.querySelector('section[aria-label="Mô tả chiêu chưa theo bản mới"]'))
     const notice = document.querySelector("section")!
     assert.match(notice.textContent!, /Mô tả chiêu chưa theo bản 26\/11/)
-    assert.match(notice.textContent!, /2 bản cập nhật · 1 số tự thay được · 2 chỗ cần viết tay/)
-    assert.match(notice.textContent!, /Chiêu 3 · Sát thương chuẩn/)
+    assert.match(notice.textContent!, /2 bản cập nhật\s*1 số tự thay được\s*2 chỗ cần viết tay/)
+    assert.match(notice.textContent!, /Chiêu 3: Sát thương chuẩn/)
     assert.match(notice.textContent!, /Đã thay mô tả, bảng cấp/)
     assert.match(notice.textContent!, /Không thấy số cũ/)
     assert.match(notice.textContent!, /Thêm hiệu ứng làm chậm\./)

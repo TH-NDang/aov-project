@@ -31,10 +31,9 @@ export function SourceCard({
         <span className="pw-source-region">{REGION_CODES[source.region]}</span>
         <div className="min-w-0 flex-1">
           <p className="type-label truncate">{name}</p>
-          <p className="type-meta truncate">
+          <p className="type-meta mt-1">
             <MetaFacts
               look="chips"
-              oneLine
               facts={source.channels.map((channel) => ({ key: channel, value: CHANNEL_LABELS[channel] }))}
             />
           </p>

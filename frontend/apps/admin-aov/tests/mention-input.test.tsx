@@ -88,7 +88,7 @@ test("people of one name are told apart by the team they were with last", async 
   await act(async () => fillReferenceInput(referenceInput(document), "@kaisa"))
 
   const option = document.querySelector('[role="option"]')!
-  assert.ok(option.textContent?.includes("Tuyển thủ · Box Gaming"))
+  assert.match(option.textContent ?? "", /Tuyển thủ\s*Box Gaming/)
 })
 
 test("a short name finds its record", async () => {
