@@ -154,7 +154,7 @@ export function TermsPage() {
                         <h2>{translation.name}</h2>
                         <span className="wiki-term-edit">
                           <FeedbackDialog
-                            target={`${text(...SECTION_NAMES.terms)} · ${translation.name}`}
+                            target={[text(...SECTION_NAMES.terms), translation.name]}
                             identity={`terms/${entity.id}`}
                             fields={[
                               {

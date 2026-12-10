@@ -228,12 +228,13 @@
   color: var(--aov-muted);
 }
 /* ---------- One patch: the head ---------- */
+/* Season and date as labelled values; the current mark sits on the line of the values. */
 .wiki-patch-meta {
   font: var(--wiki-type-meta);
   display: inline-flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 8px;
+  align-items: flex-end;
+  gap: 6px 16px;
   color: var(--aov-muted);
 }
 .wiki-patch-source {

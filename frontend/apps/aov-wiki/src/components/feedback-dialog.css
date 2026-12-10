@@ -102,8 +102,10 @@
 .wiki-feedback-note {
   margin: 2px 0 20px;
 }
-.wiki-feedback-note strong {
-  color: var(--aov-text);
+/* What the suggestion is about, each part on a plate, above the note. */
+.wiki-feedback-target {
+  display: flex;
+  margin-bottom: 8px;
 }
 .wiki-feedback-form fieldset {
   display: grid;

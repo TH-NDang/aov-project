@@ -6,6 +6,7 @@ import { videoWatchUrl, type PublicVideo } from "./video-model"
 import { canPlayHere, VideoThumbnail } from "./video-player"
 import { VideoTheater } from "./video-theater"
 import "./skill-videos.css"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 export const SKILL_VIDEOS_ID = "wiki-skill-videos"
 
@@ -113,7 +114,8 @@ export function SkillVideoShortcut({ videos }: { videos: readonly PublicVideo[] 
       }}
     >
       <WikiIcon name="play" size={14} />
-      {text("Video", "Videos")} · {videos.length}
+      {text("Video", "Videos")}
+      <MetaCount value={videos.length} />
     </button>
   )
 }

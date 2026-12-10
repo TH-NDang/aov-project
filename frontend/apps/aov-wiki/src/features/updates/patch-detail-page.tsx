@@ -1,5 +1,6 @@
 import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
 import { localeText } from "@aov/ui/lib/locale-text"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { ChangeKindMark, ChangeTag } from "../../components/change-tag"
@@ -574,11 +575,17 @@ function PatchContent({ release }: { release: PatchRelease }) {
   const title = release.title || release.code
   const meta = (
     <span className="wiki-patch-meta">
-      {season?.displayName && <span>{season.displayName}</span>}
-      {season?.displayName && releaseDateValue(variant?.regionalDate, release.effectiveAt) && (
-        <span aria-hidden="true">·</span>
-      )}
-      <ReleaseDate regionalDate={variant?.regionalDate} effectiveAt={release.effectiveAt} />
+      <MetaFacts
+        look="pairs"
+        facts={[
+          season?.displayName && { key: "season", label: text("Mùa", "Season"), value: season.displayName },
+          releaseDateValue(variant?.regionalDate, release.effectiveAt) && {
+            key: "date",
+            label: text("Áp dụng", "In effect"),
+            value: <ReleaseDate regionalDate={variant?.regionalDate} effectiveAt={release.effectiveAt} />,
+          },
+        ]}
+      />
       {variant?.isCurrent && <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>}
     </span>
   )

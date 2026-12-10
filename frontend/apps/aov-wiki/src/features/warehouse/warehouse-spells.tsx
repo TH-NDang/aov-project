@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react"
 import { spellChargesText, spellCooldownText, spellKeepsCharges, spellSummary } from "@aov/ui/lib/spell-text"
 import { WikiIcon } from "../../components/wiki-icon"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import { isRetiredSpell, spellRows, type WarehouseSpell } from "./use-item-catalog"
 import { WarehouseArtwork } from "./warehouse-artwork"
@@ -54,19 +55,28 @@ function SpellCard({
       <WarehouseArtwork entry={entry} kind="spells" assetId={state?.iconAssetId ?? content.iconAssetId} />
       <span className="wiki-spell-card-text">
         <strong>{name}</strong>
-        <span className="wiki-spell-card-meta">
-          <span>
-            <WikiIcon name="clock" size={14} />
-            <span className="sr-only">{wikiText(locale, "Hồi chiêu", "Cooldown")}</span>
-            {spellCooldownText(content.cooldownSeconds, locale)}
-            {/* With charges, the cooldown is only the pause between two casts. */}
-            {spellKeepsCharges(content) && wikiText(locale, " giữa hai lần dùng", " between casts")}
-          </span>
-          {content.states.length > 1 && (
-            <span>{wikiText(locale, `${content.states.length} dạng`, `${content.states.length} forms`)}</span>
-          )}
-          {content.availability === "REMOVED" && <span>{wikiText(locale, "Đã gỡ", "Retired")}</span>}
-        </span>
+        <MetaFacts
+          className="wiki-spell-card-meta"
+          facts={[
+            {
+              key: "cooldown",
+              label: wikiText(locale, "Hồi chiêu", "Cooldown"),
+              icon: <WikiIcon name="clock" size={14} />,
+              // With charges, the cooldown is only the pause between two casts.
+              value: `${spellCooldownText(content.cooldownSeconds, locale)}${spellKeepsCharges(content) ? wikiText(locale, " giữa hai lần dùng", " between casts") : ""}`,
+            },
+            content.states.length > 1 && {
+              key: "forms",
+              icon: <WikiIcon name="switch" size={14} />,
+              value: wikiText(locale, `${content.states.length} dạng`, `${content.states.length} forms`),
+            },
+            content.availability === "REMOVED" && {
+              key: "removed",
+              tone: "bad",
+              value: wikiText(locale, "Đã gỡ", "Retired"),
+            },
+          ]}
+        />
         {charges && content.maxCharges && (
           <span className="wiki-spell-card-charges">
             <SpellChargePips count={content.maxCharges} />

@@ -152,7 +152,7 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
       </div>
       <HeroFormSwitch hero={hero} current={form} />
       {(page?.unscopedBaseline ?? gameplay.unscopedBaseline) && (
-        <span className="wiki-hero-baseline">{wikiText(locale, "Dữ liệu nền · Chưa rõ mốc", "Undated baseline")}</span>
+        <span className="wiki-hero-baseline">{wikiText(locale, "Dữ liệu nền, chưa rõ mốc", "Undated baseline")}</span>
       )}
       {/*
        * What the hero is and where it plays, written plainly with the game's marks rather than as chips: the roles,
