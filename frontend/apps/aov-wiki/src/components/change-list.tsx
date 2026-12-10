@@ -6,14 +6,7 @@ import { changeFieldLabel, changeSkillKey, changeSkillLabel, type HeroChangeItem
 import type { HeroDetail, PublicSkill } from "../lib/hero-api"
 import { SkillIcon } from "./hero-skill-icon"
 import { readChangeValues, writtenForReaders, type LevelTable } from "../lib/change-values"
-import { ValueDirectionTag } from "./change-tag"
-import {
-  changeEffectLabel,
-  changeMovement,
-  fieldPolarity,
-  movementVerdict,
-  skillRankCountOfKey,
-} from "@aov/ui/lib/change-direction"
+import { changeEffectLabel, changeMovement, fieldPolarity, skillRankCountOfKey } from "@aov/ui/lib/change-direction"
 import { skillRankCount } from "@aov/ui/lib/skill-rank-values"
 import "./change-list.css"
 
@@ -202,14 +195,12 @@ function ChangeRow({
   const rankSkill = skill ?? (change.skillKey ? { skillKey: change.skillKey, kind: "ACTIVE" } : undefined)
   const polarity = fieldPolarity(valueKey)
   const read = valueKey && label ? readChangeValues(change, rankSkill, label, locale, polarity) : null
-  // A number that can be read says which way it went; the label of what that did to the hero is its colour.
+  // The new value takes the colour of what its numbers did to the hero; the mark stays the line's own label.
   const ranks = change.statKey && !change.fieldKey ? 1 : (skillRankCount(skill) ?? skillRankCountOfKey(change.skillKey))
   const movement = changeMovement(change, ranks)
   const table = read?.view === "levels" || byLevel ? read?.table : undefined
   const mark =
-    marked && movement ? (
-      <ValueDirectionTag direction={movement.direction} verdict={movementVerdict(movement, change.changeKind)} />
-    ) : marked && change.changeKind && change.changeKind !== "OTHER" ? (
+    marked && change.changeKind && change.changeKind !== "OTHER" ? (
       kindMark ? (
         kindMark(change.changeKind)
       ) : (

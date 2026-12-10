@@ -28,7 +28,7 @@ const skill: Skill = {
   effects: [],
 }
 
-test("a falling cooldown reads as lower in the buff colour, its formula the glossary's way, and its cells carry what each did", async () => {
+test("a shorter cooldown keeps its buff label in the buff colour, its formula the glossary's way, and its cells carry what each did", async () => {
   const dom = createWindow("http://localhost")
   let restoreGlobals = () => {}
   restoreGlobals = installWindow(dom.window)
@@ -51,10 +51,11 @@ test("a falling cooldown reads as lower in the buff colour, its formula the glos
     )
   try {
     await render(cooldown("BUFF"))
-    const mark = document.querySelector<HTMLElement>("[data-value-direction]")!
-    assert.equal(mark.dataset.valueDirection, "down")
+    // The line keeps its own label, a buff in the buff colour, never a bare word for which way the number went.
+    const mark = document.querySelector<HTMLElement>("[data-change-kind]")!
     assert.equal(mark.dataset.changeKind, "BUFF")
-    assert.equal(mark.textContent, "Giảm")
+    assert.equal(mark.textContent, "Tăng sức mạnh")
+    assert.equal(document.querySelector("[data-value-direction]"), null)
     assert.doesNotMatch(document.body.textContent ?? "", /mạnh hơn|yếu hơn/)
     assert.deepEqual(
       [...document.querySelectorAll("tbody td:last-child")].map((cell) => cell.textContent),
@@ -78,15 +79,15 @@ test("a falling cooldown reads as lower in the buff colour, its formula the glos
 
     // A label that says the opposite of the numbers is flagged, without changing what the numbers say.
     await render(cooldown("NERF"))
-    assert.equal(document.querySelector<HTMLElement>("[data-value-direction]")?.dataset.valueDirection, "down")
+    assert.equal(document.querySelector<HTMLElement>("[data-change-kind]")?.dataset.changeKind, "NERF")
     assert.match(document.body.textContent ?? "", /Nhãn ghi "Giảm sức mạnh", số liệu ngược lại/)
 
-    // A cooldown going up is a nerf, painted in the nerf colour.
+    // A cooldown going up is a nerf: the mark says so in the nerf colour, with no word that reads as a buff.
     await render(cooldown("NERF", "14"))
-    const up = document.querySelector<HTMLElement>("[data-value-direction]")!
-    assert.equal(up.dataset.valueDirection, "up")
+    const up = document.querySelector<HTMLElement>("[data-change-kind]")!
     assert.equal(up.dataset.changeKind, "NERF")
-    assert.equal(up.textContent, "Tăng")
+    assert.equal(up.textContent, "Giảm sức mạnh")
+    assert.doesNotMatch(document.body.textContent ?? "", /số liệu ngược lại/)
   } finally {
     await act(async () => root.unmount())
     restoreGlobals()

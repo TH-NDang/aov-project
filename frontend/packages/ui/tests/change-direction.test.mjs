@@ -6,7 +6,6 @@ import {
   fieldPolarity,
   labelContradictsNumbers,
   labelPolarity,
-  movementTone,
   rankCellEffects,
   valueDirection,
 } from "../src/lib/change-direction.ts"
@@ -130,12 +129,6 @@ test("a label is caught only when it says the opposite of the numbers", () => {
   assert.equal(labelContradictsNumbers({ ...shorter, changeKind: "NERF" }), "BUFF")
   assert.equal(labelContradictsNumbers({ ...shorter, changeKind: "BUFF" }), null)
   assert.equal(labelContradictsNumbers({ ...shorter, changeKind: "ADJUSTMENT" }), null)
-})
-
-test("a mixed or unreadable field keeps the editor's own buff or nerf colour", () => {
-  assert.equal(movementTone({ effect: "NERF" }, "BUFF"), "NERF")
-  assert.equal(movementTone({ effect: "MIXED" }, "BUFF"), "BUFF")
-  assert.equal(movementTone({ effect: null }, "REWORK"), "ADJUSTMENT")
 })
 
 test("each rank of a cooldown table says whether its new number helps", () => {

@@ -340,27 +340,3 @@ export function changeMovement(
   if (!direction || direction === "same") return null
   return { direction, effect: directionEffect(direction, fieldPolarity(key)) }
 }
-
-/**
- * The colour a moved line reads in: what its numbers did when they say it plainly, else the editor's own label of a
- * buff or a nerf (a change stronger in one part and weaker in another is a judgement), else an adjustment.
- */
-export function movementTone(
-  movement: { effect: ChangeEffect | null },
-  storedKind: string | null | undefined,
-): "BUFF" | "NERF" | "ADJUSTMENT" {
-  if (movement.effect === "BUFF" || movement.effect === "NERF") return movement.effect
-  return storedKind === "BUFF" || storedKind === "NERF" ? storedKind : "ADJUSTMENT"
-}
-
-/**
- * What a moved line is said to have done to the hero: the numbers' verdict, else the editor's buff or nerf for a field
- * the numbers cannot rate; null for a change that is stronger in one part and weaker in another with no such label.
- */
-export function movementVerdict(
-  movement: { effect: ChangeEffect | null },
-  storedKind: string | null | undefined,
-): "BUFF" | "NERF" | null {
-  const tone = movementTone(movement, storedKind)
-  return tone === "ADJUSTMENT" ? null : tone
-}

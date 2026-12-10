@@ -6,7 +6,7 @@ import { backendRequest } from "@/app/auth/session"
 import { confirmAction } from "@/components/confirm-dialog"
 import { errorMessage } from "@/lib/api/errors"
 import { control } from "../editing/fields"
-import { ChangeKindBadge, KindMismatchNote, ValueChangeBadge } from "./hero-change-badges"
+import { ChangeKindBadge, KindMismatchNote } from "./hero-change-badges"
 import { changeMovement, fieldPolarity, skillRankCountOfKey } from "@aov/ui/lib/change-direction"
 import { cn } from "@aov/ui/lib/utils"
 import { AdminEntityText } from "../../../terminology/catalog"
@@ -58,10 +58,10 @@ export function KindBadge({ kind, className }: { kind: string; className?: strin
 }
 
 /**
- * The mark of one change line. When its numbers can be read it says which way they went, coloured by what that did to
- * the hero, and notes a label that says the opposite; otherwise it shows the line's own label.
+ * The mark of one change line: its own label, a buff in the buff colour and a nerf in the nerf colour, as always. When
+ * its numbers say the opposite of that label, a note says so, so an editor can correct it.
  */
-function LineMark({ change, skill, subject }: { change: RecordedChange; skill?: Skill; subject: string }) {
+function LineMark({ change, skill }: { change: RecordedChange; skill?: Skill }) {
   const line = {
     changeKind: change.changeKind,
     skillKey: typeof change.skillKey === "string" ? change.skillKey : null,
@@ -71,14 +71,12 @@ function LineMark({ change, skill, subject }: { change: RecordedChange; skill?: 
     newValue: change.newValue,
   }
   const ranks = change.type === "HERO_SKILL_CHANGE" ? (skillRankCount(skill) ?? skillRankCountOfKey(line.skillKey)) : 1
-  const movement = changeMovement(line, ranks)
-  if (!movement) return <KindBadge kind={change.changeKind} />
-  const effect = movement.effect
+  const effect = changeMovement(line, ranks)?.effect
   const opposite =
     (change.changeKind === "BUFF" && effect === "NERF") || (change.changeKind === "NERF" && effect === "BUFF")
   return (
     <>
-      <ValueChangeBadge movement={movement} storedKind={change.changeKind} subject={subject} />
+      <KindBadge kind={change.changeKind} />
       {opposite && <KindMismatchNote storedKind={change.changeKind} effect={effect} />}
     </>
   )
@@ -198,7 +196,7 @@ export function ChangeLines({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="font-medium">{subject}</span>
-                <LineMark change={change} skill={skill} subject={subject} />
+                <LineMark change={change} skill={skill} />
               </div>
               {detail && <span className="block whitespace-pre-wrap text-muted-foreground">{detail}</span>}
               {change.type === "HERO_MECHANIC_CHANGE" && (
