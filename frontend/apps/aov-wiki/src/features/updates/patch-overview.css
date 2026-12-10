@@ -78,7 +78,8 @@
 }
 .wiki-patch-overview-kind {
   --kind-color: var(--aov-info);
-  flex: var(--heroes) 1 180px;
+  /* About one face chip of room per hero, so a long list takes a row of its own instead of a tall narrow column. */
+  flex: var(--heroes) 1 max(180px, calc(var(--heroes) * 96px));
   min-width: 0;
   border-radius: var(--aov-radius-card);
   padding: 12px 14px 14px;
