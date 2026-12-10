@@ -25,7 +25,7 @@ import {
 import "./map-details.css"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
-/** What the panel or the sheet shows about the chosen place. */
+/** What the sheet over the parts, or the lanes part, shows about the chosen place. */
 export function MapDetails({
   content,
   images,
@@ -252,13 +252,13 @@ function LaneDetails({ lane }: { lane: MapLane }) {
   const heroes = useQuery({ ...heroCatalogQuery(scope), enabled: lane.heroCodes.length > 0 })
   const byCode = new Map((heroes.data?.items ?? []).map((hero) => [hero.code, hero]))
   return (
-    <article className="wiki-map-details" aria-labelledby="wiki-map-details-name">
+    <article className="wiki-map-details" aria-labelledby="wiki-map-lane-name">
       <header className="wiki-map-details-head">
         <span className="wiki-frame-socket wiki-map-details-socket">
-          <LaneMark glyph={lane.glyph} size={24} />
+          <LaneMark lane={lane} size={24} />
         </span>
         <div>
-          <h2 id="wiki-map-details-name">{lane.name}</h2>
+          <h2 id="wiki-map-lane-name">{lane.name}</h2>
         </div>
       </header>
       <div className="wiki-map-section">

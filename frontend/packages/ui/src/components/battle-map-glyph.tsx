@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import type { Glyph, LaneGlyph } from "../lib/battle-map"
+import { heroLaneOf, type Glyph, type MapLane } from "../lib/battle-map"
+import { HeroLaneIcon } from "./hero-marks"
 
 /**
  * The project's own line drawings of map objects, on a 24-unit grid. They stand in for the game's icons until Admin
@@ -66,13 +67,6 @@ const GLYPHS: Record<Glyph, ReactNode> = {
   ),
 }
 
-const LANE_GLYPHS: Record<LaneGlyph, ReactNode> = {
-  LANE: <path d="M4 20 4 4h16M8 20V8h12" />,
-  JUNGLE: <path d="M12 3.5 6 13h3.5L6 20.5h12L14.5 13H18Z" />,
-  MID: <path d="M4 20 20 4M4 14v6h6m4-16h6v6" />,
-  SUPPORT: <path d="M12 3.5 19 6.5v5.5c0 4.2-3 7.2-7 8.5-4-1.3-7-4.3-7-8.5V6.5ZM12 8v8m-4-4h8" />,
-}
-
 const fallback = GLYPHS.MONSTER
 
 function Drawing({ size, children }: { size: number; children: ReactNode }) {
@@ -97,6 +91,7 @@ export function MapGlyph({ glyph, size = 20 }: { glyph?: Glyph | null; size?: nu
   return <Drawing size={size}>{(glyph && GLYPHS[glyph]) || fallback}</Drawing>
 }
 
-export function LaneMark({ glyph, size = 20 }: { glyph?: LaneGlyph | null; size?: number }) {
-  return <Drawing size={size}>{(glyph && LANE_GLYPHS[glyph]) || LANE_GLYPHS.LANE}</Drawing>
+/** A map lane wears the mark of the hero lane it stands for, so a lane reads the same on the map and on a hero. */
+export function LaneMark({ lane, size = 20 }: { lane: Pick<MapLane, "glyph" | "positions" | "path">; size?: number }) {
+  return <HeroLaneIcon lane={heroLaneOf(lane)} size={size} />
 }

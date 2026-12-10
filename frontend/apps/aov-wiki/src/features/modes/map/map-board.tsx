@@ -262,7 +262,7 @@ export function MapBoard({
                 style={{ left: `${point.x}%`, top: `${point.y}%` }}
                 onClick={() => onPick(lane.code)}
               >
-                <LaneMark glyph={lane.glyph} size={18} />
+                <LaneMark lane={lane} size={18} />
               </button>
             )),
           )}

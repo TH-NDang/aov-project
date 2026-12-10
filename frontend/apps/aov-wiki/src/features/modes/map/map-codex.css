@@ -1,12 +1,17 @@
 /*
  * The codex of the map (map-codex.tsx): one look per kind. Big monsters are picture cards with their later forms under
  * them, minions a track of waves, structures a chain from the base out, the jungle picture tiles and the mechanics
- * small plates. Times are gold plates on the pictures. Phones keep the same layout, which fits their width.
+ * small plates, each kind a part of the page. Times are gold plates on the pictures. Phones keep the same layout,
+ * which fits their width.
  */
 .wiki-map-codex {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
+  gap: 32px;
+}
+/* A part reached from the contents settles under the header and the contents bar. */
+.wiki-map-codex > section {
+  scroll-margin-top: calc(var(--wiki-header-height, 64px) + 64px);
 }
 .wiki-map-codex :where(ul, ol) {
   margin: 0;
@@ -25,21 +30,6 @@
 .wiki-map-codex button:focus-visible {
   outline: 2px solid var(--aov-wiki-gold-bright);
   outline-offset: 2px;
-}
-/* A kind's name followed by a line that fades out. */
-.wiki-map-codex-title {
-  font: var(--wiki-type-category);
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 0 0 10px;
-  color: var(--aov-wiki-text-soft);
-}
-.wiki-map-codex-title::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 60%, transparent), transparent);
 }
 .wiki-map-codex-socket {
   --socket-size: 40px;
