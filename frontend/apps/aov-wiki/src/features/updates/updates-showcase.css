@@ -219,3 +219,33 @@
     animation: none;
   }
 }
+
+/* The way to the test server page: dashed like the patch it names, which is not out yet. */
+.wiki-updates-test-pill {
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px dashed color-mix(in srgb, var(--aov-warning) 70%, transparent);
+  border-radius: var(--aov-radius-pill);
+  /* It may sit over a hero card, so a dark ground keeps it readable. */
+  background: color-mix(in srgb, var(--aov-warning) 14%, color-mix(in srgb, var(--aov-bg) 78%, transparent));
+  backdrop-filter: blur(6px);
+  color: var(--aov-warning);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+.wiki-updates-test-pill:hover {
+  background: color-mix(in srgb, var(--aov-warning) 24%, color-mix(in srgb, var(--aov-bg) 78%, transparent));
+  border-color: var(--aov-warning);
+}
+.wiki-updates-test-pill:focus-visible {
+  outline: 2px solid var(--aov-warning);
+  outline-offset: 2px;
+}

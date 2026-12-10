@@ -57,8 +57,21 @@ const WAREHOUSE_WORDS = {
   builds: words("build", "builds"),
 } as const
 
+/** Pages of a section with a fixed name, written in each language like the section; entries keep their own words. */
+const PAGE_WORDS: Partial<Record<keyof typeof SECTION_WORDS, Record<string, Record<WikiLocale, string>>>> = {
+  // The patches on the game's test server (ADR-052); a patch's own page is its date code.
+  updates: { "test-server": words("may-chu-thu-nghiem", "test-server") },
+}
+
 type Section = keyof typeof SECTION_WORDS
 type WarehouseTab = keyof typeof WAREHOUSE_WORDS
+
+/** The internal name of a section's fixed page written in any language, or nothing for an entry's segment. */
+function pageOf(section: Section | undefined, word: string) {
+  const pages = section && PAGE_WORDS[section]
+  if (!pages) return undefined
+  return Object.keys(pages).find((page) => WIKI_LOCALES.some((row) => pages[page][row.locale] === word))
+}
 
 /** The kinds of the slug index. */
 export type WikiSlugKind = "hero" | "item" | "arcana" | "spell" | "enchantment" | "term" | "mode"
@@ -243,6 +256,8 @@ export function localizeWikiPath(path: string, locale: WikiLocale, lookup: WikiS
   if (section) out[0] = SECTION_WORDS[section][locale]
   if (section === "warehouse" && segments[1] && segments[1] in WAREHOUSE_WORDS)
     out[1] = WAREHOUSE_WORDS[segments[1] as WarehouseTab][locale]
+  const page = section && segments[1] ? PAGE_WORDS[section]?.[segments[1]] : undefined
+  if (page) out[1] = page[locale]
   const slot = subjectSlot(section, segments[1])
   const segment = slot && segments[slot.at]
   if (slot && segment) {
@@ -284,6 +299,8 @@ export function readWikiAddress(pathname: string, lookup: WikiSlugLookup = EMPTY
   if (section) internal[0] = section
   const tab = section === "warehouse" && segments[1] ? tabOf(decode(segments[1]), locale) : undefined
   if (tab) internal[1] = tab
+  const page = segments[1] ? pageOf(section, decode(segments[1])) : undefined
+  if (page) internal[1] = page
   const slot = subjectSlot(section, internal[1])
   const segment = slot && segments[slot.at]
   if (slot && segment) {

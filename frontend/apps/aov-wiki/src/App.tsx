@@ -28,6 +28,7 @@ const pages = {
   terms: pageFile(() => import("./features/terms/terms-page"), "TermsPage"),
   updates: pageFile(() => import("./features/updates/updates-page"), "UpdatesPage"),
   patch: pageFile(() => import("./features/updates/patch-detail-page"), "PatchDetailPage"),
+  testServer: pageFile(() => import("./features/updates/test-server-page"), "TestServerPage"),
   heroes: pageFile(() => import("./features/hero/pages/hero-directory"), "HeroDirectory"),
   hero: pageFile(() => import("./features/hero/pages/hero-detail"), "HeroDetailPage"),
   skins: pageFile(() => import("./features/skins/skin-directory"), "SkinDirectory"),
@@ -53,6 +54,7 @@ const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
   ["/modes/*", pages.mode],
   ["/map/*", pages.map],
   ["/updates", pages.updates],
+  ["/updates/test-server", pages.testServer],
   ["/updates/:patchCode", pages.patch],
   ["/account", pages.account],
 ]
@@ -217,6 +219,14 @@ export default function App() {
                 element={
                   <Suspense fallback={null}>
                     <OnDemandPage file={pages.updates} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/updates/test-server"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.testServer} />
                   </Suspense>
                 }
               />

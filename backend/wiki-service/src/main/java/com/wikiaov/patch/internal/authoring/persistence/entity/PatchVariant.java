@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
@@ -32,6 +33,9 @@ public class PatchVariant {
     private PatchVariantStatus status;
 
     private Instant publishedAt;
+
+    /** The day the game's test server opened this patch, or {@code null} when it was not shown there (ADR-052). */
+    private LocalDate testOpenedOn;
 
     private Instant createdAt;
 

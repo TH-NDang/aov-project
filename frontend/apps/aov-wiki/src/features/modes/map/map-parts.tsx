@@ -1,13 +1,10 @@
 import { useWikiText } from "../../../context/wiki-context"
-import type { ModeImage } from "../auto-chess-model"
-import { ObjectIcon } from "./map-board"
 import { LaneMark } from "@aov/ui/components/battle-map-glyph"
 import {
   CATEGORIES,
   CATEGORY_NAMES,
   clock,
   heads,
-  spawnClock,
   MAP_TABS,
   type Category,
   type MapContent,
@@ -92,55 +89,6 @@ export function MapLayers({
         </button>
       )}
     </div>
-  )
-}
-
-/**
- * Every object by kind, for readers who look for one by name. Wide screens list them in the panel; phones swipe each
- * kind sideways under the map.
- */
-export function MapIndex({
-  content,
-  images,
-  shown,
-  onPick,
-}: {
-  content: MapContent
-  images: Record<string, ModeImage>
-  shown: ReadonlySet<Category>
-  onPick: (ref: string) => void
-}) {
-  const text = useWikiText()
-  const groups = CATEGORIES.filter((category) => shown.has(category))
-    .map((category) => ({
-      category,
-      objects: content.objects.filter((object) => object.category === category),
-    }))
-    .filter((group) => group.objects.length > 0)
-  return (
-    <nav className="wiki-map-index" aria-label={text("Danh sách", "All places")}>
-      {groups.map(({ category, objects }) => (
-        <section key={category} className="wiki-map-index-group" aria-labelledby={`wiki-map-index-${category}`}>
-          <h2 id={`wiki-map-index-${category}`}>{text(...CATEGORY_NAMES[category])}</h2>
-          <ul>
-            {objects.map((object) => {
-              const first = spawnClock(object.firstSpawn)
-              return (
-                <li key={object.code}>
-                  <button type="button" className="wiki-map-index-entry" onClick={() => onPick(object.code)}>
-                    <span className="wiki-map-index-icon" data-category={object.category}>
-                      <ObjectIcon object={object} images={images} size={20} />
-                    </span>
-                    <span className="wiki-map-index-name">{object.name}</span>
-                    {first && <span className="wiki-map-index-time">{first}</span>}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
-    </nav>
   )
 }
 
