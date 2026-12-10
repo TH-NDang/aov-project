@@ -41,17 +41,21 @@ interface CastHero extends HeroFace {
  * stand as tall cards across the banner, set at different heights and fading into mist at their feet, each with its
  * kind's mark, the strongest changes first. Under the title a framed card names the update, its state and season, its
  * day and how many heroes it changed by kind, and opens it. It reads the same notes as the update's row below, so it
- * costs no request of its own; while they load the card has its name and day only.
+ * costs no request of its own; while they load the card has its name and day only. A patch on the game's test server
+ * (ADR-052) gets a dashed pill in the banner's corner that opens its page.
  */
 export function UpdatesShowcase({
   releases,
   variants,
   faces,
+  testServer,
 }: {
   /** Newest first, as the list below shows them. */
   releases: readonly PatchRelease[]
   variants: ReadonlyMap<string, WikiPatch>
   faces: ReadonlyMap<string, HeroFace>
+  /** The newest patch on the game's test server, when there is one. */
+  testServer?: PatchRelease
 }) {
   const text = useWikiText()
   const scope = useWikiContext()
@@ -84,6 +88,18 @@ export function UpdatesShowcase({
       wide={layout === "wide"}
       align="middle"
       tall
+      corner={
+        testServer && (
+          <Link
+            to={scope.href("/updates/test-server")}
+            className="wiki-updates-test-pill"
+            aria-label={`${text("Máy chủ thử nghiệm", "Test server")}: ${testServer.title || testServer.code}`}
+          >
+            <WikiIcon name="flask" size={14} />
+            {text("Thử nghiệm", "Test server")}
+          </Link>
+        )
+      }
       scene={cast.length > 0 && <Cast heroes={cast} />}
     >
       {release && (
