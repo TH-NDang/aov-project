@@ -96,7 +96,7 @@ thời điểm đăng và ngôn ngữ. Video từng tướng sau cập nhật v�
 
 ## Sửa đổi 09/12/2026: video của chế độ chơi
 
-Chủ dự án muốn mỗi chế độ chơi có video minh họa cách chơi. Chế độ chơi thành đối tượng `GAME_MODE` (V107), gắn theo
+Chủ dự án muốn mỗi chế độ chơi có video minh họa cách chơi. Chế độ chơi thành đối tượng `GAME_MODE` (V108), gắn theo
 id chế độ, không có `subject_key` hay patch; mục đích hợp lệ là `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `OTHER`.
 Ghi cần `gamemode:write`, công khai cần thêm `gamemode:publish`. Module `gamemode` cung cấp `VideoSubjectProvider`, tên
 lấy từ revision mới nhất kể cả nháp để chế độ chưa xuất bản vẫn chọn được trong admin.

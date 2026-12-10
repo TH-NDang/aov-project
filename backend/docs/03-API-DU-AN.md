@@ -3487,7 +3487,7 @@ GET `/api/wiki/v1/videos` (công khai)
   `patchVariantId` là variant đó (thường là video của tướng), theo `publishedOn` rồi `publishedAt` cũ trước, dòng không
   có ngày xếp cuối. Client tự chia trước và sau phát hành theo `markets` của patch.
 - Mỗi dòng có thêm `publishedAt` (thời điểm đăng) và `locale` (ngôn ngữ của video) khi biết.
-- `subjectKind=GAME_MODE` (09/12/2026, V107) nhận id chế độ chơi (trường `id` của GET `/game-modes/{code}`) và trả
+- `subjectKind=GAME_MODE` (09/12/2026, V108) nhận id chế độ chơi (trường `id` của GET `/game-modes/{code}`) và trả
   video giới thiệu, hướng dẫn cách chơi của chế độ đó; mục đích hợp lệ: `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `OTHER`.
 
 Các API quản trị đều cần `catalog:read`. Ghi cần `hero:write` (tướng, trang phục), `item:write`,
