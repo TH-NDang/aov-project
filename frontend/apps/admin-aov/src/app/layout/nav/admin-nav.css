@@ -366,16 +366,6 @@
   .adm-nav-row[aria-current="page"] > svg {
     color: var(--aov-accent);
   }
-  .adm-nav-row[aria-current="page"]::before {
-    content: "";
-    position: absolute;
-    top: 9px;
-    bottom: 9px;
-    left: 0;
-    width: 3px;
-    border-radius: var(--aov-radius-pill);
-    background: var(--aov-accent);
-  }
   .adm-nav-row[data-soon] {
     color: var(--aov-muted);
   }

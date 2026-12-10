@@ -1,4 +1,4 @@
-import { ExternalLink, ListFilter, Loader2, RefreshCw } from "lucide-react"
+import { CircleAlert, CircleCheck, CirclePause, ExternalLink, ListFilter, Loader2, RefreshCw } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { Switch } from "@aov/ui/components/switch"
@@ -9,6 +9,13 @@ import { readingError } from "./channel-videos-model"
 import "./channel-card.css"
 
 const SHORT: Intl.DateTimeFormatOptions = { dateStyle: "short", timeStyle: "short" }
+
+/** How the reading of a channel goes, in one word with its icon. */
+const HEALTH = {
+  ok: { label: "Đang đọc", Icon: CircleCheck },
+  failing: { label: "Lỗi", Icon: CircleAlert },
+  off: { label: "Tắt", Icon: CirclePause },
+} as const
 
 /**
  * One channel the library reads: what of it is on the Wiki, how far its back catalogue came in, how the last reading
@@ -33,6 +40,7 @@ export function ChannelCard({
   onChange: (edit: { enabled: boolean; autoPublish: boolean }) => void
 }) {
   const health = !channel.enabled ? "off" : channel.lastError ? "failing" : "ok"
+  const { label: healthLabel, Icon: HealthIcon } = HEALTH[health]
   const counts = channel.counts
   const backlog = channel.videosDone && channel.shortsDone
   const youtube = `https://www.youtube.com/channel/${encodeURIComponent(channel.channelId)}`
@@ -53,6 +61,10 @@ export function ChannelCard({
           <p className="type-label truncate">{channel.title}</p>
           <p className="type-meta truncate">{channel.handle ?? channel.channelId}</p>
         </div>
+        <span className="cv-channel-state" data-health={health}>
+          <HealthIcon aria-hidden className="size-3.5" />
+          {healthLabel}
+        </span>
         <Button
           type="button"
           size="icon-sm"

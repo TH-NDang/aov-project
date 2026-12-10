@@ -565,17 +565,13 @@
   max-width: 72ch;
   color: var(--aov-text-soft);
 }
-/*
- * A hero: a card of its own, marked on its side with the tone of its change as on the hero page; who it is on top, what
- * changed across the whole width below.
- */
+/* A hero: a card of its own; who it is on top, what changed across the whole width below. */
 .wiki-patch-hero {
   --change-tone: var(--aov-info);
   gap: 14px;
   border-radius: var(--aov-radius-card);
-  padding: 16px 20px 18px 23px;
+  padding: 16px 20px 18px;
   background: var(--aov-surface);
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--wiki-edge) 60%, transparent);
 }
 .wiki-patch-hero[data-tone="up"] {
   --change-tone: var(--aov-danger);

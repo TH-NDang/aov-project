@@ -77,14 +77,9 @@ td.tn-swt-place {
   font-weight: 600;
   white-space: nowrap;
 }
-/* A record that took its team on lights the edge of the row; one that put it out steps the row back. */
-tr[data-ends="ON"] > td.tn-swt-place {
-  box-shadow: inset 3px 0 0 var(--result-won);
-}
+/* A record that took its team on is a green chip below; one that put it out steps the row back. */
 tr[data-ends="ON"][data-first] > td.tn-swt-place {
-  box-shadow:
-    inset 3px 0 0 var(--result-won),
-    inset 0 1px 0 var(--hub-border-strong);
+  box-shadow: inset 0 1px 0 var(--hub-border-strong);
 }
 .tn-swt-who {
   --stream-image-size: 26px;

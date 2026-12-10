@@ -209,7 +209,7 @@ function FightCard({
           )}
         </span>
         <span className="esp-fight-card-main">
-          {side !== "EVEN" && <TeamLogo team={team(side)} size={22} />}
+          {side !== "EVEN" && <TeamLogo team={team(side)} size={22} className="esp-fight-card-logo" />}
           <b className="esp-fight-who">
             {trade ? "Trao đổi chiêu" : side === "EVEN" ? "Cân nhau" : `${team(side).shortName} lợi`}
           </b>

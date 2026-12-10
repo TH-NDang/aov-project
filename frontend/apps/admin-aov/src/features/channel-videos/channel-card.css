@@ -7,16 +7,33 @@
     min-width: 0;
     padding: 12px;
     border: 1px solid var(--border);
-    border-left: 4px solid var(--aov-success);
     border-radius: var(--aov-radius-card);
     background: var(--aov-raised);
     scroll-snap-align: start;
   }
-  .cv-channel[data-health="failing"] {
-    border-left-color: var(--aov-danger);
+  /* How the reading goes, in a word on the card's head. */
+  .cv-channel-state {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px 0 6px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--aov-success-soft);
+    color: var(--aov-success);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
   }
-  .cv-channel[data-health="off"] {
-    border-left-color: var(--aov-line-strong);
+  .cv-channel-state[data-health="failing"] {
+    background: var(--aov-danger-soft);
+    color: var(--aov-danger);
+  }
+  .cv-channel-state[data-health="off"] {
+    background: var(--aov-sunken);
+    color: var(--muted-foreground);
   }
   .cv-channel[data-filtering] {
     box-shadow: 0 0 0 2px var(--aov-accent-soft);

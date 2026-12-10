@@ -110,8 +110,8 @@
 }
 .wiki-map-times div {
   padding: 8px 10px;
-  border-left: 2px solid var(--wiki-edge);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 10%, transparent), transparent);
+  border-radius: var(--aov-radius-control);
+  background: color-mix(in srgb, var(--aov-wiki-gold) 8%, transparent);
 }
 .wiki-map-times dt {
   font: var(--wiki-type-meta);

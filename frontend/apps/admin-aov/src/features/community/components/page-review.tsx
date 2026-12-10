@@ -104,7 +104,7 @@ function ReviewCard({ claim, report }: { claim?: PageClaim; report?: CommunityRe
       {report?.reportedContent && (
         <div className="space-y-2">
           <p className="type-label">Nội dung hiện tại được báo cáo</p>
-          <blockquote className="type-body max-h-64 overflow-auto whitespace-pre-wrap break-words border-l-2 pl-4">
+          <blockquote className="type-body max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border p-4">
             {report.reportedContent}
           </blockquote>
         </div>

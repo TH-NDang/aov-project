@@ -1,7 +1,7 @@
 /*
  * When each market got the patch and where it published its notes. A ledger under the title: one ruled line per
- * market, the reader's own market marked by a light notch on the left, the day and hour in tabular figures so a
- * market that came earlier stands out by its shorter date.
+ * market, the reader's own market tinted and named so, the day and hour in tabular figures so a market that came
+ * earlier stands out by its shorter date.
  */
 .wiki-patch-markets {
   display: grid;
@@ -27,18 +27,22 @@
   align-items: center;
   gap: 4px 16px;
   min-height: 44px;
-  padding: 6px 4px 6px 14px;
+  padding: 6px 4px 6px 10px;
 }
 .wiki-patch-market + .wiki-patch-market {
   border-top: 1px dashed var(--aov-line);
 }
-.wiki-patch-market[data-own]::before {
-  position: absolute;
-  inset: 8px auto 8px 0;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--wiki-edge-bright);
-  content: "";
+.wiki-patch-market[data-own] {
+  background: color-mix(in srgb, var(--aov-accent) 8%, transparent);
+}
+.wiki-patch-market-own {
+  font: var(--wiki-type-meta);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 8px;
+  background: var(--aov-accent-soft);
+  color: var(--aov-accent-strong);
+  font-weight: 600;
+  white-space: nowrap;
 }
 .wiki-patch-market-name {
   font: var(--wiki-type-entry);

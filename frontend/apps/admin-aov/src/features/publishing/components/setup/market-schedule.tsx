@@ -484,7 +484,7 @@ function MarketVersionEditor({
               </p>
             ) : releases.length ? (
               releases.map((r) => (
-                <div key={r.id} className="border-l-2 pl-3">
+                <div key={r.id} className="rounded-md bg-muted/40 px-3 py-2">
                   <p className="type-body">
                     {marketReleaseLabel(r, market)}:{" "}
                     <LocalTime value={r.effectiveOn ?? r.effectiveAt} locale={locale} fallback="—" />

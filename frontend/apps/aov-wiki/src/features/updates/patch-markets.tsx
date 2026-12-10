@@ -125,6 +125,7 @@ export function PatchMarketBoard({
               <span className="wiki-patch-market-name">
                 {flag ? <img src={flag} alt="" /> : <WikiIcon name="globe" size={14} />}
                 <span>{marketName(code, locale)}</span>
+                {code === own && <span className="wiki-patch-market-own">{text("Của bạn", "Yours")}</span>}
               </span>
               <span className="wiki-patch-market-when">
                 {parts ? (

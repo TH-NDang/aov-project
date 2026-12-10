@@ -3,12 +3,12 @@ export const paragraphStyles = {
   info: {
     label: "Thông tin",
     labelEnglish: "Info",
-    classes: "my-2 block border-l-2 border-sky-500/50 pl-3 text-sm",
+    classes: "my-2 block rounded-md bg-(--aov-info-soft) px-3 py-2 text-sm",
   },
   example: {
     label: "Ví dụ",
     labelEnglish: "Example",
-    classes: "my-2 block border-l-2 border-primary/30 pl-3 text-sm",
+    classes: "my-2 block rounded-md bg-muted/50 px-3 py-2 text-sm",
   },
 } as const
 /** The color the imported skill descriptions use most for each meaning. */

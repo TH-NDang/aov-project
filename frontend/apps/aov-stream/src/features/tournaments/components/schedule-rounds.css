@@ -225,7 +225,7 @@
   text-transform: uppercase;
 }
 .tn-roundbox-match[data-live] {
-  box-shadow: inset 3px 0 0 var(--hub-red);
+  background: color-mix(in srgb, var(--hub-red) 8%, transparent);
 }
 /* One side: its name, logo and score, mirrored on the side of team B so the scores meet in the middle. */
 .tn-roundbox-side {

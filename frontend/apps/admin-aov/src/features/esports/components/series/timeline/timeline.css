@@ -143,10 +143,18 @@
     align-items: center;
     gap: 3px;
     height: var(--lane);
-    padding-left: 5px;
-    border-left: 3px solid var(--side);
+    padding-left: 4px;
     font-size: 12px;
     font-weight: 600;
+  }
+  /* A lane's side is a dot before its team, never a coloured edge. */
+  .esp-lane[data-side]::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--side);
   }
   .esp-lane[data-row="BLUE"] {
     top: 20px;
@@ -154,7 +162,6 @@
   .esp-lane[data-row="SPINE"] {
     top: calc(20px + var(--lane));
     height: 16px;
-    border-left: 0;
   }
   .esp-lane[data-row="RED"] {
     top: calc(36px + var(--lane));

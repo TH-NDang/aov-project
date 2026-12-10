@@ -106,7 +106,15 @@ export function FightCard({
       aria-label={words.sentence(row)}
     >
       <p className="tn-fight-head">
-        {ahead && <StreamImage src={team?.logoUrl} darkSrc={team?.logoDarkUrl} logo name={sides.name[ahead]} />}
+        {ahead && (
+          <StreamImage
+            src={team?.logoUrl}
+            darkSrc={team?.logoDarkUrl}
+            logo
+            name={sides.name[ahead]}
+            className="tn-fight-logo"
+          />
+        )}
         <b>{words.outcome(row)}</b>
         {count && (
           <span className="tn-fight-lives">

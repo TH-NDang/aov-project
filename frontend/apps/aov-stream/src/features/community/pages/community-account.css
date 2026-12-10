@@ -68,21 +68,11 @@
 }
 .ac-nav > button[aria-current] {
   background: var(--hub-accent-soft);
-  color: var(--hub-text);
+  color: var(--hub-accent-strong);
   font-weight: 700;
 }
 .ac-nav > button[aria-current] > svg {
   color: var(--hub-accent-strong);
-}
-.ac-nav > button[aria-current]::before {
-  content: "";
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--hub-accent);
 }
 .ac-nav > button:focus-visible {
   outline: 2px solid var(--hub-accent);
@@ -295,17 +285,8 @@
 .ac-note[data-unread] {
   background: color-mix(in srgb, var(--hub-accent-soft) 55%, transparent);
 }
-.ac-note[data-unread]::before {
-  content: "";
-  position: absolute;
-  top: 12px;
-  bottom: 12px;
-  left: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--hub-accent);
-}
 .ac-note-mark {
+  position: relative;
   display: grid;
   place-items: center;
   width: 34px;
@@ -313,6 +294,18 @@
   border-radius: 10px;
   background: var(--hub-sunken);
   color: var(--hub-text-soft);
+}
+/* An unread note: a dot on the corner of its mark. */
+.ac-note[data-unread] .ac-note-mark::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hub-accent);
+  box-shadow: 0 0 0 2px var(--hub-surface);
 }
 .ac-note-mark[data-tone="accent"] {
   background: var(--hub-accent-soft);
