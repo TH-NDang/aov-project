@@ -1,5 +1,10 @@
 import { useId, type CSSProperties } from "react"
-import { ARCANA_DISC_BOX, ARCANA_MARK_SYMBOLS, ARCANA_MARK_TONES } from "@aov/ui/lib/arcana-marks"
+import {
+  ARCANA_DISC_BOX,
+  ARCANA_MARK_SYMBOLS,
+  ARCANA_MARK_TONES,
+  ARCANA_SYMBOL_LINE as line,
+} from "@aov/ui/lib/arcana-marks"
 import type { ArcanaSymbol } from "@aov/ui/lib/arcana-symbols"
 
 type ArcanaColor = "RED" | "PURPLE" | "GREEN"
@@ -16,20 +21,10 @@ type ArcanaMarkProps = {
   style?: CSSProperties
 }
 
-/** The side of the square a group's symbol is fitted into, inside its ring. */
-const SYMBOL_SIDE = 64
-
-/** Moves a symbol from its own box into the middle of the mark, as large as the ring lets every symbol be. */
-function fitted([left, top, side]: readonly [number, number, number, number]) {
-  const scale = SYMBOL_SIDE / side
-  const offset = (start: number) => (64 - scale * (start + side / 2)).toFixed(2)
-  return `translate(${offset(left)} ${offset(top)}) scale(${scale.toFixed(4)})`
-}
-
 /**
- * The mark of a group of arcana that look alike: the symbol they share, as the game draws it, in a single ring line. The
- * mark of a whole color is the game's arcana disc with its gold rim and nothing on it. Both keep the game's tones, so
- * they read the same on light and dark pages.
+ * The mark of a group of arcana that look alike: the symbol they share, as the game draws it, with one line running
+ * around it a little off its edge, as the game rings its symbols. The mark of a whole color is the game's arcana disc
+ * with its gold rim and nothing on it. Both keep the game's tones, so they read the same on light and dark pages.
  */
 export function ArcanaMark({ color, symbol, size = "1em", title, className, style }: ArcanaMarkProps) {
   // Gradient ids are per mark: a list shows many at once.
@@ -38,7 +33,7 @@ export function ArcanaMark({ color, symbol, size = "1em", title, className, styl
   const shape = symbol ? ARCANA_MARK_SYMBOLS[color][symbol] : undefined
   return (
     <svg
-      viewBox={ARCANA_DISC_BOX.join(" ")}
+      viewBox={(shape?.box ?? ARCANA_DISC_BOX).join(" ")}
       width={size}
       height={size}
       role={title ? "img" : undefined}
@@ -56,9 +51,40 @@ export function ArcanaMark({ color, symbol, size = "1em", title, className, styl
               <stop offset="0" stopColor={tone.top} />
               <stop offset="1" stopColor={tone.bottom} />
             </linearGradient>
+            {/* The line is the outline grown by the gap and the width, less the outline grown by the gap alone. */}
+            <mask
+              id={`${id}-line`}
+              maskUnits="userSpaceOnUse"
+              x={shape.box[0]}
+              y={shape.box[1]}
+              width={shape.box[2]}
+              height={shape.box[3]}
+            >
+              <path
+                d={shape.path}
+                fill="#fff"
+                stroke="#fff"
+                strokeWidth={2 * (line.gap + line.width) * shape.box[2]}
+                strokeLinejoin="round"
+              />
+              <path
+                d={shape.path}
+                fill="#000"
+                stroke="#000"
+                strokeWidth={2 * line.gap * shape.box[2]}
+                strokeLinejoin="round"
+              />
+            </mask>
           </defs>
-          <circle cx="64" cy="64" r="50" fill="none" stroke={`url(#${id}-symbol)`} strokeWidth="5" />
-          <path d={shape.path} fill={`url(#${id}-symbol)`} transform={fitted(shape.box)} />
+          <rect
+            x={shape.box[0]}
+            y={shape.box[1]}
+            width={shape.box[2]}
+            height={shape.box[3]}
+            fill={tone.line}
+            mask={`url(#${id}-line)`}
+          />
+          <path d={shape.path + (shape.holes ?? "")} fill={`url(#${id}-symbol)`} fillRule="evenodd" />
         </>
       ) : (
         <>
