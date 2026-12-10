@@ -46,7 +46,7 @@
   min-height: calc(var(--wiki-header-height) + 132px);
 }
 .wiki-catalog-showcase[data-layout="compact"][data-tall] {
-  min-height: calc(var(--wiki-header-height) + 300px);
+  min-height: calc(var(--wiki-header-height) + 350px);
 }
 .wiki-catalog-showcase[data-layout="compact"]::after {
   background:

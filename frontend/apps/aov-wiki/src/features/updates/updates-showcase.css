@@ -3,18 +3,25 @@
  * different heights, fading into mist at their feet, each with its kind's mark; the card under the title names the
  * update and opens it.
  */
+/* Wide screens: the cards start clear of the title and the card under it, and narrow banners hold fewer of them. */
 .wiki-updates-spot-cast {
   --card: calc(84px * var(--scene-scale, 1));
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
+  left: max(36%, 450px);
   display: flex;
-  width: 66%;
   justify-content: flex-end;
   gap: 8px;
   padding-right: 22px;
-  mask-image: linear-gradient(90deg, transparent, #000 26%);
+  container-type: inline-size;
+  mask-image: linear-gradient(90deg, transparent, #000 12%);
+}
+@container (max-width: 560px) {
+  .wiki-updates-spot-card:nth-child(n + 6) {
+    display: none;
+  }
 }
 .wiki-updates-spot-cast[data-few] {
   --card: calc(128px * var(--scene-scale, 1));
@@ -58,7 +65,7 @@
 /* The card under the title: the update's name, its day, its heroes by kind and the way into it. */
 .wiki-updates-spot {
   display: grid;
-  max-width: 440px;
+  max-width: 400px;
   justify-items: start;
   gap: 6px;
   margin-top: 16px;
@@ -148,15 +155,20 @@
   color: var(--aov-wiki-gold);
 }
 
-/* Phones: the cards fill the top of the banner behind the clear header, the card at the foot under the count. */
+/*
+ * Phones: the cards fill the top of the banner behind the clear header, dimmed where the header's words cross them,
+ * and end above the count, so the card at the foot covers none of their marks.
+ */
 .wiki-catalog-showcase[data-layout="compact"] .wiki-updates-spot-cast {
   --card: 76px;
-  bottom: 34%;
-  width: 100%;
+  bottom: auto;
+  left: 0;
+  height: calc(var(--wiki-header-height) + 150px);
   justify-content: center;
   gap: 6px;
   padding: 0 var(--wiki-gutter);
-  mask-image: none;
+  container-type: normal;
+  mask-image: linear-gradient(180deg, rgb(0 0 0 / 40%), #000 calc(var(--wiki-header-height) + 28px));
 }
 .wiki-catalog-showcase[data-layout="compact"] .wiki-updates-spot-cast[data-few] {
   --card: 120px;
@@ -165,7 +177,7 @@
   margin-top: calc(var(--drop) * 0.6);
 }
 .wiki-catalog-showcase[data-layout="compact"] .wiki-updates-spot-card-mark {
-  bottom: 18%;
+  bottom: 8px;
 }
 .wiki-catalog-showcase[data-layout="compact"] .wiki-updates-spot {
   width: 100%;

@@ -114,7 +114,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   góc dưới trái (Trang phục) hoặc chính giữa (Thuật ngữ), lớp tối đi theo chỗ chữ. Trên
   compact, banner cao (thanh đầu trang cộng 236px) và cảnh chạy lên tận mép trên màn hình, sau thanh trong suốt; chữ ở
   chân banner. Trang nào cần thêm phần bấm được (Ghi chú cập nhật) đặt nó dưới tiêu đề, trong cột chữ, vì cảnh bị trình
-  đọc màn hình bỏ qua; `tall` cho banner cao hơn (300px trên wide, thanh đầu trang cộng 300px trên compact). Chữ chỉ có tiêu đề và số tướng
+  đọc màn hình bỏ qua; `tall` cho banner cao hơn (300px trên wide, thanh đầu trang cộng 350px trên compact). Chữ chỉ có tiêu đề và số tướng
   (trên compact header đã ghi tên trang nên chỉ còn số tướng). Phiên bản dữ liệu là một viên kính mờ (`appearance="pill"`
   của `WikiVersionPicker`) ghim ở góc trên phải banner trên wide, cạnh số tướng trên compact. Phía sau là một bức tường chân dung phủ
   cả banner, kể cả sau chữ: 16 dải ảnh dọc cắt từ ảnh `PORTRAIT` để thấy mặt tướng, mỗi dải bắt đầu ở một độ cao khác nhau
@@ -350,11 +350,12 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 - `/updates` mở bằng phần trưng bày (`UpdatesShowcase` trong `src/features/updates/updates-showcase.tsx`), một tâm điểm
   về bản đang áp dụng (bản mới nhất khi chưa bản nào được đánh dấu; chủ dự án chọn hướng A ngày 10/12/2026): các tướng
-  bản đó thay đổi đứng thành thẻ ảnh dọc trải qua banner (bảy trên wide, năm trên compact, thay đổi mạnh nhất trước),
+  bản đó thay đổi đứng thành thẻ ảnh dọc ở phần banner không có chữ (bảy trên wide, năm khi banner hẹp như máy tính
+  bảng và trên compact, thay đổi mạnh nhất trước),
   so le chiều cao, mờ dần như sương ở chân, mỗi thẻ có dấu loại thay đổi; dưới tiêu đề và số bản cập nhật là một thẻ khung
   góc vát ghi trạng thái (Đang áp dụng / Mới nhất) cạnh nhãn mùa, tên bản, ngày, số tướng và mỗi loại thay đổi thành một
   dấu kèm số, và "Xem chi tiết"; bấm thẻ mở bản đó. Trên điện thoại các thẻ ảnh chiếm phần trên banner sau header trong
-  suốt, thẻ khung rộng hết bề ngang dưới số bản cập nhật. Ghi chú dùng đúng truy vấn của hàng bản đó bên dưới nên không tốn
+  suốt (tối bớt chỗ chữ của header) và dừng trên số bản cập nhật, thẻ khung rộng hết bề ngang bên dưới. Ghi chú dùng đúng truy vấn của hàng bản đó bên dưới nên không tốn
   thêm request; lúc đang tải thẻ khung chỉ có tên và ngày. Các thẻ ảnh lần lượt hiện lên (tắt khi giảm chuyển động). Trang
   liệt kê các bản cập nhật đã công bố theo mùa, mới nhất lên
   trước. Mỗi bản là một hàng (chủ dự án yêu cầu thiết kế lại, 29/11/2026): bên trái là ngày lớn (dd/mm) và năm nhỏ bên
