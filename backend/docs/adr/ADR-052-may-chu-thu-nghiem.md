@@ -31,10 +31,10 @@ cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và m�
 - **Admin**: nút "Máy chủ thử nghiệm" bên cạnh Lịch phát hành, Video, Kiểm tra dữ liệu ở trang patch; đặt, đổi hoặc bỏ
   ngày qua `PUT /admin/patch-variants/{id}/test-server` `{ openedOn }` (quyền `patch:publish`, ghi nhật ký
   `PATCH_VARIANT_TEST_SERVER_SET` / `_CLEARED`). Patch đang thử nghiệm có nhãn ở đầu trang và trong danh sách mùa.
-- **Wiki**: trang `/vi/cap-nhat/may-chu-thu-nghiem` (`/en/updates/test-server`) dùng lại thân trang bản cập nhật: dải
-  "Máy chủ thử nghiệm · Mở từ … · Dự kiến ra mắt …", lời nhắc "Có thể thay đổi trước khi ra mắt", thay đổi theo mảng, và
-  dải "Video trải nghiệm" là video gắn patch đó. Trang Cập nhật có thẻ "Máy chủ thử nghiệm" ở đầu danh sách và một mốc nét
-  đứt ở cuối dòng thời gian. Khi không có bản nào, trang nói vậy và dẫn về trang Cập nhật.
+- **Wiki**: trang `/vi/cap-nhat/may-chu-thu-nghiem` (`/en/updates/test-server`) dùng lại thân trang bản cập nhật: nhãn
+  "Máy chủ thử nghiệm", ngày mở và ngày dự kiến ra mắt, lời nhắc "Có thể thay đổi trước khi ra mắt", thay đổi theo mảng,
+  và dải "Video trải nghiệm" là video gắn patch đó. Trang Cập nhật có thẻ "Máy chủ thử nghiệm" ở đầu danh sách và nút
+  "Thử nghiệm" viền nét đứt ở góc phần trưng bày. Khi không có bản nào, trang nói vậy và dẫn về trang Cập nhật.
 
 ## Đánh đổi
 
