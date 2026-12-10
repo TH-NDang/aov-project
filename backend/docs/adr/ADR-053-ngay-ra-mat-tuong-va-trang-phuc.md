@@ -49,7 +49,14 @@ Dữ liệu hiện có không trả lời được câu "ra mắt khi nào":
   - Xem trang phục hiện tháng ra mắt.
   - Lịch sử tướng (ADR-044) dùng ngày ra mắt đã ghi cho mốc ra mắt: thay ngày tính từ patch nếu có, thêm mốc ra mắt nếu
     chưa có. Dấu ấn biên tập `RELEASE` hoặc `REPLACED` vẫn đứng trên cùng.
-- Admin: trang Trang phục của tướng có ô sửa ngày ra mắt của tướng và của từng trang phục, cạnh cách nhận và giá.
+- Mỗi ngày ghi **nhiều nguồn** theo loại (bài cập nhật, bài viết chính thức, video kênh chính thức, đối chiếu, khác),
+  nguồn chính trước, kèm ghi chú ngắn nguồn cho thấy gì, để người duyệt mở lại từng nguồn. Nguồn đối chiếu (khu vực
+  khác, Fandom) được ghi nhưng không bao giờ là nguồn Wiki hiện cho người đọc.
+- Mỗi ngày có **dấu duyệt** (`reviewed_at` và người duyệt). Ngày nhập hàng loạt hay sửa không kèm dấu duyệt nằm ở
+  "Chờ duyệt"; biên tập viên đối chiếu nguồn rồi bấm Duyệt. Wiki vẫn hiện ngày chờ duyệt, dấu duyệt chỉ để quản lý.
+- Admin: trang Trang phục của tướng có ô sửa ngày ra mắt của tướng và của từng trang phục, cạnh cách nhận và giá. Trang
+  "Ngày ra mắt" (Sổ nhân vật) liệt kê mọi tướng và trang phục của thị trường theo Chờ duyệt, Đã duyệt, Chưa có ngày, có
+  nguồn từng dòng, nút Duyệt và sửa ngay tại chỗ.
 
 ## Hệ quả
 
