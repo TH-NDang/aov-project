@@ -33,7 +33,7 @@ export function useHeroReleases(heroId?: string) {
   })
 }
 
-/** A release as precisely as it is known: a day, "tháng 11/2026", or a year. */
+/** A release as precisely as it is known: a day, a month and year, or a year. */
 export function releaseText(value: Pick<ReleaseDate, "releasedOn" | "datePrecision">) {
   if (value.datePrecision === "YEAR") return `năm ${value.releasedOn.slice(0, 4)}`
   if (value.datePrecision === "MONTH")
