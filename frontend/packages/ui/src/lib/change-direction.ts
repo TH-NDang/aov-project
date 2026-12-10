@@ -1,3 +1,4 @@
+import { changeKindLabel } from "./change-kinds.ts"
 import { localeText } from "./locale-text.ts"
 
 /**
@@ -320,14 +321,9 @@ const DIRECTION_WORDS: Record<Exclude<ValueDirection, "same">, readonly [string,
 export const valueDirectionLabel = (direction: Exclude<ValueDirection, "same">, locale: string) =>
   localeText(locale)(...DIRECTION_WORDS[direction])
 
-const EFFECT_WORDS: Record<ChangeEffect, readonly [string, string]> = {
-  BUFF: ["mạnh hơn", "stronger"],
-  NERF: ["yếu hơn", "weaker"],
-  MIXED: ["mạnh chỗ này, yếu chỗ khác", "stronger in one part, weaker in another"],
-}
-
-/** What a change did to the hero, as a few words for a tooltip or a screen reader. */
-export const changeEffectLabel = (effect: ChangeEffect, locale: string) => localeText(locale)(...EFFECT_WORDS[effect])
+/** What a change did to the hero, named as its kind of change (buff, nerf, adjustment) for a screen reader. */
+export const changeEffectLabel = (effect: ChangeEffect, locale: string) =>
+  changeKindLabel(effect === "MIXED" ? "ADJUSTMENT" : effect, locale)
 
 /**
  * Which way a change line's numbers moved, and what that did to the hero when the field says which side helps. Null

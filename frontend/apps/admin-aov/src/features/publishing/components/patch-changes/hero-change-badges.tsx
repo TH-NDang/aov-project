@@ -2,7 +2,6 @@ import { useState, type ComponentType } from "react"
 import { ArrowUpRight, ChevronDown, Ellipsis, GitCompareArrows } from "lucide-react"
 import { changeKindIcons, valueDirectionIcons } from "@aov/ui/components/change-kind-icons"
 import {
-  changeEffectLabel,
   movementTone,
   movementVerdict,
   valueDirectionLabel,
@@ -78,7 +77,8 @@ export function ChangeKindBadge({
 
 /**
  * A change line whose numbers can be read: which way the number went (an arrow and the word for higher or lower), in
- * the colour of what that did to the hero, so a shorter cooldown reads "lower, stronger" and never as a rising cooldown.
+ * the colour of what that did to the hero, so a shorter cooldown reads as a fall in the buff colour and never as a
+ * rising cooldown.
  */
 export function ValueChangeBadge({
   movement,
@@ -96,19 +96,17 @@ export function ValueChangeBadge({
   const Icon = valueDirectionIcons[movement.direction]
   const word = valueDirectionLabel(movement.direction, "vi-VN")
   const effect = movementVerdict(movement, storedKind)
-  const result = movement.direction !== "mixed" && effect ? changeEffectLabel(effect, "vi-VN") : null
   return (
     <span
       data-value-direction={movement.direction}
       data-change-kind={tone}
-      title={[`${subject}: ${word.toLocaleLowerCase("vi-VN")}`, effect && changeEffectLabel(effect, "vi-VN")]
+      title={[`${subject}: ${word.toLocaleLowerCase("vi-VN")}`, effect && kindStyles[effect].label]
         .filter(Boolean)
-        .join(" · ")}
+        .join(", ")}
       className={`type-label inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 ${changeTone(tone, colors)}`}
     >
       <Icon className="size-4 shrink-0" aria-hidden />
       {word}
-      {result && <span className="font-normal opacity-80">· {result}</span>}
     </span>
   )
 }
@@ -120,7 +118,7 @@ export function KindMismatchNote({ storedKind, effect }: { storedKind: string; e
     <span
       role="note"
       className="type-meta inline-flex items-center gap-1 text-(--aov-warning)"
-      title={`Nhãn đang ghi "${stored}" nhưng số liệu cho thấy tướng ${changeEffectLabel(effect, "vi-VN")}.`}
+      title={`Nhãn đang ghi "${stored}" nhưng số liệu cho thấy "${kindStyles[effect].label}".`}
     >
       Nhãn ghi "{stored}", số liệu ngược lại
     </span>

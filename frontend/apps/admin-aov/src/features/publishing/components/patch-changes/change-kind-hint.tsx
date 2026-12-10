@@ -1,4 +1,4 @@
-import { changeEffectLabel, changeMovement, valueDirectionLabel } from "@aov/ui/lib/change-direction"
+import { changeMovement, valueDirectionLabel } from "@aov/ui/lib/change-direction"
 import { Button } from "@aov/ui/components/button"
 import { KIND_LABELS, type ChangeKind, type ChangeRow } from "../../model/patch-changes/patch-change-model"
 
@@ -24,12 +24,11 @@ export function ChangeKindHint({ row, onPick }: { row: ChangeRow; onPick: (kind:
   return (
     <p className="type-meta flex flex-wrap items-center gap-x-2 gap-y-1" role={opposite ? "alert" : undefined}>
       <span className={opposite ? "text-(--aov-warning)" : undefined}>
-        Số {valueDirectionLabel(movement.direction, "vi-VN").toLocaleLowerCase("vi-VN")}: tướng{" "}
-        {changeEffectLabel(effect, "vi-VN")}
-        {opposite && `, ngược với "${KIND_LABELS[row.kind as ChangeKind]}"`}.
+        {`Số ${valueDirectionLabel(movement.direction, "vi-VN").toLocaleLowerCase("vi-VN")}, theo số liệu là "${KIND_LABELS[effect]}"`}
+        {opposite && `, không phải "${KIND_LABELS[row.kind as ChangeKind]}"`}.
       </span>
       <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => onPick(effect)}>
-        Chọn "{KIND_LABELS[effect]}"
+        Chọn nhãn này
       </Button>
     </p>
   )
