@@ -63,8 +63,8 @@ export function BattlePassPage() {
     book.passes.findIndex((pass) => String(pass.number) === named),
   )
   const pass = book.passes[index]
-  const newer = book.passes[index - 1]?.number
-  const older = book.passes[index + 1]?.number
+  const newer = book.passes[index - 1]
+  const older = book.passes[index + 1]
 
   // The theater plays the list a video was opened from: the pass on the stage, the general videos, or the pass a link
   // names.

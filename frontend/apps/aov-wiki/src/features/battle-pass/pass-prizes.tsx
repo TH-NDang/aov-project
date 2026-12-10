@@ -6,6 +6,7 @@ import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { PassPrize, PassSeason } from "../../lib/battle-pass"
 import { PASS_SEASONS_SOURCE } from "../../lib/battle-pass-seasons"
 import type { SkinEntry } from "../../lib/skin-api"
+import { HeroPeek, MissingPeek, SkinPeek, type PeekHero } from "./prize-peek"
 import "./pass-prizes.css"
 
 type OpenSkin = (skin: SkinEntry, row: readonly SkinEntry[]) => void
@@ -26,17 +27,19 @@ export const prizeSkins = (prizes: readonly PassPrize<SkinEntry>[]) =>
 
 /**
  * One prize as a small row: a square picture and its name. A skin opens the skin viewer, a hero its page; a skin the
- * Wiki does not have yet shows its hero's face in a dashed frame.
+ * Wiki does not have yet shows its hero's face in a dashed frame. Each shows a short look at it on hover.
  */
 function PrizeChip({
   prize,
   row,
   heroes,
+  peeks,
   onOpenSkin,
 }: {
   prize: PassPrize<SkinEntry>
   row: readonly SkinEntry[]
   heroes: Map<string, HeroFace>
+  peeks: Map<string, PeekHero>
   onOpenSkin: OpenSkin
 }) {
   const { href } = useWikiContext()
@@ -45,20 +48,22 @@ function PrizeChip({
     const { skin } = prize
     const picture = skin.head?.currentVersion?.url ?? skin.portrait?.currentVersion?.url
     return (
-      <button
-        type="button"
-        className="wiki-pass-prize"
-        aria-label={`${text("Xem", "View")} ${skin.name} — ${skin.heroName}`}
-        onClick={() => onOpenSkin(skin, row)}
-      >
-        <span className="wiki-pass-prize-picture">
-          {picture && <WikiImage frameWidth={48} src={picture} alt="" loading="lazy" decoding="async" />}
-        </span>
-        <span className="wiki-pass-prize-words">
-          <strong>{skin.name}</strong>
-          <small>{skin.heroName}</small>
-        </span>
-      </button>
+      <SkinPeek skin={skin} onOpen={() => onOpenSkin(skin, row)}>
+        <button
+          type="button"
+          className="wiki-pass-prize"
+          aria-label={`${text("Xem", "View")} ${skin.name} — ${skin.heroName}`}
+          onClick={() => onOpenSkin(skin, row)}
+        >
+          <span className="wiki-pass-prize-picture">
+            {picture && <WikiImage frameWidth={48} src={picture} alt="" loading="lazy" decoding="async" />}
+          </span>
+          <span className="wiki-pass-prize-words">
+            <strong>{skin.name}</strong>
+            <small>{skin.heroName}</small>
+          </span>
+        </button>
+      </SkinPeek>
     )
   }
   const hero = heroes.get(prize.heroCode)
@@ -69,21 +74,25 @@ function PrizeChip({
   )
   if (prize.kind === "hero")
     return (
-      <Link className="wiki-pass-prize" data-kind="hero" to={href(`/hero/${prize.heroCode}`)}>
-        {face}
-        <span className="wiki-pass-prize-words">
-          <strong>{hero?.name ?? prize.heroCode}</strong>
-        </span>
-      </Link>
+      <HeroPeek peek={peeks.get(prize.heroCode)}>
+        <Link className="wiki-pass-prize" data-kind="hero" to={href(`/hero/${prize.heroCode}`)}>
+          {face}
+          <span className="wiki-pass-prize-words">
+            <strong>{hero?.name ?? prize.heroCode}</strong>
+          </span>
+        </Link>
+      </HeroPeek>
     )
   return (
-    <span className="wiki-pass-prize" data-kind="missing" title={text("Chưa có trên Wiki", "Not on the Wiki yet")}>
-      {face}
-      <span className="wiki-pass-prize-words">
-        <strong>{prize.name}</strong>
-        <small>{hero?.name ?? prize.heroCode}</small>
+    <MissingPeek name={prize.name} heroCode={prize.heroCode} hero={hero}>
+      <span className="wiki-pass-prize" data-kind="missing">
+        {face}
+        <span className="wiki-pass-prize-words">
+          <strong>{prize.name}</strong>
+          <small>{hero?.name ?? prize.heroCode}</small>
+        </span>
       </span>
-    </span>
+    </MissingPeek>
   )
 }
 
@@ -101,10 +110,12 @@ function pickLabel(prizes: readonly PassPrize<SkinEntry>[], text: ReturnType<typ
 export function PassPrizes({
   season,
   heroes,
+  peeks,
   onOpenSkin,
 }: {
   season: PassSeason<SkinEntry>
   heroes: Map<string, HeroFace>
+  peeks: Map<string, PeekHero>
   onOpenSkin: OpenSkin
 }) {
   const text = useWikiText()
@@ -128,6 +139,7 @@ export function PassPrizes({
                           prize={prize}
                           row={prizeSkins(pick.prizes)}
                           heroes={heroes}
+                          peeks={peeks}
                           onOpenSkin={onOpenSkin}
                         />
                       </li>
@@ -147,7 +159,7 @@ export function PassPrizes({
           <ul className="wiki-pass-prize-grid">
             {season.wheel.map((prize, at) => (
               <li key={at}>
-                <PrizeChip prize={prize} row={wheelSkins} heroes={heroes} onOpenSkin={onOpenSkin} />
+                <PrizeChip prize={prize} row={wheelSkins} heroes={heroes} peeks={peeks} onOpenSkin={onOpenSkin} />
               </li>
             ))}
           </ul>
