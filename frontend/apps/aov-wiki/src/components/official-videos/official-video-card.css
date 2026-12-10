@@ -85,10 +85,33 @@
   display: grid;
   color: var(--aov-muted);
 }
-.wiki-ov-card-channel {
+.wiki-ov-card-channel,
+.wiki-ov-card-reach {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A line of a list on a phone: the still on the left, title and where it is from beside it. */
+.wiki-ov-card[data-layout="row"] {
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 4px 10px;
+}
+.wiki-ov-card[data-layout="row"] .wiki-ov-card-still {
+  grid-row: span 2;
+  align-self: start;
+}
+.wiki-ov-card[data-layout="row"] .wiki-ov-card-title {
+  font: var(--wiki-type-category);
+  -webkit-line-clamp: 3;
+}
+.wiki-ov-card[data-layout="row"] .wiki-ov-card-meta {
+  align-self: start;
+}
+.wiki-ov-card[data-layout="row"] .wiki-ov-faces img {
+  width: 22px;
+  height: 22px;
 }
 
 /* The heroes a video names, as small round faces over the bottom corner of its picture. */
