@@ -347,10 +347,14 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 ## Ghi chú cập nhật
 
-- `/updates` mở bằng phần trưng bày (`UpdatesShowcase` trong `src/features/updates/updates-showcase.tsx`): tiêu đề và số
-  bản cập nhật ở góc trên trái, bên dưới là dòng thời gian của năm bản mới nhất trải hết bề ngang, bản cũ bên trái. Mỗi bản là một mốc trên đường xám, ngày
-  ("29/09") ở dưới, phía trên là mặt vài tướng bản đó thay đổi (bốn trên wide, ba trên compact, thêm "+N"), viền xám; bản đang áp dụng có chấm vàng đậm và nhịp sáng chậm. Đường tự vẽ từ trái rồi các mốc lần lượt hiện
-  (tắt khi giảm chuyển động). Ghi chú của mỗi mốc là đúng truy vấn hàng bên dưới dùng nên không tốn thêm request. Trang
+- `/updates` mở bằng phần trưng bày (`UpdatesShowcase` trong `src/features/updates/updates-showcase.tsx`), một tâm điểm
+  về bản đang áp dụng (bản mới nhất khi chưa bản nào được đánh dấu; chủ dự án chọn hướng A ngày 10/12/2026): các tướng
+  bản đó thay đổi đứng thành thẻ ảnh dọc trải qua banner (bảy trên wide, năm trên compact, thay đổi mạnh nhất trước),
+  so le chiều cao, mờ dần như sương ở chân, mỗi thẻ có dấu loại thay đổi; dưới tiêu đề và số bản cập nhật là một thẻ khung
+  góc vát ghi trạng thái (Đang áp dụng / Mới nhất) cạnh nhãn mùa, tên bản, ngày, số tướng và mỗi loại thay đổi thành một
+  dấu kèm số, và "Xem chi tiết"; bấm thẻ mở bản đó. Trên điện thoại các thẻ ảnh chiếm phần trên banner sau header trong
+  suốt, thẻ khung rộng hết bề ngang dưới số bản cập nhật. Ghi chú dùng đúng truy vấn của hàng bản đó bên dưới nên không tốn
+  thêm request; lúc đang tải thẻ khung chỉ có tên và ngày. Các thẻ ảnh lần lượt hiện lên (tắt khi giảm chuyển động). Trang
   liệt kê các bản cập nhật đã công bố theo mùa, mới nhất lên
   trước. Mỗi bản là một hàng (chủ dự án yêu cầu thiết kế lại, 29/11/2026): bên trái là ngày lớn (dd/mm) và năm nhỏ bên
   dưới; giữa là tên bản kèm nhãn Đang áp dụng, tóm tắt của chính bản đó (`summary`, tối đa hai dòng), rồi số tướng và

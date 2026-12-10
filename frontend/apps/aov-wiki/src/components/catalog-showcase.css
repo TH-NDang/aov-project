@@ -32,17 +32,6 @@
   gap: 6px;
   text-shadow: 0 1px 12px var(--aov-bg);
 }
-/* The layer of usable parts over the scene: it lets the pointer through except where the page puts something. */
-.wiki-catalog-showcase-stage {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-}
-.wiki-catalog-showcase-stage > * {
-  pointer-events: auto;
-}
-
 /*
  * Phones: edge to edge and tall, the scene running up behind the clear header to the top of the screen, so the bar
  * floats over it until the page scrolls. A dim band at the top keeps the bar's buttons clear.

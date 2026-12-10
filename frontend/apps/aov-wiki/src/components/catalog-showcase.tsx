@@ -25,9 +25,8 @@ export type ShowcaseAlign = "middle" | "top" | "bottom" | "center"
  * a shade that follows where the text stands; each page composes its own. On wide screens it is a framed banner. On
  * phones it runs edge to edge under the clear header, which names the page and frosts over the scene as the page
  * scrolls. `note` is a line about the scene, at the banner's foot on the right, on wide screens only. `children` stand
- * in the text column under the title (under the count on phones); `stage` is a layer over the whole scene for parts a
- * reader can use, such as links, which the scene itself cannot hold since screen readers skip it. The page places what
- * it puts on the stage.
+ * in the text column under the title (under the count on phones), for parts a reader can use, such as a link, which
+ * the scene cannot hold since screen readers skip it.
  */
 export function CatalogShowcase({
   title,
@@ -41,7 +40,6 @@ export function CatalogShowcase({
   short = false,
   tall = false,
   children,
-  stage,
 }: ShowcaseIntro & {
   scene?: ReactNode
   align?: ShowcaseAlign
@@ -51,7 +49,6 @@ export function CatalogShowcase({
   /** A higher banner on both layouts, for a scene that lays out more than pictures, such as a timeline. */
   tall?: boolean
   children?: ReactNode
-  stage?: ReactNode
 }) {
   const counted = count && <span className="wiki-catalog-showcase-count">{count}</span>
   const Title = titleIsHeading ? "h1" : "p"
@@ -80,7 +77,6 @@ export function CatalogShowcase({
         )}
         {children}
       </div>
-      {stage && <div className="wiki-catalog-showcase-stage">{stage}</div>}
       {wide && corner && <div className="wiki-catalog-showcase-corner">{corner}</div>}
       {wide && note && <div className="wiki-catalog-showcase-note">{note}</div>}
     </section>
