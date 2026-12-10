@@ -6,7 +6,7 @@ import {
   formatDuration,
   INTRO_FIRST,
   isVideoEndedMessage,
-  kindRuns,
+  kindGroups,
   neighbours,
   purposeLabel,
   purposesIn,
@@ -256,20 +256,20 @@ test("the end of a YouTube video is read from its status messages", () => {
   assert.equal(isVideoEndedMessage({ event: "onStateChange", info: 0 }), false)
 })
 
-test("a playlist splits into runs of one kind that keep each video's place", () => {
+test("a playlist gathers by kind in order of first appearance and keeps each kind's order", () => {
   const list = [
     video({ id: "a", purpose: "INTRO" }),
-    video({ id: "b", purpose: "INTRO" }),
-    video({ id: "c", purpose: "GUIDE_BASIC" }),
-    video({ id: "d", purpose: "INTRO" }),
+    video({ id: "b", purpose: "GUIDE_BASIC" }),
+    video({ id: "c", purpose: "INTRO" }),
+    video({ id: "d", purpose: "LORE" }),
+    video({ id: "e", purpose: "GUIDE_BASIC" }),
   ]
-  const runs = kindRuns(list, (row) => row.purpose)
   assert.deepEqual(
-    runs.map((run) => [run.kind, run.videos.map(({ video: row, at }) => `${row.id}${at}`)]),
+    kindGroups(list, (row) => row.purpose).map((group) => [group.kind, group.videos.map((row) => row.id)]),
     [
-      ["INTRO", ["a0", "b1"]],
-      ["GUIDE_BASIC", ["c2"]],
-      ["INTRO", ["d3"]],
+      ["INTRO", ["a", "c"]],
+      ["GUIDE_BASIC", ["b", "e"]],
+      ["LORE", ["d"]],
     ],
   )
 })

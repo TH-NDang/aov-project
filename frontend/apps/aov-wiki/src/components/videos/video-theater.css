@@ -4,7 +4,7 @@
  */
 .wiki-video-theater[data-slot="dialog-content"] {
   --theater-margin: 40px;
-  --theater-list: 344px;
+  --theater-list: 360px;
   --theater-head: 56px;
   /* Room the title block under the player takes; the player gets the rest of the height. */
   --theater-under: 148px;
@@ -373,13 +373,15 @@
   min-width: 0;
   gap: 2px;
 }
+/* Room for the marks over capitals, so a cut third line shows none of them above the length. */
 .wiki-video-theater-row-title {
   font: var(--wiki-type-meta);
   display: -webkit-box;
   overflow: hidden;
+  line-height: 1.25rem;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 .wiki-video-theater-row-meta {
   color: var(--aov-wiki-text-muted);
@@ -392,6 +394,12 @@
 }
 .wiki-video-theater-row[aria-current="true"] .wiki-video-theater-row-meta {
   color: var(--aov-wiki-gold);
+}
+
+/* A list of a few videos keeps its panel as short as its rows instead of an empty column under them. */
+.wiki-video-theater[data-short] .wiki-video-theater-list {
+  align-self: start;
+  contain: none;
 }
 
 /* The autoplay switch: a short track whose knob slides right and lights in gold when on. */
@@ -495,9 +503,15 @@
 .wiki-video-theater.public-bottom-drawer .wiki-video-theater-close {
   display: none;
 }
+/* The head with its steps stays pinned above the player while the rest scrolls. */
 .wiki-video-theater.public-bottom-drawer .wiki-video-theater-head {
-  min-height: 40px;
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  height: 48px;
+  min-height: 0;
   padding: 0 12px 8px 16px;
+  background: var(--aov-wiki-panel-deep);
 }
 .wiki-video-theater.public-bottom-drawer .wiki-video-theater-step,
 .wiki-video-theater.public-bottom-drawer .wiki-video-theater-count {
@@ -506,10 +520,11 @@
 .wiki-video-theater.public-bottom-drawer .wiki-video-theater-step {
   width: 36px;
 }
+/* Under the pinned head. */
 .wiki-video-theater.public-bottom-drawer .wiki-video-theater-stage {
   position: sticky;
   z-index: 2;
-  top: 0;
+  top: 48px;
   max-height: 45dvh;
   clip-path: none;
   box-shadow: none;

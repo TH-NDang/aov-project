@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@aov/ui/components/public-overlay"
@@ -7,7 +7,7 @@ import { WikiIcon } from "../wiki-icon"
 import { VideoPlayer, VideoThumbnail } from "./video-player"
 import {
   formatDuration,
-  kindRuns,
+  kindGroups,
   neighbours,
   providerName,
   purposeLabel,
@@ -55,6 +55,28 @@ function PlayingMark({ children }: { children?: ReactNode }) {
   )
 }
 
+const SHORT_LIST = 3
+
+/** Something the reader can reach: still in the page and drawn, not inside a hidden tab. */
+function onScreen(element: Element | null | undefined): element is HTMLElement {
+  return element instanceof HTMLElement && element.isConnected && element.getClientRects().length > 0
+}
+
+/**
+ * Where focus goes when the theater closes. Opened from a gallery, it goes to the card of the video last watched, which
+ * may be another card of the same gallery, or else back to the card that opened it; opened from anything else, back to
+ * that. A target that cannot be seen (a card in a hidden tab, a button gone from the page) is skipped.
+ */
+function focusAfterClose(opener: Element | null, openerCard: string | null, watched: string | undefined) {
+  const card = (id: string | null | undefined) =>
+    id ? document.querySelector(`[data-video-card="${CSS.escape(id)}"]`) : null
+  if (openerCard) {
+    const target = [card(watched), card(openerCard), opener].find(onScreen)
+    return target ?? null
+  }
+  return onScreen(opener) ? opener : null
+}
+
 /**
  * Watches a video at a useful size in one of the Wiki's steel frames, with the rest of its list beside it grouped by
  * kind, so moving between videos never reflows the page underneath. On a phone the same content becomes a drawer with
@@ -83,17 +105,23 @@ export function VideoTheater({
   const [autoNext, setAutoNext] = useAutoNext()
   const activeRow = useRef<HTMLButtonElement>(null)
   const opener = useRef<Element | null>(null)
+  const openerCard = useRef<string | null>(null)
 
   // The title stays readable while the dialog animates away, after the player itself has gone.
   const [shown, setShown] = useState(video)
   if (video && video !== shown) setShown(video)
 
-  const { index, previous, next } = neighbours(playlist, shown?.id)
+  // The list is shown gathered by kind and played in that order, so the steps follow the rows on screen.
+  const groups = useMemo(
+    () => kindGroups(playlist, (row) => label?.(row) ?? purposeLabel(row.purpose, locale)),
+    [playlist, label, locale],
+  )
+  const ordered = useMemo(() => groups.flatMap((group) => group.videos), [groups])
+  const { index, previous, next } = neighbours(ordered, shown?.id)
   const playback = shown ? videoPlayback(shown, window.location.hostname) : null
   const portrait = playback?.kind === "frame" && playback.portrait
   const provider = shown ? providerName(shown) : ""
   const patch = shown ? patchName?.(shown) : undefined
-  const kind = (row: PublicVideo) => label?.(row) ?? purposeLabel(row.purpose, locale)
   const many = playlist.length > 1
 
   useEffect(() => {
@@ -126,26 +154,28 @@ export function VideoTheater({
       <WikiIcon name={forward ? "chevronRight" : "chevronLeft"} size={16} />
     </button>
   )
-  const shownKind = shown ? kind(shown) : ""
+  const shownKind = shown ? (label?.(shown) ?? purposeLabel(shown.purpose, locale)) : ""
 
   return (
     <Dialog open={!!video} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         className="wiki-video-theater"
         data-single={!many || undefined}
+        data-short={(many && playlist.length <= SHORT_LIST) || undefined}
         showCloseButton={false}
         onOpenAutoFocus={() => {
           opener.current = document.activeElement
+          openerCard.current = opener.current?.closest("[data-video-card]")?.getAttribute("data-video-card") ?? null
         }}
         onCloseAutoFocus={(event) => {
-          // A shortcut elsewhere on the page gets focus back by default, which does not scroll: the reader stays put.
-          if (!opener.current?.closest("[data-video-card]")) return
-          // A card returns to the video last watched, which may be another card in the same gallery.
-          const card = shown && document.querySelector<HTMLElement>(`[data-video-card="${CSS.escape(shown.id)}"]`)
-          if (!card) return
+          const target = focusAfterClose(opener.current, openerCard.current, shown?.id)
+          if (!target) return
           event.preventDefault()
-          card.focus({ preventScroll: true })
-          card.scrollIntoView({ block: "nearest" })
+          target.focus({ preventScroll: true })
+          // The page stays where the reader left it; it only moves to a card of another video that is out of sight.
+          const box = target.getBoundingClientRect()
+          if (target !== opener.current && (box.bottom <= 0 || box.top >= window.innerHeight))
+            target.scrollIntoView({ block: "center" })
         }}
       >
         {shown && (
@@ -158,11 +188,11 @@ export function VideoTheater({
                   <span
                     className="wiki-video-theater-count"
                     aria-label={text(
-                      `Video ${index + 1} trên ${playlist.length}`,
-                      `Video ${index + 1} of ${playlist.length}`,
+                      `Video ${index + 1} trên ${ordered.length}`,
+                      `Video ${index + 1} of ${ordered.length}`,
                     )}
                   >
-                    {index + 1}/{playlist.length}
+                    {index + 1}/{ordered.length}
                   </span>
                   {step(next, true)}
                 </span>
@@ -229,9 +259,8 @@ export function VideoTheater({
 
             {many && (
               <TheaterPlaylist
-                playlist={playlist}
+                groups={groups}
                 shown={shown}
-                kind={kind}
                 autoNext={autoNext}
                 onAutoNext={setAutoNext}
                 activeRow={activeRow}
@@ -245,19 +274,17 @@ export function VideoTheater({
   )
 }
 
-/** The rest of the list: numbered rows under a small heading for each run of one kind, the video on screen lit. */
+/** The rest of the list: numbered rows under a small heading for each kind, the video on screen lit. */
 function TheaterPlaylist({
-  playlist,
+  groups,
   shown,
-  kind,
   autoNext,
   onAutoNext,
   activeRow,
   onSelect,
 }: {
-  playlist: readonly PublicVideo[]
+  groups: readonly { kind: string; videos: readonly PublicVideo[] }[]
   shown: PublicVideo
-  kind: (video: PublicVideo) => string
   autoNext: boolean
   onAutoNext: (on: boolean) => void
   activeRow: RefObject<HTMLButtonElement | null>
@@ -265,6 +292,7 @@ function TheaterPlaylist({
 }) {
   const text = useWikiText()
   const listLabel = text("Danh sách phát", "Playlist")
+  let number = 0
   return (
     <section className="wiki-video-theater-list" aria-label={listLabel}>
       <div className="wiki-video-theater-list-head">
@@ -281,12 +309,13 @@ function TheaterPlaylist({
         </label>
       </div>
       <div className="wiki-video-theater-groups">
-        {kindRuns(playlist, kind).map((run) => (
-          <section key={run.videos[0]!.video.id} className="wiki-video-theater-group">
-            {run.kind && <h3>{run.kind}</h3>}
+        {groups.map((group) => (
+          <section key={group.kind} className="wiki-video-theater-group">
+            {group.kind && <h3>{group.kind}</h3>}
             <ol>
-              {run.videos.map(({ video: row, at }) => {
+              {group.videos.map((row) => {
                 const active = row.id === shown.id
+                const at = number++
                 return (
                   <li key={row.id}>
                     <button

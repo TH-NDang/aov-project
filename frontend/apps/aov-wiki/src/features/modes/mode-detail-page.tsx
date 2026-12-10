@@ -139,7 +139,7 @@ export function ModeDetailPage() {
             </Link>
           )}
 
-          {!hasGuide && <ModeVideos videos={videos} />}
+          {!hasGuide && <ModeVideos videos={videos} name={mode.data?.content.name} />}
           {guide.data && <AutoChessOverview guide={guide.data} code={code} />}
           {guide.isError && (
             <div className="wiki-mode-notice" role="alert">
@@ -150,7 +150,7 @@ export function ModeDetailPage() {
             </div>
           )}
 
-          {hasGuide && <ModeVideos videos={videos} />}
+          {hasGuide && <ModeVideos videos={videos} name={mode.data?.content.name} />}
           {rules.length > 0 &&
             (hasGuide ? (
               <details className="wiki-mode-fold">

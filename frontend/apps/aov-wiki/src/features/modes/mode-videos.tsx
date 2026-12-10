@@ -65,7 +65,7 @@ export function ModeSpotlight({ videos }: { videos: readonly PublicVideo[] }) {
 }
 
 /** Every video of the mode, whose theater also plays the banner's featured video. */
-export function ModeVideos({ videos }: { videos: readonly PublicVideo[] }) {
+export function ModeVideos({ videos, name }: { videos: readonly PublicVideo[]; name?: string }) {
   const text = useWikiText()
   if (!videos.length) return null
   return (
@@ -76,7 +76,7 @@ export function ModeVideos({ videos }: { videos: readonly PublicVideo[] }) {
       tabIndex={-1}
     >
       <ModeHeading id="mode-videos-title" title={text("Video", "Videos")} count={videos.length} />
-      <VideoGallery videos={videos} heading={text("Video", "Videos")} headless limit={6} order={INTRO_FIRST} />
+      <VideoGallery videos={videos} heading={name || text("Video", "Videos")} headless limit={6} order={INTRO_FIRST} />
     </section>
   )
 }
