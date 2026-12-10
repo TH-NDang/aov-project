@@ -19,10 +19,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.wiki-test-lead time {
-  color: var(--aov-text-soft);
-  font-variant-numeric: tabular-nums;
-}
 /* One line that the notes may still change, on a ground of faint stripes. */
 .wiki-test-note {
   font: var(--wiki-type-body);

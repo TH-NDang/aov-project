@@ -46,7 +46,7 @@ export function TestServerRow({ release, faces }: { release: PatchRelease; faces
       </span>
       <span className="wiki-test-row-copy">
         <strong>{release.title || release.code}</strong>
-        <TestServerLead release={release} />
+        <TestServerLead release={release} look="icons" />
         {rows.length > 0 && (
           <span className="wiki-test-row-kinds">
             <b>{text(`${rows.length} tướng`, rows.length === 1 ? "1 hero" : `${rows.length} heroes`)}</b>

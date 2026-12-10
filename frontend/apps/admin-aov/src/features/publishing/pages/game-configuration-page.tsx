@@ -556,10 +556,17 @@ function PatchDetail({ variant, data, locale }: { variant: Variant; data: Public
         <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           <span className="type-meta">{phaseLabels[variant.status] ?? variant.status}</span>
           {variant.testOpenedOn && onTestServer(variant, data) && (
-            <Badge variant="outline" className="border-dashed border-(--aov-warning)">
-              <FlaskConical aria-hidden />
-              Thử nghiệm từ {testServerDay(variant.testOpenedOn)}
-            </Badge>
+            <MetaFacts
+              look="chips"
+              facts={[
+                {
+                  key: "test",
+                  tone: "warn",
+                  icon: <FlaskConical className="size-3.5" />,
+                  value: `Thử nghiệm từ ${testServerDay(variant.testOpenedOn)}`,
+                },
+              ]}
+            />
           )}
           {reviewed && <Badge variant="secondary">Đã hoàn tất nhập liệu</Badge>}
           {variant.status === "DRAFT" && <PatchReleaseForm variant={variant} data={data} />}

@@ -1,4 +1,5 @@
 import { LocalTime } from "@aov/ui/components/local-time"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
@@ -13,31 +14,41 @@ export function expectedRelease(release: PatchRelease, region: string) {
 }
 
 /**
- * The line under a test server patch's title: the test server mark, the day it opened there and the day the market
- * expects it, when one is known (ADR-052).
+ * The facts of a test server patch (ADR-052): the day it opened there and the day the market expects it, when one is
+ * known, then the test server mark. A page head shows them as label pairs; a card, as icons with the label on hover.
  */
-export function TestServerLead({ release }: { release: PatchRelease }) {
+export function TestServerLead({ release, look = "pairs" }: { release: PatchRelease; look?: "pairs" | "icons" }) {
   const { locale, region, regions } = useWikiContext()
   const text = useWikiText()
   const zone = regions.find((market) => market.code === region)?.timeZone
   const expected = expectedRelease(release, region)
+  const opened = text("Mở từ", "Open since")
+  const coming = text("Dự kiến ra mắt", "Expected")
   return (
     <span className="wiki-patch-meta wiki-test-lead">
+      <MetaFacts
+        look={look}
+        facts={[
+          release.testOpenedOn && {
+            key: "opened",
+            label: opened,
+            title: look === "icons" ? opened : undefined,
+            icon: <WikiIcon name="unlock" size={14} />,
+            value: <LocalTime value={release.testOpenedOn} format={DAY} locale={locale} />,
+          },
+          expected && {
+            key: "expected",
+            label: coming,
+            title: look === "icons" ? coming : undefined,
+            icon: <WikiIcon name="clock" size={14} />,
+            value: <LocalTime value={expected} sourceTimeZone={zone} format={DAY} locale={locale} />,
+          },
+        ]}
+      />
       <span className="wiki-test-tag">
         <WikiIcon name="flask" size={14} />
         {text("Máy chủ thử nghiệm", "Test server")}
       </span>
-      {release.testOpenedOn && (
-        <span>
-          {text("Mở từ", "Open since")} <LocalTime value={release.testOpenedOn} format={DAY} locale={locale} />
-        </span>
-      )}
-      {expected && (
-        <span>
-          {text("Dự kiến ra mắt", "Expected")}{" "}
-          <LocalTime value={expected} sourceTimeZone={zone} format={DAY} locale={locale} />
-        </span>
-      )}
     </span>
   )
 }
