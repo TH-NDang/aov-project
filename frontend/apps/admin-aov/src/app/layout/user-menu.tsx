@@ -1,6 +1,5 @@
 import { useRef, useState } from "react"
-import { Keyboard, LogOut, Monitor, Moon, Settings, Sun } from "lucide-react"
-import { AovNavIcon } from "@/app/aov-nav-icon"
+import { ChevronRight, Keyboard, LogOut, Monitor, Moon, Sun } from "lucide-react"
 import { useNavigate } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { selfProfile, userKeys } from "@/features/users/user-api"
@@ -105,15 +104,15 @@ export function UserMenu() {
             if (hotkeyHelpOpen) event.preventDefault()
           }}
         >
-          <DropdownMenuLabel className="truncate">{displayName}</DropdownMenuLabel>
-          <DropdownMenuItem onSelect={() => void navigate("/profile")}>
-            <AovNavIcon name="profile" className="size-5" />
-            Hồ sơ của tôi
+          <DropdownMenuItem className="gap-3 py-2" onSelect={() => void navigate("/account")}>
+            <AccountAvatar className="size-9" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium">{displayName}</span>
+              <span className="type-meta block">Hồ sơ và cài đặt</span>
+            </span>
+            <ChevronRight className="text-muted-foreground" />
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => void navigate("/settings")}>
-            <Settings />
-            Cài đặt
-          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setHotkeyHelpOpen(true)} aria-keyshortcuts="Control+/ Meta+/">
             <Keyboard />
             Phím tắt

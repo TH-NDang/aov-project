@@ -25,6 +25,9 @@
   outline-offset: 2px;
 }
 .wiki-hero-sort-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--aov-text);
   font: 600 0.875rem/1.25rem var(--wiki-font-reading);
 }
@@ -64,6 +67,11 @@
 .wiki-hero-sort-menu .wiki-hero-sort-option:is(:hover, :focus, [data-highlighted]) {
   background: var(--aov-raised);
   outline: 0;
+}
+.wiki-hero-sort-option-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .wiki-hero-sort-option:has(.wiki-hero-sort-check) .wiki-hero-sort-option-name {
   color: var(--aov-accent);

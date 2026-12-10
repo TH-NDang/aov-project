@@ -1,28 +1,33 @@
 import type { ReactNode } from "react"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
+import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { HeroGlyph } from "../../../components/hero-glyph"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { HERO_DIFFICULTIES, HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { DIFFICULTY_WORDS, difficultyBand, difficultyLevel } from "@aov/ui/lib/hero-difficulty"
-import type { HeroStanding } from "../../../lib/hero-order"
+import { heroPriceIn, type HeroPrice, type HeroStanding } from "../../../lib/hero-order"
 import "./hero-preview.css"
 
 /** Ratings of the hero profile are on the game's ten-point scale. */
 const DIFFICULTY_MAXIMUM = 10
 
 /**
- * A short look at a hero while the pointer rests on its card: roles, lanes, how hard it is and, when a confirmed
- * ranking holds it, its tier and rates. It only helps a mouse, so the library offers it on wide screens alone, and a
- * card stays the way to the hero's page.
+ * A short look at a hero while the pointer rests on its card: roles, lanes, how hard it is, what it costs in gold and
+ * vouchers and, when a confirmed ranking holds it, its tier and rates. It only helps a mouse, so the library offers it
+ * on wide screens alone, and a card stays the way to the hero's page.
  */
 export function HeroPreview({
   hero,
   standing,
+  price,
   children,
 }: {
   hero: HeroListItem
   standing?: HeroStanding
+  /** What the hero costs today in the market being read. */
+  price?: HeroPrice
   children: ReactNode
 }) {
   const { locale } = useWikiContext()
@@ -83,6 +88,7 @@ export function HeroPreview({
               </dd>
             </div>
           )}
+          <PreviewPrice price={price} locale={locale} />
         </dl>
         {rates && (
           <dl className="wiki-hero-preview-rates">
@@ -102,5 +108,43 @@ export function HeroPreview({
         )}
       </HoverCardContent>
     </HoverCard>
+  )
+}
+
+/** The price row: each currency's picture from the game and its amount, or the shop's state while it does not sell. */
+function PreviewPrice({ price, locale }: { price?: HeroPrice; locale: string }) {
+  if (!price) return null
+  const label = <dt>{wikiText(locale, "Giá", "Price")}</dt>
+  if (price.availability === "NOT_OPEN" || price.availability === "COMING_SOON")
+    return (
+      <div>
+        {label}
+        <dd className="wiki-hero-preview-price-state">
+          {price.availability === "NOT_OPEN"
+            ? wikiText(locale, "Chưa mở bán", "Not on sale")
+            : wikiText(locale, "Sắp ra mắt", "Coming soon")}
+        </dd>
+      </div>
+    )
+  const amounts = (["gold", "voucher"] as const)
+    .map((currency) => ({ currency, amount: heroPriceIn(price, currency) }))
+    .filter((entry): entry is { currency: "gold" | "voucher"; amount: number } => entry.amount !== null)
+  if (!amounts.length) return null
+  return (
+    <div>
+      {label}
+      <dd className="wiki-hero-preview-price">
+        {amounts.map(({ currency, amount }) => (
+          <span key={currency}>
+            <GameCurrencyIcon currency={currency} size={16} />
+            {formatGameNumber(amount)}
+            <span className="sr-only">
+              {" "}
+              {currency === "gold" ? wikiText(locale, "vàng", "gold") : wikiText(locale, "quân huy", "vouchers")}
+            </span>
+          </span>
+        ))}
+      </dd>
+    </div>
   )
 }

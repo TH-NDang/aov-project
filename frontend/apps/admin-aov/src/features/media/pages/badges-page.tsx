@@ -1,5 +1,4 @@
 import { Fragment, useMemo, useRef, useState } from "react"
-import { createPortal } from "react-dom"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table"
 import {
@@ -24,7 +23,11 @@ import {
 } from "@aov/ui/components/dropdown-menu"
 import { backendRequest } from "@/app/auth/session"
 import { useSession } from "@/app/auth/auth-gate"
-import { Page } from "@/components/page-header"
+import { Page, PageHeader } from "@/components/page-header"
+import { SearchField } from "@/components/search-field"
+import { NativeSelect } from "@/components/native-select"
+import { hasRulesetChoice } from "@/lib/default-ruleset"
+import { FileTabs } from "../../files/file-tabs"
 import { PageActionsMenu } from "@/components/page-actions-menu"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useCollapseScrollAnchor } from "@/hooks/use-collapse-scroll-anchor"
@@ -38,7 +41,7 @@ import {
   type BadgeSkin,
   type SkinBadgeRecord,
 } from "../api/character-image-api"
-import { ImageContextControls, useImageContext } from "../components/characters/character-image-context"
+import { useImageContext } from "../components/characters/character-image-context"
 import { SkinBadgeEditor, badgeKindLabels } from "../components/badges/skin-badge-editor"
 import { SkinBadgeGroupAssignment, SkinBadgeGroupEditor } from "../components/badges/skin-badge-group-editor"
 import {
@@ -55,16 +58,8 @@ import { SkinBadgeArtwork } from "../components/badges/skin-badge-artwork"
 const features = tableFeatures({})
 const helper = createColumnHelper<typeof features, SkinBadgeRecord>()
 
-export function BadgesPage({
-  request = backendRequest,
-  searchSlot,
-  actionsSlot,
-}: {
-  request?: Request
-  /** Header slots of the image workspace: an element while the tab is active, `null` while hidden. */
-  searchSlot?: HTMLElement | null
-  actionsSlot?: HTMLElement | null
-}) {
+/** File management part for skin tier badges: their names and icons per language, in groups. */
+export function BadgesPage({ request = backendRequest }: { request?: Request }) {
   const context = useImageContext(request)
   const locale = useContentLocale()
   const { actor } = useSession()
@@ -92,17 +87,21 @@ export function BadgesPage({
     setEditor(null)
   }
   return (
-    <Page className="min-h-0 min-w-0 gap-3 overflow-hidden">
-      <div className="flex shrink-0 flex-wrap items-end gap-3 empty:hidden">
-        <ImageContextControls
-          className="min-w-48 flex-1"
-          context={context}
-          placeholder="Tìm nhóm, tên hoặc mã nhãn…"
-          searchSlot={searchSlot}
-        />
-        {writable &&
-          actionsSlot &&
-          createPortal(
+    <Page>
+      <PageHeader
+        title="Quản lý tệp"
+        search={
+          <SearchField
+            placement="header"
+            label="Tìm nhóm, tên hoặc mã nhãn"
+            placeholder="Tìm nhãn…"
+            shortcut
+            value={context.search}
+            onChange={context.setSearch}
+          />
+        }
+        actions={
+          writable && (
             <PageActionsMenu label="Tạo nhãn và nhóm bậc trang phục">
               <DropdownMenuItem onSelect={() => createBadge(null)}>
                 <Plus />
@@ -112,21 +111,31 @@ export function BadgesPage({
                 <FolderPlus />
                 Tạo nhóm
               </DropdownMenuItem>
-            </PageActionsMenu>,
-            actionsSlot,
-          )}
-        {writable && actionsSlot === undefined && (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setGroupEditor(null)}>
-              <Plus className="size-4" />
-              Tạo nhóm
-            </Button>
-            <Button onClick={() => createBadge(null)}>
-              <Plus className="size-4" />
-              Tạo nhãn
-            </Button>
-          </div>
+            </PageActionsMenu>
+          )
+        }
+      >
+        <FileTabs current="badges" />
+      </PageHeader>
+      <div className="flex flex-wrap items-center gap-2">
+        {hasRulesetChoice(context.rulesets.data) && (
+          <NativeSelect
+            aria-label="Bộ quy tắc"
+            className="max-w-52"
+            value={context.rulesetId}
+            disabled={context.rulesets.isPending}
+            onChange={(event) => context.setRuleset(event.target.value)}
+          >
+            {context.rulesets.data?.map((rule) => (
+              <option key={rule.id} value={rule.id}>
+                {rule.code}
+              </option>
+            ))}
+          </NativeSelect>
         )}
+        <p role="status" className="type-meta tabular-nums">
+          {data.length} / {groups.data?.pages[0]?.totalElements ?? 0} nhóm
+        </p>
       </div>
       {(groups.isError || context.rulesets.isError) && (
         <p role="alert" className="shrink-0 text-sm text-destructive">
@@ -137,8 +146,7 @@ export function BadgesPage({
         ref={scrollRoot}
         role="region"
         aria-label="Danh sách bậc trang phục"
-        tabIndex={0}
-        className="relative min-h-0 min-w-0 flex-1 scroll-auto overflow-auto rounded-xl border [overflow-anchor:none]"
+        className="relative min-w-0 rounded-xl border"
       >
         <div className="divide-y">
           {data.map((group) => {
@@ -226,13 +234,8 @@ export function BadgesPage({
             </p>
           )}
         </div>
-        <InfiniteScroll query={groups} rootRef={scrollRoot} label="Đang tải thêm nhóm nhãn…" />
       </div>
-      <div className="flex shrink-0 items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
-          {data.length} / {groups.data?.pages[0]?.totalElements ?? 0} nhóm
-        </p>
-      </div>
+      <InfiniteScroll query={groups} label="Đang tải thêm nhóm nhãn…" />
       {editor !== undefined && (
         <SkinBadgeEditor
           key={editor?.id ?? `new:${newGroupId}`}
