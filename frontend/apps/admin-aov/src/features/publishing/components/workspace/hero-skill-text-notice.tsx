@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
+import { formulaDisplay } from "@aov/ui/lib/skill-rank-values"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRight, FilePlus2, PencilLine, ScrollText } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
-import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import { backendRequest } from "@/app/auth/session"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import type { Revision, Skill } from "@/lib/hero-types"
@@ -187,9 +187,9 @@ function NumberLine({ line, skills }: { line: SkillTextLine; skills: readonly Sk
         )}
       </div>
       <p className="type-meta flex flex-wrap items-center gap-1 leading-5 break-words">
-        <span>{formatPatchValue(line.oldValue ?? "—")}</span>
+        <span>{formulaDisplay(line.oldValue ?? "—")}</span>
         <ArrowRight aria-label="thành" className="size-3 shrink-0" />
-        <span className="text-foreground">{formatPatchValue(line.newValue ?? "—")}</span>
+        <span className="text-foreground">{formulaDisplay(line.newValue ?? "—")}</span>
       </p>
     </li>
   )

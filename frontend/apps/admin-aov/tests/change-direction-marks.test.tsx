@@ -28,7 +28,7 @@ const skill: Skill = {
   effects: [],
 }
 
-test("a falling cooldown reads as lower and stronger, and its cells after the patch carry what each did", async () => {
+test("a falling cooldown reads as lower in the buff colour, its formula the glossary's way, and its cells carry what each did", async () => {
   const dom = createWindow("http://localhost")
   let restoreGlobals = () => {}
   restoreGlobals = installWindow(dom.window)
@@ -54,15 +54,19 @@ test("a falling cooldown reads as lower and stronger, and its cells after the pa
     const mark = document.querySelector<HTMLElement>("[data-value-direction]")!
     assert.equal(mark.dataset.valueDirection, "down")
     assert.equal(mark.dataset.changeKind, "BUFF")
-    assert.equal(mark.textContent, "Giảm· mạnh hơn")
-    assert.doesNotMatch(document.body.textContent ?? "", /Tăng sức mạnh/)
+    assert.equal(mark.textContent, "Giảm")
+    assert.doesNotMatch(document.body.textContent ?? "", /mạnh hơn|yếu hơn/)
+    assert.deepEqual(
+      [...document.querySelectorAll("tbody td:last-child")].map((cell) => cell.textContent),
+      ["12", "12 (−0.4/cấp chiêu)"],
+    )
     assert.doesNotMatch(document.body.textContent ?? "", /số liệu ngược lại/)
 
     const before = [...document.querySelectorAll<HTMLElement>("tbody tr:first-child td")].slice(0, 6)
     const after = [...document.querySelectorAll<HTMLElement>("tbody tr:last-child td")].slice(0, 6)
     assert.deepEqual(
       after.map((cell) => cell.textContent),
-      ["12", ...["11.6", "11.2", "10.8", "10.4", "10"].map((value) => `${value} · Đã đổi, mạnh hơn`)],
+      ["12", ...["11.6", "11.2", "10.8", "10.4", "10"].map((value) => `${value} · Đã đổi, Tăng sức mạnh`)],
     )
     // Rank 1 is the same; every other rank is a shorter wait, so a stronger hero.
     assert.deepEqual(
@@ -82,7 +86,7 @@ test("a falling cooldown reads as lower and stronger, and its cells after the pa
     const up = document.querySelector<HTMLElement>("[data-value-direction]")!
     assert.equal(up.dataset.valueDirection, "up")
     assert.equal(up.dataset.changeKind, "NERF")
-    assert.equal(up.textContent, "Tăng· yếu hơn")
+    assert.equal(up.textContent, "Tăng")
   } finally {
     await act(async () => root.unmount())
     restoreGlobals()
@@ -115,13 +119,13 @@ test("the editor offers the label the numbers point to, and warns when the chose
   const button = () => document.querySelector<HTMLButtonElement>("button")
   try {
     await render(row(""))
-    assert.equal(document.body.textContent, 'Số giảm: tướng mạnh hơn.Chọn "Tăng sức mạnh"')
+    assert.equal(document.body.textContent, 'Số giảm, theo số liệu là "Tăng sức mạnh".Chọn nhãn này')
     assert.equal(document.querySelector('[role="alert"]'), null)
     await act(async () => button()!.click())
     assert.deepEqual(picked, ["BUFF"])
 
     await render(row("NERF"))
-    assert.equal(document.querySelector('[role="alert"]')?.textContent?.includes('ngược với "Giảm sức mạnh"'), true)
+    assert.equal(document.querySelector('[role="alert"]')?.textContent?.includes('không phải "Giảm sức mạnh"'), true)
 
     // Nothing to add once the label agrees, for a rework, or while a value is still empty.
     await render(row("BUFF"))

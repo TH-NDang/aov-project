@@ -14,9 +14,14 @@ import { selectSkillTranslation } from "../../model/skills/hero-skills"
 import { markDescriptionChanges } from "../../model/patch-changes/patch-description-marks"
 import { SOURCE_LABELS, UNIT_LABELS, isHttpUrl, statLabel } from "../../model/patch-changes/patch-change-model"
 import { skillFieldLabel } from "@/features/publishing/model/skills/skill-field-labels"
-import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import { SkillChangeList } from "../skills/skill-change-list"
-import { compareSkillRanks, mechanicSkillKey, skillRankCount, splitSkillRanks } from "@aov/ui/lib/skill-rank-values"
+import {
+  compareSkillRanks,
+  mechanicSkillKey,
+  skillRankCount,
+  splitSkillRanks,
+  formulaDisplay,
+} from "@aov/ui/lib/skill-rank-values"
 import { SkillRankComparison, SkillRankPartsComparison } from "../skills/skill-rank-table"
 import { ROLES, type ChangeSource, type Content, type Role, type Skill } from "@/lib/hero-types"
 import { publishingKeys } from "@/lib/api/publishing-api"
@@ -159,8 +164,8 @@ export function ChangeLines({
           }
           case "HERO_SKILL_CHANGE": {
             subject = skillFieldLabel(String(change.fieldKey))
-            before = typeof change.oldValue === "string" ? formatPatchValue(change.oldValue) : change.oldValue
-            after = typeof change.newValue === "string" ? formatPatchValue(change.newValue) : change.newValue
+            before = typeof change.oldValue === "string" ? formulaDisplay(change.oldValue) : change.oldValue
+            after = typeof change.newValue === "string" ? formulaDisplay(change.newValue) : change.newValue
             break
           }
           case "HERO_ROLE_CHANGE":

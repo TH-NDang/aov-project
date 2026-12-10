@@ -30,3 +30,17 @@ test("more damage at every level reads as stronger, and a field of no clear side
   const unclear = readChangeValues({ oldValue: "3", newValue: "2 + 1*(rank-1)" }, skill, "Số cộng dồn", "vi-VN")
   assert.deepEqual(unclear.table?.rows.effects, Array(6).fill(null))
 })
+
+test("a formula with a gain per hero level reads it in brackets after the base, as the glossary writes it", () => {
+  const passive: RankSkill = { skillKey: "skill-0-1", kind: "PASSIVE", effects: [] }
+  const shield = readChangeValues(
+    { oldValue: "200 + 100*heroLevel + 1.4*physicalAttack", newValue: "280 + 140*heroLevel + 1.8*physicalAttack" },
+    passive,
+    "Lá chắn",
+    "vi-VN",
+    "higher",
+  )
+  assert.equal(shield.view === "pair" && shield.before, "200 (+100 mỗi cấp tướng) + 140% Công vật lý")
+  const english = readChangeValues({ oldValue: "90 + 6*heroLevel + 0.14*magicAttack" }, passive, "Heal", "en-US")
+  assert.equal(english.view === "pair" && english.before, "90 (+6 per hero level) + 14% Ability Power")
+})

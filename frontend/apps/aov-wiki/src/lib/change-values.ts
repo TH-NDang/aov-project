@@ -25,6 +25,7 @@ const ENGLISH_RANK_TERMS: [RegExp, string][] = [
   [/Công phép/g, "Ability Power"],
   [/Máu tối đa/g, "Max HP"],
   [/cấp chiêu/g, "ability level"],
+  [/mỗi cấp tướng/g, "per hero level"],
   [/cấp tướng/g, "hero level"],
   [/Cấp (\d+)/g, "Lv $1"],
   [/^Thêm mỗi /, "Per "],
@@ -57,28 +58,22 @@ function formulaSide(parts: RankPart[], side: "before" | "after") {
       // A term only the other side has counts as zero here, and a zero term is not written.
       if (value === null || part[side].every((cell) => cell === null || /^0%?$/.test(cell))) return []
       if (part.key === "base") return [value]
-      return [part.key === "heroLevel" ? `${value} × ${statName(part.key)}` : `${value} ${statName(part.key)}`]
+      if (part.key !== "heroLevel") return [`${value} ${statName(part.key)}`]
+      // vi-only: worded in English with the rest of the formula by rankText
+      return [`(${/^[−-]/.test(value) ? value : `+${value}`} mỗi cấp tướng)`]
     })
   if (!terms.length) return "0"
-  return terms.reduce((text, term) => (/^[−-]/.test(term) ? `${text} − ${term.slice(1)}` : `${text} + ${term}`))
+  // What each hero level adds follows the base in brackets, as the glossary writes it: "90 (+6 per hero level)".
+  return terms.reduce((text, term) =>
+    term.startsWith("(") ? `${text} ${term}` : /^[−-]/.test(term) ? `${text} − ${term.slice(1)}` : `${text} + ${term}`,
+  )
 }
 
-/**
- * A value outside skill levels. The shared wording gives up on a whole value when it cannot read one term, such as the
- * range in "200~396 + 0.3*bonusPhysicalAttack". The terms it can read are still worded, a range takes the dash other
- * notes write it with, and anything else stays as published.
- */
+/** A value outside skill levels: a formula reads the glossary's way, a range takes the dash, anything else stays. */
 function readableValue(value: string | null | undefined, locale: string) {
   const whole = formatChangeValue(value, locale)
   if (!value || whole !== value) return whole
-  let worded = false
-  const terms = value.split(/\s([+-])\s/).map((term, index) => {
-    if (index % 2) return term
-    const read = term ? formatChangeValue(term, locale) : term
-    if (read !== term) worded = true
-    return read.replace(/^(\d+(?:\.\d+)?)~(\d+(?:\.\d+)?)$/, "$1–$2")
-  })
-  return worded ? terms.map((term, index) => (index % 2 && term === "-" ? "−" : term)).join(" ") : value
+  return value.replace(/(\d+(?:\.\d+)?)~(\d+(?:\.\d+)?)/g, "$1–$2")
 }
 
 /** A mechanic's key is sometimes written for readers, such as a skill's name, and sometimes a code like "self-heal". */

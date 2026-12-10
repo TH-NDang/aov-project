@@ -24,9 +24,8 @@ import { usePublicationOverview } from "../../api/publication-overview"
 import { type Content, type Revision } from "@/lib/hero-types"
 import { useHeroLocation } from "../workspace/use-hero-location"
 import { patchViewAnchors, selectedPatchAnchor, patchViewRequest } from "../../model/patch-changes/patch-view-anchor"
-import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import { SkillChangeList } from "../skills/skill-change-list"
-import { compareSkillRanks, rankPartLabel, splitSkillRankValues } from "@aov/ui/lib/skill-rank-values"
+import { compareSkillRanks, rankPartLabel, splitSkillRankValues, formulaDisplay } from "@aov/ui/lib/skill-rank-values"
 import { SkillRankValues } from "../skills/skill-rank-table"
 import { formatStatReading } from "../../model/assessment/stat-reading"
 import { publishingKeys } from "@/lib/api/publishing-api"
@@ -326,7 +325,7 @@ export function HeroPatchTimeline({
                               ? split.parts
                                   .map((part) => `${rankPartLabel(part.key, label)} ${part.values[0] ?? "—"}`)
                                   .join(", ")
-                              : formatPatchValue(field.value ?? "—")}
+                              : formulaDisplay(field.value ?? "—")}
                           </span>
                         )}
                         <ProvenanceTag

@@ -1,5 +1,5 @@
-import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import { statReadingChange, type StatNumbers } from "./stat-reading"
+import { formulaDisplay } from "@aov/ui/lib/skill-rank-values"
 import { POSITIONS } from "@/lib/hero-types"
 import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
@@ -65,7 +65,7 @@ export function comparisonValue(value: unknown, field?: string): string {
   if (typeof value === "number") return formatGameNumber(value)
   if (typeof value === "string") {
     const label = field && comparisonEnumLabels[field]?.[value]
-    return label || formatPatchValue(value) || "Trống"
+    return label || formulaDisplay(value) || "Trống"
   }
   if (Array.isArray(value)) return value.map((item) => comparisonValue(item, field)).join(" / ") || "Trống"
   const row = value as Record<string, unknown>
