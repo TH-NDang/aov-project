@@ -1,6 +1,14 @@
 import type { ArcanaAllocation, EnchantmentAllocation, ObservationStatus, Reference } from "@aov/community-contracts"
+import {
+  ARCANA_PAGE_SLOTS,
+  arcanaChoices,
+  arcanaPlaced,
+  isArcanaPageColor,
+  type ArcanaPageColor,
+} from "@aov/ui/lib/arcana-page"
+import { pairsWith } from "@aov/ui/lib/enchantment-set"
 
-export type ArcanaColor = "RED" | "PURPLE" | "GREEN"
+export type ArcanaColor = ArcanaPageColor
 
 /** The parts of a player that are recorded one by one. */
 export type LoadoutPart = "spell" | "enchantments" | "arcana" | "equipment"
@@ -11,19 +19,12 @@ export const ARCANA_COLORS: { code: ArcanaColor; label: string }[] = [
   { code: "GREEN", label: "Xanh" },
 ]
 
-/** A page holds ten stones of each colour. */
-export const STONES_PER_COLOR = 10
-
-/** Players' pages are made of tier III stones alone, so recording offers no other tier. */
-export const ARCANA_PAGE_TIER = 3
-
 export const TIER_NUMERALS = ["I", "II", "III"] as const
 
 /** The tier of the emblem a broadcast shows beside a player, the main one of the set. */
 export const MAIN_EMBLEM_TIER = 3
 
-export const isArcanaColor = (color?: string | null): color is ArcanaColor =>
-  color === "RED" || color === "PURPLE" || color === "GREEN"
+export const isArcanaColor = isArcanaPageColor
 
 const BRANCH_LABELS: Record<string, string> = {
   "thap-quang-minh": "Tháp Quang Minh",
@@ -59,8 +60,35 @@ export function arcanaLabel(name?: string | null) {
     .join("/")
 }
 
-export const stonesOf = (entries: ArcanaAllocation[], color: ArcanaColor) =>
-  entries.filter((entry) => entry.color === color).reduce((total, entry) => total + entry.count, 0)
+/** The key of a recorded stone on the page: its catalogue id, or the name it was typed by. */
+const stoneKey = (selection: { id?: string | null; name?: string | null }) =>
+  selection.id ?? `name:${selection.name ?? ""}`
+
+/** The recorded stones as the shared page rules read them, with the colours of the stones on offer beside them. */
+function pageOf(entries: readonly ArcanaAllocation[], offered: readonly Reference[] = []) {
+  const colors = new Map<string, string | null | undefined>([
+    ...offered.map((stone) => [stone.id, stone.color] as const),
+    ...entries.map((entry) => [stoneKey(entry.selection), entry.color] as const),
+  ])
+  return {
+    page: entries.map((entry) => ({ id: stoneKey(entry.selection), count: entry.count })),
+    colorOf: (id: string) => colors.get(id),
+  }
+}
+
+export const stonesOf = (entries: ArcanaAllocation[], color: ArcanaColor) => {
+  const { page, colorOf } = pageOf(entries)
+  return arcanaPlaced(page, colorOf, color)
+}
+
+/**
+ * The stones of a colour a picker offers, by the shared page rules: all of them while the colour has room; once it holds
+ * ten, only those recorded, so nothing new is laid out.
+ */
+export function offeredStones(entries: ArcanaAllocation[], color: ArcanaColor, stones: readonly Reference[]) {
+  const { page, colorOf } = pageOf(entries, stones)
+  return arcanaChoices(stones, page, colorOf, color, (stone) => stone.id)
+}
 
 /**
  * The status the entries themselves justify. Nothing recorded keeps what the editor said about the source: unknown,
@@ -74,13 +102,13 @@ function statusFor(recorded: boolean, whole: boolean, current: ObservationStatus
 export const arcanaStatus = (entries: ArcanaAllocation[], current: ObservationStatus) =>
   statusFor(
     entries.length > 0,
-    ARCANA_COLORS.every((color) => stonesOf(entries, color.code) === STONES_PER_COLOR),
+    ARCANA_COLORS.every((color) => stonesOf(entries, color.code) === ARCANA_PAGE_SLOTS),
     current,
   )
 
 /** True when one more kind of stone cannot join the colour: it is full and already split between several kinds. */
 export const arcanaColorLocked = (entries: ArcanaAllocation[], color: ArcanaColor) =>
-  stonesOf(entries, color) >= STONES_PER_COLOR && entries.filter((entry) => entry.color === color).length > 1
+  stonesOf(entries, color) >= ARCANA_PAGE_SLOTS && entries.filter((entry) => entry.color === color).length > 1
 
 /**
  * One click on a stone. It takes every slot of its colour that is still free, which is the whole colour on a fresh
@@ -91,7 +119,7 @@ export const arcanaColorLocked = (entries: ArcanaAllocation[], color: ArcanaColo
 export function pickArcana(entries: ArcanaAllocation[], stone: Reference): ArcanaAllocation[] {
   const color = stone.color
   if (!isArcanaColor(color)) return entries
-  const free = STONES_PER_COLOR - stonesOf(entries, color)
+  const free = ARCANA_PAGE_SLOTS - stonesOf(entries, color)
   const chosen = entries.findIndex((entry) => entry.selection.id === stone.id)
   if (chosen >= 0) return free > 0 ? stepArcana(entries, chosen, free) : entries
   const pick = (count: number): ArcanaAllocation => ({
@@ -101,7 +129,7 @@ export function pickArcana(entries: ArcanaAllocation[], stone: Reference): Arcan
   })
   if (free > 0) return [...entries, pick(free)]
   if (arcanaColorLocked(entries, color)) return entries
-  return entries.map((entry) => (entry.color === color ? pick(STONES_PER_COLOR) : entry))
+  return entries.map((entry) => (entry.color === color ? pick(ARCANA_PAGE_SLOTS) : entry))
 }
 
 /** One step on a chosen stone, for pages that split a colour; a stone stepped down to nothing leaves the page. */
@@ -109,8 +137,8 @@ export function stepArcana(entries: ArcanaAllocation[], index: number, delta: nu
   const entry = entries[index]
   if (!entry) return entries
   const room = isArcanaColor(entry.color)
-    ? STONES_PER_COLOR - (stonesOf(entries, entry.color) - entry.count)
-    : STONES_PER_COLOR
+    ? ARCANA_PAGE_SLOTS - (stonesOf(entries, entry.color) - entry.count)
+    : ARCANA_PAGE_SLOTS
   const count = Math.min(room, Math.max(0, entry.count + delta))
   return count === 0
     ? entries.filter((_, position) => position !== index)
@@ -129,17 +157,8 @@ export function enchantmentStatus(entries: EnchantmentAllocation[], current: Obs
   return statusFor(entries.length > 0, primaryOf(entries).length === 3 && !!first && !!second && !extra.length, current)
 }
 
-/** The two secondary places: 0 holds a tier I, 1 what goes with it. */
+/** The two secondary places: 0 holds a tier I, 1 what goes with it, as `secondaryOffer` of the shared rules says. */
 export type SecondaryPlace = 0 | 1
-
-type Tiered = Pick<EnchantmentAllocation, "tier" | "branchCode">
-
-/**
- * Whether a secondary pick goes with the tier I in the first place: the tier II of its branch, or a tier I of another
- * branch. Two tier II never stand together, nor two tier I of one branch.
- */
-export const pairsWith = (first: Tiered, other: Tiered) =>
-  other.tier === 2 ? other.branchCode === first.branchCode : other.tier === 1 && other.branchCode !== first.branchCode
 
 /**
  * The secondary picks as the game lays them out, outside the main branch: a tier I first, then the tier II of its

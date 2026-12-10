@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react"
 import { useSearchParams } from "react-router"
 import { arcanaCombatGroup } from "@aov/ui/lib/arcana-stat-colors"
+import { arcanaSymbol, arcanaSymbolOrder } from "@aov/ui/lib/arcana-symbols"
 import {
   ITEM_STAT_FILTERS,
   itemCardStats,
@@ -204,7 +205,10 @@ export function arcanaStatCounts(entries: PublishedWarehouseRecord[], filters: A
   return itemStatFilterCounts(arcanaCandidates(entries, filters).map(arcanaFilterStats), filters.stats)
 }
 
-/** The arcana on screen in reading order: highest tier first, then color, then what the stats serve, then name. */
+/**
+ * The arcana on screen in reading order: highest tier first, then color, then the symbol of the picture in the game's
+ * order, then the most of a compared stat, then what the stats serve, then name.
+ */
 export function arcanaRows(entries: PublishedWarehouseRecord[], filters: ArcanaFilters, locale: string) {
   const { compare } = new Intl.Collator(locale, { numeric: true, sensitivity: "base" })
   // With a stat chosen, the reader is comparing it: the most of the first one chosen comes first.
@@ -213,11 +217,12 @@ export function arcanaRows(entries: PublishedWarehouseRecord[], filters: ArcanaF
     entry.content.stats.reduce((total, stat) => total + (compared.has(stat.key) ? stat.value : 0), 0)
   return arcanaCandidates(entries, filters)
     .filter((entry) => itemMatchesStatFilters(arcanaFilterStats(entry), filters.stats))
-    .map((entry) => ({ entry, family: arcanaCombatGroup(entry.content) }))
+    .map((entry) => ({ entry, family: arcanaCombatGroup(entry.content), symbol: arcanaSymbol(entry.content) }))
     .sort(
       (a, b) =>
         b.entry.content.tier - a.entry.content.tier ||
         ARCANA_COLORS.indexOf(a.entry.content.color) - ARCANA_COLORS.indexOf(b.entry.content.color) ||
+        arcanaSymbolOrder(a.entry.content.color, a.symbol) - arcanaSymbolOrder(b.entry.content.color, b.symbol) ||
         amount(b.entry) - amount(a.entry) ||
         ARCANA_FAMILIES.indexOf(a.family) - ARCANA_FAMILIES.indexOf(b.family) ||
         compare(warehouseName(a.entry, locale), warehouseName(b.entry, locale)),

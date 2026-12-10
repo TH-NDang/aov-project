@@ -7,6 +7,7 @@ import com.wikiaov.patch.internal.application.PatchCommands.Release;
 import com.wikiaov.patch.internal.application.PatchCommands.ReleasePlan;
 import com.wikiaov.patch.internal.application.PatchCommands.Ruleset;
 import com.wikiaov.patch.internal.application.PatchCommands.SeasonPatch;
+import com.wikiaov.patch.internal.application.PatchCommands.TestServer;
 import com.wikiaov.patch.internal.application.PatchCommands.Title;
 import com.wikiaov.patch.internal.application.PatchCommands.Variant;
 import com.wikiaov.patch.internal.application.PatchCommands.VariantSeason;
@@ -116,6 +117,13 @@ public class PatchAdminController implements PatchAdminApi {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void publish(@PathVariable UUID id) {
         authoring.publish(id);
+    }
+
+    @Override
+    @PutMapping(path = "/patch-variants/{id}/test-server", version = "1")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void testServer(@PathVariable UUID id, @RequestBody TestServer body) {
+        authoring.testServer(id, body);
     }
 
     @Override

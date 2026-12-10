@@ -9,7 +9,7 @@ import { LANE_LABELS } from "@/lib/lanes"
 import { initials, type GameSeat, type IconRef } from "../../model/game-view"
 import type { ItemLookups } from "../../model/item-lookups"
 import { rosterOptionLabel, type RosterOption } from "../../model/line-up"
-import { ARCANA_COLORS, STONES_PER_COLOR, type LoadoutPart } from "../../model/loadout"
+import { ARCANA_COLORS, type LoadoutPart } from "../../model/loadout"
 import { heroKeys } from "../../model/series-rules"
 import type { SeatStats, SlotState } from "../../model/timeline"
 import { HeroIcon } from "../primitives"
@@ -17,6 +17,7 @@ import { useMouseList } from "../series/mouse-list"
 import { EntityRef, type RefKind } from "./entity-ref"
 import type { DropZone } from "./picture-drop"
 import { ArcanaCard, ArcanaRing, EnchantmentCard, stoneCounts } from "./loadout-summary"
+import { ARCANA_PAGE_SLOTS } from "@aov/ui/lib/arcana-page"
 
 /**
  * Makes every press on a picture its own, before the Wiki card around it can take it. The card itself is drawn elsewhere
@@ -265,7 +266,7 @@ function SeatLoadout({ seat, onPart }: { seat: GameSeat; onPart?: (part: Loadout
         label={
           seat.arcana.status === "NOT_SHOWN"
             ? "Bảng ngọc: video không hiện"
-            : `Bảng ngọc: ${total} trên ${STONES_PER_COLOR * ARCANA_COLORS.length} viên`
+            : `Bảng ngọc: ${total} trên ${ARCANA_PAGE_SLOTS * ARCANA_COLORS.length} viên`
         }
         card={<ArcanaCard loadout={seat.arcana} />}
         onOpen={open("arcana")}

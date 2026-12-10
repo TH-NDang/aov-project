@@ -27,6 +27,7 @@ export const tournamentKeys = {
   playerCompetitions: (id: string) => ["player-competitions", id] as const,
   personCompetitions: (id: string) => ["person-competitions", id] as const,
   circuitCompetitions: (id: string) => ["circuit-competitions", id] as const,
+  eventFamily: (mainEventId: string) => ["event-family", mainEventId] as const,
   participants: (kind: string, q: string, size: number) => ["participants", kind, q, size] as const,
   seriesGames: (seriesId: string | null | undefined) => ["match-games", seriesId] as const,
   game: (id: string) => ["community", "game", id] as const,
@@ -82,6 +83,19 @@ export const circuitCompetitionsQuery = (id: string) =>
       readPages<CompetitionView>(`/competitions?detail=LIST&circuitPageId=${encodeURIComponent(id)}`, signal).then(
         competitionsPlayerNames,
       ),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  })
+
+/**
+ * A main event and its published parts, such as its wildcard or show matches, as the lists show them. The page of the
+ * event and the page of each part read the same family.
+ */
+export const eventFamilyQuery = (mainEventId: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.eventFamily(mainEventId),
+    queryFn: ({ signal }) =>
+      readPages<CompetitionView>(`/competitions?detail=LIST&mainEventId=${encodeURIComponent(mainEventId)}`, signal),
     staleTime: 5 * 60_000,
     retry: 1,
   })

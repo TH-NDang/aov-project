@@ -1,5 +1,6 @@
+import { BUILD_ITEM_SLOTS, fitBuildSlots, type BuildItemGroup } from "@aov/ui/lib/build-items"
 import { ITEM_STATS } from "@aov/ui/lib/item-description"
-import { BUILD_ITEM_SLOTS, isEmptyBuild, readBuildQuery, type BuildQuery } from "../../../lib/build-address.ts"
+import { isEmptyBuild, readBuildQuery, type BuildQuery } from "../../../lib/build-address.ts"
 import type { PageTotal } from "./arcana-page-model.ts"
 
 /** The parts of a build, in the order the game's Prepare screen lists them; the address names the open one (`part=`). */
@@ -15,15 +16,21 @@ export function sameBuild(a: BuildQuery, b: BuildQuery) {
 }
 
 /**
- * The six item slots from the address; an unknown code leaves its slot empty. One item may fill several slots, as
- * builds of the game's own recommendations do.
+ * The six item slots from the address; an unknown code leaves its slot empty, and so does an item the slots before it
+ * do not allow beside them, such as a second pair of boots. One item may fill several slots, as builds of the game's
+ * own recommendations do. `itemOf` gives the shop group of a known code and nothing for an unknown one.
  */
-export function readBuildItems(value: string | null, known: (code: string) => boolean): (string | null)[] {
+export function readBuildItems(
+  value: string | null,
+  itemOf: (code: string) => BuildItemGroup | undefined,
+): (string | null)[] {
   const codes = (value ?? "").split(",").slice(0, BUILD_ITEM_SLOTS)
-  return Array.from({ length: BUILD_ITEM_SLOTS }, (_, at) => {
+  const slots = Array.from({ length: BUILD_ITEM_SLOTS }, (_, at) => {
     const code = codes[at]?.trim()
-    return code && known(code) ? code : null
+    const item = code ? itemOf(code) : undefined
+    return code && item ? { code, ...item } : null
   })
+  return fitBuildSlots(slots).map((slot) => slot?.code ?? null)
 }
 
 /**

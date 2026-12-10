@@ -6,6 +6,8 @@ import { changeFieldLabel, changeSkillKey, changeSkillLabel, type HeroChangeItem
 import type { HeroDetail, PublicSkill } from "../lib/hero-api"
 import { SkillIcon } from "./hero-skill-icon"
 import { readChangeValues, writtenForReaders, type LevelTable } from "../lib/change-values"
+import { changeEffectLabel, changeMovement, fieldPolarity, skillRankCountOfKey } from "@aov/ui/lib/change-direction"
+import { skillRankCount } from "@aov/ui/lib/skill-rank-values"
 import "./change-list.css"
 
 /** A before and an after this short together read as "a → b" on one line; longer ones take a line each. */
@@ -20,8 +22,8 @@ export function ChangeKind({ kind, className }: { kind?: string | null; classNam
   )
 }
 
-/** "a → b": the old value quiet, the new one strong. */
-function Shift({ before, after }: { before: string; after: string }) {
+/** "a → b": the old value quiet, the new one strong, in the colour of what it did to the hero when that is known. */
+function Shift({ before, after, effect }: { before: string; after: string; effect?: string | null }) {
   const { locale } = useWikiContext()
   return (
     <>
@@ -30,7 +32,9 @@ function Shift({ before, after }: { before: string; after: string }) {
         →
       </span>
       <span className="sr-only">{wikiText(locale, "thành", "to")}</span>
-      <span className="wiki-change-new">{after}</span>
+      <span className="wiki-change-new" data-effect={effect || undefined}>
+        {after}
+      </span>
     </>
   )
 }
@@ -54,13 +58,16 @@ function Formula({ value }: { value: string }) {
   )
 }
 
-/** Before and after, side by side when both are short, otherwise one above the other with the values lined up. */
-function ValuePair({ before, after }: { before: string; after: string }) {
+/**
+ * Before and after, side by side when both are short, otherwise one above the other with the values lined up. The new
+ * value takes the colour of what it did to the hero when its numbers say so.
+ */
+function ValuePair({ before, after, effect }: { before: string; after: string; effect?: string | null }) {
   const text = useWikiText()
   if (before.length + after.length <= INLINE_PAIR)
     return (
       <p className="wiki-change-values">
-        <Shift before={before} after={after} />
+        <Shift before={before} after={after} effect={effect} />
       </p>
     )
   return (
@@ -73,7 +80,7 @@ function ValuePair({ before, after }: { before: string; after: string }) {
       </div>
       <div data-side="after">
         <dt>{text("Sau", "After")}</dt>
-        <dd>
+        <dd data-effect={effect || undefined}>
           <Formula value={after} />
         </dd>
       </div>
@@ -87,6 +94,7 @@ function ValuePair({ before, after }: { before: string; after: string }) {
  */
 function LevelView({ label, table }: { label: string; table: LevelTable }) {
   const text = useWikiText()
+  const { locale } = useWikiContext()
   const sides = [
     { key: "before" as const, name: text("Trước", "Before") },
     { key: "after" as const, name: text("Sau", "After") },
@@ -117,14 +125,22 @@ function LevelView({ label, table }: { label: string; table: LevelTable }) {
             {sides.map((side) => (
               <tr key={side.key} data-side={side.key}>
                 <th scope="row">{side.name}</th>
-                {table.rows[side.key].map((value, index) => (
-                  <td key={index} data-changed={table.rows.changed[index] || undefined}>
-                    {value}
-                    {side.key === "after" && table.rows.changed[index] && (
-                      <span className="sr-only"> · {text("Đã đổi", "Changed")}</span>
-                    )}
-                  </td>
-                ))}
+                {table.rows[side.key].map((value, index) => {
+                  const changed = table.rows.changed[index]
+                  const effect = side.key === "after" && changed ? table.rows.effects[index] : null
+                  return (
+                    <td key={index} data-changed={changed || undefined} data-effect={effect || undefined}>
+                      {value}
+                      {side.key === "after" && changed && (
+                        <span className="sr-only">
+                          {" "}
+                          · {text("Đã đổi", "Changed")}
+                          {effect && `, ${changeEffectLabel(effect, locale)}`}
+                        </span>
+                      )}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -136,7 +152,11 @@ function LevelView({ label, table }: { label: string; table: LevelTable }) {
             <div key={share.key}>
               <dt>{share.name}</dt>
               <dd>
-                {share.before === share.after ? share.after : <Shift before={share.before} after={share.after} />}
+                {share.before === share.after ? (
+                  share.after
+                ) : (
+                  <Shift before={share.before} after={share.after} effect={share.effect} />
+                )}
               </dd>
             </div>
           ))}
@@ -173,7 +193,11 @@ function ChangeRow({
         (change.type === "HERO_OTHER_CHANGE" ? null : text("Cơ chế", "Mechanic")))
   // A hero without a public profile has no skill record, but the key still tells the slot and so the number of levels.
   const rankSkill = skill ?? (change.skillKey ? { skillKey: change.skillKey, kind: "ACTIVE" } : undefined)
-  const read = valueKey && label ? readChangeValues(change, rankSkill, label, locale) : null
+  const polarity = fieldPolarity(valueKey)
+  const read = valueKey && label ? readChangeValues(change, rankSkill, label, locale, polarity) : null
+  // The new value takes the colour of what its numbers did to the hero; the mark stays the line's own label.
+  const ranks = change.statKey && !change.fieldKey ? 1 : (skillRankCount(skill) ?? skillRankCountOfKey(change.skillKey))
+  const movement = changeMovement(change, ranks)
   const table = read?.view === "levels" || byLevel ? read?.table : undefined
   const mark =
     marked && change.changeKind && change.changeKind !== "OTHER" ? (
@@ -189,7 +213,13 @@ function ChangeRow({
       table ? (
         <LevelView label={label} table={table} />
       ) : (
-        read.view === "pair" && <ValuePair before={read.before} after={read.after} />
+        read.view === "pair" && (
+          <ValuePair
+            before={read.before}
+            after={read.after}
+            effect={movement?.effect === "BUFF" || movement?.effect === "NERF" ? movement.effect : null}
+          />
+        )
       )
     ) : null
   // A value that grows by skill level reads as one line first; its table opens on request.

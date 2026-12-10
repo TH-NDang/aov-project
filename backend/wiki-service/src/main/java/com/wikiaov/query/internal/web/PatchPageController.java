@@ -63,6 +63,28 @@ public class PatchPageController implements PatchPageApi {
         return current(pages.changes(id, region, locale, domain, patchVariantId, page, size), request);
     }
 
+    @Override
+    @GetMapping(path = "/test-server", version = "1")
+    public ResponseEntity<PageSlice<PublishedPatch>> testServer(@RequestParam(defaultValue = "VN") String region,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("region", "locale", "page", "size"));
+        return current(pages.testServer(region, locale, page, size), request);
+    }
+
+    @Override
+    @GetMapping(path = "/test-server/{variantId}/changes", version = "1")
+    public ResponseEntity<PatchChangesPage> testServerChanges(@PathVariable UUID variantId,
+            @RequestParam(defaultValue = "VN") String region,
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale,
+            @RequestParam(defaultValue = "HERO") String domain,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size,
+            HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("region", "locale", "domain", "page", "size"));
+        return current(pages.testServerChanges(variantId, region, locale, domain, page, size), request);
+    }
+
     private <T> ResponseEntity<T> current(T body, HttpServletRequest request) {
         return PublicResponses.current(body, new ServletWebRequest(request), json);
     }

@@ -342,6 +342,34 @@ test("an arcana page lists each stone once, red, purple then green, the stone pl
   )
 })
 
+test("stones of a colour whose stats are known sit with those that look alike, in the game's order", () => {
+  const stats = (id: string, ...statKeys: string[]) => ({ ...reference(id, 3), color: "RED", statKeys })
+  const stones = catalogOf({
+    arcana: [
+      stats("sword", "physical-attack", "armor-penetration"),
+      stats("crown", "critical-chance"),
+      stats("sigil", "magic-attack"),
+      { ...reference("unknown", 3), color: "RED" },
+    ],
+  })
+  const player = seat({
+    arcana: {
+      status: "KNOWN",
+      entries: [
+        { selection: { id: "sword" }, count: 5 },
+        { selection: { id: "unknown" }, count: 1 },
+        { selection: { id: "sigil" }, count: 2 },
+        { selection: { id: "crown" }, count: 2 },
+      ],
+    },
+  })
+
+  assert.deepEqual(
+    arcanaStones(player, stones).map((stone) => stone.selection.id),
+    ["crown", "sigil", "sword", "unknown"],
+  )
+})
+
 test("an arcana wheel holds each colour in ten slots, a stone in as many as the page holds of it", () => {
   const stones = catalogOf({ arcana: [{ ...reference("blood", 3), color: "RED" }] })
   const wheel = arcanaWheel(

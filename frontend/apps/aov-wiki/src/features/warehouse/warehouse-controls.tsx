@@ -373,7 +373,7 @@ function ItemControls({ search, onSearch, entries, groups, group, onFilters, ite
  * The arcana controls work as the item ones do: a search that also finds stats and says how many arcana it leaves, and
  * the same stat filter with how many arcana each stat would leave. The colors follow, as the item groups do.
  */
-function ArcanaControls({ search, onSearch, entries, allEntries, group, params, onFilters }: ControlsProps) {
+function ArcanaControls({ search, onSearch, entries, group, params, onFilters }: ControlsProps) {
   const { locale } = useWikiContext()
   const compact = usePageLayout() === "compact"
   const text = useWikiText()
@@ -404,7 +404,7 @@ function ArcanaControls({ search, onSearch, entries, allEntries, group, params, 
       </Chip>
       {ARCANA_COLORS.map((color) => (
         <Chip key={color} pressed={filters.color === color} onClick={() => onFilters({ color, group: null })}>
-          <ArcanaColorArt color={color} entries={allEntries} />
+          <ArcanaColorArt color={color} />
           {arcanaColorName(color, locale)}
         </Chip>
       ))}

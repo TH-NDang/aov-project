@@ -310,6 +310,16 @@
 .wiki-map-marker[data-dim] {
   opacity: 0.3;
 }
+/* Every place of the object a list entry points at glows gold, so the reader sees where it stands. */
+.wiki-map-marker[data-glow] {
+  z-index: 3;
+}
+.wiki-map-marker[data-glow] .wiki-map-marker-face {
+  transform: scale(1.22);
+  box-shadow:
+    0 0 0 2px var(--aov-wiki-gold-bright),
+    0 0 16px 4px color-mix(in srgb, var(--aov-wiki-gold) 60%, transparent);
+}
 .wiki-map-marker:focus-visible,
 .wiki-map-lane-mark:focus-visible,
 .wiki-map-area-name:focus-visible {

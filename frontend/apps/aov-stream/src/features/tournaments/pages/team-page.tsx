@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, Navigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import { useArrived } from "@aov/ui/hooks/use-arrived"
 import type { RosterMembershipContent } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
@@ -13,13 +14,14 @@ import { EntityPageLink } from "../../../components/go-link"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
-import { communityApi } from "../../../lib/community-api"
-import { communityKeys } from "../../../lib/community-keys"
+import { entityPageQuery } from "../../../lib/community-queries"
 import { matchStrip } from "../../../lib/competition-model"
+import { eventFamilies } from "../../../lib/event-families"
 import { competitionLineup } from "../../../lib/lineup-model"
 import { isTitleSeason, teamProfile, type TeamProfile } from "../../../lib/participant-model"
 import { competitionQuery, teamCompetitionsQuery } from "../../../lib/tournament-api"
@@ -43,13 +45,11 @@ const SEASONS = 12
 export function TeamPage() {
   const { id = "" } = useParams()
   const { text } = useStreamLocale()
-  const page = useQuery({
-    queryKey: communityKeys.entityPage("TEAM", id),
-    queryFn: () => communityApi.pageByEntity("TEAM", id),
-    retry: false,
-    staleTime: 60_000,
-  })
+  const page = useQuery(entityPageQuery("TEAM", id))
   const competitions = useQuery(teamCompetitionsQuery(id))
+  const waiting = competitions.isPending || page.isPending
+  // What replaces the skeleton fades in rather than jumping into place.
+  const arrived = useArrived(waiting)
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? teamProfile(competitions.data, id) : null
   return (
@@ -71,13 +71,9 @@ export function TeamPage() {
           }
           noindex={!profile && competitions.isSuccess && !page.isPending}
         />
-        <div className="cp-container pt-page">
-          {competitions.isPending || page.isPending ? (
-            <div
-              className="hub-skeleton-rows"
-              role="status"
-              aria-label={text("Đang tải đội tuyển", "Loading the team")}
-            />
+        <div className="cp-container pt-page" data-arrived={arrived || undefined}>
+          {waiting ? (
+            <PageSkeleton shape="profile" label={text("Đang tải đội tuyển", "Loading the team")} />
           ) : competitions.isError ? (
             <div className="hub-state" role="alert">
               <h1>{text("Chưa tải được đội tuyển", "The team could not be loaded")}</h1>
@@ -112,12 +108,14 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
   const followers = useEntityFollow("teams", id)
   const entries = seasons.flatMap((season) => season.entries)
   const strip = matchStrip(entries, now, 4, layout === "compact" ? 4 : 8).slice(0, layout === "compact" ? 4 : 8)
-  const shown = open ? seasons : seasons.slice(0, SEASONS)
+  // A wildcard or a show match counts and stands with its main event.
+  const events = eventFamilies(seasons, (season) => season.view)
+  const shown = open ? events : events.slice(0, SEASONS)
   const figures: HeadFigure[] = [
     ...(titles
       ? [{ value: String(titles), label: text("lần vô địch", titles === 1 ? "title" : "titles"), title: true }]
       : []),
-    { value: String(seasons.length), label: text("giải đã tham gia", "tournaments played") },
+    { value: String(events.length), label: text("giải đã tham gia", "tournaments played") },
     ...(won + lost ? [{ value: `${won}–${lost}`, label: text("thắng – thua", "won – lost") }] : []),
     ...(followers.data?.followers
       ? [
@@ -179,18 +177,20 @@ function TeamContent({ id, profile }: { id: string; profile: TeamProfile }) {
           </div>
         </Part>
       )}
-      <Part title={text("Giải đã tham dự", "Tournaments played")} note={seasons.length.toLocaleString(languageTag)}>
+      <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
-          {shown.map(({ view, place, record }) => (
-            <SeasonLine key={view.id} view={view} place={place}>
-              {record.played > 0 &&
-                text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
-            </SeasonLine>
-          ))}
+          {shown.flatMap(({ head, parts }) =>
+            [head, ...parts].map(({ view, place, record }) => (
+              <SeasonLine key={view.id} view={view} place={place} main={view === head.view ? undefined : head.view}>
+                {record.played > 0 &&
+                  text(`${record.won} thắng, ${record.lost} thua`, `${record.won} won, ${record.lost} lost`)}
+              </SeasonLine>
+            )),
+          )}
         </ul>
         <FoldButton
-          fold={{ folds: seasons.length > SEASONS, open, toggle: () => setOpen(!open) }}
-          more={text(`Xem thêm ${seasons.length - SEASONS} giải`, `Show ${seasons.length - SEASONS} more`)}
+          fold={{ folds: events.length > SEASONS, open, toggle: () => setOpen(!open) }}
+          more={text(`Xem thêm ${events.length - SEASONS} giải`, `Show ${events.length - SEASONS} more`)}
         />
       </Part>
     </>

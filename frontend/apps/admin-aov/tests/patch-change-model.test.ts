@@ -12,23 +12,40 @@ import {
 } from "../src/features/publishing/model/patch-changes/patch-change-model"
 import type { Content } from "@/lib/hero-types"
 import { formatPatchValue } from "@aov/ui/lib/patch-value"
+import { formulaDisplay } from "@aov/ui/lib/skill-rank-values"
 import { comparisonValue } from "../src/features/publishing/model/assessment/hero-comparison"
 
-test("patch formulas use readable stat names while preserving coefficients, grouping and stored values", () => {
+test("patch formulas read the glossary's way while the stored values stay as recorded", () => {
   const examples = [
-    ["45 + 0.23*physicalAttack", "45 + 0.23 × Công vật lý"],
-    ["110 + 22*(rank-1) + 0.18*physicalAttack", "110 + 22 × (cấp chiêu − 1) + 0.18 × Công vật lý"],
+    ["45 + 0.23*physicalAttack", "45 + 0.23 × Công vật lý", "45 + 23% Công vật lý"],
+    [
+      "110 + 22*(rank-1) + 0.18*physicalAttack",
+      "110 + 22 × (cấp chiêu − 1) + 0.18 × Công vật lý",
+      "110 (+22/cấp chiêu) + 18% Công vật lý",
+    ],
     [
       "500 + 100*(rank-1) + 0.5*magicAttack + 0.05*maxHealth",
       "500 + 100 × (cấp chiêu − 1) + 0.5 × Công phép + 0.05 × Máu tối đa",
+      "500 (+100/cấp chiêu) + 50% Công phép + 5% Máu tối đa",
     ],
-    ["182~364 + 0.28*bonusPhysicalAttack", "182 – 364 + 0.28 × Công vật lý cộng thêm"],
-    ["6 - 0.4*(rank-1)", "6 − 0.4 × (cấp chiêu − 1)"],
-    ["-0.5*magicAttack/(heroLevel+1)", "−0.5 × Công phép ÷ (cấp tướng + 1)"],
+    [
+      "182~364 + 0.28*bonusPhysicalAttack",
+      "182 – 364 + 0.28 × Công vật lý cộng thêm",
+      "182–364 + 28% Công vật lý cộng thêm",
+    ],
+    ["6 - 0.4*(rank-1)", "6 − 0.4 × (cấp chiêu − 1)", "6 (−0.4/cấp chiêu)"],
+    [
+      "90 + 6*heroLevel + 0.14*magicAttack",
+      "90 + 6 × cấp tướng + 0.14 × Công phép",
+      "90 (+6 mỗi cấp tướng) + 14% Công phép",
+    ],
+    // A formula that does not grow evenly keeps the plain operators.
+    ["-0.5*magicAttack/(heroLevel+1)", "−0.5 × Công phép ÷ (cấp tướng + 1)", "−0.5 × Công phép ÷ (cấp tướng + 1)"],
   ]
-  for (const [raw, readable] of examples) {
-    assert.equal(formatPatchValue(raw), readable)
-    assert.equal(comparisonValue(raw), readable)
+  for (const [raw, operators, glossary] of examples) {
+    assert.equal(formatPatchValue(raw), operators)
+    assert.equal(formulaDisplay(raw), glossary)
+    assert.equal(comparisonValue(raw), glossary)
     const payload = changePayload({
       ...emptyRow("SKILL"),
       kind: "BUFF",

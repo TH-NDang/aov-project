@@ -6,16 +6,22 @@ import { backendRequest } from "@/app/auth/session"
 import { confirmAction } from "@/components/confirm-dialog"
 import { errorMessage } from "@/lib/api/errors"
 import { control } from "../editing/fields"
-import { ChangeKindBadge } from "./hero-change-badges"
+import { ChangeKindBadge, KindMismatchNote } from "./hero-change-badges"
+import { changeMovement, fieldPolarity, skillRankCountOfKey } from "@aov/ui/lib/change-direction"
 import { cn } from "@aov/ui/lib/utils"
 import { AdminEntityText } from "../../../terminology/catalog"
 import { selectSkillTranslation } from "../../model/skills/hero-skills"
 import { markDescriptionChanges } from "../../model/patch-changes/patch-description-marks"
 import { SOURCE_LABELS, UNIT_LABELS, isHttpUrl, statLabel } from "../../model/patch-changes/patch-change-model"
 import { skillFieldLabel } from "@/features/publishing/model/skills/skill-field-labels"
-import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import { SkillChangeList } from "../skills/skill-change-list"
-import { compareSkillRanks, mechanicSkillKey, splitSkillRanks } from "@aov/ui/lib/skill-rank-values"
+import {
+  compareSkillRanks,
+  mechanicSkillKey,
+  skillRankCount,
+  splitSkillRanks,
+  formulaDisplay,
+} from "@aov/ui/lib/skill-rank-values"
 import { SkillRankComparison, SkillRankPartsComparison } from "../skills/skill-rank-table"
 import { ROLES, type ChangeSource, type Content, type Role, type Skill } from "@/lib/hero-types"
 import { publishingKeys } from "@/lib/api/publishing-api"
@@ -49,6 +55,31 @@ export interface RecordedChangeSet {
 
 export function KindBadge({ kind, className }: { kind: string; className?: string }) {
   return <ChangeKindBadge kind={kind} className={className} />
+}
+
+/**
+ * The mark of one change line: its own label, a buff in the buff colour and a nerf in the nerf colour, as always. When
+ * its numbers say the opposite of that label, a note says so, so an editor can correct it.
+ */
+function LineMark({ change, skill }: { change: RecordedChange; skill?: Skill }) {
+  const line = {
+    changeKind: change.changeKind,
+    skillKey: typeof change.skillKey === "string" ? change.skillKey : null,
+    fieldKey: typeof change.fieldKey === "string" ? change.fieldKey : null,
+    statKey: typeof change.statKey === "string" ? change.statKey : null,
+    oldValue: change.oldValue,
+    newValue: change.newValue,
+  }
+  const ranks = change.type === "HERO_SKILL_CHANGE" ? (skillRankCount(skill) ?? skillRankCountOfKey(line.skillKey)) : 1
+  const effect = changeMovement(line, ranks)?.effect
+  const opposite =
+    (change.changeKind === "BUFF" && effect === "NERF") || (change.changeKind === "NERF" && effect === "BUFF")
+  return (
+    <>
+      <KindBadge kind={change.changeKind} />
+      {opposite && <KindMismatchNote storedKind={change.changeKind} effect={effect} />}
+    </>
+  )
 }
 
 /** How a change was recorded. Patch notes cite the links of their patch, so a hero's change carries none of its own. */
@@ -131,8 +162,8 @@ export function ChangeLines({
           }
           case "HERO_SKILL_CHANGE": {
             subject = skillFieldLabel(String(change.fieldKey))
-            before = typeof change.oldValue === "string" ? formatPatchValue(change.oldValue) : change.oldValue
-            after = typeof change.newValue === "string" ? formatPatchValue(change.newValue) : change.newValue
+            before = typeof change.oldValue === "string" ? formulaDisplay(change.oldValue) : change.oldValue
+            after = typeof change.newValue === "string" ? formulaDisplay(change.newValue) : change.newValue
             break
           }
           case "HERO_ROLE_CHANGE":
@@ -165,7 +196,7 @@ export function ChangeLines({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="font-medium">{subject}</span>
-                <KindBadge kind={change.changeKind} />
+                <LineMark change={change} skill={skill} />
               </div>
               {detail && <span className="block whitespace-pre-wrap text-muted-foreground">{detail}</span>}
               {change.type === "HERO_MECHANIC_CHANGE" && (
@@ -181,11 +212,17 @@ export function ChangeLines({
                     data={parts}
                     label={skillFieldLabel(String(change.fieldKey))}
                     locale={locale}
+                    polarity={fieldPolarity(String(change.fieldKey))}
                   />
                 </div>
               ) : ranks ? (
                 <div className="mt-2">
-                  <SkillRankComparison data={ranks} label={skillFieldLabel(String(change.fieldKey))} locale={locale} />
+                  <SkillRankComparison
+                    data={ranks}
+                    label={skillFieldLabel(String(change.fieldKey))}
+                    locale={locale}
+                    polarity={fieldPolarity(String(change.fieldKey))}
+                  />
                 </div>
               ) : (
                 (before !== undefined || after !== undefined) &&

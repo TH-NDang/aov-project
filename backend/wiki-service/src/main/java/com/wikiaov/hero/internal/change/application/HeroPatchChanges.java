@@ -216,10 +216,11 @@ public class HeroPatchChanges implements HeroChangeQueries {
         return withForms(HeroPatchChangeViews.render(history.forVariant(variantId, locale)));
     }
 
+    /** Read publicly once the patch is published, or while it is on the game's test server (ADR-052). */
     @Override
     public List<HeroChangeEntry> forVariant(UUID variantId, String locale) {
         HeroValidation.locale(locale);
-        if (!contexts.variant(variantId).published()) {
+        if (!contexts.variant(variantId).published() && !patches.onTestServer(variantId)) {
             return List.of();
         }
         return withForms(HeroPatchChangeViews.render(history.forVariant(variantId, locale)));

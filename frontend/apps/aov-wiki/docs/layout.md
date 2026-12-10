@@ -375,6 +375,14 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   breadcrumb Trang chủ › Ghi chú cập nhật › tên bản, ngày và nguồn công bố; mục lục các tướng và mục thay đổi dính bên phải (dấu loại cạnh mỗi tên có thẻ ghi tên loại khi rê chuột), tô sáng mục
   đang đọc. Trên compact bản cập nhật là trang riêng: nút quay lại nằm trên header, đầu trang có tên bản (`h1`), mục lục thành một hàng cuộn ngang có ảnh
   tướng. Nhảy tới một mục ghi vị trí đó vào địa chỉ để chia sẻ được.
+- Máy chủ thử nghiệm (ADR-052, 10/12/2026): khi có bản ở máy chủ thử nghiệm (`GET /patches/test-server`), phần trưng
+  bày có nút "Thử nghiệm" viền nét đứt màu cảnh báo ở góc (cạnh số bản cập nhật trên điện thoại), và trên danh sách mùa
+  có thẻ `TestServerRow` viền nét đứt: tên bản, nhãn Máy chủ thử nghiệm, ngày mở, ngày dự kiến ra mắt, số tướng theo loại
+  và ảnh tướng viền nét đứt. Cả hai mở `/updates/test-server` (`TestServerPage`), trang dùng lại thân của trang một bản
+  (`PatchContent` với `testServer`): breadcrumb kết thúc ở "Máy chủ thử nghiệm", dưới tên bản là nhãn và hai ngày, đầu
+  nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, dải video tên "Video trải nghiệm" với cổng "Dự
+  kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều bản cùng thử nghiệm thì có hàng chọn
+  bản (`?patch=`); không có bản nào thì trang nói vậy và dẫn về Ghi chú cập nhật.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
 - Mỗi tướng là một thẻ trên nền bề mặt, có vạch xám mảnh bên trái như khối thay đổi ở trang tướng: đầu thẻ là
   ảnh, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt và các thay đổi trải hết

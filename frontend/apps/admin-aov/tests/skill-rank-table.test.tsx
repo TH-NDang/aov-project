@@ -54,7 +54,7 @@ test("skill details show rank columns and comparison toggles retain the changed-
     assert.equal(document.querySelector("thead th:last-child")?.textContent, "Tổng quan")
     assert.deepEqual(
       [...document.querySelectorAll("tbody td:last-child")].map((cell) => cell.textContent),
-      ["8 − 0.5 × (cấp chiêu − 1)", "8 − 0.3 × (cấp chiêu − 1)"],
+      ["8 (−0.5/cấp chiêu)", "8 (−0.3/cấp chiêu)"],
     )
     assert.equal(document.querySelectorAll('[data-rank-changed="true"]').length, 10)
     assert.equal(document.querySelector("tbody td")?.hasAttribute("data-rank-changed"), false)
@@ -62,7 +62,7 @@ test("skill details show rank columns and comparison toggles retain the changed-
       document.querySelector<HTMLButtonElement>('button[aria-label="Xem tóm tắt Hồi chiêu"]')!.click(),
     )
     assert.equal(document.querySelector("table"), null)
-    assert.match(document.body.textContent!, /Trước: 8 − 0\.5 × \(cấp chiêu − 1\)/)
+    assert.match(document.body.textContent!, /Trước: 8 \(−0\.5\/cấp chiêu\)/)
     await act(async () =>
       document.querySelector<HTMLButtonElement>('button[aria-label="Xem bảng chi tiết Hồi chiêu"]')!.click(),
     )

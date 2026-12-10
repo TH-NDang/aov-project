@@ -73,6 +73,74 @@ export function libraryCategoryName(category: LibraryCategory, locale: string) {
   return CATEGORY_NAMES[category][locale === "en-US" ? 1 : 0]
 }
 
+const DAY = 86_400_000
+
+/**
+ * How many days a video stays news on the start of the library, by what it is about. A broadcast or a play ages in
+ * weeks; a skin or a patch with its season; a hero's spotlight, a guide or a story keeps longer. Older videos stay in
+ * the full list of their category.
+ */
+export const LIBRARY_FRESH_DAYS: Readonly<Record<LibraryCategory, number>> = {
+  ESPORTS: 30,
+  HIGHLIGHT: 60,
+  EVENT: 60,
+  OTHER: 60,
+  SKIN: 90,
+  UPDATE: 90,
+  GUIDE: 180,
+  HERO: 365,
+  LORE: 365,
+}
+
+/** Shorts come every day: a month is the start of the library's worth. */
+export const SHORTS_FRESH_DAYS = 30
+
+/** Whether a video went up within `days` of `now`. */
+export const isRecentVideo = (video: Pick<LibraryVideo, "publishedAt">, days: number, now = Date.now()) =>
+  now - Date.parse(video.publishedAt) <= days * DAY
+
+/** The videos of a shelf that are still news: those of its category's {@link LIBRARY_FRESH_DAYS}. */
+export function freshVideos<T extends Pick<LibraryVideo, "publishedAt" | "category">>(
+  videos: readonly T[],
+  now = Date.now(),
+) {
+  return videos.filter((video) => isRecentVideo(video, LIBRARY_FRESH_DAYS[video.category], now))
+}
+
+/** A video list cut where its years change, newest first: each part with the year its videos went up. */
+export function videosByYear<T extends Pick<LibraryVideo, "publishedAt">>(videos: readonly T[]) {
+  const years: { year: number; videos: T[] }[] = []
+  for (const video of videos) {
+    const year = new Date(video.publishedAt).getFullYear()
+    const last = years.at(-1)
+    if (last?.year === year) last.videos.push(video)
+    else years.push({ year, videos: [video] })
+  }
+  return years
+}
+
+// Decoration official channels put around a title: emoji, their joiners and selectors, and the bars of a teaser.
+const EDGE_MARKS =
+  /^[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}▎|·•\-–—]+|[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F3FB}-\u{1F3FF}▎|·•\-–—]+$/gu
+
+const foldName = (text: string) => text.normalize("NFC").toLowerCase()
+
+/**
+ * A title as a card shows it: without the channel name an upload ends with (a dash and the channel's title) and
+ * without the emoji around it. A title that would be left empty stays as it came.
+ */
+export function libraryTitle(video: Pick<LibraryVideo, "title" | "channel">) {
+  let title = video.title.normalize("NFC").trim()
+  const channel = video.channel.title.trim()
+  if (channel) {
+    const tail = foldName(title).lastIndexOf(foldName(channel))
+    if (tail > 0 && tail + channel.length === title.length && /[-–—|]\s*$/.test(title.slice(0, tail)))
+      title = title.slice(0, tail)
+  }
+  const cleaned = title.replace(EDGE_MARKS, "").trim()
+  return cleaned || video.title
+}
+
 export const isLibraryCategory = (value: string | null | undefined): value is LibraryCategory =>
   !!value && value in CATEGORY_NAMES
 

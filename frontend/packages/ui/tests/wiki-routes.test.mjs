@@ -69,6 +69,19 @@ test("an entry without a slug in a language, or an unloaded index, keeps its cod
   assert.equal(localizeWikiPath("/updates/2026-10-30", "vi-VN", lookup), "/vi/cap-nhat/2026-10-30")
 })
 
+test("the test server page of the patch notes is written in each language and reads back", () => {
+  assert.equal(localizeWikiPath("/updates/test-server", "vi-VN", lookup), "/vi/cap-nhat/may-chu-thu-nghiem")
+  assert.equal(localizeWikiPath("/updates/test-server", "en-US", lookup), "/en/updates/test-server")
+  assert.deepEqual(readWikiAddress("/vi/cap-nhat/may-chu-thu-nghiem", lookup), {
+    kind: "page",
+    locale: "vi-VN",
+    internalPath: "/updates/test-server",
+    canonical: "/vi/cap-nhat/may-chu-thu-nghiem",
+  })
+  assert.equal(readWikiAddress("/vi/cap-nhat/test-server", lookup).canonical, "/vi/cap-nhat/may-chu-thu-nghiem")
+  assert.equal(readWikiAddress("/en/updates/may-chu-thu-nghiem", lookup).canonical, "/en/updates/test-server")
+})
+
 test("an id, a legacy code and an earlier slug all give the current slug", () => {
   assert.equal(localizeWikiPath("/hero/6f1c0d1e-0000-4000-8000-000000000001", "vi-VN", lookup), "/vi/tuong/ngo-khong")
   assert.equal(

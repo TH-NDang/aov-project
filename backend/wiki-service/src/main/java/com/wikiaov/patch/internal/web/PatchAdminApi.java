@@ -7,6 +7,7 @@ import com.wikiaov.patch.internal.application.PatchCommands.Release;
 import com.wikiaov.patch.internal.application.PatchCommands.ReleasePlan;
 import com.wikiaov.patch.internal.application.PatchCommands.Ruleset;
 import com.wikiaov.patch.internal.application.PatchCommands.SeasonPatch;
+import com.wikiaov.patch.internal.application.PatchCommands.TestServer;
 import com.wikiaov.patch.internal.application.PatchCommands.Title;
 import com.wikiaov.patch.internal.application.PatchCommands.Variant;
 import com.wikiaov.patch.internal.application.PatchCommands.VariantSeason;
@@ -97,6 +98,12 @@ public interface PatchAdminApi {
             @ApiResponse(responseCode = "204", description = "Successful operation; no response body.", content = @Content)
     })
     void publish(@Parameter(description = "Id identifier.") UUID id);
+
+    @Operation(operationId = "patchAdminApi_testServer", summary = "Test server - patch admin", description = "Records the day the game's test server opened a patch variant, or clears it with a null day (ADR-052). From that day until the patch comes out in a market, the Wiki lists it with its recorded changes on the market's test server page, published or not. Repeating the same day is a no-op. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Direct authorization checks: hasAuthority('patch:publish').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+            @ApiResponse(responseCode = "204", description = "Successful operation; no response body.", content = @Content)
+    })
+    void testServer(@Parameter(description = "Id identifier.") UUID id,
+            @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid TestServer body);
 
     @Operation(operationId = "patchAdminApi_season", summary = "Season - patch admin", description = "Puts an existing unseasoned patch variant into a season without moving it in the ruleset. The season order of the ruleset's patches must stay intact and every release must fit the season's market schedule; releases without a season join it. Repeating the same season is a no-op; another season answers 409. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules. Direct authorization checks: hasAuthority('patch:write') and hasAuthority('patch:publish').", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "204", description = "Successful operation; no response body.", content = @Content)

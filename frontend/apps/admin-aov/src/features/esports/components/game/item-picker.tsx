@@ -90,6 +90,19 @@ export type ShopBrowse = { tabs: ShopTab[]; tab: string; onTab: (tab: string) =>
 const NOTHING_SEEN: SeenItem[] = []
 const NOTHING_SUGGESTED: Suggested[] = []
 
+/** Whether an item may be picked here, at the second it was seen: what may not is not shown at all. */
+export type Offers = (item: Reference, atSeconds: number | null) => boolean
+
+const offeredOnly = (groups: Group[], offers: Offers | undefined) =>
+  offers
+    ? groups
+        .map((group) => ({
+          ...group,
+          options: group.options.filter((option) => offers(option.item, option.atSeconds)),
+        }))
+        .filter((group) => group.options.length)
+    : groups
+
 const finePointer = () => !window.matchMedia?.("(pointer: coarse)").matches
 
 /** The option a key leads to: beside it, or above or below it as the grid lies on screen. */
@@ -124,6 +137,7 @@ export function ItemPicker({
   suggested = NOTHING_SUGGESTED,
   partsOf = null,
   shop = null,
+  offers,
   message,
   footer,
   onPick,
@@ -142,6 +156,11 @@ export function ItemPicker({
   partsOf?: Selection | null
   /** The groups of the shop to browse by; without them the catalogue is one list by tier. */
   shop?: ShopBrowse | null
+  /**
+   * What the game still allows beside what the player holds, as the build rules say; the rest is not shown, and a tab
+   * with nothing left to offer goes with it.
+   */
+  offers?: Offers
   /** Why the last pick was refused. */
   message?: string | null
   footer?: ReactNode
@@ -159,19 +178,31 @@ export function ItemPicker({
   const [searching, setSearching] = useState(false)
   const browsing = !!tabs && !searching
 
-  const tabList = tabs?.tabs
-  const tab = tabs?.tab
-  const groups = useMemo(
+  const allTabs = tabs?.tabs
+  // A tab with nothing the player may take now is left out; the one open then falls back to the first shown.
+  const tabList = useMemo(
+    () =>
+      allTabs && offers
+        ? allTabs.filter((entry) =>
+            shopGroups(index, allTabs, entry.code).some((group) => group.items.some((item) => offers(item, null))),
+          )
+        : allTabs,
+    [allTabs, offers, index],
+  )
+  const tab = tabList?.some((entry) => entry.code === tabs?.tab) ? tabs?.tab : tabList?.[0]?.code
+  const found = useMemo(
     () =>
       browsing && tabList && tab != null
         ? tabGroups(index, seen, suggested, tabList, tab)
         : pickerGroups(index, seen, suggested, query, partsOf),
     [browsing, tabList, tab, index, seen, suggested, query, partsOf],
   )
+  const groups = useMemo(() => offeredOnly(found, offers), [found, offers])
   const options = groups.flatMap((group) => group.options)
   const typed = browsing ? "" : query.trim()
   const exact = index.items.some((item) => nameKey(item.name) === nameKey(typed))
-  const why = options.length || browsing ? null : unlisted(index, query, partsOf)
+  // A search that found only what the rules keep out says so, rather than that nothing matched.
+  const why = options.length || browsing ? null : found.length ? "ONE" : unlisted(index, query, partsOf)
   const at = options.findIndex((option) => option.key === marked)
   const optionId = (option: Option) => `${id}-${option.key}`
   // A shop opens on its pictures, a list on its search; later the focus is where the hand put it.
@@ -200,7 +231,9 @@ export function ItemPicker({
     if (!walking) setMarked(null)
   }
   const search = (text: string) => {
-    const found = pickerGroups(index, seen, suggested, text, partsOf).flatMap((group) => group.options)
+    const found = offeredOnly(pickerGroups(index, seen, suggested, text, partsOf), offers).flatMap(
+      (group) => group.options,
+    )
     const meant = found.find((option) => beginsWith(option.item, text)) ?? found[0]
     setQuery(text)
     setMarked(text.trim() && meant ? meant.key : null)
@@ -239,8 +272,9 @@ export function ItemPicker({
     const tab = event.target.closest<HTMLElement>('[role="tab"]')
     if (tab && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
       event.preventDefault()
-      const from = tabs.tabs.findIndex((entry) => entry.code === tab.dataset.tab)
-      const next = tabs.tabs[(from + (event.key === "ArrowLeft" ? -1 : 1) + tabs.tabs.length) % tabs.tabs.length]!
+      const shown = tabList ?? tabs.tabs
+      const from = shown.findIndex((entry) => entry.code === tab.dataset.tab)
+      const next = shown[(from + (event.key === "ArrowLeft" ? -1 : 1) + shown.length) % shown.length]!
       browse(next.code)
       list.current?.parentElement?.querySelector<HTMLElement>(`[data-tab="${CSS.escape(next.code)}"]`)?.focus()
       return
@@ -308,7 +342,12 @@ export function ItemPicker({
               </button>
             </div>
           ) : (
-            <ShopTabs tabs={tabs.tabs} tab={tabs.tab} onTab={browse} onSearch={() => setSearching(true)} />
+            <ShopTabs
+              tabs={tabList ?? tabs.tabs}
+              tab={tab ?? tabs.tab}
+              onTab={browse}
+              onSearch={() => setSearching(true)}
+            />
           )}
           {message && (
             <p role="alert" className="mx-2 mb-2 rounded-md bg-destructive/10 px-2 py-1 text-xs text-destructive">

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import type { Catalog, EnchantmentAllocation, Loadout, Reference } from "@aov/community-contracts"
 import { ChevronRight, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import { secondaryOffer } from "@aov/ui/lib/enchantment-set"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmAction } from "@/components/confirm-dialog"
 import {
@@ -493,7 +494,6 @@ function Places({
       entry,
     }))
   const close = () => setOpen(null)
-  const others = branches.filter((code) => code !== main)
 
   /** What a place offers: tier III of every branch, a lower tier of the main branch, or the secondary picks. */
   const choices = (place: Place) => {
@@ -515,18 +515,9 @@ function Places({
           onPick={(emblem) => void onMain(emblem).then((done) => done && close())}
         />
       )
-    // The first place takes a tier I of any branch but the main one; the second, what goes with the first: the tier II
-    // of its branch or a tier I of another.
+    // What a secondary place offers is the shared pairing rule's, the same the Wiki's set screen asks.
     const at: SecondaryPlace = place.tier === 2 ? 1 : 0
-    const groups =
-      at === 0
-        ? others.map((branch) => ({ branch, tier: 1 }))
-        : first
-          ? [
-              ...(first.branchCode ? [{ branch: first.branchCode, tier: 2 }] : []),
-              ...others.filter((branch) => branch !== first.branchCode).map((branch) => ({ branch, tier: 1 })),
-            ]
-          : []
+    const groups = secondaryOffer(at, main, first, branches)
     return (
       <SecondaryEmblems
         catalog={catalog}

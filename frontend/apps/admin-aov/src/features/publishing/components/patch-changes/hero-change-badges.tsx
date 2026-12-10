@@ -68,6 +68,20 @@ export function ChangeKindBadge({
   )
 }
 
+/** A line labelled the opposite of what its numbers did, so an editor can correct the label. */
+export function KindMismatchNote({ storedKind, effect }: { storedKind: string; effect: "BUFF" | "NERF" }) {
+  const stored = kindStyles[normalizeChangeKind(storedKind)].label
+  return (
+    <span
+      role="note"
+      className="type-meta inline-flex items-center gap-1 text-(--aov-warning)"
+      title={`Nhãn đang ghi "${stored}" nhưng số liệu cho thấy "${kindStyles[effect].label}".`}
+    >
+      Nhãn ghi "{stored}", số liệu ngược lại
+    </span>
+  )
+}
+
 export function ChangeKindBadges({
   kinds,
   compact = false,

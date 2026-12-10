@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react"
-import { BadgeCheck, ExternalLink, Flag, Minus, Pencil, Plus, X } from "lucide-react"
+import { BadgeCheck, ExternalLink, Flag, Pencil, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
-import { Input } from "@aov/ui/components/input"
 import { Switch } from "@aov/ui/components/switch"
 import { Textarea } from "@aov/ui/components/textarea"
+import { itemFits } from "@aov/ui/lib/build-items"
 import { cn } from "@aov/ui/lib/utils"
 import { errorMessage } from "@/lib/api/errors"
 import { useSourceUrl } from "../files/source-links"
@@ -21,6 +21,7 @@ import { ReferencePicker, type BuildReferences } from "./build-references"
 import { BuildParts } from "./build-parts"
 import { useReviewBuild } from "./use-builds"
 import { BuildEnchantmentSet } from "./build-enchantment-set"
+import { BuildArcanaPage } from "./build-arcana-page"
 
 /**
  * One part of the build. The label sits beside the icons when the card is wide and above them when it is not, so the
@@ -55,6 +56,9 @@ function Editor({
   const set = (change: Partial<BuildDraft>) => setDraft((current) => ({ ...current, ...change }))
   const at = <T,>(list: T[], index: number, value: T) =>
     list.map((entry, position) => (position === index ? value : entry))
+  /** What the other item slots hold, beside which a slot's item must fit. */
+  const held = (slot: number) =>
+    draft.items.map((id, position) => (id && position !== slot ? { group: references.itemGroup(id) } : null))
   return (
     <form
       className="grid gap-3"
@@ -71,6 +75,8 @@ function Editor({
             value={id}
             references={references}
             label={`Trang bị ô ${index + 1}`}
+            // No second pair of boots, jungle or support item beside the other slots, by the shared build rules.
+            filter={(entity) => itemFits(held(index), { group: references.itemGroup(entity.id) })}
             onChange={(value) => set({ items: at(draft.items, index, value) })}
           />
         ))}
@@ -80,53 +86,9 @@ function Editor({
         <span className="type-label text-muted-foreground">Phù hiệu</span>
         <BuildEnchantmentSet value={draft.enchantments} onChange={(enchantments) => set({ enchantments })} />
       </div>
+      {/* The page is filled color by color, as the shared page rules allow: ten pieces of each color. */}
       <Row label="Ngọc">
-        {draft.arcana.map((entry, index) => (
-          <span key={index} className="inline-flex items-center gap-1 rounded-md border px-1">
-            <ReferencePicker
-              kind="arcana"
-              value={entry.arcanaId}
-              references={references}
-              label={`Ngọc ${index + 1}`}
-              round
-              filter={references.onArcanaPage}
-              onChange={(value) => set({ arcana: at(draft.arcana, index, { ...entry, arcanaId: value }) })}
-            />
-            <Input
-              type="number"
-              min={1}
-              max={10}
-              value={entry.quantity}
-              aria-label={`Số lượng ngọc ${index + 1}`}
-              className="h-8 w-14"
-              onChange={(event) =>
-                set({
-                  arcana: at(draft.arcana, index, {
-                    ...entry,
-                    quantity: Math.min(10, Math.max(1, Number(event.target.value) || 1)),
-                  }),
-                })
-              }
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`Bỏ ngọc ${index + 1}`}
-              onClick={() => set({ arcana: draft.arcana.filter((_, position) => position !== index) })}
-            >
-              <Minus className="size-4" />
-            </Button>
-          </span>
-        ))}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => set({ arcana: [...draft.arcana, { arcanaId: null, quantity: 10 }] })}
-        >
-          <Plus className="size-4" /> Thêm ngọc
-        </Button>
+        <BuildArcanaPage value={draft.arcana} references={references} onChange={(arcana) => set({ arcana })} />
       </Row>
       <Row label="Phụ trợ">
         <ReferencePicker
