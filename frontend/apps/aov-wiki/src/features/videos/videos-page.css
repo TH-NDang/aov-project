@@ -321,3 +321,31 @@
     gap: 8px;
   }
 }
+
+/* Videos on their way at the end of a grid: the still and a line of its title, one gap under the last row. */
+.wiki-vids-more {
+  margin-top: 18px;
+}
+.wiki-vids-ghost {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.wiki-vids-ghost-still {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--aov-radius-card);
+}
+.wiki-vids-more[data-shape="tall"] .wiki-vids-ghost-still {
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+}
+.wiki-vids-ghost-line {
+  width: 70%;
+  height: 14px;
+  border-radius: 4px;
+}
+@media (max-width: 899.98px) {
+  .wiki-vids-more[data-shape="tall"] {
+    margin-top: 8px;
+  }
+}

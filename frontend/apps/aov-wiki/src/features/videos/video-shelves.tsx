@@ -143,7 +143,25 @@ export function VideoGrid({
           </li>
         ))}
       </ul>
-      <InfiniteScroll query={query} label={text("Đang tải thêm video", "Loading more videos")} />
+      <InfiniteScroll
+        query={query}
+        label={text("Đang tải thêm video", "Loading more videos")}
+        placeholder={<VideoGridPlaceholder shape={shape} />}
+      />
     </>
+  )
+}
+
+/** Cards in the shape of the grid's that hold the place of the videos on their way. */
+function VideoGridPlaceholder({ shape }: { shape: "tall" | "wide" }) {
+  return (
+    <ul className="wiki-vids-grid wiki-vids-more" data-shape={shape}>
+      {Array.from({ length: shape === "tall" ? 6 : 4 }, (_, index) => (
+        <li key={index} className="wiki-vids-ghost">
+          <span className="wiki-vids-ghost-still wiki-skeleton" />
+          {shape === "wide" && <span className="wiki-vids-ghost-line wiki-skeleton" />}
+        </li>
+      ))}
+    </ul>
   )
 }
