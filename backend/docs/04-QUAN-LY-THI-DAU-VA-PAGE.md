@@ -663,6 +663,9 @@ giải lặp lại một giải nhiều lần. Người dùng yêu cầu bỏ c�
 - `GET /admin/tournaments/parts?parentId=` trả các phần chưa xóa của một giải chính; bỏ `parentId` thì trả mọi phần. Mỗi
   dòng gồm `{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn}`, xếp theo giải chính, rồi
   ngày bắt đầu, rồi tên.
+- `GET /competitions?mainEventId=` trả giải chính đó cùng các phần chưa xóa đã công bố của nó, như mọi bộ lọc khác của
+  danh sách công khai (nhận cả `detail=LIST`). Phần được đọc từ danh sách giải, nên phần gắn sau khi đã công bố vẫn có
+  mặt. Stream dùng nó để trang giải chính và trang của từng phần cùng hiện hàng "Các phần" và mục "Các phần của giải".
 - Ô chọn giải cho trận, đội hình và thành tích vẫn liệt kê cả các phần (`level=ALL`), vì trận và đội hình thuộc về
   từng phần. Ô chọn giải chính dùng `level=MAIN`.
 - Mùa của một tổ chức hoặc hệ thống giải (`GET /admin/competitions` có lọc trang, `GET /admin/competitions/page-stats`):
