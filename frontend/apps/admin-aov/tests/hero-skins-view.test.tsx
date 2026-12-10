@@ -80,11 +80,13 @@ async function view(
     hero: null,
     skins: [
       {
+        heroId: "hero-1",
         skinKey: "a",
         releasedOn: "2026-11-01",
         datePrecision: "MONTH",
-        sourceUrl: "https://www.youtube.com/watch?v=a",
+        sources: [{ kind: "OFFICIAL_VIDEO", url: "https://www.youtube.com/watch?v=a", note: "Trailer" }],
         note: null,
+        reviewedAt: null,
         version: 3,
         updatedAt: "2026-12-09T00:00:00Z",
       },
@@ -113,6 +115,15 @@ async function view(
       saves.push({ path, body })
       const saved = { ...body, skinKey: releasePath[1], version: 1, updatedAt: "2026-12-10T00:00:00Z" } as ReleaseDate
       releases = { ...releases, skins: [...releases.skins.filter((row) => row.skinKey !== releasePath[1]), saved] }
+      return Response.json(saved)
+    }
+    const reviewPath = /^\/admin\/heroes\/hero-1\/releases\/skins\/([^/?]+)\/review\?region=VN$/.exec(path)
+    if (reviewPath && init?.method === "PUT") {
+      const body = JSON.parse(String(init.body)) as { reviewed: boolean }
+      saves.push({ path, body })
+      const reviewed = releases.skins.find((row) => row.skinKey === reviewPath[1])!
+      const saved = { ...reviewed, reviewedAt: body.reviewed ? "2026-12-10T09:00:00Z" : null, version: 4 }
+      releases = { ...releases, skins: [...releases.skins.filter((row) => row.skinKey !== reviewPath[1]), saved] }
       return Response.json(saved)
     }
     if (path === "/admin/heroes/hero-1/releases?region=VN") return Response.json(releases)
@@ -472,6 +483,8 @@ test("each skin shows when it came out in Vietnam, and a corrected month is save
   const ui = await view()
   try {
     await ui.waitFor(() => !!ui.document.body.textContent?.includes("Ra mắt ở Việt Nam tháng 11/2026"))
+    assert.ok(ui.document.body.textContent?.includes("Chờ duyệt"))
+    assert.ok(ui.document.body.textContent?.includes("Video chính thứcTrailer"))
     await ui.click(ui.button("Chỉnh sửa ngày ra mắt của trang phục"))
     const month = ui.document.querySelector<HTMLInputElement>('input[type="month"]')!
     assert.equal(month.value, "2026-11")
@@ -483,8 +496,9 @@ test("each skin shows when it came out in Vietnam, and a corrected month is save
       body: {
         releasedOn: "2026-10-01",
         datePrecision: "MONTH",
-        sourceUrl: "https://www.youtube.com/watch?v=a",
+        sources: [{ kind: "OFFICIAL_VIDEO", url: "https://www.youtube.com/watch?v=a", note: "Trailer" }],
         note: null,
+        reviewed: true,
         expectedVersion: 3,
       },
     })
@@ -492,6 +506,21 @@ test("each skin shows when it came out in Vietnam, and a corrected month is save
 
     await ui.click(ui.button("Trang phục sau"))
     await ui.waitFor(() => !!ui.document.body.textContent?.includes("Chưa có ngày ra mắt ở Việt Nam."))
+  } finally {
+    await ui.close()
+  }
+})
+
+test("a skin's date waiting for review is marked checked in one press", async () => {
+  const ui = await view()
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Chờ duyệt"))
+    await ui.click(ui.button("Duyệt"))
+    await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/review")))
+    assert.deepEqual(ui.saves.at(-1), {
+      path: "/admin/heroes/hero-1/releases/skins/a/review?region=VN",
+      body: { reviewed: true, expectedVersion: 3 },
+    })
   } finally {
     await ui.close()
   }
