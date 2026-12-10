@@ -404,7 +404,7 @@ export function ChangeList({
     <ul className="wiki-change-groups" data-layout={layout}>
       {ordered.map(([key, rows]) => {
         const skill = skills.find((candidate) => candidate.skillKey === key)
-        const title = [changeSkillLabel(key, locale), skill?.name].filter(Boolean).join(" · ")
+        const title = [changeSkillLabel(key, locale), skill?.name].filter(Boolean).join(": ")
         return (
           <li key={key || "other"} className="wiki-change-group">
             {key && (

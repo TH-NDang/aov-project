@@ -262,7 +262,8 @@ mỗi bổ sung được người dùng duyệt cùng ngày
    Cả hai dùng chung `publishSite`: file mới trước, file cũ sau, mỗi file thay bằng đổi tên. Bundle của bản đang chạy được
    giữ thêm một lần phát hành (danh sách trong `.published-bundle.json`), bundle cũ hơn mới bị xóa, nên tab đang mở vẫn tải được
    chunk của nó. Đây là chỗ duy nhất đổi quy tắc "thay toàn bộ nội dung volume" của ADR-022. *Từ 19/11/2026, đưa lại cùng
-   bản cũng không xóa bundle đó, xem bổ sung 19/11/2026.*
+   bản cũng không xóa bundle đó, xem bổ sung 19/11/2026. Từ 09/12/2026, bundle cũ được giữ 7 ngày thay vì một lần phát hành,
+   xem bổ sung 09/12/2026.*
 5. **Caddy.**
    - Image chỉ còn Caddy và module rate limit. Compose mount thư mục `infra/proxy` vào `/etc/caddy`: mount thư mục chứ không
      mount file, vì git thay file khi checkout, mà mount một file thì vẫn giữ file cũ.
@@ -460,3 +461,62 @@ mỗi bổ sung được người dùng duyệt cùng ngày
   443 mở cho mọi người.
 - Một lần cập nhật đổi Keycloak làm `/idp/` ngừng trả lời khoảng một phút, nhưng lúc đó lần cập nhật giữ khóa nên không có cảnh
   báo.
+
+## Bổ sung 09/12/2026: giữ bundle cũ 7 ngày, app tự tải lại khi file của bản cũ đã mất
+
+### Bối cảnh
+
+- Chủ dự án thỉnh thoảng gặp trang Admin báo "Failed to fetch dynamically imported module: …/admin/assets/
+  game-configuration-page-….js"; tải lại trang thì hết.
+- Mỗi PR merge vào `main` là một lần phát hành, nhiều lần mỗi ngày. Bundle của bản trước chỉ được giữ thêm một lần phát hành
+  (bổ sung 18/11/2026), nên tab Admin mở qua hai lần phát hành không còn file của trang nó chưa mở. Trang được tải khi cần, nên
+  lúc bấm sang trang đó thì file đã mất.
+- Wiki và Stream cũng tải trang khi cần nhưng không có chỗ bắt lỗi này: cả app biến thành trang trắng. Stream chỉ xử lý cho
+  phần trong trang (`on-demand.tsx`), không cho cả trang.
+- `publishSite` chép file theo thứ tự thư mục, nên `index.html` mới có thể vào chỗ trước một số chunk mới. Người đọc nhận trang
+  đó trong lúc chép sẽ gặp đúng lỗi trên.
+
+### Quyết định
+
+1. **Giữ bundle cũ theo thời gian.** `.published-bundle.json` ghi bundle đang chạy (`live`) và lúc từng file bundle cũ rời bản
+   đang chạy (`retired`). File bundle cũ bị xóa khi đã rời quá 7 ngày (`BUNDLE_KEEP_MS`), dù có bao nhiêu lần phát hành ở giữa.
+   File bundle có trên site mà danh sách không nhắc tới (danh sách kiểu cũ, site chưa có danh sách) tính từ lần đưa ra này. Đưa
+   lại cùng bản không đổi các mốc đó.
+2. **Trang HTML đi sau cùng.** `publishSite` chép mọi file khác trước, rồi mới tới các file `.html`, nên trang mới luôn tìm thấy
+   bundle nó trỏ tới.
+3. **App tự tải lại một lần cho mỗi bản.** `@aov/ui/lib/new-release` nhận ra lỗi không tải được file của app (thông báo của
+   Chrome, Firefox, Safari và của Vite khi tải CSS) và tải lại trang. Tab ghi vào `sessionStorage` bản đã tải lại (địa chỉ
+   script đầu vào của trang), nên một file vẫn không có sau khi tải lại không làm tab tải lại mãi. Không có mạng thì không tải
+   lại.
+   - Admin: `RouteError` tải lại thay vì hiện lỗi; nếu đã tải lại cho bản này rồi thì hiện "Không tải được trang" với nút tải
+     lại. `main.tsx` làm giống vậy khi chính file các trang không tải được.
+   - Wiki và Stream: `GoneFileBoundary` (`@aov/ui/components/gone-file-boundary`) bọc các trang. Stream không tự tải lại khi
+     đang mở video, vì tải lại làm dừng video: người đọc bấm nút thì mới tải, như quy tắc sẵn có của `on-demand.tsx`. Lỗi khác
+     vẫn đi lên như trước.
+
+### Phương án đã cân nhắc
+
+| Phương án | Lý do không chọn |
+|---|---|
+| Chỉ giữ bundle lâu hơn | Tab mở quá thời hạn, hay đúng lúc mạng chập chờn, vẫn hỏng; app phải tự xử lý được |
+| Chỉ tự tải lại, giữ một lần phát hành như cũ | Phần trong trang (xem nhanh tướng, các tab của Quản lý tệp) cũng tải khi cần; tải lại ở đó làm mất việc đang làm dở trên trang |
+| Giữ theo số lần phát hành | Số lần phát hành mỗi ngày thay đổi nhiều; thời gian nói đúng điều cần hứa với tab đang mở |
+| Thử `import()` lại thay vì tải lại trang | File đã xóa thì thử lại vẫn 404; trình duyệt còn có thể nhớ lần tải hỏng của cùng địa chỉ |
+| Hiện thông báo "có bản mới" và hỏi trước khi tải lại | Trang người dùng định mở đã không hiện được; hỏi thêm chỉ thêm một bước |
+
+### Hệ quả
+
+- Tab mở trong 7 ngày vẫn chạy code của bản nó đã tải, kể cả trang chưa mở lần nào. Tab mở lâu hơn sẽ tự tải lại khi mở một
+  trang mà file đã mất.
+- Volume `web-apps` và `wiki-site` giữ thêm các file bundle của 7 ngày. Admin khoảng 6 MB mỗi bản, nhưng phần lớn chunk không
+  đổi giữa hai bản nên chỉ chunk đổi mới chiếm thêm chỗ.
+- Lần đưa ra đầu tiên với mã mới giữ mọi file bundle cũ đang có thêm 7 ngày.
+
+### Kiểm chứng (09/12/2026)
+
+- `tests/seo-prerender.test.ts` của Wiki: bundle bị thay còn qua các lần phát hành sau và mất khi hết 7 ngày; site chưa có
+  danh sách cũng vậy; đưa lại cùng bản giữ mốc thời gian; file quay lại bản đang chạy thì bỏ mốc; trang HTML đi sau cùng.
+- `tests/new-release.test.tsx` của Admin: trang có file đã mất tải lại một lần và ghi bản vào `sessionStorage`; lần thứ hai
+  trong cùng bản, hay khi không có mạng, hiện nút tải lại; lỗi khác giữ thông báo cũ. `GoneFileBoundary` tải lại một lần, chờ
+  người đọc khi `holds`, để lỗi khác đi lên, và vẽ lại khi sang trang khác.
+- `packages/ui/tests/new-release.test.mjs`: nhận đúng thông báo lỗi của các trình duyệt và Vite.

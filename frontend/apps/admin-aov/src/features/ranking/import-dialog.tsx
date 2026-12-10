@@ -25,8 +25,8 @@ export function ImportDialog({
       sets={sets}
       importedCodes={snapshots.map((snapshot) => snapshot.code)}
       describe={(set) => ({
-        name: `${set.modeLabel} · ${set.regionCode}`,
-        counts: `${set.heroes} tướng · ${set.images} ảnh · ${set.needsReview} giá trị chờ duyệt`,
+        name: `${set.modeLabel} (${set.regionCode})`,
+        counts: `${set.heroes} tướng, ${set.images} ảnh, ${set.needsReview} giá trị chờ duyệt`,
       })}
       importSet={async (capturedOn) => importSet.mutateAsync(await fetchCaptureSet(capturedOn))}
       onOpenChange={onOpenChange}

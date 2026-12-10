@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { Camera, Check, LoaderCircle, Pencil, UserRound } from "lucide-react"
-import { Link } from "react-router"
+import { LoaderCircle } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@aov/ui/components/button"
-import { Input } from "@aov/ui/components/input"
 import { backendRequest } from "@/app/auth/session"
-import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { languageOptions } from "./profile-preference-picker"
 import { uploadAvatar } from "./avatar-upload"
+import { ProfileCover, ProfileIdentity } from "./profile-identity"
 import { initialProfileDraft, readBrowserPreferences } from "./profile-preferences"
 import { currencyChoice } from "@aov/ui/lib/currency"
 import { currentTimeZone } from "@aov/ui/lib/time-zone"
@@ -41,14 +39,15 @@ export function ProfileForm({
   profile,
   admin = false,
   readOnly = false,
-  fullWidth = false,
+  aside,
   onSaved,
   onReload,
 }: {
   profile: UserProfile
   admin?: boolean
   readOnly?: boolean
-  fullWidth?: boolean
+  /** Shown beside the profile, outside its form: the account page's settings. */
+  aside?: ReactNode
   onSaved?: () => void
   onReload: () => void
 }) {
@@ -87,7 +86,6 @@ export function ProfileForm({
     draft.avatarAssetId === server.avatarAssetId
       ? server.avatarUrl
       : (avatar.data ?? (avatarPreview?.assetId === draft.avatarAssetId ? avatarPreview.url : null))
-  const [editingName, setEditingName] = useState(false)
   const [busy, setBusy] = useState(false)
   const [uploading, setUploading] = useState("")
   const [error, setError] = useState("")
@@ -146,206 +144,110 @@ export function ProfileForm({
     }
   }
 
-  return (
-    <form onSubmit={save} className={fullWidth ? "w-full" : "overflow-hidden admin-section"}>
-      <div
-        aria-hidden="true"
-        className="relative h-32 overflow-hidden bg-gradient-to-br from-(--aov-stream-night) via-(--aov-stream-indigo) to-(--aov-stream-dusk) sm:h-44"
-      >
-        <div className="absolute -right-12 -top-24 size-80 rounded-full border border-white/10 bg-(--aov-stream-feather-light)/10" />
-        <div className="absolute right-20 top-8 size-64 rotate-45 rounded-3xl border border-white/10" />
-        <div className="absolute -bottom-32 left-1/4 size-60 rounded-full bg-(--aov-stream-feather)/10 blur-3xl" />
+  const identity = (
+    <ProfileIdentity
+      avatarUrl={avatarUrl}
+      displayName={draft.displayName}
+      hasAvatar={!!draft.avatarAssetId}
+      readOnly={readOnly}
+      locked={locked}
+      onChooseAvatar={(file) => void choose(file)}
+      onRemoveAvatar={() => localDraft.update({ ...draft, avatarAssetId: null })}
+      onRename={(value) => change("displayName", value)}
+    />
+  )
+  const body = (
+    <>
+      {uploading && (
+        <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
+          <LoaderCircle className="size-4 animate-spin" />
+          {uploading}
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              upload.current?.abort()
+              setUploading("")
+              setError("Đã hủy tải ảnh.")
+            }}
+          >
+            Hủy
+          </Button>
+        </div>
+      )}
+      {!uploading && draft.avatarAssetId !== server.avatarAssetId && (
+        <p className="text-xs text-muted-foreground">Ảnh đại diện có thay đổi chưa lưu.</p>
+      )}
+      {!readOnly && <DraftStatus draft={localDraft} disabled={busy || !!uploading} />}
+      <label className="block space-y-2">
+        <span className="text-sm font-medium">Giới thiệu</span>
+        <textarea
+          aria-label="Giới thiệu"
+          placeholder="Một vài điều về bạn…"
+          maxLength={1000}
+          rows={3}
+          disabled={locked}
+          value={draft.biography}
+          onChange={(event) => change("biography", event.target.value)}
+          className="block w-full resize-y rounded-lg border bg-background px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+        />
+        <span className="block text-right text-xs text-muted-foreground">{draft.biography.length}/1000</span>
+      </label>
+      {!aside && (
+        <div className="min-w-0 border-t pt-6">
+          <p className="type-label">Ngôn ngữ và khu vực</p>
+          <p className="type-body">
+            {languageOptions.find((option) => option.value === draft.locale)?.label ?? draft.locale}
+          </p>
+        </div>
+      )}
+      {error && (
+        <div role="alert" className="space-y-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive">
+          <p>{error}</p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy || !!uploading}
+            onClick={() => {
+              void localDraft.flush()
+              onReload()
+            }}
+          >
+            Tải hồ sơ mới để đối chiếu, giữ nháp
+          </Button>
+        </div>
+      )}
+      {!readOnly && (
+        <div className="flex justify-end border-t pt-5">
+          <Button type="submit" className="w-full sm:w-auto" disabled={locked || !draft.displayName.trim()}>
+            {busy && <LoaderCircle className="animate-spin" />}Lưu thay đổi
+          </Button>
+        </div>
+      )}
+    </>
+  )
+
+  // The account page sets its settings beside the profile: they are kept as soon as they are picked, so they stay out
+  // of this form and its save button. On a phone they follow the profile; from lg they float over the cover's edge.
+  if (aside)
+    return (
+      <div className="w-full pb-8">
+        <ProfileCover className="h-28 sm:h-40 lg:h-44" />
+        <div className="relative mx-auto grid w-full max-w-5xl gap-x-8 gap-y-6 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start">
+          {identity}
+          <form onSubmit={save} className="min-w-0 space-y-6">
+            {body}
+          </form>
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mt-14">{aside}</div>
+        </div>
       </div>
-      <div className={`relative space-y-7 px-5 pb-6 sm:px-8 sm:pb-8 ${fullWidth ? "mx-auto w-full max-w-3xl" : ""}`}>
-        <div className="-mt-12 flex flex-wrap items-end gap-x-5 gap-y-4 sm:-mt-14">
-          <div className="relative shrink-0">
-            <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-muted shadow-sm sm:size-28">
-              <UserRound className="size-10 text-muted-foreground" />
-              {avatarUrl && (
-                <img
-                  key={avatarUrl}
-                  src={avatarUrl}
-                  alt="Ảnh đại diện"
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 size-full object-cover"
-                  onError={(event) => {
-                    event.currentTarget.hidden = true
-                  }}
-                />
-              )}
-            </div>
-            {!readOnly && (
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    disabled={locked}
-                    aria-label="Chỉnh sửa ảnh đại diện"
-                    className="absolute bottom-0 right-0 size-8 rounded-full border-2 border-card bg-background shadow-sm"
-                  >
-                    <Pencil className="size-3.5" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] space-y-3">
-                  <p className="text-sm font-medium">Ảnh đại diện</p>
-                  <p className="text-xs text-muted-foreground">PNG, JPEG, WebP · tối đa 25 MB. Nên chọn ảnh vuông.</p>
-                  <label
-                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-ring ${locked ? "pointer-events-none opacity-50" : "hover:bg-accent"}`}
-                  >
-                    <Camera className="size-4" />
-                    Chọn ảnh mới
-                    <input
-                      aria-label="Tải ảnh đại diện"
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      disabled={locked}
-                      className="sr-only"
-                      onChange={(event) => {
-                        void choose(event.target.files?.[0])
-                        event.target.value = ""
-                      }}
-                    />
-                  </label>
-                  {draft.avatarAssetId && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      disabled={locked}
-                      className="w-full"
-                      onClick={() => localDraft.update({ ...draft, avatarAssetId: null })}
-                    >
-                      Gỡ ảnh đại diện
-                    </Button>
-                  )}
-                  <p className="text-xs text-muted-foreground">Bấm Lưu thay đổi để áp dụng ảnh mới.</p>
-                </PopoverContent>
-              </Popover>
-            )}
-          </div>
-          <div className="min-w-0 basis-48 flex-1 pb-1 pt-2">
-            {editingName && !readOnly ? (
-              <div className="flex items-center gap-2">
-                <Input
-                  aria-label="Tên hiển thị"
-                  autoFocus
-                  required
-                  maxLength={80}
-                  value={draft.displayName}
-                  disabled={locked}
-                  onChange={(event) => change("displayName", event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault()
-                      setEditingName(false)
-                    }
-                  }}
-                />
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  disabled={locked}
-                  aria-label="Xong chỉnh sửa tên"
-                  onClick={() => setEditingName(false)}
-                >
-                  <Check />
-                </Button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight">
-                  {draft.displayName || "Tên của bạn"}
-                </h1>
-                {!readOnly && (
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    disabled={locked}
-                    className="size-8 shrink-0 text-muted-foreground"
-                    aria-label="Chỉnh sửa tên hiển thị"
-                    onClick={() => setEditingName(true)}
-                  >
-                    <Pencil className="size-3.5" />
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-        {uploading && (
-          <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
-            <LoaderCircle className="size-4 animate-spin" />
-            {uploading}
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                upload.current?.abort()
-                setUploading("")
-                setError("Đã hủy tải ảnh.")
-              }}
-            >
-              Hủy
-            </Button>
-          </div>
-        )}
-        {!uploading && draft.avatarAssetId !== server.avatarAssetId && (
-          <p className="text-xs text-muted-foreground">Ảnh đại diện có thay đổi chưa lưu.</p>
-        )}
-        {!readOnly && <DraftStatus draft={localDraft} disabled={busy || !!uploading} />}
-        <label className="block space-y-2">
-          <span className="text-sm font-medium">Giới thiệu</span>
-          <textarea
-            aria-label="Giới thiệu"
-            placeholder="Một vài điều về bạn…"
-            maxLength={1000}
-            rows={3}
-            disabled={locked}
-            value={draft.biography}
-            onChange={(event) => change("biography", event.target.value)}
-            className="block w-full resize-y rounded-lg border bg-background px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          />
-          <span className="block text-right text-xs text-muted-foreground">{draft.biography.length}/1000</span>
-        </label>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-6">
-          <div className="min-w-0">
-            <p className="type-label">Ngôn ngữ và khu vực</p>
-            <p className="type-body">
-              {languageOptions.find((option) => option.value === draft.locale)?.label ?? draft.locale}
-            </p>
-          </div>
-          {!admin && (
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/settings">Đổi trong Cài đặt</Link>
-            </Button>
-          )}
-        </div>
-        {error && (
-          <div role="alert" className="space-y-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive">
-            <p>{error}</p>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy || !!uploading}
-              onClick={() => {
-                void localDraft.flush()
-                onReload()
-              }}
-            >
-              Tải hồ sơ mới để đối chiếu, giữ nháp
-            </Button>
-          </div>
-        )}
-        {!readOnly && (
-          <div className="flex justify-end border-t pt-5">
-            <Button type="submit" disabled={locked || !draft.displayName.trim()}>
-              {busy && <LoaderCircle className="animate-spin" />}Lưu thay đổi
-            </Button>
-          </div>
-        )}
+    )
+  return (
+    <form onSubmit={save} className="overflow-hidden admin-section">
+      <ProfileCover />
+      <div className="relative space-y-7 px-5 pb-6 sm:px-8 sm:pb-8">
+        {identity}
+        {body}
       </div>
     </form>
   )

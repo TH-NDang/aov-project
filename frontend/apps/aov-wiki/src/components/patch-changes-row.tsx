@@ -145,7 +145,7 @@ export function PatchChangesRow({
       {/* Kept measurable while unused, so the row knows how long the link gets before it has to cut a chip. */}
       {wide && (
         <span data-rest={left ? "shown" : "spare"} aria-hidden={!left || undefined}>
-          {wikiText(locale, `+${left || chips.length} khác · `, `+${left || chips.length} more · `)}
+          {wikiText(locale, `+${left || chips.length} khác`, `+${left || chips.length} more`)}
         </span>
       )}
       {wikiText(locale, "Xem ghi chú đầy đủ", "Read the full notes")}

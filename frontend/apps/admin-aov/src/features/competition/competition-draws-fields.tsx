@@ -1,10 +1,11 @@
 import { useState } from "react"
-import { Pencil, Plus, Shuffle, Trash2 } from "lucide-react"
+import { CalendarDays, Link2, Pencil, Plus, Shuffle, Trash2 } from "lucide-react"
 import type { CompetitionDraw, CompetitionPlan } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { NativeSelect } from "@/components/native-select"
 import { Field, Section } from "@/features/community/components/profile-form-primitives"
 import { CompetitionEditSheet } from "./competition-edit-sheet"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const MAX_DRAWS = 20
 const shortDay = (day?: string | null) => (day ? day.split("-").reverse().join("/") : "")
@@ -67,9 +68,16 @@ export function CompetitionDrawsFields({
           <div key={index} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
             <div className="min-w-0 flex-1">
               <p className="type-body break-words">
-                {[draw.label || "Bốc thăm", stageName(draw.stageCode)].filter(Boolean).join(" · ")}
+                {[draw.label || "Bốc thăm", stageName(draw.stageCode)].filter(Boolean).join(", ")}
               </p>
-              <p className="type-meta mt-1">{[shortDay(draw.heldOn), hostOf(draw.url)].filter(Boolean).join(" · ")}</p>
+              <p className="type-meta mt-1">
+                <MetaFacts
+                  facts={[
+                    { key: "day", icon: <CalendarDays aria-hidden />, value: shortDay(draw.heldOn) },
+                    { key: "host", icon: <Link2 aria-hidden />, value: hostOf(draw.url) },
+                  ]}
+                />
+              </p>
             </div>
             <Button
               type="button"

@@ -176,11 +176,11 @@ test("the draft changes sheet lists a stat with a percent as one reading and oth
   const after = { values: [row("ARMOR", 150, 20), row("HP", 3600, null), row("MAGIC_DEFENSE", 80, 0)] }
   assert.deepEqual(changedRows(before, after, "vi-VN"), [
     {
-      label: "Thuộc tính · Giáp · Giá trị ghi nhận",
+      label: "Thuộc tính › Giáp › Giá trị ghi nhận",
       field: "baseValue",
       before: "150 | 0%",
       after: "150 | 20%",
     },
-    { label: "Thuộc tính · Máu · Giá trị ghi nhận", field: "baseValue", before: 3500, after: 3600 },
+    { label: "Thuộc tính › Máu › Giá trị ghi nhận", field: "baseValue", before: 3500, after: 3600 },
   ])
 })

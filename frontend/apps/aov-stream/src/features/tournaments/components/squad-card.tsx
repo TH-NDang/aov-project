@@ -29,6 +29,8 @@ import { FormMarks } from "./form-marks"
 import { placeSpan } from "@aov/community-contracts/prize-lines"
 import { EntrySourceLine, PlaceMark, TeamOnward } from "./qualification-links"
 import "./squad-card.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { StreamIcon } from "../../../components/stream-icon"
 
 const LANE_ORDER: Lane[] = ["TOP", "JUNGLE", "MID", "DRAGON", "SUPPORT"]
 const ROSTER_ORDER = ["ACTIVE", "SUBSTITUTE", "UNKNOWN", "INACTIVE"]
@@ -71,15 +73,17 @@ function Member({ view, row }: { view: CompetitionView; row: RosterMembershipCon
 }
 
 /**
- * The role of one of a team's staff, short: the title the record gives, its Vietnamese word for coach shortened to
- * HLV, which says the whole title when pointed at; the name of the role where the record gives no title.
+ * The role of one of a team's staff, short: the first part of the title the record gives (a stored title may add its
+ * group after a middle dot), its Vietnamese word for coach shortened to HLV, which says the whole title when pointed
+ * at; the name of the role where the record gives no title.
  */
 function StaffRole({ row }: { row: StaffEntry }) {
   const { text } = useStreamLocale()
+  const parts = row.title?.split(" · ").filter(Boolean) ?? []
   // vi-only: staff titles are written in Vietnamese in the records, where a coach is shortened to HLV.
-  const short = row.title?.replace(/huấn luyện viên/iu, "HLV")
-  const [shown, long] = row.title
-    ? [short!, row.title]
+  const short = parts[0]?.replace(/huấn luyện viên/iu, "HLV")
+  const [shown, long] = parts.length
+    ? [short!, parts.join(", ")]
     : row.role === "COACH"
       ? [text("HLV", "Coach"), text("Huấn luyện viên", "Coach")]
       : [text(personRoleLabels[row.role], personRoleEnglish[row.role]), ""]
@@ -147,7 +151,7 @@ export function SquadPlace({
         : round
           ? text(`Dừng ở ${round}`, `Out in ${round}`)
           : end.rank != null
-            ? text(`${stage} · hạng ${end.rank}`, `${stage} · place ${end.rank}`)
+            ? text(`Hạng ${end.rank} ở ${stage}`, `Place ${end.rank} in ${stage}`)
             : finished
               ? text(`Dừng ở ${stage}`, `Out in ${stage}`)
               : text("Bị loại", "Out")}
@@ -222,9 +226,16 @@ export function Squad({
           {finished && <TeamOnward view={view} teamId={teamId} place={place} />}
           {(region || came) && (
             <small>
-              {region}
-              {region && came && " · "}
-              {came && <span title={pool}>{came}</span>}
+              <MetaFacts
+                facts={[
+                  !!region && { key: "region", icon: <StreamIcon name="globe" size={13} />, value: region },
+                  !!came && {
+                    key: "came",
+                    icon: <StreamIcon name="flag" size={13} />,
+                    value: <span title={pool}>{came}</span>,
+                  },
+                ]}
+              />
             </small>
           )}
           {withdrawn ? (

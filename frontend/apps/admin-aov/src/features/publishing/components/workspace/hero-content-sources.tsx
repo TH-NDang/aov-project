@@ -1,5 +1,6 @@
 import type { Source } from "@/lib/hero-types"
 import { cn } from "@aov/ui/lib/utils"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 export function HeroContentSources({ sources, compact = false }: { sources: Source[]; compact?: boolean }) {
   if (!sources.length) return null
@@ -15,9 +16,15 @@ export function HeroContentSources({ sources, compact = false }: { sources: Sour
               </a>
             ) : (
               source.label
-            )}
-            {" · "}
-            {source.verificationState === "VERIFIED" ? "Đã đối chiếu" : "Chưa đối chiếu"}
+            )}{" "}
+            <MetaFacts
+              look="chips"
+              facts={[
+                source.verificationState === "VERIFIED"
+                  ? { key: "check", value: "Đã đối chiếu", tone: "good" }
+                  : { key: "check", value: "Chưa đối chiếu", tone: "warn" },
+              ]}
+            />
             {source.note && <p className="mt-1 break-words">{source.note}</p>}
           </li>
         ))}

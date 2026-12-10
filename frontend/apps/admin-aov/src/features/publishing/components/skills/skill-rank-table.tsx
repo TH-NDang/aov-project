@@ -168,7 +168,7 @@ function RankCells({
         colSpan={values.length}
         className={cn("px-2 py-2.5 text-center", tone(changed.some(Boolean), effects.find(Boolean)))}
       >
-        {value(values[0])} <span className="text-muted-foreground">· mọi cấp</span>
+        {value(values[0])} <span className="text-muted-foreground">(mọi cấp)</span>
       </td>
     )
   return values.map((item, index) => (
@@ -218,7 +218,7 @@ export function SkillRankPartsComparison({
                 <span className="font-medium">{part.after[0] ?? "—"}</span>
               </>
             ) : (
-              <span>{part.after[0] ?? "—"} · không đổi</span>
+              <span>{part.after[0] ?? "—"} (không đổi)</span>
             )}
           </li>
         ))}

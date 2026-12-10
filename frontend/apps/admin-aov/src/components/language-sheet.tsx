@@ -36,7 +36,7 @@ export function LanguageMenuItem({
   return (
     <DropdownMenuItem disabled={disabled} className="gap-2" data-language-menu-item onSelect={onOpen}>
       <HeroLanguageIcon locale={value} />
-      <span className="min-w-0 flex-1 truncate">Ngôn ngữ · {languageName(value)}</span>
+      <span className="min-w-0 flex-1 truncate">Ngôn ngữ: {languageName(value)}</span>
       {incomplete && <span className="size-1.5 rounded-full bg-(--aov-warning)" aria-label="Chưa viết đủ" />}
     </DropdownMenuItem>
   )

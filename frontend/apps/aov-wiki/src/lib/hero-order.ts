@@ -1,8 +1,27 @@
 import { difficultyBand, difficultyLevel, type DifficultyBand } from "@aov/ui/lib/hero-difficulty"
 
-/** The orders the library can be read in. Tier and win rate need a confirmed ranking; difficulty needs the ratings. */
-export const HERO_SORTS = ["name", "difficulty", "tier", "winRate"] as const
+/**
+ * The orders the library can be read in. Tier and win rate need a confirmed ranking; difficulty needs the ratings; gold
+ * and voucher need the market's prices.
+ */
+export const HERO_SORTS = ["name", "difficulty", "tier", "winRate", "gold", "voucher"] as const
 export type HeroSort = (typeof HERO_SORTS)[number]
+
+/** The two currencies a hero is bought with, which are also two orders of the library. */
+export type HeroPriceCurrency = "gold" | "voucher"
+
+/** What a hero costs in the market being read today. */
+export interface HeroPrice {
+  availability: "ON_SALE" | "NOT_OPEN" | "COMING_SOON" | "UNKNOWN"
+  goldPrice: number | null
+  voucherPrice: number | null
+}
+
+/** The amount of one currency a hero is bought with, or null when the shop does not sell it for that currency. */
+export function heroPriceIn(price: HeroPrice | undefined, currency: HeroPriceCurrency) {
+  if (!price || price.availability === "NOT_OPEN" || price.availability === "COMING_SOON") return null
+  return (currency === "gold" ? price.goldPrice : price.voucherPrice) ?? null
+}
 
 export function heroSortOf(value: string | null): HeroSort {
   return HERO_SORTS.find((sort) => sort === value) ?? "name"
@@ -25,14 +44,16 @@ export interface OrderedHero {
 }
 
 /**
- * One run of the library: the heroes that share a letter, a tier or a difficulty, behind an index card that names it.
- * `label` is null for a run that needs no card, such as the heroes ordered by win rate.
+ * One run of the library: the heroes that share a letter, a tier, a difficulty or a price, behind an index card that
+ * names it. `label` is null for a run that needs no card, such as the heroes ordered by win rate.
  */
 export interface HeroRun<Hero> {
   key: string
   label: string | null
-  /** The kind of label the card draws: one big letter, or a short word. */
-  labelKind: "letter" | "word"
+  /** The kind of label the card draws: one big letter, a short word, or an amount beside its currency's picture. */
+  labelKind: "letter" | "word" | "price"
+  /** The currency of a price run's amount. */
+  currency?: HeroPriceCurrency
   heroes: Hero[]
 }
 
@@ -74,7 +95,7 @@ function runsBy<Hero extends OrderedHero>(
   heroes: readonly Hero[],
   keyOf: (hero: Hero) => string,
   labelOf: (key: string) => string | null,
-  labelKind: "letter" | "word",
+  labelKind: HeroRun<Hero>["labelKind"],
 ) {
   const runs: HeroRun<Hero>[] = []
   for (const hero of heroes) {
@@ -84,6 +105,13 @@ function runsBy<Hero extends OrderedHero>(
     else runs.push({ key, label: labelOf(key), labelKind, heroes: [hero] })
   }
   return runs
+}
+
+/** The words of the runs that close a list ordered by price: heroes not sold yet, and heroes with no known price. */
+export interface HeroPriceWords {
+  NOT_OPEN: string
+  COMING_SOON: string
+  unpriced: string
 }
 
 /**
@@ -100,6 +128,11 @@ export function heroRuns<Hero extends OrderedHero>(
     unplaced: string
     /** The reader's language, which orders the names. */
     locale: string
+    /** Today's price of each hero, by hero id, for the two price orders. */
+    prices?: ReadonlyMap<string, HeroPrice>
+    priceWords?: HeroPriceWords
+    /** How an amount is written on its run's card. */
+    formatAmount?: (amount: number) => string
   },
 ): HeroRun<Hero>[] {
   const byName = nameOrder(options.locale)
@@ -111,6 +144,8 @@ export function heroRuns<Hero extends OrderedHero>(
       (key) => key,
       "letter",
     )
+
+  if (sort === "gold" || sort === "voucher") return priceRuns(alphabetical, sort, byName, options)
 
   if (sort === "difficulty") {
     const band = (hero: Hero) => heroDifficultyBand(hero, options.difficultyMaximum)
@@ -163,6 +198,51 @@ export function heroRuns<Hero extends OrderedHero>(
     alphabetical.filter((hero) => typeof standing(hero)?.winRate !== "number"),
     options.unplaced,
   )
+}
+
+/**
+ * Heroes by what they cost in one currency, the cheapest first, a run for each amount behind a card that shows it. Within
+ * an amount the other currency orders them, then the name. Heroes the shop does not sell yet close the list by their
+ * state (not open, coming soon), and those with no known amount in the currency close it last.
+ */
+function priceRuns<Hero extends OrderedHero>(
+  alphabetical: Hero[],
+  currency: HeroPriceCurrency,
+  byName: (a: Hero, b: Hero) => number,
+  options: {
+    prices?: ReadonlyMap<string, HeroPrice>
+    priceWords?: HeroPriceWords
+    formatAmount?: (amount: number) => string
+    unplaced: string
+  },
+): HeroRun<Hero>[] {
+  const price = (hero: Hero) => options.prices?.get(hero.id)
+  const amount = (hero: Hero) => heroPriceIn(price(hero), currency)
+  const other = (hero: Hero) => heroPriceIn(price(hero), currency === "gold" ? "voucher" : "gold")
+  const formatAmount = options.formatAmount ?? String
+  const placed = alphabetical
+    .filter((hero) => amount(hero) !== null)
+    .sort(
+      (a, b) =>
+        amount(a)! - amount(b)! ||
+        (other(a) ?? Number.POSITIVE_INFINITY) - (other(b) ?? Number.POSITIVE_INFINITY) ||
+        byName(a, b),
+    )
+  const runs: HeroRun<Hero>[] = []
+  for (const hero of placed) {
+    const value = amount(hero)!
+    const last = runs.at(-1)
+    if (last?.key === `price-${value}`) last.heroes.push(hero)
+    else runs.push({ key: `price-${value}`, label: formatAmount(value), labelKind: "price", currency, heroes: [hero] })
+  }
+  const rest = alphabetical.filter((hero) => amount(hero) === null)
+  for (const state of ["NOT_OPEN", "COMING_SOON"] as const) {
+    const waiting = rest.filter((hero) => price(hero)?.availability === state)
+    if (waiting.length)
+      runs.push({ key: state, label: options.priceWords?.[state] ?? state, labelKind: "word", heroes: waiting })
+  }
+  const unpriced = rest.filter((hero) => !["NOT_OPEN", "COMING_SOON"].includes(price(hero)?.availability ?? ""))
+  return withUnplaced(runs, unpriced, options.priceWords?.unpriced ?? options.unplaced)
 }
 
 function withUnplaced<Hero>(runs: HeroRun<Hero>[], unplaced: Hero[], label: string) {

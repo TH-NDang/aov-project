@@ -8,6 +8,7 @@ import type { TranslationTarget } from "../../model/hero-translation-model"
 import { SkillArtwork, SkillArtworkStack } from "./skill-artwork"
 import { SkillDetail } from "./skill-detail"
 import { VariantKindMark, variantKindName } from "./skill-variant-kind"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 const variantText = (skill: Skill, skills: readonly Skill[]) => skill.formKey || skillVariantLabel(skill, skills)
 
@@ -88,7 +89,8 @@ export function SkillEditorRail({
               {multiple && (
                 <span className="flex items-center justify-center gap-1 text-xs text-muted-foreground @min-[760px]/skills:justify-start">
                   <ArrowLeftRight className="size-3" />
-                  {entry.skills.length} · {variantKindName(entry.kind)}
+                  {variantKindName(entry.kind)}
+                  <MetaCount value={entry.skills.length} />
                 </span>
               )}
             </span>

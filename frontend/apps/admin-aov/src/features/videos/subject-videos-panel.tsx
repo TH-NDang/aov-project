@@ -18,6 +18,7 @@ import {
   type VideoSubject,
   type VideoSubjectKind,
 } from "./video-model"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 interface VideoGroup {
   id: string
@@ -43,7 +44,7 @@ function groupVideos(videos: readonly AdminVideo[], subjects: readonly VideoSubj
         id,
         subject,
         label: name
-          ? `${KIND_LABELS[video.subjectKind]} · ${name}`
+          ? `${KIND_LABELS[video.subjectKind]}: ${name}`
           : skills
             ? "Video kỹ năng"
             : video.subjectKind === "HERO"
@@ -140,7 +141,8 @@ export function SubjectVideosPanel({
       {groups.map((group) => (
         <section key={group.id} className="grid gap-2" aria-label={group.label}>
           <h3 className="type-label">
-            {group.label} · {group.videos.length}
+            {group.label}
+            <MetaCount value={group.videos.length} />
           </h3>
           <ul className="grid gap-2">
             {group.videos.map((video) => (

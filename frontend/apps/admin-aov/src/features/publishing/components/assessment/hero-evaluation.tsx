@@ -1,7 +1,17 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ChartNoAxesColumn, ListChecks, MessageSquareText, Pencil, Sparkles } from "lucide-react"
+import {
+  CalendarDays,
+  ChartNoAxesColumn,
+  Clock3,
+  Globe,
+  ListChecks,
+  ListOrdered,
+  MessageSquareText,
+  Pencil,
+  Sparkles,
+} from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -40,6 +50,7 @@ import {
   type TraitSuggestion,
 } from "../../model/assessment/hero-traits"
 import type { Content, HeroNotes, Revision, Skill, Trait, TraitCode } from "@/lib/hero-types"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const api = createPublishingApi(backendRequest)
 const NOTE_MAX = 4000
@@ -49,7 +60,7 @@ const NOTE_FIELDS = HERO_NOTES.map(([key, label]) => [key, label] as const)
 type NoteField = (typeof HERO_NOTES)[number][0]
 
 const skillName = (skill: Skill, locale: string) =>
-  `${skillLabel(skill)} · ${selectSkillTranslation(skill, locale)?.name || skill.skillKey}`
+  `${skillLabel(skill)}: ${selectSkillTranslation(skill, locale)?.name || skill.skillKey}`
 
 /** Saves through the evaluation's own endpoints, then reads the draft again so every part of the page agrees. */
 function useEvaluationSave(heroId: string | undefined, revision: Revision | undefined) {
@@ -199,9 +210,35 @@ function RankingCard({ reading }: { reading: HeroRankingReading }) {
         </div>
       )}
       <p className="type-meta">
-        Bảng xếp hạng trong game · {snapshot.modeLabel} · máy chủ {marketName(snapshot.regionCode, "vi-VN")} · chụp ngày{" "}
-        <LocalTime value={snapshot.capturedAt} sourceTimeZone={snapshot.sourceTimeZone} format={RANKING_CAPTURE_DAY} />
-        {snapshot.periodLabel && ` · ${snapshot.periodLabel}`}
+        <MetaFacts
+          facts={[
+            {
+              key: "mode",
+              icon: <ListOrdered aria-hidden />,
+              value: `Bảng xếp hạng trong game: ${snapshot.modeLabel}`,
+            },
+            {
+              key: "server",
+              icon: <Globe aria-hidden />,
+              value: `Máy chủ ${marketName(snapshot.regionCode, "vi-VN")}`,
+            },
+            {
+              key: "day",
+              icon: <CalendarDays aria-hidden />,
+              value: (
+                <>
+                  Chụp ngày{" "}
+                  <LocalTime
+                    value={snapshot.capturedAt}
+                    sourceTimeZone={snapshot.sourceTimeZone}
+                    format={RANKING_CAPTURE_DAY}
+                  />
+                </>
+              ),
+            },
+            snapshot.periodLabel && { key: "period", icon: <Clock3 aria-hidden />, value: snapshot.periodLabel },
+          ]}
+        />
       </p>
     </article>
   )
@@ -496,7 +533,7 @@ function TraitsEditor({
                   </label>
                   {suggestion?.evidence && (
                     <p className="type-meta break-words">
-                      {evidenceSkill ? `${skillName(evidenceSkill, locale)}: ` : ""}“{suggestion.evidence.text}”
+                      {evidenceSkill ? `${skillName(evidenceSkill, locale)} ` : ""}“{suggestion.evidence.text}”
                     </p>
                   )}
                   {info.manual && !suggestion && (

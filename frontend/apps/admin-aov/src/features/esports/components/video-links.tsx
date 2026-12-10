@@ -38,7 +38,7 @@ export function VideoOriginNote({ origin, className }: { origin: VideoOrigin | n
   return (
     <p className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", className)}>
       {origin.official && <BadgeCheck className="size-3.5 shrink-0 text-primary" aria-hidden />}
-      <span>{origin.official ? `${name} · kênh của giải` : name}</span>
+      <span>{origin.official ? `${name} (kênh của giải)` : name}</span>
     </p>
   )
 }

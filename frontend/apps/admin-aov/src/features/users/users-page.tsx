@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import { useLocation, useNavigate, useParams } from "react-router"
 import { RefreshCw, SearchX, ShieldAlert, UsersRound } from "lucide-react"
 import { useSession } from "@/app/auth/auth-gate"
@@ -8,44 +8,10 @@ import { SearchField } from "@/components/search-field"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { Button } from "@aov/ui/components/button"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
-import { ProfileForm } from "./profile-form"
 import { UsersList, UsersListSkeleton } from "./users-list"
 import { UserDetailSheet } from "./user-detail-sheet"
-import { listProfiles, profileError, selfProfile, userKeys } from "./user-api"
+import { listProfiles, profileError, userKeys } from "./user-api"
 import { formatNumber } from "@/lib/text"
-
-export function ProfilePage() {
-  const { actor } = useSession()
-  const [revision, setRevision] = useState(0)
-  const query = useQuery({
-    queryKey: userKeys.selfOf(actor?.issuer, actor?.subject),
-    queryFn: ({ signal }) => selfProfile(signal),
-    refetchInterval: 600000,
-  })
-  return (
-    <Page className="gap-0 p-0 md:p-0">
-      {query.isPending ? (
-        <p role="status" className="p-6">
-          Đang tải hồ sơ…
-        </p>
-      ) : query.isError ? (
-        <div role="alert" className="p-6">
-          <p>{profileError(query.error)}</p>
-          <Button onClick={() => void query.refetch()}>Thử lại</Button>
-        </div>
-      ) : (
-        <ProfileForm
-          fullWidth
-          key={`${actor?.subject}-${revision}`}
-          profile={query.data}
-          onReload={() => {
-            void query.refetch().then(() => setRevision((value) => value + 1))
-          }}
-        />
-      )}
-    </Page>
-  )
-}
 
 export function UsersPage() {
   const { actor } = useSession()

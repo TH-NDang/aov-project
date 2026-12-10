@@ -118,10 +118,10 @@ export function MentionInput({
     [entities],
   )
   /** What tells apart records of one name: the kind, then the short name or the team someone was with last. */
-  const detail = (entity: EntityReference, translation: EntityTranslation) =>
-    [entityKindLabel(entity.kind, locale), translation.shortNames?.[0] ?? teams.get(entity.teamIds?.[0] ?? "")]
-      .filter(Boolean)
-      .join(" · ")
+  const detail = (entity: EntityReference, translation: EntityTranslation) => [
+    entityKindLabel(entity.kind, locale),
+    translation.shortNames?.[0] ?? teams.get(entity.teamIds?.[0] ?? ""),
+  ]
 
   return (
     <div

@@ -117,7 +117,9 @@ export function TeamStaff({ staff, teamId, people }: { staff?: StaffMember[] | n
           <li key={`${row.pageId}:${row.role}`}>
             <PersonFace person={row} size={24} />
             <PersonName person={row} />
-            <small>{row.title || text(personRoleLabels[row.role], personRoleEnglish[row.role])}</small>
+            <small>
+              {row.title?.split(" · ").join(", ") || text(personRoleLabels[row.role], personRoleEnglish[row.role])}
+            </small>
           </li>
         ))}
       </ul>

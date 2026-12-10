@@ -47,8 +47,8 @@ const snapshotLabel = (snapshot: RankingSummary) => (
       value={snapshot.capturedAt}
       sourceTimeZone={snapshot.sourceTimeZone}
       format={{ dateStyle: "short", timeStyle: "short" }}
-    />{" "}
-    · {snapshot.modeLabel} · {snapshot.regionCode}
+    />
+    , {snapshot.modeLabel} ({snapshot.regionCode})
   </>
 )
 
@@ -263,7 +263,7 @@ export function RankingPage() {
               <Meta label="Máy chủ">{detail.data.regionCode === "VN" ? "Việt Nam" : detail.data.regionCode}</Meta>
               <Meta label="Khoảng thời gian">{detail.data.periodLabel ?? "Game không ghi"}</Meta>
               <Meta label="Nguồn">
-                {detail.data.images.length} ảnh · {detail.data.heroCount} tướng
+                {detail.data.images.length} ảnh, {detail.data.heroCount} tướng
               </Meta>
               {detail.data.sourceNote && (
                 <p className="col-span-full type-meta text-muted-foreground">{detail.data.sourceNote}</p>

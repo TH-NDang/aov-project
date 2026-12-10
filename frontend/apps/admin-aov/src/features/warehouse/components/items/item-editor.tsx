@@ -67,6 +67,7 @@ import { warehouseBaselineMode, type WarehouseEntry, type WarehouseMetadata } fr
 import { warehouseName, warehouseText, type ItemContent } from "@aov/ui/lib/warehouse-content"
 import { confirmDiscard } from "@/components/confirm-dialog"
 import { NativeSelect } from "@/components/native-select"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** Sections of the item page, in reading order. Viewing and editing share them, so the page never rearranges. */
 const ITEM_SECTIONS = {
@@ -514,7 +515,7 @@ export function ItemEditor({
                   </ContentsSection>
                   <ContentsSection
                     id={ITEM_SECTIONS.text}
-                    title={editing ? `Tên và mô tả · ${languageName(language)}` : "Mô tả"}
+                    title={editing ? `Tên và mô tả (${languageName(language)})` : "Mô tả"}
                     icon={FileText}
                   >
                     {editing ? (
@@ -759,15 +760,17 @@ function ShopPositions({
           <li key={i} className="type-body flex flex-wrap items-center gap-1.5 rounded-md bg-muted/50 px-2 py-1">
             <ItemCategoryIcon category={category} />
             <span>{groupName || position.categoryCode || "Chưa xếp nhóm"}</span>
-            <span className="text-muted-foreground">
-              {[
-                position.column === null ? "Chưa xếp cột" : `Cột ${position.column + 1}`,
-                position.row === null ? "Chưa xếp hàng" : `Hàng ${position.row + 1}`,
-                position.variant && (text?.variantLabels?.[position.variant] || position.variant),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <MetaFacts
+              look="chips"
+              facts={[
+                { key: "column", value: position.column === null ? "Chưa xếp cột" : `Cột ${position.column + 1}` },
+                { key: "row", value: position.row === null ? "Chưa xếp hàng" : `Hàng ${position.row + 1}` },
+                position.variant && {
+                  key: "variant",
+                  value: text?.variantLabels?.[position.variant] || position.variant,
+                },
+              ]}
+            />
           </li>
         )
       })}

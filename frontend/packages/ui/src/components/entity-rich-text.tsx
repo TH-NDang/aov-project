@@ -199,7 +199,7 @@ export function skillReferenceContext(entity: EntityReference, locale: string, f
     ownerLocale: owner?.locale,
     detail: [slot, typeof entity.formKey === "string" && entity.formKey ? entity.formKey : variant]
       .filter(Boolean)
-      .join(" · "),
+      .join(", "),
   }
 }
 

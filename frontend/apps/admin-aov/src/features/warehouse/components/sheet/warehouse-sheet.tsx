@@ -59,7 +59,7 @@ export function versionLabel(revisionNo: number | undefined, state: string | und
         : state === "DISCARDED"
           ? "Đã bỏ"
           : null
-  return [revisionNo != null ? `Bản ${revisionNo}` : null, status].filter(Boolean).join(" · ")
+  return [revisionNo != null ? `Bản ${revisionNo}` : null, status].filter(Boolean).join(", ")
 }
 
 /** The entry's code, copied with one click instead of taking a line of the header. */
@@ -410,7 +410,7 @@ export function WarehouseDescription({
           {text.effects.map((effect, index) => (
             <li key={index} className="type-body whitespace-pre-line">
               <span className="font-semibold">{effect.name || effect.key}</span>
-              {effect.type && <span className="type-meta"> · {effect.type}</span>}
+              {effect.type && <span className="type-meta"> ({effect.type})</span>}
               {effect.description && (
                 <AdminRichTextPreview text={joinWrappedLines(effect.description)} locale={text.locale} />
               )}

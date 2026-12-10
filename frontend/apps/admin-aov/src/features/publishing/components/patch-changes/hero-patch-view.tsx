@@ -148,7 +148,7 @@ export function HeroPatchTimeline({
           <option value="auto">Bản đã xuất bản gần patch này nhất</option>
           {anchors.map((item) => (
             <option key={item.id} value={item.id}>
-              {patchCode(item.effectiveFromPatchVariantId)} · Bản {item.revisionNo} · {CAUSE_NAMES[item.cause]}
+              {patchCode(item.effectiveFromPatchVariantId)}, bản {item.revisionNo} ({CAUSE_NAMES[item.cause]})
             </option>
           ))}
         </NativeSelect>
@@ -325,7 +325,7 @@ export function HeroPatchTimeline({
                             {split?.parts.length
                               ? split.parts
                                   .map((part) => `${rankPartLabel(part.key, label)} ${part.values[0] ?? "—"}`)
-                                  .join(" · ")
+                                  .join(", ")
                               : formatPatchValue(field.value ?? "—")}
                           </span>
                         )}

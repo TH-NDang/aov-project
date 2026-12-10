@@ -78,7 +78,7 @@ export function scheduleText(source: Pick<PatchNoteSource, "mode" | "paused" | "
 export function failureText(source: Pick<PatchNoteSource, "failure" | "failureStatus" | "failures">) {
   if (!source.failure) return null
   const status = source.failure === "HTTP_STATUS" && source.failureStatus ? ` ${source.failureStatus}` : ""
-  const times = source.failures > 1 ? ` · ${source.failures} lần liền` : ""
+  const times = source.failures > 1 ? `, ${source.failures} lần liền` : ""
   return `${FAILURE_TEXT[source.failure]}${status}${times}`
 }
 

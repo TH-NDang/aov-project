@@ -160,7 +160,7 @@ test("the timeline uses the new published baseline, preserves it across patches 
     await waitFor(() => dom.window.document.body.textContent!.includes("6 seconds from notes"))
     // A formula reads as its plain numbers: the recorded change and the data at the patch alike.
     assert.match(dom.window.document.body.textContent!, /Sát thương chuẩn gốc4045Tỷ lệ Công vật lý25%23%/)
-    assert.match(dom.window.document.body.textContent!, /Sát thương chuẩn gốc 45 · Tỷ lệ Công vật lý 23%/)
+    assert.match(dom.window.document.body.textContent!, /Sát thương chuẩn gốc 45, Tỷ lệ Công vật lý 23%/)
     assert.doesNotMatch(dom.window.document.body.textContent!, /× Công vật lý/)
     assert.doesNotMatch(dom.window.document.body.textContent!, /physicalAttack/)
     const recorded = [...dom.window.document.querySelectorAll("h3")]
@@ -169,7 +169,7 @@ test("the timeline uses the new published baseline, preserves it across patches 
     const groups = [...recorded.querySelectorAll("section[aria-labelledby]")]
     assert.deepEqual(
       groups.map((group) => group.querySelector("h4")?.textContent),
-      ["Chiêu 1", "Nội tại · Sắc lẻm", "Chiêu 1 · Biến thể 2"],
+      ["Chiêu 1", "Nội tại: Sắc lẻm", "Chiêu 1 (Biến thể 2)"],
     )
     assert.deepEqual(
       groups.map((group) => group.querySelectorAll(":scope > ul > li").length),
@@ -216,7 +216,7 @@ test("the timeline uses the new published baseline, preserves it across patches 
       dom.window.document.querySelector<HTMLButtonElement>('[aria-label^="Thêm thay đổi · Nội tại"]')!.click(),
     )
     const skillGroup = dom.window.document.querySelector("section[aria-labelledby]")!
-    assert.match(skillGroup.querySelector("h4")!.textContent!, /Nội tại · Sắc lẻm/)
+    assert.match(skillGroup.querySelector("h4")!.textContent!, /Nội tại: Sắc lẻm/)
     const addField = [...skillGroup.querySelectorAll("button")].find((node) =>
       node.textContent?.includes("Thêm dòng trong nhóm"),
     )!

@@ -86,10 +86,6 @@
   font-size: 13px;
   line-height: 18px;
 }
-.tn-loadout-card .tn-path small > span + span::before {
-  content: " · ";
-  color: var(--hub-muted);
-}
 .tn-path [data-tone="upgraded"] {
   color: var(--hub-success);
 }

@@ -67,7 +67,7 @@ export function comparisonValue(value: unknown, field?: string): string {
     const label = field && comparisonEnumLabels[field]?.[value]
     return label || formatPatchValue(value) || "Trống"
   }
-  if (Array.isArray(value)) return value.map((item) => comparisonValue(item, field)).join(" · ") || "Trống"
+  if (Array.isArray(value)) return value.map((item) => comparisonValue(item, field)).join(" / ") || "Trống"
   const row = value as Record<string, unknown>
   const isStat = typeof row.statKey === "string"
   const reading = isStat ? statReadingChange(row.statKey as string, null, row as StatNumbers)?.after : null

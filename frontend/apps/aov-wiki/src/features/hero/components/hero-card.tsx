@@ -1,5 +1,7 @@
 import { createContext, memo, useContext, useState, type MouseEvent } from "react"
 import { Link } from "react-router"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
+import { formatGameNumber } from "@aov/ui/lib/game-number"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiImage } from "../../../components/wiki-image"
 import { WikiImageCredit } from "../../../components/wiki-image-credit"
@@ -7,20 +9,24 @@ import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroGlyph } from "../../../components/hero-glyph"
+import { heroPriceIn, type HeroPrice, type HeroPriceCurrency } from "../../../lib/hero-order"
 import { searchMatchRange } from "../model/hero-search-highlight"
 import "./hero-card.css"
 
 /**
  * A hero as a card: the portrait, the name, the roles and the lanes. Roles are written out where the card has room and
- * drawn as marks where it does not; lanes are always marks, named by the filters above the list. Inside a
- * {@link HeroSearchHighlight} the part of the name a search matched is lit. A card draws again only when what it shows
- * changes; a new search redraws the names alone, so typing does not redraw every hero.
+ * drawn as marks where it does not; lanes are always marks, named by the filters above the list. While the library is
+ * ordered by a price, the price takes the roles' line, that currency first, so a phone reads it without a preview.
+ * Inside a {@link HeroSearchHighlight} the part of the name a search matched is lit. A card draws again only when what
+ * it shows changes; a new search redraws the names alone, so typing does not redraw every hero.
  */
 export const HeroCard = memo(function HeroCard({
   hero,
   from,
   current = false,
   credit = false,
+  price,
+  priceFirst,
   onPick,
 }: {
   hero: HeroListItem
@@ -30,6 +36,10 @@ export const HeroCard = memo(function HeroCard({
   current?: boolean
   /** Offers the source of the picture beside the card. */
   credit?: boolean
+  /** What the hero costs today; shown only with `priceFirst`. */
+  price?: HeroPrice
+  /** The currency the library is ordered by: the card shows the price in place of the roles, this currency first. */
+  priceFirst?: HeroPriceCurrency
   onPick?: () => void
 }) {
   const { href, locale } = useWikiContext()
@@ -44,10 +54,25 @@ export const HeroCard = memo(function HeroCard({
   const positionLabel = `${wikiText(locale, "Vị trí", "Lane")}: ${positions.map((option) => option.label).join(", ")}`
   const roleLabel = `${wikiText(locale, "Vai trò", "Role")}: ${roles.map((option) => option.label).join(", ")}`
   const undated = hero.unscopedBaseline ? wikiText(locale, "Chưa rõ mốc", "Undated baseline") : ""
+  const amounts =
+    priceFirst && heroPriceIn(price, priceFirst) !== null
+      ? ([priceFirst, priceFirst === "gold" ? "voucher" : "gold"] as const)
+          .map((currency) => ({ currency, amount: heroPriceIn(price, currency) }))
+          .filter((entry): entry is { currency: HeroPriceCurrency; amount: number } => entry.amount !== null)
+      : []
+  const priceLabel = amounts.length
+    ? `${wikiText(locale, "Giá", "Price")}: ${amounts
+        .map(
+          ({ currency, amount }) =>
+            `${formatGameNumber(amount)} ${currency === "gold" ? wikiText(locale, "vàng", "gold") : wikiText(locale, "quân huy", "vouchers")}`,
+        )
+        .join(", ")}`
+    : ""
   const label = [
     current ? wikiText(locale, `Đang xem: ${hero.name}`, `Currently viewing: ${hero.name}`) : hero.name,
     roles.length ? roleLabel : "",
     positions.length ? positionLabel : "",
+    priceLabel,
     undated,
   ]
     .filter(Boolean)
@@ -96,7 +121,17 @@ export const HeroCard = memo(function HeroCard({
           <span className="wiki-hero-card-name">
             <HighlightedName name={hero.name} />
           </span>
-          {!!roles.length && (
+          {amounts.length ? (
+            <span className="wiki-hero-card-price" title={priceLabel}>
+              {amounts.map(({ currency, amount }) => (
+                <span key={currency} data-currency={currency}>
+                  <GameCurrencyIcon currency={currency} size="1.15em" />
+                  {formatGameNumber(amount)}
+                </span>
+              ))}
+            </span>
+          ) : null}
+          {!amounts.length && !!roles.length && (
             <span className="wiki-hero-card-roles" title={roleLabel}>
               {roles.map((role) => (
                 <span key={role.value}>

@@ -76,7 +76,7 @@
 .ex-video-body > small {
   display: flex;
   min-width: 0;
-  gap: 6px;
+  gap: 12px;
   color: var(--hub-muted);
   font-size: 12px;
   line-height: 16px;
@@ -87,11 +87,13 @@
   text-overflow: ellipsis;
 }
 .ex-video-body > small > span:last-child {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: 4px;
 }
-.ex-video-body > small > span:last-child::before {
-  content: "·";
-  margin-right: 6px;
+.ex-video-body > small > span:last-child > svg {
+  color: var(--hub-accent);
 }
 
 /* Search results */

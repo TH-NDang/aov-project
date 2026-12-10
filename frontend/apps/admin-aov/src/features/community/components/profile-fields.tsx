@@ -122,7 +122,7 @@ export function ProfileFields({
               <CompactEntry
                 key={index}
                 title={item.title}
-                meta={[item.role, item.startsOn, item.endsOn].filter(Boolean).join(" · ")}
+                meta={[item.role, [item.startsOn, item.endsOn].filter(Boolean).join(" – ")].filter(Boolean).join(", ")}
                 icon={History}
                 onRemove={() =>
                   set(
@@ -195,7 +195,7 @@ export function ProfileFields({
               <CompactEntry
                 key={index}
                 title={item.title}
-                meta={[item.placement, item.date].filter(Boolean).join(" · ")}
+                meta={[item.placement, item.date].filter(Boolean).join(", ")}
                 icon={Trophy}
                 onRemove={() =>
                   set(
@@ -259,7 +259,7 @@ export function ProfileFields({
               <CompactEntry
                 key={index}
                 title={item.label}
-                meta={[item.url, item.checkedOn].filter(Boolean).join(" · ")}
+                meta={[item.url, item.checkedOn && `kiểm tra ${item.checkedOn}`].filter(Boolean).join(", ")}
                 icon={BookOpenText}
                 onRemove={() =>
                   set(

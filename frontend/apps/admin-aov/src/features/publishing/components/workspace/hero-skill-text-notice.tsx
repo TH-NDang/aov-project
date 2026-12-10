@@ -18,6 +18,7 @@ import {
   tallySkillText,
 } from "../../model/skills/skill-text-catch-up"
 import type { SkillTextLine, SkillTextPatch } from "@/lib/skill-text"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const api = createPublishingApi(backendRequest)
 
@@ -79,7 +80,7 @@ export function HeroSkillTextNotice({
   const facts = drafted
     ? [
         written ? `Đã thay ${written} số` : "Chưa thay số nào",
-        byHand ? `còn ${byHand} chỗ viết tay` : "không còn chỗ viết tay",
+        byHand ? `Còn ${byHand} chỗ viết tay` : "Không còn chỗ viết tay",
       ]
     : [
         patches.length > 1 ? `${patches.length} bản cập nhật` : null,
@@ -107,7 +108,9 @@ export function HeroSkillTextNotice({
               ? `Nháp theo bản ${patchLabel(latest.patchCode)}`
               : `Mô tả chiêu chưa theo bản ${patchLabel(latest.patchCode)}`}
           </h2>
-          <p className="type-meta mt-0.5">{facts.join(" · ")}</p>
+          <p className="type-meta mt-0.5">
+            <MetaFacts facts={facts.map((value, at) => ({ key: `${at}`, value }))} />
+          </p>
         </div>
         {!drafted && onDraft && (
           <Button size="sm" disabled={busy} onClick={() => onDraft(latest.patchVariantId)}>
@@ -167,7 +170,7 @@ function NumberLine({ line, skills }: { line: SkillTextLine; skills: readonly Sk
     <li className="grid gap-1 p-2.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="type-label">
-          {skill ? skillLabel(skill) : line.skillKey} · {fieldLabel(line.fieldKey)}
+          {skill ? skillLabel(skill) : line.skillKey}: {fieldLabel(line.fieldKey)}
         </span>
         {needsHand(line) ? (
           <HandChip>{SKILL_TEXT_STATUS[line.status]}</HandChip>

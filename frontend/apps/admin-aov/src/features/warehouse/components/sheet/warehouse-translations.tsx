@@ -77,7 +77,7 @@ export function WarehouseTranslations({
             {languages.map((code) => (
               <option key={code} value={code}>
                 {languageOptions.find((option) => option.value === code)?.label ?? code}
-                {value.some((entry) => entry.locale === code) ? " · Đã có" : " · Chưa có"}
+                {value.some((entry) => entry.locale === code) ? " (đã có)" : " (chưa có)"}
               </option>
             ))}
           </NativeSelect>
@@ -98,7 +98,7 @@ export function WarehouseTranslations({
               ([key, label], index) =>
                 label && (
                   <p key={index}>
-                    <span className="type-meta">{key}</span> · {label}
+                    <span className="type-meta">{key}</span>: {label}
                   </p>
                 ),
             )}
@@ -106,7 +106,7 @@ export function WarehouseTranslations({
               text.effects?.map((effect, index) => (
                 <div key={index}>
                   <strong>{effect.name || effect.key}</strong>
-                  {effect.type && <span className="type-meta"> · {effect.type}</span>}
+                  {effect.type && <span className="type-meta"> ({effect.type})</span>}
                   {effect.description && <AdminRichTextPreview text={effect.description} locale={language} />}
                 </div>
               ))}
@@ -148,7 +148,7 @@ export function WarehouseTranslations({
           </Reference>
           {statKeys.length > 0 && (
             <div className="space-y-3 border-t pt-4">
-              <h3 className="text-sm font-medium">Tên chỉ số · {language}</h3>
+              <h3 className="text-sm font-medium">Tên chỉ số ({language})</h3>
               {statKeys.map((key) => (
                 <Reference key={key} read={(other) => other?.statLabels?.[key]}>
                   <Field
@@ -163,7 +163,7 @@ export function WarehouseTranslations({
           )}
           {variantKeys.length > 0 && (
             <div className="space-y-3 border-t pt-4">
-              <h3 className="text-sm font-medium">Tên biến thể · {language}</h3>
+              <h3 className="text-sm font-medium">Tên biến thể ({language})</h3>
               {variantKeys.map((key) => (
                 <Reference key={key} read={(other) => other?.variantLabels?.[key]}>
                   <Field

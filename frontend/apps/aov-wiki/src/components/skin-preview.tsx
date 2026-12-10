@@ -369,7 +369,7 @@ export function SkinPreview({
                   )}
                 </div>
                 <FeedbackDialog
-                  target={`${skin.heroName} · ${skin.name}`}
+                  target={[skin.heroName, skin.name]}
                   identity={`${skin.heroCode}/${skin.skinKey}`}
                   fields={[
                     { label: text("Tên trang phục", "Skin name"), value: skin.name },

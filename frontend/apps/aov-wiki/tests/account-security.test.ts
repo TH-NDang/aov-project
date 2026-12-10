@@ -70,7 +70,7 @@ test("turns problem details into typed errors with their context", async () => {
 test("names devices and applications for people", () => {
   assert.equal(
     deviceName({ browser: "Chrome/152.0.7977", os: "Windows", osVersion: "10", device: "Other", mobile: false }),
-    "Chrome 152 · Windows 10",
+    "Chrome 152, Windows 10",
   )
   assert.equal(deviceName({ browser: null, os: "Other", osVersion: "Unknown", device: null, mobile: false }), null)
   assert.equal(deviceName(null), null)

@@ -2,7 +2,8 @@ import { Link } from "react-router"
 import { WikiIcon } from "../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
 import type { ModeCard } from "./mode-api"
-import { modeMetaText } from "./mode-cards"
+import { ModeMeta } from "./mode-cards"
+import { modeMetaFacts } from "@aov/ui/lib/game-mode"
 import { AvailabilityState, isClosed, ModeArt } from "./mode-ui"
 import "./modes-wall.css"
 
@@ -27,7 +28,7 @@ function WallTile({ mode }: { mode: ModeCard }) {
   const { href, locale } = useWikiContext()
   const closed = isClosed(mode.availability)
   const wide = !!mode.art && !closed
-  const meta = modeMetaText(mode, locale)
+  const meta = modeMetaFacts(mode, locale).length > 0
   return (
     <Link
       className="wiki-modes-tile"
@@ -43,7 +44,11 @@ function WallTile({ mode }: { mode: ModeCard }) {
       )}
       <span className="wiki-modes-tile-text">
         <strong>{mode.name}</strong>
-        {wide && meta && <small>{meta}</small>}
+        {wide && meta && (
+          <small>
+            <ModeMeta mode={mode} />
+          </small>
+        )}
         <span className="wiki-modes-tile-tags">
           <AvailabilityState availability={mode.availability} quiet />
           {mode.hasGuide && <span className="wiki-mode-tag">{wikiText(locale, "Cẩm nang", "Guide")}</span>}

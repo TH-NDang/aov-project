@@ -103,10 +103,10 @@ export function RecordPatchNotesSheet(props: RecordPatchNotesProps) {
         <SheetHeader className="border-b">
           <SheetTitle className="flex items-center gap-2">
             <PatchNoteIcon domain={domain} />{" "}
-            {domain === "general" ? "Ghi chú khác" : `Ghi thay đổi · ${patchNoteDomains[domain]}`}
+            {domain === "general" ? "Ghi chú khác" : `Ghi thay đổi: ${patchNoteDomains[domain]}`}
           </SheetTitle>
           <SheetDescription>
-            {props.patchLabel} · {props.locale}
+            {props.patchLabel} ({props.locale})
           </SheetDescription>
         </SheetHeader>
         {props.open &&

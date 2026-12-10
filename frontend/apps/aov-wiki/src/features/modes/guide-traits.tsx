@@ -98,7 +98,7 @@ export function TraitsTab({ index, onOpen }: { index: GuideIndex; onOpen: (code:
                           <strong>{trait.name}</strong>
                           <small>
                             {index.membersOf(trait.code).length}{" "}
-                            {text("quân", index.membersOf(trait.code).length === 1 ? "unit" : "units")} ·{" "}
+                            {text("quân, mốc", index.membersOf(trait.code).length === 1 ? "unit, at" : "units, at")}{" "}
                             {trait.tiers.map((tier) => tier.count).join("/")}
                           </small>
                         </span>
@@ -143,8 +143,8 @@ function TraitDetail({ trait, index, onOpen }: { trait: Trait; index: GuideIndex
           <h2>{trait.name}</h2>
           <span className="wiki-mode-meta">
             {text(
-              `${members.length} quân cờ · mốc`,
-              `${members.length} ${members.length === 1 ? "unit" : "units"} · thresholds`,
+              `${members.length} quân cờ, mốc`,
+              `${members.length} ${members.length === 1 ? "unit" : "units"}, thresholds`,
             )}{" "}
             {trait.tiers.map((tier) => tier.count).join(" / ")}
           </span>

@@ -73,7 +73,7 @@ function When({ entry }: { entry: CompetitionMatch }) {
         <LocalTime
           value={match.scheduledAt}
           sourceTimeZone={competition.content.plan.timezone}
-          label={(zone) => `${matchClock(at, zone, languageTag)} · ${formatInZone(at, zone, FULL_DAY, languageTag)}`}
+          label={(zone) => `${matchClock(at, zone, languageTag)}, ${formatInZone(at, zone, FULL_DAY, languageTag)}`}
           locale={languageTag}
         />
       ) : match.day ? (
