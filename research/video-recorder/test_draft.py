@@ -193,6 +193,14 @@ class AgreeTest(unittest.TestCase):
 
         self.assertEqual((turns[1]["hero"], turns[1]["atSecond"]), ("b2", None))
 
+    def test_a_ban_read_for_a_team_whose_record_keeps_no_ban_stays(self):
+        record = {"sides": [{"side": "BLUE", "bans": [], "participants": [{"hero": {"id": "p1"}}]}]}
+        turns = [{"order": 1, "kind": "BAN", "side": "BLUE", "hero": "x9", "atSecond": 10}]
+
+        agree(turns, record)
+
+        self.assertEqual(turns[0]["hero"], "x9")
+
 
 class MatchNameTest(unittest.TestCase):
     PEOPLE = [{"id": "p1", "name": "Lai Bâng", "names": []}, {"id": "p2", "name": "Yiwei", "names": ["YW"]}]

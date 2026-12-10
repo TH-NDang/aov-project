@@ -307,8 +307,9 @@ Trên máy chủ, `scripts/deploy.sh` đưa stack lên một commit mới mà si
 
 - **Backend** (`wiki-service`, `community-service`): container mới chạy bên cạnh container cũ. Chỉ khi container mới healthy và trả
   lời được API, container cũ mới dừng sau khi trả nốt request đang chạy. Container mới hỏng thì bị xóa, bản cũ vẫn chạy.
-- **Frontend**: `web-publish` và `wiki-prerender` chép file mới vào volume trước, xóa file cũ sau; bundle của bản trước được giữ
-  thêm một lần để tab đang mở không lỗi. Caddy không phải khởi động lại.
+- **Frontend**: `web-publish` và `wiki-prerender` chép file mới vào volume trước (trang HTML sau cùng), xóa file cũ sau; file
+  bundle của các bản trước được giữ 7 ngày kể từ lúc bị thay, để tab đang mở không lỗi (ADR-021, bổ sung 09/12/2026). Caddy
+  không phải khởi động lại.
 - **Caddyfile**: áp bằng `caddy reload`. Container Caddy chỉ thay khi `proxy/Dockerfile` đổi (dừng vài giây).
 - **Keycloak**: chỉ khởi động lại khi `keycloak/` hoặc theme đổi. Khoảng một phút không đăng nhập mới được; phiên đang có được giữ.
 - **`page-reader`**: thay thẳng khi `page-reader/` hoặc `compose.yaml` đổi, và được dựng ở bất kỳ lần cập nhật nào khi máy chưa có

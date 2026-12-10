@@ -6,7 +6,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { test, type TestContext } from "node:test"
 import { ReleasedWithoutPages, runPrerenderJob } from "../scripts/prerender-job.mts"
-import { PUBLISHED_BUNDLE, publishSite } from "../scripts/publish-site.mts"
+import { BUNDLE_KEEP_MS, PUBLISHED_BUNDLE, pagesLast, publishSite } from "../scripts/publish-site.mts"
 import { prerender } from "../scripts/prerender.mts"
 import { renderRobots } from "../src/lib/seo/head-tags.ts"
 import { bannerOfDay } from "../src/lib/home-banners.ts"
@@ -647,7 +647,7 @@ const failing: RequestListener = (_request, response) => void response.writeHead
 const noHeroes: RequestListener = (_request, response) =>
   void response.writeHead(200, { "Content-Type": "application/json" }).end(NO_HEROES)
 
-test("the job replaces the whole live site, so an unpublished page and an older bundle do not stay", async (t) => {
+test("the job replaces the whole live site, so an unpublished page does not stay", async (t) => {
   const api = await publicApi(t)
   const distDir = await builtSite(t)
   await mkdir(path.join(distDir, "assets"))
@@ -666,12 +666,15 @@ test("the job replaces the whole live site, so an unpublished page and an older 
   assert.match(await readFile(path.join(siteDir, "vi/tuong/airi/index.html"), "utf8"), /<title>[^<]*Airi/)
   assert.equal(await readFile(path.join(siteDir, "200.html"), "utf8"), TEMPLATE)
   assert.equal(await readFile(path.join(siteDir, "assets/app-new.js"), "utf8"), "new")
-  assert.equal(await exists(path.join(siteDir, "assets/app-old.js")), false)
   assert.equal(await exists(path.join(siteDir, "hero/removed")), false)
   assert.equal(await exists(path.join(siteDir, "sitemap.xml")), true)
 })
 
-test("the bundle of the replaced release stays one more release, for pages that are already open", async (t) => {
+const DAY = 24 * 60 * 60 * 1000
+const listOf = async (siteDir: string) => JSON.parse(await readFile(path.join(siteDir, PUBLISHED_BUNDLE), "utf8"))
+
+test("the bundle of a replaced release stays through later releases until its time is up, for pages already open", async (t) => {
+  const start = Date.parse("2026-12-01T00:00:00Z")
   const distDir = await builtSite(t)
   await mkdir(path.join(distDir, "assets"))
   await writeFile(path.join(distDir, "assets/app-new.js"), "new")
@@ -681,29 +684,39 @@ test("the bundle of the replaced release stays one more release, for pages that 
     [PUBLISHED_BUNDLE]: JSON.stringify(["assets/app-live.js"]),
   })
 
-  await publishSite(distDir, siteDir)
-
-  assert.equal(await readFile(path.join(siteDir, "assets/app-live.js"), "utf8"), "live")
-  assert.deepEqual(JSON.parse(await readFile(path.join(siteDir, PUBLISHED_BUNDLE), "utf8")), ["assets/app-new.js"])
+  await publishSite(distDir, siteDir, { now: start })
+  assert.deepEqual(await listOf(siteDir), {
+    live: ["assets/app-new.js"],
+    retired: { "assets/app-live.js": "2026-12-01T00:00:00.000Z" },
+  })
 
   const nextDist = await builtSite(t)
-  await publishSite(nextDist, siteDir)
+  await mkdir(path.join(nextDist, "assets"))
+  await writeFile(path.join(nextDist, "assets/app-next.js"), "next")
+  await publishSite(nextDist, siteDir, { now: start + DAY })
+  assert.equal(await readFile(path.join(siteDir, "assets/app-live.js"), "utf8"), "live")
+  assert.equal(await readFile(path.join(siteDir, "assets/app-new.js"), "utf8"), "new")
 
+  await publishSite(nextDist, siteDir, { now: start + BUNDLE_KEEP_MS })
   assert.equal(await exists(path.join(siteDir, "assets/app-live.js")), false)
   assert.equal(await readFile(path.join(siteDir, "assets/app-new.js"), "utf8"), "new")
 })
 
-test("a site published before the bundle list existed keeps its bundle for one release", async (t) => {
+test("a site published before the bundle list existed keeps its bundle for the same time", async (t) => {
+  const start = Date.parse("2026-12-01T00:00:00Z")
   const distDir = await builtSite(t)
   const siteDir = await liveSite(t, { "200.html": "old", "assets/app-old.js": "old" })
 
-  await publishSite(distDir, siteDir)
+  await publishSite(distDir, siteDir, { now: start })
   assert.equal(await readFile(path.join(siteDir, "assets/app-old.js"), "utf8"), "old")
 
   const nextDist = await builtSite(t)
   await mkdir(path.join(nextDist, "assets"))
   await writeFile(path.join(nextDist, "assets/app-next.js"), "next")
-  await publishSite(nextDist, siteDir)
+  await publishSite(nextDist, siteDir, { now: start + DAY })
+  assert.equal(await readFile(path.join(siteDir, "assets/app-old.js"), "utf8"), "old")
+
+  await publishSite(nextDist, siteDir, { now: start + BUNDLE_KEEP_MS })
   assert.equal(await exists(path.join(siteDir, "assets/app-old.js")), false)
 })
 
@@ -715,30 +728,49 @@ test("publishing the live release again keeps the bundle of the release before, 
     "200.html": "live",
     "assets/app-live.js": "live",
     "assets/app-before.js": "before",
-    [PUBLISHED_BUNDLE]: JSON.stringify(["assets/app-live.js"]),
+    [PUBLISHED_BUNDLE]: JSON.stringify({
+      live: ["assets/app-live.js"],
+      retired: { "assets/app-before.js": "2026-12-01T00:00:00.000Z" },
+    }),
   })
 
-  await publishSite(distDir, siteDir)
+  await publishSite(distDir, siteDir, { now: Date.parse("2026-12-02T00:00:00Z") })
 
   assert.equal(await readFile(path.join(siteDir, "assets/app-before.js"), "utf8"), "before")
-  assert.deepEqual(JSON.parse(await readFile(path.join(siteDir, PUBLISHED_BUNDLE), "utf8")), ["assets/app-live.js"])
+  assert.deepEqual(await listOf(siteDir), {
+    live: ["assets/app-live.js"],
+    retired: { "assets/app-before.js": "2026-12-01T00:00:00.000Z" },
+  })
 })
 
-test("the next release removes the bundle that publishing the same release again had kept", async (t) => {
+test("a bundle file that comes back in a release is live again and keeps no time", async (t) => {
   const distDir = await builtSite(t)
   await mkdir(path.join(distDir, "assets"))
-  await writeFile(path.join(distDir, "assets/app-new.js"), "new")
+  await writeFile(path.join(distDir, "assets/app-before.js"), "before")
   const siteDir = await liveSite(t, {
     "200.html": "live",
     "assets/app-live.js": "live",
     "assets/app-before.js": "before",
-    [PUBLISHED_BUNDLE]: JSON.stringify(["assets/app-live.js"]),
+    [PUBLISHED_BUNDLE]: JSON.stringify({
+      live: ["assets/app-live.js"],
+      retired: { "assets/app-before.js": "2026-12-01T00:00:00.000Z" },
+    }),
   })
 
-  await publishSite(distDir, siteDir)
+  await publishSite(distDir, siteDir, { now: Date.parse("2026-12-20T00:00:00Z") })
 
-  assert.equal(await exists(path.join(siteDir, "assets/app-before.js")), false)
-  assert.equal(await readFile(path.join(siteDir, "assets/app-live.js"), "utf8"), "live")
+  assert.equal(await readFile(path.join(siteDir, "assets/app-before.js"), "utf8"), "before")
+  assert.deepEqual(await listOf(siteDir), {
+    live: ["assets/app-before.js"],
+    retired: { "assets/app-live.js": "2026-12-20T00:00:00.000Z" },
+  })
+})
+
+test("pages go out after every other file, so a new page finds the bundle it loads", () => {
+  assert.deepEqual(pagesLast(["index.html", "assets/app-new.js", "vi/tuong/airi/index.html", "sitemap.xml"]), [
+    ["assets/app-new.js", "sitemap.xml"],
+    ["index.html", "vi/tuong/airi/index.html"],
+  ])
 })
 
 test("a failing API on the release already live leaves the site alone and the job reports it", async (t) => {
