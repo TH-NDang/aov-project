@@ -88,9 +88,11 @@ export function InfiniteScroll({
   }, [enabled, hasNextPage, isFetching, isError, fetchNextPage, rootRef])
 
   if (!hasNextPage) return null
+  // The end of the list is never the browser's scroll anchor: rows that arrive while the reader looks at it would
+  // otherwise push the page down by their whole height to keep it in view, leaving the reader at the foot of the page.
   if (placeholder && !isError)
     return (
-      <div ref={sentinel} aria-label={label} aria-busy="true">
+      <div ref={sentinel} aria-label={label} aria-busy="true" className="[overflow-anchor:none]">
         {isFetching && (
           <span role="status" className="sr-only">
             {label}
@@ -100,7 +102,11 @@ export function InfiniteScroll({
       </div>
     )
   return (
-    <div ref={sentinel} aria-label={label} className="flex min-h-8 items-center justify-center px-3 py-1">
+    <div
+      ref={sentinel}
+      aria-label={label}
+      className="flex min-h-8 items-center justify-center px-3 py-1 [overflow-anchor:none]"
+    >
       {isFetching ? (
         <span role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
           <LoaderCircle className="size-3.5 animate-spin" />
