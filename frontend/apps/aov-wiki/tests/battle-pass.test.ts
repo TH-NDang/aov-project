@@ -60,6 +60,10 @@ test("the pass's name is the phrase after its number, up to the next part of the
     "Tiệc trà trong mơ",
   )
   assert.equal(passNameOf("Phim kỹ xảo |  LAM HẢI GIAI NHÂN - Sổ Sứ Mệnh 47"), "LAM HẢI GIAI NHÂN")
+  // The game's name or a bar between the number and the name, and the oldest titles' name before "mua" (season).
+  assert.equal(passNameOf("Sổ Sứ Mệnh 36 Liên Quân | Biệt Đội X-Mas Có Gì?"), "Biệt Đội X-Mas")
+  assert.equal(passNameOf("TRAILER SỔ SỨ MỆNH 27 | Điệp vụ tuyệt mật - Garena Liên Quân Mobile"), "Điệp vụ tuyệt mật")
+  assert.equal(passNameOf("Sổ Sứ Mệnh Trăng Khuyết Mùa 23 Có Gì ? - Garena Liên Quân Mobile"), "Trăng Khuyết")
 })
 
 test("questions, episodes and calls to buy are not names", () => {
@@ -162,4 +166,25 @@ test("a pass's skins are the ones its label names, else the ones its titles name
   assert.equal(p69!.firstAt, null)
   assert.equal(p50!.skinsFrom, "titles")
   assert.deepEqual(p50!.skins.map((row) => row.name).sort(), ["Bạn muốn hẹn hò?", "Đánh cắp trái tim"])
+})
+
+test("the film's name wins over a trailer's, and a video both channels posted shows once", () => {
+  const book = readBattlePasses(
+    [
+      video(
+        "a",
+        "🦸 PHIM KỸ XẢO | SỔ SỨ MỆNH 65 - BIỆT ĐỘI DẠ ƯNG 🦸 - Garena Liên Quân Mobile",
+        "2024-04-22T10:00:00Z",
+      ),
+      video("b", "🦸 INGAME TRAILER SỔ SỨ MỆNH 65: GRAKK AOI MULTIVERSE 🦸", "2024-04-25T10:00:00Z"),
+      video("c", "PHIM KỸ XẢO | SỔ SỨ MỆNH 65 - BIỆT ĐỘI DẠ ƯNG", "2024-04-22T11:00:00Z", { viewCount: 9 }),
+    ],
+    [],
+  )
+  const [pass] = book.passes
+  assert.equal(pass!.name, "Biệt Đội Dạ Ưng")
+  assert.deepEqual(
+    pass!.videos.map((row) => row.video.id),
+    ["c", "b"],
+  )
 })

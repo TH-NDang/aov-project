@@ -105,12 +105,10 @@ export function PassIndex({
                     <span className="wiki-frame-socket wiki-pass-ticket-number" data-lit={lit || undefined}>
                       {pass.number}
                     </span>
-                    <span className="wiki-pass-ticket-text">
-                      <strong>{passTitle(pass, text)}</strong>
-                      <small>
-                        {pass.firstAt ? passMonth(pass.firstAt, locale) : text("Chưa rõ tháng", "Month unknown")}
-                      </small>
-                    </span>
+                    <strong className="wiki-pass-ticket-name">{passTitle(pass, text)}</strong>
+                    <small className="wiki-pass-ticket-month">
+                      {pass.firstAt ? passMonth(pass.firstAt, locale) : text("Chưa rõ tháng", "Month unknown")}
+                    </small>
                     {heads.length > 0 && (
                       <span className="wiki-pass-ticket-faces" aria-hidden="true">
                         {heads.map((url) => (

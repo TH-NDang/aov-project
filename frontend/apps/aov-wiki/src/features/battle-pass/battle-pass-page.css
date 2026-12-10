@@ -59,7 +59,9 @@
 /* Videos about the battle pass itself: one row that scrolls sideways. */
 .wiki-pass-about {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
 }
 .wiki-pass-about h2 {
   font: var(--wiki-type-section);

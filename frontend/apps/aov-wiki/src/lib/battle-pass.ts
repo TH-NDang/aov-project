@@ -107,6 +107,12 @@ const NUMBERED = [
   new RegExp(String.raw`\b${WORDS}\s+[^|\d]{1,30}?\bmua\s+(\d{1,3})(?!\d)`),
 ]
 
+/** The words between "so su menh" and "mua N", which name the pass in the oldest titles. */
+const NAME_BETWEEN = new RegExp(String.raw`\b${WORDS}\s+([^|\d]{3,30}?)\s+mua\s+\d`, "d")
+
+/** The game's name and a bar that may sit between a pass's number and its name. */
+const BEFORE_NAME = /^(?:lien quan\s*)?(?:\|\s*|l\s+(?=\S))?/
+
 /** The number of the pass a title names, or null. "so su menh cap 60" is a level, not a pass. */
 export function passNumberOf(title: string): number | null {
   const folded = foldTitle(title)
@@ -134,9 +140,12 @@ export function passVideoKind(title: string): PassVideoKind {
   return KIND_WORDS.find(([, words]) => words.test(folded))?.[0] ?? "other"
 }
 
-/** Weight of a title's name for a pass: the film, trailers and reward reels name the pass, skin videos the skin. */
+/**
+ * Weight of a title's name for a pass: the film, trailers and reward reels name the pass, skin videos the skin. The film
+ * wins a tie with a trailer that calls the pass by its skins.
+ */
 const NAME_WEIGHT: Record<PassVideoKind, number> = {
-  film: 2,
+  film: 3,
   trailer: 2,
   rewards: 2,
   effects: 1,
@@ -195,13 +204,15 @@ export function passNameOf(title: string): string | null {
   const after = text.slice(at.end)
   const lead = /^\s*(?:[:\-–—]\s*)?/.exec(after)![0]
   let phrase = after.slice(lead.length)
-  if (/^[|l]\s/.test(phrase) || phrase.startsWith("|")) phrase = ""
+  phrase = phrase.slice(BEFORE_NAME.exec(foldInPlace(phrase))![0].length)
   const end = NAME_END.exec(phrase)
   if (end) phrase = phrase.slice(0, end.index)
   phrase = phrase.replace(/["“”]/g, "").trim()
   const question = QUESTION.exec(foldInPlace(phrase))
   if (question) phrase = phrase.slice(0, question.index).trim()
   phrase = phrase.replace(/[\s:,.!?-]+$/, "").trim()
+  const between = NAME_BETWEEN.exec(folded)?.indices?.[1]
+  if (!phrase && between) phrase = text.slice(between[0], between[1]).trim()
   if (!phrase && !question) {
     // "LAM HAI GIAI NHAN - SO SU MENH 47": the name right before, after the last "|".
     const before = /(?:^|\|)\s*([^|]{3,40}?)\s+[-–—:]\s*$/.exec(text.slice(0, at.start))
@@ -269,6 +280,25 @@ function holds(title: string, name: string) {
 /** Skin names shorter than this are words a title can hold by chance. */
 const SHORTEST_SKIN_NAME = 4
 
+/** A title without the channel's name, marks and spacing: two uploads of one video read the same. */
+function twinKey(video: LibraryVideo) {
+  const title = foldTitle(video.title)
+    .replace(/garena lien quan mobile|garena/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "")
+  return `${video.form}:${title}`
+}
+
+/** One of each video both channels posted, or one channel posted twice: the most watched. */
+function withoutTwins(videos: readonly LibraryVideo[]) {
+  const kept = new Map<string, LibraryVideo>()
+  for (const video of videos) {
+    const key = twinKey(video)
+    const held = kept.get(key)
+    if (!held || (video.viewCount ?? 0) > (held.viewCount ?? 0)) kept.set(key, video)
+  }
+  return [...kept.values()]
+}
+
 /**
  * Every pass the videos and skin labels know, newest first. A pass's skins are the ones its game label names; a pass
  * from before the labels gets the skins its video titles name together with the skin's hero. A title that names no
@@ -278,7 +308,7 @@ export function readBattlePasses<Skin extends PassSkin>(
   videos: readonly LibraryVideo[],
   skins: readonly Skin[],
 ): BattlePassBook<Skin> {
-  const unique = [...new Map(videos.map((video) => [video.id, video])).values()]
+  const unique = withoutTwins([...new Map(videos.map((video) => [video.id, video])).values()])
   const numbered = new Map<number, LibraryVideo[]>()
   const unnumbered: LibraryVideo[] = []
   for (const video of unique) {

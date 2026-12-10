@@ -1,7 +1,9 @@
 /* Every pass by year: the heading with the year chips, then each year's tickets. */
 .wiki-pass-index {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
+  min-width: 0;
 }
 .wiki-pass-index-head {
   display: flex;
@@ -77,12 +79,16 @@
   list-style: none;
 }
 
-/* A ticket: the number in a socket, the theme and month, the heroes' faces and the number of videos. */
+/* A ticket: the number in a socket; the theme on its own line; under it the month, the heroes' faces and the number
+   of videos. */
 .wiki-pass-ticket {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "number name name name"
+    "number month faces count";
   align-items: center;
-  gap: 12px;
+  gap: 2px 12px;
   min-height: 60px;
   padding: 8px 12px 8px 8px;
   border-radius: 10px;
@@ -101,38 +107,39 @@
 }
 .wiki-pass-ticket-number {
   --socket-size: 44px;
+  grid-area: number;
   font: 700 0.9375rem/1 var(--wiki-font-reading);
   font-variant-numeric: tabular-nums;
 }
-.wiki-pass-ticket-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.wiki-pass-ticket-text strong {
+.wiki-pass-ticket-name {
+  grid-area: name;
   font: var(--wiki-type-category);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-pass-ticket-text small {
+.wiki-pass-ticket-month {
+  grid-area: month;
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
 .wiki-pass-ticket-faces {
+  grid-area: faces;
   display: flex;
 }
 .wiki-pass-ticket-faces img {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--aov-surface);
 }
 .wiki-pass-ticket-faces img + img {
-  margin-left: -8px;
+  margin-left: -6px;
 }
 .wiki-pass-ticket-count {
+  grid-area: count;
   font: var(--wiki-type-meta);
   display: inline-flex;
   align-items: center;
@@ -141,10 +148,35 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Phones: two tickets a row, each the number, the theme on up to two lines and the month. */
 @media (max-width: 899.98px) {
   .wiki-pass-year ul {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+  .wiki-pass-ticket {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "number name"
+      "number month";
+    gap: 2px 8px;
+    min-height: 58px;
+    padding: 8px;
+  }
+  .wiki-pass-ticket-number {
+    --socket-size: 36px;
+    font-size: 0.8125rem;
+  }
+  .wiki-pass-ticket-name {
+    font: 600 0.8125rem/1.0625rem var(--wiki-font-reading);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+  .wiki-pass-ticket-faces,
+  .wiki-pass-ticket-count {
+    display: none;
   }
   .wiki-pass-years {
     flex: 1 1 100%;

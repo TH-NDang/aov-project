@@ -17,7 +17,7 @@ export function passTitle(pass: BattlePass<SkinEntry>, text: ReturnType<typeof u
   return pass.name ?? text(`Sổ sứ mệnh ${pass.number}`, `Battle Pass ${pass.number}`)
 }
 
-/** One reward skin of a pass: its tall portrait, the skin's name over its foot and the hero's face beside it. */
+/** One reward skin of a pass: its tall portrait, the skin's name over its foot and the hero's face and name under it. */
 function RewardCard({ skin, onOpen }: { skin: SkinEntry; onOpen: (skin: SkinEntry) => void }) {
   const text = useWikiText()
   const picture = skin.portrait?.currentVersion?.url ?? skin.head?.currentVersion?.url
@@ -33,11 +33,13 @@ function RewardCard({ skin, onOpen }: { skin: SkinEntry; onOpen: (skin: SkinEntr
         {picture && <WikiImage frameWidth={180} src={picture} alt="" loading="lazy" decoding="async" />}
       </span>
       <span className="wiki-pass-reward-caption">
-        {face && <WikiImage className="wiki-pass-reward-face" frameWidth={28} src={face} alt="" placeholder={false} />}
-        <span>
-          <strong>{skin.name}</strong>
-          <small>{skin.heroName}</small>
-        </span>
+        <strong>{skin.name}</strong>
+        <small>
+          {face && (
+            <WikiImage className="wiki-pass-reward-face" frameWidth={24} src={face} alt="" placeholder={false} />
+          )}
+          {skin.heroName}
+        </small>
       </span>
     </button>
   )
@@ -141,6 +143,11 @@ export function PassStage({
               </div>
             )}
           </dl>
+          {!pass.skins.length && (
+            <p className="wiki-pass-none">
+              {text("Trang phục của mùa này chưa có trên Wiki.", "This pass's skins are not on the Wiki yet.")}
+            </p>
+          )}
         </div>
         <nav className="wiki-pass-steps" aria-label={text("Mùa trước và sau", "Previous and next pass")}>
           {step(older, text("Sổ sứ mệnh", "Battle Pass"), "chevronLeft")}
@@ -148,9 +155,9 @@ export function PassStage({
         </nav>
       </header>
 
-      <div className="wiki-pass-stage-body" data-lead={lead ? "video" : undefined}>
-        <div className="wiki-pass-rewards">
-          {pass.skins.length ? (
+      <div className="wiki-pass-stage-body" data-lead={lead && pass.skins.length ? "video" : undefined}>
+        {pass.skins.length > 0 && (
+          <div className="wiki-pass-rewards">
             <Rail className="wiki-pass-reward-row">
               {pass.skins.map((skin) => (
                 <li key={skin.skinKey}>
@@ -158,16 +165,14 @@ export function PassStage({
                 </li>
               ))}
             </Rail>
-          ) : (
-            <p className="wiki-pass-none">{text("Chưa có trang phục trên Wiki.", "No skins on the Wiki yet.")}</p>
-          )}
-        </div>
+          </div>
+        )}
         {lead && (
           <div className="wiki-pass-lead">
             <OfficialVideoCard
               video={lead.video}
               faces={facesOf(faces, lead.video.heroIds)}
-              label={passVideoKindName(lead.kind, locale)}
+              label={lead.kind === "other" ? undefined : passVideoKindName(lead.kind, locale)}
               large
               onOpen={onOpenVideo}
             />
@@ -186,7 +191,7 @@ export function PassStage({
                 <OfficialVideoCard
                   video={video}
                   faces={facesOf(faces, video.heroIds)}
-                  label={passVideoKindName(kind, locale)}
+                  label={kind === "other" ? undefined : passVideoKindName(kind, locale)}
                   onOpen={onOpenVideo}
                 />
               </li>

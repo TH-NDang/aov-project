@@ -7,6 +7,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   overflow: hidden;
   padding: 22px 24px 24px;
@@ -221,38 +222,38 @@ span.wiki-pass-step {
 .wiki-pass-reward-caption {
   position: absolute;
   inset: auto 0 0;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 36px 8px 8px;
-  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 82%) 60%);
-}
-.wiki-pass-reward-caption > span {
   display: grid;
-  min-width: 0;
+  gap: 4px;
+  padding: 36px 10px 10px;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 82%) 55%);
 }
 .wiki-pass-reward-caption strong {
-  font: 600 0.8125rem/1.125rem var(--wiki-font-reading);
-  overflow-wrap: anywhere;
+  font: 600 0.875rem/1.1875rem var(--wiki-font-reading);
+  text-wrap: balance;
 }
 .wiki-pass-reward-caption small {
   font: var(--wiki-type-meta);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   color: var(--aov-text-soft);
 }
 .wiki-pass-reward-face {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   flex: none;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--aov-wiki-gold);
+  box-shadow: 0 0 0 1.5px var(--aov-wiki-gold);
 }
+/* A pass whose skins the Wiki lacks says so under its facts; its lead video takes the stage alone. */
 .wiki-pass-none {
-  font: var(--wiki-type-body);
-  margin: 0;
-  padding: 14px 16px;
-  border: 1px dashed var(--wiki-edge-dark);
-  border-radius: var(--aov-radius-control);
-  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  margin: 2px 0 0;
+  color: var(--aov-muted);
+}
+.wiki-pass-stage-body:not([data-lead]) .wiki-pass-lead {
+  width: min(100%, 640px);
 }
 
 .wiki-pass-shelf {
