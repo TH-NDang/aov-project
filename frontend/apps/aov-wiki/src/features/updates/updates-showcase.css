@@ -3,7 +3,10 @@
  * different heights, fading into mist at their feet, each with its kind's mark; the card under the title names the
  * update and opens it.
  */
-/* Wide screens: the cards start clear of the title and the card under it, and narrow banners hold fewer of them. */
+/*
+ * Wide screens: the cards start clear of the title and the card under it; a full banner holds seven, a laptop's six
+ * and a tablet's five, so none grows thinner than a face.
+ */
 .wiki-updates-spot-cast {
   --card: calc(84px * var(--scene-scale, 1));
   position: absolute;
@@ -16,9 +19,14 @@
   gap: 8px;
   padding-right: 22px;
   container-type: inline-size;
-  mask-image: linear-gradient(90deg, transparent, #000 12%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 35%), #000 9%);
 }
-@container (max-width: 560px) {
+@container (max-width: 600px) {
+  .wiki-updates-spot-card:nth-child(n + 7) {
+    display: none;
+  }
+}
+@container (max-width: 470px) {
   .wiki-updates-spot-card:nth-child(n + 6) {
     display: none;
   }
@@ -58,12 +66,17 @@
   display: grid;
   padding: 3px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--aov-bg) 72%, transparent);
+  background: color-mix(in srgb, var(--aov-bg) 88%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 45%, transparent);
   transform: translateX(-50%);
 }
 
-/* The card under the title: the update's name, its day, its heroes by kind and the way into it. */
+/*
+ * The card under the title: the update's name, its day, its heroes by kind and the way into it. Its rim is an inset line
+ * along the straight sides and a drawn stroke across each cut corner, where the clip takes the inset line away.
+ */
 .wiki-updates-spot {
+  --spot-rim: color-mix(in srgb, var(--wiki-edge) 32%, transparent);
   display: grid;
   max-width: 400px;
   justify-items: start;
@@ -71,9 +84,13 @@
   margin-top: 16px;
   padding: 14px 20px 14px 18px;
   background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--spot-rim) calc(50% - 1px) 50%, transparent 50%) top
+      right / 14px 14px no-repeat,
+    linear-gradient(to bottom left, transparent calc(50% - 1px), var(--spot-rim) calc(50% - 1px) 50%, transparent 50%)
+      bottom left / 14px 14px no-repeat,
     linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 9%, transparent), transparent 70%),
     color-mix(in srgb, var(--aov-bg) 70%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 32%, transparent);
+  box-shadow: inset 0 0 0 1px var(--spot-rim);
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
   backdrop-filter: blur(6px);
   color: var(--aov-text);
@@ -81,7 +98,7 @@
   transition: box-shadow 160ms ease-out;
 }
 .wiki-updates-spot:hover {
-  box-shadow: inset 0 0 0 1px var(--wiki-edge);
+  --spot-rim: var(--wiki-edge);
 }
 .wiki-updates-spot:focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
@@ -163,7 +180,7 @@
   --card: 76px;
   bottom: auto;
   left: 0;
-  height: calc(var(--wiki-header-height) + 150px);
+  height: calc(var(--wiki-header-height) + 144px);
   justify-content: center;
   gap: 6px;
   padding: 0 var(--wiki-gutter);
