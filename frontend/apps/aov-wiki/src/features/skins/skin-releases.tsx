@@ -50,9 +50,7 @@ export function SkinReleases({
               <button type="button" onClick={() => onOpen(skin)}>
                 <span className="wiki-skin-release-art">
                   {picture && <WikiImage frameWidth={128} src={picture} alt="" loading="lazy" decoding="async" />}
-                  {skin.release && (
-                    <span className="wiki-skin-release-month">{releaseShortName(skin.release, locale)}</span>
-                  )}
+                  {skin.release && <span className="wiki-skin-release-month">{releaseShortName(skin.release)}</span>}
                 </span>
                 <strong>{skin.name}</strong>
                 <small>{skin.heroName}</small>

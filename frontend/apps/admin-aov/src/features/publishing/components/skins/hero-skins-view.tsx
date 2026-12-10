@@ -28,6 +28,7 @@ import {
   type SkinAcquisitionDraft,
   type SkinWorkFilter,
 } from "./hero-shop"
+import { ReleaseDateEditor } from "./hero-release"
 import { translatedText, sectionTextFields, type TranslationTarget } from "../../model/hero-translation-model"
 import { HeroTranslationNotice } from "../workspace/hero-translation-notice"
 import { ImageCreditSummary } from "../assets/image-credit-summary"
@@ -266,6 +267,9 @@ export function HeroSkinsView({
           </div>
           <MediaCode value={selected.skinKey} label="Mã trang phục" plain />
           <SkinTier code={selected.rarityCode} locale={locale} className="type-meta flex" />
+          {heroId && (
+            <ReleaseDateEditor key={selected.skinKey} heroId={heroId} skinKey={selected.skinKey} canWrite={canWrite} />
+          )}
           {missing.length > 0 && (
             <p className="type-meta flex items-center gap-1 text-(--aov-warning)">
               <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />

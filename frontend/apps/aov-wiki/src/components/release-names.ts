@@ -12,9 +12,9 @@ export function releaseSectionName(key: string, text: LocaleText) {
 }
 
 /** The month and year of a release in figures ("11/2026"), or its year alone, for a small chip on a card. */
-export function releaseShortName(release: Release, locale: string) {
-  if (release.datePrecision === "YEAR") return release.releasedOn.slice(0, 4)
-  return formatCalendarDate(release.releasedOn, { month: "2-digit", year: "numeric" }, locale)
+export function releaseShortName(release: Release) {
+  const year = release.releasedOn.slice(0, 4)
+  return release.datePrecision === "YEAR" ? year : `${release.releasedOn.slice(5, 7)}/${year}`
 }
 
 /** When something came out, as precisely as it is known: a day, a month or a year. */
