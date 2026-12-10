@@ -1,0 +1,54 @@
+# ADR-052 — Trang máy chủ thử nghiệm
+
+**Trạng thái:** Chấp nhận  
+**Ngày:** 2026-12-10
+
+## Bối cảnh
+
+Chủ dự án muốn (09/12/2026) Wiki có trang cho những thay đổi đang có trên máy chủ thử nghiệm (bản beta, "MCTN"), kèm
+video của kênh Trải Nghiệm Game khi có. Kênh này thường quay thay đổi tướng ở máy chủ thử nghiệm vài tuần trước khi bản
+lên chính thức (xem ghi chú ghép video Trải Nghiệm Game với patch, 28/11/2026).
+
+Wiki đã có đủ cách ghi một bản cập nhật: `patch.game_patch`, `patch.patch_variant` theo ruleset, lịch phát hành theo thị
+trường (ADR-038), link ghi chú chung của variant, change set tướng và các mảng kho, video gắn patch. Thứ còn thiếu là một
+cách nói "bản này đang ở máy chủ thử nghiệm từ ngày X" và một trang công khai đọc được thay đổi của bản chưa ra mắt.
+
+## Quyết định
+
+- **Bản thử nghiệm là chính patch sắp tới**, không phải một hệ thống riêng. V107 thêm cột `patch.patch_variant.test_opened_on`
+  (`DATE NULL`): ngày máy chủ thử nghiệm mở bản này. Thay đổi được ghi như mọi patch (change set tướng, mảng kho, link
+  ghi chú, video `PATCH`); khi bản ra mắt thì những gì đã ghi chính là thay đổi chính thức, sửa tại chỗ nếu khác lúc thử
+  nghiệm (như quyết định sửa đè của ADR-016).
+- **Bản nào hiện trên trang**: variant có `test_opened_on` không sau hôm nay (theo múi giờ của thị trường), thuộc ruleset
+  đang áp dụng ở thị trường, `ruleset_ordinal` lớn hơn variant đang áp dụng, patch không `ARCHIVED`. Variant có thể
+  `DRAFT` hoặc `PUBLISHED`. Mới nhất trước. Khi thị trường lên bản đó (variant đang áp dụng có ordinal bằng hoặc lớn hơn),
+  bản tự rời trang thử nghiệm và hiện ở trang bản cập nhật như thường.
+- **API công khai** (module `query`): `GET /patches/test-server` trả `PageSlice` các patch như danh sách patch, thêm
+  `testOpenedOn`, và `effectiveAt` khi lịch của thị trường đã có thời điểm; `GET /patches/test-server/{variantId}/changes`
+  trả trang thay đổi theo mảng cùng dạng `/patches/{id}/changes`, 404 khi variant không ở máy chủ thử nghiệm của thị
+  trường. `/patches` và `/patches/{id}` cũng trả `testOpenedOn`. Lịch sử tướng, menu phiên bản và trang tướng vẫn chỉ đọc
+  bản đã ra mắt, nên thay đổi thử nghiệm không lẫn vào số liệu hiện hành.
+- **Admin**: nút "Máy chủ thử nghiệm" bên cạnh Lịch phát hành, Video, Kiểm tra dữ liệu ở trang patch; đặt, đổi hoặc bỏ
+  ngày qua `PUT /admin/patch-variants/{id}/test-server` `{ openedOn }` (quyền `patch:publish`, ghi nhật ký
+  `PATCH_VARIANT_TEST_SERVER_SET` / `_CLEARED`). Patch đang thử nghiệm có nhãn ở đầu trang và trong danh sách mùa.
+- **Wiki**: trang `/vi/cap-nhat/may-chu-thu-nghiem` (`/en/updates/test-server`) dùng lại thân trang bản cập nhật: nhãn
+  "Máy chủ thử nghiệm", ngày mở và ngày dự kiến ra mắt, lời nhắc "Có thể thay đổi trước khi ra mắt", thay đổi theo mảng,
+  và dải "Video trải nghiệm" là video gắn patch đó. Trang Cập nhật có thẻ "Máy chủ thử nghiệm" ở đầu danh sách và nút
+  "Thử nghiệm" viền nét đứt ở góc phần trưng bày. Khi không có bản nào, trang nói vậy và dẫn về trang Cập nhật.
+
+## Đánh đổi
+
+- Ghi đè khi ra mắt nên mất giá trị lúc thử nghiệm (ví dụ số liệu MCTN bị chỉnh lại trước khi lên chính thức). Nếu sau này
+  cần so "thử nghiệm và chính thức", phải thêm lịch sử cho change set, không suy ra được từ dữ liệu hiện có.
+- Một patch chỉ có một ngày thử nghiệm cho mọi thị trường cùng ruleset. Các thị trường chung ruleset hiện ra mắt cùng bản,
+  nên chưa cần ngày riêng.
+- Thay đổi của variant `DRAFT` đang thử nghiệm là công khai; biên tập viên chỉ đặt ngày thử nghiệm khi đã sẵn sàng cho
+  người đọc thấy.
+
+## Kiểm chứng
+
+- Test tích hợp với Postgres: 403 khi thiếu `patch:publish`, ngày trong tương lai chưa hiện, danh sách và trang thay đổi,
+  404 cho variant không thử nghiệm, 400 cho tham số lạ, lịch sử tướng không có bản thử nghiệm, tổng quan Admin có
+  `testOpenedOn`, bản rời trang sau ngày ra mắt, bỏ ngày, nhật ký.
+- Test đường dẫn theo ngôn ngữ của `packages/ui`; test Admin cho nút lưu, bỏ ngày và nhãn khi mọi thị trường đã lên bản.
+- Wiki và Admin chạy thử với dữ liệu giả (Playwright, màn hình rộng và điện thoại).

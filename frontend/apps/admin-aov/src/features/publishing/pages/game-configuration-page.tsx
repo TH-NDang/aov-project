@@ -1,6 +1,7 @@
 import { activeCatalogScope, catalogScopePatch, resolveCatalogScope } from "@/lib/catalog-scope"
 import { useCatalogScopePreference } from "../components/catalog/catalog-scope-memory"
 import { PatchDataReview } from "../components/setup/patch-data-review"
+import { onTestServer, PatchTestServer, testServerDay } from "../components/setup/patch-test-server"
 import { SharedPatchSetup, PatchReleaseForm } from "../components/setup/shared-version-setup"
 import { useState } from "react"
 import { useSearchParams } from "react-router"
@@ -15,6 +16,7 @@ import {
   ChevronRight,
   CircleCheck,
   ClipboardCheck,
+  FlaskConical,
   Globe2,
   Layers,
   Plus,
@@ -332,6 +334,12 @@ function SeasonVersions({
                   <span className="type-meta">{data.rulesets.find((r) => r.id === v.rulesetId)?.code}</span>
                 )}
               </span>
+              {onTestServer(v, data) && (
+                <span className="type-meta inline-flex items-center gap-1" title="Đang ở máy chủ thử nghiệm">
+                  <FlaskConical aria-hidden className="size-3.5" />
+                  Thử nghiệm
+                </span>
+              )}
               {v.dataReviewState === "COMPLETE" && <span className="type-meta">Đã kiểm tra</span>}
               <span className="type-meta">{phaseLabels[v.status] ?? v.status}</span>
               <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -485,7 +493,7 @@ const focusSheet = (event: Event) => {
 }
 
 /** The parts of a patch kept out of the way of its change list: each opens on its own sheet. */
-type PatchTool = "schedule" | "videos" | "review"
+type PatchTool = "schedule" | "test" | "videos" | "review"
 const PATCH_TOOLS: { key: PatchTool; label: string; short: string; icon: LucideIcon; description: string }[] = [
   {
     key: "schedule",
@@ -493,6 +501,13 @@ const PATCH_TOOLS: { key: PatchTool; label: string; short: string; icon: LucideI
     short: "Lịch",
     icon: CalendarClock,
     description: "Một thời điểm chung, theo giờ từng thị trường.",
+  },
+  {
+    key: "test",
+    label: "Máy chủ thử nghiệm",
+    short: "Thử nghiệm",
+    icon: FlaskConical,
+    description: "Hiện bản trên Wiki từ ngày mở máy chủ thử nghiệm.",
   },
   {
     key: "videos",
@@ -540,6 +555,19 @@ function PatchDetail({ variant, data, locale }: { variant: Variant; data: Public
         </div>
         <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           <span className="type-meta">{phaseLabels[variant.status] ?? variant.status}</span>
+          {variant.testOpenedOn && onTestServer(variant, data) && (
+            <MetaFacts
+              look="chips"
+              facts={[
+                {
+                  key: "test",
+                  tone: "warn",
+                  icon: <FlaskConical className="size-3.5" />,
+                  value: `Thử nghiệm từ ${testServerDay(variant.testOpenedOn)}`,
+                },
+              ]}
+            />
+          )}
           {reviewed && <Badge variant="secondary">Đã hoàn tất nhập liệu</Badge>}
           {variant.status === "DRAFT" && <PatchReleaseForm variant={variant} data={data} />}
         </div>
@@ -593,6 +621,9 @@ function PatchDetail({ variant, data, locale }: { variant: Variant; data: Public
               </SheetHeader>
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pt-3 pb-6">
                 {open.key === "review" && <PatchDataReview variant={variant} />}
+                {open.key === "test" && (
+                  <PatchTestServer key={variant.testOpenedOn ?? ""} variant={variant} data={data} />
+                )}
                 {open.key === "videos" && <PatchVideos variant={variant} data={data} />}
                 {open.key === "schedule" &&
                   (canPublish && variant.status === "PUBLISHED" ? (

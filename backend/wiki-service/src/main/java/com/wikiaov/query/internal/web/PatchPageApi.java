@@ -51,4 +51,28 @@ public interface PatchPageApi {
             @Parameter(description = "Zero-based page index.") @Min(0) int page,
             @Parameter(description = "Maximum number of entries in a page.") @Min(1) @Max(PageLimits.MAX_SIZE) int size,
             @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "patchPageApi_testServer", summary = "Test server - patch page", description = "The patches on the game's test server that the market has not reached yet, newest first (ADR-052): patches of the market's ruleset after the one in force whose test server day has come. Each carries testOpenedOn, and effectiveAt when the market's release moment is planned. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    ResponseEntity<PageSlice<PublishedPatch>> testServer(
+            @Parameter(description = "Region code used to resolve the published gameplay context.") String region,
+            @Parameter(description = "Requested translation locale.") String locale,
+            @Parameter(description = "Zero-based page index.") @Min(0) int page,
+            @Parameter(description = "Maximum number of entries in a page.") @Min(1) @Max(PageLimits.MAX_SIZE) int size,
+            @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(operationId = "patchPageApi_testServerChanges", summary = "Test server changes - patch page", description = "One page of what a patch on the test server changes in one domain, in the shape of the patch page's changes. The lines come from the test server notes and may change before release. A variant that is not on the market's test server answers 404. Public read endpoint. Unrecognized query parameters are rejected.", responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    ResponseEntity<PatchChangesPage> testServerChanges(
+            @Parameter(description = "Patch variant on the test server.") UUID variantId,
+            @Parameter(description = "Region code used to resolve the published gameplay context.") String region,
+            @Parameter(description = "Requested translation locale.") String locale,
+            @Parameter(description = "Public patch change domain.", schema = @Schema(allowableValues = {
+                    "HERO", "SPELL", "ITEM", "ENCHANTMENT",
+                    "ARCANA"})) @Pattern(regexp = "HERO|SPELL|ITEM|ENCHANTMENT|ARCANA") String domain,
+            @Parameter(description = "Zero-based page index.") @Min(0) int page,
+            @Parameter(description = "Maximum number of entries in a page.") @Min(1) @Max(PageLimits.MAX_SIZE) int size,
+            @Parameter(hidden = true) HttpServletRequest request);
 }

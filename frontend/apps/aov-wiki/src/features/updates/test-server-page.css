@@ -1,0 +1,26 @@
+/* The test server page (ADR-052). */
+/* Two builds on the test server at once: one button each, the one shown pressed. */
+.wiki-test-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.wiki-test-picker button {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  border: 1px dashed var(--wiki-edge);
+  border-radius: var(--aov-radius-pill);
+  padding: 0 14px;
+  background: none;
+  color: var(--aov-text-soft);
+  cursor: pointer;
+}
+.wiki-test-picker button[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--aov-warning);
+  color: var(--aov-text);
+}

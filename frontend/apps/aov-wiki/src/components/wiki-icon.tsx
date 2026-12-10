@@ -102,6 +102,10 @@ const PATHS = {
     </>
   ),
   spark: <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" />,
+  /** A lab flask: the game's test server. */
+  flask: (
+    <path d="M9 3.5h6M10.2 3.5v5.7L5 18.2a1.9 1.9 0 0 0 1.6 2.8h10.8a1.9 1.9 0 0 0 1.6-2.8l-5.2-9V3.5M7.4 14.5h9.2" />
+  ),
   reset: <path d="M4 10a8 8 0 1 1 1 8M4 4v6h6" />,
   all: (
     <>

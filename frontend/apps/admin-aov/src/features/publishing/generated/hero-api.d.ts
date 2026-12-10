@@ -507,6 +507,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/wiki/v1/admin/patch-variants/{id}/test-server": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** @description Đặt hoặc bỏ ngày máy chủ thử nghiệm mở bản này (ADR-052). openedOn null bỏ bản khỏi trang Máy chủ thử nghiệm. Quyền patch:publish. */
+    put: operations["patchAdminApi_testServer"]
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/wiki/v1/admin/heroes/{heroId}/forms": {
     parameters: {
       query?: never
@@ -731,6 +748,11 @@ export interface components {
       dataReviewVersion?: number
       /** Format: date-time */
       dataReviewedAt?: string | null
+      /**
+       * Format: date
+       * @description Ngày máy chủ thử nghiệm mở bản này; null khi bản không lên máy chủ thử nghiệm (ADR-052).
+       */
+      testOpenedOn?: string | null
     }
     PublicationRelease: {
       id: string
@@ -2557,6 +2579,40 @@ export interface operations {
       }
       /** @description Invalid review state or unpublished variant */
       422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  patchAdminApi_testServer: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: date */
+          openedOn?: string | null
+        }
+      }
+    }
+    responses: {
+      /** @description Đã lưu */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Không có bản này */
+      404: {
         headers: {
           [name: string]: unknown
         }
