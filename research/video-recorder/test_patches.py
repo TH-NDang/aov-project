@@ -1,6 +1,6 @@
 import unittest
 
-from patches import builds_of, min_tier_of, panel_parts, seat_conflicts, wrong_record
+from patches import builds_of, min_tier_of, panel_parts, seat_conflicts, seen_in_play, wrong_record
 
 BY_ID = {"boots": {"name": "Boots", "tier": 2}, "blade": {"name": "Blade", "tier": 3},
          "cloak": {"name": "Cloak", "tier": 2}, "flicker": {"name": "Flicker"},
@@ -91,6 +91,16 @@ class WrongRecordTest(unittest.TestCase):
 
     def test_a_few_heroes_read_say_nothing(self):
         self.assertFalse(wrong_record(cards("x", "y", "z"), picked("a", "b"))[0])
+
+    def test_players_seen_on_the_record_s_heroes_in_play_mean_the_game_is_the_record_s(self):
+        players = [{"side": "BLUE", "heroId": hero, "playerId": f"player-{hero}"} for hero in "abcdef"]
+
+        self.assertTrue(seen_in_play({"players": players}))
+
+    def test_a_hero_seen_twice_in_play_counts_once(self):
+        players = [{"side": "BLUE", "heroId": hero, "playerId": f"player-{hero}"} for hero in "abcdee"]
+
+        self.assertFalse(seen_in_play({"players": players}))
 
 
 if __name__ == "__main__":
