@@ -15,6 +15,9 @@ public interface HeroReleaseRepository extends JpaRepository<HeroRelease, UUID> 
 
     List<HeroRelease> findByHeroIdInAndRegionCode(Collection<UUID> heroIds, String regionCode);
 
+    /** Every release of one market. */
+    List<HeroRelease> findByRegionCode(String regionCode);
+
     @Query("SELECT r FROM HeroRelease r WHERE r.heroId = :heroId AND r.regionCode = :region AND r.skinKey IS NULL")
     Optional<HeroRelease> findHeroRelease(@Param("heroId") UUID heroId, @Param("region") String region);
 

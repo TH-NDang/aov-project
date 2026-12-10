@@ -9,9 +9,12 @@ import com.wikiaov.hero.internal.authoring.persistence.HeroIdentityRepository;
 import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
 import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.ImportReleasesCommand;
 import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.ImportedRelease;
+import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.ReviewReleaseCommand;
 import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.SaveReleaseCommand;
+import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.SourceInput;
 import com.wikiaov.hero.internal.release.persistence.HeroReleaseRepository;
 import com.wikiaov.hero.internal.release.persistence.entity.HeroRelease;
+import com.wikiaov.hero.internal.release.persistence.entity.HeroReleaseSource;
 import com.wikiaov.hero.internal.skins.persistence.SkinIdentityRepository;
 import com.wikiaov.hero.internal.skins.persistence.entity.SkinIdentityRow;
 import com.wikiaov.platform.ApiException;
@@ -45,6 +48,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class HeroReleases {
     /** The most releases one import carries. */
     public static final int MAX_IMPORT = 500;
+
+    /** The most sources one release lists. */
+    public static final int MAX_SOURCES = 8;
 
     private static final String AGGREGATE = CatalogAggregates.HERO_RELEASE;
     private static final String WEB_ADDRESS = "https?://[^\\s]+";
@@ -83,12 +89,24 @@ public class HeroReleases {
         return new HeroReleaseView.Admin(region, hero, skinItems);
     }
 
+    /** Every recorded release of a market, heroes' and skins', for Admin's review list. */
+    @PreAuthorize("hasAuthority('catalog:read')")
+    public HeroReleaseView.Market market(String region) {
+        requireRegion(region);
+
+        var items = releases.findByRegionCode(region).stream()
+                .sorted(Comparator.comparing(HeroRelease::getHeroId)
+                        .thenComparing(HeroRelease::getSkinKey, Comparator.nullsFirst(Comparator.naturalOrder())))
+                .map(HeroReleases::item).toList();
+        return new HeroReleaseView.Market(region, items);
+    }
+
     /** Records or corrects the release of a hero, or of one of its skins when {@code skinKey} is given. */
     @Transactional
     @PreAuthorize("hasAuthority('hero:write')")
     public HeroReleaseView.Item save(UUID heroId, @Nullable String skinKey, String region, SaveReleaseCommand input) {
         requireRegion(region);
-        var details = details(input.releasedOn(), input.datePrecision(), input.sourceUrl(), input.note());
+        var details = details(input.releasedOn(), input.datePrecision(), input.sources(), input.note());
 
         lockHero(heroId);
         requireSkin(heroId, skinKey);
@@ -113,10 +131,38 @@ public class HeroReleases {
             release = HeroRelease.record(heroId, skinKey, region, details, actor.issuer(), actor.subject(),
                     clock.instant());
         }
+        release.review(input.reviewed(), actor.issuer(), actor.subject(), clock.instant());
         var saved = releases.saveAndFlush(release);
 
         audit.record(new AuditEntry(actor, "HERO_RELEASE_SAVED", AGGREGATE, heroId, null, before, saved.getVersion(),
                 null, metadata(skinKey, region)));
+        return item(saved);
+    }
+
+    /** Marks a release as checked against its sources, or sends it back to wait for review; the date stays. */
+    @Transactional
+    @PreAuthorize("hasAuthority('hero:write')")
+    public HeroReleaseView.Item review(UUID heroId, @Nullable String skinKey, String region,
+            ReviewReleaseCommand input) {
+        requireRegion(region);
+
+        lockHero(heroId);
+        var existing = find(heroId, skinKey, region);
+        if (existing == null) {
+            throw new ApiException(HeroErrorCode.HERO_RELEASE_NOT_FOUND, "This release was not found.");
+        }
+        if (existing.getVersion() != input.expectedVersion()) {
+            throw new ApiException(HeroErrorCode.HERO_RELEASE_CONFLICT,
+                    "The release changed. Reload before reviewing.");
+        }
+        var actor = actors.require();
+
+        var before = existing.getVersion();
+        existing.review(input.reviewed(), actor.issuer(), actor.subject(), clock.instant());
+        var saved = releases.saveAndFlush(existing);
+
+        audit.record(new AuditEntry(actor, "HERO_RELEASE_REVIEWED", AGGREGATE, heroId, null, before,
+                saved.getVersion(), null, reviewMetadata(skinKey, region, input.reviewed())));
         return item(saved);
     }
 
@@ -144,8 +190,8 @@ public class HeroReleases {
 
     /**
      * Records many releases of one market at once. A release already recorded is corrected only when the import asks to
-     * replace; one that already says the same is left alone. Every hero is locked first, in a fixed order, so two
-     * imports never wait on each other in a circle.
+     * replace; one that already says the same is left alone, review included. What an import records or corrects waits
+     * for review. Every hero is locked first, in a fixed order, so two imports never wait on each other in a circle.
      */
     @Transactional
     @PreAuthorize("hasAuthority('hero:write')")
@@ -233,17 +279,24 @@ public class HeroReleases {
     }
 
     private HeroRelease.Details details(ImportedRelease row) {
-        return details(row.releasedOn(), row.datePrecision(), row.sourceUrl(), row.note());
+        return details(row.releasedOn(), row.datePrecision(), row.sources(), row.note());
     }
 
     private static HeroRelease.Details details(LocalDate releasedOn,
-            @Nullable HeroHistoryDatePrecision precision, @Nullable String source, @Nullable String note) {
-        String sourceUrl = blankToNull(source);
-        if (sourceUrl != null && !sourceUrl.matches(WEB_ADDRESS)) {
-            throw HeroValidation.invalid("The source must be an http(s) link.");
+            @Nullable HeroHistoryDatePrecision precision, @Nullable List<SourceInput> input, @Nullable String note) {
+        List<HeroReleaseSource> sources = new ArrayList<>();
+        for (var source : input == null ? List.<SourceInput>of() : input) {
+            var url = source.url().strip();
+            if (!url.matches(WEB_ADDRESS)) {
+                throw HeroValidation.invalid("A source must be an http(s) link.");
+            }
+            if (sources.stream().anyMatch(listed -> listed.getUrl().equals(url))) {
+                throw HeroValidation.invalid("Each source appears once in a release.");
+            }
+            sources.add(new HeroReleaseSource(source.kind(), url, blankToNull(source.note())));
         }
         return new HeroRelease.Details(releasedOn, precision == null ? HeroHistoryDatePrecision.DAY : precision,
-                sourceUrl, blankToNull(note));
+                List.copyOf(sources), blankToNull(note));
     }
 
     /** Releases have no version of the hero's own: writers of one hero wait for each other on the hero row. */
@@ -281,13 +334,23 @@ public class HeroReleases {
         return skinKey == null ? Map.of("region", region) : Map.of("region", region, "skinKey", skinKey);
     }
 
+    private static Map<String, Object> reviewMetadata(@Nullable String skinKey, String region, boolean reviewed) {
+        Map<String, Object> metadata = new HashMap<>(metadata(skinKey, region));
+        metadata.put("reviewed", reviewed);
+        return metadata;
+    }
+
     private static HeroReleaseView.Item item(HeroRelease row) {
-        return new HeroReleaseView.Item(row.getSkinKey(), row.getReleasedOn(), row.getDatePrecision(),
-                row.getSourceUrl(), row.getNote(), row.getVersion(), row.getUpdatedAt());
+        var sources = row.getSources().stream()
+                .map(source -> new HeroReleaseView.Source(source.getKind(), source.getUrl(), source.getNote()))
+                .toList();
+        return new HeroReleaseView.Item(row.getHeroId(), row.getSkinKey(), row.getReleasedOn(),
+                row.getDatePrecision(), sources, row.getNote(), row.getReviewedAt(), row.getVersion(),
+                row.getUpdatedAt());
     }
 
     private static HeroReleaseView.Public published(HeroRelease row) {
-        return new HeroReleaseView.Public(row.getReleasedOn(), row.getDatePrecision(), row.getSourceUrl());
+        return new HeroReleaseView.Public(row.getReleasedOn(), row.getDatePrecision(), row.mainSourceUrl());
     }
 
     private static @Nullable String blankToNull(@Nullable String value) {

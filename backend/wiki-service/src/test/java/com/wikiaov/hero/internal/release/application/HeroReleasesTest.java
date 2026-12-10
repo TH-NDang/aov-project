@@ -19,9 +19,13 @@ import com.wikiaov.hero.internal.authoring.persistence.entity.HeroIdentity;
 import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
 import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.ImportReleasesCommand;
 import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.ImportedRelease;
+import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.ReviewReleaseCommand;
 import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.SaveReleaseCommand;
+import com.wikiaov.hero.internal.release.application.HeroReleaseCommands.SourceInput;
+import com.wikiaov.hero.internal.release.domain.HeroReleaseSourceKind;
 import com.wikiaov.hero.internal.release.persistence.HeroReleaseRepository;
 import com.wikiaov.hero.internal.release.persistence.entity.HeroRelease;
+import com.wikiaov.hero.internal.release.persistence.entity.HeroReleaseSource;
 import com.wikiaov.hero.internal.skins.persistence.SkinIdentityRepository;
 import com.wikiaov.hero.internal.skins.persistence.entity.SkinIdentityRow;
 import com.wikiaov.platform.ApiException;
@@ -41,6 +45,8 @@ class HeroReleasesTest {
     private static final String SKIN = "valhein-chien-than-am-thuc-1";
     private static final Instant NOW = Instant.parse("2026-12-09T23:00:00Z");
     private static final Actor EDITOR = new Actor("issuer", "editor", ActorType.HUMAN, null, Set.of("hero:write"));
+    private static final SourceInput VIDEO = new SourceInput(HeroReleaseSourceKind.OFFICIAL_VIDEO,
+            "https://www.youtube.com/watch?v=e5jwgbTtEXw", "Trailer");
 
     private final HeroReleaseRepository releases = mock(HeroReleaseRepository.class);
     private final HeroIdentityRepository heroes = mock(HeroIdentityRepository.class);
@@ -63,7 +69,7 @@ class HeroReleasesTest {
         when(releases.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.empty());
 
         var saved = service.save(HERO, SKIN, "VN", new SaveReleaseCommand(LocalDate.parse("2026-11-27"),
-                HeroHistoryDatePrecision.MONTH, "https://www.youtube.com/watch?v=e5jwgbTtEXw", null, null));
+                HeroHistoryDatePrecision.MONTH, List.of(VIDEO), null, false, null));
 
         assertThat(saved.releasedOn()).isEqualTo(LocalDate.parse("2026-11-01"));
         assertThat(saved.datePrecision()).isEqualTo(HeroHistoryDatePrecision.MONTH);
@@ -79,7 +85,7 @@ class HeroReleasesTest {
         when(releases.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.of(recorded));
 
         assertThatThrownBy(() -> service.save(HERO, SKIN, "VN",
-                new SaveReleaseCommand(LocalDate.parse("2026-11-26"), null, null, null, 4L)))
+                new SaveReleaseCommand(LocalDate.parse("2026-11-26"), null, null, null, true, 4L)))
                 .isInstanceOfSatisfying(ApiException.class,
                         error -> assertThat(error.getErrorCode()).isEqualTo(HeroErrorCode.HERO_RELEASE_CONFLICT));
         verify(releases, never()).saveAndFlush(any());
@@ -88,7 +94,9 @@ class HeroReleasesTest {
     @Test
     void aSourceThatIsNotAWebLinkIsRefused() {
         assertThatThrownBy(() -> service.save(HERO, null, "VN",
-                new SaveReleaseCommand(LocalDate.parse("2023-07-19"), null, "patch notes", null, null)))
+                new SaveReleaseCommand(LocalDate.parse("2023-07-19"), null,
+                        List.of(new SourceInput(HeroReleaseSourceKind.PATCH_NOTE, "patch notes", null)), null, false,
+                        null)))
                 .isInstanceOf(ApiException.class);
         verify(heroes, never()).lockById(any());
     }
@@ -132,8 +140,83 @@ class HeroReleasesTest {
         verify(heroes, never()).lockById(any());
     }
 
-    private static HeroRelease release(String skinKey, String on, HeroHistoryDatePrecision precision) {
-        return HeroRelease.record(HERO, skinKey, "VN", new HeroRelease.Details(LocalDate.parse(on), precision, null,
+    @Test
+    void aReleaseSavedWithoutTheEditorsCheckWaitsForReview() {
+        var recorded = release(SKIN, "2026-11-27", HeroHistoryDatePrecision.DAY);
+        recorded.review(true, "issuer", "owner", NOW);
+        when(releases.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.of(recorded));
+
+        var saved = service.save(HERO, SKIN, "VN", new SaveReleaseCommand(LocalDate.parse("2026-11-26"), null,
+                List.of(VIDEO), null, false, 0L));
+
+        assertThat(saved.reviewedAt()).isNull();
+        assertThat(saved.sources()).singleElement()
+                .isEqualTo(new HeroReleaseView.Source(HeroReleaseSourceKind.OFFICIAL_VIDEO, VIDEO.url(), "Trailer"));
+    }
+
+    @Test
+    void aReviewerMarksAReleaseCheckedWithoutChangingItsDate() {
+        var recorded = release(SKIN, "2026-11-27", HeroHistoryDatePrecision.DAY);
+        when(releases.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.of(recorded));
+
+        var reviewed = service.review(HERO, SKIN, "VN", new ReviewReleaseCommand(true, 0L));
+
+        assertThat(reviewed.reviewedAt()).isEqualTo(NOW);
+        assertThat(reviewed.releasedOn()).isEqualTo(LocalDate.parse("2026-11-27"));
+        assertThat(audited).singleElement().satisfies(entry -> {
+            assertThat(entry.action()).isEqualTo("HERO_RELEASE_REVIEWED");
+            assertThat(entry.metadata()).containsEntry("reviewed", true);
+        });
+    }
+
+    @Test
+    void aReviewMadeFromAnOlderReadIsRefused() {
+        var recorded = release(SKIN, "2026-11-27", HeroHistoryDatePrecision.DAY);
+        when(releases.findByHeroIdAndSkinKeyAndRegionCode(HERO, SKIN, "VN")).thenReturn(Optional.of(recorded));
+
+        assertThatThrownBy(() -> service.review(HERO, SKIN, "VN", new ReviewReleaseCommand(true, 3L)))
+                .isInstanceOfSatisfying(ApiException.class,
+                        error -> assertThat(error.getErrorCode()).isEqualTo(HeroErrorCode.HERO_RELEASE_CONFLICT));
+        assertThat(recorded.isReviewed()).isFalse();
+    }
+
+    @Test
+    void readersAreShownTheFirstSourceTheDateRestsOnNeverACrossCheck() {
+        var release = HeroRelease.record(HERO, SKIN, "VN", new HeroRelease.Details(LocalDate.parse("2026-11-01"),
+                HeroHistoryDatePrecision.MONTH,
+                List.of(source(HeroReleaseSourceKind.CROSS_CHECK, "https://fandom.example"),
+                        source(HeroReleaseSourceKind.OFFICIAL_VIDEO, VIDEO.url())),
                 null), "issuer", "editor", NOW);
+
+        assertThat(release.mainSourceUrl()).isEqualTo(VIDEO.url());
+    }
+
+    @Test
+    void anImportedCorrectionSendsAReviewedReleaseBackToReview() {
+        var recorded = release(SKIN, "2026-11-27", HeroHistoryDatePrecision.DAY);
+        recorded.review(true, "issuer", "owner", NOW);
+        when(releases.findByHeroIdInAndRegionCode(List.of(HERO), "VN")).thenReturn(List.of(recorded));
+
+        service.importReleases("VN", new ImportReleasesCommand(true, List.of(new ImportedRelease(HERO, SKIN,
+                LocalDate.parse("2026-11-26"), HeroHistoryDatePrecision.DAY, List.of(VIDEO), null))));
+
+        assertThat(recorded.isReviewed()).isFalse();
+    }
+
+    @Test
+    void aSourceListedTwiceIsRefused() {
+        assertThatThrownBy(() -> service.save(HERO, SKIN, "VN", new SaveReleaseCommand(LocalDate.parse("2026-11-26"),
+                null, List.of(VIDEO, VIDEO), null, false, null)))
+                .isInstanceOf(ApiException.class);
+        verify(heroes, never()).lockById(any());
+    }
+
+    private static HeroReleaseSource source(HeroReleaseSourceKind kind, String url) {
+        return new HeroReleaseSource(kind, url, null);
+    }
+
+    private static HeroRelease release(String skinKey, String on, HeroHistoryDatePrecision precision) {
+        return HeroRelease.record(HERO, skinKey, "VN", new HeroRelease.Details(LocalDate.parse(on), precision,
+                List.of(), null), "issuer", "editor", NOW);
     }
 }

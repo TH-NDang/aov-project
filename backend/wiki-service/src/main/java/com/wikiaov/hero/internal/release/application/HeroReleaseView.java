@@ -2,9 +2,11 @@ package com.wikiaov.hero.internal.release.application;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.wikiaov.hero.internal.history.domain.HeroHistoryDatePrecision;
+import com.wikiaov.hero.internal.release.domain.HeroReleaseSourceKind;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /** When a hero and its skins came out in a market (ADR-053), as Admin and the Wiki read it. */
@@ -20,19 +22,40 @@ public final class HeroReleaseView {
     ) {
     }
 
-    /** @param skinKey the skin; absent for the hero's own release */
+    /** Every recorded release of a market, for the review list. */
+    public record Market(
+            String region,
+            List<Item> items
+    ) {
+    }
+
+    /**
+     * @param skinKey    the skin; absent for the hero's own release
+     * @param sources    where it was read, the source the date rests on first
+     * @param reviewedAt when an editor checked it against its sources; absent while it waits for review
+     */
     public record Item(
+            UUID heroId,
             @Nullable String skinKey,
             LocalDate releasedOn,
             HeroHistoryDatePrecision datePrecision,
-            @Nullable String sourceUrl,
+            List<Source> sources,
             @Nullable String note,
+            @Nullable Instant reviewedAt,
             long version,
             Instant updatedAt
     ) {
     }
 
-    /** What readers see: the date, as much of it as is known, and where it was read. */
+    /** A place a release was read. */
+    public record Source(
+            HeroReleaseSourceKind kind,
+            String url,
+            @Nullable String note
+    ) {
+    }
+
+    /** What readers see: the date, as much of it as is known, and the source it rests on. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Public(
             LocalDate releasedOn,
