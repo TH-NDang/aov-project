@@ -79,6 +79,7 @@ export function OfficialVideoCard({
       <span className="wiki-ov-card-meta">
         <span className="wiki-ov-card-channel">{video.channel.title}</span>
         <MetaFacts
+          oneLine
           facts={[
             views && { key: "views", value: views, icon: <WikiIcon name="play" size={14} /> },
             { key: "when", value: publishedAgo(video.publishedAt, locale), icon: <WikiIcon name="clock" size={14} /> },
