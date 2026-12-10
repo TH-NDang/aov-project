@@ -36,7 +36,8 @@ export function ReleaseDateRow({ row, canWrite }: { row: ReleaseRow; canWrite: b
             <p className="rel-row-date">
               <strong>{releaseText(release)}</strong>
               <span className="type-meta">{precisionLabels[release.datePrecision]}</span>
-              <ReleaseReviewMark value={release} />
+              {/* The tab and the coloured edge already say a row waits; only a done review shows its day. */}
+              {release.reviewedAt && <ReleaseReviewMark value={release} />}
             </p>
             <ReleaseSourceLinks sources={release.sources} />
             {release.note && <p className="type-meta rel-row-note">{release.note}</p>}
