@@ -30,10 +30,13 @@ export function SkinBadgeLabel({
   code,
   locale,
   request = backendRequest,
+  artOnly = false,
 }: {
   code: string | null
   locale?: string
   request?: Request
+  /** Tight spots show the badge art alone when it has one; the name stays for screen readers and the tooltip. */
+  artOnly?: boolean
 }) {
   const contentLocale = useContentLocale()
   const language = locale ?? contentLocale
@@ -52,10 +55,14 @@ export function SkinBadgeLabel({
       ? `Dùng bản dịch ${badge.actualLocale}`
       : "Chưa có bản dịch"
     : ""
+  const name = badge?.displayName && badge.displayName !== badge.code ? badge.displayName : "Chưa đặt tên"
+  const hideName = artOnly && !!badge?.iconAssetId
   return (
     <div
       className="inline-flex min-w-0 max-w-full items-center gap-2 text-sm"
-      title={[code, fallback, result.isError ? "Không tải được nhãn trang phục" : ""].filter(Boolean).join(" · ")}
+      title={[hideName ? name : "", code, fallback, result.isError ? "Không tải được nhãn trang phục" : ""]
+        .filter(Boolean)
+        .join(" · ")}
     >
       <SkinBadgeArtwork
         compact
@@ -68,9 +75,7 @@ export function SkinBadgeLabel({
           actualLocale: badge?.actualLocale ?? null,
         }}
       />
-      <span className="min-w-0 truncate">
-        {badge?.displayName && badge.displayName !== badge.code ? badge.displayName : "Chưa đặt tên"}
-      </span>
+      <span className={hideName ? "sr-only" : "min-w-0 truncate"}>{name}</span>
       {fallback && badge?.actualLocale && (
         <span className="shrink-0 text-xs text-muted-foreground">{badge.actualLocale}</span>
       )}

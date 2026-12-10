@@ -430,7 +430,7 @@ function Workspace({ entry, access }: { entry: CompetitionView; access: Access }
     publish: {
       detail: entry.publishedAt
         ? pending.length
-          ? `Đã công bố · ${pending.length} thay đổi mới`
+          ? `Đã công bố, ${pending.length} thay đổi mới`
           : "Đã công bố"
         : "Chưa công bố",
       tone: entry.publishedAt ? (pending.length ? "todo" : "ok") : "neutral",

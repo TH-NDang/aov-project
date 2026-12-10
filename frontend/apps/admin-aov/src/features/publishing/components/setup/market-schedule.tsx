@@ -340,7 +340,8 @@ function MarketVersionEditor({
   const variant = variants.find((v) => v.id === variantId)
   const patchLabel = (v: Variant) => {
     if (market.currentRulesetId || data.rulesets.length < 2) return v.patchCode
-    return [v.patchCode, data.rulesets.find((r) => r.id === v.rulesetId)?.code].filter(Boolean).join(" · ")
+    const ruleset = data.rulesets.find((r) => r.id === v.rulesetId)?.code
+    return ruleset ? `${v.patchCode} (${ruleset})` : v.patchCode
   }
   const nextSeasonPatch =
     variants.find((v) => v.seasonId === seasonId && v.status === "PUBLISHED") ??
@@ -352,7 +353,7 @@ function MarketVersionEditor({
         <div className="border-b pb-3">
           <p className="type-label">Đang áp dụng tại {market.displayName}</p>
           <p className="type-section-title">
-            {activeSeason?.displayName ?? "Chưa xác định mùa"} · {activePatch?.patchCode ?? "Chưa xác nhận patch"}
+            {activeSeason?.displayName ?? "Chưa xác định mùa"}, {activePatch?.patchCode ?? "Chưa xác nhận patch"}
           </p>
         </div>
       )}
@@ -445,7 +446,7 @@ function MarketVersionEditor({
           )}
           {variants.length === 1 && (
             <p className="type-body">
-              Patch đã chọn · <strong>{variant && patchLabel(variant)}</strong>
+              Patch đã chọn: <strong>{variant && patchLabel(variant)}</strong>
             </p>
           )}
           {variants.length > 6 && (
@@ -455,8 +456,8 @@ function MarketVersionEditor({
                 <option value="">Chọn patch</option>
                 {variants.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {data.seasons.find((s) => s.id === v.seasonId)?.displayName ?? "Chưa gắn mùa"} · {patchLabel(v)}
-                    {v.status === "DRAFT" ? " · Nháp" : ""}
+                    {data.seasons.find((s) => s.id === v.seasonId)?.displayName ?? "Chưa gắn mùa"}, {patchLabel(v)}
+                    {v.status === "DRAFT" ? " (nháp)" : ""}
                   </option>
                 ))}
               </NativeSelect>
@@ -485,7 +486,7 @@ function MarketVersionEditor({
               releases.map((r) => (
                 <div key={r.id} className="border-l-2 pl-3">
                   <p className="type-body">
-                    {marketReleaseLabel(r, market)} ·{" "}
+                    {marketReleaseLabel(r, market)}:{" "}
                     <LocalTime value={r.effectiveOn ?? r.effectiveAt} locale={locale} fallback="—" />
                   </p>
                   {!dateOnly && r.phase === "AWAITING_CONFIRMATION" && (

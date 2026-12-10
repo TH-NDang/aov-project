@@ -62,7 +62,7 @@ export function BadgeGroupSelect({
           {value && !items.some((group) => group.id === value) && <option value={value}>Nhóm hiện tại</option>}
           {items.map((group) => (
             <option key={group.id} value={group.id!}>
-              {group.kind ? `${badgeGroupKindLabels[group.kind]} · ` : ""}
+              {group.kind ? `${badgeGroupKindLabels[group.kind]}: ` : ""}
               {badgeGroupLabel(group)}
             </option>
           ))}
@@ -220,7 +220,7 @@ export function SkinBadgeGroupEditor({
                 {languages.map((value) => (
                   <option key={value} value={value}>
                     {languageOptions.find((option) => option.value === value)?.label ?? value}
-                    {translations.some((text) => text.locale === value) ? " · Đã có" : " · Chưa có"}
+                    {translations.some((text) => text.locale === value) ? " (đã có)" : " (chưa có)"}
                   </option>
                 ))}
               </NativeSelect>
@@ -248,7 +248,7 @@ export function SkinBadgeGroupEditor({
                 }}
               >
                 <Plus className="size-4" />
-                Thêm tên nhóm · {language}
+                Thêm tên nhóm ({language})
               </Button>
             )}
           </div>

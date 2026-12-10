@@ -128,7 +128,7 @@ async function withUi(
     intersect: (label: string) => Promise<void>
   }) => Promise<void>,
 ) {
-  const dom = createWindow("http://localhost/hero/media?tab=badges")
+  const dom = createWindow("http://localhost/files?tab=badges")
   Object.defineProperty(dom.window, "matchMedia", {
     value: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
   })
@@ -177,7 +177,7 @@ async function withUi(
       </output>
     )
   }
-  const render = async (node: React.ReactNode, location = "/hero/media?tab=badges") => {
+  const render = async (node: React.ReactNode, location = "/files?tab=badges") => {
     await act(async () =>
       root.render(
         <MemoryRouter key={location} initialEntries={[location]}>
@@ -285,9 +285,16 @@ test("badge accordions page independently, retain loaded rows when collapsed and
   }
   await withUi(async ({ document, render, waitFor, click, button, intersect }) => {
     const { BadgesPage } = await import("../src/features/media/pages/badges-page")
-    await render(<BadgesPage request={request} />)
+    // The list scrolls with the page, inside the content box of the Admin shell.
+    await render(
+      <div data-content style={{ overflowY: "auto" }}>
+        <BadgesPage request={request} />
+      </div>,
+    )
     await waitFor(() => !!document.querySelector('[aria-label="Mở nhóm A"]'))
-    const scroller = document.querySelector<HTMLElement>('[aria-label="Danh sách bậc trang phục"]')!
+    const scroller = document.querySelector<HTMLElement>("[data-content]")!
+    const list = document.querySelector<HTMLElement>('[aria-label="Danh sách bậc trang phục"]')!
+    assert.doesNotMatch(list.className, /overflow-(auto|y-auto)/, "The badge list has no scroll box of its own")
     assert.ok(scroller.contains(document.querySelector('[aria-label="Đang tải thêm nhóm nhãn…"]')))
     assert.equal(calls.filter((path) => path.startsWith("/admin/skin-badges?")).length, 0)
     await click(document.querySelector('[aria-label="Mở nhóm A"]'))
@@ -331,7 +338,7 @@ test("badge accordions page independently, retain loaded rows when collapsed and
       () =>
         !!document.querySelector(`a[href="/hero/${fixtureRevision.heroId}?revision=${fixtureRevision.id}&tab=skins"]`),
     )
-    await render(<BadgesPage request={request} />, "/hero/media?tab=badges&q=AIC")
+    await render(<BadgesPage request={request} />, "/files?tab=badges&q=AIC")
     await waitFor(() => !!document.querySelector('[aria-label="Xem trang phục dùng nhãn aic"]'))
     const childCall = calls.findLast(
       (path) =>

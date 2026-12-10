@@ -10,6 +10,7 @@ import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tourn
 import { RecordPicker } from "@/features/tournaments/components/record-picker"
 import { Chip, Panel, type Workspace } from "./parts"
 import { berthSources, berthsIssue, fillBerth, placeWords } from "./qualification-model"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 /** The names of the competitions berths and entrants name: what the last read found, else each record itself. */
 export function useSourceNames(ids: readonly string[], links?: QualificationLinks | null): Record<string, string> {
@@ -79,7 +80,12 @@ export function BerthsPanel({ ws }: { ws: Workspace }) {
   if (!berths.length && !ws.canEdit) return null
   return (
     <Panel
-      title={`Suất tham dự · ${berths.length}`}
+      title={
+        <>
+          Suất tham dự
+          <MetaCount value={berths.length} />
+        </>
+      }
       icon={Ticket}
       meta={berths.length ? undefined : "Giải lấy đội theo thứ hạng của giải khác"}
       action={

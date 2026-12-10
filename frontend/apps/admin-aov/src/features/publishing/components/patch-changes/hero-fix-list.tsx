@@ -30,7 +30,7 @@ export function HeroFixList({
           const hero = heroById.get(change.heroId)
           const name = hero?.name ?? change.heroCode
           const notes = change.changes.map((line) => (typeof line.description === "string" ? line.description : ""))
-          const text = change.summary || notes.filter(Boolean).join(" · ") || `${change.changes.length} mục sửa lỗi`
+          const text = change.summary || notes.filter(Boolean).join("; ") || `${change.changes.length} mục sửa lỗi`
           return (
             <li key={change.id}>
               <button

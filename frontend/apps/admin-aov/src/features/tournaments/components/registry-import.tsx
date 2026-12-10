@@ -141,7 +141,7 @@ export function RegistryImportSheet({ onClose }: { onClose: () => void }) {
             Nhập dữ liệu giải đấu
           </SheetTitle>
           <SheetDescription>
-            JSON · tối đa 1 MB. Giữ trang mở khi nhập; không tự xuất bản hoặc tạo ván đấu.
+            JSON, tối đa 1 MB. Giữ trang mở khi nhập; không tự xuất bản hoặc tạo ván đấu.
           </SheetDescription>
           <label className="registry-import-file" htmlFor={inputId}>
             <Upload size={19} />
@@ -236,7 +236,8 @@ export function RegistryImportSheet({ onClose }: { onClose: () => void }) {
               <progress max={progress.total} value={progress.completed} />
               {progress.row && (
                 <small>
-                  {progress.row.label} · {progress.operation ? OPERATIONS[progress.operation] : ""}
+                  {progress.row.label}
+                  {progress.operation ? `: ${OPERATIONS[progress.operation]}` : ""}
                 </small>
               )}
             </section>

@@ -119,8 +119,8 @@ export function ItemSearch({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{warehouseName(item, locale)}</span>
                     <span className="block truncate text-xs text-muted-foreground">
-                      {group ? warehouseText(group.translations, locale)?.name || group.code : "Chưa xếp nhóm"} ·{" "}
-                      {item.code}
+                      {group ? warehouseText(group.translations, locale)?.name || group.code : "Chưa xếp nhóm"} (
+                      {item.code})
                     </span>
                   </span>
                   {item.content.price !== null && (
@@ -136,7 +136,7 @@ export function ItemSearch({
           )}
           {matches.length > shown.length && (
             <p className="mt-1 border-t px-2 pt-1.5 pb-0.5 text-xs text-muted-foreground">
-              Còn {matches.length - shown.length} kết quả · gõ thêm để thu hẹp
+              Còn {matches.length - shown.length} kết quả, gõ thêm để thu hẹp
             </p>
           )}
         </div>

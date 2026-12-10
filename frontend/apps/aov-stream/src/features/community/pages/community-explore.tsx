@@ -193,6 +193,7 @@ function NewVideos() {
                 <small>
                   <span>{page?.name ?? post.authorName}</span>
                   <span>
+                    <StreamIcon name="clock" size={13} />
                     <TimeAgo value={post.createdAt} />
                   </span>
                 </small>

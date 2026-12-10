@@ -203,8 +203,8 @@ OpenAPI được sinh từ interface `*Api` cạnh controller:
 - Kiểm thử tích hợp ghi bản đã đối chiếu vào `target/openapi/wiki-v1.json`; CI kiểm tra đặc tả và
   lưu artifact. `hero-authoring.openapi.json` là hợp đồng authoring riêng, không thay thế toàn bộ OpenAPI.
 
-Admin hiện dùng các trang `/hero`, `/hero/media`, `/items`, `/enchantments`, `/arcana`, `/spells`,
-`/game-configuration`, `/image-management`, `/terminology`, `/profile`, `/users`. Đây là route
+Admin hiện dùng các trang `/hero`, `/items`, `/enchantments`, `/arcana`, `/spells`,
+`/game-configuration`, `/files`, `/terminology`, `/profile`, `/users`. Đây là route
 frontend, tách khỏi path HTTP API.
 
 Các catalog quản lý identity, bản nháp/revision và bản dịch; gameplay và văn bản dịch tách biệt.

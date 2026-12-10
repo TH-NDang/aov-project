@@ -23,6 +23,7 @@ import {
   type Resolved,
 } from "@aov/ui/lib/battle-map"
 import "./map-details.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** What the panel or the sheet shows about the chosen place. */
 export function MapDetails({
@@ -99,7 +100,10 @@ function ObjectDetails({
   const picture = object.pictureAssetId ? images[object.pictureAssetId] : undefined
   const first = timingText(object.firstSpawn)
   const again = timingText(object.respawn)
-  const place = [spot?.side ? text(...SIDE_NAMES[spot.side]) : null, spot?.label].filter(Boolean).join(" · ")
+  const place = [
+    spot?.side && { key: "side", value: text(...SIDE_NAMES[spot.side]) },
+    spot?.label && { key: "spot", value: spot.label },
+  ]
   const sections = showChange && object.change ? [object.change] : object.sections
 
   return (
@@ -116,7 +120,13 @@ function ObjectDetails({
         </span>
         <div>
           <Name named={named}>{object.name}</Name>
-          <p className="wiki-map-details-kind">{place || text(...CATEGORY_NAMES[object.category])}</p>
+          <p className="wiki-map-details-kind">
+            {spot?.side || spot?.label ? (
+              <MetaFacts look="chips" facts={place} />
+            ) : (
+              text(...CATEGORY_NAMES[object.category])
+            )}
+          </p>
         </div>
       </header>
 

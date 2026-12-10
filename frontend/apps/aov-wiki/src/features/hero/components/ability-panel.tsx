@@ -28,6 +28,7 @@ import { SkillUpgradeCard } from "./skill-upgrade-card"
 import { VariantKindMark, kindValue, useVariantKindName } from "./skill-variant-kind"
 import { useHeroTraits } from "./use-hero-traits"
 import "./ability-panel.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const sourceOf = (skill: PublicSkill) =>
   skill.effects?.find((effect) => effect.effectType === "SOURCE_SNAPSHOT")?.metadata ?? undefined
@@ -152,15 +153,17 @@ export function AbilityPanel({ hero, handbook }: { hero: HeroDetail; handbook: H
               />
             </span>
             <div>
-              <span>
+              <span className="wiki-skill-kicker">
                 {skillLabel(shown, locale)}
-                {entry && entry.skills.length > 1 && formName(shown) ? ` · ${formName(shown)}` : ""}
+                {entry && entry.skills.length > 1 && formName(shown) && (
+                  <MetaFacts look="chips" facts={[{ key: "form", value: formName(shown) }]} />
+                )}
               </span>
               <h3>{shown.name}</h3>
             </div>
           </div>
           <FeedbackDialog
-            target={`${profile?.name ?? hero.code} · ${skillLabel(shown, locale)} · ${shown.name ?? ""}`}
+            target={[profile?.name ?? hero.code, skillLabel(shown, locale), shown.name]}
             identity={`${hero.code}/${shown.skillKey}`}
             revision={hero.revisionId}
             fields={[

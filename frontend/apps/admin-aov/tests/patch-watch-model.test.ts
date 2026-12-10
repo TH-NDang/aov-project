@@ -72,7 +72,7 @@ test("a failed read says why, with the status and how many times in a row", () =
   assert.equal(failureText(source()), null)
   assert.equal(
     failureText(source({ failure: "HTTP_STATUS", failureStatus: 503, failures: 3 })),
-    "Trang trả lỗi 503 · 3 lần liền",
+    "Trang trả lỗi 503, 3 lần liền",
   )
   assert.equal(failureText(source({ failure: "UNREACHABLE", failures: 1 })), "Không vào được trang")
 })

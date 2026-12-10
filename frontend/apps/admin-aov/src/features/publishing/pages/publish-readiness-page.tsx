@@ -340,7 +340,7 @@ function ReadinessTableRow({
             </span>
             <span className="type-meta block truncate">
               {row.code}
-              {ruleset && ` · ${ruleset}`}
+              {ruleset && ` (${ruleset})`}
             </span>
           </span>
           <ChevronRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground/60" />
@@ -352,7 +352,7 @@ function ReadinessTableRow({
           <RevisionState
             tone="published"
             label="Đã xuất bản"
-            detail={`${row.publishedPatch?.patchCode ?? "Chưa rõ patch"} · #${row.published.revisionNo}`}
+            detail={`${row.publishedPatch?.patchCode ?? "Chưa rõ patch"} #${row.published.revisionNo}`}
           />
         ) : (
           <span className="type-meta">Chưa xuất bản</span>
@@ -364,7 +364,7 @@ function ReadinessTableRow({
           <RevisionState
             tone="draft"
             label="Bản nháp"
-            detail={`${row.draftPatch?.patchCode ?? "Chưa gắn patch"} · #${row.draft.revisionNo}`}
+            detail={`${row.draftPatch?.patchCode ?? "Chưa gắn patch"} #${row.draft.revisionNo}`}
           />
         ) : (
           <span className="type-meta">{row.revisions.length ? "Không có bản nháp" : "Chưa có phiên bản"}</span>

@@ -33,7 +33,7 @@ export interface SourceRow extends PatchSource {
 /** A post the patch watch found, as a link the editor can add with one press. */
 export function sourceFromPost(post: Pick<PatchNotePost, "url" | "region" | "channel">): PatchSource {
   const label =
-    REGION_LABELS[post.region] + (post.channel === "EXPERIMENTAL" ? ` · ${CHANNEL_LABELS.EXPERIMENTAL}` : "")
+    REGION_LABELS[post.region] + (post.channel === "EXPERIMENTAL" ? ` (${CHANNEL_LABELS.EXPERIMENTAL})` : "")
   const region = post.region === "OTHER" ? null : post.region
   return { url: post.url, label, locale: REGION_LOCALES[post.region] ?? null, region }
 }

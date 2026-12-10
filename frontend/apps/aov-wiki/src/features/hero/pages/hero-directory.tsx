@@ -335,6 +335,8 @@ export function HeroDirectory() {
                 search={library.search}
                 from={returnPath}
                 standings={library.standings}
+                prices={library.prices}
+                pricedBy={library.sort === "gold" || library.sort === "voucher" ? library.sort : undefined}
                 preview={layout !== "compact" && hovers}
               />
             ) : (

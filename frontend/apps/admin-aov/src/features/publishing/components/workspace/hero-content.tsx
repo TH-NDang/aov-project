@@ -43,7 +43,7 @@ function EditingStatus({ part }: { part?: string }) {
   return (
     <span className="type-meta inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-primary">
       <Pencil className="size-3" />
-      {part ? `Đang sửa · ${part}` : "Đang sửa"}
+      {part ? `Đang sửa: ${part}` : "Đang sửa"}
     </span>
   )
 }

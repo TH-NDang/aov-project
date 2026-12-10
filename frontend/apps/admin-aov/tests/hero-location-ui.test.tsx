@@ -91,17 +91,17 @@ test("hero links restore a side panel beyond loaded rows, survive reload, and pr
       assert.ok(link)
       await act(async () => link.click())
     }
-    await goToWarning("Đến Chiêu 1 · Kiếm khí")
+    await goToWarning("Đến Chiêu 1: Kiếm khí")
     await waitFor(() => !!document.querySelector('[data-review-skill="skill-1-1"] details[open]'))
     assert.equal(new URLSearchParams(router.state.location.search).get("skill"), "skill-1-1")
     await waitFor(() => !!document.activeElement?.closest("details")?.textContent?.includes(skillFlag.note))
     await click('[aria-label="Chọn kỹ năng"] button')
-    await goToWarning("Đến Chiêu 1 · Kiếm khí")
+    await goToWarning("Đến Chiêu 1: Kiếm khí")
     await waitFor(
       () => document.activeElement?.closest("[data-review-skill]")?.getAttribute("data-review-skill") === "skill-1-1",
     )
     await click('[aria-controls="workspace-history"]')
-    await goToWarning("Đến Chiêu 1 · Kiếm khí")
+    await goToWarning("Đến Chiêu 1: Kiếm khí")
     await waitFor(
       () => document.activeElement?.closest("[data-review-skill]")?.getAttribute("data-review-skill") === "skill-1-1",
     )
@@ -215,7 +215,7 @@ test("hero links restore a side panel beyond loaded rows, survive reload, and pr
     assert.equal(params.get("skillLayout"), "flat")
     await waitFor(() => !!document.querySelector('[aria-label="Đối chiếu bản dịch"]'))
     const nameInput = [...document.querySelectorAll("label")]
-      .find((label) => label.textContent === "Tên · Tiếng Thái (Thái Lan)")!
+      .find((label) => label.textContent === "Tên bằng Tiếng Thái (Thái Lan)")!
       .querySelector("input")!
     await act(async () => {
       Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(

@@ -176,7 +176,7 @@ export function VideosPage() {
           <VideoRow
             key={video.id}
             video={video}
-            context={`${KIND_LABELS[video.subjectKind]} · ${subjectLabel(directory.data, video)}`}
+            context={`${KIND_LABELS[video.subjectKind]}: ${subjectLabel(directory.data, video)}`}
             patchCode={video.patchVariantId ? patchCodes.get(video.patchVariantId) : undefined}
             busy={actions.busy}
             onEdit={() => setForm({ video })}

@@ -14,6 +14,7 @@ import { competitiveRegionName } from "../model/competitive-regions"
 import { TeamRecordForm } from "./team-record-form"
 import { TeamRegionBadge, teamRegionName } from "./team-region"
 import { LANE_LABELS } from "@/lib/lanes"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 type Editing = { kind: "teams" | "players"; id: string } | null
 
@@ -129,7 +130,7 @@ export function TeamRecordSheet({
                         ...(team.data.content.aliases ?? []),
                       ]
                         .filter(Boolean)
-                        .join(" · ")}
+                        .join(", ")}
                     </p>
                   </div>
                   {canWrite && (
@@ -144,7 +145,8 @@ export function TeamRecordSheet({
           </section>
           <section aria-labelledby="team-players" className="space-y-3">
             <h3 id="team-players" className="type-section-title">
-              Tuyển thủ ở giải này · {playerIds.length}
+              Tuyển thủ ở giải này
+              <MetaCount value={playerIds.length} />
             </h3>
             {!playerIds.length && (
               <p className="type-meta">Đội chưa có đội hình ở giải này. Thêm đội hình để sửa hồ sơ tuyển thủ.</p>
@@ -225,7 +227,7 @@ function PlayerRow({
         <p className="type-body break-words">{nickname}</p>
         <p className="type-meta flex items-center gap-1.5">
           {lane && <LaneIcon lane={lane} size={14} className="shrink-0" />}
-          <span className="break-words">{[fullName, lane && LANE_LABELS[lane].name].filter(Boolean).join(" · ")}</span>
+          <span className="break-words">{[fullName, lane && LANE_LABELS[lane].name].filter(Boolean).join(", ")}</span>
         </p>
       </div>
       {canWrite && <EditButton label={`Sửa hồ sơ tuyển thủ ${nickname}`} disabled={disabled} onClick={onEdit} />}

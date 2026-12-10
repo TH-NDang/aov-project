@@ -100,6 +100,25 @@
 .wiki-hero-card-roles > span + span::before {
   content: " · ";
 }
+/* The price on the roles' line while the library is ordered by a price: the ordering currency first and brighter. */
+.wiki-hero-card-price {
+  display: flex;
+  grid-area: 2 / 1 / auto / -1;
+  align-items: center;
+  gap: 2px 8px;
+  overflow: hidden;
+  color: var(--aov-text-soft);
+  font: 600 0.75rem/1rem var(--wiki-font-display);
+  white-space: nowrap;
+}
+.wiki-hero-card-price > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.wiki-hero-card-price > span:first-child {
+  color: var(--aov-text);
+}
 .wiki-hero-card-note {
   grid-column: 1 / -1;
   color: var(--aov-muted);
@@ -160,6 +179,15 @@
   }
   .wiki-hero-card-note {
     flex: 0 0 100%;
+  }
+  /* A narrow card shows the name and the price alone: the lane marks would take a third line over the portrait. */
+  .wiki-hero-card-price {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 6px;
+  }
+  .wiki-hero-card-body:has(.wiki-hero-card-price) .wiki-hero-card-lanes {
+    display: none;
   }
   /* A loading card holds its line of marks as tall as one mark. */
   .wiki-hero-card[data-skeleton] .wiki-hero-card-roles {

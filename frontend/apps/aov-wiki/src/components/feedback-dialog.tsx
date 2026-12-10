@@ -15,10 +15,12 @@ import { WikiTip } from "./wiki-tip"
 import { ContactRequestError, sendContactRequest } from "../lib/contact-request"
 import { FeedbackImages } from "./feedback-images"
 import "./feedback-dialog.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const draftKey = "aov-wiki:feedback-draft:v1"
 interface FeedbackProps {
-  target?: string
+  /** What the suggestion is about, from the widest part to the narrowest (hero, ability slot, ability name). */
+  target?: string | readonly (string | null | undefined | false)[]
   identity?: string
   revision?: string
   /** `link` draws the trigger as one more link of a list of links, with its name: the footer's. */
@@ -65,7 +67,7 @@ export function FeedbackDialog(props: FeedbackProps) {
 }
 
 function Feedback({
-  target,
+  target: targetParts,
   identity,
   revision,
   variant = "icon",
@@ -75,6 +77,11 @@ function Feedback({
 }: FeedbackProps & { path: string }) {
   const scope = useWikiContext()
   const text = useWikiText()
+  const parts = (typeof targetParts === "string" ? [targetParts] : (targetParts ?? [])).filter(
+    (part): part is string => !!part,
+  )
+  // The written form, for the request editors read and for the names of the trigger.
+  const target = parts.join(" › ")
   const title = target ? text("Đề xuất chỉnh sửa", "Suggest an edit") : text("Góp ý trang này", "Page feedback")
   const [open, setOpen] = useState(false)
   const [field, setField] = useState(0)
@@ -156,7 +163,7 @@ function Feedback({
     <div role="status" className="wiki-feedback-receipt">
       <strong>{text("Đã gửi góp ý", "Feedback sent")}</strong>
       <p>
-        {text("Mã tiếp nhận", "Request ID")} · {receipt}
+        {text("Mã tiếp nhận", "Request ID")}: <code>{receipt}</code>
       </p>
       {onCloseInline && (
         <button type="button" className="wiki-button" onClick={onCloseInline}>
@@ -241,10 +248,10 @@ function Feedback({
               <div key={i}>
                 <strong>{label}</strong>
                 <p>
-                  {text("Trước", "Before")} · {original || "—"}
+                  {text("Trước", "Before")}: {original || "—"}
                 </p>
                 <p>
-                  {text("Đề xuất", "Proposed")} · {value || "—"}
+                  {text("Đề xuất", "Proposed")}: {value || "—"}
                 </p>
               </div>
             ))}
@@ -332,7 +339,7 @@ function Feedback({
             type="button"
             className="wiki-feedback-trigger"
             data-variant={variant}
-            aria-label={target ? `${title} · ${target}` : title}
+            aria-label={target ? `${title}: ${target}` : title}
           >
             <WikiIcon name="feedback" size={17} />
             {variant === "link" && title}
@@ -347,7 +354,18 @@ function Feedback({
           </DialogClose>
         </div>
         <DialogDescription className="wiki-feedback-note">
-          {target && <strong>{target} · </strong>}
+          {parts.length > 0 && (
+            <span className="wiki-feedback-target">
+              <MetaFacts
+                look="chips"
+                facts={parts.map((part, at) => ({
+                  key: String(at),
+                  value: part,
+                  tone: at === 0 ? "accent" : undefined,
+                }))}
+              />
+            </span>
+          )}
           {reviewNote}
         </DialogDescription>
         {content}

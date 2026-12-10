@@ -67,7 +67,7 @@
   color: var(--hub-text);
 }
 /*
- * The round and how many games, a dot between them, give way before the best player does. The round gives way whole:
+ * The round and how many games, a space between them, give way before the best player does. The round gives way whole:
  * laid from the end with how many games first, it wraps under the one line that is seen where it does not fit.
  */
 .tn-room-what > p {
@@ -76,6 +76,7 @@
   height: 18px;
   flex: 0 1000 auto;
   flex-flow: row-reverse wrap;
+  column-gap: 12px;
   overflow: hidden;
   margin: 0;
 }
@@ -84,11 +85,6 @@
 }
 .tn-room-what > p > span:last-child {
   order: -1;
-}
-.tn-room-what > p > span:first-child:not(:last-child)::after {
-  content: "·";
-  margin-inline: 8px;
-  color: var(--hub-muted);
 }
 /* Over a video of a middling width the round leaves its room to the best player. */
 @container tn-room-over (max-width: 800px) {

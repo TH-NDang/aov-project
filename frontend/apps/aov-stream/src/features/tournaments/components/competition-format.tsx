@@ -116,7 +116,7 @@ export function CompetitionFormat({ view }: { view: CompetitionView }) {
           const board = recordBoard(view, stage)
           const rules = stageRules(stage, board, text)
           const type = board
-            ? text(`Swiss · ${board.rounds} lượt`, `Swiss · ${board.rounds} rounds`)
+            ? text(`Swiss (${board.rounds} lượt)`, `Swiss (${board.rounds} rounds)`)
             : codeName(STAGE_FORMAT_NAMES, stage.format, text)
           return (
             <li key={stage.code}>

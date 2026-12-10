@@ -221,7 +221,7 @@ function LevelLine({ level, share }: { level: CapacityLevel; share: number }) {
     <p className="flex items-center gap-1.5 type-meta">
       <LevelIcon level={level} />
       <span>
-        {formatShare(share)} mức miễn phí · {LEVEL_LABELS[level]}
+        {formatShare(share)} mức miễn phí ({LEVEL_LABELS[level]})
       </span>
     </p>
   )
@@ -279,18 +279,18 @@ function BucketRow({
         <div className="min-w-0">
           <h3 className="type-label">{BUCKET_LABELS[bucket.role]}</h3>
           <p className="type-meta">
-            <code>{bucket.bucket}</code> · {BUCKET_HINTS[bucket.role]}
+            <code>{bucket.bucket}</code>: {BUCKET_HINTS[bucket.role]}
           </p>
         </div>
         <p className="type-body tabular-nums">
-          {formatStorage(bucket.bytes)} · {formatCount(bucket.files)} tệp
+          {formatStorage(bucket.bytes)}, {formatCount(bucket.files)} tệp
         </p>
       </div>
       <Meter share={share} level="OK" label={`${BUCKET_LABELS[bucket.role]} so với mức miễn phí`} thin />
       {measured && (
         <p className="type-meta">
-          Cloudflare đo {formatStorage(measured.bytes)} · {formatCount(measured.objects)} object
-          {measured.pendingUploads > 0 && ` · ${formatCount(measured.pendingUploads)} lượt tải lên nhiều phần dở dang`}
+          Cloudflare đo {formatStorage(measured.bytes)}, {formatCount(measured.objects)} object
+          {measured.pendingUploads > 0 && `, ${formatCount(measured.pendingUploads)} lượt tải lên nhiều phần dở dang`}
         </p>
       )}
       {bucket.role === "SOURCES" && (bucket.orphanFiles ?? 0) > 0 && (
@@ -316,7 +316,7 @@ function BucketRow({
                 />
               </span>
               <span className="type-meta tabular-nums sm:text-right">
-                {formatStorage(group.bytes)} · {formatCount(group.files)} tệp
+                {formatStorage(group.bytes)}, {formatCount(group.files)} tệp
               </span>
             </li>
           ))}

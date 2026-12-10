@@ -81,7 +81,7 @@ export function RecordTrash({
       ...teamIds.map((id) => teams.data?.find((entry) => entry.id === id)?.content.name),
     ]
       .filter(Boolean)
-      .join(" · ")
+      .join(", ")
   }
   return (
     <section className="tournament-trash" aria-label="Thùng rác giải đấu">

@@ -113,7 +113,7 @@ export function PatchAdditionalEditor({
       }}
     >
       <label className="grid gap-2 type-label">
-        Ghi chú khác · {locale}
+        Ghi chú khác ({locale})
         <textarea
           className={control}
           rows={7}

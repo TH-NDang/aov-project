@@ -4,7 +4,7 @@ import {
   groupedRules,
   modeAvailability,
   modeDurationText,
-  modeMetaText,
+  modeMetaFacts,
   modeMissingParts,
   ruleBlocks,
 } from "../src/lib/game-mode.ts"
@@ -16,12 +16,12 @@ test("a mode's length reads as a range, one number when both ends match, and not
   assert.equal(modeDurationText(null), null)
 })
 
-test("the banner line joins the length and the players", () => {
-  assert.equal(
-    modeMetaText({ duration: { minMinutes: 20, maxMinutes: 30 }, playersLabel: "8 người" }, "vi-VN"),
-    "20–30 phút · 8 người",
-  )
-  assert.equal(modeMetaText({ playersLabel: "5v5" }, "vi-VN"), "5v5")
+test("the banner line holds the length and the players as separate facts", () => {
+  assert.deepEqual(modeMetaFacts({ duration: { minMinutes: 20, maxMinutes: 30 }, playersLabel: "8 người" }, "vi-VN"), [
+    { key: "duration", value: "20–30 phút" },
+    { key: "players", value: "8 người" },
+  ])
+  assert.deepEqual(modeMetaFacts({ playersLabel: "5v5" }, "vi-VN"), [{ key: "players", value: "5v5" }])
 })
 
 test("a missing status reads as an unrecorded schedule", () => {

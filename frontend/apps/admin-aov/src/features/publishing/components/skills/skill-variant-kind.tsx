@@ -39,7 +39,7 @@ export function VariantKindTag({ kind, guessed = false }: { kind: SkillVariantKi
     >
       <Icon aria-hidden className="size-3.5" />
       {name}
-      {guessed && <span className="font-normal normal-case opacity-80">· tự đoán</span>}
+      {guessed && <span className="font-normal normal-case opacity-80">(tự đoán)</span>}
     </span>
   )
 }

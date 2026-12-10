@@ -221,7 +221,7 @@ test("each skill reads as missing, wrongly captured, cut off or short of its tab
     ],
     "strongest first",
   )
-  assert.equal(by("skill:skill-1-1").title, "Chiêu 1 · Điện chùy xuất kích")
+  assert.equal(by("skill:skill-1-1").title, "Chiêu 1: Điện chùy xuất kích")
   assert.equal(
     by("skill:skill-1-1").capture,
     "Cuộn xuống và chụp tiếp câu cuối sau 'giảm một'.",
@@ -236,11 +236,7 @@ test("each skill reads as missing, wrongly captured, cut off or short of its tab
     draft: draft({ skills: { skills: [skill("a", "Lôi đình")] } }),
     blockers: [],
   })
-  assert.deepEqual(
-    [odd!.title, odd!.weight],
-    ["a · Lôi đình", "UNCHECKED"],
-    "a drafted skill is never an unknown image",
-  )
+  assert.deepEqual([odd!.title, odd!.weight], ["a: Lôi đình", "UNCHECKED"], "a drafted skill is never an unknown image")
 })
 
 test("an empty skill only blocks on a capture when no image of it exists", () => {
@@ -254,7 +250,7 @@ test("an empty skill only blocks on a capture when no image of it exists", () =>
   // The passive has an image, so what is left is typing it in.
   assert.deepEqual(
     gaps.map((gap) => [gap.key, gap.title, gap.weight, gap.fixes]),
-    [["skill:skill-1-2", "Chiêu 1 · 2", "UNBLOCKS", "SKILLS"]],
+    [["skill:skill-1-2", "Chiêu 1 (2)", "UNBLOCKS", "SKILLS"]],
   )
 })
 

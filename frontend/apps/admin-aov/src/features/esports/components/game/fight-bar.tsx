@@ -68,7 +68,7 @@ function StartScore({
         <TeamLogo team={teams.RED} size={20} />
       </span>
       <span className="type-meta">
-        {board.guess ? `${board.guess} · sửa nếu khác` : blue && red ? null : "nhìn màn hình rồi gõ"}
+        {board.guess ? `${board.guess}, sửa nếu khác` : blue && red ? null : "nhìn màn hình rồi gõ"}
       </span>
     </div>
   )
@@ -83,11 +83,11 @@ function Taken({ teams, taken }: { teams: Record<Side, TeamView>; taken: Objecti
         taken.map((event) => (
           <span key={event.id} className="esp-fight-won" data-side={event.side}>
             <ObjectiveIcon objective={event.objective} size={16} />
-            {OBJECTIVE_NAMES[event.objective]} · {teams[event.side].shortName}
+            {OBJECTIVE_NAMES[event.objective]} <b>{teams[event.side].shortName}</b>
           </span>
         ))
       ) : (
-        <span className="type-meta">chưa có · ghi ở bảng trên</span>
+        <span className="type-meta">chưa có, ghi ở bảng trên</span>
       )}
     </div>
   )
@@ -144,7 +144,7 @@ export function FightBar({
           <b className="block truncate">Đang ghi giao tranh {number}</b>
           <span className="esp-num type-meta">
             từ {formatClock(started)}
-            {clock !== null && clock >= started && ` · được ${formatClock(clock - started)}`}
+            {clock !== null && clock >= started && `, được ${formatClock(clock - started)}`}
           </span>
         </span>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>

@@ -15,6 +15,8 @@ import { awardShare } from "../../../lib/prize-model"
 import { useEntryState } from "../../../lib/use-entry-state"
 import { Section } from "./section"
 import "./competition-awards.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { StreamIcon } from "../../../components/stream-icon"
 
 /**
  * One award: the player's photo or the team's logo, the name and the team, and the money. In a line-up, the lane the
@@ -69,16 +71,24 @@ function Award({
         </strong>
         {(team || lane) && (
           <span title={team?.name}>
-            {lane && <span className="tn-award-at">{laneName(lane, text)}</span>}
-            {team &&
-              (team.id ? (
-                <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
-                  {/* Beside the lane of a line-up, the team goes by its short name, as the logo beside it does. */}
-                  <TeamName wide={(lane && logo?.shortName) || team.name} compact={logo?.shortName || team.name} />
-                </EntityPageLink>
-              ) : (
-                team.name
-              ))}
+            <MetaFacts
+              oneLine
+              facts={[
+                lane && { key: "lane", value: <span className="tn-award-at">{laneName(lane, text)}</span> },
+                team && {
+                  key: "team",
+                  icon: <StreamIcon name="shield" size={13} />,
+                  value: team.id ? (
+                    <EntityPageLink kind="TEAM" id={team.id} name={team.name}>
+                      {/* Beside the lane of a line-up, the team goes by its short name, as the logo beside it does. */}
+                      <TeamName wide={(lane && logo?.shortName) || team.name} compact={logo?.shortName || team.name} />
+                    </EntityPageLink>
+                  ) : (
+                    team.name
+                  ),
+                },
+              ]}
+            />
           </span>
         )}
       </span>

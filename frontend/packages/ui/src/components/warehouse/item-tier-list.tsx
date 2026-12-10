@@ -58,10 +58,10 @@ function ItemRow({
   )
   const changeKinds = cardChangeKinds(item.changeKinds)
   const marks = [
+    item.revision.state === "DRAFT" && t("Nháp", "Draft"),
     item.revision.state === "DRAFT" &&
-      (item.revision.effectiveFromPatchVariantId
-        ? t("Nháp", "Draft")
-        : t("Nháp · Chưa gắn patch", "Draft · No patch yet")),
+      !item.revision.effectiveFromPatchVariantId &&
+      t("Chưa gắn patch", "No patch yet"),
     item.revision.state === "PUBLISHED" &&
       !item.revision.effectiveFromPatchVariantId &&
       t("Chưa rõ patch", "Patch unknown"),

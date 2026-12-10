@@ -8,7 +8,7 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { signIn, useCommunitySession } from "../../../lib/stream-auth"
 import { useFollowedPages, useFollowPage, useSuggestions } from "../../../lib/community-queries"
-import { followersLabel, profileKindEnglish } from "../../../components/community-ui"
+import { ProfileFacts, profileKindEnglish } from "../../../components/community-ui"
 
 /**
  * The right column of the feed. Visitors get the invitation to sign in; signed-in readers get the pages they follow
@@ -130,8 +130,7 @@ function FollowSuggestions() {
                       <OfficialName name={name} official={profile.represented} />
                     </strong>
                     <small>
-                      {text(profileKindLabels[profile.kind], profileKindEnglish[profile.kind])}
-                      {profile.followers > 0 && ` · ${followersLabel(profile.followers)}`}
+                      <ProfileFacts profile={profile} />
                     </small>
                   </span>
                 </Link>

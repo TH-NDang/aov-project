@@ -103,7 +103,7 @@ export function DataChecksPanel({ ws, record }: { ws: Workspace; record?: Docume
         const to = issue.suggestedTeamId
         return {
           title: "Ban huấn luyện gắn với đội không tham dự",
-          detail: `${personName(issue.staff.pageId)} · ${personRoleLabels[issue.staff.role]} đang ở ${teamName(issue.staff.teamId)}, nên không hiện ở đội nào của giải.${
+          detail: `${personName(issue.staff.pageId)} (${personRoleLabels[issue.staff.role]}) đang ở ${teamName(issue.staff.teamId)}, nên không hiện ở đội nào của giải.${
             to ? "" : " Không có đội cùng tên trong giải: sửa ở bảng ban huấn luyện của đội."
           }`,
           fixes:
@@ -115,7 +115,7 @@ export function DataChecksPanel({ ws, record }: { ws: Workspace; record?: Docume
                       ask(
                         {
                           title: "Chuyển ban huấn luyện sang đúng đội?",
-                          description: `${personName(issue.staff.pageId)} · ${personRoleLabels[issue.staff.role]}: ${teamName(issue.staff.teamId)} → ${teamName(to)}.`,
+                          description: `${personName(issue.staff.pageId)} (${personRoleLabels[issue.staff.role]}): ${teamName(issue.staff.teamId)} → ${teamName(to)}.`,
                           confirmLabel: "Chuyển",
                         },
                         () =>

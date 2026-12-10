@@ -273,7 +273,7 @@ function OwnerMergeForm({
         >
           {targets.map((candidate) => (
             <option key={candidate.id} value={candidate.id}>
-              {candidate.name} · {candidate.assetCount} ảnh
+              {candidate.name} ({candidate.assetCount} ảnh)
             </option>
           ))}
         </NativeSelect>

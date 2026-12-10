@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { ChevronRight, Layers, Plus } from "lucide-react"
+import { CalendarDays, ChevronRight, Layers, Plus, Swords, Users } from "lucide-react"
 import type { TournamentPart } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
@@ -9,6 +9,7 @@ import { tournamentPath } from "@/features/esports/pages/esports-shell"
 import { PART_PHASE_NAMES, PartPhaseDot } from "@/features/tournaments/components/part-phase-dot"
 import { partLabel, partPhase, type EventFamily } from "@/features/tournaments/model/tournament-parts"
 import { Chip, Panel } from "./parts"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const partTitle = (part: TournamentPart) =>
   `${part.name} · ${dateRange(part.startsOn ?? undefined, part.endsOn ?? undefined)}`
@@ -103,8 +104,21 @@ export function EventPartsPanel({
                       )}
                     </span>
                     <span className="type-meta mt-1 block">
-                      {dateRange(part.startsOn ?? undefined, part.endsOn ?? undefined)}
-                      {count && ` · ${count.teams} đội · ${count.played}/${count.matches} trận đã đấu`}
+                      <MetaFacts
+                        facts={[
+                          {
+                            key: "days",
+                            icon: <CalendarDays aria-hidden />,
+                            value: dateRange(part.startsOn ?? undefined, part.endsOn ?? undefined),
+                          },
+                          count && { key: "teams", icon: <Users aria-hidden />, value: `${count.teams} đội` },
+                          count && {
+                            key: "played",
+                            icon: <Swords aria-hidden />,
+                            value: `${count.played}/${count.matches} trận đã đấu`,
+                          },
+                        ]}
+                      />
                     </span>
                   </span>
                   <ChevronRight

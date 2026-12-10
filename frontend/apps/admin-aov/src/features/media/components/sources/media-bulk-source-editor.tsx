@@ -150,7 +150,7 @@ export function MediaBulkSourceEditor({
                       }
                     >
                       {stateLabels[result.state]}
-                      {result.message ? ` · ${result.message}` : ""}
+                      {result.message ? `: ${result.message}` : ""}
                     </p>
                   </div>
                 </li>
@@ -166,8 +166,8 @@ export function MediaBulkSourceEditor({
         <div className="space-y-3 border-t p-4">
           {submittedSource.current && (
             <p role="status" className="text-sm">
-              Đã lưu {succeeded} / {targets.length} ảnh{failed ? ` · ${failed} ảnh cần xử lý lại` : ""}
-              {stopping && busy ? " · Đang dừng sau các ảnh đang xử lý…" : ""}
+              Đã lưu {succeeded} / {targets.length} ảnh{failed ? `, ${failed} ảnh cần xử lý lại` : ""}
+              {stopping && busy ? ", đang dừng sau các ảnh đang xử lý…" : ""}
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-2">

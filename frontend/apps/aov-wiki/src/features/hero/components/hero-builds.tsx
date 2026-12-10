@@ -19,6 +19,7 @@ import { buildHref, buildQueryOf } from "../../../lib/build-address"
 import { marketName } from "@aov/ui/lib/locale-text"
 import { BUILD_PART_NAMES, buildsHaveArcana, chosenTogether, enchantmentBranches } from "@aov/ui/lib/hero-builds"
 import "./hero-builds.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const CAPTURE_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
 
@@ -186,19 +187,31 @@ function BuildSourceBlock({
     <div className="wiki-builds-source">
       <p className="wiki-builds-origin">
         {/* Where and when, in as few words as tell it; the missing arcana is said where it would stand. */}
-        {text(`${source.sourceLabel} · ${market[0]} · `, `${source.sourceLabel} · ${market[1]} · `)}
-        <LocalTime
-          value={source.capturedAt}
-          sourceTimeZone={source.sourceTimeZone}
-          format={CAPTURE_DAY}
-          locale={locale}
+        <MetaFacts
+          facts={[
+            { key: "source", icon: <WikiIcon name="badge" size={14} />, value: source.sourceLabel },
+            { key: "server", icon: <WikiIcon name="globe" size={14} />, value: text(market[0], market[1]) },
+            {
+              key: "captured",
+              icon: <WikiIcon name="season" size={14} />,
+              label: text("Chụp ngày", "Captured"),
+              value: (
+                <LocalTime
+                  value={source.capturedAt}
+                  sourceTimeZone={source.sourceTimeZone}
+                  format={CAPTURE_DAY}
+                  locale={locale}
+                />
+              ),
+            },
+            source.patchCode && {
+              key: "patch",
+              icon: <WikiIcon name="patch" size={14} />,
+              label: text("Bản", "Version"),
+              value: patch ? <PatchName patch={patch} /> : source.patchCode,
+            },
+          ]}
         />
-        {source.patchCode && (
-          <>
-            {` · ${text("bản", "version")} `}
-            {patch ? <PatchName patch={patch} /> : source.patchCode}
-          </>
-        )}
       </p>
       <ol className="wiki-build-list" data-arcana={withArcana || undefined}>
         {/* The column names when the builds line up as rows; each build still names its own parts for assistive technology. */}

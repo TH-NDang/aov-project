@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { useSearchParams } from "react-router"
 import { useWikiContext, wikiText, useWikiText } from "../../context/wiki-context"
+import { WikiIcon } from "../../components/wiki-icon"
 import { TRAIT_KIND_NAMES } from "./auto-chess-model"
 import type { PublicGuide } from "./mode-api"
 import { ModeDialog } from "./mode-ui"
@@ -17,6 +18,7 @@ import { InsightsTab } from "./guide-insights"
 import type { EntityReference } from "@aov/ui/lib/entity-rich-text"
 import type { GuideTab } from "./auto-chess-model"
 import "./auto-chess-guide.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const plain = (value?: string | null) => (value ?? "").replace(/<[^>]+>/g, "")
 
@@ -40,7 +42,7 @@ function guideReferences(
       translations: translation(
         trait.name,
         [
-          `${text(...TRAIT_KIND_NAMES[trait.kind])} · ${index.membersOf(trait.code).length} ` +
+          `${text(...TRAIT_KIND_NAMES[trait.kind])}, ${index.membersOf(trait.code).length} ` +
             text("quân cờ", index.membersOf(trait.code).length === 1 ? "unit" : "units"),
           ...trait.tiers.map((tier) => `(${tier.count}) ${plain(tier.effect)}`),
         ].join("\n"),
@@ -55,7 +57,7 @@ function guideReferences(
       translations: translation(
         unit.name,
         [
-          text(`Quân cờ ${unit.cost} vàng · `, `${unit.cost}-gold unit · `) +
+          text(`Quân cờ ${unit.cost} vàng: `, `${unit.cost}-gold unit: `) +
             unit.traitCodes.map((code) => index.traits.get(code)?.name).join(", "),
           unit.skill?.name ? `${unit.skill.name}: ${plain(unit.skill.description)}` : "",
         ]
@@ -71,7 +73,7 @@ function guideReferences(
       kind: "term" as const,
       translations: translation(
         item.name,
-        `${text("Trang bị Cờ Liên quân", "Auto-chess item")} · ${plain(item.effect)}`,
+        `${text("Trang bị Cờ Liên quân", "Auto-chess item")}: ${plain(item.effect)}`,
       ),
       icon: index.image(item.iconAssetId) ?? null,
       autoMatch: true,
@@ -118,14 +120,26 @@ export function AutoChessGuide({ code, tab, guide }: { code: string; tab: GuideT
       {tab === "insights" && <InsightsTab code={code} index={index} onOpen={showUnit} />}
       {/* Where the data comes from closes every tab, out of the way of what the reader came for. */}
       <p className="wiki-guide-edition">
-        {guide.content.edition ?? text("Bách khoa Cờ Liên quân", "Auto-chess encyclopedia")}
-        {guide.content.observedOn && (
-          <>
-            {` · ${text("ghi nhận", "recorded")} `}
-            <LocalTime value={guide.content.observedOn} locale={locale} />
-          </>
-        )}
-        {text(" · Dữ liệu và hình ảnh: Garena / Liên Quân Mobile", " · Data and images: Garena / Arena of Valor")}
+        <MetaFacts
+          facts={[
+            {
+              key: "edition",
+              icon: <WikiIcon name="badge" size={14} />,
+              value: guide.content.edition ?? text("Bách khoa Cờ Liên quân", "Auto-chess encyclopedia"),
+            },
+            guide.content.observedOn && {
+              key: "observed",
+              icon: <WikiIcon name="season" size={14} />,
+              label: text("Ghi nhận", "Recorded"),
+              value: <LocalTime value={guide.content.observedOn} locale={locale} />,
+            },
+            {
+              key: "credit",
+              icon: <WikiIcon name="info" size={14} />,
+              value: text("Dữ liệu và hình ảnh: Garena / Liên Quân Mobile", "Data and images: Garena / Arena of Valor"),
+            },
+          ]}
+        />
       </p>
       <ModeDialog
         open={!!selected}

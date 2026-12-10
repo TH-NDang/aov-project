@@ -3,23 +3,22 @@ import { test } from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { NAV_ICONS } from "../src/app/aov-nav-icon"
-import { activeNavItem, pageNavIcon, NAV_ITEMS, MEDIA_NAV } from "../src/app/nav"
+import { activeNavItem, pageNavIcon, NAV_ITEMS, FILE_NAV } from "../src/app/nav"
 
 test("only the most specific navigation item is active", () => {
-  assert.equal(activeNavItem("/hero/media")?.title, "Không gian ảnh")
-  assert.equal(activeNavItem("/media/head")?.title, "Không gian ảnh")
+  assert.equal(activeNavItem("/tournaments/formats")?.title, "Thể thức")
+  assert.equal(activeNavItem("/files")?.title, "Quản lý tệp")
   assert.equal(activeNavItem("/hero")?.title, "Tướng")
   assert.equal(activeNavItem("/hero/fixture-hero")?.title, "Tướng")
   assert.equal(activeNavItem("/")?.title, "Bảng điều khiển")
   assert.equal(activeNavItem("/unknown"), undefined)
 })
 
-test("page tabs use the selected media view and specific profile directory artwork", () => {
-  assert.equal(pageNavIcon("/hero/media"), "portrait")
-  assert.equal(pageNavIcon("/hero/media?tab=head&hero=dolia"), "head")
-  assert.equal(pageNavIcon("/hero/media?tab=cover"), "cover")
-  assert.equal(pageNavIcon("/hero/media?tab=badges"), "badges")
-  assert.equal(pageNavIcon("/hero/media?tab=invalid"), "portrait")
+test("page tabs use the selected file part and specific profile directory artwork", () => {
+  assert.equal(pageNavIcon("/files"), "imageLibrary")
+  assert.equal(pageNavIcon("/files?tab=heroes&q=dolia"), "heroMedia")
+  assert.equal(pageNavIcon("/files?tab=badges"), "badges")
+  assert.equal(pageNavIcon("/files?tab=sources"), "imageLibrary")
   assert.equal(pageNavIcon("/hero/dolia"), "heroes")
   assert.equal(pageNavIcon("/teams"), "teams")
   assert.equal(pageNavIcon("/players"), "players")
@@ -43,7 +42,7 @@ test("every navigation concept draws a shape of its own", () => {
     assert.ok(!shapes.has(shape), `The shape of ${name} is reused for another concept`)
     shapes.add(shape)
   }
-  for (const item of [...NAV_ITEMS, ...MEDIA_NAV]) assert.ok(item.icon in NAV_ICONS)
+  for (const item of [...NAV_ITEMS, ...FILE_NAV]) assert.ok(item.icon in NAV_ICONS)
   const profile = NAV_ITEMS.find((item) => item.to === "/organizations")
   const users = NAV_ITEMS.find((item) => item.to === "/users")
   const moderation = NAV_ITEMS.find((item) => item.to === "/page-requests")
