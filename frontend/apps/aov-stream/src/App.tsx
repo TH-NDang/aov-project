@@ -13,6 +13,7 @@ import { VideoFrame } from "./components/video-frame"
 import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 import { PageSkeleton, type PageShape } from "./components/page-skeleton"
 import { PageBar } from "./components/page-bar"
+import { StreamPageFiles } from "./components/stream-page-gone"
 import "./features/community/components/community.css"
 import "./features/tournaments/tournaments.css"
 import "./features/tournaments/components/schedule.css"
@@ -102,9 +103,11 @@ function PageLoading({ pathname }: { pathname: string }) {
 
 function Pages({ location }: { location: Location }) {
   return (
-    <Suspense fallback={<PageLoading pathname={location.pathname} />}>
-      <PageRoutes location={location} />
-    </Suspense>
+    <StreamPageFiles place={location.pathname} waiting={<PageLoading pathname={location.pathname} />}>
+      <Suspense fallback={<PageLoading pathname={location.pathname} />}>
+        <PageRoutes location={location} />
+      </Suspense>
+    </StreamPageFiles>
   )
 }
 
