@@ -2700,8 +2700,10 @@ Một revision bản đồ là ảnh chụp toàn bộ màn tại một thời �
   hoặc null khi trung lập, và nhãn ngắn tùy chọn (đường mà trụ canh).
 - Họ vật thể: `family` trỏ tới mã vật thể đầu họ (Caesar hắc ám thuộc họ Caesar). Dạng trong họ không có điểm riêng,
   Wiki hiện chúng trong bảng của đầu họ để chuyển qua lại. Đầu họ không được là dạng của họ khác (`NESTED_FAMILY`).
-- Đường (`lanes`, tối đa 10): mã, tên, ký hiệu `LANE`, `JUNGLE`, `MID`, `SUPPORT`, nội dung, tướng gợi ý (mã
-  trong danh mục tướng), vị trí điểm và tuyến đường phía người xem.
+- Đường (`lanes`, tối đa 10): mã, tên, ký hiệu theo đường của tướng `TOP` (đường Caesar), `JUNGLE`, `MID`, `DRAGON`
+  (đường Rồng), `SUPPORT` để Wiki và Admin vẽ bằng đúng biểu tượng đường của tướng, nội dung, tướng gợi ý (mã trong
+  danh mục tướng), vị trí điểm và tuyến đường phía người xem. Ký hiệu cũ `LANE` vẫn hợp lệ, là một trong hai đường
+  biên: điểm đầu nằm trên đường chéo `x + y = 100` là đường Caesar, nằm dưới là đường Rồng.
 - Khu vực (`areas`, tối đa 40): mã, tên, phe tùy chọn, mô tả ngắn và đa giác 3–16 điểm, ví dụ hang Rồng, sông, rừng
   xanh phía Caesar. Khu vực không có trong game; người biên tập đặt để nội dung khác tham chiếu.
 - Địa hình (`terrain`, tối đa 200 hình): loại `JUNGLE` (nền rừng), `RIVER` (sông), `BUSH` (bụi cỏ) hoặc `WALL`
