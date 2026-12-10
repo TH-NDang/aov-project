@@ -1,4 +1,7 @@
-/* The heroes each team played in the games before: a row for each game, a column for each team. */
+/*
+ * The heroes each team played in the games before: a row for each game, its number in the middle, the team on the left
+ * of the board on the left and the other one on the right, its heroes towards the middle.
+ */
 .tn-room-used {
   flex: none;
   margin: 10px 0 0;
@@ -25,24 +28,28 @@
 }
 /* The column of the games is as wide as its words; the teams share the rest. */
 .tn-room-used thead td {
-  width: 48px;
+  width: 44px;
   padding: 0;
 }
 .tn-room-used th {
   overflow: hidden;
   padding: 2px 0;
   font-weight: 400;
-  text-align: start;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .tn-room-used thead th {
-  padding: 0 0 4px 8px;
+  padding: 0 0 4px;
   color: var(--hub-text);
   font-weight: 600;
+  text-align: start;
+}
+.tn-room-used thead th:last-child {
+  text-align: end;
 }
 .tn-room-used td {
-  padding: 2px 0 2px 8px;
+  padding: 2px 0;
   vertical-align: middle;
 }
 /* The five heroes of a team in lane order, as small as the column needs. */
@@ -50,8 +57,11 @@
   --reference-size: 100%;
   --reference-radius: 4px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 28px));
+  grid-template-columns: repeat(5, minmax(0, 26px));
   gap: 2px;
+}
+.tn-room-used td:last-child > span {
+  justify-content: end;
 }
 .tn-room-used td > span > i {
   aspect-ratio: 1;

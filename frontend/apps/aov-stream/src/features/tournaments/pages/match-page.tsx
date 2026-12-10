@@ -1,10 +1,12 @@
 import { useRef } from "react"
+import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { Link } from "react-router"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { MatchTime } from "../../../components/match-time"
 import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
 import { competitionMark } from "../components/competition-mark"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { seriesHonour } from "../../../lib/champion-model"
@@ -55,6 +57,8 @@ function MatchClock({ entry }: { entry: CompetitionMatch }) {
 export function MatchPage() {
   const { text, languageTag } = useStreamLocale()
   const match = useMatch()
+  // What replaces the skeleton fades in rather than jumping into place.
+  const arrived = useArrived(match.loading)
   const { entry, head, beside, list, series, scheduledAt, tournamentId, competitionName } = match
   // The competition names the MVP of each match; a match opened without it finds the player among its games.
   const mvp = mvpOf(series?.mvpPlayerId, entry?.competition.content.players, ...list.map((game) => game.players))
@@ -103,13 +107,9 @@ export function MatchPage() {
                 : undefined
             }
           />
-          <div className="tn-match-page">
+          <div className="tn-match-page" data-arrived={arrived || undefined}>
             {match.loading ? (
-              <div
-                className="tn-duel-skeleton hub-skeleton"
-                role="status"
-                aria-label={text("Đang mở trận đấu", "Opening the match")}
-              />
+              <PageSkeleton shape="match" />
             ) : !head ? (
               <div className="hub-state" role="alert">
                 <h1>{text("Chưa mở được trận đấu", "The match could not be opened")}</h1>
@@ -168,12 +168,7 @@ export function MatchPage() {
                 </div>
                 {shown ? (
                   // Beside the video stands the game it is in; under it, what is said of the whole match.
-                  <MatchNotes
-                    match={match}
-                    film={shown}
-                    pair
-                    best={scored && mvp && <MvpFact honour={honour} player={mvp} lead />}
-                  />
+                  <MatchNotes match={match} film={shown} />
                 ) : (
                   !coming && (
                     <>

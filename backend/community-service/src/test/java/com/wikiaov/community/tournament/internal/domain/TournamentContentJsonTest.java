@@ -25,6 +25,23 @@ class TournamentContentJsonTest {
     }
 
     @Test
+    void aSnapshotPublishedBeforeTheDraftingFlagReadsAsNotDrafting() {
+        var snapshot = json.readValue("{\"id\":\"" + java.util.UUID.randomUUID() + "\"}",
+                TournamentContent.PublishedGame.class);
+
+        assertThat(snapshot.drafting()).isFalse();
+    }
+
+    @Test
+    void aSnapshotKeepsItsDraftingFlagOnlyWhileTheDraftIsUnderWay() {
+        var drafting = new TournamentContent.PublishedGame(null, null, null, null, null, null, null, null, null, true);
+        var done = new TournamentContent.PublishedGame(null, null, null, null, null, null, null, null, null, false);
+
+        assertThat(json.readTree(json.writeValueAsString(drafting)).path("drafting").asBoolean()).isTrue();
+        assertThat(json.readTree(json.writeValueAsString(done)).has("drafting")).isFalse();
+    }
+
+    @Test
     void explicitFlagsAreKept() {
         var game = json.readValue("{\"includeUnscoped\":true}", TournamentContent.Game.class);
         var allocation = json.readValue("{\"primary\":true}", TournamentContent.EnchantmentAllocation.class);

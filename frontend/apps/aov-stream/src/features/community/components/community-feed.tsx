@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { CommunityProfile, PageCard, PageRole, PostKind } from "@aov/community-contracts"
+import { MoreRows } from "../../../components/more-rows"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
@@ -133,6 +134,7 @@ export function CommunityFeed({
       )}
       <InfiniteScroll
         query={posts}
+        placeholder={<MoreRows count={2} height={220} />}
         label={text("Đang tải thêm bài viết", "Loading more posts")}
         retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
       />

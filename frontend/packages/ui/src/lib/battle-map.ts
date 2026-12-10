@@ -369,6 +369,25 @@ export const OBJECTIVE_GLYPHS: Record<MapObjective, Glyph> = {
   BASE: "BASE",
 }
 
+/** When Caesar and the dragon first take a later form, where the map does not say: the 8th minute. */
+const GROWN_AT = 480
+
+/**
+ * The second of a game from which an objective is a grown form of its monster: the first spawn of the earliest later
+ * form of its family on the map (the dark Caesar, the light dragon), or the 8th minute where the map is not read. Null
+ * for an objective that does not grow, such as a tower or the base. A match records the monster, not its form, so which
+ * later form it was is not told.
+ */
+export function grownAt(objective: string, content?: Pick<MapContent, "objects"> | null): number | null {
+  if (objective !== "DARK_SLAYER" && objective !== "ABYSSAL_DRAGON") return null
+  const head = OBJECTIVE_OBJECTS[objective]
+  const later = (content?.objects ?? [])
+    .filter((object) => object.family === head)
+    .map((object) => object.firstSpawn?.seconds)
+    .filter((seconds): seconds is number => seconds != null)
+  return later.length ? Math.min(...later) : GROWN_AT
+}
+
 /** The address of the game icon uploaded for each objective's object on a map, where it has one. */
 export function objectiveIcons(
   content: Pick<MapContent, "objects">,

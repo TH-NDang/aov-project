@@ -151,6 +151,11 @@ button.tn-story-label:is(:hover, :focus-visible) {
   border-radius: 4px;
   font-size: 0;
 }
+/* A game being drafted while the match is played: its place glows in the accent until it has a time. */
+.tn-story-blank[data-drafting] {
+  border-color: var(--hub-accent);
+  color: var(--hub-accent);
+}
 @media (forced-colors: active) {
   .tn-story-part {
     border: 1px solid CanvasText;

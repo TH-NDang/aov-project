@@ -9,10 +9,13 @@ import { playGame } from "./use-story-pointer"
 import { WatchStaff } from "./watch-staff"
 import "./story-games.css"
 
+/** The steps a row of tabs takes to fit its place, the roomiest first (story-games.css); past the last it scrolls. */
+const FITS = 3
+
 /**
  * The games of a match as tabs that play them, each with the logo of its winner once it is over; the game the video is
- * in names itself in full where there is room. What holds them says how large they are; a row too long for its place
- * scrolls to that game.
+ * in names itself in full where there is room. What holds them says how large they are; a row too long for its place,
+ * such as the seven games of a best of seven beside the video, grows tighter, and past that scrolls to that game.
  */
 export function GameTabs({ match }: { match: WatchMatch }): ReactNode {
   const { text } = useStreamLocale()
@@ -20,6 +23,21 @@ export function GameTabs({ match }: { match: WatchMatch }): ReactNode {
   const current = useWatch(currentGame)
   const length = useWatch((view) => view.length)
   const list = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const row = list.current
+    if (!row) return
+    const fit = () => {
+      for (let step = 0; step < FITS; step++) {
+        row.dataset.fit = String(step)
+        if (row.scrollWidth <= row.clientWidth) return
+      }
+    }
+    fit()
+    const watcher = new ResizeObserver(fit)
+    watcher.observe(row)
+    void document.fonts?.ready.then(fit)
+    return () => watcher.disconnect()
+  }, [story.chapters.length])
   useLayoutEffect(() => {
     const row = list.current
     const tab = row?.querySelector<HTMLElement>("[aria-current]")

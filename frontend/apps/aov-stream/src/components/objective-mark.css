@@ -1,5 +1,7 @@
 /* A game icon is light, so it sits on a dark disc in both themes, like the sockets of the game's own menus. */
 .hub-objective {
+  --objective-side: 0 0 #0000;
+  --objective-grown: 0 0 #0000;
   display: inline-grid;
   flex: none;
   width: var(--size);
@@ -8,6 +10,7 @@
   overflow: hidden;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, rgb(52 56 68), rgb(8 9 12) 72%);
+  box-shadow: var(--objective-grown), var(--objective-side);
   color: rgb(255 255 255 / 82%);
 }
 .hub-objective > img {
@@ -17,8 +20,19 @@
 }
 /* A jungle or a base, ringed in the colour of the side it belongs to; an objective, in that of the side that took it. */
 .hub-objective[data-side="BLUE"] {
-  box-shadow: 0 0 0 1.5px var(--hub-blue);
+  --objective-side: 0 0 0 1.5px var(--hub-blue);
 }
 .hub-objective[data-side="RED"] {
-  box-shadow: 0 0 0 1.5px var(--hub-red);
+  --objective-side: 0 0 0 1.5px var(--hub-red);
+}
+/* Caesar or the dragon taken once grown: a warm disc with a gold rim inside, and a gold glow round the side's ring. */
+.hub-objective[data-grown] {
+  --objective-grown:
+    inset 0 0 0 1.5px var(--aov-medal-gold), 0 0 6px 1px color-mix(in srgb, var(--aov-medal-gold) 55%, transparent);
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--aov-medal-gold) 42%, rgb(52 56 68)),
+    rgb(14 10 4) 74%
+  );
+  color: var(--aov-medal-gold);
 }

@@ -19,7 +19,7 @@ const MOMENT = { dateStyle: "short", timeStyle: "short" } as const
 function Who({ mark }: { mark: ContentVerification }) {
   return (
     <>
-      {mark.verifiedByName || "Không rõ người"} · <LocalTime value={mark.verifiedAt} format={MOMENT} />
+      {mark.verifiedByName || "Không rõ người"}, <LocalTime value={mark.verifiedAt} format={MOMENT} />
     </>
   )
 }

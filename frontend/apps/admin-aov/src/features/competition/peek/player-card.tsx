@@ -7,6 +7,7 @@ import { LANE_LABELS } from "@/lib/lanes"
 import { backState, birthYear, LINE_STATUS_LABELS, linesOfPlayer, type PeekTarget } from "./peek-model"
 import { useRecordPage, type PeekWorld } from "./peek-world"
 import { BackButton, ProfileButton } from "./profile-button"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 type CardProps = {
   world: PeekWorld
@@ -48,7 +49,11 @@ export function PlayerCard({ world, playerId, onOpen, onBack, onDone }: CardProp
               <Crown aria-label="Đội trưởng" className="size-4 shrink-0 fill-current text-(--aov-warning)" />
             )}
           </strong>
-          {facts.length > 0 && <span className="type-meta block truncate">{facts.join(" · ")}</span>}
+          {facts.length > 0 && (
+            <span className="type-meta block">
+              <MetaFacts oneLine facts={facts.map((value, at) => ({ key: `${at}`, value }))} />
+            </span>
+          )}
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {lane && (
               <span className="esp-peek-tag">

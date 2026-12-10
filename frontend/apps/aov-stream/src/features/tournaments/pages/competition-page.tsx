@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import { useParams, useSearchParams } from "react-router"
+import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { useQuery } from "@tanstack/react-query"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { circuitMarkOf } from "@aov/ui/lib/circuit-marks"
 import { asksAhead } from "../../../components/on-demand"
 import { PlaceBar, PlaceTrail, useSections, type Place } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton } from "../../../components/entity-follow"
 import { StreamIcon, type StreamIconName } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
@@ -132,28 +134,24 @@ export function PublicCompetitionPage() {
   const head = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   useTabsAhead(requested, !!query.data, !!statistics.data?.games)
+  // What replaces the skeleton fades in rather than jumping into place.
+  const arrived = useArrived(!query.data)
   if (!query.data)
     return (
       <StreamShell>
         <div className="cp-container">
-          <PlaceTrail places={[tournaments]} />
           {query.isError ? (
-            <div className="hub-state" role="alert">
-              <h1>{query.error.message}</h1>
-              <button className="cp-button" onClick={() => void query.refetch()}>
-                {text("Thử lại", "Retry")}
-              </button>
-            </div>
+            <>
+              <PlaceTrail places={[tournaments]} />
+              <div className="hub-state" role="alert">
+                <h1>{query.error.message}</h1>
+                <button className="cp-button" onClick={() => void query.refetch()}>
+                  {text("Thử lại", "Retry")}
+                </button>
+              </div>
+            </>
           ) : (
-            <div
-              className="tn-comp-skeleton"
-              role="status"
-              aria-label={text("Đang tải giải đấu…", "Loading tournament…")}
-            >
-              <span className="hub-skeleton" data-shape="stage" />
-              <span className="hub-skeleton" data-shape="tabs" />
-              <span className="hub-skeleton" data-shape="rows" />
-            </div>
+            <PageSkeleton shape="competition" label={text("Đang tải giải đấu…", "Loading tournament…")} />
           )}
         </div>
       </StreamShell>
@@ -180,7 +178,7 @@ export function PublicCompetitionPage() {
       />
       <MatchGlances>
         <NameGlances view={view}>
-          <div ref={page} className="cp-container tn-comp">
+          <div ref={page} className="cp-container tn-comp" data-arrived={arrived || undefined}>
             <CompetitionHead
               view={view}
               head={head}

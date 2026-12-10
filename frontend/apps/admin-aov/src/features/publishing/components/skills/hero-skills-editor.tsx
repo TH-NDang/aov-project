@@ -234,7 +234,7 @@ export function HeroSkillsEditor({
                         <SheetTitle>Chỉnh sửa ảnh kỹ năng</SheetTitle>
                         <SheetDescription>
                           {skillLabel(selected)}
-                          {translation?.name && ` · ${translation.name}`}
+                          {translation?.name && `: ${translation.name}`}
                         </SheetDescription>
                         <SheetClose asChild>
                           <Button
@@ -393,7 +393,7 @@ export function HeroSkillsEditor({
       <SkillImageTray
         images={unused}
         selected={selected}
-        selectedName={selected ? `${skillLabel(selected)}${translation?.name ? ` · ${translation.name}` : ""}` : ""}
+        selectedName={selected ? `${skillLabel(selected)}${translation?.name ? `: ${translation.name}` : ""}` : ""}
         disabled={uploading}
         onUseAsIcon={(image) => patch({ iconAssetId: image.assetId })}
         onAddState={addState}

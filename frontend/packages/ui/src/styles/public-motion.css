@@ -25,3 +25,18 @@
     transform: scale(1.06);
   }
 }
+@keyframes public-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * What replaces a skeleton (marked by useArrived) fades in, so the swap does not read as a jump. Only the opacity moves:
+ * a transform would hold fixed and sticky parts inside it for the moment. Nothing stays applied once it has run.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-arrived] {
+    animation: public-arrive 220ms ease-out backwards;
+  }
+}

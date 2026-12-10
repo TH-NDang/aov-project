@@ -16,18 +16,18 @@ function sampleValue(value: unknown): string {
   if (Array.isArray(value))
     return `${value.length} mục${
       value.length && typeof value[0] === "object"
-        ? ` · ${value
+        ? `: ${value
             .slice(0, 3)
             .map((item) => item?.name || item?.skillKey || item?.skinKey || "")
             .filter(Boolean)
             .join(", ")}`
-        : ` · ${value.slice(0, 4).join(", ")}`
+        : `: ${value.slice(0, 4).join(", ")}`
     }`
   if (typeof value === "object") {
     const record = value as Record<string, unknown>
-    if (Array.isArray(record.values)) return `${record.values.length} chỉ số · giữ đơn vị và nguồn đi kèm`
+    if (Array.isArray(record.values)) return `${record.values.length} chỉ số (giữ đơn vị và nguồn đi kèm)`
     if (record.scaleCode)
-      return `Thang ${record.scaleCode} · ${record.derived ? "quy đổi từ ảnh nguồn" : "đánh giá đã ghi nhận"}`
+      return `Thang ${record.scaleCode} (${record.derived ? "quy đổi từ ảnh nguồn" : "đánh giá đã ghi nhận"})`
     return `${Object.keys(record).length} trường dữ liệu`
   }
   return String(value)
@@ -84,7 +84,7 @@ export function ImportMappingStep({
         <div>
           <h3 className="font-medium">{fileName}</h3>
           <p className="text-sm text-muted-foreground">
-            {rows.length} bản ghi · {modeTitle}
+            {rows.length} bản ghi ({modeTitle})
           </p>
         </div>
         <Button type="button" variant="ghost" onClick={onBack}>

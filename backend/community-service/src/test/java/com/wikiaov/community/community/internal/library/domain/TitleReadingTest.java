@@ -44,6 +44,43 @@ class TitleReadingTest {
     }
 
     @Test
+    void aBroadcastOfAMatchIsEsportsWhateverItsTeamsAreCalled() {
+        assertThat(TitleReading.category("All Combo vs DG Esports | Bảng A ngày 5 [26.11.2020] - AIC 2020"))
+                .isEqualTo(LibraryCategory.ESPORTS);
+        assertThat(TitleReading.category(
+                "V GAMING VS MDH ESPORTS : KINH NGHIỆM LÊN TIẾNG I ĐTDV MÙA XUÂN 2023 I VÒNG BẢNG 11/03"))
+                .isEqualTo(LibraryCategory.ESPORTS);
+        assertThat(TitleReading.category("BOX Gaming vs All Combo - Tứ Kết AIC 2020 [05.12.2020]"))
+                .isEqualTo(LibraryCategory.ESPORTS);
+        assertThat(TitleReading.category("Highlight Saigon Phantom vs V Gaming | ĐTDV mùa Đông 2026"))
+                .isEqualTo(LibraryCategory.HIGHLIGHT);
+        assertThat(TitleReading.category("Hướng dẫn combo Nakroth vs Murad")).isEqualTo(LibraryCategory.GUIDE);
+    }
+
+    @Test
+    void interviewsAfterAMatchAndTheWeeklySpotlightAreEsports() {
+        assertThat(TitleReading.category("\"MÌNH ĐI MID KHÔNG SỢ NGƯỜI NÀO HẾT!\" - FPL SLEEPY | ĐẤU XONG THẤY SAO?"))
+                .isEqualTo(LibraryCategory.ESPORTS);
+        assertThat(TitleReading.category("[INTRO CUT] TÂM ĐIỂM TUẦN ĐẤU #5 - BIỆT ĐỘI BÁO THÙ"))
+                .isEqualTo(LibraryCategory.ESPORTS);
+    }
+
+    @Test
+    void aSkinsPickScreenIsASkinAndEitherSpellingOfAStoryFilmIsAStory() {
+        assertThat(TitleReading.category("💥 MÀN HÌNH CHỌN TƯỚNG | HAYATE THỨ NGUYÊN VỆ THẦN 💥"))
+                .isEqualTo(LibraryCategory.SKIN);
+        assertThat(TitleReading.category("🔮 PHIM KĨ XẢO | EVITA TẠO VẬT HẮC ÁM 🔮")).isEqualTo(LibraryCategory.LORE);
+        assertThat(TitleReading.category("🔥 PHIM KỸ XẢO | SỔ SỨ MỆNH 96: AIC 2026 🔥"))
+                .isEqualTo(LibraryCategory.LORE);
+    }
+
+    @Test
+    void theBirthdayFestivalIsAnEventEvenWhereItNamesItsMoments() {
+        assertThat(TitleReading.category("🔥 NHỮNG KHOẢNH KHẮC ĐÁNG NHỚ TẠI LIÊN QUÂN 10FEST NGÀY 2"))
+                .isEqualTo(LibraryCategory.EVENT);
+    }
+
+    @Test
     void categoryWordsMatchWholeWordsOnly() {
         assertThat(TitleReading.category("Canvas mới cho mùa này")).isEqualTo(LibraryCategory.OTHER);
         assertThat(TitleReading.category("Top 50 khoảnh khắc")).isEqualTo(LibraryCategory.HIGHLIGHT);

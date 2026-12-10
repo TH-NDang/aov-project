@@ -1,30 +1,42 @@
 /*
- * A game beside its video: the blue side on top and the red one under it, each with its head, a row of what it banned
- * and took, and its players lane by lane, one row each (watch-seat.css).
+ * A game beside its video: the two sides face to face, the blue one on the left and the red one mirrored on the right,
+ * each a column of its head, its bans and its players. The columns share their rows, so the two players of a lane stand
+ * on one row (watch-seat.css); what both took stands across both columns, between the bans and the players
+ * (watch-versus.css). A column holds no size container, as one would cut it off the rows it shares: its bans and each of
+ * its players are one.
  */
 .tn-room-board {
   display: grid;
   min-width: 0;
   flex: none;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-/* Under the video of a tablet the two sides stand side by side, the blue one on the left. */
-@container tn-room-side (min-width: 700px) {
-  .tn-room[data-shape="stack"] .tn-room-board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 40px;
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(8, auto);
+  gap: var(--room-gap) 12px;
 }
 .tn-room-team {
   display: grid;
   min-width: 0;
+  grid-column: 1;
+  grid-row: 1 / -1;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--room-gap);
+  grid-template-rows: subgrid;
+}
+.tn-room-team[data-mirrored] {
+  grid-column: 2;
+}
+.tn-room-team > .tn-room-head {
+  grid-row: 1;
+}
+.tn-room-team > .tn-room-tally {
+  grid-row: 2;
+}
+.tn-room-team > .tn-room-seats {
+  grid-row: 4 / -1;
 }
 .tn-room-head {
   --side: var(--hub-blue);
   display: flex;
+  min-width: 0;
   min-height: var(--room-head);
   align-items: center;
   gap: 8px;
@@ -68,21 +80,37 @@
   font-size: 14px;
   font-weight: 700;
 }
+/* The side on the right has its sign at the outer edge, its words beside it and the win towards the middle. */
+[data-mirrored] > .tn-room-head {
+  flex-direction: row-reverse;
+}
+[data-mirrored] > .tn-room-head > p {
+  justify-content: flex-end;
+}
 .tn-room-won {
   --victory-size: 13px;
 }
 .tn-room[data-density="tight"] .tn-room-won {
   --victory-size: 11px;
 }
-/* The bans keep to the margin, what the team took to the other one, or to a line of its own where both do not fit. */
+/* Beside a narrow video the word of the win is smaller, so that the name of the team keeps its room. */
+@container tn-room-side (max-width: 300px) {
+  .tn-room-won {
+    --victory-size: 11px;
+  }
+}
+/* The bans keep to the outer edge of their column, its first turn farthest from the middle. */
 .tn-room-tally {
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
-  gap: 6px 12px;
+  container: tn-room-tally / inline-size;
 }
-.tn-room-tally > .tn-room-counts {
-  margin-left: auto;
+[data-mirrored] > .tn-room-tally {
+  justify-content: flex-end;
+}
+[data-mirrored] > .tn-room-tally :is(.tn-room-ban-row, .tn-room-bans) {
+  flex-direction: row-reverse;
 }
 /* The bans of a side, behind the one "no" sign that says what they are, each over the turn it was made at. */
 .tn-room-ban-row {
@@ -126,66 +154,33 @@
   border-radius: inherit;
   background: var(--hub-plate);
 }
-/* What a team took over the game, from the other margin. */
-.tn-room-counts {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 14px;
-  color: var(--hub-text);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
+/* A ban still to come while the game is being drafted: its place is open. */
+.tn-room-ban[data-ahead] > i {
+  background: transparent;
 }
-.tn-room-counts > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.tn-room-counts > span > svg {
-  flex: none;
-  color: var(--hub-text-soft);
-}
-.tn-room-counts > span[data-none] {
-  color: var(--hub-muted);
-  font-weight: 500;
-}
-/* A narrow side keeps both on one line: smaller bans, closer counts. */
-@container tn-room-side (max-width: 340px) {
-  .tn-room-tally {
-    --room-ban: 22px;
-    column-gap: 8px;
-  }
+/* A narrow column keeps its four bans on one line, smaller and closer. */
+@container tn-room-tally (max-width: 160px) {
   .tn-room-ban-row {
+    --room-ban: 22px;
     gap: 4px;
   }
   .tn-room-bans {
     gap: 3px;
   }
-  .tn-room-counts {
-    gap: 7px;
+}
+@container tn-room-tally (max-width: 124px) {
+  .tn-room-ban-row {
+    --room-ban: 19px;
+    gap: 3px;
   }
-  .tn-room-counts > span {
+  .tn-room-bans {
     gap: 2px;
   }
-  .tn-room-counts > span > svg {
-    width: 15px;
-    height: 15px;
-  }
 }
-/* The record stops before the game does, so there may be more. */
-.tn-room-counts[data-behind] > span {
-  color: var(--hub-muted);
-}
-@media (forced-colors: active) {
-  .tn-room-counts > span > svg {
-    color: CanvasText;
-  }
-}
+/* The players of a side, each on the row its lane shares with the other side. */
 .tn-room-seats {
   display: grid;
-  gap: 2px;
+  grid-template-rows: subgrid;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -193,11 +188,12 @@
 .tn-room-seats > li {
   display: flex;
   min-width: 0;
+  container: tn-room-seat / inline-size;
 }
 /* A lane nobody recorded keeps its row. */
 .tn-room-blank {
   width: 100%;
-  height: calc(var(--room-seat) + 4px);
+  min-height: calc(var(--room-seat) + 4px);
   border-radius: var(--hub-radius-sm);
   background: var(--room-fill);
 }

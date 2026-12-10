@@ -1,5 +1,5 @@
-import { lazy, Suspense, type ComponentType } from "react"
-import { Navigate, Route, Routes, useLocation, useSearchParams, type Location } from "react-router"
+import { Suspense } from "react"
+import { matchPath, Navigate, Route, Routes, useLocation, useSearchParams, type Location } from "react-router"
 import { CommunityHome } from "./features/community/pages/community-home"
 import { CommunityLoginCallback } from "./components/community-session"
 import { StreamShell } from "./components/stream-shell"
@@ -10,41 +10,75 @@ import { MusicDeck } from "./components/music-deck"
 import { MUSIC_SHOWN } from "./lib/music-switch"
 import { useTrail } from "./lib/use-way-up"
 import { VideoFrame } from "./components/video-frame"
+import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
+import { PageSkeleton, type PageShape } from "./components/page-skeleton"
+import { PageBar } from "./components/page-bar"
+import { StreamPageFiles } from "./components/stream-page-gone"
 import "./features/community/components/community.css"
 import "./features/tournaments/tournaments.css"
 import "./features/tournaments/components/schedule.css"
 
 /*
  * The feed is the page most readers open, so it ships with the app; every other page is loaded when it is first
- * opened, which keeps the first download to what the feed needs. The shared styles stay global for now.
+ * opened, or just before: when a link to it is pointed at, touched or focused, and for the pages most opened from
+ * the feed, once the browser has nothing else to do. The shared styles stay global for now.
  */
-const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
-  lazy(() => load().then((module) => ({ default: module[name] })))
-const GamePage = named(() => import("./features/tournaments/pages/game-page"), "GamePage")
-const CommunityExplore = named(() => import("./features/community/pages/community-explore"), "CommunityExplore")
-const CommunityProfilePage = named(() => import("./features/community/pages/community-profile"), "CommunityProfilePage")
-const CommunityPostPage = named(() => import("./features/community/pages/community-post-page"), "CommunityPostPage")
-const CommunityMemberPage = named(() => import("./features/community/pages/community-member"), "CommunityMemberPage")
-const CommunityAccount = named(() => import("./features/community/pages/community-account"), "CommunityAccount")
-const CommunityPageManager = named(() => import("./features/community/pages/community-account"), "CommunityPageManager")
-const CommunityInvitation = named(() => import("./features/community/pages/community-account"), "CommunityInvitation")
-const PublicCompetitionPage = named(
-  () => import("./features/tournaments/pages/competition-page"),
-  "PublicCompetitionPage",
-)
-const CompetitionDirectory = named(
-  () => import("./features/tournaments/pages/competition-directory-page"),
-  "CompetitionDirectory",
-)
-const MatchPage = named(() => import("./features/tournaments/pages/match-page"), "MatchPage")
-const TeamPage = named(() => import("./features/tournaments/pages/team-page"), "TeamPage")
-const PlayerPage = named(() => import("./features/tournaments/pages/player-page"), "PlayerPage")
-const PersonPage = named(() => import("./features/tournaments/pages/person-page"), "PersonPage")
-const CreditsPage = named(() => import("./features/tournaments/pages/credits-page"), "CreditsPage")
+const pages = {
+  game: pageFile(() => import("./features/tournaments/pages/game-page"), "GamePage"),
+  explore: pageFile(() => import("./features/community/pages/community-explore"), "CommunityExplore"),
+  profile: pageFile(() => import("./features/community/pages/community-profile"), "CommunityProfilePage"),
+  post: pageFile(() => import("./features/community/pages/community-post-page"), "CommunityPostPage"),
+  member: pageFile(() => import("./features/community/pages/community-member"), "CommunityMemberPage"),
+  account: pageFile(() => import("./features/community/pages/community-account"), "CommunityAccount"),
+  manager: pageFile(() => import("./features/community/pages/community-account"), "CommunityPageManager"),
+  invitation: pageFile(() => import("./features/community/pages/community-account"), "CommunityInvitation"),
+  competition: pageFile(() => import("./features/tournaments/pages/competition-page"), "PublicCompetitionPage"),
+  directory: pageFile(() => import("./features/tournaments/pages/competition-directory-page"), "CompetitionDirectory"),
+  match: pageFile(() => import("./features/tournaments/pages/match-page"), "MatchPage"),
+  team: pageFile(() => import("./features/tournaments/pages/team-page"), "TeamPage"),
+  player: pageFile(() => import("./features/tournaments/pages/player-page"), "PlayerPage"),
+  person: pageFile(() => import("./features/tournaments/pages/person-page"), "PersonPage"),
+  credits: pageFile(() => import("./features/tournaments/pages/credits-page"), "CreditsPage"),
+}
+
+/** The page of each address, in the order they are matched. */
+const PAGE_ROUTES: readonly (readonly [string, PageFile])[] = [
+  ["/competitions", pages.directory],
+  ["/competitions/:id", pages.competition],
+  ["/competitions/:id/matches/:matchKey", pages.match],
+  ["/matches/:seriesId", pages.match],
+  ["/teams/:id", pages.team],
+  ["/players/:id", pages.player],
+  ["/people/:id", pages.person],
+  ["/credits", pages.credits],
+  ["/games/:id", pages.game],
+  ["/explore", pages.explore],
+  ["/pages/:code", pages.profile],
+  ["/members/:id", pages.member],
+  ["/posts/:id", pages.post],
+  ["/account", pages.account],
+  ["/manage/:id", pages.manager],
+  ["/invitations", pages.invitation],
+]
+
+/** The pages most opened from the feed and from each other: tournaments, matches and profiles. */
+const WARM = [pages.directory, pages.competition, pages.match, pages.profile, pages.team, pages.explore]
+
+/** The skeleton of each kind of page, and the bar a phone shows over the ones that stand on their own. */
+const SHAPES: readonly (readonly [string, PageShape, [string, string]?])[] = [
+  ["/competitions/:id", "competition"],
+  ["/competitions/:id/matches/:matchKey", "match"],
+  ["/matches/:seriesId", "match"],
+  ["/teams/:id", "profile", ["Đội tuyển", "Team"]],
+  ["/players/:id", "profile", ["Tuyển thủ", "Player"]],
+  ["/people/:id", "profile", ["Nhân sự", "Staff"]],
+  ["/pages/:code", "profile", ["Trang", "Page"]],
+]
 
 export default function App() {
   // Each page is written down under its entry of the history, so a link up to it goes back to it (place-trail.tsx).
   useTrail()
+  usePagesAhead(PAGE_ROUTES, WARM)
   return (
     <>
       <Travel>{(location) => <Pages location={location} />}</Travel>
@@ -54,13 +88,14 @@ export default function App() {
   )
 }
 
-/** What a page shows while its code is loaded for the first time. */
-function PageLoading() {
+/** What a page shows while its code is loaded for the first time: the skeleton its own data loads under. */
+function PageLoading({ pathname }: { pathname: string }) {
   const { text } = useStreamLocale()
+  const [, shape = "page", bar] = SHAPES.find(([path]) => matchPath(path, pathname)) ?? []
   return (
-    <StreamShell>
-      <div className="cp-container pt-page">
-        <div className="hub-skeleton-rows" role="status" aria-label={text("Đang tải trang", "Loading the page")} />
+    <StreamShell bar={bar && <PageBar title={text(...bar)} />}>
+      <div className="cp-container">
+        <PageSkeleton shape={shape} />
       </div>
     </StreamShell>
   )
@@ -68,9 +103,11 @@ function PageLoading() {
 
 function Pages({ location }: { location: Location }) {
   return (
-    <Suspense fallback={<PageLoading />}>
-      <PageRoutes location={location} />
-    </Suspense>
+    <StreamPageFiles place={location.pathname} waiting={<PageLoading pathname={location.pathname} />}>
+      <Suspense fallback={<PageLoading pathname={location.pathname} />}>
+        <PageRoutes location={location} />
+      </Suspense>
+    </StreamPageFiles>
   )
 }
 
@@ -78,24 +115,11 @@ function PageRoutes({ location }: { location: Location }) {
   return (
     <Routes location={location}>
       <Route path="/" element={<CommunityHome />} />
-      <Route path="/competitions" element={<CompetitionDirectory />} />
-      <Route path="/competitions/:id" element={<PublicCompetitionPage />} />
-      <Route path="/competitions/:id/matches/:matchKey" element={<MatchPage />} />
-      <Route path="/matches/:seriesId" element={<MatchPage />} />
-      <Route path="/teams/:id" element={<TeamPage />} />
-      <Route path="/players/:id" element={<PlayerPage />} />
-      <Route path="/people/:id" element={<PersonPage />} />
-      <Route path="/credits" element={<CreditsPage />} />
+      {PAGE_ROUTES.map(([path, file]) => (
+        <Route key={path} path={path} element={<OnDemandPage file={file} />} />
+      ))}
       <Route path="/games" element={<GamesRedirect />} />
-      <Route path="/games/:id" element={<GamePage />} />
-      <Route path="/explore" element={<CommunityExplore />} />
       <Route path="/pages" element={<ExploreRedirect />} />
-      <Route path="/pages/:code" element={<CommunityProfilePage />} />
-      <Route path="/members/:id" element={<CommunityMemberPage />} />
-      <Route path="/posts/:id" element={<CommunityPostPage />} />
-      <Route path="/account" element={<CommunityAccount />} />
-      <Route path="/manage/:id" element={<CommunityPageManager />} />
-      <Route path="/invitations" element={<CommunityInvitation />} />
       <Route path="/auth/callback" element={<CommunityLoginCallback />} />
       <Route path="*" element={<StreamNotFound />} />
     </Routes>

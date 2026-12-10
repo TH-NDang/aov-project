@@ -129,6 +129,13 @@
   gap: 0.75rem;
   min-width: 0;
 }
+/* The slot over the name, and the form it is in on a plate beside it. */
+.wiki-skill-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
 .wiki-skill-title-icon {
   display: inline-flex;
   flex: none;

@@ -19,6 +19,8 @@ import {
 } from "./watch-types.ts"
 
 export type Say = (vi: string, en: string) => string
+/** Whether Caesar or the dragon taken at a second of its game had grown; anything else never has. */
+export type Grown = (kind: MomentKind, at: number) => boolean
 
 /** A length in whole minutes, at least one. */
 export function lengthWords(seconds: number, text: Say): string {
@@ -58,12 +60,20 @@ export const KIND_NAMES: Record<MomentKind, readonly [string, string]> = {
   NOTE: ["Diễn biến", "Moment"],
 }
 
-/** What a team did, once or several times. */
-function takenWords({ kind, count }: MomentRow["taken"][number], text: Say): string {
+type Taken = MomentRow["taken"][number] & { grown?: boolean }
+
+/** What a team did, once or several times; Caesar or the dragon once grown by its grown name. */
+function takenWords({ kind, count, grown }: Taken, text: Say): string {
   const several = count > 1
+  if (grown && kind === "ABYSSAL_DRAGON")
+    return several
+      ? text(`hạ ${count} Rồng tiến hóa`, `took ${count} evolved Abyssal Dragons`)
+      : text("hạ Rồng tiến hóa", "took an evolved Abyssal Dragon")
+  if (grown && kind === "DARK_SLAYER")
+    return several
+      ? text(`hạ ${count} Caesar tiến hóa`, `took ${count} evolved Dark Slayers`)
+      : text("hạ Caesar tiến hóa", "took an evolved Dark Slayer")
   switch (kind) {
-    case "KILL":
-      return several ? text(`hạ gục ${count} tướng`, `killed ${count} heroes`) : text("hạ gục 1 tướng", "killed a hero")
     case "TURRET":
       return several ? text(`phá ${count} trụ`, `destroyed ${count} towers`) : text("phá trụ", "destroyed a tower")
     case "ABYSSAL_DRAGON":
@@ -80,19 +90,15 @@ function takenWords({ kind, count }: MomentRow["taken"][number], text: Say): str
       return several
         ? text(`chiếm ${count} mục tiêu`, `took ${count} objectives`)
         : text("chiếm mục tiêu", "took an objective")
+    // A kill is never told on its own: the fight it was taken in says how many fell.
+    case "KILL":
     case "NOTE":
       return ""
   }
 }
 
 /** What happened, with the team it belongs to; a note says its own words. */
-function doneWords(
-  team: WatchTeam | null,
-  title: string | null,
-  taken: MomentRow["taken"],
-  match: WatchMatch,
-  text: Say,
-) {
+function doneWords(team: WatchTeam | null, title: string | null, taken: Taken[], match: WatchMatch, text: Say) {
   if (title) return title
   const what = taken
     .map((item) => takenWords(item, text))
@@ -102,24 +108,34 @@ function doneWords(
   return team ? `${shortName(match, team)} ${what}` : what
 }
 
-/**
- * What a fight came to, its team ahead first: "FL came out ahead 3–1 at Abyssal Dragon pit, took the Abyssal Dragon".
- * What the other team took there is said with its name.
- */
-export function fightWords(fight: WatchFight, match: WatchMatch, text: Say): string {
+/** How a fight went: who came out ahead, or that it was even or a trade of skills, and the lives, the ahead side's first. */
+export function fightOutcome(
+  fight: WatchFight,
+  match: WatchMatch,
+  text: Say,
+): { outcome: string; count: string | null } {
   const { team, lives, trade } = fight
   const other = (of: WatchTeam): WatchTeam => (of === "A" ? "B" : "A")
-  const count = lives && !trade && (team ? `${lives[team]}–${lives[other(team)]}` : `${lives.A}–${lives.B}`)
+  const count = lives && !trade ? (team ? `${lives[team]}–${lives[other(team)]}` : `${lives.A}–${lives.B}`) : null
   const outcome = trade
     ? text("Trao đổi chiêu", "Skills traded")
     : team
       ? text(`${shortName(match, team)} có lợi`, `${shortName(match, team)} came out ahead`)
       : text("Cân nhau", "Even")
+  return { outcome, count }
+}
+
+/**
+ * What a fight came to, its team ahead first: "FL came out ahead 3–1 at Abyssal Dragon pit, took the Abyssal Dragon".
+ * What the other team took there is said with its name.
+ */
+export function fightWords(fight: WatchFight, match: WatchMatch, text: Say, grown?: Grown): string {
+  const { outcome, count } = fightOutcome(fight, match, text)
   const place = fightPlace(fight.place)
   const where = place ? text(` ở ${place.name}`, ` at ${place.en}`) : ""
   const took = fight.taken.map((item) => {
-    const what = takenWords(item, text)
-    return item.team && item.team !== team ? `${shortName(match, item.team)} ${what}` : what
+    const what = takenWords({ ...item, grown: grown?.(item.kind, item.at) }, text)
+    return item.team && item.team !== fight.team ? `${shortName(match, item.team)} ${what}` : what
   })
   return [`${outcome}${count ? text(` ${count} mạng`, ` ${count}`) : ""}${where}`, ...took].join(", ")
 }
@@ -179,11 +195,21 @@ export function countWords(place: Place, count: WatchCount, text: Say): string {
 }
 
 /** What a point of the bar reads: the game, the time or the phase there, and what happened. */
-export function readWords(read: BarRead, match: WatchMatch, text: Say): { game: string; time: string; what: string } {
+export function readWords(
+  read: BarRead,
+  match: WatchMatch,
+  text: Say,
+  grown?: Grown,
+): { game: string; time: string; what: string } {
   const { chapter } = read.cell
   const { mark, part, second } = read
   const game = gameWords(chapter.number, text)
-  if (!chapter.parts.length) return { game, time: "", what: text("chưa có mốc", "not timed yet") }
+  if (!chapter.parts.length)
+    return {
+      game,
+      time: "",
+      what: chapter.game.drafting ? text("đang cấm chọn", "being drafted") : text("chưa có mốc", "not timed yet"),
+    }
   if (!part || second == null) return { game, time: "", what: "" }
   if (part.kind === "GAME" || !timed(chapter)) return { game, time: videoClock(second), what: "" }
 
@@ -192,13 +218,11 @@ export function readWords(read: BarRead, match: WatchMatch, text: Say): { game: 
   const { moment, fight } = mark ?? {}
   const at = moment?.at ?? fight?.from ?? videoToGame(chapter.zero, chapter.pauses, second)
   const time = clock(Math.min(chapter.length, at))
-  if (mark && fight) return { game, time, what: fightWords(fight, match, text) }
+  if (mark && fight) return { game, time, what: fightWords(fight, match, text, grown) }
   if (!mark || !moment) return { game, time, what: "" }
-  return {
-    game,
-    time,
-    what: doneWords(moment.team, moment.title, [{ kind: moment.kind, count: moment.count }], match, text),
-  }
+  const { kind, count } = moment
+  const taken = [{ kind, count, grown: grown?.(kind, moment.at) }]
+  return { game, time, what: doneWords(moment.team, moment.title, taken, match, text) }
 }
 
 /** The end of a game or of the match, with the score it leaves. */
@@ -288,7 +312,10 @@ export function lengthRows(
     rows.push({
       length: "quick",
       name: text("Xem nhanh", "Quick watch"),
-      what: text("Chốt đội hình, các đợt phá trụ, đoạn kết", "The locked line-ups, the pushes, the endings"),
+      what: text(
+        "Chốt đội hình, giao tranh lớn hay phá trụ, đoạn kết",
+        "The locked line-ups, the big fights or pushes, the endings",
+      ),
       seconds: quick.seconds,
     })
   if (games.offered)

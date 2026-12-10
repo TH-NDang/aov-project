@@ -1,91 +1,53 @@
 import type { ReactNode } from "react"
-import type { PublishedGame, Seat, Side, TimelineEvent } from "@aov/community-contracts"
-import { GameIcon } from "@aov/ui/components/game-icons"
+import type { PublishedGame, Side, TimelineEvent } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { FoldButton } from "../../../components/fold-button"
 import { ObjectiveMark } from "../../../components/objective-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WatchLink } from "../../../components/watch-link"
 import { timelineRows, type TimelineRow } from "../../../lib/series-model"
-import { clock, referenceName } from "../../../lib/tournament-model"
+import { clock } from "../../../lib/tournament-model"
 import { useFold } from "../../../lib/use-fold"
 import { momentAt } from "../../../lib/watch-rows"
 import { timedGame } from "../../../lib/watch-story"
-import { GameTrack, OBJECTIVE_NAMES } from "./game-track"
-import { ReferenceArt } from "./reference-art"
+import { GameTrack, useTakenName } from "./game-track"
 import "./game-moments.css"
 
 /** Moments shown before the reader asks for the rest. */
 const PREVIEW = 12
 
-const seated = (game: PublishedGame, seat?: Seat | null) =>
-  game.content.sides.find((item) => item.side === seat?.side)?.participants.find((item) => item.lane === seat?.lane)
-
-/** The hero in a seat of the game, as its picture. */
-function SeatArt({ game, seat }: { game: PublishedGame; seat?: Seat | null }) {
-  const participant = seated(game, seat)
-  return participant ? <ReferenceArt catalog={game.catalog} kind="heroes" selection={participant.hero} /> : null
-}
-
 /** What happened in a moment, with the team it belongs to, as it reads inside a sentence. */
 export function useMomentWords(game: PublishedGame) {
   const { text } = useStreamLocale()
-  const heroOf = (seat?: Seat | null) =>
-    referenceName(game.catalog, "heroes", seated(game, seat)?.hero, text("một tướng", "a hero"))
+  const takenName = useTakenName()
   const teamOf = (side: Side | null) => {
     const team = game.teams[game.content.sides.find((item) => item.side === side)?.teamId ?? ""]
     return team?.shortName || team?.name
   }
   return ({ event, side }: Pick<TimelineRow, "event" | "side">) => {
-    if (event.kind === "KILL")
-      return text(
-        `${heroOf(event.killer)} hạ gục ${heroOf(event.victim)}`,
-        `${heroOf(event.killer)} killed ${heroOf(event.victim)}`,
-      )
-    if (event.kind === "NOTE") return event.title || text("diễn biến", "a moment")
-    const taken = text(...OBJECTIVE_NAMES[event.objective ?? "OTHER"])
+    if (event.kind !== "OBJECTIVE") return event.title || text("diễn biến", "a moment")
+    const taken = text(...takenName(event.objective ?? "OTHER", event.atSeconds))
     return [teamOf(side), taken.charAt(0).toLocaleLowerCase("vi-VN") + taken.slice(1)].filter(Boolean).join(" ")
   }
 }
 
-/** What happened in a moment: who killed whom, the objective taken, or the title of a note. */
-export function Moment({ game, event }: { game: PublishedGame; event: TimelineEvent }) {
+/** What happened in a moment: the objective taken, or the title of a note. */
+export function Moment({ event }: { event: TimelineEvent }) {
   const { text } = useStreamLocale()
-  if (event.kind === "KILL")
-    return (
-      <>
-        <SeatArt game={game} seat={event.killer} />
-        <GameIcon name="crossed-swords" size={16} />
-        <span className="sr-only">{text("hạ gục", "killed")}</span>
-        <SeatArt game={game} seat={event.victim} />
-        {!!event.assists?.length && (
-          <span className="tn-moment-assists">
-            {text("phụ trợ", "assisted by")}
-            {event.assists.map((seat) => (
-              <SeatArt key={`${seat.side}:${seat.lane}`} game={game} seat={seat} />
-            ))}
-          </span>
-        )}
-      </>
-    )
-  if (event.kind === "OBJECTIVE")
-    return (
-      <>
-        <SeatArt game={game} seat={event.by} />
-        <b className="tn-moment-taken">
-          <ObjectiveMark objective={event.objective ?? "OTHER"} size={16} />
-          {text(...OBJECTIVE_NAMES[event.objective ?? "OTHER"])}
-        </b>
-      </>
-    )
-  return <b>{event.title}</b>
+  const takenName = useTakenName()
+  if (event.kind !== "OBJECTIVE") return <b>{event.title}</b>
+  return (
+    <b className="tn-moment-taken">
+      <ObjectiveMark objective={event.objective ?? "OTHER"} size={16} at={event.atSeconds} />
+      {text(...takenName(event.objective ?? "OTHER", event.atSeconds))}
+    </b>
+  )
 }
 
 /**
  * The moments of a game recorded before its fights were, from the first to the last, each on the side of the team it
- * belongs to, with the kills up to then. Objectives alone are marks along the length of the game where the page is
- * wide. Where every second of the game is known in its video, a moment leads there. Nothing shows while none is
- * recorded.
+ * belongs to. Objectives alone are marks along the length of the game where the page is wide. Where every second of
+ * the game is known in its video, a moment leads there. Nothing shows while none is recorded.
  */
 export function GameMoments({ game }: { game: PublishedGame }) {
   const { text } = useStreamLocale()
@@ -119,20 +81,15 @@ export function GameMoments({ game }: { game: PublishedGame }) {
         <h2 id="game-timeline">{text("Diễn biến", "Timeline")}</h2>
       </div>
       <ol className="tn-moments">
-        {fold.rows.map(({ event, side, kills }) => {
+        {fold.rows.map(({ event, side }) => {
           const row: ReactNode = (
             <>
               <span className="tn-moment">
-                <Moment game={game} event={event} />
+                <Moment event={event} />
                 {event.note && <small>{event.note}</small>}
               </span>
               <span className="tn-moment-time">
                 <time>{clock(event.atSeconds)}</time>
-                {event.kind === "KILL" && (
-                  <small>
-                    {kills[first]}–{kills[second]}
-                  </small>
-                )}
               </span>
             </>
           )

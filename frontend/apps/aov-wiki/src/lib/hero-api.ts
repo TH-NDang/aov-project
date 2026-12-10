@@ -17,6 +17,7 @@ export const heroKeys = {
   stats: (region: string) => ["wiki", "hero-stats", region] as const,
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
+  prices: (region: string) => ["wiki", "hero-prices", region] as const,
   history: (heroId: string, locale: string) => ["wiki", "hero-history", heroId, locale] as const,
   statRules: ["wiki", "hero-stat-rules"] as const,
 }
@@ -384,6 +385,28 @@ export function heroShopQuery(heroId: string, region: string) {
     queryKey: heroKeys.shop(heroId, region),
     queryFn: ({ signal }) => wikiGet<HeroShop>(`/heroes/${heroId}/shop?${new URLSearchParams({ region })}`, signal),
     staleTime: 300000,
+    retry: false,
+  })
+}
+
+/** What every hero costs in a market today, for the library: one entry per hero that has a reviewed price. */
+export interface HeroPriceIndex {
+  region: string
+  at: string
+  prices: {
+    heroId: string
+    availability: HeroAvailability
+    goldPrice: number | null
+    voucherPrice: number | null
+    capturedOn: string
+  }[]
+}
+
+export function heroPricesQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.prices(region),
+    queryFn: ({ signal }) => wikiGet<HeroPriceIndex>(`/hero-prices?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
     retry: false,
   })
 }

@@ -229,8 +229,8 @@ function EstimatePanel({ estimate }: { estimate: StorageEstimate }) {
     >
       <h3 className="type-label">Ước lượng trước khi tải</h3>
       <p className="type-body tabular-nums">
-        {formatCount(estimate.newFiles)} tệp mới · {formatStorage(estimate.newBytes)} · {formatCount(estimate.classA)}{" "}
-        thao tác lớp A · {formatCount(estimate.classB)} lớp B
+        {formatCount(estimate.newFiles)} tệp mới ({formatStorage(estimate.newBytes)}), {formatCount(estimate.classA)}{" "}
+        thao tác lớp A, {formatCount(estimate.classB)} lớp B
       </p>
       {estimate.knownFiles > 0 && (
         <p className="type-meta">
@@ -240,7 +240,7 @@ function EstimatePanel({ estimate }: { estimate: StorageEstimate }) {
       )}
       <p className="type-body tabular-nums">
         Sau khi tải: {formatStorage(estimate.storageBytesAfter)}, {formatShare(estimate.storageShareAfter)} mức miễn phí
-        · <span style={{ color: colors.ink }}>{LEVEL_LABELS[estimate.level]}</span>
+        (<span style={{ color: colors.ink }}>{LEVEL_LABELS[estimate.level]}</span>)
       </p>
     </section>
   )

@@ -1,6 +1,7 @@
 /*
  * Over the video, what match it is: the way up at the start, both teams around the score in the middle of the line, the
- * round and how many games at the end. Narrow, the way up is its sign and mark alone, and the round gives way.
+ * best player of the match, the round and how many games at the end. Narrow, the way up is its sign and mark alone, and
+ * the round gives way; narrower, how many games gives way to the best player.
  */
 .tn-room-top {
   display: grid;
@@ -50,31 +51,46 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* It takes its whole column and keeps to its end, so that what does not fit there gives way rather than spill over. */
 .tn-room-what {
   display: flex;
   min-width: 0;
-  justify-self: end;
+  justify-content: flex-end;
   align-items: center;
   gap: 12px;
 }
-/* The round gives way before how many games it is; a dot stands between them. */
+.tn-room-best {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex: none;
+  color: var(--hub-text);
+}
+/*
+ * The round and how many games, a space between them, give way before the best player does. The round gives way whole:
+ * laid from the end with how many games first, it wraps under the one line that is seen where it does not fit.
+ */
 .tn-room-what > p {
   display: flex;
   min-width: 0;
+  height: 18px;
+  flex: 0 1000 auto;
+  flex-flow: row-reverse wrap;
+  column-gap: 12px;
+  overflow: hidden;
   margin: 0;
 }
 .tn-room-what > p > span {
   flex: none;
 }
-.tn-room-what > p > span:first-child:not(:last-child) {
-  overflow: hidden;
-  flex: 0 1 auto;
-  text-overflow: ellipsis;
+.tn-room-what > p > span:last-child {
+  order: -1;
 }
-.tn-room-what > p > span + span::before {
-  content: "·";
-  margin-inline: 8px;
-  color: var(--hub-muted);
+/* Over a video of a middling width the round leaves its room to the best player. */
+@container tn-room-over (max-width: 800px) {
+  .tn-room-what:has(> .tn-room-best) > p > span:first-child:not(:last-child) {
+    display: none;
+  }
 }
 @container tn-room-over (max-width: 640px) {
   .tn-room-top {
@@ -97,8 +113,8 @@
   .tn-room-what > p > span:first-child:not(:last-child) {
     display: none;
   }
-  .tn-room-what > p > span + span::before {
-    content: none;
+  .tn-room-what:has(> .tn-room-best) > p {
+    display: none;
   }
 }
 /* Heading the companion of a turned phone, the way up is its sign alone. */

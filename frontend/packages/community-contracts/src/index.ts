@@ -590,4 +590,9 @@ export type PublishedGame = {
   series: SeriesContent
   tournament: TournamentContent
   resolvedContext: ResolvedContext
+  /**
+   * Published while its match was being played and its draft was under way: heroes still to be picked are empty. Only
+   * the games of its match list it; other lists and the statistics wait for the last pick.
+   */
+  drafting?: boolean
 }

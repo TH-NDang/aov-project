@@ -27,7 +27,7 @@ const EVENTS: Omit<TimelineEvent, "id">[] = [
   { kind: "OBJECTIVE", objective: "TURRET", atSeconds: 320, side: "BLUE" },
   { kind: "NOTE", atSeconds: 310, title: "Murad vòng ra sau" },
   { kind: "OBJECTIVE", objective: "TURRET", atSeconds: 400, side: "RED" },
-  // A kill written down one by one inside a fight that counted its lives.
+  // A kill written down one by one, as games were recorded before fights: never told.
   { kind: "KILL", atSeconds: 305, killer: { side: "RED", lane: "MID" } },
 ]
 
@@ -76,8 +76,8 @@ test("the fights of a game are read in the order they began, by team, with what 
         board: { A: 4, B: 2 },
         place: "hang-rong",
         taken: [
-          { kind: "ABYSSAL_DRAGON", count: 1, team: "A" },
-          { kind: "TURRET", count: 1, team: "B" },
+          { kind: "ABYSSAL_DRAGON", count: 1, team: "A", at: 318 },
+          { kind: "TURRET", count: 1, team: "B", at: 320 },
         ],
         second: ZERO + 300,
         until: ZERO + 320,
@@ -151,6 +151,18 @@ test("a fight is a row of its own, told once it has ended; what it took is not t
   )
 })
 
+test("a fight that took the dragon once it had grown calls it by its grown name", () => {
+  const { chapter: one } = chapter()
+  const fight = rowsOf(one)[2]!.fight!
+  const match = matchOf(chapter().story)
+  const grown = (kind: string, at: number) => kind === "ABYSSAL_DRAGON" && at >= 300
+  assert.equal(fightWords(fight, match, vi, grown), "SGP có lợi 3–1 mạng ở Hang Rồng, hạ Rồng tiến hóa, BME phá trụ")
+  assert.equal(
+    fightWords(fight, match, en, grown),
+    "SGP came out ahead 3–1 at Abyssal Dragon pit, took an evolved Abyssal Dragon, BME destroyed a tower",
+  )
+})
+
 test("the lives a fight took stand on the bar where it ended, and play the fight from its beginning", () => {
   const { chapter: one } = chapter()
   const cell = staffOf(one, 1000)
@@ -160,7 +172,7 @@ test("the lives a fight took stand on the bar where it ended, and play the fight
     kills.map((mark) => `${mark.fight!.number} ${mark.team} ${mark.second} ${mark.height}`),
     [`1 A ${ZERO + 112} 4`, `1 B ${ZERO + 112} 4`, `2 A ${ZERO + 320} 8`, `2 B ${ZERO + 320} 4`],
   )
-  // A kill written down inside a fight that counted its lives is not drawn a second time.
+  // A kill written down one by one is not drawn.
   assert.equal(marksOf(cell).filter((mark) => mark.kind === "KILL" && !mark.fight).length, 0)
   const [, , press] = kills
   const part = cell.parts.find(({ part: own }) => own.kind === "PLAY")!

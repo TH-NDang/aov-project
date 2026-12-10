@@ -84,7 +84,7 @@ export function ImageCreditPanel({
       {gap !== "none" && <p className="text-xs text-(--aov-warning)">{sourceGapHints[gap]}</p>}
       {(contact || others.length > 0 || assetId) && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-2 text-xs text-muted-foreground">
-          {others.length > 0 && <span>Nguồn khác: {others.map(sourceOrigin).join(" · ")}</span>}
+          {others.length > 0 && <span>Nguồn khác: {others.map(sourceOrigin).join(", ")}</span>}
           {contact && (
             <a href={contact} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
               Liên hệ bên cung cấp

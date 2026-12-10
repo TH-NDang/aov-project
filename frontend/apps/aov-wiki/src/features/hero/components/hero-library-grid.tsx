@@ -1,11 +1,13 @@
 import { Fragment, memo, useState, type CSSProperties } from "react"
+import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
-import type { HeroRun, HeroStanding } from "../../../lib/hero-order"
+import type { HeroPrice, HeroPriceCurrency, HeroRun, HeroStanding } from "../../../lib/hero-order"
 import { HeroCard, HeroSearchHighlight } from "./hero-card"
 import { HeroPreview } from "./hero-preview"
 import "./hero-library-grid.css"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 /** The id of a run's index card, which the letter rail scrolls to. */
 export function heroRunAnchor(key: string) {
@@ -13,8 +15,8 @@ export function heroRunAnchor(key: string) {
 }
 
 /**
- * The library's grid. Unfiltered, an index card opens each run of heroes, as in a printed library: a letter, a tier or
- * a difficulty, after the order the reader chose. While a search or a filter is on, the heroes it keeps come first in
+ * The library's grid. Unfiltered, an index card opens each run of heroes, as in a printed library: a letter, a tier,
+ * a difficulty or a price, after the order the reader chose. While a search or a filter is on, the heroes it keeps come first in
  * the order `matched` ranks them, with the searched part of their names lit, and every other hero follows faded under a
  * line that counts them, so nothing leaves the page; that part folds away with one press. Every card stays mounted in
  * one grid and only moves by its CSS order and fades by its cell, so typing never rebuilds the cards or reloads their
@@ -28,6 +30,8 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
   search,
   from,
   standings,
+  prices,
+  pricedBy,
   preview,
 }: {
   runs: readonly HeroRun<HeroListItem>[]
@@ -37,6 +41,10 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
   search: string
   from: string
   standings: ReadonlyMap<string, HeroStanding>
+  /** Today's price of each hero, by hero id. */
+  prices: ReadonlyMap<string, HeroPrice>
+  /** The currency the library is ordered by, when it is ordered by a price: every card then shows its price. */
+  pricedBy?: HeroPriceCurrency
   /** Whether resting the pointer on a card opens its preview: only on a wide screen with a mouse. */
   preview: boolean
 }) {
@@ -53,10 +61,11 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
     // A new search only relights the names; the cards themselves are not drawn again.
     <HeroSearchHighlight.Provider value={filtering ? search : ""}>
       <div className="wiki-hero-grid wiki-hero-library-grid" data-filtering={filtering || undefined}>
-        {runs.map(({ key, label, labelKind, heroes: run }) => (
+        {runs.map(({ key, label, labelKind, currency, heroes: run }) => (
           <Fragment key={key}>
             {label !== null && (
               <div id={heroRunAnchor(key)} className="wiki-hero-letter" data-label={labelKind} aria-hidden="true">
+                {currency && <GameCurrencyIcon currency={currency} className="wiki-hero-letter-currency" />}
                 <span>{label}</span>
                 <small>
                   {wikiText(locale, `${run.length} tướng`, `${run.length} ${run.length === 1 ? "hero" : "heroes"}`)}
@@ -66,7 +75,8 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
             {run.map((hero) => {
               const rank = place.get(hero.id)
               const keeps = !filtering || rank !== undefined
-              const card = <HeroCard hero={hero} from={from} credit />
+              const price = prices.get(hero.id)
+              const card = <HeroCard hero={hero} from={from} credit price={price} priceFirst={pricedBy} />
               return (
                 <div
                   key={hero.id}
@@ -76,7 +86,7 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
                   hidden={!keeps && !restShown}
                 >
                   {preview ? (
-                    <HeroPreview hero={hero} standing={standings.get(hero.id)}>
+                    <HeroPreview hero={hero} standing={standings.get(hero.id)} price={price}>
                       {card}
                     </HeroPreview>
                   ) : (
@@ -90,7 +100,8 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
         {filtering && leftOut > 0 && (
           <header className="wiki-hero-rest-head" style={line}>
             <span>
-              {wikiText(locale, "Không khớp", "Left out")} · {leftOut}
+              {wikiText(locale, "Không khớp", "Left out")}
+              <MetaCount value={leftOut} />
             </span>
             <button type="button" aria-expanded={restShown} onClick={() => setRestShown(!restShown)}>
               {restShown ? wikiText(locale, "Thu gọn", "Fold away") : wikiText(locale, "Hiện", "Show")}

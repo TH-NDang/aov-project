@@ -85,7 +85,7 @@ export function StudioHead({
     event.preventDefault()
     tournament.back()
   }
-  const scheduleName = `Lịch & kết quả · ${tournament.name}`
+  const scheduleName = `Lịch & kết quả: ${tournament.name}`
   return (
     <header className="esp-head type-body">
       {/* A narrow head has no room for the tournament's name: an arrow leads to the same place. */}

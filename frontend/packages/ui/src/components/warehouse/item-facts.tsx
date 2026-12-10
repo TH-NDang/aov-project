@@ -95,7 +95,8 @@ export function ItemGrantedStatList({ granted, locale }: { granted: ItemGrantedS
         {granted.map((grant, index) => {
           const amount = formatItemGrantAmount(grant)
           const scalings = itemGrantScalings(grant)
-          const meta = [grant.effect, ...itemGrantConditions(grant, locale)].filter(Boolean).join(" · ")
+          // The effect and its conditions read as one phrase ("magic shield, for 5 seconds"); plates would crowd the column.
+          const meta = [grant.effect, ...itemGrantConditions(grant, locale)].filter(Boolean).join(", ")
           return (
             <div key={index} className="flex min-w-0 items-center gap-2 border-b border-dashed py-1.5">
               <StatArt stat={grant} size={22} />

@@ -1,4 +1,5 @@
 import type { CSSProperties, KeyboardEvent } from "react"
+import { useGrown } from "../../../components/objective-mark"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { useWatch } from "../../../components/use-watch"
 import { watch } from "../../../components/watch-session"
@@ -69,7 +70,8 @@ function StoryRange({ match: { story } }: { match: WatchMatch }) {
 /** What stands at a point of the bar, in words over the point; on a phone they take the row over the bar whole. */
 function Reading({ match, bar, read, whole }: { match: WatchMatch; bar: Bar; read: BarRead; whole: boolean }) {
   const { text } = useStreamLocale()
-  const { game, time, what } = readWords(read, match, text)
+  const grown = useGrown()
+  const { game, time, what } = readWords(read, match, text, grown)
   return (
     <>
       <span className="tn-story-line" style={{ left: read.x }} aria-hidden="true" />
@@ -88,9 +90,22 @@ function Reading({ match, bar, read, whole }: { match: WatchMatch; bar: Bar; rea
   )
 }
 
-/** What lies over the games of a bar: the slider, and what a pointer reads there. */
-export function StoryReadout({ match, bar, whole }: { match: WatchMatch; bar: Bar; whole: boolean }) {
-  const { read, handlers } = useStoryPointer(bar, match.cuts)
+/**
+ * What lies over the games of a bar: the slider, and what a pointer reads there; over a bar that draws no `marks`, the
+ * game and the time.
+ */
+export function StoryReadout({
+  match,
+  bar,
+  whole,
+  marks,
+}: {
+  match: WatchMatch
+  bar: Bar
+  whole: boolean
+  marks: boolean
+}) {
+  const { read, handlers } = useStoryPointer(bar, match.cuts, marks)
   return (
     <>
       <div className="tn-story-press" {...handlers}>

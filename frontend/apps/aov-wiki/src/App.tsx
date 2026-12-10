@@ -1,7 +1,7 @@
 import { WikiHeader } from "./components/wiki-header"
 import { WikiHome } from "./features/home/wiki-home"
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router"
-import { lazy, Suspense } from "react"
+import { Suspense } from "react"
 import { HeroDirectoryLoading, HeroDetailLoading } from "./features/hero/components/hero-loading"
 import { WikiLibraryLayout } from "./layout/wiki-library-layout"
 import { SkinDirectoryLoading } from "./features/skins/skin-loading"
@@ -17,42 +17,53 @@ import { buildPath, legacyBuildTarget } from "./lib/build-address"
 import { usePageHead } from "./lib/seo/use-page-head"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
 import { useScrollMemory } from "./lib/use-scroll-memory"
+import { WikiPageFiles } from "./components/wiki-page-gone"
+import { OnDemandPage, pageFile, usePagesAhead, type PageFile } from "./components/page-files"
 
-const TermsPage = lazy(() => import("./features/terms/terms-page").then((module) => ({ default: module.TermsPage })))
-const UpdatesPage = lazy(() =>
-  import("./features/updates/updates-page").then((module) => ({ default: module.UpdatesPage })),
-)
-const PatchDetailPage = lazy(() =>
-  import("./features/updates/patch-detail-page").then((module) => ({ default: module.PatchDetailPage })),
-)
-const HeroDirectory = lazy(() =>
-  import("./features/hero/pages/hero-directory").then((module) => ({ default: module.HeroDirectory })),
-)
-const HeroDetailPage = lazy(() =>
-  import("./features/hero/pages/hero-detail").then((module) => ({ default: module.HeroDetailPage })),
-)
-const SkinDirectory = lazy(() =>
-  import("./features/skins/skin-directory").then((module) => ({ default: module.SkinDirectory })),
-)
-const WarehousePage = lazy(() => import("./features/warehouse/warehouse-page"))
-const BuildPage = lazy(() => import("./features/warehouse/build/build-page"))
-const ModesPage = lazy(() => import("./features/modes/modes-page").then((module) => ({ default: module.ModesPage })))
-const MapPage = lazy(() => import("./features/modes/map/map-page").then((module) => ({ default: module.MapPage })))
-const ModeDetailPage = lazy(() =>
-  import("./features/modes/mode-detail-page").then((module) => ({ default: module.ModeDetailPage })),
-)
-const VideosPage = lazy(() =>
-  import("./features/videos/videos-page").then((module) => ({ default: module.VideosPage })),
-)
-const AccountSettingsPage = lazy(() =>
-  import("./features/account/account-settings-page").then((module) => ({ default: module.AccountSettingsPage })),
-)
+/*
+ * The home page ships with the app; every other page is loaded when it is first opened, or just before: when a link to
+ * it is pointed at, touched or focused.
+ */
+const pages = {
+  terms: pageFile(() => import("./features/terms/terms-page"), "TermsPage"),
+  updates: pageFile(() => import("./features/updates/updates-page"), "UpdatesPage"),
+  patch: pageFile(() => import("./features/updates/patch-detail-page"), "PatchDetailPage"),
+  testServer: pageFile(() => import("./features/updates/test-server-page"), "TestServerPage"),
+  heroes: pageFile(() => import("./features/hero/pages/hero-directory"), "HeroDirectory"),
+  hero: pageFile(() => import("./features/hero/pages/hero-detail"), "HeroDetailPage"),
+  skins: pageFile(() => import("./features/skins/skin-directory"), "SkinDirectory"),
+  warehouse: pageFile(() => import("./features/warehouse/warehouse-page"), "default"),
+  build: pageFile(() => import("./features/warehouse/build/build-page"), "default"),
+  modes: pageFile(() => import("./features/modes/modes-page"), "ModesPage"),
+  map: pageFile(() => import("./features/modes/map/map-page"), "MapPage"),
+  mode: pageFile(() => import("./features/modes/mode-detail-page"), "ModeDetailPage"),
+  videos: pageFile(() => import("./features/videos/videos-page"), "VideosPage"),
+  account: pageFile(() => import("./features/account/account-settings-page"), "AccountSettingsPage"),
+}
+
+/** Which page an internal path opens, for asking its file ahead; the first match wins. */
+const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
+  ["/hero", pages.heroes],
+  ["/hero/*", pages.hero],
+  ["/skins", pages.skins],
+  ["/videos", pages.videos],
+  [`${buildPath()}/*`, pages.build],
+  ["/warehouse/*", pages.warehouse],
+  ["/terms/*", pages.terms],
+  ["/modes", pages.modes],
+  ["/modes/*", pages.mode],
+  ["/map/*", pages.map],
+  ["/updates", pages.updates],
+  ["/updates/test-server", pages.testServer],
+  ["/updates/:patchCode", pages.patch],
+  ["/account", pages.account],
+]
 
 function HeroDetailRoute() {
   const { heroCode } = useParams()
   return (
     <Suspense fallback={<HeroDetailLoading heroCode={heroCode} />}>
-      <HeroDetailPage />
+      <OnDemandPage file={pages.hero} />
     </Suspense>
   )
 }
@@ -66,7 +77,7 @@ function WarehouseRoute() {
   if (build) return <Navigate to={build} replace />
   return (
     <Suspense fallback={<WarehouseRouteLoading />}>
-      <WarehousePage />
+      <OnDemandPage file={pages.warehouse} />
     </Suspense>
   )
 }
@@ -102,6 +113,7 @@ export default function App() {
   const { locale } = useWikiContext()
   const { pathname } = useLocation()
   useScrollMemory(wikiScrollKey(pathname))
+  usePagesAhead(PAGES_AHEAD)
 
   return (
     <>
@@ -113,116 +125,126 @@ export default function App() {
       </a>
       {/* One wait for every tooltip of the Wiki; moving from one to the next opens it at once. */}
       <TooltipProvider delayDuration={120}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/auth/callback" element={<WikiLoginCallback />} />
-          <Route
-            path="/account"
-            element={
-              <Suspense fallback={<WikiHeader />}>
-                <AccountSettingsPage />
-              </Suspense>
-            }
-          />
-          <Route element={<WikiLibraryLayout />}>
+        <WikiPageFiles>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/auth/callback" element={<WikiLoginCallback />} />
             <Route
-              path="/hero"
+              path="/account"
               element={
-                <Suspense fallback={<HeroDirectoryLoading />}>
-                  <HeroDirectory />
+                <Suspense fallback={<WikiHeader />}>
+                  <OnDemandPage file={pages.account} />
                 </Suspense>
               }
             />
-            <Route
-              path="/skins"
-              element={
-                <Suspense fallback={<SkinDirectoryLoading />}>
-                  <SkinDirectory />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/videos"
-              element={
-                <Suspense fallback={null}>
-                  <VideosPage />
-                </Suspense>
-              }
-            />
-            <Route path="/warehouse" element={<LegacyWarehouseRedirect />} />
-            <Route
-              path={`${buildPath()}/:heroCode?`}
-              element={
-                <Suspense fallback={<WarehouseRouteLoading />}>
-                  <BuildPage />
-                </Suspense>
-              }
-            />
-            <Route path="/warehouse/:tab/:entryCode?" element={<WarehouseRoute />} />
-            {["/terms", "/terms/:termId"].map((path) => (
+            <Route element={<WikiLibraryLayout />}>
               <Route
-                key={path}
-                path={path}
+                path="/hero"
                 element={
-                  <Suspense fallback={null}>
-                    <TermsPage />
+                  <Suspense fallback={<HeroDirectoryLoading />}>
+                    <OnDemandPage file={pages.heroes} />
                   </Suspense>
                 }
               />
-            ))}
-            <Route
-              path="/modes"
-              element={
-                <Suspense fallback={null}>
-                  <ModesPage />
-                </Suspense>
-              }
-            />
-            {["/modes/:code", "/modes/:code/:tab"].map((path) => (
               <Route
-                key={path}
-                path={path}
+                path="/skins"
                 element={
-                  <Suspense fallback={null}>
-                    <ModeDetailPage />
+                  <Suspense fallback={<SkinDirectoryLoading />}>
+                    <OnDemandPage file={pages.skins} />
                   </Suspense>
                 }
               />
-            ))}
-            {["/map", "/map/:code"].map((path) => (
               <Route
-                key={path}
-                path={path}
+                path="/videos"
                 element={
                   <Suspense fallback={null}>
-                    <MapPage />
+                    <OnDemandPage file={pages.videos} />
                   </Suspense>
                 }
               />
-            ))}
-            <Route
-              path="/updates"
-              element={
-                <Suspense fallback={null}>
-                  <UpdatesPage />
-                </Suspense>
-              }
-            />
-            <Route
-              path="/updates/:patchCode"
-              element={
-                <Suspense fallback={null}>
-                  <PatchDetailPage />
-                </Suspense>
-              }
-            />
-          </Route>
-          <Route path="/hero/:heroCode" element={<HeroDetailRoute />} />
-          <Route path="/hero/:heroCode/:formKey" element={<HeroDetailRoute />} />
-          <Route path="/hero/*" element={<HeroDetailRoute />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+              <Route path="/warehouse" element={<LegacyWarehouseRedirect />} />
+              <Route
+                path={`${buildPath()}/:heroCode?`}
+                element={
+                  <Suspense fallback={<WarehouseRouteLoading />}>
+                    <OnDemandPage file={pages.build} />
+                  </Suspense>
+                }
+              />
+              <Route path="/warehouse/:tab/:entryCode?" element={<WarehouseRoute />} />
+              {["/terms", "/terms/:termId"].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <Suspense fallback={null}>
+                      <OnDemandPage file={pages.terms} />
+                    </Suspense>
+                  }
+                />
+              ))}
+              <Route
+                path="/modes"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.modes} />
+                  </Suspense>
+                }
+              />
+              {["/modes/:code", "/modes/:code/:tab"].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <Suspense fallback={null}>
+                      <OnDemandPage file={pages.mode} />
+                    </Suspense>
+                  }
+                />
+              ))}
+              {["/map", "/map/:code"].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <Suspense fallback={null}>
+                      <OnDemandPage file={pages.map} />
+                    </Suspense>
+                  }
+                />
+              ))}
+              <Route
+                path="/updates"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.updates} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/updates/test-server"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.testServer} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/updates/:patchCode"
+                element={
+                  <Suspense fallback={null}>
+                    <OnDemandPage file={pages.patch} />
+                  </Suspense>
+                }
+              />
+            </Route>
+            <Route path="/hero/:heroCode" element={<HeroDetailRoute />} />
+            <Route path="/hero/:heroCode/:formKey" element={<HeroDetailRoute />} />
+            <Route path="/hero/*" element={<HeroDetailRoute />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </WikiPageFiles>
       </TooltipProvider>
       <WikiFooter />
     </>

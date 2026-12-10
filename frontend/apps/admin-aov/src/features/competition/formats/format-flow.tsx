@@ -6,6 +6,7 @@ import { formatStageLabel } from "../model/format-templates"
 import { TIE_BREAK_PRESETS } from "../workspace/plan-fields"
 import { DRAFT_RULE_NAMES } from "../workspace/stage-rules"
 import { Chip } from "../workspace/parts"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** A format's stages in one line, as short as a card can hold: each stage's format and series length. */
 export function FormatSequence({ stages, className }: { stages: FormatStage[]; className?: string }) {
@@ -51,7 +52,11 @@ export function FormatFlow({ stages }: { stages: FormatStage[] }) {
                 <Chip>{formatStageLabel(stage)}</Chip>
                 {(league ? stage.advance > 0 : stage.advance > 1) && <Chip tone="ok">{stage.advance} đội đi tiếp</Chip>}
               </span>
-              {facts.length > 0 && <span className="type-meta">{facts.join(" · ")}</span>}
+              {facts.length > 0 && (
+                <span className="type-meta">
+                  <MetaFacts facts={facts.map((value) => ({ key: value, value }))} />
+                </span>
+              )}
             </div>
           </li>
         )

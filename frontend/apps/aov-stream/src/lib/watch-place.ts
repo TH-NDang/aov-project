@@ -73,6 +73,22 @@ export function placeAt(story: Story, video: string | null, second: number): Pla
   return { state: "GAME", chapter, next, clock: null, left, over: second >= end }
 }
 
+/** The games without a time that stand in one stretch of the video. */
+export const spanGames = (story: Story, { span, video }: Chapter) =>
+  story.chapters.filter((other) => other.video === video && other.span?.from === span?.from)
+
+/**
+ * The game being drafted while its match is played, where the video has gone past every game it has a time for, in the
+ * break after the last of them or in the stretch the untimed games lie in: what is drafted of it is told turn by turn
+ * as it is recorded, though the video has no time for it yet.
+ */
+export function draftNow(story: Story, place: Place | null): Chapter | null {
+  if (place?.state === "SPAN") return spanGames(story, place.chapter).find((chapter) => chapter.game.drafting) ?? null
+  if (place?.state !== "BREAK") return null
+  const after = story.chapters.slice(place.chapter.index + 1)
+  return after.find((chapter) => chapter.game.drafting && !chapter.parts.length) ?? null
+}
+
 /** The second of the story for a second of a video; between two parts it stands at the end of the earlier one. */
 export function toStory(
   story: Story,
@@ -145,8 +161,8 @@ const COUNTED: MomentKind[] = ["KILL", "TURRET", "ABYSSAL_DRAGON", "DARK_SLAYER"
 export const SILENT = 90
 
 /**
- * What each team has taken up to a second of the game. Where its fights read the scoreboard, the kills are the board
- * of the last fight that ended. `upTo`: the second the records of the game end at.
+ * What each team has taken up to a second of the game: the kills the scoreboard showed when the last fight that read it
+ * ended, none where no fight read it, and the objectives. `upTo`: the second the records of the game end at.
  */
 export function countsAt(
   chapter: Chapter,
@@ -160,11 +176,11 @@ export function countsAt(
   const ends = [...chapter.moments.map(({ at }) => at), ...chapter.fights.map(({ to }) => to)]
   const last = ends.length ? Math.max(...ends) : undefined
   const boards = chapter.fights.filter((fight) => fight.board)
-  const kinds = COUNTED.filter(
-    (kind) => chapter.moments.some((moment) => moment.kind === kind) || (kind === "KILL" && boards.length > 0),
+  const kinds = COUNTED.filter((kind) =>
+    kind === "KILL" ? boards.length > 0 : chapter.moments.some((moment) => moment.kind === kind),
   )
   const count = (team: WatchTeam, kind: MomentKind) =>
-    kind === "KILL" && boards.length
+    kind === "KILL"
       ? Math.max(0, ...boards.filter((fight) => fight.to <= clock).map((fight) => fight.board![team]))
       : chapter.moments
           .filter((moment) => moment.team === team && moment.kind === kind && moment.at <= clock)

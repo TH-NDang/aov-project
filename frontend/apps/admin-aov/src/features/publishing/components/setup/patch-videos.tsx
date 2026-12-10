@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Clapperboard, Plus, Sparkles } from "lucide-react"
+import { CalendarDays, Clapperboard, Plus, Sparkles } from "lucide-react"
 import type { ProfileLink, YouTubeVideoPage } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { Checkbox } from "@aov/ui/components/checkbox"
@@ -23,6 +23,7 @@ import {
   suggestPatchVideos,
   type ChannelVideo,
 } from "../../model/setup/patch-video-model"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** The channel suggestions come from; its page lists the YouTube link the reader follows (ADR-034). */
 const CHANNEL_PAGE = "trai-nghiem-game"
@@ -107,7 +108,7 @@ export function PatchVideos({ variant, data }: { variant: Variant; data: Publica
     <li aria-label="Phát hành tại Việt Nam" className="flex items-center gap-2 py-1">
       <span className="h-px flex-1 bg-(--aov-accent)" />
       <span className="type-label rounded-full border border-(--aov-accent) px-2.5 py-0.5">
-        Phát hành · <LocalTime value={new Date(releaseAt).toISOString()} locale="vi-VN" />
+        Phát hành: <LocalTime value={new Date(releaseAt).toISOString()} locale="vi-VN" />
       </span>
       <span className="h-px flex-1 bg-(--aov-accent)" />
     </li>
@@ -153,7 +154,7 @@ export function PatchVideos({ variant, data }: { variant: Variant; data: Publica
                 video={video}
                 context={
                   video.subjectKind === "HERO"
-                    ? `Tướng · ${heroName(video) ?? "?"}`
+                    ? `Tướng ${heroName(video) ?? "?"}`
                     : (PURPOSE_LABELS[video.purpose] ?? video.purpose)
                 }
                 busy={actions.busy}
@@ -356,9 +357,20 @@ function ChannelSuggestions({
                     <span className="min-w-0 flex-1">
                       <span className="type-body line-clamp-2">{guess.video.title}</span>
                       <span className="type-meta block">
-                        {guess.side === "before" ? "Trước" : "Sau"} ·{" "}
-                        {guess.heroName ? `Tướng ${guess.heroName}` : PURPOSE_LABELS[guess.purpose]} ·{" "}
-                        <LocalTime value={guess.video.publishedAt} locale="vi-VN" />
+                        <MetaFacts
+                          facts={[
+                            { key: "side", value: guess.side === "before" ? "Trước" : "Sau" },
+                            {
+                              key: "what",
+                              value: guess.heroName ? `Tướng ${guess.heroName}` : PURPOSE_LABELS[guess.purpose],
+                            },
+                            {
+                              key: "day",
+                              icon: <CalendarDays aria-hidden />,
+                              value: <LocalTime value={guess.video.publishedAt} locale="vi-VN" />,
+                            },
+                          ]}
+                        />
                       </span>
                     </span>
                   </label>

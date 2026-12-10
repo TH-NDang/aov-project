@@ -171,7 +171,7 @@ export function EnchantmentBranchEditor({
                     onChange={(event) => update({ color: event.target.value })}
                   />
                   <span className="font-mono text-xs text-muted-foreground">
-                    {value.color?.trim() || `${displayColor} · Mặc định`}
+                    {value.color?.trim() || `${displayColor} (mặc định)`}
                   </span>
                 </div>
               </label>

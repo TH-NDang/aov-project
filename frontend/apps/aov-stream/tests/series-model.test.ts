@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { PublishedGame } from "@aov/community-contracts"
-import { draftRows, draftTurns, laneDuels, timelineRows, trackLanes } from "../src/lib/series-model.ts"
+import { draftRows, draftTurns, laneDuels, settledGamesAt, timelineRows, trackLanes } from "../src/lib/series-model.ts"
 
 const seat = (lane: string, playerId: string | null, hero: string) => ({
   lane,
@@ -118,7 +118,7 @@ test("a game whose draft order is not recorded tells no turn", () => {
   assert.equal(turns.ban("BLUE", 0, null), null)
 })
 
-test("moments come in time order with the kills up to each", () => {
+test("moments come in time order, each with its side, without the kills written down one by one", () => {
   const kill = (atSeconds: number, side: string) => ({
     id: `k${atSeconds}`,
     atSeconds,
@@ -129,17 +129,37 @@ test("moments come in time order with the kills up to each", () => {
     game(1, "BLUE", [], {
       timeline: {
         pauses: [],
-        events: [kill(200, "RED"), kill(90, "BLUE"), { id: "o", atSeconds: 150, kind: "OBJECTIVE", side: "RED" }],
+        events: [
+          kill(200, "RED"),
+          { id: "n", atSeconds: 220, kind: "NOTE", title: "Đổi đường" },
+          kill(90, "BLUE"),
+          { id: "o", atSeconds: 150, kind: "OBJECTIVE", side: "RED" },
+        ],
       },
     }),
   )
 
   assert.deepEqual(
-    rows.map(({ event: moment, side, kills }) => [moment.id, side, kills.BLUE, kills.RED]),
+    rows.map(({ event: moment, side }) => [moment.id, side]),
     [
-      ["k90", "BLUE", 1, 0],
-      ["o", "RED", 1, 0],
-      ["k200", "RED", 1, 1],
+      ["o", "RED"],
+      ["n", null],
     ],
   )
+})
+
+test("games settle a match once their winners decide it, and say when they were last published", () => {
+  const played = (number: number, winner: "BLUE" | "RED" | null, publishedAt: string) =>
+    ({
+      ...game(number, "BLUE", []),
+      content: { ...game(number, "BLUE", []).content, winner },
+      publishedAt,
+    }) as PublishedGame
+  const first = played(1, "BLUE", "2026-12-07T10:20:00Z")
+  const second = played(2, "BLUE", "2026-12-07T10:55:00Z")
+  assert.equal(settledGamesAt([first], 3), null)
+  assert.equal(settledGamesAt([first, second], 3), Date.parse("2026-12-07T10:55:00Z"))
+  assert.equal(settledGamesAt([first, played(2, null, "2026-12-07T10:55:00Z")], 3), null)
+  assert.equal(settledGamesAt([first, played(2, "RED", "2026-12-07T10:55:00Z")], 2), Date.parse("2026-12-07T10:55:00Z"))
+  assert.equal(settledGamesAt([], 1), null)
 })

@@ -1,23 +1,14 @@
 import type { CSSProperties } from "react"
-import type { ObjectiveKind, PublishedGame, Side, TeamContent } from "@aov/community-contracts"
+import type { PublishedGame, Side, TeamContent } from "@aov/community-contracts"
 import { fightPlace } from "@aov/ui/lib/fight-places"
-import { ObjectiveMark, PlaceMark } from "../../../components/objective-mark"
+import { ObjectiveMark, PlaceMark, useObjectiveNoun } from "../../../components/objective-mark"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import type { FightRow } from "../../../lib/fight-story"
 import { clock } from "../../../lib/tournament-model"
-import { OBJECTIVE_NAMES } from "./game-track"
+import { useTakenName } from "./game-track"
 import "./fight-card.css"
-
-/** What a fight took, as a chip names it. */
-const TAKEN: Record<ObjectiveKind, readonly [string, string]> = {
-  DARK_SLAYER: ["Caesar", "Dark Slayer"],
-  ABYSSAL_DRAGON: ["Rồng", "Abyssal Dragon"],
-  TURRET: ["Trụ", "Tower"],
-  BASE: ["Nhà chính", "Base"],
-  OTHER: ["Mục tiêu", "Objective"],
-}
 
 /** The two sides of a game as its page orders them: the series' first team, then the other. */
 export type GameSides = {
@@ -41,6 +32,7 @@ export function useGameSides(game: PublishedGame): GameSides {
 /** The words of a fight: who came out ahead, the lives each side took, the ahead side first, and all of it at once. */
 export function useFightWords(sides: GameSides) {
   const { text } = useStreamLocale()
+  const takenName = useTakenName()
   const outcome = (row: FightRow) =>
     row.trade
       ? text("Trao đổi chiêu", "Skills traded")
@@ -57,7 +49,7 @@ export function useFightWords(sides: GameSides) {
     const place = fightPlace(fight.place)
     const where = place ? text(place.name, place.en) : fight.place
     const took = row.objectives.map((event) => {
-      const taken = text(...OBJECTIVE_NAMES[event.objective ?? "OTHER"])
+      const taken = text(...takenName(event.objective ?? "OTHER", event.atSeconds))
       return event.side
         ? `${sides.name[event.side]} ${taken.charAt(0).toLocaleLowerCase("vi-VN")}${taken.slice(1)}`
         : taken
@@ -99,6 +91,7 @@ export function FightCard({
 }) {
   const { text } = useStreamLocale()
   const words = useFightWords(sides)
+  const noun = useObjectiveNoun()
   const { fight, ahead } = row
   const place = fightPlace(fight.place)
   const count = words.lives(row)
@@ -139,8 +132,8 @@ export function FightCard({
           )}
           {row.objectives.map((event) => (
             <span key={event.id} className="tn-fight-chip" data-side={event.side ?? undefined}>
-              <ObjectiveMark objective={event.objective ?? "OTHER"} size={16} />
-              {text(...TAKEN[event.objective ?? "OTHER"])}
+              <ObjectiveMark objective={event.objective ?? "OTHER"} size={16} at={event.atSeconds} />
+              {text(...noun(event.objective ?? "OTHER", event.atSeconds))}
               {event.side && event.side !== ahead && <small>{sides.name[event.side]}</small>}
             </span>
           ))}

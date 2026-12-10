@@ -1,8 +1,30 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { queryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { communityApi } from "./community-api"
 import { communityKeys } from "./community-keys"
 import { useCommunitySession } from "./stream-auth"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
+
+/** The published page of a team or a player, which opens in place of their tournament page; most have none. */
+export const entityPageQuery = (kind: "TEAM" | "PLAYER", id: string) =>
+  queryOptions({
+    queryKey: communityKeys.entityPage(kind, id),
+    queryFn: () => communityApi.pageByEntity(kind, id),
+    retry: false,
+    staleTime: 60_000,
+  })
+
+/** A published page by its id, as a person's tournament page looks it up. */
+export const pageByIdQuery = (id: string) =>
+  queryOptions({
+    queryKey: communityKeys.publicPage(id),
+    queryFn: () => communityApi.page(id),
+    retry: false,
+    staleTime: 60_000,
+  })
+
+/** A published page by the code (or id) its address carries, as its profile page reads it. */
+export const pageByAddressQuery = (code: string) =>
+  queryOptions({ queryKey: communityKeys.publicPage(code), queryFn: () => communityApi.pageByAddress(code) })
 
 /**
  * Account-only community data: follows, suggestions and notifications. Every key carries the session revision, so

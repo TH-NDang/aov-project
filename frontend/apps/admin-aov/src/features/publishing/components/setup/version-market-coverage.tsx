@@ -21,7 +21,7 @@ export function VersionMarketCoverage({
   for (const release of data.releases) {
     if (seasonId) {
       if ((release.seasonId === seasonId || seasonVariants.has(release.variantId)) && release.status !== "CANCELLED")
-        records.set(release.regionId, "Có lịch patch · Chưa ghi lịch mùa")
+        records.set(release.regionId, "Có lịch patch, chưa ghi lịch mùa")
     } else if (release.variantId === scope.variantId) {
       const market = data.markets.find((m) => m.id === release.regionId)
       records.set(release.regionId, marketReleaseLabel(release, market))
@@ -35,7 +35,7 @@ export function VersionMarketCoverage({
       const dates = end ? `${start} – ${dateLabel(end, locale)}` : `Từ ${start}`
       records.set(
         schedule.regionId,
-        schedule.phase === "RECORDED" ? dates : `${dates} · ${phaseLabels[schedule.phase] ?? schedule.phase}`,
+        schedule.phase === "RECORDED" ? dates : `${dates} (${phaseLabels[schedule.phase] ?? schedule.phase})`,
       )
     }
   }

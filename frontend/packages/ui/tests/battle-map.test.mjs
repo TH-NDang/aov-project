@@ -8,6 +8,7 @@ import {
   epicCalls,
   frameWallPath,
   familyOf,
+  grownAt,
   inside,
   markers,
   momentAt,
@@ -233,4 +234,24 @@ test("each recorded objective takes the icon uploaded for its object, and none w
     DARK_SLAYER: "https://img/caesar.png",
     TURRET: "https://img/tru.png",
   })
+})
+
+test("Caesar and the dragon grow from the first spawn of a later form of their family", () => {
+  const content = {
+    objects: [
+      object("caesar", { firstSpawn: { seconds: 120 } }),
+      object("caesar-hac-am", { family: "caesar", firstSpawn: { seconds: 540 } }),
+      object("rong", { firstSpawn: { seconds: 120 } }),
+    ],
+  }
+  assert.equal(grownAt("DARK_SLAYER", content), 540)
+})
+
+test("an objective grows from the 8th minute where the map is not read", () => {
+  assert.equal(grownAt("ABYSSAL_DRAGON", null), 480)
+})
+
+test("towers and the base do not grow", () => {
+  assert.equal(grownAt("TURRET", null), null)
+  assert.equal(grownAt("BASE", null), null)
 })

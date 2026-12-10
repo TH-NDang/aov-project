@@ -224,7 +224,7 @@ export function ItemEffectsEditor({
         <div key={index} className="space-y-2 rounded-lg border bg-muted/20 p-3">
           <p className="type-body">
             <span className="font-semibold">{passives[index]?.name ?? `Hiệu ứng ${index + 1}`}</span>
-            {passives[index] && <span className="text-muted-foreground"> · {passives[index].text}</span>}
+            {passives[index] && <span className="text-muted-foreground">: {passives[index].text}</span>}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             <label className="col-span-2 sm:col-span-1">

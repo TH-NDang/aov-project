@@ -282,7 +282,7 @@ function statFrom(line: string, english: boolean): ItemTextStat | null {
     hint?.[1]?.trim(),
   ]
     .filter(Boolean)
-    .join(" · ")
+    .join(", ")
   return {
     key: definition?.key ?? null,
     label: (definition && (english ? definition.en : definition.vi)) ?? base,
@@ -330,7 +330,7 @@ function grantedStat(passive: ItemTextPassive, english: boolean): ItemTextStat |
   if (passive.active || !passive.text.startsWith("+")) return null
   const stat = statFrom(passive.text, english)
   if (!stat?.key) return null
-  const note = [passive.name, stat.note].filter(Boolean).join(" · ")
+  const note = [passive.name, stat.note].filter(Boolean).join(", ")
   return { ...stat, unique: passive.unique, note: note || null }
 }
 

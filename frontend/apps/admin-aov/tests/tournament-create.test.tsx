@@ -129,8 +129,8 @@ test("a copy that stops half way says what is missing, tries again and still ope
   await openForm(<CreateTournamentSheet source={source} onClose={() => closed++} />)
   await click(button("Tạo và chép thiết lập"))
   const again = await waitFor(() => button("Chép lại phần còn thiếu"), "The report offers another try")
-  assert.match(document.body.textContent ?? "", /Đội hình của các độiChưa chép được · 0\/1 tuyển thủ/)
-  assert.match(document.body.textContent ?? "", /Đội tham dựĐã chép · 1 đội/)
+  assert.match(document.body.textContent ?? "", /Đội hình của các độiChưa chép được, 0\/1 tuyển thủ/)
+  assert.match(document.body.textContent ?? "", /Đội tham dựĐã chép, 1 đội/)
   assert.ok(button("Mở giải"))
 
   failing = false

@@ -90,7 +90,7 @@ export function HotkeyHelp({
       action: "Mở chi tiết dòng đang focus",
       context: "Dùng Tab để đưa focus đến dòng trong bảng.",
     })
-  if (pathname.startsWith("/media/") || pathname.startsWith("/hero/"))
+  if (pathname.startsWith("/hero/"))
     pageKeys.push({ keys: ["←", "→"], action: "Ảnh trước / ảnh tiếp theo", context: "Khi đang mở ảnh lớn." })
 
   return (

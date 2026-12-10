@@ -1,14 +1,16 @@
-import { useState } from "react"
+import { useState, type SyntheticEvent } from "react"
 import {
   clockLength,
   compactViews,
   libraryCategoryName,
   libraryThumbnail,
+  libraryTitle,
   publishedAgo,
   type LibraryVideo,
 } from "@aov/ui/lib/video-library"
 import { useWikiContext } from "../../context/wiki-context"
 import { WikiIcon } from "../wiki-icon"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 import type { HeroFace } from "./use-hero-faces"
 import "./official-video-card.css"
 
@@ -28,15 +30,20 @@ function Faces({ faces }: { faces: HeroFace[] }) {
   )
 }
 
+/** The grey picture YouTube answers with, as a 404, for a still a video does not have. */
+const MISSING_STILL_WIDTH = 120
+
 /**
  * A long video: the wide still with its length and the heroes it names, then the title and a line of where it is from.
- * `showCategory` labels it in a list that mixes categories.
+ * `showCategory` labels it in a list that mixes categories. As a `row` it is a line of a list on a phone: the still on
+ * the left, the words beside it.
  */
 export function OfficialVideoCard({
   video,
   faces,
   showCategory,
   large,
+  layout = "card",
   onOpen,
 }: {
   video: LibraryVideo
@@ -44,6 +51,7 @@ export function OfficialVideoCard({
   showCategory?: boolean
   /** The card that leads a shelf, its title larger. */
   large?: boolean
+  layout?: "card" | "row"
   onOpen: (video: LibraryVideo) => void
 }) {
   const { locale } = useWikiContext()
@@ -54,11 +62,12 @@ export function OfficialVideoCard({
       type="button"
       className="wiki-ov-card"
       data-size={large ? "large" : undefined}
+      data-layout={layout}
       data-video-card={video.id}
       onClick={() => onOpen(video)}
     >
       <span className="wiki-ov-card-still">
-        <img src={libraryThumbnail(video.id, "mq")} alt="" loading="lazy" decoding="async" />
+        <img src={libraryThumbnail(video.id, large ? "hq" : "mq")} alt="" loading="lazy" decoding="async" />
         {showCategory && <span className="wiki-ov-card-kind">{libraryCategoryName(video.category, locale)}</span>}
         {length && <span className="wiki-ov-card-length">{length}</span>}
         <Faces faces={faces} />
@@ -66,13 +75,16 @@ export function OfficialVideoCard({
           <WikiIcon name="play" size={18} />
         </span>
       </span>
-      <span className="wiki-ov-card-title">{video.title}</span>
+      <span className="wiki-ov-card-title">{libraryTitle(video)}</span>
       <span className="wiki-ov-card-meta">
         <span className="wiki-ov-card-channel">{video.channel.title}</span>
-        <span className="wiki-ov-card-reach">
-          {views && <span>{views}</span>}
-          <span>{publishedAgo(video.publishedAt, locale)}</span>
-        </span>
+        <MetaFacts
+          oneLine
+          facts={[
+            views && { key: "views", value: views, icon: <WikiIcon name="play" size={14} /> },
+            { key: "when", value: publishedAgo(video.publishedAt, locale), icon: <WikiIcon name="clock" size={14} /> },
+          ]}
+        />
       </span>
     </button>
   )
@@ -91,6 +103,10 @@ export function OfficialShortCard({
   const { locale } = useWikiContext()
   const [still, setStill] = useState<"tall" | "hq">("tall")
   const views = compactViews(video.viewCount, locale)
+  // YouTube draws its grey placeholder for a Short without a tall still, so the picture loads instead of failing.
+  const checkStill = (event: SyntheticEvent<HTMLImageElement>) => {
+    if (still === "tall" && event.currentTarget.naturalWidth <= MISSING_STILL_WIDTH) setStill("hq")
+  }
   return (
     <button type="button" className="wiki-ov-short" data-video-card={video.id} onClick={() => onOpen(video)}>
       <img
@@ -100,11 +116,12 @@ export function OfficialShortCard({
         decoding="async"
         data-still={still}
         // A Short without a tall still of its own shows the wide one, cut to its middle.
+        onLoad={checkStill}
         onError={() => setStill("hq")}
       />
       <Faces faces={faces} />
       <span className="wiki-ov-short-text">
-        <span className="wiki-ov-short-title">{video.title}</span>
+        <span className="wiki-ov-short-title">{libraryTitle(video)}</span>
         {views && <span className="wiki-ov-short-views">{views}</span>}
       </span>
     </button>

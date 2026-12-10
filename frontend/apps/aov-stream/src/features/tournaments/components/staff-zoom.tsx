@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { ZOOM_STEP } from "../../../lib/staff-view"
 import "./staff-zoom.css"
 
@@ -32,14 +33,15 @@ export function StaffZoom({
     const label = whole ? text("Phóng to", "Zoom in") : text("Xem cả ván", "See the whole game")
     return (
       <div className="tn-staff-zoom" data-size="phone">
-        <button
-          type="button"
-          aria-label={label}
-          title={label}
-          onClick={() => onZoom(whole ? (first > WHOLE ? first : ZOOM_STEP * ZOOM_STEP) : 1)}
-        >
-          <StreamIcon name={whole ? "zoomIn" : "zoomOut"} size={18} />
-        </button>
+        <Tip label={label}>
+          <button
+            type="button"
+            aria-label={label}
+            onClick={() => onZoom(whole ? (first > WHOLE ? first : ZOOM_STEP * ZOOM_STEP) : 1)}
+          >
+            <StreamIcon name={whole ? "zoomIn" : "zoomOut"} size={18} />
+          </button>
+        </Tip>
       </div>
     )
   }
@@ -49,24 +51,26 @@ export function StaffZoom({
   const into = text("Phóng to", "Zoom in")
   return (
     <div className="tn-staff-zoom" role="group" aria-label={text("Thu phóng", "Zoom")}>
-      <button
-        type="button"
-        aria-label={out}
-        aria-disabled={whole || undefined}
-        title={`${out} · ${keys}`}
-        onClick={() => !whole && onZoom(zoom / ZOOM_STEP)}
-      >
-        <StreamIcon name="zoomOut" size={16} />
-      </button>
-      <button
-        type="button"
-        aria-label={into}
-        aria-disabled={closest || undefined}
-        title={`${into} · ${keys}`}
-        onClick={() => !closest && onZoom(zoom * ZOOM_STEP)}
-      >
-        <StreamIcon name="zoomIn" size={16} />
-      </button>
+      <Tip label={`${out} · ${keys}`}>
+        <button
+          type="button"
+          aria-label={out}
+          aria-disabled={whole || undefined}
+          onClick={() => !whole && onZoom(zoom / ZOOM_STEP)}
+        >
+          <StreamIcon name="zoomOut" size={16} />
+        </button>
+      </Tip>
+      <Tip label={`${into} · ${keys}`}>
+        <button
+          type="button"
+          aria-label={into}
+          aria-disabled={closest || undefined}
+          onClick={() => !closest && onZoom(zoom * ZOOM_STEP)}
+        >
+          <StreamIcon name="zoomIn" size={16} />
+        </button>
+      </Tip>
     </div>
   )
 }

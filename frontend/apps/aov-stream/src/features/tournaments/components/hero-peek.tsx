@@ -99,10 +99,7 @@ export function HeroPeek({ data, hero }: { data: StatsData; hero: FeedHero }) {
           <dd>
             {line.picks > 0 ? <Link to={ways.picks}>{number(line.picks)}</Link> : number(line.picks)}
             {line.wins + line.losses > 0 && (
-              <small>
-                {" · "}
-                {text(`thắng ${number(line.wins)}`, `won ${number(line.wins)}`)}
-              </small>
+              <small> {text(`(thắng ${number(line.wins)})`, `(won ${number(line.wins)})`)}</small>
             )}
           </dd>
         </div>

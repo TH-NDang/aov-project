@@ -17,6 +17,7 @@ import { Section } from "./section"
 import { Squad } from "./squad-card"
 import { SquadPicks, type PickedTeam } from "./squad-picks"
 import "./competition-teams.css"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 type Entrant = CompetitionView["content"]["plan"]["entrants"][number]
 
@@ -167,10 +168,14 @@ export function CompetitionTeams({ view }: { view: CompetitionView }) {
               note={
                 source ? (
                   <>
-                    <QualificationName competition={source} /> · {count}
+                    <QualificationName competition={source} />
+                    <MetaCount value={count} />
                   </>
                 ) : circuit && circuit.name !== via ? (
-                  `${circuit.name} · ${count}`
+                  <>
+                    {circuit.name}
+                    <MetaCount value={count} />
+                  </>
                 ) : (
                   count
                 )

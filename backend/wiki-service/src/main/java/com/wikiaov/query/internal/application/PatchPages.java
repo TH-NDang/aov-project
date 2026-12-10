@@ -60,6 +60,27 @@ public class PatchPages {
                 slice.totalElements());
     }
 
+    /** The patches on the game's test server that the market has not reached yet, newest first (ADR-052). */
+    public PageSlice<PublishedPatch> testServer(String region, String locale, int page, int size) {
+        return PageSlice.of(patches.testServer(region, locale), page, size);
+    }
+
+    /**
+     * One page of what a patch on the test server changes in one domain: the lines recorded from the test server notes,
+     * which may still change before the patch comes out.
+     */
+    public PatchChangesPage testServerChanges(UUID variantId, String region, String locale, String domain, int page,
+            int size) {
+        Optional<CatalogChangeProvider> provider = provider(domain);
+
+        var patch = patches.testServerPatch(variantId, region, locale);
+        List<?> all = changes(domain, provider, patch.rulesetId(), variantId, locale);
+
+        var slice = PageSlice.of(all, page, size);
+        return new PatchChangesPage(patch, variantId, patch.effectiveAt(), slice.items(), page, size,
+                slice.totalElements());
+    }
+
     /**
      * Whether a published variant changed one domain: its patch page would list at least one change with a kind. A hero
      * entry counts once an editor assessed it or it records a line, as the Wiki marks it.

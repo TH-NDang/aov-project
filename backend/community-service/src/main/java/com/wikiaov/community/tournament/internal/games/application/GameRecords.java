@@ -20,6 +20,7 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Refere
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Selection;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Team;
 import com.wikiaov.community.tournament.internal.games.domain.GameRules;
+import com.wikiaov.community.tournament.internal.games.domain.MatchPlay;
 import com.wikiaov.community.tournament.internal.games.domain.PublicationAction;
 import com.wikiaov.community.tournament.internal.games.domain.SeriesPickRule;
 import com.wikiaov.community.tournament.internal.games.persistence.GameRecord;
@@ -107,6 +108,12 @@ public class GameRecords {
         if (match == null) {
             missing.add("seriesId.notFound");
         }
+        // A match being played shows its draft turn by turn: the heroes still to be picked hold nothing back.
+        var open = match != null && !content.draft().turns().isEmpty()
+                && MatchPlay.inPlay(match.getContent(), Instant.now())
+                        ? missing.stream().filter(GameRules::openPick).toList()
+                        : List.<String>of();
+        missing.removeAll(open);
         if (match != null && content.number() != null && content.number() > match.getContent().bestOf()) {
             missing.add("number.exceedsBestOf");
         }
@@ -146,7 +153,7 @@ public class GameRecords {
                 content.sides(), content.includeUnscoped(), content.timeline(), content.draft(), content.mvpPlayerId(),
                 content.otherVideos());
         var snapshot = new PublishedGame(id, Instant.now(), frozen, Map.copyOf(teamCopies), Map.copyOf(playerCopies),
-                usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved);
+                usedCatalog(content, catalog), match.getContent(), tournament.getContent(), resolved, !open.isEmpty());
         row.publish(snapshot, actor);
         publications.save(new PublicationRecord(UUID.randomUUID(), id, snapshot, actor));
         games.flush();

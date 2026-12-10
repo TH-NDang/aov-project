@@ -1,10 +1,9 @@
 import type { VideoLink } from "@aov/community-contracts"
-import type { ReactNode } from "react"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { readVideoLink } from "@aov/ui/lib/video-playback"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { otherMatchVideos } from "../../../lib/match-model"
+import { otherMatchVideos, pickedGames } from "../../../lib/match-model"
 import { plainNote, withoutMvp } from "../../../lib/tournament-model"
 import type { WatchMatch } from "../../../lib/watch-types"
 import { GameRow } from "./game-card"
@@ -57,24 +56,14 @@ function OtherVideos({ links }: { links: VideoLink[] }) {
 }
 
 /**
- * What is said of a match beside its games: its note, where it comes from unless that is the video on the page,
- * re-streams to watch elsewhere, and with `pair` the way to every game of its two teams against each other.
+ * What is said of a match beside its games: its note, where it comes from unless that is the video on the page, and
+ * re-streams to watch elsewhere.
  */
-export function MatchNotes({
-  match,
-  film,
-  pair = false,
-  best,
-}: {
-  match: Match
-  film: WatchMatch | null
-  pair?: boolean
-  /** The plate of the best player of the match, where the page shows it nowhere else. */
-  best?: ReactNode
-}) {
+export function MatchNotes({ match, film }: { match: Match; film: WatchMatch | null }) {
   const { text } = useStreamLocale()
   const { entry, list, series } = match
-  // A recorded best player is shown on a plate, in the head of the match or here, so the note no longer names them.
+  // A recorded best player is shown on a plate, in the head of the match or over its video, so the note no longer names
+  // them.
   const said = plainNote(series?.note || "")
   const note = series?.mvpPlayerId ? withoutMvp(said) : said
   const link = series?.sourceUrl || entry?.competition.content.plan.sourceUrl
@@ -82,12 +71,10 @@ export function MatchNotes({
   const video = link && readVideoLink(link)?.providerVideoId
   const source = video && film?.story.videos.includes(video) ? null : link
   const others = otherMatchVideos(series, list)
-  if (!best && !note && !source && !others.length && !(pair && entry)) return null
+  if (!note && !source && !others.length) return null
   return (
     <footer className="tn-footnote">
-      {best}
       {note && <p>{note}</p>}
-      {pair && entry && <PairGamesLink entry={entry} shown={list.length} />}
       {source && (
         <a href={source} target="_blank" rel="noreferrer noopener">
           {text("Nguồn trận đấu", "Match source")} <StreamIcon name="external" size={13} />
@@ -109,7 +96,7 @@ export function MatchGames({ match }: { match: Match }) {
     <section className="tn-match-games" aria-labelledby="match-games">
       <div className="tn-heading" data-flush="">
         <h2 id="match-games">{text("Các ván đấu", "Games")}</h2>
-        {entry && <PairGamesLink entry={entry} shown={list.length} />}
+        {entry && <PairGamesLink entry={entry} shown={pickedGames(list).length} />}
       </div>
       {linkedSeriesId && games.isPending ? (
         <div

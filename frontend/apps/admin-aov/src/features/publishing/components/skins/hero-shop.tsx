@@ -308,7 +308,7 @@ function PriceHistory({ heroId, rows, canWrite }: { heroId: string; rows: HeroSh
             <span className="w-20 shrink-0 tabular-nums">{capturedDate(row.capturedOn)}</span>
             <span className="min-w-0 flex-1 truncate tabular-nums text-foreground">
               {row.availability === "ON_SALE"
-                ? `${amount(row.goldPrice)} vàng · ${amount(row.voucherPrice)} quân huy`
+                ? `${amount(row.goldPrice)} vàng hoặc ${amount(row.voucherPrice)} quân huy`
                 : availabilityLabels[row.availability]}
             </span>
             {row.needsReview && (

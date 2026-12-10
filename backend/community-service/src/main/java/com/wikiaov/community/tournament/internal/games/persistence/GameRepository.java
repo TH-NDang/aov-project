@@ -9,13 +9,19 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface GameRepository extends JpaRepository<GameRecord, UUID> {
-    /** A null id leaves its filter out. A game has a hero when a participant picked it; a ban does not count. */
+    /**
+     * A null id leaves its filter out. A game has a hero when a participant picked it; a ban does not count. A game whose
+     * draft is under way is read only with its match. The match column skips the games of other matches before their
+     * snapshots are opened, since a match being played is read every few seconds.
+     */
     String PUBLIC = """
         from tournament.game where published_at is not null
+          and (cast(:seriesId as text) is not null or (published_snapshot->>'drafting') is distinct from 'true')
           and (cast(:tournamentId as text) is null
                or published_snapshot->'series'->>'tournamentId'=cast(:tournamentId as text))
           and (cast(:seriesId as text) is null
-               or published_snapshot->'content'->>'seriesId'=cast(:seriesId as text))
+               or series_id=cast(:seriesId as uuid)
+                  and published_snapshot->'content'->>'seriesId'=cast(:seriesId as text))
           and (cast(:heroId as text) is null
                or jsonb_path_exists(published_snapshot,'$.content.sides[*].participants[*].hero ? (@.id == $id)',
                                     jsonb_build_object('id',cast(:heroId as text))))

@@ -144,7 +144,7 @@ export function CrewEditor({
   const remove = async (member: CrewMember, name: string) => {
     const confirmed = await confirmAction({
       title: `Gỡ ${name} khỏi ê-kíp?`,
-      description: `${name} · ${personRoleLabels[member.role]} → không còn trong ê-kíp khi bạn bấm Lưu.`,
+      description: `${name} (${personRoleLabels[member.role]}) → không còn trong ê-kíp khi bạn bấm Lưu.`,
       confirmLabel: "Gỡ khỏi ê-kíp",
     })
     if (confirmed) onChange(withoutCrewMember(value, member))

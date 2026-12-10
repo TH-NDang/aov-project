@@ -66,7 +66,7 @@ test("a coded member's role and standing read in the reader's language with thei
   })
   const english = (_vi: string, en: string) => en
 
-  assert.deepEqual(memberWords(jungler, english), { role: "Jungle", standing: "Substitute · AOG 2026", captain: "" })
+  assert.deepEqual(memberWords(jungler, english), { role: "Jungle", standing: "Substitute, AOG 2026", captain: "" })
   assert.deepEqual(memberWords(member("Coach", { role: "HLV trưởng", status: "Thử việc" }), english), {
     role: "HLV trưởng",
     standing: "Thử việc",

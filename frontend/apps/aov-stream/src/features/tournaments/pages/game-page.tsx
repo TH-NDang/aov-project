@@ -5,12 +5,13 @@ import type { PublishedGame } from "@aov/community-contracts"
 import { useAhead } from "../../../components/on-demand"
 import { PlaceSteps, PlaceTrail, useSections, type Place, type Step } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { WatchLink } from "../../../components/watch-link"
 import { mvpOf } from "../../../lib/crew-model"
-import { findSeriesMatch, orderedMatchGames } from "../../../lib/match-model"
+import { findSeriesMatch, orderedMatchGames, pickedGames } from "../../../lib/match-model"
 import { gameWinner } from "../../../lib/series-model"
 import { beside } from "../../../lib/neighbours"
 import { competitionQuery, gameQuery, matchGamesQuery } from "../../../lib/tournament-api"
@@ -161,9 +162,11 @@ export function GamePage() {
   const query = useQuery({ ...gameQuery(id), placeholderData: keepPreviousData })
   const seriesId = query.data?.content.seriesId
   const series = useQuery(matchGamesQuery(seriesId))
-  const siblings = seriesId ? orderedMatchGames(series.data || [], seriesId) : []
+  const siblings = seriesId ? pickedGames(orderedMatchGames(series.data || [], seriesId)) : []
   // A game of the match already in memory opens at once; otherwise the one being read stays until the next arrives.
   const game = siblings.find((item) => item.id === id) ?? query.data
+  // A game being drafted while its match is played shows on the match's page alone, until every hero is picked.
+  if (game?.drafting) return <Navigate to={watchHref(game.content.seriesId)} replace />
   // A game whose place in the video of its match is known is shown under that video, which the match's page holds:
   // whether it is, the other games of the match tell.
   const sorted = !seriesId || !series.isPending
@@ -174,11 +177,7 @@ export function GamePage() {
     <StreamShell>
       <div className="tn-match-page">
         {query.isPending || game ? (
-          <div
-            className="tn-duel-skeleton hub-skeleton"
-            role="status"
-            aria-label={text("Đang mở ván đấu", "Opening the game")}
-          />
+          <PageSkeleton shape="match" label={text("Đang mở ván đấu", "Opening the game")} />
         ) : (
           <div className="hub-state" role="alert">
             <h1>{text("Chưa mở được ván đấu", "The game could not be opened")}</h1>

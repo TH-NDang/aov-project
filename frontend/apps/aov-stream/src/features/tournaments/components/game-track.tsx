@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react"
 import type { ObjectiveKind, PublishedGame, Side } from "@aov/community-contracts"
-import { ObjectiveMark } from "../../../components/objective-mark"
+import { ObjectiveMark, useGrown } from "../../../components/objective-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { Tip } from "../../../components/stream-tip"
 import { WatchLink } from "../../../components/watch-link"
 import type { FightRow } from "../../../lib/fight-story"
 import { trackLanes, type TimelineRow } from "../../../lib/series-model"
@@ -10,12 +11,23 @@ import { clock } from "../../../lib/tournament-model"
 import { momentAt } from "../../../lib/watch-rows"
 import "./game-track.css"
 
-export const OBJECTIVE_NAMES: Record<ObjectiveKind, readonly [string, string]> = {
+const OBJECTIVE_NAMES: Record<ObjectiveKind, readonly [string, string]> = {
   DARK_SLAYER: ["Hạ tà thần Caesar", "Took the Dark Slayer"],
   ABYSSAL_DRAGON: ["Hạ Rồng", "Took the Abyssal Dragon"],
   TURRET: ["Phá trụ", "Destroyed a tower"],
   BASE: ["Phá nhà chính", "Destroyed the base"],
   OTHER: ["Chiếm mục tiêu", "Took an objective"],
+}
+/** What taking Caesar or the dragon once grown is called, whichever later form it was. */
+const GROWN_NAMES: Partial<Record<ObjectiveKind, readonly [string, string]>> = {
+  DARK_SLAYER: ["Hạ Caesar tiến hóa", "Took an evolved Dark Slayer"],
+  ABYSSAL_DRAGON: ["Hạ Rồng tiến hóa", "Took an evolved Abyssal Dragon"],
+}
+
+/** What taking an objective at a second of its game is called: Caesar or the dragon once grown by its grown name. */
+export function useTakenName() {
+  const grown = useGrown()
+  return (kind: ObjectiveKind, at: number) => (grown(kind, at) && GROWN_NAMES[kind]) || OBJECTIVE_NAMES[kind]
 }
 
 /** A fight on the line of time: the half of the team that came out ahead, nothing for an even one, and its words. */
@@ -40,21 +52,28 @@ export function GameTrack({
   fights?: TrackFight[]
 }) {
   const { text } = useStreamLocale()
+  const takenName = useTakenName()
   const { seriesId, number } = game.content
   const last = Math.max(rows.at(-1)?.event.atSeconds ?? 0, fights.at(-1)?.row.fight.toSeconds ?? 0)
   const seconds = Math.max(game.content.durationSeconds ?? 0, last, 1)
   const lanes = trackLanes(rows, seconds)
-  const kinds = [...new Set(rows.map((row) => row.event.objective ?? "OTHER"))]
+  const grown = useGrown()
+  // One entry of the legend for each objective taken, and one more for Caesar or the dragon taken once grown.
+  const legend = rows.reduce<{ kind: ObjectiveKind; at: number }[]>((list, { event }) => {
+    const [kind, at] = [event.objective ?? "OTHER", event.atSeconds]
+    if (!list.some((item) => item.kind === kind && grown(kind, item.at) === grown(kind, at))) list.push({ kind, at })
+    return list
+  }, [])
   // A mark every two minutes, or every five of a long game.
   const step = seconds > 20 * 60 ? 300 : 120
   const marks = Array.from({ length: Math.floor((seconds - 1) / step) }, (_, index) => (index + 1) * step)
   return (
     <div className="tn-objectives">
       <ul className="tn-objectives-legend">
-        {kinds.map((kind) => (
-          <li key={kind}>
-            <ObjectiveMark objective={kind} size={16} />
-            {text(...OBJECTIVE_NAMES[kind])}
+        {legend.map(({ kind, at }) => (
+          <li key={`${kind}:${grown(kind, at)}`}>
+            <ObjectiveMark objective={kind} size={16} at={at} />
+            {text(...takenName(kind, at))}
           </li>
         ))}
       </ul>
@@ -81,12 +100,12 @@ export function GameTrack({
             <ol>
               {events.map(({ event, share, level }) => {
                 const kind = event.objective ?? "OTHER"
-                const named = text(...OBJECTIVE_NAMES[kind])
+                const named = text(...takenName(kind, event.atSeconds))
                 const at = clock(event.atSeconds)
                 const mark = (
                   <>
                     <span>
-                      <ObjectiveMark objective={kind} size={18} />
+                      <ObjectiveMark objective={kind} size={18} at={event.atSeconds} />
                       <span className="sr-only">{named}</span>
                     </span>
                     <time>{at}</time>
@@ -105,12 +124,9 @@ export function GameTrack({
                         {mark}
                       </WatchLink>
                     ) : (
-                      <span
-                        className="tn-objectives-mark"
-                        title={[`${at} ${named}`, event.note].filter(Boolean).join("\n")}
-                      >
-                        {mark}
-                      </span>
+                      <Tip label={[`${at} ${named}`, event.note].filter(Boolean).join(" · ")}>
+                        <span className="tn-objectives-mark">{mark}</span>
+                      </Tip>
                     )}
                   </li>
                 )

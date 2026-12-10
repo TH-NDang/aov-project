@@ -18,11 +18,8 @@ export type FightRow = {
   board: Record<Side, number> | null
 }
 
-/**
- * A moment outside every fight: an objective no fight took, or a kill or a note of a game recorded before fights were.
- * `kills` are those of each side up to it, counted from the kills recorded one by one.
- */
-export type MomentRow = { kind: "MOMENT"; event: TimelineEvent; side: Side | null; kills: Record<Side, number> }
+/** A moment outside every fight: an objective no fight took, or a note of a game recorded before fights were. */
+export type MomentRow = { kind: "MOMENT"; event: TimelineEvent; side: Side | null }
 
 export type StoryRow = FightRow | MomentRow
 
@@ -32,14 +29,24 @@ const inside = (fight: Pick<Fight, "fromSeconds" | "toSeconds">, second: number)
   second >= fight.fromSeconds && second <= fight.toSeconds
 
 /**
+ * The moments of a game that are told, in time order: the objectives, by the team that took each, and the notes. Kills
+ * written down one by one before fights were recorded are not: a game tells how its fights went, never who took a life.
+ */
+export function toldEvents(content: Pick<GameContent, "timeline">): TimelineEvent[] {
+  return (content.timeline?.events ?? [])
+    .filter((event) => event.kind !== "KILL")
+    .sort((a, b) => a.atSeconds - b.atSeconds)
+}
+
+/**
  * How a game went, from its start to its end: each fight where it began, with what it took, and every other moment
- * where it happened. Fights are numbered in the order they began.
+ * that is told where it happened. Fights are numbered in the order they began.
  */
 export function fightStory(content: Pick<GameContent, "timeline">): FightStory {
   const fights = [...(content.timeline?.fights ?? [])].sort(
     (a, b) => a.fromSeconds - b.fromSeconds || a.toSeconds - b.toSeconds || a.id.localeCompare(b.id),
   )
-  const events = [...(content.timeline?.events ?? [])].sort((a, b) => a.atSeconds - b.atSeconds)
+  const events = toldEvents(content)
   const timed: { at: number; row: StoryRow }[] = fights.map((fight, index) => {
     const objectives = events.filter((event) => event.kind === "OBJECTIVE" && inside(fight, event.atSeconds))
     const { blueKills: blue, redKills: red, blueScore, redScore } = fight
@@ -57,12 +64,9 @@ export function fightStory(content: Pick<GameContent, "timeline">): FightStory {
       },
     }
   })
-  const kills: Record<Side, number> = { BLUE: 0, RED: 0 }
   for (const event of events) {
-    if (event.kind === "KILL" && event.killer) kills[event.killer.side] += 1
     if (event.kind === "OBJECTIVE" && fights.some((fight) => inside(fight, event.atSeconds))) continue
-    const side = event.side ?? event.killer?.side ?? event.by?.side ?? null
-    timed.push({ at: event.atSeconds, row: { kind: "MOMENT", event, side, kills: { ...kills } } })
+    timed.push({ at: event.atSeconds, row: { kind: "MOMENT", event, side: event.side ?? null } })
   }
   // A fight comes before a moment of the same second: whatever happened then happened in it.
   const rows = timed.sort((a, b) => a.at - b.at).map(({ row }) => row)

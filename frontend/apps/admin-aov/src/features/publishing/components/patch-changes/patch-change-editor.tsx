@@ -200,7 +200,8 @@ export function PatchChangeEditor({
             <ActionStrip aria-label="Thêm thay đổi theo kỹ năng">
               {skills.map((skill) => {
                 const name = selectSkillTranslation(skill, locale)?.name
-                const label = [skillLabel(skill), skillVariantLabel(skill, skills)].filter(Boolean).join(" · ")
+                const variant = skillVariantLabel(skill, skills)
+                const label = variant ? `${skillLabel(skill)} (${variant})` : skillLabel(skill)
                 const Icon = skill.kind === "PASSIVE" ? Sparkles : Swords
                 const iconId = skill.iconAssetId || skillImageMatch(skill, library)?.assetId
                 return (

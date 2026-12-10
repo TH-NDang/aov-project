@@ -1,6 +1,7 @@
 package com.wikiaov.hero.internal.shop.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -13,6 +14,7 @@ import com.wikiaov.access.CurrentActor;
 import com.wikiaov.hero.internal.application.HeroShopCommands.SavePrice;
 import com.wikiaov.hero.internal.authoring.persistence.HeroIdentityRepository;
 import com.wikiaov.hero.internal.authoring.persistence.entity.HeroIdentity;
+import com.wikiaov.hero.internal.shop.domain.HeroAvailability;
 import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.shop.persistence.HeroShopPriceRepository;
 import com.wikiaov.hero.internal.shop.persistence.SkinAcquisitionRepository;
@@ -69,6 +71,24 @@ class HeroShopTest {
     }
 
     @Test
+    void theHeroLibraryReadsTodaysReviewedPriceOfEveryHero() {
+        var other = UUID.randomUUID();
+        var later = price(HERO, DAY.plusDays(1), 99);
+        var today = price(HERO, DAY, 18888);
+        var earlier = price(HERO, DAY.minusDays(30), 13888);
+        var only = price(other, DAY.minusDays(2), 28888);
+        when(prices.findByRegionCodeAndNeedsReviewFalseOrderByHeroIdAscCapturedOnDesc("VN"))
+                .thenReturn(List.of(later, today, earlier, only));
+
+        var read = shop.publishedPrices("VN");
+
+        assertThat(read.at()).isEqualTo(DAY);
+        assertThat(read.prices()).extracting(entry -> entry.heroId(), entry -> entry.goldPrice())
+                .containsExactly(tuple(HERO, 18888),
+                        tuple(other, 28888));
+    }
+
+    @Test
     void savingAPriceStepIsAudited() {
         shop.savePrice(HERO, "VN", new SavePrice("ON_SALE", 18888, null, DAY, false, null));
 
@@ -95,6 +115,13 @@ class HeroShopTest {
         shop.deletePrice(HERO, "VN", DAY);
 
         assertThat(audited).extracting(AuditEntry::action).containsExactly("HERO_SHOP_PRICE_DELETED");
+    }
+
+    private static HeroShopPriceRow price(UUID hero, LocalDate on, int gold) {
+        var row = new HeroShopPriceRow(hero, "VN", on);
+        row.setAvailability(HeroAvailability.ON_SALE);
+        row.setGoldPrice(gold);
+        return row;
     }
 
     private static SkinAcquisitionRow step(String skinKey, LocalDate on, SkinAcquisitionMethod method, Integer price) {

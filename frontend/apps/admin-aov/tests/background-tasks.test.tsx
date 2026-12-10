@@ -331,7 +331,7 @@ test("many tasks fold into a short list, and finished ones can be hidden togethe
       ),
     )
     await waitFor(() => rows() === 3)
-    assert.match(dom.window.document.body.textContent ?? "", /2 đang chạy · 1 lỗi · 2 xong/)
+    assert.match(dom.window.document.body.textContent ?? "", /2 đang chạy, 1 lỗi, 2 xong/)
     assert.equal(dom.window.document.querySelectorAll('[role="progressbar"]').length, 2, "Running work comes first")
 
     await act(async () => buttonNamed("Xem thêm 2 tác vụ")!.click())

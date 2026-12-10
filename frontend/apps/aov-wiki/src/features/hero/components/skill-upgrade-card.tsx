@@ -21,6 +21,7 @@ import { SkillSummary } from "./skill-summary"
 import { SkillTraitTags } from "./skill-trait-tags"
 import { VariantCondition, VariantKindTag, kindValue, useVariantKindName } from "./skill-variant-kind"
 import "./skill-upgrade-card.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** Past this length a phone shows the first lines of a variant's text and a button for the rest. */
 const LONG_TEXT = 220
@@ -56,10 +57,9 @@ export function SkillUpgradeCard({
   const compact = usePageLayout() === "compact"
   const [open, setOpen] = useState(false)
   const form = skill.formKey?.trim() ? localizedFormName(skill.formKey.trim(), locale) : ""
-  const title = [
-    form.toLocaleLowerCase() !== kindName(kind).toLocaleLowerCase() && form,
-    skill.name && skill.name !== base.name && skill.name,
-  ].filter(Boolean)
+  const formPart = form.toLocaleLowerCase() !== kindName(kind).toLocaleLowerCase() ? form : ""
+  const namePart = skill.name && skill.name !== base.name ? skill.name : ""
+  const title = [formPart, namePart].filter(Boolean)
   const description = skill.description ?? ""
   const marked = description && base.description ? markChangedWords(description, base.description) : null
   const clamped = compact && description.length > LONG_TEXT
@@ -77,8 +77,12 @@ export function SkillUpgradeCard({
           <SkillIcon hero={hero} skill={skill} locale={locale} />
         </span>
         <div>
-          <VariantKindTag kind={kind} />
-          {title.length > 0 && <strong>{title.join(" · ")}</strong>}
+          <span className="wiki-skill-upgrade-tags">
+            <VariantKindTag kind={kind} />
+            {/* With a name of its own, the form is a plate beside the kind and the name is the title. */}
+            {namePart && formPart && <MetaFacts look="chips" facts={[{ key: "form", value: formPart }]} />}
+          </span>
+          {(namePart || formPart) && <strong>{namePart || formPart}</strong>}
         </div>
       </header>
       {skill.condition?.trim() && (

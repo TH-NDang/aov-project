@@ -130,12 +130,12 @@ export function buildCaptureGroups({
     const slot = skillSlot(skill)
     const variant = /^skill-\d+-(\d+)$/.exec(skill.skillKey)?.[1]
     const shared = slot !== null && draftSkills.filter((item) => skillSlot(item) === slot).length > 1
-    const label = skillLabel(skill) + (shared && variant ? ` · ${variant}` : "")
+    const label = skillLabel(skill) + (shared && variant ? ` (${variant})` : "")
     const hidden = withheld.filter((image) => image.skillKey === skill.skillKey).length
     return {
       key: captureGroupKeys.skill(skill.skillKey),
       label,
-      title: name ? `${label} · ${name}` : label,
+      title: name ? `${label}: ${name}` : label,
       images: reviewed.filter((image) => showsSkill(image, skill.skillKey)),
       empty: hidden
         ? `Có ${hidden} ảnh mang tên kỹ năng này nhưng đã bị loại khi rà soát, nên không nối với kỹ năng. Xem nhóm “Không nhập”.`
@@ -153,7 +153,7 @@ export function buildCaptureGroups({
     return {
       key: captureGroupKeys.skill(skillKey),
       label: `${label} (${skillKey})`,
-      title: `${name ? `${label} · ${name}` : label} · chưa có trong bản đang xem`,
+      title: `${name ? `${label}: ${name}` : label} (chưa có trong bản đang xem)`,
       images: members,
     }
   })
@@ -243,9 +243,9 @@ export function withShopGroups(groups: CaptureGroup[], images: readonly CaptureI
 
 /** A rejected image is still findable by the skill its file was named after, without claiming it shows that skill. */
 export function captureImageTitle(group: CaptureGroup, image: CaptureImage) {
-  if (image.kind === "skin" && image.entryName) return `${group.title} · ${image.entryName}`
+  if (image.kind === "skin" && image.entryName) return `${group.title}: ${image.entryName}`
   return image.section === "WITHHELD" && image.skillKey
-    ? `${group.title} · tệp mang tên ${manifestSkillLabel(image.skillKey)}`
+    ? `${group.title}: tệp mang tên ${manifestSkillLabel(image.skillKey)}`
     : group.title
 }
 
@@ -386,7 +386,7 @@ export function captureRegions(
     const name = selectSkillTranslation(skill, locale)?.name
     regions.push({
       key: `skill-${slot}`,
-      label: name ? `${skillLabel(skill)} · ${name}` : skillLabel(skill),
+      label: name ? `${skillLabel(skill)}: ${name}` : skillLabel(skill),
       box: { x: center - SKILL_ICON.width / 2, ...SKILL_ICON },
       target: { tab: "skills", skill: skill.skillKey, group: captureGroupKeys.skill(skill.skillKey) },
     })

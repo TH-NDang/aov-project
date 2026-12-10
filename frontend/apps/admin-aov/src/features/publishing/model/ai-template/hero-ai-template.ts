@@ -673,7 +673,7 @@ export function applyHeroAiAnswer(content: Content, answer: HeroAiAnswer): HeroA
         if (!present(value) || (target[field] ?? "") === value.trim()) continue
         changes.push({
           section: "SKILLS",
-          label: `${skill.translations.find((row) => row.locale === locale)?.name || skill.skillKey} · ${{ name: "tên", description: "mô tả", summary: "tóm tắt" }[field]}`,
+          label: `${skill.translations.find((row) => row.locale === locale)?.name || skill.skillKey}: ${{ name: "tên", description: "mô tả", summary: "tóm tắt" }[field]}`,
           before: textValue(target[field]),
           after: clip(value.trim()),
         })
@@ -744,7 +744,7 @@ export function applyHeroAiAnswer(content: Content, answer: HeroAiAnswer): HeroA
         if (!present(value) || (target[field] ?? "") === value.trim()) continue
         changes.push({
           section: "SKINS",
-          label: `${skin.translations.find((row) => row.locale === locale)?.name || skin.skinKey} · ${{ name: "tên", description: "mô tả", acquisitionNote: "cách nhận" }[field]}`,
+          label: `${skin.translations.find((row) => row.locale === locale)?.name || skin.skinKey}: ${{ name: "tên", description: "mô tả", acquisitionNote: "cách nhận" }[field]}`,
           before: textValue(target[field]),
           after: clip(value.trim()),
         })

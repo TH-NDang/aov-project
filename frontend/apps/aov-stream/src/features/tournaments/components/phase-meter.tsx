@@ -61,7 +61,7 @@ export function PhaseMeter({ view, door }: { view: CompetitionView; door: StageD
       <span className="tn-phase-top">
         <span>
           <strong>{stageName(current.stage.name)}</strong>
-          {board && round && text(` · lượt ${round}/${board.rounds}`, ` · round ${round}/${board.rounds}`)}
+          {board && round && text(`, lượt ${round}/${board.rounds}`, `, round ${round}/${board.rounds}`)}
         </span>
         <span>{text(`${current.played}/${current.matches} trận`, `${current.played}/${current.matches} matches`)}</span>
       </span>

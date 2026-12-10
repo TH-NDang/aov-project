@@ -53,8 +53,10 @@ export const communityRequest = createApiRequest({
 })
 
 /** Every row of a community list. */
-export const communityGetAll = <T>(path: string, options?: { signal?: AbortSignal; size?: number }) =>
-  readAllPages<T>((page, request) => communityRequest<PageSlice<T>>(page, request), path, options)
+export const communityGetAll = <T>(
+  path: string,
+  options?: { signal?: AbortSignal; size?: number; cache?: RequestCache },
+) => readAllPages<T>((page, request) => communityRequest<PageSlice<T>>(page, request), path, options)
 
 /** wiki-service's public catalog, read without the reader's token so its answers stay cacheable. */
 export const wikiPublicRequest = createApiRequest({

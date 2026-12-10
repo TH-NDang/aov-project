@@ -108,7 +108,7 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
       <Panel
         title={stage.name}
         icon={Trophy}
-        meta={`BO${stage.bestOf} · ${shown.length} trận`}
+        meta={`BO${stage.bestOf}, ${shown.length} trận`}
         action={
           <span className="flex flex-wrap items-center gap-2">
             {ws.canEdit && matches.length > 0 && (
@@ -159,8 +159,8 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
           title={matchLabel(chosen)}
           meta={
             <>
-              <SideName ws={ws} match={chosen} which="a" /> gặp <SideName ws={ws} match={chosen} which="b" /> · BO
-              {chosen.bestOf}
+              <SideName ws={ws} match={chosen} which="a" /> gặp <SideName ws={ws} match={chosen} which="b" /> (BO
+              {chosen.bestOf})
             </>
           }
           action={<ScoreChip ws={ws} match={chosen} />}

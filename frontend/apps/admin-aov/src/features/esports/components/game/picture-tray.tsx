@@ -138,7 +138,7 @@ export function PictureTray({
           ) : (
             <>
               {foundWords(things)}
-              {missingIcons > 0 && <span className="text-muted-foreground"> · {missingIcons} ảnh chưa tải được</span>}
+              {missingIcons > 0 && <span className="text-muted-foreground">, {missingIcons} ảnh chưa tải được</span>}
             </>
           )}
         </p>

@@ -13,10 +13,10 @@ import "./draw-player.css"
 const playerOf = (videoId: string, start: number | null) =>
   `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0${start ? `&start=${start}` : ""}`
 
-/** What a draw is called: its stage and its short name, such as "Swiss stage · Round 2". */
+/** What a draw is called: its stage and its short name, such as "Swiss stage, Round 2". */
 export function drawTitle(view: CompetitionView, draw: CompetitionDraw) {
   const stage = view.content.plan.stages.find(({ code }) => code === draw.stageCode)
-  return [stage && stageName(stage.name), draw.label].filter(Boolean).join(" · ")
+  return [stage && stageName(stage.name), draw.label].filter(Boolean).join(", ")
 }
 
 /** Whether a draw's link is a video that plays on the page; any other page opens in its own tab. */

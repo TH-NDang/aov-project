@@ -6,7 +6,7 @@ import { gameStatistics } from "../src/features/esports/model/statistics"
 import { series } from "./fixtures/esports-model"
 
 test("stage codes map to readable labels and bracket phases; free text is kept", () => {
-  assert.equal(stageInfo("REGULAR_SEASON_FIRST_LEG").label, "Vòng bảng · Lượt đi")
+  assert.equal(stageInfo("REGULAR_SEASON_FIRST_LEG").label, "Vòng bảng, lượt đi")
   assert.equal(stageInfo("UPPER_BRACKET_SEMIFINAL").label, "Bán kết nhánh thắng")
   assert.equal(stageInfo("LOWER_BRACKET_QUARTERFINAL").phase, "LOWER")
   assert.equal(stageInfo("GRAND_FINAL").phase, "FINAL")

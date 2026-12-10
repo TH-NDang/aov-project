@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from "react"
 import { Link } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { targetOf, watchHref } from "../lib/watch-routes"
+import { Tip } from "./stream-tip"
 import { placeNow } from "./video-place"
 import { watch } from "./watch-session"
 
@@ -10,7 +11,8 @@ const TO_PLAY = { play: true }
 
 /**
  * Leads into the video of a match, at a game, a second of it or a second of the video. Where that video is open in the
- * room on the page, or beside the page of a wide window, it goes there and the page stays.
+ * room on the page, or beside the page of a wide window, it goes there and the page stays. Its `label` names it and is
+ * shown when it is pointed at.
  */
 export function WatchLink({
   seriesId,
@@ -40,16 +42,16 @@ export function WatchLink({
     event.preventDefault()
     watch.go(target)
   }
-  return (
+  const link = (
     <Link
       to={watchHref(seriesId, { game, at, second })}
       state={TO_PLAY}
       className={className}
-      title={label}
       aria-label={label}
       onClick={press}
     >
       {children}
     </Link>
   )
+  return label ? <Tip label={label}>{link}</Tip> : link
 }

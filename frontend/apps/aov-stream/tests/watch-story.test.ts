@@ -272,18 +272,15 @@ const seat = (side: "BLUE" | "RED") => ({ side, lane: "MID" as const })
 const read = (events: Omit<TimelineEvent, "id">[]) =>
   withEvents(events).moments.map(({ kind, side, team, title }) => [kind, side, team, title])
 
-test("a kill belongs to the side of its killer", () => {
+test("a kill written down one by one is not told", () => {
   const kill = { kind: "KILL", atSeconds: 40, killer: seat("RED"), victim: seat("BLUE") } as const
-  assert.deepEqual(read([kill]), [["KILL", "RED", "A", null]])
+  assert.deepEqual(read([kill, kill]), [])
 })
 
-test("two kills of one second are two", () => {
-  const kill = { kind: "KILL", atSeconds: 40, killer: seat("RED"), victim: seat("BLUE") } as const
-  assert.equal(read([kill, kill]).length, 2)
-})
-
-test("an objective that names no side belongs to the side of who took it", () => {
-  assert.deepEqual(read([{ kind: "OBJECTIVE", atSeconds: 50, by: seat("BLUE") }]), [["OTHER", "BLUE", "B", null]])
+test("an objective belongs to the side that took it, never to a player", () => {
+  const taken = { kind: "OBJECTIVE", atSeconds: 50, side: "BLUE", by: seat("BLUE") } as const
+  assert.deepEqual(read([taken]), [["OTHER", "BLUE", "B", null]])
+  assert.equal(Object.hasOwn(withEvents([taken]).moments[0]!, "by"), false)
 })
 
 test("a note belongs to nobody and has its words", () => {

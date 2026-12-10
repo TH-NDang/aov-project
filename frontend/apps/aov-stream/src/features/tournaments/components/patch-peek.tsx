@@ -143,9 +143,7 @@ function PatchCard({ patchKey, known }: { patchKey: PatchKey; known: KnownPatch 
         </span>
         <span className="tn-entry-words">
           <small>
-            {[text("Bản cập nhật", "Game update"), known.season || (day && day.slice(0, 4))]
-              .filter(Boolean)
-              .join(" · ")}
+            {[text("Bản cập nhật", "Game update"), known.season || (day && day.slice(0, 4))].filter(Boolean).join(" ")}
           </small>
           <b>{title}</b>
           {date && <span className="tn-patch-card-on">{text(`Ra mắt ${date}`, `Out ${date}`)}</span>}

@@ -5,17 +5,19 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { scoreAfter } from "../../../lib/watch-place"
 import type { WatchMatch } from "../../../lib/watch-types"
+import { MvpFact } from "./competition-people"
 import type { RoomFacts } from "./watch-facts"
 import { WatchScore } from "./watch-score"
 import "./watch-top.css"
 
 /**
  * Over the video, what match it is: the way back up to its competition, both teams around the score as it is recorded,
- * then its round and how many games it is; a broadcast that is on says so. `ends` closes the line.
+ * then the best player of the match once it is named, its round and how many games it is; a broadcast that is on says
+ * so. `ends` closes the line.
  */
 export function WatchTop({ match, facts, ends }: { match: WatchMatch; facts: RoomFacts; ends?: ReactNode }) {
   const { text } = useStreamLocale()
-  const { up, round, bestOf } = facts
+  const { up, round, bestOf, mvp, honour } = facts
   const score = facts.score ?? scoreAfter(match, match.story.chapters.length)
   return (
     <div className="tn-room-top">
@@ -27,6 +29,11 @@ export function WatchTop({ match, facts, ends }: { match: WatchMatch; facts: Roo
       <WatchScore match={match} score={score} />
       <div className="tn-room-what">
         {match.live && <span className="tn-live">{text("Trực tiếp", "Live")}</span>}
+        {facts.score && mvp && (
+          <span className="tn-room-best">
+            <MvpFact honour={honour} player={mvp} />
+          </span>
+        )}
         <p>
           {round && <span>{round}</span>}
           <span>
