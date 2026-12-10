@@ -1804,9 +1804,17 @@ class DomainCoreIntegrationTest {
                 .containsEntry("needsReview", true).containsEntry("note", "Check in game.");
         assertThat(send(get(published), null, 200).get("price")).isNull();
 
+        assertThat((List<Map<String, Object>>) send(get(ROOT + "/hero-prices"), null, 200).get("prices"))
+                .noneMatch(entry -> hero.toString().equals(entry.get("heroId")));
+
         send(put(admin), Map.of("availability", "ON_SALE", "goldPrice", 13888, "voucherPrice", 359), 200);
         assertThat((Map<String, Object>) send(get(published), null, 200).get("price"))
                 .containsEntry("voucherPrice", 359).doesNotContainEntry("note", "Check in game.");
+        assertThat((List<Map<String, Object>>) send(get(ROOT + "/hero-prices"), null, 200).get("prices"))
+                .filteredOn(entry -> hero.toString().equals(entry.get("heroId"))).singleElement()
+                .satisfies(entry -> assertThat(entry).containsEntry("goldPrice", 13888)
+                        .containsEntry("voucherPrice", 359).doesNotContainKey("note"));
+        send(get(ROOT + "/hero-prices").param("at", "2020-01-01"), null, 400);
 
         // A later price adds a step, and an older view still sees what held then.
         send(put(admin), Map.of("availability", "ON_SALE", "goldPrice", 100, "capturedOn", "2020-01-10"), 200);

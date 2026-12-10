@@ -72,7 +72,7 @@ test("secondary media entries expose only explicit primary bindings and keep mis
 })
 
 test("one-preview media viewer preserves clicked alternatives, switches only mains, protects candidates and opens skins in place", async () => {
-  const dom = createWindow("http://localhost/hero/media")
+  const dom = createWindow("http://localhost/files?tab=heroes")
   let wide = true
   Object.defineProperty(dom.window, "matchMedia", {
     value: () => ({ matches: wide, addEventListener() {}, removeEventListener() {} }),
