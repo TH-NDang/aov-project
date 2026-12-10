@@ -32,7 +32,6 @@
   gap: 6px;
   text-shadow: 0 1px 12px var(--aov-bg);
 }
-
 /*
  * Phones: edge to edge and tall, the scene running up behind the clear header to the top of the screen, so the bar
  * floats over it until the page scrolls. A dim band at the top keeps the bar's buttons clear.
@@ -46,6 +45,9 @@
 .wiki-catalog-showcase[data-layout="compact"][data-short] {
   min-height: calc(var(--wiki-header-height) + 132px);
 }
+.wiki-catalog-showcase[data-layout="compact"][data-tall] {
+  min-height: calc(var(--wiki-header-height) + 368px);
+}
 .wiki-catalog-showcase[data-layout="compact"]::after {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--aov-bg) 45%, transparent), transparent 24%),
@@ -53,7 +55,9 @@
     linear-gradient(90deg, color-mix(in srgb, var(--aov-bg) 55%, transparent), transparent 55%);
 }
 .wiki-catalog-showcase[data-layout="compact"] .wiki-catalog-showcase-text {
+  min-width: 0;
   max-width: none;
+  flex: 1 1 auto;
 }
 
 /* Wide screens: a framed banner, its text placed where the page's scene leaves room for it. */
@@ -68,6 +72,9 @@
 }
 .wiki-catalog-showcase[data-layout="wide"][data-short] {
   min-height: 176px;
+}
+.wiki-catalog-showcase[data-layout="wide"][data-tall] {
+  min-height: 300px;
 }
 .wiki-catalog-showcase[data-layout="wide"][data-align="middle"] {
   align-items: center;
