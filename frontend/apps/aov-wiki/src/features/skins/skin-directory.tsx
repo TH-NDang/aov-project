@@ -193,11 +193,10 @@ export function SkinDirectory() {
       aria-busy={query.isPending}
     >
       <SkinShowcase skins={query.data?.items} count={query.data?.items.length} onOpen={open} />
-      <SkinReleases
-        skins={query.data?.items ?? []}
-        onOpen={open}
-        onShowMonths={view === "release" ? undefined : () => filters.setView("release")}
-      />
+      {/* The view by release opens on the same newest months, so the row would only repeat them there. */}
+      {view !== "release" && (
+        <SkinReleases skins={query.data?.items ?? []} onOpen={open} onShowMonths={() => filters.setView("release")} />
+      )}
       <SkinToolbar
         layout={layout}
         filters={filters}

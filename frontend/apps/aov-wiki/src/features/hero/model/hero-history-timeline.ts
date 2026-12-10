@@ -40,9 +40,16 @@ function patchDay(patch: WikiPatch | undefined, row: PatchChangeRow) {
   return code && DAY.test(code) ? code : null
 }
 
+/** Further apart than this, the recorded release and the patch that names it are two events, not one told twice. */
+const SAME_RELEASE_DAYS = 92
+
+const daysApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000
+
 /**
  * The release from the patch changes, dated by the recorded release of the market where there is one (the day a patch
  * came out can be another market's), or a release stop of its own where no patch change tells it (ADR-053).
+ * A hero that came out years before the patch naming its release (renamed and remade there, like Kaine from Batman)
+ * keeps that patch to the editors' moment of it: the release stop leaves the patch and its words behind.
  */
 function withRelease(recorded: Moment[], release: Release | null | undefined): Moment[] {
   if (!release) return recorded
@@ -53,9 +60,19 @@ function withRelease(recorded: Moment[], release: Release | null | undefined): M
       ...recorded,
       { key: "release", kind: "RELEASE", ...dated, title: "", images: [], sourceUrl: release.sourceUrl ?? undefined },
     ]
-  return recorded.map((moment, at) =>
-    at === index ? { ...moment, ...dated, sourceUrl: moment.sourceUrl ?? release.sourceUrl ?? undefined } : moment,
-  )
+  return recorded.map((moment, at) => {
+    if (at !== index) return moment
+    if (moment.date && daysApart(moment.date, release.releasedOn) > SAME_RELEASE_DAYS)
+      return {
+        key: "release",
+        kind: "RELEASE",
+        ...dated,
+        title: "",
+        images: [],
+        sourceUrl: release.sourceUrl ?? undefined,
+      }
+    return { ...moment, ...dated, sourceUrl: moment.sourceUrl ?? release.sourceUrl ?? undefined }
+  })
 }
 
 /**

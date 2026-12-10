@@ -416,7 +416,12 @@ export function SkinPreview({
                 {skin.release && (
                   <div>
                     <dt>{text("Ra mắt", "Released")}</dt>
-                    <dd>{releaseDateName(skin.release, text, scope.locale)}</dd>
+                    {/* An element, not bare text: rows whose value holds no element are hidden (see the stylesheet). */}
+                    <dd>
+                      <time dateTime={skin.release.releasedOn}>
+                        {releaseDateName(skin.release, text, scope.locale)}
+                      </time>
+                    </dd>
                   </div>
                 )}
                 {/* The row hides itself while no way to obtain the skin is recorded. */}

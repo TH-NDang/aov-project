@@ -216,7 +216,15 @@ export function SkinJumpStrip({
             title={has ? `${name} · ${count}` : name}
             onClick={() => onJump(target)}
           >
-            {rank ? <SkinRankPlate rank={rank} size={20} /> : key === "none" ? "?" : key}
+            {rank ? (
+              <SkinRankPlate rank={rank} size={20} />
+            ) : years && key === NO_RELEASE ? (
+              text("Chưa rõ", "Unknown")
+            ) : key === "none" ? (
+              "?"
+            ) : (
+              key
+            )}
             {counted && (
               <span className="wiki-skin-jump-count" aria-hidden="true">
                 {count}

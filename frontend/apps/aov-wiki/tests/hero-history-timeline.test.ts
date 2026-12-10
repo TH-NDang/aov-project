@@ -97,6 +97,31 @@ test("the market's recorded release dates the release told by the patch changes"
   )
 })
 
+test("a hero out years before the patch that renamed it keeps that patch for the rename", () => {
+  const rows: PatchChangeRow[] = [
+    { id: "release", patchVariantId: "p1", introducesHero: true, summary: "Thay cho Batman" },
+  ]
+  const renamed = entry({
+    id: "renamed",
+    kind: "RENAMED",
+    happenedOn: "2023-07-19",
+    patchVariantId: "p1",
+    formerName: "Batman",
+  })
+  const moments = heroTimeline(rows, [renamed], [patch("p1", "2023-07-19")], {
+    releasedOn: "2017-06-01",
+    datePrecision: "MONTH",
+    sourceUrl: "https://www.youtube.com/watch?v=trailer",
+  })
+  assert.deepEqual(
+    moments.map((moment) => [moment.kind, moment.date, moment.patchVariantId ?? null, moment.body ?? null]),
+    [
+      ["RELEASE", "2017-06-01", null, null],
+      ["RENAMED", "2023-07-19", "p1", null],
+    ],
+  )
+})
+
 test("a recorded release with no patch change makes a release stop of its own", () => {
   const moments = heroTimeline([], [entry({ id: "look", kind: "NEW_LOOK", happenedOn: "2020-03-01" })], [], {
     releasedOn: "2016-11-01",
