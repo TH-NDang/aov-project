@@ -132,12 +132,13 @@ public class PatchQueries implements PatchCatalog {
     public List<PublishedPatch> testServer(String region, String locale) {
         validateLocale(locale);
         var market = regions.select(region);
-        var current = gameplay.find(region, clock.instant());
+        Instant now = clock.instant();
+        var current = gameplay.find(region, now);
         if (current.isEmpty()) {
             return List.of();
         }
 
-        LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(market.timeZone())));
+        LocalDate today = LocalDate.ofInstant(now, ZoneId.of(market.timeZone()));
         return variants.findByTestOpenedOnIsNotNull().stream()
                 .filter(variant -> variant.getRulesetId().equals(current.get().rulesetId())
                         && variant.getRulesetOrdinal() > current.get().rulesetOrdinal()
