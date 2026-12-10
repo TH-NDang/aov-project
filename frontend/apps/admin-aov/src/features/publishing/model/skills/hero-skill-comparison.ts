@@ -134,10 +134,10 @@ function flattenFacts(value: unknown, id: string, label: string): Fact[] {
     return Object.entries(object).flatMap(([key, item]) =>
       noise.has(normalized(key))
         ? []
-        : flattenFacts(item, `${id}.${key}`, `${label} · ${skillComparisonFieldLabel(key)}`),
+        : flattenFacts(item, `${id}.${key}`, `${label} › ${skillComparisonFieldLabel(key)}`),
     )
   if (Array.isArray(value) && value.some((item) => record(item) || Array.isArray(item)))
-    return value.flatMap((item, index) => flattenFacts(item, `${id}.${index}`, `${label} · ${index + 1}`))
+    return value.flatMap((item, index) => flattenFacts(item, `${id}.${index}`, `${label} › ${index + 1}`))
   return value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)
     ? []
     : [{ id, label, value }]

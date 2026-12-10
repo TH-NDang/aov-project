@@ -184,7 +184,7 @@ test("an award recipient or team opens the final step of the tournament", () => 
 })
 
 test("a game MVP row names the match and the game number", () => {
-  assert.equal(mentionPlace(mention("GAME_MVP", { label: "SGP vs FL", gameNumber: 2 })), "SGP vs FL · Ván 2")
+  assert.equal(mentionPlace(mention("GAME_MVP", { label: "SGP vs FL", gameNumber: 2 })), "SGP vs FL, ván 2")
   assert.equal(mentionPlace(mention("AWARD_PLAYER", { label: null })), "Giải thưởng")
 })
 

@@ -66,7 +66,7 @@ export function SkillDetail({
         <div className="min-w-0 flex-1 space-y-0.5">
           <p className="type-meta">
             {skillLabel(skill)}
-            {variant && ` · ${variant}`}
+            {variant && ` (${variant})`}
           </p>
           <h4 className="type-section-title break-words">{name}</h4>
         </div>

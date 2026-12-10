@@ -22,6 +22,7 @@ import { StreamIcon } from "./stream-icon"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
 import "./reference-card.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 type CardProps = { entity: EntityReference; label: string; to: string }
 
@@ -81,28 +82,51 @@ function RecordLine({ preview }: { preview: ReferencePreview }) {
             : region)}
       </>
     )
-  const parts =
+  // Each fact after its small picture; the region's is its flag.
+  const where = region && { key: "region", icon: <RegionMark code={country} size={14} />, value: region }
+  const competition = latest?.competition && {
+    key: "competition",
+    icon: <StreamIcon name="trophy" size={13} />,
+    value: latest.competition,
+  }
+  const team = latest?.team?.name && {
+    key: "team",
+    icon: <StreamIcon name="shield" size={13} />,
+    value: latest.team.name,
+  }
+  const facts =
     kind === "COMPETITION"
       ? [
-          event?.startsOn || event?.endsOn ? dayRange(event.startsOn, event.endsOn) : null,
-          codeName(TIER_NAMES, event?.tier, text),
-          region,
+          (event?.startsOn || event?.endsOn) && {
+            key: "days",
+            icon: <StreamIcon name="calendar" size={13} />,
+            value: dayRange(event.startsOn, event.endsOn),
+          },
+          codeName(TIER_NAMES, event?.tier, text) && {
+            key: "tier",
+            icon: <StreamIcon name="star" size={13} />,
+            value: codeName(TIER_NAMES, event?.tier, text),
+          },
+          where,
         ]
       : kind === "TEAM"
-        ? [region, competitions > 0 && count, latest?.competition]
+        ? [
+            where,
+            competitions > 0 && { key: "count", icon: <StreamIcon name="list" size={13} />, value: count },
+            competition,
+          ]
         : kind === "PLAYER"
-          ? [latest?.team?.name ?? region, latest?.competition]
+          ? [team || where, competition]
           : [
-              latest?.roles.map((role) => text(personRoleLabels[role], personRoleEnglish[role])).join(", "),
-              latest?.team?.name,
-              latest?.competition,
+              latest?.roles.length && {
+                key: "roles",
+                icon: <StreamIcon name="user" size={13} />,
+                value: latest.roles.map((role) => text(personRoleLabels[role], personRoleEnglish[role])).join(", "),
+              },
+              team,
+              competition,
             ]
-  return (
-    <>
-      {region && kind !== "PERSON" && <RegionMark code={country} size={16} />}
-      {parts.filter(Boolean).join(" · ")}
-    </>
-  )
+  return <MetaFacts facts={facts} />
 }
 
 /** An entry of the game, which opens on the Wiki. */

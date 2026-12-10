@@ -54,7 +54,7 @@ export function ProfilePicker({
         {options.map((row) => (
           <option value={row.id} key={row.id}>
             {row.content?.name || row.code}
-            {row.lastActiveOn ? ` · ${formatDate(row.lastActiveOn)}` : ""}
+            {row.lastActiveOn ? ` (${formatDate(row.lastActiveOn)})` : ""}
           </option>
         ))}
       </NativeSelect>

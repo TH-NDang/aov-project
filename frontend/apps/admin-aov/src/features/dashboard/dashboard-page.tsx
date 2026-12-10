@@ -136,7 +136,7 @@ export function DashboardPage() {
             value: badges.data?.totalElements,
             hint: "Tên và biểu tượng",
             icon: NAV_ICONS.badges,
-            to: "/hero/media?tab=badges",
+            to: "/files?tab=badges",
           },
         ]
       : []),
@@ -282,8 +282,8 @@ export function DashboardPage() {
                     <div className="flex items-baseline justify-between gap-2 text-sm">
                       <span>{row.label}</span>
                       <span className="text-muted-foreground tabular-nums">
-                        {formatNumber(row.done)}/{formatNumber(row.total)} ·{" "}
-                        <span className="text-foreground">{percent}%</span>
+                        {formatNumber(row.done)}/{formatNumber(row.total)}{" "}
+                        <span className="text-foreground">({percent}%)</span>
                       </span>
                     </div>
                     <Progress value={percent} aria-label={`${row.label}: ${percent}%`} />
@@ -371,7 +371,7 @@ function CurrentPatchCard({ locale }: { locale: string }) {
       <CardHeader>
         <CardTitle>Patch hiện tại</CardTitle>
         <CardDescription>
-          {market ? `${market.displayName} · ${season?.displayName ?? "Chưa gắn mùa"}` : "—"}
+          {market ? `${market.displayName}, ${season?.displayName ?? "chưa gắn mùa"}` : "—"}
         </CardDescription>
         <CardAction>
           <CalendarClock className="size-4 text-muted-foreground" />

@@ -69,6 +69,7 @@ export function EntrySourceLine({
   teamId: string
   placeOnly?: boolean
 }) {
+  const { text } = useStreamLocale()
   const entrant = view.content.plan.entrants.find((line) => line.teamId === teamId)
   const source = entrant && entrantSource(entrant, view.qualification)
   if (!entrant?.source || !source) return null
@@ -77,7 +78,7 @@ export function EntrySourceLine({
       <PlaceMark place={entrant.source.place} placeTo={entrant.source.placeTo} of={source.name} />
       {!placeOnly && (
         <>
-          {" · "}
+          {text(" tại ", " at ")}
           <QualificationName competition={source} />
         </>
       )}

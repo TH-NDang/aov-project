@@ -149,7 +149,7 @@ export function ImportContextPicker({
             {value.seasonName} / {value.patchCode}
           </span>
           {suggested && (
-            <span className="text-muted-foreground"> · patch đang áp dụng ở {suggested}, đổi được ở trên</span>
+            <span className="text-muted-foreground"> (patch đang áp dụng ở {suggested}, đổi được ở trên)</span>
           )}
         </p>
       )}

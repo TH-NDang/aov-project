@@ -7,9 +7,11 @@ import { PlayerMark } from "./player-mark"
 import { RegionMark } from "./region-mark"
 import { StreamImage } from "./stream-image"
 import { useStreamLocale } from "./stream-locale"
+import { StreamIcon } from "./stream-icon"
 import { participantPath } from "../lib/participant-model"
 import { participantsQuery } from "../lib/tournament-api"
 import "./participant-list.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /** One team or player: its mark, its name, and where it plays. */
 export function ParticipantCard({ item }: { item: CompetitionParticipant }) {
@@ -32,16 +34,29 @@ export function ParticipantCard({ item }: { item: CompetitionParticipant }) {
         </Link>
         <small>
           {region && <RegionMark code={item.country} size={16} />}
-          {item.kind === "PERSON"
-            ? [
-                item.roles.map((role) => text(personRoleLabels[role], personRoleEnglish[role])).join(", "),
-                item.team?.shortName || item.team?.name,
-              ]
-                .filter(Boolean)
-                .join(" · ") || count
-            : item.kind === "PLAYER" && item.team
-              ? item.team.shortName || item.team.name
-              : count}
+          {item.kind === "PERSON" ? (
+            item.roles.length > 0 || item.team ? (
+              <MetaFacts
+                facts={[
+                  item.roles.length > 0 && {
+                    key: "roles",
+                    value: item.roles.map((role) => text(personRoleLabels[role], personRoleEnglish[role])).join(", "),
+                  },
+                  item.team && {
+                    key: "team",
+                    icon: <StreamIcon name="shield" size={13} />,
+                    value: item.team.shortName || item.team.name,
+                  },
+                ]}
+              />
+            ) : (
+              count
+            )
+          ) : item.kind === "PLAYER" && item.team ? (
+            item.team.shortName || item.team.name
+          ) : (
+            count
+          )}
         </small>
       </span>
     </li>

@@ -8,6 +8,7 @@ import { dayRange } from "../../../components/community-ui"
 import { LANE_NAMES } from "../../../lib/tournament-model"
 import { memberName, memberWords, STANDING_NAMES, type RosterGroup } from "../model/team-roster-model"
 import "./team-roster.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * Members of a team by their standing, a row each: lane, name, role. `titled` gives the list a heading of its own where
@@ -40,7 +41,14 @@ export function TeamRoster({
                 {rows.map(({ member, note, bench }, index) => {
                   const lane = member.lane
                   const dates = member.startsOn || member.endsOn ? dayRange(member.startsOn, member.endsOn) : ""
-                  const detail = [note, dates].filter(Boolean).join(" · ")
+                  const detail = (note || dates) && (
+                    <MetaFacts
+                      facts={[
+                        note && { key: "note", value: note },
+                        dates && { key: "dates", icon: <StreamIcon name="calendar" size={12} />, value: dates },
+                      ]}
+                    />
+                  )
                   const { role, captain } = memberWords(member, text)
                   return (
                     <li key={index} data-bench={bench || undefined}>

@@ -35,21 +35,19 @@ export function WarehousePatchContext({
       .filter((variant) => variant.rulesetId === rulesetId && variant.status === "PUBLISHED")
       .sort((a, b) => b.rulesetOrdinal - a.rulesetOrdinal) ?? []
   const baselineLabel =
-    baselineMode === "inherited"
-      ? "Chưa rõ patch · giữ theo bản nhập dữ liệu trước"
-      : "Chưa rõ patch · bản nhập dữ liệu"
+    baselineMode === "inherited" ? "Chưa rõ patch, giữ theo bản nhập dữ liệu trước" : "Chưa rõ patch, bản nhập dữ liệu"
   const unknownLabel = allowUnknownPatch
-    ? "Chưa rõ patch · hồ sơ lưu trữ"
+    ? "Chưa rõ patch, hồ sơ lưu trữ"
     : baselineMode
       ? baselineLabel
-      : "Chưa rõ patch · giữ bản nháp"
+      : "Chưa rõ patch, giữ bản nháp"
   if (compact) {
     const variant = variants.find((option) => option.id === value)
     const season = variant && overview.data?.seasons.find((option) => option.id === variant.seasonId)
     return (
       <p role="status" className="type-body">
         {value
-          ? [season?.displayName, variant?.patchCode ?? "Patch đã chọn"].filter(Boolean).join(" · ")
+          ? [season?.displayName, variant?.patchCode ?? "Patch đã chọn"].filter(Boolean).join(", ")
           : (emptyLabel ?? unknownLabel)}
         {overview.isError && <span className="type-meta block">Chưa tải được danh sách patch.</span>}
       </p>
@@ -71,7 +69,7 @@ export function WarehousePatchContext({
           const season = overview.data?.seasons.find((season) => season.id === variant.seasonId)
           return (
             <option key={variant.id} value={variant.id}>
-              {season?.displayName ? `${season.displayName} · ` : ""}
+              {season?.displayName ? `${season.displayName}, ` : ""}
               {variant.patchCode}
             </option>
           )

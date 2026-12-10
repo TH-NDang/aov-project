@@ -53,7 +53,7 @@ test("the fields add up what the places, every match of the plan and the awards 
   const { container, unmount } = await render(<Fields start={plan} sent={sent} />)
   // Three group matches each split 30 between their teams, whatever the score.
   assert.match(sum(container), /theo hạng 100 \+ theo kết quả trận 90 \+ giải cá nhân 5 = 195/)
-  assert.match(container.textContent ?? "", /3 trận trong lịch · cả bảng 90/)
+  assert.match(container.textContent ?? "", /3 trận trong lịch, cả bảng 90/)
 
   // A win 2-0 paid more than a 2-1 makes what the matches pay a range.
   const winner = container.querySelector<HTMLInputElement>('input[aria-label="Đội thắng 2–0 nhận"]')!

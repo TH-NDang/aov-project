@@ -404,8 +404,7 @@ function SecondaryPage({ kind }: { kind: SecondaryKind }) {
             <span>
               {visible.length} / {scopedRecords.length} {secondaryNames[kind]}
             </span>
-            <span aria-hidden>·</span>
-            <Languages className="size-3.5" />
+            <Languages className="ms-2 size-3.5" />
             <span>
               {
                 scopedRecords.filter((entry) =>

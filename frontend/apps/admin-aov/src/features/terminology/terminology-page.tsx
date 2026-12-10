@@ -570,7 +570,7 @@ export function TerminologyPage() {
                           ]),
                         ].map((code) => (
                           <option key={code} value={code}>
-                            {languageOptions.find((o) => o.value === code)?.label ?? code} · {code}
+                            {languageOptions.find((o) => o.value === code)?.label ?? code} ({code})
                           </option>
                         ))}
                       </NativeSelect>

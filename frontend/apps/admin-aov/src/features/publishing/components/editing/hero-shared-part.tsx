@@ -144,7 +144,7 @@ export function HeroSharedPart({
     if (current && (await leave())) void navigate(heroPageLocation(holder.id, new URLSearchParams(), current.id))
   }
 
-  const summary = [saved.name, saved.title].filter(Boolean).join(" · ")
+  const summary = [saved.name, saved.title].filter(Boolean).join(", ")
   if (!canWrite) return summary ? <p className="type-meta">Phần chung: {summary}</p> : null
 
   return (
@@ -160,7 +160,7 @@ export function HeroSharedPart({
       >
         <Pencil className="size-4 shrink-0" />
         <span className="type-body shrink-0">Phần chung</span>
-        {summary && <span className="type-meta truncate">· {summary}</span>}
+        {summary && <span className="type-meta truncate">{summary}</span>}
         {draft && (
           <span className="size-1.5 shrink-0 rounded-full bg-(--aov-warning)" aria-label="Có bản nháp đang mở" />
         )}
@@ -219,7 +219,7 @@ export function HeroSharedPart({
                     <div className="flex items-center justify-between gap-1">
                       <span className="type-meta truncate">
                         {label}
-                        {images[role] && images[role] !== cards[role] ? " · mới" : ""}
+                        {images[role] && images[role] !== cards[role] ? " (mới)" : ""}
                       </span>
                       <Button
                         type="button"

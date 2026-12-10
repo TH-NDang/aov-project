@@ -138,11 +138,11 @@ function splitTraits(unit: Unit, index: GuideIndex) {
 export function UnitTraits({ unit, index, as }: { unit: Unit; index: GuideIndex; as: "icons" | "names" | "tags" }) {
   const { locale } = useWikiContext()
   const { factions, classes } = splitTraits(unit, index)
-  // Names read as one line of text; tags wrap freely, so neither needs the divider the icons use.
+  // Names read as one line of text, apart by commas; tags wrap freely, so neither needs the divider the icons use.
   if (as === "names")
     return (
       <span className="wiki-guide-unit-traits" data-as={as}>
-        {[...factions, ...classes].map((trait) => trait.name).join(" · ")}
+        {[...factions, ...classes].map((trait) => trait.name).join(", ")}
       </span>
     )
   const part = (traits: Trait[], kind: string) =>

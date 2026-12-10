@@ -79,7 +79,7 @@ export function changedRows(
         keys.delete("percentValue")
         if (reading.before !== reading.after)
           rows.push({
-            label: [...path, fieldLabels.baseValue].join(" · "),
+            label: [...path, fieldLabels.baseValue].join(" › "),
             field: "baseValue",
             before: reading.before,
             after: reading.after,
@@ -116,7 +116,7 @@ export function changedRows(
         const newOrder = [...next.keys()].filter((id) => prev.has(id))
         if (!sameDraftValue(oldOrder, newOrder))
           rows.push({
-            label: [...path, "Thứ tự"].join(" · "),
+            label: [...path, "Thứ tự"].join(" › "),
             field: "displayOrder",
             before: oldOrder.map((id) => prev.get(id)!.name),
             after: newOrder.map((id) => next.get(id)!.name),
@@ -129,7 +129,7 @@ export function changedRows(
         return
       }
     }
-    rows.push({ label: path.join(" · ") || "Nội dung", field, before: left, after: right })
+    rows.push({ label: path.join(" › ") || "Nội dung", field, before: left, after: right })
   }
   visit(before, after, "", [])
   return rows
@@ -269,7 +269,7 @@ export function HeroDraftChanges({
         </SheetTrigger>
         <SheetContent className="@container w-full gap-0 sm:max-w-2xl">
           <SheetHeader className="shrink-0 border-b pr-12">
-            <SheetTitle>Thay đổi trong nháp · {name}</SheetTitle>
+            <SheetTitle>Thay đổi trong nháp: {name}</SheetTitle>
             <SheetDescription>Bản #{revisionNo}</SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">

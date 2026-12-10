@@ -58,7 +58,7 @@ export function SkillImageTray({
         <div key={slot} className="space-y-1.5">
           <p className={cn("type-meta", slot === current && "text-foreground")}>
             {slotName(slot)}
-            {slot === current && " · cùng ô với chiêu đang chọn"}
+            {slot === current && " (cùng ô với chiêu đang chọn)"}
           </p>
           <ul className="flex flex-wrap gap-1">
             {images

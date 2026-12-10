@@ -75,7 +75,7 @@ export function HeroFormSwitcher({
           >
             {choice.role && <HeroRoleIcon role={choice.role} size={16} />}
             <span className="type-body">{choice.label}</span>
-            {choice.form && !choice.form.published && <span className="type-meta">· chưa xuất bản</span>}
+            {choice.form && !choice.form.published && <span className="type-meta">(chưa xuất bản)</span>}
             {choice.form?.draftOpen && (
               <span className="size-1.5 shrink-0 rounded-full bg-(--aov-warning)" aria-label="Có bản nháp đang mở" />
             )}
@@ -153,7 +153,7 @@ export function HeroFormsDialog({
             <li key={row.id} className="flex items-center gap-2 rounded-md border px-3 py-2">
               <span className="type-body min-w-0 flex-1 truncate">
                 {index + 1}. {row.code}
-                {index === 0 && <span className="type-meta"> · mặc định</span>}
+                {index === 0 && <span className="type-meta"> (mặc định)</span>}
               </span>
               <Button
                 type="button"

@@ -110,10 +110,11 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - `/hero` mở bằng phần trưng bày (`HeroShowcase` trong `src/features/hero/components/hero-showcase.tsx`, dựng trên
   `CatalogShowcase` của `src/components/catalog-showcase.tsx`, khung chung của mọi trang danh sách: Trang phục, bốn phần
   kho, Ghi chú cập nhật, Thuật ngữ). Khung chỉ lo tiêu đề, số mục, viên phiên bản và lớp tối; cảnh luôn phủ cả banner
-  và mỗi trang tự dựng cảnh của mình, không lặp khuôn. Trên wide, `align` đặt chữ theo cảnh: giữa mép trái (Tướng, kho),
-  góc trên trái (Ghi chú cập nhật), góc dưới trái (Trang phục) hoặc chính giữa (Thuật ngữ), lớp tối đi theo chỗ chữ. Trên
+  và mỗi trang tự dựng cảnh của mình, không lặp khuôn. Trên wide, `align` đặt chữ theo cảnh: giữa mép trái (Tướng, kho, Ghi chú cập nhật),
+  góc dưới trái (Trang phục) hoặc chính giữa (Thuật ngữ), lớp tối đi theo chỗ chữ. Trên
   compact, banner cao (thanh đầu trang cộng 236px) và cảnh chạy lên tận mép trên màn hình, sau thanh trong suốt; chữ ở
-  chân banner. Chữ chỉ có tiêu đề và số tướng
+  chân banner. Trang nào cần thêm phần bấm được (Ghi chú cập nhật) đặt nó dưới tiêu đề, trong cột chữ, vì cảnh bị trình
+  đọc màn hình bỏ qua; `tall` cho banner cao hơn (300px trên wide, thanh đầu trang cộng 368px trên compact). Chữ chỉ có tiêu đề và số tướng
   (trên compact header đã ghi tên trang nên chỉ còn số tướng). Phiên bản dữ liệu là một viên kính mờ (`appearance="pill"`
   của `WikiVersionPicker`) ghim ở góc trên phải banner trên wide, cạnh số tướng trên compact. Phía sau là một bức tường chân dung phủ
   cả banner, kể cả sau chữ: 16 dải ảnh dọc cắt từ ảnh `PORTRAIT` để thấy mặt tướng, mỗi dải bắt đầu ở một độ cao khác nhau
@@ -161,13 +162,19 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   điện thoại là drawer "Xếp theo"), cách đang dùng có dấu tích, không dùng ô chọn mặc định của trình duyệt. Menu chỉ hiện
   những cách xếp có dữ liệu: Tên A–Z (mặc định), Độ khó (nhóm
   Dễ/Trung bình/Khó theo `difficulty` của danh sách, thang 10), Bậc và Tỉ lệ thắng (từ `GET /hero-rankings`, chỉ khi có
-  bảng xếp hạng đã xác nhận; tướng có hình thái lấy dòng của hình thái mặc định). Tướng chưa có dữ liệu xếp cuối, trong
-  ô "Chưa có". Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
+  bảng xếp hạng đã xác nhận; tướng có hình thái lấy dòng của hình thái mặc định), Giá vàng và Giá quân huy (từ
+  `GET /hero-prices`, giá hôm nay của thị trường). Tướng chưa có dữ liệu xếp cuối, trong ô "Chưa có".
+- Xếp theo giá (`sort=gold`, `sort=voucher`): rẻ trước, mỗi mức giá mở bằng một ô mục lục có hình đồng vàng hay thẻ quân
+  huy của game (`GameCurrencyIcon`) trên số tiền; cùng mức thì xếp theo tiền còn lại rồi theo tên. Sau đó là ô "Chưa mở
+  bán", "Sắp ra mắt" và cuối cùng "Chưa có giá". Trong lúc xếp theo giá, dòng vai trò của thẻ tướng thành dòng giá
+  (tiền đang xếp đứng trước), vì điện thoại không có khung xem nhanh; thẻ hẹp chỉ còn tên và giá, hai số tự xuống dòng
+  khi thẻ quá hẹp. Nút "Xếp theo" chỉ ghi hình tiền + "Giá" để vừa một hàng với tiêu đề trên điện thoại; menu ghi đủ. Tên xếp và nhóm theo tên đang hiển thị, không theo mã: bỏ dấu, Đ tính như D, so sánh theo ngôn ngữ đang
   chọn, nên Triệu Vân nằm ở T.
 - Trên compact, khi xếp theo tên và không lọc, một cột chữ cái nằm ở mép phải lúc lưới đang trên màn hình: chạm hoặc
   vuốt dọc cột để nhảy tới chữ đó, chữ đang chọn hiện lớn bên cạnh ngón tay.
-- Trên desktop có chuột, rê lên thẻ khoảng 0,35 giây mở khung xem nhanh bên phải thẻ: vai trò, vị trí, độ khó và, khi có
-  bảng xếp hạng, bậc cùng tỉ lệ thắng, chọn, cấm.
+- Trên desktop có chuột, rê lên thẻ khoảng 0,35 giây mở khung xem nhanh bên phải thẻ: vai trò, vị trí, độ khó, giá
+  (hình đồng vàng + số, hình quân huy + số; "Chưa mở bán"/"Sắp ra mắt" khi cửa hàng chưa bán; không có dòng khi chưa có
+  giá) và, khi có bảng xếp hạng, bậc cùng tỉ lệ thắng, chọn, cấm.
 - Danh sách lấy các tướng đã xuất bản từ API public `GET /api/wiki/v1/heroes?region=VN&locale=vi-VN&size=100&page=0`. Nếu có nhiều trang, chương trình đọc tiếp trước khi lọc; số lượng kết quả được tính từ dữ liệu thực tế, không cố định theo một bộ mẫu. Mỗi mục có thể kèm trường `portrait` để dùng ảnh `PORTRAIT` ngay từ API danh sách, không cần tải chi tiết từng tướng chỉ để lấy ảnh.
 - TanStack Query giữ dữ liệu danh sách và chi tiết ở trạng thái mới trong 60 giây, dùng chung danh sách khi chuyển giữa thư viện và chi tiết. Khi lỗi có nút thử lại; khi chưa có dữ liệu hoặc không khớp bộ lọc có trạng thái riêng, không thay bằng tướng mẫu.
 - Danh sách gọi trang 1 và trang 2 cùng lúc (`ahead` của `wikiGetPages`), vì số tướng vượt một trang 100.
@@ -353,16 +360,22 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 
 ## Ghi chú cập nhật
 
-- `/updates` mở bằng phần trưng bày (`UpdatesShowcase` trong `src/features/updates/updates-showcase.tsx`): tiêu đề và số
-  bản cập nhật ở góc trên trái, bên dưới là dòng thời gian của năm bản mới nhất trải hết bề ngang, bản cũ bên trái. Mỗi bản là một mốc trên đường xám, ngày
-  ("29/09") ở dưới, phía trên là mặt vài tướng bản đó thay đổi (bốn trên wide, ba trên compact, thêm "+N"), viền xám; bản đang áp dụng có chấm vàng đậm và nhịp sáng chậm. Đường tự vẽ từ trái rồi các mốc lần lượt hiện
-  (tắt khi giảm chuyển động). Ghi chú của mỗi mốc là đúng truy vấn hàng bên dưới dùng nên không tốn thêm request. Trang
+- `/updates` mở bằng phần trưng bày (`UpdatesShowcase` trong `src/features/updates/updates-showcase.tsx`), một tâm điểm
+  về bản đang áp dụng (bản mới nhất khi chưa bản nào được đánh dấu; chủ dự án chọn hướng A ngày 10/12/2026): các tướng
+  bản đó thay đổi đứng thành thẻ ảnh dọc ở phần banner không có chữ (sáu trên wide, năm trên máy tính bảng và
+  compact, bốn khi cửa sổ chỉ rộng khoảng 900px, thay đổi mạnh nhất trước),
+  so le chiều cao, mờ dần như sương ở chân, mỗi thẻ có dấu loại thay đổi trên nền tối có viền xám (trên wide đặt cao hơn lớp tối ở
+  chân banner); dưới tiêu đề và số bản
+  cập nhật là một thẻ khung góc vát (viền xám chạy cả qua hai góc vát) ghi trạng thái (Đang áp dụng / Mới nhất) cạnh nhãn mùa, tên bản, ngày, số tướng và mỗi loại thay đổi thành một
+  dấu kèm số, và "Xem chi tiết"; bấm thẻ mở bản đó. Trên điện thoại các thẻ ảnh chiếm phần trên banner sau header trong
+  suốt (tối bớt chỗ chữ của header) và dừng trên số bản cập nhật, thẻ khung rộng hết bề ngang bên dưới. Ghi chú dùng đúng truy vấn của hàng bản đó bên dưới nên không tốn
+  thêm request; lúc đang tải thẻ khung chỉ có tên và ngày. Các thẻ ảnh lần lượt hiện lên (tắt khi giảm chuyển động). Trang
   liệt kê các bản cập nhật đã công bố theo mùa, mới nhất lên
   trước. Mỗi bản là một hàng (chủ dự án yêu cầu thiết kế lại, 29/11/2026): bên trái là ngày lớn (dd/mm) và năm nhỏ bên
   dưới; giữa là tên bản kèm nhãn Đang áp dụng, tóm tắt của chính bản đó (`summary`, tối đa hai dòng), rồi số tướng và
   mỗi loại thay đổi thành một dấu kèm số (tên loại nằm trong chú thích và cho trình đọc màn hình); bên phải là ảnh các
   tướng thay đổi xếp theo loại, mỗi ảnh có dấu loại ở góc, thêm "+N" khi nhiều. Rê chuột lên một dấu loại thì một thẻ nhỏ (`WikiTip`, `src/components/wiki-tip.tsx`) ghi tên loại, số tướng và tên các tướng (sáu tên, rồi "và N tướng khác"); lên một mặt tướng thì thẻ ghi tên tướng và loại thay đổi. Trên điện thoại ngày vẫn ở cột trái, ảnh
-  xuống dưới phần chữ (sáu ảnh). Hàng hiện dần khi cuộn.
+  xuống dưới phần chữ (sáu ảnh 30px; điện thoại hẹp hơn 360px đưa "+N" xuống dòng thay vì tràn mép). Hàng hiện dần khi cuộn.
 - `/updates/:code` hiển thị thay đổi của một bản, chia theo Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ và chỉ giữ nhóm
   có dữ liệu. Nguồn lấy từ `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Trên wide đầu trang có
   breadcrumb Trang chủ › Ghi chú cập nhật › tên bản, ngày và nguồn công bố; mục lục các tướng và mục thay đổi dính bên phải (dấu loại cạnh mỗi tên có thẻ ghi tên loại khi rê chuột), tô sáng mục

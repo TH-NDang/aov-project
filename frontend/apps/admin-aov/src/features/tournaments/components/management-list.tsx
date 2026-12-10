@@ -100,7 +100,7 @@ export function ManagementFooter({
       <div className="border-t px-3 py-3 @3xl:px-4">
         <p className="type-meta tabular-nums" role="status">
           {rows.length < count ? `${rows.length} trong ${count} ${noun}` : `${count} ${noun}`}
-          {count !== total && <span> · Tổng {total}</span>}
+          {count !== total && <span> (tổng {total})</span>}
         </p>
       </div>
     </>

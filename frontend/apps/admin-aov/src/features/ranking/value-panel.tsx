@@ -138,10 +138,10 @@ function ValueBody({
           <HeroFace code={hero.heroCode} name={hero.nameOnScreen} heads={heads} className="size-10" />
           <div className="min-w-0">
             <SheetTitle>
-              {hero.nameOnScreen} · {info.label}
+              {hero.nameOnScreen}: {info.label}
             </SheetTitle>
             <SheetDescription className="type-meta">
-              {ROLE_LABELS[hero.roleOnScreen]} · <code>{hero.heroCode}</code>
+              {ROLE_LABELS[hero.roleOnScreen]} (<code>{hero.heroCode}</code>)
             </SheetDescription>
           </div>
         </div>
@@ -227,7 +227,7 @@ function ValueBody({
               )}
             </div>
             <p className="type-meta text-muted-foreground">
-              Trang {image.pageNo}, {BOARD_LABELS[image.board]} · {image.fileName} · x {value.source.x}, y{" "}
+              Trang {image.pageNo}, {BOARD_LABELS[image.board]}, tệp {image.fileName}, ở x {value.source.x}, y{" "}
               {value.source.y}
             </p>
           </>
@@ -266,7 +266,7 @@ function ValueBody({
               <SelectContent>
                 {options.map((option) => (
                   <SelectItem key={option.heroId} value={option.heroId}>
-                    {option.nameOnScreen} · {ROLE_LABELS[option.roleOnScreen]}
+                    {option.nameOnScreen} ({ROLE_LABELS[option.roleOnScreen]})
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -341,7 +341,7 @@ function ValueBody({
             <DialogHeader>
               <DialogTitle>{image.fileName}</DialogTitle>
               <DialogDescription>
-                {hero.nameOnScreen} · {info.label}: khung vàng là vùng đọc giá trị.
+                {hero.nameOnScreen} ({info.label}): khung vàng là vùng đọc giá trị.
               </DialogDescription>
             </DialogHeader>
             <EvidenceCrop

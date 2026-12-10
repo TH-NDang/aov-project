@@ -14,6 +14,7 @@ import { activityLabel } from "@/features/tournaments/model/record-reason"
 import { pageApi, pageError, pageKeys } from "../api/page-api"
 import { CreateProfileSheet } from "./create-profile-sheet"
 import { ProfileTypeIcon } from "./profile-icons"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 /**
  * Finds a profile page by name, most recently active first, with a quick create for someone who has no page yet.
@@ -134,7 +135,15 @@ export function PageSearchDialog({
                   <span className="min-w-0 flex-1">
                     <span className="type-body block">{profile.content?.name || profile.code}</span>
                     <span className="type-meta block">
-                      {profileKindLabels[profile.kind]} · {profile.published ? "Đã xuất bản" : "Bản nháp"}
+                      <MetaFacts
+                        look="chips"
+                        facts={[
+                          { key: "kind", value: profileKindLabels[profile.kind] },
+                          profile.published
+                            ? { key: "state", value: "Đã xuất bản", tone: "good" }
+                            : { key: "state", value: "Bản nháp", tone: "warn" },
+                        ]}
+                      />
                     </span>
                     {profile.lastActiveOn && (
                       <span className="type-meta block">{activityLabel(profile.lastActiveOn)}</span>

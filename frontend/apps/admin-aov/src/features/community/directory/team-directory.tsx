@@ -201,8 +201,8 @@ function TeamCard({
       {starters.length ? (
         <div className="min-w-0 space-y-1.5">
           <p className="type-meta truncate">
-            Đội hình · {team.lineupTournament?.name}
-            {bench > 0 && ` · ${bench} dự bị`}
+            Đội hình ở {team.lineupTournament?.name}
+            {bench > 0 && `, ${bench} dự bị`}
           </p>
           <ul className="grid grid-cols-5 gap-1.5">
             {starters.map((member) => (

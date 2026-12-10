@@ -134,7 +134,7 @@ export function OrganizationDirectory({ access }: { access: Access }) {
     <DirectoryShell
       section={directorySections[5]}
       access={access}
-      summary={rows.length ? `${rows.length} tổ chức · ${totalTournaments} giải đã gắn đơn vị tổ chức` : undefined}
+      summary={rows.length ? `${rows.length} tổ chức, ${totalTournaments} giải đã gắn đơn vị tổ chức` : undefined}
     >
       <DirectoryBody
         query={pages}
@@ -204,7 +204,7 @@ export function OrganizationDirectory({ access }: { access: Access }) {
                 <div className="flex items-center gap-3 @3xl:w-44 @3xl:flex-col @3xl:items-start @3xl:gap-1">
                   <span className="type-body tabular-nums whitespace-nowrap">
                     {stats?.tournaments ?? 0} giải
-                    {stats?.firstYear ? ` · ${yearRange(stats.firstYear, stats.lastYear)}` : ""}
+                    {stats?.firstYear ? ` (${yearRange(stats.firstYear, stats.lastYear)})` : ""}
                   </span>
                   <Tiers stats={stats} />
                 </div>
@@ -235,7 +235,7 @@ export function CircuitDirectory({ access }: { access: Access }) {
     <DirectoryShell
       section={directorySections[6]}
       access={access}
-      summary={rows.length ? `${rows.length} hệ thống giải · ${totalTournaments} mùa giải` : undefined}
+      summary={rows.length ? `${rows.length} hệ thống giải, ${totalTournaments} mùa giải` : undefined}
     >
       <DirectoryBody
         query={pages}
@@ -291,7 +291,7 @@ export function CircuitDirectory({ access }: { access: Access }) {
                     </h2>
                     <p className="type-body tabular-nums">
                       {stats?.tournaments ?? 0} mùa giải
-                      {stats?.firstYear ? ` · ${yearRange(stats.firstYear, stats.lastYear)}` : ""}
+                      {stats?.firstYear ? ` (${yearRange(stats.firstYear, stats.lastYear)})` : ""}
                     </p>
                     <Tiers stats={stats} />
                   </div>

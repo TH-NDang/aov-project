@@ -22,6 +22,8 @@ import {
 } from "../model/hero-stat-analysis"
 import { StatLevel } from "./hero-stat-panel"
 import "./hero-stat-sheet.css"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { HeroGlyph } from "../../../components/hero-glyph"
 
 type Peers = "ALL" | "ROLE"
 
@@ -70,9 +72,7 @@ export function HeroStatSheet({
   const rolesById = useRolesById()
   const name = hero.content.profile?.name ?? hero.code
   const roles = hero.content.profile?.roles ?? []
-  const roleNames = localizedHeroOptions(HERO_ROLES, locale)
-    .filter((role) => roles.includes(role.value))
-    .map((role) => role.label)
+  const roleOptions = localizedHeroOptions(HERO_ROLES, locale).filter((role) => roles.includes(role.value))
   const others = (index.data?.heroes ?? []).filter(
     (peer) =>
       peer.id !== hero.id &&
@@ -98,9 +98,7 @@ export function HeroStatSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="wiki-stat-sheet" showCloseButton={false}>
         <div className="wiki-stat-sheet-head">
-          <DialogTitle>
-            {text("Chỉ số", "Stats")} · {name}
-          </DialogTitle>
+          <DialogTitle>{text(`Chỉ số của ${name}`, `${name}'s stats`)}</DialogTitle>
           {!compact && (
             <DialogClose className="wiki-stat-sheet-close" aria-label={text("Đóng", "Close")}>
               <WikiIcon name="close" size={18} />
@@ -118,9 +116,15 @@ export function HeroStatSheet({
             <button type="button" aria-pressed={peers === "ALL"} onClick={() => setPeers("ALL")}>
               {text("Mọi tướng", "All heroes")}
             </button>
-            {roleNames.length > 0 && (
+            {roleOptions.length > 0 && (
               <button type="button" aria-pressed={peers === "ROLE"} onClick={() => setPeers("ROLE")}>
-                {roleNames.join(" · ")}
+                <MetaFacts
+                  facts={roleOptions.map((role) => ({
+                    key: role.value,
+                    value: role.label,
+                    icon: <HeroGlyph name={role.glyph} />,
+                  }))}
+                />
               </button>
             )}
           </div>
@@ -171,8 +175,8 @@ export function HeroStatSheet({
                             <span>
                               {comparison.tied
                                 ? text(
-                                    `đồng hạng ${comparison.place}/${comparison.total} · ${comparison.tied + 1} tướng`,
-                                    `tied #${comparison.place} of ${comparison.total} · ${comparison.tied + 1} heroes`,
+                                    `đồng hạng ${comparison.place}/${comparison.total} (${comparison.tied + 1} tướng)`,
+                                    `tied #${comparison.place} of ${comparison.total} (${comparison.tied + 1} heroes)`,
                                   )
                                 : text(
                                     `hạng ${comparison.place}/${comparison.total}`,
@@ -222,8 +226,8 @@ export function HeroStatSheet({
         {index.data && (
           <p className="wiki-stat-sheet-note">
             {text(
-              `So với ${others.length} tướng khác · cấp ${level}`,
-              `Compared with ${others.length} other heroes · level ${level}`,
+              `So với ${others.length} tướng khác, ở cấp ${level}`,
+              `Compared with ${others.length} other heroes at level ${level}`,
             )}
           </p>
         )}

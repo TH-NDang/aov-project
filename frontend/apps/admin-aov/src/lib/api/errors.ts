@@ -123,8 +123,8 @@ export function errorMessage(error: unknown): string {
             ? "vai trò tướng"
             : item.path
                 .replace("SKILLS.skills", "kỹ năng")
-                .replace(".translations", " · bản dịch")
-                .replace(".description", " · mô tả"),
+                .replace(".translations", " › bản dịch")
+                .replace(".description", " › mô tả"),
         )
         .join("; ")}.`
     const base = MESSAGES[error.code] ?? "Thao tác không thành công."

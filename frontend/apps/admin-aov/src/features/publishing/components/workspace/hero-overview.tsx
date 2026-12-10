@@ -140,7 +140,7 @@ function LoreButton(props: HeroOverviewProps & { name: string }) {
   const { canStartEditing, editLabel, start, locked } = editing
   const [open, setOpen] = useState(false)
   if (!profile?.lore && !canStartEditing) return null
-  const label = profile?.lore ? "Đọc cốt truyện" : "Cốt truyện · chưa có"
+  const label = profile?.lore ? "Đọc cốt truyện" : "Cốt truyện: chưa có"
   return (
     <>
       <Button
@@ -160,7 +160,7 @@ function LoreButton(props: HeroOverviewProps & { name: string }) {
           <DialogHeader className="flex-row items-center gap-2 pr-8">
             <DialogTitle className="type-section-title flex min-w-0 flex-1 items-center gap-2">
               <BookOpen className="size-4 shrink-0 text-muted-foreground" />
-              <span className="truncate">Cốt truyện · {name}</span>
+              <span className="truncate">Cốt truyện của {name}</span>
             </DialogTitle>
             <HeroTranslationNotice
               rows={content.PROFILE?.translations ?? []}

@@ -416,7 +416,7 @@ function SkinStage({
     const sources = visibleSources(currentMediaSources(asset.provenance ?? [], asset.currentVersionId))
     images.push({
       path: asset.currentUrl,
-      title: `${name} · ${label}`,
+      title: `${name}: ${label}`,
       meta: <ImageCreditPanel sources={sources} assetId={asset.id} />,
     })
   })

@@ -177,7 +177,7 @@ export function ImageDeleteAction({
             <div className="min-w-0">
               <p className="type-body break-words">{label}</p>
               <p className="type-meta">
-                {versionCount} phiên bản · {asset.id.slice(0, 8)}
+                {versionCount} phiên bản, mã {asset.id.slice(0, 8)}
               </p>
             </div>
           </div>

@@ -24,7 +24,9 @@ export type ShowcaseAlign = "middle" | "top" | "bottom" | "center"
  * count over a scene drawn from the page's own pictures. Every scene covers the whole banner, behind the text too, under
  * a shade that follows where the text stands; each page composes its own. On wide screens it is a framed banner. On
  * phones it runs edge to edge under the clear header, which names the page and frosts over the scene as the page
- * scrolls. `note` is a line about the scene, at the banner's foot on the right, on wide screens only.
+ * scrolls. `note` is a line about the scene, at the banner's foot on the right, on wide screens only. `children` stand
+ * in the text column under the title (under the count on phones), for parts a reader can use, such as a link, which
+ * the scene cannot hold since screen readers skip it.
  */
 export function CatalogShowcase({
   title,
@@ -36,12 +38,17 @@ export function CatalogShowcase({
   note,
   titleIsHeading = true,
   short = false,
+  tall = false,
+  children,
 }: ShowcaseIntro & {
   scene?: ReactNode
   align?: ShowcaseAlign
   note?: ReactNode
   /** A lower banner on both layouts, for a page of tools that should be in view at once. */
   short?: boolean
+  /** A higher banner on both layouts, for a scene that lays out more than pictures, such as a timeline. */
+  tall?: boolean
+  children?: ReactNode
 }) {
   const counted = count && <span className="wiki-catalog-showcase-count">{count}</span>
   const Title = titleIsHeading ? "h1" : "p"
@@ -51,6 +58,7 @@ export function CatalogShowcase({
       data-layout={wide ? "wide" : "compact"}
       data-align={align}
       data-short={short || undefined}
+      data-tall={tall || undefined}
     >
       <div className="wiki-catalog-showcase-scene" aria-hidden="true">
         {scene}
@@ -67,6 +75,7 @@ export function CatalogShowcase({
             {corner}
           </div>
         )}
+        {children}
       </div>
       {wide && corner && <div className="wiki-catalog-showcase-corner">{corner}</div>}
       {wide && note && <div className="wiki-catalog-showcase-note">{note}</div>}

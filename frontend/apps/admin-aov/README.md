@@ -241,11 +241,14 @@ Admin hiện chỉ có adapter dữ liệu VN; bật region trong database chưa
 Global là mục chờ xác định dữ liệu quốc tế, không tự trộn dữ liệu các thị trường.
 Chọn thị trường không đổi locale/múi giờ hồ sơ. Chưa triển khai bộ chọn trên Wiki.
 
-### Hồ sơ
+### Tài khoản
 
-- Menu **Hồ sơ của tôi** (`/profile`): avatar và tên hiển thị trên nền cover, dùng biểu tượng bút để sửa.
-  Hướng dẫn định dạng ảnh chỉ hiện trong phần sửa avatar. Giới thiệu nằm dưới tên;
-  ngôn ngữ và múi giờ có danh sách tìm kiếm riêng, mở lại luôn hiện đầy đủ lựa chọn. Bấm **Lưu thay đổi** để áp dụng.
+- Trang **Tài khoản** (`/account`) gộp hồ sơ và cài đặt; mở từ avatar ở chân thanh bên (điện thoại: khu Hệ thống).
+  `/profile` và `/settings` cũ chuyển về đây (`/settings` tới thẻ Cài đặt, `#cai-dat`).
+- Hồ sơ: avatar và tên hiển thị trên nền cover, dùng biểu tượng bút để sửa. Hướng dẫn định dạng ảnh chỉ hiện trong phần
+  sửa avatar. Giới thiệu nằm dưới tên. Bấm **Lưu thay đổi** để áp dụng.
+- Thẻ **Cài đặt** (máy tính: cột phải nổi trên mép cover; điện thoại: dưới hồ sơ): ngôn ngữ, múi giờ, định dạng ngày,
+  tiền tệ lưu ngay khi chọn, mỗi mục có danh sách tìm kiếm riêng. Giao diện Sáng/Tối/Tự động lưu trong trình duyệt.
 - Hồ sơ chưa lưu được gợi ý ngôn ngữ và múi giờ độc lập từ trình duyệt. Hồ sơ đã lưu giữ nguyên lựa chọn;
   Đây là thông tin hồ sơ, chưa tự đổi ngôn ngữ toàn bộ giao diện admin.
   Backend dùng `USER_DEFAULT_LOCALE` (mặc định `vi-VN`) và `USER_DEFAULT_TIME_ZONE`
@@ -277,8 +280,8 @@ Kiểm tra: `pnpm --filter @aov/admin-aov test`. Backend: `./mvnw.cmd verify`
 - `/heroes`, `/heroes/:slug`, `/skins` và `/reference/skins`: đường dẫn cũ chuyển về `/hero`. Không còn trang quản lý tướng/trang phục riêng từ tài nguyên; slug tài nguyên không được chuyển thẳng thành UUID backend.
 - `/hero`: danh mục backend, tạo Hero, chọn ruleset, mở draft/revision.
 - `/hero/:heroId`: sửa từng section, lưu với optimistic version, fork/publish/discard; trang phục nằm trong tab **Trang phục** của phiên bản tướng.
-- `/files` (Quản lý tệp): ảnh công khai (MediaAsset, phiên bản ảnh và nơi sử dụng), tệp nguồn riêng tư và dung lượng
-  R2; đường dẫn `/image-management` và `/publishing-media` cũ chuyển về đây và giữ nguyên query.
+- `/files` (Quản lý tệp): ảnh công khai (MediaAsset, phiên bản ảnh và nơi sử dụng), ảnh tướng, bậc trang phục, tệp
+  nguồn riêng tư và dung lượng R2; đường dẫn `/image-management`, `/publishing-media` và `/hero/media` cũ chuyển về đây.
 
 Từ `/hero`, mở **Gameplay context** để tạo ruleset, gán timeline vùng, tạo patch/variant,
 publish variant và nhập lịch phát hành có URL nguồn. Các danh mục này đọc lại được sau khi tải trang.
@@ -363,7 +366,7 @@ Dữ liệu tổng hợp trong các test chỉ nằm trong database/container te
 - Import ghi draft, không publish. Mỗi tướng nguyên tử; tướng lỗi không hủy các tướng đã nhập thành công. Xung đột phiên bản yêu cầu xem trước lại.
 - Cột ảnh dùng link HTTPS trực tiếp; sau xác nhận frontend tải và upload qua Media API rồi mới gắn UUID. Có thể upload/chọn ảnh ngay trong từng section. Nguồn chặn CORS hoặc chuyển hướng cần tải file về máy trước. Không có worker tải URL phía server.
 - **Phiên bản và thị trường** (`/game-configuration`) quản lý ruleset, patch/release và mùa. Mùa có tên linh hoạt (S21, S1 2026) nhưng mã ổn định; có thể gắn mùa khi đặt lịch phát hành, backend kiểm tra vùng và khoảng thời gian.
-- **Quản lý tệp** (`/files`) giữ ảnh công khai, tệp nguồn và dung lượng R2. Lưu trữ cũ bị gỡ khỏi menu; `/storage` và file dữ liệu vẫn giữ để xuất/chuyển dữ liệu.
+- **Quản lý tệp** (`/files`) giữ ảnh công khai, ảnh tướng, bậc trang phục, tệp nguồn và dung lượng R2. Lưu trữ cũ bị gỡ khỏi menu; `/storage` và file dữ liệu vẫn giữ để xuất/chuyển dữ liệu.
 - Khởi động lại backend để áp dụng V009. Không reset database. Frontend dùng `pnpm generate:hero-api` từ thư mục `frontend` để cập nhật type từ OpenAPI; CI kiểm tra file sinh.
 
 ### Nhập dữ liệu khi chưa có lịch sử
@@ -594,55 +597,34 @@ Nút **Màu thay đổi** cho chọn riêng màu tăng/giảm và lưu trên tr�
 
 Link thư mục và ảnh chụp kỹ năng gốc được giữ để mở đối chiếu. Ghi chú nội dung tính theo review_index của bộ nguồn, gồm mô tả bị cắt và dạng chưa thu thập; các ghi chú đo màu/thanh đánh giá không làm tăng số tướng cần rà soát. Thông tin nguồn lặp trong mỗi kỹ năng không tạo chênh lệch kỹ năng khi chỉ đổi chỉ số tướng hoặc tên file ảnh. Ngôn ngữ đang xem và ngôn ngữ đích biên dịch được giữ độc lập khi chuyển tab.
 
-## Không gian ảnh từ backend
+## Ảnh tướng và bậc trang phục trong Quản lý tệp
 
-`/hero/media` dùng các tab query `?tab=head`, `?tab=cover`, `?tab=badges` (mặc định Portrait), cùng một page tab và không có tiêu đề lớn lặp lại. Các URL cũ chuyển hướng và giữ bộ lọc. Ba tab ảnh dùng chung bảng nhóm theo tướng từ
-`GET /admin/hero-media`, chọn ruleset và tìm mã/tên. Mở nhóm để thấy ảnh tướng, trang phục,
-ảnh bổ sung và các ô chưa có ảnh. Mỗi file giữ nhãn riêng, gồm `-1`, `-2`; dấu kiểm trên thumbnail
-phân biệt lựa chọn đang dùng. Chọn ảnh/tên trang phục mở chi tiết bên phải trên desktop, từ dưới trên mobile.
-Metadata nguồn/ghi chú đọc qua Media và dùng cùng cache với trang tướng.
+Trang **Không gian ảnh** (`/hero/media`) đã bỏ; hai phần của nó nằm trong **Quản lý tệp** (`/files`), cạnh Ảnh công
+khai, Tệp nguồn và Dung lượng R2. `/hero/media`, `/portraits`, `/media/head`, `/media/cover`, `/media/head-cover` chuyển
+về `/files?tab=heroes`; `?tab=badges` và `/media/badges` chuyển về `/files?tab=badges`. Tìm kiếm (`q`) và ruleset đi theo.
+Trên điện thoại năm phần là một hàng ô biểu tượng có tên ngắn (Ảnh, Tướng, Bậc, Nguồn, R2), không cuộn ngang.
 
-Thêm ảnh hoặc đổi ảnh chính ghi section bản nháp có expectedDraftVersion, giữ tất cả ảnh cũ,
-trường của vai trò khác, nguồn và bản dịch. Snapshot đã xuất bản chỉ đọc; UI có đường mở trang
-tướng để tạo bản nháp. Bộ đếm portrait chưa khớp từ tài nguyên cũ đã được gỡ khỏi sidebar/dashboard.
-Không gian này không gọi catalog JSON tài nguyên để làm dữ liệu quản lý.
+**Ảnh tướng** (`?tab=heroes`): mỗi tướng là một thẻ có Head, Portrait và Cover chính đặt cạnh nhau. Mỗi trang tướng gọi
+`GET /admin/hero-media` cho cả ba vai trò cùng lúc rồi ghép theo tướng (dịch vụ xếp trang giống nhau cho mọi vai trò).
+Ảnh chính còn thiếu là khung nét đứt màu cảnh báo đúng tỷ lệ của vai trò; số ảnh bổ sung là chấm "+N" ở góc. Dòng tên
+ghi "Thiếu N ảnh" trên tướng và mọi trang phục, hoặc "Đủ ảnh". Mở thẻ hiện trang phục dạng thẻ nhỏ: cover ở trên, portrait
+gắn vào góc dưới, tên và bậc/nhãn. Head của trang phục không còn quản lý ở đây; dữ liệu cũ vẫn hiện trong nơi dùng ảnh.
+Đang tìm thì các thẻ mở sẵn. Thanh tên được ghim khi cuộn trong thẻ đang mở, thu gọn giữ thanh ở chỗ cũ trên màn hình.
+Danh sách cuộn theo trang, tự tải tiếp khi gần cuối.
 
-Tab `?tab=badges` là danh mục backend. Mở nhóm xem trang phục dùng nhãn; sửa để thêm bản dịch với
-ngôn ngữ đã biết. Mỗi ngôn ngữ có tên và icon SKIN_BADGE riêng, mã nhãn dùng chung. Hiển thị có ghi
-ngôn ngữ dự phòng; một bản dịch đã có nhưng chưa chọn icon giữ ô trống. Tên đầy đủ được giữ theo
-nguồn, bao gồm chữ “Bậc” ở những nhãn có tiền tố này; không thêm đồng loạt cho nhãn sự kiện.
-Upload vẫn qua presigned storage URL, không gửi bytes ảnh qua backend.
+Bấm ảnh nào cũng mở viewer tại chỗ (bên phải trên máy tính, từ dưới lên trên điện thoại). Viewer có dải "các ảnh của vai
+trò này" (ảnh chính trước, ảnh bổ sung sau) để mở ảnh bổ sung, đặt làm ảnh chính hoặc gỡ khỏi bản nháp; dải ba vai trò
+Head/Portrait/Cover; dải ảnh chính của tướng và các trang phục; nút **Tệp ảnh** mở ảnh trong Ảnh công khai, nơi xem nguồn,
+nơi dùng và xóa tệp. Thêm ảnh hoặc đổi ảnh chính ghi section bản nháp có expectedDraftVersion, giữ mọi ảnh cũ, trường
+của vai trò khác, nguồn và bản dịch. Snapshot đã xuất bản chỉ đọc; viewer có đường mở trang tướng để tạo bản nháp.
+
+**Bậc trang phục** (`?tab=badges`): danh mục backend, nhóm RANK/THEME; mở nhóm mới tải từng trang nhãn, mở nhãn mới tải
+trang phục. Mỗi ngôn ngữ có tên và icon SKIN_BADGE riêng, mã nhãn dùng chung; hiển thị ghi ngôn ngữ dự phòng, bản dịch
+thiếu icon giữ ô trống, không mượn icon ngôn ngữ khác. Tạo/sửa nhãn và nhóm, chuyển nhãn giữa các nhóm từ menu của
+trang. Nhóm chưa phân loại là read model riêng. Danh sách cuộn theo trang như các phần khác của Quản lý tệp.
 
 Nhập tài nguyên hiện có bằng `research/character-images/import-images.py` với preview, apply,
 verify và checkpoint cục bộ. Lưu vào bản nháp, không tự xuất bản. Xem README cùng thư mục để chạy lại.
-
-Không gian ảnh đã bỏ icon đi tới trang ở cuối bảng. Dòng trang phục có bậc/nhãn theo ngôn ngữ
-hiện tại. Chọn ảnh hoặc thẻ trang phục liên quan mở viewer tại chỗ; chỉ nút Mở trang tướng trong
-viewer điều hướng. Viewer dùng một preview của revision, có dải ảnh chính của các trang phục và
-ba vai trò Head/Portrait/Cover để chuyển nhanh, giữ nguồn và công cụ chỉnh sửa bản nháp.
-
-Tab bậc trang phục tải các nhóm RANK/THEME từ backend; mở nhóm mới tải từng trang nhãn, mở nhãn
-mới tải trang phục. Có công cụ tạo/sửa bản dịch nhóm và chuyển nhãn giữa các nhóm. Nhóm chưa
-phân loại là read model riêng, không tạo UUID giả. Đây là nhóm tổ chức thư viện; không tự thay
-đổi phân loại bậc/sự kiện của nhãn hoặc icon ngôn ngữ. Sửa metadata nhãn bằng client cũ vẫn giữ nhóm.
-
-Mỗi tướng là một nhóm rộng toàn trang, không còn cột tướng trống kéo dài bên trái. Thanh nhóm có
-ảnh chính, tên tướng, mã sao chép và bộ đếm ảnh/trang phục; bấm toàn vùng tên để mở rộng, bấm ảnh
-để xem chi tiết riêng. Thanh nhóm được ghim khi cuộn trong nhóm. Bảng ảnh và trang phục nằm ngay
-bên dưới; phiên bản chỉ hiện một lần. Trên mobile, tên file chuyển vào chi tiết và bậc nằm dưới tên
-trang phục để tránh cuộn ngang. Bộ đếm trang phục tính theo khóa riêng, không đếm trùng các ảnh bổ sung.
-Dải tab ảnh chỉ cuộn ngang khi thiếu chiều rộng. Sao chép mã không làm mở nhóm hoặc viewer.
-
-Danh sách tướng, nhóm nhãn, nhãn trong nhóm, trang phục liên quan và bộ chọn nhãn tự tải trang kế
-tiếp khi cuộn gần cuối, không có nút Tải thêm. Observer theo đúng vùng cuộn, dừng khi đang tải,
-gặp lỗi hoặc hết dữ liệu; nhóm thu gọn và tab ẩn không tiếp tục tải. Dữ liệu đã tải giữ trong TanStack Query.
-
-Ảnh bậc trang phục có thể xem nhanh tại chỗ, giữ đúng icon của ngôn ngữ đang hiển thị. Thao tác
-xem ảnh tách khỏi mở trang phục liên quan và sửa metadata; thiếu icon không mượn ảnh từ bản dịch khác.
-
-Ảnh chính thu nhỏ nằm ngay trong thanh tên tướng được ghim; cột Ảnh chính riêng đã bỏ. Dấu kiểm nhỏ
-trên thumbnail phân biệt ảnh chính của trang phục, không dùng thẻ đen lặp trong mỗi hàng. Bậc
-trang phục chỉ hiện tên/icon; tạo nhãn nhập tên và thị trường, backend tự cấp mã tăng dần.
 
 Mã tướng quốc tế và khóa trang phục đã chuẩn hóa cùng file tài nguyên theo ADR-010. Importer
 nhận alias cũ trước khi ghép dữ liệu; không đổi UUID hoặc upload lại chỉ vì đổi tên file.
@@ -710,7 +692,7 @@ Các trang kho dùng bộ lọc mùa/patch và timeline kéo ngang; scope lưu �
 Dữ liệu nền tách Thêm mới; patch trống không tạo lịch sử giả. Chi tiết có lịch sử, tạo nháp GAME_PATCH
 và xác nhận phân loại/nguồn sau xuất bản. Tóm tắt lịch sử theo locale riêng với gameplay.
 Đánh giá tổng thể tướng được lưu riêng, không suy từ nhãn của kỹ năng/chỉ số.
-URL chuẩn: /hero, /hero/new, /hero/import, /hero/:id, /hero/:id/translations; /hero/media giữ nguyên.
+URL chuẩn: /hero, /hero/new, /hero/import, /hero/:id, /hero/:id/translations; /hero/media chuyển về /files?tab=heroes.
 /publishing/* chuyển tiếp giữ query/hash. Trang phiên bản tách xem thay đổi khỏi form lịch thị trường.
 Thuật ngữ và tham chiếu có tab và biên tập bên phải/bottom. Cấu hình tooltip dùng backend chung; JSON cũ chỉ dùng để chuyển đổi
 của môi trường phát triển, không thay thế snapshot gameplay trong backend.

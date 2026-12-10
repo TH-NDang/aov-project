@@ -6,6 +6,7 @@ import com.wikiaov.access.CurrentActor;
 import com.wikiaov.hero.internal.application.HeroErrorCode;
 import com.wikiaov.hero.internal.application.HeroShopCommands.SavePrice;
 import com.wikiaov.hero.internal.application.HeroShopCommands.SaveSkinAcquisition;
+import com.wikiaov.hero.internal.application.response.HeroPricesView;
 import com.wikiaov.hero.internal.application.response.HeroShopView;
 import com.wikiaov.hero.internal.authoring.application.HeroValidation;
 import com.wikiaov.hero.internal.authoring.persistence.HeroIdentityRepository;
@@ -121,6 +122,25 @@ public class HeroShop {
                             row.getEventName(), row.getCapturedOn(), null, null));
         }
         return result;
+    }
+
+    /**
+     * What every hero costs in the market today, for the public hero library: the same reviewed step {@link #published}
+     * reads for one hero. A hero with no reviewed step on or before today is left out.
+     */
+    @Transactional(readOnly = true)
+    public HeroPricesView publishedPrices(String region) {
+        requireRegion(region);
+
+        var day = today();
+        Map<UUID, HeroPricesView.Entry> latest = new LinkedHashMap<>();
+        for (var row : prices.findByRegionCodeAndNeedsReviewFalseOrderByHeroIdAscCapturedOnDesc(region)) {
+            if (!row.getCapturedOn().isAfter(day)) {
+                latest.putIfAbsent(row.getHeroId(), new HeroPricesView.Entry(row.getHeroId(), row.getAvailability(),
+                        row.getGoldPrice(), row.getVoucherPrice(), row.getCapturedOn()));
+            }
+        }
+        return new HeroPricesView(region, day, List.copyOf(latest.values()));
     }
 
     @PreAuthorize("hasAuthority('hero:write')")

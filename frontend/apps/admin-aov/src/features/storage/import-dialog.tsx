@@ -141,7 +141,7 @@ export function ImportDialog({
               Đã nhập xong
             </p>
             <p>
-              {result.added} dòng mới · {result.updated} cập nhật · {result.skipped} bỏ qua
+              {result.added} dòng mới, {result.updated} cập nhật, {result.skipped} bỏ qua
             </p>
             <Button onClick={onClose}>Đóng</Button>
           </div>
@@ -193,7 +193,7 @@ export function ImportDialog({
                   </label>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {filename} · {rows.length} dòng.{" "}
+                  {filename} ({rows.length} dòng).{" "}
                   {table.idColumn
                     ? "ID hiện có được giữ nguyên. Chỉ những cột đã chọn mới được bổ sung hoặc cập nhật."
                     : "Giá trị của cột bạn chọn sẽ trở thành ID, không tạo ID mới."}

@@ -183,7 +183,7 @@ export function CreateProfileSheet({
                       {player.nickname}
                     </Link>{" "}
                     <span className="type-meta">
-                      {player.code} · {player.country}
+                      {player.code} ({player.country})
                     </span>
                   </li>
                 ))}

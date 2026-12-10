@@ -27,6 +27,7 @@ import { HeroRelated } from "./hero-related"
 import { HeroVideoHub } from "./hero-video-hub"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { SkillVideoShortcut, SkillVideoStrip } from "../../../components/videos/skill-videos"
+import { MetaCount } from "@aov/ui/components/meta-facts"
 
 function scrollToAbilities() {
   const title = document.getElementById("wiki-kit-title")
@@ -128,7 +129,7 @@ function OverviewPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handboo
       <div className="wiki-edit-heading wiki-hero-overview-heading" id="wiki-hero-overview" tabIndex={-1}>
         <h2>{text("Tổng quan", "Overview")}</h2>
         <FeedbackDialog
-          target={`${profile?.name ?? hero.code} · ${text("Tổng quan", "Overview")}`}
+          target={[profile?.name ?? hero.code, text("Tổng quan", "Overview")]}
           identity={hero.code}
           revision={hero.revisionId}
           fields={[
@@ -167,7 +168,9 @@ function OverviewPanel({ hero, handbook }: { hero: HeroDetail; handbook: Handboo
           }}
         >
           <WikiIcon name="play" size={18} />
-          {text("Video cốt truyện", "Lore videos")} · {videos.loreCount} <WikiIcon name="arrow" size={16} />
+          {text("Video cốt truyện", "Lore videos")}
+          <MetaCount value={videos.loreCount} />
+          <WikiIcon name="arrow" size={16} />
         </button>
       )}
     </>

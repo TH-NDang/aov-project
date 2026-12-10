@@ -206,7 +206,7 @@ export function HeroStatsEditor({
         <details className="rounded-lg border p-3" open={value.values.length ? undefined : true}>
           <summary className="type-body cursor-pointer">Đối chiếu thuộc tính trên ảnh</summary>
           <p className="type-meta mt-2 break-words">
-            {observation.image} · {observation.level == null ? "Chưa xác định cấp tướng" : `Cấp ${observation.level}`}
+            {observation.image} ({observation.level == null ? "chưa xác định cấp tướng" : `cấp ${observation.level}`})
           </p>
           <dl className="mt-2 divide-y">
             {rows
