@@ -486,10 +486,14 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Chế độ chơi: thẻ video nổi bật trên banner và khối `Video` ở Tổng quan (xem Chế độ chơi).
 - Trên wide video là thẻ theo lưới, số cột chọn để hàng cuối không còn một thẻ lẻ; trên compact là hàng dọc, ảnh bên
   trái, hiện 3 mục đầu.
-- Bấm một thẻ mở trình xem lớn phủ lên trang: player, thông tin, nút Trước/Tiếp, phím ← → và danh sách phát gồm các video
-  đang lọc. Trang bên dưới không xê dịch. Trên điện thoại là drawer với player giữ ở trên cùng. Khi YouTube hoặc tệp video
-  phát hết thì tự sang video kế, tắt được ở danh sách phát và được nhớ trên trình duyệt. Trình xem trang phục vẫn phát ở
-  khu vực ảnh và sang video kế tương tự.
+- Bấm một thẻ mở trình xem lớn phủ lên trang, trong khung thép cắt góc như các bảng khác của Wiki (`VideoTheater`). Đầu
+  khung: tên khối trên tấm biển hai đầu vát, nút ‹ › với số thứ tự video (`3/10`) và nút đóng. Player nằm trong ổ tối viền
+  vàng mảnh; dưới player là loại video, tên, kênh, ngày đăng, thời lượng (`MetaFacts` dạng biểu tượng) và nút `Mở trên
+  YouTube`. Cột phải là danh sách phát gồm các video đang lọc, đánh số, chia nhóm theo loại nhưng giữ đúng thứ tự phát;
+  video đang phát sáng viền vàng, thay số bằng ba vạch nhảy. Phím ← → cũng chuyển video. Trang bên dưới không xê dịch.
+  Trên điện thoại là drawer với player giữ ở trên cùng, danh sách nằm dưới phần thông tin. Khi YouTube hoặc tệp video
+  phát hết thì tự sang video kế; công tắc `Tự phát tiếp` ở đầu danh sách phát, được nhớ trên trình duyệt. Trình xem
+  trang phục vẫn phát ở khu vực ảnh và sang video kế tương tự.
 - Video đang mở nằm trong địa chỉ dạng `?video=<id>`, nên chia sẻ được liên kết và nút Back đóng trình xem.
 - Thẻ video chỉ tải ảnh xem trước; player được tạo khi bấm phát. Phát được YouTube,
   Facebook, TikTok, Twitch và tệp video (xem `@aov/ui/lib/video-playback`). Video dọc như TikTok, reel hiển thị theo
