@@ -4,6 +4,7 @@ import { profileKindLabels, type CompetitionParticipant, type ProfileKind } from
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { nextPageOf } from "@aov/ui/lib/page-slice"
+import { MoreRows } from "../../../components/more-rows"
 import { PlaceTrail, useSections } from "../../../components/place-trail"
 import { StreamShell } from "../../../components/stream-shell"
 import { StreamIcon } from "../../../components/stream-icon"
@@ -411,6 +412,7 @@ function SearchResults({ query }: { query: string }) {
             </div>
             <InfiniteScroll
               query={posts}
+              placeholder={<MoreRows count={2} height={220} />}
               label={text("Đang tải thêm bài viết", "Loading more posts")}
               retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
             />
@@ -494,6 +496,7 @@ function KindResults({ query, kind }: { query: string; kind: ProfileKind }) {
         )}
         <InfiniteScroll
           query={pages}
+          placeholder={<MoreRows count={3} height={72} />}
           label={text("Đang tải thêm trang", "Loading more pages")}
           retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
         />

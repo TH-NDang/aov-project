@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { personRoleLabels, type PersonRole } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { personRoleEnglish } from "../../../components/community-ui"
@@ -12,10 +13,10 @@ import { PlayerMark } from "../../../components/player-mark"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { communityApi } from "../../../lib/community-api"
-import { communityKeys } from "../../../lib/community-keys"
+import { pageByIdQuery } from "../../../lib/community-queries"
 import { personProfile, type PersonProfile } from "../../../lib/participant-model"
 import { personCompetitionsQuery } from "../../../lib/tournament-api"
 import { ParticipantMissing, Part, SeasonLine } from "../components/participant-parts"
@@ -31,13 +32,11 @@ const SEASONS = 12
 export function PersonPage() {
   const { id = "" } = useParams()
   const { text } = useStreamLocale()
-  const page = useQuery({
-    queryKey: communityKeys.publicPage(id),
-    queryFn: () => communityApi.page(id),
-    retry: false,
-    staleTime: 60_000,
-  })
+  const page = useQuery(pageByIdQuery(id))
   const competitions = useQuery(personCompetitionsQuery(id))
+  const waiting = competitions.isPending || page.isPending
+  // What replaces the skeleton fades in rather than jumping into place.
+  const arrived = useArrived(waiting)
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? personProfile(competitions.data, id) : null
   return (
@@ -58,13 +57,9 @@ export function PersonPage() {
         }
         noindex={!profile && competitions.isSuccess && !page.isPending}
       />
-      <div className="cp-container pt-page">
-        {competitions.isPending || page.isPending ? (
-          <div
-            className="hub-skeleton-rows"
-            role="status"
-            aria-label={text("Đang tải nhân sự", "Loading the person")}
-          />
+      <div className="cp-container pt-page" data-arrived={arrived || undefined}>
+        {waiting ? (
+          <PageSkeleton shape="profile" label={text("Đang tải nhân sự", "Loading the person")} />
         ) : competitions.isError ? (
           <div className="hub-state" role="alert">
             <h1>{text("Chưa tải được nhân sự", "The person could not be loaded")}</h1>

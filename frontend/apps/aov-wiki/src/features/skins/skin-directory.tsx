@@ -15,6 +15,7 @@ import { heroesByName, sectionStarts, skinsByName, skinsByTier } from "../../lib
 import { matchesTier, obtainOptions, obtainWays, tierForLabel, tierOptions } from "../../lib/skin-tiers"
 import { SkinPreview } from "../../components/skin-preview"
 import { SkinResults, type SkinListing } from "./skin-results"
+import { SkinMorePlaceholder } from "./skin-loading"
 import { scrollToSection, SkinJumpStrip, useActiveSection } from "./skin-jump"
 import { SkinFilterStatus } from "./skin-filter-status"
 import { SkinToolbar } from "./skin-toolbar"
@@ -266,7 +267,11 @@ export function SkinDirectory() {
         onOpen={open}
       />
       {!query.isPending && skins.length > 0 && (
-        <InfiniteScroll query={loader} label={text("Đang tải thêm trang phục…", "Loading more skins…")} />
+        <InfiniteScroll
+          query={loader}
+          label={text("Đang tải thêm trang phục…", "Loading more skins…")}
+          placeholder={<SkinMorePlaceholder cards={!heroRows} />}
+        />
       )}
       <SkinPreview
         skin={selected}

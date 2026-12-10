@@ -218,6 +218,51 @@ test("a failed page offers a way to retry, because scrolling will not", async ()
   })
 })
 
+test("a placeholder holds the place of the rows to come until the list is whole", async () => {
+  await withUi(async ({ document, InfiniteScroll, intersections, render, sentinel }) => {
+    let calls = 0
+    const query = pagingQuery(async () => {
+      calls++
+    })
+    const placeholder = <p className="ghost-rows">Rows</p>
+    await render(<InfiniteScroll query={query} label="Loading more" placeholder={placeholder} />)
+    assert.ok(sentinel().querySelector(".ghost-rows"), "The placeholder stands where the next rows will")
+    assert.equal(sentinel().querySelector('[aria-hidden="true"] .ghost-rows') !== null, true)
+    assert.equal(document.querySelector('[role="status"]'), null, "Nothing is announced before a page is asked for")
+    await act(async () => intersections.intersect(sentinel()))
+    assert.equal(calls, 1)
+    await render(
+      <InfiniteScroll query={{ ...query, isFetching: true }} label="Loading more" placeholder={placeholder} />,
+    )
+    assert.equal(document.querySelector('[role="status"]')?.textContent, "Loading more")
+    assert.ok(document.querySelector(".ghost-rows"), "The placeholder stays while the page is on its way")
+    await render(<InfiniteScroll query={{ ...query, isError: true }} label="Loading more" placeholder={placeholder} />)
+    assert.equal(document.querySelector(".ghost-rows"), null, "A failed page shows the way to retry instead")
+    assert.ok(document.querySelector("button"))
+    await render(
+      <InfiniteScroll query={{ ...query, hasNextPage: false }} label="Loading more" placeholder={placeholder} />,
+    )
+    assert.equal(document.querySelector(".ghost-rows"), null, "A whole list has nothing on its way")
+  })
+})
+
+test("content that replaces a stand-in is marked as arrived, content there at once is not", async () => {
+  await withUi(async ({ document, render }) => {
+    const { useArrived } = await import("@aov/ui/hooks/use-arrived")
+    function Part({ waiting }: { waiting: boolean }) {
+      const arrived = useArrived(waiting)
+      return <output>{waiting ? "waiting" : arrived ? "arrived" : "there"}</output>
+    }
+    const shown = () => document.querySelector("output")?.textContent
+    await render(<Part key="at-once" waiting={false} />)
+    assert.equal(shown(), "there")
+    await render(<Part key="later" waiting />)
+    assert.equal(shown(), "waiting")
+    await render(<Part key="later" waiting={false} />)
+    assert.equal(shown(), "arrived")
+  })
+})
+
 test("rows in memory appear a batch at a time and a new scope starts over", async () => {
   await withUi(async ({ document, InfiniteScroll, intersections, render, sentinel }) => {
     const { useRevealedRows } = await import("@aov/ui/hooks/use-revealed-rows")

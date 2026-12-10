@@ -680,10 +680,16 @@ html[data-room] .hub-topnav {
   flex: none;
   padding: 0 8px;
 }
+/* A place on its way: a raised block a light passes over, so it reads as coming rather than as empty. */
 .hub-skeleton-rows,
 .hub-skeleton {
   border-radius: var(--hub-radius-sm);
-  background: linear-gradient(100deg, var(--hub-raised) 30%, var(--hub-hover) 48%, var(--hub-raised) 70%);
+  background: linear-gradient(
+    100deg,
+    var(--hub-raised) 30%,
+    color-mix(in srgb, var(--hub-text) 7%, var(--hub-raised)) 48%,
+    var(--hub-raised) 70%
+  );
   background-size: 250% 100%;
   animation: stream-shimmer 1.4s infinite;
 }
