@@ -16,10 +16,20 @@ type ArcanaMarkProps = {
   style?: CSSProperties
 }
 
+/** The side of the square a group's symbol is fitted into, inside its ring. */
+const SYMBOL_SIDE = 64
+
+/** Moves a symbol from its own box into the middle of the mark, as large as the ring lets every symbol be. */
+function fitted([left, top, side]: readonly [number, number, number, number]) {
+  const scale = SYMBOL_SIDE / side
+  const offset = (start: number) => (64 - scale * (start + side / 2)).toFixed(2)
+  return `translate(${offset(left)} ${offset(top)}) scale(${scale.toFixed(4)})`
+}
+
 /**
- * The mark of a group of arcana that look alike: the symbol they share, as the game draws it, alone. The mark of a whole
- * color is the game's arcana disc with its gold rim and nothing on it. Both keep the game's tones, so they read the same
- * on light and dark pages.
+ * The mark of a group of arcana that look alike: the symbol they share, as the game draws it, in a single ring line. The
+ * mark of a whole color is the game's arcana disc with its gold rim and nothing on it. Both keep the game's tones, so
+ * they read the same on light and dark pages.
  */
 export function ArcanaMark({ color, symbol, size = "1em", title, className, style }: ArcanaMarkProps) {
   // Gradient ids are per mark: a list shows many at once.
@@ -28,7 +38,7 @@ export function ArcanaMark({ color, symbol, size = "1em", title, className, styl
   const shape = symbol ? ARCANA_MARK_SYMBOLS[color][symbol] : undefined
   return (
     <svg
-      viewBox={(shape?.box ?? ARCANA_DISC_BOX).join(" ")}
+      viewBox={ARCANA_DISC_BOX.join(" ")}
       width={size}
       height={size}
       role={title ? "img" : undefined}
@@ -47,7 +57,8 @@ export function ArcanaMark({ color, symbol, size = "1em", title, className, styl
               <stop offset="1" stopColor={tone.bottom} />
             </linearGradient>
           </defs>
-          <path d={shape.path} fill={`url(#${id}-symbol)`} />
+          <circle cx="64" cy="64" r="50" fill="none" stroke={`url(#${id}-symbol)`} strokeWidth="5" />
+          <path d={shape.path} fill={`url(#${id}-symbol)`} transform={fitted(shape.box)} />
         </>
       ) : (
         <>
