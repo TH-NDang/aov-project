@@ -4,7 +4,7 @@ import { usePlayheadValue } from "../components/game/use-playhead"
 import type { MatchRecording } from "../data/use-match-recording"
 import { toolOf, type DeskPanel, type DeskTool, type MomentForm, type ToolTarget } from "../model/desk"
 import { placeAt } from "../model/playback-place"
-import type { ProgressStep } from "../model/recording-progress"
+import { STEP_TARGETS, type ProgressStep } from "../model/recording-progress"
 import { chooseTool, followTool, openingTool, toolOfPlace, type ToolState } from "../model/tool-state"
 
 /** The form of a moment of each game: a refused one comes back to its own game, and only there. */
@@ -21,6 +21,7 @@ export function useDeskTools({
   recording,
   editable,
   openInfo,
+  requestedStep,
   unsaved,
   setPanel,
   forms,
@@ -32,6 +33,8 @@ export function useDeskTools({
   editable: boolean
   /** The page was opened on the data of the game. */
   openInfo: boolean
+  /** The recording step the page was opened for. */
+  requestedStep: string | null
   /** Whether text typed on the desk is not saved yet. */
   unsaved: () => boolean
   setPanel: Dispatch<SetStateAction<DeskPanel | null>>
@@ -48,12 +51,16 @@ export function useDeskTools({
   const momentForm = editable && gameId ? (forms[gameId] ?? null) : null
 
   const wanted = usePlayheadValue(playhead, (second) => toolOfPlace(placeAt(chapters, second), gameId))
+  const [asked] = useState(() => {
+    const about = requestedStep ? STEP_TARGETS[requestedStep] : undefined
+    return about ? toolOf({ id: requestedStep!, target: about }) : null
+  })
   const [toolState, setToolState] = useState<ToolState>(() => ({
     gameId,
-    tool: openInfo ? "game" : (wanted ?? (focused ? openingTool(focused) : "lineup")),
-    chosen: openInfo,
+    tool: asked?.tool ?? (openInfo ? "game" : (wanted ?? (focused ? openingTool(focused) : "lineup"))),
+    chosen: !!asked || openInfo,
   }))
-  const [target, setTarget] = useState<ToolTarget | null>(null)
+  const [target, setTarget] = useState<ToolTarget | null>(asked?.target ?? null)
   const shown = followTool(toolState, gameId, wanted)
   if (shown !== toolState) {
     setToolState(shown)

@@ -47,8 +47,36 @@ export function NeedFilter({
   scroll?: boolean
   onFilter: (filter: MatchFilter) => void
 }) {
-  const shown = MATCH_FILTERS.filter((value) => value === "ALL" || value === filter || counts[value] > 0)
-  if (shown.length < 2) return null
+  const options = MATCH_FILTERS.filter((value) => value === "ALL" || value === filter || counts[value] > 0).map(
+    (value) => ({ value, label: MATCH_FILTER_LABELS[value], count: counts[value] }),
+  )
+  if (options.length < 2) return null
+  return (
+    <FilterChips
+      label="Lọc trận theo việc còn thiếu"
+      value={filter}
+      options={options}
+      scroll={scroll}
+      onPick={(value) => onFilter(filter === value ? "ALL" : value)}
+    />
+  )
+}
+
+/** Narrows a list: one chip for each way, with how much it leaves. */
+export function FilterChips<T extends string>({
+  label,
+  value: chosen,
+  options,
+  scroll,
+  onPick,
+}: {
+  label: string
+  value: T
+  options: readonly { value: T; label: string; count: number }[]
+  /** One line that scrolls sideways, as on a phone. */
+  scroll?: boolean
+  onPick: (value: T) => void
+}) {
   return (
     <div
       className={cn(
@@ -56,23 +84,23 @@ export function NeedFilter({
         scroll ? "-mx-4 overflow-x-auto px-4 [&::-webkit-scrollbar]:hidden" : "flex-wrap",
       )}
       role="group"
-      aria-label="Lọc trận theo việc còn thiếu"
+      aria-label={label}
     >
-      {shown.map((value) => (
+      {options.map(({ value, label: name, count }) => (
         <button
           key={value}
           type="button"
-          aria-pressed={filter === value}
-          onClick={() => onFilter(filter === value ? "ALL" : value)}
+          aria-pressed={chosen === value}
+          onClick={() => onPick(value)}
           className={cn(
             "type-label inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 whitespace-nowrap transition-colors",
-            filter === value
+            chosen === value
               ? "border-primary bg-primary text-primary-foreground"
               : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
-          {MATCH_FILTER_LABELS[value]}
-          <span className="tabular-nums opacity-80">{counts[value]}</span>
+          {name}
+          <span className="tabular-nums opacity-80">{count}</span>
         </button>
       ))}
     </div>

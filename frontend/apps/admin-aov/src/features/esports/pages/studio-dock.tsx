@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { PictureTray } from "../components/game/picture-tray"
+import { GameNeeds } from "../components/series/game-needs"
 import { GameSetup } from "../components/series/game-setup"
 import { GameTabs } from "../components/series/game-tabs"
 import { NextStep } from "../components/series/next-step"
 import { StudioFoot, type FootStatus } from "../components/series/studio-foot"
 import { ToolTabs } from "../components/series/tool-tabs"
 import { DRAFT_ORDER } from "../model/draft"
+import { gameNeeds } from "../model/game-needs"
 import { gameTabs } from "../model/game-tabs"
 import { atVideo } from "../model/game-times"
 import { isMajorMoment } from "../model/item-lookups"
@@ -17,6 +19,7 @@ import { PanelBody } from "./match-panel"
 import type { Studio } from "./match-studio"
 import { ScoreCheck } from "./score-check"
 import { seatPlayers } from "./tools/seat-player"
+import { useNextGame } from "./use-next-game"
 
 /** Two presses this fast are one: the second must not press the step that follows in the same place. */
 const ONE_PRESS_MS = 800
@@ -218,7 +221,19 @@ export function StudioDock({
   const typed = focused ? (studio.typedTurns[focused.gameId] ?? 0) : 0
   const marks =
     saved && typed > 0 ? { ...saved, lineup: { ...saved.lineup, count: `${typed}/${DRAFT_ORDER.length}` } } : saved
+  const next = useNextGame(studio)
   const notices: ReactNode[] = [
+    // The panel that publishes lists the same, game by game.
+    editable && focused && progress && !studio.panel && (
+      <GameNeeds
+        key="needs"
+        needs={gameNeeds(progress)}
+        next={next.label}
+        pending={next.pending}
+        onStep={(step) => studio.openStep(focused.gameId, step)}
+        onNext={() => void next.go()}
+      />
+    ),
     access.canWrite && (
       <ScoreCheck
         key="score"

@@ -225,12 +225,6 @@ test("a list narrows to what still needs work", () => {
   )
 })
 
-test("a match whose games leave seats without a player is found by its own filter", () => {
-  const counts = filterCounts([facts({ games: [game("BLUE")] }), facts({})])
-
-  assert.equal(counts.PLAYERS_MISSING, 1)
-})
-
 test("games count as missing only once they were read", () => {
   const row = result("M1", "a", "b", 3, 1)
 

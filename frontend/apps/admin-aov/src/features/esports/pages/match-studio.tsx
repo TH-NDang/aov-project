@@ -7,6 +7,7 @@ import { useHotkeys } from "@/app/hotkeys"
 import { PictureDialog } from "../components/game/picture-dialog"
 import { PictureDropProvider } from "../components/game/picture-drop"
 import { useVideoSettings } from "../components/game/use-video-settings"
+import { DockSplit } from "../components/series/dock-split"
 import { MatchSwitcher } from "../components/series/match-switcher"
 import { StudioHead } from "../components/series/studio-head"
 import { useGameSavers } from "../data/use-game-saver"
@@ -68,13 +69,15 @@ type MatchStudioProps = {
   fromLink: number | null
   /** Links to the former game data page open the same game with its own data. */
   openInfo: boolean
+  /** The recording step the page was opened for, on the game asked for. */
+  requestedStep: string | null
   onConsumeLink: () => void
   fullscreen: boolean
   onFullscreen: (() => void) | null
 }
 
 function useStudio(props: MatchStudioProps) {
-  const { series, games, editable, requestedGame, fromLink, openInfo, onConsumeLink, addGame } = props
+  const { series, games, editable, requestedGame, fromLink, openInfo, requestedStep, onConsumeLink, addGame } = props
   const compact = usePageLayout() === "compact"
   const settings = useVideoSettings()
   // While the match is on, what is saved is published too, for those who follow its broadcast on the Stream.
@@ -120,12 +123,13 @@ function useStudio(props: MatchStudioProps) {
     recording,
   })
   useEffect(() => {
-    if (requestedGame || fromLink !== null || openInfo) onConsumeLink()
-  }, [requestedGame, fromLink, openInfo, onConsumeLink])
+    if (requestedGame || fromLink !== null || openInfo || requestedStep) onConsumeLink()
+  }, [requestedGame, fromLink, openInfo, requestedStep, onConsumeLink])
   const tools = useDeskTools({
     recording,
     editable,
     openInfo,
+    requestedStep,
     unsaved: typed.unsaved,
     setPanel,
     forms,
@@ -242,6 +246,8 @@ function useStudio(props: MatchStudioProps) {
         else next[id] = second
         return next
       }),
+    /** Whether text typed on the desk is not saved yet. */
+    unsaved: typed.unsaved,
     onTouch: tools.onTouch,
     onPhase: tools.onPhase,
     onMoving: setMoving,
@@ -298,7 +304,11 @@ export function MatchStudio(props: MatchStudioProps) {
         <StudioPage fullscreen={studio.fullscreen}>
           {/* Popovers of the dock and the head open over the dock, never over the picture or the timeline. */}
           <PopoverBoundary.Provider value={studio.compact ? (room ?? dock) : dock}>
-            <div className="esp-desk" data-video={studio.recording.videoId ? undefined : "none"}>
+            <div
+              className="esp-desk"
+              data-video={studio.recording.videoId ? undefined : "none"}
+              data-recording={editable || undefined}
+            >
               <StudioHead
                 tournament={{
                   name: tournament.content.name,
@@ -340,6 +350,7 @@ export function MatchStudio(props: MatchStudioProps) {
                   <GameSetupView studio={studio} />
                 )}
               </StudioDock>
+              {editable && !studio.compact && studio.recording.videoId && <DockSplit />}
             </div>
           </PopoverBoundary.Provider>
         </StudioPage>

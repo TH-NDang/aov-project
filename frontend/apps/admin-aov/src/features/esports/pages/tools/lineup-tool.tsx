@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { Participant, Selection, Side } from "@aov/community-contracts"
 import { confirmAction } from "@/components/confirm-dialog"
 import { LANE_LABELS } from "@/lib/lanes"
@@ -25,12 +25,31 @@ import { dropOnSeat } from "./picture-seat"
 import { CATALOG_WAIT, SeatEditor } from "./seat-editor"
 import { placeOf, seatOf, setPlayer } from "./seat-player"
 
-/** The player and the part on screen in the place of the board. */
+/** The player and the part on screen, in the place of the board or beside it. */
 type Editing = { seat: SeatKey; part: LoadoutPart }
 
+/** The room both teams and the editor of one player need side by side. */
+const BESIDE = 740
+
+/** How wide an element is; 0 until it is measured. */
+function useWidth() {
+  const [box, setBox] = useState<HTMLElement | null>(null)
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => {
+    if (!box) return
+    setWidth(box.clientWidth)
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => setWidth(box.clientWidth))
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [box])
+  return [width, setBox] as const
+}
+
 /**
- * Both line-ups under the bans and picks of the game, or the editor of one player in their place. While turns are left
- * the picker of the draft stands beside the players, or between the draft and them where there is no room beside.
+ * Both line-ups under the bans and picks of the game. The editor of one player stands beside them where the dock has
+ * the room and takes their place where it does not. While turns are left the picker of the draft stands beside the
+ * players, or between the draft and them where there is no room beside.
  * `kept` holds the turns typed for a game recorded without them.
  */
 export function LineupTool({ desk, target, kept }: { desk: GameDesk; target: ToolTarget | null; kept?: KeptChanges }) {
@@ -44,21 +63,38 @@ export function LineupTool({ desk, target, kept }: { desk: GameDesk; target: Too
     answer(target)
   }, [target])
 
-  if (editing && desk.editable)
-    return (
-      <SeatEditor
-        desk={desk}
-        seat={editing.seat}
-        part={editing.part}
-        onSeat={(seat) => setEditing({ ...editing, seat })}
-        onPart={(part) => setEditing({ ...editing, part })}
-        onBack={() => setEditing(null)}
-      />
-    )
+  const [width, measure] = useWidth()
+  const beside = !desk.compact && width >= BESIDE
+
+  const open = desk.editable ? editing : null
+  const editor = open && (
+    <SeatEditor
+      desk={desk}
+      seat={open.seat}
+      part={open.part}
+      beside={beside}
+      onOpen={setEditing}
+      onBack={() => setEditing(null)}
+    />
+  )
+  if (editor && !beside) return <div ref={measure}>{editor}</div>
   return (
-    <DraftTool desk={desk} kept={kept} askTurns={!!target?.turns}>
-      {(draft) => <Board desk={desk} draft={draft} onOpen={setEditing} />}
-    </DraftTool>
+    <div ref={measure} className={editor ? "esp-beside" : undefined}>
+      <div>
+        <DraftTool desk={desk} kept={kept} askTurns={!!target?.turns}>
+          {(draft) => (
+            <Board
+              desk={desk}
+              // One thing is worked on beside the players at a time.
+              draft={editor ? { ...draft, picker: null } : draft}
+              chosen={open?.seat}
+              onOpen={setEditing}
+            />
+          )}
+        </DraftTool>
+      </div>
+      {editor && <div>{editor}</div>}
+    </div>
   )
 }
 
@@ -75,7 +111,18 @@ function asked(desk: GameDesk, target: ToolTarget | null): Editing | null {
   return first ? { seat: first.seat, part } : null
 }
 
-function Board({ desk, draft, onOpen }: { desk: GameDesk; draft: DraftParts; onOpen: (editing: Editing) => void }) {
+function Board({
+  desk,
+  draft,
+  chosen,
+  onOpen,
+}: {
+  desk: GameDesk
+  draft: DraftParts
+  /** The seat on screen in the editor beside the board. */
+  chosen?: SeatKey
+  onOpen: (editing: Editing) => void
+}) {
   const { entry, view, chapter, editable, record } = desk
   const { content } = entry
   const events = useMemo(() => readTimeline(content), [content])
@@ -119,6 +166,7 @@ function Board({ desk, draft, onOpen }: { desk: GameDesk; draft: DraftParts; onO
       wait={desk.catalog || desk.catalogError ? undefined : CATALOG_WAIT}
       draft={draft.board}
       aside={draft.picker}
+      chosen={chosen}
       fill={
         <>
           {!desk.catalog && !!desk.catalogError && <LoadError error={desk.catalogError} onRetry={desk.reloadCatalog} />}

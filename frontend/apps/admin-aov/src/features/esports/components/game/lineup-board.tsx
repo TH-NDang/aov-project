@@ -60,6 +60,7 @@ export function LineupBoard({
   draft,
   aside,
   fill,
+  chosen,
   onSwap,
   onPlayer,
   onPart,
@@ -84,6 +85,8 @@ export function LineupBoard({
   aside?: ReactNode
   /** What can be filled in from elsewhere, under the names of the teams. */
   fill?: ReactNode
+  /** The seat being worked on beside the board. */
+  chosen?: SeatKey
 }) {
   const end = game.durationSeconds ?? Number.MAX_SAFE_INTEGER
   const second = at ?? end
@@ -119,6 +122,7 @@ export function LineupBoard({
       <LineupSeat
         key={side}
         seat={entry}
+        chosen={entry.key === chosen}
         team={team.name}
         slots={slotsOf(entry.key, ended ? end : second, ended)}
         before={ended ? slotsOf(entry.key, end, ended) : slotsOf(entry.key, Math.max(-1, second - JUST_BOUGHT), false)}
