@@ -3,7 +3,7 @@ import { LegacyHeroRedirect } from "./legacy-hero-redirect"
 import { AppShell } from "./layout/app-shell"
 import type { RouteHandle } from "./layout/site-header"
 import { AppLoading, RouteError } from "./route-error"
-import { LegacyMediaRedirect, MediaWorkspace } from "@/features/media/components/media-workspace"
+import { LegacyMediaRedirect } from "@/features/media/components/legacy-media-redirect"
 import { MovedRedirect } from "./moved-redirect"
 import { HeroCrumb, TournamentCrumb } from "./layout/entity-crumbs"
 import { setBreadcrumbRoutes } from "./layout/breadcrumb-routes"
@@ -233,22 +233,23 @@ const routes: RouteObject[] = [
               Component: (await import("@/features/warehouse/components/secondary/secondary-pages")).BackendSpellsPage,
             }),
           },
-          { path: "hero/media", handle: title("Không gian ảnh"), element: <MediaWorkspace /> },
+          // The image workspace became two parts of file management; its addresses keep working.
+          { path: "hero/media", handle: { pageTab: false } satisfies RouteHandle, element: <LegacyMediaRedirect /> },
           { path: "portraits", handle: { pageTab: false } satisfies RouteHandle, element: <LegacyMediaRedirect /> },
           {
             path: "media/head",
             handle: { pageTab: false } satisfies RouteHandle,
-            element: <LegacyMediaRedirect tab="head" />,
+            element: <LegacyMediaRedirect />,
           },
           {
             path: "media/cover",
             handle: { pageTab: false } satisfies RouteHandle,
-            element: <LegacyMediaRedirect tab="cover" />,
+            element: <LegacyMediaRedirect />,
           },
           {
             path: "media/head-cover",
             handle: { pageTab: false } satisfies RouteHandle,
-            element: <LegacyMediaRedirect tab="head" />,
+            element: <LegacyMediaRedirect />,
           },
           {
             path: "media/badges",

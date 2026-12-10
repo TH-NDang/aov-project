@@ -40,7 +40,7 @@ function removalFixture(): Preview {
 }
 
 test("an alternate image can be taken off the draft after a question, a main image cannot", async () => {
-  const dom = createWindow("http://localhost/hero/media")
+  const dom = createWindow("http://localhost/files?tab=heroes")
   Object.defineProperty(dom.window, "matchMedia", {
     value: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
   })

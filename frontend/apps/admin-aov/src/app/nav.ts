@@ -66,14 +66,6 @@ export const NAV_AREAS: NavArea[] = [
             capability: "catalog:read",
           },
           {
-            title: "Không gian ảnh",
-            icon: "heroMedia",
-            to: "/hero/media",
-            description: "Portrait, head, cover và bậc trang phục",
-            activePaths: ["/hero/media", "/media"],
-            capability: "catalog:read",
-          },
-          {
             title: "Build đề cử",
             icon: "builds",
             to: "/builds",
@@ -275,7 +267,7 @@ export const NAV_AREAS: NavArea[] = [
             title: "Quản lý tệp",
             icon: "imageLibrary",
             to: "/files",
-            description: "Ảnh công khai, tệp nguồn riêng tư và dung lượng R2",
+            description: "Ảnh, ảnh tướng, bậc trang phục, tệp nguồn và R2",
             capability: "catalog:read",
           },
           {
@@ -291,30 +283,21 @@ export const NAV_AREAS: NavArea[] = [
   },
 ]
 
-export const MEDIA_NAV: NavItem[] = [
+/** Parts of file management that used to be pages of their own, so the command menu still finds them by name. */
+export const FILE_NAV: NavItem[] = [
   {
-    title: "Portrait",
-    to: "/hero/media",
-    icon: "portrait",
-    description: "Portrait theo tướng, trang phục và ảnh chính",
-  },
-  {
-    title: "Head",
-    to: "/hero/media?tab=head",
-    icon: "head",
-    description: "Head của tướng và biểu tượng danh sách",
-  },
-  {
-    title: "Cover",
-    to: "/hero/media?tab=cover",
-    icon: "cover",
-    description: "Cover tướng và trang phục",
+    title: "Ảnh tướng",
+    to: "/files?tab=heroes",
+    icon: "heroMedia",
+    description: "Head, portrait, cover của tướng và trang phục",
+    capability: "catalog:read",
   },
   {
     title: "Bậc trang phục",
-    to: "/hero/media?tab=badges",
+    to: "/files?tab=badges",
     icon: "badges",
     description: "Tên, biểu tượng theo ngôn ngữ và trang phục liên quan",
+    capability: "catalog:read",
   },
 ]
 
@@ -336,7 +319,7 @@ export function isNavActive(item: Pick<NavItem, "to" | "activePaths">, pathname:
   return (item.activePaths ?? [item.to]).some((path) => navPathMatches(path, pathname))
 }
 
-/** Only the most specific match is highlighted, so "/hero/media" does not also light up "/hero". */
+/** Only the most specific match is highlighted, so "/tournaments/formats" does not also light up "/tournaments". */
 export function activeNavItem(pathname: string, items: NavItem[] = NAV_ITEMS) {
   let active: NavItem | undefined
   let length = -1
@@ -367,11 +350,11 @@ const profilePageIcons: Record<string, AovNavIconName> = {
 
 export function pageNavIcon(location: string): AovNavIconName {
   const { pathname, searchParams } = new URL(location, "http://local")
-  if (pathname === "/hero/media") {
-    const media = MEDIA_NAV.find(
+  if (pathname === "/files") {
+    const part = FILE_NAV.find(
       (item) => new URL(item.to, "http://local").searchParams.get("tab") === searchParams.get("tab"),
     )
-    return media?.icon ?? "portrait"
+    if (part) return part.icon
   }
   return profilePageIcons[pathname] ?? activeNavItem(pathname)?.icon ?? "page"
 }

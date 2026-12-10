@@ -43,7 +43,8 @@ test("every page of the navigation belongs to exactly one area", () => {
     ["/profile"],
     "Only the profile lives outside the areas, in the account menu",
   )
-  assert.equal(activeNavArea("/hero/media")?.key, "wiki")
+  assert.equal(activeNavArea("/hero/airi")?.key, "wiki")
+  assert.equal(activeNavArea("/files")?.key, "system")
   assert.equal(activeNavArea("/teams")?.key, "competition")
   assert.equal(activeNavArea("/patch-watch")?.key, "game")
   assert.equal(activeNavArea("/")?.key, "home")
