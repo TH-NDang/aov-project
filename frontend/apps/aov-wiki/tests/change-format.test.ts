@@ -8,17 +8,23 @@ import {
   parseChangeSummary,
 } from "../src/lib/wiki-change-format.ts"
 
-test("change formulas read as ranks and stat percentages", () => {
+test("change formulas read the glossary's way: the level 1 value, then what each level adds in brackets", () => {
   assert.equal(
     formatChangeValue("105 + 21*(rank-1) + 0.2*physicalAttack", "vi-VN"),
-    "105 + 21 mỗi cấp + 20% Công vật lý",
+    "105 (+21/cấp chiêu) + 20% Công vật lý",
   )
   assert.equal(
     formatChangeValue("500 + 100*(rank-1) + 0.5*magicAttack + 0.05*maxHealth", "en-US"),
-    "500 + 100 per level + 50% Ability Power + 5% Max HP",
+    "500 (+100/ability level) + 50% Ability Power + 5% Max HP",
   )
   assert.equal(formatChangeValue("0.07*bonusPhysicalAttack", "vi-VN"), "7% Công vật lý cộng thêm")
-  assert.equal(formatChangeValue("50 - 5*(rank-1)", "vi-VN"), "50 − 5 mỗi cấp")
+  assert.equal(formatChangeValue("12 - 0.4*(rank-1)", "vi-VN"), "12 (−0.4/cấp chiêu)")
+  assert.equal(
+    formatChangeValue("90 + 6*heroLevel + 0.14*magicAttack", "vi-VN"),
+    "90 (+6 mỗi cấp tướng) + 14% Công phép",
+  )
+  // Older notes written in words read the same way.
+  assert.equal(formatChangeValue("150 + 50/cấp chiêu + 0.3 công phép", "vi-VN"), "150 (+50/cấp chiêu) + 30% Công phép")
 })
 
 test("values the formatter does not understand stay as published", () => {

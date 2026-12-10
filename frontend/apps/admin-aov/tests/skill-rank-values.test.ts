@@ -53,14 +53,10 @@ test("damage tables evaluate rank scaling but retain unknown combat stats as rea
     "450 + 90/cấp chiêu + 0.9 công phép",
     "450 (+90/cấp chiêu) (+90% công phép)",
   ])
-    assert.deepEqual(rankValues(formula, 3), [
-      "450 + 0.9 × Công phép",
-      "540 + 0.9 × Công phép",
-      "630 + 0.9 × Công phép",
-    ])
+    assert.deepEqual(rankValues(formula, 3), ["450 + 90% Công phép", "540 + 90% Công phép", "630 + 90% Công phép"])
   assert.deepEqual(rankValues("100 + 20*(rank-1) + 0.1*maxHealth + 2*heroLevel", 2), [
-    "100 + 0.1 × Máu tối đa + 2 × cấp tướng",
-    "120 + 0.1 × Máu tối đa + 2 × cấp tướng",
+    "100 (+2 mỗi cấp tướng) + 10% Máu tối đa",
+    "120 (+2 mỗi cấp tướng) + 10% Máu tối đa",
   ])
   for (const invalid of [
     "8 + futureStat*(rank-1)",
@@ -112,7 +108,7 @@ test("summary input round trips percentages, decimal cooldowns, large damage and
   }
   assert.deepEqual(rankValues("315 (+40/cấp chiêu)", 6), ["315", "355", "395", "435", "475", "515"])
   assert.deepEqual(rankValues("11 (-0,4/cấp chiêu)", 6), ["11", "10.6", "10.2", "9.8", "9.4", "9"])
-  assert.deepEqual(rankValues("450 + 0,9 × Công phép", 2), ["450 + 0.9 × Công phép", "450 + 0.9 × Công phép"])
+  assert.deepEqual(rankValues("450 + 0,9 × Công phép", 2), ["450 + 90% Công phép", "450 + 90% Công phép"])
 })
 
 test("recorded rank counts override standard slots and unknown or passive slots are not guessed", () => {

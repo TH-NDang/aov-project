@@ -232,6 +232,23 @@
   color: var(--aov-text);
   font-weight: 600;
 }
+/*
+ * A changed level, a new value and a stat share say what they did to the hero: a buff red and a nerf green, as the
+ * change marks read, so a shorter cooldown is red like more damage.
+ */
+.wiki-change-rank-table tr[data-side="after"] td[data-effect="BUFF"],
+.wiki-change-compare dd[data-effect="BUFF"],
+.wiki-change-new[data-effect="BUFF"] {
+  color: var(--aov-danger);
+}
+.wiki-change-rank-table tr[data-side="after"] td[data-effect="NERF"],
+.wiki-change-compare dd[data-effect="NERF"],
+.wiki-change-new[data-effect="NERF"] {
+  color: var(--aov-success);
+}
+.wiki-change-rank-table tr[data-side="after"] td[data-effect="MIXED"] {
+  color: var(--aov-warning);
+}
 /* Under a table of levels: the share of each stat the formula adds, names in one column and values in another. */
 .wiki-change-shares {
   font: var(--wiki-type-body);
