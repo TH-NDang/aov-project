@@ -44,7 +44,11 @@ export function PatchOverview({ tiles, kinds }: { tiles: OverviewTile[]; kinds: 
             >
               <b>{tile.count}</b>
               <span className="wiki-patch-overview-label">{tile.label}</span>
-              {tile.detail && <span className="wiki-patch-overview-detail">{tile.detail}</span>}
+              {tile.detail && (
+                <span className="wiki-patch-overview-detail" data-text={typeof tile.detail === "string" || undefined}>
+                  {tile.detail}
+                </span>
+              )}
             </a>
           </li>
         ))}

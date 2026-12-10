@@ -158,6 +158,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .wiki-patch-overview-tiles:is([data-count="3"], [data-count="5"], [data-count="6"]) .wiki-patch-overview-detail {
+    column-gap: 6px;
+  }
+  .wiki-patch-overview-tiles:is([data-count="3"], [data-count="5"], [data-count="6"])
+    .wiki-patch-overview-detail[data-text] {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
