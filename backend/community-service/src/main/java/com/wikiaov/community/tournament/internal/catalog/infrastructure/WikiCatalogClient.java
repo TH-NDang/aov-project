@@ -237,7 +237,9 @@ public class WikiCatalogClient implements WikiCatalogSource {
                         .filter(Objects::nonNull).distinct().toList(),
                 maps(content.get("effects")).stream().anyMatch(effect -> "ACTIVE".equals(effect.get("activation"))),
                 kind.equals("enchantments") ? string(content.get("activation")) : null,
-                kind.equals("items") ? shop(content) : null);
+                kind.equals("items") ? shop(content) : null,
+                kind.equals("arcana") ? maps(content.get("stats")).stream().map(stat -> string(stat.get("key")))
+                        .filter(Objects::nonNull).toList() : null);
     }
 
     /** The shop cell of an item: the first one in the item's own group, else its first, else its group alone. */

@@ -34,8 +34,11 @@ const emblem = (code: string, name: string, branchCode: string, tier: number): R
   tier,
 })
 const stones = {
-  attack: stone("r-ad", "Đỏ III Công vật lý/Xuyên giáp", "RED"),
-  crit: stone("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED"),
+  attack: {
+    ...stone("r-ad", "Đỏ III Công vật lý/Xuyên giáp", "RED"),
+    statKeys: ["physical-attack", "armor-penetration"],
+  },
+  crit: { ...stone("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED"), statKeys: ["critical-chance"] },
   health: stone("p-hp", "Tím III Máu tối đa", "PURPLE"),
   armor: stone("g-armor", "Xanh III Giáp", "GREEN"),
   magic: stone("r1-ap", "ĐỎ I CÔNG PHÉP/TỐC ĐÁNH", "RED", 1),
@@ -338,6 +341,17 @@ test("arcana and emblems are picked on pictures and their status follows what is
     assert.equal(document.querySelector('[data-stone="p-hp"]'), null, "only the stones of the colour opened")
     assert.equal(document.querySelector('[aria-label="Cấp ngọc"]'), null, "no switch offers a lower tier")
     assert.match(document.querySelector('[data-stone="r-ad"]')!.textContent ?? "", /Công vật lý\/Xuyên giáp/)
+    const red = document.querySelector('[aria-label="Chọn ngọc Đỏ"]')!
+    assert.deepEqual(
+      [...red.querySelectorAll("[data-stone]")].map((tile) => tile.getAttribute("data-stone")),
+      ["r-crit", "r-ad"],
+      "stones that look alike sit together in the game's order",
+    )
+    assert.deepEqual(
+      [...red.querySelectorAll("p")].map((heading) => heading.textContent),
+      ["Tỷ lệ chí mạng", "Công vật lý"],
+      "each group is named by the stats its stones share",
+    )
 
     await click('[data-stone="r-ad"]')
     assert.deepEqual(kept.latest.arcana.entries, [

@@ -17,11 +17,11 @@ import {
   type PageArcana,
   type PagePiece,
 } from "./arcana-page-model"
-import { ARCANA_SYMBOLS } from "@aov/ui/lib/arcana-symbols"
+import { ARCANA_SYMBOLS, arcanaSymbolLabel } from "@aov/ui/lib/arcana-symbols"
 import { ARCANA_COLORS, arcanaRows, type ArcanaColor, type WarehouseArcana } from "../use-item-catalog"
 import { arcanaStatName, ArcanaStatLines } from "../warehouse-arcana"
 import { WarehouseArtwork } from "../warehouse-artwork"
-import { ArcanaColorArt, arcanaColorName, ArcanaSymbolArt, arcanaSymbolName } from "../warehouse-parts"
+import { ArcanaColorArt, arcanaColorName, ArcanaSymbolArt } from "../warehouse-parts"
 import { warehouseStatLabel, warehouseStatValue, type PublishedWarehouseRecord } from "../../../lib/warehouse-types"
 import "./build-arcana.css"
 
@@ -272,7 +272,7 @@ function ArcanaPicker({
           <div key={symbol} className="wiki-arcana-picker-group">
             <h4>
               <ArcanaSymbolArt color={color} symbol={symbol} entries={entries} />
-              {arcanaSymbolName(symbol, locale)}
+              {arcanaSymbolLabel(color, symbol, locale)}
             </h4>
             {members.map(({ entry }) => {
               const count = page.find((piece) => piece.code === entry.code)?.count ?? 0

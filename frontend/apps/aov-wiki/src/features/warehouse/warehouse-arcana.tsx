@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { arcanaGroupLabel, compactArcanaName } from "@aov/ui/components/warehouse/arcana-cards"
 import { useWikiContext, wikiText } from "../../context/wiki-context"
-import { ARCANA_SYMBOLS } from "@aov/ui/lib/arcana-symbols"
+import { ARCANA_SYMBOLS, arcanaSymbolLabel } from "@aov/ui/lib/arcana-symbols"
 import {
   ARCANA_COLORS,
   arcanaChosenCodes,
@@ -17,7 +17,6 @@ import {
   ArcanaColorArt,
   arcanaColorName,
   ArcanaSymbolArt,
-  arcanaSymbolName,
   EmptyGroup,
   FoldedGroup,
   GroupHeading,
@@ -152,7 +151,7 @@ function ArcanaTier({
   const symbolGroups = (key: ArcanaColor, members: Row[]) =>
     ARCANA_SYMBOLS[key].map((symbol) => ({
       key: symbol,
-      label: arcanaSymbolName(symbol, locale),
+      label: arcanaSymbolLabel(key, symbol, locale),
       art: <ArcanaSymbolArt color={key} symbol={symbol} entries={allEntries} />,
       rows: members.filter((row) => row.symbol === symbol),
     }))

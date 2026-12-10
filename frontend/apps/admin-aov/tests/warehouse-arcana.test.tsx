@@ -113,16 +113,16 @@ test("arcana groups colors consistently and shortens only matching name prefixes
   })
 })
 
-test("arcana separates combat groups within each color and tier without duplicating hybrid or utility cards", async () => {
+test("arcana groups each color and tier by the symbol of its picture, named by shared stats, without duplicates", async () => {
   await withWarehouseUi(async ({ document, render }) => {
     const { ArcanaCollection } = await import("../src/features/warehouse/components/arcana/arcana-cards")
     const definitions: [string, ArcanaContent["color"], number, string[]][] = [
       ["physical-defense", "RED", 3, ["physical-attack", "armor"]],
       ["magic-speed", "RED", 3, ["magicAttack", "attackSpeed"]],
-      ["utility", "RED", 3, ["magic-defense", "critical-chance"]],
-      ["hybrid", "RED", 3, ["physicalAttack", "magic-attack"]],
-      ["translated-magic", "PURPLE", 3, ["legacy-stat"]],
-      ["lower-physical", "GREEN", 2, ["armorPierce"]],
+      ["critical", "RED", 3, ["magic-defense", "critical-chance"]],
+      ["speed", "RED", 3, ["attack-speed", "critical-chance"]],
+      ["translated-health", "PURPLE", 3, ["maxHealth", "legacy-stat"]],
+      ["lower-pierce", "GREEN", 2, ["armorPierce"]],
     ]
     const records: WarehouseEntry<ArcanaContent>[] = definitions.map(([id, color, tier, keys]) => ({
       id,
@@ -147,14 +147,15 @@ test("arcana separates combat groups within each color and tier without duplicat
     const red = document.querySelector('[aria-label="Ngọc Đỏ bậc III"]')!
     assert.deepEqual(
       [...red.querySelectorAll("h4")].map((heading) => heading.textContent),
-      ["Công vật lý", "Phép", "Trung tính"],
+      ["Tỷ lệ chí mạng", "Công phép", "Tốc đánh", "Công vật lý"],
     )
+    assert.deepEqual(groupCards("Tỷ lệ chí mạng · Ngọc Đỏ bậc III"), ["Xem critical"])
+    assert.deepEqual(groupCards("Công phép · Ngọc Đỏ bậc III"), ["Xem magic-speed"])
+    assert.deepEqual(groupCards("Tốc đánh · Ngọc Đỏ bậc III"), ["Xem speed"])
     assert.deepEqual(groupCards("Công vật lý · Ngọc Đỏ bậc III"), ["Xem physical-defense"])
-    assert.deepEqual(groupCards("Phép · Ngọc Đỏ bậc III"), ["Xem magic-speed"])
-    assert.deepEqual(groupCards("Trung tính · Ngọc Đỏ bậc III"), ["Xem utility", "Xem hybrid"])
-    assert.deepEqual(groupCards("Phép · Ngọc Tím bậc III"), ["Xem translated-magic"])
-    assert.deepEqual(groupCards("Công vật lý · Ngọc Xanh bậc II"), ["Xem lower-physical"])
-    assert.equal(document.querySelector('[aria-label="Công vật lý · Ngọc Tím bậc III"]'), null)
+    assert.deepEqual(groupCards("Máu tối đa · Ngọc Tím bậc III"), ["Xem translated-health"])
+    assert.deepEqual(groupCards("Giáp / Xuyên giáp · Ngọc Xanh bậc II"), ["Xem lower-pierce"])
+    assert.equal(document.querySelector('[aria-label="Tốc chạy · Ngọc Tím bậc III"]'), null)
     assert.equal(document.querySelector('[aria-label="Xem magic-speed"]')!.getAttribute("aria-pressed"), "true")
     assert.deepEqual(
       [...document.querySelectorAll('[aria-label^="Xem "]')].map((card) => card.getAttribute("aria-label")).sort(),
@@ -164,7 +165,7 @@ test("arcana separates combat groups within each color and tier without duplicat
     await render(<ArcanaCollection {...props} records={[records[1]]} />)
     assert.deepEqual(
       [...document.querySelectorAll("h4")].map((heading) => heading.textContent),
-      ["Phép"],
+      ["Công phép"],
     )
   })
 })
@@ -221,7 +222,7 @@ test("arcana filters follow the loaded patch and distinguish missing changes fro
     assert.equal(params.has("stat"), false)
     assert.equal(params.get("color"), "RED")
     assert.equal(params.get("tier"), "3")
-    assert.deepEqual(shown(), ["Xem red-physical", "Xem red-magic"])
+    assert.deepEqual(shown(), ["Xem red-magic", "Xem red-physical"])
 
     await act(async () => setFilters("color=RED&stat=criticalChance"))
     assert.deepEqual(shown(), ["Xem red-critical"])

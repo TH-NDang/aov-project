@@ -76,7 +76,8 @@ public class ArcanaBuildReferences implements BuildReferenceProvider {
             var gameplay = revision.getGameplay();
             return gameplay == null
                     ? BuildReference.of(identity.getId(), identity.getCode())
-                    : new BuildReference(identity.getId(), identity.getCode(), gameplay.color(), gameplay.tier(), null);
+                    : new BuildReference(identity.getId(), identity.getCode(), gameplay.color(), gameplay.tier(), null,
+                            gameplay.symbolOrder());
         }
     }
 }

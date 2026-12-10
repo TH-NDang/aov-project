@@ -1,12 +1,12 @@
 import { useWarehouseLanguage, useWarehouseText } from "./warehouse-view"
 import { cardChangeKinds, WarehouseBadges as CatalogChangeBadges } from "./warehouse-view"
 import { useState, type CSSProperties } from "react"
-import { ChevronDown, CircleDot, Gem, Sparkles, Swords } from "lucide-react"
+import { ChevronDown, Gem } from "lucide-react"
 import { Badge } from "@aov/ui/components/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@aov/ui/components/collapsible"
 import { cn } from "@aov/ui/lib/utils"
 import { WarehouseAsset as HeroAsset } from "./warehouse-view"
-import { arcanaCombatGroup } from "@aov/ui/lib/arcana-stat-colors"
+import { ARCANA_SYMBOLS, arcanaSymbol, arcanaSymbolLabel } from "@aov/ui/lib/arcana-symbols"
 import { fillStyle } from "@aov/ui/lib/fill-grid"
 import { warehouseName, warehouseText, type ArcanaContent, type WarehouseEntry } from "@aov/ui/lib/warehouse-content"
 const colors = ["RED", "PURPLE", "GREEN"] as const
@@ -16,11 +16,6 @@ const colorDetails = {
   GREEN: { label: "Xanh", prefixes: ["Xanh", "Green"], icon: "text-emerald-500", header: "bg-emerald-500/5" },
 }
 const tierLabels = ["I", "II", "III"]
-const combatGroups = [
-  { key: "physical", label: "Công vật lý", labelEnglish: "Physical", icon: Swords, colorLabel: "Công vật lý" },
-  { key: "magic", label: "Phép", labelEnglish: "Magic", icon: Sparkles, colorLabel: "Công phép" },
-  { key: "neutral", label: "Trung tính", labelEnglish: "Neutral", icon: CircleDot, colorLabel: "" },
-] as const
 /** Rows of a color shown on its own spread over up to three columns, filled so none stands alone on the last one. */
 const rowsFillClass = "@min-[640px]/arcana:grid-cols-[repeat(var(--fill-3),minmax(0,1fr))]"
 
@@ -60,9 +55,9 @@ export function ArcanaCollection<E extends WarehouseEntry<ArcanaContent>>({
   const screenLocale = useWarehouseLanguage()
   const [openTiers, setOpenTiers] = useState<number[]>(revealLowerTiers ? [1, 2] : [])
   /**
-   * One tier as the Wiki lays it out: a column for each color, each a plain list of rows grouped by stat family, so
-   * no row of a grid is left half empty. A color on its own has the whole width, so its rows spread over several
-   * columns.
+   * One tier as the Wiki lays it out: a column for each color, each a plain list of rows grouped by the symbol of
+   * their picture, so arcana that look alike sit together and no row of a grid is left half empty. A group is named
+   * by the stats its arcana share. A color on its own has the whole width, so its rows spread over several columns.
    */
   function columns(entries: E[], tier: number) {
     const shown = colors.filter((color) => entries.some((entry) => entry.content.color === color))
@@ -74,7 +69,7 @@ export function ArcanaCollection<E extends WarehouseEntry<ArcanaContent>>({
         {shown.map((color) => {
           const items = entries.filter((entry) => entry.content.color === color)
           const details = colorDetails[color]
-          const grouped = items.map((entry) => ({ entry, group: arcanaCombatGroup(entry.content) }))
+          const grouped = items.map((entry) => ({ entry, symbol: arcanaSymbol(entry.content) }))
           // The color's art is its highest arcana, as in the game's arcana page.
           const sample = records
             .filter((entry) => entry.content.color === color && entry.content.iconAssetId)
@@ -104,24 +99,36 @@ export function ArcanaCollection<E extends WarehouseEntry<ArcanaContent>>({
                   <span className="sr-only"> {t("ngọc", "arcana")}</span>
                 </span>
               </header>
-              {combatGroups.map(({ key, label, labelEnglish, icon: Icon, colorLabel }) => {
-                const members = grouped.filter((item) => item.group === key)
+              {ARCANA_SYMBOLS[color].map((symbol) => {
+                const members = grouped.filter((item) => item.symbol === symbol)
                 if (!members.length) return null
+                const label = arcanaSymbolLabel(color, symbol, screenLocale)
+                // The group's picture is its lowest arcana's, whose numeral is the smallest mark on the symbol.
+                const art = records
+                  .filter(
+                    (entry) =>
+                      entry.content.color === color &&
+                      entry.content.iconAssetId &&
+                      arcanaSymbol(entry.content) === symbol,
+                  )
+                  .sort((a, b) => a.content.tier - b.content.tier || a.code.localeCompare(b.code))[0]
                 return (
                   <section
-                    key={key}
+                    key={symbol}
                     className="grid gap-1.5"
-                    aria-label={`${t(label, labelEnglish)} · ${arcanaGroupLabel(color, tier, screenLocale)}`}
+                    aria-label={`${label} · ${arcanaGroupLabel(color, tier, screenLocale)}`}
                   >
-                    <div className="flex items-center gap-1.5 pt-0.5">
-                      <Icon
-                        aria-hidden
-                        className="size-3.5 text-muted-foreground"
-                        style={{ color: statColor(colorLabel) }}
-                      />
-                      <h4 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                        {t(label, labelEnglish)}
-                      </h4>
+                    <div className="flex items-center gap-2 pt-0.5">
+                      {art && (
+                        <HeroAsset
+                          id={art.content.iconAssetId}
+                          alt=""
+                          frameAspectRatio={1}
+                          className="size-5 shrink-0 rounded-full border-0 bg-transparent"
+                        />
+                      )}
+                      <h4 className="text-xs font-semibold text-muted-foreground">{label}</h4>
+                      <span aria-hidden className="h-px flex-1 bg-border/70" />
                     </div>
                     <div
                       className={cn("grid gap-1.5", shown.length === 1 && rowsFillClass)}

@@ -28,21 +28,6 @@ export function ArcanaColorArt({ color, entries }: { color: ArcanaColor; entries
   return sample ? <WarehouseArtwork entry={sample} kind="arcana" className="wiki-warehouse-chip-art" /> : null
 }
 
-const ARCANA_SYMBOL_NAMES: Record<ArcanaSymbol, [string, string]> = {
-  crown: ["Vương miện", "Crown"],
-  sigil: ["Ấn phép", "Sigil"],
-  feather: ["Lông vũ", "Feather"],
-  sword: ["Kiếm", "Sword"],
-  drop: ["Giọt máu", "Blood drop"],
-  heart: ["Trái tim", "Heart"],
-  bolt: ["Tia chớp", "Lightning"],
-}
-
-/** The symbol at the heart of an arcana's picture, by its name. */
-export function arcanaSymbolName(symbol: ArcanaSymbol, locale: string) {
-  return wikiText(locale, ...ARCANA_SYMBOL_NAMES[symbol])
-}
-
 /**
  * The picture a symbol of one color stands for. It is the tier I one: the symbol is the same in every tier, and the
  * lowest tier is the one every kind of arcana has.
