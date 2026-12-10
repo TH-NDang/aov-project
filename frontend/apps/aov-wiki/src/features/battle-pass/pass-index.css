@@ -72,111 +72,193 @@
 }
 .wiki-pass-year ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* A ticket: the number in a socket; the theme on its own line; under it the month, the heroes' faces and the number
-   of videos. */
-.wiki-pass-ticket {
+/*
+ * A pass as a card: the cover shows its reward skins side by side, each slice leaning like the fan at the page's top
+ * (or the still of its lead video when the Wiki lacks its skins); the number sits in a socket on the cover's foot; under
+ * it the theme, what is inside and the month and counts.
+ */
+.wiki-pass-card {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-areas:
-    "number name name name"
-    "number month faces count";
-  align-items: center;
-  gap: 2px 12px;
-  min-height: 60px;
-  padding: 8px 12px 8px 8px;
-  border-radius: 10px;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
   background: var(--aov-surface);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-dark) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge-dark) 70%, transparent);
   color: var(--aov-text);
   text-decoration: none;
+  transition:
+    box-shadow 160ms ease-out,
+    transform 160ms ease-out;
 }
-.wiki-pass-ticket:hover {
-  background: var(--aov-raised);
+.wiki-pass-card:hover {
   box-shadow: inset 0 0 0 1px var(--wiki-edge);
+  transform: translateY(-2px);
 }
-.wiki-pass-ticket[aria-current] {
-  background: var(--aov-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--aov-wiki-gold);
+.wiki-pass-card:focus-visible {
+  outline: 2px solid var(--aov-focus);
+  outline-offset: 2px;
 }
-.wiki-pass-ticket-number {
+.wiki-pass-card[aria-current] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--aov-wiki-gold),
+    0 0 0 3px color-mix(in srgb, var(--aov-wiki-gold) 18%, transparent);
+}
+
+.wiki-pass-card-cover {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent), transparent 70%),
+    var(--aov-wiki-panel-deep);
+  color: var(--aov-wiki-gold);
+}
+/* A fade at the foot so the number's socket sits on dark ground. */
+.wiki-pass-card-cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 55%)); /* overlay on artwork */
+  pointer-events: none;
+}
+.wiki-pass-card-cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 240ms ease-out;
+}
+.wiki-pass-card-skins {
+  display: grid;
+  grid-template-columns: repeat(var(--cover-count, 3), minmax(0, 1fr));
+  width: calc(100% + 16px);
+  height: 100%;
+  margin-inline: -8px;
+}
+.wiki-pass-card-skins img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+  transition: transform 240ms ease-out;
+}
+.wiki-pass-card-skins img + img {
+  margin-left: -6px;
+  width: calc(100% + 6px);
+}
+.wiki-pass-card:hover .wiki-pass-card-cover img {
+  transform: scale(1.04);
+}
+.wiki-pass-card-play {
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 62%); /* overlay on artwork */
+  color: var(--aov-text);
+}
+
+/* The socket straddles the cover's foot. */
+.wiki-pass-card-number {
   --socket-size: 44px;
-  grid-area: number;
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--socket-size) / -2);
+  left: 10px;
   font: 700 0.9375rem/1 var(--wiki-font-reading);
   font-variant-numeric: tabular-nums;
 }
-.wiki-pass-ticket-name {
-  grid-area: name;
+/* The theme beside the socket's lower half; what is inside and the facts run the card's full width under it. */
+.wiki-pass-card-body {
+  position: relative;
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+}
+.wiki-pass-card-inside,
+.wiki-pass-card-facts {
+  grid-column: 1 / -1;
+}
+.wiki-pass-card-name {
+  grid-column: 2;
   font: var(--wiki-type-category);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wiki-pass-ticket-month {
-  grid-area: month;
+.wiki-pass-card-inside {
   font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-pass-ticket-faces {
-  grid-area: faces;
-  display: flex;
-}
-.wiki-pass-ticket-faces img {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--aov-surface);
-}
-.wiki-pass-ticket-faces img + img {
-  margin-left: -6px;
-}
-.wiki-pass-ticket-count {
-  grid-area: count;
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   color: var(--aov-text-soft);
-  font-variant-numeric: tabular-nums;
+}
+.wiki-pass-card-facts {
+  margin-top: 2px;
+  color: var(--aov-muted);
 }
 
-/* Phones: two tickets a row, each the number, the theme on up to two lines and the month. */
+@media (prefers-reduced-motion: reduce) {
+  .wiki-pass-card,
+  .wiki-pass-card-cover img {
+    transition: none;
+  }
+  .wiki-pass-card:hover,
+  .wiki-pass-card:hover .wiki-pass-card-cover img {
+    transform: none;
+  }
+}
+
+/* Phones: two cards a row; the socket rides on the cover's corner and the text runs full width under it. */
 @media (max-width: 899.98px) {
   .wiki-pass-year ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
-  .wiki-pass-ticket {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "number name"
-      "number month";
-    gap: 2px 8px;
-    min-height: 58px;
-    padding: 8px;
-  }
-  .wiki-pass-ticket-number {
-    --socket-size: 36px;
+  .wiki-pass-card-number {
+    --socket-size: 34px;
+    top: calc(var(--socket-size) * -1 - 6px);
+    left: 6px;
     font-size: 0.8125rem;
   }
-  .wiki-pass-ticket-name {
+  .wiki-pass-card-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 8px 9px 10px;
+  }
+  .wiki-pass-card-name {
+    grid-column: 1;
     font: 600 0.8125rem/1.0625rem var(--wiki-font-reading);
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     white-space: normal;
   }
-  .wiki-pass-ticket-faces,
-  .wiki-pass-ticket-count {
-    display: none;
+  .wiki-pass-card-inside {
+    font-size: 0.75rem;
+    line-height: 1rem;
   }
   .wiki-pass-years {
     flex: 1 1 100%;

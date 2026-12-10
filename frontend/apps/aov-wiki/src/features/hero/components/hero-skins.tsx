@@ -7,7 +7,7 @@ import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText, wikiText } from "../../../context/wiki-context"
 import { heroSkinsQuery, type SkinEntry } from "../../../lib/skin-api"
 import { groupSkins, skinPlace } from "../../../lib/skin-groups"
-import { previewSource, SkinArtwork, SkinBadgeImage, SkinPreview, skinId } from "../../../components/skin-preview"
+import { previewSource, SkinArtwork, SkinPreview, SkinTierLabel, skinId } from "../../../components/skin-preview"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
 import { SkinAcquisitionLabel, useSkinAcquisition } from "../../../components/hero-shop"
@@ -50,9 +50,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
       {(skin.badge || acquisition) && (
         <p className="wiki-hero-skin-facts">
           {skin.badge && (
-            <span className="wiki-hero-skin-tier">
-              <SkinBadgeImage key={skin.badge.icon?.currentVersion?.url} badge={skin.badge} />
-              {skin.badge.name}
+            <SkinTierLabel className="wiki-hero-skin-tier" badge={skin.badge}>
               {/* A theme's skins stand at the rank estimated for the theme; the caption says so. */}
               {guess && place.rank && (
                 <WikiTip
@@ -69,7 +67,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
                   </span>
                 </WikiTip>
               )}
-            </span>
+            </SkinTierLabel>
           )}
           {acquisition && (
             <span className="wiki-hero-skin-acquisition">

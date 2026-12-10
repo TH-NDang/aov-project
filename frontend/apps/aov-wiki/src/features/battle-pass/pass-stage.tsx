@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import type { LibraryVideo } from "@aov/ui/lib/video-library"
 import { OfficialShortCard, OfficialVideoCard } from "../../components/official-videos/official-video-card"
 import { facesOf, type HeroFace } from "../../components/official-videos/use-hero-faces"
+import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
@@ -114,11 +115,14 @@ export function PassStage({
             <span className="sr-only">{text(`Sổ sứ mệnh ${pass.number}: `, `Battle Pass ${pass.number}: `)}</span>
             {passTitle(pass, text)}
           </h2>
-          <dl className="wiki-pass-facts">
-            {pass.firstAt && (
-              <div>
-                <dt>{text("Tháng", "Month")}</dt>
-                <dd>
+          <MetaFacts
+            className="wiki-pass-facts"
+            look="pairs"
+            facts={[
+              pass.firstAt && {
+                key: "month",
+                label: text("Tháng", "Month"),
+                value: (
                   <WikiTip
                     title={passMonth(pass.firstAt, locale)}
                     line={text("Tháng có video đầu tiên trên kênh chính thức", "Month of the first official video")}
@@ -127,22 +131,12 @@ export function PassStage({
                       {passMonth(pass.firstAt, locale)}
                     </span>
                   </WikiTip>
-                </dd>
-              </div>
-            )}
-            {count > 0 && (
-              <div>
-                <dt>{text("Video", "Videos")}</dt>
-                <dd>{count}</dd>
-              </div>
-            )}
-            {pass.skins.length > 0 && (
-              <div>
-                <dt>{text("Trang phục", "Skins")}</dt>
-                <dd>{pass.skins.length}</dd>
-              </div>
-            )}
-          </dl>
+                ),
+              },
+              count > 0 && { key: "videos", label: text("Video", "Videos"), value: count },
+              pass.skins.length > 0 && { key: "skins", label: text("Trang phục", "Skins"), value: pass.skins.length },
+            ]}
+          />
           {!pass.skins.length && (
             <p className="wiki-pass-none">
               {text("Trang phục của mùa này chưa có trên Wiki.", "This pass's skins are not on the Wiki yet.")}

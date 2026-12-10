@@ -257,10 +257,15 @@ function chooseName(titles: readonly { title: string; kind: PassVideoKind }[]) {
 
 const LABEL = /^so-su-menh-(\d+)(?:-|$)/
 
+/** The pass a skin label's code names (so-su-menh-95-vn-1 is pass 95), or null. */
+export function badgePass(code: string | null | undefined): number | null {
+  const found = LABEL.exec(code ?? "")
+  return found ? Number(found[1]) : null
+}
+
 /** The pass a skin's game label names, or null. */
 export function labelledPass(skin: PassSkin): number | null {
-  const found = LABEL.exec(skin.badge?.code ?? "")
-  return found ? Number(found[1]) : null
+  return badgePass(skin.badge?.code)
 }
 
 /** Whether a folded title holds a folded name as whole words. */
