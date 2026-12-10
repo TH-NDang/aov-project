@@ -259,6 +259,9 @@ export function createPublishingApi(request: Request) {
       request<PatchSource[]>(`/admin/patch-variants/${variantId}/sources`, signal ? { signal } : undefined),
     savePatchSources: (variantId: string, sources: PatchSource[]) =>
       send<PatchSource[]>(`/admin/patch-variants/${variantId}/sources`, "PUT", { sources }),
+    /** Sets or clears the day the game's test server opened the patch (ADR-052). */
+    savePatchTestServer: (variantId: string, openedOn: string | null) =>
+      send<void>(`/admin/patch-variants/${variantId}/test-server`, "PUT", { openedOn }),
     replaceForms: (heroId: string, value: ReplaceHeroForms) =>
       send<HeroForms>(`/admin/heroes/${heroId}/forms`, "PUT", value),
     shop: (heroId: string, region: string) => request<HeroShop>(`/admin/heroes/${heroId}/shop?region=${region}`),
