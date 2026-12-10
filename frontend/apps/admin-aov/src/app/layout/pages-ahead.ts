@@ -1,17 +1,9 @@
 import { useEffect } from "react"
 import { matchRoutes, type RouteObject } from "react-router"
+import { watchLinkIntent } from "@aov/ui/lib/link-intent"
 import { breadcrumbRoutes } from "./breadcrumb-routes"
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "")
-
-/** The address inside Admin a link leads to, or null for one that leaves it. */
-function addressOf(target: EventTarget | null) {
-  const link = target instanceof Element ? target.closest<HTMLAnchorElement>("a[href]") : null
-  if (!link || link.origin !== location.origin || (link.target && link.target !== "_self")) return null
-  const { pathname } = link
-  if (pathname !== BASE && !pathname.startsWith(`${BASE}/`)) return null
-  return pathname.slice(BASE.length) || "/"
-}
 
 /** Fetches the code of every route an address opens; the router then finds it here when the link is followed. */
 export function loadPageCode(routes: RouteObject[], address: string) {
@@ -27,19 +19,10 @@ export function loadPageCode(routes: RouteObject[], address: string) {
 export function usePagesAhead() {
   useEffect(() => {
     const asked = new Set<string>()
-    const near = (event: Event) => {
-      const address = addressOf(event.target)
-      if (address === null || asked.has(address)) return
+    return watchLinkIntent(BASE, (address) => {
+      if (asked.has(address)) return
       asked.add(address)
       loadPageCode(breadcrumbRoutes(), address)
-    }
-    document.addEventListener("pointerover", near, { passive: true })
-    document.addEventListener("touchstart", near, { passive: true })
-    document.addEventListener("focusin", near)
-    return () => {
-      document.removeEventListener("pointerover", near)
-      document.removeEventListener("touchstart", near)
-      document.removeEventListener("focusin", near)
-    }
+    })
   }, [])
 }

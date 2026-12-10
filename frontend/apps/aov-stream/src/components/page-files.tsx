@@ -1,6 +1,7 @@
 import { lazy, useEffect, type ComponentType, type LazyExoticComponent } from "react"
 import { matchPath } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
+import { savesData, watchLinkIntent } from "@aov/ui/lib/link-intent"
 import { prefetchPageData } from "../lib/page-data"
 import { onDemand, type OnDemand } from "./on-demand"
 
@@ -30,17 +31,6 @@ export function OnDemandPage({ file }: { file: PageFile }) {
   return Here ? <Here /> : <file.Lazy />
 }
 
-const saving = () => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true
-
-/** The address inside the app a link leads to, or null for one that leaves it. */
-function addressOf(target: EventTarget | null) {
-  const link = target instanceof Element ? target.closest<HTMLAnchorElement>("a[href]") : null
-  if (!link || link.origin !== location.origin || (link.target && link.target !== "_self")) return null
-  const { pathname } = link
-  if (pathname !== BASE && !pathname.startsWith(`${BASE}/`)) return null
-  return pathname.slice(BASE.length) || "/"
-}
-
 /**
  * Asks for what a page needs before it is opened: its file as soon as the pointer, a finger or the focus comes to a
  * link to it, and its data once the pointer has stayed there a moment. Once the first page is drawn and the browser
@@ -58,33 +48,25 @@ export function usePagesAhead(routes: readonly (readonly [string, PageFile])[], 
       asked.set(address, performance.now())
       prefetchPageData(client, address)
     }
-    const near = (event: Event) => {
-      const address = addressOf(event.target)
-      if (address === null) return
-      fileOf(address)?.ask()
-      if (saving()) return
-      window.clearTimeout(hovered)
-      if (event.type === "pointerover") hovered = window.setTimeout(() => ask(address), HOVER)
-      else ask(address)
-    }
-    const away = (event: Event) => {
-      if (addressOf(event.target) !== null) window.clearTimeout(hovered)
-    }
-    document.addEventListener("pointerover", near, { passive: true })
-    document.addEventListener("pointerout", away, { passive: true })
-    document.addEventListener("touchstart", near, { passive: true })
-    document.addEventListener("focusin", near)
+    const stop = watchLinkIntent(
+      BASE,
+      (address, how) => {
+        fileOf(address)?.ask()
+        if (savesData()) return
+        window.clearTimeout(hovered)
+        if (how === "point") hovered = window.setTimeout(() => ask(address), HOVER)
+        else ask(address)
+      },
+      () => window.clearTimeout(hovered),
+    )
     return () => {
       window.clearTimeout(hovered)
-      document.removeEventListener("pointerover", near)
-      document.removeEventListener("pointerout", away)
-      document.removeEventListener("touchstart", near)
-      document.removeEventListener("focusin", near)
+      stop()
     }
   }, [client, routes])
 
   useEffect(() => {
-    if (saving()) return
+    if (savesData()) return
     const warmUp = () => warm.forEach((file) => file.ask())
     if ("requestIdleCallback" in window) {
       const idle = requestIdleCallback(warmUp, { timeout: LATEST })
