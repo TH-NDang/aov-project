@@ -11,14 +11,14 @@
     background: var(--aov-raised);
     scroll-snap-align: start;
   }
-  /* How the reading goes, in a word on the card's head. */
+  /* How the reading goes, in a word before the handle. */
   .cv-channel-state {
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 4px;
-    height: 22px;
-    padding: 0 8px 0 6px;
+    gap: 3px;
+    height: 18px;
+    padding: 0 7px 0 5px;
     border-radius: var(--aov-radius-pill);
     background: var(--aov-success-soft);
     color: var(--aov-success);

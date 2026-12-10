@@ -59,12 +59,14 @@ export function ChannelCard({
         />
         <div className="min-w-0 flex-1">
           <p className="type-label truncate">{channel.title}</p>
-          <p className="type-meta truncate">{channel.handle ?? channel.channelId}</p>
+          <p className="type-meta flex min-w-0 items-center gap-1.5">
+            <span className="cv-channel-state" data-health={health}>
+              <HealthIcon aria-hidden className="size-3" />
+              {healthLabel}
+            </span>
+            <span className="truncate">{channel.handle ?? channel.channelId}</span>
+          </p>
         </div>
-        <span className="cv-channel-state" data-health={health}>
-          <HealthIcon aria-hidden className="size-3.5" />
-          {healthLabel}
-        </span>
         <Button
           type="button"
           size="icon-sm"

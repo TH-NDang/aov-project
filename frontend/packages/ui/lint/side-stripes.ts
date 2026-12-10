@@ -24,6 +24,8 @@ export const KNOWN_SIDE_LINES = new Set([
   // The curve of choices of an enchantment spot, drawn on its round side.
   "enchantment-set-builder.css|.esb-arc",
   'enchantment-set-builder.css|.esb-spot[data-edge="end"] > .esb-arc',
+  // The grip of the handle that resizes the recording desk.
+  "studio.css|.esp-split::before",
 ])
 
 const ONE_SIDE = /(?:^|[;{\s])border-(left|right|inline-start|inline-end)\s*:\s*([\d.]+)px\s+solid/
@@ -32,7 +34,8 @@ const SIDE_SHADOW = /inset\s+-?([\d.]+)px\s+0(?:px)?\s+0(?:px)?(?=\s|,|;|$)/
 const BAR_WIDTH = /(?:^|[;{\s])(?:width|inline-size)\s*:\s*([\d.]+)px/
 const SHORT = /(?:^|[;{\s])(?:height|block-size)\s*:\s*([\d.]+)px/
 const TALL = /(?:^|[;{\s])(?:height\s*:\s*100%|top\s*:[^;]+;[\s\S]*bottom\s*:|bottom\s*:[^;]+;[\s\S]*top\s*:|inset\s*:)/
-const AT_EDGE = /(?:^|[;{\s])(?:left|right)\s*:\s*-?[0-2](?:px)?\s*;|(?:^|[;{\s])inset\s*:[^;]*\s(?:-?[0-2](?:px)?)\s*;/
+const AT_EDGE =
+  /(?:^|[;{\s])(?:left|right)\s*:\s*(?:-[0-6]|[0-2])(?:px)?\s*;|(?:^|[;{\s])inset\s*:[^;]*\s(?:-?[0-2](?:px)?)\s*;/
 const TAILWIND = /\b(?:border-[lrse]-(?:[2-8]|\[\d+px\])|shadow-\[inset_-?[2-9]px_0)/g
 
 function line(text: string, index: number) {
@@ -61,15 +64,10 @@ function cssOffenders(text: string, path: string): string[] {
     }
     const width = BAR_WIDTH.exec(body)
     const height = SHORT.exec(body)
+    // A bar as short as 16px still reads as a stripe when it sits on the edge; a dot of 12px or less does not.
+    const tall = TALL.test(body) || (height !== null && Number(height[1]) >= 16)
     const dot = height !== null && Number(height[1]) <= 12
-    if (
-      /::?(?:before|after)\b/.test(selector) &&
-      width &&
-      Number(width[1]) <= 5 &&
-      !dot &&
-      TALL.test(body) &&
-      AT_EDGE.test(body)
-    )
+    if (/::?(?:before|after)\b/.test(selector) && width && Number(width[1]) <= 5 && !dot && tall && AT_EDGE.test(body))
       found.push(`:${at} ${selector} draws a bar of ${width[1]}px at an edge`)
   }
   return found
