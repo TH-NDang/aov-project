@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.wikiaov.community.testsupport.CommunityApplicationTest;
 import com.wikiaov.community.tournament.CompetitiveRegion;
+import com.wikiaov.community.tournament.internal.domain.TournamentContent.CompetitionType;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Team;
 import com.wikiaov.community.tournament.internal.domain.TournamentContent.Tournament;
 import java.time.LocalDate;
@@ -113,6 +114,31 @@ class CompetitionQualificationIntegrationTest {
                 .isEqualTo("TW");
     }
 
+    @Test
+    void aMainEventListsWithItsPublishedPartsAndNothingElse() throws Exception {
+        var marker = marker();
+        var first = team(marker, "first");
+        var second = team(marker, "second");
+        var main = tournament(marker, "event", LocalDate.of(2026, 12, 3));
+        var wildcard = part(marker, "wildcard", LocalDate.of(2026, 11, 16), main);
+        var show = part(marker, "show", LocalDate.of(2026, 12, 20), main);
+        var other = tournament(marker, "other", LocalDate.of(2026, 12, 3));
+        var entrants = List.<Map<String, ?>>of(Map.of("teamId", first), Map.of("teamId", second));
+        publish(main, plan(entrants, List.of()));
+        publish(wildcard, plan(entrants, List.of()));
+        publish(other, plan(entrants, List.of()));
+        // A part still in draft stays out of the readers' list.
+        send(put(ADMIN + "/competitions/" + show), Map.of("version", 0, "content", plan(entrants, List.of())));
+
+        for (var detail : List.of("FULL", "LIST")) {
+            var family = read(get(ROOT + "/competitions").param("mainEventId", main.toString())
+                    .param("detail", detail).param("size", "50"));
+            assertThat(family.path("items")).as(detail).extracting(item -> item.path("id").asText())
+                    .containsExactlyInAnyOrder(main.toString(), wildcard.toString());
+            assertThat(family.path("totalElements").asInt()).as(detail).isEqualTo(2);
+        }
+    }
+
     private static String marker() {
         return "qualify" + UUID.randomUUID().toString().substring(0, 8);
     }
@@ -136,6 +162,14 @@ class CompetitionQualificationIntegrationTest {
     private UUID tournament(String marker, String label, LocalDate startsOn) throws Exception {
         var content = new Tournament(marker + "-" + label, marker + " " + label, "VN", startsOn.getYear(), startsOn,
                 startsOn.plusDays(20), null, null);
+        return id(send(post(ADMIN + "/tournaments"), Map.of("content", content)));
+    }
+
+    private UUID part(String marker, String label, LocalDate startsOn, UUID mainEvent) throws Exception {
+        var content = new Tournament(marker + "-" + label, marker + " event - " + label, "VN", startsOn.getYear(),
+                startsOn, startsOn.plusDays(2), null, null, null, null, CompetitionType.QUALIFIER, null, null, null,
+                null,
+                null, null, null, mainEvent);
         return id(send(post(ADMIN + "/tournaments"), Map.of("content", content)));
     }
 

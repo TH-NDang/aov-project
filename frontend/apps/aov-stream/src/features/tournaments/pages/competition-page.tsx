@@ -23,6 +23,7 @@ import { CompetitionTeams } from "../components/competition-teams"
 import { ScheduleHead } from "../components/schedule-head"
 import { StandingsTab, StatisticsTab, TAB_PARTS, TabSkeleton, useTabsAhead } from "../components/on-demand-tabs"
 import { SeasonSwitch } from "../components/season-switch"
+import { EventPartRow, useEventParts } from "../components/event-parts"
 import { MatchGlances } from "../components/match-glances"
 import { NameGlances } from "../components/name-glances"
 import { SectionNav } from "../components/section-nav"
@@ -136,6 +137,7 @@ export function PublicCompetitionPage() {
   useTabsAhead(requested, !!query.data, !!statistics.data?.games)
   // What replaces the skeleton fades in rather than jumping into place.
   const arrived = useArrived(!query.data)
+  const family = useEventParts(query.data)
   if (!query.data)
     return (
       <StreamShell>
@@ -185,6 +187,7 @@ export function PublicCompetitionPage() {
               trail={<PlaceTrail places={places} current={<SeasonSwitch view={view} />} />}
               stages={stages}
               actions={<EntityFollowButton kind="competitions" id={view.id} name={tournament.name} />}
+              parts={family && <EventPartRow view={view} family={family} />}
             />
             {compact ? (
               <div className="tn-sticky-tabs">{tabRow}</div>
@@ -212,6 +215,7 @@ export function PublicCompetitionPage() {
                 statistics={counted}
                 openTab={openTab}
                 stages={stages}
+                family={family}
               />
             )}
             {tab === "matches" && (

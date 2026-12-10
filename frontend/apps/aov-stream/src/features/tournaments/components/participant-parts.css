@@ -53,6 +53,25 @@
 .pt-season + .pt-season {
   border-top: 1px solid var(--hub-border);
 }
+/* A part of the event above (its wildcard, a show match) hangs from that event's line: no rule between them. */
+.pt-season[data-part] {
+  padding-top: 0;
+}
+.pt-season + .pt-season[data-part] {
+  border-top: 0;
+}
+/* Where the event's logo stands, a branch from the logo above. */
+.pt-season-branch {
+  width: 14px;
+  height: 26px;
+  align-self: start;
+  justify-self: center;
+  margin-top: -4px;
+  transform: translateX(-4px);
+  border-bottom: 2px solid var(--hub-border-strong);
+  border-left: 2px solid var(--hub-border-strong);
+  border-bottom-left-radius: 8px;
+}
 .pt-season:hover > .pt-season-name > a {
   color: var(--hub-accent-strong);
 }
@@ -81,6 +100,9 @@
   content: "";
   position: absolute;
   inset: 0;
+}
+.pt-season[data-part] > .pt-season-name > a {
+  font-size: 14px;
 }
 .pt-season-name > small {
   color: var(--hub-muted);

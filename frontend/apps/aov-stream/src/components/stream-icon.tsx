@@ -48,6 +48,8 @@ const paths = {
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
   compass: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-5-4-2 6-6 2 2-6 6-2Z",
   grid: "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z",
+  /** An event and the parts held for it, such as a wildcard: sheets laid on one another. */
+  layers: "m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
   table: "M4 5h16v14H4V5Zm0 5h16M4 15h16M10 5v14",
   bracket: "M3 5h5v4H3m0 6h5v4H3m5-12h4v10H8m4-5h9",
   close: "M6 6l12 12M18 6 6 18",
