@@ -1554,6 +1554,48 @@
         }
       }
     },
+    "/api/wiki/v1/admin/patch-variants/{id}/test-server": {
+      "put": {
+        "operationId": "patchAdminApi_testServer",
+        "description": "Đặt hoặc bỏ ngày máy chủ thử nghiệm mở bản này (ADR-052). openedOn null bỏ bản khỏi trang Máy chủ thử nghiệm. Quyền patch:publish.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "openedOn": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Đã lưu"
+          },
+          "404": {
+            "description": "Không có bản này"
+          }
+        }
+      }
+    },
     "/api/wiki/v1/admin/heroes/{heroId}/forms": {
       "get": {
         "operationId": "heroForms",
@@ -2288,6 +2330,12 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "testOpenedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Ngày máy chủ thử nghiệm mở bản này; null khi bản không lên máy chủ thử nghiệm (ADR-052)."
           }
         }
       },

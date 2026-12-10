@@ -30,6 +30,8 @@ public interface PatchVariantRepository extends JpaRepository<PatchVariant, UUID
 
     List<PatchVariant> findBySeasonId(UUID seasonId);
 
+    List<PatchVariant> findByTestOpenedOnIsNotNull();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from PatchVariant e where e.id = :id")
     Optional<PatchVariant> lockById(UUID id);

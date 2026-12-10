@@ -82,6 +82,12 @@ public final class PatchCommands {
     ) {
     }
 
+    /** The day the game's test server opened the patch; {@code null} takes the patch off the test server (ADR-052). */
+    public record TestServer(
+            LocalDate openedOn
+    ) {
+    }
+
     public record Release(
             @NotNull UUID regionId,
             Instant effectiveAt,

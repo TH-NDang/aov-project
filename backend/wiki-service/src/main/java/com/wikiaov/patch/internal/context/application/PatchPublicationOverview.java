@@ -95,7 +95,7 @@ class PatchPublicationOverview {
                 variant.getRulesetOrdinal(), variant.getSeasonId(), variant.getStatus(),
                 review == null ? PatchDataReviewState.IN_PROGRESS : review.getState(),
                 review == null ? 0L : review.getVersion(),
-                review == null ? null : review.getCompletedAt());
+                review == null ? null : review.getCompletedAt(), variant.getTestOpenedOn());
     }
 
     private static ReleaseView releaseView(PatchRelease release, Timeline timeline, Set<UUID> currentReleaseIds,
