@@ -23,7 +23,8 @@ class WikiCatalogTest {
     private static final UUID SEASON = UUID.randomUUID(), OTHER = UUID.randomUUID(), FIRST = UUID.randomUUID(),
             LATEST = UUID.randomUUID(), RULESET = UUID.randomUUID(), HERO = UUID.randomUUID(),
             REVISION = UUID.randomUUID(), LATEST_PATCH = UUID.randomUUID(), ITEM = UUID.randomUUID(),
-            PART = UUID.randomUUID(), OTHER_PART = UUID.randomUUID(), EMBLEM = UUID.randomUUID();
+            PART = UUID.randomUUID(), OTHER_PART = UUID.randomUUID(), EMBLEM = UUID.randomUUID(),
+            ARCANA = UUID.randomUUID();
     private HttpServer server;
     private WikiCatalog catalog;
     private final List<String> requested = new ArrayList<>();
@@ -225,6 +226,15 @@ class WikiCatalogTest {
                 .containsExactly(new ShopPlace("phu-tro", 0, 2, "fire"), new ShopPlace("cong", null, null, null));
     }
 
+    @Test
+    void anArcanaNamesTheStatsItGivesAndNothingElseDoes() {
+        var result = catalog.read("VN", "vi-VN", null, null, false);
+
+        assertThat(result.arcana()).singleElement()
+                .satisfies(arcana -> assertThat(arcana.statKeys()).containsExactly("physical-lifesteal", "max-health"));
+        assertThat(result.items().getFirst().statKeys()).isEmpty();
+    }
+
     /** A request for a reference list, which names the patch the game was played in. */
     private static boolean isList(String value) {
         return !value.contains("catalog-context") && !value.endsWith("/regions") && !value.contains("item-categories");
@@ -279,6 +289,10 @@ class WikiCatalogTest {
         if (path.endsWith("items")) {
             return query != null && query.contains("patchVariantId=" + FIRST) ? firstPatchItems() : items();
         }
+        // Arcana are only read without a patch here, so a patch that holds none borrows none.
+        if (path.endsWith("arcana") && (query == null || !query.contains("patchVariantId"))) {
+            return arcana();
+        }
         // Emblems are recorded at the latest patch of the season alone.
         if (path.endsWith("enchantments") && query != null && query.contains("patchVariantId=" + LATEST)) {
             return emblems();
@@ -292,6 +306,12 @@ class WikiCatalogTest {
                 + "{\"url\":\"https://img.example/skin-" + first + ".png\"}}},{\"heroId\":\"" + HERO
                 + "\",\"heroCode\":\"hero\",\"head\":null}],\"page\":" + first / 60 + ",\"size\":60,"
                 + "\"totalElements\":61}}";
+    }
+
+    private static String arcana() {
+        return "{\"items\":[{\"id\":\"" + ARCANA + "\",\"code\":\"tim-3-hut-mau-mau\",\"content\":{\"tier\":3,"
+                + "\"color\":\"PURPLE\",\"stats\":[{\"key\":\"physical-lifesteal\",\"value\":1.6},"
+                + "{\"key\":\"max-health\",\"value\":30}]}}],\"totalElements\":1}";
     }
 
     private static String emblems() {

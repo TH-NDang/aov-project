@@ -10,6 +10,7 @@ import type {
   Selection,
 } from "@aov/community-contracts"
 import { ARCANA_WHEEL_COLORS, ARCANA_WHEEL_SLOTS, type ArcanaWheelColor } from "@aov/ui/lib/arcana-wheel"
+import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { findReference, hasLoadout, present, snapshotAt } from "./tournament-model.ts"
 
 /** The slots of an inventory. */
@@ -202,8 +203,10 @@ const stoneColor = (entry: ArcanaAllocation, catalog: Catalog): ArcanaWheelColor
 }
 
 /**
- * The stones of a player's arcana page, each once with how many of it the page holds: red, purple, then green, the most
- * placed first within a colour, stones of no known colour last. None while nobody saw the page.
+ * The stones of a player's arcana page, each once with how many of it the page holds: red, purple, then green, stones
+ * that look alike together within a colour in the game's order of their pictures, the most placed first among them,
+ * stones of no known colour last. Stones of a snapshot that kept no stats follow their count alone. None while nobody
+ * saw the page.
  */
 export function arcanaStones(participant: Participant, catalog: Catalog): ArcanaAllocation[] {
   if (!hasLoadout(participant, "arcana")) return []
@@ -211,10 +214,12 @@ export function arcanaStones(participant: Participant, catalog: Catalog): Arcana
     const color = stoneColor(entry, catalog)
     return color ? ARCANA_WHEEL_COLORS.indexOf(color) : ARCANA_WHEEL_COLORS.length
   }
+  const look = (entry: ArcanaAllocation) =>
+    arcanaSymbolRank(stoneColor(entry, catalog), findReference(catalog, "arcana", entry.selection)?.statKeys)
   return participant.arcana.entries
     .filter((entry) => present(entry.selection) && entry.count > 0)
-    .map((entry) => ({ entry, rank: rank(entry) }))
-    .sort((a, b) => a.rank - b.rank || b.entry.count - a.entry.count)
+    .map((entry) => ({ entry, rank: rank(entry), look: look(entry) }))
+    .sort((a, b) => a.rank - b.rank || a.look - b.look || b.entry.count - a.entry.count)
     .map(({ entry }) => entry)
 }
 

@@ -11,7 +11,7 @@ export const knownUntranslated: Record<string, number> = {
   "components/rich-text-editor/rich-text-toolbar.tsx": 32,
   "components/rich-text-editor/selection-format-bar.tsx": 17,
   "components/rich-text-editor/use-editor-history.ts": 1,
-  "components/warehouse/arcana-cards.tsx": 4,
+  "components/warehouse/arcana-cards.tsx": 2,
   "components/warehouse/arcana-filters.tsx": 2,
   "components/warehouse/item-recipe.tsx": 3,
   "components/warehouse/item-shop/shop-column.tsx": 1,

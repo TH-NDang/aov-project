@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react"
 import type { ArcanaAllocation, Catalog, Loadout, Reference } from "@aov/community-contracts"
 import { ChevronRight, Minus, Plus, X } from "lucide-react"
+import { ArcanaMark } from "@aov/ui/components/arcana-mark"
 import { Button } from "@aov/ui/components/button"
+import { arcanaSymbolGroups, arcanaSymbolLabel, arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmAction } from "@/components/confirm-dialog"
 import {
@@ -125,7 +127,11 @@ function ColorRow({
   const locked = arcanaColorLocked(value.entries, color)
   // Stones of a lower tier recorded before tier III became the only choice, or typed by hand, are not among the
   // choices; they stay listed apart so they can still be seen and removed.
-  const offered = chosen.filter((entry) => options.some((stone) => stone.id === entry.selection.id))
+  // Stones that look alike sit together, as in the picker.
+  const look = (entry: ArcanaAllocation) => arcanaSymbolRank(color, byId.get(entry.selection.id ?? "")?.statKeys)
+  const offered = chosen
+    .filter((entry) => options.some((stone) => stone.id === entry.selection.id))
+    .sort((a, b) => look(a) - look(b))
   const elsewhere = chosen.filter((entry) => !offered.includes(entry))
   const line = (entry: ArcanaAllocation, index: number, lower: boolean) => {
     const reference = byId.get(entry.selection.id ?? "")
@@ -174,7 +180,7 @@ function ColorRow({
         open ? chosenTile : "hover:bg-muted",
       )}
     >
-      <span className="size-2.5 shrink-0 rounded-full bg-[var(--arcana)]" aria-hidden="true" />
+      <ArcanaMark color={color} className="size-5 shrink-0" />
       <span className="type-label">{label}</span>
       <span
         className="h-1 min-w-0 flex-1 rounded-full bg-muted"
@@ -190,6 +196,34 @@ function ColorRow({
     </button>
   )
 
+  const groups = arcanaSymbolGroups(color, options, (stone) => stone.statKeys)
+  const tile = (stone: Reference) => {
+    const entry = chosen.find((candidate) => candidate.selection.id === stone.id)
+    const name = arcanaLabel(stone.name)
+    return (
+      <button
+        key={stone.id}
+        type="button"
+        data-stone={stone.code}
+        aria-pressed={!!entry}
+        disabled={!entry && locked}
+        title={entry ? stone.name : `${stone.name}: lấy hết số viên còn trống của màu này`}
+        onClick={() => {
+          onChange((loadout) => withEntries(loadout, pickArcana(loadout.entries, stone)))
+          onClose()
+        }}
+        className={cn(
+          "flex min-h-11 min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-xs leading-4 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40",
+          entry ? chosenTile : "hover:bg-muted disabled:hover:bg-transparent",
+        )}
+      >
+        <ReferenceIcon reference={stone} name={name} size={28} />
+        <span className="line-clamp-2 min-w-0 flex-1">{name}</span>
+        {entry && <span className="esp-num shrink-0 font-semibold">×{entry.count}</span>}
+      </button>
+    )
+  }
+
   return (
     <li data-arcana={color} className="min-w-0 rounded-lg border p-1">
       <SlotPicker
@@ -200,33 +234,19 @@ function ColorRow({
         onClose={onClose}
         anchor={anchor}
       >
-        <div className="grid grid-cols-2 gap-1" role="group" aria-label={`Chọn ngọc ${label}`}>
-          {options.map((stone) => {
-            const entry = chosen.find((candidate) => candidate.selection.id === stone.id)
-            const name = arcanaLabel(stone.name)
-            return (
-              <button
-                key={stone.id}
-                type="button"
-                data-stone={stone.code}
-                aria-pressed={!!entry}
-                disabled={!entry && locked}
-                title={entry ? stone.name : `${stone.name}: lấy hết số viên còn trống của màu này`}
-                onClick={() => {
-                  onChange((loadout) => withEntries(loadout, pickArcana(loadout.entries, stone)))
-                  onClose()
-                }}
-                className={cn(
-                  "flex min-h-11 min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-xs leading-4 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40",
-                  entry ? chosenTile : "hover:bg-muted disabled:hover:bg-transparent",
-                )}
-              >
-                <ReferenceIcon reference={stone} name={name} size={28} />
-                <span className="line-clamp-2 min-w-0 flex-1">{name}</span>
-                {entry && <span className="esp-num shrink-0 font-semibold">×{entry.count}</span>}
-              </button>
-            )
-          })}
+        {/* Stones that look alike sit together, under the stats they share, once the catalogue says what each gives. */}
+        <div className="grid gap-1.5" role="group" aria-label={`Chọn ngọc ${label}`}>
+          {groups.map((group) => (
+            <div key={group.symbol ?? "other"} className="grid gap-1">
+              {groups.length > 1 && (
+                <p className="flex items-center gap-1.5 px-1.5 pt-0.5 text-xs leading-4 font-medium text-muted-foreground">
+                  {group.symbol && <ArcanaMark color={color} symbol={group.symbol} className="size-4 shrink-0" />}
+                  {group.symbol ? arcanaSymbolLabel(color, group.symbol, "vi") : "Chưa rõ chỉ số"}
+                </p>
+              )}
+              <div className="grid grid-cols-2 gap-1">{group.entries.map(tile)}</div>
+            </div>
+          ))}
         </div>
         {!options.length && (
           <p className="px-1.5 py-2 text-xs text-muted-foreground">Danh mục chưa có ngọc cấp III màu này.</p>
