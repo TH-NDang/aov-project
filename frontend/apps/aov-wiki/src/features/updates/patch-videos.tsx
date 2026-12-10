@@ -45,6 +45,8 @@ export function PatchVideoTimeline({
   if (!ordered.length) return null
 
   const day = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" })
+  // A release known only by its day shows that day as written, whatever the reader's zone.
+  const calendarDay = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", timeZone: "UTC" })
   const tag = (video: PublicVideo) =>
     video.subjectKind === "HERO"
       ? (heroName(video.subjectId) ?? purposeLabel(video.purpose, locale))
@@ -58,7 +60,11 @@ export function PatchVideoTimeline({
       aria-label={coming ? text("Dự kiến phát hành", "Expected release") : text("Phát hành", "Release")}
     >
       <span>{coming ? text("Dự kiến", "Expected") : text("Phát hành", "Release")}</span>
-      <time dateTime={new Date(releaseAt).toISOString()}>{day.format(releaseAt)}</time>
+      <time dateTime={release?.effectiveAt ? new Date(releaseAt).toISOString() : (release?.effectiveOn ?? undefined)}>
+        {release?.effectiveAt
+          ? day.format(releaseAt)
+          : calendarDay.format(Date.parse(`${release?.effectiveOn}T00:00:00Z`))}
+      </time>
     </li>
   )
 
