@@ -4,10 +4,10 @@ import { CatalogShowcase } from "../../components/catalog-showcase"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { dailySpread } from "../../lib/daily-spread"
 import { sizedImageSources } from "../../lib/sized-image"
-import { releaseSectionName } from "../../components/release-names"
+import { releaseFigure } from "../../components/release-names"
 import type { SkinEntry } from "../../lib/skin-api"
 import { skinTierRank } from "../../lib/skin-groups"
-import { newestSkins, releaseSection } from "../../lib/skin-release"
+import { newestSkins } from "../../lib/skin-release"
 import "./skin-showcase.css"
 
 /** The skins beside the cover: the next newest ones (or the next of today's pick), as small cards. */
@@ -81,7 +81,7 @@ export function SkinShowcase({
           <button type="button" className="wiki-skin-cover-note" onClick={() => onOpen(featured)}>
             <span>
               {cover.fresh && featured.release
-                ? `${text("Mới ra mắt", "New release")} · ${releaseSectionName(releaseSection(featured.release), text)}`
+                ? `${text("Mới ra mắt", "Released")} ${releaseFigure(featured.release, locale)}`
                 : text("Nổi bật hôm nay", "Today's pick")}
             </span>
             <strong>{featured.name}</strong>

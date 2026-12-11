@@ -1548,9 +1548,11 @@ Backend:
 6. copy sang `assets/{assetId}/{versionId}.{ext}`, tạo `MediaAssetVersion` READY; version đầu tiên được activate tự động;
 7. ghi provenance/audit;
 8. khi `wiki.media.warm.widths` (`MEDIA_WARM_WIDTHS`) có giá trị và URL công khai là `http(s)://…/assets/…`: sau khi trả
-   lời, gọi nền `/cdn-cgi/image/width={w},fit=scale-down,format=auto,quality=82/assets/…` cho từng chiều rộng, một
-   lần với `Accept` AVIF và một lần WebP, để Cloudflare có sẵn bản đổi cỡ trước người đọc đầu tiên. Tham số phải giống
-   `resizedImageUrl` của Wiki. Lỗi chỉ ghi log, không ảnh hưởng upload; bản trùng (`duplicate`) không gọi.
+   lời, gọi nền `/cdn-cgi/image/width={w},fit=scale-down,format=auto,quality=82,onerror=redirect/assets/…` cho từng
+   chiều rộng, một lần với `Accept` AVIF và một lần WebP, để Cloudflare có sẵn bản đổi cỡ trước người đọc đầu tiên.
+   Tham số phải giống `resizedImageUrl` của Wiki. Lỗi chỉ ghi log, không ảnh hưởng upload; bản trùng (`duplicate`) không
+   gọi. `onerror=redirect`: khi Cloudflare không làm được bản đổi cỡ (gói miễn phí hết 5.000 lượt đổi cỡ mới của tháng,
+   lỗi 9422) thì người đọc được chuyển tới ảnh gốc thay vì ảnh vỡ; bản đã làm trong tháng vẫn được phát đúng cỡ.
 
 `200 OK`:
 
@@ -1600,6 +1602,39 @@ Request của `PUT`:
 `x`, `y` là tỉ lệ 0–1 tính từ góc trên trái của ảnh, thường đặt vào khuôn mặt chính. Điểm thuộc về từng version vì version khác có thể bố cục khác. Bytes của ảnh không đổi. `DELETE` bỏ điểm đã chọn. Kết quả (`200`) là asset detail, mỗi phần tử `versions[]` có thêm `focalPoint`.
 
 `currentVersion` của mọi ảnh trong API public có thêm `focalPoint` (`{ "x", "y" }` hoặc `null`). Nơi hiển thị ảnh trong khung cố định dùng điểm này để khuôn mặt luôn nằm trong khung.
+
+## 33b. Cắt ảnh trên máy chủ
+
+```http
+POST /api/wiki/v1/admin/media/assets/{assetId}/cuts
+```
+
+Cắt một khung của ảnh khác (hoặc chính ảnh này), thu về kích thước cố định rồi lưu thành version mới của `assetId` và
+dùng ngay. Dùng để làm lại ảnh dọc trang phục từ ảnh bìa, khung đặt đúng khuôn mặt. Cần `media:write`.
+
+```json
+{
+  "expectedVersion": 3,
+  "fromAssetId": "uuid ảnh bìa",
+  "fromVersionId": "uuid version của ảnh bìa đang xem",
+  "frame": { "left": 702, "top": 96, "width": 278, "height": 436 },
+  "width": 278,
+  "height": 436,
+  "finish": "PORTRAIT_FADE",
+  "source": { "type": "OTHER", "label": "Ảnh đã xử lý / tái tạo theo mẫu Garena", "ownerName": "Garena / Liên Quân Mobile" }
+}
+```
+
+- `frame` tính bằng pixel của version nguồn, từ góc trên trái; phải nằm trong ảnh và cùng tỉ lệ với `width` × `height`
+  (lệch tối đa 2%), nếu không trả `400` với lỗi ở `frame`. `width`, `height` từ 16 đến 2048.
+- Chỉ cắt được PNG và JPEG; WebP hoặc JPEG CMYK trả `422 INVALID_MEDIA_OBJECT` (`reason: UNSUPPORTED_FORMAT`).
+- `finish`: `NONE` (mặc định) hoặc `PORTRAIT_FADE`, lớp mờ xanh tím ở đáy như ảnh dọc Garena (bắt đầu ở 57% chiều cao,
+  phủ 97% ở phần mười cuối; đo trên 400 ảnh dọc gốc).
+- Kết quả là PNG, đi qua đúng bước kiểm tra như ảnh tải lên. Cắt lại đúng khung cũ trả về version đã có và dùng lại nó.
+  Version cũ vẫn giữ để dùng lại bằng `activate`. Hero revision trỏ tới asset nên đổi ảnh không cần bản nháp mới.
+- `source` ghi vào version mới; thiếu thì version được đánh dấu chưa rõ nguồn. `expectedVersion` sai trả `409`.
+- Kết quả (`200`) là asset detail. Audit: `MEDIA_VERSION_CREATED` (origin `CUT`), `MEDIA_VERSION_CUT` (nguồn, khung,
+  kích thước), `MEDIA_VERSION_ACTIVATED`.
 
 ## 33. Activate MediaAssetVersion
 

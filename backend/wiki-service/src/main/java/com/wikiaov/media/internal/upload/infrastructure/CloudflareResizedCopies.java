@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
 class CloudflareResizedCopies implements ResizedCopies {
     private static final Logger log = LoggerFactory.getLogger(CloudflareResizedCopies.class);
     /** The options after the width; they must stay those of resizedImageUrl in the Wiki. */
-    static final String OPTIONS = "fit=scale-down,format=auto,quality=82";
+    static final String OPTIONS = "fit=scale-down,format=auto,quality=82,onerror=redirect";
 
     private final MediaWarmProperties properties;
     private final HttpClient client;
