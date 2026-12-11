@@ -34,7 +34,7 @@
   font: var(--wiki-type-section);
   color: var(--aov-accent);
 }
-/* Two lines at most, so a form's name ("Flowborn Xạ thủ") keeps the part that tells it from its siblings. */
+/* Two lines at most, so a form's name (the hero's name, then its role) keeps the part that tells it from its siblings. */
 .wiki-hero-tile-name {
   display: -webkit-box;
   max-width: 100%;
