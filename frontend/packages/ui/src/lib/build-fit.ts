@@ -298,6 +298,8 @@ export function buildFitText(warning: BuildFitWarning, names: FitNames, english 
       const name = warning.kind === "ITEM" ? names.item(warning.code) : names.arcana(warning.code)
       const stat = statName(warning.stat, english)
       const reason = pick(REASONS[warning.reason](names.hero))
+      // An arcana is often named after its stat already, so the stat is not said twice.
+      if (name.toLocaleLowerCase().includes(stat.toLocaleLowerCase())) return `${name}: ${reason}.`
       return pick({ vi: `${name} cho ${stat}, ${reason}.`, en: `${name} gives ${stat}, ${reason}.` })
     }
     default:

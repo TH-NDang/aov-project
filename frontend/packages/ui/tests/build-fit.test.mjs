@@ -133,3 +133,17 @@ test("a warning reads as one sentence in Vietnamese or English", () => {
     "Thập tự kiếm gives Ability Power, no skill of Lindis grows with Ability Power.",
   )
 })
+
+test("a part named after the stat it gives does not say the stat twice", () => {
+  const tank = kit(["TANK", "SUPPORT"], { attackScaling: ["s1"], physicalDamage: ["s1"] })
+  const crit = { color: "RED", stats: [{ key: "critical-chance", value: 1.6, unit: "%" }] }
+  const [warning] = buildFitWarnings({
+    kit: tank,
+    items: [],
+    itemOf: () => undefined,
+    arcana: [{ code: "do" }],
+    arcanaOf: () => crit,
+  })
+  const names = { hero: "Mina", item: () => "", arcana: () => "Đỏ III Tỷ lệ chí mạng" }
+  assert.equal(buildFitText(warning, names), "Đỏ III Tỷ lệ chí mạng: ít tác dụng với đỡ đòn.")
+})
