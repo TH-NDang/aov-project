@@ -121,7 +121,8 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   }
   // A hero with forms (ADR-024): each form is a card of its own under its full name and with its own pictures, with a
   // switch to the other forms. The part they share has no pictures of its own, since the hero's are one form's.
-  const heroes: (HeroEntry & { settled: boolean })[] = (heroSection?.rows ?? []).map((row, index) => {
+  // The forms of a hero stand next to each other, in the hero's order.
+  const heroes: (HeroEntry & { settled: boolean })[] = forms.together(heroSection?.rows ?? []).map((row, index) => {
     const look = heroLook(row)
     const shared = forms.isHolder(row.heroId)
     const switchable = forms.formsOf(row)
@@ -140,6 +141,8 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       page: path ? href(path) : undefined,
       forms: switchable.length ? switchable : undefined,
       shared,
+      holder: forms.holderIdOf(row),
+      formOrder: forms.formOrderOf(row),
     }
   })
   // Imported notes can carry one sentence for every hero; said once, it does not have to be read eight times.

@@ -71,9 +71,8 @@ function SeasonPlate({
   const format = new Intl.DateTimeFormat(scope.locale, DAY)
   // Oldest patch first. Each form that came out stands on its own: a hero's first form as a new hero, a later one as a
   // new form (ADR-024). The part a hero's forms share never brings the hero.
-  const launched = [...notes]
-    .reverse()
-    .flatMap((note) => (note.data ?? []) as HeroRow[])
+  const launched = forms
+    .together([...notes].reverse().flatMap((note) => (note.data ?? []) as HeroRow[]))
     .flatMap((row) => {
       const launch = forms.launchOf(row)
       const face = faces.get(row.heroId ?? "")

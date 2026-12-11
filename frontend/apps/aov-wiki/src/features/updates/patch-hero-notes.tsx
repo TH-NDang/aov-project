@@ -38,6 +38,9 @@ export interface HeroEntry {
   forms?: FormSwitchEntry[]
   /** The change set of the part a hero's forms share, which has no pictures of its own. */
   shared?: boolean
+  /** The hero holding the form (or the shared part), and the form's place among its hero's, to keep forms together. */
+  holder?: string
+  formOrder?: number
 }
 
 function HeroNotes({

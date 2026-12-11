@@ -1,3 +1,4 @@
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import { changeKindLabel, changeKindRank, countChangeKinds } from "@aov/ui/lib/change-kinds"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -34,6 +35,8 @@ export type HeroRow = PatchChangeRow & { holderId?: string }
 interface CastHero extends HeroFace {
   key: string
   kind: string
+  holder?: string
+  formOrder: number
 }
 
 /**
@@ -72,14 +75,20 @@ export function UpdatesShowcase({
   const variant = release && variants.get(release.variantId)
   const day = release ? releaseDateValue(variant?.regionalDate, release.effectiveAt) : null
   const season = scope.options?.seasons.find((entry) => entry.id === variant?.seasonId)?.displayName
-  const cast = rows
+  const standing = rows
     .flatMap((row): CastHero[] => {
       const face = faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? "")
       const kind = forms.kindOf(row)
-      return face && (face.portrait || face.image) ? [{ ...face, key: row.heroId ?? face.name, kind }] : []
+      const place = { holder: forms.holderIdOf(row), formOrder: forms.formOrderOf(row) }
+      return face && (face.portrait || face.image) ? [{ ...face, ...place, key: row.heroId ?? face.name, kind }] : []
     })
     .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
-    .slice(0, CAST[layout])
+  // A hero's forms stand next to each other, where the first of them stands (ADR-024).
+  const cast = keepFormsTogether(
+    standing,
+    (hero) => hero.holder,
+    (hero) => hero.formOrder,
+  ).slice(0, CAST[layout])
   const tally = countChangeKinds(rows.map((row) => forms.kindOf(row)))
   const count = releases.length
   return (

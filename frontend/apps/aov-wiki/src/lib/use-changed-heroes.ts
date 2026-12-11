@@ -1,4 +1,5 @@
 import { changeKindRank } from "@aov/ui/lib/change-kinds"
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../context/wiki-context"
 import { heroCatalogQuery, type HeroListForm, type HeroListItem } from "./hero-api"
@@ -73,9 +74,19 @@ export function useChangedHeroes() {
     })
   }
   list.sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind) || a.name.localeCompare(b.name, scope.locale))
+  // A hero's forms stand next to each other, where the first of them stands, in the hero's order (ADR-024).
+  const order = (entry: ChangedHero) => {
+    const at = entry.hero?.forms?.findIndex((form) => form.id === entry.id) ?? -1
+    return at >= 0 ? at : (entry.hero?.forms?.length ?? 0)
+  }
+  const heroesInOrder = keepFormsTogether(
+    list,
+    (entry) => (entry.hero?.forms?.length ? entry.hero.id : undefined),
+    order,
+  )
 
   return {
-    heroes: list,
+    heroes: heroesInOrder,
     // Names and pictures come from the hero list, so the rows wait for it instead of showing raw codes first.
     pending: (changes.pending && !list.length) || catalog.isPending,
     failed: changes.failed,

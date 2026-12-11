@@ -1,3 +1,4 @@
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 
@@ -95,7 +96,13 @@ export function patchHeroGroups(rows: readonly WikiPatchHeroChange[] | undefined
   const seen = new Set<string>()
   const groups = new Map<string, PatchHeroGroup>()
   const holders = new Set((rows ?? []).flatMap((row) => (row.holderId ? [row.holderId] : [])))
-  for (const row of rows ?? []) {
+  // A hero's forms stand next to each other, the part they share after them.
+  const ordered = keepFormsTogether(
+    rows ?? [],
+    (row) => row.holderId ?? (row.heroId && holders.has(row.heroId) ? row.heroId : null),
+    (row) => (row.holderId ? 0 : 1),
+  )
+  for (const row of ordered) {
     if (!row.heroId || seen.has(row.heroId)) continue
     seen.add(row.heroId)
     const shared = holders.has(row.heroId)

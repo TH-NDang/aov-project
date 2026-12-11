@@ -125,7 +125,8 @@ export function PatchRow({
   const year = released ? patchDayLabel(released, zone, "year") : null
   const summary = releaseSummary(release.summary).text
   // Each form of a hero with forms is a hero of its own here, with its own face (ADR-024).
-  const heroes = tally.heroes
+  const heroes = forms
+    .together(tally.heroes)
     .map((row) => ({
       kind: forms.kindOf(row),
       heroId: row.heroId,

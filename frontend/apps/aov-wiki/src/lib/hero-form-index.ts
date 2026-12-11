@@ -1,4 +1,4 @@
-import { formLaunchKind, type LaunchKind } from "@aov/ui/lib/hero-form-changes"
+import { formLaunchKind, keepFormsTogether, type LaunchKind } from "@aov/ui/lib/hero-form-changes"
 import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../context/wiki-context"
 import { heroCatalogQuery, heroReleasesQuery } from "./hero-api"
@@ -92,6 +92,22 @@ export function useHeroForms() {
       : []
   }
 
+  /** The hero that holds a change set's form, or whose shared part it is; undefined for a hero without forms. */
+  const holderIdOf = (row: Pick<PublishedChange, "heroId" | "holderId">) =>
+    holderOf(row)?.id ?? (isHolder(row.heroId) ? row.heroId : undefined)
+
+  /** Where a change set stands among its hero's: its form's order, the shared part after every form. */
+  const formOrderOf = (row: Pick<PublishedChange, "heroId" | "holderId">) => {
+    const holder = holderOf(row) ?? (isHolder(row.heroId) ? heroes.get(row.heroId!) : undefined)
+    const forms = holder?.forms ?? []
+    const at = forms.findIndex((form) => form.id === row.heroId)
+    return at >= 0 ? at : forms.length
+  }
+
+  /** A list of change sets with the forms of each hero next to each other, in the hero's order (ADR-024). */
+  const together = <R extends Pick<PublishedChange, "heroId" | "holderId">>(rows: readonly R[]) =>
+    keepFormsTogether(rows, holderIdOf, formOrderOf)
+
   /** The page of one change set's hero: a form opens its place on its hero's page. */
   const pathOf = (row: RowSubject) => {
     const holder = holderOf(row)
@@ -100,7 +116,21 @@ export function useHeroForms() {
     return hero ? `/hero/${hero.code}` : row.heroCode ? `/hero/${row.heroCode}` : null
   }
 
-  return { ready: !catalog.isPending, heroes, isHolder, holderOf, labelOf, nameOf, launchOf, kindOf, formsOf, pathOf }
+  return {
+    ready: !catalog.isPending,
+    heroes,
+    isHolder,
+    holderOf,
+    holderIdOf,
+    formOrderOf,
+    labelOf,
+    nameOf,
+    launchOf,
+    kindOf,
+    formsOf,
+    pathOf,
+    together,
+  }
 }
 
 export type HeroForms = ReturnType<typeof useHeroForms>

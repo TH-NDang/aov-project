@@ -105,3 +105,16 @@ test("each form of a hero stands on its own; the part the forms share never brin
     ],
   )
 })
+
+test("a hero's forms stand next to each other in a group", () => {
+  const flowborn = { holderId: "flowborn" }
+  const [nerfs] = patchHeroGroups([
+    { heroId: "flowborn-ad", heroCode: "flowborn-ad", overallKind: "NERF", ...flowborn },
+    { heroId: "ignis", heroCode: "ignis", overallKind: "NERF" },
+    { heroId: "flowborn-mid", heroCode: "flowborn-mid", overallKind: "NERF", ...flowborn },
+  ])
+  assert.deepEqual(
+    nerfs?.heroes.map((hero) => hero.code),
+    ["flowborn-ad", "flowborn-mid", "ignis"],
+  )
+})
