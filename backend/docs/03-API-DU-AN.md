@@ -1842,7 +1842,8 @@ Community như mục 36.1). Response `200` là ảnh với mọi phiên bản (g
 - Ảnh đang bị xóa toàn bộ (asset `BLOCKED`) trả `409 MEDIA_ASSET_NOT_ACTIVE`; phiên bản sai trả `404
   MEDIA_VERSION_NOT_FOUND`; `expectedVersion` cũ trả `409 MEDIA_ASSET_VERSION_CONFLICT`.
 
-Backend chuyển phiên bản sang `BLOCKED` (không bao giờ kích hoạt lại được), tăng `version` của ảnh, ghi audit
+Backend chuyển phiên bản sang `BLOCKED` (không bao giờ kích hoạt lại được; như khi đổi điểm lấy nét của một phiên
+bản, `version` của ảnh không đổi), ghi audit
 `MEDIA_VERSION_DELETION_REQUESTED` (metadata `versionId`, `versionNo`), rồi ngoài transaction xóa object của phiên
 bản (và file upload tạm của nó nếu còn), purge đúng URL CDN của phiên bản, ghi `MEDIA_VERSION_DELETION_COMPLETED`.
 Metadata, nguồn ảnh và audit được giữ. Lỗi kho ảnh hoặc CDN (`STORAGE_UNAVAILABLE`, `502 MEDIA_CACHE_PURGE_FAILED`):

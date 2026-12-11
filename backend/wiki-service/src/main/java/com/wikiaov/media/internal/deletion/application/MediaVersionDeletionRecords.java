@@ -14,7 +14,6 @@ import com.wikiaov.media.internal.query.application.MediaUrls;
 import com.wikiaov.media.internal.shared.application.MediaWritePolicy;
 import com.wikiaov.media.internal.upload.persistence.MediaUploadSessionRepository;
 import com.wikiaov.platform.ApiException;
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,18 +33,15 @@ public class MediaVersionDeletionRecords {
     private final MediaUrls urls;
     private final MediaAssetViews views;
     private final AuditLog audit;
-    private final Clock clock;
 
     MediaVersionDeletionRecords(MediaAssetAccess assets, MediaAssetVersionRepository versions,
-            MediaUploadSessionRepository uploads, MediaUrls urls, MediaAssetViews views, AuditLog audit,
-            Clock clock) {
+            MediaUploadSessionRepository uploads, MediaUrls urls, MediaAssetViews views, AuditLog audit) {
         this.assets = assets;
         this.versions = versions;
         this.uploads = uploads;
         this.urls = urls;
         this.views = views;
         this.audit = audit;
-        this.clock = clock;
     }
 
     public record Work(
@@ -55,8 +51,9 @@ public class MediaVersionDeletionRecords {
     }
 
     /**
-     * Withdraws the version and returns what to delete. Once withdrawn, a retry needs no fresh {@code expectedVersion}:
-     * withdrawing moved the asset's lock on, and deleting the same bytes again changes nothing.
+     * Withdraws the version and returns what to delete. Like other changes to one version, withdrawing leaves the
+     * asset's lock as it is. Once withdrawn, a retry skips {@code expectedVersion}: deleting the same bytes again
+     * changes nothing, whatever happened to the asset in between.
      */
     @Transactional
     public Work prepare(UUID assetId, UUID versionId, long expectedVersion, String reason, Actor actor) {
@@ -74,11 +71,9 @@ public class MediaVersionDeletionRecords {
                         "This version is the one the image shows. Activate another version before deleting it.");
             }
             version.block();
-            asset.versionWithdrawn(version, clock.instant());
             versions.save(version);
-            var saved = assets.flush(asset);
             audit.record(new AuditEntry(actor, "MEDIA_VERSION_DELETION_REQUESTED", MediaWritePolicy.AUDIT_AGGREGATE,
-                    assetId, null, expectedVersion, saved.getLockVersion(), reason,
+                    assetId, null, expectedVersion, expectedVersion, reason,
                     MediaWritePolicy.metadata("versionId", versionId.toString(), "versionNo",
                             version.getVersionNo())));
         }

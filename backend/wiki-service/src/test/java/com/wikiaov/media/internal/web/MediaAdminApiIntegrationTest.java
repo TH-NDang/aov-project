@@ -279,10 +279,10 @@ class MediaAdminApiIntegrationTest {
         deleteVersion(assetId, firstId, expected).andExpect(status().isBadGateway());
         assertThat(storage.stat(firstKey)).isEmpty();
 
-        // The withdrawal moved the asset's version on; the retry still repeats the purge.
+        // The version is withdrawn already; the retry repeats the delete and the purge.
         deleteVersion(assetId, firstId, expected).andExpect(status().isOk())
                 .andExpect(jsonPath("$.currentVersionId").value(secondId))
-                .andExpect(jsonPath("$.version").value(expected + 1))
+                .andExpect(jsonPath("$.version").value(expected))
                 .andExpect(jsonPath("$.versions[?(@.id == '%s')].state".formatted(firstId), contains("BLOCKED")))
                 .andExpect(jsonPath("$.versions[?(@.id == '%s')].state".formatted(secondId), contains("READY")));
         Mockito.verify(mediaCache, Mockito.times(2)).purge(List.of("/media/" + assetId + "/" + firstId + ".png"));
@@ -290,7 +290,7 @@ class MediaAdminApiIntegrationTest {
         assertThat(mediaAssets.find(UUID.fromString(assetId)).orElseThrow().currentVersion().versionId())
                 .hasToString(secondId);
 
-        activate(assetId, firstId, expected + 1).andExpect(status().isConflict())
+        activate(assetId, firstId, expected).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MEDIA_VERSION_NOT_READY"));
         String ticket = requestUpload(assetId, "image/png", wrong.length);
         putBytes(ticket, wrong);
