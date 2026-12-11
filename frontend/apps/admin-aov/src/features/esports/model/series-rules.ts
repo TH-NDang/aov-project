@@ -55,6 +55,19 @@ export function seriesLocks(
   return { decider, byTeam }
 }
 
+/** A catalogue hero as the form rule reads it: `formOf` names the hero that holds it as a form (ADR-024). */
+export type FormEntry = { id: string; name: string; formOf?: string | null }
+
+/** The other forms of the hero a selection names; none for a hero without forms or one the catalogue does not know. */
+export function otherForms<T extends FormEntry>(heroes: readonly T[], hero: Selection | null | undefined): T[] {
+  const holder = hero?.id ? heroes.find((entry) => entry.id === hero.id)?.formOf : undefined
+  return holder ? heroes.filter((entry) => entry.formOf === holder && entry.id !== hero!.id) : []
+}
+
+/** Why a team cannot take another form of a hero it already fields: one form of a hero for each team (ADR-024). */
+export const formTakenReason = (team: string, hero: Selection) =>
+  `${team} đã chọn ${hero.name?.trim() || "một dạng của tướng này"}, mỗi đội chỉ một dạng`
+
 export type DraftSlot = { side: Side; kind: "ban" | "pick"; index: number }
 
 /**
@@ -66,6 +79,7 @@ export function draftUnavailable(
   slot: DraftSlot,
   locks: HeroLocks,
   teamName: (teamId: string) => string,
+  heroes: readonly FormEntry[] = [],
 ): Map<string, Unavailable> {
   const blocked = new Map<string, Unavailable>()
   const add = (hero: Selection | null | undefined, reason: string) => {
@@ -82,9 +96,15 @@ export function draftUnavailable(
     })
   }
   if (slot.kind === "pick") {
-    const teamId = content.sides.find((side) => side.side === slot.side)?.teamId
+    const own = content.sides.find((side) => side.side === slot.side)
+    const teamId = own?.teamId
     for (const use of (teamId && locks.byTeam.get(teamId)) || [])
       add(use.hero, `${teamName(teamId!)} đã dùng ở ván ${use.gameNumber}`)
+    own?.participants.forEach((participant, index) => {
+      if (index === slot.index || !participant.hero) return
+      for (const form of otherForms(heroes, participant.hero))
+        add(form, formTakenReason(teamId ? teamName(teamId) : "Đội", participant.hero))
+    })
   }
   return blocked
 }

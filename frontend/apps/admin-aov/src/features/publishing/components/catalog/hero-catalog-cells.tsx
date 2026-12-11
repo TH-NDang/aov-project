@@ -1,7 +1,8 @@
 import { memo, useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { tableFeatures, type Cell, type ReactTable } from "@tanstack/react-table"
-import { ArrowUpRight, UserRound, Languages, Plus, ChevronDown } from "lucide-react"
+import { ArrowUpRight, UserRound, Languages, Layers, Plus, ChevronDown } from "lucide-react"
+import { holdsForms } from "../../model/hero-forms-model"
 import { useSession } from "@/app/auth/auth-gate"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { Link } from "react-router"
@@ -200,8 +201,10 @@ function useHeroPreview(hero: CatalogRow) {
 }
 
 export function HeroHead({ hero, fallbackAssetId }: { hero: CatalogRow; fallbackAssetId?: string | null }) {
+  // The part a hero's forms share has no picture: the hero's own is one form's (ADR-024).
+  const shared = holdsForms(hero)
   const preview = useHeroPreview(hero)
-  const assetId = preview.data?.content.MEDIA_BINDINGS?.bindings.HEAD ?? fallbackAssetId
+  const assetId = shared ? undefined : (preview.data?.content.MEDIA_BINDINGS?.bindings.HEAD ?? fallbackAssetId)
   const [failed, setFailed] = useState(false)
   const asset = useQuery({
     queryKey: mediaKeys.assetView(assetId, "detail"),
@@ -213,7 +216,9 @@ export function HeroHead({ hero, fallbackAssetId }: { hero: CatalogRow; fallback
   useEffect(() => setFailed(false), [url])
   return (
     <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted ring-1 ring-border/60">
-      {url && !failed ? (
+      {shared ? (
+        <Layers aria-label="Phần chung của các dạng" className="size-5 text-muted-foreground" />
+      ) : url && !failed ? (
         <img src={url} alt="" className="size-full object-cover" loading="lazy" onError={() => setFailed(true)} />
       ) : (
         <UserRound aria-label="Chưa có ảnh head" className="size-5 text-muted-foreground" />

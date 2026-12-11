@@ -112,7 +112,53 @@ public final class GameRules {
         }
         timeline(game.timeline(), game.durationSeconds(), errors);
         draft(game, publication, errors);
+        if (catalog != null) {
+            forms(game, catalog, errors);
+        }
         return List.copyOf(errors);
+    }
+
+    /**
+     * A team fields one form of a hero at most (ADR-024): Flowborn's marksman and mage never play on the same side,
+     * though each team may field one of them. Only the catalog knows which heroes are forms of one hero.
+     */
+    private static void forms(Game game, Catalog catalog, List<String> errors) {
+        var holders = new HashMap<UUID, UUID>();
+        for (var hero : catalog.heroes()) {
+            if (hero.id() != null && hero.formOf() != null) {
+                holders.put(hero.id(), hero.formOf());
+            }
+        }
+        if (holders.isEmpty()) {
+            return;
+        }
+
+        for (int sideIndex = 0; sideIndex < game.sides().size(); sideIndex++) {
+            var side = game.sides().get(sideIndex);
+            var fielded = new HashMap<UUID, UUID>();
+            for (int index = 0; index < side.participants().size(); index++) {
+                if (otherForm(side.participants().get(index).hero(), holders, fielded)) {
+                    errors.add("sides[" + sideIndex + "].participants[" + index + "].hero.formTaken");
+                }
+            }
+        }
+        var picked = new EnumMap<Side, Map<UUID, UUID>>(Side.class);
+        for (int index = 0; index < game.draft().turns().size(); index++) {
+            var turn = game.draft().turns().get(index);
+            if (turn.kind() == DraftKind.PICK && turn.side() != null && otherForm(turn.hero(), holders,
+                    picked.computeIfAbsent(turn.side(), ignored -> new HashMap<>()))) {
+                errors.add("draft.turns[" + index + "].hero.formTaken");
+            }
+        }
+    }
+
+    /** Notes the form a team fields and says whether the team already fields another form of the same hero. */
+    private static boolean otherForm(Selection hero, Map<UUID, UUID> holders, Map<UUID, UUID> fielded) {
+        if (hero == null || hero.id() == null || !holders.containsKey(hero.id())) {
+            return false;
+        }
+        var first = fielded.putIfAbsent(holders.get(hero.id()), hero.id());
+        return first != null && !first.equals(hero.id());
     }
 
     /** What the sides of a game must not repeat: a side, a team, a player, a ban or a pick. */

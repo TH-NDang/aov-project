@@ -655,6 +655,29 @@ class GameRulesTest {
                 .containsExactly("draft.lockedSecond.range");
     }
 
+    @Test
+    void aTeamFieldsOneFormOfAHeroWhileTheOtherTeamMayFieldAnother() {
+        // Heroes 2 and 3 play for blue, 7 for red; all three are forms of hero 39.
+        var catalog = withForms(39, 2, 3, 7);
+
+        assertThat(GameRules.violations(drafted(), true, catalog))
+                .containsExactlyInAnyOrder("sides[0].participants[2].hero.formTaken", "draft.turns[12].hero.formTaken");
+    }
+
+    @Test
+    void oneFormOnEachTeamCanBePublished() {
+        assertThat(GameRules.violations(drafted(), true, withForms(39, 2, 7))).isEmpty();
+    }
+
+    /** The test catalog in which the given heroes are forms of one hero. */
+    private static Catalog withForms(int holder, int... forms) {
+        var heroes = HEROES.stream().map(hero -> IntStream.of(forms).anyMatch(form -> id(form).equals(hero.id()))
+                ? new Reference(hero.id(), hero.code(), hero.name(), null, null, null, null, hero.revisionId(),
+                        List.of(), false, null, null, List.of(), id(holder))
+                : hero).toList();
+        return new Catalog(heroes, CATALOG.items(), CATALOG.arcana(), CATALOG.enchantments(), CATALOG.spells(), null);
+    }
+
     /** A game with its draft: the bans of both sides in turn from the blue one, then their picks the same way. */
     private static Game drafted() {
         var turns = new ArrayList<DraftTurn>();

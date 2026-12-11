@@ -236,3 +236,71 @@ Triển khai: V060 (bảng và trigger), V061 (dữ liệu Flowborn).
   token `@` cũ vẫn phân giải; đổi danh sách dạng cần `hero:publish`, ghi audit, phát hiện ghi đè.
 - Frontend: nút đổi dạng ở Admin và Wiki, đường dẫn `/hero/flowborn/mid`, trang alias `/hero/flowborn-ad`,
   prerender và sitemap, nhóm dạng trong danh sách và trang sẵn sàng xuất bản.
+
+## Bổ sung 11/12/2026: dạng trong trận và trong ghi chú cập nhật
+
+Người dùng yêu cầu (11/12/2026): Flowborn sẽ có thêm dạng; ghi chú cập nhật không được hiện tướng chứa dạng “Flowborn”
+như một tướng ra mắt riêng, và ghi ván đấu không được để một đội có hai dạng.
+
+### Trong trận
+
+- Mỗi đội có tối đa **một dạng** của một tướng trong một ván. Đội kia vẫn có thể chọn một dạng (khác dạng đội này đã
+  chọn, vì một tướng không xuất hiện hai lần trong ván). Cấm vẫn theo từng dạng: cấm Xạ thủ không cấm Pháp sư.
+- Luật không chọn lại tướng trong loạt (01) vẫn tính theo dạng: Xạ thủ ván 1, Pháp sư ván 2 không phải chọn lại.
+- Danh mục tướng của `community-service` (`Reference` của `heroes`) có thêm `formOf` = UUID tướng chứa dạng, đọc từ
+  `parent.id` của `GET /heroes?playable=true`; snapshot ván đấu giữ nguyên trường này. Công bố ván báo
+  `sides[i].participants[j].hero.formTaken` hoặc `draft.turns[k].hero.formTaken` khi một đội có dạng thứ hai.
+  Lưu nháp không kiểm tra (nháp không đọc danh mục); Admin ẩn dạng còn lại của tướng ở lượt chọn của đội đã có một
+  dạng và nói lý do.
+
+### Ghi chú cập nhật
+
+- Ra mắt ghi trên **dạng**: dạng ra mắt đầu tiên là “Tướng mới”, dạng ra sau là “Dạng mới” (`NEW_FORM`, chỉ là nhãn
+  hiển thị, không lưu); so thứ tự bằng ngày ra mắt theo thị trường (ADR-053). Tướng chứa dạng không đánh dấu ra mắt:
+  Admin ẩn ô “Tướng mới ra mắt ở bản này” ở phần chung.
+- Mỗi dạng là **một mục riêng** trong ghi chú cập nhật (Wiki và Stream): thẻ riêng, tên đầy đủ của dạng (“Flowborn Xạ
+  thủ”, tên tướng + nhãn dạng theo danh mục hiện tại, không dùng tên cũ của revision), ảnh riêng của dạng; số tướng thay
+  đổi đếm theo dạng. Các dạng của một tướng luôn **đứng cạnh nhau** (người dùng 11/12/2026 11:44Z): thẻ, mặt tướng,
+  ảnh đầu trang, trang chủ, Stream đặt các dạng liền nhau ở chỗ dạng đầu tiên xuất hiện, theo thứ tự dạng, phần chung
+  sau cùng (`keepFormsTogether`). Thẻ không có hàng chuyển sang dạng khác (người dùng 11/12/2026 12:06Z: bản chỉ ra mắt
+  hay chỉ cập nhật một dạng mà hiện nút của cả hai dạng là không hợp); thẻ mở trang của chính dạng đó.
+- Không có ảnh chung: ảnh của tướng chứa dạng (đang là ảnh của dạng Xạ thủ) không hiện ở danh sách, thẻ hay trang chủ.
+  Change set của phần chung (nếu có) là thẻ “Phần chung của các dạng” không ảnh.
+- Người dùng (11/12/2026 07:27Z) bỏ cách gộp các dạng vào một thẻ tướng đã làm trước đó trong ngày: “không nên có sự gộp
+  chung… dễ dàng qua lại giữa các dạng… ko nên có dạng ảnh chung flowborn”. Thư viện tướng của Wiki cũng tách: mỗi dạng
+  một thẻ riêng (tên đầy đủ, ảnh riêng, mở trang của dạng), đứng cạnh nhau trừ khi xếp theo bậc hoặc tỉ lệ thắng; số ở
+  đầu trang đếm theo thẻ. `GET /heroes` vẫn trả một mục tướng chứa dạng với `forms[]`, và trang tướng vẫn có nút đổi
+  dạng.
+### Mọi danh sách và ô chọn tướng (người dùng 11/12/2026 12:13Z)
+
+Người dùng yêu cầu rà các chỗ khác (Admin, ghi tướng trong giải). Quy tắc chung: mỗi dạng là một tướng riêng trong
+mọi danh sách và ô chọn, các dạng đứng cạnh nhau; tướng chứa dạng không bao giờ là một lựa chọn và không có ảnh.
+
+- Wiki: ô đổi tướng nhanh (trang tướng, trang Build), "Tướng cùng vị trí", tìm kiếm và gợi ý tìm kiếm, trang chủ, làn
+  bản đồ, mặt tướng trên thẻ video và bộ lọc Video đều dùng `libraryHeroes`. Trang Build mở từng dạng theo mã của dạng;
+  mã của tướng chứa dạng chuyển sang dạng đầu tiên.
+- Video: tiêu đề chỉ ghi “Flowborn” được gắn vào tướng chứa dạng. `GET /videos?heroId=<dạng>&holderId=<tướng chứa>`
+  trả cả các video đó, nên chúng hiện ở trang của mọi dạng và ở bộ lọc Video theo dạng; Admin gắn lại được từng dạng.
+- Admin: danh sách Tướng giữ dòng của tướng chứa dạng (sửa phần chung) nhưng không ảnh, ghi “phần chung” và đứng
+  ngay sau các dạng; ô chuyển tướng nhanh bỏ dòng đó. Danh sách tướng công khai dùng chung (`usePublicHeroes`)
+  có từng dạng với ảnh riêng; ô chọn ở Kênh chính thức, Chế độ chơi, Bản đồ chỉ đưa ra các dạng, tướng chứa dạng chỉ
+  còn để gọi tên thẻ đã gắn.
+
+### Khóa dạng theo vai trò (người dùng 11/12/2026 13:22Z, V111)
+
+Người dùng thấy khóa `ad`, `mid` “hơi kì”: đó là tên làn, không phải tên dạng. Khóa dạng là **vai trò của dạng bằng tiếng
+Anh**, cùng chữ với enum `Role` (`marksman`, `mage`; dạng đỡ đòn sau này là `tank`). V111 đổi:
+
+| Dạng | Mã cũ | Mã mới | Khóa |
+| --- | --- | --- | --- |
+| Xạ thủ (`e8988941…`) | `flowborn-ad` | `flowborn-marksman` | `marksman` |
+| Pháp sư (`3bbc110b…`) | `flowborn-mid` | `flowborn-mage` | `mage` |
+
+- Chỉ đổi `hero.hero.code` và `hero.hero_form.form_key` (đổi mã trước vì trigger so khóa mới với mã). UUID, revision,
+  nháp, change set, trang phục, ảnh, external identity, video, lượt chọn trong giải không đổi vì đều theo UUID.
+- Mã cũ vào `hero.hero_code_alias` (như V019): `findByCode`, nhập xếp hạng, nhập build vẫn nhận `flowborn-ad`.
+  `GET /heroes` (mục trong `forms`, dòng `playable=true`), `GET /heroes/{id}` (`forms[]`) và danh mục Admin trả
+  `formerCodes`. Wiki chuyển `/hero/flowborn-ad`, `/hero/flowborn/ad`, `/hero/flowborn-mid`, `/hero/flowborn/mid` sang
+  đường dẫn mới (trang tĩnh alias, không vào sitemap). Admin tìm ảnh gốc, ảnh shop và mặt tướng theo cả mã cũ.
+- Tên nội bộ của trang phục và tệp ảnh (`flowborn-ad-2-1.png`, khóa trang phục) giữ nguyên.
+- Đường dẫn thống kê Stream cũ có `?hero=flowborn-ad` mở trang tổng của thống kê thay vì trang của dạng.

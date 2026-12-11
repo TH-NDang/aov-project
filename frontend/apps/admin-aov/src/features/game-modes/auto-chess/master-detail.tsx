@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Copy, PencilLine, Plus, Search, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
@@ -40,6 +41,9 @@ export function MasterDetail({
   footer?: ReactNode
 }) {
   const [search, setSearch] = useState("")
+  // The list stays pinned beside the entry, so another entry opens at its top, under the pinned tabs.
+  const detail = useRef<HTMLDivElement>(null)
+  useContentTop(detail, selected)
   const needle = normalize(search.trim())
   const total = groups.reduce((sum, group) => sum + group.rows.length, 0)
   return (
@@ -100,7 +104,9 @@ export function MasterDetail({
         </div>
         {footer}
       </section>
-      <div className="grid min-w-0 gap-3">{children}</div>
+      <div ref={detail} className="grid min-w-0 scroll-mt-14 gap-3">
+        {children}
+      </div>
     </div>
   )
 }

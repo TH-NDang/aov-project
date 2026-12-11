@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react"
+import { useMemo, useRef, useState, type ReactNode } from "react"
 import { useSearchParams } from "react-router"
 import { BadgeCheck, Eye, FileUp, Flag, ListChecks, Trash2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -6,6 +6,7 @@ import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@aov/ui/components/select"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { buildsHaveArcana } from "@aov/ui/lib/hero-builds"
 import { cn } from "@aov/ui/lib/utils"
 import { useSession } from "@/app/auth/auth-gate"
@@ -98,6 +99,9 @@ export function BuildsPage() {
   const next = detail.data && hero ? nextHeroToReview(detail.data, hero.heroId) : null
   const duplicates = useMemo(() => (hero ? sameAs(hero.builds) : new Map<string, number>()), [hero])
   const withArcana = hero ? buildsHaveArcana(hero.builds) : false
+  // Another hero opens at the top of its builds; the hero list beside them keeps its own scroll.
+  const builds = useRef<HTMLElement>(null)
+  useContentTop(builds, hero ? `${detail.data?.id}:${hero.heroId}` : null)
 
   const choose = (key: "capture" | "hero", value: string | null) =>
     setParams(
@@ -315,7 +319,11 @@ export function BuildsPage() {
                 </nav>
 
                 {hero && (
-                  <section className="grid content-start gap-3" aria-labelledby="build-hero-title">
+                  <section
+                    ref={builds}
+                    className="grid scroll-mt-3 content-start gap-3"
+                    aria-labelledby="build-hero-title"
+                  >
                     <header className="flex flex-wrap items-center gap-3">
                       <HeroFace hero={hero} heads={heads.data} className="size-10" />
                       <div className="min-w-0">

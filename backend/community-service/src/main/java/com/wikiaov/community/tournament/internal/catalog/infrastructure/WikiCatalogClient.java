@@ -241,7 +241,8 @@ public class WikiCatalogClient implements WikiCatalogSource {
                 kind.equals("arcana")
                         ? maps(content.get("stats")).stream().map(stat -> string(stat.get("key")))
                                 .filter(Objects::nonNull).toList()
-                        : null);
+                        : null,
+                kind.equals("heroes") ? uuid(map(row.get("parent")).get("id")) : null);
     }
 
     /** The shop cell of an item: the first one in the item's own group, else its first, else its group alone. */

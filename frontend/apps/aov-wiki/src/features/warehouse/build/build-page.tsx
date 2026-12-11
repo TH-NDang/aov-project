@@ -6,6 +6,7 @@ import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
+import { libraryHeroes, namesHero } from "../../../lib/hero-forms"
 import {
   BUILD_KEYS,
   buildHref,
@@ -49,7 +50,14 @@ export default function BuildPage() {
   const [params, setParams] = useSearchParams()
   const catalog = useBuildCatalog()
   const heroes = useQuery(heroCatalogQuery(scope))
-  const hero = heroes.data?.items.find((entry) => entry.code === heroCode || entry.id === heroCode)
+  // A build is for one form of a hero with forms (ADR-024); the hero's own code opens its first form.
+  const library = useMemo(() => libraryHeroes(heroes.data?.items ?? []), [heroes.data])
+  const holder = heroes.data?.items.find(
+    (entry) => entry.forms?.length && (entry.code === heroCode || entry.id === heroCode),
+  )
+  const hero = holder
+    ? library.find((entry) => entry.id === holder.forms![0]!.id)
+    : library.find((entry) => namesHero(entry, heroCode))
   const query = readBuildQuery(params)
   const requested = params.get("part")
   const part: BuildPart = isBuildPart(requested) ? requested : "items"
@@ -72,7 +80,7 @@ export default function BuildPage() {
         : null,
   )
 
-  // A hero named by id, or by an earlier code, moves to the address of its code.
+  // A hero named by id, by an earlier code or by the code of the hero holding it moves to the address of its code.
   useEffect(() => {
     if (hero && heroCode !== hero.code)
       void navigate({ pathname: buildPath(hero.code), search: window.location.search }, { replace: true })

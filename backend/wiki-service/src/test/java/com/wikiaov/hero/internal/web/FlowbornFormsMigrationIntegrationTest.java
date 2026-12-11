@@ -18,7 +18,10 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** ADR-024: V061 turns the two Flowborn heroes into forms of one published hero without touching their history. */
+/**
+ * ADR-024: V061 turns the two Flowborn heroes into forms of one published hero without touching their history, and
+ * V111 renames their keys to the role words while the old codes keep leading to them.
+ */
 @DockerBacked
 class FlowbornFormsMigrationIntegrationTest {
     private static final UUID FLOWBORN = UUID.fromString("1bca4c6c-88a3-476c-a3aa-4bb206837745");
@@ -49,7 +52,7 @@ class FlowbornFormsMigrationIntegrationTest {
             }
 
             Flyway.configure().dataSource(database.getJdbcUrl(), database.getUsername(), database.getPassword())
-                    .load().migrate();
+                    .target("110").load().migrate();
 
             try (var c = connect(database); var q = c.createStatement()) {
                 assertThat(rows(c, "SELECT code FROM hero.hero WHERE id='" + FLOWBORN + "'"))
@@ -94,6 +97,30 @@ class FlowbornFormsMigrationIntegrationTest {
                 assertThatThrownBy(() -> q.execute("INSERT INTO hero.hero_form VALUES('" + FLOWBORN + "','" + ad
                         + "','flowborn',1,now(),'test','editor')")).isInstanceOf(SQLException.class);
             }
+
+            Flyway.configure().dataSource(database.getJdbcUrl(), database.getUsername(), database.getPassword())
+                    .load().migrate();
+
+            try (var c = connect(database)) {
+                assertThat(rows(c, "SELECT f.hero_id, h.code, f.form_key, f.display_order FROM hero.hero_form f "
+                        + "JOIN hero.hero h ON h.id = f.hero_id ORDER BY f.display_order"))
+                        .containsExactly(List.of(ad, "flowborn-marksman", "marksman", 1),
+                                List.of(mid, "flowborn-mage", "mage", 2));
+                assertThat(rows(c, "SELECT legacy_code, hero_id FROM hero.hero_code_alias "
+                        + "WHERE legacy_code LIKE 'flowborn-%' ORDER BY 1"))
+                        .containsExactly(List.of("flowborn-ad", ad), List.of("flowborn-mid", mid));
+                // History, external names and skins stay on the same hero ids.
+                assertThat(rows(c, "SELECT h.code, r.state, count(*) FROM hero.hero_revision r "
+                        + "JOIN hero.hero h ON h.id = r.hero_id WHERE h.code LIKE 'flowborn-%' GROUP BY 1, 2 ORDER BY 1, 2"))
+                        .containsExactly(List.of("flowborn-mage", "DRAFT", 1L),
+                                List.of("flowborn-marksman", "DRAFT", 1L),
+                                List.of("flowborn-marksman", "PUBLISHED", 2L));
+                assertThat(rows(c, "SELECT h.code, e.external_value FROM hero.hero_external_identity e "
+                        + "JOIN hero.hero h ON h.id = e.hero_id WHERE e.provider = 'liquipedia' ORDER BY 1"))
+                        .containsExactly(List.of("flowborn-mage", "Flowborn/Mage"),
+                                List.of("flowborn-marksman", "Flowborn/Marksman"));
+                assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(5L));
+            }
         }
     }
 
@@ -106,7 +133,7 @@ class FlowbornFormsMigrationIntegrationTest {
             try (var c = connect(database)) {
                 assertThat(rows(c, "SELECT count(*) FROM hero.hero")).containsExactly(List.of(0L));
                 assertThat(rows(c, "SELECT count(*) FROM hero.hero_form")).containsExactly(List.of(0L));
-                // Only V093 (public slugs) and V106 (skin badge themes) move the epoch.
+                // Only V093 (public slugs) and V106 (skin badge themes) move the epoch; V111 finds no form to rename.
                 assertThat(rows(c, "SELECT epoch FROM platform.catalog_cache_epoch")).containsExactly(List.of(3L));
             }
         }

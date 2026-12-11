@@ -1,3 +1,4 @@
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import { dayKeyInZone } from "@aov/ui/lib/time-zone"
 import { wikiPageUrl } from "@aov/ui/lib/wiki-routes"
 
@@ -26,6 +27,8 @@ export type WikiPatchHeroChange = {
   heroCode?: string | null
   overallKind?: string | null
   introducesHero?: boolean | null
+  /** The hero that holds this hero as a form (ADR-024); left out for a hero without a holder. */
+  holderId?: string | null
 }
 
 /** How a patch is known: by its Wiki id (a line of a competition's plan), or by its variant and code (a game's own). */
@@ -34,7 +37,12 @@ export type PatchKey = { id?: string | null; variantId?: string | null; code?: s
 /** How a change reads at a glance, as the Wiki colours it: new, stronger, weaker, remade, or any other touch. */
 export type PatchTone = "new" | "up" | "down" | "rework" | "adjust"
 
-export type PatchHeroGroup = { kind: string; tone: PatchTone; heroes: { id: string; code: string | null }[] }
+export type PatchHeroGroup = {
+  kind: string
+  tone: PatchTone
+  /** `shared` marks the part a hero's forms share, which has no face of its own: the hero's is one form's. */
+  heroes: { id: string; code: string | null; shared?: boolean }[]
+}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const VN_ZONE = "Asia/Ho_Chi_Minh"
@@ -79,16 +87,31 @@ export function vietnamDay(patch: Pick<WikiPatch, "code" | "effectiveAt" | "mark
   return (at && dayKeyInZone(at, market?.timeZone || VN_ZONE)) || (DAY.test(patch.code) ? patch.code : null)
 }
 
-/** The heroes a patch changed, grouped by what happened to them, in the order of the Wiki's patch page; each once. */
+/**
+ * The heroes a patch changed, grouped by what happened to them, in the order of the Wiki's patch page; each once. Each
+ * form of a hero with forms stands on its own (ADR-024); the part the forms share, when the patch shows it next to a
+ * form, never brings the hero on its own.
+ */
 export function patchHeroGroups(rows: readonly WikiPatchHeroChange[] | undefined): PatchHeroGroup[] {
   const seen = new Set<string>()
   const groups = new Map<string, PatchHeroGroup>()
-  for (const row of rows ?? []) {
+  const holders = new Set((rows ?? []).flatMap((row) => (row.holderId ? [row.holderId] : [])))
+  // A hero's forms stand next to each other, the part they share after them.
+  const ordered = keepFormsTogether(
+    rows ?? [],
+    (row) => row.holderId ?? (row.heroId && holders.has(row.heroId) ? row.heroId : null),
+    (row) => (row.holderId ? 0 : 1),
+  )
+  for (const row of ordered) {
     if (!row.heroId || seen.has(row.heroId)) continue
     seen.add(row.heroId)
-    const kind = row.introducesHero ? "RELEASE" : row.overallKind || "UPDATED"
+    const shared = holders.has(row.heroId)
+    const own = row.overallKind && !(shared && row.overallKind === "RELEASE") ? row.overallKind : "UPDATED"
+    const kind = row.introducesHero && !shared ? "RELEASE" : own
     const group = groups.get(kind) ?? { kind, tone: TONES[kind] ?? "adjust", heroes: [] }
-    group.heroes.push({ id: row.heroId, code: row.heroCode ?? null })
+    group.heroes.push(
+      shared ? { id: row.heroId, code: row.heroCode ?? null, shared } : { id: row.heroId, code: row.heroCode ?? null },
+    )
     groups.set(kind, group)
   }
   const rank = (kind: string) => {

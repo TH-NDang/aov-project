@@ -1,4 +1,4 @@
-import { formLabelRole, heroFormPath } from "../hero-forms.ts"
+import { formLabelRole, formerFormKeys, heroFormPath } from "../hero-forms.ts"
 import type { HeroRole } from "../hero-classifications.ts"
 import { warehousePath, WAREHOUSE_TABS } from "../wiki-catalog.ts"
 import { buildPath } from "../build-address.ts"
@@ -71,6 +71,8 @@ export interface PublishedHeroForm {
   id: string
   code: string
   formKey: string
+  /** Codes the form had before; their addresses lead to the form's page. */
+  formerCodes?: readonly string[]
   name: string
   roles: readonly HeroRole[]
   positions?: readonly string[]
@@ -283,7 +285,13 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
         names,
       )[0]
       const switcher = list(forms.map((other) => link(heroFormPath(hero.code, other.formKey, forms), other.name)))
-      const aliases = [form.code, form.id, ...(index === 0 ? [hero.id, `${hero.code}/${form.formKey}`] : [])]
+      const aliases = [
+        form.code,
+        form.id,
+        ...(form.formerCodes ?? []),
+        ...formerFormKeys(hero.code, form).map((key) => `${hero.code}/${key}`),
+        ...(index === 0 ? [hero.id, `${hero.code}/${form.formKey}`] : []),
+      ]
       return {
         ...formPage,
         body: formPage.body.replace("</main>", `<h2>${escapeHtml(t("Dạng", "Forms"))}</h2>${switcher}</main>`),

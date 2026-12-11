@@ -40,8 +40,13 @@ test("each armory tab is its own catalog section, whichever form its address tak
 
 test("opening armory entries keeps the scroll position while other pages start at the top", () => {
   assert.equal(wikiScrollKey("/warehouse/items"), wikiScrollKey("/warehouse/items/ao-choang"))
-  assert.equal(wikiScrollKey("/warehouse/items"), wikiScrollKey("/warehouse/arcana"))
+  assert.equal(wikiScrollKey("/warehouse/build/airi"), wikiScrollKey("/warehouse/build/alice"))
   assert.notEqual(wikiScrollKey("/hero/airi"), wikiScrollKey("/hero/alice"))
+})
+
+test("another armory tab starts at its top", () => {
+  assert.notEqual(wikiScrollKey("/warehouse/items"), wikiScrollKey("/warehouse/arcana"))
+  assert.notEqual(wikiScrollKey("/warehouse/items/ao-choang"), wikiScrollKey("/warehouse/enchantments/hoa-than"))
 })
 
 test("switching public catalogs returns to the market's current patch while same-section details retain their scope", () => {

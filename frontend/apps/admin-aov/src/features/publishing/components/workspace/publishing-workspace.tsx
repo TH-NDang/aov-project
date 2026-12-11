@@ -18,6 +18,7 @@ import {
   X,
   ChevronDown,
 } from "lucide-react"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Button } from "@aov/ui/components/button"
 import { HeroAiTemplateSheet, useCachedHeroCode } from "../ai-template/hero-ai-template-sheet"
 import {
@@ -626,6 +627,8 @@ export function PublishingWorkspace({
   const headerRef = useRef<HTMLElement>(null)
   const wideHeader = useWideBox(headerRef, 672)
   const stickyRef = useRef<HTMLDivElement>(null)
+  // The hero's header and tabs stay pinned, so another tab or hero opens at the top of its content, just under them.
+  useContentTop(stickyRef, heroId ? `${heroId}:${view}` : null, "after")
   const panelRef = useRef<HTMLDivElement>(null)
   // Where the part being opened stood on screen, so its editor opens in the same place.
   const editPlace = useRef<number | null>(null)

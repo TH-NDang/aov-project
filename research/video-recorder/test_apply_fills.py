@@ -77,6 +77,17 @@ class MergedTest(unittest.TestCase):
                                                             "selection": {"id": "e", "name": "Ember"},
                                                             "branchCode": "fire"}])
 
+    def test_a_whole_loadout_fills_a_seat_as_seen_in_full(self):
+        fills = {"enchantments": [{"side": "BLUE", "heroId": "h1", "entries": [{"tier": 1}], "complete": True}],
+                 "arcana": [{"side": "BLUE", "heroId": "h1", "entries": [{"count": 10}], "complete": False}]}
+
+        content, done = merged(game(), fills)
+
+        seat = content["sides"][0]["participants"][0]
+        self.assertEqual(done, ["enchantment", "arcana"])
+        self.assertEqual((seat["enchantments"]["status"], seat["enchantments"]["note"]), ("KNOWN", None))
+        self.assertEqual((seat["arcana"]["status"], seat["arcana"]["entries"]), ("PARTIAL", [{"count": 10}]))
+
     def test_a_recorded_spell_and_recorded_emblems_stay(self):
         recorded = game()
         seat = recorded["sides"][0]["participants"][0]

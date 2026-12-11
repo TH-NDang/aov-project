@@ -1,3 +1,4 @@
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import { changeKindLabel, changeKindRank, countChangeKinds } from "@aov/ui/lib/change-kinds"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -11,7 +12,7 @@ import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { sizedImageSources } from "../../lib/sized-image"
 import { patchChangesQuery, releaseDateValue, type PatchChangeRow, type PatchRelease } from "../../lib/updates-api"
-import { changeSetKind } from "../../lib/wiki-change-format"
+import { useHeroForms } from "../../lib/hero-form-index"
 import "./updates-showcase.css"
 
 /** How many heroes of the update stand in the scene. */
@@ -34,6 +35,8 @@ export type HeroRow = PatchChangeRow & { holderId?: string }
 interface CastHero extends HeroFace {
   key: string
   kind: string
+  holder?: string
+  formOrder: number
 }
 
 /**
@@ -61,6 +64,7 @@ export function UpdatesShowcase({
   const scope = useWikiContext()
   const { locale } = scope
   const layout = usePageLayout()
+  const forms = useHeroForms()
   const zone = scope.regions.find((market) => market.code === scope.region)?.timeZone
   const release = releases.find((entry) => variants.get(entry.variantId)?.isCurrent) ?? releases[0]
   // A list of one, or none while the updates load, so the hook is always called.
@@ -71,15 +75,21 @@ export function UpdatesShowcase({
   const variant = release && variants.get(release.variantId)
   const day = release ? releaseDateValue(variant?.regionalDate, release.effectiveAt) : null
   const season = scope.options?.seasons.find((entry) => entry.id === variant?.seasonId)?.displayName
-  const cast = rows
+  const standing = rows
     .flatMap((row): CastHero[] => {
       const face = faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? "")
-      const kind = changeSetKind(row) ?? "UPDATED"
-      return face && (face.portrait || face.image) ? [{ ...face, key: row.heroId ?? face.name, kind }] : []
+      const kind = forms.kindOf(row)
+      const place = { holder: forms.holderIdOf(row), formOrder: forms.formOrderOf(row) }
+      return face && (face.portrait || face.image) ? [{ ...face, ...place, key: row.heroId ?? face.name, kind }] : []
     })
     .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
-    .slice(0, CAST[layout])
-  const tally = countChangeKinds(rows.map((row) => changeSetKind(row) ?? "UPDATED"))
+  // A hero's forms stand next to each other, where the first of them stands (ADR-024).
+  const cast = keepFormsTogether(
+    standing,
+    (hero) => hero.holder,
+    (hero) => hero.formOrder,
+  ).slice(0, CAST[layout])
+  const tally = countChangeKinds(rows.map((row) => forms.kindOf(row)))
   const count = releases.length
   return (
     <CatalogShowcase

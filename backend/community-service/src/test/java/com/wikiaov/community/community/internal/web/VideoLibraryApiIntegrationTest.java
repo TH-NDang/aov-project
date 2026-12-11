@@ -109,6 +109,11 @@ class VideoLibraryApiIntegrationTest {
 
         assertThat(ids(shown("form", "VIDEO"))).containsExactlyInAnyOrder(guide, premiere);
         assertThat(ids(shown("heroId", NAKROTH.toString()))).containsExactlyInAnyOrder(guide, shorts);
+        // A form's page also reads the videos of the hero holding it; without a hero the holder means nothing.
+        var withHolder = api.send(get(ROOT + "/videos").param("channel", channel).param("heroId", MURAD.toString())
+                .param("holderId", NAKROTH.toString()), null, 200);
+        assertThat(ids(withHolder)).containsExactlyInAnyOrder(guide, shorts);
+        assertThat(ids(shown("holderId", NAKROTH.toString()))).containsExactlyInAnyOrder(guide, premiere, shorts);
         assertThat(ids(shown("category", "LORE"))).containsExactly(premiere);
         api.send(get(ROOT + "/videos/" + broadcast), null, 404);
 

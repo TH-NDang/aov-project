@@ -44,7 +44,7 @@ export function TurnPicker({
 
   const teamName = (id: string) =>
     Object.values(view.sides).find((side) => side.team.id === id)?.team.shortName ?? "Đội"
-  const blocked = turnUnavailable(draft, index, slot, team.id, locks, teamName)
+  const blocked = turnUnavailable(draft, index, slot, team.id, locks, teamName, heroes)
   const allowed = allowedOptions(heroes, blocked, stored?.hero)
   // A game that has its heroes already is asked for them first.
   const wanted = new Set(

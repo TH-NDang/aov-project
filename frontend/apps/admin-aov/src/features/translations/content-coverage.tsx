@@ -1,8 +1,9 @@
-import { useMemo } from "react"
+import { useMemo, useRef } from "react"
 import { Link } from "react-router"
 import { ArrowRight } from "lucide-react"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { Button } from "@aov/ui/components/button"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { useRevealedRows } from "@aov/ui/hooks/use-revealed-rows"
 import { useSearchParam } from "@/hooks/use-search-param"
 import { errorMessage } from "@/lib/api/errors"
@@ -43,6 +44,9 @@ export function ContentCoverage({ query }: { query: string }) {
   const missing = useMemo(() => missingEntries(entries, area, locale), [entries, area, locale])
   const listed = useMemo(() => missing.filter(({ entry }) => matchesEntry(entry, query)), [missing, query])
   const { rows, loader } = useRevealedRows(listed, `${locale}|${area}|${query}`, 40)
+  // The parts stay pinned beside the list on a wide screen, so another part or language opens the list at its top.
+  const list = useRef<HTMLElement>(null)
+  useContentTop(list, `${locale}|${area}`)
 
   if (coverage.isPending) return <p className="type-meta">Đang tải…</p>
   if (coverage.isError)
@@ -106,7 +110,7 @@ export function ContentCoverage({ query }: { query: string }) {
           ))}
         </nav>
 
-        <section className="trans-missing" aria-labelledby="trans-missing-title">
+        <section ref={list} className="trans-missing" aria-labelledby="trans-missing-title">
           <h2 id="trans-missing-title" className="type-section-title">
             {area ? areaOf(area).label : "Còn thiếu"}
             <span className="trans-missing-count">{formatNumber(listed.length)}</span>

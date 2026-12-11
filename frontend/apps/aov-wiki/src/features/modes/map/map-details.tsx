@@ -5,6 +5,7 @@ import { WikiImage } from "../../../components/wiki-image"
 import { WikiImageCredit } from "../../../components/wiki-image-credit"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
+import { libraryHeroes } from "../../../lib/hero-forms"
 import { ruleBlocks, type ModeImage } from "../auto-chess-model"
 import { ObjectIcon } from "./map-board"
 import { LaneMark } from "@aov/ui/components/battle-map-glyph"
@@ -250,7 +251,7 @@ function LaneDetails({ lane }: { lane: MapLane }) {
   const text = useWikiText()
   const scope = useWikiContext()
   const heroes = useQuery({ ...heroCatalogQuery(scope), enabled: lane.heroCodes.length > 0 })
-  const byCode = new Map((heroes.data?.items ?? []).map((hero) => [hero.code, hero]))
+  const byCode = new Map(libraryHeroes(heroes.data?.items ?? []).map((hero) => [hero.code, hero]))
   return (
     <article className="wiki-map-details" aria-labelledby="wiki-map-lane-name">
       <header className="wiki-map-details-head">
@@ -273,7 +274,7 @@ function LaneDetails({ lane }: { lane: MapLane }) {
               const face = hero?.head?.currentVersion?.url
               return (
                 <li key={code}>
-                  <Link to={scope.href(`/hero/${encodeURIComponent(code)}`)}>
+                  <Link to={scope.href(hero?.path ?? `/hero/${encodeURIComponent(code)}`)}>
                     {face && <img src={face} alt="" width={18} height={18} loading="lazy" />}
                     {hero?.name ?? code}
                   </Link>

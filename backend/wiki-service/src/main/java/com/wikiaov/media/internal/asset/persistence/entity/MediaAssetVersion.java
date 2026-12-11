@@ -128,6 +128,15 @@ public class MediaAssetVersion extends AssignedIdEntity {
         return state == MediaVersionState.READY;
     }
 
+    public boolean isBlocked() {
+        return state == MediaVersionState.BLOCKED;
+    }
+
+    /** Withdraws the version for good before its bytes are deleted: it can never be activated or served again. */
+    public void block() {
+        state = MediaVersionState.BLOCKED;
+    }
+
     /** Called by {@link MediaAsset#activate}, which checks the invariants. */
     void markActivated(Instant now, @Nullable UUID previousVersionId) {
         activatedAt = now;

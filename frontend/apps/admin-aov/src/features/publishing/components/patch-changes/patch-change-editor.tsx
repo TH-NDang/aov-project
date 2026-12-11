@@ -33,6 +33,7 @@ import { mechanicSkillKey } from "@aov/ui/lib/skill-rank-values"
 import { NativeSelect } from "@/components/native-select"
 import { Input } from "@aov/ui/components/input"
 import { PatchSourceStrip, usePatchSources } from "./patch-sources"
+import { useHeroForms } from "../editing/hero-forms"
 
 const api = createPublishingApi(backendRequest)
 export const compactControl =
@@ -79,6 +80,10 @@ export function PatchChangeEditor({
   const shared = sources.data ?? []
   const needsShared = notes && sources.isSuccess && !shared.length
   const [introduces, setIntroduces] = useState(false)
+  // A hero with forms launches through its forms (ADR-024): the shared part is never released on its own.
+  const forms = useHeroForms(heroId).data
+  const sharedPart = forms?.holder?.id === heroId && forms.forms.length > 0
+  const form = !!forms?.formKey && !!forms.holder
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -125,7 +130,7 @@ export function PatchChangeEditor({
             sourceKind: source,
             fromHeroRevisionId: fromRevisionId,
             toHeroRevisionId: toRevisionId,
-            introducesHero: introduces,
+            introducesHero: introduces && !sharedPart,
           })
       await Promise.all([
         cache.invalidateQueries({ queryKey: publishingKeys.allPatchChanges }),
@@ -164,7 +169,12 @@ export function PatchChangeEditor({
             <PatchSourceStrip variantId={variantId} canEdit />
           </div>
         )}
-        {!editing && (
+        {!editing && sharedPart && (
+          <p className="type-meta rounded-md border border-dashed p-2.5">
+            Phần chung của tướng nhiều dạng không có ngày ra mắt riêng: đánh dấu ra mắt ở trang của từng dạng.
+          </p>
+        )}
+        {!editing && !sharedPart && (
           <label className="flex items-start gap-2.5 rounded-md border p-2.5">
             <input
               type="checkbox"
@@ -173,9 +183,11 @@ export function PatchChangeEditor({
               onChange={(event) => setIntroduces(event.target.checked)}
             />
             <span className="grid gap-0.5">
-              <span className="type-label">Tướng mới ra mắt ở bản này</span>
+              <span className="type-label">{form ? "Dạng này ra mắt ở bản này" : "Tướng mới ra mắt ở bản này"}</span>
               <span className="type-meta">
-                Wiki không hiện tướng ở các bản trước. Mỗi tướng chỉ đánh dấu ở một bản.
+                {form
+                  ? "Dạng ra mắt đầu tiên là tướng mới; dạng ra sau hiện là “Dạng mới”. Mỗi dạng chỉ đánh dấu ở một bản."
+                  : "Wiki không hiện tướng ở các bản trước. Mỗi tướng chỉ đánh dấu ở một bản."}
               </span>
             </span>
           </label>

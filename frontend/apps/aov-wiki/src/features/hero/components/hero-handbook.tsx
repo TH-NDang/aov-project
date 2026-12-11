@@ -226,6 +226,7 @@ export function HeroStage({ art, identity, children }: { art: ReactNode; identit
 type HandbookLayoutProps = {
   hero: HeroDetail
   skinOwner?: string
+  holderId?: string
   handbook: Handbook
   art: ReactNode
   identity: ReactNode
@@ -254,11 +255,13 @@ function AbilitiesSection({ hero, handbook }: { hero: HeroDetail; handbook: Hand
 function HandbookParts({
   hero,
   skinOwner,
+  holderId,
   handbook,
   onOpenSkill,
 }: {
   hero: HeroDetail
   skinOwner?: string
+  holderId?: string
   handbook: Handbook
   onOpenSkill: (skillKey: string) => void
 }) {
@@ -270,7 +273,12 @@ function HandbookParts({
       <HeroBuilds heroCode={hero.code} />
       <HeroSkins key={hero.id} hero={hero} owner={skinOwner} />
       <HeroHistory hero={hero} version={handbook.version} />
-      <HeroVideoHub heroId={hero.id} heroName={hero.content.profile?.name ?? hero.code} handbook={handbook} />
+      <HeroVideoHub
+        heroId={hero.id}
+        holderId={holderId}
+        heroName={hero.content.profile?.name ?? hero.code}
+        handbook={handbook}
+      />
       <HeroRelated hero={hero} />
     </>
   )
@@ -302,7 +310,7 @@ function VersionScope({ hero, handbook, note }: Pick<HandbookLayoutProps, "hero"
   )
 }
 
-function HandbookWide({ hero, skinOwner, handbook, art, identity, note, switcher }: HandbookLayoutProps) {
+function HandbookWide({ hero, skinOwner, holderId, handbook, art, identity, note, switcher }: HandbookLayoutProps) {
   const openSkill = useAbilityJump(handbook)
   return (
     <>
@@ -315,7 +323,13 @@ function HandbookWide({ hero, skinOwner, handbook, art, identity, note, switcher
       <div className="wiki-handbook">
         <div className="wiki-handbook-main">
           <HeroVersionChanges hero={hero} version={handbook.version} onOpenSkill={openSkill} />
-          <HandbookParts hero={hero} skinOwner={skinOwner} handbook={handbook} onOpenSkill={openSkill} />
+          <HandbookParts
+            hero={hero}
+            skinOwner={skinOwner}
+            holderId={holderId}
+            handbook={handbook}
+            onOpenSkill={openSkill}
+          />
         </div>
         <HeroSectionNav lead={switcher} />
       </div>
@@ -327,7 +341,7 @@ function HandbookWide({ hero, skinOwner, handbook, art, identity, note, switcher
  * Compact screens: a single column in reading order. The changes of the version being read come first as one line that
  * opens on a tap, so who the hero is and the abilities follow without a long list between them.
  */
-function HandbookCompact({ hero, skinOwner, handbook, art, note }: HandbookLayoutProps) {
+function HandbookCompact({ hero, skinOwner, holderId, handbook, art, note }: HandbookLayoutProps) {
   const openSkill = useAbilityJump(handbook)
   return (
     <>
@@ -338,7 +352,13 @@ function HandbookCompact({ hero, skinOwner, handbook, art, note }: HandbookLayou
         <div className="wiki-handbook-profile">
           <OverviewPanel hero={hero} handbook={handbook} />
         </div>
-        <HandbookParts hero={hero} skinOwner={skinOwner} handbook={handbook} onOpenSkill={openSkill} />
+        <HandbookParts
+          hero={hero}
+          skinOwner={skinOwner}
+          holderId={holderId}
+          handbook={handbook}
+          onOpenSkill={openSkill}
+        />
         <HeroSectionNav />
       </div>
     </>
@@ -348,6 +368,7 @@ function HandbookCompact({ hero, skinOwner, handbook, art, note }: HandbookLayou
 export function HeroHandbook({
   hero,
   skinOwner,
+  holderId,
   art,
   identity,
   note,
@@ -356,12 +377,14 @@ export function HeroHandbook({
   hero: HeroDetail
   /** The code of the hero that holds this form, whose shared skins the form shows too (ADR-024). */
   skinOwner?: string
+  /** The id of the hero that holds this form, whose videos (naming no form) the form shows too. */
+  holderId?: string
   art: ReactNode
   identity: ReactNode
   note: ReactNode
   switcher: ReactNode
 }) {
   const handbook = useHandbook(hero)
-  const props = { hero, skinOwner, handbook, art, identity, note, switcher }
+  const props = { hero, skinOwner, holderId, handbook, art, identity, note, switcher }
   return usePageLayout() === "compact" ? <HandbookCompact {...props} /> : <HandbookWide {...props} />
 }

@@ -133,6 +133,7 @@ def things(base: str, region: str, locale: str, season=None, patch=None, unscope
                      "icons": [icon] if icon and kind != "arcana" else [], "portrait": None,
                      "tier": content.get("tier"), "branch": content.get("branchCode"), "color": content.get("color"),
                      "category": content.get("categoryCode"),
+                     "stats": [v.get("key") for v in content.get("stats") or []] if kind == "arcana" else None,
                      "components": [c.get("itemId") for c in content.get("components") or []]}
             if kind == "arcana" or entry["icons"]:
                 out.append(entry)

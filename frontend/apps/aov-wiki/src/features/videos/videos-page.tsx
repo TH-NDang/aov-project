@@ -1,6 +1,7 @@
-import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, useRef } from "react"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import {
   isLibraryCategory,
   LIBRARY_CATEGORIES,
@@ -49,12 +50,17 @@ export function VideosPage() {
   const heroId = params.get("hero")
   const short = useOpenedVideo("short")
   const watch = useOpenedVideo("watch")
+  // The chips stay pinned under the header, so another kind or hero opens its list at the top, just under them.
+  const bar = useRef<HTMLDivElement>(null)
+  useContentTop(bar, `${show}|${heroId ?? ""}`, "after")
 
   const overview = useQuery(libraryOverviewQuery())
-  const shorts = useInfiniteQuery(libraryListQuery({ form: "SHORT", heroId: heroId ?? undefined }))
+  // A form of a hero with forms also lists the videos that name its hero without the form (ADR-024).
+  const holderId = heroId ? faces.get(heroId)?.holderId : undefined
+  const shorts = useInfiniteQuery(libraryListQuery({ form: "SHORT", heroId: heroId ?? undefined, holderId }))
   const listed = show === "shorts" || show === "all" ? undefined : show
   const videos = useInfiniteQuery({
-    ...libraryListQuery({ form: "VIDEO", category: listed, heroId: heroId ?? undefined }),
+    ...libraryListQuery({ form: "VIDEO", category: listed, heroId: heroId ?? undefined, holderId }),
     enabled: show !== "shorts" && (show !== "all" || !!heroId),
   })
   const shortList = useMemo(() => shorts.data?.pages.flatMap((page) => page.items) ?? NO_VIDEOS, [shorts.data])
@@ -112,7 +118,7 @@ export function VideosPage() {
   return (
     <div className="wiki-vids">
       <VideosLead channels={overview.data?.channels ?? []} />
-      <div className="wiki-vids-bar">
+      <div ref={bar} className="wiki-vids-bar">
         <KindChips
           chips={chips}
           chosen={show}

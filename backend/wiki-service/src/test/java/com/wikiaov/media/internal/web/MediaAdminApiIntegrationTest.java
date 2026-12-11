@@ -263,6 +263,79 @@ class MediaAdminApiIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void deletingAnOldVersionRemovesOnlyItsBytesAndKeepsItRefusedForGood() throws Exception {
+        String assetId = createAsset("OTHER");
+        byte[] wrong = TestImages.png(36, 36);
+        String firstId = JsonPath.read(uploadVersion(assetId, wrong, "image/png"), "$.versionId");
+        String secondId = JsonPath.read(uploadVersion(assetId, TestImages.png(46, 46), "image/png"), "$.versionId");
+        activate(assetId, secondId, assetVersion(assetId)).andExpect(status().isOk());
+        String firstKey = "assets/" + assetId + "/" + firstId + ".png";
+        String secondKey = "assets/" + assetId + "/" + secondId + ".png";
+        long expected = assetVersion(assetId);
+        Mockito.doThrow(new ApiException(MediaErrorCode.MEDIA_CACHE_PURGE_FAILED, "Synthetic CDN failure"))
+                .doNothing().when(mediaCache).purge(ArgumentMatchers.anyList());
+
+        deleteVersion(assetId, firstId, expected).andExpect(status().isBadGateway());
+        assertThat(storage.stat(firstKey)).isEmpty();
+
+        // The version is withdrawn already; the retry repeats the delete and the purge.
+        deleteVersion(assetId, firstId, expected).andExpect(status().isOk())
+                .andExpect(jsonPath("$.currentVersionId").value(secondId))
+                .andExpect(jsonPath("$.version").value(expected))
+                .andExpect(jsonPath("$.versions[?(@.id == '%s')].state".formatted(firstId), contains("BLOCKED")))
+                .andExpect(jsonPath("$.versions[?(@.id == '%s')].state".formatted(secondId), contains("READY")));
+        Mockito.verify(mediaCache, Mockito.times(2)).purge(List.of("/media/" + assetId + "/" + firstId + ".png"));
+        assertThat(storage.stat(secondKey)).isPresent();
+        assertThat(mediaAssets.find(UUID.fromString(assetId)).orElseThrow().currentVersion().versionId())
+                .hasToString(secondId);
+
+        activate(assetId, firstId, expected).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDIA_VERSION_NOT_READY"));
+        String ticket = requestUpload(assetId, "image/png", wrong.length);
+        putBytes(ticket, wrong);
+        complete(JsonPath.read(ticket, "$.uploadId")).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.context.reason").value("DELETED"));
+    }
+
+    @Test
+    void deletingAVersionNeedsWritePermissionAFreshVersionAnOldVersionAndNoCompetitionUse() throws Exception {
+        String assetId = createAsset("OTHER");
+        String firstId = JsonPath.read(uploadVersion(assetId, TestImages.png(37, 37), "image/png"), "$.versionId");
+        String secondId = JsonPath.read(uploadVersion(assetId, TestImages.png(47, 47), "image/png"), "$.versionId");
+        long expected = assetVersion(assetId);
+        mvc.perform(post(BASE + "/assets/" + assetId + "/versions/" + secondId + "/delete").with(reader())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"expectedVersion\":" + expected + ",\"reason\":\"Wrong picture\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(BASE + "/assets/" + assetId + "/versions/" + secondId + "/delete").with(editor())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"expectedVersion\":" + expected + "}"))
+                .andExpect(status().isBadRequest());
+        deleteVersion(assetId, firstId, expected).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDIA_VERSION_CURRENT"));
+        deleteVersion(assetId, secondId, 42).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDIA_ASSET_VERSION_CONFLICT"));
+        deleteVersion(assetId, UUID.randomUUID().toString(), expected).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("MEDIA_VERSION_NOT_FOUND"));
+        Mockito.doThrow(new ApiException(MediaErrorCode.MEDIA_ASSET_IN_USE, "Competition reference"))
+                .when(competitionMedia).requireUnused(UUID.fromString(assetId));
+        deleteVersion(assetId, secondId, expected).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEDIA_ASSET_IN_USE"));
+
+        assertThat(storage.stat("assets/" + assetId + "/" + firstId + ".png")).isPresent();
+        assertThat(storage.stat("assets/" + assetId + "/" + secondId + ".png")).isPresent();
+        mvc.perform(get(BASE + "/assets/" + assetId).with(reader()))
+                .andExpect(jsonPath("$.version").value(expected))
+                .andExpect(jsonPath("$.versions[*].state", everyItem(is("READY"))));
+        Mockito.verify(mediaCache, Mockito.never()).purge(ArgumentMatchers.anyList());
+    }
+
+    private ResultActions deleteVersion(String assetId, String versionId, long version) throws Exception {
+        return mvc.perform(post(BASE + "/assets/" + assetId + "/versions/" + versionId + "/delete").with(editor())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"expectedVersion\":" + version + ",\"reason\":\"Wrong picture replaced\"}"));
+    }
+
     private long assetVersion(String assetId) throws Exception {
         String body = mvc.perform(get(BASE + "/assets/" + assetId).with(editor()))
                 .andReturn().getResponse().getContentAsString();

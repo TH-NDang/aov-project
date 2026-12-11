@@ -1,13 +1,14 @@
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { localeText } from "@aov/ui/lib/locale-text"
-import { Fragment, useRef, useState, type ReactNode, type RefObject } from "react"
+import { Fragment, useMemo, useRef, useState, type ReactNode, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@aov/ui/components/sheet"
 import { WikiIcon } from "./wiki-icon"
 import { WikiImage } from "./wiki-image"
 import { WikiTip } from "./wiki-tip"
 import { useWikiContext, wikiText } from "../context/wiki-context"
-import { heroCatalogQuery } from "../lib/hero-api"
+import { heroCatalogQuery, type HeroListItem } from "../lib/hero-api"
+import { formsTogether, libraryHeroes } from "../lib/hero-forms"
 import { HeroSwitchLetterTile, HeroSwitchTile, HeroSwitchTileSkeleton } from "./hero-switch-tile"
 import { heroRuns } from "../lib/hero-order"
 import { readRecentHeroes } from "../lib/recent-heroes"
@@ -42,7 +43,8 @@ function HeroPicker({
 }: {
   currentHeroId?: string
   returnTo?: string
-  heroPath: (code: string) => string
+  /** Where a picked hero goes; without it, the hero's own page (a form's place on its hero's page). */
+  heroPath?: (code: string) => string
   clearPath?: string
   onPick: () => void
   searchRef: RefObject<HTMLInputElement | null>
@@ -63,7 +65,9 @@ function HeroPicker({
   // Read once as the list opens: the heroes this reader opened last, without the one being read.
   const [recentCodes] = useState(readRecentHeroes)
   const needle = normalizedHeroSearch(search)
-  const all = query.data?.items || []
+  // A hero with forms is listed as each of its forms, side by side, as the hero library lists them (ADR-024).
+  const all = useMemo(() => libraryHeroes(query.data?.items ?? []), [query.data])
+  const pathOf = (hero: HeroListItem) => (heroPath ? heroPath(hero.code) : (hero.path ?? heroPage(hero.code)))
   const recent = recentCodes
     .flatMap((code) => all.filter((hero) => hero.code === code && hero.id !== currentHeroId))
     .slice(0, RECENT_SHOWN)
@@ -71,8 +75,7 @@ function HeroPicker({
   const changes = usePublishedChanges("HERO")
   const update = changes.patches.length === 1 ? changes.patches[0]?.variant : undefined
   const kindById = new Map([...changes.subjects.values()].map((subject) => [subject.id, subject.kind]))
-  const kindOf = (hero: (typeof all)[number]) =>
-    kindById.get(hero.id) ?? hero.forms?.map((form) => kindById.get(form.id)).find(Boolean)
+  const kindOf = (hero: HeroListItem) => kindById.get(hero.id)
   const changed = all.filter((hero) => kindOf(hero))
   // Unfiltered, every hero is listed by the name the reader sees, each letter opened by its index tile as in the library.
   const runs = heroRuns(all, "name", {
@@ -81,7 +84,7 @@ function HeroPicker({
     bandLabel: (band) => band,
     unplaced: "",
     locale,
-  })
+  }).map((run) => ({ ...run, heroes: formsTogether(run.heroes) }))
   const heroes = all.filter(
     (hero) =>
       (!role || hero.roles.includes(role)) &&
@@ -112,11 +115,11 @@ function HeroPicker({
     />
   )
 
-  const tile = (hero: (typeof all)[number]) => (
+  const tile = (hero: HeroListItem) => (
     <HeroSwitchTile
       key={hero.id}
       hero={hero}
-      to={heroPath(hero.code)}
+      to={pathOf(hero)}
       from={returnTo}
       current={hero.id === currentHeroId}
       kind={kindOf(hero)}
@@ -185,7 +188,7 @@ function HeroPicker({
               event.preventDefault()
               onPick()
               if (first.id !== currentHeroId)
-                void navigate(scope.href(heroPath(first.code)), { state: returnTo ? { from: returnTo } : undefined })
+                void navigate(scope.href(pathOf(first)), { state: returnTo ? { from: returnTo } : undefined })
             }}
             placeholder={wikiText(locale, "Tìm tên tướng…", "Search hero names…")}
             maxLength={120}
@@ -243,7 +246,7 @@ function HeroPicker({
                     <HeroSwitchTile
                       key={hero.id}
                       hero={hero}
-                      to={heroPath(hero.code)}
+                      to={pathOf(hero)}
                       from={returnTo}
                       current={false}
                       kind={kindOf(hero)}
@@ -271,7 +274,7 @@ function HeroPicker({
                     <HeroSwitchTile
                       key={hero.id}
                       hero={hero}
-                      to={heroPath(hero.code)}
+                      to={pathOf(hero)}
                       from={returnTo}
                       current={hero.id === currentHeroId}
                       kind={kindOf(hero)}
@@ -313,7 +316,7 @@ export function HeroQuickSwitch({
   currentHeroId,
   returnTo,
   named,
-  heroPath = heroPage,
+  heroPath,
   clearPath,
   label: ownLabel,
   children,
@@ -323,7 +326,7 @@ export function HeroQuickSwitch({
   returnTo?: string
   /** `blank` names the button for a page with no hero yet: a hero mark stands for the picture. */
   named?: { name: string; head?: string; blank?: boolean }
-  /** The internal path a picked hero opens, such as the same page for that hero. */
+  /** The internal path a picked hero opens, such as the same page for that hero; by default the hero's own page. */
   heroPath?: (code: string) => string
   /** Where leaving the hero out goes, on a page that stands without one. */
   clearPath?: string

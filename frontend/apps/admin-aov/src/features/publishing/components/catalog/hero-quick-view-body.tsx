@@ -1,8 +1,13 @@
 import { startTransition, useEffect, useRef, useState, type ReactNode } from "react"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 
-/** Keep workspace mounting out of the sheet's opening animation. */
-export function HeroQuickViewBody({ children }: { children: ReactNode }) {
+/**
+ * Keep workspace mounting out of the sheet's opening animation. `shows` names the hero in the sheet: another hero opens
+ * at the top of the sheet, not where the one before was scrolled to.
+ */
+export function HeroQuickViewBody({ shows, children }: { shows: string | null; children: ReactNode }) {
   const container = useRef<HTMLDivElement>(null)
+  useContentTop(container, shows)
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const panel = container.current?.closest<HTMLElement>('[data-slot="sheet-content"]')

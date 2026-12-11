@@ -158,6 +158,10 @@ bản xuất bản mới nhất), gắn `flowborn-ad` (`ad`, 1) và `flowborn-mi
 `platform.catalog_cache_epoch`. Revision, nháp, change set và ảnh của hai dạng giữ nguyên. Database không có
 `flowborn-ad` hoặc đã có mã `flowborn` thì không đổi.
 
+V111 (ADR-024, người dùng 11/12/2026) đổi khóa dạng sang vai trò: `flowborn-ad` → `flowborn-marksman` (`marksman`),
+`flowborn-mid` → `flowborn-mage` (`mage`); mã cũ ghi vào `hero.hero_code_alias`, tăng `platform.catalog_cache_epoch`.
+Database không có dạng `ad`/`mid` của `flowborn` thì không đổi.
+
 ### `hero.hero_slug` — slug công khai theo ngôn ngữ (V093, ADR-039)
 
 Mỗi tướng đã xuất bản, trừ dạng, có tối đa một slug hiện tại cho mỗi ngôn ngữ Wiki và giữ mọi slug cũ. Sáu bảng slug

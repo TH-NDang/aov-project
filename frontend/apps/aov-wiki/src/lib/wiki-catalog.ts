@@ -62,12 +62,12 @@ export function legacyWarehouseTarget(search: string) {
 }
 
 /**
- * Moving between armory tabs and entries, or between the forms of one hero, stays on one reading surface, so it must
- * not reset the scroll position.
+ * Opening an entry of an armory tab, another hero of the build page or another form of one hero stays on one reading
+ * surface, so it keeps the scroll position. Another armory tab is another list and starts at its top.
  */
 export function wikiScrollKey(pathname: string) {
   const [, root, entry] = pathname.split("/")
-  if (root === "warehouse") return "/warehouse"
+  if (root === "warehouse") return `/warehouse/${entry ?? ""}`
   return root === "hero" && entry ? `/hero/${entry}` : pathname
 }
 

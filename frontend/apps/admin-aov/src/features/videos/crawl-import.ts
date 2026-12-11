@@ -77,7 +77,7 @@ const HERO_CODES: Record<string, readonly string[]> = {
   jinna: ["jinnar"],
   "dieu-thuyen": ["diaochan"],
   "trieu-van": ["zanis"],
-  flowborn: ["flowborn-ad", "flowborn-mid"],
+  flowborn: ["flowborn-marksman", "flowborn-mage"],
 }
 
 /** Skin video types worth attaching, best first. A promo is usually a short teaser, so it waits for review. */

@@ -9,6 +9,9 @@ One line per game in out/patches.jsonl: {"id", "tournament", "fills": {...}} whe
   "spells":  [{"side", "heroId", "hero", "spell"}]            for participants without a spell (2021 on)
   "enchantments": [{"side", "heroId", "hero", "enchantment", "branchCode"}]
                                                               main tier-3 emblem, where none is recorded (2021 on)
+      or instead of the last two {"entries", "complete"}      all emblems, read from a screen that shows them
+  "arcana":  [{"side", "heroId", "hero", "entries", "complete"}]
+                                                              arcana with counts, where none is recorded (2021 on)
 Players come from the pick cards, else from the observer panel during play (read with the draft by run_unread.py,
 or alone for timed games by run_panel.py); spells and emblems from the panel. A seat
 the record gives to another player than the video shows is not changed: it is listed in out/seat_conflicts.jsonl
@@ -33,6 +36,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import build_path  # noqa: E402
 import catalog  # noqa: E402
 import draft  # noqa: E402
 import hero_names  # noqa: E402
@@ -44,33 +48,50 @@ WIKI = paths.WIKI
 # Games before BUILDS_FROM_YEAR get no build.
 FULL_BUILD_FROM_YEAR = 2026
 BUILDS_FROM_YEAR = 2021
+# GameRules.MIN_BUILD_TIER of community-service: a build that names a lower item, even as a part, is never published.
+MIN_PART_TIER = 2
+# Emblems and arcana of a complete loadout.
+EMBLEMS = 5
+ARCANA = 30
 
 
 def selection(by_id: dict, item_id: str) -> dict:
     return {"id": item_id, "name": by_id[item_id]["name"]}
 
 
+def parts_of(ids: list[str] | None, by_id: dict) -> list[dict]:
+    return [selection(by_id, i) for i in ids or [] if (by_id[i].get("tier") or MIN_PART_TIER) >= MIN_PART_TIER]
+
+
 def build_steps(steps: list[dict], by_id: dict) -> list[dict]:
     out = []
     for s in steps:
-        step = {"item": selection(by_id, s["item"]), "from": [selection(by_id, i) for i in s.get("from") or []],
+        step = {"item": selection(by_id, s["item"]), "from": parts_of(s.get("from"), by_id),
                 "role": s["role"], "atSeconds": s.get("atSeconds")}
         if s.get("replaces"):
-            step["replaces"] = [selection(by_id, i) for i in s["replaces"]]
+            step["replaces"] = parts_of(s["replaces"], by_id)
         if s.get("sold"):
             step["sold"] = True
         out.append(step)
     return out
 
 
+def given(step: dict, by_id: dict) -> bool:
+    """Whether the step is an item that an emblem gave its hero at the start."""
+    until = build_path.GIVEN_UNTIL.get((by_id.get(step["item"]) or {}).get("code"))
+    return until is not None and step.get("atSeconds") is not None and step["atSeconds"] < until
+
+
 def builds_of(result: dict, by_id: dict, min_tier: int | None = 2) -> list[dict]:
-    """The build of each row, with the steps of items of min_tier and up; a row left with none has no build, and so
-    has every row when min_tier is None."""
+    """The build of each row, with the steps of items of min_tier and up and without the items an emblem gave (results
+    read before the reader knew those); a row left with none has no build, and so has every row when min_tier is
+    None."""
     if result.get("status") != "OK" or min_tier is None:
         return []
     out = []
     for r in result.get("rows") or []:
-        steps = [s for s in r.get("steps") or [] if (by_id.get(s["item"]) or {}).get("tier", 3) >= min_tier]
+        steps = [s for s in r.get("steps") or [] if (by_id.get(s["item"]) or {}).get("tier", 3) >= min_tier
+                 and not given(s, by_id)]
         if r.get("heroId") and steps:
             out.append({"side": r["side"], "heroId": r["heroId"], "steps": build_steps(steps, by_id)})
     return out
@@ -127,6 +148,23 @@ def panel_parts(panel: dict, with_icons: bool, recorded, by_id: dict, seated: se
                                for e in panel.get("emblems") or []
                                if e["id"] in by_id and by_id[e["id"]].get("branch")]
     return {k: v for k, v in out.items() if v}
+
+
+def loadout_parts(loadouts: list[dict], recorded, by_id: dict) -> dict:
+    """The emblems and arcana read from the loadout screens of a broadcast that shows them, as fills: complete with
+    five emblems, and with ten arcana of each colour."""
+    emblems, arcana = [], []
+    for row in loadouts:
+        seat = {"side": row["side"], "heroId": row["heroId"], "hero": recorded(row["side"], row["heroId"])}
+        entries = [{"selection": selection(by_id, e["id"]), "primary": e["primary"], "tier": e["tier"],
+                    "branchCode": e["branchCode"]} for e in row.get("emblems") or [] if e["id"] in by_id]
+        if entries:
+            emblems.append(dict(seat, entries=entries, complete=len(entries) == EMBLEMS))
+        pages = [{"selection": selection(by_id, a["id"]), "count": a["count"], "color": a["color"]}
+                 for a in row.get("arcana") or [] if a["id"] in by_id]
+        if pages:
+            arcana.append(dict(seat, entries=pages, complete=sum(a["count"] for a in pages) == ARCANA))
+    return {k: v for k, v in (("enchantments", emblems), ("arcana", arcana)) if v}
 
 
 def seat_conflicts(resolved: dict | None, players: list[dict]) -> list[dict]:
@@ -244,6 +282,14 @@ def main():
                     "hero": as_recorded(names, record, c["side"], c["hero"], by_id)}
                    for c in d.get("cards") or [] if c.get("hero") and c.get("playerId")]
         add_panel(r, players, True)
+        if min_tier_of(r.get("tournament"), years) is not None:
+            full = loadout_parts(d.get("loadouts") or [],
+                                 lambda side, hero: as_recorded(names, record, side, hero, by_id), by_id)
+            # A whole set of emblems takes the place of the main one read during play.
+            seats = {(e["side"], e["heroId"]) for e in full.get("enchantments") or []}
+            full["enchantments"] = (full.get("enchantments") or []) + [
+                e for e in g.get("enchantments") or [] if (e["side"], e["heroId"]) not in seats]
+            g.update({part: value for part, value in full.items() if value})
         b = builds_of(r.get("build") or {}, by_id, min_tier_of(r.get("tournament"), years))
         for row in b:
             row["hero"] = as_recorded(names, record, row["side"], row["heroId"], by_id)

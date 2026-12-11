@@ -88,3 +88,33 @@ test("a patch opens on its Wiki page in the reader's language", () => {
   )
   assert.equal(wikiPatchUrl("https://athahub.com", "2026-11-26", "en"), "https://athahub.com/en/updates/2026-11-26")
 })
+
+test("each form of a hero stands on its own; the part the forms share never brings the hero", () => {
+  const flowborn = { holderId: "flowborn" }
+  const groups = patchHeroGroups([
+    { heroId: "flowborn-ad", heroCode: "flowborn-ad", introducesHero: true, ...flowborn },
+    { heroId: "flowborn", heroCode: "flowborn", introducesHero: true, overallKind: "RELEASE" },
+    { heroId: "flowborn-mid", heroCode: "flowborn-mid", overallKind: "NERF", ...flowborn },
+  ])
+  assert.deepEqual(
+    groups.map(({ kind, heroes }) => [kind, heroes.map((hero) => [hero.code, !!hero.shared])]),
+    [
+      ["RELEASE", [["flowborn-ad", false]]],
+      ["NERF", [["flowborn-mid", false]]],
+      ["UPDATED", [["flowborn", true]]],
+    ],
+  )
+})
+
+test("a hero's forms stand next to each other in a group", () => {
+  const flowborn = { holderId: "flowborn" }
+  const [nerfs] = patchHeroGroups([
+    { heroId: "flowborn-ad", heroCode: "flowborn-ad", overallKind: "NERF", ...flowborn },
+    { heroId: "ignis", heroCode: "ignis", overallKind: "NERF" },
+    { heroId: "flowborn-mid", heroCode: "flowborn-mid", overallKind: "NERF", ...flowborn },
+  ])
+  assert.deepEqual(
+    nerfs?.heroes.map((hero) => hero.code),
+    ["flowborn-ad", "flowborn-mid", "ignis"],
+  )
+})

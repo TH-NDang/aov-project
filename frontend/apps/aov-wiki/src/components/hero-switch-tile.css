@@ -34,13 +34,18 @@
   font: var(--wiki-type-section);
   color: var(--aov-accent);
 }
+/* Two lines at most, so a form's name (the hero's name, then its role) keeps the part that tells it from its siblings. */
 .wiki-hero-tile-name {
-  font: var(--wiki-type-meta);
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
+  font: var(--wiki-type-meta);
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 /* The index tile of a letter: the letter outlined in grey over a dot screen, as the library's index cards. */
 .wiki-hero-tile-letter {

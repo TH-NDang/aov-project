@@ -20,7 +20,7 @@ const ARTWORK_APPEARANCES: Readonly<Record<string, HeroAppearance>> = {
   "eland-orr": { accent: "#aeced3" },
   errol: { accent: "#a7c8d4" },
   flowborn: { accent: "#b6d8e1" },
-  "flowborn-ad": { accent: "#b6d8e1" },
+  "flowborn-marksman": { accent: "#b6d8e1" },
   gildur: { accent: "#dfca9e" },
   hayate: { accent: "#c6bfd4" },
   kriknak: { accent: "#b8bfdd" },
