@@ -57,6 +57,15 @@ class StepsTest(unittest.TestCase):
         self.assertEqual([s["item"] for s in steps], ["blade"])
         self.assertIn("Jungle orb from 20s is a starting item lookalike", notes)
 
+    def test_an_item_an_emblem_gives_is_bought_only_later_in_the_game(self):
+        catalog = dict(CATALOG, frost={"name": "Frost orb", "tier": 3, "components": [], "code": "qua-cau-bang-suong"})
+
+        early, _ = steps_of(seen((200, ["frost"]), (240, ["frost"]), (280, ["frost"])), catalog, physical=True)
+        late, _ = steps_of(seen((500, ["frost"]), (540, ["frost"]), (580, ["frost"])), catalog, physical=True)
+
+        self.assertEqual(early, [])
+        self.assertEqual([s["item"] for s in late], ["frost"])
+
     def test_an_item_held_again_after_a_while_is_a_second_purchase(self):
         readings = [(t, ["swift"]) for t in range(100, 301, 20)]
         readings += [(t, ["guard"]) for t in range(320, 501, 20)]
