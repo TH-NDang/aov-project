@@ -1,5 +1,5 @@
 import { preloadPicture, resizedImageUrl } from "../lib/sized-image"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useDragScroll } from "../lib/use-drag-scroll"
@@ -13,6 +13,7 @@ import { SkinAcquisitionText } from "./hero-shop"
 import { SkinVideoList, useSkinVideos } from "./videos/subject-videos"
 import { VideoPlayer } from "./videos/video-player"
 import type { SkinBadge, SkinEntry } from "../lib/skin-api"
+import { badgePass } from "../lib/battle-pass"
 import { SkinIcon } from "./skin-icon"
 import { releaseDateName } from "./release-names"
 import { WikiIcon } from "./wiki-icon"
@@ -20,14 +21,14 @@ import "./skin-preview.css"
 
 export const skinId = (skin: SkinEntry) => `${skin.heroId}:${skin.skinKey}`
 
-export function SkinBadgeImage({ badge }: { badge?: SkinBadge }) {
+export function SkinBadgeImage({ badge, inline }: { badge?: SkinBadge; inline?: boolean }) {
   const [failed, setFailed] = useState(false)
   const image = badge?.icon?.currentVersion?.url
   if (!badge || !image || failed) return null
 
   return (
     <WikiImage
-      className="wiki-skin-badge"
+      className={inline ? "wiki-skin-badge wiki-skin-badge-inline" : "wiki-skin-badge"}
       placeholder={false}
       src={image}
       alt={badge.name}
@@ -36,6 +37,58 @@ export function SkinBadgeImage({ badge }: { badge?: SkinBadge }) {
       height="36"
       onError={() => setFailed(true)}
     />
+  )
+}
+
+/**
+ * A skin's tier as the game labels it: the label's picture and name. A battle pass label (badge so-su-menh-95) is a link
+ * to that pass on the Wiki's battle pass page.
+ */
+export function SkinTierLabel({
+  badge,
+  className,
+  replace,
+  inline,
+  children,
+}: {
+  badge: SkinBadge
+  className?: string
+  /** For a link from a viewer that holds its own history entry: the page takes the entry's place. */
+  replace?: boolean
+  /** The label's picture sits in the line beside its name rather than over a picture's corner. */
+  inline?: boolean
+  /** Shown after the name, inside the label, such as an estimated rank. */
+  children?: ReactNode
+}) {
+  const { href } = useWikiContext()
+  const text = useWikiText()
+  const pass = badgePass(badge.code)
+  const body = (
+    <>
+      <SkinBadgeImage key={badge.icon?.currentVersion?.url} badge={badge} inline={inline} />
+      <span>{badge.name}</span>
+    </>
+  )
+  if (pass === null) {
+    return (
+      <span className={className}>
+        {body}
+        {children}
+      </span>
+    )
+  }
+  return (
+    <span className={className}>
+      <Link
+        className="wiki-skin-tier-link"
+        to={href(`/battle-pass/${pass}`)}
+        replace={replace}
+        title={text(`Xem Sổ sứ mệnh ${pass}`, `See Battle Pass ${pass}`)}
+      >
+        {body}
+      </Link>
+      {children}
+    </span>
   )
 }
 
@@ -409,8 +462,7 @@ export function SkinPreview({
                   <div>
                     <dt>{text("Bậc", "Tier")}</dt>
                     <dd>
-                      <SkinBadgeImage key={skin.badge.icon?.currentVersion?.url} badge={skin.badge} />
-                      <span>{skin.badge.name}</span>
+                      <SkinTierLabel className="wiki-skin-preview-tier" badge={skin.badge} replace={inHistory} />
                     </dd>
                   </div>
                 )}

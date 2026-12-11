@@ -12,6 +12,12 @@ export const wikiSections = [
     group: "characters",
   },
   {
+    key: "battlePass",
+    icon: "battlePass",
+    path: "/battle-pass",
+    group: "characters",
+  },
+  {
     key: "items",
     icon: "items",
     path: "/warehouse/items",
@@ -80,6 +86,7 @@ export const SECTION_NAMES: Record<string, readonly [string, string]> = {
   characters: ["Sổ tay nhân vật", "Character handbook"],
   heroes: ["Tướng", "Heroes"],
   skins: ["Trang phục", "Skins"],
+  battlePass: ["Sổ sứ mệnh", "Battle Pass"],
   warehouse: ["Kho trang bị", "Armory"],
   items: ["Trang bị", "Equipment"],
   enchantments: ["Phù hiệu", "Enchantments"],

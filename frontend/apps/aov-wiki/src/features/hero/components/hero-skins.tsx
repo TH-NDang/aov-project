@@ -1,13 +1,13 @@
 import { resizedImageUrl } from "../../../lib/sized-image"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { WikiTip } from "../../../components/wiki-tip"
 import { useWikiContext, useWikiText, wikiText } from "../../../context/wiki-context"
 import { heroSkinsQuery, type SkinEntry } from "../../../lib/skin-api"
 import { groupSkins, skinPlace } from "../../../lib/skin-groups"
-import { previewSource, SkinArtwork, SkinBadgeImage, SkinPreview, skinId } from "../../../components/skin-preview"
+import { previewSource, SkinArtwork, SkinPreview, SkinTierLabel, skinId } from "../../../components/skin-preview"
 import type { HeroDetail } from "../../../lib/hero-api"
 import { currentScope } from "../../../lib/hero-forms"
 import { SkinAcquisitionLabel, useSkinAcquisition } from "../../../components/hero-shop"
@@ -50,9 +50,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
       {(skin.badge || acquisition) && (
         <p className="wiki-hero-skin-facts">
           {skin.badge && (
-            <span className="wiki-hero-skin-tier">
-              <SkinBadgeImage key={skin.badge.icon?.currentVersion?.url} badge={skin.badge} />
-              {skin.badge.name}
+            <SkinTierLabel className="wiki-hero-skin-tier" badge={skin.badge}>
               {/* A theme's skins stand at the rank estimated for the theme; the caption says so. */}
               {guess && place.rank && (
                 <WikiTip
@@ -69,7 +67,7 @@ function SkinCaption({ skin, position, total }: { skin: SkinEntry; position: num
                   </span>
                 </WikiTip>
               )}
-            </span>
+            </SkinTierLabel>
           )}
           {acquisition && (
             <span className="wiki-hero-skin-acquisition">
@@ -101,7 +99,12 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
     [query.data, scope.locale, owner, hero.code],
   )
   const groups = useMemo(() => [skins], [skins])
-  const [selectedKey, setSelectedKey] = useState<string>()
+  // A link that names a skin (the battle pass page's peeks) arrives with it chosen and the section in view.
+  const arrival = useLocation().state as { skin?: unknown } | null
+  const named = typeof arrival?.skin === "string" ? arrival.skin : undefined
+  const [selectedKey, setSelectedKey] = useState<string | undefined>(named)
+  const section = useRef<HTMLElement>(null)
+  const namedFound = !!named && skins.some((skin) => skin.skinKey === named)
   const [viewing, setViewing] = useState(false)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
@@ -123,10 +126,20 @@ export function HeroSkins({ hero, owner }: { hero: HeroDetail; owner?: string })
     for (const delta of [1, -1]) preloadSkin(skins[(index + delta + skins.length) % skins.length])
   }, [selectedKey, index, skins])
 
+  useEffect(() => {
+    if (namedFound) section.current?.scrollIntoView({ block: "start" })
+  }, [namedFound])
+
   if (!query.isPending && !query.isError && !skins.length) return null
 
   return (
-    <section id="wiki-hero-skins" className="wiki-hero-skins" tabIndex={-1} aria-labelledby="wiki-hero-skins-title">
+    <section
+      ref={section}
+      id="wiki-hero-skins"
+      className="wiki-hero-skins"
+      tabIndex={-1}
+      aria-labelledby="wiki-hero-skins-title"
+    >
       <header className="wiki-hero-section-head">
         <h2 id="wiki-hero-skins-title">
           {text("Trang phục", "Skins")}
