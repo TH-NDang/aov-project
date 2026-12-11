@@ -31,6 +31,7 @@ import {
   type CharacterImageGroup,
 } from "../../api/character-image-api"
 import { FocalPointEditor } from "../library/focal-point-editor"
+import { PortraitCutEditor } from "./portrait-cut-editor"
 import { OwnerRoleImages } from "./owner-role-images"
 import { confirmAction, confirmDiscard } from "@/components/confirm-dialog"
 
@@ -95,6 +96,7 @@ export function CharacterMediaViewer({
   const navigate = useNavigate()
   const { actor } = useSession()
   const canWrite = !!actor?.capabilities.includes("hero:write")
+  const canCut = !!actor?.capabilities.includes("media:write")
   const preview = useQuery({
     queryKey: publishingKeys.preview(heroId, revisionId),
     queryFn: () => api.read(heroId, revisionId),
@@ -316,6 +318,14 @@ export function CharacterMediaViewer({
           </section>
           {role !== "HEAD" && entry.assetId && (
             <FocalPointEditor key={entry.assetId} assetId={entry.assetId} writable={canWrite} />
+          )}
+          {role === "PORTRAIT" && canCut && entry.assetId && owner?.main.SPLASH && (
+            <PortraitCutEditor
+              key={entry.assetId}
+              portraitAssetId={entry.assetId}
+              coverAssetId={owner.main.SPLASH}
+              request={request}
+            />
           )}
           {owner && (
             <OwnerRoleImages
