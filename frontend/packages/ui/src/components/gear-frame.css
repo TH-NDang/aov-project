@@ -6,11 +6,12 @@
  * The picture is cut to that shape inside the rim. Pictures that came with their own ground (a round spell saved on a
  * white or a dark square) lose it there, so no light corner shows on a dark page.
  *
- * - .aov-gear: the socket; its ::before is the metal rim, lit from the top left and darker where it turns away.
+ * - .aov-gear: the socket; its ::before is the thin metal rim, lit from the top left and darker where it turns away.
  * - .aov-gear-art: the dark well inside the rim, holding the picture.
- * - data-gear: the kind; data-empty: a slot with nothing known in it; data-lit: a chosen one.
+ * - data-gear: the kind; data-empty: a slot with nothing known in it; data-lit: a chosen one; data-toned: the rim is
+ *   --gear-tone (an enchantment's branch colour) instead of gold.
  * The size comes from the user: a class or `size`. Every length inside is a share of it, so a socket of 16px and one
- * of 64px look the same, except the rim, which stops growing at 5px so a large picture keeps a fine edge.
+ * of 64px look the same, except the rim, which stays between 1px and 3px, as fine as the game's.
  */
 .aov-gear {
   --gear-rim: linear-gradient(
@@ -24,9 +25,9 @@
   --gear-well:
     radial-gradient(85% 85% at 50% 25%, color-mix(in srgb, var(--aov-wiki-gold) 12%, transparent), transparent 70%),
     linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
-  --gear-gap: min(8%, 5px);
+  --gear-gap: max(1px, min(5%, 3px));
   --gear-shape: 22%;
-  --gear-art-shape: 15%;
+  --gear-art-shape: 18%;
   position: relative;
   display: inline-grid;
   flex: none;
@@ -52,7 +53,7 @@
   border-radius: var(--gear-art-shape);
   background: var(--gear-well);
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 65%),
+    0 0 0 0.5px rgb(0 0 0 / 55%),
     inset 0 1px 0 rgb(255 255 255 / 10%);
   place-items: center;
 }
@@ -117,13 +118,28 @@
   line-height: 1;
 }
 .aov-gear[data-empty][data-gear="arcana"] {
-  --gear-gap: min(8%, 5px);
+  --gear-gap: max(1px, min(5%, 3px));
 }
 .aov-gear[data-empty][data-gear="arcana"]::before {
   content: "";
 }
 .aov-gear[data-empty][data-gear="arcana"] .aov-gear-art {
   background: var(--gear-well);
+}
+
+/* A rim in a colour of its own (an enchantment's branch): the same metal light and shade, in that colour. */
+.aov-gear[data-toned] {
+  --gear-rim: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--gear-tone) 55%, white) 0%,
+    var(--gear-tone) 26%,
+    color-mix(in srgb, var(--gear-tone) 55%, black) 56%,
+    var(--gear-tone) 80%,
+    color-mix(in srgb, var(--gear-tone) 65%, white) 100%
+  );
+  --gear-well:
+    radial-gradient(85% 85% at 50% 25%, color-mix(in srgb, var(--gear-tone) 18%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
 }
 
 /* A chosen one: the rim lights up and glows a little. */
@@ -136,6 +152,16 @@
     var(--aov-wiki-gold-bright)
   );
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--aov-medal-gold) 60%, transparent));
+}
+.aov-gear[data-lit][data-toned] {
+  --gear-rim: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--gear-tone) 40%, white),
+    var(--gear-tone) 40%,
+    color-mix(in srgb, var(--gear-tone) 70%, black) 70%,
+    color-mix(in srgb, var(--gear-tone) 40%, white)
+  );
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gear-tone) 70%, transparent));
 }
 
 /* A socket that is a button, or sits in a button or a link, brightens its rim under the pointer. */

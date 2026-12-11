@@ -12,6 +12,7 @@ export function GearReferenceIcon({
   resolveIcon,
   defer,
   lit,
+  tone,
   mark,
   size,
   className,
@@ -22,12 +23,14 @@ export function GearReferenceIcon({
   /** Loads the icon only once it scrolls into view, for long lists. */
   defer?: boolean
   lit?: boolean
+  /** The colour of the rim, such as an enchantment's branch colour. */
+  tone?: string
   mark?: string
   size?: number
   className?: string
 }) {
   return (
-    <GearFrame kind={kind} size={size} className={className} empty={!entity} lit={lit}>
+    <GearFrame kind={kind} size={size} className={className} empty={!entity} lit={lit} tone={tone}>
       {entity ? (
         <EntityReferenceIcon entity={entity} resolveIcon={resolveIcon} defer={defer} className="size-full" />
       ) : (
