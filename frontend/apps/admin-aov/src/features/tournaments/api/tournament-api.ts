@@ -19,6 +19,7 @@ import type {
   TournamentContent,
   TournamentFacets,
   TournamentPart,
+  TournamentRecording,
   TournamentStats,
 } from "@aov/community-contracts"
 import { communityRequest } from "@/app/auth/session"
@@ -100,6 +101,8 @@ export const tournamentKeys = {
   rostersOf: (actorKey: string, kind: "TEAM" | "PLAYER", id: string) =>
     [...all, "roster-memberships", actorKey, "of", kind, id] as const,
   stats: (actorKey: string) => [...all, "tournament-stats", actorKey] as const,
+  /** How much of each tournament's games is recorded. */
+  recording: (actorKey: string) => [...all, "tournament-recording", actorKey] as const,
   /** The uploads of an organizer's YouTube channel read back past one match day, for the Shorts of its fights. */
   organizerChannel: (pageId: string, day: number | null) => [...all, "organizer-channel", pageId, day] as const,
   /** The organizer's page as readers see it, for the channels it links. */
@@ -274,6 +277,8 @@ export function createTournamentApi(request: Request = communityRequest) {
       throw new Error("Danh sách quá lớn. Hãy thu hẹp phạm vi trước khi tải lại.")
     },
     tournamentStats: (signal?: AbortSignal) => request<TournamentStats[]>("/admin/tournaments/stats", { signal }),
+    tournamentRecording: (signal?: AbortSignal) =>
+      request<TournamentRecording[]>("/admin/tournaments/recording", { signal }),
     /** What each filter can still find beside the search and the other filters. */
     tournamentFacets: (
       filters: Pick<TournamentFilters, "q" | "level" | "status" | "tier" | "region" | "year" | "alsoRegions"> = {},
