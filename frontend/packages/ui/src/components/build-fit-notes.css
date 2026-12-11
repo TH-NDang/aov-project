@@ -1,0 +1,64 @@
+/*
+ * Soft warnings under a build (build-fit-notes.tsx): a plain soft panel, one line per warning. An app may set at its
+ * root:
+ *   --aov-fit-tone  colour of the sign and the buttons (the app's warning colour by default);
+ *   --aov-fit-soft  ground of the panel;
+ *   --aov-fit-clip  a clip-path for the panel (the Wiki cuts its corners like the game's frames).
+ */
+.aov-fit {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--aov-radius-control);
+  background: var(--aov-fit-soft, var(--aov-warning-soft));
+  clip-path: var(--aov-fit-clip, none);
+}
+.aov-fit-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aov-fit-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.aov-fit-sign {
+  flex: none;
+  margin-top: 2px;
+  color: var(--aov-fit-tone, var(--aov-warning));
+}
+.aov-fit-text {
+  flex: 1;
+  min-width: 0;
+}
+.aov-fit-keep {
+  flex: none;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--aov-fit-tone, var(--aov-warning));
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aov-fit-keep:hover {
+  text-decoration: underline;
+}
+.aov-fit-keep:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.aov-fit-kept {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-muted);
+}
