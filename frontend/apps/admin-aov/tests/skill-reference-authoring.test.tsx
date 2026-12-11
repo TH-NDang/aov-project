@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { createHeroFixture } from "./fixtures/hero-workspace-data"
 import { fillReferenceInput, referenceInput, referenceInputValue } from "./fixtures/reference-input"
-import { createWindow, flush, installWindow, waitFor } from "./fixtures/dom"
+import { createWindow, flush, installWindow, QuietResizeObserver, waitFor } from "./fixtures/dom"
 
 test("admin authors natural skill mentions and restores saved references with their hero and exact skill route", async (t) => {
   const dom = createWindow("http://localhost/terminology?ruleset=fixture-rules")
@@ -102,6 +102,8 @@ test("admin authors natural skill mentions and restores saved references with th
   let restoreGlobals = () => {}
   restoreGlobals = installWindow(dom.window, {
     fetch: fetcher,
+    // The card of a mention points at it with an arrow, which measures itself.
+    ResizeObserver: QuietResizeObserver,
   })
   const { createRoot } = await import("react-dom/client")
   const { verifySession, logout } = await import("../src/app/auth/session")
