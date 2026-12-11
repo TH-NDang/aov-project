@@ -1548,9 +1548,11 @@ Backend:
 6. copy sang `assets/{assetId}/{versionId}.{ext}`, tạo `MediaAssetVersion` READY; version đầu tiên được activate tự động;
 7. ghi provenance/audit;
 8. khi `wiki.media.warm.widths` (`MEDIA_WARM_WIDTHS`) có giá trị và URL công khai là `http(s)://…/assets/…`: sau khi trả
-   lời, gọi nền `/cdn-cgi/image/width={w},fit=scale-down,format=auto,quality=82/assets/…` cho từng chiều rộng, một
-   lần với `Accept` AVIF và một lần WebP, để Cloudflare có sẵn bản đổi cỡ trước người đọc đầu tiên. Tham số phải giống
-   `resizedImageUrl` của Wiki. Lỗi chỉ ghi log, không ảnh hưởng upload; bản trùng (`duplicate`) không gọi.
+   lời, gọi nền `/cdn-cgi/image/width={w},fit=scale-down,format=auto,quality=82,onerror=redirect/assets/…` cho từng
+   chiều rộng, một lần với `Accept` AVIF và một lần WebP, để Cloudflare có sẵn bản đổi cỡ trước người đọc đầu tiên.
+   Tham số phải giống `resizedImageUrl` của Wiki. Lỗi chỉ ghi log, không ảnh hưởng upload; bản trùng (`duplicate`) không
+   gọi. `onerror=redirect`: khi Cloudflare không làm được bản đổi cỡ (gói miễn phí hết 5.000 lượt đổi cỡ mới của tháng,
+   lỗi 9422) thì người đọc được chuyển tới ảnh gốc thay vì ảnh vỡ; bản đã làm trong tháng vẫn được phát đúng cỡ.
 
 `200 OK`:
 
