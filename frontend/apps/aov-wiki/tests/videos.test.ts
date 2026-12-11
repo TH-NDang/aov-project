@@ -4,7 +4,9 @@ import { readVideoLink, videoCanSeek } from "@aov/ui/lib/video-playback"
 import {
   byPurpose,
   formatDuration,
+  INTRO_FIRST,
   isVideoEndedMessage,
+  kindGroups,
   neighbours,
   purposeLabel,
   purposesIn,
@@ -214,6 +216,19 @@ test("grouping by purpose keeps the editor's order within a purpose", () => {
   )
 })
 
+test("a game mode lists its introduction first, then how it plays", () => {
+  const videos = [
+    video({ id: "guide", subjectKind: "GAME_MODE" }),
+    video({ id: "other", subjectKind: "GAME_MODE", purpose: "OTHER" }),
+    video({ id: "intro", subjectKind: "GAME_MODE", purpose: "INTRO" }),
+  ]
+  assert.deepEqual(
+    byPurpose(videos, INTRO_FIRST).map((row) => row.id),
+    ["intro", "guide", "other"],
+  )
+  assert.deepEqual(purposesIn(videos, INTRO_FIRST), ["INTRO", "GUIDE_BASIC", "OTHER"])
+})
+
 test("labels follow the locale and durations read as a clock", () => {
   assert.equal(purposeLabel("LORE", "vi-VN"), "Cốt truyện")
   assert.equal(purposeLabel("LORE", "en-US"), "Lore")
@@ -239,4 +254,22 @@ test("the end of a YouTube video is read from its status messages", () => {
   assert.equal(isVideoEndedMessage(JSON.stringify({ event: "initialDelivery", info: { playerState: 0 } })), false)
   assert.equal(isVideoEndedMessage("not json"), false)
   assert.equal(isVideoEndedMessage({ event: "onStateChange", info: 0 }), false)
+})
+
+test("a playlist gathers by kind in order of first appearance and keeps each kind's order", () => {
+  const list = [
+    video({ id: "a", purpose: "INTRO" }),
+    video({ id: "b", purpose: "GUIDE_BASIC" }),
+    video({ id: "c", purpose: "INTRO" }),
+    video({ id: "d", purpose: "LORE" }),
+    video({ id: "e", purpose: "GUIDE_BASIC" }),
+  ]
+  assert.deepEqual(
+    kindGroups(list, (row) => row.purpose).map((group) => [group.kind, group.videos.map((row) => row.id)]),
+    [
+      ["INTRO", ["a", "c"]],
+      ["GUIDE_BASIC", ["b", "e"]],
+      ["LORE", ["d"]],
+    ],
+  )
 })

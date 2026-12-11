@@ -5,7 +5,7 @@ export {
   videoWatchUrl,
 } from "@aov/ui/lib/video-playback"
 
-export type VideoSubjectKind = "HERO" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL" | "PATCH"
+export type VideoSubjectKind = "HERO" | "SKIN" | "ITEM" | "ENCHANTMENT" | "ARCANA" | "SPELL" | "PATCH" | "GAME_MODE"
 export type VideoPurpose =
   | "INTRO"
   | "GUIDE_BASIC"
@@ -114,6 +114,9 @@ const PURPOSE_ORDER: readonly VideoPurpose[] = [
   "OTHER",
 ]
 
+/** A game mode is met by its introduction first, then by how it plays. */
+export const INTRO_FIRST: readonly VideoPurpose[] = ["INTRO", ...PURPOSE_ORDER.filter((purpose) => purpose !== "INTRO")]
+
 /** The videos on either side of one in a list. */
 export function neighbours<T extends { id: string }>(playlist: readonly T[], id: string | null | undefined) {
   const index = playlist.findIndex((video) => video.id === id)
@@ -122,6 +125,21 @@ export function neighbours<T extends { id: string }>(playlist: readonly T[], id:
     previous: index > 0 ? playlist[index - 1] : null,
     next: index >= 0 && index < playlist.length - 1 ? playlist[index + 1] : null,
   }
+}
+
+/**
+ * Gathers a playlist by kind: kinds in the order they first appear, each kind's videos in their own order. The theater
+ * plays them in this order, so the list it shows under kind headings is also the order of its steps.
+ */
+export function kindGroups<T>(playlist: readonly T[], kind: (video: T) => string) {
+  const groups = new Map<string, T[]>()
+  for (const video of playlist) {
+    const name = kind(video)
+    const group = groups.get(name)
+    if (group) group.push(video)
+    else groups.set(name, [video])
+  }
+  return [...groups].map(([name, videos]) => ({ kind: name, videos }))
 }
 
 /** Reads the status messages the YouTube player posts to the page; state 0 means the video has finished. */
@@ -137,14 +155,14 @@ export function isVideoEndedMessage(data: unknown) {
 }
 
 /** Purposes present, so filters only offer what would show something. */
-export function purposesIn(videos: readonly Pick<PublicVideo, "purpose">[]) {
+export function purposesIn(videos: readonly Pick<PublicVideo, "purpose">[], order = PURPOSE_ORDER) {
   const present = new Set(videos.map((video) => video.purpose))
-  return PURPOSE_ORDER.filter((purpose) => present.has(purpose))
+  return order.filter((purpose) => present.has(purpose))
 }
 
 /** Groups videos by purpose and keeps the editor's order within each group. */
-export function byPurpose<T extends Pick<PublicVideo, "purpose">>(videos: readonly T[]) {
-  const rank = (video: T) => PURPOSE_ORDER.indexOf(video.purpose)
+export function byPurpose<T extends Pick<PublicVideo, "purpose">>(videos: readonly T[], order = PURPOSE_ORDER) {
+  const rank = (video: T) => order.indexOf(video.purpose)
   return videos
     .map((video, index) => ({ video, index }))
     .sort((a, b) => rank(a.video) - rank(b.video) || a.index - b.index)

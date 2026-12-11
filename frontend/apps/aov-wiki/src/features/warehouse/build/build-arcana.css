@@ -56,7 +56,7 @@
   background: color-mix(in srgb, var(--aov-accent) 7%, transparent);
 }
 /*
- * Each line is lit by its own gem, so the color comes from the game's picture rather than from a palette: blurred into
+ * Each line is lit by its own color mark, drawn in the game's tones rather than from a palette: blurred into
  * a glow behind the name, and faint and tilted at the far end. The line the picker shows glows the most.
  */
 .wiki-arcana-board-backdrop {
@@ -278,16 +278,34 @@
   color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
+/* A full color offers nothing new; one line says how to change it. */
+.wiki-arcana-picker-full {
+  margin: 0;
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
 .wiki-arcana-picker-group {
   display: grid;
   gap: 6px;
 }
+/* The arcana that share the symbol of their picture: the heading shows that picture once, then a rule. */
 .wiki-arcana-picker-group > h4 {
+  --wiki-warehouse-art-size: 22px;
+  --wiki-warehouse-art-radius: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 4px 0 0;
   color: var(--aov-muted);
   font: 600 0.75rem/1rem var(--wiki-font-reading);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+.wiki-arcana-picker-group > h4::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--wiki-entry-line);
 }
 .wiki-arcana-pick {
   --wiki-warehouse-art-size: 32px;

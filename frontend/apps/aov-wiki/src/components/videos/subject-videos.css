@@ -118,7 +118,12 @@
   overflow: hidden;
   border-radius: var(--wiki-video-thumb-radius, var(--aov-radius-control));
   background: var(--aov-sunken);
+  box-shadow: var(--wiki-video-thumb-ring, none);
   clip-path: var(--wiki-video-thumb-shape, none);
+  transition: box-shadow 140ms;
+}
+.wiki-video-thumb[data-playing] .wiki-video-thumb-action {
+  display: none;
 }
 .wiki-video-thumb img {
   position: absolute;
@@ -261,32 +266,26 @@
   aspect-ratio: 9 / 16;
   margin-inline: auto;
 }
-.wiki-video-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+/*
+ * A player that fills the positioned box it sits in, in the middle of it. The box may size it through
+ * --wiki-video-fill-width and --wiki-video-fill-height (the whole box by default) and give it a shadow.
+ */
+.wiki-video-frame[data-fill] {
+  position: absolute;
+  inset: 0;
+  width: var(--wiki-video-fill-width, 100%);
+  height: var(--wiki-video-fill-height, 100%);
+  margin: auto;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: var(--wiki-video-fill-shadow, none);
+  object-fit: contain;
 }
-.wiki-video-actions :is(a, button) {
-  font: var(--wiki-type-meta);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 0 12px;
-  color: var(--aov-text);
-  text-decoration: none;
-  background: var(--aov-raised);
-  border: 0;
-  border-radius: var(--aov-radius-control);
-  cursor: pointer;
-}
-.wiki-video-actions :is(a, button):hover:not(:disabled) {
-  color: var(--aov-accent);
-}
-.wiki-video-actions button:disabled {
-  opacity: 0.45;
-  cursor: default;
+.wiki-video-frame[data-fill][data-portrait] {
+  width: var(--wiki-video-fill-portrait-width, auto);
+  height: var(--wiki-video-fill-portrait-height, 100%);
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
 }
 /* Opens the rest of a folded list; the same control as the one under a long set of changes. */
 .wiki-videos-more {
@@ -319,8 +318,7 @@
   transform: rotate(180deg);
 }
 .wiki-videos :is(button, a):focus-visible,
-.wiki-skin-videos :is(button, a):focus-visible,
-.wiki-video-theater :is(button, a, input):focus-visible {
+.wiki-skin-videos :is(button, a):focus-visible {
   outline: 2px solid var(--wiki-edge-bright);
   outline-offset: 2px;
 }
@@ -351,7 +349,7 @@
   overscroll-behavior: contain;
   list-style: none;
 }
-:is(.wiki-skin-videos, .wiki-video-theater-list) li > :is(button, a) {
+.wiki-skin-videos li > :is(button, a) {
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
   align-items: center;
@@ -366,17 +364,15 @@
   border-radius: var(--aov-radius-control);
   cursor: pointer;
 }
-:is(.wiki-skin-videos, .wiki-video-theater-list) li > :is(button, a):hover {
+.wiki-skin-videos li > :is(button, a):hover {
   background: var(--aov-raised);
 }
-.wiki-skin-videos li > button[aria-pressed="true"],
-.wiki-video-theater-list li > button[aria-current="true"] {
+.wiki-skin-videos li > button[aria-pressed="true"] {
   background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
   border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
 }
 /* Muted text is too faint on the tint of the chosen entry. */
-.wiki-skin-videos li > button[aria-pressed="true"] .wiki-video-meta,
-.wiki-video-theater-list li > button[aria-current="true"] .wiki-video-meta {
+.wiki-skin-videos li > button[aria-pressed="true"] .wiki-video-meta {
   color: var(--aov-text-soft);
 }
 .wiki-skin-video-text {
@@ -384,200 +380,13 @@
   gap: 2px;
   min-width: 0;
 }
-:is(.wiki-skin-videos, .wiki-video-theater-list) .wiki-video-title {
+.wiki-skin-videos .wiki-video-title {
   font: var(--wiki-type-meta);
 }
 .wiki-skin-preview-image .wiki-video-frame {
   position: relative;
   max-height: 100%;
   border-radius: 0;
-}
-
-/* The theater: the player at a useful size with the rest of its list beside it. */
-.wiki-video-theater[data-slot="dialog-content"] {
-  --theater-margin: 40px;
-  --theater-bar: 48px;
-  --theater-details: 150px;
-  display: grid;
-  width: min(1240px, calc(100vw - var(--theater-margin)));
-  max-width: none;
-  max-height: calc(100dvh - var(--theater-margin));
-  grid-template:
-    "bar bar" auto
-    "stage list" auto
-    "details list" auto / minmax(0, 1fr) 320px;
-  gap: 0;
-  overflow: hidden;
-  padding: 0;
-  color: var(--aov-text);
-  background: var(--aov-surface);
-  border: 1px solid var(--aov-line);
-  border-radius: var(--aov-radius-card);
-}
-.wiki-video-theater[data-slot="dialog-content"][data-single] {
-  width: min(980px, calc(100vw - var(--theater-margin)));
-  grid-template:
-    "bar" auto
-    "stage" auto
-    "details" auto / minmax(0, 1fr);
-}
-.wiki-video-theater-bar {
-  grid-area: bar;
-  display: flex;
-  min-height: var(--theater-bar);
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px 6px 16px;
-  border-bottom: 1px solid var(--aov-line);
-}
-.wiki-video-theater-heading {
-  font: var(--wiki-type-category);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wiki-video-theater-count {
-  font: var(--wiki-type-meta);
-  color: var(--aov-muted);
-  font-variant-numeric: tabular-nums;
-}
-.wiki-video-theater-close {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: none;
-  place-items: center;
-  margin-left: auto;
-  color: var(--aov-text);
-  background: none;
-  border: 0;
-  border-radius: var(--aov-radius-control);
-  cursor: pointer;
-}
-.wiki-video-theater-close:hover {
-  background: var(--aov-raised);
-}
-.wiki-video-theater-stage {
-  grid-area: stage;
-  position: relative;
-  width: 100%;
-  max-height: calc(100dvh - var(--theater-margin) - var(--theater-bar) - var(--theater-details));
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-.wiki-video-theater-stage .wiki-video-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 0;
-  object-fit: contain;
-}
-.wiki-video-theater-stage .wiki-video-frame[data-portrait] {
-  left: 50%;
-  right: auto;
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 9 / 16;
-  margin: 0;
-  transform: translateX(-50%);
-}
-.wiki-video-theater-details {
-  grid-area: details;
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  min-width: 0;
-  padding: 12px 16px 16px;
-}
-.wiki-video-theater-title {
-  font: var(--wiki-type-section);
-  margin: 0;
-  color: var(--aov-text);
-  overflow-wrap: anywhere;
-}
-.wiki-video-theater-list {
-  grid-area: list;
-  display: grid;
-  min-width: 0;
-  grid-template-rows: auto minmax(0, 1fr);
-  border-left: 1px solid var(--aov-line);
-  /* The player sets the dialog's height; a long list scrolls inside it instead of stretching it. */
-  contain: size;
-}
-.wiki-video-theater-auto {
-  font: var(--wiki-type-meta);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  color: var(--aov-muted);
-  border-bottom: 1px solid var(--aov-line);
-  cursor: pointer;
-}
-.wiki-video-theater-auto input {
-  accent-color: var(--aov-accent);
-}
-.wiki-video-theater-list ul {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  margin: 0;
-  padding: 8px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  list-style: none;
-}
-.wiki-video-theater-list li > button {
-  grid-template-columns: 112px minmax(0, 1fr);
-}
-@media (max-width: 899.98px) {
-  .wiki-video-theater[data-slot="dialog-content"] {
-    --theater-margin: 24px;
-    overflow-y: auto;
-    grid-template:
-      "bar" auto
-      "stage" auto
-      "details" auto
-      "list" auto / minmax(0, 1fr);
-  }
-  .wiki-video-theater-list {
-    border-top: 1px solid var(--aov-line);
-    border-left: 0;
-    contain: none;
-  }
-}
-.wiki-video-theater.public-bottom-drawer[data-vaul-drawer] {
-  --public-bottom-body-padding: 0 0 env(safe-area-inset-bottom);
-  --public-bottom-body-surface: var(--aov-surface);
-  height: calc(100dvh - 40px);
-}
-.wiki-video-theater.public-bottom-drawer .wiki-video-theater-bar {
-  min-height: 40px;
-  padding-block: 0 4px;
-  border-bottom: 0;
-}
-/* The phone sheet closes by a tap above it or a drag down, like every other sheet, so it shows no close button. */
-.wiki-video-theater.public-bottom-drawer .wiki-video-theater-close {
-  display: none;
-}
-.wiki-video-theater.public-bottom-drawer .wiki-video-theater-stage {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  max-height: 45dvh;
-}
-.wiki-video-theater.public-bottom-drawer .wiki-video-theater-stage[data-portrait] {
-  height: 62dvh;
-  max-height: 62dvh;
-  aspect-ratio: auto;
-}
-.wiki-video-theater.public-bottom-drawer .wiki-video-theater-list {
-  border-top: 1px solid var(--aov-line);
-  border-left: 0;
-  contain: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

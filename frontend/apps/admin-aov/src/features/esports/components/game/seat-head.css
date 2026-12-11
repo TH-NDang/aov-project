@@ -41,6 +41,43 @@
     outline-offset: 3px;
   }
 
+  .esp-ten-part {
+    display: grid;
+    place-items: center;
+    height: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--muted-foreground);
+  }
+  .esp-ten-part[data-state="done"] {
+    color: var(--foreground);
+  }
+
+  /* One part down both teams: how far it is, and who comes next. */
+  .esp-run {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 40px;
+    padding: 4px 8px 4px 12px;
+    border-block: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 20px;
+    background: color-mix(in oklch, var(--muted) 50%, transparent);
+  }
+  .esp-run-auto {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+
   /* Who it is, and when the video showed the part on screen. */
   .esp-seat-who-row {
     display: flex;
@@ -196,7 +233,6 @@
       gap: 4px;
     }
     .esp-ten {
-      --dot: 4px;
       gap: 6px;
       padding-inline: 4px 8px;
     }
@@ -210,9 +246,23 @@
     }
   }
   @container dock (min-width: 760px) {
-    .esp-seat-part {
+    .esp-two > .esp-seat-part {
       min-height: 100%;
       border-left: 1px solid var(--border);
     }
+  }
+  /* Both teams and the editor of one player side by side, each scrolling on its own. */
+  .esp-beside {
+    display: grid;
+    grid-template-columns: minmax(380px, 1fr) minmax(0, 1fr);
+    height: 100%;
+  }
+  .esp-beside > * {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .esp-beside > :last-child {
+    border-left: 1px solid var(--border);
   }
 }

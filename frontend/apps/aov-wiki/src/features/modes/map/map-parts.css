@@ -1,99 +1,41 @@
 /*
- * The parts around the board (map-parts.tsx): the three tabs, the layer chips, the lane plates and the reminder that a
- * mark has come.
+ * The parts around the board (map-parts.tsx): the part headings, the areas switch, the lane plates and the reminder
+ * that a mark has come.
  */
-.wiki-map-tabs {
+.wiki-map-part-title {
+  font: var(--wiki-type-section);
   display: flex;
-  gap: 2px;
-  background: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in srgb, var(--aov-wiki-gold) 45%, transparent) 15% 85%,
-      transparent
-    )
-    left bottom / 100% 1px no-repeat;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 12px;
+  color: var(--aov-wiki-text);
 }
-.wiki-map-tab {
-  font: var(--wiki-type-category);
-  position: relative;
-  flex: 1;
-  min-height: 46px;
-  padding: 0 14px;
-  border: 0;
-  background: none;
-  color: var(--aov-wiki-text-soft);
-  cursor: pointer;
-}
-@media (min-width: 900px) {
-  .wiki-map-tab {
-    flex: none;
-    padding: 0 22px;
-  }
-}
-.wiki-map-tab:hover {
-  color: var(--aov-wiki-gold-bright);
-}
-.wiki-map-tab[aria-selected="true"] {
-  background: radial-gradient(
-    70% 90% at 50% 100%,
-    color-mix(in srgb, var(--aov-wiki-gold) 24%, transparent),
-    transparent 75%
-  );
-  color: var(--aov-wiki-gold-bright);
-}
-.wiki-map-tab[aria-selected="true"]::after {
+.wiki-map-part-title::after {
   content: "";
-  position: absolute;
-  inset: auto 10px 0;
-  height: 7px;
-  background:
-    linear-gradient(135deg, var(--wiki-edge-bright), var(--wiki-edge-dark)) center / 7px 7px no-repeat,
-    linear-gradient(90deg, transparent, var(--wiki-edge-bright) 30% 70%, transparent) center bottom / 100% 2px no-repeat;
-  clip-path: polygon(0 calc(100% - 2px), 50% 0, 100% calc(100% - 2px), 100% 100%, 0 100%);
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--wiki-edge) 60%, transparent), transparent);
 }
 
-.wiki-map-layers {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 2px 0;
-  scrollbar-width: none;
-}
-@media (max-width: 899.98px) {
-  .wiki-map-layers {
-    margin-inline: calc(-1 * var(--wiki-gutter));
-    padding-inline: var(--wiki-gutter);
-  }
-}
-.wiki-map-layers::-webkit-scrollbar {
-  display: none;
-}
-.wiki-map-layer {
+.wiki-map-areas-toggle {
   font: var(--wiki-type-category);
-  flex: none;
+  justify-self: start;
   min-height: 34px;
   padding: 0 12px;
-  border: 1px solid var(--aov-wiki-line-strong);
+  border: 1px dashed var(--aov-wiki-line-strong);
   border-radius: 999px;
   background: var(--aov-wiki-panel-deep);
   color: var(--aov-wiki-text-muted);
   cursor: pointer;
 }
-/* Under the pointer a layer brightens, on or off. */
-.wiki-map-layer:hover {
+.wiki-map-areas-toggle:hover {
   border-color: var(--aov-wiki-text-muted);
   color: var(--aov-wiki-text);
 }
-.wiki-map-layer[aria-pressed="true"]:hover {
-  border-color: var(--wiki-edge-bright);
-}
-.wiki-map-layer[aria-pressed="true"] {
+.wiki-map-areas-toggle[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
   background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--aov-wiki-panel-deep));
   color: var(--aov-wiki-gold-bright);
-}
-.wiki-map-layer[data-category="AREA"] {
-  border-style: dashed;
 }
 
 /* ---------- Lanes ---------- */

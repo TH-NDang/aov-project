@@ -193,8 +193,8 @@ export function PublishGames({ ws }: { ws: Workspace }) {
             </ul>
           </div>
         )}
-        <button type="button" className="type-body underline" onClick={() => ws.go("schedule")}>
-          Mở lịch để ghi ván
+        <button type="button" className="type-body underline" onClick={() => ws.go("record")}>
+          Xem từng ván còn thiếu gì
         </button>
       </div>
     </Panel>

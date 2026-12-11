@@ -23,6 +23,9 @@ const references: BuildReferences = {
   lookup: (kind, id) => catalog.find((entry) => entry.kind === kind && entry.id === id),
   options: { item: [], enchantment: [], arcana: [], spell: [] },
   onArcanaPage: () => true,
+  arcana: () => undefined,
+  arcanaLoaded: true,
+  itemGroup: () => null,
 }
 
 const build = (id: string, position: number, extra: Partial<Build> = {}): Build => ({

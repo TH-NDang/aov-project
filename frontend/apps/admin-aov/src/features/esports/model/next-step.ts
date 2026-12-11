@@ -29,7 +29,8 @@ type StepButton = {
 
 /**
  * `outlined`: each button is an answer of its own, so none of them is the gold one. `lead` is the one G presses.
- * `inHead`: the head of the desk has the button already, so the foot draws none and G presses it from here.
+ * `inHead`: the head of the desk or of its dock has the button already, so the foot draws none and G presses it from
+ * here.
  */
 export type NextStep = { outlined: boolean; buttons: StepButton[]; lead: number | null; inHead?: boolean }
 
@@ -194,7 +195,11 @@ export function nextStep(input: NextStepInput): NextStep | null {
   if (gap) {
     const { tool, target } = toolOf(gap)
     if (tool === input.tool) return null
-    return one({ label: gapLabel(gap), second: null, refusal: null, action: { kind: "tool", tool, target } })
+    // What the game lacks is listed over the tools, each part a button of its own.
+    return {
+      ...one({ label: gapLabel(gap), second: null, refusal: null, action: { kind: "tool", tool, target } }),
+      inHead: true,
+    }
   }
   if (!video && toRecord !== null) return create(toRecord)
   if (input.waiting > 0 && input.canPublish)

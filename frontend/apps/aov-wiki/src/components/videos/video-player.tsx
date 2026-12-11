@@ -19,7 +19,16 @@ export const canPlayHere = (video: PublicVideo) => !!videoPlayback(video, window
  *
  * @param onEnded called when the video finishes; YouTube and video files report this, other players do not
  */
-export function VideoPlayer({ video, onEnded }: { video: PublicVideo; onEnded?: () => void }) {
+export function VideoPlayer({
+  video,
+  onEnded,
+  fill,
+}: {
+  video: PublicVideo
+  onEnded?: () => void
+  /** Fills the positioned box it sits in, at the size the box gives it (see `.wiki-video-frame[data-fill]`). */
+  fill?: boolean
+}) {
   const frame = useRef<HTMLIFrameElement>(null)
   const finished = useRef(onEnded)
   const playback = videoPlayback(video, window.location.hostname)
@@ -71,6 +80,7 @@ export function VideoPlayer({ video, onEnded }: { video: PublicVideo; onEnded?: 
     return (
       <video
         className="wiki-video-frame"
+        data-fill={fill || undefined}
         src={playback.src}
         title={video.title}
         controls
@@ -83,6 +93,7 @@ export function VideoPlayer({ video, onEnded }: { video: PublicVideo; onEnded?: 
     <iframe
       ref={frame}
       className="wiki-video-frame"
+      data-fill={fill || undefined}
       data-portrait={playback.portrait || undefined}
       src={source}
       title={video.title}
@@ -93,11 +104,20 @@ export function VideoPlayer({ video, onEnded }: { video: PublicVideo; onEnded?: 
   )
 }
 
-export function VideoThumbnail({ video, compact }: { video: PublicVideo; compact?: boolean }) {
+export function VideoThumbnail({
+  video,
+  compact,
+  playing,
+}: {
+  video: PublicVideo
+  compact?: boolean
+  /** The video on screen: its still loses the play mark, which would ask to start it again. */
+  playing?: boolean
+}) {
   const thumbnail = videoThumbnail(video)
   const playable = canPlayHere(video)
   return (
-    <span className="wiki-video-thumb" data-compact={compact || undefined}>
+    <span className="wiki-video-thumb" data-compact={compact || undefined} data-playing={playing || undefined}>
       {thumbnail ? (
         <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" />
       ) : (

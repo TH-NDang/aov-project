@@ -7,6 +7,7 @@ import { AdminEntityText } from "../../../terminology/catalog"
 import { HeroAsset } from "../editing/hero-asset"
 import { HeroPositionBadges, HeroRoleBadge } from "./hero-classification-badges"
 import { HeroShopPanel } from "../skins/hero-shop"
+import { ReleaseDateEditor } from "../skins/hero-release"
 import { HeroContentSources } from "./hero-content-sources"
 import { gameplayIcons } from "@aov/ui/components/gameplay-icons"
 import { heroRatingRows, type HeroRatings } from "@aov/ui/lib/hero-rating-scale"
@@ -224,6 +225,7 @@ export function HeroOverviewCard(props: HeroOverviewProps) {
             {profile?.title && <p className="type-body text-muted-foreground">{profile.title}</p>}
           </div>
           {heroId && <HeroShopPanel heroId={heroId} canWrite={canWrite} />}
+          {heroId && <ReleaseDateEditor heroId={heroId} canWrite={canWrite} />}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <HeroTranslationNotice

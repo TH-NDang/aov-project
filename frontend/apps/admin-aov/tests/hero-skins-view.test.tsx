@@ -5,7 +5,7 @@ import { createMemoryRouter, RouterProvider } from "react-router"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { TooltipProvider } from "@aov/ui/components/tooltip"
 import type { CaptureGroup, CaptureImage } from "../src/features/publishing/model/captures/patch-capture-model"
-import type { HeroShop, SkinAcquisition } from "@/lib/api/publishing-api"
+import type { HeroReleases, HeroShop, ReleaseDate, SkinAcquisition } from "@/lib/api/publishing-api"
 import type { Skin } from "@/lib/hero-types"
 import type { PatchCaptureWorkspace } from "../src/features/publishing/api/use-patch-captures"
 import { createWindow, installWindow, waitFor } from "./fixtures/dom"
@@ -75,6 +75,23 @@ async function view(
     skinHistory: [acquisition("a"), acquisition("a", { capturedOn: "2026-01-01", voucherPrice: 20 })],
     ...options.shop,
   }
+  let releases: HeroReleases = {
+    region: "VN",
+    hero: null,
+    skins: [
+      {
+        heroId: "hero-1",
+        skinKey: "a",
+        releasedOn: "2026-11-01",
+        datePrecision: "MONTH",
+        sources: [{ kind: "OFFICIAL_VIDEO", url: "https://www.youtube.com/watch?v=a", note: "Trailer" }],
+        note: null,
+        reviewedAt: null,
+        version: 3,
+        updatedAt: "2026-12-09T00:00:00Z",
+      },
+    ],
+  }
   currentFetch = async (input, init) => {
     const path = String(input).replace("/api/wiki/v1", "")
     requests.push(path)
@@ -92,6 +109,24 @@ async function view(
       return Response.json(saved)
     }
     if (path.startsWith("/admin/heroes/hero-1/shop")) return Response.json(shop)
+    const releasePath = /^\/admin\/heroes\/hero-1\/releases\/skins\/([^/?]+)\?region=VN$/.exec(path)
+    if (releasePath && init?.method === "PUT") {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>
+      saves.push({ path, body })
+      const saved = { ...body, skinKey: releasePath[1], version: 1, updatedAt: "2026-12-10T00:00:00Z" } as ReleaseDate
+      releases = { ...releases, skins: [...releases.skins.filter((row) => row.skinKey !== releasePath[1]), saved] }
+      return Response.json(saved)
+    }
+    const reviewPath = /^\/admin\/heroes\/hero-1\/releases\/skins\/([^/?]+)\/review\?region=VN$/.exec(path)
+    if (reviewPath && init?.method === "PUT") {
+      const body = JSON.parse(String(init.body)) as { reviewed: boolean }
+      saves.push({ path, body })
+      const reviewed = releases.skins.find((row) => row.skinKey === reviewPath[1])!
+      const saved = { ...reviewed, reviewedAt: body.reviewed ? "2026-12-10T09:00:00Z" : null, version: 4 }
+      releases = { ...releases, skins: [...releases.skins.filter((row) => row.skinKey !== reviewPath[1]), saved] }
+      return Response.json(saved)
+    }
+    if (path === "/admin/heroes/hero-1/releases?region=VN") return Response.json(releases)
     const batch = /^\/admin\/media\/assets\/batch\?ids=([^&]+)$/.exec(path)
     if (batch)
       return Response.json({
@@ -439,6 +474,53 @@ test("an editor without the right to write reads the value without a form", asyn
   try {
     await ui.waitFor(() => /39 quân huy/.test(ui.document.body.textContent!))
     assert.equal(ui.document.querySelector("form"), null)
+  } finally {
+    await ui.close()
+  }
+})
+
+test("each skin shows when it came out in Vietnam, and a corrected month is saved as its first day", async () => {
+  const ui = await view()
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Ra mắt ở Việt Nam tháng 11/2026"))
+    assert.ok(ui.document.body.textContent?.includes("Chờ duyệt"))
+    assert.ok(ui.document.body.textContent?.includes("Video chính thứcTrailer"))
+    await ui.click(ui.button("Chỉnh sửa ngày ra mắt của trang phục"))
+    const month = ui.document.querySelector<HTMLInputElement>('input[type="month"]')!
+    assert.equal(month.value, "2026-11")
+    await ui.type(month, "2026-10")
+    await ui.click(ui.button("Lưu"))
+    await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/releases/")))
+    assert.deepEqual(ui.saves.at(-1), {
+      path: "/admin/heroes/hero-1/releases/skins/a?region=VN",
+      body: {
+        releasedOn: "2026-10-01",
+        datePrecision: "MONTH",
+        sources: [{ kind: "OFFICIAL_VIDEO", url: "https://www.youtube.com/watch?v=a", note: "Trailer" }],
+        note: null,
+        reviewed: true,
+        expectedVersion: 3,
+      },
+    })
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Ra mắt ở Việt Nam tháng 10/2026"))
+
+    await ui.click(ui.button("Trang phục sau"))
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Chưa có ngày ra mắt ở Việt Nam."))
+  } finally {
+    await ui.close()
+  }
+})
+
+test("a skin's date waiting for review is marked checked in one press", async () => {
+  const ui = await view()
+  try {
+    await ui.waitFor(() => !!ui.document.body.textContent?.includes("Chờ duyệt"))
+    await ui.click(ui.button("Duyệt"))
+    await ui.waitFor(() => ui.saves.some((save) => save.path.includes("/review")))
+    assert.deepEqual(ui.saves.at(-1), {
+      path: "/admin/heroes/hero-1/releases/skins/a/review?region=VN",
+      body: { reviewed: true, expectedVersion: 3 },
+    })
   } finally {
     await ui.close()
   }

@@ -6,6 +6,7 @@ import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
 import { errorMessage } from "@/lib/api/errors"
 import { ChangeKindSelect } from "./change-kind-select"
+import { ChangeKindHint } from "./change-kind-hint"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { SKILL_FIELD_LABELS } from "../../model/skills/skill-field-labels"
 import {
@@ -611,6 +612,7 @@ function ChangeRowEditor({
           onChange={(description) => onChange({ description })}
         />
       )}
+      <ChangeKindHint row={row} onPick={(kind) => onChange({ kind })} />
       {problem && <p className="text-xs text-destructive">{problem}</p>}
     </li>
   )

@@ -1,0 +1,93 @@
+/* In the components layer so Tailwind utilities on the same elements can still override. */
+@layer components {
+  .esp-notice > .esp-needs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 3px;
+    padding: 5px 4px 5px 12px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  /* The parts and the way on share their lines, so a narrow dock loses no more than two of them. */
+  .esp-needs-list {
+    display: contents;
+  }
+  .esp-needs-full {
+    display: flex;
+    align-items: center;
+  }
+  .esp-needs-next {
+    margin-left: auto;
+  }
+  .esp-needs-for {
+    display: none;
+  }
+  @container dock (min-width: 600px) {
+    .esp-needs-for {
+      display: inline;
+    }
+  }
+  .esp-needs-label {
+    padding-right: 4px;
+    color: var(--muted-foreground);
+  }
+  .esp-needs-full {
+    gap: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--aov-success);
+  }
+  .esp-need {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding-inline: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--aov-radius-pill);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .esp-need > span {
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  /* What a complete record asks for; the rest is welcome and stays quiet. */
+  .esp-need[data-required] {
+    border-color: color-mix(in oklch, var(--aov-warning) 45%, transparent);
+    color: var(--aov-warning);
+    background: var(--aov-warning-soft);
+  }
+  .esp-need[data-required] > span {
+    color: inherit;
+  }
+  .esp-need:hover {
+    border-color: var(--foreground);
+  }
+  .esp-need:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .esp-need {
+      height: 36px;
+    }
+  }
+  /* A phone gives the parts what the way on leaves of one line, to scroll sideways. */
+  @media (max-width: 899.98px) {
+    .esp-needs-list:not(.esp-needs-full) {
+      display: flex;
+      flex: 1 1 0;
+      min-width: 0;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .esp-need,
+    .esp-needs-label {
+      flex: none;
+    }
+  }
+}

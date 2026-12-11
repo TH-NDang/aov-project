@@ -1,10 +1,12 @@
 import { useState } from "react"
 import { Trash2, X } from "lucide-react"
-import type { MapLane, MapPoint } from "@aov/ui/lib/battle-map"
+import { heroLaneOf, type MapLane, type MapPoint } from "@aov/ui/lib/battle-map"
 import { LaneMark } from "@aov/ui/components/battle-map-glyph"
+import { HeroLaneIcon } from "@aov/ui/components/hero-marks"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { Textarea } from "@aov/ui/components/textarea"
+import { LANE_LABELS, LANE_ORDER } from "@/lib/lanes"
 import { usePublicHeroes } from "@/lib/public-heroes"
 import { named } from "../guide-codes"
 import { duplicateAt } from "../auto-chess/guide-model"
@@ -12,7 +14,7 @@ import { FormBlock, Segmented } from "../auto-chess/guide-fields"
 import { DetailHeader, MasterDetail } from "../auto-chess/master-detail"
 import { HeroCodePicker } from "../entry-controls"
 import { MapCanvas } from "./map-canvas"
-import { emptyLane, fixedMapCodes, LANE_GLYPH_LABEL, LANE_GLYPHS } from "./map-edit-model"
+import { emptyLane, fixedMapCodes } from "./map-edit-model"
 import type { MapSectionProps } from "./map-objects-section"
 
 type Layer = "positions" | "path"
@@ -102,7 +104,7 @@ export function MapLanesSection({ content, saved, setContent, image }: Omit<MapS
             title: entry.name,
             icon: (
               <span className="grid size-8 place-items-center rounded-md border text-(--aov-game-gold)">
-                <LaneMark glyph={entry.glyph} size={18} />
+                <LaneMark lane={entry} size={18} />
               </span>
             ),
             meta: `${entry.heroCodes.length} tướng gợi ý`,
@@ -116,7 +118,7 @@ export function MapLanesSection({ content, saved, setContent, image }: Omit<MapS
           <DetailHeader
             icon={
               <span className="grid size-16 place-items-center rounded-lg border text-(--aov-game-gold)">
-                <LaneMark glyph={lane.glyph} size={34} />
+                <LaneMark lane={lane} size={34} />
               </span>
             }
             title={lane.name || "Vai trò mới"}
@@ -145,12 +147,12 @@ export function MapLanesSection({ content, saved, setContent, image }: Omit<MapS
               <span className="type-label">Ký hiệu</span>
               <Segmented
                 label="Ký hiệu"
-                value={lane.glyph ?? "LANE"}
+                value={heroLaneOf(lane)}
                 onChange={(glyph) => update({ ...lane, glyph })}
-                options={LANE_GLYPHS.map((glyph) => ({
+                options={LANE_ORDER.map((glyph) => ({
                   value: glyph,
-                  label: LANE_GLYPH_LABEL[glyph],
-                  icon: <LaneMark glyph={glyph} size={16} />,
+                  label: LANE_LABELS[glyph].name,
+                  icon: <HeroLaneIcon lane={glyph} size={16} />,
                 }))}
               />
             </div>

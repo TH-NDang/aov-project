@@ -66,6 +66,13 @@ export const NAV_AREAS: NavArea[] = [
             capability: "catalog:read",
           },
           {
+            title: "Ngày ra mắt",
+            icon: "skins",
+            to: "/release-dates",
+            description: "Ngày tướng và trang phục ra mắt ở Việt Nam, nguồn và duyệt",
+            capability: "catalog:read",
+          },
+          {
             title: "Build đề cử",
             icon: "builds",
             to: "/builds",

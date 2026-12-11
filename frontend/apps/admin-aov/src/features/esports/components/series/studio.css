@@ -48,6 +48,62 @@
       height: 100cqh;
       grid-template: "head head" var(--head) "watch dock" minmax(0, 1fr) / minmax(0, 1fr) var(--dock);
     }
+    /* Recording needs the dock as much as the video; the edge between them is dragged to where the editor wants it. */
+    .esp-desk[data-recording] {
+      --spare: calc(100cqw - (100cqh - var(--head) - var(--time-min)) * 16 / 9);
+      --ask: 0px;
+      --dock: clamp(
+        var(--dock-min),
+        var(--split, max(var(--ask), 40cqw, min(640px, var(--spare)))),
+        min(65cqw, 1000px)
+      );
+    }
+    /* A wide desk has room for both teams beside the player being recorded. */
+    @container studio (min-width: 1560px) {
+      .esp-desk[data-recording] {
+        --ask: 748px;
+      }
+    }
+    .esp-split {
+      position: relative;
+      z-index: 3;
+      grid-area: dock;
+      justify-self: start;
+      width: 9px;
+      margin-left: -4px;
+      cursor: col-resize;
+      touch-action: none;
+    }
+    .esp-split::after {
+      content: "";
+      position: absolute;
+      inset: 0 4px 0 3px;
+      background: transparent;
+      transition: background-color 120ms;
+    }
+    .esp-split::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 2px;
+      width: 4px;
+      height: 36px;
+      border-radius: var(--aov-radius-pill);
+      background: color-mix(in oklch, var(--foreground) 35%, var(--card));
+      transform: translateY(-50%);
+    }
+    .esp-split:is(:hover, :focus-visible)::after,
+    [data-splitting] > .esp-split::after {
+      background: var(--primary);
+    }
+    .esp-split:focus-visible {
+      outline: none;
+    }
+    /* The player would take the pointer that is dragged over it. */
+    .esp-desk[data-splitting] .esp-view {
+      pointer-events: none;
+    }
     .esp-watch {
       display: grid;
       min-height: 0;
@@ -384,6 +440,9 @@
   }
   .esp-tab-icon[data-mark="attention"] {
     color: var(--aov-warning);
+  }
+  .esp-tab-icon[data-mark="changed"] {
+    color: var(--primary);
   }
   @container dock (max-width: 339.98px) {
     .esp-tools .esp-tab-count {

@@ -26,7 +26,6 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
-  border-left: 3px solid var(--aov-warning);
   border-radius: var(--aov-radius-control);
   padding: 10px 14px;
   background: repeating-linear-gradient(

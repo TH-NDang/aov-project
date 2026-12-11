@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
 import type { Selection } from "@aov/community-contracts"
-import { TriangleAlert } from "lucide-react"
+import { Hexagon, Sparkle, TriangleAlert } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { Popover, PopoverAnchor, PopoverContent } from "@aov/ui/components/popover"
 import { cn } from "@aov/ui/lib/utils"
@@ -9,7 +9,7 @@ import { LANE_LABELS } from "@/lib/lanes"
 import { initials, type GameSeat, type IconRef } from "../../model/game-view"
 import type { ItemLookups } from "../../model/item-lookups"
 import { rosterOptionLabel, type RosterOption } from "../../model/line-up"
-import { ARCANA_COLORS, STONES_PER_COLOR, type LoadoutPart } from "../../model/loadout"
+import { ARCANA_COLORS, type LoadoutPart } from "../../model/loadout"
 import { heroKeys } from "../../model/series-rules"
 import type { SeatStats, SlotState } from "../../model/timeline"
 import { HeroIcon } from "../primitives"
@@ -17,6 +17,7 @@ import { useMouseList } from "../series/mouse-list"
 import { EntityRef, type RefKind } from "./entity-ref"
 import type { DropZone } from "./picture-drop"
 import { ArcanaCard, ArcanaRing, EnchantmentCard, stoneCounts } from "./loadout-summary"
+import { ARCANA_PAGE_SLOTS } from "@aov/ui/lib/arcana-page"
 
 /**
  * Makes every press on a picture its own, before the Wiki card around it can take it. The card itself is drawn elsewhere
@@ -241,9 +242,11 @@ function SeatLoadout({ seat, onPart }: { seat: GameSeat; onPart?: (part: Loadout
     <>
       <Openable kind="spell" entity={seat.spell} label={`Ghi phụ trợ của ${seat.playerName}`} onOpen={open("spell")}>
         {seat.spell ? (
-          <HeroIcon hero={seat.spell} size={22} title="" className="rounded-md" />
+          <HeroIcon hero={seat.spell} size={22} title="" className="esp-seat-mini rounded-md" />
         ) : (
-          <span className="esp-seat-empty" role="img" aria-label="Phụ trợ: chưa ghi" />
+          <span className="esp-seat-empty" role="img" aria-label="Phụ trợ: chưa ghi">
+            <Sparkle size={12} aria-hidden />
+          </span>
         )}
       </Openable>
       <Peek
@@ -256,16 +259,18 @@ function SeatLoadout({ seat, onPart }: { seat: GameSeat; onPart?: (part: Loadout
         onOpen={open("enchantments")}
       >
         {emblem ? (
-          <HeroIcon hero={emblem} size={22} title="" className="rounded-full" />
+          <HeroIcon hero={emblem} size={22} title="" className="esp-seat-mini rounded-full" />
         ) : (
-          <span className="esp-seat-empty" data-round />
+          <span className="esp-seat-empty" data-round>
+            <Hexagon size={12} aria-hidden />
+          </span>
         )}
       </Peek>
       <Peek
         label={
           seat.arcana.status === "NOT_SHOWN"
             ? "Bảng ngọc: video không hiện"
-            : `Bảng ngọc: ${total} trên ${STONES_PER_COLOR * ARCANA_COLORS.length} viên`
+            : `Bảng ngọc: ${total} trên ${ARCANA_PAGE_SLOTS * ARCANA_COLORS.length} viên`
         }
         card={<ArcanaCard loadout={seat.arcana} />}
         onOpen={open("arcana")}
@@ -320,6 +325,7 @@ function SeatItem({
 /** One player of the game: who, on which hero, with what they took into it and the items held at the second on screen. */
 export function LineupSeat({
   seat,
+  chosen,
   team,
   slots,
   before,
@@ -334,6 +340,8 @@ export function LineupSeat({
   drop,
 }: {
   seat: GameSeat
+  /** It is worked on beside the board. */
+  chosen?: boolean
   team: string
   slots: SlotState[]
   /** The slots a little earlier; what differs was just bought. */
@@ -353,7 +361,14 @@ export function LineupSeat({
   drop?: DropZone
 }) {
   return (
-    <div className="esp-seat" data-side={seat.side} data-seat={seat.key} {...drop}>
+    <div
+      className="esp-seat"
+      data-side={seat.side}
+      data-seat={seat.key}
+      data-chosen={chosen || undefined}
+      aria-current={chosen || undefined}
+      {...drop}
+    >
       <SeatFace seat={seat} picks={picks} warning={warning} onSwap={onSwap} />
       <div className="esp-seat-who">
         <SeatPlayer seat={seat} team={team} members={members} onPlayer={onPlayer} />

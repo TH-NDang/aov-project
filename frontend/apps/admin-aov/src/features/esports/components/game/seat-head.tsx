@@ -22,16 +22,60 @@ import { ItemIcon } from "./build-item"
 import { ReferenceIcon } from "./loadout-fields"
 import { ArcanaRing } from "./loadout-summary"
 import type { DropZone } from "./picture-drop"
-import { SeatDots } from "./seat-dots"
 import "./seat-head.css"
 
 const SIDES: readonly Side[] = ["BLUE", "RED"]
 
-/** The ten players of the game, blue then red, with how far each is recorded; the way back to both teams comes first. */
+const findReference = (references: Reference[] | undefined, selection: Selection | null | undefined) =>
+  references?.find((entry) => (selection?.id ? entry.id === selection.id : entry.name === selection?.name))
+
+/** What a player has of one part, in the room under a face: its picture, how many, or a hole while there is nothing. */
+function SeatPart({
+  participant,
+  part,
+  duration,
+  index,
+  catalog,
+}: {
+  participant: Participant
+  part: LoadoutPart
+  duration?: number | null
+  index: ItemIndex
+  catalog?: Catalog | null
+}) {
+  const state = partState(participant, part, duration, index)
+  const picture = (references: Reference[] | undefined, selection: Selection | null | undefined, round?: boolean) => {
+    const reference = findReference(references, selection)
+    const name = selection?.name || reference?.name
+    return name ? <ReferenceIcon reference={reference} name={name} size={20} round={round} /> : null
+  }
+  const face = () => {
+    if (state === "hidden") return <EyeOff size={14} />
+    if (state === "todo") return <Empty round={part !== "spell" && part !== "equipment"} size={20} />
+    if (part === "spell") return picture(catalog?.spells, participant.spell)
+    if (part === "arcana") return <ArcanaRing counts={pageCounts(participant.arcana.entries)} size={20} />
+    if (part === "equipment") return <span className="esp-num">{partCount(participant, part, duration, index)}</span>
+    const { entries } = participant.enchantments
+    const main = entries.filter((entry) => entry.primary).at(-1) ?? entries[0]
+    return picture(catalog?.enchantments, main?.selection, true)
+  }
+  return (
+    <span className="esp-ten-part" data-state={state} aria-hidden="true">
+      {face()}
+    </span>
+  )
+}
+
+/**
+ * The ten players of the game, blue then red, with what each has of the part being recorded; the way back to both teams
+ * comes first.
+ */
 export function SeatStrip({
   game,
   content,
   index,
+  catalog,
+  part,
   chosen,
   onChoose,
   onBack,
@@ -40,6 +84,10 @@ export function SeatStrip({
   game: GameView
   content: GameContent
   index: ItemIndex
+  /** Where the pictures of spells and emblems come from, once loaded. */
+  catalog?: Catalog | null
+  /** The part being recorded: what each player has of it stands under their face. */
+  part: LoadoutPart
   chosen: SeatKey
   onChoose: (seat: SeatKey) => void
   onBack: () => void
@@ -62,7 +110,15 @@ export function SeatStrip({
         {...drop?.(seat.key)}
       >
         <HeroIcon hero={seat.hero} size={34} title="" className="aspect-square h-auto! w-full! rounded-md" />
-        {participant && <SeatDots participant={participant} duration={content.durationSeconds} index={index} />}
+        {participant && (
+          <SeatPart
+            participant={participant}
+            part={part}
+            duration={content.durationSeconds}
+            index={index}
+            catalog={catalog}
+          />
+        )}
       </button>
     )
   }
@@ -132,17 +188,16 @@ export function BuildBoard({
   /** How a part takes what is carried from a picture. */
   drop?: (part: LoadoutPart) => DropZone
 }) {
-  const find = (references: Reference[] | undefined, selection: Selection | null | undefined) =>
-    references?.find((entry) => (selection?.id ? entry.id === selection.id : entry.name === selection?.name))
   const icon = (
     references: Reference[] | undefined,
     selection: Selection | null | undefined,
     size: number,
     round?: boolean,
   ) => {
-    const name = selection?.name || find(references, selection)?.name
+    const reference = findReference(references, selection)
+    const name = selection?.name || reference?.name
     return name ? (
-      <ReferenceIcon reference={find(references, selection)} name={name} size={size} round={round} />
+      <ReferenceIcon reference={reference} name={name} size={size} round={round} />
     ) : (
       <Empty round={round} size={size} />
     )

@@ -1,0 +1,201 @@
+/* The main event and its parts as one row of pills under the head, the one being read filled in. */
+.tn-part-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tn-part-row::-webkit-scrollbar {
+  display: none;
+}
+.tn-part-row-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding-right: 4px;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-part-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--hub-border-strong);
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--hub-surface) 72%, transparent);
+  color: var(--hub-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.tn-part-pill:hover {
+  border-color: var(--hub-accent-border);
+  color: var(--hub-accent-strong);
+}
+.tn-part-pill[aria-current="page"] {
+  border-color: var(--hub-accent);
+  background: var(--hub-accent);
+  color: var(--hub-on-accent);
+}
+/* A part on now. */
+.tn-part-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hub-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hub-success) 25%, transparent);
+}
+
+/*
+ * The parts on the main event's overview: a card each, a band on its top edge in the colour of its state, its result at
+ * the foot: the crests it sends on, each over its place, or the team that won it.
+ */
+.tn-part-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-part-card {
+  --tn-part-band: var(--hub-border-strong);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius);
+  background: var(--hub-surface);
+}
+.tn-part-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--tn-part-band);
+  content: "";
+}
+.tn-part-card[data-status="ONGOING"] {
+  --tn-part-band: var(--hub-success);
+}
+.tn-part-card[data-status="UPCOMING"] {
+  --tn-part-band: var(--aov-info);
+}
+.tn-part-card[data-status="FINISHED"] {
+  --tn-part-band: var(--hub-accent);
+}
+.tn-part-card:hover {
+  border-color: var(--hub-accent-border);
+}
+.tn-part-card-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.tn-part-card-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--hub-text-soft);
+  font-size: 13px;
+}
+.tn-part-card-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.tn-part-card-title h3 {
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.tn-part-card-title a {
+  color: var(--hub-text);
+  text-decoration: none;
+}
+/* The whole card opens the part. */
+.tn-part-card-title a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.tn-part-card:hover .tn-part-card-title a {
+  color: var(--hub-accent-strong);
+}
+.tn-part-card-end {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--hub-border-strong);
+}
+.tn-part-card-kicker {
+  color: var(--hub-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tn-part-crests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tn-part-crests > li {
+  --stream-image-size: 40px;
+  --stream-image-radius: var(--hub-radius-sm);
+  --stream-image-initials: 13px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.tn-part-crests small {
+  color: var(--hub-accent-strong);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tn-part-card-end[data-won] {
+  --stream-image-size: 32px;
+  --stream-image-radius: var(--hub-radius-sm);
+  --stream-image-initials: 12px;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  color: var(--hub-text-soft);
+  font-size: 14px;
+}
+.tn-part-card-end[data-won] > svg {
+  color: var(--aov-warning);
+}
+.tn-part-card-end[data-won] b {
+  color: var(--hub-text);
+  font-weight: 600;
+}
+
+@media (max-width: 899.98px) {
+  .tn-part-row {
+    margin-top: 12px;
+    margin-right: calc(var(--hub-gutter) * -1);
+    padding-right: var(--hub-gutter);
+  }
+  .tn-part-card {
+    padding: 14px;
+  }
+}

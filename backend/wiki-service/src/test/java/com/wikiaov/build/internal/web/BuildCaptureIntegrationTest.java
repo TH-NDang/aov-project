@@ -87,8 +87,10 @@ class BuildCaptureIntegrationTest {
         catalog("spell", "punish", "{}", true);
         catalog("arcana", "red-a", "{\"color\":\"RED\",\"tier\":3}", true);
         catalog("arcana", "red-b", "{\"color\":\"RED\",\"tier\":3}", true);
-        catalog("arcana", "purple-a", "{\"color\":\"PURPLE\",\"tier\":3}", true);
-        catalog("arcana", "purple-b", "{\"color\":\"PURPLE\",\"tier\":3}", true);
+        catalog("arcana", "purple-a", "{\"color\":\"PURPLE\",\"tier\":3,\"stats\":[{\"key\":\"movement-speed\","
+                + "\"value\":1}]}", true);
+        catalog("arcana", "purple-b", "{\"color\":\"PURPLE\",\"tier\":3,\"stats\":[{\"key\":\"physical-lifesteal\","
+                + "\"value\":1}]}", true);
         catalog("arcana", "green-a", "{\"color\":\"GREEN\",\"tier\":3}", true);
         for (var entry : Map.of("a-1", "a:1", "a-2", "a:2", "a-3", "a:3", "b-1", "b:1", "b-2", "b:2", "c-1", "c:1")
                 .entrySet()) {
@@ -113,7 +115,7 @@ class BuildCaptureIntegrationTest {
         assertThat(toroBuilds.get(0).get("arcanaPageId")).isEqualTo(toroBuilds.get(1).get("arcanaPageId"))
                 .isNotEqualTo(toroBuilds.get(2).get("arcanaPageId"));
         assertThat((List<Map<String, Object>>) toroBuilds.getFirst().get("arcana"))
-                .extracting(arcana -> arcana.get("code")).containsExactly("red-a", "purple-a", "purple-b", "green-a");
+                .extracting(arcana -> arcana.get("code")).containsExactly("red-a", "purple-b", "purple-a", "green-a");
         assertThat((List<Map<String, Object>>) toroBuilds.getFirst().get("items")).hasSize(6).first()
                 .satisfies(item -> assertThat(item).containsEntry("code", "item-1").containsKey("itemId"));
         var krixi = builds(heroes.get(1)).getFirst();

@@ -1,0 +1,79 @@
+/*
+ * The map page's contents (map-contents.tsx): one bar under the header with a chip per part. The chip being read is
+ * lit gold; the bar keeps a dark glass behind it so the parts scroll under it unread.
+ */
+.wiki-map-contents {
+  position: sticky;
+  z-index: 7;
+  top: var(--wiki-header-height, 64px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 14px;
+  background: color-mix(in srgb, var(--aov-bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.wiki-map-contents ul {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.wiki-map-contents ul::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 900px) {
+  .wiki-map-contents ul {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 899.98px) {
+  .wiki-map-contents {
+    margin-inline: calc(-1 * var(--wiki-gutter));
+    padding: 8px var(--wiki-gutter);
+    border-bottom: 1px solid var(--aov-wiki-line);
+  }
+}
+.wiki-map-contents li {
+  flex: none;
+}
+.wiki-map-contents a {
+  font: var(--wiki-type-category);
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--aov-wiki-line-strong);
+  border-radius: 999px;
+  background: var(--aov-wiki-panel-deep);
+  color: var(--aov-wiki-text-soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wiki-map-contents a svg {
+  flex: none;
+  color: var(--aov-wiki-text-muted);
+}
+.wiki-map-contents a:hover {
+  border-color: var(--aov-wiki-text-muted);
+  color: var(--aov-wiki-text);
+}
+.wiki-map-contents a:focus-visible {
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: 2px;
+}
+.wiki-map-contents a[aria-current] {
+  border-color: color-mix(in srgb, var(--wiki-edge) 70%, transparent);
+  background: color-mix(in srgb, var(--aov-wiki-gold) 16%, var(--aov-wiki-panel-deep));
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-map-contents a[aria-current] svg {
+  color: var(--aov-wiki-gold-bright);
+}

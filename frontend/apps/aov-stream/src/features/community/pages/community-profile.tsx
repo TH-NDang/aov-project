@@ -27,6 +27,7 @@ import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { eventCount } from "../../../lib/event-families"
 import { competitionLineup, rosterLineup } from "../../../lib/lineup-model"
 import { playerProfile, playerStints, teamProfile, type PlayerProfile } from "../../../lib/participant-model"
 import { playerPageName } from "../../../lib/player-names"
@@ -220,7 +221,10 @@ function Profile({ profile }: { profile: CommunityProfile }) {
   const filter = profileCompetitionFilter(profile)
   const competitions = useInfiniteQuery({ ...competitionsFeedQuery(filter || {}), enabled: !!filter })
   const views = competitions.data?.pages.flatMap((page) => page.items) ?? []
-  const competitionCount = competitions.data?.pages[0]?.totalElements
+  const listed = competitions.data?.pages[0]?.totalElements
+  // A team or a player counts the events played: a wildcard or a show match counts with its main event.
+  const competitionCount =
+    listed !== undefined && (profile.kind === "TEAM" || profile.kind === "PLAYER") ? eventCount(listed, views) : listed
   const links = competitionLinks(views)
   const career = profile.kind === "PLAYER" && profile.entityId ? playerProfile(views, profile.entityId) : null
   const stint = career ? playerStints(career.seasons)[0] : undefined

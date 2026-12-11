@@ -9,7 +9,6 @@ import { GROUP_NAMES, hasSchedule, isOpen, ModeHeading } from "./mode-ui"
 import { foldSearchText } from "@aov/ui/lib/search-text"
 import { scheduleNote } from "./mode-lead"
 import { ModesShowcase } from "./modes-showcase"
-import { ModesRail } from "./modes-rail"
 import { ModesWall } from "./modes-wall"
 import "./modes.css"
 import "./mode-pages.css"
@@ -40,10 +39,9 @@ function featuredMode(modes: ModeCard[]) {
 }
 
 /**
- * Every published game mode: the catalog head every list page opens with (title, count, the featured mode's art), a
- * row of the modes open now, then every mode on a wall of tiles by the game's groups, which the search and the chips
- * narrow. Phones get the same order in their own shapes: the head under the clear header, a row to swipe, and a wall
- * two tiles wide.
+ * Every published game mode: the catalog head every list page opens with (title, count, the featured mode's art), then
+ * every mode on a wall of tiles by the game's groups, which the search and the chips narrow. Phones get the same order
+ * in their own shapes: the head under the clear header and a wall two tiles wide.
  */
 export function ModesPage() {
   const text = useWikiText()
@@ -65,8 +63,6 @@ export function ModesPage() {
     })
   }, [all, filter, search])
   const featured = featuredMode(all)
-  // The row of open modes is a way in, not a result: it stands only while nothing narrows the list.
-  const openNow = filter === "all" && !search ? all.filter((mode) => isOpen(mode.availability)) : NO_MODES
   // A mode without a recorded schedule shows no status, so the page counts those once, in words.
   const unknownShown = visible.filter((mode) => !hasSchedule(mode.availability)).length
   const chips = useRef<HTMLDivElement>(null)
@@ -131,7 +127,6 @@ export function ModesPage() {
   return (
     <div className="wiki-mode-page wiki-mode-index">
       <ModesShowcase featured={featured} count={all.length} wide={wide} />
-      {openNow.length > 0 && <ModesRail modes={openNow} wide={wide} />}
 
       <section className="wiki-mode-group" aria-labelledby="modes-all-title">
         <ModeHeading id="modes-all-title" title={text("Tất cả chế độ", "Every mode")} count={visible.length} />

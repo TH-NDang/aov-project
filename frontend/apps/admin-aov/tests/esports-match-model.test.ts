@@ -415,10 +415,10 @@ test("the tab of a published, unchanged game carries no mark and says all of it"
   assert.equal(tab!.name, "Ván 1, AZU thắng, 15:00, đã xuất bản")
 })
 
-test("a game changed after it was published asks for attention before anything else", () => {
+test("a game changed after it was published says so before anything else", () => {
   const entry = { ...onVideo(completeGame(1, "a")), publishedAt, updatedAt: "2026-09-03T00:00:00Z" }
   const [tab] = tabs([entry])
-  assert.equal(tab!.mark, "attention")
+  assert.equal(tab!.mark, "changed")
   assert.match(tab!.name, /đã sửa sau khi xuất bản/)
 })
 

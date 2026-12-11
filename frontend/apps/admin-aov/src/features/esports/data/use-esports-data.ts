@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 import type { Catalog, GameContent, Lane } from "@aov/community-contracts"
 import { useSession } from "@/app/auth/auth-gate"
 import {
@@ -74,18 +74,20 @@ export function useRosters(tournamentId: string, enabled = true) {
   })
 }
 
-/** Games of one series, or every game when no series is given (used for tournament statistics). */
+export const tournamentGamesQuery = (actorKey: string, tournamentId: string) =>
+  queryOptions({
+    queryKey: tournamentKeys.inTournament("games", actorKey, tournamentId),
+    queryFn: ({ signal }) => tournamentApi.list("games", signal, { tournamentId }),
+    staleTime: 15_000,
+  })
+
 /** One tournament's games, for screens that summarize its matches. */
 export function useTournamentGames(tournamentId: string, enabled = true) {
   const actorKey = useActorKey()
-  return useQuery({
-    queryKey: tournamentKeys.inTournament("games", actorKey, tournamentId),
-    queryFn: ({ signal }) => tournamentApi.list("games", signal, { tournamentId }),
-    enabled: enabled && !!tournamentId,
-    staleTime: 15_000,
-  })
+  return useQuery({ ...tournamentGamesQuery(actorKey, tournamentId), enabled: enabled && !!tournamentId })
 }
 
+/** Games of one series, or every game when no series is given (used for tournament statistics). */
 export function useGames(seriesId?: string, enabled = true) {
   const actorKey = useActorKey()
   return useQuery({

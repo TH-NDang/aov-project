@@ -4,6 +4,7 @@ import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import type { HeroListItem } from "../../../lib/hero-api"
 import type { HeroPrice, HeroPriceCurrency, HeroRun, HeroStanding } from "../../../lib/hero-order"
+import type { Release } from "../../../lib/skin-release"
 import { HeroCard, HeroSearchHighlight } from "./hero-card"
 import { HeroPreview } from "../../../components/hero-preview"
 import "./hero-library-grid.css"
@@ -16,7 +17,7 @@ export function heroRunAnchor(key: string) {
 
 /**
  * The library's grid. Unfiltered, an index card opens each run of heroes, as in a printed library: a letter, a tier,
- * a difficulty or a price, after the order the reader chose. While a search or a filter is on, the heroes it keeps come first in
+ * a difficulty, a price or a year, after the order the reader chose. While a search or a filter is on, the heroes it keeps come first in
  * the order `matched` ranks them, with the searched part of their names lit, and every other hero follows faded under a
  * line that counts them, so nothing leaves the page; that part folds away with one press. Every card stays mounted in
  * one grid and only moves by its CSS order and fades by its cell, so typing never rebuilds the cards or reloads their
@@ -32,6 +33,8 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
   standings,
   prices,
   pricedBy,
+  releases,
+  datedFirst = false,
   preview,
 }: {
   runs: readonly HeroRun<HeroListItem>[]
@@ -45,6 +48,10 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
   prices: ReadonlyMap<string, HeroPrice>
   /** The currency the library is ordered by, when it is ordered by a price: every card then shows its price. */
   pricedBy?: HeroPriceCurrency
+  /** When each hero came out in the market being read, by hero id. */
+  releases: ReadonlyMap<string, Release>
+  /** Whether the library is ordered by release: every card then shows its date in place of the roles. */
+  datedFirst?: boolean
   /** Whether resting the pointer on a card opens its preview: only on a wide screen with a mouse. */
   preview: boolean
 }) {
@@ -66,6 +73,7 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
             {label !== null && (
               <div id={heroRunAnchor(key)} className="wiki-hero-letter" data-label={labelKind} aria-hidden="true">
                 {currency && <GameCurrencyIcon currency={currency} className="wiki-hero-letter-currency" />}
+                {labelKind === "year" && <WikiIcon name="season" size={34} className="wiki-hero-letter-calendar" />}
                 <span>{label}</span>
                 <small>
                   {wikiText(locale, `${run.length} tướng`, `${run.length} ${run.length === 1 ? "hero" : "heroes"}`)}
@@ -76,7 +84,18 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
               const rank = place.get(hero.id)
               const keeps = !filtering || rank !== undefined
               const price = prices.get(hero.id)
-              const card = <HeroCard hero={hero} from={from} credit price={price} priceFirst={pricedBy} />
+              const release = releases.get(hero.id)
+              const card = (
+                <HeroCard
+                  hero={hero}
+                  from={from}
+                  credit
+                  price={price}
+                  priceFirst={pricedBy}
+                  release={release}
+                  releaseFirst={datedFirst}
+                />
+              )
               return (
                 <div
                   key={hero.id}
@@ -86,7 +105,7 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
                   hidden={!keeps && !restShown}
                 >
                   {preview ? (
-                    <HeroPreview hero={hero} standing={standings.get(hero.id)} price={price}>
+                    <HeroPreview hero={hero} standing={standings.get(hero.id)} price={price} release={release}>
                       {card}
                     </HeroPreview>
                   ) : (

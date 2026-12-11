@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 import type { HeroMedia } from "./hero-api"
+import type { Release } from "./skin-release"
 import { wikiCatalogParameters, wikiScopeKey, type WikiCatalogScope } from "./wiki-catalog"
 import { wikiGet, wikiGetPages } from "./wiki-api"
 
@@ -45,6 +46,8 @@ export interface SkinEntry {
   head?: HeroMedia
   art?: HeroMedia
   acquisition?: { method: SkinAcquisitionMethod; voucherPrice?: number | null } | null
+  /** When the skin came out in the market being read; absent until recorded (ADR-053). */
+  release?: Release | null
 }
 
 export interface SkinFilterOption {
@@ -87,7 +90,7 @@ export function skinCatalogQuery(scope: WikiCatalogScope) {
       }
     },
     // The largest catalog of the wiki; IndexedDB keeps it whole for the next visit.
-    meta: { storedAnswer: "wiki-skins@2" },
+    meta: { storedAnswer: "wiki-skins@3" },
     staleTime: 60_000,
     retry: 1,
   })

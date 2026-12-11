@@ -28,8 +28,10 @@ public class HeroHistoryPublicController implements HeroHistoryPublicApi {
     @Override
     @GetMapping(path = "/heroes/{heroId}/history", version = "1")
     public ResponseEntity<HeroHistoryView.Public> read(@PathVariable UUID heroId,
-            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale, HttpServletRequest request) {
-        QueryParameters.requireOnly(request, Set.of("locale"));
-        return ResponseEntity.ok().cacheControl(PublicResponses.current()).body(history.published(heroId, locale));
+            @RequestParam(defaultValue = CatalogLocales.DEFAULT) String locale,
+            @RequestParam(defaultValue = "VN") String region, HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of("locale", "region"));
+        return ResponseEntity.ok().cacheControl(PublicResponses.current())
+                .body(history.published(heroId, locale, region));
     }
 }

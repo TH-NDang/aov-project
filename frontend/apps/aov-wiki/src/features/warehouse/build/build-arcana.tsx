@@ -1,26 +1,28 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { arcanaGroupLabel } from "@aov/ui/components/warehouse/arcana-cards"
+import { ArcanaMark } from "@aov/ui/components/arcana-mark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText } from "../../../context/wiki-context"
 import {
   ARCANA_PAGE_SLOTS,
-  addPieces,
-  byColor,
-  clearColor,
-  colorCount,
-  fillColor,
-  pageTotals,
-  readArcanaPage,
-  removePieces,
-  writeArcanaPage,
-  type PageArcana,
-  type PagePiece,
-} from "./arcana-page-model"
-import { ARCANA_COLORS, ARCANA_FAMILIES, arcanaRows, type ArcanaColor, type WarehouseArcana } from "../use-item-catalog"
-import { arcanaFamilyName, arcanaStatName, ArcanaStatLines } from "../warehouse-arcana"
+  addArcana,
+  arcanaChoices,
+  arcanaPlaced,
+  arcanaRoom,
+  clearArcanaColor,
+  fillArcana,
+  openArcanaColor,
+  removeArcana,
+  type ArcanaColorOf,
+  type ArcanaPiece,
+} from "@aov/ui/lib/arcana-page"
+import { byColor, colorsOf, pageTotals, readArcanaPage, writeArcanaPage, type PageArcana } from "./arcana-page-model"
+import { ARCANA_SYMBOLS, arcanaSymbolLabel } from "@aov/ui/lib/arcana-symbols"
+import { ARCANA_COLORS, arcanaRows, type ArcanaColor, type WarehouseArcana } from "../use-item-catalog"
+import { arcanaStatName, ArcanaStatLines } from "../warehouse-arcana"
 import { WarehouseArtwork } from "../warehouse-artwork"
-import { ArcanaColorArt, arcanaColorName } from "../warehouse-parts"
+import { ArcanaColorArt, arcanaColorName, ArcanaSymbolArt } from "../warehouse-parts"
 import { warehouseStatLabel, warehouseStatValue, type PublishedWarehouseRecord } from "../../../lib/warehouse-types"
 import "./build-arcana.css"
 
@@ -53,10 +55,10 @@ export function BuildArcana({
   const { locale } = useWikiContext()
   const text = (vi: string, en: string) => wikiText(locale, vi, en)
   const { tier, pool, arcana } = useMemo(() => pageArcanaOf(entries), [entries])
+  const colorOf = useMemo(() => colorsOf(arcana), [arcana])
   const page = readArcanaPage(value, arcana)
-  const open = (from: PagePiece[]) => ARCANA_COLORS.find((key) => colorCount(from, arcana, key) < ARCANA_PAGE_SLOTS)
   const [chosen, setChosen] = useState<ArcanaColor>()
-  const color = chosen ?? open(page) ?? "RED"
+  const color = chosen ?? openArcanaColor(page, colorOf) ?? "RED"
   // The arcana a reader picked on the board: the picker opens its color and brings its row into view for a moment.
   const [focused, setFocused] = useState<string | null>(null)
   const focus = (entry: WarehouseArcana) => {
@@ -66,10 +68,10 @@ export function BuildArcana({
   }
 
   /** Writes the page; a color that just filled up hands the picker to the next color with room. */
-  const write = (next: PagePiece[]) => {
+  const write = (next: ArcanaPiece[]) => {
     onChange(writeArcanaPage(next) || null)
-    if (colorCount(next, arcana, color) === ARCANA_PAGE_SLOTS && colorCount(page, arcana, color) < ARCANA_PAGE_SLOTS)
-      setChosen(open(next) ?? color)
+    if (arcanaRoom(next, colorOf, color) === 0 && arcanaRoom(page, colorOf, color) > 0)
+      setChosen(openArcanaColor(next, colorOf, color) ?? color)
   }
 
   if (!pool.length) return null
@@ -80,17 +82,18 @@ export function BuildArcana({
           page={page}
           pool={pool}
           arcana={arcana}
+          colorOf={colorOf}
           color={color}
           onColor={setChosen}
           onFocus={focus}
           onChange={write}
         />
         <ArcanaPicker
+          color={color}
           rows={arcanaRows(pool, { color, tier: String(tier), stats: [] }, locale)}
           title={arcanaGroupLabel(color, tier, locale)}
           page={page}
-          arcana={arcana}
-          free={ARCANA_PAGE_SLOTS - colorCount(page, arcana, color)}
+          colorOf={colorOf}
           focused={focused}
           onChange={write}
         />
@@ -105,42 +108,42 @@ function ArcanaBoard({
   page,
   pool,
   arcana,
+  colorOf,
   color,
   onColor,
   onFocus,
   onChange,
 }: {
-  page: PagePiece[]
+  page: ArcanaPiece[]
   pool: WarehouseArcana[]
   arcana: PageArcana[]
+  colorOf: ArcanaColorOf
   color: ArcanaColor
   onColor: (color: ArcanaColor) => void
   onFocus: (entry: WarehouseArcana) => void
-  onChange: (page: PagePiece[]) => void
+  onChange: (page: ArcanaPiece[]) => void
 }) {
   const { locale } = useWikiContext()
   const text = (vi: string, en: string) => wikiText(locale, vi, en)
   return (
     <div className="wiki-arcana-board">
       {ARCANA_COLORS.map((key) => {
-        const placed = colorCount(page, arcana, key)
+        const placed = arcanaPlaced(page, colorOf, key)
         const name = arcanaColorName(key, locale)
         // One group per arcana, as wide as its pieces: ten identical pictures would not say which arcana they are.
-        const groups = page.flatMap((piece) => {
-          const entry = pool.find((candidate) => candidate.code === piece.code)
+        // Arcana that look alike sit side by side, as everywhere else.
+        const groups = byColor(page, arcana).flatMap((piece) => {
+          const entry = pool.find((candidate) => candidate.code === piece.id)
           return entry?.content.color === key ? [{ entry, count: piece.count }] : []
         })
         const free = ARCANA_PAGE_SLOTS - placed
-        // The color's own gem lights its line: blurred into a glow on the left, faint and tilted on the right.
-        const gem = pool.find((entry) => entry.content.color === key)
         return (
           <section key={key} className="wiki-arcana-board-line" data-active={key === color || undefined}>
-            {gem && (
-              <span className="wiki-arcana-board-backdrop" aria-hidden="true">
-                <WarehouseArtwork entry={gem} kind="arcana" className="wiki-arcana-board-glow" />
-                <WarehouseArtwork entry={gem} kind="arcana" className="wiki-arcana-board-mark" />
-              </span>
-            )}
+            {/* The color's own mark lights its line: blurred into a glow on the left, faint and tilted on the right. */}
+            <span className="wiki-arcana-board-backdrop" aria-hidden="true">
+              <ArcanaMark color={key} className="wiki-warehouse-art wiki-arcana-board-glow" />
+              <ArcanaMark color={key} className="wiki-warehouse-art wiki-arcana-board-mark" />
+            </span>
             <div className="wiki-arcana-board-head">
               <button
                 type="button"
@@ -148,7 +151,7 @@ function ArcanaBoard({
                 onClick={() => onColor(key)}
                 aria-label={text(`Chọn ngọc ${name}`, `Pick ${name.toLowerCase()} arcana`)}
               >
-                <ArcanaColorArt color={key} entries={pool} />
+                <ArcanaColorArt color={key} />
                 {name}
                 <small>
                   {placed}/{ARCANA_PAGE_SLOTS}
@@ -158,7 +161,7 @@ function ArcanaBoard({
                 <button
                   type="button"
                   className="wiki-arcana-board-clear"
-                  onClick={() => onChange(clearColor(page, arcana, key))}
+                  onClick={() => onChange(clearArcanaColor(page, colorOf, key))}
                   aria-label={text(`Bỏ hết ngọc ${name}`, `Remove all ${name.toLowerCase()} arcana`)}
                   title={text(`Bỏ hết ngọc ${name}`, `Remove all ${name.toLowerCase()} arcana`)}
                 >
@@ -223,28 +226,33 @@ function ArcanaBoard({
   )
 }
 
-/** The top-tier arcana of one color, each with how many of it the page holds. */
+/**
+ * The top-tier arcana of one color by the symbol of their picture, each with how many of it the page holds. A full
+ * color offers nothing new: only its placed arcana stay, to be taken off, as the shared page rules say.
+ */
 function ArcanaPicker({
+  color,
   rows,
   title,
   page,
-  arcana,
-  free,
+  colorOf,
   focused,
   onChange,
 }: {
+  color: ArcanaColor
   rows: ReturnType<typeof arcanaRows>
   title: string
-  page: PagePiece[]
-  arcana: PageArcana[]
-  free: number
+  page: ArcanaPiece[]
+  colorOf: ArcanaColorOf
   /** The arcana picked on the board, brought into view and marked for a moment. */
   focused: string | null
-  onChange: (page: PagePiece[]) => void
+  onChange: (page: ArcanaPiece[]) => void
 }) {
   const { locale } = useWikiContext()
   const text = (vi: string, en: string) => wikiText(locale, vi, en)
   const section = useRef<HTMLElement>(null)
+  const free = arcanaRoom(page, colorOf, color)
+  const offered = arcanaChoices(rows, page, colorOf, color, (row) => row.entry.code)
   useEffect(() => {
     if (!focused) return
     const row = section.current?.querySelector<HTMLElement>(`[data-code="${CSS.escape(focused)}"]`)
@@ -257,14 +265,22 @@ function ArcanaPicker({
         {title}
         <small>{free ? text(`còn ${free} ô`, `${free} slots free`) : text("đã đủ 10 viên", "all 10 filled")}</small>
       </h3>
-      {ARCANA_FAMILIES.map((family) => {
-        const members = rows.filter((row) => row.family === family)
+      {!free && (
+        <p className="wiki-arcana-picker-full">
+          {text("Bớt một viên để chọn loại khác.", "Take a piece off to pick another arcana.")}
+        </p>
+      )}
+      {ARCANA_SYMBOLS[color].map((symbol) => {
+        const members = offered.filter((row) => row.symbol === symbol)
         if (!members.length) return null
         return (
-          <div key={family} className="wiki-arcana-picker-group">
-            <h4>{arcanaFamilyName(family, locale)}</h4>
+          <div key={symbol} className="wiki-arcana-picker-group">
+            <h4>
+              <ArcanaSymbolArt color={color} symbol={symbol} />
+              {arcanaSymbolLabel(color, symbol, locale)}
+            </h4>
             {members.map(({ entry }) => {
-              const count = page.find((piece) => piece.code === entry.code)?.count ?? 0
+              const count = page.find((piece) => piece.id === entry.code)?.count ?? 0
               const name = arcanaStatName(entry, locale)
               return (
                 <div
@@ -278,7 +294,7 @@ function ArcanaPicker({
                     type="button"
                     className="wiki-arcana-pick-main"
                     disabled={!free}
-                    onClick={() => onChange(addPieces(page, arcana, entry.code))}
+                    onClick={() => onChange(addArcana(page, colorOf, entry.code))}
                     aria-label={text(`Thêm một viên ${name}`, `Add one ${name}`)}
                   >
                     <WarehouseArtwork entry={entry} kind="arcana" />
@@ -288,7 +304,7 @@ function ArcanaPicker({
                     <button
                       type="button"
                       disabled={!count}
-                      onClick={() => onChange(removePieces(page, entry.code))}
+                      onClick={() => onChange(removeArcana(page, entry.code))}
                       aria-label={text(`Bớt một viên ${name}`, `One fewer ${name}`)}
                     >
                       <WikiIcon name="minus" size={16} />
@@ -297,7 +313,7 @@ function ArcanaPicker({
                     <button
                       type="button"
                       disabled={!free}
-                      onClick={() => onChange(addPieces(page, arcana, entry.code))}
+                      onClick={() => onChange(addArcana(page, colorOf, entry.code))}
                       aria-label={text(`Thêm một viên ${name}`, `Add one ${name}`)}
                     >
                       <WikiIcon name="plus" size={16} />
@@ -307,7 +323,7 @@ function ArcanaPicker({
                     type="button"
                     className="wiki-arcana-pick-fill"
                     disabled={free < 2}
-                    onClick={() => onChange(fillColor(page, arcana, entry.code))}
+                    onClick={() => onChange(fillArcana(page, colorOf, entry.code))}
                     title={text(`Lắp ${name} vào mọi ô còn trống`, `Fill every free slot with ${name}`)}
                   >
                     {text("Lắp kín", "Fill")}
@@ -331,7 +347,7 @@ function PageSummary({
   onClear,
   text,
 }: {
-  page: PagePiece[]
+  page: ArcanaPiece[]
   pool: WarehouseArcana[]
   arcana: PageArcana[]
   onFocus: (entry: WarehouseArcana) => void
@@ -370,10 +386,10 @@ function PageSummary({
         <>
           <ul className="wiki-arcana-placed">
             {byColor(page, arcana).map((piece) => {
-              const entry = pool.find((candidate) => candidate.code === piece.code)
+              const entry = pool.find((candidate) => candidate.code === piece.id)
               return (
                 entry && (
-                  <li key={piece.code}>
+                  <li key={piece.id}>
                     <button
                       type="button"
                       onClick={() => onFocus(entry)}

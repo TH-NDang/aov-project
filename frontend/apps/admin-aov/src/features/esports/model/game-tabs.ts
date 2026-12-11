@@ -8,7 +8,7 @@ import type { TimingIssue } from "./timing-issues"
 import { youtubeVideoId } from "./vod"
 
 /** What a tab of a game draws beside its number, the most pressing first; nothing for a published, unchanged game. */
-export type GameMark = "attention" | "unplaced" | "recording" | "ready"
+export type GameMark = "attention" | "changed" | "unplaced" | "recording" | "ready"
 export type GameTab = {
   id: string
   number: number
@@ -44,9 +44,10 @@ export function gameTabs(
     const own = issues.filter((issue) => issue.gameId === chapter.gameId)
     const changed = progress?.state === "changed"
     const unplaced = hasVideo && !!entry && !isPlaced(entry.content)
-    const mark: GameMark | null =
-      changed || own.length
-        ? "attention"
+    const mark: GameMark | null = own.length
+      ? "attention"
+      : changed
+        ? "changed"
         : unplaced
           ? "unplaced"
           : progress?.state === "recording"

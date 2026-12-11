@@ -36,6 +36,37 @@ export function primaryBranch(set: EnchantmentSet, enchantments: readonly SetEnc
   return slotEnchantment(set, 1, enchantments)?.branchCode ?? null
 }
 
+/** A pick as the pairing rule reads it: its tier and its branch. */
+export type TierPick = { tier: number; branchCode?: string | null }
+
+/**
+ * Whether a secondary pick goes with the tier I in the first secondary place: the tier II of its branch, or a tier I of
+ * another branch. Two tier II never stand together, nor two tier I of one branch.
+ */
+export const pairsWith = (first: TierPick, other: TierPick) =>
+  other.tier === 2 ? other.branchCode === first.branchCode : other.tier === 1 && other.branchCode !== first.branchCode
+
+/**
+ * What a secondary place offers, branch by branch with the tier each gives there. The first place (0) takes a tier I of
+ * any branch but the primary one. The second (1) opens once the first holds a pick and takes what pairs with it: the
+ * tier II of its branch, then a tier I of each other branch. Every screen that sets secondary emblems asks this, so
+ * none offers a pick the game refuses.
+ */
+export function secondaryOffer(
+  place: 0 | 1,
+  primary: string | null | undefined,
+  first: TierPick | null | undefined,
+  branches: readonly string[],
+): { branch: string; tier: number }[] {
+  const others = branches.filter((code) => code !== primary)
+  if (place === 0) return others.map((branch) => ({ branch, tier: 1 }))
+  if (!first) return []
+  return [
+    ...(first.branchCode && others.includes(first.branchCode) ? [{ branch: first.branchCode, tier: 2 }] : []),
+    ...others.filter((branch) => branch !== first.branchCode).map((branch) => ({ branch, tier: 1 })),
+  ]
+}
+
 /** The tier a secondary slot takes: the second is tier II when it shares the first one's branch. */
 export function secondaryTier(
   set: EnchantmentSet,
@@ -43,8 +74,8 @@ export function secondaryTier(
   branchCode: string,
   enchantments: readonly SetEnchantment[],
 ) {
-  if (slot === 4) return 1
-  return slotEnchantment(set, 4, enchantments)?.branchCode === branchCode ? 2 : 1
+  const first = slotEnchantment(set, 4, enchantments)
+  return slot === 5 && first && pairsWith(first, { tier: 2, branchCode }) ? 2 : 1
 }
 
 /** What a slot may hold now: the primary branch's tier, or a secondary branch's allowed tier. */

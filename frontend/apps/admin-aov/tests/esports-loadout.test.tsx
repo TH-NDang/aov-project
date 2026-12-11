@@ -34,8 +34,11 @@ const emblem = (code: string, name: string, branchCode: string, tier: number): R
   tier,
 })
 const stones = {
-  attack: stone("r-ad", "Đỏ III Công vật lý/Xuyên giáp", "RED"),
-  crit: stone("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED"),
+  attack: {
+    ...stone("r-ad", "Đỏ III Công vật lý/Xuyên giáp", "RED"),
+    statKeys: ["physical-attack", "armor-penetration"],
+  },
+  crit: { ...stone("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED"), statKeys: ["critical-chance"] },
   health: stone("p-hp", "Tím III Máu tối đa", "PURPLE"),
   armor: stone("g-armor", "Xanh III Giáp", "GREEN"),
   magic: stone("r1-ap", "ĐỎ I CÔNG PHÉP/TỐC ĐÁNH", "RED", 1),
@@ -338,6 +341,17 @@ test("arcana and emblems are picked on pictures and their status follows what is
     assert.equal(document.querySelector('[data-stone="p-hp"]'), null, "only the stones of the colour opened")
     assert.equal(document.querySelector('[aria-label="Cấp ngọc"]'), null, "no switch offers a lower tier")
     assert.match(document.querySelector('[data-stone="r-ad"]')!.textContent ?? "", /Công vật lý\/Xuyên giáp/)
+    const red = document.querySelector('[aria-label="Chọn ngọc Đỏ"]')!
+    assert.deepEqual(
+      [...red.querySelectorAll("[data-stone]")].map((tile) => tile.getAttribute("data-stone")),
+      ["r-crit", "r-ad"],
+      "stones that look alike sit together in the game's order",
+    )
+    assert.deepEqual(
+      [...red.querySelectorAll("p")].map((heading) => heading.textContent),
+      ["Tỷ lệ chí mạng", "Công vật lý"],
+      "each group is named by the stats its stones share",
+    )
 
     await click('[data-stone="r-ad"]')
     assert.deepEqual(kept.latest.arcana.entries, [
@@ -474,6 +488,46 @@ test("a lower-tier stone recorded earlier stays listed and can be removed, thoug
     assert.match(earlier?.textContent ?? "", /Công phép\/Tốc đánh.*cấp I/)
     await click('[aria-label="Bỏ Công phép/Tốc đánh"]')
     assert.deepEqual(kept.latest.arcana.entries, [])
+  })
+})
+
+test("recorded stones are listed as the picker groups them, whatever order they were recorded in", async () => {
+  await withDom(async ({ document, render }) => {
+    const { kept, Host } = await loadoutOf(
+      participant("MID", {
+        arcana: {
+          status: "PARTIAL",
+          entries: [
+            { selection: { id: "r-ad", name: stones.attack.name }, color: "RED", count: 5 },
+            { selection: { id: "r-crit", name: stones.crit.name }, color: "RED", count: 5 },
+          ],
+        },
+      }),
+    )
+    await render(<Host />)
+    const lines = [...document.querySelectorAll('[data-arcana="RED"] li [title]')].map((line) => line.textContent)
+    assert.deepEqual(lines, ["Tỉ lệ chí mạng", "Công vật lý/Xuyên giáp"])
+    assert.deepEqual(ids(kept.latest.arcana.entries), ["r-ad", "r-crit"], "the record keeps its own order")
+    assert.ok(document.querySelector('[data-arcana="RED"] [data-arcana-mark="RED"]'), "the colour shows its mark")
+  })
+})
+
+test("a full colour lays out no other stone, and stepping one down offers them again", async () => {
+  await withDom(async ({ document, render, click }) => {
+    const { Host } = await loadoutOf(
+      participant("MID", {
+        arcana: {
+          status: "PARTIAL",
+          entries: [{ selection: { id: "r-ad", name: stones.attack.name }, color: "RED", count: 10 }],
+        },
+      }),
+    )
+    await render(<Host />)
+    assert.equal(document.querySelector('[data-color="RED"]'), null, "a full colour opens nothing")
+    assert.ok(document.querySelector('[data-arcana="RED"][data-full]'))
+    await click('[aria-label="Bớt một viên Công vật lý/Xuyên giáp"]')
+    await click('[data-color="RED"]')
+    assert.ok(document.querySelector('[data-stone="r-crit"]'), "with a slot free the other stones are offered")
   })
 })
 

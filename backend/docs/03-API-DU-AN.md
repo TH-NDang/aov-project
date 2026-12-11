@@ -574,7 +574,8 @@ Response có cấu trúc:
 Entry = {
   heroId, heroCode, heroName, heroHead?, skinKey, name, actualLocale?, rarityCode?,
   badge?: {code, name, actualLocale, icon?, group?}, portrait?, head?, art?,
-  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER, voucherPrice?}
+  acquisition?: {method: VOUCHER|EVENT|NOT_OPEN|OTHER, voucherPrice?},
+  release?: {releasedOn, datePrecision: DAY|MONTH|YEAR, sourceUrl?}
 }
 ```
 
@@ -584,7 +585,10 @@ thì dùng mã. Wiki lọc theo bậc đọc từ tiền tố mã nhãn (`a`, `s
 có bậc vừa có chủ đề (S+ AOV Day 2024, SS Giáp Thìn) được xếp vào nhóm chủ đề (V106). `acquisition` là bước cửa hàng
 đã duyệt mới nhất của trang phục ở thị trường `region` tính đến hôm nay, như trang tướng đọc (mục cửa hàng tướng); bước
 `UNKNOWN` hoặc chưa có bước nào trả null. Thời điểm danh mục chọn (mùa, variant) không đổi cách sở hữu. Sửa cửa hàng
-ghi audit `HERO_SHOP`, một loại aggregate làm mới cache danh mục.
+ghi audit `HERO_SHOP`, một loại aggregate làm mới cache danh mục. `release` là ngày trang phục ra mắt ở thị trường
+`region` ([ADR-053](adr/ADR-053-ngay-ra-mat-tuong-va-trang-phuc.md)); `releasedOn` là ngày 1 của tháng hoặc năm khi
+`datePrecision` là `MONTH` hoặc `YEAR`; chưa ghi thì không có trường này. Wiki xếp thư viện theo tháng ra mắt và đưa các
+trang phục mới ra mắt lên ảnh bìa từ trường này.
 
 Các trường ảnh dùng `MediaAssetReference`; ảnh thiếu, chưa có phiên bản hoặc không còn dùng được trả
 `null`. Ảnh bậc được chọn từ đúng bản dịch của nhãn, không thay bằng icon của ngôn ngữ khác nếu nhãn
@@ -2052,6 +2056,70 @@ Công khai. Tướng chưa xuất bản trả 404 `HERO_NOT_FOUND`; `locale` sai
 theo `locale` và ngôn ngữ dự phòng thường dùng (`locale` là ngôn ngữ thật của lời); ảnh không còn dùng được bị bỏ qua.
 Wiki gộp các mục này với lần ra mắt và các đợt làm lại đọc từ `GET /heroes/{heroId}/changes`.
 
+Tham số `region` (mặc định `VN`) chọn thị trường của `release`: ngày tướng ra mắt ở thị trường đó
+`{releasedOn, datePrecision, sourceUrl?}`, không có khi chưa ghi (mục 39e); `sourceUrl` là nguồn đầu tiên không phải
+nguồn đối chiếu. Response là `{items, release?}`.
+
+### 39e. Ngày ra mắt của tướng và trang phục
+
+[ADR-053](adr/ADR-053-ngay-ra-mat-tuong-va-trang-phuc.md).
+
+```http
+GET /api/wiki/v1/admin/heroes/{heroId}/releases?region=VN
+```
+
+Quyền `catalog:read`. Trả `{region, hero?, skins: [Item]}`, `hero` là ngày của chính tướng (null khi chưa ghi), `skins`
+theo `skinKey`. `Item = {heroId, skinKey?, releasedOn, datePrecision, sources: [Source], note?, reviewedAt?, version,
+updatedAt}`, `Source = {kind, url, note?}` với `kind` là `PATCH_NOTE`, `OFFICIAL_POST`, `OFFICIAL_VIDEO`, `CROSS_CHECK`
+hoặc `OTHER`. `reviewedAt` null là ngày còn chờ duyệt.
+
+```http
+GET /api/wiki/v1/admin/hero-releases?region=VN
+```
+
+Quyền `catalog:read`. Mọi ngày đã ghi của một thị trường cho trang duyệt của Admin: `{region, items: [Item]}`, xếp theo
+`heroId` rồi `skinKey` (ngày của chính tướng trước).
+
+```http
+PUT    /api/wiki/v1/admin/heroes/{heroId}/releases/hero?region=VN
+PUT    /api/wiki/v1/admin/heroes/{heroId}/releases/skins/{skinKey}?region=VN
+DELETE /api/wiki/v1/admin/heroes/{heroId}/releases/hero?region=VN&expectedVersion=N
+DELETE /api/wiki/v1/admin/heroes/{heroId}/releases/skins/{skinKey}?region=VN&expectedVersion=N
+```
+
+Quyền `hero:write`, có hiệu lực ngay, không cần xuất bản lại tướng. PUT nhận
+`{releasedOn, datePrecision?, sources?: [{kind, url, note?}], note?, reviewed, expectedVersion?}` và trả `Item`: lần ghi
+đầu không gửi `expectedVersion`, lần sửa gửi đúng `version` đã đọc. `reviewed: true` ghi luôn dấu đã duyệt cho người
+sửa; `false` để ngày chờ duyệt. DELETE trả 204.
+
+- `datePrecision` mặc định `DAY`; `MONTH` và `YEAR` lưu `releasedOn` về ngày 1 của tháng hoặc năm.
+- Tối đa 8 nguồn, mỗi `url` (tối đa 2048 ký tự) là link http(s) và chỉ có một lần, `note` của nguồn tối đa 200 ký
+  tự; `note` của ngày tối đa 500 ký tự. `region` phải là 2–16 chữ in hoa. Sai trả 422 `HERO_INVALID_CONTENT`.
+- Đã có ngày mà không gửi hoặc gửi sai `expectedVersion` trả 409 `HERO_RELEASE_CONFLICT`; chưa có ngày mà gửi
+  `expectedVersion`, hoặc DELETE ngày chưa có, trả 404 `HERO_RELEASE_NOT_FOUND`. Tướng không tồn tại trả 404
+  `HERO_NOT_FOUND`; trang phục không thuộc tướng trả 404 `HERO_SKIN_NOT_FOUND`.
+- Mỗi lần ghi, xóa có audit `HERO_RELEASE_SAVED`, `HERO_RELEASE_REMOVED` (aggregate `HERO_RELEASE`).
+
+```http
+PUT /api/wiki/v1/admin/heroes/{heroId}/releases/hero/review?region=VN
+PUT /api/wiki/v1/admin/heroes/{heroId}/releases/skins/{skinKey}/review?region=VN
+```
+
+Quyền `hero:write`. Nhận `{reviewed, expectedVersion}`: `true` đánh dấu đã đối chiếu với nguồn, `false` đưa về chờ
+duyệt; ngày và nguồn giữ nguyên. Trả `Item`. Ngày chưa có trả 404 `HERO_RELEASE_NOT_FOUND`, sai `expectedVersion` trả
+409 `HERO_RELEASE_CONFLICT`. Audit `HERO_RELEASE_REVIEWED` `{region, skinKey?, reviewed}`.
+
+```http
+POST /api/wiki/v1/admin/hero-releases/import?region=VN
+```
+
+Quyền `hero:write`. Nhận `{replace, releases: [{heroId, skinKey?, releasedOn, datePrecision?, sources?, note?}]}`, 1–500
+dòng của một thị trường, ghi trong một transaction. Dòng chưa có thì tạo; dòng đã ghi giống hệt (cả nguồn) tính là không
+đổi và giữ dấu duyệt; dòng đã ghi khác chỉ được sửa khi `replace` là `true`, nếu không thì bỏ qua. Dòng được tạo hoặc
+sửa chờ duyệt. Trả `{created, updated, unchanged, skipped}`.
+Một tướng hoặc trang phục xuất hiện hai lần trả 422 `HERO_INVALID_CONTENT`; tướng hay trang phục không có thật trả 404
+như trên và không ghi gì. Mỗi tướng có dòng được ghi có một audit `HERO_RELEASES_IMPORTED` `{region, releases}`.
+
 ---
 
 ## 40. Item/Arcana/... patch changes
@@ -2879,6 +2947,7 @@ Không truyền bộ lọc thì giữ hành vi cũ.
 ```http
 GET /api/wiki/v1/heroes/{heroId}/shop?region=VN&at=2026-09-20
 GET /api/wiki/v1/hero-prices?region=VN
+GET /api/wiki/v1/hero-releases?region=VN
 GET /api/wiki/v1/admin/heroes/{heroId}/shop?region=VN
 PUT /api/wiki/v1/admin/heroes/{heroId}/shop?region=VN
 PUT /api/wiki/v1/admin/heroes/{heroId}/shop/skins/{skinKey}?region=VN
@@ -2901,6 +2970,12 @@ DELETE /api/wiki/v1/admin/heroes/{heroId}/shop/skins/{skinKey}/{capturedOn}?regi
 một tướng trả, để thư viện tướng hiện giá trong khung xem nhanh và xếp theo giá vàng hay quân huy. Trả `{region, at,
 prices: [{heroId, availability, goldPrice, voucherPrice, capturedOn}]}`, mỗi tướng một dòng, không phân trang. Mốc còn
 chờ xem lại không tính; tướng chưa có mốc đã xác nhận không có dòng. Chỉ nhận `region`; tham số lạ trả 400.
+
+`GET /hero-releases?region=VN` công khai (10/12/2026, ADR-053): ngày ra mắt của mọi tướng trong thị trường cho thư
+viện tướng, `{region, releases: [{heroId, releasedOn, datePrecision, sourceUrl}]}`, xếp theo `heroId`, không phân
+trang. Tướng nhiều dạng có một dòng cho mỗi dạng, theo id của dạng; tướng chưa ghi ngày không có dòng. `sourceUrl` là
+nguồn đầu tiên mà ngày dựa vào, không bao giờ là nguồn đối chiếu, và bị bỏ khi không có. Chỉ nhận `region`; tham số lạ
+hay mã thị trường sai trả 400.
 
 `price` là `null` khi chưa có thông tin. PUT giá nhận `availability` (bắt buộc), `goldPrice`, `voucherPrice`, `capturedOn` (mặc định hôm nay), `needsReview`, `note`. PUT trang phục nhận `method` (bắt buộc), `voucherPrice` (chỉ giữ khi `VOUCHER`), `eventName` (chỉ giữ khi `EVENT`), `capturedOn`, `needsReview`, `note`. Giá trị lạ trả 422, tướng hoặc trang phục không tồn tại trả 404.
 
@@ -3511,9 +3586,11 @@ GET `/api/wiki/v1/videos` (công khai)
   `patchVariantId` là variant đó (thường là video của tướng), theo `publishedOn` rồi `publishedAt` cũ trước, dòng không
   có ngày xếp cuối. Client tự chia trước và sau phát hành theo `markets` của patch.
 - Mỗi dòng có thêm `publishedAt` (thời điểm đăng) và `locale` (ngôn ngữ của video) khi biết.
+- `subjectKind=GAME_MODE` (09/12/2026, V108) nhận id chế độ chơi (trường `id` của GET `/game-modes/{code}`) và trả
+  video giới thiệu, hướng dẫn cách chơi của chế độ đó; mục đích hợp lệ: `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `OTHER`.
 
 Các API quản trị đều cần `catalog:read`. Ghi cần `hero:write` (tướng, trang phục), `item:write`,
-`enchantment:write`, `arcana:write`, `spell:write` hoặc `patch:write` (video của patch). Đưa video vào hoặc ra khỏi `PUBLISHED` cần thêm
+`enchantment:write`, `arcana:write`, `spell:write`, `patch:write` (video của patch) hoặc `gamemode:write` (video của chế độ chơi). Đưa video vào hoặc ra khỏi `PUBLISHED` cần thêm
 capability `:publish` tương ứng; thiếu quyền trả 403.
 
 GET `/api/wiki/v1/admin/videos`
@@ -3523,7 +3600,8 @@ GET `/api/wiki/v1/admin/videos`
 
 GET `/api/wiki/v1/admin/videos/subjects`
 - Query: `locale`, mặc định `vi-VN`. Trả `{items: [{kind, id, key, code, name, aliases}]}` cho mọi mục có thể
-  gắn video, kể cả mọi patch variant (`kind=PATCH`, `code` là mã patch, `name` là tiêu đề patch). `aliases` gồm tên cũ và mã cũ, dùng để so khớp dữ liệu nhập.
+  gắn video, kể cả mọi patch variant (`kind=PATCH`, `code` là mã patch, `name` là tiêu đề patch) và mọi chế độ chơi
+  (`kind=GAME_MODE`, `code` là mã chế độ, `name` lấy từ revision mới nhất kể cả nháp). `aliases` gồm tên cũ và mã cũ, dùng để so khớp dữ liệu nhập.
 
 POST `/api/wiki/v1/admin/videos` và PUT `/api/wiki/v1/admin/videos/{id}`
 - Body: `subjectKind`, `subjectId`, `subjectKey`, `purpose`, `title`, `note`, `url`, `startSeconds`,
@@ -3564,8 +3642,8 @@ GET `/api/wiki/v1/game-modes`
   `art`, `hasGuide`, `hasMap`.
 
 GET `/api/wiki/v1/game-modes/{code}`
-- Trả chế độ đã xuất bản: card + `rules`, `heroes`, `specialItems`, `sources`, `publishedAt`. 404 khi chưa
-  xuất bản.
+- Trả chế độ đã xuất bản: `id` (09/12/2026, dùng để đọc video của chế độ) + card + `rules`, `heroes`,
+  `specialItems`, `sources`, `publishedAt`. 404 khi chưa xuất bản.
 
 GET `/api/wiki/v1/game-modes/{code}/map`
 - Trả bản đồ chiến trường đã xuất bản: `{modeCode, modeName, contentLocale, revisionId, publishedAt, content,

@@ -100,7 +100,7 @@ function MatchView({ access }: { access: Access }) {
       ),
     [setParams, location.state],
   )
-  const onConsumeLink = useCallback(() => setParam({ game: null, t: null, view: null }), [setParam])
+  const onConsumeLink = useCallback(() => setParam({ game: null, t: null, view: null, part: null }), [setParam])
   const create = useMutation({
     mutationFn: async ({ number, start }: { seriesId: string; number: number; start: GameStart | null }) => {
       if (!record) throw new Error("Không tìm thấy trận.")
@@ -189,6 +189,7 @@ function MatchView({ access }: { access: Access }) {
       requestedGame={params.get("game")}
       fromLink={linkSecond(params.get("t"))}
       openInfo={params.get("view") === "data"}
+      requestedStep={params.get("part")}
       onConsumeLink={onConsumeLink}
       fullscreen={fullscreen}
       onFullscreen={toggle}

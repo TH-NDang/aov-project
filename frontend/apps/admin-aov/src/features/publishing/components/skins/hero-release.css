@@ -1,0 +1,92 @@
+/* The release line under a hero's price or a skin's tier: date and review mark, then the sources as small links. */
+.rel-line {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.rel-line-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.rel-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: var(--aov-radius-pill);
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.rel-mark-pending {
+  background: var(--aov-warning-soft);
+  color: var(--aov-warning);
+}
+
+.rel-mark-reviewed {
+  background: var(--aov-success-soft);
+  color: var(--aov-success);
+}
+
+.rel-sources-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+}
+/* A long note wraps inside its chip rather than pushing the chip past the card on a phone. */
+.rel-sources-list > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rel-source {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: baseline;
+  gap: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-control);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.rel-source:hover {
+  border-color: var(--ring);
+}
+
+.rel-source-kind {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rel-source-site {
+  min-width: 0;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.rel-source > svg {
+  align-self: center;
+}
+
+/* A cross-check only confirms or contradicts the date, so it reads quieter than the sources the date rests on. */
+.rel-source-cross {
+  border-style: dashed;
+}
+
+.rel-source-cross .rel-source-kind {
+  color: var(--muted-foreground);
+}
+
+.rel-note {
+  overflow-wrap: anywhere;
+}

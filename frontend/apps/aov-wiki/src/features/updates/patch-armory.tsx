@@ -1,0 +1,279 @@
+import { ItemCategoryArtwork } from "@aov/ui/components/item-category-icons"
+import { changeKindLabel } from "@aov/ui/lib/change-kinds"
+import { useState } from "react"
+import { Link } from "react-router"
+import { ChangeKindMark } from "../../components/change-tag"
+import { WikiImage } from "../../components/wiki-image"
+import { useWikiContext, useWikiText } from "../../context/wiki-context"
+import { itemChangeLines, type ItemChangeLine } from "../../lib/item-change-lines"
+import { armoryShelves, keepsArmoryEntry, type ArmoryFilter } from "../../lib/patch-armory"
+import type { PatchChangeRow } from "../../lib/updates-api"
+import { warehouseText, type WarehouseGroup } from "../../lib/warehouse-types"
+import "./patch-armory.css"
+
+/** An armory entry a patch changed, with its picture, its page, its shop group and its place on the page. */
+export interface ArmoryEntry {
+  id: string
+  name: string
+  kind?: string | null
+  image?: string
+  page?: string | null
+  category?: string | null
+  row: PatchChangeRow
+}
+
+/** How many entries a section holds before its filter chips are worth showing. */
+const FILTER_FROM = 8
+
+const MINUS = "−"
+
+type ChipLine = Extract<ItemChangeLine, { kind: "stat" | "gain" | "loss" }>
+type WordLine = Exclude<ItemChangeLine, ChipLine>
+const CHIPS = new Set<ItemChangeLine["kind"]>(["stat", "gain", "loss"])
+
+function Art({ entry }: { entry: ArmoryEntry }) {
+  const art = entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : <span>?</span>
+  return entry.page ? (
+    // The name is the link readers and screen readers use; the picture is a second way to press it.
+    <Link
+      to={entry.page}
+      className="wiki-armory-art"
+      tabIndex={-1}
+      aria-hidden="true"
+      data-blank={!entry.image || undefined}
+    >
+      {art}
+    </Link>
+  ) : (
+    <span className="wiki-armory-art" aria-hidden="true" data-blank={!entry.image || undefined}>
+      {art}
+    </span>
+  )
+}
+
+function Name({ entry }: { entry: ArmoryEntry }) {
+  return entry.page ? <Link to={entry.page}>{entry.name}</Link> : <>{entry.name}</>
+}
+
+/** A stat drawn as its old and new value, or a stat gained or lost as a signed amount, coloured by what it does. */
+function Chip({ line }: { line: ChipLine }) {
+  return (
+    <span className="wiki-armory-chip" data-effect={line.effect} title={line.text}>
+      <span>{line.label}</span>
+      {line.kind === "stat" ? (
+        <>
+          <s>{line.before}</s>
+          <span aria-hidden="true">→</span>
+          <b>{line.after}</b>
+        </>
+      ) : (
+        <b>
+          {line.kind === "gain" ? "+" : MINUS}
+          {line.amount.replace(/^[+−-]/, "")}
+        </b>
+      )}
+    </span>
+  )
+}
+
+/** The lines that are no chip: passives by name, the recipe by its parts, and sentences as written. */
+function Line({ line }: { line: WordLine }) {
+  const text = useWikiText()
+  if (line.kind === "recipe")
+    return (
+      <p className="wiki-armory-recipe">
+        <span>{text("Công thức", "Recipe")}</span>
+        {line.parts.join(" + ")}
+      </p>
+    )
+  if (line.kind === "passive" && line.change !== "changed")
+    return (
+      <p className="wiki-armory-passive" data-change={line.change}>
+        <span>
+          {line.change === "added" ? text("Thêm nội tại", "New passive") : text("Bỏ nội tại", "Removed passive")}
+        </span>
+        {line.name && <b>{line.name}</b>}
+        {line.detail && (
+          <>
+            {line.name ? ": " : ""}
+            {line.detail}
+          </>
+        )}
+      </p>
+    )
+  if (line.kind === "passive")
+    return (
+      <p className="wiki-armory-passive" data-change="changed">
+        <span>{text("Nội tại", "Passive")}</span>
+        {line.detail}
+      </p>
+    )
+  return <p>{line.text}</p>
+}
+
+/** A changed entry: its picture, name and kind, its stats as chips, then its passives, notes and recipe. */
+function ArmoryCard({ entry }: { entry: ArmoryEntry }) {
+  const { locale } = useWikiContext()
+  const lines = itemChangeLines(entry.row.summary)
+  const chips = lines.filter((line): line is ChipLine => CHIPS.has(line.kind))
+  const words = lines.filter((line): line is WordLine => !CHIPS.has(line.kind))
+  // The recipe closes the card, after the passives and the notes.
+  const ordered = [...words.filter((line) => line.kind !== "recipe"), ...words.filter((line) => line.kind === "recipe")]
+  return (
+    <article className="wiki-armory-card" id={entry.id} tabIndex={-1}>
+      <Art entry={entry} />
+      <div className="wiki-armory-card-body" lang={entry.row.actualLocale ?? undefined}>
+        <h4>
+          <Name entry={entry} />
+        </h4>
+        {entry.kind && (
+          <span className="wiki-armory-kind" title={changeKindLabel(entry.kind, locale)}>
+            <ChangeKindMark kind={entry.kind} size={18} />
+            <span className="sr-only">{changeKindLabel(entry.kind, locale)}</span>
+          </span>
+        )}
+        {chips.length > 0 && (
+          <div className="wiki-armory-chips">
+            {chips.map((line, index) => (
+              <Chip key={index} line={line} />
+            ))}
+          </div>
+        )}
+        {ordered.map((line, index) => (
+          <Line key={index} line={line} />
+        ))}
+      </div>
+    </article>
+  )
+}
+
+/**
+ * What a patch changed in one part of the armory, laid out the way players look for it: what came into the shop as
+ * framed cards, what left it as struck-out tiles, then the changed entries grouped as the shop groups them, each with
+ * its stats as chips (old value struck, new value in the colour of what it does). Chips on top filter the shelves.
+ */
+export function PatchArmory({
+  id,
+  title,
+  entries,
+  groups,
+}: {
+  id: string
+  title: string
+  entries: ArmoryEntry[]
+  /** The shop's groups, for items; none for the other parts of the armory. */
+  groups: readonly WarehouseGroup[]
+}) {
+  const { locale } = useWikiContext()
+  const text = useWikiText()
+  const [filter, setFilter] = useState<ArmoryFilter>(null)
+  const order = groups.map((group) => group.code)
+  const shelves = armoryShelves(entries, order)
+  const groupName = (code: string | null) =>
+    code === null
+      ? text("Khác", "Other")
+      : (warehouseText(groups.find((group) => group.code === code)?.translations ?? [], locale)?.name ?? code)
+  const kept = (entry: ArmoryEntry) => keepsArmoryEntry(filter, entry, order)
+  const chips: { key: string; label: string; count: number; value: ArmoryFilter; icon?: string | null }[] = [
+    ...(shelves.added.length
+      ? [{ key: "added", label: text("Mới", "New"), count: shelves.added.length, value: "added" as const }]
+      : []),
+    ...(shelves.removed.length
+      ? [{ key: "removed", label: text("Đã gỡ", "Removed"), count: shelves.removed.length, value: "removed" as const }]
+      : []),
+    ...shelves.groups.map((group) => ({
+      key: group.category ?? "other",
+      label: groupName(group.category),
+      count: group.entries.length,
+      value: { category: group.category },
+      icon: group.category,
+    })),
+  ]
+  const pressed = (value: ArmoryFilter) => JSON.stringify(value) === JSON.stringify(filter)
+  const added = shelves.added.filter(kept)
+  const removed = shelves.removed.filter(kept)
+  const named = groups.length > 0
+
+  return (
+    <section id={id} tabIndex={-1} className="wiki-patch-section" aria-labelledby={`${id}-title`}>
+      <header className="wiki-updates-heading">
+        <h2 id={`${id}-title`}>
+          {title} <small>{entries.length}</small>
+        </h2>
+      </header>
+      {entries.length >= FILTER_FROM && chips.length > 1 && (
+        <div className="wiki-armory-filter" role="group" aria-label={text("Lọc", "Filter")}>
+          <button type="button" aria-pressed={filter === null} onClick={() => setFilter(null)}>
+            {text("Tất cả", "All")} <b>{entries.length}</b>
+          </button>
+          {chips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              aria-pressed={pressed(chip.value)}
+              onClick={() => setFilter(pressed(chip.value) ? null : chip.value)}
+            >
+              {chip.value === "added" && <ChangeKindMark kind="ADDED" size={16} />}
+              {chip.value === "removed" && <ChangeKindMark kind="REMOVED" size={16} />}
+              {chip.icon && named && <ItemCategoryArtwork code={chip.icon} size={16} />}
+              {chip.label} <b>{chip.count}</b>
+            </button>
+          ))}
+        </div>
+      )}
+      {added.length > 0 && (
+        <div className="wiki-armory-shelf">
+          <h3>{text("Món mới", "New")}</h3>
+          <ul className="wiki-armory-new">
+            {added.map((entry) => (
+              <li key={entry.id} id={entry.id} tabIndex={-1}>
+                <Art entry={entry} />
+                <span className="wiki-armory-new-name">
+                  <Name entry={entry} />
+                </span>
+                {named && entry.category && <span className="wiki-armory-new-group">{groupName(entry.category)}</span>}
+                <span className="wiki-armory-new-tag">{text("Mới", "New")}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {removed.length > 0 && (
+        <div className="wiki-armory-shelf">
+          <h3>{text("Bị gỡ khỏi cửa hàng", "Taken out of the shop")}</h3>
+          <ul className="wiki-armory-removed">
+            {removed.map((entry) => (
+              <li key={entry.id} id={entry.id} tabIndex={-1}>
+                <Art entry={entry} />
+                <s>
+                  <Name entry={entry} />
+                </s>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {shelves.groups.map((group) => {
+        const shown = group.entries.filter(kept)
+        if (!shown.length) return null
+        const headed = named || shelves.groups.length > 1 || added.length > 0 || removed.length > 0
+        return (
+          <div className="wiki-armory-shelf" key={group.category ?? "other"}>
+            {headed && (
+              <h3>
+                {named && group.category && <ItemCategoryArtwork code={group.category} size={16} />}
+                {named ? groupName(group.category) : text("Thay đổi", "Changed")}
+                <small>{shown.length}</small>
+              </h3>
+            )}
+            <div className="wiki-armory-grid">
+              {shown.map((entry) => (
+                <ArmoryCard key={entry.id} entry={entry} />
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </section>
+  )
+}

@@ -7,7 +7,14 @@ import {
   type RankPart,
   type RankSkill,
 } from "@aov/ui/lib/skill-rank-values"
-import { formatChangeValue, type HeroChangeItem } from "./wiki-change-format"
+import {
+  directionEffect,
+  rankCellEffects,
+  valueDirection,
+  type ChangeEffect,
+  type FieldPolarity,
+} from "@aov/ui/lib/change-direction"
+import { formatChangeValue, type HeroChangeItem } from "./wiki-change-format.ts"
 
 /** A level's value this short is a plain number, so a row of levels fits a phone as a table. */
 const PLAIN_CELL = 8
@@ -18,6 +25,7 @@ const ENGLISH_RANK_TERMS: [RegExp, string][] = [
   [/Công phép/g, "Ability Power"],
   [/Máu tối đa/g, "Max HP"],
   [/cấp chiêu/g, "ability level"],
+  [/mỗi cấp tướng/g, "per hero level"],
   [/cấp tướng/g, "hero level"],
   [/Cấp (\d+)/g, "Lv $1"],
   [/^Thêm mỗi /, "Per "],
@@ -50,28 +58,22 @@ function formulaSide(parts: RankPart[], side: "before" | "after") {
       // A term only the other side has counts as zero here, and a zero term is not written.
       if (value === null || part[side].every((cell) => cell === null || /^0%?$/.test(cell))) return []
       if (part.key === "base") return [value]
-      return [part.key === "heroLevel" ? `${value} × ${statName(part.key)}` : `${value} ${statName(part.key)}`]
+      if (part.key !== "heroLevel") return [`${value} ${statName(part.key)}`]
+      // vi-only: worded in English with the rest of the formula by rankText
+      return [`(${/^[−-]/.test(value) ? value : `+${value}`} mỗi cấp tướng)`]
     })
   if (!terms.length) return "0"
-  return terms.reduce((text, term) => (/^[−-]/.test(term) ? `${text} − ${term.slice(1)}` : `${text} + ${term}`))
+  // What each hero level adds follows the base in brackets, as the glossary writes it: "90 (+6 per hero level)".
+  return terms.reduce((text, term) =>
+    term.startsWith("(") ? `${text} ${term}` : /^[−-]/.test(term) ? `${text} − ${term.slice(1)}` : `${text} + ${term}`,
+  )
 }
 
-/**
- * A value outside skill levels. The shared wording gives up on a whole value when it cannot read one term, such as the
- * range in "200~396 + 0.3*bonusPhysicalAttack". The terms it can read are still worded, a range takes the dash other
- * notes write it with, and anything else stays as published.
- */
+/** A value outside skill levels: a formula reads the glossary's way, a range takes the dash, anything else stays. */
 function readableValue(value: string | null | undefined, locale: string) {
   const whole = formatChangeValue(value, locale)
   if (!value || whole !== value) return whole
-  let worded = false
-  const terms = value.split(/\s([+-])\s/).map((term, index) => {
-    if (index % 2) return term
-    const read = term ? formatChangeValue(term, locale) : term
-    if (read !== term) worded = true
-    return read.replace(/^(\d+(?:\.\d+)?)~(\d+(?:\.\d+)?)$/, "$1–$2")
-  })
-  return worded ? terms.map((term, index) => (index % 2 && term === "-" ? "−" : term)).join(" ") : value
+  return value.replace(/(\d+(?:\.\d+)?)~(\d+(?:\.\d+)?)/g, "$1–$2")
 }
 
 /** A mechanic's key is sometimes written for readers, such as a skill's name, and sometimes a code like "self-heal". */
@@ -82,6 +84,8 @@ export interface LevelRows {
   before: string[]
   after: string[]
   changed: boolean[]
+  /** What each level's new number did to the hero, where the field says which side helps. */
+  effects: (ChangeEffect | null)[]
 }
 
 /** What a formula adds on top of its base: the share of one stat, the same at every skill level. */
@@ -90,6 +94,7 @@ export interface ShareLine {
   name: string
   before: string
   after: string
+  effect: ChangeEffect | null
 }
 
 export interface LevelTable {
@@ -107,12 +112,16 @@ export type ChangeValues =
 
 const worded = (cells: (string | null)[], locale: string) => cells.map((cell) => rankText(cell, locale))
 
-/** Reads the before and after of a change of one field. `label` is the field's name as the reader sees it. */
+/**
+ * Reads the before and after of a change of one field. `label` is the field's name as the reader sees it; `polarity`
+ * says whether a smaller or a bigger number helps, so each changed level can say what it did to the hero.
+ */
 export function readChangeValues(
   change: Pick<HeroChangeItem, "oldValue" | "newValue">,
   skill: RankSkill | undefined,
   label: string,
   locale: string,
+  polarity: FieldPolarity | null = null,
 ): ChangeValues {
   const ranks = compareSkillRanks(change.oldValue, change.newValue, skill, skill)
   const split = splitSkillRanks(change.oldValue, change.newValue, skill, skill)
@@ -121,6 +130,7 @@ export function readChangeValues(
     before: worded(source.before, locale),
     after: worded(source.after, locale),
     changed: source.changed,
+    effects: rankCellEffects(source.before, source.after, polarity),
   })
   const plain = (source: { before: (string | null)[]; after: (string | null)[] }) =>
     [...source.before, ...source.after].every((cell) => (cell ?? "").length <= PLAIN_CELL)
@@ -151,6 +161,7 @@ export function readChangeValues(
         name: rankText(part.key === "heroLevel" ? rankPartLabel(part.key, label) : `+ ${statName(part.key)}`, locale),
         before: rankText(part.before[0] ?? null, locale),
         after: rankText(part.after[0] ?? null, locale),
+        effect: directionEffect(valueDirection(part.before[0] ?? null, part.after[0] ?? null, 1), polarity),
       })),
     },
   }

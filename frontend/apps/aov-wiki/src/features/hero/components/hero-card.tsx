@@ -10,13 +10,16 @@ import type { HeroListItem } from "../../../lib/hero-api"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroGlyph } from "../../../components/hero-glyph"
 import { heroPriceIn, type HeroPrice, type HeroPriceCurrency } from "../../../lib/hero-order"
+import type { Release } from "../../../lib/skin-release"
+import { releaseFigure } from "../../../components/release-names"
 import { searchMatchRange } from "../model/hero-search-highlight"
 import "./hero-card.css"
 
 /**
  * A hero as a card: the portrait, the name, the roles and the lanes. Roles are written out where the card has room and
  * drawn as marks where it does not; lanes are always marks, named by the filters above the list. While the library is
- * ordered by a price, the price takes the roles' line, that currency first, so a phone reads it without a preview.
+ * ordered by a price, the price takes the roles' line, that currency first, so a phone reads it without a preview; while
+ * it is ordered by release, the date takes that line the same way.
  * Inside a {@link HeroSearchHighlight} the part of the name a search matched is lit. A card draws again only when what
  * it shows changes; a new search redraws the names alone, so typing does not redraw every hero.
  */
@@ -27,6 +30,8 @@ export const HeroCard = memo(function HeroCard({
   credit = false,
   price,
   priceFirst,
+  release,
+  releaseFirst = false,
   onPick,
 }: {
   hero: HeroListItem
@@ -40,6 +45,10 @@ export const HeroCard = memo(function HeroCard({
   price?: HeroPrice
   /** The currency the library is ordered by: the card shows the price in place of the roles, this currency first. */
   priceFirst?: HeroPriceCurrency
+  /** When the hero came out in the market being read; shown only with `releaseFirst`. */
+  release?: Release
+  /** Whether the library is ordered by release: the card shows the date in place of the roles. */
+  releaseFirst?: boolean
   onPick?: () => void
 }) {
   const { href, locale } = useWikiContext()
@@ -68,11 +77,14 @@ export const HeroCard = memo(function HeroCard({
         )
         .join(", ")}`
     : ""
+  const dated = releaseFirst && release ? releaseFigure(release, locale) : ""
+  const releaseLabel = dated ? `${wikiText(locale, "Ra mắt", "Released")}: ${dated}` : ""
   const label = [
     current ? wikiText(locale, `Đang xem: ${hero.name}`, `Currently viewing: ${hero.name}`) : hero.name,
     roles.length ? roleLabel : "",
     positions.length ? positionLabel : "",
     priceLabel,
+    releaseLabel,
     undated,
   ]
     .filter(Boolean)
@@ -131,7 +143,15 @@ export const HeroCard = memo(function HeroCard({
               ))}
             </span>
           ) : null}
-          {!amounts.length && !!roles.length && (
+          {dated && (
+            <span className="wiki-hero-card-price" data-release title={releaseLabel}>
+              <span>
+                <WikiIcon name="season" size={13} />
+                <time dateTime={release!.releasedOn}>{dated}</time>
+              </span>
+            </span>
+          )}
+          {!amounts.length && !dated && !!roles.length && (
             <span className="wiki-hero-card-roles" title={roleLabel}>
               {roles.map((role) => (
                 <span key={role.value}>

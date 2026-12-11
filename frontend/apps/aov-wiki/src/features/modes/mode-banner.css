@@ -75,6 +75,11 @@
   position: absolute;
   z-index: 2;
 }
+/* The featured video sits on the art at the right, where the name never reaches. */
+.wiki-mode-banner-spotlight {
+  position: absolute;
+  z-index: 2;
+}
 
 /* Wide screens: a banner with the list pages' thin border and rounded corners. */
 .wiki-mode-banner[data-layout="wide"] {
@@ -95,6 +100,11 @@
 .wiki-mode-banner[data-layout="wide"] .wiki-mode-banner-credit {
   right: 20px;
   bottom: 18px;
+}
+.wiki-mode-banner[data-layout="wide"] .wiki-mode-banner-spotlight {
+  top: 28px;
+  right: 32px;
+  width: 248px;
 }
 
 /*
@@ -135,6 +145,12 @@
 .wiki-mode-banner[data-layout="compact"] .wiki-mode-banner-credit {
   right: var(--wiki-gutter);
   bottom: 22px;
+}
+/* On a phone the video stands high at the right, under the clear header, while the name holds the foot. */
+.wiki-mode-banner[data-layout="compact"] .wiki-mode-banner-spotlight {
+  top: calc(var(--wiki-header-height) + 12px);
+  right: var(--wiki-gutter);
+  width: 132px;
 }
 
 /* Over a guide's tools the banner stays low: the name and its facts on one band of the art. */

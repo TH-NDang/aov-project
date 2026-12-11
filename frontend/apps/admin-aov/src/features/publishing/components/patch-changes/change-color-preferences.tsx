@@ -142,6 +142,14 @@ export function changeTone(kind: string, colors: ChangeColors): string {
   return "border-border bg-muted/40 text-muted-foreground"
 }
 
+/** A table cell whose number changed: the tint and text of its kind, without the border a badge draws. */
+export function changeCellTone(kind: string, colors: ChangeColors): string {
+  return changeTone(kind, colors)
+    .split(" ")
+    .filter((name) => !name.startsWith("border-"))
+    .join(" ")
+}
+
 export function ChangeColorSettings({ className = "" }: { className?: string }) {
   const { colors, setColor, resetColors } = useChangeColors()
   const fieldId = useId()

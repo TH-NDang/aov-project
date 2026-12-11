@@ -1,6 +1,7 @@
 import { formatPatchValue } from "@aov/ui/lib/patch-value"
 import { referenceInputPlainText } from "@aov/ui/lib/reference-input-dom"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
+import { localeText, type LocaleText } from "@aov/ui/lib/locale-text"
 
 /** The parts of a skill that say how many levels it has, common to the admin and public skill records. */
 export interface RankSkill {
@@ -68,7 +69,10 @@ const rankScalar =
 /** Derive the display from the recorded cells without replacing them with a guessed formula. */
 export function rankSummary(value: unknown, columns?: readonly string[]): string | null {
   if (value === null || value === undefined) return null
-  if (!Array.isArray(value)) return formatPatchValue(clean(String(value)).replace(rankPrefix, ""))
+  if (!Array.isArray(value)) {
+    const text = clean(String(value)).replace(rankPrefix, "")
+    return formulaText(text) ?? formatPatchValue(text)
+  }
   const cells = value.map((item) => clean(String(item ?? "")))
   const parts = cells.map((cell) => cell.replace(rankPrefix, ""))
   const fallback = parts.map((part) => formatPatchValue(part) || "—").join(" / ")
@@ -112,13 +116,14 @@ export function skillRankCount(skill?: RankSkill | null): number | null {
   return slot === 1 || slot === 2 ? 6 : slot === 3 ? 3 : null
 }
 
+/** "8 - 0.3/rank" or "8 s (−0.3 s/rank)" in the game's words: a number that grows by the same step at each skill level. */
+const rankShorthand =
+  /^(\d+(?:[.,]\d+)?)\s*(s|giây)?\s*\(?\s*([+-])\s*(\d+(?:[.,]\d+)?)\s*(?:s|giây)?\s*\/\s*cấp(?: chiêu)?\s*\)?$/i
+
 function formula(value: string): string {
   const text = clean(value).replaceAll("−", "-").replaceAll("×", "*")
-  const shorthand =
-    /^(\d+(?:[.,]\d+)?)\s*(?:s|giây)?\s*\(?\s*([+-])\s*(\d+(?:[.,]\d+)?)\s*(?:s|giây)?\s*\/\s*cấp(?: chiêu)?\s*\)?$/i.exec(
-      text,
-    )
-  if (shorthand) return `${shorthand[1].replace(",", ".")}${shorthand[2]}${shorthand[3].replace(",", ".")}*(rank-1)`
+  const shorthand = rankShorthand.exec(text)
+  if (shorthand) return `${shorthand[1].replace(",", ".")}${shorthand[3]}${shorthand[4].replace(",", ".")}*(rank-1)`
   return text
     .replace(/công vật lý cộng thêm/gi, "bonusPhysicalAttack")
     .replace(/công vật lý/gi, "physicalAttack")
@@ -201,15 +206,124 @@ function evaluateRank(expression: string, rank: number): Linear | null {
   }
 }
 
-function displayLinear(value: Linear): string {
-  const terms = Object.entries(value.terms).filter(([, coefficient]) => Math.abs(coefficient) > 1e-10)
-  let result = value.constant || !terms.length ? formatGameNumber(value.constant) : ""
-  for (const [key, coefficient] of terms) {
-    const label = formatPatchValue(`1*${key}`).replace(/^1 × /, "")
-    result += `${result ? (coefficient < 0 ? " − " : " + ") : coefficient < 0 ? "−" : ""}${formatGameNumber(Math.abs(coefficient))} × ${label}`
+/** The words a formula is written with: per skill level, per hero level, and the stats a share is taken from. */
+const FORMULA_WORDS = {
+  rank: ["cấp chiêu", "ability level"],
+  heroLevel: ["mỗi cấp tướng", "per hero level"],
+  physicalAttack: ["Công vật lý", "Attack Damage"],
+  bonusPhysicalAttack: ["Công vật lý cộng thêm", "bonus Attack Damage"],
+  magicAttack: ["Công phép", "Ability Power"],
+  maxHealth: ["Máu tối đa", "Max HP"],
+} satisfies Record<string, [string, string]>
+const SHARE_STATS = ["physicalAttack", "bonusPhysicalAttack", "magicAttack", "maxHealth"] as const
+// vi-only: the unit of seconds the way recorded game values write it
+const SECONDS = " giây"
+// vi-only: stat words of recorded notes, matched to tell a second formula from words about the first
+const STAT_WORDS = /công vật lý|công phép|máu tối đa|cấp chiêu|cấp tướng/i
+
+const figure = (value: number) => formatGameNumber(Math.round(Math.abs(value) * 1e6) / 1e6)
+const signed = (value: number) => `${value < 0 ? "−" : "+"}${figure(value)}`
+const tiny = (value: number | undefined) => !value || Math.abs(value) < 1e-9
+
+/**
+ * Writes a formula as its value at skill level 1, what each skill level adds in brackets, what each hero level adds,
+ * then the share of each stat as a percentage. `step` is what one skill level adds; null for one level alone.
+ */
+function writeLinear(first: Linear, step: Linear | null, word: LocaleText, base?: string): string | null {
+  const keys = new Set([...Object.keys(first.terms), ...Object.keys(step?.terms ?? {})])
+  if ([...keys].some((key) => key !== "heroLevel" && !(SHARE_STATS as readonly string[]).includes(key))) return null
+  // A gain per hero level that itself grows with the skill has no short way to be written.
+  if (!tiny(step?.terms.heroLevel)) return null
+  const rank = word(...FORMULA_WORDS.rank)
+  const rankStep = tiny(step?.constant) ? 0 : step!.constant
+  const level = tiny(first.terms.heroLevel) ? 0 : first.terms.heroLevel
+  // Shares keep the order the formula names them in.
+  const shares = [...keys].filter(
+    (key): key is (typeof SHARE_STATS)[number] =>
+      key !== "heroLevel" && (!tiny(first.terms[key]) || !tiny(step?.terms[key])),
+  )
+  let text = base ?? ""
+  if (!base && (!tiny(first.constant) || rankStep || level || !shares.length))
+    text = `${first.constant < 0 ? "−" : ""}${figure(first.constant)}`
+  if (rankStep) text += ` (${signed(rankStep)}/${rank})`
+  if (level) text += ` (${signed(level)} ${word(...FORMULA_WORDS.heroLevel)})`
+  for (const key of shares) {
+    const ratio = (first.terms[key] ?? 0) * 100
+    const growth = tiny(step?.terms[key]) ? 0 : step!.terms[key] * 100
+    const share = `${figure(ratio)}%${growth ? ` (${signed(growth)}%/${rank})` : ""} ${word(...FORMULA_WORDS[key])}`
+    text = text ? `${text} ${ratio < 0 ? "−" : "+"} ${share}` : `${ratio < 0 ? "−" : ""}${share}`
   }
-  return result
+  return text
 }
+
+function displayLinear(value: Linear): string {
+  return writeLinear(value, null, localeText("vi-VN")) ?? formatGameNumber(value.constant)
+}
+
+const difference = (left: Linear, right: Linear) => add(left, scale(right, -1))
+const sameLinear = (left: Linear, right: Linear) => {
+  const gap = difference(left, right)
+  return tiny(gap.constant) && Object.values(gap.terms).every(tiny)
+}
+
+function readFormula(text: string, word: LocaleText): string | null {
+  // A list of values by level, such as "15/24/33", is not a sum.
+  if (/\d\s*\/\s*\d/.test(text)) return null
+  const plain = text.replace(/\s+mỗi\s+cấp chiêu/gi, "/cấp chiêu")
+  const shorthand = rankShorthand.exec(plain.replaceAll("−", "-"))
+  if (shorthand) {
+    const unit = shorthand[2] ? SECONDS : ""
+    const step = `${shorthand[3] === "-" ? "−" : "+"}${shorthand[4].replace(",", ".")}`
+    return `${shorthand[1].replace(",", ".")}${unit} (${step}${unit}/${word(...FORMULA_WORDS.rank)})`
+  }
+  const percent = percentProgression.exec(plain)
+  if (percent) {
+    const step = `${percent[2] === "+" ? "+" : "−"}${percent[3].replace(",", ".")}`
+    return `${percent[1].replace(",", ".").replace("-", "−")}% (${step}%/${word(...FORMULA_WORDS.rank)})`
+  }
+  // A range at level 1 with stat shares after it, such as "182~364 + 0.28*bonusPhysicalAttack".
+  const range = /^(\d+(?:\.\d+)?)\s*[~–]\s*(\d+(?:\.\d+)?)\s*\+\s*(.+)$/.exec(plain)
+  const expression = formula(range ? range[3] : plain)
+  if (!/\b(?:rank|physicalAttack|bonusPhysicalAttack|magicAttack|maxHealth|heroLevel)\b/.test(expression)) return null
+  const [one, two, three] = [1, 2, 3].map((rank) => evaluateRank(expression, rank))
+  if (!one || !two || !three) return null
+  const step = difference(two, one)
+  if (!sameLinear(step, difference(three, two))) return null
+  if (range && !(tiny(step.constant) && Object.values(step.terms).every(tiny) && tiny(one.constant))) return null
+  return writeLinear(one, step, word, range ? `${range[1]}–${range[2]}` : undefined)
+}
+
+/**
+ * A recorded value the way the Wiki glossary term on stats by skill level teaches to read it: the value at skill
+ * level 1 with what each level adds in brackets, so "12 - 0.4*(rank-1)" reads as 12 with "−0.4 per skill level" in
+ * brackets, and "425 + 50*(rank-1) + 0.6*magicAttack" as 425 with "+50 per skill level", then 60% of the stat. Notes
+ * written in words the old way read alike, and words after a formula stay as written. Null for a plain number, prose,
+ * or a formula that does not grow by the same step at each level.
+ */
+export function formulaText(value: unknown, locale = "vi-VN"): string | null {
+  if (typeof value !== "string") return null
+  const source = clean(value)
+  const word = localeText(locale)
+  for (let end = source.length; end > 0; end = source.lastIndexOf(" ", end - 1)) {
+    // Words after a formula say more about it ("every 2 seconds"); they never follow a bare number, add a term or
+    // name a stat of a second formula.
+    const tail = source.slice(end)
+    const head = source.slice(0, end).trim()
+    if (tail && (!/^\s+\p{L}/u.test(tail) || /[+*=]/.test(tail) || /\d$/.test(head) || STAT_WORDS.test(tail))) continue
+    const text = readFormula(head, word)
+    if (text) return text + tail
+  }
+  // A note that goes on with terms no formula reads still starts the glossary's way, with its step in brackets.
+  const lead = /^(\d+(?:\.\d+)?)\s*([+−-])\s*(\d+(?:\.\d+)?)\s*\/\s*cấp chiêu\b/i.exec(source)
+  if (lead) {
+    const growth = `${lead[2] === "+" ? "+" : "−"}${lead[3]}`
+    return `${lead[1]} (${growth}/${word(...FORMULA_WORDS.rank)})${source.slice(lead[0].length)}`
+  }
+  return null
+}
+
+/** A recorded value as Admin shows it: the glossary's way where it is a formula, else readable operators and stat names. */
+export const formulaDisplay = (value: string) => formulaText(value) ?? formatPatchValue(value)
 
 export function rankValues(value: unknown, count: number): (string | null)[] | null {
   if (!Number.isInteger(count) || count < 1 || count > 18) return null

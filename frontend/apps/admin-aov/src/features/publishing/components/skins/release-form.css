@@ -1,0 +1,64 @@
+/* The release date form: date fields side by side, one row per source, the review tick last. */
+.rel-form {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--aov-radius-card);
+  padding: 0.75rem;
+  background: var(--card);
+}
+
+.rel-form-date {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.rel-sources {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rel-source-rows {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rel-source-row {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 10rem) minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rel-reviewed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+@media (max-width: 899.98px) {
+  .rel-form-date {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Kind and the remove button share a line; the link and the note each take a whole line under it. */
+  .rel-source-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .rel-source-row > :nth-child(2),
+  .rel-source-row > :nth-child(3) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .rel-source-row > :nth-child(4) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
