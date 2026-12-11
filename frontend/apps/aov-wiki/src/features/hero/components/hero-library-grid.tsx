@@ -36,6 +36,7 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
   releases,
   datedFirst = false,
   preview,
+  railRoom = false,
 }: {
   runs: readonly HeroRun<HeroListItem>[]
   total: number
@@ -54,6 +55,8 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
   datedFirst?: boolean
   /** Whether resting the pointer on a card opens its preview: only on a wide screen with a mouse. */
   preview: boolean
+  /** Whether the letter rail stands on the right edge, so the grid leaves room for it. */
+  railRoom?: boolean
 }) {
   const { locale } = useWikiContext()
   const [restShown, setRestShown] = useState(true)
@@ -67,7 +70,11 @@ export const HeroLibraryGrid = memo(function HeroLibraryGrid({
   return (
     // A new search only relights the names; the cards themselves are not drawn again.
     <HeroSearchHighlight.Provider value={filtering ? search : ""}>
-      <div className="wiki-hero-grid wiki-hero-library-grid" data-filtering={filtering || undefined}>
+      <div
+        className="wiki-hero-grid wiki-hero-library-grid"
+        data-filtering={filtering || undefined}
+        data-rail={railRoom || undefined}
+      >
         {runs.map(({ key, label, labelKind, currency, heroes: run }) => (
           <Fragment key={key}>
             {label !== null && (
