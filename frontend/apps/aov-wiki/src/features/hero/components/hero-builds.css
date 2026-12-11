@@ -149,9 +149,10 @@
   font: var(--wiki-type-meta);
   color: var(--aov-muted);
 }
-/* What the page gives in all, on a line of its own under its arcana, as Admin shows a build. */
-.wiki-build-arcana-totals {
-  flex-basis: 100%;
+/* The page's level ring leads its arcana, a touch larger than their sockets as in the game. */
+.wiki-build-ring {
+  --aov-arcana-ring-size: 42px;
+  margin-right: 4px;
 }
 
 /* With room, the builds line up as rows under one line of column names, so two builds compare at a glance. */
@@ -218,10 +219,6 @@
     grid-area: 2 / 1 / auto / -1;
     align-items: center;
     gap: 12px;
-  }
-  /* The arcana line has room to spare, so the totals follow the arcana on it. */
-  .wiki-build-arcana-totals {
-    flex-basis: auto;
   }
 }
 @container hero-builds (max-width: 340px) {

@@ -5,8 +5,8 @@ import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { gearKindOf } from "@aov/ui/components/gear-frame"
 import { LocalTime } from "@aov/ui/components/local-time"
-import { ArcanaTotals } from "@aov/ui/components/arcana-totals"
-import { arcanaPageTotals, type ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
+import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
+import { arcanaPageLevel, arcanaPageTotals, type ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import {
   createEntityIndex,
@@ -33,6 +33,21 @@ type Entities = Map<string, EntityReference>
 /** The branch colour of each enchantment, by identifier, which rims its icon as in the game. */
 type Tones = Map<string, string>
 type EntityIndex = ReturnType<typeof createEntityIndex>
+/** What the armory knows of each arcana, by identifier: its stats for the page totals and its tier for the level. */
+type ArcanaFacts = { stats: ArcanaStatsOf; tier: (id: string) => number | null | undefined }
+
+/** The ring before a build's arcana, as in the game: the page's level in it, what the page gives in all on hover. */
+function BuildArcanaRing({ build, facts, locale }: { build: PublicBuild; facts: ArcanaFacts; locale: string }) {
+  const page = build.arcana.map((entry) => ({ id: entry.arcanaId, count: entry.quantity }))
+  return (
+    <ArcanaLevelRing
+      level={arcanaPageLevel(page, facts.tier)}
+      totals={arcanaPageTotals(page, facts.stats)}
+      locale={locale}
+      className="wiki-build-ring"
+    />
+  )
+}
 
 /** One item, enchantment, arcana or spell in its socket: its icon opens the same card as a mention in Wiki text. */
 function Piece({
@@ -95,7 +110,7 @@ function BuildRow({
   entities,
   index,
   tones,
-  arcanaStats,
+  arcanaFacts,
 }: {
   heroCode: string
   build: PublicBuild
@@ -106,7 +121,7 @@ function BuildRow({
   entities: Entities
   index: EntityIndex
   tones: Tones
-  arcanaStats: ArcanaStatsOf
+  arcanaFacts: ArcanaFacts
 }) {
   const { locale, href } = useWikiContext()
   const text = useWikiText()
@@ -152,17 +167,10 @@ function BuildRow({
             <dd>
               {build.arcana.length ? (
                 <>
+                  <BuildArcanaRing build={build} facts={arcanaFacts} locale={locale} />
                   {build.arcana.map((entry) =>
                     piece("arcana", entry.arcanaId, true, <span className="wiki-build-count">×{entry.quantity}</span>),
                   )}
-                  <ArcanaTotals
-                    totals={arcanaPageTotals(
-                      build.arcana.map((entry) => ({ id: entry.arcanaId, count: entry.quantity })),
-                      arcanaStats,
-                    )}
-                    locale={locale}
-                    className="wiki-build-arcana-totals"
-                  />
                 </>
               ) : (
                 <span className="wiki-build-missing">{text("Chưa có bảng ngọc", "No arcana page yet")}</span>
@@ -190,7 +198,7 @@ function BuildSourceBlock({
   entities,
   index,
   tones,
-  arcanaStats,
+  arcanaFacts,
 }: {
   heroCode: string
   source: BuildSource
@@ -198,7 +206,7 @@ function BuildSourceBlock({
   entities: Entities
   index: EntityIndex
   tones: Tones
-  arcanaStats: ArcanaStatsOf
+  arcanaFacts: ArcanaFacts
 }) {
   const { locale, options } = useWikiContext()
   const text = useWikiText()
@@ -260,7 +268,7 @@ function BuildSourceBlock({
             entities={entities}
             index={index}
             tones={tones}
-            arcanaStats={arcanaStats}
+            arcanaFacts={arcanaFacts}
           />
         ))}
       </ol>
@@ -310,13 +318,11 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
       ),
     [enchantments.data, branchTone],
   )
-  const arcanaStats = useMemo<ArcanaStatsOf>(() => {
-    const stats = new Map(
-      (arcana.data ?? []).flatMap((entry) =>
-        entry.kind === "arcana" ? [[entry.id, entry.content.stats ?? []] as const] : [],
-      ),
+  const arcanaFacts = useMemo<ArcanaFacts>(() => {
+    const found = new Map(
+      (arcana.data ?? []).flatMap((entry) => (entry.kind === "arcana" ? [[entry.id, entry.content] as const] : [])),
     )
-    return (id) => stats.get(id)
+    return { stats: (id) => found.get(id)?.stats ?? undefined, tier: (id) => found.get(id)?.tier }
   }, [arcana.data])
   const sources = (builds.data?.sources ?? []).filter((source) => source.builds.length > 0)
   if (!sources.length) return null
@@ -338,7 +344,7 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
           entities={entities}
           index={index}
           tones={tones}
-          arcanaStats={arcanaStats}
+          arcanaFacts={arcanaFacts}
         />
       ))}
     </section>

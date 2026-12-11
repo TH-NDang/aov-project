@@ -2,7 +2,7 @@ import { useMemo, type CSSProperties } from "react"
 import { arcanaSectorCenter, arcanaSlotPlace } from "@aov/ui/lib/arcana-wheel"
 import { useWikiContext } from "../../context/wiki-context"
 import { ARCANA_PAGE_SLOTS, addArcana, fillArcana, type ArcanaPiece } from "@aov/ui/lib/arcana-page"
-import { arcanaPageTotals, type ArcanaStat } from "@aov/ui/lib/arcana-totals"
+import { arcanaPageLevel, arcanaPageTotals, type ArcanaStat } from "@aov/ui/lib/arcana-totals"
 import { byColor, colorsOf, statsOf, type PageArcana } from "./build/arcana-page-model"
 import {
   ARCANA_COLORS,
@@ -131,10 +131,7 @@ function sceneOf(
       slots: Array.from({ length: ARCANA_PAGE_SLOTS }, (_, index) => pictures[index] ?? null),
     }
   })
-  const level = page.reduce(
-    (total, piece) => total + piece.count * (pool.find((entry) => entry.code === piece.id)?.content.tier ?? 0),
-    0,
-  )
+  const level = arcanaPageLevel(page, (id) => pool.find((entry) => entry.code === id)?.content.tier)
   return { key, family, lines, totals: arcanaPageTotals(page, statsOf(arcana)), level }
 }
 
