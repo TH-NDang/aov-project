@@ -46,6 +46,10 @@ export interface RecordedChangeSet {
   sourceKind?: ChangeSource
   /** The hero joined the game in this patch (ADR-016). */
   introducesHero?: boolean
+  /** The hero that holds this one as a form, with the form's key (ADR-024); left out for other heroes. */
+  holderId?: string | null
+  holderCode?: string | null
+  formKey?: string | null
   summary?: string
   actualLocale?: string
   /** The developer's reason from the official notes; left out when they give none. */

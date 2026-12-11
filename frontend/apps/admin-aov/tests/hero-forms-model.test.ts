@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  changeFormNote,
   defaultFormOf,
   formCandidates,
   formKeyFor,
@@ -153,4 +154,21 @@ test("a new card image replaces only its own role and stays among the pictures o
   )
   assert.equal(next.images?.PORTRAIT, undefined, "an unchanged role keeps its pictures as they were")
   assert.equal(withCardImages(bindings, {}), bindings)
+})
+
+test("a patch change of a form names its hero, and the holder's own change reads as the shared part", () => {
+  const names = new Map([["holder", "Flowborn"]])
+  const rows = [{ heroId: "holder" }, { heroId: "ad", holderId: "holder" }, { heroId: "valhein" }]
+  assert.equal(
+    changeFormNote(rows[1], rows, (id) => names.get(id)),
+    "Dạng của Flowborn",
+  )
+  assert.equal(
+    changeFormNote(rows[0], rows, (id) => names.get(id)),
+    "Phần chung của các dạng",
+  )
+  assert.equal(
+    changeFormNote(rows[2], rows, (id) => names.get(id)),
+    null,
+  )
 })

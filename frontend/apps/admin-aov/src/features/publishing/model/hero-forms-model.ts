@@ -142,3 +142,16 @@ export function heroFormNote(hero: { formKey?: string | null; formIds?: string[]
   if (hero.formKey) return `dạng ${hero.formKey}`
   return hero.formIds?.length ? `${hero.formIds.length} dạng` : null
 }
+
+/**
+ * Where a change of a patch sits among forms (ADR-024): a form's change names the hero that holds it, and the holder's
+ * own change is the part its forms share. A holder is known by a form of it changed in the same patch.
+ */
+export function changeFormNote(
+  change: { heroId: string; holderId?: string | null },
+  rows: readonly { holderId?: string | null }[],
+  nameOf: (heroId: string) => string | undefined,
+) {
+  if (change.holderId) return `Dạng của ${nameOf(change.holderId) ?? "tướng nhiều dạng"}`
+  return rows.some((row) => row.holderId === change.heroId) ? "Phần chung của các dạng" : null
+}
