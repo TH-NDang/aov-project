@@ -10,6 +10,7 @@ import { useWikiContext, wikiText } from "./context/wiki-context"
 import { ContactPage } from "./features/contact/contact-page"
 import { WikiLoginCallback } from "./components/wiki-account"
 import { WikiFooter } from "./components/wiki-footer"
+import { WikiPageScrollbar } from "./components/wiki-page-scrollbar"
 import { NotFoundPage } from "./features/not-found/not-found-page"
 import { legacyWarehouseTarget, WAREHOUSE_TABS, wikiScrollKey } from "./lib/wiki-catalog"
 import { homeMeta } from "./lib/seo/page-meta"
@@ -247,6 +248,7 @@ export default function App() {
         </WikiPageFiles>
       </TooltipProvider>
       <WikiFooter />
+      <WikiPageScrollbar />
     </>
   )
 }

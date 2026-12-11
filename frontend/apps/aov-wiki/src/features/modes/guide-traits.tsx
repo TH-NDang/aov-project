@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router"
 import { MODE_PARAMS, readModeParam, writeParam } from "../../lib/search-params"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { WikiIcon } from "../../components/wiki-icon"
+import { scrollFade } from "../../components/scroll-fade"
 import { useWikiText } from "../../context/wiki-context"
 import { TRAIT_KIND_NAMES, type Trait } from "./auto-chess-model"
 import { GameCurrencyIcon } from "@aov/ui/components/game-currency-icon"
@@ -135,7 +136,11 @@ function TraitDetail({ trait, index, onOpen }: { trait: Trait; index: GuideIndex
     for (const code of member.traitCodes) if (code !== trait.code) partners.set(code, (partners.get(code) ?? 0) + 1)
   const together = [...partners].sort((a, b) => b[1] - a[1])
   return (
-    <article className="wiki-guide-trait-detail" aria-label={`${text(...TRAIT_KIND_NAMES[trait.kind])} ${trait.name}`}>
+    <article
+      ref={scrollFade}
+      className="wiki-guide-trait-detail wiki-scroll-fade"
+      aria-label={`${text(...TRAIT_KIND_NAMES[trait.kind])} ${trait.name}`}
+    >
       <header className="wiki-guide-trait-detail-head">
         <TraitIcon trait={trait} index={index} size={56} />
         <div>

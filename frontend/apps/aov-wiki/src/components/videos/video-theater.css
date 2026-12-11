@@ -308,8 +308,6 @@
   padding: 8px 6px 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--aov-wiki-line-strong) transparent;
 }
 .wiki-video-theater-group h3 {
   display: flex;
