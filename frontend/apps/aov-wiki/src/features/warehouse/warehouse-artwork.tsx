@@ -1,35 +1,64 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+import { GearFrame, type GearKind } from "@aov/ui/components/gear-frame"
 import { WikiImage } from "../../components/wiki-image"
 import { WarehouseIcon } from "./warehouse-icon"
 import { warehouseImage, type WarehouseEntry, type WarehouseKind } from "../../lib/warehouse-types"
 
-/** The picture of an entry, or of one of its states; the mark of its catalog stands in where it has none. */
+const GEAR: Record<WarehouseKind, GearKind> = {
+  items: "item",
+  enchantments: "enchantment",
+  arcana: "arcana",
+  spells: "spell",
+}
+
+/**
+ * The picture of an entry, or of one of its states, in the socket of its kind (`GearFrame`), as everywhere else on the
+ * site; the mark of its catalog stands in where it has none. The place it stands in sizes it with
+ * --wiki-warehouse-art-size; `lit` marks the chosen one among others.
+ */
 export function WarehouseArtwork({
   entry,
   kind,
   assetId,
+  lit,
   className = "",
 }: {
   entry: WarehouseEntry
   kind: WarehouseKind
   assetId?: string | null
+  lit?: boolean
   className?: string
 }) {
   const source = warehouseImage(entry, assetId === undefined ? entry.content.iconAssetId : assetId)
   const [failedSource, setFailedSource] = useState<string>()
+  const shown = source && source !== failedSource ? source : undefined
 
-  return source && source !== failedSource ? (
-    <WikiImage
-      className={`wiki-warehouse-art ${className}`}
-      src={source}
-      alt=""
-      width="80"
-      height="80"
-      onError={() => setFailedSource(source)}
-    />
-  ) : (
-    <span className={`wiki-warehouse-art wiki-warehouse-art-fallback ${className}`} aria-hidden="true">
-      <WarehouseIcon name={kind} size={28} />
-    </span>
+  return (
+    <GearFrame kind={GEAR[kind]} className={`wiki-warehouse-art ${className}`} empty={!shown} lit={lit}>
+      {shown ? (
+        <WikiImage src={shown} alt="" width="80" height="80" onError={() => setFailedSource(shown)} />
+      ) : (
+        <WarehouseIcon name={kind} size={28} />
+      )}
+    </GearFrame>
+  )
+}
+
+/** An empty place for an entry of a kind: its socket with nothing in it, or with `mark` (such as a "+"). */
+export function EmptyArtwork({
+  kind,
+  lit,
+  mark,
+  className = "",
+}: {
+  kind: WarehouseKind
+  lit?: boolean
+  mark?: ReactNode
+  className?: string
+}) {
+  return (
+    <GearFrame kind={GEAR[kind]} className={`wiki-warehouse-art ${className}`} empty lit={lit}>
+      {mark}
+    </GearFrame>
   )
 }

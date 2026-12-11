@@ -14,8 +14,6 @@
 }
 .wiki-build-plate-part {
   --wiki-warehouse-art-size: 100%;
-  --wiki-warehouse-art-radius: inherit;
-  --wiki-warehouse-art-ring: none;
   position: relative;
   display: grid;
   align-content: start;
@@ -77,27 +75,17 @@
   gap: 6px;
   min-width: 0;
 }
+/* The place of one piece: its socket (GearFrame) fills it, an empty one too. */
 .wiki-build-plate-slot {
   display: grid;
   flex-shrink: 0;
-  place-items: center;
   width: 42px;
   height: 42px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--wiki-edge) 55%, transparent);
-  border-radius: 6px;
-  background: var(--aov-sunken);
-}
-.wiki-build-plate-slot[data-empty] {
-  border-style: dashed;
-  border-color: var(--aov-line-strong);
-  background: transparent;
 }
 .wiki-build-plate-part[data-part="enchantments"] .wiki-build-plate-slot,
 .wiki-build-plate-part[data-part="spell"] .wiki-build-plate-slot {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
 }
 /* The primary branch's three, a gap, then the two secondaries. */
 .wiki-build-plate-part[data-part="enchantments"] .wiki-build-plate-slot:nth-child(3) {

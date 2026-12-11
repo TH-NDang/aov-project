@@ -35,19 +35,14 @@
     transparent
   );
 }
+/* A slot of the rack is an item's socket (GearFrame), standing off the scene on a dark halo. */
 .wiki-build-head-slot {
   --wiki-warehouse-art-size: 100%;
-  --wiki-warehouse-art-radius: 6px;
-  --wiki-warehouse-art-ring: none;
   position: relative;
   display: grid;
-  place-items: center;
   width: var(--slot);
   height: var(--slot);
-  border: 2px solid color-mix(in srgb, var(--wiki-edge) 70%, transparent);
-  border-radius: 9px;
-  padding: 2px;
-  background: var(--aov-sunken);
+  border-radius: 22%;
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--aov-wiki-bar) 85%, transparent),
     0 12px 22px -12px var(--aov-wiki-bar);
@@ -57,10 +52,6 @@
 }
 .wiki-build-head-slot:nth-child(even) {
   translate: 0 calc(var(--slot) * 0.18);
-}
-.wiki-build-head-slot[data-empty] {
-  border-style: dashed;
-  background: color-mix(in srgb, var(--aov-sunken) 60%, transparent);
 }
 /* Items the shop shows before the reader chooses any stand dim, as a sample of the rack. */
 .wiki-build-head-rack[data-sample] .wiki-build-head-slot {

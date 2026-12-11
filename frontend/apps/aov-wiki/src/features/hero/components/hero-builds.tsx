@@ -1,7 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { EntityReferenceIcon, EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
+import { gearKindOf } from "@aov/ui/components/gear-frame"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import {
@@ -26,7 +28,7 @@ const CAPTURE_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digi
 type Entities = Map<string, EntityReference>
 type EntityIndex = ReturnType<typeof createEntityIndex>
 
-/** One item, enchantment, arcana or spell: its icon opens the same card as a mention in Wiki text. */
+/** One item, enchantment, arcana or spell in its socket: its icon opens the same card as a mention in Wiki text. */
 function Piece({
   kind,
   id,
@@ -47,11 +49,7 @@ function Piece({
   const name = entity ? (referenceTranslation(entity, locale)?.name ?? "") : ""
   const icon = (
     <span className="wiki-build-piece" data-round={round || undefined}>
-      {entity ? (
-        <EntityReferenceIcon entity={entity} className="wiki-build-icon" />
-      ) : (
-        <span className="wiki-build-icon wiki-build-unknown" aria-hidden="true" />
-      )}
+      <GearReferenceIcon kind={gearKindOf(kind) ?? "item"} entity={entity} className="wiki-build-icon" />
       {children}
     </span>
   )
