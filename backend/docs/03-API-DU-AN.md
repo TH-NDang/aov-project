@@ -3333,6 +3333,12 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
   `{region, heroes: [{id, code, stats: [{statKey, baseValue, percentValue, growthPerLevel, unit}]}]}`, mỗi tướng hay
   dạng một dòng, không phân trang. Tướng có dạng không có dòng riêng, các dạng của nó có. Chỉ nhận `region`; tham số lạ
   trả 400 `INVALID_QUERY_PARAMETER`.
+- `GET /hero-kits?region=VN` công khai (11/12/2026, ADR-054): chất tướng đọc từ chiêu cho cảnh báo build. Trả
+  `{region, heroes: [{id, code, roles, attackScaling, magicScaling, physicalDamage, magicDamage, trueDamage}]}`, mỗi mảng
+  sau `roles` là các `skillKey`: chiêu tăng theo Công vật lý / Công phép (đọc mô tả), chiêu gây sát thương vật lý / phép /
+  chuẩn (nhãn của game trong `SOURCE_SNAPSHOT`, chiêu không có nhãn sát thương thì đọc mô tả). Mỗi tướng hay dạng một
+  dòng, tướng có dạng có thêm một dòng gộp các dạng. Không phân trang. Chỉ nhận `region`; tham số lạ trả 400
+  `INVALID_QUERY_PARAMETER`.
 
 - `GET /admin/{heroes|items|enchantments|arcana|spells}` thêm `includeUnchanged=true` khi lọc `seasonId` / `patchVariantId`: kế thừa dữ liệu đã xuất bản đến mốc đích. Mặc định giữ chế độ chỉ thay đổi.
 - Với Trang bị và Phụ trợ, danh sách quản trị “Tất cả” có thể gửi thêm `includeUnscoped=true` cùng ruleset và mốc đang xem. Khi chưa có bản có ngày áp dụng phù hợp, danh sách trả bản đã xuất bản chưa rõ patch và giữ nguyên patch rỗng. Hồ sơ này không tạo thay đổi gameplay tại mốc đang xem.
