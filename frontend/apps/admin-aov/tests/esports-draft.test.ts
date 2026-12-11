@@ -285,3 +285,49 @@ test("restoring a draft puts turns, bans and lanes back and leaves the rest of t
   assert.deepEqual(back.draft?.turns, [])
   assert.equal(back.note, "written since")
 })
+
+test("a team that picked one form of a hero cannot pick another of its forms, while the other team still can", async () => {
+  const { turnUnavailable } = await import("../src/features/esports/model/draft")
+  const { draftUnavailable, allowedOptions, unavailableReason } =
+    await import("../src/features/esports/model/series-rules")
+  const heroes = [
+    { id: "ad", name: "Flowborn Xạ thủ", formOf: "flowborn" },
+    { id: "mid", name: "Flowborn Pháp sư", formOf: "flowborn" },
+    { id: "murad", name: "Murad" },
+  ]
+  const locks = { decider: false, byTeam: new Map() }
+  const name = (id: string) => (id === "a" ? "AZT" : "EMW")
+  const draft = {
+    startSecond: null,
+    lockedSecond: null,
+    turns: [{ order: 1, kind: "PICK" as const, side: "BLUE" as const, hero: { id: "ad", name: "Flowborn Xạ thủ" } }],
+  }
+
+  const blue = turnUnavailable(draft, 1, { kind: "PICK", side: "BLUE" }, "a", locks, name, heroes)
+  assert.equal(
+    unavailableReason(blue, { id: "mid", name: "Flowborn Pháp sư" }),
+    "AZT đã chọn Flowborn Xạ thủ, mỗi đội chỉ một dạng",
+  )
+  assert.deepEqual(
+    allowedOptions(heroes, blue).map((hero) => hero.id),
+    ["murad"],
+  )
+
+  const red = turnUnavailable(draft, 1, { kind: "PICK", side: "RED" }, "b", locks, name, heroes)
+  assert.equal(unavailableReason(red, { id: "mid", name: "Flowborn Pháp sư" }), null, "the other team may field one")
+  const ban = turnUnavailable(draft, 1, { kind: "BAN", side: "BLUE" }, "a", locks, name, heroes)
+  assert.equal(unavailableReason(ban, { id: "mid", name: "Flowborn Pháp sư" }), null, "a ban is of one form only")
+
+  const { content } = draftGame(1, { teamId: "a", picks: [] }, { teamId: "b", picks: [] })
+  const [top, ...rest] = content.sides[0]!.participants
+  const blueSide = {
+    ...content.sides[0]!,
+    participants: [{ ...top!, hero: { id: "ad", name: "Flowborn Xạ thủ" } }, ...rest],
+  }
+  const lineUps = { sides: [blueSide, content.sides[1]!] }
+  const seat = draftUnavailable(lineUps, { side: "BLUE", kind: "pick", index: 1 }, locks, name, heroes)
+  assert.equal(
+    unavailableReason(seat, { id: "mid", name: "Flowborn Pháp sư" }),
+    "AZT đã chọn Flowborn Xạ thủ, mỗi đội chỉ một dạng",
+  )
+})
