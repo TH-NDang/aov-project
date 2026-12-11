@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { ArrowLeft, Download } from "lucide-react"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Badge } from "@aov/ui/components/badge"
 import { Button } from "@aov/ui/components/button"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
@@ -80,6 +81,9 @@ export function AutoChessEditorPage() {
   const saved = guide.data?.content ?? null
   const [images, setImages] = useState<Record<string, AdminImage | { url: string }>>({})
   const [tab, setTab] = useState<Tab>("units")
+  // The tabs stay pinned while the page scrolls, so another tab opens at its top, just under them.
+  const tabs = useRef<HTMLElement>(null)
+  useContentTop(tabs, tab, "after")
   const [note, setNote] = useState("")
   const [message, setMessage] = useState("")
   useEffect(() => {
@@ -197,6 +201,7 @@ export function AutoChessEditorPage() {
         </p>
       )}
       <nav
+        ref={tabs}
         className="sticky top-0 z-20 -mx-1 flex gap-1 overflow-x-auto border-b bg-background/95 px-1 backdrop-blur [scrollbar-width:none]"
         aria-label="Phần của cẩm nang"
       >

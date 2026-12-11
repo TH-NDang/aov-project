@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Eye, EyeOff, Loader2, Plus, ScanText, UserRound, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { FilterTab, FilterTabs } from "@aov/ui/components/filter-tabs"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import {
   isLibraryCategory,
   LIBRARY_CATEGORIES,
@@ -79,6 +80,9 @@ export function ChannelVideosPage() {
     q: query || undefined,
   }
   const filterKey = JSON.stringify(filter)
+  // The channels stay pinned beside the videos on a wide screen, so another choice opens the videos at their top.
+  const videoPane = useRef<HTMLElement>(null)
+  useContentTop(videoPane, JSON.stringify({ ...filter, q: undefined }))
   const { canEdit, canPublish } = useChannelVideoAccess()
   const list = useChannelVideos(filter)
   const channels = useLibraryChannels()
@@ -182,7 +186,7 @@ export function ChannelVideosPage() {
           </ul>
         </section>
 
-        <section className="cv-layout-videos" aria-label="Video">
+        <section ref={videoPane} className="cv-layout-videos" aria-label="Video">
           <div className="cv-filters">
             <FilterTabs label="Dạng">
               <FilterTab active={!form} onClick={() => setForm(ALL)}>

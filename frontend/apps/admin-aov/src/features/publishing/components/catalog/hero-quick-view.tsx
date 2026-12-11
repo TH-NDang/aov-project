@@ -72,7 +72,7 @@ export function HeroQuickView({
             <SheetTitle>{hero?.code ? `Tướng / ${hero.code}` : "Chi tiết tướng"}</SheetTitle>
             <SheetDescription>{revision ? `Phiên bản #${revision.revisionNo}` : "Chi tiết tướng"}</SheetDescription>
           </SheetHeader>
-          <HeroQuickViewBody>
+          <HeroQuickViewBody shows={heroId}>
             {heroId && (
               <Suspense
                 fallback={
