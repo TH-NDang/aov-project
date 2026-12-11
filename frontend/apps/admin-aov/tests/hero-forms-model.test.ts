@@ -187,6 +187,6 @@ test("a hero's forms stand together in its order, the shared part right after th
     formsTogether(rows).map((row) => row.id),
     ["ad", "mid", "flowborn", "airi", "zata"],
   )
-  assert.equal(heroFormNote({ formIds: ["ad", "mid"] }), "phần chung của 2 dạng")
+  assert.equal(heroFormNote({ formIds: ["ad", "mid"] }), "phần chung")
   assert.equal(heroFormNote({ formKey: "ad", formIds: [] }), "dạng ad")
 })

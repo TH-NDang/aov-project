@@ -141,7 +141,7 @@ export function formCandidates<T extends { id: string; code: string; holderId?: 
 /** What a hero list row says about forms: which form a hero plays, or how many forms it holds. */
 export function heroFormNote(hero: { formKey?: string | null; formIds?: string[] }) {
   if (hero.formKey) return `dạng ${hero.formKey}`
-  return hero.formIds?.length ? `phần chung của ${hero.formIds.length} dạng` : null
+  return hero.formIds?.length ? "phần chung" : null
 }
 
 /** Whether a row is a hero that holds forms: its own record is the part its forms share and has no picture of its own. */
