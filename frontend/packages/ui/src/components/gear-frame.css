@@ -1,0 +1,149 @@
+/*
+ * The socket an item, an enchantment, an arcana or a spell sits in, the same in every app (Wiki, Stream, Admin).
+ * Each kind keeps the shape the game gives it: an item is a square with soft corners, a spell and an enchantment are
+ * round, an arcana is the gem disc it is drawn as.
+ *
+ * The picture is cut to that shape inside the rim. Pictures that came with their own ground (a round spell saved on a
+ * white or a dark square) lose it there, so no light corner shows on a dark page.
+ *
+ * - .aov-gear: the socket; its ::before is the metal rim, lit from the top left and darker where it turns away.
+ * - .aov-gear-art: the dark well inside the rim, holding the picture.
+ * - data-gear: the kind; data-empty: a slot with nothing known in it; data-lit: a chosen one.
+ * The size comes from the user: a class or `size`. Every length inside is a share of it, so a socket of 16px and one
+ * of 64px look the same, except the rim, which stops growing at 5px so a large picture keeps a fine edge.
+ */
+.aov-gear {
+  --gear-rim: linear-gradient(
+    155deg,
+    var(--aov-wiki-gold-bright) 0%,
+    var(--aov-wiki-gold) 24%,
+    var(--aov-wiki-bronze) 54%,
+    var(--aov-wiki-gold) 78%,
+    var(--aov-wiki-gold-bright) 100%
+  );
+  --gear-well:
+    radial-gradient(85% 85% at 50% 25%, color-mix(in srgb, var(--aov-wiki-gold) 12%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--aov-wiki-panel-high), var(--aov-wiki-bar));
+  --gear-gap: min(8%, 5px);
+  --gear-shape: 22%;
+  --gear-art-shape: 15%;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  isolation: isolate;
+  aspect-ratio: 1;
+  border-radius: var(--gear-shape);
+  vertical-align: middle;
+}
+.aov-gear::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gear-rim);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+}
+.aov-gear-art {
+  position: absolute;
+  inset: var(--gear-gap);
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--gear-art-shape);
+  background: var(--gear-well);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 65%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+  place-items: center;
+}
+/* Whatever the picture is drawn with fills the well, with no ground or corners of its own. */
+.aov-gear-art > * {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+  background: transparent;
+}
+.aov-gear-art img {
+  display: block;
+  object-fit: cover;
+}
+/* A drawn mark (the kind's icon where the picture is missing) stays a mark, not a picture. */
+.aov-gear-art > svg {
+  width: 56%;
+  height: 56%;
+}
+
+/* Round kinds. A spell's picture is a disc that fills its square, so it is drawn a little larger than the well: the
+   corners and the soft edge of a ground it was saved on stay outside the cut. */
+.aov-gear:is([data-gear="spell"], [data-gear="enchantment"], [data-gear="arcana"]) {
+  --gear-shape: 50%;
+  --gear-art-shape: 50%;
+}
+.aov-gear[data-gear="spell"] .aov-gear-art img {
+  scale: 1.1;
+}
+.aov-gear[data-gear="enchantment"] .aov-gear-art img {
+  scale: 1.04;
+}
+
+/* An arcana is already a disc with its own gold rim: no second rim around it, only a soft edge on a light page. */
+.aov-gear[data-gear="arcana"] {
+  --gear-gap: 0%;
+}
+.aov-gear[data-gear="arcana"]::before {
+  content: none;
+}
+.aov-gear[data-gear="arcana"] .aov-gear-art {
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+.aov-gear[data-gear="arcana"] .aov-gear-art img {
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 45%));
+}
+
+/* A slot nothing is known of: a dim rim and an empty well, with whatever mark the user puts in it. */
+.aov-gear[data-empty] {
+  --gear-rim: linear-gradient(
+    155deg,
+    var(--aov-wiki-text-muted),
+    var(--aov-wiki-line-strong) 55%,
+    var(--aov-wiki-text-muted)
+  );
+  color: var(--aov-wiki-text-muted);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.aov-gear[data-empty][data-gear="arcana"] {
+  --gear-gap: min(8%, 5px);
+}
+.aov-gear[data-empty][data-gear="arcana"]::before {
+  content: "";
+}
+.aov-gear[data-empty][data-gear="arcana"] .aov-gear-art {
+  background: var(--gear-well);
+}
+
+/* A chosen one: the rim lights up and glows a little. */
+.aov-gear[data-lit] {
+  --gear-rim: linear-gradient(
+    155deg,
+    var(--aov-wiki-gold-bright),
+    var(--aov-medal-gold) 35%,
+    var(--aov-wiki-bronze) 65%,
+    var(--aov-wiki-gold-bright)
+  );
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--aov-medal-gold) 60%, transparent));
+}
+
+/* A socket that is a button, or sits in a button or a link, brightens its rim under the pointer. */
+:is(button, a):is(:hover, :focus-visible) .aov-gear::before,
+button.aov-gear:is(:hover, :focus-visible)::before {
+  filter: brightness(1.2);
+}
+/* An arcana has no rim of ours, so the picture itself brightens. */
+:is(button, a):is(:hover, :focus-visible) .aov-gear[data-gear="arcana"]:not([data-empty]) .aov-gear-art img {
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 45%)) brightness(1.15);
+}
