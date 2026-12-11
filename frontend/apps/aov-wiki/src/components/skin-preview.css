@@ -331,6 +331,15 @@
   overflow-wrap: anywhere;
 }
 /* The tier's own emblem, raised with a soft gold light like an item in the game's shop. */
+/* A label in a line of text, such as the tier row of a short look: beside its name, not over a picture's corner. */
+.wiki-skin-badge-inline {
+  position: relative;
+  inset: auto;
+  width: 48px;
+  height: 24px;
+  flex: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
+}
 .wiki-skin-preview-facts .wiki-skin-badge {
   position: relative;
   inset: auto;

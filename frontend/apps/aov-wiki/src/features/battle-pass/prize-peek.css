@@ -83,10 +83,6 @@
   font: var(--wiki-type-meta);
   text-decoration: none;
 }
-.wiki-pass-peek-tier img {
-  height: 22px;
-  width: auto;
-}
 a.wiki-pass-peek-tier:hover {
   color: var(--aov-wiki-gold-bright);
 }

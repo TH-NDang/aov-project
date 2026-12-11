@@ -85,7 +85,7 @@ function SkinFacts({ skin }: { skin: SkinEntry }) {
         <div>
           <dt>{text("Bậc", "Tier")}</dt>
           <dd>
-            <SkinTierLabel className="wiki-pass-peek-tier" badge={skin.badge} />
+            <SkinTierLabel className="wiki-pass-peek-tier" badge={skin.badge} inline />
           </dd>
         </div>
       )}

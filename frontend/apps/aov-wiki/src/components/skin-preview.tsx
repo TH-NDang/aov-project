@@ -19,14 +19,14 @@ import "./skin-preview.css"
 
 export const skinId = (skin: SkinEntry) => `${skin.heroId}:${skin.skinKey}`
 
-export function SkinBadgeImage({ badge }: { badge?: SkinBadge }) {
+export function SkinBadgeImage({ badge, inline }: { badge?: SkinBadge; inline?: boolean }) {
   const [failed, setFailed] = useState(false)
   const image = badge?.icon?.currentVersion?.url
   if (!badge || !image || failed) return null
 
   return (
     <WikiImage
-      className="wiki-skin-badge"
+      className={inline ? "wiki-skin-badge wiki-skin-badge-inline" : "wiki-skin-badge"}
       placeholder={false}
       src={image}
       alt={badge.name}
@@ -46,12 +46,15 @@ export function SkinTierLabel({
   badge,
   className,
   replace,
+  inline,
   children,
 }: {
   badge: SkinBadge
   className?: string
   /** For a link from a viewer that holds its own history entry: the page takes the entry's place. */
   replace?: boolean
+  /** The label's picture sits in the line beside its name rather than over a picture's corner. */
+  inline?: boolean
   /** Shown after the name, inside the label, such as an estimated rank. */
   children?: ReactNode
 }) {
@@ -60,7 +63,7 @@ export function SkinTierLabel({
   const pass = badgePass(badge.code)
   const body = (
     <>
-      <SkinBadgeImage key={badge.icon?.currentVersion?.url} badge={badge} />
+      <SkinBadgeImage key={badge.icon?.currentVersion?.url} badge={badge} inline={inline} />
       <span>{badge.name}</span>
     </>
   )
