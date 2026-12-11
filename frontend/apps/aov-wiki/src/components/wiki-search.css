@@ -154,7 +154,7 @@
 }
 .wiki-search-panel ul a[aria-selected="true"] {
   background: color-mix(in srgb, var(--aov-accent) 12%, transparent);
-  box-shadow: inset 2px 0 var(--wiki-edge);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wiki-edge) 50%, transparent);
 }
 .wiki-search-art {
   width: 32px;
