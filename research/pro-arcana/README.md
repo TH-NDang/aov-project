@@ -24,17 +24,27 @@ chọn loại cho các ô mà cộng lại khớp với bảng.
 ```bash
 python3 -m unittest test_solve            # kiểm thử
 python3 solve.py trang.json               # giải từng bộ đã gõ tay (định dạng ở đầu solve.py)
-python3 from_run.py <thư-mục-lượt-chạy> --catalog arcana-wiki.json
+python3 from_run.py <thư-mục-lượt-chạy> --catalog arcana-wiki.json --tier3
 ```
 
 `--catalog` là danh sách ngọc của Wiki (`[{code, color, tier, stats: [{key, value}]}]`) để đổi đáp án sang mã ngọc
 của Wiki; không có thì đáp án ghi bằng id ảnh TW.
+
+`--tier3` thêm `page` cho mỗi đáp án: cùng các loại ngọc đó nhưng ở bậc III, ô cùng loại gộp lại. Màn Đề cử Pro hiện
+ngọc theo kho của tài khoản đang chụp, nên loại nào tài khoản chỉ có bậc II thì hiện bậc II; bộ thật của tuyển thủ là
+bậc III. `page` là thứ ghi vào Build đề cử.
+
+Khi app đọc sai một số trên bảng ("+264" thay cho 26,4, "+49%" thay cho 4%) mà không bộ nào khớp, `from_run.py` thử thay
+một (rồi hai) chỉ số bằng các số khác app đọc được trên cùng bảng, và ghi lại số đã thay ở `corrected`.
 
 ## Kết quả đã thử
 
 - Ảnh Kil'Groth (cấp 70): ra đúng một đáp án, kể cả khi không dùng hình: Đỏ II Tốc đánh/Tỷ lệ chí mạng ×5, Đỏ II Tỷ
   lệ chí mạng/Sát thương chí mạng ×5, Tím III Tốc đánh/Tốc chạy ×10, Xanh II Công vật lý/Xuyên giáp ×10.
 - 1000 bộ ngẫu nhiên theo luật game: 999 bộ ra đúng một đáp án, đáp án thật luôn có trong kết quả.
+
+- Lượt chạy thật 12/12/2026 (30 tướng, 89 bộ, collector v0.13.64): 89/89 bộ ra đúng một đáp án (6 bộ nhờ sửa số đọc
+  sai, đều khớp ảnh). Đã nhập vào Build đề cử thành lần chụp `vn-pro-20261212`, ngọc ghi bậc III.
 
 ## Bước sau
 
