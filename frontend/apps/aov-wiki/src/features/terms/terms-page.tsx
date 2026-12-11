@@ -182,6 +182,7 @@ export function TermsPage() {
                             fallbackLocale={fallback}
                             autoRecognize={false}
                             context="wiki"
+                            about={[`term:${entity.id}`]}
                           />
                         ) : (
                           text("Chưa có giải thích cho thuật ngữ này.", "This term has no explanation yet.")

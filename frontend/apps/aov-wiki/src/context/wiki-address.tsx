@@ -44,6 +44,8 @@ interface WikiAddressValue {
   address: (path: string, locale?: WikiLocale) => string
   /** Opens the same page in another language. */
   switchLocale: (locale: WikiLocale) => void
+  /** Opens an address a reader sees, such as a link's, without loading the page anew. */
+  open: (address: string) => void
   /** The slug index, once it has arrived. */
   lookup: WikiSlugLookup | undefined
 }
@@ -114,7 +116,11 @@ export function WikiRouter({ children }: { children: ReactNode }) {
     },
     [history, location, locale, lookup],
   )
-  const value = useMemo(() => ({ locale, address, switchLocale, lookup }), [locale, address, switchLocale, lookup])
+  const open = useCallback((to: string) => history.push(to), [history])
+  const value = useMemo(
+    () => ({ locale, address, switchLocale, open, lookup }),
+    [locale, address, switchLocale, open, lookup],
+  )
 
   // A redirect, or an address waiting for the slug index, shows nothing for the moment it takes.
   if (!location || resolved.kind !== "render") return null

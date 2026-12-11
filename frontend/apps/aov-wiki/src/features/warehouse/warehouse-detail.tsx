@@ -85,6 +85,8 @@ function eyebrow(
 }
 
 const VIDEO_KINDS = { items: "ITEM", enchantments: "ENCHANTMENT", arcana: "ARCANA", spells: "SPELL" } as const
+/** The kind of reference of each section's entries: an entry named in its own text stays a word. */
+const REFERENCE_KINDS = { items: "item", enchantments: "enchantment", arcana: "arcana", spells: "spell" } as const
 
 /** Short facts as label and value, one to a line so the values line up. */
 function Facts({ rows }: { rows: { key: string; label: ReactNode; value: ReactNode }[] }) {
@@ -224,6 +226,7 @@ function DetailContent({
         fallbackLocale={settings?.fallbackLocale}
         autoRecognize={settings?.autoRecognize ?? false}
         context="wiki"
+        about={[`${REFERENCE_KINDS[entry.kind]}:${entry.id}`]}
       />
     )
   }
