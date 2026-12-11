@@ -1,4 +1,4 @@
-import type { PublishedGame, Selection } from "@aov/community-contracts"
+import type { PublishedGame, Selection, VodPause } from "@aov/community-contracts"
 import { gameToVideo, videoToGame } from "@aov/ui/lib/game-video"
 import { orderedParticipants, present } from "./tournament-model.ts"
 import { lastOf, WATCH } from "./watch-story.ts"
@@ -12,8 +12,28 @@ import {
   type StoryPart,
   type TimedChapter,
   type WatchMatch,
+  type WatchPause,
   type WatchTeam,
 } from "./watch-types.ts"
+
+/** The team that called a pause of a game, where the record names one (from AIC 2026 on). */
+export function pauseTeam({ sides }: Pick<Chapter, "sides">, { side }: VodPause): WatchTeam | null {
+  if (!side) return null
+  return sides.A === side ? "A" : sides.B === side ? "B" : null
+}
+
+/** The pauses of a game that a known team called, in their order. */
+export const calledPauses = (chapter: Chapter): WatchPause[] =>
+  chapter.pauses.flatMap((pause) => {
+    const team = pauseTeam(chapter, pause)
+    return team ? [{ at: pause.atSeconds, seconds: pause.durationSeconds, team }] : []
+  })
+
+/** The team that called the pause a game stands still in at a second of its clock; null where none is named. */
+export function pausedBy(chapter: Chapter, clock: number): WatchTeam | null {
+  const pause = chapter.pauses.find(({ atSeconds }) => atSeconds === clock)
+  return pause ? pauseTeam(chapter, pause) : null
+}
 
 /** The pause of the broadcast a second of the video lies in, as seconds of the video. */
 function pauseAt(chapter: TimedChapter, second: number) {

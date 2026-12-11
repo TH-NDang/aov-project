@@ -142,6 +142,7 @@ export function deskOf({
   let form: MomentForm | null = overrides.form ?? null
   let fightStart: FightStart | null = overrides.fightStart ?? null
   let pauseStart: number | null = overrides.pauseStart ?? null
+  let pauseSide: Side | null = overrides.pauseSide ?? null
   const listeners = new Set<() => void>()
   const playhead = createPlayhead(at)
   const videoId = overrides.videoId === undefined ? VIDEO : overrides.videoId
@@ -223,6 +224,11 @@ export function deskOf({
       },
       onPauseStart: (second) => {
         pauseStart = second
+        if (second === null) pauseSide = null
+        draw()
+      },
+      onPauseSide: (side) => {
+        pauseSide = side
         draw()
       },
       matchDay: null,
@@ -233,6 +239,7 @@ export function deskOf({
       form,
       fightStart,
       pauseStart,
+      pauseSide,
     }
   }
 

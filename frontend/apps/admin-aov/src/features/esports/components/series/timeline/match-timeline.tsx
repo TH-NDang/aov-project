@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react"
+import type { Side } from "@aov/community-contracts"
 import type { BroadcastChapter, RetimeTarget } from "../../../model/broadcast-timeline"
 import type { GameView } from "../../../model/game-view"
 import type { ItemLookups } from "../../../model/item-lookups"
@@ -52,6 +53,7 @@ export function MatchTimeline({
   fit = 0,
   editing,
   openPause = null,
+  openPauseSide = null,
   onSeek,
   onSelect,
 }: {
@@ -75,6 +77,8 @@ export function MatchTimeline({
   editing?: TimelineEditing
   /** The video second the game on the desk stopped at by its key, while it has not run again. */
   openPause?: number | null
+  /** The team picked as the one that called that pause, before the second press writes it. */
+  openPauseSide?: Side | null
   onSeek: (second: number) => void
   onSelect: (event: TimelineEvent) => void
 }) {
@@ -122,6 +126,7 @@ export function MatchTimeline({
         foldable={foldable}
         editing={editing}
         openPause={openPause}
+        openPauseSide={openPauseSide}
         view={view}
         retime={retime}
         secondAt={secondAt}

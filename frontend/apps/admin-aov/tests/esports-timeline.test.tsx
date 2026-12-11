@@ -583,6 +583,7 @@ test("the spine says what was played, paused and drafted, what is only a guess a
     const pause = document.querySelector<HTMLElement>(".esp-pause-zone")
     assert.deepEqual(span(pause), [360, 400], "the pause shades the lanes")
     assert.equal(pause?.textContent, "0:40", "and says how long it was")
+    assert.equal(pause?.querySelector(".esp-pause-zone-team"), null, "nobody recorded which team called it")
     assert.equal(part("clash"), null)
     assert.equal(document.querySelector('[data-edge="gameEnd"]'), null, "a game without an end has none to drag")
     await act(async () => playhead.set(1500))
@@ -591,6 +592,17 @@ test("the spine says what was played, paused and drafted, what is only a guess a
 
     await render(timeline([{ gameId: "g1", kind: "length", from: 1900, to: 2000, text: "Ván 1 dài hơn video." }]))
     assert.deepEqual(part("clash"), [1900, 2000])
+
+    chapters[0] = { ...open, sync: { ...open.sync!, pauses: [{ atSeconds: 60, durationSeconds: 40, side: "RED" }] } }
+    await render(timeline([]))
+    const called = document.querySelector<HTMLElement>(".esp-pause-zone")!
+    const sign = called.querySelector<HTMLElement>(".esp-pause-zone-team")
+    assert.equal(sign?.dataset.side, "RED", "the team that called it gets the pause sign")
+    const label = called.querySelector<HTMLElement>(".esp-pause-zone-label")!
+    assert.ok(
+      Number.parseFloat(sign!.style.top) > Number.parseFloat(label.style.top),
+      "in its own lane, under the spine",
+    )
   })
 })
 

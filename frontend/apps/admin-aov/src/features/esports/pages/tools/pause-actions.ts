@@ -15,7 +15,8 @@ export function pauseKeyRefusal(desk: GameDesk): string | null {
 
 /**
  * The key of a pause: the first press takes the second the game stops on screen, the next one the second it runs
- * again, and writes the pause between them. The clock of the game holds there, and the moments after it keep theirs.
+ * again, and writes the pause between them, called by the team named in between. The clock of the game holds there,
+ * and the moments after it keep theirs.
  */
 export function pressPause(desk: GameDesk): void {
   const refusal = pauseKeyRefusal(desk)
@@ -27,6 +28,7 @@ export function pressPause(desk: GameDesk): void {
     return desk.say(`Game dừng từ ▸${formatClock(start)}: cho video chạy tới lúc game chạy lại rồi bấm ${PAUSE_KEY}.`)
   const refused = pauseRefusal(desk.chapter, start, now)
   if (refused) return desk.say(refused)
+  const side = desk.pauseSide
   desk.onPauseStart(null)
-  void desk.record(pauseChange(desk.chapter, null, start, now))
+  void desk.record(pauseChange(desk.chapter, null, start, now, side))
 }

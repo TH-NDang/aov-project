@@ -1,5 +1,5 @@
-import type { GameContent, VodPause } from "@aov/community-contracts"
-import { formatClock } from "@/lib/clock"
+import type { GameContent, Side, VodPause } from "@aov/community-contracts"
+import { formatClock, lengthWords } from "@/lib/clock"
 import type { RecordedChange } from "./desk"
 import { atVideo } from "./game-times"
 import type { GameChapter } from "./series-vod"
@@ -9,12 +9,16 @@ import { gameToVideo, videoToGame } from "./vod"
 /**
  * A pause of the broadcast as the video shows it: the game clock stood at `pause.atSeconds` from the video second
  * `from` to `to`. A pause belongs to the video: adding, moving or removing one keeps everything else where the video
- * shows it, and reads its game clock again.
+ * shows it, and reads its game clock again. `pause.side` is the team that called it, kept wherever the pause goes.
  */
 export type PauseSpan = { pause: VodPause; from: number; to: number }
 
-/** A stretch of video the game stood still in. */
-type Stretch = { from: number; to: number }
+/** A stretch of video the game stood still in, and the team that called the pause where that is known. */
+type Stretch = { from: number; to: number; side: Side | null }
+
+/** A pause with the team that called it; one nobody named carries no side at all, as stored pauses of old games. */
+const withSide = ({ atSeconds, durationSeconds }: VodPause, side: Side | null | undefined): VodPause =>
+  side ? { atSeconds, durationSeconds, side } : { atSeconds, durationSeconds }
 
 const same = (a: VodPause, b: VodPause) => a.atSeconds === b.atSeconds && a.durationSeconds === b.durationSeconds
 
@@ -27,44 +31,53 @@ function stretchesOf(start: number, pauses: readonly VodPause[]): Stretch[] {
   return validPauses(pauses).map((pause) => {
     const from = start + pause.atSeconds + paused
     paused += pause.durationSeconds
-    return { from, to: from + pause.durationSeconds }
+    return { from, to: from + pause.durationSeconds, side: pause.side ?? null }
   })
 }
 
-/** The pauses that stretches of video make, for a game whose 0:00 is at `start`; stretches that touch are one pause. */
+/**
+ * The pauses that stretches of video make, for a game whose 0:00 is at `start`; stretches that touch are one pause,
+ * called by the team of the first that names one.
+ */
 function pausesOn(start: number, stretches: readonly Stretch[]): VodPause[] {
   const pauses: VodPause[] = []
   let paused = 0
-  for (const { from, to } of [...stretches].sort((a, b) => a.from - b.from)) {
+  for (const { from, to, side } of [...stretches].sort((a, b) => a.from - b.from)) {
     const length = Math.round(to - from)
     if (length < 1) continue
     const atSeconds = Math.max(0, Math.round(from - start - paused))
     const last = pauses.at(-1)
-    if (last && last.atSeconds === atSeconds) last.durationSeconds += length
-    else pauses.push({ atSeconds, durationSeconds: length })
+    if (last && last.atSeconds === atSeconds)
+      pauses[pauses.length - 1] = withSide(
+        { ...last, durationSeconds: last.durationSeconds + length },
+        last.side ?? side,
+      )
+    else pauses.push(withSide({ atSeconds, durationSeconds: length }, side))
     paused += length
   }
   return pauses
 }
 
-/** Stretches of video with one more, joined to those it touches or overlaps. */
+/** Stretches of video with one more, joined to those it touches or overlaps; the first that names a team keeps it. */
 function joined(stretches: readonly Stretch[], added: Stretch): Stretch[] {
   return [...stretches, added]
     .sort((a, b) => a.from - b.from)
     .reduce<Stretch[]>((all, stretch) => {
       const last = all.at(-1)
-      if (last && stretch.from <= last.to) last.to = Math.max(last.to, stretch.to)
-      else all.push({ ...stretch })
+      if (last && stretch.from <= last.to) {
+        last.to = Math.max(last.to, stretch.to)
+        last.side ??= stretch.side
+      } else all.push({ ...stretch })
       return all
     }, [])
 }
 
-/** Stretches of video with one cut out of them. */
+/** Stretches of video with one cut out of them; what is left of a pause keeps the team that called it. */
 function cut(stretches: readonly Stretch[], removed: Stretch): Stretch[] {
-  return stretches.flatMap(({ from, to }) =>
+  return stretches.flatMap(({ from, to, side }) =>
     [
-      { from, to: Math.min(to, removed.from) },
-      { from: Math.max(from, removed.to), to },
+      { from, to: Math.min(to, removed.from), side },
+      { from: Math.max(from, removed.to), to, side },
     ].filter((part) => part.to > part.from),
   )
 }
@@ -164,17 +177,24 @@ export function pauseRefusal(
   return null
 }
 
-const words = (pause: VodPause) => `${formatClock(pause.atSeconds)}, dừng ${formatClock(pause.durationSeconds)}`
+const words = (pause: VodPause) => `${formatClock(pause.atSeconds)}, dừng ${lengthWords(pause.durationSeconds)}`
 
 /**
  * Writes the stretch of video from `from` to `to` as a pause, in place of `before` when it edits one. A pause that
  * touches another joins it. Everything else keeps its place in the video. Each way is made to the game as it is when
- * it is written, so two changes within one save do not undo each other.
+ * it is written, so two changes within one save do not undo each other. `side` is the team that called it; a pause
+ * that is moved keeps its own.
  */
-export function pauseChange(chapter: GameChapter, before: VodPause | null, from: number, to: number): RecordedChange {
-  const added = { from: Math.round(from), to: Math.round(to) }
+export function pauseChange(
+  chapter: GameChapter,
+  before: VodPause | null,
+  from: number,
+  to: number,
+  side: Side | null = null,
+): RecordedChange {
+  const added = { from: Math.round(from), to: Math.round(to), side: side ?? before?.side ?? null }
   const old = before && pauseSpans(chapter).find((span) => same(span.pause, before))
-  const removed = old ? { from: old.from, to: old.to } : null
+  const removed = old ? { from: old.from, to: old.to, side: old.pause.side ?? null } : null
   const stretches = stretchesOf(chapter.start, chapter.sync.pauses)
   const result = joined(removed ? cut(stretches, removed) : stretches, added)
   // Joined stretches touch nothing, so each is one pause of the result.
@@ -208,10 +228,32 @@ export function removePauseChange(chapter: GameChapter, pause: VodPause): Record
       revert: (content) => withPlayback(content, { pauses: [...others(content), pause] }),
     }
   }
-  const removed = { from: span.from, to: span.to }
+  const removed = { from: span.from, to: span.to, side: pause.side ?? null }
   return {
     text,
     apply: (current) => reshaped(current, (all) => cut(all, removed)),
     revert: (current) => reshaped(current, (all) => joined(all, removed)),
+  }
+}
+
+/** The pauses of a game with one of them called by another team, or by none that is known. */
+function calledBy(content: GameContent, pause: VodPause, side: Side | null): GameContent {
+  const pauses = content.timeline?.pauses ?? []
+  const at = pauses.findIndex((other) => same(other, pause))
+  if (at < 0) return content
+  return withPlayback(content, { pauses: pauses.map((other, index) => (index === at ? withSide(other, side) : other)) })
+}
+
+/**
+ * Names the team that called a pause, `name` being how the status line says it; null takes the name away. Nothing
+ * moves: the pause keeps its place in the video and in the game.
+ */
+export function pauseSideChange(pause: VodPause, side: Side | null, name: string | null): RecordedChange {
+  const was = pause.side ?? null
+  const clock = formatClock(pause.atSeconds)
+  return {
+    text: side && name ? `Đã ghi ${name} xin tạm dừng lúc ${clock}` : `Đã bỏ đội xin tạm dừng lúc ${clock}`,
+    apply: (content) => calledBy(content, pause, side),
+    revert: (content) => calledBy(content, pause, was),
   }
 }

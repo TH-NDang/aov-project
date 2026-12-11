@@ -1,12 +1,21 @@
 import { useState, type ReactNode } from "react"
-import type { VodPause } from "@aov/community-contracts"
+import type { Side, VodPause } from "@aov/community-contracts"
 import { CirclePause, Plus } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
-import { formatClock, parseClock } from "@/lib/clock"
+import { formatClock, lengthWords, parseClock } from "@/lib/clock"
+import { PauseCaller } from "../../components/game/pause-caller"
 import { usePlayheadValue } from "../../components/game/use-playhead"
 import { atVideo } from "../../model/game-times"
-import { pauseChange, pauseRefusal, pauseSpans, removePauseChange, type PauseSpan } from "../../model/pauses"
+import type { TeamView } from "../../model/game-view"
+import {
+  pauseChange,
+  pauseRefusal,
+  pauseSideChange,
+  pauseSpans,
+  removePauseChange,
+  type PauseSpan,
+} from "../../model/pauses"
 import type { GameDesk } from "../game-desk"
 import { Row } from "./game-tool-row"
 import { PAUSE_KEY, pressPause } from "./pause-actions"
@@ -15,6 +24,11 @@ import "./game-tool.css"
 /** What the form of the pauses holds: a new one, or the one of a stored pause. */
 type Editing = { kind: "new" } | { kind: "edit"; pause: VodPause }
 
+const teamsOf = ({ view }: GameDesk): Record<Side, TeamView> => ({
+  BLUE: view.sides.BLUE.team,
+  RED: view.sides.RED.team,
+})
+
 const sameEditing = (editing: Editing | null, pause: VodPause) =>
   editing?.kind === "edit" &&
   editing.pause.atSeconds === pause.atSeconds &&
@@ -22,8 +36,8 @@ const sameEditing = (editing: Editing | null, pause: VodPause) =>
 
 /**
  * Where the game stood still while the broadcast ran: each pause at its second of the game clock, for so long of the
- * video, with the stretch of video it took. While recording, a pause is added, corrected or removed here; it is taken
- * live with the key of the pause in the moments tool.
+ * video, with the stretch of video it took and the team that called it. While recording, a pause is added, corrected,
+ * given its team or removed here; it is taken live with the key of the pause in the moments tool.
  */
 export function PauseRows({ desk }: { desk: GameDesk }) {
   const { chapter, editable, videoId, pauseStart } = desk
@@ -45,7 +59,7 @@ export function PauseRows({ desk }: { desk: GameDesk }) {
         value={
           stored.length ? (
             <span>
-              {stored.length} lần, tổng {formatClock(total)}
+              {stored.length} lần, tổng {lengthWords(total)}
             </span>
           ) : (
             <span className="esp-gt-none">{chapter.live ? "Không có" : "Đặt lúc vào trận trước"}</span>
@@ -71,9 +85,17 @@ export function PauseRows({ desk }: { desk: GameDesk }) {
         <Row
           label=""
           value={
-            <span className="esp-gt-pause" data-live>
-              <CirclePause aria-hidden /> Đang dừng từ {atVideo(pauseStart)}
-            </span>
+            <>
+              <span className="esp-gt-pause" data-live>
+                <CirclePause aria-hidden /> Đang dừng từ {atVideo(pauseStart)}
+              </span>
+              <PauseCaller
+                teams={teamsOf(desk)}
+                side={desk.pauseSide}
+                label="Đội xin tạm dừng"
+                onSide={desk.onPauseSide}
+              />
+            </>
           }
           acts={
             <>
@@ -103,7 +125,7 @@ export function PauseRows({ desk }: { desk: GameDesk }) {
   )
 }
 
-/** One pause: where the clock stood and for how long, the video it took, and what may be done with it. */
+/** One pause: where the clock stood and for how long, who called it, the video it took, and what may be done with it. */
 function PauseRow({
   desk,
   number,
@@ -124,6 +146,8 @@ function PauseRow({
 }) {
   const { editable } = desk
   const clock = formatClock(pause.atSeconds)
+  const teams = teamsOf(desk)
+  const call = (side: Side | null) => void desk.record(pauseSideChange(pause, side, side && teams[side].shortName))
   return (
     <Row
       label={`Lần ${number}`}
@@ -141,7 +165,13 @@ function PauseRow({
           ) : (
             <b>{clock}</b>
           )}
-          <span>dừng {formatClock(pause.durationSeconds)}</span>
+          <span>dừng {lengthWords(pause.durationSeconds)}</span>
+          <PauseCaller
+            teams={teams}
+            side={pause.side ?? null}
+            label={`Đội xin tạm dừng lúc ${clock}`}
+            onSide={editable ? call : undefined}
+          />
           {span && (
             <span className="esp-gt-none">
               {atVideo(span.from)}–{atVideo(span.to)}

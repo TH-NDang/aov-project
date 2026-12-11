@@ -121,6 +121,7 @@ const MARK_HEIGHTS: Record<BarMark["kind"], number> = {
   ABYSSAL_DRAGON: 11,
   DARK_SLAYER: 16,
   BASE: 16,
+  PAUSE: 6,
 }
 
 /** The height of the mark of the lives a team took in a fight: a kill's for one, never as high as a dragon's. */

@@ -175,6 +175,9 @@ function Pausing({ desk }: { desk: GameDesk }) {
       refusal={refusal}
       keycaps={!desk.compact}
       shortcut={PAUSE_KEY}
+      teams={{ BLUE: desk.view.sides.BLUE.team, RED: desk.view.sides.RED.team }}
+      side={desk.pauseSide}
+      onSide={desk.onPauseSide}
       onPress={() => pressPause(desk)}
       onCancel={() => desk.onPauseStart(null)}
       onList={() => desk.openTool("game", { row: "pauses" })}
