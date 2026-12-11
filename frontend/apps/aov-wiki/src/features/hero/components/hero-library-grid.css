@@ -87,6 +87,10 @@
     filter: none;
   }
 }
+/* The letter rail stands on the right edge (hero-letter-rail.css): the cards stop short of it. */
+.wiki-hero-library-grid[data-rail] {
+  padding-right: calc(var(--wiki-scrollbar-room, 0px) + 18px);
+}
 /* While a search or a filter is on, the index cards step aside so the heroes it keeps read as one run. */
 .wiki-hero-library-grid[data-filtering] > .wiki-hero-letter {
   display: none;

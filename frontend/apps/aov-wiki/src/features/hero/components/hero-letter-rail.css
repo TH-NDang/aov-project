@@ -1,4 +1,7 @@
-/* A slim column on the right edge, centred between the pinned bars and the bottom of the screen. */
+/*
+ * A slim column on the right edge, centred between the pinned bars and the bottom of the screen. The grid leaves room
+ * for it (hero-library-grid.css, data-rail), so it covers no card.
+ */
 .wiki-hero-letter-rail {
   position: fixed;
   z-index: 30;
@@ -15,10 +18,14 @@
   opacity: 0;
   pointer-events: none;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transform: translate(8px, -50%);
   transition:
     opacity 160ms ease-out,
-    transform 160ms ease-out;
+    transform 160ms ease-out,
+    background-color 160ms ease-out;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -27,38 +34,83 @@
   pointer-events: auto;
   transform: translate(0, -50%);
 }
+/* A wider reach than the column shows, so a thumb near the edge, or a mouse beside the letters, still takes it. */
+.wiki-hero-letter-rail::before {
+  content: "";
+  position: absolute;
+  inset: -12px -2px -12px -20px;
+}
+.wiki-hero-letter-rail[data-pointed] {
+  background: color-mix(in srgb, var(--aov-raised) 92%, transparent);
+}
+
+/*
+ * A letter swells, up to half again its size, and leans out to the left as the pointer comes near (--swell, 0 to 1,
+ * set by hero-letter-rail.tsx); the swell leaves the column's layout as it is.
+ */
 .wiki-hero-letter-rail > button {
+  position: relative;
   display: grid;
   width: 24px;
   min-height: 18px;
   place-items: center;
   color: var(--aov-text-soft);
   font: 700 0.75rem/1rem var(--wiki-font-display);
+  cursor: pointer;
+  transform: translateX(calc(var(--swell, 0) * -16px)) scale(calc(1 + var(--swell, 0) * 0.55));
+  transform-origin: right center;
+  transition:
+    transform 90ms ease-out,
+    color 120ms;
 }
+/* The letter being read. */
 .wiki-hero-letter-rail > button[aria-current] {
   color: var(--aov-wiki-gold);
 }
+/* The letter under the pointer. */
+.wiki-hero-letter-rail > button[data-pointed] {
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-hero-letter-rail > button:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--wiki-edge-bright);
+  outline-offset: -1px;
+}
 
-/* The letter under the finger, large, to the left of the column. */
+/* The letter under the pointer, large, to the left of the column at the pointer's height, with its heroes counted. */
 .wiki-hero-letter-bubble {
   position: absolute;
-  top: 50%;
-  right: calc(100% + 12px);
+  right: calc(100% + 34px);
   display: grid;
-  width: 56px;
-  height: 56px;
+  min-width: 64px;
   place-items: center;
+  gap: 2px;
+  padding: 8px 10px 7px;
   border: 1px solid color-mix(in srgb, var(--wiki-edge) 40%, transparent);
   border-radius: var(--aov-radius-card);
   background: var(--aov-popover);
-  color: var(--aov-wiki-gold);
-  font: 700 1.75rem/1 var(--wiki-font-display);
   box-shadow: var(--aov-shadow-lg);
+  pointer-events: none;
   transform: translateY(-50%);
+}
+/* Under a finger it stands further out, where the thumb does not cover it. */
+.wiki-hero-letter-rail[data-pointed="touch"] > .wiki-hero-letter-bubble {
+  right: calc(100% + 48px);
+}
+.wiki-hero-letter-bubble > b {
+  color: var(--aov-wiki-gold);
+  font: 700 2rem/1 var(--wiki-font-display);
+}
+.wiki-hero-letter-bubble > small {
+  color: var(--aov-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wiki-hero-letter-rail {
+  .wiki-hero-letter-rail,
+  .wiki-hero-letter-rail > button {
     transition: none;
   }
 }
