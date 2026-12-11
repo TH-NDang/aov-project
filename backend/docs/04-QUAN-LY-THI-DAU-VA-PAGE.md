@@ -659,8 +659,8 @@ giải lặp lại một giải nhiều lần. Người dùng yêu cầu bỏ c�
 - `GET /admin/tournaments/facets` nhận cùng `level`, từ khóa và bộ lọc với danh sách. Mỗi bộ lọc đếm theo từ khóa và các
   bộ lọc khác, không theo chính nó; giá trị không còn giải nào thì không có mặt, nên Admin không đưa ra lựa chọn rỗng.
   `total` đếm mọi giải của `level`.
-- Danh sách Admin mặc định gom các mùa theo hệ thống giải của kế hoạch; giải đứng một mình trong hệ thống của nó và giải
-  chưa có hệ thống nằm chung ở cuối. Giải đang, sắp diễn ra và giải có trạng thái trái ngày đứng thành thẻ ở đầu trang.
+- Trang Giải đấu của Admin có hai cách xem, xem "Trang danh sách giải". Ở "Danh sách" các mùa mặc định gom theo hệ
+  thống giải của kế hoạch; giải đứng một mình trong hệ thống của nó và giải chưa có hệ thống nằm chung ở cuối.
 - `GET /admin/tournaments/parts?parentId=` trả các phần chưa xóa của một giải chính; bỏ `parentId` thì trả mọi phần. Mỗi
   dòng gồm `{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn}`, xếp theo giải chính, rồi
   ngày bắt đầu, rồi tên.
@@ -1097,6 +1097,32 @@ bộ "Đề cử Pro" chụp từ game trên Wiki dùng cấp I của hai nhánh
   luật" để bỏ.
 - **Dịch vụ:** `GameRules` đã giữ đúng luật này (cùng nhánh là cấp I và II, khác nhánh là hai cấp I), không đổi.
   Dữ liệu thật ngày 02/12/2026: 6 tuyển thủ trong 19.539 ván có phù hiệu phụ, đều là một cấp I, không ván nào sai luật.
+
+## Trang danh sách giải (11/12/2026)
+
+Chủ dự án yêu cầu ngày 11/12/2026: sửa trang danh sách giải của Admin cho dễ ghi, dễ hiểu, dễ theo dõi và dễ thao tác, như
+đã làm với phần ghi ván. Không có migration.
+
+**Hai cách xem, chung ô tìm và bộ lọc.**
+
+- "Toàn cảnh" (mặc định): mỗi hệ thống giải một hàng, mỗi năm một cột, trong ô là các mùa của năm đó. Mỗi mùa ghi tên
+  ngắn ("Đông", "Hè", "Mùa 4"; tên tiếng Anh Winter, Summer, Spring đọc là Đông, Hè, Xuân) và phần trăm đã ghi, kèm thanh
+  dài theo phần trăm; viền xanh là giải đang công khai. Giải không thuộc hệ thống nào có hàng riêng. Bấm một mùa thì mở
+  giải. Nơi hẹp, các mùa của một hệ thống xếp thành hàng ngang cuộn được.
+- Hàng nút trên bảng chọn phần đang xem: tất cả, cấm chọn, tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị, MVP, kết
+  quả. Đang xem một phần thì bấm một mùa mở bước "Ghi ván" của giải, lọc sẵn các ván thiếu phần đó.
+- "Danh sách" (`?view=list`): chọn nhiều giải và sửa hàng loạt. Mỗi hàng có cột phần trăm của từng phần, nút mở thẳng
+  bước "Ghi ván", và "n ván chờ xuất bản lại" khi ván đã sửa sau khi xuất bản. Trạng thái "Đã kết thúc" không ghi ra.
+- Bộ lọc "Việc còn lại" (`?work=`): có ván sửa sau khi xuất bản, thiếu ván so với tỷ số, trạng thái sai lịch, chưa
+  công khai, đang công khai.
+- Thẻ giải đang và sắp diễn ra ở đầu "Toàn cảnh" mở thẳng lịch hoặc bước "Ghi ván", và sửa được trạng thái sai lịch.
+
+**Cách tính.** `GET /admin/tournaments/recording` đếm cho mỗi giải số ván đã ghi và số ván có đủ từng phần: cấm chọn (10
+tướng và 8 lượt cấm), tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị (đủ 10 người), MVP, kết quả (đội thắng và thời
+lượng). `missing` là số ván mà tỷ số của các trận đếm nhưng chưa ai ghi; phần trăm tính trên cả các ván đó. "Tất cả" là
+trung bình các phần, trừ bảng ngọc vì ít nguồn chiếu. Giải trước 2021 không tính phụ trợ, phù hiệu, bảng ngọc và trang bị.
+`changed` là ván ghi lại sau khi xuất bản hơn 2 giây. Máy chủ mở mọi ván để đếm (khoảng 1 giây với 19.500 ván), nên Admin
+đọc riêng và không chờ nó mới hiện danh sách.
 
 ## Theo dõi và ghi ván (10/12/2026)
 
@@ -1816,6 +1842,7 @@ người dùng và kiểm tra quyền page tại thời điểm thao tác. Body 
 | POST /admin/image-readings?region=&locale=&seasonId=&patchVariantId=&includeUnscoped=&text= | Thân là ảnh (`image/png`, `image/jpeg`, `image/webp`, tối đa 8 MB). {width,height,found [{kind HERO \| ITEM \| ENCHANTMENT \| SPELL \| ARCANA, id, box {x,y,width,height}, score, sure, alternatives [{kind,id}], source ICON \| TEXT, text?, count?}], missingIcons}; 400 `TOURNAMENT_IMAGE_UNREADABLE`, 503 `TOURNAMENT_IMAGE_READER_UNAVAILABLE` (xem "Lấy thông tin từ ảnh khi ghi ván", ADR-045) |
 | GET /admin/series?q=&tournamentId=, /admin/games?tournamentId= | Trận/ván; trong một giải theo lịch, xuyên giải theo độ khớp rồi mới nhất |
 | GET /admin/tournaments/stats | [{tournamentId,teams,matches,played}], không tải từng trận |
+| GET /admin/tournaments/recording | [{tournamentId,games,missing,published,changed,result,picks,players,mvp,spells,enchantments,arcana,items}]: số ván có đủ từng phần (xem "Trang danh sách giải") |
 | GET /admin/link-review?kind=&page=&size=, /admin/link-review/facets | Chỗ còn chữ chưa có liên kết / số đếm theo `kind` (xem "Liên kết cần xem") |
 | GET /admin/teams/directory?q=&country=&sort=&page=&size= | Danh bạ đội: số giải, trận, thắng-thua, chức vô địch, tiền thưởng, giải gần nhất, `lastActiveOn` và đội hình gần nhất có trên hồ sơ. sort: RECENT, TOURNAMENTS, TITLES, PRIZE, NAME |
 | GET /admin/players/directory?q=&country=&lane=&status=&sort=&page=&size= | Danh bạ tuyển thủ: vị trí, đội và giải của dòng đội hình gần nhất, `lastActiveOn`, số giải, chức vô địch, tướng tủ. sort: RECENT, TOURNAMENTS, TITLES, NAME |
