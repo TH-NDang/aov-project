@@ -10,6 +10,7 @@ import com.wikiaov.hero.internal.application.response.PublicSkinCatalogView.Grou
 import com.wikiaov.hero.internal.authoring.application.HeroValidation;
 import com.wikiaov.hero.internal.catalog.application.HeroReadMoments;
 import com.wikiaov.hero.internal.forms.application.HeroForms;
+import com.wikiaov.hero.internal.release.application.HeroReleases;
 import com.wikiaov.hero.internal.shop.application.HeroShop;
 import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.hero.internal.skins.persistence.PublicSkinCatalogRepository;
@@ -54,15 +55,17 @@ public class PublicSkinCatalog {
     private final HeroForms forms;
     private final HeroReadMoments moments;
     private final HeroShop shop;
+    private final HeroReleases releases;
 
     public PublicSkinCatalog(PublicSkinCatalogRepository repository, MediaAssets media, Clock clock, HeroForms forms,
-            HeroReadMoments moments, HeroShop shop) {
+            HeroReadMoments moments, HeroShop shop, HeroReleases releases) {
         this.repository = repository;
         this.media = media;
         this.clock = clock;
         this.forms = forms;
         this.moments = moments;
         this.shop = shop;
+        this.releases = releases;
     }
 
     public PublicSkinCatalogView read(String region, String locale, String q, String hero, String rarity, int page,
@@ -206,15 +209,18 @@ public class PublicSkinCatalog {
 
         var assets = media.findAll(assetIds);
         // The shop is read for today whatever moment the catalog shows, as on the hero page.
-        var acquisitions = shop.publishedSkins(
-                rows.stream().map(row -> row.hero().getHeroId()).distinct().toList(), region);
+        var heroIds = rows.stream().map(row -> row.hero().getHeroId()).distinct().toList();
+        var acquisitions = shop.publishedSkins(heroIds, region);
+        // A release follows the game's calendar, so every moment of the catalog shows the same one.
+        var released = releases.publishedSkins(heroIds, region);
         return rows.stream().map(row -> new Entry(row.hero().getHeroId(), row.hero().getHeroCode(), row.heroName(),
                 usable(assets, heads.get(row.hero().getBindingsId())), row.skin().getSkinKey(), row.skinName(),
                 row.actualLocale(), row.skin().getRarityCode(), badge(row.badge(), assets),
                 usable(assets, row.skin().getPortraitId()), usable(assets, row.skin().getHeadId()),
                 usable(assets, row.skin().getArtId()), row.hero().getVariantId() == null,
                 acquisition(acquisitions.getOrDefault(row.hero().getHeroId(), Map.of())
-                        .get(row.skin().getSkinKey()))))
+                        .get(row.skin().getSkinKey())),
+                released.getOrDefault(row.hero().getHeroId(), Map.of()).get(row.skin().getSkinKey())))
                 .toList();
     }
 

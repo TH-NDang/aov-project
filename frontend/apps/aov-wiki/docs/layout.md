@@ -217,12 +217,15 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 ## Thư viện Trang phục
 
 - `/skins` mở bằng phần trưng bày (`SkinShowcase` trong `src/features/skins/skin-showcase.tsx`) gọn như thư viện tướng:
-  tiêu đề, tổng số trang phục và viên kính mờ phiên bản ở góc (trên compact cạnh số). Cảnh dựng như bìa tạp chí: ảnh `art`
-  (splash ngang) của trang phục nổi bật hôm nay phủ banner, nhân vật bên phải, tiến lại rất chậm; chữ ở góc dưới trái.
-  Trên wide thêm bốn thẻ `portrait` của các trang phục khác trong ngày ở bên phải và một dòng kính mờ ở chân banner "Nổi
-  bật hôm nay · tên · tướng", bấm mở xem trước trang phục đó. Trang phục lấy từ hai bậc cao nhất, đổi theo ngày
-  (`dailySpread`); chuyển động tắt khi giảm chuyển động. Dưới thanh công cụ trên wide không có dòng đếm (chủ dự án bỏ dòng
-  "1.101 trang phục của 123 tướng" ngày 29/11/2026, vì cảnh phía trên đã ghi tổng số); số kết quả chỉ đọc cho trình đọc
+  tiêu đề và tổng số trang phục, không có viên chọn phiên bản: thư viện luôn đọc danh mục hiện tại và xếp theo ngày ra
+  mắt thay vì theo patch (chủ dự án 09/12/2026, ADR-053). Cảnh dựng như bìa tạp chí: ảnh `art` (splash ngang) của trang
+  phục mới ra mắt nhất phủ banner, nhân vật bên phải, tiến lại rất chậm; chữ ở góc dưới trái. Trên wide thêm bốn thẻ
+  `portrait` của bốn trang phục mới tiếp theo ở bên phải và một dòng kính mờ ở chân banner "Mới ra mắt · Tháng 11/2026 ·
+  tên · tướng", bấm mở xem trước trang phục đó (`newestSkins` trong `src/lib/skin-release.ts`: tháng mới trước, trong
+  tháng bậc cao trước). Khi chưa có trang phục nào có ngày, cảnh trở về "Nổi bật hôm nay": trang phục từ hai bậc cao
+  nhất, đổi theo ngày (`dailySpread`). Chuyển động tắt khi giảm chuyển động. Dưới thanh công cụ trên wide không có dòng
+  đếm (chủ dự án bỏ dòng "1.101 trang phục của 123 tướng" ngày 29/11/2026, vì cảnh phía trên đã ghi tổng số); số kết
+  quả chỉ đọc cho trình đọc
   màn hình. Trên compact số kết quả đi cùng các chip bộ lọc và chỉ hiện khi đã lọc. Trang dùng hết cột trang.
 - Dữ liệu lấy từ API public `GET /api/wiki/v1/skins?region=VN&locale=vi-VN&page=0&size=60`; chương trình đọc hết các
   trang (ba trang một lượt) rồi lọc, sắp xếp ở client. API chọn bản tướng đã xuất bản theo gameplay context hiện hành, trả
@@ -250,11 +253,14 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   họa. Skeleton dùng cùng lưới hoặc hàng, thanh công cụ và đầu trang như trang đã tải.
 - Tìm tên trang phục/tướng, lọc tướng và bậc, cách sắp xếp lưu trong query `q`, `hero`, `rarity`, `heroSort` (`most`,
   `fewest`, `name`) và `skinSort` (`tier`, `name`). TanStack Query giữ cache mới 60 giây và hủy request không còn dùng.
-- Trên danh sách có hàng **Trang phục mới ở bản <ngày>** (`skin-releases.tsx`): trang phục có ở bản đang xem mà bản
-  liền trước chưa có, mỗi trang phục là ảnh, tên và tướng, bấm mở trình xem. Dữ liệu chưa có ngày ra mắt của trang phục
-  nên hàng chỉ hiện khi bản liền trước có danh sách trang phục được ghi nhận, và không tính trang phục thuộc dữ liệu nền
-  chưa rõ mốc (`skinsNewIn` trong `skin-releases-model.ts`); hiện chưa bản nào đủ điều kiện nên hàng ẩn, và tự hiện khi
-  trang phục được ghi nhận theo từng bản. Xem cả mùa thì không có hàng này.
+- Trên danh sách có hàng **Mới ra mắt** (`skin-releases.tsx`, `recentSkins`): trang phục của các tháng gần nhất có
+  trang phục mới, mới trước, ít nhất 6 và nhiều nhất 16; mỗi trang phục là ảnh với chip tháng ("11/2026") ở chân ảnh,
+  tên và tướng, bấm mở trình xem. Nút "Xem theo tháng" ở đầu hàng chuyển danh sách sang cách xếp Ngày ra mắt. Hàng ẩn khi
+  chưa trang phục nào có ngày.
+- Cách xếp **Ngày ra mắt** (`?sort=release`, `skinsByRelease`): mọi trang phục chia mục theo tháng ra mắt ở thị trường
+  đang đọc, tháng mới trước; đầu mục là một tờ lịch (năm trên dải vàng, số tháng lớn), tên tháng và số trang phục. Trang
+  phục chỉ biết năm nằm sau các tháng của năm đó; trang phục chưa có ngày ở mục "Chưa rõ ngày ra mắt" cuối danh sách.
+  Thanh nhảy dưới thanh công cụ là các năm kèm số trang phục, bấm tới tháng đầu tiên của năm đó.
 - Chọn thẻ mở trình xem bằng Dialog (drawer dưới trên điện thoại), không điều hướng sang trang mới chỉ để xem ảnh. Khung
   ảnh theo tỉ lệ 13:8 của ảnh splash trong game và giữ nguyên khi đổi ảnh; bên dưới là dải ảnh của cùng danh sách, rồi
   tên kèm vị trí trong danh sách ("2 / 19"), các thông tin (tướng có liên kết, bậc, cách nhận kèm giá) và nguồn ảnh có

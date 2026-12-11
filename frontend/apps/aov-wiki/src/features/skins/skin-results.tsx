@@ -5,17 +5,17 @@ import { useWikiContext, useWikiText, wikiText } from "../../context/wiki-contex
 import type { SkinEntry, SkinGroup } from "../../lib/skin-api"
 import { revealedSections, type SkinSection } from "../../lib/skin-sections"
 import { HeroSkinGroup, SkinCard, skinEstimate } from "./skin-cards"
-import { SkinSectionHead } from "./skin-jump"
+import { SkinSectionHead, type SectionMode } from "./skin-jump"
 import { SkinGridSkeleton } from "./skin-loading"
 
 /**
  * How the skins the filters leave are laid out: a row for each hero, one grid across heroes, every skin in sections
- * of one rank or one letter, or the hero rows in sections of one letter.
+ * of one month of release, one rank or one letter, or the hero rows in sections of one letter.
  */
 export type SkinListing =
   | { kind: "rows"; groups: SkinEntry[][] }
   | { kind: "grid"; skins: SkinEntry[] }
-  | { kind: "skin-sections"; tiers: boolean; sections: SkinSection<SkinEntry>[] }
+  | { kind: "skin-sections"; mode: SectionMode; sections: SkinSection<SkinEntry>[] }
   | { kind: "hero-sections"; sections: SkinSection<SkinEntry[]>[] }
 
 /** What the filters leave, laid out as the reader chose; or why there is nothing to show. */
@@ -140,7 +140,7 @@ export function SkinResults({
               <SkinSectionHead
                 id={`skin-section-${section.key}`}
                 sectionKey={section.key}
-                rank={listing.tiers ? (section.rank ?? null) : undefined}
+                mode={listing.mode}
                 count={whole.get(section.key) ?? section.items.length}
                 unit="skins"
               />
@@ -150,7 +150,7 @@ export function SkinResults({
                     key={skinId(skin)}
                     skin={skin}
                     showHero
-                    estimate={listing.tiers ? skinEstimate(skin, themes, text) : undefined}
+                    estimate={listing.mode === "tier" ? skinEstimate(skin, themes, text) : undefined}
                     onOpen={onOpen}
                   />
                 ))}
@@ -170,6 +170,7 @@ export function SkinResults({
               <SkinSectionHead
                 id={`skin-section-${section.key}`}
                 sectionKey={section.key}
+                mode="letter"
                 count={whole.get(section.key) ?? section.items.length}
                 unit="heroes"
               />

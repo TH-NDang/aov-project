@@ -113,6 +113,13 @@ const routes: RouteObject[] = [
             }),
           },
           {
+            path: "release-dates",
+            handle: title("Ngày ra mắt"),
+            lazy: async () => ({
+              Component: (await import("@/features/release-dates/release-dates-page")).ReleaseDatesPage,
+            }),
+          },
+          {
             path: "builds",
             handle: title("Build đề cử"),
             lazy: async () => ({ Component: (await import("@/features/builds/builds-page")).BuildsPage }),

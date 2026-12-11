@@ -304,6 +304,29 @@
 .wiki-hero-role-extras > .wiki-hero-price {
   gap: 10px;
 }
+/* The release date beside the price: the calendar, a quiet word, the date, then the source as a small link. */
+.wiki-hero-role-extras > .wiki-hero-release {
+  gap: 6px;
+}
+.wiki-hero-release-word {
+  color: var(--aov-muted);
+}
+.wiki-hero-release > time {
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-release-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 2px;
+  color: var(--aov-text-soft);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+.wiki-hero-release-source:hover {
+  color: var(--aov-accent);
+}
 .wiki-hero-price-amount {
   display: inline-flex;
   align-items: center;

@@ -6,6 +6,7 @@ import { wikiCatalogParameters, wikiScopeKey, type WikiCatalogScope } from "./wi
 import { FocalPoint } from "@aov/ui/lib/focal-point"
 import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
 import { wikiGet, wikiGetPages } from "./wiki-api"
+import type { Release } from "./skin-release"
 
 /** Every query key of the hero feature; reads and invalidation both use these. */
 export const heroKeys = {
@@ -18,7 +19,9 @@ export const heroKeys = {
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
-  history: (heroId: string, locale: string) => ["wiki", "hero-history", heroId, locale] as const,
+  releases: (region: string) => ["wiki", "hero-releases", region] as const,
+  history: (heroId: string, locale: string, region: string) =>
+    ["wiki", "hero-history", heroId, locale, region] as const,
   statRules: ["wiki", "hero-stat-rules"] as const,
 }
 
@@ -402,6 +405,21 @@ export interface HeroPriceIndex {
   }[]
 }
 
+/** When each hero came out in a market (ADR-053); a hero with forms has one entry per form, by the form's id. */
+export interface HeroReleaseIndex {
+  region: string
+  releases: (Release & { heroId: string })[]
+}
+
+export function heroReleasesQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.releases(region),
+    queryFn: ({ signal }) => wikiGet<HeroReleaseIndex>(`/hero-releases?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+  })
+}
+
 export function heroPricesQuery(region: string) {
   return queryOptions({
     queryKey: heroKeys.prices(region),
@@ -431,14 +449,20 @@ export interface HeroHistoryEntry {
   images: { label?: string | null; asset: HeroMedia }[]
 }
 
-export function heroHistoryQuery(heroId: string, locale: string) {
+/** The hero's written moments, and when it came out in the market read (ADR-044, ADR-053). */
+export interface HeroHistoryReading {
+  items: HeroHistoryEntry[]
+  release?: Release | null
+}
+
+export function heroHistoryQuery(heroId: string, locale: string, region: string) {
   return queryOptions({
-    queryKey: heroKeys.history(heroId, locale),
+    queryKey: heroKeys.history(heroId, locale, region),
     queryFn: ({ signal }) =>
-      wikiGet<{ items: HeroHistoryEntry[] }>(
-        `/heroes/${encodeURIComponent(heroId)}/history?locale=${encodeURIComponent(locale)}`,
+      wikiGet<HeroHistoryReading>(
+        `/heroes/${encodeURIComponent(heroId)}/history?locale=${encodeURIComponent(locale)}&region=${encodeURIComponent(region)}`,
         signal,
-      ).then((reading) => reading.items),
+      ),
     staleTime: 300_000,
     retry: 1,
   })

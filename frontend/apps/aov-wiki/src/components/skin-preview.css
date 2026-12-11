@@ -339,6 +339,18 @@
   flex: none;
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
 }
+/* A quiet link after the release date to the source it rests on. */
+.wiki-skin-preview-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--aov-muted);
+  font: 500 0.75rem/1rem var(--wiki-font-reading);
+  text-decoration: none;
+}
+.wiki-skin-preview-source:hover {
+  color: var(--aov-wiki-gold);
+}
 .wiki-skin-preview-hero {
   display: inline-flex;
   min-width: 0;

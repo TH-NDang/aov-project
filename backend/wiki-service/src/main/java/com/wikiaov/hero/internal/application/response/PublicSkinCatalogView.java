@@ -1,6 +1,7 @@
 package com.wikiaov.hero.internal.application.response;
 
 import com.wikiaov.hero.internal.badges.domain.SkinBadgeGroupKind;
+import com.wikiaov.hero.internal.release.application.HeroReleaseView;
 import com.wikiaov.hero.internal.shop.domain.SkinAcquisitionMethod;
 import com.wikiaov.media.MediaAssetReference;
 import com.wikiaov.platform.PageSlice;
@@ -43,6 +44,7 @@ public record PublicSkinCatalogView(
     ) {
     }
 
+    /** @param release when the skin came out in the market read; absent until recorded (ADR-053) */
     public record Entry(
             UUID heroId,
             String heroCode,
@@ -57,7 +59,8 @@ public record PublicSkinCatalogView(
             MediaAssetReference head,
             MediaAssetReference art,
             boolean unscopedBaseline,
-            Acquisition acquisition
+            Acquisition acquisition,
+            HeroReleaseView.Public release
     ) {
     }
 }

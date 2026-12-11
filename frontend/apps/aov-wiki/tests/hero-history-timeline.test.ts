@@ -84,6 +84,71 @@ test("a patch named after its day stands in for a missing date, and a moment wit
   )
 })
 
+test("the market's recorded release dates the release told by the patch changes", () => {
+  const rows: PatchChangeRow[] = [{ id: "release", patchVariantId: "p1", introducesHero: true, summary: "Ra mắt" }]
+  const moments = heroTimeline(rows, [], [patch("p1", "2023-06-20")], {
+    releasedOn: "2023-07-19",
+    datePrecision: "DAY",
+    sourceUrl: "https://lienquan.garena.vn/kaine",
+  })
+  assert.deepEqual(
+    moments.map((moment) => [moment.key, moment.date, moment.patchVariantId, moment.sourceUrl]),
+    [["release", "2023-07-19", "p1", "https://lienquan.garena.vn/kaine"]],
+  )
+})
+
+test("a hero out years before the patch that renamed it keeps that patch for the rename", () => {
+  const rows: PatchChangeRow[] = [
+    { id: "release", patchVariantId: "p1", introducesHero: true, summary: "Thay cho Batman" },
+  ]
+  const renamed = entry({
+    id: "renamed",
+    kind: "RENAMED",
+    happenedOn: "2023-07-19",
+    patchVariantId: "p1",
+    formerName: "Batman",
+  })
+  const moments = heroTimeline(rows, [renamed], [patch("p1", "2023-07-19")], {
+    releasedOn: "2017-06-01",
+    datePrecision: "MONTH",
+    sourceUrl: "https://www.youtube.com/watch?v=trailer",
+  })
+  assert.deepEqual(
+    moments.map((moment) => [moment.kind, moment.date, moment.patchVariantId ?? null, moment.body ?? null]),
+    [
+      ["RELEASE", "2017-06-01", null, null],
+      ["RENAMED", "2023-07-19", "p1", null],
+    ],
+  )
+})
+
+test("a recorded release with no patch change makes a release stop of its own", () => {
+  const moments = heroTimeline([], [entry({ id: "look", kind: "NEW_LOOK", happenedOn: "2020-03-01" })], [], {
+    releasedOn: "2016-11-01",
+    datePrecision: "MONTH",
+  })
+  assert.deepEqual(
+    moments.map((moment) => [moment.kind, moment.date, moment.precision]),
+    [
+      ["RELEASE", "2016-11-01", "MONTH"],
+      ["NEW_LOOK", "2020-03-01", "DAY"],
+    ],
+  )
+})
+
+test("an editor's written release still stands in for the recorded one", () => {
+  const moments = heroTimeline(
+    [],
+    [entry({ id: "renamed", kind: "REPLACED", happenedOn: "2023-07-19", formerName: "Batman" })],
+    [],
+    { releasedOn: "2023-07-19", datePrecision: "DAY" },
+  )
+  assert.deepEqual(
+    moments.map((moment) => moment.kind),
+    ["REPLACED"],
+  )
+})
+
 test("wide art keeps its shape, icons stay square", () => {
   const media = (width: number, height: number) =>
     ({ assetId: "a", currentVersion: { url: "", width, height } }) as unknown as Parameters<typeof momentImageShape>[0]

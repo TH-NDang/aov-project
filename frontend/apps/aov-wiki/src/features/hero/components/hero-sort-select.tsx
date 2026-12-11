@@ -17,6 +17,7 @@ const SORT_LABELS: Record<HeroSort, readonly [string, string]> = {
   winRate: ["Tỉ lệ thắng", "Win rate"],
   gold: ["Giá vàng", "Gold price"],
   voucher: ["Giá quân huy", "Voucher price"],
+  release: ["Ngày ra mắt", "Release date"],
 }
 
 /**

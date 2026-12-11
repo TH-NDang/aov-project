@@ -1,10 +1,11 @@
 import { difficultyBand, difficultyLevel, type DifficultyBand } from "@aov/ui/lib/hero-difficulty"
+import { newerRelease, type Release } from "./skin-release.ts"
 
 /**
  * The orders the library can be read in. Tier and win rate need a confirmed ranking; difficulty needs the ratings; gold
- * and voucher need the market's prices.
+ * and voucher need the market's prices; release needs the market's recorded release dates.
  */
-export const HERO_SORTS = ["name", "difficulty", "tier", "winRate", "gold", "voucher"] as const
+export const HERO_SORTS = ["name", "difficulty", "tier", "winRate", "gold", "voucher", "release"] as const
 export type HeroSort = (typeof HERO_SORTS)[number]
 
 /** The two currencies a hero is bought with, which are also two orders of the library. */
@@ -50,8 +51,11 @@ export interface OrderedHero {
 export interface HeroRun<Hero> {
   key: string
   label: string | null
-  /** The kind of label the card draws: one big letter, a short word, or an amount beside its currency's picture. */
-  labelKind: "letter" | "word" | "price"
+  /**
+   * The kind of label the card draws: one big letter, a short word, an amount beside its currency's picture, or a year
+   * under a calendar.
+   */
+  labelKind: "letter" | "word" | "price" | "year"
   /** The currency of a price run's amount. */
   currency?: HeroPriceCurrency
   heroes: Hero[]
@@ -133,6 +137,10 @@ export function heroRuns<Hero extends OrderedHero>(
     priceWords?: HeroPriceWords
     /** How an amount is written on its run's card. */
     formatAmount?: (amount: number) => string
+    /** When each hero came out in the market being read, by hero id, for the release order. */
+    releases?: ReadonlyMap<string, Release>
+    /** The label of the run of heroes with no recorded release, which closes the release order. */
+    undated?: string
   },
 ): HeroRun<Hero>[] {
   const byName = nameOrder(options.locale)
@@ -146,6 +154,25 @@ export function heroRuns<Hero extends OrderedHero>(
     )
 
   if (sort === "gold" || sort === "voucher") return priceRuns(alphabetical, sort, byName, options)
+
+  if (sort === "release") {
+    // Newest first, a run for each year; a hero known only by its year closes its year, then the name decides.
+    const release = (hero: Hero) => options.releases?.get(hero.id)
+    const placed = alphabetical
+      .filter((hero) => release(hero))
+      .sort((a, b) => newerRelease(release(a)!, release(b)!) || byName(a, b))
+    const runs = runsBy(
+      placed,
+      (hero) => release(hero)!.releasedOn.slice(0, 4),
+      (key) => key,
+      "year",
+    )
+    return withUnplaced(
+      runs,
+      alphabetical.filter((hero) => !release(hero)),
+      options.undated ?? options.unplaced,
+    )
+  }
 
   if (sort === "difficulty") {
     const band = (hero: Hero) => heroDifficultyBand(hero, options.difficultyMaximum)

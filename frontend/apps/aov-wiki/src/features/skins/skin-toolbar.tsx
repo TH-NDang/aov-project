@@ -55,6 +55,11 @@ function skinViews(text: ReturnType<typeof useWikiText>): { value: SkinView; lab
       hint: text("Tướng nhiều trang phục trước", "Heroes with most skins first"),
     },
     {
+      value: "release",
+      label: text("Ngày ra mắt", "Release date"),
+      hint: text("Từng tháng, mới ra mắt trước", "Month by month, newest first"),
+    },
+    {
       value: "hero-name",
       label: text("Tên tướng A–Z", "Hero name A–Z"),
       hint: text("Tướng theo chữ cái", "Heroes by letter"),

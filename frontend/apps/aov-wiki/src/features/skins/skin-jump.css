@@ -1,6 +1,6 @@
 /*
- * The skin library laid out as one list in sections (by rank, or by letter): each section's heading, and the strip of
- * every rank or letter pinned under the filters that takes the reader to a section.
+ * The skin library laid out as one list in sections (by month of release, by rank, or by letter): each section's
+ * heading, and the strip of every year, rank or letter pinned under the filters that takes the reader to a section.
  */
 
 /* ---------- Sections ---------- */
@@ -43,6 +43,32 @@
   --socket-size: 38px;
   font: 700 1.125rem/1 var(--wiki-font-display);
   text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+}
+/* A month as a leaf of a wall calendar: the year on a gold band, the month's number large beneath. */
+.wiki-skin-section-leaf {
+  display: grid;
+  width: 40px;
+  flex: none;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 45%, var(--aov-line));
+  border-radius: 6px;
+  background: var(--aov-raised);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  text-align: center;
+}
+.wiki-skin-section-leaf > small {
+  padding: 1px 0;
+  background: color-mix(in srgb, var(--aov-wiki-gold) 80%, transparent);
+  color: var(--aov-bg);
+  font: 700 0.75rem/1rem var(--wiki-font-reading);
+  font-variant-numeric: tabular-nums;
+}
+.wiki-skin-section-leaf > b {
+  padding: 2px 0 3px;
+  color: var(--aov-text);
+  font: 700 1.125rem/1.25rem var(--wiki-font-display);
+  font-variant-numeric: tabular-nums;
 }
 .wiki-skin-section-name {
   min-width: 0;
@@ -90,15 +116,17 @@
     background-color 140ms ease-out,
     color 140ms ease-out;
 }
-.wiki-skin-jump[data-view="tier"] {
+.wiki-skin-jump[data-view="tier"],
+.wiki-skin-jump[data-view="release"] {
   gap: 4px;
 }
-.wiki-skin-jump[data-view="tier"] .wiki-skin-jump-key {
+.wiki-skin-jump[data-view="tier"] .wiki-skin-jump-key,
+.wiki-skin-jump[data-view="release"] .wiki-skin-jump-key {
   grid-auto-flow: column;
   gap: 6px;
   padding: 0 8px 0 6px;
 }
-/* How many skins a rank holds, beside its plate. */
+/* How many skins a rank or a year holds, beside its plate or its number. */
 .wiki-skin-jump-count {
   color: var(--aov-muted);
   font: 600 0.75rem/1 var(--wiki-font-reading);
