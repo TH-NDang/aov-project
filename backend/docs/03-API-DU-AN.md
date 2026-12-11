@@ -1603,6 +1603,39 @@ Request của `PUT`:
 
 `currentVersion` của mọi ảnh trong API public có thêm `focalPoint` (`{ "x", "y" }` hoặc `null`). Nơi hiển thị ảnh trong khung cố định dùng điểm này để khuôn mặt luôn nằm trong khung.
 
+## 33b. Cắt ảnh trên máy chủ
+
+```http
+POST /api/wiki/v1/admin/media/assets/{assetId}/cuts
+```
+
+Cắt một khung của ảnh khác (hoặc chính ảnh này), thu về kích thước cố định rồi lưu thành version mới của `assetId` và
+dùng ngay. Dùng để làm lại ảnh dọc trang phục từ ảnh bìa, khung đặt đúng khuôn mặt. Cần `media:write`.
+
+```json
+{
+  "expectedVersion": 3,
+  "fromAssetId": "uuid ảnh bìa",
+  "fromVersionId": "uuid version của ảnh bìa đang xem",
+  "frame": { "left": 702, "top": 96, "width": 278, "height": 436 },
+  "width": 278,
+  "height": 436,
+  "finish": "PORTRAIT_FADE",
+  "source": { "type": "OTHER", "label": "Ảnh đã xử lý / tái tạo theo mẫu Garena", "ownerName": "Garena / Liên Quân Mobile" }
+}
+```
+
+- `frame` tính bằng pixel của version nguồn, từ góc trên trái; phải nằm trong ảnh và cùng tỉ lệ với `width` × `height`
+  (lệch tối đa 2%), nếu không trả `400` với lỗi ở `frame`. `width`, `height` từ 16 đến 2048.
+- Chỉ cắt được PNG và JPEG; WebP hoặc JPEG CMYK trả `422 INVALID_MEDIA_OBJECT` (`reason: UNSUPPORTED_FORMAT`).
+- `finish`: `NONE` (mặc định) hoặc `PORTRAIT_FADE`, lớp mờ xanh tím ở đáy như ảnh dọc Garena (bắt đầu ở 57% chiều cao,
+  phủ 97% ở phần mười cuối; đo trên 400 ảnh dọc gốc).
+- Kết quả là PNG, đi qua đúng bước kiểm tra như ảnh tải lên. Cắt lại đúng khung cũ trả về version đã có và dùng lại nó.
+  Version cũ vẫn giữ để dùng lại bằng `activate`. Hero revision trỏ tới asset nên đổi ảnh không cần bản nháp mới.
+- `source` ghi vào version mới; thiếu thì version được đánh dấu chưa rõ nguồn. `expectedVersion` sai trả `409`.
+- Kết quả (`200`) là asset detail. Audit: `MEDIA_VERSION_CREATED` (origin `CUT`), `MEDIA_VERSION_CUT` (nguồn, khung,
+  kích thước), `MEDIA_VERSION_ACTIVATED`.
+
 ## 33. Activate MediaAssetVersion
 
 ```http
