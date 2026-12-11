@@ -84,8 +84,8 @@ test("the page shows what its arcana give in all", async () => {
     { arcanaId: "p-hp", quantity: 10 },
   ])
   const totals = view.container.querySelector('[aria-label="Tổng chỉ số ngọc"]')!
-  assert.match(totals.textContent ?? "", /Công vật lý \+19\.2/)
-  assert.match(totals.textContent ?? "", /Máu tối đa \+750/)
+  assert.match(totals.textContent ?? "", /Công vật lý\s*\+19\.2/)
+  assert.match(totals.textContent ?? "", /Máu tối đa\s*\+750/)
   assert.match(totals.textContent ?? "", /\+6\.4%/)
 })
 
@@ -116,6 +116,6 @@ test("pressing a build's arcana ring shows what the page gives in all", async ()
   assert.equal(document.querySelector('[aria-label="Tổng chỉ số ngọc"]'), null)
   await click(button("Bảng ngọc cấp 60", view.container), "arcana ring")
   const totals = await waitFor(() => document.querySelector('[role="dialog"][aria-label="Tổng chỉ số ngọc"]'))
-  assert.match(totals.textContent ?? "", /Công vật lý \+32/)
-  assert.match(totals.textContent ?? "", /Máu tối đa \+750/)
+  assert.match(totals.textContent ?? "", /Công vật lý\s*\+32/)
+  assert.match(totals.textContent ?? "", /Máu tối đa\s*\+750/)
 })

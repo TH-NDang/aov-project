@@ -129,12 +129,12 @@ export function BuildParts({
                 level={arcanaPageLevel(arcanaPage, (id) => references.arcana(id)?.tier)}
                 totals={arcanaPageTotals(arcanaPage, (id) => references.arcana(id)?.stats)}
                 locale="vi-VN"
-                className="[--aov-arcana-ring-size:42px]"
+                className="self-start [--aov-arcana-ring-size:42px]"
               />
               {parts.arcana.map((entry, index) => (
-                <span key={index} className="inline-flex items-center gap-1">
+                <span key={index} className="inline-flex flex-col items-center gap-px self-start">
                   <Piece kind="arcana" id={entry.arcanaId} references={references} />
-                  <span className="type-meta tabular-nums">×{entry.quantity}</span>
+                  <span className="type-meta leading-none tabular-nums">×{entry.quantity}</span>
                 </span>
               ))}
             </>

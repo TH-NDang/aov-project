@@ -128,8 +128,8 @@ export function BuildArcanaPage({
         )
       })}
       {totals.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="type-label w-24 shrink-0">Tổng</span>
+        <div className="flex flex-wrap items-start gap-1.5">
+          <span className="type-label w-24 shrink-0 pt-1">Tổng</span>
           {/* The level as the game's ring shows it; the totals stand beside it, so the ring needs no popup here. */}
           <ArcanaLevelRing
             level={arcanaPageLevel(page, (id) => references.arcana(id)?.tier)}
@@ -137,7 +137,7 @@ export function BuildArcanaPage({
             locale="vi-VN"
             className="[--aov-arcana-ring-size:32px]"
           />
-          <ArcanaTotals totals={totals} locale="vi-VN" />
+          <ArcanaTotals totals={totals} locale="vi-VN" className="ml-2 w-full max-w-72" />
         </div>
       )}
       {apart.length > 0 && (
