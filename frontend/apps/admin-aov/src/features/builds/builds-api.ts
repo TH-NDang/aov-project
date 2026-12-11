@@ -75,8 +75,17 @@ export interface CaptureDetail extends CaptureSummary {
   sourceRun: string
   sourceNote: string | null
   createdAt: string
-  images: { imageId: string; fileName: string; width: number; height: number; layout: string }[]
+  images: CaptureImage[]
   heroes: BuildHero[]
+}
+
+/** A screenshot of the capture, kept in the private source bucket by its SHA-256 (ADR-030). */
+export interface CaptureImage {
+  imageId: string
+  fileName: string
+  width: number
+  height: number
+  layout: string
 }
 
 export interface CapturePage {
@@ -140,6 +149,16 @@ export function createBuildsApi(request: Request = backendRequest) {
       request<CaptureDetail>("/admin/build-captures", { method: "POST", body: JSON.stringify(body) }),
     review: (captureId: string, buildId: string, body: ReviewBuild) =>
       request<Reviewed>(`/admin/build-captures/${captureId}/builds/${buildId}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    /** Points one build at another screenshot of the preparation screen, or at none. */
+    changeImage: (
+      captureId: string,
+      buildId: string,
+      body: { expectedVersion: number; image: (Omit<CaptureImage, "layout"> & { layout: "PREPARE" }) | null },
+    ) =>
+      request<Reviewed>(`/admin/build-captures/${captureId}/builds/${buildId}/image`, {
         method: "PUT",
         body: JSON.stringify(body),
       }),

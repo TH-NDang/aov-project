@@ -356,7 +356,7 @@ export function BuildsPage() {
                         .map((build) => (
                           <BuildCard
                             key={build.id}
-                            captureId={detail.data!.id}
+                            capture={detail.data!}
                             build={build}
                             sameAs={duplicates.get(build.id)}
                             references={references}

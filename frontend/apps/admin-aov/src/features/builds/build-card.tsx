@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { BadgeCheck, ExternalLink, Flag, Pencil, X } from "lucide-react"
+import { BadgeCheck, Flag, Pencil, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Switch } from "@aov/ui/components/switch"
 import { Textarea } from "@aov/ui/components/textarea"
@@ -10,22 +10,14 @@ import { itemFits } from "@aov/ui/lib/build-items"
 import { cn } from "@aov/ui/lib/utils"
 import { errorMessage } from "@/lib/api/errors"
 import type { BuildFitFacts } from "./use-build-fit"
-import { useSourceUrl } from "../files/source-links"
-import type { Build } from "./builds-api"
-import {
-  PANEL,
-  confirmBodyOf,
-  draftOf,
-  missingParts,
-  panelImageStyle,
-  reviewBodyOf,
-  type BuildDraft,
-} from "./builds-model"
+import type { Build, CaptureDetail } from "./builds-api"
+import { confirmBodyOf, draftOf, missingParts, reviewBodyOf, type BuildDraft } from "./builds-model"
 import { ReferencePicker, type BuildReferences } from "./build-references"
 import { BuildParts } from "./build-parts"
 import { useReviewBuild } from "./use-builds"
 import { BuildEnchantmentSet } from "./build-enchantment-set"
 import { BuildArcanaPage } from "./build-arcana-page"
+import { BuildEvidence } from "./build-evidence"
 
 /**
  * One part of the build. The label sits beside the icons when the card is wide and above them when it is not, so the
@@ -179,50 +171,8 @@ function Editor({
   )
 }
 
-/** The part of the screenshot with the build, cropped from the full image, which opens on its own when clicked. */
-function Evidence({ imageId, label }: { imageId: string | null; label: string }) {
-  const link = useSourceUrl(imageId)
-  const [broken, setBroken] = useState(false)
-  if (!imageId || !link.url || link.failed || broken)
-    return (
-      <div
-        className="grid place-items-center rounded-md bg-muted type-meta text-muted-foreground"
-        style={{ aspectRatio: `${PANEL.width} / ${PANEL.height}` }}
-      >
-        {!imageId ? "Không có ảnh" : link.failed || broken ? "Không mở được ảnh gốc" : ""}
-      </div>
-    )
-  const url = link.url
-  return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="group relative block overflow-hidden rounded-md bg-muted"
-      style={{ aspectRatio: `${PANEL.width} / ${PANEL.height}` }}
-      aria-label={`Mở ảnh gốc của ${label}`}
-    >
-      <img
-        src={url}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="absolute max-w-none"
-        style={panelImageStyle()}
-        onError={() => {
-          // An expired link is renewed and the picture loads again; a fresh one that fails is a broken picture.
-          if (!link.retry()) setBroken(true)
-        }}
-      />
-      <span className="absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-background/85 px-1.5 py-0.5 type-meta opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-        <ExternalLink className="size-3.5" /> Ảnh gốc
-      </span>
-    </a>
-  )
-}
-
 export function BuildCard({
-  captureId,
+  capture,
   build,
   sameAs,
   references,
@@ -231,7 +181,7 @@ export function BuildCard({
   withArcana,
   canWrite,
 }: {
-  captureId: string
+  capture: CaptureDetail
   build: Build
   sameAs: number | undefined
   references: BuildReferences
@@ -241,10 +191,9 @@ export function BuildCard({
   withArcana: boolean
   canWrite: boolean
 }) {
-  const review = useReviewBuild(captureId)
+  const review = useReviewBuild(capture.id)
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const label = `bộ ${build.position}`
   const save = (body: Parameters<typeof review.mutate>[0]["body"], after?: () => void) => {
     setError(null)
     review.mutate(
@@ -327,7 +276,12 @@ export function BuildCard({
           )}
         </div>
         <div className="w-full max-w-xs justify-self-center @min-[28rem]/build:max-w-none">
-          <Evidence imageId={build.imageId} label={label} />
+          <BuildEvidence
+            capture={capture}
+            build={build}
+            heroCode={hero.code}
+            canChange={canWrite && !editing && !review.isPending}
+          />
         </div>
       </div>
     </article>
