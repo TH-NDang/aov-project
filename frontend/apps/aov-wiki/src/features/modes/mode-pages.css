@@ -217,7 +217,7 @@ a.wiki-mode-card:hover h3 {
 
 /*
  * Compact: a list of strips. The name, the length and the status sit on the left; the art fades in from the right, as
- * the game's own list of modes does. An open mode has a light grey edge on the left.
+ * the game's own list of modes does.
  */
 .wiki-mode-list {
   display: grid;
@@ -233,9 +233,6 @@ a.wiki-mode-card:hover h3 {
   background: var(--aov-surface);
   color: inherit;
   text-decoration: none;
-}
-.wiki-mode-row[data-open] {
-  box-shadow: inset 3px 0 0 var(--wiki-edge);
 }
 a.wiki-mode-row:active {
   background: var(--aov-raised);

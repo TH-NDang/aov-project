@@ -256,7 +256,7 @@ function ContentsList({
   onPick: (id: string) => void
 }) {
   return (
-    <ul className={cn("grid", roomy ? "gap-1" : "gap-0.5 border-l")}>
+    <ul className={cn("grid", roomy ? "gap-1" : "gap-0.5")}>
       {entries.map(({ id, label, icon: EntryIcon, count }) => {
         const current = id === active
         return (
@@ -268,14 +268,8 @@ function ContentsList({
               className={cn(
                 "type-body flex w-full min-w-0 gap-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                 // The narrow column lets a long name take a second line instead of cutting it.
-                roomy
-                  ? "min-h-11 items-center rounded-lg px-3"
-                  : "-ml-px min-h-8 items-start border-l-2 py-1.5 pr-2 pl-3",
-                current
-                  ? roomy
-                    ? "bg-primary/10 text-primary"
-                    : "border-primary text-primary"
-                  : cn("text-muted-foreground hover:text-foreground", roomy ? "hover:bg-muted" : "border-transparent"),
+                roomy ? "min-h-11 items-center rounded-lg px-3" : "min-h-8 items-start rounded-md px-2.5 py-1.5",
+                current ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
               onClick={() => onPick(id)}
             >

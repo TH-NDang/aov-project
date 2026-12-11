@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
 import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
+import { SIDE_STRIPE_HINT, sideStripeOffenders } from "../../../packages/ui/lint/side-stripes.ts"
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
@@ -71,6 +72,12 @@ const rawInput = (tag: string) =>
 const minimumPx = 12
 
 const rules: Rule[] = [
+  {
+    name: "no card draws a coloured stripe down one side",
+    hint: SIDE_STRIPE_HINT,
+    files: files(source, /\.(css|tsx?)$/),
+    offenders: sideStripeOffenders,
+  },
   {
     name: "a build limit is declared once, in the shared build rules",
     hint: BUILD_LIMIT_HINT,

@@ -82,7 +82,7 @@ function ModeTile({ mode, to }: { mode: ModeCard; to: string }) {
 
 /**
  * Phones scan a list faster than a grid of tall cards: a strip with the name, the length and the status on the left
- * and the art fading in from the right; an open mode has a green edge.
+ * and the art fading in from the right.
  */
 function ModeRow({ mode, to }: { mode: ModeCard; to: string }) {
   const { locale } = useWikiContext()

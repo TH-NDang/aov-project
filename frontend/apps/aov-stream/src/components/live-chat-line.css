@@ -16,7 +16,6 @@
 .hub-chat-line[data-paid] {
   margin-block: 2px;
   background: var(--hub-accent-soft);
-  box-shadow: inset 3px 0 0 var(--hub-accent);
 }
 .hub-chat-face {
   display: grid;

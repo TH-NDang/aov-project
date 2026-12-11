@@ -16,7 +16,7 @@
   overflow: hidden;
   padding: 6px 12px;
   border: 0;
-  border-left: 2px solid transparent;
+  border-radius: var(--aov-radius-control);
   background: none;
   color: var(--hub-muted);
   cursor: pointer;
@@ -40,8 +40,8 @@
 }
 /* The part being read. */
 .tn-toc-list button[aria-current] {
-  border-left-color: var(--hub-accent);
-  color: var(--hub-text);
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent-strong);
   font-weight: 600;
 }
 
@@ -70,12 +70,6 @@
     letter-spacing: 0.06em;
     line-height: 16px;
     text-transform: uppercase;
-  }
-  .tn-toc-rail > .tn-toc-list {
-    border-left: 1px solid var(--hub-border);
-  }
-  .tn-toc-rail button {
-    margin-left: -1px;
   }
 }
 

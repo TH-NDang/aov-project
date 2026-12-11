@@ -43,9 +43,19 @@ function TrackRow({
   const current = useMusic((view) => view.list === list && view.track?.video === track.video)
   return (
     <li className="hub-music-track" data-current={current || undefined} data-list={list}>
-      <button type="button" className="hub-music-track-play" onClick={() => pick(list, index, compact)}>
+      <button
+        type="button"
+        className="hub-music-track-play"
+        aria-current={current || undefined}
+        onClick={() => pick(list, index, compact)}
+      >
         <span className="hub-music-track-art">
           <img src={videoPicture(track.video)} alt="" loading="lazy" />
+          {current && (
+            <span className="hub-music-track-now" aria-hidden="true">
+              <StreamIcon name="volume" size={18} />
+            </span>
+          )}
           {track.seconds != null && <small>{lengthWords(track.seconds)}</small>}
         </span>
         <span className="hub-music-track-words">

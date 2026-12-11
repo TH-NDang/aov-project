@@ -67,8 +67,7 @@
   display: grid;
   min-width: 0;
   gap: 8px;
-  border: 1px solid var(--aov-line);
-  border-left: 3px solid var(--moment-tone);
+  border: 1px solid color-mix(in srgb, var(--moment-tone) 35%, var(--aov-line));
   border-radius: var(--aov-radius-card);
   padding: 10px 12px 12px;
   background: linear-gradient(

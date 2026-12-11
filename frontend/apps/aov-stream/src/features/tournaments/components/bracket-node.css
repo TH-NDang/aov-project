@@ -110,12 +110,12 @@
 .tn-node-team[data-won] > b {
   color: var(--result-won);
 }
-/* The row of the side that won wears a green edge, a final's a gold one. */
+/* The row of the side that won is tinted green, a final's gold, as the halves of a round box are. */
 .tn-node-team[data-won] {
-  box-shadow: inset 3px 0 0 var(--result-won);
+  background: var(--result-won-soft);
 }
 .tn-node[data-weight="final"] .tn-node-team[data-won] {
-  box-shadow: inset 3px 0 0 var(--aov-medal-gold);
+  background: color-mix(in srgb, var(--aov-medal-gold) 14%, transparent);
 }
 .tn-node-team:is([data-lost], [data-open]) {
   color: var(--result-lost);

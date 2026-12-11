@@ -38,9 +38,8 @@
   justify-content: space-between;
   gap: 4px;
   padding: 6px 10px;
-  border-left: 3px solid var(--tn-lean);
-  border-radius: 4px var(--hub-radius-sm) var(--hub-radius-sm) 4px;
-  background: var(--hub-raised);
+  border-radius: var(--hub-radius-sm);
+  background: color-mix(in srgb, var(--tn-lean) 10%, var(--hub-raised));
 }
 /* The record never breaks after its dash ("0–" over "0") where the columns stand at their narrowest, and the tag, with
    the longer English "GROUP", still fits inside its frame there. */
@@ -172,8 +171,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 6px 10px;
-  border-left: 3px solid var(--tn-exit);
-  border-radius: 4px var(--hub-radius-sm) var(--hub-radius-sm) 4px;
+  border-radius: var(--hub-radius-sm);
   background: color-mix(in srgb, var(--tn-exit) 22%, var(--hub-surface));
 }
 .tn-swiss-exit > header > strong {

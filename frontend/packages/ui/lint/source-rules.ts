@@ -8,6 +8,7 @@ import { newRestyles, RESTYLE_HINT } from "./stylesheet-owners.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
 import { newUntranslated, UNTRANSLATED_HINT } from "./ui-text.ts"
 import { BUILD_LIMIT_HINT, BUILD_LIMIT_HOMES, buildLimitOffenders } from "./build-limits.ts"
+import { SIDE_STRIPE_HINT, sideStripeOffenders } from "./side-stripes.ts"
 
 const library = join(import.meta.dirname, "..")
 const source = join(library, "src")
@@ -31,6 +32,12 @@ function pixels(value: number, unit: string) {
 const minimumPx = 12
 
 const rules: Rule[] = [
+  {
+    name: "no card draws a coloured stripe down one side",
+    hint: SIDE_STRIPE_HINT,
+    files: files(source, /\.(css|tsx?)$/),
+    offenders: sideStripeOffenders,
+  },
   {
     name: "a build limit is declared once, in the shared build rules",
     hint: BUILD_LIMIT_HINT,
