@@ -77,6 +77,7 @@ export const RECORDING_RULES: readonly string[] = [
   "Thể thức BO đọc từ nguồn (bảng điểm, trang giải), không suy ra từ số ván đã đấu.",
   "Ảnh tướng lạ: so với ảnh cũ và trang phục của tướng; không chắc thì để trống, không đoán.",
   "Mortos ở video cũ nay là trang phục Lãnh chúa xương của Arthur.",
+  "Tạm dừng: từ AIC 2026 ghi cả đội xin dừng; ván trước đó để trống.",
   "Phần máy đọc từ video chỉ điền vào ô còn trống, ở dạng bản nháp; không ghi đè phần đã kiểm và không tự xuất bản.",
 ]
 

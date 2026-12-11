@@ -1,15 +1,18 @@
 import type { ObjectiveKind } from "@aov/community-contracts"
 import { gameToVideo } from "@aov/ui/lib/game-video"
-import { timed, type BarCell, type BarMark, type WatchFight, type WatchTeam } from "./watch-types.ts"
+import { calledPauses } from "./watch-place.ts"
+import { timed, type BarCell, type BarMark, type WatchFight, type WatchPause, type WatchTeam } from "./watch-types.ts"
 
 /**
  * What the staff of one game shows, as the recorder of the Admin does: each objective as its icon in the lane of the
- * team that took it, a note on the line, and each fight as the stretch of the play it took, from `x` to `end`, under
- * what was taken in it. Everything recorded shows at once, also what the video has yet to come to. `mark` is what the
- * bar says of the same thing, which the words and the place a press plays from are read from.
+ * team that took it, a pause where it began in the lane of the team that called it, a note on the line, and each fight
+ * as the stretch of the play it took, from `x` to `end`, under what was taken in it. Everything recorded shows at once,
+ * also what the video has yet to come to. `mark` is what the bar says of the same thing, which the words and the place
+ * a press plays from are read from.
  */
 export type StaffMark = { x: number; mark: BarMark } & (
   | { kind: "OBJECTIVE"; team: WatchTeam; objective: ObjectiveKind; count: number }
+  | { kind: "PAUSE"; team: WatchTeam; pause: WatchPause }
   | { kind: "FIGHT"; fight: WatchFight; end: number }
   | { kind: "NOTE" }
 )
@@ -64,6 +67,16 @@ export function staffMarks(cell: BarCell): StaffMark[] {
       icons[team].push({ kind: "OBJECTIVE", x, mark, team, objective: kind, count: moment.count })
     else rest.push({ kind: "NOTE", x, mark })
   }
+  // A pause a team called stands in its lane where the game stopped; one nobody named is only the cut in the play.
+  if (timed(cell.chapter))
+    for (const pause of calledPauses(cell.chapter)) {
+      const second = gameToVideo(cell.chapter.zero, cell.chapter.pauses, pause.at)
+      const place = placeIn(cell, second)
+      if (!place) continue
+      const { x, at } = place
+      const mark: BarMark = { x, team: pause.team, kind: "PAUSE", height: 0, at, second, pause }
+      icons[pause.team].push({ kind: "PAUSE", x, mark, team: pause.team, pause })
+    }
   for (const fight of fights) {
     const begins = placeIn(cell, fight.second)
     const ends = placeIn(cell, fight.until) ?? begins

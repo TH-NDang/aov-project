@@ -5,6 +5,7 @@ import { stillChange } from "../src/features/esports/model/clock-sync"
 import {
   pauseChange,
   pauseRefusal,
+  pauseSideChange,
   pauseSpans,
   pauseStartRefusal,
   removePauseChange,
@@ -139,4 +140,49 @@ test("a clock read from the screen behind the record grows the pause it stands i
   const change = stillChange(chapter, 300, 15)
   assert.equal(change.text, "Đã ghi tạm dừng lúc 5:00, dừng 1:15")
   assert.deepEqual(change.apply(contentOf(chapter)).timeline?.pauses, [{ atSeconds: 300, durationSeconds: 75 }])
+})
+
+test("a pause keeps the team that called it when it is moved, joined, cut short or put back", () => {
+  const called: VodPause = { atSeconds: 300, durationSeconds: 60, side: "RED" }
+  const chapter = chapterWith([called])
+  const content = contentOf(chapter)
+
+  const moved = pauseChange(chapter, called, 1600, 1680)
+  assert.deepEqual(moved.apply(content).timeline?.pauses, [{ atSeconds: 300, durationSeconds: 80, side: "RED" }])
+
+  const longer = pauseChange(chapter, null, 1660, 1690, "BLUE")
+  assert.deepEqual(
+    longer.apply(content).timeline?.pauses,
+    [{ atSeconds: 300, durationSeconds: 90, side: "RED" }],
+    "a pause that runs on stays the one its team called",
+  )
+
+  const removed = removePauseChange(chapter, called)
+  assert.deepEqual(removed.revert!(removed.apply(content)).timeline?.pauses, [called])
+})
+
+test("a pause taken with the key carries the team named while the game stood still", () => {
+  const chapter = chapterWith([])
+  const after = pauseChange(chapter, null, 1500, 1530, "BLUE").apply(contentOf(chapter))
+  assert.deepEqual(after.timeline?.pauses, [{ atSeconds: 200, durationSeconds: 30, side: "BLUE" }])
+  const unnamed = pauseChange(chapter, null, 1500, 1530).apply(contentOf(chapter))
+  assert.deepEqual(unnamed.timeline?.pauses, [{ atSeconds: 200, durationSeconds: 30 }], "no side where none is known")
+})
+
+test("naming the team that called a pause moves nothing, and the undo takes the name back", () => {
+  const pause = { atSeconds: 300, durationSeconds: 60 }
+  const chapter = chapterWith([pause, { atSeconds: 500, durationSeconds: 20 }])
+  const content = contentOf(chapter)
+  const change = pauseSideChange(pause, "BLUE", "BMG")
+  assert.equal(change.text, "Đã ghi BMG xin tạm dừng lúc 5:00")
+  const after = change.apply(content)
+  assert.deepEqual(after.timeline?.pauses, [
+    { atSeconds: 300, durationSeconds: 60, side: "BLUE" },
+    { atSeconds: 500, durationSeconds: 20 },
+  ])
+  assert.deepEqual(after.timeline?.events, content.timeline?.events)
+  assert.deepEqual(change.revert!(after).timeline?.pauses, chapter.sync.pauses)
+  const cleared = pauseSideChange({ ...pause, side: "BLUE" }, null, null)
+  assert.equal(cleared.text, "Đã bỏ đội xin tạm dừng lúc 5:00")
+  assert.deepEqual(cleared.apply(after).timeline?.pauses?.[0], pause)
 })

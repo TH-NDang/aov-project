@@ -1,7 +1,7 @@
 import { fightPlace } from "@aov/ui/lib/fight-places"
 import { videoToGame } from "@aov/ui/lib/game-video"
 import { clock } from "./tournament-model.ts"
-import { scoreAt } from "./watch-place.ts"
+import { pausedBy, scoreAt } from "./watch-place.ts"
 import type { WatchFailure, WatchView } from "./watch-store.ts"
 import { gameAlone } from "./watch-story.ts"
 import {
@@ -43,6 +43,14 @@ export function videoClock(seconds: number): string {
 
 export function shortName(match: WatchMatch, team: WatchTeam): string {
   return match.teams[team].shortName || match.teams[team].name
+}
+
+/** Who stopped the game, and for how long where that is told. */
+export function pauseWords(match: WatchMatch, team: WatchTeam, text: Say, seconds?: number): string {
+  const name = shortName(match, team)
+  if (seconds == null) return text(`${name} tạm dừng`, `${name} paused`)
+  const long = videoClock(seconds)
+  return text(`${name} tạm dừng trong ${long}`, `${name} paused for ${long}`)
 }
 
 export function gameWords(number: number, text: Say): string {
@@ -168,8 +176,11 @@ export function placeWords({ place, match, video }: WatchView, text: Say): strin
     }
     case "PLAY":
       return `${game}, ${clock(place.clock)}`
-    case "PAUSE":
-      return text(`${game}, ${clock(place.clock)}, tạm dừng`, `${game}, ${clock(place.clock)}, paused`)
+    case "PAUSE": {
+      const team = match && pausedBy(place.chapter, place.clock)
+      const paused = team ? pauseWords(match, team, text) : text("tạm dừng", "paused")
+      return `${game}, ${clock(place.clock)}, ${paused}`
+    }
     case "BREAK":
       return text(`Nghỉ sau ván ${place.chapter.number}`, `Break after game ${place.chapter.number}`)
     case "AFTER":
@@ -215,10 +226,11 @@ export function readWords(
 
   if (part.kind === "DRAFT") return { game, time: text("cấm chọn", "draft"), what: "" }
 
-  const { moment, fight } = mark ?? {}
-  const at = moment?.at ?? fight?.from ?? videoToGame(chapter.zero, chapter.pauses, second)
+  const { moment, fight, pause } = mark ?? {}
+  const at = moment?.at ?? fight?.from ?? pause?.at ?? videoToGame(chapter.zero, chapter.pauses, second)
   const time = clock(Math.min(chapter.length, at))
   if (mark && fight) return { game, time, what: fightWords(fight, match, text, grown) }
+  if (pause) return { game, time, what: pauseWords(match, pause.team, text, pause.seconds) }
   if (!mark || !moment) return { game, time, what: "" }
   const { kind, count } = moment
   const taken = [{ kind, count, grown: grown?.(kind, moment.at) }]

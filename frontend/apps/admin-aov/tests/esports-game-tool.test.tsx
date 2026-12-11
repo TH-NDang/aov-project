@@ -202,6 +202,22 @@ test("a stored pause is corrected in its own form, and the undo puts it back", a
   assert.deepEqual(kept.content().timeline?.pauses, pauses)
 })
 
+test("the team that called a stored pause is named in its row, and the undo takes it back", async () => {
+  const pauses = [{ atSeconds: 300, durationSeconds: 90 }]
+  const kept = await tool({ content: recordedGame({ timeline: { events: [], pauses } }) })
+  await click(within("Đội xin tạm dừng lúc 5:00", "CRI"))
+  assert.deepEqual(kept.content().timeline?.pauses, [{ atSeconds: 300, durationSeconds: 90, side: "RED" }])
+  assert.equal(kept.changes.at(-1)?.text, "Đã ghi CRI xin tạm dừng lúc 5:00")
+  assert.equal(within("Đội xin tạm dừng lúc 5:00", "CRI")!.getAttribute("aria-pressed"), "true")
+  await click(button("Sửa đoạn tạm dừng lúc 5:00"))
+  await type(field("Lúc game chạy lại"), "1:09:00")
+  await click(button("Lưu", pauseForm("Sửa đoạn tạm dừng lúc 5:00")!))
+  assert.deepEqual(kept.content().timeline?.pauses, [{ atSeconds: 300, durationSeconds: 122, side: "RED" }])
+  await act(async () => kept.undo())
+  await act(async () => kept.undo())
+  assert.deepEqual(kept.content().timeline?.pauses, pauses)
+})
+
 test("a pause after the end of the game is refused in words", async () => {
   await tool({ at: 4800 })
   await click(within("Tạm dừng", "Thêm"))

@@ -128,13 +128,15 @@ function turnsOf(content: GameContent, teamOf: TeamOf): WatchTurn[] {
     }))
 }
 
-/** Pauses that hold the same second of the game are one. */
+/** Pauses that hold the same second of the game are one, called by the team of the first that names one. */
 function pausesOf(content: GameContent): VodPause[] {
   const pauses: VodPause[] = []
-  for (const { atSeconds, durationSeconds } of orderedPauses(content.timeline?.pauses)) {
+  for (const { atSeconds, durationSeconds, side } of orderedPauses(content.timeline?.pauses)) {
     const last = pauses.at(-1)
-    if (last?.atSeconds === atSeconds) last.durationSeconds += durationSeconds
-    else pauses.push({ atSeconds, durationSeconds })
+    if (last?.atSeconds === atSeconds) {
+      last.durationSeconds += durationSeconds
+      last.side ??= side ?? null
+    } else pauses.push({ atSeconds, durationSeconds, side: side ?? null })
   }
   return pauses
 }

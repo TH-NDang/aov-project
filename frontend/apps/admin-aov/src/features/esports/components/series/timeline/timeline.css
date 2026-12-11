@@ -354,6 +354,10 @@
     background: var(--aov-warning);
     transform: translateX(-50%);
   }
+  /* The team that called the pause, by the colour of its side. */
+  .esp-pause-zone-label[data-side] {
+    background: var(--side);
+  }
   @container (max-width: 39.98px) {
     .esp-pause-zone-label {
       display: none;

@@ -1,3 +1,4 @@
+import type { Side } from "@aov/community-contracts"
 import { formatClock } from "@/lib/clock"
 import type { RetimeTarget } from "../../../model/broadcast-timeline"
 import { pauseSpans } from "../../../model/pauses"
@@ -10,8 +11,25 @@ import { keyOf, type Retime } from "./use-retime"
 /** Where the lanes are on the track: the top of the first, the spine under it and the height of all three. */
 export type PauseRows = { top: number; spine: number; height: number }
 
-/** A stretch of video the game stood still in: a shade over the lanes, its length on the spine. */
-function Shade({ from, to, rows, pct, open }: { from: number; to: number; rows: PauseRows; pct: Pct; open?: boolean }) {
+/**
+ * A stretch of video the game stood still in: a shade over the lanes, its length on the spine in the colour of the
+ * side whose team called it, where that is known.
+ */
+function Shade({
+  from,
+  to,
+  rows,
+  pct,
+  open,
+  side,
+}: {
+  from: number
+  to: number
+  rows: PauseRows
+  pct: Pct
+  open?: boolean
+  side?: Side | null
+}) {
   if (to <= from) return null
   return (
     <span
@@ -20,7 +38,7 @@ function Shade({ from, to, rows, pct, open }: { from: number; to: number; rows: 
       aria-hidden="true"
       style={{ left: pct(from), width: pct(to - from), top: rows.top, height: rows.height }}
     >
-      <span className="esp-pause-zone-label" style={{ top: rows.spine }}>
+      <span className="esp-pause-zone-label" data-side={side ?? undefined} style={{ top: rows.spine }}>
         {formatClock(to - from)}
       </span>
     </span>
@@ -66,6 +84,7 @@ export function TrackPauses({
             to={shown({ kind: "pauseEnd", gameId, at: pause.atSeconds }, to) + moved}
             rows={rows}
             pct={pct}
+            side={pause.side}
           />
         ))
       })}

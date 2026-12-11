@@ -70,6 +70,21 @@ test("P marks where the game stops on screen, and again where it runs, which wri
   assert.doesNotMatch(document.querySelector(".esp-pause")?.textContent ?? "", /đang dừng/)
 })
 
+test("the team named while the game stands is written with the pause", async () => {
+  const { saves } = await open("?edit=1&t=300")
+  await click(button("Diễn biến", document.querySelector(".esp-tools")!))
+  await press("p")
+  const who = await waitFor(() => document.querySelector<HTMLElement>('[role="group"][aria-label="Đội xin tạm dừng"]'))
+  const red = who.querySelectorAll("button")[1]!
+  assert.match(red.textContent ?? "", /EMW/)
+  await click(red)
+  assert.equal(red.getAttribute("aria-pressed"), "true")
+  await press("l")
+  await press("p")
+  await waitFor(() => saves.length === 1)
+  assert.deepEqual(saves[0]!.timeline?.pauses[0], { atSeconds: 205, durationSeconds: 10, side: "RED" })
+})
+
 test("the count of pauses beside the teamfight opens their list in the game tab", async () => {
   await open("?edit=1&t=300")
   await click(button("Diễn biến", document.querySelector(".esp-tools")!))

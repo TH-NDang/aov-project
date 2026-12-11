@@ -501,7 +501,7 @@ class GameRulesTest {
 
     @Test
     void timelineAcceptsKillsObjectivesNotesAndPausesWithoutBlockingPublication() {
-        var timeline = new GameTimeline(List.of(new VodPause(120, 95)),
+        var timeline = new GameTimeline(List.of(new VodPause(120, 95, Side.BLUE)),
                 List.of(kill("k1", 60, seat(Side.BLUE, Lane.JUNGLE), seat(Side.RED, Lane.MID),
                         List.of(seat(Side.BLUE, Lane.MID))),
                         kill("k2", 90, null, seat(Side.BLUE, Lane.DRAGON), List.of(seat(Side.RED, Lane.SUPPORT))),
@@ -518,7 +518,7 @@ class GameRulesTest {
 
     @Test
     void timelineRejectsImpossibleKillsAndEventsOutsideTheGameClock() {
-        var timeline = new GameTimeline(List.of(new VodPause(300, 0), new VodPause(200, 30)), List.of(
+        var timeline = new GameTimeline(List.of(new VodPause(300, 0, null), new VodPause(200, 30, null)), List.of(
                 kill("same", 10, seat(Side.BLUE, Lane.TOP), seat(Side.BLUE, Lane.MID), List.of()),
                 kill("assist", 20, seat(Side.BLUE, Lane.TOP), seat(Side.RED, Lane.MID),
                         List.of(seat(Side.RED, Lane.TOP), seat(Side.BLUE, Lane.TOP))),

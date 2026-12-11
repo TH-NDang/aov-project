@@ -14,10 +14,11 @@ export const LEADS = {
   OTHER: 12,
   KILL: 8,
   NOTE: 10,
+  PAUSE: 6,
   END: 46,
-} as const satisfies Record<MomentKind | "END", number>
+} as const satisfies Record<MomentKind | "PAUSE" | "END", number>
 
-export function leadOf(kind: MomentKind): number {
+export function leadOf(kind: MomentKind | "PAUSE"): number {
   return LEADS[kind]
 }
 

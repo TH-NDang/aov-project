@@ -37,6 +37,8 @@ export type WatchFight = {
   /** What was taken while it lasted, by kind and team, with the second of the game the first of each was taken at. */
   taken: { kind: MomentKind; count: number; team: WatchTeam | null; at: number }[]
 }
+/** A pause of the broadcast a team called: the second of the game the clock held at, and how long it stood. */
+export type WatchPause = { at: number; seconds: number; team: WatchTeam }
 /** A turn of the draft. It holds no second of the video: only the start of a draft and its lock are timed. */
 export type WatchTurn = {
   order: number
@@ -174,13 +176,15 @@ export type Bar = { cells: BarCell[]; width: number; unit: number; folded: boole
 export type BarMark = {
   x: number
   team: WatchTeam | null
-  kind: MomentKind
+  kind: MomentKind | "PAUSE"
   height: number
   at: number
   second: number
   moment?: WatchMoment
   /** The fight the mark stands for. */
   fight?: WatchFight
+  /** The pause the mark stands for. */
+  pause?: WatchPause
 }
 export type BarRead = { cell: BarCell; part: StoryPart | null; second: number | null; mark: BarMark | null; x: number }
 

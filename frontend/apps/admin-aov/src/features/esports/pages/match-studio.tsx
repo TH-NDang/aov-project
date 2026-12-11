@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import type { DocumentView, GameContent, SeriesContent, TournamentContent } from "@aov/community-contracts"
+import type { DocumentView, GameContent, SeriesContent, Side, TournamentContent } from "@aov/community-contracts"
 import { useLocation, useNavigate } from "react-router"
 import { PopoverBoundary } from "@aov/ui/components/popover"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -98,6 +98,8 @@ function useStudio(props: MatchStudioProps) {
   const [fightStarts, setFightStarts] = useState<Record<string, FightStart>>({})
   /** The video second each game stopped at by the pause key, until it runs again. */
   const [pauseStarts, setPauseStarts] = useState<Record<string, number>>({})
+  /** The team said to have called the pause each game stands in, until it runs again. */
+  const [pauseSides, setPauseSides] = useState<Record<string, Side>>({})
   /** A mark of the game on the desk is pressed on the timeline, so the video that follows it chooses no other game. */
   const [moving, setMoving] = useState(false)
   // The quick entry closes with the last number it could fill in.
@@ -239,11 +241,27 @@ function useStudio(props: MatchStudioProps) {
         return next
       }),
     pauseStarts,
-    onPauseStart: (id: string, second: number | null) =>
+    onPauseStart: (id: string, second: number | null) => {
       setPauseStarts((current) => {
         const next = { ...current }
         if (second === null) delete next[id]
         else next[id] = second
+        return next
+      })
+      // A pause that ends or is dropped takes the team named for it along.
+      if (second === null)
+        setPauseSides((current) => {
+          const next = { ...current }
+          delete next[id]
+          return next
+        })
+    },
+    pauseSides,
+    onPauseSide: (id: string, side: Side | null) =>
+      setPauseSides((current) => {
+        const next = { ...current }
+        if (side === null) delete next[id]
+        else next[id] = side
         return next
       }),
     /** Whether text typed on the desk is not saved yet. */
