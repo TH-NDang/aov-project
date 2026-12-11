@@ -984,8 +984,9 @@ class MediaAdminApiIntegrationTest {
 
         String current = JsonPath.read(details, "$.currentVersionId");
         assertThat(current).isNotEqualTo(oldVersion);
-        assertThat(JsonPath.<List<Integer>>read(details, "$.versions[?(@.current)].width")).containsExactly(278);
-        assertThat(JsonPath.<List<String>>read(details, "$.versions[?(@.current)].mimeType"))
+        assertThat(JsonPath.<List<Integer>>read(details, "$.versions[?(@.current == true)].width"))
+                .containsExactly(278);
+        assertThat(JsonPath.<List<String>>read(details, "$.versions[?(@.current == true)].mimeType"))
                 .containsExactly("image/png");
         assertThat(JsonPath.<List<String>>read(details, "$.provenance[?(@.versionId == '" + current + "')].label"))
                 .containsExactly("Processed picture");
