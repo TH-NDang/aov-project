@@ -53,6 +53,8 @@ export interface ModeContent {
 }
 
 export interface PublicMode {
+  /** What the mode's videos are attached to; servers before videos of modes leave it out. */
+  id?: string
   code: string
   contentLocale: string
   publishedAt: string

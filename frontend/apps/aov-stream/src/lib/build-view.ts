@@ -9,11 +9,10 @@ import type {
   PublishedGame,
   Selection,
 } from "@aov/community-contracts"
-import { ARCANA_WHEEL_COLORS, ARCANA_WHEEL_SLOTS, type ArcanaWheelColor } from "@aov/ui/lib/arcana-wheel"
+import { ARCANA_PAGE_COLORS, ARCANA_PAGE_SLOTS, type ArcanaPageColor } from "@aov/ui/lib/arcana-page"
+import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
+import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { findReference, hasLoadout, present, snapshotAt } from "./tournament-model.ts"
-
-/** The slots of an inventory. */
-const SLOTS = 6
 
 /** What became of an item: held when the game ended, gone into a later item, or sold. */
 export type Fate = "HELD" | "UPGRADED" | "SOLD"
@@ -103,7 +102,7 @@ function fromInventory(snapshot: EquipmentSnapshot, catalog: Catalog, whole: boo
     source: "INVENTORY",
     end: shown.map((item) => ({ item, atSeconds: null, from: [], protective: false })),
     path: [],
-    unread: Math.max(0, SLOTS - read.length),
+    unread: Math.max(0, BUILD_ITEM_SLOTS - read.length),
     atSeconds: snapshot.atSeconds,
     note: snapshot.note?.trim() || null,
   }
@@ -196,30 +195,34 @@ export function emblemSet(participant: Participant): EmblemSet | null {
 }
 
 /** The colour of a stone: as the record says, else as the catalogue knows the stone. */
-const stoneColor = (entry: ArcanaAllocation, catalog: Catalog): ArcanaWheelColor | undefined => {
+const stoneColor = (entry: ArcanaAllocation, catalog: Catalog): ArcanaPageColor | undefined => {
   const color = entry.color ?? findReference(catalog, "arcana", entry.selection)?.color
-  return ARCANA_WHEEL_COLORS.find((known) => known === color)
+  return ARCANA_PAGE_COLORS.find((known) => known === color)
 }
 
 /**
- * The stones of a player's arcana page, each once with how many of it the page holds: red, purple, then green, the most
- * placed first within a colour, stones of no known colour last. None while nobody saw the page.
+ * The stones of a player's arcana page, each once with how many of it the page holds: red, purple, then green, stones
+ * that look alike together within a colour in the game's order of their pictures, the most placed first among them,
+ * stones of no known colour last. Stones of a snapshot that kept no stats follow their count alone. None while nobody
+ * saw the page.
  */
 export function arcanaStones(participant: Participant, catalog: Catalog): ArcanaAllocation[] {
   if (!hasLoadout(participant, "arcana")) return []
   const rank = (entry: ArcanaAllocation) => {
     const color = stoneColor(entry, catalog)
-    return color ? ARCANA_WHEEL_COLORS.indexOf(color) : ARCANA_WHEEL_COLORS.length
+    return color ? ARCANA_PAGE_COLORS.indexOf(color) : ARCANA_PAGE_COLORS.length
   }
+  const look = (entry: ArcanaAllocation) =>
+    arcanaSymbolRank(stoneColor(entry, catalog), findReference(catalog, "arcana", entry.selection)?.statKeys)
   return participant.arcana.entries
     .filter((entry) => present(entry.selection) && entry.count > 0)
-    .map((entry) => ({ entry, rank: rank(entry) }))
-    .sort((a, b) => a.rank - b.rank || b.entry.count - a.entry.count)
+    .map((entry) => ({ entry, rank: rank(entry), look: look(entry) }))
+    .sort((a, b) => a.rank - b.rank || a.look - b.look || b.entry.count - a.entry.count)
     .map(({ entry }) => entry)
 }
 
 /** One colour of an arcana page as its wheel holds it: the stone in each of its slots, none where nobody saw one. */
-export type WheelThird = { color: ArcanaWheelColor; slots: (Selection | null)[] }
+export type WheelThird = { color: ArcanaPageColor; slots: (Selection | null)[] }
 
 /**
  * The stones of a page in the slots of the game's wheel, colour by colour: each stone in as many slots as the page
@@ -227,13 +230,13 @@ export type WheelThird = { color: ArcanaWheelColor; slots: (Selection | null)[] 
  * has no slot.
  */
 export function arcanaWheel(stones: ArcanaAllocation[], catalog: Catalog): WheelThird[] {
-  return ARCANA_WHEEL_COLORS.map((color) => {
+  return ARCANA_PAGE_COLORS.map((color) => {
     const placed = stones
       .filter((entry) => stoneColor(entry, catalog) === color)
       .flatMap((entry) => Array.from({ length: entry.count }, () => entry.selection))
     return {
       color,
-      slots: Array.from({ length: ARCANA_WHEEL_SLOTS }, (_, index) => placed[index] ?? null),
+      slots: Array.from({ length: ARCANA_PAGE_SLOTS }, (_, index) => placed[index] ?? null),
     }
   })
 }
@@ -253,9 +256,9 @@ export type OtherItem = BuiltItem & { fate: Fate }
 export function seatBuild(build: BuildView | null): { held: BuiltItem[]; others: OtherItem[] } {
   const end = build?.end ?? []
   const core = end.filter((built) => !built.protective)
-  const kept = [...core.slice(SLOTS), ...end.filter((built) => built.protective)]
+  const kept = [...core.slice(BUILD_ITEM_SLOTS), ...end.filter((built) => built.protective)]
   return {
-    held: core.slice(0, SLOTS),
+    held: core.slice(0, BUILD_ITEM_SLOTS),
     others: [...kept.map((built): OtherItem => ({ ...built, fate: "HELD" })), ...goneSteps(build)],
   }
 }

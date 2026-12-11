@@ -728,6 +728,7 @@ test("the face of each player says whether their items are written down or missi
       game={viewOf(content)}
       content={content}
       index={index}
+      part="equipment"
       chosen="BLUE:TOP"
       onChoose={() => {}}
       onBack={() => {}}

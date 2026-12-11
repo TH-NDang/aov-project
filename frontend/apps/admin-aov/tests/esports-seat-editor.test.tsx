@@ -65,11 +65,8 @@ const face = (seat: string) => document.querySelector(`[data-ten-seat="${seat}"]
 const pressedFace = () => document.querySelector('[data-ten-seat][aria-pressed="true"]')?.getAttribute("data-ten-seat")
 const pick = (selector: string) => click(document.querySelector(selector), selector)
 const said = (kept: Awaited<ReturnType<typeof editor>>) => kept.changes.at(-1)?.text
-/** Opens the place of the spell, and answers the spells it offers. */
-const spells = async () => {
-  await pick('[data-part="spell"] [data-place="spell"]')
-  return document.querySelector<HTMLElement>('[role="dialog"][aria-label="Phụ trợ"]')!
-}
+/** The spells the open player may take. */
+const spells = () => document.querySelector<HTMLElement>('[data-part="spell"] [role="group"]')!
 const escape = (target: Element | null) =>
   act(async () => {
     target!.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
@@ -77,10 +74,8 @@ const escape = (target: Element | null) =>
 
 test("a press on a spell records it, says so and can be taken back", async () => {
   const kept = await editor()
-  assert.equal(document.querySelector("[data-spell]"), null, "no spell is laid out before its place is opened")
-  await click(button("Trừng trị", await spells()))
+  await click(button("Trừng trị", spells()))
   assert.equal(top(kept).spell?.name, "Trừng trị")
-  assert.equal(document.querySelector("[data-spell]"), null, "a pick closes the place")
   assert.equal(said(kept), "Đã ghi phụ trợ của AZU TOP: Trừng trị")
   await act(async () => kept.undo())
   assert.equal(top(kept).spell?.name, "Tốc biến")
@@ -89,7 +84,7 @@ test("a press on a spell records it, says so and can be taken back", async () =>
 test("a spell takes no second of the video, and a pick drops the one an older version wrote", async () => {
   const kept = await editor({ content: withTop({ spell: null, spellObservedAtSeconds: 64 }) })
   assert.equal(document.querySelector('[aria-label^="Lấy ▸"]'), null, "no second is offered for a spell")
-  await click(button("Trừng trị", await spells()))
+  await click(button("Trừng trị", spells()))
   assert.equal(top(kept).spell?.name, "Trừng trị")
   assert.equal(top(kept).spellObservedAtSeconds, null)
   assert.equal(said(kept), "Đã ghi phụ trợ của AZU TOP: Trừng trị")
@@ -97,18 +92,61 @@ test("a spell takes no second of the video, and a pick drops the one an older ve
 
 test("a press on the recorded spell takes it off", async () => {
   const kept = await editor()
-  await click(button("Tốc biến", await spells()))
+  await click(button("Tốc biến", spells()))
   assert.equal(top(kept).spell?.name, null)
   assert.equal(said(kept), "Đã bỏ phụ trợ của AZU TOP")
 })
 
 test("a spell the catalog does not have is written by its name and stands among the others", async () => {
   const kept = await editor({ content: withTop({ spell: null }) })
-  await click(button("Tên khác", await spells()))
+  await click(button("Tên khác"))
   await type(document.querySelector<HTMLInputElement>('[aria-label="Tên phụ trợ"]')!, "Phép cũ")
-  await click(button("Ghi", document.querySelector('[role="dialog"]')!))
+  await click(button("Ghi", document.querySelector('[data-part="spell"]')!))
   assert.deepEqual(top(kept).spell, { id: null, name: "Phép cũ" })
-  assert.equal(button("Phép cũ", await spells())?.getAttribute("aria-pressed"), "true")
+  assert.equal(button("Phép cũ", spells())?.getAttribute("aria-pressed"), "true")
+})
+
+const NO_SPELL = { spell: { id: null, name: null } }
+/** The game with no spell for the first two players of the blue team. */
+const twoWithoutSpell = (): GameContent => {
+  const content = recordedGame()
+  return {
+    ...content,
+    sides: content.sides.map((side) =>
+      side.side === "BLUE"
+        ? { ...side, participants: side.participants.map((entry, at) => (at > 1 ? entry : { ...entry, ...NO_SPELL })) }
+        : side,
+    ),
+  }
+}
+
+test("a pick that completes the part brings the next player who lacks it", async () => {
+  const kept = await editor({ content: twoWithoutSpell(), target: { seat: "BLUE:TOP", part: "spell" } })
+  await click(button("Trừng trị", spells()))
+  assert.equal(top(kept).spell?.name, "Trừng trị")
+  assert.equal(pressedFace(), "BLUE:JUNGLE")
+})
+
+test("a correction keeps the player on screen", async () => {
+  await editor({ content: twoWithoutSpell(), target: { seat: "BLUE:MID", part: "spell" } })
+  await click(button("Trừng trị", spells()))
+  assert.equal(pressedFace(), "BLUE:MID")
+})
+
+test("with the next player not coming by itself, a press brings them", async (t) => {
+  t.after(() => localStorage.clear())
+  await editor({ content: twoWithoutSpell(), target: { seat: "BLUE:TOP", part: "spell" } })
+  await pick(".esp-run-auto input")
+  await click(button("Trừng trị", spells()))
+  assert.equal(pressedFace(), "BLUE:TOP")
+  await click(button("Người kế"))
+  assert.equal(pressedFace(), "BLUE:JUNGLE")
+})
+
+test("once every player has the part, the next part somebody lacks is one press away", async () => {
+  await editor({ target: { seat: "BLUE:TOP", part: "spell" } })
+  await click(button("Ghi phù hiệu"))
+  assert.equal(tab("Phù hiệu")?.getAttribute("aria-pressed"), "true")
 })
 
 test("another player keeps the part, so one part is recorded down a team", async () => {

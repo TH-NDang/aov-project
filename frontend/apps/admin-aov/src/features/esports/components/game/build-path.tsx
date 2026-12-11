@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react"
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react"
 import type { BuildRole, BuildStep, Selection } from "@aov/community-contracts"
 import { Plus, TriangleAlert } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -9,6 +9,7 @@ import {
   BUILD_REFUSALS,
   MAX_HELD,
   MAX_STEPS,
+  addItem,
   fates,
   itemKey,
   itemName,
@@ -20,7 +21,7 @@ import {
 import { ItemButton, ItemIcon, ItemMarks, stepLabel } from "./build-item"
 import { CatalogueSheet } from "./catalogue-sheet"
 import { FATE_WORDS, RolePill, StepNotes } from "./build-step-line"
-import { ItemPicker, type ItemMark } from "./item-picker"
+import { ItemPicker, type ItemMark, type Offers } from "./item-picker"
 import type { ShopTab } from "../../model/item-shop"
 import { takenTimes, type Suggested } from "../../model/suggestions"
 import { SuggestionStrip, SuggestionTile } from "./suggestion-strip"
@@ -96,6 +97,17 @@ export function BuildPath({
         steps.map((step, at) => [itemKey(step.item, index), { label: FATE_WORDS[fate[at]!], here: true }]),
       ),
     [steps, index, fate],
+  )
+
+  // The catalogue lays out only what the player may still take then: no second pair of boots, jungle or support item.
+  const offers = useCallback<Offers>(
+    (item, atSeconds) => addItem(steps, { id: item.id, name: item.name }, "CORE", index, atSeconds ?? now) !== "ONE",
+    [steps, index, now],
+  )
+
+  const offeredSuggestions = useMemo(
+    () => (suggestions?.items ?? []).filter(({ reference }) => offers(reference, null)),
+    [suggestions, offers],
   )
 
   const toggle = (part: OpenPart) => (next: boolean) => (next ? onOpen(part) : onClose(part))
@@ -240,6 +252,7 @@ export function BuildPath({
       seen={seen}
       suggested={suggestions?.items}
       shop={shop && shown != null ? { tabs: shop.tabs, tab: shown, onTab: setTab } : null}
+      offers={offers}
       message={refusal && BUILD_REFUSALS[refusal]}
       onPick={(item, seenAt) => pick(item, seenAt)}
     />
@@ -254,9 +267,9 @@ export function BuildPath({
         {!(inline && open === "catalogue") && heading}
       </header>
       <ol className="space-y-0.5">{steps.map(row)}</ol>
-      {suggestions && suggestions.items.length > 0 && !full && (
-        <SuggestionStrip label="trang bị" source={suggestions.source}>
-          {suggestions.items.map(({ pick, reference }) => (
+      {offeredSuggestions.length > 0 && !full && (
+        <SuggestionStrip label="trang bị" source={suggestions!.source}>
+          {offeredSuggestions.map(({ pick, reference }) => (
             <SuggestionTile
               key={reference.id}
               reference={reference}

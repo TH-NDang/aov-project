@@ -4,6 +4,8 @@ import {
   chooseEnchantment,
   choosePrimaryBranch,
   chooseSecondaryBranch,
+  pairsWith,
+  secondaryOffer,
   slotChoices,
   startSet,
 } from "../src/lib/enchantment-set.ts"
@@ -40,4 +42,39 @@ test("a primary slot offers only its own tier of the primary branch", () => {
 test("an enchantment the slot may not hold leaves the set as it was", () => {
   const set = startSet("light", ALL, BRANCHES)
   assert.equal(chooseEnchantment(set, 1, "light-3-1", ALL), set)
+})
+
+test("the first secondary place offers tier I of every branch but the primary one", () => {
+  assert.deepEqual(secondaryOffer(0, "light", null, BRANCHES), [
+    { branch: "chaos", tier: 1 },
+    { branch: "forest", tier: 1 },
+  ])
+})
+
+test("the second secondary place waits for the first", () => {
+  assert.deepEqual(secondaryOffer(1, "light", null, BRANCHES), [])
+})
+
+test("the second secondary place offers tier II of the first one's branch, then tier I of another", () => {
+  assert.deepEqual(secondaryOffer(1, "light", { tier: 1, branchCode: "chaos" }, BRANCHES), [
+    { branch: "chaos", tier: 2 },
+    { branch: "forest", tier: 1 },
+  ])
+})
+
+test("the set screen's last slot offers what the pairing rule offers", () => {
+  const set = startSet("light", ALL, BRANCHES)
+  for (const branch of ["chaos", "forest"]) {
+    const tier = secondaryOffer(1, "light", { tier: 1, branchCode: "chaos" }, BRANCHES).find(
+      (offer) => offer.branch === branch,
+    )?.tier
+    const offered = slotChoices(set, 5, ALL, branch).map((choice) => choice.tier)
+    assert.deepEqual([...new Set(offered)], [tier])
+  }
+})
+
+test("two tier II never pair, nor two tier I of one branch", () => {
+  assert.equal(pairsWith({ tier: 1, branchCode: "chaos" }, { tier: 2, branchCode: "forest" }), false)
+  assert.equal(pairsWith({ tier: 1, branchCode: "chaos" }, { tier: 1, branchCode: "chaos" }), false)
+  assert.equal(pairsWith({ tier: 1, branchCode: "chaos" }, { tier: 1, branchCode: "forest" }), true)
 })

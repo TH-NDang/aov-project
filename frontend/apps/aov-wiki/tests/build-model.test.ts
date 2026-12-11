@@ -20,7 +20,8 @@ import {
 } from "../src/features/warehouse/build/build-model.ts"
 import type { PublicBuild } from "../src/lib/hero-api.ts"
 
-const known = (code: string) => code !== "gone"
+const GROUPS: Record<string, string> = { a: "cong", b: "cong", giay: "toc-chay", "giay-2": "toc-chay" }
+const known = (code: string) => (code === "gone" ? undefined : { group: GROUPS[code] ?? null })
 
 const recommended: PublicBuild = {
   contentKey: "k",
@@ -62,8 +63,9 @@ test("a recommended build reads as the address keeps it, items by slot and encha
   })
 })
 
-test("six item slots come from the address, an unknown item leaving its slot empty", () => {
+test("six item slots come from the address, an unknown item or a second pair of boots leaving its slot empty", () => {
   assert.deepEqual(readBuildItems("a,,gone,a", known), ["a", null, null, "a", null, null])
+  assert.deepEqual(readBuildItems("giay,a,giay-2", known), ["giay", "a", null, null, null, null])
   assert.equal(writeBuildItems(["a", null, "b", null, null, null]), "a,,b")
   assert.equal(writeBuildItems([null, null, null, null, null, null]), null)
 })

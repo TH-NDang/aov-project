@@ -5,7 +5,7 @@ Phần mở rộng đặc tả 01/02/03 theo ADR-018, được người dùng ch
 
 ## Luồng sử dụng
 
-Admin có sáu bước: tổng quan → đội & đội hình → thể thức → lịch & kết quả → chung cuộc → công bố
+Admin có bảy bước: tổng quan → đội & đội hình → thể thức → lịch & kết quả → ghi ván → chung cuộc → công bố
 (xem "Không gian giải đấu trong Admin" bên dưới). Đội tham dự độc lập trận đấu. Page tổ chức, đội, tuyển thủ có thể được tạo trước. Tạo page TEAM/PLAYER
 không có entityId sẽ tạo danh tính thi đấu tương ứng; một danh tính chỉ gắn một page cùng loại.
 
@@ -48,10 +48,11 @@ Người dùng chọn Đấu Trường Danh Vọng Mùa Đông 2026 làm giải 
 | Đội & đội hình | Gộp hai bước "đội tham dự" và "đội hình": mỗi đội một khối có logo, trạng thái tham dự và đội hình ở giải này vẽ ra ngay (năm vị trí chính thức có ảnh và tên tuyển thủ, rồi dự bị, người đã rời); sửa đội hình mở bảng riêng. Biểu tượng bút ở dòng đội mở bảng sửa bản ghi đội và bản ghi các tuyển thủ trong đội hình của giải (18/11/2026), là nơi duy nhất sửa các bản ghi này từ khi màn Registry cũ bị bỏ |
 | Thể thức | Mỗi giai đoạn một thẻ tóm tắt; chọn thẻ mới mở phần sửa |
 | Lịch & kết quả | Tab theo giai đoạn. Vòng tròn: trận gom theo vòng hoặc theo ngày, bảng xếp hạng nằm cạnh. Loại trực tiếp và nhánh thắng/thua: sơ đồ nhánh dựng từ suất WINNER/LOSER |
+| Ghi ván | Bảng từng ván và từng phần dữ liệu đã ghi, đang ghi dở hay còn thiếu; mở thẳng chỗ ghi (10/12/2026, xem "Theo dõi và ghi ván") |
 | Chung cuộc | Kết quả và thứ hạng chung cuộc, đối chiếu với các trận (25/11/2026); tiền thưởng và giải thưởng của giải (`placements`, `awards`, `links`) |
 | Công bố | Mục bắt buộc và mục nên bổ sung, nội dung sẽ công bố, thay đổi chưa công bố |
 
-Đường dẫn `?step=` nhận tên bước `overview`, `teams`, `format`, `schedule`, `final`, `publish`; số 0–5 của
+Đường dẫn `?step=` nhận tên bước `overview`, `teams`, `format`, `schedule`, `record`, `final`, `publish`; số 0–5 của
 bố cục cũ vẫn đọc được (1 và 2 cùng mở "Đội & đội hình").
 
 Chống sửa nhầm: dữ liệu hiển thị ở dạng chỉ đọc; ô nhập chỉ mở sau thao tác "Sửa" hoặc "Nhập" và có Lưu/Hủy.
@@ -100,21 +101,21 @@ Người dùng yêu cầu ngày 24/11/2026 để biên tập nhanh hơn và làm
 nguyên: chỉ đọc trước, ghi đè thì hỏi và nêu cũ → mới, công bố chủ động.
 
 **Cả bản nháp.** Đầu trang nêu số thay đổi chưa lưu, mở ra là danh sách theo bước. Hoàn tác/làm lại từng thao tác trong
-bản nháp (Ctrl+Z, Ctrl+Shift+Z), Ctrl+S lưu, Alt+1…6 mở bước; gõ chữ liền nhau trong một ô là một lần hoàn tác. "Lịch sử
+bản nháp (Ctrl+Z, Ctrl+Shift+Z), Ctrl+S lưu, Alt+1…7 mở bước; gõ chữ liền nhau trong một ô là một lần hoàn tác. "Lịch sử
 bản nháp" liệt kê các bản đã lưu và nạp lại một bản vào bản nháp: trận đã mở thành loạt trận thật từ đó tới nay được giữ,
 cùng giai đoạn và đội của chúng. "Chép thiết lập từ giải khác" chép thông tin, đội, đội hình, giai đoạn, ban huấn luyện và
 ê-kíp; đội và giai đoạn vào bản nháp, đội hình và nhân sự ghi ngay sau xác nhận. Không chép lịch, kết quả, phiên bản game,
 nguồn và ghi chú của đội hình, người đã rời.
 
 **Đường dẫn tới đúng chỗ.** Ngoài `step` và `match`, đường dẫn nhận `team`, `stage`, `key` (khóa trận trong kế hoạch),
-`show` (lọc trận hoặc đội còn thiếu) và `open` (mở sẵn chỗ ghi: `roster`, `record`, `stage`, `result`, `results`,
+`show` (lọc trận, ván hoặc đội còn thiếu) và `open` (mở sẵn chỗ ghi: `roster`, `record`, `stage`, `result`, `results`,
 `times`). Mục kiểm tra, việc nên làm và điều kiện công bố đều dẫn thẳng bằng các tham số này.
 
 | Bước | Thao tác thêm |
 |---|---|
 | Đội & đội hình | Thêm nhiều đội bằng danh sách tên, tạo đội tại chỗ, chép từ giải khác, đổi thứ tự. Đội hình sửa cả bảng: vị trí và trạng thái một lần bấm, thêm nhiều người, chép từ giải khác, dán danh sách, tạo hồ sơ, cảnh báo trùng/thiếu vị trí, ghi một lần. Các đội chưa có đội hình chép từ giải gần nhất trong một lần xác nhận |
 | Thể thức | Đổi thứ tự giai đoạn, xếp theo ngày đấu, nhân đôi, năm mẫu, chọn đội của từng giai đoạn |
-| Lịch & kết quả | Lọc theo việc còn thiếu (chưa có tỷ số, giờ, video; thiếu ván; ván thiếu tuyển thủ; tỷ số lệch ván; lệch suất; chưa công bố). "Nhập kết quả": bảng tỷ số và video của nhiều trận, gõ số là sang ô kế, dán nhiều dòng, điền theo ván đã ghi, hỏi một lần khi ghi đè. "Xếp lịch": bảng giờ, vòng, cặp đấu, BO, thứ tự; dời giờ, xếp giờ lần lượt, đánh số vòng, chuyển giai đoạn, thêm/bỏ trận. Nối nhánh theo kết quả. Hạt giống lấy xen kẽ từ các bảng |
+| Lịch & kết quả | Lọc theo việc còn thiếu (chưa có tỷ số, giờ, video; thiếu ván; tỷ số lệch ván; lệch suất; chưa công bố). "Nhập kết quả": bảng tỷ số và video của nhiều trận, gõ số là sang ô kế, dán nhiều dòng, điền theo ván đã ghi, hỏi một lần khi ghi đè. "Xếp lịch": bảng giờ, vòng, cặp đấu, BO, thứ tự; dời giờ, xếp giờ lần lượt, đánh số vòng, chuyển giai đoạn, thêm/bỏ trận. Nối nhánh theo kết quả. Hạt giống lấy xen kẽ từ các bảng |
 | Chung cuộc | Giải thưởng gom theo tên giải, thêm người nhận cùng giải, điền đội theo đội hình của giải; trận tranh hạng ba cho hạng 3 và 4. Từ 25/11/2026 thứ hạng gợi ý đọc từ nhánh đấu và từ bảng xếp hạng, kết quả chưa nói rõ thì để trống kèm lý do; nhãn của bước nói còn thiếu gì (đã đủ đội, gợi ý chưa điền, kết quả chưa khớp, chờ giải kết thúc…). "Điền" chỉ thêm đội chưa có trong bảng; "Thay" đổi hạng lệch sau khi xác nhận cũ → mới, tiền thưởng đi theo đội; các trận cho thấy đội vô địch hoặc á quân khác với kết quả đã ghi thì không điền |
 | Công bố | Đếm ván đủ dữ liệu, mục còn thiếu nhiều nhất, xuất bản mọi ván đủ dữ liệu của giải trong một lần, báo từng ván bị từ chối. Từ 25/11/2026 ván công bố được nhưng còn thiếu dữ liệu là nhóm thứ hai, có nút xuất bản riêng (xem "Công bố ván còn thiếu dữ liệu") |
 
@@ -663,6 +664,9 @@ giải lặp lại một giải nhiều lần. Người dùng yêu cầu bỏ c�
 - `GET /admin/tournaments/parts?parentId=` trả các phần chưa xóa của một giải chính; bỏ `parentId` thì trả mọi phần. Mỗi
   dòng gồm `{id,parentId,name,logoUrl,logoDarkUrl,competitionType,status,tier,region,startsOn,endsOn}`, xếp theo giải chính, rồi
   ngày bắt đầu, rồi tên.
+- `GET /competitions?mainEventId=` trả giải chính đó cùng các phần chưa xóa đã công bố của nó, như mọi bộ lọc khác của
+  danh sách công khai (nhận cả `detail=LIST`). Phần được đọc từ danh sách giải, nên phần gắn sau khi đã công bố vẫn có
+  mặt. Stream dùng nó để trang giải chính và trang của từng phần cùng hiện hàng "Các phần" và mục "Các phần của giải".
 - Ô chọn giải cho trận, đội hình và thành tích vẫn liệt kê cả các phần (`level=ALL`), vì trận và đội hình thuộc về
   từng phần. Ô chọn giải chính dùng `level=MAIN`.
 - Mùa của một tổ chức hoặc hệ thống giải (`GET /admin/competitions` có lọc trang, `GET /admin/competitions/page-stats`):
@@ -677,7 +681,7 @@ giải lặp lại một giải nhiều lần. Người dùng yêu cầu bỏ c�
   một liên kết mở thẳng phần đó. Phần được từ khóa gọi tên đứng trước, rồi phần đang hoặc sắp diễn ra (có chấm màu),
   rồi theo thứ tự thi đấu. Số còn lại hiện thành "+N phần khác" và mở giải chính.
 - Trang giải có một hàng tab ngay dưới tiêu đề: "Giải chính" và từng phần, giống hàng tab của Liquipedia. Mỗi tab mở
-  không gian sáu bước của giải đó. Đường dẫn đầu trang của một phần có thêm tên giải chính.
+  không gian bảy bước của giải đó. Đường dẫn đầu trang của một phần có thêm tên giải chính.
 - Tên rút gọn của phần là tên phần bỏ đi tên giải chính ở đầu ("… 2026 - Wildcard" thành "Wildcard"). Khi hai tên chỉ
   giống nhau phần mở đầu cho tới một dấu ngăn cách thì bỏ phần giống nhau đó. Phần có tên riêng ("Road to APL 2020 -
   GCS") giữ nguyên tên.
@@ -1075,6 +1079,7 @@ Người dùng yêu cầu ngày 01/12/2026: gộp phần ghi phụ trợ, phù h
 
 - **Admin:** một bảng build cho tuyển thủ đang mở (phụ trợ, năm ô phù hiệu, vòng ngọc, trang bị đã lên). Bấm một chỗ thì
   phần đó mở bên dưới; mỗi ô chỉ mở lựa chọn hợp với nó, thành khung nổi trên máy tính và tấm kéo lên trên điện thoại.
+- Từ 10/12/2026 các phụ trợ bày sẵn trên máy tính, bấm một lần là ghi; trên điện thoại vẫn là một ô mở tấm kéo lên.
 - Bỏ chế độ "Đủ năm ô" và nút chọn nhánh chính: năm ô luôn hiện, nhánh chính theo phù hiệu đã ghi.
 - Bỏ khối "Cuối ván" và phần gập "Mốc trang bị theo thời gian" khỏi trình ghi. Món của ảnh chụp phút cuối đứng trong
   "Trang bị đã lên" như đã lên khi chưa có `build`, và tính là đã ghi trong tiến độ. Không đổi dữ liệu hay API: ảnh chụp và
@@ -1092,6 +1097,40 @@ bộ "Đề cử Pro" chụp từ game trên Wiki dùng cấp I của hai nhánh
   luật" để bỏ.
 - **Dịch vụ:** `GameRules` đã giữ đúng luật này (cùng nhánh là cấp I và II, khác nhánh là hai cấp I), không đổi.
   Dữ liệu thật ngày 02/12/2026: 6 tuyển thủ trong 19.539 ván có phù hiệu phụ, đều là một cấp I, không ván nào sai luật.
+
+## Theo dõi và ghi ván (10/12/2026)
+
+Chủ dự án yêu cầu ngày 10/12/2026: Admin khó ghi, khó hiểu, khó theo dõi và khó thao tác. Thay đổi chỉ ở giao diện Admin,
+không thêm endpoint hay migration.
+
+**Theo dõi: bước "Ghi ván".**
+
+- Bảng có một hàng cho mỗi ván, gom theo trận, trận đấu trước đứng trước; trận chưa tới giờ và chưa có tỷ số không hiện.
+  Số ván mà tỷ số đếm nhưng chưa ai ghi có hàng "Chưa ghi ván n".
+- Mỗi cột là một phần: video, cấm chọn, thứ tự chọn, tuyển thủ, phụ trợ, phù hiệu, bảng ngọc, trang bị, diễn biến, MVP,
+  kết quả. Ô xanh là đã có, ô vàng là có một phần (ghi rõ `9/10`), ô nét đứt là chưa ghi. Phần mà giai đoạn của giải không
+  ghi (xem quy ước theo năm) không có cột.
+- Đầu cột ghi số ván đã có trên tổng số; bấm vào thì chỉ còn các ván thiếu phần đó. Lọc thêm theo đội, còn thiếu, chờ xuất
+  bản, đã sửa sau khi xuất bản. Bấm một ô mở đúng ván và đúng chỗ ghi phần đó.
+- "Ghi tiếp" mở ván thiếu đầu tiên của danh sách đang xem. Bước này thay bộ lọc "ván thiếu tuyển thủ" của bước Lịch & kết
+  quả.
+- Điện thoại: mỗi trận một khối, mỗi ván nêu bằng chữ các phần còn thiếu.
+
+**Ghi: màn ghi trận.**
+
+- Dưới các thẻ ván là dải "Còn thiếu": các phần ván đang mở còn thiếu và số đã có; bấm một phần thì mở công cụ ghi nó. Phần
+  bắt buộc có màu cảnh báo. Trước khi biết mười tướng, dải chỉ nêu cấm chọn.
+- Khung ghi từ 740px để bảng hai đội và trình ghi một tuyển thủ cạnh nhau; hẹp hơn thì trình ghi thay chỗ bảng. Kéo mép khung
+  ghi để đổi bề ngang, trình duyệt nhớ bề ngang đó; bấm đúp trở về mặc định.
+- Dải mười tuyển thủ cho thấy hình của phần đang ghi ở từng người. Ô trống của phụ trợ và phù hiệu có biểu tượng mờ.
+- Thẻ ván đã sửa sau khi xuất bản mang biểu tượng bút; tam giác cảnh báo chỉ còn dùng khi mốc video có vấn đề.
+
+**Thao tác.**
+
+- Ghi xong phụ trợ, phù hiệu hoặc bảng ngọc của một người thì mở người kế còn thiếu phần đó (có thể tắt, trình duyệt nhớ);
+  hết người thì nút chuyển sang phần kế. Trang bị không có điểm dừng nên chỉ có nút "Người kế". Sửa một phần đã đủ thì ở lại.
+- "Ván kế" mở ván kế còn thiếu của giải, ở trận này hoặc trận sau; vào từ bảng đang lọc một phần thì tìm ván thiếu phần đó.
+- Đường dẫn của màn ghi nhận `part` (mã bước ghi, ví dụ `spells`) để mở sẵn phần đó.
 
 ## Lấy thông tin từ ảnh khi ghi ván (03/12/2026, ADR-045)
 

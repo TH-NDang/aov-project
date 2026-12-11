@@ -90,6 +90,13 @@
   .esp-seat[data-side="RED"] {
     grid-template-columns: minmax(0, 1fr) 46px;
   }
+  /* Worked on beside the board. */
+  .esp-seat[data-chosen] {
+    margin: -5px;
+    padding: 5px;
+    border-radius: var(--aov-radius-card);
+    background: color-mix(in oklch, var(--foreground) 9%, transparent);
+  }
   .esp-seat-face {
     position: relative;
     display: inline-grid;
@@ -202,6 +209,12 @@
     width: 22px;
     max-width: none;
   }
+  .esp-seat-empty > svg {
+    opacity: 0.6;
+  }
+  .esp-seat-open:hover > .esp-seat-empty {
+    border-style: solid;
+  }
   .esp-seat-empty[data-round] {
     border-radius: var(--aov-radius-pill);
   }
@@ -267,6 +280,25 @@
       align-self: stretch;
       border-bottom: 0;
       border-left: 1px solid var(--border);
+    }
+  }
+  /* Larger slots where a seat has the room: more to see and more to press. */
+  @container lineup (min-width: 460px) {
+    .esp-seat-took {
+      gap: 4px;
+    }
+    .esp-seat-took :is(.esp-seat-mini, .esp-seat-open > svg) {
+      width: 26px !important;
+      height: 26px !important;
+    }
+    .esp-seat-took .esp-seat-empty {
+      width: 26px;
+    }
+    .esp-seat-items {
+      grid-template-columns: repeat(6, minmax(0, 30px));
+    }
+    .esp-seat-item {
+      max-width: 30px;
     }
   }
   @container lineup (max-width: 359.98px) {

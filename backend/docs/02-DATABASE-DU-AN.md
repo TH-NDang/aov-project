@@ -1205,6 +1205,10 @@ UNIQUE(ruleset_id, ruleset_ordinal)
 
 Nếu một patch family có nhiều variant cho cùng ruleset vì use case đặc biệt, thay unique bằng `(patch_id,ruleset_id,variant_code)`; mặc định một variant/ruleset là đủ.
 
+V107 (10/12/2026, ADR-052) thêm `test_opened_on DATE NULL`: ngày máy chủ thử nghiệm của game mở bản này, null khi bản
+không lên máy chủ thử nghiệm. Từ ngày đó (theo múi giờ của thị trường) tới khi thị trường lên bản, Wiki hiện variant ở
+trang Máy chủ thử nghiệm, kể cả khi variant còn `DRAFT`.
+
 ---
 
 ### Ghi chú bổ sung của variant
@@ -2216,7 +2220,7 @@ Migration V047 tạo schema `video` và bảng `video.subject_video`, thuộc mo
 | Cột | Ý nghĩa |
 |---|---|
 | `id` | UUID |
-| `subject_kind` | `HERO`, `SKIN`, `ITEM`, `ENCHANTMENT`, `ARCANA`, `SPELL`, `PATCH` (từ V091; `SKILL` bỏ từ V083) |
+| `subject_kind` | `HERO`, `SKIN`, `ITEM`, `ENCHANTMENT`, `ARCANA`, `SPELL`, `PATCH` (từ V091), `GAME_MODE` (từ V108; `SKILL` bỏ từ V083) |
 | `subject_id` | Định danh mục; với `SKIN` là định danh tướng, với `PATCH` là định danh variant |
 | `subject_key` | Khóa trang phục; bắt buộc với `SKIN` và phải null với loại khác |
 | `purpose` | `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `SKILL_DEMO`, `SKIN_SHOWCASE`, `SKIN_TRAILER`, `LORE`, `PATCH_CHANGE`, `PATCH_PREVIEW`, `PATCH_OVERVIEW`, `PATCH_REVIEW`, `OTHER` |
@@ -2248,6 +2252,10 @@ Migration V091 (28/11/2026, ADR-038) thêm loại `PATCH` và ba mục đích `P
 `TIMESTAMPTZ` và `locale VARCHAR(35)`, ràng buộc `subject_video_patch_names_itself` (`subject_kind <> 'PATCH' OR
 patch_variant_id = subject_id`) và chỉ mục một phần `subject_video_patch_idx (patch_variant_id, status) WHERE
 patch_variant_id IS NOT NULL` cho trang patch.
+
+Migration V108 (09/12/2026) thêm loại `GAME_MODE` vào `subject_video_subject_kind_check`: `subject_id` là
+`gamemode.game_mode.id`, `subject_key` null, `patch_variant_id` null. Module `gamemode` xác nhận chế độ khi ghi.
+V109 thêm sẵn các video giới thiệu, hướng dẫn chế độ chơi đã chọn từ kênh chính thức và nhà sáng tạo (bỏ qua dòng đã có).
 
 ## Chế độ chơi và Cờ Liên quân — V057 (ADR-023)
 

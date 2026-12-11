@@ -54,7 +54,14 @@ export default function BuildPage() {
   const part: BuildPart = isBuildPart(requested) ? requested : "items"
   const panel = useRef<HTMLDivElement>(null)
   const known = catalog.item
-  const items = useMemo(() => readBuildItems(query.items, (code) => known.has(code)), [query.items, known])
+  const items = useMemo(
+    () =>
+      readBuildItems(query.items, (code) => {
+        const entry = known.get(code)
+        return entry && { group: entry.content.categoryCode }
+      }),
+    [query.items, known],
+  )
 
   usePageHead(
     hero

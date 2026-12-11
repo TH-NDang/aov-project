@@ -78,7 +78,7 @@ public class EnchantmentBuildReferences implements BuildReferenceProvider {
             return gameplay == null
                     ? BuildReference.of(identity.getId(), identity.getCode())
                     : new BuildReference(identity.getId(), identity.getCode(), null, gameplay.tier(),
-                            gameplay.branchCode());
+                            gameplay.branchCode(), null);
         }
     }
 }

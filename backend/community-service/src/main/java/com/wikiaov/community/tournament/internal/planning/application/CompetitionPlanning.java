@@ -74,13 +74,17 @@ public class CompetitionPlanning {
     ) {
     }
 
-    /** What a list of published competitions is narrowed to; a null id leaves its filter out. */
+    /**
+     * What a list of published competitions is narrowed to; a null id leaves its filter out. {@code mainEventId} keeps
+     * that event and its parts: its wildcard, qualifiers and show matches.
+     */
     public record PublishedFilter(
             @Nullable UUID teamId,
             @Nullable UUID playerId,
             @Nullable UUID personPageId,
             @Nullable UUID organizerPageId,
-            @Nullable UUID circuitPageId
+            @Nullable UUID circuitPageId,
+            @Nullable UUID mainEventId
     ) {
     }
 
@@ -178,15 +182,16 @@ public class CompetitionPlanning {
         var person = text(filter.personPageId());
         var organizer = text(filter.organizerPageId());
         var circuit = text(filter.circuitPageId());
+        var mainEvent = text(filter.mainEventId());
         var slice = PageRequest.of(page, size);
 
         if (detail == Detail.LIST) {
-            return PageSlice.from(described(plans.listed(team, player, person, organizer, circuit, slice)
+            return PageSlice.from(described(plans.listed(team, player, person, organizer, circuit, mainEvent, slice)
                     .map(row -> new View(row.getId(), 0, row.getPublishedAt(),
                             json.readValue(row.getSnapshot(), CompetitionSnapshot.class)))));
         }
 
-        return PageSlice.from(described(plans.published(team, player, person, organizer, circuit, slice)
+        return PageSlice.from(described(plans.published(team, player, person, organizer, circuit, mainEvent, slice)
                 .map(row -> new View(row.getId(), 0, row.getPublishedAt(), row.getPublishedSnapshot()))));
     }
 

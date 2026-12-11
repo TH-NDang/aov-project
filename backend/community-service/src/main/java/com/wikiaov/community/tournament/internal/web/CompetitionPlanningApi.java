@@ -40,10 +40,10 @@ public interface CompetitionPlanningApi {
     ) {
     }
 
-    @Operation(operationId = "competitionPlanningApi_list", summary = "List published competitions")
+    @Operation(operationId = "competitionPlanningApi_list", summary = "List published competitions", description = "`mainEventId` keeps that event and its parts, such as its wildcard or show matches.")
     PageSlice<View> list(@Min(0) int page, @Min(1) @Max(PageLimits.MAX_SIZE) int size, UUID teamId, UUID playerId,
-            UUID personPageId, UUID organizerPageId, UUID circuitPageId, CompetitionPlanning.Detail detail,
-            @Parameter(hidden = true) HttpServletRequest request);
+            UUID personPageId, UUID organizerPageId, UUID circuitPageId, UUID mainEventId,
+            CompetitionPlanning.Detail detail, @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(operationId = "competitionPlanningApi_participants", summary = "List who takes part in published competitions")
     PageSlice<Participant> participants(CompetitionParticipants.Kind kind, @Size(max = 100) String q, String country,

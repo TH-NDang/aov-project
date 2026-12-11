@@ -1,6 +1,7 @@
 // Lint rules about the Admin source itself. They read files, so they run as `pnpm lint`, not as tests.
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
+import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
@@ -70,6 +71,12 @@ const rawInput = (tag: string) =>
 const minimumPx = 12
 
 const rules: Rule[] = [
+  {
+    name: "a build limit is declared once, in the shared build rules",
+    hint: BUILD_LIMIT_HINT,
+    files: files(source, /\.tsx?$/),
+    offenders: buildLimitOffenders,
+  },
   {
     name: "admin text is never smaller than 12px",
     hint: "Use text-xs (12px) or a type-* style.",

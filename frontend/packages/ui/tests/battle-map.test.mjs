@@ -9,6 +9,7 @@ import {
   frameWallPath,
   familyOf,
   grownAt,
+  heroLaneOf,
   inside,
   markers,
   momentAt,
@@ -17,7 +18,6 @@ import {
   phases,
   railAt,
   railTime,
-  readMapTab,
   resolveRef,
   roundedPath,
   spawnClock,
@@ -142,10 +142,15 @@ test("the clock passes each mark of the timeline once and never going back", () 
   ])
 })
 
-test("an unknown tab opens the map", () => {
-  assert.equal(readMapTab("tempo"), "tempo")
-  assert.equal(readMapTab("khac"), "map")
-  assert.equal(readMapTab(null), "map")
+test("a lane named after a hero lane wears that lane's mark", () => {
+  assert.equal(heroLaneOf({ glyph: "SUPPORT", positions: [{ x: 50, y: 86 }], path: [] }), "SUPPORT")
+  assert.equal(heroLaneOf({ glyph: "DRAGON", positions: [{ x: 3, y: 44 }], path: [] }), "DRAGON")
+})
+
+test("an old side lane is the Caesar lane above the middle diagonal and the dragon lane below it", () => {
+  assert.equal(heroLaneOf({ glyph: "LANE", positions: [{ x: 3.5, y: 44 }], path: [] }), "TOP")
+  assert.equal(heroLaneOf({ glyph: "LANE", positions: [{ x: 60, y: 96.5 }], path: [] }), "DRAGON")
+  assert.equal(heroLaneOf({ glyph: null, positions: [], path: [{ x: 90, y: 95 }] }), "DRAGON")
 })
 
 test("the rail gives the first minutes more room and maps back to the same time", () => {

@@ -272,16 +272,14 @@ test("a match that cannot be read again stays on the desk with what was read bef
 const part = (name: string) => click(button(name, document.querySelector(".esp-tools")!), name)
 const seat = (key: string) => document.querySelector<HTMLElement>(`[data-seat="${key}"]`)
 
-/** The place of the spell in the open player, and the spells it opens. */
-const spellPlace = () => document.querySelector<HTMLElement>('[data-part="spell"] [data-place="spell"]')
-const spellChoices = () =>
-  document.querySelector<HTMLElement>('[role="dialog"][aria-label="Phụ trợ"], [data-sheet][aria-label="Phụ trợ"]')!
+/** The spells of the open player, and the one recorded. */
+const spellChoices = () => document.querySelector<HTMLElement>('[data-part="spell"] [role="group"]')!
+const chosenSpell = () => document.querySelector('[data-spell][aria-pressed="true"] > :last-child')?.textContent
 
 test("an edit of a player is saved through the game, told in the foot and taken back with Ctrl + Z", async () => {
   const { saves } = await open("?edit=1&t=300")
   await part("Đội hình")
   await click(seat("BLUE:TOP")!.querySelector('[aria-label="Phụ trợ: Tốc biến"]'))
-  await click(spellPlace())
   await click(button("Cấp cứu", spellChoices()))
   await waitFor(() => /Đã ghi phụ trợ của AZT ROCK: Cấp cứu/.test(said()), "The foot did not tell the spell")
   const spell = () => saves.at(-1)!.sides[0]!.participants[0]!.spell?.name
@@ -290,7 +288,7 @@ test("an edit of a player is saved through the game, told in the foot and taken 
   await press("z", document.body, { ctrlKey: true })
   await waitFor(() => saves.length === 2)
   assert.equal(spell(), "Tốc biến")
-  assert.equal(spellPlace()?.getAttribute("aria-label"), "Phụ trợ: Tốc biến")
+  assert.equal(chosenSpell(), "Tốc biến")
 })
 
 test("an edit of a player that is refused goes back to what is saved, and the foot says why", async () => {
@@ -298,11 +296,47 @@ test("an edit of a player that is refused goes back to what is saved, and the fo
   games[0] = { ...games[0]!, version: 7 }
   await part("Đội hình")
   await click(seat("BLUE:TOP")!.querySelector('[aria-label="Phụ trợ: Tốc biến"]'))
-  await click(spellPlace())
   await click(button("Cấp cứu", spellChoices()))
   await waitFor(() => document.querySelector('.esp-foot [role="alert"]'), "The foot did not tell the refusal")
   assert.match(said(), /^Không lưu được: /)
-  assert.equal(spellPlace()?.getAttribute("aria-label"), "Phụ trợ: Tốc biến")
+  assert.equal(chosenSpell(), "Tốc biến")
+})
+
+const need = (label: string) =>
+  [...document.querySelectorAll<HTMLElement>(".esp-need")].find((chip) => chip.textContent?.startsWith(label))
+const partOnScreen = () =>
+  document.querySelector('nav[aria-label="Phần của tuyển thủ"] [aria-pressed="true"]')?.textContent
+
+test("what the game lacks stands over its parts, and a press opens the one that records it", async () => {
+  await open("?edit=1&t=300")
+  await click(need("Phù hiệu"))
+  assert.match(partOnScreen() ?? "", /^Phù hiệu/)
+})
+
+test("a link to a part of a game opens the part", async () => {
+  await open("?edit=1&part=spells")
+  assert.match(partOnScreen() ?? "", /^Phụ trợ/)
+})
+
+test("a match that is only viewed asks for nothing", async () => {
+  await open("?t=300")
+  assert.equal(document.querySelector(".esp-needs"), null)
+})
+
+test("the way on opens the next game that lacks something", async () => {
+  const bare = {
+    ...game2,
+    content: {
+      ...game2.content,
+      sides: game2.content.sides.map((side) => ({
+        ...side,
+        participants: side.participants.map((entry) => ({ ...entry, playerId: null })),
+      })),
+    },
+  }
+  await open("?edit=1&t=300", { games: [game, bare] })
+  await click(document.querySelector(".esp-needs-next"))
+  await waitFor(() => /^Ván 2/.test(current() ?? ""), "The next game was not opened")
 })
 
 test("the part that is open, asked for again, starts at its beginning", async () => {

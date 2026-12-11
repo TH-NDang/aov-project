@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
+import { useArrived } from "@aov/ui/hooks/use-arrived"
 import {
   isIndividualProfile,
   personRoleLabels,
@@ -26,6 +27,7 @@ import { TeamLineup } from "../../../components/team-lineup"
 import { TitleShelf } from "../../../components/title-shelf"
 import { communityApi } from "../../../lib/community-api"
 import { communityKeys } from "../../../lib/community-keys"
+import { eventCount } from "../../../lib/event-families"
 import { competitionLineup, rosterLineup } from "../../../lib/lineup-model"
 import { playerProfile, playerStints, teamProfile, type PlayerProfile } from "../../../lib/participant-model"
 import { playerPageName } from "../../../lib/player-names"
@@ -34,7 +36,7 @@ import { pageSummary } from "../../../lib/stream-head"
 import { useCommunitySession } from "../../../lib/stream-auth"
 import { teamCompetitionsQuery } from "../../../lib/tournament-api"
 import { CommunityFeed } from "../components/community-feed"
-import { useFollowPage } from "../../../lib/community-queries"
+import { pageByAddressQuery, useFollowPage } from "../../../lib/community-queries"
 import { useSignedInAction } from "../../../components/community-signin"
 import {
   competitionsFeedQuery,
@@ -71,17 +73,15 @@ import {
 } from "../components/profile-organization"
 import { CompetitionList, ProfileCompetitionSummary } from "../../../components/public-competitions"
 import { StreamHead } from "../../../components/stream-head"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import "../components/community.css"
 import "../components/community-profile.css"
 
 export function CommunityProfilePage() {
   const { text } = useStreamLocale()
   const { code = "" } = useParams()
-  const profile = useQuery({
-    queryKey: communityKeys.publicPage(code),
-    queryFn: () => communityApi.pageByAddress(code),
-    select: playerPageName,
-  })
+  const profile = useQuery({ ...pageByAddressQuery(code), select: playerPageName })
+  const arrived = useArrived(profile.isPending)
   // On a phone the page stands on its own: back, what kind of page it is, and its menu.
   const bar = (
     <PageBar
@@ -96,17 +96,8 @@ export function CommunityProfilePage() {
   return (
     <StreamShell bar={bar}>
       {profile.isPending ? (
-        <div className="cp-container pf-page" role="status" aria-label={text("Đang tải hồ sơ", "Loading profile")}>
-          <div className="pf-skeleton-head">
-            <span className="hub-skeleton" />
-            <div>
-              <span className="hub-skeleton" />
-              <span className="hub-skeleton" />
-              <span className="hub-skeleton" />
-            </div>
-          </div>
-          <div className="pf-skeleton-tabs" />
-          <div className="hub-skeleton-rows" />
+        <div className="cp-container">
+          <PageSkeleton shape="profile" />
         </div>
       ) : profile.isError ? (
         <div className="cp-container">
@@ -118,10 +109,15 @@ export function CommunityProfilePage() {
             </Link>
           </div>
         </div>
-      ) : profile.data.kind === "CIRCUIT" ? (
-        <CircuitProfile key={profile.data.id} profile={profile.data} />
       ) : (
-        <Profile key={profile.data.id} profile={profile.data} />
+        // What replaces the skeleton fades in rather than jumping into place.
+        <div data-arrived={arrived || undefined}>
+          {profile.data.kind === "CIRCUIT" ? (
+            <CircuitProfile key={profile.data.id} profile={profile.data} />
+          ) : (
+            <Profile key={profile.data.id} profile={profile.data} />
+          )}
+        </div>
       )}
     </StreamShell>
   )
@@ -225,7 +221,10 @@ function Profile({ profile }: { profile: CommunityProfile }) {
   const filter = profileCompetitionFilter(profile)
   const competitions = useInfiniteQuery({ ...competitionsFeedQuery(filter || {}), enabled: !!filter })
   const views = competitions.data?.pages.flatMap((page) => page.items) ?? []
-  const competitionCount = competitions.data?.pages[0]?.totalElements
+  const listed = competitions.data?.pages[0]?.totalElements
+  // A team or a player counts the events played: a wildcard or a show match counts with its main event.
+  const competitionCount =
+    listed !== undefined && (profile.kind === "TEAM" || profile.kind === "PLAYER") ? eventCount(listed, views) : listed
   const links = competitionLinks(views)
   const career = profile.kind === "PLAYER" && profile.entityId ? playerProfile(views, profile.entityId) : null
   const stint = career ? playerStints(career.seasons)[0] : undefined

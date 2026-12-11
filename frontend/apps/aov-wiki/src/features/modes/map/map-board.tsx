@@ -119,6 +119,7 @@ export function MapBoard({
   laneMarks,
   callouts = [],
   dimmed,
+  glow,
   children,
 }: {
   content: MapContent
@@ -135,6 +136,8 @@ export function MapBoard({
   callouts?: MapCallout[]
   /** Markers drawn faint, such as those outside a chosen area. */
   dimmed?: ReadonlySet<string>
+  /** An object whose every place is lit, such as the one a list entry under the pointer names. */
+  glow?: string | null
   /** Overlays such as the timeline's reminder. */
   children?: ReactNode
 }) {
@@ -259,7 +262,7 @@ export function MapBoard({
                 style={{ left: `${point.x}%`, top: `${point.y}%` }}
                 onClick={() => onPick(lane.code)}
               >
-                <LaneMark glyph={lane.glyph} size={18} />
+                <LaneMark lane={lane} size={18} />
               </button>
             )),
           )}
@@ -276,6 +279,7 @@ export function MapBoard({
               data-category={object.category}
               data-side={spot.side ?? undefined}
               data-dim={dimmed?.has(marker.ref) || undefined}
+              data-glow={glow === object.code || undefined}
               aria-pressed={selected === marker.ref || selected === object.code}
               aria-label={name}
               title={name}
@@ -306,7 +310,8 @@ export function MapBoard({
           <span
             key={index}
             className="wiki-map-callout"
-            data-flip={callout.x > 62 || undefined}
+            // A name may be 42% of the board wide (map-board.css), so one right of the middle opens to the left.
+            data-flip={callout.x > 55 || undefined}
             style={{ left: `${callout.x}%`, top: `${callout.y}%` }}
           >
             {callout.label}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useUserTimeZone } from "@aov/ui/lib/time-zone"
+import { MoreRows } from "../../../components/more-rows"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { CompetitionArt } from "../../../components/competition-art"
@@ -233,6 +234,7 @@ export function ScheduleList({
       )}
       <InfiniteScroll
         query={loader}
+        placeholder={<MoreRows count={3} height={64} />}
         label={text("Đang tải thêm trận đấu", "Loading more matches")}
         retryLabel={text("Tải lại phần tiếp theo", "Load the next part again")}
       />

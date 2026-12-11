@@ -1,162 +1,90 @@
-import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
 import { localeText } from "@aov/ui/lib/locale-text"
-import { useQuery } from "@tanstack/react-query"
-import { Link } from "react-router"
-import { ChangeKindMark } from "../../components/change-tag"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
-import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
-import { useKeptRows } from "../../lib/use-scroll-memory"
-import { WikiIcon } from "../../components/wiki-icon"
+import { useQueries, useQuery } from "@tanstack/react-query"
+import { useSearchParams } from "react-router"
 import { WikiImage } from "../../components/wiki-image"
-import { WikiTip } from "../../components/wiki-tip"
-import { useWikiContext, wikiText, type WikiPatch, useWikiText } from "../../context/wiki-context"
-import { changeSetKind } from "../../lib/wiki-change-format"
+import { useWikiContext, wikiText, useWikiText, type WikiPatch, type WikiSeason } from "../../context/wiki-context"
 import { heroCatalogQuery } from "../../lib/hero-api"
-import { patchChangesQuery, patchReleasesQuery, releaseDateValue, type PatchRelease } from "../../lib/updates-api"
-import { patchDayLabel } from "../../lib/patch-day-label"
+import { useKeptRows } from "../../lib/use-scroll-memory"
+import {
+  patchChangesQuery,
+  patchReleasesQuery,
+  releaseDateValue,
+  testServerQuery,
+  type PatchRelease,
+} from "../../lib/updates-api"
+import { changeSetKind } from "../../lib/wiki-change-format"
+import { PatchRow } from "./patch-row"
 import { UpdatesShowcase, type HeroFace, type HeroRow } from "./updates-showcase"
 import "./updates.css"
 
-/** How many portraits a row shows before it counts the rest: what fits beside the text, or across a small phone. */
-const FACES = { wide: 8, compact: 6 }
-
-/** How many hero names a kind's tooltip lists before it counts the rest. */
-const TIP_NAMES = 6
-
-/** How many patches come into view at a time; each one reads its own summary. */
+/** How many patches come into view at a time; each one reads its own notes. */
 const BATCH = 12
 
+/** The address keeps the season the reader picked, so going back finds the list as it was. */
+const SEASON_PARAM = "season"
+
+const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }
+
 /**
- * One patch of the list, read at a glance: its day large with the year under it; its name with "Current" when it is in
- * force; the patch's own one-line summary of what it brought; how many heroes it changed with a mark and a number for
- * each kind of change; and the faces of those heroes, ordered by kind, each with its kind's mark on the corner. Resting
- * the pointer on a kind's mark names the kind and its heroes; on a face, the hero and what changed.
+ * A season's plate on the timeline: its name, the days of its first and last patch, how many patches it had and the
+ * heroes it brought into the game. It reads the same notes as its patches' rows.
  */
-function PatchRow({
-  release,
-  variant,
+function SeasonPlate({
+  season,
+  releases,
+  variants,
   faces,
 }: {
-  release: PatchRelease
-  variant?: WikiPatch
+  season: WikiSeason | undefined
+  releases: PatchRelease[]
+  variants: ReadonlyMap<string, WikiPatch>
   faces: ReadonlyMap<string, HeroFace>
 }) {
   const scope = useWikiContext()
-  const { locale, href } = scope
   const text = useWikiText()
-  const faceCount = FACES[usePageLayout()]
-  // The day as the market set it, written as the home page writes it (dd/mm), the year under it.
-  const zone = scope.regions.find((market) => market.code === scope.region)?.timeZone ?? "Asia/Ho_Chi_Minh"
-  const released = releaseDateValue(variant?.regionalDate, release.effectiveAt)
-  const day = released ? patchDayLabel(released, zone) : null
-  const year = released ? patchDayLabel(released, zone, "year") : null
-  // The same notes the patch page reads, so opening the patch afterwards needs no second request.
-  const changes = useQuery(patchChangesQuery(scope, release, "HERO"))
-  const rows: HeroRow[] = changes.data ?? []
-  const kinds = new Map<string, number>()
-  for (const row of rows) {
-    const kind = changeSetKind(row) ?? "UPDATED"
-    kinds.set(kind, (kinds.get(kind) ?? 0) + 1)
-  }
-  const ordered = [...kinds].sort(([a], [b]) => changeKindRank(a) - changeKindRank(b) || a.localeCompare(b))
-  // The faces follow the same order as the counts, so each kind's heroes stand together.
-  const heroes = rows
-    .map((row) => ({
-      kind: changeSetKind(row) ?? "UPDATED",
-      hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
-    }))
-    .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
-  const pictured = heroes.filter((entry): entry is { kind: string; hero: HeroFace & { image: string } } =>
-    Boolean(entry.hero?.image),
-  )
-  const names = heroes.flatMap(({ hero }) => (hero ? [hero.name] : []))
-  const tally = ordered.map(([kind, count]) => `${count} ${changeKindLabel(kind, locale)}`).join(", ")
-  // A kind's tooltip names its heroes, the first few and how many more.
-  const kindNames = (kind: string) => {
-    const of = heroes.flatMap((entry) => (entry.kind === kind && entry.hero ? [entry.hero.name] : []))
-    const shown = of.slice(0, TIP_NAMES).join(", ")
-    return of.length > TIP_NAMES
-      ? `${shown} ${text(`và ${of.length - TIP_NAMES} tướng khác`, `and ${of.length - TIP_NAMES} more`)}`
-      : shown
-  }
-
+  const notes = useQueries({ queries: releases.map((release) => patchChangesQuery(scope, release, "HERO")) })
+  const days = releases
+    .map((release) => releaseDateValue(variants.get(release.variantId)?.regionalDate, release.effectiveAt))
+    .filter((day): day is string => !!day)
+    .map((day) => Date.parse(day.length === 10 ? `${day}T00:00:00Z` : day))
+    .sort((a, b) => a - b)
+  const format = new Intl.DateTimeFormat(scope.locale, DAY)
+  const brought = notes
+    .flatMap((note) => (note.data ?? []) as HeroRow[])
+    .filter((row) => row.introducesHero || changeSetKind(row) === "RELEASE")
+    .flatMap((row) => {
+      const face = faces.get(row.heroId ?? "")
+      return face ? [{ id: row.heroId ?? face.name, ...face }] : []
+    })
   return (
-    <li>
-      <Link
-        to={href(`/updates/${release.code}`)}
-        className="wiki-updates-row"
-        data-current={variant?.isCurrent || undefined}
-      >
-        <span className="wiki-updates-when">
-          {day ? (
-            <>
-              <span className="wiki-updates-day">{day}</span>
-              <span className="wiki-updates-year">{year}</span>
-            </>
-          ) : (
-            <span className="wiki-updates-day">{release.code}</span>
-          )}
-        </span>
-        <span className="wiki-updates-copy">
-          <span className="wiki-updates-title">
-            <strong>{release.title || release.code}</strong>
-            {variant?.isCurrent && <span className="wiki-updates-current">{text("Đang áp dụng", "Current")}</span>}
+    <header className="wiki-updates-plate">
+      <h2>{season?.displayName ?? text("Ghi chú cập nhật", "Patch notes")}</h2>
+      <span className="wiki-updates-plate-facts">
+        {days.length > 0 && (
+          <span>
+            {format.format(days[0])}
+            {days.length > 1 && ` – ${format.format(days.at(-1)!)}`}
           </span>
-          {release.summary && <span className="wiki-updates-brief">{release.summary}</span>}
-          {changes.isError ? (
-            <span className="wiki-updates-summary">
-              {text("Chưa tải được tóm tắt thay đổi.", "The summary of changes could not be loaded.")}
-            </span>
-          ) : rows.length ? (
-            <span
-              className="wiki-updates-summary"
-              aria-label={`${text(`${rows.length} tướng`, rows.length === 1 ? "1 hero" : `${rows.length} heroes`)}: ${tally}`}
-            >
-              <b aria-hidden="true">
-                {text(`${rows.length} tướng`, rows.length === 1 ? "1 hero" : `${rows.length} heroes`)}
-              </b>
-              {ordered.map(([kind, count]) => (
-                <WikiTip
-                  key={kind}
-                  title={
-                    <>
-                      <ChangeKindMark kind={kind} size={16} />
-                      {changeKindLabel(kind, locale)}:{" "}
-                      {text(`${count} tướng`, count === 1 ? "1 hero" : `${count} heroes`)}
-                    </>
-                  }
-                  line={kindNames(kind)}
-                >
-                  <span className="wiki-updates-kind" data-kind={kind} aria-hidden="true">
-                    <ChangeKindMark kind={kind} size={18} />
-                    <b>{count}</b>
-                  </span>
-                </WikiTip>
-              ))}
-            </span>
-          ) : null}
+        )}
+        <span>
+          {text(`${releases.length} bản cập nhật`, releases.length === 1 ? "1 update" : `${releases.length} updates`)}
         </span>
-        <span className="wiki-updates-faces" aria-busy={changes.isPending || undefined}>
-          {pictured.slice(0, faceCount).map(({ kind, hero }, index) => (
-            <WikiTip key={index} title={hero.name} line={changeKindLabel(kind, locale)}>
-              <span className="wiki-updates-face">
-                <WikiImage frameWidth={32} src={hero.image} alt="" />
-                <span className="wiki-updates-face-pip">
-                  <ChangeKindMark kind={kind} size={14} />
-                </span>
+      </span>
+      {brought.length > 0 && (
+        <span className="wiki-updates-plate-new">
+          {text("Tướng mới", brought.length === 1 ? "New hero" : "New heroes")}
+          {brought.map((hero) => (
+            <span key={hero.id}>
+              <span className="wiki-updates-plate-face" aria-hidden="true">
+                {hero.image && <WikiImage frameWidth={32} src={hero.image} alt="" />}
               </span>
-            </WikiTip>
-          ))}
-          {rows.length > faceCount && pictured.length >= faceCount && (
-            <span className="wiki-updates-more" aria-hidden="true">
-              +{rows.length - faceCount}
+              {hero.name}
             </span>
-          )}
-          {names.length > 0 && <span className="sr-only">{names.join(", ")}</span>}
+          ))}
         </span>
-        <WikiIcon name="chevronRight" size={20} />
-      </Link>
-    </li>
+      )}
+    </header>
   )
 }
 
@@ -164,7 +92,11 @@ export function UpdatesPage() {
   const scope = useWikiContext()
   const { locale } = scope
   const t = localeText(locale)
+  const text = useWikiText()
+  const [params, setParams] = useSearchParams()
   const releases = useQuery(patchReleasesQuery(scope))
+  // The newest patch on the game's test server leads the timeline, ahead of what has come out (ADR-052).
+  const testServer = useQuery(testServerQuery(scope)).data?.[0]
   // Names and portraits come from the hero list the home page and the hero library already keep.
   const catalog = useQuery(heroCatalogQuery(scope))
   const seasons = scope.options?.seasons ?? []
@@ -186,7 +118,7 @@ export function UpdatesPage() {
 
   // Newest first: seasons by their order, then patches by the game's order inside a season. The creation sequence only
   // breaks ties, since older patches can be entered after newer ones.
-  const ordered = [...(releases.data ?? [])].sort((a, b) => {
+  const all = [...(releases.data ?? [])].sort((a, b) => {
     const [first, second] = [variants.get(a.variantId), variants.get(b.variantId)]
     return (
       seasonOrder(second?.seasonId) - seasonOrder(first?.seasonId) ||
@@ -194,18 +126,60 @@ export function UpdatesPage() {
       b.sequence - a.sequence
     )
   })
-  const revealed = useKeptRows(ordered, `${scope.region}:${scope.locale}`, BATCH)
+  const seasonOf = (release: PatchRelease) => variants.get(release.variantId)?.seasonId ?? ""
+  const listed = seasons.filter((season) => all.some((release) => seasonOf(release) === season.id))
+  listed.sort((a, b) => b.ordinal - a.ordinal)
+  const picked = listed.find((season) => season.id === params.get(SEASON_PARAM))?.id ?? null
+  const ordered = picked ? all.filter((release) => seasonOf(release) === picked) : all
+  const revealed = useKeptRows(ordered, `${scope.region}:${scope.locale}:${picked ?? ""}`, BATCH)
   const groups = new Map<string, PatchRelease[]>()
-  for (const release of revealed.rows) {
-    const season = variants.get(release.variantId)?.seasonId ?? ""
-    groups.set(season, [...(groups.get(season) ?? []), release])
+  for (const release of revealed.rows)
+    groups.set(seasonOf(release), [...(groups.get(seasonOf(release)) ?? []), release])
+  // A season's first patch is the one of its lowest order among every patch the market knows of it.
+  const opener = (release: PatchRelease) => {
+    const variant = variants.get(release.variantId)
+    if (!variant) return false
+    const first = Math.min(
+      ...[...variants.values()].filter((entry) => entry.seasonId === variant.seasonId).map((entry) => entry.ordinal),
+    )
+    return variant.ordinal === first
   }
-  const total = (seasonId: string) =>
-    ordered.filter((release) => (variants.get(release.variantId)?.seasonId ?? "") === seasonId).length
+  const pick = (seasonId: string | null) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (seasonId) next.set(SEASON_PARAM, seasonId)
+        else next.delete(SEASON_PARAM)
+        return next
+      },
+      { replace: true },
+    )
 
   return (
     <>
-      <UpdatesShowcase releases={ordered} variants={variants} faces={faces} />
+      <UpdatesShowcase releases={all} variants={variants} faces={faces} testServer={testServer} />
+      {listed.length > 1 && (
+        <nav className="wiki-updates-seasons" aria-label={text("Mùa", "Seasons")}>
+          <button type="button" aria-pressed={!picked} onClick={() => pick(null)}>
+            {text("Tất cả", "All")}
+          </button>
+          {listed.map((season) => (
+            <button
+              key={season.id}
+              type="button"
+              aria-pressed={picked === season.id}
+              onClick={() => pick(picked === season.id ? null : season.id)}
+            >
+              {season.displayName}
+            </button>
+          ))}
+        </nav>
+      )}
+      {testServer && !picked && (
+        <ol className="wiki-updates-test">
+          <PatchRow release={testServer} faces={faces} testServer />
+        </ol>
+      )}
       {releases.isPending ? (
         <div className="wiki-updates-skeleton" role="status">
           <span className="sr-only">{t("Đang tải…", "Loading…")}</span>
@@ -228,19 +202,12 @@ export function UpdatesPage() {
         <>
           {[...groups].map(([seasonId, items]) => (
             <section key={seasonId} className="wiki-updates-season">
-              <header className="wiki-updates-heading">
-                <h2>
-                  {seasons.find((season) => season.id === seasonId)?.displayName ??
-                    t("Ghi chú cập nhật", "Patch notes")}
-                  <small>
-                    {wikiText(
-                      locale,
-                      `${total(seasonId)} bản cập nhật`,
-                      total(seasonId) === 1 ? "1 update" : `${total(seasonId)} updates`,
-                    )}
-                  </small>
-                </h2>
-              </header>
+              <SeasonPlate
+                season={seasons.find((season) => season.id === seasonId)}
+                releases={all.filter((release) => seasonOf(release) === seasonId)}
+                variants={variants}
+                faces={faces}
+              />
               <ol>
                 {items.map((release) => (
                   <PatchRow
@@ -248,6 +215,7 @@ export function UpdatesPage() {
                     release={release}
                     variant={variants.get(release.variantId)}
                     faces={faces}
+                    weight={opener(release) ? "opener" : "regular"}
                   />
                 ))}
               </ol>

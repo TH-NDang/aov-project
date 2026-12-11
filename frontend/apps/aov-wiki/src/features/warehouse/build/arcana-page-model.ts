@@ -1,10 +1,6 @@
+import { ARCANA_PAGE_COLORS, fitArcanaPage, type ArcanaColorOf, type ArcanaPiece } from "@aov/ui/lib/arcana-page"
+import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
 import { ITEM_STATS } from "@aov/ui/lib/item-description"
-
-/** An arcana page holds ten pieces of each color. */
-export const ARCANA_PAGE_SLOTS = 10
-
-/** One arcana on the page and how many of its pieces are placed. */
-export type PagePiece = { code: string; count: number }
 
 /** What the page needs to know of an arcana. */
 export type PageArcana = {
@@ -15,82 +11,58 @@ export type PageArcana = {
 
 export type PageTotal = { key: string; unit: string | null; value: number }
 
-const colorOf = (arcana: PageArcana[], code: string) => arcana.find((entry) => entry.code === code)?.color
-
-/** How many slots of a color the page fills. */
-export function colorCount(page: PagePiece[], arcana: PageArcana[], color: string) {
-  return page.reduce((total, piece) => total + (colorOf(arcana, piece.code) === color ? piece.count : 0), 0)
+/** The color of each arcana of the pool by its code, as the shared page rules ask for it. */
+export function colorsOf(arcana: readonly PageArcana[]): ArcanaColorOf {
+  const colors = new Map(arcana.map((entry) => [entry.code, entry.color]))
+  return (code) => colors.get(code)
 }
 
-/** Places pieces of one arcana, as many as its color has room for. */
-export function addPieces(page: PagePiece[], arcana: PageArcana[], code: string, amount = 1): PagePiece[] {
-  const color = colorOf(arcana, code)
-  if (!color || amount < 1) return page
-  const placed = Math.min(amount, ARCANA_PAGE_SLOTS - colorCount(page, arcana, color))
-  if (placed < 1) return page
-  return page.some((piece) => piece.code === code)
-    ? page.map((piece) => (piece.code === code ? { ...piece, count: piece.count + placed } : piece))
-    : [...page, { code, count: placed }]
-}
-
-/** Takes pieces of one arcana off the page; an arcana left with none leaves the page. */
-export function removePieces(page: PagePiece[], code: string, amount = 1): PagePiece[] {
-  return page
-    .map((piece) => (piece.code === code ? { ...piece, count: piece.count - amount } : piece))
-    .filter((piece) => piece.count > 0)
-}
-
-/** The pieces in the game's color order, red, purple then green, each color in the order its pieces were placed. */
-export function byColor(
-  page: PagePiece[],
-  arcana: PageArcana[],
-  colors: readonly string[] = ["RED", "PURPLE", "GREEN"],
-) {
-  const rank = (piece: PagePiece) => {
-    const index = colors.indexOf(colorOf(arcana, piece.code) ?? "")
-    return index < 0 ? colors.length : index
+/**
+ * The pieces in the game's color order, red, purple then green; within a color, arcana that look alike together in the
+ * game's order of their pictures, then in the order their pieces were placed.
+ */
+export function byColor(page: readonly ArcanaPiece[], arcana: readonly PageArcana[]) {
+  const rank = (piece: ArcanaPiece) => {
+    const index = ARCANA_PAGE_COLORS.findIndex((color) => color === arcana.find((e) => e.code === piece.id)?.color)
+    return index < 0 ? ARCANA_PAGE_COLORS.length : index
+  }
+  const look = (piece: ArcanaPiece) => {
+    const entry = arcana.find((candidate) => candidate.code === piece.id)
+    return arcanaSymbolRank(
+      entry?.color,
+      entry?.stats.map((stat) => stat.key),
+    )
   }
   return page
-    .map((piece, order) => ({ piece, order }))
-    .sort((a, b) => rank(a.piece) - rank(b.piece) || a.order - b.order)
+    .map((piece, order) => ({ piece, order, rank: rank(piece), look: look(piece) }))
+    .sort((a, b) => a.rank - b.rank || a.look - b.look || a.order - b.order)
     .map(({ piece }) => piece)
-}
-
-/** Fills every free slot of the arcana's color with it. */
-export function fillColor(page: PagePiece[], arcana: PageArcana[], code: string) {
-  return addPieces(page, arcana, code, ARCANA_PAGE_SLOTS)
-}
-
-/** Empties the slots of one color. */
-export function clearColor(page: PagePiece[], arcana: PageArcana[], color: string) {
-  return page.filter((piece) => colorOf(arcana, piece.code) !== color)
 }
 
 /**
  * The page as the address keeps it: `code*count` joined by commas, a single piece without its count. Read back, an
  * unknown code is dropped and a color never holds more than its slots, so an edited link cannot overfill the page.
  */
-export function writeArcanaPage(page: PagePiece[]) {
-  return page.map((piece) => (piece.count === 1 ? piece.code : `${piece.code}*${piece.count}`)).join(",")
+export function writeArcanaPage(page: readonly ArcanaPiece[]) {
+  return page.map((piece) => (piece.count === 1 ? piece.id : `${piece.id}*${piece.count}`)).join(",")
 }
 
-export function readArcanaPage(value: string | null, arcana: PageArcana[]): PagePiece[] {
-  let page: PagePiece[] = []
-  for (const part of (value ?? "").split(",")) {
+export function readArcanaPage(value: string | null, arcana: readonly PageArcana[]): ArcanaPiece[] {
+  const pieces = (value ?? "").split(",").flatMap((part) => {
     const [code = "", count = "1"] = part.trim().split("*")
     const amount = Number.parseInt(count, 10)
-    if (code && Number.isFinite(amount)) page = addPieces(page, arcana, code, amount)
-  }
-  return page
+    return code && Number.isFinite(amount) ? [{ id: code, count: amount }] : []
+  })
+  return fitArcanaPage(pieces, colorsOf(arcana))
 }
 
 const STAT_ORDER = ITEM_STATS.map((stat) => stat.code)
 
 /** The page's stats added up, one line per stat and unit, in the order the shared stat list gives them. */
-export function pageTotals(page: PagePiece[], arcana: PageArcana[]): PageTotal[] {
+export function pageTotals(page: readonly ArcanaPiece[], arcana: readonly PageArcana[]): PageTotal[] {
   const totals = new Map<string, PageTotal>()
   for (const piece of page) {
-    for (const stat of arcana.find((entry) => entry.code === piece.code)?.stats ?? []) {
+    for (const stat of arcana.find((entry) => entry.code === piece.id)?.stats ?? []) {
       const unit = stat.unit === "%" || stat.unit === "PERCENT" ? "%" : stat.unit
       const id = `${stat.key}|${unit ?? ""}`
       const total = totals.get(id) ?? { key: stat.key, unit, value: 0 }

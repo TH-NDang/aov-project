@@ -541,6 +541,11 @@ export type Reference = {
   activation?: "PASSIVE" | "ACTIVE" | "TALENT_UPGRADE" | "UNKNOWN" | null
   /** Where the game's shop lists an item; absent for everything else and in a published game's snapshot. */
   shop?: ShopPlace | null
+  /**
+   * The stats an arcana gives, by the wiki's stat codes, so arcana that look alike can sit together; absent for
+   * everything else and in snapshots kept before they were recorded.
+   */
+  statKeys?: string[]
 }
 /**
  * An item's group in the game's shop (an item category code of the wiki, such as `cong`) and its cell there while the

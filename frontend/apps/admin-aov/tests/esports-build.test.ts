@@ -658,3 +658,25 @@ test("a search needs no accents and puts names that begin with it first", () => 
     ["Thánh kiếm", "Áo choàng thánh"],
   )
 })
+
+test("a second pair of boots is refused while the first is held, and taken once the first is sold", () => {
+  const shop = itemIndex([
+    { ...reference("hermes", "Giày Hermes", 2), shop: { category: "toc-chay", row: 0, column: 0 } },
+    { ...reference("wizard", "Giày phù thủy", 2), shop: { category: "toc-chay", row: 0, column: 0 } },
+    { ...reference("hunter", "Rựa thợ săn", 1), shop: { category: "di-rung", row: 0, column: 0 } },
+    { ...reference("gale", "Cung gió lốc", 2, ["hunter"]), shop: { category: "di-rung", row: 0, column: 0 } },
+    { ...reference("tempest", "Cung bão tố", 3, ["gale"]), shop: { category: "di-rung", row: 0, column: 0 } },
+  ])
+  const own = (id: string, more: Partial<BuildStep> = {}): BuildStep => ({
+    item: { id, name: id },
+    from: [],
+    role: "CORE",
+    atSeconds: null,
+    ...more,
+  })
+  const held = [own("hermes")]
+  assert.equal(addItem(held, { id: "wizard", name: "Giày phù thủy" }, "CORE", shop), "ONE")
+  assert.ok(!refused(addItem([own("hermes", { sold: true })], { id: "wizard", name: "Giày phù thủy" }, "CORE", shop)))
+  // A jungle item that grows from the one held takes its place, so it is no second one.
+  assert.ok(!refused(addItem([own("gale")], { id: "tempest", name: "Cung bão tố" }, "CORE", shop)))
+})

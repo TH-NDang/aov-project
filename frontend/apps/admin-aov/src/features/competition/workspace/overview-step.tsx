@@ -184,7 +184,7 @@ export function OverviewStep({
                   <span className="type-body block">Ghi chi tiết {detailLeft} ván</span>
                   <span className="type-meta">Tuyển thủ, phụ trợ và thứ tự cấm chọn theo video</span>
                 </span>
-                <Button type="button" variant="outline" onClick={() => ws.go("schedule", { show: "PLAYERS_MISSING" })}>
+                <Button type="button" variant="outline" onClick={() => ws.go("record", { show: "players" })}>
                   Mở
                 </Button>
               </li>

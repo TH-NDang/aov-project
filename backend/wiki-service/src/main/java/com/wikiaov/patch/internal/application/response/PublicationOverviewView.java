@@ -70,7 +70,8 @@ public final class PublicationOverviewView {
             PatchVariantStatus status,
             PatchDataReviewState dataReviewState,
             long dataReviewVersion,
-            Instant dataReviewedAt
+            Instant dataReviewedAt,
+            LocalDate testOpenedOn
     ) {
     }
 

@@ -953,6 +953,20 @@ chỉ tải `/patches/{id}/changes` của bản đang xem (hoặc của các b�
 vì tải mọi bản rồi lọc. Kết quả nằm trong Redis vùng `PUBLIC_CATALOGS` (ADR-012) theo region, domain, ruleset và
 variant hiện hành; HTTP như mục 51.
 
+### 11.2 Máy chủ thử nghiệm (10/12/2026, ADR-052)
+
+```http
+GET /api/wiki/v1/patches/test-server?region=VN&locale=vi-VN&page=0&size=20
+GET /api/wiki/v1/patches/test-server/{variantId}/changes?region=VN&locale=vi-VN&domain=HERO&page=0&size=50
+```
+
+Danh sách là `PageSlice` các patch cùng dạng mục 9, mới nhất trước: variant của ruleset đang áp dụng ở thị trường, mới
+hơn variant hiện hành, có `testOpenedOn` không sau hôm nay theo múi giờ của thị trường, patch không `ARCHIVED`; variant
+có thể còn `DRAFT`. Mỗi patch có `testOpenedOn` (ngày, `yyyy-mm-dd`) và `effectiveAt` khi lịch của thị trường đã có
+thời điểm. Trang thay đổi cùng dạng mục 11; variant không ở máy chủ thử nghiệm của thị trường trả 404
+`PATCH_NOT_FOUND`. Cả hai chỉ nhận các tham số kể trên, tham số khác trả 400. Mục 9 và mục 10 cũng trả `testOpenedOn`
+(null khi bản không lên máy chủ thử nghiệm). Lịch sử tướng và mục 11.1 không tính bản chưa ra mắt.
+
 ---
 
 # PHẦN C — PUBLIC CATALOG PATTERN
@@ -3288,6 +3302,10 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
 - `GET /admin/{heroes|items|enchantments|arcana|spells}` thêm `includeUnchanged=true` khi lọc `seasonId` / `patchVariantId`: kế thừa dữ liệu đã xuất bản đến mốc đích. Mặc định giữ chế độ chỉ thay đổi.
 - Với Trang bị và Phụ trợ, danh sách quản trị “Tất cả” có thể gửi thêm `includeUnscoped=true` cùng ruleset và mốc đang xem. Khi chưa có bản có ngày áp dụng phù hợp, danh sách trả bản đã xuất bản chưa rõ patch và giữ nguyên patch rỗng. Hồ sơ này không tạo thay đổi gameplay tại mốc đang xem.
 - `PUT /admin/patch-variants/{id}/data-review`: quyền `patch:write`, body `{ state: "COMPLETE" | "IN_PROGRESS", expectedVersion: number }`. Mốc phải đã xuất bản; phiên bản ban đầu 0, trả 409 nếu bị thay đổi đồng thời.
+- `PUT /admin/patch-variants/{id}/test-server` (10/12/2026, ADR-052): quyền `patch:publish`, body `{ openedOn: "yyyy-mm-dd" | null }`.
+  Đặt, đổi hoặc bỏ ngày máy chủ thử nghiệm mở variant; trả 204, variant không có trả 404. Ghi nhật ký
+  `PATCH_VARIANT_TEST_SERVER_SET` hoặc `PATCH_VARIANT_TEST_SERVER_CLEARED`; gửi lại cùng ngày không ghi gì.
+  `GET /admin/publication-overview` trả `testOpenedOn` trong mỗi variant.
 - Publication overview bổ sung `dataReviewState`, `dataReviewVersion`, `dataReviewedAt` trên variant. Trạng thái này tách khỏi trạng thái xuất bản và trạng thái đang áp dụng của thị trường.
 
 
@@ -3568,9 +3586,11 @@ GET `/api/wiki/v1/videos` (công khai)
   `patchVariantId` là variant đó (thường là video của tướng), theo `publishedOn` rồi `publishedAt` cũ trước, dòng không
   có ngày xếp cuối. Client tự chia trước và sau phát hành theo `markets` của patch.
 - Mỗi dòng có thêm `publishedAt` (thời điểm đăng) và `locale` (ngôn ngữ của video) khi biết.
+- `subjectKind=GAME_MODE` (09/12/2026, V108) nhận id chế độ chơi (trường `id` của GET `/game-modes/{code}`) và trả
+  video giới thiệu, hướng dẫn cách chơi của chế độ đó; mục đích hợp lệ: `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `OTHER`.
 
 Các API quản trị đều cần `catalog:read`. Ghi cần `hero:write` (tướng, trang phục), `item:write`,
-`enchantment:write`, `arcana:write`, `spell:write` hoặc `patch:write` (video của patch). Đưa video vào hoặc ra khỏi `PUBLISHED` cần thêm
+`enchantment:write`, `arcana:write`, `spell:write`, `patch:write` (video của patch) hoặc `gamemode:write` (video của chế độ chơi). Đưa video vào hoặc ra khỏi `PUBLISHED` cần thêm
 capability `:publish` tương ứng; thiếu quyền trả 403.
 
 GET `/api/wiki/v1/admin/videos`
@@ -3580,7 +3600,8 @@ GET `/api/wiki/v1/admin/videos`
 
 GET `/api/wiki/v1/admin/videos/subjects`
 - Query: `locale`, mặc định `vi-VN`. Trả `{items: [{kind, id, key, code, name, aliases}]}` cho mọi mục có thể
-  gắn video, kể cả mọi patch variant (`kind=PATCH`, `code` là mã patch, `name` là tiêu đề patch). `aliases` gồm tên cũ và mã cũ, dùng để so khớp dữ liệu nhập.
+  gắn video, kể cả mọi patch variant (`kind=PATCH`, `code` là mã patch, `name` là tiêu đề patch) và mọi chế độ chơi
+  (`kind=GAME_MODE`, `code` là mã chế độ, `name` lấy từ revision mới nhất kể cả nháp). `aliases` gồm tên cũ và mã cũ, dùng để so khớp dữ liệu nhập.
 
 POST `/api/wiki/v1/admin/videos` và PUT `/api/wiki/v1/admin/videos/{id}`
 - Body: `subjectKind`, `subjectId`, `subjectKey`, `purpose`, `title`, `note`, `url`, `startSeconds`,
@@ -3621,8 +3642,8 @@ GET `/api/wiki/v1/game-modes`
   `art`, `hasGuide`, `hasMap`.
 
 GET `/api/wiki/v1/game-modes/{code}`
-- Trả chế độ đã xuất bản: card + `rules`, `heroes`, `specialItems`, `sources`, `publishedAt`. 404 khi chưa
-  xuất bản.
+- Trả chế độ đã xuất bản: `id` (09/12/2026, dùng để đọc video của chế độ) + card + `rules`, `heroes`,
+  `specialItems`, `sources`, `publishedAt`. 404 khi chưa xuất bản.
 
 GET `/api/wiki/v1/game-modes/{code}/map`
 - Trả bản đồ chiến trường đã xuất bản: `{modeCode, modeName, contentLocale, revisionId, publishedAt, content,

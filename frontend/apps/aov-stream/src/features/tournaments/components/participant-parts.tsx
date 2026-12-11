@@ -6,6 +6,7 @@ import { CompetitionLogo } from "../../../components/competition-card"
 import { dayRange } from "../../../components/community-ui"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
+import { partTitle } from "../../../lib/event-families"
 import type { TitleEntry } from "../../../lib/title-model"
 import "./participant-parts.css"
 
@@ -47,21 +48,26 @@ export function ShelfPart({
   )
 }
 
-/** One competition of a team or a player: the place taken, the competition, and what the page adds to it. */
+/**
+ * One competition of a team or a player: the place taken, the competition, and what the page adds to it. A part of
+ * `main` (its wildcard, a show match) hangs from the line of its main event under its short name.
+ */
 export function SeasonLine({
   view,
   place,
+  main,
   children,
 }: {
   view: CompetitionView
   /** The place taken, null while it is unknown; left out for someone who takes none. */
   place?: string | null
+  main?: CompetitionView
   children?: ReactNode
 }) {
   const { text } = useStreamLocale()
   const { tournament } = view.content
   return (
-    <li className="pt-season" data-placeless={place === undefined || undefined}>
+    <li className="pt-season" data-placeless={place === undefined || undefined} data-part={main ? "" : undefined}>
       {place !== undefined && (
         <span className="pt-season-place">
           {place ? (
@@ -74,14 +80,20 @@ export function SeasonLine({
           )}
         </span>
       )}
-      <CompetitionLogo
-        name={tournament.name}
-        url={tournament.logoUrl}
-        darkUrl={tournament.logoDarkUrl}
-        circuit={view.content.circuit}
-      />
+      {main ? (
+        <span className="pt-season-branch" aria-hidden="true" />
+      ) : (
+        <CompetitionLogo
+          name={tournament.name}
+          url={tournament.logoUrl}
+          darkUrl={tournament.logoDarkUrl}
+          circuit={view.content.circuit}
+        />
+      )}
       <span className="pt-season-name">
-        <Link to={`/competitions/${view.id}`}>{tournament.name}</Link>
+        <Link to={`/competitions/${view.id}`} title={main ? tournament.name : undefined}>
+          {main ? partTitle(view, main) : tournament.name}
+        </Link>
         <small>{dayRange(tournament.startsOn, tournament.endsOn, text("Chờ lịch", "To be scheduled"))}</small>
       </span>
       {children && <span className="pt-season-more">{children}</span>}

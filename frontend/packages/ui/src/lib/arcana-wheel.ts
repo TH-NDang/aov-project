@@ -1,16 +1,11 @@
-/** The colours of an arcana page, in the order the game fills and shows them. */
-export const ARCANA_WHEEL_COLORS = ["RED", "PURPLE", "GREEN"] as const
-export type ArcanaWheelColor = (typeof ARCANA_WHEEL_COLORS)[number]
-
-/** The slots of one colour on a page. */
-export const ARCANA_WHEEL_SLOTS = 10
+import type { ArcanaPageColor } from "@aov/ui/lib/arcana-page"
 
 /**
  * Where the slots stand, as the game draws its arcana screen: two rings, each colour a third of them, red at the top,
  * purple at the lower right and green at the lower left. A third holds six slots on the outer ring, then four on the
  * inner one, each run going clockwise. Angles are degrees from the right, clockwise; radii are shares of the circle.
  */
-const SECTOR_CENTERS: Record<ArcanaWheelColor, number> = { RED: -90, PURPLE: 30, GREEN: 150 }
+const SECTOR_CENTERS: Record<ArcanaPageColor, number> = { RED: -90, PURPLE: 30, GREEN: 150 }
 const OUTER = { radius: 43, step: 20, count: 6 }
 const INNER = { radius: 28, step: 26, count: 4 }
 
@@ -23,12 +18,12 @@ const placeAt = (degrees: number, radius: number): WheelPlace => {
 }
 
 /** The place of a colour's slot, counted from 0 over its outer run and then its inner one. */
-export function arcanaSlotPlace(color: ArcanaWheelColor, index: number): WheelPlace {
+export function arcanaSlotPlace(color: ArcanaPageColor, index: number): WheelPlace {
   const ring = index < OUTER.count ? OUTER : INNER
   const at = index < OUTER.count ? index : index - OUTER.count
   return placeAt(SECTOR_CENTERS[color] + (at - (ring.count - 1) / 2) * ring.step, ring.radius)
 }
 
 /** The middle of a colour's third, between its two rings. */
-export const arcanaSectorCenter = (color: ArcanaWheelColor): WheelPlace =>
+export const arcanaSectorCenter = (color: ArcanaPageColor): WheelPlace =>
   placeAt(SECTOR_CENTERS[color], (OUTER.radius + INNER.radius) / 2)

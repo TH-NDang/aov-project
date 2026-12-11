@@ -85,7 +85,10 @@ public class BuildReadModel {
                             .toList();
         }
 
-        /** Arcana in the game's color order (red, purple, green), then by code. */
+        /**
+         * Arcana in the game's color order (red, purple, green), then those that look alike together in the game's
+         * order of their pictures, then by code.
+         */
         public List<BuildViews.Arcana> arcana(BuildRow build) {
             return build.getArcanaPageId() == null
                     ? List.of()
@@ -93,6 +96,7 @@ public class BuildReadModel {
                             .map(row -> new BuildViews.Arcana(row.getArcanaId(), code(arcanaRefs, row.getArcanaId()),
                                     row.getQuantity()))
                             .sorted(Comparator.comparingInt((BuildViews.Arcana arcana) -> colorRank(arcana.arcanaId()))
+                                    .thenComparingInt(arcana -> symbolRank(arcana.arcanaId()))
                                     .thenComparing(arcana -> Objects.toString(arcana.code(), "")))
                             .toList();
         }
@@ -113,6 +117,12 @@ public class BuildReadModel {
             var reference = arcanaRefs.get(arcanaId);
             int rank = reference == null ? -1 : COLOR_ORDER.indexOf(reference.color());
             return rank < 0 ? COLOR_ORDER.size() : rank;
+        }
+
+        /** Arcana whose picture is not known go after the others of their color. */
+        private int symbolRank(UUID arcanaId) {
+            var reference = arcanaRefs.get(arcanaId);
+            return reference == null || reference.symbolOrder() == null ? Integer.MAX_VALUE : reference.symbolOrder();
         }
 
         private static String code(Map<UUID, BuildReference> references, UUID id) {

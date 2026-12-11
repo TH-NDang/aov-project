@@ -1,0 +1,10 @@
+/* One gap under the last row of the list, as its next row would stand. */
+.hub-more-rows {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.hub-more-row {
+  height: var(--more-row-height, 72px);
+  border-radius: var(--hub-radius);
+}

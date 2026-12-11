@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { Catalog, GameContent, Participant, Selection } from "@aov/community-contracts"
+import { ChevronRight, X } from "lucide-react"
+import { Button } from "@aov/ui/components/button"
 import { LANE_LABELS } from "@/lib/lanes"
 import { ArcanaEditor } from "../../components/game/arcana-editor"
 import { EnchantmentEditor } from "../../components/game/enchantment-editor"
@@ -17,6 +19,7 @@ import type { GameSeat } from "../../model/game-view"
 import type { LoadoutPart } from "../../model/loadout"
 import { takesKind } from "../../model/picture-drops"
 import { participantAt, seatsChange, seatWords, seenAt } from "../../model/seat-changes"
+import { partSettled, seatRun, type SeatRun } from "../../model/seat-run"
 import { suggested, suggestionSource, takenTimes, type PartSuggestions } from "../../model/suggestions"
 import { seatSide, type SeatKey } from "../../model/timeline"
 import { BuildEditor } from "../build-editor"
@@ -31,8 +34,18 @@ export const CATALOG_WAIT = "Đang tải danh mục của ván…"
 export const seatName = (desk: GameDesk, seat: GameSeat) =>
   seat.playerId ? seat.playerName : `${LANE_LABELS[seat.lane].name} của ${desk.view.sides[seat.side].team.shortName}`
 
+const AUTO_KEY = "esports:studio:next-player"
+
+function savedAuto() {
+  try {
+    return localStorage.getItem(AUTO_KEY) !== "off"
+  } catch {
+    return true
+  }
+}
+
 /**
- * One player in the place of the board: the spell, the emblems, the arcana and the items, one part at a time. Another
+ * One player in the place of the board or beside it: the spell, the emblems, the arcana and the items, one part at a time. Another
  * player keeps the part, so one part is recorded down a whole team. Every edit is written at once and shown before it is
  * saved; a refused one goes back to what is saved.
  */
@@ -40,21 +53,23 @@ export function SeatEditor({
   desk,
   seat: key,
   part,
-  onSeat,
-  onPart,
+  beside = false,
+  onOpen,
   onBack,
 }: {
   desk: GameDesk
   seat: SeatKey
   part: LoadoutPart
-  onSeat: (seat: SeatKey) => void
-  onPart: (part: LoadoutPart) => void
+  /** It stands beside the board of both teams. */
+  beside?: boolean
+  onOpen: (shown: { seat: SeatKey; part: LoadoutPart }) => void
   onBack: () => void
 }) {
   const { catalog, view, record: write } = desk
   const [content, show] = useShownGame(desk.entry.content)
   const items = useMemo(() => itemIndex(catalog?.items), [catalog?.items])
   const [choices, setChoices] = useState<Choices>({ stamp: false })
+  const [auto, setAuto] = useState(savedAuto)
   const root = useRef<HTMLDivElement>(null)
   // What was pressed to open the editor is gone, so the keys of the desk and Esc go on from here.
   useEffect(() => root.current?.focus({ preventScroll: true }), [])
@@ -65,16 +80,28 @@ export function SeatEditor({
   const roles = useBuildRoles(participant?.hero?.id).data
   if (!seat || !participant) return null
   const who = seatName(desk, seat)
+  const onSeat = (next: SeatKey) => onOpen({ seat: next, part })
+  const onPart = (next: LoadoutPart) => onOpen({ seat: key, part: next })
   const update: UpdateSeat = (change, text) => {
-    const done = seatsChange(content, [key], change, text ?? seatWords(participant, change(participant), who))
-    return done ? show(done.apply, () => write(done)) : undefined
+    const after = change(participant)
+    const done = seatsChange(content, [key], change, text ?? seatWords(participant, after, who))
+    if (!done) return undefined
+    const saved = show(done.apply, () => write(done))
+    // A pick that completes the part brings the next player who lacks it; items have no end to wait for.
+    const settled = (value: Participant) => partSettled(value, part, content.durationSeconds, items)
+    const next = seatRun(content, part, key, items).next
+    if (auto && part !== "equipment" && !settled(participant) && settled(after) && next) {
+      onSeat(next)
+      root.current?.focus({ preventScroll: true })
+    }
+    return saved
   }
 
   return (
     <div
       ref={root}
       tabIndex={-1}
-      className="esp-two outline-none"
+      className={beside ? "outline-none" : "esp-two outline-none"}
       onKeyDown={(event) => {
         // A popover over the editor takes its own Esc first.
         if (event.key !== "Escape" || event.defaultPrevented) return
@@ -83,26 +110,44 @@ export function SeatEditor({
       }}
     >
       <div className="esp-seat-top">
-        <SeatStrip
-          game={view}
-          content={content}
-          index={items}
-          chosen={key}
-          onChoose={onSeat}
-          onBack={onBack}
-          // Another player takes it as well, without leaving this one.
-          drop={(other) =>
-            zone(
-              () => true,
-              (thing) => dropOnSeat(desk, other, thing),
-            )
-          }
-        />
+        {/* Beside the board every player is in sight already. */}
+        {!beside && (
+          <SeatStrip
+            game={view}
+            content={content}
+            index={items}
+            catalog={catalog}
+            part={part}
+            chosen={key}
+            onChoose={onSeat}
+            onBack={onBack}
+            // Another player takes it as well, without leaving this one.
+            drop={(other) =>
+              zone(
+                () => true,
+                (thing) => dropOnSeat(desk, other, thing),
+              )
+            }
+          />
+        )}
         <div className="esp-seat-who-row" data-side={seat.side}>
           <LaneIcon lane={seat.lane} size={16} className="shrink-0 text-[var(--side)]" />
           <b title={seat.playerName}>{who}</b>
           <span className="esp-seat-hero">{participant.hero?.name || "chưa có tướng"}</span>
           <Seen desk={desk} participant={participant} part={part} onUpdate={update} />
+          {beside && (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className="ml-auto"
+              aria-label="Đóng"
+              title="Đóng (Esc)"
+              onClick={onBack}
+            >
+              <X aria-hidden />
+            </Button>
+          )}
         </div>
         <BuildBoard
           participant={participant}
@@ -121,6 +166,22 @@ export function SeatEditor({
               },
             )
           }
+        />
+        <RunRow
+          run={seatRun(content, part, key, items)}
+          part={part}
+          settled={partSettled(participant, part, content.durationSeconds, items)}
+          auto={auto}
+          onAuto={(value) => {
+            setAuto(value)
+            try {
+              localStorage.setItem(AUTO_KEY, value ? "on" : "off")
+            } catch {
+              // Without storage the next player comes by itself again next time.
+            }
+          }}
+          onSeat={onSeat}
+          onPart={onPart}
         />
       </div>
       <div className="esp-seat-part">
@@ -153,6 +214,78 @@ export function SeatEditor({
           onCommit={(note) => update((value) => ({ ...value, note: note || undefined }))}
         />
       </div>
+    </div>
+  )
+}
+
+const PART_NAMES: Record<LoadoutPart, string> = {
+  spell: "Phụ trợ",
+  enchantments: "Phù hiệu",
+  arcana: "Bảng ngọc",
+  equipment: "Trang bị",
+}
+
+/** How far one part is recorded down both teams, and the way on: the next player who lacks it, then the next part. */
+function RunRow({
+  run,
+  part,
+  settled,
+  auto,
+  onAuto,
+  onSeat,
+  onPart,
+}: {
+  run: SeatRun
+  part: LoadoutPart
+  /** The player on screen has the part. */
+  settled: boolean
+  auto: boolean
+  onAuto: (auto: boolean) => void
+  onSeat: (seat: SeatKey) => void
+  onPart: (part: LoadoutPart) => void
+}) {
+  const { next, nextPart } = run
+  return (
+    <div className="esp-run">
+      <span>
+        {PART_NAMES[part]}{" "}
+        <b className="esp-num">
+          {run.settled}/{run.total}
+        </b>
+      </span>
+      {part !== "equipment" && (
+        <label className="esp-run-auto" title="Ghi xong một người thì mở người kế còn thiếu">
+          <input
+            type="checkbox"
+            className="size-4 accent-primary"
+            checked={auto}
+            onChange={(event) => onAuto(event.target.checked)}
+          />
+          Tự sang người kế
+        </label>
+      )}
+      {next ? (
+        <Button
+          type="button"
+          size="sm"
+          variant={settled ? "default" : "outline"}
+          className={part === "equipment" ? "ml-auto" : undefined}
+          onClick={() => onSeat(next)}
+        >
+          Người kế
+          <ChevronRight aria-hidden />
+        </Button>
+      ) : nextPart ? (
+        <Button
+          type="button"
+          size="sm"
+          className={part === "equipment" ? "ml-auto" : undefined}
+          onClick={() => onPart(nextPart)}
+        >
+          Ghi {PART_NAMES[nextPart].toLocaleLowerCase("vi")}
+          <ChevronRight aria-hidden />
+        </Button>
+      ) : null}
     </div>
   )
 }

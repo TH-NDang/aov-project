@@ -10,9 +10,43 @@ import {
   type RankPartsComparison,
 } from "@aov/ui/lib/skill-rank-values"
 import { SkillRankSummaryHeading } from "./skill-rank-summary-heading"
+import {
+  changeEffectLabel,
+  labelPolarity,
+  rankCellEffects,
+  type ChangeEffect,
+  type FieldPolarity,
+} from "@aov/ui/lib/change-direction"
+import { changeCellTone, useChangeColors } from "../patch-changes/change-color-preferences"
 
-export function SkillRankComparison({ data, label, locale }: { data: RankComparison; label: string; locale?: string }) {
+/**
+ * The tint of a changed cell after the patch: the buff or nerf colour of what its new number did to the hero, or a
+ * plain "changed" tint where the field does not say which side helps. Cells before the patch stay untinted.
+ */
+function useAfterCellTone() {
+  const { colors } = useChangeColors()
+  return (changed: boolean, effect: ChangeEffect | null | undefined) =>
+    !changed ? "" : effect ? changeCellTone(effect === "MIXED" ? "ADJUSTMENT" : effect, colors) : "bg-(--aov-info-soft)"
+}
+
+const changedWords = (effect: ChangeEffect | null | undefined) =>
+  ` · Đã đổi${effect ? `, ${changeEffectLabel(effect, "vi-VN")}` : ""}`
+
+export function SkillRankComparison({
+  data,
+  label,
+  locale,
+  polarity,
+}: {
+  data: RankComparison
+  label: string
+  locale?: string
+  /** Whether a smaller or a bigger number helps; read from the label when not given. */
+  polarity?: FieldPolarity | null
+}) {
   const [detailed, setDetailed] = useState(true)
+  const afterTone = useAfterCellTone()
+  const effects = rankCellEffects(data.before, data.after, polarity === undefined ? labelPolarity(label) : polarity)
   return (
     <div className="min-w-0 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -60,9 +94,12 @@ export function SkillRankComparison({ data, label, locale }: { data: RankCompari
                     <td
                       key={index}
                       data-rank-changed={data.changed[index] || undefined}
+                      data-rank-effect={(side === "after" && data.changed[index] && effects[index]) || undefined}
                       className={cn(
                         "px-2 py-3 text-center align-top",
-                        data.changed[index] && (side === "before" ? "bg-(--aov-warning-soft)" : "bg-(--aov-info-soft)"),
+                        side === "before"
+                          ? data.changed[index] && "text-muted-foreground"
+                          : afterTone(data.changed[index]!, effects[index]),
                       )}
                     >
                       {value === null ? (
@@ -72,7 +109,9 @@ export function SkillRankComparison({ data, label, locale }: { data: RankCompari
                       ) : (
                         <AdminEntityText text={value} />
                       )}
-                      {side === "after" && data.changed[index] && <span className="sr-only"> · Đã đổi</span>}
+                      {side === "after" && data.changed[index] && (
+                        <span className="sr-only">{changedWords(effects[index])}</span>
+                      )}
                     </td>
                   ))}
                   <td className="min-w-36 border-l bg-muted/15 px-3 py-3 align-top">
@@ -104,13 +143,17 @@ function RankCells({
   values,
   changed,
   side,
+  effects = [],
 }: {
   values: (string | null)[]
   changed: boolean[]
   side: "before" | "after" | "same"
+  /** What each new number did to the hero, for the cells after the patch. */
+  effects?: (ChangeEffect | null)[]
 }) {
-  const tone = (on: boolean) =>
-    on && (side === "before" ? "bg-(--aov-warning-soft)" : side === "after" ? "bg-(--aov-info-soft)" : "")
+  const afterTone = useAfterCellTone()
+  const tone = (on: boolean, effect: ChangeEffect | null | undefined) =>
+    side === "after" ? afterTone(on, effect) : side === "before" && on ? "text-muted-foreground" : ""
   const value = (text: string | null) =>
     text === null ? (
       <span className="text-muted-foreground">
@@ -121,7 +164,10 @@ function RankCells({
     )
   if (values.length > 1 && values.every((item) => item !== null && item === values[0]))
     return (
-      <td colSpan={values.length} className={cn("px-2 py-2.5 text-center", tone(changed.some(Boolean)))}>
+      <td
+        colSpan={values.length}
+        className={cn("px-2 py-2.5 text-center", tone(changed.some(Boolean), effects.find(Boolean)))}
+      >
         {value(values[0])} <span className="text-muted-foreground">(mọi cấp)</span>
       </td>
     )
@@ -129,9 +175,11 @@ function RankCells({
     <td
       key={index}
       data-rank-changed={changed[index] || undefined}
-      className={cn("px-2 py-2.5 text-center", tone(changed[index]))}
+      data-rank-effect={(side === "after" && changed[index] && effects[index]) || undefined}
+      className={cn("px-2 py-2.5 text-center", tone(changed[index]!, effects[index]))}
     >
       {value(item)}
+      {side === "after" && changed[index] && <span className="sr-only">{changedWords(effects[index])}</span>}
     </td>
   ))
 }
@@ -144,12 +192,16 @@ export function SkillRankPartsComparison({
   data,
   label,
   locale,
+  polarity,
 }: {
   data: RankPartsComparison
   label: string
   locale?: string
+  /** Whether a smaller or a bigger number helps; read from the label when not given. */
+  polarity?: FieldPolarity | null
 }) {
   const [detailed, setDetailed] = useState(true)
+  const better = polarity === undefined ? labelPolarity(label) : polarity
   const name = (part: RankPart) => rankPartLabel(part.key, label)
 
   if (!data.columns.length)
@@ -230,7 +282,12 @@ export function SkillRankPartsComparison({
                       <th scope="row" className="px-2 py-2.5 font-normal text-muted-foreground">
                         {side === "before" ? "Trước" : "Sau"}
                       </th>
-                      <RankCells values={part[side]} changed={part.changed} side={side} />
+                      <RankCells
+                        values={part[side]}
+                        changed={part.changed}
+                        side={side}
+                        effects={side === "after" ? rankCellEffects(part.before, part.after, better) : undefined}
+                      />
                       <td className="border-l bg-muted/15 px-3 py-2.5">{part.summary[side] ?? "—"}</td>
                     </tr>
                   ))}

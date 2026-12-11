@@ -303,7 +303,10 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
         """, nativeQuery = true)
     List<String> allMedia();
 
-    /** Native: filters by ids inside the jsonb published snapshot. */
+    /**
+     * Native: filters by ids inside the jsonb published snapshot. A main event brings its parts along, which the
+     * tournament list names, so a part attached after it was published still comes.
+     */
     @Query(value = """
         SELECT * FROM tournament.competition_plan WHERE published_at IS NOT NULL
           AND (:team = '' OR jsonb_exists(published_snapshot->'teams', :team))
@@ -311,10 +314,13 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
           AND (:person = '' OR jsonb_exists(published_snapshot->'people', :person))
           AND (:organizer = '' OR published_snapshot->'plan'->>'organizerPageId' = :organizer)
           AND (:circuit = '' OR published_snapshot->'plan'->>'circuitPageId' = :circuit)
+          AND (:mainEvent = '' OR id = CAST(NULLIF(:mainEvent, '') AS uuid)
+               OR id IN (SELECT part.id FROM tournament.tournament part
+                          WHERE part.parent_id = CAST(NULLIF(:mainEvent, '') AS uuid) AND part.deleted_at IS NULL))
         ORDER BY published_at DESC, id
         """, nativeQuery = true)
     Page<CompetitionPlanRecord> published(String team, String player, String person, String organizer, String circuit,
-            Pageable pageable);
+            String mainEvent, Pageable pageable);
 
     /**
      * The same competitions without series, rosters, players and people, which make up two thirds of a snapshot. Native:
@@ -332,6 +338,9 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
           AND (:person = '' OR jsonb_exists(published_snapshot->'people', :person))
            AND (:organizer = '' OR published_snapshot->'plan'->>'organizerPageId' = :organizer)
            AND (:circuit = '' OR published_snapshot->'plan'->>'circuitPageId' = :circuit)
+           AND (:mainEvent = '' OR id = CAST(NULLIF(:mainEvent, '') AS uuid)
+                OR id IN (SELECT part.id FROM tournament.tournament part
+                           WHERE part.parent_id = CAST(NULLIF(:mainEvent, '') AS uuid) AND part.deleted_at IS NULL))
          ORDER BY published_at DESC, id
         """, countQuery = """
         SELECT count(*) FROM tournament.competition_plan WHERE published_at IS NOT NULL
@@ -340,9 +349,12 @@ public interface CompetitionPlanRepository extends JpaRepository<CompetitionPlan
           AND (:person = '' OR jsonb_exists(published_snapshot->'people', :person))
           AND (:organizer = '' OR published_snapshot->'plan'->>'organizerPageId' = :organizer)
           AND (:circuit = '' OR published_snapshot->'plan'->>'circuitPageId' = :circuit)
+          AND (:mainEvent = '' OR id = CAST(NULLIF(:mainEvent, '') AS uuid)
+               OR id IN (SELECT part.id FROM tournament.tournament part
+                          WHERE part.parent_id = CAST(NULLIF(:mainEvent, '') AS uuid) AND part.deleted_at IS NULL))
         """, nativeQuery = true)
     Page<ListedRow> listed(String team, String player, String person, String organizer, String circuit,
-            Pageable pageable);
+            String mainEvent, Pageable pageable);
 
     /**
      * Whether a published competition names a video anywhere in its published copy: the plan's own link or the main or

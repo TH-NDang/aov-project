@@ -14,7 +14,8 @@ or alone for timed games by run_panel.py); spells and emblems from the panel. A 
 the record gives to another player than the video shows is not changed: it is listed in out/seat_conflicts.jsonl
 for the owner to look at. A game found in the video can be paired with the wrong record (games are paired by how long
 they last): when most heroes its draft cards show are none of the record's picks, nothing of it is filled and it is
-listed in out/wrong_records.jsonl.
+listed in out/wrong_records.jsonl. When the observer panel found the record's players on its heroes all the same, the
+cards were misread and only the draft is left out.
 A read hero ("hero" of a turn, build or player) is written as the game's record names it, by its name alone where the
 record has no id (games imported from Liquipedia), so that the writer finds its seat.
 Fills are built from the laptop copy only to say what there is; the writer checks every one against the live game.
@@ -156,6 +157,12 @@ def wrong_record(cards: list[dict], resolved: dict, least: int = 6) -> tuple[boo
     return len(shown) >= least and 2 * inside < len(shown), len(shown), inside
 
 
+def seen_in_play(panel: dict, least: int = 6) -> bool:
+    """Whether the observer panel found at least `least` of the record's heroes in play, each with a player of the two
+    teams: the game is the record's, whatever its draft cards seem to show."""
+    return len({(p["side"], p["heroId"]) for p in panel.get("players") or []}) >= least
+
+
 def main():
     things = catalog.things(WIKI, "VN", "vi-VN")
     by_id = {t["id"]: t for t in things}
@@ -175,7 +182,11 @@ def main():
             fills.setdefault(r["gameId"], {})["fights"] = r["fights"]
     unread = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "unread", "*.json"))]
     panels = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(OUT, "panel", "*.json"))]
-    by_game = records(sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"}))
+    read = sorted({r["gameId"] for r in unread + panels if r.get("status") == "OK"})
+    by_game = records(read)
+    if read and not by_game:
+        # Without the records nothing holds a reading to its game: no wrong pairing is found, no turn is checked.
+        raise SystemExit("no game record read: start the database first")
     conflicts = []
     wrong = []
 
@@ -202,9 +213,12 @@ def main():
         if r.get("status") != "OK":
             continue
         record = by_game.get(r["gameId"])
+        d = r.get("draft") or {"turns": []}
         if record is not None:
-            is_wrong, shown, inside = wrong_record((r.get("draft") or {}).get("cards") or [], names.resolved(record))
-            if is_wrong:
+            is_wrong, shown, inside = wrong_record(d.get("cards") or [], names.resolved(record))
+            if is_wrong and seen_in_play(r.get("panel") or {}):
+                d = {"turns": []}
+            elif is_wrong:
                 wrong.append({"id": r["gameId"], "tournament": r.get("tournament") or "", "video": r.get("video"),
                               "start": r["found"]["start"], "heroesShown": shown, "inRecord": inside})
                 continue
@@ -214,7 +228,6 @@ def main():
         g["start"] = {"sourceTimestampSeconds": found["start"],
                       "pauses": [{"atSeconds": p["atSeconds"], "durationSeconds": p["durationSeconds"]}
                                  for p in found["pauses"]]}
-        d = r.get("draft") or {"turns": []}
         # Results read before the reader cleared seconds out of turn order and held turns to the game's record.
         raw = [dict(t) for t in d["turns"]]
         draft.drop_out_of_order(raw)

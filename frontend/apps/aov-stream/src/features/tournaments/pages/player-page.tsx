@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, Navigate, useParams } from "react-router"
 import { useQuery } from "@tanstack/react-query"
+import { useArrived } from "@aov/ui/hooks/use-arrived"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { regionName } from "../../../components/community-ui"
 import { FoldButton } from "../../../components/fold-button"
@@ -13,11 +14,12 @@ import { StreamIcon } from "../../../components/stream-icon"
 import { StreamImage } from "../../../components/stream-image"
 import { StreamShell } from "../../../components/stream-shell"
 import { PageBar } from "../../../components/page-bar"
+import { PageSkeleton } from "../../../components/page-skeleton"
 import { EntityFollowButton, useEntityFollow } from "../../../components/entity-follow"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { TitleShelf } from "../../../components/title-shelf"
-import { communityApi } from "../../../lib/community-api"
-import { communityKeys } from "../../../lib/community-keys"
+import { entityPageQuery } from "../../../lib/community-queries"
+import { eventFamilies } from "../../../lib/event-families"
 import { isTitleSeason, playerProfile, playerStints, type PlayerProfile } from "../../../lib/participant-model"
 import { playerCompetitionsQuery } from "../../../lib/tournament-api"
 import { LANE_NAMES } from "../../../lib/tournament-model"
@@ -36,13 +38,11 @@ const SEASONS = 12
 export function PlayerPage() {
   const { id = "" } = useParams()
   const { text } = useStreamLocale()
-  const page = useQuery({
-    queryKey: communityKeys.entityPage("PLAYER", id),
-    queryFn: () => communityApi.pageByEntity("PLAYER", id),
-    retry: false,
-    staleTime: 60_000,
-  })
+  const page = useQuery(entityPageQuery("PLAYER", id))
   const competitions = useQuery(playerCompetitionsQuery(id))
+  const waiting = competitions.isPending || page.isPending
+  // What replaces the skeleton fades in rather than jumping into place.
+  const arrived = useArrived(waiting)
   if (page.data) return <Navigate to={`/pages/${page.data.code}`} replace />
   const profile = competitions.data ? playerProfile(competitions.data, id) : null
   return (
@@ -66,13 +66,9 @@ export function PlayerPage() {
         }
         noindex={!profile && competitions.isSuccess && !page.isPending}
       />
-      <div className="cp-container pt-page">
-        {competitions.isPending || page.isPending ? (
-          <div
-            className="hub-skeleton-rows"
-            role="status"
-            aria-label={text("Đang tải tuyển thủ", "Loading the player")}
-          />
+      <div className="cp-container pt-page" data-arrived={arrived || undefined}>
+        {waiting ? (
+          <PageSkeleton shape="profile" label={text("Đang tải tuyển thủ", "Loading the player")} />
         ) : competitions.isError ? (
           <div className="hub-state" role="alert">
             <h1>{text("Chưa tải được tuyển thủ", "The player could not be loaded")}</h1>
@@ -106,10 +102,12 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
   const region = regionName(player.country, languageTag)
   const stints = playerStints(seasons)
   const now = stints[0]
-  const shown = open ? seasons : seasons.slice(0, SEASONS)
+  // A wildcard or a show match counts and stands with its main event.
+  const events = eventFamilies(seasons, (season) => season.view)
+  const shown = open ? events : events.slice(0, SEASONS)
   const figures = [
     { value: titles, label: text("lần vô địch", titles === 1 ? "title" : "titles"), title: true },
-    { value: seasons.length, label: text("giải đã tham gia", "tournaments played") },
+    { value: events.length, label: text("giải đã tham gia", "tournaments played") },
     { value: mvps, label: text("lần Player of the Match", "Player of the Match awards") },
     { value: awards, label: text("giải cá nhân", "awards") },
     { value: followers.data?.followers ?? 0, label: text("người theo dõi", "followers") },
@@ -210,34 +208,41 @@ function PlayerBody({ profile }: { profile: PlayerProfile }) {
           </ul>
         </Part>
       )}
-      <Part title={text("Giải đã tham dự", "Tournaments played")} note={seasons.length.toLocaleString(languageTag)}>
+      <Part title={text("Giải đã tham dự", "Tournaments played")} note={events.length.toLocaleString(languageTag)}>
         <ul className="pt-seasons">
-          {shown.map(({ view, place, team, teamId, awards: won, mvps: best }) => (
-            <SeasonLine key={view.id} view={view} place={place}>
-              {won.map((title) => (
-                <span key={title} className="pt-award">
-                  <StreamIcon name="trophy" size={13} />
-                  {title}
-                </span>
-              ))}
-              {best > 0 && (
-                <span className="pt-award">
-                  <HonourBadge honour="POM" />
-                  {`×${best}`}
-                </span>
-              )}
-              {team && teamId && (
-                <GoLink plain to={`/teams/${teamId}`}>
-                  <StreamImage src={team.logoUrl} darkSrc={team.logoDarkUrl} logo name={team.shortName || team.name} />
-                  {team.shortName || team.name}
-                </GoLink>
-              )}
-            </SeasonLine>
-          ))}
+          {shown.flatMap(({ head, parts }) =>
+            [head, ...parts].map(({ view, place, team, teamId, awards: won, mvps: best }) => (
+              <SeasonLine key={view.id} view={view} place={place} main={view === head.view ? undefined : head.view}>
+                {won.map((title) => (
+                  <span key={title} className="pt-award">
+                    <StreamIcon name="trophy" size={13} />
+                    {title}
+                  </span>
+                ))}
+                {best > 0 && (
+                  <span className="pt-award">
+                    <HonourBadge honour="POM" />
+                    {`×${best}`}
+                  </span>
+                )}
+                {team && teamId && (
+                  <GoLink plain to={`/teams/${teamId}`}>
+                    <StreamImage
+                      src={team.logoUrl}
+                      darkSrc={team.logoDarkUrl}
+                      logo
+                      name={team.shortName || team.name}
+                    />
+                    {team.shortName || team.name}
+                  </GoLink>
+                )}
+              </SeasonLine>
+            )),
+          )}
         </ul>
         <FoldButton
-          fold={{ folds: seasons.length > SEASONS, open, toggle: () => setOpen(!open) }}
-          more={text(`Xem thêm ${seasons.length - SEASONS} giải`, `Show ${seasons.length - SEASONS} more`)}
+          fold={{ folds: events.length > SEASONS, open, toggle: () => setOpen(!open) }}
+          more={text(`Xem thêm ${events.length - SEASONS} giải`, `Show ${events.length - SEASONS} more`)}
         />
       </Part>
       <p className="tn-quiet">

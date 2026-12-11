@@ -93,3 +93,16 @@ export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => v
 
 export const tournamentPath = (tournamentId: string) => `/tournaments/${tournamentId}`
 export const matchPath = (tournamentId: string, seriesId: string) => `/tournaments/${tournamentId}/matches/${seriesId}`
+
+/** The recording screen of a match, on one of its games and the tool of a recording step (see `STEP_TARGETS`). */
+export function recordingPath(
+  tournamentId: string,
+  seriesId: string,
+  { game, step, edit }: { game?: string | null; step?: string | null; edit: boolean },
+) {
+  const params = new URLSearchParams()
+  if (edit) params.set("edit", "1")
+  if (game) params.set("game", game)
+  if (game && step) params.set("part", step)
+  return `${matchPath(tournamentId, seriesId)}${params.size ? `?${params}` : ""}`
+}

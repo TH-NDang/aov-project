@@ -369,27 +369,48 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   cập nhật là một thẻ khung góc vát (viền xám chạy cả qua hai góc vát) ghi trạng thái (Đang áp dụng / Mới nhất) cạnh nhãn mùa, tên bản, ngày, số tướng và mỗi loại thay đổi thành một
   dấu kèm số, và "Xem chi tiết"; bấm thẻ mở bản đó. Trên điện thoại các thẻ ảnh chiếm phần trên banner sau header trong
   suốt (tối bớt chỗ chữ của header) và dừng trên số bản cập nhật, thẻ khung rộng hết bề ngang bên dưới. Ghi chú dùng đúng truy vấn của hàng bản đó bên dưới nên không tốn
-  thêm request; lúc đang tải thẻ khung chỉ có tên và ngày. Các thẻ ảnh lần lượt hiện lên (tắt khi giảm chuyển động). Trang
-  liệt kê các bản cập nhật đã công bố theo mùa, mới nhất lên
-  trước. Mỗi bản là một hàng (chủ dự án yêu cầu thiết kế lại, 29/11/2026): bên trái là ngày lớn (dd/mm) và năm nhỏ bên
-  dưới; giữa là tên bản kèm nhãn Đang áp dụng, tóm tắt của chính bản đó (`summary`, tối đa hai dòng), rồi số tướng và
-  mỗi loại thay đổi thành một dấu kèm số (tên loại nằm trong chú thích và cho trình đọc màn hình); bên phải là ảnh các
-  tướng thay đổi xếp theo loại, mỗi ảnh có dấu loại ở góc, thêm "+N" khi nhiều. Rê chuột lên một dấu loại thì một thẻ nhỏ (`WikiTip`, `src/components/wiki-tip.tsx`) ghi tên loại, số tướng và tên các tướng (sáu tên, rồi "và N tướng khác"); lên một mặt tướng thì thẻ ghi tên tướng và loại thay đổi. Trên điện thoại ngày vẫn ở cột trái, ảnh
-  xuống dưới phần chữ (sáu ảnh 30px; điện thoại hẹp hơn 360px đưa "+N" xuống dòng thay vì tràn mép). Hàng hiện dần khi cuộn.
-- `/updates/:code` hiển thị thay đổi của một bản, chia theo Tướng, Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ và chỉ giữ nhóm
-  có dữ liệu. Nguồn lấy từ `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Trên wide đầu trang có
-  breadcrumb Trang chủ › Ghi chú cập nhật › tên bản, ngày và nguồn công bố; mục lục các tướng và mục thay đổi dính bên phải (dấu loại cạnh mỗi tên có thẻ ghi tên loại khi rê chuột), tô sáng mục
-  đang đọc. Trên compact bản cập nhật là trang riêng: nút quay lại nằm trên header, đầu trang có tên bản (`h1`), mục lục thành một hàng cuộn ngang có ảnh
-  tướng. Nhảy tới một mục ghi vị trí đó vào địa chỉ để chia sẻ được.
+  thêm request; lúc đang tải thẻ khung chỉ có tên và ngày. Các thẻ ảnh lần lượt hiện lên (tắt khi giảm chuyển động).
+- Dưới phần trưng bày là dòng thời gian theo mùa (chủ dự án yêu cầu làm lại trang 10/12/2026, hướng A): hàng chip mùa
+  (Tất cả và từng mùa, lưu ở `?season=`), rồi mỗi mùa một tấm biển góc vát ghi tên mùa, ngày bản đầu và bản cuối, số
+  bản cập nhật và các tướng mới mùa đó. Mỗi bản (`PatchRow`, `patch-row.tsx`) có ngày lớn (dd/mm) và năm bên trái, một
+  mốc hình thoi trên đường dọc (sáng cho bản đang áp dụng, nét đứt cho máy chủ thử nghiệm), rồi một thẻ: tên bản, nhãn
+  Đang áp dụng, tóm tắt của bản (bỏ dòng "Nguồn đối chiếu"), các chữ kèm biểu tượng đếm số tướng và số mục mỗi phần
+  kho đã đổi ("81 trang bị", "2 phù hiệu"; đọc từ `GET /patches/changed-variants` nên chỉ bản có thay đổi mới tải ghi
+  chú phần đó), và các cụm tướng theo loại (dấu loại rồi ảnh, mỗi cụm có nền nhạt màu loại, chia chỗ theo số tướng, "+N"
+  khi nhiều). Bản đầu mùa là thẻ ảnh "Mở mùa" với ảnh nền của tướng ra mắt (không có thì tướng đầu tiên); bản đổi tối
+  đa hai thứ và không có tóm tắt thu thành một dòng nét đứt. Hàng hiện dần khi cuộn.
+- `/updates/:code` hiển thị thay đổi của một bản (`PatchContent`, dữ liệu gom trong `use-patch-notes.ts`). Nguồn lấy từ
+  `GET /patches` và `GET /patches/{id}/changes?domain=&patchVariantId=`. Đầu trang (`PatchBanner`) là khung game: ảnh
+  nền mờ của tướng đầu tiên, bên trái breadcrumb (chỉ wide), nhãn trạng thái, tên bản, mùa và ngày, hàng chip thị trường
+  (`PatchMarketChips`: cờ, tên, ngày, "sớm/muộn N ngày", liên kết nguồn trong chip; nguồn không thuộc thị trường thành
+  chip riêng); bên phải các thẻ ảnh dọc của tướng (mạnh nhất trước, tướng chưa có ảnh thành thẻ "?"), thẻ cuối đếm tất
+  cả tướng; khung hẹp giấu bớt thẻ. Trên compact các thẻ ở trên, cuộn ngang. Dưới đầu trang là tóm tắt, rồi
+  `PatchOverview`: các ô đếm Tướng (dấu loại kèm số), từng phần kho ("7 mới, 3 bị gỡ, 71 thay đổi"), Sửa lỗi, Video, bấm
+  để tới phần đó; và mỗi loại thay đổi một khối có ảnh và tên tướng, rộng theo số tướng, màu loại chỉ ở dấu, chữ và nền
+  nhạt. Sau dải video là thanh mục dính dưới header (`PatchSectionBar`): một thẻ cho mỗi phần kèm số, sáng phần đang đọc,
+  và trên wide hàng ảnh tướng để nhảy tới từng tướng. Thanh này thay mục lục dài bên phải trước đây. Nhảy tới một mục ghi
+  vị trí đó vào địa chỉ để chia sẻ được.
+- Máy chủ thử nghiệm (ADR-052, 10/12/2026): khi có bản ở máy chủ thử nghiệm (`GET /patches/test-server`), phần trưng
+  bày có nút "Thử nghiệm" viền nét đứt màu cảnh báo ở góc (cạnh số bản cập nhật trên điện thoại), và dòng thời gian mở
+  đầu bằng thẻ của bản đó (`PatchRow` với `testServer`): nền sọc, viền nét đứt, nhãn Máy chủ thử nghiệm, ngày mở thử
+  nghiệm ở cột ngày, đếm cả tướng và kho. Cả hai mở `/updates/test-server` (`TestServerPage`), trang dùng lại thân của
+  trang một bản (`PatchContent` với `testServer`): breadcrumb kết thúc ở "Máy chủ thử nghiệm", nhãn ở trên tên bản, dưới
+  tên là ngày mở và ngày dự kiến, đầu nội dung có lời nhắc "Có thể thay đổi trước khi ra mắt." trên nền sọc, dải video
+  tên "Video trải nghiệm" với cổng "Dự kiến" nét đứt ở ngày ra mắt; tướng và kho vẽ theo hiện tại vì bản chưa ra. Nhiều
+  bản cùng thử nghiệm thì có hàng chọn bản (`?patch=`); không có bản nào thì trang nói vậy và dẫn về Ghi chú cập nhật.
 - Mọi nhãn loại thay đổi (Tăng sức mạnh, Giảm sức mạnh, Làm lại, Sửa lỗi…) đi kèm hình vẽ riêng, trên Wiki và Admin.
-- Mỗi tướng là một thẻ trên nền bề mặt, có vạch xám mảnh bên trái như khối thay đổi ở trang tướng: đầu thẻ là
-  ảnh, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt và các thay đổi trải hết
-  bề ngang. Phía trên các thẻ là hàng chip lọc theo loại ("Tất cả" rồi mỗi loại có trong bản kèm số tướng, dạng thẻ chữ
+- Mỗi tướng là một thẻ trên nền bề mặt, không có viền màu bên cạnh (`patch-hero-notes.tsx`): đầu thẻ có ảnh nền của
+  tướng mờ dần từ trái, ảnh mặt, tên, loại thay đổi và số thay đổi (trên wide thêm "Trang tướng →"), bên dưới là tóm tắt
+  và các thay đổi trải hết bề ngang. Phía trên các thẻ là hàng chip lọc theo loại ("Tất cả" rồi mỗi loại có trong bản kèm số tướng, dạng thẻ chữ
   Buff, Nerf, Tweak, Fix, Rework, New); chọn một chip chỉ giữ các tướng loại đó, chọn lại để bỏ lọc. Trên compact hàng chip
   cuộn ngang tới mép màn hình.
-- Mỗi mục Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ có ảnh của nó bên trái tên, loại thay đổi và ghi chú; ảnh lấy từ danh
-  mục kho đúng phiên bản của bản cập nhật (`warehouseCatalogQuery` không lưu vào trình duyệt) và hiện cả trong mục lục.
-  Mục chưa có ảnh hiện chữ cái đầu.
+- Trang bị, Phù hiệu, Bảng ngọc, Phụ trợ (`PatchArmory`, `patch-armory.tsx`): món mới thành hàng thẻ khung góc vát có
+  nhãn "Mới", món bị gỡ thành ô nét đứt gạch tên, còn lại chia theo nhóm cửa hàng (`GET /item-categories`, thứ tự của
+  cửa hàng; món không rõ nhóm ở "Khác") thành thẻ hai cột. Ghi chú của mỗi món được đọc thành dòng
+  (`src/lib/item-change-lines.ts`): "Nhãn: a → b" thành chip giá trị cũ gạch và giá trị mới theo màu tác dụng (Giá và
+  Hồi chiêu ngược chiều), "Thêm/Bỏ N Nhãn" thành chip "+N"/"−N", nội tại thêm/bỏ/đổi ghi tên, "Công thức" xuống cuối
+  thẻ; câu khác giữ nguyên. Phần có từ tám mục có hàng chip lọc (Tất cả, Mới, Đã gỡ, từng nhóm). Ảnh lấy từ danh mục
+  kho đúng phiên bản của bản cập nhật (`warehouseCatalogQuery` không lưu vào trình duyệt); mục chưa có ảnh hiện "?".
 - Thay đổi của tướng dùng chung `ChangeList` (`src/components/change-list.tsx`) cho trang này và trang tướng. Mỗi
   tướng có đánh giá tổng thể (hoặc nhãn suy ra khi chưa đánh giá), số thay đổi và tóm tắt; các thay đổi gom theo từng kỹ
   năng, có ảnh và tên kỹ năng khi tướng đã có hồ sơ công khai. Mỗi thay đổi mang thẻ loại riêng của nó (dấu và chữ ngắn như Buff, Nerf, Tweak, Fix), kể cả khi trùng loại của cả tướng. Giá trị ngắn hiện thành "cũ → mới" trên một dòng, giá trị dài xếp hai dòng Trước/Sau. Giá trị đổi theo cấp chiêu
@@ -426,11 +447,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   thì chế độ đang mở có ảnh) phủ bên phải, bên trái tan vào trang. Trên wide chân phải có một dòng nhỏ trên nền mờ ghi
   "Có cẩm nang" và tên chế độ, bấm vào thì mở chế độ đó. Trên điện thoại banner trải sát hai mép dưới thanh đầu trang
   trong suốt, thanh đã ghi tên trang.
-- Rồi hàng "Đang mở" (`ModesRail`, `modes-rail.tsx`): các chế độ chơi được lúc này, thẻ ngang 16:9 có ảnh, viên ghi
-  thời hạn mở theo lời game (và "Cẩm nang" nếu có) ở góc trên, tên và thời lượng ở chân. Hàng cuộn ngang, dừng từng thẻ;
-  wide có hai nút tròn cạnh tiêu đề để lùi, tiến; điện thoại vuốt, mỗi thẻ gần hết bề ngang, thẻ sau ló ra ở mép. Hàng
-  chỉ hiện khi không tìm và không lọc.
-- Cuối là "Tất cả chế độ": ô tìm (`q`) và chip lọc (`loc`: Đang mở, PVP, Giải trí, Có cẩm nang) trên một hàng, rồi các
+- Rồi đến "Tất cả chế độ": ô tìm (`q`) và chip lọc (`loc`: Đang mở, PVP, Giải trí, Có cẩm nang) trên một hàng, rồi các
   nhóm PVP và Chế độ giải trí (tên nhóm chữ hoa nhỏ màu xám) dạng tường ghép (`ModesWall`, `modes-wall.tsx`). Chế độ có
   ảnh và không tạm đóng là ô rộng hai cột, ảnh tối dần từ bên trái, tên, thời lượng, tình trạng; chế độ tạm đóng, chưa mở
   khóa hoặc chưa có ảnh là ô vuông nhỏ một cột với dấu tròn (ổ khóa khi chưa mở khóa), bóng ảnh nhạt màu nếu có. Lưới 6
@@ -441,7 +458,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   tên lớn chữ sáng và thời lượng · số người · tình trạng; nút nguồn ảnh ở góc dưới phải. Trên điện thoại banner trải sát
   hai mép, ảnh chạy lên sau thanh đầu trang trong suốt (thanh mờ dần khi cuộn), kết thúc bằng đường kẻ xám có viên đá.
   Chế độ chưa có ảnh dùng dấu mục mờ trên nền vàng tối. Ở các tab cẩm nang ngoài Tổng quan, banner thấp lại (148px trên
-  wide) để công cụ bắt đầu gần đầu trang.
+  wide) để công cụ bắt đầu gần đầu trang. Chế độ có video thì góc trên phải banner (Tổng quan) có thẻ video nổi bật
+  (`ModeSpotlight`, `mode-videos.tsx`): video giới thiệu đầu tiên, không có thì video đầu tiên phát được, khung vàng mảnh,
+  bấm là mở trình xem; wide rộng 248px kèm dòng `N video` đưa xuống khối Video, điện thoại nhỏ 132px dưới thanh đầu trang.
 - Chế độ có cẩm nang có hàng tab dính dưới header (`/modes/:code/:tab`) trên nền thanh tối với đường kẻ vàng; tab đang
   mở sáng vàng từ dưới lên, đứng trên vạch vàng có viên đá (`GuideTabs`, `guide-tabs.tsx`). Trên điện thoại chín tab
   không vừa một hàng: hàng cuộn ngang, mờ dần ở mép phải, tab đang mở được cuộn vào tầm nhìn, và cuối thanh có nút bốn ô
@@ -450,7 +469,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Tổng quan gồm giới thiệu, một câu nêu những gì Wiki chưa ghi nhận, nguồn, và khung nhỏ các thông tin còn lại (ngày
   ghi nhận, thời gian mở, phiên bản cẩm nang, ghi chú; nhóm, thời lượng, số người, tình trạng đã có trên banner) trên một tấm nền, hai cột
   trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu chữ mờ trên đường kẻ xám, gấp theo nhóm trên điện
-  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Rồi tướng, vật phẩm riêng khi có. Chế độ ít dữ
+  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Rồi tướng, vật phẩm riêng khi có.
+  Khối `Video` (`ModeVideos`) đứng ngay sau giới thiệu và lối vào bản đồ; chế độ có cẩm nang đặt nó sau phần tổng quan
+  cẩm nang, trước luật chơi. Khối này xếp video giới thiệu trước rồi đến cách chơi (khác trang tướng), nên thẻ trên banner
+  luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
@@ -480,12 +502,20 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Trang phục: danh sách video nằm trong cột thông tin của trình xem. Bấm phát thì video thay ảnh ở khu vực ảnh; chuyển
   sang trang phục khác thì quay về ảnh.
 - Kho trang bị: khối `Video` ở chi tiết mục, trước phần thay đổi.
+- Chế độ chơi: thẻ video nổi bật trên banner và khối `Video` ở Tổng quan (xem Chế độ chơi).
 - Trên wide video là thẻ theo lưới, số cột chọn để hàng cuối không còn một thẻ lẻ; trên compact là hàng dọc, ảnh bên
   trái, hiện 3 mục đầu.
-- Bấm một thẻ mở trình xem lớn phủ lên trang: player, thông tin, nút Trước/Tiếp, phím ← → và danh sách phát gồm các video
-  đang lọc. Trang bên dưới không xê dịch. Trên điện thoại là drawer với player giữ ở trên cùng. Khi YouTube hoặc tệp video
-  phát hết thì tự sang video kế, tắt được ở danh sách phát và được nhớ trên trình duyệt. Trình xem trang phục vẫn phát ở
-  khu vực ảnh và sang video kế tương tự.
+- Bấm một thẻ mở trình xem lớn phủ lên trang, trong khung thép cắt góc như các bảng khác của Wiki (`VideoTheater`). Đầu
+  khung: tên khối trên tấm biển hai đầu vát, nút ‹ › với số thứ tự video (`3/10`) và nút đóng. Player nằm trong ổ tối viền
+  vàng mảnh; dưới player là loại video, tên, kênh, ngày đăng, thời lượng (`MetaFacts` dạng biểu tượng) và nút `Mở trên
+  YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom theo loại (loại gặp trước đứng trước) và đánh số;
+  nút ‹ ›, phím ← → và tự phát đều đi theo đúng thứ tự đó. Video đang phát sáng viền vàng, thay số bằng ba vạch nhảy;
+  tên dài hiện tối đa ba dòng. Danh sách từ ba video trở xuống chỉ cao bằng các dòng của nó. Đóng trình xem thì con trỏ
+  bàn phím về lại thẻ của video vừa xem (hoặc nút đã mở nó); trang chỉ cuộn khi thẻ đó là thẻ khác và nằm ngoài màn
+  hình. Trang bên dưới không xê dịch. Trên điện thoại là drawer: đầu khung (tên, nút ‹ ›) và player giữ ở trên cùng,
+  danh sách nằm dưới phần thông tin. Tấm biển ở trang chế độ chơi ghi tên chế độ. Khi YouTube hoặc tệp video phát hết
+  thì tự sang video kế; công tắc `Tự phát tiếp` ở đầu danh sách phát, được nhớ trên trình duyệt. Trình xem trang phục
+  vẫn phát ở khu vực ảnh và sang video kế tương tự.
 - Video đang mở nằm trong địa chỉ dạng `?video=<id>`, nên chia sẻ được liên kết và nút Back đóng trình xem.
 - Thẻ video chỉ tải ảnh xem trước; player được tạo khi bấm phát. Phát được YouTube,
   Facebook, TikTok, Twitch và tệp video (xem `@aov/ui/lib/video-playback`). Video dọc như TikTok, reel hiển thị theo

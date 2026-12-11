@@ -1,5 +1,5 @@
 import { isEnglishLocale, localeText } from "@aov/ui/lib/locale-text"
-import { mechanicSkillKey } from "@aov/ui/lib/skill-rank-values"
+import { formulaText, mechanicSkillKey } from "@aov/ui/lib/skill-rank-values"
 import type { PublicSkill } from "./hero-api"
 /** Readable wording for published hero change records. Unknown keys and formulas stay as the source wrote them. */
 const text = (locale: string, vietnamese: string, english: string) => localeText(locale)(vietnamese, english)
@@ -39,13 +39,6 @@ const FIELDS: Record<string, [string, string]> = {
   doliaRefreshImmortality: ["Miễn tử sau khi làm mới chiêu", "Immortality after a refresh"],
 }
 
-const STATS: Record<string, [string, string]> = {
-  physicalAttack: ["Công vật lý", "Attack Damage"],
-  bonusPhysicalAttack: ["Công vật lý cộng thêm", "bonus Attack Damage"],
-  magicAttack: ["Công phép", "Ability Power"],
-  maxHealth: ["Máu tối đa", "Max HP"],
-}
-
 export function changeFieldLabel(key: string | null | undefined, locale: string) {
   if (!key) return text(locale, "Thay đổi", "Change")
   // Keys may carry the skill they belong to, such as "passive.stackDecay" or "skill_2.magicDamage".
@@ -74,20 +67,13 @@ export function changeSkillLabel(key: string | null | undefined, locale: string)
   return slot === "0" ? text(locale, "Nội tại", "Passive") : `${text(locale, "Chiêu", "Ability")} ${slot}`
 }
 
-/** Reads rank and ratio terms as words: "21*(rank-1)" becomes 21 per rank, "0.2*physicalAttack" becomes 20% of the stat. */
+/**
+ * Reads a formula the way the glossary teaches: "12 - 0.4*(rank-1)" is 12 with minus 0.4 per skill level in brackets,
+ * and "0.2*physicalAttack" is 20% of the stat. Values that are no formula stay as published.
+ */
 export function formatChangeValue(value: string | null | undefined, locale: string) {
   if (value == null || value === "") return "—"
-  const parts = value.split(/\s([+-])\s/)
-  const terms = parts.map((part, index) => {
-    if (index % 2) return part === "-" ? "−" : "+"
-    const perRank = /^([\d.]+)\*\(rank-1\)$/.exec(part)
-    if (perRank) return `${perRank[1]} ${text(locale, "mỗi cấp", "per level")}`
-    const ratio = /^([\d.]+)\*([a-zA-Z]+)$/.exec(part)
-    const stat = ratio && STATS[ratio[2]]
-    if (ratio && stat) return `${Number((Number(ratio[1]) * 100).toFixed(2))}% ${text(locale, ...stat)}`
-    return /^[\d.]+$/.test(part) ? part : null
-  })
-  return terms.every((term) => term !== null) ? terms.join(" ") : value
+  return formulaText(value, locale) ?? value
 }
 
 /** Imported notes put the source and an editor's remark in the summary; readers get them apart from the sentence. */

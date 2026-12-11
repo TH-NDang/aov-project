@@ -6,6 +6,7 @@ import { newUntranslated, UNTRANSLATED_HINT } from "../../../packages/ui/lint/ui
 import { vietnameseInMarkup } from "../../../packages/ui/lint/vietnamese-in-markup.ts"
 import { knownRestyles } from "./known-restyles.ts"
 import { knownUntranslated } from "./known-untranslated.ts"
+import { BUILD_LIMIT_HINT, buildLimitOffenders } from "../../../packages/ui/lint/build-limits.ts"
 
 const app = join(import.meta.dirname, "..")
 const source = join(app, "src")
@@ -48,6 +49,12 @@ function packagesLoaded(path: string, seen = new Set<string>()): string[] {
 }
 
 const rules: Rule[] = [
+  {
+    name: "a build limit is declared once, in the shared build rules",
+    hint: BUILD_LIMIT_HINT,
+    files: files(source, /\.tsx?$/),
+    offenders: buildLimitOffenders,
+  },
   {
     name: "the prerender job loads no package before its renderer",
     hint:

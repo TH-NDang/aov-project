@@ -6,12 +6,13 @@ import type {
   Reference,
   Selection,
 } from "@aov/community-contracts"
+import { BUILD_ITEM_SLOTS, itemFits } from "@aov/ui/lib/build-items"
 import { matchesQuery, normalize } from "@/lib/text"
 import { nameKey } from "./name-key"
 
 /** The limits of a build, the ones the service refuses a game for: its steps, the six slots and the parts of an item. */
 export const MAX_STEPS = 24
-export const MAX_HELD = 6
+export const MAX_HELD = BUILD_ITEM_SLOTS
 export const MAX_PARTS = 3
 /** Items sold for one item: a full inventory gives one up, rarely two. */
 export const MAX_REPLACED = 2
@@ -206,7 +207,19 @@ export function buildOf(
 
 /** Why an edit is refused, or what is wrong with a list written elsewhere. */
 export type BuildRefusal =
-  "STEPS" | "HELD" | "TWICE" | "TIER" | "PARTS" | "SAME" | "LOWER" | "TIME" | "ORDER" | "REPLACED" | "GONE" | "LAST"
+  | "STEPS"
+  | "HELD"
+  | "TWICE"
+  | "TIER"
+  | "PARTS"
+  | "SAME"
+  | "LOWER"
+  | "TIME"
+  | "ORDER"
+  | "REPLACED"
+  | "GONE"
+  | "LAST"
+  | "ONE"
 export const BUILD_REFUSALS: Record<BuildRefusal, string> = {
   STEPS: `Danh sách đã đủ ${MAX_STEPS} món.`,
   HELD: "Đã đủ sáu ô. Chọn món đã bán để lấy món này.",
@@ -220,6 +233,7 @@ export const BUILD_REFUSALS: Record<BuildRefusal, string> = {
   REPLACED: `Một món thay nhiều nhất ${MAX_REPLACED} món.`,
   GONE: "Món bị thay phải lên trước và còn giữ đến lúc đó.",
   LAST: "Phải còn ít nhất một món. Thêm món khác trước khi bỏ món này.",
+  ONE: "Mỗi người chỉ giữ một đôi giày, một món đi rừng và một món phụ trợ. Món cũ đã bán thì đánh dấu bán trước.",
 }
 
 /** The list after an edit, or why it stays as it was. */
@@ -266,9 +280,27 @@ export function heldParts(steps: BuildStep[], item: Selection, atSeconds: number
 export const sellable = (steps: BuildStep[], atSeconds: number | null, index: ItemIndex) =>
   heldBefore(steps, positionFor(steps, atSeconds), index)
 
+const shopGroupOf = (item: Selection, index: ItemIndex) => ({ group: index.find(item)?.shop?.category ?? null })
+
+/**
+ * Whether the list never has the player hold two items of a group the game allows one of (boots, the jungle item, the
+ * support item), as the shared build rules say. Each item is read beside what was held when it was bought, without the
+ * parts it grew from and the items it replaced; an item sold at a time nobody wrote is left out.
+ */
+export function holdsOneOfEach(steps: BuildStep[], index: ItemIndex) {
+  return steps.every((step, at) => {
+    const gone = new Set([...(step.from ?? []), ...(step.replaces ?? [])].map((item) => itemKey(item, index)))
+    const held = heldBefore(steps, at, index).filter((other) => !other.sold && !gone.has(itemKey(other.item, index)))
+    return itemFits(
+      held.map((other) => shopGroupOf(other.item, index)),
+      shopGroupOf(step.item, index),
+    )
+  })
+}
+
 /**
  * Adds an item at its time, grown from the parts of its recipe the player held then. With six held already it is
- * refused unless it replaces one of them.
+ * refused unless it replaces one of them, and so is a second item of a group the player holds one of.
  */
 export function addItem(
   steps: BuildStep[],
@@ -288,6 +320,8 @@ export function addItem(
   const gone = replaces.filter((entry) => !from.some((part) => itemKey(part, index) === itemKey(entry, index)))
   const next = insert(steps, positionFor(steps, atSeconds), stepOf(chosen, role, atSeconds, from, gone))
   if (!replacesHold(next, index)) return "GONE"
+  // A list recorded before this rule may already break it; only a step that breaks it anew is refused.
+  if (!holdsOneOfEach(next, index) && holdsOneOfEach(steps, index)) return "ONE"
   return heldCount(next, index) > MAX_HELD ? "HELD" : next
 }
 
