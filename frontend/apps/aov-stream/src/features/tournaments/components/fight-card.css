@@ -1,6 +1,6 @@
 /*
  * One teamfight: who came out ahead and by how many lives, where it happened, what it took, a note, and a highlight's
- * Short at its end. The side ahead is a thin mark on the edge facing the times; a highlight wears a gold hairline.
+ * Short at its end. The side ahead rings its logo in its colour; a highlight wears a gold hairline.
  */
 .tn-fight {
   --side: transparent;
@@ -14,7 +14,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
   gap: 6px 12px;
-  padding: 10px 12px 11px 14px;
+  padding: 10px 12px 11px;
   border: 1px solid var(--hub-border);
   border-radius: var(--hub-radius-sm);
   background: var(--hub-bg);
@@ -25,15 +25,8 @@
 .tn-fight[data-side="RED"] {
   --side: color-mix(in srgb, var(--hub-red) 72%, transparent);
 }
-.tn-fight::before {
-  content: "";
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: -1px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--side);
+.tn-fight-logo {
+  box-shadow: 0 0 0 2px var(--side);
 }
 .tn-fight[data-highlight] {
   border-color: color-mix(in srgb, var(--aov-medal-gold) 50%, var(--hub-border));

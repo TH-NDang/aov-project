@@ -73,4 +73,10 @@ An allow list in a lint rule holds only code that existed when the rule came, an
   and a rule is changed where it is declared, not by appending a second declaration. A variation is a prop or a
   modifier class set by the owning component; the restyles that predate the rule are listed in `lint/known-restyles.ts`.
 - Class names carry the app or feature prefix (`wiki-`, `hub-`, `cp-`, `esp-`).
+- A card never says what it is with a coloured stripe down one side (the owner's rule, 2026-12-10): no one-sided
+  border of 2px or more, no inset shadow pushed to one side, no thin `::before`/`::after` bar at an edge, in CSS or in
+  Tailwind classes. Show a state with a chip, a word or an icon in the content; a team's side with a small dot by its
+  name or a ring around its logo; the current page of a menu with a tinted row and accent text; a quote or a note as a
+  plain soft panel with even corners. `packages/ui/lint/side-stripes.ts` fails on a new stripe; lines that run
+  through a drawing on purpose (timelines, arrows, today on a map) are listed there.
 - Font weights are 400, 500, 600 or 700, in CSS and in Tailwind classes: the only ones the font files provide.

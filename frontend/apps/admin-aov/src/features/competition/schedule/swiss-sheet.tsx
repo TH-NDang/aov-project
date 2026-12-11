@@ -178,18 +178,20 @@ function Group({
   const lean = group.won > group.lost ? "up" : group.won < group.lost ? "down" : "even"
   return (
     <section
-      className={cn(
-        "admin-panel min-w-0 overflow-hidden",
-        lean === "up" && "shadow-[inset_3px_0_0_var(--aov-success)]",
-        lean === "down" && "shadow-[inset_3px_0_0_var(--aov-danger)]",
-      )}
+      className="admin-panel min-w-0 overflow-hidden"
       data-record={recordKey(group.won, group.lost)}
       aria-label={`Nhóm ${group.won}–${group.lost}, lượt ${round}`}
     >
       <header className="flex h-9 items-center justify-between gap-2 border-b px-3">
         <span className="type-label flex items-baseline gap-1.5">
           <span className="text-muted-foreground">Nhóm</span>
-          <span className="tabular-nums">
+          <span
+            className={cn(
+              "tabular-nums",
+              lean === "up" && "text-(--aov-success)",
+              lean === "down" && "text-(--aov-danger)",
+            )}
+          >
             {group.won}–{group.lost}
           </span>
         </span>

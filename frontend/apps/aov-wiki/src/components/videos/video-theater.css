@@ -357,8 +357,7 @@
 }
 .wiki-video-theater-row[aria-current="true"] {
   --wiki-video-thumb-ring: 0 0 0 1px var(--aov-wiki-gold);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--aov-wiki-gold) 22%, transparent), transparent 85%);
-  box-shadow: inset 2px 0 0 var(--aov-wiki-gold-bright);
+  background: color-mix(in srgb, var(--aov-wiki-gold) 12%, transparent);
 }
 .wiki-video-theater-number {
   display: grid;

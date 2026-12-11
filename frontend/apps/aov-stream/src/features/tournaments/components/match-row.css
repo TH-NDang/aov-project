@@ -35,7 +35,7 @@
   outline-offset: -2px;
 }
 .tn-fixture[data-live] {
-  box-shadow: inset 3px 0 0 var(--hub-red);
+  background: color-mix(in srgb, var(--hub-red) 8%, transparent);
 }
 .tn-fixture-time {
   grid-area: time;
@@ -45,8 +45,20 @@
   white-space: nowrap;
 }
 .tn-fixture[data-live] > .tn-fixture-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--hub-red);
   font-weight: 700;
+}
+.tn-fixture[data-live] > .tn-fixture-time::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hub-red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hub-red) 25%, transparent);
 }
 /* The reader's own day of a match under its hour, where the list stands under a day the hour is not on for them. */
 .tn-fixture-date {

@@ -48,8 +48,8 @@
     justify-content: space-between;
     height: 40px;
     padding-inline: 9px;
-    border-left: 3px solid var(--side);
     border-radius: var(--aov-radius-control);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--side) 40%, transparent);
     font-size: 14px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -61,8 +61,6 @@
   }
   .esp-pad-key[data-side="RED"] {
     flex-direction: row-reverse;
-    border-left: 0;
-    border-right: 3px solid var(--side);
   }
   .esp-pad-key:hover {
     background: color-mix(in oklch, var(--side) 24%, transparent);
@@ -353,8 +351,14 @@
     border-color: var(--foreground);
     background: color-mix(in oklch, var(--foreground) 10%, transparent);
   }
-  .esp-form-pick[data-side] {
-    border-left: 3px solid var(--side);
+  /* The side is a dot before what is picked, never a coloured edge. */
+  .esp-form-pick[data-side]::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--side);
   }
   .esp-form-pick:focus-visible {
     outline: 2px solid var(--ring);

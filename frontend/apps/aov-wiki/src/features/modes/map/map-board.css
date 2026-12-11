@@ -401,7 +401,8 @@
   width: max-content;
   max-width: 42%;
   padding: 3px 8px;
-  border-left: 2px solid var(--wiki-edge-bright);
+  border: 1px solid color-mix(in srgb, var(--wiki-edge-bright) 70%, transparent);
+  border-radius: var(--aov-radius-control);
   background: color-mix(in srgb, var(--aov-wiki-bar) 88%, transparent);
   color: var(--aov-wiki-gold-bright);
   translate: calc(var(--marker) * 0.9) -50%;
@@ -409,8 +410,6 @@
   animation: wiki-map-callout-in 220ms ease-out both;
 }
 .wiki-map-callout[data-flip] {
-  border-right: 2px solid var(--wiki-edge-bright);
-  border-left: 0;
   text-align: right;
   translate: calc(-100% - var(--marker) * 0.9) -50%;
 }

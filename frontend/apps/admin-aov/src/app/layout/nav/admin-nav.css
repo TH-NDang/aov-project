@@ -176,17 +176,6 @@
       inset 0 0 0 3px color-mix(in oklch, var(--aov-wiki-gold) 40%, transparent),
       0 0 16px -4px color-mix(in oklch, var(--aov-wiki-gold) 70%, transparent);
   }
-  .adm-rail-area[data-current]::before {
-    content: "";
-    position: absolute;
-    top: 14px;
-    left: -4px;
-    width: 3px;
-    height: 24px;
-    border-radius: 0 var(--aov-radius-pill) var(--aov-radius-pill) 0;
-    background: var(--aov-wiki-gold);
-    box-shadow: 0 0 8px var(--aov-wiki-gold);
-  }
   .adm-rail-count {
     position: absolute;
     top: -6px;
@@ -365,16 +354,6 @@
   }
   .adm-nav-row[aria-current="page"] > svg {
     color: var(--aov-accent);
-  }
-  .adm-nav-row[aria-current="page"]::before {
-    content: "";
-    position: absolute;
-    top: 9px;
-    bottom: 9px;
-    left: 0;
-    width: 3px;
-    border-radius: var(--aov-radius-pill);
-    background: var(--aov-accent);
   }
   .adm-nav-row[data-soon] {
     color: var(--aov-muted);

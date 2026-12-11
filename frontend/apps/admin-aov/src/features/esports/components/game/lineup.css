@@ -29,15 +29,18 @@
     gap: 6px;
     min-width: 0;
     height: 24px;
-    padding-left: 8px;
-    border-left: 3px solid var(--side);
+  }
+  /* The side is a dot on the outer side of the team, mirrored for red. */
+  .esp-lineup-team::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--side);
   }
   .esp-lineup-team[data-side="RED"] {
     flex-direction: row-reverse;
-    padding-right: 8px;
-    padding-left: 0;
-    border-right: 3px solid var(--side);
-    border-left: 0;
   }
   .esp-lineup-team > span:last-of-type {
     overflow: hidden;

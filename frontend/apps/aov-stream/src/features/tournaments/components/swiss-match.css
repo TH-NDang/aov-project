@@ -29,14 +29,15 @@
 }
 .tn-swiss-match[data-live] {
   border-color: color-mix(in srgb, var(--hub-red) 60%, var(--hub-border));
-  box-shadow: inset 2px 0 0 var(--hub-red);
+  background: color-mix(in srgb, var(--hub-red) 8%, transparent);
 }
 /*
- * Following one team: its matches gain a line on their edge, the others step back. Their words turn to the muted tone,
+ * Following one team: its matches are framed in the accent, the others step back. Their words turn to the muted tone,
  * which still reads at 4.5:1, rather than fading, and a win loses its green; the logos stay as they are.
  */
 .tn-swiss-match[data-follow="on"]:not([data-live]) {
-  box-shadow: inset 2px 0 0 var(--hub-accent);
+  border-color: var(--hub-accent-border);
+  background: var(--hub-accent-soft);
 }
 .tn-swiss-match[data-follow="off"]:not(:hover, :focus-visible) {
   border-color: color-mix(in srgb, var(--hub-border) 55%, transparent);

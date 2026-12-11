@@ -29,8 +29,7 @@
   gap: 4px;
   width: 100%;
   padding: 10px 12px;
-  border-left: 3px solid var(--hub-accent-strong);
-  border-radius: 0 var(--aov-radius-control) var(--aov-radius-control) 0;
+  border-radius: var(--aov-radius-control);
   background: var(--hub-accent-soft);
 }
 .ps-image-notes > ul {
@@ -73,8 +72,6 @@
 }
 /* On the dark stage of a news post the note sits on the picture's light, not on the page. */
 .ps-news .ps-image-notes {
-  border-left-color: rgb(255 255 255 / 70%);
-  border-radius: 0;
   background: rgb(0 0 0 / 34%);
 }
 .ps-news .ps-image-notes li,

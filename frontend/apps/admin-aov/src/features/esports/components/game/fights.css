@@ -202,7 +202,15 @@
     height: auto;
     min-height: 36px;
     padding-block: 4px;
-    border-left: 3px solid var(--side);
+  }
+  /* The side is a dot before the team, never a coloured edge. */
+  .esp-fight-side[data-side] .esp-fight-side-team::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--aov-radius-pill);
+    background: var(--side);
   }
   .esp-fight-side-team {
     display: flex;
@@ -362,9 +370,9 @@
     align-items: center;
     gap: 4px;
     padding: 2px 4px 2px 2px;
-    border-left: 3px solid var(--side);
     border-radius: var(--aov-radius-control);
     background: var(--side-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--side) 40%, transparent);
   }
   .esp-fight-add-side > :first-child {
     margin-right: 2px;
@@ -549,20 +557,20 @@
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--side);
+    border: 1px solid color-mix(in oklch, var(--side) 35%, var(--border));
     border-radius: var(--aov-radius-card);
-    background: color-mix(in oklch, var(--side) 6%, var(--card));
+    background: color-mix(in oklch, var(--side) 8%, var(--card));
+  }
+  .esp-fight-card-logo {
+    box-shadow: 0 0 0 2px var(--side);
   }
   /* Skills traded and nothing came of it: a lighter card among the fights. */
   .esp-fight-card[data-trade] {
     border-style: dashed;
-    border-left-style: solid;
     background: var(--card);
   }
   .esp-fight-card[data-highlight] {
     border-color: color-mix(in oklch, var(--esp-gold) 70%, transparent);
-    border-left-color: var(--side);
     box-shadow: 0 0 0 1px color-mix(in oklch, var(--esp-gold) 25%, transparent);
   }
   .esp-fight-card[data-current] {

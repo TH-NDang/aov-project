@@ -271,7 +271,7 @@ function HistoryStopRow({
           heroHistoryFilled(stop.kind) && "bg-(--moment-tone)",
         )}
       />
-      <article className="grid min-w-0 gap-2 rounded-xl border border-l-[3px] border-l-(--moment-tone) bg-[linear-gradient(100deg,color-mix(in_srgb,var(--moment-tone)_9%,var(--card)),var(--card)_55%)] px-3 pt-2.5 pb-3 @min-[720px]:col-start-3 @min-[720px]:row-start-1">
+      <article className="grid min-w-0 gap-2 rounded-xl border border-[color-mix(in_srgb,var(--moment-tone)_35%,var(--border))] bg-[linear-gradient(100deg,color-mix(in_srgb,var(--moment-tone)_9%,var(--card)),var(--card)_55%)] px-3 pt-2.5 pb-3 @min-[720px]:col-start-3 @min-[720px]:row-start-1">
         <div className="flex min-w-0 items-start gap-2">
           <p className="type-meta flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
             {date && (

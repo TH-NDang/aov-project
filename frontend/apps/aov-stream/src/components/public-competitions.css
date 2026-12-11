@@ -1,11 +1,9 @@
 /*
- * A part of an event (its wildcard, a qualifier, a show match) inside the event's block of a page's matches: a step in,
- * on a rule of the accent, headed by its short name.
+ * A part of an event (its wildcard, a qualifier, a show match) inside the event's block of a page's matches, headed by
+ * its short name behind a branch from the event above, as on the team and player pages.
  */
 .cp-event-part {
   margin-top: 24px;
-  padding-left: 16px;
-  border-left: 2px solid var(--hub-accent-border);
 }
 .cp-event-part-head {
   display: flex;
@@ -17,6 +15,17 @@
   font-size: 17px;
   font-weight: 700;
   line-height: 24px;
+}
+.cp-event-part-head::before {
+  content: "";
+  flex: none;
+  align-self: start;
+  width: 12px;
+  height: 14px;
+  margin-right: 2px;
+  border-bottom: 2px solid var(--hub-border-strong);
+  border-left: 2px solid var(--hub-border-strong);
+  border-bottom-left-radius: 6px;
 }
 .cp-event-part-head > a:hover {
   color: var(--hub-accent-strong);
@@ -30,6 +39,5 @@
 @media (max-width: 899.98px) {
   .cp-event-part {
     margin-top: 18px;
-    padding-left: 12px;
   }
 }

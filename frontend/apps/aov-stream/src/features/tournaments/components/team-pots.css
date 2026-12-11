@@ -1,4 +1,4 @@
-/* The draw pots: a metal edge for each, gold for the first, the teams of the pot in a grid of logos. */
+/* The draw pots: a panel each, a metal dot before its name (gold for the first), its teams in a grid of logos. */
 .tn-pots {
   display: grid;
   gap: 10px;
@@ -7,8 +7,9 @@
   --tn-pot: var(--hub-accent);
   display: grid;
   gap: 8px;
-  padding: 8px 0 0 12px;
-  border-left: 3px solid var(--tn-pot);
+  padding: 10px 12px 12px;
+  border: 1px solid var(--hub-border);
+  border-radius: var(--hub-radius-sm);
 }
 .tn-pots > section[data-pot="1"] {
   --tn-pot: var(--aov-medal-gold);
@@ -26,11 +27,23 @@
   gap: 8px;
 }
 .tn-pots header > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--tn-pot);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+.tn-pots header > strong::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tn-pot);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 25%);
 }
 .tn-pots header > small {
   color: var(--hub-muted);

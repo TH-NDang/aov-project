@@ -344,7 +344,7 @@ function BoxLine({
       onClick={onOpen}
       className={cn(
         "grid min-h-10 w-full grid-cols-[3.25rem_minmax(0,1fr)_minmax(0,1fr)] items-stretch border-b text-left last:border-b-0 hover:bg-muted/60",
-        late && "shadow-[inset_3px_0_0_var(--aov-warning)]",
+        late && "bg-(--aov-warning-soft)",
         open && "outline-2 -outline-offset-2 outline-primary",
       )}
     >

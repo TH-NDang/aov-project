@@ -19,7 +19,7 @@ import { TeamLogo } from "@/features/esports/components/primitives"
 import { daySpan } from "../schedule/round-box-grid"
 import { slotText } from "./model"
 import type { Workspace } from "./parts"
-import { resultLogo, resultName, resultScore, sideResult } from "./result-marks"
+import { resultHalf, resultLogo, resultName, resultScore, sideResult } from "./result-marks"
 import "./plan-bracket.css"
 
 const say = localeText("vi-VN")
@@ -288,8 +288,8 @@ function BracketCard({
         className={cn(
           "grid min-w-0 grid-cols-[1.375rem_minmax(0,1fr)_auto] items-center gap-2.5 px-3",
           which === "b" && "border-t",
-          result === "won" &&
-            (crowned ? "shadow-[inset_3px_0_0_var(--aov-medal-gold)]" : "shadow-[inset_3px_0_0_var(--aov-success)]"),
+          // The row that won is tinted whole, gold in a final, as the halves of a round box are.
+          crowned ? "bg-[color-mix(in_srgb,var(--aov-medal-gold)_16%,transparent)]" : resultHalf(result),
         )}
       >
         {team ? (
