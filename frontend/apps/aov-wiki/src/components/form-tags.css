@@ -1,0 +1,21 @@
+/* The forms after a hero's name: small pills with the class mark in the accent, like the form switch on the hero page. */
+.wiki-form-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.wiki-form-tag {
+  --wiki-hero-glyph-size: 14px;
+  --wiki-hero-glyph-color: var(--aov-accent);
+  font: var(--wiki-type-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  border-radius: var(--aov-radius-pill);
+  background: color-mix(in srgb, var(--aov-surface) 80%, transparent);
+  padding: 1px 8px 1px 6px;
+  color: var(--aov-text-soft);
+  white-space: nowrap;
+}

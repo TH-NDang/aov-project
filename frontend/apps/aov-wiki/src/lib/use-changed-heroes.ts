@@ -2,6 +2,7 @@ import { changeKindRank } from "@aov/ui/lib/change-kinds"
 import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../context/wiki-context"
 import { heroCatalogQuery, type HeroListForm, type HeroListItem } from "./hero-api"
+import { useHeroForms } from "./hero-form-index"
 import { heroFormPath } from "./hero-forms"
 import { parseChangeSummary } from "./wiki-change-format"
 import { usePublishedChanges } from "./wiki-patch-changes"
@@ -27,6 +28,7 @@ export interface ChangedHero {
 export function useChangedHeroes() {
   const scope = useWikiContext()
   const catalog = useQuery(heroCatalogQuery(scope))
+  const index = useHeroForms()
   const changes = usePublishedChanges("HERO")
   const published = catalog.data?.items ?? []
   const heroes = new Map(published.map((hero) => [hero.id, hero]))
@@ -46,22 +48,40 @@ export function useChangedHeroes() {
   }
 
   const list: ChangedHero[] = []
+  // A hero with forms is one card for each way its forms changed; a way only one form took shows that form (ADR-024).
+  const byHero = new Map<string, ChangedHero>()
   for (const subject of changes.subjects.values()) {
     const owner = forms.get(subject.id)
     const hero = heroes.get(subject.id) ?? owner?.hero
+    const kind =
+      owner && subject.kind === "RELEASE" ? index.kindOf({ heroId: subject.id, introducesHero: true }) : subject.kind
     const shown = owner?.form ?? hero
-    const name = shown?.name ?? subject.name ?? ""
+    const name = owner ? index.nameOf({ heroId: subject.id }) : (shown?.name ?? subject.name ?? "")
     if (!name) continue
-    list.push({
+    const entry: ChangedHero = {
       id: subject.id,
       name,
-      kind: subject.kind,
+      kind,
       summary: notes.get(subject.id)?.summary ?? "",
       count: notes.get(subject.id)?.count ?? 0,
       hero,
       shown,
       to: hero && scope.href(owner ? heroFormPath(hero.code, owner.form.formKey, hero.forms) : `/hero/${hero.code}`),
-    })
+    }
+    const together = owner && byHero.get(`${owner.hero.id}:${kind}`)
+    if (together && owner) {
+      Object.assign(together, {
+        id: `${owner.hero.id}:${kind}`,
+        name: owner.hero.name,
+        summary: together.summary || entry.summary,
+        count: together.count + entry.count,
+        shown: owner.hero,
+        to: scope.href(`/hero/${owner.hero.code}`),
+      })
+      continue
+    }
+    if (owner) byHero.set(`${owner.hero.id}:${kind}`, entry)
+    list.push(entry)
   }
   list.sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind) || a.name.localeCompare(b.name, scope.locale))
 

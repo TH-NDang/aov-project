@@ -1,3 +1,4 @@
+import { groupRows } from "@aov/ui/lib/hero-form-changes"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useQueries, useQuery } from "@tanstack/react-query"
@@ -13,7 +14,9 @@ import {
   testServerQuery,
   type PatchRelease,
 } from "../../lib/updates-api"
-import { changeSetKind } from "../../lib/wiki-change-format"
+import { FormTags } from "../../components/form-tags"
+import { useHeroForms, type HeroForms } from "../../lib/hero-form-index"
+import type { FormLabel } from "../../lib/hero-form-labels"
 import { PatchRow } from "./patch-row"
 import { UpdatesShowcase, type HeroFace, type HeroRow } from "./updates-showcase"
 import "./updates.css"
@@ -26,9 +29,63 @@ const SEASON_PARAM = "season"
 
 const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }
 
+/** A hero a season brought, or a hero a season gave a new form: its face and name, then the forms that came out. */
+interface SeasonArrival {
+  id: string
+  name: string
+  image?: string
+  forms: FormLabel[]
+}
+
 /**
- * A season's plate on the timeline: its name, the days of its first and last patch, how many patches it had and the
- * heroes it brought into the game. It reads the same notes as its patches' rows.
+ * What a season brought into the game, from its patches' hero notes: the heroes that came out, then the new forms of
+ * heroes that were already out (ADR-024). A hero with forms is named once, with the forms that came out this season.
+ */
+function seasonArrivals(rows: HeroRow[], forms: HeroForms, faces: ReadonlyMap<string, HeroFace>) {
+  const heroes: SeasonArrival[] = []
+  const newForms: SeasonArrival[] = []
+  for (const group of forms.group(rows)) {
+    const launched = groupRows(group)
+      .map((row) => ({ row, kind: forms.kindOf(row) }))
+      .filter(({ kind }) => kind === "RELEASE" || kind === "NEW_FORM")
+    if (!launched.length) continue
+    const face = faces.get(group.heroId)
+    const look = forms.lookOf(group)
+    const name = look?.name ?? face?.name
+    if (!name) continue
+    const labels = launched.flatMap(({ row }) => {
+      const label = row.heroId === group.heroId ? undefined : forms.labelOf(row)
+      return label ? [label] : []
+    })
+    const arrival = { id: group.heroId, name, image: face?.image ?? look?.image, forms: labels }
+    if (launched.some(({ kind }) => kind === "RELEASE")) heroes.push(arrival)
+    else newForms.push(arrival)
+  }
+  return { heroes, newForms }
+}
+
+function ArrivalList({ label, arrivals }: { label: string; arrivals: SeasonArrival[] }) {
+  if (!arrivals.length) return null
+  return (
+    <span className="wiki-updates-plate-new">
+      {label}
+      {arrivals.map((hero) => (
+        <span key={hero.id}>
+          <span className="wiki-updates-plate-face" aria-hidden="true">
+            {hero.image && <WikiImage frameWidth={32} src={hero.image} alt="" />}
+          </span>
+          {hero.name}
+          <FormTags forms={hero.forms} />
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * A season's plate on the timeline: its name, the days of its first and last patch, how many patches it had, the
+ * heroes it brought into the game and the new forms it gave heroes already out. It reads the same notes as its
+ * patches' rows.
  */
 function SeasonPlate({
   season,
@@ -43,6 +100,7 @@ function SeasonPlate({
 }) {
   const scope = useWikiContext()
   const text = useWikiText()
+  const forms = useHeroForms()
   const notes = useQueries({ queries: releases.map((release) => patchChangesQuery(scope, release, "HERO")) })
   const days = releases
     .map((release) => releaseDateValue(variants.get(release.variantId)?.regionalDate, release.effectiveAt))
@@ -50,13 +108,9 @@ function SeasonPlate({
     .map((day) => Date.parse(day.length === 10 ? `${day}T00:00:00Z` : day))
     .sort((a, b) => a - b)
   const format = new Intl.DateTimeFormat(scope.locale, DAY)
-  const brought = notes
-    .flatMap((note) => (note.data ?? []) as HeroRow[])
-    .filter((row) => row.introducesHero || changeSetKind(row) === "RELEASE")
-    .flatMap((row) => {
-      const face = faces.get(row.heroId ?? "")
-      return face ? [{ id: row.heroId ?? face.name, ...face }] : []
-    })
+  // Oldest patch first, so a hero's forms are listed in the order they came out.
+  const rows = [...notes].reverse().flatMap((note) => (note.data ?? []) as HeroRow[])
+  const { heroes, newForms } = seasonArrivals(rows, forms, faces)
   return (
     <header className="wiki-updates-plate">
       <h2>{season?.displayName ?? text("Ghi chú cập nhật", "Patch notes")}</h2>
@@ -71,19 +125,8 @@ function SeasonPlate({
           {text(`${releases.length} bản cập nhật`, releases.length === 1 ? "1 update" : `${releases.length} updates`)}
         </span>
       </span>
-      {brought.length > 0 && (
-        <span className="wiki-updates-plate-new">
-          {text("Tướng mới", brought.length === 1 ? "New hero" : "New heroes")}
-          {brought.map((hero) => (
-            <span key={hero.id}>
-              <span className="wiki-updates-plate-face" aria-hidden="true">
-                {hero.image && <WikiImage frameWidth={32} src={hero.image} alt="" />}
-              </span>
-              {hero.name}
-            </span>
-          ))}
-        </span>
-      )}
+      <ArrivalList label={text("Tướng mới", heroes.length === 1 ? "New hero" : "New heroes")} arrivals={heroes} />
+      <ArrivalList label={text("Dạng mới", newForms.length === 1 ? "New form" : "New forms")} arrivals={newForms} />
     </header>
   )
 }

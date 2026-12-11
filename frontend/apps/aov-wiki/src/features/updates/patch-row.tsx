@@ -1,4 +1,5 @@
 import { changeKindLabel, changeKindRank } from "@aov/ui/lib/change-kinds"
+import { groupKinds, groupRows } from "@aov/ui/lib/hero-form-changes"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
@@ -12,7 +13,7 @@ import { faceShares } from "../../lib/face-shares"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { releaseSummary } from "../../lib/patch-summary"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
-import { changeSetKind } from "../../lib/wiki-change-format"
+import { useHeroForms } from "../../lib/hero-form-index"
 import { TestServerTag } from "./test-server-lead"
 import type { HeroFace } from "./updates-showcase"
 import { usePatchTally, type ArmoryDomain } from "./use-patch-tally"
@@ -37,6 +38,8 @@ const ARMORY_WORDS: Record<ArmoryDomain, { icon: WikiIconName; vi: string; en: s
 interface ClusterHero {
   kind: string
   hero?: HeroFace
+  /** The forms this kind of change touched, for a hero with forms (ADR-024). */
+  forms: string[]
 }
 
 /**
@@ -66,9 +69,13 @@ function KindClusters({ heroes, room }: { heroes: ClusterHero[]; room: number })
                 </span>
               </span>
             </WikiTip>
-            {shown.map(({ hero }, index) =>
+            {shown.map(({ hero, forms }, index) =>
               hero?.image ? (
-                <WikiTip key={index} title={hero.name} line={changeKindLabel(kind, locale)}>
+                <WikiTip
+                  key={index}
+                  title={forms.length ? `${hero.name} (${forms.join(", ")})` : hero.name}
+                  line={changeKindLabel(kind, locale)}
+                >
                   <span className="wiki-updates-cluster-face">
                     <WikiImage frameWidth={32} src={hero.image} alt="" />
                   </span>
@@ -116,6 +123,7 @@ export function PatchRow({
   const text = useWikiText()
   const room = FACES[usePageLayout()]
   const tally = usePatchTally(release, testServer)
+  const forms = useHeroForms()
   const zone = scope.regions.find((market) => market.code === scope.region)?.timeZone ?? "Asia/Ho_Chi_Minh"
   const released = testServer
     ? (release.testOpenedOn ?? null)
@@ -123,22 +131,33 @@ export function PatchRow({
   const day = released ? patchDayLabel(released, zone) : null
   const year = released ? patchDayLabel(released, zone, "year") : null
   const summary = releaseSummary(release.summary).text
-  const heroes = tally.heroes
-    .map((row) => ({
-      kind: changeSetKind(row) ?? "UPDATED",
-      heroId: row.heroId,
-      introduces: !!row.introducesHero,
-      hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
-    }))
+  // One entry per hero and kind: a hero with forms is one hero, under each kind its forms' changes took (ADR-024).
+  const groups = forms.group(tally.heroes)
+  const heroes = groups
+    .flatMap((group) => {
+      const rows = groupRows(group).map((row) => ({ row, kind: forms.kindOf(row) }))
+      return groupKinds(rows.map(({ kind }) => kind)).map((kind) => {
+        const touched = rows.filter((entry) => entry.kind === kind && entry.row.heroId !== group.heroId)
+        // A kind that touched one form shows that form's face; otherwise the hero's.
+        const only = touched.length === 1 ? faces.get(touched[0].row.heroId ?? "") : undefined
+        const hero = faces.get(group.heroId)
+        return {
+          kind,
+          heroId: group.heroId,
+          hero: hero && only ? { ...only, name: hero.name } : (hero ?? only),
+          forms: touched.flatMap(({ row }) => forms.labelOf(row)?.label ?? []),
+        }
+      })
+    })
     .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
   // The opener's art: the hero it brought, else the first hero it changed.
-  const spotlight = heroes.find((entry) => entry.introduces || entry.kind === "RELEASE") ?? heroes[0]
+  const spotlight = heroes.find((entry) => entry.kind === "RELEASE" || entry.kind === "NEW_FORM") ?? heroes[0]
   const art = useQuery({
     ...heroDetailQuery(spotlight?.heroId ?? "", { region: scope.region, locale: scope.locale }),
     enabled: weight === "opener" && !!spotlight?.heroId,
   })
   const splash = art.data?.media.SPLASH?.currentVersion?.url
-  const changed = heroes.length + tally.counts.reduce((total, { count }) => total + count, 0)
+  const changed = groups.length + tally.counts.reduce((total, { count }) => total + count, 0)
   const shape =
     weight === "opener"
       ? "opener"
@@ -146,10 +165,10 @@ export function PatchRow({
         ? "slim"
         : "regular"
   const words = [
-    heroes.length > 0 && {
+    groups.length > 0 && {
       key: "HERO",
       icon: "hero" as const,
-      label: text(`${heroes.length} tướng`, heroes.length === 1 ? "1 hero" : `${heroes.length} heroes`),
+      label: text(`${groups.length} tướng`, groups.length === 1 ? "1 hero" : `${groups.length} heroes`),
     },
     ...tally.counts.map(({ domain, count }) => ({
       key: domain,

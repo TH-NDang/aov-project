@@ -1,4 +1,5 @@
 import { changeKindLabel, changeKindRank, countChangeKinds } from "@aov/ui/lib/change-kinds"
+import { groupKinds, groupRows } from "@aov/ui/lib/hero-form-changes"
 import { LocalTime } from "@aov/ui/components/local-time"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useQueries } from "@tanstack/react-query"
@@ -11,7 +12,7 @@ import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { sizedImageSources } from "../../lib/sized-image"
 import { patchChangesQuery, releaseDateValue, type PatchChangeRow, type PatchRelease } from "../../lib/updates-api"
-import { changeSetKind } from "../../lib/wiki-change-format"
+import { useHeroForms } from "../../lib/hero-form-index"
 import "./updates-showcase.css"
 
 /** How many heroes of the update stand in the scene. */
@@ -28,8 +29,8 @@ export interface HeroFace {
   portrait?: string
 }
 
-/** A hero that is a form of another hero names its holder, whose picture stands in when the form has none listed. */
-export type HeroRow = PatchChangeRow & { holderId?: string }
+/** A patch's hero change set; a form's names the hero that holds it (ADR-024). */
+export type HeroRow = PatchChangeRow
 
 interface CastHero extends HeroFace {
   key: string
@@ -61,6 +62,7 @@ export function UpdatesShowcase({
   const scope = useWikiContext()
   const { locale } = scope
   const layout = usePageLayout()
+  const forms = useHeroForms()
   const zone = scope.regions.find((market) => market.code === scope.region)?.timeZone
   const release = releases.find((entry) => variants.get(entry.variantId)?.isCurrent) ?? releases[0]
   // A list of one, or none while the updates load, so the hook is always called.
@@ -71,15 +73,21 @@ export function UpdatesShowcase({
   const variant = release && variants.get(release.variantId)
   const day = release ? releaseDateValue(variant?.regionalDate, release.effectiveAt) : null
   const season = scope.options?.seasons.find((entry) => entry.id === variant?.seasonId)?.displayName
-  const cast = rows
-    .flatMap((row): CastHero[] => {
-      const face = faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? "")
-      const kind = changeSetKind(row) ?? "UPDATED"
-      return face && (face.portrait || face.image) ? [{ ...face, key: row.heroId ?? face.name, kind }] : []
+  // A hero with forms stands once, with the strongest kind its forms took (ADR-024).
+  const groups = forms.group(rows).map((group) => ({
+    group,
+    kinds: groupKinds(groupRows(group).map((row) => forms.kindOf(row))),
+  }))
+  const cast = groups
+    .flatMap(({ group, kinds }): CastHero[] => {
+      const face = faces.get(group.heroId)
+      const kind = kinds[0] ?? "UPDATED"
+      return face && (face.portrait || face.image) ? [{ ...face, key: group.heroId, kind }] : []
     })
     .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
     .slice(0, CAST[layout])
-  const tally = countChangeKinds(rows.map((row) => changeSetKind(row) ?? "UPDATED"))
+  const tally = countChangeKinds(groups.flatMap(({ kinds }) => kinds))
+  const heroCount = groups.length
   const count = releases.length
   return (
     <CatalogShowcase
@@ -123,9 +131,7 @@ export function UpdatesShowcase({
               className="wiki-updates-spot-tally"
               aria-label={tally.map(({ kind, count }) => `${count} ${changeKindLabel(kind, locale)}`).join(", ")}
             >
-              <b aria-hidden="true">
-                {text(`${rows.length} tướng`, rows.length === 1 ? "1 hero" : `${rows.length} heroes`)}
-              </b>
+              <b aria-hidden="true">{text(`${heroCount} tướng`, heroCount === 1 ? "1 hero" : `${heroCount} heroes`)}</b>
               {tally.map(({ kind, count }) => (
                 <span key={kind} className="wiki-updates-spot-kind" aria-hidden="true">
                   <ChangeKindMark kind={kind} size={20} />

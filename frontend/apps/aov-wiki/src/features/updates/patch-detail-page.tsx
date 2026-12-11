@@ -1,4 +1,5 @@
 import { changeKindRank } from "@aov/ui/lib/change-kinds"
+import { groupKinds } from "@aov/ui/lib/hero-form-changes"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
@@ -96,17 +97,18 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
   ) : null
 
   // The counts under the head, and the bar of sections: the same sections, each with how many entries it holds.
-  const kindCounts = new Map<string, number>()
-  for (const entry of heroes)
-    kindCounts.set(entry.kind ?? "UPDATED", (kindCounts.get(entry.kind ?? "UPDATED") ?? 0) + 1)
-  const kinds: OverviewKind[] = [...kindCounts.keys()]
-    .sort((a, b) => changeKindRank(a) - changeKindRank(b))
-    .map((kind) => ({
-      kind,
-      heroes: heroes
-        .filter((entry) => (entry.kind ?? "UPDATED") === kind)
-        .map((entry) => ({ id: entry.id, name: entry.name, image: entry.image })),
-    }))
+  // A hero with forms stands under every kind its forms took, with the forms that took it (ADR-024).
+  const kinds: OverviewKind[] = groupKinds(heroes.flatMap((entry) => entry.kinds)).map((kind) => ({
+    kind,
+    heroes: heroes
+      .filter((entry) => entry.kinds.includes(kind))
+      .map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        image: entry.image,
+        forms: entry.parts.flatMap((part) => (part.kind === kind && part.form ? [part.form] : [])),
+      })),
+  }))
   const order = notes.shopGroups.map((group) => group.code)
   const tiles = (
     [
@@ -166,7 +168,15 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
       label: tile.key === "fixes" ? text("Sửa lỗi", "Fixes") : tile.label,
       count: tile.count,
     }))
-  const heroNames = new Map(heroes.map((entry) => [entry.row.heroId ?? entry.hero?.id ?? "", entry.name]))
+  // A video of a form names the form with its hero; a video of the hero, the hero.
+  const heroNames = new Map(
+    heroes.flatMap((entry) => [
+      [entry.heroId, entry.name] as const,
+      ...entry.parts.map(
+        (part) => [part.row.heroId ?? "", part.form ? `${entry.name} ${part.form.label}` : entry.name] as const,
+      ),
+    ]),
+  )
   const videoMarket =
     release.markets?.find((market) => market.region === "VN") ??
     (scope.region === "VN" && release.effectiveAt

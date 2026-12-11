@@ -1,40 +1,47 @@
-import { changeKindLabel, changeKindRank, changeKindTone } from "@aov/ui/lib/change-kinds"
+import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
+import { groupKinds } from "@aov/ui/lib/hero-form-changes"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { useCallback, useState } from "react"
 import { Link } from "react-router"
-import { ChangeDisclosure, ChangeKind, ChangeList } from "../../components/change-list"
-import { ChangeReason } from "../../components/change-reason"
+import { ChangeKind } from "../../components/change-list"
 import { ChangeTag } from "../../components/change-tag"
+import { FormTags } from "../../components/form-tags"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
-import type { HeroDetail } from "../../lib/hero-api"
-import type { PatchChangeRow } from "../../lib/updates-api"
+import { HeroPartBody, HeroPartHead, type HeroPart } from "./patch-hero-part"
 import { HeroPatchVideoButton } from "./patch-videos"
 import "./patch-hero-notes.css"
 
-/** A hero's row with what its notes need: the hero as of this update, its name, its pictures and its place on the page. */
+/**
+ * A hero's card in a patch's notes: the hero as readers know it, with its pictures, its place on the page, and its
+ * change sets as parts. A hero has one part; a hero with forms (ADR-024) has one per form it changed, after the part
+ * shared by its forms when that changed too.
+ */
 export interface HeroEntry {
   key: string
   id: string
+  heroId: string
   name: string
+  /** The strongest kind among its parts. */
   kind?: string | null
+  /** Every kind its parts took, strongest first. */
+  kinds: string[]
   /** The round head picture. */
   image?: string
   /** The tall card picture, for the head of the page. */
   portrait?: string
   /** The splash art, washed across the top of the hero's card. */
   splash?: string
-  row: PatchChangeRow
-  hero?: HeroDetail
-  summary: string
+  page: string | null
+  parts: HeroPart[]
 }
 
 function HeroNotes({
   entry,
   variantId,
   showSummary,
-  open,
+  openParts,
   onToggle,
   onLongChange,
   hidden,
@@ -43,19 +50,18 @@ function HeroNotes({
   variantId: string
   /** False when every hero of the update carries the same sentence, which the section then says once. */
   showSummary: boolean
-  open: boolean
-  onToggle: () => void
-  onLongChange: (long: boolean) => void
+  openParts: ReadonlySet<string>
+  onToggle: (key: string) => void
+  onLongChange: (key: string, long: boolean) => void
   /** Left out by the kind filter: kept on the page so its place and its open state stay. */
   hidden: boolean
 }) {
-  const scope = useWikiContext()
   const layout = usePageLayout()
   const text = useWikiText()
-  const { row, hero, name, kind } = entry
-  const variant = scope.options?.patches.find((patch) => patch.id === variantId)
-  const count = row.changes?.length ?? 0
-  const page = hero ? scope.href(`/hero/${hero.code}`) : null
+  const { name, kind, page, parts } = entry
+  // A card of one part says the part's kind beside the name; a card of several names each part above its notes.
+  const single = parts.length === 1 ? parts[0] : undefined
+  const count = parts.reduce((total, part) => total + (part.row.changes?.length ?? 0), 0)
   const nameId = `${entry.id}-name`
   const face = entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : name.charAt(0)
   return (
@@ -64,7 +70,7 @@ function HeroNotes({
       id={entry.id}
       tabIndex={-1}
       aria-labelledby={nameId}
-      data-tone={kind ? changeKindTone(kind) : undefined}
+      data-tone={kind && entry.kinds.length === 1 ? changeKindTone(kind) : undefined}
       hidden={hidden}
     >
       <header className="wiki-patch-hero-head">
@@ -84,17 +90,21 @@ function HeroNotes({
           </span>
         )}
         <div>
-          <h3 id={nameId}>{page ? <Link to={page}>{name}</Link> : name}</h3>
+          <h3 id={nameId}>
+            {page ? <Link to={page}>{name}</Link> : name}
+            {single?.form && <FormTags forms={[single.form]} className="wiki-patch-hero-forms" />}
+          </h3>
           <p className="wiki-patch-hero-meta">
-            {row.introducesHero && kind !== "RELEASE" && <ChangeKind kind="RELEASE" />}
-            {kind && (
+            {single ? (
               <>
-                {row.overallKind && <span className="sr-only">{text("Tổng thể", "Overall")}:</span>}
-                <ChangeKind kind={kind} />
+                {single.row.overallKind && <span className="sr-only">{text("Tổng thể", "Overall")}:</span>}
+                <ChangeKind kind={single.kind} />
               </>
+            ) : (
+              entry.kinds.map((each) => <ChangeKind key={each} kind={each} />)
             )}
             {count > 0 && <span>{text(`${count} thay đổi`, count === 1 ? "1 change" : `${count} changes`)}</span>}
-            <HeroPatchVideoButton variantId={variantId} heroId={row.heroId ?? hero?.id} />
+            {single && <HeroPatchVideoButton variantId={variantId} heroId={single.row.heroId ?? single.hero?.id} />}
           </p>
         </div>
         {page && layout === "wide" && (
@@ -105,34 +115,30 @@ function HeroNotes({
         )}
       </header>
       <div className="wiki-patch-hero-body">
-        {showSummary && entry.summary && <p lang={row.actualLocale ?? undefined}>{entry.summary}</p>}
-        <ChangeReason reason={row.reason} />
-        {count > 0 && (
-          <ChangeDisclosure count={count} open={open} onToggle={onToggle} onLongChange={onLongChange}>
-            <ChangeList
-              changes={row.changes ?? []}
-              hero={hero}
-              overallKind={kind}
-              kindMark={(change) => <ChangeTag kind={change} />}
-              skillAction={
-                hero
-                  ? (key) => (
-                      <Link
-                        className="wiki-change-skill-link"
-                        to={scope.href(
-                          `/hero/${hero.code}?${variant && !variant.isCurrent ? `season=${variant.seasonId}&patch=${variantId}&` : ""}skill=${encodeURIComponent(key)}#wiki-kit-title`,
-                        )}
-                      >
-                        {layout === "compact"
-                          ? text("Xem kỹ năng", "See ability")
-                          : text("Xem kỹ năng đầy đủ", "See full ability")}
-                        <WikiIcon name="arrow" size={14} />
-                      </Link>
-                    )
-                  : undefined
-              }
+        {parts.map((part) =>
+          single ? (
+            <HeroPartBody
+              key={part.key}
+              part={part}
+              variantId={variantId}
+              showSummary={showSummary}
+              open={openParts.has(part.key)}
+              onToggle={() => onToggle(part.key)}
+              onLongChange={(long) => onLongChange(part.key, long)}
             />
-          </ChangeDisclosure>
+          ) : (
+            <section key={part.key} className="wiki-patch-hero-part">
+              <HeroPartHead part={part} variantId={variantId} />
+              <HeroPartBody
+                part={part}
+                variantId={variantId}
+                showSummary={showSummary}
+                open={openParts.has(part.key)}
+                onToggle={() => onToggle(part.key)}
+                onLongChange={(long) => onLongChange(part.key, long)}
+              />
+            </section>
+          ),
         )}
       </div>
     </article>
@@ -141,7 +147,8 @@ function HeroNotes({
 
 /**
  * The heroes of a patch: a chip per kind of change that shows only those heroes, a way to open every long list of
- * changes at once, and a card per hero with its splash art washed across its head.
+ * changes at once, and a card per hero with its splash art washed across its head. A hero with forms is one card that
+ * stands under every kind its forms took.
  */
 export function PatchHeroes({
   id,
@@ -160,10 +167,8 @@ export function PatchHeroes({
   const { locale } = useWikiContext()
   const text = useWikiText()
   const [kindFilter, setKindFilter] = useState<string | null>(null)
-  const kinds = [...new Set(heroes.map((entry) => entry.kind ?? "UPDATED"))].sort(
-    (a, b) => changeKindRank(a) - changeKindRank(b),
-  )
-  const countOf = (kind: string) => heroes.filter((entry) => (entry.kind ?? "UPDATED") === kind).length
+  const kinds = groupKinds(heroes.flatMap((entry) => entry.kinds))
+  const countOf = (kind: string) => heroes.filter((entry) => entry.kinds.includes(kind)).length
   const [openHeroes, setOpenHeroes] = useState<ReadonlySet<string>>(new Set())
   const [longHeroes, setLongHeroes] = useState<ReadonlySet<string>>(new Set())
   const toggleHero = (key: string) =>
@@ -183,7 +188,7 @@ export function PatchHeroes({
       }),
     [],
   )
-  const longKeys = heroes.filter((entry) => longHeroes.has(entry.key)).map((entry) => entry.key)
+  const longKeys = heroes.flatMap((entry) => entry.parts.map((part) => part.key)).filter((key) => longHeroes.has(key))
   const allOpen = longKeys.length > 0 && longKeys.every((key) => openHeroes.has(key))
 
   return (
@@ -193,7 +198,7 @@ export function PatchHeroes({
           <h2 id={`${id}-title`}>
             {title} <small>{heroes.length}</small>
           </h2>
-          {sharedSummary && <p lang={heroes[0]?.row.actualLocale ?? undefined}>{sharedSummary}</p>}
+          {sharedSummary && <p lang={heroes[0]?.parts[0]?.row.actualLocale ?? undefined}>{sharedSummary}</p>}
         </div>
         {longKeys.length > 0 && (
           <button
@@ -232,10 +237,10 @@ export function PatchHeroes({
             entry={entry}
             variantId={variantId}
             showSummary={!sharedSummary}
-            open={openHeroes.has(entry.key)}
-            onToggle={() => toggleHero(entry.key)}
-            onLongChange={(long) => markLong(entry.key, long)}
-            hidden={!!kindFilter && (entry.kind ?? "UPDATED") !== kindFilter}
+            openParts={openHeroes}
+            onToggle={toggleHero}
+            onLongChange={markLong}
+            hidden={!!kindFilter && !entry.kinds.includes(kindFilter)}
           />
         ))}
       </div>
