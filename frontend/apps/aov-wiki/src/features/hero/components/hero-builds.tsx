@@ -57,6 +57,7 @@ function Piece({
   index,
   tones,
   round,
+  count,
   children,
 }: {
   kind: EntityKind
@@ -65,19 +66,22 @@ function Piece({
   index: EntityIndex
   tones: Tones
   round?: boolean
+  /** How many of it the build holds, written small under its icon, as arcana pages count their pieces. */
+  count?: number
   children?: ReactNode
 }) {
   const { locale } = useWikiContext()
   const entity = entities.get(`${kind}:${id}`)
   const name = entity ? (referenceTranslation(entity, locale)?.name ?? "") : ""
   const icon = (
-    <span className="wiki-build-piece" data-round={round || undefined}>
+    <span className="wiki-build-piece" data-round={round || undefined} data-counted={count != null || undefined}>
       <GearReferenceIcon
         kind={gearKindOf(kind) ?? "item"}
         entity={entity}
         tone={tones.get(id)}
         className="wiki-build-icon"
       />
+      {count != null && <span className="wiki-build-count">×{count}</span>}
       {children}
     </span>
   )
@@ -128,8 +132,17 @@ function BuildRow({
   const labels = useBuildLabels()
   const spell = build.spellId ? entities.get(`spell:${build.spellId}`) : undefined
   const enchantments = enchantmentBranches(build.enchantments)
-  const piece = (kind: EntityKind, id: string, round?: boolean, extra?: ReactNode) => (
-    <Piece key={`${kind}:${id}`} kind={kind} id={id} entities={entities} index={index} tones={tones} round={round}>
+  const piece = (kind: EntityKind, id: string, round?: boolean, extra?: ReactNode, count?: number) => (
+    <Piece
+      key={`${kind}:${id}`}
+      kind={kind}
+      id={id}
+      entities={entities}
+      index={index}
+      tones={tones}
+      round={round}
+      count={count}
+    >
       {extra}
     </Piece>
   )
@@ -168,9 +181,7 @@ function BuildRow({
               {build.arcana.length ? (
                 <>
                   <BuildArcanaRing build={build} facts={arcanaFacts} locale={locale} />
-                  {build.arcana.map((entry) =>
-                    piece("arcana", entry.arcanaId, true, <span className="wiki-build-count">×{entry.quantity}</span>),
-                  )}
+                  {build.arcana.map((entry) => piece("arcana", entry.arcanaId, true, undefined, entry.quantity))}
                 </>
               ) : (
                 <span className="wiki-build-missing">{text("Chưa có bảng ngọc", "No arcana page yet")}</span>

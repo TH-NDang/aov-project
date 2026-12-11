@@ -133,9 +133,18 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+/* The ring and the pieces line up on their middles; the counts hang below. */
+.wiki-build [data-part="arcana"] > dd {
+  align-items: flex-start;
+}
+/* An arcana's count sits small under its icon, so a page reads as a row of pieces. */
+.wiki-build-piece[data-counted] {
+  flex-direction: column;
+  gap: 1px;
+}
 .wiki-build-count {
-  font: var(--wiki-type-meta);
-  color: var(--aov-text-soft);
+  font: 500 0.75rem/0.875rem var(--wiki-font-reading);
+  color: var(--aov-muted);
   font-variant-numeric: tabular-nums;
 }
 /* Parts the main branch of the enchantments from the two side slots. */
