@@ -159,7 +159,7 @@ export function StageFields({
     <div className="space-y-5">
       <fieldset className="space-y-3">
         <legend className="type-label text-muted-foreground">Cách đấu</legend>
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <CompetitionChoiceField
             label="Tên giai đoạn"
             value={stage.name}
@@ -199,7 +199,7 @@ export function StageFields({
       {league && (
         <fieldset className="space-y-3">
           <legend className="type-label text-muted-foreground">Xếp hạng</legend>
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             {(
               [
                 ["winPoints", "Điểm thắng"],
@@ -240,17 +240,12 @@ export function StageFields({
         <StagePlayRules stage={stage} disabled={disabled} onChange={onChange} />
       ) : (
         <>
-          <fieldset className="space-y-3">
-            <legend className="type-label text-muted-foreground">Nguồn</legend>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field
-                label="Nguồn điều lệ"
-                type="url"
-                value={stage.sourceUrl}
-                onChange={(event) => onChange({ ...stage, sourceUrl: event.target.value })}
-              />
-            </div>
-          </fieldset>
+          <Field
+            label="Nguồn điều lệ"
+            type="url"
+            value={stage.sourceUrl}
+            onChange={(event) => onChange({ ...stage, sourceUrl: event.target.value })}
+          />
           <StageRulesFields
             stage={stage}
             region={region}

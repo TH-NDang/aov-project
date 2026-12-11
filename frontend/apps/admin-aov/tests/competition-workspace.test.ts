@@ -11,6 +11,7 @@ import type {
 import {
   extraMatch,
   groupMatches,
+  landingStep,
   layoutBracket,
   matchLabel,
   pendingChanges,
@@ -100,13 +101,23 @@ const row = (key: string, a: string | null, b: string | null, scoreA?: number, s
 })
 
 test("old numeric step links open the step that took over their content", () => {
-  assert.equal(stepFromParam(null), "overview")
-  assert.equal(stepFromParam("schedule"), "schedule")
-  assert.equal(stepFromParam("1"), "teams")
-  assert.equal(stepFromParam("2"), "teams")
-  assert.equal(stepFromParam("4"), "schedule")
-  assert.equal(stepFromParam("5"), "publish")
-  assert.equal(stepFromParam("nonsense"), "overview")
+  const step = (param: string) => stepFromParam(param, "overview")
+  assert.equal(step("1"), "teams")
+  assert.equal(step("2"), "teams")
+  assert.equal(step("4"), "schedule")
+  assert.equal(step("5"), "publish")
+})
+
+test("a tournament opens on its matches once it has any, and is set up first until then", () => {
+  const matches = [match("M1", 1, team("a"), team("b"))]
+  assert.equal(landingStep({ matches }), "schedule")
+  assert.equal(landingStep({ matches: [] }), "overview")
+})
+
+test("a link that names a step opens it, and any other opens where the tournament lands", () => {
+  assert.equal(stepFromParam("final", "overview"), "final")
+  assert.equal(stepFromParam("nonsense", "schedule"), "schedule")
+  assert.equal(stepFromParam(null, "schedule"), "schedule")
 })
 
 test("a stage in progress shows the group that needs a score first, then played groups latest first", () => {

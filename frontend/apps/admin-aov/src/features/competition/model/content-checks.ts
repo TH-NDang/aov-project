@@ -189,7 +189,7 @@ export function checkParts(input: CheckInput): CheckPart[] {
     if (!matches.length) continue
     parts.push({
       part: `SCHEDULE:${stage.code}`,
-      label: `Lịch & kết quả: ${stage.name}`,
+      label: `Trận đấu: ${stage.name}`,
       step: "schedule",
       focus: { stage: stage.code },
       token: contentToken(

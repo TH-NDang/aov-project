@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { DocumentView, GameContent } from "@aov/community-contracts"
@@ -6,14 +7,14 @@ import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { publishGames } from "@/features/esports/data/match-publishing"
 import { commonBlocks, commonGaps, publishRows, type PublishRow } from "@/features/esports/model/match-publishing"
-import { RecordingEraNote } from "@/features/esports/components/recording-guide"
 import { recordingYear } from "@/features/esports/model/recording-eras"
 import { seriesLabel } from "@/features/esports/model/series-label"
 import { matchPath } from "@/features/esports/pages/esports-shell"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { gameFieldWords } from "@/features/tournaments/model/game-field-words"
-import { Panel, Progress, type Workspace } from "./parts"
+import { Progress, type Workspace } from "./parts"
 import { publishRunOf, updatePublishRun, usePublishRun, type PublishBatch, type PublishFailure } from "./publish-run"
+import { SheetSection } from "./side-sheet"
 
 /** How many gaps of a list of games are named. */
 const SHOWN_GAPS = 5
@@ -21,20 +22,23 @@ const SHOWN_GAPS = 5
 /** A bulk publication: the tournament it belongs to, its group and its games in the order they go out. */
 type PublishOrder = { owner: string; batch: PublishBatch; entries: DocumentView<GameContent>[] }
 
-/** What a list of games misses, the gap of most games first. */
-function Gaps({ gaps, title }: { gaps: ReturnType<typeof commonGaps>; title: string }) {
+/** What a list of games misses in a line, the gap of most games first. */
+const gapLine = (gaps: ReturnType<typeof commonGaps>) =>
+  gaps
+    .slice(0, SHOWN_GAPS)
+    .map(({ label, games }) => `${label} ${games} ván`)
+    .join(", ")
+
+/** Games in the same standing: how many, what they miss, and the action that publishes them. */
+function GameGroup({ title, gaps, children }: { title: string; gaps?: string; children?: ReactNode }) {
   return (
-    <div className="space-y-1.5">
-      <p className="type-label text-muted-foreground">{title}</p>
-      <ul className="space-y-1">
-        {gaps.slice(0, SHOWN_GAPS).map(({ label, games }) => (
-          <li key={label} className="type-body flex justify-between gap-3">
-            <span>{label}</span>
-            <span className="text-muted-foreground tabular-nums">{games} ván</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
+      <span className="min-w-60 flex-1">
+        <span className="type-body block">{title}</span>
+        {gaps && <span className="type-meta block">{gaps}</span>}
+      </span>
+      {children}
+    </li>
   )
 }
 
@@ -115,54 +119,60 @@ export function PublishGames({ ws }: { ws: Workspace }) {
     run.running?.batch === batch ? `Đang xuất bản ${run.running.done}/${run.running.total}…` : idle
 
   return (
-    <Panel title="Ván đấu" meta="Xuất bản riêng từng ván">
-      <div className="space-y-4 p-4">
-        <RecordingEraNote year={year} />
+    <SheetSection
+      title="Ván đấu"
+      meta={games && `${published}/${rows.length} đã xuất bản`}
+      action={
+        <Button type="button" variant="ghost" size="sm" onClick={() => ws.go("record")}>
+          Xem từng ván
+        </Button>
+      }
+    >
+      <div className="space-y-2 px-5 pb-3">
         {!games ? (
           <p className="type-meta">Đang đếm các ván đã ghi…</p>
         ) : (
           <>
-            <div className="space-y-1.5">
-              <div className="type-body flex justify-between gap-3">
-                <span>Ván đã xuất bản</span>
-                <span className="font-semibold tabular-nums">
-                  {published}/{rows.length}
-                </span>
-              </div>
-              <Progress value={published} total={rows.length} tone={published === rows.length ? "ok" : "gold"} />
-            </div>
-            {ws.access.canPublish && (ready.length > 0 || run.running?.batch === "ready") && (
-              <Button
-                type="button"
-                className="min-h-11 w-full"
-                disabled={busy}
-                onClick={() => void start("ready", ready)}
-              >
-                <ShieldCheck aria-hidden />
-                {label("ready", `Xuất bản ${ready.length} ván đủ dữ liệu`)}
-              </Button>
-            )}
-            {(partial.length > 0 || run.running?.batch === "partial") && (
-              <div className="space-y-2.5">
-                {partial.length > 0 && (
-                  <Gaps gaps={commonGaps(partial)} title={`${partial.length} ván xuất bản được, còn thiếu`} />
-                )}
-                {ws.access.canPublish && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 w-full"
-                    disabled={busy}
-                    onClick={() => void start("partial", partial)}
-                  >
-                    {label("partial", `Xuất bản ${partial.length} ván còn thiếu`)}
-                  </Button>
-                )}
-              </div>
-            )}
-            {blocked.length > 0 && (
-              <Gaps gaps={commonBlocks(blocked, gameFieldWords)} title={`${blocked.length} ván chưa xuất bản được`} />
-            )}
+            <Progress value={published} total={rows.length} tone={published === rows.length ? "ok" : "gold"} />
+            <ul className="empty:hidden">
+              {(ready.length > 0 || run.running?.batch === "ready") && (
+                <GameGroup title={`${ready.length} ván đủ dữ liệu`}>
+                  {ws.access.canPublish && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={busy}
+                      aria-label={label("ready", `Xuất bản ${ready.length} ván đủ dữ liệu`)}
+                      onClick={() => void start("ready", ready)}
+                    >
+                      <ShieldCheck aria-hidden /> {label("ready", `Xuất bản ${ready.length} ván`)}
+                    </Button>
+                  )}
+                </GameGroup>
+              )}
+              {(partial.length > 0 || run.running?.batch === "partial") && (
+                <GameGroup title={`${partial.length} ván còn thiếu`} gaps={gapLine(commonGaps(partial))}>
+                  {ws.access.canPublish && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      aria-label={label("partial", `Xuất bản ${partial.length} ván còn thiếu`)}
+                      onClick={() => void start("partial", partial)}
+                    >
+                      {label("partial", `Xuất bản ${partial.length} ván`)}
+                    </Button>
+                  )}
+                </GameGroup>
+              )}
+              {blocked.length > 0 && (
+                <GameGroup
+                  title={`${blocked.length} ván chưa xuất bản được`}
+                  gaps={gapLine(commonBlocks(blocked, gameFieldWords))}
+                />
+              )}
+            </ul>
           </>
         )}
         {publish.error && (
@@ -193,10 +203,7 @@ export function PublishGames({ ws }: { ws: Workspace }) {
             </ul>
           </div>
         )}
-        <button type="button" className="type-body underline" onClick={() => ws.go("record")}>
-          Xem từng ván còn thiếu gì
-        </button>
       </div>
-    </Panel>
+    </SheetSection>
   )
 }

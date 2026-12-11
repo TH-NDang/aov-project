@@ -303,7 +303,7 @@ function BracketCard({
         >
           {slot.type === "SEED" && slot.seed != null && (
             <span className="type-meta mr-1 tabular-nums">
-              <Hint long={`Hạt giống ${slot.seed}`} more="Thứ hạng đội mang vào playoff, theo dải Hạt giống phía trên.">
+              <Hint long={`Hạt giống ${slot.seed}`} more="Thứ hạng đội mang vào playoff.">
                 #{slot.seed}
               </Hint>
             </span>

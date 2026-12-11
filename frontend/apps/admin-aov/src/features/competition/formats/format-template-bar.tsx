@@ -19,7 +19,7 @@ const TONES: Record<keyof typeof STANDING_NAMES, Tone> = {
 }
 
 /**
- * Which shared format the tournament follows and how it stands with it, at the top of the format step: the same
+ * Which shared format the tournament follows and how it stands with it, under the stages: the same
  * rules, rules of its own, or a format changed since it was copied. Applying a format copies its rules and remembers
  * it; nothing changes until the draft is saved.
  */
@@ -52,7 +52,7 @@ export function FormatTemplateBar({ ws }: { ws: Workspace }) {
   const saveAs = () => setDraft({ name: ws.entry.content.tournament.name, stages: plan.stages.map(formatStageOf) })
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-4 py-2.5">
       <LayoutTemplate className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       {ref ? (
         <span className="type-body flex min-w-0 flex-wrap items-center gap-2">
@@ -60,7 +60,7 @@ export function FormatTemplateBar({ ws }: { ws: Workspace }) {
           {standing && <Chip tone={TONES[standing.kind]}>{STANDING_NAMES[standing.kind]}</Chip>}
         </span>
       ) : (
-        <span className="type-body text-muted-foreground">Chưa theo mẫu</span>
+        <span className="type-body text-muted-foreground">Chưa theo thể thức mẫu</span>
       )}
       {standing && "differences" in standing && (
         <span className="type-meta min-w-0 basis-full sm:basis-auto">
@@ -87,11 +87,11 @@ export function FormatTemplateBar({ ws }: { ws: Workspace }) {
               <Unlink aria-hidden /> Bỏ nhớ mẫu
             </Button>
           )}
-          <Button type="button" variant="outline" onClick={() => setPicking(true)}>
+          <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>
             <LayoutTemplate aria-hidden /> {ref ? "Đổi" : "Chọn thể thức"}
           </Button>
           {plan.stages.length > 0 && standing?.kind !== "same" && (
-            <Button type="button" variant="ghost" onClick={saveAs}>
+            <Button type="button" variant="ghost" size="sm" onClick={saveAs}>
               <BookmarkPlus aria-hidden /> Lưu thành mẫu
             </Button>
           )}

@@ -82,7 +82,7 @@ export function StandingsPanel({ ws, stage }: { ws: Workspace; stage: Competitio
       {stage.advance > 0 && (
         <p className="type-meta border-t px-4 py-2.5">
           {stage.advance} đội trên vạch đi tiếp{table.complete ? "" : " (tạm tính, chưa xác nhận suất)"}.
-          {tiedAtCut && " Có đội bằng hạng ngay tại vạch: kiểm tra tiêu chí phụ ở bước Thể thức."}
+          {tiedAtCut && " Có đội bằng hạng ngay tại vạch: kiểm tra tiêu chí phụ ở tab Thiết lập."}
         </p>
       )}
     </Panel>

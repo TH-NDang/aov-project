@@ -10,8 +10,6 @@ import type {
   SeriesContent,
   TeamContent,
 } from "@aov/community-contracts"
-import { X } from "lucide-react"
-import { Button } from "@aov/ui/components/button"
 import { cn } from "@aov/ui/lib/utils"
 import { initials, type TeamView } from "@/features/esports/model/game-view"
 import type { Access } from "@/features/esports/pages/esports-shell"
@@ -161,15 +159,6 @@ export function Panel({
       )}
       {children}
     </section>
-  )
-}
-
-/** Closes a table opened over the schedule. */
-export function CloseButton({ onClose }: { onClose: () => void }) {
-  return (
-    <Button type="button" variant="ghost" size="icon-sm" aria-label="Đóng" title="Đóng" onClick={onClose}>
-      <X aria-hidden />
-    </Button>
   )
 }
 

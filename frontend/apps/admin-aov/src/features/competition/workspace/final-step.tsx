@@ -1,13 +1,11 @@
 import type { DocumentView, TournamentContent } from "@aov/community-contracts"
 import { playerName } from "@aov/ui/lib/player-name"
 import { TournamentAwards } from "@/features/esports/components/tournament-awards"
-import { CompetitionStatistics } from "../competition-statistics"
 import { FinalPlaces } from "./final-places"
 import type { FinalOutcome } from "./final-state"
-import { CheckMark } from "./content-check"
 import type { Workspace } from "./parts"
 
-/** The result and the final places first, checked against the matches, then the awards and the recorded games. */
+/** The result and the final places, checked against the matches, then the awards. */
 export function FinalStep({
   ws,
   tournament,
@@ -18,13 +16,10 @@ export function FinalStep({
   tournament?: DocumentView<TournamentContent>
   outcome: FinalOutcome
 }) {
-  const { entry, plan } = ws
+  const { entry } = ws
   const content = tournament?.content ?? entry.content.tournament
   return (
-    <div className="space-y-8">
-      <div className="flex justify-end empty:hidden">
-        <CheckMark ws={ws} part="FINAL" />
-      </div>
+    <div className="space-y-6">
       <FinalPlaces ws={ws} tournament={tournament} content={content} outcome={outcome} />
       <div className="@container">
         <TournamentAwards
@@ -36,10 +31,6 @@ export function FinalStep({
           }}
         />
       </div>
-      <CompetitionStatistics
-        tournamentId={entry.id}
-        seriesIds={plan.matches.flatMap((match) => (match.seriesId ? [match.seriesId] : []))}
-      />
     </div>
   )
 }

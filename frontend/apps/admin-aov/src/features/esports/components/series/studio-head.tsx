@@ -85,17 +85,22 @@ export function StudioHead({
     event.preventDefault()
     tournament.back()
   }
-  const scheduleName = `Lịch & kết quả: ${tournament.name}`
+  const scheduleName = `các trận của ${tournament.name}`
   return (
     <header className="esp-head type-body">
       {/* A narrow head has no room for the tournament's name: an arrow leads to the same place. */}
       <Button asChild size="icon-sm" variant="ghost" className="esp-head-back">
-        <Link to={tournament.path} aria-label={`Về ${scheduleName}`} title={scheduleName} onClick={toSchedule}>
+        <Link to={tournament.path} aria-label={`Về ${scheduleName}`} title={`Về ${scheduleName}`} onClick={toSchedule}>
           <ChevronLeft aria-hidden />
         </Link>
       </Button>
       <span className="esp-head-trail">
-        <Link to={tournament.path} title={scheduleName} className="truncate hover:text-foreground" onClick={toSchedule}>
+        <Link
+          to={tournament.path}
+          title={`Về ${scheduleName}`}
+          className="truncate hover:text-foreground"
+          onClick={toSchedule}
+        >
           {tournament.name}
         </Link>
         <ChevronRight size={14} className="shrink-0" aria-hidden />

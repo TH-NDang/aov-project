@@ -48,7 +48,7 @@ export function MatchPeople({ ws, record }: { ws: Workspace; record: DocumentVie
   if (editing) return <MatchPeopleForm ws={ws} record={record} honour={honour} onDone={() => setEditing(false)} />
   return (
     <div className="flex items-start gap-3">
-      <dl className="grid min-w-0 flex-1 gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <dl className="grid min-w-0 flex-1 gap-x-6 gap-y-3 sm:grid-cols-2">
         <div className="min-w-0">
           <dt className="type-label text-muted-foreground" title={honourWords(honour, adminText).more}>
             {honourLabel(honour)}

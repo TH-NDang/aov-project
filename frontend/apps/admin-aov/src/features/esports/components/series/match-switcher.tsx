@@ -16,7 +16,7 @@ import { matchRecording } from "../../model/match-recording"
 import { nameKey } from "../../model/name-key"
 import { seriesLabel } from "../../model/series-label"
 import { matchPath } from "../../pages/esports-shell"
-import { MATCH_STATE_LABELS } from "../match-recording-strip"
+import { MATCH_STATE_LABELS } from "../match-games-list"
 import { TeamLogo } from "../primitives"
 import { isTyping } from "./key-owner"
 

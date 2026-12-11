@@ -8,7 +8,8 @@ import { FORMAT_LABELS, dateRange } from "@/features/esports/model/labels"
 import { tournamentPath } from "@/features/esports/pages/esports-shell"
 import { PART_PHASE_NAMES, PartPhaseDot } from "@/features/tournaments/components/part-phase-dot"
 import { partLabel, partPhase, type EventFamily } from "@/features/tournaments/model/tournament-parts"
-import { Chip, Panel } from "./parts"
+import { Chip } from "./parts"
+import { SideSheet } from "./side-sheet"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const partTitle = (part: TournamentPart) =>
@@ -58,25 +59,27 @@ export function EventPartTabs({ family, currentId }: { family: EventFamily; curr
 }
 
 /** The parts of a main event with what each one holds, and the one place a new part is added from. */
-export function EventPartsPanel({
+export function EventPartsSheet({
   family,
   canEdit,
   onAdd,
+  onClose,
 }: {
   family: EventFamily
   canEdit: boolean
   onAdd: () => void
+  onClose: () => void
 }) {
   const stats = useTournamentStats()
   const counts = new Map((stats.data ?? []).map((row) => [row.tournamentId, row]))
   return (
-    <Panel
+    <SideSheet
       title="Các phần của giải"
-      icon={Layers}
-      meta={family.parts.length ? `${family.parts.length} phần` : undefined}
-      action={
+      about="Vòng loại, wildcard, chặng đấu hay showmatch của giải"
+      onClose={onClose}
+      footer={
         canEdit && (
-          <Button type="button" variant="outline" size="sm" onClick={onAdd}>
+          <Button type="button" variant="outline" onClick={onAdd}>
             <Plus aria-hidden /> Thêm phần
           </Button>
         )
@@ -91,7 +94,7 @@ export function EventPartsPanel({
               <li key={part.id} className="border-b last:border-b-0">
                 <Link
                   to={tournamentPath(part.id)}
-                  className="group flex items-center gap-3 px-4 py-3 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  className="group flex items-center gap-3 px-5 py-3 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
@@ -131,11 +134,8 @@ export function EventPartsPanel({
           })}
         </ul>
       ) : (
-        <p className="type-body px-4 py-3 text-muted-foreground">
-          Chưa có phần nào. Vòng loại, wildcard, chặng đấu hay showmatch của giải được thêm ở đây, không tạo thành một
-          giải riêng.
-        </p>
+        <p className="type-body px-5 py-4 text-muted-foreground">Chưa có phần nào.</p>
       )}
-    </Panel>
+    </SideSheet>
   )
 }

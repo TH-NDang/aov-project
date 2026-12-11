@@ -5,6 +5,7 @@ import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { tournamentApi, tournamentError, tournamentKeys } from "@/features/tournaments/api/tournament-api"
 import { FinalTableEditButton } from "@/features/tournaments/components/tournament-final-table-editor"
+import { CheckMark } from "./content-check"
 import { FinalNotes } from "./final-notes"
 import { FinalPlacesTable, placeLabel } from "./final-places-table"
 import { FinalScore } from "./final-score"
@@ -90,31 +91,25 @@ export function FinalPlaces({
       icon={Trophy}
       className="@container"
       action={
-        ws.canEdit &&
-        tournament && (
-          <div className="flex flex-wrap gap-2">
-            {fillable && missing.length > 0 && (
-              <Button
-                type="button"
-                size="sm"
-                variant={over ? "default" : "outline"}
-                disabled={save.isPending}
-                onClick={() => save.mutate("MISSING")}
-              >
-                <Wand2 aria-hidden /> Điền {missing.length} thứ hạng
-              </Button>
-            )}
-            {fillable && differing.length > 0 && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={save.isPending}
-                onClick={() => void replace()}
-              >
-                <Replace aria-hidden /> Thay {differing.length} hạng lệch
-              </Button>
-            )}
+        <div className="flex flex-wrap items-center gap-2">
+          <CheckMark ws={ws} part="FINAL" compact />
+          {fillable && missing.length > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              variant={over ? "default" : "outline"}
+              disabled={save.isPending}
+              onClick={() => save.mutate("MISSING")}
+            >
+              <Wand2 aria-hidden /> Điền {missing.length} thứ hạng
+            </Button>
+          )}
+          {fillable && differing.length > 0 && (
+            <Button type="button" size="sm" variant="outline" disabled={save.isPending} onClick={() => void replace()}>
+              <Replace aria-hidden /> Thay {differing.length} hạng lệch
+            </Button>
+          )}
+          {ws.canEdit && tournament && (
             <FinalTableEditButton
               tournament={tournament}
               teamOfPlayer={(playerId) => {
@@ -122,8 +117,8 @@ export function FinalPlaces({
                 return row && { id: row.content.teamId, name: ws.team(row.content.teamId).name }
               }}
             />
-          </div>
-        )
+          )}
+        </div>
       }
     >
       <FinalScore ws={ws} tournament={content} outcome={outcome} />

@@ -12,7 +12,8 @@ import { LocalTime } from "@aov/ui/components/local-time"
 import { cn } from "@aov/ui/lib/utils"
 import type { ContentVerification } from "@aov/community-contracts"
 import type { PartCheck } from "../model/content-checks"
-import { Panel, Progress, type Workspace } from "./parts"
+import type { Workspace } from "./parts"
+import { SheetSection } from "./side-sheet"
 
 const MOMENT = { dateStyle: "short", timeStyle: "short" } as const
 
@@ -58,7 +59,8 @@ function CheckControl({
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant={compact ? "ghost" : "outline"}
+        className={compact ? "text-muted-foreground" : undefined}
         disabled={!mayMark}
         title={blocked ?? `Đánh dấu ${row.label} đã kiểm chứng`}
         aria-label={`Đánh dấu ${row.label} đã kiểm chứng`}
@@ -126,29 +128,25 @@ export function ContentChecksPanel({ ws }: { ws: Workspace }) {
   const waiting = checks.parts.filter((row) => row.state !== "checked").sort((a, b) => ORDER[a.state] - ORDER[b.state])
   const shown = all ? checks.parts : waiting.slice(0, WAITING_ROWS)
   return (
-    <Panel
+    <SheetSection
       title="Kiểm chứng của bạn"
-      icon={ShieldCheck}
-      meta={checks.ready ? `${checked}/${total} phần` : undefined}
-      label="Kiểm chứng của bạn"
+      meta={checks.ready && `${checked}/${total} phần${changed ? `, ${changed} phần đã đổi sau lần kiểm chứng` : ""}`}
+      action={
+        checks.ready &&
+        (all || shown.length < total) && (
+          <Button type="button" variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? "Chỉ phần chưa kiểm chứng" : `Xem cả ${total} phần`}
+          </Button>
+        )
+      }
     >
       {!checks.ready ? (
-        <p className="type-meta px-4 py-3">Đang đọc các dấu kiểm chứng…</p>
+        <p className="type-meta px-5 pb-3">Đang đọc các dấu kiểm chứng…</p>
       ) : (
         <>
-          <div className="space-y-1.5 border-b px-4 py-3">
-            <Progress value={checked} total={total} tone={total > 0 && checked === total ? "ok" : "gold"} />
-            <p className="type-meta">
-              {checked === total
-                ? "Mọi phần đều đã được bạn kiểm chứng."
-                : changed
-                  ? `${changed} phần đã đổi sau lần kiểm chứng.`
-                  : "Đánh dấu từng phần sau khi bạn đã tự đối chiếu với nguồn."}
-            </p>
-          </div>
-          <ul>
+          <ul className="pb-2 empty:hidden">
             {shown.map((row) => (
-              <li key={row.part} className="flex items-center gap-3 border-b px-4 py-2 last:border-b-0">
+              <li key={row.part} className="flex items-center gap-3 px-5 py-1">
                 <button
                   type="button"
                   title={`Mở ${row.label}`}
@@ -161,15 +159,8 @@ export function ContentChecksPanel({ ws }: { ws: Workspace }) {
               </li>
             ))}
           </ul>
-          {(all || shown.length < total) && (
-            <div className="border-t px-2 py-1.5">
-              <Button type="button" variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
-                {all ? "Chỉ hiện phần chưa kiểm chứng" : `Xem cả ${total} phần`}
-              </Button>
-            </div>
-          )}
         </>
       )}
-    </Panel>
+    </SheetSection>
   )
 }

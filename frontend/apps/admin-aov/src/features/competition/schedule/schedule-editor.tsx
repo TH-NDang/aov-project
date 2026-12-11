@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import type { CompetitionStage } from "@aov/community-contracts"
 import { CalendarClock, ClipboardPen, PencilLine } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
@@ -10,12 +10,13 @@ import {
 } from "@aov/ui/components/dropdown-menu"
 import { matchPasses, type MatchFacts } from "../model/schedule-model"
 import type { Workspace } from "../workspace/parts"
+import { DraftFooter, SideSheet } from "../workspace/side-sheet"
 import { QuickResults } from "./quick-results"
 import { QuickTimes } from "./quick-times"
 
 export type EditMode = "results" | "times"
 
-/** An editor open over the schedule: what it does, and the round of a league it keeps to (a box key), if any. */
+/** An editor open beside the schedule: what it does, and the round of a league it keeps to (a box key), if any. */
 export type Editing = { mode: EditMode; round?: string }
 
 /** What a stage's view needs to offer the editors and show the one open. */
@@ -29,10 +30,7 @@ export type StageEditing = {
 export const editTitle = (mode: EditMode, what?: string) =>
   `${mode === "results" ? "Nhập kết quả" : "Xếp lịch"}${what ? `: ${what}` : ""}`
 
-/**
- * The editor of results or of the schedule, over the matches it is given and in place where it was asked for: above
- * the rounds of a league or the drawing of a bracket. It comes into view when it opens.
- */
+/** The editor of results or of the schedule, beside the rounds or the drawing it was asked for on. */
 export function ScheduleEditor({
   ws,
   stage,
@@ -50,25 +48,26 @@ export function ScheduleEditor({
   onDirtyChange: (dirty: boolean) => void
   onClose: () => void
 }) {
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    box.current?.scrollIntoView?.({ block: "nearest" })
-  }, [])
   return (
-    <div ref={box} className="min-w-0 scroll-mt-24">
+    <SideSheet
+      title={title}
+      about={mode === "results" ? "Nhập tỷ số và video của các trận" : "Đặt giờ, vòng và hai đội của các trận"}
+      width="table"
+      meta={`${rows.length} trận`}
+      onClose={onClose}
+      footer={mode === "times" && <DraftFooter ws={ws} onClose={onClose} />}
+    >
       {mode === "results" ? (
         <QuickResults
           ws={ws}
           rows={rows}
           waiting={rows.filter((row) => matchPasses(row, "NOT_OPEN")).length}
-          title={title}
           onDirtyChange={onDirtyChange}
-          onClose={onClose}
         />
       ) : (
-        <QuickTimes ws={ws} stage={stage} shown={rows.map((row) => row.match)} title={title} onClose={onClose} />
+        <QuickTimes ws={ws} stage={stage} shown={rows.map((row) => row.match)} />
       )}
-    </div>
+    </SideSheet>
   )
 }
 

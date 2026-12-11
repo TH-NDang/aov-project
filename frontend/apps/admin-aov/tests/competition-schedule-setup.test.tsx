@@ -32,6 +32,7 @@ function Screen({ canEdit = true }: { canEdit?: boolean }) {
     games: [],
     loaded: true,
     canEdit,
+    access: { canWrite: canEdit, canPublish: canEdit, actorKey: "t" },
     busy: false,
     dirty: false,
     focus,
@@ -41,36 +42,53 @@ function Screen({ canEdit = true }: { canEdit?: boolean }) {
     change: () => {},
     changeAll: () => {},
   } as unknown as Workspace
-  return <ScheduleStep ws={ws} />
+  return <ScheduleStep ws={ws} final="waiting" />
 }
 
-const setups = () =>
-  [...document.querySelectorAll("section h2")].filter((title) => /Công cụ lịch/.test(title.textContent ?? ""))
+const sheets = () => [...document.querySelectorAll<HTMLElement>('[role="dialog"]')]
+const titles = () => sheets().map((sheet) => sheet.querySelector("h2")?.textContent)
+const closeSheet = () =>
+  click(
+    [...sheets()[0]!.querySelectorAll("button")].find((entry) => entry.textContent === "Close"),
+    "the sheet's close button",
+  )
 const tab = (name: string) =>
   [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find((element) => element.textContent?.includes(name))
+const screen = (props: { canEdit?: boolean } = {}) =>
+  render(<Screen {...props} />, { wrap: (node) => <MemoryRouter>{node}</MemoryRouter> })
 
-test("opening and closing the schedule tools again and again shows one panel at most", async () => {
-  await render(<Screen />, { wrap: (node) => <MemoryRouter>{node}</MemoryRouter> })
+test("opening and closing the schedule tools again and again shows one sheet at most", async () => {
+  await screen()
 
   for (let round = 0; round < 3; round++) {
     await click(button("Công cụ lịch"), "tools button")
-    assert.equal(setups().length, 1, `open, round ${round + 1}`)
-    await click(button("Công cụ lịch"), "tools button")
-    assert.equal(setups().length, 0, `closed, round ${round + 1}`)
+    assert.deepEqual(titles(), ["Công cụ lịch"], `open, round ${round + 1}`)
+    await closeSheet()
+    assert.equal(sheets().length, 0, `closed, round ${round + 1}`)
   }
 })
 
-test("the tools follow the stage and close from their own header", async () => {
-  await render(<Screen />, { wrap: (node) => <MemoryRouter>{node}</MemoryRouter> })
+test("the schedule tools work on the stage on screen", async () => {
+  await screen()
 
-  await click(button("Công cụ lịch"), "tools button")
   await click(tab("Vòng bảng"), "league tab")
+  await click(button("Công cụ lịch"), "tools button")
+  assert.match(sheets()[0]!.textContent!, /Vòng bảng/)
+})
+
+test("a match pressed in the bracket opens beside it", async () => {
+  await screen()
+
+  await click(document.querySelector(".adm-bracket button[aria-pressed]"), "a card")
+  assert.equal(sheets().length, 1)
+  assert.match(sheets()[0]!.textContent!, /Kết quả/)
+})
+
+test("the final places follow the stages", async () => {
+  await screen()
+
   assert.deepEqual(
-    setups().map((title) => title.textContent),
-    ["Công cụ lịch: Vòng bảng"],
+    [...document.querySelectorAll('[role="tab"]')].map((element) => element.textContent?.replace(/\d+\/\d+$/, "")),
+    ["Vòng bảng", "Playoffs", "Chung cuộc"],
   )
-  await click(tab("Playoffs"), "playoffs tab")
-  await click(button("Đóng công cụ lịch"), "close button")
-  assert.equal(setups().length, 0)
-  assert.equal(button("Công cụ lịch")?.getAttribute("aria-expanded"), "false")
 })

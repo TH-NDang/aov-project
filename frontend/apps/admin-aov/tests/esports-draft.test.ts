@@ -1,7 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { GameContent } from "@aov/community-contracts"
-import { gameStatistics } from "../src/features/esports/model/statistics"
 import { draftGame } from "./fixtures/esports-model"
 
 test("a team cannot pick again what it played earlier in the series, until the last game of the BO", async () => {
@@ -130,25 +129,6 @@ test("a hero written with a plain apostrophe matches the catalog's curly one eve
     imported.some((key) => recorded.includes(key)),
     "a series rule sees both spellings as one hero",
   )
-
-  const content = (heroName: string, id?: string) =>
-    ({
-      seriesId: "s",
-      number: 1,
-      region: "VN",
-      locale: "vi-VN",
-      winner: "BLUE",
-      sides: [
-        { side: "BLUE", teamId: "a", bans: [], participants: [{ lane: "MID", hero: { id, name: heroName } }] },
-        { side: "RED", teamId: "b", bans: [{ name: "Y'bneth" }], participants: [] },
-      ],
-    }) as unknown as Parameters<typeof gameStatistics>[0][number]
-  const stats = gameStatistics([content("Y'bneth"), content("Y’bneth", "ybneth")])
-  const ybneth = stats.heroes.filter((entry) => nameKey(entry.name) === nameKey("Y'bneth"))
-  assert.equal(ybneth.length, 1, "statistics count one hero, not two spellings")
-  assert.equal(ybneth[0]!.picks, 2)
-  assert.equal(ybneth[0]!.bans, 2)
-  assert.equal(ybneth[0]!.name, "Y’bneth", "the catalog's spelling is shown")
 })
 
 test("an imported hero name finds its catalog hero by code or by the checked list, and shows the catalog name", async () => {

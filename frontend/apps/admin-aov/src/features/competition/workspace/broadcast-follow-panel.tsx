@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { BroadcastFollow } from "@aov/community-contracts"
-import { Clock3, Plus, RadioTower, RefreshCw, SquarePlay, X } from "lucide-react"
+import { Clock3, Plus, RefreshCw, SquarePlay, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Input } from "@aov/ui/components/input"
 import { LocalTime } from "@aov/ui/components/local-time"
@@ -17,12 +17,21 @@ import {
   sortedPending,
   validTag,
 } from "../model/broadcast-follow"
-import { Chip, Notice, Panel, type Workspace } from "./parts"
+import { Chip, Notice, type Workspace } from "./parts"
+import { SideSheet } from "./side-sheet"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
 const MOMENT = { dateStyle: "short", timeStyle: "short" } as const
 const SHORT_DAY = { day: "2-digit", month: "2-digit" } as const
 const PENDING_ROWS = 4
+
+/** How the tournament follows its broadcasts, as the server last told. */
+export function useBroadcastFollow(ws: Pick<Workspace, "entry" | "access">) {
+  return useQuery({
+    queryKey: competitionKeys.broadcasts(ws.access.actorKey, ws.entry.id),
+    queryFn: () => competitionApi.broadcasts(ws.entry.id),
+  })
+}
 
 /**
  * Following the tournament's broadcasts (ADR-049): while the tournament is played the server reads the uploads of its
@@ -30,11 +39,11 @@ const PENDING_ROWS = 4
  * gives the matches their videos. The panel says what the last runs did, what they could not place, and lets an editor
  * turn it off, add a name the titles use, or read now.
  */
-export function BroadcastFollowPanel({ ws }: { ws: Workspace }) {
+export function BroadcastFollowSheet({ ws, onClose }: { ws: Workspace; onClose: () => void }) {
   const client = useQueryClient()
   const id = ws.entry.id
   const key = competitionKeys.broadcasts(ws.access.actorKey, id)
-  const follow = useQuery({ queryKey: key, queryFn: () => competitionApi.broadcasts(id) })
+  const follow = useBroadcastFollow(ws)
   const settle = useMutation({
     mutationFn: (body: { enabled: boolean; tags: string[] }) => competitionApi.settleBroadcasts(id, body),
     onSuccess: (value) => client.setQueryData(key, value),
@@ -51,14 +60,20 @@ export function BroadcastFollowPanel({ ws }: { ws: Workspace }) {
 
   const data = follow.data
   return (
-    <Panel
+    <SideSheet
       title="Tự cập nhật từ YouTube"
-      icon={RadioTower}
-      label="Tự cập nhật từ YouTube"
-      meta={data?.checkedAt ? <LocalTime value={data.checkedAt} format={MOMENT} /> : undefined}
+      about="Giải này đọc video của kênh nào, và những lần đọc gần đây đã đổi gì"
+      meta={
+        data?.checkedAt ? (
+          <>
+            Đọc lần cuối <LocalTime value={data.checkedAt} format={MOMENT} />
+          </>
+        ) : undefined
+      }
+      onClose={onClose}
     >
       {!data ? (
-        <p className="type-meta px-4 py-3">
+        <p className="type-meta px-5 py-4">
           {follow.isError ? "Không đọc được trạng thái tự cập nhật." : "Đang đọc trạng thái…"}
         </p>
       ) : (
@@ -71,7 +86,7 @@ export function BroadcastFollowPanel({ ws }: { ws: Workspace }) {
           onRead={() => read.mutate()}
         />
       )}
-    </Panel>
+    </SideSheet>
   )
 }
 
@@ -108,7 +123,7 @@ function FollowBody({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+      <div className="flex flex-wrap items-center gap-3 border-b px-5 py-3">
         <Chip tone={state.tone}>{state.text}</Chip>
         <label className="type-body ml-auto flex items-center gap-2">
           <Switch
@@ -132,15 +147,15 @@ function FollowBody({
       </div>
 
       {outcome === "HELD" && (
-        <div className="border-b px-4 py-3">
+        <div className="border-b px-5 py-3">
           <Notice tone="warn">
             Lần đọc gần nhất ghi vào bản nháp, chưa công bố vì bản nháp có sửa đổi của bạn. Xem lại rồi bấm Công bố.
           </Notice>
         </div>
       )}
-      {report?.error && <p className="type-meta border-b px-4 py-2 text-destructive">{report.error}</p>}
+      {report?.error && <p className="type-meta border-b px-5 py-2 text-destructive">{report.error}</p>}
 
-      <div className="border-b px-4 py-3">
+      <div className="border-b px-5 py-3">
         <p className="type-label mb-2 text-muted-foreground">Thay đổi gần đây</p>
         {changes.length ? (
           <ul className="space-y-2">
@@ -180,7 +195,7 @@ function FollowBody({
       </div>
 
       {pending.length > 0 && (
-        <div className="border-b px-4 py-3">
+        <div className="border-b px-5 py-3">
           <p className="type-label mb-2 text-muted-foreground">Chưa xếp được ({pending.length})</p>
           <ul className="space-y-2">
             {shownPending.map((row, index) => (
@@ -243,7 +258,7 @@ function FollowBody({
       />
 
       {report && report.channels.length > 0 && (
-        <ul className="space-y-1 px-4 py-3">
+        <ul className="space-y-1 px-5 py-3">
           {report.channels.map((channel) => (
             <li key={channel.id} className="type-meta flex items-center gap-2">
               <a
@@ -287,7 +302,7 @@ function Tags({
     setText("")
   }
   return (
-    <div className="border-b px-4 py-3">
+    <div className="border-b px-5 py-3">
       <p className="type-label mb-2 text-muted-foreground">Tên giải trong tiêu đề video</p>
       <div className="flex flex-wrap gap-1.5">
         {follow.defaultTags.map((tag) => (
