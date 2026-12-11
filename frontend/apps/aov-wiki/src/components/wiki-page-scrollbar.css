@@ -1,5 +1,9 @@
-/* The browser's own bar of the window gives way to the one drawn under the header (wiki-page-scrollbar.tsx). */
+/*
+ * The browser's own bar of the window gives way to the one drawn under the header (wiki-page-scrollbar.tsx). The page
+ * then reaches the right edge under the bar, so what is pinned to that edge keeps --wiki-scrollbar-room clear of it.
+ */
 :root[data-own-scrollbar] {
+  --wiki-scrollbar-room: 14px;
   scrollbar-width: none;
 }
 :root[data-own-scrollbar]::-webkit-scrollbar,
@@ -56,6 +60,9 @@ body[data-scroll-locked] .wiki-page-scrollbar,
 
 /* Touch screens: a slim mark that shows while the page moves and fades after, as the phone's own does; it takes no touch. */
 @media (hover: none), (pointer: coarse) {
+  :root[data-own-scrollbar] {
+    --wiki-scrollbar-room: 6px;
+  }
   .wiki-page-scrollbar {
     width: 6px;
     pointer-events: none;
