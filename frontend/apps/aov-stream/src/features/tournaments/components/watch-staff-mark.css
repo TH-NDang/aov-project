@@ -22,19 +22,29 @@
 .tn-watch-staff-mark[data-side="RED"] {
   --side: var(--hub-red);
 }
-/* An objective in the lane of the team that took it, ringed in the colour of its side. */
-.tn-watch-staff-mark[data-kind="OBJECTIVE"] {
+/*
+ * An objective in the lane of the team that took it, ringed in the colour of its side; a pause in the lane of the team
+ * that called it, where the game stopped.
+ */
+.tn-watch-staff-mark:is([data-kind="OBJECTIVE"], [data-kind="PAUSE"]) {
   top: calc((var(--staff-lane) - 20px) / 2);
   width: 20px;
   height: 20px;
 }
-.tn-watch-staff[data-size="phone"] .tn-watch-staff-mark[data-kind="OBJECTIVE"] {
+.tn-watch-staff[data-size="phone"] .tn-watch-staff-mark:is([data-kind="OBJECTIVE"], [data-kind="PAUSE"]) {
   top: calc((var(--staff-lane) - 18px) / 2);
   width: 18px;
   height: 18px;
 }
-.tn-watch-staff-mark[data-kind="OBJECTIVE"][data-lane="down"] {
+.tn-watch-staff-mark:is([data-kind="OBJECTIVE"], [data-kind="PAUSE"])[data-lane="down"] {
   margin-top: calc(var(--staff-lane) + var(--staff-line));
+}
+/* A pause: its sign on the night, ringed in the colour of the side whose team called it. */
+.tn-watch-staff-mark[data-kind="PAUSE"] {
+  border-radius: 50%;
+  background: var(--aov-stream-night);
+  box-shadow: inset 0 0 0 1.5px var(--side);
+  color: var(--aov-stream-cream);
 }
 .tn-watch-staff-mark[data-kind="OBJECTIVE"] > small {
   position: absolute;

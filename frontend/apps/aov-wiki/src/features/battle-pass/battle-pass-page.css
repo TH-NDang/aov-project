@@ -1,0 +1,104 @@
+/* The battle pass page: the banner, the pass on the stage, every pass by year, then the videos about passes. */
+.wiki-pass-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+  padding-bottom: 32px;
+}
+
+.wiki-pass-loading {
+  display: grid;
+  gap: 16px;
+}
+.wiki-pass-loading span {
+  height: 320px;
+  border-radius: var(--aov-radius-card);
+  background: linear-gradient(90deg, var(--aov-surface), var(--aov-raised), var(--aov-surface)) 0 0 / 200% 100%;
+  animation: wiki-pass-shimmer 1.4s linear infinite;
+}
+.wiki-pass-loading span + span {
+  height: 180px;
+}
+@keyframes wiki-pass-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-pass-loading span {
+    animation: none;
+  }
+}
+
+.wiki-pass-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--aov-radius-card);
+  background: var(--aov-surface);
+  color: var(--aov-text-soft);
+}
+.wiki-pass-error p {
+  font: var(--wiki-type-body);
+  margin: 0;
+}
+.wiki-pass-error button {
+  font: var(--wiki-type-category);
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--wiki-edge);
+  border-radius: var(--aov-radius-pill);
+  background: var(--aov-raised);
+  color: var(--aov-text);
+  cursor: pointer;
+}
+
+/* Videos about the battle pass itself: one row that scrolls sideways. */
+.wiki-pass-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.wiki-pass-about h2 {
+  font: var(--wiki-type-section);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--aov-text);
+}
+.wiki-pass-about h2 small {
+  font: var(--wiki-type-meta);
+  color: var(--aov-muted);
+}
+.wiki-pass-about ul {
+  display: grid;
+  grid-auto-columns: 260px;
+  grid-auto-flow: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.wiki-pass-about li {
+  scroll-snap-align: start;
+}
+@media (max-width: 899.98px) {
+  .wiki-pass-page {
+    gap: 22px;
+  }
+  .wiki-pass-about ul {
+    grid-auto-columns: 72%;
+    margin: 0 calc(var(--wiki-gutter) * -1);
+    padding: 0 var(--wiki-gutter) 4px;
+    scroll-padding: 0 var(--wiki-gutter);
+    scrollbar-width: none;
+  }
+}

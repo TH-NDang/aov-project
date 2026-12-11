@@ -20,6 +20,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@aov/ui/compo
 import { EntityRichText } from "@aov/ui/components/entity-rich-text"
 import { MetaFacts, type MetaFact } from "@aov/ui/components/meta-facts"
 import { WikiIcon } from "../../components/wiki-icon"
+import { scrollFade } from "../../components/scroll-fade"
 import { WikiImageCredit } from "../../components/wiki-image-credit"
 import { WarehouseUpdates } from "./warehouse-updates"
 import { WarehouseArtwork } from "./warehouse-artwork"
@@ -258,7 +259,7 @@ function DetailContent({
         )}
         {close}
       </div>
-      <div className="wiki-warehouse-detail-scroll">
+      <div ref={scrollFade} className="wiki-warehouse-detail-scroll wiki-scroll-fade">
         <div className="wiki-warehouse-detail-identity" data-branch={branchTone ? "" : undefined} style={toneStyle}>
           <WarehouseArtwork entry={entry} kind={kind} assetId={artworkId} />
           <div>

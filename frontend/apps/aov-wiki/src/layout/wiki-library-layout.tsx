@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode } from "react"
 import { Outlet, useLocation, useMatch } from "react-router"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { LibraryNavigation } from "../components/library-navigation"
+import { scrollFade } from "../components/scroll-fade"
 import { WikiHeader } from "../components/wiki-header"
 import { warehouseKind } from "../lib/warehouse-types"
 import { SECTION_NAMES } from "../lib/wiki-sections"
@@ -27,6 +28,7 @@ export function WikiLibraryLayout() {
   const isModes = useMatch("/modes/*")
   const isMap = useMatch("/map/*")
   const isVideos = useMatch("/videos")
+  const isBattlePass = useMatch("/battle-pass/*")
   const isModeDetail = useMatch("/modes/:code/*")
   const isPatchDetail = useMatch("/updates/:patchCode")
   const isBuild = useMatch(`${buildPath()}/*`)
@@ -34,21 +36,23 @@ export function WikiLibraryLayout() {
   const isWarehouseEntry = useMatch("/warehouse/:tab/:entryCode") && !isBuild
   const active = isVideos
     ? "videos"
-    : isMap
-      ? "map"
-      : isModes
-        ? "modes"
-        : isTerms
-          ? "terms"
-          : isUpdates
-            ? "updates"
-            : isBuild
-              ? "builds"
-              : isWarehouse
-                ? warehouseKind(pathname.split("/")[2] ?? null)
-                : isSkins
-                  ? "skins"
-                  : "heroes"
+    : isBattlePass
+      ? "battlePass"
+      : isMap
+        ? "map"
+        : isModes
+          ? "modes"
+          : isTerms
+            ? "terms"
+            : isUpdates
+              ? "updates"
+              : isBuild
+                ? "builds"
+                : isWarehouse
+                  ? warehouseKind(pathname.split("/")[2] ?? null)
+                  : isSkins
+                    ? "skins"
+                    : "heroes"
   const pageTitle = t(...SECTION_NAMES[active])
   usePageHead(libraryPageMeta(pathname, locale))
   // On phones one mode or one update is a page of its own, with a way back to its section. An armory entry keeps the
@@ -76,7 +80,7 @@ export function WikiLibraryLayout() {
         </main>
       ) : (
         <div className="wiki-library-body">
-          <aside className="wiki-library-sidebar">
+          <aside ref={scrollFade} className="wiki-library-sidebar wiki-scroll-fade">
             <LibraryNavigation layout="sidebar" active={active} />
           </aside>
           <main id="main" className="wiki-library-main" tabIndex={-1}>
@@ -117,7 +121,7 @@ export function HeroDetailLayout({
         main
       ) : (
         <div className="wiki-library-body" data-page="hero">
-          <aside className="wiki-library-sidebar">
+          <aside ref={scrollFade} className="wiki-library-sidebar wiki-scroll-fade">
             <LibraryNavigation layout="sidebar" active="heroes" />
           </aside>
           {main}

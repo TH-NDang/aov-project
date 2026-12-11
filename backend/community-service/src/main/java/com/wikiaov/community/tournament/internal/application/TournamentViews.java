@@ -70,6 +70,28 @@ public final class TournamentViews {
     ) {
     }
 
+    /**
+     * How much of the games of a tournament is recorded. `games` are the records there are and `missing` the games a
+     * score tells of that have none; every other count is of games that have that part whole: the ten heroes and the
+     * eight bans, ten players and so on. `published` games are on Stream, `changed` ones were edited since.
+     */
+    public record TournamentRecording(
+            UUID tournamentId,
+            long games,
+            long missing,
+            long published,
+            long changed,
+            long result,
+            long picks,
+            long players,
+            long mvp,
+            long spells,
+            long enchantments,
+            long arcana,
+            long items
+    ) {
+    }
+
     /** The role a new step of a build starts with, by item; an item that is absent starts as part of the build. */
     public record BuildRoles(
             Map<UUID, BuildRole> items

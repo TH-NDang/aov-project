@@ -10,6 +10,7 @@ import { useWikiContext, wikiText } from "./context/wiki-context"
 import { ContactPage } from "./features/contact/contact-page"
 import { WikiLoginCallback } from "./components/wiki-account"
 import { WikiFooter } from "./components/wiki-footer"
+import { WikiPageScrollbar } from "./components/wiki-page-scrollbar"
 import { NotFoundPage } from "./features/not-found/not-found-page"
 import { legacyWarehouseTarget, WAREHOUSE_TABS, wikiScrollKey } from "./lib/wiki-catalog"
 import { homeMeta } from "./lib/seo/page-meta"
@@ -38,6 +39,7 @@ const pages = {
   map: pageFile(() => import("./features/modes/map/map-page"), "MapPage"),
   mode: pageFile(() => import("./features/modes/mode-detail-page"), "ModeDetailPage"),
   videos: pageFile(() => import("./features/videos/videos-page"), "VideosPage"),
+  battlePass: pageFile(() => import("./features/battle-pass/battle-pass-page"), "BattlePassPage"),
   account: pageFile(() => import("./features/account/account-settings-page"), "AccountSettingsPage"),
 }
 
@@ -47,6 +49,7 @@ const PAGES_AHEAD: readonly (readonly [string, PageFile])[] = [
   ["/hero/*", pages.hero],
   ["/skins", pages.skins],
   ["/videos", pages.videos],
+  ["/battle-pass/*", pages.battlePass],
   [`${buildPath()}/*`, pages.build],
   ["/warehouse/*", pages.warehouse],
   ["/terms/*", pages.terms],
@@ -163,6 +166,17 @@ export default function App() {
                   </Suspense>
                 }
               />
+              {["/battle-pass", "/battle-pass/:pass"].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <Suspense fallback={null}>
+                      <OnDemandPage file={pages.battlePass} />
+                    </Suspense>
+                  }
+                />
+              ))}
               <Route path="/warehouse" element={<LegacyWarehouseRedirect />} />
               <Route
                 path={`${buildPath()}/:heroCode?`}
@@ -247,6 +261,7 @@ export default function App() {
         </WikiPageFiles>
       </TooltipProvider>
       <WikiFooter />
+      <WikiPageScrollbar />
     </>
   )
 }

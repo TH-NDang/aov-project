@@ -1,4 +1,4 @@
-import type { Catalog, DocumentView, GameContent, Reference } from "@aov/community-contracts"
+import type { Catalog, DocumentView, GameContent, Reference, Side } from "@aov/community-contracts"
 import type { ContentChange, DeskPanel, DeskTool, MomentForm, RecordedChange, ToolTarget } from "../model/desk"
 import type { FightStart } from "../model/fights"
 import type { GameView } from "../model/game-view"
@@ -61,6 +61,9 @@ export type GameDesk = {
   /** The video second the game stopped at by the pause key; null while it runs. */
   pauseStart: number | null
   onPauseStart: (second: number | null) => void
+  /** The team said to have called the pause the game stands in; null while none is named or the game runs. */
+  pauseSide: Side | null
+  onPauseSide: (side: Side | null) => void
   /** The day the match was played, as a time, to find the Shorts of its fights; null when not known. */
   matchDay: number | null
   /** The game on screen was deleted. */

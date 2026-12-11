@@ -1,5 +1,6 @@
 import type { CSSProperties, FocusEvent, ReactNode } from "react"
 import { ObjectiveMark, useGrown } from "../../../components/objective-mark"
+import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { watch } from "../../../components/watch-session"
 import { pressAt } from "../../../lib/watch-bar"
@@ -57,7 +58,12 @@ export function StaffMarkView({
   const label = [text(`Xem từ ${time}`, `Watch from ${time}`), what].filter(Boolean).join(": ")
   const style = { "--x": `${mark.x}px`, "--long": mark.kind === "FIGHT" ? `${mark.end - mark.x}px` : undefined }
   // A trade of skills went to neither side, whoever lost more lives in it.
-  const team = mark.kind === "OBJECTIVE" ? mark.team : mark.kind === "FIGHT" && mark.fight.trade ? null : mark.mark.team
+  const team =
+    mark.kind === "OBJECTIVE" || mark.kind === "PAUSE"
+      ? mark.team
+      : mark.kind === "FIGHT" && mark.fight.trade
+        ? null
+        : mark.mark.team
   return (
     <button
       ref={refer}
@@ -84,6 +90,7 @@ export function StaffMarkView({
           {mark.count > 1 && <small>{mark.count}</small>}
         </>
       )}
+      {mark.kind === "PAUSE" && <StreamIcon name="pause" size={icon - 4} />}
     </button>
   )
 }

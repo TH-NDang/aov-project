@@ -1,6 +1,18 @@
 import { Fragment } from "react"
 import { Link, useNavigate } from "react-router"
-import { CalendarDays, ChevronDown, ChevronUp, Layers, Shapes, ShieldCheck, Swords, Trophy, Users } from "lucide-react"
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPen,
+  Layers,
+  Shapes,
+  ShieldCheck,
+  Swords,
+  Trophy,
+  Users,
+} from "lucide-react"
 import type {
   ContentVerificationSummary,
   DocumentView,
@@ -16,6 +28,7 @@ import { TableCell, TableRow } from "@aov/ui/components/table"
 import { CircuitMarkTile } from "@/components/circuit-mark-tile"
 import { TierBadge } from "@/features/esports/components/primitives"
 import { dateRange } from "@/features/esports/model/labels"
+import { BOARD_PART_LABELS } from "@/features/esports/model/recording-board"
 import { ManagementTable } from "./management-list"
 import { PartPhaseDot } from "./part-phase-dot"
 import { tournamentTiming } from "../model/record-reason"
@@ -24,6 +37,7 @@ import { TeamRegionBadge } from "./team-region"
 import { TournamentRowMenu, type TournamentRowActions } from "./tournament-row-menu"
 import { TournamentRowStatus } from "./tournament-row-status"
 import type { RowSelectionState } from "./use-row-selection"
+import type { Coverage, CoveredPart } from "../model/recording-coverage"
 import { championName, type FoldedGroup } from "../model/tournament-groups"
 import { partLabel, partsOnLine } from "../model/tournament-parts"
 import { ProgressBar } from "./tournament-progress"
@@ -32,6 +46,8 @@ type TournamentStats = Omit<ContractStats, "tournamentId">
 type Entry = DocumentView<TournamentContent>
 
 const NO_PARTS: TournamentPart[] = []
+/** The parts with a column of their own where the list is wide; the result is there with every recorded game. */
+const PART_COLUMNS: readonly CoveredPart[] = ["picks", "players", "spells", "enchantments", "items", "mvp"]
 
 /** A click on a control of the row, or on a menu it opened, is that control's own. */
 const onControl = (event: React.MouseEvent) =>
@@ -42,13 +58,15 @@ const onControl = (event: React.MouseEvent) =>
  * A list of main events. Their parts (qualifiers, wildcard, weekly stops, show matches) are not rows of their own:
  * each main event names them on a line under its dates, where a part opens with one click. With `groups` the seasons
  * of a circuit stand together under its name, and `entries` are the rows on screen. A row is a link to its tournament
- * under the controls it holds. Without `actions` and `selection` the list is for reading only.
+ * under the controls it holds, and with `coverage` it tells how much of the tournament's games is recorded, part by
+ * part where there is room. Without `actions` and `selection` the list is for reading only.
  */
 export function TournamentList({
   entries,
   groups,
   onToggleGroup,
   stats,
+  coverage,
   parts,
   published,
   checked,
@@ -63,6 +81,8 @@ export function TournamentList({
   onToggleGroup?: (key: string) => void
   /** Missing while the counts are on their way, so no tournament reads as empty meanwhile. */
   stats?: Map<string, TournamentStats>
+  /** How much of each tournament's games is recorded, by its id; missing while that is not known. */
+  coverage?: ReadonlyMap<string, Coverage>
   /** Parts by the id of their main event. */
   parts?: ReadonlyMap<string, TournamentPart[]>
   /** Ids of the tournaments readers see on Stream; missing while that is not known. */
@@ -88,6 +108,7 @@ export function TournamentList({
       mark={marks?.get(entry.id)}
       hideRegion={!!group?.region}
       counts={stats && (stats.get(entry.id) ?? { teams: 0, matches: 0, played: 0 })}
+      coverage={coverage?.get(entry.id)}
       parts={parts?.get(entry.id) ?? NO_PARTS}
       published={published?.has(entry.id)}
       checked={checked?.get(entry.id)}
@@ -119,20 +140,26 @@ export function TournamentList({
             ]
           : []),
         { label: "Giải đấu" },
-        { label: "Trạng thái", className: "hidden w-44 @2xl:table-cell @4xl:w-56" },
-        { label: "Trận đấu", className: "hidden w-44 @4xl:table-cell" },
-        ...(actions
-          ? [{ label: "Thao tác", header: <span className="sr-only">Thao tác</span>, className: "w-14" }]
-          : []),
+        ...PART_COLUMNS.map((part) => ({
+          label: BOARD_PART_LABELS[part],
+          className: "hidden w-19 px-2! whitespace-nowrap @5xl:table-cell",
+        })),
+        { label: "Đã ghi", className: "hidden w-24 @2xl:table-cell @5xl:hidden" },
+        { label: "Trạng thái", className: "hidden w-48 @2xl:table-cell" },
+        {
+          label: "Thao tác",
+          header: <span className="sr-only">Thao tác</span>,
+          className: actions ? "w-13 @2xl:w-22" : "w-13",
+        },
       ]}
     >
       {groups
         ? groups.map((group) => (
             <Fragment key={group.key}>
-              {(groups.length > 1 || group.circuit) && <GroupHeading group={group} lead={lead} menu={!!actions} />}
+              {(groups.length > 1 || group.circuit) && <GroupHeading group={group} lead={lead} />}
               {group.entries.map((entry) => row(entry, group))}
               {onToggleGroup && group.foldable && (
-                <GroupFold group={group} lead={lead} menu={!!actions} onToggle={() => onToggleGroup(group.key)} />
+                <GroupFold group={group} lead={lead} onToggle={() => onToggleGroup(group.key)} />
               )}
             </Fragment>
           ))
@@ -145,23 +172,26 @@ export function TournamentList({
  * The rest of a line that speaks for a group: one empty cell per column on screen. A single cell across every column
  * would also span the ones a narrow list hides, and squeeze the names beside them.
  */
-function RestOfLine({ menu }: { menu: boolean }) {
+function RestOfLine() {
   return (
     <>
+      {PART_COLUMNS.map((part) => (
+        <TableCell key={part} className="hidden @5xl:table-cell" />
+      ))}
+      <TableCell className="hidden @2xl:table-cell @5xl:hidden" />
       <TableCell className="hidden @2xl:table-cell" />
-      <TableCell className="hidden @4xl:table-cell" />
-      {menu && <TableCell />}
+      <TableCell />
     </>
   )
 }
 
 /** The circuit the rows below belong to, with its mark, or the logo of its newest season while none is drawn for it. */
-function GroupHeading({ group, lead, menu }: { group: FoldedGroup; lead: number; menu: boolean }) {
+function GroupHeading({ group, lead }: { group: FoldedGroup; lead: number }) {
   const newest = group.circuit ? group.entries[0]?.content : undefined
   const mark = circuitMarkOf(group.circuit?.code)
   return (
     <TableRow className="bg-muted/50 hover:bg-muted/50">
-      <TableCell colSpan={lead}>
+      <TableCell colSpan={lead} className="py-2!">
         <div className="flex min-w-0 items-center gap-3">
           {mark ? (
             <CircuitMarkTile mark={mark} className="size-[42px] rounded-(--aov-radius-card) border" />
@@ -184,23 +214,13 @@ function GroupHeading({ group, lead, menu }: { group: FoldedGroup; lead: number;
           </div>
         </div>
       </TableCell>
-      <RestOfLine menu={menu} />
+      <RestOfLine />
     </TableRow>
   )
 }
 
 /** Shows the older seasons of a circuit, or folds them away again. */
-function GroupFold({
-  group,
-  lead,
-  menu,
-  onToggle,
-}: {
-  group: FoldedGroup
-  lead: number
-  menu: boolean
-  onToggle: () => void
-}) {
+function GroupFold({ group, lead, onToggle }: { group: FoldedGroup; lead: number; onToggle: () => void }) {
   const noun = group.circuit ? "mùa" : "giải"
   const name = group.circuit?.name ?? "Giải khác"
   return (
@@ -218,7 +238,7 @@ function GroupFold({
           {group.hidden ? `Xem thêm ${group.hidden} ${noun}` : "Thu gọn"}
         </Button>
       </TableCell>
-      <RestOfLine menu={menu} />
+      <RestOfLine />
     </TableRow>
   )
 }
@@ -229,6 +249,7 @@ function TournamentRow({
   mark,
   hideRegion,
   counts,
+  coverage,
   parts,
   published,
   checked,
@@ -246,6 +267,7 @@ function TournamentRow({
   /** The region already stands beside the circuit's name. */
   hideRegion?: boolean
   counts?: TournamentStats
+  coverage?: Coverage
   parts: TournamentPart[]
   published?: boolean
   checked?: ContentVerificationSummary
@@ -260,16 +282,18 @@ function TournamentRow({
   // Among the seasons of a circuit the dates already say how long ago one ended.
   const timing = circuit && content.status === "FINISHED" ? "" : tournamentTiming(content)
   const champion = content.status === "FINISHED" ? championName(content) : null
+  const recording = `${href(entry.id)}?step=record`
   const status = (
     <TournamentRowStatus
       content={content}
       published={published}
+      changed={coverage && { games: coverage.changed, href: `${recording}&show=CHANGED` }}
       onFix={actions && ((next) => actions.changeStatus(entry, next))}
     />
   )
   return (
     <TableRow
-      className="group/row relative cursor-pointer [&>td]:align-top"
+      className="group/row relative cursor-pointer [&>td]:py-2! [&>td]:align-top"
       data-state={selected ? "selected" : undefined}
       // What stands above the link, such as a mark with a hint, opens the row as the link does.
       onClick={(event) => {
@@ -329,10 +353,18 @@ function TournamentRow({
                 </span>
               )}
               {counts && counts.matches > 0 && (
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap @4xl:hidden">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                   <Swords className="size-3.5 shrink-0" aria-hidden="true" />
-                  {counts.played}/{counts.matches} trận đã đấu
+                  {counts.played === counts.matches
+                    ? `${counts.matches} trận`
+                    : `${counts.played}/${counts.matches} trận đã đấu`}
                 </span>
+              )}
+              {!!coverage?.missing && (
+                <span className="whitespace-nowrap text-(--aov-warning)">Thiếu {coverage.missing} ván</span>
+              )}
+              {coverage?.whole != null && (
+                <span className="whitespace-nowrap @2xl:hidden">Đã ghi {coverage.whole}%</span>
               )}
               {checked && (
                 <span
@@ -356,22 +388,46 @@ function TournamentRow({
           className={circuit ? "@2xl:pl-3.5" : "pl-[54px]"}
         />
       </TableCell>
+      {PART_COLUMNS.map((part) => (
+        <TableCell key={part} className="hidden px-2! @5xl:table-cell">
+          {coverage && <Share value={coverage.shares[part]} />}
+        </TableCell>
+      ))}
+      <TableCell className="hidden @2xl:table-cell @5xl:hidden">
+        {coverage && <Share value={coverage.whole} />}
+      </TableCell>
       <TableCell className="hidden @2xl:table-cell">{status}</TableCell>
-      <TableCell className="hidden @4xl:table-cell">
-        <span className="flex items-center gap-2.5">
-          <span className="type-body w-16 shrink-0 text-right tabular-nums">
-            {counts?.played ?? "–"}
-            <span className="text-muted-foreground"> / {counts?.matches ?? "–"}</span>
-          </span>
-          <ProgressBar played={counts?.played ?? 0} matches={counts?.matches ?? 0} />
+      <TableCell data-row-control className="relative z-1 px-2! text-right whitespace-nowrap!">
+        <span className="inline-flex @max-2xl:flex-col">
+          <Button asChild variant="ghost" size="icon" className="size-9 text-muted-foreground">
+            <Link to={recording} aria-label={`Ghi ván của ${content.name}`} title="Ghi ván">
+              <ClipboardPen aria-hidden="true" className="size-4" />
+            </Link>
+          </Button>
+          {actions && <TournamentRowMenu entry={entry} actions={actions} />}
         </span>
       </TableCell>
-      {actions && (
-        <TableCell data-row-control className="relative z-1 px-2! text-right">
-          <TournamentRowMenu entry={entry} actions={actions} />
-        </TableCell>
-      )}
     </TableRow>
+  )
+}
+
+/** How much of one part is recorded: a check once nothing is left, a dash where there is nothing to record. */
+function Share({ value }: { value: number | null }) {
+  if (value === null) return <span className="text-muted-foreground">–</span>
+  return (
+    <span className="flex flex-col gap-1.5">
+      <span className={cn("flex h-5 items-center tabular-nums", !value && "text-muted-foreground")}>
+        {value === 100 ? (
+          <>
+            <Check aria-hidden="true" className="size-4 text-(--aov-success)" />
+            <span className="sr-only">100%</span>
+          </>
+        ) : (
+          `${value}%`
+        )}
+      </span>
+      <ProgressBar played={value} matches={100} />
+    </span>
   )
 }
 
@@ -392,7 +448,7 @@ function PartLinks({
   if (!parts.length) return null
   const { shown, hidden } = partsOnLine(parts, search)
   return (
-    <div className={cn("mt-2 flex flex-wrap items-center gap-1.5", className)}>
+    <div className={cn("mt-1 flex flex-wrap items-center gap-1.5", className)}>
       <span className="type-meta inline-flex shrink-0 items-center gap-1">
         <Layers className="size-3.5" aria-hidden="true" />
         {parts.length} phần

@@ -1,0 +1,86 @@
+/*
+ * The browser's own bar of the window gives way to the one drawn under the header (wiki-page-scrollbar.tsx). The page
+ * then reaches the right edge under the bar, so what is pinned to that edge keeps --wiki-scrollbar-room clear of it.
+ */
+:root[data-own-scrollbar] {
+  --wiki-scrollbar-room: 14px;
+  scrollbar-width: none;
+}
+:root[data-own-scrollbar]::-webkit-scrollbar,
+:root[data-own-scrollbar] body::-webkit-scrollbar {
+  display: none;
+}
+/* Nothing on the page is picked up while the handle is dragged. */
+:root[data-scrollbar-drag] {
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The track: from the bottom of the header to the bottom of the screen, on the right edge, under the header's menus. */
+.wiki-page-scrollbar {
+  position: fixed;
+  z-index: 39;
+  top: var(--wiki-header-height);
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  touch-action: none;
+}
+.wiki-page-scrollbar[hidden] {
+  display: none;
+}
+.wiki-page-scrollbar[data-fits] {
+  visibility: hidden;
+}
+/* The handle: a thin grey bar that widens and brightens under the pointer, like the shared scrollbars. */
+.wiki-page-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 6px;
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  transition:
+    width 120ms ease-out,
+    background-color 120ms ease-out,
+    opacity 200ms ease-out;
+  will-change: transform;
+}
+.wiki-page-scrollbar:hover > .wiki-page-scrollbar-thumb,
+.wiki-page-scrollbar[data-dragging] > .wiki-page-scrollbar-thumb {
+  width: 9px;
+  background: var(--scrollbar-thumb-hover);
+}
+/* A page that cannot scroll right now (a dialog holds it) shows no bar, as the browser's own goes away then. */
+body[data-scroll-locked] .wiki-page-scrollbar,
+:root:has(.wiki-mode-dialog[open]) .wiki-page-scrollbar {
+  visibility: hidden;
+}
+
+/* Touch screens: a slim mark that shows while the page moves and fades after, as the phone's own does; it takes no touch. */
+@media (hover: none), (pointer: coarse) {
+  :root[data-own-scrollbar] {
+    --wiki-scrollbar-room: 6px;
+  }
+  .wiki-page-scrollbar {
+    width: 6px;
+    pointer-events: none;
+  }
+  .wiki-page-scrollbar-thumb {
+    right: 2px;
+    width: 3px;
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+  }
+  .wiki-page-scrollbar[data-moving] > .wiki-page-scrollbar-thumb {
+    opacity: 1;
+    transition-duration: 120ms;
+  }
+}
+
+@media print {
+  .wiki-page-scrollbar {
+    display: none;
+  }
+}

@@ -175,7 +175,7 @@ export function useEsportsWork(): WorkArea {
         : "Chưa có trận nào được ghi",
       count: drafts.length,
       icon: Trophy,
-      to: "/tournaments",
+      to: "/tournaments?work=DRAFT",
       tone: "neutral",
     },
   ]

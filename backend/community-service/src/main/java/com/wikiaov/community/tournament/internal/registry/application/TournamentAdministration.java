@@ -5,6 +5,7 @@ import com.wikiaov.community.platform.PageSlice;
 import com.wikiaov.community.tournament.internal.application.TournamentErrors;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.BuildRoles;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Ranked;
+import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentRecording;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentStats;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.View;
 import com.wikiaov.community.tournament.internal.archive.domain.RecordState;
@@ -239,6 +240,12 @@ public class TournamentAdministration {
     @Transactional(readOnly = true)
     public List<TournamentStats> tournamentStats() {
         return series.stats();
+    }
+
+    @PreAuthorize("hasAuthority('tournament:read')")
+    @Transactional(readOnly = true)
+    public List<TournamentRecording> tournamentRecording() {
+        return games.recording();
     }
 
     @PreAuthorize("hasAuthority('tournament:read')")

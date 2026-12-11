@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react"
+import type { Side } from "@aov/community-contracts"
 import { ChevronDown, ChevronUp } from "lucide-react"
 import { formatClock } from "@/lib/clock"
 import type { BroadcastChapter } from "../../../model/broadcast-timeline"
@@ -157,6 +158,7 @@ export function Track({
   foldable,
   editing,
   openPause,
+  openPauseSide,
   view,
   retime,
   secondAt,
@@ -178,6 +180,8 @@ export function Track({
   editing: TimelineEditing | undefined
   /** The video second the game on the desk stopped at by its key; null while it runs. */
   openPause: number | null
+  /** The team picked as the one that called that pause, before the second press writes it. */
+  openPauseSide: Side | null
   view: TimelineView
   retime: Retime
   secondAt: (clientX: number) => number
@@ -274,8 +278,9 @@ export function Track({
                   chapters={chapters}
                   retime={retime}
                   pct={pct}
-                  rows={{ top: top.BLUE, spine: top.SPINE - top.BLUE, height: top.RED + lane - top.BLUE }}
+                  rows={{ top: top.BLUE, spine: top.SPINE - top.BLUE, height: top.RED + lane - top.BLUE, lane }}
                   open={openPause}
+                  openSide={openPauseSide}
                   playhead={playhead}
                 />
                 <TrackSpine

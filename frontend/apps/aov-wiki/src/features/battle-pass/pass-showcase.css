@@ -1,0 +1,72 @@
+/*
+ * The banner's scene: a wash of the newest splash art, blurred and saturated across the whole banner, and the newest
+ * reward portraits fanned out on the right, newest in front, each turned a little from the middle card.
+ */
+.wiki-pass-fan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.wiki-pass-fan-wash {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  object-fit: cover;
+  object-position: 60% 30%;
+  filter: blur(40px) saturate(1.6) brightness(0.62);
+}
+.wiki-pass-fan ol {
+  --fan-card: 124px;
+  position: absolute;
+  top: 50%;
+  right: 4%;
+  width: min(58%, 720px);
+  height: calc(var(--fan-card) * 436 / 278);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(-46%);
+}
+.wiki-pass-fan li {
+  position: absolute;
+  bottom: 0;
+  left: calc((100% - var(--fan-card)) * var(--fan-at) / max(1, var(--fan-of) - 1));
+  z-index: calc(var(--fan-of) - var(--fan-at));
+  width: var(--fan-card);
+  aspect-ratio: 278 / 436;
+  overflow: hidden;
+  border-radius: 8px;
+  /* An overlay on artwork: a thin gold rim and a shadow that lifts each card off the one behind it. */
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--aov-wiki-gold) 70%, transparent),
+    -10px 8px 22px rgb(0 0 0 / 55%);
+  transform: rotate(calc((var(--fan-at) - (var(--fan-of) - 1) / 2) * 3deg));
+  transform-origin: 50% 120%;
+  animation: wiki-pass-fan-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--fan-at) * 60ms);
+}
+.wiki-pass-fan li img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@keyframes wiki-pass-fan-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-pass-fan li {
+    animation: none;
+  }
+}
+.wiki-pass-fan[data-layout="compact"] ol {
+  --fan-card: 92px;
+  top: auto;
+  right: -4%;
+  bottom: 56px;
+  width: 78%;
+  transform: none;
+}

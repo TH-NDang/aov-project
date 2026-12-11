@@ -18,7 +18,8 @@ export type TestGame = {
   seconds: number | null
   zero: number | null
   draft: [start: number, lock: number] | null
-  pauses?: [at: number, seconds: number][]
+  /** Each pause where the clock held, for how long, and the side whose team called it where that is known. */
+  pauses?: [at: number, seconds: number, side?: Side][]
   link: string
   turns?: string
   moments?: string
@@ -80,7 +81,11 @@ export function watchGames(games: TestGame[], bestOf: number, series: object = {
         })),
         draft: game.draft ? { startSecond: game.draft[0], lockedSecond: game.draft[1], turns } : { turns },
         timeline: {
-          pauses: (game.pauses ?? []).map(([atSeconds, durationSeconds]) => ({ atSeconds, durationSeconds })),
+          pauses: (game.pauses ?? []).map(([atSeconds, durationSeconds, side]) => ({
+            atSeconds,
+            durationSeconds,
+            ...(side && { side }),
+          })),
           events: momentsOf(game),
         },
       },

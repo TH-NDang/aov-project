@@ -331,6 +331,15 @@
   overflow-wrap: anywhere;
 }
 /* The tier's own emblem, raised with a soft gold light like an item in the game's shop. */
+/* A label in a line of text, such as the tier row of a short look: beside its name, not over a picture's corner. */
+.wiki-skin-badge-inline {
+  position: relative;
+  inset: auto;
+  width: 48px;
+  height: 24px;
+  flex: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 50%));
+}
 .wiki-skin-preview-facts .wiki-skin-badge {
   position: relative;
   inset: auto;
@@ -338,6 +347,31 @@
   height: 30px;
   flex: none;
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 50%));
+}
+/* A tier label: its picture and name; a battle pass label is a link to that pass, coloured like the hero's link. */
+.wiki-skin-preview-tier {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.wiki-skin-tier-link {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  color: var(--aov-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wiki-skin-tier-link:hover {
+  color: var(--aov-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wiki-skin-tier-link > span {
+  white-space: nowrap;
 }
 /* A quiet link after the release date to the source it rests on. */
 .wiki-skin-preview-source {

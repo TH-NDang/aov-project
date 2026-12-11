@@ -181,6 +181,25 @@ export type CrewMember = { pageId: string; role: BroadcastRole }
 export type StaffMember = { teamId: string; pageId: string; role: StaffRole; title?: string | null }
 export type TournamentLink = { label: string; url: string }
 export type TournamentStats = { tournamentId: string; teams: number; matches: number; played: number }
+/**
+ * How much of a tournament's games is recorded: the games there are, those a score tells of that have no record, and
+ * for each part the games that have it whole. `changed` games were edited since they were published.
+ */
+export type TournamentRecording = {
+  tournamentId: string
+  games: number
+  missing: number
+  published: number
+  changed: number
+  result: number
+  picks: number
+  players: number
+  mvp: number
+  spells: number
+  enchantments: number
+  arcana: number
+  items: number
+}
 export type TournamentContent = {
   code: string
   name: string
@@ -380,8 +399,11 @@ export type Participant = {
 export type GameSide = { side: Side; teamId: string; bans: Selection[]; participants: Participant[] }
 /** A participant position inside one game, independent of the player who filled it. */
 export type Seat = { side: Side; lane: Lane }
-/** Broadcast stoppage: the game clock holds at `atSeconds` for `durationSeconds` of video. */
-export type VodPause = { atSeconds: number; durationSeconds: number }
+/**
+ * Broadcast stoppage: the game clock holds at `atSeconds` for `durationSeconds` of video. `side` is the team that called
+ * it; none where nobody recorded who did, as in games before AIC 2026.
+ */
+export type VodPause = { atSeconds: number; durationSeconds: number; side?: Side | null }
 export type TimelineKind = "KILL" | "OBJECTIVE" | "NOTE"
 export type ObjectiveKind = "DARK_SLAYER" | "ABYSSAL_DRAGON" | "TURRET" | "BASE" | "OTHER"
 /** Kills use killer/victim/assists, objectives side/objective/by, notes title and optional side. */

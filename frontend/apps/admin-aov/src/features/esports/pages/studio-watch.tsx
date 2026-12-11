@@ -217,6 +217,7 @@ export function StudioWatch({
             : undefined
         }
         openPause={editable && gameId ? (studio.pauseStarts[gameId] ?? null) : null}
+        openPauseSide={editable && gameId ? (studio.pauseSides[gameId] ?? null) : null}
         onSeek={(second) => {
           studio.onActive(null)
           seek(second)

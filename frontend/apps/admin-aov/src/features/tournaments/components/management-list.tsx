@@ -1,5 +1,5 @@
-import { type ComponentProps, type ReactNode } from "react"
-import { SearchX, X } from "lucide-react"
+import { useState, type ComponentProps, type ReactNode } from "react"
+import { SearchX, SlidersHorizontal, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Skeleton } from "@aov/ui/components/skeleton"
 import { Table, TableBody, TableCaption, TableHead, TableHeader, TableRow } from "@aov/ui/components/table"
@@ -11,6 +11,7 @@ export function ManagementPanel({ children }: { children: ReactNode }) {
   return <section className="@container min-w-0 overflow-hidden admin-panel">{children}</section>
 }
 
+/** The search of a list and its filters; on a phone the filters wait behind a button, so the rows start near the top. */
 export function ManagementToolbar({
   search,
   onSearchChange,
@@ -26,11 +27,13 @@ export function ManagementToolbar({
   onReset?: () => void
   children: ReactNode
 }) {
+  // Filters already set when the list opens are in sight from the start.
+  const [open, setOpen] = useState(!!onReset)
   return (
-    <div className="grid grid-cols-2 gap-2 border-b p-3 @xl:flex @xl:flex-wrap @xl:items-center @3xl:p-4">
+    <div className="flex flex-wrap items-center gap-2 border-b p-3 @3xl:p-4">
       {onSearchChange && (
         <SearchField
-          className="col-span-2 w-full @xl:w-auto @xl:flex-[999_1_16rem] [&_input]:rounded-md"
+          className="min-w-0 flex-[999_1_12rem] @xl:flex-[999_1_16rem] [&_input]:rounded-md [&_input]:text-ellipsis"
           label={searchLabel}
           placeholder={placeholder}
           value={search}
@@ -38,8 +41,16 @@ export function ManagementToolbar({
           shortcut
         />
       )}
+      <Button variant="outline" className="@xl:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <SlidersHorizontal aria-hidden="true" className={cn(onReset && "text-primary")} /> Bộ lọc
+      </Button>
       {/* The filters move below the search together, so the search keeps its width and no filter ends up alone. */}
-      <div className="contents @xl:grid @xl:flex-auto @xl:grid-flow-col @xl:items-center @xl:gap-2 [&>select]:w-full [&>select]:min-w-0 [&>select]:truncate @max-xl:[&>[data-filter]:last-of-type:nth-of-type(odd)]:col-span-2 @max-xl:[&>select:last-of-type:nth-of-type(odd)]:col-span-2">
+      <div
+        className={cn(
+          "w-full grid-cols-2 gap-2 @xl:grid @xl:w-auto @xl:flex-auto @xl:grid-flow-col @xl:grid-cols-none @xl:items-center [&>select]:w-full [&>select]:min-w-0 [&>select]:truncate @max-xl:[&>[data-filter]:last-of-type:nth-of-type(odd)]:col-span-2 @max-xl:[&>select:last-of-type:nth-of-type(odd)]:col-span-2",
+          open ? "grid" : "hidden",
+        )}
+      >
         {children}
         {onReset && (
           <Button variant="ghost" size="sm" className="justify-self-start @max-xl:col-span-2" onClick={onReset}>

@@ -1,0 +1,172 @@
+/* A prize, a skin the Wiki lacks or the next pass, on hover: a dark card with a gold rim, artwork over its words. */
+.wiki-pass-peek[data-slot="hover-card-content"] {
+  display: grid;
+  width: 280px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 40%, var(--aov-line));
+  border-radius: var(--aov-radius-card);
+  padding: 0;
+  background: var(--aov-popover);
+  color: var(--aov-text);
+  box-shadow: var(--aov-shadow-lg);
+}
+.wiki-pass-peek[data-kind="missing"] {
+  width: 240px;
+  border-style: dashed;
+}
+.wiki-pass-peek[data-kind="retired"] {
+  width: 260px;
+}
+.wiki-pass-peek[data-kind="pass"] {
+  width: 260px;
+}
+
+.wiki-pass-peek-art {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--aov-wiki-night);
+}
+.wiki-pass-peek-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The next pass's rewards side by side, as its card in the list draws them. */
+.wiki-pass-peek-strip {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: 96px;
+  background: var(--aov-wiki-night);
+}
+.wiki-pass-peek-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.wiki-pass-peek-body {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px 12px;
+}
+.wiki-pass-peek-kicker {
+  color: var(--aov-wiki-gold);
+  font: var(--wiki-type-meta);
+}
+.wiki-pass-peek-name {
+  font: 600 1rem/1.375rem var(--wiki-font-reading);
+  text-wrap: balance;
+}
+.wiki-pass-peek-hero {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+}
+.wiki-pass-peek-face {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--aov-wiki-gold);
+}
+.wiki-pass-peek-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  color: var(--aov-text-soft);
+  font: var(--wiki-type-meta);
+  text-decoration: none;
+}
+a.wiki-pass-peek-tier:hover {
+  color: var(--aov-wiki-gold-bright);
+}
+/* Tier and the way to get the skin today, a muted word before each, as the hero library's preview lists facts. */
+.wiki-pass-peek-facts {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 0;
+}
+.wiki-pass-peek-facts > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.wiki-pass-peek-facts dt {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-pass-peek-facts dd {
+  min-width: 0;
+  margin: 0;
+}
+.wiki-pass-peek-obtain {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--aov-text);
+  font: 500 0.8125rem/1.25rem var(--wiki-font-reading);
+}
+.wiki-pass-peek-obtain[data-voucher] {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-pass-peek-gap {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+
+.wiki-pass-peek-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.wiki-pass-peek-view,
+.wiki-pass-peek-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  border-radius: var(--aov-radius-control);
+  padding: 0 10px;
+  font: 600 0.8125rem/1.25rem var(--wiki-font-reading);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wiki-pass-peek-view {
+  border: 1px solid var(--aov-line);
+  background: var(--aov-sunken);
+  color: var(--aov-text);
+}
+.wiki-pass-peek-go {
+  border: 1px solid color-mix(in srgb, var(--aov-wiki-gold) 55%, transparent);
+  background: color-mix(in srgb, var(--aov-wiki-gold) 14%, transparent);
+  color: var(--aov-wiki-gold-bright);
+}
+.wiki-pass-peek-view:hover,
+.wiki-pass-peek-view:focus-visible {
+  border-color: var(--aov-wiki-gold);
+}
+.wiki-pass-peek-go:hover,
+.wiki-pass-peek-go:focus-visible {
+  background: color-mix(in srgb, var(--aov-wiki-gold) 24%, transparent);
+}
+
+/* Where a retired hero's artwork was found. */
+.wiki-pass-peek-credit {
+  color: var(--aov-muted);
+  font: var(--wiki-type-meta);
+}
+.wiki-pass-peek-credit a {
+  color: var(--aov-text-soft);
+}
+.wiki-pass-peek-credit a:hover {
+  color: var(--aov-wiki-gold-bright);
+}

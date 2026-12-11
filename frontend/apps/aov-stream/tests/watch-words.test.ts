@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { barOf, readAt } from "../src/lib/watch-bar.ts"
+import { barOf, readAt, staffBars } from "../src/lib/watch-bar.ts"
 import { countAt } from "../src/lib/watch-follow.ts"
 import { placeAt } from "../src/lib/watch-place.ts"
 import { rowsOf } from "../src/lib/watch-rows.ts"
+import { staffMarks } from "../src/lib/watch-staff.ts"
 import type { WatchView } from "../src/lib/watch-store.ts"
 import type { MomentRow, WatchMatch } from "../src/lib/watch-types.ts"
 import {
@@ -12,6 +13,7 @@ import {
   gameWords,
   lengthRows,
   lengthWords,
+  pauseLength,
   placeWords,
   readWords,
   rowWords,
@@ -69,6 +71,37 @@ test("the place of the video is told in one line", () => {
   assert.deepEqual(place(12300), ["Hết trận", "End of the match"])
   assert.deepEqual(place(42800, bru), ["Ván 6", "Game 6"])
   assert.deepEqual(place(6400, hka), ["Ván 2", "Game 2"])
+})
+
+test("a pause a team called is told with the team, also when its card is read", () => {
+  const called = watchMatch(
+    BRU_EA.map((game) => (game.number === 5 ? { ...game, pauses: [[721, 180, "RED"]] } : game)),
+    7,
+  )
+  assert.deepEqual(
+    both((text) => placeWords(viewAt(called, 41850), text)),
+    ["Ván 5, 12:01, BME tạm dừng", "Game 5, 12:01, BME paused"],
+  )
+  const chapter = called.story.chapters.find(({ number }) => number === 5)!
+  const cell = staffBars(called.story, chapter.index, 1000).shown.cells[0]!
+  const pause = staffMarks(cell).find(({ kind }) => kind === "PAUSE")!
+  const { second } = pause.mark
+  const part = cell.parts.find(({ part }) => second >= part.from && second <= part.to)!.part
+  const read = { cell, part, second, mark: pause.mark, x: pause.x }
+  assert.deepEqual(
+    both((text) => {
+      const { time, what } = readWords(read, called, text)
+      return `${time} ${what}`
+    }),
+    ["12:01 BME tạm dừng 3 phút", "12:01 BME paused 3 min"],
+  )
+})
+
+test("a pause says how long it lasted in minutes and seconds, never as a clock of the game", () => {
+  const said = (seconds: number) => [pauseLength(seconds, vi), pauseLength(seconds, en)]
+  assert.deepEqual(said(180), ["3 phút", "3 min"])
+  assert.deepEqual(said(90), ["1 phút 30 giây", "1 min 30 s"])
+  assert.deepEqual(said(45), ["45 giây", "45 s"])
 })
 
 test("a draft whose turns nobody recorded is told without one", () => {

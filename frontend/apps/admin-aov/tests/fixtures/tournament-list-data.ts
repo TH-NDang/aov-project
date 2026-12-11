@@ -1,4 +1,4 @@
-import type { DocumentView, TournamentContent } from "@aov/community-contracts"
+import type { DocumentView, TournamentContent, TournamentRecording } from "@aov/community-contracts"
 
 /** A tournament as a list answers it. */
 export const tournamentRow = (
@@ -12,6 +12,27 @@ export const tournamentRow = (
   updatedAt: "",
   missingFields: [],
   content: { code: id, name, region: "VN", status: "FINISHED", ...content },
+})
+
+/** How much of a tournament's games is recorded: nothing but what is named. */
+export const recordingCounts = (
+  tournamentId: string,
+  counts: Partial<Omit<TournamentRecording, "tournamentId">> = {},
+): TournamentRecording => ({
+  tournamentId,
+  games: 0,
+  missing: 0,
+  published: 0,
+  changed: 0,
+  result: 0,
+  picks: 0,
+  players: 0,
+  mvp: 0,
+  spells: 0,
+  enchantments: 0,
+  arcana: 0,
+  items: 0,
+  ...counts,
 })
 
 /** The only page of a list endpoint. */

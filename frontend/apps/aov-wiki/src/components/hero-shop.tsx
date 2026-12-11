@@ -52,16 +52,15 @@ export function HeroPriceTag({ heroId, fallbackHeroId }: { heroId: string; fallb
   )
 }
 
-/**
- * How a skin is obtained in the market being read, in the words a player would use. Nothing comes back while the
- * answer is loading or when it was never recorded. A price in vouchers comes with the number alone, for the voucher
- * picture to stand beside it.
- */
-export function useSkinAcquisition(heroId: string, skinKey: string): SkinAcquisition | null {
-  const { region } = useWikiContext()
-  const text = useWikiText()
-  const { data } = useQuery(heroShopQuery(heroId, region))
-  const row = data?.skins.find((entry) => entry.skinKey === skinKey)
+/** A recorded way to get a skin, as the hero's shop or the skin list gives it. */
+export interface SkinAcquisitionRow {
+  method: string
+  voucherPrice?: number | null
+  eventName?: string | null
+}
+
+/** A recorded way to get a skin in the words a player would use; null when it was never recorded. */
+function acquisitionOf(row: SkinAcquisitionRow | null | undefined, text: ReturnType<typeof useWikiText>) {
   if (!row || row.method === "UNKNOWN") return null
   if (row.method === "VOUCHER")
     return row.voucherPrice == null
@@ -82,6 +81,24 @@ export function useSkinAcquisition(heroId: string, skinKey: string): SkinAcquisi
           ? text("Hiện chưa mở", "Not available now")
           : text("Cách nhận khác", "Obtained another way"),
   }
+}
+
+/**
+ * How a skin is obtained in the market being read, in the words a player would use. Nothing comes back while the
+ * answer is loading or when it was never recorded, unless the skin list already gave a way (`listed`), which stands
+ * in until the shop answers with its event names. A price in vouchers comes with the number alone, for the voucher
+ * picture to stand beside it.
+ */
+export function useSkinAcquisition(
+  heroId: string,
+  skinKey: string,
+  listed?: SkinAcquisitionRow | null,
+): SkinAcquisition | null {
+  const { region } = useWikiContext()
+  const text = useWikiText()
+  const { data } = useQuery(heroShopQuery(heroId, region))
+  const row = data?.skins.find((entry) => entry.skinKey === skinKey)
+  return acquisitionOf(row ?? listed, text)
 }
 
 export type SkinAcquisition = {

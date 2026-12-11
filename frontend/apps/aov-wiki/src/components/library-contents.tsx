@@ -4,6 +4,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTri
 import { WikiIcon } from "./wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../context/wiki-context"
 import { LibraryNavigation } from "./library-navigation"
+import { scrollFade } from "./scroll-fade"
 import type { WikiSectionKey } from "../lib/wiki-sections"
 import { SITE_NAME } from "../lib/seo/page-meta"
 import "./library-contents.css"
@@ -37,7 +38,7 @@ export function LibraryContents({ active }: { active?: WikiSectionKey }) {
             </SheetClose>
           )}
         </div>
-        <div className="wiki-library-sheet-scroll">
+        <div ref={scrollFade} className="wiki-library-sheet-scroll wiki-scroll-fade">
           <LibraryNavigation active={active} onNavigate={() => setOpen(false)} />
         </div>
       </SheetContent>

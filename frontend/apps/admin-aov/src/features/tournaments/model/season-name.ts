@@ -41,3 +41,28 @@ export const yearInName = (name: string) => name.match(YEAR)?.at(-1) ?? ""
 
 /** The code suggested for a tournament name; null when the name has letters the code cannot carry. */
 export const tournamentSlug = (name: string) => profileSlug(name.replace(/[–—‘’“”·]/g, " "))
+
+const NUMBERED_SEASON = /(?:Mùa|Season)\s+(\d{1,2})(?!\d)/iu
+/** Seasons as a label names them, so circuits that name theirs in English read like the others. */
+const SEASON_LABELS: Record<string, string> = {
+  spring: "Xuân",
+  summer: "Hè",
+  fall: "Thu",
+  autumn: "Thu",
+  winter: "Đông",
+}
+
+/**
+ * What tells a season from the others of its circuit and year: the season word or number in its name, or what the
+ * name adds after a dash, such as the city of a qualifier. A season word keeps the year the name gives it when that
+ * is another one. Empty when only the year tells the season apart.
+ */
+export function seasonLabel(name: string, year: number | null) {
+  const added = name.split(/\s[-–—]\s/).slice(1)
+  if (added.length) return added.at(-1)!.trim()
+  const season = SEASON_WORD.exec(name)?.[0]
+  const numbered = NUMBERED_SEASON.exec(name)?.[1]
+  const word = season ? (SEASON_LABELS[season.toLocaleLowerCase()] ?? season) : numbered ? `Mùa ${numbered}` : ""
+  const named = yearInName(name)
+  return word && named && named !== String(year ?? "") ? `${word} ${named}` : word
+}

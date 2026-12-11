@@ -6,7 +6,7 @@ import type { HeroListItem } from "../../../lib/hero-api"
 import type { HeroPrice, HeroPriceCurrency, HeroRun, HeroStanding } from "../../../lib/hero-order"
 import type { Release } from "../../../lib/skin-release"
 import { HeroCard, HeroSearchHighlight } from "./hero-card"
-import { HeroPreview } from "./hero-preview"
+import { HeroPreview } from "../../../components/hero-preview"
 import "./hero-library-grid.css"
 import { MetaCount } from "@aov/ui/components/meta-facts"
 

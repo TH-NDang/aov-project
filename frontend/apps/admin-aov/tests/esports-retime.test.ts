@@ -92,14 +92,14 @@ test("moving the end changes the length on the game clock, whatever pauses lie b
 
 test("the edges of a pause are dragged on the video, and the moments after it keep their place there", () => {
   const end = applied({ kind: "pauseEnd", gameId: "g1", at: 300 }, 1390)
-  assert.equal(end.text, "Đã sửa tạm dừng: 5:00, dừng 1:00 → 5:00, dừng 1:30")
+  assert.equal(end.text, "Đã sửa tạm dừng: 5:00, dừng 1 phút → 5:00, dừng 1 phút 30 giây")
   assert.deepEqual(end.after.timeline!.pauses, [{ atSeconds: 300, durationSeconds: 90 }])
   assert.equal(end.after.timeline!.events[0]!.atSeconds, 351, "the dragon seen at ▸24:01 is at 5:51 of the game")
   assert.deepEqual(end.back.timeline!.pauses, [{ atSeconds: 300, durationSeconds: 60 }])
   assert.equal(end.back.timeline!.events[0]!.atSeconds, 381)
 
   const start = applied({ kind: "pauseStart", gameId: "g1", at: 300 }, 1270)
-  assert.equal(start.text, "Đã sửa tạm dừng: 5:00, dừng 1:00 → 4:30, dừng 1:30")
+  assert.equal(start.text, "Đã sửa tạm dừng: 5:00, dừng 1 phút → 4:30, dừng 1 phút 30 giây")
   assert.deepEqual(start.after.timeline!.pauses, [{ atSeconds: 270, durationSeconds: 90 }])
   assert.deepEqual(start.back.timeline!.pauses, [{ atSeconds: 300, durationSeconds: 60 }])
 })

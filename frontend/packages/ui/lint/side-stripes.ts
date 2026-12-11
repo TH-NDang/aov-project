@@ -30,7 +30,8 @@ export const KNOWN_SIDE_LINES = new Set([
 
 const ONE_SIDE = /(?:^|[;{\s])border-(left|right|inline-start|inline-end)\s*:\s*([\d.]+)px\s+solid/
 const OTHER_SIDE = /(?:^|[;{\s])border-(top|bottom|block-start|block-end)\s*:\s*[\d.]+px/
-const SIDE_SHADOW = /inset\s+-?([\d.]+)px\s+0(?:px)?\s+0(?:px)?(?=\s|,|;|$)/
+// `inset 3px 0 <colour>`, with or without a blur and a spread of 0: one side lit, the others not.
+const SIDE_SHADOW = /inset\s+-?([\d.]+)px\s+0(?:px)?(?:\s+[\d.]+(?:px)?)?(?:\s+0(?:px)?)?(?=\s+[^\d\s.-]|\s*[,;]|\s*$)/g
 const BAR_WIDTH = /(?:^|[;{\s])(?:width|inline-size)\s*:\s*([\d.]+)px/
 const SHORT = /(?:^|[;{\s])(?:height|block-size)\s*:\s*([\d.]+)px/
 const TALL = /(?:^|[;{\s])(?:height\s*:\s*100%|top\s*:[^;]+;[\s\S]*bottom\s*:|bottom\s*:[^;]+;[\s\S]*top\s*:|inset\s*:)/
@@ -57,8 +58,8 @@ function cssOffenders(text: string, path: string): string[] {
       found.push(`:${at} ${selector} draws a ${border[2]}px border on its ${border[1]} side`)
       continue
     }
-    const shadow = SIDE_SHADOW.exec(body)
-    if (shadow && Number(shadow[1]) >= 2) {
+    const shadow = [...body.matchAll(SIDE_SHADOW)].find((match) => Number(match[1]) >= 2)
+    if (shadow) {
       found.push(`:${at} ${selector} draws an inset shadow of ${shadow[1]}px on one side`)
       continue
     }

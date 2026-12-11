@@ -6,7 +6,7 @@ import { StreamImage } from "../../../components/stream-image"
 import { useStreamLocale } from "../../../components/stream-locale"
 import { clock } from "../../../lib/tournament-model"
 import type { BarRead, Chapter, MomentKind, WatchFight, WatchMatch, WatchTeam } from "../../../lib/watch-types"
-import { fightOutcome, readWords, shortName } from "../../../lib/watch-words"
+import { fightOutcome, pauseLength, readWords, shortName } from "../../../lib/watch-words"
 import "./watch-staff-card.css"
 
 const isObjective = (kind: MomentKind): kind is ObjectiveKind => kind !== "KILL" && kind !== "NOTE"
@@ -14,7 +14,8 @@ const isObjective = (kind: MomentKind): kind is ObjectiveKind => kind !== "KILL"
 /**
  * What a point of the staff reads, on a card over it whose tip points at the point: when, whose, and what happened. An
  * objective says which it was, Caesar or the dragon once grown by its grown name; a fight how it went, where, and what
- * it took; a note its title. A point with nothing marked only says its time. `x` is the point in the window of the
+ * it took; a pause which team called it and for how long; a note its title. A point with nothing marked only says its
+ * time. `x` is the point in the window of the
  * staff, `room` the width of the window, which the card stays inside.
  */
 export function StaffCard({ read, match, x, room }: { read: BarRead; match: WatchMatch; x: number; room: number }) {
@@ -32,10 +33,21 @@ export function StaffCard({ read, match, x, room }: { read: BarRead; match: Watc
   })
   const { time, what } = readWords(read, match, text, grown)
   const { chapter } = read.cell
-  const { moment, fight } = read.mark ?? {}
+  const { moment, fight, pause } = read.mark ?? {}
   let body: ReactNode
   if (fight) body = <FightBody chapter={chapter} match={match} fight={fight} />
-  else if (moment) {
+  else if (pause) {
+    const long = pauseLength(pause.seconds, text)
+    body = (
+      <>
+        <p className="tn-watch-staff-card-head">
+          <b>{time}</b>
+          <TeamName match={match} chapter={chapter} team={pause.team} />
+        </p>
+        <p className="tn-watch-staff-card-note">{text(`Tạm dừng ${long}`, `Paused ${long}`)}</p>
+      </>
+    )
+  } else if (moment) {
     const { kind, team } = moment
     body = (
       <>

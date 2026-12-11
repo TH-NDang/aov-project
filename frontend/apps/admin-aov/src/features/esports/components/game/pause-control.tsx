@@ -1,12 +1,15 @@
+import type { Side } from "@aov/community-contracts"
 import { ChevronRight, CirclePause, Play, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { formatClock } from "@/lib/clock"
+import type { TeamView } from "../../model/game-view"
+import { PauseCaller } from "./pause-caller"
 import "./pause-control.css"
 
 /**
  * Where a pause of the game is recorded while the video plays, on a line under the teamfight: one press when the clock
  * on screen stops, one when it runs again. While the game stands the line says since when and for how long, so the
- * second press is not forgotten.
+ * second press is not forgotten, and takes the team that called it, which the pause is written with.
  */
 export function PauseControl({
   count,
@@ -16,6 +19,9 @@ export function PauseControl({
   refusal,
   keycaps,
   shortcut,
+  teams,
+  side,
+  onSide,
   onPress,
   onCancel,
   onList,
@@ -32,6 +38,10 @@ export function PauseControl({
   refusal: string | null
   keycaps: boolean
   shortcut: string
+  teams: Record<Side, TeamView>
+  /** The team named as the one that called the open pause. */
+  side: Side | null
+  onSide: (side: Side | null) => void
   onPress: () => void
   onCancel: () => void
   /** Opens the list of the pauses. */
@@ -47,6 +57,10 @@ export function PauseControl({
           <span className="esp-num type-meta">
             từ ▸{formatClock(started)}
             {now >= started && `, được ${formatClock(now - started)}`}
+          </span>
+          <span className="esp-pause-who">
+            Đội xin dừng
+            <PauseCaller teams={teams} side={side} label="Đội xin tạm dừng" onSide={onSide} />
           </span>
         </span>
         <Button
