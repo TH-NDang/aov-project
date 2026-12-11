@@ -1,6 +1,7 @@
-import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, useRef } from "react"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import {
   isLibraryCategory,
   LIBRARY_CATEGORIES,
@@ -49,6 +50,9 @@ export function VideosPage() {
   const heroId = params.get("hero")
   const short = useOpenedVideo("short")
   const watch = useOpenedVideo("watch")
+  // The chips stay pinned under the header, so another kind or hero opens its list at the top, just under them.
+  const bar = useRef<HTMLDivElement>(null)
+  useContentTop(bar, `${show}|${heroId ?? ""}`, "after")
 
   const overview = useQuery(libraryOverviewQuery())
   const shorts = useInfiniteQuery(libraryListQuery({ form: "SHORT", heroId: heroId ?? undefined }))
@@ -112,7 +116,7 @@ export function VideosPage() {
   return (
     <div className="wiki-vids">
       <VideosLead channels={overview.data?.channels ?? []} />
-      <div className="wiki-vids-bar">
+      <div ref={bar} className="wiki-vids-bar">
         <KindChips
           chips={chips}
           chosen={show}
