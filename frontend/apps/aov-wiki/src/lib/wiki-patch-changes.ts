@@ -1,4 +1,4 @@
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
+import { queryOptions, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useWikiContext, type WikiPatch } from "../context/wiki-context"
 import { warehouseCatalogQuery } from "./warehouse-api"
 import { warehouseName } from "./warehouse-types"
@@ -40,6 +40,19 @@ const page = <T>(path: string, params: URLSearchParams, index: number, signal: A
 const pages = <T>(path: string, params: URLSearchParams, signal: AbortSignal, from = 0) =>
   wikiGetAll<T>(path, params, signal, { size, from })
 
+/** The versions of the region's ruleset whose patch page lists at least one change in a domain: one small list. */
+export const changedVariantsQuery = (scope: WikiCatalogScope, domain: ChangeDomain) =>
+  queryOptions({
+    queryKey: patchChangeKeys.changedVariants(scope, domain),
+    queryFn: ({ signal }) =>
+      wikiGet<ChangedVariants>(
+        `/patches/changed-variants?${new URLSearchParams({ region: scope.region, domain })}`,
+        signal,
+      ),
+    staleTime: 60_000,
+    retry: 1,
+  })
+
 export function useHeroChangedVariants(heroId: string) {
   const scope = useWikiContext()
   return useQuery({
@@ -74,16 +87,7 @@ export function usePublishedChanges(domain: ChangeDomain, versions: ChangeVersio
   const client = useQueryClient()
   const variants = scope.options?.patches ?? []
   const params = wikiCatalogParameters(scope, false)
-  const marks = useQuery({
-    queryKey: patchChangeKeys.changedVariants(scope, domain),
-    queryFn: ({ signal }) =>
-      wikiGet<ChangedVariants>(
-        `/patches/changed-variants?${new URLSearchParams({ region: scope.region, domain })}`,
-        signal,
-      ),
-    staleTime: 60_000,
-    retry: 1,
-  })
+  const marks = useQuery(changedVariantsQuery(scope, domain))
   const marked = marks.data ? new Set(marks.data.variantIds) : undefined
   const shown = (variant: WikiPatch) =>
     scope.patchVariantId
