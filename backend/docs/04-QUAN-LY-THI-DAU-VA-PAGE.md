@@ -204,6 +204,24 @@ mùa, nên catalog của các patch trước nó không có hai danh sách này.
 - **Admin:** phần Phù hiệu và Ngọc ghi một dòng ngắn khi danh sách là danh sách mượn (tên mốc), hoặc khi Wiki chưa có
   danh sách đó cho patch và các mốc sau trong mùa.
 
+### Bản cũ lấy thêm mục của các bản sau (12/12/2026)
+
+Người dùng quyết định ngày 12/12/2026: trang bị, ngọc, phụ trợ và phù hiệu trên Wiki phần lớn được ghi sau khi chúng
+có trong game, nên một mục chỉ có ở bản sau vẫn có thể đã có từ trước. Khi xuất bản các ván video năm 2026, Thương
+khung kiếm và Xạ Nhật cung chỉ có từ mốc `s3-2026-observed` (ghi chú cập nhật 7/2023 của Wiki đã có hai món này), còn
+phù hiệu và ngọc của S1, S2 2026 trống, nên 848 ván bị từ chối.
+
+- **Quy tắc:** danh sách trang bị, ngọc, phù hiệu và phụ trợ của ván gồm các mục của patch của ván, cộng các mục mà
+  patch đó chưa có nhưng các patch sau có, gần nhất trước, ở cùng mùa và các mùa sau cùng bộ luật. Mục patch của ván
+  đã có thì giữ bản của patch đó; mục có ở nhiều patch sau thì lấy bản của patch gần nhất. Thay cho quy tắc mượn
+  nguyên danh sách ở trên với bốn loại này.
+- **Tướng:** giữ quy tắc cũ: danh sách rỗng thì mượn nguyên danh sách của patch sau gần nhất cùng mùa có tướng.
+- **Ghi nhận:** `resolvedContext.borrowed` vẫn chỉ nêu loại mà patch của ván không có mục nào, với patch gần nhất đã
+  cho mục. Mục lấy thêm vào một danh sách vốn có mục thì không được nêu.
+- **Kiểm tra khi công bố:** dùng cùng catalog, nên mục lấy thêm từ bản sau là hợp lệ.
+- **Admin:** dòng ghi chú bỏ chữ "cùng mùa": "Danh sách theo mốc X (patch Y chưa có … trên Wiki)", và "Wiki chưa có …
+  cho patch Y hay mốc nào sau nó".
+
 ### Phù hiệu lộ qua biểu tượng (29/11/2026)
 
 Người dùng yêu cầu ngày 29/11/2026: nhiều ván chỉ thấy phù hiệu chính, nhưng vài phù hiệu tự lộ trên màn hình. Ví
