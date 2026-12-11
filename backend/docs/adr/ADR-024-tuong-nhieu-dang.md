@@ -262,10 +262,12 @@ như một tướng ra mắt riêng, và ghi ván đấu không được để m
   thủ”, tên tướng + nhãn dạng theo danh mục hiện tại, không dùng tên cũ của revision), ảnh riêng của dạng; số tướng thay
   đổi đếm theo dạng. Các dạng của một tướng luôn **đứng cạnh nhau** (người dùng 11/12/2026 11:44Z): thẻ, mặt tướng,
   ảnh đầu trang, trang chủ, Stream đặt các dạng liền nhau ở chỗ dạng đầu tiên xuất hiện, theo thứ tự dạng, phần chung
-  sau cùng (`keepFormsTogether`). Thẻ của một dạng có hàng chuyển dạng: các dạng của tướng, mỗi dạng một ảnh và nhãn, dạng của thẻ
-  được đánh dấu; dạng cũng thay đổi trong bản này thì nhảy tới thẻ của nó, dạng khác thì mở trang của dạng.
+  sau cùng (`keepFormsTogether`). Thẻ không có hàng chuyển sang dạng khác (người dùng 11/12/2026 12:06Z: bản chỉ ra mắt
+  hay chỉ cập nhật một dạng mà hiện nút của cả hai dạng là không hợp); thẻ mở trang của chính dạng đó.
 - Không có ảnh chung: ảnh của tướng chứa dạng (đang là ảnh của dạng Xạ thủ) không hiện ở danh sách, thẻ hay trang chủ.
-  Change set của phần chung (nếu có) là thẻ “Phần chung của các dạng” không ảnh, có hàng chuyển dạng.
+  Change set của phần chung (nếu có) là thẻ “Phần chung của các dạng” không ảnh.
 - Người dùng (11/12/2026 07:27Z) bỏ cách gộp các dạng vào một thẻ tướng đã làm trước đó trong ngày: “không nên có sự gộp
-  chung… dễ dàng qua lại giữa các dạng… ko nên có dạng ảnh chung flowborn”. Danh sách tướng (`GET /heroes`, thư viện
-  tướng) vẫn theo quyết định 10/11: một mục Flowborn với nút đổi dạng.
+  chung… dễ dàng qua lại giữa các dạng… ko nên có dạng ảnh chung flowborn”. Thư viện tướng của Wiki cũng tách: mỗi dạng
+  một thẻ riêng (tên đầy đủ, ảnh riêng, mở trang của dạng), đứng cạnh nhau trừ khi xếp theo bậc hoặc tỉ lệ thắng; số ở
+  đầu trang đếm theo thẻ. `GET /heroes` vẫn trả một mục tướng chứa dạng với `forms[]`, và trang tướng vẫn có nút đổi
+  dạng.

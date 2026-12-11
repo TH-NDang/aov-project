@@ -119,19 +119,19 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       splash: hero?.media.SPLASH?.currentVersion?.url,
     }
   }
-  // A hero with forms (ADR-024): each form is a card of its own under its full name and with its own pictures, with a
-  // switch to the other forms. The part they share has no pictures of its own, since the hero's are one form's.
-  // The forms of a hero stand next to each other, in the hero's order.
+  // A hero with forms (ADR-024): each form is a card of its own under its full name and with its own pictures, as
+  // any other hero's, without a way to its other forms. The part they share has no pictures of its own, since the
+  // hero's are one form's. The forms of a hero stand next to each other, in the hero's order.
   const heroes: (HeroEntry & { settled: boolean })[] = forms.together(heroSection?.rows ?? []).map((row, index) => {
     const look = heroLook(row)
     const shared = forms.isHolder(row.heroId)
-    const switchable = forms.formsOf(row)
+    const formed = !!forms.holderIdOf(row)
     const own = changeSetKind(row)
-    const path = switchable.length ? forms.pathOf(row) : null
+    const path = formed ? forms.pathOf(row) : null
     return {
       ...look,
       ...(shared ? { image: undefined, portrait: undefined, splash: undefined } : {}),
-      name: switchable.length ? forms.nameOf(row) || look.name : look.name,
+      name: formed ? forms.nameOf(row) || look.name : look.name,
       key: String(row.id ?? index),
       id: place(`patch-hero-${row.heroCode ?? index}`),
       row,
@@ -139,7 +139,6 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       launch: forms.launchOf(row),
       summary: parseChangeSummary(row.summary).text,
       page: path ? href(path) : undefined,
-      forms: switchable.length ? switchable : undefined,
       shared,
       holder: forms.holderIdOf(row),
       formOrder: forms.formOrderOf(row),

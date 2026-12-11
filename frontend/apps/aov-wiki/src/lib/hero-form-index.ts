@@ -10,13 +10,6 @@ import { changeSetKind } from "./wiki-change-format"
 type RowSubject = Pick<PublishedChange, "heroId" | "holderId" | "formKey" | "heroCode">
 type KindRow = PublishedChange & { changes?: { changeKind?: string | null }[] }
 
-/** A form of a hero as a switch lists it: its label and own picture, and the page it opens. */
-export interface FormSwitchEntry extends FormLabel {
-  id: string
-  /** The form's place on its hero's page. */
-  path: string
-}
-
 /**
  * The heroes of the market as patch lists need them (ADR-024). Each form of a hero such as Flowborn stands on its own
  * in a list, under its full name and with its own picture; the hero that holds the forms has no picture of its own
@@ -76,22 +69,6 @@ export function useHeroForms() {
     return launchOf(row) ?? (kind === "RELEASE" ? "UPDATED" : kind)
   }
 
-  /**
-   * The forms of a change set's hero, for a switch between them: every form of the hero holding the row's form, or of
-   * the hero whose shared part the row is. Empty for a hero without forms.
-   */
-  const formsOf = (row: Pick<PublishedChange, "heroId" | "holderId">): FormSwitchEntry[] => {
-    const holder = holderOf(row) ?? (isHolder(row.heroId) ? heroes.get(row.heroId!) : undefined)
-    const forms = holder?.forms ?? []
-    return holder
-      ? forms.map((form) => ({
-          ...formLabelOf(holder, form, forms, scope.locale),
-          id: form.id,
-          path: heroFormPath(holder.code, form.formKey, forms),
-        }))
-      : []
-  }
-
   /** The hero that holds a change set's form, or whose shared part it is; undefined for a hero without forms. */
   const holderIdOf = (row: Pick<PublishedChange, "heroId" | "holderId">) =>
     holderOf(row)?.id ?? (isHolder(row.heroId) ? row.heroId : undefined)
@@ -127,7 +104,6 @@ export function useHeroForms() {
     nameOf,
     launchOf,
     kindOf,
-    formsOf,
     pathOf,
     together,
   }

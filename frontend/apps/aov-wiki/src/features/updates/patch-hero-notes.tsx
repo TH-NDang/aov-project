@@ -9,9 +9,7 @@ import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { HeroDetail } from "../../lib/hero-api"
-import type { FormSwitchEntry } from "../../lib/hero-form-index"
 import type { PatchChangeRow } from "../../lib/updates-api"
-import { PatchFormSwitch } from "./patch-form-switch"
 import { HeroPatchVideoButton } from "./patch-videos"
 import "./patch-hero-notes.css"
 
@@ -34,8 +32,6 @@ export interface HeroEntry {
   launch?: string | null
   /** The page the card opens, when it is not the hero's own: a form's place on its hero's page. */
   page?: string
-  /** For a form of a hero with forms (ADR-024), every form of that hero, for the switch under the card's name. */
-  forms?: FormSwitchEntry[]
   /** The change set of the part a hero's forms share, which has no pictures of its own. */
   shared?: boolean
   /** The hero holding the form (or the shared part), and the form's place among its hero's, to keep forms together. */
@@ -51,12 +47,9 @@ function HeroNotes({
   onToggle,
   onLongChange,
   hidden,
-  cards,
 }: {
   entry: HeroEntry
   variantId: string
-  /** The card of each hero this patch changed and the reader can see, by hero id, for the form switch. */
-  cards: ReadonlyMap<string, string>
   /** False when every hero of the update carries the same sentence, which the section then says once. */
   showSummary: boolean
   open: boolean
@@ -113,9 +106,6 @@ function HeroNotes({
             {count > 0 && <span>{text(`${count} thay đổi`, count === 1 ? "1 change" : `${count} changes`)}</span>}
             <HeroPatchVideoButton variantId={variantId} heroId={row.heroId ?? hero?.id} />
           </p>
-          {entry.forms && (
-            <PatchFormSwitch forms={entry.forms} current={entry.shared ? undefined : row.heroId} cards={cards} />
-          )}
         </div>
         {page && layout === "wide" && (
           <Link className="wiki-patch-hero-page" to={page} tabIndex={-1}>
@@ -203,12 +193,6 @@ export function PatchHeroes({
   )
   const longKeys = heroes.filter((entry) => longHeroes.has(entry.key)).map((entry) => entry.key)
   const shownHere = (entry: HeroEntry) => !kindFilter || (entry.kind ?? "UPDATED") === kindFilter
-  // A form's switch opens the card of another form this patch changed, while the kind filter shows it.
-  const cards = new Map(
-    heroes.flatMap((entry) =>
-      entry.row.heroId && !entry.shared && shownHere(entry) ? [[entry.row.heroId, entry.id]] : [],
-    ),
-  )
   const allOpen = longKeys.length > 0 && longKeys.every((key) => openHeroes.has(key))
 
   return (
@@ -261,7 +245,6 @@ export function PatchHeroes({
             onToggle={() => toggleHero(entry.key)}
             onLongChange={(long) => markLong(entry.key, long)}
             hidden={!shownHere(entry)}
-            cards={cards}
           />
         ))}
       </div>
