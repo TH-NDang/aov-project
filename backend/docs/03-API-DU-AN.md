@@ -1825,6 +1825,35 @@ ghi (dùng cho mục 35.1), GET `/api/community/v1/admin/media-assets/{assetId}/
 retire từ chối khi còn tham chiếu, kể cả hồ sơ đã xóa mềm. Sau khi retire, việc tạo/sửa hồ sơ gắn lại URL ảnh đó
 trả `409 TOURNAMENT_MEDIA_RETIRED`. Thao tác này không xóa hồ sơ hoặc bytes, không đọc DB Wiki.
 
+### 36.2 Xóa một phiên bản ảnh cũ (11/12/2026)
+
+Dùng khi ảnh đã được thay bằng phiên bản đúng và bản cũ sai không được giữ lại, ví dụ 21 ảnh ngọc lỗi thay bằng ảnh
+của game ngày 10/12/2026. Mục 36.1 chỉ xóa được cả ảnh, nên sẽ mất luôn phiên bản đúng đang hiện.
+
+`POST /api/wiki/v1/admin/media/assets/{assetId}/versions/{versionId}/delete` nhận `{expectedVersion, reason}`;
+`reason` bắt buộc, không rỗng, tối đa 2000 ký tự. Cần `catalog:read`, `media:write` và `tournament:read` (kiểm tra
+Community như mục 36.1). Response `200` là ảnh với mọi phiên bản (giống `GET .../assets/{assetId}`).
+
+- Phiên bản đang hiện (`currentVersionId`) bị từ chối: `409 MEDIA_VERSION_CURRENT`. Muốn xóa nó thì kích hoạt
+  phiên bản khác trước.
+- Hồ sơ Wiki gắn ảnh (asset), không gắn phiên bản, nên không có tham chiếu Wiki nào chặn. Hồ sơ Community ghi URL
+  có mã phiên bản, nên ảnh còn được Community dùng thì vẫn chặn (`409 MEDIA_ASSET_IN_USE`), kể cả khi hồ sơ đó trỏ
+  tới phiên bản khác.
+- Ảnh đang bị xóa toàn bộ (asset `BLOCKED`) trả `409 MEDIA_ASSET_NOT_ACTIVE`; phiên bản sai trả `404
+  MEDIA_VERSION_NOT_FOUND`; `expectedVersion` cũ trả `409 MEDIA_ASSET_VERSION_CONFLICT`.
+
+Backend chuyển phiên bản sang `BLOCKED` (không bao giờ kích hoạt lại được; như khi đổi điểm lấy nét của một phiên
+bản, `version` của ảnh không đổi), ghi audit
+`MEDIA_VERSION_DELETION_REQUESTED` (metadata `versionId`, `versionNo`), rồi ngoài transaction xóa object của phiên
+bản (và file upload tạm của nó nếu còn), purge đúng URL CDN của phiên bản, ghi `MEDIA_VERSION_DELETION_COMPLETED`.
+Metadata, nguồn ảnh và audit được giữ. Lỗi kho ảnh hoặc CDN (`STORAGE_UNAVAILABLE`, `502 MEDIA_CACHE_PURGE_FAILED`):
+gọi lại cùng yêu cầu; phiên bản đã `BLOCKED` thì lượt gọi lại bỏ qua kiểm tra `expectedVersion` và làm lại việc
+xóa và purge. Thống kê dung lượng không tính phiên bản `BLOCKED`. Tải lên lại đúng bytes của phiên bản đã xóa vào
+cùng ảnh bị từ chối hẳn: `422 INVALID_MEDIA_OBJECT` với `context.reason = DELETED`.
+
+Bản công bố trận đấu ở Community chép URL ảnh tham chiếu (trang bị, ngọc...) lúc công bố và không được kiểm tra ở
+đây. Trước khi xóa phiên bản của ảnh tham chiếu, kiểm tra các trận đã công bố không còn chứa URL đó.
+
 ---
 
 # PHẦN F — ADMIN PATCH API

@@ -7,5 +7,7 @@ public enum InvalidMediaReason {
     CORRUPT_IMAGE,
     TOO_LARGE,
     DIMENSION_TOO_LARGE,
-    TOO_MANY_PIXELS
+    TOO_MANY_PIXELS,
+    /** The same bytes were a version of this image whose bytes were deleted; they stay refused. */
+    DELETED
 }

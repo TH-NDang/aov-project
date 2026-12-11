@@ -39,6 +39,8 @@ public enum MediaErrorCode implements ApiErrorCode {
     MEDIA_VERSION_NOT_FOUND(HttpStatus.NOT_FOUND, "Media version not found"),
     /** Only READY versions can be activated; context: {@code state}. */
     MEDIA_VERSION_NOT_READY(HttpStatus.CONFLICT, "Media version not ready"),
+    /** The asset still serves this version; activate another one before deleting it. */
+    MEDIA_VERSION_CURRENT(HttpStatus.CONFLICT, "Media version is current"),
     MEDIA_UPLOAD_NOT_FOUND(HttpStatus.NOT_FOUND, "Upload not found"),
     /** The completion deadline has passed; request a new upload. Context: {@code expiresAt}. */
     MEDIA_UPLOAD_EXPIRED(HttpStatus.CONFLICT, "Upload expired"),
