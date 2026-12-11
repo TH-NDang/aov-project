@@ -159,7 +159,7 @@
   background: var(--hub-hover);
 }
 .hub-match[aria-selected="true"] {
-  box-shadow: inset 3px 0 var(--hub-accent);
+  box-shadow: inset 0 0 0 1px var(--hub-accent-border);
 }
 .hub-match-mark {
   display: grid;
