@@ -22,7 +22,9 @@ thẳng bên phải. Số viên của mỗi loại ngọc ("×10") viết nhỏ 
 (`@aov/ui/components/arcana-level-ring`) vẽ lại vòng của game bằng nét (đo theo ảnh màn Chuẩn bị, không dùng ảnh cắt),
 số giữa là cấp tính ra; rê chuột, chạm hoặc bấm phím vào vòng thì hiện tổng, như giữ vòng trong game. Build đề cử trên
 Wiki và thẻ bộ của "Bộ đề cử" trong Admin đặt vòng trước các viên ngọc; lúc sửa bảng, Admin hiện vòng cạnh dòng "Tổng"
-luôn mở; trang Build của Wiki đặt tổng ngọc trong bảng tổng của cả build.
+luôn mở; trang Build của Wiki đặt tổng ngọc trong bảng tổng của cả build. Phần ghi trận của Admin (thẻ ngọc của tuyển
+thủ, ô sửa bảng ngọc) và Stream (thẻ bánh xe ngọc ở đội hình, thẻ tuyển thủ của ván) cũng đặt vòng và bảng tổng, đọc
+`tier` và `stats` của mục ngọc trong danh mục giải đấu (`arcanaPageSum` ở Stream, `ArcanaSum` ở phần ghi trận).
 
 ## Trang bị: `@aov/ui/lib/build-items`
 
