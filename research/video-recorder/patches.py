@@ -48,6 +48,8 @@ WIKI = paths.WIKI
 # Games before BUILDS_FROM_YEAR get no build.
 FULL_BUILD_FROM_YEAR = 2026
 BUILDS_FROM_YEAR = 2021
+# GameRules.MIN_BUILD_TIER of community-service: a build that names a lower item, even as a part, is never published.
+MIN_PART_TIER = 2
 # Emblems and arcana of a complete loadout.
 EMBLEMS = 5
 ARCANA = 30
@@ -57,13 +59,17 @@ def selection(by_id: dict, item_id: str) -> dict:
     return {"id": item_id, "name": by_id[item_id]["name"]}
 
 
+def parts_of(ids: list[str] | None, by_id: dict) -> list[dict]:
+    return [selection(by_id, i) for i in ids or [] if (by_id[i].get("tier") or MIN_PART_TIER) >= MIN_PART_TIER]
+
+
 def build_steps(steps: list[dict], by_id: dict) -> list[dict]:
     out = []
     for s in steps:
-        step = {"item": selection(by_id, s["item"]), "from": [selection(by_id, i) for i in s.get("from") or []],
+        step = {"item": selection(by_id, s["item"]), "from": parts_of(s.get("from"), by_id),
                 "role": s["role"], "atSeconds": s.get("atSeconds")}
         if s.get("replaces"):
-            step["replaces"] = [selection(by_id, i) for i in s["replaces"]]
+            step["replaces"] = parts_of(s["replaces"], by_id)
         if s.get("sold"):
             step["sold"] = True
         out.append(step)
