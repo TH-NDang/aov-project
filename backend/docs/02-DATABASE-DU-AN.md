@@ -162,6 +162,10 @@ V111 (ADR-024, người dùng 11/12/2026) đổi khóa dạng sang vai trò: `fl
 `flowborn-mid` → `flowborn-mage` (`mage`); mã cũ ghi vào `hero.hero_code_alias`, tăng `platform.catalog_cache_epoch`.
 Database không có dạng `ad`/`mid` của `flowborn` thì không đổi.
 
+V112 (người dùng 11/12/2026) xóa change set ra mắt trùng `660fa009` của tướng chứa dạng `flowborn` ở patch 2026-03-27
+(bản ra mắt của dạng Xạ thủ `88ce1425` giữ nguyên), qua cơ chế viết lại của V078 nên các bảng lịch sử vẫn chỉ-thêm.
+Database không có change set đó thì không đổi.
+
 ### `hero.hero_slug` — slug công khai theo ngôn ngữ (V093, ADR-039)
 
 Mỗi tướng đã xuất bản, trừ dạng, có tối đa một slug hiện tại cho mỗi ngôn ngữ Wiki và giữ mọi slug cũ. Sáu bảng slug

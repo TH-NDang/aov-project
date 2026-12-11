@@ -304,3 +304,5 @@ Anh**, cùng chữ với enum `Role` (`marksman`, `mage`; dạng đỡ đòn sau
   đường dẫn mới (trang tĩnh alias, không vào sitemap). Admin tìm ảnh gốc, ảnh shop và mặt tướng theo cả mã cũ.
 - Tên nội bộ của trang phục và tệp ảnh (`flowborn-ad-2-1.png`, khóa trang phục) giữ nguyên.
 - Đường dẫn thống kê Stream cũ có `?hero=flowborn-ad` mở trang tổng của thống kê thay vì trang của dạng.
+- Tướng chứa dạng không có bản ra mắt riêng: V112 xóa change set ra mắt trùng `660fa009` của `flowborn` ở patch
+  2026-03-27 (người dùng đồng ý 11/12/2026); bản ra mắt của dạng Xạ thủ giữ nguyên.
