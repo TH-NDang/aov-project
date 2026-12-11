@@ -67,4 +67,108 @@ public interface GameRepository extends JpaRepository<GameRecord, UUID> {
                   game.updated_at DESC
         """, nativeQuery = true)
     List<Object[]> buildRoles(String heroId);
+
+    /**
+     * How much of each tournament's games is recorded, so a list of tournaments never loads a game. A game counts for a
+     * part once the part is whole, by the bounds of the recording screen. A game was changed after its publication when
+     * it was written more than two seconds later, since publishing writes it too. A match misses the games its score
+     * tells of that nobody recorded. Native: reads the parts of the jsonb content.
+     */
+    @Query(nativeQuery = true, value = """
+        WITH game AS (
+            SELECT g.series_id, g.published_at,
+                   g.published_at IS NOT NULL AND g.updated_at > g.published_at + interval '2 seconds' AS changed,
+                   g.content->>'winner' IS NOT NULL AND g.content->>'durationSeconds' IS NOT NULL AS result,
+                   g.content->>'mvpPlayerId' IS NOT NULL AS mvp,
+                   seat.heroes >= 10 AND ban.bans >= 8 AS picks, seat.players >= 10 AS players,
+                   seat.spells >= 10 AS spells, seat.enchantments >= 10 AS enchantments,
+                   seat.arcana >= 10 AS arcana, seat.items >= 10 AS items
+              FROM tournament.game g
+             CROSS JOIN LATERAL (
+                   SELECT count(*) FILTER (WHERE seat->'hero'->>'id' IS NOT NULL
+                                              OR seat->'hero'->>'name' ~ '\\S') AS heroes,
+                          count(seat->>'playerId') AS players,
+                          count(*) FILTER (WHERE seat->'spell'->>'id' IS NOT NULL
+                                              OR seat->'spell'->>'name' ~ '\\S') AS spells,
+                          count(*) FILTER (WHERE seat->'enchantments'->>'status' <> 'UNKNOWN') AS enchantments,
+                          count(*) FILTER (WHERE seat->'arcana'->>'status' <> 'UNKNOWN') AS arcana,
+                          count(*) FILTER (WHERE seat->'build'->0 IS NOT NULL
+                                              OR seat->'equipmentSnapshots'->0 IS NOT NULL) AS items
+                     FROM jsonb_array_elements(coalesce(g.content->'sides', '[]')) AS side,
+                          jsonb_array_elements(coalesce(side->'participants', '[]')) AS seat) AS seat
+             CROSS JOIN LATERAL (
+                   SELECT count(*) AS bans
+                     FROM jsonb_array_elements(coalesce(g.content->'sides', '[]')) AS side,
+                          jsonb_array_elements(coalesce(side->'bans', '[]')) AS ban
+                    WHERE ban->>'id' IS NOT NULL OR ban->>'name' ~ '\\S') AS ban
+             WHERE g.deleted_at IS NULL),
+        match AS (
+            SELECT s.id, s.tournament_id,
+                   CASE WHEN score.games IS NULL THEN 0
+                        ELSE least(score.games, CAST(s.content->>'bestOf' AS integer)) END AS told
+              FROM tournament.series s
+             CROSS JOIN LATERAL (
+                   SELECT CAST(s.content->'result'->>'scoreA' AS integer)
+                            + CAST(s.content->'result'->>'scoreB' AS integer) AS games) AS score
+             WHERE s.deleted_at IS NULL AND s.tournament_id IS NOT NULL),
+        counted AS (
+            SELECT match.tournament_id, match.told,
+                   count(game.series_id) AS games,
+                   count(game.published_at) AS published,
+                   count(*) FILTER (WHERE game.changed) AS changed,
+                   count(*) FILTER (WHERE game.result) AS result,
+                   count(*) FILTER (WHERE game.picks) AS picks,
+                   count(*) FILTER (WHERE game.players) AS players,
+                   count(*) FILTER (WHERE game.mvp) AS mvp,
+                   count(*) FILTER (WHERE game.spells) AS spells,
+                   count(*) FILTER (WHERE game.enchantments) AS enchantments,
+                   count(*) FILTER (WHERE game.arcana) AS arcana,
+                   count(*) FILTER (WHERE game.items) AS items
+              FROM match LEFT JOIN game ON game.series_id = match.id
+             GROUP BY match.id, match.tournament_id, match.told)
+        SELECT tournament_id AS tournamentId,
+               CAST(sum(games) AS bigint) AS games,
+               CAST(sum(greatest(told - games, 0)) AS bigint) AS missing,
+               CAST(sum(published) AS bigint) AS published,
+               CAST(sum(changed) AS bigint) AS changed,
+               CAST(sum(result) AS bigint) AS result,
+               CAST(sum(picks) AS bigint) AS picks,
+               CAST(sum(players) AS bigint) AS players,
+               CAST(sum(mvp) AS bigint) AS mvp,
+               CAST(sum(spells) AS bigint) AS spells,
+               CAST(sum(enchantments) AS bigint) AS enchantments,
+               CAST(sum(arcana) AS bigint) AS arcana,
+               CAST(sum(items) AS bigint) AS items
+          FROM counted
+         GROUP BY tournament_id
+        """)
+    List<TournamentRecordingRow> recording();
+
+    interface TournamentRecordingRow {
+        UUID getTournamentId();
+
+        long getGames();
+
+        long getMissing();
+
+        long getPublished();
+
+        long getChanged();
+
+        long getResult();
+
+        long getPicks();
+
+        long getPlayers();
+
+        long getMvp();
+
+        long getSpells();
+
+        long getEnchantments();
+
+        long getArcana();
+
+        long getItems();
+    }
 }

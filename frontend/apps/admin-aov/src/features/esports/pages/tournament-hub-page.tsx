@@ -6,20 +6,23 @@ import { competitionApi, competitionKeys } from "@/features/competition/competit
 import { useCircuitMarks, useCircuitPages } from "@/features/competition/use-circuit-marks"
 import { useNavigate, useSearchParams } from "react-router"
 import type { DocumentView, TournamentContent, TournamentStats as ContractStats } from "@aov/community-contracts"
-import { Plus, Trash2, Upload } from "lucide-react"
+import { LayoutGrid, List, Plus, Trash2, Upload } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { DropdownMenuItem } from "@aov/ui/components/dropdown-menu"
 import { PageHeader } from "@/components/page-header"
 import { PageActionsMenu } from "@/components/page-actions-menu"
+import { ViewSwitch, type ViewOption } from "@/components/view-switch"
 import { CreateTournamentSheet } from "@/features/tournaments/components/create-tournament-sheet"
 import { RegistryEditor } from "@/features/tournaments/components/registry-editor"
 import { RegistryImportSheet } from "@/features/tournaments/components/registry-import"
-import { useTournamentStats } from "../data/use-esports-data"
+import { useTournamentRecording, useTournamentStats } from "../data/use-esports-data"
 import { TournamentList } from "@/features/tournaments/components/tournament-list"
+import { MeasureTabs, TournamentOverview } from "@/features/tournaments/components/tournament-overview"
 import { TournamentBulkBar } from "@/features/tournaments/components/tournament-bulk-bar"
 import { TournamentShelf } from "@/features/tournaments/components/tournament-shelf"
 import {
   TOURNAMENT_LAYOUTS,
+  TournamentOrder,
   TournamentToolbar,
   type TournamentLayout,
 } from "@/features/tournaments/components/tournament-toolbar"
@@ -29,6 +32,7 @@ import { useRowSelection } from "@/features/tournaments/components/use-row-selec
 import { useTournamentChanges } from "@/features/tournaments/components/use-tournament-changes"
 import { useUrlSearch } from "@/features/tournaments/components/use-url-search"
 import { regionsNamedBy } from "@/features/tournaments/model/record-reason"
+import { coverageMeasureOf, coverageOf } from "@/features/tournaments/model/recording-coverage"
 import {
   activeTournaments,
   circuitGroups,
@@ -37,7 +41,8 @@ import {
   type CircuitRef,
 } from "@/features/tournaments/model/tournament-groups"
 import { partDefaults, partsByMainEvent } from "@/features/tournaments/model/tournament-parts"
-import { tournamentApi, tournamentKeys } from "@/features/tournaments/api/tournament-api"
+import { tournamentWorkOf, withWork, workCounts } from "@/features/tournaments/model/tournament-work"
+import { tournamentApi, tournamentKeys, type TournamentSort } from "@/features/tournaments/api/tournament-api"
 import {
   ManagementEmpty,
   ManagementFooter,
@@ -52,10 +57,17 @@ type Entry = DocumentView<TournamentContent>
 /** The sheet open over the list. */
 type Dialog = { type: "create"; source?: Entry; partOf?: Entry } | { type: "edit"; entry: Entry } | { type: "import" }
 
-/** Grouping needs every season at once; the registry holds a few hundred main events, and this is the largest page. */
+/** The overview and the groups need every season at once; the registry holds a few hundred, and this is the largest page. */
 const WHOLE_LIST = 500
-/** Circuits drawn before the reader scrolls for more. */
+/** Circuits, or tournaments of a list without them, drawn before the reader scrolls for more. */
 const CIRCUITS = 8
+const ROWS = 40
+
+type HubView = "OVERVIEW" | "LIST"
+const VIEWS: readonly ViewOption<HubView>[] = [
+  { value: "OVERVIEW", label: "Toàn cảnh", Icon: LayoutGrid },
+  { value: "LIST", label: "Danh sách", Icon: List },
+]
 
 export function TournamentHubPage() {
   return <AccessGate>{(access) => <Hub access={access} />}</AccessGate>
@@ -74,7 +86,13 @@ function Hub({ access }: { access: Access }) {
   const year = params.get("year") ?? ""
   const layout =
     (Object.keys(TOURNAMENT_LAYOUTS) as TournamentLayout[]).find((value) => value === params.get("sort")) ?? "CIRCUIT"
-  const grouped = layout === "CIRCUIT"
+  const view: HubView = params.get("view") === "list" ? "LIST" : "OVERVIEW"
+  const overview = view === "OVERVIEW"
+  const grouped = !overview && layout === "CIRCUIT"
+  const work = tournamentWorkOf(params.get("work"))
+  const measure = coverageMeasureOf(params.get("measure"))
+  // The overview lays its tournaments out itself, from the same list the groups are made of.
+  const order = overview || grouped ? "RECENT" : layout
   const narrowed = {
     q: settled,
     status,
@@ -86,16 +104,11 @@ function Hub({ access }: { access: Access }) {
     level: "MAIN" as const,
   }
   const tournaments = useInfiniteQuery({
-    queryKey: tournamentKeys.hub(access.actorKey, settled, { status, tier, region, year }, layout),
+    queryKey: tournamentKeys.hub(access.actorKey, settled, { status, tier, region, year }, order),
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
       tournamentApi.searchTournaments(
-        {
-          ...narrowed,
-          sort: grouped ? "RECENT" : layout,
-          page: pageParam,
-          ...(grouped && { size: WHOLE_LIST }),
-        },
+        { ...narrowed, sort: order as TournamentSort, page: pageParam, size: WHOLE_LIST },
         signal,
       ),
     getNextPageParam: nextPageOf,
@@ -115,6 +128,7 @@ function Hub({ access }: { access: Access }) {
   })
   const partsByEvent = useMemo(() => partsByMainEvent(parts.data ?? []), [parts.data])
   const counters = useTournamentStats()
+  const recording = useTournamentRecording()
   const plans = useQuery({
     queryKey: competitionKeys.summaries(access.actorKey),
     queryFn: competitionApi.summaries,
@@ -163,15 +177,28 @@ function Hub({ access }: { access: Access }) {
   }, [plans.data, circuitPages.data])
 
   const loaded = useMemo(() => tournaments.data?.pages.flatMap((page) => page.items) ?? [], [tournaments.data])
-  const matching = tournaments.data?.pages[0]?.totalElements ?? 0
-  const filtered = !!search.trim() || !!status || !!tier || !!region || !!year
-  const scope = [settled, status, tier, region, year, layout].join("|")
-  const groups = useMemo(
-    () => (grouped ? foldGroups(circuitGroups(loaded, circuits), (key) => filtered || openGroups.has(key)) : []),
-    [grouped, loaded, circuits, filtered, openGroups],
+  const coverage = useMemo(() => {
+    if (!recording.data) return undefined
+    const counts = new Map(recording.data.map((row) => [row.tournamentId, row]))
+    return new Map(loaded.map((entry) => [entry.id, coverageOf(entry.content, counts.get(entry.id))]))
+  }, [recording.data, loaded])
+  const entries = useMemo(() => withWork(loaded, work, { coverage, published }), [loaded, work, coverage, published])
+  const workLeft = useMemo(
+    () => (coverage && published ? workCounts(loaded, { coverage, published }) : undefined),
+    [loaded, coverage, published],
   )
-  const revealed = useRevealedRows(groups, scope, CIRCUITS)
-  const visible = grouped ? revealed.rows.flatMap((group) => group.entries) : loaded
+  const matching = work ? entries.length : (tournaments.data?.pages[0]?.totalElements ?? 0)
+  const filtered = !!search.trim() || !!status || !!tier || !!region || !!year || !!work
+  const scope = [settled, status, tier, region, year, work, view, layout].join("|")
+  const groups = useMemo(
+    () => (grouped ? foldGroups(circuitGroups(entries, circuits), (key) => filtered || openGroups.has(key)) : []),
+    [grouped, entries, circuits, filtered, openGroups],
+  )
+  const revealedGroups = useRevealedRows(groups, scope, CIRCUITS)
+  const revealedRows = useRevealedRows(entries, scope, ROWS)
+  const revealed = grouped ? revealedGroups : revealedRows
+  // Rows can be ticked only where they show their boxes.
+  const visible = overview ? [] : grouped ? revealedGroups.rows.flatMap((group) => group.entries) : revealedRows.rows
   const toggleGroup = (key: string) =>
     setOpenGroups((current) => {
       const next = new Set(current)
@@ -182,7 +209,7 @@ function Hub({ access }: { access: Access }) {
     setSearch("")
     setParams((current) => {
       const next = new URLSearchParams(current)
-      for (const key of ["q", "status", "tier", "region", "year"]) next.delete(key)
+      for (const key of ["q", "status", "tier", "region", "year", "work"]) next.delete(key)
       return next
     })
   }
@@ -239,36 +266,78 @@ function Hub({ access }: { access: Access }) {
         }
       />
 
-      {grouped && !filtered && (
+      {overview && !filtered && (
         <TournamentShelf
           entries={[...activeTournaments(loaded), ...contradictedTournaments(loaded)]}
           stats={counters.isSuccess && !plans.isPending ? stats : undefined}
           href={tournamentPath}
           marks={marks}
+          onFix={actions?.changeStatus}
         />
       )}
 
       {error ? (
         <LoadError error={error} onRetry={() => void Promise.all([tournaments.refetch(), counters.refetch()])} />
-      ) : tournaments.isPending || (grouped && plans.isPending) ? (
+      ) : tournaments.isPending ||
+        ((overview || grouped) && plans.isPending) ||
+        // What the list is narrowed to is not known before the counts are there.
+        (work && !workLeft && !recording.isError && !plans.isError) ? (
         <ManagementLoading />
       ) : (
         <ManagementPanel>
           <TournamentToolbar
             search={search}
             onSearchChange={setSearch}
-            values={{ status, tier, region, year, sort: layout }}
+            values={{ status, tier, region, year, work }}
             facets={facets.data}
-            onFilter={(key, value) => setFilter(key, key === "sort" && value === "CIRCUIT" ? "" : value)}
+            work={workLeft}
+            onFilter={setFilter}
             onReset={filtered ? resetFilters : undefined}
           />
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b px-3 py-2 @3xl:gap-x-4 @3xl:px-4">
+            <ViewSwitch
+              label="Cách xem giải đấu"
+              value={view}
+              options={VIEWS}
+              onChange={(next) => setFilter("view", next === "LIST" ? "list" : "")}
+            />
+            {overview ? (
+              <>
+                <MeasureTabs value={measure} onChange={(next) => setFilter("measure", next === "ALL" ? "" : next)} />
+                <span className="type-meta ml-auto inline-flex items-center gap-1.5">
+                  <span aria-hidden="true" className="size-3.5 rounded-sm border border-(--aov-success)/60" />
+                  Công khai
+                </span>
+              </>
+            ) : (
+              <TournamentOrder value={layout} onChange={(next) => setFilter("sort", next === "CIRCUIT" ? "" : next)} />
+            )}
+            {recording.isError && (
+              <span role="alert" className="type-meta text-destructive">
+                Chưa tải được phần đã ghi của các giải.{" "}
+                <button type="button" className="underline" onClick={() => void recording.refetch()}>
+                  Tải lại
+                </button>
+              </span>
+            )}
+          </div>
           {lifecycle.failure && <div className="border-b p-3">{lifecycle.failure}</div>}
-          {visible.length ? (
+          {overview && entries.length ? (
+            <TournamentOverview
+              entries={entries}
+              circuits={circuits}
+              coverage={coverage}
+              measure={measure}
+              published={published}
+              href={tournamentPath}
+            />
+          ) : visible.length ? (
             <TournamentList
               entries={visible}
-              groups={grouped ? revealed.rows : undefined}
+              groups={grouped ? revealedGroups.rows : undefined}
               onToggleGroup={filtered ? undefined : toggleGroup}
               stats={counters.isSuccess && !plans.isPending ? stats : undefined}
+              coverage={coverage}
               parts={partsByEvent}
               published={published}
               checked={checked}
@@ -293,8 +362,8 @@ function Hub({ access }: { access: Access }) {
             count={matching}
             total={facets.data?.total ?? matching}
             noun="giải đấu"
-            rows={grouped ? loaded : visible}
-            loader={grouped && revealed.loader.hasNextPage ? revealed.loader : tournaments}
+            rows={overview || grouped ? entries : visible}
+            loader={!overview && revealed.loader.hasNextPage ? revealed.loader : tournaments}
           />
         </ManagementPanel>
       )}

@@ -64,6 +64,16 @@ export function useTournamentStats() {
   })
 }
 
+/** How much of each tournament's games is recorded. The service opens every game for it, so it is asked for rarely. */
+export function useTournamentRecording() {
+  const actorKey = useActorKey()
+  return useQuery({
+    queryKey: tournamentKeys.recording(actorKey),
+    queryFn: ({ signal }) => tournamentApi.tournamentRecording(signal),
+    staleTime: 60_000,
+  })
+}
+
 export function useRosters(tournamentId: string, enabled = true) {
   const actorKey = useActorKey()
   return useQuery({

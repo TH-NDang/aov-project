@@ -6,6 +6,7 @@ import com.wikiaov.community.platform.QueryParameters;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.BuildRoles;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Create;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Ranked;
+import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentRecording;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.TournamentStats;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Update;
 import com.wikiaov.community.tournament.internal.application.TournamentViews.Version;
@@ -260,6 +261,13 @@ public class TournamentAdminController implements TournamentAdminApi {
     public List<TournamentStats> tournamentStats(HttpServletRequest request) {
         QueryParameters.requireOnly(request, Set.of());
         return administration.tournamentStats();
+    }
+
+    @Override
+    @GetMapping(path = ApiPaths.ADMIN + "/tournaments/recording", version = "1")
+    public List<TournamentRecording> tournamentRecording(HttpServletRequest request) {
+        QueryParameters.requireOnly(request, Set.of());
+        return administration.tournamentRecording();
     }
 
     @Override

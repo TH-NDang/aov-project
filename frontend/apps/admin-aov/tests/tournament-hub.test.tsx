@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { afterEach, beforeEach, test } from "node:test"
 import { act } from "react"
 import { createMemoryRouter, RouterProvider } from "react-router"
-import type { CommunityProfile, DocumentView, TournamentContent } from "@aov/community-contracts"
+import type { CommunityProfile, DocumentView, TournamentContent, TournamentRecording } from "@aov/community-contracts"
 import {
   QuietResizeObserver,
   answerConfirm,
@@ -16,7 +16,7 @@ import {
   withDom,
 } from "./fixtures/dom"
 import { intersectionHarness } from "./fixtures/intersection-observer"
-import { onePage, tournamentRow } from "./fixtures/tournament-list-data"
+import { onePage, recordingCounts, tournamentRow } from "./fixtures/tournament-list-data"
 
 const { window } = withDom({
   url: "http://localhost:5175/tournaments",
@@ -35,6 +35,7 @@ const originals = {
   directory: { ...directoryApi },
 }
 let rows: DocumentView<TournamentContent>[]
+let recorded: TournamentRecording[]
 let capabilities: string[]
 let searched: string[]
 let router: ReturnType<typeof createMemoryRouter>
@@ -46,6 +47,7 @@ beforeEach(() => {
     tournamentRow("c", "Cup C"),
     tournamentRow("d", "Cup D"),
   ]
+  recorded = []
   capabilities = ["tournament:read", "tournament:write"]
   searched = []
   Object.assign(tournamentApi, {
@@ -63,6 +65,7 @@ beforeEach(() => {
     }),
     tournamentParts: async () => [{ id: "part", parentId: "b", name: "Cup B - Wildcard" }],
     tournamentStats: async () => [],
+    tournamentRecording: async () => recorded,
     pick: async () => onePage([tournamentRow("main", "Main Cup")]),
     read: async () => tournamentRow("main", "Main Cup"),
     save: async (_kind: string, entry: DocumentView<TournamentContent>, content: TournamentContent) => {
@@ -81,7 +84,17 @@ afterEach(() => {
   router.dispose()
 })
 
-async function openHub(url = "/tournaments") {
+/** The page at the list, whose rows carry the boxes and menus. */
+async function openHub(url = "/tournaments?view=list") {
+  await openPage(url)
+  await waitFor(() => opener("Cup A"), "The list loads")
+}
+/** The page as it opens: every tournament at once. */
+async function openOverview(url = "/tournaments") {
+  await openPage(url)
+  await waitFor(() => tile("Cup A"), "The overview loads")
+}
+async function openPage(url: string) {
   router = createMemoryRouter(
     [
       { path: "/tournaments", element: <TournamentHubPage /> },
@@ -90,8 +103,12 @@ async function openHub(url = "/tournaments") {
     { initialEntries: [url] },
   )
   await render(<RouterProvider router={router} />)
-  await waitFor(() => opener("Cup A"), "The list loads")
 }
+/** A tournament's place in the overview. */
+const tile = (name: string) =>
+  [...document.querySelectorAll<HTMLAnchorElement>("a[aria-label]")].find((link) =>
+    `${link.getAttribute("aria-label")},`.startsWith(`${name},`),
+  )
 /** The link a tournament's row is. */
 const opener = (name: string) => document.querySelector<HTMLAnchorElement>(`a[aria-label="Mở giải ${name}"]`)
 const rowOf = (name: string) => opener(name)!.closest("tr")!
@@ -188,21 +205,21 @@ test("a row's menu moves a tournament to the trash after the check of what uses 
 test("the search is kept in the address, replacing it while typing", async () => {
   await openHub()
   await type(document.querySelector<HTMLInputElement>('[aria-label="Tìm giải đấu"]')!, "cup")
-  await waitFor(() => router.state.location.search === "?q=cup", "The address follows")
+  await waitFor(() => router.state.location.search === "?view=list&q=cup", "The address follows")
   assert.equal(router.state.historyAction, "REPLACE")
   await waitFor(() => searched.includes("cup|RECENT"), "The list is searched")
 })
 
 test("a list opened at an address shows that search and order", async () => {
-  await openHub("/tournaments?q=cup&sort=NAME")
+  await openHub("/tournaments?view=list&q=cup&sort=NAME")
   assert.equal(document.querySelector<HTMLInputElement>('[aria-label="Tìm giải đấu"]')!.value, "cup")
   assert.deepEqual(searched, ["cup|NAME"])
   await choose(document.querySelector<HTMLSelectElement>('[aria-label="Sắp xếp giải đấu"]')!, "STATUS")
-  await waitFor(() => router.state.location.search === "?q=cup&sort=STATUS", "The order is kept too")
+  await waitFor(() => router.state.location.search === "?view=list&q=cup&sort=STATUS", "The order is kept too")
 })
 
 test("the filters offer only what finds something, with how many", async () => {
-  await openHub("/tournaments?region=TH")
+  await openHub("/tournaments?view=list&region=TH")
   const options = (label: string) =>
     [...document.querySelectorAll(`[aria-label="${label}"] option`)].map((option) => option.textContent)
   await waitFor(() => options("Trạng thái giải đấu").length > 1, "The counts arrive")
@@ -261,7 +278,7 @@ test("in a list sorted otherwise a season of a circuit with a drawn mark shows t
   ]
   directoryApi.profiles = async () =>
     onePage([{ id: "apl", code: "arena-of-valor-premier-league", kind: "CIRCUIT" } as CommunityProfile])
-  await openHub("/tournaments?sort=NAME")
+  await openHub("/tournaments?view=list&sort=NAME")
   await waitFor(() => opener("APL 2026")?.querySelector('[role="img"] svg path'), "The circuit's mark is drawn")
   const logos = [...opener("APL 2026")!.querySelectorAll("img")].map((image) => image.getAttribute("src"))
   assert.deepEqual(
@@ -272,17 +289,85 @@ test("in a list sorted otherwise a season of a circuit with a drawn mark shows t
   assert.ok(!opener("Cup A")?.querySelector('[role="img"] svg'), "a tournament of no circuit keeps its logo tile")
 })
 
-test("what is on and coming up leads the list, and goes while the list is filtered", async () => {
+test("what is on and coming up leads the overview, and goes while it is filtered", async () => {
   rows[1] = tournamentRow("b", "Cup B", { status: "ONGOING", startsOn: "2020-01-01", endsOn: "2099-01-01" })
-  await openHub()
+  await openOverview()
   const shelf = () => document.querySelector('[aria-labelledby="active-tournaments"]')
   assert.deepEqual(
-    [...(shelf()?.querySelectorAll("a") ?? [])].map((link) => link.textContent),
+    [...(shelf()?.querySelectorAll("h3") ?? [])].map((name) => name.textContent),
     ["Cup B", "Cup A"],
     "a tournament whose dates are over waits behind it to be set right",
   )
   await type(document.querySelector<HTMLInputElement>('[aria-label="Tìm giải đấu"]')!, "cup")
   await waitFor(() => !shelf(), "A search shows its results only")
+})
+
+test("a card opens the steps of its tournament and sets right the status its dates contradict", async () => {
+  await openOverview()
+  const shelf = document.querySelector('[aria-labelledby="active-tournaments"]')!
+  assert.deepEqual(
+    [...shelf.querySelectorAll("a")].map((link) => link.getAttribute("href")),
+    ["/tournaments/a", "/tournaments/a?step=schedule", "/tournaments/a?step=record"],
+  )
+  await click(button("Đổi thành Đã kết thúc", shelf))
+  await answerConfirm("Đổi trạng thái")
+  await waitFor(() => rows[0]!.content.status === "FINISHED", "The status is saved")
+})
+
+test("the overview stands the seasons of a circuit under their years with how much of each is recorded", async () => {
+  const seasons = ["Premier League Mùa Đông 2026", "Premier League Mùa Xuân 2026", "Premier League 2025"]
+  rows = [...rows, ...seasons.map((name) => tournamentRow(name, name, { year: Number(name.slice(-4)) }))]
+  recorded = [
+    recordingCounts(seasons[0]!, { games: 10, result: 10, picks: 10, mvp: 10, players: 5 }),
+    recordingCounts(seasons[2]!, { games: 8, missing: 2 }),
+  ]
+  competitionApi.summaries = async () =>
+    seasons.map((id) => ({ id, entrants: 8, matches: 4, circuit: "Premier League", circuitPageId: "pl" }))
+  await openOverview()
+  await waitFor(() => /%/.test(tile(seasons[0]!)?.textContent ?? ""), "The counts arrive")
+  assert.match(tile(seasons[0]!)!.textContent ?? "", /^Đông.*50%$/)
+  assert.match(tile(seasons[1]!)!.textContent ?? "", /^Xuân.*–$/, "a season without games measures nothing")
+  assert.match(tile(seasons[2]!)!.textContent ?? "", /^2025.*0%$/)
+  assert.match(tile(seasons[2]!)!.getAttribute("title") ?? "", /8 ván, thiếu 2/)
+  assert.equal(tile(seasons[0]!)!.closest("ul")!.parentElement!.querySelector("h2")?.textContent, "Premier League")
+})
+
+test("measuring one part takes a season to the games that lack it", async () => {
+  recorded = [recordingCounts("b", { games: 4, players: 1 })]
+  await openOverview()
+  assert.equal(tile("Cup B")!.getAttribute("href"), "/tournaments/b")
+  await click(button("Tuyển thủ"))
+  await waitFor(() => /25%/.test(tile("Cup B")?.textContent ?? ""), "The bars measure the players")
+  assert.equal(tile("Cup B")!.getAttribute("href"), "/tournaments/b?step=record&show=players")
+  assert.equal(router.state.location.search, "?measure=players")
+})
+
+test("a row tells how much of each part is recorded and which games wait to be published again", async () => {
+  recorded = [recordingCounts("b", { games: 20, picks: 20, players: 5, changed: 3 })]
+  await openHub()
+  const cells = () => [...rowOf("Cup B").querySelectorAll("td")].map((cell) => cell.textContent)
+  await waitFor(() => cells().includes("100%"), "The counts arrive")
+  assert.deepEqual(cells().slice(2, 8), ["100%", "25%", "0%", "0%", "0%", "0%"])
+  const waiting = [...rowOf("Cup B").querySelectorAll("a")].find((link) => /3 ván chờ/.test(link.textContent ?? ""))
+  assert.equal(waiting?.getAttribute("href"), "/tournaments/b?step=record&show=CHANGED")
+  const record = rowOf("Cup B").querySelector('[aria-label="Ghi ván của Cup B"]')
+  assert.equal(record?.getAttribute("href"), "/tournaments/b?step=record")
+})
+
+test("the list narrows to the tournaments that want one kind of work", async () => {
+  recorded = [recordingCounts("a", { games: 2 }), recordingCounts("b", { games: 2, missing: 1 })]
+  await openHub()
+  const select = await waitFor(
+    () => document.querySelector<HTMLSelectElement>('[aria-label="Việc còn lại của giải đấu"]'),
+    "The counts arrive",
+  )
+  assert.deepEqual(
+    [...select.options].map((option) => option.textContent),
+    ["Mọi việc", "Thiếu ván so với tỷ số (1)", "Trạng thái sai lịch (1)", "Chưa công khai (3)", "Đang công khai (1)"],
+  )
+  await choose(select, "MISSING")
+  await waitFor(() => !opener("Cup A"), "The others leave")
+  assert.ok(opener("Cup B"))
 })
 
 test("Shift ticks a range and the bar counts it", async () => {
