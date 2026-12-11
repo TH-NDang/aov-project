@@ -20,10 +20,12 @@ export type WikiPatch = {
   markets?: WikiPatchMarket[]
 }
 
-/** What a patch changed of one hero, as the Wiki's patch page reads it. */
+/** What a patch changed of one hero, as the Wiki's patch page reads it; a form names the hero holding it (ADR-024). */
 export type WikiPatchHeroChange = {
   heroId?: string | null
   heroCode?: string | null
+  holderId?: string | null
+  holderCode?: string | null
   overallKind?: string | null
   introducesHero?: boolean | null
 }
@@ -79,17 +81,32 @@ export function vietnamDay(patch: Pick<WikiPatch, "code" | "effectiveAt" | "mark
   return (at && dayKeyInZone(at, market?.timeZone || VN_ZONE)) || (DAY.test(patch.code) ? patch.code : null)
 }
 
-/** The heroes a patch changed, grouped by what happened to them, in the order of the Wiki's patch page; each once. */
+/**
+ * The heroes a patch changed, grouped by what happened to them, in the order of the Wiki's patch page; each once. A
+ * hero with forms is one hero: a kind that touched one of its forms names that form, one that touched several forms
+ * (or the part they share) names the hero.
+ */
 export function patchHeroGroups(rows: readonly WikiPatchHeroChange[] | undefined): PatchHeroGroup[] {
   const seen = new Set<string>()
   const groups = new Map<string, PatchHeroGroup>()
+  // Where each hero with forms stands in each kind, so its next form joins it instead of adding a hero.
+  const placed = new Map<string, { id: string; code: string | null }>()
   for (const row of rows ?? []) {
     if (!row.heroId || seen.has(row.heroId)) continue
     seen.add(row.heroId)
     const kind = row.introducesHero ? "RELEASE" : row.overallKind || "UPDATED"
     const group = groups.get(kind) ?? { kind, tone: TONES[kind] ?? "adjust", heroes: [] }
-    group.heroes.push({ id: row.heroId, code: row.heroCode ?? null })
     groups.set(kind, group)
+    const holder = row.holderId ?? row.heroId
+    const already = placed.get(`${kind}:${holder}`)
+    if (already) {
+      already.id = holder
+      already.code = (row.holderId ? row.holderCode : row.heroCode) ?? already.code
+      continue
+    }
+    const hero = { id: row.heroId, code: row.heroCode ?? null }
+    placed.set(`${kind}:${holder}`, hero)
+    group.heroes.push(hero)
   }
   const rank = (kind: string) => {
     const at = KIND_ORDER.indexOf(kind)
