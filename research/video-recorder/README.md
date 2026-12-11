@@ -94,7 +94,8 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   thành phần vừa mất, món bị thay hoặc bán, và món mua lại sau một quãng (đổi giày giữa trận là thật, đã đối chiếu khung
   hình). Bảng kết thúc ván bổ sung món mua sau lần đọc cuối. Ngoài bảng chuẩn W26, bộ đọc biết bảng chỉ số các vòng
   đầu W26 (tỉ số, vàng và trang bị hai đội ở giữa); ảnh tướng trên bảng này quá nhỏ cho bộ tìm biểu tượng nên được so
-  thẳng với 10 tướng của ván tại chỗ cố định.
+  thẳng với 10 tướng của ván tại chỗ cố định. Phù hiệu Quả cầu băng sương đặt sẵn trang bị cùng tên vào ô từ đầu ván, nên
+  món này chỉ là một bước khi có từ giây 400 trở đi.
 - **Giao tranh**: các mạng cách nhau không quá 20 giây là một pha, cần ít nhất 2 mạng; rồng hay Caesar lấy ngay sau đặt
   pha ở hang tương ứng.
 - **Bảng người chơi trong trận** (`observer_panel.py`): từ 2020, phát sóng hiện bảng của trò chơi dọc hai mép hình, đội
@@ -109,6 +110,16 @@ ngay sau đó. Dùng nhẹ tay: mỗi lần một luồng, nghỉ giữa các vi
   tướng cùng đội thì bỏ cả hai. Tuyển thủ chỉ điền vào ô chưa có ai (ô đã có người khác được liệt kê để xem); phép bổ
   trợ và phù hiệu chính chỉ từ 2021, điền vào ô còn trống, phù hiệu ghi là một phần của bộ (`PARTIAL`) với ghi chú
   "Phát sóng chỉ hiện phù hiệu chính cấp 3.".
+
+- **AIC 2026** (`aic.py`): chung kết thế giới 2026 vẽ mọi màn hình theo kiểu riêng, nên có bộ đọc riêng theo chỗ cố
+  định. Cấm chọn là dải mười thẻ sát đáy hình, nhận ra nhờ mép ngoài của mười thẻ mang màu hai đội; thẻ đã chọn là ảnh
+  tướng của Wiki, tướng cấm xám và bị gạch chéo nên được so từng phần với ảnh tướng, bỏ hai đường chéo, và chia cho bốn
+  ô của đội sao cho khớp nhất. Giữa cấm chọn và ván, hai màn hình thay nhau, mỗi người một ô xếp theo đường: một màn
+  hiện đủ năm phù hiệu, một màn hiện bảng ngọc dưới dạng chỉ số tiếng Anh của từng loại ngọc. Màu cộng bộ chỉ số cho
+  biết ngọc cấp 3; số viên nằm trên chấm tròn, chỉ đọc khi một màu có từ hai loại (một loại là đủ 10), chọn cách chia
+  cộng lại đủ 10 và khớp rõ nhất với mẫu số trong `aic_digits.png`. Đủ năm phù hiệu hoặc đủ ba màu 10 viên thì ghi là
+  `KNOWN`, thiếu thì `PARTIAL`. Trong ván, bảng tuyển thủ nằm sát đáy hình, mỗi đội năm hàng theo đường: phép bổ trợ,
+  phù hiệu chính, trang bị, tên và ảnh tướng ở giữa.
 
 ## Kiểm thử
 
