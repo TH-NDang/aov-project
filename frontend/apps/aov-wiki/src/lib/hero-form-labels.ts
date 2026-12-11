@@ -9,6 +9,8 @@ export interface FormLabel {
   /** The class whose icon marks the form, when the label is that class. */
   role?: HeroRole
   formKey: string
+  /** The form's own head picture, which marks it in the game rather than its class icon. */
+  image?: string
 }
 
 /**
@@ -17,15 +19,17 @@ export interface FormLabel {
  */
 export function formLabelOf(
   hero: Pick<HeroListItem, "name">,
-  form: Pick<HeroListForm, "name" | "roles" | "formKey">,
+  form: Pick<HeroListForm, "name" | "roles" | "formKey" | "head" | "portrait">,
   forms: readonly Pick<HeroListForm, "roles">[],
   locale: string,
 ): FormLabel {
   const role = formLabelRole(form, forms)
   const option = role ? localizedHeroOptions(HERO_ROLES, locale).find((entry) => entry.value === role) : undefined
-  if (option) return { label: option.label, role, formKey: form.formKey }
+  const image = form.head?.currentVersion?.url ?? form.portrait?.currentVersion?.url
+  const picture = image ? { image } : {}
+  if (option) return { label: option.label, role, formKey: form.formKey, ...picture }
   const own = form.name.startsWith(`${hero.name} `) ? form.name.slice(hero.name.length + 1) : form.name
-  return { label: own || form.formKey, formKey: form.formKey }
+  return { label: own || form.formKey, formKey: form.formKey, ...picture }
 }
 
 /** The class a form's key is written after, for a form not yet published (one on the test server). */

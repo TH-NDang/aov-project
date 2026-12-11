@@ -18,6 +18,11 @@ export interface ChangedHero {
   count: number
   hero?: HeroListItem
   shown?: HeroListItem | HeroListForm
+  /**
+   * For a card that stands for several forms of a hero (ADR-024), those forms in the hero's order: each is drawn in its
+   * own picture, since the hero's own picture is one form's.
+   */
+  forms?: HeroListForm[]
   to?: string
 }
 
@@ -66,6 +71,7 @@ export function useChangedHeroes() {
       count: notes.get(subject.id)?.count ?? 0,
       hero,
       shown,
+      forms: owner ? [owner.form] : undefined,
       to: hero && scope.href(owner ? heroFormPath(hero.code, owner.form.formKey, hero.forms) : `/hero/${hero.code}`),
     }
     const together = owner && byHero.get(`${owner.hero.id}:${kind}`)
@@ -76,6 +82,9 @@ export function useChangedHeroes() {
         summary: together.summary || entry.summary,
         count: together.count + entry.count,
         shown: owner.hero,
+        forms: (owner.hero.forms ?? []).filter(
+          (form) => form.id === owner.form.id || together.forms?.some((each) => each.id === form.id),
+        ),
         to: scope.href(`/hero/${owner.hero.code}`),
       })
       continue
@@ -92,6 +101,15 @@ export function useChangedHeroes() {
     failed: changes.failed,
     retry: changes.retry,
   }
+}
+
+/** The pictures a changed hero's card draws: its own, or each of the forms it stands for, side by side. */
+export function changedHeroPictures(hero: ChangedHero, kind: "head" | "portrait") {
+  const own = (entry: HeroListItem | HeroListForm | undefined) =>
+    kind === "portrait"
+      ? (entry?.portrait?.currentVersion?.url ?? entry?.head?.currentVersion?.url)
+      : (entry?.head?.currentVersion?.url ?? entry?.portrait?.currentVersion?.url)
+  return hero.forms && hero.forms.length > 1 ? hero.forms.map(own) : [own(hero.shown)]
 }
 
 /** How many heroes each kind of change touched, in the readers' order. */

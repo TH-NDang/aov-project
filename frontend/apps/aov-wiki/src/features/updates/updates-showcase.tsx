@@ -35,6 +35,8 @@ export type HeroRow = PatchChangeRow
 interface CastHero extends HeroFace {
   key: string
   kind: string
+  /** For a hero with forms (ADR-024), the card pictures of the forms that took its strongest kind, side by side. */
+  forms: string[]
 }
 
 /**
@@ -82,7 +84,21 @@ export function UpdatesShowcase({
     .flatMap(({ group, kinds }): CastHero[] => {
       const face = faces.get(group.heroId)
       const kind = kinds[0] ?? "UPDATED"
-      return face && (face.portrait || face.image) ? [{ ...face, key: group.heroId, kind }] : []
+      // A hero with forms stands as the forms that took that kind, each in its own picture; the shared part alone
+      // stands as every form. Its own picture is one form's, so it never stands for the others.
+      const took = groupRows(group).filter((row) => row.heroId !== group.heroId && forms.kindOf(row) === kind)
+      const looks = group.hasForms
+        ? forms.formLooks(
+            group.heroId,
+            took.map((row) => row.heroId),
+          )
+        : []
+      const pictures = looks.flatMap((look) => look.portrait ?? look.image ?? [])
+      if (!face) return []
+      const own = pictures.length === 1 ? { ...face, portrait: pictures[0] } : face
+      return own.portrait || own.image || pictures.length
+        ? [{ ...own, key: group.heroId, kind, forms: pictures.length > 1 ? pictures : [] }]
+        : []
     })
     .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))
     .slice(0, CAST[layout])
@@ -160,13 +176,21 @@ function Cast({ heroes }: { heroes: CastHero[] }) {
           className="wiki-updates-spot-card"
           style={{ "--drop": `${DROPS[index % DROPS.length]}px`, "--order": index } as CSSProperties}
         >
-          <img
-            {...sizedImageSources((hero.portrait ?? hero.image)!, 128)}
-            alt=""
-            loading="eager"
-            decoding="async"
-            data-head={!hero.portrait || undefined}
-          />
+          {hero.forms.length > 1 ? (
+            <span className="wiki-updates-spot-card-forms">
+              {hero.forms.map((picture) => (
+                <img key={picture} {...sizedImageSources(picture, 128)} alt="" loading="eager" decoding="async" />
+              ))}
+            </span>
+          ) : (
+            <img
+              {...sizedImageSources((hero.portrait ?? hero.image)!, 128)}
+              alt=""
+              loading="eager"
+              decoding="async"
+              data-head={!hero.portrait || undefined}
+            />
+          )}
           <span className="wiki-updates-spot-card-mark">
             <ChangeKindMark kind={hero.kind} size={22} />
           </span>

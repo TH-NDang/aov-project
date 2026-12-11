@@ -2,6 +2,7 @@ import { changeKindLabel } from "@aov/ui/lib/change-kinds"
 import type { ReactNode } from "react"
 import { ChangeKindMark } from "../../components/change-tag"
 import { WikiBreadcrumb, type BreadcrumbStep } from "../../components/wiki-breadcrumb"
+import { FormFaces } from "../../components/form-faces"
 import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { useJump } from "./use-patch-place"
@@ -14,6 +15,8 @@ export interface BannerHero {
   kind: string
   /** The tall card picture; a hero with none yet, such as one still being drawn, gets a framed question mark. */
   portrait?: string
+  /** For a hero with forms that stands for several (ADR-024), each form's own card picture, side by side. */
+  portraits?: string[]
   /** False while the hero is still being read, so its card stays empty rather than asking. */
   settled: boolean
 }
@@ -77,11 +80,15 @@ export function PatchBanner({
                 <a
                   href={`#${hero.id}`}
                   className="wiki-patch-banner-card"
-                  data-blank={!hero.portrait && hero.settled ? "" : undefined}
+                  data-blank={!hero.portrait && !hero.portraits && hero.settled ? "" : undefined}
                   onClick={(event) => jump(event, hero.id)}
                 >
-                  {hero.portrait ? (
-                    <WikiImage className="wiki-patch-banner-portrait" frameWidth={128} src={hero.portrait} alt="" />
+                  {hero.portraits || hero.portrait ? (
+                    <FormFaces
+                      className="wiki-patch-banner-portrait"
+                      images={hero.portraits ?? [hero.portrait]}
+                      frameWidth={128}
+                    />
                   ) : (
                     hero.settled && (
                       <span className="wiki-patch-banner-unknown" aria-hidden="true">

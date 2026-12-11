@@ -3,7 +3,6 @@ import { localeText } from "@aov/ui/lib/locale-text"
 import { InfiniteScroll } from "@aov/ui/components/infinite-scroll"
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
-import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, wikiText, useWikiText, type WikiPatch, type WikiSeason } from "../../context/wiki-context"
 import { heroCatalogQuery } from "../../lib/hero-api"
 import { useKeptRows } from "../../lib/use-scroll-memory"
@@ -14,6 +13,7 @@ import {
   testServerQuery,
   type PatchRelease,
 } from "../../lib/updates-api"
+import { FormFaces } from "../../components/form-faces"
 import { FormTags } from "../../components/form-tags"
 import { useHeroForms, type HeroForms } from "../../lib/hero-form-index"
 import type { FormLabel } from "../../lib/hero-form-labels"
@@ -69,15 +69,19 @@ function ArrivalList({ label, arrivals }: { label: string; arrivals: SeasonArriv
   return (
     <span className="wiki-updates-plate-new">
       {label}
-      {arrivals.map((hero) => (
-        <span key={hero.id}>
-          <span className="wiki-updates-plate-face" aria-hidden="true">
-            {hero.image && <WikiImage frameWidth={32} src={hero.image} alt="" />}
+      {arrivals.map((hero) => {
+        // A hero with forms is drawn as the forms that came out, each in its own picture, in the tags' order.
+        const own = hero.forms.flatMap((form) => form.image ?? [])
+        return (
+          <span key={hero.id}>
+            <span className="wiki-updates-plate-face" aria-hidden="true">
+              <FormFaces images={own.length ? own : [hero.image]} frameWidth={32} />
+            </span>
+            {hero.name}
+            <FormTags forms={hero.forms} pictures={!own.length} />
           </span>
-          {hero.name}
-          <FormTags forms={hero.forms} />
-        </span>
-      ))}
+        )
+      })}
     </span>
   )
 }

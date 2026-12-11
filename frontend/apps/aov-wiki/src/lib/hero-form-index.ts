@@ -87,6 +87,21 @@ export function useHeroForms() {
     }
   }
 
+  /**
+   * The pictures of a hero's forms, in the forms' order: only the forms named, when some are, else every form. A hero
+   * without forms has none. Lists show these rather than the hero's own picture, which is one form's.
+   */
+  const formLooks = (heroId: string, only: readonly (string | null | undefined)[] = []) => {
+    const named = only.filter((id): id is string => !!id)
+    return (heroes.get(heroId)?.forms ?? [])
+      .filter((form) => !named.length || named.includes(form.id))
+      .map((form) => ({
+        id: form.id,
+        image: form.head?.currentVersion?.url ?? form.portrait?.currentVersion?.url,
+        portrait: form.portrait?.currentVersion?.url,
+      }))
+  }
+
   /** A patch's hero change sets gathered by the hero readers know. */
   const group = <R extends PublishedChange>(rows: readonly R[]) =>
     groupHeroChanges(rows, (heroId) => {
@@ -110,6 +125,7 @@ export function useHeroForms() {
     nameOf,
     kindOf,
     lookOf,
+    formLooks,
     group,
     pathOf,
   }

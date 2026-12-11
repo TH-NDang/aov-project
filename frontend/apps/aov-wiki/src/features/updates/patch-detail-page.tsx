@@ -61,6 +61,7 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
     name: entry.name,
     kind: entry.kind ?? "UPDATED",
     portrait: entry.portrait ?? entry.image,
+    portraits: entry.portraits,
     settled: entry.settled,
   }))
   const backdrop = byKind.find((entry) => entry.splash)?.splash
@@ -102,12 +103,17 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
     kind,
     heroes: heroes
       .filter((entry) => entry.kinds.includes(kind))
-      .map((entry) => ({
-        id: entry.id,
-        name: entry.name,
-        image: entry.image,
-        forms: entry.parts.flatMap((part) => (part.kind === kind && part.form ? [part.form] : [])),
-      })),
+      .map((entry) => {
+        const took = entry.parts.filter((part) => part.kind === kind)
+        const labels = took.flatMap((part) => (part.form ? [part.form] : []))
+        // The forms that took the kind, each in its own picture; the shared part alone stands as every form.
+        const images = labels.length
+          ? labels.flatMap((label) => label.image ?? [])
+          : took.some((part) => part.shared)
+            ? entry.formImages
+            : undefined
+        return { id: entry.id, name: entry.name, image: entry.image, images, forms: labels }
+      }),
   }))
   const order = notes.shopGroups.map((group) => group.code)
   const tiles = (

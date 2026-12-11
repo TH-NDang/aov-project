@@ -144,6 +144,17 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       : heroLook(first)
     const listed = forms.lookOf(group)
     const kinds = groupKinds(parts.map((part) => part.kind))
+    // A hero with forms shows the own pictures of the forms its card speaks of, as the game marks its forms; a card of
+    // the shared part alone shows every form's. The hero's own picture is one form's, so it never stands for the rest.
+    const looks = group.hasForms
+      ? forms.formLooks(
+          group.heroId,
+          parts.flatMap((part) => (part.shared ? [] : [part.row.heroId])),
+        )
+      : []
+    const images = looks.flatMap((look) => look.image ?? [])
+    const lead = looks.length === 1 ? looks[0] : undefined
+    const leadRow = lead && groupRows(group).find((row) => row.heroId === lead.id)
     return {
       key: group.heroId,
       id: place(`patch-hero-${group.heroCode ?? index}`),
@@ -152,9 +163,13 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       name: (group.hasForms ? listed?.name : undefined) ?? own.name ?? listed?.name ?? "",
       kind: kinds[0] ?? null,
       kinds,
-      image: own.image ?? listed?.image ?? heroLook(first).image,
-      portrait: own.portrait ?? listed?.portrait ?? heroLook(first).portrait,
-      splash: own.splash ?? heroLook(first).splash,
+      image: (images.length === 1 ? images[0] : undefined) ?? own.image ?? listed?.image ?? heroLook(first).image,
+      images: images.length > 1 ? images : undefined,
+      portraits: looks.length > 1 ? looks.flatMap((look) => look.portrait ?? look.image ?? []) : undefined,
+      formImages: group.hasForms ? forms.formLooks(group.heroId).flatMap((look) => look.image ?? []) : undefined,
+      portrait:
+        (looks[0]?.portrait ?? looks[0]?.image) || (own.portrait ?? listed?.portrait ?? heroLook(first).portrait),
+      splash: (leadRow ? heroLook(leadRow).splash : undefined) ?? own.splash ?? heroLook(first).splash,
       page: group.hasForms && listed ? href(listed.path) : (parts[0]?.page ?? null),
       parts,
       settled: own.settled && parts.every((part) => heroLook(part.row).settled),

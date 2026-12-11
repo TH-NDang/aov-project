@@ -36,7 +36,12 @@ export type PatchKey = { id?: string | null; variantId?: string | null; code?: s
 /** How a change reads at a glance, as the Wiki colours it: new, stronger, weaker, remade, or any other touch. */
 export type PatchTone = "new" | "up" | "down" | "rework" | "adjust"
 
-export type PatchHeroGroup = { kind: string; tone: PatchTone; heroes: { id: string; code: string | null }[] }
+export type PatchHeroGroup = {
+  kind: string
+  tone: PatchTone
+  /** For a hero with forms, `forms` are the forms that took the kind, each shown in its own picture. */
+  heroes: { id: string; code: string | null; forms: string[] }[]
+}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const VN_ZONE = "Asia/Ho_Chi_Minh"
@@ -90,7 +95,7 @@ export function patchHeroGroups(rows: readonly WikiPatchHeroChange[] | undefined
   const seen = new Set<string>()
   const groups = new Map<string, PatchHeroGroup>()
   // Where each hero with forms stands in each kind, so its next form joins it instead of adding a hero.
-  const placed = new Map<string, { id: string; code: string | null }>()
+  const placed = new Map<string, PatchHeroGroup["heroes"][number]>()
   for (const row of rows ?? []) {
     if (!row.heroId || seen.has(row.heroId)) continue
     seen.add(row.heroId)
@@ -102,9 +107,10 @@ export function patchHeroGroups(rows: readonly WikiPatchHeroChange[] | undefined
     if (already) {
       already.id = holder
       already.code = (row.holderId ? row.holderCode : row.heroCode) ?? already.code
+      if (row.holderId) already.forms.push(row.heroId)
       continue
     }
-    const hero = { id: row.heroId, code: row.heroCode ?? null }
+    const hero = { id: row.heroId, code: row.heroCode ?? null, forms: row.holderId ? [row.heroId] : [] }
     placed.set(`${kind}:${holder}`, hero)
     group.heroes.push(hero)
   }

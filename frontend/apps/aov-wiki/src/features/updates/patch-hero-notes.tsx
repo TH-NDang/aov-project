@@ -5,6 +5,7 @@ import { useCallback, useState } from "react"
 import { Link } from "react-router"
 import { ChangeKind } from "../../components/change-list"
 import { ChangeTag } from "../../components/change-tag"
+import { FormFaces } from "../../components/form-faces"
 import { FormTags } from "../../components/form-tags"
 import { WikiIcon } from "../../components/wiki-icon"
 import { WikiImage } from "../../components/wiki-image"
@@ -29,8 +30,14 @@ export interface HeroEntry {
   kinds: string[]
   /** The round head picture. */
   image?: string
+  /** For a hero with forms whose card speaks of several (ADR-024), each form's own head picture, side by side. */
+  images?: string[]
+  /** For a hero with forms, every form's own head picture, which stands for the part they share. */
+  formImages?: string[]
   /** The tall card picture, for the head of the page. */
   portrait?: string
+  /** For a card of several forms, each form's own tall card picture, side by side. */
+  portraits?: string[]
   /** The splash art, washed across the top of the hero's card. */
   splash?: string
   page: string | null
@@ -63,7 +70,8 @@ function HeroNotes({
   const single = parts.length === 1 ? parts[0] : undefined
   const count = parts.reduce((total, part) => total + (part.row.changes?.length ?? 0), 0)
   const nameId = `${entry.id}-name`
-  const face = entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : name.charAt(0)
+  const face =
+    entry.images || entry.image ? <FormFaces images={entry.images ?? [entry.image]} frameWidth={64} /> : name.charAt(0)
   return (
     <article
       className="wiki-patch-hero"
@@ -92,7 +100,7 @@ function HeroNotes({
         <div>
           <h3 id={nameId}>
             {page ? <Link to={page}>{name}</Link> : name}
-            {single?.form && <FormTags forms={[single.form]} className="wiki-patch-hero-forms" />}
+            {single?.form && <FormTags forms={[single.form]} pictures={false} className="wiki-patch-hero-forms" />}
           </h3>
           <p className="wiki-patch-hero-meta">
             {single ? (

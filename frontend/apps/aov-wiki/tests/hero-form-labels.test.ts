@@ -30,3 +30,17 @@ test("a key whose class another form already has, or no class at all, stays the 
   assert.deepEqual(formLabelFromKey("ad", [marksman], "vi-VN"), { label: "ad", formKey: "ad" })
   assert.deepEqual(formLabelFromKey("storm", [marksman], "vi-VN"), { label: "storm", formKey: "storm" })
 })
+
+test("a form carries its own head picture, so lists mark it as the game does", () => {
+  const head = {
+    assetId: "a",
+    semanticType: "HEAD",
+    currentVersion: { versionId: "v", url: "https://img/mid-head.png" },
+  }
+  assert.deepEqual(formLabelOf(hero, { ...mage, head }, [marksman, mage], "vi-VN"), {
+    label: "Pháp sư",
+    role: "MAGE",
+    formKey: "mid",
+    image: "https://img/mid-head.png",
+  })
+})

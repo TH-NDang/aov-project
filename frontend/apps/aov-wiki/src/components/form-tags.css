@@ -19,3 +19,17 @@
   color: var(--aov-text-soft);
   white-space: nowrap;
 }
+/* A form's own head picture in place of the class mark: a small round face at the start of the pill. */
+.wiki-form-tag--face {
+  padding-left: 2px;
+}
+.wiki-form-tag-face {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--aov-surface);
+  object-fit: cover;
+}

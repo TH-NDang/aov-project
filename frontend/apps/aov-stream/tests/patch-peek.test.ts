@@ -105,4 +105,14 @@ test("a hero with forms is one hero in each kind, named by its form when only on
       ["NERF", ["flowborn-mid"]],
     ],
   )
+  // Each keeps the forms that took its kind, so the card draws them in their own pictures.
+  assert.deepEqual(
+    groups.map(({ heroes }) => heroes.map((hero) => hero.forms)),
+    [[["flowborn-ad"]], [[]], [["flowborn-mid"]]],
+  )
+  const both = patchHeroGroups([
+    { heroId: "flowborn-ad", heroCode: "flowborn-ad", overallKind: "BUFF", ...flowborn },
+    { heroId: "flowborn-mid", heroCode: "flowborn-mid", overallKind: "BUFF", ...flowborn },
+  ])
+  assert.deepEqual(both[0]?.heroes, [{ id: "flowborn", code: "flowborn", forms: ["flowborn-ad", "flowborn-mid"] }])
 })

@@ -1,8 +1,8 @@
 import { changeKindLabel, changeKindTone } from "@aov/ui/lib/change-kinds"
 import type { CSSProperties, ReactNode } from "react"
 import { ChangeKindMark } from "../../components/change-tag"
+import { FormFaces } from "../../components/form-faces"
 import { FormTags } from "../../components/form-tags"
-import { WikiImage } from "../../components/wiki-image"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import type { FormLabel } from "../../lib/hero-form-labels"
 import { useJump } from "./use-patch-place"
@@ -21,7 +21,14 @@ export interface OverviewTile {
 /** The heroes of one kind of change, each going to its notes; a hero with forms says which forms took the change. */
 export interface OverviewKind {
   kind: string
-  heroes: { id: string; name: string; image?: string; forms?: FormLabel[] }[]
+  heroes: {
+    id: string
+    name: string
+    image?: string
+    /** For a hero with forms (ADR-024), the own pictures of the forms under this kind, side by side. */
+    images?: string[]
+    forms?: FormLabel[]
+  }[]
 }
 
 /**
@@ -70,17 +77,20 @@ export function PatchOverview({ tiles, kinds }: { tiles: OverviewTile[]; kinds: 
                 <small>{heroes.length}</small>
               </h3>
               <ul>
-                {heroes.map((hero) => (
-                  <li key={hero.id}>
-                    <a href={`#${hero.id}`} onClick={(event) => jump(event, hero.id)}>
-                      <span className="wiki-patch-overview-face" aria-hidden="true">
-                        {hero.image ? <WikiImage frameWidth={64} src={hero.image} alt="" /> : hero.name.charAt(0)}
-                      </span>
-                      {hero.name}
-                      {hero.forms && <FormTags forms={hero.forms} />}
-                    </a>
-                  </li>
-                ))}
+                {heroes.map((hero) => {
+                  const images = hero.images?.length ? hero.images : [hero.image]
+                  return (
+                    <li key={hero.id}>
+                      <a href={`#${hero.id}`} onClick={(event) => jump(event, hero.id)}>
+                        <span className="wiki-patch-overview-face" aria-hidden="true">
+                          {images.some(Boolean) ? <FormFaces images={images} frameWidth={64} /> : hero.name.charAt(0)}
+                        </span>
+                        {hero.name}
+                        {hero.forms && <FormTags forms={hero.forms} pictures={!hero.images?.length} />}
+                      </a>
+                    </li>
+                  )
+                })}
               </ul>
             </li>
           ))}

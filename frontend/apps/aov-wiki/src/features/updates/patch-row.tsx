@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { ChangeKindMark } from "../../components/change-tag"
 import { WikiIcon, type WikiIconName } from "../../components/wiki-icon"
+import { FormFaces } from "../../components/form-faces"
 import { WikiImage } from "../../components/wiki-image"
 import { WikiTip } from "../../components/wiki-tip"
 import { useWikiContext, useWikiText, type WikiPatch } from "../../context/wiki-context"
@@ -38,7 +39,9 @@ const ARMORY_WORDS: Record<ArmoryDomain, { icon: WikiIconName; vi: string; en: s
 interface ClusterHero {
   kind: string
   hero?: HeroFace
-  /** The forms this kind of change touched, for a hero with forms (ADR-024). */
+  /** For a hero with forms (ADR-024), the pictures of the forms this kind of change touched, shown side by side. */
+  images: (string | undefined)[]
+  /** The forms this kind of change touched, for a hero with forms. */
   forms: string[]
 }
 
@@ -69,15 +72,15 @@ function KindClusters({ heroes, room }: { heroes: ClusterHero[]; room: number })
                 </span>
               </span>
             </WikiTip>
-            {shown.map(({ hero, forms }, index) =>
-              hero?.image ? (
+            {shown.map(({ hero, images, forms }, index) =>
+              hero && (hero.image || images.some(Boolean)) ? (
                 <WikiTip
                   key={index}
                   title={forms.length ? `${hero.name} (${forms.join(", ")})` : hero.name}
                   line={changeKindLabel(kind, locale)}
                 >
                   <span className="wiki-updates-cluster-face">
-                    <WikiImage frameWidth={32} src={hero.image} alt="" />
+                    <FormFaces images={images.some(Boolean) ? images : [hero.image]} frameWidth={32} />
                   </span>
                 </WikiTip>
               ) : (
@@ -138,13 +141,25 @@ export function PatchRow({
       const rows = groupRows(group).map((row) => ({ row, kind: forms.kindOf(row) }))
       return groupKinds(rows.map(({ kind }) => kind)).map((kind) => {
         const touched = rows.filter((entry) => entry.kind === kind && entry.row.heroId !== group.heroId)
-        // A kind that touched one form shows that form's face; otherwise the hero's.
+        // A kind shows the own faces of the forms that took it, side by side; one only the shared part took shows
+        // every form's. The hero's own face is one form's, so a hero with forms never shows it.
+        const images = group.hasForms
+          ? forms
+              .formLooks(
+                group.heroId,
+                touched.map(({ row }) => row.heroId),
+              )
+              .map((look) => look.image)
+          : []
         const only = touched.length === 1 ? faces.get(touched[0].row.heroId ?? "") : undefined
         const hero = faces.get(group.heroId)
         return {
           kind,
           heroId: group.heroId,
+          // The opener's art: the form that came out, when one did.
+          artId: touched.length === 1 ? (touched[0].row.heroId ?? group.heroId) : group.heroId,
           hero: hero && only ? { ...only, name: hero.name } : (hero ?? only),
+          images,
           forms: touched.flatMap(({ row }) => forms.labelOf(row)?.label ?? []),
         }
       })
@@ -153,8 +168,8 @@ export function PatchRow({
   // The opener's art: the hero it brought, else the first hero it changed.
   const spotlight = heroes.find((entry) => entry.kind === "RELEASE" || entry.kind === "NEW_FORM") ?? heroes[0]
   const art = useQuery({
-    ...heroDetailQuery(spotlight?.heroId ?? "", { region: scope.region, locale: scope.locale }),
-    enabled: weight === "opener" && !!spotlight?.heroId,
+    ...heroDetailQuery(spotlight?.artId ?? "", { region: scope.region, locale: scope.locale }),
+    enabled: weight === "opener" && !!spotlight?.artId,
   })
   const splash = art.data?.media.SPLASH?.currentVersion?.url
   const changed = groups.length + tally.counts.reduce((total, { count }) => total + count, 0)
