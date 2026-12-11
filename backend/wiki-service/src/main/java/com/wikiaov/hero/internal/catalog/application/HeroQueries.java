@@ -204,13 +204,15 @@ public class HeroQueries {
 
     /**
      * A hero that holds forms lists each form published in the same context, in switcher order and with the same detail
-     * as any hero. A form names the hero that holds it, so readers can be sent to the holding page (ADR-024).
+     * as any hero, and the codes it had before. A form names the hero that holds it, so readers can be sent to the
+     * holding page (ADR-024).
      */
     @SuppressWarnings("unchecked")
     private void addForms(Map<String, Object> result, UUID heroId, HeroReadMoments.Moment moment, Instant at,
             String locale, boolean manifest) {
         var structure = forms.structure();
         if (structure.holdsForms(heroId)) {
+            var legacyCodes = store.legacyCodes();
             List<Map<String, Object>> entries = new ArrayList<>();
             for (var form : structure.formsOf(heroId)) {
                 choose(form.heroId(), moment, at).ifPresent(formChoice -> {
@@ -219,6 +221,7 @@ public class HeroQueries {
                     addSkillText(entry, formChoice, moment, locale, manifest);
                     var formContext = (Map<String, Object>) entry.remove("context");
                     entry.put("formKey", form.formKey());
+                    entry.put("formerCodes", legacyCodes.getOrDefault(form.heroId(), List.of()));
                     entry.put("displayOrder", form.displayOrder());
                     entry.put("actualLocale", formContext.get("actualLocale"));
                     entry.put("fallbackApplied", formContext.get("fallbackApplied"));
@@ -338,6 +341,7 @@ public class HeroQueries {
         var structure = forms.structure();
         var heroes = store.heroes(sort.endsWith("desc"));
         var codes = heroes.stream().collect(Collectors.toMap(HeroIdentity::getId, HeroIdentity::getCode));
+        var legacyCodes = store.legacyCodes();
 
         // Every revision and every chosen profile in a bounded number of queries: the list covers all heroes, whatever
         // page is asked for.
@@ -385,7 +389,7 @@ public class HeroQueries {
                 continue;
             }
 
-            all.add(listEntry(hero, members, roles, positions, holder, playable, structure, codes));
+            all.add(listEntry(hero, members, roles, positions, holder, playable, structure, codes, legacyCodes));
         }
 
         // Paged in memory: each hero shows the revision the read moment chooses and carries its forms, so the page is
@@ -414,10 +418,13 @@ public class HeroQueries {
         }
     }
 
-    /** One listed hero, as a holder with its forms, or as a playable form naming the hero that holds it. */
+    /**
+     * One listed hero, as a holder with its forms, or as a playable form naming the hero that holds it. A form lists
+     * the codes it had before, so old links to it still find it.
+     */
     private static ListEntry listEntry(Published hero, List<Published> members, Set<Role> roles,
             Set<Position> positions, boolean holder, boolean playable, HeroFormStructure structure,
-            Map<UUID, String> codes) {
+            Map<UUID, String> codes, Map<UUID, List<String>> legacyCodes) {
         UUID id = hero.identity().getId();
         var item = hero.item();
         item.put("roles", roles);
@@ -428,6 +435,7 @@ public class HeroQueries {
                     .orElseThrow(() -> new IllegalStateException("A listed form has no form structure."));
             var formItem = member.item();
             formItem.put("formKey", form.formKey());
+            formItem.put("formerCodes", legacyCodes.getOrDefault(form.heroId(), List.of()));
             formItem.put("roles", member.roles());
             formItem.put("positions", member.positions().stream().sorted().toList());
             formEntries.add(new ListEntry(formItem, member.bindingsId(), member.ratingsId(), List.of()));
@@ -436,8 +444,11 @@ public class HeroQueries {
             item.put("forms", formEntries.stream().map(ListEntry::item).toList());
         }
         if (playable) {
-            structure.form(id).ifPresent(form -> item.put("parent",
-                    Map.of("id", form.holderId(), "code", codes.get(form.holderId()), "formKey", form.formKey())));
+            structure.form(id).ifPresent(form -> {
+                item.put("parent",
+                        Map.of("id", form.holderId(), "code", codes.get(form.holderId()), "formKey", form.formKey()));
+                item.put("formerCodes", legacyCodes.getOrDefault(id, List.of()));
+            });
         }
 
         return new ListEntry(item, hero.bindingsId(), hero.ratingsId(), formEntries);

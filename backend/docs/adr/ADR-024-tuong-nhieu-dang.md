@@ -281,7 +281,26 @@ mọi danh sách và ô chọn, các dạng đứng cạnh nhau; tướng chứa
   mã của tướng chứa dạng chuyển sang dạng đầu tiên.
 - Video: tiêu đề chỉ ghi “Flowborn” được gắn vào tướng chứa dạng. `GET /videos?heroId=<dạng>&holderId=<tướng chứa>`
   trả cả các video đó, nên chúng hiện ở trang của mọi dạng và ở bộ lọc Video theo dạng; Admin gắn lại được từng dạng.
-- Admin: danh sách Tướng giữ dòng của tướng chứa dạng (sửa phần chung) nhưng không ảnh, ghi “phần chung của N dạng” và
-  đứng ngay sau các dạng; ô chuyển tướng nhanh bỏ dòng đó. Danh sách tướng công khai dùng chung (`usePublicHeroes`)
+- Admin: danh sách Tướng giữ dòng của tướng chứa dạng (sửa phần chung) nhưng không ảnh, ghi “phần chung” và đứng
+  ngay sau các dạng; ô chuyển tướng nhanh bỏ dòng đó. Danh sách tướng công khai dùng chung (`usePublicHeroes`)
   có từng dạng với ảnh riêng; ô chọn ở Kênh chính thức, Chế độ chơi, Bản đồ chỉ đưa ra các dạng, tướng chứa dạng chỉ
   còn để gọi tên thẻ đã gắn.
+
+### Khóa dạng theo vai trò (người dùng 11/12/2026 13:22Z, V111)
+
+Người dùng thấy khóa `ad`, `mid` “hơi kì”: đó là tên làn, không phải tên dạng. Khóa dạng là **vai trò của dạng bằng tiếng
+Anh**, cùng chữ với enum `Role` (`marksman`, `mage`; dạng đỡ đòn sau này là `tank`). V111 đổi:
+
+| Dạng | Mã cũ | Mã mới | Khóa |
+| --- | --- | --- | --- |
+| Xạ thủ (`e8988941…`) | `flowborn-ad` | `flowborn-marksman` | `marksman` |
+| Pháp sư (`3bbc110b…`) | `flowborn-mid` | `flowborn-mage` | `mage` |
+
+- Chỉ đổi `hero.hero.code` và `hero.hero_form.form_key` (đổi mã trước vì trigger so khóa mới với mã). UUID, revision,
+  nháp, change set, trang phục, ảnh, external identity, video, lượt chọn trong giải không đổi vì đều theo UUID.
+- Mã cũ vào `hero.hero_code_alias` (như V019): `findByCode`, nhập xếp hạng, nhập build vẫn nhận `flowborn-ad`.
+  `GET /heroes` (mục trong `forms`, dòng `playable=true`), `GET /heroes/{id}` (`forms[]`) và danh mục Admin trả
+  `formerCodes`. Wiki chuyển `/hero/flowborn-ad`, `/hero/flowborn/ad`, `/hero/flowborn-mid`, `/hero/flowborn/mid` sang
+  đường dẫn mới (trang tĩnh alias, không vào sitemap). Admin tìm ảnh gốc, ảnh shop và mặt tướng theo cả mã cũ.
+- Tên nội bộ của trang phục và tệp ảnh (`flowborn-ad-2-1.png`, khóa trang phục) giữ nguyên.
+- Đường dẫn thống kê Stream cũ có `?hero=flowborn-ad` mở trang tổng của thống kê thay vì trang của dạng.

@@ -123,6 +123,10 @@ class HeroFormsIntegrationTest {
                 .andExpect(status().isForbidden());
         var view = send(put(ROOT + "/admin/heroes/" + holder + "/forms"), forms(List.of(), ad, mid), 200);
         publish(holderDraft);
+        // A code the form had before (V111 renamed flowborn-ad) still leads readers to it.
+        jdbc.sql("INSERT INTO hero.hero_code_alias(legacy_code, hero_id) VALUES('flowborn-dragon', ?)").param(ad)
+                .update();
+        jdbc.sql("UPDATE platform.catalog_cache_epoch SET epoch = epoch + 1").update();
         assertThat((Map<String, Object>) view.get("holder")).containsEntry("code", "flowborn");
         assertThat((List<Map<String, Object>>) view.get("forms")).extracting(f -> f.get("formKey"),
                 f -> f.get("published"), f -> f.get("draftOpen"))
@@ -136,7 +140,9 @@ class HeroFormsIntegrationTest {
                 .containsEntry("positions", List.of("DRAGON"));
         assertThat((List<Map<String, Object>>) browse.getFirst().get("forms")).singleElement()
                 .satisfies(form -> assertThat(form).containsEntry("code", "flowborn-ad").containsEntry("formKey", "ad")
-                        .containsEntry("name", "Flowborn Xạ thủ").containsKey("head"));
+                        .containsEntry("name", "Flowborn Xạ thủ")
+                        .containsEntry("formerCodes", List.of("flowborn-dragon"))
+                        .containsKey("head"));
         assertThat(items(send(get(ROOT + "/heroes").param("q", "xạ thủ"), null, 200)))
                 .extracting(item -> item.get("code"))
                 .containsExactly("flowborn");
@@ -156,13 +162,18 @@ class HeroFormsIntegrationTest {
                 "flowborn-mid");
         assertThat(playable).allSatisfy(item -> assertThat((Map<String, Object>) item.get("parent"))
                 .containsEntry("id", holder.toString()).containsEntry("code", "flowborn"));
+        assertThat(playable).extracting(item -> item.get("code"), item -> item.get("formerCodes"))
+                .containsExactlyInAnyOrder(tuple("flowborn-ad", List.of("flowborn-dragon")),
+                        tuple("flowborn-mid", List.of()));
 
         var detail = send(get(ROOT + "/heroes/" + holder), null, 200);
         assertThat(((Map<String, Object>) ((Map<String, Object>) detail.get("content")).get("profile")))
                 .containsEntry("name", "Flowborn").containsEntry("title", "Hậu duệ Khởi Nguyên");
         var detailForms = (List<Map<String, Object>>) detail.get("forms");
-        assertThat(detailForms).extracting(f -> f.get("code"), f -> f.get("formKey"), f -> f.get("displayOrder"))
-                .containsExactly(tuple("flowborn-ad", "ad", 1), tuple("flowborn-mid", "mid", 2));
+        assertThat(detailForms).extracting(f -> f.get("code"), f -> f.get("formKey"), f -> f.get("displayOrder"),
+                f -> f.get("formerCodes"))
+                .containsExactly(tuple("flowborn-ad", "ad", 1, List.of("flowborn-dragon")),
+                        tuple("flowborn-mid", "mid", 2, List.of()));
         assertThat(detailForms.getFirst()).doesNotContainKey("context").containsKey("skillMedia")
                 .containsEntry("actualLocale", "vi-VN");
         assertThat((Map<String, Object>) send(get(ROOT + "/heroes/" + mid), null, 200).get("parent"))

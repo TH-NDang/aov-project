@@ -556,8 +556,8 @@ export function HeroImport({
                   }}
                 >
                   <option value="">Chọn dạng Flowborn phù hợp</option>
-                  <option value="flowborn-ad">Flowborn (Xạ thủ)</option>
-                  <option value="flowborn-mid">Flowborn (Pháp sư)</option>
+                  <option value="flowborn-marksman">Flowborn (Xạ thủ)</option>
+                  <option value="flowborn-mage">Flowborn (Pháp sư)</option>
                 </NativeSelect>
                 <span className="text-xs text-muted-foreground">
                   {((row.skills as Record<string, unknown>[]) ?? []).map((skill) => String(skill.name)).join(", ")}

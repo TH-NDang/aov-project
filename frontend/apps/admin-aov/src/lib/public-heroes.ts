@@ -9,6 +9,8 @@ export interface PublicHero {
   head?: string
   /** For a form of a hero with forms (ADR-024), the hero holding it. */
   holderId?: string
+  /** Codes it had before a rename (flowborn-ad before V111), which captures and saved guides may still carry. */
+  formerCodes?: string[]
   /**
    * The hero holding forms, kept to name what is already tagged with it: it has no face of its own, and pickers offer
    * its forms instead.
@@ -16,7 +18,13 @@ export interface PublicHero {
   shared?: boolean
 }
 
-type ListedHero = { id: string; code: string; name: string; head?: { currentVersion?: { url?: string } | null } | null }
+type ListedHero = {
+  id: string
+  code: string
+  name: string
+  head?: { currentVersion?: { url?: string } | null } | null
+  formerCodes?: string[] | null
+}
 
 type HeroList = {
   page: {
@@ -35,6 +43,7 @@ function publicHeroes(hero: HeroList["page"]["items"][number]): PublicHero[] {
     name: entry.name,
     head: entry.head?.currentVersion?.url,
     ...(holderId ? { holderId } : {}),
+    ...(entry.formerCodes?.length ? { formerCodes: entry.formerCodes } : {}),
   })
   const forms = hero.forms ?? []
   if (!forms.length) return [own(hero)]
@@ -73,6 +82,10 @@ export function usePublicHeroes<T = PublicHero[]>(select?: (heroes: PublicHero[]
   })
 }
 
-/** Faces of the heroes by code; a hero without one falls back to its initial. */
+/** Faces of the heroes by code, also by a code they had before; a hero without one falls back to its initial. */
 export const headsByCode = (heroes: PublicHero[]) =>
-  new Map(heroes.flatMap((hero) => (hero.head ? [[hero.code, hero.head] as const] : [])))
+  new Map(
+    heroes.flatMap((hero) =>
+      hero.head ? [hero.code, ...(hero.formerCodes ?? [])].map((code) => [code, hero.head!] as const) : [],
+    ),
+  )

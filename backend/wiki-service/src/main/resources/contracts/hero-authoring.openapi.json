@@ -3388,7 +3388,8 @@
           "gameplayChanges",
           "holderId",
           "formKey",
-          "formIds"
+          "formIds",
+          "formerCodes"
         ],
         "properties": {
           "id": {
@@ -3433,6 +3434,13 @@
               "format": "uuid"
             },
             "description": "The forms this hero holds, in switcher order; empty when it holds none."
+          },
+          "formerCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Codes the hero had before a rename (hero_code_alias), such as flowborn-ad for the marksman form; screenshots and files named before the rename still carry them."
           }
         }
       },

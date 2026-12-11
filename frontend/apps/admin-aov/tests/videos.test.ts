@@ -54,8 +54,8 @@ const subjects = [
   hero("h2", "wukong", "Ngộ Không", ["ngo-khong"]),
   skin("h2", "ton", "Tôn Hành Giả"),
   hero("h3", "riktor", "Riktor"),
-  hero("h4", "flowborn-ad", "Flowborn Công"),
-  hero("h5", "flowborn-mid", "Flowborn Phép"),
+  hero("h4", "flowborn-marksman", "Flowborn Công"),
+  hero("h5", "flowborn-mage", "Flowborn Phép"),
 ]
 
 test("names compare without accents or punctuation", () => {

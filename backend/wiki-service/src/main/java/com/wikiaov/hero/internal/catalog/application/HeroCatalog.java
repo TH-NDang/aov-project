@@ -101,6 +101,7 @@ public class HeroCatalog {
         var changes = gameplayChanges(heroIds, variants, revisions, filtered, locale);
         var edited = catalog.editedTimes(heroIds);
         var structure = forms.structure();
+        var formerCodes = store.legacyCodes();
 
         return identities.map(hero -> {
             var form = structure.form(hero.getId());
@@ -109,7 +110,8 @@ public class HeroCatalog {
                     changes.getOrDefault(hero.getId(), List.of()),
                     form.map(HeroFormStructure.Form::holderId).orElse(null),
                     form.map(HeroFormStructure.Form::formKey).orElse(null),
-                    structure.formsOf(hero.getId()).stream().map(HeroFormStructure.Form::heroId).toList());
+                    structure.formsOf(hero.getId()).stream().map(HeroFormStructure.Form::heroId).toList(),
+                    formerCodes.getOrDefault(hero.getId(), List.of()));
         });
     }
 

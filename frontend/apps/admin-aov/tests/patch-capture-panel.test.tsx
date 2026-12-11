@@ -30,7 +30,7 @@ import {
   fetchCaptureSets,
   fetchHeroCaptures,
   fetchShopCaptures,
-  findHeroCode,
+  findHeroCodes,
 } from "../src/features/publishing/api/use-patch-captures"
 import { createWindow, installWindow, waitFor } from "./fixtures/dom"
 import { fixtureHeroRow } from "./fixtures/hero-workspace-data"
@@ -329,24 +329,30 @@ test("zooming keeps the pointed spot in place and panning can never leave the pi
 })
 
 test("the hero code comes from the id, trying the name first and walking the catalog only if needed", async () => {
-  const row = (id: string, code: string) => fixtureHeroRow({ id, code, revisions: [] })
+  const row = (id: string, code: string, formerCodes: string[] = []) =>
+    fixtureHeroRow({ id, code, revisions: [], formerCodes })
   const calls: string[] = []
-  const pages = [[row("a", "airi"), row("b", "butterfly")], [row("c", "capheny")]]
+  const pages = [
+    [row("a", "airi"), row("b", "butterfly")],
+    [row("c", "capheny"), row("f", "flowborn-mage", ["flowborn-mid"])],
+  ]
   const list = async (page: number, query: { q?: string }) => {
     calls.push(`${page}:${query.q ?? ""}`)
     return {
       items: query.q ? (query.q === "Capheny" ? [row("c", "capheny")] : []) : (pages[page] ?? []),
       page,
       size: 2,
-      totalElements: 3,
+      totalElements: 4,
     }
   }
-  assert.equal(await findHeroCode("c", "Capheny", list), "capheny")
+  assert.deepEqual(await findHeroCodes("c", "Capheny", list), ["capheny"])
   assert.deepEqual(calls, ["0:Capheny"])
   calls.length = 0
-  assert.equal(await findHeroCode("c", "Tên đang sửa", list), "capheny")
+  assert.deepEqual(await findHeroCodes("c", "Tên đang sửa", list), ["capheny"])
   assert.deepEqual(calls, ["0:Tên đang sửa", "0:", "1:"])
-  assert.equal(await findHeroCode("missing", "", list), null)
+  // A renamed form still finds the screenshots filed under the code it had before.
+  assert.deepEqual(await findHeroCodes("f", "", list), ["flowborn-mage", "flowborn-mid"])
+  assert.equal(await findHeroCodes("missing", "", list), null)
 })
 
 /**
@@ -391,14 +397,15 @@ const patchSet = (patchCode: string) => ({
 test("published sets separate a missing patch, a missing hero and an account without access", async () => {
   const restore = setFetch(publishedSets([patchSet("2026-10-30")]))
   try {
-    const ready = await fetchHeroCaptures("2026-10-30", "airi")
+    const ready = await fetchHeroCaptures("2026-10-30", ["airi"])
     assert.deepEqual(ready, { status: "ready", heroCode: "airi", sourceFolder: "airi", images: [images[0]] })
-    assert.deepEqual(await fetchHeroCaptures("2025-01-01", "airi"), { status: "no-patch" })
-    assert.deepEqual(await fetchHeroCaptures("2026-10-30", "x"), { status: "no-hero", heroCode: "x" })
+    assert.deepEqual(await fetchHeroCaptures("2026-10-30", ["airi-renamed", "airi"]), ready)
+    assert.deepEqual(await fetchHeroCaptures("2025-01-01", ["airi"]), { status: "no-patch" })
+    assert.deepEqual(await fetchHeroCaptures("2026-10-30", ["x"]), { status: "no-hero", heroCode: "x" })
     setFetch(publishedSets([], { status: 403, body: { code: "FORBIDDEN" } }))
-    assert.deepEqual(await fetchHeroCaptures("2026-10-30", "airi"), { status: "unavailable" })
+    assert.deepEqual(await fetchHeroCaptures("2026-10-30", ["airi"]), { status: "unavailable" })
     setFetch(publishedSets([], { status: 500, body: { code: "INTERNAL_ERROR" } }))
-    assert.equal((await fetchHeroCaptures("2026-10-30", "airi")).status, "error")
+    assert.equal((await fetchHeroCaptures("2026-10-30", ["airi"])).status, "error")
   } finally {
     restore()
   }
@@ -725,16 +732,16 @@ test("capture sets list the published patches, shop visits read newest first, an
   try {
     assert.deepEqual(await fetchCaptureSets(), ["2026-10-30"])
     assert.deepEqual(
-      (await fetchShopCaptures("airi")).map((image) => [image.capturedOn, image.kind]),
+      (await fetchShopCaptures(["airi"])).map((image) => [image.capturedOn, image.kind]),
       [
         ["2026-11-01", "skin"],
         ["2026-09-16", "price"],
       ],
     )
-    assert.deepEqual(await fetchShopCaptures("nobody"), [])
+    assert.deepEqual(await fetchShopCaptures(["nobody"]), [])
     setFetch(publishedSets([], { status: 403, body: { code: "FORBIDDEN" } }))
     assert.deepEqual(await fetchCaptureSets(), [])
-    assert.deepEqual(await fetchShopCaptures("airi"), [])
+    assert.deepEqual(await fetchShopCaptures(["airi"]), [])
   } finally {
     restore()
   }

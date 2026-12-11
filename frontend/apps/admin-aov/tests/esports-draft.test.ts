@@ -139,7 +139,7 @@ test("an imported hero name finds its catalog hero by code or by the checked lis
     hero("richter", "riktor", "Richter"),
     hero("diaochan", "diaochan", "Điêu Thuyền"),
     hero("ming", "ming", "Ming"),
-    hero("flowborn-mid", "flowborn-mid", "Flowborn Pháp sư"),
+    hero("flowborn-mage", "flowborn-mage", "Flowborn Pháp sư"),
     hero("helen", "helen", "Helen"),
     hero("bolt-baron", "bolt-baron", "Bolt Baron"),
     hero("dolia", "dolia", "Dolia"),

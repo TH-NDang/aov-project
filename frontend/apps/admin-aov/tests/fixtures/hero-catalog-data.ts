@@ -116,6 +116,7 @@ export function createHeroCatalogFixture() {
     holderId: null,
     formKey: null,
     formIds: [],
+    formerCodes: [],
   })
   const baseline = make("aa-baseline-only", "Baseline only")
   const old = make("ab-old-change", "Old season adjustment", "2026-10-10T01:02:03Z")

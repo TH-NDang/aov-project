@@ -6,7 +6,7 @@ import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
-import { libraryHeroes } from "../../../lib/hero-forms"
+import { libraryHeroes, namesHero } from "../../../lib/hero-forms"
 import {
   BUILD_KEYS,
   buildHref,
@@ -56,7 +56,7 @@ export default function BuildPage() {
   )
   const hero = holder
     ? library.find((entry) => entry.id === holder.forms![0]!.id)
-    : library.find((entry) => entry.code === heroCode || entry.id === heroCode)
+    : library.find((entry) => namesHero(entry, heroCode))
   const query = readBuildQuery(params)
   const requested = params.get("part")
   const part: BuildPart = isBuildPart(requested) ? requested : "items"

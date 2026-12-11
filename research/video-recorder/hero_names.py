@@ -14,7 +14,7 @@ import unicodedata
 APOSTROPHES = re.compile("[‘’‛ʼ`´]")
 
 # Admin's IMPORTED_HERO_CODES: an imported name and the catalogue code of its hero.
-IMPORTED = {"ming shiyin": "ming", "flowborn mage": "flowborn-mid", "payna": "helen", "peura": "helen",
+IMPORTED = {"ming shiyin": "ming", "flowborn mage": "flowborn-mage", "payna": "helen", "peura": "helen",
             "sikong zhen": "bolt-baron", "doria": "dolia"}
 
 
