@@ -959,6 +959,68 @@ class MediaAdminApiIntegrationTest {
         assertThat(mediaAssets.find(UUID.fromString(assetId)).orElseThrow().currentVersion().focalPoint()).isNull();
     }
 
+    @Test
+    void aFrameOfTheCoverBecomesTheServedPortraitWithItsSourceAndTheOldVersionStays() throws Exception {
+        String cover = createAsset("HERO_SKIN_ART");
+        String coverVersion = JsonPath.read(uploadVersion(cover, TestImages.jpeg(400, 240), "image/jpeg"),
+                "$.versionId");
+        String portrait = createAsset("HERO_SKIN_ART");
+        String oldVersion = JsonPath.read(uploadVersion(portrait, TestImages.png(139, 218), "image/png"),
+                "$.versionId");
+        long expected = assetVersion(portrait);
+        String body = "{\"expectedVersion\":" + expected + ",\"fromAssetId\":\"" + cover + "\",\"fromVersionId\":\""
+                + coverVersion + "\",\"frame\":{\"left\":100,\"top\":10,\"width\":139,\"height\":218},"
+                + "\"width\":278,\"height\":436,\"finish\":\"PORTRAIT_FADE\",\"source\":{\"type\":\"OTHER\","
+                + "\"label\":\"Processed picture\",\"ownerName\":\"Garena\"}}";
+
+        mvc.perform(post(BASE + "/assets/" + portrait + "/cuts").with(reader())
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        String details = mvc.perform(post(BASE + "/assets/" + portrait + "/cuts").with(editor())
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.versions", hasSize(2)))
+                .andReturn().getResponse().getContentAsString();
+
+        String current = JsonPath.read(details, "$.currentVersionId");
+        assertThat(current).isNotEqualTo(oldVersion);
+        assertThat(JsonPath.<List<Integer>>read(details, "$.versions[?(@.current)].width")).containsExactly(278);
+        assertThat(JsonPath.<List<String>>read(details, "$.versions[?(@.current)].mimeType"))
+                .containsExactly("image/png");
+        assertThat(JsonPath.<List<String>>read(details, "$.provenance[?(@.versionId == '" + current + "')].label"))
+                .containsExactly("Processed picture");
+        assertThat(mediaAssets.find(UUID.fromString(portrait)).orElseThrow().currentVersion().width())
+                .isEqualTo(278);
+    }
+
+    @Test
+    void aCutNeedsAFrameInsideThePictureWithTheShapeOfTheResultAndAFreshAssetVersion() throws Exception {
+        String cover = createAsset("HERO_SKIN_ART");
+        String coverVersion = JsonPath.read(uploadVersion(cover, TestImages.jpeg(200, 100), "image/jpeg"),
+                "$.versionId");
+        String portrait = createAsset("HERO_SKIN_ART");
+        uploadVersion(portrait, TestImages.png(20, 30), "image/png");
+        long expected = assetVersion(portrait);
+        String path = BASE + "/assets/" + portrait + "/cuts";
+        String start = "{\"fromAssetId\":\"" + cover + "\",\"fromVersionId\":\"" + coverVersion + "\",";
+
+        mvc.perform(post(path).with(editor()).contentType(MediaType.APPLICATION_JSON).content(start
+                + "\"expectedVersion\":" + expected + ",\"frame\":{\"left\":0,\"top\":0,\"width\":90,\"height\":90},"
+                + "\"width\":20,\"height\":30}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].path").value("frame"));
+        mvc.perform(post(path).with(editor()).contentType(MediaType.APPLICATION_JSON).content(start
+                + "\"expectedVersion\":" + expected + ",\"frame\":{\"left\":150,\"top\":0,\"width\":60,\"height\":90},"
+                + "\"width\":20,\"height\":30}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].path").value("frame"));
+        mvc.perform(post(path).with(editor()).contentType(MediaType.APPLICATION_JSON).content(start
+                + "\"expectedVersion\":" + (expected + 99)
+                + ",\"frame\":{\"left\":0,\"top\":0,\"width\":60,\"height\":90},"
+                + "\"width\":20,\"height\":30}"))
+                .andExpect(status().isConflict());
+    }
+
     private String createAsset(String semanticType) throws Exception {
         String body = mvc.perform(post(BASE + "/assets").with(editor()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"semanticType\": \"" + semanticType + "\"}"))
