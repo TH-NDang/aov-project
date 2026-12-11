@@ -236,3 +236,28 @@ Triển khai: V060 (bảng và trigger), V061 (dữ liệu Flowborn).
   token `@` cũ vẫn phân giải; đổi danh sách dạng cần `hero:publish`, ghi audit, phát hiện ghi đè.
 - Frontend: nút đổi dạng ở Admin và Wiki, đường dẫn `/hero/flowborn/mid`, trang alias `/hero/flowborn-ad`,
   prerender và sitemap, nhóm dạng trong danh sách và trang sẵn sàng xuất bản.
+
+## Bổ sung 11/12/2026: dạng trong trận và trong ghi chú cập nhật
+
+Người dùng yêu cầu (11/12/2026): Flowborn sẽ có thêm dạng; ghi chú cập nhật không được hiện Flowborn thành nhiều tướng,
+và ghi ván đấu không được để một đội có hai dạng.
+
+### Trong trận
+
+- Mỗi đội có tối đa **một dạng** của một tướng trong một ván. Đội kia vẫn có thể chọn một dạng (khác dạng đội này đã
+  chọn, vì một tướng không xuất hiện hai lần trong ván). Cấm vẫn theo từng dạng: cấm Xạ thủ không cấm Pháp sư.
+- Luật không chọn lại tướng trong loạt (01) vẫn tính theo dạng: Xạ thủ ván 1, Pháp sư ván 2 không phải chọn lại.
+- Danh mục tướng của `community-service` (`Reference` của `heroes`) có thêm `formOf` = UUID tướng chứa dạng, đọc từ
+  `parent.id` của `GET /heroes?playable=true`; snapshot ván đấu giữ nguyên trường này. Công bố ván báo
+  `sides[i].participants[j].hero.formTaken` hoặc `draft.turns[k].hero.formTaken` khi một đội có dạng thứ hai.
+  Lưu nháp không kiểm tra (nháp không đọc danh mục); Admin ẩn dạng còn lại của tướng ở lượt chọn của đội đã có một
+  dạng và nói lý do.
+
+### Ghi chú cập nhật
+
+- Ra mắt ghi trên **dạng**: dạng ra mắt đầu tiên là “Tướng mới”, dạng ra sau là “Dạng mới” (`NEW_FORM`, chỉ là nhãn
+  hiển thị, không lưu); so thứ tự bằng ngày ra mắt theo thị trường (ADR-053). Tướng chứa dạng không đánh dấu ra mắt:
+  Admin ẩn ô “Tướng mới ra mắt ở bản này” ở phần chung.
+- Wiki và Stream gộp thay đổi của các dạng và phần chung thành **một thẻ tướng**, mỗi dạng một phần có nhãn vai trò
+  (Xạ thủ, Pháp sư); số tướng thay đổi đếm theo tướng. Tên một dạng đứng riêng là tên tướng + nhãn dạng, không dùng tên
+  cũ của revision. Cấm/chọn trong thống kê giải đấu vẫn theo dạng.
