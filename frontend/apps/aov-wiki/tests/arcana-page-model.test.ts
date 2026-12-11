@@ -4,7 +4,6 @@ import { addArcana, type ArcanaPiece } from "@aov/ui/lib/arcana-page"
 import {
   byColor,
   colorsOf,
-  pageTotals,
   readArcanaPage,
   writeArcanaPage,
   type PageArcana,
@@ -39,16 +38,6 @@ test("a page written to the address reads back the same, and an edited link cann
   assert.deepEqual(readArcanaPage("red-attack*8,red-lifesteal*8,missing*3,green-pierce*x", ARCANA), [
     { id: "red-attack", count: 8 },
     { id: "red-lifesteal", count: 2 },
-  ])
-})
-
-test("the totals add every stat over its pieces, rounded as the game writes them, in the shared stat order", () => {
-  const page = built(["red-lifesteal", 7], ["red-attack", 3], ["purple-speed", 10])
-
-  assert.deepEqual(pageTotals(page, ARCANA), [
-    { key: "physical-attack", unit: null, value: 27.1 },
-    { key: "movement-speed", unit: "%", value: 10 },
-    { key: "physical-lifesteal", unit: "%", value: 3.5 },
   ])
 })
 

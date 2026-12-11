@@ -5,6 +5,8 @@ import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { gearKindOf } from "@aov/ui/components/gear-frame"
 import { LocalTime } from "@aov/ui/components/local-time"
+import { ArcanaTotals } from "@aov/ui/components/arcana-totals"
+import { arcanaPageTotals, type ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import {
   createEntityIndex,
@@ -93,6 +95,7 @@ function BuildRow({
   entities,
   index,
   tones,
+  arcanaStats,
 }: {
   heroCode: string
   build: PublicBuild
@@ -103,6 +106,7 @@ function BuildRow({
   entities: Entities
   index: EntityIndex
   tones: Tones
+  arcanaStats: ArcanaStatsOf
 }) {
   const { locale, href } = useWikiContext()
   const text = useWikiText()
@@ -147,9 +151,19 @@ function BuildRow({
             <dt>{labels.arcana}</dt>
             <dd>
               {build.arcana.length ? (
-                build.arcana.map((entry) =>
-                  piece("arcana", entry.arcanaId, true, <span className="wiki-build-count">×{entry.quantity}</span>),
-                )
+                <>
+                  {build.arcana.map((entry) =>
+                    piece("arcana", entry.arcanaId, true, <span className="wiki-build-count">×{entry.quantity}</span>),
+                  )}
+                  <ArcanaTotals
+                    totals={arcanaPageTotals(
+                      build.arcana.map((entry) => ({ id: entry.arcanaId, count: entry.quantity })),
+                      arcanaStats,
+                    )}
+                    locale={locale}
+                    className="wiki-build-arcana-totals"
+                  />
+                </>
               ) : (
                 <span className="wiki-build-missing">{text("Chưa có bảng ngọc", "No arcana page yet")}</span>
               )}
@@ -176,6 +190,7 @@ function BuildSourceBlock({
   entities,
   index,
   tones,
+  arcanaStats,
 }: {
   heroCode: string
   source: BuildSource
@@ -183,6 +198,7 @@ function BuildSourceBlock({
   entities: Entities
   index: EntityIndex
   tones: Tones
+  arcanaStats: ArcanaStatsOf
 }) {
   const { locale, options } = useWikiContext()
   const text = useWikiText()
@@ -244,6 +260,7 @@ function BuildSourceBlock({
             entities={entities}
             index={index}
             tones={tones}
+            arcanaStats={arcanaStats}
           />
         ))}
       </ol>
@@ -272,6 +289,7 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
   const builds = useQuery(heroBuildsQuery(heroCode, region))
   const references = useQuery(wikiReferencesQuery(scope))
   const enchantments = useQuery(warehouseCatalogQuery("enchantments", scope))
+  const arcana = useQuery(warehouseCatalogQuery("arcana", scope))
   const branchTone = useBranchTone()
   const settings = references.data
   const entities = useMemo(
@@ -292,6 +310,14 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
       ),
     [enchantments.data, branchTone],
   )
+  const arcanaStats = useMemo<ArcanaStatsOf>(() => {
+    const stats = new Map(
+      (arcana.data ?? []).flatMap((entry) =>
+        entry.kind === "arcana" ? [[entry.id, entry.content.stats ?? []] as const] : [],
+      ),
+    )
+    return (id) => stats.get(id)
+  }, [arcana.data])
   const sources = (builds.data?.sources ?? []).filter((source) => source.builds.length > 0)
   if (!sources.length) return null
 
@@ -312,6 +338,7 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
           entities={entities}
           index={index}
           tones={tones}
+          arcanaStats={arcanaStats}
         />
       ))}
     </section>

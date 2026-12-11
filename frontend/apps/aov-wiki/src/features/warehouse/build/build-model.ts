@@ -1,7 +1,7 @@
 import { BUILD_ITEM_SLOTS, fitBuildSlots, type BuildItemGroup } from "@aov/ui/lib/build-items"
 import { ITEM_STATS } from "@aov/ui/lib/item-description"
 import { isEmptyBuild, readBuildQuery, type BuildQuery } from "../../../lib/build-address.ts"
-import type { PageTotal } from "./arcana-page-model.ts"
+import type { ArcanaStat } from "@aov/ui/lib/arcana-totals"
 
 /** The parts of a build, in the order the game's Prepare screen lists them; the address names the open one (`part=`). */
 export const BUILD_PARTS = ["items", "enchantments", "arcana", "spell"] as const
@@ -98,7 +98,7 @@ const rounded = (value: number) => Math.round(value * 1000) / 1000
 /** The stats of the items and of the arcana page added up, one line per stat and unit, in the shared stat order. */
 export function buildTotals(
   itemStats: readonly (readonly { key: string; value: number; unit: string | null }[])[],
-  arcana: readonly PageTotal[],
+  arcana: readonly ArcanaStat[],
 ): BuildTotal[] {
   const totals = new Map<string, BuildTotal>()
   const add = (key: string, unit: string | null, value: number, from: "items" | "arcana") => {

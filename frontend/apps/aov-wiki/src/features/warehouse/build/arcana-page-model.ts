@@ -1,6 +1,6 @@
 import { ARCANA_PAGE_COLORS, fitArcanaPage, type ArcanaColorOf, type ArcanaPiece } from "@aov/ui/lib/arcana-page"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
-import { ITEM_STATS } from "@aov/ui/lib/item-description"
+import type { ArcanaStatsOf } from "@aov/ui/lib/arcana-totals"
 
 /** What the page needs to know of an arcana. */
 export type PageArcana = {
@@ -9,12 +9,16 @@ export type PageArcana = {
   stats: { key: string; value: number; unit: string | null }[]
 }
 
-export type PageTotal = { key: string; unit: string | null; value: number }
-
 /** The color of each arcana of the pool by its code, as the shared page rules ask for it. */
 export function colorsOf(arcana: readonly PageArcana[]): ArcanaColorOf {
   const colors = new Map(arcana.map((entry) => [entry.code, entry.color]))
   return (code) => colors.get(code)
+}
+
+/** The stats of each arcana of the pool by its code, for `arcanaPageTotals`. */
+export function statsOf(arcana: readonly PageArcana[]): ArcanaStatsOf {
+  const stats = new Map(arcana.map((entry) => [entry.code, entry.stats]))
+  return (code) => stats.get(code)
 }
 
 /**
@@ -54,23 +58,4 @@ export function readArcanaPage(value: string | null, arcana: readonly PageArcana
     return code && Number.isFinite(amount) ? [{ id: code, count: amount }] : []
   })
   return fitArcanaPage(pieces, colorsOf(arcana))
-}
-
-const STAT_ORDER = ITEM_STATS.map((stat) => stat.code)
-
-/** The page's stats added up, one line per stat and unit, in the order the shared stat list gives them. */
-export function pageTotals(page: readonly ArcanaPiece[], arcana: readonly PageArcana[]): PageTotal[] {
-  const totals = new Map<string, PageTotal>()
-  for (const piece of page) {
-    for (const stat of arcana.find((entry) => entry.code === piece.id)?.stats ?? []) {
-      const unit = stat.unit === "%" || stat.unit === "PERCENT" ? "%" : stat.unit
-      const id = `${stat.key}|${unit ?? ""}`
-      const total = totals.get(id) ?? { key: stat.key, unit, value: 0 }
-      totals.set(id, { ...total, value: total.value + stat.value * piece.count })
-    }
-  }
-  const rank = (key: string) => (STAT_ORDER.includes(key) ? STAT_ORDER.indexOf(key) : STAT_ORDER.length)
-  return [...totals.values()]
-    .map((total) => ({ ...total, value: Math.round(total.value * 1000) / 1000 }))
-    .sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key) || (a.unit ? 1 : 0) - (b.unit ? 1 : 0))
 }
