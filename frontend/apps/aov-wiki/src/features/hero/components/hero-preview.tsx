@@ -8,6 +8,8 @@ import type { HeroListItem } from "../../../lib/hero-api"
 import { HERO_DIFFICULTIES, HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { DIFFICULTY_WORDS, difficultyBand, difficultyLevel } from "@aov/ui/lib/hero-difficulty"
 import { heroPriceIn, type HeroPrice, type HeroStanding } from "../../../lib/hero-order"
+import type { Release } from "../../../lib/skin-release"
+import { releaseDateName } from "../../../components/release-names"
 import "./hero-preview.css"
 
 /** Ratings of the hero profile are on the game's ten-point scale. */
@@ -15,19 +17,22 @@ const DIFFICULTY_MAXIMUM = 10
 
 /**
  * A short look at a hero while the pointer rests on its card: roles, lanes, how hard it is, what it costs in gold and
- * vouchers and, when a confirmed ranking holds it, its tier and rates. It only helps a mouse, so the library offers it
+ * vouchers, when it came out and, when a confirmed ranking holds it, its tier and rates. It only helps a mouse, so the library offers it
  * on wide screens alone, and a card stays the way to the hero's page.
  */
 export function HeroPreview({
   hero,
   standing,
   price,
+  release,
   children,
 }: {
   hero: HeroListItem
   standing?: HeroStanding
   /** What the hero costs today in the market being read. */
   price?: HeroPrice
+  /** When the hero came out in the market being read. */
+  release?: Release
   children: ReactNode
 }) {
   const { locale } = useWikiContext()
@@ -89,6 +94,16 @@ export function HeroPreview({
             </div>
           )}
           <PreviewPrice price={price} locale={locale} />
+          {release && (
+            <div>
+              <dt>{wikiText(locale, "Ra mắt", "Released")}</dt>
+              <dd>
+                <time dateTime={release.releasedOn}>
+                  {releaseDateName(release, (vi, en) => wikiText(locale, vi, en), locale)}
+                </time>
+              </dd>
+            </div>
+          )}
         </dl>
         {rates && (
           <dl className="wiki-hero-preview-rates">

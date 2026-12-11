@@ -138,3 +138,31 @@ test("by vouchers, heroes of one amount follow their gold price, and a hero sold
     ["no price", ["c"]],
   ])
 })
+
+test("by release, the newest heroes come first in a run for each year, a year-only date closes its year", () => {
+  const day = (releasedOn: string, datePrecision: "DAY" | "MONTH" | "YEAR" = "DAY") => ({ releasedOn, datePrecision })
+  const runs = heroRuns(
+    [hero("airi"), hero("flowborn"), hero("yan"), hero("kaine"), hero("valhein"), hero("lauriel")],
+    "release",
+    {
+      ...options(),
+      releases: new Map([
+        ["flowborn", day("2026-04-08")],
+        ["yan", day("2026-11-01", "MONTH")],
+        ["airi", day("2017-06-01", "MONTH")],
+        ["kaine", day("2017-01-01", "YEAR")],
+        ["lauriel", day("2017-09-12")],
+      ]),
+      undated: "Chưa rõ ngày",
+    },
+  )
+  assert.deepEqual(
+    runs.map((run) => [run.label, run.labelKind, run.heroes.map((h) => h.code)]),
+    [
+      ["2026", "year", ["yan", "flowborn"]],
+      ["2017", "year", ["lauriel", "airi", "kaine"]],
+      ["Chưa rõ ngày", "word", ["valhein"]],
+    ],
+  )
+  assert.equal(heroSortOf("release"), "release")
+})

@@ -26,6 +26,7 @@ import { heroAppearance } from "../model/hero-appearance"
 import { HeroHandbook, HeroStage } from "../components/hero-handbook"
 import { HeroSpotlight } from "../components/hero-video-hub"
 import { HeroPriceTag } from "../../../components/hero-shop"
+import { HeroReleaseTag } from "../../../components/hero-release-tag"
 import { HERO_POSITIONS, HERO_ROLES, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { HeroGlyph } from "../../../components/hero-glyph"
 import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
@@ -181,6 +182,7 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         )}
         <div className="wiki-hero-role-extras">
           <HeroPriceTag heroId={gameplay.id} fallbackHeroId={form ? hero.id : undefined} />
+          <HeroReleaseTag heroId={gameplay.id} fallbackHeroId={form ? hero.id : undefined} />
         </div>
       </div>
     </>

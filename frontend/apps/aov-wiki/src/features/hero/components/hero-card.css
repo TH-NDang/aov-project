@@ -119,6 +119,14 @@
 .wiki-hero-card-price > span:first-child {
   color: var(--aov-text);
 }
+.wiki-hero-card-price[data-release] > span {
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-hero-card-price[data-release] svg {
+  flex: none;
+  color: var(--aov-accent);
+}
 .wiki-hero-card-note {
   grid-column: 1 / -1;
   color: var(--aov-muted);

@@ -162,6 +162,11 @@ export const publishingKeys = {
   shopCaptures: (heroCode: Maybe) => ["shop-captures", heroCode] as const,
   captureSets: ["patch-capture-sets"] as const,
   shop: (heroId: string, region: string) => ["hero-shop", heroId, region] as const,
+  /** When the hero and each of its skins came out in a market (ADR-053). */
+  releases: (heroId: string, region: string) => ["hero-releases", heroId, region] as const,
+  marketReleases: (region: string) => ["hero-releases", "market", region] as const,
+  /** The start of every release read, hero and market alike, for one invalidation after a change. */
+  allReleases: ["hero-releases"] as const,
   additionalNotes: (variantId: string, locale: string) => ["patch-additional-notes", variantId, locale] as const,
   patchSources: (variantId: string) => ["patch-sources", variantId] as const,
   sourceCoverage: ["source-coverage"] as const,
@@ -215,6 +220,54 @@ export interface HeroShop {
   skinHistory: SkinAcquisition[]
 }
 
+/** How much of a release date is known; a month or a year is stored as its first day (ADR-053). */
+export type ReleasePrecision = "DAY" | "MONTH" | "YEAR"
+/**
+ * What a source of a release date is: the market's own patch notes, another official post or an official video can
+ * carry the date; a cross-check (another market, a fan wiki) is only kept to compare (ADR-053).
+ */
+export type ReleaseSourceKind = "PATCH_NOTE" | "OFFICIAL_POST" | "OFFICIAL_VIDEO" | "CROSS_CHECK" | "OTHER"
+/** A place a release date was read, with a short note of what it shows. */
+export interface ReleaseSource {
+  kind: ReleaseSourceKind
+  url: string
+  note?: string | null
+}
+/** When the hero (no skin key) or one of its skins came out in a market. */
+export interface ReleaseDate {
+  heroId: string
+  skinKey?: string | null
+  releasedOn: string
+  datePrecision: ReleasePrecision
+  /** The source the date rests on first, then those that only confirm or contradict it. */
+  sources: ReleaseSource[]
+  note?: string | null
+  /** When an editor checked it against its sources; none while it waits for review. */
+  reviewedAt?: string | null
+  version: number
+  updatedAt: string
+}
+export interface HeroReleases {
+  region: string
+  hero?: ReleaseDate | null
+  skins: ReleaseDate[]
+}
+/** Every recorded release of a market, for the review list. */
+export interface MarketReleases {
+  region: string
+  items: ReleaseDate[]
+}
+export interface SaveReleaseDate {
+  releasedOn: string
+  datePrecision: ReleasePrecision
+  sources: ReleaseSource[]
+  note: string | null
+  /** Whether the editor checked the date against its sources; it waits for review otherwise. */
+  reviewed: boolean
+  /** The version read; none for a first date. */
+  expectedVersion: number | null
+}
+
 /** The hero in the latest confirmed ranked snapshot readers see (ADR-025, ADR-029); `null` parts were not found. */
 export type { HeroRankingReading }
 
@@ -242,6 +295,9 @@ export interface PatchSource {
   /** Code of the market that published the page, when the editor gave one. */
   region?: string | null
 }
+
+const releasePath = (heroId: string, skinKey: string | null) =>
+  `/admin/heroes/${heroId}/releases/${skinKey ? `skins/${encodeURIComponent(skinKey)}` : "hero"}`
 
 export function createPublishingApi(request: Request) {
   const send = <T>(path: string, method: string, value?: unknown) =>
@@ -273,6 +329,27 @@ export function createPublishingApi(request: Request) {
         "PUT",
         value,
       ),
+    releases: (heroId: string, region: string) =>
+      request<HeroReleases>(`/admin/heroes/${heroId}/releases?region=${region}`),
+    /** Saves when the hero came out, or one of its skins when a skin key is given. */
+    saveRelease: (heroId: string, skinKey: string | null, region: string, value: SaveReleaseDate) =>
+      send<ReleaseDate>(`${releasePath(heroId, skinKey)}?region=${region}`, "PUT", value),
+    marketReleases: (region: string, signal?: AbortSignal) =>
+      request<MarketReleases>(`/admin/hero-releases?region=${region}`, signal ? { signal } : undefined),
+    /** Marks a release checked against its sources, or sends it back to wait for review. */
+    reviewRelease: (
+      heroId: string,
+      skinKey: string | null,
+      region: string,
+      reviewed: boolean,
+      expectedVersion: number,
+    ) =>
+      send<ReleaseDate>(`${releasePath(heroId, skinKey)}/review?region=${region}`, "PUT", {
+        reviewed,
+        expectedVersion,
+      }),
+    deleteRelease: (heroId: string, skinKey: string | null, region: string, expectedVersion: number) =>
+      send<void>(`${releasePath(heroId, skinKey)}?region=${region}&expectedVersion=${expectedVersion}`, "DELETE"),
     deleteShopPrice: (heroId: string, region: string, capturedOn: string) =>
       send<void>(`/admin/heroes/${heroId}/shop/prices/${capturedOn}?region=${region}`, "DELETE"),
     deleteSkinAcquisition: (heroId: string, skinKey: string, region: string, capturedOn: string) =>

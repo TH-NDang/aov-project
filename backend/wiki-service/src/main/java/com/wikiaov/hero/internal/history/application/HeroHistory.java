@@ -12,6 +12,7 @@ import com.wikiaov.hero.internal.history.persistence.HeroHistoryEntryRepository;
 import com.wikiaov.hero.internal.history.persistence.entity.HeroHistoryEntry;
 import com.wikiaov.hero.internal.history.persistence.entity.HeroHistoryImage;
 import com.wikiaov.hero.internal.history.persistence.entity.HeroHistoryText;
+import com.wikiaov.hero.internal.release.application.HeroReleases;
 import com.wikiaov.media.MediaAssetReference;
 import com.wikiaov.media.MediaAssets;
 import com.wikiaov.media.MediaSemanticType;
@@ -55,17 +56,19 @@ public class HeroHistory {
     private final HeroQueries queries;
     private final MediaAssets media;
     private final GameplayContexts contexts;
+    private final HeroReleases releases;
     private final CurrentActor actors;
     private final AuditLog audit;
     private final Clock clock;
 
     public HeroHistory(HeroHistoryEntryRepository entries, HeroStore store, HeroQueries queries, MediaAssets media,
-            GameplayContexts contexts, CurrentActor actors, AuditLog audit, Clock clock) {
+            GameplayContexts contexts, HeroReleases releases, CurrentActor actors, AuditLog audit, Clock clock) {
         this.entries = entries;
         this.store = store;
         this.queries = queries;
         this.media = media;
         this.contexts = contexts;
+        this.releases = releases;
         this.actors = actors;
         this.audit = audit;
         this.clock = clock;
@@ -90,8 +93,11 @@ public class HeroHistory {
                 entry.getSortOrder(), entry.getVersion(), entry.getUpdatedAt())).toList());
     }
 
-    /** The moments of a hero readers can open, in the requested language with the usual fallback. */
-    public HeroHistoryView.Public published(UUID heroId, String locale) {
+    /**
+     * The moments of a hero readers can open, in the requested language with the usual fallback, and the hero's release
+     * in the market read.
+     */
+    public HeroHistoryView.Public published(UUID heroId, String locale, String region) {
         if (!CatalogLocales.isValid(locale)) {
             throw HeroValidation.badQuery("Use a locale such as vi-VN or en-US.");
         }
@@ -117,7 +123,7 @@ public class HeroHistory {
                     entry.getDatePrecision(), entry.getPatchVariantId(), entry.getFormerName(), entry.getSourceUrl(),
                     text.getLocale(), text.getTitle(), text.getBody(), images));
         }
-        return new HeroHistoryView.Public(items);
+        return new HeroHistoryView.Public(items, releases.publishedHero(heroId, region));
     }
 
     @Transactional

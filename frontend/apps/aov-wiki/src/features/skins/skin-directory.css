@@ -334,6 +334,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* Five choices in two columns: the last one takes the whole row rather than stand alone. */
+.wiki-skin-sheet-choices[data-count="5"] > button:last-child {
+  grid-column: 1 / -1;
+}
 .wiki-skin-sheet-choices > button {
   min-height: 44px;
   border: 1px solid var(--aov-line);

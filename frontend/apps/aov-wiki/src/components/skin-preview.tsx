@@ -14,6 +14,8 @@ import { SkinVideoList, useSkinVideos } from "./videos/subject-videos"
 import { VideoPlayer } from "./videos/video-player"
 import type { SkinBadge, SkinEntry } from "../lib/skin-api"
 import { SkinIcon } from "./skin-icon"
+import { releaseDateName } from "./release-names"
+import { WikiIcon } from "./wiki-icon"
 import "./skin-preview.css"
 
 export const skinId = (skin: SkinEntry) => `${skin.heroId}:${skin.skinKey}`
@@ -409,6 +411,29 @@ export function SkinPreview({
                     <dd>
                       <SkinBadgeImage key={skin.badge.icon?.currentVersion?.url} badge={skin.badge} />
                       <span>{skin.badge.name}</span>
+                    </dd>
+                  </div>
+                )}
+                {skin.release && (
+                  <div>
+                    <dt>{text("Ra mắt", "Released")}</dt>
+                    {/* An element, not bare text: rows whose value holds no element are hidden (see the stylesheet). */}
+                    <dd>
+                      <time dateTime={skin.release.releasedOn}>
+                        {releaseDateName(skin.release, text, scope.locale)}
+                      </time>
+                      {/* The official page or video the date rests on, so a reader can check it. */}
+                      {skin.release.sourceUrl && (
+                        <a
+                          className="wiki-skin-preview-source"
+                          href={skin.release.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {text("Nguồn", "Source")}
+                          <WikiIcon name="external" size={12} />
+                        </a>
+                      )}
                     </dd>
                   </div>
                 )}

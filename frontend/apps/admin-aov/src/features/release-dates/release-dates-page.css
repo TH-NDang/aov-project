@@ -1,0 +1,28 @@
+/* The review list of release dates: state and subject filters, then one card per hero, form or skin. */
+.rel-page-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.rel-page-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rel-page-empty {
+  border: 1px dashed var(--border);
+  border-radius: var(--aov-radius-card);
+  padding: 1.5rem 1rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+@media (max-width: 899.98px) {
+  /* Each filter row scrolls on its own so the counts stay readable on a phone. */
+  .rel-page-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

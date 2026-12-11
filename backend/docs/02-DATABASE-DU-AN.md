@@ -798,6 +798,44 @@ tối đa 2000 ký tự. `hero.hero_history_image`: ảnh của dấu ấn theo 
 `media.media_asset`, không trùng trong một dấu ấn) và `label` tối đa 80 ký tự. Hai bảng xóa theo dấu ấn
 (`ON DELETE CASCADE`).
 
+### Ngày ra mắt của tướng và trang phục
+
+`hero.hero_release` (migration `V110`, [ADR-053](adr/ADR-053-ngay-ra-mat-tuong-va-trang-phuc.md)): tướng và từng trang
+phục ra mắt khi nào ở một thị trường. Đây là dữ liệu biên tập như cửa hàng: sửa là có hiệu lực ngay, không đi theo patch.
+
+| Column | Type |
+|---|---|
+| id | UUID PK |
+| hero_id | UUID NOT NULL, FK → `hero.hero(id)` |
+| skin_key | VARCHAR(64) NULL — null là ngày ra mắt của chính tướng; có giá trị thì FK `(hero_id, skin_key)` → `hero.hero_skin` |
+| region_code | VARCHAR(16) NOT NULL — mã thị trường (`VN`, `TW`…), chữ in hoa |
+| released_on | DATE NOT NULL — ngày 1 của tháng hoặc năm khi chỉ biết tới tháng, năm (CHECK) |
+| date_precision | VARCHAR(8): `DAY`, `MONTH`, `YEAR` |
+| note | VARCHAR(500) NULL — ghi chú nội bộ, không ra API công khai |
+| reviewed_at | TIMESTAMPTZ NULL — lúc biên tập viên đã đối chiếu ngày với nguồn; null là còn chờ duyệt |
+| reviewed_by_issuer, reviewed_by_subject | TEXT NULL — người duyệt, cùng có hoặc cùng null với `reviewed_at` (CHECK) |
+| lock_version | BIGINT NOT NULL — client thấy là `version` / `expectedVersion` |
+| created_at, updated_at | TIMESTAMPTZ |
+| updated_by_issuer, updated_by_subject | TEXT |
+
+Mỗi tướng, trang phục và thị trường có một dòng (`UNIQUE NULLS NOT DISTINCT (hero_id, skin_key, region_code)`), nên
+dòng của chính tướng (`skin_key` null) cũng chỉ có một. Index `(region_code, hero_id)` phục vụ danh mục trang phục đọc
+một thị trường. Sửa ghi audit `HERO_RELEASE` (một aggregate làm mới cache danh mục). Tướng nhiều dạng ghi ngày cho
+từng dạng (`hero_id` của dạng), tướng chứa các dạng không có dòng riêng.
+
+`hero.hero_release_source`: những nơi đọc được ngày, theo thứ tự biên tập viên xếp (nguồn chính trước, nguồn đối chiếu
+sau).
+
+| Column | Type |
+|---|---|
+| release_id | UUID NOT NULL, FK → `hero.hero_release(id)` ON DELETE CASCADE |
+| position | INTEGER NOT NULL ≥ 0 |
+| kind | VARCHAR(16): `PATCH_NOTE` (bài cập nhật), `OFFICIAL_POST` (bài viết chính thức khác), `OFFICIAL_VIDEO` (video kênh chính thức), `CROSS_CHECK` (khu vực khác, wiki người chơi: chỉ để đối chiếu), `OTHER` |
+| url | TEXT NOT NULL — link http(s), tối đa 2048 ký tự |
+| note | VARCHAR(200) NULL — nguồn cho thấy gì (tên video, mục trong bài) |
+
+PK `(release_id, position)`. Wiki chỉ hiện nguồn đầu tiên không phải `CROSS_CHECK`.
+
 `UNIQUE(hero_id, asset_id)`. Sửa và xóa được; xóa chỉ bỏ liên kết, ảnh vẫn ở media.
 
 ---
