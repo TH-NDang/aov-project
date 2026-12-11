@@ -441,11 +441,7 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   thì chế độ đang mở có ảnh) phủ bên phải, bên trái tan vào trang. Trên wide chân phải có một dòng nhỏ trên nền mờ ghi
   "Có cẩm nang" và tên chế độ, bấm vào thì mở chế độ đó. Trên điện thoại banner trải sát hai mép dưới thanh đầu trang
   trong suốt, thanh đã ghi tên trang.
-- Rồi hàng "Đang mở" (`ModesRail`, `modes-rail.tsx`): các chế độ chơi được lúc này, thẻ ngang 16:9 có ảnh, viên ghi
-  thời hạn mở theo lời game (và "Cẩm nang" nếu có) ở góc trên, tên và thời lượng ở chân. Hàng cuộn ngang, dừng từng thẻ;
-  wide có hai nút tròn cạnh tiêu đề để lùi, tiến; điện thoại vuốt, mỗi thẻ gần hết bề ngang, thẻ sau ló ra ở mép. Hàng
-  chỉ hiện khi không tìm và không lọc.
-- Cuối là "Tất cả chế độ": ô tìm (`q`) và chip lọc (`loc`: Đang mở, PVP, Giải trí, Có cẩm nang) trên một hàng, rồi các
+- Rồi đến "Tất cả chế độ": ô tìm (`q`) và chip lọc (`loc`: Đang mở, PVP, Giải trí, Có cẩm nang) trên một hàng, rồi các
   nhóm PVP và Chế độ giải trí (tên nhóm chữ hoa nhỏ màu xám) dạng tường ghép (`ModesWall`, `modes-wall.tsx`). Chế độ có
   ảnh và không tạm đóng là ô rộng hai cột, ảnh tối dần từ bên trái, tên, thời lượng, tình trạng; chế độ tạm đóng, chưa mở
   khóa hoặc chưa có ảnh là ô vuông nhỏ một cột với dấu tròn (ổ khóa khi chưa mở khóa), bóng ảnh nhạt màu nếu có. Lưới 6
@@ -456,7 +452,9 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
   tên lớn chữ sáng và thời lượng · số người · tình trạng; nút nguồn ảnh ở góc dưới phải. Trên điện thoại banner trải sát
   hai mép, ảnh chạy lên sau thanh đầu trang trong suốt (thanh mờ dần khi cuộn), kết thúc bằng đường kẻ xám có viên đá.
   Chế độ chưa có ảnh dùng dấu mục mờ trên nền vàng tối. Ở các tab cẩm nang ngoài Tổng quan, banner thấp lại (148px trên
-  wide) để công cụ bắt đầu gần đầu trang.
+  wide) để công cụ bắt đầu gần đầu trang. Chế độ có video thì góc trên phải banner (Tổng quan) có thẻ video nổi bật
+  (`ModeSpotlight`, `mode-videos.tsx`): video giới thiệu đầu tiên, không có thì video đầu tiên phát được, khung vàng mảnh,
+  bấm là mở trình xem; wide rộng 248px kèm dòng `N video` đưa xuống khối Video, điện thoại nhỏ 132px dưới thanh đầu trang.
 - Chế độ có cẩm nang có hàng tab dính dưới header (`/modes/:code/:tab`) trên nền thanh tối với đường kẻ vàng; tab đang
   mở sáng vàng từ dưới lên, đứng trên vạch vàng có viên đá (`GuideTabs`, `guide-tabs.tsx`). Trên điện thoại chín tab
   không vừa một hàng: hàng cuộn ngang, mờ dần ở mép phải, tab đang mở được cuộn vào tầm nhìn, và cuối thanh có nút bốn ô
@@ -465,7 +463,10 @@ Dưới 900px trang dùng bố cục compact, từ 900px dùng bố cục wide. 
 - Tổng quan gồm giới thiệu, một câu nêu những gì Wiki chưa ghi nhận, nguồn, và khung nhỏ các thông tin còn lại (ngày
   ghi nhận, thời gian mở, phiên bản cẩm nang, ghi chú; nhóm, thời lượng, số người, tình trạng đã có trên banner) trên một tấm nền, hai cột
   trên wide, ô hai cột trên điện thoại. Luật chơi chia nhóm (tên nhóm chữ hoa nhỏ màu chữ mờ trên đường kẻ xám, gấp theo nhóm trên điện
-  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Rồi tướng, vật phẩm riêng khi có. Chế độ ít dữ
+  thoại); với chế độ có cẩm nang, "Luật chơi đầy đủ" là một dòng tiêu đề chữ sáng dưới một đường kẻ xám mờ dần, bấm để mở. Rồi tướng, vật phẩm riêng khi có.
+  Khối `Video` (`ModeVideos`) đứng ngay sau giới thiệu và lối vào bản đồ; chế độ có cẩm nang đặt nó sau phần tổng quan
+  cẩm nang, trước luật chơi. Khối này xếp video giới thiệu trước rồi đến cách chơi (khác trang tướng), nên thẻ trên banner
+  luôn là video đầu tiên khi mở khung xem. Chế độ ít dữ
   liệu có thêm bốn chế độ khác cùng nhóm để đi tiếp. Mọi tab dùng địa chỉ của chế độ làm canonical; chỉ trang chế độ được
   prerender.
 - Cẩm nang Cờ Liên quân có các tab Tổng quan, Quân cờ, Phe & Nghề, Trang bị, Chúc phúc, Nhiệm vụ, Đội hình, Xếp đội hình,
@@ -495,12 +496,20 @@ năng` nằm trong kỹ năng đang chọn (xem Chi tiết Tướng).
 - Trang phục: danh sách video nằm trong cột thông tin của trình xem. Bấm phát thì video thay ảnh ở khu vực ảnh; chuyển
   sang trang phục khác thì quay về ảnh.
 - Kho trang bị: khối `Video` ở chi tiết mục, trước phần thay đổi.
+- Chế độ chơi: thẻ video nổi bật trên banner và khối `Video` ở Tổng quan (xem Chế độ chơi).
 - Trên wide video là thẻ theo lưới, số cột chọn để hàng cuối không còn một thẻ lẻ; trên compact là hàng dọc, ảnh bên
   trái, hiện 3 mục đầu.
-- Bấm một thẻ mở trình xem lớn phủ lên trang: player, thông tin, nút Trước/Tiếp, phím ← → và danh sách phát gồm các video
-  đang lọc. Trang bên dưới không xê dịch. Trên điện thoại là drawer với player giữ ở trên cùng. Khi YouTube hoặc tệp video
-  phát hết thì tự sang video kế, tắt được ở danh sách phát và được nhớ trên trình duyệt. Trình xem trang phục vẫn phát ở
-  khu vực ảnh và sang video kế tương tự.
+- Bấm một thẻ mở trình xem lớn phủ lên trang, trong khung thép cắt góc như các bảng khác của Wiki (`VideoTheater`). Đầu
+  khung: tên khối trên tấm biển hai đầu vát, nút ‹ › với số thứ tự video (`3/10`) và nút đóng. Player nằm trong ổ tối viền
+  vàng mảnh; dưới player là loại video, tên, kênh, ngày đăng, thời lượng (`MetaFacts` dạng biểu tượng) và nút `Mở trên
+  YouTube`. Cột phải là danh sách phát gồm các video đang lọc, gom theo loại (loại gặp trước đứng trước) và đánh số;
+  nút ‹ ›, phím ← → và tự phát đều đi theo đúng thứ tự đó. Video đang phát sáng viền vàng, thay số bằng ba vạch nhảy;
+  tên dài hiện tối đa ba dòng. Danh sách từ ba video trở xuống chỉ cao bằng các dòng của nó. Đóng trình xem thì con trỏ
+  bàn phím về lại thẻ của video vừa xem (hoặc nút đã mở nó); trang chỉ cuộn khi thẻ đó là thẻ khác và nằm ngoài màn
+  hình. Trang bên dưới không xê dịch. Trên điện thoại là drawer: đầu khung (tên, nút ‹ ›) và player giữ ở trên cùng,
+  danh sách nằm dưới phần thông tin. Tấm biển ở trang chế độ chơi ghi tên chế độ. Khi YouTube hoặc tệp video phát hết
+  thì tự sang video kế; công tắc `Tự phát tiếp` ở đầu danh sách phát, được nhớ trên trình duyệt. Trình xem trang phục
+  vẫn phát ở khu vực ảnh và sang video kế tương tự.
 - Video đang mở nằm trong địa chỉ dạng `?video=<id>`, nên chia sẻ được liên kết và nút Back đóng trình xem.
 - Thẻ video chỉ tải ảnh xem trước; player được tạo khi bấm phát. Phát được YouTube,
   Facebook, TikTok, Twitch và tệp video (xem `@aov/ui/lib/video-playback`). Video dọc như TikTok, reel hiển thị theo

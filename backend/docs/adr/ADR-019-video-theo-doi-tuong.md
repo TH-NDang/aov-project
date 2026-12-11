@@ -93,3 +93,14 @@ Chủ dự án thấy mỗi kỹ năng có ô thêm video và chỗ hiện riên
 
 Patch variant thành đối tượng `PATCH`, với ba mục đích `PATCH_PREVIEW`, `PATCH_OVERVIEW`, `PATCH_REVIEW`; video thêm
 thời điểm đăng và ngôn ngữ. Video từng tướng sau cập nhật vẫn là video của tướng với `PATCH_CHANGE`. Chi tiết ở ADR-038.
+
+## Sửa đổi 09/12/2026: video của chế độ chơi
+
+Chủ dự án muốn mỗi chế độ chơi có video minh họa cách chơi. Chế độ chơi thành đối tượng `GAME_MODE` (V108), gắn theo
+id chế độ, không có `subject_key` hay patch; mục đích hợp lệ là `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `OTHER`.
+Ghi cần `gamemode:write`, công khai cần thêm `gamemode:publish`. Module `gamemode` cung cấp `VideoSubjectProvider`, tên
+lấy từ revision mới nhất kể cả nháp để chế độ chưa xuất bản vẫn chọn được trong admin.
+
+Chọn video: kênh chính thức của Garena Việt Nam trước, rồi nhà sáng tạo có tiếng đã có trên athahub; chỉ nhận video
+nhúng được và tiêu đề nói đúng chế độ. Wiki hiện video giới thiệu (hoặc video đầu tiên) ở góc ảnh bìa tab Tổng quan
+và mục Video trong trang chế độ.

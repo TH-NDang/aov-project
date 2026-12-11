@@ -110,7 +110,9 @@ public final class GameModeViews {
     ) {
     }
 
+    /** A published mode; {@code id} is what its videos are attached to. */
     public record PublicMode(
+            UUID id,
             String code,
             String contentLocale,
             Instant publishedAt,

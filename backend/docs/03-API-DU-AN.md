@@ -3511,9 +3511,11 @@ GET `/api/wiki/v1/videos` (công khai)
   `patchVariantId` là variant đó (thường là video của tướng), theo `publishedOn` rồi `publishedAt` cũ trước, dòng không
   có ngày xếp cuối. Client tự chia trước và sau phát hành theo `markets` của patch.
 - Mỗi dòng có thêm `publishedAt` (thời điểm đăng) và `locale` (ngôn ngữ của video) khi biết.
+- `subjectKind=GAME_MODE` (09/12/2026, V108) nhận id chế độ chơi (trường `id` của GET `/game-modes/{code}`) và trả
+  video giới thiệu, hướng dẫn cách chơi của chế độ đó; mục đích hợp lệ: `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `OTHER`.
 
 Các API quản trị đều cần `catalog:read`. Ghi cần `hero:write` (tướng, trang phục), `item:write`,
-`enchantment:write`, `arcana:write`, `spell:write` hoặc `patch:write` (video của patch). Đưa video vào hoặc ra khỏi `PUBLISHED` cần thêm
+`enchantment:write`, `arcana:write`, `spell:write`, `patch:write` (video của patch) hoặc `gamemode:write` (video của chế độ chơi). Đưa video vào hoặc ra khỏi `PUBLISHED` cần thêm
 capability `:publish` tương ứng; thiếu quyền trả 403.
 
 GET `/api/wiki/v1/admin/videos`
@@ -3523,7 +3525,8 @@ GET `/api/wiki/v1/admin/videos`
 
 GET `/api/wiki/v1/admin/videos/subjects`
 - Query: `locale`, mặc định `vi-VN`. Trả `{items: [{kind, id, key, code, name, aliases}]}` cho mọi mục có thể
-  gắn video, kể cả mọi patch variant (`kind=PATCH`, `code` là mã patch, `name` là tiêu đề patch). `aliases` gồm tên cũ và mã cũ, dùng để so khớp dữ liệu nhập.
+  gắn video, kể cả mọi patch variant (`kind=PATCH`, `code` là mã patch, `name` là tiêu đề patch) và mọi chế độ chơi
+  (`kind=GAME_MODE`, `code` là mã chế độ, `name` lấy từ revision mới nhất kể cả nháp). `aliases` gồm tên cũ và mã cũ, dùng để so khớp dữ liệu nhập.
 
 POST `/api/wiki/v1/admin/videos` và PUT `/api/wiki/v1/admin/videos/{id}`
 - Body: `subjectKind`, `subjectId`, `subjectKey`, `purpose`, `title`, `note`, `url`, `startSeconds`,
@@ -3564,8 +3567,8 @@ GET `/api/wiki/v1/game-modes`
   `art`, `hasGuide`, `hasMap`.
 
 GET `/api/wiki/v1/game-modes/{code}`
-- Trả chế độ đã xuất bản: card + `rules`, `heroes`, `specialItems`, `sources`, `publishedAt`. 404 khi chưa
-  xuất bản.
+- Trả chế độ đã xuất bản: `id` (09/12/2026, dùng để đọc video của chế độ) + card + `rules`, `heroes`,
+  `specialItems`, `sources`, `publishedAt`. 404 khi chưa xuất bản.
 
 GET `/api/wiki/v1/game-modes/{code}/map`
 - Trả bản đồ chiến trường đã xuất bản: `{modeCode, modeName, contentLocale, revisionId, publishedAt, content,

@@ -2182,7 +2182,7 @@ Migration V047 tạo schema `video` và bảng `video.subject_video`, thuộc mo
 | Cột | Ý nghĩa |
 |---|---|
 | `id` | UUID |
-| `subject_kind` | `HERO`, `SKIN`, `ITEM`, `ENCHANTMENT`, `ARCANA`, `SPELL`, `PATCH` (từ V091; `SKILL` bỏ từ V083) |
+| `subject_kind` | `HERO`, `SKIN`, `ITEM`, `ENCHANTMENT`, `ARCANA`, `SPELL`, `PATCH` (từ V091), `GAME_MODE` (từ V108; `SKILL` bỏ từ V083) |
 | `subject_id` | Định danh mục; với `SKIN` là định danh tướng, với `PATCH` là định danh variant |
 | `subject_key` | Khóa trang phục; bắt buộc với `SKIN` và phải null với loại khác |
 | `purpose` | `INTRO`, `GUIDE_BASIC`, `GUIDE_ADVANCED`, `SKILL_DEMO`, `SKIN_SHOWCASE`, `SKIN_TRAILER`, `LORE`, `PATCH_CHANGE`, `PATCH_PREVIEW`, `PATCH_OVERVIEW`, `PATCH_REVIEW`, `OTHER` |
@@ -2214,6 +2214,10 @@ Migration V091 (28/11/2026, ADR-038) thêm loại `PATCH` và ba mục đích `P
 `TIMESTAMPTZ` và `locale VARCHAR(35)`, ràng buộc `subject_video_patch_names_itself` (`subject_kind <> 'PATCH' OR
 patch_variant_id = subject_id`) và chỉ mục một phần `subject_video_patch_idx (patch_variant_id, status) WHERE
 patch_variant_id IS NOT NULL` cho trang patch.
+
+Migration V108 (09/12/2026) thêm loại `GAME_MODE` vào `subject_video_subject_kind_check`: `subject_id` là
+`gamemode.game_mode.id`, `subject_key` null, `patch_variant_id` null. Module `gamemode` xác nhận chế độ khi ghi.
+V109 thêm sẵn các video giới thiệu, hướng dẫn chế độ chơi đã chọn từ kênh chính thức và nhà sáng tạo (bỏ qua dòng đã có).
 
 ## Chế độ chơi và Cờ Liên quân — V057 (ADR-023)
 
