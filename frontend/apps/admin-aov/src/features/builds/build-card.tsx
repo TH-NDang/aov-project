@@ -3,9 +3,13 @@ import { BadgeCheck, ExternalLink, Flag, Pencil, X } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { Switch } from "@aov/ui/components/switch"
 import { Textarea } from "@aov/ui/components/textarea"
+import { BuildFitNotes } from "@aov/ui/components/build-fit-notes"
+import { useKeptFits } from "@aov/ui/hooks/use-kept-fits"
+import { buildFitWarnings } from "@aov/ui/lib/build-fit"
 import { itemFits } from "@aov/ui/lib/build-items"
 import { cn } from "@aov/ui/lib/utils"
 import { errorMessage } from "@/lib/api/errors"
+import type { BuildFitFacts } from "./use-build-fit"
 import { useSourceUrl } from "../files/source-links"
 import type { Build } from "./builds-api"
 import {
@@ -36,9 +40,51 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+/** What looks out of place for the hero in a build (ADR-054); each warning can be kept as it is, in this browser. */
+function FitNotes({
+  draft,
+  hero,
+  fit,
+  scope,
+}: {
+  draft: BuildDraft
+  hero: FitHero
+  fit: BuildFitFacts
+  scope: string
+}) {
+  const { kept, keep, showKept } = useKeptFits(scope)
+  if (!fit.ready) return null
+  const warnings = buildFitWarnings({
+    kit: fit.kit(hero.code),
+    items: draft.items.map(fit.code),
+    itemOf: fit.item,
+    arcana: draft.arcana.map((entry) => ({ code: fit.code(entry.arcanaId) })),
+    arcanaOf: fit.arcana,
+    spellCode: fit.code(draft.spellId) ?? null,
+  })
+  return (
+    <BuildFitNotes
+      className="type-body"
+      warnings={warnings}
+      names={fit.names(hero.name)}
+      kept={kept}
+      onKeep={keep}
+      onShowKept={showKept}
+    />
+  )
+}
+
+/** The hero a build is for, as the warnings name it. */
+export interface FitHero {
+  code: string | null
+  name: string
+}
+
 function Editor({
   build,
   references,
+  fit,
+  hero,
   saving,
   error,
   onCancel,
@@ -46,6 +92,8 @@ function Editor({
 }: {
   build: Build
   references: BuildReferences
+  fit: BuildFitFacts
+  hero: FitHero
   saving: boolean
   error: string | null
   onCancel: () => void
@@ -100,6 +148,7 @@ function Editor({
           onChange={(spellId) => set({ spellId })}
         />
       </Row>
+      <FitNotes draft={draft} hero={hero} fit={fit} scope={`build:${build.id}`} />
       <label className="grid gap-1.5">
         <span className="type-label text-muted-foreground">Ghi chú</span>
         <Textarea value={draft.note} rows={2} onChange={(event) => set({ note: event.target.value })} />
@@ -177,6 +226,8 @@ export function BuildCard({
   build,
   sameAs,
   references,
+  fit,
+  hero,
   withArcana,
   canWrite,
 }: {
@@ -184,6 +235,8 @@ export function BuildCard({
   build: Build
   sameAs: number | undefined
   references: BuildReferences
+  fit: BuildFitFacts
+  hero: FitHero
   /** Whether the hero's builds have an arcana page at all, so the part is shown on every one of them. */
   withArcana: boolean
   canWrite: boolean
@@ -257,6 +310,8 @@ export function BuildCard({
               key={build.version}
               build={build}
               references={references}
+              fit={fit}
+              hero={hero}
               saving={review.isPending}
               error={error}
               onCancel={() => setEditing(false)}
@@ -265,6 +320,7 @@ export function BuildCard({
           ) : (
             <>
               <BuildParts parts={draftOf(build)} references={references} withArcana={withArcana} />
+              <FitNotes draft={draftOf(build)} hero={hero} fit={fit} scope={`build:${build.id}`} />
               {build.note && <p className="type-body text-muted-foreground">{build.note}</p>}
               {error && <p className="type-body text-destructive">{error}</p>}
             </>

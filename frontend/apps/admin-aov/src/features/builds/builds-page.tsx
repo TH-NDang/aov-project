@@ -21,6 +21,7 @@ import { RESULT_LABELS, heroRows, nextHeroToReview, openBuilds, sameAs, type Her
 import { BuildCard } from "./build-card"
 import { BuildWikiPreview } from "./build-wiki-preview"
 import { useBuildReferences } from "./build-references"
+import { useBuildFit } from "./use-build-fit"
 import { ImportDialog } from "./import-dialog"
 import { useBuildCapture, useBuildCaptures, useCaptureActions } from "./use-builds"
 import { headsByCode, usePublicHeroes } from "@/lib/public-heroes"
@@ -83,6 +84,7 @@ export function BuildsPage() {
   const detail = useBuildCapture(selectedId)
   const heads = usePublicHeroes(headsByCode)
   const references = useBuildReferences()
+  const fit = useBuildFit()
   const actions = useCaptureActions()
 
   const rows = useMemo(() => (detail.data ? heroRows(detail.data, view) : []), [detail.data, view])
@@ -358,6 +360,8 @@ export function BuildsPage() {
                             build={build}
                             sameAs={duplicates.get(build.id)}
                             references={references}
+                            fit={fit}
+                            hero={{ code: hero.heroCode, name: hero.nameOnScreen }}
                             withArcana={withArcana}
                             canWrite={canWrite}
                           />
