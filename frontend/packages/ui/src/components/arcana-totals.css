@@ -1,0 +1,6 @@
+/* Arcana page totals (arcana-totals.tsx): the figure of each plate stands out from the stat's name, as on the game's
+   arcana panel. */
+.aov-arcana-total-value {
+  color: var(--aov-text);
+  font-weight: 600;
+}
