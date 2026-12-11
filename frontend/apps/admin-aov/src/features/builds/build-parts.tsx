@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import { EntityReferenceIcon, EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { BUILD_PART_NAMES, enchantmentBranches } from "@aov/ui/lib/hero-builds"
 import { cn } from "@aov/ui/lib/utils"
 import { referenceName, type BuildKind, type BuildReferences } from "./build-references"
@@ -8,40 +9,32 @@ import type { BuildDraft } from "./builds-model"
 type Parts = Pick<BuildDraft, "items" | "enchantments" | "arcana" | "spellId">
 
 /**
- * One item, enchantment, arcana or spell as the Wiki shows it: its icon opens the same card as a mention does. A slot
- * the capture could not read stays a dashed box, so a missing part is plain to see.
+ * One item, enchantment, arcana or spell as the Wiki shows it, in its socket: its icon opens the same card as a mention
+ * does. A slot the capture could not read stays an empty socket with "?", so a missing part is plain to see.
  */
 function Piece({
   kind,
   id,
   references,
-  round = false,
   order,
 }: {
   kind: BuildKind
   id: string | null
   references: BuildReferences
-  round?: boolean
   /** The item's place in the buying order, cut into the corner of its icon. */
   order?: number
 }) {
   const entity = references.lookup(kind, id)
-  const shape = round ? "size-9 rounded-full" : "size-11 rounded-md"
   const missing = id ? "Không còn trong danh mục" : "Chưa xác định"
   const piece = (
     <span className="relative inline-flex shrink-0">
-      {entity ? (
-        <EntityReferenceIcon entity={entity} resolveIcon={references.resolveIcon} className={shape} />
-      ) : (
-        <span
-          className={cn(
-            "inline-flex items-center justify-center border border-dashed border-muted-foreground/40 type-meta",
-            shape,
-          )}
-        >
-          ?
-        </span>
-      )}
+      <GearReferenceIcon
+        kind={kind}
+        entity={entity}
+        resolveIcon={references.resolveIcon}
+        mark="?"
+        className={kind === "item" ? "size-11" : "size-10"}
+      />
       {order !== undefined && (
         <span
           aria-hidden="true"
@@ -71,8 +64,8 @@ function Piece({
         type="button"
         aria-label={order ? `${order}. ${name}` : name}
         className={cn(
-          "inline-flex cursor-pointer hover:ring-1 hover:ring-foreground/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          round ? "rounded-full" : "rounded-md",
+          "inline-flex cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          kind === "item" ? "rounded-md" : "rounded-full",
         )}
       >
         {piece}
@@ -114,11 +107,11 @@ export function BuildParts({
       </Part>
       <Part name={BUILD_PART_NAMES.enchantments[0]}>
         {enchantments.main.map(({ slot, id }) => (
-          <Piece key={slot} kind="enchantment" id={id} references={references} round />
+          <Piece key={slot} kind="enchantment" id={id} references={references} />
         ))}
         <span className="mx-1 h-7 w-px bg-border" aria-hidden="true" />
         {enchantments.side.map(({ slot, id }) => (
-          <Piece key={slot} kind="enchantment" id={id} references={references} round />
+          <Piece key={slot} kind="enchantment" id={id} references={references} />
         ))}
       </Part>
       {withArcana && (
@@ -126,7 +119,7 @@ export function BuildParts({
           {parts.arcana.length ? (
             parts.arcana.map((entry, index) => (
               <span key={index} className="inline-flex items-center gap-1">
-                <Piece kind="arcana" id={entry.arcanaId} references={references} round />
+                <Piece kind="arcana" id={entry.arcanaId} references={references} />
                 <span className="type-meta tabular-nums">×{entry.quantity}</span>
               </span>
             ))
@@ -136,7 +129,7 @@ export function BuildParts({
         </Part>
       )}
       <Part name={BUILD_PART_NAMES.spell[0]}>
-        <Piece kind="spell" id={parts.spellId} references={references} round />
+        <Piece kind="spell" id={parts.spellId} references={references} />
         <span className="text-sm font-medium">{parts.spellId ? referenceName(spell) : "Chưa xác định"}</span>
       </Part>
     </dl>

@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Check, Search } from "lucide-react"
-import { EntityReferenceIcon, type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { type EntityIconResolver } from "@aov/ui/components/entity-rich-text"
+import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
 import { Input } from "@aov/ui/components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { foldEntitySearch, referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
@@ -97,43 +98,30 @@ export function useBuildReferences(): BuildReferences {
   }, [entities, resolveIcon, facts])
 }
 
-/** One reference icon with its name as the tooltip; an empty slot shows a dashed box. */
+/** One reference icon in its socket, with its name as the tooltip; an empty slot shows an empty socket with "?". */
 export function ReferenceIcon({
   kind,
   id,
   references,
   className = "size-10",
-  round = false,
 }: {
   kind: BuildKind
   id: string | null | undefined
   references: BuildReferences
   className?: string
-  round?: boolean
 }) {
   const entity = references.lookup(kind, id)
-  if (!entity)
-    return (
-      <span
-        className={cn(
-          "inline-flex shrink-0 items-center justify-center border border-dashed border-muted-foreground/40 text-muted-foreground type-meta",
-          round ? "rounded-full" : "rounded-md",
-          className,
-        )}
-        title={id ? "Không còn trong danh mục" : "Chưa xác định"}
-        aria-label={id ? "Không còn trong danh mục" : "Chưa xác định"}
-      >
-        ?
-      </span>
-    )
+  const name = entity ? referenceName(entity) : id ? "Không còn trong danh mục" : "Chưa xác định"
   return (
-    <span title={referenceName(entity)} className="inline-flex shrink-0">
-      <EntityReferenceIcon
+    <span title={name} className="inline-flex shrink-0">
+      <GearReferenceIcon
+        kind={kind}
         entity={entity}
         resolveIcon={references.resolveIcon}
-        className={cn(className, round ? "rounded-full" : "rounded-md")}
+        mark="?"
+        className={className}
       />
-      <span className="sr-only">{referenceName(entity)}</span>
+      <span className="sr-only">{name}</span>
     </span>
   )
 }
@@ -146,7 +134,6 @@ export function ReferencePicker({
   label,
   onChange,
   filter,
-  round = false,
   trigger,
   order,
 }: {
@@ -156,7 +143,6 @@ export function ReferencePicker({
   label: string
   onChange: (id: string | null) => void
   filter?: (entity: EntityReference) => boolean
-  round?: boolean
   /** What the button shows in place of the chosen reference's icon, such as an "add" sign. */
   trigger?: ReactNode
   /** The order of the list, where it is not by name, such as arcana that look alike side by side. */
@@ -184,15 +170,15 @@ export function ReferencePicker({
         <button
           type="button"
           className={cn(
-            // No padding: the hover and focus rings draw outside the icon, so a picker takes the same room as the icon
-            // it replaces and a row of six still fits on one line while editing.
-            "inline-flex outline-none ring-offset-1 ring-offset-background hover:ring-2 hover:ring-border focus-visible:ring-2 focus-visible:ring-ring",
-            round ? "rounded-full" : "rounded-md",
+            // No padding: the socket's rim lights up under the pointer and the focus ring draws outside it, so a picker
+            // takes the same room as the icon it replaces and a row of six still fits on one line while editing.
+            "inline-flex outline-none ring-offset-1 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring",
+            kind === "item" ? "rounded-md" : "rounded-full",
           )}
           aria-label={trigger ? label : `${label}: ${referenceName(selected)}`}
           title={trigger ? label : `${label}: ${referenceName(selected)}`}
         >
-          {trigger ?? <ReferenceIcon kind={kind} id={value} references={references} round={round} />}
+          {trigger ?? <ReferenceIcon kind={kind} id={value} references={references} />}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-2" align="start">
@@ -235,11 +221,13 @@ export function ReferencePicker({
                   setSearch("")
                 }}
               >
-                <EntityReferenceIcon
+                <GearReferenceIcon
+                  kind={kind}
                   entity={entity}
                   resolveIcon={references.resolveIcon}
                   defer
-                  className={cn("size-7", round ? "rounded-full" : "rounded-md")}
+                  lit={entity.id === value}
+                  className="size-8"
                 />
                 <span className="min-w-0 flex-1 truncate">{referenceName(entity)}</span>
                 {entity.id === value && <Check className="size-4" aria-hidden="true" />}

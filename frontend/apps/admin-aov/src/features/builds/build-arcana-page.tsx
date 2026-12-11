@@ -66,7 +66,7 @@ export function BuildArcanaPage({
               const label = referenceName(references.lookup("arcana", piece.id))
               return (
                 <span key={piece.id} className="inline-flex items-center gap-0.5 rounded-md border pr-0.5">
-                  <ReferenceIcon kind="arcana" id={piece.id} references={references} round className="size-8" />
+                  <ReferenceIcon kind="arcana" id={piece.id} references={references} className="size-8" />
                   <Button
                     type="button"
                     size="icon-xs"
@@ -108,7 +108,6 @@ export function BuildArcanaPage({
                 value={null}
                 references={references}
                 label={`Thêm ngọc ${name}`}
-                round
                 filter={(entity) => offered.has(entity.id)}
                 order={(a, b) => look(a.id) - look(b.id)}
                 trigger={
@@ -130,7 +129,7 @@ export function BuildArcanaPage({
               key={`${entry.arcanaId ?? "unknown"}-${at}`}
               className="inline-flex items-center gap-1 rounded-md border pr-0.5"
             >
-              <ReferenceIcon kind="arcana" id={entry.arcanaId} references={references} round className="size-8" />
+              <ReferenceIcon kind="arcana" id={entry.arcanaId} references={references} className="size-8" />
               <span className="type-meta">×{entry.quantity}, chưa rõ màu</span>
               <Button
                 type="button"
