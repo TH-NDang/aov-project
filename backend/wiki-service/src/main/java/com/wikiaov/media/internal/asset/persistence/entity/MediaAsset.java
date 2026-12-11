@@ -116,6 +116,17 @@ public class MediaAsset extends AssignedIdEntity {
         }
     }
 
+    /**
+     * Records that a version it no longer serves was withdrawn. Moves the optimistic lock on, so a client still holding
+     * the old version list has to read it again before it changes the asset.
+     */
+    public void versionWithdrawn(MediaAssetVersion version, Instant now) {
+        if (!version.getAssetId().equals(id) || version.getId().equals(currentVersionId)) {
+            throw new IllegalArgumentException("Only a version of this asset that it does not serve can be withdrawn");
+        }
+        updatedAt = now;
+    }
+
     /** Stops binding and serving before external deletion begins; metadata remains for audit. */
     public void blockForDeletion(Instant now) {
         lifecycleState = MediaAssetState.BLOCKED;

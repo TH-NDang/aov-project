@@ -28,11 +28,15 @@ public interface MediaAssetVersionRepository extends Repository<MediaAssetVersio
 
     Optional<MediaAssetVersion> findByAssetIdAndSha256(UUID assetId, String sha256);
 
-    /** Stored versions per semantic type; assets whose bytes were deleted no longer count (ADR-030 section 9). */
+    /**
+     * Stored versions per semantic type; assets whose bytes were deleted and versions deleted one by one (BLOCKED) no
+     * longer count (ADR-030 section 9).
+     */
     @Query("""
             select a.semanticType as semanticType, count(v) as files, coalesce(sum(v.sizeBytes), 0) as bytes
             from MediaAssetVersion v join MediaAsset a on a.id = v.assetId
             where a.deletedAt is null
+              and v.state <> com.wikiaov.media.internal.domain.model.MediaVersionState.BLOCKED
             group by a.semanticType
             """)
     List<SemanticTotal> totalsBySemanticType();
@@ -47,10 +51,11 @@ public interface MediaAssetVersionRepository extends Repository<MediaAssetVersio
             """, nativeQuery = true)
     List<MonthTotal> totalsByMonth(@Param("from") Instant from);
 
-    /** Which of {@code sha256s} are bytes of a version whose asset still has its bytes. */
+    /** Which of {@code sha256s} are bytes of a version that still has its bytes. */
     @Query("""
             select distinct v.sha256 from MediaAssetVersion v join MediaAsset a on a.id = v.assetId
             where a.deletedAt is null and v.sha256 in :sha256s
+              and v.state <> com.wikiaov.media.internal.domain.model.MediaVersionState.BLOCKED
             """)
     List<String> findStoredSha256In(@Param("sha256s") Collection<String> sha256s);
 
