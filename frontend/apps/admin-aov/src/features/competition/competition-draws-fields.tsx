@@ -1,9 +1,9 @@
 import { useState } from "react"
-import { CalendarDays, Link2, Pencil, Plus, Shuffle, Trash2 } from "lucide-react"
+import { CalendarDays, Link2, Pencil, Plus, Trash2 } from "lucide-react"
 import type { CompetitionDraw, CompetitionPlan } from "@aov/community-contracts"
 import { Button } from "@aov/ui/components/button"
 import { NativeSelect } from "@/components/native-select"
-import { Field, Section } from "@/features/community/components/profile-form-primitives"
+import { Field } from "@/features/community/components/profile-form-primitives"
 import { CompetitionEditSheet } from "./competition-edit-sheet"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 
@@ -35,35 +35,8 @@ export function CompetitionDrawsFields({
   const [editing, setEditing] = useState<number | null>(null)
   const stageName = (code?: string | null) => plan.stages.find((stage) => stage.code === code)?.name ?? code
   return (
-    <Section
-      title="Bốc thăm"
-      icon={Shuffle}
-      description="Video hoặc trang lễ bốc thăm, nếu giải có. Stream hiện link này trên trang giải."
-      action={
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          disabled={disabled || draws.length >= MAX_DRAWS}
-          aria-label="Thêm lễ bốc thăm"
-          title="Thêm lễ bốc thăm"
-          onClick={() => setEditing(draws.length)}
-        >
-          <Plus size={16} />
-        </Button>
-      }
-    >
-      {!draws.length && (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setEditing(0)}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed p-6 text-sm text-muted-foreground hover:bg-muted"
-        >
-          <Plus size={16} /> Thêm link video bốc thăm
-        </button>
-      )}
-      <div className="divide-y">
+    <div className="space-y-4">
+      <div className="divide-y empty:hidden">
         {draws.map((draw, index) => (
           <div key={index} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
             <div className="min-w-0 flex-1">
@@ -104,6 +77,14 @@ export function CompetitionDrawsFields({
           </div>
         ))}
       </div>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={disabled || draws.length >= MAX_DRAWS}
+        onClick={() => setEditing(draws.length)}
+      >
+        <Plus aria-hidden /> Thêm lễ bốc thăm
+      </Button>
       {editing !== null && (
         <DrawSheet
           initial={draws[editing]}
@@ -116,7 +97,7 @@ export function CompetitionDrawsFields({
           }}
         />
       )}
-    </Section>
+    </div>
   )
 }
 

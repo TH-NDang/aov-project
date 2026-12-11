@@ -77,7 +77,7 @@ function FormatLibrary({ access }: { access: Access }) {
       ) : templates.isError ? (
         <Notice tone="warn">{formatError(templates.error)}</Notice>
       ) : !list.length ? (
-        <Notice>Chưa có thể thức. Tạo mới ở đây, hoặc mở một giải và bấm "Lưu thành mẫu" ở bước Thể thức.</Notice>
+        <Notice>Chưa có thể thức. Tạo mới ở đây, hoặc mở một giải và bấm "Lưu thành mẫu" ở tab Thiết lập.</Notice>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <ul className={cn("grid gap-2", picked && "max-lg:hidden")} aria-label="Các thể thức">
@@ -223,7 +223,7 @@ function FormatDetail({
               })}
             </ul>
           ) : (
-            <p className="type-meta">Chưa giải nào dùng. Mở một giải, bước Thể thức, bấm "Chọn thể thức".</p>
+            <p className="type-meta">Chưa giải nào dùng. Mở một giải, tab Thiết lập, bấm "Chọn thể thức".</p>
           )}
         </section>
       </div>

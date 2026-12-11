@@ -56,8 +56,8 @@ export function OrganizationCompetitions({
           <h3 className="type-section-title">Chưa có giải đấu liên kết</h3>
           <p className="type-body text-muted-foreground">
             {circuit
-              ? "Chọn hồ sơ này trong mục Hệ thống giải ở bước Thông tin của mùa giải, rồi lưu bản nháp."
-              : "Chọn tổ chức này trong mục Đơn vị tổ chức ở bước Thông tin của giải, rồi lưu bản nháp."}
+              ? "Chọn hồ sơ này trong mục Hệ thống giải ở tab Thiết lập của mùa giải, rồi lưu bản nháp."
+              : "Chọn tổ chức này trong mục Đơn vị tổ chức ở tab Thiết lập của giải, rồi lưu bản nháp."}
           </p>
         </div>
       ) : (

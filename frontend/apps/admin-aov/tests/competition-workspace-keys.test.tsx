@@ -13,7 +13,7 @@ function Keys() {
     save: () => calls.push("save"),
     undo: () => calls.push("undo"),
     redo: () => calls.push("redo"),
-    step: (index) => calls.push(`step ${index}`),
+    tab: (index) => calls.push(`tab ${index}`),
   })
   return <input aria-label="Field" />
 }
@@ -23,7 +23,7 @@ const press = (init: KeyboardEventInit, target: EventTarget = document.body) =>
     target.dispatchEvent(new window.KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }))
   })
 
-test("the workspace saves, steps through its edits and opens a step from the keyboard", async () => {
+test("the workspace saves, steps through its edits and opens a tab from the keyboard", async () => {
   calls.length = 0
   const rendered = await render(<Keys />)
 
@@ -32,7 +32,7 @@ test("the workspace saves, steps through its edits and opens a step from the key
   await press({ key: "Z", ctrlKey: true, shiftKey: true })
   await press({ key: "4", code: "Digit4", altKey: true })
 
-  assert.deepEqual(calls, ["save", "undo", "redo", "step 3"])
+  assert.deepEqual(calls, ["save", "undo", "redo", "tab 3"])
   await rendered.unmount()
 })
 

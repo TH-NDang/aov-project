@@ -6,48 +6,36 @@ import {
   type PlayerContent,
   type RosterMembershipContent,
   type StaffMember,
-  type TeamContent,
   type TournamentContent,
 } from "@aov/community-contracts"
-import {
-  ArrowDown,
-  ArrowUp,
-  ClipboardList,
-  CopyPlus,
-  Crown,
-  Pencil,
-  Plus,
-  Trash2,
-  UserRoundPlus,
-  Users,
-} from "lucide-react"
+import { ArrowDown, ArrowUp, Crown, Ellipsis, Pencil, Plus, Ticket, Trash2, UserRoundPlus, Users } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@aov/ui/components/dropdown-menu"
 import { playerName } from "@aov/ui/lib/player-name"
 import { cn } from "@aov/ui/lib/utils"
 import { confirmAction } from "@/components/confirm-dialog"
 import { LaneIcon, PlayerPhoto, TeamLogo } from "@/features/esports/components/primitives"
-import { CreateProfileSheet } from "@/features/community/components/create-profile-sheet"
-import { PasteNamesDialog } from "@/features/tournaments/components/paste-names-dialog"
-import { RecordPicker } from "@/features/tournaments/components/record-picker"
 import { RosterBoardSheet } from "@/features/tournaments/components/roster-board-sheet"
 import { TeamRecordSheet } from "@/features/tournaments/components/team-record-sheet"
 import { PersonChip, type KnownPeople } from "@/features/tournaments/components/crew-people"
 import { staffOfTeam } from "@/features/tournaments/model/crew-model"
-import { tournamentApi } from "@/features/tournaments/api/tournament-api"
 import { FillMissingRosters } from "./missing-rosters"
 import { PlayerName, TeamName } from "../peek/competitor-peek"
 import { ENTRY_STATUS_LABELS } from "../peek/peek-model"
 import { rosterBoard, rosterOrder } from "./model"
 import { CheckMark } from "./content-check"
-import { BerthsPanel, OnwardPanel } from "./berths-panel"
+import { AddTeamsSheet, EntrantSheet } from "./entrant-sheet"
 import { EntryDrawFields } from "./entry-draw-fields"
 import { EntrySourceField } from "./entry-source-field"
 import { berthSources } from "./qualification-model"
 import { Chip, Panel, type Workspace } from "./parts"
 import { useRosterPlayers } from "./use-roster-players"
-import { NativeSelect } from "@/components/native-select"
 import { LANE_LABELS } from "@/lib/lanes"
-import { MetaCount } from "@aov/ui/components/meta-facts"
 
 type Names = { players?: Map<string, PlayerContent>; loading: boolean }
 
@@ -135,22 +123,19 @@ function Others({
 
 /** A team's coaches and analysts at this tournament, on one line under its roster; edited in the roster sheet. */
 function Staff({ lines, people, actorKey }: { lines: StaffMember[]; people: KnownPeople; actorKey: string }) {
+  if (!lines.length) return null
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
       <span className="type-label text-muted-foreground">Ban huấn luyện</span>
-      {lines.length ? (
-        lines.map((line) => (
-          <PersonChip
-            key={`${line.pageId}-${line.role}`}
-            pageId={line.pageId}
-            known={people?.[line.pageId]}
-            actorKey={actorKey}
-            meta={line.title || personRoleLabels[line.role]}
-          />
-        ))
-      ) : (
-        <span className="type-meta">Chưa có</span>
-      )}
+      {lines.map((line) => (
+        <PersonChip
+          key={`${line.pageId}-${line.role}`}
+          pageId={line.pageId}
+          known={people?.[line.pageId]}
+          actorKey={actorKey}
+          meta={line.title || personRoleLabels[line.role]}
+        />
+      ))}
     </div>
   )
 }
@@ -160,12 +145,12 @@ function Staff({ lines, people, actorKey }: { lines: StaffMember[]; people: Know
  * team's staff. `tournament` is the record that holds the staff; absent while it loads.
  */
 export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: DocumentView<TournamentContent> }) {
-  const [editing, setEditing] = useState(!ws.plan.entrants.length)
   const [missingOnly, setMissingOnly] = useState(ws.focus.show === "NO_ROSTER")
   const { team: focusTeam, open: focusOpen } = ws.focus
   const [rosterTeam, setRosterTeam] = useState<string | null>(focusTeam && focusOpen === "roster" ? focusTeam : null)
   const [recordTeam, setRecordTeam] = useState<string | null>(focusTeam && focusOpen === "record" ? focusTeam : null)
-  const [adding, setAdding] = useState<"paste" | "create" | null>(null)
+  const [entrantTeam, setEntrantTeam] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
   // A link to one team, from its profile or a card, lands on that team.
   const landing = focusTeam && !focusOpen ? focusTeam : null
   useEffect(() => {
@@ -178,16 +163,10 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
   const missing = ws.plan.entrants.filter((entry) => !rostersOf(entry.teamId).length).length
   const shown = ws.plan.entrants.filter((entry) => !missingOnly || !rostersOf(entry.teamId).length)
   const setEntrants = (value: typeof ws.plan.entrants) => ws.change("entrants", value)
-  const vias = [...new Set(ws.plan.entrants.flatMap((entry) => (entry.via ? [entry.via] : [])))]
   const sources = berthSources(ws.plan.berths)
   const missingIds = ws.plan.entrants
     .filter((entry) => entry.status !== "WITHDRAWN" && !rostersOf(entry.teamId).length)
     .map((entry) => entry.teamId)
-  const addTeams = (teams: { id: string; name: string; content?: TeamContent }[]) => {
-    const fresh = teams.filter((team) => !ws.plan.entrants.some((entry) => entry.teamId === team.id))
-    for (const team of fresh) ws.rememberTeam(team.id, team.name, team.content)
-    setEntrants([...ws.plan.entrants, ...fresh.map((team) => ({ teamId: team.id, status: "REGISTERED", note: "" }))])
-  }
   const move = (teamId: string, offset: -1 | 1) => {
     const next = [...ws.plan.entrants]
     const at = next.findIndex((entry) => entry.teamId === teamId)
@@ -197,14 +176,8 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
     next[at] = other
     setEntrants(next)
   }
-  const remove = async (teamId: string) => {
-    const confirmed = await confirmAction({
-      title: `Gỡ ${ws.team(teamId).name} khỏi giải?`,
-      description: "Đội sẽ rời danh sách tham dự khi bạn lưu bản nháp. Hồ sơ đội và đội hình đã nhập không bị xóa.",
-      confirmLabel: "Gỡ đội",
-    })
-    if (!confirmed) return
-    // A stage or a seeding may only name entrants, so the team leaves them in the same step.
+  // A stage or a seeding may only name entrants, so the team leaves them in the same step.
+  const withdraw = (teamId: string) =>
     ws.changeAll({
       entrants: ws.plan.entrants.filter((row) => row.teamId !== teamId),
       stages: ws.plan.stages.map((stage) =>
@@ -212,83 +185,44 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
       ),
       playoffSeeds: Object.fromEntries(Object.entries(ws.plan.playoffSeeds).filter(([, id]) => id !== teamId)),
     })
+  const remove = async (teamId: string) => {
+    const confirmed = await confirmAction({
+      title: `Gỡ ${ws.team(teamId).name} khỏi giải?`,
+      description: "Đội sẽ rời danh sách tham dự khi bạn lưu bản nháp. Hồ sơ đội và đội hình đã nhập không bị xóa.",
+      confirmLabel: "Gỡ đội",
+    })
+    if (confirmed) withdraw(teamId)
   }
+  const entrant = ws.plan.entrants.find((entry) => entry.teamId === entrantTeam)
 
   return (
     <div className="space-y-4">
       {ws.loaded && missing > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-(--aov-warning-soft) px-3.5 py-2.5">
-          <span className="type-body">
-            {missing} đội chưa có đội hình nên ván đấu của các đội này chưa gán được tuyển thủ.
-          </span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-(--aov-warning-soft) px-3.5 py-2">
+          <span className="type-body">{missing} đội chưa có đội hình</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-pressed={missingOnly}
+            onClick={() => setMissingOnly(!missingOnly)}
+          >
+            {missingOnly ? "Xem tất cả đội" : "Chỉ xem các đội này"}
+          </Button>
           {ws.canEdit && missingIds.length > 0 && <FillMissingRosters ws={ws} teamIds={missingIds} />}
         </div>
       )}
-      <BerthsPanel ws={ws} />
-      <OnwardPanel ws={ws} />
       <Panel
-        title={
-          <>
-            Đội tham dự
-            <MetaCount value={ws.plan.entrants.length} />
-          </>
-        }
+        title="Đội tham dự"
         icon={Users}
         action={
-          <div className="flex flex-wrap items-center gap-2">
-            {missing > 0 && (
-              <Button
-                type="button"
-                variant={missingOnly ? "secondary" : "ghost"}
-                aria-pressed={missingOnly}
-                onClick={() => setMissingOnly(!missingOnly)}
-              >
-                Chưa có đội hình
-                <MetaCount value={missing} />
-              </Button>
-            )}
-            {ws.canEdit && !ws.plan.entrants.length && (
-              <Button type="button" variant="outline" onClick={() => ws.openCopy(["entrants", "rosters", "staff"])}>
-                <CopyPlus aria-hidden /> Chép từ giải khác
-              </Button>
-            )}
-            {ws.canEdit && (
-              <Button type="button" variant="outline" onClick={() => setEditing(!editing)}>
-                <Pencil aria-hidden /> {editing ? "Xong" : "Sửa danh sách"}
-              </Button>
-            )}
-          </div>
+          ws.canEdit && (
+            <Button type="button" variant="outline" size="sm" onClick={() => setAdding(true)}>
+              <Plus aria-hidden /> Thêm đội
+            </Button>
+          )
         }
       >
-        {editing && ws.canEdit && (
-          <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-4 py-3">
-            <span className="w-64">
-              <RecordPicker
-                kind="teams"
-                value=""
-                label="Thêm đội tham dự"
-                context={{ tournamentId: ws.entry.id }}
-                exclude={ws.plan.entrants.map((row) => row.teamId)}
-                onChange={(teamId, name) => {
-                  if (!teamId) return
-                  addTeams([{ id: teamId, name }])
-                  void tournamentApi
-                    .read("teams", teamId)
-                    .then((team) => ws.rememberTeam(teamId, team.content.name, team.content))
-                }}
-              />
-            </span>
-            <Button type="button" variant="outline" onClick={() => setAdding("paste")}>
-              <ClipboardList aria-hidden /> Dán danh sách
-            </Button>
-            <Button type="button" variant="outline" onClick={() => setAdding("create")}>
-              <Plus aria-hidden /> Tạo đội mới
-            </Button>
-            <Button type="button" variant="outline" onClick={() => ws.openCopy(["entrants", "rosters", "staff"])}>
-              <CopyPlus aria-hidden /> Chép từ giải khác
-            </Button>
-          </div>
-        )}
         {shown.map((entry) => {
           const view = ws.team(entry.teamId)
           const rows = rostersOf(entry.teamId)
@@ -310,112 +244,66 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
                 <span className="type-meta w-4 text-right">{ws.plan.entrants.indexOf(entry) + 1}</span>
                 <TeamLogo team={view} size={32} />
                 <TeamName id={entry.teamId} className="type-section-title min-w-0" />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Sửa hồ sơ đội ${view.name} và tuyển thủ`}
-                  title={`Sửa hồ sơ đội ${view.name} và tuyển thủ`}
-                  onClick={() => setRecordTeam(entry.teamId)}
-                >
-                  <Pencil aria-hidden />
-                </Button>
-                {editing && ws.canEdit ? (
-                  <NativeSelect
-                    aria-label={`Trạng thái ${view.name}`}
-                    className="w-40"
-                    value={entry.status || "REGISTERED"}
-                    onChange={(event) =>
-                      setEntrants(
-                        ws.plan.entrants.map((row) =>
-                          row.teamId === entry.teamId ? { ...row, status: event.target.value } : row,
-                        ),
-                      )
-                    }
-                  >
-                    {Object.entries(ENTRY_STATUS_LABELS).map(([key, label]) => (
-                      <option key={key} value={key}>
-                        {label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                ) : (
-                  <Chip tone={entry.status === "WITHDRAWN" ? "danger" : "neutral"}>
-                    {ENTRY_STATUS_LABELS[entry.status] ?? ENTRY_STATUS_LABELS.REGISTERED}
-                  </Chip>
-                )}
-                <EntryDrawFields
-                  entry={entry}
-                  name={view.name}
-                  editing={editing && ws.canEdit}
-                  known={vias}
-                  onChange={(patch) =>
-                    setEntrants(
-                      ws.plan.entrants.map((row) => (row.teamId === entry.teamId ? { ...row, ...patch } : row)),
-                    )
-                  }
-                />
+                {entry.status === "WITHDRAWN" && <Chip tone="danger">{ENTRY_STATUS_LABELS.WITHDRAWN}</Chip>}
+                <EntryDrawFields entry={entry} name={view.name} editing={false} known={[]} onChange={() => {}} />
                 <EntrySourceField
                   entry={entry}
                   name={view.name}
-                  editing={editing && ws.canEdit}
+                  editing={false}
                   sources={sources}
                   links={ws.entry.qualification}
-                  onChange={(source) =>
-                    setEntrants(ws.plan.entrants.map((row) => (row.teamId === entry.teamId ? { ...row, source } : row)))
-                  }
+                  onChange={() => {}}
                 />
-                {rows.length ? (
-                  <span className="type-meta">{rows.length} tuyển thủ</span>
-                ) : (
-                  ws.loaded && <Chip tone="warn">Chưa có đội hình</Chip>
-                )}
+                {!rows.length && ws.loaded && <Chip tone="warn">Chưa có đội hình</Chip>}
                 <span className="ml-auto flex items-center gap-1">
                   <CheckMark ws={ws} part={`TEAM:${entry.teamId}`} compact />
-                  <Button
-                    type="button"
-                    variant={rows.length ? "ghost" : "outline"}
-                    onClick={() => setRosterTeam(entry.teamId)}
-                  >
+                  <Button type="button" variant="outline" size="sm" onClick={() => setRosterTeam(entry.teamId)}>
                     <UserRoundPlus aria-hidden /> {rows.length ? "Sửa đội hình" : "Thêm đội hình"}
                   </Button>
-                  {editing && ws.canEdit && (
-                    <>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Đưa ${view.name} lên`}
-                        disabled={ws.plan.entrants[0] === entry}
-                        onClick={() => move(entry.teamId, -1)}
+                        aria-label={`Thao tác khác của ${view.name}`}
+                        title="Thao tác khác"
                       >
-                        <ArrowUp aria-hidden />
+                        <Ellipsis aria-hidden />
                       </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Đưa ${view.name} xuống`}
-                        disabled={ws.plan.entrants.at(-1) === entry}
-                        onClick={() => move(entry.teamId, 1)}
-                      >
-                        <ArrowDown aria-hidden />
-                      </Button>
-                    </>
-                  )}
-                  {editing && ws.canEdit && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Gỡ ${view.name} khỏi giải`}
-                      title={used ? "Đội đang có trong lịch đấu nên chưa gỡ được" : `Gỡ ${view.name} khỏi giải`}
-                      disabled={used}
-                      onClick={() => void remove(entry.teamId)}
-                    >
-                      <Trash2 aria-hidden />
-                    </Button>
-                  )}
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setRecordTeam(entry.teamId)}>
+                        <Pencil aria-hidden /> Hồ sơ đội và tuyển thủ
+                      </DropdownMenuItem>
+                      {ws.canEdit && (
+                        <>
+                          <DropdownMenuItem onSelect={() => setEntrantTeam(entry.teamId)}>
+                            <Ticket aria-hidden /> Suất, nhóm và trạng thái
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            disabled={ws.plan.entrants[0] === entry}
+                            onSelect={() => move(entry.teamId, -1)}
+                          >
+                            <ArrowUp aria-hidden /> Đưa lên trên
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            disabled={ws.plan.entrants.at(-1) === entry}
+                            onSelect={() => move(entry.teamId, 1)}
+                          >
+                            <ArrowDown aria-hidden /> Đưa xuống dưới
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            disabled={used}
+                            onSelect={() => void remove(entry.teamId)}
+                          >
+                            <Trash2 aria-hidden /> {used ? "Đã có trong lịch, chưa gỡ được" : "Gỡ khỏi giải"}
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </span>
               </div>
               {rows.length > 0 && (
@@ -445,11 +333,7 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
             </section>
           )
         })}
-        {!ws.plan.entrants.length && (
-          <p className="type-body px-4 py-6 text-muted-foreground">
-            Chưa có đội tham dự. Bấm "Sửa danh sách" để thêm đội.
-          </p>
-        )}
+        {!ws.plan.entrants.length && <p className="type-body px-4 py-6 text-muted-foreground">Chưa có đội tham dự.</p>}
         {rosterPlayers.isError && (
           <p className="type-meta border-t px-4 py-2">
             Chưa tải được tên tuyển thủ. Mở "Sửa đội hình" để xem chi tiết.
@@ -478,26 +362,8 @@ export function TeamsStep({ ws, tournament }: { ws: Workspace; tournament?: Docu
           onClose={() => setRosterTeam(null)}
         />
       )}
-      {adding === "paste" && (
-        <PasteNamesDialog
-          kind="teams"
-          context={{ tournamentId: ws.entry.id }}
-          exclude={ws.plan.entrants.map((row) => row.teamId)}
-          onAdd={addTeams}
-          onClose={() => setAdding(null)}
-        />
-      )}
-      {adding === "create" && (
-        <CreateProfileSheet
-          kind="TEAM"
-          submitLabel="Tạo và thêm vào giải"
-          onClose={() => setAdding(null)}
-          onCreated={(profile) => {
-            setAdding(null)
-            if (profile.entityId) addTeams([{ id: profile.entityId, name: profile.content?.name ?? profile.code }])
-          }}
-        />
-      )}
+      {entrant && <EntrantSheet ws={ws} entry={entrant} onClose={() => setEntrantTeam(null)} />}
+      {adding && <AddTeamsSheet ws={ws} onRemove={withdraw} onClose={() => setAdding(false)} />}
     </div>
   )
 }

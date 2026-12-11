@@ -1,7 +1,7 @@
 import { useState, type ComponentType, type ReactNode } from "react"
 import { useMutation } from "@tanstack/react-query"
 import type { CompetitionStage, PlannedMatch } from "@aov/community-contracts"
-import { Check, ClipboardPen, GitBranch, Wand2, Wrench, X } from "lucide-react"
+import { Check, ClipboardPen, GitBranch, Wand2 } from "lucide-react"
 import { Button } from "@aov/ui/components/button"
 import { confirmAction } from "@/components/confirm-dialog"
 import { NativeSelect } from "@/components/native-select"
@@ -9,27 +9,19 @@ import { tournamentError } from "@/features/tournaments/api/tournament-api"
 import { competitionApi } from "../competition-api"
 import { inferredLinks, linkedMatches } from "../model/schedule-model"
 import { isLeagueStage, matchLabel, slotText } from "../workspace/model"
-import { Panel, type Workspace } from "../workspace/parts"
-import { sideName } from "./match-groups"
+import type { Workspace } from "../workspace/parts"
+import { sideName } from "./match-names"
 import { MetaCount } from "@aov/ui/components/meta-facts"
 
 const GENERATED = new Set(["ROUND_ROBIN", "SINGLE_ELIMINATION", "DOUBLE_ELIMINATION"])
 const DOUBLE_SIZES = [4, 6, 8, 16, 32]
 
 /**
- * Tools that build the schedule of a stage. They sit behind a button because results are entered far more often. Each
- * tool says in a line what it does and, when it has nothing to do, says so instead of a dead button, so an open panel
- * explains itself. `onClose` is absent while the stage has no match yet: then the tools are all there is to show.
+ * Tools that build the schedule of a stage. They sit behind a button because results are entered far more often, and
+ * stand on the page itself while the stage has no match yet. Each tool says in a line what it does and, when it has
+ * nothing to do, says so instead of a dead button.
  */
-export function ScheduleSetup({
-  ws,
-  stage,
-  onClose,
-}: {
-  ws: Workspace
-  stage: CompetitionStage
-  onClose?: () => void
-}) {
+export function ScheduleSetup({ ws, stage }: { ws: Workspace; stage: CompetitionStage }) {
   const playing = ws.plan.entrants.filter(
     (entry) => entry.status !== "WITHDRAWN" && (!stage.teamIds?.length || stage.teamIds.includes(entry.teamId)),
   ).length
@@ -63,156 +55,137 @@ export function ScheduleSetup({
   const tooFew = double ? !sizes.length : playing < 2
 
   return (
-    <Panel
-      title={`Công cụ lịch: ${stage.name}`}
-      icon={Wrench}
-      action={
-        onClose && (
+    <ul className="divide-y">
+      {GENERATED.has(stage.format) && (
+        <Tool
+          icon={Wand2}
+          title="Tạo lịch tự động"
+          text="Sinh cặp đấu theo thể thức, thay các trận nháp."
+          done={linked ? "Đã có trận thật, không tạo lại." : undefined}
+          below={
+            <>
+              {double && !linked && !sizes.length && (
+                <p className="type-meta">Nhánh thắng/thua cần ít nhất bốn đội tham dự giai đoạn.</p>
+              )}
+              {generate.error && (
+                <p className="type-body text-destructive" role="alert">
+                  {tournamentError(generate.error)}
+                </p>
+              )}
+              {preview && (
+                <div className="space-y-3 rounded-lg border p-3">
+                  <p className="type-label">
+                    Xem trước: {preview.length} trận
+                    {matches.length ? `, thay ${matches.length} trận nháp của giai đoạn` : ""}
+                  </p>
+                  <ol className="grid max-h-72 gap-x-6 gap-y-1 overflow-auto sm:grid-cols-2">
+                    {preview.map((match) => (
+                      <li className="type-body" key={match.key}>
+                        <span className="text-muted-foreground">{matchLabel(match)}:</span>{" "}
+                        {slotText(match.a, { ...ws.plan, matches: preview }, ws.teams)} –{" "}
+                        {slotText(match.b, { ...ws.plan, matches: preview }, ws.teams)}
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        ws.change("matches", [
+                          ...ws.plan.matches.filter((match) => match.stageCode !== stage.code),
+                          ...preview,
+                        ])
+                        setPreview(null)
+                      }}
+                    >
+                      Dùng lịch này
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => setPreview(null)}>
+                      Hủy
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
+          }
+        >
+          {double && (
+            <label className="grid gap-1.5">
+              <span className="type-label">Số hạt giống</span>
+              <NativeSelect value={teams} onChange={(event) => setSeeds(Number(event.target.value))}>
+                {sizes.map((size) => (
+                  <option key={size} value={size}>
+                    {size === 6 ? "6 (mẫu AOG)" : size}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+          )}
+          {single && (
+            <label className="grid gap-1.5">
+              <span className="type-label">Số hạt giống</span>
+              <NativeSelect value={teams} onChange={(event) => setSeeds(Number(event.target.value))}>
+                {Array.from({ length: Math.max(0, playing - 1) }, (_, index) => index + 2).map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+          )}
+          {double && teams === 6 && (
+            <label className="grid gap-1.5">
+              <span className="type-label">Đối thủ do hạt giống 1 chọn</span>
+              <NativeSelect value={opponent} onChange={(event) => setOpponent(Number(event.target.value))}>
+                <option value={3}>Hạt giống 3</option>
+                <option value={4}>Hạt giống 4</option>
+              </NativeSelect>
+            </label>
+          )}
+          {single && teams > 3 && (
+            <label className="type-body flex h-9 items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={thirdPlace}
+                onChange={(event) => setThirdPlace(event.target.checked)}
+              />
+              Tranh hạng ba
+            </label>
+          )}
           <Button
             type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Đóng công cụ lịch"
-            title="Đóng"
-            onClick={onClose}
+            variant="outline"
+            disabled={generate.isPending || tooFew}
+            onClick={() => generate.mutate()}
           >
-            <X aria-hidden />
-          </Button>
-        )
-      }
-    >
-      <ul className="divide-y">
-        {GENERATED.has(stage.format) && (
-          <Tool
-            icon={Wand2}
-            title="Tạo lịch tự động"
-            text="Sinh cặp đấu theo thể thức, thay các trận nháp."
-            done={linked ? "Đã có trận thật, không tạo lại." : undefined}
-            below={
-              <>
-                {double && !linked && !sizes.length && (
-                  <p className="type-meta">Nhánh thắng/thua cần ít nhất bốn đội tham dự giai đoạn.</p>
-                )}
-                {generate.error && (
-                  <p className="type-body text-destructive" role="alert">
-                    {tournamentError(generate.error)}
-                  </p>
-                )}
-                {preview && (
-                  <div className="space-y-3 rounded-lg border p-3">
-                    <p className="type-label">
-                      Xem trước: {preview.length} trận
-                      {matches.length ? `, thay ${matches.length} trận nháp của giai đoạn` : ""}
-                    </p>
-                    <ol className="grid max-h-72 gap-x-6 gap-y-1 overflow-auto sm:grid-cols-2">
-                      {preview.map((match) => (
-                        <li className="type-body" key={match.key}>
-                          <span className="text-muted-foreground">{matchLabel(match)}:</span>{" "}
-                          {slotText(match.a, { ...ws.plan, matches: preview }, ws.teams)} –{" "}
-                          {slotText(match.b, { ...ws.plan, matches: preview }, ws.teams)}
-                        </li>
-                      ))}
-                    </ol>
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        onClick={() => {
-                          ws.change("matches", [
-                            ...ws.plan.matches.filter((match) => match.stageCode !== stage.code),
-                            ...preview,
-                          ])
-                          setPreview(null)
-                        }}
-                      >
-                        Dùng lịch này
-                      </Button>
-                      <Button type="button" variant="outline" onClick={() => setPreview(null)}>
-                        Hủy
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </>
-            }
-          >
-            {double && (
-              <label className="grid gap-1.5">
-                <span className="type-label">Số hạt giống</span>
-                <NativeSelect value={teams} onChange={(event) => setSeeds(Number(event.target.value))}>
-                  {sizes.map((size) => (
-                    <option key={size} value={size}>
-                      {size === 6 ? "6 (mẫu AOG)" : size}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
-            )}
-            {single && (
-              <label className="grid gap-1.5">
-                <span className="type-label">Số hạt giống</span>
-                <NativeSelect value={teams} onChange={(event) => setSeeds(Number(event.target.value))}>
-                  {Array.from({ length: Math.max(0, playing - 1) }, (_, index) => index + 2).map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
-            )}
-            {double && teams === 6 && (
-              <label className="grid gap-1.5">
-                <span className="type-label">Đối thủ do hạt giống 1 chọn</span>
-                <NativeSelect value={opponent} onChange={(event) => setOpponent(Number(event.target.value))}>
-                  <option value={3}>Hạt giống 3</option>
-                  <option value={4}>Hạt giống 4</option>
-                </NativeSelect>
-              </label>
-            )}
-            {single && teams > 3 && (
-              <label className="type-body flex h-9 items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-primary"
-                  checked={thirdPlace}
-                  onChange={(event) => setThirdPlace(event.target.checked)}
-                />
-                Tranh hạng ba
-              </label>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              disabled={generate.isPending || tooFew}
-              onClick={() => generate.mutate()}
-            >
-              Xem trước
-            </Button>
-          </Tool>
-        )}
-        {linker && (
-          <Tool
-            icon={GitBranch}
-            title="Nối nhánh theo kết quả"
-            text="Đọc tỷ số để đưa đội thắng, thua vào trận sau."
-            done={linker.count ? undefined : "Không còn suất nào để nối."}
-          >
-            <Button type="button" variant="outline" onClick={() => void linker.apply()}>
-              Nối {linker.count} suất
-            </Button>
-          </Tool>
-        )}
-        <Tool
-          icon={ClipboardPen}
-          title="Mở nhập kết quả"
-          text="Tạo trận cho các cặp đã đủ hai đội, tính cả giải."
-          done={waiting ? undefined : "Mọi cặp đã đủ đội đều đã mở."}
-        >
-          <Button type="button" disabled={ws.busy} onClick={() => ws.run("materialize")}>
-            Mở {waiting} cặp
+            Xem trước
           </Button>
         </Tool>
-      </ul>
-    </Panel>
+      )}
+      {linker && (
+        <Tool
+          icon={GitBranch}
+          title="Nối nhánh theo kết quả"
+          text="Đọc tỷ số để đưa đội thắng, thua vào trận sau."
+          done={linker.count ? undefined : "Không còn suất nào để nối."}
+        >
+          <Button type="button" variant="outline" onClick={() => void linker.apply()}>
+            Nối {linker.count} suất
+          </Button>
+        </Tool>
+      )}
+      <Tool
+        icon={ClipboardPen}
+        title="Mở nhập kết quả"
+        text="Tạo trận cho các cặp đã đủ hai đội, tính cả giải."
+        done={waiting ? undefined : "Mọi cặp đã đủ đội đều đã mở."}
+      >
+        <Button type="button" disabled={ws.busy} onClick={() => ws.run("materialize")}>
+          Mở {waiting} cặp
+        </Button>
+      </Tool>
+    </ul>
   )
 }
 
@@ -236,7 +209,7 @@ function Tool({
   children: ReactNode
 }) {
   return (
-    <li className="space-y-3 px-4 py-3.5">
+    <li className="space-y-3 px-5 py-3.5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-(--aov-radius-control) bg-muted text-muted-foreground">

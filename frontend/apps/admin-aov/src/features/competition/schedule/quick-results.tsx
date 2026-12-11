@@ -23,8 +23,8 @@ import {
   type MatchFacts,
   type QuickResult,
 } from "../model/schedule-model"
-import { CloseButton, Panel, type Workspace } from "../workspace/parts"
-import { sideName } from "./match-groups"
+import type { Workspace } from "../workspace/parts"
+import { sideName } from "./match-names"
 
 type Row = MatchFacts & { series: NonNullable<MatchFacts["series"]> }
 type Cell = "scoreA" | "scoreB" | "video"
@@ -37,18 +37,13 @@ export function QuickResults({
   ws,
   rows: facts,
   waiting,
-  title = "Nhập kết quả",
   onDirtyChange,
-  onClose,
 }: {
   ws: Workspace
   rows: MatchFacts[]
   /** Matches with both teams known that have no series yet, so they take no result. */
   waiting: number
-  title?: string
   onDirtyChange: (dirty: boolean) => void
-  /** Closes the table, where it opens over the schedule. */
-  onClose?: () => void
 }) {
   const client = useQueryClient()
   const table = useRef<HTMLDivElement>(null)
@@ -185,11 +180,9 @@ export function QuickResults({
 
   const failures = Object.keys(problems).length
   return (
-    <Panel
-      title={title}
-      meta={`${rows.length} trận`}
-      action={
-        <div className="flex flex-wrap items-center gap-2">
+    <>
+      {((waiting > 0 && ws.canEdit) || fromGames.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3">
           {waiting > 0 && ws.canEdit && (
             <Button type="button" variant="outline" disabled={ws.busy} onClick={() => ws.run("materialize")}>
               Mở nhập kết quả cho {waiting} cặp
@@ -206,15 +199,9 @@ export function QuickResults({
               <Swords aria-hidden /> Điền {fromGames.length} tỷ số theo ván đã ghi
             </Button>
           )}
-          <Button type="button" disabled={!dirty || save.isPending} onClick={() => void submit()}>
-            <Save aria-hidden />
-            {progress ? `Đang lưu ${progress.done + 1}/${progress.total}…` : `Lưu ${changed.length || ""} trận`}
-          </Button>
-          {onClose && <CloseButton onClose={onClose} />}
         </div>
-      }
-    >
-      <div className="grid gap-4 border-b p-4 md:grid-cols-[minmax(0,1fr)_240px]">
+      )}
+      <div className="grid gap-4 border-b px-5 py-4 md:grid-cols-[minmax(0,1fr)_240px]">
         <Field
           label="Nguồn của các tỷ số mới"
           type="url"
@@ -236,11 +223,6 @@ export function QuickResults({
           </NativeSelect>
         </label>
       </div>
-      {failures > 0 && (
-        <p className="type-body border-b px-4 py-3 text-destructive" role="alert">
-          {failures} trận chưa lưu được. Lý do ở từng dòng.
-        </p>
-      )}
       <div ref={table} className="@container">
         {rows.map((row, index) => {
           const value = line(row)
@@ -271,7 +253,7 @@ export function QuickResults({
           return (
             <div
               key={row.match.key}
-              className={cn("border-b px-4 py-2 last:border-b-0", touched && "bg-(--aov-accent-soft)")}
+              className={cn("border-b px-5 py-2 last:border-b-0", touched && "bg-(--aov-accent-soft)")}
             >
               <div className="grid items-center gap-x-3 gap-y-2 @4xl:grid-cols-[92px_minmax(0,1fr)_auto_minmax(0,1fr)_minmax(0,1.1fr)_20px]">
                 <span className="type-meta">
@@ -320,9 +302,20 @@ export function QuickResults({
           )
         })}
         {!rows.length && (
-          <p className="type-body px-4 py-6 text-muted-foreground">Không có trận nào nhận được kết quả ở đây.</p>
+          <p className="type-body px-5 py-6 text-muted-foreground">Không có trận nào nhận được kết quả ở đây.</p>
         )}
       </div>
-    </Panel>
+      <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-5 py-3">
+        {failures > 0 && (
+          <p className="type-body text-destructive" role="alert">
+            {failures} trận chưa lưu được. Lý do ở từng dòng.
+          </p>
+        )}
+        <Button type="button" disabled={!dirty || save.isPending} onClick={() => void submit()}>
+          <Save aria-hidden />
+          {progress ? `Đang lưu ${progress.done + 1}/${progress.total}…` : `Lưu ${changed.length || ""} trận`}
+        </Button>
+      </div>
+    </>
   )
 }

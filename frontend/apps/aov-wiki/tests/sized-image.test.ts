@@ -7,8 +7,12 @@ const picture = "https://img.athahub.com/assets/a1/b2.png"
 test("a Media picture is asked for through the image service at the next listed width", () => {
   assert.equal(
     resizedImageUrl(picture, 100, true),
-    "https://img.athahub.com/cdn-cgi/image/width=128,fit=scale-down,format=auto,quality=82/assets/a1/b2.png",
+    "https://img.athahub.com/cdn-cgi/image/width=128,fit=scale-down,format=auto,quality=82,onerror=redirect/assets/a1/b2.png",
   )
+})
+
+test("a copy the service cannot make sends the reader to the full-size picture", () => {
+  assert.match(resizedImageUrl(picture, 100, true), /,onerror=redirect\/assets\//)
 })
 
 test("a width beyond the list asks for the largest listed width", () => {

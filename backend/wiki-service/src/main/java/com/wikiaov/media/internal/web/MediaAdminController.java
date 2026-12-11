@@ -14,6 +14,7 @@ import com.wikiaov.media.internal.asset.application.ActivateMediaAssetVersion;
 import com.wikiaov.media.internal.asset.application.CreateMediaAsset;
 import com.wikiaov.media.internal.asset.application.DeprecateMediaAsset;
 import com.wikiaov.media.internal.asset.application.SetMediaFocalPoint;
+import com.wikiaov.media.internal.cut.application.CutMediaPicture;
 import com.wikiaov.media.internal.ingestion.application.RegisterExistingObject;
 import com.wikiaov.media.internal.provenance.application.AddMediaSource;
 import com.wikiaov.media.internal.query.application.FindMediaUsages;
@@ -22,6 +23,7 @@ import com.wikiaov.media.internal.query.application.MediaUsageOverview;
 import com.wikiaov.media.internal.upload.application.CompleteMediaUpload;
 import com.wikiaov.media.internal.upload.application.RequestMediaUpload;
 import com.wikiaov.media.internal.web.request.CreateAssetRequest;
+import com.wikiaov.media.internal.web.request.CutPictureRequest;
 import com.wikiaov.media.internal.web.request.DeprecateRequest;
 import com.wikiaov.media.internal.web.request.ExpectedVersionRequest;
 import com.wikiaov.media.internal.web.request.FocalPointRequest;
@@ -65,12 +67,13 @@ class MediaAdminController implements MediaAdminApi {
     private final MediaUsageOverview usageOverview;
     private final AddMediaSource addMediaSource;
     private final SetMediaFocalPoint setMediaFocalPoint;
+    private final CutMediaPicture cutMediaPicture;
 
     MediaAdminController(CreateMediaAsset createMediaAsset, RequestMediaUpload requestMediaUpload,
             CompleteMediaUpload completeMediaUpload, RegisterExistingObject registerExistingObject,
             ActivateMediaAssetVersion activateMediaAssetVersion, DeprecateMediaAsset deprecateMediaAsset,
             FindMediaUsages findMediaUsages, MediaAssetQueries queries, MediaUsageOverview usageOverview,
-            AddMediaSource addMediaSource, SetMediaFocalPoint setMediaFocalPoint) {
+            AddMediaSource addMediaSource, SetMediaFocalPoint setMediaFocalPoint, CutMediaPicture cutMediaPicture) {
         this.createMediaAsset = createMediaAsset;
         this.requestMediaUpload = requestMediaUpload;
         this.completeMediaUpload = completeMediaUpload;
@@ -82,6 +85,7 @@ class MediaAdminController implements MediaAdminApi {
         this.usageOverview = usageOverview;
         this.addMediaSource = addMediaSource;
         this.setMediaFocalPoint = setMediaFocalPoint;
+        this.cutMediaPicture = cutMediaPicture;
     }
 
     @Override
@@ -182,6 +186,12 @@ class MediaAdminController implements MediaAdminApi {
     public MediaAssetDetails activateVersion(@PathVariable UUID assetId, @PathVariable UUID versionId,
             @RequestBody ExpectedVersionRequest request) {
         return activateMediaAssetVersion.execute(assetId, versionId, request.expectedVersion());
+    }
+
+    @Override
+    @PostMapping(path = "/assets/{assetId}/cuts", version = "1")
+    public MediaAssetDetails cutPicture(@PathVariable UUID assetId, @RequestBody CutPictureRequest request) {
+        return cutMediaPicture.execute(request.toCommand(assetId));
     }
 
     @Override

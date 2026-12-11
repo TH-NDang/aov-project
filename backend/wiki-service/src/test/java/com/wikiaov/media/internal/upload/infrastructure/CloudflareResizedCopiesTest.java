@@ -24,7 +24,7 @@ class CloudflareResizedCopiesTest {
     void aCopyIsAskedForAsTheWikiAsksForIt() {
         assertThat(CloudflareResizedCopies.copyOf(URI.create("https://img.athahub.com/assets/a1/b2.png"), 768))
                 .hasToString("https://img.athahub.com/cdn-cgi/image/width=768,fit=scale-down,format=auto,quality=82"
-                        + "/assets/a1/b2.png");
+                        + ",onerror=redirect/assets/a1/b2.png");
     }
 
     @Test

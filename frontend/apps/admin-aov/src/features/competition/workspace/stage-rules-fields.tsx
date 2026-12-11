@@ -52,7 +52,7 @@ export function StagePlayRules({
   return (
     <fieldset className="space-y-3">
       <legend className="type-label text-muted-foreground">Luật thi đấu</legend>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4">
         <label className="grid gap-2">
           <span className="type-label">Cấm chọn</span>
           <NativeSelect

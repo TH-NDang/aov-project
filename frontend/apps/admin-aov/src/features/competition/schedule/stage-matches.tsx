@@ -1,18 +1,18 @@
-import { useMemo } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import type { CompetitionStage, PlannedMatch } from "@aov/community-contracts"
 import { Trophy } from "lucide-react"
+import { Button } from "@aov/ui/components/button"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
 import { Segmented } from "@/components/segmented"
 import { boxParts } from "../model/round-boxes"
 import { swissSheet } from "../model/swiss-sheet"
-import type { MatchPanelMode } from "../workspace/match-panel"
-import { groupMatches, hasScore, matchLabel } from "../workspace/model"
-import { Panel, type Workspace } from "../workspace/parts"
+import { groupMatches } from "../workspace/model"
+import { Chip, Panel, type Workspace } from "../workspace/parts"
 import { PlanBracket } from "../workspace/plan-bracket"
-import { MatchDetail, MatchGroups, MatchSheet, ScoreChip, SideName } from "./match-groups"
+import { MatchGroups } from "./match-groups"
 import { boxTitle, RoundBoxGrid } from "./round-box-grid"
 import { EditButtons, editTitle, type StageEditing } from "./schedule-editor"
-import { SeedStrip } from "./seed-strip"
+import { SeedsSheet, stageSeeds } from "./seeds"
 import { StandingsPanel } from "./standings-panel"
 import { SwissSheetView } from "./swiss-sheet"
 
@@ -24,19 +24,21 @@ type StageProps = {
   /** Those the filters let through. */
   shown: PlannedMatch[]
   narrowed: boolean
-  /** The key of a match to open first, and what it opens with. */
+  /** The key of the match that is open, and what opens another. */
   focus?: string
-  focusMode?: MatchPanelMode
+  onOpen: (key: string) => void
   /** The tables to enter results and arrange matches, opened over the stage or one of its rounds. */
   edit: StageEditing
+  /** What else works on the stage's schedule, beside the tables. */
+  tools: ReactNode
 }
 
 /**
  * A league's stage on one page, as Stream lays it out: its table, then its schedule by round. Every match stays one
  * tap away from its sheet, and the filters above narrow the rounds. Results and the schedule are worked on over the
- * whole stage from the head of its rounds, or over one round from its box; the table opens above the rounds.
+ * whole stage from the head of its rounds, or over one round from its box; the table opens beside the rounds.
  */
-export function LeagueMatches({ ws, stage, matches, shown, focus, focusMode, edit }: StageProps) {
+export function LeagueMatches({ ws, stage, matches, shown, focus, onOpen, edit, tools }: StageProps) {
   const { timezone } = ws.plan
   const parts = useMemo(
     () => boxParts(stage, matches, timezone, ws.resolved, new Set(shown.map((match) => match.key))),
@@ -47,7 +49,7 @@ export function LeagueMatches({ ws, stage, matches, shown, focus, focusMode, edi
   const round = editing?.round
     ? parts.flatMap((part) => part.boxes).find((box) => box.key === editing.round)
     : undefined
-  const tools = ws.canEdit && matches.length > 0
+  const editable = ws.canEdit && matches.length > 0
   return (
     <div className="grid min-w-0 gap-5">
       <StandingsPanel ws={ws} stage={stage} />
@@ -57,7 +59,12 @@ export function LeagueMatches({ ws, stage, matches, shown, focus, focusMode, edi
             <h3 className="type-section-title">Lịch theo vòng</h3>
             <span className="type-meta">{shown.length} trận</span>
           </span>
-          {tools && <EditButtons editing={editing} onEdit={edit.onEdit} what={stage.name} />}
+          {editable && (
+            <span className="flex items-center gap-1">
+              <EditButtons editing={editing} onEdit={edit.onEdit} what={stage.name} />
+              {tools}
+            </span>
+          )}
         </header>
         {editing &&
           edit.editor(
@@ -70,8 +77,8 @@ export function LeagueMatches({ ws, stage, matches, shown, focus, focusMode, edi
             ws={ws}
             parts={parts}
             focus={focus}
-            focusMode={focusMode}
-            edit={tools ? edit : undefined}
+            onOpen={onOpen}
+            edit={editable ? edit : undefined}
             editingRound={round?.key}
           />
         ) : (
@@ -84,7 +91,7 @@ export function LeagueMatches({ ws, stage, matches, shown, focus, focusMode, edi
   )
 }
 
-export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, focusMode, edit }: StageProps) {
+export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, onOpen, edit, tools }: StageProps) {
   const compact = usePageLayout() === "compact"
   // A stage played on records is drawn as the organizer's sheet, a phone too: its columns slide sideways.
   const sheet = useMemo(() => swissSheet(ws.plan, stage, ws.resolved), [ws.plan, stage, ws.resolved])
@@ -92,18 +99,14 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
   const usual = sheet ? "swiss" : "bracket"
   const drawing = sheet ? "swiss" : "bracket"
   const view = ws.focus.view === "list" || ws.focus.view === drawing ? ws.focus.view : usual
-  // A wide screen always shows one match under the bracket: the one asked for, else the next without a score. A phone
-  // shows a match only when one is picked, in a sheet over the bracket.
-  const selected =
-    focus ?? (compact ? null : (matches.find((match) => !hasScore(ws.resolved.get(match.key)))?.key ?? null))
-  const chosen = matches.find((match) => match.key === selected)
-  const usesSeeds = matches.some((match) => match.a.type === "SEED" || match.b.type === "SEED")
+  const selected = focus ?? null
+  const seeds = stageSeeds(matches)
+  const open = seeds.filter((seed) => !ws.plan.playoffSeeds[seed]).length
+  const [seeding, setSeeding] = useState(false)
   // A narrowed bracket would have holes, so a filter reads as a list.
   const drawn = view === drawing && !narrowed
-  const select = (key: string | null) => ws.keep({ key: key ?? undefined, match: undefined, open: undefined })
   return (
     <div className="space-y-4">
-      {usesSeeds && <SeedStrip ws={ws} matches={matches} />}
       {edit.editing && edit.editor(null, editTitle(edit.editing.mode, stage.name))}
       <Panel
         title={stage.name}
@@ -111,9 +114,26 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
         meta={`BO${stage.bestOf}, ${shown.length} trận`}
         action={
           <span className="flex flex-wrap items-center gap-2">
+            {seeds.length > 0 && (
+              <Button
+                type="button"
+                variant={open && ws.canEdit ? "outline" : "ghost"}
+                size="sm"
+                aria-haspopup="dialog"
+                onClick={() => setSeeding(true)}
+              >
+                Hạt giống
+                {open > 0 && (
+                  <Chip tone="warn">
+                    {seeds.length - open}/{seeds.length}
+                  </Chip>
+                )}
+              </Button>
+            )}
             {ws.canEdit && matches.length > 0 && (
               <EditButtons editing={edit.editing} onEdit={edit.onEdit} what={stage.name} menu={compact} />
             )}
+            {tools}
             {!narrowed && (
               <Segmented
                 label="Cách xem"
@@ -129,11 +149,11 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
         }
       >
         {drawn && sheet ? (
-          <SwissSheetView ws={ws} stage={stage} sheet={sheet} selected={selected} onSelect={select} />
+          <SwissSheetView ws={ws} stage={stage} sheet={sheet} selected={selected} onSelect={onOpen} />
         ) : drawn ? (
           <div className="p-4">
             {matches.length ? (
-              <PlanBracket ws={ws} stage={stage} matches={matches} selected={selected} onSelect={select} />
+              <PlanBracket ws={ws} stage={stage} matches={matches} selected={selected} onSelect={onOpen} />
             ) : (
               <p className="type-body text-muted-foreground">Giai đoạn này chưa có trận.</p>
             )}
@@ -144,32 +164,14 @@ export function BracketMatches({ ws, stage, matches, shown, narrowed, focus, foc
               ws={ws}
               groups={groupMatches(shown, ws.resolved)}
               focus={focus}
-              focusMode={focusMode}
+              onOpen={onOpen}
               openAll={narrowed}
               remember={`${stage.code}:round`}
             />
           </div>
         )}
       </Panel>
-      {drawn && chosen && compact && (
-        <MatchSheet ws={ws} match={chosen} mode={focusMode} onClose={() => select(null)} />
-      )}
-      {drawn && chosen && !compact && (
-        <Panel
-          title={matchLabel(chosen)}
-          meta={
-            <>
-              <SideName ws={ws} match={chosen} which="a" /> gặp <SideName ws={ws} match={chosen} which="b" /> (BO
-              {chosen.bestOf})
-            </>
-          }
-          action={<ScoreChip ws={ws} match={chosen} />}
-          className="border-primary/60"
-          label="Trận đang chọn"
-        >
-          <MatchDetail key={chosen.key} ws={ws} match={chosen} mode={chosen.key === focus ? focusMode : undefined} />
-        </Panel>
-      )}
+      {seeding && <SeedsSheet ws={ws} matches={matches} onClose={() => setSeeding(false)} />}
     </div>
   )
 }

@@ -22,7 +22,7 @@
   .rec-board > thead th {
     position: sticky;
     z-index: 10;
-    top: var(--rec-top, 62px);
+    top: var(--rec-top, 48px);
     padding: 8px 6px;
     border-bottom: 1px solid var(--border);
     font-size: 12px;

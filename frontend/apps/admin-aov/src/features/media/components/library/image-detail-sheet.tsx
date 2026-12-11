@@ -55,6 +55,7 @@ import {
   visibleSources,
 } from "../../model/media-source-gaps"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
+import { VersionReuseButton } from "./version-reuse-button"
 
 /** Lifecycle of the image record; whether anything shows the image is the separate usage count. */
 export const imageStates: Record<string, string> = {
@@ -673,6 +674,14 @@ export function ImageDetailSheet({
                         </span>
                       </span>
                       {version.current && <Badge variant="secondary">Đang hiển thị</Badge>}
+                      {!version.current && writable && active && version.state === "READY" && (
+                        <VersionReuseButton
+                          asset={data}
+                          versionNo={version.versionNo}
+                          versionId={version.id}
+                          disabled={upgrading || deleting}
+                        />
+                      )}
                       {safeUrl(version.url) && (
                         <Button asChild variant="ghost" size="icon" className="size-7">
                           <a href={safeUrl(version.url)} target="_blank" rel="noreferrer" title="Mở ảnh gốc">

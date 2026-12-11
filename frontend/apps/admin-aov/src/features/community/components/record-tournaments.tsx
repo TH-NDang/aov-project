@@ -102,7 +102,7 @@ export function RecordTournaments({
         <div className="space-y-2 rounded-lg border border-dashed p-6">
           <h3 className="type-section-title">Chưa có trong đội hình giải nào</h3>
           <p className="type-body text-muted-foreground">
-            Thêm {kind === "TEAM" ? "đội hình của đội" : "tuyển thủ vào đội hình"} ở bước Đội & đội hình của một giải.
+            Thêm {kind === "TEAM" ? "đội hình của đội" : "tuyển thủ vào đội hình"} ở tab Đội của một giải.
           </p>
         </div>
       ) : (

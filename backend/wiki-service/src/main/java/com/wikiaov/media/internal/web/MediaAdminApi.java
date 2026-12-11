@@ -11,6 +11,7 @@ import com.wikiaov.media.internal.application.response.MediaVersionResult;
 import com.wikiaov.media.internal.application.response.UploadStatus;
 import com.wikiaov.media.internal.application.response.UploadTicket;
 import com.wikiaov.media.internal.web.request.CreateAssetRequest;
+import com.wikiaov.media.internal.web.request.CutPictureRequest;
 import com.wikiaov.media.internal.web.request.DeprecateRequest;
 import com.wikiaov.media.internal.web.request.ExpectedVersionRequest;
 import com.wikiaov.media.internal.web.request.FocalPointRequest;
@@ -120,6 +121,12 @@ public interface MediaAdminApi {
     MediaAssetDetails activateVersion(@Parameter(description = "Asset id identifier.") UUID assetId,
             @Parameter(description = "Version id identifier.") UUID versionId,
             @RequestBody(description = "JSON request. Field validation and unknown-property rejection follow the existing request type.", required = true) @Valid ExpectedVersionRequest request);
+
+    @Operation(operationId = "mediaAdminApi_cutPicture", summary = "Cut a new version out of a picture", description = "Cuts a frame out of a stored version of a PNG or JPEG picture, scales it to the given size on the server, optionally lays the portrait fade over it, and serves the result as the current version of this asset. Cutting the same frame again returns the existing version. Requires a valid bearer token with catalog:read and media:write.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+            @ApiResponse(responseCode = "200", description = "Asset with the cut version as its current one.", useReturnTypeSchema = true)
+    })
+    MediaAssetDetails cutPicture(@Parameter(description = "Asset that gets the new version.") UUID assetId,
+            @RequestBody(description = "The picture to cut from, the frame in its pixels and the size of the result.", required = true) @Valid CutPictureRequest request);
 
     @Operation(operationId = "mediaAdminApi_registerImport", summary = "Register import - media admin", description = "Register an existing object-storage object as a media version. Returns 201 for a new version, or 200 when the asset already has these bytes. Requires a valid bearer token with catalog:read; application use cases enforce additional capabilities and domain rules.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true),
