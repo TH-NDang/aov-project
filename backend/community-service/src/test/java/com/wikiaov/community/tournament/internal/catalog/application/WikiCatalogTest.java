@@ -24,7 +24,7 @@ class WikiCatalogTest {
             LATEST = UUID.randomUUID(), RULESET = UUID.randomUUID(), HERO = UUID.randomUUID(),
             REVISION = UUID.randomUUID(), LATEST_PATCH = UUID.randomUUID(), ITEM = UUID.randomUUID(),
             PART = UUID.randomUUID(), OTHER_PART = UUID.randomUUID(), EMBLEM = UUID.randomUUID(),
-            ARCANA = UUID.randomUUID();
+            ARCANA = UUID.randomUUID(), HOLDER = UUID.randomUUID();
     private HttpServer server;
     private WikiCatalog catalog;
     private final List<String> requested = new ArrayList<>();
@@ -57,6 +57,8 @@ class WikiCatalogTest {
         assertThat(result.resolvedContext().patchVariantId()).isEqualTo(LATEST);
         assertThat(result.resolvedContext().unknown()).isFalse();
         assertThat(result.heroes().getFirst().revisionId()).isEqualTo(REVISION);
+        // The hero is a form: the hero holding it lets a game keep a team to one of its forms.
+        assertThat(result.heroes().getFirst().formOf()).isEqualTo(HOLDER);
         assertThat(requested).filteredOn(value -> isList(value))
                 .allMatch(value -> value.contains("seasonId=" + SEASON) && value.contains("patchVariantId=" + LATEST));
         // Games record the form a player picked, so the hero list must name forms rather than holding heroes.
@@ -272,7 +274,8 @@ class WikiCatalogTest {
         if (path.endsWith("heroes")) {
             return "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + HERO
                     + "\",\"code\":\"hero\",\"name\":\"Hero\",\"revisionId\":\"" + REVISION
-                    + "\",\"roles\":[\"MARKSMAN\"],\"positions\":[\"DRAGON\"],\"portrait\":{\"currentVersion\":"
+                    + "\",\"parent\":{\"id\":\"" + HOLDER + "\",\"code\":\"holder\",\"formKey\":\"ad\"}"
+                    + ",\"roles\":[\"MARKSMAN\"],\"positions\":[\"DRAGON\"],\"portrait\":{\"currentVersion\":"
                     + "{\"url\":\"https://img.example/hero-portrait.png\"}}}],\"page\":0,\"size\":100,"
                     + "\"totalElements\":1}}";
         }
