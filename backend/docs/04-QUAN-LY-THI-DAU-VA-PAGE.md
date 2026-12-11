@@ -1056,6 +1056,10 @@ món tốt hơn. Từ đó vai trò của món tách khỏi số phận của n�
   có `category`. Danh mục có thêm `itemCategories [{code, name, iconUrl?}]` theo thứ tự của Wiki, đọc từ
   `/api/wiki/v1/item-categories` theo locale của ván. Admin dùng hai trường này để chọn món theo nhóm như shop trong game.
   Snapshot của ván không giữ hai trường này.
+- Mục ngọc của danh mục (`Reference`) có `statKeys` (mã các chỉ số ngọc cho, để xếp ngọc giống nhau cạnh nhau) và từ
+  11/12/2026 có `stats [{key, value, unit?}]`: mỗi viên cho bao nhiêu của từng chỉ số, đọc từ `content.stats` của Wiki, để
+  Admin (ghi trận) và Stream cộng tổng chỉ số của bảng ngọc như game. Snapshot của ván giữ cả hai; snapshot cũ hơn không có
+  `stats` thì chỉ hiện cấp bảng ngọc (tính từ `tier`), không hiện tổng. Mục khác không có hai trường này.
 - `GET /admin/build-roles?heroId=` (`tournament:read`) trả `{items: {itemId: role}}`: vai trò ghi gần nhất của mỗi món, cho
   tướng này trước, không có thì cho tướng bất kỳ, trong mọi ván chưa xóa. Admin lấy nó làm vai trò mặc định khi thêm món;
   món chưa ai ghi là `CORE`.
