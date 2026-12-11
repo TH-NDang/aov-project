@@ -45,7 +45,7 @@
 }
 
 /*
- * A letter swells, up to almost twice its size, and leans out to the left as the pointer comes near (--swell, 0 to 1,
+ * A letter swells, up to half again its size, and leans out to the left as the pointer comes near (--swell, 0 to 1,
  * set by hero-letter-rail.tsx); the swell leaves the column's layout as it is.
  */
 .wiki-hero-letter-rail > button {
@@ -57,7 +57,7 @@
   color: var(--aov-text-soft);
   font: 700 0.75rem/1rem var(--wiki-font-display);
   cursor: pointer;
-  transform: translateX(calc(var(--swell, 0) * -14px)) scale(calc(1 + var(--swell, 0) * 0.8));
+  transform: translateX(calc(var(--swell, 0) * -16px)) scale(calc(1 + var(--swell, 0) * 0.55));
   transform-origin: right center;
   transition:
     transform 90ms ease-out,
@@ -80,7 +80,7 @@
 /* The letter under the pointer, large, to the left of the column at the pointer's height, with its heroes counted. */
 .wiki-hero-letter-bubble {
   position: absolute;
-  right: calc(100% + 26px);
+  right: calc(100% + 34px);
   display: grid;
   min-width: 64px;
   place-items: center;
@@ -95,7 +95,7 @@
 }
 /* Under a finger it stands further out, where the thumb does not cover it. */
 .wiki-hero-letter-rail[data-pointed="touch"] > .wiki-hero-letter-bubble {
-  right: calc(100% + 44px);
+  right: calc(100% + 48px);
 }
 .wiki-hero-letter-bubble > b {
   color: var(--aov-wiki-gold);
