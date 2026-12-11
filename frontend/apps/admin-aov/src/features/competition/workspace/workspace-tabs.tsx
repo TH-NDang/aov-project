@@ -1,4 +1,5 @@
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { cn } from "@aov/ui/lib/utils"
 import { TAB_LABELS, WORKSPACE_TABS, type WorkspaceTab } from "./model"
 
@@ -20,8 +21,14 @@ export function WorkspaceTabs({
   onTab: (tab: WorkspaceTab) => void
   children: ReactNode
 }) {
+  // The row stays pinned, so another tab opens at the top of its content, just under the row.
+  const row = useRef<HTMLDivElement>(null)
+  useContentTop(row, tab, "after")
   return (
-    <div className="sticky top-0 z-20 -mt-1 flex items-center justify-between gap-x-4 border-b bg-background/95 backdrop-blur-sm max-md:flex-col-reverse max-md:items-stretch">
+    <div
+      ref={row}
+      className="sticky top-0 z-20 -mt-1 flex items-center justify-between gap-x-4 border-b bg-background/95 backdrop-blur-sm max-md:flex-col-reverse max-md:items-stretch"
+    >
       <nav className="flex min-w-0 self-end max-md:self-stretch" aria-label="Các phần của giải đấu">
         {WORKSPACE_TABS.map((id, index) => {
           const active = id === tab

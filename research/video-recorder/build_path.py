@@ -189,6 +189,8 @@ def held_spans(seen: list[Observation]) -> dict[str, list[tuple[int, int]]]:
 
 
 STARTER_SECONDS = 150
+# Items that an emblem puts in a slot at the start of the game, by code, and the second nobody buys them before.
+GIVEN_UNTIL = {"qua-cau-bang-suong": 400}
 REBUY_GAP = 45
 
 
@@ -209,8 +211,8 @@ def steps_of(seen: list[Observation], catalog: dict, physical: bool, end_items: 
         if not thing or thing.get("tier") not in (2, 3):
             continue
         a = runs[0][0]
-        if thing["tier"] == 3 and seen[a].second < STARTER_SECONDS:
-            # A starting item drawn like a tier 3 item (the jungle orb): no step.
+        if thing["tier"] == 3 and seen[a].second < GIVEN_UNTIL.get(thing.get("code"), STARTER_SECONDS):
+            # A starting item drawn like a tier 3 item (the jungle orb), or one an emblem gave: no step.
             notes.append(f"{thing['name']} from {round(seen[a].second)}s is a starting item lookalike")
             held_at_end.discard(iid)
             starters.add(iid)

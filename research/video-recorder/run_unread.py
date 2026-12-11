@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
+import aic  # noqa: E402
 import catalog  # noqa: E402
 import column_draft  # noqa: E402
 import dash  # noqa: E402
@@ -64,6 +65,12 @@ BUILDS_FROM_YEAR = 2021
 # and main emblems as well.
 PANEL_FRAMES = 10
 PANEL_FROM_YEAR = 2020
+# The broadcast of the 2026 international championship (aic.py) is known by its draft strip, seen on this many frames of
+# the coarse look; its loadout screens are then read on a frame every LOADOUT_STEP seconds from the draft to the game,
+# at most LOADOUT_FRAMES of each of the two.
+AIC_FRAMES = 3
+LOADOUT_STEP = 8
+LOADOUT_FRAMES = 4
 PARTS = {"draft", "build", "panel"}
 # Broadcasts up to this year draw the draft in two columns down the picture's edges and write the names
 # (column_draft.py): when the heroes' icons find no draft, the columns' text is read on the frames of the coarse look,
@@ -85,6 +92,7 @@ class DraftKit:
         self.names = hero_names.Names([t for t in kit.things if t["kind"] == "hero"])
         self._panel = None
         self._columns = None
+        self._aic = None
 
     @property
     def panel(self) -> observer_panel.PanelKit:
@@ -100,6 +108,14 @@ class DraftKit:
             self._columns = (column_draft.Heroes(self.names, heroes), column_draft.BanHeads(self.panel.heads),
                              [h["id"] for h in heroes])
         return self._columns
+
+    @property
+    def aic(self) -> tuple[aic.Portraits, aic.EmblemKit, aic.ArcanaKit]:
+        """What the readers of the AIC 2026 broadcast compare its screens with."""
+        if self._aic is None:
+            things = self.kit.things
+            self._aic = (aic.Portraits(things), aic.EmblemKit(things), aic.ArcanaKit(things))
+        return self._aic
 
     def matcher(self, hero_ids: set[str]) -> Matcher:
         """The heroes' heads as they are now and as they once were (old looks), and their portraits."""
@@ -158,6 +174,7 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     columns = year is not None and year <= COLUMNS_UNTIL_YEAR
     people = games.roster(game["id"])
     column_hits: list[float] = []
+    aic_hits: list[float] = []
     t0 = time.perf_counter()
     end = start - DRAFT_AFTER
     lo = max(start - DRAFT_EARLIEST, earliest)
@@ -175,6 +192,10 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     def heroes_on(seconds):
         out = []
         for t, f in frames_of(seconds):
+            if year is not None and year >= aic.FROM_YEAR and aic.is_draft(f):
+                aic_hits.append(t)
+                out.append((t, 6))
+                continue
             out.append((t, len(draft.finds(matcher, f))))
             if columns and column_draft.is_draft(column_draft.lines_of(f, dk.text), dk.columns[0], people):
                 column_hits.append(t)
@@ -187,6 +208,8 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
     if (not hits or hits[0] - near < LEAD) and lo < near:
         hits = [t for t, n in heroes_on(np.arange(lo, near, COARSE)) if n >= 6] + hits
     notes = []
+    if len(aic_hits) >= AIC_FRAMES:
+        return read_aic(dk, frames_of, game, content, people, last_run(sorted(aic_hits)), lo, start, t0)
     if hits:
         run = last_run(hits)
         span = (max(lo, run[0] - LEAD), min(end, run[-1] + COARSE + TAIL))
@@ -259,6 +282,50 @@ def read_draft(dk: DraftKit, source: dash.DashSource, game: dict, start: float, 
             "notes": notes, "frames": len(seen), "fetchSeconds": round(fetched, 1)}
 
 
+def lanes_of(content: dict) -> dict[str, list[str]]:
+    """Each side's heroes in lane order, as the record has them; those it gives no lane come last."""
+    out = {}
+    for side in content.get("sides") or []:
+        seats = [p for p in side.get("participants") or [] if (p.get("hero") or {}).get("id")]
+        seats.sort(key=lambda p: draft.LANES.index(p["lane"]) if p.get("lane") in draft.LANES else len(draft.LANES))
+        out[side["side"]] = [p["hero"]["id"] for p in seats]
+    return out
+
+
+def people_by_side(content: dict, roster: list[dict]) -> dict[str, list[dict]]:
+    return {s["side"]: [p for p in roster if p["team"] == s.get("teamId")] for s in content.get("sides") or []}
+
+
+def read_aic(dk: DraftKit, frames_of, game: dict, content: dict, roster: list[dict], run: list[float], lo: float,
+             start: float, t0: float) -> dict:
+    """The draft and the loadout screens of a game of the AIC 2026 broadcast. run: the seconds of the coarse look that
+    showed its draft strip."""
+    portraits, emblems, arcana = dk.aic
+    strips = [aic.strip_of(t, f)
+              for t, f in frames_of(np.arange(max(lo, run[0] - COARSE), min(start, run[-1] + COARSE), FINE))
+              if aic.is_draft(f)]
+    d = aic.read_draft(strips, content, portraits)
+    screens = aic.Loadouts(emblems, arcana, dk.panel, dk.text, lanes_of(content))
+    for _, f in frames_of(np.arange(run[-1], start, LOADOUT_STEP)):
+        if not aic.is_loadout(f):
+            continue
+        if (screens.emblem_frames if aic.shows_emblems(f) else screens.arcana_frames) < LOADOUT_FRAMES:
+            screens.add(f)
+    loadouts = screens.result(people_by_side(content, roster))
+    named = {(x["side"], x["heroId"]): x for x in loadouts if x["playerId"]}
+    for card in d.cards:
+        seat = named.get((card["side"], card["hero"]))
+        if seat:
+            card.update(playerId=seat["playerId"], text=seat["text"])
+    notes = d.notes + draft.agree(d.turns, content)
+    notes.append(f"loadout screens read on {screens.emblem_frames} + {screens.arcana_frames} frames")
+    if screens.unknown:
+        notes.append("arcana not known: " + ", ".join(f"{k} ({n})" for k, n in screens.unknown.most_common(6)))
+    return {"startSecond": d.startSecond, "lockedSecond": d.lockedSecond, "turns": d.turns, "cards": d.cards,
+            "notes": notes, "frames": len(strips), "fetchSeconds": round(time.perf_counter() - t0, 1),
+            "layout": aic.NAME, "loadouts": loadouts}
+
+
 def read_count(turns: list[dict], content: dict) -> int:
     """Turns with a hero once held to the game's record."""
     held = [dict(t) for t in turns]
@@ -310,14 +377,17 @@ def read_panel(dk: DraftKit, source: dash.DashSource, game: dict, found: dict) -
     """Who played each hero of the game, read on the observer panel, with spells and main emblems for the years whose
     builds are read."""
     content = dk.names.resolved(game["content"])
-    sides = {s["side"]: [p["hero"]["id"] for p in s.get("participants") or [] if (p.get("hero") or {}).get("id")]
-             for s in content.get("sides") or []}
-    team = {s["side"]: s.get("teamId") for s in content.get("sides") or []}
-    roster = games.roster(game["id"])
-    people = {side: [p for p in roster if p["team"] == team[side]] for side in sides}
+    sides = lanes_of(content)
+    people = people_by_side(content, games.roster(game["id"]))
     year = year_of(game)
+    with_icons = year is not None and year >= BUILDS_FROM_YEAR
     frames = source.keyframes(observer_panel.play_seconds(found, PANEL_FRAMES), 1920, 1080)
-    return observer_panel.read(frames, sides, people, dk.panel, dk.text, year is not None and year >= BUILDS_FROM_YEAR)
+    if year is not None and year >= aic.FROM_YEAR:
+        frames = list(frames)
+        board = aic.read_board(frames, sides, people, dk.panel, dk.text, with_icons)
+        if board is not None:
+            return board
+    return observer_panel.read(frames, sides, people, dk.panel, dk.text, with_icons)
 
 
 def reads_panel(game: dict) -> bool:

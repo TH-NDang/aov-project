@@ -156,7 +156,9 @@ export function SourceFilesPage() {
         onCloseDetail={() => update({ collection: null, file: null })}
         detail={
           selectedId ? (
+            // Another collection opens at its top, not at the place the one before was scrolled to.
             <CollectionDetail
+              key={selectedId}
               collectionId={selectedId}
               writable={writable}
               onOpenFile={(id) => update({ file: id })}

@@ -53,6 +53,7 @@
     gap: 8px;
     align-content: start;
     min-width: 0;
+    scroll-margin-top: 12px;
   }
   .trans-missing h2 {
     display: flex;
