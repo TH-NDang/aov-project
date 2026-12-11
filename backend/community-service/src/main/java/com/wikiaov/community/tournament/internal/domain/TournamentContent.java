@@ -876,9 +876,10 @@ public final class TournamentContent {
      * {@code shop} is where the game's shop lists an item, so a picker can browse items as the game shows them; absent
      * for everything else and in the snapshot a published game keeps. {@code statKeys} are the stats an arcana gives,
      * by the wiki's stat codes, so a screen can set arcana that look alike side by side; empty for everything else
-     * and in snapshots kept before they were recorded. {@code stats} are the same stats with what one arcana gives of
-     * each, so a screen can add up an arcana page as the game does; empty for everything else and in snapshots kept
-     * before 11/12/2026.
+     * and in snapshots kept before they were recorded. {@code formOf} is the hero that holds a hero as one of its forms
+     * (ADR-024), so a team can be held to one form of a hero in a game; absent for every other entry. {@code stats} are
+     * the stats of {@code statKeys} with what one arcana gives of each, so a screen can add up an arcana page as the
+     * game does; empty for everything else and in snapshots kept before 11/12/2026.
      */
     public record Reference(
             UUID id,
@@ -894,6 +895,7 @@ public final class TournamentContent {
             @JsonInclude(JsonInclude.Include.NON_NULL) String activation,
             @JsonInclude(JsonInclude.Include.NON_NULL) ShopPlace shop,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<String> statKeys,
+            @JsonInclude(JsonInclude.Include.NON_NULL) UUID formOf,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ReferenceStat> stats
     ) {
         public Reference {
@@ -905,9 +907,16 @@ public final class TournamentContent {
 
         public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
                 String branchCode, UUID revisionId, List<UUID> components, Boolean active, String activation,
+                ShopPlace shop, List<String> statKeys, UUID formOf) {
+            this(id, code, name, iconUrl, tier, color, branchCode, revisionId, components, active, activation, shop,
+                    statKeys, formOf, null);
+        }
+
+        public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,
+                String branchCode, UUID revisionId, List<UUID> components, Boolean active, String activation,
                 ShopPlace shop, List<String> statKeys) {
             this(id, code, name, iconUrl, tier, color, branchCode, revisionId, components, active, activation, shop,
-                    statKeys, null);
+                    statKeys, (UUID) null);
         }
 
         public Reference(UUID id, String code, String name, String iconUrl, Integer tier, String color,

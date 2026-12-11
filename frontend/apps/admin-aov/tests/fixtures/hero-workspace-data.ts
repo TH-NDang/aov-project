@@ -85,7 +85,15 @@ export const fixtureRevision: Revision = {
 }
 /** A catalog row as the API sends it: no forms, edits or gameplay changes unless the test gives them. */
 export function fixtureHeroRow(row: Pick<HeroRow, "id" | "code" | "revisions"> & Partial<HeroRow>): HeroRow {
-  return { lastEditedAt: null, gameplayChanges: [], holderId: null, formKey: null, formIds: [], ...row }
+  return {
+    lastEditedAt: null,
+    gameplayChanges: [],
+    holderId: null,
+    formKey: null,
+    formIds: [],
+    formerCodes: [],
+    ...row,
+  }
 }
 export const fixturePreviousRevision: Revision = {
   ...fixtureRevision,

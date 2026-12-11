@@ -51,12 +51,14 @@ class VideoLibraryController implements VideoLibraryApi {
     @GetMapping(path = ApiPaths.ROOT + "/videos", version = "1")
     public ResponseEntity<PageSlice<LibraryVideo>> videos(@RequestParam(required = false) VideoForm form,
             @RequestParam(required = false) LibraryCategory category, @RequestParam(required = false) UUID heroId,
-            @RequestParam(required = false) String channel, @RequestParam(required = false) String q,
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "24") int size) {
-        QueryParameters.requireOnly(request, Set.of("form", "category", "heroId", "channel", "q", "page", "size"));
+            @RequestParam(required = false) UUID holderId, @RequestParam(required = false) String channel,
+            @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "24") int size) {
+        QueryParameters.requireOnly(request,
+                Set.of("form", "category", "heroId", "holderId", "channel", "q", "page", "size"));
         var shown = form == VideoForm.LIVE ? null : form;
         return ResponseEntity.ok().cacheControl(KEPT)
-                .body(library.shown(new PublicFilter(shown, category, heroId, channel, q), page, size));
+                .body(library.shown(new PublicFilter(shown, category, heroId, holderId, channel, q), page, size));
     }
 
     @Override

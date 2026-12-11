@@ -8,6 +8,8 @@ import {
   heroFormPath,
   heroSearchTexts,
   heroWithForm,
+  formsTogether,
+  libraryHeroes,
   resolveHeroRoute,
   selectedForm,
 } from "../src/lib/hero-forms.ts"
@@ -16,8 +18,9 @@ import { wikiScrollKey } from "../src/lib/wiki-catalog.ts"
 
 const ad = {
   id: "form-ad",
-  code: "flowborn-ad",
-  formKey: "ad",
+  code: "flowborn-marksman",
+  formKey: "marksman",
+  formerCodes: ["flowborn-ad"],
   revisionId: "rev-ad",
   name: "Flowborn Xạ thủ",
   actualLocale: "vi-VN",
@@ -27,8 +30,9 @@ const ad = {
 const mid = {
   ...ad,
   id: "form-mid",
-  code: "flowborn-mid",
-  formKey: "mid",
+  code: "flowborn-mage",
+  formKey: "mage",
+  formerCodes: ["flowborn-mid"],
   name: "Flowborn Pháp sư",
   roles: ["MAGE" as const],
 }
@@ -52,25 +56,32 @@ const airi: HeroListItem = {
 const items = [airi, flowborn]
 
 test("the default form keeps the hero's address and every other form has its own", () => {
-  assert.equal(heroFormPath("flowborn", "ad", [ad, mid]), "/hero/flowborn")
-  assert.equal(heroFormPath("flowborn", "mid", [ad, mid]), "/hero/flowborn/mid")
+  assert.equal(heroFormPath("flowborn", "marksman", [ad, mid]), "/hero/flowborn")
+  assert.equal(heroFormPath("flowborn", "mage", [ad, mid]), "/hero/flowborn/mage")
   assert.equal(heroFormPath("airi"), "/hero/airi")
 })
 
 test("a hero page opens its default form, a known form, or falls back from an unknown one", () => {
   assert.deepEqual(resolveHeroRoute(items, "flowborn"), { kind: "hero", hero: flowborn, form: ad })
-  assert.deepEqual(resolveHeroRoute(items, "flowborn", "mid"), { kind: "hero", hero: flowborn, form: mid })
+  assert.deepEqual(resolveHeroRoute(items, "flowborn", "mage"), { kind: "hero", hero: flowborn, form: mid })
   assert.deepEqual(resolveHeroRoute(items, "flowborn", "tank"), { kind: "redirect", path: "/hero/flowborn" })
   assert.deepEqual(resolveHeroRoute(items, "airi"), { kind: "hero", hero: airi, form: undefined })
   assert.deepEqual(resolveHeroRoute(items, "airi", "x"), { kind: "redirect", path: "/hero/airi" })
   assert.deepEqual(resolveHeroRoute(items, "missing"), { kind: "missing" })
 })
 
-test("old form addresses and ids lead to the form on the hero's page", () => {
+test("a form's own code or id leads to the form on the hero's page", () => {
+  assert.deepEqual(resolveHeroRoute(items, "flowborn-marksman"), { kind: "redirect", path: "/hero/flowborn" })
+  assert.deepEqual(resolveHeroRoute(items, "flowborn-mage"), { kind: "redirect", path: "/hero/flowborn/mage" })
+  assert.deepEqual(resolveHeroRoute(items, "form-mid"), { kind: "redirect", path: "/hero/flowborn/mage" })
+  assert.deepEqual(resolveHeroRoute(items, "hero-flowborn", "mage"), { kind: "hero", hero: flowborn, form: mid })
+})
+
+test("a code or key a form had before leads to the form under its new key", () => {
   assert.deepEqual(resolveHeroRoute(items, "flowborn-ad"), { kind: "redirect", path: "/hero/flowborn" })
-  assert.deepEqual(resolveHeroRoute(items, "flowborn-mid"), { kind: "redirect", path: "/hero/flowborn/mid" })
-  assert.deepEqual(resolveHeroRoute(items, "form-mid"), { kind: "redirect", path: "/hero/flowborn/mid" })
-  assert.deepEqual(resolveHeroRoute(items, "hero-flowborn", "mid"), { kind: "hero", hero: flowborn, form: mid })
+  assert.deepEqual(resolveHeroRoute(items, "flowborn-mid"), { kind: "redirect", path: "/hero/flowborn/mage" })
+  assert.deepEqual(resolveHeroRoute(items, "flowborn", "mid"), { kind: "redirect", path: "/hero/flowborn/mage" })
+  assert.deepEqual(resolveHeroRoute(items, "flowborn", "ad"), { kind: "redirect", path: "/hero/flowborn" })
 })
 
 test("the switcher names a form by its first role unless another form shares it", () => {
@@ -84,9 +95,9 @@ test("the library search finds a hero by the names and codes of its forms", () =
     "Flowborn",
     "flowborn",
     "Flowborn Xạ thủ",
-    "flowborn-ad",
+    "flowborn-marksman",
     "Flowborn Pháp sư",
-    "flowborn-mid",
+    "flowborn-mage",
   ])
 })
 
@@ -107,9 +118,9 @@ test("a form is read under the shared name, title and lore with its own gameplay
     forms: [
       {
         id: "form-mid",
-        code: "flowborn-mid",
+        code: "flowborn-mage",
         revisionId: "rev-mid",
-        formKey: "mid",
+        formKey: "mage",
         displayOrder: 2,
         media: {},
         content: {
@@ -119,8 +130,8 @@ test("a form is read under the shared name, title and lore with its own gameplay
       },
     ],
   }
-  assert.equal(selectedForm(hero, "tank")?.formKey, "mid")
-  const page = heroWithForm(hero, selectedForm(hero, "mid"))
+  assert.equal(selectedForm(hero, "tank")?.formKey, "mage")
+  const page = heroWithForm(hero, selectedForm(hero, "mage"))
   assert.equal(page.id, "form-mid")
   assert.equal(page.revisionId, "rev-mid")
   assert.equal(page.context, context)
@@ -136,7 +147,7 @@ test("a form is read under the shared name, title and lore with its own gameplay
 })
 
 test("switching forms keeps the reader's scroll position, other pages still start at the top", () => {
-  assert.equal(wikiScrollKey("/hero/flowborn/mid"), wikiScrollKey("/hero/flowborn"))
+  assert.equal(wikiScrollKey("/hero/flowborn/mage"), wikiScrollKey("/hero/flowborn"))
   assert.notEqual(wikiScrollKey("/hero/flowborn"), wikiScrollKey("/hero/airi"))
   assert.equal(wikiScrollKey("/hero"), "/hero")
 })
@@ -173,31 +184,44 @@ test("each published form has a static page; former addresses lead to it without
   assert.equal(marksman.meta.heading, "Flowborn — Hậu duệ Khởi Nguyên")
   assert.match(marksman.body, /Nỏ tiễn phá không/)
   assert.match(marksman.body, /Trang phục chung/)
-  assert.match(marksman.body, /href="\/vi\/tuong\/flowborn\/mid"/)
+  assert.match(marksman.body, /href="\/vi\/tuong\/flowborn\/mage"/)
 
-  const mage = at("/vi/tuong/flowborn/mid")!
+  const mage = at("/vi/tuong/flowborn/mage")!
   assert.equal(mage.listed, true)
-  assert.equal(mage.meta.path, "/vi/tuong/flowborn/mid")
-  assert.equal(mage.internalPath, "/hero/flowborn/mid")
+  assert.equal(mage.meta.path, "/vi/tuong/flowborn/mage")
+  assert.equal(mage.internalPath, "/hero/flowborn/mage")
   assert.equal(mage.meta.heading, "Flowborn (Pháp sư) — Hậu duệ Khởi Nguyên")
   assert.match(mage.body, /Dòng chảy pháp trận/)
   assert.doesNotMatch(mage.body, /Nỏ tiễn phá không/)
 
   for (const [alias, canonical] of [
     ["/hero/flowborn", "/vi/tuong/flowborn"],
+    ["/hero/flowborn-marksman", "/vi/tuong/flowborn"],
     ["/hero/flowborn-ad", "/vi/tuong/flowborn"],
     ["/hero/form-ad", "/vi/tuong/flowborn"],
     ["/hero/hero-flowborn", "/vi/tuong/flowborn"],
+    ["/hero/flowborn/marksman", "/vi/tuong/flowborn"],
     ["/hero/flowborn/ad", "/vi/tuong/flowborn"],
-    ["/hero/flowborn-mid", "/vi/tuong/flowborn/mid"],
-    ["/hero/form-mid", "/vi/tuong/flowborn/mid"],
+    ["/hero/flowborn-mage", "/vi/tuong/flowborn/mage"],
+    ["/hero/flowborn-mid", "/vi/tuong/flowborn/mage"],
+    ["/hero/flowborn/mid", "/vi/tuong/flowborn/mage"],
+    ["/hero/form-mid", "/vi/tuong/flowborn/mage"],
   ]) {
     assert.equal(at(alias)?.redirect?.targets["vi-VN"], canonical, alias)
     assert.equal(at(alias)?.listed, false, alias)
   }
+  // The language's own address under the earlier key was in the sitemap, so it gets a page that moves on too.
+  for (const [former, canonical] of [
+    ["/vi/tuong/flowborn/mid", "/vi/tuong/flowborn/mage"],
+    ["/vi/tuong/flowborn/ad", "/vi/tuong/flowborn"],
+  ]) {
+    assert.equal(at(former)?.redirect?.targets["vi-VN"], canonical, former)
+    assert.equal(at(former)?.listed, false, former)
+  }
   const sitemap = renderSitemap(pages, "https://wiki.example.test")
-  assert.ok(sitemap.includes("<loc>https://wiki.example.test/vi/tuong/flowborn/mid</loc>"))
+  assert.ok(sitemap.includes("<loc>https://wiki.example.test/vi/tuong/flowborn/mage</loc>"))
   assert.ok(!sitemap.includes("flowborn-ad"))
+  assert.ok(!sitemap.includes("flowborn/mid"))
 })
 
 test("a past patch changes only the abilities and keeps the rest of today's hero", () => {
@@ -248,5 +272,31 @@ test("a past patch changes only the abilities and keeps the rest of today's hero
       patchVariantId: "",
       includeUnscoped: false,
     },
+  )
+})
+
+test("the library shows each form as a hero of its own, side by side, opening its place on the hero's page", () => {
+  const listed = libraryHeroes(items)
+  assert.deepEqual(
+    listed.map((hero) => [hero.id, hero.name, hero.roles, hero.holderId, hero.path]),
+    [
+      ["hero-airi", "Airi", ["ASSASSIN"], undefined, undefined],
+      ["form-ad", "Flowborn Xạ thủ", ["MARKSMAN"], "hero-flowborn", "/hero/flowborn"],
+      ["form-mid", "Flowborn Pháp sư", ["MAGE"], "hero-flowborn", "/hero/flowborn/mage"],
+    ],
+  )
+  assert.equal(listed[1]?.forms, undefined)
+  assert.deepEqual(
+    listed.map((hero) => hero.formOrder),
+    [undefined, 0, 1],
+  )
+})
+
+test("a list keeps a hero's forms next to each other, in the game's order, where the first of them stands", () => {
+  const [airi, formAd, formMid] = libraryHeroes(items)
+  const zata = { ...airi!, id: "hero-zata", name: "Zata" }
+  assert.deepEqual(
+    formsTogether([formMid!, airi!, zata, formAd!]).map((hero) => hero.id),
+    ["form-ad", "form-mid", "hero-airi", "hero-zata"],
   )
 })

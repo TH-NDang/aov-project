@@ -5,6 +5,7 @@ import type { HeroPosition, HeroRole } from "./hero-classifications"
 import { wikiCatalogParameters, wikiScopeKey, type WikiCatalogScope } from "./wiki-catalog"
 import { FocalPoint } from "@aov/ui/lib/focal-point"
 import type { HeroRankingReading } from "@aov/ui/lib/hero-ranking"
+import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
 import { wikiGet, wikiGetPages } from "./wiki-api"
 import type { Release } from "./skin-release"
 
@@ -16,6 +17,7 @@ export const heroKeys = {
   rankings: (region: string) => ["wiki", "hero-rankings", region] as const,
   traits: (region: string) => ["wiki", "hero-traits", region] as const,
   stats: (region: string) => ["wiki", "hero-stats", region] as const,
+  kits: (region: string) => ["wiki", "hero-kits", region] as const,
   builds: (heroCode: string, region: string) => ["wiki", "hero-builds", heroCode, region] as const,
   shop: (heroId: string, region: string) => ["wiki", "hero-shop", heroId, region] as const,
   prices: (region: string) => ["wiki", "hero-prices", region] as const,
@@ -70,6 +72,16 @@ export interface HeroListItem {
   difficulty?: number | null
   /** The published forms of a hero that holds forms, default form first (ADR-024). */
   forms?: HeroListForm[]
+  /**
+   * Set by the client for a form that stands on its own in a list (the hero library): the hero that holds it, and the
+   * page it opens, its place on that hero's page.
+   */
+  holderId?: string
+  path?: string
+  /** The form's place among its hero's forms, so lists keep them in the game's order. */
+  formOrder?: number
+  /** Codes a form had before (V111: flowborn-ad), kept so old links still find it. */
+  formerCodes?: string[]
 }
 
 /** One form inside a hero's list entry: what the switcher and the library need without loading the form. */
@@ -79,6 +91,8 @@ export interface HeroListForm {
   id: string
   code: string
   formKey: string
+  /** Codes the form had before, as old links and published games still name it. */
+  formerCodes?: string[]
   revisionId: string
   name: string
   actualLocale: string
@@ -185,6 +199,7 @@ export interface HeroDetail {
 
 export type HeroFormDetail = Omit<HeroDetail, "context" | "forms" | "parent"> & {
   formKey: string
+  formerCodes?: string[]
   displayOrder: number
   actualLocale?: string
 }
@@ -320,6 +335,17 @@ export function heroTraitIndexQuery(region: string) {
     queryFn: ({ signal }) => wikiGet<HeroTraitIndex>(`/hero-traits?region=${encodeURIComponent(region)}`, signal),
     staleTime: 300_000,
     retry: false,
+  })
+}
+
+/** What every hero's kit deals, for the warnings of the Build page (ADR-054). */
+export function heroKitIndexQuery(region: string) {
+  return queryOptions({
+    queryKey: heroKeys.kits(region),
+    queryFn: ({ signal }) => wikiGet<HeroKitIndex>(`/hero-kits?${new URLSearchParams({ region })}`, signal),
+    staleTime: 300_000,
+    retry: false,
+    meta: { storedAnswer: "wiki-hero-kits@1" },
   })
 }
 

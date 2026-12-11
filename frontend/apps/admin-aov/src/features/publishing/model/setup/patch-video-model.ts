@@ -202,7 +202,7 @@ function fitsChanges(guess: PatchVideoGuess, heroes: HeroName[], changed: Readon
   return !named.length || named.some((hero) => changedAsForm(hero.id, heroes, changed))
 }
 
-/** A hero with forms of its own (Flowborn and its mage form, flowborn-mid) counts as changed when one of its forms is. */
+/** A hero with forms of its own (Flowborn and its mage form, flowborn-mage) counts as changed when one of its forms is. */
 function changedAsForm(heroId: string, heroes: HeroName[], changed: ReadonlySet<string>) {
   if (changed.has(heroId)) return true
   const base = heroes.find((hero) => hero.id === heroId)?.names[0]

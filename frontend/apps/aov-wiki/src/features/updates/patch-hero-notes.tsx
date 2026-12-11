@@ -28,6 +28,15 @@ export interface HeroEntry {
   row: PatchChangeRow
   hero?: HeroDetail
   summary: string
+  /** How the change set brings its hero into the game, when it does: the hero's release, or a new form of it. */
+  launch?: string | null
+  /** The page the card opens, when it is not the hero's own: a form's place on its hero's page. */
+  page?: string
+  /** The change set of the part a hero's forms share, which has no pictures of its own. */
+  shared?: boolean
+  /** The hero holding the form (or the shared part), and the form's place among its hero's, to keep forms together. */
+  holder?: string
+  formOrder?: number
 }
 
 function HeroNotes({
@@ -55,7 +64,7 @@ function HeroNotes({
   const { row, hero, name, kind } = entry
   const variant = scope.options?.patches.find((patch) => patch.id === variantId)
   const count = row.changes?.length ?? 0
-  const page = hero ? scope.href(`/hero/${hero.code}`) : null
+  const page = entry.page ?? (hero ? scope.href(`/hero/${hero.code}`) : null)
   const nameId = `${entry.id}-name`
   const face = entry.image ? <WikiImage frameWidth={64} src={entry.image} alt="" /> : name.charAt(0)
   return (
@@ -86,7 +95,8 @@ function HeroNotes({
         <div>
           <h3 id={nameId}>{page ? <Link to={page}>{name}</Link> : name}</h3>
           <p className="wiki-patch-hero-meta">
-            {row.introducesHero && kind !== "RELEASE" && <ChangeKind kind="RELEASE" />}
+            {entry.shared && <span>{text("Phần chung của các dạng", "Shared by every form")}</span>}
+            {entry.launch && kind !== entry.launch && <ChangeKind kind={entry.launch} />}
             {kind && (
               <>
                 {row.overallKind && <span className="sr-only">{text("Tổng thể", "Overall")}:</span>}
@@ -115,13 +125,11 @@ function HeroNotes({
               overallKind={kind}
               kindMark={(change) => <ChangeTag kind={change} />}
               skillAction={
-                hero
+                hero && page
                   ? (key) => (
                       <Link
                         className="wiki-change-skill-link"
-                        to={scope.href(
-                          `/hero/${hero.code}?${variant && !variant.isCurrent ? `season=${variant.seasonId}&patch=${variantId}&` : ""}skill=${encodeURIComponent(key)}#wiki-kit-title`,
-                        )}
+                        to={`${page}?${variant && !variant.isCurrent ? `season=${variant.seasonId}&patch=${variantId}&` : ""}skill=${encodeURIComponent(key)}#wiki-kit-title`}
                       >
                         {layout === "compact"
                           ? text("Xem kỹ năng", "See ability")
@@ -184,6 +192,7 @@ export function PatchHeroes({
     [],
   )
   const longKeys = heroes.filter((entry) => longHeroes.has(entry.key)).map((entry) => entry.key)
+  const shownHere = (entry: HeroEntry) => !kindFilter || (entry.kind ?? "UPDATED") === kindFilter
   const allOpen = longKeys.length > 0 && longKeys.every((key) => openHeroes.has(key))
 
   return (
@@ -235,7 +244,7 @@ export function PatchHeroes({
             open={openHeroes.has(entry.key)}
             onToggle={() => toggleHero(entry.key)}
             onLongChange={(long) => markLong(entry.key, long)}
-            hidden={!!kindFilter && (entry.kind ?? "UPDATED") !== kindFilter}
+            hidden={!shownHere(entry)}
           />
         ))}
       </div>

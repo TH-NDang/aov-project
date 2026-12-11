@@ -6,6 +6,7 @@ import { HeroQuickSwitch } from "../../../components/hero-quick-switch"
 import { WikiVersionPicker } from "../../../components/wiki-version-picker"
 import { useWikiContext, useWikiText } from "../../../context/wiki-context"
 import { heroCatalogQuery } from "../../../lib/hero-api"
+import { libraryHeroes, namesHero } from "../../../lib/hero-forms"
 import {
   BUILD_KEYS,
   buildHref,
@@ -20,6 +21,7 @@ import { usePageHead } from "../../../lib/seo/use-page-head"
 import { SECTION_NAMES } from "../../../lib/wiki-sections"
 import { BuildArcana } from "./build-arcana"
 import { BuildEnchantments } from "./build-enchantments"
+import { BuildFit } from "./build-fit"
 import { BuildHead } from "./build-head"
 import { BuildItems } from "./build-items"
 import { isBuildPart, readBuildItems, type BuildPart } from "./build-model"
@@ -48,7 +50,14 @@ export default function BuildPage() {
   const [params, setParams] = useSearchParams()
   const catalog = useBuildCatalog()
   const heroes = useQuery(heroCatalogQuery(scope))
-  const hero = heroes.data?.items.find((entry) => entry.code === heroCode || entry.id === heroCode)
+  // A build is for one form of a hero with forms (ADR-024); the hero's own code opens its first form.
+  const library = useMemo(() => libraryHeroes(heroes.data?.items ?? []), [heroes.data])
+  const holder = heroes.data?.items.find(
+    (entry) => entry.forms?.length && (entry.code === heroCode || entry.id === heroCode),
+  )
+  const hero = holder
+    ? library.find((entry) => entry.id === holder.forms![0]!.id)
+    : library.find((entry) => namesHero(entry, heroCode))
   const query = readBuildQuery(params)
   const requested = params.get("part")
   const part: BuildPart = isBuildPart(requested) ? requested : "items"
@@ -71,7 +80,7 @@ export default function BuildPage() {
         : null,
   )
 
-  // A hero named by id, or by an earlier code, moves to the address of its code.
+  // A hero named by id, by an earlier code or by the code of the hero holding it moves to the address of its code.
   useEffect(() => {
     if (hero && heroCode !== hero.code)
       void navigate({ pathname: buildPath(hero.code), search: window.location.search }, { replace: true })
@@ -165,6 +174,7 @@ export default function BuildPage() {
           <div className="wiki-build-board">
             <BuildPlate query={query} items={items} part={part} onPart={openPart} catalog={catalog} />
             <BuildTotals query={query} items={items} catalog={catalog} />
+            <BuildFit hero={hero} query={query} items={items} catalog={catalog} />
           </div>
           <div
             ref={panel}

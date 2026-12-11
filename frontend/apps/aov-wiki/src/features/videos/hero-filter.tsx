@@ -25,7 +25,7 @@ export function HeroFilter({
   const heroes = useMemo(() => {
     const needle = foldSearchText(search.trim())
     return [...faces.values()]
-      .filter((face) => !needle || foldSearchText(face.name).includes(needle))
+      .filter((face) => !face.shared && (!needle || foldSearchText(face.name).includes(needle)))
       .sort((first, second) => first.name.localeCompare(second.name))
   }, [faces, search])
 

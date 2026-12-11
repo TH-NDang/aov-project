@@ -5,6 +5,7 @@ import { WikiIcon } from "../../../components/wiki-icon"
 import { HeroGlyph } from "../../../components/hero-glyph"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
 import { heroCatalogQuery, type HeroDetail } from "../../../lib/hero-api"
+import { libraryHeroes } from "../../../lib/hero-forms"
 import { HERO_POSITIONS, localizedHeroOptions } from "../../../lib/hero-classifications"
 import { relatedHeroes } from "../model/hero-related"
 import { HeroSwitchTile } from "../../../components/hero-switch-tile"
@@ -21,13 +22,13 @@ export function HeroRelated({ hero }: { hero: HeroDetail }) {
   const scope = useWikiContext()
   const text = useWikiText()
   const catalog = useQuery(heroCatalogQuery(scope))
-  const items = catalog.data?.items ?? []
-  // A form's page reads the form's lanes and roles, and leaves out the hero that holds it.
-  const owner = items.find((item) => item.id === hero.id || item.forms?.some((form) => form.id === hero.id))
-  if (!owner) return null
+  // Each form of a hero with forms stands on its own, as in the library: a form's page reads its own lanes and roles,
+  // and the hero that holds the forms is never listed.
+  const items = libraryHeroes(catalog.data?.items ?? [])
+  const reading = items.find((item) => item.id === hero.id)
+  if (!reading) return null
 
-  const reading = owner.forms?.find((form) => form.id === hero.id) ?? owner
-  const heroes = relatedHeroes({ ...reading, id: owner.id }, items, { limit: SHOWN, locale: scope.locale })
+  const heroes = relatedHeroes(reading, items, { limit: SHOWN, locale: scope.locale })
   if (!heroes.length) return null
 
   const lanes = localizedHeroOptions(HERO_POSITIONS, scope.locale).filter((option) =>

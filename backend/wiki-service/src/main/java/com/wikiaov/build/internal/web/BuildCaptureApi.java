@@ -1,5 +1,6 @@
 package com.wikiaov.build.internal.web;
 
+import com.wikiaov.build.internal.application.BuildCommands.ChangeBuildImage;
 import com.wikiaov.build.internal.application.BuildCommands.ConfirmCapture;
 import com.wikiaov.build.internal.application.BuildCommands.ImportCapture;
 import com.wikiaov.build.internal.application.BuildCommands.ReviewBuild;
@@ -45,6 +46,12 @@ public interface BuildCaptureApi {
     })
     BuildViews.Reviewed review(@Parameter(description = "Capture identifier.") UUID captureId,
             @Parameter(description = "Build identifier.") UUID buildId, @Valid ReviewBuild body);
+
+    @Operation(operationId = "buildCaptureApi_changeImage", summary = "Replace or remove the image of one build", description = "Points one build at another screenshot of the preparation screen (20:9), stored first in the private bucket under its SHA-256, or at none. The capture keeps every screenshot it was given; the content and review of the build do not change. Requires hero:write.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
+            @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)
+    })
+    BuildViews.Reviewed changeImage(@Parameter(description = "Capture identifier.") UUID captureId,
+            @Parameter(description = "Build identifier.") UUID buildId, @Valid ChangeBuildImage body);
 
     @Operation(operationId = "buildCaptureApi_confirm", summary = "Confirm a build capture", description = "Signs off the whole capture once no build waits for review; its builds then appear on the public Wiki. Requires hero:publish.", security = @SecurityRequirement(name = "bearerAuth"), responses = {
             @ApiResponse(responseCode = "200", description = "Successful operation.", useReturnTypeSchema = true)

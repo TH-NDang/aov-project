@@ -22,6 +22,10 @@ export interface PublishedChange {
   changeKinds?: string[]
   heroId?: string
   heroCode?: string
+  /** The hero that holds this hero as a form, with the form's key (ADR-024); left out for a hero without a holder. */
+  holderId?: string
+  holderCode?: string
+  formKey?: string
   spellId?: string
   code?: string
   name?: string

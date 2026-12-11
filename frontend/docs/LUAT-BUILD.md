@@ -46,14 +46,40 @@ Bằng chứng cho luật một món: 154 bộ "Đề cử" của game (lấy ng
 
 Hàm chính: `secondaryOffer` (ô phụ đưa ra nhánh nào, cấp nào), `pairsWith` (hai ô phụ có đi với nhau không), `slotChoices`.
 
+## Cảnh báo build không hợp tướng: `@aov/ui/lib/build-fit`
+
+Khác các luật trên, đây **chỉ là cảnh báo**: không ẩn gì, không chặn gì, chỉ nói vì sao một món, một ngọc hay phụ trợ
+trông lạc so với tướng (ADR-054). Chất tướng lấy từ `GET /hero-kits` của Wiki: chiêu nào tăng theo Công vật lý, Công
+phép, chiêu nào gây sát thương vật lý, phép.
+
+- **Món lặp từ 3 lần** (`REPEATED_ITEM_LIMIT`). Hai món giống nhau vẫn bình thường.
+- **Chí mạng**: món cho tỷ lệ chí mạng bị cảnh báo khi tướng là đỡ đòn (không kiêm xạ thủ, sát thủ), là pháp sư tăng
+  theo Công phép nhiều hơn, hoặc không có chiêu nào tăng theo Công vật lý. Xét riêng, kể cả khi món đó cũng cho Công vật
+  lý mà tướng dùng (Mina với Thánh kiếm).
+- **Món không hợp**: không chỉ số sát thương nào của món hợp tướng và món cho sát thương nhiều hơn máu, giáp, giáp phép.
+  Công vật lý cần chiêu tăng theo nó; Công phép cần chiêu tăng theo nó, hoặc tướng là trợ thủ; xuyên giáp và hút máu cần
+  sát thương vật lý; xuyên giáp phép và hút máu phép cần sát thương phép hoặc trợ thủ. Vì thế đỡ đòn lên đồ phép có nhiều
+  máu không bị cảnh báo, Skud lên giày phép cũng không (có sát thương phép).
+- **Ngọc**: chỉ xét chỉ số chính (nặng nhất sau khi quy đổi theo một món đầy đủ). Ngọc đỏ tốc đánh kèm chí mạng của
+  Marja là ngọc tốc đánh nên không bị cảnh báo. Tốc đánh, tốc chạy, giảm hồi chiêu, máu, giáp không bao giờ bị cảnh báo.
+- **Rừng và Trừng trị**: đồ đi rừng mà phụ trợ không phải Trừng trị; Trừng trị mà build đủ 6 món không có đồ đi rừng; đồ
+  đi rừng cùng đồ trợ thủ.
+- Chỉ xét món hoàn chỉnh: cấp III, hoặc giày. Món cấp thấp là đồ mua trên đường lên món khác.
+- Món mua vì hiệu ứng không bị xét chỉ số: `BOUGHT_FOR_EFFECT` (Quả cầu băng sương, Liềm đoạt mệnh).
+
+Hiện bằng `BuildFitNotes` (`@aov/ui/components/build-fit-notes`). Admin có nút "Giữ nguyên" ẩn một cảnh báo; trình
+duyệt nhớ qua `useKeptFits` (`@aov/ui/hooks/use-kept-fits`), theo từng bộ hay từng ghế của ván. Cảnh báo về món khác vẫn
+hiện lại. Đổi ngưỡng hay thêm luật thì sửa `build-fit.ts` và `packages/ui/tests/build-fit.test.mjs`, không viết luật riêng
+ở từng nơi.
+
 ## Nơi dùng
 
-| Nơi | Ngọc | Trang bị | Phù hiệu |
-|---|---|---|---|
-| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) |
-| Admin, "Bộ đề cử" | `build-arcana-page.tsx` | `build-card.tsx` | `EnchantmentSetBuilder` (dùng chung) |
-| Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` |
-| Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | |
+| Nơi | Ngọc | Trang bị | Phù hiệu | Cảnh báo |
+|---|---|---|---|---|
+| Wiki, trang Build | `build-arcana.tsx` | `build-items.tsx`, `build-model.ts` | `EnchantmentSetBuilder` (dùng chung) | `build-fit.tsx` |
+| Admin, "Bộ đề cử" | `build-arcana-page.tsx` | `build-card.tsx` | `EnchantmentSetBuilder` (dùng chung) | `build-card.tsx`, `use-build-fit.ts` |
+| Admin, phần ghi trận | `arcana-editor.tsx`, `model/loadout.ts` | `item-picker.tsx`, `build-path.tsx`, `model/build.ts` | `enchantment-editor.tsx` | `pages/tools/seat-fit.tsx` |
+| Stream, xem build | `lib/build-view.ts` | `lib/build-view.ts` | | |
 
 ## Kiểm tra tự động
 

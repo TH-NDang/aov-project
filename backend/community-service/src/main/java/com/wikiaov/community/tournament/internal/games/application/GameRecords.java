@@ -264,7 +264,7 @@ public class GameRecords {
         return references.stream().filter(reference -> ids.contains(reference.id()))
                 .map(found -> new Reference(found.id(), found.code(), found.name(), found.iconUrl(), found.tier(),
                         found.color(), found.branchCode(), found.revisionId(), null, found.active(),
-                        found.activation(), null, found.statKeys(), found.stats()))
+                        found.activation(), null, found.statKeys(), found.formOf(), found.stats()))
                 .toList();
     }
 

@@ -1,7 +1,9 @@
 import { changeKindRank } from "@aov/ui/lib/change-kinds"
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import { useQuery } from "@tanstack/react-query"
 import { useWikiContext } from "../context/wiki-context"
 import { heroCatalogQuery, type HeroListForm, type HeroListItem } from "./hero-api"
+import { useHeroForms } from "./hero-form-index"
 import { heroFormPath } from "./hero-forms"
 import { parseChangeSummary } from "./wiki-change-format"
 import { usePublishedChanges } from "./wiki-patch-changes"
@@ -28,6 +30,7 @@ export function useChangedHeroes() {
   const scope = useWikiContext()
   const catalog = useQuery(heroCatalogQuery(scope))
   const changes = usePublishedChanges("HERO")
+  const index = useHeroForms()
   const published = catalog.data?.items ?? []
   const heroes = new Map(published.map((hero) => [hero.id, hero]))
   const forms = new Map(
@@ -49,13 +52,20 @@ export function useChangedHeroes() {
   for (const subject of changes.subjects.values()) {
     const owner = forms.get(subject.id)
     const hero = heroes.get(subject.id) ?? owner?.hero
-    const shown = owner?.form ?? hero
-    const name = shown?.name ?? subject.name ?? ""
+    // Each form is a hero of its own here, with its own picture; the part a hero's forms share has none, since the
+    // hero's pictures are one form's, and never brings the hero on its own (ADR-024).
+    const shared = !owner && !!hero?.forms?.length
+    const shown = shared ? undefined : (owner?.form ?? hero)
+    const name = (shown ?? hero)?.name ?? subject.name ?? ""
     if (!name) continue
+    const kind =
+      subject.kind === "RELEASE"
+        ? (index.launchOf({ heroId: subject.id, introducesHero: true }) ?? "UPDATED")
+        : subject.kind
     list.push({
       id: subject.id,
       name,
-      kind: subject.kind,
+      kind,
       summary: notes.get(subject.id)?.summary ?? "",
       count: notes.get(subject.id)?.count ?? 0,
       hero,
@@ -64,9 +74,19 @@ export function useChangedHeroes() {
     })
   }
   list.sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind) || a.name.localeCompare(b.name, scope.locale))
+  // A hero's forms stand next to each other, where the first of them stands, in the hero's order (ADR-024).
+  const order = (entry: ChangedHero) => {
+    const at = entry.hero?.forms?.findIndex((form) => form.id === entry.id) ?? -1
+    return at >= 0 ? at : (entry.hero?.forms?.length ?? 0)
+  }
+  const heroesInOrder = keepFormsTogether(
+    list,
+    (entry) => (entry.hero?.forms?.length ? entry.hero.id : undefined),
+    order,
+  )
 
   return {
-    heroes: list,
+    heroes: heroesInOrder,
     // Names and pictures come from the hero list, so the rows wait for it instead of showing raw codes first.
     pending: (changes.pending && !list.length) || catalog.isPending,
     failed: changes.failed,

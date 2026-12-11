@@ -7,16 +7,52 @@ export interface PublicHero {
   code: string
   name: string
   head?: string
+  /** For a form of a hero with forms (ADR-024), the hero holding it. */
+  holderId?: string
+  /** Codes it had before a rename (flowborn-ad before V111), which captures and saved guides may still carry. */
+  formerCodes?: string[]
+  /**
+   * The hero holding forms, kept to name what is already tagged with it: it has no face of its own, and pickers offer
+   * its forms instead.
+   */
+  shared?: boolean
+}
+
+type ListedHero = {
+  id: string
+  code: string
+  name: string
+  head?: { currentVersion?: { url?: string } | null } | null
+  formerCodes?: string[] | null
 }
 
 type HeroList = {
   page: {
-    items: { id: string; code: string; name: string; head?: { currentVersion?: { url?: string } | null } | null }[]
+    items: (ListedHero & { forms?: ListedHero[] | null })[]
     page: number
     size: number
     totalElements: number
   }
 }
+
+/** One listed hero as the screens use it: a hero with forms as each of its forms, then itself without a face. */
+function publicHeroes(hero: HeroList["page"]["items"][number]): PublicHero[] {
+  const own = (entry: ListedHero, holderId?: string): PublicHero => ({
+    id: entry.id,
+    code: entry.code,
+    name: entry.name,
+    head: entry.head?.currentVersion?.url,
+    ...(holderId ? { holderId } : {}),
+    ...(entry.formerCodes?.length ? { formerCodes: entry.formerCodes } : {}),
+  })
+  const forms = hero.forms ?? []
+  if (!forms.length) return [own(hero)]
+  return [...forms.map((form) => own(form, hero.id)), { id: hero.id, code: hero.code, name: hero.name, shared: true }]
+}
+
+/** The heroes a picker offers: every hero and form that is played, never a hero holding forms. */
+export const pickable = <T extends Pick<PublicHero, "shared">>(heroes: readonly T[]) =>
+  heroes.filter((hero) => !hero.shared)
 
 export const publicHeroKeys = { all: ["public-heroes"] as const }
 
@@ -27,14 +63,7 @@ export async function loadPublicHeroes(signal?: AbortSignal): Promise<PublicHero
   const heroes: PublicHero[] = []
   for (let page = 0; ; page++) {
     const { page: slice } = await backendRequest<HeroList>(`/heroes?page=${page}&size=${PAGE_SIZE}`, { signal })
-    heroes.push(
-      ...slice.items.map((hero) => ({
-        id: hero.id,
-        code: hero.code,
-        name: hero.name,
-        head: hero.head?.currentVersion?.url,
-      })),
-    )
+    heroes.push(...slice.items.flatMap(publicHeroes))
     if (!slice.items.length || (page + 1) * slice.size >= slice.totalElements) return heroes
   }
 }
@@ -53,6 +82,10 @@ export function usePublicHeroes<T = PublicHero[]>(select?: (heroes: PublicHero[]
   })
 }
 
-/** Faces of the heroes by code; a hero without one falls back to its initial. */
+/** Faces of the heroes by code, also by a code they had before; a hero without one falls back to its initial. */
 export const headsByCode = (heroes: PublicHero[]) =>
-  new Map(heroes.flatMap((hero) => (hero.head ? [[hero.code, hero.head] as const] : [])))
+  new Map(
+    heroes.flatMap((hero) =>
+      hero.head ? [hero.code, ...(hero.formerCodes ?? [])].map((code) => [code, hero.head!] as const) : [],
+    ),
+  )

@@ -24,6 +24,10 @@ final class BuildCaptureRules {
     private static final Pattern CODE = Pattern.compile(CatalogCodes.PATTERN);
     private static final Pattern REGION = Pattern.compile("[A-Z]{2,16}");
     private static final Pattern IMAGE_ID = Pattern.compile("[0-9a-f]{64}");
+    /** The shape of the preparation screen (2400 by 1080) that the build panel is cut from. */
+    private static final double PREPARE_RATIO = 2400d / 1080d;
+    /** How far another screenshot may stray from that shape and still be cut where the build is. */
+    private static final double RATIO_TOLERANCE = 0.03;
 
     private BuildCaptureRules() {
     }
@@ -59,6 +63,15 @@ final class BuildCaptureRules {
             }
         }
         return ids;
+    }
+
+    /** A screenshot that replaces the evidence of one build: a valid image with the shape of the preparation screen. */
+    static void validateReplacement(BuildCommands.Image image) {
+        validateImages(List.of(image));
+        double ratio = (double) image.width() / image.height();
+        if (Math.abs(ratio - PREPARE_RATIO) / PREPARE_RATIO > RATIO_TOLERANCE) {
+            throw invalid("A build image is a screenshot of the preparation screen, 20:9.");
+        }
     }
 
     static void validateHeroes(ImportCapture request, Set<String> imageIds) {

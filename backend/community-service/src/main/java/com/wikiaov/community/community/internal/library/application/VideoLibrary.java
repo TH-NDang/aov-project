@@ -96,8 +96,10 @@ public class VideoLibrary {
     /** Published long videos and Shorts, newest first. */
     @Transactional(readOnly = true)
     public PageSlice<LibraryVideo> shown(PublicFilter filter, int page, int size) {
-        var found = videos.shown(name(filter.form()), name(filter.category()), text(filter.heroId()),
-                channelFilter(filter.channel()), query(filter.query()), PageRequest.of(page, size));
+        var hero = text(filter.heroId());
+        var found = videos.shown(name(filter.form()), name(filter.category()), hero,
+                hero.isEmpty() ? "" : text(filter.holderId()), channelFilter(filter.channel()), query(filter.query()),
+                PageRequest.of(page, size));
         var named = publicChannels();
         return PageSlice.from(found).map(row -> view(row, named));
     }
@@ -107,7 +109,7 @@ public class VideoLibrary {
     public Overview overview() {
         return cache.overview(() -> {
             var named = publicChannels();
-            var shorts = videos.shown(VideoForm.SHORT.name(), "", "", "", "", PageRequest.of(0, OVERVIEW_SHORTS))
+            var shorts = videos.shown(VideoForm.SHORT.name(), "", "", "", "", "", PageRequest.of(0, OVERVIEW_SHORTS))
                     .map(row -> view(row, named)).getContent();
             var totals = videos.shownCategories().stream().collect(Collectors.toMap(
                     LibraryVideoRepository.CategoryCount::getCategory,
@@ -118,7 +120,7 @@ public class VideoLibrary {
                 if (total == 0) {
                     continue;
                 }
-                var newest = videos.shown(VideoForm.VIDEO.name(), category.name(), "", "", "",
+                var newest = videos.shown(VideoForm.VIDEO.name(), category.name(), "", "", "", "",
                         PageRequest.of(0, OVERVIEW_VIDEOS)).map(row -> view(row, named)).getContent();
                 rows.add(new CategoryRow(category, total, newest));
             }

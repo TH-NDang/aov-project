@@ -9,7 +9,8 @@ import java.util.UUID;
 
 /**
  * {@code holderId} and {@code formKey} are set when the hero is a form of another hero; {@code formIds} lists the forms
- * of a hero that holds forms, in switcher order (ADR-024).
+ * of a hero that holds forms, in switcher order (ADR-024). {@code formerCodes} are the codes the hero had before a
+ * rename, which screenshots and files named earlier still carry.
  */
 public record HeroCatalogView(
         UUID id,
@@ -19,7 +20,8 @@ public record HeroCatalogView(
         List<GameplayChange> gameplayChanges,
         UUID holderId,
         String formKey,
-        List<UUID> formIds
+        List<UUID> formIds,
+        List<String> formerCodes
 ) {
     public record GameplayChange(
             UUID id,

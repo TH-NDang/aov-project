@@ -120,7 +120,9 @@ export function HeroDirectory() {
           kind,
           image: shown.head?.currentVersion?.url ?? shown.portrait?.currentVersion?.url,
           portrait: shown.portrait?.currentVersion?.url,
-          href: scope.href(owner ? heroFormPath(hero.code, owner.form.formKey, hero.forms) : `/hero/${hero.code}`),
+          href: scope.href(
+            hero.path ?? (owner ? heroFormPath(hero.code, owner.form.formKey, hero.forms) : `/hero/${hero.code}`),
+          ),
         })
       } else if (name) {
         // Official notes can precede the first published profile for a hero.
@@ -186,7 +188,9 @@ export function HeroDirectory() {
       onChange={library.setTyped}
       size={layout === "compact" ? "large" : "regular"}
       atEnd={layout !== "compact"}
-      onOpenOnly={only && (() => navigate(scope.href(`/hero/${only.code}`), { state: { from: returnPath } }))}
+      onOpenOnly={
+        only && (() => navigate(scope.href(only.path ?? `/hero/${only.code}`), { state: { from: returnPath } }))
+      }
     />
   )
   const listHeading = (
@@ -213,7 +217,7 @@ export function HeroDirectory() {
 
   return (
     <div className="wiki-hero-directory">
-      <HeroShowcase heroes={query.data?.items} version={picker} />
+      <HeroShowcase heroes={query.data ? heroes : undefined} version={picker} />
       {/*
        * What the version changed comes first and stays whole: it is the version's news, read before looking anything up.
        * The search and the filters follow, right above the list they narrow. The changed heroes wait for the list, which

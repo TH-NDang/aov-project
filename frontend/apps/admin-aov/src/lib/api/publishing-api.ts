@@ -157,7 +157,7 @@ export const publishingKeys = {
   moments: (heroId: string) => ["hero-moments", heroId] as const,
   /** The hero's patch changes as the Wiki reads them, for the releases and reworks its History section adds. */
   wikiChanges: (heroId: string, locale: string) => ["hero-wiki-changes", heroId, locale] as const,
-  captureHeroCode: (heroId: string) => ["patch-capture-hero-code", heroId] as const,
+  captureHeroCode: (heroId: string) => ["patch-capture-hero-codes", heroId] as const,
   captures: (patchCode: string, heroCode: Maybe) => ["patch-captures", patchCode, heroCode] as const,
   shopCaptures: (heroCode: Maybe) => ["shop-captures", heroCode] as const,
   captureSets: ["patch-capture-sets"] as const,

@@ -485,14 +485,14 @@ trường này, kể cả từng dạng trong `forms` (mỗi dạng lấy độ 
 ### Tướng nhiều dạng (ADR-024)
 
 Danh sách mặc định trả thứ người đọc duyệt: tướng không có dạng và tướng chứa dạng (ví dụ `flowborn`). Dạng
-(`flowborn-ad`, `flowborn-mid`) không thành mục riêng mà nằm trong `forms` của tướng chứa nó:
+(`flowborn-marksman`, `flowborn-mage`) không thành mục riêng mà nằm trong `forms` của tướng chứa nó:
 
 ```text
 item của tướng chứa dạng = {
   id, code, revisionId, unscopedBaseline, name, actualLocale, difficulty, head?, portrait?,
   roles, positions,            hợp của các dạng đã xuất bản, theo thứ tự dạng
-  forms: [{id, code, revisionId, unscopedBaseline, name, actualLocale, formKey, roles, positions, difficulty,
-           head?, portrait?}]
+  forms: [{id, code, revisionId, unscopedBaseline, name, actualLocale, formKey, formerCodes, roles, positions,
+           difficulty, head?, portrait?}]
 }
 ```
 
@@ -504,6 +504,11 @@ mã/tên của tướng hoặc của một dạng. HEAD/PORTRAIT của tướng 
 `playable=true` trả thứ người chơi chọn trong trận: tướng không có dạng và từng dạng, không có tướng chứa dạng. Mục
 của dạng có thêm `parent: {id, code, formKey}`. `community-service` đọc danh mục tướng cho giải đấu bằng tham số này,
 nên lượt chọn/cấm tiếp tục lưu UUID của dạng.
+
+`formerCodes` (mục trong `forms`, mục dạng của `playable=true`, `forms[]` của `GET /heroes/{id}` và dòng danh mục
+Admin `GET /admin/heroes`) là các mã dạng từng có trước khi đổi tên (`hero.hero_code_alias`, V111: `flowborn-ad`,
+`flowborn-mid`), mảng rỗng nếu chưa đổi. Wiki dùng nó để chuyển link cũ; Admin dùng để tìm ảnh gốc và mặt tướng đặt
+tên theo mã cũ. API nhận mã tướng (nhập xếp hạng, nhập build) vẫn nhận mã cũ.
 
 ### Thị trường, ngôn ngữ và mốc xem danh mục wiki
 
@@ -3362,6 +3367,12 @@ change set, sai trả 422 `HERO_INVALID_CONTENT`; change set không tồn tại 
   `{region, heroes: [{id, code, stats: [{statKey, baseValue, percentValue, growthPerLevel, unit}]}]}`, mỗi tướng hay
   dạng một dòng, không phân trang. Tướng có dạng không có dòng riêng, các dạng của nó có. Chỉ nhận `region`; tham số lạ
   trả 400 `INVALID_QUERY_PARAMETER`.
+- `GET /hero-kits?region=VN` công khai (11/12/2026, ADR-054): chất tướng đọc từ chiêu cho cảnh báo build. Trả
+  `{region, heroes: [{id, code, roles, attackScaling, magicScaling, physicalDamage, magicDamage, trueDamage}]}`, mỗi mảng
+  sau `roles` là các `skillKey`: chiêu tăng theo Công vật lý / Công phép (đọc mô tả), chiêu gây sát thương vật lý / phép /
+  chuẩn (nhãn của game trong `SOURCE_SNAPSHOT`, chiêu không có nhãn sát thương thì đọc mô tả). Mỗi tướng hay dạng một
+  dòng, tướng có dạng có thêm một dòng gộp các dạng. Không phân trang. Chỉ nhận `region`; tham số lạ trả 400
+  `INVALID_QUERY_PARAMETER`.
 
 - `GET /admin/{heroes|items|enchantments|arcana|spells}` thêm `includeUnchanged=true` khi lọc `seasonId` / `patchVariantId`: kế thừa dữ liệu đã xuất bản đến mốc đích. Mặc định giữ chế độ chỉ thay đổi.
 - Với Trang bị và Phụ trợ, danh sách quản trị “Tất cả” có thể gửi thêm `includeUnscoped=true` cùng ruleset và mốc đang xem. Khi chưa có bản có ngày áp dụng phù hợp, danh sách trả bản đã xuất bản chưa rõ patch và giữ nguyên patch rỗng. Hồ sơ này không tạo thay đổi gameplay tại mốc đang xem.
@@ -3789,7 +3800,7 @@ Mọi thao tác ghi có `expectedVersion` trừ tạo mới; audit `GAME_MODE_*`
 ## Build đề cử theo tướng (ADR-026)
 
 Mapping dùng `ApiPaths.ADMIN` hoặc `ApiPaths.ROOT` và `version="1"`. Admin: đọc cần `catalog:read`; nhập, sửa bộ, xóa
-cần `hero:write`; xác nhận cần `hero:publish`. Audit `BUILD_CAPTURE_IMPORTED`, `BUILD_REVIEWED`,
+cần `hero:write`; xác nhận cần `hero:publish`. Audit `BUILD_CAPTURE_IMPORTED`, `BUILD_REVIEWED`, `BUILD_IMAGE_CHANGED`,
 `BUILD_CAPTURE_CONFIRMED`, `BUILD_CAPTURE_DELETED`. Mã lỗi thuộc `BuildErrorCode`: 404 `BUILD_CAPTURE_NOT_FOUND`,
 404 `BUILD_NOT_FOUND`, 404 `BUILD_HERO_NOT_FOUND`, 409 `BUILD_CAPTURE_EXISTS`, 409 `BUILD_VERSION_CONFLICT`
 (`context.currentVersion`), 409 `BUILD_REVIEW_OPEN` (`context.needsReview`), 422 `BUILD_INVALID` (`context.unknownCodes`
@@ -3801,6 +3812,7 @@ POST   /api/wiki/v1/admin/build-captures
 GET    /api/wiki/v1/admin/build-captures/{captureId}
 DELETE /api/wiki/v1/admin/build-captures/{captureId}?expectedVersion=1
 PUT    /api/wiki/v1/admin/build-captures/{captureId}/builds/{buildId}
+PUT    /api/wiki/v1/admin/build-captures/{captureId}/builds/{buildId}/image
 POST   /api/wiki/v1/admin/build-captures/{captureId}/confirm
 GET    /api/wiki/v1/builds?hero=toro&region=VN
 ```
@@ -3873,6 +3885,13 @@ spellId?, playerName?, playerPower?, playerWinRate?, needsReview, note?}`. Luậ
 `needsReview: false` cần đủ trang bị, phù hiệu, phụ trợ (ngọc tùy chọn) và ghi `reviewedAt/_by`; `needsReview: true` xóa thông tin duyệt và bỏ xác nhận
 của lần chụp nếu đã xác nhận. Trả `{build, capture}` với `capture` là mục danh sách sau khi lưu. Version cũ trả 409
 `BUILD_VERSION_CONFLICT`. Trang ngọc, bộ phù hiệu cũ không còn bộ nào dùng bị xóa.
+
+**Thay hoặc bỏ ảnh của một bộ** — body `{expectedVersion, image}`; `image` cùng dạng một mục `images` khi nhập
+(`{imageId, fileName, width, height, layout}`) hoặc `null` để bỏ ảnh. Ảnh phải được tải vào Tệp nguồn trước (kho riêng,
+gọi theo SHA-256); `layout` là `PREPARE` và ảnh phải là ảnh chụp màn hình Chuẩn bị, tỉ lệ 20:9 (lệch tối đa 3%), nếu
+không trả 422 `BUILD_INVALID`. Ảnh mới được thêm vào `images` của lần chụp nếu chưa có; lần chụp giữ mọi ảnh đã có,
+nên bỏ ảnh khỏi một bộ không xóa tệp. Nội dung và trạng thái duyệt của bộ không đổi; `version` của bộ tăng 1 khi ảnh
+đổi. Trả `{build, capture}` như khi sửa bộ; version cũ trả 409 `BUILD_VERSION_CONFLICT`.
 
 **Xác nhận lần chụp** — body `{expectedVersion}`; trả mục danh sách. Còn bộ chờ duyệt trả 409 `BUILD_REVIEW_OPEN`. Lần
 chụp đã xác nhận thì không đổi gì và trả 200.

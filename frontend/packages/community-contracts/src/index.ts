@@ -569,6 +569,11 @@ export type Reference = {
    */
   statKeys?: string[]
   /**
+   * The hero that holds a hero as one of its forms (ADR-024): a team fields one form of a hero at most in a game.
+   * Absent for every other entry.
+   */
+  formOf?: string | null
+  /**
    * What one arcana gives of each stat, so a screen can add up an arcana page as the game does; absent for everything
    * else and in snapshots kept before 11/12/2026.
    */

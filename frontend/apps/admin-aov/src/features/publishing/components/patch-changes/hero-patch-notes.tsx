@@ -11,6 +11,7 @@ import { backendRequest } from "@/app/auth/session"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import { HeroAsset } from "../editing/hero-asset"
 import { selectCatalogRevisions } from "../../model/catalog/catalog-data"
+import { changeFormNote } from "../../model/hero-forms-model"
 import type { PublicationOverview } from "../../api/publication-overview"
 import { changeTone, useChangeColors } from "./change-color-preferences"
 import { ChangeKindBadge } from "./hero-change-badges"
@@ -143,6 +144,7 @@ export function HeroPatchNotes({
               change={change}
               kind={kindOf(change)}
               hero={heroById.get(change.heroId)}
+              formNote={changeFormNote(change, rows, (id) => heroById.get(id)?.name)}
               overview={overview}
               variantId={variantId}
               locale={locale}
@@ -200,6 +202,7 @@ function HeroNotesCard({
   change,
   kind,
   hero,
+  formNote,
   overview,
   variantId,
   locale,
@@ -210,6 +213,8 @@ function HeroNotesCard({
   change: RecordedChangeSet
   kind: string
   hero?: NotesHero
+  /** Which form the change is of, or that it is the part the forms share. */
+  formNote: string | null
   overview: PublicationOverview
   variantId: string
   locale: string
@@ -244,6 +249,7 @@ function HeroNotesCard({
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {change.introducesHero && kind !== "RELEASE" && <ChangeKindBadge kind="RELEASE" />}
             {kind && <ChangeKindBadge kind={kind} />}
+            {formNote && <span className="type-meta rounded-md bg-muted px-1.5">{formNote}</span>}
             <span className="type-meta">{count} thay đổi</span>
           </p>
         </div>

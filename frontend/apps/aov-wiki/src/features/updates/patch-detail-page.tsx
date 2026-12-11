@@ -1,3 +1,4 @@
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import { changeKindRank } from "@aov/ui/lib/change-kinds"
 import { localeText } from "@aov/ui/lib/locale-text"
 import { MetaFacts } from "@aov/ui/components/meta-facts"
@@ -54,7 +55,12 @@ export function PatchContent({ release, testServer = false }: { release: PatchRe
   const heroId = notes.heroSection?.id ?? "patch-hero"
 
   // The head: the heroes with the strongest changes first, over the splash art of the first one that has it.
-  const byKind = [...heroes].sort((a, b) => changeKindRank(a.kind ?? "UPDATED") - changeKindRank(b.kind ?? "UPDATED"))
+  // A hero's forms stand next to each other there too, where the first of them stands (ADR-024).
+  const byKind = keepFormsTogether(
+    [...heroes].sort((a, b) => changeKindRank(a.kind ?? "UPDATED") - changeKindRank(b.kind ?? "UPDATED")),
+    (entry) => entry.holder,
+    (entry) => entry.formOrder ?? 0,
+  )
   const cast: BannerHero[] = byKind.slice(0, CAST).map((entry) => ({
     id: entry.id,
     name: entry.name,

@@ -1,3 +1,4 @@
+import type { HeroKitIndex } from "@aov/ui/lib/build-fit"
 import { backendRequest } from "@/app/auth/session"
 import { fetchPublishedSets, isSourceAccessDenied } from "../files/capture-sets"
 import type { Request } from "@/lib/api/publishing-api"
@@ -74,8 +75,17 @@ export interface CaptureDetail extends CaptureSummary {
   sourceRun: string
   sourceNote: string | null
   createdAt: string
-  images: { imageId: string; fileName: string; width: number; height: number; layout: string }[]
+  images: CaptureImage[]
   heroes: BuildHero[]
+}
+
+/** A screenshot of the capture, kept in the private source bucket by its SHA-256 (ADR-030). */
+export interface CaptureImage {
+  imageId: string
+  fileName: string
+  width: number
+  height: number
+  layout: string
 }
 
 export interface CapturePage {
@@ -121,6 +131,7 @@ export const buildKeys = {
   all: ["build-captures"] as const,
   list: ["build-captures", "list"] as const,
   detail: (id: string) => ["build-captures", "detail", id] as const,
+  kits: (region: string) => ["hero-kits", region] as const,
   captureSets: ["build-captures", "capture-sets"] as const,
 }
 
@@ -131,10 +142,23 @@ export function createBuildsApi(request: Request = backendRequest) {
   return {
     list: (signal?: AbortSignal) => request<CapturePage>(`/admin/build-captures?size=${LIST_SIZE}`, { signal }),
     detail: (id: string, signal?: AbortSignal) => request<CaptureDetail>(`/admin/build-captures/${id}`, { signal }),
+    /** What every hero's kit deals, read by the build warnings (ADR-054). */
+    heroKits: (region: string, signal?: AbortSignal) =>
+      request<HeroKitIndex>(`/hero-kits?${new URLSearchParams({ region })}`, { signal }),
     importCapture: (body: unknown) =>
       request<CaptureDetail>("/admin/build-captures", { method: "POST", body: JSON.stringify(body) }),
     review: (captureId: string, buildId: string, body: ReviewBuild) =>
       request<Reviewed>(`/admin/build-captures/${captureId}/builds/${buildId}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    /** Points one build at another screenshot of the preparation screen, or at none. */
+    changeImage: (
+      captureId: string,
+      buildId: string,
+      body: { expectedVersion: number; image: (Omit<CaptureImage, "layout"> & { layout: "PREPARE" }) | null },
+    ) =>
+      request<Reviewed>(`/admin/build-captures/${captureId}/builds/${buildId}/image`, {
         method: "PUT",
         body: JSON.stringify(body),
       }),

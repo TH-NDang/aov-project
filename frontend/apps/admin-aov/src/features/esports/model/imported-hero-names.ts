@@ -7,8 +7,8 @@
 export const IMPORTED_HERO_CODES: Readonly<Record<string, string>> = {
   // The hero's Liquipedia page links the Arena of Valor Vietnam page lienquan.garena.vn/hoc-vien/tuong-skin/d/ming/.
   "ming shiyin": "ming",
-  // The catalog holds Flowborn's marksman and mage forms; the mage form is `flowborn-mid`.
-  "flowborn mage": "flowborn-mid",
+  // The catalog holds Flowborn's marksman and mage forms; the mage form is `flowborn-mage`.
+  "flowborn mage": "flowborn-mage",
   // Reworked and renamed in July 2022: the last Payna pick is 2022-07-07 and the first Helen pick 2022-07-17, and the
   // game's auto chess text for Helen still says "Payna". Liquipedia redirects Peura, another name of hers, to Payna.
   payna: "helen",

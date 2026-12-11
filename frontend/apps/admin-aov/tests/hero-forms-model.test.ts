@@ -1,10 +1,13 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
+  changeFormNote,
   defaultFormOf,
   formCandidates,
   formKeyFor,
   formsOwnerOf,
+  formsTogether,
+  heroFormNote,
   heroFormChoices,
   replaceFormsBody,
   sharedPartRevision,
@@ -153,4 +156,37 @@ test("a new card image replaces only its own role and stays among the pictures o
   )
   assert.equal(next.images?.PORTRAIT, undefined, "an unchanged role keeps its pictures as they were")
   assert.equal(withCardImages(bindings, {}), bindings)
+})
+
+test("a patch change of a form names its hero, and the holder's own change reads as the shared part", () => {
+  const names = new Map([["holder", "Flowborn"]])
+  const rows = [{ heroId: "holder" }, { heroId: "ad", holderId: "holder" }, { heroId: "valhein" }]
+  assert.equal(
+    changeFormNote(rows[1], rows, (id) => names.get(id)),
+    "Dạng của Flowborn",
+  )
+  assert.equal(
+    changeFormNote(rows[0], rows, (id) => names.get(id)),
+    "Phần chung của các dạng",
+  )
+  assert.equal(
+    changeFormNote(rows[2], rows, (id) => names.get(id)),
+    null,
+  )
+})
+
+test("a hero's forms stand together in its order, the shared part right after them, where the first stood", () => {
+  const rows = [
+    { id: "mid", holderId: "flowborn", formIds: [] },
+    { id: "airi", holderId: null, formIds: [] },
+    { id: "flowborn", holderId: null, formIds: ["ad", "mid"] },
+    { id: "ad", holderId: "flowborn", formIds: [] },
+    { id: "zata", holderId: null, formIds: [] },
+  ]
+  assert.deepEqual(
+    formsTogether(rows).map((row) => row.id),
+    ["ad", "mid", "flowborn", "airi", "zata"],
+  )
+  assert.equal(heroFormNote({ formIds: ["ad", "mid"] }), "phần chung")
+  assert.equal(heroFormNote({ formKey: "ad", formIds: [] }), "dạng ad")
 })

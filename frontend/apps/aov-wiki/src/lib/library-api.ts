@@ -8,6 +8,8 @@ export interface LibraryFilter {
   form?: "VIDEO" | "SHORT"
   category?: LibraryCategory
   heroId?: string
+  /** With a form as the hero, the hero holding it: its videos name the hero without the form (ADR-024). */
+  holderId?: string
 }
 
 export interface LibraryPage extends WikiPage<LibraryVideo> {
@@ -20,8 +22,15 @@ export const libraryKeys = {
   all: ["wiki", "library"] as const,
   overview: () => [...libraryKeys.all, "overview"] as const,
   list: (filter: LibraryFilter) =>
-    [...libraryKeys.all, "list", filter.form ?? "", filter.category ?? "", filter.heroId ?? ""] as const,
-  hero: (heroId: string) => [...libraryKeys.all, "hero", heroId] as const,
+    [
+      ...libraryKeys.all,
+      "list",
+      filter.form ?? "",
+      filter.category ?? "",
+      filter.heroId ?? "",
+      filter.holderId ?? "",
+    ] as const,
+  hero: (heroId: string, holderId?: string) => [...libraryKeys.all, "hero", heroId, holderId ?? ""] as const,
   one: (youtubeId: string) => [...libraryKeys.all, "one", youtubeId] as const,
   battlePasses: () => [...libraryKeys.all, "battle-passes"] as const,
 }
@@ -42,6 +51,7 @@ function listPath(filter: LibraryFilter, page: number, size: number) {
   if (filter.form) query.set("form", filter.form)
   if (filter.category) query.set("category", filter.category)
   if (filter.heroId) query.set("heroId", filter.heroId)
+  if (filter.heroId && filter.holderId) query.set("holderId", filter.holderId)
   return `/videos?${query}`
 }
 
@@ -60,15 +70,15 @@ export const libraryListQuery = (filter: LibraryFilter) =>
  * What the hero's page shows of the library for one hero: the newest Shorts and videos, and apart from them the
  * channel's videos about the hero itself (spotlights, new hero videos) and its guides, which the newest ones can bury.
  */
-export const libraryHeroQuery = (heroId: string) =>
+export const libraryHeroQuery = (heroId: string, holderId?: string) =>
   queryOptions({
-    queryKey: libraryKeys.hero(heroId),
+    queryKey: libraryKeys.hero(heroId, holderId),
     queryFn: async ({ signal }) => {
       const [shorts, videos, spotlights, guides] = await Promise.all([
-        communityGet<LibraryPage>(listPath({ form: "SHORT", heroId }, 0, 12), signal),
-        communityGet<LibraryPage>(listPath({ form: "VIDEO", heroId }, 0, 8), signal),
-        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "HERO", heroId }, 0, 4), signal),
-        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "GUIDE", heroId }, 0, 8), signal),
+        communityGet<LibraryPage>(listPath({ form: "SHORT", heroId, holderId }, 0, 12), signal),
+        communityGet<LibraryPage>(listPath({ form: "VIDEO", heroId, holderId }, 0, 8), signal),
+        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "HERO", heroId, holderId }, 0, 4), signal),
+        communityGet<LibraryPage>(listPath({ form: "VIDEO", category: "GUIDE", heroId, holderId }, 0, 8), signal),
       ])
       return { shorts, videos, spotlights, guides }
     },

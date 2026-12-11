@@ -243,6 +243,7 @@ public class WikiCatalogClient implements WikiCatalogSource {
                         ? maps(content.get("stats")).stream().map(stat -> string(stat.get("key")))
                                 .filter(Objects::nonNull).toList()
                         : null,
+                kind.equals("heroes") ? uuid(map(row.get("parent")).get("id")) : null,
                 kind.equals("arcana") ? stats(content) : null);
     }
 

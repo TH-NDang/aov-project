@@ -178,7 +178,8 @@ async function dropOnTurn(desk: GameDesk, recorder: DraftRecorder, index: number
   const { team } = desk.view.sides[turn.side]
   const teamName = (id: string) =>
     Object.values(desk.view.sides).find((side) => side.team.id === id)?.team.shortName ?? "Đội"
-  const reason = unavailableReason(turnUnavailable(draft, index, turn, team.id, desk.locks, teamName), hero)
+  const blocked = turnUnavailable(draft, index, turn, team.id, desk.locks, teamName, desk.heroes)
+  const reason = unavailableReason(blocked, hero)
   if (reason) {
     desk.say(`Không ghi được ${hero.name} ở lượt ${index + 1}: ${reason.toLocaleLowerCase("vi")}.`)
     return false

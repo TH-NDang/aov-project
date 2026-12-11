@@ -69,6 +69,10 @@ tập viên viết hoặc thống kê “tướng hay dùng trang bị này”.
 - Mỗi tướng trong lần chụp có kết quả (`COLLECTED`, `NO_BUILDS`, `FAILED`). Mỗi bộ có thứ tự trong danh sách của game,
   ảnh dẫn chứng, cờ chờ duyệt và ghi chú. Vùng từng ô suy ra từ bố cục cố định của màn Chuẩn bị (`layout = PREPARE`),
   nên không lưu vùng cho từng ô.
+- Bổ sung 11/12/2026: ảnh của một bộ thay hoặc bỏ được trong Admin. Ảnh mới phải là ảnh cả màn Chuẩn bị, tỷ lệ 20:9
+  (lệch tối đa 3%), vì Admin cắt phần build theo bố cục cố định. Admin tải ảnh lên Tệp nguồn của lần chụp
+  (`raw/builds/<ngày>/thay-anh/`), hoặc bộ `build-anh-thay` khi không tìm thấy bộ của lần chụp. Lần chụp giữ mọi ảnh
+  từng có nên bỏ ảnh không mất gì và hoàn tác được; nội dung và trạng thái duyệt của bộ không đổi.
 - Tên người chơi, chiến lực, tỷ lệ thắng là cột tùy chọn; lần chụp đầu để trống.
 - Bộ đọc thiếu hoặc khớp yếu được nhập với `needs_review`. Biên tập viên sửa nội dung hoặc xác nhận. Xác nhận cả lần chụp
   khi không còn bộ chờ duyệt; đánh dấu chờ duyệt lại một bộ thì bỏ xác nhận. Xóa lần chụp xóa mọi bộ của nó.

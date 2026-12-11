@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from "@tanstack/react-query"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { heroDetailQuery } from "../../lib/hero-api"
+import { useHeroForms } from "../../lib/hero-form-index"
 import { FIX_KIND, isCatalogFix, splitHeroFixes } from "../../lib/patch-fixes"
 import { changeKind } from "../../lib/published-change-subjects"
 import {
@@ -41,6 +42,7 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
   const scope = useWikiContext()
   const { href } = scope
   const text = useWikiText()
+  const forms = useHeroForms()
   const results = useQueries({
     queries: DOMAINS.map(({ domain }) =>
       testServer ? testServerChangesQuery(scope, release, domain) : patchChangesQuery(scope, release, domain),
@@ -117,14 +119,31 @@ export function usePatchNotes(release: PatchRelease, testServer: boolean) {
       splash: hero?.media.SPLASH?.currentVersion?.url,
     }
   }
-  const heroes: (HeroEntry & { settled: boolean })[] = (heroSection?.rows ?? []).map((row, index) => ({
-    ...heroLook(row),
-    key: String(row.id ?? index),
-    id: place(`patch-hero-${row.heroCode ?? index}`),
-    row,
-    kind: changeSetKind(row),
-    summary: parseChangeSummary(row.summary).text,
-  }))
+  // A hero with forms (ADR-024): each form is a card of its own under its full name and with its own pictures, as
+  // any other hero's, without a way to its other forms. The part they share has no pictures of its own, since the
+  // hero's are one form's. The forms of a hero stand next to each other, in the hero's order.
+  const heroes: (HeroEntry & { settled: boolean })[] = forms.together(heroSection?.rows ?? []).map((row, index) => {
+    const look = heroLook(row)
+    const shared = forms.isHolder(row.heroId)
+    const formed = !!forms.holderIdOf(row)
+    const own = changeSetKind(row)
+    const path = formed ? forms.pathOf(row) : null
+    return {
+      ...look,
+      ...(shared ? { image: undefined, portrait: undefined, splash: undefined } : {}),
+      name: formed ? forms.nameOf(row) || look.name : look.name,
+      key: String(row.id ?? index),
+      id: place(`patch-hero-${row.heroCode ?? index}`),
+      row,
+      kind: own === "RELEASE" ? forms.kindOf(row) : own,
+      launch: forms.launchOf(row),
+      summary: parseChangeSummary(row.summary).text,
+      page: path ? href(path) : undefined,
+      shared,
+      holder: forms.holderIdOf(row),
+      formOrder: forms.formOrderOf(row),
+    }
+  })
   // Imported notes can carry one sentence for every hero; said once, it does not have to be read eight times.
   const sharedSummary =
     heroes.length > 1 && heroes.every((entry) => entry.summary === heroes[0].summary) ? heroes[0].summary : ""

@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query"
+import { useMemo } from "react"
 import { referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import type { WikiIconName } from "../../components/wiki-icon"
 import { useWikiContext, useWikiText } from "../../context/wiki-context"
 import { dailySpread } from "../../lib/daily-spread"
 import { heroCatalogQuery } from "../../lib/hero-api"
+import { libraryHeroes } from "../../lib/hero-forms"
 import { SECTION_NAMES, wikiSections, type WikiSectionKey } from "../../lib/wiki-sections"
 import { warehouseCatalogQuery, warehouseGroupsQuery } from "../../lib/warehouse-api"
 import { warehouseImage } from "../../lib/warehouse-types"
@@ -68,7 +70,8 @@ export function useHomeSections(): HomeSection[] {
 
   const entities = references.data?.entities ?? []
   const asPictures = (urls: string[]) => urls.map((url) => ({ url }))
-  const heroList = heroes.data?.items ?? []
+  // Each form of a hero with forms counts and shows as a hero of its own, as in the library (ADR-024).
+  const heroList = useMemo(() => libraryHeroes(heroes.data?.items ?? []), [heroes.data])
   // The game's tall skin cards keep the face in their upper middle, so a narrow slice never cuts it off.
   const skinCards = (skins.data ?? []).flatMap((skin) => skin.portrait?.currentVersion?.url ?? [])
   const finishedItems = (items.data ?? []).flatMap((item) =>

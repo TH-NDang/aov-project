@@ -2,6 +2,7 @@ package com.wikiaov.hero.internal.authoring.persistence;
 
 import com.wikiaov.hero.internal.application.HeroErrorCode;
 import com.wikiaov.hero.internal.application.response.HeroRevisionView;
+import com.wikiaov.hero.internal.authoring.persistence.HeroIdentityRepository.LegacyCode;
 import com.wikiaov.hero.internal.authoring.persistence.entity.HeroIdentity;
 import com.wikiaov.hero.internal.authoring.persistence.entity.HeroRevision;
 import com.wikiaov.hero.internal.domain.HeroSection;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
@@ -35,6 +37,12 @@ public class HeroStore {
     /** Finds a hero by its code or by a code it had before (ADR-010). */
     public Optional<HeroIdentity> findByCode(String code) {
         return heroes.findByCode(code);
+    }
+
+    /** The codes each hero had before, as old links and imported data still name it. */
+    public Map<UUID, List<String>> legacyCodes() {
+        return heroes.legacyCodes().stream().collect(Collectors.groupingBy(LegacyCode::getHeroId,
+                Collectors.mapping(LegacyCode::getCode, Collectors.toList())));
     }
 
     public List<HeroIdentity> heroes(Collection<UUID> ids) {
