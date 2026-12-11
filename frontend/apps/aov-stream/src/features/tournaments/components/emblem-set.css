@@ -42,15 +42,6 @@
 .tn-emblems-at[data-place="lower-end"] {
   grid-area: lower-end;
 }
-/* An emblem is a figure cut out of its picture: the small ones stand on a ringed plate, the main one on a soft glow. */
-.tn-emblems-art {
-  background: color-mix(in srgb, var(--hub-text) 8%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hub-text) 14%, transparent);
-}
-[data-place="main"] > .tn-emblems-art {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--hub-text) 16%, transparent), transparent);
-  box-shadow: none;
-}
 /* A place nobody saw. Drawn where the system replaces the colours of the page. */
 .tn-emblems-none {
   width: var(--reference-size);

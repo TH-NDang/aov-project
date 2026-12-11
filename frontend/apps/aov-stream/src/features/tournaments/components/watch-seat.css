@@ -239,9 +239,10 @@
 .tn-seat-kit > i[data-arcana] {
   width: var(--wheel);
 }
+/* The shape of an item's socket, so an unread place lines up with the items beside it. */
 .tn-seat-held > i {
   width: var(--seat-item);
-  border-radius: 4px;
+  border-radius: 22%;
 }
 /* A wide column, as under the video of a tablet, has the items beside the name and the kit, as high as the hero. */
 @container tn-room-seat (min-width: 290px) {
