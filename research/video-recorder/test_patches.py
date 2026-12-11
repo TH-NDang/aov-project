@@ -33,6 +33,14 @@ class BuildsOfTest(unittest.TestCase):
 
         self.assertEqual([s["item"]["id"] for s in builds[0]["steps"]], ["blade"])
 
+    def test_a_part_below_tier_2_is_left_out_of_the_step_it_grew_into(self):
+        by_id = dict(BY_ID, ring={"name": "Ring", "tier": 1})
+        read = result("blade")
+        read["rows"][0]["steps"][0]["from"] = ["ring", "boots"]
+        builds = builds_of(read, by_id)
+
+        self.assertEqual(builds[0]["steps"][0]["from"], [{"id": "boots", "name": "Boots"}])
+
     def test_an_item_an_emblem_gave_is_no_step(self):
         by_id = dict(BY_ID, frost={"name": "Frost orb", "tier": 3, "code": "qua-cau-bang-suong"})
         builds = builds_of(result("boots", "frost", "blade"), by_id)
