@@ -89,8 +89,6 @@ function useHandbook(hero: HeroDetail) {
       ),
     [hero.id, hero.revisionId, settings, locale],
   )
-  // The hero named in its own text is a word: its card and its page are this page.
-  const about = useMemo(() => [`hero:${hero.id}`], [hero.id])
   function rich(value: string, options: { marks?: boolean } = {}) {
     if (/^[\d\s+−.,/%-]+$/.test(value)) return value
     return (
@@ -102,7 +100,6 @@ function useHandbook(hero: HeroDetail) {
         fallbackLocale={settings?.fallbackLocale}
         autoRecognize={settings?.autoRecognize ?? false}
         context="wiki"
-        about={about}
       />
     )
   }
