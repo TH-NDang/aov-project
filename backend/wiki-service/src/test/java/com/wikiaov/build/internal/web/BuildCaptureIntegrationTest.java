@@ -241,6 +241,37 @@ class BuildCaptureIntegrationTest {
     }
 
     @Test
+    void aBuildTakesAnotherScreenshotOrNoneWhileTheCaptureKeepsEveryScreenshot() throws Exception {
+        var detail = send(post(ADMIN), capture("vn-pro-20261111"), 201, writer());
+        String captureId = (String) detail.get("id");
+        var krixi = builds(((List<Map<String, Object>>) detail.get("heroes")).get(1)).getFirst();
+        String path = ADMIN + "/" + captureId + "/builds/" + krixi.get("id") + "/image";
+        String fresh = "e".repeat(64);
+
+        var replaced = send(put(path), Map.of("expectedVersion", 1, "image", image(fresh)), 200, writer());
+        assertThat((Map<String, Object>) replaced.get("build")).containsEntry("imageId", fresh)
+                .containsEntry("version", 2).containsEntry("needsReview", true);
+        var images = (List<Map<String, Object>>) send(get(ADMIN + "/" + captureId), null, 200, writer()).get("images");
+        assertThat(images).extracting(entry -> entry.get("imageId")).contains(IMAGE_4, fresh);
+
+        var body = new HashMap<String, Object>();
+        body.put("expectedVersion", 2);
+        body.put("image", null);
+        var removed = send(put(path), body, 200, writer());
+        assertThat((Map<String, Object>) removed.get("build")).containsEntry("imageId", null)
+                .containsEntry("version", 3);
+        assertThat(count("build.capture_image")).isEqualTo(5);
+
+        send(put(path), body, 409, writer());
+        var wide = Map.of("imageId", fresh, "fileName", "wide.png", "width", 1920, "height", 1080, "layout",
+                "PREPARE");
+        assertThat(code(send(put(path), Map.of("expectedVersion", 3, "image", wide), 422, writer())))
+                .isEqualTo("BUILD_INVALID");
+        send(put(path), Map.of("expectedVersion", 3, "image", image(IMAGE_1)), 403,
+                List.of(new SimpleGrantedAuthority("catalog:read")));
+    }
+
+    @Test
     void deletingACaptureRemovesItsBuildsAndTheValuesNoBuildUses() throws Exception {
         var detail = send(post(ADMIN), capture("vn-pro-20261111"), 201, writer());
         String captureId = (String) detail.get("id");

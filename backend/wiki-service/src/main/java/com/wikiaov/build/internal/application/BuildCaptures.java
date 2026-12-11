@@ -8,6 +8,7 @@ import com.wikiaov.access.AuditLog;
 import com.wikiaov.access.CurrentActor;
 import com.wikiaov.build.BuildReference;
 import com.wikiaov.build.BuildReferenceKind;
+import com.wikiaov.build.internal.application.BuildCommands.ChangeBuildImage;
 import com.wikiaov.build.internal.application.BuildCommands.ConfirmCapture;
 import com.wikiaov.build.internal.application.BuildCommands.ImportCapture;
 import com.wikiaov.build.internal.application.BuildCommands.ImportedBuild;
@@ -41,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -205,6 +207,52 @@ public class BuildCaptures {
         audit.record(new AuditEntry(actor, "BUILD_REVIEWED", AGGREGATE, captureId, null, row.getVersion() - 1,
                 row.getVersion(), null, Map.of("buildId", buildId, "needsReview", needsReview, "changed",
                         !Objects.equals(oldKey, row.getContentKey()))));
+        return new BuildViews.Reviewed(readModel.load(List.of(row)).view(row), views.summaryOf(capture));
+    }
+
+    /**
+     * Points one build at another screenshot, or at none. The screenshot is stored in the private bucket first, named by
+     * its SHA-256; the capture keeps every screenshot it was given, so taking one off a build loses nothing. The content
+     * and the review of the build stay as they are.
+     */
+    @PreAuthorize("hasAuthority('hero:write')")
+    @Transactional
+    public BuildViews.Reviewed changeImage(UUID captureId, UUID buildId, ChangeBuildImage request) {
+        var image = request.image();
+        if (image != null) {
+            BuildCaptureRules.validateReplacement(image);
+        }
+        var capture = captures.lockById(captureId).orElseThrow(BuildCaptures::captureNotFound);
+        var row = builds.findByIdAndCaptureId(buildId, captureId)
+                .orElseThrow(
+                        () -> new ApiException(BuildErrorCode.BUILD_NOT_FOUND, "This build is not in the capture."));
+        if (row.getVersion() != request.expectedVersion()) {
+            throw versionConflict(row.getVersion());
+        }
+
+        String old = row.getImageId();
+        String next = image == null ? null : image.imageId();
+        if (!Objects.equals(old, next)) {
+            if (image != null && !images.existsById(new CaptureImageRow.Key(captureId, next))) {
+                images.saveAndFlush(imageRow(captureId, image));
+            }
+            var actor = actors.require();
+            row.setImageId(next);
+            row.setVersion(row.getVersion() + 1);
+            row.setUpdatedAt(clock.instant());
+            builds.flush();
+
+            var details = new LinkedHashMap<String, Object>();
+            details.put("buildId", buildId);
+            if (old != null) {
+                details.put("from", old);
+            }
+            if (next != null) {
+                details.put("to", next);
+            }
+            audit.record(new AuditEntry(actor, "BUILD_IMAGE_CHANGED", AGGREGATE, captureId, null,
+                    row.getVersion() - 1, row.getVersion(), null, details));
+        }
         return new BuildViews.Reviewed(readModel.load(List.of(row)).view(row), views.summaryOf(capture));
     }
 
