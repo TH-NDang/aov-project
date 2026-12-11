@@ -15,6 +15,8 @@ import {
 import { WikiIcon } from "../../../components/wiki-icon"
 import { useWikiContext, wikiText, useWikiText } from "../../../context/wiki-context"
 import { wikiReferencesQuery } from "../../../lib/wiki-references"
+import { warehouseCatalogQuery } from "../../../lib/warehouse-api"
+import { useBranchTone } from "../../../lib/use-branch-tone"
 import { PatchName } from "../../../components/hero-patch-name"
 import { heroBuildsQuery, type BuildSource, type PublicBuild } from "../../../lib/hero-api"
 import { buildHref, buildQueryOf } from "../../../lib/build-address"
@@ -26,6 +28,8 @@ import { MetaFacts } from "@aov/ui/components/meta-facts"
 const CAPTURE_DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" }
 
 type Entities = Map<string, EntityReference>
+/** The branch colour of each enchantment, by identifier, which rims its icon as in the game. */
+type Tones = Map<string, string>
 type EntityIndex = ReturnType<typeof createEntityIndex>
 
 /** One item, enchantment, arcana or spell in its socket: its icon opens the same card as a mention in Wiki text. */
@@ -34,6 +38,7 @@ function Piece({
   id,
   entities,
   index,
+  tones,
   round,
   children,
 }: {
@@ -41,6 +46,7 @@ function Piece({
   id: string
   entities: Entities
   index: EntityIndex
+  tones: Tones
   round?: boolean
   children?: ReactNode
 }) {
@@ -49,7 +55,12 @@ function Piece({
   const name = entity ? (referenceTranslation(entity, locale)?.name ?? "") : ""
   const icon = (
     <span className="wiki-build-piece" data-round={round || undefined}>
-      <GearReferenceIcon kind={gearKindOf(kind) ?? "item"} entity={entity} className="wiki-build-icon" />
+      <GearReferenceIcon
+        kind={gearKindOf(kind) ?? "item"}
+        entity={entity}
+        tone={tones.get(id)}
+        className="wiki-build-icon"
+      />
       {children}
     </span>
   )
@@ -81,6 +92,7 @@ function BuildRow({
   withArcana,
   entities,
   index,
+  tones,
 }: {
   heroCode: string
   build: PublicBuild
@@ -90,6 +102,7 @@ function BuildRow({
   withArcana: boolean
   entities: Entities
   index: EntityIndex
+  tones: Tones
 }) {
   const { locale, href } = useWikiContext()
   const text = useWikiText()
@@ -97,7 +110,7 @@ function BuildRow({
   const spell = build.spellId ? entities.get(`spell:${build.spellId}`) : undefined
   const enchantments = enchantmentBranches(build.enchantments)
   const piece = (kind: EntityKind, id: string, round?: boolean, extra?: ReactNode) => (
-    <Piece key={`${kind}:${id}`} kind={kind} id={id} entities={entities} index={index} round={round}>
+    <Piece key={`${kind}:${id}`} kind={kind} id={id} entities={entities} index={index} tones={tones} round={round}>
       {extra}
     </Piece>
   )
@@ -162,12 +175,14 @@ function BuildSourceBlock({
   regionCode,
   entities,
   index,
+  tones,
 }: {
   heroCode: string
   source: BuildSource
   regionCode: string
   entities: Entities
   index: EntityIndex
+  tones: Tones
 }) {
   const { locale, options } = useWikiContext()
   const text = useWikiText()
@@ -228,6 +243,7 @@ function BuildSourceBlock({
             withArcana={withArcana}
             entities={entities}
             index={index}
+            tones={tones}
           />
         ))}
       </ol>
@@ -255,6 +271,8 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
   const { locale, region } = scope
   const builds = useQuery(heroBuildsQuery(heroCode, region))
   const references = useQuery(wikiReferencesQuery(scope))
+  const enchantments = useQuery(warehouseCatalogQuery("enchantments", scope))
+  const branchTone = useBranchTone()
   const settings = references.data
   const entities = useMemo(
     () => new Map((settings?.entities ?? []).map((entity) => [`${entity.kind}:${entity.id}`, entity])),
@@ -263,6 +281,16 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
   const index = useMemo(
     () => createEntityIndex(settings?.entities ?? [], locale, settings?.fallbackLocale ?? "vi-VN"),
     [settings, locale],
+  )
+  const tones = useMemo(
+    () =>
+      new Map(
+        (enchantments.data ?? []).flatMap((entry) => {
+          const tone = entry.kind === "enchantments" ? branchTone(entry.content.branchCode) : undefined
+          return tone ? [[entry.id, tone] as const] : []
+        }),
+      ),
+    [enchantments.data, branchTone],
   )
   const sources = (builds.data?.sources ?? []).filter((source) => source.builds.length > 0)
   if (!sources.length) return null
@@ -283,6 +311,7 @@ export function HeroBuilds({ heroCode }: { heroCode: string }) {
           regionCode={builds.data!.regionCode}
           entities={entities}
           index={index}
+          tones={tones}
         />
       ))}
     </section>
