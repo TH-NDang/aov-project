@@ -211,6 +211,13 @@ lại, vàng cho mới, xanh dương cho điều chỉnh, đỏ cho gỡ bỏ. I
 đặt dấu đó trước một chữ ngắn người chơi dùng (Buff, Nerf, Tweak, Fix, Rework, New), `ChangeTally` ghi nhiều loại kèm số
 lượng. Màu theo `patchChangeTone` trong `lib/change-kinds.ts`.
 
+Ảnh của trang bị, phù hiệu, ngọc và phụ trợ luôn nằm trong ổ của loại đó, `GearFrame`
+(`@aov/ui/components/gear-frame`, `GearReferenceIcon` cho một tham chiếu), ở cả Wiki, Stream và Admin: trang bị là ô
+vuông bo góc, phù hiệu và phụ trợ là ô tròn, cùng một viền kim loại vàng lấy từ `--aov-wiki-gold-bright`,
+`--aov-wiki-gold` và `--aov-wiki-bronze`; ngọc đã có viền vàng riêng trong ảnh nên không thêm viền. Ổ cắt ảnh theo hình
+của loại, nên ảnh lưu kèm nền (phụ trợ trên nền trắng hay khung vuông tối) không lộ góc. Ô trống là ổ viền xám (`empty`),
+ô đang chọn sáng viền (`lit`). Nơi dùng chỉ đặt cỡ; đừng vẽ thêm viền, nền hay bo góc quanh ảnh.
+
 Nhóm trang bị trong cửa hàng, khi nhóm chưa có ảnh tải lên, dùng icon nét của Lucide tô theo màu riêng của nhóm (token trạng thái), qua `ItemCategoryArtwork`.
 
 Chỉ số của trang bị (bộ lọc, thẻ và hàng trang bị) dùng một bộ icon nét Lucide riêng, `ItemStatIcon` trong `components/warehouse/item-stat-icons.tsx`, theo nhóm chỉ số của `ITEM_STAT_FILTERS`; màu của mỗi nhóm do trang đặt qua `data-stat`.
