@@ -1,5 +1,6 @@
 import { Minus, Plus, X } from "lucide-react"
 import { ArcanaMark } from "@aov/ui/components/arcana-mark"
+import { ArcanaTotals } from "@aov/ui/components/arcana-totals"
 import { Button } from "@aov/ui/components/button"
 import {
   ARCANA_PAGE_COLORS,
@@ -13,6 +14,7 @@ import {
   type ArcanaPiece,
 } from "@aov/ui/lib/arcana-page"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
+import { arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { ReferenceIcon, ReferencePicker, referenceName, type BuildReferences } from "./build-references"
 import type { BuildDraft } from "./builds-model"
 
@@ -23,7 +25,8 @@ const COLOR_NAMES: Record<string, string> = { RED: "Đỏ", PURPLE: "Tím", GREE
 /**
  * A build's arcana page color by color, by the shared page rules: a color holds ten pieces, an arcana picked takes the
  * color's free slots, and a full color offers no other arcana until a piece is taken off. Arcana that look alike sit
- * together. What the capture read without a known color stays listed apart, to be removed.
+ * together. What the page gives in all follows the colors. What the capture read without a known color stays listed
+ * apart, to be removed.
  */
 export function BuildArcanaPage({
   value,
@@ -43,6 +46,7 @@ export function BuildArcanaPage({
     onChange([...next.map((piece) => ({ arcanaId: piece.id, quantity: piece.count })), ...apart])
   const look = (id: string) => arcanaSymbolRank(colorOf(id), references.arcana(id)?.statKeys)
   const pool = references.options.arcana.filter(references.onArcanaPage)
+  const totals = arcanaPageTotals(page, (id) => references.arcana(id)?.stats)
 
   if (!references.arcanaLoaded) return <p className="type-meta">Đang tải ngọc…</p>
   return (
@@ -122,6 +126,12 @@ export function BuildArcanaPage({
           </div>
         )
       })}
+      {totals.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="type-label w-24 shrink-0">Tổng</span>
+          <ArcanaTotals totals={totals} locale="vi-VN" />
+        </div>
+      )}
       {apart.length > 0 && (
         <ul className="flex flex-wrap items-center gap-1.5" aria-label="Ngọc chưa rõ màu">
           {apart.map((entry, at) => (

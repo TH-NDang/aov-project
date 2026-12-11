@@ -9,19 +9,20 @@ withDom()
 
 const { BuildArcanaPage } = await import("../src/features/builds/build-arcana-page")
 
-const arcana = (id: string, name: string, color: string, statKeys: string[]) => ({
+const arcana = (id: string, name: string, color: string, stat: [key: string, value: number, unit: string | null]) => ({
   entity: {
     id,
     kind: "arcana",
     translations: [{ locale: "vi-VN", name, aliases: [], description: "" }],
   } as EntityReference,
   color,
-  statKeys,
+  statKeys: [stat[0]],
+  stats: [{ key: stat[0], value: stat[1], unit: stat[2] }],
 })
 const ARCANA = [
-  arcana("r-ad", "Đỏ III Công vật lý", "RED", ["physical-attack"]),
-  arcana("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED", ["critical-chance"]),
-  arcana("p-hp", "Tím III Máu tối đa", "PURPLE", ["max-health"]),
+  arcana("r-ad", "Đỏ III Công vật lý", "RED", ["physical-attack", 3.2, null]),
+  arcana("r-crit", "Đỏ III Tỉ lệ chí mạng", "RED", ["critical-chance", 1.6, "%"]),
+  arcana("p-hp", "Tím III Máu tối đa", "PURPLE", ["max-health", 75, null]),
 ]
 const references: BuildReferences = {
   lookup: (kind, id) => ARCANA.find((entry) => kind === "arcana" && entry.entity.id === id)?.entity,
@@ -72,4 +73,16 @@ test("a piece taken off a color leaves the rest of the page as it was", async ()
     { arcanaId: "r-ad", quantity: 9 },
     { arcanaId: "p-hp", quantity: 10 },
   ])
+})
+
+test("the page shows what its arcana give in all", async () => {
+  const { view } = await pageOf([
+    { arcanaId: "r-ad", quantity: 6 },
+    { arcanaId: "r-crit", quantity: 4 },
+    { arcanaId: "p-hp", quantity: 10 },
+  ])
+  const totals = view.container.querySelector('[aria-label="Tổng chỉ số ngọc"]')!
+  assert.match(totals.textContent ?? "", /Công vật lý \+19\.2/)
+  assert.match(totals.textContent ?? "", /Máu tối đa \+750/)
+  assert.match(totals.textContent ?? "", /\+6\.4%/)
 })

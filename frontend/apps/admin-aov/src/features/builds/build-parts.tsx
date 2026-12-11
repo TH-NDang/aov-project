@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
 import { EntityReferencePopover } from "@aov/ui/components/entity-rich-text"
+import { ArcanaTotals } from "@aov/ui/components/arcana-totals"
 import { GearReferenceIcon } from "@aov/ui/components/gear-reference-icon"
+import { arcanaPageTotals } from "@aov/ui/lib/arcana-totals"
 import { BUILD_PART_NAMES, enchantmentBranches } from "@aov/ui/lib/hero-builds"
 import { cn } from "@aov/ui/lib/utils"
 import { referenceName, type BuildKind, type BuildReferences } from "./build-references"
@@ -99,6 +101,10 @@ export function BuildParts({
 }) {
   const enchantments = enchantmentBranches(parts.enchantments.map((id, index) => ({ slot: index + 1, id })))
   const spell = references.lookup("spell", parts.spellId)
+  const arcanaTotals = arcanaPageTotals(
+    parts.arcana.flatMap((entry) => (entry.arcanaId ? [{ id: entry.arcanaId, count: entry.quantity }] : [])),
+    (id) => references.arcana(id)?.stats,
+  )
   return (
     <dl className="flex flex-wrap gap-x-6 gap-y-3">
       <Part name={BUILD_PART_NAMES.items[0]}>
@@ -118,12 +124,16 @@ export function BuildParts({
       {withArcana && (
         <Part name={BUILD_PART_NAMES.arcana[0]}>
           {parts.arcana.length ? (
-            parts.arcana.map((entry, index) => (
-              <span key={index} className="inline-flex items-center gap-1">
-                <Piece kind="arcana" id={entry.arcanaId} references={references} />
-                <span className="type-meta tabular-nums">×{entry.quantity}</span>
-              </span>
-            ))
+            <>
+              {parts.arcana.map((entry, index) => (
+                <span key={index} className="inline-flex items-center gap-1">
+                  <Piece kind="arcana" id={entry.arcanaId} references={references} />
+                  <span className="type-meta tabular-nums">×{entry.quantity}</span>
+                </span>
+              ))}
+              {/* What the page gives in all, on a line of its own under its arcana. */}
+              <ArcanaTotals totals={arcanaTotals} locale="vi-VN" className="basis-full" />
+            </>
           ) : (
             <span className="type-meta">Chưa có bảng ngọc</span>
           )}

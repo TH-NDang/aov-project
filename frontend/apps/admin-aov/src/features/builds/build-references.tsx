@@ -7,6 +7,7 @@ import { Input } from "@aov/ui/components/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@aov/ui/components/popover"
 import { foldEntitySearch, referenceTranslation, type EntityReference } from "@aov/ui/lib/entity-rich-text"
 import { ARCANA_PAGE_TIER } from "@aov/ui/lib/arcana-page"
+import type { ArcanaStat } from "@aov/ui/lib/arcana-totals"
 import { enchantmentBranchColor } from "@aov/ui/lib/enchantment-colors"
 import { cn } from "@aov/ui/lib/utils"
 import { backendRequest } from "@/app/auth/session"
@@ -26,8 +27,8 @@ export interface BuildReferences {
   resolveIcon?: EntityIconResolver
   /** Whether an arcana may go on a build's page: only tier III does. Every arcana passes until the tiers have loaded. */
   onArcanaPage: (entity: EntityReference) => boolean
-  /** The color and stat keys of an arcana, once the arcana warehouse has loaded. */
-  arcana: (id: string | null | undefined) => { color: string; statKeys: string[] } | undefined
+  /** The color and stats of an arcana, once the arcana warehouse has loaded. */
+  arcana: (id: string | null | undefined) => { color: string; statKeys: string[]; stats: ArcanaStat[] } | undefined
   /** Whether the arcana warehouse has loaded, so an arcana without a color is one the warehouse does not color. */
   arcanaLoaded: boolean
   /** The shop group of an item, the item category code the build rules read, once the item warehouse has loaded. */
@@ -63,6 +64,7 @@ function useBuildFacts() {
                 tier: entry.content.tier,
                 color: entry.content.color,
                 statKeys: entry.content.stats.map((stat) => stat.key),
+                stats: entry.content.stats.map(({ key, value, unit }) => ({ key, value, unit: unit ?? null })),
               },
             ]),
           )
