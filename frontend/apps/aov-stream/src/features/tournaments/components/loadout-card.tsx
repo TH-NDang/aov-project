@@ -10,9 +10,17 @@ import type {
   Selection,
 } from "@aov/community-contracts"
 import { usePageLayout } from "@aov/ui/hooks/use-page-layout"
+import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
 import { StreamIcon } from "../../../components/stream-icon"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { arcanaStones, emblemSet, isRecorded, type BuildView, type BuiltItem } from "../../../lib/build-view"
+import {
+  arcanaPageSum,
+  arcanaStones,
+  emblemSet,
+  isRecorded,
+  type BuildView,
+  type BuiltItem,
+} from "../../../lib/build-view"
 import { laneName } from "../../../lib/feed-words"
 import {
   clock,
@@ -222,7 +230,7 @@ export function LoadoutCard({
   seat: Participant
   build: BuildView | null
 }) {
-  const { text } = useStreamLocale()
+  const { text, locale } = useStreamLocale()
   const wide = usePageLayout() === "wide"
   const { catalog } = game
   const team = game.teams[side.teamId]
@@ -250,6 +258,7 @@ export function LoadoutCard({
           <Enchantments catalog={catalog} seat={seat} />
           {stones.length > 0 && (
             <Part label={text("Bảng ngọc", "Arcana")} caveat={[caveatOf(seat.arcana, text)]}>
+              <ArcanaLevelRing {...arcanaPageSum(stones, catalog)} locale={locale} className="tn-loadout-ring" />
               <ul className="tn-loadout-stones">
                 {stones.map((stone, index) => (
                   <Line

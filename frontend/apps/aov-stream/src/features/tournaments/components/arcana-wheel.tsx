@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react"
 import type { ArcanaAllocation, Catalog } from "@aov/community-contracts"
+import { ArcanaLevelRing } from "@aov/ui/components/arcana-level-ring"
+import { ArcanaTotals } from "@aov/ui/components/arcana-totals"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@aov/ui/components/hover-card"
 import { arcanaSlotPlace } from "@aov/ui/lib/arcana-wheel"
 import { useStreamLocale } from "../../../components/stream-locale"
-import { arcanaWheel } from "../../../lib/build-view"
+import { arcanaPageSum, arcanaWheel } from "../../../lib/build-view"
 import { findReference, referenceName, UNKNOWN_REFERENCE } from "../../../lib/tournament-model"
 import { CardArrow } from "./card-arrow"
 import { ReferenceArt } from "./reference-art"
@@ -47,11 +49,13 @@ function Wheel({ catalog, stones }: { catalog: Catalog; stones: ArcanaAllocation
 
 /**
  * A player's arcana page at a glance: a small wheel that, pointed at, shows the page large with each stone once and
- * how many of it there are, the card's point towards the wheel, which is ringed while the card stands. A finger presses
- * through it to the seat that holds it, whose card lists the stones too.
+ * how many of it there are, then the page's level ring and what it gives in all, the card's point towards the wheel,
+ * which is ringed while the card stands. A finger presses through it to the seat that holds it, whose card lists the
+ * stones too.
  */
 export function ArcanaPeek({ catalog, stones }: { catalog: Catalog; stones: ArcanaAllocation[] }) {
-  const { text } = useStreamLocale()
+  const { text, locale } = useStreamLocale()
+  const sum = arcanaPageSum(stones, catalog)
   return (
     <HoverCard openDelay={240} closeDelay={140}>
       <HoverCardTrigger asChild>
@@ -81,6 +85,11 @@ export function ArcanaPeek({ catalog, stones }: { catalog: Catalog; stones: Arca
               </li>
             ))}
           </ul>
+        </div>
+        {/* The card already stands open, so the ring needs no card of its own: the totals sit beside it. */}
+        <div className="tn-arcana-sum">
+          <ArcanaLevelRing level={sum.level} totals={[]} locale={locale} className="tn-arcana-sum-ring" />
+          <ArcanaTotals totals={sum.totals} locale={locale} className="tn-arcana-sum-totals" />
         </div>
       </HoverCardContent>
     </HoverCard>

@@ -12,6 +12,7 @@ import type {
 import { ARCANA_PAGE_COLORS, ARCANA_PAGE_SLOTS, type ArcanaPageColor } from "@aov/ui/lib/arcana-page"
 import { BUILD_ITEM_SLOTS } from "@aov/ui/lib/build-items"
 import { arcanaSymbolRank } from "@aov/ui/lib/arcana-symbols"
+import { arcanaPageLevel, arcanaPageTotals, type ArcanaStat } from "@aov/ui/lib/arcana-totals"
 import { findReference, hasLoadout, present, snapshotAt } from "./tournament-model.ts"
 
 /** What became of an item: held when the game ended, gone into a later item, or sold. */
@@ -219,6 +220,21 @@ export function arcanaStones(participant: Participant, catalog: Catalog): Arcana
     .map((entry) => ({ entry, rank: rank(entry), look: look(entry) }))
     .sort((a, b) => a.rank - b.rank || a.look - b.look || b.entry.count - a.entry.count)
     .map(({ entry }) => entry)
+}
+
+/**
+ * What a page adds up to, as the ring before it shows: its level (each stone at its tier) and its totals, from what the
+ * game's catalog says each stone gives. A game kept before the catalog carried the figures has a level and no totals.
+ */
+export function arcanaPageSum(stones: ArcanaAllocation[], catalog: Catalog): { level: number; totals: ArcanaStat[] } {
+  const page = stones.flatMap((stone) => (stone.selection.id ? [{ id: stone.selection.id, count: stone.count }] : []))
+  const stone = (id: string) => findReference(catalog, "arcana", { id })
+  return {
+    level: arcanaPageLevel(page, (id) => stone(id)?.tier),
+    totals: arcanaPageTotals(page, (id) =>
+      stone(id)?.stats?.map(({ key, value, unit }) => ({ key, value, unit: unit ?? null })),
+    ),
+  }
 }
 
 /** One colour of an arcana page as its wheel holds it: the stone in each of its slots, none where nobody saw one. */

@@ -151,6 +151,11 @@
   font-weight: 600;
 }
 /* The stones of an arcana page, each once with its count, in columns where the card has room. */
+/* The page's level ring leads its stones; pointed at or pressed, it shows what the page gives in all. */
+.tn-loadout-ring {
+  --aov-arcana-ring-size: 36px;
+  margin-bottom: 6px;
+}
 .tn-loadout-stones {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
