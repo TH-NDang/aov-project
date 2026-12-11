@@ -178,7 +178,7 @@ export function HeroDirectory() {
   const only = found === 1 ? visibleHeroes[0] : undefined
   const letters =
     layout === "compact" && library.sort === "name" && !hasFilters
-      ? library.runs.map((run) => ({ key: run.key, label: run.label ?? "" }))
+      ? library.runs.map((run) => ({ key: run.key, label: run.label ?? "", count: run.heroes.length }))
       : []
   const searchBox = (
     <HeroSearch
@@ -340,6 +340,7 @@ export function HeroDirectory() {
                 releases={library.releases}
                 datedFirst={library.sort === "release"}
                 preview={layout !== "compact" && hovers}
+                railRoom={letters.length > 1}
               />
             ) : (
               <HeroGridSkeleton />

@@ -42,7 +42,7 @@ async function withView(
       render: async (text = "Hero workspace") => {
         await act(async () =>
           root.render(
-            <HeroQuickViewBody>
+            <HeroQuickViewBody shows="hero-1">
               <p id="workspace">{text}</p>
             </HeroQuickViewBody>,
           ),
