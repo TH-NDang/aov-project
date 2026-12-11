@@ -210,6 +210,14 @@ test("each published form has a static page; former addresses lead to it without
     assert.equal(at(alias)?.redirect?.targets["vi-VN"], canonical, alias)
     assert.equal(at(alias)?.listed, false, alias)
   }
+  // The language's own address under the earlier key was in the sitemap, so it gets a page that moves on too.
+  for (const [former, canonical] of [
+    ["/vi/tuong/flowborn/mid", "/vi/tuong/flowborn/mage"],
+    ["/vi/tuong/flowborn/ad", "/vi/tuong/flowborn"],
+  ]) {
+    assert.equal(at(former)?.redirect?.targets["vi-VN"], canonical, former)
+    assert.equal(at(former)?.listed, false, former)
+  }
   const sitemap = renderSitemap(pages, "https://wiki.example.test")
   assert.ok(sitemap.includes("<loc>https://wiki.example.test/vi/tuong/flowborn/mage</loc>"))
   assert.ok(!sitemap.includes("flowborn-ad"))

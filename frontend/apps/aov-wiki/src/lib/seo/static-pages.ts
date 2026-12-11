@@ -145,7 +145,11 @@ export interface StaticPageOptions {
 type EntryNames = ReadonlyMap<string, { tab: WarehouseTab; code: string; name: string }>
 
 /** A page of one language before its addresses are localized: every path in it is internal. */
-type DraftPage = Omit<StaticPage, "internalPath" | "redirect"> & { aliases?: readonly string[] }
+type DraftPage = Omit<StaticPage, "internalPath" | "redirect"> & {
+  aliases?: readonly string[]
+  /** Internal paths the page had in every language before, such as a form's earlier key (ADR-024, V111). */
+  formerPaths?: readonly string[]
+}
 
 const escapeHtml = (value: string) =>
   value
@@ -296,6 +300,7 @@ function localePages(catalog: PublishedCatalog, locale: WikiLocale, options: Sta
         ...formPage,
         body: formPage.body.replace("</main>", `<h2>${escapeHtml(t("Dạng", "Forms"))}</h2>${switcher}</main>`),
         aliases: aliases.map((alias) => `/hero/${alias}`),
+        formerPaths: formerFormKeys(hero.code, form).map((key) => `/hero/${hero.code}/${key}`),
       }
     })
   }
@@ -592,6 +597,15 @@ export function buildStaticPages(catalogs: readonly LocaleCatalog[], options: St
     if (target)
       for (const path of [draft.path, ...(draft.aliases ?? [])]) redirect(path, target, addresses(draft.meta.path))
   }
+
+  // A form's address under its earlier key, such as /vi/tuong/flowborn/mid, leads to the form in that language.
+  for (const [locale, own] of drafts)
+    for (const draft of own) {
+      const target = pages.find((page) => page.internalPath === draft.meta.path && page.meta.locale === locale)
+      if (target)
+        for (const path of draft.formerPaths ?? [])
+          redirect(localizeWikiPath(path, locale, lookup), target, { [locale]: target.meta.path })
+    }
 
   // Earlier slugs keep leading to the entry, in their own language.
   for (const page of pages) {
