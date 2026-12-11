@@ -19,7 +19,8 @@ import {
   selectedHeroFilters,
   type HeroDifficulty,
 } from "../../../lib/hero-classifications"
-import { heroSearchTexts } from "../../../lib/hero-forms"
+import { heroSearchTexts, libraryHeroes } from "../../../lib/hero-forms"
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import { usePublishedChanges } from "../../../lib/wiki-patch-changes"
 import { DIFFICULTY_BAND_WORDS } from "@aov/ui/lib/hero-difficulty"
 import { formatGameNumber } from "@aov/ui/lib/game-number"
@@ -48,6 +49,28 @@ function optionCounts<Value extends string>(
 }
 
 /**
+ * The runs of the library with a hero's forms next to each other inside a run, where the first of them stands, except in
+ * the orders that rank heroes by strength: there each form keeps its own place.
+ */
+function keptTogether(
+  heroes: readonly HeroListItem[],
+  sort: HeroSort,
+  formOrder: ReadonlyMap<string, number>,
+  options: Parameters<typeof heroRuns>[2],
+) {
+  const runs = heroRuns(heroes, sort, options)
+  if (sort === "tier" || sort === "winRate") return runs
+  return runs.map((run) => ({
+    ...run,
+    heroes: keepFormsTogether(
+      run.heroes,
+      (hero) => hero.holderId,
+      (hero) => formOrder.get(hero.id) ?? 0,
+    ),
+  }))
+}
+
+/**
  * Everything the hero library reads from the address and the data: the search (kept in the field at once and in the
  * address once typing pauses), the filters, the order, the runs the grid draws and how many heroes each choice would show.
  */
@@ -60,7 +83,12 @@ export function useHeroDirectory() {
   const dated = useQuery(heroReleasesQuery(scope.region))
   const changes = usePublishedChanges("HERO")
   const [searchParams, setSearchParams] = useSearchParams()
-  const heroes = useMemo(() => query.data?.items ?? [], [query.data])
+  // Each form of a hero that holds forms stands as a hero of its own, next to the other forms (owner 11/12/2026).
+  const heroes = useMemo(() => libraryHeroes(query.data?.items ?? []), [query.data])
+  const formOrder = useMemo(
+    () => new Map((query.data?.items ?? []).flatMap((hero) => (hero.forms ?? []).map((form, at) => [form.id, at]))),
+    [query.data],
+  )
 
   // ---- Search ----
   const searchInAddress = (searchParams.get("q") || "").slice(0, 120)
@@ -111,7 +139,9 @@ export function useHeroDirectory() {
   const bandOf = (hero: HeroListItem) =>
     heroDifficultyBand(hero, DIFFICULTY_MAXIMUM)?.toUpperCase() as HeroDifficulty | undefined
   const isChanged = (hero: HeroListItem) =>
-    changedIds.has(hero.id) || (hero.forms ?? []).some((form) => changedIds.has(form.id))
+    changedIds.has(hero.id) ||
+    (!!hero.holderId && changedIds.has(hero.holderId)) ||
+    (hero.forms ?? []).some((form) => changedIds.has(form.id))
 
   const matches = {
     search: (hero: HeroListItem) => !needle || heroSearchRank(searchIndex.get(hero.id) ?? [], needle) !== undefined,
@@ -143,10 +173,10 @@ export function useHeroDirectory() {
   }, [board.data, heroes])
   const prices = useMemo(() => {
     const priced = new Map<string, HeroPrice>((shop.data?.prices ?? []).map((entry) => [entry.heroId, entry]))
-    // A hero that holds forms is sold as one; should only its default form carry a price, the card shows that one.
+    // A hero that holds forms is sold as one: a form without a price of its own shows its hero's.
     for (const hero of heroes) {
-      const form = (hero.forms ?? []).find((candidate) => priced.has(candidate.id))
-      if (!priced.has(hero.id) && form) priced.set(hero.id, priced.get(form.id)!)
+      const shared = hero.holderId && priced.get(hero.holderId)
+      if (!priced.has(hero.id) && shared) priced.set(hero.id, shared)
     }
     return priced
   }, [shop.data, heroes])
@@ -176,7 +206,7 @@ export function useHeroDirectory() {
   const sort = sorts.includes(requested) ? requested : "name"
   const runs = useMemo(
     () =>
-      heroRuns(heroes, sort, {
+      keptTogether(heroes, sort, formOrder, {
         standings,
         difficultyMaximum: DIFFICULTY_MAXIMUM,
         bandLabel: (band) => wikiText(locale, ...DIFFICULTY_BAND_WORDS[band]),
@@ -192,7 +222,7 @@ export function useHeroDirectory() {
         releases,
         undated: wikiText(locale, "Chưa rõ ngày", "No date yet"),
       }),
-    [heroes, sort, standings, prices, releases, locale],
+    [heroes, sort, formOrder, standings, prices, releases, locale],
   )
 
   const roleKey = searchParams.get("role") ?? ""

@@ -70,6 +70,12 @@ export interface HeroListItem {
   difficulty?: number | null
   /** The published forms of a hero that holds forms, default form first (ADR-024). */
   forms?: HeroListForm[]
+  /**
+   * Set by the client for a form that stands on its own in a list (the hero library): the hero that holds it, and the
+   * page it opens, its place on that hero's page.
+   */
+  holderId?: string
+  path?: string
 }
 
 /** One form inside a hero's list entry: what the switcher and the library need without loading the form. */

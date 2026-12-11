@@ -101,7 +101,7 @@ export const HeroCard = memo(function HeroCard({
     <div className="wiki-hero-card-cell">
       <Link
         className="wiki-hero-card"
-        to={href(`/hero/${hero.code}`)}
+        to={href(hero.path ?? `/hero/${hero.code}`)}
         state={{ from }}
         aria-label={label}
         aria-current={current ? "page" : undefined}

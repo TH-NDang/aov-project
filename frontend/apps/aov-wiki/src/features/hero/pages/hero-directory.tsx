@@ -120,7 +120,9 @@ export function HeroDirectory() {
           kind,
           image: shown.head?.currentVersion?.url ?? shown.portrait?.currentVersion?.url,
           portrait: shown.portrait?.currentVersion?.url,
-          href: scope.href(owner ? heroFormPath(hero.code, owner.form.formKey, hero.forms) : `/hero/${hero.code}`),
+          href: scope.href(
+            hero.path ?? (owner ? heroFormPath(hero.code, owner.form.formKey, hero.forms) : `/hero/${hero.code}`),
+          ),
         })
       } else if (name) {
         // Official notes can precede the first published profile for a hero.
@@ -186,7 +188,9 @@ export function HeroDirectory() {
       onChange={library.setTyped}
       size={layout === "compact" ? "large" : "regular"}
       atEnd={layout !== "compact"}
-      onOpenOnly={only && (() => navigate(scope.href(`/hero/${only.code}`), { state: { from: returnPath } }))}
+      onOpenOnly={
+        only && (() => navigate(scope.href(only.path ?? `/hero/${only.code}`), { state: { from: returnPath } }))
+      }
     />
   )
   const listHeading = (

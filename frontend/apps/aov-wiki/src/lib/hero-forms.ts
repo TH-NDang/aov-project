@@ -109,6 +109,34 @@ export function formLabelRole(form: { roles: readonly HeroRole[] }, forms: reado
 }
 
 /** Searching the hero library also finds a hero by the names and codes of its forms. */
+/**
+ * The heroes of the library: a hero that holds forms stands as each of its forms, side by side, each with its own
+ * name, roles, lanes and pictures and opening its place on the hero's page (owner 11/12/2026). Its own pictures are one
+ * form's, so it shows none.
+ */
+export function libraryHeroes(heroes: readonly HeroListItem[]): HeroListItem[] {
+  return heroes.flatMap((hero) => {
+    const forms = hero.forms ?? []
+    if (!forms.length) return [hero]
+    return forms.map((form): HeroListItem => ({
+      unscopedBaseline: form.unscopedBaseline,
+      laterObservation: form.laterObservation,
+      id: form.id,
+      code: form.code,
+      revisionId: form.revisionId,
+      name: form.name,
+      actualLocale: form.actualLocale,
+      roles: form.roles,
+      positions: form.positions,
+      head: form.head,
+      portrait: form.portrait,
+      difficulty: hero.difficulty,
+      holderId: hero.id,
+      path: heroFormPath(hero.code, form.formKey, forms),
+    }))
+  })
+}
+
 export function heroSearchTexts(hero: HeroListItem) {
   return [hero.name, hero.code, ...(hero.forms ?? []).flatMap((form) => [form.name, form.code])]
 }

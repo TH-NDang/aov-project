@@ -8,6 +8,7 @@ import {
   heroFormPath,
   heroSearchTexts,
   heroWithForm,
+  libraryHeroes,
   resolveHeroRoute,
   selectedForm,
 } from "../src/lib/hero-forms.ts"
@@ -249,4 +250,17 @@ test("a past patch changes only the abilities and keeps the rest of today's hero
       includeUnscoped: false,
     },
   )
+})
+
+test("the library shows each form as a hero of its own, side by side, opening its place on the hero's page", () => {
+  const listed = libraryHeroes(items)
+  assert.deepEqual(
+    listed.map((hero) => [hero.id, hero.name, hero.roles, hero.holderId, hero.path]),
+    [
+      ["hero-airi", "Airi", ["ASSASSIN"], undefined, undefined],
+      ["form-ad", "Flowborn Xạ thủ", ["MARKSMAN"], "hero-flowborn", "/hero/flowborn"],
+      ["form-mid", "Flowborn Pháp sư", ["MAGE"], "hero-flowborn", "/hero/flowborn/mid"],
+    ],
+  )
+  assert.equal(listed[1]?.forms, undefined)
 })
