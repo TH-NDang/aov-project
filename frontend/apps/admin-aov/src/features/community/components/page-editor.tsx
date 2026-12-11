@@ -46,6 +46,7 @@ import { Input } from "@aov/ui/components/input"
 import { OfficialBadge } from "@aov/ui/components/official-badge"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@aov/ui/components/tooltip"
 import { cn } from "@aov/ui/lib/utils"
+import { useContentTop } from "@aov/ui/hooks/use-content-top"
 import { Page } from "@/components/page-header"
 import { ThemedLogoImg } from "@/components/themed-logo-img"
 import { AccessGate, type Access } from "@/features/esports/pages/esports-shell"
@@ -136,6 +137,9 @@ function Editor({
   const [quickEdit, setQuickEdit] = useState<ProfileQuickEditTarget | null>(null)
   const [merging, setMerging] = useState(false)
   const sectionNavigation = useRef<HTMLElement>(null)
+  // On a phone the sections stay pinned above the content, so another section opens at its top, just under them.
+  const sections = useRef<HTMLElement>(null)
+  useContentTop(sections, tab, "after")
   useEffect(() => {
     const navigation = sectionNavigation.current
     if (!navigation) return
@@ -524,7 +528,10 @@ function Editor({
         </p>
       )}
       <div className="flex flex-col gap-5 @3xl/profile-editor:grid @3xl/profile-editor:items-start @3xl/profile-editor:grid-cols-[208px_minmax(0,1fr)]">
-        <aside className="sticky top-0 z-20 w-full min-w-0 shrink-0 @3xl/profile-editor:static @3xl/profile-editor:z-auto">
+        <aside
+          ref={sections}
+          className="sticky top-0 z-20 w-full min-w-0 shrink-0 @3xl/profile-editor:static @3xl/profile-editor:z-auto"
+        >
           <nav
             ref={sectionNavigation}
             aria-label="Các phần của hồ sơ"
