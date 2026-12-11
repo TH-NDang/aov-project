@@ -24,13 +24,18 @@ class WikiCatalogTest {
             LATEST = UUID.randomUUID(), RULESET = UUID.randomUUID(), HERO = UUID.randomUUID(),
             REVISION = UUID.randomUUID(), LATEST_PATCH = UUID.randomUUID(), ITEM = UUID.randomUUID(),
             PART = UUID.randomUUID(), OTHER_PART = UUID.randomUUID(), EMBLEM = UUID.randomUUID(),
-            ARCANA = UUID.randomUUID(), HOLDER = UUID.randomUUID();
+            ARCANA = UUID.randomUUID(), HOLDER = UUID.randomUUID(), NEXT_SEASON = UUID.randomUUID(),
+            NEXT = UUID.randomUUID(), NEW_ITEM = UUID.randomUUID(), NEW_HERO = UUID.randomUUID(),
+            STRAY = UUID.randomUUID(), STRAY_ITEM = UUID.randomUUID();
+    /** Whether the wiki knows a season after the game's, with a patch of the same ruleset and one of another. */
+    private static volatile boolean laterSeason;
     private HttpServer server;
     private WikiCatalog catalog;
     private final List<String> requested = new ArrayList<>();
 
     @BeforeEach
     void start() throws Exception {
+        laterSeason = false;
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/api/wiki/v1/", exchange -> {
             String path = exchange.getRequestURI().getPath();
@@ -159,9 +164,27 @@ class WikiCatalogTest {
         });
         // A list that no patch of the season holds stays empty, and is not named.
         assertThat(result.arcana()).isEmpty();
-        assertThat(result.items()).isNotEmpty();
-        assertThat(requested).filteredOn(value -> value.contains("/items?"))
-                .allMatch(value -> value.contains("patchVariantId=" + FIRST));
+        // The patch's own items stand, and its own version of an item that a later patch also holds.
+        assertThat(result.items()).extracting(reference -> reference.id()).containsExactly(ITEM, PART);
+        assertThat(result.items().getFirst().code()).isEqualTo("liet-hoa");
+        assertThat(requested).filteredOn(value -> value.contains("/items?")).first()
+                .satisfies(value -> assertThat(value).contains("patchVariantId=" + FIRST));
+    }
+
+    @Test
+    void anOlderPatchTakesTheItemsThatLaterPatchesOfTheRulesetHoldInLaterSeasons() {
+        laterSeason = true;
+
+        var result = catalog.read("VN", "vi-VN", SEASON, FIRST, true);
+
+        assertThat(result.items()).extracting(reference -> reference.id()).containsExactly(ITEM, PART, NEW_ITEM);
+        assertThat(result.items().getFirst().code()).isEqualTo("liet-hoa");
+        // A list the patch holds entries of is not named, and heroes are taken from no later patch.
+        assertThat(result.resolvedContext().borrowed()).extracting(list -> list.kind())
+                .containsExactly("enchantments");
+        assertThat(result.heroes()).extracting(reference -> reference.id()).containsExactly(HERO);
+        assertThat(requested).filteredOn(value -> value.contains("patchVariantId=" + NEXT))
+                .allMatch(value -> value.contains("seasonId=" + NEXT_SEASON));
     }
 
     @Test
@@ -258,6 +281,12 @@ class WikiCatalogTest {
                 + "\"tier\":3,\"categoryCode\":\"cong\",\"shopPositions\":[]}}],\"totalElements\":2}";
     }
 
+    /** The items of a patch after the season: an item every patch holds, and one of its own. */
+    private static String laterItems(UUID added) {
+        return "{\"items\":[{\"id\":\"" + ITEM + "\",\"code\":\"later\",\"content\":{\"tier\":3}},{\"id\":\""
+                + added + "\",\"code\":\"added\",\"content\":{\"tier\":3}}],\"totalElements\":2}";
+    }
+
     private static String categories() {
         return "[{\"code\":\"cong\",\"displayOrder\":0,\"translations\":[{\"locale\":\"vi-VN\",\"name\":\"Công\"}],"
                 + "\"icon\":null},{\"code\":\"thu\",\"displayOrder\":2,\"translations\":[{\"locale\":\"vi-VN\","
@@ -270,6 +299,11 @@ class WikiCatalogTest {
         }
         if (path.endsWith("catalog-context")) {
             return context();
+        }
+        if (path.endsWith("heroes") && query != null && query.contains("patchVariantId=" + NEXT)) {
+            return "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + NEW_HERO
+                    + "\",\"code\":\"new-hero\",\"name\":\"New hero\"}],\"page\":0,\"size\":100,"
+                    + "\"totalElements\":1}}";
         }
         if (path.endsWith("heroes")) {
             return "{\"context\":{\"region\":\"VN\"},\"page\":{\"items\":[{\"id\":\"" + HERO
@@ -288,6 +322,12 @@ class WikiCatalogTest {
         }
         if (path.endsWith("skins")) {
             return skins(query != null && query.contains("page=1") ? 60 : 0);
+        }
+        if (path.endsWith("items") && query != null && query.contains("patchVariantId=" + NEXT)) {
+            return laterItems(NEW_ITEM);
+        }
+        if (path.endsWith("items") && query != null && query.contains("patchVariantId=" + STRAY)) {
+            return laterItems(STRAY_ITEM);
         }
         if (path.endsWith("items")) {
             return query != null && query.contains("patchVariantId=" + FIRST) ? firstPatchItems() : items();
@@ -323,14 +363,20 @@ class WikiCatalogTest {
     }
 
     private static String context() {
+        String next = laterSeason
+                ? ",{\"id\":\"" + NEXT_SEASON + "\",\"name\":\"S1 2027\",\"patches\":["
+                        + patch(NEXT, UUID.randomUUID(), 4, RULESET) + ","
+                        + patch(STRAY, UUID.randomUUID(), 5, UUID.randomUUID())
+                        + "]}"
+                : "";
         return "{\"current\":{\"rulesetId\":\"" + RULESET + "\"},\"seasons\":[{\"id\":\"" + SEASON
-                + "\",\"name\":\"S4 2026\",\"patches\":[" + patch(FIRST, UUID.randomUUID(), 2) + ","
-                + patch(LATEST, LATEST_PATCH, 3) + "]}]}";
+                + "\",\"name\":\"S4 2026\",\"patches\":[" + patch(FIRST, UUID.randomUUID(), 2, RULESET) + ","
+                + patch(LATEST, LATEST_PATCH, 3, RULESET) + "]}" + next + "]}";
     }
 
-    private static String patch(UUID id, UUID patchId, int ordinal) {
+    private static String patch(UUID id, UUID patchId, int ordinal, UUID ruleset) {
         return "{\"id\":\"" + id + "\",\"patchId\":\"" + patchId + "\",\"code\":\"patch-" + ordinal
                 + "\",\"title\":\"Patch " + ordinal
-                + "\",\"rulesetId\":\"" + RULESET + "\",\"ordinal\":" + ordinal + "}";
+                + "\",\"rulesetId\":\"" + ruleset + "\",\"ordinal\":" + ordinal + "}";
     }
 }

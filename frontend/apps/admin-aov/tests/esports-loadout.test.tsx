@@ -761,10 +761,10 @@ test("a list the game's patch lacks names the later patch it was read from, and 
       document.querySelector(`[data-part="${part}"] [role="note"]`)?.textContent?.replace(/\s+/g, " ")
     assert.equal(
       note("enchantments"),
-      "Danh sách theo mốc s3-2026-observed cùng mùa (patch 2026-08-26 chưa có phù hiệu trên Wiki).",
+      "Danh sách theo mốc s3-2026-observed (patch 2026-08-26 chưa có phù hiệu trên Wiki).",
     )
     assert.ok(document.querySelector('[data-enchantment="light-3"]'), "the borrowed emblems are offered")
-    assert.equal(note("arcana"), "Wiki chưa có ngọc cho patch 2026-08-26 hay mốc nào sau nó trong mùa S3 2026.")
+    assert.equal(note("arcana"), "Wiki chưa có ngọc cho patch 2026-08-26 hay mốc nào sau nó.")
   })
   await withDom(async ({ document, render }) => {
     const own: Catalog = { ...catalog, resolvedContext: context }

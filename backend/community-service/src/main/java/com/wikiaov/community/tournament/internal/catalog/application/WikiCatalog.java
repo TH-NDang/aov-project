@@ -18,23 +18,27 @@ import com.wikiaov.community.tournament.internal.domain.TournamentContent.Resolv
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
- * The wiki references a game records, for one market, locale and patch. A list the patch holds nothing of, such as the
- * emblems of a season whose data was only recorded at a later patch, is read from the next patch of the same season that
- * holds it, and the context names it. The groups of the game's shop come with the items. Answers are cached for a
- * minute; the source is reached through {@link WikiCatalogSource}.
+ * The wiki references a game records, for one market, locale and patch. The wiki recorded most items, arcana, emblems
+ * and spells after they came into the game, so those lists also hold what later patches hold and the game's patch does
+ * not, in its season and the later ones. A hero list the patch holds nothing of is read from the next patch of the same
+ * season that holds it. A list taken from later patches is named in the context. The groups of the game's shop come with
+ * the items. Answers are cached for a minute; the source is reached through {@link WikiCatalogSource}.
  */
 @Service
 public class WikiCatalog {
     /** A catalog with more pages than this per reference list is refused rather than read without end. */
     private static final int MAX_REFERENCE_PAGES = 100;
     private static final int MAX_CACHED_CATALOGS = 128;
+    private static final int MAX_CACHED_LISTS = 1024;
     private static final long CACHE_SECONDS = 60;
     private static final long PROFILE_SECONDS = 600;
     private static final long SKIN_SECONDS = 3600;
@@ -51,10 +55,32 @@ public class WikiCatalog {
         }
     }
 
-    /** The context of a catalog, and the patches of its season after its own, nearest first. */
+    /**
+     * The context of a catalog, the patches of its season after its own, and the patches of the same ruleset after its
+     * own in every season, each nearest first.
+     */
     private record Resolution(
             ResolvedContext context,
-            List<Patch> later
+            List<LaterPatch> laterInSeason,
+            List<LaterPatch> later
+    ) {
+    }
+
+    private record LaterPatch(
+            UUID seasonId,
+            Patch patch
+    ) {
+    }
+
+    private record ListKey(
+            String kind,
+            Key key
+    ) {
+    }
+
+    private record CachedList(
+            List<Reference> references,
+            Instant expiresAt
     ) {
     }
 
@@ -84,6 +110,7 @@ public class WikiCatalog {
 
     private final WikiCatalogSource source;
     private final Map<Key, Cached> cache = new ConcurrentHashMap<>();
+    private final Map<ListKey, CachedList> lists = new ConcurrentHashMap<>();
     private final Map<String, CachedProfiles> profiles = new ConcurrentHashMap<>();
     private final Map<String, CachedSkins> skins = new ConcurrentHashMap<>();
     private final Map<String, CachedPortraits> portraits = new ConcurrentHashMap<>();
@@ -117,11 +144,11 @@ public class WikiCatalog {
             var context = resolution.context();
             var resolved = new Key(region, locale, context.seasonId(), context.patchVariantId(), includeUnscoped);
             var borrowed = new ArrayList<BorrowedList>();
-            var heroes = references("heroes", resolved, resolution.later(), borrowed);
-            var items = references("items", resolved, resolution.later(), borrowed);
-            var arcana = references("arcana", resolved, resolution.later(), borrowed);
-            var enchantments = references("enchantments", resolved, resolution.later(), borrowed);
-            var spells = references("spells", resolved, resolution.later(), borrowed);
+            var heroes = references("heroes", resolved, resolution.laterInSeason(), borrowed);
+            var items = filled("items", resolved, resolution.later(), borrowed);
+            var arcana = filled("arcana", resolved, resolution.later(), borrowed);
+            var enchantments = filled("enchantments", resolved, resolution.later(), borrowed);
+            var spells = filled("spells", resolved, resolution.later(), borrowed);
             return remember(key, new Catalog(heroes, items, arcana, enchantments, spells,
                     context.withBorrowed(borrowed), items.isEmpty() ? List.of() : source.itemCategories(locale)));
         } catch (WikiCatalogSource.Unavailable unavailable) {
@@ -245,40 +272,104 @@ public class WikiCatalog {
 
         if (selectedPatch == null) {
             return new Resolution(new ResolvedContext(key.region(), key.locale(), data.currentRulesetId(), null, null,
-                    null, null, null, true, key.unscoped()), List.of());
+                    null, null, null, true, key.unscoped()), List.of(), List.of());
         }
+
         long ordinal = selectedPatch.ordinal();
-        var later = selectedSeason.patches().stream()
+        var seasonId = selectedSeason.id();
+        var laterInSeason = selectedSeason.patches().stream()
                 .filter(patch -> patch.id() != null && patch.ordinal() > ordinal)
                 .sorted(Comparator.comparingLong(Patch::ordinal))
+                .map(patch -> new LaterPatch(seasonId, patch))
                 .toList();
+        // Ordinals count the patches of one ruleset, so only those of the game's ruleset are later than its own.
+        var ruleset = selectedPatch.rulesetId();
+        var later = data.seasons().stream()
+                .flatMap(season -> season.patches().stream()
+                        .filter(patch -> patch.id() != null && patch.ordinal() > ordinal
+                                && Objects.equals(patch.rulesetId(), ruleset))
+                        .map(patch -> new LaterPatch(season.id(), patch)))
+                .sorted(Comparator.comparingLong(next -> next.patch().ordinal()))
+                .toList();
+
         return new Resolution(new ResolvedContext(key.region(), key.locale(),
-                selectedPatch.rulesetId() != null ? selectedPatch.rulesetId() : data.currentRulesetId(),
-                selectedSeason.id(),
+                ruleset != null ? ruleset : data.currentRulesetId(), seasonId,
                 selectedSeason.name(), selectedPatch.id(), selectedPatch.code(), selectedPatch.title(), false,
-                key.unscoped()), later);
+                key.unscoped()), laterInSeason, later);
     }
 
     /**
-     * A reference list of the patch; when the patch holds nothing of it, the list of the nearest later patch of the
-     * season that does, which is then named in {@code borrowed}.
+     * A reference list of the patch; when the patch holds nothing of it, the list of the nearest later patch that does,
+     * which is then named in {@code borrowed}.
      */
-    private List<Reference> references(String kind, Key key, List<Patch> later, List<BorrowedList> borrowed) {
+    private List<Reference> references(String kind, Key key, List<LaterPatch> later, List<BorrowedList> borrowed) {
         var own = references(kind, key);
         if (!own.isEmpty()) {
             return own;
         }
-        for (var patch : later) {
-            var other = references(kind, new Key(key.region(), key.locale(), key.season(), patch.id(), key.unscoped()));
+
+        for (var next : later) {
+            var other = references(kind, at(key, next));
             if (!other.isEmpty()) {
-                borrowed.add(new BorrowedList(kind, patch.id(), patch.code(), patch.title()));
+                borrowed.add(borrowed(kind, next.patch()));
                 return other;
             }
         }
         return own;
     }
 
+    /**
+     * A reference list of the patch together with the entries that later patches hold and it does not, nearest first.
+     * The patch's own entry, else the nearest later one, stands for a reference. When the patch holds nothing of the
+     * list, the nearest later patch that gave entries is named in {@code borrowed}.
+     */
+    private List<Reference> filled(String kind, Key key, List<LaterPatch> later, List<BorrowedList> borrowed) {
+        var own = references(kind, key);
+        var result = new ArrayList<>(own);
+        var known = new HashSet<UUID>();
+        own.forEach(reference -> known.add(reference.id()));
+
+        boolean named = false;
+        for (var next : later) {
+            int before = result.size();
+            for (var reference : references(kind, at(key, next))) {
+                if (known.add(reference.id())) {
+                    result.add(reference);
+                }
+            }
+            if (own.isEmpty() && !named && result.size() > before) {
+                borrowed.add(borrowed(kind, next.patch()));
+                named = true;
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    private static Key at(Key key, LaterPatch next) {
+        return new Key(key.region(), key.locale(), next.seasonId(), next.patch().id(), key.unscoped());
+    }
+
+    private static BorrowedList borrowed(String kind, Patch patch) {
+        return new BorrowedList(kind, patch.id(), patch.code(), patch.title());
+    }
+
+    /** One reference list as the source pages it, kept for a minute since many catalogs read the same later lists. */
     private List<Reference> references(String kind, Key key) {
+        var listKey = new ListKey(kind, key);
+        var cached = lists.get(listKey);
+        if (cached != null && cached.expiresAt().isAfter(Instant.now())) {
+            return cached.references();
+        }
+
+        var references = read(kind, key);
+        if (lists.size() > MAX_CACHED_LISTS) {
+            lists.clear();
+        }
+        lists.put(listKey, new CachedList(references, Instant.now().plusSeconds(CACHE_SECONDS)));
+        return references;
+    }
+
+    private List<Reference> read(String kind, Key key) {
         var result = new ArrayList<Reference>();
         for (int page = 0; page < MAX_REFERENCE_PAGES; page++) {
             var data = source.references(kind, key.scope(), page);

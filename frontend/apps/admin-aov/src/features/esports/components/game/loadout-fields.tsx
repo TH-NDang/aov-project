@@ -33,8 +33,9 @@ export const without = <T,>(entries: T[], index: number) =>
   index < 0 ? entries : entries.filter((_, position) => position !== index)
 
 /**
- * Where the list to pick from comes from when it is not the game's own patch: a later patch of the same season, read
- * because the Wiki holds nothing of it at the game's patch; or nowhere, when no patch of the season holds it yet.
+ * Where the list to pick from comes from when it is not the game's own patch: later patches, of its season or the
+ * seasons after it, read because the Wiki holds nothing of it at the game's patch; or nowhere, when no later patch holds
+ * it yet.
  */
 export function CatalogSource({ catalog, kind, what }: { catalog: Catalog; kind: BorrowedList["kind"]; what: string }) {
   const context = catalog.resolvedContext
@@ -43,7 +44,7 @@ export function CatalogSource({ catalog, kind, what }: { catalog: Catalog; kind:
   if (borrowed)
     return (
       <p className="type-meta" role="note" data-catalog-source="borrowed">
-        Danh sách theo mốc {borrowed.patchCode || borrowed.patchTitle} cùng mùa
+        Danh sách theo mốc {borrowed.patchCode || borrowed.patchTitle}
         {patch ? ` (patch ${patch} chưa có ${what} trên Wiki)` : ""}.
       </p>
     )
@@ -51,7 +52,7 @@ export function CatalogSource({ catalog, kind, what }: { catalog: Catalog; kind:
   return (
     <p className="text-sm text-muted-foreground" role="note" data-catalog-source="empty">
       Wiki chưa có {what} cho {patch ? `patch ${patch}` : "ván này"}
-      {context?.seasonName ? ` hay mốc nào sau nó trong mùa ${context.seasonName}` : ""}.
+      {patch ? " hay mốc nào sau nó" : ""}.
     </p>
   )
 }
