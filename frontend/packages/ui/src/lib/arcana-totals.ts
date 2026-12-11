@@ -36,3 +36,10 @@ export function arcanaPageTotals(page: readonly ArcanaPiece[], statsOf: ArcanaSt
 /** A total's figure as the game writes it, such as "+27.1" or "+10%", whatever the reader's locale. */
 export const formatArcanaTotal = (total: ArcanaStat) =>
   formatItemStatValue({ value: total.value, percent: isPercent(total.unit) })
+
+/**
+ * The page's level, the number the game shows in the ring before a page: each piece counts its tier, so a page of
+ * thirty tier III pieces is level 90. An arcana of unknown tier counts nothing.
+ */
+export const arcanaPageLevel = (page: readonly ArcanaPiece[], tierOf: (id: string) => number | null | undefined) =>
+  page.reduce((level, piece) => level + (tierOf(piece.id) ?? 0) * piece.count, 0)
