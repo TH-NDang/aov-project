@@ -20,7 +20,7 @@ import { PageActionsMenu } from "@/components/page-actions-menu"
 import { Page, PageHeader } from "@/components/page-header"
 import { SearchField } from "@/components/search-field"
 import { useSearchParam } from "@/hooks/use-search-param"
-import { usePublicHeroes, type PublicHero } from "@/lib/public-heroes"
+import { pickable, usePublicHeroes, type PublicHero } from "@/lib/public-heroes"
 import { formatNumber } from "@/lib/text"
 import { VideoPlayerDialog } from "@/features/videos/video-player-dialog"
 import { AddChannelDialog } from "./add-channel-dialog"
@@ -87,8 +87,10 @@ export function ChannelVideosPage() {
   const list = useChannelVideos(filter)
   const channels = useLibraryChannels()
   const heroList = usePublicHeroes(byName)
-  const heroes = heroList.data ?? NO_HEROES
-  const heroesById = useMemo(() => new Map(heroes.map((hero) => [hero.id, hero])), [heroes])
+  const all = heroList.data ?? NO_HEROES
+  // Tags name any hero, the one holding forms included; a hero with forms is tagged as one of its forms (ADR-024).
+  const heroes = useMemo(() => pickable(all), [all])
+  const heroesById = useMemo(() => new Map(all.map((hero) => [hero.id, hero])), [all])
   const actions = useChannelVideoActions()
   const [adding, setAdding] = useState(false)
   const [preview, setPreview] = useState<ChannelVideo | null>(null)

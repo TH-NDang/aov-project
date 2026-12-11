@@ -1,5 +1,5 @@
 import type { DraftKind, DraftTurn, GameContent, GameDraft, Selection, Side } from "@aov/community-contracts"
-import { heroKeys, type HeroLocks, type Unavailable } from "./series-rules"
+import { formTakenReason, heroKeys, otherForms, type FormEntry, type HeroLocks, type Unavailable } from "./series-rules"
 
 export const EMPTY_DRAFT: GameDraft = { startSecond: null, lockedSecond: null, turns: [] }
 
@@ -137,6 +137,7 @@ export function turnUnavailable(
   teamId: string | undefined,
   locks: HeroLocks,
   teamName: (teamId: string) => string,
+  heroes: readonly FormEntry[] = [],
 ): Map<string, Unavailable> {
   const blocked = new Map<string, Unavailable>()
   const add = (hero: Selection | null | undefined, reason: string) => {
@@ -148,6 +149,12 @@ export function turnUnavailable(
   if (turn.kind === "PICK" && teamId)
     for (const use of locks.byTeam.get(teamId) ?? [])
       add(use.hero, `${teamName(teamId)} đã dùng ở ván ${use.gameNumber}`)
+  if (turn.kind === "PICK")
+    draft.turns.forEach((other, position) => {
+      if (position === index || other.kind !== "PICK" || other.side !== turn.side || !other.hero) return
+      for (const form of otherForms(heroes, other.hero))
+        add(form, formTakenReason(teamId ? teamName(teamId) : "Đội", other.hero))
+    })
   return blocked
 }
 

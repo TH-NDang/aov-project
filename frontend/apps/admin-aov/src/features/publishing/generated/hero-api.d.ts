@@ -1099,6 +1099,8 @@ export interface components {
       formKey: string | null
       /** @description The forms this hero holds, in switcher order; empty when it holds none. */
       formIds: string[]
+      /** @description Codes the hero had before a rename (hero_code_alias), such as flowborn-ad for the marksman form; screenshots and files named before the rename still carry them. */
+      formerCodes: string[]
     }
     HeroCatalogPage: {
       items: components["schemas"]["HeroCatalogRow"][]

@@ -70,6 +70,16 @@ export interface HeroListItem {
   difficulty?: number | null
   /** The published forms of a hero that holds forms, default form first (ADR-024). */
   forms?: HeroListForm[]
+  /**
+   * Set by the client for a form that stands on its own in a list (the hero library): the hero that holds it, and the
+   * page it opens, its place on that hero's page.
+   */
+  holderId?: string
+  path?: string
+  /** The form's place among its hero's forms, so lists keep them in the game's order. */
+  formOrder?: number
+  /** Codes a form had before (V111: flowborn-ad), kept so old links still find it. */
+  formerCodes?: string[]
 }
 
 /** One form inside a hero's list entry: what the switcher and the library need without loading the form. */
@@ -79,6 +89,8 @@ export interface HeroListForm {
   id: string
   code: string
   formKey: string
+  /** Codes the form had before, as old links and published games still name it. */
+  formerCodes?: string[]
   revisionId: string
   name: string
   actualLocale: string
@@ -185,6 +197,7 @@ export interface HeroDetail {
 
 export type HeroFormDetail = Omit<HeroDetail, "context" | "forms" | "parent"> & {
   formKey: string
+  formerCodes?: string[]
   displayOrder: number
   actualLocale?: string
 }

@@ -25,14 +25,16 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
 
     /**
      * What the Wiki shows: published videos that YouTube still lists, newest first. A recording of a broadcast an editor
-     * showed counts as a long video.
+     * showed counts as a long video. With a hero, {@code holder} also keeps the videos tagged with the hero holding
+     * it as a form (ADR-024), which name the hero without saying which form.
      */
     @Query(value = """
         SELECT v.* FROM community.library_video v JOIN community.video_channel c ON c.id = v.channel_id
         WHERE v.status = 'PUBLISHED' AND v.gone_at IS NULL
           AND (:form = '' OR v.form = :form OR (:form = 'VIDEO' AND v.form = 'LIVE'))
           AND (:category = '' OR v.category = :category)
-          AND (:hero = '' OR v.hero_ids @> jsonb_build_array(:hero))
+          AND (:hero = '' OR v.hero_ids @> jsonb_build_array(:hero)
+            OR (:holder <> '' AND v.hero_ids @> jsonb_build_array(:holder)))
           AND (:channel = '' OR c.channel_id = :channel)
           AND (:query = '' OR lower(v.title) LIKE lower(concat('%', :query, '%')))
         ORDER BY v.published_at DESC, v.id
@@ -41,12 +43,13 @@ public interface LibraryVideoRepository extends JpaRepository<LibraryVideoRecord
         WHERE v.status = 'PUBLISHED' AND v.gone_at IS NULL
           AND (:form = '' OR v.form = :form OR (:form = 'VIDEO' AND v.form = 'LIVE'))
           AND (:category = '' OR v.category = :category)
-          AND (:hero = '' OR v.hero_ids @> jsonb_build_array(:hero))
+          AND (:hero = '' OR v.hero_ids @> jsonb_build_array(:hero)
+            OR (:holder <> '' AND v.hero_ids @> jsonb_build_array(:holder)))
           AND (:channel = '' OR c.channel_id = :channel)
           AND (:query = '' OR lower(v.title) LIKE lower(concat('%', :query, '%')))
         """, nativeQuery = true)
-    Page<LibraryVideoRecord> shown(String form, String category, String hero, String channel, String query,
-            Pageable pageable);
+    Page<LibraryVideoRecord> shown(String form, String category, String hero, String holder, String channel,
+            String query, Pageable pageable);
 
     /**
      * Every video for editors, recordings of live broadcasts only when asked for; {@code untagged} keeps the ones no

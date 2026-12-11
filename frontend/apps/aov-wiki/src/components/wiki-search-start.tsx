@@ -4,6 +4,7 @@ import { Link } from "react-router"
 import { referenceTranslation } from "@aov/ui/lib/entity-rich-text"
 import { useWikiContext, useWikiText } from "../context/wiki-context"
 import { heroCatalogQuery } from "../lib/hero-api"
+import { libraryHeroes } from "../lib/hero-forms"
 import { readRecentHeroes } from "../lib/recent-heroes"
 import { useChangedHeroes } from "../lib/use-changed-heroes"
 import { warehouseCatalogQuery } from "../lib/warehouse-api"
@@ -49,11 +50,19 @@ function useStartGroups(): StartGroup[] {
   const [recentCodes] = useState(readRecentHeroes)
 
   return useMemo(() => {
-    const byCode = new Map((heroes.data?.items ?? []).map((hero) => [hero.code, hero]))
+    // A form a reader opened is remembered by its own code and listed as itself (ADR-024).
+    const byCode = new Map(libraryHeroes(heroes.data?.items ?? []).map((hero) => [hero.code, hero]))
     const recent = recentCodes.flatMap((code) => {
       const hero = byCode.get(code)
       return hero
-        ? [{ id: hero.id, label: hero.name, to: href(`/hero/${hero.code}`), image: hero.head?.currentVersion?.url }]
+        ? [
+            {
+              id: hero.id,
+              label: hero.name,
+              to: href(hero.path ?? `/hero/${hero.code}`),
+              image: hero.head?.currentVersion?.url,
+            },
+          ]
         : []
     })
     const changes = changed.heroes.flatMap((hero) =>

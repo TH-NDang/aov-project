@@ -2,7 +2,8 @@ import { localeText } from "./locale-text.ts"
 
 /**
  * How a patch change is named, ordered and coloured, shared so the Wiki and Admin read a patch the same way. The game
- * groups changes by what they do to a hero or an item; every kind not listed reads as an update.
+ * groups changes by what they do to a hero or an item; every kind not listed reads as an update. `NEW_FORM` is never
+ * stored: it is how a list names the release of a hero's later form (ADR-024, `formLaunchKind`).
  */
 export const CHANGE_KIND_NAMES: Record<string, readonly [string, string]> = {
   ADDED: ["Mới", "New"],
@@ -12,6 +13,7 @@ export const CHANGE_KIND_NAMES: Record<string, readonly [string, string]> = {
   REWORK: ["Làm lại", "Rework"],
   FIX: ["Sửa lỗi", "Fix"],
   RELEASE: ["Ra mắt", "New hero"],
+  NEW_FORM: ["Dạng mới", "New form"],
   ADJUSTMENT: ["Điều chỉnh", "Adjustment"],
   BALANCE: ["Cân bằng", "Balance"],
   UPDATED: ["Cập nhật", "Updated"],
@@ -20,6 +22,7 @@ export const CHANGE_KIND_NAMES: Record<string, readonly [string, string]> = {
 /** The order readers look for: what is new, what was remade, what got stronger, what got weaker, then the rest. */
 export const CHANGE_KIND_ORDER = [
   "RELEASE",
+  "NEW_FORM",
   "ADDED",
   "REWORK",
   "BUFF",
@@ -38,6 +41,7 @@ export type ChangeKindTone = "new" | "rework" | "up" | "down" | "adjust"
 
 const TONES: Record<string, ChangeKindTone> = {
   RELEASE: "new",
+  NEW_FORM: "new",
   ADDED: "new",
   REWORK: "rework",
   BUFF: "up",

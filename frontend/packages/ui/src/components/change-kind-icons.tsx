@@ -36,8 +36,13 @@ export const changeKindIcons = {
   DATA_BASELINE: Database,
 } satisfies Record<string, ChangeKindIcon>
 
-// A hero joining the game wears the same mark as a new item.
-const ALIASES: Record<string, keyof typeof changeKindIcons> = { ADJUST: "ADJUSTMENT", BUG_FIX: "FIX", RELEASE: "ADDED" }
+// A hero or a hero's new form joining the game wears the same mark as a new item.
+const ALIASES: Record<string, keyof typeof changeKindIcons> = {
+  ADJUST: "ADJUSTMENT",
+  BUG_FIX: "FIX",
+  RELEASE: "ADDED",
+  NEW_FORM: "ADDED",
+}
 
 /** The mark for a change kind, or undefined for a kind that has none. */
 export function changeKindIcon(kind: string): ChangeKindIcon | undefined {

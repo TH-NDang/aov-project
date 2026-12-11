@@ -1,3 +1,4 @@
+import { keepFormsTogether } from "@aov/ui/lib/hero-form-changes"
 import type { HeroDetail, HeroFormDetail, HeroListForm, HeroListItem } from "./hero-api"
 import type { HeroRole } from "./hero-classifications"
 import type { WikiCatalogScope } from "./wiki-catalog"
@@ -15,9 +16,21 @@ export function heroFormPath(heroCode: string, formKey?: string | null, forms: r
 export type HeroRoute =
   { kind: "hero"; hero: HeroListItem; form?: HeroListForm } | { kind: "redirect"; path: string } | { kind: "missing" }
 
+/** Whether an address names this hero or form: by its code, its id or a code it had before. */
+export function namesHero(hero: { id: string; code: string; formerCodes?: readonly string[] }, name?: string) {
+  return !!name && (hero.code === name || hero.id === name || !!hero.formerCodes?.includes(name))
+}
+
+/** The keys a form had before, read from its former codes: Flowborn's mage form was keyed mid (V111). */
+export function formerFormKeys(heroCode: string, form: { formerCodes?: readonly string[] }) {
+  const prefix = `${heroCode}-`
+  return (form.formerCodes ?? []).filter((code) => code.startsWith(prefix)).map((code) => code.slice(prefix.length))
+}
+
 /**
  * What /hero/<param>[/<form key>] shows. A form's own code or id, as old links and rich text still use, leads to
- * its place on the hero page; an unknown form key falls back to the hero's default form.
+ * its place on the hero page, and so do a code or key the form had before; an unknown form key falls back to the
+ * hero's default form.
  */
 export function resolveHeroRoute(items: readonly HeroListItem[], param?: string, formKey?: string): HeroRoute {
   if (!param) return { kind: "missing" }
@@ -26,12 +39,13 @@ export function resolveHeroRoute(items: readonly HeroListItem[], param?: string,
     const forms = hero.forms ?? []
     if (!formKey) return { kind: "hero", hero, form: forms[0] }
     const form = forms.find((candidate) => candidate.formKey === formKey)
-    if (!form) return { kind: "redirect", path: `/hero/${hero.code}` }
-    return { kind: "hero", hero, form }
+    if (form) return { kind: "hero", hero, form }
+    const renamed = forms.find((candidate) => formerFormKeys(hero.code, candidate).includes(formKey))
+    return { kind: "redirect", path: heroFormPath(hero.code, renamed?.formKey, forms) }
   }
   for (const holder of items)
     for (const form of holder.forms ?? [])
-      if (form.code === param || form.id === param)
+      if (namesHero(form, param))
         return { kind: "redirect", path: heroFormPath(holder.code, form.formKey, holder.forms) }
   return { kind: "missing" }
 }
@@ -106,6 +120,48 @@ export function formLabelRole(form: { roles: readonly HeroRole[] }, forms: reado
   const role = form.roles[0]
   if (!role) return undefined
   return forms.filter((other) => other.roles[0] === role).length === 1 ? role : undefined
+}
+
+/**
+ * The heroes of the library: a hero that holds forms stands as each of its forms, side by side, each with its own
+ * name, roles, lanes and pictures and opening its place on the hero's page (owner 11/12/2026). Its own pictures are one
+ * form's, so it shows none.
+ */
+export function libraryHeroes(heroes: readonly HeroListItem[]): HeroListItem[] {
+  return heroes.flatMap((hero) => {
+    const forms = hero.forms ?? []
+    if (!forms.length) return [hero]
+    return forms.map((form, at): HeroListItem => ({
+      unscopedBaseline: form.unscopedBaseline,
+      laterObservation: form.laterObservation,
+      id: form.id,
+      code: form.code,
+      revisionId: form.revisionId,
+      name: form.name,
+      actualLocale: form.actualLocale,
+      roles: form.roles,
+      positions: form.positions,
+      head: form.head,
+      portrait: form.portrait,
+      difficulty: hero.difficulty,
+      holderId: hero.id,
+      path: heroFormPath(hero.code, form.formKey, forms),
+      formOrder: at,
+      formerCodes: form.formerCodes,
+    }))
+  })
+}
+
+/**
+ * A list of heroes, some of them forms standing on their own, with each hero's forms next to each other in the game's
+ * order, where the first of them stands (owner 11/12/2026).
+ */
+export function formsTogether<T extends Pick<HeroListItem, "holderId" | "formOrder">>(heroes: readonly T[]): T[] {
+  return keepFormsTogether(
+    heroes,
+    (hero) => hero.holderId,
+    (hero) => hero.formOrder ?? 0,
+  )
 }
 
 /** Searching the hero library also finds a hero by the names and codes of its forms. */

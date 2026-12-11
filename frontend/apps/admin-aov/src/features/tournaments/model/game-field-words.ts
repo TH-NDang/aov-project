@@ -57,6 +57,7 @@ const RULES: Record<string, string> = {
   "participants.five": "cần đủ năm người",
   "participants.maximum": "nhiều nhất năm người",
   usedInSeries: "đội đã dùng ở ván khác của trận",
+  formTaken: "đội đã có một dạng khác của tướng này; mỗi đội chỉ một dạng",
   notDrafted: "không có trong các lượt cấm chọn",
   notBanned: "không có trong các tướng bị cấm của đội",
   maximum: "đội đã đủ lượt",

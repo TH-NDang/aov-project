@@ -568,6 +568,11 @@ export type Reference = {
    * everything else and in snapshots kept before they were recorded.
    */
   statKeys?: string[]
+  /**
+   * The hero that holds a hero as one of its forms (ADR-024): a team fields one form of a hero at most in a game.
+   * Absent for every other entry.
+   */
+  formOf?: string | null
 }
 /**
  * An item's group in the game's shop (an item category code of the wiki, such as `cong`) and its cell there while the

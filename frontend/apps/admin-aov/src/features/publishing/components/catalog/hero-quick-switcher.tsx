@@ -13,6 +13,7 @@ import { createMediaIconResolver } from "../../../media/api/media-cache"
 import { referenceCatalogApi, referenceCatalogKeys } from "../../../terminology/reference-api"
 import { createPublishingApi, publishingKeys } from "@/lib/api/publishing-api"
 import type { HeroRow } from "@/lib/hero-types"
+import { holdsForms } from "../../model/hero-forms-model"
 import { pickTranslation } from "@aov/ui/lib/translation-fallback"
 import { InputGroupInput } from "@aov/ui/components/input-group"
 
@@ -101,9 +102,18 @@ function HeroQuickSwitcherPanel({ heroId, locale, rulesetId = "", onSelect }: He
   )
   const resolveIcon = useMemo(() => createMediaIconResolver(client, api.asset), [client])
   const debouncing = search.trim().slice(0, 100) !== query
+  // A hero that holds forms is switched to through its forms, each its own entry: its own page is its first form's
+  // (ADR-024).
   const heroes = debouncing
     ? []
-    : [...new Map(catalog.data?.pages.flatMap((page) => page.items).map((hero) => [hero.id, hero]) ?? []).values()]
+    : [
+        ...new Map(
+          catalog.data?.pages
+            .flatMap((page) => page.items)
+            .filter((hero) => !holdsForms(hero))
+            .map((hero) => [hero.id, hero]) ?? [],
+        ).values(),
+      ]
   const options = () => [...(list.current?.querySelectorAll<HTMLButtonElement>("[data-hero-option]") ?? [])]
   function focus(element: HTMLButtonElement | undefined) {
     if (!element) return

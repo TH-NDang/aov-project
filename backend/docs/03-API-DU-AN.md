@@ -485,14 +485,14 @@ trường này, kể cả từng dạng trong `forms` (mỗi dạng lấy độ 
 ### Tướng nhiều dạng (ADR-024)
 
 Danh sách mặc định trả thứ người đọc duyệt: tướng không có dạng và tướng chứa dạng (ví dụ `flowborn`). Dạng
-(`flowborn-ad`, `flowborn-mid`) không thành mục riêng mà nằm trong `forms` của tướng chứa nó:
+(`flowborn-marksman`, `flowborn-mage`) không thành mục riêng mà nằm trong `forms` của tướng chứa nó:
 
 ```text
 item của tướng chứa dạng = {
   id, code, revisionId, unscopedBaseline, name, actualLocale, difficulty, head?, portrait?,
   roles, positions,            hợp của các dạng đã xuất bản, theo thứ tự dạng
-  forms: [{id, code, revisionId, unscopedBaseline, name, actualLocale, formKey, roles, positions, difficulty,
-           head?, portrait?}]
+  forms: [{id, code, revisionId, unscopedBaseline, name, actualLocale, formKey, formerCodes, roles, positions,
+           difficulty, head?, portrait?}]
 }
 ```
 
@@ -504,6 +504,11 @@ mã/tên của tướng hoặc của một dạng. HEAD/PORTRAIT của tướng 
 `playable=true` trả thứ người chơi chọn trong trận: tướng không có dạng và từng dạng, không có tướng chứa dạng. Mục
 của dạng có thêm `parent: {id, code, formKey}`. `community-service` đọc danh mục tướng cho giải đấu bằng tham số này,
 nên lượt chọn/cấm tiếp tục lưu UUID của dạng.
+
+`formerCodes` (mục trong `forms`, mục dạng của `playable=true`, `forms[]` của `GET /heroes/{id}` và dòng danh mục
+Admin `GET /admin/heroes`) là các mã dạng từng có trước khi đổi tên (`hero.hero_code_alias`, V111: `flowborn-ad`,
+`flowborn-mid`), mảng rỗng nếu chưa đổi. Wiki dùng nó để chuyển link cũ; Admin dùng để tìm ảnh gốc và mặt tướng đặt
+tên theo mã cũ. API nhận mã tướng (nhập xếp hạng, nhập build) vẫn nhận mã cũ.
 
 ### Thị trường, ngôn ngữ và mốc xem danh mục wiki
 

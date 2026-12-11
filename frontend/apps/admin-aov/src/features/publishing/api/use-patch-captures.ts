@@ -28,27 +28,34 @@ export type CaptureState =
 
 type ListHeroes = (page: number, query: HeroCatalogQuery) => Promise<PageSlice<HeroRow>>
 
-/** The workspace only knows the hero's id; the capture set is keyed by its code. */
-export async function findHeroCode(heroId: string, name: string, list: ListHeroes): Promise<string | null> {
+/**
+ * The workspace only knows the hero's id; a capture set is keyed by the hero's code, or by a code it had before a
+ * rename (flowborn-ad before V111), so every one of them comes back, the current code first.
+ */
+export async function findHeroCodes(heroId: string, name: string, list: ListHeroes): Promise<string[] | null> {
+  const codes = (row: HeroRow) => [row.code, ...(row.formerCodes ?? [])]
   if (name) {
     const match = (await list(0, { q: name })).items.find((row) => row.id === heroId)
-    if (match) return match.code
+    if (match) return codes(match)
   }
   for (let page = 0; ; page++) {
     const slice = await list(page, {})
     const match = slice.items.find((row) => row.id === heroId)
-    if (match) return match.code
+    if (match) return codes(match)
     if (!slice.items.length || (page + 1) * slice.size >= slice.totalElements) return null
   }
 }
 
 /** One patch's screenshots of a hero, from the set publish-captures left in the private bucket (ADR-030). */
-export async function fetchHeroCaptures(patchCode: string | undefined, heroCode: string): Promise<CaptureState> {
+export async function fetchHeroCaptures(
+  patchCode: string | undefined,
+  heroCodes: readonly string[],
+): Promise<CaptureState> {
   try {
     const set = (await fetchPublishedSets("HERO_CAPTURE")).find((entry) => entry.set.patchCode === patchCode)?.set
     if (!set) return { status: "no-patch" }
-    const hero = set.heroes[heroCode]
-    if (!hero) return { status: "no-hero", heroCode }
+    const hero = heroCodes.map((code) => set.heroes[code]).find(Boolean)
+    if (!hero) return { status: "no-hero", heroCode: heroCodes[0] ?? null }
     return { status: "ready", heroCode: hero.heroCode, sourceFolder: hero.sourceFolder, images: hero.images }
   } catch (failure) {
     if (isSourceAccessDenied(failure)) return { status: "unavailable" }
@@ -66,12 +73,12 @@ export async function fetchCaptureSets(): Promise<string[]> {
 }
 
 /** Newest shop visit first; empty where the account cannot open source files or the hero has no shop screenshot. */
-export async function fetchShopCaptures(heroCode: string): Promise<CaptureImage[]> {
+export async function fetchShopCaptures(heroCodes: readonly string[]): Promise<CaptureImage[]> {
   try {
     return (await fetchPublishedSets("SHOP_CAPTURE"))
       .map((entry) => entry.set)
       .sort((a, b) => b.capturedOn.localeCompare(a.capturedOn))
-      .flatMap((set) => set.heroes[heroCode] ?? [])
+      .flatMap((set) => heroCodes.flatMap((code) => set.heroes[code] ?? []))
   } catch {
     return []
   }
@@ -143,20 +150,20 @@ export function usePatchCaptureWorkspace({
   const capturePatch = chosenPatch ?? patchCode
   const code = useQuery({
     queryKey: publishingKeys.captureHeroCode(heroId),
-    queryFn: () => findHeroCode(heroId, heroName, (page, query) => api.heroes(page, query)),
+    queryFn: () => findHeroCodes(heroId, heroName, (page, query) => api.heroes(page, query)),
     enabled: !!heroId && ready,
     staleTime: Infinity,
     retry: false,
   })
   const captures = useQuery({
-    queryKey: publishingKeys.captures(capturePatch ?? "none", code.data),
+    queryKey: publishingKeys.captures(capturePatch ?? "none", code.data?.[0]),
     queryFn: () => fetchHeroCaptures(capturePatch, code.data!),
     enabled: !!code.data,
     staleTime: Infinity,
     retry: false,
   })
   const shop = useQuery({
-    queryKey: publishingKeys.shopCaptures(code.data),
+    queryKey: publishingKeys.shopCaptures(code.data?.[0]),
     queryFn: () => fetchShopCaptures(code.data!),
     enabled: !!code.data,
     staleTime: Infinity,

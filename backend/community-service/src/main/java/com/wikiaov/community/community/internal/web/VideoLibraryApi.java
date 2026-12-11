@@ -30,8 +30,9 @@ public interface VideoLibraryApi {
     /** The largest page of the Wiki's list. */
     int MAX_PUBLIC_SIZE = 48;
 
-    @Operation(operationId = "videoLibraryApi_videos", summary = "Videos of official channels", description = "Public. Published long videos and Shorts of the official channels the library reads (ADR-047), newest first. `form` is `VIDEO` or `SHORT`; `heroId` keeps the videos tagged with that hero; `channel` is a YouTube channel id; `q` searches titles.")
+    @Operation(operationId = "videoLibraryApi_videos", summary = "Videos of official channels", description = "Public. Published long videos and Shorts of the official channels the library reads (ADR-047), newest first. `form` is `VIDEO` or `SHORT`; `heroId` keeps the videos tagged with that hero; with a form of a hero as `heroId`, `holderId` (the hero holding it, ADR-024) also keeps the videos tagged with that hero, which do not say which form; `channel` is a YouTube channel id; `q` searches titles.")
     ResponseEntity<PageSlice<LibraryVideo>> videos(VideoForm form, LibraryCategory category, UUID heroId,
+            @Parameter(description = "With `heroId` a form: the hero holding it, whose videos are kept too.") UUID holderId,
             String channel, @Parameter(description = "Words of the title.") String q, @Min(0) int page,
             @Min(1) @Max(MAX_PUBLIC_SIZE) int size);
 

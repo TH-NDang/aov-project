@@ -51,6 +51,7 @@ import {
 } from "./patch-notes-sheet"
 import { PatchAdditionalNotes } from "../setup/patch-additional-notes"
 import { publishingKeys } from "@/lib/api/publishing-api"
+import { changeFormNote } from "../../model/hero-forms-model"
 import { warehouseKeys } from "../../../warehouse/api/warehouse-api"
 
 type ChangeSet = RecordedChangeSet
@@ -74,7 +75,17 @@ function heroChangesOptions(variantId: string, locale: string) {
   }
 }
 type HeroEntry = ReturnType<typeof useHeroEntries>[number]
-function PatchHeroIdentity({ change, hero, onOpen }: { change: ChangeSet; hero?: HeroEntry; onOpen: () => void }) {
+function PatchHeroIdentity({
+  change,
+  hero,
+  formNote,
+  onOpen,
+}: {
+  change: ChangeSet
+  hero?: HeroEntry
+  formNote?: string | null
+  onOpen: () => void
+}) {
   const name = hero?.name ?? change.heroCode
   return (
     <button
@@ -86,7 +97,7 @@ function PatchHeroIdentity({ change, hero, onOpen }: { change: ChangeSet; hero?:
       <HeroAsset id={hero?.iconAssetId} alt={name} className="size-9 shrink-0 rounded-lg" frameAspectRatio={1} />
       <span className="min-w-0 flex-1">
         <span className="type-body block">{name}</span>
-        <span className="type-meta block">{change.heroCode}</span>
+        <span className="type-meta block">{formNote ?? change.heroCode}</span>
       </span>
       <ArrowUpRight className="size-4 shrink-0 text-muted-foreground [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
     </button>
@@ -98,6 +109,8 @@ const helper = createColumnHelper<typeof features, ChangeSet>()
 /** What the table's cells read at render time, so the columns themselves never change identity. */
 interface HeroTableCells {
   heroById: Map<string, HeroEntry>
+  /** Every change of the patch, so a holder's own change is known as the part its forms share. */
+  rows: readonly ChangeSet[]
   overview: PublicationOverview
   markets: PublicationOverview["releases"]
   variantId: string
@@ -113,8 +126,15 @@ function useHeroTableCells() {
 }
 
 function HeroIdentityCell({ change }: { change: ChangeSet }) {
-  const { heroById, open } = useHeroTableCells()
-  return <PatchHeroIdentity change={change} hero={heroById.get(change.heroId)} onOpen={() => open(change)} />
+  const { heroById, rows, open } = useHeroTableCells()
+  return (
+    <PatchHeroIdentity
+      change={change}
+      hero={heroById.get(change.heroId)}
+      formNote={changeFormNote(change, rows, (id) => heroById.get(id)?.name)}
+      onOpen={() => open(change)}
+    />
+  )
 }
 
 function HeroKindCell({ change }: { change: ChangeSet }) {
@@ -285,11 +305,11 @@ function HeroPatchChangesTable({
     (r) => r.variantId === variantId && (r.status === "SCHEDULED" || r.phase === "AWAITING_CONFIRMATION"),
   )
   const columns = markets.length ? heroColumnsWithMarkets : heroColumns
-  const cells = useMemo<HeroTableCells>(
-    () => ({ heroById, overview, markets, variantId, locale, canAssess, open: setSelected }),
-    [heroById, overview, markets, variantId, locale, canAssess],
-  )
   const rows = query.data ?? empty
+  const cells = useMemo<HeroTableCells>(
+    () => ({ heroById, rows, overview, markets, variantId, locale, canAssess, open: setSelected }),
+    [heroById, rows, overview, markets, variantId, locale, canAssess],
+  )
   const balance = useMemo(() => rows.filter((row) => !isFixOnly(row)), [rows])
   const fixes = useMemo(() => rows.filter(isFixOnly), [rows])
   const table = useTable({ features, columns, data: balance, getRowId: (row) => row.id })

@@ -50,7 +50,7 @@ export const HeroSwitchTile = memo(function HeroSwitchTile({
   return (
     <Link
       className="wiki-hero-tile"
-      to={href(to ?? `/hero/${hero.code}`)}
+      to={href(to ?? hero.path ?? `/hero/${hero.code}`)}
       state={from ? { from } : undefined}
       aria-current={current ? "page" : undefined}
       aria-label={current ? wikiText(locale, `Đang xem: ${name}`, `Currently viewing: ${name}`) : name}

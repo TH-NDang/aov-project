@@ -63,6 +63,8 @@ public final class LibraryCommands {
             @Nullable VideoForm form,
             @Nullable LibraryCategory category,
             @Nullable UUID heroId,
+            /* With a form as the hero, the hero holding it, whose videos are about every form (ADR-024). */
+            @Nullable UUID holderId,
             @Nullable String channel,
             @Nullable String query
     ) {

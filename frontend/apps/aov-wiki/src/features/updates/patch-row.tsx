@@ -12,7 +12,7 @@ import { faceShares } from "../../lib/face-shares"
 import { patchDayLabel } from "../../lib/patch-day-label"
 import { releaseSummary } from "../../lib/patch-summary"
 import { releaseDateValue, type PatchRelease } from "../../lib/updates-api"
-import { changeSetKind } from "../../lib/wiki-change-format"
+import { useHeroForms } from "../../lib/hero-form-index"
 import { TestServerTag } from "./test-server-lead"
 import type { HeroFace } from "./updates-showcase"
 import { usePatchTally, type ArmoryDomain } from "./use-patch-tally"
@@ -116,6 +116,7 @@ export function PatchRow({
   const text = useWikiText()
   const room = FACES[usePageLayout()]
   const tally = usePatchTally(release, testServer)
+  const forms = useHeroForms()
   const zone = scope.regions.find((market) => market.code === scope.region)?.timeZone ?? "Asia/Ho_Chi_Minh"
   const released = testServer
     ? (release.testOpenedOn ?? null)
@@ -123,11 +124,13 @@ export function PatchRow({
   const day = released ? patchDayLabel(released, zone) : null
   const year = released ? patchDayLabel(released, zone, "year") : null
   const summary = releaseSummary(release.summary).text
-  const heroes = tally.heroes
+  // Each form of a hero with forms is a hero of its own here, with its own face (ADR-024).
+  const heroes = forms
+    .together(tally.heroes)
     .map((row) => ({
-      kind: changeSetKind(row) ?? "UPDATED",
+      kind: forms.kindOf(row),
       heroId: row.heroId,
-      introduces: !!row.introducesHero,
+      introduces: !!forms.launchOf(row),
       hero: faces.get(row.heroId ?? "") ?? faces.get(row.holderId ?? ""),
     }))
     .sort((a, b) => changeKindRank(a.kind) - changeKindRank(b.kind))

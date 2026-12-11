@@ -68,3 +68,39 @@ test("the hero list stops at an empty page even when the total says more", async
   assert.equal(all.length, 150)
   assert.equal(heroPages().length, 3)
 })
+
+test("a hero with forms is listed as each of its forms with its own face, then itself without one", async () => {
+  const { loadPublicHeroes, pickable } = await import("../src/lib/public-heroes")
+  const face = (url: string) => ({ currentVersion: { url } })
+  heroes.push({
+    id: "flowborn",
+    code: "flowborn",
+    name: "Flowborn",
+    head: face("/heads/ad.png"),
+    forms: [
+      { id: "ad", code: "flowborn-ad", name: "Flowborn Xạ thủ", head: face("/heads/ad.png") },
+      { id: "mid", code: "flowborn-mid", name: "Flowborn Pháp sư", head: face("/heads/mid.png") },
+    ],
+  } as never)
+  total = heroes.length
+  try {
+    const all = await loadPublicHeroes()
+    assert.deepEqual(
+      all.filter((hero) => hero.code.startsWith("flowborn")),
+      [
+        { id: "ad", code: "flowborn-ad", name: "Flowborn Xạ thủ", head: "/heads/ad.png", holderId: "flowborn" },
+        { id: "mid", code: "flowborn-mid", name: "Flowborn Pháp sư", head: "/heads/mid.png", holderId: "flowborn" },
+        { id: "flowborn", code: "flowborn", name: "Flowborn", shared: true },
+      ],
+    )
+    assert.deepEqual(
+      pickable(all)
+        .filter((hero) => hero.code.startsWith("flowborn"))
+        .map((hero) => hero.code),
+      ["flowborn-ad", "flowborn-mid"],
+      "Pickers offer the forms, never the hero holding them",
+    )
+  } finally {
+    heroes.pop()
+  }
+})

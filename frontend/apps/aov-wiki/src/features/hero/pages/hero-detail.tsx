@@ -239,11 +239,11 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
       {/* The spotlight on the hero sits on the artwork; on a phone, just above the name. */}
       {layout === "compact" ? (
         <div className="wiki-hero-profile-content">
-          <HeroSpotlight heroId={hero.id} />
+          <HeroSpotlight heroId={gameplay.id} holderId={form ? hero.id : undefined} />
           {identity}
         </div>
       ) : (
-        <HeroSpotlight heroId={hero.id} />
+        <HeroSpotlight heroId={gameplay.id} holderId={form ? hero.id : undefined} />
       )}
     </section>
   )
@@ -285,6 +285,7 @@ function HeroArtwork({ hero, form, returnTo }: { hero: HeroListItem; form?: Hero
         <HeroHandbook
           hero={page}
           skinOwner={form ? hero.code : undefined}
+          holderId={form ? hero.id : undefined}
           art={art}
           identity={identity}
           note={note}

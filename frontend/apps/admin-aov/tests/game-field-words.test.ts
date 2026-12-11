@@ -97,7 +97,7 @@ const SERVICE_FIELDS = [
   "sides[1].bans[2].notDrafted",
   ...[`${seat}.playerId.duplicate`, `${seat}.lane.duplicate`, `${seat}.lane`, `${seat}.hero`],
   ...[`${seat}.hero.name.length`, `${seat}.hero.unavailableInPatch`, `${seat}.hero.duplicate`],
-  ...[`${seat}.hero.notDrafted`, `${seat}.hero.usedInSeries`],
+  ...[`${seat}.hero.notDrafted`, `${seat}.hero.usedInSeries`, `${seat}.hero.formTaken`],
   ...[`${seat}.spell.name.length`, `${seat}.spell.unavailableInPatch`, `${seat}.spellObservedAtSeconds.range`],
   ...loadout("arcana"),
   ...[`${seat}.arcana.entries[1].count.range`, `${seat}.arcana.entries[1].color.mismatch`],
@@ -153,7 +153,7 @@ const SERVICE_FIELDS = [
   ...["order", "kind", "side", "hero", "hero.name.length", "hero.duplicate", "maximum"].map(
     (rule) => `draft.turns[7].${rule}`,
   ),
-  ...["atSecond.range", "atSecond.order", "hero.notBanned", "hero.usedInSeries"].map(
+  ...["atSecond.range", "atSecond.order", "hero.notBanned", "hero.usedInSeries", "hero.formTaken"].map(
     (rule) => `draft.turns[7].${rule}`,
   ),
   ...["seriesId.notFound", "number.exceedsBestOf", "sides.teamId.notFound", "sides.participants.playerId.notFound"],
@@ -167,7 +167,7 @@ test("every field the service can report is told in words, with nothing of its c
     const left = steps.filter((step) => new RegExp(`(^|[^\\p{L}])${step}([^\\p{L}]|$)`, "iu").test(text))
     return left.length || /[.[\]]|[a-z][A-Z]/.test(text) ? [`${field}: ${text}`] : []
   })
-  assert.deepEqual([SERVICE_FIELDS.length, raw], [164, []])
+  assert.deepEqual([SERVICE_FIELDS.length, raw], [166, []])
 })
 
 test("a game the service finds without content says so", () => {

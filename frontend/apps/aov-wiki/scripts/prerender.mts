@@ -123,7 +123,15 @@ interface HeroListRow {
   actualLocale?: string
   roles?: string[]
   positions?: string[]
-  forms?: { id: string; code: string; formKey: string; name: string; roles?: HeroRole[]; positions?: string[] }[]
+  forms?: {
+    id: string
+    code: string
+    formKey: string
+    formerCodes?: string[]
+    name: string
+    roles?: HeroRole[]
+    positions?: string[]
+  }[]
 }
 
 interface HeroDetailResponse {

@@ -646,7 +646,7 @@ cân bằng riêng. Flowborn (“Hậu duệ Khởi Nguyên”) là một tướ
 
 - **Tướng** là thứ người đọc duyệt, tìm và mở. **Dạng** là thứ người chơi chọn trong trận. Tướng thường là cả hai.
 - Mỗi dạng là một Hero identity đầy đủ (UUID, mã, chuỗi revision), gắn vào tướng chứa nó theo thứ tự; dạng đầu là dạng
-  mặc định. Mã dạng là `<mã tướng>-<khóa dạng>` (`flowborn-ad`, `flowborn-mid`). Chỉ một cấp.
+  mặc định. Mã dạng là `<mã tướng>-<khóa dạng>`, khóa là vai trò tiếng Anh (`flowborn-marksman`, `flowborn-mage`). Chỉ một cấp.
 - Tướng chứa dạng giữ phần chung: tên, danh hiệu, tiểu sử, trang phục dùng chung, ảnh thẻ tướng; không có vai trò, vị
   trí, đánh giá, chỉ số, kỹ năng. Dạng giữ gameplay, trang phục riêng của dạng và ảnh của dạng; tên của dạng là tên đầy
   đủ khi dạng đứng một mình (bộ chọn, ván đấu, ghi chú cập nhật).
@@ -2789,8 +2789,8 @@ nhận mới nhất, trong mục Đánh giá của trang tướng (ADR-029).
 - Bảng **Tỷ lệ**: tier (`T0`–`T4`), tỷ lệ thắng, tỷ lệ chọn, tỷ lệ cấm (phần trăm, hai chữ số thập phân) và ba tướng mà
   tướng này thắng nhiều hơn khi gặp, theo thứ tự trên game. Bảng **Chỉ số**: sát thương gây ra, hạ, vàng, sát thương phải
   chịu, hỗ trợ — trung bình mỗi trận. Mỗi tướng còn giữ tên và vai trò đúng như trên game và vị trí trên từng bảng.
-- Thống kê theo **thực thể chơi được**: tướng thường và từng dạng (ADR-024). Hai dòng “Flowborn” là `flowborn-ad` và
-  `flowborn-mid`, phân biệt bằng vai trò trên game.
+- Thống kê theo **thực thể chơi được**: tướng thường và từng dạng (ADR-024). Hai dòng “Flowborn” là `flowborn-marksman` và
+  `flowborn-mage` (trước V111: `flowborn-ad`, `flowborn-mid`), phân biệt bằng vai trò trên game.
 - Mỗi giá trị giữ chữ đọc được trên ảnh và **ảnh dẫn chứng**: ảnh nào (mã băm SHA-256, tên tệp, bảng, trang) và vùng nào
   (x, y, rộng, cao theo pixel của ảnh). Ảnh là tệp nguồn loại `RANKING_CAPTURE` trên R2 và không commit, như ảnh cửa
   hàng; Admin xem ảnh qua URL ký sẵn (ADR-030). Trước khi chuyển, ảnh nằm ở `resources/raw/ranking/<ngày>/`.

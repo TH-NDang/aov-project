@@ -99,11 +99,11 @@ function PatchHeroes({ patch }: { patch: WikiPatch }) {
             <small>{group.heroes.length}</small>
           </h4>
           <ul>
-            {group.heroes.map(({ id, code }) => {
+            {group.heroes.map(({ id, code, shared }) => {
               const { name, icon } = hero(id, code)
               return (
                 <li key={id}>
-                  <StreamImage src={icon} name={name} />
+                  <StreamImage src={shared ? null : icon} name={name} />
                   {name}
                 </li>
               )
